@@ -9474,7 +9474,7 @@ main .session-shots th:nth-child(-n + 2) {
   background: var(--surface);
 }
 
-@container (width <= 26rem) {
+@container (width < 26rem) {
   /* a body of fixed height (expanded) gives the room left to the side, not to the canvas row */
   .target-body {
     grid-template-columns: minmax(0, 1fr);
