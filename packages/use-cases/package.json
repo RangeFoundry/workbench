@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/use-cases",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The computations the web app, the command line and the API run: input checks, runs and answers, without a framework.",
   "license": "AGPL-3.0-or-later",
   "repository": {
