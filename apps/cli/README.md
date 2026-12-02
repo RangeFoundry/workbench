@@ -22,7 +22,7 @@ node apps/cli/dist/bin.js run interior --input apps/cli/examples/interior.json
 
 ```sh
 rangefoundry operations
-rangefoundry run interior --input examples/interior.json
+rangefoundry run interior --input "$(npm root --global)/@rangefoundry/cli/examples/interior.json"
 rangefoundry verify --rows rows.csv
 rangefoundry --help
 ```

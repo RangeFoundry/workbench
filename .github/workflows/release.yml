@@ -213,8 +213,7 @@ jobs:
             gh release upload "$tag" "sbom/workbench-$name-$version.spdx.json" --clobber -R "$GITHUB_REPOSITORY"
           done
 
-  # Builds, checks and packs the released npm packages in a job of its own, so that no repository code runs while the
-  # publish job holds its OIDC token.
+  # Packs in a job of its own, so that no repository code runs while publish holds its OIDC token.
   pack-check:
     needs: release-please
     if: vars.NPM_PUBLISH == 'true' && needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
@@ -241,10 +240,10 @@ jobs:
           name: tarballs
           path: ${{ runner.temp }}/tarballs
           if-no-files-found: error
-          retention-days: 1
+          # a rerun of publish alone downloads them again
+          retention-days: 7
 
-  # npm trusted publishing (OIDC): no npm token. Each package needs a trusted publisher on npmjs.com for this
-  # repository, workflow and environment. The tarballs come from the release commit, the one every tag points at.
+  # npm trusted publishing (OIDC), no npm token: each package needs a trusted publisher for this repository, workflow and environment.
   publish:
     needs: [release-please, pack-check]
     if: vars.NPM_PUBLISH == 'true' && needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
