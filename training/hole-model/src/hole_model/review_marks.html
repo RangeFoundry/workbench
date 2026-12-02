@@ -45,15 +45,17 @@ function show(){const it=data.items[cur],v=data.verdicts[it.id]||{};
  $('info').textContent=`${it.id} | ${it.split||''} | ${it.type||''} | ${it.touching} touching | old ${it.old.length} marks, corrected ${it.new.length} (added ${it.added}, removed ${it.removed}, moved ${it.moved}) | checker: ${it.note}`;
  $('note').value=v.note||'';$('ok').classList.toggle('on',v.verdict==='ok');$('wrong').classList.toggle('on',v.verdict==='wrong');
  $('dots').replaceChildren(...data.items.map((x,i)=>{const d=document.createElement('span');const vv=data.verdicts[x.id];
-  d.className=(vv?vv.verdict:'')+(i===cur?' cur':'');d.title=`Photo ${i+1}`;d.onclick=()=>{cur=i;show()};return d}));
- $('saved').textContent=`${Object.keys(data.verdicts).length} of ${data.items.length} judged`}
+  d.className=(vv?vv.verdict:'')+(i===cur?' cur':'');d.title=`Photo ${i+1}`;d.onclick=()=>go(i);return d;}));
+ $('saved').textContent=`${Object.keys(data.verdicts).length} of ${data.items.length} judged`;}
+// a verdict being saved belongs to the photo on screen, so the photo stays until the save ends
+function go(i){if(saving||i<0||i>=data.items.length)return;cur=i;show();}
 let saving=false;
 async function judge(verdict){if(saving)return;saving=true;const it=data.items[cur],note=$('note').value;
  try{const r=await fetch('verdict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:it.id,verdict,note})});
   if(!r.ok){alert('Not saved: '+await r.text());return}
   data.verdicts[it.id]={verdict,note};if(cur<data.items.length-1)cur++;show()}finally{saving=false}}
 $('ok').onclick=()=>judge('ok');$('wrong').onclick=()=>judge('wrong');
-$('prev').onclick=()=>{if(cur>0){cur--;show()}};$('next').onclick=()=>{if(cur<data.items.length-1){cur++;show()}};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 $('showOld').onchange=draw;$('showNew').onchange=draw;
 function fit(){const [w,h]=data.items[cur].size,st=$('stage').style;
  st.width=(100*zoom)+'%';st.maxWidth=zoom===1?`calc(72vh * ${w} / ${h})`:'none';$('zoom').textContent=`Zoom ${zoom}x`}
