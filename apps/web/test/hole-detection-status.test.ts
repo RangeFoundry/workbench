@@ -5,6 +5,7 @@ import { linguiOf, loadLingui } from '../src/i18n/lingui.ts'
 import { english, type LinguiSay } from '../src/i18n/translate.ts'
 import type { WorkerReply } from '../src/lib/hole-detection-protocol.ts'
 import { frameOf } from '../src/lib/target-editor.ts'
+import { presetUnits } from '../src/lib/units.ts'
 import { defined } from './defined.ts'
 import { renderHook } from './fake-hooks.ts'
 
@@ -20,7 +21,7 @@ vi.mock('@lingui/react', async (original) => {
   }
 })
 vi.mock('../src/components/units-settings.tsx', () => ({
-  useUnits: () => ({ choice: 'metric' }),
+  useUnits: () => ({ system: presetUnits('metric-grams') }),
 }))
 vi.mock('@/platform/user-store.ts', () => ({ storedPhoto: async () => new Blob() }))
 vi.mock('../src/lib/model-root.ts', () => ({ modelRoot: () => '/models/' }))
@@ -93,9 +94,9 @@ it('an example run with an area to place by hand words its whole status in the l
   )
   const status = defined(said.at(-1))
   expect(status(english.t, linguiOf('en'))).toBe(
-    'No holes proposed in the region. 1 area to place by hand (dashed box).',
+    '0 shots found, 0 unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole. 1 area to place by hand (dashed box).',
   )
   expect(status(english.t, await loadLingui('de'))).toBe(
-    'Im Bereich wurden keine Schusslöcher vorgeschlagen. 1 Bereich von Hand zu platzieren (gestrichelter Rahmen).',
+    '0 Schüsse gefunden, 0 unsicher (gelb). Tippen Sie ein gelbes Schussloch an, um es zu entfernen, oder tippen Sie auf das Foto, um ein übersehenes Schussloch hinzuzufügen. 1 Bereich von Hand zu platzieren (gestrichelter Rahmen).',
   )
 })
