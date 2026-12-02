@@ -105,7 +105,7 @@ function stable(text: string) {
     .replaceAll(/[^\s"']*\/cli-(?:rows|estimates)-[A-Za-z0-9]+/g, '<tmp>')
     .replaceAll(repo, '<repo>')
     .replaceAll(/("modelVersion": "|\bversion )[0-9a-f]{64}\b/g, '$1<sha256>')
-    .replaceAll(`ballistics ${version}`, 'ballistics <version>')
+    .replaceAll(`rangefoundry ${version}`, 'rangefoundry <version>')
 }
 
 describe('the goldens in test/golden (pnpm run golden:update rewrites them)', () => {

@@ -1,13 +1,15 @@
 {
   "name": "@rangefoundry/use-cases",
   "version": "0.0.0",
-  "private": true,
   "description": "The computations the web app, the command line and the API run: input checks, runs and answers, without a framework.",
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RangeFoundry/workbench.git",
     "directory": "packages/use-cases"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "type": "module",
   "engines": {

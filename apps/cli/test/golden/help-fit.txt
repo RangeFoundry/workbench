@@ -1,6 +1,6 @@
 exit 0
 --- stdout
-usage: ballistics fit --rows <path> [--model m3|<module>] [options]
+usage: rangefoundry fit --rows <path> [--model m3|<module>] [options]
 
 options:
   --rows <path>                a rows file, a folder of .csv files or - for

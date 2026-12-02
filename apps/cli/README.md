@@ -1,10 +1,16 @@
 # @rangefoundry/cli
 
-The `ballistics` command runs the compute operations of the RangeFoundry API offline, and verifies, compares and fits the interior ballistics model on files of load rows. Its results are simulations, not load data.
+The `rangefoundry` command runs the compute operations of the RangeFoundry API offline, and verifies, compares and fits the interior ballistics model on files of load rows. Its results are simulations, not load data.
 
 ## Install
 
-The package is not on npm yet. From a clone of the repository, with Node 26 or later and pnpm:
+With Node 26 or later:
+
+```sh
+npm install --global @rangefoundry/cli
+```
+
+From a clone of the repository, with pnpm:
 
 ```sh
 pnpm install
@@ -15,10 +21,10 @@ node apps/cli/dist/bin.js run interior --input apps/cli/examples/interior.json
 ## Use
 
 ```sh
-ballistics operations
-ballistics run interior --input examples/interior.json
-ballistics verify --rows rows.csv
-ballistics --help
+rangefoundry operations
+rangefoundry run interior --input "$(npm root --global)/@rangefoundry/cli/examples/interior.json"
+rangefoundry verify --rows rows.csv
+rangefoundry --help
 ```
 
 - Records: the catalog bundle of `@rangefoundry/catalog` by default. `--records <dir>` (repeatable, or `BALLISTICS_RECORDS`, joined by `:`, on Windows `;`) adds the records of a folder to it; a first folder with every kind directory, as `packages/catalog/records` of a clone, replaces the bundle.
