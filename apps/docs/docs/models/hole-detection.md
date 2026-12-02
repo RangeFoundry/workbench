@@ -252,7 +252,7 @@ $$
 
 Code: `apps/web/src/lib/caliber-candidates.ts`, `caliberCandidates`, `HOLE_BAND`.
 
-Without a hole size the classes keep their order, the user's first, and none is preselected. Picking a class sets the hole size to its nominal diameter (one undo step) and the run follows; the Caliber item names the class until the size changes another way, such as the size an auto run measures. The class picked is not stored. Proposals stay out of the statistics until accepted.
+Without a hole size the classes keep their order, the user's first, and none is preselected. Picking a class sets the hole size to its nominal diameter (one undo step) and the run follows; the Caliber chip names the class until the size changes another way. The class picked is not stored. The holes a run finds count in the statistics at once; an unsure one is removed with a tap on its amber mark.
 
 ### Strays
 

@@ -8,7 +8,7 @@ description: Six rules for a target photo that hole detection can read, each wit
 
 Six rules for the photo you add to a sheet on the Shot groups page, so that hole detection finds the target and its holes with few corrections.
 
-The in-app quality check never says that a photo is good or that a detection is right, so look over the proposed holes before you accept them. Its measures and limits: [Hole detection](models/hole-detection.md#photo-quality).
+The in-app quality check never says that a photo is good or that a detection is right, so look over the shots it finds and tap an amber hole that is not a shot. Its measures and limits: [Hole detection](models/hole-detection.md#photo-quality).
 
 ## 1. Nothing on the face
 

@@ -53,6 +53,7 @@ import {
   rectangleFromDiagonal,
 } from '../lib/hole-proposals.ts'
 import { modelRoot } from '../lib/model-root.ts'
+import { paperRectangle } from '../lib/paper-rectangle.ts'
 import { guideRule, layoutOf, type QualityIssue } from '../lib/photo-quality.ts'
 import { type Frame, targetToView } from '../lib/target-editor.ts'
 import { type Point, turnedBox } from '../lib/target-geometry.ts'
@@ -135,23 +136,25 @@ function detectionInputs(o: {
   const { sheet, group, record, frame, bullet, photo, classSize } = o
   const turn = sheet.photoRotation ?? 0
   const choices: Choices = group?.detection ?? {}
-  const known = group
-    ? expectedHoleSize({
-        typedDiameter: choices.expectedHoleDiameter,
-        confirmedDiameters: confirmedHoleDiameters(group),
-        bulletDiameter: bullet,
-        markerDiameter: sheet.markerDiameter,
-      })
-    : undefined
   const last = lastCaliber()
   const guess: HoleSize = last
     ? { diameter: last, source: 'last' }
     : { diameter: fallbackHole, source: 'guess' }
-  const size: HoleSize | undefined = !group
-    ? undefined
-    : classSize && known?.source !== 'typed'
+  const sizeOf = (confirmedDiameters: readonly number[]): HoleSize | undefined => {
+    if (!group) return undefined
+    const known = expectedHoleSize({
+      typedDiameter: choices.expectedHoleDiameter,
+      confirmedDiameters,
+      bulletDiameter: bullet,
+      markerDiameter: sheet.markerDiameter,
+    })
+    return classSize && known?.source !== 'typed'
       ? { diameter: classSize, source: 'discipline' }
       : (known ?? guess)
+  }
+  const size = group && sizeOf(confirmedHoleDiameters(group))
+  /** The size without the one learned from the shots: only a change of it repeats a run, not an edit of the shots a run made. */
+  const requested = sizeOf([])
   /** The face of the group on the photo as the sheet knows it (`faceGeometry`), for the detection. */
   const geometry = faceGeometry({
     sheet,
@@ -161,7 +164,7 @@ function detectionInputs(o: {
   })
   /** The marked region, else the face, else the whole turned photo (for the local scale; the run finds the target). */
   const region = searchRegion(choices.region, geometry, size, photo, turn)
-  return { turn, choices, size, geometry, region }
+  return { turn, choices, size, requested, geometry, region }
 }
 
 /** Every hole a run finds becomes a shot at once; the unsure ones stay marked amber on the photo, in photo px, as editor state that is not stored (`apps/docs/docs/models/hole-detection.md`). */
@@ -229,13 +232,15 @@ export function useHoleDetection({
   const worker = useRef<Worker | undefined>(undefined)
   /** View units per screen px, from the last drawing of the layer. */
   const unit = useRef(1)
-  /** Photo px per m of the last run, for the measured hole of an accepted proposal. */
+  /** Photo px per m of the run whose amber marks show, for the measured hole of an accepted proposal. */
   const runScale = useRef(1)
-  /** The hole size of the last run, m: another size detects again. */
+  /** Whether that run measured its hole size: else an accepted proposal keeps no hole diameter. */
+  const runMeasured = useRef(false)
+  /** The requested hole size of the last run, m: another one detects again. */
   const ranAt = useRef<number | undefined>(undefined)
   const { system } = useUnits()
   const { classes, picked, setCaliber } = useCaliberClasses(group)
-  const { turn, choices, size, geometry, region } = detectionInputs({
+  const { turn, choices, size, requested, geometry, region } = detectionInputs({
     sheet,
     group,
     record,
@@ -286,7 +291,16 @@ export function useHoleDetection({
   const faceId = group?.face?.id
   useEffect(() => {
     setRecord(undefined)
-    if (faceId) fetchFace(faceId).then(setRecord, () => {})
+    if (!faceId) return
+    // a read for an earlier target that ends late does not replace the current one
+    let live = true
+    fetchFace(faceId).then(
+      (f) => live && setRecord(f),
+      () => {},
+    )
+    return () => {
+      live = false
+    }
   }, [faceId])
   /** A guessed size is no measurement: its shots keep no hole diameter. */
   const measured = size?.source !== 'guess' && size?.source !== 'last'
@@ -376,8 +390,7 @@ export function useHoleDetection({
     if (stops.current !== stopped) return
     if (!blob) return setProgress(undefined)
     const pxPerM = localPxPerM(frame, region)
-    runScale.current = pxPerM
-    ranAt.current = hole0
+    ranAt.current = requested?.diameter
     ask(
       {
         kind: 'detect',
@@ -409,6 +422,7 @@ export function useHoleDetection({
     m: { proposals: HoleProposal[]; flagged: FlaggedRegion[] },
     hole: number,
     pxPerM: number,
+    measuredHole = measured,
   ) {
     if (!group || !frame) return 0
     const byHand = (g: ShotGroup) => ({
@@ -422,7 +436,9 @@ export function useHoleDetection({
       hole * pxPerM,
     )
     const unsure = list.filter(isMaybe)
-    onGroup((g) => acceptProposals(byHand(g), list, frame, pxPerM, measured).group)
+    onGroup((g) => acceptProposals(byHand(g), list, frame, pxPerM, measuredHole).group)
+    runScale.current = pxPerM
+    runMeasured.current = measuredHole
     setProposals(unsure)
     setFlagged(m.flagged)
     setResult(true)
@@ -484,11 +500,19 @@ export function useHoleDetection({
       setTargetSource(sure ? 'detected' : 'guessed')
       return applyFit(fit, thenDetect)
     }
-    const xs = paper.map((p) => p.x)
-    const ys = paper.map((p) => p.y)
-    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-    const half = Math.max(x1 - x0, y1 - y0) / 2
-    const c = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }
+    // a sheet calibrated already keeps its scale, rotation and origin
+    if (frame?.calibration) {
+      say((_, i18n) =>
+        i18n._({
+          id: 'holeDetection.noTargetKeepScale',
+          message: 'No target found: the scale stays as calibrated.',
+        }),
+      )
+      if (thenDetect) run().catch(failed)
+      return
+    }
+    const { centre: c, long } = paperRectangle(paper)
+    const half = long / 2
     setTargetSource('paper')
     // the square about the paper's longer side, as a face plane: the scale without a target
     onFace({
@@ -562,10 +586,10 @@ export function useHoleDetection({
       awaiting.current = false
       return void run().catch(failed)
     }
-    if (result && size && ranAt.current !== undefined && size.diameter !== ranAt.current)
+    if (result && requested && ranAt.current !== undefined && requested.diameter !== ranAt.current)
       run().catch(failed)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- when the sheet, the record, the classes or the hole size change
-  }, [frame, record, photo, classes, size?.diameter])
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- when the sheet, the record, the classes or the requested hole size change
+  }, [frame, record, photo, classes, requested?.diameter])
 
   /** The user picked a face (and its event) of the choice: its fit from the rings found. */
   async function pickFace(value: string) {
@@ -610,7 +634,6 @@ export function useHoleDetection({
     const blob = await photoBlob()
     if (!blob || !photo || !frame?.calibration || !group) return
     const pxPerM = localPxPerM(frame, [at])
-    runScale.current = pxPerM
     setProgress(0)
     ask(
       {
@@ -648,7 +671,8 @@ export function useHoleDetection({
           },
           'example',
         )
-        show(m, m.holeDiameter, pxPerM)
+        // the example measured its hole: a guessed size before it no longer applies
+        show(m, m.holeDiameter, pxPerM, true)
       },
     )
   }
@@ -683,7 +707,8 @@ export function useHoleDetection({
   const toggle = (p: EditorProposal) => {
     if (!frame || !group) return
     const at = shotOn(p)
-    if (at < 0) onGroup((g) => acceptProposals(g, [p], frame, runScale.current, measured).group)
+    if (at < 0)
+      onGroup((g) => acceptProposals(g, [p], frame, runScale.current, runMeasured.current).group)
     else onGroup((g) => ({ ...g, shots: g.shots.filter((_, i) => i !== at) }))
     say((_, i18n) =>
       at < 0
@@ -1501,7 +1526,7 @@ function ExampleStep({
           help: /*i18n*/ {
             id: 'holeDetection.holeSizeHelp',
             message:
-              'Expected hole diameter; an example hole sets it to its measured size. Empty: the median of 3 or more accepted single holes, else the bullet diameter, else the marker.',
+              "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess.",
           },
           quantity: 'length',
           min: 0,

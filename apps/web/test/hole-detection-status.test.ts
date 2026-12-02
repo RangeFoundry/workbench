@@ -58,6 +58,63 @@ const sheet: TargetSheet = {
   groups: [group],
 }
 
+it('the shots a run measures do not start another run, though they set a learned hole size', async () => {
+  vi.stubGlobal('Worker', StubWorker)
+  let g = group
+  const shown: { photo?: { width: number; height: number } } = {}
+  const frame = frameOf(sheet)
+  const none = () => {}
+  const useDetection = () =>
+    useHoleDetection({
+      sheet,
+      sheetId: 's1',
+      frame,
+      group: g,
+      photo: shown.photo,
+      // the bullet's size is a measurement, so the shots keep their hole diameters
+      bullet: 0.00762,
+      onGroup: (f) => {
+        g = f(g)
+      },
+      onTurn: none,
+      openCalibrate: none,
+      onFace: none,
+      say: none,
+      tool: 'select',
+      startTool: none,
+    })
+  const { result, rerender } = renderHook(useDetection)
+  // the photo of the calibrated sheet loads: the run starts without a face search
+  result.photoAdded('p1')
+  shown.photo = { width: 1200, height: 1000 }
+  rerender()
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(1))
+  // three sure single holes of 60 px at 10,000 px/m: 6 mm, against the bullet's 7.62 mm
+  const hole = (x: number, y: number) => ({
+    x,
+    y,
+    confidence: 1,
+    clusterSize: 1,
+    clusterId: x,
+    diameter: 60,
+  })
+  defined(StubWorker.made[0]).onmessage?.(
+    new MessageEvent<WorkerReply>('message', {
+      data: {
+        kind: 'proposals',
+        proposals: [hole(500, 400), hole(700, 400), hole(600, 600)],
+        flagged: [],
+      },
+    }),
+  )
+  expect(g.shots).toHaveLength(3)
+  for (const s of g.shots) expect(s.holeDiameter).toBeCloseTo(0.006, 6)
+  rerender()
+  rerender()
+  await new Promise((r) => setTimeout(r, 50))
+  expect(StubWorker.made).toHaveLength(1)
+})
+
 it('an example run with an area to place by hand words its whole status in the language shown', async () => {
   vi.stubGlobal('Worker', StubWorker)
   const said: LinguiSay[] = []

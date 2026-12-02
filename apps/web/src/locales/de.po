@@ -3608,9 +3608,9 @@ msgstr "Ausgeschlossen: nicht in der Statistik, aber weiterhin angezeigt und gez
 msgid "targetEditor.expand"
 msgstr "Vergrößern"
 
-# en: "Expected hole diameter; an example hole sets it to its measured size. Empty: the median of 3 or more accepted single holes, else the bullet diameter, else the marker."
+# en: "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
 msgid "holeDetection.holeSizeHelp"
-msgstr "Erwarteter Schusslochdurchmesser; ein Beispiel-Schussloch setzt ihn auf seine gemessene Größe. Leer: der Median von 3 oder mehr übernommenen einzelnen Schusslöchern, sonst der Geschossdurchmesser, sonst die Markierung."
+msgstr "Erwarteter Schusslochdurchmesser; ein Beispiel-Schussloch setzt ihn auf seine gemessene Größe. Leer: die eine Größe der Kaliberklassen der Zielscheibe, sonst der Median von 3 oder mehr gemessenen einzelnen Schusslöchern, sonst der Geschossdurchmesser, sonst die Markierung, sonst die zuletzt in diesem Browser gewählte Größe, sonst eine Schätzung."
 
 # en: "exponent {exponent, decimal}"
 msgid "burnRate.exponentDetail"
@@ -6111,6 +6111,10 @@ msgstr "Noch kein Maßstab."
 # en: "No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale."
 msgid "holeDetection.noTargetPaperScale"
 msgstr "Keine Zielscheibe gefunden: Der Maßstab ist aus dem Papier geschätzt, als A4 angenommen. Wählen Sie eine Zielscheibe oder kalibrieren Sie für einen genauen Maßstab."
+
+# en: "No target found: the scale stays as calibrated."
+msgid "holeDetection.noTargetKeepScale"
+msgstr "Keine Zielscheibe gefunden: Der Maßstab bleibt wie kalibriert."
 
 # en: "No target mapping names this discipline."
 msgid "disciplineRecord.noTargets"

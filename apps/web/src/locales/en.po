@@ -2709,7 +2709,7 @@ msgid "targetEditor.expand"
 msgstr "Expand"
 
 msgid "holeDetection.holeSizeHelp"
-msgstr "Expected hole diameter; an example hole sets it to its measured size. Empty: the median of 3 or more accepted single holes, else the bullet diameter, else the marker."
+msgstr "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
 
 msgid "burnRate.exponentDetail"
 msgstr "exponent {exponent, decimal}"
@@ -4585,6 +4585,9 @@ msgstr "No scale yet."
 
 msgid "holeDetection.noTargetPaperScale"
 msgstr "No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale."
+
+msgid "holeDetection.noTargetKeepScale"
+msgstr "No target found: the scale stays as calibrated."
 
 msgid "disciplineRecord.noTargets"
 msgstr "No target mapping names this discipline."

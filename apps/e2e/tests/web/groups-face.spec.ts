@@ -154,6 +154,26 @@ async function holdFaceSearch(page: Page) {
   return { path, release }
 }
 
+/** Calibrates by a line of `mm` between two photo points on the row `y`. */
+async function markLine(page: Page, mm: string, xs: number[], y: number) {
+  await toolbarPopover(page, 'Calibrate')
+  await page.getByRole('textbox', { name: 'Known length (mm)', exact: true }).fill(mm)
+  await page.getByRole('button', { name: 'Mark on photo' }).click()
+  for (const x of xs) {
+    const p = await page.evaluate(
+      ([x, y]) => {
+        const svg = document.querySelector('.target-canvas svg') as SVGSVGElement
+        const q = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM() as DOMMatrix)
+        return { x: q.x, y: q.y }
+      },
+      [x, y],
+    )
+    await page.mouse.click(p.x, p.y)
+  }
+  await expect(page.getByRole('textbox', { name: 'Line 1 (mm)', exact: true })).toHaveValue(mm)
+  await expect(status(page)).toHaveText('Line 1 added.')
+}
+
 /** Cancels the run from the Shots menu. */
 async function cancelRun(page: Page) {
   await openChip(page, 'Shots')
@@ -431,22 +451,7 @@ test('a face chosen for scoring on a sheet calibrated by a line does not move th
   await page.keyboard.press('Escape')
   release()
   // a line reference across the outer ring: 155.5 mm
-  await toolbarPopover(page, 'Calibrate')
-  await page.getByRole('textbox', { name: 'Known length (mm)', exact: true }).fill('155.5')
-  await page.getByRole('button', { name: 'Mark on photo' }).click()
-  for (const x of [117, 1283]) {
-    const p = await page.evaluate(
-      ([x, y]) => {
-        const svg = document.querySelector('.target-canvas svg') as SVGSVGElement
-        const q = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM() as DOMMatrix)
-        return { x: q.x, y: q.y }
-      },
-      [x, 650],
-    )
-    await page.mouse.click(p.x, p.y)
-  }
-  await expect(page.getByRole('textbox', { name: 'Line 1 (mm)', exact: true })).toHaveValue('155.5')
-  await expect(status(page)).toHaveText('Line 1 added.')
+  await markLine(page, '155.5', [117, 1283], 650)
   // the popover closed: its message goes with it
   await page.getByRole('button', { name: 'Calibrate', exact: true }).click()
   await expect(page.getByRole('textbox', { name: 'Known length (mm)', exact: true })).toBeHidden()
@@ -496,6 +501,28 @@ test('a photo without any face: the paper gives the scale, taken as A4', async (
   await expect(page.locator('[data-detect-result]')).toBeAttached({ timeout: 30_000 })
   // the plain photo has no holes; its quality notes may count as things to check
   await expect(chip(page, 'Shots')).toHaveText(/^Shots 0\b/)
+})
+
+test('a target search on a sheet calibrated by a line keeps the line when no target fits', async ({
+  page,
+}) => {
+  test.setTimeout(detectionBudget)
+  // the face search on the photo added is held and cancelled, so the line sets the scale
+  const { release } = await holdFaceSearch(page)
+  await load(page, await blankPng(page))
+  await cancelRun(page)
+  await page.keyboard.press('Escape')
+  release()
+  await markLine(page, '100', [200, 600], 300)
+  await page.keyboard.press('Escape')
+  await openChip(page, 'Target')
+  await menu(page).getByRole('button', { name: 'Find target' }).click()
+  await expect(status(page)).toHaveText('No target found: the scale stays as calibrated.', {
+    timeout: 30_000,
+  })
+  await expect(chip(page, 'Target')).not.toContainText('scale from the paper')
+  await menu(page).getByRole('button', { name: 'Calibrate' }).click()
+  await expect(page.getByRole('textbox', { name: 'Line 1 (mm)', exact: true })).toHaveValue('100')
 })
 
 // the target recognition's synthetic photos: ringed faces of no target record, whose best-ranked face matches one ring

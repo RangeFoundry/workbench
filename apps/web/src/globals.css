@@ -9692,8 +9692,7 @@ main .session-shots th:nth-child(-n + 2) {
   stroke-dasharray: none;
 }
 
-/* an unsure hole: an amber disc on its shot, the dark amber ring with a halo for light and dark
-   print; removed, it is dashed, unfilled and struck through, so the state is not in the color alone */
+/* the halo keeps the amber ring in contrast on light and dark paper; a removed mark is dashed, so its state is not in the color alone */
 .target-canvas .unsure-hole circle {
   fill: color-mix(in srgb, var(--warn-border) 35%, transparent);
   stroke: var(--warn-text);
@@ -9848,11 +9847,17 @@ main .session-shots th:nth-child(-n + 2) {
   text-align: right;
 }
 
-/* hole detection: the result as chips above the canvas, in cells of fixed width, so nothing moves
-   when a value changes; two rows on a phone. The canvas and its message start below them, so they
-   hide no part of the photo (a chip is an xs button, 1.875rem) */
+/* the canvas starts below the chips (xs buttons), so they hide no part of the photo */
 .target-stage:has(> .detect-chips) {
-  --detect-chips-height: calc(1.875rem + 2 * var(--space-2xs) + 1px);
+  --detect-chip-row: 1.875rem;
+  --detect-chips-height: calc(var(--detect-chip-row) + 2 * var(--space-2xs) + 1px);
+}
+
+/* a coarse pointer makes the xs buttons 2.75rem */
+@media (pointer: coarse) {
+  .target-stage:has(> .detect-chips) {
+    --detect-chip-row: 2.75rem;
+  }
 }
 
 .target-stage:has(> .detect-chips) .target-canvas {
@@ -9879,7 +9884,7 @@ main .session-shots th:nth-child(-n + 2) {
 
 @media (width < 48em) {
   .target-stage:has(> .detect-chips) {
-    --detect-chips-height: calc(2 * 1.875rem + 3 * var(--space-2xs) + 1px);
+    --detect-chips-height: calc(2 * var(--detect-chip-row) + 3 * var(--space-2xs) + 1px);
   }
 
   .target-stage .detect-chips {
@@ -9887,8 +9892,7 @@ main .session-shots th:nth-child(-n + 2) {
   }
 }
 
-/* a block, for the ellipsis; its own height and untrimmed text (Mantine trims the label to the cap
-   height), so the inner row centers it and the descenders are not cut */
+/* Mantine trims the label to the cap height, which cuts the descenders under the ellipsis */
 .detect-chip .mantine-Button-label {
   display: block;
   height: auto;
