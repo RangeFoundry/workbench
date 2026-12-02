@@ -68,6 +68,12 @@ path = "apps/web/public/models/hole-model-*.onnx"
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors, the authors of the third-party training photos"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
+# Checked hole marks of real target photos, training data of the hole detection model (training/hole-model/README.md).
+[[annotations]]
+path = "training/hole-model/marks/**"
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
 # Inter fonts and their license text (apps/web/src/platform/fonts/OFL.txt).
 [[annotations]]
 path = [

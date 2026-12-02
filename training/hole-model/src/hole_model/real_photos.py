@@ -133,8 +133,10 @@ def write(
     """Writes train.json and validation.json into `out`; returns the photos per split and data class and the drops."""
     if not 0 < validation_share < 1:
         raise SplitError("--validation-share is a fraction between 0 and 1, both excluded")
+    # a relative image path starts from the corpus folder, where images.jsonl lies
+    rows = [{**r, "image": str(posts.parent / r["image"])} for r in _rows(labels)]
     sets, dropped = convert(
-        _rows(labels), read_posts(posts), read_holdout(holdout), validation_share, lambda row: dhash(Path(row["image"]))
+        rows, read_posts(posts), read_holdout(holdout), validation_share, lambda row: dhash(Path(row["image"]))
     )
     out.mkdir(parents=True, exist_ok=True)
     counts: dict[str, dict[str, int]] = {"dropped": dict(sorted(dropped.items()))}
