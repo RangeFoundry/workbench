@@ -102,6 +102,7 @@ import { AppModal } from './app-modal.tsx'
 import { confirmDialog } from './confirm.tsx'
 import { focusBack } from './focus-back.ts'
 import type { ImportEntry, TablesEntry } from './import-entry.tsx'
+import { useInstallNotice } from './install-notice.tsx'
 import { BarStatus } from './page-bar.tsx'
 import { useReportOptions } from './report-host.ts'
 import { useShortcuts } from './shortcuts.tsx'
@@ -167,6 +168,11 @@ const noMaker = msg(
 /** Said once the browser refuses persistent storage. */
 const noStorage = msg(
   'The browser did not grant persistent storage and may clear its records; Export all keeps a copy.',
+)
+
+/** Said after a write while the notice to add the app first is due (`install-notice.tsx`). */
+const notInstalled = msg(
+  'Safari deletes the records of a site in a tab after 7 days without a visit: add the app to the Home Screen or the Dock and save there.',
 )
 
 /** Kinds a share link carries: the designs and the workbench load. */
@@ -999,6 +1005,8 @@ function FileMenuOf<K extends UserRecordKind>({
   const [pasted, setPasted] = useState<string>()
   /** Said once the browser refuses persistent storage. */
   const [storageNote, setStorageNote] = useState(false)
+  const install = useInstallNotice()
+  const [installNote, setInstallNote] = useState(false)
 
   // read after hydration: the server has no window
   const [folderApi, setFolderApi] = useState(false)
@@ -1134,7 +1142,9 @@ function FileMenuOf<K extends UserRecordKind>({
   const ready = allowedFolder(folder)
   // in a page bar the state and messages are its status line: one line, the whole text in its tooltip
   const bar = useContext(BarStatus)
-  const lines = [message, note, storageNote && t(noStorage)].filter(Boolean).join(' ')
+  const lines = [message, note, storageNote && t(noStorage), installNote && t(notInstalled)]
+    .filter(Boolean)
+    .join(' ')
   const status = (
     <FileStatus
       idle={idle}
@@ -1233,6 +1243,7 @@ function FileMenuOf<K extends UserRecordKind>({
       if (!store) await putRecords([record])
       if (!store || (await store(record))) onStored?.()
       void noteStorage()
+      if (install.due) setInstallNote(true)
     } catch (e) {
       setFailure(({ t }) =>
         t('Saved to {file}; the browser copy failed: {error}', {
