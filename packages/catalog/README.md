@@ -2,6 +2,8 @@
 
 The RangeFoundry catalogue records as one JSON bundle and the checks the records pass. The package reads no files.
 
+With Node 22 or later:
+
 ```sh
 npm install @rangefoundry/catalog
 ```
@@ -15,5 +17,7 @@ console.log(twistPlausible(254)) // true
 ```
 
 Documentation: https://rangefoundry.github.io/workbench/docs/libraries/catalog/
+
+Changes: https://github.com/RangeFoundry/workbench/blob/main/packages/catalog/CHANGELOG.md
 
 License: code AGPL-3.0-or-later. Data records (`records/`): each source states its license in its `license` field, data from a source without one is CC BY-SA 4.0, except data a maker published (a source with `origin` `manufacturer`), which carries no project license (see `LICENSE`).

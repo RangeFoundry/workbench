@@ -43,4 +43,6 @@ rangefoundry --help
 
 Reference: [Command line](https://rangefoundry.github.io/workbench/docs/cli/).
 
+Changes: https://github.com/RangeFoundry/workbench/blob/main/apps/cli/CHANGELOG.md
+
 License: AGPL-3.0-or-later
