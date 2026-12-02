@@ -147,6 +147,23 @@ describe('targetFace extended geometry', () => {
     const paper = { width: mm(100), height: mm(100) }
     expectIssueAt(targetFace, faceWith({ paper, bulls: [{ x: mm(60), y: mm(0) }] }), 'bulls.0')
   })
+
+  it('refuses bulls closer than the outer ring, with or without a sheet', () => {
+    const rings = [
+      { value: 8, diameter: mm(170), fill: 'white' },
+      { value: 9, diameter: mm(100), fill: 'black' },
+      { value: 10, diameter: mm(50), fill: 'black' },
+    ]
+    const bulls = (dx: number) => [
+      { x: mm(0), y: mm(0) },
+      { x: mm(dx), y: mm(0) },
+    ]
+    const sheet = { rings, blackDiameter: mm(100) }
+    expectIssueAt(targetFace, faceWith({ ...sheet, bulls: bulls(100) }), 'bulls.1')
+    const paper = { width: mm(550), height: mm(520) }
+    expectIssueAt(targetFace, faceWith({ ...sheet, paper, bulls: bulls(100) }), 'bulls.1')
+    expect(ok({ ...sheet, paper, bulls: bulls(170) }).success).toBe(true)
+  })
 })
 
 describe('targetFace oval and stadium rings', () => {

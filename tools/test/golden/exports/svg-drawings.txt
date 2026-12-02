@@ -142,6 +142,7 @@
 ./target FaceEllipse
 ./target FaceFigure
 ./target FaceLength
+./target FaceRect
 ./target FaceRing
 ./target FaceShape
 ./target targetFaceFigure

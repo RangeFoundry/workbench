@@ -224,12 +224,27 @@ function checkSheet(f: z.infer<typeof targetFaceFields>, issue: Issue) {
   })
 }
 
+/** Bulls at least the outer ring's size apart, so the faces of a sheet never overlap. */
+function checkBulls(f: z.infer<typeof targetFaceFields>, issue: Issue) {
+  const outer = f.rings[0]
+  if (!outer) return
+  const size = Math.max(outer.diameter.value, outer.height?.value ?? 0)
+  const bulls = f.bulls ?? []
+  bulls.forEach((b, i) => {
+    const near = bulls
+      .slice(0, i)
+      .some((c) => Math.hypot(b.x.value - c.x.value, b.y.value - c.y.value) < size)
+    if (near) issue(['bulls', i], 'must lie at least the outer ring apart from every other bull')
+  })
+}
+
 const targetFaceParser = targetFaceFields.superRefine((f, ctx) => {
   const issue: Issue = (path, message) => ctx.addIssue({ code: 'custom', path, message })
   checkRings(f, issue)
   checkEvents(f, issue)
   checkBlack(f, issue)
   checkSheet(f, issue)
+  checkBulls(f, issue)
 })
 
 /**
