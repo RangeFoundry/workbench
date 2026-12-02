@@ -46,6 +46,18 @@ def test_the_sample_takes_equal_shares_per_stratum_and_fills_a_short_stratum_fro
     assert [r["image"] for r in draw_sample(rows, 9, seed=1)] == [r["image"] for r in sample]
 
 
+def test_a_photo_path_leaving_the_photo_folder_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "corpus" / "images").mkdir(parents=True)
+    (tmp_path / "corpus" / "images" / "0001.jpg").write_bytes(b"jpeg")
+    (tmp_path / "secret.jpg").write_bytes(b"secret")
+    inside, outside = photo(1, 0), photo(2, 0)
+    outside["image"] = "../secret.jpg"
+    review = Review([inside, outside], tmp_path / "corpus", tmp_path / "review.json", 2, seed=1)
+    assert review.photo(review.rows.index(inside)) == (b"jpeg", "image/jpeg")
+    with pytest.raises(ReviewError, match="outside the photo folder"):
+        review.photo(review.rows.index(outside))
+
+
 def test_a_verdict_is_saved_for_a_photo_of_the_sample_and_refused_otherwise(tmp_path: Path) -> None:
     out = tmp_path / "review.json"
     review = Review([photo(i, i % 3) for i in range(6)], tmp_path, out, 3, seed=1)

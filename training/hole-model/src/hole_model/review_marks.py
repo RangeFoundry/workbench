@@ -8,10 +8,12 @@ import argparse
 import contextlib
 import json
 import math
+import mimetypes
 import os
 import random
 import secrets
 import sys
+import threading
 import webbrowser
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -96,12 +98,15 @@ class Review:
         self.items = [item(r) for r in self.rows]
         self.photos = photos
         self.out = out
+        self.lock = threading.Lock()
         ids = [i["id"] for i in self.items]
         self.state: dict[str, Any] = {
             "sample": {
                 "size": len(ids),
                 "seed": seed,
-                "drawn": "equal shares of the checked photos per touching-hole stratum: " + ", ".join(STRATA),
+                "drawn": "equal shares of the checked photos per touching-hole stratum, a short stratum filled from "
+                + "the others: "
+                + ", ".join(STRATA),
                 "strata": {s: sum(stratum(r) == k for r in self.rows) for k, s in enumerate(STRATA)},
                 "photos": ids,
             },
@@ -113,8 +118,12 @@ class Review:
                 raise ReviewError(f"{out} holds verdicts of another sample; move it or pass another --out")
             self.state["verdicts"] = saved.get("verdicts", {})
 
-    def photo(self, index: int) -> bytes:
-        return (self.photos / str(self.rows[index]["image"])).read_bytes()
+    def photo(self, index: int) -> tuple[bytes, str]:
+        """The bytes and media type of sample photo `index`, read only from inside the photo folder."""
+        path = (self.photos / str(self.rows[index]["image"])).resolve()
+        if not path.is_relative_to(self.photos.resolve()):
+            raise ReviewError(f"{path} lies outside the photo folder")
+        return path.read_bytes(), mimetypes.guess_type(path.name)[0] or "application/octet-stream"
 
     def save(self, body: bytes) -> None:
         try:
@@ -128,14 +137,16 @@ class Review:
         note = data.get("note", "")
         if not isinstance(note, str) or len(note) > MAX_NOTE:
             raise ReviewError(f"note is text of at most {MAX_NOTE} characters")
-        self.state["verdicts"][data["id"]] = {
-            "verdict": data["verdict"],
-            "note": note,
-            "saved": datetime.now(UTC).isoformat(timespec="seconds"),
-        }
-        tmp = self.out.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.state, indent=1) + "\n")
-        os.replace(tmp, self.out)
+        # the server answers each request in its own thread
+        with self.lock:
+            self.state["verdicts"][data["id"]] = {
+                "verdict": data["verdict"],
+                "note": note,
+                "saved": datetime.now(UTC).isoformat(timespec="seconds"),
+            }
+            tmp = self.out.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.state, indent=1) + "\n")
+            os.replace(tmp, self.out)
 
 
 def handler(review: Review, token: str) -> type[BaseHTTPRequestHandler]:
@@ -160,9 +171,9 @@ def handler(review: Review, token: str) -> type[BaseHTTPRequestHandler]:
                 self.send(200, json.dumps({**review.state, "items": review.items}).encode(), "application/json")
             elif path.startswith(base + "photo/") and path[len(base) + 6 :].isdigit():
                 index = int(path[len(base) + 6 :])
-                if index < len(review.rows):
-                    self.send(200, review.photo(index), "image/jpeg")
-                else:
+                try:
+                    self.send(200, *review.photo(index))
+                except (IndexError, ReviewError, OSError):
                     self.send(404, b"", "text/plain")
             else:
                 self.send(404, b"", "text/plain")

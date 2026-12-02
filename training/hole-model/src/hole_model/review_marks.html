@@ -47,17 +47,18 @@ function show(){const it=data.items[cur],v=data.verdicts[it.id]||{};
  $('dots').replaceChildren(...data.items.map((x,i)=>{const d=document.createElement('span');const vv=data.verdicts[x.id];
   d.className=(vv?vv.verdict:'')+(i===cur?' cur':'');d.title=`Photo ${i+1}`;d.onclick=()=>{cur=i;show()};return d}));
  $('saved').textContent=`${Object.keys(data.verdicts).length} of ${data.items.length} judged`}
-async function judge(verdict){const it=data.items[cur],note=$('note').value;
- const r=await fetch('verdict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:it.id,verdict,note})});
- if(!r.ok){alert('Not saved: '+await r.text());return}
- data.verdicts[it.id]={verdict,note};if(cur<data.items.length-1)cur++;show()}
+let saving=false;
+async function judge(verdict){if(saving)return;saving=true;const it=data.items[cur],note=$('note').value;
+ try{const r=await fetch('verdict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:it.id,verdict,note})});
+  if(!r.ok){alert('Not saved: '+await r.text());return}
+  data.verdicts[it.id]={verdict,note};if(cur<data.items.length-1)cur++;show()}finally{saving=false}}
 $('ok').onclick=()=>judge('ok');$('wrong').onclick=()=>judge('wrong');
 $('prev').onclick=()=>{if(cur>0){cur--;show()}};$('next').onclick=()=>{if(cur<data.items.length-1){cur++;show()}};
 $('showOld').onchange=draw;$('showNew').onchange=draw;
 function fit(){const [w,h]=data.items[cur].size,st=$('stage').style;
  st.width=(100*zoom)+'%';st.maxWidth=zoom===1?`calc(72vh * ${w} / ${h})`:'none';$('zoom').textContent=`Zoom ${zoom}x`}
 $('zoom').onclick=()=>{zoom=zoom===1?2:zoom===2?3:1;fit()};
-document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.repeat)return;
  if(e.key==='o')judge('ok');else if(e.key==='w')judge('wrong');else if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click()});
 fetch('sample.json').then(r=>r.json()).then(d=>{data=d;cur=Math.max(0,d.items.findIndex(i=>!d.verdicts[i.id]));show()});
 </script></body></html>
