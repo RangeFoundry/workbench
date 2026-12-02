@@ -274,9 +274,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const noticePath = `${root}NOTICE`
   const configText = readFileSync(configPath, 'utf8')
   // the last document: pnpm records its own version in a document before it
-  const lock = parseAllDocuments(readFileSync(`${root}pnpm-lock.yaml`, 'utf8'))
-    .at(-1)
-    ?.toJS() as Lock
+  const lockDocument = parseAllDocuments(readFileSync(`${root}pnpm-lock.yaml`, 'utf8')).at(-1)
+  if (lockDocument === undefined || lockDocument.errors.length > 0) {
+    console.error(`pnpm-lock.yaml does not parse: ${lockDocument?.errors[0]?.message ?? 'empty'}`)
+    process.exit(1)
+  }
+  const lock = lockDocument.toJS() as Lock
   const policy = readPolicy(configText)
   const licenses = installedLicenses(root)
   const unlisted = (name: string) => isNotShipped(name) || buildOnly.has(name)
