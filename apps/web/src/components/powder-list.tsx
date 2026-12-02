@@ -11,6 +11,7 @@ import {
   orderPowders,
   overlayHref,
   type PowderRow,
+  rankByRate,
   rateDomain,
   unfitTitles,
   vivacityUnit,
@@ -86,11 +87,16 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
     [setSummaries],
   )
   const sources = useMemo(() => listOrigins(onSets), [onSets])
-  // the browser's powders first: a few rows would sit unseen behind the catalogue's
-  const items = useMemo(
-    () => [...userPowderRows(records), ...catalogue, ...fromSets],
-    [records, catalogue, fromSets],
+  // one burn-rate order over the catalogue and the sets that are on, as the record page counts it; copies, so the catalogue's own order stays
+  const ranked = useMemo(
+    () =>
+      fromSets.length === 0
+        ? catalogue
+        : rankByRate([...catalogue, ...fromSets].map((r) => ({ ...r }))),
+    [catalogue, fromSets],
   )
+  // the browser's powders first: a few rows would sit unseen behind the catalogue's
+  const items = useMemo(() => [...userPowderRows(records), ...ranked], [records, ranked])
   const [state, set, clear] = useListState()
   const filters = useDeferredValue(state)
   // over every row: a design faster or slower than the catalogue keeps its place on the scale

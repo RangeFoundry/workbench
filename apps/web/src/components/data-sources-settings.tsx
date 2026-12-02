@@ -3,7 +3,7 @@ import { Anchor, Group, Paper, Stack, Switch, Text } from '@mantine/core'
 import type { DataSet } from '@rangefoundry/schema'
 import { Database } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { loadEnglish } from '../i18n/lingui.ts'
+import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { dataFile } from '../lib/data-file.ts'
 import { switchSet, useOnSets } from '../lib/data-set-choice.ts'
 import type { ListedSet } from '../lib/data-sets.ts'
@@ -62,16 +62,19 @@ function DataSource({ set }: { set: ListedSet }) {
         {manifest && (
           <>
             <Text size="sm">
-              {i18n._({
-                id: 'dataSources.counts',
-                message:
-                  '{bullets, plural, one {# bullet} other {# bullets}}, {powders, plural, one {# powder} other {# powders}}, {makers, plural, one {# maker} other {# makers}}',
-                values: {
+              {i18n._(
+                'dataSources.counts',
+                {
                   bullets: manifest.counts.bullets,
                   powders: manifest.counts.powders,
                   makers: manifest.counts.manufacturers,
                 },
-              })}
+                {
+                  message:
+                    '{bullets, plural, one {# bullet} other {# bullets}}, {powders, plural, one {# powder} other {# powders}}, {makers, plural, one {# maker} other {# makers}}',
+                  formats: ungrouped,
+                },
+              )}
             </Text>
             <Text size="sm" c="dimmed">
               {i18n._({

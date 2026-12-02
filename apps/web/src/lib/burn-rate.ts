@@ -357,6 +357,11 @@ export function orderPowders(
     const r3 = (x: number | undefined) => (x === undefined ? undefined : Number(x.toFixed(3)))
     return { ...row, meanVivacity: r3(m.value), low: r3(m.low), high: r3(m.high) }
   })
+  return rankByRate(rows)
+}
+
+/** Sets `burnRateOrder` in place on the rows with a mean rate, 1 the fastest; the rows keep their places. */
+export function rankByRate<T extends PowderRow>(rows: T[]): T[] {
   const placed = rows.filter((r) => r.meanVivacity !== undefined)
   placed.sort((a, b) => (b.meanVivacity ?? 0) - (a.meanVivacity ?? 0))
   for (const [i, r] of placed.entries()) r.burnRateOrder = i + 1

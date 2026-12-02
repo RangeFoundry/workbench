@@ -20,9 +20,16 @@ async function listedSets(): Promise<ListedSet[]> {
   return listing?.sets ?? []
 }
 
-/** The indexes of the sets `ids` that this build lists; an id it does not list is skipped. */
+/** The indexes of the sets `ids` that this build lists; an id it does not list, or whose index cannot be read, is skipped, so the built-in catalogue still opens. */
 export async function setIndexes(ids: readonly string[]): Promise<SetIndex[]> {
-  const read = await Promise.all(ids.map((id) => dataFile<SetIndex>(`catalogue/sets/${id}/index`)))
+  if (ids.length === 0) return []
+  // the worker's records cache can still hold the index of a set a later build dropped
+  const listed = await listedSets().catch(() => [])
+  const read = await Promise.all(
+    listed
+      .filter((s) => ids.includes(s.id))
+      .map((s) => dataFile<SetIndex>(`catalogue/sets/${s.id}/index`).catch(() => undefined)),
+  )
   return read.filter((i) => i !== undefined)
 }
 

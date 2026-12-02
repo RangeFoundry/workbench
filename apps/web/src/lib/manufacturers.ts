@@ -173,6 +173,8 @@ export function fetchManufacturers() {
     const items = apiFetch('manufacturers')
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        // the catalogue reads the choice after an import: a switch meanwhile answers for another choice than `sets`
+        if (readOnSets().join(',') !== sets && listing?.items === items) listing = undefined
         return ((await res.json()) as { items: ManufacturerSummary[] }).items
       })
       .catch((e) => {

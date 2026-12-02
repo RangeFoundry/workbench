@@ -65,7 +65,7 @@ export const inOrigins = (
   available: readonly Origin[] = origins,
 ) => readOrigins(src, available).includes(originOf(row))
 
-/** The source filter as a named filter ("Mine only"); false while every source of `available` is on. */
+/** The source filter as a named filter ("Mine only", "RangeFoundry, Mine only"); false while every source of `available` is on. */
 export const onlyText = (
   i18n: I18n,
   on: readonly Origin[],
@@ -73,11 +73,11 @@ export const onlyText = (
   sets: readonly ListedSet[] = [],
 ) =>
   on.length < available.length &&
-  on[0] !== undefined &&
+  on.length > 0 &&
   i18n._({
     id: 'sources.only',
     message: '{source} only',
-    values: { source: originName(i18n, on[0], sets) },
+    values: { source: on.map((o) => originName(i18n, o, sets)).join(', ') },
   })
 
 /** Rows per source; a data set's rows under its id. */
