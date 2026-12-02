@@ -45,6 +45,10 @@ const noModelFiles: Plugin = {
 /** The built ui package, which Vite reads through the workspace link. */
 const uiDist = path.join(import.meta.dirname, '../../packages/ui/dist')
 
+/** A page's prerender path: Start's `withBase` skips a path that starts like the base, so `/workbench` would overwrite home. */
+const prerenderPath = (page: string, base: string) =>
+  base && (page === base || page.startsWith(`${base}/`)) ? `${base}${page}` : page
+
 /** The ONNX Runtime Web build that loads its WASM files from `wasmPaths`; the package's default build makes the bundler emit them (src/lib/onnx-model.ts). */
 const onnxWasm = 'node_modules/onnxruntime-web/dist/ort.wasm.min.mjs'
 
@@ -136,7 +140,7 @@ export default defineConfig(({ command }) => {
         pages: [
           // the shell takes `/`, so a query gives home its own entry until TanStack/router#8741 closes
           { path: '/?root', prerender: { onSuccess: () => ({ path: '/' }) } },
-          ...[...staticPaths, ...records].map((page) => ({ path: page })),
+          ...[...staticPaths, ...records].map((page) => ({ path: prerenderPath(page, base) })),
         ],
         // a sitemap holds absolute addresses, which need the site's origin
         sitemap: site ? { enabled: true, host: `${site}${base}` } : { enabled: false },
