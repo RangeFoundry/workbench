@@ -236,8 +236,8 @@ export function useHoleDetection({
   const runScale = useRef(1)
   /** Whether that run measured its hole size: else an accepted proposal keeps no hole diameter. */
   const runMeasured = useRef(false)
-  /** The requested hole size of the last run, m: another one detects again. */
-  const ranAt = useRef<number | undefined>(undefined)
+  /** The requested hole size of the last run (source and m) and the size it used, m: another request that changes the size used detects again. */
+  const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
   const { system } = useUnits()
   const { classes, picked, setCaliber } = useCaliberClasses(group)
   const { turn, choices, size, requested, geometry, region } = detectionInputs({
@@ -249,6 +249,7 @@ export function useHoleDetection({
     photo,
     classSize: sameSize(classes?.list),
   })
+  const request = requested && `${requested.source} ${requested.diameter}`
 
   /** Counts stops, so pending photo and face reads cannot resume a cancelled operation. */
   const stops = useRef(0)
@@ -390,7 +391,7 @@ export function useHoleDetection({
     if (stops.current !== stopped) return
     if (!blob) return setProgress(undefined)
     const pxPerM = localPxPerM(frame, region)
-    ranAt.current = requested?.diameter
+    ranAt.current = { request, hole: hole0 }
     ask(
       {
         kind: 'detect',
@@ -586,10 +587,14 @@ export function useHoleDetection({
       awaiting.current = false
       return void run().catch(failed)
     }
-    if (result && requested && ranAt.current !== undefined && requested.diameter !== ranAt.current)
-      run().catch(failed)
+    const last = ranAt.current
+    if (result && request && last && request !== last.request) {
+      if (size?.diameter !== last.hole) run().catch(failed)
+      // the run used this size already, as a learned one
+      else last.request = request
+    }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- when the sheet, the record, the classes or the requested hole size change
-  }, [frame, record, photo, classes, requested?.diameter])
+  }, [frame, record, photo, classes, request])
 
   /** The user picked a face (and its event) of the choice: its fit from the rings found. */
   async function pickFace(value: string) {

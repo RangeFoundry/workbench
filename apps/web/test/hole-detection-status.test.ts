@@ -115,6 +115,49 @@ it('the shots a run measures do not start another run, though they set a learned
   expect(StubWorker.made).toHaveLength(1)
 })
 
+it('a typed hole size that differs from the learned size the run used detects again', async () => {
+  vi.stubGlobal('Worker', StubWorker)
+  // shots of an earlier run, placed by hand here: their 6 mm is the learned size, ahead of the bullet's 7.62 mm
+  const at = (x: number) => ({ x, y: 0, placement: 'placed' as const, holeDiameter: 0.006 })
+  let g: ShotGroup = { ...group, shots: [at(-0.02), at(0), at(0.02)] }
+  const shown: { photo?: { width: number; height: number } } = {}
+  const frame = frameOf(sheet)
+  const none = () => {}
+  const useDetection = () =>
+    useHoleDetection({
+      sheet,
+      sheetId: 's1',
+      frame,
+      group: g,
+      photo: shown.photo,
+      bullet: 0.00762,
+      onGroup: (f) => {
+        g = f(g)
+      },
+      onTurn: none,
+      openCalibrate: none,
+      onFace: none,
+      say: none,
+      tool: 'select',
+      startTool: none,
+    })
+  const { result, rerender } = renderHook(useDetection)
+  result.photoAdded('p1')
+  shown.photo = { width: 1200, height: 1000 }
+  rerender()
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(1))
+  defined(StubWorker.made[0]).onmessage?.(
+    new MessageEvent<WorkerReply>('message', {
+      data: { kind: 'proposals', proposals: [], flagged: [] },
+    }),
+  )
+  rerender()
+  // the bullet's size typed: the run used 6 mm, so 7.62 mm detects again
+  g = { ...g, detection: { expectedHoleDiameter: 0.00762 } }
+  rerender()
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(2))
+})
+
 it('an example run with an area to place by hand words its whole status in the language shown', async () => {
   vi.stubGlobal('Worker', StubWorker)
   const said: LinguiSay[] = []
