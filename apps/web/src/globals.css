@@ -4400,7 +4400,7 @@ main .library-head.page-panel-head > .page-panel-title {
   display: contents;
 }
 
-/* one flow below 75em in the order of the markup: Cartridge, Gun, Powder, Bullet, the figure */
+/* one flow below 75em in the order of the markup: Cartridge, Gun, Bullet, Powder, the figure */
 @media (width < 75em) {
   .workbench .panels {
     display: flex;
@@ -6736,6 +6736,15 @@ main .library-head.page-panel-head > .page-panel-title {
     text-align: end;
   }
 
+  /* beside its value: a note that comes and goes with the value keeps the row's height */
+  .workbench .readouts.readout-list dd:has(+ .readout-beside) {
+    margin-inline-start: auto;
+  }
+
+  .workbench .readouts.readout-list dd.readout-beside {
+    flex-basis: auto;
+  }
+
   .workspace-results .readouts.readout-list {
     position: static;
   }
@@ -7057,6 +7066,42 @@ main .library-head.page-panel-head > .page-panel-title {
 .workbench .ladder-strip {
   display: block;
   margin-block-end: var(--space-2xs);
+}
+
+/* one step: a line that never wraps, so a flag that comes or goes moves nothing below; a cut flag has its text in its title */
+.workbench .ladder-strip:not(:has(.ladder-cells)) {
+  height: 1lh;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.workbench .ladder-step {
+  float: left;
+}
+
+.workbench :is(.ladder-step, .ladder-aside) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workbench .ladder-aside {
+  display: block;
+}
+
+/* phones: two lines, the step, then its flag and the note */
+@media screen and (width < 48em) {
+  .workbench .ladder-strip:not(:has(.ladder-cells)) {
+    height: 2lh;
+  }
+
+  .workbench .ladder-step {
+    display: block;
+    float: none;
+  }
+
+  .workbench .ladder-aside {
+    clear: left;
+  }
 }
 
 .workbench .ladder-cells {

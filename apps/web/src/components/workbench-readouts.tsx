@@ -510,7 +510,9 @@ export function Readouts({
           <dd className={ratio === undefined ? readoutPhrase : undefined}>
             {ratio === undefined && !printed ? t('not available') : loadRatioText(ok, ratio, t)}
           </dd>
-          {ratio !== undefined && ratio > 1 && <dd className="readout-note">{t('compressed')}</dd>}
+          {ratio !== undefined && ratio > 1 && (
+            <dd className="readout-note readout-beside">{t('compressed')}</dd>
+          )}
           {readoutFact(fillTitle)}
         </div>
         <div>
@@ -830,8 +832,11 @@ export function LadderStrip({
               ? t('Step 0, main, {charge}', { charge: chargeText })
               : t('Step 0, main, {charge}, not run', { charge: chargeText })}
           </span>
-          {oneFlag && flagView(oneFlag)}
-          <span className="ladder-note">{t('Ladder steps are set in the Powder card.')}</span>
+          {/* one box, cut with an ellipsis: a fieldset cuts none */}
+          <span className="ladder-aside">
+            {oneFlag && flagView(oneFlag)}
+            <span className="ladder-note">{t('Ladder steps are set in the Powder card.')}</span>
+          </span>
         </>
       )}
     </fieldset>

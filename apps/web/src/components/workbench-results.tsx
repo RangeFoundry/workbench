@@ -177,6 +177,7 @@ const ResultChart = memo(function ResultChart() {
       }}
       strip={strip}
       playKey={`${ok.id} ${ok.selected}`}
+      axisKey={Object.values(ok.identity).join()}
       z1={z1}
       downloads={
         <RunDownloads

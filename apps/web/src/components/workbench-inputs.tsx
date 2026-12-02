@@ -189,20 +189,14 @@ export const firearmMassSpec = {
   positive: true,
 } as const satisfies FieldSpec
 
-/** In a window lower than 45em the burn-rate figure takes the cartridge figure's place, which moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. */
+/** In a window lower than 45em the burn-rate figure takes the cartridge figure's place, which moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
 const panelColumns: InputPanel[][] = [
-  ['cartridge', 'firearm'],
-  ['powder', 'bullet'],
-]
-/** From 150em Bullet and Powder stand side by side in that order, the DOM's order too, so Tab follows the screen. */
-const threeColumns: InputPanel[][] = [
   ['cartridge', 'firearm'],
   ['bullet', 'powder'],
 ]
 
 /** From 75em the figure stands under the first column, below it after the cards (`panelColumns`). */
 const columnsFrame = '(width >= 75em)'
-const threeColumnsFrame = '(width >= 150em)'
 /** A window this high lists the Powder card's model parameters without a click; a lower one keeps them behind one row. */
 const tallFrame = '(height >= 62em)'
 
@@ -542,7 +536,6 @@ export function InputCards() {
   const { t } = useTranslation()
   const short = useMediaQuery(shortFrame, false) ?? false
   const columns = useMediaQuery(columnsFrame, false) ?? false
-  const three = useMediaQuery(threeColumnsFrame, false) ?? false
   const [figureCard, setFigureCard] = useState<HTMLDivElement | null>(null)
   const { figureTab } = useLoad()
   /** The card's record is chosen: the head shows its name as text. */
@@ -558,9 +551,8 @@ export function InputCards() {
     <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
       {/* fixed cards: icon and title in the heading, the record in its picker */}
       <div className="panels">
-        {(three ? threeColumns : panelColumns).map((column, i) => (
-          // the same key in both orders, so the column keeps its cards across 150em
-          <div key={column.toSorted((a, b) => a.localeCompare(b)).join()} className="panel-column">
+        {panelColumns.map((column, i) => (
+          <div key={column.join()} className="panel-column">
             {column.map((p) => (
               <Paper
                 key={p}

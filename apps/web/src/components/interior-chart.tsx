@@ -109,6 +109,7 @@ export function InteriorChart({
   playKey,
   z1,
   downloads,
+  axisKey,
 }: {
   /** Valid steps in ladder order, one without a ladder. `label`: the step as the page names it, relative to the main charge; `value`: its charge or seating as shown. */
   steps: {
@@ -135,6 +136,8 @@ export function InteriorChart({
   z1?: number | undefined
   /** What the data dialog offers to download, above its tables. */
   downloads?: ReactNode
+  /** One load: while it stands and no run is higher than the pressure axis, the axis keeps its scale. */
+  axisKey: string
 }) {
   const { x, quantity } = view
   const { t, language } = useTranslation()
@@ -189,9 +192,15 @@ export function InteriorChart({
     stepName,
     mass,
     JSON.stringify(lines),
+    axisKey,
   ].join('|')
+  // the pressure axis drawn for this load in this unit, which a lower run keeps
+  const drawnAxis = useRef<{ key: string; axis?: { max: number; interval: number } }>({ key: '' })
   const option = useMemo(() => {
+    const key = `${axisKey}|${system.pressure.symbol}`
+    if (drawnAxis.current.key !== key) drawnAxis.current = { key }
     const base = interiorOption({
+      pressureAxis: drawnAxis.current.axis,
       steps,
       selected,
       mass,
@@ -205,6 +214,10 @@ export function InteriorChart({
       t,
       compact,
     })
+    if (withPressure) {
+      const { max, interval } = nth(base.yAxis, 0)
+      drawnAxis.current.axis = { max, interval }
+    }
     const cell = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`
     return {
       ...base,
