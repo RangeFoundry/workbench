@@ -46,4 +46,4 @@ export {
   type PrintedFace,
   type Ring,
 } from './target-face.ts'
-export { otsu } from './target-paper.ts'
+export { otsu, paperOutline } from './target-paper.ts'

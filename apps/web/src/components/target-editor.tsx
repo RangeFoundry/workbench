@@ -2497,6 +2497,7 @@ function Canvas({ ed }: { ed: Ed }) {
         layer={layer}
       />
       {detect.progressBar}
+      {detect.chips}
       {/* the tool hint and the last message, on the canvas: nothing moves when it changes */}
       <p className="target-status" role="status" title={hint}>
         {hint}
@@ -2582,14 +2583,8 @@ function SideHead({ ed, title }: { ed: Ed; title: string }) {
 
 /** The content of the side tab `v`. */
 function SidePanel({ ed, v }: { ed: Ed; v: string }) {
-  const { group, stats, detect, addShot, notesPanel, charges } = ed
-  if (v === 'groups')
-    return (
-      <>
-        <GroupPanel ed={ed} />
-        {detect.panel}
-      </>
-    )
+  const { group, stats, addShot, notesPanel, charges } = ed
+  if (v === 'groups') return <GroupPanel ed={ed} />
   if (v === 'shots')
     return (
       <>
@@ -2821,7 +2816,7 @@ function StatsSide({ ed }: { ed: Ed }) {
 /** The target body: the canvas with the panels beside it, in the layout the width allows. */
 function Body({ ed }: { ed: Ed }) {
   const { i18n } = useLingui()
-  const { compact, wide, phone, panel, detect } = ed
+  const { compact, wide, phone, panel } = ed
   if (compact)
     return (
       <>
@@ -2840,7 +2835,6 @@ function Body({ ed }: { ed: Ed }) {
         >
           <SideHead ed={ed} title={i18n._({ id: 'targetEditor.groups', message: 'Groups' })} />
           <GroupPanel ed={ed} />
-          {detect.panel}
         </aside>
         <Canvas key="canvas" ed={ed} />
         <StatsSide key="right" ed={ed} />
