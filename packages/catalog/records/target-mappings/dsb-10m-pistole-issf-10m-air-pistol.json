@@ -1,0 +1,16 @@
+{
+  "id": "dsb-10m-pistole-issf-10m-air-pistol",
+  "discipline": "dsb-10m-pistole",
+  "face": "issf-10m-air-pistol",
+  "event": "dsb-10-m-pistole",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 7, Teil 0 Seite 66, PDF p. 84",
+        "fields": ["discipline", "face", "event"]
+      }
+    ]
+  }
+}

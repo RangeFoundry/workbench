@@ -1,0 +1,22 @@
+{
+  "id": "dsb-laufende-scheibe-50m-dsb-nr13-50m-running-target",
+  "discipline": "dsb-laufende-scheibe-50m",
+  "face": "dsb-nr13-50m-running-target",
+  "event": "dsb-laufende-scheibe-50-m",
+  "shotCount": 60,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 84, PDF p. 102 (row 4.20, column Scheibe Nr.: 13)",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 84, PDF p. 102 (row 4.20, column Wettkampfschüsse)",
+        "fields": ["shotCount"]
+      }
+    ]
+  }
+}

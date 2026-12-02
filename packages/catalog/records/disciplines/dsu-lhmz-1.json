@@ -1,0 +1,98 @@
+{
+  "id": "dsu-lhmz-1",
+  "federation": "dsu",
+  "name": "Halbautomatisches Gewehr Mehrdistanz 50 m Zielfernrohr / Dot",
+  "number": "LHMZ 1",
+  "section": "Kapitel 3, Langwaffenübungen, LHMZ 1",
+  "page": "Seiten 51 bis 52, PDF pp. 109 to 110",
+  "distance": {
+    "value": 50000,
+    "raw": "50, 40, 30, 20 Meter",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": [
+      "rimfire-22",
+      "rifle-30",
+      "rifle-30-carbine",
+      "rifle-8mm",
+      "pistol-9mm",
+      "revolver-357-38",
+      "pistol-9x18",
+      "pistol-40-10mm",
+      "revolver-41",
+      "revolver-44",
+      "pistol-45",
+      "revolver-45-colt"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["prone", "kneeling", "standing"],
+    "supports": ["freehand", "sling"],
+    "sights": ["optical", "reflex"],
+    "ammunition": {
+      "handloads": true
+    },
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 390
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 51 bis 52, PDF pp. 109 to 110",
+        "fields": ["federation", "section", "page", "distance", "category", "caliberClasses"],
+        "note": "Group 1 is rimfire .22. Group 2 is handgun calibres, 9 mm Luger up to .45 ACP, expanded with the Kalibereinteilung (bullet diameter 9 mm to .45) to the handgun classes in that range. Group 3 is limited by case length (40 mm) and calibre (8 mm): the classes of the cartridges the book names (.30 Carbine, 7.62 x 39, 7.92 x 33) are listed, other short cartridges under the limit are not."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Inhaltsverzeichnis Langwaffen, Seite 3 (PDF p. 61)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Kurzbezeichnungen Langwaffen, Seite 4 (PDF p. 230)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Kalibereinteilung, Seite 10 (PDF p. 68)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 51 bis 52, PDF pp. 109 to 110",
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.timeLimits"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 51 bis 52, PDF pp. 109 to 110",
+        "fields": ["rules.supports"],
+        "note": "The carrying sling may serve as shooting sling in the prone position only."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 51 bis 52, PDF pp. 109 to 110",
+        "fields": ["rules.sights"],
+        "note": "Telescopic sight or dot."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Kalibereinteilung, Seite 10 (PDF p. 68)",
+        "fields": ["rules.ammunition"],
+        "note": "Factory and reloaded cartridges are allowed; reloads must match the performance of the calibre."
+      }
+    ]
+  }
+}

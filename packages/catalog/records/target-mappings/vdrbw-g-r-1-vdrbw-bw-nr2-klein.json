@@ -1,0 +1,18 @@
+{
+  "id": "vdrbw-g-r-1-vdrbw-bw-nr2-klein",
+  "discipline": "vdrbw-g-r-1",
+  "face": "vdrbw-bw-nr2-klein",
+  "event": "vdrbw-g-r-1-repetiergewehr",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.4.9, Seite 64, PDF p. 64; Scheibe 10.1, Seite 96, PDF p. 96",
+        "fields": ["discipline", "face", "event", "shotCount"],
+        "note": "The book allows 15 record shots at championships or on need (9.4.15)."
+      }
+    ]
+  }
+}

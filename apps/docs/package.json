@@ -1,0 +1,68 @@
+{
+  "name": "@rangefoundry/docs",
+  "version": "0.0.7",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "check": "node check.mjs",
+    "typecheck": "tsc -p examples",
+    "site:build": "pnpm run site:openapi && pnpm run site:library && pnpm run site:research && docusaurus build",
+    "site:research": "node scripts/research-index.mts",
+    "site:library": "typedoc",
+    "site:openapi": "node scripts/openapi.mts",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/*.test.mts",
+    "test:site": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test site-tests/*.test.mts",
+    "test:coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout scripts/*.test.mts"
+  },
+  "devDependencies": {
+    "@docusaurus/theme-common": "3.10.2",
+    "@docusaurus/tsconfig": "3.10.2",
+    "@docusaurus/types": "3.10.2",
+    "@rangefoundry/ballistics": "workspace:*",
+    "@rangefoundry/cli": "workspace:*",
+    "@rangefoundry/catalog": "workspace:*",
+    "@rangefoundry/svg-drawings": "workspace:*",
+    "@rangefoundry/importers": "workspace:*",
+    "@rangefoundry/schema": "workspace:*",
+    "@rangefoundry/tools": "workspace:*",
+    "@rangefoundry/web": "workspace:*",
+    "typedoc": "^0.28.20",
+    "typescript": "~6.0.0",
+    "vfile": "6.0.3"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/plugin-content-docs": "3.10.2",
+    "@docusaurus/plugin-sitemap": "3.10.2",
+    "@docusaurus/theme-classic": "3.10.2",
+    "@lingui/core": "6.12.0",
+    "@lingui/react": "6.12.0",
+    "@mantine/core": "catalog:",
+    "@mantine/hooks": "catalog:",
+    "@rangefoundry/api": "workspace:*",
+    "@rangefoundry/design-tokens": "workspace:*",
+    "@rangefoundry/ui": "workspace:*",
+    "@scalar/api-reference": "1.83.0",
+    "katex": "0.19.1",
+    "lucide-react": "1.78.0",
+    "pagefind": "1.6.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0",
+    "yaml": "catalog:"
+  },
+  "browserslist": {
+    "production": [
+      "last 2 chrome version",
+      "last 2 firefox version",
+      "last 2 safari version",
+      "last 2 edge version"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "@rangefoundry/cli",
+  "version": "0.0.3",
+  "private": true,
+  "description": "The ballistics command: runs the RangeFoundry compute operations offline and verifies and fits interior ballistics models on load data.",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RangeFoundry/workbench.git",
+    "directory": "apps/cli"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "bin": {
+    "ballistics": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "!dist/*.tsbuildinfo",
+    "examples",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "schema": "node src/write-json-schema.ts && biome format --write schema",
+    "typecheck": "tsc --noEmit",
+    "golden:update": "vitest run test/golden.test.ts --update",
+    "test": "vitest run --coverage && publint --strict",
+    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives"
+  },
+  "dependencies": {
+    "@commander-js/extra-typings": "catalog:",
+    "@rangefoundry/ballistics": "workspace:*",
+    "@rangefoundry/catalog": "workspace:*",
+    "@rangefoundry/catalog-files": "workspace:*",
+    "@rangefoundry/svg-drawings": "workspace:*",
+    "@rangefoundry/schema": "workspace:*",
+    "@rangefoundry/statistics": "workspace:*",
+    "@rangefoundry/units": "workspace:*",
+    "@rangefoundry/use-cases": "workspace:*",
+    "commander": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@rangefoundry/api": "workspace:*",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "ajv": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "publint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

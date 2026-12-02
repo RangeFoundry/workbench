@@ -1,0 +1,55 @@
+{
+  "id": "dsu-svpg-1",
+  "federation": "dsu",
+  "name": "Vorderlader-Perkussionsscheibengewehr 50 m",
+  "number": "SVPG 1",
+  "section": "Kapitel 4, A) Vorderlader, II. Langwaffen, SVPG 1",
+  "page": "Seite 10, PDF p. 132",
+  "distance": {
+    "value": 50000,
+    "raw": "50 Meter",
+    "unit": "m"
+  },
+  "category": "muzzle-loader",
+  "rules": {
+    "firearm": "long-gun",
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["aperture"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 10, PDF p. 132",
+        "fields": ["federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Schwarzpulver und Vorderlader, Seite 1 (PDF p. 233)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 10, PDF p. 132",
+        "fields": [
+          "rules.firearm",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.timeLimits"
+        ]
+      }
+    ]
+  }
+}

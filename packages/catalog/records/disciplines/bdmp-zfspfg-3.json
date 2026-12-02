@@ -1,0 +1,84 @@
+{
+  "id": "bdmp-zfspfg-3",
+  "federation": "bdmp",
+  "name": "ZF Schwarzpulverfreigewehr, 300 bis 900 m",
+  "number": "SPFG3",
+  "section": "E.14",
+  "page": "Teil E, Seite 37 bis 41 von 42, PDF pp. 37 to 41",
+  "distance": {
+    "value": 900000,
+    "raw": "300 bis 900m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["single-shot"],
+    "positions": ["prone", "sitting"],
+    "supports": ["rest"],
+    "sights": ["optical"],
+    "maxMagnification": {
+      "value": 6
+    },
+    "maxFirearmMass": {
+      "value": 8000
+    },
+    "ammunition": {
+      "bulletTypes": ["lead"]
+    },
+    "sighters": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline",
+        "includesSighters": true
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14, E.14.1, Teil E, Seite 37 von 42, PDF p. 37",
+        "fields": ["name", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.8, Teil E, Seite 38 von 42, PDF p. 38",
+        "fields": ["number"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.8, Teil E, Seite 38 von 42, PDF p. 38",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.1, E.14.3, E.14.4, Teil E, Seite 37 von 42, PDF p. 37",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.sights",
+          "rules.maxMagnification",
+          "rules.maxFirearmMass",
+          "rules.ammunition"
+        ]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.6, Teil E, Seite 37 bis 38 von 42, PDF pp. 37 to 38",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.7, Teil E, Seite 38 von 42, PDF p. 38",
+        "fields": ["rules.sighters", "rules.timeLimits"]
+      }
+    ],
+    "note": "Class SPFG 3 of E.14. E.14.8 gives 300 to 900 m and does not say which distances make a match, the record holds the longest. The organiser may instead announce 5 sighters and 15 scored shots in 45 min. Cross sticks serve as the rest; shooters aged 60 and over follow E.0.14."
+  }
+}

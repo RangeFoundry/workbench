@@ -1,0 +1,23 @@
+{
+  "id": "bdmp-lar-4-bdmp-pp1",
+  "discipline": "bdmp-lar-4",
+  "face": "bdmp-pp1",
+  "event": "bdmp-lar-4-lever-action-rifle-4-lar-pp1",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.8, Teil D, Seite 104 von 294, PDF p. 104",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.6, Teil D, Seite 104 von 294, PDF p. 104",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "Full-size PP 1 face at every station, number of faces by scorability (D.16B.8). 12 shots at 25 m, 12 at 15 m, 6 at 10 m (D.16B.11). No sighters (D.16B.14)."
+  }
+}

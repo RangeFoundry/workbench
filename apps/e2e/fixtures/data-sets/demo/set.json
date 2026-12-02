@@ -1,0 +1,14 @@
+{
+  "id": "demo",
+  "title": "Demo project database",
+  "label": "DEMO",
+  "idPrefix": "demo",
+  "source": "demo-source",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Records from the Demo project database, licensed under CC BY-SA 4.0, converted to this catalog's record format. To ask for their removal, open an issue at https://example.org/catalog/issues.",
+  "url": "https://example.org/demo/tree/0123456789abcdef0123456789abcdef01234567/data",
+  "removalContact": "https://example.org/catalog/issues",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "committed": "2026-11-23",
+  "counts": { "manufacturers": 1, "bullets": 2, "powders": 1 }
+}

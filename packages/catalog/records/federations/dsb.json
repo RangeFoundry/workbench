@@ -1,0 +1,38 @@
+{
+  "id": "dsb",
+  "name": "Deutscher Schützenbund e.V.",
+  "abbreviation": "DSB",
+  "country": "DE",
+  "internationalFederation": "issf",
+  "ruleBooks": ["dsb-sportordnung-2027"],
+  "website": "https://www.dsb.de/",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Impressum, Seite 8, PDF p. 10 (name, seat in Wiesbaden, list \"Mitglied in\" names the ISSF)",
+        "fields": ["name", "country", "internationalFederation"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Impressum, Seite 1, PDF p. 3 (title, edition 01.01.2027)",
+        "fields": ["ruleBooks"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.11.3.2, Teil 0 Seite 40, PDF p. 58 (technische Kommission des DSB)",
+        "fields": ["abbreviation"]
+      },
+      {
+        "title": "Homepage of Deutscher Schützenbund e.V.",
+        "publisher": "Deutscher Schützenbund e.V.",
+        "url": "https://www.dsb.de/",
+        "retrieved": "2026-10-27",
+        "origin": "public",
+        "fields": ["website"],
+        "note": "The page was loaded on the retrieval date: it answers and names the federation."
+      }
+    ]
+  }
+}

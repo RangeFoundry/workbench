@@ -1,0 +1,17 @@
+{
+  "id": "vdrbw-g-rzf-1-vdrbw-bw-nr2-klein",
+  "discipline": "vdrbw-g-rzf-1",
+  "face": "vdrbw-bw-nr2-klein",
+  "event": "vdrbw-g-rzf-1-repetier-zielfernrohrgewehr",
+  "shotCount": 20,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.9.9, Seite 74, PDF p. 74; Scheibe 10.1, Seite 96, PDF p. 96",
+        "fields": ["discipline", "face", "event", "shotCount"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Id of the set, also the name of its folder."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full name of the source the set credits."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short label that marks the set's records in lists."
+    },
+    "idPrefix": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Prefix of the ids of the set's bullets and powders: each starts with `<idPrefix>-`."
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Id of the source record in the set's `sources/` that every record of the set cites."
+    },
+    "license": {
+      "type": "string",
+      "pattern": "^(LicenseRef-)?[A-Za-z0-9.+-]+$",
+      "description": "SPDX id of the license of the set's records."
+    },
+    "attribution": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Credit, license and changes made in the conversion, shown with the set's records."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL of the source data at `commit`."
+    },
+    "removalContact": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to ask for removal of set records."
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Commit of the source the records were converted from."
+    },
+    "committed": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+      "description": "Date of that commit, ISO 8601."
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "manufacturers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "bullets": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "powders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "manufacturers",
+        "bullets",
+        "powders"
+      ],
+      "description": "Records of the set by kind, retired records not counted."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "label",
+    "idPrefix",
+    "source",
+    "license",
+    "attribution",
+    "url",
+    "removalContact",
+    "commit",
+    "committed",
+    "counts"
+  ],
+  "additionalProperties": false
+}

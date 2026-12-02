@@ -1,0 +1,84 @@
+{
+  "id": "dsu-lrmz-2",
+  "federation": "dsu",
+  "name": "Repetier Mehrdistanz 100 m Zielfernrohr / Dot",
+  "number": "LRMZ 2",
+  "section": "Kapitel 3, Langwaffenübungen, LRMZ 2",
+  "page": "Seiten 39 bis 40, PDF pp. 97 to 98",
+  "distance": {
+    "value": 100000,
+    "raw": "100, 50, 25 Meter",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": [
+      "rifle-22-cf",
+      "rifle-6mm",
+      "rifle-25",
+      "rifle-6-5",
+      "rifle-270",
+      "rifle-7mm",
+      "rifle-30",
+      "rifle-30-carbine",
+      "rifle-8mm",
+      "rifle-338"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["repeater"],
+    "positions": ["prone", "kneeling", "standing"],
+    "supports": ["freehand", "sling"],
+    "sights": ["optical", "reflex"],
+    "ammunition": {
+      "handloads": true
+    },
+    "seriesShots": 5
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 39 bis 40, PDF pp. 97 to 98",
+        "fields": ["federation", "section", "page", "distance", "category", "caliberClasses"],
+        "note": "The book prints diameter ranges per group: .22 centre-fire up to 6 mm, over 6 up to 8 mm, over 8 up to .460. Only rifle classes are listed; classes of handgun cartridges, whose diameters also lie in the ranges, and cartridges without a class (.375, .416, .45-70) are not. Classes group by bullet diameter, so a class can also hold cartridges that the range does not name."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Inhaltsverzeichnis Langwaffen, Seite 3 (PDF p. 61)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Kurzbezeichnungen Langwaffen, Seite 3 (PDF p. 229)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 39 bis 40, PDF pp. 97 to 98",
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.seriesShots"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 39 bis 40, PDF pp. 97 to 98",
+        "fields": ["rules.supports"],
+        "note": "The carrying sling may serve as shooting sling in the prone position only."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 39 bis 40, PDF pp. 97 to 98",
+        "fields": ["rules.sights"],
+        "note": "Telescopic sight or dot."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Kalibereinteilung, Seite 10 (PDF p. 68)",
+        "fields": ["rules.ammunition"],
+        "note": "Factory and reloaded cartridges are allowed; reloads must match the performance of the calibre."
+      }
+    ]
+  }
+}

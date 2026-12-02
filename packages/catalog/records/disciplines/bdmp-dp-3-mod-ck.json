@@ -1,0 +1,66 @@
+{
+  "id": "bdmp-dp-3-mod-ck",
+  "federation": "bdmp",
+  "name": "Dienstpistole 3 Modifikation Carbine Kit",
+  "number": "DP 3 Mod. C.K.",
+  "section": "C.5A",
+  "page": "Teil C, Seite 16 bis 17 von 142, PDF pp. 16 to 17",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "rules": {
+    "actions": ["semi-automatic"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["original"],
+    "minTriggerWeight": {
+      "value": 1360
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket", "hollow-point"]
+    },
+    "sighters": 5,
+    "seriesShots": 5
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A, C.5A.1, Teil C, Seite 16 von 142, PDF p. 16",
+        "fields": ["name", "number", "federation", "section", "page"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A.7, Teil C, Seite 17 von 142, PDF p. 17",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A.1, Teil C, Seite 16 von 142, PDF p. 16",
+        "fields": ["rules.actions", "rules.sights", "rules.minTriggerWeight"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A.3, Teil C, Seite 16 von 142, PDF p. 16",
+        "fields": ["rules.ammunition"],
+        "note": "All bullet forms except wadcutters."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A.4, Teil C, Seite 16 von 142, PDF p. 16",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Fired with the shoulder stock in the shoulder."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A.8, Teil C, Seite 17 von 142, PDF p. 17",
+        "fields": ["rules.sighters", "rules.seriesShots"]
+      }
+    ],
+    "note": "The heading and the contents page spell Mod. C. K. (Carbine Kit), the running footer of Teil C, PDF pp. 16 and 17 spells Mod. K. K. (Karabiner Kits); the record keeps the heading. C.5A.11 (Teil C, PDF p. 17) adds DP 3 Mod. Optical Sight, scored separately with the distance, shots and face of this record."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "vdrbw-g-30-m1-50-bdmp-nr1-50m",
+  "discipline": "vdrbw-g-30-m1-50",
+  "face": "bdmp-nr1-50m",
+  "event": "vdrbw-g-30-m1-halbautomatisches-gewehr-50-m",
+  "shotCount": 15,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.8.9, Seite 72, PDF p. 72; Scheibe 10.5, Seite 100, PDF p. 100",
+        "fields": ["discipline", "face", "event", "shotCount"]
+      }
+    ]
+  }
+}

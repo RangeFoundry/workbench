@@ -1,0 +1,64 @@
+{
+  "id": "fixture-powder-fp40",
+  "manufacturer": "fixture-powder",
+  "name": "FP40",
+  "grainForm": "extruded",
+  "propellantBase": "double",
+  "listedCartridges": ["308-win", "6-5-creedmoor"],
+  "interior": {
+    "model": "m3",
+    "fitted": ["vivacity", "energy"],
+    "vivacity": {
+      "value": 0.612,
+      "standardUncertainty": 0.03
+    },
+    "energy": {
+      "value": 3950000,
+      "standardUncertainty": 190000
+    },
+    "gamma": 1.215,
+    "covolume": {
+      "value": 0.00097
+    },
+    "density": {
+      "value": 1.6
+    },
+    "pressureExponent": 1,
+    "referencePressure": {
+      "value": 0.980665
+    },
+    "ignitionPressure": {
+      "value": 50
+    },
+    "propellantTemperature": {
+      "value": 21
+    },
+    "resistance": {
+      "stress": {
+        "value": 4.2
+      },
+      "oversize": 1.3,
+      "engraving": 0
+    },
+    "burnForm": {
+      "kind": "twoStage",
+      "a": {
+        "value": 0.05
+      },
+      "m": 0.5,
+      "q": 0.5,
+      "z1": 0.8
+    }
+  },
+  "provenance": {
+    "kind": "fitted",
+    "sources": [
+      {
+        "source": "synthetic-test-data",
+        "kind": "fitted",
+        "fields": ["name", "grainForm", "propellantBase", "listedCartridges", "interior"],
+        "note": "Invented values for tests and the example; not a real product."
+      }
+    ]
+  }
+}

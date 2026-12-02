@@ -1,0 +1,7793 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-22 11:53+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+msgid "sourceLink.page"
+msgstr ", page {page}"
+
+msgid "settingsSections.singleKeysHelp"
+msgstr "? opens the shortcut list, / searches the list on a page. Shortcuts with Ctrl or Cmd always work."
+
+msgid "bulletPhoto.differs"
+msgstr "(differs)"
+
+msgid "cartridgeDesigner.wallFromG1"
+msgstr "(H2 - G1) / 2 = {wall, decimal} mm"
+
+msgid "chargeTarget.notLoadData"
+msgstr "(simulation, not load data)."
+
+msgid "log.imported"
+msgstr "{added, decimal} entries added, {equal, decimal} already in this browser, {replaced, decimal} replaced."
+
+msgid "events.imported"
+msgstr "{added} events added, {equal} already in this browser, {replaced} replaced."
+
+msgid "offline.notStored"
+msgstr "{address} was never opened on this device, so it is not stored. The tools, your own records and pages you opened before work offline."
+
+msgid "holeDetection.proposedMaybe"
+msgstr "{count, decimal} proposed, {maybe, decimal} maybe"
+
+msgid "holeDetection.proposedMaybeAcceptThem"
+msgstr "{count, decimal} proposed, {maybe, decimal} maybe: accept them to add shots."
+
+msgid "targetDesigner.drawingLabel"
+msgstr "{count, plural, one {{name}: # ring, {size, decimal} mm across} other {{name}: # rings, {size, decimal} mm across}}"
+
+msgid "lists.countShown.cases"
+msgstr "{count, plural, one {{shown} of # brass} other {{shown} of # brass}}"
+
+msgid "lists.countShown.bullets"
+msgstr "{count, plural, one {{shown} of # bullet} other {{shown} of # bullets}}"
+
+msgid "lists.countShown.cartridges"
+msgstr "{count, plural, one {{shown} of # cartridge} other {{shown} of # cartridges}}"
+
+msgid "lists.countShown.disciplines"
+msgstr "{count, plural, one {{shown} of # discipline} other {{shown} of # disciplines}}"
+
+msgid "lists.countShown.logEntries"
+msgstr "{count, plural, one {{shown} of # entry} other {{shown} of # entries}}"
+
+msgid "lists.countShown.events"
+msgstr "{count, plural, one {{shown} of # event} other {{shown} of # events}}"
+
+msgid "lists.countShown.federations"
+msgstr "{count, plural, one {{shown} of # federation} other {{shown} of # federations}}"
+
+msgid "lists.countShown.firearms"
+msgstr "{count, plural, one {{shown} of # firearm} other {{shown} of # firearms}}"
+
+msgid "lists.countShown.powders"
+msgstr "{count, plural, one {{shown} of # powder} other {{shown} of # powders}}"
+
+msgid "lists.countShown.primers"
+msgstr "{count, plural, one {{shown} of # primer} other {{shown} of # primers}}"
+
+msgid "lists.countShown.faces"
+msgstr "{count, plural, one {{shown} of # target} other {{shown} of # targets}}"
+
+msgid "holeDetection.areasByHand"
+msgstr "{count, plural, one {# area to place by hand (dashed box).} other {# areas to place by hand (dashed box).}}"
+
+msgid "lists.count.cases"
+msgstr "{count, plural, one {# brass} other {# brass}}"
+
+msgid "lists.count.bullets"
+msgstr "{count, plural, one {# bullet} other {# bullets}}"
+
+msgid "lists.count.cartridges"
+msgstr "{count, plural, one {# cartridge} other {# cartridges}}"
+
+msgid "powders.trainingCartridges"
+msgstr "{count, plural, one {# cartridge} other {# cartridges}}"
+
+msgid "powderTune.charges"
+msgstr "{count, plural, one {# charge} other {# charges}}"
+
+msgid "events.count"
+msgstr "{count, plural, one {# competition event in this browser} other {# competition events in this browser}}"
+
+msgid "lists.count.disciplines"
+msgstr "{count, plural, one {# discipline} other {# disciplines}}"
+
+msgid "log.idTaken"
+msgstr "{count, plural, one {# entry not imported: a record of this browser has its id.} other {# entries not imported: records of this browser have their ids.}}"
+
+msgid "log.replaceCount"
+msgstr "{count, plural, one {# entry of the file differs from the one in this browser. Replace it?} other {# entries of the file differ from the ones in this browser. Replace them?}}"
+
+msgid "lists.count.logEntries"
+msgstr "{count, plural, one {# entry} other {# entries}}"
+
+msgid "log.entryCount"
+msgstr "{count, plural, one {# entry} other {# entries}}"
+
+msgid "logSummary.entryCount"
+msgstr "{count, plural, one {# entry} other {# entries}}"
+
+msgid "events.heldCount"
+msgstr "{count, plural, one {# event not imported: a record of this browser has its id.} other {# events not imported: records of this browser have their ids.}}"
+
+msgid "events.replaceCount"
+msgstr "{count, plural, one {# event of the file differs from the one in this browser. Replace it?} other {# events of the file differ from the ones in this browser. Replace them?}}"
+
+msgid "lists.count.events"
+msgstr "{count, plural, one {# event} other {# events}}"
+
+msgid "lists.count.federations"
+msgstr "{count, plural, one {# federation} other {# federations}}"
+
+msgid "powderDesigner.fieldsToFix"
+msgstr "{count, plural, one {# field to fix.} other {# fields to fix.}}"
+
+msgid "targetDesigner.fieldsToFix"
+msgstr "{count, plural, one {# field to fix.} other {# fields to fix.}}"
+
+msgid "recordSources.fieldCount"
+msgstr "{count, plural, one {# field} other {# fields}}"
+
+msgid "lists.count.firearms"
+msgstr "{count, plural, one {# firearm} other {# firearms}}"
+
+msgid "firearms.loadCount"
+msgstr "{count, plural, one {# load} other {# loads}}"
+
+msgid "lists.count.powders"
+msgstr "{count, plural, one {# powder} other {# powders}}"
+
+msgid "lists.count.primers"
+msgstr "{count, plural, one {# primer} other {# primers}}"
+
+msgid "events.otherKinds"
+msgstr "{count, plural, one {# record of another kind left out; Import of a File menu reads it.} other {# records of other kinds left out; Import of a File menu reads them.}}"
+
+msgid "log.otherKinds"
+msgstr "{count, plural, one {# record of another kind left out; Import of a File menu reads it.} other {# records of other kinds left out; Import of a File menu reads them.}}"
+
+msgid "home.recordCount"
+msgstr "{count, plural, one {# record} other {# records}}"
+
+msgid "holeDetection.referenceCount"
+msgstr "{count, plural, one {# reference} other {# references}}"
+
+msgid "targets.rings"
+msgstr "{count, plural, one {# ring} other {# rings}}"
+
+msgid "logSummary.unsavedLoadRounds"
+msgstr "{count, plural, one {# round of entries without a saved load is under its firearm only.} other {# rounds of entries without a saved load are under their firearms only.}}"
+
+msgid "log.roundTotal"
+msgstr "{count, plural, one {# round} other {# rounds}}"
+
+msgid "logSummary.roundCount"
+msgstr "{count, plural, one {# round} other {# rounds}}"
+
+msgid "holeDetection.shotsAdded"
+msgstr "{count, plural, one {# shot added.} other {# shots added.}}"
+
+msgid "sessionSummary.shotCount"
+msgstr "{count, plural, one {# shot} other {# shots}}"
+
+msgid "targetEditor.countShots"
+msgstr "{count, plural, one {# shot} other {# shots}}"
+
+msgid "sessionSummary.stringCount"
+msgstr "{count, plural, one {# string} other {# strings}}"
+
+msgid "lists.count.faces"
+msgstr "{count, plural, one {# target} other {# targets}}"
+
+msgid "powders.trainingRows"
+msgstr "{count, plural, one {# training row} other {# training rows}}"
+
+msgid "events.addRounds"
+msgstr "{count, plural, one {Add # round of this event to the round count of {name}?} other {Add # rounds of this event to the round count of {name}?}}"
+
+msgid "log.addRounds"
+msgstr "{count, plural, one {Add # round to the round count of {name}?} other {Add # rounds to the round count of {name}?}}"
+
+msgid "userData.moreProblems"
+msgstr "{count, plural, one {and # more problem} other {and # more problems}}"
+
+msgid "recordSources.lead"
+msgstr "{count, plural, one {Facts as {publishers} publishes them. {publishers} has not reviewed this record; its terms apply.} other {Facts as {publishers} publish them. They have not reviewed this record; their terms apply.}}"
+
+msgid "bulletCompare.notFoundIds"
+msgstr "{count, plural, one {No bullet with the id {ids}.} other {No bullets with the ids {ids}.}}"
+
+msgid "bulletCompare.invalidIds"
+msgstr "{count, plural, one {Not a bullet id: {ids}.} other {Not bullet ids: {ids}.}}"
+
+msgid "powderRecord.fittedStrings"
+msgstr "{count, plural, one {simulation parameters fitted to # string, {date}} other {simulation parameters fitted to # strings, {date}}}"
+
+msgid "targetEditor.excluded"
+msgstr "{count} ({excluded} excluded)"
+
+msgid "comparePicks.hidden"
+msgstr "{count} hidden"
+
+msgid "sessionSummary.countOfTotal"
+msgstr "{count} of {total}"
+
+msgid "comparePicks.selected"
+msgstr "{count} selected"
+
+msgid "comparePicks.selectedMax"
+msgstr "{count} selected (max {max})"
+
+msgid "holeDetection.faceChoice"
+msgstr "{face} ({outer}): {event}, {distance}"
+
+msgid "holeDetection.scaleCenterEllipsesOne"
+msgstr "{face}: scale and center from {count, decimal} ellipses (one ellipse, the center is approximate under tilt)."
+
+msgid "holeDetection.scaleCenterEllipses"
+msgstr "{face}: scale and center from {count, decimal} ellipses."
+
+msgid "log.fromTo"
+msgstr "{from} to {to}"
+
+msgid "targetEditor.shotXY"
+msgstr "{group}, shot {n, decimal}, x {x}, y {y}"
+
+msgid "designerField.help"
+msgstr "{help}"
+
+msgid "targetEditor.pointOfTotal"
+msgstr "{hint} Point {n, decimal} of {total, decimal}. {keys}"
+
+msgid "targetEditor.clicksBoth"
+msgstr "{horizontal, decimal} {horizontalDirection}, {vertical, decimal} {verticalDirection}"
+
+msgid "targetEditor.assumesCircularSpread"
+msgstr "{interval}; assumes circular spread."
+
+msgid "targetEditor.intervalOnly"
+msgstr "{interval}."
+
+msgid "targetEditor.referenceLabel"
+msgstr "{kind} {n, decimal}"
+
+msgid "targetEditor.referenceAdded"
+msgstr "{kind} {n, decimal} added."
+
+msgid "targetEditor.scaleMean"
+msgstr "{kind}; scale {deviation} % from the mean"
+
+msgid "cartridgeDesigner.labelValue"
+msgstr "{label} {value}."
+
+msgid "bulletDesigner.labelValue"
+msgstr "{label} {value}. "
+
+msgid "cartridgeDesigner.cleared"
+msgstr "{label} cleared."
+
+msgid "bulletDesigner.cleared"
+msgstr "{label} cleared. "
+
+msgid "bulletCompare.labelFrom"
+msgstr "{label} from {velocity}"
+
+msgid "fieldStrip.bandFrom"
+msgstr "{label} from {velocity}"
+
+msgid "fieldError.wholeNumber"
+msgstr "{label} must be a whole number."
+
+msgid "powderDesigner.above"
+msgstr "{label} must be above {min, decimal}."
+
+msgid "fieldError.atLeast"
+msgstr "{label} must be at least {min, decimal}{unit}."
+
+msgid "powderDesigner.atLeast"
+msgstr "{label} must be at least {min, decimal}{unit}."
+
+msgid "fieldError.atMost"
+msgstr "{label} must be at most {max, decimal}{unit}."
+
+msgid "powderDesigner.atMost"
+msgstr "{label} must be at most {max, decimal}{unit}."
+
+msgid "cartridgeDesigner.atMostInDesigner"
+msgstr "{label} must be at most {max} {unit} in the designer."
+
+msgid "powderDesigner.below"
+msgstr "{label} must be below {max, decimal}."
+
+msgid "fieldError.greaterThanZero"
+msgstr "{label} must be greater than 0{unit}."
+
+msgid "powderDesigner.greaterThanZero"
+msgstr "{label} must be greater than 0{unit}."
+
+msgid "powderDesigner.betweenMinMax"
+msgstr "{label} must lie between Min and Max."
+
+msgid "fieldTable.region"
+msgstr "{label} table"
+
+msgid "firearmEditor.mountField"
+msgstr "{label}, {name} mount {n}"
+
+msgid "directoryTable.aToZ"
+msgstr "{label}, A to Z"
+
+msgid "powderRecord.neighbor"
+msgstr "{label}, burn-rate order {order}"
+
+msgid "directoryTable.highToLow"
+msgstr "{label}, high to low"
+
+msgid "directoryTable.lowToHigh"
+msgstr "{label}, low to high"
+
+msgid "firearmEditor.opticField"
+msgstr "{label}, optic {n}"
+
+msgid "directoryTable.zToA"
+msgstr "{label}, Z to A"
+
+msgid "powderDesigner.addOneEntry"
+msgstr "{label}: add at least one entry."
+
+msgid "powderDesigner.minNotAboveMax"
+msgstr "{label}: Min must not be above Max."
+
+msgid "powderDesigner.notAccepted"
+msgstr "{label}: not accepted by the powder record."
+
+msgid "powderDesigner.casDigits"
+msgstr "{label}: write the CAS number as digits and hyphens, as 9004-70-0."
+
+msgid "holeDetection.doubleClickEnterAccepts"
+msgstr "{label}. Double-click or Enter accepts it, drag or arrow keys move it, Delete removes it."
+
+msgid "targetEditor.intervalDegreesFreedom"
+msgstr "{level, decimal} % interval {lower} to {upper} {unit} ({df, decimal} degrees of freedom)"
+
+msgid "powderTune.levelInterval"
+msgstr "{level} % interval"
+
+msgid "chargeTarget.pressureRangeValue"
+msgstr "{low} to {high}"
+
+msgid "powderCompare.lowToHigh"
+msgstr "{low} to {high}"
+
+msgid "powders.range"
+msgstr "{low} to {high}"
+
+msgid "sessionSummary.range"
+msgstr "{low} to {high}"
+
+msgid "sessionSummary.rangeWithUnit"
+msgstr "{low} to {high} {unit}"
+
+msgid "powderTune.lowerToUpper"
+msgstr "{lower} to {upper}"
+
+msgid "values.materialCore"
+msgstr "{material} core"
+
+msgid "construction.materialJacket"
+msgstr "{material} jacket"
+
+msgid "recordFields.percentRange"
+msgstr "{min, decimal} to {max, decimal} %"
+
+msgid "disciplines.cover.discipline"
+msgstr "{n, decimal} {unit} for the discipline"
+
+msgid "disciplines.cover.series"
+msgstr "{n, decimal} {unit} per series"
+
+msgid "disciplines.cover.shot"
+msgstr "{n, decimal} {unit} per shot"
+
+msgid "disciplines.cover.stage"
+msgstr "{n, decimal} {unit} per stage"
+
+msgid "construction.drivingBands"
+msgstr "{n} driving bands"
+
+msgid "seatingPreview.modeName"
+msgstr "{name}"
+
+msgid "powderSave.nameFit"
+msgstr "{name} (fit {n})"
+
+msgid "powderDesigner.userDesignNotCatalogue"
+msgstr "{name} (user design, not a catalogue record)"
+
+msgid "burnRateCompare.userDesign"
+msgstr "{name} (user design)"
+
+msgid "events.noRoundCount"
+msgstr "{name} has no round count; set one on the Firearms page to add the event to it."
+
+msgid "log.noRoundCount"
+msgstr "{name} has no round count; set one on the Firearms page to add the log to it."
+
+msgid "listSources.notDeleted"
+msgstr "{name} was not deleted: the browser refused."
+
+msgid "cartridgeDesigner.nameCipTable"
+msgstr "{name}, CIP table {table}"
+
+msgid "powderTune.nameFitted"
+msgstr "{name}, fitted"
+
+msgid "powderTune.nameValue"
+msgstr "{name}: {value}"
+
+msgid "userData.notInBrowser"
+msgstr "{name}: the {field} {target} is not in this browser"
+
+msgid "powderTune.offsetFromFit"
+msgstr "{offset} standard uncertainties from the fit"
+
+msgid "recordFields.burnRateOrder"
+msgstr "{order} of {total}"
+
+msgid "targetDesigner.partMessage"
+msgstr "{part}: {message}"
+
+msgid "holeDetection.percent"
+msgstr "{pct, decimal} %"
+
+msgid "events.stageScore"
+msgstr "{points} points, hit factor {hf}"
+
+msgid "bulletDrawing.noLength"
+msgstr "{reason} The drawing needs a diameter and a length."
+
+msgid "powderCompare.shownPowdersNotComputed"
+msgstr "{shown, decimal} of {total, decimal} powders, {failed, decimal} not computed"
+
+msgid "sources.only"
+msgstr "{source} only"
+
+msgid "targetEditor.stepCharge"
+msgstr "{step}: {charge}"
+
+msgid "cartridgeRecord.symbolMeaning"
+msgstr "{symbol}: {meaning}"
+
+msgid "fieldTable.groupFilter"
+msgstr "{title}: group"
+
+msgid "powderCompare.powdersNotComputed"
+msgstr "{total, decimal} powders, {failed, decimal} not computed"
+
+msgid "firearms.perTurn"
+msgstr "{unit} per turn"
+
+msgid "sessionSummary.unitFromFile"
+msgstr "{unit}, from the file"
+
+msgid "sessionSummary.unitAtImport"
+msgstr "{unit}, named at import"
+
+msgid "recordFields.percent"
+msgstr "{value, decimal} %"
+
+msgid "powderRecord.meanInterval"
+msgstr "{value} ({low} to {high})"
+
+msgid "burnRate.meanInterval"
+msgstr "{value} ({low} to {high}) {unit}"
+
+msgid "burnRate.mean"
+msgstr "{value} {unit}"
+
+msgid "chargeTarget.valueAt"
+msgstr "{value} at {charge}"
+
+msgid "caseGroup.enterNumber"
+msgstr "{what}: enter a number."
+
+msgid "caseGroup.notValid"
+msgstr "{what}: not valid."
+
+msgid "logSummary.yearTotals"
+msgstr "{year}: {entries}, {rounds}"
+
+msgid "chargeTarget.percentOfPmax"
+msgstr "% of Pmax"
+
+msgid "powderCompare.percentPmax"
+msgstr "% Pmax"
+
+msgid "userData.at"
+msgstr "→ at {path}"
+
+msgid "cartridgeDesigner.wallAssumed"
+msgstr "0.3 mm (assumed, no G1)"
+
+msgid "recordFields.fastest"
+msgstr "1 = fastest"
+
+msgid "recordFields.turnIn"
+msgstr "1 turn in {length}"
+
+msgid "firearms.twistLeft"
+msgstr "1:{twist} L"
+
+msgid "firearms.twistRight"
+msgstr "1:{twist} R"
+
+msgid "home.lead"
+msgstr "A ballistics database with interior and exterior ballistics simulations"
+
+msgid "cases.noneOwnHint"
+msgstr "A brass group keeps the cases you measured, with their water capacity, in this browser."
+
+msgid "photoQuality.glare"
+msgstr "A bright reflection covers part of the paper."
+
+msgid "firearms.ownBulletDesign"
+msgstr "A bullet design of this browser"
+
+msgid "cartridgeRecord.fitRule"
+msgstr "A bullet fits a cartridge when its diameter is above the mean of the land and groove diameters F and Z and at most the projectile diameter G1, all from the CIP sheet (G1 to its printed 0.01 mm)."
+
+msgid "photoQuality.holePixels"
+msgstr "A bullet hole is only about {n} px across in this photo."
+
+msgid "bulletDesigner.cannelureNeedsStartWidth"
+msgstr "A cannelure needs a start and a width."
+
+msgid "burnRateCompare.loadError"
+msgstr "A curve could not be loaded."
+
+msgid "powderCompare.apiSilent"
+msgstr "A data file did not load or the computation failed. Check the connection and retry."
+
+msgid "targetEditor.drawnTargetShotsTarget"
+msgstr "A drawn target: shots in target coordinates, no scale needed."
+
+msgid "targetEditor.drawnTargetPlaceShots"
+msgstr "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target: choose, drop or paste one."
+
+msgid "targetEditor.drawnTargetPlaceShots2"
+msgstr "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target."
+
+msgid "holeDetection.groupHoldsMost1000"
+msgstr "A group holds at most 1000 shots."
+
+msgid "targetEditor.groupHoldsMost1000"
+msgstr "A group holds at most 1000 shots."
+
+msgid "targetDesigner.heightNeedsOval"
+msgstr "a height needs oval rings"
+
+msgid "holeDetection.knownDistanceTargetSize"
+msgstr "A known distance on the target or the size of a target ring, marked on the photo in Calibrate."
+
+msgid "powderRecord.neighborNote"
+msgstr "A neighbor is a candidate, not a substitute: it needs a new charge workup before it replaces this powder."
+
+msgid "powderTune.numberAbove0"
+msgstr "A number above 0"
+
+msgid "powderTune.numberOrEmpty"
+msgstr "A number, or empty"
+
+msgid "powderTune.saveFailedPoints"
+msgstr "A powder record holds at most 40 points, one per charge and powder temperature."
+
+msgid "holeDetection.regionNeedsLeast3"
+msgstr "A region needs at least 3 points"
+
+msgid "firearmFields.noteAtRoundCountHelp"
+msgstr "A saved load shot from this firearm gets a note when a session passes this count."
+
+msgid "bulletPhoto.shadowMirrored"
+msgstr "A shadow beside the bullet widens one side of the cut-out: that side is left out and the other side, mirrored about the axis, is measured. Brush the shadow out or take the photograph in even light for a more exact outline."
+
+msgid "powderCompare.sharePmaxNeedsCartridge"
+msgstr "A share of Pmax needs the cartridge's CIP Pmax."
+
+msgid "targetEditor.sheetHoldsMost20"
+msgstr "A sheet holds at most 20 references."
+
+msgid "targetEditor.shotPointAimOrigin"
+msgstr "A shot at the point of aim (or the origin); move it with Alt and the arrow keys or the fields."
+
+msgid "targetDesigner.squareNoHeight"
+msgstr "a square has no height"
+
+msgid "targetDesigner.stadiumInnerTenHeight"
+msgstr "a stadium inner ten needs a height"
+
+msgid "targetDesigner.stadiumHighAsWide"
+msgstr "a stadium is at least as high as it is wide"
+
+msgid "targetDesigner.stadiumNeedsHeight"
+msgstr "a stadium needs a height"
+
+msgid "interiorInput.pmaxHelp"
+msgstr "A typed value is your limit, not a CIP value. Empty: the CIP sheet."
+
+msgid "interiorInput.bulletBcG1Help"
+msgstr "A typed value replaces every velocity band of the record. Empty: the record."
+
+msgid "interiorInput.bulletBcG7Help"
+msgstr "A typed value replaces every velocity band of the record. Empty: the record."
+
+msgid "disciplines.column.abbreviation"
+msgstr "Abbreviation"
+
+msgid "targetEditor.abovePointAimPositive"
+msgstr "Above the point of aim: positive."
+
+msgid "firearmFields.zeroPressureHelp"
+msgstr "Absolute station pressure, not reduced to sea level."
+
+msgid "trajectoryInput.pressureHelp"
+msgstr "Absolute, not reduced to sea level."
+
+msgid "holeDetection.acceptMaybes"
+msgstr "Accept maybes ({count, decimal})"
+
+msgid "holeDetection.acceptSure"
+msgstr "Accept sure ({count, decimal})"
+
+msgid "shortcuts.action"
+msgstr "Action"
+
+msgid "disciplines.row.actions"
+msgstr "Actions"
+
+msgid "events.column.actions"
+msgstr "Actions"
+
+msgid "firearms.column.actions"
+msgstr "Actions"
+
+msgid "log.column.actions"
+msgstr "Actions"
+
+msgid "firearms.actions"
+msgstr "Actions for {name}"
+
+msgid "log.actionsFor"
+msgstr "Actions for {name}"
+
+msgid "events.add"
+msgstr "Add"
+
+msgid "log.add"
+msgstr "Add"
+
+msgid "powderDesigner.sourceCartridges"
+msgstr "Add a source that gives the cartridges the powder is listed for."
+
+msgid "powderDesigner.sourceCountry"
+msgstr "Add a source that gives the country."
+
+msgid "powderTune.addString"
+msgstr "Add a string"
+
+msgid "powderTune.emptyPrompt"
+msgstr "Add a string, or open this page from the Measurements tab of a load with chronograph strings mapped to charges."
+
+msgid "powderDesigner.addOneIngredient"
+msgstr "Add at least one ingredient."
+
+msgid "bulletCompare.add"
+msgstr "Add bullet"
+
+msgid "targetDesigner.addEvent"
+msgstr "Add event"
+
+msgid "targetEditor.addGroup"
+msgstr "Add group"
+
+msgid "powderDesigner.addIngredient"
+msgstr "Add ingredient"
+
+msgid "targetEditor.addPhoto"
+msgstr "Add photo"
+
+msgid "burnRateCompare.add"
+msgstr "Add powder"
+
+msgid "targetDesigner.addRing"
+msgstr "Add ring"
+
+msgid "events.addSeries"
+msgstr "Add series"
+
+msgid "targetEditor.addShot"
+msgstr "Add shot"
+
+msgid "events.addStage"
+msgstr "Add stage"
+
+msgid "events.addRoundsTitle"
+msgstr "Add to the round count?"
+
+msgid "log.addRoundCount"
+msgstr "Add to the round count?"
+
+msgid "powderTune.addedHere"
+msgstr "Added here"
+
+msgid "targetEditor.aimUnit"
+msgstr "Aim ({unit})"
+
+msgid "values.airPistol"
+msgstr "Air pistol"
+
+msgid "units.quantity.airPressure"
+msgstr "Air pressure"
+
+msgid "values.airRifle"
+msgstr "Air rifle"
+
+msgid "powderDesigner.aliases"
+msgstr "Aliases"
+
+msgid "recordFields.aliases"
+msgstr "Aliases"
+
+msgid "powderDesigner.aliasesOnePerLine"
+msgstr "Aliases, one per line"
+
+msgid "fieldTable.allGroups"
+msgstr "All"
+
+msgid "cases.all"
+msgstr "All brass"
+
+msgid "bullets.all"
+msgstr "All bullets"
+
+msgid "cartridges.all"
+msgstr "All cartridges"
+
+msgid "disciplines.all"
+msgstr "All disciplines"
+
+msgid "log.allEntries"
+msgstr "All entries"
+
+msgid "disciplines.federationsAll"
+msgstr "All federations"
+
+msgid "log.allFirearms"
+msgstr "All firearms"
+
+msgid "powders.all"
+msgstr "All powders"
+
+msgid "primers.all"
+msgstr "All primers"
+
+msgid "listSources.all"
+msgstr "All sources"
+
+msgid "targetEditor.allStatistics"
+msgstr "All statistics"
+
+msgid "targets.all"
+msgstr "All targets"
+
+msgid "powderTune.allSimulations"
+msgstr "All values on this screen are simulations, not load data."
+
+msgid "log.allYears"
+msgstr "All years"
+
+msgid "disciplines.allowed"
+msgstr "Allowed"
+
+msgid "shell.alphaNote"
+msgstr "Alpha version: breaking changes are to be expected."
+
+msgid "cartridgeRecord.alsoPrintedAs"
+msgstr "Also printed as: {aliases}"
+
+msgid "trajectoryInput.altitude"
+msgstr "Altitude"
+
+msgid "units.quantity.altitude"
+msgstr "Altitude"
+
+msgid "values.aluminum"
+msgstr "Aluminum"
+
+msgid "ambiguousNumber.message"
+msgstr "Ambiguous: write {decimal, decimal} for a decimal or {grouped, decimal} for a whole number."
+
+msgid "powderTune.inputLeftOutPressureRange"
+msgstr "An input left out of the pressure range"
+
+msgid "targetEditor.targetAxisAngleHelp"
+msgstr "Angle of the target's x axis on the photo, counter-clockwise. Shots stay on their holes."
+
+msgid "ladderTarget.sizeHelp"
+msgstr "Angular size of one aiming mark, printed at the distance."
+
+msgid "recordFields.annealed"
+msgstr "Annealed"
+
+msgid "bulletPhoto.rivals"
+msgstr "Another object about as large as the bullet is in the photograph. Check that the cut-out is the bullet, photograph one bullet alone, or paint the others out with the brush."
+
+msgid "disciplines.anyNumber"
+msgstr "Any number"
+
+msgid "matchRounds.anyNumber"
+msgstr "Any number"
+
+msgid "disciplines.rule.aperture"
+msgstr "aperture"
+
+msgid "preRelease.updatedTitle"
+msgstr "App updated"
+
+msgid "settingsSections.appearance"
+msgstr "Appearance"
+
+msgid "chargeTarget.apply"
+msgstr "Apply"
+
+msgid "reportIssue.areaLabel"
+msgstr "Area"
+
+msgid "holeDetection.areaPlaceHandAbout"
+msgstr "Area {n, decimal} to place by hand: about {count, decimal} holes of area joined (touching holes or dark print); detection does not count it."
+
+msgid "units.quantity.area"
+msgstr "Areas"
+
+msgid "bulletPhoto.keysHelp"
+msgstr "Arrow keys move the cursor, Shift for single pixels, Control for large steps. Enter places a scale point or paints with the brush."
+
+msgid "recordFields.asPrinted"
+msgstr "As printed: {printed}"
+
+msgid "bulletDesigner.assumed"
+msgstr "Assumed: {value}"
+
+msgid "bulletDesigner.assumedBasis"
+msgstr "Assumed: {value} ({basis})"
+
+msgid "powderDesigner.constantVolumeMinMax"
+msgstr "At constant volume; min and max over the composition ranges."
+
+msgid "interiorInput.propellantEnergyHelp"
+msgstr "At constant volume."
+
+msgid "powderDesigner.constantVolume"
+msgstr "At constant volume."
+
+msgid "targetDesigner.atLeastNeeded"
+msgstr "at least {n} needed."
+
+msgid "listSources.lastOn"
+msgstr "At least one source stays on"
+
+msgid "directoryTable.full"
+msgstr "At most {max} at once"
+
+msgid "powderTune.atFit"
+msgstr "at the fit"
+
+msgid "bulletPhoto.diameterOffRuler"
+msgstr "At the ruler's scale, the diameter in the photograph is {percent, decimal} % off the one entered. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera."
+
+msgid "bulletPhoto.lengthOffRuler"
+msgstr "At the ruler's scale, the overall length in the photograph is {percent, decimal} % off the one entered. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera."
+
+msgid "bulletPhoto.axisDirection"
+msgstr "Axis direction, degrees from the photograph's x axis"
+
+msgid "holeDetection.back"
+msgstr "Back"
+
+msgid "powderTune.backToFit"
+msgstr "Back to the fit"
+
+msgid "values.ball"
+msgstr "ball"
+
+msgid "trajectoryInput.ballisticCoefficient"
+msgstr "Ballistic coefficient"
+
+msgid "bulletCompare.coefficients"
+msgstr "Ballistic coefficients"
+
+msgid "bulletRecord.coefficients"
+msgstr "Ballistic coefficients"
+
+msgid "powderTune.bandNote"
+msgstr "Band: uncertainty of the fitted parameters only, not model error. Simulation, not load data."
+
+msgid "firearms.column.barrel"
+msgstr "Barrel"
+
+msgid "firearmFields.barrelLength"
+msgstr "Barrel length"
+
+msgid "seatingPreview.barrelLength"
+msgstr "Barrel length"
+
+msgid "units.quantity.barrelLength"
+msgstr "Barrel length"
+
+msgid "workbenchDefaults.barrelLength"
+msgstr "Barrel length"
+
+msgid "firearmFields.barrelLengthFrom"
+msgstr "Barrel length measured from"
+
+msgid "disciplines.row.maxBarrelLength"
+msgstr "Barrel length up to"
+
+msgid "chargeTarget.barrelTime"
+msgstr "Barrel time"
+
+msgid "units.quantity.twist"
+msgstr "Barrel twist"
+
+msgid "bulletDesigner.base"
+msgstr "Base"
+
+msgid "powderCompare.base"
+msgstr "Base"
+
+msgid "powders.column.base"
+msgstr "Base"
+
+msgid "recordFields.base"
+msgstr "Base"
+
+msgid "bulletDesigner.baseDiameter"
+msgstr "Base diameter"
+
+msgid "interiorInput.bulletBaseDiameter"
+msgstr "Base diameter"
+
+msgid "recordFields.baseDiameter"
+msgstr "Base diameter"
+
+msgid "recordFields.baseLength"
+msgstr "Base length"
+
+msgid "bulletDesigner.baseOgive"
+msgstr "Base to ogive"
+
+msgid "recordFields.baseToOgive"
+msgstr "Base to ogive"
+
+msgid "firearmFields.baseToOgiveAtLands"
+msgstr "Base to ogive at the lands"
+
+msgid "bulletPhoto.axisHelp"
+msgstr "Base to tip, y down. Typing a direction fixes the axis."
+
+msgid "bulletDesigner.baseType"
+msgstr "Base type"
+
+msgid "bullets.facet.base"
+msgstr "Base type"
+
+msgid "recordFields.baseType"
+msgstr "Base type"
+
+msgid "cartridgeRecord.note.basic"
+msgstr "basic"
+
+msgid "cartridgeRecord.noteLine.basic"
+msgstr "Basic"
+
+msgid "fieldTable.coefficientUnit"
+msgstr "BC ({unit})"
+
+msgid "bulletCompare.coefficient"
+msgstr "BC {model}"
+
+msgid "recordFields.coefficient"
+msgstr "BC {model}"
+
+msgid "interiorInput.bulletBcG1"
+msgstr "BC G1"
+
+msgid "interiorInput.bulletBcG7"
+msgstr "BC G7"
+
+msgid "bulletDesigner.bearingLength"
+msgstr "Bearing length"
+
+msgid "recordFields.bearingLength"
+msgstr "Bearing length"
+
+msgid "powderTune.because"
+msgstr "Because"
+
+msgid "cartridgeRecord.meaning.beltDiameter"
+msgstr "belt diameter (table III)"
+
+msgid "values.belted"
+msgstr "belted"
+
+msgid "targets.color.black"
+msgstr "black"
+
+msgid "targets.row.blackArea"
+msgstr "Black area"
+
+msgid "targetDesigner.blackAreaDiameter"
+msgstr "Black area diameter"
+
+msgid "targetDesigner.blackAreaHeight"
+msgstr "Black area height"
+
+msgid "targets.row.blackAreaHeight"
+msgstr "Black area height"
+
+msgid "targets.strip.blackAreaWidth"
+msgstr "Black area width"
+
+msgid "holeDetection.blackDiameter"
+msgstr "Black diameter"
+
+msgid "values.blackOxide"
+msgstr "black oxide"
+
+msgid "targetDesigner.blackZonesAdjacent"
+msgstr "black zones must be adjacent rings"
+
+msgid "targets.color.blue"
+msgstr "blue"
+
+msgid "targetEditor.blue"
+msgstr "Blue"
+
+msgid "values.boatTail"
+msgstr "boat-tail"
+
+msgid "bulletDesigner.boatTailAngle"
+msgstr "Boat-tail angle"
+
+msgid "recordFields.boatTailAngle"
+msgstr "Boat-tail angle"
+
+msgid "bulletDesigner.boatTailLength"
+msgstr "Boat-tail length"
+
+msgid "interiorInput.bulletBaseLength"
+msgstr "Boat-tail length"
+
+msgid "cartridgeRecord.group.body"
+msgstr "Body"
+
+msgid "cartridgeRecord.meaning.bodyAtE"
+msgstr "body diameter at E"
+
+msgid "cartridgeRecord.meaning.bodyAtL0"
+msgstr "body diameter at L0 (double taper)"
+
+msgid "cartridgeRecord.meaning.bodyAtL2"
+msgstr "body diameter at l2"
+
+msgid "cartridgeRecord.meaning.bodyAtHead"
+msgstr "body diameter at the head"
+
+msgid "values.bonded"
+msgstr "bonded"
+
+msgid "interiorInput.boreArea"
+msgstr "Bore area"
+
+msgid "cartridgeRecord.meaning.boreArea"
+msgstr "bore cross-section area"
+
+msgid "cartridgeRecord.meaning.boreDiameter"
+msgstr "bore diameter"
+
+msgid "interiorInput.boreDiameter"
+msgstr "Bore diameter"
+
+msgid "firearmFields.boreDiameter"
+msgstr "Bore diameter, measured"
+
+msgid "interiorInput.boreFriction"
+msgstr "Bore friction"
+
+msgid "recordFields.boreResistance"
+msgstr "Bore resistance"
+
+msgid "values.boronNitride"
+msgstr "boron nitride"
+
+msgid "page.cases"
+msgstr "Brass"
+
+msgid "values.brass"
+msgstr "Brass"
+
+msgid "workbench.replacedCase"
+msgstr "brass {id}"
+
+msgid "genericCase.name"
+msgstr "Brass case {name}"
+
+msgid "states.unavailable.case"
+msgstr "Brass data is unavailable right now."
+
+msgid "page.casesEditor"
+msgstr "Brass group"
+
+msgid "cases.filtered"
+msgstr "Brass, {filters}"
+
+msgid "targets.color.brown"
+msgstr "brown"
+
+msgid "bulletPhoto.brushRadius"
+msgstr "Brush radius"
+
+msgid "bulletPhoto.brushRadiusValue"
+msgstr "Brush radius, {size, decimal} px"
+
+msgid "bulletPhoto.brushAdd"
+msgstr "Brush: add"
+
+msgid "bulletPhoto.brushErase"
+msgstr "Brush: erase"
+
+msgid "reportIssue.type.bug"
+msgstr "Bug"
+
+msgid "recordFields.build"
+msgstr "Build"
+
+msgid "interiorInput.bulkDensity"
+msgstr "Bulk density"
+
+msgid "powderDesigner.bulkDensity"
+msgstr "Bulk density"
+
+msgid "recordFields.bulkDensity"
+msgstr "Bulk density"
+
+msgid "holeDetection.bullet"
+msgstr "bullet"
+
+msgid "trajectoryForm.bullet"
+msgstr "Bullet"
+
+msgid "workbench.todo.bullet"
+msgstr "Bullet"
+
+msgid "bulletCompare.data"
+msgstr "Bullet data"
+
+msgid "bulletRecord.data"
+msgstr "Bullet data"
+
+msgid "states.unavailable.bullet"
+msgstr "Bullet data is unavailable right now."
+
+msgid "bulletCompare.dataTable"
+msgstr "Bullet data table"
+
+msgid "page.bulletsDesigner"
+msgstr "Bullet designer"
+
+msgid "cartridgeRecord.meaning.bulletDiameter"
+msgstr "bullet diameter"
+
+msgid "trajectoryInput.diameter"
+msgstr "Bullet diameter"
+
+msgid "cartridges.column.maxBulletDiameter"
+msgstr "Bullet diameter G1"
+
+msgid "bulletPhoto.title"
+msgstr "Bullet from a photograph"
+
+msgid "chargeTarget.bulletLeadTime"
+msgstr "Bullet lead time"
+
+msgid "trajectoryInput.length"
+msgstr "Bullet length (optional)"
+
+msgid "interiorInput.bulletMass"
+msgstr "Bullet mass"
+
+msgid "trajectoryInput.mass"
+msgstr "Bullet mass"
+
+msgid "units.quantity.mass"
+msgstr "Bullet mass"
+
+msgid "disciplines.row.minBulletMass"
+msgstr "Bullet mass from"
+
+msgid "disciplines.row.maxBulletMass"
+msgstr "Bullet mass up to"
+
+msgid "firearmFields.landsBullet"
+msgstr "Bullet of the lands contact"
+
+msgid "interiorInput.travel"
+msgstr "Bullet travel"
+
+msgid "disciplines.row.bulletTypes"
+msgstr "Bullets"
+
+msgid "page.bullets"
+msgstr "Bullets"
+
+msgid "siteSearch.bullets"
+msgstr "Bullets"
+
+msgid "cartridgeRecord.bullets"
+msgstr "Bullets ({count})"
+
+msgid "bullets.filtered"
+msgstr "Bullets, {filters}"
+
+msgid "interiorInput.formA"
+msgstr "Burn form a"
+
+msgid "recordFields.burnFormA"
+msgstr "Burn form a"
+
+msgid "interiorInput.formM"
+msgstr "Burn form m"
+
+msgid "recordFields.burnFormM"
+msgstr "Burn form m"
+
+msgid "interiorInput.formQ"
+msgstr "Burn form q"
+
+msgid "recordFields.burnFormQ"
+msgstr "Burn form q"
+
+msgid "interiorInput.formZ1"
+msgstr "Burn form z1"
+
+msgid "recordFields.burnFormZ1"
+msgstr "Burn form z1"
+
+msgid "recordFields.burnFormGroup"
+msgstr "Burn form, two-stage"
+
+msgid "powderDesigner.burnFormRule"
+msgstr "Burn form: 1 + a × z1 must be above 0, and Form q below 1 where Form z1 is below 1."
+
+msgid "powderDesigner.burnLaw"
+msgstr "Burn law"
+
+msgid "powderDesigner.burnLawInteriorModel"
+msgstr "Burn law (interior model)"
+
+msgid "powderRecord.burnRateTable"
+msgstr "Burn rate"
+
+msgid "recordFields.burnRate"
+msgstr "Burn rate"
+
+msgid "powderRecord.burnRate"
+msgstr "Burn rate (model output)"
+
+msgid "powderDesigner.burnRateScaleVivacity"
+msgstr "Burn rate scale of the vivacity law at the reference pressure."
+
+msgid "powders.burnRates"
+msgstr "Burn rates"
+
+msgid "powders.burnRateOrder"
+msgstr "burn-rate order {order}"
+
+msgid "chargeTarget.burnout"
+msgstr "Burnout"
+
+msgid "powderCompare.burnout"
+msgstr "Burnout"
+
+msgid "powderCompare.burntMuzzle"
+msgstr "Burnt at the muzzle"
+
+msgid "powderDesigner.burntFractionWhichFirst"
+msgstr "Burnt fraction at which the first stage ends; above 0, at most 1."
+
+msgid "interiorInput.formZ1Help"
+msgstr "Burnt fraction at which the second stage of the two-stage form starts, above 0 and at most 1, without a unit."
+
+msgid "bullets.column.cal"
+msgstr "Caliber"
+
+msgid "cartridges.column.cal"
+msgstr "Caliber"
+
+msgid "holeDetection.caliber"
+msgstr "Caliber"
+
+msgid "bulletRecord.caliber"
+msgstr "Caliber {caliber}"
+
+msgid "disciplines.facet.class"
+msgstr "Caliber class"
+
+msgid "holeDetection.caliberClass"
+msgstr "Caliber class"
+
+msgid "disciplines.column.classes"
+msgstr "Caliber classes"
+
+msgid "disciplines.row.caliberClasses"
+msgstr "Caliber classes"
+
+msgid "disciplines.row.caliberClassBasis"
+msgstr "Caliber classes from"
+
+msgid "holeDetection.calibrate"
+msgstr "Calibrate"
+
+msgid "targetEditor.calibrate"
+msgstr "Calibrate"
+
+msgid "targetEditor.calibrateScaleReferencesRotation"
+msgstr "Calibrate: scale references, rotation and origin"
+
+msgid "targetEditor.calibratePhotoHasScale"
+msgstr "Calibrate: the photo has no scale yet; mark a reference of known size"
+
+msgid "bulletPhoto.caliperHelp"
+msgstr "Caliper sizes give the scale without a ruler and check it with one. Together they reveal a tilted bullet or a shadow in the cut-out."
+
+msgid "targetEditor.camera"
+msgstr "Camera"
+
+msgid "confirm.cancel"
+msgstr "Cancel"
+
+msgid "events.cancel"
+msgstr "Cancel"
+
+msgid "log.cancel"
+msgstr "Cancel"
+
+msgid "powderCompare.cancel"
+msgstr "Cancel"
+
+msgid "reportIssue.cancel"
+msgstr "Cancel"
+
+msgid "holeDetection.cancelPercent"
+msgstr "Cancel ({pct, decimal} %)"
+
+msgid "powderCompare.cancelledAfterPowders"
+msgstr "Cancelled after {done, decimal} of {total, decimal} powders."
+
+msgid "bulletDesigner.cannelureDepth"
+msgstr "Cannelure depth"
+
+msgid "bulletDesigner.cannelureStart"
+msgstr "Cannelure start"
+
+msgid "bulletDesigner.cannelureWidth"
+msgstr "Cannelure width"
+
+msgid "powderTune.cannotRun"
+msgstr "Cannot run"
+
+msgid "firearmFields.cant"
+msgstr "Cant"
+
+msgid "caseGroup.capacitySpread"
+msgstr "Capacity spread"
+
+msgid "values.carbine"
+msgstr "Carbine"
+
+msgid "cartridgeRecord.side.cartridge"
+msgstr "Cartridge"
+
+msgid "caseEditor.cartridge"
+msgstr "Cartridge"
+
+msgid "caseRecord.cartridge"
+msgstr "Cartridge"
+
+msgid "cases.column.cartridge"
+msgstr "Cartridge"
+
+msgid "firearms.column.cartridge"
+msgstr "Cartridge"
+
+msgid "workbench.todo.cartridge"
+msgstr "Cartridge"
+
+msgid "cartridgeRecord.sideMeaning.cartridge"
+msgstr "cartridge {meaning}"
+
+msgid "cartridgeDesigner.cartridgeSymbol"
+msgstr "Cartridge {symbol}"
+
+msgid "cartridgeRecord.sideSymbol.cartridge"
+msgstr "Cartridge {symbol}"
+
+msgid "seatingPreview.baseToOgiveHelp"
+msgstr "Cartridge base to ogive."
+
+msgid "cartridgeDesigner.cartridgeBodyTaper"
+msgstr "Cartridge body taper"
+
+msgid "states.unavailable.cartridge"
+msgstr "Cartridge data is unavailable right now."
+
+msgid "cartridgeDesigner.cartridgeDesign"
+msgstr "Cartridge design"
+
+msgid "page.cartridgesDesigner"
+msgstr "Cartridge designer"
+
+msgid "cartridgeRecord.dimensions.cartridge"
+msgstr "Cartridge dimensions"
+
+msgid "cartridgeRecord.meaning.l3PlusG"
+msgstr "cartridge L3 plus the chamber G"
+
+msgid "cartridgeRecord.meaning.cartridgeLength"
+msgstr "cartridge length"
+
+msgid "cartridgeRecord.unit.cartridge"
+msgstr "Cartridge length unit"
+
+msgid "bulletRecord.cartridgeList"
+msgstr "Cartridge list"
+
+msgid "cartridges.column.caseLengthHelp"
+msgstr "Cartridge maximum of the CIP sheet, shortest variant."
+
+msgid "cartridgeDesigner.cartridgeNeckLength"
+msgstr "Cartridge neck length"
+
+msgid "logSummary.cartridgeUnknown"
+msgstr "Cartridge not known"
+
+msgid "seatingPreview.overallLengthHelp"
+msgstr "Cartridge overall length."
+
+msgid "cartridgeDesigner.cartridgeShoulderAngle"
+msgstr "Cartridge shoulder angle"
+
+msgid "cartridges.column.maxBulletDiameterHelp"
+msgstr "Cartridge value of the CIP sheet, smallest variant."
+
+msgid "cartridgeDesigner.cartridgeUnit"
+msgstr "Cartridge, {unit}"
+
+msgid "cartridgeRecord.sideNotes.cartridge"
+msgstr "Cartridge: {notes}"
+
+msgid "cartridgeRecord.derivedCartridge"
+msgstr "Cartridge: derived, not dimensioned"
+
+msgid "bulletRecord.cartridges"
+msgstr "Cartridges"
+
+msgid "page.cartridges"
+msgstr "Cartridges"
+
+msgid "powderDesigner.cartridges"
+msgstr "Cartridges"
+
+msgid "powderRecord.cartridges"
+msgstr "Cartridges"
+
+msgid "cartridges.filtered"
+msgstr "Cartridges, {filters}"
+
+msgid "cartridgeRecord.case"
+msgstr "Case"
+
+msgid "units.quantity.capacity"
+msgstr "Case capacity"
+
+msgid "caseCapacity.measured"
+msgstr "Case capacity (H₂O)"
+
+msgid "powderTune.caseCapacityEstimated"
+msgstr "Case capacity estimated"
+
+msgid "interiorInput.volumeHelp"
+msgstr "Case capacity less the bullet inside the case. Measure the water capacity of your own brass: a smaller case raises the pressure."
+
+msgid "powderCompare.caseFill"
+msgstr "Case fill"
+
+msgid "cartridgeRecord.meaning.caseLength"
+msgstr "case length"
+
+msgid "cartridges.column.caseLength"
+msgstr "Case length L3"
+
+msgid "interiorInput.caseLength"
+msgstr "Case length L3"
+
+msgid "caseGroup.caseMass"
+msgstr "Case mass"
+
+msgid "cartridges.column.type"
+msgstr "Case type"
+
+msgid "cartridgeDesigner.caseVolumeApproximate"
+msgstr "Case volume (approximate)"
+
+msgid "values.caseContact"
+msgstr "case-contact"
+
+msgid "cartridgeRecord.meaning.case"
+msgstr "Case: the case type, derived from the record"
+
+msgid "caseGroup.casesMeasured"
+msgstr "Cases measured"
+
+msgid "caseGroup.casesMeasuredHelp"
+msgstr "Cases the capacity and the other measured values come from."
+
+msgid "values.cast"
+msgstr "cast"
+
+msgid "disciplines.column.category"
+msgstr "Category"
+
+msgid "disciplines.facet.category"
+msgstr "Category"
+
+msgid "disciplines.strip.category"
+msgstr "Category"
+
+msgid "federationRecord.column.category"
+msgstr "Category"
+
+msgid "bulletDesigner.cavityDepth"
+msgstr "Cavity depth"
+
+msgid "interiorInput.bulletCavityDepth"
+msgstr "Cavity depth"
+
+msgid "recordFields.cavityDepth"
+msgstr "Cavity depth"
+
+msgid "bulletDesigner.cavityDiameter"
+msgstr "Cavity diameter"
+
+msgid "interiorInput.bulletCavityDiameter"
+msgstr "Cavity diameter"
+
+msgid "recordFields.cavityDiameter"
+msgstr "Cavity diameter"
+
+msgid "targetEditor.compassCenter"
+msgstr "center"
+
+msgid "targetEditor.cep"
+msgstr "CEP"
+
+msgid "cartridgeRecord.side.chamber"
+msgstr "Chamber"
+
+msgid "cartridgeRecord.sideMeaning.chamber"
+msgstr "chamber {meaning}"
+
+msgid "cartridgeDesigner.chamberSymbol"
+msgstr "Chamber {symbol}"
+
+msgid "cartridgeRecord.sideSymbol.chamber"
+msgstr "Chamber {symbol}"
+
+msgid "cartridgeDesigner.chamberBodyTaper"
+msgstr "Chamber body taper"
+
+msgid "cartridgeRecord.dimensions.chamber"
+msgstr "Chamber dimensions"
+
+msgid "cartridgeRecord.meaning.chamberLength"
+msgstr "chamber length"
+
+msgid "cartridgeRecord.unit.chamber"
+msgstr "Chamber length unit"
+
+msgid "cartridgeRecord.clearanceMeaning"
+msgstr "chamber minimum minus cartridge maximum"
+
+msgid "cartridgeDesigner.chamberNeckLength"
+msgstr "Chamber neck length"
+
+msgid "cartridgeDesigner.chamberShoulderAngle"
+msgstr "Chamber shoulder angle"
+
+msgid "powderTune.chamberVolumeFactor"
+msgstr "Chamber volume factor"
+
+msgid "workbench.todo.chamber"
+msgstr "Chamber volume, bullet travel and twist"
+
+msgid "cartridgeDesigner.chamberUnit"
+msgstr "Chamber, {unit}"
+
+msgid "cartridgeRecord.sideNotes.chamber"
+msgstr "Chamber: {notes}"
+
+msgid "holeDetection.change"
+msgstr "change"
+
+msgid "holeDetection.changeHoleSize"
+msgstr "Change the hole size"
+
+msgid "holeDetection.changeHoles"
+msgstr "Change the holes"
+
+msgid "holeDetection.changeScale"
+msgstr "Change the scale"
+
+msgid "holeDetection.changeTarget"
+msgstr "Change the target"
+
+msgid "powderRecord.changedFromRecord"
+msgstr "Changed from the record value {value}."
+
+msgid "powderRecord.changedFromDesign"
+msgstr "Changed from the user design value {value}."
+
+msgid "cartridgeDesigner.changedValuesDrawnEntered"
+msgstr "Changed values are drawn as entered, without the record's tolerances."
+
+msgid "bulletDesigner.changedCatalog"
+msgstr "Changed; catalog {value}"
+
+msgid "bulletDesigner.changedCatalogValueNotGiven"
+msgstr "Changed; catalog value not given"
+
+msgid "cartridgeDesigner.changedRecord"
+msgstr "Changed; record {value}"
+
+msgid "cartridgeDesigner.changedRecordValueNotPrinted"
+msgstr "Changed; record value not printed"
+
+msgid "powderCompare.charge"
+msgstr "Charge"
+
+msgid "workbench.todo.charge"
+msgstr "Charge"
+
+msgid "powderTune.charge"
+msgstr "Charge ({unit})"
+
+msgid "targetEditor.chargeUnit"
+msgstr "Charge ({unit})"
+
+msgid "chargeTarget.title"
+msgstr "Charge for a target"
+
+msgid "interiorInput.charge"
+msgstr "Charge mass"
+
+msgid "powderCompare.chargeUnit"
+msgstr "Charge, {unit}"
+
+msgid "log.outOfRange"
+msgstr "Check the entry: a value is out of its range."
+
+msgid "events.outOfRange"
+msgstr "Check the event: a value is out of its range."
+
+msgid "designerField.checkUnit"
+msgstr "Check the unit. {help}"
+
+msgid "holeDetection.choose"
+msgstr "Choose"
+
+msgid "caseEditor.cartridgeFirst"
+msgstr "Choose a cartridge first"
+
+msgid "powderTune.chooseLoad"
+msgstr "Choose a load; it opens in the workbench, where its Measurements link fits the powder."
+
+msgid "bulletPhoto.chooseHelp"
+msgstr "Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded."
+
+msgid "powderTune.choosePowder"
+msgstr "Choose a powder"
+
+msgid "powderDesigner.chooseValuesCameAbout"
+msgstr "Choose an entry for Values came about by."
+
+msgid "bulletCompare.choose"
+msgstr "Choose bullets"
+
+msgid "sessionSummary.noFileHelp"
+msgstr "Choose or drop a chronograph file, or load the example: three strings of ten made-up shots."
+
+msgid "bulletPhoto.choosePhotograph"
+msgstr "Choose photograph"
+
+msgid "caseGroup.chooseCartridge"
+msgstr "Choose the cartridge."
+
+msgid "targetEditor.chooseDropPastePhoto"
+msgstr "Choose, drop or paste a photo; it stays in this browser and is never uploaded."
+
+msgid "powderDesigner.choose"
+msgstr "Choose…"
+
+msgid "settingsSections.installChrome"
+msgstr "Chrome, Edge: Install in the address bar or the browser menu."
+
+msgid "sessionSummary.chronoFile"
+msgstr "Chronograph file"
+
+msgid "targetEditor.circularEstimateAssumesCircular"
+msgstr "Circular estimate {value} {unit}, {interval}; assumes circular spread."
+
+msgid "targetEditor.circularEstimateNoInterval"
+msgstr "Circular estimate {value} {unit}; assumes circular spread."
+
+msgid "comparePicks.clear"
+msgstr "Clear"
+
+msgid "holeDetection.clear"
+msgstr "Clear"
+
+msgid "targetEditor.clear"
+msgstr "Clear"
+
+msgid "facetFilters.clear"
+msgstr "Clear all"
+
+msgid "states.clearFilters"
+msgstr "Clear filters"
+
+msgid "holeDetection.clearProposals"
+msgstr "Clear proposals"
+
+msgid "holeDetection.clearProposalsAreasPlace"
+msgstr "Clear proposals and areas to place by hand"
+
+msgid "directoryTable.clearSearch"
+msgstr "Clear search"
+
+msgid "comparePicks.clearSelection"
+msgstr "Clear selection"
+
+msgid "caseEditor.clearCartridge"
+msgstr "Clear the cartridge"
+
+msgid "bulletPhoto.clearScale"
+msgstr "Clear the scale"
+
+msgid "cartridgeRecord.clearance"
+msgstr "Clearance {value}"
+
+msgid "cartridgeRecord.clearanceLine"
+msgstr "Clearance: {meaning}"
+
+msgid "cartridgeDesigner.clearedRecord"
+msgstr "Cleared; record {value}"
+
+msgid "targetEditor.clickHoleAddShot"
+msgstr "Click a hole to add a shot to the active group."
+
+msgid "targetEditor.clickBothEndsKnown"
+msgstr "Click both ends of a known length."
+
+msgid "holeDetection.clickCornersRegionClick"
+msgstr "Click the corners of the region; click the last one again (Enter twice) to close it. {count, decimal} points. Esc cancels."
+
+msgid "targetEditor.clickCornersTopLeft"
+msgstr "Click the corners: top left, top right, bottom right, bottom left."
+
+msgid "holeDetection.clickMiddleOneHole"
+msgstr "Click the middle of one hole clear of print. Or arrow keys and Enter. Esc cancels."
+
+msgid "targetEditor.clickPhotoPointTarget"
+msgstr "Click the photo point of target (0, 0). {keys}"
+
+msgid "targetEditor.clickPointAimActive"
+msgstr "Click the point of aim of the active group. {keys}"
+
+msgid "targetEditor.clickPointAimTarget"
+msgstr "Click the point of aim on the target"
+
+msgid "targetEditor.clickRingCenterThen"
+msgstr "Click the ring center, then a point on the ring."
+
+msgid "targetEditor.clickThreePointsRing"
+msgstr "Click three points on the ring."
+
+msgid "holeDetection.clickTwoOppositeCorners"
+msgstr "Click two opposite corners of the region. Point {n, decimal} of 2. Or arrow keys and Enter. Esc cancels."
+
+msgid "bulletPhoto.scaleHelp"
+msgstr "Click two ruler graduations, A and B, and enter their distance. Drag a point to move it. A second pair, C and D, checks the first."
+
+msgid "firearmFields.clickValue"
+msgstr "Click value"
+
+msgid "targetEditor.clicks"
+msgstr "Clicks"
+
+msgid "targetEditor.clicksMradMoaThat"
+msgstr "Clicks of {optic} ({mrad} mrad, {moa} MOA) that move the group center onto the point of aim."
+
+msgid "firearmFields.cantHelp"
+msgstr "Clockwise as seen from behind."
+
+msgid "movingTarget.headingHelp"
+msgstr "Clockwise from straight downrange: 90 crosses to the right, 270 to the left."
+
+msgid "trajectoryInput.windFromHelp"
+msgstr "Clockwise from the line of fire: 0 head wind, 90 from the right."
+
+msgid "appModal.close"
+msgstr "Close"
+
+msgid "safetyDialog.close"
+msgstr "Close"
+
+msgid "settingsDialog.done"
+msgstr "Close"
+
+msgid "targetEditor.close"
+msgstr "Close"
+
+msgid "photoQuality.rule.closeEnough"
+msgstr "Close enough"
+
+msgid "shell.closeNavigation"
+msgstr "Close navigation"
+
+msgid "confirm.closeNotice"
+msgstr "Close notice"
+
+msgid "settingsDialog.close"
+msgstr "Close settings"
+
+msgid "bulletPhoto.close"
+msgstr "Close the photograph tool"
+
+msgid "cartridges.column.cartridgeLengthHelp"
+msgstr "COAL, the cartridge maximum of the CIP sheet, shortest variant."
+
+msgid "sessionSummary.coldBore"
+msgstr "Cold bore"
+
+msgid "targetEditor.colorLabel"
+msgstr "Color"
+
+msgid "targetEditor.colorName"
+msgstr "Color {color}"
+
+msgid "targetDesigner.fillHelp"
+msgstr "Color of the zone this ring line bounds on the outside."
+
+msgid "recordSources.origin.community"
+msgstr "community"
+
+msgid "comparePicks.compare"
+msgstr "Compare"
+
+msgid "recordActions.compare"
+msgstr "Compare"
+
+msgid "comparePicks.compareCount"
+msgstr "Compare {count}"
+
+msgid "page.bulletsCompare"
+msgstr "Compare bullets"
+
+msgid "bulletCompare.compareOthers"
+msgstr "Compare the others"
+
+msgid "log.column.event"
+msgstr "Competition event"
+
+msgid "log.competitionEvent"
+msgstr "Competition event"
+
+msgid "events.title"
+msgstr "Competition events"
+
+msgid "page.events"
+msgstr "Competition events"
+
+msgid "logSummary.competitions"
+msgstr "Competitions"
+
+msgid "powderDesigner.composition"
+msgstr "Composition"
+
+msgid "recordFields.composition"
+msgstr "Composition"
+
+msgid "powderDesigner.compositionMassPercent"
+msgstr "Composition, mass percent"
+
+msgid "powderDesigner.compositionSumRule"
+msgstr "Composition: the Min percentages must add up to 100 or less, and the Max percentages to 100 or more."
+
+msgid "primers.column.compound"
+msgstr "Compound"
+
+msgid "powderCompare.compute"
+msgstr "Compute"
+
+msgid "recordSources.kind.computed"
+msgstr "computed"
+
+msgid "recordFields.computed"
+msgstr "Computed"
+
+msgid "powderDesigner.computedModel"
+msgstr "Computed by a model"
+
+msgid "bulletDesigner.computedDesign"
+msgstr "Computed from the design: {values}."
+
+msgid "bullet.sectionalDensityMethod"
+msgstr "Computed: mass over diameter squared."
+
+msgid "bullet.millerMethod"
+msgstr "Computed: Miller's rule at 2800 ft/s, 59 °F, 29.92 inHg."
+
+msgid "bullet.millerMethodPolymerTip"
+msgstr "Computed: Miller's rule at 2800 ft/s, 59 °F, 29.92 inHg. The rule is not fitted to plastic tips."
+
+msgid "powderCompare.computingPowders"
+msgstr "Computing {done, decimal} of {total, decimal} powders"
+
+msgid "powderCompare.computingPowdersShort"
+msgstr "Computing powders."
+
+msgid "firearms.column.configuration"
+msgstr "Configuration"
+
+msgid "log.column.confirmed"
+msgstr "Confirmed by"
+
+msgid "log.confirmedBy"
+msgstr "Confirmed by"
+
+msgid "log.confirmedOn"
+msgstr "Confirmed on"
+
+msgid "values.conicalHollowBase"
+msgstr "conical-hollow-base"
+
+msgid "bullets.facet.construction"
+msgstr "Construction"
+
+msgid "recordFields.construction"
+msgstr "Construction"
+
+msgid "continueStrip.label"
+msgstr "Continue"
+
+msgid "targetEditor.contrast"
+msgstr "Contrast"
+
+msgid "recordActions.copied"
+msgstr "Copied"
+
+msgid "values.copper"
+msgstr "copper"
+
+msgid "values.cupCopper"
+msgstr "Copper"
+
+msgid "values.copperAlloy"
+msgstr "copper alloy"
+
+msgid "values.copperCladSteel"
+msgstr "copper clad steel"
+
+msgid "values.copperPlatedSteel"
+msgstr "copper plated steel"
+
+msgid "values.copperWash"
+msgstr "copper wash"
+
+msgid "recordActions.copyFailed"
+msgstr "Copy failed"
+
+msgid "recordActions.copyHash"
+msgstr "Copy hash {hash}"
+
+msgid "recordActions.copyLink"
+msgstr "Copy link"
+
+msgid "workspace.copyLink"
+msgstr "Copy link"
+
+msgid "recordFields.core"
+msgstr "Core"
+
+msgid "recordFields.coreHardness"
+msgstr "Core hardness (HBW)"
+
+msgid "units.quantity.correction"
+msgstr "Corrections"
+
+msgid "holeDetection.photoAngleHelp"
+msgstr "Counter-clockwise turn of the photo on screen; type a small angle to straighten it. Holes, scale and aim point turn with the photo, the target axes do not."
+
+msgid "cartridgeRecord.country"
+msgstr "Country"
+
+msgid "disciplines.column.country"
+msgstr "Country"
+
+msgid "federationRecord.country"
+msgstr "Country"
+
+msgid "federations.facet.country"
+msgstr "Country"
+
+msgid "fieldStrip.country"
+msgstr "Country"
+
+msgid "powderDesigner.country"
+msgstr "Country"
+
+msgid "fieldStrip.countryNote"
+msgstr "Country of the manufacturer"
+
+msgid "targets.innerTenRule.cover"
+msgstr "Counts when covered"
+
+msgid "targets.innerTenRule.touch"
+msgstr "Counts when touched"
+
+msgid "disciplineRecord.column.course"
+msgstr "Course of fire"
+
+msgid "targetDesigner.coverCounts"
+msgstr "Cover counts"
+
+msgid "targetDesigner.coverCircularInnerTen"
+msgstr "cover needs a circular inner ten"
+
+msgid "recordSources.column.covers"
+msgstr "Covers"
+
+msgid "interiorInput.covolume"
+msgstr "Covolume"
+
+msgid "powderDesigner.covolume"
+msgstr "Covolume"
+
+msgid "recordFields.covolume"
+msgstr "Covolume"
+
+msgid "powderDesigner.covolumeMax"
+msgstr "Covolume max"
+
+msgid "powderDesigner.covolumeMin"
+msgstr "Covolume min"
+
+msgid "powderDesigner.covolumeCombustionGasExtremes"
+msgstr "Covolume of the combustion gas, with its extremes."
+
+msgid "powderDesigner.covolumeGas"
+msgstr "Covolume of the gas."
+
+msgid "powderDesigner.covolumeValue"
+msgstr "Covolume value"
+
+msgid "values.crusher"
+msgstr "crusher"
+
+msgid "recordFields.cupMaterial"
+msgstr "Cup material"
+
+msgid "recordFields.cupThickness"
+msgstr "Cup thickness"
+
+msgid "values.cupAndCore"
+msgstr "cup-and-core"
+
+msgid "powderCompare.current"
+msgstr "current"
+
+msgid "powderRecord.curveValues"
+msgstr "Curve values"
+
+msgid "units.custom"
+msgstr "Custom"
+
+msgid "bulletPhoto.cutOutAgain"
+msgstr "Cut out again"
+
+msgid "bulletPhoto.cutting"
+msgstr "Cutting out the bullet…"
+
+msgid "firearmFields.cylinderGap"
+msgstr "Cylinder gap"
+
+msgid "settingsSections.dark"
+msgstr "Dark"
+
+msgid "themeSwitch.dark"
+msgstr "Dark theme"
+
+msgid "targetEditor.darken"
+msgstr "Darken"
+
+msgid "bulletDesigner.dashedFlagColorParts"
+msgstr "Dashed in the flag color: parts drawn from an assumed shape (see the notes)."
+
+msgid "bulletDrawing.dashed"
+msgstr "Dashed in the flag color: parts the record does not give, drawn from an assumed shape."
+
+msgid "bulletDesigner.dashedDrawnAssumedShape"
+msgstr "Dashed: drawn from an assumed shape. Derived and assumed values are not dimensioned."
+
+msgid "cartridgeRecord.conflict"
+msgstr "data conflict between published cartridge maximum and chamber minimum (check source)"
+
+msgid "preRelease.title"
+msgstr "Data of a pre-release version"
+
+msgid "sections.database"
+msgstr "Database"
+
+msgid "events.column.date"
+msgstr "Date"
+
+msgid "events.date"
+msgstr "Date"
+
+msgid "log.column.date"
+msgstr "Date"
+
+msgid "log.date"
+msgstr "Date"
+
+msgid "sessionSummary.date"
+msgstr "Date: {date}"
+
+msgid "targetDesigner.decimalScoring"
+msgstr "Decimal scoring"
+
+msgid "safetyDialog.decline"
+msgstr "Decline"
+
+msgid "firearms.delete"
+msgstr "Delete"
+
+msgid "listSources.delete"
+msgstr "Delete"
+
+msgid "log.delete"
+msgstr "Delete"
+
+msgid "preRelease.delete"
+msgstr "Delete"
+
+msgid "targetEditor.delete"
+msgstr "Delete"
+
+msgid "events.delete"
+msgstr "Delete {name}"
+
+msgid "listSources.deleteName"
+msgstr "Delete {name}"
+
+msgid "listSources.deleteAsk"
+msgstr "Delete {name} from this browser? This cannot be undone."
+
+msgid "listSources.deleteRow"
+msgstr "Delete from this browser"
+
+msgid "events.deleteOfFailed"
+msgstr "Delete of {name} failed: {reason}"
+
+msgid "firearms.deleteFailed"
+msgstr "Delete of {name} failed: {reason}"
+
+msgid "log.deleteFailed"
+msgstr "Delete of {name} failed: {reason}"
+
+msgid "targetEditor.deleteSheet"
+msgstr "Delete sheet"
+
+msgid "targetEditor.deleteShot"
+msgstr "Delete shot {n}"
+
+msgid "targetEditor.deleteActiveGroupUndo"
+msgstr "Delete the active group; Undo brings it back"
+
+msgid "events.deletedFromThisBrowser"
+msgstr "Deleted {name} from this browser."
+
+msgid "firearms.deleted"
+msgstr "Deleted {name} from this browser."
+
+msgid "log.deleted"
+msgstr "Deleted {name} from this browser."
+
+msgid "targetEditor.deletedName"
+msgstr "Deleted {name}."
+
+msgid "recordSources.kind.derived"
+msgstr "derived"
+
+msgid "powderDesigner.derived"
+msgstr "Derived"
+
+msgid "bulletDesigner.derivedAssumedNotDimensioned"
+msgstr "Derived and assumed values are not dimensioned."
+
+msgid "cartridgeDesigner.derivedDrawing"
+msgstr "Derived by the drawing: {value}"
+
+msgid "cartridgeDesigner.derivedDesign"
+msgstr "Derived from the design"
+
+msgid "disciplines.classBasis.derived"
+msgstr "Derived from the range or gauge the rule book states"
+
+msgid "cartridgeRecord.derived"
+msgstr "Derived, not dimensioned"
+
+msgid "bulletDesigner.derived"
+msgstr "Derived: {value}"
+
+msgid "cartridgeDesigner.designFrom"
+msgstr "design from {name}"
+
+msgid "holeDetection.detect"
+msgstr "Detect"
+
+msgid "holeDetection.detectAnyway"
+msgstr "Detect anyway"
+
+msgid "holeDetection.detectHoles"
+msgstr "Detect holes"
+
+msgid "holeDetection.detectionCancelled"
+msgstr "Detection cancelled."
+
+msgid "holeDetection.detectionSteps"
+msgstr "Detection steps"
+
+msgid "holeDetection.detectionWaitsDetectAnyway"
+msgstr "Detection waits. Detect anyway runs it on this photo; check every proposed hole."
+
+msgid "sessionSummary.device"
+msgstr "Device: {device}"
+
+msgid "bulletDesigner.diameter"
+msgstr "Diameter"
+
+msgid "bullets.column.diameter"
+msgstr "Diameter"
+
+msgid "interiorInput.bulletDiameter"
+msgstr "Diameter"
+
+msgid "recordFields.diameter"
+msgstr "Diameter"
+
+msgid "targetDesigner.diameter"
+msgstr "Diameter"
+
+msgid "cartridgeRecord.meaning.diameterAtL"
+msgstr "diameter at L"
+
+msgid "cartridgeRecord.meaning.diameterAtL1"
+msgstr "diameter at L1"
+
+msgid "cartridgeRecord.meaning.mouthDiameter"
+msgstr "diameter at the mouth (l)"
+
+msgid "interiorInput.bulletBaseDiameterHelp"
+msgstr "Diameter of the base face at the end of the boat tail."
+
+msgid "holeDetection.blackDiameterHelp"
+msgstr "Diameter of the black area, used when no target fits: it sets scale and center from the black area alone (center approximate on a tilted photo)."
+
+msgid "interiorInput.boreDiameterHelp"
+msgstr "Diameter of the bore across the lands, in the length unit shown. An empty bore area falls back on it as the Bore area help says."
+
+msgid "targetDesigner.gaugeHelp"
+msgstr "Diameter of the scored hole."
+
+msgid "targetDesigner.diameterUnit"
+msgstr "Diameter, {unit}"
+
+msgid "bulletPhoto.caliperDiameter"
+msgstr "Diameter, caliper (optional)"
+
+msgid "bulletCompare.difference"
+msgstr "difference to the first bullet"
+
+msgid "disciplineRecord.data"
+msgstr "Discipline"
+
+msgid "events.discipline"
+msgstr "Discipline"
+
+msgid "faceRecord.column.discipline"
+msgstr "Discipline"
+
+msgid "federationRecord.column.discipline"
+msgstr "Discipline"
+
+msgid "log.column.discipline"
+msgstr "Discipline"
+
+msgid "log.discipline"
+msgstr "Discipline"
+
+msgid "targets.facet.discipline"
+msgstr "Discipline"
+
+msgid "states.unavailable.discipline"
+msgstr "Discipline data is unavailable right now."
+
+msgid "disciplines.column.disciplines"
+msgstr "Disciplines"
+
+msgid "federationRecord.column.disciplines"
+msgstr "Disciplines"
+
+msgid "page.disciplines"
+msgstr "Disciplines"
+
+msgid "targets.column.disciplines"
+msgstr "Disciplines"
+
+msgid "federationRecord.disciplines"
+msgstr "Disciplines ({count})"
+
+msgid "firearms.disciplinesListing"
+msgstr "Disciplines listing {class}"
+
+msgid "federationRecord.disciplinesTable"
+msgstr "Disciplines table"
+
+msgid "disciplines.filtered"
+msgstr "Disciplines, {filters}"
+
+msgid "targetEditor.displayOnlyFileUnchanged"
+msgstr "Display only; the file is unchanged."
+
+msgid "events.disqualifiedNoTotal"
+msgstr "Disqualified: no total."
+
+msgid "disciplines.column.distance"
+msgstr "Distance"
+
+msgid "disciplines.facet.dist"
+msgstr "Distance"
+
+msgid "disciplines.strip.distance"
+msgstr "Distance"
+
+msgid "faceRecord.column.distance"
+msgstr "Distance"
+
+msgid "federationRecord.column.distance"
+msgstr "Distance"
+
+msgid "targetDesigner.distance"
+msgstr "Distance"
+
+msgid "targetEditor.distance"
+msgstr "Distance"
+
+msgid "targets.column.distance"
+msgstr "Distance"
+
+msgid "targets.facet.dist"
+msgstr "Distance"
+
+msgid "targets.row.distance"
+msgstr "Distance"
+
+msgid "bulletPhoto.distanceAB"
+msgstr "Distance A to B"
+
+msgid "bulletPhoto.distanceCD"
+msgstr "Distance C to D (optional)"
+
+msgid "targetDesigner.distanceUnit"
+msgstr "Distance, {unit}"
+
+msgid "events.division"
+msgstr "Division"
+
+msgid "shell.documentation"
+msgstr "Documentation"
+
+msgid "values.double"
+msgstr "double"
+
+msgid "targetEditor.down"
+msgstr "down"
+
+msgid "firearmFields.dragFactor"
+msgstr "Drag factor"
+
+msgid "trajectoryInput.dragFactor"
+msgstr "Drag factor"
+
+msgid "firearmFields.dragFactorSource"
+msgstr "Drag factor source"
+
+msgid "fieldTable.column.dragModel"
+msgstr "Drag model"
+
+msgid "bulletDesigner.drawing"
+msgstr "Drawing"
+
+msgid "bulletRecord.drawing"
+msgstr "Drawing"
+
+msgid "cartridgeDesigner.drawing"
+msgstr "Drawing"
+
+msgid "targetDesigner.drawing"
+msgstr "Drawing"
+
+msgid "bulletDesigner.drawingEarlierInputsFix"
+msgstr "Drawing for earlier inputs. Fix {field}: {reason}"
+
+msgid "cartridgeDesigner.drawingEarlierInputsFix"
+msgstr "Drawing for earlier inputs. Fix {label}: {reason}"
+
+msgid "bulletDesigner.drawingNotUpdated"
+msgstr "Drawing not updated: {reason}"
+
+msgid "cartridgeDesigner.drawingNotUpdated"
+msgstr "Drawing not updated: {reason}"
+
+msgid "recordActions.drawingNotes"
+msgstr "Drawing notes"
+
+msgid "bulletDesigner.drawingDesign"
+msgstr "Drawing of the design."
+
+msgid "bulletPhoto.drawingOpacity"
+msgstr "Drawing opacity"
+
+msgid "bulletPhoto.drawingOpacityValue"
+msgstr "Drawing over the photograph, {percent, decimal} %"
+
+msgid "cartridgeDesigner.drawingRulesCipTable"
+msgstr "Drawing rules of CIP table"
+
+msgid "bulletDesigner.drawingUpdated"
+msgstr "Drawing updated."
+
+msgid "cartridgeDesigner.drawingUpdated"
+msgstr "Drawing updated."
+
+msgid "cartridgeDesigner.drawingUpdatedDerived"
+msgstr "Drawing updated. {derived}."
+
+msgid "bulletCompare.drawings"
+msgstr "Drawings"
+
+msgid "bulletCompare.drawingsRegion"
+msgstr "Drawings"
+
+msgid "recordFields.drivingBands"
+msgstr "Driving bands"
+
+msgid "units.quantity.lineOfSightOffset"
+msgstr "Drop, windage"
+
+msgid "firearms.duplicate"
+msgstr "Duplicate"
+
+msgid "powderRecord.vivacity"
+msgstr "Dynamic vivacity"
+
+msgid "powders.column.rateHelp"
+msgstr "Dynamic vivacity averaged over burnt fraction 0.1 to 0.9, plus and minus 2 standard uncertainties, log scale. Model output from fitted M3 parameters, not manufacturer data."
+
+msgid "powderRecord.vivacityTable"
+msgstr "Dynamic vivacity of {label}"
+
+msgid "burnRate.curve"
+msgstr "Dynamic vivacity of {label} over burnt fraction 0 to 1: {start} {unit} at z 0, highest {top} at z {z}, {end} at z 1. Mean over z 0.1 to 0.9: {mean}."
+
+msgid "powderRecord.vivacityOf"
+msgstr "Dynamic vivacity of {label}, model output"
+
+msgid "burnRateCompare.table"
+msgstr "Dynamic vivacity of the chosen powders"
+
+msgid "burnRateCompare.chart"
+msgstr "Dynamic vivacity of the chosen powders, model output"
+
+msgid "burnRateCompare.lead"
+msgstr "Dynamic vivacity, the burn rate per pressure, over burnt fraction."
+
+msgid "targetEditor.compassE"
+msgstr "E"
+
+msgid "targetEditor.eachGroupSPoint"
+msgstr "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select."
+
+msgid "log.edit"
+msgstr "Edit"
+
+msgid "log.editEntry"
+msgstr "Edit entry"
+
+msgid "events.edit"
+msgstr "Edit event"
+
+msgid "federationRecord.column.edition"
+msgstr "Edition"
+
+msgid "powderDesigner.emptySameValue"
+msgstr "Empty: same as Value."
+
+msgid "events.nameHint"
+msgstr "Empty: the event type and the day."
+
+msgid "powderTune.emptyLoads"
+msgstr "Empty: the load's"
+
+msgid "events.roundsFiredHint"
+msgstr "Empty: the shots of the series, where each lists them."
+
+msgid "values.energy"
+msgstr "energy"
+
+msgid "recordFields.energy"
+msgstr "Energy"
+
+msgid "units.quantity.energy"
+msgstr "Energy"
+
+msgid "recordFields.energyRatio"
+msgstr "Energy ratio"
+
+msgid "cartridgeRecord.meaning.energy"
+msgstr "energy, as printed under Pressures (Energies)"
+
+msgid "interiorInput.engravingLength"
+msgstr "Engraving length"
+
+msgid "interiorInput.engravingPressure"
+msgstr "Engraving pressure"
+
+msgid "powderDesigner.enterLabel"
+msgstr "Enter {label}."
+
+msgid "powderDesigner.enterNameValuesYou"
+msgstr "Enter a name and the values you have."
+
+msgid "caseEditor.enterName"
+msgstr "Enter a name."
+
+msgid "caseGroup.enterName"
+msgstr "Enter a name."
+
+msgid "targetEditor.enterName"
+msgstr "Enter a name."
+
+msgid "fieldError.enterNumber"
+msgstr "Enter a number for {label}."
+
+msgid "powderDesigner.enterNumberFor"
+msgstr "Enter a number for {label}."
+
+msgid "trajectoryInput.enterNumber"
+msgstr "Enter a number for {label}."
+
+msgid "targetDesigner.enterRingDiameter"
+msgstr "Enter a ring diameter."
+
+msgid "chargeTarget.enterTargetAbove0"
+msgstr "Enter a target above 0{unit}."
+
+msgid "chargeTarget.enterTargetAtMost"
+msgstr "Enter a target of at most {max}{unit}."
+
+msgid "fieldError.twist"
+msgstr "Enter a twist as 1:8 or 8."
+
+msgid "cartridgeDesigner.enterLeastToDraw"
+msgstr "Enter at least R1, R, P1, L3 and H2 of the cartridge or the chamber to draw."
+
+msgid "log.enterDate"
+msgstr "Enter the date."
+
+msgid "holeDetection.enterHoleSizeFirst"
+msgstr "Enter the hole size first (step 3)."
+
+msgid "holeDetection.enterHoleSizeHoles"
+msgstr "Enter the hole size: the holes are found next."
+
+msgid "targetEditor.enterKnownSizeFirst"
+msgstr "Enter the known size first."
+
+msgid "log.enterConfirmedBy"
+msgstr "Enter who confirmed the entry, or clear the day of the confirmation."
+
+msgid "bulletDesigner.entered"
+msgstr "Entered"
+
+msgid "cartridgeDesigner.entered"
+msgstr "Entered"
+
+msgid "sourceLink.entry.range"
+msgstr "Entered at the range"
+
+msgid "sourceLink.entry.targetDesigner"
+msgstr "Entered in the target designer"
+
+msgid "log.entries"
+msgstr "Entries"
+
+msgid "logSummary.entries"
+msgstr "Entries"
+
+msgid "states.error"
+msgstr "Error"
+
+msgid "sessionSummary.column.es"
+msgstr "ES"
+
+msgid "targetEditor.es"
+msgstr "ES"
+
+msgid "targetEditor.esUnit"
+msgstr "ES ({unit})"
+
+msgid "targetEditor.esValue"
+msgstr "ES {value}"
+
+msgid "sessionSummary.esN"
+msgstr "ES, n = {n}"
+
+msgid "photoQuality.rule.evenLight"
+msgstr "Even light, no reflection"
+
+msgid "disciplineRecord.column.event"
+msgstr "Event"
+
+msgid "targetDesigner.eventNDistance"
+msgstr "Event {n} distance"
+
+msgid "targetDesigner.eventNGauge"
+msgstr "Event {n} gauge"
+
+msgid "targetDesigner.eventNName"
+msgstr "Event {n} name"
+
+msgid "targetDesigner.eventName"
+msgstr "Event name"
+
+msgid "events.total"
+msgstr "Event total: {total}"
+
+msgid "events.totalAddSeries"
+msgstr "Event total: add a series."
+
+msgid "events.totalFromResult"
+msgstr "Event total: enter the stage points from the official result."
+
+msgid "events.column.type"
+msgstr "Event type"
+
+msgid "events.eventType"
+msgstr "Event type"
+
+msgid "states.unavailable.eventType"
+msgstr "Event type data is unavailable right now."
+
+msgctxt "match"
+msgid "matchRounds.events"
+msgstr "Events"
+
+msgid "faceRecord.events"
+msgstr "Events ({count})"
+
+msgid "targetDesigner.events"
+msgstr "Events of the target"
+
+msgid "faceRecord.eventsTable"
+msgstr "Events table"
+
+msgid "holeDetection.example"
+msgstr "Example"
+
+msgid "targetEditor.excl"
+msgstr "Excl."
+
+msgid "targetEditor.excludeShot"
+msgstr "Exclude shot {n}"
+
+msgid "targetEditor.excludedShot"
+msgstr "excluded"
+
+msgid "sessionSummary.excluded"
+msgstr "Excluded"
+
+msgid "sessionSummary.excludedAtRange"
+msgstr "excluded at the range"
+
+msgid "targetEditor.excludedLeftOutStatistics"
+msgstr "Excluded: left out of the statistics, still shown and counted"
+
+msgid "targetEditor.expand"
+msgstr "Expand"
+
+msgid "holeDetection.holeSizeTypedHelp"
+msgstr "Expected hole diameter; a typed size overrides the bullet and the marker. Detection runs once it is entered."
+
+msgid "holeDetection.holeSizeHelp"
+msgstr "Expected hole diameter; an example hole sets it to its measured size. Empty: the median of 3 or more accepted single holes, else the bullet diameter, else the marker."
+
+msgid "burnRate.exponentDetail"
+msgstr "exponent {exponent, decimal}"
+
+msgid "interiorInput.formMHelp"
+msgstr "Exponent of the first stage of the two-stage form, (1 + a z) to the power m, without a unit."
+
+msgid "interiorInput.exponentHelp"
+msgstr "Exponent of the pressure in the burn law, without a unit: at 1 the burn rate is proportional to the pressure."
+
+msgid "powderDesigner.exponentPressureBurnLaw"
+msgstr "Exponent of the pressure in the burn law."
+
+msgid "interiorInput.formQHelp"
+msgstr "Exponent of the second stage of the two-stage form, after z1, without a unit; below 1 when z1 is below 1."
+
+msgid "events.exportCsv"
+msgstr "Export CSV"
+
+msgid "firearms.exportCsv"
+msgstr "Export CSV"
+
+msgid "log.exportCsv"
+msgstr "Export CSV"
+
+msgid "sessionSummary.exportCsv"
+msgstr "Export CSV"
+
+msgid "events.exportJson"
+msgstr "Export JSON"
+
+msgid "log.exportJson"
+msgstr "Export JSON"
+
+msgid "sessionSummary.exportJson"
+msgstr "Export JSON"
+
+msgid "logSummary.exportSummaryCsv"
+msgstr "Export summary CSV"
+
+msgid "cartridgeRecord.meaning.extractorGrooveDiameter"
+msgstr "extractor groove diameter"
+
+msgid "cartridgeRecord.meaning.extractorGrooveWidth"
+msgstr "extractor groove width at E1"
+
+msgid "targetEditor.extremeSpreadUnit"
+msgstr "Extreme spread ({unit})"
+
+msgid "values.extruded"
+msgstr "extruded"
+
+msgid "log.factoryAmmunition"
+msgstr "Factory ammunition"
+
+msgid "powderRecord.faster"
+msgstr "Faster ({unit})"
+
+msgid "disciplineRecord.federation"
+msgstr "Federation"
+
+msgid "disciplines.column.federation"
+msgstr "Federation"
+
+msgid "disciplines.facet.org"
+msgstr "Federation"
+
+msgid "disciplines.strip.federation"
+msgstr "Federation"
+
+msgid "faceRecord.column.federation"
+msgstr "Federation"
+
+msgid "federationRecord.data"
+msgstr "Federation"
+
+msgid "targets.column.organization"
+msgstr "Federation"
+
+msgid "targets.facet.org"
+msgstr "Federation"
+
+msgid "targets.row.federation"
+msgstr "Federation"
+
+msgid "states.unavailable.federation"
+msgstr "Federation data is unavailable right now."
+
+msgid "page.federations"
+msgstr "Federations"
+
+msgid "disciplines.federationsFiltered"
+msgstr "Federations, {filters}"
+
+msgid "powderTune.refusedUnderdetermined"
+msgstr "Fewer charges than values to fit. Add a string at another charge, or fit the burn coefficient alone."
+
+msgid "powderTune.thinLadder"
+msgstr "Fewer than 3 charges, or charges less than 10 % apart: only the burn coefficient is fitted, the other values stay at those of the similar powder."
+
+msgid "sessionSummary.tooFewShots"
+msgstr "Fewer than two shots to draw."
+
+msgid "sessionSummary.file"
+msgstr "File: {name}"
+
+msgid "targetDesigner.fillColor"
+msgstr "Fill: {colour}"
+
+msgid "targetDesigner.fillNotSet"
+msgstr "Fill: not set"
+
+msgid "log.fillsResult"
+msgstr "Fills an empty result with the event's total."
+
+msgid "bulletRecord.filter"
+msgstr "Filter cartridges"
+
+msgid "bulletRecord.filterLabel"
+msgstr "Filter the cartridges"
+
+msgid "chargeTarget.findCharge"
+msgstr "Find charge"
+
+msgid "holeDetection.findTarget"
+msgstr "Find target"
+
+msgid "bulletPhoto.findAxisAgain"
+msgstr "Find the axis again"
+
+msgid "holeDetection.findHolesLikeExample"
+msgstr "Find the holes like the example hole."
+
+msgid "holeDetection.findHolesTargetRegion"
+msgstr "Find the holes on the target or in the region; the photo stays in this browser."
+
+msgid "holeDetection.findTargetFirstBlack"
+msgstr "Find the target first: no black area is known."
+
+msgid "disciplines.row.firearm"
+msgstr "Firearm"
+
+msgid "events.firearm"
+msgstr "Firearm"
+
+msgid "log.column.firearm"
+msgstr "Firearm"
+
+msgid "log.firearm"
+msgstr "Firearm"
+
+msgid "log.filterFirearm"
+msgstr "firearm {name}"
+
+msgid "units.quantity.firearmMass"
+msgstr "Firearm mass"
+
+msgid "disciplines.row.maxFirearmMass"
+msgstr "Firearm mass up to"
+
+msgid "firearms.title"
+msgstr "Firearms"
+
+msgid "page.firearms"
+msgstr "Firearms"
+
+msgid "firearms.titleFiltered"
+msgstr "Firearms, {filters}"
+
+msgid "caseGroup.timesFiredHelp"
+msgstr "Firings of these cases so far."
+
+msgid "powderDesigner.fitPowderChronographStrings"
+msgstr "Fit a powder from chronograph strings"
+
+msgid "burnRate.unresolvedReason"
+msgstr "Fit unresolved: the interval of the fitted vivacity ({value, decimal} 1/s, plus and minus {factor} times {sigma, decimal}) reaches 0, so the powder is not placed."
+
+msgid "burnRate.unfit.unresolved"
+msgstr "Fit unresolved: the interval of the fitted vivacity (plus and minus {factor} standard uncertainties) reaches 0, so the powder is not placed."
+
+msgid "bullets.fits"
+msgstr "Fits {name}"
+
+msgid "recordSources.kind.fitted"
+msgstr "fitted"
+
+msgid "powderTune.fitted"
+msgstr "Fitted"
+
+msgid "recordFields.fittedFilter"
+msgstr "Fitted"
+
+msgid "recordFields.fittedGroup"
+msgstr "Fitted (simulated, with {k, decimal} standard uncertainties)"
+
+msgid "recordFields.energyRatioMedianNote"
+msgstr "Fitted energy over thermochemistry energy (impetus over gamma minus 1); median of the {powders} powders with thermochemistry {median}. Below 1 is expected: the fit also carries the losses the model leaves out."
+
+msgid "recordFields.energyRatioNote"
+msgstr "Fitted energy over thermochemistry energy (impetus over gamma minus 1). Below 1 is expected: the fit also carries the losses the model leaves out."
+
+msgid "powderRecord.fittedCurve"
+msgstr "Fitted M3 curve"
+
+msgid "powderTune.fittedPowder"
+msgstr "Fitted powder"
+
+msgid "powderDesigner.fittedData"
+msgstr "Fitted to data"
+
+msgid "powderTune.fittedValues"
+msgstr "Fitted values"
+
+msgid "recordFields.fittedNote"
+msgstr "Fitted: plus and minus {k, decimal} standard uncertainties, a lower bound (the rows of one load table are correlated)."
+
+msgid "powderTune.fitting"
+msgstr "Fitting"
+
+msgid "bullets.fitting"
+msgstr "fitting {name}"
+
+msgid "cartridgeDesigner.fix"
+msgstr "Fix {label}: {reason}"
+
+msgid "recordFields.fixedInputsFilter"
+msgstr "Fixed inputs"
+
+msgid "recordFields.fixedInputsGroup"
+msgstr "Fixed model inputs"
+
+msgid "powderCompare.flags"
+msgstr "Flags"
+
+msgid "values.flake"
+msgstr "flake"
+
+msgid "powderDesigner.flameTemperature"
+msgstr "Flame temperature"
+
+msgid "recordFields.flameTemperature"
+msgstr "Flame temperature"
+
+msgid "powderDesigner.flameTemperatureMax"
+msgstr "Flame temperature max"
+
+msgid "powderDesigner.flameTemperatureMin"
+msgstr "Flame temperature min"
+
+msgid "powderDesigner.flameTemperatureValue"
+msgstr "Flame temperature value"
+
+msgid "recordFields.flashHole"
+msgstr "Flash hole diameter"
+
+msgid "values.flat"
+msgstr "flat"
+
+msgid "values.flatNose"
+msgstr "flat-nose"
+
+msgid "bulletPhoto.flipNose"
+msgstr "Flip nose"
+
+msgid "targetDesigner.ovalHelp"
+msgstr "For an oval; empty for a circle."
+
+msgid "caseEditor.nameHelp"
+msgstr "For example headstamp and batch."
+
+msgid "bulletPhoto.needScale"
+msgstr "For values, place two points on the ruler and enter their distance, or enter a caliper diameter or overall length."
+
+msgid "powderCompare.form"
+msgstr "Form"
+
+msgid "powders.column.form"
+msgstr "Form"
+
+msgid "recordFields.form"
+msgstr "Form"
+
+msgid "powderDesigner.formA"
+msgstr "Form a"
+
+msgid "powderDesigner.formAMovedFit"
+msgstr "Form a (moved by the fit)"
+
+msgid "powderDesigner.formM"
+msgstr "Form m"
+
+msgid "powderDesigner.formParameterATwo"
+msgstr "Form parameter a of the two-stage burn form."
+
+msgid "powderDesigner.formParameterMTwo"
+msgstr "Form parameter m of the two-stage burn form."
+
+msgid "powderDesigner.formParameterQTwo"
+msgstr "Form parameter q of the two-stage burn form; not negative."
+
+msgid "powderDesigner.formQ"
+msgstr "Form q"
+
+msgid "powderDesigner.formZ1"
+msgstr "Form z1"
+
+msgid "sessionSummary.format"
+msgstr "Format: {name}"
+
+msgid "values.frangible"
+msgstr "frangible"
+
+msgid "firearmFields.freebore"
+msgstr "Freebore"
+
+msgid "disciplines.rule.freehand"
+msgstr "freehand"
+
+msgid "barrelLength.from"
+msgstr "From"
+
+msgid "log.from"
+msgstr "From"
+
+msgid "bulletDesigner.fromPhoto"
+msgstr "From a photo"
+
+msgid "seatingPreview.barrelFromBreech"
+msgstr "From the breech face."
+
+msgid "bulletDesigner.fromCatalogRecord"
+msgstr "From the catalog record"
+
+msgid "seatingPreview.barrelFromForcingCone"
+msgstr "From the forcing cone, as the firearm states."
+
+msgid "events.stagePointsHint"
+msgstr "From the official result, where published."
+
+msgid "cartridgeDesigner.fromRecord"
+msgstr "From the record"
+
+msgid "powderRecord.fromRecordFitted"
+msgstr "From the record (fitted)."
+
+msgid "powderRecord.fromRecordInput"
+msgstr "From the record (input of the fit)."
+
+msgid "interiorInput.travelHelp"
+msgstr "From the seated bullet base to the muzzle."
+
+msgid "powderRecord.fromDesignFitted"
+msgstr "From the user design (fitted)."
+
+msgid "powderRecord.fromDesignInput"
+msgstr "From the user design (input of the fit)."
+
+msgid "powderRecord.fromDesignMark"
+msgstr "From the user design: {mark}."
+
+msgid "firearmFields.dragFactorHelp"
+msgstr "From truing: 100 % is the drag of the bullet as given."
+
+msgid "powderTune.fromSavedLoads"
+msgstr "From your saved loads with chronograph strings"
+
+msgid "powderDesigner.frozenRatioSpecificHeats"
+msgstr "Frozen ratio of specific heats at the flame temperature."
+
+msgid "disciplines.rule.fullMetalJacket"
+msgstr "full metal jacket"
+
+msgid "values.fullMetalJacket"
+msgstr "full-metal-jacket"
+
+msgid "bullets.column.g1"
+msgstr "G1"
+
+msgid "bullets.column.g7"
+msgstr "G7"
+
+msgid "powderDesigner.gamma"
+msgstr "Gamma"
+
+msgid "powderDesigner.gammaMax"
+msgstr "Gamma max"
+
+msgid "powderDesigner.gammaMin"
+msgstr "Gamma min"
+
+msgid "powderDesigner.gammaValue"
+msgstr "Gamma value"
+
+msgid "standardBadge.gap"
+msgstr "Gap"
+
+msgid "firearmFields.cylinderGapHelp"
+msgstr "Gap between the cylinder face and the barrel."
+
+msgid "construction.gasCheck"
+msgstr "gas check"
+
+msgid "recordFields.gasCheck"
+msgstr "Gas check"
+
+msgid "disciplineRecord.column.gauge"
+msgstr "Gauge"
+
+msgid "faceRecord.column.gauge"
+msgstr "Gauge"
+
+msgid "targetDesigner.gauge"
+msgstr "Gauge"
+
+msgid "targetDesigner.gaugeUnit"
+msgstr "Gauge, {unit}"
+
+msgid "settingsSections.general"
+msgstr "General"
+
+msgid "values.gildingMetal"
+msgstr "gilding metal"
+
+msgid "log.loadOrAmmunition"
+msgstr "Give a load or factory ammunition, not both."
+
+msgid "powderDesigner.grainDensity"
+msgstr "Grain density"
+
+msgid "powderDesigner.grainForm"
+msgstr "Grain form"
+
+msgid "targets.color.green"
+msgstr "green"
+
+msgid "targetEditor.green"
+msgstr "Green"
+
+msgid "targets.color.gray"
+msgstr "grey"
+
+msgid "cartridgeRecord.meaning.boreGrooveDiameter"
+msgstr "groove diameter of the bore"
+
+msgid "firearmFields.grooveDiameter"
+msgstr "Groove diameter, measured"
+
+msgid "cartridgeRecord.meaning.grooveFrontAngle"
+msgstr "groove front cone angle from the axis (table III: belt cone)"
+
+msgid "targetEditor.group"
+msgstr "Group"
+
+msgid "targetEditor.groupN"
+msgstr "Group {n}"
+
+msgid "targetEditor.groupCenterPointAim"
+msgstr "Group center from the point of aim."
+
+msgid "targetEditor.groupExtremeSpreadAgainst"
+msgstr "Group extreme spread against charge"
+
+msgid "targetEditor.groupName"
+msgstr "Group name"
+
+msgid "targetEditor.groupPanels"
+msgstr "Group panels"
+
+msgid "home.about.groups"
+msgstr "Group size and dispersion from a target photo or a drawn target; the photo stays in your browser."
+
+msgid "hitProbability.group"
+msgstr "Group standard deviation per axis"
+
+msgid "targetEditor.groups"
+msgstr "Groups"
+
+msgid "targetEditor.groupsTwoMoreLadder"
+msgstr "Groups at two or more ladder steps give a chart of size against charge."
+
+msgid "targetEditor.groupsPerLadderStep"
+msgstr "Groups per ladder step"
+
+msgid "workbenchInputs.firearmMass"
+msgstr "Gun weight"
+
+msgid "powderTune.handTuning"
+msgstr "Hand tuning"
+
+msgid "powderTune.handTuned"
+msgstr "Hand-tuned"
+
+msgid "disciplines.row.handloads"
+msgstr "Handloads"
+
+msgid "recordActions.hashCopied"
+msgstr "Hash copied"
+
+msgid "cartridgeRecord.meaning.headToP0"
+msgstr "head to P0"
+
+msgid "cartridgeRecord.meaning.headToNeck"
+msgstr "head to the neck start (H1)"
+
+msgid "cartridgeRecord.meaning.headToShoulder"
+msgstr "head to the shoulder start (P2)"
+
+msgid "cartridgeRecord.meaning.headToP1"
+msgstr "head to the start of P1; in the chamber the depth of the rim recess"
+
+msgid "cartridgeRecord.meaning.headToShoulderApex"
+msgstr "head to where the shoulder cone meets the axis"
+
+msgid "cartridgeRecord.group.head"
+msgstr "Head, rim and groove"
+
+msgid "movingTarget.heading"
+msgstr "Heading"
+
+msgid "caseEditor.headstamp"
+msgstr "Headstamp"
+
+msgid "recordFields.headstamp"
+msgstr "Headstamp"
+
+msgid "targetDesigner.height"
+msgstr "Height"
+
+msgid "targetEditor.height"
+msgstr "Height"
+
+msgid "targetDesigner.heightAllOrNone"
+msgstr "height on all rings or on none"
+
+msgid "targetDesigner.heightUnit"
+msgstr "Height, {unit}"
+
+msgid "comparePicks.hiddenTitle"
+msgstr "Hidden by the search or a filter"
+
+msgid "targetEditor.hidePanels"
+msgstr "Hide panels"
+
+msgid "targetEditor.high"
+msgstr "high"
+
+msgid "targetEditor.highLeft"
+msgstr "high left"
+
+msgid "targetEditor.highRight"
+msgstr "high right"
+
+msgid "events.hitFactor"
+msgstr "Hit factor"
+
+msgid "photoQuality.fix.steady"
+msgstr "Hold the camera steady or rest it on something, let it focus on the target and retake."
+
+msgid "faceRecord.scoredBy.center"
+msgstr "Hole center"
+
+msgid "holeDetection.title"
+msgstr "Hole detection"
+
+msgid "holeDetection.holeDetectionFailedBrowser"
+msgstr "Hole detection failed in this browser."
+
+msgid "faceRecord.scoredBy.touch"
+msgstr "Hole edge"
+
+msgid "faceRecord.scoredBy.outward"
+msgstr "Hole edge, outward"
+
+msgid "holeDetection.holeSize"
+msgstr "Hole size"
+
+msgid "holeDetection.holes"
+msgstr "Holes"
+
+msgid "bulletDesigner.hollowCone"
+msgstr "hollow cone"
+
+msgid "disciplines.rule.hollowPoint"
+msgstr "hollow point"
+
+msgid "bulletDesigner.hollowRound"
+msgstr "hollow round"
+
+msgid "values.hollowPoint"
+msgstr "hollow-point"
+
+msgid "bulletDesigner.hollowPointMouthDiameter"
+msgstr "Hollow-point mouth diameter"
+
+msgid "recordFields.hollowPointMouthDiameter"
+msgstr "Hollow-point mouth diameter"
+
+msgid "shellActions.home"
+msgstr "Home"
+
+msgid "disciplines.column.website"
+msgstr "Homepage"
+
+msgid "federationRecord.homepage"
+msgstr "Homepage"
+
+msgid "caseEditor.notesHelp"
+msgstr "How the cases were measured: fired or sized, primed or not."
+
+msgid "powderTune.ladderGuide"
+msgstr "How to fire a ladder for the fit"
+
+msgid "bulletDesigner.howMeasureBulletDimensions"
+msgstr "How to measure bullet dimensions"
+
+msgid "caseEditor.capacityGuide"
+msgstr "How to measure case capacity"
+
+msgid "powderTune.temperatureGuide"
+msgstr "How to measure powder temperature"
+
+msgid "targetEditor.howTakePhotoApp"
+msgstr "How to take a photo the app can score"
+
+msgid "values.hybrid"
+msgstr "hybrid"
+
+msgid "safetyDialog.accept"
+msgstr "I accept"
+
+msgid "reportIssue.type.idea"
+msgstr "Idea"
+
+msgid "bulletDesigner.identity"
+msgstr "Identity"
+
+msgid "powderTune.revolverNoLeakArea"
+msgstr "If these strings were shot from a revolver: no leak area is set, so the fitted values take up the gas lost at the cylinder gap, and the simulated pressure can come out too low."
+
+msgid "interiorInput.ignitionPressure"
+msgstr "Ignition pressure"
+
+msgid "powderDesigner.ignitionPressure"
+msgstr "Ignition pressure"
+
+msgid "recordFields.ignitionPressure"
+msgstr "Ignition pressure"
+
+msgid "powderDesigner.impetus"
+msgstr "Impetus"
+
+msgid "recordFields.impetus"
+msgstr "Impetus"
+
+msgid "powderDesigner.impetusMax"
+msgstr "Impetus max"
+
+msgid "powderDesigner.impetusMin"
+msgstr "Impetus min"
+
+msgid "powderDesigner.impetusBurningExtremes"
+msgstr "Impetus of the burning, with its extremes."
+
+msgid "powderDesigner.impetusValue"
+msgstr "Impetus value"
+
+msgid "events.importJson"
+msgstr "Import JSON"
+
+msgid "log.importJson"
+msgstr "Import JSON"
+
+msgid "sessionSummary.importNotes"
+msgstr "Import notes"
+
+msgid "recordSources.newTab"
+msgstr "in a new tab"
+
+msgid "faceRecord.inDisciplineList"
+msgstr "In the discipline list"
+
+msgid "federationRecord.inDisciplineList"
+msgstr "In the discipline list"
+
+msgid "firearms.inThisBrowser"
+msgstr "In this browser"
+
+msgid "reportHost.shotPositions"
+msgstr "Include shot positions"
+
+msgid "bulletDesigner.includeDesign"
+msgstr "Include the design"
+
+msgid "cartridgeDesigner.includeDesign"
+msgstr "Include the design"
+
+msgid "reportHost.sheetSettings"
+msgstr "Include the sheet settings (no photo)"
+
+msgid "cartridgeDesigner.includedAngleP1Drawn"
+msgstr "included angle from P1 at its drawn station to P2 at L1"
+
+msgid "cartridgeRecord.meaning.forcingConeAngle"
+msgstr "included angle of the forcing cone"
+
+msgid "cartridgeRecord.meaning.throatConeAngle"
+msgstr "included angle of the h cone"
+
+msgid "cartridgeRecord.meaning.shoulderAngle"
+msgstr "included shoulder angle"
+
+msgid "cartridgeDesigner.included2AtanP2"
+msgstr "included, 2 atan((P2 - H1) / 2 / (L2 - L1))"
+
+msgid "powderDesigner.ingredient"
+msgstr "Ingredient"
+
+msgid "powderDesigner.ingredientNumber"
+msgstr "Ingredient {n, decimal}"
+
+msgid "powderDesigner.ingredientCasNumber"
+msgstr "Ingredient {n, decimal} CAS number"
+
+msgid "powderDesigner.ingredientMaxPercent"
+msgstr "Ingredient {n, decimal} max percent"
+
+msgid "powderDesigner.ingredientMinPercent"
+msgstr "Ingredient {n, decimal} min percent"
+
+msgid "powderDesigner.ingredientName"
+msgstr "Ingredient {n, decimal} name"
+
+msgid "targetDesigner.innerTen"
+msgstr "Inner ten"
+
+msgid "targets.row.innerTen"
+msgstr "Inner ten"
+
+msgid "targetDesigner.innerTenDiameter"
+msgstr "Inner ten diameter"
+
+msgid "targetDesigner.innerTenHeight"
+msgstr "Inner ten height"
+
+msgid "targets.row.innerTenHeight"
+msgstr "Inner ten height"
+
+msgid "targetDesigner.innerTenRule"
+msgstr "Inner ten rule"
+
+msgid "targets.row.innerTenRule"
+msgstr "Inner ten rule"
+
+msgid "targetEditor.innerTens"
+msgstr "Inner tens"
+
+msgid "targetEditor.innerTensXAmong"
+msgstr "Inner tens (X) among the included shots."
+
+msgid "workspace.inputs"
+msgstr "Inputs"
+
+msgid "powderCompare.inputsChangedSinceThese"
+msgstr "Inputs changed since these rows"
+
+msgid "install.label"
+msgstr "Install"
+
+msgid "install.tooltip"
+msgstr "Install as an app"
+
+msgid "settingsSections.install"
+msgstr "Install as an app"
+
+msgid "recordFields.intendedUse"
+msgstr "Intended use"
+
+msgid "disciplines.international"
+msgstr "International"
+
+msgid "federationRecord.international"
+msgstr "International"
+
+msgid "disciplineRecord.international"
+msgstr "International discipline"
+
+msgid "targetEditor.referencesGoShotsKeep"
+msgstr "Its references go; the shots keep their target values."
+
+msgid "construction.jacket"
+msgstr "jacket"
+
+msgid "recordFields.jacket"
+msgstr "Jacket"
+
+msgid "recordFields.jacketThickness"
+msgstr "Jacket thickness"
+
+msgid "disciplines.rule.jacketed"
+msgstr "jacketed"
+
+msgid "targetEditor.keyStatistics"
+msgstr "Key statistics"
+
+msgid "bulletCompare.keyValues"
+msgstr "Key values"
+
+msgid "settingsSections.keyboard"
+msgstr "Keyboard"
+
+msgid "shellActions.keyboardShortcuts"
+msgstr "Keyboard shortcuts"
+
+msgid "shortcuts.action.help"
+msgstr "Keyboard shortcuts"
+
+msgid "shortcuts.title"
+msgstr "Keyboard shortcuts"
+
+msgid "shortcuts.keys"
+msgstr "Keys"
+
+msgid "faceRecord.column.kind"
+msgstr "Kind"
+
+msgid "recordSources.column.kind"
+msgstr "Kind"
+
+msgid "disciplines.rule.kneeling"
+msgstr "kneeling"
+
+msgid "targetEditor.knownLength"
+msgstr "Known length"
+
+msgid "cartridgeRecord.meaning.leadeEnd"
+msgstr "L3 to the end of the leade"
+
+msgid "cartridgeRecord.meaning.freebore"
+msgstr "L3 to the leade start (freebore)"
+
+msgid "values.lacqueredSteel"
+msgstr "Lacquered steel"
+
+msgid "targetEditor.ladder"
+msgstr "Ladder"
+
+msgid "targetEditor.ladderStep"
+msgstr "Ladder step"
+
+msgid "settingsSections.language"
+msgstr "Language"
+
+msgid "values.largePistol"
+msgstr "Large pistol"
+
+msgid "genericPrimer.largePistolMagnum"
+msgstr "Large pistol magnum"
+
+msgid "values.largeRifle"
+msgstr "Large rifle"
+
+msgid "genericPrimer.largeRifleMagnum"
+msgstr "Large rifle magnum"
+
+msgid "bulletCompare.largest"
+msgstr "largest"
+
+msgid "targetEditor.largestMinusSmallestReference"
+msgstr "Largest minus smallest reference scale over their mean. An angled photo shows here; a rectangle corrects it."
+
+msgid "trajectoryInput.maxRange"
+msgstr "Largest range"
+
+msgid "firearms.column.lastSession"
+msgstr "Last session"
+
+msgid "firearmFields.lateralOffset"
+msgstr "Lateral offset"
+
+msgid "firearms.column.lastSessionHelp"
+msgstr "Latest chronograph session of these loads."
+
+msgid "disciplines.rule.lead"
+msgstr "lead"
+
+msgid "values.lead"
+msgstr "lead"
+
+msgid "values.leadAlloy"
+msgstr "lead alloy"
+
+msgid "construction.leadFree"
+msgstr "lead free"
+
+msgid "values.leadFree"
+msgstr "Lead free"
+
+msgid "values.leadStyphnate"
+msgstr "Lead styphnate"
+
+msgid "values.leadWash"
+msgstr "lead wash"
+
+msgid "bullets.facet.leadfree"
+msgstr "Lead-free"
+
+msgid "recordFields.leadFree"
+msgstr "Lead-free"
+
+msgid "cartridgeRecord.meaning.leadeAngle"
+msgstr "leade angle"
+
+msgid "interiorInput.leakArea"
+msgstr "Leak area"
+
+msgid "holeDetection.learned"
+msgstr "learned"
+
+msgid "targetEditor.left"
+msgstr "left"
+
+msgid "powderTune.leftOutOtherLoad"
+msgstr "Left out, the strings of another load at {charges} {unit}"
+
+msgid "bulletDesigner.length"
+msgstr "Length"
+
+msgid "bullets.column.length"
+msgstr "Length"
+
+msgid "interiorInput.bulletLength"
+msgstr "Length"
+
+msgid "recordFields.length"
+msgstr "Length"
+
+msgid "cartridgeRecord.meaning.throatConeLength"
+msgstr "length of the cone from H2 down to G1, from L3"
+
+msgid "interiorInput.twistHelp"
+msgstr "Length per turn; 0 without rifling."
+
+msgid "cartridgeRecord.lengthUnit"
+msgstr "Length unit"
+
+msgid "bulletCompare.lengthUnit"
+msgstr "Length unit of the page: drawings and table"
+
+msgid "units.quantity.length"
+msgstr "Lengths"
+
+msgid "events.column.level"
+msgstr "Level"
+
+msgid "events.level"
+msgstr "Level"
+
+msgid "disciplines.rule.leverAction"
+msgstr "lever action"
+
+msgid "values.leverAction"
+msgstr "Lever action"
+
+msgid "sections.library"
+msgstr "Library"
+
+msgid "recordSources.column.license"
+msgstr "License"
+
+msgid "settingsSections.light"
+msgstr "Light"
+
+msgid "targetEditor.line"
+msgstr "Line"
+
+msgid "targets.ringLine"
+msgstr "line {colour}"
+
+msgid "bulletRecord.line"
+msgstr "Line {line}"
+
+msgid "targetDesigner.lineColor"
+msgstr "Line: {colour}"
+
+msgid "targetDesigner.lineNotSet"
+msgstr "Line: not set"
+
+msgid "recordActions.linkCopied"
+msgstr "Link copied"
+
+msgid "workspace.linkCopied"
+msgstr "Link copied"
+
+msgid "recordFields.listedFor"
+msgstr "Listed by the manufacturer for"
+
+msgid "events.load"
+msgstr "Load"
+
+msgid "log.load"
+msgstr "Load"
+
+msgid "holeDetection.loadPhotoFirst"
+msgstr "Load a photo first."
+
+msgid "sessionSummary.loadExample"
+msgstr "Load example"
+
+msgid "log.column.ammunition"
+msgstr "Load or ammunition"
+
+msgid "log.loadAmmunition"
+msgstr "Load or ammunition"
+
+msgid "chargeTarget.loadRatio"
+msgstr "Load ratio"
+
+msgid "powderRecord.loadTable"
+msgstr "Load table"
+
+msgid "page.workbench"
+msgstr "Load workbench"
+
+msgid "powders.column.rowsHelp"
+msgstr "Load-table rows the model was fitted to, their cartridges and the day the load tables were read; the record page lists them per load table. A count, not a rating."
+
+msgid "states.loading.cases"
+msgstr "Loading brass"
+
+msgid "states.loading.bullet"
+msgstr "Loading bullet"
+
+msgid "states.loading.bullets"
+msgstr "Loading bullets"
+
+msgid "states.loading.cartridge"
+msgstr "Loading cartridge"
+
+msgid "states.loading.cartridges"
+msgstr "Loading cartridges"
+
+msgid "states.loading.curves"
+msgstr "Loading curves"
+
+msgid "powderDesigner.loadingDensity"
+msgstr "Loading density"
+
+msgid "recordFields.loadingDensity"
+msgstr "Loading density"
+
+msgid "powderDesigner.loadingDensityConstantVolume"
+msgstr "Loading density of the constant-volume burn the values below apply to."
+
+msgid "states.loading.discipline"
+msgstr "Loading discipline"
+
+msgid "states.loading.disciplines"
+msgstr "Loading disciplines"
+
+msgid "states.loading.federation"
+msgstr "Loading federation"
+
+msgid "states.loading.federations"
+msgstr "Loading federations"
+
+msgid "states.loading.firearms"
+msgstr "Loading firearms"
+
+msgid "states.loading.manufacturers"
+msgstr "Loading manufacturers"
+
+msgid "states.loading.powder"
+msgstr "Loading powder"
+
+msgid "states.loading.powders"
+msgstr "Loading powders"
+
+msgid "states.loading.primer"
+msgstr "Loading primer"
+
+msgid "states.loading.primers"
+msgstr "Loading primers"
+
+msgid "states.loading.targetFace"
+msgstr "Loading target"
+
+msgid "states.loading.targetFaces"
+msgstr "Loading targets"
+
+msgid "states.loading.theCases"
+msgstr "Loading the brass"
+
+msgid "states.loading.case"
+msgstr "Loading the brass record"
+
+msgid "states.loading.theBulletRecord"
+msgstr "Loading the bullet record"
+
+msgid "bulletDesigner.loading"
+msgstr "Loading the bullet…"
+
+msgid "states.loading.theCartridgeRecord"
+msgstr "Loading the cartridge record"
+
+msgid "cartridgeDesigner.loading"
+msgstr "Loading the cartridge…"
+
+msgid "states.loading.theDesigner"
+msgstr "Loading the designer"
+
+msgid "states.loading.theMeasurements"
+msgstr "Loading the measurements"
+
+msgid "states.loading.thePowderComparison"
+msgstr "Loading the powder comparison"
+
+msgid "states.loading.thePreview"
+msgstr "Loading the preview"
+
+msgid "recordLink.loading"
+msgstr "Loading the record…"
+
+msgid "states.loading.theSettings"
+msgstr "Loading the settings"
+
+msgid "states.loading.theShotGroups"
+msgstr "Loading the shot groups"
+
+msgid "states.loading.theTrajectory"
+msgstr "Loading the trajectory"
+
+msgid "states.loading.theTruing"
+msgstr "Loading the truing"
+
+msgid "states.loading.theUnitSettings"
+msgstr "Loading the unit settings"
+
+msgid "states.loading.theWorkbenchDefaults"
+msgstr "Loading the workbench defaults"
+
+msgid "states.loading.yourData"
+msgstr "Loading your data"
+
+msgid "firearms.column.loads"
+msgstr "Loads"
+
+msgid "continueStrip.empty"
+msgstr "Loads you save show here."
+
+msgid "disciplines.firearm.longGun"
+msgstr "Long gun"
+
+msgid "powderTune.loose"
+msgstr "loose"
+
+msgid "lotRows.fraction"
+msgstr "Lot burn rate change"
+
+msgid "targetEditor.low"
+msgstr "low"
+
+msgid "targetEditor.lowLeft"
+msgstr "low left"
+
+msgid "targetEditor.lowRight"
+msgstr "low right"
+
+msgid "disciplines.row.maxMagnification"
+msgstr "Magnification up to"
+
+msgid "firearmFields.maxMagnification"
+msgstr "Magnification, highest"
+
+msgid "firearmFields.minMagnification"
+msgstr "Magnification, lowest"
+
+msgid "primers.column.magnum"
+msgstr "Magnum"
+
+msgid "recordFields.magnum"
+msgstr "Magnum"
+
+msgid "shell.main"
+msgstr "Main"
+
+msgid "events.major"
+msgstr "Major"
+
+msgid "log.ammunitionHint"
+msgstr "Maker and product, when no saved load was fired."
+
+msgid "bulletPhoto.makingSample"
+msgstr "Making the sample photograph…"
+
+msgid "recordSources.origin.manufacturer"
+msgstr "manufacturer"
+
+msgid "bulletDesigner.manufacturer"
+msgstr "Manufacturer"
+
+msgid "bullets.column.manufacturer"
+msgstr "Manufacturer"
+
+msgid "cases.column.manufacturer"
+msgstr "Manufacturer"
+
+msgid "powderCompare.manufacturer"
+msgstr "Manufacturer"
+
+msgid "powders.column.manufacturer"
+msgstr "Manufacturer"
+
+msgid "primers.column.manufacturer"
+msgstr "Manufacturer"
+
+msgid "recordFields.manufacturer"
+msgstr "Manufacturer"
+
+msgid "powders.search"
+msgstr "Manufacturer or name, Varget…"
+
+msgid "cases.search"
+msgstr "Manufacturer, name or cartridge…"
+
+msgid "primers.search"
+msgstr "Manufacturer, name or size…"
+
+msgid "bullets.search"
+msgstr "Manufacturer, name, 168, .308 or 7.82…"
+
+msgid "settingsSections.manufacturers"
+msgstr "Manufacturers in this browser"
+
+msgid "holeDetection.markPolygonPhoto"
+msgstr "Mark a polygon on the photo"
+
+msgid "holeDetection.markRectanglePhoto"
+msgstr "Mark a rectangle on the photo"
+
+msgid "targetEditor.markReferenceFirstCalibrate"
+msgstr "Mark a reference first (Calibrate)."
+
+msgid "targetEditor.markReferenceKnownSize"
+msgstr "Mark a reference of known size (Calibrate) to place shots."
+
+msgid "targetEditor.markReferenceKnownSize2"
+msgstr "Mark a reference of known size (Expand, Calibrate) to place shots."
+
+msgid "targetEditor.markPhoto"
+msgstr "Mark on photo"
+
+msgid "ladderTarget.size"
+msgstr "Mark size"
+
+msgid "holeDetection.marker"
+msgstr "marker"
+
+msgid "targetEditor.marker"
+msgstr "Marker"
+
+msgid "bulletDesigner.mass"
+msgstr "Mass"
+
+msgid "bullets.column.mass"
+msgstr "Mass"
+
+msgid "cases.column.mass"
+msgstr "Mass"
+
+msgid "firearmFields.firearmMass"
+msgstr "Mass"
+
+msgid "recordFields.mass"
+msgstr "Mass"
+
+msgid "interiorInput.bulletMassHelp"
+msgstr "Mass of one bullet, in the mass unit shown."
+
+msgid "powderDesigner.massPerVolumeLoose"
+msgstr "Mass per volume of loose powder, voids included."
+
+msgid "powderDesigner.massPercentMax"
+msgstr "Mass percent max"
+
+msgid "powderDesigner.massPercentMin"
+msgstr "Mass percent min"
+
+msgid "bulletDesigner.massDiameterLength"
+msgstr "Mass, diameter and length"
+
+msgid "lists.matching"
+msgstr "matching \"{query}\""
+
+msgid "caseEditor.material"
+msgstr "Material"
+
+msgid "cases.column.material"
+msgstr "Material"
+
+msgid "recordFields.material"
+msgstr "Material"
+
+msgid "powderDesigner.max"
+msgstr "Max"
+
+msgid "sessionSummary.column.max"
+msgstr "Max"
+
+msgid "cartridgeRecord.max"
+msgstr "Max ({unit})"
+
+msgid "cartridges.column.cartridgeLength"
+msgstr "Max length L6"
+
+msgid "cartridgeRecord.meaning.pmax"
+msgstr "maximum mean pressure"
+
+msgid "cartridges.column.pmaxHelp"
+msgstr "Maximum mean pressure of the CIP sheet, highest variant, by the sheet's method."
+
+msgid "holeDetection.maybe"
+msgstr "maybe"
+
+msgid "holeDetection.maybePercent"
+msgstr "maybe {pct, decimal} %"
+
+msgid "sessionSummary.mean"
+msgstr "Mean"
+
+msgid "powderTune.mean"
+msgstr "Mean ({unit})"
+
+msgid "powderRecord.meanMethod"
+msgstr "Mean dynamic vivacity over burnt fraction 0.1 to 0.9, with its interval."
+
+msgid "targetEditor.meanExtremeSpreadPer"
+msgstr "Mean extreme spread per ladder step as an angle, so groups at different distances compare, against charge; the table lists the values."
+
+msgid "powderDesigner.meanMolarMassCombustion"
+msgstr "Mean molar mass of the combustion gas."
+
+msgid "caseGroup.waterCapacityHelp"
+msgstr "Mean of the cases measured in this group, for example fired and sized. The workbench uses it as the measured case capacity."
+
+msgid "interiorInput.startPressureHelp"
+msgstr "Mean pressure below which the bullet does not move, in the pressure unit shown; the bore resistance can hold it longer. Approximate defaults of the model by bullet construction, fitted, not measured: barrel of 0.3 m and longer, lead 30 MPa, jacketed 29 MPa, monolithic 35 MPa, else an assumed 30 MPa; shorter barrel, lead 24 MPa, jacketed 31 MPa, plated 31 MPa, monolithic 50 MPa (1 MPa = 10 bar = 145 psi)."
+
+msgid "targetEditor.meanRadius"
+msgstr "Mean radius"
+
+msgid "powderRecord.meanVivacity"
+msgstr "Mean vivacity"
+
+msgid "powders.column.rate"
+msgstr "Mean vivacity"
+
+msgid "sessionSummary.meanN"
+msgstr "Mean, n = {n}"
+
+msgid "recordSources.kind.measured"
+msgstr "measured"
+
+msgid "powderDesigner.measured"
+msgstr "Measured"
+
+msgid "firearmFields.baseToOgiveAtLandsHelp"
+msgstr "Measured cartridge length to the ogive with the bullet touching the lands."
+
+msgid "interiorInput.bulletCavityDepthHelp"
+msgstr "Measured depth of the hollow base. Empty: its radius, an assumption the pressure range covers up to 20 % of the volume."
+
+msgid "bulletPhoto.measuredFrom"
+msgstr "Measured from a photograph ({width} × {height} px, {scale} px/mm ± {uncertainty} %, no image stored)."
+
+msgid "firearmFields.overallLengthAtLandsHelp"
+msgstr "Measured overall length with the bullet touching the lands."
+
+msgid "safety.item.measured"
+msgstr "Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe."
+
+msgid "bulletPhoto.measured"
+msgstr "Measured, with standard uncertainty"
+
+msgid "seatingPreview.measuredCapacityDesigned"
+msgstr "Measured: water to the mouth of your fired cases. Empty: not given, and so is the volume behind the bullet."
+
+msgid "safety.item.records"
+msgstr "Measurements, statistics, group sizes, scores and records shown here can contain errors."
+
+msgid "cartridgeRecord.meaning.measuringPosition"
+msgstr "measuring position"
+
+msgid "federationRecord.memberOf"
+msgstr "Member of"
+
+msgid "bulletDesigner.meplatDiameter"
+msgstr "Meplat diameter"
+
+msgid "recordFields.meplatDiameter"
+msgstr "Meplat diameter"
+
+msgid "events.metal"
+msgstr "Metal"
+
+msgid "cartridgeRecord.method"
+msgstr "Method"
+
+msgid "cartridgeRecord.meaning.method"
+msgstr "Method: the pressure measuring method"
+
+msgid "units.preset.metricGrams"
+msgstr "Metric (SI)"
+
+msgid "units.preset.metricGrains"
+msgstr "Metric, common use"
+
+msgid "powderDesigner.min"
+msgstr "Min"
+
+msgid "sessionSummary.column.min"
+msgstr "Min"
+
+msgid "cartridgeRecord.min"
+msgstr "Min ({unit})"
+
+msgid "sources.user"
+msgstr "Mine"
+
+msgid "listSources.column.sourceHelp"
+msgstr "Mine: designs saved in this browser. Rows without a mark are the RangeFoundry catalog."
+
+msgid "events.minor"
+msgstr "Minor"
+
+msgid "events.misses"
+msgstr "Misses"
+
+msgid "powderRecord.modelFit"
+msgstr "Model fit"
+
+msgid "powderRecord.modelFitTable"
+msgstr "Model fit table"
+
+msgid "burnRate.modelCaption"
+msgstr "Model output from fitted M3 parameters, not manufacturer data."
+
+msgid "powderRecord.modelParameters"
+msgstr "Model parameters"
+
+msgid "powderTune.moderate"
+msgstr "moderate"
+
+msgid "powderDesigner.molarMass"
+msgstr "Molar mass"
+
+msgid "recordFields.molarMass"
+msgstr "Molar mass"
+
+msgid "powderDesigner.molarMassMax"
+msgstr "Molar mass max"
+
+msgid "powderDesigner.molarMassMin"
+msgstr "Molar mass min"
+
+msgid "powderDesigner.molarMassValue"
+msgstr "Molar mass value"
+
+msgid "values.moly"
+msgstr "moly"
+
+msgid "values.monolithic"
+msgstr "monolithic"
+
+msgid "logSummary.month"
+msgstr "Month"
+
+msgid "trajectoryInput.tooManyRows"
+msgstr "More than {max} rows; choose a larger step."
+
+msgid "holeDetection.moreThanOneTarget"
+msgstr "More than one target fits these rings: choose one in Target."
+
+msgid "firearmFields.mounted"
+msgstr "Mounted on"
+
+msgid "photoQuality.fix.moveCloser"
+msgstr "Move closer so the target fills more of the frame, or use the full resolution of the camera."
+
+msgid "targetDesigner.belowOuterRing"
+msgstr "must be below the ring outside it"
+
+msgid "targetDesigner.oneAboveOuterRing"
+msgstr "must be one above the ring outside it"
+
+msgid "targetDesigner.uniqueInTarget"
+msgstr "must be unique within the target"
+
+msgid "targetDesigner.equalOuterBlackRing"
+msgstr "must equal the diameter of the outermost black ring"
+
+msgid "targetDesigner.notOverInnermostRing"
+msgstr "must not exceed the innermost ring"
+
+msgid "sessionSummary.muzzleDistance"
+msgstr "Muzzle distance: {distance}"
+
+msgid "disciplines.row.minMuzzleEnergy"
+msgstr "Muzzle energy from"
+
+msgid "values.muzzleLoader"
+msgstr "Muzzle loader"
+
+msgid "targetEditor.distanceHelp"
+msgstr "Muzzle to target; the angles use it."
+
+msgid "chargeTarget.muzzleVelocity"
+msgstr "Muzzle velocity"
+
+msgid "powderCompare.muzzleVelocity"
+msgstr "Muzzle velocity"
+
+msgid "trajectoryInput.muzzleVelocity"
+msgstr "Muzzle velocity"
+
+msgid "powderCompare.muzzleVelocityUnit"
+msgstr "Muzzle velocity, {unit}"
+
+msgid "targetEditor.compassN"
+msgstr "N"
+
+msgid "bulletCompare.notAvailable"
+msgstr "n/a"
+
+msgid "directoryTable.missing"
+msgstr "n/a"
+
+msgid "powderRecord.notAvailable"
+msgstr "n/a"
+
+msgid "sessionSummary.notAvailable"
+msgstr "n/a"
+
+msgid "targetEditor.notAvailable"
+msgstr "n/a"
+
+msgid "bulletDesigner.name"
+msgstr "Name"
+
+msgid "bullets.column.name"
+msgstr "Name"
+
+msgid "cartridgeDesigner.name"
+msgstr "Name"
+
+msgid "cartridges.column.name"
+msgstr "Name"
+
+msgid "caseEditor.name"
+msgstr "Name"
+
+msgid "cases.column.name"
+msgstr "Name"
+
+msgid "disciplines.column.name"
+msgstr "Name"
+
+msgid "events.column.name"
+msgstr "Name"
+
+msgid "events.name"
+msgstr "Name"
+
+msgid "fieldTable.searchName"
+msgstr "Name"
+
+msgid "firearms.column.name"
+msgstr "Name"
+
+msgid "logSummary.name"
+msgstr "Name"
+
+msgid "powderDesigner.name"
+msgstr "Name"
+
+msgid "powders.column.name"
+msgstr "Name"
+
+msgid "primers.column.name"
+msgstr "Name"
+
+msgid "targetDesigner.name"
+msgstr "Name"
+
+msgid "targets.column.name"
+msgstr "Name"
+
+msgid "cartridges.search"
+msgstr "Name or alias, 308, 7,62 or .308…"
+
+msgid "firearms.searchPlaceholder"
+msgstr "Name or cartridge, 308…"
+
+msgid "disciplines.federationsSearch"
+msgstr "Name, abbreviation or country, DSB…"
+
+msgid "targets.search"
+msgstr "Name, federation or event, 25 m…"
+
+msgid "disciplines.search"
+msgstr "Name, number, federation or caliber, 2.53…"
+
+msgid "disciplines.classBasis.stated"
+msgstr "Named in the rule book"
+
+msgid "powderTune.narrowLadder"
+msgstr "Narrow ladder"
+
+msgid "shell.navigation"
+msgstr "Navigation"
+
+msgid "targetEditor.compassNE"
+msgstr "NE"
+
+msgid "cartridgeRecord.group.neck"
+msgstr "Neck and length"
+
+msgid "cartridgeRecord.meaning.neckAtL2"
+msgstr "neck diameter at L2"
+
+msgid "cartridgeRecord.meaning.neckAtMouth"
+msgstr "neck diameter at the mouth"
+
+msgid "caseGroup.neckWall"
+msgstr "Neck wall"
+
+msgid "trajectoryInput.twistHelp"
+msgstr "Needed for spin drift, aerodynamic jump and stability."
+
+msgid "caseEditor.new"
+msgstr "New brass group"
+
+msgid "caseGroupEditor.new"
+msgstr "New brass group"
+
+msgid "cases.new"
+msgstr "New brass group"
+
+msgid "bulletDesigner.newBulletName"
+msgstr "new bullet"
+
+msgid "bulletDesigner.newBullet"
+msgstr "New bullet"
+
+msgid "bullets.new"
+msgstr "New bullet"
+
+msgid "cartridgeDesigner.newCartridgeName"
+msgstr "new cartridge"
+
+msgid "cartridgeDesigner.newCartridge"
+msgstr "New cartridge"
+
+msgid "cartridges.new"
+msgstr "New cartridge"
+
+msgid "log.newEntry"
+msgstr "New entry"
+
+msgid "events.new"
+msgstr "New event"
+
+msgid "firearms.newFirearm"
+msgstr "New firearm"
+
+msgid "powderDesigner.newPowder"
+msgstr "New powder"
+
+msgid "powders.new"
+msgstr "New powder"
+
+msgid "targetEditor.newSheet"
+msgstr "New sheet"
+
+msgid "targetDesigner.newTarget"
+msgstr "New target"
+
+msgid "targets.new"
+msgstr "New target"
+
+msgid "settingsSections.workbenchNote"
+msgstr "New workbench loads start from these values; an open load keeps its own."
+
+msgid "holeDetection.next"
+msgstr "Next"
+
+msgid "values.nickelPlatedBrass"
+msgstr "Nickel plated brass"
+
+msgid "values.no"
+msgstr "no"
+
+msgid "primers.no"
+msgstr "No"
+
+msgid "targets.no"
+msgstr "No"
+
+msgid "values.noTitle"
+msgstr "No"
+
+msgid "cases.noneOwn"
+msgstr "No brass groups of your own yet"
+
+msgid "states.noMatch.cases"
+msgstr "No brass matches these filters."
+
+msgid "powderCompare.noBulkDensity"
+msgstr "No bulk density in the record"
+
+msgid "bulletDesigner.noBulletFound"
+msgstr "No bullet found"
+
+msgid "bulletPhoto.noBullet"
+msgstr "No bullet found: no part of the photograph stands out from the background."
+
+msgid "bulletPhoto.noOutline"
+msgstr "No bullet is outlined: brush the bullet in, or place the scale points on the ruler."
+
+msgid "bulletCompare.none"
+msgstr "No bullets chosen."
+
+msgid "states.noMatch.bullets"
+msgstr "No bullets match these filters."
+
+msgid "holeDetection.noCanvas"
+msgstr "No canvas to read the photo."
+
+msgid "cartridgeDesigner.noCartridgeFound"
+msgstr "No cartridge found"
+
+msgid "caseEditor.noCartridge"
+msgstr "No cartridge found"
+
+msgid "bulletRecord.noCartridge"
+msgstr "No cartridge matches {query}."
+
+msgid "states.noMatch.cartridges"
+msgstr "No cartridges match these filters."
+
+msgid "chargeTarget.noValidRun"
+msgstr "No charge in the range gives a valid run with this value."
+
+msgid "logSummary.noCompetition"
+msgstr "No competition event in this year."
+
+msgid "log.noEvent"
+msgstr "No competition event saved yet"
+
+msgid "cartridgeRecord.noValues"
+msgstr "No dimensions or pressures in this record"
+
+msgid "events.noDisciplineFound"
+msgstr "No discipline found"
+
+msgid "log.noDiscipline"
+msgstr "No discipline found"
+
+msgid "federationRecord.noDisciplines"
+msgstr "No discipline record names this federation."
+
+msgid "states.noMatch.disciplines"
+msgstr "No disciplines match these filters."
+
+msgid "bulletDrawing.none"
+msgstr "No drawing for this record."
+
+msgid "cartridgeDesigner.noDrawingYet"
+msgstr "No drawing yet"
+
+msgid "targetDesigner.noDrawingYet"
+msgstr "No drawing yet"
+
+msgid "bulletCompare.noDrawing"
+msgstr "No drawing: {reason}"
+
+msgid "photoQuality.noEdge"
+msgstr "No edge of a target or a hole was found in this photo."
+
+msgid "states.noMatch.logEntries"
+msgstr "No entries match these filters."
+
+msgid "log.nothingShown"
+msgstr "No entry shown to export or print."
+
+msgid "log.noEntry"
+msgstr "No entry yet. New entry adds the first range day."
+
+msgid "events.noEventYet"
+msgstr "No event yet."
+
+msgid "states.noMatch.federations"
+msgstr "No federations match these filters."
+
+msgid "sessionSummary.noFile"
+msgstr "No file read yet."
+
+msgid "logSummary.noFirearm"
+msgstr "No firearm"
+
+msgid "events.noFirearm"
+msgstr "No firearm saved in this browser yet"
+
+msgid "firearms.noneSaved"
+msgstr "No firearm saved in this browser yet"
+
+msgid "log.noFirearm"
+msgstr "No firearm saved in this browser yet"
+
+msgid "states.noMatch.firearms"
+msgstr "No firearms match these filters."
+
+msgid "powderTune.noFit"
+msgstr "No fit: open this page from a saved load's Measurements tab."
+
+msgid "powderCompare.noModel"
+msgstr "No fitted model parameters"
+
+msgid "burnRate.noFit"
+msgstr "No fitted parameters: the load-table fit needs at least 10 training rows from at least 2 cartridges."
+
+msgid "targetEditor.noGroup"
+msgstr "No group"
+
+msgid "holeDetection.noHolesFromThere"
+msgstr "No holes found from there: click the middle of a hole clear of print."
+
+msgid "holeDetection.noHolesPickOne"
+msgstr "No holes found: pick one example hole (step 3)."
+
+msgid "holeDetection.noHolesProposed"
+msgstr "No holes proposed in the region."
+
+msgid "powderCompare.noLimit"
+msgstr "no limit"
+
+msgid "powderTune.noMeasuredPressure"
+msgstr "No measured pressure"
+
+msgid "recordSources.noPage"
+msgstr "No page stated"
+
+msgid "bulletPhoto.noPhoto"
+msgstr "No photograph is loaded."
+
+msgid "burnRateCompare.empty"
+msgstr "No powder in the overlay."
+
+msgid "burnRateCompare.noMatch"
+msgstr "No powder with a curve matches"
+
+msgid "powderDesigner.noPowderYet"
+msgstr "No powder yet"
+
+msgid "states.noMatch.powders"
+msgstr "No powders match these filters."
+
+msgid "powders.none"
+msgstr "No powders yet"
+
+msgid "states.noMatch.primers"
+msgstr "No primers match these filters."
+
+msgid "fieldTable.noMatch"
+msgstr "No row of {table} matches {query}."
+
+msgid "events.nothingToExport"
+msgstr "No saved event to export."
+
+msgid "powderTune.noLoadWithStrings"
+msgstr "No saved load has chronograph strings mapped to charges."
+
+msgid "powderTune.noLoadUsesPowder"
+msgstr "No saved load uses this powder."
+
+msgid "bulletPhoto.noScale"
+msgstr "No scale yet."
+
+msgid "holeDetection.noTargetFitsRings"
+msgstr "No target fits the rings found (dashed): choose a target, type the black diameter or set the scale."
+
+msgid "disciplineRecord.noTargets"
+msgstr "No target mapping names this discipline."
+
+msgid "federationRecord.noTargets"
+msgstr "No target mapping of its disciplines names a target."
+
+msgid "events.noTargetSheet"
+msgstr "No target sheet saved yet"
+
+msgid "states.noMatch.targetFaces"
+msgstr "No targets match these filters."
+
+msgid "chargeTarget.bracketFailed"
+msgstr "No two neighboring charges with a valid run enclose the target."
+
+msgid "events.noShoots"
+msgstr "No-shoots"
+
+msgid "cartridgeRecord.difference"
+msgstr "nominal minimum difference of published dimensions"
+
+msgid "holeDetection.none"
+msgstr "none"
+
+msgid "powderCompare.none"
+msgstr "none"
+
+msgid "caseEditor.none"
+msgstr "None"
+
+msgid "events.none"
+msgstr "None"
+
+msgid "log.none"
+msgstr "None"
+
+msgid "powderRecord.none"
+msgstr "None"
+
+msgid "targetEditor.none"
+msgstr "None"
+
+msgid "holeDetection.noneMarked"
+msgstr "None marked."
+
+msgid "bulletDesigner.nose"
+msgstr "Nose"
+
+msgid "bulletDesigner.noseForm"
+msgstr "Nose form"
+
+msgid "bulletDesigner.noseLength"
+msgstr "Nose length"
+
+msgid "recordFields.noseLength"
+msgstr "Nose length"
+
+msgid "powderTune.notFitSimulation"
+msgstr "Not a fit. Simulation, not load data."
+
+msgid "burnRate.notMetallic"
+msgstr "Not a metallic-cartridge powder"
+
+msgid "disciplines.notAllowed"
+msgstr "Not allowed"
+
+msgid "offline.notStoredTitle"
+msgstr "Not available offline"
+
+msgid "powderCompare.notComputedReason"
+msgstr "Not computed: {reason}"
+
+msgid "targetEditor.notDeletedStoreRefused"
+msgstr "Not deleted: the browser store refused."
+
+msgid "bulletDrawing.notDimensioned"
+msgstr "Not dimensioned: {parts}."
+
+msgid "userData.notFound"
+msgstr "Not found: {list}."
+
+msgid "bulletPhoto.notGiven"
+msgstr "not given"
+
+msgid "bulletDesigner.notGiven"
+msgstr "Not given"
+
+msgid "cartridgeDesigner.notGiven"
+msgstr "Not given"
+
+msgid "cartridgeDesigner.notGivenCartridgeDrawing"
+msgstr "Not given: a drawing of the cartridge, which the seating needs."
+
+msgid "cartridgeDesigner.notGivenCartridgeL3"
+msgstr "Not given: the cartridge L3, which the seating needs."
+
+msgid "events.notImported"
+msgstr "Not imported: {reason}"
+
+msgid "log.notImported"
+msgstr "Not imported: {reason}"
+
+msgid "chargeTarget.notInBarrel"
+msgstr "not in the barrel"
+
+msgid "workbench.replacedNote"
+msgstr "Not in the catalogue, the generic one of the cartridge is used: {list}."
+
+msgid "sessionSummary.notInFile"
+msgstr "not in the file"
+
+msgid "events.notInBrowser"
+msgstr "Not in this browser"
+
+msgid "log.notInBrowser"
+msgstr "Not in this browser"
+
+msgid "cartridgeDesigner.notPrintedRecord"
+msgstr "Not printed in the record"
+
+msgid "targetEditor.notRestoredStoreRefused"
+msgstr "Not restored: the browser store refused."
+
+msgid "caseGroupEditor.notSaved"
+msgstr "Not saved in this browser"
+
+msgid "events.notSaved"
+msgstr "Not saved: {reason}"
+
+msgid "log.notSaved"
+msgstr "Not saved: {reason}"
+
+msgid "targetEditor.notSavedReason"
+msgstr "Not saved: {reason}"
+
+msgid "targetEditor.notSavedStoreUnread"
+msgstr "Not saved: the browser store could not be read. {reason}"
+
+msgid "targetEditor.notSavedStoreRefused"
+msgstr "Not saved: the browser store refused the sheet. {reason} Free browser storage or allow site storage for this page, then edit the sheet again."
+
+msgid "matchRounds.notStated"
+msgstr "Not stated"
+
+msgid "powderDesigner.notStated"
+msgstr "Not stated"
+
+msgid "targetDesigner.notStated"
+msgstr "Not stated"
+
+msgid "targets.notStated"
+msgstr "Not stated"
+
+msgid "fieldTable.column.note"
+msgstr "Note"
+
+msgid "powderDesigner.note"
+msgstr "Note"
+
+msgid "recordSources.column.note"
+msgstr "Note"
+
+msgid "states.note"
+msgstr "Note"
+
+msgid "firearmFields.noteAtRoundCount"
+msgstr "Note at round count"
+
+msgid "sessionSummary.note"
+msgstr "Note: {note}"
+
+msgid "caseEditor.notes"
+msgstr "Notes"
+
+msgid "events.notes"
+msgstr "Notes"
+
+msgid "firearms.column.notes"
+msgstr "Notes"
+
+msgid "log.notes"
+msgstr "Notes"
+
+msgid "targetEditor.notes"
+msgstr "Notes"
+
+msgid "notFound.title"
+msgstr "Nothing at this address"
+
+msgid "holeDetection.nowCorners"
+msgstr "Now {count, decimal} corners."
+
+msgid "disciplines.column.number"
+msgstr "Number"
+
+msgid "disciplines.row.number"
+msgstr "Number"
+
+msgid "faceRecord.column.number"
+msgstr "Number"
+
+msgid "federationRecord.column.number"
+msgstr "Number"
+
+msgid "cartridgeRecord.meaning.grooves"
+msgstr "number of grooves"
+
+msgid "targets.row.numeralsPrinted"
+msgstr "Numerals printed"
+
+msgid "targetEditor.compassNW"
+msgstr "NW"
+
+msgid "targetEditor.ocher"
+msgstr "Ocher"
+
+msgid "hitProbability.groupHelp"
+msgstr "Of the group you measured, at the reference distance."
+
+msgid "interiorInput.densityHelp"
+msgstr "Of the propellant grains."
+
+msgid "page.offline"
+msgstr "Offline"
+
+msgid "settingsSections.offline"
+msgstr "Offline"
+
+msgid "settingsSections.offlineNote"
+msgstr "Offline, every page works except record pages you have not opened before. Workbench runs work for loads opened online in this browser and for your own records."
+
+msgid "targetEditor.offset"
+msgstr "Offset"
+
+msgid "targetEditor.offsetHoriz"
+msgstr "Offset horiz."
+
+msgid "targetEditor.offsetVert"
+msgstr "Offset vert."
+
+msgid "recordFields.ogive"
+msgstr "Ogive"
+
+msgid "bulletDesigner.ogiveRadius"
+msgstr "Ogive radius"
+
+msgid "recordFields.ogiveRadius"
+msgstr "Ogive radius"
+
+msgid "recordFields.ogiveRadiusRatio"
+msgstr "Ogive radius ratio"
+
+msgid "bulletDesigner.ogiveRtR"
+msgstr "Ogive Rt/R"
+
+msgid "listSources.ok"
+msgstr "OK"
+
+msgid "shortcuts.macCmd"
+msgstr "On macOS, Cmd for Ctrl, except Ctrl+Y."
+
+msgid "targetEditor.onPointOfAim"
+msgstr "on the point of aim"
+
+msgid "powderTune.numbersAbove0"
+msgstr "One or more numbers above 0, separated by spaces"
+
+msgid "sessionSummary.oneShot"
+msgstr "one shot"
+
+msgid "bulletPhoto.shadowWidens"
+msgstr "One side of the cut-out is wider than the other, as from a shadow beside the bullet: the diameter and every length may be off by more than their uncertainty. Brush the shadow out or take the photograph in even light."
+
+msgid "photoQuality.rule.oneTarget"
+msgstr "One target, all of it"
+
+msgid "bulletDesigner.onlyEnteredCatalogDimensioned"
+msgstr "Only entered and catalog values are dimensioned."
+
+msgid "disciplines.rule.open"
+msgstr "open"
+
+msgid "disciplineRecord.open"
+msgstr "Open"
+
+msgid "firearms.open"
+msgstr "Open"
+
+msgid "disciplineRecord.openStage"
+msgstr "Open {name} in shot groups"
+
+msgid "firearms.printHint"
+msgstr "Open a firearm to print its data card."
+
+msgid "shortcuts.action.open"
+msgstr "Open file"
+
+msgid "bulletPhoto.openDesigner"
+msgstr "Open in designer"
+
+msgid "recordActions.openInDesigner"
+msgstr "Open in designer"
+
+msgid "recordActions.openInShotGroups"
+msgstr "Open in shot groups"
+
+msgid "home.open.workbench"
+msgstr "Open load workbench"
+
+msgid "reportIssue.open"
+msgstr "Open on GitHub"
+
+msgid "home.open.session"
+msgstr "Open session summary"
+
+msgid "home.open.groups"
+msgstr "Open shot groups"
+
+msgid "powderTune.openWorkbench"
+msgstr "Open the workbench"
+
+msgid "powderTune.openLoadInWorkbench"
+msgstr "Open this load in the workbench and follow its Measurements link to fit a powder."
+
+msgid "values.openMeplat"
+msgstr "open-meplat"
+
+msgid "interiorInput.bulletCavityDiameterHelp"
+msgstr "Opening of the hollow base. Its depth follows from it unless Cavity depth is given."
+
+msgid "bulletPhoto.openHelp"
+msgstr "Opens the designer with these values; the design keeps them as measured from a photograph, with their uncertainties. The photograph is not stored."
+
+msgid "firearms.optic"
+msgstr "Optic {n, decimal}"
+
+msgid "firearmFields.lateralOffsetHelp"
+msgstr "Optic center to the right of the bore; negative to the left."
+
+msgid "targetEditor.opticClicks"
+msgstr "Optic for clicks"
+
+msgid "firearms.column.optic"
+msgstr "Optic, zero"
+
+msgid "disciplines.rule.optical"
+msgstr "optical"
+
+msgid "trajectoryInput.zeroTemperatureHelp"
+msgstr "Optional; empty takes the shot value. The zero always uses the altitude of the shot."
+
+msgid "trajectoryInput.zeroPressureHelp"
+msgstr "Optional. Absolute station pressure of the zero, not reduced to sea level; empty takes the shot value."
+
+msgid "interiorInput.leakAreaHelp"
+msgstr "Optional. Constant area through which gas leaks past the bullet. Empty: no leakage, but for the cylinder gap of a revolver that the firearm states."
+
+msgid "trajectoryInput.zeroHumidityHelp"
+msgstr "Optional. Empty takes the shot value."
+
+msgid "interiorInput.boreAreaHelp"
+msgstr "Optional. Empty: the cartridge record's bore area Q while the bore diameter is the record's, else the circle of the mean of the bore and groove diameters, else of the bore diameter."
+
+msgid "interiorInput.throatWearHelp"
+msgstr "Optional. Extra length behind the bullet; times the bore area it adds to the volume. Empty: none."
+
+msgid "interiorInput.boreFrictionHelp"
+msgstr "Optional. Friction pressure along the bore. Empty: the powder record's value, else none."
+
+msgid "movingTarget.lengthHelp"
+msgstr "Optional. Gives the lead in target lengths."
+
+msgid "trajectoryInput.dragFactorHelp"
+msgstr "Optional. Multiplies the bullet drag: 103 % is 3 % more drag."
+
+msgid "interiorInput.engravingPressureHelp"
+msgstr "Optional. Pressure at the start of the engraving ramp, which falls linearly to 0 over the engraving length. Empty: the powder record's ramp, else none."
+
+msgid "interiorInput.sebertHelp"
+msgstr "Optional. Share of the charge mass moved with the bullet, usually 0.25 to 0.5. Empty: the Lagrange gradient."
+
+msgid "interiorInput.engravingLengthHelp"
+msgstr "Optional. Travel over which the engraving ramp falls to 0. Empty: the powder record's ramp, else none."
+
+msgid "shortcuts.or"
+msgstr "or"
+
+msgid "targetEditor.arrowKeysEnterEsc"
+msgstr "Or arrow keys and Enter. Esc cancels."
+
+msgid "targets.color.orange"
+msgstr "orange"
+
+msgid "targetEditor.orange"
+msgstr "Orange"
+
+msgid "recordSources.column.origin"
+msgstr "Origin"
+
+msgid "targetEditor.originPoint"
+msgstr "Origin point"
+
+msgid "disciplines.rule.original"
+msgstr "original"
+
+msgid "values.other"
+msgstr "other"
+
+msgid "cartridgeRecord.group.other"
+msgstr "Other"
+
+msgid "reportIssue.area.other"
+msgstr "Other"
+
+msgid "targets.column.outer"
+msgstr "Outer diameter"
+
+msgid "targets.row.outerDiameter"
+msgstr "Outer diameter"
+
+msgid "targets.strip.outerDiameterWidth"
+msgstr "Outer diameter width"
+
+msgid "bulletCompare.outline"
+msgstr "Outline, {name}"
+
+msgid "bulletDesigner.outline"
+msgstr "Outline, {name}"
+
+msgid "bulletDrawing.outline"
+msgstr "Outline, {name}"
+
+msgid "cartridgeDesigner.outline"
+msgstr "Outline, {name}"
+
+msgid "targetDesigner.blackDiameterHelp"
+msgstr "Outside of the outermost black zone."
+
+msgid "powderTune.outsideLadder"
+msgstr "Outside the ladder"
+
+msgid "recordFields.computedRange"
+msgstr "Over the composition ranges: {min, decimal} to {max, decimal}."
+
+msgid "firearmFields.overallLengthAtLands"
+msgstr "Overall length at the lands"
+
+msgid "bulletPhoto.caliperLength"
+msgstr "Overall length, caliper (optional)"
+
+msgid "burnRateCompare.overlay"
+msgstr "Overlay"
+
+msgid "targetEditor.overlays"
+msgstr "Overlays"
+
+msgid "targetEditor.overlaysOn"
+msgstr "Overlays: {count, decimal} on"
+
+msgid "disciplines.row.page"
+msgstr "Page"
+
+msgid "recordSources.page"
+msgstr "Page {page}"
+
+msgid "pageBar.actions"
+msgstr "Page actions"
+
+msgid "page.notFound"
+msgstr "Page not found"
+
+msgid "notFound.links"
+msgstr "Pages"
+
+msgid "offline.links"
+msgstr "Pages kept on this device"
+
+msgid "values.paint"
+msgstr "paint"
+
+msgid "bulletPhoto.brushHelp"
+msgstr "Paint over the picture to add to the bullet or erase from it. Keys: arrows move the cursor, Enter paints."
+
+msgid "bulletDesigner.parameters"
+msgstr "Parameters"
+
+msgid "cartridgeDesigner.parameters"
+msgstr "Parameters"
+
+msgid "powderDesigner.parameters"
+msgstr "Parameters"
+
+msgid "targetDesigner.parameters"
+msgstr "Parameters"
+
+msgid "powderDesigner.parametersFitMoved"
+msgstr "Parameters the fit moved"
+
+msgid "values.partitioned"
+msgstr "partitioned"
+
+msgid "bulletDrawing.assumed"
+msgstr "Parts drawn dashed are assumed, not from the record."
+
+msgid "chargeTarget.peakPressure"
+msgstr "Peak pressure"
+
+msgid "powderCompare.peakPressure"
+msgstr "Peak pressure"
+
+msgid "powderCompare.peakPressureUnit"
+msgstr "Peak pressure, {unit}"
+
+msgid "events.penalties"
+msgstr "Penalties"
+
+msgid "recordFields.perLoadRow"
+msgstr "per load row"
+
+msgid "powderCompare.percentMaximum"
+msgstr "Percent of maximum"
+
+msgid "targetEditor.photo"
+msgstr "Photo"
+
+msgid "holeDetection.photoAngle"
+msgstr "Photo angle"
+
+msgid "targetEditor.photoCamera"
+msgstr "Photo from the camera"
+
+msgid "holeDetection.photoGuide"
+msgstr "Photo guide: {rule}"
+
+msgid "targetEditor.photoKeptBrowserLooking"
+msgstr "Photo kept in this browser. Looking for the target and the holes."
+
+msgid "targetEditor.photoAddReplaceRemove"
+msgstr "Photo: add, replace or remove; contrast and darken"
+
+msgid "targetEditor.photoChooseDropPaste"
+msgstr "Photo: choose, drop or paste one; it stays in this browser and is never uploaded"
+
+msgid "bulletPhoto.messages"
+msgstr "Photograph messages"
+
+msgid "bulletPhoto.photograph"
+msgstr "Photograph of the bullet"
+
+msgid "bullets.pickToCompare"
+msgstr "Pick 2 to {max}"
+
+msgid "holeDetection.pickOneHole"
+msgstr "Pick one hole"
+
+msgid "values.piezo"
+msgstr "piezo"
+
+msgid "targetEditor.pink"
+msgstr "Pink"
+
+msgid "values.pistol"
+msgstr "Pistol"
+
+msgid "events.place"
+msgstr "Place"
+
+msgid "log.column.place"
+msgstr "Place"
+
+msgid "log.place"
+msgstr "Place"
+
+msgid "holeDetection.placeHand"
+msgstr "place by hand"
+
+msgid "bulletPhoto.placeScalePoints"
+msgstr "Place scale points"
+
+msgid "targetEditor.placeShots"
+msgstr "Place shots"
+
+msgid "targetEditor.placeShotsThenClick"
+msgstr "Place shots, then click each hole."
+
+msgid "values.plated"
+msgstr "plated"
+
+msgid "burnRate.bandNote"
+msgstr "Plus and minus 2 standard uncertainties of the fitted vivacity, a lower bound."
+
+msgid "cartridges.column.pmax"
+msgstr "Pmax"
+
+msgid "interiorInput.pmax"
+msgstr "Pmax"
+
+msgid "targetEditor.pointOfAimAxis"
+msgstr "Point of aim {axis}"
+
+msgid "events.points"
+msgstr "Points"
+
+msgid "holeDetection.polygon"
+msgstr "Polygon"
+
+msgid "values.polymerCoat"
+msgstr "polymer coat"
+
+msgid "values.polymerCoatedSteel"
+msgstr "Polymer coated steel"
+
+msgid "bulletDesigner.polymerTipLength"
+msgstr "Polymer tip length"
+
+msgid "values.polymerTip"
+msgstr "polymer-tip"
+
+msgid "disciplines.row.positions"
+msgstr "Positions"
+
+msgid "powderCompare.powder"
+msgstr "Powder"
+
+msgid "powderDesigner.powder"
+msgstr "Powder"
+
+msgid "powderTune.powder"
+msgstr "Powder"
+
+msgid "page.powdersBurnRates"
+msgstr "Powder burn rates"
+
+msgid "units.quantity.charge"
+msgstr "Powder charge"
+
+msgid "states.unavailable.powder"
+msgstr "Powder data is unavailable right now."
+
+msgid "page.powdersDesigner"
+msgstr "Powder designer"
+
+msgid "interiorInput.chargeHelp"
+msgstr "Powder mass of one round, in the mass unit shown."
+
+msgid "powderTune.powderName"
+msgstr "Powder name"
+
+msgid "workbench.todo.powder"
+msgstr "Powder or model parameters"
+
+msgid "interiorInput.propellantTemperature"
+msgstr "Powder temperature"
+
+msgid "powderDesigns.valuesFromUserDesign"
+msgstr "Powder values from the user design {name}, not a catalogue record."
+
+msgid "page.powders"
+msgstr "Powders"
+
+msgid "burnRateCompare.byRate"
+msgstr "Powders by burn rate"
+
+msgid "powderCompare.powdersLoad"
+msgstr "Powders for this load"
+
+msgid "powderCompare.powdersLoadSimulation"
+msgstr "Powders for this load (simulation)"
+
+msgid "burnRateCompare.powders"
+msgstr "Powders in the overlay"
+
+msgid "powders.filtered"
+msgstr "Powders, {filters}"
+
+msgid "events.powerFactor"
+msgstr "Power factor"
+
+msgid "values.precisionRifle"
+msgstr "Precision rifle"
+
+msgid "units.preset"
+msgstr "Preset"
+
+msgid "units.quantity.pressure"
+msgstr "Pressure"
+
+msgid "powderDesigner.pressureWhichBulletStarts"
+msgstr "Pressure at which the bullet starts to move. Empty: solver default."
+
+msgid "powderDesigner.pressureWhichGrainsStart"
+msgstr "Pressure at which the grains start to burn."
+
+msgid "powderDesigner.pressureWhichVivacityHolds"
+msgstr "Pressure at which the vivacity holds."
+
+msgid "interiorInput.exponent"
+msgstr "Pressure exponent"
+
+msgid "powderDesigner.pressureExponent"
+msgstr "Pressure exponent"
+
+msgid "recordFields.pressureExponent"
+msgstr "Pressure exponent"
+
+msgid "burnRate.exponentReason"
+msgstr "Pressure exponent {exponent, decimal}, not 1: the burn rate per pressure depends on the pressure, so there is no single curve."
+
+msgid "burnRate.unfit.exponent"
+msgstr "Pressure exponent other than 1: the burn rate per pressure depends on the pressure, so there is no single curve."
+
+msgid "interiorInput.ignitionPressureHelp"
+msgstr "Pressure of the gas present when the run starts, the primer gas taken as powder gas, in the pressure unit shown."
+
+msgid "chargeTarget.pressureRange"
+msgstr "Pressure range"
+
+msgid "powderCompare.pressureRange"
+msgstr "Pressure range"
+
+msgid "powderCompare.pressureRangeUnit"
+msgstr "Pressure range, {unit}"
+
+msgid "powderTune.pressureRange"
+msgstr "Pressure range: {label}, plus and minus {percent} %"
+
+msgid "interiorInput.referencePressureHelp"
+msgstr "Pressure the vivacity burn law refers to, in the pressure unit shown."
+
+msgid "workbench.replacedPrimer"
+msgstr "primer {id}"
+
+msgid "states.unavailable.primer"
+msgstr "Primer data is unavailable right now."
+
+msgid "recordFields.primerPocket"
+msgstr "Primer pocket"
+
+msgid "page.primers"
+msgstr "Primers"
+
+msgid "primers.filtered"
+msgstr "Primers, {filters}"
+
+msgid "recordFields.primingCompound"
+msgstr "Priming compound"
+
+msgid "recordActions.print"
+msgstr "Print"
+
+msgid "shortcuts.action.print"
+msgstr "Print"
+
+msgid "firearms.printRangeCards"
+msgstr "Print range cards"
+
+msgid "logSummary.printSummary"
+msgstr "Print summary"
+
+msgid "log.printHint"
+msgstr "Print the entries shown"
+
+msgid "events.printList"
+msgstr "Print the list of events"
+
+msgid "events.printOpen"
+msgstr "Print the open event"
+
+msgid "targetEditor.printWhatFitShows"
+msgstr "Print: what Fit shows at a stated scale with a ruler, and the statistics (also {shortcut})"
+
+msgid "cartridgeRecord.note.printed"
+msgstr "printed {raw}"
+
+msgid "cartridgeRecord.noteLine.printed"
+msgstr "Printed as {raw}"
+
+msgid "bulletDrawing.lifeSize"
+msgstr "Printed at 100 % scale, the drawing is life size (1:1)."
+
+msgid "directoryTable.printed.brass"
+msgstr "Printed: the first {limit} of {total} brass."
+
+msgid "directoryTable.printed.bullets"
+msgstr "Printed: the first {limit} of {total} bullets."
+
+msgid "directoryTable.printed.cartridges"
+msgstr "Printed: the first {limit} of {total} cartridges."
+
+msgid "directoryTable.printed.disciplines"
+msgstr "Printed: the first {limit} of {total} disciplines."
+
+msgid "directoryTable.printed.logEntries"
+msgstr "Printed: the first {limit} of {total} entries."
+
+msgid "directoryTable.printed.events"
+msgstr "Printed: the first {limit} of {total} events."
+
+msgid "directoryTable.printed.federations"
+msgstr "Printed: the first {limit} of {total} federations."
+
+msgid "directoryTable.printed.firearms"
+msgstr "Printed: the first {limit} of {total} firearms."
+
+msgid "directoryTable.printed.powders"
+msgstr "Printed: the first {limit} of {total} powders."
+
+msgid "directoryTable.printed.primers"
+msgstr "Printed: the first {limit} of {total} primers."
+
+msgid "directoryTable.printed.faces"
+msgstr "Printed: the first {limit} of {total} targets."
+
+msgid "events.procedurals"
+msgstr "Procedurals"
+
+msgid "bulletRecord.product"
+msgstr "Product {number}"
+
+msgid "primers.column.number"
+msgstr "Product number"
+
+msgid "recordFields.productNumber"
+msgstr "Product number"
+
+msgid "disciplines.rule.prone"
+msgstr "prone"
+
+msgid "cartridgeRecord.meaning.proofPressure"
+msgstr "proof pressure"
+
+msgid "powderDesigner.propellantBase"
+msgstr "Propellant base"
+
+msgid "interiorInput.propellantEnergy"
+msgstr "Propellant energy"
+
+msgid "powderDesigner.propellantTemperature"
+msgstr "Propellant temperature"
+
+msgid "recordFields.propellantTemperature"
+msgstr "Propellant temperature"
+
+msgid "caseRecord.data"
+msgstr "Properties"
+
+msgid "powderRecord.data"
+msgstr "Properties"
+
+msgid "primerRecord.data"
+msgstr "Properties"
+
+msgid "holeDetection.proposalConfidence"
+msgstr "Proposal {n, decimal}, confidence {pct, decimal} %"
+
+msgid "holeDetection.proposalConfidenceOneCluster"
+msgstr "Proposal {n, decimal}, confidence {pct, decimal} %, one of {count, decimal} in a cluster"
+
+msgid "holeDetection.proposalsDashedNoneCounts"
+msgstr "Proposals are dashed; none counts until accepted. On the photo, double-click or Enter accepts one, drag or arrow keys move it, Delete removes it."
+
+msgid "powderDesigner.provenance"
+msgstr "Provenance"
+
+msgid "recordSources.origin.public"
+msgstr "public"
+
+msgid "reportIssue.public"
+msgstr "Public on GitHub. No photos, files or other records of this browser."
+
+msgid "recordSources.kind.published"
+msgstr "published"
+
+msgid "cartridgeRecord.published"
+msgstr "Published"
+
+msgid "powderDesigner.published"
+msgstr "Published"
+
+msgid "targetEditor.purple"
+msgstr "Purple"
+
+msgid "bulletCompare.quantity"
+msgstr "Quantity"
+
+msgid "fieldTable.column.quantity"
+msgstr "Quantity"
+
+msgid "holeDetection.quarterTurn"
+msgstr "Quarter turn"
+
+msgid "firearms.column.twistHelp"
+msgstr "R right hand, L left hand."
+
+msgid "cartridgeRecord.meaning.neckRadius"
+msgstr "radius at the neck start"
+
+msgid "cartridgeRecord.meaning.shoulderRadius"
+msgstr "radius at the shoulder start"
+
+msgid "cartridgeRecord.meaning.rimCornerRadius"
+msgstr "radius of the rim corner at the head face"
+
+msgid "workspace.range"
+msgstr "Range"
+
+msgid "logSummary.rangeDaysPerMonth"
+msgstr "Range days per month"
+
+msgid "page.range"
+msgstr "Range mode"
+
+msgid "sessionSummary.rangeMode"
+msgstr "Range mode"
+
+msgid "trajectoryInput.rangeStep"
+msgstr "Range step"
+
+msgid "hitProbability.rangeSd"
+msgstr "Range uncertainty"
+
+msgid "units.quantity.range"
+msgstr "Range, distance"
+
+msgid "sources.rangefoundry"
+msgstr "RangeFoundry"
+
+msgid "appError.notShown"
+msgstr "RangeFoundry Workbench could not be shown."
+
+msgid "interiorInput.vivacityHelp"
+msgstr "Rate constant of the vivacity burn law, in 1/s: the larger it is, the faster the powder burns at the reference pressure."
+
+msgid "interiorInput.gamma"
+msgstr "Ratio of specific heats"
+
+msgid "recordFields.gamma"
+msgstr "Ratio of specific heats"
+
+msgid "powderDesigner.ratioSpecificHeatsGas"
+msgstr "Ratio of specific heats of the gas; above 1."
+
+msgid "interiorInput.gammaHelp"
+msgstr "Ratio of the specific heats of the powder gas, without a unit. The force constant is (ratio − 1) times the propellant energy."
+
+msgid "sessionSummary.read"
+msgstr "Read {strings}, {shots}."
+
+msgid "bulletDesigner.readOnly"
+msgstr "Read only: {reason}"
+
+msgid "cartridgeDesigner.readOnly"
+msgstr "Read only: {reason}"
+
+msgid "powderCompare.readTargetPercentageCartridge"
+msgstr "Read the target as a percentage of the cartridge's CIP Pmax"
+
+msgid "chargeTarget.percentOfCipPmax"
+msgstr "Read the value as a percentage of the cartridge's CIP Pmax"
+
+msgid "chargeTarget.percentOfOwnPmax"
+msgstr "Read the value as a percentage of your Pmax"
+
+msgid "bulletPhoto.reading"
+msgstr "Reading the photograph…"
+
+msgid "sessionSummary.readsFormats"
+msgstr "Reads {formats} in this browser; nothing is uploaded or stored."
+
+msgid "values.rebated"
+msgstr "rebated"
+
+msgid "values.rebatedBoatTail"
+msgstr "rebated-boat-tail"
+
+msgid "recordFields.recommendedTwist"
+msgstr "Recommended twist"
+
+msgid "powderDesigner.record"
+msgstr "Record"
+
+msgid "holeDetection.rect"
+msgstr "Rect."
+
+msgid "targetEditor.rectangleFourCorners"
+msgstr "Rectangle, four corners"
+
+msgid "targets.color.red"
+msgstr "red"
+
+msgid "shortcuts.action.redo"
+msgstr "Redo"
+
+msgid "targetEditor.redoShortcut"
+msgstr "Redo ({shortcut})"
+
+msgid "targetEditor.reference"
+msgstr "Reference"
+
+msgid "hitProbability.reference"
+msgstr "Reference distance"
+
+msgid "interiorInput.referencePressure"
+msgstr "Reference pressure"
+
+msgid "powderDesigner.referencePressure"
+msgstr "Reference pressure"
+
+msgid "recordFields.referencePressure"
+msgstr "Reference pressure"
+
+msgid "disciplines.rule.reflex"
+msgstr "reflex"
+
+msgid "holeDetection.region"
+msgstr "Region"
+
+msgid "holeDetection.regionOff"
+msgstr "Region off"
+
+msgid "holeDetection.regionOffTargetFound"
+msgstr "Region off: the target found in the photo"
+
+msgid "trajectoryInput.humidity"
+msgstr "Relative humidity"
+
+msgid "preRelease.reload"
+msgstr "Reload"
+
+msgid "safety.intro"
+msgstr "Reloading ammunition is dangerous: excess pressure can destroy a firearm and injure or kill. This software helps you plan, simulate and document. It does not replace published load data, the instructions of your component and equipment makers, or safe practice."
+
+msgid "safety.outro"
+msgstr "Reloading and shooting are at your own risk: you are responsible for your inputs, loads and safety checks."
+
+msgid "powderTune.remove"
+msgstr "Remove"
+
+msgid "targetEditor.remove"
+msgstr "Remove"
+
+msgid "targetEditor.removeLabel"
+msgstr "Remove {label}"
+
+msgid "bulletCompare.remove"
+msgstr "Remove {name}"
+
+msgid "directoryTable.removeScope"
+msgstr "Remove {name}"
+
+msgid "events.removeStage"
+msgstr "Remove {name}"
+
+msgid "targetDesigner.removeEventN"
+msgstr "Remove event {n}"
+
+msgid "powderDesigner.removeIngredient"
+msgstr "Remove ingredient {n, decimal}"
+
+msgid "targetEditor.removePhoto"
+msgstr "Remove photo"
+
+msgid "targetDesigner.removeRingN"
+msgstr "Remove ring {n}"
+
+msgid "events.removeSeries"
+msgstr "Remove series {n}"
+
+msgid "targetEditor.removePhotoQuestion"
+msgstr "Remove the photo?"
+
+msgid "powderTune.removeStringAt"
+msgstr "Remove the string at {charge} {unit}"
+
+msgid "firearmFields.removed"
+msgstr "Removed on"
+
+msgid "firearms.removedOptic"
+msgstr "Removed optic"
+
+msgid "powderTune.removedStringAt"
+msgstr "Removed the string at {charge} {unit}."
+
+msgid "targetEditor.renameSheet"
+msgstr "Rename sheet"
+
+msgid "disciplines.rule.repeater"
+msgstr "repeater"
+
+msgid "events.replace"
+msgstr "Replace"
+
+msgid "log.replace"
+msgstr "Replace"
+
+msgid "targetEditor.replace"
+msgstr "Replace"
+
+msgid "log.replaceEntries"
+msgstr "Replace entries?"
+
+msgid "events.replaceEvents"
+msgstr "Replace events?"
+
+msgid "targetEditor.replacePhoto"
+msgstr "Replace photo"
+
+msgid "targetEditor.replacePhotoQuestion"
+msgstr "Replace the photo?"
+
+msgid "reportIssue.title"
+msgstr "Report an issue"
+
+msgid "targetDesigner.required"
+msgstr "Required."
+
+msgid "matchRounds.reserve"
+msgstr "Reserve, %"
+
+msgid "targetEditor.resetLabel"
+msgstr "Reset {label}"
+
+msgid "units.reset"
+msgstr "Reset to preset"
+
+msgid "bulletDesigner.resetRecord"
+msgstr "Reset to record"
+
+msgid "cartridgeDesigner.resetRecord"
+msgstr "Reset to record"
+
+msgid "powderTune.residual"
+msgstr "Residual ({unit})"
+
+msgid "powderTune.residualsMayShowTrend"
+msgstr "Residuals may show a trend"
+
+msgid "disciplines.rule.rest"
+msgstr "rest"
+
+msgid "events.column.state"
+msgstr "Result"
+
+msgid "events.result"
+msgstr "Result"
+
+msgid "log.column.result"
+msgstr "Result"
+
+msgid "log.result"
+msgstr "Result"
+
+msgid "powderCompare.result"
+msgstr "Result"
+
+msgid "workspace.results"
+msgstr "Results"
+
+msgid "safety.item.simulations"
+msgstr "Results are simulations, not load data. Never use a result as a charge weight or as proof that a load is safe."
+
+msgid "photoQuality.fix.fromAbove"
+msgstr "Retake from straight above, with the camera parallel to the paper."
+
+msgid "photoQuality.fix.evenLight"
+msgstr "Retake in an even light with no shadow of your hand or phone on the sheet."
+
+msgid "photoQuality.fix.lessLight"
+msgstr "Retake with less light on the target, without a reflection and without a photo filter."
+
+msgid "photoQuality.fix.moreLight"
+msgstr "Retake with more light on the target and without a photo filter."
+
+msgid "photoQuality.fix.sideLight"
+msgstr "Retake with the light from the side, or turn the sheet a little to move the reflection off the target."
+
+msgid "photoQuality.fix.noEdge"
+msgstr "Retake with the target in the frame, in even light and held steady, or set the scale by hand."
+
+msgid "photoQuality.fix.wholeTarget"
+msgstr "Retake with the whole target and some paper around it in the frame."
+
+msgid "recordSources.column.retrieved"
+msgstr "Retrieved"
+
+msgid "states.retry"
+msgstr "Retry"
+
+msgid "holeDetection.review"
+msgstr "Review"
+
+msgid "cartridgeRecord.revised"
+msgstr "Revised"
+
+msgid "disciplines.rule.revolver"
+msgstr "revolver"
+
+msgid "values.revolver"
+msgstr "Revolver"
+
+msgid "values.rifle"
+msgstr "Rifle"
+
+msgid "targetEditor.right"
+msgstr "right"
+
+msgid "targetEditor.rightPointAimPositive"
+msgstr "Right of the point of aim: positive."
+
+msgid "cartridgeRecord.meaning.rimChamferAngle"
+msgstr "rim chamfer angle from the head face"
+
+msgid "cartridgeRecord.meaning.rimChamferLength"
+msgstr "rim chamfer length along the axis"
+
+msgid "cartridgeRecord.meaning.rimDiameter"
+msgstr "rim diameter"
+
+msgid "cartridgeRecord.meaning.rimDiameterHead"
+msgstr "rim diameter at the head"
+
+msgid "cartridgeRecord.meaning.rimRecessDepth"
+msgstr "rim recess depth"
+
+msgid "cartridgeRecord.meaning.rimRecessDiameter"
+msgstr "rim recess diameter"
+
+msgid "cartridgeRecord.meaning.rimThickness"
+msgstr "rim thickness"
+
+msgid "values.rimless"
+msgstr "rimless"
+
+msgid "values.rimmed"
+msgstr "rimmed"
+
+msgid "targetDesigner.ringNDiameter"
+msgstr "Ring {n} diameter"
+
+msgid "targetDesigner.ringNFill"
+msgstr "Ring {n} fill"
+
+msgid "targetDesigner.ringNHeight"
+msgstr "Ring {n} height"
+
+msgid "targetDesigner.ringNLine"
+msgstr "Ring {n} line"
+
+msgid "targetDesigner.ringNValue"
+msgstr "Ring {n} value"
+
+msgid "targets.ring"
+msgstr "Ring {value}"
+
+msgid "targets.ringColors"
+msgstr "Ring {value} ({colours})"
+
+msgid "targets.ringHeight"
+msgstr "Ring {value} height"
+
+msgid "targetEditor.ringDiameter"
+msgstr "Ring diameter"
+
+msgid "targets.group.ringDiameters"
+msgstr "Ring diameters"
+
+msgid "targets.group.ringDiametersWidth"
+msgstr "Ring diameters width"
+
+msgid "targetDesigner.ringValue"
+msgstr "Ring value"
+
+msgid "targetEditor.ringValueTenthsWhere"
+msgstr "Ring value, with tenths where the target has them; X: inner ten. Excluded shots show their value and do not count in the total."
+
+msgid "events.shotsHint"
+msgstr "Ring values separated by spaces, such as 10 9 10."
+
+msgid "targetEditor.ringCenterEdge"
+msgstr "Ring, center and edge"
+
+msgid "targetEditor.ringThreePoints"
+msgstr "Ring, three points"
+
+msgid "faceRecord.rings"
+msgstr "Rings"
+
+msgid "targetDesigner.rings"
+msgstr "Rings"
+
+msgid "targets.column.rings"
+msgstr "Rings"
+
+msgid "targets.facet.rings"
+msgstr "Rings"
+
+msgid "targets.row.rings"
+msgstr "Rings"
+
+msgid "targetDesigner.ringsOuterToInner"
+msgstr "Rings, outer to inner"
+
+msgid "holeDetection.rotate"
+msgstr "Rotate"
+
+msgid "firearmFields.roundCount"
+msgstr "Round count"
+
+msgid "log.roundCount"
+msgstr "Round count of {name}: {count, decimal}."
+
+msgid "events.roundCountOf"
+msgstr "Round count of {name}: {count}."
+
+msgid "values.roundNose"
+msgstr "round-nose"
+
+msgid "values.roundedHollowBase"
+msgstr "rounded-hollow-base"
+
+msgid "log.column.rounds"
+msgstr "Rounds"
+
+msgid "log.rounds"
+msgstr "Rounds"
+
+msgid "logSummary.rounds"
+msgstr "Rounds"
+
+msgid "events.roundsFired"
+msgstr "Rounds fired"
+
+msgid "log.roundsFired"
+msgstr "Rounds fired"
+
+msgid "matchRounds.title"
+msgstr "Rounds for a match"
+
+msgid "matchRounds.leftOver"
+msgstr "Rounds left over"
+
+msgid "matchRounds.needed"
+msgstr "Rounds needed"
+
+msgid "matchRounds.onHand"
+msgstr "Rounds on hand"
+
+msgid "logSummary.roundsPerCartridge"
+msgstr "Rounds per cartridge"
+
+msgid "logSummary.roundsPerFirearm"
+msgstr "Rounds per firearm"
+
+msgid "matchRounds.short"
+msgstr "Rounds short"
+
+msgid "powderRecord.rows"
+msgstr "Rows"
+
+msgid "disciplineRecord.ruleBook"
+msgstr "Rule book"
+
+msgid "matchRounds.ruleBook"
+msgstr "Rule book: {value}"
+
+msgid "federationRecord.ruleBooks"
+msgstr "Rule books ({count})"
+
+msgid "federationRecord.ruleBooksTable"
+msgstr "Rule books table"
+
+msgid "disciplines.rules"
+msgstr "Rules"
+
+msgid "shortcuts.action.run"
+msgstr "Run simulation"
+
+msgid "targetEditor.compassS"
+msgstr "S"
+
+msgid "settingsSections.installMac"
+msgstr "Safari on a Mac: File, then Add to Dock."
+
+msgid "settingsSections.installIos"
+msgstr "Safari on iPhone and iPad: Share, then Add to Home Screen."
+
+msgid "safetyDialog.button"
+msgstr "Safety"
+
+msgid "safetyDialog.title"
+msgstr "Safety notice"
+
+msgid "shellActions.safetyNotice"
+msgstr "Safety notice"
+
+msgid "shortcuts.action.save"
+msgstr "Save"
+
+msgid "shortcuts.action.saveAs"
+msgstr "Save as"
+
+msgid "powderTune.saveAsPowder"
+msgstr "Save as a powder"
+
+msgid "log.saveEntry"
+msgstr "Save entry"
+
+msgid "events.saveEvent"
+msgstr "Save event"
+
+msgid "powderTune.saveLoadToFit"
+msgstr "Save the load to fit a powder from its strings."
+
+msgid "powderTune.savedAs"
+msgstr "Saved as {name}. The workbench Powder search lists it."
+
+msgid "targetEditor.savedBrowser"
+msgstr "Saved in this browser."
+
+msgid "firearms.column.notesHelp"
+msgstr "Saved loads of another cartridge, or no saved load."
+
+msgid "powderTune.savedLoadsWithPowder"
+msgstr "Saved loads with this powder"
+
+msgid "powderTune.savesFittedNotHandTuned"
+msgstr "Saves the fitted values, not the hand-tuned ones. Type those on the workbench."
+
+msgid "holeDetection.scale"
+msgstr "Scale"
+
+msgid "bulletPhoto.scaleValue"
+msgstr "Scale {scale} px/mm, uncertainty {uncertainty} %."
+
+msgid "holeDetection.scaleCenterBlackArea"
+msgstr "Scale and center from the black area (approximate under tilt)."
+
+msgid "bulletPhoto.basis.both"
+msgstr "Scale from the diameter and overall length entered, no ruler: their check catches a bullet turned towards the camera only beyond 2 % apart (about 11 degrees); a maker's product image may not be to scale."
+
+msgid "bulletPhoto.basis.diameter"
+msgstr "Scale from the diameter entered, no ruler: lengths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % short; a maker's product image may not be to scale."
+
+msgid "bulletPhoto.basis.length"
+msgstr "Scale from the overall length entered, no ruler: widths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % too wide; a maker's product image may not be to scale."
+
+msgid "targetEditor.score"
+msgstr "Score"
+
+msgid "targetEditor.scoreValue"
+msgstr "score {score}"
+
+msgid "targetEditor.scoreLine"
+msgstr "Score {score}"
+
+msgid "hitProbability.hole"
+msgstr "Scored hole diameter"
+
+msgid "faceRecord.column.scoring"
+msgstr "Scoring"
+
+msgid "targets.row.scoringCenters"
+msgstr "Scoring centers on the sheet"
+
+msgid "targetEditor.screenSize"
+msgstr "screen size"
+
+msgid "bullets.column.sd"
+msgstr "SD"
+
+msgid "sessionSummary.column.sd"
+msgstr "SD"
+
+msgid "powderTune.sd"
+msgstr "SD ({unit})"
+
+msgid "sessionSummary.column.sdInterval"
+msgstr "SD {level}"
+
+msgid "sessionSummary.sdIntervalN"
+msgstr "SD {level}, n = {n}"
+
+msgid "sessionSummary.sdIntervalNote"
+msgstr "SD {level}: the range that holds the SD of the population the string is drawn from. It assumes roughly normal velocities; a stray shot or a skewed string makes it too narrow."
+
+msgid "sessionSummary.sdN"
+msgstr "SD, n = {n}"
+
+msgid "targetEditor.compassSE"
+msgstr "SE"
+
+msgid "directoryTable.search"
+msgstr "Search"
+
+msgid "shell.search"
+msgstr "Search"
+
+msgid "shortcuts.action.search"
+msgstr "Search"
+
+msgid "fieldTable.search"
+msgstr "Search {title}"
+
+msgid "caseEditor.searchCartridges"
+msgstr "Search cartridges"
+
+msgid "shortcuts.action.focusSearch"
+msgstr "Search the list"
+
+msgid "cartridgeDesigner.seatBullet"
+msgstr "Seat a bullet"
+
+msgid "interiorInput.sebert"
+msgstr "Sébert factor"
+
+msgid "values.secant"
+msgstr "secant"
+
+msgid "disciplines.row.section"
+msgstr "Section"
+
+msgid "faceRecord.column.section"
+msgstr "Section"
+
+msgid "disciplineRecord.section"
+msgstr "section {section}, {page}"
+
+msgid "bullet.sectionalDensity"
+msgstr "Sectional density"
+
+msgid "recordFields.sectionalDensity"
+msgstr "Sectional density"
+
+msgid "bullets.column.sdHelp"
+msgstr "Sectional density, computed: mass over diameter squared."
+
+msgid "directoryTable.select"
+msgstr "Select"
+
+msgid "targetEditor.select"
+msgstr "Select"
+
+msgid "directoryTable.selectRow"
+msgstr "Select {name}"
+
+msgid "safety.confirm"
+msgstr "Select I accept to accept this notice and continue."
+
+msgid "targetEditor.selectDragShotsPoints"
+msgstr "Select: drag shots, points of aim and reference points; drag the background to pan"
+
+msgid "disciplines.rule.semiAutomatic"
+msgstr "semi automatic"
+
+msgid "values.semiRimmed"
+msgstr "semi-rimmed"
+
+msgid "reportIssue.sent"
+msgstr "Sent with the report"
+
+msgid "powderTune.separatedBySpaces"
+msgstr "Separated by spaces"
+
+msgid "events.seriesHeading"
+msgstr "Series"
+
+msgid "events.seriesNumber"
+msgstr "Series {n}"
+
+msgid "events.seriesTotal"
+msgstr "Series total"
+
+msgid "values.servicePistol"
+msgstr "Service pistol"
+
+msgid "values.serviceRifle"
+msgstr "Service rifle"
+
+msgid "sessionSummary.heading"
+msgstr "Session"
+
+msgid "page.session"
+msgstr "Session summary"
+
+msgid "targetEditor.set"
+msgstr "Set"
+
+msgid "targetEditor.setPhoto"
+msgstr "Set on photo"
+
+msgid "recordFields.startPressureNote"
+msgstr "Set per load row by the barrel length and the bullet construction."
+
+msgid "holeDetection.setScaleFirstStep"
+msgstr "Set the scale first (step 2)."
+
+msgid "powderDesigner.setFittedData"
+msgstr "Set Values came about by to Fitted to data."
+
+msgid "settingsSections.settings"
+msgstr "Settings"
+
+msgid "shell.settings"
+msgstr "Settings"
+
+msgid "bulletDesigner.shank"
+msgstr "Shank"
+
+msgid "recordFields.shape"
+msgstr "Shape"
+
+msgid "targets.row.sheet"
+msgstr "Sheet"
+
+msgid "targetEditor.sheetName"
+msgstr "Sheet name"
+
+msgid "ladderTarget.distance"
+msgstr "Shooting distance"
+
+msgid "targetDesigner.distanceHelp"
+msgstr "Shooting distance."
+
+msgid "events.shootingLog"
+msgstr "Shooting log"
+
+msgid "firearms.shootingLog"
+msgstr "Shooting log"
+
+msgid "page.firearmsLog"
+msgstr "Shooting log"
+
+msgid "log.title"
+msgstr "Shooting log entries in this browser"
+
+msgid "log.titleFiltered"
+msgstr "Shooting log, {filters}"
+
+msgid "disciplines.firearm.shortGun"
+msgstr "Short gun"
+
+msgid "sessionSummary.shot"
+msgstr "Shot"
+
+msgid "targetEditor.shot"
+msgstr "Shot"
+
+msgid "targetEditor.shotAxis"
+msgstr "Shot {n} {axis}"
+
+msgid "disciplineRecord.column.groups"
+msgstr "Shot groups"
+
+msgid "page.groups"
+msgstr "Shot groups"
+
+msgid "targetEditor.markerHelp"
+msgstr "Shot mark diameter; the bullet diameter centers a mark on a torn hole. Empty: fixed size on screen."
+
+msgid "powderTune.shotVelocities"
+msgstr "Shot velocities ({unit})"
+
+msgid "targetEditor.shotAddShotsActive"
+msgstr "Shot: add shots to the active group by click or tap"
+
+msgid "burnRate.unfit.shotgun"
+msgstr "Shotgun powders: the maker states shotgun use only, and the app computes metallic cartridges."
+
+msgid "powderCompare.shotgunOnlyPowdersLeft"
+msgstr "Shotgun-only powders left out: {shotgun, decimal}"
+
+msgid "disciplineRecord.column.shots"
+msgstr "Shots"
+
+msgid "events.shots"
+msgstr "Shots"
+
+msgid "faceRecord.column.shots"
+msgstr "Shots"
+
+msgid "powderTune.shots"
+msgstr "Shots"
+
+msgid "sessionSummary.shots"
+msgstr "Shots"
+
+msgid "targetEditor.shots"
+msgstr "Shots"
+
+msgid "targetEditor.shotsCount"
+msgstr "Shots ({count, decimal})"
+
+msgid "home.about.session"
+msgstr "Shots and statistics per string from a chronograph export, read in your browser."
+
+msgid "targetEditor.shotsStatisticsExcludedShots"
+msgstr "Shots in the statistics; excluded shots are shown and counted, not measured."
+
+msgid "sessionSummary.shotsOf"
+msgstr "Shots of {name}"
+
+msgid "targetEditor.shotsOf"
+msgstr "Shots of {name}"
+
+msgid "matchRounds.shots"
+msgstr "Shots per event"
+
+msgid "matchRounds.shotsStated"
+msgstr "Shots per event: {count}"
+
+msgid "disciplines.row.seriesShots"
+msgstr "Shots per series"
+
+msgid "values.shotshell"
+msgstr "Shotshell"
+
+msgid "cartridgeDesigner.shotshellDimensionsCipTable"
+msgstr "Shotshell dimensions (CIP table VII) are read only; the drawing shows the record."
+
+msgid "cartridgeRecord.group.shoulder"
+msgstr "Shoulder"
+
+msgid "cartridgeRecord.meaning.shoulderDiameter"
+msgstr "shoulder diameter at L1"
+
+msgid "targetEditor.showPanels"
+msgstr "Show panels"
+
+msgid "firearmFields.sightHeight"
+msgstr "Sight height above the bore"
+
+msgid "trajectoryInput.sightHeight"
+msgstr "Sight height above the bore"
+
+msgid "disciplines.row.sighters"
+msgstr "Sighters"
+
+msgid "disciplines.sightersIncluded"
+msgstr "sighters included"
+
+msgid "disciplines.sightersNotIncluded"
+msgstr "sighters not included"
+
+msgid "matchRounds.sighters"
+msgstr "Sighters per event"
+
+msgid "disciplines.row.sights"
+msgstr "Sights"
+
+msgid "log.signature"
+msgstr "Signature"
+
+msgid "bulletDrawing.simplified"
+msgstr "Simplified drawing from the record; only values with a source are dimensioned. The table is the data."
+
+msgid "powderTune.simulated"
+msgstr "Simulated ({unit})"
+
+msgid "home.about.workbench"
+msgstr "Simulated velocity, pressure against CIP limits and trajectory for your cartridge, bullet, powder and firearm, computed in your browser."
+
+msgid "powderRecord.handTuned"
+msgstr "simulation parameters, hand-tuned"
+
+msgid "values.single"
+msgstr "single"
+
+msgid "disciplines.rule.singleShot"
+msgstr "single shot"
+
+msgid "settingsSections.singleKeys"
+msgstr "Single-key shortcuts"
+
+msgid "shortcuts.singleKeysOff"
+msgstr "Single-key shortcuts are off. Turn them on in Settings, General."
+
+msgid "disciplines.rule.sitting"
+msgstr "sitting"
+
+msgid "holeDetection.size"
+msgstr "size"
+
+msgid "primers.column.size"
+msgstr "Size"
+
+msgid "recordFields.size"
+msgstr "Size"
+
+msgid "skipLink.content"
+msgstr "Skip to content"
+
+msgid "skipLink.results"
+msgstr "Skip to results"
+
+msgid "disciplines.rule.sling"
+msgstr "sling"
+
+msgid "powderRecord.slower"
+msgstr "Slower ({unit})"
+
+msgid "recordFields.slowestTwist"
+msgstr "Slowest twist"
+
+msgid "safety.item.inputs"
+msgstr "Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature."
+
+msgid "values.smallPistol"
+msgstr "Small pistol"
+
+msgid "genericPrimer.smallPistolMagnum"
+msgstr "Small pistol magnum"
+
+msgid "values.smallRifle"
+msgstr "Small rifle"
+
+msgid "genericPrimer.smallRifleMagnum"
+msgstr "Small rifle magnum"
+
+msgid "bulletCompare.smallest"
+msgstr "smallest"
+
+msgid "values.softPoint"
+msgstr "soft-point"
+
+msgid "interiorInput.density"
+msgstr "Solid density"
+
+msgid "recordFields.solidDensity"
+msgstr "Solid density"
+
+msgid "powderDesigner.solidDensityGrains"
+msgstr "Solid density of the grains."
+
+msgid "bulletCompare.notFound"
+msgstr "Some bullets were not found."
+
+msgid "page.error"
+msgstr "Something went wrong"
+
+msgid "directoryTable.sort"
+msgstr "Sort"
+
+msgid "directoryTable.sortBy"
+msgstr "Sort: {text}"
+
+msgid "listSources.column.source"
+msgstr "Source"
+
+msgid "recordSources.column.source"
+msgstr "Source"
+
+msgid "repositoryLink.label"
+msgstr "Source code on GitHub"
+
+msgid "listSources.button"
+msgstr "Source: {text}"
+
+msgid "recordSources.link"
+msgstr "Sources"
+
+msgid "recordPage.sources"
+msgstr "Sources ({kind})"
+
+msgid "recordSources.table"
+msgstr "Sources table"
+
+msgid "powderDesigner.specificEnergy"
+msgstr "Specific energy"
+
+msgid "powderTune.specificEnergy"
+msgstr "Specific energy"
+
+msgid "powderDesigner.specificEnergyMovedFit"
+msgstr "Specific energy (moved by the fit)"
+
+msgid "targetEditor.spread"
+msgstr "Spread"
+
+msgid "targetDesigner.stadiumAllOrNone"
+msgstr "stadium on all rings or on none"
+
+msgid "disciplineRecord.column.stage"
+msgstr "Stage"
+
+msgid "faceRecord.column.stage"
+msgstr "Stage"
+
+msgid "events.stageNumber"
+msgstr "Stage {n}"
+
+msgid "events.stageName"
+msgstr "Stage name"
+
+msgid "events.stagePoints"
+msgstr "Stage points"
+
+msgid "events.stages"
+msgstr "Stages"
+
+msgid "caseGroup.capacitySpreadHelp"
+msgstr "Standard deviation of the water capacity over the cases measured."
+
+msgid "powderTune.standardUncertainty"
+msgstr "Standard uncertainty"
+
+msgid "disciplines.rule.standing"
+msgstr "standing"
+
+msgid "powderTune.start"
+msgstr "Start"
+
+msgid "caseEditor.product"
+msgstr "Start from a case product"
+
+msgid "bulletDesigner.startFromRecord"
+msgstr "Start from a record"
+
+msgid "cartridgeDesigner.startFromRecord"
+msgstr "Start from a record"
+
+msgid "interiorInput.startPressure"
+msgstr "Start pressure"
+
+msgid "powderDesigner.startPressure"
+msgstr "Start pressure"
+
+msgid "powderTune.startPressure"
+msgstr "Start pressure"
+
+msgid "recordFields.startPressure"
+msgstr "Start pressure"
+
+msgid "powderTune.startPressureTiedVivacity"
+msgstr "Start pressure tied to the vivacity"
+
+msgid "bulletDesigner.startedFrom"
+msgstr "Started from {name}."
+
+msgid "cartridgeDesigner.startedFrom"
+msgstr "Started from {name}."
+
+msgid "trajectoryInput.pressure"
+msgstr "Station pressure"
+
+msgid "targetEditor.statisticsTitle"
+msgstr "Statistics"
+
+msgid "targetEditor.statisticsShots"
+msgstr "Statistics and shots"
+
+msgid "targetEditor.statistics"
+msgstr "Statistics of {name}"
+
+msgid "sessionSummary.statsTitle"
+msgstr "Statistics per string, excluded shots left out ({unit})"
+
+msgid "targetEditor.stats"
+msgstr "Stats"
+
+msgid "photoQuality.rule.steady"
+msgstr "Steady, not soft"
+
+msgid "values.steel"
+msgstr "steel"
+
+msgid "values.cupSteel"
+msgstr "Steel"
+
+msgid "barrelLength.step"
+msgstr "Step"
+
+msgid "targetEditor.step"
+msgstr "Step"
+
+msgid "workbenchInputs.stepSize"
+msgstr "Step size"
+
+msgid "powderDesigner.stillNeededPowderRecord"
+msgstr "Still needed for a powder record"
+
+msgid "powderCompare.stoppedReason"
+msgstr "Stopped. {reason}"
+
+msgid "log.stored"
+msgstr "Stored"
+
+msgid "photoQuality.rule.fromAbove"
+msgstr "Straight from above, no slant"
+
+msgid "holeDetection.straightenPhotoIfNeeded"
+msgstr "Straighten the photo if needed, then set the scale (step 2)."
+
+msgid "recordFields.boreResistanceNote"
+msgstr "Stress; groove oversize {oversize, decimal} per percent, engraving {engraving, decimal} of the start pressure."
+
+msgid "sessionSummary.column.string"
+msgstr "String"
+
+msgid "sessionSummary.statsLabel"
+msgstr "String statistics"
+
+msgid "powderTune.strings"
+msgstr "Strings"
+
+msgid "recordFields.structure"
+msgstr "Structure"
+
+msgid "log.resultHint"
+msgstr "Such as rings or a placing."
+
+msgid "targetEditor.sumRingValuesIncluded"
+msgstr "Sum of the ring values of the included shots; decimal sum in brackets."
+
+msgid "targetEditor.summary"
+msgstr "Summary"
+
+msgid "logSummary.summaryYear"
+msgstr "Summary year"
+
+msgid "disciplines.row.support"
+msgstr "Support"
+
+msgid "recordFields.surface"
+msgstr "Surface"
+
+msgid "targetEditor.compassSW"
+msgstr "SW"
+
+msgid "values.swaged"
+msgstr "swaged"
+
+msgid "bulletCompare.symbol"
+msgstr "Symbol"
+
+msgid "cartridgeDesigner.symbol"
+msgstr "Symbol"
+
+msgid "cartridgeRecord.symbol"
+msgstr "Symbol"
+
+msgid "fieldTable.column.symbol"
+msgstr "Symbol"
+
+msgid "fieldTable.searchSymbolOrName"
+msgstr "Symbol or name"
+
+msgid "bulletDesigner.symbols"
+msgstr "Symbols: {symbols}."
+
+msgid "settingsSections.system"
+msgstr "System"
+
+msgid "cartridgeRecord.table"
+msgstr "Table"
+
+msgid "cartridgeDesigner.table"
+msgstr "Table {table}"
+
+msgid "cartridgeDesigner.tableIiiDrawsBelt"
+msgstr "Table III draws a belt; the other tables draw the same outline."
+
+msgid "cartridgeRecord.meaning.table"
+msgstr "Table: the CIP table of the record, I to XI, by cartridge class"
+
+msgid "caseEditor.productHelp"
+msgstr "Takes its material and mass; the values you measured replace them."
+
+msgid "values.tangent"
+msgstr "tangent"
+
+msgid "disciplineRecord.column.target"
+msgstr "Target"
+
+msgid "disciplines.facet.face"
+msgstr "Target"
+
+msgid "faceRecord.drawing"
+msgstr "Target"
+
+msgid "federationRecord.column.target"
+msgstr "Target"
+
+msgid "holeDetection.target"
+msgstr "Target"
+
+msgid "targetDesigner.target"
+msgstr "Target"
+
+msgid "targets.group.target"
+msgstr "Target"
+
+msgctxt "charge"
+msgid "chargeTarget.target"
+msgstr "Target"
+
+msgctxt "charge"
+msgid "powderCompare.target"
+msgstr "Target"
+
+msgid "targetEditor.targetAxisAngle"
+msgstr "Target axis angle"
+
+msgid "states.unavailable.targetFace"
+msgstr "Target data is unavailable right now."
+
+msgid "page.targetsDesigner"
+msgstr "Target designer"
+
+msgid "movingTarget.length"
+msgstr "Target length"
+
+msgid "holeDetection.targetPhoto"
+msgstr "Target on the photo"
+
+msgid "powderCompare.targetPeakPressure"
+msgstr "Target peak pressure"
+
+msgid "events.targetSheet"
+msgstr "Target sheet"
+
+msgid "targetEditor.targetSheet"
+msgstr "Target sheet"
+
+msgid "targetEditor.targetSheetN"
+msgstr "Target sheet {n, decimal}"
+
+msgid "targetEditor.targetSheetTools"
+msgstr "Target sheet tools"
+
+msgid "movingTarget.speed"
+msgstr "Target speed"
+
+msgid "disciplines.column.faces"
+msgstr "Targets"
+
+msgid "federationRecord.column.targets"
+msgstr "Targets"
+
+msgid "page.targets"
+msgstr "Targets"
+
+msgid "disciplineRecord.targets"
+msgstr "Targets ({count})"
+
+msgid "federationRecord.targets"
+msgstr "Targets ({count})"
+
+msgid "disciplineRecord.targetsTable"
+msgstr "Targets table"
+
+msgid "federationRecord.targetsTable"
+msgstr "Targets table"
+
+msgid "targets.filtered"
+msgstr "Targets, {filters}"
+
+msgid "bulletDrawing.description"
+msgstr "Technical drawing of the bullet, full section about the axis, base at the bottom: {values}."
+
+msgid "trajectoryInput.temperature"
+msgstr "Temperature"
+
+msgid "units.quantity.temperature"
+msgstr "Temperature"
+
+msgid "powderTune.temperature"
+msgstr "Temperature ({unit})"
+
+msgid "powderTune.temperatureFactor"
+msgstr "Temperature factor"
+
+msgid "interiorInput.propellantTemperatureHelp"
+msgstr "Temperature of the powder when fired, in the temperature unit shown. It changes the burn rate only for a powder with a temperature sensitivity in its record."
+
+msgid "powderTune.temperatureSensitivity"
+msgstr "Temperature sensitivity (1/K)"
+
+msgid "powderDesigner.temperatureParametersWereFitted"
+msgstr "Temperature the parameters were fitted at."
+
+msgid "targets.row.tenthRingValues"
+msgstr "Tenth-ring values"
+
+msgid "targetDesigner.tenthRingsCircular"
+msgstr "tenth-ring values need circular rings"
+
+msgid "recordSources.column.terms"
+msgstr "Terms"
+
+msgid "recordSources.terms"
+msgstr "Terms"
+
+msgid "recordLink.otherKind"
+msgstr "That record is not a design of this kind."
+
+msgid "recordLink.notInBrowser"
+msgstr "That record is not in this browser."
+
+msgid "bulletDesigner.baseRecordChangedSince"
+msgstr "The base record {name} changed since this design was saved. Fields you did not change follow it; Save keeps the design against the new base."
+
+msgid "cartridgeDesigner.baseRecordChangedSince"
+msgstr "The base record {name} changed since this design was saved. Fields you did not change follow it; Save keeps the design against the new base."
+
+msgid "photoQuality.lowContrast"
+msgstr "The black area and the paper are close in brightness."
+
+msgid "photoQuality.cutOff"
+msgstr "The black area of the target is cut off by the edge of the photo."
+
+msgid "photoQuality.greyBlack"
+msgstr "The black zones of the target look grey."
+
+msgid "bulletPhoto.rebatedBoatTail"
+msgstr "The boat tail is not a straight cone in the photograph (a rebated boat tail?)."
+
+msgid "powderTune.saveFailedStore"
+msgstr "The browser could not store the powder. {reason} Free browser storage or allow site storage, then save again."
+
+msgid "bulletPhoto.tooAlike"
+msgstr "The bullet and the background are too alike in brightness to tell apart."
+
+msgid "bulletDesigner.loadFailed"
+msgstr "The bullet could not be loaded. The designer still works."
+
+msgid "hitProbability.holeHelp"
+msgstr "The bullet diameter by default: a shot scores a ring its edge touches."
+
+msgid "bulletPhoto.lowContrast"
+msgstr "The bullet differs from the background by {gap} grey levels only: the outline may be rough. Use a plainer background, or one much lighter or darker than the bullet."
+
+msgid "bulletPhoto.softEdges"
+msgstr "The bullet edges are soft, about {spread} px wide: a shadow beside the bullet, or the photograph is out of focus or moved. Measured values are less certain; take a sharp photograph in even light."
+
+msgid "bulletPhoto.fewPixels"
+msgstr "The bullet is {width} px across, so each value is known to about {percent, decimal} % at best. Take the photograph closer or crop it to the bullet; {good} px across or more is more exact."
+
+msgid "bulletPhoto.tooNarrow"
+msgstr "The bullet is only {width} px across, too small to measure. Take the photograph closer or crop it to the bullet, to at least {good} px across."
+
+msgid "bulletPhoto.tooShort"
+msgstr "The bullet is too short in the photograph to measure."
+
+msgid "bulletPhoto.offAxis"
+msgstr "The bullet's sides are not parallel to the typed axis direction: it is about {degrees, decimal} degrees off, or a shadow widens one side. Lengths and base may read wrong; clear the axis direction to detect it, or type it again."
+
+msgid "bulletPhoto.raggedSides"
+msgstr "The bullet's sides are ragged (about {sigma, decimal} px): a reflection, shadow or noise. Retake the photograph in even, soft light, or brush the cut-out where it is wrong."
+
+msgid "cartridgeDesigner.loadFailed"
+msgstr "The cartridge could not be loaded. The designer still works."
+
+msgid "chargeTarget.severalLimits"
+msgstr "The cartridge has a CIP limit per variant, so a percentage has no single limit. Enter the pressure instead."
+
+msgid "chargeTarget.noComparableLimit"
+msgstr "The cartridge has no CIP limit to compare with."
+
+msgid "powderCompare.noComparableLimit"
+msgstr "The cartridge has no CIP limit to compare with."
+
+msgid "cartridgeDesigner.cartridgeOutlineLessWall"
+msgstr "the cartridge outline less a wall of {wall} everywhere, from the head end (E, else R) at {head, decimal} mm to the mouth; cartridge maxima, not a measured capacity"
+
+msgid "powders.noneHint"
+msgstr "The catalogue has no powders. Make one with New powder, or import a table of your powders with Import."
+
+msgid "chargeTarget.notFound"
+msgstr "The charge could not be found."
+
+msgid "powderTune.refusedIllConditioned"
+msgstr "The charges are too close to separate the chosen values. Add a string at a charge well apart, or a measured pressure."
+
+msgid "cartridges.column.calHelp"
+msgstr "The common caliber of the bullet diameter G1."
+
+msgid "firearms.column.configurationHelp"
+msgstr "The configuration the trajectory form offers first."
+
+msgid "bulletPhoto.raggedEdge"
+msgstr "The cut-out has a ragged edge, likely from a busy background. Use a plain background."
+
+msgid "bulletPhoto.notSideView"
+msgstr "The cut-out is {ratio, decimal} times as long as wide, not a bullet seen from the side. Brush the bullet in and the rest out, or retake the photograph with the bullet alone on a plain background."
+
+msgid "bulletPhoto.touchesEdge"
+msgstr "The cut-out touches the edge of the photograph: the whole bullet may not be in it."
+
+msgid "states.dataError"
+msgstr "The data file could not be loaded. Check the connection and retry."
+
+msgid "caseEditor.unreachable"
+msgstr "The database is unreachable; the cartridge can be chosen later."
+
+msgid "bulletDesigner.databaseUnreachableDesignerStill"
+msgstr "The database is unreachable. The designer still works."
+
+msgid "cartridgeDesigner.databaseUnreachableDesignerStill"
+msgstr "The database is unreachable. The designer still works."
+
+msgid "bulletPhoto.scalesApart"
+msgstr "The diameter and overall length entered give scales {percent, decimal} % apart. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera. The scale used is their weighted mean; the difference adds to its uncertainty."
+
+msgid "federationRecord.disciplinesCaption"
+msgstr "The disciplines of this federation"
+
+msgid "safety.binding"
+msgstr "The English text is binding."
+
+msgid "faceRecord.eventsCaption"
+msgstr "The events and disciplines shot on this target"
+
+msgid "userData.tooLarge"
+msgstr "The file is larger than {size} MB."
+
+msgid "targetEditor.fileNotPhoto"
+msgstr "The file is not a photo: JPEG, PNG, WebP, GIF, AVIF, HEIC or BMP."
+
+msgid "userData.notDataFile"
+msgstr "The file is not a RangeFoundry data file."
+
+msgid "userData.notJson"
+msgstr "The file is not JSON."
+
+msgid "sessionSummary.notRead"
+msgstr "The file was not read."
+
+msgid "firearms.readFailed"
+msgstr "The firearms of this browser could not be read."
+
+msgid "firearms.column.opticHelp"
+msgstr "The first optic of the active configuration and its zero range."
+
+msgid "powderTune.refusedNotConverged"
+msgstr "The fit did not settle. Start from the burn coefficient of a similar powder, or fit fewer values."
+
+msgid "powderTune.saveFailedRecord"
+msgstr "The fit does not make a valid powder record. {reason}"
+
+msgid "holeDetection.modelFellBack"
+msgstr "The hole model did not load; the classical detector ran instead."
+
+msgid "holeDetection.holeMustLeast4"
+msgstr "The hole must be at least 4 px across"
+
+msgid "trajectoryInput.stepsAboveZero"
+msgstr "The largest range and the step must be above 0."
+
+msgid "targetEditor.lastReferenceStaysWhile"
+msgstr "The last reference stays while there are shots."
+
+msgid "photoQuality.unevenLight"
+msgstr "The light is uneven: one side of the target is much darker than another."
+
+msgid "bulletCompare.tooManyText"
+msgstr "The link names {count} bullets; at most {max} compare at once."
+
+msgid "chargeTarget.needsBulkDensity"
+msgstr "The load ratio needs a powder with a bulk density."
+
+msgid "bullets.column.g1Help"
+msgstr "The manufacturer's first published BC of this drag model."
+
+msgid "bullets.column.g7Help"
+msgstr "The manufacturer's first published BC of this drag model."
+
+msgid "powderTune.refusedInvalid"
+msgstr "The model cannot run one of the charges. Check the charge of the highlighted string against the case and the bullet."
+
+msgid "bulletPhoto.noseByTaper"
+msgstr "The nose end was chosen by its longer taper, which is close here: flip the nose if it is wrong."
+
+msgid "bulletPhoto.secantOgive"
+msgstr "The nose is a secant ogive: its circle cuts the shank at an angle."
+
+msgid "bulletPhoto.tangentOgive"
+msgstr "The nose is a tangent ogive: its circle touches the shank."
+
+msgid "bulletPhoto.noArc"
+msgstr "The nose is not a circle arc (a hybrid or another form): no ogive radius or Rt/R is given, and the nose length is where the shank ends, within a range."
+
+msgid "targetEditor.photoNotRead"
+msgstr "The photo could not be read."
+
+msgid "holeDetection.photoDecodesAnotherSize"
+msgstr "The photo decodes at another size than it is shown; detection is off for it."
+
+msgid "targetEditor.photoHasScaleYet"
+msgstr "The photo has no scale yet."
+
+msgid "photoQuality.dark"
+msgstr "The photo is dark: even its brightest part is dim."
+
+msgid "holeDetection.photoNotInBrowser"
+msgstr "The photo is not in this browser."
+
+msgid "holeDetection.photoNotLoaded"
+msgstr "The photo is not loaded."
+
+msgid "photoQuality.photoPixels"
+msgstr "The photo is only {n} px on its longer side."
+
+msgid "photoQuality.blurred"
+msgstr "The photo is soft: the edges of the target are blurred."
+
+msgid "targetEditor.photoSheetBrowserShots"
+msgstr "The photo of this sheet is not in this browser; its shots are kept."
+
+msgid "targetEditor.photoPointTarget0"
+msgstr "The photo point of target (0, 0). Shots stay on their holes."
+
+msgid "bulletPhoto.workerFailed"
+msgstr "The photograph could not be processed in this browser."
+
+msgid "bulletPhoto.differsFromRecord"
+msgstr "The photograph differs from {record} in {values} by more than its uncertainty. Check the scale points and the cut-out; the record is not changed."
+
+msgid "bulletPhoto.differsFromChosen"
+msgstr "The photograph differs from the chosen record in {values} by more than its uncertainty. Check the scale points and the cut-out; the record is not changed."
+
+msgid "bulletPhoto.oneGrey"
+msgstr "The photograph has one grey only."
+
+msgid "powderCompare.noRecord"
+msgstr "The powder record was not found."
+
+msgid "powderTune.powderNotSaved"
+msgstr "The powder was not saved."
+
+msgid "home.about.database"
+msgstr "The published records, each with its source, and your own beside them."
+
+msgid "events.readFailed"
+msgstr "The records of this browser could not be read."
+
+msgid "log.readFailed"
+msgstr "The records of this browser could not be read."
+
+msgid "recordLink.unreadable"
+msgstr "The records of this browser could not be read."
+
+msgid "holeDetection.regionTooLargeHoles"
+msgstr "The region is too large for holes this small; mark a smaller region"
+
+msgid "holeDetection.ringsMayThoseChoose"
+msgstr "The rings may be those of the {face}: choose it in Target to use it."
+
+msgid "log.roundCountHasEntry"
+msgstr "The round count of {name} holds this entry already."
+
+msgid "events.roundCountHeld"
+msgstr "The round count of {name} holds this event already."
+
+msgid "events.roundCountUnchanged"
+msgstr "The round count of {name} is unchanged."
+
+msgid "log.roundCountUnchanged"
+msgstr "The round count of {name} is unchanged."
+
+msgid "federationRecord.ruleBooksCaption"
+msgstr "The rule books the records cite"
+
+msgid "holeDetection.ruleBookTargetFound"
+msgstr "The rule-book target, found from the black area and the ring lines. It sets the scale and center and scores the group. If several fit, choose one; without a fit, targets are ranked by how well their rings match."
+
+msgid "targetDesigner.ringValueHelp"
+msgstr "The score of a hole in this ring."
+
+msgid "chargeTarget.toleranceNotReached"
+msgstr "The search did not reach its tolerance."
+
+msgid "powderTune.sessionsNotRead"
+msgstr "The sessions of the link could not be read."
+
+msgid "targetEditor.shotsStayDrawnTarget"
+msgstr "The shots stay on a drawn target."
+
+msgid "chargeTarget.aboveRange"
+msgstr "The simulation does not reach this high a value; over the charges tried it spans {low} to {high}."
+
+msgid "chargeTarget.belowRange"
+msgstr "The simulation does not reach this low a value; over the charges tried it spans {low} to {high}."
+
+msgid "chargeTarget.noValidRunField"
+msgstr "The simulation gives no valid run for this load. Reason: {reason}; field: {field}."
+
+msgid "chargeTarget.noValidRunReason"
+msgstr "The simulation gives no valid run for this load. Reason: {reason}."
+
+msgid "chargeTarget.reachesAt"
+msgstr "The simulation reaches the target at about"
+
+msgid "powderTune.noTemperatureSensitivity"
+msgstr "The strings are at two or more powder temperatures, but the powder has no temperature sensitivity. Give it one to fit the temperature factor."
+
+msgid "powderTune.heldBurnCoefficient"
+msgstr "The strings cannot separate start pressure and chamber volume from the burn coefficient, so only the burn coefficient is fitted and the others keep their start values. Add a measured pressure to fit more."
+
+msgid "photoQuality.tilt"
+msgstr "The target is photographed at a slant of about {n} degrees."
+
+msgid "disciplineRecord.targetsCaption"
+msgstr "The targets and stages of this discipline"
+
+msgid "federationRecord.targetsCaption"
+msgstr "The targets its disciplines are shot on"
+
+msgid "holeDetection.targetsNeedNetworkSet"
+msgstr "The targets need the network: set the scale by hand (step 2)."
+
+msgid "matchRounds.shotsUnstated"
+msgstr "The targets of this discipline state no shot count."
+
+msgid "powderTune.temperatureFactorNeedsTwo"
+msgstr "The temperature factor needs strings at two or more powder temperatures."
+
+msgid "offline.about"
+msgstr "The tools, your own records and pages you opened before work offline."
+
+msgid "lotRows.fractionHelp"
+msgstr "The two extra rows of each charge burn this much faster and slower than the powder record."
+
+msgid "chargeTarget.notMonotone"
+msgstr "The value crosses the target at more than one charge."
+
+msgid "settingsSections.theme"
+msgstr "Theme"
+
+msgid "shellActions.theme.dark"
+msgstr "Theme: dark"
+
+msgid "shellActions.theme.light"
+msgstr "Theme: light"
+
+msgid "shellActions.theme.system"
+msgstr "Theme: system"
+
+msgid "powderDesigner.thermochemistry"
+msgstr "Thermochemistry"
+
+msgid "recordFields.thermochemistry"
+msgstr "Thermochemistry"
+
+msgid "cartridgeDesigner.noOutline"
+msgstr "These dimensions do not form an outline."
+
+msgid "targetEditor.pointsGiveNoScale"
+msgstr "These points give no scale: three lie on one line."
+
+msgid "powderTune.refusedUnresolved"
+msgstr "These strings cannot tell one of the values apart from the burn coefficient. Widen the charge spread, add a measured pressure, or fit the burn coefficient alone."
+
+msgid "powderTune.heldTemperature"
+msgstr "These strings cannot tell the temperature factor from the burn coefficient. It stays at 1 and only the burn coefficient is fitted. Add strings at temperatures further apart."
+
+msgid "preRelease.updatedMessage"
+msgstr "This app was updated in another tab. Reload this tab to keep saving."
+
+msgid "bulletPhoto.unreadable"
+msgstr "This browser cannot read the photograph."
+
+msgid "preRelease.message"
+msgstr "This browser holds data of a pre-release version of the app, which this version does not read. Delete it to save records in this browser again."
+
+msgid "cartridgeDesigner.noDrawingRecord"
+msgstr "This cartridge has no CIP record that draws. The designer still works."
+
+msgid "bulletPhoto.notAnImage"
+msgstr "This file is not an image this browser can read."
+
+msgid "bulletCompare.invalid"
+msgstr "This link is not valid."
+
+msgid "notFound.about"
+msgstr "This page could not be found. Search the records, or open one of these pages."
+
+msgid "pageError.title"
+msgstr "This page could not be shown."
+
+msgid "recordView.needsJavaScript"
+msgstr "This page needs JavaScript."
+
+msgid "holeDetection.targetNotFitEllipses"
+msgstr "This target does not fit the ellipses found."
+
+msgid "cartridgeRecord.group.throat"
+msgstr "Throat and leade"
+
+msgid "cartridgeRecord.meaning.throatDiameter"
+msgstr "throat diameter"
+
+msgid "interiorInput.throatWear"
+msgstr "Throat wear"
+
+msgid "bulletCompare.noneText"
+msgstr "Tick 2 to 4 bullets in the list, then Compare."
+
+msgid "powderDesigner.tickFittedParameter"
+msgstr "Tick at least one fitted parameter."
+
+msgid "powderTune.tight"
+msgstr "tight"
+
+msgid "events.time"
+msgstr "Time (s)"
+
+msgid "disciplines.row.timeLimit"
+msgstr "Time limit"
+
+msgid "caseGroup.timesFired"
+msgstr "Times fired"
+
+msgid "values.tin"
+msgstr "tin"
+
+msgid "bulletCompare.legend"
+msgstr "Tinted: values differ. ▲ largest, ▼ smallest in a row. In brackets: difference to the first bullet."
+
+msgid "bulletDesigner.tip"
+msgstr "Tip"
+
+msgid "bullets.facet.tip"
+msgstr "Tip"
+
+msgid "recordFields.tip"
+msgstr "Tip"
+
+msgid "recordFields.tipAndBase"
+msgstr "Tip and base"
+
+msgid "recordFields.tipLength"
+msgstr "Tip length"
+
+msgid "federationRecord.column.title"
+msgstr "Title"
+
+msgid "barrelLength.to"
+msgstr "To"
+
+msgid "log.to"
+msgstr "To"
+
+msgid "cartridgeRecord.tolerance"
+msgstr "Tolerance"
+
+msgid "cartridgeRecord.toleranceClearance"
+msgstr "Tolerance, clearance"
+
+msgid "bulletCompare.tooMany"
+msgstr "Too many bullets."
+
+msgid "bulletPhoto.tool"
+msgstr "Tool"
+
+msgid "targetEditor.tool"
+msgstr "Tool"
+
+msgid "sections.tools"
+msgstr "Tools"
+
+msgid "events.column.total"
+msgstr "Total"
+
+msgid "events.totalHeading"
+msgstr "Total"
+
+msgid "events.partTotal"
+msgstr "Total {total}"
+
+msgid "targetDesigner.touchCounts"
+msgstr "Touch counts"
+
+msgid "powders.column.rows"
+msgstr "Training rows"
+
+msgid "values.transducer"
+msgstr "transducer"
+
+msgid "disciplines.row.minTriggerWeight"
+msgstr "Trigger weight from"
+
+msgid "caseGroup.trimLength"
+msgstr "Trim length"
+
+msgid "values.triple"
+msgstr "triple"
+
+msgid "bulletPhoto.trySample"
+msgstr "Try a sample"
+
+msgid "holeDetection.trySmallerPhotoAnother"
+msgstr "Try a smaller photo or another browser."
+
+msgid "appError.tryAgain"
+msgstr "Try again"
+
+msgid "powderTune.tryOtherValuesAnyway"
+msgstr "Try the other values anyway"
+
+msgid "page.powdersTune"
+msgstr "Tune a powder"
+
+msgid "powderRecord.tuneFromStrings"
+msgstr "Tune from strings"
+
+msgid "values.tungsten"
+msgstr "tungsten"
+
+msgid "values.tungstenDisulfide"
+msgstr "tungsten disulfide"
+
+msgid "holeDetection.turnLeft90Degrees"
+msgstr "Turn left 90 degrees"
+
+msgid "holeDetection.turnRight90Degrees"
+msgstr "Turn right 90 degrees"
+
+msgid "firearmFields.travel"
+msgstr "Turret travel"
+
+msgid "firearms.column.twist"
+msgstr "Twist"
+
+msgid "interiorInput.twist"
+msgstr "Twist"
+
+msgid "recordFields.twist"
+msgstr "Twist"
+
+msgid "bullet.millerTwist"
+msgstr "Twist for Sg 1.5"
+
+msgid "cartridgeRecord.meaning.twist"
+msgstr "twist, length per turn"
+
+msgid "firearmFields.twist"
+msgstr "Twist, length per turn"
+
+msgid "trajectoryInput.twist"
+msgstr "Twist, length per turn (optional)"
+
+msgid "interiorInput.formAHelp"
+msgstr "Two-stage form; a, m, q and z1 all empty: constant form."
+
+msgid "bullets.column.type"
+msgstr "Type"
+
+msgid "recordFields.type"
+msgstr "Type"
+
+msgid "reportIssue.typeLabel"
+msgstr "Type"
+
+msgid "holeDetection.typed"
+msgstr "typed"
+
+msgid "powderCompare.typedCharge"
+msgstr "Typed charge"
+
+msgid "burnRate.typed"
+msgstr "Typed model parameters"
+
+msgid "confirm.undo"
+msgstr "Undo"
+
+msgid "shortcuts.action.undo"
+msgstr "Undo"
+
+msgid "targetEditor.undoShortcut"
+msgstr "Undo ({shortcut})"
+
+msgid "events.undoOfFailed"
+msgstr "Undo of {name} failed: {reason}"
+
+msgid "firearms.undoFailed"
+msgstr "Undo of {name} failed: {reason}"
+
+msgid "log.undoFailed"
+msgstr "Undo of {name} failed: {reason}"
+
+msgid "powderTune.unfiredAboveLadder"
+msgstr "Unfired {charge} (above the ladder): {velocity}, {level} % interval {lower} to {upper}"
+
+msgid "powderTune.unfiredBelowLadder"
+msgstr "Unfired {charge} (below the ladder): {velocity}, {level} % interval {lower} to {upper}"
+
+msgid "powderTune.unfiredInsideLadder"
+msgstr "Unfired {charge} (inside the ladder): {velocity}, {level} % interval {lower} to {upper}"
+
+msgid "bulletCompare.unit"
+msgstr "Unit"
+
+msgid "fieldTable.column.unit"
+msgstr "Unit"
+
+msgid "powderTune.unit"
+msgstr "Unit"
+
+msgid "sessionSummary.fallbackUnit"
+msgstr "Unit if the file has none"
+
+msgid "sessionSummary.unit"
+msgstr "Unit: {units}"
+
+msgid "settingsSections.units"
+msgstr "Units"
+
+msgid "shellActions.unitsSettings"
+msgstr "Units settings"
+
+msgid "units.name"
+msgstr "Units: {preset}"
+
+msgid "units.nameCustom"
+msgstr "Units: {preset}, custom"
+
+msgid "powderCompare.unknown"
+msgstr "unknown"
+
+msgid "comparePicks.untick"
+msgstr "Untick"
+
+msgid "comparePicks.untickName"
+msgstr "Untick {name}"
+
+msgid "targetEditor.up"
+msgstr "up"
+
+msgid "burnRateCompare.upTo"
+msgstr "Up to {max}"
+
+msgid "units.preset.us"
+msgstr "US customary"
+
+msgid "interiorInput.volume"
+msgstr "Usable case volume"
+
+msgid "targetDesigner.usableAs"
+msgstr "Usable in the shot groups and hit probability tools as {owner} {name}."
+
+msgid "powderDesigner.usableWorkbenchYourDesign"
+msgstr "Usable in the workbench as {name} (your design)."
+
+msgid "powderDesigner.usableWorkbenchNoBurnLaw"
+msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
+
+msgid "bulletCompare.useInWorkbench"
+msgstr "Use in workbench"
+
+msgid "bulletRecord.useInWorkbench"
+msgstr "Use in workbench"
+
+msgid "recordActions.useInWorkbench"
+msgstr "Use in workbench"
+
+msgid "bulletCompare.useInWorkbenchFor"
+msgstr "Use in workbench: {name}"
+
+msgid "powderCompare.usePowderWorkbench"
+msgstr "Use this powder in the workbench"
+
+msgid "powderTune.temperatureSensitivityHelp"
+msgstr "Used above and below the load temperature. Any value above 0 starts the fit, which scales it from the strings."
+
+msgid "interiorInput.bulkDensityHelp"
+msgstr "Used by the load ratio and the case fill. Empty: the powder record."
+
+msgid "interiorInput.caseLengthHelp"
+msgstr "Used by the seating and the cartridge figure. Empty: the CIP sheet."
+
+msgid "interiorInput.bulletLengthHelp"
+msgstr "Used by the stability estimate, the bore resistance of a fitted powder and, for a record without a length, the seating. Empty: the record's length."
+
+msgid "interiorInput.bulletDiameterHelp"
+msgstr "Used by the trajectory, stability and groups. The interior run uses the bore diameter of the Cartridge card."
+
+msgid "powderDesigner.userDesignWorkbenchMarks"
+msgstr "User design: the workbench marks every result computed with it."
+
+msgid "bulletPhoto.value"
+msgstr "Value"
+
+msgid "cartridgeRecord.value"
+msgstr "Value"
+
+msgid "chargeTarget.value"
+msgstr "Value"
+
+msgid "fieldTable.column.value"
+msgstr "Value"
+
+msgid "powderDesigner.value"
+msgstr "Value"
+
+msgid "powderTune.value"
+msgstr "Value"
+
+msgid "targetDesigner.value"
+msgstr "Value"
+
+msgid "targetEditor.value"
+msgstr "Value"
+
+msgid "settingsSections.unitsNote"
+msgstr "Values are stored in SI units; a change only converts the display."
+
+msgid "powderDesigner.valuesCameAbout"
+msgstr "Values came about by"
+
+msgid "bulletPhoto.valuesTable"
+msgstr "Values measured from the photograph"
+
+msgid "powderRecord.valuesMissing"
+msgstr "Values missing: no burn values"
+
+msgid "bulletRecord.valuesMissing"
+msgstr "Values missing: the record only names the bullet"
+
+msgid "recordSources.worked"
+msgstr "Values of kind derived, computed or fitted are worked out by this project from the cited source; the Kind column shows which."
+
+msgid "designer.values"
+msgstr "Values of the design"
+
+msgid "burnRateCompare.valuesTable"
+msgstr "Values table"
+
+msgid "bulletPhoto.valuesWithUncertainty"
+msgstr "Values with standard uncertainty: {values}."
+
+msgid "cartridgeRecord.variant"
+msgstr "Variant"
+
+msgid "cartridgeRecord.variants"
+msgstr "Variants"
+
+msgid "cartridgeRecord.variantsTable"
+msgstr "Variants table"
+
+msgid "units.quantity.velocity"
+msgstr "Velocity"
+
+msgid "sessionSummary.velocity"
+msgstr "Velocity ({unit})"
+
+msgid "sessionSummary.chartDescription"
+msgstr "Velocity of the {count} shots of {name} in {unit} by shot number, mean {mean} as a line, excluded shots left out. The shots table lists every value."
+
+msgid "sessionSummary.velocityTitle"
+msgstr "Velocity per shot"
+
+msgid "sessionSummary.chartTitle"
+msgstr "Velocity per shot, {name}"
+
+msgid "settingsSections.version"
+msgstr "Version"
+
+msgid "interiorInput.vivacity"
+msgstr "Vivacity"
+
+msgid "powderDesigner.vivacity"
+msgstr "Vivacity"
+
+msgid "powderTune.vivacity"
+msgstr "Vivacity"
+
+msgid "recordFields.vivacity"
+msgstr "Vivacity"
+
+msgid "powderDesigner.vivacityMovedFit"
+msgstr "Vivacity (moved by the fit)"
+
+msgid "burnRate.unresolvedDetail"
+msgstr "vivacity {value, decimal} 1/s, plus and minus {factor} times {sigma, decimal}"
+
+msgid "powderTune.vivacityFarSimilarPowders"
+msgstr "Vivacity far from the similar powders"
+
+msgid "interiorInput.covolumeHelp"
+msgstr "Volume per mass of the powder gas that its molecules take up (Noble-Abel gas), in cm³/g."
+
+msgid "targetEditor.compassW"
+msgstr "W"
+
+msgid "disciplines.rule.wadcutter"
+msgstr "wadcutter"
+
+msgid "states.warning"
+msgstr "Warning"
+
+msgid "cases.column.capacity"
+msgstr "Water capacity"
+
+msgid "recordFields.waterCapacity"
+msgstr "Water capacity"
+
+msgid "caseGroup.waterCapacity"
+msgstr "Water capacity to the mouth"
+
+msgid "cases.column.capacityHelp"
+msgstr "Water to the case mouth, as the manufacturer states."
+
+msgid "seatingPreview.measuredCapacity"
+msgstr "Water to the mouth of your fired cases; replaces the record's value."
+
+msgid "values.waxLube"
+msgstr "wax lube"
+
+msgid "powderTune.weakPrior"
+msgstr "Weak prior"
+
+msgid "reportIssue.need"
+msgstr "What do you need?"
+
+msgid "reportIssue.happened"
+msgstr "What happened?"
+
+msgid "homeNews.title"
+msgstr "What's new"
+
+msgid "holeDetection.whereLookRectangleTwo"
+msgstr "Where to look: a rectangle (two opposite corners) or a polygon; none: the target found in the photo. Saved with the group."
+
+msgid "targets.color.white"
+msgstr "white"
+
+msgid "recordSources.wholeRecord"
+msgstr "whole record"
+
+msgid "targetEditor.width"
+msgstr "Width"
+
+msgid "targetDesigner.innerTenDiameterHelp"
+msgstr "Width of the inner ten circle."
+
+msgid "targetDesigner.ringDiameterHelp"
+msgstr "Width of the ring to the outside edge of its line."
+
+msgid "hitProbability.windDirectionSd"
+msgstr "Wind direction uncertainty"
+
+msgid "trajectoryInput.windFrom"
+msgstr "Wind from"
+
+msgid "trajectoryInput.windSpeed"
+msgstr "Wind speed"
+
+msgid "units.quantity.windSpeed"
+msgstr "Wind speed"
+
+msgid "hitProbability.windSd"
+msgstr "Wind speed uncertainty"
+
+msgid "workbenchInputs.firearmMassHelp"
+msgstr "With scope and attachments; used only for free recoil."
+
+msgid "burnRateCompare.noCurve"
+msgstr "Without a curve"
+
+msgid "safety.item.workUp"
+msgstr "Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum."
+
+msgid "reportIssue.area.workbench"
+msgstr "Workbench"
+
+msgid "settingsSections.workbench"
+msgstr "Workbench"
+
+msgid "shellActions.workbenchSettings"
+msgstr "Workbench settings"
+
+msgid "powderTune.workingOutPressureRange"
+msgstr "Working out the pressure range"
+
+msgid "offline.title"
+msgstr "Works offline"
+
+msgid "chargeTarget.applyHelp"
+msgstr "Writes the charge into the charge field"
+
+msgid "reportIssue.type.wrongData"
+msgstr "Wrong data"
+
+msgid "log.year"
+msgstr "Year"
+
+msgid "log.filterYear"
+msgstr "year {year}"
+
+msgid "log.yearOf"
+msgstr "Year {year}"
+
+msgid "logSummary.yearlySummary"
+msgstr "Yearly summary"
+
+msgid "logSummary.printTitle"
+msgstr "Yearly summary of the shooting log, {year}"
+
+msgid "targets.color.yellow"
+msgstr "yellow"
+
+msgid "sessionSummary.yes"
+msgstr "yes"
+
+msgid "values.yes"
+msgstr "yes"
+
+msgid "primers.yes"
+msgstr "Yes"
+
+msgid "targets.yes"
+msgstr "Yes"
+
+msgid "values.yesTitle"
+msgstr "Yes"
+
+msgid "settingsSections.yourData"
+msgstr "Your data"
+
+msgid "log.ownRecord"
+msgstr "Your own record; a club or authority decides whether to accept it."
+
+msgid "pageError.kept"
+msgstr "Your saved records stay in this browser. Reload the page; if the error comes back, report an issue with the message below."
+
+msgid "powderRecord.z1"
+msgstr "z1 {z}"
+
+msgid "firearmFields.zeroHumidity"
+msgstr "Zero humidity"
+
+msgid "trajectoryInput.zeroHumidity"
+msgstr "Zero humidity"
+
+msgid "firearmFields.zeroPressure"
+msgstr "Zero pressure"
+
+msgid "trajectoryInput.zeroPressure"
+msgstr "Zero pressure"
+
+msgid "firearmFields.zeroRange"
+msgstr "Zero range"
+
+msgid "trajectoryInput.zeroRange"
+msgstr "Zero range"
+
+msgid "targetEditor.zeroTarget"
+msgstr "Zero target"
+
+msgid "firearmFields.zeroTemperature"
+msgstr "Zero temperature"
+
+msgid "trajectoryInput.zeroTemperature"
+msgstr "Zero temperature"

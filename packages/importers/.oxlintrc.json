@@ -1,0 +1,48 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../oxlint.logic.json"],
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@rangefoundry/schema",
+                "allowTypeImports": true,
+                "message": "importers-schema-for-types-only: packages/importers uses @rangefoundry/schema for types only."
+              },
+              {
+                "name": "@rangefoundry/statistics",
+                "allowTypeImports": true,
+                "message": "importers-statistics-for-types-only: packages/importers takes the Diagnostic type of @rangefoundry/statistics, no code."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@*/*",
+                  "@*/*/**",
+                  "!@rangefoundry/schema",
+                  "!@rangefoundry/statistics",
+                  "!@rangefoundry/units"
+                ],
+                "message": "importers-imports-schema-and-units: packages/importers has no I/O and imports nothing but @rangefoundry/schema, @rangefoundry/units, the Diagnostic type of @rangefoundry/statistics and its own files."
+              },
+              {
+                "regex": "^[^.@]",
+                "message": "importers-imports-schema-and-units: packages/importers has no I/O and imports nothing but @rangefoundry/schema, @rangefoundry/units, the Diagnostic type of @rangefoundry/statistics and its own files."
+              },
+              {
+                "regex": "^(\\.\\./)+[^.]",
+                "message": "importers-imports-schema-and-units: packages/importers has no I/O and imports nothing but @rangefoundry/schema, @rangefoundry/units, the Diagnostic type of @rangefoundry/statistics and its own files."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

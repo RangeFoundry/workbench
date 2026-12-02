@@ -1,0 +1,109 @@
+{
+  "id": "bds-3311",
+  "federation": "bds",
+  "name": "100 m Zeit. DSG Selbstlader off./geschl.Vis.",
+  "number": "3311",
+  "section": "Anhang 1",
+  "page": "Seite Z-23, PDF p. 24",
+  "distance": {
+    "value": 100000,
+    "raw": "100 m",
+    "unit": "m"
+  },
+  "category": "service-rifle",
+  "caliberClasses": {
+    "ids": [
+      "rifle-25",
+      "rifle-6-5",
+      "rifle-270",
+      "rifle-7mm",
+      "rifle-30",
+      "rifle-30-carbine",
+      "rifle-8mm"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["prone"],
+    "supports": ["freehand", "sling"],
+    "sights": ["original", "open", "aperture"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed"]
+    },
+    "sighters": "unlimited",
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 40
+        },
+        "covers": "series"
+      },
+      {
+        "duration": {
+          "value": 30
+        },
+        "covers": "series"
+      },
+      {
+        "duration": {
+          "value": 20
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-23, PDF p. 24",
+        "fields": ["name", "number", "federation", "section", "page", "distance"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 3.02, Seite L-21, PDF p. 21",
+        "fields": ["number", "distance", "category", "caliberClasses"],
+        "note": "The table further limits the calibre to an original version of the rifle type. The handbook marks the discipline optional (O) (L 1.23)."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 3.02, Seite L-21, PDF p. 21",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.minTriggerWeight"
+        ],
+        "note": "The row sits in the long gun part of the handbook."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.06, Seite L-79, PDF p. 79",
+        "fields": ["rules.sights"],
+        "note": "A closed sight (aperture rear sight) is recorded as aperture; the handbook keeps it apart from a diopter, which is not allowed with a closed sight."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 15.01, Seite L-86, PDF p. 86",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded centerfire ammunition is allowed if the case matches factory dimensions and the law is met; lead and jacketed bullets of any shape, tracer and hard core excluded."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 3.04, L 3.06, Seite L-23, PDF p. 23",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "Two series each at 40, 30 and 20 seconds (half the program below Landesmeisterschaft). Sighters have their own 5 minutes."
+      }
+    ]
+  }
+}

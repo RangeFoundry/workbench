@@ -1,0 +1,119 @@
+/* What the app sets beyond the theme of @rangefoundry/ui; `html` outranks the variables MantineProvider writes after the head */
+html:root {
+  --mantine-font-family: var(--font-ui), system-ui, sans-serif;
+  --mantine-font-family-headings: var(--font-ui), system-ui, sans-serif;
+}
+
+/* filled controls of the dark scheme at Mantine's shade 8 with white text (primaryShade 8), not the tokens' dark accent; print keeps the light one */
+@media screen {
+  html:root[data-mantine-color-scheme="dark"] {
+    --mantine-color-blue-filled: var(--mantine-color-blue-8);
+    --mantine-color-blue-filled-hover: var(--mantine-color-blue-9);
+    --mantine-color-red-filled: var(--mantine-color-red-8);
+    --mantine-color-red-filled-hover: var(--mantine-color-red-9);
+    --mantine-primary-color-contrast: var(--mantine-color-white);
+  }
+}
+
+/* the shell has no frame padding: the page container pads the page */
+.page-shell .mantine-AppShell-main {
+  --app-shell-padding: 0rem;
+}
+
+/* the page container is the shell's main: window-high from 62em on a framed route, unpadded in print */
+@media screen and (width >= 62em) {
+  .page-shell[data-frame] #main {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+    padding-bottom: var(--space-xs);
+  }
+}
+
+/* the workbench below 48em with the readout bar: the page fills the window and the inputs scroll on their own above the bar, so the bar covers no control at any scroll position (WCAG 2.5.8) */
+@media screen and (width < 48em) {
+  .page-shell #main:has(.workbench > .workspace-bar) {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+  }
+
+  .page-shell #main:has(.workbench > .workspace-bar) :is(.workspace, .workspace-tabs) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* positioned: the hidden texts placed absolutely inside them would otherwise lengthen the page, which scrolled the page bar away */
+  .page-shell #main:has(.workbench > .workspace-bar) :is(.workspace-inputs, .workspace-results) {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .page-shell #main:has(.workbench > .workspace-bar) .workspace-bar {
+    position: static;
+  }
+}
+
+/* the bar is out of the flow from 75em: an unframed page starts one step below the top bar's rule; a Database page starts with its tab strip at the rule */
+@media screen and (width >= 75em) {
+  .page-shell:not([data-frame]) #main::before {
+    display: block;
+    margin-bottom: var(--space-xs);
+    content: "";
+  }
+
+  .page-shell:not([data-frame]) #main:has(> .library-tabs)::before {
+    display: none;
+  }
+}
+
+@media print {
+  #main {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* as .page-main in globals.css: a window-high main printed an empty second page after a one-page record */
+  .page-shell .mantine-AppShell-main {
+    min-height: 0;
+  }
+}
+
+/* the navigation's lists per section, and its rows as 44 px targets as .drawer-nav in globals.css gives them (WCAG 2.5.5) */
+.nav-section {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav :is(.mantine-NavLink-root, .ui-nav-item) {
+  min-height: 44px;
+}
+
+/* Search and Settings open dialogs: buttons in the page links' look */
+button.ui-nav-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+/* from 75em the sidebar keeps the section titles for screen readers only; a media query, not a class set after hydration, which moved the links below them */
+@media (width >= 75em) {
+  .nav-section-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

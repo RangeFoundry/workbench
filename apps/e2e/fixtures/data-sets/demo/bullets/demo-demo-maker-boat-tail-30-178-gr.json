@@ -1,0 +1,22 @@
+{
+  "id": "demo-demo-maker-boat-tail-30-178-gr",
+  "manufacturer": "demo-maker",
+  "name": "Boat Tail .30 178 gr",
+  "caliber": ".308",
+  "diameter": { "value": 7.82 },
+  "mass": { "value": 11.534 },
+  "length": { "value": 34.5 },
+  "base": { "type": "boat-tail", "diameter": { "value": 6.1 }, "length": { "value": 4.2 } },
+  "ballisticCoefficients": [{ "dragModel": "G1", "value": 0.535 }],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "demo-source",
+        "retrieved": "2026-11-23",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

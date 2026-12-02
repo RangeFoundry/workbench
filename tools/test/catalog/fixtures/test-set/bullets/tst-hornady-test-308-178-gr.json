@@ -1,0 +1,22 @@
+{
+  "id": "tst-hornady-test-308-178-gr",
+  "manufacturer": "hornady",
+  "name": "Test .308 178 gr",
+  "caliber": ".308",
+  "diameter": { "value": 7.82 },
+  "mass": { "value": 11.534 },
+  "length": { "value": 34.5 },
+  "base": { "type": "boat-tail", "diameter": { "value": 6.1 }, "length": { "value": 4.2 } },
+  "ballisticCoefficients": [{ "dragModel": "G1", "value": 0.535 }],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "test-set-source",
+        "retrieved": "2026-11-23",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

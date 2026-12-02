@@ -1,0 +1,28 @@
+{
+  "id": "bdmp-standard-semi-automatic-pistol-production-bdmp-1500",
+  "discipline": "bdmp-standard-semi-automatic-pistol-production",
+  "face": "bdmp-1500",
+  "event": "bdmp-standard-semi-automatic-pistol-production",
+  "shotCount": 48,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.11, Teil B, Seite 46 von 70, PDF p. 46",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.3, Teil C, Seite 44 von 142, PDF p. 44",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.9.4, Teil C, Seite 70 von 142, PDF p. 70",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "The 48-shot course of C.8.2 (Teil C, PDF p. 43): 3, 7, 15 and 25 m or yd. The longest distance is 25 m or yd (C.8.1, Teil C, PDF p. 41)."
+  }
+}

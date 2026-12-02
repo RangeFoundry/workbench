@@ -1,0 +1,100 @@
+{
+  "id": "dsb-laufende-scheibe-50m",
+  "federation": "dsb",
+  "name": "Laufende Scheibe 50 m",
+  "number": "4.20",
+  "section": "0.21",
+  "page": "Teil 0 Seite 84, PDF p. 102",
+  "distance": {
+    "value": 50000,
+    "raw": "50 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": ["rimfire-22"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["single-shot"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open", "optical"],
+    "minTriggerWeight": {
+      "value": 500
+    },
+    "maxFirearmMass": {
+      "value": 5500
+    },
+    "sighters": 4,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 5
+        },
+        "covers": "shot"
+      },
+      {
+        "duration": {
+          "value": 2.5
+        },
+        "covers": "shot"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 84, PDF p. 102 (row 4.20)",
+        "fields": [
+          "name",
+          "number",
+          "federation",
+          "section",
+          "page",
+          "distance",
+          "category",
+          "caliberClasses"
+        ]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 84, PDF p. 102 (row 4.20)",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.sights",
+          "rules.timeLimits"
+        ],
+        "note": "Open sights, telescopic sight allowed. The equipment table lists any sight."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "4.1.1, Teil 4 Seite 1, PDF p. 239",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "equipment table (row 4.20), Teil 4 Seite 8, PDF p. 246",
+        "fields": ["rules.maxFirearmMass", "rules.minTriggerWeight"],
+        "note": "Mass includes the telescopic sight."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "4.3.1.1, Teil 4 Seite 3, PDF p. 241; 4.4.3.1, Teil 4 Seite 4, PDF p. 242",
+        "fields": ["rules.sighters"],
+        "note": "Four sighters (two from each side) before the slow runs and again before the fast runs."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "4.3.1, Teil 4 Seite 2, PDF p. 240",
+        "fields": ["rules.timeLimits"],
+        "note": "Time per shot, in program order: slow run 5 s, fast run 2.5 s."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "308-win-wikipedia",
+  "origin": "catalogue",
+  "cartridge": "catalogue:308-win",
+  "waterCapacity": {
+    "value": 3.629,
+    "raw": "56 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "wikipedia-308-winchester",
+        "retrieved": "2026-11-22",
+        "note": "Infobox, Case capacity: 56 gr H2O (3.6 cm3)."
+      }
+    ]
+  }
+}

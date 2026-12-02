@@ -1,0 +1,37 @@
+{
+  "id": "bdmp-kk-pist-rev-issf-25m-rapid-fire-pistol",
+  "discipline": "bdmp-kk-pist-rev",
+  "face": "issf-25m-rapid-fire-pistol",
+  "event": "bdmp-kk-pist-rev-kleinkaliber-kurzwaffe-duell",
+  "stage": "Duell",
+  "shotCount": 12,
+  "seriesShots": 6,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.1.1, Teil B, Seite 10 von 70, PDF p. 10",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.16.10, Teil C, Seite 114 von 142, PDF p. 114",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.16.9, Teil C, Seite 113 von 142, PDF p. 113",
+        "fields": ["shotCount"],
+        "note": "Two series of three pairs of shots."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.16.9, Teil C, Seite 113 bis 114 von 142, PDF pp. 113 to 114",
+        "fields": ["seriesShots"],
+        "note": "Each series is three pairs of shots, each pair in a 3 s window."
+      }
+    ],
+    "note": "B.11.1.1 prints a ring spacing of 5 cm."
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "id": "dsu-k-24-lv",
+  "federation": "dsu",
+  "name": "Kurzwaffe Leuchtpunkt 24",
+  "number": "K 24 LV",
+  "section": "Kapitel 2, Kurzwaffenübungen, K 24 LV",
+  "page": "Seite 18, PDF p. 50",
+  "distance": {
+    "value": 25000,
+    "raw": "25 Meter",
+    "unit": "m"
+  },
+  "caliberClasses": {
+    "ids": [
+      "rimfire-17",
+      "rimfire-22",
+      "pistol-7-65",
+      "rifle-30-carbine",
+      "revolver-32",
+      "pistol-9mm",
+      "revolver-357-38",
+      "pistol-9x18",
+      "pistol-40-10mm",
+      "revolver-41",
+      "revolver-44",
+      "pistol-45",
+      "revolver-45-colt"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["semi-automatic", "revolver"],
+    "positions": ["prone", "kneeling", "standing"],
+    "supports": ["freehand", "rest"],
+    "sights": ["reflex"],
+    "maxMagnification": {
+      "value": 1
+    },
+    "maxBarrelLength": {
+      "value": 212.7,
+      "raw": "8 3/8 in"
+    },
+    "ammunition": {
+      "handloads": true
+    },
+    "seriesShots": 5
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Seite 18, PDF p. 50",
+        "fields": ["federation", "section", "page", "distance", "caliberClasses"],
+        "note": "The book allows every calibre of the handgun calibre table. Only calibres with a caliber class record are listed, so the calibres above .44 Magnum and .45 ACP (no class) are absent."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Kalibereinteilung, Seite 6 (PDF p. 38)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Inhaltsverzeichnis Kurzwaffen, Seite 2 (PDF p. 34)",
+        "fields": ["number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Kurzbezeichnungen Kurzwaffen, Seite 1 (PDF p. 225)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Seite 18, PDF p. 50",
+        "fields": ["rules.firearm", "rules.positions", "rules.seriesShots"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Waffen und Ausrüstung, Seite 5 (PDF p. 37)",
+        "fields": ["rules.actions", "rules.sights"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Seite 18, PDF p. 50",
+        "fields": ["rules.supports"],
+        "note": "Prone: the grip or the hands may rest on the ground."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Schießstellungen, Seite 4 (PDF p. 36)",
+        "fields": ["rules.supports"],
+        "note": "Prone: the grip or the hands may rest on the ground."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Waffen und Ausrüstung, Seite 5 (PDF p. 37)",
+        "fields": ["rules.maxMagnification"],
+        "note": "Dot sight without magnification."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Waffen und Ausrüstung, Seite 5 (PDF p. 37)",
+        "fields": ["rules.maxBarrelLength"],
+        "note": "Rule for all short guns of the federation except the single-loading long-distance pistol; the minimum is 3 in (7.62 cm)."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Waffen und Ausrüstung, Seite 5 (PDF p. 37)",
+        "fields": ["rules.ammunition"],
+        "note": "Factory and reloaded cartridges are allowed; reloads must match the performance of the calibre."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 2, Kalibereinteilung, Seite 6 (PDF p. 38)",
+        "fields": ["rules.ammunition"],
+        "note": "Factory and reloaded cartridges are allowed; reloads must match the performance of the calibre."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "shipped": ["demo"],
+  "removed": [
+    {
+      "id": "gone",
+      "idPrefix": "gone",
+      "title": "Removed demo data set",
+      "request": "https://example.org/catalog/issues/2",
+      "date": "2026-11-30"
+    }
+  ]
+}

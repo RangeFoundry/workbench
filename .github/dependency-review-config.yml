@@ -1,0 +1,34 @@
+# License policy. Read by the `dependency-review` step of ci.yml (a pull request that adds a package
+# under another license fails) and by tools/src/licences.ts (the production dependencies of the images).
+# Review of a license outside the list: a person adds the package to allow-dependencies-licenses with
+# the reason on its line. The review step matches the package by name, any version.
+allow-licenses:
+  - MIT
+  - MIT-0
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - ISC
+  - 0BSD
+  - CC0-1.0
+  - Unlicense
+  - BlueOak-1.0.0
+  - Python-2.0
+  # weak copyleft, no GPL or AGPL: axe-core and lightningcss (MPL-2.0), sharp's libvips (LGPL-3.0-or-later)
+  - MPL-2.0
+  - LGPL-2.1-or-later
+  - LGPL-3.0-or-later
+allow-dependencies-licenses:
+  - pkg:npm/caniuse-lite # CC-BY-4.0, a browser-support data table without code
+  - pkg:npm/@fontsource-variable/inter # OFL-1.1, the font files of the interface's typeface
+  # the dependency graph reads these as AND or with an extra license; their package.json says otherwise
+  - pkg:npm/json-schema # (AFL-2.1 OR BSD-3-Clause), read as AND
+  - pkg:npm/path-is-inside # (WTFPL OR MIT), read as AND
+  - pkg:npm/unicode-match-property-value-ecmascript # MIT, read with LicenseRef-scancode-unicode
+  - pkg:npm/uri-js # BSD-2-Clause, read with BSD-2-Clause-Views
+  # the Python training project (training/hole-model): permissive licenses outside the list above
+  - pkg:pypi/torch # BSD-3-Clause, with its bundled code under Apache-2.0 (and LLVM-exception), BSD-2-Clause, BSL-1.0, ISC, MIT and Zlib
+  - pkg:pypi/numpy # BSD-3-Clause, with its bundled code under 0BSD, MIT, Zlib and CC0-1.0
+  - pkg:pypi/pillow # MIT-CMU, a permissive HPND variant
+  - pkg:pypi/typing-extensions # PSF-2.0, read as Python-2.0.1
+  - pkg:pypi/protobuf # BSD-3-Clause with a note on generated code, read with LicenseRef-scancode-protobuf

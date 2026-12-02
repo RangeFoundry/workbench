@@ -1,0 +1,63 @@
+{
+  "id": "dsb-perkussionsgewehr-50m-auflage",
+  "federation": "dsb",
+  "name": "Perkussionsgewehr 50 m - Auflage",
+  "number": "7.11",
+  "section": "0.21",
+  "page": "Teil 0 Seite 88, PDF p. 106",
+  "distance": {
+    "value": 50000,
+    "raw": "50 m",
+    "unit": "m"
+  },
+  "category": "muzzle-loader",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["single-shot"],
+    "positions": ["standing"],
+    "supports": ["rest"],
+    "sights": ["aperture"],
+    "ammunition": {
+      "bulletTypes": ["lead"]
+    },
+    "sighters": "unlimited"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 88, PDF p. 106",
+        "fields": ["name", "number", "federation", "section", "page", "distance"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Teil 7 Seite 1, PDF p. 339 (title: Regeln für das Schießen mit Vorderladerwaffen)",
+        "fields": ["category"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 88, PDF p. 106 (row 7.11)",
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.sights"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "9.7.6, Teil 9 Seite 5, PDF p. 415",
+        "fields": ["rules.supports"],
+        "note": "Rifle rests on a support. Standing for all classes; sitting on a stool only from senior class III. The 40 min of Teil 7 and the 55 min of the Teil 9 table differ, so no time is set."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "7.2.1.2, Teil 7 Seite 2, PDF p. 340",
+        "fields": ["rules.ammunition"],
+        "note": "Lead bullets in the ball disciplines."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "7.7.1, Teil 7 Seite 6, PDF p. 344",
+        "fields": ["rules.sighters"],
+        "note": "Unlimited sighters in the 10 min preparation time."
+      }
+    ]
+  }
+}

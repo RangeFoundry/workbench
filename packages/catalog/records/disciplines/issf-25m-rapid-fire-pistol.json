@@ -1,0 +1,110 @@
+{
+  "id": "issf-25m-rapid-fire-pistol",
+  "federation": "issf",
+  "name": "25m Rapid-Fire Pistol",
+  "section": "8.7.6.3",
+  "page": "p. 363 (PDF p. 363)",
+  "distance": {
+    "value": 25000,
+    "raw": "25m",
+    "unit": "m"
+  },
+  "category": "pistol",
+  "caliberClasses": {
+    "ids": ["rimfire-22"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "maxBarrelLength": {
+      "value": 153
+    },
+    "maxFirearmMass": {
+      "value": 1400
+    },
+    "ammunition": {
+      "minBulletMass": {
+        "value": 2.53
+      },
+      "bulletTypes": ["lead"]
+    },
+    "sighters": 5,
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 8
+        },
+        "covers": "series"
+      },
+      {
+        "duration": {
+          "value": 6
+        },
+        "covers": "series"
+      },
+      {
+        "duration": {
+          "value": 4
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 3.3.1, p. 39 (PDF p. 39)",
+        "fields": ["name", "federation", "distance", "category"]
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 8.7.6.3, p. 363 (PDF p. 363)",
+        "fields": ["section", "page"]
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rules 8.4.3.2 and 8.4.4, p. 358 (PDF p. 358)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 8.1.1, p. 351 (PDF p. 351)",
+        "fields": ["rules.firearm"],
+        "note": "Stated for the pistol section as a whole."
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 8.4.1.2, p. 352 (PDF p. 352); rule 8.7.1, p. 360 (PDF p. 360)",
+        "fields": ["rules.positions", "rules.supports", "rules.sights"],
+        "note": "Standing free, one hand, open sights only."
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 8.12, p. 375 (PDF p. 375)",
+        "fields": ["rules.minTriggerWeight", "rules.maxBarrelLength", "rules.maxFirearmMass"],
+        "note": "One row of the specification table serves the rimfire and the centre fire 25 m pistol."
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 8.4.4, p. 358 (PDF p. 358)",
+        "fields": ["rules.ammunition"],
+        "note": "Bullets of lead or similar soft material; minimum bullet mass for this event."
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 8.7.6.3, p. 363 (PDF p. 363)",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "One sighting series of five shots before each of the two stages. Per stage two series each in 8, 6 and 4 seconds."
+      }
+    ]
+  }
+}

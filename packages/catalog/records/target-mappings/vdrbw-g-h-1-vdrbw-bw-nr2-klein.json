@@ -1,0 +1,18 @@
+{
+  "id": "vdrbw-g-h-1-vdrbw-bw-nr2-klein",
+  "discipline": "vdrbw-g-h-1",
+  "face": "vdrbw-bw-nr2-klein",
+  "event": "vdrbw-g-h-1-halbautomatisches-gewehr",
+  "shotCount": 60,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.5.9, Seite 66, PDF p. 66; Scheibe 10.1, Seite 96, PDF p. 96",
+        "fields": ["discipline", "face", "event", "shotCount"],
+        "note": "30 Präzision and 30 Zeitserie record shots, or 15 and 15 at championships or on need (9.5.9)."
+      }
+    ]
+  }
+}

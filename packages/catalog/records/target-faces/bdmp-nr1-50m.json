@@ -1,0 +1,129 @@
+{
+  "id": "bdmp-nr1-50m",
+  "name": "BDMP-Scheibe Nr. 1, reduziert für 50 m",
+  "federation": "bdmp",
+  "rings": [
+    {
+      "value": 1,
+      "diameter": {
+        "value": 170
+      }
+    },
+    {
+      "value": 2,
+      "diameter": {
+        "value": 153
+      }
+    },
+    {
+      "value": 3,
+      "diameter": {
+        "value": 136
+      }
+    },
+    {
+      "value": 4,
+      "diameter": {
+        "value": 119
+      }
+    },
+    {
+      "value": 5,
+      "diameter": {
+        "value": 102
+      }
+    },
+    {
+      "value": 6,
+      "diameter": {
+        "value": 85
+      }
+    },
+    {
+      "value": 7,
+      "diameter": {
+        "value": 68
+      }
+    },
+    {
+      "value": 8,
+      "diameter": {
+        "value": 51
+      }
+    },
+    {
+      "value": 9,
+      "diameter": {
+        "value": 34
+      }
+    },
+    {
+      "value": 10,
+      "diameter": {
+        "value": 17
+      }
+    }
+  ],
+  "innerTen": {
+    "diameter": {
+      "value": 8.5
+    }
+  },
+  "blackDiameter": {
+    "value": 102
+  },
+  "events": [
+    {
+      "id": "30-m1-carbine-50-m",
+      "name": ".30 M1 Carbine 50 m",
+      "distance": {
+        "value": 50000,
+        "raw": "50 m"
+      },
+      "section": "B.11.2 and D.10.7, D.10.8 (Teil B, PDF p. 14; Teil D, PDF p. 42)",
+      "scoring": "touch"
+    },
+    {
+      "id": "vdrbw-g-30-m1-halbautomatisches-gewehr-50-m",
+      "name": "VdRBw G-.30 M1 Halbautomatisches Gewehr 50 m",
+      "distance": {
+        "value": 50000,
+        "raw": "50 m"
+      },
+      "federation": "vdrbw",
+      "section": "9.8.4 and 9.8.15 (PDF pp. 72, 73)",
+      "scoring": "touch"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter"],
+        "page": "B.11.2, BDMP-Scheibe Nr. 1, reduziert für 50m (Register 7 Teil B, 14 von 70, PDF p. 14)"
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "fields": ["events.name", "events.distance", "events.section"],
+        "page": "D.10.7, D.10.8 (Teil D, PDF p. 42)"
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "9.8.4, 9.8.15 (Seite 72, 73); 10.5 (Seite 100)",
+        "note": "VdRBw 10.5 (Seite 100) prints a ten of 1.7 cm, a ring spacing of 0.825 cm (16.5 mm steps, 165.5 mm outside) and an outer circle of 16.65 cm, which differ from the 17 mm steps and 170 mm outside here and from each other. VdRBw 9.8.15 names the BDMP face reduced to 50 %, so the record keeps the BDMP rings."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "Nr. 519 (Seite 24, PDF p. 24)",
+        "fields": ["events.scoring"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-6",
+        "page": "A.3.21.1.3, Teil A, Seite 14 von 32, PDF p. 14",
+        "fields": ["events.scoring"]
+      }
+    ]
+  }
+}

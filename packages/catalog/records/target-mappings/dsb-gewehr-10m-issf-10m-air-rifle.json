@@ -1,0 +1,16 @@
+{
+  "id": "dsb-gewehr-10m-issf-10m-air-rifle",
+  "discipline": "dsb-gewehr-10m",
+  "face": "issf-10m-air-rifle",
+  "event": "dsb-gewehr-10-m",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 1, Teil 0 Seite 63, PDF p. 81",
+        "fields": ["discipline", "face", "event"]
+      }
+    ]
+  }
+}

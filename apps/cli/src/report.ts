@@ -1,0 +1,235 @@
+import { barrelClasses } from './metrics.ts'
+import type { Change, CompareResult, FitResult, Metrics, VerifyResult } from './result.ts'
+
+/** A fraction as percent with one decimal, `-` for none. */
+const pct = (x: number | null | undefined) => (x == null ? '-' : (100 * x).toFixed(1))
+/** A change in percentage points with its sign, `-` for none. */
+const signed = (x: number | null | undefined) =>
+  x == null ? '-' : `${x > 0 ? '+' : ''}${(100 * x).toFixed(2)}`
+
+/** The half width and training rows of each barrel class that has one. */
+const widthsLine = (interval: VerifyResult['interval']) =>
+  barrelClasses
+    .flatMap((c) => {
+      const w = interval.byBarrel?.[c]
+      return w
+        ? [
+            `${c} ${pct(w.halfWidth)} % (${w.trainingRows} ${w.trainingRows === 1 ? 'row' : 'rows'})`,
+          ]
+        : []
+    })
+    .join(', ') || 'none'
+
+/** Left-aligned first column, right-aligned others, two spaces apart. */
+function table(head: string[], body: string[][]): string {
+  const all = [head, ...body]
+  const widths = head.map((_, i) => Math.max(...all.map((r) => (r[i] ?? '').length)))
+  return all
+    .map((r) =>
+      r.map((c, i) => (i === 0 ? c.padEnd(widths[i] ?? 0) : c.padStart(widths[i] ?? 0))).join('  '),
+    )
+    .join('\n')
+}
+
+const rowsOf = (name: string, m: Metrics) => [
+  name,
+  `${m.rows.used}/${m.rows.inSplit}`,
+  pct(m.velocity?.median),
+  pct(m.velocity?.p90),
+  pct(m.pressure?.median),
+  pct(m.pressure?.p90),
+  pct(m.interval?.coverage),
+]
+
+const metricHead = ['group', 'used', 'v med %', 'v P90 %', 'p med %', 'p P90 %', 'cover %']
+
+/** The line of the published load files a run read, none for CSV rows. */
+function publishedLines(p: VerifyResult['published']) {
+  if (!p) return []
+  const skipped = Object.entries(p.skipped).map(([k, n]) => `${k} ${n}`)
+  return [
+    `published loads: ${p.files} files, ${p.rows} rows${skipped.length > 0 ? `; skipped: ${skipped.join(', ')}` : ''}`,
+  ]
+}
+
+/** The line that marks a screen of `--fit`, with the version of the build that evaluated it, none for a run that fitted. */
+function screenLines(name: string, s: VerifyResult['screen']) {
+  if (!s) return []
+  return [
+    `${name}screen: the values of a saved fit, not fitted in this run; evaluated at version ${s.version}`,
+  ]
+}
+
+/** A standard error in percent with two decimals. */
+const se = (x: number) => (100 * x).toFixed(2)
+
+/** The lines of `--folds`: the rule, one line per fold and each quantity over all folds with its standard error; none without it. */
+function foldLines(f: VerifyResult['folds']) {
+  if (!f) return []
+  const pooled = (['velocity', 'pressure'] as const).flatMap((q) => {
+    const a = f.aggregate[q]
+    if (!a) return []
+    return [
+      `all folds ${q}: median ${pct(a.median.value)} % (se ${se(a.median.standardError)}), P90 ${pct(a.p90.value)} % (se ${se(a.p90.standardError)}) over ${a.rows} rows of ${a.cartridges} cartridges`,
+    ]
+  })
+  return [
+    `folds: ${f.count} over the ${f.cartridges} cartridges of the training and validation splits, salt ${f.salt}; each scored by a fit on the others`,
+    table(
+      metricHead.map((h, i) => (i === 0 ? 'fold: cartridges' : h)),
+      f.each.map((e) => rowsOf(`${e.fold}: ${e.cartridges.length}`, e.overall)),
+    ),
+    ...pooled,
+  ]
+}
+
+/** `verify` as text: the version, the screen line, the interval and one line per group. */
+export function verifyTable(r: VerifyResult): string {
+  const groups = [
+    rowsOf('all', r.overall),
+    ...(r.estimatedCapacity ? [rowsOf('estimated capacity', r.estimatedCapacity)] : []),
+    ...Object.entries(r.byFamily).map(([k, m]) => rowsOf(`family ${k}`, m)),
+    ...Object.entries(r.byPowder).map(([k, m]) => rowsOf(`powder ${k}`, m)),
+    ...Object.entries(r.grouped?.groups ?? {}).map(([k, m]) => rowsOf(`${r.grouped?.by} ${k}`, m)),
+    ...(r.notInFittedSet
+      ? [
+          rowsOf(
+            `powder not in the fitted set: no data (${r.notInFittedSet.powders} powders without a value)`,
+            r.notInFittedSet,
+          ),
+        ]
+      : []),
+  ]
+  const reasons = Object.entries(r.overall.rows.notUsed).map(([k, n]) => `${k} ${n}`)
+  const bases = Object.entries(r.overall.pressureByBasis).map(
+    ([k, p]) => `${k} ${pct(p.median)} / ${pct(p.p90)} % (${p.rows} rows)`,
+  )
+  return [
+    `model ${r.model}  version ${r.modelVersion}`,
+    ...screenLines('', r.screen),
+    ...publishedLines(r.published),
+    `split ${r.split}  salt ${r.splitSalt}  interval half width ${r.folds ? 'of the class of each row in its fold' : `${widthsLine(r.interval)} of ${r.interval.trainingRows} training rows`}`,
+    table(metricHead, groups),
+    ...(reasons.length > 0 ? [`not used: ${reasons.join(', ')}`] : []),
+    ...(bases.length > 0 ? [`pressure by basis, median / P90: ${bases.join(', ')}`] : []),
+    ...foldLines(r.folds),
+  ].join('\n')
+}
+
+const changeRow = (name: string, c: Change) => [
+  name,
+  `${c.usedRows > 0 ? '+' : ''}${c.usedRows}`,
+  signed(c.velocityMedian),
+  signed(c.velocityP90),
+  signed(c.pressureMedian),
+  signed(c.pressureP90),
+  signed(c.intervalCoverage),
+]
+
+/** The line of each quantity of the paired change, none without it. */
+function pairedLines(p: CompareResult['paired']) {
+  if (!p) return []
+  return (['velocity', 'pressure'] as const).flatMap((q) => {
+    const c = p[q]
+    if (!c) return []
+    return [
+      `paired ${q}: median ${signed(c.median.change)} (se ${(100 * c.median.standardError).toFixed(2)}), P90 ${signed(c.p90.change)} (se ${(100 * c.p90.standardError).toFixed(2)}) over ${c.rows} rows of ${c.cartridges} cartridges`,
+    ]
+  })
+}
+
+/** `compare` as text: both versions with their screen lines, the change per group and the paired change, in percentage points. */
+export function compareTable(r: CompareResult): string {
+  const groups = [
+    changeRow('all', r.change.overall),
+    ...Object.entries(r.change.byFamily).map(([k, c]) => changeRow(`family ${k}`, c)),
+    ...Object.entries(r.change.grouped ?? {}).map(([k, c]) =>
+      changeRow(`${r.candidate.grouped?.by} ${k}`, c),
+    ),
+    ...(r.change.estimatedCapacity
+      ? [changeRow('estimated capacity', r.change.estimatedCapacity)]
+      : []),
+  ]
+  return [
+    `baseline ${r.baseline.model}  version ${r.baseline.modelVersion}`,
+    ...screenLines('baseline ', r.baseline.screen),
+    `candidate ${r.candidate.model}  version ${r.candidate.modelVersion}`,
+    ...screenLines('candidate ', r.candidate.screen),
+    ...publishedLines(r.published),
+    `split ${r.split}  salt ${r.splitSalt}  change = candidate minus baseline, percentage points`,
+    table(
+      metricHead.map((h, i) => (i === 1 ? 'used' : h)),
+      groups,
+    ),
+    ...pairedLines(r.paired),
+  ].join('\n')
+}
+
+/** The lines of the pressure rows of a fit, a head line and one per key, none without them. */
+function pressureLines(p: FitResult['pressure']) {
+  if (!p) return []
+  return [
+    `pressure: sigma ${p.sigma}, one factor per ${p.by}`,
+    ...Object.entries(p.factors).map(
+      ([k, f]) => `  ${k} factor ${f.factor.toFixed(3)} (${f.rows} rows)`,
+    ),
+  ]
+}
+
+/** One center of `--energy family`. */
+const center = (name: string, c: { impetus: number; sigma: number; powders: number }) =>
+  `  ${name} impetus ${Math.round(c.impetus)} J/kg sigma ${c.sigma.toFixed(3)} (${c.powders} powders)`
+
+/** The centers of `--energy family` and each powder's fitted energy, J/kg. */
+function energyFamilyLines(r: FitResult) {
+  const f = r.energyFamily
+  if (!f) return []
+  return [
+    `energy family: full weight at ${f.fullWeight.rows} rows over ${f.fullWeight.cartridges} cartridges`,
+    ...Object.entries(f.families).map(([name, c]) => center(name, c)),
+    center('pooled', f.pooled),
+    ...Object.entries(r.powders).flatMap(([id, p]) =>
+      p.energy ? [`  ${id} energy ${Math.round(p.energy.value)} J/kg (${p.energy.prior})`] : [],
+    ),
+  ]
+}
+
+/** `fit` as text: the version, one line per fitted powder, the exponents of `--exponent family`, the pressure rows and the powders not fitted. */
+export function fitTable(r: FitResult): string {
+  const notFitted = Object.entries(r.notFitted).map(([k, reason]) => `${k} ${reason}`)
+  const families = Object.entries(r.exponent?.families ?? {}).map(([k, f]) => `${k} ${f.exponent}`)
+  const e = r.energy
+  return [
+    `model ${r.model}  version ${r.modelVersion}  split salt ${r.splitSalt}`,
+    ...(e
+      ? [
+          `energy: factor ${e.factor} from ${e.pressureRows} pressure rows; priors own ${e.priors.own}, by base ${e.priors.byBase}, pooled ${e.priors.pooled}`,
+        ]
+      : []),
+    table(
+      [
+        'powder',
+        'rows',
+        'cartridges',
+        'vivacity',
+        'u',
+        'chi2/dof',
+        ...(r.exponent ? ['exponent'] : []),
+      ],
+      Object.entries(r.powders).map(([k, p]) => [
+        k,
+        `${p.rows}`,
+        `${p.cartridges}`,
+        p.vivacity.value.toPrecision(5),
+        p.vivacity.standardUncertainty.toPrecision(2),
+        p.chiSquarePerDegree === null ? '-' : p.chiSquarePerDegree.toFixed(2),
+        ...(r.exponent ? [`${p.pressureExponent}`] : []),
+      ]),
+    ),
+    ...(r.exponent ? [`exponent: pooled ${r.exponent.pooled}; ${families.join(', ')}`] : []),
+    ...energyFamilyLines(r),
+    ...pressureLines(r.pressure),
+    ...(notFitted.length > 0 ? [`not fitted: ${notFitted.join(', ')}`] : []),
+    ...foldLines(r.folds),
+  ].join('\n')
+}

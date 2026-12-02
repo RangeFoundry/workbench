@@ -1,0 +1,22 @@
+{
+  "id": "bdmp-dg-4-100m-issf-25m-precision-50m-pistol",
+  "discipline": "bdmp-dg-4-100m",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "bdmp-dg-4-national-rifle-match-b-100-m",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.1, Teil B, Seite 8 von 70, PDF p. 8",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.9.8, Teil D, Seite 39 von 294, PDF p. 39",
+        "fields": ["discipline", "face", "event"]
+      }
+    ],
+    "note": "The book prints no total shot count, so none is stored. The programme of D.9.12 (Teil D, PDF pp. 40 to 41) has four positions with two sighters each and 10, 10, 10 and 20 scored shots, and the announcement may drop one or more positions."
+  }
+}

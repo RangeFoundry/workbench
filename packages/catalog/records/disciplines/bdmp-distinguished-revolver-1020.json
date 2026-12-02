@@ -1,0 +1,107 @@
+{
+  "id": "bdmp-distinguished-revolver-1020",
+  "federation": "bdmp",
+  "name": "Distinguished Revolver 1020",
+  "section": "C.21.D",
+  "page": "Teil C, Seite 140 von 142, PDF p. 140",
+  "distance": {
+    "value": 25000,
+    "raw": "25 Meter/ Yard",
+    "unit": "m/yd"
+  },
+  "category": "revolver",
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["revolver"],
+    "sights": ["open"],
+    "minTriggerWeight": {
+      "value": 1135,
+      "raw": "2.5 lb"
+    },
+    "maxBarrelLength": {
+      "value": 152.4,
+      "raw": "6 in"
+    },
+    "ammunition": {
+      "handloads": true,
+      "minBulletMass": {
+        "value": 10.24,
+        "raw": "158 gr"
+      },
+      "maxBulletMass": {
+        "value": 10.24,
+        "raw": "158 gr"
+      },
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket", "hollow-point"]
+    },
+    "positions": ["standing", "kneeling", "sitting"],
+    "supports": ["freehand"]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.21.D, Teil C, Seite 140 von 142, PDF p. 140",
+        "fields": ["name", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.21, Teil C, Seite 138 von 142, PDF p. 138",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "Teil C (Kurzwaffen-Disziplinen), Seite 1 von 142, PDF p. 1",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.5.1, Teil C, Seite 63 von 142, PDF p. 63",
+        "fields": ["rules.actions", "rules.minTriggerWeight", "rules.maxBarrelLength"],
+        "note": "The single-action pull must be able to hold 1135 g."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.21.D, Teil C, Seite 140 von 142, PDF p. 140",
+        "fields": ["rules.actions", "rules.minTriggerWeight", "rules.maxBarrelLength"],
+        "note": "The single-action pull must be able to hold 1135 g."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.5.2, Teil C, Seite 63 von 142, PDF p. 63",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.21.D, Teil C, Seite 140 von 142, PDF p. 140",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.10, Teil C, Seite 49 bis 50 von 142, PDF pp. 49 to 50",
+        "fields": ["rules.ammunition"],
+        "note": "Hand loads and factory ammunition; .38 with a 158 gr bullet; no wadcutters."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.21.D, Teil C, Seite 140 von 142, PDF p. 140",
+        "fields": ["rules.ammunition"],
+        "note": "Hand loads and factory ammunition; .38 with a 158 gr bullet; no wadcutters."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.4, Teil C, Seite 44 bis 46 von 142, PDF pp. 44 to 46",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Standing, kneeling and sitting; the 1020 course has no prone part. A post supports the shooter, the firearm may not touch it."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.21, Teil C, Seite 138 bis 139 von 142, PDF pp. 138 to 139",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Standing, kneeling and sitting; the 1020 course has no prone part. A post supports the shooter, the firearm may not touch it."
+      }
+    ],
+    "note": "Weapon, sights and caliber as C.9.5 (metres or yards)."
+  }
+}

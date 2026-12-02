@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../oxlint.logic.json"],
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [],
+            "patterns": [
+              {
+                "group": [
+                  "@*/*",
+                  "@*/*/**",
+                  "!@rangefoundry/units",
+                  "!@rangefoundry/units/**",
+                  "!@rangefoundry/statistics",
+                  "!@rangefoundry/statistics/**"
+                ],
+                "message": "shot-groups-imports-units-statistics-only: packages/shot-groups has no I/O: it imports only @rangefoundry/units, @rangefoundry/statistics and its own files."
+              },
+              {
+                "regex": "^[^.@]",
+                "message": "shot-groups-imports-units-statistics-only: packages/shot-groups has no I/O: it imports only @rangefoundry/units, @rangefoundry/statistics and its own files."
+              },
+              {
+                "regex": "^(\\.\\./)+((units|statistics|ballistics|locale-format|shot-groups|schema|importers|catalog|use-cases|target-recognition|api|svg-drawings|cli)/(src|dist)|packages|apps)/",
+                "message": "shot-groups-imports-units-statistics-only: packages/shot-groups has no I/O: it imports only @rangefoundry/units, @rangefoundry/statistics and its own files."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+import type { ShotGroup, TargetSheet } from '@rangefoundry/schema'
+import { afterEach, expect, it, vi } from 'vitest'
+import { useHoleDetection } from '../src/components/hole-detection.tsx'
+import { linguiOf, loadLingui } from '../src/i18n/lingui.ts'
+import { english, type LinguiSay } from '../src/i18n/translate.ts'
+import type { WorkerReply } from '../src/lib/hole-detection-protocol.ts'
+import { frameOf } from '../src/lib/target-editor.ts'
+import { defined } from './defined.ts'
+import { renderHook } from './fake-hooks.ts'
+
+vi.mock('react', async (original) => ({
+  ...(await original<typeof import('react')>()),
+  ...(await import('./fake-hooks.ts')).fakeHooks,
+}))
+vi.mock('@lingui/react', async (original) => {
+  const english = (await import('../src/i18n/lingui.ts')).linguiOf('en')
+  return {
+    ...(await original<typeof import('@lingui/react')>()),
+    useLingui: () => ({ i18n: english }),
+  }
+})
+vi.mock('../src/components/units-settings.tsx', () => ({
+  useUnits: () => ({ choice: 'metric' }),
+}))
+vi.mock('@/platform/user-store.ts', () => ({ storedPhoto: async () => new Blob() }))
+vi.mock('../src/lib/model-root.ts', () => ({ modelRoot: () => '/models/' }))
+
+class StubWorker {
+  static made: StubWorker[] = []
+  onmessage: ((e: MessageEvent<WorkerReply>) => void) | null = null
+  onerror: ((e: ErrorEvent) => void) | null = null
+  constructor() {
+    StubWorker.made.push(this)
+  }
+  postMessage() {}
+  terminate() {}
+}
+
+afterEach(() => {
+  StubWorker.made = []
+  vi.unstubAllGlobals()
+})
+
+const group: ShotGroup = {
+  id: 'g1',
+  name: 'Group 1',
+  colour: '#d9480f',
+  distance: 100,
+  aim: { x: 0, y: 0 },
+  shots: [],
+}
+const sheet: TargetSheet = {
+  photo: 'p1',
+  references: [{ kind: 'line', a: { x: 100, y: 500 }, b: { x: 1100, y: 500 }, length: 0.1 }],
+  targetRotation: 0,
+  targetOrigin: { x: 600, y: 500 },
+  groups: [group],
+}
+
+it('an example run with an area to place by hand words its whole status in the language shown', async () => {
+  vi.stubGlobal('Worker', StubWorker)
+  const said: LinguiSay[] = []
+  const none = () => {}
+  const { result } = renderHook(() =>
+    useHoleDetection({
+      sheet,
+      sheetId: 's1',
+      frame: frameOf(sheet),
+      group,
+      photo: { width: 1200, height: 1000 },
+      bullet: 0.00762,
+      onGroup: none,
+      onTurn: none,
+      openCalibrate: none,
+      onFace: none,
+      say: (text) => text && said.push(text),
+      tool: 'example',
+      startTool: none,
+    }),
+  )
+  result.onPoint({ x: 600, y: 500 })
+  await vi.waitFor(() => expect(StubWorker.made).toHaveLength(1))
+  defined(StubWorker.made[0]).onmessage?.(
+    new MessageEvent<WorkerReply>('message', {
+      data: {
+        kind: 'proposals',
+        proposals: [],
+        flagged: [{ x: 10, y: 10, width: 200, height: 200, holeAreas: 3 }],
+        holeDiameter: 0.006,
+        example: { diameter: 40, backing: { r: 20, g: 20, b: 20 }, polarity: 'dark' },
+      },
+    }),
+  )
+  const status = defined(said.at(-1))
+  expect(status(english.t, linguiOf('en'))).toBe(
+    'No holes proposed in the region. 1 area to place by hand (dashed box).',
+  )
+  expect(status(english.t, await loadLingui('de'))).toBe(
+    'Im Bereich wurden keine Schusslöcher vorgeschlagen. 1 Bereich von Hand zu platzieren (gestrichelter Rahmen).',
+  )
+})

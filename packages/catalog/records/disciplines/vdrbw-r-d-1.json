@@ -1,0 +1,80 @@
+{
+  "id": "vdrbw-r-d-1",
+  "federation": "vdrbw",
+  "name": "Dienstrevolver",
+  "number": "R-D 1",
+  "section": "8.3",
+  "page": "Seite 36, PDF p. 36",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "category": "revolver",
+  "caliberClasses": {
+    "ids": ["revolver-32", "revolver-357-38", "revolver-41", "revolver-44", "revolver-45-colt"],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["revolver"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["original"],
+    "minTriggerWeight": {
+      "value": 1360
+    },
+    "maxBarrelLength": {
+      "value": 165.1
+    },
+    "ammunition": {
+      "handloads": true
+    },
+    "sighters": 5,
+    "seriesShots": 5
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "Kapitel 8, Inhaltsübersicht, Seite 31, PDF p. 31",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.3, Seite 36, PDF p. 36",
+        "fields": ["federation", "section", "page", "distance", "caliberClasses", "category"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.1, Seite 32, PDF p. 32",
+        "fields": ["rules.firearm"],
+        "note": "Chapter 8 covers handguns."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.1.3.1, Seite 32, PDF p. 32",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded ammunition is allowed. Bundeswehr ranges take only factory-loaded full-metal-jacket ammunition."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.3.1, 8.3.2, 8.3.4, 8.3.7, Seite 36, PDF p. 36",
+        "fields": [
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.maxBarrelLength",
+          "rules.minTriggerWeight"
+        ]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.3.8, 8.3.10, Seite 36, PDF p. 36",
+        "fields": ["rules.sighters", "rules.seriesShots"]
+      }
+    ]
+  }
+}

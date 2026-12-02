@@ -1,0 +1,96 @@
+{
+  "id": "bds-11xx-25m-intervall-zeitserie",
+  "federation": "bds",
+  "name": "25 m Schießen, Teil Intervall/Zeitserie",
+  "number": "11xx",
+  "section": "Anhang 1",
+  "page": "Seite Z-22, PDF p. 23",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "caliberClasses": {
+    "ids": [
+      "rimfire-22",
+      "pistol-7-65",
+      "revolver-32",
+      "pistol-9mm",
+      "revolver-357-38",
+      "pistol-9x18",
+      "pistol-40-10mm",
+      "revolver-41",
+      "revolver-44",
+      "pistol-45",
+      "revolver-45-colt"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "ammunition": {
+      "bulletTypes": ["lead", "jacketed"]
+    },
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 3
+        },
+        "covers": "shot"
+      },
+      {
+        "duration": {
+          "value": 20
+        },
+        "covers": "series"
+      },
+      {
+        "duration": {
+          "value": 10
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-22, PDF p. 23",
+        "fields": ["name", "number", "federation", "section", "page", "distance"]
+      },
+      {
+        "source": "bds-sporthandbuch-kurzwaffen-2026",
+        "page": "K 3.01, Seite K-13, PDF p. 13",
+        "fields": ["caliberClasses"],
+        "note": "The code stands for the numbers 1101, 1102, 1103 (O), 1104 (O), 1106, 1107 (O), 1108 to 1112, 1114 (O) and 1115. Caliber class, minimum impulse, weight and sight differ per number in K 3.01; the classes stored are those of all numbers together."
+      },
+      {
+        "source": "bds-sporthandbuch-kurzwaffen-2026",
+        "page": "K 2.01.1, K 2.01.3, K 2.01.4, Seite K-8, PDF p. 8",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bds-sporthandbuch-kurzwaffen-2026",
+        "page": "K 2.10, Seite K-10 and K-11, PDF pp. 10 and 11",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bds-sporthandbuch-kurzwaffen-2026",
+        "page": "K 7.01, Seite K-28, PDF p. 28",
+        "fields": ["rules.ammunition"],
+        "note": "Handloads are allowed for centerfire only, so the value is left out for the group."
+      },
+      {
+        "source": "bds-sporthandbuch-kurzwaffen-2026",
+        "page": "K 3.03, Seite K-14, PDF p. 14",
+        "fields": ["rules.seriesShots", "rules.timeLimits"],
+        "note": "The interval series give 3 seconds per shot; the two time series are 20 and 10 seconds."
+      }
+    ]
+  }
+}

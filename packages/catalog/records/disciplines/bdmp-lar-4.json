@@ -1,0 +1,87 @@
+{
+  "id": "bdmp-lar-4",
+  "federation": "bdmp",
+  "name": "Lever Action Rifle 4 (LAR - PP1)",
+  "number": "LAR 4",
+  "section": "D.16B",
+  "page": "Teil D, Seite 103 bis 107 von 294, PDF pp. 103 to 107",
+  "distance": {
+    "value": 25000,
+    "raw": "25 Meter",
+    "unit": "m"
+  },
+  "category": "lever-action",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["lever-action"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open", "aperture", "reflex", "optical"],
+    "minTriggerWeight": {
+      "value": 1000,
+      "raw": "1000 p"
+    },
+    "ammunition": {
+      "handloads": true
+    },
+    "sighters": 0,
+    "seriesShots": 6
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B, D.16B.1, Teil D, Seite 103 von 294, PDF p. 103",
+        "fields": ["name", "number", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.11, Teil D, Seite 104 bis 105 von 294, PDF pp. 104 to 105",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "Teil D (Langwaffen-Disziplinen), Seite 1 von 294, PDF p. 1",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.1, Teil D, Seite 103 von 294, PDF p. 103",
+        "fields": ["rules.actions"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.2, Teil D, Seite 103 von 294, PDF p. 103",
+        "fields": ["rules.minTriggerWeight"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.5, Teil D, Seite 103 bis 104 von 294, PDF pp. 103 to 104",
+        "fields": ["rules.sights"],
+        "note": "Standard class: open sights as issued. Open class: aperture, reflex or optical sights."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.6, Teil D, Seite 104 von 294, PDF p. 104",
+        "fields": ["rules.ammunition"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.9, Teil D, Seite 104 von 294, PDF p. 104",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.11, Teil D, Seite 104 bis 105 von 294, PDF pp. 104 to 105",
+        "fields": ["rules.seriesShots"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.16B.14, Teil D, Seite 107 von 294, PDF p. 107",
+        "fields": ["rules.sighters"]
+      }
+    ],
+    "note": "Lever-action rifle, calibers from 6.5 mm that count as handgun cartridges, Standard class with open sights and Open class with aperture, red-dot or telescopic sights. The course runs at 25, 15 and 10 m, the record holds the longest distance."
+  }
+}

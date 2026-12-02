@@ -1,0 +1,18 @@
+{
+  "id": "dsu-svsp-issf-25m-precision-50m-pistol",
+  "discipline": "dsu-svsp",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "dsu-svsp-steinschlosspistole-25-m",
+  "shotCount": 10,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 9, PDF p. 131",
+        "fields": ["discipline", "face", "event", "shotCount"],
+        "note": "13 shots are fired and the best 10 count."
+      }
+    ]
+  }
+}

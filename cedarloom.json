@@ -1,0 +1,21 @@
+{
+  "$schema": "https://cedarloom.github.io/cedarloom/schema/cedarloom.json",
+  "schemaVersion": 3,
+  "minPlugin": "0.3.0",
+  "startLabel": "cl:ready-for-agent",
+  "stallMinutes": 20,
+  "issuesPerWorker": 1,
+  "review": {
+    "depth": "high",
+    "sensitiveDepth": "high",
+    "reviewer": "eikelandin",
+    "soloOwner": true
+  },
+  "merge": {
+    "allowed": true,
+    "requiredChecks": ["check", "e2e", "workflows"],
+    "mode": "strict"
+  },
+  "closeIssue": true,
+  "deleteMergedBranch": false
+}

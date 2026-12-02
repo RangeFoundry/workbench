@@ -1,0 +1,502 @@
+{
+  "packages/svg-drawings/src/core/geometry.ts": {
+    "source": "export const geometry = 1",
+    "rules": []
+  },
+  "packages/svg-drawings/src/cartridge/profile.ts": {
+    "source": "import { geometry } from '../core/geometry.ts'\nexport const profile = geometry",
+    "rules": []
+  },
+  "packages/svg-drawings/src/bullet/outline.ts": {
+    "source": "import { geometry } from '../core/geometry.ts'\nexport const outline = geometry",
+    "rules": []
+  },
+  "packages/svg-drawings/src/seating/seating.ts": {
+    "source": "export const seat = 1",
+    "rules": []
+  },
+  "packages/svg-drawings/src/seating/uses-cartridge-and-bullet.ts": {
+    "source": "import { profile } from '../cartridge/profile.ts'\nimport { outline } from '../bullet/outline.ts'\nexport const both = [profile, outline]",
+    "rules": []
+  },
+  "packages/svg-drawings/src/target/face.ts": {
+    "source": "export const face = 1",
+    "rules": []
+  },
+  "packages/svg-drawings/src/index.ts": {
+    "source": "export { geometry } from './core/geometry.ts'",
+    "rules": []
+  },
+  "apps/web/src/lib/api-types.ts": {
+    "source": "export type SpecValue = number",
+    "rules": []
+  },
+  "packages/svg-drawings/src/core/up-cartridge.ts": {
+    "source": "import { profile } from '../cartridge/profile.ts'\nexport { profile }",
+    "rules": ["drawing-core-imports"]
+  },
+  "packages/svg-drawings/src/core/up-seating.ts": {
+    "source": "import type { seat } from '../seating/seating.ts'\nexport type Seat = typeof seat",
+    "rules": ["drawing-core-imports"]
+  },
+  "packages/svg-drawings/src/dynamic-react-dom.ts": {
+    "source": "export const dom = await import('react-dom')",
+    "rules": ["drawing-core-imports"]
+  },
+  "packages/svg-drawings/src/cartridge/to-bullet.ts": {
+    "source": "import { outline } from '../bullet/outline.ts'\nexport { outline }",
+    "rules": ["drawing-cartridge-imports"]
+  },
+  "packages/svg-drawings/src/cartridge/to-seating.ts": {
+    "source": "import { seat } from '../seating/seating.ts'\nexport { seat }",
+    "rules": ["drawing-cartridge-imports"]
+  },
+  "packages/svg-drawings/src/bullet/reexport-cartridge.ts": {
+    "source": "export { profile } from '../cartridge/profile.ts'",
+    "rules": ["drawing-bullet-imports"]
+  },
+  "packages/svg-drawings/src/bullet/to-seating.ts": {
+    "source": "import { seat } from '../seating/seating.ts'\nexport { seat }",
+    "rules": ["drawing-bullet-imports"]
+  },
+  "packages/svg-drawings/src/seating/react.ts": {
+    "source": "import { useMemo } from 'react'\nexport { useMemo }",
+    "rules": ["drawing-seating-imports"]
+  },
+  "packages/svg-drawings/src/seating/next.ts": {
+    "source": "import Link from 'next/link'\nexport { Link }",
+    "rules": ["drawing-seating-imports"]
+  },
+  "packages/svg-drawings/src/seating/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["drawing-seating-imports"]
+  },
+  "packages/svg-drawings/src/seating/workspace-package.ts": {
+    "source": "import { waterDensity } from '@rangefoundry/ballistics'\nexport { waterDensity }",
+    "rules": ["drawing-seating-imports"]
+  },
+  "packages/svg-drawings/src/seating/into-web.ts": {
+    "source": "import type { SpecValue } from '../../../../apps/web/src/lib/api-types.ts'\nexport type Spec = SpecValue",
+    "rules": ["drawing-seating-imports"]
+  },
+  "packages/svg-drawings/src/target/to-core.ts": {
+    "source": "import { geometry } from '../core/geometry.ts'\nexport { geometry }",
+    "rules": ["drawing-target-imports"]
+  },
+  "packages/units/src/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["units-imports-nothing"]
+  },
+  "packages/units/src/schema.ts": {
+    "source": "import { quantity } from '@rangefoundry/schema'\nexport { quantity }",
+    "rules": ["units-imports-nothing"]
+  },
+  "packages/units/src/into-shot-groups.ts": {
+    "source": "import { groupSize } from '../../shot-groups/src/index.ts'\nexport { groupSize }",
+    "rules": ["units-imports-nothing"]
+  },
+  "packages/importers/src/types-of-schema.ts": {
+    "source": "import type { ChronoShot } from '@rangefoundry/schema'\nexport type Shot = ChronoShot",
+    "rules": []
+  },
+  "packages/importers/src/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["importers-imports-schema-and-units"]
+  },
+  "packages/importers/src/npm-package.ts": {
+    "source": "import { z } from 'zod'\nexport { z }",
+    "rules": ["importers-imports-schema-and-units"]
+  },
+  "packages/importers/src/types-of-statistics.ts": {
+    "source": "import type { Diagnostic } from '@rangefoundry/statistics'\nexport type Found = Diagnostic<'x'>",
+    "rules": []
+  },
+  "packages/importers/src/statistics-code.ts": {
+    "source": "import { need } from '@rangefoundry/statistics'\nexport { need }",
+    "rules": ["importers-statistics-for-types-only"]
+  },
+  "packages/importers/src/units-package.ts": {
+    "source": "import { conversions } from '@rangefoundry/units'\nexport { conversions }",
+    "rules": []
+  },
+  "packages/importers/src/into-statistics.ts": {
+    "source": "import { mean } from '../../statistics/src/index.ts'\nexport { mean }",
+    "rules": ["importers-imports-schema-and-units"]
+  },
+  "packages/importers/src/runtime-schema.ts": {
+    "source": "import { ChronoShot } from '@rangefoundry/schema'\nexport { ChronoShot }",
+    "rules": ["importers-schema-for-types-only"]
+  },
+  "packages/schema/src/zod.ts": {
+    "source": "import { z } from 'zod'\nexport { z }",
+    "rules": []
+  },
+  "packages/schema/src/units.ts": {
+    "source": "import { units } from '@rangefoundry/units'\nexport { units }",
+    "rules": []
+  },
+  "packages/schema/src/types-of-statistics.ts": {
+    "source": "import type { Diagnostic } from '@rangefoundry/statistics'\nexport type Found = Diagnostic<'x'>",
+    "rules": []
+  },
+  "packages/schema/src/statistics-code.ts": {
+    "source": "import { need } from '@rangefoundry/statistics'\nexport { need }",
+    "rules": ["schema-statistics-for-types-only"]
+  },
+  "packages/schema/src/ballistics.ts": {
+    "source": "import { waterDensity } from '@rangefoundry/ballistics'\nexport { waterDensity }",
+    "rules": ["schema-imports-units-only"]
+  },
+  "packages/schema/src/into-shot-groups.ts": {
+    "source": "import { groupSize } from '../../shot-groups/src/index.ts'\nexport { groupSize }",
+    "rules": ["schema-imports-units-only"]
+  },
+  "packages/schema/src/dom.ts": {
+    "source": "export const w = () => window.location.href",
+    "rules": ["logic-no-dom"]
+  },
+  "packages/catalog/src/schema.ts": {
+    "source": "import { Load } from '@rangefoundry/schema'\nexport { Load }",
+    "rules": []
+  },
+  "packages/catalog/src/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["catalog-imports-schema-only"]
+  },
+  "packages/catalog/src/ballistics.ts": {
+    "source": "import { waterDensity } from '@rangefoundry/ballistics'\nexport { waterDensity }",
+    "rules": ["catalog-imports-schema-only"]
+  },
+  "packages/api/src/logic-catalog-schema.ts": {
+    "source": "import { waterDensity } from '@rangefoundry/ballistics'\nimport { checkRecords } from '@rangefoundry/catalog'\nimport { Load } from '@rangefoundry/schema'\nimport { runTask } from '@rangefoundry/use-cases'\nimport Fastify from 'fastify'\nexport { waterDensity, checkRecords, Load, runTask, Fastify }",
+    "rules": []
+  },
+  "packages/api/src/importers.ts": {
+    "source": "import { parse } from '@rangefoundry/importers'\nexport { parse }",
+    "rules": ["api-imports-logic-catalog-schema-only"]
+  },
+  "apps/cli/src/rows.ts": {
+    "source": "export const rows = 1",
+    "rules": []
+  },
+  "apps/cli/src/own.ts": {
+    "source": "import { rows } from './rows.ts'\nexport { rows }",
+    "rules": []
+  },
+  "apps/cli/src/libraries.ts": {
+    "source": "import { interior } from '@rangefoundry/ballistics'\nimport { checkRecords } from '@rangefoundry/catalog'\nimport { seat } from '@rangefoundry/svg-drawings/seating'\nimport { toSi } from '@rangefoundry/schema'\nimport { readRecords } from '@rangefoundry/catalog-files'\nexport { interior, checkRecords, seat, toSi, readRecords }",
+    "rules": []
+  },
+  "apps/cli/src/api.ts": {
+    "source": "import { buildApp } from '@rangefoundry/api'\nexport { buildApp }",
+    "rules": ["cli-imports-logic-catalog-drawing-schema-only"]
+  },
+  "apps/cli/src/api-entries.ts": {
+    "source": "import { openCatalogue } from '@rangefoundry/api/catalogue'\nimport { operations } from '@rangefoundry/use-cases'\nexport { openCatalogue, operations }",
+    "rules": []
+  },
+  "apps/cli/src/api-static.ts": {
+    "source": "import { startBundleApi } from '@rangefoundry/api/static'\nexport { startBundleApi }",
+    "rules": ["cli-imports-logic-catalog-drawing-schema-only"]
+  },
+  "apps/cli/src/web.ts": {
+    "source": "import type { SpecValue } from '../../../apps/web/src/lib/api-types.ts'\nexport type Spec = SpecValue",
+    "rules": ["cli-imports-logic-catalog-drawing-schema-only"]
+  },
+  "apps/cli/src/web-sibling.ts": {
+    "source": "import type { SpecValue } from '../../web/src/lib/api-types.ts'\nexport type Spec = SpecValue",
+    "rules": ["cli-imports-logic-catalog-drawing-schema-only"]
+  },
+  "packages/api/src/into-use-cases.ts": {
+    "source": "import { ComputeBusy } from '../../use-cases/src/tasks.ts'\nexport { ComputeBusy }",
+    "rules": ["api-imports-logic-catalog-schema-only"]
+  },
+  "packages/ballistics/src/into-use-cases.ts": {
+    "source": "import { runTask } from '../../use-cases/src/index.ts'\nexport { runTask }",
+    "rules": ["ballistics-imports-units-and-statistics"]
+  },
+  "packages/api/src/web.ts": {
+    "source": "import type { SpecValue } from '../../../apps/web/src/lib/api-types.ts'\nexport type Spec = SpecValue",
+    "rules": ["api-imports-logic-catalog-schema-only"]
+  },
+  "apps/web/src/lib/allowed.ts": {
+    "source": "import { checkSpec } from '@rangefoundry/catalog/plausibility'\nimport { runTask } from '@rangefoundry/use-cases'\nimport { openCatalogue } from '@rangefoundry/api/catalogue'\nimport { waterDensity } from '@rangefoundry/ballistics'\nimport { seating } from '@rangefoundry/svg-drawings/seating'\nexport { checkSpec, runTask, openCatalogue, waterDensity, seating }",
+    "rules": []
+  },
+  "apps/web/src/lib/alias.ts": {
+    "source": "import type { SpecValue } from '@/lib/api-types.ts'\nexport type Spec = SpecValue",
+    "rules": []
+  },
+  "apps/web/src/lib/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["web-no-node-builtins"]
+  },
+  "apps/web/src/lib/news.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": []
+  },
+  "apps/web/src/platform/user-store.ts": {
+    "source": "import Dexie from 'dexie'\nexport { Dexie }",
+    "rules": ["web-dexie-in-user-db"]
+  },
+  "apps/web/src/platform/user-db.ts": {
+    "source": "import Dexie from 'dexie'\nimport { readFileSync } from 'node:fs'\nexport { Dexie, readFileSync }",
+    "rules": ["web-no-node-builtins"]
+  },
+  "apps/web/src/lib/data-package.ts": {
+    "source": "import { checkRecords } from '@rangefoundry/catalog'\nexport { checkRecords }",
+    "rules": ["web-reads-api-only"]
+  },
+  "apps/web/src/lib/api-static.ts": {
+    "source": "import { startBundleApi } from '@rangefoundry/api/static'\nexport { startBundleApi }",
+    "rules": ["web-reads-api-only"]
+  },
+  "apps/web/src/lib/api-compute.ts": {
+    "source": "import { runTask } from '@rangefoundry/api/compute'\nexport { runTask }",
+    "rules": ["web-reads-api-only"]
+  },
+  "apps/cli/src/api-compute.ts": {
+    "source": "import { operations } from '@rangefoundry/api/compute'\nexport { operations }",
+    "rules": ["cli-imports-logic-catalog-drawing-schema-only"]
+  },
+  "apps/web/src/lib/api-advisories.ts": {
+    "source": "import { advisoryText } from '@rangefoundry/api/advisories'\nexport { advisoryText }",
+    "rules": ["web-reads-api-only"]
+  },
+  "apps/web/src/lib/api-server.ts": {
+    "source": "import Fastify from 'fastify'\nexport { Fastify }",
+    "rules": ["web-reads-api-only"]
+  },
+  "packages/units/src/dom.ts": {
+    "source": "export const w = () => window.innerWidth",
+    "rules": ["logic-no-dom"]
+  },
+  "packages/units/src/react.ts": {
+    "source": "import { useMemo } from 'react'\nexport { useMemo }",
+    "rules": ["units-imports-nothing"]
+  },
+  "packages/locale-format/src/units.ts": {
+    "source": "import { conversions } from '@rangefoundry/units'\nexport { conversions }",
+    "rules": []
+  },
+  "packages/locale-format/src/schema.ts": {
+    "source": "import { quantity } from '@rangefoundry/schema'\nexport { quantity }",
+    "rules": ["locale-format-imports-units-only"]
+  },
+  "packages/locale-format/src/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["locale-format-imports-units-only"]
+  },
+  "packages/locale-format/src/into-shot-groups.ts": {
+    "source": "import { groupSize } from '../../shot-groups/src/index.ts'\nexport { groupSize }",
+    "rules": ["locale-format-imports-units-only"]
+  },
+  "packages/locale-format/src/dom.ts": {
+    "source": "export const w = () => navigator.language",
+    "rules": ["logic-no-dom"]
+  },
+  "packages/locale-format/src/cycle-a.ts": {
+    "source": "import { b } from './cycle-b.ts'\nexport const a = () => b",
+    "rules": ["no-cycle"]
+  },
+  "packages/locale-format/src/cycle-b.ts": {
+    "source": "import { a } from './cycle-a.ts'\nexport const b = () => a",
+    "rules": ["no-cycle"]
+  },
+  "packages/design-tokens/src/units.ts": {
+    "source": "import { conversions } from '@rangefoundry/units'\nexport { conversions }",
+    "rules": ["design-tokens-src-imports-nothing"]
+  },
+  "packages/design-tokens/src/local.ts": {
+    "source": "import { colors } from './index.ts'\nexport { colors }",
+    "rules": ["design-tokens-src-imports-nothing"]
+  },
+  "packages/ui/src/allowed.tsx": {
+    "source": "import { Button } from '@mantine/core'\nimport { useState } from 'react'\nimport { Printer } from 'lucide-react'\nimport { colors } from '@rangefoundry/design-tokens'\nimport { other } from './other.tsx'\nexport { Button, useState, Printer, colors, other }",
+    "rules": []
+  },
+  "packages/ui/src/other.tsx": {
+    "source": "export const other = 1",
+    "rules": []
+  },
+  "packages/ui/src/schema.tsx": {
+    "source": "import { quantity } from '@rangefoundry/schema'\nexport { quantity }",
+    "rules": ["ui-imports-the-ui-base"]
+  },
+  "packages/ui/src/node-fs.tsx": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["ui-imports-the-ui-base"]
+  },
+  "packages/ui/src/zod.tsx": {
+    "source": "import { z } from 'zod'\nexport { z }",
+    "rules": ["ui-imports-the-ui-base"]
+  },
+  "packages/ui/src/out.tsx": {
+    "source": "import { x } from '../../catalog/src/index.ts'\nexport { x }",
+    "rules": ["ui-imports-the-ui-base"]
+  },
+  "packages/ui/src/photo.tsx": {
+    "source": "export const Photo = () => <img src=\"photo.png\" />",
+    "rules": ["alt-text"]
+  },
+  "packages/schema/src/cycle-a.ts": {
+    "source": "import { b } from './cycle-b.ts'\nexport const a = () => b",
+    "rules": ["no-cycle"]
+  },
+  "packages/schema/src/cycle-b.ts": {
+    "source": "import { a } from './cycle-a.ts'\nexport const b = () => a",
+    "rules": ["no-cycle"]
+  },
+  "packages/importers/src/node-fs-type.ts": {
+    "source": "import type { Stats } from 'node:fs'\nexport type S = Stats",
+    "rules": ["importers-imports-schema-and-units"]
+  },
+  "packages/importers/src/inline-type.ts": {
+    "source": "import { type ChronoShot } from '@rangefoundry/schema'\nexport type Shot = ChronoShot",
+    "rules": ["no-import-type-side-effects"]
+  },
+  "packages/importers/src/schema-subpath.ts": {
+    "source": "import load from '@rangefoundry/schema/json-schema/load.json' with { type: 'json' }\nexport { load }",
+    "rules": ["importers-imports-schema-and-units"]
+  },
+  "packages/statistics/src/own.ts": {
+    "source": "import { need } from './errors.ts'\nexport { need }",
+    "rules": []
+  },
+  "packages/statistics/src/units-package.ts": {
+    "source": "import { toSi } from '@rangefoundry/units'\nexport { toSi }",
+    "rules": ["statistics-imports-nothing"]
+  },
+  "packages/statistics/src/npm-package.ts": {
+    "source": "import { z } from 'zod'\nexport { z }",
+    "rules": ["statistics-imports-nothing"]
+  },
+  "packages/statistics/src/into-schema.ts": {
+    "source": "import { interior } from '../../schema/src/index.ts'\nexport { interior }",
+    "rules": ["statistics-imports-nothing"]
+  },
+  "packages/units/test/same-title.test.ts": {
+    "source": "import { it } from 'vitest'\nit('runs', () => {})\nit('runs', () => {})",
+    "rules": ["no-identical-title"]
+  },
+  "packages/ballistics/src/exterior/own.ts": {
+    "source": "import { overlay } from '../settings.ts'\nimport { need } from '@rangefoundry/statistics'\nimport { toSi } from '@rangefoundry/units'\nexport { need, overlay, toSi }",
+    "rules": []
+  },
+  "packages/ballistics/src/schema-package.ts": {
+    "source": "import { pressureMethod } from '@rangefoundry/schema'\nexport { pressureMethod }",
+    "rules": ["ballistics-imports-units-and-statistics"]
+  },
+  "packages/ballistics/src/npm-package.ts": {
+    "source": "import { z } from 'zod'\nexport { z }",
+    "rules": ["ballistics-imports-units-and-statistics"]
+  },
+  "packages/ballistics/src/into-schema.ts": {
+    "source": "import { interior } from '../../schema/src/index.ts'\nexport { interior }",
+    "rules": ["ballistics-imports-units-and-statistics"]
+  },
+  "packages/shot-groups/src/units.ts": {
+    "source": "import { conversions } from '@rangefoundry/units'\nexport { conversions }",
+    "rules": []
+  },
+  "packages/shot-groups/src/statistics.ts": {
+    "source": "import { nth } from '@rangefoundry/statistics'\nexport { nth }",
+    "rules": []
+  },
+  "packages/shot-groups/src/schema.ts": {
+    "source": "import { quantity } from '@rangefoundry/schema'\nexport { quantity }",
+    "rules": ["shot-groups-imports-units-statistics-only"]
+  },
+  "packages/shot-groups/src/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["shot-groups-imports-units-statistics-only"]
+  },
+  "packages/shot-groups/src/dom.ts": {
+    "source": "export const h = () => window.innerHeight",
+    "rules": ["logic-no-dom"]
+  },
+  "packages/ballistics/src/into-shot-groups.ts": {
+    "source": "import { ringScore } from '../../shot-groups/src/index.ts'\nexport { ringScore }",
+    "rules": ["ballistics-imports-units-and-statistics"]
+  },
+  "packages/ballistics/src/into-locale-format.ts": {
+    "source": "import { formatNumber } from '../../locale-format/src/index.ts'\nexport { formatNumber }",
+    "rules": ["ballistics-imports-units-and-statistics"]
+  },
+  "packages/shot-groups/src/into-ballistics.ts": {
+    "source": "import { trajectory } from '../../ballistics/src/index.ts'\nexport { trajectory }",
+    "rules": ["shot-groups-imports-units-statistics-only"]
+  },
+  "packages/use-cases/src/logic.ts": {
+    "source": "import { trajectory } from '@rangefoundry/ballistics'\nimport { bullet } from '@rangefoundry/schema'\nimport type { Catalogue } from '@rangefoundry/catalog'\nimport { z } from 'zod'\nexport type { Catalogue }\nexport { trajectory, bullet, z }",
+    "rules": []
+  },
+  "packages/use-cases/src/catalog-value.ts": {
+    "source": "import { checkRecords } from '@rangefoundry/catalog'\nexport { checkRecords }",
+    "rules": ["use-cases-imports-catalog-types"]
+  },
+  "packages/use-cases/src/catalog-subpath.ts": {
+    "source": "import { checkSpec } from '@rangefoundry/catalog/plausibility'\nexport { checkSpec }",
+    "rules": ["use-cases-imports-logic-only"]
+  },
+  "packages/use-cases/src/fastify.ts": {
+    "source": "import Fastify from 'fastify'\nexport { Fastify }",
+    "rules": ["use-cases-imports-logic-only"]
+  },
+  "packages/use-cases/src/api.ts": {
+    "source": "import { buildOpenApi } from '@rangefoundry/api/openapi'\nexport { buildOpenApi }",
+    "rules": ["use-cases-imports-logic-only"]
+  },
+  "packages/use-cases/src/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["use-cases-imports-logic-only"]
+  },
+  "packages/use-cases/src/dom.ts": {
+    "source": "export const h = () => window.innerHeight",
+    "rules": ["logic-no-dom"]
+  },
+  "packages/use-cases/src/into-api.ts": {
+    "source": "import { buildApp } from '../../api/src/app.ts'\nexport { buildApp }",
+    "rules": ["use-cases-imports-logic-only"]
+  },
+  "apps/web/src/lib/refusal-words.ts": {
+    "source": "import type { ExteriorIssue } from '@rangefoundry/ballistics'\nimport { msg } from '../i18n/translate.ts'\nimport { gapWords } from './resistance-gaps.ts'\nimport { interiorFields } from './interior-input.ts'\nexport const words = [msg, gapWords, interiorFields]\nexport type Issue = ExteriorIssue",
+    "rules": ["refusal-words-imports"]
+  },
+  "packages/target-recognition/src/logic.ts": {
+    "source": "import { applyMatrix } from '@rangefoundry/shot-groups'\nimport { nth } from '@rangefoundry/statistics'\nexport { applyMatrix, nth }",
+    "rules": []
+  },
+  "packages/target-recognition/src/zod.ts": {
+    "source": "import { z } from 'zod'\nexport { z }",
+    "rules": []
+  },
+  "packages/target-recognition/src/zodiac.ts": {
+    "source": "import { sign } from 'zodiac'\nexport { sign }",
+    "rules": ["target-recognition-imports-shot-groups-statistics-zod"]
+  },
+  "packages/target-recognition/src/schema.ts": {
+    "source": "import { quantity } from '@rangefoundry/schema'\nexport { quantity }",
+    "rules": ["target-recognition-imports-shot-groups-statistics-zod"]
+  },
+  "packages/target-recognition/src/node-fs.ts": {
+    "source": "import { readFileSync } from 'node:fs'\nexport { readFileSync }",
+    "rules": ["target-recognition-imports-shot-groups-statistics-zod"]
+  },
+  "packages/target-recognition/src/dom.ts": {
+    "source": "export const h = () => window.innerHeight",
+    "rules": ["logic-no-dom"]
+  },
+  "packages/target-recognition/src/into-shot-groups.ts": {
+    "source": "import { ringScore } from '../../shot-groups/src/index.ts'\nexport { ringScore }",
+    "rules": ["target-recognition-imports-shot-groups-statistics-zod"]
+  },
+  "packages/ballistics/src/into-target-recognition.ts": {
+    "source": "import { peaksOf } from '../../target-recognition/src/index.ts'\nexport { peaksOf }",
+    "rules": ["ballistics-imports-units-and-statistics"]
+  },
+  "packages/api/src/into-target-recognition.ts": {
+    "source": "import { peaksOf } from '../../target-recognition/src/index.ts'\nexport { peaksOf }",
+    "rules": ["api-imports-logic-catalog-schema-only"]
+  }
+}

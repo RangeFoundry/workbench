@@ -1,0 +1,41 @@
+{
+  "id": "dsb-25m-grosskaliber-30-issf-25m-rapid-fire-pistol",
+  "discipline": "dsb-25m-grosskaliber-30",
+  "face": "issf-25m-rapid-fire-pistol",
+  "event": "dsb-25-m-grosskaliberpistole-30-20-sek-serie",
+  "stage": "20 Sek. Serie",
+  "gauge": {
+    "value": 9.65,
+    "raw": "9,65 mm"
+  },
+  "seriesShots": 5,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 20
+      },
+      "covers": "series"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 10, Teil 0 Seite 68, PDF p. 86; row 2.51 of 0.21, Teil 0 Seite 81, PDF p. 99",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.11.3.2, Teil 0 Seite 40, PDF p. 58",
+        "fields": ["gauge"],
+        "note": "0.11.3.2 sets the 9,65 mm gauge for pistols over 7,62 mm. Row 2.51 prints 7,62 to 7,63 mm."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 81, PDF p. 99 (row 2.51)",
+        "fields": ["seriesShots", "timeLimits"]
+      }
+    ]
+  }
+}

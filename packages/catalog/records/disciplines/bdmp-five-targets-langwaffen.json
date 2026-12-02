@@ -1,0 +1,45 @@
+{
+  "id": "bdmp-five-targets-langwaffen",
+  "federation": "bdmp",
+  "name": "Five Targets - Langwaffen auf Zielscheiben",
+  "section": "D.32",
+  "page": "Teil D, Seite 268 bis 269 von 294, PDF pp. 268 to 269",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 25
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.32, D.32.3, Teil D, Seite 268 von 294, PDF p. 268",
+        "fields": ["name", "federation", "section", "page", "distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "Teil D (Langwaffen-Disziplinen), Seite 1 von 294, PDF p. 1",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.32.7, D.32.9, Teil D, Seite 268 bis 269 von 294, PDF pp. 268 to 269",
+        "fields": ["rules.seriesShots", "rules.timeLimits"],
+        "note": "Four rounds of five shots, one shot on each of five targets per round."
+      }
+    ]
+  }
+}

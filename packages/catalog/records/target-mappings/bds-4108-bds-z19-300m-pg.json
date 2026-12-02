@@ -1,0 +1,28 @@
+{
+  "id": "bds-4108-bds-z19-300m-pg",
+  "discipline": "bds-4108",
+  "face": "bds-z19-300m-pg",
+  "event": "4108-300-m-praz-prazisionsgewehr-b-7-mm",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-23, PDF p. 24",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 6.01, Seite L-33, PDF p. 33",
+        "fields": ["face"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 6.02, Seite L-34, PDF p. 34",
+        "fields": ["shotCount"],
+        "note": "Deutsche Meisterschaft 30 shots; Landesmeisterschaft 20; Bezirksmeisterschaft 15. The value is the Deutsche Meisterschaft program. The handbook also gives 20 shots for Landesmeisterschaften and 15 shots for Bezirksmeisterschaften."
+      }
+    ]
+  }
+}

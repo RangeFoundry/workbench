@@ -1,0 +1,104 @@
+{
+  "id": "dsu-lhz-2",
+  "federation": "dsu",
+  "name": "Halbautomatisches Gewehr Zielfernrohr 100 m",
+  "number": "LHZ 2",
+  "section": "Kapitel 3, Langwaffenübungen, LHZ 2",
+  "page": "Seite 44, PDF p. 102",
+  "distance": {
+    "value": 100000,
+    "raw": "100 Meter",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": [
+      "rifle-22-cf",
+      "rifle-6mm",
+      "rifle-25",
+      "rifle-6-5",
+      "rifle-270",
+      "rifle-7mm",
+      "rifle-30",
+      "rifle-8mm",
+      "rifle-338"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["prone"],
+    "supports": ["freehand"],
+    "sights": ["optical", "reflex"],
+    "ammunition": {
+      "handloads": true
+    },
+    "sighters": 3,
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 35
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seite 44, PDF p. 102",
+        "fields": ["federation", "section", "page", "distance", "category", "caliberClasses"],
+        "note": ".30 Carbine is excluded (listed under Kurzpatronen). Classes group by bullet diameter, so a class can also hold cartridges of the book's Magnum group."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Inhaltsverzeichnis Langwaffen, Seite 3 (PDF p. 61)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Kurzbezeichnungen Langwaffen, Seite 4 (PDF p. 230)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Kalibereinteilung, Seite 10 (PDF p. 68)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seite 44, PDF p. 102",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.seriesShots",
+          "rules.timeLimits"
+        ]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seite 44, PDF p. 102",
+        "fields": ["rules.sights"],
+        "note": "Dot sights are equal to telescopic sights."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Kalibereinteilung, Seite 10 (PDF p. 68)",
+        "fields": ["rules.ammunition"],
+        "note": "Factory and reloaded cartridges are allowed; reloads must match the performance of the calibre."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Schießarten, Probeschüsse, Seite 4 (PDF p. 62)",
+        "fields": ["rules.sighters"],
+        "note": "At most 3 sighting shots, fired at a target marked for them, before the first scoring shot."
+      }
+    ]
+  }
+}

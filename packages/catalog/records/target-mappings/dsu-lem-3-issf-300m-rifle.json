@@ -1,0 +1,17 @@
+{
+  "id": "dsu-lem-3-issf-300m-rifle",
+  "discipline": "dsu-lem-3",
+  "face": "issf-300m-rifle",
+  "event": "dsu-lem-3-einzellader-matchgewehr-300-m",
+  "shotCount": 20,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seite 19, PDF p. 77",
+        "fields": ["discipline", "face", "event", "shotCount"]
+      }
+    ]
+  }
+}

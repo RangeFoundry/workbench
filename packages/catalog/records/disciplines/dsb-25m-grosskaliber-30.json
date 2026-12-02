@@ -1,0 +1,50 @@
+{
+  "id": "dsb-25m-grosskaliber-30",
+  "federation": "dsb",
+  "name": "Großkaliberpistole .30",
+  "number": "2.51",
+  "section": "0.21",
+  "page": "Teil 0 Seite 81, PDF p. 99",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "category": "pistol",
+  "rules": {
+    "firearm": "short-gun",
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "maxBarrelLength": {
+      "value": 153,
+      "raw": "15,3 cm"
+    }
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 81, PDF p. 99",
+        "fields": ["name", "number", "federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 81, PDF p. 99 (row 2.51)",
+        "fields": ["rules.firearm", "rules.positions", "rules.sights", "rules.maxBarrelLength"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.10.5, Teil 2 Seite 12, PDF p. 148",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.1.1 (2.50 to 2.59), Teil 2 Seite 2, PDF p. 138",
+        "fields": ["rules.supports"],
+        "note": "Two hands may hold the firearm."
+      }
+    ]
+  }
+}

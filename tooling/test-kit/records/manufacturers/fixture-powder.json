@@ -1,0 +1,13 @@
+{
+  "id": "fixture-powder",
+  "name": "Fixture Powder Co.",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "synthetic-test-data",
+        "note": "Invented name for tests and the example; not a real company."
+      }
+    ]
+  }
+}

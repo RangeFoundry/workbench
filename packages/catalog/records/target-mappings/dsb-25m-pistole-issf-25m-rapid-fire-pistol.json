@@ -1,0 +1,48 @@
+{
+  "id": "dsb-25m-pistole-issf-25m-rapid-fire-pistol",
+  "discipline": "dsb-25m-pistole",
+  "face": "issf-25m-rapid-fire-pistol",
+  "event": "dsb-25-m-pistole-duell",
+  "stage": "Duell",
+  "gauge": {
+    "value": 5.6,
+    "raw": "5,60 mm"
+  },
+  "shotCount": 30,
+  "sighters": 5,
+  "seriesShots": 5,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 3
+      },
+      "covers": "shot"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 10, Teil 0 Seite 68, PDF p. 86",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.11.3.2, Teil 0 Seite 40, PDF p. 58",
+        "fields": ["gauge"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.18.2, Teil 2 Seite 17, PDF p. 153 (six series of five shots)",
+        "fields": ["shotCount"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.18.3.1, Teil 2 Seite 17, PDF p. 153; 2.18.3.3, Teil 2 Seite 19, PDF p. 155",
+        "fields": ["sighters", "seriesShots", "timeLimits"],
+        "note": "One practice series of five shots in the duel mode. Each shot gets a 3 s exposure of the target."
+      }
+    ]
+  }
+}

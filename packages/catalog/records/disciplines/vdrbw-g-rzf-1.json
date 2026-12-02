@@ -1,0 +1,107 @@
+{
+  "id": "vdrbw-g-rzf-1",
+  "federation": "vdrbw",
+  "name": "Repetier-Zielfernrohrgewehr",
+  "number": "G-RZF 1",
+  "section": "9.9",
+  "page": "Seite 74, PDF p. 74",
+  "distance": {
+    "value": 300000,
+    "raw": "300 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": [
+      "rifle-22-cf",
+      "rifle-6mm",
+      "rifle-25",
+      "rifle-6-5",
+      "rifle-270",
+      "rifle-7mm",
+      "rifle-30",
+      "rifle-30-carbine",
+      "rifle-8mm",
+      "rifle-338"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["single-shot", "repeater"],
+    "positions": ["prone"],
+    "supports": ["rest"],
+    "sights": ["optical"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "ammunition": {
+      "handloads": true
+    },
+    "sighters": 5,
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1200,
+          "raw": "20 min"
+        },
+        "covers": "discipline",
+        "includesSighters": false
+      },
+      {
+        "duration": {
+          "value": 300,
+          "raw": "5 min"
+        },
+        "covers": "series",
+        "includesSighters": false
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "Kapitel 9, Inhaltsübersicht, Seite 57, PDF p. 57",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.9, Seite 74, PDF p. 74",
+        "fields": ["federation", "section", "page", "distance", "caliberClasses", "category"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1, Seite 59, PDF p. 59",
+        "fields": ["rules.firearm"],
+        "note": "Chapter 9 covers long guns."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1.4.1, Seite 59, PDF p. 59",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded ammunition is allowed. Bundeswehr ranges take only factory-loaded full-metal-jacket ammunition."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.9.1, 9.9.2, 9.9.7, 9.9.8, Seite 74, PDF p. 74",
+        "fields": [
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.minTriggerWeight"
+        ],
+        "note": "Prone on a rest at the fore-end; a bipod at the fore-end is allowed. Any telescopic sight."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.9.9, 9.9.10, 9.9.11, Seite 74, PDF p. 74",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "The time is for the 20-shot course; the 10-shot course has 10 minutes."
+      }
+    ]
+  }
+}

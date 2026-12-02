@@ -1,0 +1,28 @@
+{
+  "id": "bdmp-open-match-bdmp-1500",
+  "discipline": "bdmp-open-match",
+  "face": "bdmp-1500",
+  "event": "bdmp-open-match",
+  "shotCount": 60,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.11, Teil B, Seite 46 von 70, PDF p. 46",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.3, Teil C, Seite 44 von 142, PDF p. 44",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.4.4, Teil C, Seite 62 von 142, PDF p. 62",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "The match is Match 5 of C.8.2 (Teil C, PDF pp. 42 to 43): 7 (10), 25, 50 and 25 m or yd, 60 shots."
+  }
+}

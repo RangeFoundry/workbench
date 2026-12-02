@@ -1,0 +1,17 @@
+{
+  "id": "fixture-powder-plain",
+  "manufacturer": "fixture-powder",
+  "name": "PL10",
+  "grainForm": "flake",
+  "provenance": {
+    "kind": "computed",
+    "sources": [
+      {
+        "source": "synthetic-test-data",
+        "kind": "computed",
+        "fields": ["name", "grainForm"],
+        "note": "Invented record without a model, for tests."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "300-win-short-mag-wikipedia",
+  "origin": "catalogue",
+  "cartridge": "catalogue:300-win-short-mag",
+  "waterCapacity": {
+    "value": 5.184,
+    "raw": "80 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "wikipedia-300-winchester-short-magnum",
+        "retrieved": "2026-10-08",
+        "note": "Text: case capacity of 80 grains (footnote 2). The infobox gives 80.4 gr."
+      }
+    ]
+  }
+}

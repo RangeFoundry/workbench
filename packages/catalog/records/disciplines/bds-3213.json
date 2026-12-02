@@ -1,0 +1,96 @@
+{
+  "id": "bds-3213",
+  "federation": "bds",
+  "name": "100 m Intervall SG SL off. Vis. HL mind. 47 mm",
+  "number": "3213",
+  "section": "L 13.02",
+  "page": "Seite L-74, PDF p. 74",
+  "distance": {
+    "value": 100000,
+    "raw": "100 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["prone"],
+    "supports": ["freehand", "sling", "rest"],
+    "sights": ["open", "aperture"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "maxFirearmMass": {
+      "value": 5500
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed"]
+    },
+    "sighters": "unlimited",
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 8
+        },
+        "covers": "shot"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.02, Seite L-74, PDF p. 74",
+        "fields": ["name", "number", "federation", "section", "page", "distance"],
+        "note": "The handbook marks the discipline optional (O) (L 1.23)."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.02, Seite L-74, PDF p. 74",
+        "fields": ["category"],
+        "note": "The table bounds the cartridge by case length (47 mm), not by calibre."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.02, Seite L-74, PDF p. 74",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.minTriggerWeight",
+          "rules.maxFirearmMass"
+        ],
+        "note": "The row sits in the long gun part of the handbook."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.08.6, Seite L-83, PDF p. 83",
+        "fields": ["rules.supports"],
+        "note": "Supported means a bipod, or bench rests in the special class; shooting prone freehand is also allowed in these disciplines."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.06, Seite L-79, PDF p. 79",
+        "fields": ["rules.sights"],
+        "note": "A closed sight (aperture rear sight) is recorded as aperture; the handbook keeps it apart from a diopter, which is not allowed with a closed sight."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 15.01, Seite L-86, PDF p. 86",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded centerfire ammunition is allowed if the case matches factory dimensions and the law is met; lead and jacketed bullets of any shape, tracer and hard core excluded."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.04, L 13.06, Seite L-75, PDF p. 75",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "Each shot has an 8 second window, followed by a 12 second pause. Sighters have their own 5 minutes."
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+# Agent manual
+
+Ballistics: a web app, a REST API, a CLI and libraries for handloading, whose results are simulations, not load data.
+
+## Commands
+
+Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace-folder . <command>`. Where the host has Podman with podman-compose and no `docker` command, add `--docker-path podman` to `devcontainer up` and `devcontainer exec` (without it `exec` exits 1 and prints nothing), and `--docker-compose-path podman-compose` to `up`.
+
+- Install: `pnpm install` (also the pre-commit hook: Oxlint and Biome on the staged files).
+- Build: `pnpm run build`. The workspaces import each other's `dist/`, so build before a typecheck or a test.
+- Typecheck `pnpm run typecheck`, lint `pnpm run lint`, format and safe fixes `pnpm run format`.
+- Tests: `pnpm test` (all but the browser tests). End-to-end: `E2E_RECORDS=tooling/test-kit/records pnpm --filter @rangefoundry/catalog run build` (the test fixtures join the catalog bundle; build the catalog again without it before anything else), `pnpm run static:build`; then, each left running, `pnpm run pages:serve` (the export, port 3003) and `pnpm --filter @rangefoundry/api start` (the API, port 3000); then `pnpm run test:e2e`.
+- Records `pnpm run data:validate`; API contract `pnpm run api:check`, and `pnpm run api:conformance` against a running API.
+- Changed-files check: `pnpm run check:changed` (after `git fetch origin`): build, typecheck, lint, the German catalogue, knip and the comment check, then the tests CI's plan ([`apps/web/scripts/ci-plan.mts`](apps/web/scripts/ci-plan.mts)) picks for the changes since `origin/main`, uncommitted ones included.
+
+## Before you push
+
+- Run `pnpm run check:changed` after your last edit, right before every push. Never use `--no-verify`.
+- Don't poll CI: wait with `gh run watch <run-id> --compact --exit-status` or `gh pr checks --watch`.
+- `main` stays releasable. A red `main` is fixed before anything else merges.
+
+## Code
+
+- Reuse before reimplementing: before you write new logic, look for code that already does it, and extend or generalize that instead of building a parallel version.
+- Don't reinvent the wheel: when a well-maintained open-source package solves the problem (recent releases, a license in `allow-licenses` of [`.github/dependency-review-config.yml`](.github/dependency-review-config.yml), a small size), use it instead of writing our own, and name it and the reason in the pull request. A few lines of our own still beat a new dependency.
+- Comments only where the code cannot say it: one line, the why, not the how. `pnpm run check:changed` and CI fail a new multi-line comment outside the doc comments of the published API, and a reworded comment that drops a link, issue or decision reference ([`tools/src/comment-lines.ts`](tools/src/comment-lines.ts)).
+- Names: never call a file, folder or module `utils`, `helpers`, `common`, `misc` or `shared`. Name it after what it contains. A file that wants such a name has more than one job: split it.
+- UI: colors, spacing and sizes come from the tokens: the palette in [`tokens.css`](packages/design-tokens/css/tokens.css) of `@rangefoundry/design-tokens`, the other CSS custom properties of [`apps/web/src/globals.css`](apps/web/src/globals.css) and the control sizes of [`apps/web/src/lib/theme.ts`](apps/web/src/lib/theme.ts), on Mantine components. No new colors, font sizes, spacing or shadows when a token already covers the role. The color tokens of `globals.css` live in its first `:root` block, and each with its own light value also takes a dark one: `pnpm run lint` fails without it ([`dark-tokens.mts`](apps/web/scripts/dark-tokens.mts)).
+- Wording: results are simulations, not load data. No text calls a load or a result safe.
+
+## Tests
+
+- Do not add tests by default. Add one only when it fails if your change is reverted, hardcodes its expected values (never computed by production code, locale files or mocks), and runs at the single layer that owns the behavior.
+- Never test copy or translations, CSS classes, constants, third-party libraries, private state, timing or call counts. When you touch such a test, delete it instead of updating it.
+- There are no coverage thresholds.
+
+## Every change considers
+
+- Current browsers and phones: the versions and widths of [Supported browsers](apps/docs/docs/browsers.md) (320 and 390 CSS px).
+- Installing: the app ships a web app manifest ([`apps/web/src/lib/web-manifest.ts`](apps/web/src/lib/web-manifest.ts)); it has no service worker yet, so it needs a network.
+- English and German: every interface text goes through the catalogs of [Translating the interface](apps/docs/docs/translating.md).
+
+Footguns, read before changing the area:
+
+- [e2e: clicks, hovers and timing](docs/agents/footguns/e2e-clicks.md)
+- [The pinned Playwright image](docs/agents/footguns/playwright-image.md)
+- [Releases (release-please)](docs/agents/footguns/release-please.md)
+
+## Pointers
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, rules, commits and pull requests, releases.
+- [GLOSSARY.md](GLOSSARY.md) and [docs/agents/domain.md](docs/agents/domain.md): the terms to use.
+- [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md): where work items live.
+- [CI tools](apps/docs/docs/ci-tools.md).

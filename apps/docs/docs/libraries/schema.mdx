@@ -1,0 +1,40 @@
+---
+
+title: '@rangefoundry/schema'
+sidebar_label: schema
+description: Zod schemas, types and stored units of every record kind.
+---
+
+# `@rangefoundry/schema`
+
+The Zod schemas and TypeScript types of every record kind (cartridges, bullets, powders, loads, sessions and the rest), the stored unit of each quantity and its map to SI, and the reference format `catalogue:<record id>` or `user:<UUID>`. The [record model](../data/record-model.md) describes the records.
+
+## Install
+
+```sh
+npm install @rangefoundry/schema
+```
+
+Each library has its own [Semantic Versioning](../release.md#versions) version.
+
+## Entry points
+
+| Import                               | Contents                                                                                                                                      |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@rangefoundry/schema`               | Every schema, type and unit helper                                                                                                            |
+| `@rangefoundry/schema/json-schema/*` | The JSON Schema (draft 2020-12) of each record kind and file, written from its Zod schema: `<name>.schema.json`, such as `bullet.schema.json` |
+
+The JSON Schemas are part of the published contract: a change to them follows the [versioning rules](../release.md#versions) of the package.
+
+The JSON Schemas carry the fields, their types and bounds, and the rules of which fields must or must not be present together. Rules between values (a series total that must equal its shots) and conditional rules (a field allowed only for one base type) are checked by the Zod schemas alone.
+
+## Example
+
+import CodeBlock from '@theme/CodeBlock'
+import example from '!../../examples/schema/units-and-refs.ts?raw'
+
+<CodeBlock language="ts">{example}</CodeBlock>
+
+## Reference
+
+Every export with its doc comment: [library reference](pathname:///library/modules/_rangefoundry_schema.html).

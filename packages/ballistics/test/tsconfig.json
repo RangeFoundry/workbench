@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    // the velocity script imports the generator of shot-groups' scripts
+    "rootDir": "../.."
+  },
+  "include": [".", "../src", "../scripts"]
+}

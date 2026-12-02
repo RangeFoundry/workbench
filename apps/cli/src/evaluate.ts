@@ -1,0 +1,247 @@
+import {
+  type InteriorLoad,
+  type interior,
+  muzzleVelocityFromDownrange,
+  type Projectile,
+  recordLoad,
+  standardAtmosphere,
+  ValueError,
+} from '@rangefoundry/ballistics'
+import type { Bullet, Cartridge } from '@rangefoundry/schema'
+import {
+  bulletListFields,
+  isEstimatedCapacity,
+  loadWaterCapacity,
+  toSi,
+} from '@rangefoundry/schema'
+import { InputError } from '@rangefoundry/statistics'
+import { bulletDimensions } from '@rangefoundry/svg-drawings/bullet'
+import { chamberOf, seat } from '@rangefoundry/svg-drawings/seating'
+import { waterDensityGramsPerCm3 } from '@rangefoundry/units'
+import { printedConstruction } from './printed-construction.ts'
+import { type Records, withoutEstimates } from './records.ts'
+import type { Row } from './rows.ts'
+import { type Split, splitOf } from './split.ts'
+import { familyOf } from './unseen.ts'
+
+/** The interior model a run calls: the signature of `interior` of core. */
+export type InteriorModel = typeof interior
+
+/** Why a row is not used in the metrics. */
+export const reasons = [
+  'unknownCartridge',
+  'unknownBullet',
+  'unknownPowder',
+  'noPowderModel',
+  'noCaseCapacity',
+  'noBulletLength',
+  'noBulletShape',
+  'noBarrelLength',
+  'missingCartridgeValue',
+  'modelRefused',
+  'noBulletDrag',
+  'estimatedCapacity',
+] as const
+
+type Reason = (typeof reasons)[number]
+
+/** The model's muzzle velocity (m/s) and peak breech pressure (Pa) for a row, or why there is none. */
+export type Prediction = { velocity: number; pressure: number } | { reason: Reason }
+
+/** A row with its split, its powder's family and what the model gave. */
+export interface Outcome {
+  /** Position of the row among the rows read, from 0. */
+  index: number
+  row: Row
+  split: Split
+  family: string
+  /** Structure of the bullet record, else `<core material>-core`, else `unspecified`; `unknown` without a record; of a stand-in bullet, the structure its printed text names (`printedConstruction`) first. */
+  construction: string
+  prediction: Prediction
+  /** The capacity of the row's cartridge is an estimate (`isEstimatedCapacity`) and the row would be `noCaseCapacity` without it. */
+  estimatedCapacity?: true
+}
+
+/** The construction of a bullet record as its list item gives it (`bulletListFields`), for grouping. */
+export const constructionOf = (bullet: Bullet | undefined) => {
+  if (!bullet) return 'unknown'
+  return bulletListFields(bullet).construction ?? 'unspecified'
+}
+
+/** The construction a row is grouped by: of a stand-in bullet (`bulletMass` set) the one its printed text names, else that of the bullet record ({@link constructionOf}). */
+function rowConstruction(row: Row, records: Records) {
+  const printed = row.bulletMass === undefined ? undefined : row.printedBullet
+  const named = printed === undefined ? undefined : printedConstruction(printed)
+  return named ?? constructionOf(records.bullets.get(row.bullet))
+}
+
+/** What `seat` needs of a row besides the water density, or why it is not known. */
+function seatInputs(row: Row, cartridge: Cartridge, bullet: Bullet, records: Records) {
+  const water = loadWaterCapacity({
+    case: records.cases.get(row.cartridge),
+    cartridgeDefault: records.capacities.get(row.cartridge),
+  })
+  const chamber = chamberOf(cartridge.values)
+  const dimensions = bulletDimensions(bullet)
+  const coal = row.coal ?? chamber?.cartridgeL6
+  if (!water) return 'noCaseCapacity'
+  if (!dimensions) return 'noBulletLength'
+  if (row.barrel === undefined) return 'noBarrelLength'
+  if (!chamber || coal === undefined) return 'missingCartridgeValue'
+  return { dimensions, chamber, water: water.grams, barrel: row.barrel, coal }
+}
+
+/** The volume behind the seated bullet (m3) and the bullet travel (m) of a row, or why they are not known. */
+function seated(
+  row: Row,
+  cartridge: Cartridge,
+  bullet: Bullet,
+  records: Records,
+): { volume: number; travel: number } | Reason {
+  const inputs = seatInputs(row, cartridge, bullet, records)
+  if (typeof inputs === 'string') return inputs
+  try {
+    const s = seat({
+      bullet: inputs.dimensions,
+      chamber: inputs.chamber,
+      waterCapacity: inputs.water,
+      waterDensity: waterDensityGramsPerCm3,
+      barrelLength: inputs.barrel,
+      by: { kind: 'overallLength', value: inputs.coal },
+    })
+    if (!s.volumeBehindBullet || !s.travel) return 'noCaseCapacity'
+    return {
+      volume: toSi('volume', s.volumeBehindBullet.value),
+      travel: toSi('length', s.travel.value),
+    }
+  } catch (error) {
+    if (error instanceof RangeError) return 'noBulletShape'
+    throw error
+  }
+}
+
+/** The cartridge, bullet and powder records of a row, or why one is missing. */
+function recordsOf(row: Row, records: Records) {
+  const cartridge = records.cartridges.get(row.cartridge)
+  const bullet = records.bullets.get(row.bullet)
+  const powder = records.powders.get(row.powder)
+  if (!cartridge) return 'unknownCartridge'
+  if (!bullet) return 'unknownBullet'
+  if (!powder) return 'unknownPowder'
+  if (!powder.interior) return 'noPowderModel'
+  return { cartridge, bullet, powder }
+}
+
+/** The load of a row from its records, or why it cannot be built. */
+export function loadOf(row: Row, records: Records): InteriorLoad | Reason {
+  const found = recordsOf(row, records)
+  if (typeof found === 'string') return found
+  const { cartridge, bullet, powder } = found
+  const geometry = seated(row, cartridge, bullet, records)
+  if (typeof geometry === 'string') return geometry
+  try {
+    return recordLoad({
+      cartridge,
+      powder,
+      bullet: { mass: toSi('mass', bullet.mass.value), lengthMm: bullet.length?.value },
+      charge: toSi('mass', row.charge),
+      ...geometry,
+      ...(row.temperature !== undefined && { temperature: toSi('temperature', row.temperature) }),
+    })
+  } catch (error) {
+    if (error instanceof ValueError) return 'missingCartridgeValue'
+    if (error instanceof InputError) return 'modelRefused'
+    throw error
+  }
+}
+
+/** The prediction of `model` for one row. */
+export function predict(row: Row, records: Records, model: InteriorModel): Prediction {
+  const load = loadOf(row, records)
+  if (typeof load === 'string') return { reason: load }
+  try {
+    const result = model(load)
+    // a velocity or pressure that is not a finite number would turn every statistic into null, and a velocity at or below 0 would make the interval distance negative (inside every interval)
+    if (
+      !result.valid ||
+      !Number.isFinite(result.muzzleVelocity) ||
+      result.muzzleVelocity <= 0 ||
+      !Number.isFinite(result.peakBreechPressure)
+    )
+      return { reason: 'modelRefused' }
+    return { velocity: result.muzzleVelocity, pressure: result.peakBreechPressure }
+  } catch (error) {
+    if (error instanceof InputError) return { reason: 'modelRefused' }
+    throw error
+  }
+}
+
+/** Its G7 ballistic coefficients as velocity bands, else its G1 ones; undefined without one, or with two of one model that share a band start (alternatives, not bands). */
+function projectileOf(bullet: Bullet | undefined): Projectile | undefined {
+  if (!bullet?.diameter) return undefined
+  for (const model of ['G7', 'G1'] as const) {
+    const bands = (bullet.ballisticCoefficients ?? [])
+      .filter((c) => c.dragModel === model)
+      .map((c) => ({
+        ballisticCoefficient: toSi('ballisticCoefficient', c.value),
+        minVelocity: c.minVelocity?.value ?? 0,
+      }))
+    if (bands.length === 0) continue
+    if (new Set(bands.map((b) => b.minVelocity)).size < bands.length) return undefined
+    return {
+      mass: toSi('mass', bullet.mass.value),
+      diameter: toSi('length', bullet.diameter.value),
+      drag: { kind: 'bc', model, bands },
+    }
+  }
+  return undefined
+}
+
+/** Air of the flight to the measuring point: the ICAO standard atmosphere at sea level. */
+const seaLevel = standardAtmosphere(0)
+
+/** A velocity printed at a distance (`muzzleDistance` above 0) corrected with core's `muzzleVelocityFromDownrange` over the bullet record's drag in the standard atmosphere at sea level, `noBulletDrag` without a drag to fly; a row without a distance is a muzzle value and stays as it is. */
+export function atMuzzle(row: Row, records: Records): Row | { reason: 'noBulletDrag' } {
+  if (row.muzzleDistance === undefined || row.muzzleDistance === 0) return row
+  const projectile = projectileOf(records.bullets.get(row.bullet))
+  if (!projectile) return { reason: 'noBulletDrag' }
+  try {
+    const velocity = muzzleVelocityFromDownrange({
+      projectile,
+      air: seaLevel,
+      distance: row.muzzleDistance,
+      velocity: row.velocity,
+    })
+    return { ...row, velocity, printedVelocity: row.velocity }
+  } catch (error) {
+    if (error instanceof InputError) return { reason: 'noBulletDrag' }
+    throw error
+  }
+}
+
+/** The outcome of each row of the splits in `wanted`; other rows are left out. */
+export function outcomes(
+  rows: readonly Row[],
+  records: Records,
+  model: InteriorModel,
+  wanted: readonly Split[],
+): Outcome[] {
+  const measured = withoutEstimates(records)
+  return rows.flatMap((row, index) => {
+    const split = splitOf(row.cartridge)
+    if (!wanted.includes(split)) return []
+    const family = familyOf(records.powders.get(row.powder))
+    const construction = rowConstruction(row, records)
+    const prediction = predict(row, records, model)
+    const capacity = records.capacities.get(row.cartridge)
+    // a row refused for a reason checked before the capacity keeps that reason
+    const estimated =
+      capacity && isEstimatedCapacity(capacity) && loadOf(row, measured) === 'noCaseCapacity'
+    const flag = estimated ? { estimatedCapacity: true as const } : {}
+    // the correction applies to a row the model gave a result for, so the other reasons come first
+    const corrected = 'velocity' in prediction ? atMuzzle(row, records) : row
+    if ('reason' in corrected)
+      return [{ index, row, split, family, construction, prediction: corrected, ...flag }]
+    return [{ index, row: corrected, split, family, construction, prediction, ...flag }]
+  })
+}

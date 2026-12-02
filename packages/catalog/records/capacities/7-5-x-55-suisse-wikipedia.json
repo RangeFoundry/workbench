@@ -1,0 +1,20 @@
+{
+  "id": "7-5-x-55-suisse-wikipedia",
+  "origin": "catalogue",
+  "cartridge": "catalogue:7-5-x-55-suisse",
+  "waterCapacity": {
+    "value": 4.218,
+    "raw": "65.1 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "wikipedia-7-5x55mm-swiss",
+        "retrieved": "2026-11-18",
+        "note": "Infobox, Case capacity: 4.22 cm3 (65.1 gr H2O). The article cites the C.I.P. TDCC sheet 7,5 x 55 Suisse (revision 2016-05-18), which states no case capacity."
+      }
+    ]
+  },
+  "note": "No maker or standards body publishes a capacity for this case; the figure traces to no primary source."
+}

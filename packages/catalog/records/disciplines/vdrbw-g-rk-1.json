@@ -1,0 +1,85 @@
+{
+  "id": "vdrbw-g-rk-1",
+  "federation": "vdrbw",
+  "name": "Repetier-KK-Sportgewehr",
+  "number": "G-RK 1",
+  "section": "9.12",
+  "page": "Seite 80, PDF p. 80",
+  "distance": {
+    "value": 50000,
+    "raw": "50 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": ["rimfire-22"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["repeater"],
+    "positions": ["standing", "kneeling", "prone"],
+    "supports": ["freehand", "sling"],
+    "sights": ["open", "aperture"],
+    "ammunition": {
+      "handloads": true
+    },
+    "sighters": "unlimited",
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline",
+        "includesSighters": false
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "Kapitel 9, Inhaltsübersicht, Seite 57, PDF p. 57",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.12, Seite 80, PDF p. 80",
+        "fields": ["federation", "section", "page", "distance", "caliberClasses", "category"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1, Seite 59, PDF p. 59",
+        "fields": ["rules.firearm"],
+        "note": "Chapter 9 covers long guns."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1.4.1, Seite 59, PDF p. 59",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded ammunition is allowed. Bundeswehr ranges take only factory-loaded full-metal-jacket ammunition."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.12.1, 9.12.2, 9.12.8, Seite 80, PDF p. 80",
+        "fields": ["rules.actions", "rules.positions", "rules.supports", "rules.sights"],
+        "note": "No optical aids on the rifle."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1.3.2, Seite 59, PDF p. 59",
+        "fields": ["rules.supports"],
+        "note": "Sling in prone only: the original carrying strap may serve as a shooting aid. The discipline bars shooting slings, read here as a different item."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.12.9, 9.12.10, 9.12.11, Seite 80, PDF p. 80",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "Any number of sighters before each position. The time is not stopped for target changes or reloading."
+      }
+    ]
+  }
+}

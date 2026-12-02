@@ -1,0 +1,113 @@
+{
+  "id": "bds-2210",
+  "federation": "bds",
+  "name": "50 m Intervall SG SL KW opt. Vis.",
+  "number": "2210",
+  "section": "L 13.01",
+  "page": "Seite L-73, PDF p. 73",
+  "distance": {
+    "value": 50000,
+    "raw": "50 m",
+    "unit": "m"
+  },
+  "category": "carbine",
+  "caliberClasses": {
+    "ids": [
+      "rifle-30-carbine",
+      "revolver-32",
+      "revolver-357-38",
+      "pistol-40-10mm",
+      "revolver-44",
+      "pistol-45",
+      "revolver-45-colt",
+      "pistol-7-65",
+      "pistol-9mm"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["prone", "sitting"],
+    "supports": ["freehand"],
+    "sights": ["optical", "reflex"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "maxFirearmMass": {
+      "value": 6000
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed"]
+    },
+    "sighters": "unlimited",
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 8
+        },
+        "covers": "shot"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.01, Seite L-73, PDF p. 73",
+        "fields": ["name", "number", "federation", "section", "page", "distance"],
+        "note": "The handbook marks the discipline optional (O) (L 1.23)."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.01, Seite L-73, PDF p. 73",
+        "fields": ["category", "caliberClasses"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.01, Seite L-73, PDF p. 73",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.minTriggerWeight",
+          "rules.maxFirearmMass"
+        ]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.06, L 14.07, Seite L-79 and L-80, PDF pp. 79 and 80",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.08.1, Seite L-81, PDF p. 81",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Shooters aged 55 or more may sit instead of lying, where the range allows it."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 15.01, Seite L-86, PDF p. 86",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded centerfire ammunition is allowed when the case matches factory ammunition of the discipline."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.06, Seite L-75, PDF p. 75",
+        "fields": ["rules.sighters"],
+        "note": "Within 5 minutes."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 13.04, Seite L-75, PDF p. 75",
+        "fields": ["rules.seriesShots", "rules.timeLimits"],
+        "note": "Each shot has an 8 second window followed by a 12 second pause."
+      }
+    ]
+  }
+}

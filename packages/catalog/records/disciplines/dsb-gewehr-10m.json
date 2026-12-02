@@ -1,0 +1,63 @@
+{
+  "id": "dsb-gewehr-10m",
+  "federation": "dsb",
+  "name": "Gewehr 10 m",
+  "number": "1.10/1.11/1.20",
+  "section": "0.21",
+  "page": "Teil 0 Seite 76, PDF p. 94",
+  "distance": {
+    "value": 10000,
+    "raw": "10 m",
+    "unit": "m"
+  },
+  "caliberClasses": {
+    "ids": ["air-4-5"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["single-shot"],
+    "sights": ["aperture"],
+    "maxFirearmMass": {
+      "value": 5500
+    },
+    "sighters": "unlimited"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Seite 62 and 63, PDF pp. 80 and 81",
+        "fields": ["name", "federation"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Teil 0 Seite 76, PDF p. 94 (rows 1.10, 1.11 and 1.20, the 10 m air rifle disciplines on Scheibe Nr. 1)",
+        "fields": ["number", "section", "page", "distance"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 76, PDF p. 94 (rows 1.10, 1.11 and 1.20, the 10 m rifle disciplines on Scheibe Nr. 1)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 76, PDF p. 94 (rows 1.10, 1.11 and 1.20)",
+        "fields": ["rules.firearm", "rules.actions", "rules.sights"],
+        "note": "A repeater is allowed only as a single loader."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Wettbewerbstabelle Gewehr, Teil 1 Seite 19 and 20, PDF pp. 131 and 132 (rows 1.10, 1.20); Wettbewerbstabelle Auflagewettbewerbe, Teil 9 Seite 8, PDF p. 418 (row 1.11)",
+        "fields": ["rules.maxFirearmMass"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Schießzeiten table and its note, Teil 1 Seite 21, PDF p. 133; 9.2, Teil 9 Seite 1, PDF p. 411",
+        "fields": ["rules.sighters"],
+        "note": "Unlimited sighters in the common 15 min preparation time (Auflage: within the shooting time)."
+      }
+    ]
+  }
+}

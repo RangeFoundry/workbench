@@ -1,0 +1,46 @@
+{
+  "id": "dsb-unterhebelrepetierer-50m",
+  "federation": "dsb",
+  "name": "Unterhebelrepetierer 50 m",
+  "number": "1.56/1.57",
+  "section": "0.21",
+  "page": "Teil 0 Seite 78, PDF p. 96",
+  "distance": {
+    "value": 50000,
+    "raw": "50 m",
+    "unit": "m"
+  },
+  "category": "lever-action",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["lever-action"],
+    "positions": ["standing", "kneeling"]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 78, PDF p. 96 (rows 1.56 and 1.57)",
+        "fields": ["name", "number", "federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 78, PDF p. 96 (rows 1.56 and 1.57)",
+        "fields": ["rules.firearm", "rules.actions", "rules.positions"],
+        "note": "The rule book names the rifle kind as under-lever repeater in the competition name. Sitting is allowed from class Herren II or Damen II."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "1.7.1, Teil 1 Seite 14, PDF p. 126",
+        "fields": ["rules.actions"],
+        "note": "Rule 1.7 covers row 1.56 only."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "1.7.5, Teil 1 Seite 15, PDF p. 127",
+        "fields": ["rules.positions"]
+      }
+    ]
+  }
+}

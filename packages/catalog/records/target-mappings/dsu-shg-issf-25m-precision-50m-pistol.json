@@ -1,0 +1,18 @@
+{
+  "id": "dsu-shg-issf-25m-precision-50m-pistol",
+  "discipline": "dsu-shg",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "dsu-shg-schwarzpulver-hinterladergewehr-50-m",
+  "shotCount": 10,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 17, PDF p. 139",
+        "fields": ["discipline", "face", "event", "shotCount"],
+        "note": "13 shots are fired and the best 10 count."
+      }
+    ]
+  }
+}

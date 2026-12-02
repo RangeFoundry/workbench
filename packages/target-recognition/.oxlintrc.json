@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../oxlint.logic.json"],
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [],
+            "patterns": [
+              {
+                "group": [
+                  "@*/*",
+                  "@*/*/**",
+                  "!@rangefoundry/shot-groups",
+                  "!@rangefoundry/shot-groups/**",
+                  "!@rangefoundry/statistics",
+                  "!@rangefoundry/statistics/**"
+                ],
+                "message": "target-recognition-imports-shot-groups-statistics-zod: packages/target-recognition has no I/O: it imports only @rangefoundry/shot-groups, @rangefoundry/statistics, zod and its own files."
+              },
+              {
+                "regex": "^([^.@z]|z($|[^o])|zo($|[^d])|zod[^/])",
+                "message": "target-recognition-imports-shot-groups-statistics-zod: packages/target-recognition has no I/O: it imports only @rangefoundry/shot-groups, @rangefoundry/statistics, zod and its own files."
+              },
+              {
+                "regex": "^(\\.\\./)+[^.]",
+                "message": "target-recognition-imports-shot-groups-statistics-zod: packages/target-recognition has no I/O: it imports only @rangefoundry/shot-groups, @rangefoundry/statistics, zod and its own files."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

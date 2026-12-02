@@ -1,0 +1,28 @@
+{
+  "id": "bds-4102-issf-300m-rifle",
+  "discipline": "bds-4102",
+  "face": "issf-300m-rifle",
+  "event": "bds-4102-300-m-praz-dsg-ok",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-23, PDF p. 24",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 6.01, Seite L-32, PDF p. 32",
+        "fields": ["face"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 6.02, Seite L-34, PDF p. 34",
+        "fields": ["shotCount"],
+        "note": "Deutsche Meisterschaft 30 shots; Landesmeisterschaft 20; Bezirksmeisterschaft 15. The value is the Deutsche Meisterschaft program. The handbook also gives 20 shots for Landesmeisterschaften and 15 shots for Bezirksmeisterschaften."
+      }
+    ]
+  }
+}

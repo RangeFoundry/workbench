@@ -1,0 +1,22 @@
+{
+  "id": "dsb-unterhebelrepetierer-50m-issf-25m-precision-50m-pistol",
+  "discipline": "dsb-unterhebelrepetierer-50m",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "dsb-unterhebelrepetierer-50-m",
+  "shotCount": 40,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 78, PDF p. 96 (rows 1.56 and 1.57, column Scheibe Nr.); 1.7.4, Teil 1 Seite 15, PDF p. 127",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "1.7.5, Teil 1 Seite 15, PDF p. 127; 0.21, Teil 0 Seite 78, PDF p. 96 (column Wettkampfschüsse)",
+        "fields": ["shotCount"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "id": "bds-z21-25m-buechse",
+  "name": "BDS-25m-Präzisionsscheibe Büchse (Z21)",
+  "federation": "bds",
+  "rings": [
+    {
+      "value": 6,
+      "diameter": {
+        "value": 250
+      }
+    },
+    {
+      "value": 7,
+      "diameter": {
+        "value": 200
+      }
+    },
+    {
+      "value": 8,
+      "diameter": {
+        "value": 150
+      }
+    },
+    {
+      "value": 9,
+      "diameter": {
+        "value": 100
+      }
+    },
+    {
+      "value": 10,
+      "diameter": {
+        "value": 50
+      }
+    }
+  ],
+  "innerTen": {
+    "diameter": {
+      "value": 25
+    }
+  },
+  "blackDiameter": {
+    "value": 200
+  },
+  "events": [
+    {
+      "id": "20xx-25-m-prazisionsschiessen-buchse",
+      "name": "20xx 25 m Präzisionsschießen Büchse",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "Anhang 1, Z 21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2801-25-m-kombi-sg-sl-kw-off-vis-teil-prazision",
+      "name": "2801 25 m Kombi SG SL KW off. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2802-25-m-kombi-sg-sl-kk-opt-vis-teil-prazision",
+      "name": "2802 25 m Kombi SG SL KK opt. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2803-25-m-kombi-rb-kw-off-vis-teil-prazision",
+      "name": "2803 25 m Kombi RB KW off. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2804-25-m-kombi-rb-kk-off-vis-teil-prazision",
+      "name": "2804 25 m Kombi RB KK off. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2810-25-m-kombi-sg-sl-kw-opt-vis-teil-prazision",
+      "name": "2810 25 m Kombi SG SL KW opt. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2811-25-m-kombi-rb-kw-opt-vis-teil-prazision",
+      "name": "2811 25 m Kombi RB KW opt. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2812-25-m-kombi-sg-sl-kk-off-vis-teil-prazision",
+      "name": "2812 25 m Kombi SG SL KK off. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "2814-25-m-kombi-rb-kk-bel-vis-teil-prazision",
+      "name": "2814 25 m Kombi RB KK bel. Vis., Teil Präzision",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "L 7.02, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "3812-md-buchse-langwaffenkaliber-sg-sl-off-vis-hl-u-47-mm",
+      "name": "3812 MD Büchse Langwaffenkaliber SG SL off. Vis. HL u. 47 mm",
+      "distance": {
+        "value": 50000,
+        "raw": "30, 40, 50 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "3813-md-buchse-sg-sl-off-vis-hl-mind-47-mm",
+      "name": "3813 MD Büchse SG SL off. Vis. HL mind. 47 mm",
+      "distance": {
+        "value": 50000,
+        "raw": "30, 40, 50 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "3814-md-buchse-sg-sl-opt-vis-hl-u-47-mm",
+      "name": "3814 MD Büchse SG SL opt. Vis. HL u. 47 mm",
+      "distance": {
+        "value": 50000,
+        "raw": "30, 40, 50 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "3815-md-buchse-sg-sl-opt-vis-hl-mind-47-mm",
+      "name": "3815 MD Büchse SG SL opt. Vis. HL mind. 47 mm",
+      "distance": {
+        "value": 50000,
+        "raw": "30, 40, 50 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4801-md-buchse-sg-sl-kw-off-vis",
+      "name": "4801 MD Büchse SG SL KW off. Vis.",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4802-md-buchse-sg-sl-kk-opt-vis",
+      "name": "4802 MD Büchse SG SL KK opt. Vis.",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4803-md-buchse-rb-kw-off-vis",
+      "name": "4803 MD Büchse RB KW off. Vis.",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4810-md-buchse-sg-sl-kw-opt-vis",
+      "name": "4810 MD Büchse SG SL KW opt. Vis.",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4812-md-buchse-sg-sl-kk-off-vis",
+      "name": "4812 MD Büchse SG SL KK off. Vis.",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4814-md-buchse-rb-kk-beliebige-optik",
+      "name": "4814 MD Büchse RB KK beliebige Optik",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4821-md-buchse-pistole-mit-anschlagschaft-offene-visierung",
+      "name": "4821 MD Büchse Pistole mit Anschlagschaft, offene Visierung",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    },
+    {
+      "id": "4822-md-buchse-pistole-mit-anschlagschaft-optische-visierung",
+      "name": "4822 MD Büchse Pistole mit Anschlagschaft, optische Visierung",
+      "distance": {
+        "value": 25000,
+        "raw": "15, 20, 25 m"
+      },
+      "section": "L 12.05, Z21",
+      "scoring": "touch"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter"],
+        "page": "Z21 (printed Z-21, PDF p. 22)"
+      },
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "fields": ["events.name", "events.distance", "events.section"],
+        "page": "Anhang 1 (printed Z-22 to Z-24, PDF pp. 23 to 25), Zielscheibe Z21"
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "fields": ["events.name", "events.distance", "events.section"],
+        "page": "L 7.02, Seite L-39 and L-40, PDF pp. 39 and 40; L 7.04, Seite L-41, PDF p. 41"
+      },
+      {
+        "source": "bds-sporthandbuch-allgemein-2026",
+        "fields": ["events.scoring"],
+        "page": "A 9.02, Seite A-22, PDF p. 22"
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 12.01, L 12.05, Seite L-65 to L-69, PDF pp. 65 to 69",
+        "fields": ["events.name", "events.distance", "events.section"]
+      }
+    ]
+  }
+}

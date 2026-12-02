@@ -1,0 +1,28 @@
+{
+  "id": "bdmp-sdg-1-issf-300m-rifle",
+  "discipline": "bdmp-sdg-1",
+  "face": "issf-300m-rifle",
+  "event": "bdmp-sdg-1-steinschloss-dienstgewehr-1",
+  "shotCount": 10,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.3, Teil B, Seite 18 von 70, PDF p. 18",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.3.11, Teil E, Seite 12 von 42, PDF p. 12",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.3.9, Teil E, Seite 12 von 42, PDF p. 12",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "13 shots are fired and the best 10 count. B.11.1 (Teil B, PDF p. 8) lists this discipline on the ISSF 25 m/50 m pistol face and B.11.3 (Teil B, PDF p. 18) lists it on BDMP-Scheibe Nr. 2 (ISSF 300 m). Chapter E.3.11 names BDMP-Scheibe Nr. 2 (ISSF 300 m) at 50 m, and the record follows the chapter."
+  }
+}

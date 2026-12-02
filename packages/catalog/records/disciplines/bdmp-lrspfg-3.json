@@ -1,0 +1,96 @@
+{
+  "id": "bdmp-lrspfg-3",
+  "federation": "bdmp",
+  "name": "LR Schwarzpulverfreigewehr, 300 bis 900 m",
+  "number": "SPFG3",
+  "section": "E.6",
+  "page": "Teil E, Seite 17 bis 22 von 42, PDF pp. 17 to 22",
+  "distance": {
+    "value": 900000,
+    "raw": "300 bis 900m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "rules": {
+    "actions": ["single-shot"],
+    "positions": ["prone"],
+    "supports": ["sling"],
+    "sights": ["open", "aperture"],
+    "maxFirearmMass": {
+      "value": 6000,
+      "raw": "6 kg"
+    },
+    "ammunition": {
+      "bulletTypes": ["lead"]
+    },
+    "sighters": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline",
+        "includesSighters": true
+      },
+      {
+        "duration": {
+          "value": 2700,
+          "raw": "45 min"
+        },
+        "covers": "discipline",
+        "includesSighters": true
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6, E.6.1, Teil E, Seite 17 von 42, PDF p. 17",
+        "fields": ["name", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.8, Teil E, Seite 18 von 42, PDF p. 18",
+        "fields": ["number"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.8, Teil E, Seite 18 von 42, PDF p. 18",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.1, Teil E, Seite 17 von 42, PDF p. 17",
+        "fields": ["rules.actions", "rules.maxFirearmMass"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.3, Teil E, Seite 17 von 42, PDF p. 17",
+        "fields": ["rules.sights"],
+        "note": "Two aiming elements without magnification, made before 1900."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.4, Teil E, Seite 17 von 42, PDF p. 17",
+        "fields": ["rules.ammunition"],
+        "note": "Soft lead or lead alloy; no jacketed or partly jacketed bullets."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.7, Teil E, Seite 18 von 42, PDF p. 18",
+        "fields": ["rules.sighters", "rules.timeLimits"],
+        "note": "5 sighters and 10 scored shots in 30 minutes; the announcement may instead set 5 sighters and 15 scored shots in 45 minutes."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.6, Teil E, Seite 18 von 42, PDF p. 18",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Prone with sling for 300 to 700 yards (up to 600 m); from 800 yards a rest that supports only the hand is allowed."
+      }
+    ],
+    "note": "Class SPFG 3 of E.6. E.6.8 gives 300 to 900 m and does not say which distances make a match, the record holds the longest."
+  }
+}

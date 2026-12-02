@@ -1,0 +1,127 @@
+{
+  "id": "bds-z4-100m-zf",
+  "name": "BDS-100m-ZF-Scheibe (Z4)",
+  "federation": "bds",
+  "rings": [
+    {
+      "value": 1,
+      "diameter": {
+        "value": 180
+      }
+    },
+    {
+      "value": 2,
+      "diameter": {
+        "value": 163
+      }
+    },
+    {
+      "value": 3,
+      "diameter": {
+        "value": 146
+      }
+    },
+    {
+      "value": 4,
+      "diameter": {
+        "value": 129
+      }
+    },
+    {
+      "value": 5,
+      "diameter": {
+        "value": 112
+      }
+    },
+    {
+      "value": 6,
+      "diameter": {
+        "value": 95
+      }
+    },
+    {
+      "value": 7,
+      "diameter": {
+        "value": 78
+      }
+    },
+    {
+      "value": 8,
+      "diameter": {
+        "value": 61
+      }
+    },
+    {
+      "value": 9,
+      "diameter": {
+        "value": 44
+      }
+    },
+    {
+      "value": 10,
+      "diameter": {
+        "value": 27
+      }
+    }
+  ],
+  "innerTen": {
+    "diameter": {
+      "value": 13.5
+    }
+  },
+  "blackDiameter": {
+    "value": 112
+  },
+  "events": [
+    {
+      "id": "3102-100-m-praz-psg",
+      "name": "3102 100 m Präz. PSG",
+      "distance": {
+        "value": 100000,
+        "raw": "100 m"
+      },
+      "section": "Anhang 1, Z4",
+      "scoring": "touch"
+    },
+    {
+      "id": "3416-100-m-fertigkeit-zf-gewehr-sl-b-6-4-mm",
+      "name": "3416 100 m Fertigkeit ZF-Gewehr SL b. 6,4 mm",
+      "distance": {
+        "value": 100000,
+        "raw": "100 m"
+      },
+      "section": "Anhang 1, Z4",
+      "scoring": "touch"
+    },
+    {
+      "id": "3420-100-m-fertigkeit-zf-gewehr-sl-u-6-4-mm",
+      "name": "3420 100 m Fertigkeit ZF-Gewehr SL ü. 6,4 mm",
+      "distance": {
+        "value": 100000,
+        "raw": "100 m"
+      },
+      "section": "Anhang 1, Z4",
+      "scoring": "touch"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter"],
+        "page": "Z4 (printed Z-4, PDF p. 5)"
+      },
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "fields": ["events.name", "events.distance", "events.section"],
+        "page": "Anhang 1 (printed Z-22 to Z-24, PDF pp. 23 to 25), Zielscheibe Z4"
+      },
+      {
+        "source": "bds-sporthandbuch-allgemein-2026",
+        "fields": ["events.scoring"],
+        "page": "A 9.02, Seite A-22, PDF p. 22"
+      }
+    ]
+  }
+}

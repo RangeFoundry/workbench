@@ -1,0 +1,2 @@
+/** `U` when annotation `T` and parser type `U` are assignable both ways, else `never`, so tsc fails on missing or extra keys or enum members, a looser type or another optionality; it cannot tell `$strict` from `$strip` (a `$strip` annotation also passes for a loose object, so check strictness by eye) nor see what a schema checks within its type (`.min()`, `.regex()`, `.refine()`, `.describe()`, `.meta()`). */
+export type Exact<T, U> = [T] extends [U] ? ([U] extends [T] ? U : never) : never

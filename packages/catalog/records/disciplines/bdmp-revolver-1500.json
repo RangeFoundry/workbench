@@ -1,0 +1,77 @@
+{
+  "id": "bdmp-revolver-1500",
+  "federation": "bdmp",
+  "name": "Revolver 1500",
+  "section": "C.9.1",
+  "page": "Teil C, Seite 59 von 142, PDF p. 59",
+  "distance": {
+    "value": 50000,
+    "raw": "50 Meter/Yards",
+    "unit": "m/yd"
+  },
+  "category": "revolver",
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["revolver"],
+    "positions": ["standing", "kneeling", "sitting", "prone"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "minTriggerWeight": {
+      "value": 1135
+    },
+    "maxBarrelLength": {
+      "value": 152.4,
+      "raw": "6 Zoll"
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket", "hollow-point", "wadcutter"]
+    }
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.1, C.9.1.1, Teil C, Seite 59 von 142, PDF p. 59",
+        "fields": ["name", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.2, Teil C, Seite 42 bis 43 von 142, PDF pp. 42 to 43",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.1, Teil C, Seite 3 von 142, PDF p. 3",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.1.1, C.9.1.2, Teil C, Seite 59 von 142, PDF p. 59",
+        "fields": [
+          "rules.actions",
+          "rules.sights",
+          "rules.minTriggerWeight",
+          "rules.maxBarrelLength"
+        ]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.2, Teil C, Seite 42 bis 43 von 142, PDF pp. 42 to 43",
+        "fields": ["rules.positions"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.4, Teil C, Seite 44 bis 46 von 142, PDF pp. 44 to 46",
+        "fields": ["rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.10 a), b), Teil C, Seite 49 von 142, PDF p. 49",
+        "fields": ["rules.ammunition"]
+      }
+    ],
+    "note": "Metres or yards. May also be shot with optical sights, scored separately (Revolver 1500 - Optical Sight, C.9.1.B). The trigger minimum applies in single action, or in double action when there is no single action. Optical sights are allowed in a separately scored class (C.9.1.B). A maximum muzzle energy of 600 J applies to the match."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "bdmp-cism-100m-bdmp-nr1-100m",
+  "discipline": "bdmp-cism-100m",
+  "face": "bdmp-nr1-100m",
+  "event": "cism-gewehr-100-m",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.2, Teil B, Seite 12 von 70, PDF p. 12",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.5.12, Teil D, Seite 28 von 294, PDF p. 28",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.5.10, Teil D, Seite 27 von 294, PDF p. 27",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "Three passes of 10 shots (D.5.10)."
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "id": "dsb-perkussionsfreigewehr-300m",
+  "federation": "dsb",
+  "name": "Perkussionsfreigewehr 300 m",
+  "number": "7.16",
+  "section": "0.21",
+  "page": "Teil 0 Seite 88, PDF p. 106",
+  "distance": {
+    "value": 300000,
+    "raw": "300 m",
+    "unit": "m"
+  },
+  "category": "muzzle-loader",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["single-shot"],
+    "positions": ["prone"],
+    "supports": ["freehand", "sling"],
+    "sights": ["open", "aperture"],
+    "ammunition": {
+      "bulletTypes": ["lead"]
+    },
+    "sighters": "unlimited",
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 2400,
+          "raw": "40 min"
+        },
+        "covers": "discipline",
+        "includesSighters": false
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 88, PDF p. 106",
+        "fields": ["name", "number", "federation", "section", "page", "distance"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Teil 7 Seite 1, PDF p. 339 (title: Regeln für das Schießen mit Vorderladerwaffen)",
+        "fields": ["category"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 88, PDF p. 106 (row 7.16)",
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.timeLimits"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "7.4.2.1, Teil 7 Seite 3, PDF p. 341; 1.1.1, Teil 1 Seite 1, PDF p. 113",
+        "fields": ["rules.supports"],
+        "note": "A sling is allowed in the prone muzzle-loader disciplines and with the musket."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Vorderladertabelle (row 7.16), Teil 7 Seite 12 and 13, PDF pp. 350 and 351",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "7.2.1.2, Teil 7 Seite 2, PDF p. 340",
+        "fields": ["rules.ammunition"],
+        "note": "Lead bullets in the ball disciplines."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "7.7.1, Teil 7 Seite 6, PDF p. 344",
+        "fields": ["rules.sighters"],
+        "note": "Unlimited sighters in the 10 min preparation time."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "7.7.3, Teil 7 Seite 6, PDF p. 344",
+        "fields": ["rules.timeLimits"],
+        "note": "Scoring time only; the sighters fall in the preparation time."
+      }
+    ]
+  }
+}

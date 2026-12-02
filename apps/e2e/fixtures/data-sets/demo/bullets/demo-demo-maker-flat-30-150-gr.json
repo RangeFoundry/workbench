@@ -1,0 +1,20 @@
+{
+  "id": "demo-demo-maker-flat-30-150-gr",
+  "manufacturer": "demo-maker",
+  "name": "Flat .30 150 gr",
+  "caliber": ".308",
+  "diameter": { "value": 7.82 },
+  "mass": { "value": 9.72 },
+  "length": { "value": 28.4 },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "demo-source",
+        "retrieved": "2026-11-23",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

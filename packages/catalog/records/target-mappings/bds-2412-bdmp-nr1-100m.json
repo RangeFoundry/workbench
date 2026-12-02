@@ -1,0 +1,27 @@
+{
+  "id": "bds-2412-bdmp-nr1-100m",
+  "discipline": "bds-2412",
+  "face": "bdmp-nr1-100m",
+  "event": "bds-2412-50m-fertigkeit-sg-sl-kk-off-vis",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-22, PDF p. 23",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 5.01, Seite L-28, PDF p. 28",
+        "fields": ["face"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 5.04, Seite L-30, PDF p. 30",
+        "fields": ["shotCount"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "vectan",
+  "name": "Vectan",
+  "country": "FR",
+  "website": "https://www.vectan.fr/",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vectan-catalogue-12-2023-powder-ranges",
+        "url": "https://www.vectan.fr/images/files/NS-23-12-CATALOGUE-PP-WEB.pdf",
+        "retrieved": "2026-10-13",
+        "fields": ["name"]
+      },
+      {
+        "title": "Vectan, mentions légales",
+        "publisher": "Nobel Sport",
+        "url": "https://www.vectan.fr/FR/mentions-legales",
+        "retrieved": "2026-11-06",
+        "fields": ["country", "website"],
+        "origin": "manufacturer",
+        "note": "NOBELSPORT SA, 57 Rue Pierre Charron, 75008 Paris, France."
+      }
+    ]
+  }
+}

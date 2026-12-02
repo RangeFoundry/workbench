@@ -1,0 +1,102 @@
+{
+  "id": "bdmp-nr3",
+  "name": "BDMP-Scheibe Nr. 3",
+  "federation": "bdmp",
+  "rings": [
+    {
+      "value": 2,
+      "diameter": {
+        "value": 90
+      }
+    },
+    {
+      "value": 3,
+      "diameter": {
+        "value": 70
+      }
+    },
+    {
+      "value": 4,
+      "diameter": {
+        "value": 50
+      }
+    },
+    {
+      "value": 5,
+      "diameter": {
+        "value": 30
+      }
+    }
+  ],
+  "innerTen": {
+    "diameter": {
+      "value": 20
+    }
+  },
+  "blackDiameter": {
+    "value": 60,
+    "raw": "6,0 x 6,0 cm"
+  },
+  "events": [
+    {
+      "id": "bdmp-zg-1-100-m",
+      "name": "BDMP ZG 1 100 m",
+      "distance": {
+        "value": 100000,
+        "raw": "100 m"
+      },
+      "section": "B.11.4 and D.11.11, D.11.13 (Teil B, PDF p. 20; Teil D, PDF p. 68)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-zg-6-50-m",
+      "name": "BDMP ZG 6 50 m",
+      "distance": {
+        "value": 50000,
+        "raw": "50 m"
+      },
+      "section": "B.11.4 and D.14A.11, D.14A.13 (Teil B, PDF p. 20; Teil D, PDF p. 86)",
+      "scoring": "touch"
+    }
+  ],
+  "paper": {
+    "format": "A3",
+    "width": {
+      "value": 420
+    },
+    "height": {
+      "value": 297
+    }
+  },
+  "note": "The black area is a square of 6 cm side. Ring 1 is the rest of the field. B.11.4 prints ring 5 = 3.0 cm, mouche 2.0 cm, ring spacing 1.0 cm and outer circle 9.0 cm. The record reads the spacing as radial (diameters step by 20 mm: 30, 50, 70, 90 mm), which gives the printed outer circle.",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.4 (Teil B, Seite 20 von 70, PDF p. 20)",
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter", "paper"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.4 (Teil B, Seite 20 von 70, PDF p. 20)",
+        "fields": ["events.name", "events.distance", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.11.11, D.11.13 (Teil D, Seite 68 von 294, PDF p. 68)",
+        "fields": ["events.name", "events.distance", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.14A.11, D.14A.13 (Teil D, Seite 86 von 294, PDF p. 86)",
+        "fields": ["events.name", "events.distance", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-6",
+        "page": "A.3.21.1.3, Teil A, Seite 14 von 32, PDF p. 14",
+        "fields": ["events.scoring"]
+      }
+    ]
+  }
+}

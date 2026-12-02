@@ -1,0 +1,62 @@
+{
+  "id": "bdmp-sppdg-1",
+  "federation": "bdmp",
+  "name": "Schwarzpulverpatronen DG 1",
+  "number": "SPPDG 1",
+  "section": "E.7",
+  "page": "Teil E, Seite 23 bis 24 von 42, PDF pp. 23 to 24",
+  "distance": {
+    "value": 100000,
+    "raw": "100 m",
+    "unit": "m"
+  },
+  "category": "service-rifle",
+  "rules": {
+    "firearm": "long-gun",
+    "positions": ["prone"],
+    "supports": ["freehand", "sling"],
+    "sights": ["original"],
+    "sighters": "unlimited",
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline",
+        "includesSighters": true
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7, E.7.1, Teil E, Seite 23 von 42, PDF p. 23",
+        "fields": ["name", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.11, Teil E, Seite 24 von 42, PDF p. 24",
+        "fields": ["number", "distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.1, Teil E, Seite 23 von 42, PDF p. 23",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.4, E.7.5, E.7.8, Teil E, Seite 23 von 42, PDF p. 23",
+        "fields": ["rules.sights", "rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.9, E.7.10, Teil E, Seite 24 von 42, PDF p. 24",
+        "fields": ["rules.sighters", "rules.timeLimits"]
+      }
+    ],
+    "note": "Shooters aged 60 and over may shoot from a rest (E.0.14)."
+  }
+}

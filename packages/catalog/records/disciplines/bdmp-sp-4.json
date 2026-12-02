@@ -1,0 +1,70 @@
+{
+  "id": "bdmp-sp-4",
+  "federation": "bdmp",
+  "name": "Sportpistole 4",
+  "number": "SP4",
+  "section": "C.13C",
+  "page": "Teil C, Seite 84 bis 85 von 142, PDF pp. 84 to 85",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["revolver", "semi-automatic"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket", "hollow-point", "wadcutter"]
+    },
+    "sighters": 5,
+    "seriesShots": 5
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C, C.13C.1, Teil C, Seite 84 von 142, PDF p. 84",
+        "fields": ["name", "number", "federation", "section", "page"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.6, Teil C, Seite 85 von 142, PDF p. 85",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.1, Teil C, Seite 3 von 142, PDF p. 3",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.1, Teil C, Seite 84 von 142, PDF p. 84",
+        "fields": ["rules.actions", "rules.sights", "rules.minTriggerWeight"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.3, Teil C, Seite 84 von 142, PDF p. 84",
+        "fields": ["rules.ammunition"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.4, Teil C, Seite 84 bis 85 von 142, PDF pp. 84 to 85",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.7, Teil C, Seite 85 von 142, PDF p. 85",
+        "fields": ["rules.sighters", "rules.seriesShots"]
+      }
+    ],
+    "note": "Each calibre class has its own minimum momentum, which is not stored. Sighters and series size hold for both stages; the stage times are on the target mappings."
+  }
+}

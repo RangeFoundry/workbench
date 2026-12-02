@@ -1,0 +1,21 @@
+{
+  "id": "tst-hodgdon-test-powder",
+  "manufacturer": "hodgdon",
+  "name": "Test Powder",
+  "sourceModel": {
+    "model": "test-set-records",
+    "burnRate": 0.8429,
+    "form": { "a0": 0, "a1": 0, "z1": 0.3, "z2": 0.6 },
+    "heat": { "value": 4300000 },
+    "gamma": 1.24,
+    "density": { "value": 1.6 },
+    "referenceTemperature": { "value": 294.15 },
+    "quality": 0.35
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      { "source": "test-set-source", "retrieved": "2026-11-23", "fields": ["sourceModel"] }
+    ]
+  }
+}

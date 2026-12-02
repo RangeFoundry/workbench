@@ -1,0 +1,115 @@
+{
+  "id": "dsb-25m-schnellfeuerpistole",
+  "federation": "dsb",
+  "name": "25 m Schnellfeuerpistole",
+  "number": "2.30",
+  "section": "2.16",
+  "page": "Teil 2 Seite 15, PDF p. 151",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "category": "pistol",
+  "caliberClasses": {
+    "ids": ["rimfire-22"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "maxBarrelLength": {
+      "value": 153,
+      "raw": "15,3 cm"
+    },
+    "maxFirearmMass": {
+      "value": 1400
+    },
+    "ammunition": {
+      "minBulletMass": {
+        "value": 2.53,
+        "raw": "39 grain"
+      }
+    },
+    "sighters": 5,
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 8
+        },
+        "covers": "series"
+      },
+      {
+        "duration": {
+          "value": 6
+        },
+        "covers": "series"
+      },
+      {
+        "duration": {
+          "value": 4
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Teil 2 Seite 15, PDF p. 151",
+        "fields": ["name", "number", "federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.16.1, Teil 2 Seite 15, PDF p. 151",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 81, PDF p. 99 (row 2.30)",
+        "fields": ["rules.firearm", "rules.positions", "rules.sights", "rules.maxBarrelLength"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.10.5, Teil 2 Seite 12, PDF p. 148",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.1, Teil 2 Seite 1, PDF p. 137",
+        "fields": ["rules.supports"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.16, Teil 2 Seite 15, PDF p. 151",
+        "fields": ["rules.actions"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Pistolentabelle, Teil 2 Seite 23, PDF p. 159 (row 2.30)",
+        "fields": ["rules.maxFirearmMass", "rules.minTriggerWeight", "rules.maxBarrelLength"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.16.1, Teil 2 Seite 15, PDF p. 151",
+        "fields": ["rules.ammunition"],
+        "note": "Rimfire 5.6 mm; the muzzle velocity must also reach 250 m/s."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.16.2, Teil 2 Seite 15, PDF p. 151",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "One practice series (taken as five shots) in 8 s before each round of 30. Series times listed in program order: two at 8 s, two at 6 s, two at 4 s."
+      }
+    ]
+  }
+}

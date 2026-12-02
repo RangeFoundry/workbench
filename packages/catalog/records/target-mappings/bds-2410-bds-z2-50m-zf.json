@@ -1,0 +1,27 @@
+{
+  "id": "bds-2410-bds-z2-50m-zf",
+  "discipline": "bds-2410",
+  "face": "bds-z2-50m-zf",
+  "event": "2410-50m-fertigkeit-sg-sl-kw-opt-vis",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-22, PDF p. 23",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 5.01, Seite L-27, PDF p. 27",
+        "fields": ["face"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 5.04, Seite L-30, PDF p. 30",
+        "fields": ["shotCount"]
+      }
+    ]
+  }
+}

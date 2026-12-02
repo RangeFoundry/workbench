@@ -1,0 +1,55 @@
+{
+  "id": "dsu-svsm",
+  "federation": "dsu",
+  "name": "Vorderlader-Steinschlossmuskete 50 m",
+  "number": "SVSM",
+  "section": "Kapitel 4, A) Vorderlader, II. Langwaffen, SVSM",
+  "page": "Seite 16, PDF p. 138",
+  "distance": {
+    "value": 50000,
+    "raw": "50 Meter",
+    "unit": "m"
+  },
+  "category": "muzzle-loader",
+  "rules": {
+    "firearm": "long-gun",
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["original"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 2100,
+          "raw": "35 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 16, PDF p. 138",
+        "fields": ["federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Schwarzpulver und Vorderlader, Seite 1 (PDF p. 233)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 16, PDF p. 138",
+        "fields": ["rules.firearm", "rules.positions", "rules.supports", "rules.timeLimits"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 16, PDF p. 138",
+        "fields": ["rules.sights"],
+        "note": "Fixed front sight only, as the ordnance pattern has it."
+      }
+    ]
+  }
+}

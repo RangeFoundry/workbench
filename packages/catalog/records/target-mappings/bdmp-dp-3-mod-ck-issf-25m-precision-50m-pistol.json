@@ -1,0 +1,23 @@
+{
+  "id": "bdmp-dp-3-mod-ck-issf-25m-precision-50m-pistol",
+  "discipline": "bdmp-dp-3-mod-ck",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "bdmp-dp-3-mod-c-k-dienstpistole-3-modifikation-carbine-kit",
+  "shotCount": 15,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A.6, Teil C, Seite 17 von 142, PDF p. 17",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.5A.8, Teil C, Seite 17 von 142, PDF p. 17",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "The list of disciplines in B.11.1 (Teil B, PDF p. 8) does not name DP 3 Mod. C.K.; C.5A.6 names the face."
+  }
+}

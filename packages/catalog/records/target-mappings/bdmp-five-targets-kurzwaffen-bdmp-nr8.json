@@ -1,0 +1,21 @@
+{
+  "id": "bdmp-five-targets-kurzwaffen-bdmp-nr8",
+  "discipline": "bdmp-five-targets-kurzwaffen",
+  "face": "bdmp-nr8",
+  "event": "five-targets-kurzwaffen-auf-zielscheiben",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.17, Teil B, Seite 60 von 70, PDF p. 60",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.20.6, Teil C, Seite 136 von 142, PDF p. 136",
+        "fields": ["discipline", "face", "event"]
+      }
+    ]
+  }
+}

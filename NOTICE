@@ -1,0 +1,353 @@
+RangeFoundry
+
+The data records (packages/catalog/records/) are licensed under CC BY-SA 4.0
+(packages/catalog/LICENSE). CC BY-SA 4.0 covers only the project's own selection, structure and
+drawings. The project claims no rights in facts taken from third-party sources (C.I.P. sheets,
+federation rule books). The project is not affiliated with or endorsed by the
+Bundesverwaltungsamt (BVA), the shooting sport federations or the C.I.P.
+
+The bullet and powder records (packages/catalog/records/bullets/ and powders/) and the case
+capacity records whose citations link a publisher's terms state facts as a
+maker or another publisher prints them. They carry no project license (LicenseRef-Published-Facts,
+LICENSES/LicenseRef-Published-Facts.txt): the project claims no rights in these facts, and the
+publisher's terms apply, as each citation links them. The project is not
+affiliated with or endorsed by these makers and publishers.
+
+---
+
+The hole detection model files (apps/web/public/models/hole-model-*.onnx) are licensed under
+CC BY-SA 4.0 (LICENSES/CC-BY-SA-4.0.txt). They are trained on 3,000 synthetic target photos
+and 638 third-party target photos. The third-party photos are credited in aggregate, as the
+authors of the third-party training photos; no photo, file name, source or author is listed.
+
+---
+
+The Workbench logo files below are copied from the RangeFoundry brand repository,
+https://github.com/RangeFoundry/brand, folder workbench/, commit
+56168df8bb4837cd8cc73edf175899b6a24965a7. The PNG icons are scaled down from
+workbench-icon-1024.png. Copyright 2026 the RangeFoundry contributors. The names and logos
+carry no open license (LicenseRef-Brand, LICENSES/LicenseRef-Brand.txt).
+
+- apps/web/src/assets/ballistics-light.svg, ballistics-dark.svg (workbench-light.svg,
+  workbench-dark.svg, unchanged)
+- apps/web/public/opengraph-image.png (workbench-light-1280x640.png, unchanged)
+- apps/web/src/assets/icon.png (512 px), apple-icon.png (180 px), apps/web/public/icon-192.png (192 px)
+
+---
+
+The cartridge pages render country flags from country-flag-icons 1.6.20
+(https://gitlab.com/catamphetamine/country-flag-icons, npm package
+country-flag-icons) as inline SVG, under the MIT License that follows.
+
+The MIT License
+
+Copyright (c) 2020 @catamphetamine <purecatamphetamine@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+The web app bundles Apache ECharts 6.1.0 (https://echarts.apache.org, npm package
+echarts) under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Its NOTICE file reads:
+
+Apache ECharts
+Copyright 2017-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+---
+
+The web app bundles Dexie.js 4.4.7 (https://dexie.org, npm package dexie) under the Apache
+License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Its NOTICE file reads:
+
+Dexie.js
+
+Copyright (c) 2014-2017 David Fahlander
+
+---
+
+The web app and the docs site bundle these packages, each under the MIT
+License, whose text is the same as above, with these copyright notices:
+
+- react 19.3.1, react-dom 19.3.1, scheduler 0.28.0 (https://github.com/facebook/react):
+  Copyright (c) Meta Platforms, Inc. and affiliates.
+- next 16.4.5 (https://github.com/vercel/next.js): Copyright (c) 2025 Vercel, Inc.
+- styled-jsx 5.1.6 (https://github.com/vercel/styled-jsx): Copyright (c) 2016-present Vercel, Inc.
+- @mantine/core, @mantine/form, @mantine/hooks, @mantine/spotlight 9.8.0
+  (https://github.com/mantinedev/mantine): Copyright (c) 2021 Vitaly Rtishchev
+- zod 4.6.7 (https://github.com/colinhacks/zod): Copyright (c) 2025 Colin McDonnell
+- @docusaurus/core, @docusaurus/theme-classic, @docusaurus/plugin-content-docs,
+  @docusaurus/plugin-sitemap 3.10.2, docs site (https://github.com/facebook/docusaurus):
+  Copyright (c) Facebook, Inc. and its affiliates.
+- katex 0.19.1 with its fonts, docs site (https://github.com/KaTeX/KaTeX):
+  Copyright (c) 2013-2020 Khan Academy and other contributors
+- pagefind 1.6.0, the search script and index of the docs site (https://github.com/Pagefind/pagefind):
+  Copyright (c) Pagefind
+
+The web app bundles @swc/helpers 0.5.23 (https://github.com/swc-project/swc) under the
+Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+---
+
+The web app bundles lucide-react 1.73.0 (https://github.com/lucide-icons/lucide) under the
+ISC License that follows. Its icons derived from Feather (https://github.com/feathericons/feather)
+are, in addition, Copyright (c) 2013-present Cole Bemis, under the MIT License above.
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The web app bundles zrender 6.1.0 (https://github.com/ecomfe/zrender, the renderer of Apache
+ECharts) under the BSD 3-Clause License that follows.
+
+BSD 3-Clause License
+
+Copyright (c) 2017, Baidu Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---
+
+The web app serves the Inter typeface (https://github.com/rsms/inter),
+Copyright (c) 2016 The Inter Project Authors, from apps/web/src/platform/fonts/ under the
+SIL Open Font License, Version 1.1; the license text is in apps/web/src/platform/fonts/OFL.txt.
+
+---
+
+The API server serves the Scalar API reference viewer from @scalar/fastify-api-reference 1.77.0,
+and the docs site serves it from @scalar/api-reference 1.77.0 (https://github.com/scalar/scalar,
+npm packages @scalar/fastify-api-reference and @scalar/api-reference), under the MIT License that
+follows.
+
+MIT License
+
+Copyright (c) 2023-present Scalar
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+BEGIN GENERATED: shipped packages
+Third-party packages installed for the API image and the web app, by name, version and the license
+the package declares. Written by `node tools/src/licences.ts --write`.
+
+@fastify/ajv-compiler 4.0.6 MIT
+@fastify/error 4.2.0 MIT
+@fastify/fast-json-stringify-compiler 5.1.0 MIT
+@fastify/forwarded 3.0.2 MIT
+@fastify/merge-json-schemas 0.2.1 MIT
+@fastify/proxy-addr 5.1.1 MIT
+@floating-ui/core 1.8.0 MIT
+@floating-ui/dom 1.8.0 MIT
+@floating-ui/react-dom 2.1.9 MIT
+@floating-ui/react 0.27.20 MIT
+@floating-ui/utils 0.2.12 MIT
+@fontsource-variable/inter 5.3.0 OFL-1.1
+@lingui/core 6.12.0 MIT
+@lingui/message-utils 6.12.0 MIT
+@lingui/react 6.12.0 MIT
+@mantine/core 9.8.2 MIT
+@mantine/form 9.8.2 MIT
+@mantine/hooks 9.8.2 MIT
+@mantine/spotlight 9.8.2 MIT
+@mantine/store 9.8.2 MIT
+@messageformat/date-skeleton 1.1.0 MIT
+@messageformat/parser 5.2.0 MIT
+@noble/hashes 2.4.0 MIT
+@pinojs/redact 0.4.0 MIT
+@protobufjs/aspromise 1.1.2 BSD-3-Clause
+@protobufjs/base64 1.1.2 BSD-3-Clause
+@protobufjs/codegen 2.0.5 BSD-3-Clause
+@protobufjs/eventemitter 1.1.1 BSD-3-Clause
+@protobufjs/fetch 1.1.1 BSD-3-Clause
+@protobufjs/float 1.0.2 BSD-3-Clause
+@protobufjs/path 1.1.2 BSD-3-Clause
+@protobufjs/pool 1.1.0 BSD-3-Clause
+@protobufjs/utf8 1.1.2 BSD-3-Clause
+@scalar/client-side-rendering 0.4.23 MIT
+@scalar/fastify-api-reference 1.83.0 MIT
+@scalar/helpers 0.19.0 MIT
+@scalar/json-magic 0.22.0 MIT
+@scalar/schemas 0.20.0 MIT
+@scalar/types 0.32.0 MIT
+@scalar/validation 0.6.9 MIT
+@serwist/utils 9.6.0 MIT
+@standard-schema/spec 1.1.0 MIT
+@tanstack/history 1.162.5 MIT
+@tanstack/react-router 1.170.46 MIT
+@tanstack/react-start-client 1.168.45 MIT
+@tanstack/react-start-rsc 0.1.68 MIT
+@tanstack/react-start-server 1.167.52 MIT
+@tanstack/react-start 1.169.7 MIT
+@tanstack/react-store 0.11.2 MIT
+@tanstack/router-core 1.171.39 MIT
+@tanstack/start-client-core 1.170.39 MIT
+@tanstack/start-fn-stubs 1.162.0 MIT
+@tanstack/start-server-core 1.169.45 MIT
+@tanstack/start-storage-context 1.167.41 MIT
+@tanstack/store 0.11.2 MIT
+@types/node 26.6.6 MIT
+abstract-logging 2.0.1 MIT
+ajv-formats 3.0.1 MIT
+ajv 8.20.0 MIT
+atomic-sleep 1.0.0 MIT
+avvio 9.3.0 MIT
+clsx 2.1.1 MIT
+cookie-es 3.1.1 MIT
+cookie 1.1.1 MIT
+country-flag-icons 1.6.20 MIT
+dequal 2.0.3 MIT
+detect-node-es 1.1.0 MIT
+dexie 4.4.7 Apache-2.0
+driver.js 1.14.0 MIT
+echarts 6.1.0 Apache-2.0
+fast-decode-uri-component 1.0.1 MIT
+fast-deep-equal 3.1.3 MIT
+fast-json-stringify 7.0.1 MIT
+fast-querystring 1.1.2 MIT
+fast-uri 3.1.9 BSD-3-Clause
+fast-uri 4.2.3 BSD-3-Clause
+fastify-plugin 6.0.1 MIT
+fastify 5.12.8 MIT
+fastq 1.20.3 ISC
+fetchdts 0.2.0 MIT
+find-my-way 9.10.0 MIT
+flatbuffers 25.9.23 Apache-2.0
+get-nonce 1.0.1 MIT
+github-slugger 2.0.0 ISC
+guid-typescript 1.0.9 ISC
+idb 8.0.3 ISC
+ipaddr.js 2.5.0 MIT
+isbot 5.2.3 Unlicense
+json-schema-ref-resolver 3.0.0 MIT
+json-schema-traverse 1.0.0 MIT
+jsqr 1.4.0 Apache-2.0
+klona 2.0.6 MIT
+light-my-request 6.6.0 BSD-3-Clause
+long 5.3.2 Apache-2.0
+lucide-react 1.78.0 ISC
+moo 0.5.3 BSD-3-Clause
+nanoid 6.0.2 MIT
+on-exit-leak-free 2.1.2 MIT
+onnxruntime-common 1.31.1 MIT
+onnxruntime-web 1.31.1 MIT
+pathe 2.0.3 MIT
+pino-abstract-transport 3.0.0 MIT
+pino-std-serializers 7.1.0 MIT
+pino 10.4.0 MIT
+platform 1.3.6 MIT
+process-warning 4.0.1 MIT
+process-warning 5.1.0 MIT
+protobufjs 7.6.6 BSD-3-Clause
+quick-format-unescaped 4.0.4 MIT
+react-dom 19.3.1 MIT
+react-number-format 5.4.5 MIT
+react-remove-scroll-bar 2.3.8 MIT
+react-remove-scroll 2.7.2 MIT
+react-style-singleton 2.2.3 MIT
+react 19.3.1 MIT
+real-require 1.0.0 MIT
+require-from-string 2.0.2 MIT
+ret 0.5.0 MIT
+reusify 1.1.0 MIT
+rfdc 1.4.1 MIT
+safe-regex2 5.1.1 MIT
+safe-stable-stringify 2.5.0 MIT
+scheduler 0.28.0 MIT
+secure-json-parse 4.1.0 BSD-3-Clause
+semver 7.8.5 ISC
+seroval-plugins 1.8.0 MIT
+seroval 1.8.2 MIT
+serwist 9.6.0 MIT
+set-cookie-parser 2.7.2 MIT
+sonic-boom 4.2.1 MIT
+split2 4.2.0 ISC
+tabbable 6.5.2 MIT
+tagged-tag 1.0.0 MIT
+thread-stream 4.2.0 MIT
+toad-cache 3.7.4 MIT
+tslib 2.3.0 0BSD
+tslib 2.8.1 0BSD
+type-fest 5.10.0 (MIT OR CC0-1.0)
+undici-types 8.9.0 MIT
+undici 8.13.1 MIT
+uqr 0.1.3 MIT
+use-callback-ref 1.3.3 MIT
+use-sidecar 1.1.3 MIT
+use-sync-external-store 1.7.0 MIT
+yaml 2.9.1 ISC
+zod 4.6.7 MIT
+zrender 6.1.0 BSD-3-Clause
+END GENERATED: shipped packages

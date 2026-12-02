@@ -1,0 +1,49 @@
+{
+  "id": "dsb-25m-zentralfeuerpistole-issf-25m-precision-50m-pistol",
+  "discipline": "dsb-25m-zentralfeuerpistole",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "dsb-25-m-zentralfeuerpistole-prazision",
+  "stage": "Präzision",
+  "gauge": {
+    "value": 9.65,
+    "raw": "9,65 mm"
+  },
+  "shotCount": 30,
+  "sighters": 5,
+  "seriesShots": 5,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 300,
+        "raw": "5 min"
+      },
+      "covers": "series"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 4, Teil 0 Seite 65, PDF p. 83",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.11.3.2, Teil 0 Seite 40, PDF p. 58",
+        "fields": ["gauge"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Teil 2 Seite 24, PDF p. 160 (2.20, six series of five shots)",
+        "fields": ["shotCount"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.20.2 (as 2.18.3), Teil 2 Seite 20, PDF p. 156; 2.18.2 and 2.18.3.1, Teil 2 Seite 17, PDF p. 153",
+        "fields": ["sighters", "seriesShots", "timeLimits"],
+        "note": "One practice series of five shots before the stage."
+      }
+    ]
+  }
+}

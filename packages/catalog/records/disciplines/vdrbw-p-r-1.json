@@ -1,0 +1,81 @@
+{
+  "id": "vdrbw-p-r-1",
+  "federation": "vdrbw",
+  "name": "Halbautomatische Pistole / Revolver",
+  "number": "P-R 1",
+  "section": "8.11",
+  "page": "Seite 53, PDF p. 53",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "caliberClasses": {
+    "ids": [
+      "pistol-9mm",
+      "pistol-9x18",
+      "pistol-40-10mm",
+      "pistol-45",
+      "revolver-357-38",
+      "revolver-41",
+      "revolver-44",
+      "revolver-45-colt"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["semi-automatic", "revolver"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open", "reflex"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "maxBarrelLength": {
+      "value": 152.4
+    },
+    "ammunition": {
+      "handloads": true
+    }
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "Kapitel 8, Inhaltsübersicht, Seite 31, PDF p. 31",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.11, Seite 53, PDF p. 53",
+        "fields": ["federation", "section", "page", "distance", "caliberClasses"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.1, Seite 32, PDF p. 32",
+        "fields": ["rules.firearm"],
+        "note": "Chapter 8 covers handguns."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.1.3.1, Seite 32, PDF p. 32",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded ammunition is allowed. Bundeswehr ranges take only factory-loaded full-metal-jacket ammunition."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.11.1, 8.11.2, 8.11.4, 8.11.7, Seite 53, PDF p. 53",
+        "fields": [
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.maxBarrelLength",
+          "rules.minTriggerWeight"
+        ]
+      }
+    ]
+  }
+}

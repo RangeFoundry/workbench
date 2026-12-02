@@ -1,0 +1,75 @@
+{
+  "id": "dsu-dlrms",
+  "federation": "dsu",
+  "name": "Repetier-Luftgewehr Mehrdistanz-Silhouette",
+  "number": "DLRMS",
+  "section": "Kapitel 5, Druckluftwaffen und Zimmerstutzen, DLRMS",
+  "page": "Seiten 15 bis 16, PDF pp. 159 to 160",
+  "distance": {
+    "value": 50000,
+    "raw": "50, 40, 30 und 20 Meter",
+    "unit": "m"
+  },
+  "category": "air-rifle",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["repeater"],
+    "positions": ["prone", "kneeling", "standing"],
+    "supports": ["freehand"],
+    "sights": ["optical", "reflex"],
+    "ammunition": {
+      "minMuzzleEnergy": {
+        "value": 7.5
+      }
+    },
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 180
+        },
+        "covers": "discipline"
+      },
+      {
+        "duration": {
+          "value": 45
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 5, Seiten 15 bis 16, PDF pp. 159 to 160",
+        "fields": ["federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 5, Inhaltsverzeichnis, Seite 2 (PDF p. 146)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 5, Seiten 15 bis 16, PDF pp. 159 to 160",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.seriesShots",
+          "rules.timeLimits"
+        ]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 5, Seiten 15 bis 16, PDF pp. 159 to 160",
+        "fields": ["rules.ammunition"],
+        "note": "Muzzle energy above 7.5 J."
+      }
+    ]
+  }
+}

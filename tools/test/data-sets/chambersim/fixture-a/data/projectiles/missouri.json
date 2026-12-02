@@ -1,0 +1,38 @@
+[
+  {
+    "mname": "Missouri",
+    "pname": "Test .356 125 gr RN",
+    "caliber": ".356",
+    "gdia": 9.07,
+    "glen": 14.6,
+    "gmass": 125.0,
+    "gpressure": 150.0,
+    "gmaterial": "lead",
+    "descr": "Length estimated from mass, diameter and bullet type (lead), about 10 % uncertain"
+  },
+  {
+    "mname": "Missouri",
+    "pname": "Test .357 158 gr HB",
+    "caliber": ".357",
+    "gdia": 9.09,
+    "glen": 17.4,
+    "gValid": true,
+    "gmass": 158.0,
+    "gpressure": 150.0,
+    "gtailtype": 1,
+    "gtaildiaA": 8.0,
+    "gtaildiaB": 3.0,
+    "gtailh": 0.5,
+    "descr": "Length measured with a caliper on the bullet, validated"
+  },
+  {
+    "mname": "Missouri",
+    "pname": "Test .452 230 gr",
+    "caliber": ".452",
+    "gdia": 11.48,
+    "glen": 17.8,
+    "gmass": 230.0,
+    "gpressure": 150.0,
+    "gtailtype": 0
+  }
+]

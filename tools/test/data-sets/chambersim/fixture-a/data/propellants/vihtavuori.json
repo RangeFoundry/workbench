@@ -1,0 +1,23 @@
+[
+  {
+    "mname": "Vihtavuori",
+    "pname": "Test N1",
+    "lotid": "",
+    "Ba": 1.2345,
+    "Qex": 3750.0,
+    "k": 1.24,
+    "a0": 0.0,
+    "a1": 0.0,
+    "z1": 0.3,
+    "z2": 0.6,
+    "pc": 1600.0,
+    "pcd": 910.0,
+    "pt": 21.0,
+    "tcc": 0.0,
+    "tch": 0.0,
+    "Qlty": 0.6,
+    "cdate": "2026-10-14",
+    "origin": "Test fit to the maker's published load data",
+    "descr": "Burn rate Ba fitted to 20 loads. Qex (energy content) and pcd (bulk density) as published by Vihtavuori; not published and therefore only typical values: k, material density, form function."
+  }
+]

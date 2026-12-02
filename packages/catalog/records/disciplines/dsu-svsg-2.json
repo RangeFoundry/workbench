@@ -1,0 +1,55 @@
+{
+  "id": "dsu-svsg-2",
+  "federation": "dsu",
+  "name": "Vorderlader-Steinschlossgewehr 100 m",
+  "number": "SVSG 2",
+  "section": "Kapitel 4, A) Vorderlader, II. Langwaffen, SVSG 2",
+  "page": "Seite 15, PDF p. 137",
+  "distance": {
+    "value": 100000,
+    "raw": "100 Meter",
+    "unit": "m"
+  },
+  "category": "muzzle-loader",
+  "rules": {
+    "firearm": "long-gun",
+    "positions": ["prone"],
+    "supports": ["freehand", "sling"],
+    "sights": ["open", "aperture"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 2100,
+          "raw": "35 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 15, PDF p. 137",
+        "fields": ["federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Schwarzpulver und Vorderlader, Seite 1 (PDF p. 233)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 15, PDF p. 137",
+        "fields": ["rules.firearm", "rules.positions", "rules.supports", "rules.timeLimits"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 15, PDF p. 137",
+        "fields": ["rules.sights"],
+        "note": "Open sights, plus an additional aperture sight."
+      }
+    ]
+  }
+}

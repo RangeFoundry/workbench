@@ -1,0 +1,80 @@
+{
+  "id": "dsu-lrmov-1",
+  "federation": "dsu",
+  "name": "Repetiergewehr Mehrdistanz 50 m offene Visierung",
+  "number": "LRMoV 1",
+  "section": "Kapitel 3, Langwaffenübungen, LRMoV 1",
+  "page": "Seiten 33 bis 34, PDF pp. 91 to 92",
+  "distance": {
+    "value": 50000,
+    "raw": "50, 40, 30, 20 Meter",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": ["rimfire-22"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["repeater"],
+    "positions": ["prone", "kneeling", "standing"],
+    "supports": ["freehand", "sling"],
+    "sights": ["open"],
+    "ammunition": {
+      "handloads": true
+    },
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 420,
+          "raw": "7 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 33 bis 34, PDF pp. 91 to 92",
+        "fields": ["federation", "section", "page", "distance", "category", "caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Inhaltsverzeichnis Langwaffen, Seite 2 (PDF p. 60)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Kurzbezeichnungen Langwaffen, Seite 3 (PDF p. 229)",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 33 bis 34, PDF pp. 91 to 92",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.sights",
+          "rules.timeLimits"
+        ]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Seiten 33 bis 34, PDF pp. 91 to 92",
+        "fields": ["rules.supports"],
+        "note": "The carrying sling may serve as shooting sling in the prone position only."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 3, Kalibereinteilung, Seite 10 (PDF p. 68)",
+        "fields": ["rules.ammunition"],
+        "note": "Factory and reloaded cartridges are allowed; reloads must match the performance of the calibre."
+      }
+    ]
+  }
+}

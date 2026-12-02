@@ -1,0 +1,41 @@
+---
+
+title: '@rangefoundry/catalog'
+sidebar_label: catalog
+description: The catalogue records as one bundle and the checks they pass.
+---
+
+# `@rangefoundry/catalog`
+
+The catalogue records of this repository as one JSON bundle and the checks the records pass. The package reads no files. The code is AGPL-3.0-or-later. Each source states its license in its `license` field; data from a source without one is CC BY-SA 4.0, except data a maker published (a source with `origin` `manufacturer`) and the bullet and powder records of facts a maker or another publisher prints, which carry no project license (see `packages/catalog/LICENSE`). The [Data](../data/federations.md) pages describe the records and their sources.
+
+## Install
+
+```sh
+npm install @rangefoundry/catalog
+```
+
+It installs `@rangefoundry/schema` with it. Each library has its own [Semantic Versioning](../release.md#versions) version.
+
+## Entry points
+
+| Import                               | Contents                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `@rangefoundry/catalog`              | The `Catalogue` interface, `checkRecords` (the cross-checks of a set of records), the coverage and plausibility checks |
+| `@rangefoundry/catalog/plausibility` | The plausibility checks alone                                                                                          |
+| `@rangefoundry/catalog/bundle.json`  | Every record, one array per kind (the `Bundle` type)                                                                   |
+
+## Example
+
+import CodeBlock from '@theme/CodeBlock'
+import example from '!../../examples/catalog/plausibility.ts?raw'
+
+<CodeBlock language="ts">{example}</CodeBlock>
+
+## Reading a records folder
+
+The reader that validates a folder laid out as `packages/catalog/records/` into the bundle is not part of the package: `readRecords` of `@rangefoundry/catalog-files`, which `pnpm run data:validate` and the package build run. It reads the files and runs `checkRecords` on them. `errors` fail the validation. `warnings` are plausibility findings of published loads, which stay as printed and do not fail it.
+
+## Reference
+
+Every export with its doc comment: [library reference](pathname:///library/modules/_rangefoundry_catalog.html).

@@ -1,0 +1,88 @@
+{
+  "id": "bdmp-dp-1",
+  "federation": "bdmp",
+  "name": "Dienstpistole 1",
+  "number": "DP 1",
+  "section": "C.3",
+  "page": "Teil C, Seite 9 bis 11 von 142, PDF pp. 9 to 11",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "category": "service-pistol",
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["original"],
+    "minTriggerWeight": {
+      "value": 1360
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket", "hollow-point"]
+    },
+    "sighters": 5,
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 300,
+          "raw": "5 min"
+        },
+        "covers": "series",
+        "includesSighters": false
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.3, C.3.1, Teil C, Seite 9 von 142, PDF p. 9",
+        "fields": ["name", "number", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.3.6, Teil C, Seite 10 von 142, PDF p. 10",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "Teil C (Kurzwaffen-Disziplinen), Seite 1 von 142, PDF p. 1",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.3.1, Teil C, Seite 9 von 142, PDF p. 9",
+        "fields": ["rules.actions", "rules.minTriggerWeight"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.3.1, Teil C, Seite 9 von 142, PDF p. 9",
+        "fields": ["rules.sights"],
+        "note": "Fixed sights as on the original."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.3.3, Teil C, Seite 9 von 142, PDF p. 9",
+        "fields": ["rules.ammunition"],
+        "note": "All bullet forms except wadcutters."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.2.1, C.2.2, C.3.4, Teil C, Seite 7 bis 10 von 142, PDF pp. 7 to 10",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.3.7, Teil C, Seite 10 von 142, PDF p. 10",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "The 5 sighters have their own 5 minutes."
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "vdrbw-p-d-1-issf-25m-rapid-fire-pistol",
+  "discipline": "vdrbw-p-d-1",
+  "face": "issf-25m-rapid-fire-pistol",
+  "event": "vdrbw-p-d-1-halbautomatische-dienstpistole-zeitserie",
+  "stage": "Zeitserie",
+  "shotCount": 15,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 10
+      },
+      "covers": "series",
+      "includesSighters": false
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.2.8, Seite 34, PDF p. 34; Scheibe 10.2, Seite 97, PDF p. 97",
+        "fields": ["discipline", "face", "event", "stage", "shotCount"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.2.9, Seite 34, PDF p. 34",
+        "fields": ["timeLimits"]
+      }
+    ]
+  }
+}

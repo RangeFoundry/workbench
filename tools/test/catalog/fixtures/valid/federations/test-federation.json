@@ -1,0 +1,16 @@
+{
+  "id": "test-federation",
+  "name": "Test Federation",
+  "abbreviation": "Test",
+  "country": "DE",
+  "website": "https://example.org/",
+  "ruleBooks": ["test-rule-book"],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "test-rule-book"
+      }
+    ]
+  }
+}

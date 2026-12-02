@@ -1,0 +1,85 @@
+{
+  "id": "bdmp-sar-2",
+  "federation": "bdmp",
+  "name": "Single Action Revolver 2",
+  "number": "SAR 2",
+  "section": "C.11",
+  "page": "Teil C, Seite 74 bis 75 von 142, PDF pp. 74 to 75",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "category": "revolver",
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["revolver"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket"]
+    },
+    "sighters": 5,
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 300,
+          "raw": "5 min"
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.11, C.11.1, Teil C, Seite 74 von 142, PDF p. 74",
+        "fields": ["name", "number", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.11.6, Teil C, Seite 74 von 142, PDF p. 74",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.1, Teil C, Seite 3 von 142, PDF p. 3",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.11.1, Teil C, Seite 74 von 142, PDF p. 74",
+        "fields": ["rules.actions", "rules.sights", "rules.minTriggerWeight"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.11.3, Teil C, Seite 74 von 142, PDF p. 74",
+        "fields": ["rules.ammunition"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.11.4, Teil C, Seite 74 von 142, PDF p. 74",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.2.1.1, Teil C, Seite 7 von 142, PDF p. 7",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.11.7, Teil C, Seite 74 von 142, PDF p. 74",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"]
+      }
+    ],
+    "note": "Micrometer open sights are allowed; wadcutter bullets are not allowed."
+  }
+}

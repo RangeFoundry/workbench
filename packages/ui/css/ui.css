@@ -1,0 +1,148 @@
+/* The interface base's own styles: import this file once, after base.css or the surface's own Mantine styles, tokens and font */
+
+/* Control heights from the size tokens, which are 44 px under a coarse pointer: rows (xs), bars (sm) and the dense
+   field of property grids (size="field", 24 px). Mantine sets these on each control, so they are set there too. */
+:root {
+  --mantine-font-size-field: var(--font-size-field);
+}
+
+.mantine-Input-wrapper {
+  --input-height-xs: var(--size-control-row);
+  --input-height-sm: var(--size-control-bar);
+  --input-height-field: var(--size-field);
+}
+
+.mantine-Button-root {
+  --button-height-xs: var(--size-control-row);
+  --button-height-sm: var(--size-control-bar);
+}
+
+.mantine-ActionIcon-root {
+  --ai-size-input-xs: var(--size-control-row);
+  --ai-size-input-sm: var(--size-control-bar);
+}
+
+/* 16 px text in every field under a coarse pointer, so iOS does not zoom into it; monospace fields read their own size */
+@media (pointer: coarse) {
+  .mantine-Input-input {
+    --input-fz: var(--font-size-field);
+  }
+
+  .mantine-Input-input[data-monospace] {
+    --_input-fz: var(--font-size-field);
+  }
+}
+
+/* The marks of a checked box or radio take the accent's text color of the scheme (Mantine's white is 2.5:1 on the
+   dark accent); an iconColor prop still wins */
+.mantine-Checkbox-root {
+  --checkbox-icon-color: var(--mantine-primary-color-contrast);
+}
+
+.mantine-Radio-root {
+  --radio-icon-color: var(--mantine-primary-color-contrast);
+}
+
+/* An unchecked box or radio: a control edge (3:1) on the page color; the checked fill and the error edge still win */
+.mantine-Checkbox-input:not(:checked, :disabled, [data-indeterminate], [data-error]),
+.mantine-Radio-radio:not(:checked, :disabled, [data-error]) {
+  border-color: var(--control-line);
+  background-color: var(--page);
+}
+
+/* Input edges are control edges (3:1) on the page color; Mantine's error and focus edges still win */
+[data-mantine-color-scheme] .mantine-Input-wrapper[data-variant="default"] {
+  --input-bd: var(--control-line);
+  --input-bg: var(--page);
+}
+
+/* A focus ring outside the field, visible at the 24 px field too */
+.mantine-Input-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The page bar: title, status and actions on one line, the actions wrapping under the title when narrow */
+.ui-page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  min-height: var(--size-control-bar);
+  padding-block: var(--space-xs);
+  margin-block-end: var(--space-md);
+  border-block-end: 1px solid var(--line);
+}
+
+.ui-page-bar h1 {
+  margin: 0;
+  font-size: var(--font-heading-h1-size);
+  font-weight: var(--font-heading-h1-weight);
+  line-height: var(--font-heading-h1-line-height);
+}
+
+.ui-page-bar-status {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.ui-page-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+/* A navigation link: the icon over its label in the rail, side by side in the phone's panel */
+.ui-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: var(--size-target);
+  padding: var(--space-xs) 0;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  text-decoration: none;
+}
+
+.ui-nav-item:hover {
+  color: var(--ink);
+  background: var(--surface-alt);
+}
+
+.ui-nav-item span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-align: center;
+}
+
+.ui-nav-item[aria-current="page"] {
+  color: var(--accent);
+  /* more than a color, which forced colors would drop */
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* the menu button and the drawer's close button at the bar's control size: 44 px under a coarse pointer */
+.ui-frame-button {
+  min-width: var(--size-control-bar);
+  min-height: var(--size-control-bar);
+}
+
+.ui-nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* below Mantine's lg breakpoint (75em), where AppFrame's navigation is the menu button's drawer */
+@media (width < 75em) {
+  .ui-nav-item {
+    flex-direction: row;
+    gap: var(--space-sm);
+    padding-inline: var(--space-sm);
+    font-size: var(--font-size-md);
+  }
+}

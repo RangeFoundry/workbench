@@ -1,0 +1,8 @@
+{
+  "id": "test-set-maker",
+  "name": "Test Set Maker",
+  "provenance": {
+    "kind": "published",
+    "sources": [{ "source": "test-set-source", "retrieved": "2026-11-23", "fields": ["name"] }]
+  }
+}

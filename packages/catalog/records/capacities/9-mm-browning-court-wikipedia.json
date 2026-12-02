@@ -1,0 +1,19 @@
+{
+  "id": "9-mm-browning-court-wikipedia",
+  "origin": "catalogue",
+  "cartridge": "catalogue:9-mm-browning-court",
+  "waterCapacity": {
+    "value": 0.765,
+    "raw": "11.8 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "wikipedia-380-acp",
+        "retrieved": "2026-10-08",
+        "note": "Infobox, Case capacity: 11.8 grains H2O."
+      }
+    ]
+  }
+}

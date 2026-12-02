@@ -1,0 +1,169 @@
+/* the palette and its Infima mapping from @rangefoundry/design-tokens, then the math of the model pages with its fonts */
+@import "@rangefoundry/design-tokens/tokens.css";
+@import "@rangefoundry/design-tokens/docusaurus.css";
+@import "katex/dist/katex.min.css";
+
+/* the two entry cards of the overview */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  color: inherit;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  color: inherit;
+  text-decoration: none;
+}
+
+.card strong {
+  font-size: 1.1rem;
+}
+
+.card span {
+  color: var(--ifm-color-emphasis-700);
+}
+
+/* sidebar categories in bold */
+.menu__link--sublist-caret > .menu__link,
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
+  font-weight: 600;
+}
+
+/* room for the package names in the sidebar */
+:root {
+  --doc-sidebar-width: 21rem;
+}
+
+/* a wide formula scrolls on its own at phone width, not the page */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* the repository widget (src/components/RepoWidget.tsx): icon, name, release, stars and forks */
+.repo-widget {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  max-width: 14rem;
+  color: var(--ifm-navbar-link-color);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.repo-widget:hover {
+  color: var(--ifm-navbar-link-hover-color);
+  text-decoration: none;
+}
+
+.repo-widget:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+  border-radius: var(--ifm-global-radius);
+}
+
+.repo-widget svg {
+  display: block;
+  fill: currentColor;
+}
+
+.repo-widget__icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.repo-widget__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.repo-widget__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--ifm-font-weight-semibold);
+}
+
+.repo-widget__facts {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.65rem;
+  white-space: nowrap;
+}
+
+.repo-widget__facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.repo-widget__facts svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* spoken label of a fact: the icon is hidden from assistive technology, the count alone says nothing */
+.repo-widget__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* narrower desktop navbars: the title and the section links come first, so the facts go, then
+   the name (visually hidden, the link keeps its text) */
+@media (min-width: 997px) and (max-width: 1250px) {
+  .repo-widget {
+    max-width: 9rem;
+  }
+
+  .repo-widget__facts {
+    display: none;
+  }
+}
+
+@media (min-width: 997px) and (max-width: 1100px) {
+  .repo-widget {
+    gap: 0;
+  }
+
+  .repo-widget__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Mantine's baseline sets the font and colors on body; the site sets them on html, so body inherits them again */
+body {
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+}
+
+/* src/components/UiEmbed.tsx: the space below a paragraph */
+.ui-embed {
+  margin-bottom: var(--ifm-leading);
+}

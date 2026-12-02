@@ -1,0 +1,32 @@
+exit 0
+--- stdout
+{
+  "schemaVersion": 2,
+  "notice": "simulation, not load data",
+  "format": "rangefoundry-cli-fit",
+  "command": "fit",
+  "inputs": {
+    "rows": "c9b90a69c53c45c28a600459d85059bd547d85cafdf17bf0136caffb3a6c108b",
+    "records": "122cf9832556f988f222502b25f23ac9cdccbae2eff977f27689104ffb62f70a"
+  },
+  "model": "m3",
+  "modelVersion": "<sha256>",
+  "split": "training",
+  "splitSalt": "2026-11-12",
+  "velocitySigma": 0.03,
+  "powders": {
+    "fixture-powder-fp40": {
+      "vivacity": {
+        "value": 0.6033064749413409,
+        "standardUncertainty": 0.0148016482194092
+      },
+      "factor": 0.9857948936950015,
+      "rows": 3,
+      "cartridges": 1,
+      "chiSquarePerDegree": 0.002801989819676655,
+      "iterations": 4
+    }
+  },
+  "notFitted": {}
+}
+--- stderr

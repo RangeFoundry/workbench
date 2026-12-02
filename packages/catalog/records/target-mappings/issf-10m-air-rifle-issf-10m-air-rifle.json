@@ -1,0 +1,30 @@
+{
+  "id": "issf-10m-air-rifle-issf-10m-air-rifle",
+  "discipline": "issf-10m-air-rifle",
+  "face": "issf-10m-air-rifle",
+  "event": "10m-air-rifle",
+  "gauge": {
+    "value": 4.5
+  },
+  "shotCount": 60,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 3.3.1, p. 39 (PDF p. 39), rule 6.3.4.3, p. 197 (PDF p. 197)",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "issf-paper-target-scoring-2022",
+        "page": "Rule 1.4.4, p. 321 (PDF p. 2)",
+        "fields": ["gauge"]
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 7.7.4, p. 342 (PDF p. 342)",
+        "fields": ["shotCount"]
+      }
+    ]
+  }
+}

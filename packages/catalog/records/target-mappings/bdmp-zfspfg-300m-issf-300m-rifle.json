@@ -1,0 +1,24 @@
+{
+  "id": "bdmp-zfspfg-300m-issf-300m-rifle",
+  "discipline": "bdmp-zfspfg-300m",
+  "face": "issf-300m-rifle",
+  "event": "bdmp-zfspfg-zf-schwarzpulverfreigewehr-300-m",
+  "shotCount": 10,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.8, Teil E, Seite 38 von 42, PDF p. 38",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.7, Teil E, Seite 38 von 42, PDF p. 38",
+        "fields": ["shotCount"],
+        "note": "Five sighters and ten counted shots in 30 min, or five sighters and fifteen counted shots in 45 min as the organizer announces (E.14.7). The record holds the ten-shot programme."
+      }
+    ],
+    "note": "E.14.8 names SPFG 1 at 100 m and SPFG 2 at 300 m, one shot clause for all classes. E.6.8 and E.14.8 cite the faces as B.10.5.x; Teil B has no such face numbers (B.10.5 is \"Eigene Markierungen\"), the faces are B.11.1 and B.11.3."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "bdmp-zg-7-supermagnum-1200m-bdmp-nr12",
+  "discipline": "bdmp-zg-7-supermagnum-1200m",
+  "face": "bdmp-nr12",
+  "event": "bdmp-zg-7-supermagnum-tria-1200-m",
+  "shotCount": 10,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.21, Teil B, Seite 68 von 70, PDF p. 68",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.35.10, Teil D, Seite 276 von 294, PDF p. 276",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.35.8, Teil D, Seite 276 von 294, PDF p. 276",
+        "fields": ["shotCount"],
+        "note": "Ten counted shots per distance."
+      }
+    ]
+  }
+}

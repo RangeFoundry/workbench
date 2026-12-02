@@ -1,0 +1,24 @@
+{
+  "id": "rws",
+  "name": "RWS",
+  "country": "DE",
+  "website": "https://rws-ammunition.com/",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "rws-reloading-data-web-table-rottweil-powders",
+        "url": "https://rws-ammunition.com/de/infotainment/wiederladen",
+        "retrieved": "2026-10-13",
+        "fields": ["name"]
+      },
+      {
+        "source": "rws-impressum",
+        "url": "https://rws-ammunition.com/de/impressum",
+        "retrieved": "2026-11-06",
+        "fields": ["country", "website"],
+        "note": "Anschrift: RWS GmbH, Kronacher Straße 63, 90765 Fürth, Deutschland."
+      }
+    ]
+  }
+}

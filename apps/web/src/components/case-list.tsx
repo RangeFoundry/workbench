@@ -1,0 +1,204 @@
+import { useLingui } from '@lingui/react'
+import { Button } from '@mantine/core'
+import { toSi } from '@rangefoundry/schema'
+import { Plus } from 'lucide-react'
+import { useDeferredValue, useMemo } from 'react'
+import Link from '@/platform/link.tsx'
+import { loadEnglish } from '../i18n/lingui.ts'
+import { type CaseRow, caseMatches, userCaseRows } from '../lib/case-rows.ts'
+import { listTitles } from '../lib/list-titles.ts'
+import { kebabValue } from '../lib/list-values.ts'
+import { filterText, matchingText } from '../lib/lists.ts'
+import { productLabel } from '../lib/manufacturers.ts'
+import {
+  countOrigins,
+  inOrigins,
+  onlyText,
+  originNames,
+  readOrigins,
+  userRecordId,
+} from '../lib/sources.ts'
+import { controlSize } from '../lib/theme.ts'
+import { formatQuantity, waterVolume } from '../lib/units.ts'
+import englishMessages from '../locales/en/components/case-list.json' with { type: 'json' }
+import { DirectoryPage } from './directory-page.tsx'
+import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
+import { DeleteRow, sourceColumn, useUserRecords } from './list-sources.tsx'
+import { EmptyList, EmptyNote } from './states.tsx'
+import { UnitsIconButton, useUnits } from './units-settings.tsx'
+
+loadEnglish(englishMessages)
+
+/** The user's groups are Mine rows, opened in the case group editor, whose cartridge names come from `cartridgeNames` by cartridge id. */
+export function CaseList({
+  rows: catalogue,
+  cartridgeNames,
+}: {
+  rows: CaseRow[]
+  cartridgeNames: Record<string, string>
+}) {
+  const { i18n } = useLingui()
+  const { system } = useUnits()
+  const [records, removeRow, read] = useUserRecords()
+  // the browser's groups first: a few rows would sit unseen behind the catalogue's
+  const rows = useMemo(
+    () => [...userCaseRows(records, new Map(Object.entries(cartridgeNames))), ...catalogue],
+    [records, cartridgeNames, catalogue],
+  )
+  const [state, set, clear] = useListState()
+  const filters = useDeferredValue(state)
+  const counts = useMemo(() => countOrigins(rows), [rows])
+  const shown = useMemo(
+    () => rows.filter((r) => inOrigins(r, filters.sources) && caseMatches(r, filters.query)),
+    [rows, filters],
+  )
+  const query = state.query.trim()
+  const on = readOrigins(state.sources)
+  const named = [onlyText(i18n, on), matchingText(i18n, query)].filter(Boolean)
+  const columns: DirectoryColumn<CaseRow>[] = [
+    {
+      key: 'manufacturer',
+      label: /*i18n*/ { id: 'cases.column.manufacturer', message: 'Manufacturer' },
+      width: '10.5rem',
+      dim: true,
+      value: (r) => r.manufacturerName,
+      cell: (r) => r.manufacturerName,
+    },
+    {
+      key: 'name',
+      label: /*i18n*/ { id: 'cases.column.name', message: 'Name' },
+      value: (r) => r.name,
+      cell: (r) => r.name,
+    },
+    {
+      key: 'cartridge',
+      label: /*i18n*/ { id: 'cases.column.cartridge', message: 'Cartridge' },
+      width: '9rem',
+      value: (r) => r.cartridgeName,
+      cell: (r) => r.cartridgeName,
+    },
+    {
+      key: 'material',
+      wide: true,
+      label: /*i18n*/ { id: 'cases.column.material', message: 'Material' },
+      width: '10rem',
+      value: (r) => r.material,
+      cell: (r) => kebabValue(i18n, r.material),
+    },
+    {
+      key: 'mass',
+      label: /*i18n*/ { id: 'cases.column.mass', message: 'Mass' },
+      unit: system.mass.symbol,
+      num: true,
+      width: '6rem',
+      value: (r) => r.mass,
+      cell: (r) =>
+        r.mass === undefined ? '' : formatQuantity('mass', system, toSi('mass', r.mass)),
+    },
+    {
+      key: 'capacity',
+      wide: true,
+      label: /*i18n*/ { id: 'cases.column.capacity', message: 'Water capacity' },
+      unit: system.capacity.symbol,
+      help: /*i18n*/ {
+        id: 'cases.column.capacityHelp',
+        message: 'Water to the case mouth, as the manufacturer states.',
+      },
+      num: true,
+      width: '8rem',
+      value: (r) => r.waterCapacity,
+      cell: (r) =>
+        r.waterCapacity === undefined
+          ? ''
+          : formatQuantity('capacity', system, waterVolume(r.waterCapacity)),
+    },
+    ...(counts.user > 0 ? [sourceColumn<CaseRow>(productLabel, removeRow)] : []),
+  ]
+  const facts = (r: CaseRow) =>
+    [
+      r.origin === 'user' && i18n._(originNames.user),
+      r.manufacturerName,
+      r.cartridgeName,
+      kebabValue(i18n, r.material),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  return (
+    <DirectoryPage
+      title={listTitles.cases}
+      noun="cases"
+      shown={shown.length}
+      total={rows.length}
+      actions={
+        <>
+          <Button component={Link} href="/cases/editor" leftSection={<Plus aria-hidden="true" />}>
+            {i18n._({ id: 'cases.new', message: 'New brass group' })}
+          </Button>
+          <UnitsIconButton />
+        </>
+      }
+      state={state}
+      set={set}
+      placeholder={i18n._({ id: 'cases.search', message: 'Manufacturer, name or cartridge…' })}
+      columns={columns}
+      counts={counts}
+      table={
+        <DirectoryTable
+          rows={shown}
+          columns={columns}
+          link="name"
+          href={(r) =>
+            r.origin === 'user'
+              ? `/cases/editor?record=${encodeURIComponent(userRecordId(r.id) ?? r.id)}`
+              : `/cases/${r.id}`
+          }
+          facts={facts}
+          label={productLabel}
+          caption={
+            named.length === 0
+              ? i18n._({ id: 'cases.all', message: 'All brass' })
+              : i18n._({
+                  id: 'cases.filtered',
+                  message: 'Brass, {filters}',
+                  values: { filters: named.join(', ') },
+                })
+          }
+          noun="cases"
+          sort={state.sort}
+          onSort={(sort) => set({ sort })}
+          phoneAction={(r, tabIndex) =>
+            r.origin === 'user' ? (
+              <DeleteRow row={r} name={productLabel(r)} onDelete={removeRow} tabIndex={tabIndex} />
+            ) : null
+          }
+          breakBefore={state.sort ? undefined : (r, previous) => r.origin !== previous.origin}
+          empty={
+            read && counts.user === 0 && on.length === 1 && on[0] === 'user' ? (
+              <EmptyNote
+                icon={<Plus size={24} aria-hidden="true" />}
+                title={i18n._({ id: 'cases.noneOwn', message: 'No brass groups of your own yet' })}
+                description={i18n._({
+                  id: 'cases.noneOwnHint',
+                  message:
+                    'A brass group keeps the cases you measured, with their water capacity, in this browser.',
+                })}
+                action={
+                  <Button
+                    component={Link}
+                    href="/cases/editor"
+                    variant="default"
+                    size={controlSize.row.button}
+                  >
+                    {i18n._({ id: 'cases.new', message: 'New brass group' })}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyList noun="cases" filters={filterText(named)} onClear={clear} />
+            )
+          }
+        />
+      }
+    />
+  )
+}

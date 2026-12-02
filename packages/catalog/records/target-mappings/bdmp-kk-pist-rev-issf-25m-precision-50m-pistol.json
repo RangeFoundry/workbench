@@ -1,0 +1,44 @@
+{
+  "id": "bdmp-kk-pist-rev-issf-25m-precision-50m-pistol",
+  "discipline": "bdmp-kk-pist-rev",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "bdmp-kk-pist-rev-kleinkaliber-kurzwaffe-prazision",
+  "stage": "Präzision",
+  "shotCount": 12,
+  "seriesShots": 6,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 180,
+        "raw": "3 min"
+      },
+      "covers": "series"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.1, Teil B, Seite 8 von 70, PDF p. 8",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.16.10, Teil C, Seite 114 von 142, PDF p. 114",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.16.9, Teil C, Seite 113 von 142, PDF p. 113",
+        "fields": ["shotCount"],
+        "note": "Two series of six shots."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.16.9, Teil C, Seite 113 bis 114 von 142, PDF pp. 113 to 114",
+        "fields": ["seriesShots", "timeLimits"]
+      }
+    ]
+  }
+}

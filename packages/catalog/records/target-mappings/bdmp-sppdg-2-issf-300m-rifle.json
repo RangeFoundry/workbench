@@ -1,0 +1,23 @@
+{
+  "id": "bdmp-sppdg-2-issf-300m-rifle",
+  "discipline": "bdmp-sppdg-2",
+  "face": "issf-300m-rifle",
+  "event": "bdmp-sppdg-2-schwarzpulverpatronen-dg-2",
+  "shotCount": 20,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.11, Teil E, Seite 24 von 42, PDF p. 24",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.9, Teil E, Seite 24 von 42, PDF p. 24",
+        "fields": ["shotCount"],
+        "note": "The organizer may announce 15 record shots instead of 20 (E.7.9). The 30 min of E.7.10 include the sighters."
+      }
+    ]
+  }
+}

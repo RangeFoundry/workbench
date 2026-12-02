@@ -1,0 +1,77 @@
+import {
+  CacheFirst,
+  type PrecacheEntry,
+  Serwist,
+  StaleWhileRevalidate,
+  setCacheNameDetails,
+} from 'serwist'
+import {
+  isLegacyCache,
+  isModelFile,
+  outdatedPrecaches,
+  workbenchCacheId,
+  workbenchRecordsCache,
+} from './lib/offline.ts'
+
+declare const self: ServiceWorkerGlobalScope & {
+  __SW_MANIFEST: (PrecacheEntry | string)[]
+}
+
+const scope = self.registration.scope
+const scopePath = new URL(scope).pathname
+const underScope = (url: URL, folder: string) =>
+  url.origin === self.location.origin && url.pathname.startsWith(`${scopePath}${folder}`)
+
+// Serwist 9.6 applies its `cacheId` option after it has named the precache
+setCacheNameDetails({ prefix: workbenchCacheId })
+
+const serwist = new Serwist({
+  precacheEntries: self.__SW_MANIFEST,
+  // its filter matches the scope as a substring: outdatedPrecaches below keeps a nested edition's precache
+  precacheOptions: { cleanupOutdatedCaches: false },
+  // a new version waits until the user reloads
+  skipWaiting: false,
+  clientsClaim: false,
+  runtimeCaching: [
+    {
+      // the precached shell renders any path of this build, so a navigation never mixes two builds; docs/ is the docs site's
+      matcher: ({ request, url }) => request.mode === 'navigate' && !underScope(url, 'docs/'),
+      handler: async ({ request }) => {
+        const shell = await serwist.matchPrecache(new URL('_shell.html', scope).href)
+        if (shell) return shell
+        try {
+          return await fetch(request)
+        } catch (error) {
+          const offline = await serwist.matchPrecache(new URL('offline/index.html', scope).href)
+          if (offline) return offline
+          throw error
+        }
+      },
+    },
+    {
+      matcher: ({ url }) => underScope(url, 'assets/'),
+      handler: new CacheFirst({ cacheName: `${workbenchCacheId}-assets` }),
+    },
+    {
+      matcher: ({ url }) => underScope(url, 'api/') && url.pathname.endsWith('.json'),
+      handler: new StaleWhileRevalidate({ cacheName: workbenchRecordsCache }),
+    },
+    {
+      matcher: ({ url }) => underScope(url, '') && isModelFile(url.pathname),
+      handler: new CacheFirst({ cacheName: `${workbenchCacheId}-models` }),
+    },
+  ],
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys()
+      const current = serwist.precacheStrategy.cacheName
+      const stale = [...outdatedPrecaches(names, scope, current), ...names.filter(isLegacyCache)]
+      await Promise.all(stale.map((name) => caches.delete(name)))
+    })(),
+  )
+})
+
+serwist.addEventListeners()

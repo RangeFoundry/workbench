@@ -1,0 +1,13 @@
+{
+  "name": "rangefoundry",
+  "initializeCommand": [
+    "sh",
+    "-c",
+    "printf 'WORKSPACE=%s\\nGIT_COMMON=%s\\nPROJECT=rangefoundry-%s\\n' \"$PWD\" \"$(cd \"$(git rev-parse --git-common-dir)\" && pwd)\" \"$(basename \"$PWD\" | tr A-Z a-z | tr -c 'a-z0-9\\n' -)\" > .devcontainer/.env"
+  ],
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "forwardPorts": [3000, 3003],
+  "postCreateCommand": "git config --global --add safe.directory \"${containerWorkspaceFolder}\" && pnpm install --frozen-lockfile && pnpm --filter @rangefoundry/e2e exec playwright install --only-shell chromium"
+}

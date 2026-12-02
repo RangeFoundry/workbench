@@ -1,0 +1,13 @@
+{
+  "id": "fixture-projectiles",
+  "name": "Fixture Projectile Works",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "synthetic-test-data",
+        "note": "Invented name for tests and the example; not a real company."
+      }
+    ]
+  }
+}

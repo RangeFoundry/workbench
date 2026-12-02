@@ -1,0 +1,83 @@
+{
+  "id": "bdmp-nr12",
+  "name": "BDMP-Scheibe Nr. 12",
+  "federation": "bdmp",
+  "rings": [
+    {
+      "value": 6,
+      "diameter": {
+        "value": 1524
+      }
+    },
+    {
+      "value": 7,
+      "diameter": {
+        "value": 1117.6
+      }
+    },
+    {
+      "value": 8,
+      "diameter": {
+        "value": 762
+      }
+    },
+    {
+      "value": 9,
+      "diameter": {
+        "value": 508
+      }
+    },
+    {
+      "value": 10,
+      "diameter": {
+        "value": 254
+      }
+    }
+  ],
+  "innerTen": {
+    "diameter": {
+      "value": 127
+    }
+  },
+  "blackDiameter": {
+    "value": 762
+  },
+  "events": [
+    {
+      "id": "bdmp-zg-7-supermagnum-tria-1200-m",
+      "name": "BDMP ZG 7 Supermagnum TRIA 1200 m",
+      "distance": {
+        "value": 1200000,
+        "raw": "1200 Meter"
+      },
+      "section": "B.11.21 and D.35.10, D.35.12 (Teil B, PDF p. 68; Teil D, PDF p. 276)",
+      "scoring": "touch"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.21 (Teil B, Seite 68 von 70, PDF p. 68)",
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.21 (Teil B, PDF p. 68)",
+        "fields": ["events.name", "events.distance", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.35.10, D.35.12 (Teil D, PDF p. 276)",
+        "fields": ["events.name", "events.distance", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-6",
+        "page": "A.3.21.1.3, Teil A, Seite 14 von 32, PDF p. 14",
+        "fields": ["events.scoring"]
+      }
+    ],
+    "note": "The five-ring area is a square outside the six ring and is not part of the rings."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "bds-3125",
+  "federation": "bds",
+  "name": "100 m Präz. Büchse KK off./geschl. Vis.",
+  "number": "3125",
+  "section": "L 2.02",
+  "page": "Seite L-16, PDF p. 16",
+  "distance": {
+    "value": 100000,
+    "raw": "100 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": ["rimfire-22"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["single-shot", "repeater", "semi-automatic"],
+    "positions": ["prone"],
+    "supports": ["rest", "freehand"],
+    "sights": ["open", "aperture"],
+    "maxFirearmMass": {
+      "value": 9000
+    },
+    "ammunition": {
+      "bulletTypes": ["lead", "jacketed"]
+    },
+    "sighters": "unlimited",
+    "seriesShots": 10,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 600,
+          "raw": "10 min"
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 2.02, Seite L-16, PDF p. 16",
+        "fields": ["name", "number", "federation", "section", "page", "distance"],
+        "note": "The handbook marks the discipline optional (O) (L 1.23)."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 2.02, Seite L-16, PDF p. 16",
+        "fields": ["category", "caliberClasses"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 2.02, Seite L-16, PDF p. 16",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.maxFirearmMass"
+        ],
+        "note": "The row sits in the long gun part of the handbook. The sling cell of the row is empty: not stated, so sling is left out."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.08.6, Seite L-83, PDF p. 83",
+        "fields": ["rules.supports"],
+        "note": "Supported means a bipod, or bench rests in the special class; shooting prone freehand is also allowed in these disciplines."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.06, Seite L-79, PDF p. 79",
+        "fields": ["rules.sights"],
+        "note": "A closed sight (aperture rear sight) is recorded as aperture; the handbook keeps it apart from a diopter, which is not allowed with a closed sight."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 15.01, Seite L-86, PDF p. 86",
+        "fields": ["rules.ammunition"],
+        "note": "Lead and jacketed bullets of any shape; tracer and hard core excluded."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 2.04, L 2.06, Seite L-17, PDF p. 17",
+        "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
+        "note": "Series and times are those of the Deutsche Meisterschaft and Landesmeisterschaft program; district level fires 15 shots in 15 minutes. Sighters have their own 5 minutes before the score."
+      }
+    ]
+  }
+}

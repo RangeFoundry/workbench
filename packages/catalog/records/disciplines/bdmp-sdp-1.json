@@ -1,0 +1,56 @@
+{
+  "id": "bdmp-sdp-1",
+  "federation": "bdmp",
+  "name": "Steinschloss-Dienstpistole 1",
+  "number": "SDP 1",
+  "section": "E.12",
+  "page": "Teil E, Seite 33 bis 34 von 42, PDF pp. 33 to 34",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "category": "muzzle-loader",
+  "rules": {
+    "firearm": "short-gun",
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["original"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.12, E.12.1, Teil E, Seite 33 von 42, PDF p. 33",
+        "fields": ["name", "number", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.12.8, Teil E, Seite 34 von 42, PDF p. 34",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.12.1, E.12.4, E.12.6, Teil E, Seite 33 von 42, PDF p. 33",
+        "fields": [
+          "rules.firearm",
+          "rules.sights",
+          "rules.positions",
+          "rules.supports",
+          "rules.timeLimits"
+        ]
+      }
+    ],
+    "note": "The firearm kind follows from the flintlock pistols admitted."
+  }
+}

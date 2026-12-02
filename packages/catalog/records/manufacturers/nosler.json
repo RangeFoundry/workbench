@@ -1,0 +1,26 @@
+{
+  "id": "nosler",
+  "name": "Nosler",
+  "country": "US",
+  "website": "https://www.nosler.com/",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "nosler",
+        "url": "https://www.nosler.com/30-caliber-168gr-hpbt-custom-competition-100ct.html",
+        "retrieved": "2026-09-05",
+        "fields": ["name"]
+      },
+      {
+        "title": "Nosler, home page",
+        "publisher": "Nosler, Inc.",
+        "url": "https://www.nosler.com/",
+        "retrieved": "2026-11-06",
+        "fields": ["country", "website"],
+        "origin": "manufacturer",
+        "note": "Footer: showroom location, 2245 SW 6th St., Redmond, OR 97756, United States; the page names no other address of Nosler, Inc."
+      }
+    ]
+  }
+}

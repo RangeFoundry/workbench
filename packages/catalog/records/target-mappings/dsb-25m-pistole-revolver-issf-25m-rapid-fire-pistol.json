@@ -1,0 +1,37 @@
+{
+  "id": "dsb-25m-pistole-revolver-issf-25m-rapid-fire-pistol",
+  "discipline": "dsb-25m-pistole-revolver",
+  "face": "issf-25m-rapid-fire-pistol",
+  "event": "dsb-25-m-pistole-revolver-20-sek-serie",
+  "stage": "20 Sek. Serie",
+  "shotCount": 20,
+  "seriesShots": 5,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 20
+      },
+      "covers": "series"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 10, Teil 0 Seite 68, PDF p. 86",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.21.2, Teil 2 Seite 21, PDF p. 157",
+        "fields": ["shotCount"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.21.2, Teil 2 Seite 21, PDF p. 157",
+        "fields": ["seriesShots", "timeLimits"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "test-set",
+  "title": "Test Set project database",
+  "label": "TST",
+  "idPrefix": "tst",
+  "source": "test-set-source",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Records from the Test Set project database, licensed under CC BY-SA 4.0, converted to this catalog's record format. To ask for their removal, open an issue at https://example.org/catalog/issues.",
+  "url": "https://example.org/test-set/tree/0123456789abcdef0123456789abcdef01234567/data",
+  "removalContact": "https://example.org/catalog/issues",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "committed": "2026-11-23",
+  "counts": { "manufacturers": 1, "bullets": 1, "powders": 1 }
+}

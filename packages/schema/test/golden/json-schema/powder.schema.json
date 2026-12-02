@@ -1,0 +1,1130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "manufacturer": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "grainForm": {
+      "type": "string",
+      "enum": [
+        "ball",
+        "extruded",
+        "flake",
+        "other"
+      ]
+    },
+    "propellantBase": {
+      "type": "string",
+      "enum": [
+        "single",
+        "double",
+        "triple"
+      ]
+    },
+    "perforation": {
+      "type": "string",
+      "enum": [
+        "none",
+        "single",
+        "multi"
+      ],
+      "description": "Perforation of the kernel as the maker states it: none, one hole, several holes."
+    },
+    "grainDimensions": {
+      "type": "object",
+      "properties": {
+        "length": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In mm."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "mm",
+          "description": "Length of the kernel."
+        },
+        "diameter": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In mm."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "mm",
+          "description": "Outer diameter of the kernel."
+        },
+        "web": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In mm."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "mm",
+          "description": "Web: the thinnest burning distance through the kernel."
+        },
+        "perforationDiameter": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In mm."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "mm",
+          "description": "Diameter of a perforation."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "length"
+          ]
+        },
+        {
+          "required": [
+            "diameter"
+          ]
+        },
+        {
+          "required": [
+            "web"
+          ]
+        },
+        {
+          "required": [
+            "perforationDiameter"
+          ]
+        }
+      ],
+      "description": "Dimensions of the kernel as the maker states them."
+    },
+    "bulkDensity": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "In g/cm3."
+        },
+        "raw": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The value as written in the source, when it differed."
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "unit": "g/cm3"
+    },
+    "heatOfExplosion": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "In J/kg."
+        },
+        "raw": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The value as written in the source, when it differed."
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "unit": "J/kg",
+      "description": "Heat of explosion as the safety data sheet states it; `raw` keeps a printed J/g."
+    },
+    "composition": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cas": {
+            "type": "string",
+            "pattern": "^\\d{2,7}-\\d{2}-\\d$"
+          },
+          "min": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "max": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "raw": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "min",
+          "max"
+        ],
+        "unit": "%"
+      }
+    },
+    "transport": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unNumber": {
+            "type": "string",
+            "pattern": "^(UN|NA)\\d{4}$",
+            "description": "UN number, as `UN0161`, or a US NA number, as `NA3178`."
+          },
+          "hazardClass": {
+            "type": "string",
+            "pattern": "^(1(\\.[1-6][A-HJKLNS]?)?|[2-9](\\.[1-6])?)$",
+            "description": "Hazard class or division; a class 1 division with its compatibility group where given: `1.3C`, `1`, `4.1`."
+          }
+        },
+        "required": [
+          "unNumber",
+          "hazardClass"
+        ]
+      },
+      "description": "Transport classification from the safety data sheet, one entry per UN or NA number."
+    },
+    "thermochemistry": {
+      "type": "object",
+      "properties": {
+        "loadingDensity": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "In g/cm3."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "g/cm3"
+        },
+        "flameTemperature": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "min",
+            "max"
+          ],
+          "unit": "K"
+        },
+        "impetus": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "min",
+            "max"
+          ],
+          "unit": "J/kg"
+        },
+        "gamma": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "min",
+            "max"
+          ],
+          "unit": "1"
+        },
+        "molarMass": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "min",
+            "max"
+          ],
+          "unit": "kg/kmol"
+        },
+        "covolume": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "min",
+            "max"
+          ],
+          "unit": "m3/kg"
+        }
+      },
+      "required": [
+        "loadingDensity",
+        "flameTemperature",
+        "impetus",
+        "gamma",
+        "molarMass",
+        "covolume"
+      ]
+    },
+    "interior": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "const": "m3"
+        },
+        "fitted": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "vivacity",
+              "energy",
+              "form.a"
+            ]
+          }
+        },
+        "vivacity": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "standardUncertainty": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "1/s"
+        },
+        "energy": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "standardUncertainty": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "J/kg"
+        },
+        "gamma": {
+          "type": "number",
+          "exclusiveMinimum": 1
+        },
+        "covolume": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "description": "In m3/kg."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "m3/kg"
+        },
+        "density": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In g/cm3."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "g/cm3"
+        },
+        "pressureExponent": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "referencePressure": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In bar."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "bar"
+        },
+        "ignitionPressure": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In bar."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "bar"
+        },
+        "startPressure": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "description": "In bar."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "bar"
+        },
+        "propellantTemperature": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "In degC."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "degC"
+        },
+        "burnForm": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "twoStage"
+            },
+            "a": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "standardUncertainty": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "unit": "1"
+            },
+            "m": {
+              "type": "number"
+            },
+            "q": {
+              "type": "number",
+              "minimum": 0
+            },
+            "z1": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "kind",
+            "a",
+            "m",
+            "q",
+            "z1"
+          ]
+        },
+        "resistance": {
+          "type": "object",
+          "properties": {
+            "stress": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "In bar."
+                },
+                "raw": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The value as written in the source, when it differed."
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "unit": "bar"
+            },
+            "oversize": {
+              "type": "number",
+              "minimum": 0
+            },
+            "engraving": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "stress",
+            "oversize",
+            "engraving"
+          ]
+        },
+        "trainingRows": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "trainingCartridges": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "model",
+        "fitted",
+        "vivacity",
+        "energy",
+        "gamma",
+        "covolume",
+        "density",
+        "pressureExponent",
+        "referencePressure",
+        "ignitionPressure",
+        "propellantTemperature",
+        "burnForm"
+      ]
+    },
+    "temperatureSensitivity": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In K."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "K"
+        },
+        "cold": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "In 1/K."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "1/K"
+        },
+        "hot": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "In 1/K."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "1/K"
+        }
+      },
+      "required": [
+        "reference",
+        "cold",
+        "hot"
+      ]
+    },
+    "listedCartridges": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "burnRateCharts": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chart": {
+            "type": "object",
+            "properties": {
+              "manufacturer": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "description": "Id of the manufacturer record of the chart's maker."
+              },
+              "edition": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The chart's edition as printed, or its publication date (ISO 8601)."
+              }
+            },
+            "required": [
+              "manufacturer",
+              "edition"
+            ],
+            "description": "The burn-rate chart: its maker and edition."
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Place of the powder in the chart's printed order, from 1."
+          },
+          "relative": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The relative value the chart prints for the powder, on that chart's own scale."
+          }
+        },
+        "required": [
+          "chart",
+          "position"
+        ]
+      },
+      "description": "The powder's place in burn-rate charts as their makers publish them, one entry per chart."
+    },
+    "scope": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "rifle",
+          "handgun",
+          "shotgun"
+        ]
+      },
+      "description": "The uses the maker states for the powder: rifle, handgun, shotgun."
+    },
+    "sourceModel": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Id of the source program's model the values belong to."
+        },
+        "burnRate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Burn-rate coefficient of the source model, in the unit of the source."
+        },
+        "form": {
+          "type": "object",
+          "properties": {
+            "a0": {
+              "type": "number"
+            },
+            "a1": {
+              "type": "number"
+            },
+            "z1": {
+              "type": "number"
+            },
+            "z2": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "a0",
+            "a1",
+            "z1",
+            "z2"
+          ],
+          "description": "Coefficients of the form function of the source model."
+        },
+        "heat": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In J/kg."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "J/kg",
+          "description": "Heat of explosion the source model uses, a typical value."
+        },
+        "gamma": {
+          "type": "number",
+          "exclusiveMinimum": 1,
+          "description": "Ratio of specific heats the source model uses."
+        },
+        "density": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In g/cm3."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "g/cm3",
+          "description": "Solid density of the grains the source model uses."
+        },
+        "bulkDensity": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In g/cm3."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "g/cm3",
+          "description": "Bulk density the source model uses."
+        },
+        "referenceTemperature": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "In K."
+            },
+            "raw": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value as written in the source, when it differed."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "unit": "K",
+          "description": "Propellant temperature the source model values hold at."
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Quality of the fit as the source rates it, from 0 to 1; 0: not rated."
+        }
+      },
+      "required": [
+        "model",
+        "burnRate",
+        "form",
+        "heat",
+        "gamma",
+        "density",
+        "referenceTemperature",
+        "quality"
+      ],
+      "description": "Burn-model values of a data set's source, shown apart and not simulated."
+    },
+    "retired": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Commit of the source the record is no longer in."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Date of that commit, ISO 8601."
+        }
+      },
+      "required": [
+        "commit",
+        "date"
+      ],
+      "description": "Set on a data set record that has left its source."
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "published",
+            "measured",
+            "derived",
+            "fitted",
+            "computed"
+          ],
+          "description": "How the values came about."
+        },
+        "sources": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Title of the source: the document, or the site and table."
+              },
+              "entry": {
+                "type": "string",
+                "enum": [
+                  "range",
+                  "targetDesigner"
+                ],
+                "description": "Where the user entered the values in the app, in place of a title: `range` (range mode) or `targetDesigner`. The app names the source in the language of the reader."
+              },
+              "publisher": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Who issued the data: a maker, a standards body or the authors."
+              },
+              "edition": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Edition, print or date as the document states it."
+              },
+              "page": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Page or section of the document."
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "An http or https URL of the source."
+              },
+              "retrieved": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                "description": "Date the source was retrieved, ISO 8601."
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "SHA-256 of the retrieved file, 64 lowercase hex digits."
+              },
+              "fields": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Dot paths of the record fields this source supports. Absent: the whole record."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "published",
+                  "measured",
+                  "derived",
+                  "fitted",
+                  "computed"
+                ],
+                "description": "Kind of this source values when it differs from the provenance kind of the record."
+              },
+              "license": {
+                "type": "string",
+                "pattern": "^(LicenseRef-)?[A-Za-z0-9.+-]+$",
+                "description": "SPDX id of the license the data is used under, or `LicenseRef-<name>` for the publisher own terms described in `terms`."
+              },
+              "terms": {
+                "type": "string",
+                "minLength": 1,
+                "description": "URL or note of the publisher terms where no SPDX license covers the use. Text starting with http:// or https:// is a link."
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "manufacturer",
+                  "public",
+                  "community"
+                ],
+                "description": "Who stands behind the source: manufacturer, public or community."
+              },
+              "run": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16}$",
+                    "description": "Model version id the report names."
+                  },
+                  "report": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Report of the evaluation of the fit; absent in the public catalog."
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false,
+                "description": "The fit run behind a `fitted` source."
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Note on the source."
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "title"
+                ]
+              },
+              {
+                "required": [
+                  "entry"
+                ]
+              }
+            ]
+          },
+          "description": "The sources of the values, at least one."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Note on the provenance."
+        }
+      },
+      "required": [
+        "kind",
+        "sources"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "manufacturer",
+    "name"
+  ]
+}

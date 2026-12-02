@@ -1,0 +1,42 @@
+{
+  "id": "bdmp-sp-4-issf-25m-precision-50m-pistol",
+  "discipline": "bdmp-sp-4",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "bdmp-sp4-sportpistole-4-prazision",
+  "stage": "Präzision",
+  "shotCount": 15,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 300,
+        "raw": "5 min"
+      },
+      "covers": "series"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.1, Teil B, Seite 8 von 70, PDF p. 8",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.5, Teil C, Seite 85 von 142, PDF p. 85",
+        "fields": ["discipline", "face", "event", "stage"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.7, Teil C, Seite 85 von 142, PDF p. 85",
+        "fields": ["shotCount"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.13C.7, Teil C, Seite 85 von 142, PDF p. 85",
+        "fields": ["timeLimits"]
+      }
+    ]
+  }
+}

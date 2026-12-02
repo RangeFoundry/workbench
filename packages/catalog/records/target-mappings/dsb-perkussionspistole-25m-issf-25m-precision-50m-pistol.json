@@ -1,0 +1,22 @@
+{
+  "id": "dsb-perkussionspistole-25m-issf-25m-precision-50m-pistol",
+  "discipline": "dsb-perkussionspistole-25m",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "dsb-25-m-perkussionspistole",
+  "shotCount": 15,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 4, Teil 0 Seite 65, PDF p. 83; row 7.50 of 0.21, Teil 0 Seite 89, PDF p. 107",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 89, PDF p. 107 (row 7.50, column Wettkampfschüsse)",
+        "fields": ["shotCount"]
+      }
+    ]
+  }
+}

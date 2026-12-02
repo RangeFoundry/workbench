@@ -1,0 +1,18 @@
+{
+  "id": "dsu-svsg-1-issf-25m-precision-50m-pistol",
+  "discipline": "dsu-svsg-1",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "dsu-svsg-1-vorderlader-steinschlossgewehr-50-m",
+  "shotCount": 10,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 14, PDF p. 136",
+        "fields": ["discipline", "face", "event", "shotCount"],
+        "note": "13 shots are fired and the best 10 count."
+      }
+    ]
+  }
+}

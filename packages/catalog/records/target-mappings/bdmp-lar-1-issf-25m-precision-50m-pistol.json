@@ -1,0 +1,22 @@
+{
+  "id": "bdmp-lar-1-issf-25m-precision-50m-pistol",
+  "discipline": "bdmp-lar-1",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "bdmp-lar-1-lever-action-rifle-1",
+  "shotCount": 20,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.15.12, Teil D, Seite 88 von 294, PDF p. 88",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.15.9, Teil D, Seite 88 von 294, PDF p. 88",
+        "fields": ["shotCount"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "dsb-25m-sportpistole-auflage-praezision",
+  "federation": "dsb",
+  "name": "25 m Sportpistole Auflage - Präzision",
+  "number": "2.42",
+  "section": "0.21",
+  "page": "Teil 0 Seite 81, PDF p. 99",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "category": "pistol",
+  "caliberClasses": {
+    "ids": ["rimfire-22"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "positions": ["standing"],
+    "supports": ["rest"],
+    "sights": ["open"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "maxBarrelLength": {
+      "value": 153,
+      "raw": "15,3 cm"
+    },
+    "maxFirearmMass": {
+      "value": 1400
+    },
+    "sighters": 5,
+    "seriesShots": 5,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 150
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 81, PDF p. 99",
+        "fields": ["name", "number", "federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, row 2.42, Teil 0 Seite 81, PDF p. 99",
+        "fields": ["caliberClasses"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 81, PDF p. 99 (row 2.42)",
+        "fields": ["rules.firearm", "rules.sights", "rules.maxBarrelLength", "rules.seriesShots"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "Wettbewerbstabelle Auflagewettbewerbe (row 2.42), Teil 9 Seite 8, PDF p. 418",
+        "fields": ["rules.maxFirearmMass", "rules.minTriggerWeight", "rules.positions"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "9.7.6.1, Teil 9 Seite 6, PDF p. 416; 9.8.3, Teil 9 Seite 7, PDF p. 417",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Standing for all classes; sitting on a stool only from senior class III. The pistol rests on a support."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "9.2, Teil 9 Seite 1, PDF p. 411",
+        "fields": ["rules.sighters"],
+        "note": "One practice series of 150 s before the scored series, taken as five shots."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "9.3, Teil 9 Seite 2, PDF p. 412",
+        "fields": ["rules.timeLimits"]
+      }
+    ]
+  }
+}

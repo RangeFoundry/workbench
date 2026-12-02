@@ -1,0 +1,34 @@
+[
+  {
+    "kind": "bullet",
+    "maker": "Demo Maker",
+    "name": "Boat Tail .30 178 gr",
+    "id": "demo-demo-maker-boat-tail-30-178-gr"
+  },
+  {
+    "kind": "bullet",
+    "maker": "Demo Maker",
+    "name": "Flat .30 150 gr",
+    "id": "demo-demo-maker-flat-30-150-gr"
+  },
+  {
+    "kind": "bullet",
+    "maker": "Demo Maker",
+    "name": "Lead .25 85 gr",
+    "id": "demo-demo-maker-lead-25-85-gr",
+    "retired": "89abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+    "kind": "bullet",
+    "maker": "Demo Maker",
+    "name": "Withdrawn .30 180 gr",
+    "id": "demo-demo-maker-withdrawn-30-180-gr",
+    "excluded": "https://example.org/catalog/issues/1"
+  },
+  {
+    "kind": "powder",
+    "maker": "Demo Maker",
+    "name": "Demo Powder",
+    "id": "demo-demo-maker-demo-powder"
+  }
+]

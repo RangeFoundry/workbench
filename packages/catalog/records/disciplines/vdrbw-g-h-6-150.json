@@ -1,0 +1,110 @@
+{
+  "id": "vdrbw-g-h-6-150",
+  "federation": "vdrbw",
+  "name": "Halbautomatisches Gewehr",
+  "number": "G-H 6",
+  "section": "9.16",
+  "page": "Seite 89, PDF p. 89",
+  "distance": {
+    "value": 150000,
+    "raw": "150 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "caliberClasses": {
+    "ids": [
+      "rifle-22-cf",
+      "rifle-6mm",
+      "rifle-25",
+      "rifle-6-5",
+      "rifle-270",
+      "rifle-7mm",
+      "rifle-30",
+      "rifle-30-carbine",
+      "rifle-8mm"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["prone"],
+    "supports": ["freehand", "sling"],
+    "sights": ["open", "reflex", "optical"],
+    "maxMagnification": {
+      "value": 4
+    },
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "ammunition": {
+      "handloads": true
+    },
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 300,
+          "raw": "5 min"
+        },
+        "covers": "stage",
+        "includesSighters": false
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "Kapitel 9, Inhaltsübersicht, Seite 57, PDF p. 57",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.16, Seite 89, PDF p. 89",
+        "fields": ["federation", "section", "page", "distance", "caliberClasses", "category"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1, Seite 59, PDF p. 59",
+        "fields": ["rules.firearm"],
+        "note": "Chapter 9 covers long guns."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1.4.1, Seite 59, PDF p. 59",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded ammunition is allowed. Bundeswehr ranges take only factory-loaded full-metal-jacket ammunition."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.16.1, 9.16.2, 9.16.4, Seite 89, PDF p. 89",
+        "fields": [
+          "rules.actions",
+          "rules.sights",
+          "rules.maxMagnification",
+          "rules.minTriggerWeight"
+        ],
+        "note": "Reflex sight or telescopic sight with at most four-fold magnification."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.16.7, 9.16.10, Seite 89, 90, PDF pp. 89, 90",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Prone, freehand."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.1.3.2, Seite 59, PDF p. 59",
+        "fields": ["rules.supports"],
+        "note": "Sling in prone only: the original carrying strap may serve as a shooting aid. The discipline bars shooting slings, read here as a different item."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "9.16.7, 9.16.10, Seite 89, 90, PDF pp. 89, 90",
+        "fields": ["rules.timeLimits"],
+        "note": "Ten shots in five minutes at this distance (one station of the course)."
+      }
+    ]
+  }
+}

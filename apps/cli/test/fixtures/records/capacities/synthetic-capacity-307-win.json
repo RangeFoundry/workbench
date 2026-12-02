@@ -1,0 +1,19 @@
+{
+  "id": "synthetic-capacity-307-win",
+  "origin": "catalogue",
+  "cartridge": "catalogue:307-win",
+  "waterCapacity": {
+    "value": 4.0
+  },
+  "provenance": {
+    "kind": "computed",
+    "sources": [
+      {
+        "source": "synthetic-test-data",
+        "kind": "computed",
+        "fields": ["waterCapacity"],
+        "note": "Invented value for tests; not a measurement."
+      }
+    ]
+  }
+}

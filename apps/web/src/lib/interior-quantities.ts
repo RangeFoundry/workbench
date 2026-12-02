@@ -1,0 +1,32 @@
+import type { Quantity } from './units.ts'
+
+/** The quantity of each interior field (`interior-input.ts`), without the field texts, for a page that only writes values. */
+export const interiorQuantities = {
+  volume: 'capacity',
+  boreDiameter: 'length',
+  boreArea: 'area',
+  travel: 'length',
+  twist: 'twist',
+  bulletMass: 'mass',
+  charge: 'charge',
+  propellantEnergy: 'specificEnergy',
+  gamma: 'ratio',
+  density: 'density',
+  covolume: 'covolume',
+  vivacity: 'vivacity',
+  exponent: 'ratio',
+  referencePressure: 'pressure',
+  propellantTemperature: 'temperature',
+  ignitionPressure: 'pressure',
+  startPressure: 'pressure',
+  sebert: 'ratio',
+  formA: 'ratio',
+  formM: 'ratio',
+  formQ: 'ratio',
+  formZ1: 'ratio',
+  leakArea: 'area',
+  throatWear: 'length',
+  boreFriction: 'pressure',
+  engravingPressure: 'pressure',
+  engravingLength: 'length',
+} as const satisfies Record<string, Quantity>

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../oxlint.logic.json"],
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@rangefoundry/statistics",
+                "allowTypeImports": true,
+                "message": "schema-statistics-for-types-only: packages/schema takes the Diagnostic type of @rangefoundry/statistics, no code."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@rangefoundry/*",
+                  "@rangefoundry/*/**",
+                  "!@rangefoundry/units",
+                  "!@rangefoundry/units/**",
+                  "!@rangefoundry/statistics"
+                ],
+                "message": "schema-imports-units-only: packages/schema imports no workspace package but @rangefoundry/units and the Diagnostic type of @rangefoundry/statistics."
+              },
+              {
+                "regex": "^(\\.\\./)+[^.]",
+                "message": "schema-imports-units-only: packages/schema imports no workspace package but @rangefoundry/units and the Diagnostic type of @rangefoundry/statistics."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "manufacturers": {
+    "ADI": "adi",
+    "Accurate": "accurate",
+    "Alliant": "alliant",
+    "Berger": "berger",
+    "Cutting Edge": "cutting-edge",
+    "Hodgdon": "hodgdon",
+    "Hornady": "hornady",
+    "IMR": "imr",
+    "Lapua": "lapua",
+    "Lovex": "lovex",
+    "Missouri": "missouri-bullet",
+    "Norma": "norma",
+    "Nosler": "nosler",
+    "RWS": "rws",
+    "RWS-Rottweil": "rottweil",
+    "Ramshot": "ramshot",
+    "ReloadSwiss": "reload-swiss",
+    "Sako": "sako",
+    "Sellier & Bellot": "sellier-bellot",
+    "Sierra": "sierra",
+    "Vectan": "vectan",
+    "Vihtavuori": "vihtavuori",
+    "Winchester": "winchester"
+  },
+  "bulkDensityGuides": {
+    "Lovex": "kg/m3: Shooters World, Reloading Guide",
+    "Vihtavuori": "pcd (bulk density) as published by Vihtavuori"
+  }
+}

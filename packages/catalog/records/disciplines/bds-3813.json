@@ -1,0 +1,92 @@
+{
+  "id": "bds-3813",
+  "federation": "bds",
+  "name": "MD Büchse SG SL off. Vis. HL mind. 47 mm",
+  "number": "3813",
+  "section": "L 12.01",
+  "page": "Seite L-67, PDF p. 67",
+  "distance": {
+    "value": 50000,
+    "raw": "30, 40, 50 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "rules": {
+    "firearm": "long-gun",
+    "actions": ["semi-automatic"],
+    "positions": ["standing", "kneeling"],
+    "supports": ["freehand"],
+    "sights": ["open", "aperture"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "maxFirearmMass": {
+      "value": 5500
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed"]
+    },
+    "sighters": "unlimited",
+    "seriesShots": 5
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 12.01, Seite L-67, PDF p. 67",
+        "fields": ["name", "number", "federation", "section", "page"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 12.07, L 12.08, Seite L-69 to L-71, PDF pp. 69 to 71",
+        "fields": ["distance"],
+        "note": "The discipline is shot at 30, 40 and 50 m; the record holds the farthest distance and the raw text lists all."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 12.01, Seite L-67, PDF p. 67",
+        "fields": ["category"],
+        "note": "The table bounds the cartridge by case length (47 mm), not by calibre."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 12.01, Seite L-67, PDF p. 67",
+        "fields": [
+          "rules.firearm",
+          "rules.actions",
+          "rules.supports",
+          "rules.sights",
+          "rules.minTriggerWeight",
+          "rules.maxFirearmMass"
+        ],
+        "note": "The row sits in the long gun part of the handbook."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 12.07, L 12.08, Seite L-69, PDF p. 69",
+        "fields": ["rules.positions"],
+        "note": "The skill part kneels at 15 and 25 m and stands at 20 m; the course part stands, kneels, stands (38xx: the same at 30, 40, 50 m)."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.06, Seite L-79, PDF p. 79",
+        "fields": ["rules.sights"],
+        "note": "A closed sight (aperture rear sight) is recorded as aperture; the handbook keeps it apart from a diopter, which is not allowed with a closed sight."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 15.01, Seite L-86, PDF p. 86",
+        "fields": ["rules.ammunition"],
+        "note": "Reloaded centerfire ammunition is allowed if the case matches factory dimensions and the law is met; lead and jacketed bullets of any shape, tracer and hard core excluded."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 12.06, L 12.07, Seite L-69, PDF p. 69",
+        "fields": ["rules.sighters", "rules.seriesShots"],
+        "note": "Sighters: 3 minutes before the skill part. The skill part fires three series of 5 shots in 15 seconds each; the course part has its own timed program, not recorded here."
+      }
+    ]
+  }
+}

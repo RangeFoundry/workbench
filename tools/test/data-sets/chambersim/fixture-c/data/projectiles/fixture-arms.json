@@ -1,0 +1,37 @@
+[
+  {
+    "mname": "Fixture Arms",
+    "pname": "Test 6.5 140 gr ELD",
+    "caliber": ".264",
+    "gdia": 6.71,
+    "glen": 33.0,
+    "gmass": 140.0,
+    "gpressure": 250.0,
+    "g7bc": 0.3,
+    "gdepthmax": 8.5
+  },
+  {
+    "mname": "Fixture Arms",
+    "pname": "Test 9.3 286 gr",
+    "caliber": ".366",
+    "gdia": 9.3,
+    "glen": 32.5,
+    "gmass": 286.0,
+    "gpressure": 250.0,
+    "gtailtype": 2,
+    "gtaildiaA": 9.3,
+    "gtaildiaB": 8.6,
+    "descr": "Length from the maker's product page; boat tail not published, estimated (base 0.92 x diameter)"
+  },
+  {
+    "mname": "Fixture Arms",
+    "pname": "Test .30 110 gr",
+    "caliber": ".308",
+    "gdia": 7.82,
+    "glen": 17.0,
+    "gValid": true,
+    "gmass": 110.0,
+    "gpressure": 250.0,
+    "gfriction": -20.0
+  }
+]

@@ -1,0 +1,159 @@
+{
+  "id": "bdmp-nr1-25m",
+  "name": "BDMP-Scheibe Nr. 1, reduziert für 25 m",
+  "federation": "bdmp",
+  "rings": [
+    {
+      "value": 1,
+      "diameter": {
+        "value": 85
+      }
+    },
+    {
+      "value": 2,
+      "diameter": {
+        "value": 76.5
+      }
+    },
+    {
+      "value": 3,
+      "diameter": {
+        "value": 68
+      }
+    },
+    {
+      "value": 4,
+      "diameter": {
+        "value": 59.5
+      }
+    },
+    {
+      "value": 5,
+      "diameter": {
+        "value": 51
+      }
+    },
+    {
+      "value": 6,
+      "diameter": {
+        "value": 42.5
+      }
+    },
+    {
+      "value": 7,
+      "diameter": {
+        "value": 34
+      }
+    },
+    {
+      "value": 8,
+      "diameter": {
+        "value": 25.5
+      }
+    },
+    {
+      "value": 9,
+      "diameter": {
+        "value": 17
+      }
+    },
+    {
+      "value": 10,
+      "diameter": {
+        "value": 8.5
+      }
+    }
+  ],
+  "innerTen": {
+    "diameter": {
+      "value": 4.25
+    }
+  },
+  "blackDiameter": {
+    "value": 51
+  },
+  "events": [
+    {
+      "id": "30-m1-carbine-25-m",
+      "name": ".30 M1 Carbine 25 m",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "section": "B.11.2 and D.10.7, D.10.8 (Teil B, PDF p. 16; Teil D, PDF p. 42)",
+      "scoring": "touch"
+    },
+    {
+      "id": "vdrbw-g-30-m1-halbautomatisches-gewehr-25-m",
+      "name": "VdRBw G-.30 M1 Halbautomatisches Gewehr 25 m",
+      "distance": {
+        "value": 25000,
+        "raw": "25 m"
+      },
+      "federation": "vdrbw",
+      "section": "9.8.4, 9.8.5 (Seite 72, PDF p. 72)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-zg-1-mod-a-zielfernrohrgewehr-1-modifiziert-a",
+      "name": "BDMP ZG 1 mod. A Zielfernrohrgewehr 1 modifiziert A",
+      "distance": {
+        "value": 100000,
+        "raw": "100 m"
+      },
+      "section": "B.11.2 and D.11.15 (Teil B, PDF p. 16; Teil D, PDF p. 69)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-zg-1-mod-b-zielfernrohrgewehr-1-modifiziert-b",
+      "name": "BDMP ZG 1 mod. B Zielfernrohrgewehr 1 modifiziert B",
+      "distance": {
+        "value": 100000,
+        "raw": "100 m"
+      },
+      "section": "B.11.2 and D.11.16 (Teil B, PDF p. 16; Teil D, PDF p. 70)",
+      "scoring": "touch"
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter"],
+        "page": "B.11.2, BDMP-Scheibe Nr. 1, reduziert für 25m (Register 7 Teil B, 16 von 70, PDF p. 16)"
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "fields": ["events.name", "events.distance", "events.section"],
+        "page": "D.10.7, D.10.8 (Teil D, PDF p. 42)"
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "9.8.4, 9.8.5 (Seite 72); 10.5 (Seite 100)",
+        "note": "VdRBw 10.5 (Seite 100) prints a ten of 0.85 cm and a ring spacing of 0.425 cm (8.5 mm steps, 85 mm outside), which agree, and an outer circle of 8.325 cm, which does not. VdRBw 9.8.4 names the BDMP face reduced to 25 %, so the record keeps the BDMP rings."
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "Nr. 519 (Seite 24, PDF p. 24)",
+        "fields": ["events.scoring"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-6",
+        "page": "A.3.21.1.3, Teil A, Seite 14 von 32, PDF p. 14",
+        "fields": ["events.scoring"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.11.15, Teil D, Seite 69 von 294, PDF p. 69",
+        "fields": ["events.name", "events.distance", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "page": "D.11.16, Teil D, Seite 70 von 294, PDF p. 70",
+        "fields": ["events.name", "events.distance", "events.section"]
+      }
+    ]
+  }
+}

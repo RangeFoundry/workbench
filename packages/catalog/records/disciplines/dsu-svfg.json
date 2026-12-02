@@ -1,0 +1,55 @@
+{
+  "id": "dsu-svfg",
+  "federation": "dsu",
+  "name": "Vorderlader-Freigewehr 100 m",
+  "number": "SVFG",
+  "section": "Kapitel 4, A) Vorderlader, II. Langwaffen, SVFG",
+  "page": "Seite 13, PDF p. 135",
+  "distance": {
+    "value": 100000,
+    "raw": "100 Meter",
+    "unit": "m"
+  },
+  "category": "muzzle-loader",
+  "rules": {
+    "firearm": "long-gun",
+    "positions": ["prone"],
+    "supports": ["freehand"],
+    "sights": ["aperture"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 13, PDF p. 135",
+        "fields": ["federation", "section", "page", "distance", "category"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 9, Schwarzpulver und Vorderlader, Seite 1 (PDF p. 233)",
+        "fields": ["name", "number"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 13, PDF p. 135",
+        "fields": ["rules.firearm", "rules.positions", "rules.supports", "rules.timeLimits"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 4, Seite 13, PDF p. 135",
+        "fields": ["rules.sights"],
+        "note": "The aperture sight is named; open sights are not mentioned."
+      }
+    ]
+  }
+}

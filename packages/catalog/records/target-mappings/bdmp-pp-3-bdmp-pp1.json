@@ -1,0 +1,28 @@
+{
+  "id": "bdmp-pp-3-bdmp-pp1",
+  "discipline": "bdmp-pp-3",
+  "face": "bdmp-pp1",
+  "event": "bdmp-police-pistol-3-carry-gun",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.9, Teil B, Seite 42 von 70, PDF p. 42",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.6D.4, Teil C, Seite 33 von 142, PDF p. 33",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.6D.3, Teil C, Seite 33 von 142, PDF p. 33",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "10 shots at each of 20, 15 and 10 m (C.6D.5)."
+  }
+}

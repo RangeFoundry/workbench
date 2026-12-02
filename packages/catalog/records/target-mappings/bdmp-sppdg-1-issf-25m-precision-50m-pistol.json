@@ -1,0 +1,28 @@
+{
+  "id": "bdmp-sppdg-1-issf-25m-precision-50m-pistol",
+  "discipline": "bdmp-sppdg-1",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "bdmp-sppdg-1-schwarzpulverpatronen-dg-1",
+  "shotCount": 20,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "page": "B.11.1, Teil B, Seite 8 von 70, PDF p. 8",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.11, Teil E, Seite 24 von 42, PDF p. 24",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.9, Teil E, Seite 24 von 42, PDF p. 24",
+        "fields": ["shotCount"]
+      }
+    ],
+    "note": "The organizer may announce 15 record shots instead of 20 (E.7.9). The 30 min of E.7.10 include the sighters. B.11.1 (Teil B, PDF p. 8) lists this discipline on the ISSF 25 m/50 m pistol face and B.11.3 (Teil B, PDF p. 18) lists it on BDMP-Scheibe Nr. 2 (ISSF 300 m). Chapter E.7.11 names the ISSF 25 m/50 m pistol face at 100 m, and the record follows the chapter."
+  }
+}

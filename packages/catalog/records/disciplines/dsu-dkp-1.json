@@ -1,0 +1,61 @@
+{
+  "id": "dsu-dkp-1",
+  "federation": "dsu",
+  "name": "Druckluftwaffenübung LP 1",
+  "number": "DKP 1",
+  "section": "Kapitel 5, Druckluftwaffen und Zimmerstutzen, DKP 1",
+  "page": "Seiten 3 bis 4, PDF pp. 147 to 148",
+  "distance": {
+    "value": 10000,
+    "raw": "10 / 7,50 / 5 Meter",
+    "unit": "m"
+  },
+  "category": "air-pistol",
+  "caliberClasses": {
+    "ids": ["air-4-5"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "short-gun",
+    "positions": ["prone", "kneeling", "sitting", "standing"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "seriesShots": 5
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 5, Seiten 3 bis 4, PDF pp. 147 to 148",
+        "fields": [
+          "federation",
+          "section",
+          "page",
+          "distance",
+          "category",
+          "caliberClasses",
+          "number"
+        ],
+        "note": "The page prints the code DKP 1 under the title \"Druckluftwaffenübung LP 1\". The book prints a calibre of 4.5 mm."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 5, Inhaltsverzeichnis Druckluftwaffen und Zimmerstutzen, Seite 2 (PDF p. 146)",
+        "fields": ["name"],
+        "note": "The table of contents prints the code LP 1 for this discipline."
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 5, Seiten 3 bis 4, PDF pp. 147 to 148",
+        "fields": [
+          "rules.firearm",
+          "rules.positions",
+          "rules.supports",
+          "rules.sights",
+          "rules.seriesShots"
+        ]
+      }
+    ]
+  }
+}

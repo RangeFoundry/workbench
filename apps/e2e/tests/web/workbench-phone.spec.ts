@@ -1,0 +1,92 @@
+import { expect, type Page, test } from '@playwright/test'
+import { gotoHydrated } from './nav.ts'
+import { storeUnits } from './units.ts'
+import { loadForm, openSavedLoad } from './workbench.ts'
+import { runSavedLoad } from './workbench-run.ts'
+
+test.beforeEach(({ page }) => storeUnits(page))
+
+test('on a phone Run is one shown button and the form keeps no hidden focus stop for it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await gotoHydrated(page, '/workbench')
+  await openSavedLoad(page)
+  await expect(page.getByRole('button', { name: 'Run simulation' })).toHaveCount(1)
+  await expect(loadForm(page).locator('.run-bar')).toBeHidden()
+
+  // the Tab key reaches the one Run button, and what it focuses is on the screen
+  const run = page.getByRole('button', { name: 'Run simulation' })
+  await run.focus()
+  const box = await run.boundingBox()
+  expect(box?.x).toBeGreaterThanOrEqual(0)
+  expect(box?.width).toBeGreaterThanOrEqual(44)
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+  await expect(run).toBeInViewport({ ratio: 1 })
+})
+
+// the row's choices open above it, so with the row at the top of the Load panel they open out of view
+test('on a phone Primer, brass, lots opens in view from the top of the Load panel', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoHydrated(page, '/workbench')
+  await openSavedLoad(page)
+  await page.getByRole('tab', { name: 'Load' }).click()
+  const keeping = loadForm(page).locator('details.keeping')
+  await keeping.locator('summary').evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  await keeping.locator('summary').click()
+  // a tap at the first field's center reaches the field
+  const first = keeping.locator('.keeping-fields input').first()
+  await expect
+    .poll(() =>
+      first.evaluate((e) => {
+        const r = e.getBoundingClientRect()
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e
+      }),
+    )
+    .toBe(true)
+})
+
+/** Scrolled down as far as the page and each of its scroll areas go, as a thumb does: the page does not scroll sideways and the page bar's actions stay whole on the screen. */
+async function fitsTheScreen(page: Page) {
+  await page.evaluate(() => {
+    for (const e of [...document.querySelectorAll('main *'), document.scrollingElement])
+      if (e) e.scrollTop = e.scrollHeight
+  })
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const root = document.scrollingElement as HTMLElement
+        return root.scrollWidth - root.clientWidth
+      }),
+    )
+    .toBe(0)
+  await expect(page.getByRole('button', { name: 'Page actions' })).toBeInViewport({ ratio: 1 })
+}
+
+test.describe('on a 360 px touch screen', () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
+
+  test('the workbench tabs scrolled to their ends keep the page bar and the playback in view', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000)
+    await runSavedLoad(page)
+    await page.getByRole('tab', { name: 'Load', exact: true }).click()
+    await fitsTheScreen(page)
+    await page.getByRole('tab', { name: 'Results', exact: true }).first().click()
+    await fitsTheScreen(page)
+    // Play and the speed end the results, which round their last half pixel away
+    const playback = page.locator('.play-controls').getByRole('button')
+    await expect(playback).toHaveCount(2)
+    for (const control of await playback.all()) await expect(control).toBeInViewport({ ratio: 0.9 })
+    await page.getByRole('tab', { name: 'Range', exact: true }).click()
+    await fitsTheScreen(page)
+  })
+
+  test('the shot groups page fits the screen', async ({ page }) => {
+    await gotoHydrated(page, '/groups')
+    await fitsTheScreen(page)
+  })
+})

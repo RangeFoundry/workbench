@@ -1,0 +1,21 @@
+{
+  "id": "tst-test-set-maker-lead-25-85-gr",
+  "manufacturer": "test-set-maker",
+  "name": "Lead .25 85 gr",
+  "caliber": ".259",
+  "diameter": { "value": 6.579 },
+  "mass": { "value": 5.508 },
+  "length": { "value": 17.63 },
+  "nameOnly": true,
+  "retired": { "commit": "89abcdef0123456789abcdef0123456789abcdef", "date": "2026-11-30" },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "test-set-source",
+        "retrieved": "2026-11-23",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

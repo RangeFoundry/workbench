@@ -1,0 +1,59 @@
+{
+  "id": "bdmp-phdg-1",
+  "federation": "bdmp",
+  "name": "Perkussions-Hinterlader-DG 1",
+  "number": "PHDG 1",
+  "section": "E.2",
+  "page": "Teil E, Seite 9 bis 10 von 42, PDF pp. 9 to 10",
+  "distance": {
+    "value": 100000,
+    "raw": "100 m",
+    "unit": "m"
+  },
+  "category": "service-rifle",
+  "rules": {
+    "positions": ["prone"],
+    "supports": ["freehand", "sling"],
+    "sights": ["original"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.2, E.2.1, Teil E, Seite 9 von 42, PDF p. 9",
+        "fields": ["name", "number", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.2.12, Teil E, Seite 10 von 42, PDF p. 10",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.2.4, E.2.8, Teil E, Seite 9 von 42, PDF p. 9",
+        "fields": ["rules.supports", "rules.positions"],
+        "note": "The original carrying sling may be used as a shooting sling. Shooters aged 60 and over may use a rest (E.0.14)."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.2.5, Teil E, Seite 9 von 42, PDF p. 9",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.2.10, Teil E, Seite 10 von 42, PDF p. 10",
+        "fields": ["rules.timeLimits"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "bds-73xx-10m-luftpistole-issf-10m-air-pistol",
+  "discipline": "bds-73xx-10m-luftpistole",
+  "face": "issf-10m-air-pistol",
+  "event": "bds-73xx-10-m-praz-luftpistole",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-24, PDF p. 25",
+        "fields": ["discipline", "face", "event"]
+      }
+    ]
+  }
+}

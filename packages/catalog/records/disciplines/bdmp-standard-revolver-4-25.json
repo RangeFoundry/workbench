@@ -1,0 +1,77 @@
+{
+  "id": "bdmp-standard-revolver-4-25",
+  "federation": "bdmp",
+  "name": "Standard Revolver 4,25“",
+  "section": "C.9.6",
+  "page": "Teil C, Seite 65 bis 66 von 142, PDF pp. 65 to 66",
+  "distance": {
+    "value": 25000,
+    "raw": "25 Meter/Yards",
+    "unit": "m/yd"
+  },
+  "category": "revolver",
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["revolver"],
+    "positions": ["standing", "kneeling"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "maxBarrelLength": {
+      "value": 108,
+      "raw": "4,25 Zoll"
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket", "hollow-point"],
+      "minBulletMass": {
+        "value": 10.238,
+        "raw": "158 gr"
+      },
+      "maxBulletMass": {
+        "value": 10.238,
+        "raw": "158 gr"
+      }
+    }
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.6, C.9.6.1, Teil C, Seite 65 von 142, PDF p. 65",
+        "fields": ["name", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.2, Teil C, Seite 42 bis 43 von 142, PDF pp. 42 to 43",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.1, Teil C, Seite 3 von 142, PDF p. 3",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.9.6.1, C.9.6.2, Teil C, Seite 65 von 142, PDF p. 65",
+        "fields": ["rules.actions", "rules.sights", "rules.maxBarrelLength"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.2, Teil C, Seite 42 bis 43 von 142, PDF pp. 42 to 43",
+        "fields": ["rules.positions"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.4, Teil C, Seite 44 bis 46 von 142, PDF pp. 44 to 46",
+        "fields": ["rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.8.10 a), f), Teil C, Seite 49 bis 50 von 142, PDF pp. 49 to 50",
+        "fields": ["rules.ammunition"]
+      }
+    ],
+    "note": "Metres or yards. Bullet is .38 Special, 158 gr; wadcutter is not allowed. A minimum power factor of 80 applies. A maximum muzzle energy of 600 J applies to the match."
+  }
+}

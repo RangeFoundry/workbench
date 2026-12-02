@@ -1,0 +1,19 @@
+{
+  "id": "44-s-w-special-wikipedia",
+  "origin": "catalogue",
+  "cartridge": "catalogue:44-s-w-special",
+  "waterCapacity": {
+    "value": 2.171,
+    "raw": "33.5 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "wikipedia-44-special",
+        "retrieved": "2026-10-08",
+        "note": "Infobox, Case capacity: 33.5 gr H2O (2.17 cm3)."
+      }
+    ]
+  }
+}

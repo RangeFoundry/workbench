@@ -1,0 +1,63 @@
+{
+  "id": "dsb-luftgewehr-10m-sh3",
+  "federation": "dsb",
+  "name": "Luftgewehr 10 m SH3",
+  "number": "1.10",
+  "section": "10.12",
+  "page": "Teil 10 Seite 15, PDF p. 435",
+  "distance": {
+    "value": 10000,
+    "raw": "10 m",
+    "unit": "m"
+  },
+  "category": "air-rifle",
+  "caliberClasses": {
+    "ids": ["air-4-5"],
+    "basis": "stated"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "positions": ["standing"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 5400,
+          "raw": "90 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "10.12, Teil 10 Seite 15, PDF p. 435 (row 1.10 Luftgewehr SH3)",
+        "fields": ["name", "number", "federation", "section", "page"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 76, PDF p. 94 (row 1.10: Luftgewehr, 4,5 mm, 10 m)",
+        "fields": ["distance", "category", "caliberClasses"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.21, Teil 0 Seite 76, PDF p. 94 (row 1.10, column Waffenart)",
+        "fields": ["rules.firearm"],
+        "note": "Rule number 1.10, the air rifle row."
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "10.12 class table (class 96), Teil 10 Seite 14, PDF p. 434",
+        "fields": ["rules.positions"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "10.12 Schießzeiten und Schusszahlen (row 1.10 SH3), Teil 10 Seite 15, PDF p. 435",
+        "fields": ["rules.timeLimits"],
+        "note": "Printed time is for pulley systems; other systems have 75 min."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "10-mm-auto-wikipedia",
+  "origin": "catalogue",
+  "cartridge": "catalogue:10-mm-auto",
+  "waterCapacity": {
+    "value": 1.562,
+    "raw": "24.1 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "wikipedia-10mm-auto",
+        "retrieved": "2026-10-08",
+        "note": "Infobox, Case capacity: 1.56 cm3 (24.1 gr H2O)."
+      }
+    ]
+  }
+}

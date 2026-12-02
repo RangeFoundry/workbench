@@ -1,0 +1,521 @@
+{
+  "id": "issf-300m-rifle",
+  "name": "300m Rifle Target",
+  "federation": "issf",
+  "rings": [
+    {
+      "value": 1,
+      "diameter": {
+        "value": 1000
+      }
+    },
+    {
+      "value": 2,
+      "diameter": {
+        "value": 900
+      }
+    },
+    {
+      "value": 3,
+      "diameter": {
+        "value": 800
+      }
+    },
+    {
+      "value": 4,
+      "diameter": {
+        "value": 700
+      }
+    },
+    {
+      "value": 5,
+      "diameter": {
+        "value": 600
+      }
+    },
+    {
+      "value": 6,
+      "diameter": {
+        "value": 500
+      }
+    },
+    {
+      "value": 7,
+      "diameter": {
+        "value": 400
+      }
+    },
+    {
+      "value": 8,
+      "diameter": {
+        "value": 300
+      }
+    },
+    {
+      "value": 9,
+      "diameter": {
+        "value": 200
+      }
+    },
+    {
+      "value": 10,
+      "diameter": {
+        "value": 100
+      }
+    }
+  ],
+  "innerTen": {
+    "diameter": {
+      "value": 50
+    },
+    "rule": "touch"
+  },
+  "blackDiameter": {
+    "value": 600,
+    "raw": "Black from 5 to 10 rings = 600mm"
+  },
+  "decimal": true,
+  "events": [
+    {
+      "id": "300m-rifle-3-positions",
+      "name": "300m Rifle 3 Positions",
+      "distance": {
+        "value": 300000,
+        "raw": "300m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "scoring": "touch"
+    },
+    {
+      "id": "300m-rifle-prone",
+      "name": "300m Rifle Prone",
+      "distance": {
+        "value": 300000,
+        "raw": "300m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "scoring": "touch"
+    },
+    {
+      "id": "300m-standard-rifle",
+      "name": "300m Standard Rifle",
+      "distance": {
+        "value": 300000,
+        "raw": "300m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "scoring": "touch"
+    },
+    {
+      "id": "dsb-gewehr-300-m",
+      "name": "DSB Gewehr 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8,00 mm Gewehr Kaliber > .22 lfb"
+      },
+      "federation": "dsb",
+      "section": "0.20 Scheibe Nr. 5; 0.11.3.2",
+      "scoring": "touch"
+    },
+    {
+      "id": "bds-4101-300-m-praz-msg",
+      "name": "BDS 4101 300 m Präz. MSG",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bds",
+      "section": "Anhang 1, Z7",
+      "scoring": "touch"
+    },
+    {
+      "id": "bds-4102-300-m-praz-dsg-ok",
+      "name": "BDS 4102 300 m Präz. DSG oK",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bds",
+      "section": "Anhang 1, Z7",
+      "scoring": "touch"
+    },
+    {
+      "id": "bds-4103-300-m-praz-dsg-gk-und-diopter",
+      "name": "BDS 4103 300 m Präz. DSG gK und Diopter",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bds",
+      "section": "Anhang 1, Z7",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-sg-2-standardgewehr-2",
+      "name": "BDMP SG 2 Standardgewehr 2",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bdmp",
+      "section": "B.11.3 and D.3.13, D.3.15 (Teil B, PDF p. 18; Teil D, PDF p. 16)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-cism-gewehr-300-m",
+      "name": "BDMP CISM-Gewehr 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bdmp",
+      "section": "B.11.3 and D.5.12 (Teil B, PDF p. 18; Teil D, PDF p. 28)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-dg-2-dienstgewehr-2",
+      "name": "BDMP DG 2 Dienstgewehr 2",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bdmp",
+      "section": "B.11.3 and D.7.11, D.7.13 (Teil B, PDF p. 18; Teil D, PDF p. 34)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-fg-1-freigewehr-1",
+      "name": "BDMP FG 1 Freigewehr 1",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bdmp",
+      "section": "B.11.3 and D.21.13, D.21.15 (Teil B, PDF p. 18; Teil D, PDF p. 198)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-sdg-1-steinschloss-dienstgewehr-1",
+      "name": "BDMP SDG 1 Steinschloss-Dienstgewehr 1",
+      "distance": {
+        "value": 50000,
+        "raw": "50 m"
+      },
+      "federation": "bdmp",
+      "section": "B.11.3 and E.3.11, E.3.12 (Teil B, PDF p. 18; Teil E, PDF p. 12)",
+      "scoring": "centre"
+    },
+    {
+      "id": "dsu-ldg-2-dienstsportgewehr-300-m",
+      "name": "DSU LDG 2 Dienstsportgewehr 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "dsu",
+      "section": "Kapitel 1, DSU-Scheibe ISSF 300 Meter Präzision (Seite 25); Kapitel 3 (PDF p. 60)",
+      "scoring": "touch"
+    },
+    {
+      "id": "dsu-ldg-3-dienstsportgewehr-aufgerustet-300-m",
+      "name": "DSU LDG 3 Dienstsportgewehr aufgerüstet 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "dsu",
+      "section": "Kapitel 1, DSU-Scheibe ISSF 300 Meter Präzision (Seite 25); Kapitel 3 (PDF p. 60)",
+      "scoring": "touch"
+    },
+    {
+      "id": "dsu-lem-3-einzellader-matchgewehr-300-m",
+      "name": "DSU LEM 3 Einzellader Matchgewehr 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "dsu",
+      "section": "Kapitel 1, DSU-Scheibe ISSF 300 Meter Präzision (Seite 25); Kapitel 3 (PDF p. 60)",
+      "scoring": "touch"
+    },
+    {
+      "id": "bdmp-lrspfg-lr-schwarzpulverfreigewehr-300-m",
+      "name": "BDMP LRSPFG LR Schwarzpulverfreigewehr, 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bdmp",
+      "section": "E.6.8 (Teil E, PDF p. 18)",
+      "scoring": "centre"
+    },
+    {
+      "id": "bdmp-zfspfg-zf-schwarzpulverfreigewehr-300-m",
+      "name": "BDMP ZFSPFG ZF Schwarzpulverfreigewehr, 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bdmp",
+      "section": "E.14.8 (Teil E, PDF p. 38)",
+      "scoring": "centre"
+    },
+    {
+      "id": "bdmp-sppdg-2-schwarzpulverpatronen-dg-2",
+      "name": "BDMP SPPDG 2 Schwarzpulverpatronen-DG 2",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "bdmp",
+      "section": "E.7.11 (Teil E, PDF p. 24)",
+      "scoring": "centre"
+    },
+    {
+      "id": "dsb-perkussionsfreigewehr-300-m",
+      "name": "DSB Perkussionsfreigewehr 300 m",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "federation": "dsb",
+      "section": "0.20 Scheibe Nr. 5",
+      "scoring": "centre"
+    },
+    {
+      "id": "knsa-standaard-geweer-300m",
+      "name": "KNSA Standaard Geweer, 300-m liggend",
+      "distance": {
+        "value": 300000,
+        "raw": "300-m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "federation": "knsa",
+      "section": "Deel IV, 6.1.2 b",
+      "scoring": "touch",
+      "category": "rifle"
+    },
+    {
+      "id": "knsa-militair-geweer-300m",
+      "name": "KNSA Militair Geweer, 300-m liggend",
+      "distance": {
+        "value": 300000,
+        "raw": "300-m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "federation": "knsa",
+      "section": "Deel IV, 6.1.2 e",
+      "scoring": "touch",
+      "category": "service-rifle"
+    },
+    {
+      "id": "knsa-militair-geweer-optiek-300m",
+      "name": "KNSA Militair Geweer Optiek, 300-m liggend",
+      "distance": {
+        "value": 300000,
+        "raw": "300-m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "federation": "knsa",
+      "section": "Deel IV, 6.1.2 g",
+      "scoring": "touch",
+      "category": "service-rifle"
+    },
+    {
+      "id": "knsa-veteranengeweer-300m",
+      "name": "KNSA Veteranengeweer, 300-m liggend",
+      "distance": {
+        "value": 300000,
+        "raw": "300-m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "federation": "knsa",
+      "section": "Deel IV, 6.1.2 i",
+      "scoring": "touch",
+      "category": "service-rifle"
+    },
+    {
+      "id": "oesb-300m-gewehr-2-stellung",
+      "name": "ÖSB 300 m Gewehr 2 Stellung",
+      "distance": {
+        "value": 300000,
+        "raw": "300 m"
+      },
+      "gauge": {
+        "value": 8,
+        "raw": "8.00mm"
+      },
+      "federation": "oesb",
+      "section": "7.1.6.2",
+      "scoring": "touch",
+      "category": "rifle"
+    }
+  ],
+  "numerals": true,
+  "note": "The gauge edge is 8.00 mm for every calibre.",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "issf-rules-2025-third-print",
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter", "numerals"],
+        "page": "Rule 6.3.4.1, p. 195 (PDF p. 195)"
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rule 3.3.1, p. 39 (PDF p. 39)",
+        "fields": ["events.name", "events.distance"]
+      },
+      {
+        "source": "issf-rules-2025-third-print",
+        "page": "Rules 6.3.3.1 to 6.3.3.3, pp. 194 to 195 (PDF pp. 194 to 195)",
+        "fields": ["decimal"],
+        "note": "Tenth-ring values where electronic targets or scoring machines are used, else whole rings."
+      },
+      {
+        "source": "issf-paper-target-scoring-2022",
+        "fields": ["events.gauge", "events.scoring", "innerTen.rule"],
+        "page": "Rule 1.4.2, p. 321 (PDF p. 2); rule 5.2.1, p. 330 (PDF p. 11)"
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "fields": [
+          "events.name",
+          "events.distance",
+          "events.organization",
+          "events.section",
+          "events.gauge"
+        ],
+        "page": "0.20 Scheibe Nr. 5, Teil 0 Seite 65 (PDF p. 83); 0.11.3.2, Teil 0 Seite 40 (PDF p. 58)"
+      },
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "Anhang 1 (printed Z-22 to Z-24, PDF pp. 23 to 25), Zielscheibe Z7"
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-7",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "B.11.3 (Register 7 Teil B, 18 von 70, PDF p. 18)"
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-9",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "D.3.13, D.3.15 (Teil D, PDF p. 16); D.5.12 (Teil D, PDF p. 28); D.7.11, D.7.13 (Teil D, PDF p. 34); D.21.13, D.21.15 (Teil D, PDF p. 198)"
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "E.3.11, E.3.12 (Teil E, PDF p. 12)"
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "Kapitel 1, DSU-Scheibe ISSF 300 Meter Präzision (Seite 25, PDF p. 27); Kapitel 3 (PDF p. 60)"
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.6.8 (Teil E, PDF p. 18)",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-6",
+        "page": "A.3.21.4.1 (Teil A, PDF p. 15)",
+        "fields": ["events.scoring"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.14.8 (Teil E, PDF p. 38)",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.7.11 (Teil E, PDF p. 24)",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "fields": ["events.name", "events.distance", "events.organization", "events.section"],
+        "page": "0.20 Scheibe Nr. 5 (Teil 0 Seite 65, PDF p. 83); rows of 0.21 (Teil 0 Seite 80 to 89, PDF pp. 98 to 107)"
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "fields": ["events.scoring"],
+        "page": "7.7.5, Teil 7 Seite 8, PDF p. 346"
+      },
+      {
+        "source": "bds-sporthandbuch-allgemein-2026",
+        "fields": ["events.scoring"],
+        "page": "A 9.02, Seite A-22, PDF p. 22"
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-6",
+        "page": "A.3.21.1.3, Teil A, Seite 14 von 32, PDF p. 14",
+        "fields": ["events.scoring"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.11.3, Teil 0 Seite 39, PDF p. 57",
+        "fields": ["events.scoring"]
+      },
+      {
+        "source": "dsu-sporthandbuch-2018",
+        "page": "Kapitel 1, Auswertung der Scheiben, Seite 27, PDF p. 29",
+        "fields": ["events.scoring"]
+      },
+      {
+        "source": "knsa-schiet-en-wedstrijdreglement-2026",
+        "page": "Deel IV, artikelen 3.1, 6.1.2 and 12.4, pagina 7 to 17, PDF pp. 78, 82 and 88",
+        "fields": [
+          "events.name",
+          "events.distance",
+          "events.federation",
+          "events.section",
+          "events.gauge",
+          "events.scoring",
+          "events.category"
+        ],
+        "note": "National 300 m courses are shot on the ISSF target, scored and gauged by the ISSF rules."
+      },
+      {
+        "source": "oesb-schiessordnung-2025",
+        "page": "3.1.6, 7.1.6.2 and 7.1.7.1, Seiten 4 to 15, PDF pp. 4, 14 and 15",
+        "fields": [
+          "events.name",
+          "events.distance",
+          "events.gauge",
+          "events.federation",
+          "events.section",
+          "events.scoring",
+          "events.category"
+        ],
+        "note": "The national 300 m two-position course is shot on the internationally approved face, scored and gauged by the ISSF rules."
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "test-load",
+  "origin": "catalogue",
+  "name": "Test load",
+  "cartridge": "catalogue:test-cartridge",
+  "bullet": {
+    "manufacturer": "catalogue:test-manufacturer",
+    "model": "Model",
+    "bulletMass": {
+      "value": 10
+    }
+  },
+  "powder": {
+    "manufacturer": "catalogue:test-manufacturer",
+    "name": "Powder"
+  },
+  "charge": {
+    "value": 3
+  },
+  "primer": {
+    "record": "catalogue:test-primer"
+  },
+  "case": {
+    "manufacturer": "catalogue:test-manufacturer"
+  },
+  "provenance": {
+    "kind": "measured",
+    "sources": [
+      {
+        "source": "test-fixture"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../oxlint.logic.json"],
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [],
+            "patterns": [
+              {
+                "group": ["@*/*", "@*/*/**", "!@rangefoundry/schema"],
+                "message": "catalog-imports-schema-only: packages/catalog has no I/O and imports nothing but @rangefoundry/schema and its own files."
+              },
+              {
+                "regex": "^[^.@]",
+                "message": "catalog-imports-schema-only: packages/catalog has no I/O and imports nothing but @rangefoundry/schema and its own files."
+              },
+              {
+                "regex": "^(\\.\\./)+[^.]",
+                "message": "catalog-imports-schema-only: packages/catalog has no I/O and imports nothing but @rangefoundry/schema and its own files."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

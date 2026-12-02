@@ -1,0 +1,60 @@
+{
+  "id": "bdmp-pfg-1",
+  "federation": "bdmp",
+  "name": "Perkussions-Freigewehr 1",
+  "number": "PFG 1",
+  "section": "E.4",
+  "page": "Teil E, Seite 13 bis 14 von 42, PDF pp. 13 to 14",
+  "distance": {
+    "value": 50000,
+    "raw": "50 m",
+    "unit": "m"
+  },
+  "category": "rifle",
+  "rules": {
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open", "aperture"],
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 1800,
+          "raw": "30 min"
+        },
+        "covers": "discipline"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.4, E.4.1, E.4.6, Teil E, Seite 13 von 42, PDF p. 13",
+        "fields": ["name", "number", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.4.11, Teil E, Seite 14 von 42, PDF p. 14",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.4.7, Teil E, Seite 13 von 42, PDF p. 13",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.4.4, Teil E, Seite 13 von 42, PDF p. 13",
+        "fields": ["rules.sights"],
+        "note": "Two aiming elements without magnification, matching the age of the firearm; the announcement may allow period telescopes."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-10",
+        "page": "E.4.9, Teil E, Seite 14 von 42, PDF p. 14",
+        "fields": ["rules.timeLimits"]
+      }
+    ],
+    "note": "The book prints Kaliber ab .38."
+  }
+}

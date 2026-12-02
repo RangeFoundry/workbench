@@ -1,0 +1,20 @@
+{
+  "id": "300-win-mag-wikipedia",
+  "origin": "catalogue",
+  "cartridge": "catalogue:300-win-mag",
+  "waterCapacity": {
+    "value": 6.078,
+    "raw": "93.8 gr H2O"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "wikipedia-300-winchester-magnum",
+        "retrieved": "2026-10-08",
+        "note": "Text, a figure for Winchester brass: 93.8 grains of H2O (6.08 ml). Infobox gives 94 gr H2O."
+      }
+    ]
+  },
+  "caseManufacturer": "catalogue:winchester"
+}

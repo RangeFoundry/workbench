@@ -1,0 +1,25 @@
+{
+  "id": "dsb-gewehr-100m-gk-issf-25m-precision-50m-pistol",
+  "discipline": "dsb-gewehr-100m-gk",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "dsb-gewehr-100-m-gk",
+  "gauge": {
+    "value": 8,
+    "raw": "8,00 mm Gewehr Kaliber > .22 lfb"
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 4, Teil 0 Seite 65 (PDF p. 83); rows of 0.21, Teil 0 Seite 76 to 80, PDF pp. 94 to 98",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.11.3.2, Teil 0 Seite 40, PDF p. 58",
+        "fields": ["gauge"]
+      }
+    ]
+  }
+}

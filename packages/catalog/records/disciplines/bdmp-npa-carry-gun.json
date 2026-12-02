@@ -1,0 +1,84 @@
+{
+  "id": "bdmp-npa-carry-gun",
+  "federation": "bdmp",
+  "name": "NPA Service Pistol - Carry Gun",
+  "section": "C.7C",
+  "page": "Teil C, Seite 37 bis 38 von 142, PDF pp. 37 to 38",
+  "distance": {
+    "value": 20000,
+    "raw": "20 m",
+    "unit": "m"
+  },
+  "category": "pistol",
+  "rules": {
+    "firearm": "short-gun",
+    "actions": ["revolver", "semi-automatic"],
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "sights": ["open"],
+    "maxBarrelLength": {
+      "value": 108,
+      "raw": "4.25 in"
+    },
+    "ammunition": {
+      "handloads": true,
+      "bulletTypes": ["lead", "jacketed", "full-metal-jacket", "hollow-point"]
+    },
+    "sighters": 0,
+    "seriesShots": 6
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.7C.0, C.7C.1, Teil C, Seite 37 von 142, PDF p. 37",
+        "fields": ["name", "federation", "section", "page", "category"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.7C.5, Teil C, Seite 38 von 142, PDF p. 38",
+        "fields": ["distance"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "Teil C (Kurzwaffen-Disziplinen), Seite 1 von 142, PDF p. 1",
+        "fields": ["rules.firearm"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.6.5, Teil C, Seite 18 von 142, PDF p. 18",
+        "fields": ["rules.positions", "rules.supports"],
+        "note": "Two hands allowed."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.6.6, Teil C, Seite 18 von 142, PDF p. 18",
+        "fields": ["rules.sighters"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.7C.1, Teil C, Seite 37 von 142, PDF p. 37",
+        "fields": ["rules.actions", "rules.maxBarrelLength"],
+        "note": "The barrel limit is given for revolvers."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.7C.2, Teil C, Seite 38 von 142, PDF p. 38",
+        "fields": ["rules.sights"]
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.7C.3, Teil C, Seite 38 von 142, PDF p. 38",
+        "fields": ["rules.ammunition"],
+        "note": "All bullet forms except wadcutters."
+      },
+      {
+        "source": "bdmp-sportordnung-2026-register-8",
+        "page": "C.7C.5, Teil C, Seite 38 von 142, PDF p. 38",
+        "fields": ["rules.seriesShots"]
+      }
+    ],
+    "note": "Revolvers with a barrel up to 4.25 in and pistols that fit the 220 x 140 x 40 mm box (C.7C.1). The course runs at 20, 15, 10 and 7 m on one or two NPA faces, the book does not say who chooses. The record holds the longest distance."
+  }
+}

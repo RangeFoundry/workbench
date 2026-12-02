@@ -1,0 +1,8 @@
+{
+  "id": "demo-source",
+  "title": "Demo project database",
+  "publisher": "Demo contributors",
+  "url": "https://example.org/demo/tree/0123456789abcdef0123456789abcdef01234567/data",
+  "license": "CC-BY-SA-4.0",
+  "origin": "community"
+}

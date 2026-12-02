@@ -1,0 +1,93 @@
+{
+  "id": "bds-20xx-25m-buechse",
+  "federation": "bds",
+  "name": "25 m Präzisionsschießen Büchse",
+  "number": "20xx",
+  "section": "Anhang 1",
+  "page": "Seite Z-22, PDF p. 23",
+  "distance": {
+    "value": 25000,
+    "raw": "25 m",
+    "unit": "m"
+  },
+  "caliberClasses": {
+    "ids": [
+      "rifle-30-carbine",
+      "revolver-32",
+      "revolver-357-38",
+      "pistol-40-10mm",
+      "revolver-44",
+      "pistol-45",
+      "revolver-45-colt",
+      "pistol-7-65",
+      "pistol-9mm",
+      "rimfire-22"
+    ],
+    "basis": "derived"
+  },
+  "rules": {
+    "firearm": "long-gun",
+    "positions": ["standing"],
+    "supports": ["freehand"],
+    "minTriggerWeight": {
+      "value": 1000
+    },
+    "ammunition": {
+      "bulletTypes": ["lead", "jacketed"]
+    },
+    "sighters": "unlimited",
+    "seriesShots": 10,
+    "timeLimits": [
+      {
+        "duration": {
+          "value": 300,
+          "raw": "5 min"
+        },
+        "covers": "series"
+      }
+    ]
+  },
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-22, PDF p. 23",
+        "fields": ["name", "number", "federation", "section", "page", "distance"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 7.01, Seite L-37, PDF p. 37",
+        "fields": ["caliberClasses"],
+        "note": "The code stands for the numbers 2001 to 2004, 2010 to 2012 and 2014. Caliber class, weight and sight differ per number in L 7.01; the classes stored are those of all numbers together."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 7.01, Seite L-37 and L-38, PDF pp. 37 and 38",
+        "fields": ["rules.firearm", "rules.positions", "rules.supports", "rules.minTriggerWeight"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 14.08.2, Seite L-81, PDF p. 81",
+        "fields": ["rules.positions", "rules.supports"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 15.01, Seite L-86, PDF p. 86",
+        "fields": ["rules.ammunition"],
+        "note": "Handloads are allowed for centerfire only, so the value is left out for the group."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 7.05, Seite L-41, PDF p. 41",
+        "fields": ["rules.sighters"],
+        "note": "Within 3 minutes."
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 7.03.1, Seite L-41, PDF p. 41",
+        "fields": ["rules.seriesShots", "rules.timeLimits"]
+      }
+    ]
+  }
+}

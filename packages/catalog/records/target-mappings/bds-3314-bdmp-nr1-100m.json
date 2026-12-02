@@ -1,0 +1,28 @@
+{
+  "id": "bds-3314-bdmp-nr1-100m",
+  "discipline": "bds-3314",
+  "face": "bdmp-nr1-100m",
+  "event": "bds-3314-100-m-zeit-sg-sl-opt-vis-b-6-4-mm",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-23, PDF p. 24",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 3.02, Seite L-21, PDF p. 21",
+        "fields": ["face"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 3.04, Seite L-23, PDF p. 23",
+        "fields": ["shotCount"],
+        "note": "Deutsche Meisterschaft and Landesmeisterschaft 30 shots; below Landesmeisterschaft the program may be halved to 15. The value is the Deutsche Meisterschaft and Landesmeisterschaft program. Below the Landesmeisterschaft the program may be halved to 15 shots."
+      }
+    ]
+  }
+}

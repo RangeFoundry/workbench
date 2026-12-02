@@ -1,0 +1,33 @@
+{
+  "id": "vdrbw-r-k-1-issf-25m-precision-50m-pistol",
+  "discipline": "vdrbw-r-k-1",
+  "face": "issf-25m-precision-50m-pistol",
+  "event": "vdrbw-r-k-1-kk-revolver-prazision",
+  "stage": "Präzision",
+  "shotCount": 15,
+  "timeLimits": [
+    {
+      "duration": {
+        "value": 600,
+        "raw": "10 min"
+      },
+      "covers": "stage",
+      "includesSighters": false
+    }
+  ],
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.9.8, Seite 48, PDF p. 48; Scheibe 10.3, Seite 98, PDF p. 98",
+        "fields": ["discipline", "face", "event", "stage", "shotCount"]
+      },
+      {
+        "source": "vdrbw-schiesssportordnung-2023",
+        "page": "8.9.9, Seite 48, PDF p. 48",
+        "fields": ["timeLimits"]
+      }
+    ]
+  }
+}

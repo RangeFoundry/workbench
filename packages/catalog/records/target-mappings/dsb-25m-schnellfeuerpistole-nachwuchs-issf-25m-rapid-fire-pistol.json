@@ -1,0 +1,31 @@
+{
+  "id": "dsb-25m-schnellfeuerpistole-nachwuchs-issf-25m-rapid-fire-pistol",
+  "discipline": "dsb-25m-schnellfeuerpistole-nachwuchs",
+  "face": "issf-25m-rapid-fire-pistol",
+  "event": "dsb-25-m-schnellfeuerpistole-nachwuchs",
+  "gauge": {
+    "value": 5.6,
+    "raw": "5,60 mm"
+  },
+  "shotCount": 60,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.20 Scheibe Nr. 10, Teil 0 Seite 68, PDF p. 86; row 2.31 of 0.21, Teil 0 Seite 81, PDF p. 99",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "2.17.2, Teil 2 Seite 17, PDF p. 153 (two rounds of 30 shots)",
+        "fields": ["shotCount"]
+      },
+      {
+        "source": "dsb-sportordnung-2027",
+        "page": "0.11.3.2, Teil 0 Seite 40, PDF p. 58",
+        "fields": ["gauge"]
+      }
+    ]
+  }
+}

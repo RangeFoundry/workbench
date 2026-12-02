@@ -1,0 +1,24 @@
+{
+  "name": "@rangefoundry/e2e",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "test": "playwright test",
+    "smoke": "playwright test --project=full tests/web/smoke.spec.ts",
+    "pair-sheets": "node scripts/pair-sheets.mts",
+    "drawing-baseline": "sh scripts/baseline.sh",
+    "drawing-baseline:full": "DRAWING_BASELINE=full sh scripts/baseline.sh",
+    "visual-check": "node scripts/visual-check.mts",
+    "test:unit": "vitest run --dir scripts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@rangefoundry/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

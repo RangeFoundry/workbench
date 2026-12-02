@@ -1,0 +1,28 @@
+{
+  "id": "bds-2103-bdmp-nr1-100m",
+  "discipline": "bds-2103",
+  "face": "bdmp-nr1-100m",
+  "event": "bds-2103-50-m-praz-la-kw-off-vis",
+  "shotCount": 30,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Anhang 1, Seite Z-22, PDF p. 23",
+        "fields": ["discipline", "face", "event"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 2.01, Seite L-8, PDF p. 8",
+        "fields": ["face"]
+      },
+      {
+        "source": "bds-sporthandbuch-langwaffen-2026",
+        "page": "L 2.04, Seite L-17, PDF p. 17",
+        "fields": ["shotCount"],
+        "note": "Deutsche Meisterschaft and Landesmeisterschaft 30 shots; below Landesmeisterschaft the program may be halved to 15. The value is the Deutsche Meisterschaft program. The handbook also gives 30 shots at 50 m and 20 shots at 100 m for Landesmeisterschaften, 15 shots at 100 m for Bezirksmeisterschaften, and a halved program of 15 shots at 50 m below the Landesmeisterschaft."
+      }
+    ]
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "id": "alliant-bullseye",
+  "manufacturer": "alliant",
+  "name": "Bullseye",
+  "country": "US",
+  "scope": ["handgun"],
+  "grainForm": "flake",
+  "propellantBase": "double",
+  "bulkDensity": {
+    "value": 0.609
+  },
+  "composition": [
+    {
+      "name": "Nitrocellulose",
+      "cas": "9004-70-0",
+      "min": 54,
+      "max": 96
+    },
+    {
+      "name": "Nitroglycerin",
+      "cas": "55-63-0",
+      "min": 4,
+      "max": 40
+    },
+    {
+      "name": "Rosin",
+      "cas": "8050-09-7",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "Diphenylamine",
+      "cas": "122-39-4",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "N,N'-diethyl-N,N'-diphenylurea",
+      "cas": "85-98-3",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "transport": [
+    {
+      "hazardClass": "1.3C",
+      "unNumber": "UN0161"
+    },
+    {
+      "hazardClass": "1.4C",
+      "unNumber": "UN0509"
+    }
+  ],
+  "thermochemistry": {
+    "loadingDensity": {
+      "value": 0.1
+    },
+    "flameTemperature": {
+      "value": 3341,
+      "min": 2590.7,
+      "max": 3802.5
+    },
+    "impetus": {
+      "value": 1110000,
+      "min": 954360,
+      "max": 1166100
+    },
+    "gamma": {
+      "value": 1.2228,
+      "min": 1.2042,
+      "max": 1.2513
+    },
+    "molarMass": {
+      "value": 25.027,
+      "min": 22.571,
+      "max": 27.351
+    },
+    "covolume": {
+      "value": 0.00099269,
+      "min": 0.00090668,
+      "max": 0.0010982
+    }
+  },
+  "burnRateCharts": [
+    {
+      "chart": {
+        "manufacturer": "hodgdon",
+        "edition": "rev. Aug'26"
+      },
+      "position": 14
+    },
+    {
+      "chart": {
+        "manufacturer": "vihtavuori",
+        "edition": "2025-11-25"
+      },
+      "position": 4
+    },
+    {
+      "chart": {
+        "manufacturer": "reload-swiss",
+        "edition": "2024-11-05"
+      },
+      "position": 2
+    },
+    {
+      "chart": {
+        "manufacturer": "shooters-world",
+        "edition": "2025-03"
+      },
+      "position": 5
+    },
+    {
+      "chart": {
+        "manufacturer": "lovex",
+        "edition": "Version 2019 Edition 1"
+      },
+      "position": 5
+    }
+  ],
+  "interior": {
+    "model": "m3",
+    "fitted": ["vivacity", "energy"],
+    "vivacity": {
+      "value": 3.6009,
+      "standardUncertainty": 0.36
+    },
+    "energy": {
+      "value": 3855100,
+      "standardUncertainty": 150000
+    },
+    "gamma": 1.2228,
+    "covolume": {
+      "value": 0.00099269
+    },
+    "density": {
+      "value": 1.6
+    },
+    "pressureExponent": 1,
+    "referencePressure": {
+      "value": 0.980665
+    },
+    "ignitionPressure": {
+      "value": 50
+    },
+    "propellantTemperature": {
+      "value": 21
+    },
+    "burnForm": {
+      "kind": "twoStage",
+      "a": {
+        "value": 0
+      },
+      "m": 0.5,
+      "q": 0.5,
+      "z1": 0.8
+    },
+    "resistance": {
+      "stress": {
+        "value": 4.2
+      },
+      "oversize": 1.3,
+      "engraving": 0
+    },
+    "trainingRows": 39,
+    "trainingCartridges": 13
+  },
+  "provenance": {
+    "kind": "derived",
+    "sources": [
+      {
+        "source": "lee-precision-powder-vmds-2024-01-08",
+        "fields": ["bulkDensity"],
+        "kind": "published"
+      },
+      {
+        "source": "lee-precision-knowledge-base-vmd-explanation",
+        "url": "https://support.leeprecision.net/en/knowledgebase/article/vmd-explanation",
+        "retrieved": "2026-10-08",
+        "fields": ["bulkDensity"],
+        "kind": "published"
+      },
+      {
+        "source": "alliant-powder-sds-30-40-smokeless-powder",
+        "url": "https://www.alliantpowder.com/downloads/sds/30-40_Smokeless_Powder.pdf",
+        "retrieved": "2026-10-12",
+        "page": "pp. 2-3",
+        "fields": ["composition"],
+        "kind": "published"
+      },
+      {
+        "source": "alliant-powder-reloader-s-guide-2023",
+        "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
+        "retrieved": "2026-10-13",
+        "fields": ["name"],
+        "kind": "published"
+      },
+      {
+        "source": "alliant-powder-sds-30-40-smokeless-powder",
+        "url": "https://www.alliantpowder.com/downloads/sds/30-40_Smokeless_Powder.pdf",
+        "retrieved": "2026-10-13",
+        "page": "1, section 1; 6, section 9",
+        "fields": ["grainForm"],
+        "kind": "derived"
+      },
+      {
+        "source": "alliant-powder-reloader-s-guide-2023",
+        "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
+        "retrieved": "2026-10-13",
+        "page": "10",
+        "fields": ["propellantBase"],
+        "kind": "published"
+      },
+      {
+        "source": "rangefoundry-constant-volume-equilibrium-solver",
+        "fields": ["thermochemistry"],
+        "kind": "computed"
+      },
+      {
+        "source": "alliant-reloader-s-guide-2023-metallic-tables",
+        "url": "https://www.alliantpowder.com/resources/catalog/AP399_2023AlliantPowderReloadersGuide_SinglePgsNoCrops.pdf",
+        "retrieved": "2026-10-13",
+        "fields": ["interior"],
+        "kind": "fitted",
+        "run": {
+          "version": "40b22919fd09b0cb"
+        }
+      },
+      {
+        "source": "hodgdon-burn-rate-2026-11-14",
+        "fields": ["burnRateCharts"]
+      },
+      {
+        "source": "vihtavuori-burn-rate-2026-11-14",
+        "fields": ["burnRateCharts"]
+      },
+      {
+        "source": "reload-swiss-burn-rate-2026-11-14",
+        "fields": ["burnRateCharts"]
+      },
+      {
+        "source": "shooters-world-burn-rate-2026-11-14",
+        "fields": ["burnRateCharts"]
+      },
+      {
+        "title": "Alliant Powder product page, Bullseye",
+        "publisher": "Alliant Powder",
+        "url": "https://www.alliantpowder.com/products/powder/bullseye.aspx",
+        "retrieved": "2026-11-15",
+        "fields": ["scope"],
+        "terms": "https://www.thekineticgroup.com/termsconditions.html",
+        "kind": "published"
+      },
+      {
+        "source": "alliant-powder-sds-30-40-smokeless-powder",
+        "url": "https://www.alliantpowder.com/downloads/sds/30-40_Smokeless_Powder.pdf",
+        "retrieved": "2026-11-15",
+        "page": "section 1",
+        "fields": ["country"],
+        "kind": "published"
+      },
+      {
+        "source": "alliant-powder-sds-30-40-smokeless-powder",
+        "url": "https://www.alliantpowder.com/downloads/sds/30-40_Smokeless_Powder.pdf",
+        "retrieved": "2026-11-15",
+        "page": "section 14",
+        "fields": ["transport"],
+        "kind": "published"
+      },
+      {
+        "source": "lovex-reloading-guide-2019-edition-1-explosia",
+        "page": "55",
+        "fields": ["burnRateCharts"]
+      }
+    ]
+  }
+}
