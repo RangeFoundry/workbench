@@ -67,7 +67,7 @@ Label set entries may carry `data` (`synthetic` when absent, `real confirmed` or
 
 ## Checked marks
 
-`marks/checked-marks.jsonl` holds checked hole marks of real photos in the merged-marks format of `convert`, with `image` relative to the corpus folder (the folder of `images.jsonl`, which `convert` resolves it against). A vision model checked each photo against its machine-made marks, looking at enlarged crops of every cluster: every hole of a touching cluster has its own mark, and a region stays masked only where holes and damage cannot be told apart. The photos are all 136 photos of the validation split and 300 training photos drawn at random (seed 57), none from the holdout.
+`marks/checked-marks.jsonl` holds checked hole marks of real photos in the merged-marks format of `convert`, with `image` relative to the corpus folder (the folder of `images.jsonl`, which `convert` resolves it against). A vision model checked each photo against its machine-made marks, looking at enlarged crops of every cluster: every hole of a touching cluster has its own mark, and a region stays masked only where holes and damage cannot be told apart. The photos are all 136 photos of the validation split and 311 training photos drawn at random (seed 57), the draw continued past 300 until 300 usable ones were checked; none is from the holdout.
 
 Each row adds to the merged-marks fields:
 
