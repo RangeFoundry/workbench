@@ -17,11 +17,15 @@ import { executable } from './executable.ts'
 
 /** The folders of the workspaces published to npm. */
 const published = [
+  'packages/units',
+  'packages/statistics',
   'packages/schema',
   'packages/svg-drawings',
   'packages/importers',
   'packages/catalog',
+  'packages/ballistics',
   'packages/catalog-files',
+  'packages/use-cases',
   'apps/cli',
 ]
 

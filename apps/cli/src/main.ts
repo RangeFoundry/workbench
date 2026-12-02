@@ -259,7 +259,7 @@ function usageError(command: { helpInformation: () => string }) {
 /** The program with its help, version and exit codes and no command yet. */
 function rootCommand(io: Io) {
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  const root = new Command('ballistics')
+  const root = new Command('rangefoundry')
     .description(
       'Measures how far the interior model is from printed load rows it was not fitted to, says whether a changed model got better, and runs the compute operations of the REST API offline. Results are simulations compared with printed values, never load data.',
     )
@@ -273,7 +273,7 @@ function rootCommand(io: Io) {
     })
     .helpOption('-h, --help', 'this text')
     .helpCommand(false)
-    .version(`ballistics ${version}`, '--version', 'the version')
+    .version(`rangefoundry ${version}`, '--version', 'the version')
     .addHelpText('afterAll', `\n${exitCodes}`)
   root.exitOverride(usageError(root))
   return root

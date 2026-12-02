@@ -52,7 +52,8 @@ export default function Link({
         stay = true
       },
     })
-    if (!stay) void router.navigate({ href, replace })
+    // the router takes the base off an href, so an app path that starts like the base needs it on
+    if (!stay) void router.navigate({ href: served(href), replace })
   }
   return (
     <a {...anchor} href={served(href)} onClick={follow}>
