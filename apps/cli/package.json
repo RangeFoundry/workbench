@@ -1,20 +1,22 @@
 {
   "name": "@rangefoundry/cli",
-  "version": "0.0.3",
-  "private": true,
-  "description": "The ballistics command: runs the RangeFoundry compute operations offline and verifies and fits interior ballistics models on load data.",
+  "version": "0.1.0",
+  "description": "The rangefoundry command: runs the RangeFoundry compute operations offline and verifies and fits interior ballistics models on load data.",
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RangeFoundry/workbench.git",
     "directory": "apps/cli"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=26"
   },
   "bin": {
-    "ballistics": "dist/bin.js"
+    "rangefoundry": "dist/bin.js"
   },
   "files": [
     "dist",

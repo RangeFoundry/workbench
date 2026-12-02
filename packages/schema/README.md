@@ -4,6 +4,8 @@ The Zod schemas and TypeScript types of every RangeFoundry record kind (cartridg
 
 The JSON Schema of each record kind: `@rangefoundry/schema/json-schema/<name>.schema.json`.
 
+With Node 26 or later:
+
 ```sh
 npm install @rangefoundry/schema
 ```
@@ -17,5 +19,7 @@ console.log(parseRef('catalogue:308-winchester')) // { scope: 'catalogue', id: '
 ```
 
 Documentation: https://rangefoundry.github.io/workbench/docs/libraries/schema/
+
+Changes: https://github.com/RangeFoundry/workbench/blob/main/packages/schema/CHANGELOG.md
 
 License: AGPL-3.0-or-later

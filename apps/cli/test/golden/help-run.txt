@@ -1,6 +1,6 @@
 exit 0
 --- stdout
-usage: ballistics run <operation> --input <file|-> [--records <dir>]
+usage: rangefoundry run <operation> --input <file|-> [--records <dir>]
 
 Runs one compute operation offline and writes its answer as JSON: the answer of
 the route POST /v1/<operation> to the body in the --input file (- for stdin).
