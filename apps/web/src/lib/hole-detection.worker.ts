@@ -7,9 +7,9 @@ import {
   findFace,
   type HoleDetectionInput,
   onPhoto,
-  paperOutline,
   type ProposalRequest,
   type Proposals,
+  paperOutline,
   WORK_DIAMETER,
 } from '@rangefoundry/target-recognition'
 import { errorText } from './error-text.ts'

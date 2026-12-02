@@ -57,7 +57,7 @@ import { guideRule, layoutOf, type QualityIssue } from '../lib/photo-quality.ts'
 import { type Frame, targetToView } from '../lib/target-editor.ts'
 import { type Point, turnedBox } from '../lib/target-geometry.ts'
 import { controlSize } from '../lib/theme.ts'
-import { type UnitSystem, withUnit, formatQuantity } from '../lib/units.ts'
+import { formatQuantity, type UnitSystem, withUnit } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/hole-detection.json' with { type: 'json' }
 import photoQualityEnglish from '../locales/en/lib/photo-quality.json' with { type: 'json' }
 import { popoverWidth } from './app-popover.tsx'
