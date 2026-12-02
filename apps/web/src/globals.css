@@ -9701,6 +9701,8 @@ main .session-shots th:nth-child(-n + 2) {
   vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 1.5px var(--page));
   cursor: pointer;
+  /* focus shows as the ring below, not as a box around the mark after a tap */
+  outline: none;
 }
 
 .target-canvas .unsure-hole[data-off] circle {
@@ -9846,8 +9848,21 @@ main .session-shots th:nth-child(-n + 2) {
   text-align: right;
 }
 
-/* hole detection: the result as chips on the top edge of the canvas, in cells of fixed width, so
-   nothing moves when a value changes; two rows on a phone */
+/* hole detection: the result as chips above the canvas, in cells of fixed width, so nothing moves
+   when a value changes; two rows on a phone. The canvas and its message start below them, so they
+   hide no part of the photo (a chip is an xs button, 1.875rem) */
+.target-stage:has(> .detect-chips) {
+  --detect-chips-height: calc(1.875rem + 2 * var(--space-2xs) + 1px);
+}
+
+.target-stage:has(> .detect-chips) .target-canvas {
+  top: var(--detect-chips-height);
+}
+
+.target-stage:has(> .detect-chips) :is(.target-status, .target-help) {
+  top: calc(var(--detect-chips-height) + 0.25rem);
+}
+
 .target-stage .detect-chips {
   position: absolute;
   z-index: 1;
@@ -9863,13 +9878,21 @@ main .session-shots th:nth-child(-n + 2) {
 }
 
 @media (width < 48em) {
+  .target-stage:has(> .detect-chips) {
+    --detect-chips-height: calc(2 * 1.875rem + 3 * var(--space-2xs) + 1px);
+  }
+
   .target-stage .detect-chips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* a block, for the ellipsis; its own height and untrimmed text (Mantine trims the label to the cap
+   height), so the inner row centers it and the descenders are not cut */
 .detect-chip .mantine-Button-label {
   display: block;
+  height: auto;
+  text-box-trim: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -9891,9 +9914,8 @@ main .session-shots th:nth-child(-n + 2) {
   font-weight: 600;
 }
 
-/* a chip's change menu: the side column's width, inside a phone's screen */
+/* a chip's change menu (its width: popoverWidth.chip), inside a phone's screen */
 .detect-menu {
-  width: min(19rem, calc(100vw - 2 * var(--space-md)));
   max-height: calc(100dvh - 2 * var(--space-md));
   overflow-y: auto;
 }
@@ -10056,12 +10078,6 @@ main .session-shots th:nth-child(-n + 2) {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2xs);
-}
-
-.prop-grid .review-help {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--mantine-font-size-xs);
 }
 
 /* the caliber candidates of a discipline wrap rather than cut a name */

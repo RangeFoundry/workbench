@@ -3365,7 +3365,11 @@ export function TargetEditor({
     group,
     photo: shownPhoto(photo),
     bullet: bulletDiameter,
-    onGroup,
+    // a run or a tap on an amber mark removes shots: a selection by index would land on another shot
+    onGroup: (f, key) => {
+      setSelected(undefined)
+      onGroup(f, key)
+    },
     onTurn: (angle, key) => {
       const size = shownPhoto(photo)
       if (size) apply((s) => turnSheet(s, size, angle), key)

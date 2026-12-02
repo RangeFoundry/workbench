@@ -34,9 +34,6 @@ msgstr "{address} was never opened on this device, so it is not stored. The tool
 msgid "holeDetection.toCheck"
 msgstr "{count, decimal} to check"
 
-msgid "holeDetection.unsureHolesAmber"
-msgstr "{count, decimal} unsure holes are amber on the photo. Tap one to remove it, tap it again to count it."
-
 msgid "targetDesigner.drawingLabel"
 msgstr "{count, plural, one {{name}: # ring, {size, decimal} mm across} other {{name}: # rings, {size, decimal} mm across}}"
 
@@ -186,6 +183,9 @@ msgstr "{count, plural, one {# target} other {# targets}}"
 
 msgid "powders.trainingRows"
 msgstr "{count, plural, one {# training row} other {# training rows}}"
+
+msgid "holeDetection.unsureHolesAmber"
+msgstr "{count, plural, one {# unsure hole is amber on the photo.} other {# unsure holes are amber on the photo.}} Tap one to remove it, tap it again to count it."
 
 msgid "events.addRounds"
 msgstr "{count, plural, one {Add # round of this event to the round count of {name}?} other {Add # rounds of this event to the round count of {name}?}}"

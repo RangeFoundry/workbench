@@ -43,10 +43,6 @@ msgstr "{address} wurde auf diesem Gerät noch nie geöffnet und ist daher nicht
 msgid "holeDetection.toCheck"
 msgstr "{count, decimal} zu prüfen"
 
-# en: "{count, decimal} unsure holes are amber on the photo. Tap one to remove it, tap it again to count it."
-msgid "holeDetection.unsureHolesAmber"
-msgstr "{count, decimal} unsichere Schusslöcher sind auf dem Foto gelb. Tippen Sie eines an, um es zu entfernen, und noch einmal, um es wieder zu zählen."
-
 # en: "{count, plural, one {{name}: # ring, {size, decimal} mm across} other {{name}: # rings, {size, decimal} mm across}}"
 msgid "targetDesigner.drawingLabel"
 msgstr "{count, plural, one {{name}: # Ring, {size, decimal} mm Durchmesser} other {{name}: # Ringe, {size, decimal} mm Durchmesser}}"
@@ -246,6 +242,10 @@ msgstr "{count, plural, one {# Scheibe} other {# Scheiben}}"
 # en: "{count, plural, one {# training row} other {# training rows}}"
 msgid "powders.trainingRows"
 msgstr "{count, plural, one {# Trainingszeile} other {# Trainingszeilen}}"
+
+# en: "{count, plural, one {# unsure hole is amber on the photo.} other {# unsure holes are amber on the photo.}} Tap one to remove it, tap it again to count it."
+msgid "holeDetection.unsureHolesAmber"
+msgstr "{count, plural, one {# unsicheres Schussloch ist auf dem Foto gelb.} other {# unsichere Schusslöcher sind auf dem Foto gelb.}} Tippen Sie eines an, um es zu entfernen, und noch einmal, um es wieder zu zählen."
 
 # en: "{count, plural, one {Add # round of this event to the round count of {name}?} other {Add # rounds of this event to the round count of {name}?}}"
 msgid "events.addRounds"

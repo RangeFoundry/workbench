@@ -60,6 +60,7 @@ import { controlSize } from '../lib/theme.ts'
 import { type UnitSystem, withUnit, formatQuantity } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/hole-detection.json' with { type: 'json' }
 import photoQualityEnglish from '../locales/en/lib/photo-quality.json' with { type: 'json' }
+import { popoverWidth } from './app-popover.tsx'
 import { SiField } from './si-field.tsx'
 import { Message } from './states.tsx'
 import type { Tool } from './target-canvas.tsx'
@@ -943,12 +944,15 @@ export function useHoleDetection({
             {proposals.length > 0 && (
               <>
                 <p className="detect-note wide" data-unsure-note>
-                  {i18n._({
-                    id: 'holeDetection.unsureHolesAmber',
-                    message:
-                      '{count, decimal} unsure holes are amber on the photo. Tap one to remove it, tap it again to count it.',
-                    values: { count: proposals.length },
-                  })}
+                  {i18n._(
+                    'holeDetection.unsureHolesAmber',
+                    { count: proposals.length },
+                    {
+                      message:
+                        '{count, plural, one {# unsure hole is amber on the photo.} other {# unsure holes are amber on the photo.}} Tap one to remove it, tap it again to count it.',
+                      formats: ungrouped,
+                    },
+                  )}
                 </p>
                 <Button
                   size={controlSize.row.button}
@@ -1630,6 +1634,7 @@ function Chip({
     <Popover
       position="bottom-start"
       shadow="sm"
+      width={popoverWidth.chip}
       returnFocus
       trapFocus
       transitionProps={{ duration: 0 }}
