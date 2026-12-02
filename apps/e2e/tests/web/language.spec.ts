@@ -7,6 +7,7 @@ import { settingsEntry, storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { openResultTab } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
+import { untilControlled } from './worker.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -183,15 +184,12 @@ test('the workbench in German at 1280 px keeps Run off the page bar status', asy
 test.describe('offline', () => {
   // the offline layer's worker answers the reload
   test.use({ serviceWorkers: 'allow' })
-  test.fixme(true, 'the app registers no offline layer worker yet')
-
   test('the German interface opens offline after a visit', async ({ page, context }) => {
     await gotoHydrated(page, '/')
     await choose(page, 'Deutsch')
     await page.keyboard.press('Escape')
     await expect(page.getByText(lead.de)).toBeVisible()
-    await page.evaluate(() => navigator.serviceWorker.ready)
-    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+    await untilControlled(page)
 
     await context.setOffline(true)
     await page.reload()

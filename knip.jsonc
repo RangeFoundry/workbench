@@ -102,7 +102,13 @@
     "apps/web": {
       // not loaded: the config reads the prerender list, which only a Start build writes
       "vite": false,
-      "entry": ["vite.config.mts", "src/routes/**/*.tsx", "src/sw.ts", "scripts/glyph-advances.mts"]
+      "entry": [
+        "vite.config.mts",
+        "src/routes/**/*.tsx",
+        "src/sw.ts",
+        "scripts/cleanup-sw.js",
+        "scripts/glyph-advances.mts"
+      ]
     },
     "apps/e2e": {
       // the web app's catalogue is read by path in the unit tests, declared so the CI plan runs them when it changes

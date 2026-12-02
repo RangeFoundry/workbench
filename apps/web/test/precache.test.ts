@@ -9,7 +9,7 @@ import {
   precacheFiles,
   withinBudget,
 } from '../scripts/service-worker.mts'
-import { isLegacyCache, outdatedPrecaches } from '../src/lib/offline.ts'
+import { isLegacyCache, outdatedPrecaches, trimCache } from '../src/lib/offline.ts'
 
 const dirs: string[] = []
 afterEach(() => {
@@ -136,6 +136,21 @@ it('takes the root caches of the earlier edition as legacy, not its own or the n
     'other-site-cache',
   ]
   expect(names.filter(isLegacyCache)).toEqual(['rangefoundry-shell-abc', 'rangefoundry-records'])
+})
+
+it('keeps the newest entries of a runtime cache up to its limit', async () => {
+  const keys = ['/assets/a.js', '/assets/b.js', '/assets/c.js', '/assets/d.js']
+  const cache = {
+    keys: async () => keys.map((url) => new Request(`https://example.org${url}`)),
+    delete: async (key: RequestInfo | URL) => {
+      keys.splice(keys.indexOf(new URL((key as Request).url).pathname), 1)
+      return true
+    },
+  }
+  await trimCache(cache, 2)
+  expect(keys).toEqual(['/assets/c.js', '/assets/d.js'])
+  await trimCache(cache, 3)
+  expect(keys).toEqual(['/assets/c.js', '/assets/d.js'])
 })
 
 const scope = 'https://rangefoundry.github.io/workbench/'

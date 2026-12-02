@@ -50,14 +50,16 @@ export default defineConfig({
         'user-store-layout.spec.ts',
         'user-data-export.spec.ts',
         'foreign-storage.spec.ts',
+        'offline.spec.ts',
+        'editions-worker.spec.ts',
       ],
       use: browserAt(webUrl, devices['Desktop Firefox']),
     },
     {
       name: 'storage-webkit',
       testDir: './tests/web',
-      // the export and foreign storage specs seed a photo Blob and Cache Storage, which a WebKit test context refuses
-      testMatch: ['user-store-layout.spec.ts', 'import-entry.spec.ts'],
+      // the export, foreign storage and editions specs seed a photo Blob or Cache Storage, which a WebKit test context refuses
+      testMatch: ['user-store-layout.spec.ts', 'import-entry.spec.ts', 'offline.spec.ts'],
       use: browserAt(webUrl, devices['Desktop Safari']),
     },
     ...(pagesUrl

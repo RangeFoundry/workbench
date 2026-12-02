@@ -6,6 +6,7 @@ import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { formValues, openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
+import { untilControlled } from './worker.ts'
 
 // the offline layer's worker answers the reloads of the offline test
 test.use({ serviceWorkers: 'allow' })
@@ -99,12 +100,10 @@ test('a 10-shot string entered offline survives reloads and is on the Measuremen
   page,
   context,
 }) => {
-  test.fixme(true, 'the app registers no offline layer worker yet')
   const saved = await openStoredFixtureLoad(page)
   await openRange(page, saved.id)
   // the worker is active and controls the page, so the reloads below are answered from its caches
-  await page.evaluate(() => navigator.serviceWorker.ready)
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await untilControlled(page)
   await expect(page.getByText('Online', { exact: true })).toBeVisible()
 
   await context.setOffline(true)

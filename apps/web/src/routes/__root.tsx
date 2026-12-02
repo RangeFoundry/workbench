@@ -2,7 +2,7 @@ import { localStorageColorSchemeManager, mantineHtmlProps } from '@mantine/core'
 import { colors } from '@rangefoundry/design-tokens'
 import { UiProvider } from '@rangefoundry/ui'
 import uiCss from '@rangefoundry/ui/ui.css?url'
-import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouter } from '@tanstack/react-router'
 import { LucideProvider } from 'lucide-react'
 import { type ReactNode, useEffect } from 'react'
 import { ConfirmHost } from '../components/confirm.tsx'
@@ -15,6 +15,7 @@ import { colorSchemeKey, colorSchemeScript, iconDefaults } from '../lib/theme.ts
 import interRegular from '../platform/fonts/Inter-Regular.woff2?url'
 import interSemiBold from '../platform/fonts/Inter-SemiBold.woff2?url'
 import { uiFont } from '../platform/fonts/ui.ts'
+import { registerServiceWorker } from '../platform/service-worker.ts'
 import appCss from '../styles.css?url'
 import { AppError } from './-error.tsx'
 import { Shell } from './-shell.tsx'
@@ -106,6 +107,8 @@ function Root() {
   useEffect(() => {
     document.documentElement.dataset.hydrated = ''
   }, [])
+  const router = useRouter()
+  useEffect(() => registerServiceWorker(() => void router.invalidate()), [router])
   return (
     <Shell>
       <Outlet />

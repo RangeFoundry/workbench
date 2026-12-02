@@ -16,6 +16,10 @@ The web app supports these browsers and widths. An older browser may open it, bu
 - Phone widths: 320 and 390 CSS px.
 - Performance: no budget is checked yet; `pnpm run pages:build` prints the size of the client's scripts and styles.
 
+## Offline
+
+After the first visit the app opens without a network: a service worker keeps the app, its tools and the catalogue index on the device, and the records you opened. A record page never opened says it is not available offline. A new version of the app takes over once every tab of the site is closed. The worker never reads your own records, which stay in the browser's store.
+
 ## Why these versions
 
 - Firefox 121: the styles use the CSS `:has()` selector ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/:has#browser_compatibility), Firefox 121). A browser without it drops each such rule, among them the phone layout of the workbench, whose readout bar could then cover the inputs. Share links also compress the load with `CompressionStream('deflate-raw')` ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream#browser_compatibility), Firefox 113), and the code uses `Array.prototype.toSorted` ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted#browser_compatibility), Firefox 115).

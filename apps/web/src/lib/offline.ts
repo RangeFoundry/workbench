@@ -17,6 +17,15 @@ export const outdatedPrecaches = (names: string[], scope: string, current: strin
       name !== current,
   )
 
-/** A cache of the worker an earlier edition registered at the site root, which the cleanup worker (`public/sw.js`) deletes as well. */
+/** A cache of the worker an earlier edition registered at the site root, which this worker deletes on activate. */
 export const isLegacyCache = (name: string) =>
   name.startsWith('rangefoundry-') && !name.startsWith(`${workbenchCacheId}-`)
+
+/** The most entries each runtime cache keeps: a cache-first route never replaces the hashed assets and model files of earlier builds. */
+export const runtimeCacheLimits = { assets: 400, models: 6 }
+
+/** Deletes the oldest entries of `cache` beyond `limit`; a cache lists its entries in the order they were stored. */
+export async function trimCache(cache: Pick<Cache, 'keys' | 'delete'>, limit: number) {
+  const keys = await cache.keys()
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - limit)).map((key) => cache.delete(key)))
+}

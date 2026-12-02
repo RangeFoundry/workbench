@@ -6,6 +6,8 @@ export function listen(page: Page) {
   page.on('console', (m) => {
     // the browsers log the document's own 404, which every path the build left out gets
     if (m.text().includes('status of 404')) return
+    // the projects block service workers: Playwright's stand-in for register warns
+    if (m.text() === 'Service Worker registration blocked by Playwright') return
     if (m.type() === 'error' || m.type() === 'warning') messages.push(`${m.type()}: ${m.text()}`)
   })
   page.on('response', (r) => {
