@@ -22,13 +22,18 @@
     { "type": "style", "section": "Style", "hidden": true }
   ],
   "packages": {
-    "packages/schema": { "component": "schema" },
-    "packages/svg-drawings": { "component": "svg-drawings" },
-    "packages/importers": { "component": "importers" },
-    "packages/catalog": { "component": "catalog" },
-    "packages/api": { "component": "api" },
+    "packages/units": { "component": "units", "release-as": "0.1.0" },
+    "packages/statistics": { "component": "statistics", "release-as": "0.1.0" },
+    "packages/schema": { "component": "schema", "release-as": "0.1.0" },
+    "packages/svg-drawings": { "component": "svg-drawings", "release-as": "0.1.0" },
+    "packages/importers": { "component": "importers", "release-as": "0.1.0" },
+    "packages/catalog": { "component": "catalog", "release-as": "0.1.0" },
+    "packages/ballistics": { "component": "ballistics", "release-as": "0.1.0" },
+    "packages/catalog-files": { "component": "catalog-files", "release-as": "0.1.0" },
+    "packages/use-cases": { "component": "use-cases", "release-as": "0.1.0" },
+    "packages/api": { "component": "api", "release-as": "0.1.0" },
     "apps/cli": { "component": "cli", "release-as": "0.1.0" },
-    "apps/web": { "component": "web" },
-    "apps/docs": { "component": "docs" }
+    "apps/web": { "component": "web", "release-as": "0.1.0" },
+    "apps/docs": { "component": "docs", "release-as": "0.1.0" }
   }
 }

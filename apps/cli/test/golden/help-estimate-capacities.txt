@@ -1,6 +1,6 @@
 exit 0
 --- stdout
-usage: ballistics estimate-capacities --out <dir> [--records <dir>]
+usage: rangefoundry estimate-capacities --out <dir> [--records <dir>]
 
 Writes a capacity record (provenance kind derived) for each cartridge of the
 records that has a case outline and neither a capacity nor a case with one, to
