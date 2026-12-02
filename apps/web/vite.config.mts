@@ -45,11 +45,7 @@ const noModelFiles: Plugin = {
 /** The built ui package, which Vite reads through the workspace link. */
 const uiDist = path.join(import.meta.dirname, '../../packages/ui/dist')
 
-/**
- * The path Start's prerender gets for a page. It adds the base with ufo's `withBase`, which leaves a path that already
- * starts with the base as it is: `/workbench` under the base `/workbench` would fetch and overwrite the home page. Such
- * a path gets the base here, and the prerender's `withoutBase` takes it off again for the output file.
- */
+/** A page's prerender path: Start's `withBase` skips a path that starts like the base, so `/workbench` would overwrite home. */
 const prerenderPath = (page: string, base: string) =>
   base && (page === base || page.startsWith(`${base}/`)) ? `${base}${page}` : page
 
