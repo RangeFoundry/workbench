@@ -1,6 +1,6 @@
 exit 0
 --- stdout
-usage: ballistics [options] [command]
+usage: rangefoundry [options] [command]
 
 Measures how far the interior model is from printed load rows it was not fitted
 to, says whether a changed model got better, and runs the compute operations of
