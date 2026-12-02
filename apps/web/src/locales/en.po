@@ -31,11 +31,11 @@ msgstr "{added} events added, {equal} already in this browser, {replaced} replac
 msgid "offline.notStored"
 msgstr "{address} was never opened on this device, so it is not stored. The tools, your own records and pages you opened before work offline."
 
-msgid "holeDetection.proposedMaybe"
-msgstr "{count, decimal} proposed, {maybe, decimal} maybe"
+msgid "holeDetection.toCheck"
+msgstr "{count, decimal} to check"
 
-msgid "holeDetection.proposedMaybeAcceptThem"
-msgstr "{count, decimal} proposed, {maybe, decimal} maybe: accept them to add shots."
+msgid "holeDetection.unsureHolesAmber"
+msgstr "{count, decimal} unsure holes are amber on the photo. Tap one to remove it, tap it again to count it."
 
 msgid "targetDesigner.drawingLabel"
 msgstr "{count, plural, one {{name}: # ring, {size, decimal} mm across} other {{name}: # rings, {size, decimal} mm across}}"
@@ -169,8 +169,8 @@ msgstr "{count, plural, one {# round} other {# rounds}}"
 msgid "logSummary.roundCount"
 msgstr "{count, plural, one {# round} other {# rounds}}"
 
-msgid "holeDetection.shotsAdded"
-msgstr "{count, plural, one {# shot added.} other {# shots added.}}"
+msgid "holeDetection.shotsFoundUnsure"
+msgstr "{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole."
 
 msgid "sessionSummary.shotCount"
 msgstr "{count, plural, one {# shot} other {# shots}}"
@@ -222,6 +222,9 @@ msgstr "{count} selected"
 
 msgid "comparePicks.selectedMax"
 msgstr "{count} selected (max {max})"
+
+msgid "holeDetection.holeOfSize"
+msgstr "{diameter} hole"
 
 msgid "holeDetection.faceChoice"
 msgstr "{face} ({outer}): {event}, {distance}"
@@ -349,9 +352,6 @@ msgstr "{label}: not accepted by the powder record."
 msgid "powderDesigner.casDigits"
 msgstr "{label}: write the CAS number as digits and hyphens, as 9004-70-0."
 
-msgid "holeDetection.doubleClickEnterAccepts"
-msgstr "{label}. Double-click or Enter accepts it, drag or arrow keys move it, Delete removes it."
-
 msgid "targetEditor.intervalDegreesFreedom"
 msgstr "{level, decimal} % interval {lower} to {upper} {unit} ({df, decimal} degrees of freedom)"
 
@@ -433,6 +433,12 @@ msgstr "{name}: {value}"
 msgid "userData.notInBrowser"
 msgstr "{name}: the {field} {target} is not in this browser"
 
+msgid "holeDetection.unsureCountsTap"
+msgstr "{name}. It counts as a shot: tap it or press Enter to remove it."
+
+msgid "holeDetection.unsureRemovedTap"
+msgstr "{name}. Removed: tap it or press Enter to count it again."
+
 msgid "powderTune.offsetFromFit"
 msgstr "{offset} standard uncertainties from the fit"
 
@@ -441,9 +447,6 @@ msgstr "{order} of {total}"
 
 msgid "targetDesigner.partMessage"
 msgstr "{part}: {message}"
-
-msgid "holeDetection.percent"
-msgstr "{pct, decimal} %"
 
 msgid "events.stageScore"
 msgstr "{points} points, hit factor {hf}"
@@ -562,9 +565,6 @@ msgstr "A drawn target. Place shots, then click where each shot hit. Or add a ph
 msgid "targetEditor.drawnTargetPlaceShots2"
 msgstr "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target."
 
-msgid "holeDetection.groupHoldsMost1000"
-msgstr "A group holds at most 1000 shots."
-
 msgid "targetEditor.groupHoldsMost1000"
 msgstr "A group holds at most 1000 shots."
 
@@ -636,12 +636,6 @@ msgstr "Absolute station pressure, not reduced to sea level."
 
 msgid "trajectoryInput.pressureHelp"
 msgstr "Absolute, not reduced to sea level."
-
-msgid "holeDetection.acceptMaybes"
-msgstr "Accept maybes ({count, decimal})"
-
-msgid "holeDetection.acceptSure"
-msgstr "Accept sure ({count, decimal})"
 
 msgid "shortcuts.action"
 msgstr "Action"
@@ -808,6 +802,9 @@ msgstr "Altitude"
 msgid "values.aluminum"
 msgstr "Aluminum"
 
+msgid "holeDetection.amberMarksCleared"
+msgstr "Amber marks cleared: the shots stay as they are."
+
 msgid "ambiguousNumber.message"
 msgstr "Ambiguous: write {decimal, decimal} for a decimal or {grouped, decimal} for a whole number."
 
@@ -894,9 +891,6 @@ msgstr "At the ruler's scale, the overall length in the photograph is {percent, 
 
 msgid "bulletPhoto.axisDirection"
 msgstr "Axis direction, degrees from the photograph's x axis"
-
-msgid "holeDetection.back"
-msgstr "Back"
 
 msgid "powderTune.backToFit"
 msgstr "Back to the fit"
@@ -1630,21 +1624,6 @@ msgstr "Chamber, {unit}"
 msgid "cartridgeRecord.sideNotes.chamber"
 msgstr "Chamber: {notes}"
 
-msgid "holeDetection.change"
-msgstr "change"
-
-msgid "holeDetection.changeHoleSize"
-msgstr "Change the hole size"
-
-msgid "holeDetection.changeHoles"
-msgstr "Change the holes"
-
-msgid "holeDetection.changeScale"
-msgstr "Change the scale"
-
-msgid "holeDetection.changeTarget"
-msgstr "Change the target"
-
 msgid "powderRecord.changedFromRecord"
 msgstr "Changed from the record value {value}."
 
@@ -1695,6 +1674,9 @@ msgstr "Check the event: a value is out of its range."
 
 msgid "designerField.checkUnit"
 msgstr "Check the unit. {help}"
+
+msgid "holeDetection.clearAmberMarks"
+msgstr "Checked: clear the amber marks"
 
 msgid "holeDetection.choose"
 msgstr "Choose"
@@ -1747,9 +1729,6 @@ msgstr "Circular estimate {value} {unit}; assumes circular spread."
 msgid "comparePicks.clear"
 msgstr "Clear"
 
-msgid "holeDetection.clear"
-msgstr "Clear"
-
 msgid "targetEditor.clear"
 msgstr "Clear"
 
@@ -1758,12 +1737,6 @@ msgstr "Clear all"
 
 msgid "states.clearFilters"
 msgstr "Clear filters"
-
-msgid "holeDetection.clearProposals"
-msgstr "Clear proposals"
-
-msgid "holeDetection.clearProposalsAreasPlace"
-msgstr "Clear proposals and areas to place by hand"
 
 msgid "directoryTable.clearSearch"
 msgstr "Clear search"
@@ -2257,23 +2230,14 @@ msgstr "Derived: {value}"
 msgid "cartridgeDesigner.designFrom"
 msgstr "design from {name}"
 
-msgid "holeDetection.detect"
-msgstr "Detect"
-
-msgid "holeDetection.detectAnyway"
-msgstr "Detect anyway"
+msgid "holeDetection.detectAgain"
+msgstr "Detect again"
 
 msgid "holeDetection.detectHoles"
 msgstr "Detect holes"
 
 msgid "holeDetection.detectionCancelled"
 msgstr "Detection cancelled."
-
-msgid "holeDetection.detectionSteps"
-msgstr "Detection steps"
-
-msgid "holeDetection.detectionWaitsDetectAnyway"
-msgstr "Detection waits. Detect anyway runs it on this photo; check every proposed hole."
 
 msgid "sessionSummary.device"
 msgstr "Device: {device}"
@@ -2322,6 +2286,9 @@ msgstr "Diameter, caliper (optional)"
 
 msgid "bulletCompare.difference"
 msgstr "difference to the first bullet"
+
+msgid "holeDetection.discipline"
+msgstr "discipline"
 
 msgid "disciplineRecord.data"
 msgstr "Discipline"
@@ -2390,6 +2357,9 @@ msgid "faceRecord.column.distance"
 msgstr "Distance"
 
 msgid "federationRecord.column.distance"
+msgstr "Distance"
+
+msgid "holeDetection.distance"
 msgstr "Distance"
 
 msgid "targetDesigner.distance"
@@ -2620,12 +2590,6 @@ msgstr "Enter at least R1, R, P1, L3 and H2 of the cartridge or the chamber to d
 msgid "log.enterDate"
 msgstr "Enter the date."
 
-msgid "holeDetection.enterHoleSizeFirst"
-msgstr "Enter the hole size first (step 3)."
-
-msgid "holeDetection.enterHoleSizeHoles"
-msgstr "Enter the hole size: the holes are found next."
-
 msgid "targetEditor.enterKnownSizeFirst"
 msgstr "Enter the known size first."
 
@@ -2717,8 +2681,8 @@ msgstr "Events of the target"
 msgid "faceRecord.eventsTable"
 msgstr "Events table"
 
-msgid "holeDetection.example"
-msgstr "Example"
+msgid "holeDetection.holesCountAsShots"
+msgstr "Every hole found counts as a shot. Tap the photo to add a missed hole; select a shot and press Delete to remove it."
 
 msgid "targetEditor.excl"
 msgstr "Excl."
@@ -2740,9 +2704,6 @@ msgstr "Excluded: left out of the statistics, still shown and counted"
 
 msgid "targetEditor.expand"
 msgstr "Expand"
-
-msgid "holeDetection.holeSizeTypedHelp"
-msgstr "Expected hole diameter; a typed size overrides the bullet and the marker. Detection runs once it is entered."
 
 msgid "holeDetection.holeSizeHelp"
 msgstr "Expected hole diameter; an example hole sets it to its measured size. Empty: the median of 3 or more accepted single holes, else the bullet diameter, else the marker."
@@ -2876,8 +2837,8 @@ msgstr "Find target"
 msgid "bulletPhoto.findAxisAgain"
 msgstr "Find the axis again"
 
-msgid "holeDetection.findHolesLikeExample"
-msgstr "Find the holes like the example hole."
+msgid "holeDetection.detectAgainReplaces"
+msgstr "Find the holes again: the shots found before are replaced, the ones placed by hand stay."
 
 msgid "holeDetection.findHolesTargetRegion"
 msgstr "Find the holes on the target or in the region; the photo stays in this browser."
@@ -3230,6 +3191,9 @@ msgstr "Groups at two or more ladder steps give a chart of size against charge."
 msgid "targetEditor.groupsPerLadderStep"
 msgstr "Groups per ladder step"
 
+msgid "holeDetection.guessed"
+msgstr "guessed"
+
 msgid "workbenchInputs.firearmMass"
 msgstr "Gun weight"
 
@@ -3322,9 +3286,6 @@ msgstr "Hole edge, outward"
 
 msgid "holeDetection.holeSize"
 msgstr "Hole size"
-
-msgid "holeDetection.holes"
-msgstr "Holes"
 
 msgid "bulletDesigner.hollowCone"
 msgstr "hollow cone"
@@ -3623,6 +3584,9 @@ msgstr "Largest range"
 msgid "firearms.column.lastSession"
 msgstr "Last session"
 
+msgid "holeDetection.lastUsed"
+msgstr "last used"
+
 msgid "firearmFields.lateralOffset"
 msgstr "Lateral offset"
 
@@ -3748,9 +3712,6 @@ msgstr "Load"
 
 msgid "log.load"
 msgstr "Load"
-
-msgid "holeDetection.loadPhotoFirst"
-msgstr "Load a photo first."
 
 msgid "sessionSummary.loadExample"
 msgstr "Load example"
@@ -4067,12 +4028,6 @@ msgstr "maximum mean pressure"
 msgid "cartridges.column.pmaxHelp"
 msgstr "Maximum mean pressure of the CIP sheet, highest variant, by the sheet's method."
 
-msgid "holeDetection.maybe"
-msgstr "maybe"
-
-msgid "holeDetection.maybePercent"
-msgstr "maybe {pct, decimal} %"
-
 msgid "sessionSummary.mean"
 msgstr "Mean"
 
@@ -4226,9 +4181,6 @@ msgstr "Month"
 msgid "trajectoryInput.tooManyRows"
 msgstr "More than {max} rows; choose a larger step."
 
-msgid "holeDetection.moreThanOneTarget"
-msgstr "More than one target fits these rings: choose one in Target."
-
 msgid "firearmFields.mounted"
 msgstr "Mounted on"
 
@@ -4261,6 +4213,9 @@ msgstr "Muzzle loader"
 
 msgid "targetEditor.distanceHelp"
 msgstr "Muzzle to target; the angles use it."
+
+msgid "holeDetection.distanceHelp"
+msgstr "Muzzle to target. The angles (MOA, mrad) use it; the shots stay where they are."
 
 msgid "chargeTarget.muzzleVelocity"
 msgstr "Muzzle velocity"
@@ -4439,9 +4394,6 @@ msgstr "New target"
 msgid "settingsSections.workbenchNote"
 msgstr "New workbench loads start from these values; an open load keeps its own."
 
-msgid "holeDetection.next"
-msgstr "Next"
-
 msgid "values.nickelPlatedBrass"
 msgstr "Nickel plated brass"
 
@@ -4583,12 +4535,6 @@ msgstr "No group"
 msgid "holeDetection.noHolesFromThere"
 msgstr "No holes found from there: click the middle of a hole clear of print."
 
-msgid "holeDetection.noHolesPickOne"
-msgstr "No holes found: pick one example hole (step 3)."
-
-msgid "holeDetection.noHolesProposed"
-msgstr "No holes proposed in the region."
-
 msgid "powderCompare.noLimit"
 msgstr "no limit"
 
@@ -4634,8 +4580,8 @@ msgstr "No saved load uses this powder."
 msgid "bulletPhoto.noScale"
 msgstr "No scale yet."
 
-msgid "holeDetection.noTargetFitsRings"
-msgstr "No target fits the rings found (dashed): choose a target, type the black diameter or set the scale."
+msgid "holeDetection.noTargetPaperScale"
+msgstr "No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale."
 
 msgid "disciplineRecord.noTargets"
 msgstr "No target mapping names this discipline."
@@ -5489,15 +5435,6 @@ msgstr "Properties"
 msgid "primerRecord.data"
 msgstr "Properties"
 
-msgid "holeDetection.proposalConfidence"
-msgstr "Proposal {n, decimal}, confidence {pct, decimal} %"
-
-msgid "holeDetection.proposalConfidenceOneCluster"
-msgstr "Proposal {n, decimal}, confidence {pct, decimal} %, one of {count, decimal} in a cluster"
-
-msgid "holeDetection.proposalsDashedNoneCounts"
-msgstr "Proposals are dashed; none counts until accepted. On the photo, double-click or Enter accepts one, drag or arrow keys move it, Delete removes it."
-
 msgid "powderDesigner.provenance"
 msgstr "Provenance"
 
@@ -5825,9 +5762,6 @@ msgstr "Retrieved"
 msgid "states.retry"
 msgstr "Retry"
 
-msgid "holeDetection.review"
-msgstr "Review"
-
 msgid "cartridgeRecord.revised"
 msgstr "Revised"
 
@@ -5938,9 +5872,6 @@ msgstr "Rings"
 
 msgid "targetDesigner.ringsOuterToInner"
 msgstr "Rings, outer to inner"
-
-msgid "holeDetection.rotate"
-msgstr "Rotate"
 
 msgid "firearmFields.roundCount"
 msgstr "Round count"
@@ -6082,6 +6013,9 @@ msgstr "Scale from the diameter entered, no ruler: lengths assume a square side 
 
 msgid "bulletPhoto.basis.length"
 msgstr "Scale from the overall length entered, no ruler: widths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % too wide; a maker's product image may not be to scale."
+
+msgid "holeDetection.scaleFromPaper"
+msgstr "scale from the paper (A4)"
 
 msgid "targetEditor.score"
 msgstr "Score"
@@ -6231,7 +6165,7 @@ msgid "recordFields.startPressureNote"
 msgstr "Set per load row by the barrel length and the bullet construction."
 
 msgid "holeDetection.setScaleFirstStep"
-msgstr "Set the scale first (step 2)."
+msgstr "Set the scale first: choose a target or calibrate."
 
 msgid "powderDesigner.setFittedData"
 msgstr "Set Values came about by to Fitted to data."
@@ -6315,6 +6249,9 @@ msgid "events.shots"
 msgstr "Shots"
 
 msgid "faceRecord.column.shots"
+msgstr "Shots"
+
+msgid "holeDetection.shots"
 msgstr "Shots"
 
 msgid "powderTune.shots"
@@ -6625,9 +6562,6 @@ msgstr "Stored"
 
 msgid "photoQuality.rule.fromAbove"
 msgstr "Straight from above, no slant"
-
-msgid "holeDetection.straightenPhotoIfNeeded"
-msgstr "Straighten the photo if needed, then set the scale (step 2)."
 
 msgid "recordFields.boreResistanceNote"
 msgstr "Stress; groove oversize {oversize, decimal} per percent, engraving {engraving, decimal} of the start pressure."
@@ -7033,9 +6967,6 @@ msgstr "The photo is dark: even its brightest part is dim."
 msgid "holeDetection.photoNotInBrowser"
 msgstr "The photo is not in this browser."
 
-msgid "holeDetection.photoNotLoaded"
-msgstr "The photo is not loaded."
-
 msgid "photoQuality.photoPixels"
 msgstr "The photo is only {n} px on its longer side."
 
@@ -7080,9 +7011,6 @@ msgstr "The records of this browser could not be read."
 
 msgid "holeDetection.regionTooLargeHoles"
 msgstr "The region is too large for holes this small; mark a smaller region"
-
-msgid "holeDetection.ringsMayThoseChoose"
-msgstr "The rings may be those of the {face}: choose it in Target to use it."
 
 msgid "log.roundCountHasEntry"
 msgstr "The round count of {name} holds this entry already."
@@ -7143,9 +7071,6 @@ msgstr "The targets and stages of this discipline"
 
 msgid "federationRecord.targetsCaption"
 msgstr "The targets its disciplines are shot on"
-
-msgid "holeDetection.targetsNeedNetworkSet"
-msgstr "The targets need the network: set the scale by hand (step 2)."
 
 msgid "matchRounds.shotsUnstated"
 msgstr "The targets of this discipline state no shot count."
@@ -7455,6 +7380,15 @@ msgstr "Units: {preset}, custom"
 
 msgid "powderCompare.unknown"
 msgstr "unknown"
+
+msgid "holeDetection.unsureHole"
+msgstr "Unsure hole {n, decimal} of {count, decimal}, confidence {pct, decimal} %"
+
+msgid "holeDetection.unsureCountedAgain"
+msgstr "Unsure hole counted as a shot again."
+
+msgid "holeDetection.unsureRemoved"
+msgstr "Unsure hole removed. Tap it again to count it."
 
 msgid "comparePicks.untick"
 msgstr "Untick"
