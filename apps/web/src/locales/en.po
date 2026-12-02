@@ -2236,6 +2236,9 @@ msgstr "Detect again"
 msgid "holeDetection.detectHoles"
 msgstr "Detect holes"
 
+msgid "holeDetection.detected"
+msgstr "detected"
+
 msgid "holeDetection.detectionCancelled"
 msgstr "Detection cancelled."
 

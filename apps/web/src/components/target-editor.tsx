@@ -2941,7 +2941,7 @@ function statsOf(group: ShotGroup | undefined) {
   return { stats, keyValues }
 }
 
-/** A failure or a limit shows over the hint, a routine message does not; the focused field's help shows over a routine message. */
+/** A failure, a limit or a leading message shows over the hint, a routine message does not; the focused field's help shows over a routine message. */
 function hintOf(
   status: Status,
   toolHint: string | undefined,
@@ -2950,14 +2950,14 @@ function hintOf(
   i18n: I18n,
 ) {
   const text = status.text?.(t, i18n) ?? ''
-  return (status.alert ? text : '') || toolHint || (help ? '' : text)
+  return (status.alert || status.lead ? text : '') || toolHint || (help ? '' : text)
 }
 
-/** The last message, worded where it shows, so it follows a language switch. */
-type Status = { text?: LinguiSay | undefined; alert: boolean }
+/** The last message, worded where it shows, so it follows a language switch; `lead`: a routine message that shows over the tool's hint while it lasts. */
+type Status = { text?: LinguiSay | undefined; alert: boolean; lead?: boolean }
 
 /** Sets the status line; no text clears it. */
-type SayStatus = (text?: LinguiSay, alert?: boolean) => void
+type SayStatus = (text?: LinguiSay, alert?: boolean, lead?: boolean) => void
 
 /** The workbench tab before Expand: the target and the key readouts only. */
 const isCompact = (expand: { expanded: boolean } | undefined) =>
@@ -3219,7 +3219,10 @@ export function TargetEditor({
   const [filter, setFilter] = useState({ contrast: 1, darken: 0 })
   /** The last message; an alert (a failure or a limit) shows over a tool's hint. */
   const [status, setStatus] = useState<Status>({ alert: false })
-  const say: SayStatus = useCallback((text, alert = false) => setStatus({ text, alert }), [])
+  const say: SayStatus = useCallback(
+    (text, alert = false, lead = false) => setStatus({ text, alert, lead }),
+    [],
+  )
   // a routine message goes after a while: it sits over the target; an alert stays until the next
   useEffect(() => {
     if (!status.text || status.alert) return

@@ -196,7 +196,7 @@ export function useHoleDetection({
   openCalibrate: () => void
   /** Calibrates the sheet on a face found on the photo (one undo step). */
   onFace: (found: FoundFace) => void
-  say: (text?: LinguiSay, alert?: boolean) => void
+  say: (text?: LinguiSay, alert?: boolean, lead?: boolean) => void
   tool: Tool
   startTool: (t: Tool) => void
 }) {
@@ -208,8 +208,8 @@ export function useHoleDetection({
   const [fellBack, setFellBack] = useState(false)
   const [shape, setShape] = useState<'rectangle' | 'polygon'>('rectangle')
   const [pending, setPending] = useState<Point[]>([])
-  /** The target or the paper scale was guessed, not found for sure; undefined once the user chooses. */
-  const [guessed, setGuessed] = useState<'target' | 'paper'>()
+  /** Where the target came from: found for sure, guessed, or no target and the paper's scale; undefined once the user chooses. */
+  const [targetSource, setTargetSource] = useState<TargetSource>()
   /** The chip whose change menu is open. */
   const [menu, setMenu] = useState<Menu>()
   /** What the face search found on this photo (photo px), for the choice and the fallback. */
@@ -260,7 +260,7 @@ export function useHoleDetection({
     setFlagged([])
     setFound(undefined)
     setQuality(undefined)
-    setGuessed(undefined)
+    setTargetSource(undefined)
     setMenu(undefined)
     setResult(false)
     setFellBack(false)
@@ -431,11 +431,14 @@ export function useHoleDetection({
     say(
       (_, i18n) =>
         `${i18n._('holeDetection.shotsFoundUnsure', { count: list.length, unsure: unsure.length }, { message: '{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole.', formats: ungrouped })}${flaggedNote(m.flagged, i18n)}`,
+      false,
+      // the result shows first, then the Shot tool's hint
+      true,
     )
     return list.length
   }
 
-  /** One sure target sets the scale, the center and the ring scoring; else the best-ranked one does as a guess, else the paper taken as A4 gives the scale alone (`thenDetect`: the run follows). */
+  /** One sure target sets the scale, the center and the ring scoring; else the best of the faces that fit does as a guess, else the paper taken as A4 gives the scale alone (`thenDetect`: the run follows). */
   async function recognise(thenDetect: boolean) {
     if (!photo) return
     setProgress(0)
@@ -464,26 +467,21 @@ export function useHoleDetection({
         if (m.kind !== 'face') return
         setFound(m.search)
         setQuality(m.quality)
-        applyBest(m.search, m.paper, thenDetect).catch(failed)
+        try {
+          applyBest(m.search, m.paper, thenDetect)
+        } catch (e) {
+          failed(e)
+        }
       },
     )
   }
 
-  async function applyBest(search: FaceSearch<TargetFace>, paper: Point[], thenDetect: boolean) {
-    const stopped = stops.current
-    const [first] = search.fits
-    const [top] = search.ranked
-    const fit =
-      first ??
-      (top &&
-        (await fetchFace(top.id).then(
-          (f) => fitPicked(search, f),
-          () => undefined,
-        )))
-    if (stops.current !== stopped) return
+  function applyBest(search: FaceSearch<TargetFace>, paper: Point[], thenDetect: boolean) {
+    // only a face that fits is guessed: a ranked face with fewer matched rings sizes a black edge of another face, so its scale is off by any factor
+    const [fit] = search.fits
     if (fit) {
       const sure = search.fits.length === 1 && search.sure && search.alike.length < 2
-      setGuessed(sure ? undefined : 'target')
+      setTargetSource(sure ? 'detected' : 'guessed')
       return applyFit(fit, thenDetect)
     }
     const xs = paper.map((p) => p.x)
@@ -491,7 +489,7 @@ export function useHoleDetection({
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
     const half = Math.max(x1 - x0, y1 - y0) / 2
     const c = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }
-    setGuessed('paper')
+    setTargetSource('paper')
     // the square about the paper's longer side, as a face plane: the scale without a target
     onFace({
       centre: c,
@@ -590,7 +588,7 @@ export function useHoleDetection({
           }),
         true,
       )
-    setGuessed(undefined)
+    setTargetSource(undefined)
     applyFit(fit, false, event)
   }
 
@@ -779,7 +777,7 @@ export function useHoleDetection({
     setDiameter(si)
     const plane = found && si ? fitDiameter(found, fromSi('length', si)) : undefined
     if (plane) {
-      setGuessed(undefined)
+      setTargetSource(undefined)
       applyFit(plane, false)
     } else if (si)
       say(
@@ -808,7 +806,7 @@ export function useHoleDetection({
   function chipRow() {
     if (!group || !sheet.photo) return
     const { candidates, caliber } = caliberChoice(classes, picked, size)
-    const words = chipWords({ size, caliber, guessed, system, i18n })
+    const words = chipWords({ size, caliber, targetSource, system, i18n })
     const toCheck =
       proposals.filter((p) => shotOn(p) >= 0).length + flagged.length + (quality?.length ?? 0)
     const chip = { menu, setMenu }
@@ -826,7 +824,7 @@ export function useHoleDetection({
               : i18n._({ id: 'holeDetection.none', message: 'none' })
           }
           note={words.targetNote}
-          warn={guessed !== undefined}
+          warn={targetSource === 'guessed' || targetSource === 'paper'}
         >
           <ScaleStep
             references={references}
@@ -1027,23 +1025,22 @@ function caliberChoice(
   return { candidates, caliber }
 }
 
-/** What the target and caliber chips say: the caliber by its class or bullet, else the hole size, and the note of a guess. */
+/** Where the target of the chip came from. */
+type TargetSource = 'detected' | 'guessed' | 'paper'
+
+/** What the target and caliber chips say: the caliber by its class or bullet, else the hole size, and where each came from unless the user set it. */
 function chipWords(o: {
   size: HoleSize | undefined
   caliber: CandidateClass | undefined
-  guessed: 'target' | 'paper' | undefined
+  targetSource: TargetSource | undefined
   system: UnitSystem
   i18n: I18n
 }) {
-  const { size, caliber, guessed, system, i18n } = o
+  const { size, caliber, targetSource, system, i18n } = o
   const diameter = size ? withUnit('length', system, size.diameter) : ''
-  const guessedWord = i18n._({ id: 'holeDetection.guessed', message: 'guessed' })
-  const sizeNotes: Partial<Record<HoleSize['source'], string>> = {
-    guess: guessedWord,
-    last: i18n._(sourceNames.last),
-  }
   const targetNotes = {
-    target: guessedWord,
+    detected: i18n._({ id: 'holeDetection.detected', message: 'detected' }),
+    guessed: i18n._(sourceNames.guess),
     paper: i18n._({ id: 'holeDetection.scaleFromPaper', message: 'scale from the paper (A4)' }),
   }
   return {
@@ -1057,8 +1054,9 @@ function chipWords(o: {
             message: '{diameter} hole',
             values: { diameter },
           }),
-    caliberNote: size && sizeNotes[size.source],
-    targetNote: guessed && targetNotes[guessed],
+    // the words of the hole size field's placeholder
+    caliberNote: size && size.source !== 'typed' ? i18n._(sourceNames[size.source]) : undefined,
+    targetNote: targetSource && targetNotes[targetSource],
   }
 }
 

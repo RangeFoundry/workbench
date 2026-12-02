@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
 import { AxeBuilder } from './a11y.ts'
 import { based, gotoHydrated } from './nav.ts'
@@ -14,6 +16,12 @@ const fellBack = (page: Page) =>
 
 /** Test budget of a detection test: up to two 30 s detection waits after the photo is drawn and loaded. */
 const detectionBudget = 90_000
+
+/** The synthetic photos of the target recognition's tests. */
+const targetPhotos = path.join(
+  __dirname,
+  '../../../../packages/target-recognition/test/fixtures/target-photos',
+)
 
 const PX_PER_MM = 7.5
 /** Photo px of the face center. */
@@ -226,6 +234,11 @@ test('a known hole size: choosing the photo is the one action, and the holes fou
   // every hole of this photo is sure: no amber mark, nothing to check
   await expect(unsureMark(page)).toHaveCount(0)
   await expect(chip(page, 'Shots')).not.toHaveAttribute('data-warn')
+  // the run's result shows first, for its 8 s, then the Shot tool's hint
+  await expect(status(page)).toHaveText(/^6 shots found, 0 unsure \(amber\)\./)
+  await expect(status(page)).toHaveText('Click a hole to add a shot to the active group.', {
+    timeout: 12_000,
+  })
   // the hole model ran, not its fallback
   await openChip(page, 'Shots')
   await expect(menu(page).getByRole('button', { name: 'Detect again' })).toBeVisible()
@@ -300,8 +313,9 @@ test('the target names the caliber when it has one size, and the shots sit on th
   await act(() => load(page, png))
   // no marker or bullet: the air pistol's one caliber class gives the hole size, no guess
   await expect(shotField(page)).toHaveCount(6, { timeout: 30_000 })
-  await expect(chip(page, 'Caliber')).toHaveText('Caliber 4.5 mm (.177) air')
-  await expect(chip(page, 'Target')).toHaveText('Target 10m Air Pistol Target')
+  // each chip names where its value came from
+  await expect(chip(page, 'Caliber')).toHaveText('Caliber 4.5 mm (.177) air · discipline')
+  await expect(chip(page, 'Target')).toHaveText('Target 10m Air Pistol Target · detected')
   await expect(scoreFace(page)).toHaveValue('issf-10m-air-pistol')
   // the recognized face and event are the same entry of the discipline list
   await expect(page.getByRole('combobox', { name: 'Discipline', exact: true })).toHaveValue(
@@ -483,6 +497,27 @@ test('a photo without any face: the paper gives the scale, taken as A4', async (
   // the plain photo has no holes; its quality notes may count as things to check
   await expect(chip(page, 'Shots')).toHaveText(/^Shots 0\b/)
 })
+
+// the target recognition's synthetic photos: ringed faces of no target record, whose best-ranked face matches one ring
+for (const file of ['phone-light.jpg', 'scan-light.jpg']) {
+  test(`a ringed face that no target fits (${file}): no target is guessed, the paper gives the scale`, async ({
+    page,
+  }) => {
+    test.setTimeout(detectionBudget)
+    await gotoHydrated(page, '/groups')
+    await expect(page.getByRole('combobox', { name: 'Target sheet' })).not.toHaveValue('')
+    await page.locator('.target-toolbar input[type=file]:not([capture])').setInputFiles({
+      name: file,
+      mimeType: 'image/jpeg',
+      buffer: readFileSync(path.join(targetPhotos, file)),
+    })
+    await expect(chip(page, 'Target')).toHaveText('Target none · scale from the paper (A4)', {
+      timeout: 30_000,
+    })
+    await expect(page.locator('[data-detect-result]')).toBeAttached({ timeout: 30_000 })
+    await expect(status(page)).not.toContainText('The hole must be at least')
+  })
+}
 
 /** A plain light photo of 800 x 600 px. */
 async function blankPng(page: Page) {

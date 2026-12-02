@@ -2979,6 +2979,10 @@ msgstr "Erneut erkennen"
 msgid "holeDetection.detectHoles"
 msgstr "Schusslöcher erkennen"
 
+# en: "detected"
+msgid "holeDetection.detected"
+msgstr "erkannt"
+
 # en: "Detection cancelled."
 msgid "holeDetection.detectionCancelled"
 msgstr "Erkennung abgebrochen."
