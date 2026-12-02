@@ -6,7 +6,7 @@ description: One compute operation of the API offline, the list of operations wi
 
 # Command line
 
-`apps/cli` (`@rangefoundry/cli`, bin `ballistics`) measures how far the interior model is from printed load rows it was not fitted to, and says whether a changed model got better. It adds no model of its own: a row becomes an interior run through `recordLoad` of `@rangefoundry/ballistics` (the [M3 page](models/interior-m3.md#load-from-records)) and the seating of `@rangefoundry/svg-drawings`. Results are simulations compared with printed values, never load data.
+`apps/cli` (`@rangefoundry/cli`, bin `rangefoundry`) measures how far the interior model is from printed load rows it was not fitted to, and says whether a changed model got better. It adds no model of its own: a row becomes an interior run through `recordLoad` of `@rangefoundry/ballistics` (the [M3 page](models/interior-m3.md#load-from-records)) and the seating of `@rangefoundry/svg-drawings`. Results are simulations compared with printed values, never load data.
 
 ```sh
 pnpm run build
@@ -231,7 +231,7 @@ The code of the evaluation itself (rows, split, the metrics and the percentiles,
 
 JSON when stdout is not a terminal or with `--json`, a table with `--table` or on a terminal. The JSON of `verify`, `compare` and `fit` carries `format`, the name of what it holds (`rangefoundry-cli-verify`, `rangefoundry-cli-compare` or `rangefoundry-cli-fit`), `schemaVersion` (2), the version of that shape, and `notice: "simulation, not load data"`, the label of the API's answers. It is described by `apps/cli/schema/result.schema.json`, written from the zod definition in `src/result.ts` by `pnpm --filter @rangefoundry/cli run schema`; a test validates real output of these commands against it. The schema's `$id`, `https://rangefoundry.github.io/workbench/docs/result.schema.json`, is where the build of this site copies it. Releases up to 0.0.3 wrote `schemaVersion` 1 without `format`; `--baseline`, `--fit` and `--family` read only a result of version 2, so run a saved result again.
 
-`--version` prints `ballistics <version>` and exits 0.
+`--version` prints `rangefoundry <version>` and exits 0.
 
 | Exit code | Meaning                                                                                                                                                                                                                                                                                                                                                      | `kind`     |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |

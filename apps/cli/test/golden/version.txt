@@ -1,4 +1,4 @@
 exit 0
 --- stdout
-ballistics <version>
+rangefoundry <version>
 --- stderr
