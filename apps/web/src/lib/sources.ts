@@ -1,24 +1,33 @@
-/** List sources: RangeFoundry records and the user records of the browser. */
+/** List sources: RangeFoundry records, the user records of the browser and the data sets switched on. */
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/sources.json' with { type: 'json' }
 import type { BulletRow } from './bullet-rows.ts'
 import type { CartridgeRow } from './cartridge-rows.ts'
+import type { ListedSet } from './data-sets.ts'
 import type { UserBulletView, UserCartridgeView } from './variants.ts'
 
 loadEnglish(englishMessages)
 
 export const origins = ['rangefoundry', 'user'] as const
-export type Origin = (typeof origins)[number]
+type OwnOrigin = (typeof origins)[number]
+/** RangeFoundry, Mine, or the id of a data set (`data-sets.ts`). */
+export type Origin = string
 
 /** Full names, the chips' labels and the badges' hover text; shown through `i18n._`. */
-export const originNames: Record<Origin, MessageDescriptor> = {
+export const originNames: Record<OwnOrigin, MessageDescriptor> = {
   rangefoundry: /*i18n*/ { id: 'sources.rangefoundry', message: 'RangeFoundry' },
   user: /*i18n*/ { id: 'sources.user', message: 'Mine' },
 }
 
+/** The name of `origin` in the language shown; a data set's title from `sets`, its id when not listed. */
+export const originName = (i18n: I18n, origin: Origin, sets: readonly ListedSet[] = []) =>
+  origin === 'rangefoundry' || origin === 'user'
+    ? i18n._(originNames[origin])
+    : (sets.find((s) => s.id === origin)?.title ?? origin)
+
 /** A row without `origin` is a catalogue row. */
-export const originOf = (row: { origin?: 'user' | undefined }): Origin =>
+export const originOf = (row: { origin?: Origin | undefined }): Origin =>
   row.origin ?? 'rangefoundry'
 
 /** All of them when it is empty or names none of them. */
@@ -51,26 +60,35 @@ export function toggleOrigin(
 }
 
 export const inOrigins = (
-  row: { origin?: 'user' | undefined },
+  row: { origin?: Origin | undefined },
   src: string | undefined,
   available: readonly Origin[] = origins,
 ) => readOrigins(src, available).includes(originOf(row))
 
-/** The source filter as a named filter ("Mine only"); false while every source is on. */
-export const onlyText = (i18n: I18n, on: readonly Origin[]) =>
-  on.length < origins.length &&
+/** The source filter as a named filter ("Mine only"); false while every source of `available` is on. */
+export const onlyText = (
+  i18n: I18n,
+  on: readonly Origin[],
+  available: readonly Origin[] = origins,
+  sets: readonly ListedSet[] = [],
+) =>
+  on.length < available.length &&
   on[0] !== undefined &&
   i18n._({
     id: 'sources.only',
     message: '{source} only',
-    values: { source: i18n._(originNames[on[0]]) },
+    values: { source: originName(i18n, on[0], sets) },
   })
 
+/** Rows per source; a data set's rows under its id. */
 export function countOrigins(
-  rows: readonly { origin?: 'user' | undefined }[],
-): Record<Origin, number> {
-  const counts = { rangefoundry: 0, user: 0 }
-  for (const r of rows) counts[originOf(r)]++
+  rows: readonly { origin?: Origin | undefined }[],
+): Record<OwnOrigin, number> & Record<Origin, number> {
+  const counts: Record<OwnOrigin, number> & Record<Origin, number> = { rangefoundry: 0, user: 0 }
+  for (const r of rows) {
+    const o = originOf(r)
+    counts[o] = (counts[o] ?? 0) + 1
+  }
   return counts
 }
 

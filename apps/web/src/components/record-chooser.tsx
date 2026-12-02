@@ -37,12 +37,12 @@ const shownRows = 100
 /** One empty catalogue for every render before the rows arrive, so the memos below keep their value. */
 const noRows: never[] = []
 
-/** A row of a chooser: a catalogue record, or a design of the browser (`origin: 'user'`). */
+/** A row of a chooser: a catalogue record, a design of the browser (`origin: 'user'`) or a data set's record (`origin`: the set id). */
 export interface ChooserRow {
   id: string
   name: string
   manufacturerName?: string | undefined
-  origin?: 'user' | undefined
+  origin?: string | undefined
 }
 
 /** A filter drawn as a select: its options and the rows each option keeps. */

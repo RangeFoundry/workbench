@@ -3,6 +3,7 @@
 import { checkUserRefs, fold, type UserRecord, userIdRegex } from '@rangefoundry/schema'
 import { apiFetch } from './api-fetch.ts'
 import type { ManufacturerSummary } from './api-types.ts'
+import { readOnSets } from './data-set-choice.ts'
 import type { InvalidRecord } from './user-data.ts'
 
 /** Manufacturer names by id. */
@@ -163,20 +164,24 @@ export const withManufacturerName = <T extends { manufacturer: string }>(
     }
   })
 
-let listing: Promise<ManufacturerSummary[]> | undefined
+let listing: { sets: string; items: Promise<ManufacturerSummary[]> } | undefined
 
-/** Every catalogue manufacturer through `apiFetch`, once per page load; retried after a failure. */
+/** Every catalogue manufacturer through `apiFetch`, those of the data sets switched on included; once per page load and choice of sets, retried after a failure. */
 export function fetchManufacturers() {
-  listing ??= apiFetch('manufacturers')
-    .then(async (res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return ((await res.json()) as { items: ManufacturerSummary[] }).items
-    })
-    .catch((e) => {
-      listing = undefined
-      throw e
-    })
-  return listing
+  const sets = readOnSets().join(',')
+  if (listing?.sets !== sets) {
+    const items = apiFetch('manufacturers')
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return ((await res.json()) as { items: ManufacturerSummary[] }).items
+      })
+      .catch((e) => {
+        if (listing?.items === items) listing = undefined
+        throw e
+      })
+    listing = { sets, items }
+  }
+  return listing.items
 }
 
 /** Every manufacturer name through `fetchManufacturers`. */

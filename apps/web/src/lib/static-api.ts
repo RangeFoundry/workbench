@@ -24,6 +24,8 @@ import {
 } from '@rangefoundry/use-cases/catalog'
 import { maxRecordIdLength } from './compare-ids.ts'
 import { dataFile } from './data-file.ts'
+import { readOnSets } from './data-set-choice.ts'
+import { setIndexes } from './data-sets.ts'
 
 /** The record kind of each list path. */
 const listKinds = new Map<string, CatalogueKind>([
@@ -67,22 +69,31 @@ const filters: Record<string, string[]> = {
   'target-mappings': ['discipline', 'face'],
 }
 
-let opened: { index: CatalogueIndex; catalogue: Catalogue } | undefined
+let opened: { index: CatalogueIndex; sets: string; catalogue: Catalogue } | undefined
 
-/** shortcut: lists only, a record is read from its own data file; extend `records` when a caller needs `get`. */
+/** shortcut: lists only, a record is read from its own data file; extend `records` when a caller needs `get`. The rows of the data sets switched on join the lists. */
 export async function catalogue(): Promise<Catalogue> {
-  const index = await dataFile<CatalogueIndex>('catalogue/index')
+  const ids = readOnSets()
+  const [index, sets] = await Promise.all([
+    dataFile<CatalogueIndex>('catalogue/index'),
+    setIndexes(ids),
+  ])
   if (!index) throw new Error('catalogue/index.json answered 404')
-  if (opened?.index !== index)
+  const key = ids.join(',')
+  if (opened?.index !== index || opened.sets !== key) {
+    const listsOnly = () => {
+      throw new Error('the Pages catalogue holds the index only')
+    }
     opened = {
       index,
+      sets: key,
       catalogue: openCatalogue({
         index,
-        records: () => {
-          throw new Error('the Pages catalogue holds the index only')
-        },
+        records: listsOnly,
+        sets: sets.map((s) => ({ index: s, records: listsOnly })),
       }),
     }
+  }
   return opened.catalogue
 }
 

@@ -131,7 +131,7 @@ function compareValues(kx: number | undefined, ky: number | undefined) {
 }
 
 /** The browser's designs first among equal matches; with `value`, largest first and rows without one last. */
-export function rankRecords<R extends { id: string; origin?: 'user' | undefined }>(
+export function rankRecords<R extends { id: string; origin?: string | undefined }>(
   rows: readonly R[],
   query: string,
   keys: (row: R) => Entry,

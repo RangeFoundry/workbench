@@ -15,6 +15,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@rangefoundry/catalog": "workspace:*",
+    "@rangefoundry/catalog-files": "workspace:*",
+    "@rangefoundry/use-cases": "workspace:*",
     "@rangefoundry/web": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
