@@ -1,7 +1,6 @@
 /** One request per page load, or at build time from `getManufacturerNames` (`api.ts`). */
 
 import { checkUserRefs, fold, type UserRecord, userIdRegex } from '@rangefoundry/schema'
-import { apiFetch } from './api-fetch.ts'
 import type { ManufacturerSummary } from './api-types.ts'
 import { readOnSets } from './data-set-choice.ts'
 import type { InvalidRecord } from './user-data.ts'
@@ -166,15 +165,18 @@ export const withManufacturerName = <T extends { manufacturer: string }>(
 
 let listing: { sets: string; items: Promise<ManufacturerSummary[]> } | undefined
 
-/** Every catalogue manufacturer through `apiFetch`, those of the data sets switched on included; once per page load and choice of sets, retried after a failure. */
+/** Every catalogue manufacturer through the static API, those of the data sets switched on included; once per page load and choice of sets, retried after a failure. */
 export function fetchManufacturers() {
   const sets = readOnSets().join(',')
   if (listing?.sets !== sets) {
-    const items = apiFetch('manufacturers')
+    const items = import('./static-api.ts')
+      .then(({ staticFetch }) => {
+        // the catalogue reads the choice in this same step, when `staticFetch` starts: one switched since the call is not kept under `sets`
+        if (readOnSets().join(',') !== sets && listing?.items === items) listing = undefined
+        return staticFetch('manufacturers')
+      })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        // the catalogue reads the choice after an import: a switch meanwhile answers for another choice than `sets`
-        if (readOnSets().join(',') !== sets && listing?.items === items) listing = undefined
         return ((await res.json()) as { items: ManufacturerSummary[] }).items
       })
       .catch((e) => {
