@@ -116,6 +116,49 @@ importers:
         specifier: 'catalog:'
         version: 1.94.0(oxlint-tsgolint@7.0.2008)
 
+  apps/api:
+    dependencies:
+      '@rangefoundry/ballistics':
+        specifier: workspace:*
+        version: link:../../packages/ballistics
+      '@rangefoundry/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
+      '@rangefoundry/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@rangefoundry/use-cases':
+        specifier: workspace:*
+        version: link:../../packages/use-cases
+      '@scalar/fastify-api-reference':
+        specifier: 1.83.0
+        version: 1.83.0
+      fastify:
+        specifier: ^5.12.8
+        version: 5.12.8
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@rangefoundry/statistics':
+        specifier: workspace:*
+        version: link:../../packages/statistics
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.6
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
+      ajv:
+        specifier: 'catalog:'
+        version: 8.20.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
+
   apps/cli:
     dependencies:
       '@commander-js/extra-typings':
@@ -154,7 +197,7 @@ importers:
     devDependencies:
       '@rangefoundry/api':
         specifier: workspace:*
-        version: link:../../packages/api
+        version: link:../api
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
@@ -208,7 +251,7 @@ importers:
         version: 9.8.2(react@19.3.1)
       '@rangefoundry/api':
         specifier: workspace:*
-        version: link:../../packages/api
+        version: link:../api
       '@rangefoundry/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
@@ -329,7 +372,7 @@ importers:
         version: 9.8.2(@mantine/core@9.8.2(@mantine/hooks@9.8.2(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.2(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@rangefoundry/api':
         specifier: workspace:*
-        version: link:../../packages/api
+        version: link:../api
       '@rangefoundry/ballistics':
         specifier: workspace:*
         version: link:../../packages/ballistics
@@ -457,49 +500,6 @@ importers:
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
-
-  packages/api:
-    dependencies:
-      '@rangefoundry/ballistics':
-        specifier: workspace:*
-        version: link:../ballistics
-      '@rangefoundry/catalog':
-        specifier: workspace:*
-        version: link:../catalog
-      '@rangefoundry/schema':
-        specifier: workspace:*
-        version: link:../schema
-      '@rangefoundry/use-cases':
-        specifier: workspace:*
-        version: link:../use-cases
-      '@scalar/fastify-api-reference':
-        specifier: 1.83.0
-        version: 1.83.0
-      fastify:
-        specifier: ^5.12.8
-        version: 5.12.8
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@rangefoundry/statistics':
-        specifier: workspace:*
-        version: link:../statistics
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.6
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
-      ajv:
-        specifier: 'catalog:'
-        version: 8.20.0
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
       vitest:
         specifier: 'catalog:'
         version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))
@@ -1125,7 +1125,7 @@ importers:
     dependencies:
       '@rangefoundry/api':
         specifier: workspace:*
-        version: link:../packages/api
+        version: link:../apps/api
       '@rangefoundry/catalog':
         specifier: workspace:*
         version: link:../packages/catalog
