@@ -207,8 +207,8 @@ describe('run offline: bad input', () => {
       'unknown operation nothing: one of exterior/trajectory',
       64,
     ],
-    [['run', 'interior'], 'usage: ballistics run', 64],
-    [['run', 'interior', 'extra', '--input', example], 'usage: ballistics run', 64],
+    [['run', 'interior'], 'usage: rangefoundry run', 64],
+    [['run', 'interior', 'extra', '--input', example], 'usage: rangefoundry run', 64],
     [
       ['run', 'interior', '--input', join(dir, 'missing.json')],
       'the --input cannot be read: ENOENT',

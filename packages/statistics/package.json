@@ -1,13 +1,15 @@
 {
   "name": "@rangefoundry/statistics",
   "version": "0.0.0",
-  "private": true,
   "description": "Distributions, velocity statistics, robust least squares on log parameters and a seeded random generator.",
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RangeFoundry/workbench.git",
     "directory": "packages/statistics"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "type": "module",
   "engines": {

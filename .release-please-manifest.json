@@ -6,5 +6,10 @@
   "packages/api": "0.0.7",
   "apps/cli": "0.0.3",
   "apps/web": "0.0.7",
-  "apps/docs": "0.0.7"
+  "apps/docs": "0.0.7",
+  "packages/units": "0.0.0",
+  "packages/statistics": "0.0.0",
+  "packages/ballistics": "0.0.0",
+  "packages/catalog-files": "0.0.0",
+  "packages/use-cases": "0.0.0"
 }
