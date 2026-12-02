@@ -1,0 +1,60 @@
+name: Firefox and WebKit
+
+# The smoke spec in the Playwright projects `firefox` and `webkit` (ALL_ENGINES, apps/e2e/playwright.config.ts).
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Monday 05:00
+      timezone: Europe/Berlin
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      API_URL: http://localhost:3000
+      PAGES_BASE_PATH: /workbench
+      WEB_URL: http://localhost:3003/workbench/
+      NEXT_PUBLIC_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - run: pnpm --filter "@rangefoundry/web^..." run build
+      - run: docker compose up --detach --build api
+      - name: Wait for the API
+        run: |
+          for _ in $(seq 1 60); do
+            curl --silent --fail http://localhost:3000/ && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      # the sample holds every page the smoke spec opens; the weekly CI run exports the full site
+      - name: Build the static site
+        run: pnpm --filter @rangefoundry/tools run pages --sample
+      - name: Serve the site
+        run: |
+          node tools/src/pages-serve.ts &
+          for _ in $(seq 1 30); do curl --silent --fail "$WEB_URL" > /dev/null && exit 0; sleep 1; done
+          exit 1
+      # the browsers of the locked @playwright/test; no snapshot runs here, so the Playwright image's fonts are not needed
+      - name: Install Firefox and WebKit
+        run: pnpm --filter @rangefoundry/e2e exec playwright install --with-deps firefox webkit
+      - name: Smoke spec in Firefox and WebKit
+        env:
+          ALL_ENGINES: "1"
+        run: pnpm --filter @rangefoundry/e2e exec playwright test --project=firefox --project=webkit
+      - name: Keep the results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: engines-test-results
+          path: apps/e2e/test-results
+      - if: always()
+        run: docker compose down --volumes
