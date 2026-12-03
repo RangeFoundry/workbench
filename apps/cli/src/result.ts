@@ -34,6 +34,20 @@ const errors = {
     ),
 }
 
+const elasticity = z
+  .object({
+    model: z.number().describe('Median over the groups of the slope of the model values.'),
+    printed: z.number().describe('Median over the groups of the slope of the printed values.'),
+    ratio: z
+      .number()
+      .nullable()
+      .describe(
+        '`model` over `printed`, the ratio of the two medians; null when `printed` is not above 0.',
+      ),
+    groups: count.describe('Groups the medians are taken over.'),
+  })
+  .nullable()
+
 /** The metrics of one group of rows: all rows of the split, one powder or one powder family. */
 const metrics = z.object({
   rows: z.object({
@@ -65,6 +79,21 @@ const metrics = z.object({
     })
     .nullable()
     .describe('Coverage of the 90 % interval; null without rows or without an interval.'),
+  elasticity: z
+    .object({
+      velocity: elasticity.describe(
+        'Of the muzzle velocity over the used rows; null without a group of three charges.',
+      ),
+      pressure: elasticity.describe(
+        'Of the peak pressure over the used rows that print one in bar, with a model peak above 0; null without a group of three such charges.',
+      ),
+    })
+    // one definition in the JSON schema, referenced by every group
+    .meta({ id: 'chargeElasticity' })
+    .optional()
+    .describe(
+      'The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet, powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.',
+    ),
 })
 
 /** Metrics of one group. */
