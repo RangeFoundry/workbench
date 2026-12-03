@@ -4720,7 +4720,7 @@ main .library-head.page-panel-head > .page-panel-title {
   grid-column: auto;
 }
 
-/* between 48em and 62em the slot is one cell of a row its neighbours set, so only one column needs a height */
+/* between 48em and 62em the slot is one cell of a row its neighbors set, so only one column needs a height */
 @media screen and (width < 48em), screen and (width >= 62em) {
   .workbench
     .workspace-inputs:has(.panel[data-panel="cartridge"] > .panel-head[data-chosen])
