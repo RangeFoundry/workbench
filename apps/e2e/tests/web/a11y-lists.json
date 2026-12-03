@@ -137,6 +137,12 @@
     },
     {
       "rule": "color-contrast",
+      "node": "burn-rate-title",
+      "where": "workbench",
+      "reason": "Heading of the burn rate figure, below the visible part of its scroll box at 320 px (the panel scrolls to it), which axe reports as covered. Measured against the page background it has 16:1 in the light and 15.7:1 in the dark theme."
+    },
+    {
+      "rule": "color-contrast",
       "node": ".values-details > summary",
       "where": "workbench",
       "reason": "Summary of the list of values the user did not type, below the chart at the end of the scroll box at phone widths (the page scrolls to it), which axe reports as covered. Measured against the page background it has 16:1 in the light and 15.7:1 in the dark theme."

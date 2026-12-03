@@ -369,9 +369,11 @@ function RunLine({
         // one line: the cartridge heads the page bar, so the line starts at the bullet; the whole load on hover
         <p className="load-identity" title={identity.join(' · ')}>
           <strong>{identity[1]}</strong>
-          {identity.slice(2).map((part) => (
-            <span key={part}> · {part}</span>
-          ))}
+          {/* plain text: the box of a span cut off by the line would still lie over the notice beside it */}
+          {identity
+            .slice(2)
+            .map((part) => ` · ${part}`)
+            .join('')}
         </p>
       )}
       {/* the result's own line repeats the readouts: for screen readers only; an error shows */}
