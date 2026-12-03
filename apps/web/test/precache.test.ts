@@ -52,6 +52,7 @@ it('precaches the shell, its entry chunks, the home and offline pages, and leave
   expect([...core].sort()).toEqual([
     '_shell.html',
     'api/catalogue/index.json',
+    'api/catalogue/sets/index.json',
     'apple-icon.png',
     'assets/Inter-Regular-C3.woff2',
     'assets/Inter-SemiBold-D4.woff2',

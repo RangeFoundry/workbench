@@ -1,4 +1,4 @@
-/** One request per page load, or at build time from `getManufacturerNames` (`api.ts`). */
+/** From the in-browser API, or at build time from `getManufacturerNames` (`api.ts`). */
 
 import { checkUserRefs, fold, type UserRecord, userIdRegex } from '@rangefoundry/schema'
 import { apiFetch } from './api-fetch.ts'
@@ -163,20 +163,11 @@ export const withManufacturerName = <T extends { manufacturer: string }>(
     }
   })
 
-let listing: Promise<ManufacturerSummary[]> | undefined
-
-/** Every catalogue manufacturer through `apiFetch`, once per page load; retried after a failure. */
-export function fetchManufacturers() {
-  listing ??= apiFetch('manufacturers')
-    .then(async (res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return ((await res.json()) as { items: ManufacturerSummary[] }).items
-    })
-    .catch((e) => {
-      listing = undefined
-      throw e
-    })
-  return listing
+/** Every catalogue manufacturer through `apiFetch`, those of the data sets switched on included; the in-browser API keeps the catalogue it lists from. */
+export async function fetchManufacturers() {
+  const res = await apiFetch('manufacturers')
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { items: ManufacturerSummary[] }).items
 }
 
 /** Every manufacturer name through `fetchManufacturers`. */

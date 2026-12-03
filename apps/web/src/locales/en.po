@@ -31,6 +31,9 @@ msgstr "{added} events added, {equal} already in this browser, {replaced} replac
 msgid "offline.notStored"
 msgstr "{address} was never opened on this device, so it is not stored. The tools, your own records and pages you opened before work offline."
 
+msgid "dataSources.counts"
+msgstr "{bullets, plural, one {# bullet} other {# bullets}}, {powders, plural, one {# powder} other {# powders}}, {makers, plural, one {# maker} other {# makers}}"
+
 msgid "holeDetection.proposedMaybe"
 msgstr "{count, decimal} proposed, {maybe, decimal} maybe"
 
@@ -2149,6 +2152,9 @@ msgstr "data conflict between published cartridge maximum and chamber minimum (c
 msgid "preRelease.title"
 msgstr "Data of a pre-release version"
 
+msgid "settingsSections.dataSources"
+msgstr "Data sources"
+
 msgid "sections.database"
 msgstr "Database"
 
@@ -3716,6 +3722,9 @@ msgstr "Library"
 msgid "recordSources.column.license"
 msgstr "License"
 
+msgid "dataSources.license"
+msgstr "License {license}. Converted to this app's record format: units and fields changed. Source at commit {commit}."
+
 msgid "settingsSections.light"
 msgstr "Light"
 
@@ -4176,7 +4185,7 @@ msgid "sources.user"
 msgstr "Mine"
 
 msgid "listSources.column.sourceHelp"
-msgstr "Mine: designs saved in this browser. Rows without a mark are the RangeFoundry catalog."
+msgstr "Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog."
 
 msgid "events.minor"
 msgstr "Minor"
@@ -5617,6 +5626,9 @@ msgstr "Recommended twist"
 
 msgid "powderDesigner.record"
 msgstr "Record"
+
+msgid "dataSources.note"
+msgstr "Records from other projects, converted to this app's format."
 
 msgid "holeDetection.rect"
 msgstr "Rect."
@@ -7132,6 +7144,9 @@ msgstr "The simulation gives no valid run for this load. Reason: {reason}."
 msgid "chargeTarget.reachesAt"
 msgstr "The simulation reaches the target at about"
 
+msgid "dataSources.source"
+msgstr "The source"
+
 msgid "powderTune.noTemperatureSensitivity"
 msgstr "The strings are at two or more powder temperatures, but the powder has no temperature sensitivity. Give it one to fit the temperature factor."
 
@@ -7212,6 +7227,9 @@ msgstr "This file is not an image this browser can read."
 
 msgid "bulletCompare.invalid"
 msgstr "This link is not valid."
+
+msgid "listSources.setOff"
+msgstr "This link shows records from {name}, which is off."
 
 msgid "notFound.about"
 msgstr "This page could not be found. Search the records, or open one of these pages."
@@ -7350,6 +7368,9 @@ msgstr "tungsten"
 
 msgid "values.tungstenDisulfide"
 msgstr "tungsten disulfide"
+
+msgid "listSources.setTurnOn"
+msgstr "Turn it on"
 
 msgid "holeDetection.turnLeft90Degrees"
 msgstr "Turn left 90 degrees"

@@ -39,6 +39,10 @@ msgstr "{added} Wettkämpfe hinzugefügt, {equal} schon in diesem Browser, {repl
 msgid "offline.notStored"
 msgstr "{address} wurde auf diesem Gerät noch nie geöffnet und ist daher nicht gespeichert. Die Werkzeuge, Ihre eigenen Datensätze und zuvor geöffnete Seiten funktionieren offline."
 
+# en: "{bullets, plural, one {# bullet} other {# bullets}}, {powders, plural, one {# powder} other {# powders}}, {makers, plural, one {# maker} other {# makers}}"
+msgid "dataSources.counts"
+msgstr "{bullets, plural, one {# Geschoss} other {# Geschosse}}, {powders, plural, one {# Treibladungspulver} other {# Treibladungspulver}}, {makers, plural, one {# Hersteller} other {# Hersteller}}"
+
 # en: "{count, decimal} proposed, {maybe, decimal} maybe"
 msgid "holeDetection.proposedMaybe"
 msgstr "{count, decimal} vorgeschlagen, {maybe, decimal} vielleicht"
@@ -2863,6 +2867,10 @@ msgstr "Datenkonflikt zwischen veröffentlichtem Höchstmaß der Patrone und Min
 msgid "preRelease.title"
 msgstr "Daten einer Vorabversion"
 
+# en: "Data sources"
+msgid "settingsSections.dataSources"
+msgstr "Datenquellen"
+
 # en: "Database"
 msgid "sections.database"
 msgstr "Datenbank"
@@ -4952,6 +4960,10 @@ msgstr "Bibliothek"
 msgid "recordSources.column.license"
 msgstr "Lizenz"
 
+# en: "License {license}. Converted to this app's record format: units and fields changed. Source at commit {commit}."
+msgid "dataSources.license"
+msgstr "Lizenz {license}. In das Datensatzformat dieser App umgewandelt: Einheiten und Felder geändert. Quelle beim Commit {commit}."
+
 # en: "Light"
 msgid "settingsSections.light"
 msgstr "Hell"
@@ -5564,9 +5576,9 @@ msgstr "Min ({unit})"
 msgid "sources.user"
 msgstr "Meine"
 
-# en: "Mine: designs saved in this browser. Rows without a mark are the RangeFoundry catalog."
+# en: "Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog."
 msgid "listSources.column.sourceHelp"
-msgstr "Meine: In diesem Browser gespeicherte Entwürfe. Zeilen ohne Markierung gehören zum RangeFoundry-Katalog."
+msgstr "Meine: In diesem Browser gespeicherte Entwürfe. Eine Datenquelle markiert ihre Zeilen mit ihrem Kurznamen. Zeilen ohne Markierung gehören zum RangeFoundry-Katalog."
 
 # en: "Minor"
 msgid "events.minor"
@@ -7487,6 +7499,10 @@ msgstr "Empfohlener Drall"
 # en: "Record"
 msgid "powderDesigner.record"
 msgstr "Datensatz"
+
+# en: "Records from other projects, converted to this app's format."
+msgid "dataSources.note"
+msgstr "Datensätze aus anderen Projekten, in das Format dieser App umgewandelt."
 
 # en: "Rect."
 msgid "holeDetection.rect"
@@ -9506,6 +9522,10 @@ msgstr "Die Simulation liefert für diese Laborierung keine gültige Berechnung.
 msgid "chargeTarget.reachesAt"
 msgstr "Die Simulation erreicht die Zielgröße bei etwa"
 
+# en: "The source"
+msgid "dataSources.source"
+msgstr "Die Quelle"
+
 # en: "The strings are at two or more powder temperatures, but the powder has no temperature sensitivity. Give it one to fit the temperature factor."
 msgid "powderTune.noTemperatureSensitivity"
 msgstr "Die Schussreihen liegen bei zwei oder mehr Treibladungspulvertemperaturen, aber das Treibladungspulver hat keine Temperaturempfindlichkeit. Geben Sie eine an, um den Temperaturfaktor anzupassen."
@@ -9613,6 +9633,10 @@ msgstr "Diese Datei ist kein Bild, das dieser Browser lesen kann."
 # en: "This link is not valid."
 msgid "bulletCompare.invalid"
 msgstr "Dieser Link ist ungültig."
+
+# en: "This link shows records from {name}, which is off."
+msgid "listSources.setOff"
+msgstr "Dieser Link zeigt Datensätze aus {name}, das ausgeschaltet ist."
 
 # en: "This page could not be found. Search the records, or open one of these pages."
 msgid "notFound.about"
@@ -9797,6 +9821,10 @@ msgstr "Wolfram"
 # en: "tungsten disulfide"
 msgid "values.tungstenDisulfide"
 msgstr "Wolframdisulfid"
+
+# en: "Turn it on"
+msgid "listSources.setTurnOn"
+msgstr "Einschalten"
 
 # en: "Turn left 90 degrees"
 msgid "holeDetection.turnLeft90Degrees"
