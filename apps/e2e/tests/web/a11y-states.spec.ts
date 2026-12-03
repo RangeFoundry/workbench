@@ -192,9 +192,12 @@ const states: State[] = [
     open: async (page, check) => {
       await runSavedLoad(page)
       await showResults(page)
-      await page.locator('.result-notes').getByRole('button', { name: /^More/ }).click()
-      await dialogOf('Result notes')(page)
-      await check('dialog', '[role="dialog"]')
+      await page.locator('.result-notes').getByRole('button', { name: 'Show', exact: true }).click()
+      const list = page.locator('.result-notes-list')
+      await expect(list).toBeVisible()
+      // one reason open, so its text is read too
+      await list.getByRole('button', { name: 'Reason', exact: true }).first().click()
+      await check('list', '.result-notes-list')
     },
   },
   {
