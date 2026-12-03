@@ -5,6 +5,7 @@ import { ChevronDown, Trash } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { deleteRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { errorText } from '../lib/error-text.ts'
 import {
   type Origin,
   originNames,
@@ -19,14 +20,17 @@ import englishMessages from '../locales/en/components/list-sources.json' with { 
 import { AppPopover } from './app-popover.tsx'
 import { confirmDialog } from './confirm.tsx'
 import type { DirectoryColumn } from './directory-table.tsx'
+import { ErrorNote } from './states.tsx'
 
 loadEnglish(englishMessages)
 
-/** Read after mounting (again on each `reread`), none while the store cannot be read; `remove` asks as the File menu's list does, `read`: the store has answered once. */
+/** Read after mounting (again on each `reread` and `retry`), none while the store cannot be read; `remove` asks as the File menu's list does, `read`: the store has answered once, `failed`: the last read's error text, which `retry` clears. */
 export function useUserRecords(reread?: unknown) {
   const { i18n } = useLingui()
   const [records, setRecords] = useState<UserRecord[]>([])
   const [read, setRead] = useState(false)
+  const [failed, setFailed] = useState<string>()
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let live = true
     storedRecords().then(
@@ -34,13 +38,18 @@ export function useUserRecords(reread?: unknown) {
         if (!live) return
         setRecords(r.records)
         setRead(true)
+        setFailed(undefined)
       },
-      () => {},
+      (e) => live && setFailed(errorText(e)),
     )
     return () => {
       live = false
     }
-  }, [reread])
+  }, [reread, attempt])
+  const retry = useCallback(() => {
+    setFailed(undefined)
+    setAttempt((n) => n + 1)
+  }, [])
   const remove = useCallback(
     async (rowId: string, rowName: string) => {
       const id = userRecordId(rowId)
@@ -76,7 +85,23 @@ export function useUserRecords(reread?: unknown) {
     },
     [records, i18n],
   )
-  return [records, remove, read] as const
+  return [records, remove, read, failed, retry] as const
+}
+
+/** A list's note for a failed read of this browser's records: its rows of this browser are missing, Retry reads again. */
+export function UserRecordsFailed({ error, onRetry }: { error: string; onRetry: () => void }) {
+  const { i18n } = useLingui()
+  return (
+    <ErrorNote
+      title={i18n._({
+        id: 'listSources.readFailed',
+        message: 'The records of this browser could not be read.',
+      })}
+      onRetry={onRetry}
+    >
+      {error}
+    </ErrorNote>
+  )
 }
 
 /** The user variants resolved against the catalogue after mounting, none until then. */

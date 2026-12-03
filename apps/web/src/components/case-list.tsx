@@ -23,7 +23,7 @@ import { formatQuantity, waterVolume } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/case-list.json' with { type: 'json' }
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
-import { DeleteRow, sourceColumn, useUserRecords } from './list-sources.tsx'
+import { DeleteRow, sourceColumn, UserRecordsFailed, useUserRecords } from './list-sources.tsx'
 import { EmptyList, EmptyNote } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
 
@@ -39,7 +39,7 @@ export function CaseList({
 }) {
   const { i18n } = useLingui()
   const { system } = useUnits()
-  const [records, removeRow, read] = useUserRecords()
+  const [records, removeRow, read, failed, retry] = useUserRecords()
   // the browser's groups first: a few rows would sit unseen behind the catalogue's
   const rows = useMemo(
     () => [...userCaseRows(records, new Map(Object.entries(cartridgeNames))), ...catalogue],
@@ -143,61 +143,72 @@ export function CaseList({
       columns={columns}
       counts={counts}
       table={
-        <DirectoryTable
-          rows={shown}
-          columns={columns}
-          link="name"
-          href={(r) =>
-            r.origin === 'user'
-              ? `/cases/editor?record=${encodeURIComponent(userRecordId(r.id) ?? r.id)}`
-              : `/cases/${r.id}`
-          }
-          facts={facts}
-          label={productLabel}
-          caption={
-            named.length === 0
-              ? i18n._({ id: 'cases.all', message: 'All brass' })
-              : i18n._({
-                  id: 'cases.filtered',
-                  message: 'Brass, {filters}',
-                  values: { filters: named.join(', ') },
-                })
-          }
-          noun="cases"
-          sort={state.sort}
-          onSort={(sort) => set({ sort })}
-          phoneAction={(r, tabIndex) =>
-            r.origin === 'user' ? (
-              <DeleteRow row={r} name={productLabel(r)} onDelete={removeRow} tabIndex={tabIndex} />
-            ) : null
-          }
-          breakBefore={state.sort ? undefined : (r, previous) => r.origin !== previous.origin}
-          empty={
-            read && counts.user === 0 && on.length === 1 && on[0] === 'user' ? (
-              <EmptyNote
-                icon={<Plus size={24} aria-hidden="true" />}
-                title={i18n._({ id: 'cases.noneOwn', message: 'No brass groups of your own yet' })}
-                description={i18n._({
-                  id: 'cases.noneOwnHint',
-                  message:
-                    'A brass group keeps the cases you measured, with their water capacity, in this browser.',
-                })}
-                action={
-                  <Button
-                    component={Link}
-                    href="/cases/editor"
-                    variant="default"
-                    size={controlSize.row.button}
-                  >
-                    {i18n._({ id: 'cases.new', message: 'New brass group' })}
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyList noun="cases" filters={filterText(named)} onClear={clear} />
-            )
-          }
-        />
+        <>
+          {failed !== undefined && <UserRecordsFailed error={failed} onRetry={retry} />}
+          <DirectoryTable
+            rows={shown}
+            columns={columns}
+            link="name"
+            href={(r) =>
+              r.origin === 'user'
+                ? `/cases/editor?record=${encodeURIComponent(userRecordId(r.id) ?? r.id)}`
+                : `/cases/${r.id}`
+            }
+            facts={facts}
+            label={productLabel}
+            caption={
+              named.length === 0
+                ? i18n._({ id: 'cases.all', message: 'All brass' })
+                : i18n._({
+                    id: 'cases.filtered',
+                    message: 'Brass, {filters}',
+                    values: { filters: named.join(', ') },
+                  })
+            }
+            noun="cases"
+            sort={state.sort}
+            onSort={(sort) => set({ sort })}
+            phoneAction={(r, tabIndex) =>
+              r.origin === 'user' ? (
+                <DeleteRow
+                  row={r}
+                  name={productLabel(r)}
+                  onDelete={removeRow}
+                  tabIndex={tabIndex}
+                />
+              ) : null
+            }
+            breakBefore={state.sort ? undefined : (r, previous) => r.origin !== previous.origin}
+            empty={
+              read && counts.user === 0 && on.length === 1 && on[0] === 'user' ? (
+                <EmptyNote
+                  icon={<Plus size={24} aria-hidden="true" />}
+                  title={i18n._({
+                    id: 'cases.noneOwn',
+                    message: 'No brass groups of your own yet',
+                  })}
+                  description={i18n._({
+                    id: 'cases.noneOwnHint',
+                    message:
+                      'A brass group keeps the cases you measured, with their water capacity, in this browser.',
+                  })}
+                  action={
+                    <Button
+                      component={Link}
+                      href="/cases/editor"
+                      variant="default"
+                      size={controlSize.row.button}
+                    >
+                      {i18n._({ id: 'cases.new', message: 'New brass group' })}
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyList noun="cases" filters={filterText(named)} onClear={clear} />
+              )
+            }
+          />
+        </>
       }
     />
   )

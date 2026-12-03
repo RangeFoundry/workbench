@@ -9427,6 +9427,10 @@ msgid "events.readFailed"
 msgstr "Die Datensätze dieses Browsers konnten nicht gelesen werden."
 
 # en: "The records of this browser could not be read."
+msgid "listSources.readFailed"
+msgstr "Die Datensätze dieses Browsers konnten nicht gelesen werden."
+
+# en: "The records of this browser could not be read."
 msgid "log.readFailed"
 msgstr "Die Datensätze dieses Browsers konnten nicht gelesen werden."
 
