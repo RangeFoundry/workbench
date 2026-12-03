@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm, openMore } from './workbench.ts'
+import { loadForm, openDrawingValues, openMore } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -54,6 +54,7 @@ test("a firearm's measured bore diameter and freebore and a brass group's trim l
   await putRecords(page, [measuredRifle, trimmedBrass])
   await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168')
   await openMore(page, 'cartridge')
+  await openDrawingValues(page)
   const jump = row(page, 'Jump to the leade')
   await expect(jump).toBeVisible()
   const chamberJump = await jump.textContent()

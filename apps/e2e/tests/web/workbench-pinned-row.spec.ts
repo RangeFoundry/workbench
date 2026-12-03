@@ -41,14 +41,13 @@ for (const [width, height] of [
   [1366, 657],
   [390, 844],
 ] as const)
-  test(`at ${width} x ${height} the Cartridge card holds the cartridge search in its head and primer and its lot, then brass, capacity and the case lot in its last row, in keyboard, visual and reading order`, async ({
+  test(`at ${width} x ${height} the cartridge search leads the picks and the Cartridge card holds primer and its lot, then brass, capacity and the case lot in its last row, in keyboard, visual and reading order`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
     await gotoHydrated(page, '/workbench')
     await openSavedLoad(page)
-    const card = loadForm(page).getByRole('region', { name: 'Cartridge', exact: true })
-    const search = card.getByRole('combobox', { name: 'Search cartridges by name' })
+    const search = loadForm(page).getByRole('combobox', { name: 'Search cartridges by name' })
     await expect(search).toBeVisible()
     await openMore(page, 'cartridge')
     const controls = [search, ...rowControls(page)]
@@ -64,7 +63,7 @@ for (const [width, height] of [
       await expect(c).toBeFocused()
     }
 
-    const tree = await card.ariaSnapshot()
+    const tree = await loadForm(page).ariaSnapshot()
     const at = ['Search cartridges by name', ...names].map((name) => tree.indexOf(`"${name}"`))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect(at).toEqual([...at].sort((a, b) => a - b))

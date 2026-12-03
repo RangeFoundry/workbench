@@ -159,7 +159,7 @@ test('the Trajectory tab keeps its inputs when another tab is opened and it is o
   await expect(step).toHaveValue('50')
 })
 
-test('the Gun card keeps its weight error, firearm query and focus when the window height crosses 45em', async ({
+test('the Gun card keeps its weight error, firearm query and focus when the window height crosses 50em', async ({
   page,
 }) => {
   test.setTimeout(60_000)

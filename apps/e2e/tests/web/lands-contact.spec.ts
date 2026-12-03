@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm, openMore } from './workbench.ts'
+import { loadForm, openDrawingValues } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -56,7 +56,7 @@ test("a firearm's lands contact gives the jump of the bullet it was measured wit
   )
 
   await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168')
-  await openMore(page, 'cartridge')
+  await openDrawingValues(page)
   // without a firearm the jump rests on the chamber values
   await expect(row(page, 'Jump to the leade')).toBeVisible()
 

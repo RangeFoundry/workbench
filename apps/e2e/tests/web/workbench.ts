@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { putRecords } from './user-store.ts'
 
-/** The workbench's input column: panels Cartridge (the cartridge search in its head), Gun, Powder, Bullet and the Run bar. */
+/** The workbench's input column: the picks Cartridge, Bullet, Powder and Charge mass, the cards Cartridge, Gun, Bullet, Powder and the Run bar. */
 export const loadForm = (page: Page, name = 'Load') => page.getByRole('form', { name })
 
 /** Opens a card's "More (n)", its rarely needed rows: the Cartridge card's hold the primer and its lot, the brass record, the case capacity record and the case lot. */
@@ -17,6 +17,9 @@ export async function openMore(
   if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click()
   await expect(more).toHaveAttribute('aria-expanded', 'true')
 }
+
+/** Opens the values under the cartridge drawing. */
+export const openDrawingValues = (page: Page) => page.locator('.figure-more summary').click()
 
 /** The text of every field of the load form. */
 export const formValues = (page: Page) =>
