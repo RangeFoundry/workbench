@@ -6968,7 +6968,7 @@ msgid "targetDesigner.databaseUnreachableDesignerStill"
 msgstr "The database is unreachable. The designer still works."
 
 msgid "targetDesigner.faceNotHeld"
-msgstr "The designer cannot hold this face: it has square or stadium rings, several aiming points, or more than 40 rings or events."
+msgstr "The designer cannot hold this face: it has square or stadium rings, aiming points placed on the sheet, events scored other than by the hole edge, or more than 40 rings or events."
 
 msgid "bulletPhoto.scalesApart"
 msgstr "The diameter and overall length entered give scales {percent, decimal} % apart. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera. The scale used is their weighted mean; the difference adds to its uncertainty."

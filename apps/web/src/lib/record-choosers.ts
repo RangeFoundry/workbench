@@ -5,6 +5,7 @@ import type { CartridgeSummary, ListOf, PowderSummary, PrimerSummary } from './a
 import { orderPowders, type PowderRow } from './burn-rate.ts'
 import type { CartridgeRow } from './cartridge-rows.ts'
 import { perSetsRead } from './data-sets.ts'
+import type { FaceSummary } from './face-records.ts'
 import type { FirearmRow } from './firearm.ts'
 import { fetchManufacturers } from './manufacturers.ts'
 import type { PrimerRow } from './primer-rows.ts'
@@ -104,6 +105,12 @@ export const primerKeys = (p: PrimerRow): Entry => ({
 export const caseKeys = (c: CaseRow): Entry => ({
   key: searchKey([`${c.manufacturerName} ${c.name}`.trim()], c.name),
   order: sortKey(c.manufacturerName, c.name),
+})
+
+/** A target face's keys: its federation's abbreviation with its name. */
+export const faceKeys = (f: FaceSummary): Entry => ({
+  key: searchKey([`${f.organization} ${f.name}`.trim()], f.name),
+  order: sortKey(f.organization, f.name),
 })
 
 /** A firearm's keys: its name. */

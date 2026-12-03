@@ -266,7 +266,8 @@ export function PowderDesigner() {
   const keyed = new Map(problems.flatMap((p) => (p.key ? [[p.key, p.message] as const] : [])))
   const general = problems.filter((p) => !p.key).map((p) => p.message)
   const name = design.name.trim() || fallbackName
-  const saved = edited ? userRef(recordId) : undefined
+  // a record started from the catalogue is kept, and linkable, from its first edit
+  const saved = edited && kept !== 'blank' ? userRef(recordId) : undefined
   const tuneHref = saved ? tunePowderHref(saved) : '/powders/tune'
 
   const names = useManufacturerNames()
@@ -276,6 +277,7 @@ export function PowderDesigner() {
   const toolbar = (a: { type: string }) => {
     if (a.type === 'new') {
       startedId.current = undefined
+      setLinkFailure(undefined)
       flush()
       setRecordId(newId())
       stored.current = { key: blankKey, written: false }
@@ -295,10 +297,15 @@ export function PowderDesigner() {
     }
     setLinkFailure(undefined)
     const next = fromFile(catalogueData(record), record.name, system)
-    flush()
-    setRecordId(newId())
-    stored.current = { key: namedKey(fileData(next), next.name), written: false }
-    dispatch({ type: 'start', design: next })
+    const show = () => {
+      flush()
+      setRecordId(newId())
+      stored.current = { key: namedKey(fileData(next), next.name), written: false }
+      dispatch({ type: 'start', design: next })
+    }
+    // the File menu asks first where an edit not kept would go
+    if (menu.current) await menu.current.startNew(fileData(next), show)
+    else show()
   }
   const startLabel = i18n._({
     id: 'powderDesigner.startFromRecord',
@@ -671,6 +678,7 @@ export function PowderDesigner() {
               onOpen={(opened, openedName, record) => {
                 // the file menu stored the opened record already: an older draft of the same id must not overwrite it
                 startedId.current = undefined
+                setLinkFailure(undefined)
                 if (record.id === recordId) drop()
                 else flush()
                 setRecordId(record.id)

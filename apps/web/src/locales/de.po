@@ -9286,9 +9286,9 @@ msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 msgid "targetDesigner.databaseUnreachableDesignerStill"
 msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 
-# en: "The designer cannot hold this face: it has square or stadium rings, several aiming points, or more than 40 rings or events."
+# en: "The designer cannot hold this face: it has square or stadium rings, aiming points placed on the sheet, events scored other than by the hole edge, or more than 40 rings or events."
 msgid "targetDesigner.faceNotHeld"
-msgstr "Der Editor kann diese Scheibe nicht aufnehmen: Sie hat quadratische Ringe oder Ringe in Stadionform, mehrere Spiegel oder mehr als 40 Ringe oder Wettbewerbe."
+msgstr "Der Editor kann diese Scheibe nicht aufnehmen: Sie hat quadratische Ringe oder Ringe in Stadionform, auf dem Blatt verteilte Spiegel, Wettbewerbe, die nicht am Lochrand gewertet werden, oder mehr als 40 Ringe oder Wettbewerbe."
 
 # en: "The diameter and overall length entered give scales {percent, decimal} % apart. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera. The scale used is their weighted mean; the difference adds to its uncertainty."
 msgid "bulletPhoto.scalesApart"

@@ -10,8 +10,8 @@ import { catalogueSummaries, type FaceSummary } from '../lib/face-records.ts'
 import { colourWord } from '../lib/face-words.ts'
 import { fieldError } from '../lib/field-error.ts'
 import { historyOf } from '../lib/history.ts'
-import { matchesQuery } from '../lib/lists.ts'
 import { newId } from '../lib/new-id.ts'
+import { faceKeys, listMatches } from '../lib/record-choosers.ts'
 import {
   type Action,
   colours,
@@ -60,16 +60,12 @@ const startFailedText = /*i18n*/ {
 const notHeldText = /*i18n*/ {
   id: 'targetDesigner.faceNotHeld',
   message:
-    'The designer cannot hold this face: it has square or stadium rings, several aiming points, or more than 40 rings or events.',
+    'The designer cannot hold this face: it has square or stadium rings, aiming points placed on the sheet, events scored other than by the hole edge, or more than 40 rings or events.',
 }
 
-/** The catalogue faces whose name or federation matches `text`: `GET /target-faces` takes no query. */
-async function findFaces(text: string, limit: number) {
-  const faces = (await catalogueSummaries()).filter((f) =>
-    matchesQuery([f.name, f.organization], text),
-  )
-  return { items: faces.slice(0, limit), total: faces.length }
-}
+/** The catalogue faces that match `text`, best first: `GET /target-faces` takes no query. */
+const findFaces = async (text: string, limit: number) =>
+  listMatches(await catalogueSummaries(), text, limit, faceKeys)
 
 const ruleOptions: { value: InnerRule; label: MessageDescriptor }[] = [
   { value: '', label: /*i18n*/ { id: 'targetDesigner.notStated', message: 'Not stated' } },
@@ -151,6 +147,7 @@ export function TargetDesigner() {
   const toolbar = (a: { type: string }) => {
     if (a.type === 'new') {
       startedId.current = undefined
+      setLinkFailure(undefined)
       flush()
       setRecordId(newId())
       stored.current = { key: blankKey, written: false }
@@ -171,10 +168,15 @@ export function TargetDesigner() {
     }
     setLinkFailure(undefined)
     const next = fromFile(held, face.name, system)
-    flush()
-    setRecordId(newId())
-    stored.current = { key: namedKey(fileData(next), next.name), written: false }
-    dispatch({ type: 'start', design: next })
+    const show = () => {
+      flush()
+      setRecordId(newId())
+      stored.current = { key: namedKey(fileData(next), next.name), written: false }
+      dispatch({ type: 'start', design: next })
+    }
+    // the File menu asks first where an edit not kept would go
+    if (menu.current) await menu.current.startNew(fileData(next), show)
+    else show()
   }
   const startLabel = i18n._({
     id: 'targetDesigner.startFromRecord',
@@ -595,6 +597,7 @@ export function TargetDesigner() {
               onOpen={(opened, openedName, record) => {
                 // the file menu stored the opened record already: an older draft of the same id must not overwrite it
                 startedId.current = undefined
+                setLinkFailure(undefined)
                 if (record.id === recordId) drop()
                 else flush()
                 setRecordId(record.id)
