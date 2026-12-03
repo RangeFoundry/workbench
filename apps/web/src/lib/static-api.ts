@@ -26,7 +26,7 @@ import {
 import { maxRecordIdLength } from './compare-ids.ts'
 import { dataFile } from './data-file.ts'
 import { readOnSets } from './data-set-choice.ts'
-import { recordFile, setIndexes } from './data-sets.ts'
+import { recordData, setIndexes } from './data-sets.ts'
 
 /** The record kind of each list path. */
 const listKinds = new Map<string, CatalogueKind>([
@@ -232,7 +232,7 @@ async function get(path: string) {
   if (id === undefined || id === '') return list(kind, url.searchParams)
   if (!recordIdRegex.test(id))
     return refusal(400, 'Bad Request', 'params/id must match the record id')
-  const record = await dataFile(await recordFile(kind, id))
+  const record = await recordData(kind, id)
   if (record !== undefined) return answer(200, record)
   const { status, body } = notFoundAnswer(new RecordNotFound(recordKind, id))
   return answer(status, body)
@@ -244,7 +244,7 @@ class RecordUnread extends Error {}
 const findRecord =
   <T>(kind: string) =>
   async (id: string): Promise<T> => {
-    const record = await dataFile<T>(await recordFile(kind, id)).catch((cause: unknown) => {
+    const record = await recordData<T>(kind, id).catch((cause: unknown) => {
       throw new RecordUnread(`${kind}/${id}.json not read`, { cause })
     })
     if (record === undefined) throw new RecordNotFound(kind.replace(/s$/, ''), id)

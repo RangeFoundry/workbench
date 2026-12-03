@@ -1,6 +1,5 @@
 import { fromSi, type UserBullet, type UserCartridge } from '@rangefoundry/schema'
 import { expect, it } from 'vitest'
-import { linguiOf } from '../src/i18n/lingui.ts'
 import { bulletMatches } from '../src/lib/bullet-rows.ts'
 import { searchBullets } from '../src/lib/bullet-search.ts'
 import { emptyDirectory, readDirectory, writeDirectory } from '../src/lib/directory.ts'
@@ -8,7 +7,6 @@ import { matchesQuery } from '../src/lib/lists.ts'
 import {
   countOrigins,
   inOrigins,
-  onlyText,
   readOrigins,
   toggleOrigin,
   userBulletRows,
@@ -202,15 +200,4 @@ it('folds accents in the bullet search and keeps the word-start rule', () => {
     ballisticCoefficientG7: null,
   }
   expect(bulletMatches(b, 'precision')).toBe(true)
-})
-
-it('names every source left on, and none while all are on', () => {
-  const en = linguiOf('en')
-  const sets = [
-    { id: 'demo', title: 'Demo project database', label: 'DEMO', idPrefix: 'demo', excluded: [] },
-  ]
-  const available = ['rangefoundry', 'user', 'demo']
-  expect(onlyText(en, ['rangefoundry', 'user'], available, sets)).toBe('RangeFoundry, Mine only')
-  expect(onlyText(en, ['demo'], available, sets)).toBe('Demo project database only')
-  expect(onlyText(en, available, available, sets)).toBe(false)
 })

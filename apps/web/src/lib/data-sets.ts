@@ -1,6 +1,6 @@
 /** The data sets of this build (`catalogue/sets/index.json` of the static output), their indexes, and of them the ones this browser has switched on. */
 import { catalogueFormat, deriveVersion, type SetIndex } from '@rangefoundry/use-cases/catalog'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { dataFile } from './data-file.ts'
 import { readOnSets, useOnSets } from './data-set-choice.ts'
 
@@ -44,9 +44,21 @@ export function recordFileIn(listed: readonly ListedSet[], list: string, id: str
   return set ? `catalogue/sets/${set.id}/${list}/${id}` : `${list}/${id}`
 }
 
-/** The data file of the record `<list>/<id>` (`recordFileIn`), whether its set is on or off. */
-export const recordFile = async (list: string, id: string) =>
-  recordFileIn(await listedSets().catch(() => []), list, id)
+/** The record `<list>/<id>` that `read` gives for a data file: from its set's folder (`recordFileIn`), else from `<list>/`, as a built-in id can start with a set's prefix. */
+export async function readRecordIn<T>(
+  read: (file: string) => Promise<T | undefined>,
+  listed: readonly ListedSet[],
+  list: string,
+  id: string,
+) {
+  const file = recordFileIn(listed, list, id)
+  const found = await read(file)
+  return found === undefined && file !== `${list}/${id}` ? read(`${list}/${id}`) : found
+}
+
+/** The record `<list>/<id>` from its data file (`readRecordIn`), whether its set is on or off; a failed read of the set listing fails it. */
+export const recordData = async <T>(list: string, id: string) =>
+  readRecordIn(dataFile<T>, await listedSets(), list, id)
 
 /** `read` once per page load and per data sets read, again after a failure: a set whose index failed is read again on the next call. */
 export function perSetsRead<T>(read: () => Promise<T>): () => Promise<T> {
@@ -89,7 +101,7 @@ export function useDataSets() {
       live = false
     }
   }, [])
-  const on = listed.filter((s) => ids.includes(s.id))
+  const on = useMemo(() => listed.filter((s) => ids.includes(s.id)), [listed, ids])
   return { listed, on }
 }
 

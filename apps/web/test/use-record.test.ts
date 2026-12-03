@@ -13,9 +13,10 @@ vi.mock('../src/lib/data-file.ts', () => ({
       reads.push({ name, resolve, reject })
     }),
 }))
-vi.mock('../src/lib/data-sets.ts', () => ({
-  recordFile: async (list: string, id: string) => `${list}/${id}`,
-}))
+vi.mock('../src/lib/data-sets.ts', async () => {
+  const { dataFile } = await import('../src/lib/data-file.ts')
+  return { recordData: async (list: string, id: string) => dataFile(`${list}/${id}`) }
+})
 
 const { renderHook } = await import('./fake-hooks.ts')
 const { useRead, useRecord } = await import('../src/components/use-record.ts')

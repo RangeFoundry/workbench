@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { parseOnSets } from '../src/lib/data-set-choice.ts'
-import { linkedOffSets, recordFileIn } from '../src/lib/data-sets.ts'
+import { linkedOffSets, readRecordIn, recordFileIn } from '../src/lib/data-sets.ts'
 
 const listed = [
   { id: 'demo', title: 'Demo project database', label: 'DEMO', idPrefix: 'demo', excluded: [] },
@@ -30,4 +30,17 @@ it('reads a bullet or powder of a listed set from its folder, every other record
   expect(recordFileIn(listed, 'bullets', 'othello-flat')).toBe('bullets/othello-flat')
   expect(recordFileIn(listed, 'cartridges', 'demo-x')).toBe('cartridges/demo-x')
   expect(recordFileIn([], 'bullets', 'demo-x')).toBe('bullets/demo-x')
+})
+
+it('reads a built-in record whose id starts with a set prefix from its list', async () => {
+  const files = new Map([
+    ['bullets/demo-built-in', { id: 'demo-built-in' }],
+    ['catalogue/sets/demo/bullets/demo-flat', { id: 'demo-flat' }],
+  ])
+  const read = async (file: string) => files.get(file)
+  expect(await readRecordIn(read, listed, 'bullets', 'demo-built-in')).toEqual({
+    id: 'demo-built-in',
+  })
+  expect(await readRecordIn(read, listed, 'bullets', 'demo-flat')).toEqual({ id: 'demo-flat' })
+  expect(await readRecordIn(read, listed, 'bullets', 'demo-gone')).toBeUndefined()
 })

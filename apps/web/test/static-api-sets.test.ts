@@ -105,6 +105,13 @@ it('leaves out a set index of another derivation, as an older build left it in a
   expect((await get('bullets?limit=1')).total).toBeGreaterThan(0)
 })
 
+it('fails a record read while the set listing cannot be read, rather than answering not found', async () => {
+  served.set('catalogue/sets/index.json', () => new Response('', { status: 503 }))
+  vi.resetModules()
+  const fresh = await import('../src/lib/static-api.ts')
+  await expect(fresh.staticFetch('bullets/demo-demo-maker-flat-30-150-gr')).rejects.toThrow()
+})
+
 it('reads a set index that failed again on the next list, so its rows join then', async () => {
   served.set('catalogue/sets/demo/index.json', () => new Response('', { status: 503 }))
   stored.set('dataSets', '["demo"]')
