@@ -344,6 +344,9 @@ function SpinItem({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
 
 type OfMax = NonNullable<ReturnType<typeof derived>['ofMax']>
 
+/** As wide as a tabular digit: in place of a missing digit it keeps a number's start and width. */
+const figureSpace = '\u2007'
+
 /** The peak pressure's share of the limit: as text in the report, else a button to the limits table. */
 function PeakLimits({
   ok,
@@ -361,6 +364,7 @@ function PeakLimits({
   if (pressure === undefined) return null
   const percent = formatNumber(ofMax.percent, 0)
   const share = limitShare(ofMax.limit, percent, t)
+  const lead = share.startsWith(percent) ? 3 - percent.length : 0
   return (
     <span>
       {printed ? (
@@ -379,14 +383,7 @@ function PeakLimits({
             >
               {/* the icon and three digits keep their room, so a share that crosses the limit moves nothing */}
               <TriangleExclamationPoint size={14} aria-hidden="true" />
-              {share.startsWith(percent) ? (
-                <>
-                  <span className="readout-percent">{percent}</span>
-                  {share.slice(percent.length)}
-                </>
-              ) : (
-                share
-              )}
+              {share.padStart(share.length + lead, figureSpace)}
             </UnstyledButton>
           </Popover.Target>
           <Popover.Dropdown className="limits-popover">
@@ -521,7 +518,9 @@ export function Readouts({
           <dt>{t('Case fill')}</dt>
           {/* without a value the reason in print; on screen it is a result note */}
           <dd className={ratio === undefined ? readoutPhrase : undefined}>
-            {ratio === undefined && !printed ? t('not available') : loadRatioText(ok, ratio, t)}
+            {ratio === undefined && !printed
+              ? t('not available')
+              : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
           </dd>
           {ratio !== undefined && ratio > 1 && (
             <dd className="readout-note readout-beside">{t('compressed')}</dd>

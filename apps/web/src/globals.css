@@ -811,13 +811,6 @@ td.nowrap {
   white-space: nowrap;
 }
 
-/* room for three digits and the warning's icon whatever the share, so a new share moves nothing */
-.readout-percent {
-  display: inline-block;
-  min-width: 3ch;
-  text-align: end;
-}
-
 .readout-limits > svg {
   margin-inline-end: var(--space-2xs);
   vertical-align: -0.125em;
@@ -1033,6 +1026,8 @@ td.nowrap {
   margin: 0;
   font-size: var(--mantine-font-size-xl);
   font-variant-numeric: tabular-nums;
+  /* hinted advances differ by a pixel per digit: without them tabular digits keep one width */
+  text-rendering: geometricPrecision;
 }
 
 .result-tabs {
@@ -3622,6 +3617,13 @@ main .library-head.page-panel-head > .page-panel-title {
   flex: none;
 }
 
+/* the guide link stands alone on its line: a pointer target of 24 px (WCAG 2.5.8) */
+:is(.result-notes, .result-notes-guide) > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
 /* Show opens every note in the page flow under the line: the page grows downward, no box scrolls */
 .result-notes-list {
   margin: 0;
@@ -3648,8 +3650,12 @@ main .library-head.page-panel-head > .page-panel-title {
   min-width: 0;
 }
 
-.result-notes-list > li > :is(.mantine-Button-root, .mantine-ActionIcon-root) {
+/* the two controls of an entry wrap as one, at the end of the line */
+.result-note-actions {
+  display: flex;
   flex: none;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
 }
 
 .result-notes-list .result-note-reason {

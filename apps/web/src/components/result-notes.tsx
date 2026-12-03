@@ -46,29 +46,33 @@ function NoteEntry({ note }: { note: ResultNote }) {
       <span id={`${id}-line`} className="result-note-line">
         <span className="message-label">{t(word)}:</span> {note.line}
       </span>
-      {field && (
-        <Button
-          variant="default"
-          size={controlSize.row.button}
-          // starts with the visible text (WCAG 2.5.3)
-          aria-label={t('{field}: go to the field', { field: fieldName(field) })}
-          onClick={() => focusField(field)}
-        >
-          {fieldName(field)}
-        </Button>
-      )}
-      {note.text && (
-        <ActionIcon
-          variant="default"
-          size={controlSize.row.icon}
-          aria-label={t('Reason')}
-          aria-describedby={`${id}-line`}
-          aria-expanded={reason}
-          aria-controls={`${id}-reason`}
-          onClick={() => setReason((v) => !v)}
-        >
-          <Info size={14} aria-hidden="true" />
-        </ActionIcon>
+      {(field || note.text) && (
+        <span className="result-note-actions">
+          {field && (
+            <Button
+              variant="default"
+              size={controlSize.row.button}
+              // starts with the visible text (WCAG 2.5.3)
+              aria-label={t('{field}: go to the field', { field: fieldName(field) })}
+              onClick={() => focusField(field)}
+            >
+              {fieldName(field)}
+            </Button>
+          )}
+          {note.text && (
+            <ActionIcon
+              variant="default"
+              size={controlSize.row.icon}
+              aria-label={t('Reason')}
+              aria-describedby={`${id}-line`}
+              aria-expanded={reason}
+              aria-controls={`${id}-reason`}
+              onClick={() => setReason((v) => !v)}
+            >
+              <Info size={14} aria-hidden="true" />
+            </ActionIcon>
+          )}
+        </span>
       )}
       {note.text && (
         <p id={`${id}-reason`} className="result-note-reason" hidden={!reason}>
