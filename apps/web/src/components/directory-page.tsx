@@ -1,12 +1,13 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import type { ReactNode } from 'react'
+import type { ListedSet } from '../lib/data-sets.ts'
 import type { DirectoryState } from '../lib/directory.ts'
 import { countText, type ListNoun, widestCount } from '../lib/lists.ts'
 import type { Origin } from '../lib/sources.ts'
 import { DirectoryFilters, type Scope, type SortColumn } from './directory-table.tsx'
 import { LibraryTabs } from './library-tabs.tsx'
-import { SourceFilter } from './list-sources.tsx'
+import { SetLinkAlert, SourceFilter } from './list-sources.tsx'
 import { BarCount, PageBar } from './page-bar.tsx'
 
 /** The page bar counts `shown` of `total`; `filters` stand beside the search and the source filter. */
@@ -23,6 +24,7 @@ export function DirectoryPage({
   columns,
   counts,
   sources,
+  dataSets,
   scope,
   filters,
   table,
@@ -40,6 +42,8 @@ export function DirectoryPage({
   columns: readonly SortColumn[]
   counts: Record<Origin, number>
   sources?: readonly Origin[] | undefined
+  /** The data sets this build lists and those switched on: the filter names them, a link to one that is off offers it. */
+  dataSets?: { listed: readonly ListedSet[]; on: readonly ListedSet[] } | undefined
   scope?: Scope | undefined
   /** After the source filter. */
   filters?: ReactNode
@@ -63,6 +67,7 @@ export function DirectoryPage({
       />
       <LibraryTabs />
       <div className="directory">
+        {dataSets && <SetLinkAlert src={state.sources} {...dataSets} />}
         <DirectoryFilters
           query={state.query}
           onQuery={(q) => set({ query: q })}
@@ -74,6 +79,7 @@ export function DirectoryPage({
             src={state.sources}
             counts={counts}
             sources={sources}
+            sets={dataSets?.on}
             onChange={(src) => set({ sources: src })}
           />
           {filters}
