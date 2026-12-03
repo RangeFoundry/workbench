@@ -14,7 +14,9 @@ export function storedChoice<T>(
     try {
       text = localStorage.getItem(key)
     } catch {
-      return page ? page.value : parse(null)
+      if (page) return page.value
+      // read as nothing stored, through the cache: a fresh parse each time would break the snapshot's identity
+      text = null
     }
     if (cached?.text !== text) cached = { text, value: parse(text) }
     return cached.value

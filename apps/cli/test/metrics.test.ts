@@ -29,6 +29,84 @@ const ofBullet = (bullet: string, barrel: number, predicted: number): Outcome =>
   return { ...o, row: { ...o.row, barrel } }
 }
 
+/** A used row of table `table` at `charge` whose printed and model values follow charge^slope; pressures in bar and Pa. */
+const onLadder = (
+  table: string,
+  charge: number,
+  [printed, model]: [number, number],
+  pressure?: { printed: number; model: number; modelPeak?: number },
+): Outcome => ({
+  ...outcome('b', 1000 * charge ** printed, {
+    velocity: 1000 * charge ** model,
+    pressure: pressure?.modelPeak ?? (pressure ? 3e8 * charge ** pressure.model : 3e8),
+  }),
+  row: {
+    line: 2,
+    cartridge: 'c',
+    bullet: 'b',
+    powder: 'p',
+    table,
+    charge,
+    velocity: 1000 * charge ** printed,
+    pressure: pressure && 3000 * charge ** pressure.printed,
+  },
+})
+
+/** A row of {@link onLadder} on table `t1` whose bullet is a stand-in of 10 g printed as `printedBullet`. */
+const standIn = (printedBullet: string, charge: number): Outcome => {
+  const o = onLadder('t1', charge, [0.5, 0.4])
+  return {
+    ...o,
+    row: { ...o.row, bullet: 'stand-in-c-10000mg', bulletMass: 10, printedBullet },
+  }
+}
+
+describe('the charge elasticity of metricsOf', () => {
+  it('takes the median slope over the groups of one table with three charges', () => {
+    const p = { printed: 2, model: 1.5 }
+    const rows = [
+      ...[1, 2, 4].map((c) => onLadder('t1', c, [0.5, 0.4], p)),
+      // on the velocity ladder, left out of the pressure fit for its model peak of 0
+      onLadder('t1', 8, [0.5, 0.4], { ...p, modelPeak: 0 }),
+      ...[2, 3, 5].map((c) => onLadder('t2', c, [0.7, 0.8])),
+      ...[1, 2, 4].map((c) => onLadder('t3', c, [0.65, 1.6])),
+      // two distinct charges: not a group
+      ...[1, 1, 2].map((c) => onLadder('t4', c, [5, 5], p)),
+    ]
+    expect(metricsOf(rows, null).elasticity).toEqual({
+      velocity: {
+        model: expect.closeTo(0.8, 12),
+        printed: expect.closeTo(0.65, 12),
+        ratio: expect.closeTo(0.8 / 0.65, 12),
+        groups: 3,
+      },
+      pressure: {
+        model: expect.closeTo(1.5, 12),
+        printed: expect.closeTo(2, 12),
+        ratio: expect.closeTo(0.75, 12),
+        groups: 1,
+      },
+    })
+  })
+
+  it('gives no ratio for a printed median not above 0 and no value without a group', () => {
+    const falling = [1, 2, 4].map((c) => onLadder('t1', c, [-0.2, 0.3]))
+    expect(metricsOf(falling, null).elasticity?.velocity).toMatchObject({
+      printed: expect.closeTo(-0.2, 12),
+      ratio: null,
+    })
+    expect(metricsOf(falling.slice(0, 2), null).elasticity).toEqual({
+      velocity: null,
+      pressure: null,
+    })
+  })
+
+  it('keeps two printed stand-in bullets of one mass in separate ladders', () => {
+    const rows = [standIn('A SP', 1), standIn('A SP', 2), standIn('B FMJ', 3), standIn('B FMJ', 4)]
+    expect(metricsOf(rows, null).elasticity).toEqual({ velocity: null, pressure: null })
+  })
+})
+
 describe('metricsOf', () => {
   it('counts a printed velocity on the edge of the band as covered', () => {
     expect(metricsOf([used('b', 1100, 1000)], 0.1).interval).toEqual({ coverage: 1 })

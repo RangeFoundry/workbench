@@ -7,6 +7,7 @@ import { useTranslation } from '../i18n/language.ts'
 import type { BulletSummary, CartridgeSummary, PowderSummary } from '../lib/api-types.ts'
 import type { BulletRow } from '../lib/bullet-rows.ts'
 import { findBullets } from '../lib/bullet-search.ts'
+import { markedText, useDataSets } from '../lib/data-sets.ts'
 import { productLabel } from '../lib/manufacturers.ts'
 import { cartridgeOptionText } from '../lib/standards.ts'
 import { searchRecords } from './record-search.tsx'
@@ -83,6 +84,7 @@ export function WorkbenchSearch({
   const [store, actions] = own ?? [undefined, spotlight]
   const shell = useShellActions()
   const names = useManufacturerNames()
+  const { listed } = useDataSets()
   const commands = [...pageCommands, ...shell.commands]
   // the shell's Search and Ctrl+K open this one while it is the page's
   useEffect(() => {
@@ -217,9 +219,9 @@ export function WorkbenchSearch({
               <Spotlight.Action
                 key={b.id}
                 label={
-                  b.origin
+                  b.origin === 'user'
                     ? t('{name} (your design)', { name: b.name })
-                    : describeBullet(b as BulletSummary)
+                    : markedText(describeBullet(b as BulletSummary), b, listed)
                 }
                 onClick={() => onBullet(b)}
               />
@@ -233,7 +235,7 @@ export function WorkbenchSearch({
             {records.powders.map((p) => (
               <Spotlight.Action
                 key={p.id}
-                label={productLabel(p, names)}
+                label={markedText(productLabel(p, names), p, listed)}
                 onClick={() => onPowder(p)}
               />
             ))}

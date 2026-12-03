@@ -16,7 +16,9 @@ import type { ReactNode } from 'react'
 import { buildLine } from '@/platform/build-env.ts'
 import { chooseLanguage, type Language, languages, useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { useDataSets } from '../lib/data-sets.ts'
 import englishMessages from '../locales/en/components/settings-sections.json' with { type: 'json' }
+import { DataSourcesForm } from './data-sources-settings.tsx'
 import { useInstall } from './install-button.tsx'
 import { ManufacturersForm } from './manufacturers-settings.tsx'
 import type { SettingsTab } from './settings-dialog.ts'
@@ -166,6 +168,8 @@ export function SettingsSections({
 }) {
   const phone = useMediaQuery('(width < 36em)')
   const { i18n } = useLingui()
+  // a build that lists no data set has no such tab
+  const { listed } = useDataSets()
   return (
     <Tabs
       value={tab}
@@ -188,6 +192,11 @@ export function SettingsSections({
         <Tabs.Tab value="workbench">
           {i18n._({ id: 'settingsSections.workbench', message: 'Workbench' })}
         </Tabs.Tab>
+        {listed.length > 0 && (
+          <Tabs.Tab value="data-sources">
+            {i18n._({ id: 'settingsSections.dataSources', message: 'Data sources' })}
+          </Tabs.Tab>
+        )}
       </Tabs.List>
       <Tabs.Panel value="general">
         <Stack gap="lg">
@@ -258,6 +267,11 @@ export function SettingsSections({
         </Text>
         <WorkbenchDefaultsForm />
       </Tabs.Panel>
+      {listed.length > 0 && (
+        <Tabs.Panel value="data-sources">
+          <DataSourcesForm listed={listed} />
+        </Tabs.Panel>
+      )}
     </Tabs>
   )
 }

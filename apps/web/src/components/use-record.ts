@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { dataFile } from '../lib/data-file.ts'
+import { recordData } from '../lib/data-sets.ts'
 
 /** A record read from its data file: still loading, read, no such file, or a failed read. */
 export type RecordState<T> =
@@ -14,7 +14,7 @@ export function useRecord<T>(kind: string, id: string) {
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let current = true
-    dataFile<T>(`${kind}/${id}`).then(
+    recordData<T>(kind, id).then(
       (data) =>
         current && setState(data === undefined ? { status: 'notFound' } : { status: 'ok', data }),
       () => current && setState({ status: 'error' }),
