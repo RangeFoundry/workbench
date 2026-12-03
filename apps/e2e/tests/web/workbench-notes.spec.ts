@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { choosePreset, storeUnits } from './units.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -58,6 +58,7 @@ test('the line counts the notes, Show opens every one in the page with no box th
 
   await page.setViewportSize({ width: 1280, height: 800 })
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   await form.getByLabel(/^Step size/).fill('0.15')
   await form.getByLabel(/^Step size/).press('Control+Enter')

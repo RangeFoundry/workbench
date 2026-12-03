@@ -9,7 +9,7 @@ import { gotoHydrated } from './nav.ts'
 import { openFit } from './powder-tune-run.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm, openResultTab, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openResultTab, openSavedLoad } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 // The states a visitor reaches after a click: a record page of each `$id` route, the workbench after a run and every dialog or drawer; a11y-sweep.spec.ts has the pages as they load.
@@ -74,6 +74,16 @@ async function openSettings(page: Page, tab: string) {
 async function showResults(page: Page) {
   const tab = page.getByRole('tab', { name: 'Results', exact: true })
   await expect(tab.or(page.getByRole('region', { name: 'Results' })).first()).toBeVisible()
+  if (await tab.isVisible()) await tab.click()
+}
+
+const cards = ['cartridge', 'firearm', 'powder', 'bullet'] as const
+// the rest of the page is the run state's
+const inCards = cards.map((card) => `section[data-panel="${card}"]`).join(', ')
+
+/** The phone layout shows the inputs or the results: back to the input cards. */
+async function showLoad(page: Page) {
+  const tab = page.getByRole('tab', { name: 'Load', exact: true })
   if (await tab.isVisible()) await tab.click()
 }
 
@@ -157,6 +167,25 @@ const states: State[] = [
         await expect(page.getByRole('menu')).toBeHidden()
         await check(tab)
       }
+    },
+  },
+  {
+    name: 'workbench with every More open',
+    open: async (page, check) => {
+      await runSavedLoad(page)
+      await showLoad(page)
+      for (const card of cards) await openMore(page, card)
+      await check('cards', inCards)
+    },
+  },
+  {
+    name: 'workbench with Show all fields',
+    open: async (page, check) => {
+      await page.addInitScript(() => localStorage.setItem('showAllFields', 'true'))
+      await runSavedLoad(page)
+      await showLoad(page)
+      await expect(loadForm(page).locator('.more-toggle')).toHaveCount(0)
+      await check('cards', inCards)
     },
   },
   {
@@ -537,8 +566,13 @@ test('the selected segment of a segmented control has a border in forced colors'
 test('the workbench targets are 24 px at 1280 x 650', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await runSavedLoad(page)
-  const { violations } = await new AxeBuilder({ page }).withRules(['target-size']).analyze()
-  expect(violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual([])
+  const small = async () => {
+    const { violations } = await new AxeBuilder({ page }).withRules(['target-size']).analyze()
+    return violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))
+  }
+  expect(await small()).toEqual([])
+  for (const card of cards) await openMore(page, card)
+  expect(await small()).toEqual([])
 })
 
 // WCAG 4.1.3: a run started on another result tab is announced, and its pressures keep the notice

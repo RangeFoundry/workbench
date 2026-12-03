@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { AxeBuilder } from './a11y.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -19,6 +19,7 @@ const box = async (e: Locator) => {
 async function ladderTarget(page: Page) {
   await runSavedLoad(page)
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   await form.getByLabel(/^Step size/).fill('0.15')
   await form.getByLabel(/^Step size/).press('Control+Enter')
@@ -224,6 +225,7 @@ test('a ladder step size error in the Powder card moves no card and adds no scro
   await page.goto('./workbench')
   await openSavedLoad(page)
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   const step = form.getByLabel(/^Step size/)
   const panels = () =>
@@ -233,12 +235,14 @@ test('a ladder step size error in the Powder card moves no card and adds no scro
         return [Math.round(r.top), Math.round(r.height)]
       }),
     )
+  // the open More makes the column longer than the window
+  const scroll = () =>
+    page.locator('.workspace-inputs').evaluate((e) => e.scrollHeight - e.clientHeight)
   const before = await panels()
+  const scrollBefore = await scroll()
   await step.fill('')
   await step.press('Control+Enter')
   await expect(form.getByText('Enter a number for Step size.')).toBeVisible()
   expect(await panels()).toEqual(before)
-  expect(
-    await page.locator('.workspace-inputs').evaluate((e) => e.scrollHeight - e.clientHeight),
-  ).toBe(0)
+  expect(await scroll()).toBe(scrollBefore)
 })

@@ -5,11 +5,17 @@ import { putRecords } from './user-store.ts'
 /** The workbench's input column: panels Cartridge (the cartridge search in its head), Gun, Powder, Bullet and the Run bar. */
 export const loadForm = (page: Page, name = 'Load') => page.getByRole('form', { name })
 
-/** Opens the Cartridge card's last row "Primer, brass, lots": the primer and its lot, then the brass record, the case capacity record and the case lot. */
-export async function openKeeping(page: Page, form = 'Load') {
-  const keeping = loadForm(page, form).locator('details.keeping')
-  if ((await keeping.getAttribute('open')) === null) await keeping.locator('summary').click()
-  await expect(keeping).toHaveAttribute('open', '')
+/** Opens a card's "More (n)", its rarely needed rows: the Cartridge card's hold the primer and its lot, the brass record, the case capacity record and the case lot. */
+export async function openMore(
+  page: Page,
+  card: 'cartridge' | 'firearm' | 'bullet' | 'powder',
+  form = 'Load',
+) {
+  // the button answers once the page is hydrated
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
+  const more = loadForm(page, form).locator(`section[data-panel="${card}"] .more-toggle`)
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click()
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
 }
 
 /** The text of every field of the load form. */

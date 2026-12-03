@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { cut } from './cut.ts'
 import { showGerman } from './german.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -41,6 +41,7 @@ const overflowing = (page: Page) =>
 /** Runs the fixture load with a `steps`-step ladder of `kind`; its top steps carry the widest flags. */
 async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) {
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill(String(steps))
   await form.getByRole('radio', { name: kind, exact: true }).check()
   await form.getByLabel(/^Step size/).fill(kind === 'Charge' ? '0.15' : '0.5')
@@ -50,6 +51,8 @@ async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) 
     steps,
     { timeout: 15_000 },
   )
+  // the rule holds with every card in its default state
+  await form.locator('section[data-panel="powder"] .more-toggle').click()
 }
 
 const states = [
@@ -162,6 +165,7 @@ test('the Gun card keeps its weight error, firearm query and focus when the wind
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1280, height: 800 })
   await runSavedLoad(page)
+  await openMore(page, 'firearm')
   const weight = page.getByLabel(/^Gun weight/)
   await weight.fill('0')
   await weight.blur()

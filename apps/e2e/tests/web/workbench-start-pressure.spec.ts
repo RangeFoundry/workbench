@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { chooseSavedLoad, fixtureLoad, fixtureRifle, loadForm } from './workbench.ts'
+import { chooseSavedLoad, fixtureLoad, fixtureRifle, loadForm, openMore } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -20,14 +20,14 @@ async function withoutConstruction(page: Page) {
 
 /** Opens 308 Win with the fixture bullet and FP40, a powder fitted without a start pressure of its own, and gives the start pressure field once the bullet is seated. */
 async function startPressure(page: Page) {
-  // from 62em high the Powder card lists its model parameters
-  await page.setViewportSize({ width: 1280, height: 1100 })
   await gotoHydrated(
     page,
     '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
   )
   // the bullet record is read once it is seated: volume and travel follow the seating
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
+  // the model parameters are under the Powder card's More
+  await openMore(page, 'powder')
   return loadForm(page).getByRole('textbox', { name: /^Start pressure/ })
 }
 
@@ -59,8 +59,6 @@ const shortRifle = { ...fixtureRifle, data: { ...fixtureRifle.data, barrelLength
 
 /** Opens the fixture load in the short rifle with a bullet record without a construction and `analysis`, once the bullet is seated. */
 async function openSaved(page: Page, analysis: object) {
-  // from 62em high the Powder card lists its model parameters
-  await page.setViewportSize({ width: 1280, height: 1100 })
   const served = await withoutConstruction(page)
   const saved = {
     ...fixtureLoad,
@@ -73,6 +71,8 @@ async function openSaved(page: Page, analysis: object) {
   await chooseSavedLoad(page)
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
   expect(served()).toBe(true)
+  // the model parameters are under the Powder card's More
+  await openMore(page, 'powder')
 }
 
 test('a load saved before the current rule with its default start pressure opens at the current default', async ({

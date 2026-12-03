@@ -4,7 +4,7 @@ import { barButton } from './bar.ts'
 import { based } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 
 // Metric (SI): lengths in mm
 test.beforeEach(({ page }) => storeUnits(page))
@@ -79,6 +79,7 @@ test('a cartridge design fills the fields it covers, draws the figure and is nam
     .getByRole('option', { name: /^308 Win/ })
     .first()
     .click()
+  await openMore(page, 'cartridge')
   await expect(field(/^Bore area/)).not.toHaveValue('')
   await cartridges.fill('Mine')
   await page.getByRole('option', { name: 'Mine 7.8 (your design)' }).click()
@@ -165,6 +166,7 @@ test('a load saved on a design keeps the design by reference and reopens with it
   await expect(
     page.locator('.seating-figure svg[aria-labelledby]').filter({ visible: true }).first(),
   ).toHaveAccessibleName(/user design Mine 7\.8/)
+  await openMore(page, 'cartridge')
   await expect(field(/^Bore area/)).toHaveValue('')
 })
 

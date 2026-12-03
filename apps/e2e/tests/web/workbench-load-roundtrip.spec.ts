@@ -4,7 +4,7 @@ import { defined } from '../../../web/test/defined.ts'
 import { barButton } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openKeeping, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -46,6 +46,7 @@ test('a saved load reopens with every field as it was and nothing unsaved', asyn
   await expect(capacity).toHaveAttribute('placeholder', /^3\.6/)
   // a typed value no record gives
   await form.getByRole('textbox', { name: /^Charge mass/ }).fill('2.45')
+  await openMore(page, 'cartridge')
   await form.getByRole('textbox', { name: /^Bore diameter/ }).fill('7.70')
   const values = () =>
     form
@@ -76,7 +77,7 @@ test('a saved load reopens with every field as it was and nothing unsaved', asyn
   await expect.poll(values).toEqual(before)
   // the generic brass case gives the capacity again
   await expect(capacity).toHaveAttribute('placeholder', /^3\.6/)
-  await openKeeping(page)
+  await openMore(page, 'cartridge')
   await expect(page.getByRole('combobox', { name: 'Brass record' })).toHaveAttribute(
     'placeholder',
     'Brass case 308 Win.',

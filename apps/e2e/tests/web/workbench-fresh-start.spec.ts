@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -55,8 +55,8 @@ async function run(page: Page) {
 test('a start pressure typed equal to the default is not listed as not typed', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
   await freshLoad(page, 1280)
-  // from 62em high the Powder card lists its model parameters
-  await page.setViewportSize({ width: 1280, height: 1100 })
+  // the model parameters are under the Powder card's More
+  await openMore(page, 'powder')
   await retype(loadForm(page).getByRole('textbox', { name: /^Start pressure/ }))
   await run(page)
   await expect(row(page, 'volume')).toHaveCount(1)

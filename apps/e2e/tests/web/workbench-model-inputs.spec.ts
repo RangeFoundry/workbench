@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm, openKeeping } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -53,12 +53,10 @@ test("a firearm's measured bore diameter and freebore and a brass group's trim l
   await gotoHydrated(page, '/firearms')
   await putRecords(page, [measuredRifle, trimmedBrass])
   await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168')
-  const more = page.getByRole('button', { name: 'More of Cartridge' })
-  await more.click()
+  await openMore(page, 'cartridge')
   const jump = row(page, 'Jump to the leade')
   await expect(jump).toBeVisible()
   const chamberJump = await jump.textContent()
-  await page.keyboard.press('Escape')
 
   await loadForm(page).getByRole('combobox', { name: 'Firearm from your library' }).click()
   await page.getByRole('option', { name: 'Measured rifle' }).click()
@@ -69,13 +67,10 @@ test("a firearm's measured bore diameter and freebore and a brass group's trim l
     /From your firearm Measured rifle\. The cartridge record gives 7\.62 mm\./,
   )
   // the leade starts at the freebore: the jump moves and the notes say why
-  await more.click()
   await expect(jump).not.toHaveText(chamberJump ?? '')
   await expect(page.getByText(/measured freebore past the chamber L3/).first()).toBeVisible()
-  await page.keyboard.press('Escape')
 
   // the brass group's trim length is the case length, marked with the CIP L3
-  await openKeeping(page)
   await page.getByRole('combobox', { name: 'Brass record' }).click()
   await page.getByRole('option', { name: 'Trimmed brass (your brass)' }).click()
   const caseLength = field(page, /^Case length L3/)

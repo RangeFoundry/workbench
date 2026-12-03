@@ -1,11 +1,11 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openKeeping, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-// the Cartridge card's "Primer, brass, lots" row: each choice follows the cartridge it depends on, a lot (the fixture has none) its component's records
+// the primer, brass and lots under the Cartridge card's More: each choice follows the cartridge it depends on, a lot (the fixture has none) its component's records
 const row = [
   ['combobox', 'Primer'],
   ['button', 'Browse primers'],
@@ -50,7 +50,7 @@ for (const [width, height] of [
     const card = loadForm(page).getByRole('region', { name: 'Cartridge', exact: true })
     const search = card.getByRole('combobox', { name: 'Search cartridges by name' })
     await expect(search).toBeVisible()
-    await openKeeping(page)
+    await openMore(page, 'cartridge')
     const controls = [search, ...rowControls(page)]
     if (width > 390) for (const c of controls) await expect(c).toBeInViewport()
     expect(await inversions(controls)).toBe(0)
@@ -70,13 +70,15 @@ for (const [width, height] of [
     expect(at).toEqual([...at].sort((a, b) => a - b))
   })
 
-test("the Cartridge card's More holds no primer, brass or capacity select", async ({ page }) => {
+test("the Cartridge card's More holds each of the primer, brass and capacity selects once", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
-  await page.getByRole('button', { name: 'More of Cartridge' }).click()
+  await openMore(page, 'cartridge')
   const more = page.locator('.more-fields[data-panel="cartridge"]')
   await expect(more.getByText('COAL, CIP maximum L6')).toBeVisible()
   for (const name of ['Primer', 'Brass record', 'Case capacity record'])
-    await expect(more.getByRole('combobox', { name, exact: true })).toHaveCount(0)
+    await expect(more.getByRole('combobox', { name, exact: true })).toHaveCount(1)
 })
