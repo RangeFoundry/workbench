@@ -38,9 +38,17 @@ it('reads a built-in record whose id starts with a set prefix from its list', as
     ['catalogue/sets/demo/bullets/demo-flat', { id: 'demo-flat' }],
   ])
   const read = async (file: string) => files.get(file)
-  expect(await readRecordIn(read, listed, 'bullets', 'demo-built-in')).toEqual({
+  const sets = async () => listed
+  expect(await readRecordIn(read, sets, 'bullets', 'demo-built-in')).toEqual({
     id: 'demo-built-in',
   })
-  expect(await readRecordIn(read, listed, 'bullets', 'demo-flat')).toEqual({ id: 'demo-flat' })
-  expect(await readRecordIn(read, listed, 'bullets', 'demo-gone')).toBeUndefined()
+  expect(await readRecordIn(read, sets, 'bullets', 'demo-flat')).toEqual({ id: 'demo-flat' })
+  expect(await readRecordIn(read, sets, 'bullets', 'demo-gone')).toBeUndefined()
+})
+
+it('reads a record no set can hold without the set listing', async () => {
+  const read = async (file: string) => (file === 'cartridges/demo-x' ? { id: 'demo-x' } : undefined)
+  const failed = () => Promise.reject(new Error('Error 503.'))
+  expect(await readRecordIn(read, failed, 'cartridges', 'demo-x')).toEqual({ id: 'demo-x' })
+  await expect(readRecordIn(read, failed, 'bullets', 'demo-x')).rejects.toThrow('Error 503.')
 })

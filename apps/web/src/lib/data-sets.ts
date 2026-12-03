@@ -36,29 +36,30 @@ export async function setIndexes(ids: readonly string[]): Promise<SetIndex[]> {
   )
 }
 
+/** Whether a record of `list` can lie in a data set: only a bullet or powder can. */
+const inSetScope = (list: string) => list === 'bullets' || list === 'powders'
+
 /** The data file of the record `<list>/<id>` among the sets `listed`: a bullet or powder of a set lies in its folder, every other record in `<list>/`. */
 export function recordFileIn(listed: readonly ListedSet[], list: string, id: string) {
-  const set =
-    (list === 'bullets' || list === 'powders') &&
-    listed.find((s) => id.startsWith(`${s.idPrefix}-`))
+  const set = inSetScope(list) && listed.find((s) => id.startsWith(`${s.idPrefix}-`))
   return set ? `catalogue/sets/${set.id}/${list}/${id}` : `${list}/${id}`
 }
 
-/** The record `<list>/<id>` that `read` gives for a data file: from its set's folder (`recordFileIn`), else from `<list>/`, as a built-in id can start with a set's prefix. */
+/** The record `<list>/<id>` that `read` gives for a data file: from its set's folder (`recordFileIn`), else from `<list>/`, as a built-in id can start with a set's prefix; only a bullet or powder reads the sets that `listed` gives. */
 export async function readRecordIn<T>(
   read: (file: string) => Promise<T | undefined>,
-  listed: readonly ListedSet[],
+  listed: () => Promise<readonly ListedSet[]>,
   list: string,
   id: string,
 ) {
-  const file = recordFileIn(listed, list, id)
+  const file = recordFileIn(inSetScope(list) ? await listed() : [], list, id)
   const found = await read(file)
   return found === undefined && file !== `${list}/${id}` ? read(`${list}/${id}`) : found
 }
 
-/** The record `<list>/<id>` from its data file (`readRecordIn`), whether its set is on or off; a failed read of the set listing fails it. */
-export const recordData = async <T>(list: string, id: string) =>
-  readRecordIn(dataFile<T>, await listedSets(), list, id)
+/** The record `<list>/<id>` from its data file (`readRecordIn`), whether its set is on or off; a failed read of the set listing fails a bullet or powder. */
+export const recordData = <T>(list: string, id: string) =>
+  readRecordIn(dataFile<T>, listedSets, list, id)
 
 /** `read` once per page load and per data sets read, again after a failure: a set whose index failed is read again on the next call. */
 export function perSetsRead<T>(read: () => Promise<T>): () => Promise<T> {
