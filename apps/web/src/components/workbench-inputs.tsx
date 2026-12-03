@@ -524,12 +524,6 @@ export function InputCards() {
   const columns = useMediaQuery(columnsFrame, false) ?? false
   const [figureCard, setFigureCard] = useState<HTMLDivElement | null>(null)
   const { figureTab } = useLoad()
-  // a load opened with the page: its cards wait for the figure (globals.css), until the first input or 3 s
-  const [restoring, setRestoring] = useState(true)
-  useEffect(() => {
-    const timer = setTimeout(() => setRestoring(false), 3000)
-    return () => clearTimeout(timer)
-  }, [])
   /** The card's record is chosen: the head shows its name as text. */
   const chosen: Record<InputPanel, boolean> = {
     cartridge: !!(cartridge || cartridgeDesign),
@@ -540,15 +534,7 @@ export function InputCards() {
   // in the DOM where it shows, so the tab order follows the screen
   const figure = short ? <BurnFigure /> : <div ref={setFigureCard} className="figure-host" />
   return (
-    <form
-      ref={inputs}
-      noValidate
-      onSubmit={(e) => e.preventDefault()}
-      aria-label={t('Load')}
-      data-restoring={restoring || undefined}
-      onPointerDownCapture={() => setRestoring(false)}
-      onKeyDownCapture={() => setRestoring(false)}
-    >
+    <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
       {/* fixed cards: icon and title in the heading, the record in its picker */}
       <div className="panels">
         {panelColumns.map((column, i) => (

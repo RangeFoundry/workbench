@@ -4709,13 +4709,57 @@ main .library-head.page-panel-head > .page-panel-title {
   transform: rotate(180deg);
 }
 
-/* a load opened with the page shows its cards once the figure has filled them: a reload moves no
-   row; unseen, not hidden, so the focus can already go to a field */
+/* with a cartridge chosen, the figure fills the Cartridge and Gun slots with one row each and the
+   record choices under the Cartridge More: their room is kept from the first render, so a reload
+   moves no row (between 48em and 62em the row is one cell of a row its neighbours set);
+   shortcut: a cartridge without a drawing keeps the empty room, and below 390px the capacity label
+   wraps to a third line that moves the rows below by 3.5px; reserve per state or width if either is seen */
 .workbench
-  form[data-restoring]:has(
-    .panel[data-panel="cartridge"] > .panel-head[data-chosen] ~ .panel-fields > .seating-slot:empty
-  ) {
-  opacity: 0;
+  .workspace-inputs:has(.panel[data-panel="cartridge"] > .panel-head[data-chosen])
+  .panel
+  > .panel-fields
+  > .seating-slot:empty {
+  display: block;
+  grid-column: auto;
+}
+
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench
+    .workspace-inputs:has(.panel[data-panel="cartridge"] > .panel-head[data-chosen])
+    .panel
+    > .panel-fields
+    > .seating-slot:empty {
+    min-height: var(--row-height);
+  }
+}
+
+/* the heights the brass, capacity and lot rows take, per size of the cards */
+.workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+  min-height: 6.537109375rem;
+}
+
+@media screen and (62em <= width < 75em) {
+  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+    min-height: 6.787109375rem;
+  }
+}
+
+@media screen and (48em <= width < 62em) {
+  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+    min-height: 6.149414063rem;
+  }
+}
+
+@media screen and (width >= 75em) and (height < 45em) {
+  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+    min-height: 5.974609375rem;
+  }
+}
+
+@media screen and (width < 48em) {
+  .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+    min-height: 8.625rem;
+  }
 }
 
 /* a slot the figure leaves empty is no row */
