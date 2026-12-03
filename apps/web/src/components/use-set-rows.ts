@@ -19,7 +19,11 @@ export function useSetRows<L extends keyof Summaries>(list: L) {
   >([])
   useEffect(() => {
     let live = true
-    Promise.all([setIndexes(ids), ids.length > 0 ? fetchManufacturers() : []]).then(
+    Promise.all([
+      setIndexes(ids),
+      // without the manufacturer listing the rows still show, without their makers' names
+      ids.length > 0 ? fetchManufacturers().catch(() => []) : [],
+    ]).then(
       ([indexes, makers]) => {
         if (!live) return
         const items = indexes.flatMap((index) =>

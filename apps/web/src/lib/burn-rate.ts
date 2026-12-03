@@ -331,12 +331,14 @@ export function orderPowders(
   summaries: readonly (PowderSummary & {
     manufacturerName: string
     manufacturerAliases?: string[]
+    origin?: string | undefined
   })[],
 ): PowderRow[] {
   const rows = summaries.map((s): PowderRow => {
     const p = classifyPowder(s)
     const row: PowderRow = {
       id: s.id,
+      ...(s.origin && { origin: s.origin }),
       manufacturer: s.manufacturer,
       manufacturerName: s.manufacturerName,
       ...(s.manufacturerAliases && { manufacturerAliases: s.manufacturerAliases }),

@@ -82,10 +82,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   const catalogue = useMemo(() => unpackPowders(packed), [packed])
   const { listed, on: onSets } = useDataSets()
   const setSummaries = useSetRows('powders')
-  const fromSets = useMemo(
-    () => orderPowders(setSummaries).map((r, i) => ({ ...r, origin: setSummaries[i]?.origin })),
-    [setSummaries],
-  )
+  const fromSets = useMemo(() => orderPowders(setSummaries), [setSummaries])
   const sources = useMemo(() => listOrigins(onSets), [onSets])
   // one burn-rate order over the catalogue and the sets that are on, as the record page counts it; copies, so the catalogue's own order stays
   const ranked = useMemo(

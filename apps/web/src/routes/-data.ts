@@ -1,5 +1,6 @@
 import { type Catalogue, type CatalogueIndex, openCatalogue } from '@rangefoundry/use-cases/catalog'
 import { createIsomorphicFn } from '@tanstack/react-start'
+import { type ListedSet, recordFileIn } from '../lib/data-sets.ts'
 
 /** A data file of this build by its path below `api/` without `.json`, undefined when there is none: the prerender reads it from disk, the browser fetches it from the site's `api/`. */
 export const readData = createIsomorphicFn()
@@ -19,6 +20,14 @@ export const readData = createIsomorphicFn()
     if (!response.ok) throw new Error(`Error ${response.status}.`)
     return response.json()
   })
+
+/** The record `<list>/<id>` through `readData`, a bullet or powder of a data set from the set's folder (`recordFileIn`); undefined when there is none. */
+export async function readRecord(list: string, id: string): Promise<unknown> {
+  const listing = (await readData('catalogue/sets/index').catch(() => undefined)) as
+    | { sets: ListedSet[] }
+    | undefined
+  return readData(recordFileIn(listing?.sets ?? [], list, id))
+}
 
 let opened: Promise<Catalogue> | undefined
 

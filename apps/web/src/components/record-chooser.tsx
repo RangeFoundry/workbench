@@ -26,6 +26,8 @@ import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { completeFirst } from '../lib/complete-records.ts'
+import { useOnSets } from '../lib/data-set-choice.ts'
+import { type ListedSet, useDataSets } from '../lib/data-sets.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { AppModal } from './app-modal.tsx'
 import { MissingMark } from './missing-mark.tsx'
@@ -163,26 +165,27 @@ export interface ChooserKind<R extends ChooserRow> {
 
 type Catalogue<R> =
   | { status: 'loading' }
-  | { status: 'ok'; rows: readonly R[] }
+  | { status: 'ok'; rows: readonly R[]; sets?: readonly string[] }
   | { status: 'error' }
 
-/** The catalogue is read when the dialog first opens, again after Retry. */
+/** The catalogue is read when the dialog first opens, again after Retry and when the data sets switched on change. */
 function useCatalogue<R>(opened: boolean, load: (() => Promise<R[]>) | undefined) {
   const [state, setState] = useState<Catalogue<R>>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const sets = useOnSets()
   useEffect(() => {
-    if (!opened || !load || state.status === 'ok') return
+    if (!opened || !load || (state.status === 'ok' && state.sets === sets)) return
     let live = true
     setState({ status: 'loading' })
     load().then(
-      (rows) => live && setState({ status: 'ok', rows }),
+      (rows) => live && setState({ status: 'ok', rows, sets }),
       () => live && setState({ status: 'error' }),
     )
     return () => {
       live = false
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- a new attempt reads it again
-  }, [opened, attempt])
+  }, [opened, attempt, sets])
   return { state, retry: () => setAttempt((n) => n + 1) }
 }
 
@@ -228,6 +231,8 @@ interface RowsProps<R extends ChooserRow> {
   id: string
   active: number
   system: UnitSystem
+  /** The data sets this build lists, for the marks of their rows. */
+  sets: readonly ListedSet[]
   onActive: (i: number) => void
   onChoose: (row: R) => void
 }
@@ -239,12 +244,14 @@ function ResultRow<R extends ChooserRow>({
   id,
   active,
   system,
+  sets,
   onActive,
   onChoose,
 }: RowsProps<R> & { row: R; index: number }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const unavailable = kind.unavailable?.(row)
+  const set = sets.find((s) => s.id === row.origin)
   return (
     // keyboard: the search box owns the focus and moves the highlight
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- see above
@@ -265,9 +272,14 @@ function ResultRow<R extends ChooserRow>({
         {row.manufacturerName && <span className="bd-maker">{row.manufacturerName}</span>}
         <span>
           {row.name}
-          {row.origin && (
+          {row.origin === 'user' && (
             <Badge ml="xs" variant="light">
               {t('Your design')}
+            </Badge>
+          )}
+          {set && (
+            <Badge ml="xs" variant="light" tt="none" title={set.title}>
+              {set.label}
             </Badge>
           )}
           {kind.incomplete?.(row) && <MissingMark />}
@@ -410,20 +422,31 @@ function ChooserBody<R extends ChooserRow>({
   const { texts } = kind
   const [query, setQuery] = useState(text)
   const [picked, setPicked] = useState<readonly string[]>([])
-  const [origin, setOrigin] = useState<'all' | 'catalogue' | 'designs'>('all')
+  const [chosenOrigin, setOrigin] = useState('all')
   const [sort, setSort] = useState(kind.sorts[0]?.value ?? '')
   const [highlight, setHighlight] = useState<Highlight>({ list: '', index: 0 })
   const [filtersOpen, setFiltersOpen] = useState(false)
   const id = useId()
   const searchBox = useRef<HTMLInputElement>(null)
 
+  const { listed: dataSets } = useDataSets()
   const catalogue = state.status === 'ok' ? state.rows : noRows
   const rows = useMemo<R[]>(() => [...designs, ...catalogue], [designs, catalogue])
+  // the sets with rows here, each a source of its own beside the catalogue and the designs
+  const setSources = useMemo(
+    () => dataSets.filter((s) => catalogue.some((r) => r.origin === s.id)),
+    [dataSets, catalogue],
+  )
+  // a set switched off since it was chosen shows every source again
+  const origin = ['catalogue', 'designs', ...setSources.map((s) => s.id)].includes(chosenOrigin)
+    ? chosenOrigin
+    : 'all'
   const kept = useMemo(
     () =>
       rows.filter(
         (r) =>
-          (origin === 'all' || (origin === 'designs') === (r.origin === 'user')) &&
+          (origin === 'all' ||
+            origin === (r.origin === 'user' ? 'designs' : (r.origin ?? 'catalogue'))) &&
           kind.selects.every((s, i) => !picked[i] || s.keep(r, picked[i])),
       ),
     [rows, picked, origin, kind],
@@ -535,16 +558,17 @@ function ChooserBody<R extends ChooserRow>({
             onChange={(e) => setCompleteOnly(e.currentTarget.checked)}
           />
         )}
-        {designs.length > 0 && (
+        {(designs.length > 0 || setSources.length > 0) && (
           <SegmentedControl
             aria-label={t('Source')}
             data={[
               { value: 'all', label: t('All') },
               { value: 'catalogue', label: t('Catalogue') },
-              { value: 'designs', label: t('My designs') },
+              ...(designs.length > 0 ? [{ value: 'designs', label: t('My designs') }] : []),
+              ...setSources.map((s) => ({ value: s.id, label: s.label })),
             ]}
             value={origin}
-            onChange={(v) => setOrigin(v as typeof origin)}
+            onChange={setOrigin}
           />
         )}
         <Select
@@ -575,6 +599,7 @@ function ChooserBody<R extends ChooserRow>({
           id={id}
           active={active}
           system={system}
+          sets={dataSets}
           onActive={(index) => setHighlight({ list, index })}
           onChoose={choose}
         />
@@ -595,7 +620,7 @@ function Preview<R extends ChooserRow>({
 }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
-  const href = row.origin ? undefined : kind.href?.(row)
+  const href = row.origin === 'user' ? undefined : kind.href?.(row)
   return (
     <aside className="bd-preview" aria-label={t(kind.texts.preview)}>
       <p className="bd-preview-title">{row.name}</p>

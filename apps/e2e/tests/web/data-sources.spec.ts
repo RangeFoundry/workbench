@@ -27,13 +27,16 @@ const files = new Map<string, unknown>([
       removed: read.removed,
     },
   ],
-  ...read.sets.flatMap(({ set, records }) => [
-    [`catalogue/sets/${set.id}/set`, set] as const,
-    [
-      `catalogue/sets/${set.id}/index`,
-      buildSetCatalogue({ set, ...records }, bundle).index,
-    ] as const,
-  ]),
+  ...read.sets.flatMap(({ set, records }) => {
+    const built = buildSetCatalogue({ set, ...records }, bundle)
+    return [
+      [`catalogue/sets/${set.id}/set`, set] as const,
+      [`catalogue/sets/${set.id}/index`, built.index] as const,
+      ...Object.entries(built.records.bullet).map(
+        ([id, bullet]) => [`catalogue/sets/${set.id}/bullets/${id}`, bullet] as const,
+      ),
+    ]
+  }),
 ])
 
 const serveSets = (context: BrowserContext) =>
@@ -84,6 +87,12 @@ test('a set switched on lists its rows with its mark in every tab, and off remov
   await expect(row).toContainText('Demo Maker')
   await expect(list.getByRole('row').filter({ hasText: 'Boat Tail .30 178 gr' })).toHaveCount(1)
   await expect(offNote).toBeHidden()
+
+  // a set row opens its record page, read from the set's folder
+  await row.getByRole('link', { name: /Flat \.30 150 gr/ }).click()
+  await expect(list.getByRole('heading', { level: 1 })).toContainText('Flat .30 150 gr')
+  await list.goBack()
+  await expect(row).toHaveCount(1)
 
   await settings.bringToFront()
   await toggle.click()

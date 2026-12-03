@@ -12,6 +12,8 @@ import { staticFetch } from '../src/lib/static-api.ts'
 let api: Awaited<ReturnType<typeof startBundleApi>>
 let dir: string
 const stored = new Map<string, string>()
+/** Answers in place of a written file, given its text. */
+const served = new Map<string, (text: string) => Response>()
 
 beforeAll(async () => {
   api = await startBundleApi()
@@ -31,8 +33,11 @@ beforeAll(async () => {
     removed: read.removed,
   })
   vi.stubGlobal('fetch', async (url: string) => {
+    const file = url.replace(/^\/api\//, '')
+    const answer = served.get(file)
+    if (answer) return answer(await readFile(path.join(dir, file), 'utf8'))
     try {
-      return new Response(await readFile(path.join(dir, url.replace(/^\/api\//, '')), 'utf8'))
+      return new Response(await readFile(path.join(dir, file), 'utf8'))
     } catch {
       return new Response('Not found', { status: 404 })
     }
@@ -45,7 +50,10 @@ beforeAll(async () => {
   })
 })
 
-beforeEach(() => stored.clear())
+beforeEach(() => {
+  stored.clear()
+  served.clear()
+})
 
 afterAll(async () => {
   vi.unstubAllGlobals()
@@ -69,4 +77,39 @@ it('pages, filters and counts the rows of a set that is on, and drops them when 
   stored.delete('dataSets')
   expect((await json('bullets?manufacturer=demo-maker')).total).toBe(0)
   expect(ids(await json('manufacturers'))).not.toContain('demo-maker')
+})
+
+it('answers a record of a set from its folder, the set on or off, and marks the set rows of a list', async () => {
+  const flat = 'demo-demo-maker-flat-30-150-gr'
+  expect((await json(`bullets/${flat}`)).id).toBe(flat)
+  expect((await json('powders/demo-demo-maker-demo-powder')).name).toBe('Demo Powder')
+  stored.set('dataSets', '["demo"]')
+  const page = await json('bullets?manufacturer=demo-maker')
+  expect(page.items.map((i: { origin?: string }) => i.origin)).toEqual(['demo', 'demo'])
+})
+
+/** `staticFetch` of a new page load: no data file read yet. */
+async function reloaded() {
+  vi.resetModules()
+  const fresh = await import('../src/lib/static-api.ts')
+  return async (p: string) => (await fresh.staticFetch(p)).json()
+}
+
+it('leaves out a set index of another derivation, as an older build left it in a cache, and keeps the lists', async () => {
+  served.set('catalogue/sets/demo/index.json', (text) =>
+    Response.json({ ...JSON.parse(text), derive: 0 }),
+  )
+  stored.set('dataSets', '["demo"]')
+  const get = await reloaded()
+  expect((await get('bullets?manufacturer=demo-maker')).total).toBe(0)
+  expect((await get('bullets?limit=1')).total).toBeGreaterThan(0)
+})
+
+it('reads a set index that failed again on the next list, so its rows join then', async () => {
+  served.set('catalogue/sets/demo/index.json', () => new Response('', { status: 503 }))
+  stored.set('dataSets', '["demo"]')
+  const get = await reloaded()
+  expect((await get('bullets?manufacturer=demo-maker')).total).toBe(0)
+  served.clear()
+  expect((await get('bullets?manufacturer=demo-maker')).total).toBe(2)
 })
