@@ -1,18 +1,16 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { type BrowserContext, expect, type Page, test } from '@playwright/test'
-import type { Bundle } from '@rangefoundry/catalog'
-import { readDataSets } from '@rangefoundry/catalog-files'
-import { buildSetCatalogue } from '@rangefoundry/use-cases/catalog'
+import { dataSets } from '../../../web/scripts/data-sets.ts'
 import { gotoHydrated } from './nav.ts'
 import { settingsEntry, storeUnits } from './units.ts'
 
 // The synthetic data set `demo` switched on and off; the build of these tests lists no set, so they serve the files the static build writes for it
 
 const bundle = JSON.parse(
-  readFileSync(require.resolve('@rangefoundry/catalog/bundle.json'), 'utf8'),
-) as Bundle
-const read = readDataSets(path.join(__dirname, '../../fixtures/data-sets'), bundle)
+  readFileSync(path.join(__dirname, '../../../../packages/catalog/dist/bundle.json'), 'utf8'),
+) as Parameters<typeof dataSets>[1]
+const read = dataSets([path.join(__dirname, '../../fixtures/data-sets')], bundle)
 const files = new Map<string, unknown>([
   [
     'catalogue/sets/index',
@@ -27,16 +25,13 @@ const files = new Map<string, unknown>([
       removed: read.removed,
     },
   ],
-  ...read.sets.flatMap(({ set, records }) => {
-    const built = buildSetCatalogue({ set, ...records }, bundle)
-    return [
-      [`catalogue/sets/${set.id}/set`, set] as const,
-      [`catalogue/sets/${set.id}/index`, built.index] as const,
-      ...Object.entries(built.records.bullet).map(
-        ([id, bullet]) => [`catalogue/sets/${set.id}/bullets/${id}`, bullet] as const,
-      ),
-    ]
-  }),
+  ...read.sets.flatMap(({ set, data }) => [
+    [`catalogue/sets/${set.id}/set`, set] as const,
+    [`catalogue/sets/${set.id}/index`, data.index] as const,
+    ...Object.entries(data.records.bullet).map(
+      ([id, bullet]) => [`catalogue/sets/${set.id}/bullets/${id}`, bullet] as const,
+    ),
+  ]),
 ])
 
 const serveSets = (context: BrowserContext) =>

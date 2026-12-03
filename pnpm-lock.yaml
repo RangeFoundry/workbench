@@ -294,15 +294,6 @@ importers:
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
-      '@rangefoundry/catalog':
-        specifier: workspace:*
-        version: link:../../packages/catalog
-      '@rangefoundry/catalog-files':
-        specifier: workspace:*
-        version: link:../../packages/catalog-files
-      '@rangefoundry/use-cases':
-        specifier: workspace:*
-        version: link:../../packages/use-cases
       '@rangefoundry/web':
         specifier: workspace:*
         version: link:../web
