@@ -892,7 +892,7 @@ td.nowrap {
   justify-content: center;
 }
 
-/* the Model parameters row: the hint after its name */
+/* the Powder model row: the hint after its name */
 .model-row .field-flag {
   margin-inline-start: var(--space-2xs);
   vertical-align: -0.1875rem;
@@ -4376,6 +4376,18 @@ main .library-head.page-panel-head > .page-panel-title {
   --input-height-xs: var(--field-height);
 }
 
+/* the browse button as high as its select and off the row above: it covers no unit switch there */
+.workbench .workspace-inputs .more-fields .keeping-fields {
+  margin-top: var(--space-2xs);
+}
+
+.workbench .keeping-fields .mantine-ActionIcon-root {
+  width: var(--field-height);
+  min-width: var(--field-height);
+  height: var(--field-height);
+  min-height: var(--field-height);
+}
+
 .workbench .keeping-fields .mantine-InputWrapper-label {
   display: block;
   margin: 0;
@@ -4697,16 +4709,35 @@ main .library-head.page-panel-head > .page-panel-title {
   transform: rotate(180deg);
 }
 
-/* an empty slot keeps the row the figure fills once the cartridge record has arrived, so a reload
-   moves no row; shortcut: one row is kept when the figure fills none (no drawing), reserve per
-   state if that gap is seen */
-.workbench .workspace-inputs .panel-fields > .seating-slot:empty {
-  display: block;
-  min-height: var(--row-height);
+/* a load opened with the page shows its cards once the figure has filled them: a reload moves no
+   row; unseen, not hidden, so the focus can already go to a field */
+.workbench
+  form[data-restoring]:has(
+    .panel[data-panel="cartridge"] > .panel-head[data-chosen] ~ .panel-fields > .seating-slot:empty
+  ) {
+  opacity: 0;
+}
+
+/* a slot the figure leaves empty is no row */
+.workbench .workspace-inputs .more-fields > :is(.seating-slot, .seating-more):empty {
+  display: none;
 }
 
 .more-fields .seating-more {
   display: grid;
+}
+
+/* the fill's legend and its unseen longer text share one cell */
+.figure-values .seating-legend {
+  display: grid;
+}
+
+.figure-values .seating-legend > span {
+  grid-area: 1 / 1;
+}
+
+.figure-values .seating-legend > [aria-hidden] {
+  visibility: hidden;
 }
 
 .more-fields .seating-row {

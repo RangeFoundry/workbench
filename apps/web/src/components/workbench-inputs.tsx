@@ -5,15 +5,7 @@ import { useMediaQuery } from '@mantine/hooks'
 import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
 import { type Bullet, toSi } from '@rangefoundry/schema'
 import { ChevronDown } from 'lucide-react'
-import {
-  type ReactNode,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import dynamic from '@/platform/dynamic.tsx'
 import Link from '@/platform/link.tsx'
@@ -532,6 +524,12 @@ export function InputCards() {
   const columns = useMediaQuery(columnsFrame, false) ?? false
   const [figureCard, setFigureCard] = useState<HTMLDivElement | null>(null)
   const { figureTab } = useLoad()
+  // a load opened with the page: its cards wait for the figure (globals.css), until the first input or 3 s
+  const [restoring, setRestoring] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setRestoring(false), 3000)
+    return () => clearTimeout(timer)
+  }, [])
   /** The card's record is chosen: the head shows its name as text. */
   const chosen: Record<InputPanel, boolean> = {
     cartridge: !!(cartridge || cartridgeDesign),
@@ -542,7 +540,15 @@ export function InputCards() {
   // in the DOM where it shows, so the tab order follows the screen
   const figure = short ? <BurnFigure /> : <div ref={setFigureCard} className="figure-host" />
   return (
-    <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
+    <form
+      ref={inputs}
+      noValidate
+      onSubmit={(e) => e.preventDefault()}
+      aria-label={t('Load')}
+      data-restoring={restoring || undefined}
+      onPointerDownCapture={() => setRestoring(false)}
+      onKeyDownCapture={() => setRestoring(false)}
+    >
       {/* fixed cards: icon and title in the heading, the record in its picker */}
       <div className="panels">
         {panelColumns.map((column, i) => (
@@ -601,7 +607,8 @@ function KeepingFields() {
 }
 
 /** Fields a card's More counts: a box to type or choose in; a switch filters a chooser and is no field. */
-const moreInputs = 'input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea, fieldset'
+const moreInputs =
+  'input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea, fieldset'
 
 /** The card's rarely needed rows under its More button; mounted while closed, so the figure fills its slots and a field in it can be found. */
 function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNode }) {
@@ -1228,7 +1235,7 @@ function SpecValueFields({ keys, chosen }: { keys: readonly SpecKey[]; chosen: b
     .map((k) => <SpecValueField key={k} name={k} />)
 }
 
-/** BC rows G7 before G1; the card's height is fixed by the window of 1280 x 650, so the second BC row is the More popover's (`more`). */
+/** BC rows G7 before G1; the second BC row is under the card's More (`more`). */
 function BulletValueFields({ more }: { more?: boolean }) {
   const { bulletRecord, typedBulletFields } = useLoad()
   const shown = (key: BulletKey) => {
@@ -1245,7 +1252,7 @@ function BulletValueFields({ more }: { more?: boolean }) {
   return keys.map((s) => s && <BulletValueField key={s.key} name={s.key} />)
 }
 
-/** In the More popover, as the card is as high as the window of 1280 x 650 allows; a flat base has no dimension row. */
+/** Under the card's More; a flat base has no dimension row. */
 function BaseFormFields() {
   const { bulletRecord, bulletBaseType } = useLoad()
   const type = bulletBaseType ?? bulletRecord?.base?.type

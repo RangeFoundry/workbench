@@ -1800,7 +1800,7 @@ function MeasuredCapacity({ m }: { m: Model }) {
             : undefined
         }
       />
-      {/* the workbench card has no room for the row: its More popover holds the link */}
+      {/* the workbench card has no room for the row: its More holds the link */}
       {capacityGuide && !m.slots && (
         <p className="note">
           <Anchor href={capacityGuide} target="_blank" rel="noopener" size="sm">
@@ -2141,15 +2141,24 @@ function FigureValues({ m, seating }: { m: Model; seating: Seating }) {
     },
     t,
   )
+  const legend = (f: ChargeFill) => (
+    <span>
+      {fillText(f, m.system, t)}{' '}
+      {'level' in f &&
+        t(
+          'The charge level is approximate: the volume behind the bullet is taken as even from the head to the bullet base.',
+        )}
+    </span>
+  )
   return (
     <div className="figure-values">
       {fill && (
         <p className="seating-legend">
-          {fillText(fill, m.system, t)}{' '}
-          {'level' in fill &&
-            t(
-              'The charge level is approximate: the volume behind the bullet is taken as even from the head to the bullet base.',
-            )}
+          {legend(fill)}
+          {/* the longer text of a compressed charge holds its room: a charge change moves no row */}
+          {'level' in fill && !fill.compressed && (
+            <span aria-hidden>{legend({ ...fill, compressed: true })}</span>
+          )}
         </p>
       )}
       <details>

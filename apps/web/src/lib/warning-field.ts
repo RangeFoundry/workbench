@@ -1,4 +1,4 @@
-/** Where a result note has its hint: an input of the load, or the Model parameters row of the Powder card. */
+/** Where a result note has its hint: an input of the load, or the Powder model row of the Powder card. */
 export type WarningField = 'charge' | 'twist' | 'volume' | 'bulletLength' | 'model'
 
 /** The codes of the advisory registry and of the notes the page adds, by the input each one reads. */
