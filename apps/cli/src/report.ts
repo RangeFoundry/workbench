@@ -83,6 +83,18 @@ function foldLines(f: VerifyResult['folds']) {
   ]
 }
 
+/** The charge elasticity of all rows, none for a result without it. */
+function elasticityLines(e: Metrics['elasticity']) {
+  if (!e) return []
+  const quantity = (name: string, q: NonNullable<typeof e>['velocity']) =>
+    q
+      ? `${name} model ${q.model.toFixed(3)}, printed ${q.printed.toFixed(3)}, ratio ${q.ratio?.toFixed(3) ?? '-'} (${q.groups} ${q.groups === 1 ? 'group' : 'groups'})`
+      : `${name} no group`
+  return [
+    `charge elasticity, median over groups: ${quantity('velocity', e.velocity)}; ${quantity('pressure', e.pressure)}`,
+  ]
+}
+
 /** `verify` as text: the version, the screen line, the interval and one line per group. */
 export function verifyTable(r: VerifyResult): string {
   const groups = [
@@ -115,6 +127,7 @@ export function verifyTable(r: VerifyResult): string {
     table(metricHead, groups),
     ...(reasons.length > 0 ? [`not used: ${reasons.join(', ')}`] : []),
     ...(bases.length > 0 ? [`pressure by basis, median / P90: ${bases.join(', ')}`] : []),
+    ...elasticityLines(r.overall.elasticity),
     ...foldLines(r.folds),
   ].join('\n')
 }
