@@ -7,6 +7,7 @@ import { bulletWindow } from '@rangefoundry/ballistics'
 import { savedLoad, toSi } from '@rangefoundry/schema'
 import { Play, Printer, Search as SearchIcon } from 'lucide-react'
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
@@ -73,11 +74,11 @@ import {
 } from './workbench-inputs.tsx'
 import {
   type Outcome,
+  resultNotes,
   type ShownStep,
   selectedLabel,
   shownSteps,
   singleCharge,
-  stepFlag,
   volumeNoteText,
   warningLines,
 } from './workbench-outcome.ts'
@@ -675,6 +676,14 @@ function resultBrief(ok: OkOutcome | undefined, stale: boolean, t: Translator['t
   return stale ? t('Inputs changed') : t('Run {time}', { time: ok.at })
 }
 
+/** The length of the longest text `resultBrief` gives: its span keeps that width, so the file status after it never moves. */
+const briefLength = (ok: OkOutcome | undefined, t: Translator['t']) =>
+  Math.max(
+    ...[t('Not run'), t('Inputs changed'), t('Run {time}', { time: ok?.at ?? '00:00:00' })].map(
+      (text) => text.length,
+    ),
+  )
+
 /** Ctrl+Enter, or Enter in a field of the inputs, from any control of the bar and the workspace runs. */
 function frameKeyDown(inputs: Load['inputs'], run: Load['run']) {
   return (e: KeyboardEvent<HTMLDivElement>) => {
@@ -1171,6 +1180,7 @@ export function Workbench() {
     loadNotes,
     sessionRefCount,
     handOffTune,
+    focusField,
     tuneHeld,
     setPrinting,
     setSeen,
@@ -1209,7 +1219,10 @@ export function Workbench() {
 
   const ok = outcome?.kind === 'ok' ? outcome : undefined
   const stale = Boolean(ok && changed)
-  const warnings = useMemo(() => ok && warningLines(ok, system, t, i18n), [ok, system, t, i18n])
+  const shownNotes = useMemo(
+    () => ok && resultNotes(ok, warningLines(ok, system, t, i18n), system, t, i18n),
+    [ok, system, t, i18n],
+  )
 
   const chargeText = chargeTextOf(ok, shown, system, t)
   const charge = useCallback((kg: number) => withUnit('charge', system, kg), [system])
@@ -1231,7 +1244,6 @@ export function Workbench() {
     edits,
     setPrinting,
   })
-  const oneFlag = ok && stepFlag(ok, t)
 
   // the result side's values, each the same object while a keystroke leaves it unchanged
   /** The chart's burn law: the powder record's fit, else the typed model parameters. */
@@ -1260,7 +1272,8 @@ export function Workbench() {
       outcome,
       identity,
       stale,
-      warnings: warnings || undefined,
+      resultNotes: shownNotes || undefined,
+      focusField,
       system,
       todo: shownTodo,
       burn,
@@ -1268,7 +1281,6 @@ export function Workbench() {
       powderLabel,
       runMarks,
       steps,
-      oneFlag,
       stepValue,
       velocity,
       select,
@@ -1305,7 +1317,8 @@ export function Workbench() {
       outcome,
       identity,
       stale,
-      warnings,
+      shownNotes,
+      focusField,
       system,
       shownTodo,
       burn,
@@ -1313,7 +1326,6 @@ export function Workbench() {
       powderLabel,
       runMarks,
       steps,
-      oneFlag,
       stepValue,
       velocity,
       select,
@@ -1405,6 +1417,7 @@ export function Workbench() {
                   className="bar-result"
                   data-stale={stale || undefined}
                   data-full={resultStatus(ok, stale, false, t)}
+                  style={{ '--count-w': `${briefLength(ok, t)}ch` } as CSSProperties}
                 >
                   {resultBrief(ok, stale, t)}
                 </span>

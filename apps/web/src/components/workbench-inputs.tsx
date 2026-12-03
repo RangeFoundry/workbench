@@ -89,7 +89,7 @@ import { BaseFormField } from './bullet-base.tsx'
 import { Noted } from './field-table.tsx'
 import { LotField } from './load-notes.tsx'
 import { NavIcon } from './nav-icons.tsx'
-import { NumberField } from './number-field.tsx'
+import { type FieldHint, HintIcon, NumberField } from './number-field.tsx'
 import { PrimerChoice } from './primer-choice.tsx'
 import { RecordSearch, useChooser } from './record-search.tsx'
 import { SegmentedRow } from './segmented-row.tsx'
@@ -895,7 +895,30 @@ function seatingAction(
   }
 }
 
-/** One interior field of the load, with its marks, flag, restore action and error. */
+/** The notes of the shown result about one input, as its hint. */
+function useFieldHint(field: string): FieldHint | undefined {
+  const notes = useResult().resultNotes?.filter((n) => n.field === field) ?? []
+  if (notes.length === 0) return
+  return {
+    kind: notes.some((n) => n.kind === 'warning') ? 'warning' : 'message',
+    text: notes.map((n) => n.line).join(' '),
+  }
+}
+
+/** The name of the Model parameters row, with the hint of the notes about the model. */
+function ModelName() {
+  const { t } = useTranslation()
+  const hint = useFieldHint('model')
+  return (
+    <span>
+      {t('Model parameters')}
+      {hint && <HintIcon hint={hint} />}
+      {hint && <span className="visually-hidden">{hint.text}</span>}
+    </span>
+  )
+}
+
+/** One interior field of the load, with its marks, flag, hint, restore action and error. */
 function LoadField({ name: key }: { name: string }) {
   const {
     form,
@@ -930,6 +953,7 @@ function LoadField({ name: key }: { name: string }) {
   } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
+  const hint = useFieldHint(key)
   const spec = interiorFields.find((s) => s.key === key)
   if (!spec) throw new Error(`no field ${key}`)
   const gun = firearmList.find((f) => f.id === firearm)?.data
@@ -1005,6 +1029,7 @@ function LoadField({ name: key }: { name: string }) {
             : undefined))
       }
       flag={seatingFlag(key, seated, previewed, fields, seatedSources, t)}
+      hint={hint}
       action={
         seatingAction(key, spec, seated, previewed, fields, takeSeated, t, i18n) ??
         changeAction(spec, changes[key], resetKeys, t, i18n)
@@ -1054,6 +1079,7 @@ function BulletValueField({ name: key }: { name: BulletKey }) {
   } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
+  const hint = useFieldHint(key)
   const spec = bulletFields.find((s) => s.key === key)
   if (!spec) throw new Error(`no field ${key}`)
   const typed = typedBulletFields[key]
@@ -1076,6 +1102,7 @@ function BulletValueField({ name: key }: { name: BulletKey }) {
       }
       placeholder={bands > 1 ? t('{count} bands', { count: bands }) : undefined}
       muted={typed === undefined}
+      hint={hint}
       error={
         typed?.text.trim()
           ? (s) => fieldError(spec, typed, s, i18n)
@@ -1322,12 +1349,14 @@ function CardBody({ panel }: { panel: InputPanel }) {
         <LadderInputs />
         {fieldsOf(powderMoreFields)}
         {/* a window from 62em high lists the model parameters, a lower one behind one row; an invalid one opens it */}
-        <div className="model-row wide">
-          <span>{t('Model parameters')}</span>
+        {/* a note of the result about the model finds this row: its button, or the row where the parameters are always listed */}
+        <div className="model-row wide" {...(tall && { 'data-field': 'model', tabIndex: -1 })}>
+          <ModelName />
           {!tall && (
             <Button
               size={controlSize.row.button}
               variant="default"
+              data-field="model"
               aria-expanded={modelShown}
               onClick={() => setModelShown((v) => !v)}
             >

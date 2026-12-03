@@ -805,8 +805,33 @@ td.nowrap {
 .readout-limits {
   color: inherit;
   font: inherit;
+  font-variant-numeric: tabular-nums;
   text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
   text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+/* room for three digits and the warning's icon whatever the share, so a new share moves nothing */
+.readout-percent {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: end;
+}
+
+.readout-limits > svg {
+  margin-inline-end: var(--space-2xs);
+  vertical-align: -0.125em;
+  visibility: hidden;
+}
+
+.readout-limits[data-over] > svg {
+  visibility: visible;
+}
+
+/* above the limit the share takes the warning's color where the number is */
+.readout-limits[data-over],
+.workbench .readouts.readout-keys .readout-limits[data-over] {
+  color: var(--warn-text);
 }
 
 .readout-limits:hover,
@@ -850,8 +875,34 @@ td.nowrap {
   color: var(--muted);
 }
 
-.field-flag-seating {
+.field-flag-seating,
+.field-flag-warning {
   color: var(--warn-text);
+}
+
+.field-flag-message {
+  color: var(--info-text);
+}
+
+/* a hint at the input's start is a 24 px tooltip target (WCAG 2.5.8) of its own width, not the unit column's */
+.field-unit[data-position="left"],
+.workbench .workspace-inputs :is(.panel-fields, .seating-slot) .field-unit[data-position="left"] {
+  right: auto;
+  width: 1.5rem;
+  justify-content: center;
+}
+
+.field-unit[data-position="left"] > .field-flag {
+  min-width: 24px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the Model parameters row: the hint after its name */
+.model-row .field-flag {
+  margin-inline-start: var(--space-2xs);
+  vertical-align: -0.1875rem;
 }
 
 .field-flag-record {
@@ -3051,12 +3102,6 @@ td.nowrap {
   margin: 0 0 var(--space-2xs);
 }
 
-.ladder-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--mantine-font-size-sm);
-}
-
 /* File menu: the record's file state beside the menu */
 .file-menu {
   margin: 0 0 var(--space-sm-md);
@@ -3545,117 +3590,89 @@ main .library-head.page-panel-head > .page-panel-title {
   white-space: nowrap;
 }
 
-/* the result's notes: a box of two rows, so a step, an input or the units move nothing below; the
-   list scrolls and takes focus to do so, More opens every entry */
+/* the result's notes: one line of fixed height that never wraps, so a step, an input or the units move nothing below */
 .result-notes {
   display: flex;
-  align-items: flex-start;
-  --notes-height: 2.25rem;
-
+  align-items: center;
   gap: var(--space-xs);
-  height: var(--notes-height);
+  height: 1.875rem;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
   font-size: var(--mantine-font-size-sm);
-}
-
-.result-notes > ul {
-  flex: 1 1 0;
-  min-width: 0;
-
-  /* a percentage does not resolve in a fieldset */
-  max-height: var(--notes-height);
-  margin: 0;
-  overflow-y: auto;
-  padding: 0;
-  list-style: none;
-}
-
-.result-notes li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2xs);
-  line-height: 1.125rem;
-}
-
-.result-notes-control {
-  display: grid;
-  flex: none;
-  align-items: start;
-  justify-items: start;
-}
-
-.result-notes-control > * {
-  grid-area: 1 / 1;
-}
-
-.result-notes-control > a {
-  line-height: 1.125rem;
-}
-
-.result-notes-control > [data-hidden] {
-  visibility: hidden;
+  white-space: nowrap;
 }
 
 .workbench-centre > .result-notes {
   margin-top: var(--space-2xs);
 }
 
-.result-notes li > svg {
+.result-notes > svg {
   flex: none;
-  align-self: center;
 }
 
-.result-notes li[data-kind="warning"],
-.result-notes-group[data-kind="warning"] h3 > svg {
+/* the counts take the line's free room, so Show keeps its place whatever they say */
+.result-notes-counts {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+.result-notes > :is(.mantine-Button-root, a) {
+  flex: none;
+}
+
+/* Show opens every note in the page flow under the line: the page grows downward, no box scrolls */
+.result-notes-list {
+  margin: 0;
+  padding: 0;
+  font-size: var(--mantine-font-size-sm);
+  list-style: none;
+}
+
+.result-notes-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+  min-height: 1.875rem;
+  border-top: 1px solid var(--hair);
+}
+
+.result-notes-list > li > svg {
+  flex: none;
+}
+
+.result-note-line {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.result-notes-list > li > :is(.mantine-Button-root, .mantine-ActionIcon-root) {
+  flex: none;
+}
+
+.result-notes-list .result-note-reason {
+  flex-basis: 100%;
+  margin: 0 0 var(--space-2xs);
+  color: var(--ink);
+}
+
+:is(.result-notes, .result-notes-list > li)[data-kind="warning"] {
   color: var(--warn-text);
 }
 
-.result-notes li[data-kind="message"],
-.result-notes-group[data-kind="message"] h3 > svg {
+:is(.result-notes, .result-notes-list > li)[data-kind="message"] {
   color: var(--info-text);
 }
 
-.result-notes :is(li[data-kind="note"], .result-notes-none) {
+.result-notes:not([data-kind]),
+:is(.result-notes, .result-notes-list > li)[data-kind="note"] {
   color: var(--muted);
 }
 
-.result-notes-group h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  margin: var(--space-sm-md) 0 var(--space-2xs);
-  font-size: var(--mantine-font-size-md);
-}
-
-.result-notes-group ul {
-  margin: 0;
-  padding-left: var(--space-lg);
-}
-
-.result-notes-group .result-note-reason {
-  margin: 0.125rem 0 var(--space-xs);
-}
-
-@media (width < 48em) {
-  .result-notes {
-    --notes-height: 3.375rem;
-  }
-
-  /* one line a note, so the box shows three whole notes; More shows a cut one in full */
-  .result-notes li {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .result-notes li > svg {
-    margin-inline-end: var(--space-2xs);
-    vertical-align: -0.125rem;
-  }
+.result-notes > .result-notes-counts {
+  color: var(--ink);
 }
 
 .flag > svg {
@@ -3678,6 +3695,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .readouts dd.readout-note {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .workbench .readouts dd.readout-phrase {
@@ -6785,6 +6803,15 @@ main .library-head.page-panel-head > .page-panel-title {
     order: 0;
   }
 
+  /* the notes line directly under the peak pressure tiles, before the list of the other readouts */
+  .workbench .workbench-centre > .results-head > :not(.readout-keys),
+  .workbench
+    .workbench-centre
+    > .results-head
+    ~ :not(.result-notes, .result-notes-list, .ladder-strip) {
+    order: 2;
+  }
+
   .workbench .ladder-cells > .ladder-cell {
     display: inline-flex;
     align-items: center;
@@ -7068,38 +7095,30 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-block-end: var(--space-2xs);
 }
 
-/* one step: a line that never wraps, so a flag that comes or goes moves nothing below; a cut flag has its text in its title */
+/* one step: a line that never wraps, as high as before the step's flag left it, so a ladder run moves nothing below */
 .workbench .ladder-strip:not(:has(.ladder-cells)) {
   height: 1lh;
   overflow: hidden;
   white-space: nowrap;
 }
 
-.workbench .ladder-step {
-  float: left;
+.workbench .ladder-strip:not(:has(.ladder-cells)) > .ladder-legend {
+  margin-inline-end: var(--space-xs);
 }
 
-.workbench :is(.ladder-step, .ladder-aside) {
+.workbench .ladder-step {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.workbench .ladder-aside {
-  display: block;
-}
-
-/* phones: two lines, the step, then its flag and the note */
+/* phones: two lines, the strip's name, then the step */
 @media screen and (width < 48em) {
   .workbench .ladder-strip:not(:has(.ladder-cells)) {
     height: 2lh;
   }
 
   .workbench .ladder-step {
-    display: block;
-    float: none;
-  }
-
-  .workbench .ladder-aside {
     clear: left;
   }
 }
@@ -7152,7 +7171,7 @@ main .library-head.page-panel-head > .page-panel-title {
    strip drives every tab and the run line keeps the run's status and the notice on every tab */
 .workbench
   .result[data-tab]:not([data-tab="results"])
-  :is(.results-head, .burn-figure, .result-notes, .next-steps) {
+  :is(.results-head, .burn-figure, .result-notes, .result-notes-list, .next-steps) {
   display: none;
 }
 
@@ -8880,18 +8899,16 @@ main .field-table tr.field-group > th {
   font-weight: 700;
 }
 
-/* a place for messages: its height does not change with none, one or many; the list scrolls */
+/* a place for messages: as high as one message with none or one, so the common case moves nothing; more grow it downward and none scrolls */
 .message-slot {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
-  height: 3.25rem;
+  min-height: 3.25rem;
   min-width: 0;
   margin: 0 0 var(--space-xs);
   padding: 0;
-  overflow-y: auto;
   border: 0;
-  overscroll-behavior: contain;
 }
 
 .message-slot > .message {
@@ -8900,13 +8917,13 @@ main .field-table tr.field-group > th {
 
 @media (width < 48em) {
   .message-slot {
-    height: 4.5rem;
+    min-height: 4.5rem;
   }
 }
 
 /* the photograph tool before a photograph: no reserved room, the slot grows with a message */
 .bullet-photo [data-idle="true"] > .message-slot {
-  height: auto;
+  min-height: 0;
   margin: 0;
 }
 
@@ -10601,13 +10618,13 @@ main .session-shots th:nth-child(-n + 2) {
 
 /* the note and the warning together */
 .ladder-impact .message-slot {
-  height: 13.5rem;
+  min-height: 13.5rem;
   margin-top: var(--space-xs);
 }
 
 @media (width < 48em) {
   .ladder-impact .message-slot {
-    height: 11rem;
+    min-height: 11rem;
   }
 }
 
@@ -10874,6 +10891,18 @@ main .page-bar h1 {
 /* the workbench's result beside the file status, one line below 75em */
 .page-bar-status > .bar-result + :not(:empty) {
   margin-inline-start: var(--space-sm-md);
+}
+
+.page-bar-status > .bar-result {
+  font-variant-numeric: tabular-nums;
+}
+
+/* on that line the result keeps the width of its longest text (workbench.tsx briefLength), so the file status never moves */
+@media screen and (width < 75em) {
+  .page-bar-status > .bar-result {
+    display: inline-block;
+    min-width: var(--count-w);
+  }
 }
 
 /* beside the file status (the firearm library); a file status whose parts are all empty is none */

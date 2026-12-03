@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react'
 import { Popover, UnstyledButton } from '@mantine/core'
 import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
+import { TriangleExclamationPoint } from 'lucide-react'
 import { memo, useEffect, useRef } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
@@ -359,6 +360,7 @@ function PeakLimits({
   const pressure = ofMax.limit.pressure
   if (pressure === undefined) return null
   const percent = formatNumber(ofMax.percent, 0)
+  const share = limitShare(ofMax.limit, percent, t)
   return (
     <span>
       {printed ? (
@@ -370,10 +372,21 @@ function PeakLimits({
           <Popover.Target>
             <UnstyledButton
               className="readout-limits"
+              // above the limit the share says so where the number is
+              data-over={ofMax.percent > 100 || undefined}
               aria-haspopup="dialog"
               title={limitWithValue(ofMax.limit, withUnit('pressure', system, pressure), t)}
             >
-              {limitShare(ofMax.limit, percent, t)}
+              {/* the icon and three digits keep their room, so a share that crosses the limit moves nothing */}
+              <TriangleExclamationPoint size={14} aria-hidden="true" />
+              {share.startsWith(percent) ? (
+                <>
+                  <span className="readout-percent">{percent}</span>
+                  {share.slice(percent.length)}
+                </>
+              ) : (
+                share
+              )}
             </UnstyledButton>
           </Popover.Target>
           <Popover.Dropdown className="limits-popover">
@@ -735,7 +748,6 @@ export function LadderStrip({
   steps,
   stale,
   chargeText,
-  oneFlag,
   value,
   select,
   name = 'ladder-step',
@@ -747,8 +759,6 @@ export function LadderStrip({
   name?: string | undefined
   /** The charge of the shown result, else of the field. */
   chargeText: string
-  /** The flag of the one step. */
-  oneFlag: string | undefined
   /** What a step varies: its charge, or its seating length. */
   value: (s: ShownStep) => string
   /** Shows ladder step `i`. */
@@ -825,19 +835,12 @@ export function LadderStrip({
           ))}
         </div>
       ) : (
-        // one step as text: its values are the readouts above
-        <>
-          <span className="ladder-step">
-            {ok
-              ? t('Step 0, main, {charge}', { charge: chargeText })
-              : t('Step 0, main, {charge}, not run', { charge: chargeText })}
-          </span>
-          {/* one box, cut with an ellipsis: a fieldset cuts none */}
-          <span className="ladder-aside">
-            {oneFlag && flagView(oneFlag)}
-            <span className="ladder-note">{t('Ladder steps are set in the Powder card.')}</span>
-          </span>
-        </>
+        // one step as text: its values are the readouts above, its warnings the notes line
+        <span className="ladder-step">
+          {ok
+            ? t('Step 0, main, {charge}', { charge: chargeText })
+            : t('Step 0, main, {charge}, not run', { charge: chargeText })}
+        </span>
       )}
     </fieldset>
   )

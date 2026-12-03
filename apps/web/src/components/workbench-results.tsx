@@ -126,7 +126,7 @@ export const measuredSteps = (
 
 /** The ladder bar; before a run it shows the charge field's value. */
 export function ShownStrip({ name }: { name?: string | undefined } = {}) {
-  const { ok, steps, stale, oneFlag, stepValue, select } = useResult()
+  const { ok, steps, stale, stepValue, select } = useResult()
   const { chargeText } = useInputEcho()
   return useMemo(
     () => (
@@ -135,13 +135,12 @@ export function ShownStrip({ name }: { name?: string | undefined } = {}) {
         steps={steps}
         stale={stale}
         chargeText={chargeText}
-        oneFlag={oneFlag}
         value={stepValue}
         select={select}
         name={name}
       />
     ),
-    [ok, steps, stale, chargeText, oneFlag, stepValue, select, name],
+    [ok, steps, stale, chargeText, stepValue, select, name],
   )
 }
 
@@ -367,10 +366,10 @@ function RunLine({
   return (
     <div className="run-line">
       {ok && identity && (
-        // one line where the column is narrow: the whole line on hover
+        // one line: the cartridge heads the page bar, so the line starts at the bullet; the whole load on hover
         <p className="load-identity" title={identity.join(' · ')}>
-          <strong>{identity[0]}</strong>
-          {identity.slice(1).map((part) => (
+          <strong>{identity[1]}</strong>
+          {identity.slice(2).map((part) => (
             <span key={part}> · {part}</span>
           ))}
         </p>

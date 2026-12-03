@@ -2826,6 +2826,12 @@ export function useWorkbenchState() {
   tuning.current = handTuneLoad
   const handOffTune = useCallback(() => tuning.current(), [])
 
+  /** Focus goes to the input a result note names; a phone shows the Results tab then, so the Load tab opens first. */
+  const focusField = useCallback((field: string) => {
+    flushSync(() => workspace.current?.showInputs())
+    inputs.current?.querySelector<HTMLElement>(`[data-field="${field}"]`)?.focus()
+  }, [])
+
   /** Writes a charge (kg) into the charge field, as typed. */
   function applyCharge(si: number) {
     markChanged()
@@ -4085,6 +4091,7 @@ export function useWorkbenchState() {
     loadNotes,
     sessionRefCount: sessionRefs.length,
     handOffTune,
+    focusField,
     tuneHeld: tuneHeldOf(asked, cartridge, groove, grooveFailed),
     setSeen,
     setStepsDraft,

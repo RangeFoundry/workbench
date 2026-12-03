@@ -1,124 +1,156 @@
 import { useLingui } from '@lingui/react'
-import { Anchor, Button } from '@mantine/core'
-import { useMergedRef } from '@mantine/hooks'
+import { ActionIcon, Anchor, Button } from '@mantine/core'
 import { CircleQuestionMark, Info, TriangleExclamationPoint } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { msg } from '../i18n/translate.ts'
 import { howCloseGuide } from '../lib/docs-url.ts'
+import { specText } from '../lib/field-spec.ts'
+import { interiorFields } from '../lib/interior-input.ts'
 import { controlSize } from '../lib/theme.ts'
-import type { ResultNotesDialog } from './result-notes-dialog.tsx'
-import { useScrolls } from './states.tsx'
+import type { WarningField } from '../lib/warning-field.ts'
 import { useResult } from './workbench-context.ts'
-import { type NoteKind, type Outcome, resultNotes } from './workbench-outcome.ts'
+import { type NoteKind, noteKinds, type Outcome, type ResultNote } from './workbench-outcome.ts'
 
-/** The icon and word of each kind, so color is never the only cue, and its group's heading. */
-export const noteLooks: Record<
-  NoteKind,
-  { word: ReturnType<typeof msg>; group: ReturnType<typeof msg>; Icon: typeof Info }
-> = {
-  warning: { word: msg('Warning'), group: msg('Warnings'), Icon: TriangleExclamationPoint },
-  message: { word: msg('Message'), group: msg('Messages'), Icon: CircleQuestionMark },
-  note: { word: msg('Note'), group: msg('result\u0004Notes'), Icon: Info },
+/** The icon and word of each kind, so color is never the only cue. */
+const noteLooks: Record<NoteKind, { word: ReturnType<typeof msg>; Icon: typeof Info }> = {
+  warning: { word: msg('Warning'), Icon: TriangleExclamationPoint },
+  message: { word: msg('Message'), Icon: CircleQuestionMark },
+  note: { word: msg('Note'), Icon: Info },
 }
 
-/** Whether an entry of `list` ends in an ellipsis: on a phone each note is one line (globals.css); `lines` remeasures when the notes change. */
-function useCutEntry(list: HTMLElement | null, lines: string) {
-  const [cut, setCut] = useState(false)
-  useLayoutEffect(() => {
-    if (!list) return
-    const measure = () => setCut([...list.children].some((c) => c.scrollWidth > c.clientWidth))
-    measure()
-    const resize = new ResizeObserver(measure)
-    resize.observe(list)
-    return () => resize.disconnect()
-  }, [list, lines])
-  return cut
-}
-
-/** A box of fixed height, so a step, an input or a unit change moves nothing below; More opens each entry with its reason, the guide on how close a result is linked in its place without More. */
-export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
-  const { warnings, system } = useResult()
-  const { t, tn } = useTranslation()
+/** The name of the input a note concerns, as its card labels it. */
+function useFieldName() {
+  const { t } = useTranslation()
   const { i18n } = useLingui()
-  const notes = resultNotes(ok, warnings ?? [], system, t, i18n)
-  const { ref, scrolls } = useScrolls()
-  const [list, setList] = useState<HTMLElement | null>(null)
-  const cut = useCutEntry(list, notes.map((n) => n.line).join('\n'))
-  const listRef = useMergedRef(ref, setList)
-  const more = useRef<HTMLButtonElement>(null)
-  const [Dialog, setDialog] = useState<typeof ResultNotesDialog>()
-  const [open, setOpen] = useState(false)
-  const first = notes[0]
-  const hasMore = scrolls || cut || notes.some((n) => n.text)
+  return (field: WarningField) => {
+    if (field === 'model') return t('Model parameters')
+    if (field === 'bulletLength') return t('Bullet length')
+    const spec = interiorFields.find((s) => s.key === field)
+    return spec ? specText(spec.label, i18n) : field
+  }
+}
+
+/** One note of the open list: its sentence, the way to the input it concerns, and its reason on demand. */
+function NoteEntry({ note }: { note: ResultNote }) {
+  const { focusField } = useResult()
+  const { t } = useTranslation()
+  const fieldName = useFieldName()
+  const [reason, setReason] = useState(false)
+  const id = useId()
+  const { word, Icon } = noteLooks[note.kind]
+  const { field } = note
   return (
-    <fieldset aria-label={t('Result notes')} className="result-notes screen-only">
-      {/* the count and the most important entry, announced when a run brings a new warning */}
-      <p className="visually-hidden" role={ok.announce ? 'status' : undefined}>
-        {first &&
-          `${tn(notes.length, '{count} result note', '{count} result notes')}: ${t(noteLooks[first.kind].word)}: ${first.line}`}
-      </p>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a list that scrolls takes focus, so the keyboard can scroll it */}
-      <ul ref={listRef} tabIndex={scrolls ? 0 : undefined} aria-label={t('Result notes')}>
-        {notes.length === 0 && (
-          <li className="result-notes-none">{t('No notes for this result.')}</li>
-        )}
-        {notes.map((n) => {
-          const { word, Icon } = noteLooks[n.kind]
-          return (
-            <li key={`${n.kind}:${n.line}`} data-kind={n.kind}>
-              <Icon size={14} aria-hidden="true" />
-              <span className="message-label">{t(word)}:</span> {n.line}
-            </li>
-          )
-        })}
-      </ul>
-      {/* More and the guide link share one cell as wide as the wider, so a swap changes no width and the list cannot start and stop scrolling over it; without a docs site More is alone, and only there when needed. */}
-      {(hasMore || howCloseGuide) && (
-        <div className="result-notes-control">
+    <li data-kind={note.kind}>
+      <Icon size={14} aria-hidden="true" />
+      <span id={`${id}-line`} className="result-note-line">
+        <span className="message-label">{t(word)}:</span> {note.line}
+      </span>
+      {field && (
+        <Button
+          variant="default"
+          size={controlSize.row.button}
+          // starts with the visible text (WCAG 2.5.3)
+          aria-label={t('{field}: go to the field', { field: fieldName(field) })}
+          onClick={() => focusField(field)}
+        >
+          {fieldName(field)}
+        </Button>
+      )}
+      {note.text && (
+        <ActionIcon
+          variant="default"
+          size={controlSize.row.icon}
+          aria-label={t('Reason')}
+          aria-describedby={`${id}-line`}
+          aria-expanded={reason}
+          aria-controls={`${id}-reason`}
+          onClick={() => setReason((v) => !v)}
+        >
+          <Info size={14} aria-hidden="true" />
+        </ActionIcon>
+      )}
+      {note.text && (
+        <p id={`${id}-reason`} className="result-note-reason" hidden={!reason}>
+          {note.text}
+        </p>
+      )}
+    </li>
+  )
+}
+
+/** One line of fixed height with the count of each kind, so a step, an input or a unit change moves nothing below; Show opens every note in the page flow under it. */
+export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
+  const { resultNotes: notes = [] } = useResult()
+  const { t, tn } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const first = notes[0]
+  const [warnings, messages, plain] = noteKinds.map(
+    (kind) => notes.filter((n) => n.kind === kind).length,
+  )
+  const counts = [
+    warnings ? tn(warnings, '{count} warning', '{count} warnings') : '',
+    messages ? tn(messages, '{count} message', '{count} messages') : '',
+    plain ? tn(plain, '{count} note', '{count} notes') : '',
+  ].filter(Boolean)
+  const Icon = noteLooks[first?.kind ?? 'note'].Icon
+  return (
+    <>
+      <div
+        role="group"
+        aria-label={t('Result notes')}
+        className="result-notes screen-only"
+        data-kind={first?.kind}
+        data-warnings={warnings}
+        data-messages={messages}
+        data-notes={plain}
+      >
+        {/* the count and the most important entry, announced when a run brings a new warning */}
+        <p className="visually-hidden" role={ok.announce ? 'status' : undefined}>
+          {first &&
+            `${tn(notes.length, '{count} result note', '{count} result notes')}: ${t(noteLooks[first.kind].word)}: ${first.line}`}
+        </p>
+        <Icon size={16} aria-hidden="true" />
+        <span className="result-notes-counts">
+          {first ? counts.join(', ') : t('No notes for this result.')}
+        </span>
+        {first ? (
           <Button
-            ref={more}
-            data-hidden={hasMore ? undefined : true}
             variant="default"
             size={controlSize.row.button}
-            aria-haspopup="dialog"
-            onClick={() =>
-              // a plain import() on first open keeps the dialog out of the route's first load
-              Dialog
-                ? setOpen(true)
-                : import('./result-notes-dialog.tsx').then((m) => {
-                    setDialog(() => m.ResultNotesDialog)
-                    setOpen(true)
-                  })
-            }
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen((v) => !v)}
           >
-            {t('More ({count})', { count: notes.length })}
+            {open ? t('Hide') : t('Show')}
           </Button>
-          {/* without More the dialog that links the guide is out of reach: the link in its place */}
-          {howCloseGuide && (
-            <Anchor
-              data-hidden={hasMore ? true : undefined}
-              href={howCloseGuide}
-              target="_blank"
-              rel="noopener"
-              size="sm"
-            >
+        ) : (
+          // without a note there is no list for the guide to end: the link stands in the line
+          howCloseGuide && (
+            <Anchor href={howCloseGuide} target="_blank" rel="noopener" size="sm">
               {t('How close a result is')}
             </Anchor>
-          )}
-        </div>
-      )}
-      {Dialog && (
-        <Dialog
-          notes={notes}
-          opened={open}
-          onClose={() => {
-            setOpen(false)
-            // the dialog mounts already open on first use, so it has no button to return to
-            more.current?.focus()
-          }}
-        />
-      )}
-    </fieldset>
+          )
+        )}
+      </div>
+      <ul
+        id={id}
+        className="result-notes-list screen-only"
+        aria-label={t('Result notes')}
+        hidden={!open || !first}
+      >
+        {notes.map((n) => (
+          <NoteEntry key={`${n.kind}:${n.line}`} note={n} />
+        ))}
+        {howCloseGuide && (
+          <li className="result-notes-guide">
+            <Anchor href={howCloseGuide} target="_blank" rel="noopener" size="sm">
+              {t('How close a result is')}
+            </Anchor>
+          </li>
+        )}
+      </ul>
+    </>
   )
 }
