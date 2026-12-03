@@ -6362,8 +6362,14 @@ msgstr "Shoulder"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "shoulder diameter at L1"
 
+msgid "settingsSections.showAllFields"
+msgstr "Show all fields"
+
 msgid "targetEditor.showPanels"
 msgstr "Show panels"
+
+msgid "settingsSections.showAllFieldsHelp"
+msgstr "Shows every input of the load cards; More then has nothing to open."
 
 msgid "firearmFields.sightHeight"
 msgstr "Sight height above the bore"

@@ -1,21 +1,19 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Anchor,
-  Button,
-  Loader,
-  NumberInput,
-  Paper,
-  Popover,
-  Switch,
-  Text,
-} from '@mantine/core'
+import { Anchor, Button, Loader, NumberInput, Paper, Switch, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
 import { type Bullet, toSi } from '@rangefoundry/schema'
-import { Ellipsis } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import dynamic from '@/platform/dynamic.tsx'
 import Link from '@/platform/link.tsx'
@@ -84,7 +82,6 @@ import { catalogueRef, userRef } from '../lib/variants.ts'
 import type { InputPanel } from '../lib/workbench.ts'
 import { type DefaultKey, defaultSource } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/workbench-inputs.json' with { type: 'json' }
-import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { BaseFormField } from './bullet-base.tsx'
 import { Noted } from './field-table.tsx'
 import { LotField } from './load-notes.tsx'
@@ -95,6 +92,7 @@ import { RecordSearch, useChooser } from './record-search.tsx'
 import { SegmentedRow } from './segmented-row.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
+import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts'
 import { useLoad, useResult } from './workbench-context.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
 import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
@@ -103,14 +101,16 @@ import { BurnFigure } from './workbench-results.tsx'
 
 loadEnglish(englishMessages)
 
-/** Interior fields of each panel, in reading order. */
+/** Interior fields of each panel that always show, in reading order. */
 const panelFields: Record<InputPanel, readonly string[]> = {
-  cartridge: ['volume', 'boreDiameter', 'boreArea'],
+  cartridge: ['volume'],
   bullet: ['bulletMass'],
   powder: ['charge', 'propellantTemperature'],
   firearm: ['travel', 'twist'],
 }
-/** The Powder panel's collapsed group "Model parameters". */
+/** The Cartridge card's bore values, under its More. */
+const cartridgeMoreFields = ['boreDiameter', 'boreArea'] as const
+/** The Powder card's model parameters, under its More. */
 export const modelFields = [
   'propellantEnergy',
   'gamma',
@@ -127,9 +127,7 @@ export const modelFields = [
   'formQ',
   'formZ1',
 ] as const
-/** The Gun card's optional throat wear, in its More popover. */
-export const firearmMoreFields = ['throatWear'] as const
-/** The Powder card's optional leak and bore resistance fields, rows of the card. */
+/** The Powder card's optional leak and bore resistance fields, under its More. */
 export const powderMoreFields = [
   'leakArea',
   'boreFriction',
@@ -197,8 +195,6 @@ const panelColumns: InputPanel[][] = [
 
 /** From 75em the figure stands under the first column, below it after the cards (`panelColumns`). */
 const columnsFrame = '(width >= 75em)'
-/** A window this high lists the Powder card's model parameters without a click; a lower one keeps them behind one row. */
-const tallFrame = '(height >= 62em)'
 
 /** The desktop frame of a window lower than 45em (`panelColumns`). */
 export const shortFrame = '(width >= 75em) and (height < 45em)'
@@ -519,8 +515,6 @@ export function StartCard({ onAct }: { onAct?: () => void }) {
 export function InputCards() {
   const {
     inputs,
-    more,
-    setMore,
     nextPanel,
     pending,
     cartridge,
@@ -570,34 +564,6 @@ export function InputCards() {
                     {t(panelTitles[p])}
                   </h2>
                   <CardPicker panel={p} />
-                  {morePanels.includes(p) && (
-                    <AppPopover
-                      opened={more === p}
-                      onChange={(o) => setMore(o ? p : undefined)}
-                      position="bottom-end"
-                      width={popoverWidth.fields}
-                      keepMounted
-                      trapFocus
-                    >
-                      <Popover.Target>
-                        <ActionIcon
-                          size={controlSize.row.icon}
-                          variant="subtle"
-                          color="gray"
-                          aria-label={t('More of {panel}', { panel: t(panelTitles[p]) })}
-                          aria-expanded={more === p}
-                          onClick={() => setMore(more === p ? undefined : p)}
-                        >
-                          <Ellipsis size={18} strokeWidth={2.25} aria-hidden="true" />
-                        </ActionIcon>
-                      </Popover.Target>
-                      <Popover.Dropdown>
-                        <div className="panel-fields more-fields" data-panel={p}>
-                          <CardMore panel={p} />
-                        </div>
-                      </Popover.Dropdown>
-                    </AppPopover>
-                  )}
                 </div>
                 <CardBody panel={p} />
               </Paper>
@@ -617,31 +583,74 @@ export function InputCards() {
   )
 }
 
-/** The Cartridge card's last row: the choices that depend on the cartridge, one click away; brass and capacity record go in the `choices` slot. */
-function KeepingRow() {
+/** The choices that depend on the cartridge, under the card's More: primer and its lot; brass and capacity record go in the `choices` slot. */
+function KeepingFields() {
   const { primerId, primerDefault, setPrimerChoice, system } = useLoad()
-  const { t } = useTranslation()
   return (
-    <details
-      className="keeping wide"
-      // the choices float above the row: from a row at the top of a scrolled panel they open out of view
-      onToggle={(e) => {
-        if (e.currentTarget.open)
-          e.currentTarget.lastElementChild?.scrollIntoView({ block: 'nearest' })
-      }}
-    >
-      <summary>{t('Primer, brass, lots')}</summary>
-      <div className="keeping-fields">
-        <PrimerChoice
-          id={primerId}
-          generic={primerDefault}
-          onChange={setPrimerChoice}
-          system={system}
-        />
-        <LotField lot="primer" />
-        <SeatingSlot name="choices" />
+    <div className="keeping-fields wide">
+      <PrimerChoice
+        id={primerId}
+        generic={primerDefault}
+        onChange={setPrimerChoice}
+        system={system}
+      />
+      <LotField lot="primer" />
+      <SeatingSlot name="choices" />
+    </div>
+  )
+}
+
+/** Fields a card's More counts: a box to type or choose in; a switch filters a chooser and is no field. */
+const moreInputs = 'input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea, fieldset'
+
+/** The card's rarely needed rows under its More button; mounted while closed, so the figure fills its slots and a field in it can be found. */
+function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNode }) {
+  const { printing, printMedia } = useLoad()
+  const { t } = useTranslation()
+  const id = useId()
+  const open = useMoreOpen(panel)
+  const [all] = useShowAllFields()
+  const rows = useRef<HTMLDivElement>(null)
+  const [count, setCount] = useState(0)
+  // the figure fills slots of the section through portals, so the count reads the page
+  useLayoutEffect(() => {
+    const section = rows.current
+    if (!section) return
+    const read = () => setCount(section.querySelectorAll(moreInputs).length)
+    read()
+    const changes = new MutationObserver(read)
+    changes.observe(section, { childList: true, subtree: true })
+    return () => changes.disconnect()
+  }, [])
+  const listed = all || printing || printMedia
+  const label = t('More ({count})', { count })
+  return (
+    <>
+      {!listed && (
+        <Button
+          className="more-toggle wide"
+          size={controlSize.row.button}
+          variant="default"
+          justify="space-between"
+          rightSection={<ChevronDown size={12} aria-hidden="true" />}
+          aria-label={`${label}, ${t(panelTitles[panel])}`}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setMoreOpen(panel, !open)}
+        >
+          {label}
+        </Button>
+      )}
+      <div
+        ref={rows}
+        id={id}
+        className="panel-fields more-fields wide"
+        data-panel={panel}
+        hidden={!(open || listed)}
+      >
+        {children}
       </div>
-    </details>
+    </>
   )
 }
 
@@ -656,9 +665,6 @@ function SeatingSlot({ name }: { name: SeatingSlotName }) {
   if (name === 'choices') return <div ref={slotRefs[name]} className="keeping-slot" />
   return <div ref={slotRefs[name]} className="seating-slot wide" />
 }
-
-/** The Powder card lists its rarely needed rows itself. */
-const morePanels: readonly InputPanel[] = ['cartridge', 'bullet', 'firearm']
 
 type LoadValues = ReturnType<typeof useLoad>
 type InteriorSpec = (typeof interiorFields)[number]
@@ -905,16 +911,20 @@ function useFieldHint(field: string): FieldHint | undefined {
   }
 }
 
-/** The name of the Model parameters row, with the hint of the notes about the model. */
-function ModelName() {
+/** Names where the powder model's values come from, as its fields are under More; a note of the result about the model has its hint and its focus here. */
+function ModelRow() {
+  const { powderLabel, changes } = useLoad()
   const { t } = useTranslation()
   const hint = useFieldHint('model')
+  const typed = modelFields.some((k) => changes[k] !== undefined)
   return (
-    <span>
-      {t('Model parameters')}
+    <div className="model-row wide" data-field="model" tabIndex={-1}>
+      {t('Powder model: {name}', {
+        name: typed || powderLabel === undefined ? t('typed') : powderLabel,
+      })}
       {hint && <HintIcon hint={hint} />}
       {hint && <span className="visually-hidden">{hint.text}</span>}
-    </span>
+    </div>
   )
 }
 
@@ -1297,10 +1307,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
     recordSpecs,
     typedSpecFields,
     bulletNote,
-    modelShown,
-    setModelShown,
-    printing,
-    printMedia,
     gunWeight,
     setGunWeight,
     markChanged,
@@ -1311,16 +1317,21 @@ function CardBody({ panel }: { panel: InputPanel }) {
   const { i18n } = useLingui()
   // the gun weight's message waits for the end of the typing, as "0." on the way to "0.5" is no error
   const [gunLeft, setGunLeft] = useState(false)
-  const tall = useMediaQuery(tallFrame, false) ?? false
   if (panel === 'cartridge')
     return (
       <div className="panel-fields">
         <ReplacedNote panel={panel} />
-        <SpecValueFields keys={['pmax', 'caseLength']} chosen={cartridge !== undefined} />
+        <SpecValueFields keys={['caseLength']} chosen={cartridge !== undefined} />
         {fieldsOf(panelFields.cartridge)}
         {/* case capacity, COAL or CBTO and the seating values of the figure */}
         <SeatingSlot name="cartridge" />
-        <KeepingRow />
+        <MoreSection panel={panel}>
+          <SpecValueFields keys={['pmax']} chosen={cartridge !== undefined} />
+          {fieldsOf(cartridgeMoreFields)}
+          <KeepingFields />
+          <MoreRows panel={panel} />
+          <ResetCard panel={panel} />
+        </MoreSection>
       </div>
     )
   if (panel === 'bullet')
@@ -1331,6 +1342,10 @@ function CardBody({ panel }: { panel: InputPanel }) {
         {bulletNote && <p className="note wide">{bulletNote}</p>}
         {fieldsOf(panelFields.bullet)}
         <BulletValueFields />
+        <MoreSection panel={panel}>
+          <MoreRows panel={panel} />
+          <ResetCard panel={panel} />
+        </MoreSection>
       </div>
     )
   if (panel === 'powder')
@@ -1338,42 +1353,20 @@ function CardBody({ panel }: { panel: InputPanel }) {
       <div className="panel-fields">
         <LotField lot="powder" />
         <ReplacedNote panel={panel} />
-        {/* a record's, or a typed one without a record (a link): either is in use, so it shows */}
-        {(recordSpecs.bulkDensity !== undefined ||
-          (powder === undefined && 'bulkDensity' in typedSpecFields)) && (
-          <SpecValueField name="bulkDensity" />
-        )}
         <BurnlessNote />
         <NewerFitNote />
         {fieldsOf(panelFields.powder)}
-        <LadderInputs />
-        {fieldsOf(powderMoreFields)}
-        {/* a window from 62em high lists the model parameters, a lower one behind one row; an invalid one opens it */}
-        {/* a note of the result about the model finds this row: its button, or the row where the parameters are always listed */}
-        <div className="model-row wide" {...(tall && { 'data-field': 'model', tabIndex: -1 })}>
-          <ModelName />
-          {!tall && (
-            <Button
-              size={controlSize.row.button}
-              variant="default"
-              data-field="model"
-              aria-expanded={modelShown}
-              onClick={() => setModelShown((v) => !v)}
-            >
-              {modelShown ? t('Hide') : t('Show')}
-            </Button>
-          )}
-        </div>
-        {(modelShown || tall || printing || printMedia) && (
-          <>
-            {/* a powder record without a bulk density has no row of its own in the card */}
-            {powder !== undefined && recordSpecs.bulkDensity === undefined && (
-              <SpecValueField name="bulkDensity" />
-            )}
-            {fieldsOf(modelFields)}
-          </>
-        )}
-        <ResetCard panel="powder" />
+        <ModelRow />
+        <MoreSection panel={panel}>
+          {/* a record's, a typed one without a record (a link), or the one a record lacks */}
+          {(recordSpecs.bulkDensity !== undefined ||
+            powder !== undefined ||
+            'bulkDensity' in typedSpecFields) && <SpecValueField name="bulkDensity" />}
+          <LadderInputs />
+          {fieldsOf(powderMoreFields)}
+          {fieldsOf(modelFields)}
+          <ResetCard panel={panel} />
+        </MoreSection>
       </div>
     )
   return (
@@ -1383,26 +1376,30 @@ function CardBody({ panel }: { panel: InputPanel }) {
       {fieldsOf(panelFields.firearm)}
       {/* the barrel length of the figure */}
       <SeatingSlot name="gun" />
-      <NumberField
-        spec={firearmMassSpec}
-        system={system}
-        value={gunWeight}
-        error={gunLeft ? (s) => fieldError(firearmMassSpec, gunWeight, s, i18n) : undefined}
-        mark={(s) =>
-          changes.firearmMass === undefined
-            ? undefined
-            : t('Changed from the record value {value}.', {
-                value: valueWithUnit(firearmMassSpec.quantity, s, changes.firearmMass),
-              })
-        }
-        action={changeAction(firearmMassSpec, changes.firearmMass, resetKeys, t, i18n)}
-        onBlur={() => setGunLeft(true)}
-        onChange={(value) => {
-          markChanged()
-          setGunLeft(false)
-          setGunWeight(value)
-        }}
-      />
+      {fieldsOf(['throatWear'])}
+      <MoreSection panel={panel}>
+        <NumberField
+          spec={firearmMassSpec}
+          system={system}
+          value={gunWeight}
+          error={gunLeft ? (s) => fieldError(firearmMassSpec, gunWeight, s, i18n) : undefined}
+          mark={(s) =>
+            changes.firearmMass === undefined
+              ? undefined
+              : t('Changed from the record value {value}.', {
+                  value: valueWithUnit(firearmMassSpec.quantity, s, changes.firearmMass),
+                })
+          }
+          action={changeAction(firearmMassSpec, changes.firearmMass, resetKeys, t, i18n)}
+          onBlur={() => setGunLeft(true)}
+          onChange={(value) => {
+            markChanged()
+            setGunLeft(false)
+            setGunWeight(value)
+          }}
+        />
+        <ResetCard panel={panel} />
+      </MoreSection>
     </div>
   )
 }
@@ -1761,7 +1758,7 @@ function CardPicker({ panel }: { panel: InputPanel }) {
 
 /** The values of each card a record gives and the user may change. */
 export const cardKeys: Record<InputPanel, readonly string[]> = {
-  cartridge: [...panelFields.cartridge, 'pmax', 'caseLength'],
+  cartridge: [...panelFields.cartridge, ...cartridgeMoreFields, 'pmax', 'caseLength'],
   bullet: ['bulletMass', ...bulletFields.map((s) => s.key)],
   powder: [...modelFields, ...powderMoreFields, 'bulkDensity'],
   firearm: ['twist', 'firearmMass'],
@@ -1804,17 +1801,8 @@ function ResetCard({ panel }: { panel: InputPanel }) {
   )
 }
 
-/** Rarely needed rows of a card, in its More popover: no accordion moves the layout. */
-function CardMore({ panel }: { panel: InputPanel }) {
-  return (
-    <>
-      <MoreRows panel={panel} />
-      <ResetCard panel={panel} />
-    </>
-  )
-}
-
-function MoreRows({ panel }: { panel: InputPanel }) {
+/** The rows only the Cartridge and the Bullet card hold under More. */
+function MoreRows({ panel }: { panel: 'cartridge' | 'bullet' }) {
   const { specValue, system, allDiameters, setAllDiameters, bullet } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -1838,7 +1826,6 @@ function MoreRows({ panel }: { panel: InputPanel }) {
         )}
       </>
     )
-  if (panel === 'firearm') return <>{fieldsOf(firearmMoreFields)}</>
   return (
     <>
       <BulletValueFields more />
@@ -1914,7 +1901,6 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
     bullet,
     bulletDesign,
     seatingSlots,
-    more,
     follow,
     measured,
     measuredFor,
@@ -1967,7 +1953,7 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
     ],
   )
   const ladderStep = ladderStepOf(ok, stale)
-  // a card moved or left out of a layout drops the seating controls it held, which development reports once settled; the More slots attach only while the Cartridge card's More is open (a hidden Activity detaches refs)
+  // a card moved or left out of a layout drops the seating controls it held, which development reports once settled
   const [missing, setMissing] = useState<string[]>([])
   const [node, setNode] = useState<HTMLDivElement>()
   useEffect(() => {
@@ -1981,13 +1967,14 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
   const gun = firearmList.find((f) => f.id === firearm)?.data
   const lands = landsChoice(gun?.lands, bullet, bulletDesign)
   const shown = cartridge !== undefined || cartridgeDesign !== undefined
-  const moreOpen = more === 'cartridge'
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' || !shown) return
-    const needed = seatingSlotNames.filter((name) => moreOpen || !name.startsWith('more'))
-    const timer = setTimeout(() => setMissing(needed.filter((name) => !seatingSlots[name])), 1000)
+    const timer = setTimeout(
+      () => setMissing(seatingSlotNames.filter((name) => !seatingSlots[name])),
+      1000,
+    )
     return () => clearTimeout(timer)
-  }, [shown, moreOpen, seatingSlots])
+  }, [shown, seatingSlots])
   if (missing.length > 0)
     throw new Error(
       `Seating slot not mounted: ${missing.join(', ')}. Every slot the seating preview fills needs its <SeatingSlot> in a card.`,

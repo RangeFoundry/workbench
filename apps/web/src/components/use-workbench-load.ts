@@ -201,6 +201,7 @@ import { useBulletValues } from './use-bullet-values.ts'
 import { useCommit } from './use-commit.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { useManufacturers } from './use-manufacturers.ts'
+import { revealInMore, setMoreOpen } from './use-more-fields.ts'
 import { usePowderTab } from './use-powder-tab.ts'
 import { useSpecValues } from './use-spec-values.ts'
 import type { LoadNotesState } from './workbench-context.ts'
@@ -210,10 +211,8 @@ import {
   directionOf,
   emptyStep,
   firearmMassSpec,
-  firearmMoreFields,
   ladderSpec,
   maxLadderSteps,
-  modelFields,
   requiredModelKeys,
   type SeatingSlotName,
   seatingSlotNames,
@@ -1320,10 +1319,6 @@ function identityOf(a: {
   }
 }
 
-/** The card whose More popover holds an invalid field, so it opens and focus can reach the field. */
-const moreHolding = (errors: Record<string, unknown>) =>
-  firearmMoreFields.some((k) => errors[k]) ? ('firearm' as const) : undefined
-
 /** The values a run reads, taken once: the fields, the seated bullet and the values the seating preview wrote. */
 type RunValues = { seated: Seated; fields: Fields; previewed: Partial<Record<PreviewKey, number>> }
 
@@ -1816,8 +1811,6 @@ export function useWorkbenchState() {
   )
   /** The result tab that holds the cartridge figure in a low window, while it is shown. */
   const [figureTab, setFigureTab] = useState<HTMLElement | null>(null)
-  /** The card whose More popover is open; the model parameters drawer. */
-  const [more, setMore] = useState<InputPanel>()
   /** The user bullet design that filled the bullet mass; an edit of the mass leaves it. */
   const [bulletDesign, setBulletDesign] = useState<{
     id: string
@@ -2031,8 +2024,6 @@ export function useWorkbenchState() {
       putRecords(changed.map((r) => ({ ...r, saved }))).catch(() => {})
     }
   }, [])
-  /** Phones: the model parameters stand open on request. */
-  const [modelShown, setModelShown] = useState(false)
   /** The defaults the current load started from, and the fields still holding them. */
   const [defaults, setDefaults] = useState<WorkbenchDefaults>(() => parseDefaults(null))
   const [defaulted, setDefaulted] = useState<ReadonlySet<string>>(() => new Set(defaultKeys))
@@ -2615,12 +2606,9 @@ export function useWorkbenchState() {
     return 'error' in plan ? plan.error : undefined
   }
 
-  /** So focus can reach it: an invalid model parameter (on a phone), a gun field under More, a refused typed bulk density in Model parameters when the record has none. */
-  function revealInvalid(errors: Record<string, unknown>, refused: string | undefined) {
-    if (modelFields.some((k) => errors[k]) || refused === 'bulkDensity') setModelShown(true)
-    const holding = moreHolding(errors)
-    if (holding) setMore(holding)
-  }
+  /** Opens each closed More that holds an invalid field, in the click that found it, so the growth is no layout shift and focus can reach the field. */
+  const revealInvalid = () =>
+    flushSync(() => inputs.current?.querySelectorAll('[aria-invalid="true"]').forEach(revealInMore))
 
   /** The message of a powder without burn values, with the two ways on. */
   const burnlessText =
@@ -2678,9 +2666,8 @@ export function useWorkbenchState() {
         workspace.current?.showInputs()
         return
       }
-      const { hasErrors, errors } = form.validate()
+      const { hasErrors } = form.validate()
       const refused = refusedSpec()
-      revealInvalid(errors, refused?.key)
       const ladderInvalid = stepWording()
       setLadderError(ladderInvalid?.(t, i18n))
       // the seating ladder's reasons are about the seating, not about one field: the status line names them too
@@ -2690,6 +2677,7 @@ export function useWorkbenchState() {
       if (invalid) workspace.current?.showInputs()
     })
     if (invalid) {
+      revealInvalid()
       const focus = () =>
         inputs.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       focus()
@@ -2828,8 +2816,14 @@ export function useWorkbenchState() {
 
   /** Focus goes to the input a result note names; a phone shows the Results tab then, so the Load tab opens first. */
   const focusField = useCallback((field: string) => {
-    flushSync(() => workspace.current?.showInputs())
-    inputs.current?.querySelector<HTMLElement>(`[data-field="${field}"]`)?.focus()
+    const target = inputs.current?.querySelector<HTMLElement>(`[data-field="${field}"]`)
+    flushSync(() => {
+      workspace.current?.showInputs()
+      // the model's fields are under the Powder card's More; a field of another card may be under its More
+      if (field === 'model') setMoreOpen('powder', true)
+      else revealInMore(target)
+    })
+    target?.focus()
   }, [])
 
   /** Writes a charge (kg) into the charge field, as typed. */
@@ -2843,8 +2837,8 @@ export function useWorkbenchState() {
   function loadFailed(err: unknown) {
     // engraving values that need each other: the empty one shows the message
     if (err instanceof ValueError) {
-      refuse(err)
-      if ((firearmMoreFields as readonly string[]).includes(err.field)) setMore('firearm')
+      flushSync(() => refuse(err))
+      revealInvalid()
     }
     setOutcome(undefined)
     setStatus({ say: thrownSay(err) })
@@ -4011,8 +4005,6 @@ export function useWorkbenchState() {
     markChanged,
     measured,
     measuredFor,
-    modelShown,
-    more,
     notes,
     chronoSessions,
     onOpenFile,
@@ -4076,8 +4068,6 @@ export function useWorkbenchState() {
     setMeasured,
     typeMeasured,
     setMeasuredFor,
-    setModelShown,
-    setMore,
     seatingSlots,
     slotRefs,
     recordBore,

@@ -8480,9 +8480,17 @@ msgstr "Schulter"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "Schulterdurchmesser bei L1"
 
+# en: "Show all fields"
+msgid "settingsSections.showAllFields"
+msgstr "Alle Felder zeigen"
+
 # en: "Show panels"
 msgid "targetEditor.showPanels"
 msgstr "Bereiche einblenden"
+
+# en: "Shows every input of the load cards; More then has nothing to open."
+msgid "settingsSections.showAllFieldsHelp"
+msgstr "Zeigt jede Eingabe der Karten der Laborierung; Mehr hat dann nichts zu öffnen."
 
 # en: "Sight height above the bore"
 msgid "firearmFields.sightHeight"

@@ -4319,32 +4319,8 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* the Cartridge card's last row "Primer, brass, lots": the record choices that depend on the
-   cartridge, primer and its lot, brass and its lot, case capacity record. Open, they float over the
-   card above the row, so the card keeps its height and the frame its fit */
-.workbench .keeping {
-  position: relative;
-}
-
-.workbench .keeping > summary {
-  display: flex;
-  align-items: center;
-  min-height: var(--field-height);
-  cursor: pointer;
-}
-
-.workbench .keeping[open] > .keeping-fields {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 100%;
-  z-index: 30;
-  padding: var(--space-xs);
-  border: 1px solid var(--line);
-  background: var(--page);
-  box-shadow: var(--mantine-shadow-sm);
-}
-
-/* each record choice, then its lot under it; brass stacks case, capacity and lot as one group */
+/* under the Cartridge card's More, the record choices that depend on the cartridge: each choice,
+   then its lot under it; brass stacks case, capacity and lot as one group */
 .workbench .keeping-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -4409,8 +4385,8 @@ main .library-head.page-panel-head > .page-panel-title {
   white-space: nowrap;
 }
 
-/* .keeping outranks the value boxes' rule of the cards' media blocks */
-.workbench .workspace-inputs .keeping .keeping-fields .mantine-Input-input {
+/* .more-fields outranks the value boxes' rule of the cards' media blocks */
+.workbench .workspace-inputs .more-fields .keeping-fields .mantine-Input-input {
   width: 100%;
   padding-inline: revert-layer;
   border-color: var(--line);
@@ -4707,46 +4683,26 @@ main .library-head.page-panel-head > .page-panel-title {
   clip-path: none;
 }
 
-/* a card's More popover and the model parameters drawer: the card's rows, outside the card */
-.more-fields {
-  display: grid;
-  gap: 0;
-}
-
-.more-fields > *,
-.more-fields .seating-slot :is(.seating-controls, .seating-values) > *,
-.more-fields .seating-more > * {
-  margin: 0;
-  padding: var(--space-2xs) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.more-fields :is(.seating-slot, .seating-slot .seating-controls) {
+/* a card's More: its rows follow the More button as rows of the card, without motion, so opening
+   it is one step that moves only what is below; closed, they stay in the page for the figure */
+.workbench .workspace-inputs .panel-fields > .more-fields {
   display: contents;
 }
 
-.more-fields .mantine-InputWrapper-root {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 9rem;
-  align-items: center;
-  column-gap: var(--space-xs);
+.workbench .workspace-inputs .panel-fields > .more-fields[hidden] {
+  display: none;
 }
 
-.more-fields .mantine-InputWrapper-root > * {
-  grid-column: 2;
+.workbench .workspace-inputs .more-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
-.more-fields .mantine-InputWrapper-root > .mantine-InputWrapper-label {
-  grid-column: 1;
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 400;
-}
-
-.more-fields
-  .mantine-InputWrapper-root
-  > :is(.mantine-InputWrapper-description, .mantine-InputWrapper-error) {
-  grid-column: 1 / -1;
-  order: 1;
+/* an empty slot keeps the row the figure fills once the cartridge record has arrived, so a reload
+   moves no row; shortcut: one row is kept when the figure fills none (no drawing), reserve per
+   state if that gap is seen */
+.workbench .workspace-inputs .panel-fields > .seating-slot:empty {
+  display: block;
+  min-height: var(--row-height);
 }
 
 .more-fields .seating-more {
@@ -4772,12 +4728,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .workbench .model-row {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
   font-size: var(--mantine-font-size-sm);
-}
-
-.workbench .model-row > :nth-child(2) {
-  margin-left: auto;
 }
 
 /* the picker names the bullet already */
@@ -5834,7 +5785,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root,
   .workbench .seating-slot .mantine-InputWrapper-root,
-  .workbench .workspace-inputs :is(.record-row, .model-row, .seating-row) {
+  .workbench .workspace-inputs :is(.record-row, .seating-row) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--field-column, 9rem);
     align-items: center;
@@ -5867,11 +5818,6 @@ main .library-head.page-panel-head > .page-panel-title {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  .workbench .workspace-inputs .model-row > :nth-child(2) {
-    width: 100%;
-    margin: 0;
   }
 
   /* the typed value: right aligned in a filled box that stops at the unit, a frame on hover,
@@ -5982,7 +5928,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root,
   .workbench .seating-slot .mantine-InputWrapper-root,
-  .workbench .workspace-inputs :is(.record-row, .seating-row, .model-row) {
+  .workbench .workspace-inputs :is(.record-row, .seating-row) {
     display: grid;
     grid-template-columns: minmax(var(--label-min), 1fr) var(--value-col) var(--unit-col);
     align-items: center;
@@ -6174,15 +6120,6 @@ main .library-head.page-panel-head > .page-panel-title {
     min-height: 1.5rem;
     padding: 0 var(--space-sm);
   }
-
-  /* the value's column, and the unit's as well for a longer label (German "Anzeigen" with text spacing) */
-  .workbench .workspace-inputs .model-row > button:nth-child(2) {
-    grid-column: 2 / -1;
-    justify-self: start;
-    width: auto;
-    min-width: var(--value-col);
-    height: var(--field-height);
-  }
 }
 
 /* wider cards keep a wider box */
@@ -6278,10 +6215,6 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .workspace-inputs .seating-slider {
     min-height: 2.75rem;
     padding: 0 var(--space-sm-md);
-  }
-
-  .workbench .workspace-inputs .model-row {
-    display: flex;
   }
 }
 
