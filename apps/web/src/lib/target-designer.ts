@@ -211,6 +211,42 @@ export function fromFile(data: TargetFaceDesign, name: string, system: UnitSyste
   }
 }
 
+/** The most rings, and the most events, a design holds (`targetFaceDesign`). */
+const designMax = 40
+
+/** The file data of catalogue face `f`, in mm; none for a face a design cannot hold: square or stadium rings, several bulls, more than 40 rings or events. */
+export function faceDesign(f: TargetFace): TargetFaceDesign | undefined {
+  if (
+    f.rings.some((r) => (r.shape ?? 'circle') !== 'circle') ||
+    (f.bulls?.length ?? 0) > 1 ||
+    f.rings.length > designMax ||
+    f.events.length > designMax
+  )
+    return
+  return {
+    rings: f.rings.map((r) => ({
+      value: r.value,
+      diameter: r.diameter.value,
+      height: r.height?.value,
+      fill: r.fill,
+      line: r.line,
+    })),
+    innerTen: f.innerTen && {
+      diameter: f.innerTen.diameter.value,
+      height: f.innerTen.height?.value,
+      rule: f.innerTen.rule,
+    },
+    blackDiameter: f.blackDiameter.value,
+    blackHeight: f.blackHeight?.value,
+    decimal: f.decimal,
+    events: f.events.map((e) => ({
+      name: e.name,
+      distance: e.distance.value,
+      gauge: e.gauge?.value,
+    })),
+  }
+}
+
 /** A reason the draft is no face: the field it belongs to, else it is about the face as a whole. */
 export interface Problem {
   key?: string | undefined

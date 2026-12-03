@@ -9,16 +9,21 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core'
+import type { Powder } from '@rangefoundry/schema'
 import { FlaskConical, Plus, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
+import { fetchRecord } from '../lib/api-fetch.ts'
+import type { PowderSummary } from '../lib/api-types.ts'
 import { fieldError } from '../lib/field-error.ts'
 import { specText } from '../lib/field-spec.ts'
 import { historyOf } from '../lib/history.ts'
+import { productLabel } from '../lib/manufacturers.ts'
 import { newId } from '../lib/new-id.ts'
 import {
   type Action,
+  catalogueData,
   checkDesign,
   type Design,
   fieldAt,
@@ -50,10 +55,12 @@ import { FieldTable } from './field-table.tsx'
 import { FileMenu, type FileMenuHandle } from './file-menu.tsx'
 import { PageBar } from './page-bar.tsx'
 import { PropertyGrid } from './property-grid.tsx'
+import { RecordSearch } from './record-search.tsx'
 import { useShortcuts } from './shortcuts.tsx'
 import { EmptyNote, ErrorNote, Message } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
 import { useKeptDraft } from './use-kept-draft.ts'
+import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { recordLoadingText, useRecordLink } from './use-record-link.ts'
 import { Workspace } from './workspace.tsx'
 
@@ -61,6 +68,11 @@ loadEnglish(englishMessages)
 
 /** The key of the empty draft: nothing to keep before the first edit. */
 const blankKey = namedKey(fileData(newDesign()), '')
+
+const startFailedText = /*i18n*/ {
+  id: 'powderDesigner.recordNotLoaded',
+  message: 'The powder could not be loaded. The designer still works.',
+}
 
 const provenanceText: Record<(typeof provenanceKinds)[number], MessageDescriptor> = {
   measured: /*i18n*/ { id: 'powderDesigner.measured', message: 'Measured' },
@@ -257,14 +269,41 @@ export function PowderDesigner() {
   const saved = edited ? userRef(recordId) : undefined
   const tuneHref = saved ? tunePowderHref(saved) : '/powders/tune'
 
+  const names = useManufacturerNames()
+  // the catalogue powder last picked to start from, until its record arrives
+  const startedId = useRef<string>(undefined)
+
   const toolbar = (a: { type: string }) => {
     if (a.type === 'new') {
+      startedId.current = undefined
       flush()
       setRecordId(newId())
       stored.current = { key: blankKey, written: false }
     }
     dispatch(a as Action)
   }
+
+  /** A new browser record from catalogue powder `id`, kept from its first edit, as New starts one. */
+  const startFrom = async (id: string) => {
+    startedId.current = id
+    const record = await fetchRecord<Powder>('powders', id).catch(() => undefined)
+    // a later pick answered first wins
+    if (startedId.current !== id) return
+    if (!record) {
+      setLinkFailure(startFailedText)
+      return
+    }
+    setLinkFailure(undefined)
+    const next = fromFile(catalogueData(record), record.name, system)
+    flush()
+    setRecordId(newId())
+    stored.current = { key: namedKey(fileData(next), next.name), written: false }
+    dispatch({ type: 'start', design: next })
+  }
+  const startLabel = i18n._({
+    id: 'powderDesigner.startFromRecord',
+    message: 'Start from a record',
+  })
 
   const shown = (k: string) => (edited ? keyed.get(k) : undefined)
 
@@ -569,6 +608,23 @@ export function PowderDesigner() {
       {linkFailure && <ErrorNote>{i18n._(linkFailure)}</ErrorNote>}
       <PropertyGrid
         title={i18n._({ id: 'powderDesigner.parameters', message: 'Parameters' })}
+        head={
+          // pinned at the top of the Parameters while the fields scroll (globals.css)
+          <div className="designer-start">
+            <RecordSearch<PowderSummary>
+              kind="powders"
+              label={startLabel}
+              chosen={startLabel}
+              describe={(p) => productLabel(p, names)}
+              onSelect={(p) => void startFrom(p.id)}
+              noneText={i18n._({ id: 'powderDesigner.noPowderFound', message: 'No powder found' })}
+              unreachableText={i18n._({
+                id: 'powderDesigner.databaseUnreachableDesignerStill',
+                message: 'The database is unreachable. The designer still works.',
+              })}
+            />
+          </div>
+        }
         sections={sections}
         message={edited ? general[0] : undefined}
       />
@@ -614,6 +670,7 @@ export function PowderDesigner() {
               keptFailure={keptFailure}
               onOpen={(opened, openedName, record) => {
                 // the file menu stored the opened record already: an older draft of the same id must not overwrite it
+                startedId.current = undefined
                 if (record.id === recordId) drop()
                 else flush()
                 setRecordId(record.id)

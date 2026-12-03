@@ -6144,6 +6144,10 @@ msgstr "Keine Seite angegeben"
 msgid "bulletPhoto.noPhoto"
 msgstr "Es ist kein Foto geladen."
 
+# en: "No powder found"
+msgid "powderDesigner.noPowderFound"
+msgstr "Kein Treibladungspulver gefunden"
+
 # en: "No powder in the overlay."
 msgid "burnRateCompare.empty"
 msgstr "Kein Treibladungspulver in der Überlagerung."
@@ -6187,6 +6191,10 @@ msgstr "Keine gespeicherte Laborierung verwendet dieses Treibladungspulver."
 # en: "No scale yet."
 msgid "bulletPhoto.noScale"
 msgstr "Noch kein Maßstab."
+
+# en: "No target face found"
+msgid "targetDesigner.noFaceFound"
+msgstr "Keine Scheibe gefunden"
 
 # en: "No target fits the rings found (dashed): choose a target, type the black diameter or set the scale."
 msgid "holeDetection.noTargetFitsRings"
@@ -8756,6 +8764,14 @@ msgstr "Von einem Datensatz ausgehen"
 msgid "cartridgeDesigner.startFromRecord"
 msgstr "Von einem Datensatz ausgehen"
 
+# en: "Start from a record"
+msgid "powderDesigner.startFromRecord"
+msgstr "Von einem Datensatz ausgehen"
+
+# en: "Start from a record"
+msgid "targetDesigner.startFromRecord"
+msgstr "Von einem Datensatz ausgehen"
+
 # en: "Start pressure"
 msgid "interiorInput.startPressure"
 msgstr "Startdruck"
@@ -9262,6 +9278,18 @@ msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 msgid "cartridgeDesigner.databaseUnreachableDesignerStill"
 msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 
+# en: "The database is unreachable. The designer still works."
+msgid "powderDesigner.databaseUnreachableDesignerStill"
+msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
+
+# en: "The database is unreachable. The designer still works."
+msgid "targetDesigner.databaseUnreachableDesignerStill"
+msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
+
+# en: "The designer cannot hold this face: it has square or stadium rings, several aiming points, or more than 40 rings or events."
+msgid "targetDesigner.faceNotHeld"
+msgstr "Der Editor kann diese Scheibe nicht aufnehmen: Sie hat quadratische Ringe oder Ringe in Stadionform, mehrere Spiegel oder mehr als 40 Ringe oder Wettbewerbe."
+
 # en: "The diameter and overall length entered give scales {percent, decimal} % apart. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera. The scale used is their weighted mean; the difference adds to its uncertainty."
 msgid "bulletPhoto.scalesApart"
 msgstr "Eingegebener Durchmesser und eingegebene Gesamtlänge ergeben Maßstäbe, die {percent, decimal} % auseinanderliegen. Prüfen Sie Maßstabspunkte, Freistellung und ob das Geschoss flach und rechtwinklig zur Kamera liegt. Verwendet wird ihr gewichtetes Mittel; die Differenz geht in seine Unsicherheit ein."
@@ -9426,6 +9454,10 @@ msgstr "Das Foto weicht bei {values} um mehr als seine Unsicherheit vom gewählt
 msgid "bulletPhoto.oneGrey"
 msgstr "Das Foto hat nur einen Grauton."
 
+# en: "The powder could not be loaded. The designer still works."
+msgid "powderDesigner.recordNotLoaded"
+msgstr "Das Treibladungspulver konnte nicht geladen werden. Der Editor funktioniert weiterhin."
+
 # en: "The powder record was not found."
 msgid "powderCompare.noRecord"
 msgstr "Der Datensatz des Treibladungspulvers wurde nicht gefunden."
@@ -9529,6 +9561,10 @@ msgstr "Die Schussreihen liegen bei zwei oder mehr Treibladungspulvertemperature
 # en: "The strings cannot separate start pressure and chamber volume from the burn coefficient, so only the burn coefficient is fitted and the others keep their start values. Add a measured pressure to fit more."
 msgid "powderTune.heldBurnCoefficient"
 msgstr "Die Schussreihen können Startdruck und Volumen des Patronenlagers nicht vom Abbrandkoeffizienten trennen, daher wird nur der Abbrandkoeffizient angepasst und die anderen behalten ihre Startwerte. Fügen Sie einen gemessenen Gasdruck hinzu, um mehr anzupassen."
+
+# en: "The target face could not be loaded. The designer still works."
+msgid "targetDesigner.recordNotLoaded"
+msgstr "Die Scheibe konnte nicht geladen werden. Der Editor funktioniert weiterhin."
 
 # en: "The target is photographed at a slant of about {n} degrees."
 msgid "photoQuality.tilt"
