@@ -4709,20 +4709,18 @@ main .library-head.page-panel-head > .page-panel-title {
   transform: rotate(180deg);
 }
 
-/* with a cartridge chosen, the figure fills the Cartridge and Gun slots with one row each and the
-   record choices under the Cartridge More: their room is kept from the first render, so a reload
-   moves no row (between 48em and 62em the row is one cell of a row its neighbours set);
-   shortcut: a cartridge without a drawing keeps the empty room, and below 390px the capacity label
-   wraps to a third line that moves the rows below by 3.5px; reserve per state or width if either is seen */
+/* with a cartridge chosen, an empty figure slot keeps the room of the row the figure fills, so a reload moves no row */
 .workbench
   .workspace-inputs:has(.panel[data-panel="cartridge"] > .panel-head[data-chosen])
   .panel
   > .panel-fields
   > .seating-slot:empty {
+  /* shortcut: a cartridge without a drawing keeps the empty room; reserve per state if that is seen */
   display: block;
   grid-column: auto;
 }
 
+/* between 48em and 62em the slot is one cell of a row its neighbours set, so only one column needs a height */
 @media screen and (width < 48em), screen and (width >= 62em) {
   .workbench
     .workspace-inputs:has(.panel[data-panel="cartridge"] > .panel-head[data-chosen])
@@ -4758,17 +4756,18 @@ main .library-head.page-panel-head > .page-panel-title {
 
 @media screen and (width < 48em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
+    /* shortcut: below 390px the capacity label wraps to a third line and moves the rows below by 3.5px; reserve per width if that is seen */
     min-height: 8.625rem;
   }
 }
 
-/* the primer search shows once the cartridge record or the primer list has loaded: its room is kept,
-   the box and below 75em its empty status line; shortcut: if both fail the empty room stays */
+/* the primer search shows once the cartridge record or the primer list has loaded, so its box and empty status line keep their room */
 .workbench
   .workspace-inputs
   .panel-head[data-chosen]
   ~ .panel-fields
   .keeping-fields:not(:has(> .search))::before {
+  /* shortcut: if both fail to load the empty room stays; check the failure if that is seen */
   content: "";
   min-height: calc(var(--field-height) + var(--space-2xs));
 }

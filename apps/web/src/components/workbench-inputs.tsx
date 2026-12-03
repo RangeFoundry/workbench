@@ -1800,14 +1800,14 @@ function MoreRows({ panel }: { panel: 'cartridge' | 'bullet' }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const l6 = specValue('cartridge', 'L6')
-  // while the cartridge record loads, the row keeps its room without a value, so a reload moves no row;
-  // shortcut: a record that fails to load keeps the empty row, check the failure if that is seen
+  // while the cartridge record loads, the L6 row keeps its room without a value, so a reload moves no row
   const recordLoading = cartridge !== undefined && groove?.id !== cartridge.id
   if (panel === 'cartridge')
     return (
       <>
         {recordRow(
           t('COAL, CIP maximum L6'),
+          // shortcut: a record that fails to load keeps the empty row; check the failure if that is seen
           l6 === undefined ? (recordLoading ? '' : undefined) : lengthCell(system, l6),
           system.length.symbol,
         )}
