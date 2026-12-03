@@ -159,7 +159,7 @@ function elasticityOf(used: readonly Used[]) {
   return {
     velocity: quantityElasticity(list, (o) => [o.prediction.velocity, o.row.velocity]),
     pressure: quantityElasticity(list, (o) =>
-      o.row.pressure !== undefined && o.row.pressure > 0 && o.prediction.pressure > 0
+      o.row.pressure !== undefined && o.prediction.pressure > 0
         ? [o.prediction.pressure, o.row.pressure]
         : undefined,
     ),
