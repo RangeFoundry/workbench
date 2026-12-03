@@ -1,7 +1,6 @@
 /** A burn coefficient (and on request a temperature factor) per powder, a velocity offset per rifle and a burn offset per lot, fitted to many sessions at once with prediction intervals that hold a model-error term (`apps/docs/docs/models/interior-powder-fit.md`, "Pooled fit over rifles, powders and lots"); velocities and, where a point carries one, peak pressures; SI in and out. */
 
 import {
-  checkLogFitLimits,
   chiSquareQuantile,
   type LogFitResult,
   logLeastSquares,
@@ -9,7 +8,7 @@ import {
 } from '@rangefoundry/statistics'
 import { InputError, need } from '../issue.ts'
 import { positive, type Settings } from '../settings.ts'
-import { type LadderPoint, PowderFitError, type PowderPrior } from './fit.ts'
+import { checkSolverOptions, type LadderPoint, PowderFitError, type PowderPrior } from './fit.ts'
 import { type InteriorLoad, type InteriorOptions, interior } from './model.ts'
 
 /** One chronograph session of a pooled fit: a ladder of one powder lot fired from one rifle. */
@@ -55,6 +54,8 @@ export interface PooledFitOptions {
   maxIterations?: number | undefined
   /** Largest condition number of the column-scaled Jacobian; default 1e3. */
   maxCondition?: number | undefined
+  /** In sigmas of the data rows, velocities and pressures: residuals beyond it count linearly; none by default (quadratic loss); the priors and the rifle and lot factors stay quadratic. */
+  huberThreshold?: number | undefined
   /** Integration settings of every `interior` run; default `interiorDefaults`. */
   options?: Settings<InteriorOptions> | undefined
   /** The model every run of the fit calls, default the core `interior`; `predictPooled` and `calibratePooled` run the core model. */
@@ -216,9 +217,15 @@ const at = (theta: readonly number[], k: number) => (k < 0 ? 0 : nth(theta, k))
 function checkPooled(
   sessions: readonly PooledSession[],
   requested: readonly PooledRequest[],
-  limits: { rifleSigma: number; lotSigma: number; maxIterations: number; maxCondition: number },
+  limits: {
+    rifleSigma: number
+    lotSigma: number
+    maxIterations: number
+    maxCondition: number
+    huberThreshold: number | undefined
+  },
 ) {
-  const { rifleSigma, lotSigma, maxIterations, maxCondition } = limits
+  const { rifleSigma, lotSigma, maxIterations, maxCondition, huberThreshold } = limits
   need(sessions.length > 0, { code: 'noSession', params: {} })
   const names: readonly string[] = requested
   if (names.includes('exponent') || names.includes('form')) throw new PowderFitError('unresolved')
@@ -229,7 +236,7 @@ function checkPooled(
     { code: 'pooledFitParametersInvalid', params: {} },
   )
   need(rifleSigma > 0 && lotSigma > 0, { code: 'rifleOrLotSigmaNotPositive', params: {} })
-  checkLogFitLimits(maxIterations, maxCondition)
+  checkSolverOptions(maxIterations, maxCondition, huberThreshold)
   checkSessions(sessions)
 }
 
@@ -472,7 +479,7 @@ function pooledMoves(problem: PooledProblem, j: number, run: number): boolean {
 /** The least-squares fit of the velocities, the pressures and the prior pseudo-rows. */
 function solvePooled(
   problem: PooledProblem,
-  limits: { maxIterations: number; maxCondition: number },
+  limits: { maxIterations: number; maxCondition: number; huberThreshold: number | undefined },
 ): LogFitResult {
   const { parameters, rows, priorRows } = problem
   const zero = parameters.map(() => 0)
@@ -489,6 +496,9 @@ function solvePooled(
     predict: (theta, _current, run) => predictPooledRows(problem, theta, run),
     runs: [...rows, ...priorRows].map(() => 1),
     moves: (j, run) => pooledMoves(problem, j, run),
+    ...(limits.huberThreshold === undefined
+      ? {}
+      : { huber: { threshold: limits.huberThreshold, count: rows.length } }),
     maxIterations: limits.maxIterations,
     maxCondition: limits.maxCondition,
     fail: (reason, _theta, extra = {}) => {
@@ -607,8 +617,15 @@ export function fitPowderPooled(
     lotSigma = pooledDefaults.lotSigma,
     maxIterations = 30,
     maxCondition = 1e3,
+    huberThreshold,
   } = options
-  checkPooled(sessions, requested, { rifleSigma, lotSigma, maxIterations, maxCondition })
+  checkPooled(sessions, requested, {
+    rifleSigma,
+    lotSigma,
+    maxIterations,
+    maxCondition,
+    huberThreshold,
+  })
   const { parameters, held } = pooledParameters(sessions, requested, priors)
   const problem = pooledProblem(
     sessions,
@@ -616,7 +633,7 @@ export function fitPowderPooled(
     priorRowsOf(parameters, priors, rifleSigma, lotSigma),
     options,
   )
-  const fit = solvePooled(problem, { maxIterations, maxCondition })
+  const fit = solvePooled(problem, { maxIterations, maxCondition, huberThreshold })
   return pooledFitResult(problem, fit, { held, rifleSigma, lotSigma })
 }
 

@@ -998,6 +998,7 @@ export function planTruingStrings(input: TruingPlanInput, options?: RangeStringO
 
 // @public
 export interface PooledFitOptions {
+    huberThreshold?: number | undefined;
     interior?: typeof interior | undefined;
     lotSigma?: number | undefined;
     maxCondition?: number | undefined;
