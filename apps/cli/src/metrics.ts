@@ -104,6 +104,70 @@ export const widthByBarrel =
 /** The half width for every row, or per row: that of its class, in a cross-validation that of its class in its fold. */
 export type HalfWidth = number | null | ((o: Outcome) => number | null)
 
+/** Least-squares slope of `y` on `x`; the `x` values hold at least two distinct values. */
+function slopeOf(points: readonly (readonly [number, number])[]) {
+  const mean = (i: 0 | 1) => points.reduce((sum, p) => sum + p[i], 0) / points.length
+  const [mx, my] = [mean(0), mean(1)]
+  let sxy = 0
+  let sxx = 0
+  for (const [x, y] of points) {
+    sxy += (x - mx) * (y - my)
+    sxx += (x - mx) ** 2
+  }
+  return sxy / sxx
+}
+
+/** One quantity of {@link elasticityOf} for the rows of each group: model and printed value of a row, both above 0. */
+function quantityElasticity(
+  groups: readonly Used[][],
+  values: (o: Used) => readonly [model: number, printed: number] | undefined,
+) {
+  const model: number[] = []
+  const printed: number[] = []
+  for (const rows of groups) {
+    const points = rows.flatMap((o) => {
+      const v = values(o)
+      return v
+        ? [{ x: Math.log(o.row.charge), model: Math.log(v[0]), printed: Math.log(v[1]) }]
+        : []
+    })
+    if (new Set(points.map((p) => p.x)).size < 3) continue
+    model.push(slopeOf(points.map((p) => [p.x, p.model])))
+    printed.push(slopeOf(points.map((p) => [p.x, p.printed])))
+  }
+  if (model.length === 0) return null
+  const m = percentileOf(model, 0.5)
+  const p = percentileOf(printed, 0.5)
+  return { model: m, printed: p, ratio: p > 0 ? m / p : null, groups: model.length }
+}
+
+/** The charge elasticity of `used`: per group of one cartridge, bullet (of a stand-in also its printed text), powder and table (`unstated` without one) with at least three distinct charges, the slope of ln value on ln charge of the model and of the printed values, and the median over the groups. */
+function elasticityOf(used: readonly Used[]) {
+  const groups = new Map<string, Used[]>()
+  for (const o of used) {
+    const key = JSON.stringify([
+      o.row.cartridge,
+      o.row.bullet,
+      // a stand-in id names only the mass, so two printed bullets of one mass would share a ladder
+      o.row.bulletMass === undefined ? null : o.row.printedBullet,
+      o.row.powder,
+      o.row.table ?? 'unstated',
+    ])
+    const list = groups.get(key) ?? []
+    list.push(o)
+    groups.set(key, list)
+  }
+  const list = [...groups.values()]
+  return {
+    velocity: quantityElasticity(list, (o) => [o.prediction.velocity, o.row.velocity]),
+    pressure: quantityElasticity(list, (o) =>
+      o.row.pressure !== undefined && o.prediction.pressure > 0
+        ? [o.prediction.pressure, o.row.pressure]
+        : undefined,
+    ),
+  }
+}
+
 /** The metrics of a group of rows; `halfWidth` is the interval of {@link halfWidthOf}, coverage null when a used row has none. */
 export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metrics {
   const used = items.filter(isUsed)
@@ -141,6 +205,7 @@ export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metr
       used.length === 0 || used.some((o) => widthOf(o) === null)
         ? null
         : { coverage: covered.length / used.length },
+    elasticity: elasticityOf(used),
   }
 }
 
