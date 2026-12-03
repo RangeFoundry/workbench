@@ -92,7 +92,7 @@ const metrics = z.object({
     .meta({ id: 'chargeElasticity' })
     .optional()
     .describe(
-      'The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet, powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.',
+      'The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.',
     ),
 })
 

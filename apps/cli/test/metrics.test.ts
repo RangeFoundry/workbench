@@ -52,6 +52,15 @@ const onLadder = (
   },
 })
 
+/** A row of {@link onLadder} on table `t1` whose bullet is a stand-in of 10 g printed as `printedBullet`. */
+const standIn = (printedBullet: string, charge: number): Outcome => {
+  const o = onLadder('t1', charge, [0.5, 0.4])
+  return {
+    ...o,
+    row: { ...o.row, bullet: 'stand-in-c-10000mg', bulletMass: 10, printedBullet },
+  }
+}
+
 describe('the charge elasticity of metricsOf', () => {
   it('takes the median slope over the groups of one table with three charges', () => {
     const p = { printed: 2, model: 1.5 }
@@ -90,6 +99,11 @@ describe('the charge elasticity of metricsOf', () => {
       velocity: null,
       pressure: null,
     })
+  })
+
+  it('keeps two printed stand-in bullets of one mass in separate ladders', () => {
+    const rows = [standIn('A SP', 1), standIn('A SP', 2), standIn('B FMJ', 3), standIn('B FMJ', 4)]
+    expect(metricsOf(rows, null).elasticity).toEqual({ velocity: null, pressure: null })
   })
 })
 

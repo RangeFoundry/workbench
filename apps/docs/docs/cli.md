@@ -53,7 +53,7 @@ One CSV file, or a folder of `.csv` files read in name order, with a header line
 | `pressure_basis`                        | The basis the pressure was measured on (`transducer`, `case-contact`, ...); pressure errors are grouped by it, `unstated` without one | no       |
 | `muzzle_distance_m`                     | Distance of the measuring point from the muzzle, m; the velocity is corrected to the muzzle ([below](#muzzle-distance))               | no       |
 | `bearing_mm`, `session`, `rifle`, `lot` | `session`, `rifle` and `lot` group the rows into sessions of the [fit](#fit); `bearing_mm` is carried, unused                         | no       |
-| `table`                                 | A free label of the source table: carried, part of a result only as a factor key of `--pressure-factor table` or `table-cartridge`    | no       |
+| `table`                                 | A free label of the source table: carried; keys `--pressure-factor table` and `table-cartridge` and the charge elasticity ladders     | no       |
 
 A problem in the file is reported as file, line and column with a reason, never with the value, and the exit code is 65. Fields may be double-quoted. A number is a plain decimal or exponent form (`0.5`, `2.5e1`); `0x1F` and `0b11` are not numbers.
 
@@ -93,7 +93,7 @@ A pressure is compared only with pressures of its own basis: `pressureByBasis` o
 
 ### Charge elasticity
 
-`elasticity` of each group tells whether the model follows a charge ladder. Its rows fall into ladders: the used rows of one cartridge, bullet, powder and `table` label (the source table, the file of a published load; `unstated` for a row without one, as `--pressure-factor table` keys it). A ladder with at least three distinct charges counts. Per ladder, the least-squares slope of $\ln v$ on $\ln m_\text{charge}$ is taken twice over the same rows, for the model velocity and for the printed one; `pressure` does the same over the rows that print a peak pressure in bar and whose model peak is above 0, with three distinct charges among them. Each quantity holds `model` and `printed`, the median slope over the ladders, `ratio`, `model` over `printed` (null when `printed` is not above 0), and `groups`, the ladders counted; it is null without a ladder. The table prints the line `charge elasticity` for all rows. A baseline saved before it has no `elasticity`, and `compare` reports no change of it.
+`elasticity` of each group tells whether the model follows a charge ladder. Its rows fall into ladders: the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (the source table, the file of a published load; `unstated` for a row without one, as `--pressure-factor table` keys it). A ladder with at least three distinct charges counts. Per ladder, the least-squares slope of $\ln v$ on $\ln m_\text{charge}$ is taken twice over the same rows, for the model velocity and for the printed one; `pressure` does the same over the rows that print a peak pressure in bar and whose model peak is above 0, with three distinct charges among them. Each quantity holds `model` and `printed`, the median slope over the ladders, `ratio`, `model` over `printed` (null when `printed` is not above 0), and `groups`, the ladders counted; it is null without a ladder. The table prints the line `charge elasticity` for all rows. A baseline saved before it has no `elasticity`, and `compare` reports no change of it.
 
 ### Muzzle distance
 

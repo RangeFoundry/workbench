@@ -141,13 +141,15 @@ function quantityElasticity(
   return { model: m, printed: p, ratio: p > 0 ? m / p : null, groups: model.length }
 }
 
-/** The charge elasticity of `used`: per group of one cartridge, bullet, powder and table (`unstated` without one) with at least three distinct charges, the slope of ln value on ln charge of the model and of the printed values, and the median over the groups. */
+/** The charge elasticity of `used`: per group of one cartridge, bullet (of a stand-in also its printed text), powder and table (`unstated` without one) with at least three distinct charges, the slope of ln value on ln charge of the model and of the printed values, and the median over the groups. */
 function elasticityOf(used: readonly Used[]) {
   const groups = new Map<string, Used[]>()
   for (const o of used) {
     const key = JSON.stringify([
       o.row.cartridge,
       o.row.bullet,
+      // a stand-in id names only the mass, so two printed bullets of one mass would share a ladder
+      o.row.bulletMass === undefined ? null : o.row.printedBullet,
       o.row.powder,
       o.row.table ?? 'unstated',
     ])
