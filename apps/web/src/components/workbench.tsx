@@ -1214,7 +1214,7 @@ export function Workbench() {
     const used = startCardUsed.current
     startCardUsed.current = false
     if (used && document.activeElement === document.body)
-      focusIfLost('.panel[data-next] :is(input, button)', '.panel :is(input, button)')
+      focusIfLost(':is(.picks, .panel)[data-next] :is(input, button)', '.picks :is(input, button)')
   }, [fresh])
 
   const ok = outcome?.kind === 'ok' ? outcome : undefined

@@ -400,6 +400,7 @@ export function NumberField({
   placeholder,
   muted,
   unit = 'switch',
+  beside,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -429,6 +430,8 @@ export function NumberField({
   muted?: boolean
   /** `switch` for this field only, `none` where a column header names it (the designers follow the Settings preset); the label keeps it for screen readers. */
   unit?: 'switch' | 'text' | 'none' | undefined
+  /** A control in the field's row before the input, as a choice the value depends on. */
+  beside?: ReactNode
 }) {
   const value = given ?? noValue
   // the language shown: the field writes its decimal mark and reads text in it
@@ -499,6 +502,14 @@ export function NumberField({
       onPick: (id) => setPick(pickUnit(spec.quantity, system, id)),
     }),
     ...errorProps(muted, hiddenError),
+    ...(beside !== undefined && {
+      inputContainer: (input: ReactNode) => (
+        <>
+          {beside}
+          {input}
+        </>
+      ),
+    }),
   }
   const change = (raw: string, typed: boolean) => {
     const v = typed

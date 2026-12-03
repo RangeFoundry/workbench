@@ -376,10 +376,9 @@ type PreviewProps = {
   slots?: {
     cartridge: HTMLElement | null
     gun: HTMLElement | null
-    /** The brass and capacity record choices (`choices`), the notes (`more`) and further values (`moreValues`, a `dl`). */
+    /** The brass and capacity record choices (`choices`); the drawing's values, further seating values and notes (`values`). */
     choices?: HTMLElement | null
-    more?: HTMLElement | null
-    moreValues?: HTMLElement | null
+    values?: HTMLElement | null
   }
   /** Combined: both outlines, no dimensions; Cartridge or Chamber: that side's dimensioned record figure. */
   view?: 'cartridge' | 'chamber' | 'combined' | undefined
@@ -2119,8 +2118,8 @@ function SeatingFigure({ m, spec, chamber }: { m: Model; spec: Spec; chamber: Ch
           )}
         </p>
       )}
-      {/* the workbench card's drawing fills it: the fill and the table go to the Cartridge card's More */}
-      {drawnSeating && put(m.slots, <FigureValues m={m} seating={drawnSeating} />, m.slots?.more)}
+      {/* with slots the drawing fills its card: the workbench shows the values under it (`FigureMore`) */}
+      {drawnSeating && !m.slots && <FigureValues m={m} seating={drawnSeating} />}
       {!shape && view === 'combined' && !designer && (
         <p>{t('Choose a bullet with a length to seat it.')}</p>
       )}
@@ -2128,8 +2127,8 @@ function SeatingFigure({ m, spec, chamber }: { m: Model; spec: Spec; chamber: Ch
   )
 }
 
-/** The powder fill's legend and the values the figure draws as a table, from the model and fill the drawing reads. */
-function FigureValues({ m, seating }: { m: Model; seating: Seating }) {
+/** The powder fill's legend and the values the figure draws as a table, from the model and fill the drawing reads; `open`: the table without its own disclosure. */
+function FigureValues({ m, seating, open }: { m: Model; seating: Seating; open?: boolean }) {
   const { t } = useTranslation()
   const { fill } = m
   const rows = seatingValueRows(
@@ -2150,35 +2149,59 @@ function FigureValues({ m, seating }: { m: Model; seating: Seating }) {
         )}
     </span>
   )
+  const table = (
+    <PanelTable
+      label={t('Values of the drawing')}
+      className="figure-values-table"
+      caption={t('Values of the drawing (simulation inputs, not load data)')}
+      columns={[t('Name'), t('Value'), t('Unit')]}
+    >
+      {rows.map((r) => (
+        <tr key={`${r.name} ${r.value}`}>
+          <th scope="row">{r.name}</th>
+          <td className="num">{r.value}</td>
+          <td>{r.unit}</td>
+        </tr>
+      ))}
+    </PanelTable>
+  )
   return (
     <div className="figure-values">
-      {fill && (
-        <p className="seating-legend">
-          {legend(fill)}
-          {/* the longer text of a compressed charge holds its room: a charge change moves no row */}
-          {'level' in fill && !fill.compressed && (
-            <span aria-hidden>{legend({ ...fill, compressed: true })}</span>
-          )}
-        </p>
+      {fill && <p className="seating-legend">{legend(fill)}</p>}
+      {open ? (
+        table
+      ) : (
+        <details>
+          <summary>{t('Values of the drawing')}</summary>
+          {table}
+        </details>
       )}
-      <details>
-        <summary>{t('Values of the drawing')}</summary>
-        <PanelTable
-          label={t('Values of the drawing')}
-          className="figure-values-table"
-          caption={t('Values of the drawing (simulation inputs, not load data)')}
-          columns={[t('Name'), t('Value'), t('Unit')]}
-        >
-          {rows.map((r) => (
-            <tr key={`${r.name} ${r.value}`}>
-              <th scope="row">{r.name}</th>
-              <td className="num">{r.value}</td>
-              <td>{r.unit}</td>
-            </tr>
-          ))}
-        </PanelTable>
-      </details>
     </div>
+  )
+}
+
+/** Under the workbench's drawing, closed: the drawing's values, the further seating values and the notes beside them. */
+function FigureMore({ m, seating, chamber }: RowsProps) {
+  const { t } = useTranslation()
+  const rows = { m, seating, chamber }
+  return (
+    <details>
+      <summary>{t('Values of the drawing')}</summary>
+      {m.view !== 'chamber' && m.figureSeating && (
+        <FigureValues m={m} seating={m.figureSeating} open />
+      )}
+      <dl className="seating-more">
+        <CaseVolumeRow {...rows} />
+        <TravelRow {...rows} />
+        <LeadeRow {...rows} />
+        <JumpRow {...rows} />
+      </dl>
+      <SeatingNotes
+        seating={seating}
+        landsOther={m.p.landsOther}
+        freebore={m.p.freebore !== undefined}
+      />
+    </details>
   )
 }
 
@@ -2390,7 +2413,8 @@ function SeatingValues({ m, seating, chamber }: RowsProps) {
   const { t } = useTranslation()
   const { card, mode, slots, design, contact } = m
   const rows = { m, seating, chamber }
-  const more = slots?.moreValues
+  // the workbench shows the further values under its drawing (`FigureMore`)
+  const here = slots?.values === undefined
   return (
     <div className="seating-values">
       {/* a linked figure sits on a page that states this in its own notice */}
@@ -2415,12 +2439,12 @@ function SeatingValues({ m, seating, chamber }: RowsProps) {
           tag={seating.depth.tag}
           note={seatingNote(m, chamber, t)}
         />
-        {aside(slots, <CaseVolumeRow {...rows} />, more)}
+        {here && <CaseVolumeRow {...rows} />}
         {/* in the workbench the field "Usable case volume" shows it, flagged "from seating" */}
         {!card && <VolumeRow {...rows} />}
-        {aside(slots, <TravelRow {...rows} />, more)}
-        {aside(slots, <LeadeRow {...rows} />, more)}
-        {aside(slots, <JumpRow {...rows} />, more)}
+        {here && <TravelRow {...rows} />}
+        {here && <LeadeRow {...rows} />}
+        {here && <JumpRow {...rows} />}
       </dl>
       {contact && !card && <ErrorNote color="orange">{contact}</ErrorNote>}
       {!card && (
@@ -2447,19 +2471,9 @@ function PreviewBody({ m, spec, chamber }: { m: Model; spec: Spec; chamber: Cham
       )}
       {seating &&
         put(slots, <SeatingValues m={m} seating={seating} chamber={chamber} />, slots?.cartridge)}
-      {/* in the workbench the notes (staying below L6 says nothing about pressure or safety) sit in the Cartridge card's More, beside the further values */}
-      {slots?.more &&
+      {slots?.values &&
         seating &&
-        createPortal(
-          <div>
-            <SeatingNotes
-              seating={seating}
-              landsOther={m.p.landsOther}
-              freebore={m.p.freebore !== undefined}
-            />
-          </div>,
-          slots.more,
-        )}
+        createPortal(<FigureMore m={m} seating={seating} chamber={chamber} />, slots.values)}
       <p className="seating-live" aria-live="polite">
         {live}
       </p>

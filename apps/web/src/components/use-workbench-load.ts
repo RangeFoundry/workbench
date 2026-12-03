@@ -199,6 +199,7 @@ import type { TrajectoryHandle } from './trajectory-form.tsx'
 import { useFieldUnits, useUnits } from './units-settings.tsx'
 import { useBulletValues } from './use-bullet-values.ts'
 import { useCommit } from './use-commit.ts'
+import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { useManufacturers } from './use-manufacturers.ts'
 import { revealInMore, setMoreOpen } from './use-more-fields.ts'
@@ -728,10 +729,10 @@ function todoOf(a: {
   ]
 }
 
-/** The ballistic coefficient the chart and the trajectory take: G7, else G1. */
-const bcOf = (bullet: Partial<Bullet> | undefined) =>
-  bullet?.ballisticCoefficients?.find((c) => c.dragModel === 'G7') ??
-  bullet?.ballisticCoefficients?.find((c) => c.dragModel === 'G1')
+/** The ballistic coefficient the chart and the trajectory take: the chosen drag model's, else the other's. */
+const bcOf = (bullet: Partial<Bullet> | undefined, model: DragModel) =>
+  bullet?.ballisticCoefficients?.find((c) => c.dragModel === model) ??
+  bullet?.ballisticCoefficients?.find((c) => c.dragModel === 'G7' || c.dragModel === 'G1')
 
 type LinkedBullet = NonNullable<RecordValues['bullet']> & { id: string }
 type LinkedPowder = NonNullable<RecordValues['powder']> & { id: string }
@@ -3853,7 +3854,27 @@ export function useWorkbenchState() {
     })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records and the firearm library have arrived
   }, [asked, firearm, firearmsRead, opens])
-  const bc = bcOf(bulletNow)
+  const [dragModel] = useDragModel()
+  const bc = bcOf(bulletNow, dragModel)
+  // the defaults line reads this render's values, as a run pressed now would
+  const untyped = untypedRowsOf(
+    { seated, fields, previewed },
+    runSeatingOf({ seated, fields, previewed }).fromSeating,
+    {
+      cartridge,
+      design: cartridgeDesign,
+      bulletRecord,
+      fittedPowder: fittedAtDefaultStart(powder),
+      baseSuggestions,
+      followed,
+      suggestions,
+      defaulted,
+      typed,
+      defaults,
+      system,
+    },
+    t,
+  )
 
   const fresh = isFresh({
     chosen: [cartridge, cartridgeDesign, bullet, bulletDesign, powder, powderDesign, outcome],
@@ -3907,6 +3928,7 @@ export function useWorkbenchState() {
     refusals,
     allDiameters,
     bc,
+    untyped,
     bulletNow,
     bulletRecord,
     bulletValues,

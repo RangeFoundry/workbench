@@ -21,7 +21,6 @@ import { ResultNotes } from './result-notes.tsx'
 import { RunDownloads } from './run-downloads.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
 import { ErrorNote, Loading } from './states.tsx'
-import { UntypedValues } from './untyped-values.tsx'
 import { useInputEcho, useLoad, useResult } from './workbench-context.ts'
 import { FigureTab } from './workbench-figure.tsx'
 // oxlint-disable-next-line import/no-cycle -- workbench-inputs imports BurnFigure back; moving one of them breaks the cycle
@@ -526,12 +525,9 @@ function ResultPanels({ short }: { short: boolean }) {
         {heading('results', t)}
         {ok ? (
           // from 62em the chart's height is the room the column leaves (globals.css)
-          <>
-            <div className="plain-chart">
-              <ResultChart />
-            </div>
-            <UntypedValues rows={ok.printed.untyped} system={system} />
-          </>
+          <div className="plain-chart">
+            <ResultChart />
+          </div>
         ) : (
           notRun(msg('Run the simulation to see the breech pressure curve.'), t)
         )}

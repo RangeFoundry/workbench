@@ -1,11 +1,29 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Anchor, Button, Loader, NumberInput, Paper, Switch, Text } from '@mantine/core'
+import {
+  Anchor,
+  Button,
+  Loader,
+  NumberInput,
+  Paper,
+  SegmentedControl,
+  Switch,
+  Text,
+} from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
 import { type Bullet, toSi } from '@rangefoundry/schema'
 import { ChevronDown } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import dynamic from '@/platform/dynamic.tsx'
 import Link from '@/platform/link.tsx'
@@ -82,7 +100,10 @@ import { type FieldHint, HintIcon, NumberField } from './number-field.tsx'
 import { PrimerChoice } from './primer-choice.tsx'
 import { RecordSearch, useChooser } from './record-search.tsx'
 import { SegmentedRow } from './segmented-row.tsx'
+import { SettingsDialog } from './settings-dialog.ts'
+import { untypedLines } from './untyped-values.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
+import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts'
 import { useLoad, useResult } from './workbench-context.ts'
@@ -97,7 +118,7 @@ loadEnglish(englishMessages)
 const panelFields: Record<InputPanel, readonly string[]> = {
   cartridge: ['volume'],
   bullet: ['bulletMass'],
-  powder: ['charge', 'propellantTemperature'],
+  powder: ['propellantTemperature'],
   firearm: ['travel', 'twist'],
 }
 /** The Cartridge card's bore values, under its More. */
@@ -179,7 +200,7 @@ export const firearmMassSpec = {
   positive: true,
 } as const satisfies FieldSpec
 
-/** In a window lower than 45em the burn-rate figure takes the cartridge figure's place, which moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
+/** In a window lower than 50em the burn-rate figure takes the cartridge figure's place, which moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
 const panelColumns: InputPanel[][] = [
   ['cartridge', 'firearm'],
   ['bullet', 'powder'],
@@ -188,8 +209,8 @@ const panelColumns: InputPanel[][] = [
 /** From 75em the figure stands under the first column, below it after the cards (`panelColumns`). */
 const columnsFrame = '(width >= 75em)'
 
-/** The desktop frame of a window lower than 45em (`panelColumns`). */
-export const shortFrame = '(width >= 75em) and (height < 45em)'
+/** The desktop frame of a window lower than 50em, where the picks and the cards leave the drawing no readable height (`panelColumns`). */
+export const shortFrame = '(width >= 75em) and (height < 50em)'
 const panelTitles: Record<InputPanel, Message> = {
   cartridge: msg('Cartridge'),
   bullet: msg('Bullet'),
@@ -479,7 +500,7 @@ export function StartCard({ onAct }: { onAct?: () => void }) {
     >
       <h2 id="start-title">{t('Start a load')}</h2>
       <p>{t('Step 1: choose the cartridge.')}</p>
-      <CardPicker panel="cartridge" />
+      <CartridgePicker />
       <p className="start-label">{t('Common cartridges')}</p>
       <div className="start-picks">
         {quickCartridges.map((c) => (
@@ -503,12 +524,136 @@ export function StartCard({ onAct }: { onAct?: () => void }) {
   )
 }
 
-/** The input cards Cartridge, Bullet, Gun, Powder with the figure, and the Run bar. */
-export function InputCards() {
+/** The chosen cartridge's name as its pick and its card's head show it. */
+function useCartridgeName() {
+  const { cartridge, cartridgeDesign } = useLoad()
+  const { t } = useTranslation()
+  return (
+    cartridge?.name ??
+    (cartridgeDesign ? t('{name} (your design)', { name: cartridgeDesign.name }) : undefined)
+  )
+}
+
+/** The chosen bullet's name as its pick and its card's head show it. */
+function useBulletName() {
+  const { bulletLabel, bulletDesign, linkedBullet } = useLoad()
+  const { t } = useTranslation()
+  if (bulletLabel) return bulletLabel
+  if (bulletDesign) return t('{name} (your design)', { name: bulletDesign.name })
+  return linkedBullet?.name ? t('{name} (from the link)', { name: linkedBullet.name }) : undefined
+}
+
+/** The chosen powder's name, or what stands for it, as its pick and its card's head show it. */
+function usePowderName() {
+  const { fields, powderLabel, linkedPowder, powderDesign } = useLoad()
+  const { t } = useTranslation()
+  if (powderDesign) return t('{name} (your design)', { name: powderDesign.name })
+  if (powderLabel) return powderLabel
+  if (linkedPowder?.name) return t('{name} (from the link)', { name: linkedPowder.name })
+  return requiredModelKeys.every((k) => fields[k]?.si !== undefined)
+    ? t('Typed model parameters, no powder record')
+    : undefined
+}
+
+/** The bullet's length is asked under its pick while the chosen record has none. */
+const lengthInPicks = (record: Parameters<typeof recordBulletValues>[0]) =>
+  record !== undefined && recordBulletValues(record).bulletLength === undefined
+
+/** The values the load uses that nobody typed, each a way to its field; the count changes inside a box of two lines. */
+function DefaultsLine() {
+  const { untyped, system, focusField } = useLoad()
+  const { t, tn } = useTranslation()
+  const { i18n } = useLingui()
+  const openSettings = useContext(SettingsDialog)
+  const now = untypedLines(untyped, system, i18n)
+  // a default that arrives later goes to the end, so the names shown keep their places
+  const order = useRef<string[]>([])
+  order.current = [
+    ...order.current.filter((k) => now.some((l) => l.key === k)),
+    ...now.map((l) => l.key).filter((k) => !order.current.includes(k)),
+  ]
+  const lines = order.current.flatMap((k) => now.find((l) => l.key === k) ?? [])
+  const [first] = lines
+  const box = useRef<HTMLParagraphElement>(null)
+  const [all, setAll] = useState(false)
+  const [more, setMore] = useState(0)
+  // the names past the box's two lines are hidden, not clipped, so a changed count moves no row and cuts no name
+  useLayoutEffect(() => {
+    const line = box.current
+    if (!line) return
+    const fit = () => {
+      const names = [...line.querySelectorAll<HTMLElement>('.default')]
+      for (const name of names) name.hidden = false
+      const late = all ? [] : names.slice(1).reverse()
+      const over = late.filter((name) => {
+        if (line.scrollHeight <= line.clientHeight + 1) return false
+        name.hidden = true
+        return true
+      })
+      // only a changed count: a set on every render of a units change reaches React's limit of nested updates
+      if (over.length !== more) setMore(over.length)
+    }
+    fit()
+    const sizes = new ResizeObserver(fit)
+    sizes.observe(line)
+    return () => sizes.disconnect()
+  })
+  return (
+    <>
+      <p ref={box} className="defaults-line wide" data-all={all || undefined}>
+        {first ? (
+          <>
+            {tn(lines.length, 'Using {count} default:', 'Using {count} defaults:')}{' '}
+            {lines.map((l, i) => (
+              <span key={l.key} className="default">
+                {i > 0 && ', '}
+                <button
+                  type="button"
+                  data-default={l.key}
+                  title={l.source}
+                  onClick={() => focusField(l.key)}
+                >
+                  {l.label} {l.value}
+                </button>
+              </span>
+            ))}
+            {(all || more > 0) && (
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                aria-expanded={all}
+                onClick={() => setAll(!all)}
+              >
+                {all ? t('Fewer') : t('{count} more', { count: more })}
+              </Button>
+            )}
+            {/* no tab stop: the first name does the same, and the keyboard order follows the lines */}
+            <Button
+              size="compact-xs"
+              variant="default"
+              tabIndex={-1}
+              onClick={() => focusField(first.key)}
+            >
+              {t('Change')}
+            </Button>
+          </>
+        ) : (
+          t('No defaults in use')
+        )}
+      </p>
+      <p className="defaults-settings wide">
+        {t('Defaults for every load:')}{' '}
+        <button type="button" onClick={() => openSettings('workbench')}>
+          {t('Settings')}
+        </button>
+      </p>
+    </>
+  )
+}
+
+/** Whether each card's record is chosen: its pick shows the name as text. */
+function useChosen(): Record<InputPanel, boolean> {
   const {
-    inputs,
-    nextPanel,
-    pending,
     cartridge,
     cartridgeDesign,
     bullet,
@@ -518,24 +663,65 @@ export function InputCards() {
     linkedBullet,
     linkedPowder,
   } = useLoad()
+  return {
+    cartridge: !!(cartridge || cartridgeDesign),
+    bullet: !!(bullet || bulletDesign || linkedBullet?.name),
+    powder: !!(powder || linkedPowder?.name),
+    firearm: !!firearm,
+  }
+}
+
+/** The picks Cartridge, Bullet, Powder and Charge mass with the defaults line, then the input cards Cartridge, Bullet, Gun, Powder with the figure, and the Run bar. */
+export function InputCards() {
+  const { inputs, nextPanel, todo, pending, bulletRecord } = useLoad()
   // the server and the first render lay out a tall window; a low one swaps the figure once mounted
   const { t } = useTranslation()
   const short = useMediaQuery(shortFrame, false) ?? false
   const columns = useMediaQuery(columnsFrame, false) ?? false
   const [figureCard, setFigureCard] = useState<HTMLDivElement | null>(null)
   const { figureTab } = useLoad()
-  /** The card's record is chosen: the head shows its name as text. */
-  const chosen: Record<InputPanel, boolean> = {
-    cartridge: !!(cartridge || cartridgeDesign),
-    bullet: !!(bullet || bulletDesign || linkedBullet?.name),
-    powder: !!(powder || linkedPowder?.name),
-    firearm: !!firearm,
+  const manufacturers = useManufacturerNames()
+  const names: Partial<Record<InputPanel, string | undefined>> = {
+    cartridge: useCartridgeName(),
+    bullet: useBulletName(),
+    powder: usePowderName(),
   }
+  const chosen = useChosen()
+  // the empty picks of the steps still open, in the steps' order
+  const open = [
+    !chosen.cartridge && '.pick[data-pick="cartridge"] input',
+    !chosen.bullet && '.pick[data-pick="bullet"] input',
+    !chosen.powder && '.pick[data-pick="powder"] input',
+    '.picks [data-field="charge"]',
+  ].map((field, i) => !todo[i]?.done && field)
+  const emptyPick = open.find(Boolean)
+  // the next open step asks in the picks block: an empty pick, or the Length under the Bullet pick
+  const next = nextPanel === undefined ? -1 : todo.findIndex((s) => !s.done)
+  const nextPick = !!open[next] || (next === 1 && lengthInPicks(bulletRecord))
+  // a record chosen in a pick hands the focus to the next empty pick; typing in a field never moves it
+  useEffect(() => {
+    if (emptyPick && document.activeElement?.closest('.pick'))
+      inputs.current?.querySelector<HTMLElement>(emptyPick)?.focus()
+  }, [emptyPick, inputs])
+  const pick = (panel: 'cartridge' | 'bullet' | 'powder', picker: ReactNode) => (
+    <div className="pick" data-pick={panel} data-chosen={chosen[panel] || undefined}>
+      <span aria-hidden="true">{t(panelTitles[panel])}</span>
+      <div>{picker}</div>
+    </div>
+  )
   // in the DOM where it shows, so the tab order follows the screen
   const figure = short ? <BurnFigure /> : <div ref={setFigureCard} className="figure-host" />
   return (
     <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
-      {/* fixed cards: icon and title in the heading, the record in its picker */}
+      <Paper withBorder className="picks panel-fields" data-next={nextPick || undefined}>
+        {pick('cartridge', <CartridgePicker />)}
+        {pick('bullet', <BulletPicker />)}
+        {lengthInPicks(bulletRecord) && <BulletValueField name="bulletLength" />}
+        {pick('powder', <PowderPicker names={manufacturers} />)}
+        <LoadField name="charge" />
+        <DefaultsLine />
+      </Paper>
+      {/* fixed cards: icon and title in the heading, then the chosen record's name; the Gun card's head holds its picker */}
       <div className="panels">
         {panelColumns.map((column, i) => (
           <div key={column.join()} className="panel-column">
@@ -547,20 +733,28 @@ export function InputCards() {
                 className="panel"
                 data-panel={p}
                 aria-labelledby={`panel-${p}`}
-                data-next={p === nextPanel || undefined}
+                data-next={(p === nextPanel && !nextPick) || undefined}
               >
                 <div className="panel-head" data-chosen={chosen[p] || undefined}>
                   <PanelIcon panel={p} />
-                  {/* the title, then the record's name in its search field */}
                   <h2 id={`panel-${p}`} className="panel-title">
                     {t(panelTitles[p])}
                   </h2>
-                  <CardPicker panel={p} />
+                  {p === 'firearm' ? (
+                    <GunPicker />
+                  ) : (
+                    names[p] && (
+                      <span className="panel-record" title={names[p]}>
+                        {names[p]}
+                      </span>
+                    )
+                  )}
                 </div>
                 <CardBody panel={p} />
               </Paper>
             ))}
-            {i === 0 && columns && figure}
+            {/* a low window has more room under the second column's cards */}
+            {i === (short ? 1 : 0) && columns && figure}
           </div>
         ))}
         {!columns && figure}
@@ -648,13 +842,12 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
 }
 
 /** The seating preview's slots in the cards. */
-export const seatingSlotNames = ['cartridge', 'gun', 'choices', 'more', 'moreValues'] as const
+export const seatingSlotNames = ['cartridge', 'gun', 'choices'] as const
 export type SeatingSlotName = (typeof seatingSlotNames)[number]
 
-/** `cartridge` holds capacity and seating, `gun` the barrel length, `choices` the brass and capacity records, `more` the notes, `moreValues` a `dl` of further values. */
+/** `cartridge` holds capacity and seating, `gun` the barrel length, `choices` the brass and capacity records. */
 function SeatingSlot({ name }: { name: SeatingSlotName }) {
   const { slotRefs } = useLoad()
-  if (name === 'moreValues') return <dl ref={slotRefs[name]} className="seating-more wide" />
   if (name === 'choices') return <div ref={slotRefs[name]} className="keeping-slot" />
   return <div ref={slotRefs[name]} className="seating-slot wide" />
 }
@@ -1066,7 +1259,7 @@ const fieldsOf = (keys: readonly string[]) => keys.map((k) => <LoadField key={k}
 type BulletKey = (typeof bulletFields)[number]['key']
 
 /** Muted until the user types over it, an emptied field gives the record's value again; a BC of a record with several bands has no single value, so the field is empty until one replaces them. */
-function BulletValueField({ name: key }: { name: BulletKey }) {
+function BulletValueField({ name: key, beside }: { name: BulletKey; beside?: ReactNode }) {
   const {
     system,
     bulletRecord,
@@ -1115,12 +1308,18 @@ function BulletValueField({ name: key }: { name: BulletKey }) {
       }
       mark={(s) =>
         changes[key] === undefined
-          ? missingValueMark(bulletRecord, value === undefined, t)
+          ? (missingValueMark(bulletRecord, value === undefined, t) ??
+            (model && bulletRecord && value === undefined && bands === 0
+              ? t('The record has no {model} BC: type one, or choose the other drag model.', {
+                  model,
+                })
+              : undefined))
           : t('Changed from the record value {value}.', {
               value: valueWithUnit(spec.quantity, s, changes[key]),
             })
       }
       action={changeAction(spec, changes[key], resetKeys, t, i18n)}
+      beside={beside}
       onChange={(v) => {
         markChanged()
         setTypedBullet((f) => ({ ...f, [key]: v }))
@@ -1221,21 +1420,45 @@ function SpecValueFields({ keys, chosen }: { keys: readonly SpecKey[]; chosen: b
     .map((k) => <SpecValueField key={k} name={k} />)
 }
 
-/** BC rows G7 before G1; the second BC row is under the card's More (`more`). */
+/** The drag model choice in the chosen model's BC row; the other model's BC row is under the card's More (`more`) while the record or the user gives it. */
 function BulletValueFields({ more }: { more?: boolean }) {
   const { bulletRecord, typedBulletFields } = useLoad()
-  const shown = (key: BulletKey) => {
-    const model = key === 'bulletBcG1' ? 'G1' : key === 'bulletBcG7' ? 'G7' : undefined
-    if (key in typedBulletFields) return true
-    if (!bulletRecord) return false
-    // a name-only record asks for one BC to type
-    if (bulletIncomplete(bulletRecord) && key === 'bulletBcG1') return true
-    return model ? bandCount(bulletRecord, model) > 0 : true
-  }
-  const [first, second] = bulletFields.filter((s) => s.key.includes('Bc') && shown(s.key))
-  const own = (s: { key: string }) => !s.key.includes('Bc') && !baseDimensionKeys.includes(s.key)
-  const keys = more ? [second] : [...bulletFields.filter((s) => own(s) && shown(s.key)), first]
-  return keys.map((s) => s && <BulletValueField key={s.key} name={s.key} />)
+  const { t } = useTranslation()
+  const [model, setModel] = useDragModel()
+  const other = model === 'G7' ? 'G1' : 'G7'
+  if (more)
+    return (
+      (`bulletBc${other}` in typedBulletFields || bandCount(bulletRecord, other) > 0) && (
+        <BulletValueField name={`bulletBc${other}`} />
+      )
+    )
+  const typedBc = 'bulletBcG7' in typedBulletFields || 'bulletBcG1' in typedBulletFields
+  const own = (s: { key: string }) =>
+    !s.key.includes('Bc') &&
+    !baseDimensionKeys.includes(s.key) &&
+    !(s.key === 'bulletLength' && lengthInPicks(bulletRecord)) &&
+    (bulletRecord !== undefined || s.key in typedBulletFields)
+  return (
+    <>
+      {bulletFields.filter(own).map((s) => (
+        <BulletValueField key={s.key} name={s.key} />
+      ))}
+      {(bulletRecord || typedBc) && (
+        <BulletValueField
+          name={`bulletBc${model}`}
+          beside={
+            <SegmentedControl
+              size={controlSize.row.toggle}
+              aria-label={t('Drag model')}
+              data={['G7', 'G1']}
+              value={model}
+              onChange={(v) => setModel(v as DragModel)}
+            />
+          }
+        />
+      )}
+    </>
+  )
 }
 
 /** Under the card's More; a flat base has no dimension row. */
@@ -1413,19 +1636,17 @@ const FirearmChooser = dynamic(() => import('./record-choosers.tsx').then((m) =>
 /** The Bullet card's picker: the inline quick search, and a button that opens the search dialog. */
 function BulletPicker() {
   const {
-    bulletLabel,
-    bulletDesign,
     designs,
     bulletParams,
     describeBullet,
     pickBullet,
     pickDesign,
     readDesigns,
-    linkedBullet,
     cartridge,
     system,
   } = useLoad()
   const { t } = useTranslation()
+  const name = useBulletName()
   const dialog = useChooser()
   const [completeOnly] = useCompleteOnly()
   const designRows = useMemo(() => userBulletRows(designs), [designs])
@@ -1445,15 +1666,7 @@ function BulletPicker() {
         chevron
         kind="bullets"
         label={t('Search bullets by manufacturer and name')}
-        chosen={
-          bulletLabel
-            ? bulletLabel
-            : bulletDesign
-              ? t('{name} (your design)', { name: bulletDesign.name })
-              : linkedBullet?.name
-                ? t('{name} (from the link)', { name: linkedBullet.name })
-                : t('Search bullets')
-        }
+        chosen={name ?? t('Search bullets')}
         describe={(b) =>
           b.origin
             ? t('{name} (your design)', { name: b.name })
@@ -1508,6 +1721,7 @@ function CartridgePicker() {
     system,
   } = useLoad()
   const { t } = useTranslation()
+  const name = useCartridgeName()
   const dialog = useChooser()
   const choose = (c: CartridgeRow) => {
     const design = userRecordId(c.id)
@@ -1524,12 +1738,7 @@ function CartridgePicker() {
         name="cartridge-search"
         label={t('Search cartridges by name')}
         picked={!!(cartridge || cartridgeDesign)}
-        chosen={
-          cartridge?.name ??
-          (cartridgeDesign
-            ? t('{name} (your design)', { name: cartridgeDesign.name })
-            : t('Search cartridges'))
-        }
+        chosen={name ?? t('Search cartridges')}
         describe={cartridgeOptionText}
         onSelect={choose}
         extra={cartridgeDesigns.map((d) => ({
@@ -1605,29 +1814,12 @@ function NoCataloguePowders() {
 
 /** The powder search, with the chosen powder, the link's name or the typed parameters as its text. */
 function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames> }) {
-  const {
-    fields,
-    powderLabel,
-    pickPowder,
-    linkedPowder,
-    powderDesign,
-    powderDesigns,
-    pickPowderDesign,
-    readDesigns,
-    system,
-  } = useLoad()
+  const { pickPowder, powderDesigns, pickPowderDesign, readDesigns, system } = useLoad()
   const { t } = useTranslation()
+  const name = usePowderName()
   const dialog = useChooser()
   const noCatalogue = useNoCataloguePowders()
   const [completeOnly] = useCompleteOnly()
-  const chosen = (() => {
-    if (powderDesign) return t('{name} (your design)', { name: powderDesign.name })
-    if (powderLabel) return powderLabel
-    if (linkedPowder?.name) return t('{name} (from the link)', { name: linkedPowder.name })
-    return requiredModelKeys.every((k) => fields[k]?.si !== undefined)
-      ? t('Typed model parameters, no powder record')
-      : t('Search powders')
-  })()
   return (
     <>
       <RecordSearch<PowderSummary>
@@ -1635,7 +1827,7 @@ function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames
         chevron
         kind="powders"
         label={t('Search powders by manufacturer and name')}
-        chosen={chosen}
+        chosen={name ?? t('Search powders')}
         describe={(p) =>
           shotgunOnly(p)
             ? t('{name} (not a metallic-cartridge powder)', { name: productLabel(p, names) })
@@ -1740,15 +1932,6 @@ function GunPicker() {
   )
 }
 
-/** A card's record picker, its heading: the chosen record shows in the field. */
-function CardPicker({ panel }: { panel: InputPanel }) {
-  const names = useManufacturerNames()
-  if (panel === 'cartridge') return <CartridgePicker />
-  if (panel === 'bullet') return <BulletPicker />
-  if (panel === 'powder') return <PowderPicker names={names} />
-  return <GunPicker />
-}
-
 /** The values of each card a record gives and the user may change. */
 export const cardKeys: Record<InputPanel, readonly string[]> = {
   cartridge: [...panelFields.cartridge, ...cartridgeMoreFields, 'pmax', 'caseLength'],
@@ -1811,8 +1994,6 @@ function MoreRows({ panel }: { panel: 'cartridge' | 'bullet' }) {
           l6 === undefined ? (recordLoading ? '' : undefined) : lengthCell(system, l6),
           system.length.symbol,
         )}
-        <SeatingSlot name="more" />
-        <SeatingSlot name="moreValues" />
         {capacityGuide && (
           <p className="note">
             <Anchor href={capacityGuide} target="_blank" rel="noopener" size="sm">
@@ -1872,13 +2053,12 @@ const figurePowder = (
   volume: ladderStep ? undefined : fields.volume?.si,
 })
 
-/** The cards' seating slots, null where no card holds one. */
-const slotsOf = (s: ReturnType<typeof useLoad>['seatingSlots']) => ({
+/** The cards' seating slots, null where no card holds one, and the slot under the drawing. */
+const slotsOf = (s: ReturnType<typeof useLoad>['seatingSlots'], values: HTMLElement | null) => ({
   cartridge: s.cartridge ?? null,
   gun: s.gun ?? null,
   choices: s.choices ?? null,
-  more: s.more ?? null,
-  moreValues: s.moreValues ?? null,
+  values,
 })
 
 /** One node moves between hosts, so the preview and its seating stay; without a host it is out of the page and keeps filling the cards' slots. */
@@ -1952,6 +2132,7 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
   // a card moved or left out of a layout drops the seating controls it held, which development reports once settled
   const [missing, setMissing] = useState<string[]>([])
   const [node, setNode] = useState<HTMLDivElement>()
+  const [values, setValues] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
     const div = document.createElement('div')
     div.className = 'figure-node'
@@ -1978,53 +2159,57 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
   if (!(cartridge || cartridgeDesign) || !node) return null
   const measuredId = cartridge?.id ?? (cartridgeDesign as { id: string }).id
   return createPortal(
-    <CartridgeFigure
-      view={figureView}
-      onView={setFigureView}
-      previewKey={`${measuredId} ${searchKey}`}
-      cartridge={cartridge}
-      draft={designLoad && { spec: designLoad.spec, title: designLoad.title, card: true }}
-      system={system}
-      initial={previewInitial}
-      barrelLength={gun?.barrelLength}
-      cylinder={gun?.cylinder}
-      lands={lands.contact}
-      landsOther={lands.other}
-      freebore={gun?.freebore}
-      barrelDefault={suggestions.barrelLength}
-      linked={{
-        bullet: bullet?.id,
-        design: bulletDesign?.id,
-        values: seatValues,
-        baseType: bulletBaseType,
-        ...linkedCaseLength(typedCaseLength(typedSpecFields), caseLengthBrass),
-      }}
-      slots={slotsOf(seatingSlots)}
-      onSeated={follow}
-      onSeatLadder={setSeatAt}
-      ladderStep={ladderStep}
-      powder={figurePowder(fields, specs.bulkDensity, ladderStep)}
-      measuredWaterCapacity={
-        measuredFor === measuredId ? measured.measuredWaterCapacity : emptyStep
-      }
-      capacityError={capacityError}
-      capacityId={capacityId}
-      onCapacityId={(id) =>
-        cartridge && setCapacityChoice(id ? { cartridge: cartridge.id, id } : undefined)
-      }
-      caseId={caseId}
-      caseLot={<LotField lot="case" />}
-      onCaseId={(id) =>
-        cartridge && setCaseChoice(id ? { cartridge: cartridge.id, id } : undefined)
-      }
-      ownCases={ownCases}
-      ownCaseId={ownCaseId}
-      onOwnCaseId={chooseOwnCase}
-      onMeasuredWaterCapacity={(v) => {
-        typeMeasured(v)
-        setMeasuredFor(measuredId)
-      }}
-    />,
+    <>
+      <CartridgeFigure
+        view={figureView}
+        onView={setFigureView}
+        previewKey={`${measuredId} ${searchKey}`}
+        cartridge={cartridge}
+        draft={designLoad && { spec: designLoad.spec, title: designLoad.title, card: true }}
+        system={system}
+        initial={previewInitial}
+        barrelLength={gun?.barrelLength}
+        cylinder={gun?.cylinder}
+        lands={lands.contact}
+        landsOther={lands.other}
+        freebore={gun?.freebore}
+        barrelDefault={suggestions.barrelLength}
+        linked={{
+          bullet: bullet?.id,
+          design: bulletDesign?.id,
+          values: seatValues,
+          baseType: bulletBaseType,
+          ...linkedCaseLength(typedCaseLength(typedSpecFields), caseLengthBrass),
+        }}
+        slots={slotsOf(seatingSlots, values)}
+        onSeated={follow}
+        onSeatLadder={setSeatAt}
+        ladderStep={ladderStep}
+        powder={figurePowder(fields, specs.bulkDensity, ladderStep)}
+        measuredWaterCapacity={
+          measuredFor === measuredId ? measured.measuredWaterCapacity : emptyStep
+        }
+        capacityError={capacityError}
+        capacityId={capacityId}
+        onCapacityId={(id) =>
+          cartridge && setCapacityChoice(id ? { cartridge: cartridge.id, id } : undefined)
+        }
+        caseId={caseId}
+        caseLot={<LotField lot="case" />}
+        onCaseId={(id) =>
+          cartridge && setCaseChoice(id ? { cartridge: cartridge.id, id } : undefined)
+        }
+        ownCases={ownCases}
+        ownCaseId={ownCaseId}
+        onOwnCaseId={chooseOwnCase}
+        onMeasuredWaterCapacity={(v) => {
+          typeMeasured(v)
+          setMeasuredFor(measuredId)
+        }}
+      />
+      {/* under the drawing, outside the card that clips it */}
+      <div ref={setValues} className="figure-more" />
+    </>,
     node,
   )
 }

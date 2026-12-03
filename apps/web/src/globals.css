@@ -782,6 +782,7 @@ td.nowrap {
   justify-content: flex-start;
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
 }
 
 /* Mantine 9.7.2 widens a clearable Select's right section for the clear button, but its rule for
@@ -4388,15 +4389,6 @@ main .library-head.page-panel-head > .page-panel-title {
   min-height: var(--field-height);
 }
 
-.workbench .keeping-fields .mantine-InputWrapper-label {
-  display: block;
-  margin: 0;
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 400;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
 /* .more-fields outranks the value boxes' rule of the cards' media blocks */
 .workbench .workspace-inputs .more-fields .keeping-fields .mantine-Input-input {
   width: 100%;
@@ -4630,10 +4622,177 @@ main .library-head.page-panel-head > .page-panel-title {
   background: transparent;
 }
 
-.workbench .panel-head[data-chosen] .mantine-Input-input::placeholder,
+.workbench .pick[data-chosen] .mantine-Input-input::placeholder,
 .search[data-picked] .mantine-Input-input::placeholder {
   color: var(--ink);
   opacity: 1;
+}
+
+/* the chosen record's name beside the card's title, cut with an ellipsis: its pick shows it whole */
+.workbench .panel-head > .panel-record {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the picks above the cards: one per row, each a label and its search field */
+.workbench .picks {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--space-2xs);
+}
+
+/* a pick's search field takes the row, not a value's box */
+.workbench .workspace-inputs .picks .pick .mantine-Input-input {
+  width: 100%;
+  padding-inline: var(--input-padding-inline-start) var(--input-padding-inline-end);
+  text-align: left;
+}
+
+.workbench .pick {
+  display: grid;
+  grid-template-columns: var(--value-col, 5.5rem) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--row-gap, var(--space-xs));
+}
+
+.workbench .picks .search-status:empty {
+  display: none;
+}
+
+/* the defaults in use keep a box of two lines with the buttons in a column at its end, so a changed count moves no row */
+.workbench .workspace-inputs .picks > .defaults-line {
+  position: relative;
+  box-sizing: content-box;
+  height: 3rem;
+  margin: 0;
+  padding-block: 0;
+  padding-inline-end: calc(var(--value-col, 5.5rem) + 2 * var(--space-xs));
+  overflow: hidden;
+  line-height: 1.5rem;
+}
+
+.workbench .workspace-inputs .picks > .defaults-line[data-all] {
+  height: auto;
+  min-height: 3rem;
+}
+
+.workbench .picks > .defaults-settings {
+  margin: 0;
+  line-height: 1.5rem;
+}
+
+/* a default's name reads as a link in the line, 24 px high (WCAG 2.5.8) and no higher than its line */
+.workbench .picks > :is(.defaults-line, .defaults-settings) button:not([class]) {
+  height: 1.5rem;
+  padding: 0;
+  vertical-align: top;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* no side padding: "2 weitere" fits the column with the text spacing of WCAG 1.4.12 */
+.workbench .picks > .defaults-line > .mantine-Button-root {
+  position: absolute;
+  padding-inline: 0;
+  inset-block-start: 0;
+  inset-inline-end: var(--space-xs);
+  width: var(--value-col, 5.5rem);
+  height: 1.5rem;
+}
+
+.workbench .picks > .defaults-line > [aria-expanded] {
+  inset-block-start: 1.5rem;
+}
+
+/* a desktop window lower than 45em gives the line one row, the buttons side by side, so a card's open More fits under the picks */
+@media screen and (width >= 75em) and (height < 45em) {
+  .workbench .workspace-inputs .picks > .defaults-line {
+    height: 1.5rem;
+    padding-inline-end: calc(2 * var(--value-col, 5.5rem) + 3 * var(--space-xs));
+  }
+
+  .workbench .workspace-inputs .picks > .defaults-line[data-all] {
+    min-height: 1.5rem;
+  }
+
+  .workbench .picks > .defaults-line > [aria-expanded] {
+    inset-block-start: 0;
+    inset-inline-end: calc(var(--value-col, 5.5rem) + 2 * var(--space-xs));
+  }
+}
+
+/* a card with no field behind its More shows no More button */
+.workbench
+  .panel-fields:not(
+    :has(
+      > .more-fields
+        :is(
+          input:not([type="hidden"], [type="checkbox"], [type="radio"]),
+          select,
+          textarea,
+          fieldset
+        )
+    )
+  )
+  > .more-toggle {
+  display: none;
+}
+
+/* the drag model choice in the BC row: at the end of the label's column, beside the value it names */
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root
+  > .mantine-SegmentedControl-root {
+  grid-column: 1;
+  justify-self: end;
+  padding: 0;
+}
+
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root:has(> .mantine-SegmentedControl-root)
+  > :is(.mantine-InputWrapper-label, .mantine-SegmentedControl-root, .mantine-Input-wrapper) {
+  grid-row: 1;
+}
+
+/* segments as high as the row's box, 24 px at least (WCAG 2.5.8) */
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root
+  > .mantine-SegmentedControl-root
+  .mantine-SegmentedControl-label {
+  min-width: 1.5rem;
+  height: var(--field-height, 1.5rem);
+  padding-block: 0;
+  line-height: var(--field-height, 1.5rem);
+}
+
+/* from 75em two picks per row, a bullet's Length row under its pick, so the cards and the figure keep the window's height */
+@media screen and (width >= 75em) {
+  .workbench .picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: none;
+  }
+
+  .workbench .picks > .pick[data-pick="bullet"] + .mantine-InputWrapper-root {
+    grid-column: 2;
+  }
+}
+
+/* as wide as two cards where the cards have a fixed width */
+@media screen and (width >= 100em) {
+  .workbench .picks {
+    max-width: calc(56rem + var(--space-md));
+  }
 }
 
 /* the seating controls and values portalled into the Cartridge and Gun cards: rows of the card */
@@ -4733,31 +4892,31 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* the heights the brass, capacity and lot rows take, per size of the cards */
 .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-  min-height: 6.537109375rem;
+  min-height: 6.849609375rem;
 }
 
 @media screen and (62em <= width < 75em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-    min-height: 6.787109375rem;
+    min-height: 7.099609375rem;
   }
 }
 
 @media screen and (48em <= width < 62em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-    min-height: 6.149414063rem;
+    min-height: 6.703125rem;
   }
 }
 
 @media screen and (width >= 75em) and (height < 45em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
-    min-height: 5.974609375rem;
+    min-height: 6.287109375rem;
   }
 }
 
 @media screen and (width < 48em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
     /* shortcut: below 390px the capacity label wraps to a third line and moves the rows below by 3.5px; reserve per width if that is seen */
-    min-height: 8.625rem;
+    min-height: 8.953125rem;
   }
 }
 
@@ -4782,42 +4941,54 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* a slot the figure leaves empty is no row */
-.workbench .workspace-inputs .more-fields > :is(.seating-slot, .seating-more):empty {
-  display: none;
-}
-
-.more-fields .seating-more {
-  display: grid;
-}
-
-/* the fill's legend and its unseen longer text share one cell */
-.figure-values .seating-legend {
-  display: grid;
-}
-
-.figure-values .seating-legend > span {
-  grid-area: 1 / 1;
-}
-
-.figure-values .seating-legend > [aria-hidden] {
-  visibility: hidden;
-}
-
-.more-fields .seating-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 var(--space-xs);
+/* the drawing's values under it: one closed line, so the drawing keeps the card's height */
+.figure-more {
+  flex: none;
+  padding-inline: var(--space-xs);
   font-size: var(--mantine-font-size-sm);
 }
 
-.more-fields .seating-basis:not(:has(.exceeded)) {
+.figure-more > details > summary {
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.figure-more .figure-values {
+  margin-top: 0;
+  font-size: inherit;
+}
+
+.figure-more .seating-more {
+  display: grid;
+  margin: 0;
+}
+
+.figure-more .seating-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-xs);
+}
+
+.figure-more .seating-basis:not(:has(.exceeded)) {
   display: none;
 }
 
-.more-fields .note {
+:is(.more-fields, .figure-more) .note {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
+}
+
+/* open values take their own height: the drawing keeps a fixed one and the column scrolls */
+@media screen and (width >= 75em) {
+  .workbench .panel-column > .figure-host:has(.figure-more > details[open]) {
+    flex: none;
+  }
+
+  .workbench .figure-host:has(.figure-more > details[open]) .cartridge-figure {
+    flex: none;
+    height: 12rem;
+  }
 }
 
 .workbench .model-row {
@@ -5277,7 +5448,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 /* the card of the next open step before the first result (checklist) */
-.workbench .panel[data-next] {
+.workbench :is(.panel, .picks)[data-next] {
   border-color: var(--link);
   box-shadow: 0 0 0 1px var(--link);
 }
@@ -6322,7 +6493,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* the input columns from 75em: two of 304 px with 4 px between them, then 12 px, then the results.
    Column A Cartridge and Gun with the cartridge figure filling the rest, column B Powder and Bullet.
-   In a window lower than 45em the burn-rate figure takes the cartridge figure's place */
+   In a window lower than 50em the burn-rate figure takes the cartridge figure's place */
 @media screen and (width >= 75em) {
   .workbench .workspace-tabs {
     grid-template-columns: 38.25rem minmax(0, 1fr);
@@ -6493,6 +6664,13 @@ main .library-head.page-panel-head > .page-panel-title {
     height: 100%;
     max-height: none;
   }
+
+  /* a card too low for a readable drawing shows none: its head keeps the views and the full view */
+  @container figure (height < 7.5rem) {
+    .workbench .figure-host :is(.seating-figure, .seating-fill) {
+      display: none;
+    }
+  }
 }
 
 /* the result tab Cartridge: the view switch, then the figure at the tab's height */
@@ -6505,15 +6683,28 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 .figure-tab {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
+}
+
+/* open values scroll in the tab, under a drawing of a fixed height */
+.figure-tab:has(.figure-more > details[open]) {
+  overflow-y: auto;
+}
+
+.figure-tab:has(.figure-more > details[open]) .cartridge-figure {
+  flex: none;
+  height: 12rem;
 }
 
 .figure-tab .cartridge-figure {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: var(--space-2xs);
-  height: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -12077,18 +12268,6 @@ main .page-bar h1 {
 
 .values-details > summary {
   cursor: pointer;
-}
-
-/* the values a run took without the user typing them: one entry each, wrapping on a phone;
-   a 24 px summary target (WCAG 2.5.8) */
-.untyped-values > summary {
-  min-height: 1.5rem;
-  line-height: 1.5rem;
-}
-
-.untyped-values > ul {
-  margin: var(--space-xs) 0 0;
-  padding-inline-start: var(--space-md);
 }
 
 .truing-session {
