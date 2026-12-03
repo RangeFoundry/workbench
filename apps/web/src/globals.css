@@ -4762,6 +4762,27 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
+/* the primer search shows once the cartridge record or the primer list has loaded: its room is kept,
+   the box and below 75em its empty status line; shortcut: if both fail the empty room stays */
+.workbench
+  .workspace-inputs
+  .panel-head[data-chosen]
+  ~ .panel-fields
+  .keeping-fields:not(:has(> .search))::before {
+  content: "";
+  min-height: calc(var(--field-height) + var(--space-2xs));
+}
+
+@media screen and (width >= 75em) {
+  .workbench
+    .workspace-inputs
+    .panel-head[data-chosen]
+    ~ .panel-fields
+    .keeping-fields:not(:has(> .search))::before {
+    min-height: var(--field-height);
+  }
+}
+
 /* a slot the figure leaves empty is no row */
 .workbench .workspace-inputs .more-fields > :is(.seating-slot, .seating-more):empty {
   display: none;
