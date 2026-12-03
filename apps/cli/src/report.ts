@@ -90,7 +90,10 @@ export function verifyTable(r: VerifyResult): string {
     ...(r.estimatedCapacity ? [rowsOf('estimated capacity', r.estimatedCapacity)] : []),
     ...Object.entries(r.byFamily).map(([k, m]) => rowsOf(`family ${k}`, m)),
     ...Object.entries(r.byPowder).map(([k, m]) => rowsOf(`powder ${k}`, m)),
-    ...Object.entries(r.grouped?.groups ?? {}).map(([k, m]) => rowsOf(`${r.grouped?.by} ${k}`, m)),
+    // --group-by family or powder repeats the rows listed above
+    ...(r.grouped && r.grouped.by !== 'family' && r.grouped.by !== 'powder'
+      ? Object.entries(r.grouped.groups).map(([k, m]) => rowsOf(`${r.grouped?.by} ${k}`, m))
+      : []),
     ...(r.notInFittedSet
       ? [
           rowsOf(

@@ -57,6 +57,10 @@ def test_a_product_that_is_whole_on_paper_is_exact_in_floating_point() -> None:
     assert list(islice(real_counts(90, 0.7), 6)) == [63] * 6
 
 
+def test_a_whole_product_stays_whole_over_a_long_run() -> None:
+    assert set(islice(real_counts(180, 0.7), 200_000)) == {126}
+
+
 def test_every_whole_product_of_a_batch_and_a_percent_share_is_kept_every_step() -> None:
     for batch in range(1, 257):
         for percent in range(101):
