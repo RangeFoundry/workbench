@@ -21,20 +21,23 @@ export function guardPop(on: (e: PopStateEvent) => void) {
   }
 }
 
-/** Backs the app took itself whose popstate has not arrived yet. */
-let ownBacks = 0
+/** Backs the app took itself whose popstate has not arrived yet, each with the address it keeps. */
+const ownBacks: (string | undefined)[] = []
 
-/** A Back no `guardPop` handler takes for the user's, also one added before its popstate arrives. */
-export function backQuietly() {
-  ownBacks++
+/** A Back no `guardPop` handler takes for the user's, also one added before its popstate arrives; with `keep`, the entry it lands on gets that address. */
+export function backQuietly(keep?: string) {
+  ownBacks.push(keep)
   window.history.back()
 }
 
 // added when the settings provider loads, before the router mounts and adds its own
 if (typeof window !== 'undefined')
   window.addEventListener('popstate', (e) => {
-    if (ownBacks) {
-      ownBacks--
+    if (ownBacks.length) {
+      const keep = ownBacks.shift()
+      // an address rewritten on the entry left behind (Copy link, filters) stays, and the router reads it
+      if (keep && keep !== window.location.href)
+        window.history.replaceState(window.history.state, '', keep)
       // a guard added meanwhile has its own entry under this move, which the router must not see either
       if (pops.size) e.stopImmediatePropagation()
       return

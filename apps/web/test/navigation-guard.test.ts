@@ -3,6 +3,8 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 /** A navigation the guard lets through. */
 const go = vi.fn()
 let popListener: ((e: PopStateEvent) => void) | undefined
+/** The state and address of each `replaceState`. */
+const replaced: [unknown, string][] = []
 
 // the module adds its Back and Forward listener when it loads
 vi.stubGlobal('window', {
@@ -10,7 +12,12 @@ vi.stubGlobal('window', {
     if (type === 'popstate') popListener = on
   },
   // a Back moves in a later task: its popstate arrives when the test pops
-  history: { back: () => {} },
+  history: {
+    back: () => {},
+    state: { key: 'k' },
+    replaceState: (state: unknown, _: string, url: string) => replaced.push([state, url]),
+  },
+  location: { href: 'https://example.test/workbench/' },
 })
 const { backQuietly, guardNavigation, guardPop, whenAllowed } = await import(
   '../src/lib/navigation-guard.ts'
@@ -109,5 +116,12 @@ describe('guardPop', () => {
     pop()
     expect(asked).toEqual(['second'])
     remove()
+  })
+
+  it('gives the entry a Back the app took itself lands on the address it keeps', () => {
+    replaced.length = 0
+    backQuietly('https://example.test/workbench/#units=si')
+    pop()
+    expect(replaced).toEqual([[{ key: 'k' }, 'https://example.test/workbench/#units=si']])
   })
 })
