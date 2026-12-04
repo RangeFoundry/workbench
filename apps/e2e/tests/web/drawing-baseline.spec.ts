@@ -63,6 +63,8 @@ const samples = [
   // VII shotshell with its cone, IX
   'cip-9-c-f-mori-2006-09-19',
   'cip-35-r-gr-1994-03-01',
+  // X: the longest
+  'cip-366-tkm-2020-11-10',
 ]
 
 type View = [number, 'light' | 'dark']
