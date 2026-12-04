@@ -20,6 +20,8 @@ jobs:
       PAGES_BASE_PATH: /workbench
       WEB_URL: http://localhost:3003/workbench/
       NEXT_PUBLIC_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      # the test fixture records the smoke spec opens join the catalog bundle of this job's builds (tools/src/catalog/build.ts, compose.yaml)
+      E2E_RECORDS: tooling/test-kit/records
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
