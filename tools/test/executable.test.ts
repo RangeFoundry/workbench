@@ -35,11 +35,19 @@ it('skips a file on PATH that cannot run', () => {
   expect(() => executable('a-program-not-runnable')).toThrow('a-program-not-runnable not found')
 })
 
-it('takes git from a system directory before PATH', () => {
-  const dir = directory()
-  writeFileSync(join(dir, 'git'), '', { mode: 0o755 })
-  vi.stubEnv('PATH', dir)
-  expect(executable('git')).not.toBe(join(dir, 'git'))
+it('takes git from the folder of Node before PATH', () => {
+  const node = directory()
+  const path = directory()
+  writeFileSync(join(node, 'git'), '', { mode: 0o755 })
+  writeFileSync(join(path, 'git'), '', { mode: 0o755 })
+  vi.stubEnv('PATH', path)
+  const execPath = process.execPath
+  process.execPath = join(node, 'node')
+  try {
+    expect(executable('git')).toBe(join(node, 'git'))
+  } finally {
+    process.execPath = execPath
+  }
 })
 
 it('finds pnpm next to the script that runs it', () => {
