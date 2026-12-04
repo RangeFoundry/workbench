@@ -213,14 +213,39 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
 
+  # The spelling of the tracked text files (typos, which skips `_typos.toml` itself) on every run, in parallel with the
+  # other jobs: the plan skips `static` for prose that no other check reads, which is where a word breaks.
+  typos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node from .nvmrc runs the message list (i18n.mts imports no package)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Spelling of code, comments, docs and UI text (typos)
+        run: |
+          curl --proto "=https" --tlsv1.2 --fail --silent --show-error --location --retry 3 --max-time 60 --output "$RUNNER_TEMP/typos.tar.gz" "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          echo "$TYPOS_SHA256  $RUNNER_TEMP/typos.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/typos.tar.gz" --directory "$RUNNER_TEMP" ./typos
+          "$RUNNER_TEMP/typos"
+          # the English messages apart, without the UK words of code names; a file, as a pipe hides a failed list
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/i18n.mts messages > "$RUNNER_TEMP/messages.txt"
+          "$RUNNER_TEMP/typos" - < "$RUNNER_TEMP/messages.txt"
+
   # The one check the ruleset requires: it waits for every other job of this workflow and fails when one failed or
-  # was cancelled, or was skipped where the plan cannot skip it (only `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false). It
-  # also checks the spelling of the tracked text files (typos, which skips `_typos.toml` itself) on every run: the
-  # plan skips `static` for prose that no other check reads, which is where a word breaks.
+  # was cancelled, or was skipped where the plan cannot skip it (only `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false).
   check:
     needs:
       [
         changes,
+        typos,
         static,
         test,
         docs,
@@ -237,23 +262,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Node from .nvmrc runs the message list (i18n.mts imports no package)
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - name: Spelling of code, comments, docs and UI text (typos)
-        run: |
-          curl --proto "=https" --tlsv1.2 --fail --silent --show-error --location --output "$RUNNER_TEMP/typos.tar.gz" "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"
-          echo "$TYPOS_SHA256  $RUNNER_TEMP/typos.tar.gz" | sha256sum --check
-          tar --extract --gzip --file "$RUNNER_TEMP/typos.tar.gz" --directory "$RUNNER_TEMP" ./typos
-          "$RUNNER_TEMP/typos"
-          # the English messages apart, without the UK words of code names; a file, as a pipe hides a failed list
-          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/i18n.mts messages > "$RUNNER_TEMP/messages.txt"
-          "$RUNNER_TEMP/typos" - < "$RUNNER_TEMP/messages.txt"
       - name: Results of the other jobs
         env:
           NEEDS: ${{ toJSON(needs) }}
