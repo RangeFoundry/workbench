@@ -267,6 +267,10 @@
                 }
               ],
               "description": "Coverage of the 90 % interval; null without rows or without an interval."
+            },
+            "elasticity": {
+              "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+              "$ref": "#/$defs/chargeElasticity"
             }
           },
           "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -426,6 +430,10 @@
                   }
                 ],
                 "description": "Coverage of the 90 % interval; null without rows or without an interval."
+              },
+              "elasticity": {
+                "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                "$ref": "#/$defs/chargeElasticity"
               }
             },
             "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -587,6 +595,10 @@
                   }
                 ],
                 "description": "Coverage of the 90 % interval; null without rows or without an interval."
+              },
+              "elasticity": {
+                "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                "$ref": "#/$defs/chargeElasticity"
               }
             },
             "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -756,6 +768,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "elasticity": {
+                    "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                    "$ref": "#/$defs/chargeElasticity"
                   }
                 },
                 "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -916,6 +932,10 @@
                 }
               ],
               "description": "Coverage of the 90 % interval; null without rows or without an interval."
+            },
+            "elasticity": {
+              "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+              "$ref": "#/$defs/chargeElasticity"
             }
           },
           "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -1071,6 +1091,10 @@
                 }
               ],
               "description": "Coverage of the 90 % interval; null without rows or without an interval."
+            },
+            "elasticity": {
+              "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+              "$ref": "#/$defs/chargeElasticity"
             },
             "powders": {
               "type": "integer",
@@ -1704,6 +1728,10 @@
                           }
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                      },
+                      "elasticity": {
+                        "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                        "$ref": "#/$defs/chargeElasticity"
                       }
                     },
                     "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -2186,6 +2214,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "elasticity": {
+                  "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                  "$ref": "#/$defs/chargeElasticity"
                 }
               },
               "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -2345,6 +2377,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "elasticity": {
+                    "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                    "$ref": "#/$defs/chargeElasticity"
                   }
                 },
                 "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -2506,6 +2542,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "elasticity": {
+                    "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                    "$ref": "#/$defs/chargeElasticity"
                   }
                 },
                 "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -2675,6 +2715,10 @@
                           }
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                      },
+                      "elasticity": {
+                        "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                        "$ref": "#/$defs/chargeElasticity"
                       }
                     },
                     "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -2835,6 +2879,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "elasticity": {
+                  "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                  "$ref": "#/$defs/chargeElasticity"
                 }
               },
               "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -2990,6 +3038,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "elasticity": {
+                  "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                  "$ref": "#/$defs/chargeElasticity"
                 },
                 "powders": {
                   "type": "integer",
@@ -3406,6 +3458,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "elasticity": {
+                  "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                  "$ref": "#/$defs/chargeElasticity"
                 }
               },
               "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -3565,6 +3621,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "elasticity": {
+                    "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                    "$ref": "#/$defs/chargeElasticity"
                   }
                 },
                 "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -3726,6 +3786,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "elasticity": {
+                    "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                    "$ref": "#/$defs/chargeElasticity"
                   }
                 },
                 "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -3895,6 +3959,10 @@
                           }
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                      },
+                      "elasticity": {
+                        "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                        "$ref": "#/$defs/chargeElasticity"
                       }
                     },
                     "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -4055,6 +4123,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "elasticity": {
+                  "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                  "$ref": "#/$defs/chargeElasticity"
                 }
               },
               "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -4210,6 +4282,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "elasticity": {
+                  "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                  "$ref": "#/$defs/chargeElasticity"
                 },
                 "powders": {
                   "type": "integer",
@@ -5641,6 +5717,10 @@
                           }
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                      },
+                      "elasticity": {
+                        "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                        "$ref": "#/$defs/chargeElasticity"
                       }
                     },
                     "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
@@ -5912,6 +5992,79 @@
         "required": ["rows", "velocity", "pressure"],
         "additionalProperties": false
       }
+    },
+    "chargeElasticity": {
+      "type": "object",
+      "properties": {
+        "velocity": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "number",
+                  "description": "Median over the groups of the slope of the model values."
+                },
+                "printed": {
+                  "type": "number",
+                  "description": "Median over the groups of the slope of the printed values."
+                },
+                "ratio": {
+                  "description": "`model` over `printed`, the ratio of the two medians; null when `printed` is not above 0.",
+                  "type": ["number", "null"]
+                },
+                "groups": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Groups the medians are taken over."
+                }
+              },
+              "required": ["model", "printed", "ratio", "groups"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Of the muzzle velocity over the used rows; null without a group of three charges."
+        },
+        "pressure": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "number",
+                  "description": "Median over the groups of the slope of the model values."
+                },
+                "printed": {
+                  "type": "number",
+                  "description": "Median over the groups of the slope of the printed values."
+                },
+                "ratio": {
+                  "description": "`model` over `printed`, the ratio of the two medians; null when `printed` is not above 0.",
+                  "type": ["number", "null"]
+                },
+                "groups": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Groups the medians are taken over."
+                }
+              },
+              "required": ["model", "printed", "ratio", "groups"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Of the peak pressure over the used rows that print one in bar, with a model peak above 0; null without a group of three such charges."
+        }
+      },
+      "required": ["velocity", "pressure"],
+      "additionalProperties": false
     },
     "pooledByBarrel": {
       "type": "object",

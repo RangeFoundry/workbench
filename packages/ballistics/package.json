@@ -1,13 +1,15 @@
 {
   "name": "@rangefoundry/ballistics",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The ballistics models in SI: the interior model with its load records, charge solver, ranges, ladders, powder and pressure-curve fits and the advisory registry, and the exterior atmosphere, drag, trajectory, stability, truing and range strings.",
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RangeFoundry/workbench.git",
     "directory": "packages/ballistics"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "type": "module",
   "engines": {

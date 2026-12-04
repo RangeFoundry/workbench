@@ -38,7 +38,7 @@ export interface Row {
   bulletMass?: number | undefined
   /** The bullet as a published table prints it (free text): a row whose bullet is a stand-in is grouped by the construction its words name. */
   printedBullet?: string | undefined
-  /** A free label of the source table: carried with the row, part of a result only as a factor key of `--pressure-factor table` or `table-cartridge`. */
+  /** A free label of the source table: carried with the row, part of a result only as a factor key of `--pressure-factor table` or `table-cartridge` and as the source of a charge elasticity ladder. */
   table?: string | undefined
 }
 
