@@ -49,6 +49,16 @@ describe('readNumber', () => {
   it('rejects a long cell that is no number in linear time', () => {
     expect(readNumber(`${'1'.repeat(50_000)}x`, '.')).toBeUndefined()
   })
+
+  it('takes the group mark only between groups of three digits', () => {
+    expect(readNumber('6.5', ',')).toBeUndefined()
+    expect(readNumber('1,5', '.')).toBeUndefined()
+    expect(readNumber('0.500', ',')).toBeUndefined()
+    expect(readNumber('1.234,5', ',')).toBe(1234.5)
+    expect(readNumber('1,234.5', '.')).toBe(1234.5)
+    expect(readNumber('7,62', ',')).toBe(7.62)
+    expect(readNumber('7.62', '.')).toBe(7.62)
+  })
 })
 
 describe('readTable', () => {
