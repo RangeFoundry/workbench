@@ -62,6 +62,13 @@ test('keeps the draft in the browser, reopens it and offers the face in the shot
   await expect(page.getByLabel('Event', { exact: true })).toHaveValue('25-m')
 })
 
+test('starts from a catalogue face', async ({ page }) => {
+  await gotoHydrated(page, '/targets/designer')
+  await page.getByRole('combobox', { name: 'Start from a record' }).fill('Nr. 1, reduziert')
+  await page.getByRole('option', { name: 'BDMP BDMP-Scheibe Nr. 1, reduziert für 25 m' }).click()
+  await expect(page.getByLabel('Ring 1 diameter')).toHaveValue('85')
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`has no accessibility violations in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
