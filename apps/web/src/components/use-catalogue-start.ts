@@ -22,21 +22,22 @@ export function useCatalogueStart<D>(
 ) {
   const latest = useRef({ setup, say, show })
   latest.current = { setup, say, show }
-  const started = useRef<string>(undefined)
+  const started = useRef<object>(undefined)
 
   const start = useCallback(async (id: string) => {
     const { setup, say, show } = latest.current
-    started.current = id
+    const token = {}
+    started.current = token
     say(setup.loadingText)
     try {
       const design = await setup.load(id)
-      if (started.current !== id) return
+      if (started.current !== token) return
       if (typeof design === 'object' && design !== null && 'loadNote' in design)
         return say(design.loadNote)
       await show(design)
       say(undefined)
     } catch {
-      if (started.current === id) say(setup.failText)
+      if (started.current === token) say(setup.failText)
     }
   }, [])
   const cancel = useCallback(() => {
