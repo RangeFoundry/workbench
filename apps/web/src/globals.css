@@ -94,6 +94,13 @@
   }
 }
 
+/* html outranks the dark print mapping of mantine-print.css, which would put gray-5 on the gray-2 disabled fill */
+@media print {
+  html:root[data-mantine-color-scheme="dark"] {
+    --mantine-color-disabled-color: var(--muted);
+  }
+}
+
 body {
   line-height: 1.5;
 }
@@ -9474,7 +9481,7 @@ main .session-shots th:nth-child(-n + 2) {
   background: var(--surface);
 }
 
-@container (width <= 26rem) {
+@container (width < 26rem) {
   /* a body of fixed height (expanded) gives the room left to the side, not to the canvas row */
   .target-body {
     grid-template-columns: minmax(0, 1fr);

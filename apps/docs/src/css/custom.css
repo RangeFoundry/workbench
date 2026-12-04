@@ -167,3 +167,17 @@ body {
 .ui-embed {
   margin-bottom: var(--ifm-leading);
 }
+
+/* the Prism theme is dark and Docusaurus writes its colors inline: code prints in the page's text colors */
+@media print {
+  .theme-code-block,
+  .theme-code-block pre {
+    color: var(--ifm-font-color-base) !important;
+    background-color: var(--ifm-code-background) !important;
+  }
+
+  .theme-code-block .token-line,
+  .theme-code-block .token {
+    color: inherit !important;
+  }
+}
