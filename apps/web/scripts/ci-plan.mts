@@ -218,9 +218,12 @@ const everything = (reason: string): Plan => ({
   reason,
 })
 
-/** A folder with a `package.json`, from which pnpm finds the workspaces a change reaches; the catalog reader and the test fixture records are not one: the bundle it writes and the fixtures are read by the web, API and CLI tests, which pnpm does not see. */
+/** A folder with a `package.json`, from which pnpm finds the workspaces a change reaches; the catalog reader, the test fixture records and the program lookup this plan imports are not one: the bundle it writes, the fixtures and the lookup are read by the web, API and CLI tests, which pnpm does not see. */
 const inWorkspace = (file: string) => {
-  if (/^(tools\/src\/catalog|packages\/catalog-files|tooling\/test-kit\/records)\//.test(file))
+  if (
+    /^(tools\/src\/catalog|packages\/catalog-files|tooling\/test-kit\/records)\//.test(file) ||
+    file === 'tools/src/executable.ts'
+  )
     return false
   const folder = /^((packages|apps|tooling)\/[^/]+|tools)\//.exec(file)?.[1]
   return folder !== undefined && existsSync(path.join(repoRoot, folder, 'package.json'))

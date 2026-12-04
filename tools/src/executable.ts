@@ -4,11 +4,11 @@ import { delimiter, dirname, isAbsolute, join } from 'node:path'
 // without a shell, Node launches no .cmd or .bat file on Windows
 const extension = process.platform === 'win32' ? '.exe' : ''
 
-/** The directory of the running Node, then the pnpm that runs the script, then the system directories, then `PATH`, which `pnpm run` starts with the `node_modules/.bin` folders. */
+/** The directory of the running Node, then the system directories, then the pnpm that runs the script, then `PATH`, which `pnpm run` starts with the `node_modules/.bin` folders. */
 function searchDirectories(): string[] {
   const path = (process.env.PATH ?? '').split(delimiter)
   const pnpm = process.env.npm_execpath === undefined ? [] : [dirname(process.env.npm_execpath)]
-  return [dirname(process.execPath), ...pnpm, '/usr/local/bin', '/usr/bin', '/bin', ...path].filter(
+  return [dirname(process.execPath), '/usr/local/bin', '/usr/bin', '/bin', ...pnpm, ...path].filter(
     (dir) => isAbsolute(dir),
   )
 }
@@ -22,7 +22,7 @@ function runnable(file: string): boolean {
   }
 }
 
-/** Looked up next to the running Node, next to the pnpm that runs the script, in the system directories and through `PATH`. */
+/** Looked up next to the running Node, in the system directories, next to the pnpm that runs the script and through `PATH`. */
 export function executable(name: string): string {
   const found = searchDirectories()
     .map((dir) => join(dir, name + extension))

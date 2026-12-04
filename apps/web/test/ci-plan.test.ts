@@ -250,6 +250,8 @@ it('tests every group for a change outside the workspaces, an unknown or empty s
   expect(plan(['tools/src/catalog/build.ts'], closure, ['tools', 'cli', 'docs']).tests).toEqual(
     testJobs(),
   )
+  // the program lookup this plan imports
+  expect(plan(['tools/src/executable.ts'], closure, ['tools', 'docs']).tests).toEqual(testJobs())
   expect(
     plan(['packages/catalog-files/src/read-kind.ts'], closure, ['catalog-files', 'cli', 'tools']),
   ).toMatchObject({ e2e: true, prerender: 'full', tests: testJobs() })
