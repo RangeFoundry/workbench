@@ -172,13 +172,15 @@ const privateDependencyProblems = (manifest: Manifest, privates: Set<string>) =>
 /** One line each; `privates` are the names of the unpublished workspace packages, which no published package may depend on. */
 export function packProblems(dir: string, privates = new Set<string>()): string[] {
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest
+  const privateProblems = privateDependencyProblems(manifest, privates)
+  // pnpm refuses to pack a package that depends on a private workspace package (ERR_PNPM_PRIVATE_WORKSPACE_DEPENDENCY)
+  if (privateProblems.length > 0) return privateProblems
   const pack = packOf(dir)
   if (!pack) return ['pnpm pack listed no package']
   const files = new Set(pack.files.map((f) => f.path))
   const problems = ['README.md']
     .filter((f) => !files.has(f))
     .map((f) => `${f} is not in the tarball`)
-  problems.push(...privateDependencyProblems(manifest, privates))
   const entries = [
     manifest.main,
     manifest.types,
