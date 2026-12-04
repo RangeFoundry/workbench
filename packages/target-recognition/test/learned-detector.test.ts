@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { seededUniforms } from '@rangefoundry/statistics'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import type { HoleProposal } from '../src/hole-detection.ts'
@@ -170,20 +171,9 @@ const bigStub =
     return { data, dims: [1, 1, gh, gw] }
   }
 
-/** mulberry32: a deterministic stream of floats in [0, 1) */
-const seeded = (start: number) => {
-  let seed = start
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
 describe('learnedDetector clustering at scale', () => {
   it('gives the cluster ids of the pairwise comparison of every two peaks', async () => {
-    const next = seeded(20_260_101)
+    const next = seededUniforms(20_260_101)
     const cells: [number, number][] = []
     for (let i = 0; i < 1500; i++) cells.push([Math.floor(next() * 400), Math.floor(next() * 299)])
     const { proposals } = await learnedDetector(manifest, bigStub(cells)).propose({
