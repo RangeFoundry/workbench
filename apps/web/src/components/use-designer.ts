@@ -9,6 +9,7 @@ import { namedKey } from '../lib/user-data.ts'
 import type { FileMenuHandle } from './file-menu.tsx'
 import { useShortcuts } from './shortcuts.tsx'
 import { useUnits } from './units-settings.tsx'
+import { type LoadNote, useCatalogueStart } from './use-catalogue-start.ts'
 import { type KeptData, useKeptDraft } from './use-kept-draft.ts'
 import { useRecordLink } from './use-record-link.ts'
 
@@ -31,11 +32,6 @@ interface Draft<K extends UserRecord['kind']> {
 
 /** A shared action as the designer's own action type: every designer's reducer takes them. */
 const asAction = <D, A>(a: DesignerAction<D>) => a as unknown as A
-
-/** The line `load` shows in place of a design. */
-interface LoadNote {
-  loadNote: MessageDescriptor
-}
 
 /** What a designer gives `useDesigner`. */
 interface DesignerSetup<D, A, K extends UserRecord['kind']> {
@@ -133,26 +129,12 @@ export function useDesigner<D, A extends { type: string }, K extends UserRecord[
       startNew(design, blankKey, () => dispatch(asAction<D, A>({ type: 'start', design }))),
     [startNew, blankKey],
   )
-  const start = useCallback(
-    async (id: string) => {
-      const { load, loadingText, failText } = latest.current
-      setLoading(loadingText)
-      try {
-        const design = await load(id, system)
-        if (typeof design === 'object' && design !== null && 'loadNote' in design) {
-          setLoading(design.loadNote)
-          return
-        }
-        // a catalogue design is kept from its first edit: a reload of its link adds no record
-        await startNew(design, keyOf(design), () =>
-          dispatch(asAction<D, A>({ type: 'start', design })),
-        )
-        setLoading(undefined)
-      } catch {
-        setLoading(failText)
-      }
-    },
-    [system, startNew, keyOf],
+  const { start } = useCatalogueStart<D>(
+    { ...setup, load: (id) => setup.load(id, system) },
+    setLoading,
+    // a catalogue design is kept from its first edit: a reload of its link adds no record
+    (design) =>
+      startNew(design, keyOf(design), () => dispatch(asAction<D, A>({ type: 'start', design }))),
   )
   // a record page's "Start a new ... from this one" link
   useEffect(() => {

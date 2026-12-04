@@ -151,10 +151,12 @@ test('a powder design fills the model values, is marked and named in the run and
 
 test('starts from a catalogue powder', async ({ page }) => {
   await gotoHydrated(page, '/powders/designer')
-  await page.getByRole('combobox', { name: 'Start from a record' }).fill('FP15')
-  await page.getByRole('option', { name: /FP15$/ }).click()
-  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('FP15')
-  await expect(field(page, 'Vivacity')).toHaveValue('3.2')
+  // a catalogue record of kind derived: its burn law starts as a fitted design
+  await page.getByRole('combobox', { name: 'Start from a record' }).fill('N140')
+  await page.getByRole('option', { name: /N140$/ }).click()
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('N140')
+  await expect(field(page, 'Vivacity')).toHaveValue('0.7384')
+  await expect(page.getByLabel('Values came about by')).toHaveValue('fitted')
 })
 
 for (const scheme of ['light', 'dark'] as const) {
