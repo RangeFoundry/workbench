@@ -1,0 +1,38 @@
+{
+  "id": "csr-hornady-eld-x-extremely-low-drag-expanding-25418",
+  "manufacturer": "hornady",
+  "name": "ELD-X Extremely Low Drag - eXpanding 25418",
+  "caliber": ".257",
+  "diameter": {
+    "value": 6.53
+  },
+  "mass": {
+    "value": 7.1278801
+  },
+  "length": {
+    "value": 31.3
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.465
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.234
+    }
+  ],
+  "note": "Length measured on the illustration of hornady.com (side view of the bullet, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

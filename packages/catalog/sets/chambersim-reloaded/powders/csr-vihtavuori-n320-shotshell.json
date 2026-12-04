@@ -1,0 +1,43 @@
+{
+  "id": "csr-vihtavuori-n320-shotshell",
+  "manufacturer": "vihtavuori",
+  "name": "N320 (shotshell)",
+  "bulkDensity": {
+    "value": 0.55
+  },
+  "scope": ["shotgun"],
+  "sourceModel": {
+    "model": "chambersim-records",
+    "burnRate": 8.631,
+    "form": {
+      "a0": 0,
+      "a1": 0,
+      "z1": 0.3,
+      "z2": 0.6
+    },
+    "heat": {
+      "value": 4100000
+    },
+    "gamma": 1.23,
+    "density": {
+      "value": 1.58
+    },
+    "referenceTemperature": {
+      "value": 294.15
+    },
+    "quality": 0.05
+  },
+  "note": "FOR SHOTSHELLS ONLY (caliber with Shotshell = yes). The burn rate Ba is fitted to 8 start and maximum loads of Vihtavuori's published 12/76 shotgun tables (lead and steel shot, 28 inch barrel, velocities only, no pressures) with the shotshell model of the solver: velocity error 1.9 % rms; no load of the tables may exceed the C.I.P. maximum of 1050 bar in the model (the velocities alone do not determine Ba without pressures). Pressures are not published and so not fitted: they vary with wad and primer, which the model does not know. With a rifle or handgun cartridge the value is wrong: use the other record of this powder. Qex (energy content) and pcd (bulk density) as published by Vihtavuori; not published and therefore only typical values: k, material density, form function. Check every load against the manufacturer's current load data.",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["bulkDensity", "scope", "sourceModel"],
+        "note": "Vihtavuori reloading data shotgun 12/76, lead and steel shot (2020; scripts/data/loaddata/vv_shot_extract.py, analysis/fit_vv_shot.py)"
+      }
+    ]
+  }
+}

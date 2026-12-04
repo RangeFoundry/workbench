@@ -1,0 +1,33 @@
+{
+  "id": "csr-lapua-fmj-rn-r429-309-75-gr",
+  "manufacturer": "lapua",
+  "name": "FMJ-RN R429 .309 75 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.85
+  },
+  "mass": {
+    "value": 4.85991825
+  },
+  "length": {
+    "value": 12.5
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.1277
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

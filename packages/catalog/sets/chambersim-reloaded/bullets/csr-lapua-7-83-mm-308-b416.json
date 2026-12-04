@@ -1,0 +1,46 @@
+{
+  "id": "csr-lapua-7-83-mm-308-b416",
+  "manufacturer": "lapua",
+  "name": "7.83 mm (.308'') B416",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 12.959782
+  },
+  "length": {
+    "value": 36.07
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.8
+    },
+    "length": {
+      "value": 6.2
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.518
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.235
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-vld-hunting-30514",
+  "manufacturer": "berger",
+  "name": "VLD Hunting 30514",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 12.3117929
+  },
+  "length": {
+    "value": 34.8
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 5.5
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.566
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.29
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

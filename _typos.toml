@@ -8,6 +8,8 @@ extend-exclude = [
   ".git/",
   # records quote names, titles and units in the language of their source
   "packages/catalog/records/",
+  # a shipped data set is converted from its source, whose names and notes stay as published
+  "packages/catalog/sets/*/",
   # generated or copied byte for byte from a tool
   "pnpm-lock.yaml",
   # the API contract as last released, rewritten only for a breaking change

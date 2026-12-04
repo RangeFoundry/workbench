@@ -1,0 +1,36 @@
+{
+  "id": "csr-sierra-tipped-varmintking-1507",
+  "manufacturer": "sierra",
+  "name": "Tipped VarmintKing 1507",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 4.5359237
+  },
+  "length": {
+    "value": 22.9
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 4.6
+    },
+    "length": {
+      "value": 3.3
+    }
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

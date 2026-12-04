@@ -1,0 +1,43 @@
+{
+  "id": "csr-balistix-rbt-target-hbn-375-250-gr",
+  "manufacturer": "balistix",
+  "name": "RBT Target (HBN) .375 250 gr",
+  "caliber": ".375",
+  "diameter": {
+    "value": 9.5
+  },
+  "mass": {
+    "value": 16.1997275
+  },
+  "length": {
+    "value": 36.7
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7.01
+    },
+    "length": {
+      "value": 5.99
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.43
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Balistix Bullets, January 2025)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

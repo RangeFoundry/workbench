@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-mjg-hsx-g0001-14",
+  "manufacturer": "sax",
+  "name": "MJG-HSX G0001.14",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 5.903180701
+  },
+  "length": {
+    "value": 27
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.4
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

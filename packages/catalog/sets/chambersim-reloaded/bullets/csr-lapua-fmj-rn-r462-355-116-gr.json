@@ -1,0 +1,33 @@
+{
+  "id": "csr-lapua-fmj-rn-r462-355-116-gr",
+  "manufacturer": "lapua",
+  "name": "FMJ-RN R462 .355 116 gr",
+  "caliber": ".355",
+  "diameter": {
+    "value": 9.02
+  },
+  "mass": {
+    "value": 7.51667356
+  },
+  "length": {
+    "value": 15.11
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.117
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

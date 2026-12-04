@@ -1,0 +1,27 @@
+{
+  "id": "csr-ppu-sp-b-428",
+  "manufacturer": "ppu",
+  "name": "SP B-428",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 11.27501034
+  },
+  "length": {
+    "value": 30.5
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

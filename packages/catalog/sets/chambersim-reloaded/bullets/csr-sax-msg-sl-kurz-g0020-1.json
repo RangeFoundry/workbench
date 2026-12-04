@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-msg-sl-kurz-g0020-1",
+  "manufacturer": "sax",
+  "name": "MSG-SL kurz G0020.1",
+  "caliber": ".510",
+  "diameter": {
+    "value": 12.95
+  },
+  "mass": {
+    "value": 38.801587308
+  },
+  "length": {
+    "value": 51.8
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.67
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "csr-sako-speedhead-0-224-49-gr",
+  "manufacturer": "sako",
+  "name": "Speedhead 0.224 49 gr",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 3.17514659
+  },
+  "length": {
+    "value": 17.2
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.189
+    }
+  ],
+  "note": "Length estimated from mass, diameter and bullet type (match), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "base", "ballisticCoefficients"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (match), about 10 % uncertain"
+      }
+    ]
+  }
+}

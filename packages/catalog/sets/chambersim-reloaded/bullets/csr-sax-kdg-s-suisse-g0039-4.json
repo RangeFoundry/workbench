@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-kdg-s-suisse-g0039-4",
+  "manufacturer": "sax",
+  "name": "KDG-S (Suisse) G0039.4",
+  "caliber": ".306",
+  "diameter": {
+    "value": 7.78
+  },
+  "mass": {
+    "value": 9.20144522
+  },
+  "length": {
+    "value": 31.2
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.57
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

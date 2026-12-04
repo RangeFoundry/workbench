@@ -1,0 +1,43 @@
+{
+  "id": "csr-styria-arms-aero-sb-204-35-gr",
+  "manufacturer": "styria-arms",
+  "name": "AERO SB, .204 35 gr",
+  "caliber": ".204",
+  "diameter": {
+    "value": 5.18
+  },
+  "mass": {
+    "value": 2.26796185
+  },
+  "length": {
+    "value": 16.84
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 4.76
+    },
+    "length": {
+      "value": 1.75
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.1503
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Styria Arms Mayerl, 01-Oct-2026)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

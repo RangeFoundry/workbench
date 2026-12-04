@@ -1,0 +1,33 @@
+{
+  "id": "csr-speer-varmint-hollow-point-19-1407",
+  "manufacturer": "speer",
+  "name": "Varmint Hollow Point 19-1407",
+  "caliber": ".257",
+  "diameter": {
+    "value": 6.53
+  },
+  "mass": {
+    "value": 6.479891
+  },
+  "length": {
+    "value": 24.6
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.255
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

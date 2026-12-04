@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-target-22419",
+  "manufacturer": "berger",
+  "name": "Target 22419",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 4.47112479
+  },
+  "length": {
+    "value": 24.2
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 2.9
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.337
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.167
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

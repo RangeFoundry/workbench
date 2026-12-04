@@ -1,0 +1,31 @@
+{
+  "id": "csr-sierra-sbt-varmintking-1515",
+  "manufacturer": "sierra",
+  "name": "SBT VarmintKing 1515",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 5.1839128
+  },
+  "length": {
+    "value": 22.8
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "note": "Length measured on the product photo of sierrabullets.com (side view of the bullet, length / width x diameter), about 3 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

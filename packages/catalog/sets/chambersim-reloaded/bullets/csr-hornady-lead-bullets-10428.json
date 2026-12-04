@@ -1,0 +1,40 @@
+{
+  "id": "csr-hornady-lead-bullets-10428",
+  "manufacturer": "hornady",
+  "name": "Lead Bullets 10428",
+  "caliber": ".358",
+  "diameter": {
+    "value": 9.09
+  },
+  "mass": {
+    "value": 10.23822778
+  },
+  "length": {
+    "value": 18.3
+  },
+  "construction": {
+    "raw": "lead",
+    "core": {
+      "material": "lead"
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.139
+    }
+  ],
+  "note": "Length measured on the illustration of hornady.com (side view of the bullet, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "construction", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

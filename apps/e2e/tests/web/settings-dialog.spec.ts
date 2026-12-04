@@ -140,13 +140,14 @@ test('the Manufacturers section of General deletes a user manufacturer that no r
   await expect(panel).toContainText('Kept used by 1')
 })
 
-test('the tabs General, Units and Workbench are each reached by keyboard', async ({ page }) => {
+test('each settings tab is reached by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./powders')
   const dialog = await openFrom(page, sidebarSettings(page))
   const tabs = dialog.getByRole('tablist', { name: 'Settings' })
   await expect(tabs).toHaveAttribute('aria-orientation', 'vertical')
-  const names = ['General', 'Units', 'Workbench']
+  // the catalog ships a data set, so the Data sources tab is listed
+  const names = ['General', 'Units', 'Workbench', 'Data sources']
   await expect(tabs.getByRole('tab')).toHaveText(names)
   await tabs.getByRole('tab', { name: 'General' }).focus()
   for (const name of names.slice(1)) {

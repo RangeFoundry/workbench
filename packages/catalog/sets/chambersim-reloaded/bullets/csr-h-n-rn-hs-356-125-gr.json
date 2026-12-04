@@ -1,0 +1,28 @@
+{
+  "id": "csr-h-n-rn-hs-356-125-gr",
+  "manufacturer": "h-n",
+  "name": "RN HS .356 125 gr",
+  "caliber": ".356",
+  "diameter": {
+    "value": 9.04
+  },
+  "mass": {
+    "value": 8.09986375
+  },
+  "length": {
+    "value": 15.5
+  },
+  "note": "Length measured on the product photo of hn-sport.de (standing bullet; camera elevation and scale fixed with a caliper measurement of one bullet), about 4 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

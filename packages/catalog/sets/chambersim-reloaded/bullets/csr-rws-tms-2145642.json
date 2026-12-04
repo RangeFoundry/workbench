@@ -1,0 +1,39 @@
+{
+  "id": "csr-rws-tms-2145642",
+  "manufacturer": "rws",
+  "name": "Tms 2145642",
+  "caliber": ".228",
+  "diameter": {
+    "value": 5.79
+  },
+  "mass": {
+    "value": 4.60072261
+  },
+  "length": {
+    "value": 24
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "note": "Length estimated from mass, diameter and bullet type (match), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "base"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (match), about 10 % uncertain"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-kjg-bcs-g0034",
+  "manufacturer": "sax",
+  "name": "KJG-BCS G0034",
+  "caliber": ".584",
+  "diameter": {
+    "value": 14.83
+  },
+  "mass": {
+    "value": 37.097375975
+  },
+  "length": {
+    "value": 36.1
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.32
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

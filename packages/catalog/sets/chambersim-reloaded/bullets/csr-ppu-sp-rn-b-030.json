@@ -1,0 +1,27 @@
+{
+  "id": "csr-ppu-sp-rn-b-030",
+  "manufacturer": "ppu",
+  "name": "SP RN B-030",
+  "caliber": ".310",
+  "diameter": {
+    "value": 7.87
+  },
+  "mass": {
+    "value": 7.97026593
+  },
+  "length": {
+    "value": 18.3
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "csr-imr-7828",
+  "manufacturer": "imr",
+  "name": "7828",
+  "sourceModel": {
+    "model": "chambersim-records",
+    "burnRate": 0.442,
+    "form": {
+      "a0": 0,
+      "a1": 0,
+      "z1": 0.3,
+      "z2": 0.6
+    },
+    "heat": {
+      "value": 4300000
+    },
+    "gamma": 1.24,
+    "density": {
+      "value": 1.62
+    },
+    "bulkDensity": {
+      "value": 0.94
+    },
+    "referenceTemperature": {
+      "value": 294.15
+    },
+    "quality": 0.65
+  },
+  "note": "Burn rate Ba fitted to 192 start and maximum loads of the manufacturer's published load data (18 cartridges), velocity error 4.2 % rms, pressure error 13 % rms (published pressures). Not published and therefore only typical or chosen values: Qex (the type (single/double base) is not published, double-base assumed because it fits the velocities better), k, material density pc, bulk density pcd, and the form function (a0, z1, z2: the data hardly determine it). Check every load against the manufacturer's current load data. Bulk density 940 kg/m3: Nosler, fiches de rechargement en ligne : densité implicite (charge / (densité de chargement × capacité en eau)), médiane de 141 lignes sur 47 fiches, relevé du 2026-10-13. Table de Nosler, pas une valeur du fabricant de la poudre..",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["sourceModel"],
+        "note": "Hodgdon Reloading Manual 2024 and Western Powders Handloading Guide 8.0 (loads, velocities, PSI pressures; scripts/data/loaddata)"
+      }
+    ]
+  }
+}

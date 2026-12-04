@@ -1,0 +1,46 @@
+{
+  "id": "csr-lapua-scenar-gb422",
+  "manufacturer": "lapua",
+  "name": "Scenar GB422",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 10.82141797
+  },
+  "length": {
+    "value": 31.5
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 6.4
+    },
+    "length": {
+      "value": 4.5
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.446
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.223
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "csr-speer-hot-cor-19-2478",
+  "manufacturer": "speer",
+  "name": "Hot Cor 19-2478",
+  "caliber": ".458",
+  "diameter": {
+    "value": 11.63
+  },
+  "mass": {
+    "value": 22.6796185
+  },
+  "length": {
+    "value": 25
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.232
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

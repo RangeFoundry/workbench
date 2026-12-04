@@ -1,0 +1,39 @@
+{
+  "id": "csr-sierra-matchking-hpbt-0-270-135-gr",
+  "manufacturer": "sierra",
+  "name": "MatchKing HPBT 0.270 135 gr",
+  "caliber": ".270",
+  "diameter": {
+    "value": 6.86
+  },
+  "mass": {
+    "value": 8.74785285
+  },
+  "length": {
+    "value": 33
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "note": "Length estimated from mass, diameter and bullet type (match), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "base"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (match), about 10 % uncertain"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "csr-hornady-sst-super-shock-tip-33202",
+  "manufacturer": "hornady",
+  "name": "SST Super Shock Tip 33202",
+  "caliber": ".338",
+  "diameter": {
+    "value": 8.59
+  },
+  "mass": {
+    "value": 14.57975475
+  },
+  "length": {
+    "value": 37
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7
+    },
+    "length": {
+      "value": 3.6
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.515
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

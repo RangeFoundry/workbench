@@ -1,0 +1,27 @@
+{
+  "id": "csr-sierra-hp-varmintking-2124",
+  "manufacturer": "sierra",
+  "name": "HP VarmintKing 2124",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 8.74785285
+  },
+  "length": {
+    "value": 24.3
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

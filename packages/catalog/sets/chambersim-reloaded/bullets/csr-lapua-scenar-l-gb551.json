@@ -1,0 +1,41 @@
+{
+  "id": "csr-lapua-scenar-l-gb551",
+  "manufacturer": "lapua",
+  "name": "Scenar-L GB551",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.83
+  },
+  "mass": {
+    "value": 14.2557602
+  },
+  "length": {
+    "value": 40.1
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.647
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.324
+    }
+  ],
+  "note": "Length measured on the picture of the bullet on lapua.com (rendering on a transparent background, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

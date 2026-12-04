@@ -1,0 +1,46 @@
+{
+  "id": "csr-hornady-eld-x-extremely-low-drag-expanding-33210",
+  "manufacturer": "hornady",
+  "name": "ELD-X Extremely Low Drag - eXpanding 33210",
+  "caliber": ".338",
+  "diameter": {
+    "value": 8.59
+  },
+  "mass": {
+    "value": 14.9037493
+  },
+  "length": {
+    "value": 38.5
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7.11
+    },
+    "length": {
+      "value": 5.94
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.616
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.31
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

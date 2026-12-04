@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-classic-hybrid-hunter-28570",
+  "manufacturer": "berger",
+  "name": "Classic Hybrid Hunter 28570",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 10.88621688
+  },
+  "length": {
+    "value": 34.8
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 6.4
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.566
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.29
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-usg-g0014-1",
+  "manufacturer": "sax",
+  "name": "USG G0014.1",
+  "caliber": ".300",
+  "diameter": {
+    "value": 7.62
+  },
+  "mass": {
+    "value": 9.097766964
+  },
+  "length": {
+    "value": 29.7
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.25
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

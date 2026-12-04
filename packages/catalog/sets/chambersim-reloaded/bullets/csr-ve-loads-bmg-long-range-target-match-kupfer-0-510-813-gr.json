@@ -1,0 +1,36 @@
+{
+  "id": "csr-ve-loads-bmg-long-range-target-match-kupfer-0-510-813-gr",
+  "manufacturer": "ve-loads",
+  "name": "BMG Long Range Target Match Kupfer 0.510 813 gr",
+  "caliber": ".510",
+  "diameter": {
+    "value": 12.95
+  },
+  "mass": {
+    "value": 52.68151383
+  },
+  "length": {
+    "value": 60.1
+  },
+  "note": "Length estimated from mass, diameter and bullet type (copper), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (copper), about 10 % uncertain"
+      }
+    ]
+  }
+}

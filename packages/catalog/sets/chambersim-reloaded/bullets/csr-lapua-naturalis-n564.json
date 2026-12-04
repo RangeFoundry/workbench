@@ -1,0 +1,34 @@
+{
+  "id": "csr-lapua-naturalis-n564",
+  "manufacturer": "lapua",
+  "name": "Naturalis N564",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 10.10862996
+  },
+  "length": {
+    "value": 36.1
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.28
+    }
+  ],
+  "note": "Length measured on the picture of the bullet on lapua.com (rendering on a transparent background, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

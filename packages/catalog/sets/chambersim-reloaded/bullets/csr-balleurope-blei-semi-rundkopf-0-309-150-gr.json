@@ -1,0 +1,42 @@
+{
+  "id": "csr-balleurope-blei-semi-rundkopf-0-309-150-gr",
+  "manufacturer": "balleurope",
+  "name": "Blei Semi Rundkopf 0.309 150 gr",
+  "caliber": ".309",
+  "diameter": {
+    "value": 7.85
+  },
+  "mass": {
+    "value": 9.7198365
+  },
+  "length": {
+    "value": 23.9
+  },
+  "construction": {
+    "raw": "lead",
+    "core": {
+      "material": "lead"
+    }
+  },
+  "note": "Length estimated from mass, diameter and bullet type (lead), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "construction"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (lead), about 10 % uncertain"
+      }
+    ]
+  }
+}

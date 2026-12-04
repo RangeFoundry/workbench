@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-mjg-hsx-g0002-10",
+  "manufacturer": "sax",
+  "name": "MJG-HSX G0002.10",
+  "caliber": ".285",
+  "diameter": {
+    "value": 7.25
+  },
+  "mass": {
+    "value": 6.700207294
+  },
+  "length": {
+    "value": 25
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.21
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

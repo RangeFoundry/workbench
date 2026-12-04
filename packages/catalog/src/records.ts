@@ -162,16 +162,42 @@ function checkRangeRounds(records: RangeFirings[], errors: string[]) {
 const located = (dir: string, id: string, findings: { finding: string; message: string }[]) =>
   findings.map((f) => ({ file: `${dir}/${id}.json`, ...f }))
 
-/** The findings of duplicate names, cases, capacities, powders and sessions; each is an error. */
-function collectFindings(bundle: Bundle, cartridges: Map<string, Cartridge>): LocatedFinding[] {
+/** A finding as one line with its record file. */
+const findingLine = (f: LocatedFinding) => `${f.file}: ${f.finding}: ${f.message}`
+
+/** The plausibility findings of the powders. */
+const powderFindings = (bundle: Bundle) =>
+  bundle.powders.flatMap((p) => located('powders', p.id, checkPowder(p)))
+
+/** The plausibility findings of the bullets. */
+const bulletFindings = (bundle: Bundle) =>
+  bundle.bullets.flatMap((b) => located('bullets', b.id, checkBullet(b)))
+
+/** The plausibility findings of the published loads, each with its load id. */
+const publishedWarnings = (
+  published: LocatedPublishedLoads[],
+  cartridges: Map<string, Cartridge>,
+) =>
+  published.flatMap(({ folder, file }) =>
+    checkPublishedLoadPlausibility(file, cartridges.get(folder)).map(
+      (f) => `loads/${folder}/${file.id}.json: loads ${f.load}: ${f.finding}: ${f.message}`,
+    ),
+  )
+
+/** The findings of duplicate names, cases, capacities, powders and sessions; each is an error. With `dataSet`, names and powders are left out. */
+function collectFindings(
+  bundle: Bundle,
+  cartridges: Map<string, Cartridge>,
+  dataSet: boolean,
+): LocatedFinding[] {
   const cartridgeOf = (ref: string) => cartridges.get(parseRef(ref)?.id ?? ref)
   return [
-    ...checkNames(bundle),
+    ...(dataSet ? [] : checkNames(bundle)),
     ...bundle.capacities.flatMap((c) =>
       located('capacities', c.id, checkCapacity(c, cartridgeOf(c.cartridge))),
     ),
     ...bundle.cases.flatMap((c) => located('cases', c.id, checkCase(c, cartridgeOf(c.cartridge)))),
-    ...bundle.powders.flatMap((p) => located('powders', p.id, checkPowder(p))),
+    ...(dataSet ? [] : powderFindings(bundle)),
     ...bundle.chronoSessions.flatMap((s) => located('chrono', s.id, checkChronoSession(s))),
   ]
 }
@@ -202,17 +228,27 @@ export type RecordsRead = {
   loadTables: LoadTables | undefined
   /** Whether the records come from one root, so a cartridge with a capacity that is no estimate has to name its default. */
   singleRoot: boolean
+  /** Whether the records are a data set joined to the built-in bundle: `checkDataSet` compares names within the set, and the plausibility findings of bullets and powders are warnings, as a set keeps its source's published values. */
+  dataSet?: boolean
 }
 
 /**
  * Cross-checks records read from a records root. Valid data has no errors; the warnings are
  * plausibility findings that do not fail validation, as a published load stays as printed.
  */
-export function checkRecords({ bundle, published, loadTables, singleRoot }: RecordsRead): {
+export function checkRecords({
+  bundle,
+  published,
+  loadTables,
+  singleRoot,
+  dataSet = false,
+}: RecordsRead): {
   errors: string[]
   warnings: string[]
 } {
   const errors: string[] = []
+  const warnings: string[] = []
+  const plausibility = dataSet ? warnings : errors
   const ids = recordIds(bundle)
   for (const c of bundle.cartridges) {
     checkSpecValues(c, errors)
@@ -229,9 +265,7 @@ export function checkRecords({ bundle, published, loadTables, singleRoot }: Reco
     for (const error of checkFittedSources(p, loadTables))
       errors.push(`powders/${p.id}.json: ${error}`)
   }
-  for (const b of bundle.bullets) {
-    for (const f of checkBullet(b)) errors.push(`bullets/${b.id}.json: ${f.finding}: ${f.message}`)
-  }
+  plausibility.push(...bulletFindings(bundle).map(findingLine))
   checkReferences(bundle, ids, loadTables, errors)
   checkDefaultCapacityReferences(bundle, singleRoot, errors)
   checkPublishedLoads(
@@ -246,12 +280,8 @@ export function checkRecords({ bundle, published, loadTables, singleRoot }: Reco
     errors,
   )
   const cartridges = new Map(bundle.cartridges.map((c) => [c.id, c]))
-  for (const f of collectFindings(bundle, cartridges))
-    errors.push(`${f.file}: ${f.finding}: ${f.message}`)
-  const warnings = published.flatMap(({ folder, file }) =>
-    checkPublishedLoadPlausibility(file, cartridges.get(folder)).map(
-      (f) => `loads/${folder}/${file.id}.json: loads ${f.load}: ${f.finding}: ${f.message}`,
-    ),
-  )
+  errors.push(...collectFindings(bundle, cartridges, dataSet).map(findingLine))
+  if (dataSet) warnings.push(...powderFindings(bundle).map(findingLine))
+  warnings.push(...publishedWarnings(published, cartridges))
   return { errors, warnings }
 }
