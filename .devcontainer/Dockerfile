@@ -26,7 +26,7 @@ RUN UV_TOOL_BIN_DIR=/usr/local/bin UV_TOOL_DIR=/opt/uv-tools UV_PYTHON_DOWNLOADS
 # pnpm, the version .github/pnpm/package-lock.json pins for CI (keep both equal), in place of the image's own. The
 # native binary comes as an optional dependency; without install scripts the bins stay shebang-less placeholders that
 # fail `exec` (`devcontainer exec ... pnpm`), so pnpm's own install.js, run once, links the binary over them
-RUN npm rm -g pnpm && npm i -g --ignore-scripts --prefix /usr/local pnpm@12.16.1 \
+RUN npm rm -g pnpm && npm i -g --ignore-scripts --prefix /usr/local pnpm@12.25.1 \
   && node /usr/local/lib/node_modules/pnpm/install.js && npm cache clean --force
 
 # runtime user: the image's own non-root user (rootless podman keep-id maps the host uid to it)
