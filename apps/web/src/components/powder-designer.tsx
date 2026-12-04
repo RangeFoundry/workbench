@@ -286,6 +286,7 @@ export function PowderDesigner() {
     setStartLine,
     (next) => {
       const show = () => {
+        setLinkFailure(undefined)
         flush()
         setRecordId(newId())
         stored.current = { key: namedKey(fileData(next), next.name), written: false }

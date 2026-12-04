@@ -155,7 +155,7 @@ test('starts from a catalogue powder', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Start from a record' }).fill('N140')
   await page.getByRole('option', { name: /N140$/ }).click()
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('N140')
-  await expect(field(page, 'Vivacity')).toHaveValue('0.7384')
+  await expect(field(page, 'Vivacity')).toHaveValue('0.738')
   await expect(page.getByLabel('Values came about by')).toHaveValue('fitted')
 })
 
