@@ -51,6 +51,8 @@ export function precacheFiles(manifest: Record<string, ManifestChunk>) {
     ...icons,
     'apple-icon.png',
     'api/catalogue/index.json',
+    // the data set listing of this build: an older one in the records cache could name a dropped set
+    'api/catalogue/sets/index.json',
     ...loadedFiles(
       manifest,
       keys.filter((k) => manifest[k]?.isEntry || startPages.some((p) => k.startsWith(p))),

@@ -39,6 +39,10 @@ msgstr "{added} Wettkämpfe hinzugefügt, {equal} schon in diesem Browser, {repl
 msgid "offline.notStored"
 msgstr "{address} wurde auf diesem Gerät noch nie geöffnet und ist daher nicht gespeichert. Die Werkzeuge, Ihre eigenen Datensätze und zuvor geöffnete Seiten funktionieren offline."
 
+# en: "{bullets, plural, one {# bullet} other {# bullets}}, {powders, plural, one {# powder} other {# powders}}, {makers, plural, one {# maker} other {# makers}}"
+msgid "dataSources.counts"
+msgstr "{bullets, plural, one {# Geschoss} other {# Geschosse}}, {powders, plural, one {# Treibladungspulver} other {# Treibladungspulver}}, {makers, plural, one {# Hersteller} other {# Hersteller}}"
+
 # en: "{count, decimal} proposed, {maybe, decimal} maybe"
 msgid "holeDetection.proposedMaybe"
 msgstr "{count, decimal} vorgeschlagen, {maybe, decimal} vielleicht"
@@ -2863,6 +2867,10 @@ msgstr "Datenkonflikt zwischen veröffentlichtem Höchstmaß der Patrone und Min
 msgid "preRelease.title"
 msgstr "Daten einer Vorabversion"
 
+# en: "Data sources"
+msgid "settingsSections.dataSources"
+msgstr "Datenquellen"
+
 # en: "Database"
 msgid "sections.database"
 msgstr "Datenbank"
@@ -4952,6 +4960,10 @@ msgstr "Bibliothek"
 msgid "recordSources.column.license"
 msgstr "Lizenz"
 
+# en: "License {license}. Converted to this app's record format: units and fields changed. Source at commit {commit}."
+msgid "dataSources.license"
+msgstr "Lizenz {license}. In das Datensatzformat dieser App umgewandelt: Einheiten und Felder geändert. Quelle beim Commit {commit}."
+
 # en: "Light"
 msgid "settingsSections.light"
 msgstr "Hell"
@@ -5564,9 +5576,9 @@ msgstr "Min ({unit})"
 msgid "sources.user"
 msgstr "Meine"
 
-# en: "Mine: designs saved in this browser. Rows without a mark are the RangeFoundry catalog."
+# en: "Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog."
 msgid "listSources.column.sourceHelp"
-msgstr "Meine: In diesem Browser gespeicherte Entwürfe. Zeilen ohne Markierung gehören zum RangeFoundry-Katalog."
+msgstr "Meine: In diesem Browser gespeicherte Entwürfe. Eine Datenquelle markiert ihre Zeilen mit ihrem Kurznamen. Zeilen ohne Markierung gehören zum RangeFoundry-Katalog."
 
 # en: "Minor"
 msgid "events.minor"
@@ -6132,6 +6144,10 @@ msgstr "Keine Seite angegeben"
 msgid "bulletPhoto.noPhoto"
 msgstr "Es ist kein Foto geladen."
 
+# en: "No powder found"
+msgid "powderDesigner.noPowderFound"
+msgstr "Kein Treibladungspulver gefunden"
+
 # en: "No powder in the overlay."
 msgid "burnRateCompare.empty"
 msgstr "Kein Treibladungspulver in der Überlagerung."
@@ -6175,6 +6191,10 @@ msgstr "Keine gespeicherte Laborierung verwendet dieses Treibladungspulver."
 # en: "No scale yet."
 msgid "bulletPhoto.noScale"
 msgstr "Noch kein Maßstab."
+
+# en: "No target face found"
+msgid "targetDesigner.noFaceFound"
+msgstr "Keine Scheibe gefunden"
 
 # en: "No target fits the rings found (dashed): choose a target, type the black diameter or set the scale."
 msgid "holeDetection.noTargetFitsRings"
@@ -7488,6 +7508,10 @@ msgstr "Empfohlener Drall"
 msgid "powderDesigner.record"
 msgstr "Datensatz"
 
+# en: "Records from other projects, converted to this app's format."
+msgid "dataSources.note"
+msgstr "Datensätze aus anderen Projekten, in das Format dieser App umgewandelt."
+
 # en: "Rect."
 msgid "holeDetection.rect"
 msgstr "Rechteck"
@@ -8740,6 +8764,14 @@ msgstr "Von einem Datensatz ausgehen"
 msgid "cartridgeDesigner.startFromRecord"
 msgstr "Von einem Datensatz ausgehen"
 
+# en: "Start from a record"
+msgid "powderDesigner.startFromRecord"
+msgstr "Von einem Datensatz ausgehen"
+
+# en: "Start from a record"
+msgid "targetDesigner.startFromRecord"
+msgstr "Von einem Datensatz ausgehen"
+
 # en: "Start pressure"
 msgid "interiorInput.startPressure"
 msgstr "Startdruck"
@@ -9246,6 +9278,18 @@ msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 msgid "cartridgeDesigner.databaseUnreachableDesignerStill"
 msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 
+# en: "The database is unreachable. The designer still works."
+msgid "powderDesigner.databaseUnreachableDesignerStill"
+msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
+
+# en: "The database is unreachable. The designer still works."
+msgid "targetDesigner.databaseUnreachableDesignerStill"
+msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
+
+# en: "The designer cannot hold this face: it has square or stadium rings, aiming points placed on the sheet, events scored other than by the hole edge, or more than 40 rings or events."
+msgid "targetDesigner.faceNotHeld"
+msgstr "Der Editor kann diese Scheibe nicht aufnehmen: Sie hat quadratische Ringe oder Ringe in Stadionform, auf dem Blatt verteilte Spiegel, Wettbewerbe, die nicht am Lochrand gewertet werden, oder mehr als 40 Ringe oder Wettbewerbe."
+
 # en: "The diameter and overall length entered give scales {percent, decimal} % apart. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera. The scale used is their weighted mean; the difference adds to its uncertainty."
 msgid "bulletPhoto.scalesApart"
 msgstr "Eingegebener Durchmesser und eingegebene Gesamtlänge ergeben Maßstäbe, die {percent, decimal} % auseinanderliegen. Prüfen Sie Maßstabspunkte, Freistellung und ob das Geschoss flach und rechtwinklig zur Kamera liegt. Verwendet wird ihr gewichtetes Mittel; die Differenz geht in seine Unsicherheit ein."
@@ -9410,6 +9454,10 @@ msgstr "Das Foto weicht bei {values} um mehr als seine Unsicherheit vom gewählt
 msgid "bulletPhoto.oneGrey"
 msgstr "Das Foto hat nur einen Grauton."
 
+# en: "The powder could not be loaded. The designer still works."
+msgid "powderDesigner.recordNotLoaded"
+msgstr "Das Treibladungspulver konnte nicht geladen werden. Der Editor funktioniert weiterhin."
+
 # en: "The powder record was not found."
 msgid "powderCompare.noRecord"
 msgstr "Der Datensatz des Treibladungspulvers wurde nicht gefunden."
@@ -9502,6 +9550,10 @@ msgstr "Die Simulation liefert für diese Laborierung keine gültige Berechnung.
 msgid "chargeTarget.reachesAt"
 msgstr "Die Simulation erreicht die Zielgröße bei etwa"
 
+# en: "The source"
+msgid "dataSources.source"
+msgstr "Die Quelle"
+
 # en: "The strings are at two or more powder temperatures, but the powder has no temperature sensitivity. Give it one to fit the temperature factor."
 msgid "powderTune.noTemperatureSensitivity"
 msgstr "Die Schussreihen liegen bei zwei oder mehr Treibladungspulvertemperaturen, aber das Treibladungspulver hat keine Temperaturempfindlichkeit. Geben Sie eine an, um den Temperaturfaktor anzupassen."
@@ -9509,6 +9561,10 @@ msgstr "Die Schussreihen liegen bei zwei oder mehr Treibladungspulvertemperature
 # en: "The strings cannot separate start pressure and chamber volume from the burn coefficient, so only the burn coefficient is fitted and the others keep their start values. Add a measured pressure to fit more."
 msgid "powderTune.heldBurnCoefficient"
 msgstr "Die Schussreihen können Startdruck und Volumen des Patronenlagers nicht vom Abbrandkoeffizienten trennen, daher wird nur der Abbrandkoeffizient angepasst und die anderen behalten ihre Startwerte. Fügen Sie einen gemessenen Gasdruck hinzu, um mehr anzupassen."
+
+# en: "The target face could not be loaded. The designer still works."
+msgid "targetDesigner.recordNotLoaded"
+msgstr "Die Scheibe konnte nicht geladen werden. Der Editor funktioniert weiterhin."
 
 # en: "The target is photographed at a slant of about {n} degrees."
 msgid "photoQuality.tilt"
@@ -9609,6 +9665,10 @@ msgstr "Diese Datei ist kein Bild, das dieser Browser lesen kann."
 # en: "This link is not valid."
 msgid "bulletCompare.invalid"
 msgstr "Dieser Link ist ungültig."
+
+# en: "This link shows records from {name}, which is off."
+msgid "listSources.setOff"
+msgstr "Dieser Link zeigt Datensätze aus {name}, das ausgeschaltet ist."
 
 # en: "This page could not be found. Search the records, or open one of these pages."
 msgid "notFound.about"
@@ -9793,6 +9853,10 @@ msgstr "Wolfram"
 # en: "tungsten disulfide"
 msgid "values.tungstenDisulfide"
 msgstr "Wolframdisulfid"
+
+# en: "Turn it on"
+msgid "listSources.setTurnOn"
+msgstr "Einschalten"
 
 # en: "Turn left 90 degrees"
 msgid "holeDetection.turnLeft90Degrees"

@@ -56,6 +56,15 @@ const rejected: [string, object, object][] = [
     { code: 'custom', message: 'p90 set below 20 photos', path: ['measured', 'synthetic', 'p90'] },
   ],
   [
+    'no p90 from 20 photos',
+    withSynthetic({ photos: 20, p90: null }),
+    {
+      code: 'custom',
+      message: 'p90 missing from 20 photos',
+      path: ['measured', 'synthetic', 'p90'],
+    },
+  ],
+  [
     'a sha256 that is not 64 hex characters',
     withFile({ sha256: '9f86d081' }),
     { code: 'invalid_format', format: 'regex', path: ['file', 'sha256'] },

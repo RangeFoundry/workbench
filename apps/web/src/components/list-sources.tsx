@@ -1,12 +1,25 @@
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Badge, Button, Checkbox, Group, Popover, Stack, Tooltip } from '@mantine/core'
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Button,
+  Checkbox,
+  Group,
+  Popover,
+  Stack,
+  Tooltip,
+} from '@mantine/core'
 import type { UserRecord } from '@rangefoundry/schema'
-import { ChevronDown, Trash } from 'lucide-react'
+import { ChevronDown, Database, Trash } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { deleteRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { switchSet } from '../lib/data-set-choice.ts'
+import { type ListedSet, linkedOffSets } from '../lib/data-sets.ts'
 import {
   type Origin,
+  originName,
   originNames,
   originOf,
   origins,
@@ -104,18 +117,21 @@ export function SourceFilter({
   counts,
   onChange,
   sources = origins,
+  sets = [],
 }: {
   src: string | undefined
   counts: Record<Origin, number>
   onChange: (src: string) => void
   sources?: readonly Origin[] | undefined
+  /** The data sets switched on, for their names. */
+  sets?: readonly ListedSet[] | undefined
 }) {
   const { i18n } = useLingui()
   const shown = readOrigins(src, sources)
   const text =
     shown.length === sources.length
       ? i18n._({ id: 'listSources.all', message: 'All sources' })
-      : shown.map((o) => i18n._(originNames[o])).join(', ')
+      : shown.map((o) => originName(i18n, o, sets)).join(', ')
   return (
     <AppPopover position="bottom-start" trapFocus>
       <Popover.Target>
@@ -156,8 +172,8 @@ export function SourceFilter({
                   disabled={last}
                   label={
                     <Group component="span" justify="space-between" gap="md" wrap="nowrap">
-                      <span>{i18n._(originNames[o])}</span>
-                      <span className="source-count">{counts[o]}</span>
+                      <span>{originName(i18n, o, sets)}</span>
+                      <span className="source-count">{counts[o] ?? 0}</span>
                     </Group>
                   }
                   onChange={() => onChange(toggleOrigin(src, o, sources))}
@@ -171,10 +187,11 @@ export function SourceFilter({
   )
 }
 
-/** A catalogue row is blank on screen and named for screen readers. */
-export function sourceColumn<T extends { id: string; origin?: 'user' | undefined }>(
+/** A catalogue row is blank on screen and named for screen readers; a data set row carries the set's mark. */
+export function sourceColumn<T extends { id: string; origin?: Origin | undefined }>(
   name: (row: T) => string,
   onDelete: (rowId: string, name: string) => void,
+  sets: readonly ListedSet[] = [],
 ): DirectoryColumn<T> {
   return {
     key: 'source',
@@ -182,12 +199,14 @@ export function sourceColumn<T extends { id: string; origin?: 'user' | undefined
     help: /*i18n*/ {
       id: 'listSources.column.sourceHelp',
       message:
-        'Mine: designs saved in this browser. Rows without a mark are the RangeFoundry catalog.',
+        'Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog.',
     },
     width: '6.5rem',
     value: (r) => originOf(r),
-    cell: (r, tabIndex) =>
-      r.origin === 'user' ? (
+    cell: (r, tabIndex) => {
+      const set = sets.find((s) => s.id === r.origin)
+      if (set) return <SetBadge set={set} />
+      return r.origin === 'user' ? (
         <Group component="span" display="inline-flex" gap={4} wrap="nowrap">
           <Badge variant="filled" size="sm" tt="none" className="source-badge">
             <OriginName origin="user" />
@@ -198,12 +217,74 @@ export function sourceColumn<T extends { id: string; origin?: 'user' | undefined
         <span className="visually-hidden">
           <OriginName origin="rangefoundry" />
         </span>
-      ),
+      )
+    },
   }
 }
 
+/** A data set's mark: its icon and short name, its full name on hover and for screen readers. */
+function SetBadge({ set }: { set: ListedSet }) {
+  return (
+    <Tooltip label={set.title}>
+      <Badge
+        variant="light"
+        size="sm"
+        tt="none"
+        className="source-badge"
+        leftSection={<Database size={12} aria-hidden="true" />}
+        aria-label={set.title}
+      >
+        {set.label}
+      </Badge>
+    </Tooltip>
+  )
+}
+
+/** A shared link that asks for data sets switched off in this browser: it shows the other rows, and offers to switch them on. */
+export function SetLinkAlert({
+  src,
+  listed,
+  on,
+}: {
+  src: string | undefined
+  listed: readonly ListedSet[]
+  on: readonly ListedSet[]
+}) {
+  const { i18n } = useLingui()
+  const off = linkedOffSets(
+    src,
+    listed,
+    on.map((s) => s.id),
+  )
+  if (off.length === 0) return null
+  return (
+    <Stack gap="xs">
+      {off.map((set) => (
+        <Alert key={set.id} color="blue" variant="light">
+          <Group justify="space-between" gap="xs">
+            <span>
+              {i18n._({
+                id: 'listSources.setOff',
+                message: 'This link shows records from {name}, which is off.',
+                values: { name: set.title },
+              })}
+            </span>
+            <Button
+              size={controlSize.bar.button}
+              variant="light"
+              onClick={() => switchSet(set.id, true)}
+            >
+              {i18n._({ id: 'listSources.setTurnOn', message: 'Turn it on' })}
+            </Button>
+          </Group>
+        </Alert>
+      ))}
+    </Stack>
+  )
+}
+
 /** The name of a source in the language shown. */
-function OriginName({ origin }: { origin: Origin }) {
+function OriginName({ origin }: { origin: 'rangefoundry' | 'user' }) {
   const { i18n } = useLingui()
   return i18n._(originNames[origin])
 }

@@ -9,8 +9,7 @@
   "review": {
     "depth": "high",
     "sensitiveDepth": "high",
-    "reviewer": "eikelandin",
-    "soloOwner": true
+    "reviewer": "eikelandin"
   },
   "merge": {
     "allowed": true,
