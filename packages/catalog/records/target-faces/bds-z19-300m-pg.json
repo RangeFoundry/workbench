@@ -64,6 +64,57 @@
       "scoring": "touch"
     }
   ],
+  "paper": {
+    "width": {
+      "value": 550
+    },
+    "height": {
+      "value": 520
+    }
+  },
+  "bulls": [
+    {
+      "x": {
+        "value": -155
+      },
+      "y": {
+        "value": 150
+      }
+    },
+    {
+      "x": {
+        "value": 155
+      },
+      "y": {
+        "value": 150
+      }
+    },
+    {
+      "x": {
+        "value": 0
+      },
+      "y": {
+        "value": 0
+      }
+    },
+    {
+      "x": {
+        "value": -155
+      },
+      "y": {
+        "value": -150
+      }
+    },
+    {
+      "x": {
+        "value": 155
+      },
+      "y": {
+        "value": -150
+      }
+    }
+  ],
+  "note": "One sheet with five faces, one in each corner and one in the middle, each shot with at most two shots (10 in all). The book prints no face positions: they are measured on its to-scale figure of the sheet, within 2 mm. The faces are listed in reading order, top left to bottom right.",
   "provenance": {
     "kind": "published",
     "sources": [
@@ -71,6 +122,18 @@
         "source": "bds-sporthandbuch-zielscheiben-2025",
         "fields": ["name", "rings", "innerTen.diameter", "blackDiameter"],
         "page": "Z19 (printed Z-19, PDF p. 20)"
+      },
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "fields": ["paper"],
+        "page": "Z19 (printed Z-19, PDF p. 20)"
+      },
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "fields": ["bulls"],
+        "page": "Z19 (printed Z-19, PDF p. 20)",
+        "kind": "derived",
+        "note": "Measured on the sheet figure, which is drawn to scale within 0.5 %: corners 155 mm left and right and 150 mm above and below the middle face, within 2 mm."
       },
       {
         "source": "bds-sporthandbuch-zielscheiben-2025",

@@ -336,6 +336,11 @@
           "exclusiveMinimum": 0,
           "maximum": 9007199254740991
         },
+        "shotsPerBull": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
         "timeLimits": {
           "minItems": 1,
           "type": "array",

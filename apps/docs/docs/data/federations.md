@@ -64,6 +64,7 @@ Three record kinds describe who defines a discipline, what the discipline is and
 | `ammunition`       | `handloads` (reloaded ammunition allowed or not), `minMuzzleEnergy` (J), `minBulletMass` and `maxBulletMass` (g), `bulletTypes` (`lead`, `jacketed`, `full-metal-jacket`, `hollow-point`, `wadcutter`) |
 | `sighters`         | Number of sighting shots, or `unlimited` where the rule book allows any number (a rule book that says none gives `0`)                                                                                  |
 | `seriesShots`      | Shots of one series, where the score is split into series                                                                                                                                              |
+| `shotsPerBull`     | Most shots on one bull of a sheet with several faces, where the rule book limits them                                                                                                                  |
 | `timeLimits`       | List of `duration` (s, with the printed figure in `raw`), what it `covers` (`discipline`, `stage`, `series`, `shot`) and `includesSighters` where stated                                               |
 
 A quantity is `{ value, raw? }` in its stored unit (time: s, see [Record model](record-model.md)). Power factors, which are no single stored quantity, are not recorded on disciplines; the event types of practical shooting hold them per division ([Event types](event-types.md)).
@@ -90,6 +91,7 @@ Disciplines with the fact set, of the disciplines of each federation (stage valu
 | `ammunition.maxBulletMass`   | 7          | 0         | 0        | 0        | 0         | 0        | 0        | 0        | 0       | 0          |
 | `sighters`                   | 75         | 95        | 28       | 27       | 14        | 0        | 0        | 0        | 0       | 21         |
 | `seriesShots`                | 36         | 96        | 5        | 42       | 8         | 0        | 5        | 0        | 0       | 21         |
+| `shotsPerBull`               | 0          | 2         | 0        | 0        | 0         | 0        | 0        | 0        | 0       | 0          |
 | `timeLimits`                 | 58         | 72        | 27       | 62       | 11        | 8        | 13       | 2        | 3       | 15         |
 
 A gap is a fact the rule books leave open, or a fact that one record cannot hold:

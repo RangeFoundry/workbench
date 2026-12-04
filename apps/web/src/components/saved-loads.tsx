@@ -34,6 +34,7 @@ import type { UnitSystem } from '../lib/units.ts'
 import { userDataText } from '../lib/user-data.ts'
 import { recordFileName } from '../lib/user-file-names.ts'
 import { confirmDialog } from './confirm.tsx'
+import { InstallNotice, useInstallNotice } from './install-notice.tsx'
 
 /** Saves since the last export (`localStorage` `exportReminder`), counted by the File menu's callbacks. */
 export function useExportReminder() {
@@ -169,6 +170,7 @@ export function SavedLoads({
   /** The load whose name is edited in its row, with the text. */
   const [renaming, setRenaming] = useState<{ id: string; text: string }>()
   const storage = useStorage(opened)
+  const install = useInstallNotice()
   /** The box label being printed, a portal of `body`. */
   const [label, setLabel] = useState<ReactNode>()
   useEffect(() => {
@@ -424,6 +426,7 @@ export function SavedLoads({
             <Button variant="default" size={controlSize.row.button} ml="xs" onClick={onScan}>
               {t('Scan box label')}
             </Button>
+            {install.due && <InstallNotice onDismiss={install.dismiss} />}
             <div className="saved-storage" role="status">
               {shown && <p>{shown.say(t)}</p>}
               {storage.persisted !== undefined && (

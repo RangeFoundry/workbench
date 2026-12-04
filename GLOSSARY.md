@@ -542,6 +542,9 @@ _Avoid_: sheet, sheetFormat
 **Bull**:
 One entry of `bulls`: a scoring center of a face with several, `x` and `y` from the sheet center (x right, y up, mm) and the `zone` label of a card with two scoring zones.
 
+**Shots per bull**:
+`shotsPerBull` in a discipline's `rules` or a target mapping: the most shots a rule book allows on one bull of a sheet with several faces; absent: no limit stated.
+
 **Printed numerals**:
 `numerals`: the ring values are printed on the face.
 

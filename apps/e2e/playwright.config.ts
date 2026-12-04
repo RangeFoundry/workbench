@@ -57,7 +57,7 @@ export default defineConfig({
       name: 'storage-webkit',
       testDir: './tests/web',
       // the export and foreign storage specs seed a photo Blob and Cache Storage, which a WebKit test context refuses
-      testMatch: ['user-store-layout.spec.ts', 'import-entry.spec.ts'],
+      testMatch: ['user-store-layout.spec.ts', 'import-entry.spec.ts', 'install-notice.spec.ts'],
       use: browserAt(webUrl, devices['Desktop Safari']),
     },
     ...(pagesUrl
