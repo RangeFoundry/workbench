@@ -2,12 +2,12 @@ services:
   api:
     build:
       context: .
-      dockerfile: packages/api/Dockerfile
+      dockerfile: apps/api/Dockerfile
       args:
         # the e2e jobs set it: the test fixture records join the bundle
         E2E_RECORDS: ${E2E_RECORDS:-}
     ports:
-      - "${API_PORT:-3000}:3000"
+      - "127.0.0.1:${API_PORT:-3000}:3000"
     healthcheck:
       # node, because the slim image has no curl
       test:

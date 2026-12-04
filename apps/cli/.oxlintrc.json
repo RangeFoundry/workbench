@@ -36,7 +36,7 @@
                 "message": "cli-imports-logic-catalog-drawing-schema-only: apps/cli is a thin layer over the libraries: the logic packages (units, statistics, ballistics, shot-groups), catalog and its file reader catalog-files, drawing, schema and use-cases, and of @rangefoundry/api only the catalogue entry the browser runs."
               },
               {
-                "regex": "^(\\.\\./)+(web|docs|e2e|packages|apps)/",
+                "regex": "^(\\.\\./)+(web|docs|e2e|api|packages|apps)/",
                 "message": "cli-imports-logic-catalog-drawing-schema-only: apps/cli is a thin layer over the libraries: the logic packages (units, statistics, ballistics, shot-groups), catalog and its file reader catalog-files, drawing, schema and use-cases, and of @rangefoundry/api only the catalogue entry the browser runs."
               }
             ]

@@ -31,7 +31,7 @@
     "packages/ballistics": { "component": "ballistics" },
     "packages/catalog-files": { "component": "catalog-files" },
     "packages/use-cases": { "component": "use-cases" },
-    "packages/api": { "component": "api" },
+    "apps/api": { "component": "api" },
     "apps/cli": { "component": "cli" },
     "apps/web": { "component": "web" },
     "apps/docs": { "component": "docs" }
