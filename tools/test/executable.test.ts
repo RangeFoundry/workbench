@@ -23,14 +23,28 @@ it('finds pnpm by an absolute path', () => {
 
 it('finds a program through PATH', () => {
   const dir = directory()
-  writeFileSync(join(dir, 'a-program-on-path'), '')
+  writeFileSync(join(dir, 'a-program-on-path'), '', { mode: 0o755 })
   vi.stubEnv('PATH', dir)
   expect(executable('a-program-on-path')).toBe(join(dir, 'a-program-on-path'))
 })
 
+it('skips a file on PATH that cannot run', () => {
+  const dir = directory()
+  writeFileSync(join(dir, 'a-program-not-runnable'), '', { mode: 0o644 })
+  vi.stubEnv('PATH', dir)
+  expect(() => executable('a-program-not-runnable')).toThrow('a-program-not-runnable not found')
+})
+
+it('takes git from a system directory before PATH', () => {
+  const dir = directory()
+  writeFileSync(join(dir, 'git'), '', { mode: 0o755 })
+  vi.stubEnv('PATH', dir)
+  expect(executable('git')).not.toBe(join(dir, 'git'))
+})
+
 it('finds pnpm next to the script that runs it', () => {
   const dir = directory()
-  writeFileSync(join(dir, 'pnpm-a-program-only-there'), '')
+  writeFileSync(join(dir, 'pnpm-a-program-only-there'), '', { mode: 0o755 })
   vi.stubEnv('PATH', directory())
   vi.stubEnv('npm_execpath', join(dir, 'pnpm.cjs'))
   expect(executable('pnpm-a-program-only-there')).toBe(join(dir, 'pnpm-a-program-only-there'))
