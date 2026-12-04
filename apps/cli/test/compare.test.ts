@@ -104,7 +104,26 @@ describe('compare per group and against saved baselines', () => {
   })
 })
 
+const beforeElasticity = <M extends { elasticity?: unknown }>({ elasticity: _, ...m }: M) => m
+const eachBeforeElasticity = <M extends { elasticity?: unknown }>(groups: Record<string, M>) =>
+  Object.fromEntries(Object.entries(groups).map(([k, m]) => [k, beforeElasticity(m)]))
+
 describe('compare reading the baseline', () => {
+  it('reads a baseline saved before the charge elasticity', async () => {
+    const saved = await verify(options)
+    const old = {
+      ...saved,
+      overall: beforeElasticity(saved.overall),
+      byFamily: eachBeforeElasticity(saved.byFamily),
+      byPowder: eachBeforeElasticity(saved.byPowder),
+    }
+    const r = await compare(options, writeRows(JSON.stringify(old), 'before.json'), 'm3')
+    expect(r.baseline.overall).not.toHaveProperty('elasticity')
+    // no group of the fixture's validation rows holds three charges
+    expect(r.candidate.overall.elasticity).toEqual({ velocity: null, pressure: null })
+    expect(r.change.overall.velocityMedian).toBe(0)
+  })
+
   it('gives the paired change against a baseline saved with --per-row', async () => {
     const saved = writeRows(
       JSON.stringify(await verify({ ...options, perRow: true })),

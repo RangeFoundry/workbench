@@ -70,6 +70,10 @@ exit 0
     },
     "interval": {
       "coverage": 0.8
+    },
+    "elasticity": {
+      "velocity": null,
+      "pressure": null
     }
   },
   "byFamily": {
@@ -117,6 +121,10 @@ exit 0
       },
       "interval": {
         "coverage": 0.6666666666666666
+      },
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
       }
     },
     "single/ball": {
@@ -143,6 +151,10 @@ exit 0
       "pressureByBasis": {},
       "interval": {
         "coverage": 1
+      },
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
       }
     },
     "unknown": {
@@ -157,7 +169,11 @@ exit 0
       "pressure": null,
       "byBarrel": {},
       "pressureByBasis": {},
-      "interval": null
+      "interval": null,
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
+      }
     },
     "unspecified/flake": {
       "rows": {
@@ -171,7 +187,11 @@ exit 0
       "pressure": null,
       "byBarrel": {},
       "pressureByBasis": {},
-      "interval": null
+      "interval": null,
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
+      }
     }
   },
   "byPowder": {
@@ -219,6 +239,10 @@ exit 0
       },
       "interval": {
         "coverage": 0.6666666666666666
+      },
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
       }
     },
     "fixture-powder-plain": {
@@ -233,7 +257,11 @@ exit 0
       "pressure": null,
       "byBarrel": {},
       "pressureByBasis": {},
-      "interval": null
+      "interval": null,
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
+      }
     },
     "fixture-powder-sp20": {
       "rows": {
@@ -259,6 +287,10 @@ exit 0
       "pressureByBasis": {},
       "interval": {
         "coverage": 1
+      },
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
       }
     },
     "no-powder": {
@@ -273,7 +305,11 @@ exit 0
       "pressure": null,
       "byBarrel": {},
       "pressureByBasis": {},
-      "interval": null
+      "interval": null,
+      "elasticity": {
+        "velocity": null,
+        "pressure": null
+      }
     }
   },
   "grouped": {
@@ -303,6 +339,10 @@ exit 0
         "pressureByBasis": {},
         "interval": {
           "coverage": 0.5
+        },
+        "elasticity": {
+          "velocity": null,
+          "pressure": null
         }
       },
       "308-match": {
@@ -349,6 +389,10 @@ exit 0
         },
         "interval": {
           "coverage": 1
+        },
+        "elasticity": {
+          "velocity": null,
+          "pressure": null
         }
       },
       "7-62-x-54-r": {
@@ -363,7 +407,11 @@ exit 0
         "pressure": null,
         "byBarrel": {},
         "pressureByBasis": {},
-        "interval": null
+        "interval": null,
+        "elasticity": {
+          "velocity": null,
+          "pressure": null
+        }
       },
       "unknown-4": {
         "rows": {
@@ -377,7 +425,11 @@ exit 0
         "pressure": null,
         "byBarrel": {},
         "pressureByBasis": {},
-        "interval": null
+        "interval": null,
+        "elasticity": {
+          "velocity": null,
+          "pressure": null
+        }
       }
     }
   }

@@ -1,10 +1,9 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { type StaticSets, startBundleApi, writeStaticApi } from '@rangefoundry/api/static'
+import { startBundleApi, writeStaticApi } from '@rangefoundry/api/static'
 import type { Bundle } from '@rangefoundry/catalog'
-import { readDataSets } from '@rangefoundry/catalog-files'
-import { buildSetCatalogue } from '@rangefoundry/use-cases/catalog'
 import { exportIds } from '../src/lib/prerender-sample.ts'
+import { dataSets } from './data-sets.ts'
 
 /** The page route of each record kind, its list in the catalogue's index and its kind in the sample. */
 const recordRoutes = [
@@ -29,19 +28,6 @@ export function recordPaths(index: RecordIndex, env: Record<string, string | und
       env,
     ).map((id) => `/${route}/${id}/`),
   )
-}
-
-/** The data sets the switch `sets.json` of each folder of `dirs` ships, read and built against the bundle `base`; throws on any error of a switch or a set. */
-function dataSets(dirs: readonly string[], base: Bundle): StaticSets {
-  const read = dirs.map((dir) => readDataSets(dir, base))
-  const errors = read.flatMap((r) => r.errors)
-  if (errors.length > 0) throw new Error(`data sets: ${errors.join('; ')}`)
-  return {
-    sets: read
-      .flatMap((r) => r.sets)
-      .map((s) => ({ ...s, data: buildSetCatalogue({ set: s.set, ...s.records }, base) })),
-    removed: read.flatMap((r) => r.removed),
-  }
 }
 
 if (import.meta.main) {
