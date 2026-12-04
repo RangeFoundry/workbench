@@ -297,6 +297,31 @@ describe('fitPowderPooled temperature factors, priors and burn laws', () => {
   })
 })
 
+describe('fitPowderPooled robust loss', () => {
+  const b = data.filter((s) => s.powder === 'B')
+  const extreme = b.map((s, i) =>
+    i === 0
+      ? {
+          ...s,
+          ladder: s.ladder.map((x, j) =>
+            j === 0 ? { ...x, muzzleVelocity: x.muzzleVelocity + 60 } : x,
+          ),
+        }
+      : s,
+  )
+
+  it('fits a powder with one string 20 sigma off under the Huber loss', () => {
+    const p = parameter(fitPowderPooled(extreme, { huberThreshold: 1.5 }), 'burnRate', 'B')
+    expect(Math.abs(p.value - 0.45)).toBeLessThan(3 * p.standardUncertainty)
+  })
+
+  it('refuses a threshold that is not positive', () => {
+    expect(() => fitPowderPooled(b, { huberThreshold: 0 })).toThrow(
+      expect.objectContaining({ issue: { code: 'huberThresholdNotPositive', params: {} } }),
+    )
+  })
+})
+
 describe('fitPowderPooled pressure rows', () => {
   it('fits the burn coefficient to peak pressures where the velocities carry no weight', () => {
     const ladder = charges.map((charge): LadderPoint => {

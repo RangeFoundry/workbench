@@ -49,7 +49,7 @@ async function withDesigns<T>(
   return [...listed.list, ...mine]
 }
 
-const catalogueSummaries = () => {
+export const catalogueSummaries = () => {
   listing ??= json<{ items: ListedFace[] }>('target-faces').then(
     (r) => r.items.map((f) => ({ id: f.id, organization: f.organization ?? '', name: f.name })),
     (e) => {

@@ -49,6 +49,11 @@ const scores = z
     path: ['p90'],
     when: (payload) => payload.issues.length === 0,
   })
+  .refine((s) => s.photos < 20 || s.p90 !== null, {
+    message: 'p90 missing from 20 photos',
+    path: ['p90'],
+    when: (payload) => payload.issues.length === 0,
+  })
 
 const shape = z.strictObject({
   schemaVersion: z.literal(1),
