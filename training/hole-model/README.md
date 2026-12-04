@@ -65,6 +65,24 @@ The hash is the 64-bit difference hash of the photo after its EXIF rotation, in 
 
 Label set entries may carry `data` (`synthetic` when absent, `real confirmed` or `real unchecked`) and `masked`. Real training photos are scaled so their hole shows at 16 px, as the app does; with `--real-scale-jitter` each drawn real photo shows its hole at a random 8 to 32 px instead, the hole sizes of the synthetic photos. A photo smaller than the crop is edge-padded and the padding masked. An input list for real photos names the synthetic and the real training sets under `train` and only `data/real/validation.json` under `validation`, so the threshold and early stopping use real photos only.
 
+## Checked marks
+
+Checked hole marks of real photos stay in a local marks file, outside the repository, as the photos they describe do. The file has the merged-marks format of `convert` (`--labels <marks file>`), with `image` relative to the corpus folder (the folder of `images.jsonl`, which `convert` resolves it against). On a checked photo every hole of a touching cluster has its own mark, and a region stays masked only where holes and damage cannot be told apart.
+
+Each row adds to the merged-marks fields:
+
+- `split`: `train` or `validation`, as `convert` assigns it.
+- `checked_by` and `changes`: what the check changed against the old marks: marks `added`, `removed` (old index) and `moved` (old index, from and to in px), the old regions resolved or still unresolved, and the old marks (`old_holes`, x, y and diameter in px) and regions (`old_regions`, px boxes).
+- `verdict`: `correct` (old marks unchanged and no region), `correction` or `unusable`; `unchecked` keeps the machine marks of a photo the check did not reach.
+
+A person spot-checks a sample on a local page, which shows each photo with the old and the corrected marks and saves an OK or wrong verdict with a note per photo:
+
+```sh
+uv run python -m hole_model.review_marks --photos <corpus folder> --marks <marks file> --holdout <holdout folder>...
+```
+
+It leaves out every photo that `convert` drops as a holdout match, before the sample is drawn, so the page never shows one. It serves on 127.0.0.1 with a random token in the address, opens the browser and saves to `runs/mark-review.json` (`--out`). A verdict file of another sample, or of the same photos with other marks, is refused. The sample is 30 checked photos (`--size`), an equal share from each of three strata of touching holes (none, 1 to 3, 4 or more; centers closer than the mean diameter of the two holes), drawn with seed 57 (`--seed`), a stratum short of photos filled from the others; a stopped review resumes at the first photo without a verdict.
+
 ## Train and score
 
 ```sh

@@ -116,7 +116,8 @@ def test_a_resized_re_encoded_copy_of_a_holdout_photo_is_dropped_by_its_stored_d
     assert json.loads((holdout / "manifest.json").read_text())[0]["dhash"] == "f10e0e0ef1f1710e"
     pattern().resize((120, 90)).save(tmp_path / "c3.jpg", quality=60)
     pattern(flip=True).save(tmp_path / "o4.jpg")
-    marks = [row("c3", image=str(tmp_path / "c3.jpg")), row("o4", image=str(tmp_path / "o4.jpg"))]
+    # o4 by a path relative to the corpus folder of images.jsonl
+    marks = [row("c3", image=str(tmp_path / "c3.jpg")), row("o4", image="o4.jpg")]
     (tmp_path / "labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in marks))
     posts = [{"image": {"sha256": c * 64, "original_sha256": o * 64, "source_group": c}} for o, c in ("c3", "o4")]
     (tmp_path / "images.jsonl").write_text("".join(json.dumps(r) + "\n" for r in posts))

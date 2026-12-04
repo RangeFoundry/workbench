@@ -25,6 +25,7 @@ import {
 } from '../lib/bullet-rows.ts'
 import { compareHref, maxComparedBullets } from '../lib/compare-ids.ts'
 import { bulletIncomplete } from '../lib/complete-records.ts'
+import { listOrigins, useDataSets } from '../lib/data-sets.ts'
 import { facetNames } from '../lib/facets.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
@@ -35,6 +36,7 @@ import {
   inOrigins,
   onlyText,
   originNames,
+  originOf,
   readOrigins,
   userBulletRows,
 } from '../lib/sources.ts'
@@ -49,6 +51,7 @@ import { DeleteRow, sourceColumn, useResolved, useUserRecords } from './list-sou
 import { MissingMark } from './missing-mark.tsx'
 import { EmptyList } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
+import { useSetRows } from './use-set-rows.ts'
 
 loadEnglish(englishMessages)
 
@@ -72,10 +75,13 @@ export function BulletList({
   const { i18n } = useLingui()
   const [records, removeRow] = useUserRecords()
   const mine = useResolved(records, userBullets)
+  const { listed, on: onSets } = useDataSets()
+  const fromSets = useSetRows('bullets')
+  const sources = useMemo(() => listOrigins(onSets), [onSets])
   // the browser's designs first: a few rows would sit unseen behind 1684 catalogue rows
   const items = useMemo<BulletRow[]>(
-    () => [...userBulletRows(mine, bulletKinds), ...unpackBullets(packed)],
-    [mine, packed],
+    () => [...userBulletRows(mine, bulletKinds), ...unpackBullets(packed), ...fromSets],
+    [mine, packed, fromSets],
   )
   const { system } = useUnits()
   const [state, set, clear] = useListState(bulletFacetKeys)
@@ -91,11 +97,11 @@ export function BulletList({
     () =>
       items.filter(
         (b, i) =>
-          inOrigins(b, filters.sources) &&
+          inOrigins(b, filters.sources, sources) &&
           bulletMatches(b, filters.query, keys[i]) &&
           (!fit || (b.diameter !== null && bulletFits(b.diameter, fit))),
       ),
-    [items, keys, filters, fit],
+    [items, keys, filters, fit, sources],
   )
   const { shown, options } = useFacets(items, searched, facets, filters)
   const cells = useMemo(
@@ -118,11 +124,11 @@ export function BulletList({
     (id) => ids.has(id),
   )
 
-  const on = readOrigins(state.sources)
+  const on = readOrigins(state.sources, sources)
   const named = [
     fits &&
       i18n._({ id: 'bullets.fitting', message: 'fitting {name}', values: { name: fits.name } }),
-    onlyText(i18n, on),
+    onlyText(i18n, on, sources, onSets),
     ...facetNames(facets, state.facets ?? {}, i18n),
     matchingText(i18n, state.query),
   ].filter(Boolean)
@@ -231,13 +237,15 @@ export function BulletList({
       value: (b) => typeOf(b) || undefined,
       cell: typeOf,
     },
-    ...(counts.user > 0 ? [sourceColumn<BulletRow>(productLabel, removeRow)] : []),
+    ...(counts.user > 0 || fromSets.length > 0
+      ? [sourceColumn<BulletRow>(productLabel, removeRow, onSets)]
+      : []),
   ]
   const facts = (b: BulletRow) => {
     const c = cell(b)
     const bc = bulletBallisticCoefficient(b)
     return [
-      b.origin === 'user' && i18n._(originNames.user),
+      b.origin === 'user' ? i18n._(originNames.user) : onSets.find((s) => s.id === b.origin)?.label,
       b.manufacturerName,
       c.caliber,
       c.mass && `${c.mass} ${system.mass.symbol}`,
@@ -293,6 +301,8 @@ export function BulletList({
       })}
       columns={columns}
       counts={counts}
+      sources={sources}
+      dataSets={{ listed, on: onSets }}
       scope={
         fits && {
           label: i18n._({
@@ -342,7 +352,7 @@ export function BulletList({
             ids: picked,
             max: maxComparedBullets,
             onChange: replace,
-            can: (b) => b.origin !== 'user',
+            can: (b) => originOf(b) === 'rangefoundry',
           }}
           empty={<EmptyList noun="bullets" filters={filterText(named)} onClear={clear} />}
         />

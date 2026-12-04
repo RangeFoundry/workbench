@@ -4,6 +4,8 @@ import { apiFetch } from './api-fetch.ts'
 import type { CartridgeSummary, ListOf, PowderSummary, PrimerSummary } from './api-types.ts'
 import { orderPowders, type PowderRow } from './burn-rate.ts'
 import type { CartridgeRow } from './cartridge-rows.ts'
+import { perSetsRead } from './data-sets.ts'
+import type { FaceSummary } from './face-records.ts'
 import type { FirearmRow } from './firearm.ts'
 import { fetchManufacturers } from './manufacturers.ts'
 import type { PrimerRow } from './primer-rows.ts'
@@ -22,18 +24,6 @@ async function listAll<T>(kind: string): Promise<T[]> {
   return [first, ...rest].flatMap((page) => page.items)
 }
 
-/** A read once per page load, retried after a failure. */
-function once<T>(read: () => Promise<T>): () => Promise<T> {
-  let kept: Promise<T> | undefined
-  return () => {
-    kept ??= read().catch((e) => {
-      kept = undefined
-      throw e
-    })
-    return kept
-  }
-}
-
 /** Every summary of the list `kind` with its manufacturer's name and aliases. */
 async function listWithMakers<T extends { manufacturer: string }>(kind: string) {
   const [makers, items] = await Promise.all([fetchManufacturers(), listAll<T>(kind)])
@@ -49,12 +39,12 @@ async function listWithMakers<T extends { manufacturer: string }>(kind: string) 
 }
 
 /** Every catalogue powder with its manufacturer's name and aliases and its burn-rate order. */
-export const fetchPowderCatalogue = once(async () =>
+export const fetchPowderCatalogue = perSetsRead(async () =>
   orderPowders(await listWithMakers<PowderSummary>('powders')),
 )
 
 /** Every catalogue primer. */
-export const fetchPrimerCatalogue = once(
+export const fetchPrimerCatalogue = perSetsRead(
   (): Promise<PrimerRow[]> => listWithMakers<PrimerSummary>('primers'),
 )
 
@@ -68,7 +58,7 @@ export interface CaseRow {
 }
 
 /** Every catalogue cartridge. */
-export const fetchCartridgeCatalogue = once(() => listAll<CartridgeSummary>('cartridges'))
+export const fetchCartridgeCatalogue = perSetsRead(() => listAll<CartridgeSummary>('cartridges'))
 
 /** What ranking reads of a row, worked out once. */
 interface Entry {
@@ -117,6 +107,12 @@ export const caseKeys = (c: CaseRow): Entry => ({
   order: sortKey(c.manufacturerName, c.name),
 })
 
+/** A target face's keys: its federation's abbreviation with its name. */
+export const faceKeys = (f: FaceSummary): Entry => ({
+  key: searchKey([`${f.organization} ${f.name}`.trim()], f.name),
+  order: sortKey(f.organization, f.name),
+})
+
 /** A firearm's keys: its name. */
 export const firearmKeys = (f: FirearmRow): Entry => ({
   key: searchKey([f.name]),
@@ -131,7 +127,7 @@ function compareValues(kx: number | undefined, ky: number | undefined) {
 }
 
 /** The browser's designs first among equal matches; with `value`, largest first and rows without one last. */
-export function rankRecords<R extends { id: string; origin?: 'user' | undefined }>(
+export function rankRecords<R extends { id: string; origin?: string | undefined }>(
   rows: readonly R[],
   query: string,
   keys: (row: R) => Entry,
