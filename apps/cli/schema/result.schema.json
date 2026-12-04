@@ -152,6 +152,9 @@
                       "missingCartridgeValue",
                       "modelRefused",
                       "noBulletDrag",
+                      "distanceNotReached",
+                      "measuredSpeedTooLow",
+                      "muzzleVelocityNotConverged",
                       "estimatedCapacity"
                     ]
                   },
@@ -315,6 +318,9 @@
                         "missingCartridgeValue",
                         "modelRefused",
                         "noBulletDrag",
+                        "distanceNotReached",
+                        "measuredSpeedTooLow",
+                        "muzzleVelocityNotConverged",
                         "estimatedCapacity"
                       ]
                     },
@@ -480,6 +486,9 @@
                         "missingCartridgeValue",
                         "modelRefused",
                         "noBulletDrag",
+                        "distanceNotReached",
+                        "measuredSpeedTooLow",
+                        "muzzleVelocityNotConverged",
                         "estimatedCapacity"
                       ]
                     },
@@ -653,6 +662,9 @@
                             "missingCartridgeValue",
                             "modelRefused",
                             "noBulletDrag",
+                            "distanceNotReached",
+                            "measuredSpeedTooLow",
+                            "muzzleVelocityNotConverged",
                             "estimatedCapacity"
                           ]
                         },
@@ -817,6 +829,9 @@
                       "missingCartridgeValue",
                       "modelRefused",
                       "noBulletDrag",
+                      "distanceNotReached",
+                      "measuredSpeedTooLow",
+                      "muzzleVelocityNotConverged",
                       "estimatedCapacity"
                     ]
                   },
@@ -976,6 +991,9 @@
                       "missingCartridgeValue",
                       "modelRefused",
                       "noBulletDrag",
+                      "distanceNotReached",
+                      "measuredSpeedTooLow",
+                      "muzzleVelocityNotConverged",
                       "estimatedCapacity"
                     ]
                   },
@@ -1613,6 +1631,9 @@
                                 "missingCartridgeValue",
                                 "modelRefused",
                                 "noBulletDrag",
+                                "distanceNotReached",
+                                "measuredSpeedTooLow",
+                                "muzzleVelocityNotConverged",
                                 "estimatedCapacity"
                               ]
                             },
@@ -2099,6 +2120,9 @@
                           "missingCartridgeValue",
                           "modelRefused",
                           "noBulletDrag",
+                          "distanceNotReached",
+                          "measuredSpeedTooLow",
+                          "muzzleVelocityNotConverged",
                           "estimatedCapacity"
                         ]
                       },
@@ -2262,6 +2286,9 @@
                             "missingCartridgeValue",
                             "modelRefused",
                             "noBulletDrag",
+                            "distanceNotReached",
+                            "measuredSpeedTooLow",
+                            "muzzleVelocityNotConverged",
                             "estimatedCapacity"
                           ]
                         },
@@ -2427,6 +2454,9 @@
                             "missingCartridgeValue",
                             "modelRefused",
                             "noBulletDrag",
+                            "distanceNotReached",
+                            "measuredSpeedTooLow",
+                            "muzzleVelocityNotConverged",
                             "estimatedCapacity"
                           ]
                         },
@@ -2600,6 +2630,9 @@
                                 "missingCartridgeValue",
                                 "modelRefused",
                                 "noBulletDrag",
+                                "distanceNotReached",
+                                "measuredSpeedTooLow",
+                                "muzzleVelocityNotConverged",
                                 "estimatedCapacity"
                               ]
                             },
@@ -2764,6 +2797,9 @@
                           "missingCartridgeValue",
                           "modelRefused",
                           "noBulletDrag",
+                          "distanceNotReached",
+                          "measuredSpeedTooLow",
+                          "muzzleVelocityNotConverged",
                           "estimatedCapacity"
                         ]
                       },
@@ -2923,6 +2959,9 @@
                           "missingCartridgeValue",
                           "modelRefused",
                           "noBulletDrag",
+                          "distanceNotReached",
+                          "measuredSpeedTooLow",
+                          "muzzleVelocityNotConverged",
                           "estimatedCapacity"
                         ]
                       },
@@ -3343,6 +3382,9 @@
                           "missingCartridgeValue",
                           "modelRefused",
                           "noBulletDrag",
+                          "distanceNotReached",
+                          "measuredSpeedTooLow",
+                          "muzzleVelocityNotConverged",
                           "estimatedCapacity"
                         ]
                       },
@@ -3506,6 +3548,9 @@
                             "missingCartridgeValue",
                             "modelRefused",
                             "noBulletDrag",
+                            "distanceNotReached",
+                            "measuredSpeedTooLow",
+                            "muzzleVelocityNotConverged",
                             "estimatedCapacity"
                           ]
                         },
@@ -3671,6 +3716,9 @@
                             "missingCartridgeValue",
                             "modelRefused",
                             "noBulletDrag",
+                            "distanceNotReached",
+                            "measuredSpeedTooLow",
+                            "muzzleVelocityNotConverged",
                             "estimatedCapacity"
                           ]
                         },
@@ -3844,6 +3892,9 @@
                                 "missingCartridgeValue",
                                 "modelRefused",
                                 "noBulletDrag",
+                                "distanceNotReached",
+                                "measuredSpeedTooLow",
+                                "muzzleVelocityNotConverged",
                                 "estimatedCapacity"
                               ]
                             },
@@ -4008,6 +4059,9 @@
                           "missingCartridgeValue",
                           "modelRefused",
                           "noBulletDrag",
+                          "distanceNotReached",
+                          "measuredSpeedTooLow",
+                          "muzzleVelocityNotConverged",
                           "estimatedCapacity"
                         ]
                       },
@@ -4167,6 +4221,9 @@
                           "missingCartridgeValue",
                           "modelRefused",
                           "noBulletDrag",
+                          "distanceNotReached",
+                          "measuredSpeedTooLow",
+                          "muzzleVelocityNotConverged",
                           "estimatedCapacity"
                         ]
                       },
@@ -5602,6 +5659,9 @@
                                 "missingCartridgeValue",
                                 "modelRefused",
                                 "noBulletDrag",
+                                "distanceNotReached",
+                                "measuredSpeedTooLow",
+                                "muzzleVelocityNotConverged",
                                 "estimatedCapacity"
                               ]
                             },
