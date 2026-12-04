@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Request, test } from '@playwright/test'
 import { based, gotoHydrated } from './nav.ts'
 
 /** The exported file holds the head tags and a loading state, and the page renders from its data file in the browser; one record of each kind, all in the export's sample. */
@@ -120,10 +120,22 @@ for (const r of records) {
       }) => {
         // every data file the page reads besides the catalogue index, which the worker precaches
         const read = new Set<string>()
+        let reading = 0
+        let lastRead = Date.now()
+        const isData = (url: string) => new URL(url).pathname.includes('/api/')
         page.on('request', (req) => {
           const { pathname } = new URL(req.url())
-          if (pathname.includes('/api/') && !pathname.includes('/catalogue/')) read.add(pathname)
+          if (!isData(req.url())) return
+          reading++
+          if (!pathname.includes('/catalogue/')) read.add(pathname)
         })
+        const readDone = (req: Request) => {
+          if (!isData(req.url())) return
+          reading--
+          lastRead = Date.now()
+        }
+        page.on('requestfinished', readDone)
+        page.on('requestfailed', readDone)
         await gotoHydrated(page, path)
         await expectLoaded(page, r)
         expect(read).toContain(based(file))
@@ -131,6 +143,9 @@ for (const r of records) {
         await page.evaluate(async () => {
           await navigator.serviceWorker.ready
         })
+        // once the worker is ready the page reads its record again (`__root.tsx`), with files its prerendered view never fetched, such as the manufacturer's
+        lastRead = Date.now()
+        const quiet = () => reading === 0 && Date.now() - lastRead > 500
         const missing = (files: string[]) =>
           page.evaluate(async (files) => {
             const scripts = performance
@@ -141,7 +156,9 @@ for (const r of records) {
             const found = await Promise.all(urls.map((u) => caches.match(u)))
             return urls.filter((_, i) => !found[i])
           }, files)
-        await expect.poll(() => missing([...read])).toEqual([])
+        await expect
+          .poll(async () => (quiet() ? missing([...read]) : ['still reading']))
+          .toEqual([])
         await context.setOffline(true)
         await page.reload()
         await expectLoaded(page, r)
