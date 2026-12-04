@@ -41,8 +41,10 @@ rmSync(site, { recursive: true, force: true })
 renameSync(at('apps/web/dist/client'), site)
 // GitHub Pages answers every miss with 404.html: the app shell, whose router shows the path's page or Not found
 cpSync(`${site}/_shell.html`, `${site}/404.html`)
-// the next edition registered its worker below next/: the same cleanup worker replaces it
-cpSync(`${site}/sw.js`, `${site}/next/sw.js`)
+// the offline layer's worker, built outside dist/client by the web build's scripts/service-worker.mts
+cpSync(at('apps/web/dist/sw/sw.js'), `${site}/sw.js`)
+// the next edition registered its worker below next/: the cleanup worker replaces it
+cpSync(at('apps/web/scripts/cleanup-sw.js'), `${site}/next/sw.js`)
 const bytes = globSync('assets/**', { cwd: site })
   .map((file) => statSync(`${site}/${file}`))
   .filter((stat) => stat.isFile())

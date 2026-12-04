@@ -16,6 +16,7 @@ import {
 import { createPortal } from 'react-dom'
 import { docsAddress, noDocs, repositoryAddress, sourceAddress } from '@/platform/build-env.ts'
 import { useBarEnd } from '../components/bar-end.ts'
+import { ChunkReload } from '../components/chunk-reload.tsx'
 import { InstallButton } from '../components/install-button.tsx'
 import { NavIcon } from '../components/nav-icons.tsx'
 import { frameRoutes } from '../components/page-shell.tsx'
@@ -217,6 +218,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <ResultsSkipLink />
       <SafetyDialog />
       <PreReleaseData />
+      <ChunkReload />
       {/* the page wrapper, so the app's styles frame a list window-high and keep a document's text measure */}
       <div
         className="page-shell"

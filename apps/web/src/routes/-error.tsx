@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react'
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router'
+import { OfflineState } from '../components/offline-state.tsx'
 import { PageErrorState } from '../components/page-error-state.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/routes/-error.json' with { type: 'json' }
@@ -12,6 +13,8 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 /** A page's render or load error: the frame stays, Retry loads and renders it anew. */
 export function PageError({ error }: ErrorComponentProps) {
   const router = useRouter()
+  // the worker answers every address with the shell: offline, a page whose files it never stored fails to load
+  if (navigator.onLine === false) return <OfflineState />
   return <PageErrorState message={messageOf(error)} retry={() => void router.invalidate()} />
 }
 

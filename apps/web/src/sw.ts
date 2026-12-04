@@ -2,6 +2,7 @@ import {
   CacheFirst,
   type PrecacheEntry,
   Serwist,
+  type SerwistPlugin,
   StaleWhileRevalidate,
   setCacheNameDetails,
 } from 'serwist'
@@ -9,6 +10,8 @@ import {
   isLegacyCache,
   isModelFile,
   outdatedPrecaches,
+  runtimeCacheLimits,
+  trimCache,
   workbenchCacheId,
   workbenchRecordsCache,
 } from './lib/offline.ts'
@@ -22,6 +25,11 @@ const scopePath = new URL(scope).pathname
 const underScope = (url: URL, folder: string) =>
   url.origin === self.location.origin && url.pathname.startsWith(`${scopePath}${folder}`)
 
+// not Serwist's ExpirationPlugin: it keeps its timestamps in IndexedDB, which this worker never opens
+const keepAtMost = (limit: number): SerwistPlugin => ({
+  cacheDidUpdate: async ({ cacheName }) => trimCache(await caches.open(cacheName), limit),
+})
+
 // Serwist 9.6 applies its `cacheId` option after it has named the precache
 setCacheNameDetails({ prefix: workbenchCacheId })
 
@@ -29,7 +37,7 @@ const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   // its filter matches the scope as a substring: outdatedPrecaches below keeps a nested edition's precache
   precacheOptions: { cleanupOutdatedCaches: false },
-  // a new version waits until the user reloads
+  // a new version waits until every tab is closed or the New version dialog sends SKIP_WAITING
   skipWaiting: false,
   clientsClaim: false,
   runtimeCaching: [
@@ -50,7 +58,10 @@ const serwist = new Serwist({
     },
     {
       matcher: ({ url }) => underScope(url, 'assets/'),
-      handler: new CacheFirst({ cacheName: `${workbenchCacheId}-assets` }),
+      handler: new CacheFirst({
+        cacheName: `${workbenchCacheId}-assets`,
+        plugins: [keepAtMost(runtimeCacheLimits.assets)],
+      }),
     },
     {
       matcher: ({ url }) => underScope(url, 'api/') && url.pathname.endsWith('.json'),
@@ -58,7 +69,10 @@ const serwist = new Serwist({
     },
     {
       matcher: ({ url }) => underScope(url, '') && isModelFile(url.pathname),
-      handler: new CacheFirst({ cacheName: `${workbenchCacheId}-models` }),
+      handler: new CacheFirst({
+        cacheName: `${workbenchCacheId}-models`,
+        plugins: [keepAtMost(runtimeCacheLimits.models)],
+      }),
     },
   ],
 })

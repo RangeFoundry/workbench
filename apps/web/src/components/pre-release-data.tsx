@@ -1,6 +1,7 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { useEffect, useRef } from 'react'
+import { reloadIntoNewest } from '@/platform/service-worker.ts'
 import { deleteDatabase, recordCount, refusedEvent, updatedEvent } from '@/platform/user-db.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/components/pre-release-data.json' with { type: 'json' }
@@ -19,7 +20,8 @@ export async function askAboutRefusal(event: string, i18n: I18n) {
       }),
       confirmLabel: i18n._({ id: 'preRelease.reload', message: 'Reload' }),
     })
-    if (ok) location.reload()
+    // a plain reload would stay on the old build, which refuses the newer database as pre-release data
+    if (ok) await reloadIntoNewest(() => location.reload())
     return
   }
   const ok = await confirmDialog({

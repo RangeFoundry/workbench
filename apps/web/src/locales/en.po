@@ -580,6 +580,9 @@ msgstr "A known distance on the target or the size of a target ring, marked on t
 msgid "powderRecord.neighborNote"
 msgstr "A neighbor is a candidate, not a substitute: it needs a new charge workup before it replaces this powder."
 
+msgid "chunkReload.message"
+msgstr "A new version of this app is online. Reload to keep working."
+
 msgid "powderTune.numberAbove0"
 msgstr "A number above 0"
 
@@ -4403,6 +4406,9 @@ msgstr "New target"
 msgid "targets.new"
 msgstr "New target"
 
+msgid "chunkReload.title"
+msgstr "New version"
+
 msgid "settingsSections.workbenchNote"
 msgstr "New workbench loads start from these values; an open load keeps its own."
 
@@ -5623,6 +5629,9 @@ msgstr "Region off: the target found in the photo"
 
 msgid "trajectoryInput.humidity"
 msgstr "Relative humidity"
+
+msgid "chunkReload.reload"
+msgstr "Reload"
 
 msgid "preRelease.reload"
 msgstr "Reload"

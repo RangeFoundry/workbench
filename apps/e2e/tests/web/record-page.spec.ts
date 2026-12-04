@@ -114,8 +114,6 @@ for (const r of records) {
 
     test.describe('offline', () => {
       test.use({ serviceWorkers: 'allow' })
-      test.fixme(true, 'the app registers no offline layer worker yet')
-
       test('a visited record opens again offline, drawn from its stored data files', async ({
         page,
         context,
@@ -129,19 +127,21 @@ for (const r of records) {
         await gotoHydrated(page, path)
         await expectLoaded(page, r)
         expect(read).toContain(based(file))
-        // the page and the worker store the page and its data files of the first visit
-        await page.evaluate(() => navigator.serviceWorker.ready)
-        await expect
-          .poll(() =>
-            page.evaluate(
-              async ([html, files]) => {
-                const found = await Promise.all([html, ...files].map((u) => caches.match(u)))
-                return found.every(Boolean)
-              },
-              [based(path), [...read]] as const,
-            ),
-          )
-          .toBe(true)
+        // the first visit's data files and scripts are stored; the worker answers the page with its precached shell
+        await page.evaluate(async () => {
+          await navigator.serviceWorker.ready
+        })
+        const missing = (files: string[]) =>
+          page.evaluate(async (files) => {
+            const scripts = performance
+              .getEntriesByType('resource')
+              .map((entry) => entry.name)
+              .filter((url) => url.includes('/assets/') && url.endsWith('.js'))
+            const urls = [...files, ...scripts]
+            const found = await Promise.all(urls.map((u) => caches.match(u)))
+            return urls.filter((_, i) => !found[i])
+          }, files)
+        await expect.poll(() => missing([...read])).toEqual([])
         await context.setOffline(true)
         await page.reload()
         await expectLoaded(page, r)

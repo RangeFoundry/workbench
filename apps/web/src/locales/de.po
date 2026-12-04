@@ -771,6 +771,10 @@ msgstr "Eine bekannte Entfernung auf der Zielscheibe oder die Größe eines Sche
 msgid "powderRecord.neighborNote"
 msgstr "Ein Nachbar ist ein Kandidat, kein Ersatz: Er braucht eine neue Ladungsentwicklung, bevor er dieses Treibladungspulver ersetzt."
 
+# en: "A new version of this app is online. Reload to keep working."
+msgid "chunkReload.message"
+msgstr "Eine neue Version dieser App ist online. Laden Sie neu, um weiterzuarbeiten."
+
 # en: "A number above 0"
 msgid "powderTune.numberAbove0"
 msgstr "Eine Zahl über 0"
@@ -5868,6 +5872,10 @@ msgstr "Neue Scheibe"
 msgid "targets.new"
 msgstr "Neue Scheibe"
 
+# en: "New version"
+msgid "chunkReload.title"
+msgstr "Neue Version"
+
 # en: "New workbench loads start from these values; an open load keeps its own."
 msgid "settingsSections.workbenchNote"
 msgstr "Neue Laborierungen der Werkbank beginnen mit diesen Werten; eine geöffnete Laborierung behält ihre eigenen."
@@ -7495,6 +7503,10 @@ msgstr "Bereich aus: die im Foto gefundene Zielscheibe"
 # en: "Relative humidity"
 msgid "trajectoryInput.humidity"
 msgstr "Relative Luftfeuchte"
+
+# en: "Reload"
+msgid "chunkReload.reload"
+msgstr "Neu laden"
 
 # en: "Reload"
 msgid "preRelease.reload"

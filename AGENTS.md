@@ -37,7 +37,7 @@ Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace
 ## Every change considers
 
 - Current browsers and phones: the versions and widths of [Supported browsers](apps/docs/docs/browsers.md) (320 and 390 CSS px).
-- Installing: the app ships a web app manifest ([`apps/web/src/lib/web-manifest.ts`](apps/web/src/lib/web-manifest.ts)); it has no service worker yet, so it needs a network.
+- Installing and offline: the app ships a web app manifest ([`apps/web/src/lib/web-manifest.ts`](apps/web/src/lib/web-manifest.ts)) and a service worker ([`apps/web/src/sw.ts`](apps/web/src/sw.ts)) that serves it offline after the first visit. The e2e projects block the worker; a spec that needs it sets `serviceWorkers: 'allow'`.
 - English and German: every interface text goes through the catalogs of [Translating the interface](apps/docs/docs/translating.md).
 
 Footguns, read before changing the area:
