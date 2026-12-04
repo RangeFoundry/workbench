@@ -1,6 +1,6 @@
 name: Feature request
 description: A new capability or a change to an existing one.
-labels: [enhancement, needs-triage]
+labels: [enhancement, cl:triage]
 body:
   - type: textarea
     id: plain

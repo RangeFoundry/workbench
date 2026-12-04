@@ -18,11 +18,11 @@ Pull requests target `main` (`gh pr create --base main`); see [CONTRIBUTING.md](
 
 ## Labels
 
-Take only open, unassigned issues labeled `ready-for-agent`. The one exception: a `wayfinder:<type>` child (`task`, `research`, `grilling` or `prototype`) that the **Frontier query** below picks counts as ready, unless it or its map carries `needs-triage`, `needs-info`, `ready-for-human` or `wontfix`. An open issue without a triage label counts as `needs-triage`.
+Take only open, unassigned issues labeled `cl:ready-for-agent`. The one exception: a `wayfinder:<type>` child (`task`, `research`, `grilling` or `prototype`) that the **Frontier query** below picks counts as ready, unless it or its map carries `cl:triage`, `needs-info`, `cl:needs-human` or `wontfix`. An open issue without a triage label counts as `cl:triage`.
 
 `gh label list --limit 100` shows them all. The ones work items use:
 
-- **Triage**: `needs-triage` (to evaluate), `needs-info` (waiting on the reporter), `ready-for-agent` (fully specified, ready for an agent), `ready-for-human` (needs a person), `wontfix`.
+- **Triage**: `cl:triage` (to evaluate), `needs-info` (waiting on the reporter), `cl:ready-for-agent` (fully specified, ready for an agent), `cl:needs-human` (needs a person), `wontfix`.
 - **Priority**: `priority:high` (work next), `priority:medium` (after high), `priority:low` (deferred).
 - **Kind**: `bug`, `enhancement`, `data` (records and sources), `spike` (research; ends in a decision and follow-up issues), `documentation`, `accessibility` (a barrier for people with disabilities), `performance` (speed and size), and on reports from the web app `user-report` with `type: bug`, `type: idea` or `type: wrong data`.
 - **Area**: the part of the code, `api`, `core`, `web`, `importers` or `tools`. On any issue, `area: <name>` names the web app screen (for example `area: powders`, `area: shot groups`).
