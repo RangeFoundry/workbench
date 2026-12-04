@@ -539,7 +539,10 @@ export function fromFile(data: UserPowder, name: string, system: UnitSystem): De
 /** The record data of catalogue powder `p`: `fromFile` reads only the fields a draft holds. */
 export const catalogueData = (p: Powder): UserPowder => ({
   origin: 'user',
-  ...(p.provenance?.kind && { provenanceKind: p.provenance.kind }),
+  // a design's burn law needs the kind `fitted`, which a catalogue record states per source
+  ...(p.interior
+    ? { provenanceKind: 'fitted' as const }
+    : p.provenance?.kind && { provenanceKind: p.provenance.kind }),
   draft: { ...p, composition: p.composition ?? [] },
 })
 
