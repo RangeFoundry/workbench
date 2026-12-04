@@ -30,6 +30,7 @@
     },
     "sighters": "unlimited",
     "seriesShots": 10,
+    "shotsPerBull": 2,
     "timeLimits": [
       {
         "duration": {
@@ -89,6 +90,12 @@
         "page": "L 6.02, L 6.04, Seite L-34, PDF p. 34",
         "fields": ["rules.sighters", "rules.seriesShots", "rules.timeLimits"],
         "note": "Series and times are those of the Deutsche Meisterschaft and Landesmeisterschaft program; district level fires 15 shots in 15 minutes. Sighters have their own 5 minutes; a target changing system may change the sequence."
+      },
+      {
+        "source": "bds-sporthandbuch-zielscheiben-2025",
+        "page": "Z19, Seite Z-19, PDF p. 20",
+        "fields": ["rules.shotsPerBull"],
+        "note": "At most two shots on each of the five faces, 10 shots in all."
       }
     ]
   }

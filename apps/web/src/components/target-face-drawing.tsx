@@ -29,7 +29,7 @@ const Outline = ({ e, ...paint }: { e: FaceEllipse } & Paint) =>
 
 /** Face mm as SVG units; paper colors in both themes, as it shows the printed face. */
 export function TargetFaceFigure({ shape, label }: { shape: FaceShape; label: string }) {
-  const { frame, zones, lines } = targetFaceFigure(shape)
+  const { frame, paper, bulls, zones, lines } = targetFaceFigure(shape)
   return (
     <svg
       className="target-face-drawing"
@@ -37,16 +37,29 @@ export function TargetFaceFigure({ shape, label }: { shape: FaceShape; label: st
       role="img"
       aria-label={label}
     >
-      {zones.map((z, i) => (
-        // oxlint-disable-next-line react/no-array-index-key -- a fixed list in drawing order, rings may share a size
-        <Outline key={i} e={z} fill={z.colour} />
+      {paper && (
+        <rect
+          {...paper}
+          fill="white"
+          stroke="black"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+      {bulls.map((b) => (
+        <g key={`${b.x} ${b.y}`} transform={`translate(${b.x} ${b.y})`}>
+          {zones.map((z, i) => (
+            // oxlint-disable-next-line react/no-array-index-key -- a fixed list in drawing order, rings may share a size
+            <Outline key={i} e={z} fill={z.colour} />
+          ))}
+          <g fill="none" strokeWidth={1}>
+            {lines.map((l, i) => (
+              // oxlint-disable-next-line react/no-array-index-key -- a fixed list in drawing order, rings may share a size
+              <Outline key={i} e={l} stroke={l.colour} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
+        </g>
       ))}
-      <g fill="none" strokeWidth={1}>
-        {lines.map((l, i) => (
-          // oxlint-disable-next-line react/no-array-index-key -- a fixed list in drawing order, rings may share a size
-          <Outline key={i} e={l} stroke={l.colour} vectorEffect="non-scaling-stroke" />
-        ))}
-      </g>
     </svg>
   )
 }

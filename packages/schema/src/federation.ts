@@ -118,6 +118,7 @@ const timeLimit = z.strictObject({
 const courseOfFire = {
   sighters: sighters.optional(),
   seriesShots: z.int().positive().optional(),
+  shotsPerBull: z.int().positive().optional(),
   timeLimits: z.array(timeLimit).min(1).optional(),
 }
 
@@ -224,6 +225,8 @@ export const disciplineRules: z.ZodObject<
     sighters: z.ZodOptional<z.ZodUnion<readonly [z.ZodInt, z.ZodLiteral<'unlimited'>]>>
     /** Shots of one series, where the score is split into series. */
     seriesShots: z.ZodOptional<z.ZodInt>
+    /** Most shots on one bull of a sheet with several, where the rule book limits them. */
+    shotsPerBull: z.ZodOptional<z.ZodInt>
     timeLimits: z.ZodOptional<
       z.ZodArray<
         z.ZodObject<
@@ -363,6 +366,8 @@ export const targetMapping: z.ZodObject<
     sighters: z.ZodOptional<z.ZodUnion<readonly [z.ZodInt, z.ZodLiteral<'unlimited'>]>>
     /** Shots of one series, where the score is split into series. */
     seriesShots: z.ZodOptional<z.ZodInt>
+    /** Most shots on one bull of a sheet with several, where the rule book limits them. */
+    shotsPerBull: z.ZodOptional<z.ZodInt>
     timeLimits: z.ZodOptional<
       z.ZodArray<
         z.ZodObject<

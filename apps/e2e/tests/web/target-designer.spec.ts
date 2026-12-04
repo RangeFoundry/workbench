@@ -36,7 +36,7 @@ test('draws the rings at the entered diameters and reports the face usable', asy
   await design(page)
   await expect(page.getByText('Usable in the shot groups')).toBeVisible()
   const radii = await page
-    .locator('.target-face-drawing g ellipse')
+    .locator('.target-face-drawing g[fill="none"] ellipse')
     .evaluateAll((els) => els.map((e) => Number(e.getAttribute('rx')) * 2))
   expect(radii).toEqual(rings.map(([, d]) => d))
   await page.getByLabel('Ring 2 diameter').fill('95')
