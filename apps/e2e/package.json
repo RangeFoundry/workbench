@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@rangefoundry/web": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
