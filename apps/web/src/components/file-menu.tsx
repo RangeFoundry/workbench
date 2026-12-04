@@ -49,6 +49,7 @@ import {
   tableFormats,
   writeHandleText,
 } from '../lib/file-access.ts'
+import { installNoticeDue } from '../lib/install-notice.ts'
 import {
   loadFileFormats,
   type Noted,
@@ -167,6 +168,11 @@ const noMaker = msg(
 /** Said once the browser refuses persistent storage. */
 const noStorage = msg(
   'The browser did not grant persistent storage and may clear its records; Export all keeps a copy.',
+)
+
+/** Said after a write while the notice to add the app first is due (`install-notice.tsx`). */
+const notInstalled = msg(
+  'Safari deletes the records of a site in a tab after 7 days without a visit: add the app to the Home Screen or the Dock and save there.',
 )
 
 /** Kinds a share link carries: the designs and the workbench load. */
@@ -999,6 +1005,7 @@ function FileMenuOf<K extends UserRecordKind>({
   const [pasted, setPasted] = useState<string>()
   /** Said once the browser refuses persistent storage. */
   const [storageNote, setStorageNote] = useState(false)
+  const [installNote, setInstallNote] = useState(false)
 
   // read after hydration: the server has no window
   const [folderApi, setFolderApi] = useState(false)
@@ -1134,7 +1141,9 @@ function FileMenuOf<K extends UserRecordKind>({
   const ready = allowedFolder(folder)
   // in a page bar the state and messages are its status line: one line, the whole text in its tooltip
   const bar = useContext(BarStatus)
-  const lines = [message, note, storageNote && t(noStorage)].filter(Boolean).join(' ')
+  const lines = [message, note, storageNote && t(noStorage), installNote && t(notInstalled)]
+    .filter(Boolean)
+    .join(' ')
   const status = (
     <FileStatus
       idle={idle}
@@ -1233,6 +1242,7 @@ function FileMenuOf<K extends UserRecordKind>({
       if (!store) await putRecords([record])
       if (!store || (await store(record))) onStored?.()
       void noteStorage()
+      noteInstall()
     } catch (e) {
       setFailure(({ t }) =>
         t('Saved to {file}; the browser copy failed: {error}', {
@@ -1272,6 +1282,13 @@ function FileMenuOf<K extends UserRecordKind>({
       [t(opened, { name: record.name }), readNote(noted, t)].filter(Boolean).join(' '),
     )
     return true
+  }
+
+  /** Read at each write, not at mounting: Saved loads may have dismissed the notice since. */
+  const noteInstall = () => {
+    try {
+      setInstallNote(installNoticeDue(navigator, localStorage))
+    } catch {}
   }
 
   /** States once when the browser refuses persistent storage after a write. */
