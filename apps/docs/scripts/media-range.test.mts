@@ -1,11 +1,13 @@
+import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { expect, it } from 'vitest'
-import { executable } from '../src/executable.ts'
 
-const root = fileURLToPath(new URL('../../', import.meta.url))
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+/** git by an absolute path of a system directory, never through `PATH`. */
+const git = ['/usr/bin', '/usr/local/bin', '/bin'].map((d) => `${d}/git`).find(existsSync)
 
 /** A width or height query in the legacy `min-`/`max-` form, in a media or container query or a `matchMedia` string. */
 const legacy = /\(\s*(?:min|max)-(?:width|height)\s*:/gi
@@ -19,8 +21,8 @@ function legacyQueries(text: string): string[] {
   return [...starts].map((n) => `${n}: ${lines[n - 1]?.trim()}`)
 }
 
-it('finds a legacy query, not a max-width property or a range query', () => {
-  expect(
+test('finds a legacy query, not a max-width property or a range query', () => {
+  assert.deepEqual(
     legacyQueries(
       [
         '@media (min-width: 997px) and (max-width: 1250px) {',
@@ -33,25 +35,26 @@ it('finds a legacy query, not a max-width property or a range query', () => {
         '  max-width: 30em) {',
       ].join('\n'),
     ),
-  ).toEqual([
-    '1: @media (min-width: 997px) and (max-width: 1250px) {',
-    "4: const compact = matchMedia('(max-width: 996px)').matches",
-    '5: @container (min-height:20rem) {',
-    '6: @media ( MIN-WIDTH : 20em) {',
-    '7: @media (',
-  ])
+    [
+      '1: @media (min-width: 997px) and (max-width: 1250px) {',
+      "4: const compact = matchMedia('(max-width: 996px)').matches",
+      '5: @container (min-height:20rem) {',
+      '6: @media ( MIN-WIDTH : 20em) {',
+      '7: @media (',
+    ],
+  )
 })
 
-it('writes every width and height query in range syntax', () => {
-  const files = execFileSync(
-    executable('git'),
-    ['ls-files', '-z', '--', '*.css', '*.ts', '*.tsx', '*.mts'],
-    { cwd: root, encoding: 'utf8' },
-  )
+test('writes every width and height query in range syntax', () => {
+  assert.ok(git, 'git not found in the system directories')
+  const files = execFileSync(git, ['ls-files', '-z', '--', '*.css', '*.ts', '*.tsx', '*.mts'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
     .split('\0')
-    .filter((f) => f !== '' && f !== 'tools/test/media-range.test.ts')
+    .filter((f) => f !== '' && f !== 'apps/docs/scripts/media-range.test.mts')
   const found = files.flatMap((f) =>
     legacyQueries(readFileSync(join(root, f), 'utf8')).map((l) => `${f}:${l}`),
   )
-  expect(found).toEqual([])
+  assert.deepEqual(found, [])
 })
