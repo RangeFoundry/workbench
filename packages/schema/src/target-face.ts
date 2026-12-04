@@ -229,11 +229,13 @@ function checkBulls(f: z.infer<typeof targetFaceFields>, issue: Issue) {
   const outer = f.rings[0]
   if (!outer) return
   const size = Math.max(outer.diameter.value, outer.height?.value ?? 0)
+  // Upright square faces overlap unless one axis separates them; the others fit in a circle of `size`.
+  const gap = outer.shape === 'square' ? Math.max : Math.hypot
   const bulls = f.bulls ?? []
   bulls.forEach((b, i) => {
     const near = bulls
       .slice(0, i)
-      .some((c) => Math.hypot(b.x.value - c.x.value, b.y.value - c.y.value) < size)
+      .some((c) => gap(Math.abs(b.x.value - c.x.value), Math.abs(b.y.value - c.y.value)) < size)
     if (near) issue(['bulls', i], 'must lie at least the outer ring apart from every other bull')
   })
 }

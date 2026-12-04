@@ -238,6 +238,14 @@ describe('targetFace square rings, tenths and events', () => {
     expect(ok({ rings: oval, innerTen: { ...inner, rule: 'touch' } }).success).toBe(true)
   })
 
+  it('refuses square faces that overlap on both axes, and accepts touching ones', () => {
+    const rings = [{ ...colourRings[0], shape: 'square' }, colourRings[1], colourRings[2]]
+    const origin = { x: mm(0), y: mm(0) }
+    const overlap = [origin, { x: mm(24), y: mm(24) }]
+    expectIssueAt(targetFace, faceWith({ rings, bulls: overlap }), 'bulls.1')
+    expect(ok({ rings, bulls: [origin, { x: mm(30), y: mm(0) }] }).success).toBe(true)
+  })
+
   it('accepts an event with a category and refuses an event with caliber classes', () => {
     const events = [{ ...face.events[0], category: 'rifle' }]
     expect(targetFace.safeParse({ ...face, events }).success).toBe(true)
