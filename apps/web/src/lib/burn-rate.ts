@@ -300,8 +300,8 @@ export function unfittedGroups(powders: readonly UnfittedPowder[]) {
 /** A row of the powder list: the summary, the order scalar and the burn-rate order among all fitted powders. */
 export interface PowderRow {
   id: string
-  /** `user`: a powder of the browser, a Mine row. */
-  origin?: 'user' | undefined
+  /** `user`: a powder of the browser, a Mine row; a data set's id: a row of that set. */
+  origin?: string | undefined
   /** Id of the manufacturer record. */
   manufacturer: string
   manufacturerName: string
@@ -331,12 +331,14 @@ export function orderPowders(
   summaries: readonly (PowderSummary & {
     manufacturerName: string
     manufacturerAliases?: string[]
+    origin?: string | undefined
   })[],
 ): PowderRow[] {
   const rows = summaries.map((s): PowderRow => {
     const p = classifyPowder(s)
     const row: PowderRow = {
       id: s.id,
+      ...(s.origin && { origin: s.origin }),
       manufacturer: s.manufacturer,
       manufacturerName: s.manufacturerName,
       ...(s.manufacturerAliases && { manufacturerAliases: s.manufacturerAliases }),
@@ -357,6 +359,11 @@ export function orderPowders(
     const r3 = (x: number | undefined) => (x === undefined ? undefined : Number(x.toFixed(3)))
     return { ...row, meanVivacity: r3(m.value), low: r3(m.low), high: r3(m.high) }
   })
+  return rankByRate(rows)
+}
+
+/** Sets `burnRateOrder` in place on the rows with a mean rate, 1 the fastest; the rows keep their places. */
+export function rankByRate<T extends PowderRow>(rows: T[]): T[] {
   const placed = rows.filter((r) => r.meanVivacity !== undefined)
   placed.sort((a, b) => (b.meanVivacity ?? 0) - (a.meanVivacity ?? 0))
   for (const [i, r] of placed.entries()) r.burnRateOrder = i + 1

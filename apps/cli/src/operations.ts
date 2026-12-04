@@ -16,7 +16,7 @@ import { systemErrorCode } from './system-error.ts'
 
 const dialect = 'https://json-schema.org/draft/2020-12/schema'
 
-/** One entry of `ballistics operations`. */
+/** One entry of `rangefoundry operations`. */
 interface Listed {
   name: string
   summary: string

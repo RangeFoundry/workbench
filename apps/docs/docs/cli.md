@@ -6,7 +6,7 @@ description: One compute operation of the API offline, the list of operations wi
 
 # Command line
 
-`apps/cli` (`@rangefoundry/cli`, bin `ballistics`) measures how far the interior model is from printed load rows it was not fitted to, and says whether a changed model got better. It adds no model of its own: a row becomes an interior run through `recordLoad` of `@rangefoundry/ballistics` (the [M3 page](models/interior-m3.md#load-from-records)) and the seating of `@rangefoundry/svg-drawings`. Results are simulations compared with printed values, never load data.
+`apps/cli` (`@rangefoundry/cli`, bin `rangefoundry`) measures how far the interior model is from printed load rows it was not fitted to, and says whether a changed model got better. It adds no model of its own: a row becomes an interior run through `recordLoad` of `@rangefoundry/ballistics` (the [M3 page](models/interior-m3.md#load-from-records)) and the seating of `@rangefoundry/svg-drawings`. Results are simulations compared with printed values, never load data.
 
 ```sh
 pnpm run build
@@ -53,7 +53,7 @@ One CSV file, or a folder of `.csv` files read in name order, with a header line
 | `pressure_basis`                        | The basis the pressure was measured on (`transducer`, `case-contact`, ...); pressure errors are grouped by it, `unstated` without one | no       |
 | `muzzle_distance_m`                     | Distance of the measuring point from the muzzle, m; the velocity is corrected to the muzzle ([below](#muzzle-distance))               | no       |
 | `bearing_mm`, `session`, `rifle`, `lot` | `session`, `rifle` and `lot` group the rows into sessions of the [fit](#fit); `bearing_mm` is carried, unused                         | no       |
-| `table`                                 | A free label of the source table: carried, part of a result only as a factor key of `--pressure-factor table` or `table-cartridge`    | no       |
+| `table`                                 | A free label of the source table: carried; keys `--pressure-factor table` and `table-cartridge` and the charge elasticity ladders     | no       |
 
 A problem in the file is reported as file, line and column with a reason, never with the value, and the exit code is 65. Fields may be double-quoted. A number is a plain decimal or exponent form (`0.5`, `2.5e1`); `0x1F` and `0b11` are not numbers.
 
@@ -90,6 +90,10 @@ A pressure is compared only with pressures of its own basis: `pressureByBasis` o
 ### Errors by barrel class
 
 `byBarrel` of each group holds the velocity and pressure errors of `velocity` and `pressure` per barrel class, in the JSON only: `handgun` for a barrel under 300 mm, the limit of the start-pressure rule, else `rifle`. A class without a used row is left out. The two classes differ in error and in their share of each split, so a pooled median or P90 moves with the mix of rows; read a change by class, in `byBarrel` of `paired` or of each side. With `--per-row` each row carries its class as `barrel`; `paired` of `compare` and `folds.aggregate` give both classes in `byBarrel`, each quantity null without a row, with the bootstrap over the cartridges of the class. A baseline saved without the classes takes each row's class from the candidate.
+
+### Charge elasticity
+
+`elasticity` of each group tells whether the model follows a charge ladder. Its rows fall into ladders: the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (the source table, the file of a published load; `unstated` for a row without one, as `--pressure-factor table` keys it). A ladder with at least three distinct charges counts. Per ladder, the least-squares slope of $\ln v$ on $\ln m_\text{charge}$ is taken twice over the same rows, for the model velocity and for the printed one; `pressure` does the same over the rows that print a peak pressure in bar and whose model peak is above 0, with three distinct charges among them. Each quantity holds `model` and `printed`, the median slope over the ladders, `ratio`, `model` over `printed` (null when `printed` is not above 0), and `groups`, the ladders counted; it is null without a ladder. The table prints the line `charge elasticity` for all rows. A baseline saved before it has no `elasticity`, and `compare` reports no change of it.
 
 ### Muzzle distance
 
@@ -231,7 +235,7 @@ The code of the evaluation itself (rows, split, the metrics and the percentiles,
 
 JSON when stdout is not a terminal or with `--json`, a table with `--table` or on a terminal. The JSON of `verify`, `compare` and `fit` carries `format`, the name of what it holds (`rangefoundry-cli-verify`, `rangefoundry-cli-compare` or `rangefoundry-cli-fit`), `schemaVersion` (2), the version of that shape, and `notice: "simulation, not load data"`, the label of the API's answers. It is described by `apps/cli/schema/result.schema.json`, written from the zod definition in `src/result.ts` by `pnpm --filter @rangefoundry/cli run schema`; a test validates real output of these commands against it. The schema's `$id`, `https://rangefoundry.github.io/workbench/docs/result.schema.json`, is where the build of this site copies it. Releases up to 0.0.3 wrote `schemaVersion` 1 without `format`; `--baseline`, `--fit` and `--family` read only a result of version 2, so run a saved result again.
 
-`--version` prints `ballistics <version>` and exits 0.
+`--version` prints `rangefoundry <version>` and exits 0.
 
 | Exit code | Meaning                                                                                                                                                                                                                                                                                                                                                      | `kind`     |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |

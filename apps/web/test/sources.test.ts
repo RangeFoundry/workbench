@@ -101,6 +101,15 @@ it('counts rows per source and filters rows by the sources on', () => {
   expect(rows.filter((r) => inOrigins(r, 'rangefoundry'))).toHaveLength(3)
 })
 
+it('counts and filters the rows of a data set under its id', () => {
+  const rows = [{}, { origin: 'user' }, { origin: 'demo' }, { origin: 'demo' }]
+  expect(countOrigins(rows)).toEqual({ rangefoundry: 1, user: 1, demo: 2 })
+  const available = ['rangefoundry', 'user', 'demo']
+  expect(rows.filter((r) => inOrigins(r, 'demo', available))).toHaveLength(2)
+  expect(toggleOrigin('', 'demo', available)).toBe('rangefoundry,user')
+  expect(toggleOrigin('rangefoundry,user', 'demo', available)).toBe('')
+})
+
 it('lists bullet designs as rows in mm and g', () => {
   const rows = userBulletRows([
     bullet('a1', { diameter: 0.007823, mass: 0.010886, length: 0.0315 }, 'Me', 'Test 168'),

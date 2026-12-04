@@ -26,3 +26,23 @@ it('follows a choice another tab stores', () => {
   expect(shown).toBe(false)
   stop()
 })
+
+it('keeps one snapshot while the storage refuses reads, and reads it again once it answers', () => {
+  let refuse = true
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => {
+      if (refuse) throw new Error('SecurityError')
+      return k === 'sets' ? '["b"]' : null
+    },
+  })
+  const choice = storedChoice(
+    'sets',
+    (text) => JSON.parse(text ?? '[]') as string[],
+    (ids) => JSON.stringify(ids),
+  )
+  const first = choice.read()
+  expect(first).toEqual([])
+  expect(choice.read()).toBe(first)
+  refuse = false
+  expect(choice.read()).toEqual(['b'])
+})
