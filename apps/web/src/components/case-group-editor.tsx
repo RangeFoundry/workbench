@@ -5,8 +5,6 @@ import type { Case, UserCaseRecord, UserRecord } from '@rangefoundry/schema'
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from 'react'
 import { putRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { fetchRecord } from '../lib/api-fetch.ts'
-import type { CartridgeDetail } from '../lib/api-types.ts'
 import { blankCaseGroup, groupCapacity, withCapacity } from '../lib/case-group.ts'
 import { caseGroupProblem } from '../lib/case-group-fields.ts'
 import { catalogueCartridgeId } from '../lib/firearm.ts'
@@ -23,27 +21,17 @@ import { ErrorNote } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
 import { useKeptDraft } from './use-kept-draft.ts'
 import { recordLoadingText, useRecordLink } from './use-record-link.ts'
+import { useRecordNames } from './use-record-names.ts'
 
 loadEnglish(englishMessages)
 
 /** Cartridge names by record id, each asked of the API once; the stored reference shows until it answers. */
 function useCartridgeNames(refs: readonly (string | undefined)[]) {
-  const [names, setNames] = useState<Record<string, string>>({})
-  const asked = useRef(new Set<string>())
   const ids = refs
     .map((c) => catalogueCartridgeId(c))
     .filter((c): c is string => !!c)
     .join('\n')
-  useEffect(() => {
-    for (const id of new Set(ids.split('\n'))) {
-      if (!id || asked.current.has(id)) continue
-      asked.current.add(id)
-      fetchRecord<CartridgeDetail>('cartridges', id)
-        .then((c) => c && setNames((n) => ({ ...n, [c.id]: c.name })))
-        // unreachable or unknown: the stored id shows
-        .catch(() => {})
-    }
-  }, [ids])
+  const [names, setNames] = useRecordNames('cartridges', ids)
   const nameOf = (ref: string | undefined) => {
     const id = catalogueCartridgeId(ref)
     return id === undefined ? ref || undefined : (names[id] ?? id)
