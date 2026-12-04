@@ -78,10 +78,10 @@ Each row adds to the merged-marks fields:
 A person spot-checks a sample on a local page, which shows each photo with the old and the corrected marks and saves an OK or wrong verdict with a note per photo:
 
 ```sh
-python3 src/hole_model/review_marks.py --photos <corpus folder> --marks <marks file>
+uv run python -m hole_model.review_marks --photos <corpus folder> --marks <marks file> --holdout <holdout folder>...
 ```
 
-It needs only Python 3, serves on 127.0.0.1 with a random token in the address, opens the browser and saves to `runs/mark-review.json` (`--out`). The sample is 30 checked photos (`--size`), an equal share from each of three strata of touching holes (none, 1 to 3, 4 or more; centers closer than the mean diameter of the two holes), drawn with seed 57 (`--seed`), a stratum short of photos filled from the others; a stopped review resumes at the first photo without a verdict.
+It leaves out every photo that `convert` drops as a holdout match, before the sample is drawn, so the page never shows one. It serves on 127.0.0.1 with a random token in the address, opens the browser and saves to `runs/mark-review.json` (`--out`). A verdict file of another sample, or of the same photos with other marks, is refused. The sample is 30 checked photos (`--size`), an equal share from each of three strata of touching holes (none, 1 to 3, 4 or more; centers closer than the mean diameter of the two holes), drawn with seed 57 (`--seed`), a stratum short of photos filled from the others; a stopped review resumes at the first photo without a verdict.
 
 ## Train and score
 

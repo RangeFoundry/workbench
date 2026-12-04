@@ -1,11 +1,12 @@
 """Serves a local page for a spot check of checked hole marks: a fixed random sample of photos, each with its old and
-corrected marks, and an OK or wrong verdict with a note per photo, saved to a JSON file. Standard library only.
+corrected marks, and an OK or wrong verdict with a note per photo, saved to a JSON file.
 
-usage: python3 src/hole_model/review_marks.py --photos <corpus folder> --marks <marks file> [--out <file>]
+usage: uv run python -m hole_model.review_marks --photos <corpus folder> --marks <marks file> --holdout <folder>...
 """
 
 import argparse
 import contextlib
+import hashlib
 import json
 import math
 import mimetypes
@@ -15,10 +16,15 @@ import secrets
 import sys
 import threading
 import webbrowser
+from collections.abc import Callable
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+from hole_model.dhash import dhash
+from hole_model.real_photos import Holdout, holdout_match, read_holdout, read_posts, source_post
+from hole_model.splits import SplitError
 
 PROJECT = Path(__file__).resolve().parents[2]
 CHECKED = ("correct", "correction")
@@ -70,6 +76,15 @@ def draw_sample(rows: list[dict[str, Any]], size: int, seed: int) -> list[dict[s
     return picked
 
 
+def outside_holdout(
+    rows: list[dict[str, Any]], posts: dict[str, str], holdout: Holdout, photo_dhash: Callable[[dict[str, Any]], int]
+) -> list[dict[str, Any]]:
+    """The checked rows that match no holdout photo by the keys `convert` drops them by."""
+    return [
+        r for r in rows if r["verdict"] in CHECKED and not holdout_match(r, source_post(r, posts), holdout, photo_dhash)
+    ]
+
+
 def item(row: dict[str, Any]) -> dict[str, Any]:
     """What the page shows of one photo."""
     changes = row.get("changes", {})
@@ -109,13 +124,15 @@ class Review:
                 + ", ".join(STRATA),
                 "strata": {s: sum(stratum(r) == k for r in self.rows) for k, s in enumerate(STRATA)},
                 "photos": ids,
+                # the same photos with other marks must not inherit the verdicts
+                "marks": hashlib.sha256(json.dumps(self.items, sort_keys=True).encode()).hexdigest(),
             },
             "verdicts": {},
         }
         if out.exists():
             saved = json.loads(out.read_text())
-            if saved.get("sample", {}).get("photos") != ids:
-                raise ReviewError(f"{out} holds verdicts of another sample; move it or pass another --out")
+            if saved.get("sample") != self.state["sample"]:
+                raise ReviewError(f"{out} holds verdicts of another sample or marks; move it or pass another --out")
             self.state["verdicts"] = saved.get("verdicts", {})
 
     def photo(self, index: int) -> tuple[bytes, str]:
@@ -200,6 +217,7 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     p.add_argument("--photos", type=Path, required=True, help="corpus folder that the marks' image paths start from")
     p.add_argument("--marks", type=Path, required=True, help="local marks file, one JSON row per photo")
+    p.add_argument("--holdout", type=Path, nargs="+", required=True, help="holdout folders: their photos are left out")
     p.add_argument("--out", type=Path, default=PROJECT / "runs" / "mark-review.json", help="verdict file")
     p.add_argument("--size", type=int, default=30, help="photos in the sample")
     p.add_argument("--seed", type=int, default=57)
@@ -209,6 +227,12 @@ def main(argv: list[str] | None = None) -> None:
     if not a.marks.is_file():
         sys.exit(f"{a.marks}: no marks file; pass the local marks file with --marks")
     rows = [json.loads(line) for line in a.marks.read_text().splitlines() if line.strip()]
+    try:
+        rows = outside_holdout(
+            rows, read_posts(a.photos / "images.jsonl"), read_holdout(a.holdout), lambda r: dhash(a.photos / r["image"])
+        )
+    except SplitError as e:
+        sys.exit(str(e))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     try:
         review = Review(rows, a.photos, a.out, a.size, a.seed)

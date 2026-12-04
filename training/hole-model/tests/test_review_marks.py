@@ -4,7 +4,8 @@ from typing import Any
 
 import pytest
 
-from hole_model.review_marks import Review, ReviewError, draw_sample, touching
+from hole_model.real_photos import Holdout
+from hole_model.review_marks import Review, ReviewError, draw_sample, outside_holdout, touching
 
 
 def hole(x: float, y: float, d: float = 10) -> dict[str, Any]:
@@ -74,3 +75,20 @@ def test_a_verdict_is_saved_for_a_photo_of_the_sample_and_refused_otherwise(tmp_
     assert again.state["verdicts"][first]["note"] == "hole at 2 o'clock unmarked"
     with pytest.raises(ReviewError):
         Review([photo(i, i % 3) for i in range(6)], tmp_path, out, 3, seed=2)
+    moved = [photo(i, i % 3) for i in range(6)]
+    for row in moved:
+        row["holes"][-1]["x_px"] = 310
+    with pytest.raises(ReviewError, match="other sample or marks"):
+        Review(moved, tmp_path, out, 3, seed=1)
+
+
+def test_checked_photos_matching_a_holdout_photo_by_sha256_post_or_dhash_are_left_out() -> None:
+    rows = [photo(i, 0) for i in range(5)] + [photo(5, 0, verdict="unchecked")]
+    for row in rows:
+        row["original_sha256"] = "e" * 64
+    rows[1]["original_sha256"] = "h" * 64
+    posts = {r["image_sha256"]: f"post {n}" for n, r in enumerate(rows)}
+    holdout = Holdout(frozenset({rows[0]["image_sha256"], "h" * 64}), frozenset({"post 2"}), frozenset({0}))
+    dhashes = {rows[3]["image"]: 0b111, rows[4]["image"]: 2**64 - 1}
+    kept = outside_holdout(rows, posts, holdout, lambda r: dhashes[r["image"]])
+    assert [r["image"] for r in kept] == ["images/0004.jpg"]
