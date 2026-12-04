@@ -49,6 +49,7 @@ import {
   tableFormats,
   writeHandleText,
 } from '../lib/file-access.ts'
+import { installNoticeDue } from '../lib/install-notice.ts'
 import {
   loadFileFormats,
   type Noted,
@@ -102,7 +103,6 @@ import { AppModal } from './app-modal.tsx'
 import { confirmDialog } from './confirm.tsx'
 import { focusBack } from './focus-back.ts'
 import type { ImportEntry, TablesEntry } from './import-entry.tsx'
-import { useInstallNotice } from './install-notice.tsx'
 import { BarStatus } from './page-bar.tsx'
 import { useReportOptions } from './report-host.ts'
 import { useShortcuts } from './shortcuts.tsx'
@@ -1005,7 +1005,6 @@ function FileMenuOf<K extends UserRecordKind>({
   const [pasted, setPasted] = useState<string>()
   /** Said once the browser refuses persistent storage. */
   const [storageNote, setStorageNote] = useState(false)
-  const install = useInstallNotice()
   const [installNote, setInstallNote] = useState(false)
 
   // read after hydration: the server has no window
@@ -1243,7 +1242,7 @@ function FileMenuOf<K extends UserRecordKind>({
       if (!store) await putRecords([record])
       if (!store || (await store(record))) onStored?.()
       void noteStorage()
-      if (install.due) setInstallNote(true)
+      noteInstall()
     } catch (e) {
       setFailure(({ t }) =>
         t('Saved to {file}; the browser copy failed: {error}', {
@@ -1283,6 +1282,13 @@ function FileMenuOf<K extends UserRecordKind>({
       [t(opened, { name: record.name }), readNote(noted, t)].filter(Boolean).join(' '),
     )
     return true
+  }
+
+  /** Read at each write, not at mounting: Saved loads may have dismissed the notice since. */
+  const noteInstall = () => {
+    try {
+      setInstallNote(installNoticeDue(navigator, localStorage))
+    } catch {}
   }
 
   /** States once when the browser refuses persistent storage after a write. */
