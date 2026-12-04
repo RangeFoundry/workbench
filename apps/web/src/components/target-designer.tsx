@@ -1,16 +1,21 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { ActionIcon, Button, Checkbox, NativeSelect, Text, TextInput } from '@mantine/core'
+import type { TargetFace } from '@rangefoundry/schema'
 import { Plus, Target, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
+import { fetchRecord } from '../lib/api-fetch.ts'
+import { catalogueSummaries, type FaceSummary } from '../lib/face-records.ts'
 import { colourWord } from '../lib/face-words.ts'
 import { fieldError } from '../lib/field-error.ts'
 import { historyOf } from '../lib/history.ts'
 import { newId } from '../lib/new-id.ts'
+import { faceKeys, listMatches } from '../lib/record-choosers.ts'
 import {
   type Action,
   colours,
+  faceDesign,
   faceOf,
   fieldAt,
   fileData,
@@ -31,6 +36,7 @@ import { DesignerToolbar } from './designer-toolbar.tsx'
 import { FileMenu, type FileMenuHandle } from './file-menu.tsx'
 import { PageBar } from './page-bar.tsx'
 import { PropertyGrid } from './property-grid.tsx'
+import { RecordSearch } from './record-search.tsx'
 import { useShortcuts } from './shortcuts.tsx'
 import { EmptyNote, ErrorNote } from './states.tsx'
 import { TargetFaceFigure } from './target-face-drawing.tsx'
@@ -46,6 +52,20 @@ const fallbackName = 'Target design'
 
 /** The key of the empty draft: nothing to keep before the first edit. */
 const blankKey = namedKey(fileData(newDesign()), '')
+
+const startFailedText = /*i18n*/ {
+  id: 'targetDesigner.recordNotLoaded',
+  message: 'The target face could not be loaded. The designer still works.',
+}
+const notHeldText = /*i18n*/ {
+  id: 'targetDesigner.faceNotHeld',
+  message:
+    'The designer cannot hold this face: it has square or stadium rings, aiming points placed on the sheet, events scored other than by the hole edge, or more than 40 rings or events.',
+}
+
+/** The catalogue faces that match `text`, best first: `GET /target-faces` takes no query. */
+const findFaces = async (text: string, limit: number) =>
+  listMatches(await catalogueSummaries(), text, limit, faceKeys)
 
 const ruleOptions: { value: InnerRule; label: MessageDescriptor }[] = [
   { value: '', label: /*i18n*/ { id: 'targetDesigner.notStated', message: 'Not stated' } },
@@ -121,14 +141,47 @@ export function TargetDesigner() {
   const shown = shape ?? lastShape.current
   const name = design.name.trim() || fallbackName
 
+  // the catalogue face last picked to start from, until its record arrives
+  const startedId = useRef<string>(undefined)
+
   const toolbar = (a: { type: string }) => {
     if (a.type === 'new') {
+      startedId.current = undefined
+      setLinkFailure(undefined)
       flush()
       setRecordId(newId())
       stored.current = { key: blankKey, written: false }
     }
     dispatch(a as Action)
   }
+
+  /** A new browser record from catalogue face `id`, kept from its first edit, as New starts one. */
+  const startFrom = async (id: string) => {
+    startedId.current = id
+    const face = await fetchRecord<TargetFace>('target-faces', id).catch(() => undefined)
+    // a later pick answered first wins
+    if (startedId.current !== id) return
+    const held = face && faceDesign(face)
+    if (!(face && held)) {
+      setLinkFailure(face ? notHeldText : startFailedText)
+      return
+    }
+    setLinkFailure(undefined)
+    const next = fromFile(held, face.name, system)
+    const show = () => {
+      flush()
+      setRecordId(newId())
+      stored.current = { key: namedKey(fileData(next), next.name), written: false }
+      dispatch({ type: 'start', design: next })
+    }
+    // the File menu asks first where an edit not kept would go
+    if (menu.current) await menu.current.startNew(fileData(next), show)
+    else show()
+  }
+  const startLabel = i18n._({
+    id: 'targetDesigner.startFromRecord',
+    message: 'Start from a record',
+  })
 
   /** `none` in the ring and event tables, whose column headers name the unit. */
   const field = (
@@ -452,6 +505,26 @@ export function TargetDesigner() {
       {linkFailure && <ErrorNote>{i18n._(linkFailure)}</ErrorNote>}
       <PropertyGrid
         title={i18n._({ id: 'targetDesigner.parameters', message: 'Parameters' })}
+        head={
+          // pinned at the top of the Parameters while the fields scroll (globals.css)
+          <div className="designer-start">
+            <RecordSearch<FaceSummary>
+              find={findFaces}
+              label={startLabel}
+              chosen={startLabel}
+              describe={(f) => [f.organization, f.name].filter(Boolean).join(' ')}
+              onSelect={(f) => void startFrom(f.id)}
+              noneText={i18n._({
+                id: 'targetDesigner.noFaceFound',
+                message: 'No target face found',
+              })}
+              unreachableText={i18n._({
+                id: 'targetDesigner.databaseUnreachableDesignerStill',
+                message: 'The database is unreachable. The designer still works.',
+              })}
+            />
+          </div>
+        }
         sections={sections}
         message={edited ? general[0] : undefined}
       />
@@ -523,6 +596,8 @@ export function TargetDesigner() {
               keptFailure={keptFailure}
               onOpen={(opened, openedName, record) => {
                 // the file menu stored the opened record already: an older draft of the same id must not overwrite it
+                startedId.current = undefined
+                setLinkFailure(undefined)
                 if (record.id === recordId) drop()
                 else flush()
                 setRecordId(record.id)

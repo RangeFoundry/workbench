@@ -14,6 +14,7 @@ import {
   typedWords,
 } from './bullet-rows.ts'
 import { commonCaliber } from './caliber.ts'
+import { perSetsRead } from './data-sets.ts'
 import { convertMass, massRange } from './mass-range.ts'
 
 /** The picker's filters; each empty one leaves every bullet in. */
@@ -174,38 +175,30 @@ export async function findBullets(
   return { total: found.length, items: found.slice(0, limit) }
 }
 
-let catalogue: Promise<BulletItem[]> | undefined
-
-/** Pages of 200 (the route's limit), once per page load; retried after a failure. */
-export function fetchBulletCatalogue(): Promise<BulletItem[]> {
-  catalogue ??= (async () => {
-    const get = async <T>(path: string) => {
-      const res = await apiFetch(path)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return (await res.json()) as ListOf<T>
+/** Pages of 200 (the route's limit), once per page load and data sets read; retried after a failure. */
+export const fetchBulletCatalogue: () => Promise<BulletItem[]> = perSetsRead(async () => {
+  const get = async <T>(path: string) => {
+    const res = await apiFetch(path)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return (await res.json()) as ListOf<T>
+  }
+  const makers = new Map(
+    (await get<ManufacturerSummary>('manufacturers')).items.map((m) => [m.id, m]),
+  )
+  // the first page tells the total, the others are read together
+  const first = await get<BulletSummary>('bullets?limit=200&offset=0')
+  const rest = await Promise.all(
+    Array.from({ length: Math.ceil((first.total - 200) / 200) }, (_, i) =>
+      get<BulletSummary>(`bullets?limit=200&offset=${(i + 1) * 200}`),
+    ),
+  )
+  const items = [first, ...rest].flatMap((page) => page.items)
+  return items.map((b) => {
+    const m = makers.get(b.manufacturer)
+    return {
+      ...b,
+      manufacturerName: m?.name ?? '',
+      ...(m?.aliases?.length ? { manufacturerAliases: m.aliases } : {}),
     }
-    const makers = new Map(
-      (await get<ManufacturerSummary>('manufacturers')).items.map((m) => [m.id, m]),
-    )
-    // the first page tells the total, the others are read together
-    const first = await get<BulletSummary>('bullets?limit=200&offset=0')
-    const rest = await Promise.all(
-      Array.from({ length: Math.ceil((first.total - 200) / 200) }, (_, i) =>
-        get<BulletSummary>(`bullets?limit=200&offset=${(i + 1) * 200}`),
-      ),
-    )
-    const items = [first, ...rest].flatMap((page) => page.items)
-    return items.map((b) => {
-      const m = makers.get(b.manufacturer)
-      return {
-        ...b,
-        manufacturerName: m?.name ?? '',
-        ...(m?.aliases?.length ? { manufacturerAliases: m.aliases } : {}),
-      }
-    })
-  })().catch((e) => {
-    catalogue = undefined
-    throw e
   })
-  return catalogue
-}
+})

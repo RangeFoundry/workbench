@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hole mark check</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1a1a1a;--muted:#666;--line:#ccc;--old:#f08c00;--new:#00b4d8;--ok:#2b8a3e;--bad:#c92a2a}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#eee;--muted:#aaa;--line:#444}}
+body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header,main{padding:8px 16px}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+button.ok{border-color:var(--ok);color:var(--ok)}button.bad{border-color:var(--bad);color:var(--bad)}
+button.on{color:#fff}button.ok.on{background:var(--ok)}button.bad.on{background:var(--bad)}
+#view{overflow:auto;max-height:75vh;border:1px solid var(--line)}#stage{position:relative;width:100%}
+#stage img,#stage svg{display:block;width:100%;height:auto}#stage svg{position:absolute;inset:0}
+.dots{display:flex;flex-wrap:wrap;gap:3px}.dots span{width:14px;height:14px;border:1px solid var(--line);border-radius:3px;cursor:pointer}
+.dots .ok{background:var(--ok)}.dots .wrong{background:var(--bad)}.dots .cur{outline:2px solid var(--fg)}
+textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid var(--line)}
+.muted{color:var(--muted)}.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+</style></head><body>
+<header><strong id="pos"></strong>
+<button id="prev">Previous</button><button id="next">Next</button>
+<label><input type="checkbox" id="showOld" checked><span class="key" style="background:var(--old)"></span>old marks</label>
+<label><input type="checkbox" id="showNew" checked><span class="key" style="background:var(--new)"></span>corrected marks</label>
+<button id="zoom">Zoom 1x</button><span id="saved" class="muted"></span>
+<div class="dots" id="dots"></div></header>
+<main><p id="info"></p>
+<div id="view"><div id="stage"><img id="photo" alt="Target photo"><svg id="marks"></svg></div></div>
+<p><button class="ok" id="ok">OK (o)</button> <button class="bad" id="wrong">Wrong (w)</button></p>
+<label for="note">Note</label><textarea id="note" rows="2" maxlength="2000"></textarea>
+<p class="muted">Orange dashed: old machine marks and old masked regions. Blue: corrected marks; blue dashed boxes stay
+masked. Mark a photo wrong when a hole lacks a mark, a mark is not on a hole, or one mark stands for several holes.</p>
+</main>
+<script>
+const ns='http://www.w3.org/2000/svg';let data,cur=0,zoom=1;
+const $=id=>document.getElementById(id);
+function el(tag,attrs){const e=document.createElementNS(ns,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+function draw(){const it=data.items[cur],[w,h]=it.size,s=$('marks'),sw=Math.max(w,h)/400;
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.replaceChildren();
+ if($('showOld').checked){for(const [x,y,d] of it.old)s.append(el('circle',{cx:x,cy:y,r:(d||10)/2+sw,fill:'none',stroke:'var(--old)','stroke-width':1.5*sw,'stroke-dasharray':`${3*sw} ${2*sw}`}));
+  for(const [x,y,bw,bh] of it.oldRegions)s.append(el('rect',{x,y,width:bw,height:bh,fill:'none',stroke:'var(--old)','stroke-width':sw,'stroke-dasharray':`${4*sw} ${3*sw}`}))}
+ if($('showNew').checked){for(const [x,y,d] of it.new){s.append(el('circle',{cx:x,cy:y,r:d/2,fill:'none',stroke:'var(--new)','stroke-width':1.5*sw}));s.append(el('circle',{cx:x,cy:y,r:sw,fill:'var(--new)'}))}
+  for(const [x,y,bw,bh] of it.unresolved)s.append(el('rect',{x,y,width:bw,height:bh,fill:'none',stroke:'var(--new)','stroke-width':sw,'stroke-dasharray':`${4*sw} ${3*sw}`}))}}
+function show(){const it=data.items[cur],v=data.verdicts[it.id]||{};
+ $('pos').textContent=`Photo ${cur+1} of ${data.items.length}`;
+ $('photo').src='photo/'+cur;$('photo').onload=draw;fit();draw();
+ $('info').textContent=`${it.id} | ${it.split||''} | ${it.type||''} | ${it.touching} touching | old ${it.old.length} marks, corrected ${it.new.length} (added ${it.added}, removed ${it.removed}, moved ${it.moved}) | checker: ${it.note}`;
+ $('note').value=v.note||'';$('ok').classList.toggle('on',v.verdict==='ok');$('wrong').classList.toggle('on',v.verdict==='wrong');
+ $('dots').replaceChildren(...data.items.map((x,i)=>{const d=document.createElement('span');const vv=data.verdicts[x.id];
+  d.className=(vv?vv.verdict:'')+(i===cur?' cur':'');d.title=`Photo ${i+1}`;d.onclick=()=>go(i);return d;}));
+ $('saved').textContent=`${Object.keys(data.verdicts).length} of ${data.items.length} judged`;}
+// a verdict being saved belongs to the photo on screen, so the photo stays until the save ends
+function go(i){if(saving||i<0||i>=data.items.length)return;cur=i;show();}
+let saving=false;
+async function judge(verdict){if(saving)return;saving=true;const it=data.items[cur],note=$('note').value;
+ try{const r=await fetch('verdict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:it.id,verdict,note})});
+  if(!r.ok){alert('Not saved: '+await r.text());return}
+  data.verdicts[it.id]={verdict,note};if(cur<data.items.length-1)cur++;show()}finally{saving=false}}
+$('ok').onclick=()=>judge('ok');$('wrong').onclick=()=>judge('wrong');
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('showOld').onchange=draw;$('showNew').onchange=draw;
+function fit(){const [w,h]=data.items[cur].size,st=$('stage').style;
+ st.width=(100*zoom)+'%';st.maxWidth=zoom===1?`calc(72vh * ${w} / ${h})`:'none';$('zoom').textContent=`Zoom ${zoom}x`}
+$('zoom').onclick=()=>{zoom=zoom===1?2:zoom===2?3:1;fit()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.repeat)return;
+ if(e.key==='o')judge('ok');else if(e.key==='w')judge('wrong');else if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click()});
+fetch('sample.json').then(r=>r.json()).then(d=>{data=d;cur=Math.max(0,d.items.findIndex(i=>!d.verdicts[i.id]));show()});
+</script></body></html>

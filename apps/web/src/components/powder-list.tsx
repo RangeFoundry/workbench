@@ -8,13 +8,16 @@ import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import {
   maxOverlay,
+  orderPowders,
   overlayHref,
   type PowderRow,
+  rankByRate,
   rateDomain,
   unfitTitles,
   vivacityUnit,
 } from '../lib/burn-rate.ts'
 import { notMetallic, powderRowIncomplete, shotgunOnly } from '../lib/complete-records.ts'
+import { listOrigins, useDataSets } from '../lib/data-sets.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { baseLine, baseText, grainFormText } from '../lib/list-values.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
@@ -44,6 +47,7 @@ import { MissingMark } from './missing-mark.tsx'
 import { RateBar, RateTicks, scaleWidth } from './rate-scale.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
 import { EmptyList, EmptyNote } from './states.tsx'
+import { useSetRows } from './use-set-rows.ts'
 
 loadEnglish(englishMessages)
 
@@ -76,16 +80,31 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   const { i18n } = useLingui()
   const [records, removeRow, read] = useUserRecords()
   const catalogue = useMemo(() => unpackPowders(packed), [packed])
+  const { listed, on: onSets } = useDataSets()
+  const setSummaries = useSetRows('powders')
+  const fromSets = useMemo(() => orderPowders(setSummaries), [setSummaries])
+  const sources = useMemo(() => listOrigins(onSets), [onSets])
+  // one burn-rate order over the catalogue and the sets that are on, as the record page counts it; copies, so the catalogue's own order stays
+  const ranked = useMemo(
+    () =>
+      fromSets.length === 0
+        ? catalogue
+        : rankByRate([...catalogue, ...fromSets].map((r) => ({ ...r }))),
+    [catalogue, fromSets],
+  )
   // the browser's powders first: a few rows would sit unseen behind the catalogue's
-  const items = useMemo(() => [...userPowderRows(records), ...catalogue], [records, catalogue])
+  const items = useMemo(() => [...userPowderRows(records), ...ranked], [records, ranked])
   const [state, set, clear] = useListState()
   const filters = useDeferredValue(state)
   // over every row: a design faster or slower than the catalogue keeps its place on the scale
   const domain = useMemo(() => rateDomain(items), [items])
   const counts = useMemo(() => countOrigins(items), [items])
   const shown = useMemo(
-    () => items.filter((r) => inOrigins(r, filters.sources) && powderMatches(r, filters.query)),
-    [items, filters],
+    () =>
+      items.filter(
+        (r) => inOrigins(r, filters.sources, sources) && powderMatches(r, filters.query),
+      ),
+    [items, filters, sources],
   )
   const ids = useMemo(() => new Set(items.map((r) => r.id)), [items])
   const [picked, untick, replace] = usePicks(
@@ -96,9 +115,10 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   )
 
   const query = state.query.trim()
-  const named = [onlyText(i18n, readOrigins(state.sources)), matchingText(i18n, query)].filter(
-    Boolean,
-  )
+  const named = [
+    onlyText(i18n, readOrigins(state.sources, sources), sources, onSets),
+    matchingText(i18n, query),
+  ].filter(Boolean)
   const columns: DirectoryColumn<PowderRow>[] = [
     {
       key: 'manufacturer',
@@ -206,12 +226,14 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
           </span>
         ),
     },
-    ...(counts.user > 0 ? [sourceColumn<PowderRow>(productLabel, removeRow)] : []),
+    ...(counts.user > 0 || fromSets.length > 0
+      ? [sourceColumn<PowderRow>(productLabel, removeRow, onSets)]
+      : []),
   ]
   const facts = (r: PowderRow) =>
     // the burn-rate order before form and base: a phone's line ends where it is cut
     [
-      r.origin === 'user' && i18n._(originNames.user),
+      r.origin === 'user' ? i18n._(originNames.user) : onSets.find((s) => s.id === r.origin)?.label,
       r.manufacturerName,
       r.burnRateOrder !== undefined &&
         i18n._({
@@ -276,6 +298,8 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
       placeholder={i18n._({ id: 'powders.search', message: 'Manufacturer or name, Varget…' })}
       columns={columns}
       counts={counts}
+      sources={sources}
+      dataSets={{ listed, on: onSets }}
       table={
         <>
           {/* print hides the page bar's status */}

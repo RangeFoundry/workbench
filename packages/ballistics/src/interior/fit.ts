@@ -487,11 +487,11 @@ function checkParameters(
     throw new PowderFitError('unresolved', { unresolved: [parameters.indexOf('energy')] })
 }
 
-function checkSolverOptions(
+export function checkSolverOptions(
   maxIterations: number,
   maxCondition: number,
   huberThreshold: number | undefined,
-) {
+): void {
   checkLogFitLimits(maxIterations, maxCondition)
   need(huberThreshold === undefined || (Number.isFinite(huberThreshold) && huberThreshold > 0), {
     code: 'huberThresholdNotPositive',

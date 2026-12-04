@@ -21,9 +21,12 @@ import {
   type CatalogueIndex,
   type CatalogueKind,
   openCatalogue,
+  type SetIndex,
 } from '@rangefoundry/use-cases/catalog'
 import { maxRecordIdLength } from './compare-ids.ts'
 import { dataFile } from './data-file.ts'
+import { readOnSets } from './data-set-choice.ts'
+import { recordData, setIndexes } from './data-sets.ts'
 
 /** The record kind of each list path. */
 const listKinds = new Map<string, CatalogueKind>([
@@ -67,23 +70,58 @@ const filters: Record<string, string[]> = {
   'target-mappings': ['discipline', 'face'],
 }
 
-let opened: { index: CatalogueIndex; catalogue: Catalogue } | undefined
+let opened: { index: CatalogueIndex; sets: string; catalogue: Catalogue } | undefined
 
-/** shortcut: lists only, a record is read from its own data file; extend `records` when a caller needs `get`. */
+/** shortcut: lists only, a record is read from its own data file; extend `records` when a caller needs `get`. The rows of the data sets switched on join the lists. */
 export async function catalogue(): Promise<Catalogue> {
-  const index = await dataFile<CatalogueIndex>('catalogue/index')
+  const [index, sets] = await Promise.all([
+    dataFile<CatalogueIndex>('catalogue/index'),
+    setIndexes(readOnSets()),
+  ])
   if (!index) throw new Error('catalogue/index.json answered 404')
-  if (opened?.index !== index)
+  // the sets read, not the ones switched on: a set whose index failed joins on a later call
+  const key = sets.map((s) => s.set).join(',')
+  if (opened?.index !== index || opened.sets !== key) {
+    const listsOnly = () => {
+      throw new Error('the Pages catalogue holds the index only')
+    }
     opened = {
       index,
-      catalogue: openCatalogue({
-        index,
-        records: () => {
-          throw new Error('the Pages catalogue holds the index only')
-        },
-      }),
+      sets: key,
+      catalogue: withOrigins(
+        openCatalogue({
+          index,
+          records: listsOnly,
+          sets: sets.map((s) => ({ index: s, records: listsOnly })),
+        }),
+        sets,
+      ),
     }
+  }
   return opened.catalogue
+}
+
+/** `c` whose manufacturers, powders and bullets of the sets `sets` carry their set's id as `origin`, as the rows of the lists do. */
+function withOrigins(c: Catalogue, sets: readonly SetIndex[]): Catalogue {
+  if (sets.length === 0) return c
+  const origins = new Map(
+    sets.flatMap((s) =>
+      [...s.manufacturers, ...s.powders, ...s.bullets].map((r) => [r.item.id, r.origin ?? s.set]),
+    ),
+  )
+  const mark = <T extends { id: string }>(page: { total: number; items: T[] }) => ({
+    ...page,
+    items: page.items.map((i): T => {
+      const origin = origins.get(i.id)
+      return origin ? { ...i, origin } : i
+    }),
+  })
+  return {
+    ...c,
+    manufacturers: () => mark(c.manufacturers()),
+    powders: (query) => mark(c.powders(query)),
+    bullets: (query) => mark(c.bullets(query)),
+  }
 }
 
 /** Paging, `q`, filters, order and refusals as the API's routes, so the static site answers as the server does. */
@@ -194,7 +232,7 @@ async function get(path: string) {
   if (id === undefined || id === '') return list(kind, url.searchParams)
   if (!recordIdRegex.test(id))
     return refusal(400, 'Bad Request', 'params/id must match the record id')
-  const record = await dataFile(`${kind}/${id}`)
+  const record = await recordData(kind, id)
   if (record !== undefined) return answer(200, record)
   const { status, body } = notFoundAnswer(new RecordNotFound(recordKind, id))
   return answer(status, body)
@@ -206,7 +244,7 @@ class RecordUnread extends Error {}
 const findRecord =
   <T>(kind: string) =>
   async (id: string): Promise<T> => {
-    const record = await dataFile<T>(`${kind}/${id}`).catch((cause: unknown) => {
+    const record = await recordData<T>(kind, id).catch((cause: unknown) => {
       throw new RecordUnread(`${kind}/${id}.json not read`, { cause })
     })
     if (record === undefined) throw new RecordNotFound(kind.replace(/s$/, ''), id)

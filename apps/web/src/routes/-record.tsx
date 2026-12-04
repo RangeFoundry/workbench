@@ -9,7 +9,7 @@ import {
   refId,
 } from '../lib/record-metadata.ts'
 import { titleTemplate } from '../lib/title-template.ts'
-import { readData } from './-data.ts'
+import { readData, readRecord } from './-data.ts'
 import { socialCard } from './-social-image.ts'
 
 interface RecordData extends HeadText {
@@ -19,7 +19,7 @@ interface RecordData extends HeadText {
 export async function loadRecord(kind: RecordKind, id: string): Promise<RecordData> {
   // the id comes from the address and becomes part of a file path
   const record = recordIdRegex.test(id)
-    ? ((await readData(`${kind}/${id}`)) as HeadSource | undefined)
+    ? ((await readRecord(kind, id)) as HeadSource | undefined)
     : undefined
   if (!record) throw notFound()
   const maker = record.manufacturer && refId(record.manufacturer)
