@@ -43,6 +43,7 @@ import {
   shotgunOnly,
 } from '../lib/complete-records.ts'
 import { heldRefusalText, translateMessage } from '../lib/core-messages.ts'
+import { markedText, useDataSets } from '../lib/data-sets.ts'
 import { dayText } from '../lib/dates.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
 import { quickCartridges } from '../lib/examples.ts'
@@ -1417,6 +1418,7 @@ function BulletPicker() {
   const { t } = useTranslation()
   const dialog = useChooser()
   const [completeOnly] = useCompleteOnly()
+  const { listed } = useDataSets()
   const designRows = useMemo(() => userBulletRows(designs), [designs])
   const fit = useMemo(
     () => (bulletParams ? fitOf(cartridge) : undefined),
@@ -1444,9 +1446,13 @@ function BulletPicker() {
                 : t('Search bullets')
         }
         describe={(b) =>
-          b.origin
+          b.origin === 'user'
             ? t('{name} (your design)', { name: b.name })
-            : missingMark(describeBullet(b as BulletSummary), bulletIncomplete(b), t)
+            : missingMark(
+                markedText(describeBullet(b as BulletSummary), b, listed),
+                bulletIncomplete(b),
+                t,
+              )
         }
         arrange={(items) => completeFirst(items, bulletIncomplete, completeOnly)}
         onSelect={(b) => {
@@ -1609,6 +1615,7 @@ function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames
   const dialog = useChooser()
   const noCatalogue = useNoCataloguePowders()
   const [completeOnly] = useCompleteOnly()
+  const { listed } = useDataSets()
   const chosen = (() => {
     if (powderDesign) return t('{name} (your design)', { name: powderDesign.name })
     if (powderLabel) return powderLabel
@@ -1628,7 +1635,7 @@ function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames
         describe={(p) =>
           shotgunOnly(p)
             ? t('{name} (not a metallic-cartridge powder)', { name: productLabel(p, names) })
-            : missingMark(productLabel(p, names), powderIncomplete(p), t)
+            : missingMark(markedText(productLabel(p, names), p, listed), powderIncomplete(p), t)
         }
         arrange={(items) => completeFirst(items, powderIncomplete, completeOnly)}
         unavailable={shotgunOnly}
@@ -1657,7 +1664,7 @@ function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames
         designs={powderDesigns}
         system={system}
         onChoose={(p) => {
-          if (p.origin) pickPowderDesign(p.id)
+          if (p.origin === 'user') pickPowderDesign(p.id)
           else pickPowder(p.id)
           dialog.close()
         }}
