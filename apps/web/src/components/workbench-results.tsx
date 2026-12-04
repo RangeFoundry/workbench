@@ -21,7 +21,6 @@ import { ResultNotes } from './result-notes.tsx'
 import { RunDownloads } from './run-downloads.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
 import { ErrorNote, Loading } from './states.tsx'
-import { UntypedValues } from './untyped-values.tsx'
 import { useInputEcho, useLoad, useResult } from './workbench-context.ts'
 import { FigureTab } from './workbench-figure.tsx'
 // oxlint-disable-next-line import/no-cycle -- workbench-inputs imports BurnFigure back; moving one of them breaks the cycle
@@ -126,7 +125,7 @@ export const measuredSteps = (
 
 /** The ladder bar; before a run it shows the charge field's value. */
 export function ShownStrip({ name }: { name?: string | undefined } = {}) {
-  const { ok, steps, stale, oneFlag, stepValue, select } = useResult()
+  const { ok, steps, stale, stepValue, select } = useResult()
   const { chargeText } = useInputEcho()
   return useMemo(
     () => (
@@ -135,13 +134,12 @@ export function ShownStrip({ name }: { name?: string | undefined } = {}) {
         steps={steps}
         stale={stale}
         chargeText={chargeText}
-        oneFlag={oneFlag}
         value={stepValue}
         select={select}
         name={name}
       />
     ),
-    [ok, steps, stale, chargeText, oneFlag, stepValue, select, name],
+    [ok, steps, stale, chargeText, stepValue, select, name],
   )
 }
 
@@ -177,6 +175,7 @@ const ResultChart = memo(function ResultChart() {
       }}
       strip={strip}
       playKey={`${ok.id} ${ok.selected}`}
+      axisKey={Object.values(ok.identity).join()}
       z1={z1}
       downloads={
         <RunDownloads
@@ -366,12 +365,14 @@ function RunLine({
   return (
     <div className="run-line">
       {ok && identity && (
-        // one line where the column is narrow: the whole line on hover
+        // one line: the cartridge heads the page bar, so the line starts at the bullet; the whole load on hover
         <p className="load-identity" title={identity.join(' · ')}>
-          <strong>{identity[0]}</strong>
-          {identity.slice(1).map((part) => (
-            <span key={part}> · {part}</span>
-          ))}
+          <strong>{identity[1]}</strong>
+          {/* plain text: the box of a span cut off by the line would still lie over the notice beside it */}
+          {identity
+            .slice(2)
+            .map((part) => ` · ${part}`)
+            .join('')}
         </p>
       )}
       {/* the result's own line repeats the readouts: for screen readers only; an error shows */}
@@ -524,12 +525,9 @@ function ResultPanels({ short }: { short: boolean }) {
         {heading('results', t)}
         {ok ? (
           // from 62em the chart's height is the room the column leaves (globals.css)
-          <>
-            <div className="plain-chart">
-              <ResultChart />
-            </div>
-            <UntypedValues rows={ok.printed.untyped} system={system} />
-          </>
+          <div className="plain-chart">
+            <ResultChart />
+          </div>
         ) : (
           notRun(msg('Run the simulation to see the breech pressure curve.'), t)
         )}

@@ -24,6 +24,7 @@ import { ManufacturersForm } from './manufacturers-settings.tsx'
 import type { SettingsTab } from './settings-dialog.ts'
 import { setSingleKeys, useSingleKeys } from './shortcuts.tsx'
 import { UnitsForm } from './units-settings.tsx'
+import { useShowAllFields } from './use-more-fields.ts'
 import { WorkbenchDefaultsForm } from './workbench-defaults.tsx'
 import { YourDataForm } from './your-data-settings.tsx'
 
@@ -79,6 +80,23 @@ function Keyboard() {
         id: 'settingsSections.singleKeysHelp',
         message:
           '? opens the shortcut list, / searches the list on a page. Shortcuts with Ctrl or Cmd always work.',
+      })}
+    />
+  )
+}
+
+function ShowAllFields() {
+  const [on, set] = useShowAllFields()
+  const { i18n } = useLingui()
+  return (
+    <Checkbox
+      mb="sm"
+      checked={on}
+      onChange={(e) => set(e.currentTarget.checked)}
+      label={i18n._({ id: 'settingsSections.showAllFields', message: 'Show all fields' })}
+      description={i18n._({
+        id: 'settingsSections.showAllFieldsHelp',
+        message: 'Shows every input of the load cards; More then has nothing to open.',
       })}
     />
   )
@@ -240,6 +258,7 @@ export function SettingsSections({
         <UnitsForm />
       </Tabs.Panel>
       <Tabs.Panel value="workbench">
+        <ShowAllFields />
         <Text size="sm" c="dimmed" mb="xs">
           {i18n._({
             id: 'settingsSections.workbenchNote',

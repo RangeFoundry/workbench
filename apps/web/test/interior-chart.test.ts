@@ -380,6 +380,30 @@ describe('interiorOption', () => {
     )
   })
 
+  it('keeps the pressure axis the load already drew while no run is higher than it', () => {
+    const drawn = (pressureAxis: { max: number; interval: number }, runs = steps) =>
+      interiorOption({
+        steps: runs,
+        selected: 0,
+        mass,
+        x: 'travel',
+        show: 'all',
+        lines,
+        system,
+        theme,
+        animate: false,
+        t: english.t,
+        pressureAxis,
+      }).yAxis.map((a) => [a.max, Math.round(a.max / a.interval)])
+    // psi: an axis of six 20000 intervals stands for both runs and for the lower one alone
+    expect(drawn({ max: 120000, interval: 20000 })[0]).toEqual([120000, 6])
+    const lower = drawn({ max: 120000, interval: 20000 }, [{ n: 1, result: slower }])
+    expect(lower[0]).toEqual([120000, 6])
+    expect(lower.map(([, count]) => count)).toEqual([6, 6, 6])
+    // a run above the kept axis draws a new one that holds it
+    expect(defined(drawn({ max: 30000, interval: 5000 })[0])[0]).toBeGreaterThan(60191)
+  })
+
   it('gives every event label of the example but the 10 % line a place', () => {
     const marks = option('all').series.flatMap((s) => s.markLine?.data ?? [])
     const events = marks.filter((m) => 'xAxis' in m)

@@ -1,6 +1,6 @@
 import { expect, type Locator, test } from '@playwright/test'
 import { storeUnits } from './units.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 import { runSavedLoad, runSettled } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -29,6 +29,7 @@ for (const width of [1280, 390])
     await page.setViewportSize({ width, height: 800 })
     await runSavedLoad(page)
     const form = loadForm(page)
+    await openMore(page, 'powder')
     await form.getByLabel(/^Ladder steps/).fill('5')
     await form.getByRole('radio', { name: 'Charge', exact: true }).check()
     await form.getByLabel(/^Step size/).fill('0.15')

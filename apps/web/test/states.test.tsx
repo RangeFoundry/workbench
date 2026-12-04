@@ -65,10 +65,8 @@ it('the message slot is one region of the same markup for none, one and many mes
   const error = html(<MessageSlot label="Messages" messages={[{ severity: 'error', text: 'x' }]} />)
   expect(error).toContain('data-severity="error"')
   expect(error).not.toContain('role="alert"')
-  // it takes focus once it scrolls, which only a browser measures (workbench-messages.spec.ts)
   for (const n of [0, 1, 3, 10]) {
     const out = slot(n)
-    expect(out).not.toContain('tabindex')
     expect(out.match(/data-severity="info"/g) ?? []).toHaveLength(n)
   }
 })

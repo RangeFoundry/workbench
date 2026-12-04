@@ -1,13 +1,14 @@
 import { expect, type Page, test } from '@playwright/test'
 import { choosePreset, storeUnits } from './units.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
 const notes = (page: Page) => page.locator('.result-notes')
+const list = (page: Page) => page.locator('.result-notes-list')
 // the sampled band's note belongs to the step shown first
-const band = (page: Page) => notes(page).locator('li', { hasText: /(Velocity|Sampled)/ })
+const band = (page: Page) => list(page).locator('li', { hasText: /(Velocity|Sampled)/ })
 
 /** Where the content below the notes starts: the ladder strip and the result tabs, unrounded. */
 const below = (page: Page) =>
@@ -17,40 +18,47 @@ const below = (page: Page) =>
     ),
   )
 
-// one run of the saved load: the phone layout's More dialog first, then the notes at 1280 px; the run is the slow part
-test('More shows the count, its dialog lists every note, traps the focus and returns it; switching steps, changing an input and the units move nothing below the notes', async ({
+// one run of the saved load: the phone layout's list first, then the notes at 1280 px; the run is the slow part
+test('the line counts the notes, Show opens every one in the page with no box that scrolls and keeps the focus; switching steps, changing an input and the units move nothing below the notes', async ({
   page,
 }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await runSavedLoad(page)
   await page.getByRole('tab', { name: 'Results', exact: true }).click()
-  const items = notes(page).locator('li[data-kind]')
+  const items = list(page).locator('li[data-kind]')
   await expect(band(page)).toHaveCount(1, { timeout: 10_000 })
-  const lines = (await items.allTextContents()).map((l) => l.replace(/^\w+: /, ''))
-  expect(lines.length).toBeGreaterThan(0)
+  const count = await items.count()
+  expect(count).toBeGreaterThan(0)
   // the count and the most important entry for screen readers
-  await expect(notes(page).locator('p.visually-hidden')).toContainText(
-    `${lines.length} result note`,
+  await expect(notes(page).locator('p.visually-hidden')).toContainText(`${count} result note`)
+  // the line's counts by kind add up to the entries
+  const counted = await notes(page).evaluate((line) =>
+    ['warnings', 'messages', 'notes'].reduce((sum, kind) => sum + Number(line.dataset[kind]), 0),
   )
-  const more = notes(page).getByRole('button', { name: `More (${lines.length})` })
-  await more.focus()
+  expect(counted).toBe(count)
+  await expect(list(page)).toBeHidden()
+  const toggle = notes(page).getByRole('button')
+  await toggle.focus()
   await page.keyboard.press('Enter')
-  const dialog = page.getByRole('dialog', { name: 'Result notes' })
-  await expect(dialog).toBeVisible()
-  for (const line of lines) await expect(dialog).toContainText(line)
-  await expect(dialog.locator('li')).toHaveCount(lines.length)
-  // the focus stays in the dialog
-  for (let k = 0; k < 4; k++) {
-    await page.keyboard.press('Tab')
-    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true)
-  }
-  await page.keyboard.press('Escape')
-  await expect(dialog).toBeHidden()
-  await expect(more).toBeFocused()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  for (const item of await items.all()) await expect(item).toBeVisible()
+  // the open list is part of the page: no box of its own cuts or scrolls it
+  const boxed = await list(page).evaluate((ul) =>
+    [ul, ...ul.querySelectorAll('li')].filter(
+      (e) => getComputedStyle(e).overflowY !== 'visible' || e.scrollHeight > e.clientHeight + 1,
+    ),
+  )
+  expect(boxed).toEqual([])
+  // the button keeps the focus, so the same key closes the list again
+  await expect(toggle).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(list(page)).toBeHidden()
 
   await page.setViewportSize({ width: 1280, height: 800 })
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   await form.getByLabel(/^Step size/).fill('0.15')
   await form.getByLabel(/^Step size/).press('Control+Enter')

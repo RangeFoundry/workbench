@@ -3,7 +3,7 @@ import { AxeBuilder } from './a11y.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 
 // A powder entered in the designer is checked against the powder schema while typed, kept in the browser and chosen in the workbench's Powder card as the user's own design, in Metric (SI): g/cm3, bar, degC, MJ/kg, cm3/g
 test.beforeEach(({ page }) => storeUnits(page))
@@ -123,7 +123,7 @@ test('a powder design fills the model values, is marked and named in the run and
 
   await form.getByRole('combobox', { name: /^Search powders/ }).fill('Mine')
   await page.getByRole('option', { name: 'Mine DP (your design)' }).click()
-  await page.getByRole('region', { name: 'Powder' }).getByRole('button', { name: 'Show' }).click()
+  await openMore(page, 'powder')
   const vivacity = input(/^Vivacity/)
   await expect(vivacity).toHaveValue('0.612')
   await expect(vivacity).toHaveAccessibleDescription(/user design/)
@@ -141,7 +141,7 @@ test('a powder design fills the model values, is marked and named in the run and
   await input(/^Twist/).fill('305')
   await input(/^Charge mass/).press('Control+Enter')
   await expect(page.getByText(/^Simulation done\. /)).toBeAttached({ timeout: 15_000 })
-  await expect(page.locator('.result-notes ul')).toContainText(
+  await expect(page.locator('.result-notes-list')).toContainText(
     'Powder values from the user design Mine DP, not a catalogue record.',
   )
   await page.emulateMedia({ media: 'print' })
