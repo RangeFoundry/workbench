@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/importers",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parsers of chronograph exports, pressure histories and reloading record tables.",
   "keywords": [
     "reloading",
