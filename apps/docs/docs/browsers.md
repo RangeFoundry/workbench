@@ -18,7 +18,7 @@ The web app supports these browsers and widths. An older browser may open it, bu
 
 ## Offline
 
-After the first visit the app opens without a network: a service worker keeps the app, its tools and the catalogue index on the device, and the records you opened. A record page never opened says it is not available offline. A new version of the app takes over once every tab of the site is closed. The worker never reads your own records, which stay in the browser's store.
+After the first visit the app opens without a network, once that visit has installed its service worker. The worker registers after the page has loaded, so leaving at once can skip it, and a browser that refuses workers (some private windows) keeps the app online only. The worker keeps the app and the catalogue index on the device, its tools while they fit the build's precache budget, and the records and tools you opened. A record page never opened says it is not available offline. A new version of the app takes over once every tab of the site is closed. The worker never reads your own records, which stay in the browser's store.
 
 ## Why these versions
 

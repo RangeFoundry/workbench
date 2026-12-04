@@ -5,7 +5,7 @@ import { untilControlled } from './worker.ts'
 test('a page whose lazy script is gone after a deploy offers a reload', async ({ page }) => {
   // the site serves only the newest build: the chart script of the build this page runs answers 404
   await page.route('**/assets/echart-*.js', (route) => route.fulfill({ status: 404, body: '' }))
-  await gotoHydrated(page, '/powders/demo-powder-dp40')
+  await gotoHydrated(page, '/powders/fixture-powder-fp40')
   const offer = page.getByRole('dialog', { name: 'New version' })
   await expect(offer).toBeVisible()
   await expect(offer.getByRole('button', { name: 'Reload' })).toBeVisible()
