@@ -7045,6 +7045,9 @@ msgstr "The published records, each with its source, and your own beside them."
 msgid "events.readFailed"
 msgstr "The records of this browser could not be read."
 
+msgid "listSources.readFailed"
+msgstr "The records of this browser could not be read."
+
 msgid "log.readFailed"
 msgstr "The records of this browser could not be read."
 
