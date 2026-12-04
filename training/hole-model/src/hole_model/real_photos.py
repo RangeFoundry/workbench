@@ -133,6 +133,8 @@ def write(
     """Writes train.json and validation.json into `out`; returns the photos per split and data class and the drops."""
     if not 0 < validation_share < 1:
         raise SplitError("--validation-share is a fraction between 0 and 1, both excluded")
+    if not labels.is_file():
+        raise SplitError(f"{labels}: no marks file; pass the local marks file with --labels")
     # a relative image path starts from the corpus folder, where images.jsonl lies
     rows = [{**r, "image": str(posts.parent / r["image"])} for r in _rows(labels)]
     sets, dropped = convert(

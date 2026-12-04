@@ -74,8 +74,6 @@ extend-ignore-re = [
   "caliber, calibre, cal, kaliber",
   # a message placeholder and CSS classes that keep their UK spelling
   "\\{colours?\\}|burn-neighbours|face-colours|workbench-centre|colour-row|ov-centre",
-  # target types of the checked hole marks, named as the holdout labels name them
-  "\"target_type\":\"(ring_dark_centre|colour_reactive)\"",
 ]
 
 # Code names keep their UK spelling (record fields, enum values, the public API, the CLI and API output). In TypeScript

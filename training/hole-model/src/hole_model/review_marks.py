@@ -1,7 +1,7 @@
 """Serves a local page for a spot check of checked hole marks: a fixed random sample of photos, each with its old and
 corrected marks, and an OK or wrong verdict with a note per photo, saved to a JSON file. Standard library only.
 
-usage: python3 src/hole_model/review_marks.py --photos <corpus folder> [--marks <file>] [--out <file>]
+usage: python3 src/hole_model/review_marks.py --photos <corpus folder> --marks <marks file> [--out <file>]
 """
 
 import argparse
@@ -199,13 +199,15 @@ def handler(review: Review, token: str) -> type[BaseHTTPRequestHandler]:
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     p.add_argument("--photos", type=Path, required=True, help="corpus folder that the marks' image paths start from")
-    p.add_argument("--marks", type=Path, default=PROJECT / "marks" / "checked-marks.jsonl")
+    p.add_argument("--marks", type=Path, required=True, help="local marks file, one JSON row per photo")
     p.add_argument("--out", type=Path, default=PROJECT / "runs" / "mark-review.json", help="verdict file")
     p.add_argument("--size", type=int, default=30, help="photos in the sample")
     p.add_argument("--seed", type=int, default=57)
     p.add_argument("--port", type=int, default=0, help="default: a free port")
     p.add_argument("--no-open", action="store_true", help="print the address without opening a browser")
     a = p.parse_args(argv)
+    if not a.marks.is_file():
+        sys.exit(f"{a.marks}: no marks file; pass the local marks file with --marks")
     rows = [json.loads(line) for line in a.marks.read_text().splitlines() if line.strip()]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     try:

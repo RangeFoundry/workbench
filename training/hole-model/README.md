@@ -67,7 +67,7 @@ Label set entries may carry `data` (`synthetic` when absent, `real confirmed` or
 
 ## Checked marks
 
-`marks/checked-marks.jsonl` holds checked hole marks of real photos in the merged-marks format of `convert`, with `image` relative to the corpus folder (the folder of `images.jsonl`, which `convert` resolves it against). A vision model checked each photo against its machine-made marks, looking at enlarged crops of every cluster: every hole of a touching cluster has its own mark, and a region stays masked only where holes and damage cannot be told apart. The photos are all 136 photos of the validation split and 311 training photos drawn at random (seed 57), the draw continued past 300 until 300 usable ones were checked; none is from the holdout.
+Checked hole marks of real photos stay in a local marks file, outside the repository, as the photos they describe do. The file has the merged-marks format of `convert` (`--labels <marks file>`), with `image` relative to the corpus folder (the folder of `images.jsonl`, which `convert` resolves it against). On a checked photo every hole of a touching cluster has its own mark, and a region stays masked only where holes and damage cannot be told apart.
 
 Each row adds to the merged-marks fields:
 
@@ -78,7 +78,7 @@ Each row adds to the merged-marks fields:
 A person spot-checks a sample on a local page, which shows each photo with the old and the corrected marks and saves an OK or wrong verdict with a note per photo:
 
 ```sh
-python3 src/hole_model/review_marks.py --photos <corpus folder>
+python3 src/hole_model/review_marks.py --photos <corpus folder> --marks <marks file>
 ```
 
 It needs only Python 3, serves on 127.0.0.1 with a random token in the address, opens the browser and saves to `runs/mark-review.json` (`--out`). The sample is 30 checked photos (`--size`), an equal share from each of three strata of touching holes (none, 1 to 3, 4 or more; centers closer than the mean diameter of the two holes), drawn with seed 57 (`--seed`), a stratum short of photos filled from the others; a stopped review resumes at the first photo without a verdict.
