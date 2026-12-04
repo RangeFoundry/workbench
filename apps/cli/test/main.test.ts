@@ -253,7 +253,7 @@ describe('exit codes of help, version and usage', () => {
       readFileSync(join(import.meta.dirname, '../package.json'), 'utf8'),
     )
     const r = await cli(['--version'])
-    expect(r).toEqual({ code: 0, stdout: `ballistics ${version}\n`, stderr: '' })
+    expect(r).toEqual({ code: 0, stdout: `rangefoundry ${version}\n`, stderr: '' })
   })
 
   it('is 64 with the usage on stderr for no command and for an unknown option', async () => {
@@ -273,7 +273,7 @@ describe('exit codes of help, version and usage', () => {
     expect(code).toBe(64)
     expect(stdout).toBe('')
     expect(stderr).toMatch(
-      /^Unknown option '--per-rows'\n\(Did you mean --per-row\?\)\n\nusage: ballistics verify /,
+      /^Unknown option '--per-rows'\n\(Did you mean --per-row\?\)\n\nusage: rangefoundry verify /,
     )
   })
 })
@@ -299,18 +299,18 @@ describe('exit codes of option values', () => {
       '--help',
     ])
     expect(code).toBe(0)
-    expect(stdout).toMatch(/^usage: ballistics estimate-capacities /)
+    expect(stdout).toMatch(/^usage: rangefoundry estimate-capacities /)
   })
 })
 
 describe('exit codes of unknown options, refusals and bad data', () => {
   it.each([
-    ['run', ['run', 'interior', '--input', 'x.json', '--table'], /usage: ballistics run </],
-    ['operations', ['operations', '--table'], /usage: ballistics operations\n/],
+    ['run', ['run', 'interior', '--input', 'x.json', '--table'], /usage: rangefoundry run </],
+    ['operations', ['operations', '--table'], /usage: rangefoundry operations\n/],
     [
       'estimate-capacities',
       ['estimate-capacities', '--table'],
-      /usage: ballistics estimate-capacities /,
+      /usage: rangefoundry estimate-capacities /,
     ],
   ])('is 64 with the help of %s for an unknown option of it', async (_, args, help) => {
     const { code, stderr } = await cli(args, {}, true)

@@ -75,6 +75,7 @@ import { provenanceKinds, RecordSourcesLink } from './sources.tsx'
 import { ErrorNote, Loading } from './states.tsx'
 import type { TruingNominal } from './truing-session.tsx'
 import { useFieldUnits, useUnits } from './units-settings.tsx'
+import { useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 
 loadEnglish(englishMessages)
@@ -1105,7 +1106,7 @@ export function TrajectoryForm({
   useFieldUnits(allFields, system, form.setValues, roundedFieldText)
   const [source, setSource] = useState<'database' | 'manual'>('database')
   const [manualModel, setManualModel] = useState<DragModel>('G7')
-  const [recordModel, setRecordModel] = useState<'G1' | 'G7'>('G7')
+  const [recordModel, setRecordModel] = useDragModel()
   const [fetched, setRecord] = useState<RecordState>({ status: 'none' })
   /** The record with the values the load typed over it, while it is the load's. */
   const { bulletValues, bullet: loadRecordId } = load
@@ -1117,6 +1118,12 @@ export function TrajectoryForm({
     [fetched, bulletValues, loadRecordId],
   )
   const [choice, setChoice] = useState<number | undefined>(undefined)
+  // the BC index belongs to one model's list, so a model change from another card drops it
+  const [choiceModel, setChoiceModel] = useState(recordModel)
+  if (choiceModel !== recordModel) {
+    setChoiceModel(recordModel)
+    setChoice(undefined)
+  }
   const [twistHand, setTwistHand] = useState<'right' | 'left'>('right')
   // from 62em the chart fills the results column's height
   const wide = useMediaQuery('(width >= 62em)')

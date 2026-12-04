@@ -4,9 +4,8 @@ name: Release
 # it by hand. No step here merges a pull request or enables auto-merge. Merging it tags each changed component <component>-vX.Y.Z and
 # writes its CHANGELOG.md and GitHub Release; the images job publishes the api image when the api component
 # is released (with an SBOM attestation), the sbom-release job attaches that SBOM to the GitHub Release,
-# and the publish job pushes the libraries to npm (trusted publishing, no token) once the repository variable
-# NPM_PUBLISH is `true`; it is unset until npm is set up. A push to main that merges no release pull request
-# releases and publishes nothing.
+# and the publish job pushes the libraries to npm (trusted publishing, no token). A push to main that merges no
+# release pull request releases and publishes nothing.
 # Steps and versioning: apps/docs/docs/release.md.
 on:
   push:
@@ -23,6 +22,8 @@ jobs:
   release-please:
     if: github.repository == 'RangeFoundry/workbench'
     runs-on: ubuntu-latest
+    # The App's private key is a secret of this environment, which only main may deploy to.
+    environment: release
     timeout-minutes: 5
     permissions:
       contents: write
@@ -32,6 +33,7 @@ jobs:
       released: ${{ steps.release.outputs.releases_created }}
       images: ${{ steps.images.outputs.matrix }}
       libraries: ${{ steps.libraries.outputs.names }}
+      tag: ${{ steps.tag.outputs.name }}
     steps:
       # The release pull request is opened as the organization's release GitHub App, so its required checks run
       # without anyone approving them (a pull request opened with GITHUB_TOKEN waits for that approval). GitHub signs
@@ -69,19 +71,40 @@ jobs:
                licenses: "AGPL-3.0-or-later AND MIT AND CC-BY-SA-4.0 AND Apache-2.0"}]
              | map(select(.version != ""))')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+      # the released npm packages in dependency order: each one after the workspace packages it depends on
       - id: libraries
         env:
+          UNITS: ${{ steps.release.outputs['packages/units--release_created'] }}
+          STATISTICS: ${{ steps.release.outputs['packages/statistics--release_created'] }}
           SCHEMA: ${{ steps.release.outputs['packages/schema--release_created'] }}
           DRAWING: ${{ steps.release.outputs['packages/svg-drawings--release_created'] }}
           IMPORTERS: ${{ steps.release.outputs['packages/importers--release_created'] }}
           CATALOG: ${{ steps.release.outputs['packages/catalog--release_created'] }}
+          BALLISTICS: ${{ steps.release.outputs['packages/ballistics--release_created'] }}
+          CATALOG_FILES: ${{ steps.release.outputs['packages/catalog-files--release_created'] }}
+          USE_CASES: ${{ steps.release.outputs['packages/use-cases--release_created'] }}
+          CLI: ${{ steps.release.outputs['apps/cli--release_created'] }}
         run: |
           names=$(jq -nc \
+            --arg units "$UNITS" --arg statistics "$STATISTICS" \
             --arg schema "$SCHEMA" --arg drawing "$DRAWING" \
             --arg importers "$IMPORTERS" --arg catalog "$CATALOG" \
-            '[["schema", $schema], ["svg-drawings", $drawing], ["importers", $importers], ["catalog", $catalog]]
+            --arg ballistics "$BALLISTICS" --arg catalogfiles "$CATALOG_FILES" \
+            --arg usecases "$USE_CASES" --arg cli "$CLI" \
+            '[["units", $units], ["statistics", $statistics], ["schema", $schema], ["svg-drawings", $drawing],
+              ["importers", $importers], ["catalog", $catalog], ["ballistics", $ballistics],
+              ["catalog-files", $catalogfiles], ["use-cases", $usecases], ["cli", $cli]]
              | map(select(.[1] == "true") | .[0])')
           echo "names=$names" >> "$GITHUB_OUTPUT"
+      # any released component's tag: all tags of one release name the same commit
+      - id: tag
+        if: ${{ steps.release.outputs.releases_created == 'true' }}
+        env:
+          OUTPUTS: ${{ toJSON(steps.release.outputs) }}
+        run: |
+          name=$(jq -r '[to_entries[] | select(.key | endswith("tag_name")) | .value][0] // empty' <<< "$OUTPUTS")
+          [ -n "$name" ] || { echo "::error::release-please reported a release but no tag"; exit 1; }
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
   # The images are built in the run that made the release; no workflow triggers on releases or tags.
   images:
@@ -128,14 +151,14 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
       - id: scan
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
           severity-cutoff: critical
           only-fixed: true
           output-format: sarif
       - if: ${{ !cancelled() && steps.scan.outputs.sarif != '' }}
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: ${{ steps.scan.outputs.sarif }}
           category: image-${{ matrix.name }}
@@ -201,12 +224,12 @@ jobs:
             gh release upload "$tag" "sbom/workbench-$name-$version.spdx.json" --clobber -R "$GITHUB_REPOSITORY"
           done
 
-  # Own job, so that no build code runs while the publish job holds its OIDC token.
+  # A job of its own: pack:check needs the pnpm of .github/actions/pnpm, which the shared publish workflow does not set up.
   pack-check:
     needs: release-please
-    if: vars.NPM_PUBLISH == 'true' && needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
+    if: needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -214,40 +237,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/pnpm
-      - run: pnpm --filter @rangefoundry/units --filter @rangefoundry/schema --filter @rangefoundry/svg-drawings --filter @rangefoundry/importers --filter @rangefoundry/catalog run build
+      - run: pnpm --filter @rangefoundry/units --filter @rangefoundry/statistics --filter @rangefoundry/schema --filter @rangefoundry/svg-drawings --filter @rangefoundry/importers --filter @rangefoundry/catalog --filter @rangefoundry/ballistics --filter @rangefoundry/catalog-files --filter @rangefoundry/use-cases --filter @rangefoundry/cli run build
       - run: pnpm run pack:check
 
-  # npm trusted publishing (OIDC): no npm token. Each library needs a Trusted Publisher on npmjs.com for this
-  # repository and workflow. The pushed commit is the release commit, the one every tag points at.
+  # npm trusted publishing (OIDC), no npm token. npm checks the file name of this calling workflow, so each package's
+  # trusted publisher names release.yml and no environment.
   publish:
     needs: [release-please, pack-check]
-    if: vars.NPM_PUBLISH == 'true' && needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
-    runs-on: ubuntu-latest
+    if: needs.release-please.outputs.libraries != '[]' && needs.release-please.outputs.libraries != ''
     permissions:
       contents: read
       id-token: write
-    env:
-      LIBRARIES: ${{ needs.release-please.outputs.libraries }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # no lifecycle scripts: this job holds the OIDC publish token, and the libraries need none
-      - uses: ./.github/actions/pnpm
-      # trusted publishing needs npm 11.5.1 or later (Node 22.14.0 or later)
-      - run: '[ "$(printf ''%s\n11.5.1'' "$(npm --version)" | sort -V | head -n 1)" = 11.5.1 ]'
-      # units first: schema builds it through its project references
-      - run: pnpm --filter @rangefoundry/units --filter @rangefoundry/schema --filter @rangefoundry/svg-drawings --filter @rangefoundry/importers --filter @rangefoundry/catalog run build
-      # in the order of LIBRARIES; a version that is already on the registry is skipped, so a failed run can be re-run.
-      # pnpm packs (it writes the version of each `workspace:` dependency), npm publishes with provenance.
-      - run: |
-          for name in $(jq -r '.[]' <<< "$LIBRARIES"); do
-            package="@rangefoundry/$name"
-            version=$(node -p "require('./packages/$name/package.json').version")
-            if npm view "$package@$version" version > /dev/null 2>&1; then
-              echo "$package@$version is already published"
-              continue
-            fi
-            pnpm --filter "$package" pack --pack-destination "$RUNNER_TEMP/$name"
-            npm publish "$RUNNER_TEMP/$name"/*.tgz --provenance
-          done
+    uses: LandinHaus/workflows/.github/workflows/publish-npm.yml@dc5f67442d1fa092d218a07a79ddfe6df852c94c # v0.2.0
+    with:
+      tag: ${{ needs.release-please.outputs.tag }}
+      node-version: "26"
+      build-command: pnpm run build

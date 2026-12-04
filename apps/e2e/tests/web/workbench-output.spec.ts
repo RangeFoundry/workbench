@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { showGerman } from './german.ts'
 import { choosePreset, storeUnits } from './units.ts'
-import { loadForm, openKeeping } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page, 'us', {}))
@@ -127,6 +127,7 @@ test('the chart data dialog downloads the curves and the results as CSV, and the
 test('every interior field says what it is', async ({ page }) => {
   await runSavedLoad(page)
   const form = loadForm(page)
+  await openMore(page, 'cartridge')
   await expect(form.getByLabel(/^Bore diameter/)).toHaveAccessibleDescription(/across the lands/)
   await expect(form.getByLabel(/^Bullet mass/)).toHaveAccessibleDescription(/Mass of one bullet/)
   await expect(form.getByLabel(/^Charge mass/)).toHaveAccessibleDescription(
@@ -161,7 +162,7 @@ test('in German the pressure range keeps its gap and the Powder card its lot', a
   const lot = await card.getByRole('textbox', { name: 'Treibladungspulver-Los' }).boundingBox()
   if (!box || !lot) throw new Error('no powder card')
   expect(lot.x + lot.width).toBeLessThanOrEqual(box.x + box.width)
-  await openKeeping(page, 'Laborierung')
+  await openMore(page, 'cartridge', 'Laborierung')
   await expect(
     loadForm(page, 'Laborierung').getByRole('combobox', { name: 'Zündhütchen', exact: true }),
   ).toBeVisible()

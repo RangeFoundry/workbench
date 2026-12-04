@@ -1,6 +1,6 @@
 exit 0
 --- stdout
-usage: ballistics verify --rows <path> [--model m3|<module>] [options]
+usage: rangefoundry verify --rows <path> [--model m3|<module>] [options]
 
 options:
   --rows <path>                a rows file, a folder of .csv files or - for

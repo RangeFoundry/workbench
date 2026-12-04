@@ -2,6 +2,7 @@ import type { UserRecord } from '@rangefoundry/schema'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { putRecords, storedRecords } from '@/platform/user-store.ts'
 import type { ManufacturerSummary } from '../lib/api-types.ts'
+import { useOnSets } from '../lib/data-set-choice.ts'
 import {
   fetchManufacturers,
   knownManufacturers,
@@ -49,12 +50,16 @@ export function useManufacturers() {
       return false
     }
   }, [])
+  const sets = useOnSets()
+  // the catalogue's manufacturers change with the data sets switched on, in this tab or another
   useEffect(() => {
     void retry()
+  }, [retry, sets])
+  useEffect(() => {
     void reload()
     window.addEventListener(manufacturersChanged, reload)
     return () => window.removeEventListener(manufacturersChanged, reload)
-  }, [retry, reload])
+  }, [reload])
   const known = useMemo(() => knownManufacturers(catalogue, mine), [catalogue, mine])
   const names = useMemo(
     () => withUserManufacturers(manufacturerNames(catalogue), mine),

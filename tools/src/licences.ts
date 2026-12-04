@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parse } from 'yaml'
+import { parse, parseAllDocuments } from 'yaml'
 import { executable } from './executable.ts'
 
 /** The API image and the web app (its bundles ship in the static site): the workspaces whose production dependencies ship. */
@@ -273,7 +273,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const configPath = `${root}.github/dependency-review-config.yml`
   const noticePath = `${root}NOTICE`
   const configText = readFileSync(configPath, 'utf8')
-  const lock = parse(readFileSync(`${root}pnpm-lock.yaml`, 'utf8')) as Lock
+  // the last document: pnpm records its own version in a document before it
+  const lockDocument = parseAllDocuments(readFileSync(`${root}pnpm-lock.yaml`, 'utf8')).at(-1)
+  if (lockDocument === undefined || lockDocument.errors.length > 0) {
+    console.error(`pnpm-lock.yaml does not parse: ${lockDocument?.errors[0]?.message ?? 'empty'}`)
+    process.exit(1)
+  }
+  const lock = lockDocument.toJS() as Lock
   const policy = readPolicy(configText)
   const licenses = installedLicenses(root)
   const unlisted = (name: string) => isNotShipped(name) || buildOnly.has(name)

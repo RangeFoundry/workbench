@@ -1,7 +1,12 @@
 /** The target face designer: the draft, its file data, the face it builds and the problems it reports. */
 
 import type { I18n, MessageDescriptor } from '@lingui/core'
-import { faceColour, type TargetFace, type TargetFaceDesign } from '@rangefoundry/schema'
+import {
+  faceColour,
+  type TargetFace,
+  type TargetFaceDesign,
+  targetFaceDesign,
+} from '@rangefoundry/schema'
 import type { FaceShape } from '@rangefoundry/svg-drawings/target'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/target-designer.json' with { type: 'json' }
@@ -209,6 +214,40 @@ export function fromFile(data: TargetFaceDesign, name: string, system: UnitSyste
     decimal: data.decimal ?? false,
     fields,
   }
+}
+
+/** The file data of catalogue face `f`, in mm; none for a face a design cannot hold: square or stadium rings, bulls placed on the sheet, an event not scored by the hole edge, or values past the design's bounds (40 rings, 40 events). */
+export function faceDesign(f: TargetFace): TargetFaceDesign | undefined {
+  if (
+    f.rings.some((r) => (r.shape ?? 'circle') !== 'circle') ||
+    f.bulls ||
+    f.events.some((e) => (e.scoring ?? 'touch') !== 'touch')
+  )
+    return
+  const design: TargetFaceDesign = {
+    rings: f.rings.map((r) => ({
+      value: r.value,
+      diameter: r.diameter.value,
+      height: r.height?.value,
+      fill: r.fill,
+      line: r.line,
+    })),
+    innerTen: f.innerTen && {
+      diameter: f.innerTen.diameter.value,
+      height: f.innerTen.height?.value,
+      rule: f.innerTen.rule,
+    },
+    blackDiameter: f.blackDiameter.value,
+    blackHeight: f.blackHeight?.value,
+    decimal: f.decimal,
+    events: f.events.map((e) => ({
+      name: e.name,
+      distance: e.distance.value,
+      gauge: e.gauge?.value,
+    })),
+  }
+  // the browser store does not check a record: one past the schema's bounds would be dropped on reading
+  return targetFaceDesign.safeParse(design).success ? design : undefined
 }
 
 /** A reason the draft is no face: the field it belongs to, else it is about the face as a whole. */

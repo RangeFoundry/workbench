@@ -9,7 +9,11 @@ test('a run shows the band as a result note, axe clean in light and dark', async
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1280, height: 650 })
   await runSavedLoad(page)
-  await expect(page.locator('.result-notes li[data-kind="note"]').last()).toHaveText(
+  // the list is open, so axe reads its entries too
+  await page.locator('.result-notes').getByRole('button', { name: 'Show', exact: true }).click()
+  await expect(
+    page.locator('.result-notes-list li[data-kind="note"] .result-note-line').last(),
+  ).toHaveText(
     // a busy machine can take the sampling past its budget: the line then says so
     /^Note: (Velocity \d+ to \d+ m\/s\. 5th to 95th percentile, input tolerances only|Sampled bands (over budget|not finished): corner-case range shown)\.$/,
   )
@@ -18,6 +22,7 @@ test('a run shows the band as a result note, axe clean in light and dark', async
     const { violations } = await new AxeBuilder({ page })
       .include('.readout-keys')
       .include('.result-notes')
+      .include('.result-notes-list')
       .include('.readout-list')
       .analyze()
     expect(violations.map((v) => v.id)).toEqual([])

@@ -58,6 +58,7 @@ const cases: Record<
   version: { args: ['--version'] },
   verify: { args: ['verify', ...data, '--group-by', 'cartridge'] },
   'verify-table': { args: ['verify', ...data, '--group-by', 'cartridge'], tty: true },
+  'verify-table-powder': { args: ['verify', ...data, '--group-by', 'powder'], tty: true },
   compare: { args: ['compare', ...data, '--baseline', 'm3', '--candidate', worse] },
   'compare-table': {
     args: ['compare', ...data, '--baseline', 'm3', '--candidate', worse],
@@ -105,7 +106,7 @@ function stable(text: string) {
     .replaceAll(/[^\s"']*\/cli-(?:rows|estimates)-[A-Za-z0-9]+/g, '<tmp>')
     .replaceAll(repo, '<repo>')
     .replaceAll(/("modelVersion": "|\bversion )[0-9a-f]{64}\b/g, '$1<sha256>')
-    .replaceAll(`ballistics ${version}`, 'ballistics <version>')
+    .replaceAll(`rangefoundry ${version}`, 'rangefoundry <version>')
 }
 
 describe('the goldens in test/golden (pnpm run golden:update rewrites them)', () => {

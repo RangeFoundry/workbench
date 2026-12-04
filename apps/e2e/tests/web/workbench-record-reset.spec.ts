@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -25,6 +25,7 @@ test('a value changed over its record is marked and one click gives the record v
   await expect(reset('Diameter')).toHaveCount(0)
 
   // a Cartridge card value that follows the cartridge record until typed
+  await openMore(page, 'cartridge')
   const bore = form.getByRole('textbox', { name: /^Bore diameter/ })
   const followed = await bore.inputValue()
   await bore.fill('7.80')
@@ -34,7 +35,7 @@ test('a value changed over its record is marked and one click gives the record v
   await expect(reset('Bore diameter')).toHaveCount(0)
 
   // a Powder card model parameter
-  await form.getByRole('button', { name: 'Show' }).click()
+  await openMore(page, 'powder')
   const vivacity = form.getByRole('textbox', { name: /^Vivacity/ })
   const filled = await vivacity.inputValue()
   await vivacity.fill('1.234')
@@ -52,15 +53,12 @@ test('Reset card gives a card all its record values back', async ({ page }) => {
     form.getByRole('textbox', { name: /^Length/ }),
   ]
   const before = [await diameter.inputValue(), await length.inputValue()]
-  const open = () => page.getByRole('button', { name: 'More of Bullet' }).click()
-  await open()
+  await openMore(page, 'bullet')
   await expect(
     page.locator('.more-fields[data-panel="bullet"]').getByRole('button', { name: 'Reset card' }),
   ).toBeDisabled()
-  await page.keyboard.press('Escape')
   await diameter.fill('7.84')
   await length.fill('31.00')
-  await open()
   await page
     .locator('.more-fields[data-panel="bullet"]')
     .getByRole('button', { name: 'Reset card' })
@@ -79,6 +77,7 @@ test('a typed bore diameter leaves the record bore area, which describes the rec
     './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
   )
   const form = loadForm(page)
+  await openMore(page, 'cartridge')
   const [bore, area] = [
     form.getByRole('textbox', { name: /^Bore diameter/ }),
     form.getByRole('textbox', { name: /^Bore area/ }),
@@ -135,8 +134,7 @@ test('the base form and its dimensions are typed over the record, change the vol
   await page.goto('./workbench')
   await openSavedLoad(page)
   const volume = loadForm(page).getByRole('textbox', { name: /^Usable case volume/ })
-  // the base form is in the card's More popover, which closes with Escape
-  const more = () => page.getByRole('button', { name: 'More of Bullet' })
+  // the base form is under the card's More
   const [base, tail, cavity] = [
     page.getByRole('combobox', { name: 'Base type' }),
     page.getByRole('textbox', { name: /^Boat-tail length/ }),
@@ -158,7 +156,7 @@ test('the base form and its dimensions are typed over the record, change the vol
     return value
   }
   const seated = await settled()
-  await more().click()
+  await openMore(page, 'bullet')
   await expect(base).toHaveValue('boat-tail')
   await expect(reset('Boat-tail length')).toHaveCount(0)
   const recorded = await tail.inputValue()
@@ -187,8 +185,6 @@ test('the base form and its dimensions are typed over the record, change the vol
   await expect(cavity).toBeVisible()
   await cavity.fill('3.00')
   await expect(volume).not.toHaveValue(seated)
-  await page.keyboard.press('Escape')
-  await more().click()
   await page
     .locator('.more-fields[data-panel="bullet"]')
     .getByRole('button', { name: 'Reset card' })
@@ -201,7 +197,7 @@ test('a link with a base form opens with it, marked as changed', async ({ page }
   await page.goto(
     './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40&units=metric-grams&bulletBase=flat',
   )
-  await page.getByRole('button', { name: 'More of Bullet' }).click()
+  await openMore(page, 'bullet')
   await expect(page.getByRole('combobox', { name: 'Base type' })).toHaveValue('flat')
   await expect(
     page.getByRole('button', { name: /^Reset Base type to the record value/ }),
@@ -214,6 +210,7 @@ test('a typed Pmax is the limit of the readouts, marked as yours, and a reset br
   await page.goto('./workbench')
   await openSavedLoad(page)
   const form = loadForm(page)
+  await openMore(page, 'cartridge')
   const pmax = form.getByRole('textbox', { name: /^Pmax/ })
   const reset = form.getByRole('button', { name: /^Reset Pmax to the record value/ })
   const peak = () => page.locator('.result .readout-limits')
@@ -269,8 +266,9 @@ test('a link carries a typed bulk density and a typed Pmax, marked as changed', 
     './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40&units=metric-grams&pmax=350000000&bulkDensity=700',
   )
   const form = loadForm(page)
-  // a powder record without a bulk density has the row behind Model parameters
-  await form.getByRole('button', { name: 'Show' }).click()
+  // the bulk density is under the Powder card's More, the Pmax under the Cartridge card's
+  await openMore(page, 'powder')
+  await openMore(page, 'cartridge')
   await expect(form.getByRole('textbox', { name: /^Bulk density/ })).toHaveValue(/^0[,.]7/)
   await expect(form.getByRole('textbox', { name: /^Pmax/ })).toHaveValue(/^3[,.]?5/)
   await expect(form.getByRole('button', { name: /^Reset Pmax to the record value/ })).toHaveCount(1)

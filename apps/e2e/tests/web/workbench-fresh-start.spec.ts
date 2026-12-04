@@ -1,16 +1,16 @@
 import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openMore } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
 const result = (page: Page) => page.locator('.result').getByText(/^Simulation done\. /)
 const charge = (page: Page) => loadForm(page).getByLabel(/^Charge mass/)
 const twist = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Twist/ })
-/** The result's list of the values the run took without the user typing them, one entry per field. */
-const untyped = (page: Page) => page.locator('.result details')
-const row = (page: Page, key: string) => untyped(page).locator(`li[data-field="${key}"]`)
+/** The defaults line: the values the load uses without the user typing them, one entry per field. */
+const untyped = (page: Page) => loadForm(page).locator('.defaults-line')
+const row = (page: Page, key: string) => untyped(page).locator(`[data-default="${key}"]`)
 
 /** A fresh profile without a firearm: 308 Win with the fixture bullet and FP40, every value but the charge from records and defaults. */
 async function freshLoad(page: Page, width: number) {
@@ -23,10 +23,9 @@ async function freshLoad(page: Page, width: number) {
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
 }
 
-/** The list is closed and holds the seated volume and travel and the assumed start pressure. */
+/** The line holds the seated volume and travel and the assumed start pressure. */
 async function listsDefaults(page: Page) {
   await expect(untyped(page)).toHaveCount(1)
-  await expect(untyped(page)).not.toHaveAttribute('open')
   for (const key of ['volume', 'travel', 'startPressure', 'twist'])
     await expect(row(page, key)).toHaveCount(1)
   await expect(row(page, 'charge')).toHaveCount(0)
@@ -55,8 +54,8 @@ async function run(page: Page) {
 test('a start pressure typed equal to the default is not listed as not typed', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
   await freshLoad(page, 1280)
-  // from 62em high the Powder card lists its model parameters
-  await page.setViewportSize({ width: 1280, height: 1100 })
+  // the model parameters are under the Powder card's More
+  await openMore(page, 'powder')
   await retype(loadForm(page).getByRole('textbox', { name: /^Start pressure/ }))
   await run(page)
   await expect(row(page, 'volume')).toHaveCount(1)
@@ -71,7 +70,7 @@ test('a barrel length typed equal to the default gives the travel the source typ
   // the rifle class's assumption, 24 in
   await page.getByRole('textbox', { name: /^Barrel length/ }).fill('609.6')
   await run(page)
-  await expect(row(page, 'travel')).toContainText('(typed)')
+  await expect(row(page, 'travel')).toHaveAttribute('title', /\(typed\)/)
 })
 
 for (const width of [390, 1280]) {
@@ -83,11 +82,12 @@ for (const width of [390, 1280]) {
     await charge(page).fill('2.4')
     await page.getByRole('button', { name: 'Run simulation' }).click()
     await expect(result(page)).toBeAttached({ timeout: 15_000 })
-    await listsDefaults(page)
-    // on a phone Run shows the Results view: the inputs are behind the Load tab
+    // on a phone Run shows the Results view: the inputs and their defaults line are behind the Load tab
     if (width < 600) await page.getByRole('tab', { name: 'Load', exact: true }).click()
+    await listsDefaults(page)
     await typeTwist(page)
     await page.getByRole('button', { name: 'Run simulation' }).click()
+    if (width < 600) await page.getByRole('tab', { name: 'Load', exact: true }).click()
     await expect(row(page, 'twist')).toHaveCount(0, { timeout: 15_000 })
     await expect(row(page, 'volume')).toHaveCount(1)
   })

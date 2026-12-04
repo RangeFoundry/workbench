@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { BulletRecordPage } from '../../components/bullet-record-page.tsx'
 import type { CartridgeSummary } from '../../lib/api-types.ts'
 import { fitsOf } from '../../lib/bullet-fit.ts'
-import { readCatalogue, readData } from '../-data.ts'
+import { readCatalogue, readRecord } from '../-data.ts'
 import { NotFoundPage } from '../-not-found.tsx'
 import { loadRecord, recordHead } from '../-record.tsx'
 
@@ -12,7 +12,7 @@ export const Route = createFileRoute('/bullets/$id')({
     // after loadRecord, which checks the id that becomes part of a file path
     const head = await loadRecord('bullets', params.id)
     const [bullet, catalogue] = await Promise.all([
-      readData(`bullets/${params.id}`) as Promise<Bullet>,
+      readRecord('bullets', params.id) as Promise<Bullet>,
       readCatalogue(),
     ])
     const cartridges = catalogue.cartridges().items as CartridgeSummary[]

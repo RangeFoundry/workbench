@@ -1,13 +1,15 @@
 {
   "name": "@rangefoundry/units",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Quantity kinds, stored units, conversion to and from SI and the decimal-mark parser.",
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RangeFoundry/workbench.git",
     "directory": "packages/units"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "type": "module",
   "engines": {

@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { cut } from './cut.ts'
 import { showGerman } from './german.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -25,8 +25,7 @@ const overflowing = (page: Page) =>
       e.matches('.workspace-inputs, .ladder-cells, .workspace-results')
     const directions = (h: number, w: number) => `${h > 1 ? 'v' : ''}${w > 1 ? 'h' : ''}`
     const element = (e: HTMLElement): string[] => {
-      // the result notes scroll in their box of fixed height; More shows them all
-      if (!watched(e) || e.matches('.result-notes > ul')) return []
+      if (!watched(e)) return []
       const [h, w] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]
       // the ladder steps are one row that scrolls sideways, never down
       const wide = w > 1 && !e.matches('.ladder-cells')
@@ -42,6 +41,7 @@ const overflowing = (page: Page) =>
 /** Runs the fixture load with a `steps`-step ladder of `kind`; its top steps carry the widest flags. */
 async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) {
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill(String(steps))
   await form.getByRole('radio', { name: kind, exact: true }).check()
   await form.getByLabel(/^Step size/).fill(kind === 'Charge' ? '0.15' : '0.5')
@@ -51,6 +51,8 @@ async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) 
     steps,
     { timeout: 15_000 },
   )
+  // the rule holds with every card in its default state
+  await form.locator('section[data-panel="powder"] .more-toggle').click()
 }
 
 const states = [
@@ -78,7 +80,7 @@ for (const [width, height, shown] of [
       if (ladder) await runLadder(page, ladder[0], ladder[1])
       // the sampled band and its note follow the result
       await expect(
-        page.locator('.result-notes li', { hasText: /(Velocity|Sampled)/ }),
+        page.locator('.result-notes-list li', { hasText: /(Velocity|Sampled)/ }),
       ).toBeAttached({
         timeout: 10_000,
       })
@@ -98,7 +100,7 @@ for (const [state, ladder] of [states[0], states[1]])
     await showGerman(page)
     await expect(page.locator('.readouts dt', { hasText: 'Ladedichte' }).first()).toBeVisible()
     await expect(
-      page.locator('.result-notes li', { hasText: /(Geschwindigkeit|Stichprobe)/ }),
+      page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ }),
     ).toBeAttached({
       timeout: 10_000,
     })
@@ -157,12 +159,13 @@ test('the Trajectory tab keeps its inputs when another tab is opened and it is o
   await expect(step).toHaveValue('50')
 })
 
-test('the Gun card keeps its weight error, firearm query and focus when the window height crosses 45em', async ({
+test('the Gun card keeps its weight error, firearm query and focus when the window height crosses 50em', async ({
   page,
 }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1280, height: 800 })
   await runSavedLoad(page)
+  await openMore(page, 'firearm')
   const weight = page.getByLabel(/^Gun weight/)
   await weight.fill('0')
   await weight.blur()

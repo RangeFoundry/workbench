@@ -1,6 +1,6 @@
 exit 0
 --- stdout
-usage: ballistics operations
+usage: rangefoundry operations
 
 Writes every operation of run as JSON: its name, summary, description, and the
 JSON Schema (2020-12) of its input body and of its answer.

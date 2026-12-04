@@ -299,6 +299,9 @@ export function onPhoto<F extends PrintedFace = PrintedFace>(search: FaceSearch<
 export function otsu(hist: Float64Array, n: number): number;
 
 // @public
+export function paperOutline(image: RgbaImage): Point[];
+
+// @public
 export interface PrintedFace {
     // (undocumented)
     readonly blackDiameter: FaceLength;

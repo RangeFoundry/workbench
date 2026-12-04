@@ -46,7 +46,11 @@ const ok = (extra: Partial<Ok> = {}) =>
   }) as Ok
 
 const warnings = [
-  { text: 'Simulation: peak above the limit.', name: 'above CIP Pmax' },
+  {
+    text: 'Simulation: peak above the limit.',
+    line: 'Peak above the limit.',
+    code: 'limitExceeded',
+  },
   { text: 'Simulation: a warning without a short name.' },
 ]
 
@@ -54,12 +58,18 @@ describe('resultNotes', () => {
   it('reaches every source once, warnings first, then messages, then notes', () => {
     const notes = resultNotes(ok(), warnings, units, english.t)
     expect(notes).toEqual([
-      { kind: 'warning', line: 'above CIP Pmax', text: 'Simulation: peak above the limit.' },
+      {
+        kind: 'warning',
+        line: 'Peak above the limit.',
+        text: 'Simulation: peak above the limit.',
+        field: 'charge',
+      },
       { kind: 'warning', line: 'Simulation: a warning without a short name.', text: undefined },
       {
         kind: 'message',
         line: 'Chamber volume not measured',
         text: expect.stringMatching(/^Peak pressure and muzzle velocity follow the volume/),
+        field: 'volume',
       },
       {
         kind: 'message',
@@ -143,8 +153,7 @@ describe('resultNotes', () => {
         castHardness,
         body: { ...ok().body, result: { ...ok().body.result, peakBreechPressure: peak } },
       })
-    const leak = (o: Ok) =>
-      derived(o, english.t).own.filter((w) => w.name === 'possible gas leakage')
+    const leak = (o: Ok) => derived(o, english.t).own.filter((w) => w.code === 'castLeak')
     // Brinell 18 is about 176 MPa
     expect(leak(at(1.5e8, 18))).toHaveLength(1)
     expect(leak(at(2.32e8, 18))).toEqual([])

@@ -22,12 +22,17 @@
     { "type": "style", "section": "Style", "hidden": true }
   ],
   "packages": {
+    "packages/units": { "component": "units" },
+    "packages/statistics": { "component": "statistics" },
     "packages/schema": { "component": "schema" },
     "packages/svg-drawings": { "component": "svg-drawings" },
     "packages/importers": { "component": "importers" },
     "packages/catalog": { "component": "catalog" },
+    "packages/ballistics": { "component": "ballistics" },
+    "packages/catalog-files": { "component": "catalog-files" },
+    "packages/use-cases": { "component": "use-cases" },
     "apps/api": { "component": "api" },
-    "apps/cli": { "component": "cli", "release-as": "0.1.0" },
+    "apps/cli": { "component": "cli" },
     "apps/web": { "component": "web" },
     "apps/docs": { "component": "docs" }
   }

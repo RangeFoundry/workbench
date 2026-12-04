@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -39,6 +39,7 @@ test('a copied link runs where its bullet and powder records are missing, at a h
     'Fixture Powder Co. FP40 (from the link)',
   )
   // the cartridge record's limit is read from its file after the page loads
+  await openMore(missing, 'cartridge')
   await expect(form.getByRole('textbox', { name: /^Pmax/ })).toHaveValue('4150')
   // without the bullet record the construction is not known, without the firearm the barrel is assumed: both err high
   const peak = (line: string | null) => Number(/peak (\d+) bar/.exec(line ?? '')?.[1])
