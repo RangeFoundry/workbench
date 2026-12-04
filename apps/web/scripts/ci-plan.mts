@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { executable } from '../../../tools/src/executable.ts'
 
 const webRoot = path.join(import.meta.dirname, '..')
 const repoRoot = path.join(webRoot, '../..')
@@ -217,9 +218,12 @@ const everything = (reason: string): Plan => ({
   reason,
 })
 
-/** A folder with a `package.json`, from which pnpm finds the workspaces a change reaches; the catalog reader and the test fixture records are not one: the bundle it writes and the fixtures are read by the web, API and CLI tests, which pnpm does not see. */
+/** A folder with a `package.json`, from which pnpm finds the workspaces a change reaches; the catalog reader, the test fixture records and the program lookup this plan imports are not one: the bundle it writes, the fixtures and the lookup are read by the web, API and CLI tests, which pnpm does not see. */
 const inWorkspace = (file: string) => {
-  if (/^(tools\/src\/catalog|packages\/catalog-files|tooling\/test-kit\/records)\//.test(file))
+  if (
+    /^(tools\/src\/catalog|packages\/catalog-files|tooling\/test-kit\/records)\//.test(file) ||
+    file === 'tools/src/executable.ts'
+  )
     return false
   const folder = /^((packages|apps|tooling)\/[^/]+|tools)\//.exec(file)?.[1]
   return folder !== undefined && existsSync(path.join(repoRoot, folder, 'package.json'))
@@ -264,19 +268,11 @@ export function plan(all: string[], closure = recordClosure(), affected?: string
     : { ...everything('no changed file feeds the record pages'), docs, prerender: 'sample', tests }
 }
 
-/** git by an absolute path of a system directory, never through `PATH`. */
-const gitPath = ['/usr/bin', '/usr/local/bin', '/bin'].map((d) => `${d}/git`).find(existsSync)
-/** pnpm next to the running Node (where CI links it) or in a system directory, never through `PATH`. */
-const pnpmPath = [path.dirname(process.execPath), '/usr/local/bin', '/usr/bin', '/bin']
-  .map((d) => `${d}/pnpm`)
-  .find(existsSync)
-
 /** With `filter`, such as `...[<base>]`: the changed ones and every workspace that depends on them, devDependencies included; undefined when pnpm fails. */
 export function selected(filter: string): string[] | undefined {
   try {
-    if (pnpmPath === undefined) return
     const listed = JSON.parse(
-      execFileSync(pnpmPath, ['--filter', filter, 'ls', '--depth', '-1', '--json'], {
+      execFileSync(executable('pnpm'), ['--filter', filter, 'ls', '--depth', '-1', '--json'], {
         cwd: repoRoot,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -292,8 +288,7 @@ export function selected(filter: string): string[] | undefined {
 }
 
 export function git(...args: string[]) {
-  if (gitPath === undefined) throw new Error('git not found in the system directories')
-  return execFileSync(gitPath, args, {
+  return execFileSync(executable('git'), args, {
     cwd: repoRoot,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
