@@ -26,6 +26,11 @@ allow-dependencies-licenses:
   - pkg:npm/path-is-inside # (WTFPL OR MIT), read as AND
   - pkg:npm/unicode-match-property-value-ecmascript # MIT, read with LicenseRef-scancode-unicode
   - pkg:npm/uri-js # BSD-2-Clause, read with BSD-2-Clause-Views
+  - pkg:npm/@rangefoundry/ballistics # AGPL-3.0-or-later, the repository's own workspace packages
+  - pkg:npm/@rangefoundry/catalog # AGPL-3.0-or-later AND CC-BY-SA-4.0, the repository's own workspace packages
+  - pkg:npm/@rangefoundry/schema # AGPL-3.0-or-later, the repository's own workspace packages
+  - pkg:npm/@rangefoundry/statistics # AGPL-3.0-or-later, the repository's own workspace packages
+  - pkg:npm/@rangefoundry/use-cases # AGPL-3.0-or-later, the repository's own workspace packages
   # the Python training project (training/hole-model): permissive licenses outside the list above
   - pkg:pypi/torch # BSD-3-Clause, with its bundled code under Apache-2.0 (and LLVM-exception), BSD-2-Clause, BSL-1.0, ISC, MIT and Zlib
   - pkg:pypi/numpy # BSD-3-Clause, with its bundled code under 0BSD, MIT, Zlib and CC0-1.0
