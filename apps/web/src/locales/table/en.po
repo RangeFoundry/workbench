@@ -962,7 +962,7 @@ msgid "coreMessage.answer.formatVersion"
 msgstr "The file has format version {v}; this app reads version {w}."
 
 msgid "coreMessage.import.tooLarge"
-msgstr "The file is larger than 40 MB. Split it and import the parts."
+msgstr "The file is larger than {size} MB. Split it and import the parts."
 
 msgid "coreMessage.import.notUnicode"
 msgstr "the file is not UTF-8 or UTF-16 text; save it as UTF-8 (CSV UTF-8) and import again"

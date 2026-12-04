@@ -21,7 +21,7 @@ import {
 } from '@rangefoundry/importers'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
-import { type Message, msg, type Translator } from '../i18n/translate.ts'
+import { msg, type Translator } from '../i18n/translate.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { localDay } from '../lib/dates.ts'
 import { errorText } from '../lib/error-text.ts'
@@ -45,7 +45,7 @@ import {
 } from '../lib/import-entry.ts'
 import { loadFileFormats, loadFormatOf, readNote } from '../lib/load-file-formats.ts'
 import { storeErrorText } from '../lib/storage-failure-text.ts'
-import { maxFileBytes } from '../lib/user-data.ts'
+import { maxFileBytes, tooLargeRefusal } from '../lib/user-data.ts'
 import { AppModal } from './app-modal.tsx'
 import { focusBack } from './focus-back.ts'
 
@@ -768,9 +768,8 @@ export function ImportEntry({
 }
 
 /** The bytes of a picked file, or its refusal card: a file over the size limit is not read. */
-export async function pickedBytes(file: Blob): Promise<ArrayBuffer | { refusal: Message }> {
-  if (file.size > maxFileBytes)
-    return { refusal: msg('The file is larger than 40 MB. Split it and import the parts.') }
+export async function pickedBytes(file: Blob): Promise<ArrayBuffer | { refusal: string }> {
+  if (file.size > maxFileBytes) return { refusal: tooLargeRefusal }
   try {
     return await file.arrayBuffer()
   } catch {
