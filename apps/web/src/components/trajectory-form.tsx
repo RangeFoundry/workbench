@@ -1118,6 +1118,12 @@ export function TrajectoryForm({
     [fetched, bulletValues, loadRecordId],
   )
   const [choice, setChoice] = useState<number | undefined>(undefined)
+  // the BC index belongs to one model's list, so a model change from another card drops it
+  const [choiceModel, setChoiceModel] = useState(recordModel)
+  if (choiceModel !== recordModel) {
+    setChoiceModel(recordModel)
+    setChoice(undefined)
+  }
   const [twistHand, setTwistHand] = useState<'right' | 'left'>('right')
   // from 62em the chart fills the results column's height
   const wide = useMediaQuery('(width >= 62em)')

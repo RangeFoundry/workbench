@@ -4854,8 +4854,7 @@ main .library-head.page-panel-head > .page-panel-title {
   clip-path: none;
 }
 
-/* a card's More: its rows follow the More button as rows of the card, without motion, so opening
-   it is one step that moves only what is below; closed, they stay in the page for the figure */
+/* a card's More rows are rows of the card, without motion, so opening moves only what is below */
 .workbench .workspace-inputs .panel-fields > .more-fields {
   display: contents;
 }
@@ -6281,7 +6280,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench
     .workspace-inputs
-    .mantine-Input-wrapper:has(.field-flag, .field-action)
+    .mantine-Input-wrapper:has(.field-end .field-flag, .field-end .field-action)
     .mantine-Input-input {
     padding-inline-end: 2.25rem;
   }
@@ -6986,6 +6985,10 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .readouts.readout-list dd.readout-beside {
     flex-basis: auto;
+  }
+
+  .workbench .readouts.readout-list > div:has(> .readout-beside) {
+    flex-wrap: nowrap;
   }
 
   .workspace-results .readouts.readout-list {

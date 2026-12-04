@@ -196,11 +196,10 @@ export function InteriorChart({
   ].join('|')
   // the pressure axis drawn for this load in this unit, which a lower run keeps
   const drawnAxis = useRef<{ key: string; axis?: { max: number; interval: number } }>({ key: '' })
+  const axisFor = `${axisKey}|${system.pressure.symbol}`
   const option = useMemo(() => {
-    const key = `${axisKey}|${system.pressure.symbol}`
-    if (drawnAxis.current.key !== key) drawnAxis.current = { key }
     const base = interiorOption({
-      pressureAxis: drawnAxis.current.axis,
+      pressureAxis: drawnAxis.current.key === axisFor ? drawnAxis.current.axis : undefined,
       steps,
       selected,
       mass,
@@ -214,10 +213,6 @@ export function InteriorChart({
       t,
       compact,
     })
-    if (withPressure) {
-      const { max, interval } = nth(base.yAxis, 0)
-      drawnAxis.current.axis = { max, interval }
-    }
     const cell = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`
     return {
       ...base,
@@ -248,6 +243,13 @@ export function InteriorChart({
   }, [playKey])
   useEffect(() => {
     drawnFor.current = option
+    // kept only once drawn: a render React drops must not set the scale
+    if (drawnAxis.current.key !== axisFor) drawnAxis.current = { key: axisFor }
+    if (withPressure) {
+      const { max, interval } = nth(option.yAxis, 0)
+      drawnAxis.current.axis = { max, interval }
+    }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the option carries the key and quantity it was drawn with
   }, [option])
   const firstShown = shown[0] ?? 'pressure'
   const split = powderSplit(r, at)
