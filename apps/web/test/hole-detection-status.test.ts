@@ -109,9 +109,9 @@ it('the shots a run measures do not start another run, though they set a learned
   )
   expect(g.shots).toHaveLength(3)
   for (const s of g.shots) expect(s.holeDiameter).toBeCloseTo(0.006, 6)
+  // a run starts with its progress bar, so a bar after the shots changed means another run began
   rerender()
-  rerender()
-  await new Promise((r) => setTimeout(r, 50))
+  expect(rerender().progressBar).toBe(false)
   expect(StubWorker.made).toHaveLength(1)
 })
 

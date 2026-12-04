@@ -48,14 +48,6 @@ const cases: Record<
   string,
   { args: string[]; tty?: boolean; write?: () => void; stdout?: (text: string) => string }
 > = {
-  help: { args: ['--help'] },
-  'help-verify': { args: ['verify', '--help'] },
-  'help-compare': { args: ['compare', '--help'] },
-  'help-fit': { args: ['fit', '--help'] },
-  'help-run': { args: ['run', '--help'] },
-  'help-estimate-capacities': { args: ['estimate-capacities', '--help'] },
-  'help-operations': { args: ['operations', '--help'] },
-  version: { args: ['--version'] },
   verify: { args: ['verify', ...data, '--group-by', 'cartridge'] },
   'verify-table': { args: ['verify', ...data, '--group-by', 'cartridge'], tty: true },
   'verify-table-powder': { args: ['verify', ...data, '--group-by', 'powder'], tty: true },

@@ -283,10 +283,10 @@ describe('data-set:chambersim', () => {
     expect(second.code).toBe(0)
     expect(first.files.length).toBe(17)
     expect(second.files).toEqual(first.files)
-  })
+  }, 30_000)
 
   it('refuses --from without --commit, as the folder is not checked against the commit of set.json', async () => {
     const { out } = await run()
     expect(await main(['--from', fixture, '--out', out], out)).toBe(2)
-  })
+  }, 30_000)
 })

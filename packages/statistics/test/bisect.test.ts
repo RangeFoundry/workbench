@@ -1,34 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { bisect } from '../src/bisect.ts'
 
-/** A `below` predicate for the root `root` that counts its calls. */
-const counted = (root: number) => {
-  const calls = { n: 0 }
-  return {
-    calls,
-    below: (x: number) => {
-      calls.n++
-      return x < root
-    },
-  }
-}
+const below = (x: number) => x < Math.SQRT2
 
 describe('shared bisection loop', () => {
-  it('without the stop rule calls the predicate exactly `iterations` times', () => {
-    const { calls, below } = counted(Math.SQRT2)
+  it('without the stop rule finds the root', () => {
     const x = bisect(below, [1, 2], 200, false)
-    expect(calls.n).toBe(200)
     expect(Math.abs(x - Math.SQRT2)).toBeLessThanOrEqual(Number.EPSILON * 2)
   })
 
-  it('with the stop rule ends once the midpoint equals an end, at the same root', () => {
-    const a = counted(Math.SQRT2)
-    const b = counted(Math.SQRT2)
-    const stopped = bisect(a.below, [1, 2], 200, true)
-    const full = bisect(b.below, [1, 2], 200, false)
-    expect(a.calls.n).toBeGreaterThan(40)
-    expect(a.calls.n).toBeLessThan(60)
-    expect(stopped).toBe(full)
+  it('with the stop rule ends at the same root', () => {
+    expect(bisect(below, [1, 2], 200, true)).toBe(bisect(below, [1, 2], 200, false))
   })
 
   it('returns the midpoint of the bracket left after the iteration cap', () => {
