@@ -1279,9 +1279,9 @@ msgstr "Die Datei konnte nicht gelesen werden."
 msgid "coreMessage.answer.formatVersion"
 msgstr "Die Datei hat die Formatversion {v}; diese App liest die Version {w}."
 
-# en: "The file is larger than 40 MB. Split it and import the parts."
+# en: "The file is larger than {size} MB. Split it and import the parts."
 msgid "coreMessage.import.tooLarge"
-msgstr "Die Datei ist größer als 40 MB. Teilen Sie sie auf und importieren Sie die Teile."
+msgstr "Die Datei ist größer als {size} MB. Teilen Sie sie auf und importieren Sie die Teile."
 
 # en: "the file is not UTF-8 or UTF-16 text; save it as UTF-8 (CSV UTF-8) and import again"
 msgid "coreMessage.import.notUnicode"

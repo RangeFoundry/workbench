@@ -200,10 +200,6 @@ const codes: readonly Described[] = [
   /*i18n*/ { id: 'coreMessage.label.bulletDiameter', message: 'Bullet diameter' },
   /*i18n*/ { id: 'coreMessage.label.maxPressure', message: 'Max pressure' },
   /*i18n*/ {
-    id: 'coreMessage.import.tooLarge',
-    message: 'The file is larger than 40 MB. Split it and import the parts.',
-  },
-  /*i18n*/ {
     id: 'coreMessage.import.noText',
     message:
       'The workbook has no cells with text. Open the right file or paste the table into a sheet.',
@@ -449,6 +445,10 @@ const sentences: readonly Described[] = [
   /*i18n*/ {
     id: 'coreMessage.import.unreadable',
     message: 'The workbook cannot be read. Save it again as XLSX or CSV.',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.import.tooLarge',
+    message: 'The file is larger than {size} MB. Split it and import the parts.',
   },
   /*i18n*/ {
     id: 'coreMessage.seating.behindHead',
