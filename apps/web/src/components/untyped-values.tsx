@@ -1,6 +1,4 @@
 import type { I18n } from '@lingui/core'
-import { useLingui } from '@lingui/react'
-import { useTranslation } from '../i18n/language.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { specText } from '../lib/field-spec.ts'
 import { interiorFields } from '../lib/interior-input.ts'
@@ -27,29 +25,3 @@ export function untypedLines(rows: readonly UntypedRow[], system: UnitSystem, i1
 
 export const untypedTitle = (count: number, t: Translator['t']) =>
   t('Values you did not type ({count})', { count })
-
-/** The result's list of the run fields the user did not type, closed until opened; none when every one was typed. */
-export function UntypedValues({
-  rows,
-  system,
-}: {
-  rows: readonly UntypedRow[]
-  system: UnitSystem
-}) {
-  const { t } = useTranslation()
-  const { i18n } = useLingui()
-  const lines = untypedLines(rows, system, i18n)
-  if (lines.length === 0) return null
-  return (
-    <details className="values-details untyped-values screen-only">
-      <summary>{untypedTitle(lines.length, t)}</summary>
-      <ul>
-        {lines.map((l) => (
-          <li key={l.key} data-field={l.key}>
-            {t('{label} {value}: {source}', l)}
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
-}

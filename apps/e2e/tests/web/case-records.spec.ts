@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
-import { openKeeping } from './workbench.ts'
+import { openMore } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -9,7 +9,7 @@ test('without a chosen case the Cartridge card uses the generic brass case and t
   page,
 }) => {
   await gotoHydrated(page, '/workbench?cartridge=308-win')
-  await openKeeping(page)
+  await openMore(page, 'cartridge')
   await expect(page.getByRole('combobox', { name: 'Brass record' })).toHaveAttribute(
     'placeholder',
     'Brass case 308 Win.',

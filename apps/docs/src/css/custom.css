@@ -132,7 +132,7 @@
 
 /* narrower desktop navbars: the title and the section links come first, so the facts go, then
    the name (visually hidden, the link keeps its text) */
-@media (min-width: 997px) and (max-width: 1250px) {
+@media (997px <= width <= 1250px) {
   .repo-widget {
     max-width: 9rem;
   }
@@ -142,7 +142,7 @@
   }
 }
 
-@media (min-width: 997px) and (max-width: 1100px) {
+@media (997px <= width <= 1100px) {
   .repo-widget {
     gap: 0;
   }
@@ -166,4 +166,18 @@ body {
 /* src/components/UiEmbed.tsx: the space below a paragraph */
 .ui-embed {
   margin-bottom: var(--ifm-leading);
+}
+
+/* the Prism theme is dark and Docusaurus writes its colors inline: code prints in the page's text colors */
+@media print {
+  .theme-code-block,
+  .theme-code-block pre {
+    color: var(--ifm-font-color-base) !important;
+    background-color: var(--ifm-code-background) !important;
+  }
+
+  .theme-code-block .token-line,
+  .theme-code-block .token {
+    color: inherit !important;
+  }
 }

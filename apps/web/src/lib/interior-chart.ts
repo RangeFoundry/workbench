@@ -392,10 +392,10 @@ function niceStep(raw: number) {
   return (stepMantissas.find((m) => m * e >= raw * (1 - 1e-9)) ?? 10) * e
 }
 
-/** One interval count (4 to 6) for all, so each grid line is a tick of every axis. */
-export function alignedAxes(maxima: readonly number[]) {
+/** One interval count (4 to 6, or `count`) for all, so each grid line is a tick of every axis. */
+export function alignedAxes(maxima: readonly number[], count?: number) {
   let best: { waste: number; axes: { max: number; interval: number }[] } | undefined
-  for (let n = 4; n <= 6; n++) {
+  for (let n = count ?? 4; n <= (count ?? 6); n++) {
     const axes = maxima.map((m) => {
       const interval = niceStep(Math.max(m, Number.MIN_VALUE) / n)
       return { max: Number((n * interval).toPrecision(12)), interval }
@@ -472,6 +472,7 @@ export function interiorOption({
   z1,
   t,
   compact = false,
+  pressureAxis,
 }: {
   steps: Step[]
   selected: number
@@ -487,6 +488,8 @@ export function interiorOption({
   t: Translator['t']
   /** A phone's chart: one right axis, the units in a row of their own, short reference labels. */
   compact?: boolean
+  /** The pressure axis already drawn for this load: kept while no run is higher than it, so a lower run moves the curve and not the axis. */
+  pressureAxis?: { max: number; interval: number } | undefined
 }) {
   const shown = shownQuantities(show)
   const r = nth(steps, selected).result
@@ -509,14 +512,22 @@ export function interiorOption({
       .map((e) => ({ key: e.key, label: e.label, x: eventX(e) })),
     xMax - xMin,
   )
-  // the pressure axis reaches the limit line
+  // the pressure axis reaches 10 % past the limit line, so a run close above it does not rescale the axis
   const limitTop = lines?.length ? Math.max(...lines.map((l) => l.y)) : 0
   const maxima = shown.map((q) =>
     steps.reduce(
       (a, s) => s.result.points.reduce((b, p) => Math.max(b, chartY(p, q, mass, system)), a),
-      q === 'pressure' ? limitTop : 0,
+      q === 'pressure' ? limitTop * 1.1 : 0,
     ),
   )
+  const kept =
+    pressureAxis && shown[0] === 'pressure' && nth(maxima, 0) <= pressureAxis.max
+      ? pressureAxis
+      : undefined
+  // the kept axis and its interval count, which the other axes take
+  const axes = kept
+    ? alignedAxes(maxima.with(0, kept.max), Math.round(kept.max / kept.interval))
+    : alignedAxes(maxima)
   const curves = curveSeries({
     steps,
     selected,
@@ -538,7 +549,7 @@ export function interiorOption({
     // room above the plot for the row of event labels
     grid: { left, right, top: compact ? plotTops.compact : plotTops.wide, bottom: plotBottom },
     xAxis: xAxisOption(x, [xMin, axisEnd], system, theme),
-    yAxis: yAxisOptions(shown, alignedAxes(maxima), system, theme, compact),
+    yAxis: yAxisOptions(shown, axes, system, theme, compact),
     series: curves,
   }
 }

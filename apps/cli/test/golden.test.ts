@@ -58,6 +58,7 @@ const cases: Record<
   version: { args: ['--version'] },
   verify: { args: ['verify', ...data, '--group-by', 'cartridge'] },
   'verify-table': { args: ['verify', ...data, '--group-by', 'cartridge'], tty: true },
+  'verify-table-powder': { args: ['verify', ...data, '--group-by', 'powder'], tty: true },
   compare: { args: ['compare', ...data, '--baseline', 'm3', '--candidate', worse] },
   'compare-table': {
     args: ['compare', ...data, '--baseline', 'm3', '--candidate', worse],

@@ -536,6 +536,13 @@ export function fromFile(data: UserPowder, name: string, system: UnitSystem): De
   }
 }
 
+/** The record data of catalogue powder `p`: `fromFile` reads only the fields a draft holds. */
+export const catalogueData = (p: Powder): UserPowder => ({
+  origin: 'user',
+  ...(p.provenance?.kind && { provenanceKind: p.provenance.kind }),
+  draft: { ...p, composition: p.composition ?? [] },
+})
+
 /** A reason the draft is no powder: the field it belongs to, else it is about the record as a whole. */
 export interface Problem {
   key?: string | undefined

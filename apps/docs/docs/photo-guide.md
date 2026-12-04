@@ -8,7 +8,7 @@ description: Six rules for a target photo that hole detection can read, each wit
 
 Six rules for the photo you add to a sheet on the Shot groups page, so that hole detection finds the target and its holes with few corrections.
 
-The in-app quality check never says that a photo is good or that a detection is right, so look over the proposed holes before you accept them. Its measures and limits: [Hole detection](models/hole-detection.md#photo-quality).
+The in-app quality check never says that a photo is good or that a detection is right, so look over the shots it finds and tap an amber hole that is not a shot. Its measures and limits: [Hole detection](models/hole-detection.md#photo-quality).
 
 ## 1. Nothing on the face
 
@@ -22,7 +22,7 @@ In-app note: none. The check cannot see writing, drawings or anything covering t
 
 ![Good: one whole target with paper around it. Bad: the target cut off by the left edge of the photo, with a second target beside it.](photo-guide/one-target.svg)
 
-Frame one target with a strip of paper around it, and cover or fold away a neighboring target. A photo with several possible targets goes on in the guided steps instead of detecting at once.
+Frame one target with a strip of paper around it, and cover or fold away a neighboring target. On a photo with several possible targets the app guesses one and marks the Target chip as guessed, to be checked there.
 
 In-app note: "The black area of the target is cut off by the edge of the photo." It is shown only while no target is selected or recognized, since a photo may show only the center of a known target. The check does not see a second target in the frame.
 

@@ -15,7 +15,7 @@
     "opset": 17
   },
   "input": { "holePx": 16, "channels": "rgb", "range": [0, 1], "sizeMultiple": 16 },
-  "output": { "stride": 2, "channels": 1, "threshold": 0.45, "sure": 0.9 },
+  "output": { "stride": 2, "channels": 1, "threshold": 0.45, "sure": 0.6 },
   "license": {
     "model": "CC-BY-SA-4.0",
     "training": {

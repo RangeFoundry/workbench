@@ -20,11 +20,13 @@ import type {
 } from '../lib/seating-ladder.ts'
 import { formatQuantity, type UnitSystem, withUnit } from '../lib/units.ts'
 import type { CapacityRule } from '../lib/volume-tolerance.ts'
+import { type WarningField, warningField } from '../lib/warning-field.ts'
 import { sayLingui } from '../lib/wording.ts'
 import {
   bandLine,
   bulletLeadTime,
   percentOfPressureLimit,
+  type ShownWarning,
   shownWarnings,
   solidFillWarning,
   stepLabel,
@@ -227,8 +229,8 @@ export function derived(ok: Shown, t: Translator['t']) {
   const { charge, chamber, propellant } = ok.load
   const ratio = loadRatio(charge, ok.bulkDensity, chamber.volume)
   const fill = solidFillWarning(charge, propellant.density, ok.bulkDensity, chamber.volume, t)
-  /** The warnings the page adds to the API's, with their short names. */
-  const own = [
+  /** The warnings the page adds to the API's, each with its one sentence. */
+  const own: ShownWarning[] = [
     ...(ok.resistanceMissing
       ? [
           {
@@ -239,7 +241,12 @@ export function derived(ok: Shown, t: Translator['t']) {
                 missing: ok.resistanceMissing.missing.map((m) => t(gapWords[m])).join(', '),
               },
             ),
-            name: t('bore resistance not applied'),
+            line: t('The bore resistance of {name} is not applied.', {
+              name: ok.resistanceMissing.powder,
+            }),
+            code: ok.resistanceMissing.missing.includes('bulletLength')
+              ? 'bulletLengthMissing'
+              : 'resistanceNotApplied',
           },
         ]
       : []),
@@ -250,7 +257,8 @@ export function derived(ok: Shown, t: Translator['t']) {
             text: t(
               'A plain-base cast bullet harder than the peak pressure can upset (rule of thumb): gas may leak past its base. The model has no such leak.',
             ),
-            name: t('possible gas leakage'),
+            line: t('Gas may leak past the base of the cast bullet.'),
+            code: 'castLeak',
           },
         ]
       : []),
@@ -269,7 +277,7 @@ export function derived(ok: Shown, t: Translator['t']) {
 export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t']) =>
   [...derived(ok, t).warnings, ...(ok.unlisted ? [ok.unlisted] : [])].join('\n')
 
-/** The warnings of the shown step as the page shows them: in its pressure unit, with short names. */
+/** The warnings of the shown step as the page shows them: in its pressure unit, each with its one sentence. */
 export function warningLines(
   ok: Extract<Outcome, { kind: 'ok' }>,
   system: UnitSystem,
@@ -292,8 +300,13 @@ export const unlistedCartridge = (
 export const noteKinds = ['warning', 'message', 'note'] as const
 export type NoteKind = (typeof noteKinds)[number]
 
-/** One entry of the result's notes: its line, and the full reason with what clears it where the line is short. */
-export type ResultNote = { kind: NoteKind; line: string; text?: string | undefined }
+/** One entry of the result's notes: its sentence, the full reason with what clears it where the sentence is short, and the input it concerns. */
+export type ResultNote = {
+  kind: NoteKind
+  line: string
+  text?: string | undefined
+  field?: WarningField | undefined
+}
 
 /** The note of a run with a seated jump and no engraving ramp to start at it. */
 const noRampNote = msg('The seated jump has no effect without an engraving ramp.')
@@ -341,7 +354,7 @@ function temperatureMessage(
 /** Warnings first, then messages, then notes, each in the order of its source. */
 export function resultNotes(
   ok: Extract<Outcome, { kind: 'ok' }>,
-  warnings: { text: string; name?: string | undefined }[],
+  warnings: readonly Partial<ShownWarning>[],
   system: UnitSystem,
   t: Translator['t'],
   i18n: I18n = linguiOf('en'),
@@ -366,8 +379,9 @@ export function resultNotes(
   const notes: ResultNote[] = [
     ...warnings.map((w) => ({
       kind: 'warning' as const,
-      line: w.name ?? w.text,
-      text: w.name ? w.text : undefined,
+      line: w.line ?? w.text ?? '',
+      text: w.line ? w.text : undefined,
+      field: warningField(w.code),
     })),
     ...(ok.unlisted
       ? [
@@ -385,13 +399,21 @@ export function resultNotes(
     ...temperatureMessage(ok, system, t),
     ...(ok.volumeMeasured
       ? []
-      : [{ kind: 'message' as const, line: t(volumeNote.title), text: t(volumeNote.text) }]),
+      : [
+          {
+            kind: 'message' as const,
+            line: t(volumeNote.title),
+            text: t(volumeNote.text),
+            field: warningField('volumeNotMeasured'),
+          },
+        ]),
     ...(ratio === undefined
       ? [
           {
             kind: 'message' as const,
             line: `${t('Case fill')}: ${loadRatioText(ok, ratio, t)}`,
             text: t(fillActions[fill]),
+            field: warningField(fill === 'volume' ? 'caseFillVolume' : undefined),
           },
         ]
       : []),

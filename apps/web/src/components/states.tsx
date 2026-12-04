@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react'
 import { Alert, Button, EmptyState, Skeleton, Stack, Text } from '@mantine/core'
 import { FunnelX, Info, OctagonExclamationPoint, TriangleExclamationPoint } from 'lucide-react'
-import { type ReactNode, useLayoutEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/states.json' with { type: 'json' }
@@ -206,28 +206,7 @@ export function Message({
   )
 }
 
-/** Focusable only then, so a keyboard user reaches the rest of its list and finds no empty tab stop; `ref` as a callback also follows an area that mounts later, as a popover's. */
-export function useScrolls() {
-  const [el, ref] = useState<HTMLElement | null>(null)
-  const [scrolls, setScrolls] = useState(false)
-  useLayoutEffect(() => {
-    if (!el) return
-    const measure = () => setScrolls(el.scrollHeight > el.clientHeight)
-    measure()
-    // its box (a narrower window wraps the text) and its content
-    const resize = new ResizeObserver(measure)
-    const mutation = new MutationObserver(measure)
-    resize.observe(el)
-    mutation.observe(el, { childList: true, subtree: true, characterData: true })
-    return () => {
-      resize.disconnect()
-      mutation.disconnect()
-    }
-  }, [el])
-  return { ref, scrolls }
-}
-
-/** A box of fixed height whose list scrolls and takes focus once it has more than its box shows; it stays mounted as a polite live region, so a new message is announced and nothing below moves. */
+/** As high as one message at least and as its messages at most, so the common case moves nothing below and no message hides in a box that scrolls; it stays mounted as a polite live region, so a new message is announced. */
 export function MessageSlot({
   label,
   messages,
@@ -235,16 +214,12 @@ export function MessageSlot({
   label: string
   messages: readonly MessageEntry[]
 }) {
-  const { ref, scrolls } = useScrolls()
   return (
     <fieldset
-      ref={ref}
       className="message-slot"
       aria-label={label}
       // the polite region of every message that appears, an error included
       aria-live="polite"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a region that scrolls takes focus, so the keyboard can scroll it
-      tabIndex={scrolls ? 0 : undefined}
       data-count={messages.length}
     >
       {messages.map((m, k) => (

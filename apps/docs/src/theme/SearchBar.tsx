@@ -35,7 +35,7 @@ export default function SearchBar(): ReactNode {
         mergeIndex: [{ bundlePath: `${base}pagefind-library/`, indexWeight: 0.1 }],
       })
     // phone width (the navbar's breakpoint): the icon only, so the site title fits
-    const compact = matchMedia('(max-width: 996px)').matches ? ' compact hide-shortcut' : ''
+    const compact = matchMedia('(width <= 996px)').matches ? ' compact hide-shortcut' : ''
     if (box.current)
       box.current.innerHTML = `<pagefind-modal-trigger${compact}></pagefind-modal-trigger>${modal}`
   }, [])

@@ -30,4 +30,6 @@ After the first visit the app opens without a network, once that visit has insta
 
 - `tools/test/browser-builtins.test.ts` (part of `pnpm test`) searches the browser code (`apps/web/src` and the sources of units, locale-format, design-tokens, ui, statistics, ballistics, shot-groups, drawing, schema, api, importers, catalog, use-cases and target-recognition) for built-ins one of these browsers lacks, from the MDN compatibility data, such as `URL.canParse`, `AbortSignal.any`, `Object.groupBy` or `Promise.withResolvers`. The test lists every name it checks. A use fails the test: replace it, as `anySignal` of `apps/web/src/lib/any-signal.ts` replaces `AbortSignal.any`.
 - The Set methods `union`, `intersection` and `difference` are not checked, as zod's `z.union` has the same name.
+- `apps/docs/scripts/media-range.test.mts` (part of `pnpm test`) fails a width or height query in the `min-`/`max-` form, such as `(max-width: 996px)`, in the tracked CSS and TypeScript files: write `(width <= 996px)`.
 - The e2e smoke spec runs in Chromium, and in Firefox and WebKit with `ALL_ENGINES` set.
+- The print checks (the e2e specs that emulate print media) run in Chromium only, so the print layout in Firefox and Safari is not tested.

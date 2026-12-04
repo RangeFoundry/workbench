@@ -43,13 +43,9 @@ msgstr "{address} wurde auf diesem Gerät noch nie geöffnet und ist daher nicht
 msgid "dataSources.counts"
 msgstr "{bullets, plural, one {# Geschoss} other {# Geschosse}}, {powders, plural, one {# Treibladungspulver} other {# Treibladungspulver}}, {makers, plural, one {# Hersteller} other {# Hersteller}}"
 
-# en: "{count, decimal} proposed, {maybe, decimal} maybe"
-msgid "holeDetection.proposedMaybe"
-msgstr "{count, decimal} vorgeschlagen, {maybe, decimal} vielleicht"
-
-# en: "{count, decimal} proposed, {maybe, decimal} maybe: accept them to add shots."
-msgid "holeDetection.proposedMaybeAcceptThem"
-msgstr "{count, decimal} vorgeschlagen, {maybe, decimal} vielleicht: übernehmen Sie sie, um Schüsse hinzuzufügen."
+# en: "{count, decimal} to check"
+msgid "holeDetection.toCheck"
+msgstr "{count, decimal} zu prüfen"
 
 # en: "{count, plural, one {{name}: # ring, {size, decimal} mm across} other {{name}: # rings, {size, decimal} mm across}}"
 msgid "targetDesigner.drawingLabel"
@@ -227,9 +223,9 @@ msgstr "{count, plural, one {# Schuss abgegeben} other {# Schuss abgegeben}}"
 msgid "logSummary.roundCount"
 msgstr "{count, plural, one {# Schuss abgegeben} other {# Schuss abgegeben}}"
 
-# en: "{count, plural, one {# shot added.} other {# shots added.}}"
-msgid "holeDetection.shotsAdded"
-msgstr "{count, plural, one {# Schuss hinzugefügt.} other {# Schüsse hinzugefügt.}}"
+# en: "{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole."
+msgid "holeDetection.shotsFoundUnsure"
+msgstr "{count, plural, one {# Schuss gefunden} other {# Schüsse gefunden}}, {unsure, decimal} unsicher (gelb). Tippen Sie ein gelbes Schussloch an, um es zu entfernen, oder tippen Sie auf das Foto, um ein übersehenes Schussloch hinzuzufügen."
 
 # en: "{count, plural, one {# shot} other {# shots}}"
 msgid "sessionSummary.shotCount"
@@ -250,6 +246,10 @@ msgstr "{count, plural, one {# Scheibe} other {# Scheiben}}"
 # en: "{count, plural, one {# training row} other {# training rows}}"
 msgid "powders.trainingRows"
 msgstr "{count, plural, one {# Trainingszeile} other {# Trainingszeilen}}"
+
+# en: "{count, plural, one {# unsure hole is amber on the photo.} other {# unsure holes are amber on the photo.}} Tap one to remove it, tap it again to count it."
+msgid "holeDetection.unsureHolesAmber"
+msgstr "{count, plural, one {# unsicheres Schussloch ist auf dem Foto gelb.} other {# unsichere Schusslöcher sind auf dem Foto gelb.}} Tippen Sie eines an, um es zu entfernen, und noch einmal, um es wieder zu zählen."
 
 # en: "{count, plural, one {Add # round of this event to the round count of {name}?} other {Add # rounds of this event to the round count of {name}?}}"
 msgid "events.addRounds"
@@ -298,6 +298,10 @@ msgstr "{count} ausgewählt"
 # en: "{count} selected (max {max})"
 msgid "comparePicks.selectedMax"
 msgstr "{count} ausgewählt (höchstens {max})"
+
+# en: "{diameter} hole"
+msgid "holeDetection.holeOfSize"
+msgstr "Schussloch {diameter}"
 
 # en: "{face} ({outer}): {event}, {distance}"
 msgid "holeDetection.faceChoice"
@@ -467,10 +471,6 @@ msgstr "{label}: vom Datensatz des Treibladungspulvers nicht angenommen."
 msgid "powderDesigner.casDigits"
 msgstr "{label}: Schreiben Sie die CAS-Nummer aus Ziffern und Bindestrichen, etwa 9004-70-0."
 
-# en: "{label}. Double-click or Enter accepts it, drag or arrow keys move it, Delete removes it."
-msgid "holeDetection.doubleClickEnterAccepts"
-msgstr "{label}. Doppelklick oder Eingabetaste übernimmt ihn, Ziehen oder Pfeiltasten verschieben ihn, Entf löscht ihn."
-
 # en: "{level, decimal} % interval {lower} to {upper} {unit} ({df, decimal} degrees of freedom)"
 msgid "targetEditor.intervalDegreesFreedom"
 msgstr "{level, decimal} %-Intervall {lower} bis {upper} {unit} ({df, decimal} Freiheitsgrade)"
@@ -579,6 +579,14 @@ msgstr "{name}: {value}"
 msgid "userData.notInBrowser"
 msgstr "{name}: {field} {target} ist nicht in diesem Browser"
 
+# en: "{name}. It counts as a shot: tap it or press Enter to remove it."
+msgid "holeDetection.unsureCountsTap"
+msgstr "{name}. Es zählt als Schuss: Tippen Sie es an oder drücken Sie die Eingabetaste, um es zu entfernen."
+
+# en: "{name}. Removed: tap it or press Enter to count it again."
+msgid "holeDetection.unsureRemovedTap"
+msgstr "{name}. Entfernt: Tippen Sie es an oder drücken Sie die Eingabetaste, um es wieder zu zählen."
+
 # en: "{offset} standard uncertainties from the fit"
 msgid "powderTune.offsetFromFit"
 msgstr "{offset} Standardunsicherheiten von der Anpassung"
@@ -590,10 +598,6 @@ msgstr "{order} von {total}"
 # en: "{part}: {message}"
 msgid "targetDesigner.partMessage"
 msgstr "{part}: {message}"
-
-# en: "{pct, decimal} %"
-msgid "holeDetection.percent"
-msgstr "{pct, decimal} %"
 
 # en: "{points} points, hit factor {hf}"
 msgid "events.stageScore"
@@ -752,10 +756,6 @@ msgid "targetEditor.drawnTargetPlaceShots2"
 msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und klicken Sie dann dorthin, wo jeder Schuss getroffen hat. Oder fügen Sie ein Foto der Zielscheibe hinzu."
 
 # en: "A group holds at most 1000 shots."
-msgid "holeDetection.groupHoldsMost1000"
-msgstr "Ein Schussbild enthält höchstens 1000 Schüsse."
-
-# en: "A group holds at most 1000 shots."
 msgid "targetEditor.groupHoldsMost1000"
 msgstr "Ein Schussbild enthält höchstens 1000 Schüsse."
 
@@ -854,14 +854,6 @@ msgstr "Absoluter Stationsdruck, nicht auf Meereshöhe umgerechnet."
 # en: "Absolute, not reduced to sea level."
 msgid "trajectoryInput.pressureHelp"
 msgstr "Absolut, nicht auf Meereshöhe umgerechnet."
-
-# en: "Accept maybes ({count, decimal})"
-msgid "holeDetection.acceptMaybes"
-msgstr "Vielleicht-Vorschläge übernehmen ({count, decimal})"
-
-# en: "Accept sure ({count, decimal})"
-msgid "holeDetection.acceptSure"
-msgstr "Sichere übernehmen ({count, decimal})"
 
 # en: "Action"
 msgid "shortcuts.action"
@@ -1083,6 +1075,10 @@ msgstr "Höhenlage"
 msgid "values.aluminum"
 msgstr "Aluminium"
 
+# en: "Amber marks cleared: the shots stay as they are."
+msgid "holeDetection.amberMarksCleared"
+msgstr "Gelbe Markierungen entfernt: Die Schüsse bleiben, wie sie sind."
+
 # en: "Ambiguous: write {decimal, decimal} for a decimal or {grouped, decimal} for a whole number."
 msgid "ambiguousNumber.message"
 msgstr "Mehrdeutig: Schreiben Sie {decimal, decimal} für eine Dezimalzahl oder {grouped, decimal} für eine ganze Zahl."
@@ -1198,10 +1194,6 @@ msgstr "Beim Maßstab des Lineals weicht die Gesamtlänge auf dem Foto um {perce
 # en: "Axis direction, degrees from the photograph's x axis"
 msgid "bulletPhoto.axisDirection"
 msgstr "Achsrichtung, Grad zur x-Achse des Fotos"
-
-# en: "Back"
-msgid "holeDetection.back"
-msgstr "Zurück"
 
 # en: "Back to the fit"
 msgid "powderTune.backToFit"
@@ -2179,26 +2171,6 @@ msgstr "Patronenlager, {unit}"
 msgid "cartridgeRecord.sideNotes.chamber"
 msgstr "Patronenlager: {notes}"
 
-# en: "change"
-msgid "holeDetection.change"
-msgstr "ändern"
-
-# en: "Change the hole size"
-msgid "holeDetection.changeHoleSize"
-msgstr "Schusslochgröße ändern"
-
-# en: "Change the holes"
-msgid "holeDetection.changeHoles"
-msgstr "Schusslöcher ändern"
-
-# en: "Change the scale"
-msgid "holeDetection.changeScale"
-msgstr "Maßstab ändern"
-
-# en: "Change the target"
-msgid "holeDetection.changeTarget"
-msgstr "Zielscheibe ändern"
-
 # en: "Changed from the record value {value}."
 msgid "powderRecord.changedFromRecord"
 msgstr "Gegenüber dem Wert des Datensatzes geändert: {value}."
@@ -2266,6 +2238,10 @@ msgstr "Prüfen Sie den Wettkampf: ein Wert liegt außerhalb seines Bereichs."
 # en: "Check the unit. {help}"
 msgid "designerField.checkUnit"
 msgstr "Prüfen Sie die Einheit. {help}"
+
+# en: "Checked: clear the amber marks"
+msgid "holeDetection.clearAmberMarks"
+msgstr "Geprüft: gelbe Markierungen entfernen"
 
 # en: "Choose"
 msgid "holeDetection.choose"
@@ -2336,10 +2312,6 @@ msgid "comparePicks.clear"
 msgstr "Leeren"
 
 # en: "Clear"
-msgid "holeDetection.clear"
-msgstr "Leeren"
-
-# en: "Clear"
 msgid "targetEditor.clear"
 msgstr "Leeren"
 
@@ -2350,14 +2322,6 @@ msgstr "Alle zurücksetzen"
 # en: "Clear filters"
 msgid "states.clearFilters"
 msgstr "Filter zurücksetzen"
-
-# en: "Clear proposals"
-msgid "holeDetection.clearProposals"
-msgstr "Vorschläge leeren"
-
-# en: "Clear proposals and areas to place by hand"
-msgid "holeDetection.clearProposalsAreasPlace"
-msgstr "Vorschläge und von Hand zu platzierende Bereiche leeren"
 
 # en: "Clear search"
 msgid "directoryTable.clearSearch"
@@ -3019,29 +2983,21 @@ msgstr "Abgeleitet: {value}"
 msgid "cartridgeDesigner.designFrom"
 msgstr "Entwurf aus {name}"
 
-# en: "Detect"
-msgid "holeDetection.detect"
-msgstr "Erkennen"
-
-# en: "Detect anyway"
-msgid "holeDetection.detectAnyway"
-msgstr "Trotzdem erkennen"
+# en: "Detect again"
+msgid "holeDetection.detectAgain"
+msgstr "Erneut erkennen"
 
 # en: "Detect holes"
 msgid "holeDetection.detectHoles"
 msgstr "Schusslöcher erkennen"
 
+# en: "detected"
+msgid "holeDetection.detected"
+msgstr "erkannt"
+
 # en: "Detection cancelled."
 msgid "holeDetection.detectionCancelled"
 msgstr "Erkennung abgebrochen."
-
-# en: "Detection steps"
-msgid "holeDetection.detectionSteps"
-msgstr "Erkennungsschritte"
-
-# en: "Detection waits. Detect anyway runs it on this photo; check every proposed hole."
-msgid "holeDetection.detectionWaitsDetectAnyway"
-msgstr "Die Erkennung wartet. „Trotzdem erkennen“ führt sie für dieses Foto aus; prüfen Sie jedes vorgeschlagene Schussloch."
 
 # en: "Device: {device}"
 msgid "sessionSummary.device"
@@ -3106,6 +3062,10 @@ msgstr "Durchmesser, Messschieber (optional)"
 # en: "difference to the first bullet"
 msgid "bulletCompare.difference"
 msgstr "Unterschied zum ersten Geschoss"
+
+# en: "discipline"
+msgid "holeDetection.discipline"
+msgstr "Disziplin"
 
 # en: "Discipline"
 msgid "disciplineRecord.data"
@@ -3197,6 +3157,10 @@ msgstr "Entfernung"
 
 # en: "Distance"
 msgid "federationRecord.column.distance"
+msgstr "Entfernung"
+
+# en: "Distance"
+msgid "holeDetection.distance"
 msgstr "Entfernung"
 
 # en: "Distance"
@@ -3503,14 +3467,6 @@ msgstr "Geben Sie mindestens R1, R, P1, L3 und H2 der Patrone oder des Patronenl
 msgid "log.enterDate"
 msgstr "Geben Sie das Datum ein."
 
-# en: "Enter the hole size first (step 3)."
-msgid "holeDetection.enterHoleSizeFirst"
-msgstr "Geben Sie zuerst die Schusslochgröße ein (Schritt 3)."
-
-# en: "Enter the hole size: the holes are found next."
-msgid "holeDetection.enterHoleSizeHoles"
-msgstr "Geben Sie die Schusslochgröße ein: Danach werden die Schusslöcher gesucht."
-
 # en: "Enter the known size first."
 msgid "targetEditor.enterKnownSizeFirst"
 msgstr "Geben Sie zuerst die bekannte Größe ein."
@@ -3632,9 +3588,9 @@ msgstr "Wettbewerbe der Scheibe"
 msgid "faceRecord.eventsTable"
 msgstr "Tabelle der Wettbewerbe"
 
-# en: "Example"
-msgid "holeDetection.example"
-msgstr "Beispiel"
+# en: "Every hole found counts as a shot. Tap the photo to add a missed hole; select a shot and press Delete to remove it."
+msgid "holeDetection.holesCountAsShots"
+msgstr "Jedes gefundene Schussloch zählt als Schuss. Tippen Sie auf das Foto, um ein übersehenes Schussloch hinzuzufügen; wählen Sie einen Schuss und drücken Sie Entf, um ihn zu entfernen."
 
 # en: "Excl."
 msgid "targetEditor.excl"
@@ -3664,13 +3620,9 @@ msgstr "Ausgeschlossen: nicht in der Statistik, aber weiterhin angezeigt und gez
 msgid "targetEditor.expand"
 msgstr "Vergrößern"
 
-# en: "Expected hole diameter; a typed size overrides the bullet and the marker. Detection runs once it is entered."
-msgid "holeDetection.holeSizeTypedHelp"
-msgstr "Erwarteter Schusslochdurchmesser; eine eingegebene Größe geht dem Geschoss und der Markierung vor. Die Erkennung läuft, sobald sie eingegeben ist."
-
-# en: "Expected hole diameter; an example hole sets it to its measured size. Empty: the median of 3 or more accepted single holes, else the bullet diameter, else the marker."
+# en: "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
 msgid "holeDetection.holeSizeHelp"
-msgstr "Erwarteter Schusslochdurchmesser; ein Beispiel-Schussloch setzt ihn auf seine gemessene Größe. Leer: der Median von 3 oder mehr übernommenen einzelnen Schusslöchern, sonst der Geschossdurchmesser, sonst die Markierung."
+msgstr "Erwarteter Schusslochdurchmesser; ein Beispiel-Schussloch setzt ihn auf seine gemessene Größe. Leer: die eine Größe der Kaliberklassen der Zielscheibe, sonst der Median von 3 oder mehr gemessenen einzelnen Schusslöchern, sonst der Geschossdurchmesser, sonst die Markierung, sonst die zuletzt in diesem Browser gewählte Größe, sonst eine Schätzung."
 
 # en: "exponent {exponent, decimal}"
 msgid "burnRate.exponentDetail"
@@ -3844,9 +3796,9 @@ msgstr "Scheibe suchen"
 msgid "bulletPhoto.findAxisAgain"
 msgstr "Achse neu finden"
 
-# en: "Find the holes like the example hole."
-msgid "holeDetection.findHolesLikeExample"
-msgstr "Die Schusslöcher wie das Beispiel-Schussloch finden."
+# en: "Find the holes again: the shots found before are replaced, the ones placed by hand stay."
+msgid "holeDetection.detectAgainReplaces"
+msgstr "Die Schusslöcher erneut suchen: Die zuvor gefundenen Schüsse werden ersetzt, die von Hand gesetzten bleiben."
 
 # en: "Find the holes on the target or in the region; the photo stays in this browser."
 msgid "holeDetection.findHolesTargetRegion"
@@ -4316,6 +4268,10 @@ msgstr "Schussbilder bei zwei oder mehr Stufen der Ladeleiter ergeben ein Diagra
 msgid "targetEditor.groupsPerLadderStep"
 msgstr "Schussbilder je Stufe der Ladeleiter"
 
+# en: "guessed"
+msgid "holeDetection.guessed"
+msgstr "geschätzt"
+
 # en: "Gun weight"
 msgid "workbenchInputs.firearmMass"
 msgstr "Waffengewicht"
@@ -4439,10 +4395,6 @@ msgstr "Lochrand, nach außen gemessen"
 # en: "Hole size"
 msgid "holeDetection.holeSize"
 msgstr "Schusslochgröße"
-
-# en: "Holes"
-msgid "holeDetection.holes"
-msgstr "Schusslöcher"
 
 # en: "hollow cone"
 msgid "bulletDesigner.hollowCone"
@@ -4840,6 +4792,10 @@ msgstr "Größte Entfernung"
 msgid "firearms.column.lastSession"
 msgstr "Letzte Sitzung"
 
+# en: "last used"
+msgid "holeDetection.lastUsed"
+msgstr "zuletzt verwendet"
+
 # en: "Lateral offset"
 msgid "firearmFields.lateralOffset"
 msgstr "Seitlicher Versatz"
@@ -5011,10 +4967,6 @@ msgstr "Laborierung"
 # en: "Load"
 msgid "log.load"
 msgstr "Laborierung"
-
-# en: "Load a photo first."
-msgid "holeDetection.loadPhotoFirst"
-msgstr "Laden Sie zuerst ein Foto."
 
 # en: "Load example"
 msgid "sessionSummary.loadExample"
@@ -5436,14 +5388,6 @@ msgstr "Maximaler mittlerer Druck"
 msgid "cartridges.column.pmaxHelp"
 msgstr "Größter mittlerer Druck laut CIP-Datenblatt, höchste Variante, nach dem Verfahren des Datenblatts."
 
-# en: "maybe"
-msgid "holeDetection.maybe"
-msgstr "vielleicht"
-
-# en: "maybe {pct, decimal} %"
-msgid "holeDetection.maybePercent"
-msgstr "vielleicht {pct, decimal} %"
-
 # en: "Mean"
 msgid "sessionSummary.mean"
 msgstr "Mittelwert"
@@ -5648,10 +5592,6 @@ msgstr "Monat"
 msgid "trajectoryInput.tooManyRows"
 msgstr "Mehr als {max} Zeilen; wählen Sie einen größeren Entfernungsschritt."
 
-# en: "More than one target fits these rings: choose one in Target."
-msgid "holeDetection.moreThanOneTarget"
-msgstr "Mehr als eine Scheibe passt zu diesen Ringen: Wählen Sie die Zielscheibe unter Scheibe."
-
 # en: "Mounted on"
 msgid "firearmFields.mounted"
 msgstr "Montiert am"
@@ -5695,6 +5635,10 @@ msgstr "Vorderlader"
 # en: "Muzzle to target; the angles use it."
 msgid "targetEditor.distanceHelp"
 msgstr "Von der Mündung bis zur Zielscheibe; die Winkel verwenden sie."
+
+# en: "Muzzle to target. The angles (MOA, mrad) use it; the shots stay where they are."
+msgid "holeDetection.distanceHelp"
+msgstr "Von der Mündung bis zur Zielscheibe. Die Winkel (MOA, mrad) verwenden sie; die Schüsse bleiben, wo sie sind."
 
 # en: "Muzzle velocity"
 msgid "chargeTarget.muzzleVelocity"
@@ -5936,10 +5880,6 @@ msgstr "Neue Version"
 msgid "settingsSections.workbenchNote"
 msgstr "Neue Laborierungen der Werkbank beginnen mit diesen Werten; eine geöffnete Laborierung behält ihre eigenen."
 
-# en: "Next"
-msgid "holeDetection.next"
-msgstr "Weiter"
-
 # en: "Nickel plated brass"
 msgid "values.nickelPlatedBrass"
 msgstr "Vernickelte Messinghülse"
@@ -6128,14 +6068,6 @@ msgstr "Kein Schussbild"
 msgid "holeDetection.noHolesFromThere"
 msgstr "Von dort aus wurden keine Schusslöcher gefunden: Klicken Sie in die Mitte eines Schusslochs ohne Aufdruck."
 
-# en: "No holes found: pick one example hole (step 3)."
-msgid "holeDetection.noHolesPickOne"
-msgstr "Keine Schusslöcher gefunden: Wählen Sie ein Beispiel-Schussloch (Schritt 3)."
-
-# en: "No holes proposed in the region."
-msgid "holeDetection.noHolesProposed"
-msgstr "Im Bereich wurden keine Schusslöcher vorgeschlagen."
-
 # en: "no limit"
 msgid "powderCompare.noLimit"
 msgstr "kein Grenzwert"
@@ -6151,6 +6083,10 @@ msgstr "Keine Seite angegeben"
 # en: "No photograph is loaded."
 msgid "bulletPhoto.noPhoto"
 msgstr "Es ist kein Foto geladen."
+
+# en: "No powder found"
+msgid "powderDesigner.noPowderFound"
+msgstr "Kein Treibladungspulver gefunden"
 
 # en: "No powder in the overlay."
 msgid "burnRateCompare.empty"
@@ -6196,9 +6132,17 @@ msgstr "Keine gespeicherte Laborierung verwendet dieses Treibladungspulver."
 msgid "bulletPhoto.noScale"
 msgstr "Noch kein Maßstab."
 
-# en: "No target fits the rings found (dashed): choose a target, type the black diameter or set the scale."
-msgid "holeDetection.noTargetFitsRings"
-msgstr "Keine Scheibe passt zu den gefundenen Ringen (gestrichelt): Wählen Sie eine Scheibe, geben Sie den Spiegeldurchmesser ein oder stellen Sie den Maßstab ein."
+# en: "No target face found"
+msgid "targetDesigner.noFaceFound"
+msgstr "Keine Scheibe gefunden"
+
+# en: "No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale."
+msgid "holeDetection.noTargetPaperScale"
+msgstr "Keine Zielscheibe gefunden: Der Maßstab ist aus dem Papier geschätzt, als A4 angenommen. Wählen Sie eine Zielscheibe oder kalibrieren Sie für einen genauen Maßstab."
+
+# en: "No target found: the scale stays as calibrated."
+msgid "holeDetection.noTargetKeepScale"
+msgstr "Keine Zielscheibe gefunden: Der Maßstab bleibt wie kalibriert."
 
 # en: "No target mapping names this discipline."
 msgid "disciplineRecord.noTargets"
@@ -7336,18 +7280,6 @@ msgstr "Eigenschaften"
 msgid "primerRecord.data"
 msgstr "Eigenschaften"
 
-# en: "Proposal {n, decimal}, confidence {pct, decimal} %"
-msgid "holeDetection.proposalConfidence"
-msgstr "Vorschlag {n, decimal}, Konfidenz {pct, decimal} %"
-
-# en: "Proposal {n, decimal}, confidence {pct, decimal} %, one of {count, decimal} in a cluster"
-msgid "holeDetection.proposalConfidenceOneCluster"
-msgstr "Vorschlag {n, decimal}, Konfidenz {pct, decimal} %, einer von {count, decimal} in einer Häufung"
-
-# en: "Proposals are dashed; none counts until accepted. On the photo, double-click or Enter accepts one, drag or arrow keys move it, Delete removes it."
-msgid "holeDetection.proposalsDashedNoneCounts"
-msgstr "Vorschläge sind gestrichelt; keiner zählt, bis er übernommen wird. Auf dem Foto übernimmt Doppelklick oder Eingabetaste einen, Ziehen oder Pfeiltasten verschieben ihn, Entf löscht ihn."
-
 # en: "Provenance"
 msgid "powderDesigner.provenance"
 msgstr "Herkunft"
@@ -7792,10 +7724,6 @@ msgstr "Abgerufen"
 msgid "states.retry"
 msgstr "Erneut versuchen"
 
-# en: "Review"
-msgid "holeDetection.review"
-msgstr "Prüfen"
-
 # en: "Revised"
 msgid "cartridgeRecord.revised"
 msgstr "Überarbeitet"
@@ -7943,10 +7871,6 @@ msgstr "Ringe"
 # en: "Rings, outer to inner"
 msgid "targetDesigner.ringsOuterToInner"
 msgstr "Ringe, von außen nach innen"
-
-# en: "Rotate"
-msgid "holeDetection.rotate"
-msgstr "Drehen"
 
 # en: "Round count"
 msgid "firearmFields.roundCount"
@@ -8135,6 +8059,10 @@ msgstr "Maßstab aus dem eingegebenen Durchmesser, ohne Lineal: Die Längen setz
 # en: "Scale from the overall length entered, no ruler: widths assume a square side view of the bullet drawn to scale. A bullet turned 10 degrees towards the camera reads 1.5 % too wide; a maker's product image may not be to scale."
 msgid "bulletPhoto.basis.length"
 msgstr "Maßstab aus der eingegebenen Gesamtlänge, ohne Lineal: Die Breiten setzen eine rechtwinklige, maßstabsgetreue Seitenansicht des Geschosses voraus. Ein um 10 Grad zur Kamera gedrehtes Geschoss ergibt um 1,5 % zu große Breiten; ein Produktbild des Herstellers ist womöglich nicht maßstabsgetreu."
+
+# en: "scale from the paper (A4)"
+msgid "holeDetection.scaleFromPaper"
+msgstr "Maßstab aus dem Papier (A4)"
 
 # en: "Score"
 msgid "targetEditor.score"
@@ -8332,9 +8260,9 @@ msgstr "Auf dem Foto setzen"
 msgid "recordFields.startPressureNote"
 msgstr "Je Zeile der Ladetabelle durch die Lauflänge und den Geschossaufbau festgelegt."
 
-# en: "Set the scale first (step 2)."
+# en: "Set the scale first: choose a target or calibrate."
 msgid "holeDetection.setScaleFirstStep"
-msgstr "Stellen Sie zuerst den Maßstab ein (Schritt 2)."
+msgstr "Stellen Sie zuerst den Maßstab ein: Wählen Sie eine Zielscheibe oder kalibrieren Sie."
 
 # en: "Set Values came about by to Fitted to data."
 msgid "powderDesigner.setFittedData"
@@ -8449,6 +8377,10 @@ msgid "faceRecord.column.shots"
 msgstr "Schüsse"
 
 # en: "Shots"
+msgid "holeDetection.shots"
+msgstr "Schüsse"
+
+# en: "Shots"
 msgid "powderTune.shots"
 msgstr "Schüsse"
 
@@ -8508,9 +8440,17 @@ msgstr "Schulter"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "Schulterdurchmesser bei L1"
 
+# en: "Show all fields"
+msgid "settingsSections.showAllFields"
+msgstr "Alle Felder zeigen"
+
 # en: "Show panels"
 msgid "targetEditor.showPanels"
 msgstr "Bereiche einblenden"
+
+# en: "Shows every input of the load cards; More then has nothing to open."
+msgid "settingsSections.showAllFieldsHelp"
+msgstr "Zeigt jede Eingabe der Karten der Laborierung; Mehr hat dann nichts zu öffnen."
 
 # en: "Sight height above the bore"
 msgid "firearmFields.sightHeight"
@@ -8768,6 +8708,14 @@ msgstr "Von einem Datensatz ausgehen"
 msgid "cartridgeDesigner.startFromRecord"
 msgstr "Von einem Datensatz ausgehen"
 
+# en: "Start from a record"
+msgid "powderDesigner.startFromRecord"
+msgstr "Von einem Datensatz ausgehen"
+
+# en: "Start from a record"
+msgid "targetDesigner.startFromRecord"
+msgstr "Von einem Datensatz ausgehen"
+
 # en: "Start pressure"
 msgid "interiorInput.startPressure"
 msgstr "Startdruck"
@@ -8859,10 +8807,6 @@ msgstr "Gespeichert"
 # en: "Straight from above, no slant"
 msgid "photoQuality.rule.fromAbove"
 msgstr "Gerade von oben, nicht schräg"
-
-# en: "Straighten the photo if needed, then set the scale (step 2)."
-msgid "holeDetection.straightenPhotoIfNeeded"
-msgstr "Richten Sie das Foto bei Bedarf gerade und stellen Sie dann den Maßstab ein (Schritt 2)."
 
 # en: "Stress; groove oversize {oversize, decimal} per percent, engraving {engraving, decimal} of the start pressure."
 msgid "recordFields.boreResistanceNote"
@@ -9274,6 +9218,18 @@ msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 msgid "cartridgeDesigner.databaseUnreachableDesignerStill"
 msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
 
+# en: "The database is unreachable. The designer still works."
+msgid "powderDesigner.databaseUnreachableDesignerStill"
+msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
+
+# en: "The database is unreachable. The designer still works."
+msgid "targetDesigner.databaseUnreachableDesignerStill"
+msgstr "Die Datenbank ist nicht erreichbar. Der Editor funktioniert weiterhin."
+
+# en: "The designer cannot hold this face: it has square or stadium rings, aiming points placed on the sheet, events scored other than by the hole edge, or more than 40 rings or events."
+msgid "targetDesigner.faceNotHeld"
+msgstr "Der Editor kann diese Scheibe nicht aufnehmen: Sie hat quadratische Ringe oder Ringe in Stadionform, auf dem Blatt verteilte Spiegel, Wettbewerbe, die nicht am Lochrand gewertet werden, oder mehr als 40 Ringe oder Wettbewerbe."
+
 # en: "The diameter and overall length entered give scales {percent, decimal} % apart. Check the scale points, the cut-out, and that the bullet lies flat and square to the camera. The scale used is their weighted mean; the difference adds to its uncertainty."
 msgid "bulletPhoto.scalesApart"
 msgstr "Eingegebener Durchmesser und eingegebene Gesamtlänge ergeben Maßstäbe, die {percent, decimal} % auseinanderliegen. Prüfen Sie Maßstabspunkte, Freistellung und ob das Geschoss flach und rechtwinklig zur Kamera liegt. Verwendet wird ihr gewichtetes Mittel; die Differenz geht in seine Unsicherheit ein."
@@ -9402,10 +9358,6 @@ msgstr "Das Foto ist dunkel: Selbst die hellste Stelle ist matt."
 msgid "holeDetection.photoNotInBrowser"
 msgstr "Das Foto ist nicht in diesem Browser."
 
-# en: "The photo is not loaded."
-msgid "holeDetection.photoNotLoaded"
-msgstr "Das Foto ist nicht geladen."
-
 # en: "The photo is only {n} px on its longer side."
 msgid "photoQuality.photoPixels"
 msgstr "Das Foto ist auf der längeren Seite nur {n} px groß."
@@ -9438,6 +9390,10 @@ msgstr "Das Foto weicht bei {values} um mehr als seine Unsicherheit vom gewählt
 msgid "bulletPhoto.oneGrey"
 msgstr "Das Foto hat nur einen Grauton."
 
+# en: "The powder could not be loaded. The designer still works."
+msgid "powderDesigner.recordNotLoaded"
+msgstr "Das Treibladungspulver konnte nicht geladen werden. Der Editor funktioniert weiterhin."
+
 # en: "The powder record was not found."
 msgid "powderCompare.noRecord"
 msgstr "Der Datensatz des Treibladungspulvers wurde nicht gefunden."
@@ -9455,6 +9411,10 @@ msgid "events.readFailed"
 msgstr "Die Datensätze dieses Browsers konnten nicht gelesen werden."
 
 # en: "The records of this browser could not be read."
+msgid "listSources.readFailed"
+msgstr "Die Datensätze dieses Browsers konnten nicht gelesen werden."
+
+# en: "The records of this browser could not be read."
 msgid "log.readFailed"
 msgstr "Die Datensätze dieses Browsers konnten nicht gelesen werden."
 
@@ -9465,10 +9425,6 @@ msgstr "Die Datensätze dieses Browsers konnten nicht gelesen werden."
 # en: "The region is too large for holes this small; mark a smaller region"
 msgid "holeDetection.regionTooLargeHoles"
 msgstr "Der Bereich ist für so kleine Schusslöcher zu groß; markieren Sie einen kleineren Bereich"
-
-# en: "The rings may be those of the {face}: choose it in Target to use it."
-msgid "holeDetection.ringsMayThoseChoose"
-msgstr "Die Ringe könnten die der Scheibe {face} sein: Wählen Sie sie unter Scheibe, um sie zu verwenden."
 
 # en: "The round count of {name} holds this entry already."
 msgid "log.roundCountHasEntry"
@@ -9542,6 +9498,10 @@ msgstr "Die Schussreihen liegen bei zwei oder mehr Treibladungspulvertemperature
 msgid "powderTune.heldBurnCoefficient"
 msgstr "Die Schussreihen können Startdruck und Volumen des Patronenlagers nicht vom Abbrandkoeffizienten trennen, daher wird nur der Abbrandkoeffizient angepasst und die anderen behalten ihre Startwerte. Fügen Sie einen gemessenen Gasdruck hinzu, um mehr anzupassen."
 
+# en: "The target face could not be loaded. The designer still works."
+msgid "targetDesigner.recordNotLoaded"
+msgstr "Die Scheibe konnte nicht geladen werden. Der Editor funktioniert weiterhin."
+
 # en: "The target is photographed at a slant of about {n} degrees."
 msgid "photoQuality.tilt"
 msgstr "Die Zielscheibe ist schräg fotografiert, um etwa {n} Grad."
@@ -9553,10 +9513,6 @@ msgstr "Die Scheiben und Programmteile dieser Disziplin"
 # en: "The targets its disciplines are shot on"
 msgid "federationRecord.targetsCaption"
 msgstr "Die Scheiben, auf die in seinen Disziplinen Schüsse abgegeben werden"
-
-# en: "The targets need the network: set the scale by hand (step 2)."
-msgid "holeDetection.targetsNeedNetworkSet"
-msgstr "Die Scheiben brauchen das Netzwerk: Stellen Sie den Maßstab von Hand ein (Schritt 2)."
 
 # en: "The targets of this discipline state no shot count."
 msgid "matchRounds.shotsUnstated"
@@ -9977,6 +9933,18 @@ msgstr "Einheiten: {preset}, benutzerdefiniert"
 # en: "unknown"
 msgid "powderCompare.unknown"
 msgstr "unbekannt"
+
+# en: "Unsure hole {n, decimal} of {count, decimal}, confidence {pct, decimal} %"
+msgid "holeDetection.unsureHole"
+msgstr "Unsicheres Schussloch {n, decimal} von {count, decimal}, Konfidenz {pct, decimal} %"
+
+# en: "Unsure hole counted as a shot again."
+msgid "holeDetection.unsureCountedAgain"
+msgstr "Unsicheres Schussloch zählt wieder als Schuss."
+
+# en: "Unsure hole removed. Tap it again to count it."
+msgid "holeDetection.unsureRemoved"
+msgstr "Unsicheres Schussloch entfernt. Tippen Sie es noch einmal an, um es zu zählen."
 
 # en: "Untick"
 msgid "comparePicks.untick"

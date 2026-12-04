@@ -1,4 +1,4 @@
-/** Kept apart from the sheet, in photo px, until the user accepts them as shots (`apps/docs/docs/models/hole-detection.md`). */
+/** A run's proposals, in photo px, and how they become shots (`apps/docs/docs/models/hole-detection.md`). */
 import { type ShotGroup, toSi } from '@rangefoundry/schema'
 import { type HoleProposal, MAYBE_BELOW } from '@rangefoundry/target-recognition'
 import { nth } from './nth.ts'
@@ -8,7 +8,7 @@ import type { Point } from './target-geometry.ts'
 /** `HoleProposal` with an editor-assigned `id`, in photo px, not yet accepted as a shot. */
 export type EditorProposal = HoleProposal & { id: number }
 
-/** True for a proposal below the confidence tier: shown as a maybe, left out of Accept sure and the sure count. */
+/** True for a proposal below the confidence tier: an unsure hole, marked amber on the photo until the user keeps or removes it. */
 export const isMaybe = (p: Pick<HoleProposal, 'confidence'>): boolean => p.confidence < MAYBE_BELOW
 
 /** Confirmed holes needed before their sizes set the expected hole size. */
@@ -84,12 +84,13 @@ export function proposalsClearOfShots(
   return list.filter((p) => shots.every((s) => Math.hypot(s.x - p.x, s.y - p.y) >= holePx / 2))
 }
 
-/** Up to 1000 shots; a single hole keeps its measured diameter for the learned hole size. */
+/** Up to 1000 shots; a single hole keeps its measured diameter for the learned hole size, unless the run's hole size was a guess (`measured` false). */
 export function acceptProposals(
   group: ShotGroup,
   list: EditorProposal[],
   frame: Frame,
   pxPerM: number,
+  measured = true,
 ): { group: ShotGroup; added: number } {
   const room = Math.max(0, 1000 - group.shots.length)
   const shots = list.slice(0, room).map((p) => {
@@ -98,7 +99,7 @@ export function acceptProposals(
       x: q.x,
       y: q.y,
       placement: 'detected' as const,
-      ...(p.clusterSize === 1 && { holeDiameter: p.diameter / pxPerM }),
+      ...(measured && p.clusterSize === 1 && { holeDiameter: p.diameter / pxPerM }),
     }
   })
   return { group: { ...group, shots: [...group.shots, ...shots] }, added: shots.length }

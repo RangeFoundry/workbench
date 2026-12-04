@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react'
 import { Popover, UnstyledButton } from '@mantine/core'
 import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
+import { TriangleExclamationPoint } from 'lucide-react'
 import { memo, useEffect, useRef } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
@@ -343,6 +344,9 @@ function SpinItem({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
 
 type OfMax = NonNullable<ReturnType<typeof derived>['ofMax']>
 
+/** As wide as a tabular digit: in place of a missing digit it keeps a number's start and width. */
+const figureSpace = '\u2007'
+
 /** The peak pressure's share of the limit: as text in the report, else a button to the limits table. */
 function PeakLimits({
   ok,
@@ -359,6 +363,8 @@ function PeakLimits({
   const pressure = ofMax.limit.pressure
   if (pressure === undefined) return null
   const percent = formatNumber(ofMax.percent, 0)
+  const share = limitShare(ofMax.limit, percent, t)
+  const lead = share.startsWith(percent) ? 3 - percent.length : 0
   return (
     <span>
       {printed ? (
@@ -370,10 +376,14 @@ function PeakLimits({
           <Popover.Target>
             <UnstyledButton
               className="readout-limits"
+              // above the limit the share says so where the number is
+              data-over={ofMax.percent > 100 || undefined}
               aria-haspopup="dialog"
               title={limitWithValue(ofMax.limit, withUnit('pressure', system, pressure), t)}
             >
-              {limitShare(ofMax.limit, percent, t)}
+              {/* the icon and three digits keep their room, so a share that crosses the limit moves nothing */}
+              <TriangleExclamationPoint size={14} aria-hidden="true" />
+              {share.padStart(share.length + lead, figureSpace)}
             </UnstyledButton>
           </Popover.Target>
           <Popover.Dropdown className="limits-popover">
@@ -508,9 +518,13 @@ export function Readouts({
           <dt>{t('Case fill')}</dt>
           {/* without a value the reason in print; on screen it is a result note */}
           <dd className={ratio === undefined ? readoutPhrase : undefined}>
-            {ratio === undefined && !printed ? t('not available') : loadRatioText(ok, ratio, t)}
+            {ratio === undefined && !printed
+              ? t('not available')
+              : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
           </dd>
-          {ratio !== undefined && ratio > 1 && <dd className="readout-note">{t('compressed')}</dd>}
+          {ratio !== undefined && ratio > 1 && (
+            <dd className="readout-note readout-beside">{t('compressed')}</dd>
+          )}
           {readoutFact(fillTitle)}
         </div>
         <div>
@@ -733,7 +747,6 @@ export function LadderStrip({
   steps,
   stale,
   chargeText,
-  oneFlag,
   value,
   select,
   name = 'ladder-step',
@@ -745,8 +758,6 @@ export function LadderStrip({
   name?: string | undefined
   /** The charge of the shown result, else of the field. */
   chargeText: string
-  /** The flag of the one step. */
-  oneFlag: string | undefined
   /** What a step varies: its charge, or its seating length. */
   value: (s: ShownStep) => string
   /** Shows ladder step `i`. */
@@ -823,16 +834,12 @@ export function LadderStrip({
           ))}
         </div>
       ) : (
-        // one step as text: its values are the readouts above
-        <>
-          <span className="ladder-step">
-            {ok
-              ? t('Step 0, main, {charge}', { charge: chargeText })
-              : t('Step 0, main, {charge}, not run', { charge: chargeText })}
-          </span>
-          {oneFlag && flagView(oneFlag)}
-          <span className="ladder-note">{t('Ladder steps are set in the Powder card.')}</span>
-        </>
+        // one step as text: its values are the readouts above, its warnings the notes line
+        <span className="ladder-step">
+          {ok
+            ? t('Step 0, main, {charge}', { charge: chargeText })
+            : t('Step 0, main, {charge}, not run', { charge: chargeText })}
+        </span>
       )}
     </fieldset>
   )

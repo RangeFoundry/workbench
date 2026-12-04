@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { AxeBuilder } from './a11y.ts'
 import { storeUnits } from './units.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
@@ -19,6 +19,7 @@ const box = async (e: Locator) => {
 async function ladderTarget(page: Page) {
   await runSavedLoad(page)
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   await form.getByLabel(/^Step size/).fill('0.15')
   await form.getByLabel(/^Step size/).press('Control+Enter')
@@ -89,7 +90,7 @@ test('the ladder target messages move nothing: none, a warning and an error keep
   await expect(slot.locator('.message')).toHaveCount(0)
 })
 
-test('the slot keeps its size with 1, 3 and 10 messages and its list is reached by keyboard', async ({
+test('the slot keeps its size with 1 message and grows with 3 and 10: none hides in a box that scrolls, and the controls stay in place', async ({
   page,
 }) => {
   test.setTimeout(60_000)
@@ -111,24 +112,22 @@ test('the slot keeps its size with 1, 3 and 10 messages and its list is reached 
       el.scrollTop = 0
     }, count)
     await expect(slot.locator('.message')).toHaveCount(count)
-    expect(await positions(section)).toEqual(before)
-    // a slot takes focus only where it scrolls; End then scrolls it to the last message, with an animation
-    if (count === 1) {
-      await expect(slot).not.toHaveAttribute('tabindex')
-      continue
-    }
-    await expect(slot).toHaveAttribute('tabindex', '0')
-    await slot.focus()
-    await expect(slot).toBeFocused()
-    await page.keyboard.press('End')
-    await expect
-      .poll(() =>
-        slot.evaluate((el) => {
-          const last = (el.lastElementChild as Element).getBoundingClientRect()
-          return last.bottom <= el.getBoundingClientRect().bottom + 1
-        }),
-      )
-      .toBe(true)
+    const now = await positions(section)
+    // one message has its room reserved; more push what follows down, never the controls
+    if (count === 1) expect(now).toEqual(before)
+    expect([now.fields, now.print]).toEqual([before.fields, before.print])
+    // the slot is no scroll box and no tab stop: every message is inside its box
+    await expect(slot).not.toHaveAttribute('tabindex')
+    expect(
+      await slot.evaluate((el) => {
+        const last = (el.lastElementChild as Element).getBoundingClientRect()
+        return [
+          getComputedStyle(el).overflowY,
+          el.scrollHeight <= el.clientHeight + 1,
+          last.bottom <= el.getBoundingClientRect().bottom + 1,
+        ]
+      }),
+    ).toEqual(['visible', true, true])
   }
 })
 
@@ -212,7 +211,7 @@ test('the notice line and the notes keep their box through a result with warning
       await expect(page.locator('.results-error')).toContainText(
         'The charge does not fit the chamber',
       )
-    const warnings = page.locator('.result-notes li[data-kind="warning"]')
+    const warnings = page.locator('.result-notes-list li[data-kind="warning"]')
     await expect(warnings).toHaveCount(grams === '2.8' ? 1 : 0)
     await expect.poll(seen).toEqual(idle)
   }
@@ -226,6 +225,7 @@ test('a ladder step size error in the Powder card moves no card and adds no scro
   await page.goto('./workbench')
   await openSavedLoad(page)
   const form = loadForm(page)
+  await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   const step = form.getByLabel(/^Step size/)
   const panels = () =>
@@ -235,12 +235,14 @@ test('a ladder step size error in the Powder card moves no card and adds no scro
         return [Math.round(r.top), Math.round(r.height)]
       }),
     )
+  // the open More makes the column longer than the window
+  const scroll = () =>
+    page.locator('.workspace-inputs').evaluate((e) => e.scrollHeight - e.clientHeight)
   const before = await panels()
+  const scrollBefore = await scroll()
   await step.fill('')
   await step.press('Control+Enter')
   await expect(form.getByText('Enter a number for Step size.')).toBeVisible()
   expect(await panels()).toEqual(before)
-  expect(
-    await page.locator('.workspace-inputs').evaluate((e) => e.scrollHeight - e.clientHeight),
-  ).toBe(0)
+  expect(await scroll()).toBe(scrollBefore)
 })

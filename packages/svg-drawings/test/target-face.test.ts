@@ -82,6 +82,29 @@ describe('targetFaceFigure', () => {
   })
 
   it('frames the outer ring with a margin', () => {
-    expect(targetFaceFigure(flat).frame).toEqual({ x: -52, y: -52, width: 104, height: 104 })
+    const figure = targetFaceFigure(flat)
+    expect(figure.frame).toEqual({ x: -52, y: -52, width: 104, height: 104 })
+    expect(figure.bulls).toEqual([{ x: 0, y: 0 }])
+  })
+
+  it('draws a ring set on every bull of a sheet, y down, and frames the sheet', () => {
+    const bulls = [
+      { x: mm(-70), y: mm(30) },
+      { x: mm(70), y: mm(-30) },
+    ]
+    const sheet = targetFaceFigure({ ...flat, paper: { width: mm(300), height: mm(200) }, bulls })
+    expect(sheet.bulls).toEqual([
+      { x: -70, y: -30 },
+      { x: 70, y: 30 },
+    ])
+    expect(sheet.paper).toEqual({ x: -150, y: -100, width: 300, height: 200 })
+    expect(sheet.frame).toEqual({ x: -152, y: -102, width: 304, height: 204 })
+    // without a sheet, the frame holds the outer rings of all bulls
+    expect(targetFaceFigure({ ...flat, bulls }).frame).toEqual({
+      x: -122,
+      y: -82,
+      width: 244,
+      height: 164,
+    })
   })
 })

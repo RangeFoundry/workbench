@@ -25,19 +25,19 @@ test('on a phone Run is one shown button and the form keeps no hidden focus stop
   await expect(run).toBeInViewport({ ratio: 1 })
 })
 
-// the row's choices open above it, so with the row at the top of the Load panel they open out of view
-test('on a phone Primer, brass, lots opens in view from the top of the Load panel', async ({
+// the rows open under the button, so with the button at the top of the Load panel they open in view
+test("on a phone the Cartridge card's More opens its primer, brass and lots in view from the top of the Load panel", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
   await page.getByRole('tab', { name: 'Load' }).click()
-  const keeping = loadForm(page).locator('details.keeping')
-  await keeping.locator('summary').evaluate((e) => e.scrollIntoView({ block: 'start' }))
-  await keeping.locator('summary').click()
+  const card = loadForm(page).locator('section[data-panel="cartridge"]')
+  await card.locator('.more-toggle').evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  await card.locator('.more-toggle').click()
   // a tap at the first field's center reaches the field
-  const first = keeping.locator('.keeping-fields input').first()
+  const first = card.locator('.keeping-fields input').first()
   await expect
     .poll(() =>
       first.evaluate((e) => {

@@ -9,6 +9,7 @@ import {
   onPhoto,
   type ProposalRequest,
   type Proposals,
+  paperOutline,
   WORK_DIAMETER,
 } from '@rangefoundry/target-recognition'
 import { errorText } from './error-text.ts'
@@ -105,7 +106,10 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
   const layout =
     r.layout ?? (found.sure && found.alike.length < 2 && fit ? layoutOf(fit.face) : undefined)
   const quality = photoQuality({ image: shot, scale: fk, black: found.black, holePx, layout })
-  return { kind: 'face', search: onPhoto(found, fk, fx0, fy0), quality }
+  const paper = paperOutline({ width: shot.width, height: shot.height, data: shot.data }).map(
+    (p) => ({ x: p.x / fk + fx0, y: p.y / fk + fy0 }),
+  )
+  return { kind: 'face', search: onPhoto(found, fk, fx0, fy0), quality, paper }
 }
 
 /** A detection run on the region (or the face, or the whole turned photo) at the working size. */

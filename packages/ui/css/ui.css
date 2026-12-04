@@ -145,4 +145,13 @@
     padding-inline: var(--space-sm);
     font-size: var(--font-size-md);
   }
+
+  /* Mantine hides visibleFrom="lg" and AppShell's navbar offset only at 75em minus 0.1px: from 1199.9 px they would disagree with these rules */
+  .mantine-visible-from-lg {
+    display: none !important;
+  }
+
+  html:root {
+    --app-shell-navbar-offset: 0px;
+  }
 }

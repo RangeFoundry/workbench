@@ -82,7 +82,8 @@ describe('solidFillWarning', () => {
     expect(solidFillWarning(at(0.639), 1600, 900, volume, english.t)).toBeUndefined()
     expect(solidFillWarning(at(0.65), 1600, undefined, volume, english.t)).toEqual({
       text: 'Simulation: solid fill 0.65 is above 0.64; the model is outside the range it was built for.',
-      name: 'solid fill above 0.64',
+      line: 'Solid fill 0.65 is above the model limit of 0.64.',
+      code: 'solidFill',
     })
   })
 
@@ -133,14 +134,20 @@ describe('shownWarnings', () => {
     )
     expect(line).toEqual({
       text: 'Simulated peak pressure 69125 psi (range 60539 to 79191 psi) is above CIP Pmax 60191 psi, source CIP (2008-09-23, transducer).',
-      name: 'above CIP Pmax',
+      line: 'Peak pressure 69125 psi is above the CIP limit of 60191 psi.',
+      code: 'limitExceeded',
     })
     expect(small).toEqual({
       text: 'Charge too small for the model: the simulated peak mean pressure, 3626 psi, is low',
-      name: 'charge too small for the model',
+      line: 'The charge is too small for the model.',
+      code: 'chargeTooSmall',
     })
-    expect(other).toEqual({ text: 'Other warning.', name: undefined })
-    expect(ignored).toEqual({ text: 'Twist is 0.', name: 'gyration radius ignored' })
+    expect(other).toEqual({ text: 'Other warning.', line: undefined, code: 'test' })
+    expect(ignored).toEqual({
+      text: 'Twist is 0.',
+      line: 'The radius of gyration is ignored: the twist is 0.',
+      code: 'gyrationRadiusWithoutTwist',
+    })
   })
 
   it('converts every bar value of a message and leaves other words alone', () => {
@@ -174,7 +181,8 @@ describe('shownWarnings', () => {
     )
     expect(line).toEqual({
       text: 'The upper end of the simulated peak pressure range, 4400 bar, is above CIP Pmax 4150 bar, source CIP (2008-09-23, transducer); the nominal value is 4000 bar.',
-      name: 'range above CIP Pmax',
+      line: 'The pressure range reaches 4400 bar, above the CIP limit of 4150 bar.',
+      code: 'limitExceeded',
     })
     expect(small.text).toContain('250 bar')
   })
@@ -198,7 +206,8 @@ describe('shownWarnings', () => {
     const [line = missing()] = shownWarnings(typed, presetUnits('metric-grains'), english.t, en)
     expect(line).toEqual({
       text: 'Simulated peak pressure 4766 bar (range 4174 to 5460 bar) is above your Pmax 4150 bar.',
-      name: 'above your Pmax',
+      line: 'Peak pressure 4766 bar is above your Pmax of 4150 bar.',
+      code: 'limitExceeded',
     })
   })
 
@@ -225,7 +234,10 @@ describe('shownWarnings', () => {
       english.t,
       en,
     )
-    expect(lines.map((l) => l.name)).toEqual(['above CIP Pmax (A)', 'above CIP Pmax (B)'])
+    expect(lines.map((l) => l.line)).toEqual([
+      'Peak pressure 4500 bar is above the CIP limit (A) of 4150 bar.',
+      'Peak pressure 4500 bar is above the CIP limit (B) of 3800 bar.',
+    ])
     expect(defined(lines[0]).text).toContain('above CIP Pmax (A) 4150 bar')
     expect(defined(lines[1]).text).toContain('above CIP Pmax (B) 3800 bar')
   })

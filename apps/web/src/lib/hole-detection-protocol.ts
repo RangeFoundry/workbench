@@ -67,6 +67,6 @@ export type WorkerReply =
       /** What the picked hole showed; absent when no hole was found there. */
       example?: HoleExample
     }
-  /** The search on the photo's px (`fits` is empty when no face is proposed) and the photo's quality problems. */
-  | { kind: 'face'; search: FaceSearch<TargetFace>; quality: QualityIssue[] }
+  /** The search on the photo's px (`fits` is empty when no face is proposed), the photo's quality problems and the paper's outline, photo px. */
+  | { kind: 'face'; search: FaceSearch<TargetFace>; quality: QualityIssue[]; paper: Point[] }
   | { kind: 'error'; message: string }

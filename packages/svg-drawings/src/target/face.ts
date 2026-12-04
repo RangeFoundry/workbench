@@ -25,6 +25,10 @@ export interface FaceShape {
   innerTen?: { diameter: FaceLength; height?: FaceLength | undefined } | undefined
   blackDiameter: FaceLength
   blackHeight?: FaceLength | undefined
+  /** Sheet the faces are printed on, as it lies upright. */
+  paper?: { width: FaceLength; height: FaceLength } | undefined
+  /** Scoring centers of a sheet with several faces, from the sheet center (x right, y up). */
+  bulls?: readonly { x: FaceLength; y: FaceLength }[] | undefined
 }
 
 /**
@@ -44,10 +48,22 @@ export interface FaceEllipse {
   colour: string
 }
 
+/** A rectangle in drawing mm (y down). */
+export interface FaceRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 /** The face as ellipses in drawing order, with the frame around it. */
 export interface FaceFigure {
-  /** Frame in mm: the outer ring and a margin. */
-  frame: { x: number; y: number; width: number; height: number }
+  /** Frame in mm: the sheet, or the outer ring of every bull, and a margin. */
+  frame: FaceRect
+  /** The sheet around the sheet center, where the record has one. */
+  paper?: FaceRect
+  /** Center of each drawn face in drawing mm (y down): every bull of a sheet, else the face center. */
+  bulls: { x: number; y: number }[]
   /** Paper inside the outer ring, then the colored zones (or the black area), filled. */
   zones: FaceEllipse[]
   /** Ring lines outer to inner, then the inner ten, stroked. */
@@ -71,11 +87,9 @@ const ellipse = (
 
 /**
  * A target face laid out from its record: the paper inside the outer ring, the zones in their
- * recorded colors (else the black area), the ring lines and the inner ten. Radii are the half
- * of the recorded diameters and heights. A ring line on a black zone is white, else black or the
- * ring's own line color.
- * shortcut: one scoring center and no sheet; a record with `bulls` or `paper` draws its first
- * bull only, draw the sheet once a record has one.
+ * recorded colors (else the black area), the ring lines and the inner ten, drawn on each bull of
+ * the record's sheet. Radii are the half of the recorded diameters and heights. A ring line on a
+ * black zone is white, else black or the ring's own line color.
  */
 export function targetFaceFigure(face: FaceShape): FaceFigure {
   const outer = face.rings[0]
@@ -93,8 +107,25 @@ export function targetFaceFigure(face: FaceShape): FaceFigure {
   const inner = face.innerTen
   // the black area and the inner ten take the shape of a stadium face
   const stadium = outer.shape === 'stadium' ? 'stadium' : undefined
+  const bulls = face.bulls?.map((b) => ({ x: b.x.value, y: -b.y.value })) ?? [{ x: 0, y: 0 }]
+  const paper = face.paper && {
+    x: -face.paper.width.value / 2,
+    y: -face.paper.height.value / 2,
+    width: face.paper.width.value,
+    height: face.paper.height.value,
+  }
+  const boxes = [
+    ...bulls.map((b) => ({ x: b.x - w / 2, y: b.y - h / 2, width: w, height: h })),
+    ...(paper ? [paper] : []),
+  ]
+  const left = Math.min(...boxes.map((b) => b.x)) - pad
+  const top = Math.min(...boxes.map((b) => b.y)) - pad
+  const right = Math.max(...boxes.map((b) => b.x + b.width)) + pad
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height)) + pad
   return {
-    frame: { x: -w / 2 - pad, y: -h / 2 - pad, width: w + 2 * pad, height: h + 2 * pad },
+    frame: { x: left, y: top, width: right - left, height: bottom - top },
+    ...(paper && { paper }),
+    bulls,
     zones: [
       ellipse(w, outer.height?.value, 'white', undefined, outer.shape),
       ...(fills

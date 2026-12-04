@@ -2,11 +2,13 @@ import { useLingui } from '@lingui/react'
 import { ActionIcon, Menu, NumberInput, TextInput, Tooltip, UnstyledButton } from '@mantine/core'
 import {
   CircleExclamationPoint,
+  CircleQuestionMark,
   Database,
   Link,
   PencilLine,
   RotateCcw,
   SquareFunction,
+  TriangleExclamationPoint,
 } from 'lucide-react'
 import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -35,6 +37,7 @@ import {
   type UnitPick,
   unitList,
 } from '../lib/field-unit.ts'
+import { tipEvents } from '../lib/theme.ts'
 import { type Quantity, twistTyped, type Unit, type UnitSystem } from '../lib/units.ts'
 
 /** The value follows the seated bullet, is the record's, is above a limit or refused, differs from the record, or is derived by the drawing (the designers). */
@@ -42,6 +45,9 @@ export type FieldFlag = {
   kind: 'seating' | 'record' | 'exceeded' | 'changed' | 'derived'
   text: string
 }
+/** A note of the result that concerns the field's value: a warning, or a message about what the run assumed. */
+export type FieldHint = { kind: 'warning' | 'message'; text: string }
+const hintIcons = { warning: TriangleExclamationPoint, message: CircleQuestionMark }
 /** A text or message that names units: given as a function of the units the field shows. */
 type OfShown<T> = T | ((shown: UnitSystem) => T)
 const flagIcons = {
@@ -157,6 +163,26 @@ function FieldMarker({
   )
 }
 
+/** The icon of a hint, its text the tooltip; the place that shows it gives the text to screen readers. */
+export function HintIcon({ hint }: { hint: FieldHint }) {
+  const Icon = hintIcons[hint.kind]
+  return (
+    <Tooltip label={hint.text} multiline maw={280} events={tipEvents}>
+      <span className={`field-flag field-flag-${hint.kind}`} data-warning={hint.kind}>
+        <Icon size={16} aria-hidden="true" />
+      </span>
+    </Tooltip>
+  )
+}
+
+/** The hint at the input's start: the digits end at the box's other edge, so a hint that comes or goes moves nothing. */
+const startProps = (hint: FieldHint | undefined) =>
+  hint && {
+    leftSection: <HintIcon hint={hint} />,
+    leftSectionWidth: '1.5rem',
+    leftSectionPointerEvents: 'all' as const,
+  }
+
 /** The unit shows once, as the field's suffix; the label keeps it for screen readers. */
 function fieldLabel(text: string, unit: string): ReactNode {
   if (!unit) return text
@@ -168,15 +194,16 @@ function fieldLabel(text: string, unit: string): ReactNode {
   )
 }
 
-/** A flag that repeats the help is not said twice; an error (`exceeded`) leads, as the focused field's help line shows two lines and a long help would hide it. */
+/** A flag that repeats the help is not said twice; an error (`exceeded`) and a hint lead, as the focused field's help line shows two lines and a long help would hide them. */
 const describedByOf = (
   help: string | undefined,
   mark: string | undefined,
   flag: FieldFlag | undefined,
+  hint?: FieldHint,
 ) => {
   const said = flag?.text === help ? undefined : flag?.text
   const parts = flag?.kind === 'exceeded' ? [said, help, mark] : [help, mark, said]
-  return parts.filter(Boolean).join(' ') || undefined
+  return [hint?.text, ...parts].filter(Boolean).join(' ') || undefined
 }
 
 /** A twist typed as "8" or "1 in 8" reads "1:8" once the field is left; none when it is as is. */
@@ -368,10 +395,12 @@ export function NumberField({
   help,
   mark,
   flag,
+  hint,
   action,
   placeholder,
   muted,
   unit = 'switch',
+  beside,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -391,6 +420,8 @@ export function NumberField({
   mark?: OfShown<string | undefined>
   /** An icon inside the input, its text the tooltip and part of the field's description for screen readers. */
   flag?: FieldFlag | undefined
+  /** An icon at the input's start for a note of the result about this value, its text the tooltip and the start of the field's description. */
+  hint?: FieldHint | undefined
   /** An icon button inside the input, as "use seating"; it takes the flag's place, an `exceeded` flag stays beside it. */
   action?: { kind: 'restore'; text: OfShown<string>; onClick: () => void } | undefined
   /** Shown while the field is empty, as the value used instead. */
@@ -399,6 +430,8 @@ export function NumberField({
   muted?: boolean
   /** `switch` for this field only, `none` where a column header names it (the designers follow the Settings preset); the label keeps it for screen readers. */
   unit?: 'switch' | 'text' | 'none' | undefined
+  /** A control in the field's row before the input, as a choice the value depends on. */
+  beside?: ReactNode
 }) {
   const value = given ?? noValue
   // the language shown: the field writes its decimal mark and reads text in it
@@ -428,7 +461,7 @@ export function NumberField({
   const marker = markers ? (
     <FieldMarker action={action} actionText={actionText} flag={shownFlag} />
   ) : undefined
-  const describedBy = describedByOf(helpText, markText, flag)
+  const describedBy = describedByOf(helpText, markText, flag, hint)
   const units = unitList(spec.quantity)
   const switchable = unit === 'switch' && units.length > 1
   const longest = Math.max(...units.map(([, u]) => u.symbol.length))
@@ -454,6 +487,9 @@ export function NumberField({
     onKeyDown: onEnter && ((e: { key: string }) => e.key === 'Enter' && onEnter()),
     min: spec.min,
     max: spec.max,
+    // a note of the result finds the input it concerns by this
+    'data-field': spec.key,
+    ...startProps(hint),
     ...endProps({
       marker,
       markers,
@@ -466,6 +502,14 @@ export function NumberField({
       onPick: (id) => setPick(pickUnit(spec.quantity, system, id)),
     }),
     ...errorProps(muted, hiddenError),
+    ...(beside !== undefined && {
+      inputContainer: (input: ReactNode) => (
+        <>
+          {beside}
+          {input}
+        </>
+      ),
+    }),
   }
   const change = (raw: string, typed: boolean) => {
     const v = typed

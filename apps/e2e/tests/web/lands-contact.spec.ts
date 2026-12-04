@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm } from './workbench.ts'
+import { loadForm, openDrawingValues } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
@@ -56,22 +56,17 @@ test("a firearm's lands contact gives the jump of the bullet it was measured wit
   )
 
   await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168')
-  const more = page.getByRole('button', { name: 'More of Cartridge' })
-  await more.click()
+  await openDrawingValues(page)
   // without a firearm the jump rests on the chamber values
   await expect(row(page, 'Jump to the leade')).toBeVisible()
-  await page.keyboard.press('Escape')
 
   // seated at L6 71.12 mm with a base to ogive of 14.5 mm and a bullet of 30.5 mm, the bullet touches the lands at a CBTO of 57 mm, 1.88 mm further out than the seated 55.12 mm
   await chooseFirearm(page, 'Lands rifle')
-  await more.click()
   await expect(row(page, 'Jump to the lands')).toContainText('1.88')
   await expect(page.getByText(/^The jump is your measured lands contact/)).toBeVisible()
-  await page.keyboard.press('Escape')
 
   // a contact measured with another bullet is not used for this one
   await chooseFirearm(page, 'Other bullet rifle')
-  await more.click()
   await expect(page.getByText(/lands contact was measured with another bullet/)).toBeVisible()
   await expect(row(page, 'Jump to the lands')).toHaveCount(0)
 })

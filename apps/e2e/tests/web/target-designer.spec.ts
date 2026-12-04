@@ -36,7 +36,7 @@ test('draws the rings at the entered diameters and reports the face usable', asy
   await design(page)
   await expect(page.getByText('Usable in the shot groups')).toBeVisible()
   const radii = await page
-    .locator('.target-face-drawing g ellipse')
+    .locator('.target-face-drawing g[fill="none"] ellipse')
     .evaluateAll((els) => els.map((e) => Number(e.getAttribute('rx')) * 2))
   expect(radii).toEqual(rings.map(([, d]) => d))
   await page.getByLabel('Ring 2 diameter').fill('95')
@@ -60,6 +60,13 @@ test('keeps the draft in the browser, reopens it and offers the face in the shot
   await gotoHydrated(page, '/groups')
   await page.getByLabel('Target', { exact: true }).selectOption({ label: 'User design Club face' })
   await expect(page.getByLabel('Event', { exact: true })).toHaveValue('25-m')
+})
+
+test('starts from a catalogue face', async ({ page }) => {
+  await gotoHydrated(page, '/targets/designer')
+  await page.getByRole('combobox', { name: 'Start from a record' }).fill('Nr. 1, reduziert')
+  await page.getByRole('option', { name: 'BDMP BDMP-Scheibe Nr. 1, reduziert für 25 m' }).click()
+  await expect(page.getByLabel('Ring 1 diameter')).toHaveValue('85')
 })
 
 for (const scheme of ['light', 'dark'] as const) {

@@ -42,7 +42,7 @@ import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compar
 import { Day } from './day.tsx'
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
-import { DeleteRow, sourceColumn, useUserRecords } from './list-sources.tsx'
+import { DeleteRow, sourceColumn, UserRecordsFailed, useUserRecords } from './list-sources.tsx'
 import { MissingMark } from './missing-mark.tsx'
 import { RateBar, RateTicks, scaleWidth } from './rate-scale.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
@@ -78,7 +78,7 @@ function NoPowders() {
 export function PowderList({ packed }: { packed: PackedPowder[] }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
-  const [records, removeRow, read] = useUserRecords()
+  const [records, removeRow, read, failed, retry] = useUserRecords()
   const catalogue = useMemo(() => unpackPowders(packed), [packed])
   const { listed, on: onSets } = useDataSets()
   const setSummaries = useSetRows('powders')
@@ -302,6 +302,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
       dataSets={{ listed, on: onSets }}
       table={
         <>
+          {failed !== undefined && <UserRecordsFailed error={failed} onRetry={retry} />}
           {/* print hides the page bar's status */}
           {fitted && (
             <div className="print-only">

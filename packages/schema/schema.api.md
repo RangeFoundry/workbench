@@ -636,6 +636,7 @@ export const disciplineRules: z.ZodObject<{
     }, z.core.$strict>>;
     sighters: z.ZodOptional<z.ZodUnion<readonly [z.ZodInt, z.ZodLiteral<'unlimited'>]>>;
     seriesShots: z.ZodOptional<z.ZodInt>;
+    shotsPerBull: z.ZodOptional<z.ZodInt>;
     timeLimits: z.ZodOptional<z.ZodArray<z.ZodObject<{
         duration: QuantitySchema;
         covers: z.ZodEnum<z.core.util.ToEnum<'discipline' | 'stage' | 'series' | 'shot'>>;
@@ -1868,6 +1869,7 @@ export const targetMapping: z.ZodObject<{
     shotCount: z.ZodOptional<z.ZodInt>;
     sighters: z.ZodOptional<z.ZodUnion<readonly [z.ZodInt, z.ZodLiteral<'unlimited'>]>>;
     seriesShots: z.ZodOptional<z.ZodInt>;
+    shotsPerBull: z.ZodOptional<z.ZodInt>;
     timeLimits: z.ZodOptional<z.ZodArray<z.ZodObject<{
         duration: QuantitySchema;
         covers: z.ZodEnum<z.core.util.ToEnum<'discipline' | 'stage' | 'series' | 'shot'>>;

@@ -69,6 +69,26 @@ def read_posts(path: Path) -> dict[str, str]:
     return posts
 
 
+def source_post(row: dict[str, Any], posts: dict[str, str]) -> str:
+    post = posts.get(row["image_sha256"]) or posts.get(row["original_sha256"])
+    if post is None:
+        raise SplitError(f"{row['image']}: no source post")
+    return post
+
+
+def holdout_match(
+    row: dict[str, Any], post: str, holdout: Holdout, photo_dhash: Callable[[dict[str, Any]], int]
+) -> str | None:
+    """Why a merged row matches a holdout photo, or None; its photo is read only when no hash or post matches."""
+    if row["image_sha256"] in holdout.hashes or row["original_sha256"] in holdout.hashes:
+        return "holdout sha256"
+    if post in holdout.posts:
+        return "holdout post"
+    if holdout.near(photo_dhash(row)):
+        return "holdout dhash"
+    return None
+
+
 def in_validation(post: str, share: float) -> bool:
     """A fixed share of the source posts, chosen by the hash of the post so a rerun splits the same way."""
     return int(hashlib.sha256(post.encode()).hexdigest()[:8], 16) < share * 2**32
@@ -105,15 +125,9 @@ def convert(
         verdict = row["verdict"]
         if verdict not in (*CONFIRMED, *UNCHECKED, UNUSABLE):
             raise SplitError(f"{row['image']}: unknown verdict {verdict!r}")
-        post = posts.get(row["image_sha256"]) or posts.get(row["original_sha256"])
-        if post is None:
-            raise SplitError(f"{row['image']}: no source post")
-        if row["image_sha256"] in holdout.hashes or row["original_sha256"] in holdout.hashes:
-            dropped["holdout sha256"] += 1
-        elif post in holdout.posts:
-            dropped["holdout post"] += 1
-        elif holdout.near(photo_dhash(row)):
-            dropped["holdout dhash"] += 1
+        post = source_post(row, posts)
+        if reason := holdout_match(row, post, holdout, photo_dhash):
+            dropped[reason] += 1
         elif verdict == UNUSABLE:
             dropped["unusable"] += 1
         elif verdict in UNCHECKED and row["positions_status"] not in TRAINABLE_STATUS:
@@ -133,8 +147,12 @@ def write(
     """Writes train.json and validation.json into `out`; returns the photos per split and data class and the drops."""
     if not 0 < validation_share < 1:
         raise SplitError("--validation-share is a fraction between 0 and 1, both excluded")
+    if not labels.is_file():
+        raise SplitError(f"{labels}: no marks file; pass the local marks file with --labels")
+    # a relative image path starts from the corpus folder, where images.jsonl lies
+    rows = [{**r, "image": str(posts.parent / r["image"])} for r in _rows(labels)]
     sets, dropped = convert(
-        _rows(labels), read_posts(posts), read_holdout(holdout), validation_share, lambda row: dhash(Path(row["image"]))
+        rows, read_posts(posts), read_holdout(holdout), validation_share, lambda row: dhash(Path(row["image"]))
     )
     out.mkdir(parents=True, exist_ok=True)
     counts: dict[str, dict[str, int]] = {"dropped": dict(sorted(dropped.items()))}

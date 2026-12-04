@@ -10,12 +10,13 @@ import type { activeClick } from '../lib/firearm.ts'
 import type { Lots } from '../lib/load-notes.ts'
 import type { LadderDirection } from '../lib/seating-ladder.ts'
 import type { UnitSystem } from '../lib/units.ts'
+import type { WarningField } from '../lib/warning-field.ts'
 import type { ChartView } from './interior-chart.tsx'
 import type { TrajectoryHandle } from './trajectory-form.tsx'
 import type { BarrelStudy } from './use-barrel-study.ts'
 import type { LotRows } from './use-lot-rows.ts'
 import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
-import type { Outcome, ShownStep } from './workbench-outcome.ts'
+import type { Outcome, ResultNote, ShownStep } from './workbench-outcome.ts'
 import type { ResultTab } from './workbench-results.tsx'
 
 /** The load: fields, records, seating, ladder and the actions; read by the input cards. */
@@ -30,8 +31,10 @@ export type ResultState = {
   stale: boolean
   /** A run is on its way: the shown values are the previous run's. */
   pending: boolean
-  /** The warnings of the shown step in the page's units. */
-  warnings: { text: string; name?: string | undefined }[] | undefined
+  /** The notes of the shown step in the page's units: the summary line counts them, a field shows the ones that concern it. */
+  resultNotes: ResultNote[] | undefined
+  /** Moves the focus to the input a note concerns; on a phone the Load tab opens first. */
+  focusField: (field: WarningField) => void
   system: UnitSystem
   /** What a run still needs, shown in place of the readouts before the first result. */
   todo: { label: MessageDescriptor; done: boolean; value?: string | undefined }[]
@@ -43,8 +46,6 @@ export type ResultState = {
   /** Where the shown run starts, peaks and leaves the barrel on the burnt-fraction axis. */
   runMarks: { z: number; label: string }[] | undefined
   steps: ShownStep[]
-  /** The flag of the one step. */
-  oneFlag: string | undefined
   /** A step's seating length, or its charge. */
   stepValue: (s: ShownStep) => string
   velocity: (r: InteriorResponse['result']) => string

@@ -2,9 +2,9 @@ import type { I18n } from '@lingui/core'
 import { fillLoadRatioLimit, loadRatio, solidFill, solidFillLimit } from '@rangefoundry/ballistics'
 import { fromSi, sheetId, toSi } from '@rangefoundry/schema'
 // the words alone: the package root would pull the schemas of the runs into the workbench
-import { advisoryText } from '@rangefoundry/use-cases/advisories'
+import type { advisoryText } from '@rangefoundry/use-cases/advisories'
 import { formatNumber } from '../i18n/number.ts'
-import { type LinguiSay, msg, type Translator } from '../i18n/translate.ts'
+import { type LinguiSay, type Message, msg, type Translator } from '../i18n/translate.ts'
 import type { InteriorResponse } from './api-types.ts'
 import { translateMessage } from './core-messages.ts'
 import type { LadderDirection } from './seating-ladder.ts'
@@ -47,22 +47,32 @@ export function solidFillWarning(
   if (!(fill > solidFillLimit)) return
   const ratio = loadRatio(charge, bulkDensity, volume)
   const limit = solidFillLimit
+  const max =
+    ratio === undefined || bulkDensity === undefined
+      ? undefined
+      : formatNumber(fillLoadRatioLimit(density, bulkDensity), 2)
   return {
+    code: 'solidFill',
     text:
-      ratio === undefined || bulkDensity === undefined
+      ratio === undefined || max === undefined
         ? t(
             'Simulation: solid fill {fill} is above {limit}; the model is outside the range it was built for.',
             { fill: formatNumber(fill, 2), limit },
           )
         : t(
             'Simulation: load ratio {ratio} is above {max}, solid fill {limit} for this powder; the model is outside the range it was built for.',
-            {
-              ratio: formatNumber(ratio, 2),
-              max: formatNumber(fillLoadRatioLimit(density, bulkDensity), 2),
-              limit,
-            },
+            { ratio: formatNumber(ratio, 2), max, limit },
           ),
-    name: t('solid fill above {limit}', { limit }),
+    line:
+      ratio === undefined || max === undefined
+        ? t('Solid fill {fill} is above the model limit of {limit}.', {
+            fill: formatNumber(fill, 2),
+            limit,
+          })
+        : t('Load ratio {ratio} is above the model limit of {max}.', {
+            ratio: formatNumber(ratio, 2),
+            max,
+          }),
   }
 }
 
@@ -99,10 +109,24 @@ export const statusText = (
   return line === undefined ? '' : text(status.prefix) + line
 }
 
-/** The short name of a warning code from the advisory registry, in the language of `i18n`. */
-function ruleName(code: string, i18n: I18n) {
-  const name = Object.entries(advisoryText).find(([id]) => id === code)?.[1].name
-  return name && translateMessage(name, i18n)
+/** One short sentence per rule of the advisory registry: what holds, for the list of a result's notes. */
+const ruleLines: Readonly<Record<keyof typeof advisoryText, Message>> = {
+  limitExceeded: msg('The peak pressure is above a CIP limit.'),
+  noCartridge: msg('No cartridge is chosen, so no CIP limit was checked.'),
+  noComparableLimit: msg('The cartridge has no CIP limit this result can be compared with.'),
+  rangeIncomplete: msg('Part of the pressure range could not be computed.'),
+  chargeTooSmall: msg('The charge is too small for the model.'),
+  resistanceNotApplied: msg('The bore resistance of the powder record is not applied.'),
+  loadRatioHigh: msg('The solid fill is above the model limit.'),
+  startPressureBelowResistance: msg('The start pressure has no effect.'),
+  gyrationRadiusWithoutTwist: msg('The radius of gyration is ignored: the twist is 0.'),
+  startPressureHeldOnce: msg('The start pressure holds the bullet once.'),
+}
+
+/** The sentence of a warning code; none for a code the registry does not hold. */
+const ruleLine = (code: string, t: Translator['t']) => {
+  const line = Object.entries(ruleLines).find(([id]) => id === code)?.[1]
+  return line && t(line)
 }
 
 /** A limit as shown with `d` decimals: in bar the record's value while it needs no more. */
@@ -135,6 +159,9 @@ function convertBarMessage(message: string, system: UnitSystem) {
       )
 }
 
+/** A warning as the page shows it: the full text, its one sentence where the code has one, and the code of its rule. */
+export type ShownWarning = { text: string; line?: string | undefined; code: string }
+
 /** `pressure` in Pa; its source as the standard with the sheet's date and the measuring method. */
 function limitExceededText(
   body: InteriorResponse,
@@ -143,13 +170,14 @@ function limitExceededText(
   system: UnitSystem,
   t: Translator['t'],
   i18n: I18n,
-): { text: string; name: string } {
+): ShownWarning {
   const u = system.pressure
   const range = body.pressureRange
   const name = `CIP ${l.symbol}${l.variant ? ` (${l.variant})` : ''}`
   const d = digitsAgainst([range.nominalPressure, range.highPressure], pressure, system)
   const shown = {
     name,
+    variant: l.variant ? ` (${l.variant})` : '',
     unit: u.symbol,
     limit: limitNumber(pressure, system, d),
     revised: l.revised ?? '',
@@ -165,14 +193,22 @@ function limitExceededText(
           'Simulated peak pressure {nominal} {unit} (range {low} to {high} {unit}) is above {name} {limit} {unit}, source CIP ({revised}, {method}).',
           shown,
         ),
-        name: t('above {name}', { name }),
+        line: t(
+          'Peak pressure {nominal} {unit} is above the CIP limit{variant} of {limit} {unit}.',
+          shown,
+        ),
+        code: 'limitExceeded',
       }
     : {
         text: t(
           'The upper end of the simulated peak pressure range, {high} {unit}, is above {name} {limit} {unit}, source CIP ({revised}, {method}); the nominal value is {nominal} {unit}.',
           shown,
         ),
-        name: t('range above {name}', { name }),
+        line: t(
+          'The pressure range reaches {high} {unit}, above the CIP limit{variant} of {limit} {unit}.',
+          shown,
+        ),
+        code: 'limitExceeded',
       }
 }
 
@@ -181,21 +217,26 @@ function typedLimitExceededText(
   l: Limit,
   shown: Readonly<Record<string, string | number>>,
   t: Translator['t'],
-): { text: string; name: string } {
+): ShownWarning {
   return l.nominalExceeded
     ? {
         text: t(
           'Simulated peak pressure {nominal} {unit} (range {low} to {high} {unit}) is above your Pmax {limit} {unit}.',
           shown,
         ),
-        name: t('above your Pmax'),
+        line: t('Peak pressure {nominal} {unit} is above your Pmax of {limit} {unit}.', shown),
+        code: 'limitExceeded',
       }
     : {
         text: t(
           'The upper end of the simulated peak pressure range, {high} {unit}, is above your Pmax {limit} {unit}; the nominal value is {nominal} {unit}.',
           shown,
         ),
-        name: t('range above your Pmax'),
+        line: t(
+          'The pressure range reaches {high} {unit}, above your Pmax of {limit} {unit}.',
+          shown,
+        ),
+        code: 'limitExceeded',
       }
 }
 
@@ -216,13 +257,14 @@ export function shownWarnings(
   system: UnitSystem,
   t: Translator['t'],
   i18n: I18n,
-): { text: string; name?: string | undefined }[] {
+): ShownWarning[] {
   return body.warnings.map((w) => {
     const l = w.code === 'limitExceeded' ? body.limits?.find((x) => warnedLimit(x, w)) : undefined
     if (l?.pressure === undefined || !l.exceeded)
       return {
         text: translateMessage(convertBarMessage(w.message, system), i18n),
-        name: ruleName(w.code, i18n),
+        line: ruleLine(w.code, t),
+        code: w.code,
       }
     return limitExceededText(body, l, l.pressure, system, t, i18n)
   })

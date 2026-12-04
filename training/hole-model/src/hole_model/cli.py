@@ -8,6 +8,7 @@ import platform
 import subprocess
 import sys
 from collections.abc import Iterator
+from fractions import Fraction
 from importlib.metadata import version
 from pathlib import Path
 
@@ -73,11 +74,11 @@ def f1(r: dict[str, float]) -> float:
 
 def real_counts(batch: int, share: float) -> Iterator[int]:
     """Real photos per step; the fraction of `batch * share` carries over, so a small share still draws real ones."""
-    per_step, drawn, step = batch * share, 0, 0
+    # exact: the share as the fraction it stands for (0.7 is 7/10), so 180 * 0.7 stays 126 at every step
+    per_step, drawn, step = batch * Fraction(share).limit_denominator(10**6), 0, 0
     while True:
         step += 1
-        # the epsilon keeps a whole product such as 100 * 0.29 from landing just below it
-        total = math.floor(step * per_step + 1e-9)
+        total = math.floor(step * per_step)
         yield total - drawn
         drawn = total
 
