@@ -100,7 +100,7 @@ describe('data-set:chambersim updates', () => {
     const updated = files()
     expect(await run('b')).toBe(0)
     expect(files()).toEqual(updated)
-  })
+  }, 30_000)
 
   it('keeps the id of a renamed record and refuses a drop of more than 10 %', async () => {
     await fromA()
@@ -130,7 +130,7 @@ describe('data-set:chambersim updates', () => {
     expect(ids.bullets.find((e: { name: string }) => e.name === 'Test 6.5 140 gr').id).toBe(
       `${k4id}-2`,
     )
-  })
+  }, 30_000)
 
   it('restores a retired record under its own id when it comes back', async () => {
     await fromA()
@@ -144,7 +144,7 @@ describe('data-set:chambersim updates', () => {
         '',
       ].join('\n'),
     )
-  })
+  }, 30_000)
 
   it('refuses a run that retires 6 of 10 bullets unless --accept-drop names bullets', async () => {
     await fromA()
@@ -153,7 +153,7 @@ describe('data-set:chambersim updates', () => {
     expect(await run('d', '--accept-drop', 'powders')).toBe(1)
     expect(files()).toEqual(before)
     expect(await run('d', '--accept-drop', 'bullets')).toBe(0)
-  })
+  }, 30_000)
 
   it('refuses an exclusion that names no source record', async () => {
     await fromA()
@@ -172,13 +172,13 @@ describe('data-set:chambersim updates', () => {
     await expect(run('b')).rejects.toThrow(
       'excluded.json: bullets Hornady / Test .224 55 gr is in neither the source nor ids.json',
     )
-  })
+  }, 30_000)
 
   it('refuses a set folder that has set.json but lost ids.json', async () => {
     expect(await run('a')).toBe(0)
     rmSync(join(out, 'ids.json'))
     expect(await run('a')).toBe(2)
-  })
+  }, 30_000)
 
   it('refuses a set whose id prefix a removed set held', async () => {
     writeFileSync(

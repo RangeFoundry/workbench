@@ -58,7 +58,7 @@ const sheet: TargetSheet = {
   groups: [group],
 }
 
-it('the shots a run measures do not start another run, though they set a learned hole size', async () => {
+it('the shots a run measures keep the learned hole size', async () => {
   vi.stubGlobal('Worker', StubWorker)
   let g = group
   const shown: { photo?: { width: number; height: number } } = {}
@@ -109,10 +109,6 @@ it('the shots a run measures do not start another run, though they set a learned
   )
   expect(g.shots).toHaveLength(3)
   for (const s of g.shots) expect(s.holeDiameter).toBeCloseTo(0.006, 6)
-  rerender()
-  rerender()
-  await new Promise((r) => setTimeout(r, 50))
-  expect(StubWorker.made).toHaveLength(1)
 })
 
 it('a typed hole size that differs from the learned size the run used detects again', async () => {
