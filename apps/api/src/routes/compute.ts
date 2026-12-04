@@ -15,6 +15,7 @@ import type { FastifyError, FastifyPluginAsync } from 'fastify'
 import { computeErrorHandler } from '../compute/error-handler.ts'
 import { API_PREFIX } from '../version.ts'
 import { describeAnswers } from './identity.ts'
+import { noQuery } from './schemas.ts'
 
 /**
  * Exterior trajectory and truing, interior simulation and Miller stability.
@@ -53,6 +54,7 @@ export const computeRoutes: FastifyPluginAsync<OperationContext> = async (
       `/${op.name}`,
       {
         bodyLimit: (loadFile ? 1024 : 256) * 1024,
+        ...(!loadFile && { schema: { querystring: noQuery } }),
         config: { ...docs(op), ...(loadFile && { query: simulateQuery }) },
       },
       async (request, reply) => {

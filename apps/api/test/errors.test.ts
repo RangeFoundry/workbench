@@ -1,5 +1,5 @@
 import { Writable } from 'node:stream'
-import { inlineRunner } from '@rangefoundry/use-cases'
+import { inlineRunner, operations } from '@rangefoundry/use-cases'
 import type { Catalogue } from '@rangefoundry/use-cases/catalog'
 import { describe, expect, it } from 'vitest'
 import { buildApp } from '../src/app.ts'
@@ -120,6 +120,30 @@ describe('error bodies', () => {
       for (const q of ['%01', 'a%01b', '%1F', '%7F', '%C2%9F']) {
         const res = await app.inject({ url: `${API_PREFIX}/cartridges?q=${q}` })
         expect([q, res.statusCode]).toEqual([q, 400])
+      }
+    } finally {
+      await app.close()
+    }
+  })
+
+  it('refuses a query parameter on a compute route without a query, naming it', async () => {
+    const app = buildApp({ catalogue: testCatalogue(bundle), compute: inlineRunner })
+    try {
+      for (const op of operations.filter((o) => o.name !== 'interior/load-file')) {
+        const res = await app.inject({
+          method: 'POST',
+          url: `${API_PREFIX}/${op.name}?junk=1`,
+          payload: op.example as object,
+        })
+        expect([op.name, res.json()]).toEqual([
+          op.name,
+          {
+            statusCode: 400,
+            code: 'FST_ERR_VALIDATION',
+            error: 'Bad Request',
+            message: 'querystring must NOT have additional properties: junk',
+          },
+        ])
       }
     } finally {
       await app.close()
