@@ -4783,15 +4783,11 @@ main .library-head.page-panel-head > .page-panel-title {
   line-height: var(--field-height, 1.5rem);
 }
 
-/* from 75em two picks per row, a bullet's Length row under its pick, so the cards and the figure keep the window's height */
+/* from 75em two picks per row, so the cards and the figure keep the window's height */
 @media screen and (width >= 75em) {
   .workbench .picks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     flex: none;
-  }
-
-  .workbench .picks > .pick[data-pick="bullet"] + .mantine-InputWrapper-root {
-    grid-column: 2;
   }
 }
 
