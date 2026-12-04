@@ -236,6 +236,11 @@ export function useHoleDetection({
   const runScale = useRef(1)
   /** Whether that run measured its hole size: else an accepted proposal keeps no hole diameter. */
   const runMeasured = useRef(false)
+  /** The group as last rendered: a run's reply sees the shots placed while it ran. */
+  const shownGroup = useRef(group)
+  useEffect(() => {
+    shownGroup.current = group
+  })
   /** The requested hole size of the last run (source and m) and the size it used, m: another request that changes the size used detects again. */
   const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
   const { system } = useUnits()
@@ -425,17 +430,19 @@ export function useHoleDetection({
     pxPerM: number,
     measuredHole = measured,
   ) {
-    if (!group || !frame) return 0
+    const now = shownGroup.current
+    if (!now || !frame) return 0
     const byHand = (g: ShotGroup) => ({
       ...g,
       shots: g.shots.filter((s) => s.placement !== 'detected'),
     })
-    const list = proposalsClearOfShots(
+    const clear = proposalsClearOfShots(
       m.proposals.map((p, i) => ({ ...p, id: i })),
-      byHand(group),
+      byHand(now),
       frame,
       hole * pxPerM,
     )
+    const list = clear.slice(0, Math.max(0, 1000 - byHand(now).shots.length))
     const unsure = list.filter(isMaybe)
     onGroup((g) => acceptProposals(byHand(g), list, frame, pxPerM, measuredHole).group)
     runScale.current = pxPerM
@@ -447,7 +454,7 @@ export function useHoleDetection({
     if (tool === 'select') startTool('shot')
     say(
       (_, i18n) =>
-        `${i18n._('holeDetection.shotsFoundUnsure', { count: list.length, unsure: unsure.length }, { message: '{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole.', formats: ungrouped })}${flaggedNote(m.flagged, i18n)}`,
+        `${i18n._('holeDetection.shotsFoundUnsure', { count: list.length, unsure: unsure.length }, { message: '{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole.', formats: ungrouped })}${list.length < clear.length ? ` ${i18n._({ id: 'targetEditor.groupHoldsMost1000', message: 'A group holds at most 1000 shots.' })}` : ''}${flaggedNote(m.flagged, i18n)}`,
       false,
       // the result shows first, then the Shot tool's hint
       true,
@@ -712,6 +719,13 @@ export function useHoleDetection({
   const toggle = (p: EditorProposal) => {
     if (!frame || !group) return
     const at = shotOn(p)
+    if (at < 0 && group.shots.length >= 1000)
+      return say((_, i18n) =>
+        i18n._({
+          id: 'targetEditor.groupHoldsMost1000',
+          message: 'A group holds at most 1000 shots.',
+        }),
+      )
     if (at < 0)
       onGroup((g) => acceptProposals(g, [p], frame, runScale.current, runMeasured.current).group)
     else onGroup((g) => ({ ...g, shots: g.shots.filter((_, i) => i !== at) }))
