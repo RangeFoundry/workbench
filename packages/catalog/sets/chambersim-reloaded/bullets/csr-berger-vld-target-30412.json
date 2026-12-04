@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-vld-target-30412",
+  "manufacturer": "berger",
+  "name": "VLD Target 30412",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 11.33980925
+  },
+  "length": {
+    "value": 34.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 4.6
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.512
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.262
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "csr-accurate-no-2",
+  "manufacturer": "accurate",
+  "name": "No. 2",
+  "sourceModel": {
+    "model": "chambersim-records",
+    "burnRate": 3.6541,
+    "form": {
+      "a0": 0,
+      "a1": 0,
+      "z1": 0.3,
+      "z2": 0.6
+    },
+    "heat": {
+      "value": 3800000
+    },
+    "gamma": 1.23,
+    "density": {
+      "value": 1.58
+    },
+    "bulkDensity": {
+      "value": 0.61
+    },
+    "referenceTemperature": {
+      "value": 294.15
+    },
+    "quality": 0.1
+  },
+  "note": "Burn rate Ba fitted to 145 start and maximum loads of the manufacturer's published load data (8 cartridges), velocity error 11.6 % rms, pressure error 30 % rms (published pressures). Not published and therefore only typical or chosen values: Qex (the type (single/double base) is not published, single-base assumed because it fits the velocities better), k, material density pc, bulk density pcd, and the form function (a0, z1, z2: the data hardly determine it). Check every load against the manufacturer's current load data. Handgun or shotgun powder: the model is made for rifle pressures, so the errors are larger than for rifle powders. Fewer data or a poorer fit than most other records (see the quality Qlty): use with more caution. Bulk density 610 kg/m3 of the original program's record.",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["sourceModel"],
+        "note": "Hodgdon Reloading Manual 2024 and Western Powders Handloading Guide 8.0 (loads, velocities, PSI pressures; scripts/data/loaddata)"
+      }
+    ]
+  }
+}

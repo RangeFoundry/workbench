@@ -1,0 +1,43 @@
+{
+  "id": "csr-styria-arms-aero-sb-hsd-4-364-150-gr",
+  "manufacturer": "styria-arms",
+  "name": "AERO SB, HSD 4 .364 150 gr",
+  "caliber": ".366",
+  "diameter": {
+    "value": 9.25
+  },
+  "mass": {
+    "value": 9.7198365
+  },
+  "length": {
+    "value": 23.7
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 8.71
+    },
+    "length": {
+      "value": 2.2
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.1621
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Styria Arms Mayerl, 01-Oct-2026)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

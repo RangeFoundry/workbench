@@ -1,0 +1,33 @@
+{
+  "id": "csr-nosler-varmageddon-34057",
+  "manufacturer": "nosler",
+  "name": "Varmageddon 34057",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 7.1278801
+  },
+  "length": {
+    "value": 23.4
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.293
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

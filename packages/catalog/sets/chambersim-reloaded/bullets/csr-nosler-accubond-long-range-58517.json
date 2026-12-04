@@ -1,0 +1,36 @@
+{
+  "id": "csr-nosler-accubond-long-range-58517",
+  "manufacturer": "nosler",
+  "name": "AccuBond Long Range 58517",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 11.33980925
+  },
+  "length": {
+    "value": 39.1
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.648
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "csr-hornady-interlock-3130",
+  "manufacturer": "hornady",
+  "name": "InterLock 3130",
+  "caliber": ".312",
+  "diameter": {
+    "value": 7.92
+  },
+  "mass": {
+    "value": 11.27501034
+  },
+  "length": {
+    "value": 28.9
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.262
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

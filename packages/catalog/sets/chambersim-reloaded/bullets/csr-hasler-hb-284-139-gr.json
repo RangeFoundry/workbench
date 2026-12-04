@@ -1,0 +1,34 @@
+{
+  "id": "csr-hasler-hb-284-139-gr",
+  "manufacturer": "hasler",
+  "name": "HB .284 139 gr",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 8.94224958
+  },
+  "length": {
+    "value": 32.69
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 1.75
+    }
+  },
+  "note": "Monolithic copper alloy, ringed body slightly under bore diameter (only the rings engrave); Hasler Bull: further development of the Ariete with greater expansion. Dimensions and BC from the manufacturer's bullet file (haslerbullets.com, 18-Apr-2019)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-otm-tactical-30112",
+  "manufacturer": "berger",
+  "name": "OTM Tactical 30112",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 14.9037493
+  },
+  "length": {
+    "value": 40.8
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 6.9
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.71
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.364
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

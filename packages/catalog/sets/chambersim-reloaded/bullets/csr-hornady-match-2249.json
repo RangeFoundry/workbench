@@ -1,0 +1,42 @@
+{
+  "id": "csr-hornady-match-2249",
+  "manufacturer": "hornady",
+  "name": "Match 2249",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 3.36954332
+  },
+  "length": {
+    "value": 18.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.1
+    },
+    "length": {
+      "value": 1.5
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.229
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

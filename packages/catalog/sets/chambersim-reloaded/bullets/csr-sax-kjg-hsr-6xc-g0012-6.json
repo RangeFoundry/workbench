@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-kjg-hsr-6xc-g0012-6",
+  "manufacturer": "sax",
+  "name": "KJG-HSR 6XC G0012.6",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.18
+  },
+  "mass": {
+    "value": 5.300550838
+  },
+  "length": {
+    "value": 28.2
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.41
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

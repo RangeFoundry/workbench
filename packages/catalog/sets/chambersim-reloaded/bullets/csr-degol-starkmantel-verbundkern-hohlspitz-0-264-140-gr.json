@@ -1,0 +1,45 @@
+{
+  "id": "csr-degol-starkmantel-verbundkern-hohlspitz-0-264-140-gr",
+  "manufacturer": "degol",
+  "name": "Starkmantel Verbundkern Hohlspitz 0.264 140 gr",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 9.0718474
+  },
+  "length": {
+    "value": 35.3
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.4
+    },
+    "length": {
+      "value": 5.9
+    }
+  },
+  "note": "Length estimated from mass, diameter and bullet type and scaled by 1.07, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "base"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type and scaled by 1.07, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain"
+      }
+    ]
+  }
+}

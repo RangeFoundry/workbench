@@ -1,0 +1,42 @@
+{
+  "id": "csr-sako-powerhead-blade-0-265-120-gr",
+  "manufacturer": "sako",
+  "name": "Powerhead Blade 0.265 120 gr",
+  "caliber": ".265",
+  "diameter": {
+    "value": 6.73
+  },
+  "mass": {
+    "value": 7.7758692
+  },
+  "length": {
+    "value": 29
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.348
+    }
+  ],
+  "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "ballisticCoefficients"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain"
+      }
+    ]
+  }
+}

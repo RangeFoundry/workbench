@@ -1,0 +1,43 @@
+{
+  "id": "csr-styria-arms-aero-solr-375-325-gr",
+  "manufacturer": "styria-arms",
+  "name": "AERO SOLR, .375 325 gr",
+  "caliber": ".375",
+  "diameter": {
+    "value": 9.52
+  },
+  "mass": {
+    "value": 21.05964575
+  },
+  "length": {
+    "value": 46.99
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7.83
+    },
+    "length": {
+      "value": 7
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.668
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Styria Arms Mayerl, 01-Oct-2026)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

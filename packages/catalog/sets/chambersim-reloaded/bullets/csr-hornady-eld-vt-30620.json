@@ -1,0 +1,38 @@
+{
+  "id": "csr-hornady-eld-vt-30620",
+  "manufacturer": "hornady",
+  "name": "ELD-VT 30620",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 11.27501034
+  },
+  "length": {
+    "value": 36.6
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.573
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.289
+    }
+  ],
+  "note": "Length measured on the illustration of hornady.com (side view of the bullet, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

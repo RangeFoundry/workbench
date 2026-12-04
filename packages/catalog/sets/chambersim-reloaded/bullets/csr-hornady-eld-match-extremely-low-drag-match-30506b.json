@@ -1,0 +1,38 @@
+{
+  "id": "csr-hornady-eld-match-extremely-low-drag-match-30506b",
+  "manufacturer": "hornady",
+  "name": "ELD Match Extremely Low Drag Match 30506B",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 10.88621688
+  },
+  "length": {
+    "value": 32.5
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.523
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.263
+    }
+  ],
+  "note": "Length measured on the illustration of hornady.com (side view of the bullet, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

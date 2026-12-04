@@ -1,0 +1,40 @@
+{
+  "id": "csr-hasler-lr-416-408-gr",
+  "manufacturer": "hasler",
+  "name": "LR .416 408 gr",
+  "caliber": ".416",
+  "diameter": {
+    "value": 10.57
+  },
+  "mass": {
+    "value": 26.43795528
+  },
+  "length": {
+    "value": 49
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 6.3
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.5
+    }
+  ],
+  "note": "Monolithic copper alloy, ringed body slightly under bore diameter (only the rings engrave); Hasler Long Range: spitzer boat tail. Dimensions and BC from the manufacturer's bullet file (haslerbullets.com, 18-Apr-2019)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

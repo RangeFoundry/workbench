@@ -1,0 +1,46 @@
+{
+  "id": "csr-lapua-scenar-gb528-338-300-gr",
+  "manufacturer": "lapua",
+  "name": "Scenar GB528 .338 300 gr",
+  "caliber": ".338",
+  "diameter": {
+    "value": 8.59
+  },
+  "mass": {
+    "value": 19.439673
+  },
+  "length": {
+    "value": 43.99
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7.1
+    },
+    "length": {
+      "value": 6.2
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.736
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.368
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

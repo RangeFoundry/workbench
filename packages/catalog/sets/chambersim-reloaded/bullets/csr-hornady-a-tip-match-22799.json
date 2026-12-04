@@ -1,0 +1,38 @@
+{
+  "id": "csr-hornady-a-tip-match-22799",
+  "manufacturer": "hornady",
+  "name": "A-Tip Match 22799",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 4.92471716
+  },
+  "length": {
+    "value": 27.1
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.413
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.208
+    }
+  ],
+  "note": "Length measured on the illustration of hornady.com (side view of the bullet, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

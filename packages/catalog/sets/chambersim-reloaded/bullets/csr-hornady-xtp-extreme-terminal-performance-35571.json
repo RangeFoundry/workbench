@@ -1,0 +1,34 @@
+{
+  "id": "csr-hornady-xtp-extreme-terminal-performance-35571",
+  "manufacturer": "hornady",
+  "name": "XTP eXtreme Terminal Performance 35571",
+  "caliber": ".355",
+  "diameter": {
+    "value": 9.02
+  },
+  "mass": {
+    "value": 8.03506484
+  },
+  "length": {
+    "value": 14.7
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.145
+    }
+  ],
+  "note": "124 gr 9 mm / .357 SIG XTP; length from the original program's record HP/XTP 35571 (not validated)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

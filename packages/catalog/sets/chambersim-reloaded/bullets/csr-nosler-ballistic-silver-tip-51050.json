@@ -1,0 +1,36 @@
+{
+  "id": "csr-nosler-ballistic-silver-tip-51050",
+  "manufacturer": "nosler",
+  "name": "Ballistic Silver Tip 51050",
+  "caliber": ".257",
+  "diameter": {
+    "value": 6.53
+  },
+  "mass": {
+    "value": 7.45187465
+  },
+  "length": {
+    "value": 30.9
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.453
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

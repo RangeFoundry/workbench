@@ -491,6 +491,7 @@ export type RecordsRead = {
     published: LocatedPublishedLoads[];
     loadTables: LoadTables | undefined;
     singleRoot: boolean;
+    dataSet?: boolean;
 };
 
 // @public

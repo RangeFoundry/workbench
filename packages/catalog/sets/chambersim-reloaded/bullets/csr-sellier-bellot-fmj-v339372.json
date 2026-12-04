@@ -1,0 +1,37 @@
+{
+  "id": "csr-sellier-bellot-fmj-v339372",
+  "manufacturer": "sellier-bellot",
+  "name": "FMJ V339372",
+  "caliber": ".323",
+  "diameter": {
+    "value": 8.2
+  },
+  "mass": {
+    "value": 12.70058636
+  },
+  "length": {
+    "value": 32.2
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7
+    },
+    "length": {
+      "value": 4.4
+    }
+  },
+  "note": "Length, base diameter and boat-tail length measured on a sample bullet",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

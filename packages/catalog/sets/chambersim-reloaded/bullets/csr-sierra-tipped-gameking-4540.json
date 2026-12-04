@@ -1,0 +1,28 @@
+{
+  "id": "csr-sierra-tipped-gameking-4540",
+  "manufacturer": "sierra",
+  "name": "Tipped GameKing 4540",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 9.0718474
+  },
+  "length": {
+    "value": 33.6
+  },
+  "note": "Length measured on the product photo of sierrabullets.com (side view of the bullet, length / width x diameter), about 3 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

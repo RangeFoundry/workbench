@@ -1,0 +1,46 @@
+{
+  "id": "csr-hornady-eld-vt-26103",
+  "manufacturer": "hornady",
+  "name": "ELD-VT 26103",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 6.479891
+  },
+  "length": {
+    "value": 24.4
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.448
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.226
+    }
+  ],
+  "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "ballisticCoefficients"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain"
+      }
+    ]
+  }
+}

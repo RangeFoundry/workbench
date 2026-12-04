@@ -1,0 +1,43 @@
+{
+  "id": "csr-steinbockprecision-308-165-gr",
+  "manufacturer": "steinbockprecision",
+  "name": ".308 165 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 10.69182015
+  },
+  "length": {
+    "value": 36
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7.11
+    },
+    "length": {
+      "value": 3
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.448
+    }
+  ],
+  "note": "Boat tail bullet of Steinbock Precision. Length, base diameter, boat-tail length and G1 ballistic coefficient as published by the manufacturer on the Steinbock Precision website (one BC value, not split by velocity). The initial gas pressure is the rifle default, it is not part of the published data.",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

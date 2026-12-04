@@ -1,0 +1,39 @@
+{
+  "id": "csr-lapua-lswc-c384-359-159-gr",
+  "manufacturer": "lapua",
+  "name": "LSWC C384 .359 159 gr",
+  "caliber": ".358",
+  "diameter": {
+    "value": 9.12
+  },
+  "mass": {
+    "value": 10.30302669
+  },
+  "length": {
+    "value": 17.6
+  },
+  "construction": {
+    "raw": "lead",
+    "core": {
+      "material": "lead"
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.12
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "construction", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

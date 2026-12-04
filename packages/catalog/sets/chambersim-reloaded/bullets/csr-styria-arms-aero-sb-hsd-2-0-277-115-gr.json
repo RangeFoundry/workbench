@@ -1,0 +1,43 @@
+{
+  "id": "csr-styria-arms-aero-sb-hsd-2-0-277-115-gr",
+  "manufacturer": "styria-arms",
+  "name": "AERO SB, HSD 2,0 .277 115 gr",
+  "caliber": ".277",
+  "diameter": {
+    "value": 7.04
+  },
+  "mass": {
+    "value": 7.45187465
+  },
+  "length": {
+    "value": 30.4
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.97
+    },
+    "length": {
+      "value": 4.39
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.334
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Styria Arms Mayerl, 01-Oct-2026)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

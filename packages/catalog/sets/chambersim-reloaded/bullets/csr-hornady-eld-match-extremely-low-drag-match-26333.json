@@ -1,0 +1,46 @@
+{
+  "id": "csr-hornady-eld-match-extremely-low-drag-match-26333",
+  "manufacturer": "hornady",
+  "name": "ELD Match Extremely Low Drag Match 26333",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 9.52543977
+  },
+  "length": {
+    "value": 36.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.6
+    },
+    "length": {
+      "value": 2.5
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.697
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.351
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

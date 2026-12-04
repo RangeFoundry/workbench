@@ -1,0 +1,18 @@
+{
+  "id": "chambersim-reloaded",
+  "title": "ChamberSim Reloaded project database",
+  "label": "CSR",
+  "idPrefix": "csr",
+  "source": "chambersim-reloaded-project-database",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Bullet and powder records from the ChamberSim Reloaded project database (https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data), licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). These records are ChamberSim Reloaded's data, not RangeFoundry's, and the RangeFoundry catalog license does not apply to them. Converted to this app's record format: units and field names changed, values of the source program's solver left out or shown apart, makers matched to this app's maker list. The converted records are licensed under CC BY-SA 4.0. Powder burn values (Ba and the form function) are ChamberSim Reloaded's own fits to makers' published load tables. Some bulk densities come from makers' guides or from tireur_reloaded (https://github.com/fbastin/tireur_reloaded, MIT License). To ask for these records to be removed, open an issue at https://github.com/RangeFoundry/workbench/issues.",
+  "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+  "removalContact": "https://github.com/RangeFoundry/workbench/issues",
+  "commit": "ee01449d15372f2739db7c93fa4b3289e06dd597",
+  "committed": "2026-12-03",
+  "counts": {
+    "manufacturers": 39,
+    "bullets": 3148,
+    "powders": 279
+  }
+}

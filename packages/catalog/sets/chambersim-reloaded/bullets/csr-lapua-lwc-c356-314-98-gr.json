@@ -1,0 +1,39 @@
+{
+  "id": "csr-lapua-lwc-c356-314-98-gr",
+  "manufacturer": "lapua",
+  "name": "LWC C356 .314 98 gr",
+  "caliber": ".314",
+  "diameter": {
+    "value": 7.98
+  },
+  "mass": {
+    "value": 6.35029318
+  },
+  "length": {
+    "value": 14.71
+  },
+  "construction": {
+    "raw": "lead",
+    "core": {
+      "material": "lead"
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.041
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "construction", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

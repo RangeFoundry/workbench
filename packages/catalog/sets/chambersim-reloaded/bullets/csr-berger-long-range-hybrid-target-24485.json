@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-long-range-hybrid-target-24485",
+  "manufacturer": "berger",
+  "name": "Long Range Hybrid Target 24485",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 7.06308119
+  },
+  "length": {
+    "value": 32.4
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 4.3
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.568
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.292
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

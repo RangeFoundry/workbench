@@ -1,0 +1,36 @@
+{
+  "id": "csr-degol-starkmantel-verbundkern-rundkopf-0-356-250-gr",
+  "manufacturer": "degol",
+  "name": "Starkmantel Verbundkern Rundkopf 0.356 250 gr",
+  "caliber": ".356",
+  "diameter": {
+    "value": 9.04
+  },
+  "mass": {
+    "value": 16.1997275
+  },
+  "length": {
+    "value": 28.2
+  },
+  "note": "Length estimated from mass, diameter and bullet type and scaled by 0.91, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type and scaled by 0.91, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain"
+      }
+    ]
+  }
+}

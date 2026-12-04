@@ -1,0 +1,28 @@
+{
+  "id": "csr-h-n-wc-h-hb-hs-357-148-gr",
+  "manufacturer": "h-n",
+  "name": "WC H-HB HS .357 148 gr",
+  "caliber": ".357",
+  "diameter": {
+    "value": 9.07
+  },
+  "mass": {
+    "value": 9.59023868
+  },
+  "length": {
+    "value": 16.5
+  },
+  "note": "Length measured on the product photo of hn-sport.de (standing bullet; camera elevation and scale fixed with a caliper measurement of one bullet), about 4 % uncertain; hollow base",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

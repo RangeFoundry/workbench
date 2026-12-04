@@ -37,6 +37,12 @@ path = [
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "LicenseRef-Published-Facts AND CC-BY-SA-4.0"
 
+# The ChamberSim Reloaded data set: that project's data, converted (packages/catalog/sets/chambersim-reloaded/set.json, NOTICE).
+[[annotations]]
+path = "packages/catalog/sets/chambersim-reloaded/**"
+SPDX-FileCopyrightText = "the ChamberSim Reloaded contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
 # The invented test fixture records: the project's own data, under the catalog's data license.
 [[annotations]]
 path = "tooling/test-kit/records/**"

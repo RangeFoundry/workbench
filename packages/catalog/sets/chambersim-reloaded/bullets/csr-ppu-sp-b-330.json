@@ -1,0 +1,27 @@
+{
+  "id": "csr-ppu-sp-b-330",
+  "manufacturer": "ppu",
+  "name": "SP B-330",
+  "caliber": ".365",
+  "diameter": {
+    "value": 9.27
+  },
+  "mass": {
+    "value": 18.46768935
+  },
+  "length": {
+    "value": 31.4
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

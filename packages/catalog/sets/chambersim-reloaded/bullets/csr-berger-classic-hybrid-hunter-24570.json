@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-classic-hybrid-hunter-24570",
+  "manufacturer": "berger",
+  "name": "Classic Hybrid Hunter 24570",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 6.15589645
+  },
+  "length": {
+    "value": 27.2
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 4.2
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.434
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.223
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

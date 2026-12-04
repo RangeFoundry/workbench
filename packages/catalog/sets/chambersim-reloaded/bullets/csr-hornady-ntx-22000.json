@@ -1,0 +1,51 @@
+{
+  "id": "csr-hornady-ntx-22000",
+  "manufacturer": "hornady",
+  "name": "NTX 22000",
+  "caliber": ".204",
+  "diameter": {
+    "value": 5.18
+  },
+  "mass": {
+    "value": 1.55517384
+  },
+  "length": {
+    "value": 10.4
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 4.1
+    },
+    "length": {
+      "value": 1
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.17
+    }
+  ],
+  "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "base", "ballisticCoefficients"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain"
+      }
+    ]
+  }
+}

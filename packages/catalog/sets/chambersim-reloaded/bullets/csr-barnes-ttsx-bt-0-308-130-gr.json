@@ -1,0 +1,39 @@
+{
+  "id": "csr-barnes-ttsx-bt-0-308-130-gr",
+  "manufacturer": "barnes",
+  "name": "TTSX BT 0.308 130 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 8.4238583
+  },
+  "length": {
+    "value": 26.4
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "note": "Length estimated from mass, diameter and bullet type (copper), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "base"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (copper), about 10 % uncertain"
+      }
+    ]
+  }
+}

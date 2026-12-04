@@ -1,0 +1,27 @@
+{
+  "id": "csr-sierra-rn-sports-master-8005",
+  "manufacturer": "sierra",
+  "name": "RN SPORTS MASTER 8005",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 5.50790735
+  },
+  "length": {
+    "value": 13.6
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

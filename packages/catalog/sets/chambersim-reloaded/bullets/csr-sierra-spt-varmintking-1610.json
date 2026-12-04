@@ -1,0 +1,27 @@
+{
+  "id": "csr-sierra-spt-varmintking-1610",
+  "manufacturer": "sierra",
+  "name": "SPT VarmintKing 1610",
+  "caliber": ".257",
+  "diameter": {
+    "value": 6.53
+  },
+  "mass": {
+    "value": 5.63750517
+  },
+  "length": {
+    "value": 21.9
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}
