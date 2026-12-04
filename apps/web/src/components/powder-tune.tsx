@@ -1314,7 +1314,7 @@ export function PowderTune() {
 
   function choose(ref: string) {
     setPowder(ref)
-    window.history.replaceState(null, '', tunePowderHref(ref))
+    window.history.replaceState(window.history.state, '', tunePowderHref(ref))
   }
 
   return (
