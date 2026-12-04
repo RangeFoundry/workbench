@@ -12,7 +12,7 @@ test('a value changed over its record is marked and one click gives the record v
   await openSavedLoad(page)
   const form = loadForm(page)
   const reset = (label: string) =>
-    form.getByRole('button', { name: new RegExp(`^Reset ${label} to the record value`) })
+    form.getByRole('button', { name: new RegExp(`^Reset ${label} to the (record value|default)`) })
 
   // a Bullet card value
   const diameter = form.getByRole('textbox', { name: /^Diameter/ })
@@ -89,7 +89,7 @@ test('a typed bore diameter leaves the record bore area, which describes the rec
   // the area is empty: the circle of the bore diameter shows as its placeholder
   await expect(area).toHaveValue('')
   await expect(area).toHaveAttribute('placeholder', /\d/)
-  await form.getByRole('button', { name: /^Reset Bore diameter to the record value/ }).click()
+  await form.getByRole('button', { name: /^Reset Bore diameter to the default/ }).click()
   await expect(area).toHaveValue(record)
 })
 

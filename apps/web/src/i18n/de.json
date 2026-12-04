@@ -139,7 +139,10 @@
   "Chamber, {where}": "Patronenlager, {where}",
   "Changed from the record value {value}.": "Gegenüber dem Wert des Datensatzes geändert: {value}.",
   "Reset {label} to the record value {value}": "{label} auf den Wert des Datensatzes zurücksetzen: {value}",
+  "Changed from the default {value}.": "Gegenüber dem Standardwert geändert: {value}.",
+  "Reset {label} to the default {value}": "{label} auf den Standardwert zurücksetzen: {value}",
   "Reset card": "Karte zurücksetzen",
+  "Reset all": "Alle zurücksetzen",
   "The new record replaced {count} changed value.|The new record replaced {count} changed values.": {
     "one": "Der neue Datensatz hat {count} geänderten Wert ersetzt.",
     "other": "Der neue Datensatz hat {count} geänderte Werte ersetzt."

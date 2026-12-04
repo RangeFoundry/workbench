@@ -137,6 +137,7 @@ test('a powder design fills the model values, is marked and named in the run and
     .click()
   await input(/^Usable case volume/).fill('3.2')
   await input(/^Charge mass/).fill('2.4')
+  await openMore(page, 'firearm')
   await input(/^Bullet travel/).fill('600')
   await input(/^Twist/).fill('305')
   await input(/^Charge mass/).press('Control+Enter')
