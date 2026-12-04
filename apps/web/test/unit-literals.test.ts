@@ -10,7 +10,6 @@ const literal =
 
 /** Lines that use such a number for something else: time, bytes, pixels, rotation speed, tolerances. */
 const other: [file: string, text: string][] = [
-  ['apps/web/src/lib/api-client.ts', 'out.retryAfter * 1000'],
   ['apps/web/src/lib/user-data.ts', 'maxFileBytes / 1e6'],
   ['apps/web/src/lib/user-data-wording.ts', 'maxFileBytes / 1e6'],
   ['apps/web/src/components/saved-loads.tsx', 'bytes'],

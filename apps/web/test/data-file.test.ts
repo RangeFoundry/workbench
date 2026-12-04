@@ -3,6 +3,25 @@ import { dataFile } from '../src/lib/data-file.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+it('a read that never answers fails at its timeout, and the next read fetches the file again', async () => {
+  const timeout = new AbortController()
+  vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal)
+  vi.stubGlobal('navigator', { serviceWorker: { controller: {} } })
+  vi.stubGlobal(
+    'fetch',
+    (_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) =>
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
+      ),
+  )
+  const stalled = dataFile('bullets/stalled')
+  timeout.abort(new DOMException('timed out', 'TimeoutError'))
+  await expect(stalled).rejects.toThrow('timed out')
+  vi.stubGlobal('fetch', async () => Response.json({ id: 'stalled' }))
+  expect(await dataFile('bullets/stalled')).toEqual({ id: 'stalled' })
 })
 
 it('a page the worker does not control yet stores a record in the cache the worker reads records from', async () => {

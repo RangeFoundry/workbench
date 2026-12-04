@@ -350,31 +350,12 @@ describe('filters and sort', () => {
 
 describe('postRun', () => {
   const answer = { result: { points: [1, 2], peakBreechPressure: 1 }, pressureRange: {} }
-  const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
-    new Response(JSON.stringify(body), { status, headers })
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
   it('returns the answer without its points', async () => {
     vi.stubGlobal('fetch', async () => json(answer))
     const r = await postInteriorRun({}, new AbortController().signal)
     expect(r && 'answer' in r && r.answer.result.points).toEqual([])
-  })
-
-  it('asks again after a busy pool and gives the answer', async () => {
-    vi.useFakeTimers()
-    const calls: number[] = []
-    vi.stubGlobal('fetch', () => {
-      calls.push(1)
-      return Promise.resolve(
-        calls.length < 3
-          ? json({ reason: 'busy', message: 'busy' }, 503, { 'retry-after': '1' })
-          : json(answer),
-      )
-    })
-    const pending = postInteriorRun({}, new AbortController().signal)
-    await vi.advanceTimersByTimeAsync(2500)
-    const r = await pending
-    expect(calls).toHaveLength(3)
-    expect(r && 'answer' in r).toBe(true)
   })
 
   it('gives the API message of a refused run and no retry', async () => {
@@ -396,20 +377,6 @@ describe('postRun', () => {
     expect(await postInteriorRun({}, new AbortController().signal)).toEqual({
       reason: 'A data file did not load or the computation failed. Check the connection and retry.',
     })
-  })
-
-  it('returns at once when aborted while a busy answer is read', async () => {
-    vi.useFakeTimers()
-    const abort = new AbortController()
-    vi.stubGlobal('fetch', () => {
-      const res = json({ reason: 'busy', message: 'busy' }, 503, { 'retry-after': '30' })
-      // the abort lands between the answer and the wait for the pool
-      queueMicrotask(() => abort.abort())
-      return Promise.resolve(res)
-    })
-    const pending = postInteriorRun({}, abort.signal)
-    // no timer advance: the 30 s wait must not be entered
-    expect(await pending).toBeUndefined()
   })
 
   it('returns nothing when aborted', async () => {

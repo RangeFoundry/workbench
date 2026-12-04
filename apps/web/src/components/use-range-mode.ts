@@ -269,7 +269,7 @@ export function useRangeMode() {
       .catch((e: unknown) => current && setProblem({ say: () => errorText(e) }))
     const url = new URL(window.location.href)
     url.searchParams.set('load', loadId)
-    window.history.replaceState(null, '', url)
+    window.history.replaceState(window.history.state, '', url)
     return () => {
       current = false
     }
@@ -470,7 +470,7 @@ export function useRangeMode() {
       setStepKey(key)
       const url = new URL(window.location.href)
       url.searchParams.set('step', key)
-      window.history.replaceState(null, '', url)
+      window.history.replaceState(window.history.state, '', url)
     },
     session,
     string,
