@@ -1,0 +1,40 @@
+{
+  "id": "csr-hasler-h-308-150-gr",
+  "manufacturer": "hasler",
+  "name": "H .308 150 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 9.7198365
+  },
+  "length": {
+    "value": 31.7
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 5.4
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.41
+    }
+  ],
+  "note": "Monolithic copper alloy, ringed body slightly under bore diameter (only the rings engrave); Hasler Hunting: HPBT with 3-4 internal grooves for even expansion. Dimensions and BC from the manufacturer's bullet file (haslerbullets.com, 18-Apr-2019)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

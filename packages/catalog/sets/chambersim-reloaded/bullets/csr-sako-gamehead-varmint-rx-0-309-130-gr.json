@@ -1,0 +1,42 @@
+{
+  "id": "csr-sako-gamehead-varmint-rx-0-309-130-gr",
+  "manufacturer": "sako",
+  "name": "Gamehead Varmint Rx 0.309 130 gr",
+  "caliber": ".309",
+  "diameter": {
+    "value": 7.85
+  },
+  "mass": {
+    "value": 8.4238583
+  },
+  "length": {
+    "value": 22.2
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.216
+    }
+  ],
+  "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "ballisticCoefficients"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain"
+      }
+    ]
+  }
+}

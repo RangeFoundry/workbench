@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-mjg-fk-g0072",
+  "manufacturer": "sax",
+  "name": "MJG-FK G0072",
+  "caliber": ".464",
+  "diameter": {
+    "value": 11.78
+  },
+  "mass": {
+    "value": 63.898205151
+  },
+  "length": {
+    "value": 35.2
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.21
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

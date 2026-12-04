@@ -1,0 +1,33 @@
+{
+  "id": "csr-lapua-hp-g477-ce-309-100-gr",
+  "manufacturer": "lapua",
+  "name": "HP G477 CE .309 100 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.85
+  },
+  "mass": {
+    "value": 6.479891
+  },
+  "length": {
+    "value": 25.15
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.17
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

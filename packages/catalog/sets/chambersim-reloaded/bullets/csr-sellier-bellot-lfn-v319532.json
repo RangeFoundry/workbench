@@ -1,0 +1,42 @@
+{
+  "id": "csr-sellier-bellot-lfn-v319532",
+  "manufacturer": "sellier-bellot",
+  "name": "LFN V319532",
+  "caliber": ".454",
+  "diameter": {
+    "value": 11.53
+  },
+  "mass": {
+    "value": 16.1997275
+  },
+  "length": {
+    "value": 17.2
+  },
+  "construction": {
+    "raw": "lead",
+    "core": {
+      "material": "lead"
+    }
+  },
+  "note": "Length estimated from mass, diameter and bullet type (lead, by shape), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "construction"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (lead, by shape), about 10 % uncertain"
+      }
+    ]
+  }
+}

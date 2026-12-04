@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-bt-target-target-26409",
+  "manufacturer": "berger",
+  "name": "BT Target, Target 26409",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 9.0718474
+  },
+  "length": {
+    "value": 35.5
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 5.8
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.593
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.304
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

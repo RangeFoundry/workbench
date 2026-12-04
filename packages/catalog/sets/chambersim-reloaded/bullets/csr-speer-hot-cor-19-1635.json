@@ -1,0 +1,33 @@
+{
+  "id": "csr-speer-hot-cor-19-1635",
+  "manufacturer": "speer",
+  "name": "Hot Cor 19-1635",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 10.3678256
+  },
+  "length": {
+    "value": 31.5
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.504
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -50,6 +50,8 @@ The records of a data set are that project's data under its license. The catalog
 
 `pnpm run data:validate` checks every shipped set with the data set rule (`dataSetRule` of `@rangefoundry/catalog`) in place of the maker check: it refuses a set without one of these, a set source that the maker check lists as a non-maker source, and a set record that cites any source other than the set's. A record under `records/` that cites the same source still goes through the maker check. No two shipped sets share an id prefix or a record id, and no set takes the id prefix of a removed set.
 
+A set record may have the same name as a built-in record: it stays a separate entry, and its source mark tells the two apart. The name check compares a set's names within the set only. The plausibility findings of a set's bullets and powders are warnings, not errors, as the set keeps its source's published values.
+
 ## Removal on request
 
 A maker or publisher can ask for its records to be removed through the [repository's issues](https://github.com/RangeFoundry/workbench/issues). The removal leaves the repository when its pull request merges, and the site, the API and the published packages at their next release.

@@ -1,0 +1,27 @@
+{
+  "id": "csr-sierra-jhc-sports-master-8500",
+  "manufacturer": "sierra",
+  "name": "JHC SPORTS MASTER 8500",
+  "caliber": ".410",
+  "diameter": {
+    "value": 10.41
+  },
+  "mass": {
+    "value": 11.0158147
+  },
+  "length": {
+    "value": 15.2
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

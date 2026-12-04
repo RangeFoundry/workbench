@@ -184,12 +184,12 @@ function readBundle(
 }
 
 /** {@link readRecords} without its refusal of a data set root, which {@link checkSet} reads with its own checks. */
-function readRoots(roots: string[], base: Bundle | undefined): ReadRecordsResult {
+function readRoots(roots: string[], base: Bundle | undefined, dataSet = false): ReadRecordsResult {
   const errors: string[] = []
   const { bundle, published, citations } = readBundle(roots, errors, base)
   const loadTables = readRootsLoadTables(roots, errors)
   const singleRoot = roots.length === 1 && !base
-  const checked = checkRecords({ bundle, published, loadTables, singleRoot })
+  const checked = checkRecords({ bundle, published, loadTables, singleRoot, dataSet })
   return {
     bundle,
     publishedLoads: published.map((p) => p.file),
@@ -302,8 +302,10 @@ function readSetSource(root: string, id: string): SourceRecord | undefined {
  * Reads the data set root `root` (a manifest `set.json`, its source records, and manufacturers,
  * bullets and powders) against `base`, the built-in catalog bundle: its records join the bundle,
  * an id that is also in `base` is an error, and every check of {@link readRecords} runs on the
- * whole. Adds the checks of the set itself (`checkDataSet`) and, in place of the maker-source rule
- * of the public catalog (`makerRows`), the publication rule of a data set (`dataSetRule`).
+ * whole, but names are compared within the set and bullet and powder plausibility findings are
+ * warnings (`checkRecords` with `dataSet`). Adds the checks of the set itself (`checkDataSet`)
+ * and, in place of the maker-source rule of the public catalog (`makerRows`), the publication rule
+ * of a data set (`dataSetRule`).
  */
 export function checkSet(root: string, base: Bundle): CheckSetResult {
   const errors: string[] = []
@@ -311,7 +313,7 @@ export function checkSet(root: string, base: Bundle): CheckSetResult {
   for (const entry of readdirSync(root, { withFileTypes: true }))
     if (entry.isDirectory() && !setFolders.has(entry.name))
       errors.push(`${entry.name}/: not a folder of a data set`)
-  const result = readRoots([root], base)
+  const result = readRoots([root], base, true)
   const inBase = new Set<unknown>(Object.values(base).flat())
   const own = <T>(records: T[]): T[] => records.filter((r) => !inBase.has(r))
   const records = {
@@ -422,8 +424,13 @@ export function validateSets(dir: string, base: Bundle): ValidateSetsResult {
   return { sets: new Map(sets), errors }
 }
 
-/** The ledger `ids.json` of a data set, as far as the build reads it: the id of each source key, and `excluded` on a key removed on request. */
-const setLedger = z.array(z.object({ id: recordId, excluded: z.unknown().optional() }))
+const ledgerEntries = z.array(z.object({ id: recordId, excluded: z.unknown().optional() }))
+
+/** The ledger `ids.json` of a data set, as far as the build reads it: the id of each source key, and `excluded` on a key removed on request, by kind as the importer writes it or as one list. */
+const setLedger = z.union([
+  ledgerEntries,
+  z.record(z.string(), ledgerEntries).transform((kinds) => Object.values(kinds).flat()),
+])
 
 /** The ids of the data set root `root` that its ledger `ids.json` marks `excluded`, in id order; none without a ledger. */
 function excludedIds(root: string, errors: string[]): string[] {

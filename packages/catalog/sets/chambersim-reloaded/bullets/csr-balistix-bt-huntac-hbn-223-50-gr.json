@@ -1,0 +1,43 @@
+{
+  "id": "csr-balistix-bt-huntac-hbn-223-50-gr",
+  "manufacturer": "balistix",
+  "name": "BT HunTac (HBN) .223 50 gr",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.66
+  },
+  "mass": {
+    "value": 3.2399455
+  },
+  "length": {
+    "value": 19.99
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 4.8
+    },
+    "length": {
+      "value": 1.8
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G7",
+      "value": 0.11
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G7) from the manufacturer's bullet file (Balistix Bullets, January 2025)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

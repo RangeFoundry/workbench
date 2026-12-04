@@ -1,0 +1,42 @@
+{
+  "id": "csr-lovex-d063",
+  "manufacturer": "lovex",
+  "name": "D063",
+  "bulkDensity": {
+    "value": 1
+  },
+  "sourceModel": {
+    "model": "chambersim-records",
+    "burnRate": 0.8933,
+    "form": {
+      "a0": 0,
+      "a1": 0,
+      "z1": 0.3,
+      "z2": 0.6
+    },
+    "heat": {
+      "value": 4300000
+    },
+    "gamma": 1.24,
+    "density": {
+      "value": 1.62
+    },
+    "referenceTemperature": {
+      "value": 294.15
+    },
+    "quality": 0.05
+  },
+  "note": "Burn rate Ba fitted to 20 start and maximum loads of the manufacturer's published load data (6 cartridges), velocity error 7.1 % rms, pressure error 25 % rms (published pressures). Not published and therefore only typical or chosen values: Qex (the type follows the name (S = single base, D = double base)), k, material density pc, bulk density pcd, and the form function (a0, z1, z2: the data hardly determine it). Check every load against the manufacturer's current load data. Fewer data or a poorer fit than most other records: use with more caution. Bulk density 1000 kg/m3: Shooters World, Reloading Guide (PDF de novembre 2022), p. 13 : « The density of Blackout is approximately 1 gram/cc » pour Blackout, vendue sous le nom Lovex D063 (même page).",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["bulkDensity", "sourceModel"],
+        "note": "Explosia's LOVEX Reloading Guide 2019 (rifle tables: loads, V5 velocities, pressures; scripts/data/loaddata)"
+      }
+    ]
+  }
+}

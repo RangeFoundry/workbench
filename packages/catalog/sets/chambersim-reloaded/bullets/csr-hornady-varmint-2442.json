@@ -1,0 +1,42 @@
+{
+  "id": "csr-hornady-varmint-2442",
+  "manufacturer": "hornady",
+  "name": "Varmint 2442",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 5.63750517
+  },
+  "length": {
+    "value": 24.4
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.1
+    },
+    "length": {
+      "value": 2.5
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.376
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

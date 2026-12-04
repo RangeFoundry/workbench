@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-hybrid-target-24433",
+  "manufacturer": "berger",
+  "name": "Hybrid Target 24433",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 6.80388555
+  },
+  "length": {
+    "value": 31.9
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 5.4
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.536
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.275
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

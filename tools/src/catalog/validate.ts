@@ -1,9 +1,13 @@
 import { validateRecords, validateSets } from './catalog-records.ts'
 
 const checked = validateRecords()
-const { bundle, warnings } = checked
+const { bundle } = checked
 const sets = validateSets(bundle)
 const errors = [...checked.errors, ...sets.errors]
+const warnings = [
+  ...checked.warnings,
+  ...[...sets.sets].flatMap(([id, set]) => set.warnings.map((w) => `sets/${id}/${w}`)),
+]
 for (const error of errors) console.error(error)
 for (const warning of warnings) console.warn(`warning: ${warning}`)
 for (const [id, set] of sets.sets) {

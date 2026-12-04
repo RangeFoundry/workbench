@@ -1,0 +1,27 @@
+{
+  "id": "csr-ppu-sp-b-067",
+  "manufacturer": "ppu",
+  "name": "SP B-067",
+  "caliber": ".285",
+  "diameter": {
+    "value": 7.24
+  },
+  "mass": {
+    "value": 11.21021143
+  },
+  "length": {
+    "value": 30.7
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

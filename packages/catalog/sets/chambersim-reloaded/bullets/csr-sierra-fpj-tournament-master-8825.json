@@ -1,0 +1,27 @@
+{
+  "id": "csr-sierra-fpj-tournament-master-8825",
+  "manufacturer": "sierra",
+  "name": "FPJ TOURNAMENT MASTER 8825",
+  "caliber": ".451",
+  "diameter": {
+    "value": 11.46
+  },
+  "mass": {
+    "value": 12.959782
+  },
+  "length": {
+    "value": 13.4
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

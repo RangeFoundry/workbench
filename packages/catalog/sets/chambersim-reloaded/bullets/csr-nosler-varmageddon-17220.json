@@ -1,0 +1,33 @@
+{
+  "id": "csr-nosler-varmageddon-17220",
+  "manufacturer": "nosler",
+  "name": "Varmageddon 17220",
+  "caliber": ".204",
+  "diameter": {
+    "value": 5.18
+  },
+  "mass": {
+    "value": 2.07356512
+  },
+  "length": {
+    "value": 15.2
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.204
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

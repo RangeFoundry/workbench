@@ -1,0 +1,28 @@
+{
+  "id": "csr-h-n-tc-hs-308-165-gr",
+  "manufacturer": "h-n",
+  "name": "TC HS .308 165 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 10.69182015
+  },
+  "length": {
+    "value": 24.6
+  },
+  "note": "Length measured on the product photo of hn-sport.de (standing bullet; camera elevation and scale fixed with a caliper measurement of one bullet), about 4 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

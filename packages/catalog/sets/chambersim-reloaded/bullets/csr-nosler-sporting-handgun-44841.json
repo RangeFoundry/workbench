@@ -1,0 +1,33 @@
+{
+  "id": "csr-nosler-sporting-handgun-44841",
+  "manufacturer": "nosler",
+  "name": "Sporting Handgun 44841",
+  "caliber": ".357",
+  "diameter": {
+    "value": 9.07
+  },
+  "mass": {
+    "value": 10.23822778
+  },
+  "length": {
+    "value": 19.7
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.182
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

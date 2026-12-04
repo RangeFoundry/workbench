@@ -15,6 +15,15 @@ affiliated with or endorsed by these makers and publishers.
 
 ---
 
+The data set in packages/catalog/sets/chambersim-reloaded/ holds bullet and powder records from
+the ChamberSim Reloaded project database (https://github.com/Schildkroet/ChamberSim-Reloaded),
+licensed under CC BY-SA 4.0 (LICENSES/CC-BY-SA-4.0.txt), converted to this catalog's record
+format. Its set.json names the converted commit and states the attribution and the changes.
+These records are ChamberSim Reloaded's data, not the project's; the catalog license does not
+apply to them.
+
+---
+
 The hole detection model files (apps/web/public/models/hole-model-*.onnx) are licensed under
 CC BY-SA 4.0 (LICENSES/CC-BY-SA-4.0.txt). They are trained on 3,000 synthetic target photos
 and 638 third-party target photos. The third-party photos are credited in aggregate, as the

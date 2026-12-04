@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-vld-target-22422",
+  "manufacturer": "berger",
+  "name": "VLD Target 22422",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 5.1839128
+  },
+  "length": {
+    "value": 28.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 4.9
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.455
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.233
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

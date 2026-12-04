@@ -1,0 +1,46 @@
+{
+  "id": "csr-lapua-lockbase-b466-308-150-gr",
+  "manufacturer": "lapua",
+  "name": "LockBase B466 .308 150 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 9.7198365
+  },
+  "length": {
+    "value": 27.99
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 7.2
+    },
+    "length": {
+      "value": 4.2
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.434
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.217
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

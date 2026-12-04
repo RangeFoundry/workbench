@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-kjg-sr-6-5x58r-g0048",
+  "manufacturer": "sax",
+  "name": "KJG-SR (6,5x58R) G0048",
+  "caliber": ".261",
+  "diameter": {
+    "value": 6.64
+  },
+  "mass": {
+    "value": 5.903180701
+  },
+  "length": {
+    "value": 29.4
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.41
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

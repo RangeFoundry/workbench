@@ -1,0 +1,36 @@
+{
+  "id": "csr-ppu-fmj-b-102",
+  "manufacturer": "ppu",
+  "name": "FMJ B-102",
+  "caliber": ".364",
+  "diameter": {
+    "value": 9.26
+  },
+  "mass": {
+    "value": 6.02629863
+  },
+  "length": {
+    "value": 10.8
+  },
+  "note": "Length estimated from mass, diameter and bullet type (fmj), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (fmj), about 10 % uncertain"
+      }
+    ]
+  }
+}

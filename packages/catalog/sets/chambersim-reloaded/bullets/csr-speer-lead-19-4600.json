@@ -1,0 +1,39 @@
+{
+  "id": "csr-speer-lead-19-4600",
+  "manufacturer": "speer",
+  "name": "Lead 19-4600",
+  "caliber": ".314",
+  "diameter": {
+    "value": 7.98
+  },
+  "mass": {
+    "value": 6.35029318
+  },
+  "length": {
+    "value": 13.8
+  },
+  "construction": {
+    "raw": "lead",
+    "core": {
+      "material": "lead"
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.044
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "construction", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

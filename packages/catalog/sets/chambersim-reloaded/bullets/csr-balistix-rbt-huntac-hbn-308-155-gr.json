@@ -1,0 +1,43 @@
+{
+  "id": "csr-balistix-rbt-huntac-hbn-308-155-gr",
+  "manufacturer": "balistix",
+  "name": "RBT HunTac (HBN) .308 155 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.8
+  },
+  "mass": {
+    "value": 10.04383105
+  },
+  "length": {
+    "value": 32.31
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.59
+    },
+    "length": {
+      "value": 4.6
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.37
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Balistix Bullets, January 2025)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

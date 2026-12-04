@@ -1,0 +1,31 @@
+{
+  "id": "csr-dk-bullets-gte-cu-sv-bt-subsonic-kupferhohlspitz-0-429-260-gr",
+  "manufacturer": "dk-bullets",
+  "name": "GTE CU SV BT Subsonic Kupferhohlspitz 0.429 260 gr",
+  "caliber": ".429",
+  "diameter": {
+    "value": 10.9
+  },
+  "mass": {
+    "value": 16.8477166
+  },
+  "length": {
+    "value": 20
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "note": "Length measured on the product photo (length / width x diameter, about 5 % uncertain)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "csr-brenneke-tug-nature-0-308-147-gr",
+  "manufacturer": "brenneke",
+  "name": "TUG Nature+ 0.308 147 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 9.52543977
+  },
+  "length": {
+    "value": 34.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 1
+    },
+    "length": {
+      "value": 3.4
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.236
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

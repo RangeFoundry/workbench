@@ -1,0 +1,36 @@
+{
+  "id": "csr-winchester-fmj-hollow-base-wb45jhp230",
+  "manufacturer": "winchester",
+  "name": "FMJ - Hollow Base WB45JHP230",
+  "caliber": ".451",
+  "diameter": {
+    "value": 11.46
+  },
+  "mass": {
+    "value": 14.9037493
+  },
+  "length": {
+    "value": 17.3
+  },
+  "note": "Length estimated from mass, diameter and bullet type (fmj), about 10 % uncertain; hollow base",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (fmj), about 10 % uncertain"
+      }
+    ]
+  }
+}

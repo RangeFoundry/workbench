@@ -1,0 +1,36 @@
+{
+  "id": "csr-geco-express-0-284-155-gr",
+  "manufacturer": "geco",
+  "name": "Express 0.284 155 gr",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 10.04383105
+  },
+  "length": {
+    "value": 34.4
+  },
+  "note": "Length estimated from mass, diameter and bullet type and scaled by 1.07, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type and scaled by 1.07, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain"
+      }
+    ]
+  }
+}

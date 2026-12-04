@@ -1,0 +1,27 @@
+{
+  "id": "csr-sierra-hornet-varmintking-1100",
+  "manufacturer": "sierra",
+  "name": "Hornet VarmintKing 1100",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 2.5919564
+  },
+  "length": {
+    "value": 12.5
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-elite-hunter-28550",
+  "manufacturer": "berger",
+  "name": "Elite Hunter 28550",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 12.63578745
+  },
+  "length": {
+    "value": 41.9
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 6.3
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.755
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.387
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

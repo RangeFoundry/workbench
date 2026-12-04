@@ -1,0 +1,28 @@
+{
+  "id": "csr-los-rnfp-verk-blei-0-429-240-gr",
+  "manufacturer": "los",
+  "name": "RNFP verk. Blei 0.429 240 gr",
+  "caliber": ".429",
+  "diameter": {
+    "value": 10.9
+  },
+  "mass": {
+    "value": 15.5517384
+  },
+  "length": {
+    "value": 14.4
+  },
+  "note": "Length measured on the product photo (length / width x diameter, about 5 % uncertain)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

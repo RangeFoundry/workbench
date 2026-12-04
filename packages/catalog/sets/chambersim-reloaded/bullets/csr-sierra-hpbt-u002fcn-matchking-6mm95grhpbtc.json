@@ -1,0 +1,31 @@
+{
+  "id": "csr-sierra-hpbt-u002fcn-matchking-6mm95grhpbtc",
+  "manufacturer": "sierra",
+  "name": "HPBT\\u002fCN MatchKing 6MM95GRHPBTC",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 6.15589645
+  },
+  "length": {
+    "value": 30.1
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "note": "Length measured on the product photo of sierrabullets.com (side view of the bullet, length / width x diameter), about 3 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

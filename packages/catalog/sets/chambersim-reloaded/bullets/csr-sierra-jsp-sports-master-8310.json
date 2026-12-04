@@ -1,0 +1,27 @@
+{
+  "id": "csr-sierra-jsp-sports-master-8310",
+  "manufacturer": "sierra",
+  "name": "JSP SPORTS MASTER 8310",
+  "caliber": ".357",
+  "diameter": {
+    "value": 9.07
+  },
+  "mass": {
+    "value": 8.09986375
+  },
+  "length": {
+    "value": 13.5
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

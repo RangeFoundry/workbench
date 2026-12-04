@@ -1,0 +1,36 @@
+{
+  "id": "csr-woodleigh-weldcore-teilmantel-rundkopf-0-413-400-gr",
+  "manufacturer": "woodleigh",
+  "name": "Weldcore Teilmantel Rundkopf 0.413 400 gr",
+  "caliber": ".413",
+  "diameter": {
+    "value": 10.49
+  },
+  "mass": {
+    "value": 25.919564
+  },
+  "length": {
+    "value": 35.1
+  },
+  "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain"
+      }
+    ]
+  }
+}

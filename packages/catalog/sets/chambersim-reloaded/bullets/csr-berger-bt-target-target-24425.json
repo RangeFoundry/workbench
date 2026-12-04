@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-bt-target-target-24425",
+  "manufacturer": "berger",
+  "name": "BT Target, Target 24425",
+  "caliber": ".243",
+  "diameter": {
+    "value": 6.17
+  },
+  "mass": {
+    "value": 5.8319019
+  },
+  "length": {
+    "value": 26.7
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 2.8
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.409
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.21
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

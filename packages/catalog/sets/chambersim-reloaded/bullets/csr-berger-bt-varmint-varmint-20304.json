@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-bt-varmint-varmint-20304",
+  "manufacturer": "berger",
+  "name": "BT Varmint, Varmint 20304",
+  "caliber": ".204",
+  "diameter": {
+    "value": 5.18
+  },
+  "mass": {
+    "value": 2.5919564
+  },
+  "length": {
+    "value": 17.3
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 2.8
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.227
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.116
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}
