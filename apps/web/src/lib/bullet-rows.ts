@@ -15,7 +15,8 @@ export type BulletItem = BulletSummary & {
 export type BulletRow = Omit<BulletItem, 'mass' | 'manufacturer'> & {
   manufacturer?: string | undefined
   mass: number | null
-  origin?: 'user' | undefined
+  /** `user`: a design of the browser; a data set's id: a row of that set. */
+  origin?: string | undefined
 }
 
 /** Search text of a bullet: manufacturer, name, diameter in mm and inches, mass in grains and grams. */

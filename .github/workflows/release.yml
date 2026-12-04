@@ -23,6 +23,8 @@ jobs:
   release-please:
     if: github.repository == 'RangeFoundry/workbench'
     runs-on: ubuntu-latest
+    # The App's private key is a secret of this environment, which only main may deploy to.
+    environment: release
     timeout-minutes: 5
     permissions:
       contents: write

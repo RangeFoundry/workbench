@@ -13,6 +13,10 @@ vi.mock('../src/lib/data-file.ts', () => ({
       reads.push({ name, resolve, reject })
     }),
 }))
+vi.mock('../src/lib/data-sets.ts', async () => {
+  const { dataFile } = await import('../src/lib/data-file.ts')
+  return { recordData: async (list: string, id: string) => dataFile(`${list}/${id}`) }
+})
 
 const { renderHook } = await import('./fake-hooks.ts')
 const { useRead, useRecord } = await import('../src/components/use-record.ts')
@@ -32,6 +36,7 @@ beforeEach(() => {
 it('reads the record file once and shows it', async () => {
   const view = renderHook(() => useRecord<{ id: string }>('bullets', 'b1'))
   expect(view.result.state).toEqual({ status: 'loading' })
+  await settle()
   expect(reads.map((r) => r.name)).toEqual(['bullets/b1'])
   read(0).resolve({ id: 'b1' })
   await settle()
@@ -41,11 +46,13 @@ it('reads the record file once and shows it', async () => {
 
 it('tells a missing file from a failed read, and Retry reads again', async () => {
   const view = renderHook(() => useRecord('bullets', 'b1'))
+  await settle()
   read(0).resolve(undefined)
   await settle()
   expect(view.rerender().state).toEqual({ status: 'notFound' })
   view.rerender().retry()
   expect(view.rerender().state).toEqual({ status: 'loading' })
+  await settle()
   expect(reads).toHaveLength(2)
   read(1).reject(new Error('offline'))
   await settle()
@@ -55,6 +62,7 @@ it('tells a missing file from a failed read, and Retry reads again', async () =>
 it('drops an answer that arrives after the page has gone', async () => {
   const view = renderHook(() => useRecord('bullets', 'b1'))
   view.unmount()
+  await settle()
   read(0).resolve({ id: 'b1' })
   await settle()
   expect(view.rerender().state).toEqual({ status: 'loading' })
