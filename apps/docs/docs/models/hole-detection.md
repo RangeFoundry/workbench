@@ -13,22 +13,28 @@ Proposes bullet holes on a target photo, inside a region or the printed target f
 3. A top-hat against a morphological opening gives the hole shape. Three tests keep the real peaks.
 4. Each connected part of the hole mask counts as many shots as it holds peaks.
 
-Detection starts when a photo is added to the sheet: the target search, then the run on the target found. Its result is one line with the target, the scale, the number of holes proposed (sure and maybe) and the caliber (the bullet's caliber and diameter, else the hole size and its source), each with a change link to its editor, and Accept sure. Where no bullet, marker, typed or learned size gives the hole size, the line holds the hole size field and the run follows once it is entered. A run without holes and a photo without one sure target go on in the guided steps. A photo below the minimum quality waits for Detect anyway (Photo quality).
+Detection starts when a photo is added to the sheet: the target search, then the run on the target found, with no question on the way. Every hole the run finds becomes a shot at once. A row of chips above the photo shows the result: Target, Caliber, Distance and Shots, each opening a menu that changes it. A chip names where its value came from unless the user set it, and a guessed value is amber:
 
-The proposals stay apart from the shots until the user accepts them. The code is in `packages/target-recognition/src/hole-detection.ts` and `apps/web/src/lib/hole-proposals.ts`. The web app's worker runs the detector through the inference port, `packages/target-recognition/src/inference-port.ts` (`holeDetector`), which takes an RGBA image buffer (`packages/target-recognition/src/image.ts`).
+- Target: one sure target sets the scale, the center and the ring scoring (detected). Else the best of the targets that fit, with the black edge and at least three rings matched, is applied and marked guessed. A target with fewer matched rings is never applied by itself: sized on the black edge alone, it gives a scale off by any factor. With no target that fits, the paper's outline gives the scale, its longer side taken as A4 (297 mm), with no ring scoring (scale from the paper).
+- Caliber: a typed hole size, else the one size of the target's caliber classes (discipline), else the learned, bullet or marker size, else the size last chosen in this browser (last used), else 0.7 of 7.62 mm (guessed). A guessed or remembered size stores no hole diameter on the shots. Another hole size runs the detection again; another target, caliber of the same size or distance only scores again.
+- Shots: the count and how many things are left to check (unsure holes, areas to place by hand, photo quality notes). Its menu runs the detection again, which replaces the shots found before and keeps the ones placed by hand.
+
+A hole found below the sure tier is a shot like the others, with an amber mark on the photo. A tap or Enter on the mark removes its shot (the mark turns dashed and struck through), and another counts it again. The marks are editor state, not stored: they last until the sheet is opened again, or until "Checked: clear the amber marks" in the Shots menu. After a run the status line shows its result for 8 s (shots found, unsure ones, areas to place by hand), then the Shot tool's hint: the Shot tool is on, so a tap on the photo adds a missed hole. A photo below the minimum quality is detected as any other; its problems are listed in the Shots menu (Photo quality).
+
+The code is in `packages/target-recognition/src/hole-detection.ts` and `apps/web/src/lib/hole-proposals.ts`. The web app's worker runs the detector through the inference port, `packages/target-recognition/src/inference-port.ts` (`holeDetector`), which takes an RGBA image buffer (`packages/target-recognition/src/image.ts`).
 
 Cancelling detection, changing the photo, sheet or group, or rotating the photo invalidates pending photo and target reads. Their results and errors cannot start a worker, apply a target or change the detection status.
 
 ## Actions from photo to scored group
 
-An action is a file choice, a click, or a value typed and entered. A decision is what only the user can give or confirm. The counts run from choosing the photo to Accept on a rendered target found for sure, on `/groups`.
+An action is a file choice, a click, or a value typed and entered. A decision is what only the user can give or confirm. The counts run from choosing the photo to the shots of a rendered target found for sure, on `/groups`.
 
-| Hole size                | Actions                                                                 | Decisions             |
-| ------------------------ | ----------------------------------------------------------------------- | --------------------- |
-| Known (bullet or marker) | 2: choose the photo, Accept sure                                        | Accept                |
-| Unknown                  | 3: choose the photo, type the hole size in the result line, Accept sure | the hole size, Accept |
+| Hole size                                       | Actions             | Decisions |
+| ----------------------------------------------- | ------------------- | --------- |
+| Known (bullet or marker)                        | 1: choose the photo | none      |
+| From the target (its caliber classes' one size) | 1: choose the photo | none      |
 
-The counts are asserted in `apps/e2e/tests/web/groups-face.spec.ts` (the known and the unknown hole size tests). A photo below the minimum quality adds Detect anyway; a photo without one sure target goes on in the guided steps, which these counts do not cover.
+Each unsure hole adds one tap where the user removes its shot. A guessed target or hole size adds the change in its chip's menu. The counts are asserted in `apps/e2e/tests/web/groups-face.spec.ts` (the known hole size test and the test of the target's caliber).
 
 ## Quality bar
 
@@ -192,7 +198,7 @@ A part is also print when it is a filled area with holes of the other polarity i
 
 Code: `packages/target-recognition/src/hole-detection.ts`, `shotsFromParts`, `enclosesHoles`, `solved`, `THICK`, `SIZE_MIN`, `SIZE_MAX`.
 
-A proposal with a confidence below 0.5 is shown as "maybe": the user accepts it on the photo or with Accept maybes in the Review step; Accept sure leaves it out, and the counts name the sure and the maybe proposals apart. On the drawn test photos every true hole scores at least 0.63, so the tier loses none of them.
+A proposal with a confidence below 0.5 is unsure: it becomes a shot like a sure one, with an amber mark on the photo that removes the shot on a tap, and the Shots chip counts it as one to check. On the drawn test photos every true hole scores at least 0.63, so the tier loses none of them.
 
 Code: `packages/target-recognition/src/confidence-tier.ts`, `MAYBE_BELOW`. `apps/web/src/lib/hole-proposals.ts`, `isMaybe`.
 
@@ -226,7 +232,7 @@ Code: `apps/web/src/lib/hole-proposals.ts`, `acceptProposals`.
 
 ### Caliber candidates
 
-The result line offers the caliber classes of the group's discipline, the one its target event scores, as one button each; a group without a discipline offers the classes of every discipline on its target. Their order and the class preselected depend on where the hole size $D_0$ comes from.
+The Caliber menu offers the caliber classes of the group's discipline, the one its target event scores, as one button each; a group without a discipline offers the classes of every discipline on its target. Their order and the class preselected depend on where the hole size $D_0$ comes from.
 
 A nominal size (a bullet or a marker) is compared with the classes' nominal diameters $d_c$. The class nearest to it comes first, with every class within the resolution of its diameter:
 
@@ -246,7 +252,7 @@ $$
 
 Code: `apps/web/src/lib/caliber-candidates.ts`, `caliberCandidates`, `HOLE_BAND`.
 
-Without a hole size the classes keep their order, the user's first, and none is preselected. Picking a class sets the hole size to its nominal diameter (one undo step) and the run follows; the Caliber item names the class until the size changes another way, such as the size an auto run measures. The class picked is not stored. Proposals stay out of the statistics until accepted.
+Without a hole size the classes keep their order, the user's first, and none is preselected. Picking a class sets the hole size to its nominal diameter (one undo step) and the run follows; the Caliber chip names the class until the size changes another way. The class picked is not stored. The holes a run finds count in the statistics at once; an unsure one is removed with a tap on its amber mark.
 
 ### Strays
 
@@ -358,22 +364,22 @@ Proposals whose centers lie closer than $D_\mathrm{px}$, directly or through a c
 
 - Input: RGB in 0 to 1 with the expected hole at 16 px, width and height multiples of 16. Output: one heatmap channel at stride 2.
 - Training photos: 3,000 synthetic and 638 real third-party target photos with unchecked labels. Target kinds are not counted for this model. `NOTICE` credits the third-party photos in aggregate.
-- Threshold 0.45, the best F1 score on the validation photos. The `sure` value 0.9 is not set from scores, so most peaks stay maybes.
+- Threshold 0.45, the best F1 score on the validation photos. The `sure` value 0.60 is the lowest at which the sure holes keep a precision of 0.95 on the validation photos, there and at every higher value: 703 sure holes, precision 0.950 (0.920 to 0.974 over a 95 % photo bootstrap), recall 0.712 of all holes, 88 % of the right proposals sure. The validation labels are unchecked, so the value is fitted again on hand-checked validation photos when they exist.
 - Validation, 136 real target photos with 938 holes: recall 0.904, precision 0.882, corrections median 0.5, 90th percentile 3.5, maximum 16.
 - Test, 300 synthetic target photos with 1,476 holes: recall 0.731, precision 0.936, corrections median 1, 90th percentile 4, maximum 9.
 - Largest output difference between PyTorch and ONNX Runtime: $2.7 \times 10^{-7}$.
 
-The accuracy gate on the holdout photos has not run on this model, so its manifest has no holdout scores. The web app's Detect step runs this model by default (below).
+The accuracy gate on the holdout photos has not run on this model, so its manifest has no holdout scores. The web app's detection runs this model by default (below).
 
 ### Learned detector in the app
 
-The detection worker of the web app runs the learned detector through ONNX Runtime Web on single-thread WebAssembly (no WebGPU): threads need cross-origin isolation, which a static host does not send. Each detection run of the Detect step loads, under the edition's base path:
+The detection worker of the web app runs the learned detector through ONNX Runtime Web on single-thread WebAssembly (no WebGPU): threads need cross-origin isolation, which a static host does not send. Each detection run loads, under the edition's base path:
 
 - the manifest `models/hole-model-0.1.0.json`;
 - the model file at the manifest's `file.url`, refused when its size or SHA-256 differs from the manifest's `bytes` and `sha256`;
 - the runtime's `ort-wasm-simd-threaded.mjs` and `ort-wasm-simd-threaded.wasm` from `onnxruntime-web/dist` of the version the app pins, in the manifest's `runtime.wasmPaths`. They are not in the repository: `scripts/model-runtime.mts` of the web app copies them from the installed package into `public/` at that path before `pnpm run dev` and `build`, and fails when the installed version is not the manifest's `runtime.version`.
 
-The whole load has a limit of 60 s: the model and the runtime, 4.6 MB with gzip, take about 23 s over a 1.6 Mbit/s mobile link. When the manifest, the model or the runtime does not load, does not match or passes the limit, the worker logs the error to the console, the classical detector answers, and the Detect step says so until the next run or another sheet, photo or group.
+The whole load has a limit of 60 s: the model and the runtime, 4.6 MB with gzip, take about 23 s over a 1.6 Mbit/s mobile link. When the manifest, the model or the runtime does not load, does not match or passes the limit, the worker logs the error to the console, the classical detector answers, and the Shots menu says so until the next run or another sheet, photo or group.
 
 An example pick, and a later run with the example's polarity or backing color, runs the classical detector without loading the model: the learned detector reads none of them and measures no hole size, which the example sets. Without a region or a target face, the learned detector works on the paper's outline (`paperOutline`), as the classical detector does, and coarsens a working image past 2 million px to fit, down to a hole of 8 working px, the smallest hole the model is trained on. Below that the classical detector answers, without the fallback note, as it works down to a hole of 4 working px.
 
@@ -383,7 +389,7 @@ Code: `apps/web/src/lib/hole-model.ts`, `servedDetector`; `apps/web/src/lib/onnx
 
 ### Photo quality
 
-The target search also checks the photo, resized to 2000 px on its longer side, for what makes holes hard to find, and says what to change when retaking it. A problem has a level: fair (a note) or bad. A photo with a bad problem is below the minimum quality: when the target search finds exactly one sure fit, the run on an added photo applies the target and waits, and the button reads Detect anyway. With several fits or none the run goes on in the guided steps, which show no Detect anyway. Every other problem is a note beside the run. The check never says that a photo is good or that a detection is right. Taking a photo that passes these checks: [Taking a photo the app can score](../photo-guide.md). Where the app has a docs site, the Photo panel links that page and each note links the rule of it that matches its problem (`guideRule`): framing and no edge found to One target, all of it; tilt to Straight from above; contrast, brightness, glare and uneven light to Even light; hole size to Close enough; sharpness to Steady.
+The target search also checks the photo, resized to 2000 px on its longer side, for what makes holes hard to find, and says what to change when retaking it. A problem has a level: fair (a note) or bad. A photo with a bad problem is below the minimum quality. The run goes on for every photo; each problem is a note in the Shots menu and counts as one thing to check on the Shots chip. The check never says that a photo is good or that a detection is right. Taking a photo that passes these checks: [Taking a photo the app can score](../photo-guide.md). Where the app has a docs site, the Photo panel links that page and each note links the rule of it that matches its problem (`guideRule`): framing and no edge found to One target, all of it; tilt to Straight from above; contrast, brightness, glare and uneven light to Even light; hole size to Close enough; sharpness to Steady.
 
 With the black area found (ellipse axes $a \ge b$, center $c$), the measures are:
 

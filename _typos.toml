@@ -65,6 +65,8 @@ extend-ignore-re = [
   # German repeated-id warning and unit warning that the import diagnostics test expects
   "Ändern Sie Name, Hersteller, Durchmesser oder Masse der Zeile 3, um sie als eigenen Datensatz zu importieren\\.",
   "Prüfen Sie die Einheit der Spalte\\.",
+  # German status after a hole detection run that the hole detection status test expects
+  "Tippen Sie ein gelbes Schussloch an, um es zu entfernen, oder tippen Sie auf das Foto, um ein übersehenes Schussloch hinzuzufügen\\.",
   # German umlaut folded to its transliteration by the table import
   "replaceAll\\('ü', 'ue'\\)",
   # titles of cited papers as their authors spelled them

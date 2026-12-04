@@ -2497,6 +2497,7 @@ function Canvas({ ed }: { ed: Ed }) {
         layer={layer}
       />
       {detect.progressBar}
+      {detect.chips}
       {/* the tool hint and the last message, on the canvas: nothing moves when it changes */}
       <p className="target-status" role="status" title={hint}>
         {hint}
@@ -2582,14 +2583,8 @@ function SideHead({ ed, title }: { ed: Ed; title: string }) {
 
 /** The content of the side tab `v`. */
 function SidePanel({ ed, v }: { ed: Ed; v: string }) {
-  const { group, stats, detect, addShot, notesPanel, charges } = ed
-  if (v === 'groups')
-    return (
-      <>
-        <GroupPanel ed={ed} />
-        {detect.panel}
-      </>
-    )
+  const { group, stats, addShot, notesPanel, charges } = ed
+  if (v === 'groups') return <GroupPanel ed={ed} />
   if (v === 'shots')
     return (
       <>
@@ -2821,7 +2816,7 @@ function StatsSide({ ed }: { ed: Ed }) {
 /** The target body: the canvas with the panels beside it, in the layout the width allows. */
 function Body({ ed }: { ed: Ed }) {
   const { i18n } = useLingui()
-  const { compact, wide, phone, panel, detect } = ed
+  const { compact, wide, phone, panel } = ed
   if (compact)
     return (
       <>
@@ -2840,7 +2835,6 @@ function Body({ ed }: { ed: Ed }) {
         >
           <SideHead ed={ed} title={i18n._({ id: 'targetEditor.groups', message: 'Groups' })} />
           <GroupPanel ed={ed} />
-          {detect.panel}
         </aside>
         <Canvas key="canvas" ed={ed} />
         <StatsSide key="right" ed={ed} />
@@ -2947,7 +2941,7 @@ function statsOf(group: ShotGroup | undefined) {
   return { stats, keyValues }
 }
 
-/** A failure or a limit shows over the hint, a routine message does not; the focused field's help shows over a routine message. */
+/** A failure, a limit or a leading message shows over the hint, a routine message does not; the focused field's help shows over a routine message. */
 function hintOf(
   status: Status,
   toolHint: string | undefined,
@@ -2956,14 +2950,14 @@ function hintOf(
   i18n: I18n,
 ) {
   const text = status.text?.(t, i18n) ?? ''
-  return (status.alert ? text : '') || toolHint || (help ? '' : text)
+  return (status.alert || status.lead ? text : '') || toolHint || (help ? '' : text)
 }
 
-/** The last message, worded where it shows, so it follows a language switch. */
-type Status = { text?: LinguiSay | undefined; alert: boolean }
+/** The last message, worded where it shows, so it follows a language switch; `lead`: a routine message that shows over the tool's hint while it lasts. */
+type Status = { text?: LinguiSay | undefined; alert: boolean; lead?: boolean }
 
 /** Sets the status line; no text clears it. */
-type SayStatus = (text?: LinguiSay, alert?: boolean) => void
+type SayStatus = (text?: LinguiSay, alert?: boolean, lead?: boolean) => void
 
 /** The workbench tab before Expand: the target and the key readouts only. */
 const isCompact = (expand: { expanded: boolean } | undefined) =>
@@ -3225,7 +3219,10 @@ export function TargetEditor({
   const [filter, setFilter] = useState({ contrast: 1, darken: 0 })
   /** The last message; an alert (a failure or a limit) shows over a tool's hint. */
   const [status, setStatus] = useState<Status>({ alert: false })
-  const say: SayStatus = useCallback((text, alert = false) => setStatus({ text, alert }), [])
+  const say: SayStatus = useCallback(
+    (text, alert = false, lead = false) => setStatus({ text, alert, lead }),
+    [],
+  )
   // a routine message goes after a while: it sits over the target; an alert stays until the next
   useEffect(() => {
     if (!status.text || status.alert) return
@@ -3371,7 +3368,11 @@ export function TargetEditor({
     group,
     photo: shownPhoto(photo),
     bullet: bulletDiameter,
-    onGroup,
+    // a run or a tap on an amber mark removes shots: a selection by index would land on another shot
+    onGroup: (f, key) => {
+      setSelected(undefined)
+      onGroup(f, key)
+    },
     onTurn: (angle, key) => {
       const size = shownPhoto(photo)
       if (size) apply((s) => turnSheet(s, size, angle), key)

@@ -9684,8 +9684,7 @@ main .session-shots th:nth-child(-n + 2) {
   vector-effect: non-scaling-stroke;
 }
 
-/* hole detection (hole-detection.tsx): the region; proposals dashed and unfilled with a halo, so
-   they show on light and dark print and never look like shots */
+/* hole detection (hole-detection.tsx): the region */
 .target-canvas :is(.detect-region, .detect-corner) {
   fill: none;
   stroke: var(--link);
@@ -9700,31 +9699,34 @@ main .session-shots th:nth-child(-n + 2) {
   stroke-dasharray: none;
 }
 
-.target-canvas .proposal {
-  fill: transparent;
-  stroke: var(--ink);
-  stroke-width: 2px;
-  stroke-dasharray: 4 3;
+/* the halo keeps the amber ring in contrast on light and dark paper; a removed mark is dashed, so its state is not in the color alone */
+.target-canvas .unsure-hole circle {
+  fill: color-mix(in srgb, var(--warn-border) 35%, transparent);
+  stroke: var(--warn-text);
+  stroke-width: 2.5px;
   vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 1.5px var(--page));
-  cursor: grab;
+  cursor: pointer;
+  /* focus shows as the ring below, not as a box around the mark after a tap */
+  outline: none;
 }
 
-/* below the confidence tier: sparser dashes, not in Accept sure */
-.target-canvas .proposal.maybe {
-  stroke-dasharray: 2 4;
-  opacity: 0.7;
+.target-canvas .unsure-hole[data-off] circle {
+  fill: transparent;
+  stroke-dasharray: 3 4;
 }
 
-.target-canvas .proposal:focus-visible {
+.target-canvas .unsure-strike {
+  stroke: var(--warn-text);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.target-canvas .unsure-hole circle:focus-visible {
   outline: none;
   stroke: var(--link);
-  stroke-width: 3.5px;
-}
-
-.target-canvas .proposal-label {
-  fill: var(--ink);
-  pointer-events: none;
+  stroke-width: 4px;
 }
 
 /* an area detection does not count: the user places its shots by hand */
@@ -9852,57 +9854,86 @@ main .session-shots th:nth-child(-n + 2) {
   text-align: right;
 }
 
-/* hole detection: numbered steps in cells of one width (3 and 2), one step's controls */
-.detect-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.125rem;
-  margin: 0 0 var(--space-2xs);
-  padding: 0;
-  list-style: none;
+/* the canvas starts below the chips (xs buttons), so they hide no part of the photo */
+.target-stage:has(> .detect-chips) {
+  --detect-chip-row: 1.875rem;
+  --detect-chips-height: calc(var(--detect-chip-row) + 2 * var(--space-2xs) + 1px);
 }
 
-.detect-steps button {
-  width: 100%;
-  min-height: 1.5rem;
+/* a coarse pointer makes the xs buttons 2.75rem */
+@media (pointer: coarse) {
+  .target-stage:has(> .detect-chips) {
+    --detect-chip-row: 2.75rem;
+  }
+}
+
+.target-stage:has(> .detect-chips) .target-canvas {
+  top: var(--detect-chips-height);
+}
+
+.target-stage:has(> .detect-chips) :is(.target-status, .target-help) {
+  top: calc(var(--detect-chips-height) + 0.25rem);
+}
+
+.target-stage .detect-chips {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (width < 48em) {
+  .target-stage:has(> .detect-chips) {
+    --detect-chips-height: calc(2 * var(--detect-chip-row) + 3 * var(--space-2xs) + 1px);
+  }
+
+  .target-stage .detect-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mantine trims the label to the cap height, which cuts the descenders under the ellipsis */
+.detect-chip .mantine-Button-label {
+  display: block;
+  height: auto;
+  text-box-trim: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0 var(--space-2xs);
-  border: 1px solid var(--line);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--mantine-font-size-xs);
-  cursor: pointer;
+  font-weight: 400;
 }
 
-.detect-steps button[aria-current="step"] {
-  border-color: var(--link);
-  background: var(--link);
-  color: var(--page);
-}
-
-/* as tall as the tallest step (Review, its help in the 17rem column), so Back and Next stay put */
-.detect-step {
-  min-height: 8.5rem;
-}
-
-:lang(de) .detect-step {
-  min-height: 11.75rem;
-}
-
-/* why the guided run cannot start, under its button */
-.prop-grid .detect-blocked {
-  margin: 0;
+.detect-chip .detect-chip-label {
   color: var(--muted);
-  font-size: var(--mantine-font-size-xs);
 }
 
-.detect-nav {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-2xs);
+/* a guess or holes to check: the warning colors and its words, not the color alone */
+.detect-chip[data-warn] {
+  border-color: var(--warn-text);
+  background: var(--warn-fill);
+}
+
+.detect-chip[data-warn] .detect-chip-note {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+/* a chip's change menu (its width: popoverWidth.chip), inside a phone's screen */
+.detect-menu {
+  max-height: calc(100dvh - 2 * var(--space-md));
+  overflow-y: auto;
+}
+
+.detect-menu .detect-note {
+  margin: 0;
+  font-size: var(--mantine-font-size-xs);
 }
 
 .target-canvas .stats-box {
@@ -10058,12 +10089,6 @@ main .session-shots th:nth-child(-n + 2) {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2xs);
-}
-
-.prop-grid .review-help {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--mantine-font-size-xs);
 }
 
 /* the caliber candidates of a discipline wrap rather than cut a name */

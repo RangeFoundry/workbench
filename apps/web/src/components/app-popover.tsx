@@ -7,6 +7,8 @@ const fitViewport = (size: string) => `min(${size}, calc(100vw - 2rem))`
 export const popoverWidth = {
   notes: 320,
   fields: 380,
+  /** A result chip's change menu above the target photo: the side column's width. */
+  chip: fitViewport('19rem'),
   help: fitViewport('24rem'),
   list: fitViewport('36rem'),
   table: fitViewport('760px'),
