@@ -8,7 +8,11 @@ test.beforeEach(({ page }) => storeUnits(page))
 const result = (page: Page) => page.locator('.result').getByText(/^Simulation done\. /)
 const charge = (page: Page) => loadForm(page).getByLabel(/^Charge mass/)
 const run = (page: Page) => page.getByRole('button', { name: 'Run simulation' })
-const length = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Length/ })
+const length = (page: Page) =>
+  loadForm(page)
+    .locator('section[data-panel="bullet"]')
+    .getByRole('textbox', { name: /^Length/ })
+const picks = (page: Page) => loadForm(page).locator('.picks')
 
 /** The fixture bullet without its length and the dimensions that rest on it, as the catalogue bullets without a length are; left out on purpose, so no data backfill completes it. */
 async function withoutLength(page: Page) {
@@ -38,6 +42,10 @@ async function openLoad(page: Page) {
     '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
   )
   await expect(length(page)).toBeVisible()
+  await expect(picks(page).getByRole('textbox', { name: /^Length/ })).toHaveCount(0)
+  // the Bullet step is next: its card carries the mark, not the picks
+  await expect(loadForm(page).locator('section[data-panel="bullet"]')).toHaveAttribute('data-next')
+  await expect(picks(page)).not.toHaveAttribute('data-next')
   expect(served()).toBe(true)
   await expect(length(page)).toHaveValue('')
   await charge(page).fill('2.4')
@@ -56,6 +64,7 @@ test('Run with a bullet without a length marks its Length field, and a typed len
   await openLoad(page)
   await run(page).click()
   await lengthNeeded(page)
+  await expect(length(page)).toBeFocused()
   // the length the user measured: the seating, volume and travel follow it
   await length(page).fill('30.5')
   await run(page).click()
