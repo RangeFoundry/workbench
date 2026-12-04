@@ -4681,19 +4681,29 @@ main .library-head.page-panel-head > .page-panel-title {
   line-height: 1.5rem;
 }
 
-.workbench .workspace-inputs .picks > .defaults-line[data-all] {
+/* data-tall: a first name longer than the box grows it, so no name is cut */
+.workbench .workspace-inputs .picks > .defaults-line:is([data-all], [data-tall]) {
   height: auto;
   min-height: 3rem;
 }
 
+/* the names keep their room unseen while the cartridge's defaults arrive, so the line's text stays in place */
+.workbench .picks > .defaults-line[data-arriving] > .default {
+  visibility: hidden;
+}
+
 .workbench .picks > .defaults-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--space-2xs);
   margin: 0;
   line-height: 1.5rem;
 }
 
-/* a default's name reads as a link in the line, 24 px high (WCAG 2.5.8) and no higher than its line */
+/* a default's name reads as a link in the line, 24 px high (WCAG 2.5.8) and no higher than its lines */
 .workbench .picks > :is(.defaults-line, .defaults-settings) button:not([class]) {
-  height: 1.5rem;
+  min-height: 1.5rem;
   padding: 0;
   vertical-align: top;
   border: 0;
@@ -4717,6 +4727,12 @@ main .library-head.page-panel-head > .page-panel-title {
   inset-block-start: 1.5rem;
 }
 
+/* Reset all ends the row under the line's buttons: a third button in the line would take a name's room */
+.workbench .picks > .defaults-settings > .mantine-Button-root {
+  height: 1.5rem;
+  margin-inline-start: auto;
+}
+
 /* a desktop window lower than 45em gives the line one row, the buttons side by side, so a card's open More fits under the picks */
 @media screen and (width >= 75em) and (height < 45em) {
   .workbench .workspace-inputs .picks > .defaults-line {
@@ -4724,7 +4740,7 @@ main .library-head.page-panel-head > .page-panel-title {
     padding-inline-end: calc(2 * var(--value-col, 5.5rem) + 3 * var(--space-xs));
   }
 
-  .workbench .workspace-inputs .picks > .defaults-line[data-all] {
+  .workbench .workspace-inputs .picks > .defaults-line:is([data-all], [data-tall]) {
     min-height: 1.5rem;
   }
 
