@@ -271,11 +271,18 @@ export function headerUnit(header: string): string | undefined {
   return (bracket ?? tail)?.toLowerCase()
 }
 
-/** A number in text with `decimal` as its mark: spaces and the other mark are grouping. Undefined for no finite number. */
+/** Whole text of a number whose integer part is grouped in threes by the mark that is not `decimal`. */
+const grouped = {
+  '.': /^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?(e[+-]?\d+)?$/i,
+  ',': /^[+-]?[1-9]\d{0,2}(\.\d{3})+(,\d*)?(e[+-]?\d+)?$/i,
+}
+
+/** A number in text with `decimal` as its mark: spaces, and the other mark between groups of three digits, are grouping. Undefined for no finite number. */
 export function readNumber(text: string, decimal: '.' | ','): number | undefined {
   const t = text.trim().replace(/[\s ']/g, '')
   if (t === '') return undefined
   const group = decimal === '.' ? ',' : '.'
+  if (t.includes(group) && !grouped[decimal].test(t)) return undefined
   const plain = t.replaceAll(group, '').replace(decimal, '.')
   if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(plain)) return undefined
   const n = Number(plain)
