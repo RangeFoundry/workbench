@@ -23,7 +23,7 @@ export function guardPop(on: (e: PopStateEvent) => void) {
 
 /** Backs the app took itself whose popstate has not arrived yet, each with the address it keeps. */
 const ownBacks: (string | undefined)[] = []
-/** The addresses of the hashchange a Back that kept its fragment still has to come. */
+/** The addresses of the hashchange still to come from a Back that kept another fragment. */
 let ownHash: { oldURL: string; newURL: string } | undefined
 
 /** A Back no `guardPop` handler takes for the user's, also one added before its popstate arrives; with `keep`, the entry it lands on gets that address. */
