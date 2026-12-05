@@ -1,8 +1,18 @@
 import { basePath } from '@/platform/build-env.ts'
 import { workbenchRecordsCache } from './offline.ts'
 
-/** A data-file read that has not answered after this many ms fails, so the next call fetches it again. */
-export const dataFileTimeout = 20_000
+/** A data-file read whose response has not started after this many ms fails, so the next call fetches it again. */
+const dataFileTimeout = 20_000
+
+/** `fetch` of `url` whose wait for the response headers fails after `dataFileTimeout`; a slow body still finishes. */
+export function fetchDataFile(url: string): Promise<Response> {
+  const timeout = new AbortController()
+  const timer = setTimeout(
+    () => timeout.abort(new DOMException('The data file did not answer.', 'TimeoutError')),
+    dataFileTimeout,
+  )
+  return fetch(url, { signal: timeout.signal }).finally(() => clearTimeout(timer))
+}
 
 const files = new Map<string, Promise<unknown>>()
 
@@ -21,7 +31,7 @@ export function dataFile<T>(name: string): Promise<T | undefined> {
   if (!file) {
     const url = `${basePath}/api/${name}.json`
     const controlled = Boolean(navigator.serviceWorker?.controller)
-    file = fetch(url, { signal: AbortSignal.timeout(dataFileTimeout) }).then((res) => {
+    file = fetchDataFile(url).then((res) => {
       if (res.status === 404) return
       if (!res.ok) throw new Error(`${name}.json answered ${res.status}`)
       if (!controlled) keepForOffline(name, url, res.clone())

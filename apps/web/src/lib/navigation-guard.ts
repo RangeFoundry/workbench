@@ -35,9 +35,9 @@ if (typeof window !== 'undefined')
   window.addEventListener('popstate', (e) => {
     if (ownBacks.length) {
       const keep = ownBacks.shift()
-      // an address rewritten on the entry left behind (Copy link, filters) stays, and the router reads it
+      // an address rewritten on the entry left behind (Copy link, filters) stays, through the prototype as the router's wrapper on the instance would notify it at once
       if (keep && keep !== window.location.href)
-        window.history.replaceState(window.history.state, '', keep)
+        History.prototype.replaceState.call(window.history, window.history.state, '', keep)
       // a guard added meanwhile has its own entry under this move, which the router must not see either
       if (pops.size) e.stopImmediatePropagation()
       return

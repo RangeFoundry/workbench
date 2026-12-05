@@ -3,8 +3,10 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 /** A navigation the guard lets through. */
 const go = vi.fn()
 let popListener: ((e: PopStateEvent) => void) | undefined
-/** The state and address of each `replaceState`. */
+/** The state and address of each native `replaceState`. */
 const replaced: [unknown, string][] = []
+/** Each `replaceState` the router's wrapper on the instance would report to the router. */
+const notified: unknown[] = []
 
 // the module adds its Back and Forward listener when it loads
 vi.stubGlobal('window', {
@@ -15,9 +17,14 @@ vi.stubGlobal('window', {
   history: {
     back: () => {},
     state: { key: 'k' },
-    replaceState: (state: unknown, _: string, url: string) => replaced.push([state, url]),
+    replaceState: (...args: unknown[]) => notified.push(args),
   },
   location: { href: 'https://example.test/workbench/' },
+})
+vi.stubGlobal('History', {
+  prototype: {
+    replaceState: (state: unknown, _: string, url: string) => replaced.push([state, url]),
+  },
 })
 const { backQuietly, guardNavigation, guardPop, whenAllowed } = await import(
   '../src/lib/navigation-guard.ts'
@@ -118,10 +125,14 @@ describe('guardPop', () => {
     remove()
   })
 
-  it('gives the entry a Back the app took itself lands on the address it keeps', () => {
+  it('gives the entry a Back the app took itself lands on the address it keeps, unseen by the router while a guard added meanwhile is on', () => {
     replaced.length = 0
     backQuietly('https://example.test/workbench/#units=si')
-    pop()
+    const remove = guardPop(() => {})
+    const e = pop()
     expect(replaced).toEqual([[{ key: 'k' }, 'https://example.test/workbench/#units=si']])
+    expect(notified).toEqual([])
+    expect(e.stopImmediatePropagation).toHaveBeenCalled()
+    remove()
   })
 })
