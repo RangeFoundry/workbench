@@ -136,7 +136,7 @@ import {
   recordValues,
 } from '../lib/query.ts'
 import { withStoredSessions } from '../lib/range-entry.ts'
-import { changedFromRecord, recordValuesOf } from '../lib/record-changes.ts'
+import { changedFromRecord, recordValuesOf, resetsToDefault } from '../lib/record-changes.ts'
 import { pmaxBar, type SpecKey, specValueKeys, typedSpec } from '../lib/record-specs.ts'
 import {
   type LadderDirection,
@@ -2028,6 +2028,8 @@ export function useWorkbenchState() {
   /** The defaults the current load started from, and the fields still holding them. */
   const [defaults, setDefaults] = useState<WorkbenchDefaults>(() => parseDefaults(null))
   const [defaulted, setDefaulted] = useState<ReadonlySet<string>>(() => new Set(defaultKeys))
+  /** Counts the resets of the barrel length, which the figure holds. */
+  const [barrelResets, setBarrelResets] = useState(0)
   /** All of them in a new load, none in an opened file; the value the default wrote last tells it from a typed one. */
   const [followed, setFollowed] = useState<ReadonlySet<FollowKey>>(() => new Set(followKeys))
   const written = useRef<Partial<Record<FollowKey, number>>>({})
@@ -2539,7 +2541,8 @@ export function useWorkbenchState() {
       })
   }
 
-  const seatingBlock = seatingBlockOf(seatAt, typedOverSeating(seated, fields, previewed))
+  const offSeating = typedOverSeating(seated, fields, previewed)
+  const seatingBlock = seatingBlockOf(seatAt, offSeating)
   /** `seatingBlock` from the seating and the fields now, not this render's (#938). */
   const seatingBlockNow = () =>
     seatingBlockOf(
@@ -3607,6 +3610,7 @@ export function useWorkbenchState() {
   const changes = changedFromRecord(
     fieldValues,
     recordValuesOf({
+      defaults,
       origin,
       bullet: recordBulletValues(bulletRecord),
       specs: spec.record,
@@ -3616,14 +3620,18 @@ export function useWorkbenchState() {
     }),
     given,
   )
-  /** Gives the changed values among `keys` their record's value again; how many it reset. */
+  /** Gives the changed values among `keys` their record's, default or seated value again; how many it reset. */
   const resetKeys = (keys: readonly string[]) => {
-    const n = resetToRecord(keys, {
+    const off = offSeating.filter((k) => keys.includes(k))
+    const barrel = keys.includes('barrel')
+    const records = resetToRecord(keys, {
       changes,
       system,
       bulletKeys: new Set(bulletFields.map((s) => s.key)),
       specKeys: new Set(specValueKeys),
       baseChanged,
+      toDefault: (k) => resetsToDefault(k, suggestions, origin),
+      restoreDefault: (back) => setDefaulted((s) => new Set([...s, ...back])),
       setField: form.setFieldValue,
       clearError: form.clearFieldError,
       unsetTypedBullet: (drop) =>
@@ -3637,6 +3645,12 @@ export function useWorkbenchState() {
         setGunFields({ firearmMass: v })
       },
     })
+    for (const k of off) takeSeated(k)
+    if (barrel) setBarrelResets((c) => c + 1)
+    const n =
+      records +
+      off.filter((k) => changes[k] === undefined).length +
+      (barrel && seated.barrelTyped ? 1 : 0)
     if (n > 0) {
       markChanged()
       setReplaced(undefined)
@@ -4064,6 +4078,8 @@ export function useWorkbenchState() {
     run,
     searchKey,
     seated,
+    offSeating,
+    barrelResets,
     seatedSources,
     seatAt,
     seating,
@@ -4117,7 +4133,6 @@ export function useWorkbenchState() {
     storedTick,
     system,
     tab,
-    takeSeated,
     trajectory,
     unresolved,
     cartridgeNote,

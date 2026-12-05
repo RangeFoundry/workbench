@@ -331,6 +331,10 @@ type PreviewProps = {
   barrelLength?: number | undefined
   /** The barrel length used until one is typed or a gun gives one, m, with where it comes from. */
   barrelDefault?: Suggestion | undefined
+  /** A new count gives the barrel length the gun's value or the default again. */
+  barrelResets?: number | undefined
+  /** Asks the page for that reset: with it a typed barrel length has the reset at its field. */
+  onResetBarrel?: (() => void) | undefined
   /** The chosen revolver's cylinder, the gap in m: the travel adds the cylinder run to a barrel from the forcing cone. */
   cylinder?: Cylinder | undefined
   /** Volume (m³) and travel (m) of the seated bullet, on every change: the interior fields follow them. */
@@ -458,12 +462,13 @@ function useBulletChoice(linked: PreviewProps['linked']) {
 function useBarrel(o: {
   barrelLength: number | undefined
   barrelDefault: Suggestion | undefined
+  resets: number | undefined
   /** The gun's barrel length is measured from a revolver's forcing cone, not the breech face. */
   fromForcingCone: boolean
   system: UnitSystem
   shown: RefObject<UnitSystem>
 }) {
-  const { barrelLength, barrelDefault, fromForcingCone, system, shown } = o
+  const { barrelLength, barrelDefault, resets, fromForcingCone, system, shown } = o
   const [barrel, setBarrel] = useState<FieldValue>(() => barrelFieldValue(system, barrelLength))
   /** The barrel length is the gun's or typed: no longer the default. */
   const [barrelTyped, setBarrelTyped] = useState(() => barrelLength !== undefined)
@@ -485,6 +490,15 @@ function useBarrel(o: {
     setBarrelTyped(false)
     setBarrelByUser(false)
   }, [fromForcingCone, barrelLength])
+  const resetsSeen = useRef(resets)
+  // a reset of the page takes a typed length back to the gun's, else to the default
+  useEffect(() => {
+    if (resetsSeen.current === resets) return
+    resetsSeen.current = resets
+    if (barrelLength !== undefined) setBarrel(barrelFieldValue(shown.current, barrelLength))
+    setBarrelTyped(barrelLength !== undefined)
+    setBarrelByUser(false)
+  }, [resets, barrelLength, shown])
   // the default follows the cartridge's class and the Settings until one is typed
   useEffect(() => {
     if (barrelTyped) return
@@ -1149,6 +1163,7 @@ function useSeatingModel(p: PreviewProps) {
     useBarrel({
       barrelLength: p.barrelLength,
       barrelDefault: p.barrelDefault,
+      resets: p.barrelResets,
       fromForcingCone: p.cylinder?.fromForcingCone ?? false,
       system,
       shown,
@@ -1347,6 +1362,7 @@ function useSeatingModel(p: PreviewProps) {
     system,
     barrel,
     barrelTyped,
+    barrelByUser,
     setBarrel,
     setBarrelTyped,
     setBarrelByUser,
@@ -1504,6 +1520,7 @@ function BarrelField({ m }: { m: Model }) {
   const { t } = useTranslation()
   const { system, barrel, barrelTyped } = m
   const barrelDefault = m.p.barrelDefault
+  const reset = m.p.onResetBarrel
   return (
     <NumberField
       spec={{
@@ -1524,6 +1541,23 @@ function BarrelField({ m }: { m: Model }) {
       mark={
         !barrelTyped && barrelDefault
           ? t('Default: {source}.', { source: barrelDefault.source })
+          : undefined
+      }
+      action={
+        reset && m.barrelByUser && barrelDefault
+          ? {
+              kind: 'restore',
+              text: (s) => {
+                const fill = {
+                  label: t('Barrel length'),
+                  value: withUnit('barrelLength', s, barrelDefault.si),
+                }
+                return barrelDefault.fromFirearm
+                  ? t('Reset {label} to the record value {value}', fill)
+                  : t('Reset {label} to the default {value}', fill)
+              },
+              onClick: reset,
+            }
           : undefined
       }
       onChange={(v) => {
