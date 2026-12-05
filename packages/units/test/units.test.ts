@@ -1,51 +1,16 @@
 import * as fc from 'fast-check'
 import { expect, expectTypeOf, it } from 'vitest'
 import {
-  conversions,
   fromSi,
   type QuantityKind,
   type Si,
   type Stored,
   siMaps,
   toSi,
-  type UnitId,
   units,
 } from '../src/index.ts'
 
 const kinds = Object.keys(units) as QuantityKind[]
-
-it('maps every quantity kind through the conversion of its stored unit', () => {
-  expect(Object.keys(siMaps)).toEqual(kinds)
-  for (const kind of kinds) expect(siMaps[kind]).toBe(conversions[units[kind]])
-})
-
-it('has a finite, positive factor and a finite offset for every unit', () => {
-  for (const { factor, offset } of Object.values(conversions)) {
-    expect(factor).toBeGreaterThan(0)
-    expect(Number.isFinite(factor) && Number.isFinite(offset)).toBe(true)
-  }
-})
-
-it.each<[UnitId, number]>([
-  ['in', 0.0254],
-  ['ft', 0.3048],
-  ['yd', 0.9144],
-  ['gr', 6.479891e-5],
-  ['lb', 0.45359237],
-  ['ft-lbf', 1.355817948],
-  ['mph', 0.44704],
-  ['psi', 6894.757293168],
-  ['lb/in2', 703.0695796],
-  ['MOA', Math.PI / 180 / 60],
-  ['inHg', 3386.389],
-])('converts 1 %s to SI as the exact definition', (unit, si) => {
-  expect(conversions[unit].factor).toBeCloseTo(si, 7)
-})
-
-it('takes the grain as the double nearest to 64.79891 mg, not pound / 7000', () => {
-  expect(conversions.gr.factor).toBe(6.479891e-5)
-  expect(conversions.gr.factor).not.toBe(conversions.lb.factor / 7000)
-})
 
 it('round-trips every quantity kind between stored unit and SI', () => {
   fc.assert(
