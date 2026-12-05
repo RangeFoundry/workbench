@@ -81,7 +81,7 @@ All errors are absolute relative errors, as fractions: for the velocity $|v_\tex
 
 The 90 % interval of a row is the model velocity times $(1 \pm h)$, so a row is inside when $|v_\text{model} - v_\text{printed}| / v_\text{model} \le h$ (the distance is taken against the model's velocity, not the printed one, so it differs from the error above). The half width $h$ is set per [barrel class](#errors-by-barrel-class): the 90th percentile of that same distance over the used training rows of the class, of the same model (`interval.byBarrel`, with the rows each comes from). A class without a training row has no half width, and a group with a used row of that class has no coverage. A baseline saved before the classes has one `interval.halfWidth` for every row, on the error against the printed velocity: `compare` gives no change of the coverage against it. The coverage is the share of used rows inside. It comes from the training split and is not a prediction interval of the model's inputs.
 
-Rows that are not used are counted by reason: `unknownCartridge`, `unknownBullet`, `unknownPowder`, `noPowderModel` (no interior parameters), `noCaseCapacity`, `noBulletLength`, `noBulletShape`, `noBarrelLength`, `missingCartridgeValue`, `modelRefused`, `noBulletDrag` (a velocity printed at a distance whose bullet has no drag to fly back to the muzzle, see below), `estimatedCapacity` (the case capacity is an estimate; the row is reported on its own, [below](#estimated-case-capacity)).
+Rows that are not used are counted by reason: `unknownCartridge`, `unknownBullet`, `unknownPowder`, `noPowderModel` (no interior parameters), `noCaseCapacity`, `noBulletLength`, `noBulletShape`, `noBarrelLength`, `missingCartridgeValue`, `modelRefused`, `noBulletDrag` (a velocity printed at a distance whose bullet has no drag to fly back to the muzzle, see below), `distanceNotReached`, `measuredSpeedTooLow` and `muzzleVelocityNotConverged` (no muzzle velocity found for such a velocity, see below), `estimatedCapacity` (the case capacity is an estimate; the row is reported on its own, [below](#estimated-case-capacity)).
 
 ### Pressure by basis
 
@@ -97,7 +97,7 @@ A pressure is compared only with pressures of its own basis: `pressureByBasis` o
 
 ### Muzzle distance
 
-A row with a muzzle distance above 0 (a velocity printed at `V5`, for example) is compared at the muzzle: its printed velocity is turned into the muzzle velocity whose flown speed at that distance equals it, with `muzzleVelocityFromDownrange` of ballistics ([model page](models/exterior-drag.md#speed-measured-downrange)), over the bullet record's G7 ballistic coefficients (else its G1 ones) in the ICAO standard atmosphere at sea level, before the error and the interval. A bullet without a coefficient, such as a stand-in, or with two of one model that share a band start, gives `noBulletDrag`. A row without a distance is a muzzle value and is not corrected.
+A row with a muzzle distance above 0 (a velocity printed at `V5`, for example) is compared at the muzzle: its printed velocity is turned into the muzzle velocity whose flown speed at that distance equals it, with `muzzleVelocityFromDownrange` of ballistics ([model page](models/exterior-drag.md#speed-measured-downrange)), over the bullet record's G7 ballistic coefficients (else its G1 ones) in the ICAO standard atmosphere at sea level, before the error and the interval. A bullet without a coefficient, such as a stand-in, or with two of one model that share a band start, gives `noBulletDrag`. A search for the muzzle velocity that fails gives the solver's code: `distanceNotReached` when the bullet does not reach the distance from a muzzle velocity the search tries, `measuredSpeedTooLow` when the search falls to 0 m/s or below, `muzzleVelocityNotConverged` when it does not settle. A row without a distance is a muzzle value and is not corrected.
 
 The powder parameters are those of the records (`--params records`, the default), or the records with the burn coefficients fitted to the training rows (`--params fit-on-training`, [below](#fit)).
 
@@ -234,6 +234,8 @@ The code of the evaluation itself (rows, split, the metrics and the percentiles,
 ## Output
 
 JSON when stdout is not a terminal or with `--json`, a table with `--table` or on a terminal. The JSON of `verify`, `compare` and `fit` carries `format`, the name of what it holds (`rangefoundry-cli-verify`, `rangefoundry-cli-compare` or `rangefoundry-cli-fit`), `schemaVersion` (2), the version of that shape, and `notice: "simulation, not load data"`, the label of the API's answers. It is described by `apps/cli/schema/result.schema.json`, written from the zod definition in `src/result.ts` by `pnpm --filter @rangefoundry/cli run schema`; a test validates real output of these commands against it. The schema's `$id`, `https://rangefoundry.github.io/workbench/docs/result.schema.json`, is where the build of this site copies it. Releases up to 0.0.3 wrote `schemaVersion` 1 without `format`; `--baseline`, `--fit` and `--family` read only a result of version 2, so run a saved result again.
+
+The reasons in `rows.notUsed` may grow within a schema version: read a reason you do not know as one more reason a row was not used, not as an error.
 
 `--version` prints `rangefoundry <version>` and exits 0.
 

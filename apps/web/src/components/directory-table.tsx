@@ -164,7 +164,7 @@ export function useListState(facetKeys: readonly string[] = noFacetKeys) {
     if (state === emptyDirectory) return
     const { pathname, search } = window.location
     const next = writeDirectory(state, search, facetKeys)
-    if (next !== search) window.history.replaceState(null, '', `${pathname}${next}`)
+    if (next !== search) window.history.replaceState(window.history.state, '', `${pathname}${next}`)
   }, [state, facetKeys])
   const set = useCallback(
     (next: Partial<DirectoryState>) => setState((s) => ({ ...s, ...next })),

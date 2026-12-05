@@ -2,6 +2,7 @@ import { chargeTarget, type OperationContext } from '@rangefoundry/use-cases'
 import type { FastifyError, FastifyPluginAsync } from 'fastify'
 import { computeErrorHandler } from '../compute/error-handler.ts'
 import { describeAnswers } from './identity.ts'
+import { noQuery } from './schemas.ts'
 
 /**
  * The charge solver of the M3 model. Registered without
@@ -21,6 +22,7 @@ export const chargeTargetRoutes: FastifyPluginAsync<OperationContext> = async (
     '/interior/charge-target',
     {
       bodyLimit: 256 * 1024,
+      schema: { querystring: noQuery },
       config: { body, errors: [404, 422, 503], response, example, summary, description },
     },
     async (request, reply) => {

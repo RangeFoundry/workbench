@@ -386,7 +386,7 @@ function guardLeaving(say: (said: Said) => void, language: () => Translator['t']
     document.removeEventListener('click', link, true)
     unpop()
     // saved again: the guard entry goes; a navigation away has moved past it already
-    if (!leaving() && window.history.state?.fileGuard) backQuietly()
+    if (!leaving() && window.history.state?.fileGuard) backQuietly(window.location.href)
   }
 }
 

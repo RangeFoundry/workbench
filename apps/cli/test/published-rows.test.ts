@@ -402,7 +402,7 @@ describe('verify on published loads', () => {
       },
     )
     expect(atMuzzle({ ...row, velocity: 1, muzzleDistance: 5000 }, own)).toEqual({
-      reason: 'noBulletDrag',
+      reason: 'distanceNotReached',
     })
   })
 })

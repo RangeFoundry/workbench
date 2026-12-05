@@ -15,11 +15,15 @@ export interface ResetTargets {
   specKeys: ReadonlySet<string>
   /** The base form typed over the record's own. */
   baseChanged: boolean
+  /** Whether the value `changes` holds for the key is a default, not a record's (`resetsToDefault`). */
+  toDefault: (key: string) => boolean
   setField: (key: string, value: FieldValue) => void
   clearError: (key: string) => void
   unsetTypedBullet: (keys: readonly string[]) => void
   unsetTypedSpec: (keys: readonly string[]) => void
   follow: (keys: readonly FollowKey[]) => void
+  /** The fields hold their Settings or cited default again. */
+  restoreDefault: (keys: readonly string[]) => void
   setGunWeight: (value: FieldValue) => void
 }
 
@@ -35,7 +39,7 @@ function writeRecordValue(key: string, si: number, a: ResetTargets) {
   a.clearError(key)
 }
 
-/** Each the way it came to differ: a typed Bullet card, cartridge sheet or powder value is dropped, a followed field follows its default again, the rest written as a record fills them; returns how many. */
+/** Each the way it came to differ: a typed Bullet card, cartridge sheet or powder value is dropped, a followed field follows its default again, the rest written as a record fills them, a Settings or cited default marked as one again; returns how many. */
 export function resetToRecord(keys: readonly string[], a: ResetTargets) {
   const reset = keys.filter((k) => a.changes[k] !== undefined)
   const typed = reset.filter((k) => a.bulletKeys.has(k))
@@ -53,5 +57,7 @@ export function resetToRecord(keys: readonly string[], a: ResetTargets) {
     if (si === undefined || typed.includes(key) || specs.includes(key) || isFollowKey(key)) continue
     writeRecordValue(key, si, a)
   }
+  const defaults = reset.filter((k) => !isFollowKey(k) && a.toDefault(k))
+  if (defaults.length > 0) a.restoreDefault(defaults)
   return reset.length + (form ? 1 : 0)
 }

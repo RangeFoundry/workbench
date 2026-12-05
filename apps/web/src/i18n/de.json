@@ -139,7 +139,10 @@
   "Chamber, {where}": "Patronenlager, {where}",
   "Changed from the record value {value}.": "Gegenüber dem Wert des Datensatzes geändert: {value}.",
   "Reset {label} to the record value {value}": "{label} auf den Wert des Datensatzes zurücksetzen: {value}",
+  "Changed from the default {value}.": "Gegenüber dem Standardwert geändert: {value}.",
+  "Reset {label} to the default {value}": "{label} auf den Standardwert zurücksetzen: {value}",
   "Reset card": "Karte zurücksetzen",
+  "Reset all": "Alle zurücksetzen",
   "The new record replaced {count} changed value.|The new record replaced {count} changed values.": {
     "one": "Der neue Datensatz hat {count} geänderten Wert ersetzt.",
     "other": "Der neue Datensatz hat {count} geänderte Werte ersetzt."
@@ -1588,7 +1591,6 @@
   "The text has no table: no row repeats a comma, semicolon or tab as separator. Export the table as CSV.": "Der Text enthält keine Tabelle: Keine Zeile wiederholt ein Komma, Semikolon oder Tabulatorzeichen als Trennzeichen. Exportieren Sie die Tabelle als CSV.",
   "The table has more than {max} columns. Remove the extra columns or choose another file.": "Die Tabelle hat mehr als {max} Spalten. Entfernen Sie die überzähligen Spalten oder wählen Sie eine andere Datei.",
   "The table has more than {max} cells. Split it into smaller files.": "Die Tabelle hat mehr als {max} Zellen. Teilen Sie sie auf kleinere Dateien auf.",
-  "The file is larger than 40 MB. Split it and import the parts.": "Die Datei ist größer als 40 MB. Teilen Sie sie auf und importieren Sie die Teile.",
   "UTF-16 text with an odd number of bytes": "UTF-16-Text mit einer ungeraden Anzahl von Bytes",
   "Load file, read by {format}": "Laborierungsdatei, gelesen von {format}",
   "{format}: {reason}": "{format}: {reason}",

@@ -40,6 +40,9 @@ export const reasons = [
   'missingCartridgeValue',
   'modelRefused',
   'noBulletDrag',
+  'distanceNotReached',
+  'measuredSpeedTooLow',
+  'muzzleVelocityNotConverged',
   'estimatedCapacity',
 ] as const
 
@@ -200,8 +203,18 @@ function projectileOf(bullet: Bullet | undefined): Projectile | undefined {
 /** Air of the flight to the measuring point: the ICAO standard atmosphere at sea level. */
 const seaLevel = standardAtmosphere(0)
 
-/** A velocity printed at a distance (`muzzleDistance` above 0) corrected with core's `muzzleVelocityFromDownrange` over the bullet record's drag in the standard atmosphere at sea level, `noBulletDrag` without a drag to fly; a row without a distance is a muzzle value and stays as it is. */
-export function atMuzzle(row: Row, records: Records): Row | { reason: 'noBulletDrag' } {
+/** Codes of `muzzleVelocityFromDownrange` for a drag it flies but no muzzle velocity it finds. */
+const unsolved = [
+  'distanceNotReached',
+  'measuredSpeedTooLow',
+  'muzzleVelocityNotConverged',
+] as const
+
+/** A velocity printed at a distance (`muzzleDistance` above 0) corrected with core's `muzzleVelocityFromDownrange` over the bullet record's drag in the standard atmosphere at sea level, `noBulletDrag` without a drag to fly, the solver's code when it finds no muzzle velocity; a row without a distance is a muzzle value and stays as it is. */
+export function atMuzzle(
+  row: Row,
+  records: Records,
+): Row | { reason: 'noBulletDrag' | (typeof unsolved)[number] } {
   if (row.muzzleDistance === undefined || row.muzzleDistance === 0) return row
   const projectile = projectileOf(records.bullets.get(row.bullet))
   if (!projectile) return { reason: 'noBulletDrag' }
@@ -214,8 +227,8 @@ export function atMuzzle(row: Row, records: Records): Row | { reason: 'noBulletD
     })
     return { ...row, velocity, printedVelocity: row.velocity }
   } catch (error) {
-    if (error instanceof InputError) return { reason: 'noBulletDrag' }
-    throw error
+    if (!(error instanceof InputError)) throw error
+    return { reason: unsolved.find((c) => c === error.issue?.code) ?? 'noBulletDrag' }
   }
 }
 

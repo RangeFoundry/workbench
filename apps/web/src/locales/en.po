@@ -3839,6 +3839,9 @@ msgstr "Loading the measurements"
 msgid "states.loading.thePowderComparison"
 msgstr "Loading the powder comparison"
 
+msgid "powderDesigner.loading"
+msgstr "Loading the powder…"
+
 msgid "states.loading.thePreview"
 msgstr "Loading the preview"
 
@@ -3850,6 +3853,9 @@ msgstr "Loading the settings"
 
 msgid "states.loading.theShotGroups"
 msgstr "Loading the shot groups"
+
+msgid "targetDesigner.loading"
+msgstr "Loading the target face…"
 
 msgid "states.loading.theTrajectory"
 msgstr "Loading the trajectory"
