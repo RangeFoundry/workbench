@@ -1,6 +1,6 @@
 import { type Catalogue, type CatalogueIndex, openCatalogue } from '@rangefoundry/use-cases/catalog'
 import { createIsomorphicFn } from '@tanstack/react-start'
-import { dataFileTimeout } from '../lib/data-file.ts'
+import { fetchDataFile } from '../lib/data-file.ts'
 import { type ListedSet, readRecordIn } from '../lib/data-sets.ts'
 
 /** A data file of this build by its path below `api/` without `.json`, undefined when there is none: the prerender reads it from disk, the browser fetches it from the site's `api/`. */
@@ -16,9 +16,7 @@ export const readData = createIsomorphicFn()
     }
   })
   .client(async (file: string): Promise<unknown> => {
-    const response = await fetch(`${import.meta.env.BASE_URL}api/${file}.json`, {
-      signal: AbortSignal.timeout(dataFileTimeout),
-    })
+    const response = await fetchDataFile(`${import.meta.env.BASE_URL}api/${file}.json`)
     if (response.status === 404) return undefined
     if (!response.ok) throw new Error(`Error ${response.status}.`)
     return response.json()

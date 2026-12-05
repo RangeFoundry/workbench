@@ -2,13 +2,13 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { dataFile } from '../src/lib/data-file.ts'
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
 it('a read that never answers fails at its timeout, and the next read fetches the file again', async () => {
-  const timeout = new AbortController()
-  vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal)
+  vi.useFakeTimers()
   vi.stubGlobal('navigator', { serviceWorker: { controller: {} } })
   vi.stubGlobal(
     'fetch',
@@ -18,8 +18,8 @@ it('a read that never answers fails at its timeout, and the next read fetches th
       ),
   )
   const stalled = dataFile('bullets/stalled')
-  timeout.abort(new DOMException('timed out', 'TimeoutError'))
-  await expect(stalled).rejects.toThrow('timed out')
+  vi.runAllTimers()
+  await expect(stalled).rejects.toMatchObject({ name: 'TimeoutError' })
   vi.stubGlobal('fetch', async () => Response.json({ id: 'stalled' }))
   expect(await dataFile('bullets/stalled')).toEqual({ id: 'stalled' })
 })
