@@ -1,6 +1,6 @@
 name: Bug report
 description: Something does not work as described.
-labels: [bug, needs-triage]
+labels: [bug, cl:triage]
 body:
   - type: textarea
     id: plain
