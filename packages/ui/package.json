@@ -64,7 +64,7 @@
     "@mantine/core": "catalog:",
     "@mantine/hooks": "catalog:",
     "@microsoft/api-extractor": "catalog:",
-    "@storybook/addon-a11y": "10.6.8",
+    "@storybook/addon-a11y": "11.0.1",
     "@storybook/addon-vitest": "10.6.8",
     "@storybook/react-vite": "10.6.8",
     "@types/node": "catalog:",
