@@ -1,0 +1,42 @@
+{
+  "id": "csr-lapua-fmj-d166-308-200-gr",
+  "manufacturer": "lapua",
+  "name": "FMJ D166 .308 200 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 12.959782
+  },
+  "length": {
+    "value": 36.07
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.8
+    },
+    "length": {
+      "value": 6.2
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.301
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

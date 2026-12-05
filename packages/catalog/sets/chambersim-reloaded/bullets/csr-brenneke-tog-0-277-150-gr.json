@@ -1,0 +1,42 @@
+{
+  "id": "csr-brenneke-tog-0-277-150-gr",
+  "manufacturer": "brenneke",
+  "name": "TOG 0.277 150 gr",
+  "caliber": ".277",
+  "diameter": {
+    "value": 7.04
+  },
+  "mass": {
+    "value": 9.7198365
+  },
+  "length": {
+    "value": 33.8
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.419
+    }
+  ],
+  "note": "Length estimated from mass, diameter and bullet type and scaled by 1.03, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "ballisticCoefficients"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type and scaled by 1.03, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain"
+      }
+    ]
+  }
+}

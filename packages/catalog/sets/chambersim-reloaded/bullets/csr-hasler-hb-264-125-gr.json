@@ -1,0 +1,40 @@
+{
+  "id": "csr-hasler-hb-264-125-gr",
+  "manufacturer": "hasler",
+  "name": "HB .264 125 gr",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 8.03506484
+  },
+  "length": {
+    "value": 30.3
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 1.59
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.39
+    }
+  ],
+  "note": "Monolithic copper alloy, ringed body slightly under bore diameter (only the rings engrave); Hasler Bull: further development of the Ariete with greater expansion. Dimensions and BC from the manufacturer's bullet file (haslerbullets.com, 18-Apr-2019)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

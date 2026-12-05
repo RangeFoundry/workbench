@@ -1,0 +1,33 @@
+{
+  "id": "csr-lapua-bullex-n-510-750-gr",
+  "manufacturer": "lapua",
+  "name": "Bullex-N .510 750 gr",
+  "caliber": ".510",
+  "diameter": {
+    "value": 12.95
+  },
+  "mass": {
+    "value": 48.5991825
+  },
+  "length": {
+    "value": 68.88
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.96
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

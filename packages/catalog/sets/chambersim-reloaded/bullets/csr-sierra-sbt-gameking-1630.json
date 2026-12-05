@@ -1,0 +1,30 @@
+{
+  "id": "csr-sierra-sbt-gameking-1630",
+  "manufacturer": "sierra",
+  "name": "SBT GameKing 1630",
+  "caliber": ".257",
+  "diameter": {
+    "value": 6.53
+  },
+  "mass": {
+    "value": 7.58147247
+  },
+  "length": {
+    "value": 28.7
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

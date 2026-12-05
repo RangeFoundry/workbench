@@ -1,0 +1,43 @@
+{
+  "id": "csr-steinbockprecision-277-130-gr",
+  "manufacturer": "steinbockprecision",
+  "name": ".277 130 gr",
+  "caliber": ".277",
+  "diameter": {
+    "value": 7.04
+  },
+  "mass": {
+    "value": 8.4238583
+  },
+  "length": {
+    "value": 35.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5.8
+    },
+    "length": {
+      "value": 4.3
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.4519
+    }
+  ],
+  "note": "Boat tail bullet of Steinbock Precision. Length, base diameter, boat-tail length and G1 ballistic coefficient as published by the manufacturer on the Steinbock Precision website (one BC value, not split by velocity). The initial gas pressure is the rifle default, it is not part of the published data.",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

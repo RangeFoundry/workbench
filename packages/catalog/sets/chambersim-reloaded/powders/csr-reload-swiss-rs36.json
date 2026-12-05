@@ -1,0 +1,42 @@
+{
+  "id": "csr-reload-swiss-rs36",
+  "manufacturer": "reload-swiss",
+  "name": "RS36",
+  "sourceModel": {
+    "model": "chambersim-records",
+    "burnRate": 0.744,
+    "form": {
+      "a0": 0,
+      "a1": 0,
+      "z1": 0.3,
+      "z2": 0.6
+    },
+    "heat": {
+      "value": 4300000
+    },
+    "gamma": 1.24,
+    "density": {
+      "value": 1.62
+    },
+    "bulkDensity": {
+      "value": 0.895
+    },
+    "referenceTemperature": {
+      "value": 294.15
+    },
+    "quality": 0.3
+  },
+  "note": "Burn rate Ba fitted to 117 start and maximum loads of the manufacturer's published load data (16 cartridges), velocity error 8.8 % rms, pressure error 25 % rms (published pressures). Not published and therefore only typical or chosen values: Qex (the type (single/double base) is not published, double-base assumed because it fits the velocities better), k, material density pc, bulk density pcd, and the form function (a0, z1, z2: the data hardly determine it). Check every load against the manufacturer's current load data. Fewer data or a poorer fit than most other records (see the quality Qlty): use with more caution. Bulk density 895 kg/m3 of the original program's record.",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["sourceModel"],
+        "note": "Reload Swiss online loading data and loading data guide 2025 (Nitrochemie; loads, V5 velocities, pressures; scripts/data/loaddata)"
+      }
+    ]
+  }
+}

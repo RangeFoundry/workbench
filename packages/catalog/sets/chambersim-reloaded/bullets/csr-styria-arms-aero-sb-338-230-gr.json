@@ -1,0 +1,34 @@
+{
+  "id": "csr-styria-arms-aero-sb-338-230-gr",
+  "manufacturer": "styria-arms",
+  "name": "AERO SB, .338 230 gr",
+  "caliber": ".338",
+  "diameter": {
+    "value": 8.59
+  },
+  "mass": {
+    "value": 14.9037493
+  },
+  "length": {
+    "value": 40.36
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.5207
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Styria Arms Mayerl, 01-Oct-2026)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

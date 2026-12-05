@@ -1,0 +1,28 @@
+{
+  "id": "csr-copperbear-kupferhohlspitz-0-358-250-gr",
+  "manufacturer": "copperbear",
+  "name": "Kupferhohlspitz 0.358 250 gr",
+  "caliber": ".358",
+  "diameter": {
+    "value": 9.09
+  },
+  "mass": {
+    "value": 16.1997275
+  },
+  "length": {
+    "value": 35.7
+  },
+  "note": "Length measured on the product photo (length / width x diameter, about 5 % uncertain)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

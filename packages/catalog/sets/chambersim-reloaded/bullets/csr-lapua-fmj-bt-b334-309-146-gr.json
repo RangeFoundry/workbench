@@ -1,0 +1,33 @@
+{
+  "id": "csr-lapua-fmj-bt-b334-309-146-gr",
+  "manufacturer": "lapua",
+  "name": "FMJ BT B334 .309 146 gr",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.85
+  },
+  "mass": {
+    "value": 9.46064086
+  },
+  "length": {
+    "value": 27.94
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.395
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

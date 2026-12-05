@@ -1,0 +1,33 @@
+{
+  "id": "csr-hornady-xtp-mag-50101",
+  "manufacturer": "hornady",
+  "name": "XTP Mag 50101",
+  "caliber": ".500",
+  "diameter": {
+    "value": 12.7
+  },
+  "mass": {
+    "value": 19.439673
+  },
+  "length": {
+    "value": 17.2
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.12
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

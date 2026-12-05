@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-hpbt-target-0-264-120-gr",
+  "manufacturer": "berger",
+  "name": "HPBT (Target) 0.264 120 gr",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 7.7758692
+  },
+  "length": {
+    "value": 31
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 3.5
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.468
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.24
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

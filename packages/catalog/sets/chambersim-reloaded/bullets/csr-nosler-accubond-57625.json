@@ -1,0 +1,36 @@
+{
+  "id": "csr-nosler-accubond-57625",
+  "manufacturer": "nosler",
+  "name": "AccuBond 57625",
+  "caliber": ".338",
+  "diameter": {
+    "value": 8.59
+  },
+  "mass": {
+    "value": 11.6638038
+  },
+  "length": {
+    "value": 31.5
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.372
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

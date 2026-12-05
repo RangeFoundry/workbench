@@ -1,4 +1,5 @@
 import type { DataSet } from '@rangefoundry/schema'
+import { checkNames } from './names.ts'
 import type { Bundle } from './records.ts'
 import type { SourceIndex } from './sources.ts'
 
@@ -11,8 +12,9 @@ type SetRecord = { id: string; retired?: unknown }
 /**
  * Errors of the records of the data set `set` (its own records only, not the built-in catalog it is
  * read against): a bullet or powder id without the set's id prefix, a record that does not cite the
- * set's source record, and counts in the manifest that differ from the records not retired. `citations`
- * gives the cited source ids of each record file.
+ * set's source record, a name another record of the set has (a name of the built-in catalog is no
+ * error: the set record stays a separate entry), and counts in the manifest that differ from the
+ * records not retired. `citations` gives the cited source ids of each record file.
  */
 export function checkDataSet(
   set: DataSet,
@@ -33,5 +35,8 @@ export function checkDataSet(
     if (current !== set.counts[kind])
       errors.push(`set.json: counts.${kind} is ${set.counts[kind]}, the set holds ${current}`)
   }
+  const others = { cartridges: [], primers: [], cases: [], rangeFirings: [], targetFaces: [] }
+  for (const f of checkNames({ ...others, ...records }))
+    errors.push(`${f.file}: ${f.finding}: ${f.message}`)
   return errors
 }

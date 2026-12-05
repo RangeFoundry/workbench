@@ -1,0 +1,51 @@
+{
+  "id": "csr-barnes-ttsx-30188",
+  "manufacturer": "barnes",
+  "name": "TTSX 30188",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 4.01753242
+  },
+  "length": {
+    "value": 24.7
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 5
+    },
+    "length": {
+      "value": 2.1
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.294
+    }
+  ],
+  "note": "Length (0.971 in), mass and ballistic coefficient (G1) from the manufacturer's product page (https://barnesbullets.com/0-224-22-cal-ttsx-bt/, 2026-11-22); boat tail not published, estimated (base 0.88 x diameter over 0.37 x diameter, the median of the Barnes records with a measured tail)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["base"],
+        "kind": "computed",
+        "note": "Length (0.971 in), mass and ballistic coefficient (G1) from the manufacturer's product page (https://barnesbullets.com/0-224-22-cal-ttsx-bt/, 2026-11-22); boat tail not published, estimated (base 0.88 x diameter over 0.37 x diameter, the median of the Barnes records with a measured tail)"
+      }
+    ]
+  }
+}

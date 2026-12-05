@@ -1,0 +1,36 @@
+{
+  "id": "csr-sierra-tipped-varmintking-1616",
+  "manufacturer": "sierra",
+  "name": "Tipped VarmintKing 1616",
+  "caliber": ".257",
+  "diameter": {
+    "value": 6.53
+  },
+  "mass": {
+    "value": 5.8319019
+  },
+  "length": {
+    "value": 28.2
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 4.6
+    },
+    "length": {
+      "value": 3.6
+    }
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

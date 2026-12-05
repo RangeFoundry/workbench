@@ -100,6 +100,7 @@ test('a cartridge design fills the fields it covers, draws the figure and is nam
   await form.getByRole('combobox', { name: /^Search powders/ }).fill('FP40')
   await page.getByRole('option', { name: /FP40/ }).click()
   await field(/^Charge mass/).fill('2.4')
+  await openMore(page, 'firearm')
   await field(/^Bullet travel/).fill('600')
   await field(/^Twist/).fill('305')
   // FP40's bore-resistance law reads the CIP record's G1 and groove diameter, which a design has none of

@@ -1,0 +1,30 @@
+{
+  "id": "csr-barnes-ttsx-30484",
+  "manufacturer": "barnes",
+  "name": "TTSX 30484",
+  "caliber": ".375",
+  "diameter": {
+    "value": 9.52
+  },
+  "mass": {
+    "value": 16.1997275
+  },
+  "length": {
+    "value": 36.6
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "csr-barnes-ttsx-30642",
+  "manufacturer": "barnes",
+  "name": "TTSX 30642",
+  "caliber": ".458",
+  "diameter": {
+    "value": 11.63
+  },
+  "mass": {
+    "value": 19.439673
+  },
+  "length": {
+    "value": 31.4
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 10.2
+    },
+    "length": {
+      "value": 4.3
+    }
+  },
+  "note": "Length 31.4 mm checked by the user; boat tail estimated (base 0.88 x diameter over 0.37 x diameter, the median of the Barnes records with a measured tail)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["base"],
+        "kind": "computed",
+        "note": "Length 31.4 mm checked by the user; boat tail estimated (base 0.88 x diameter over 0.37 x diameter, the median of the Barnes records with a measured tail)"
+      }
+    ]
+  }
+}

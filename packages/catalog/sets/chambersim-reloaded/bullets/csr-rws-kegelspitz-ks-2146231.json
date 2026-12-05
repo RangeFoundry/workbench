@@ -1,0 +1,36 @@
+{
+  "id": "csr-rws-kegelspitz-ks-2146231",
+  "manufacturer": "rws",
+  "name": "Kegelspitz Ks 2146231",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 4.79511934
+  },
+  "length": {
+    "value": 26
+  },
+  "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type (other), about 10 % uncertain"
+      }
+    ]
+  }
+}

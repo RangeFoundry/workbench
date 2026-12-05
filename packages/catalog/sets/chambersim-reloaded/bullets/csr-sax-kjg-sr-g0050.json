@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-kjg-sr-g0050",
+  "manufacturer": "sax",
+  "name": "KJG-SR G0050",
+  "caliber": ".258",
+  "diameter": {
+    "value": 6.54
+  },
+  "mass": {
+    "value": 6.000379066
+  },
+  "length": {
+    "value": 29.6
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.37
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

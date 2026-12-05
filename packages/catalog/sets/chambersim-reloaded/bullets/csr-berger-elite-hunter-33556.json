@@ -1,0 +1,43 @@
+{
+  "id": "csr-berger-elite-hunter-33556",
+  "manufacturer": "berger",
+  "name": "Elite Hunter 33556",
+  "caliber": ".338",
+  "diameter": {
+    "value": 8.59
+  },
+  "mass": {
+    "value": 19.439673
+  },
+  "length": {
+    "value": 46.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 7.7
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.814
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.417
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

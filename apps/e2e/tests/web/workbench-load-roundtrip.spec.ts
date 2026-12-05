@@ -158,6 +158,7 @@ test('a load of records keeps the charge, the travel and the start pressure of a
   // the cartridge's capacity record seats the volume beside the travel
   await expect(form.locator('.field-flag-seating')).toHaveCount(2)
   await form.getByRole('textbox', { name: /^Charge mass/ }).fill('2.40')
+  await openMore(page, 'firearm')
   await form.getByRole('textbox', { name: /^Bullet travel/ }).fill('533.40')
   const values = () =>
     form.getByRole('textbox').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))

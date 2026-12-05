@@ -1,0 +1,46 @@
+{
+  "id": "csr-hornady-a-tip-match-3091",
+  "manufacturer": "hornady",
+  "name": "A-Tip Match 3091",
+  "caliber": ".308",
+  "diameter": {
+    "value": 7.82
+  },
+  "mass": {
+    "value": 14.9037493
+  },
+  "length": {
+    "value": 44.7
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 6.78
+    },
+    "length": {
+      "value": 4.06
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.823
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.414
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -23,10 +23,10 @@ async function freshLoad(page: Page, width: number) {
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
 }
 
-/** The line holds the seated volume and travel and the assumed start pressure. */
+/** The line holds the seated volume, the assumed barrel length and the assumed start pressure. */
 async function listsDefaults(page: Page) {
   await expect(untyped(page)).toHaveCount(1)
-  for (const key of ['volume', 'travel', 'startPressure', 'twist'])
+  for (const key of ['volume', 'barrel', 'startPressure', 'twist'])
     await expect(row(page, key)).toHaveCount(1)
   await expect(row(page, 'charge')).toHaveCount(0)
 }
@@ -62,15 +62,15 @@ test('a start pressure typed equal to the default is not listed as not typed', a
   await expect(row(page, 'startPressure')).toHaveCount(0)
 })
 
-test('a barrel length typed equal to the default gives the travel the source typed', async ({
-  page,
-}) => {
+test('a barrel length typed equal to the default is not listed as not typed', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
   await freshLoad(page, 1280)
   // the rifle class's assumption, 24 in
   await page.getByRole('textbox', { name: /^Barrel length/ }).fill('609.6')
   await run(page)
-  await expect(row(page, 'travel')).toHaveAttribute('title', /\(typed\)/)
+  await expect(row(page, 'volume')).toHaveCount(1)
+  await expect(row(page, 'barrel')).toHaveCount(0)
+  await expect(row(page, 'travel')).toHaveCount(0)
 })
 
 for (const width of [390, 1280]) {

@@ -1,0 +1,36 @@
+{
+  "id": "csr-federal-fusion-fb277f2",
+  "manufacturer": "federal",
+  "name": "Fusion FB277F2",
+  "caliber": ".277",
+  "diameter": {
+    "value": 7.04
+  },
+  "mass": {
+    "value": 8.4238583
+  },
+  "length": {
+    "value": 27.9
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.367
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

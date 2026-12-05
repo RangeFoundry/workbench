@@ -1,0 +1,40 @@
+{
+  "id": "csr-hasler-ha-277-112-gr",
+  "manufacturer": "hasler",
+  "name": "HA .277 112 gr",
+  "caliber": ".277",
+  "diameter": {
+    "value": 7.04
+  },
+  "mass": {
+    "value": 7.19267901
+  },
+  "length": {
+    "value": 30
+  },
+  "base": {
+    "type": "boat-tail",
+    "length": {
+      "value": 3.1
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.36
+    }
+  ],
+  "note": "Monolithic copper alloy, ringed body slightly under bore diameter (only the rings engrave); Hasler Ariete: hollow point with a double-section cavity for terminal effect. Dimensions and BC from the manufacturer's bullet file (haslerbullets.com, 18-Apr-2019)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

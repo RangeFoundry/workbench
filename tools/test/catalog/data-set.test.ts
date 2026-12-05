@@ -15,18 +15,20 @@ const { bundle: catalog } = readRecords()
 /** A change to a copy of the fixture: it gets the folder of the copy and a JSON writer under it. */
 type Change = (dir: string, write: (path: string, json: object) => void) => void
 
-/** The errors of `checkSet` on a copy of the fixture set after `change`, which gets the root and a JSON writer. */
-function errorsAfter(change: Change) {
+/** `checkSet` on a copy of the fixture set after `change`, which gets the root and a JSON writer. */
+function checkAfter(change: Change) {
   const dir = mkdtempSync(join(tmpdir(), 'data-set-'))
   const root = join(dir, 'test-set')
   cpSync(fixture, root, { recursive: true })
   try {
     change(root, (path, json) => writeFileSync(join(root, path), JSON.stringify(json)))
-    return checkSet(root, catalog).errors
+    return checkSet(root, catalog)
   } finally {
     rmSync(dir, { recursive: true })
   }
 }
+
+const errorsAfter = (change: Change) => checkAfter(change).errors
 
 const json = (root: string, path: string): Record<string, unknown> =>
   JSON.parse(readFileSync(join(root, path), 'utf8'))
@@ -106,6 +108,36 @@ describe('checkSet', () => {
       `bullets/missouri-bullet-259085m.json: id does not start with the set's prefix "tst-"`,
     )
     expect(errors).toContain('set.json: counts.bullets is 1, the set holds 2')
+  })
+
+  const bulletFile = 'bullets/tst-hornady-test-308-178-gr.json'
+  it('takes a name the built-in catalog has, but refuses one another set record has', () => {
+    const builtInName = '38 Cal. SWC, .358, 158 gr'
+    expect(
+      errorsAfter((root, write) =>
+        write(bulletFile, { ...json(root, bulletFile), name: builtInName }),
+      ),
+    ).toEqual([])
+    const other = 'bullets/tst-test-set-maker-lead-25-85-gr.json'
+    const errors = errorsAfter((root, write) =>
+      write(other, { ...json(root, other), manufacturer: 'hornady', name: 'Test .308 178 gr' }),
+    )
+    expect(errors).toEqual([
+      `${other}: duplicate-name:Test .308 178 gr: "Test .308 178 gr" is also a name of ${bulletFile}`,
+    ])
+  })
+
+  it('warns of an implausible bullet value instead of refusing it', () => {
+    const { errors, warnings } = checkAfter((root, write) =>
+      write(bulletFile, {
+        ...json(root, bulletFile),
+        ballisticCoefficients: [{ dragModel: 'G1', value: 0.03 }],
+      }),
+    )
+    expect(errors).toEqual([])
+    expect(warnings).toEqual([
+      `${bulletFile}: ballistic-coefficient-range:G1: G1 BC 0.03 is outside 0.05 to 1.2`,
+    ])
   })
 })
 

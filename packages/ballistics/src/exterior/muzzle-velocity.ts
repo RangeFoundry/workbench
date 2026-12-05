@@ -25,7 +25,7 @@ export interface DownrangeReading {
 /** Largest change of the muzzle velocity between two passes at which the search ends, m/s. */
 const convergence = 1e-6
 
-/** Over the bullet's own drag law in `trajectory` (horizontal bore, point mass, no wind, Earth rotation, spin drift or jump); each pass moves the guess by the miss; the flown speed rises with the muzzle velocity at a slope near one, so the miss shrinks by a factor of about the relative loss per pass. */
+/** Over the bullet's own drag law in `trajectory` (horizontal bore, point mass, no wind, Earth rotation, spin drift or jump); the first pass moves the guess by the miss, each later pass by a secant step through the last two guesses, so a large speed loss converges too. */
 export function muzzleVelocityFromDownrange(
   reading: DownrangeReading,
   options?: Settings<TrajectoryOptions>,
@@ -54,8 +54,12 @@ export function muzzleVelocityFromDownrange(
     return nth(t.points, 0).velocity
   }
   let v0 = velocity
+  let last: { v0: number; flown: number } | undefined
   for (let pass = 0; pass < 20; pass++) {
-    const step = velocity - flown(v0)
+    const f = flown(v0)
+    const slope = last ? (f - last.flown) / (v0 - last.v0) : 1
+    const step = (velocity - f) / (slope > 0 ? slope : 1)
+    last = { v0, flown: f }
     v0 += step
     need(v0 > 0, { code: 'measuredSpeedTooLow', params: {} })
     if (Math.abs(step) < convergence) return v0

@@ -1,0 +1,33 @@
+{
+  "id": "csr-federal-trophy-bonded-sledgehammer-solid-pb375tbsh300",
+  "manufacturer": "federal",
+  "name": "Trophy Bonded Sledgehammer Solid PB375TBSH300",
+  "caliber": ".375",
+  "diameter": {
+    "value": 9.52
+  },
+  "mass": {
+    "value": 19.439673
+  },
+  "length": {
+    "value": 32
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.253
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

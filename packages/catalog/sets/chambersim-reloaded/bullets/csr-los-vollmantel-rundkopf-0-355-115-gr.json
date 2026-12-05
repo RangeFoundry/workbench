@@ -1,0 +1,28 @@
+{
+  "id": "csr-los-vollmantel-rundkopf-0-355-115-gr",
+  "manufacturer": "los",
+  "name": "Vollmantel Rundkopf 0.355 115 gr",
+  "caliber": ".355",
+  "diameter": {
+    "value": 9.02
+  },
+  "mass": {
+    "value": 7.45187465
+  },
+  "length": {
+    "value": 14.9
+  },
+  "note": "Length measured on the product photo (length / width x diameter, about 5 % uncertain)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

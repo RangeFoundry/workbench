@@ -32,7 +32,10 @@ describe('readDataSets', () => {
     ])
   })
 
-  it('reports an excluded id that still has a record', () => {
+  it.each([
+    ['one list', (entries: object[]) => entries],
+    ['the importer ledger by kind', (entries: object[]) => ({ bullets: entries, powders: [] })],
+  ])('reports an excluded id that still has a record, in %s', (_, shape) => {
     const dir = mkdtempSync(join(tmpdir(), 'data-sets-'))
     try {
       cpSync(e2eSets, dir, { recursive: true })
@@ -41,7 +44,7 @@ describe('readDataSets', () => {
       const marked = ledger.map((e) =>
         e.id === 'demo-demo-maker-flat-30-150-gr' ? { ...e, excluded: 'https://example.org/r' } : e,
       )
-      writeFileSync(ids, JSON.stringify(marked))
+      writeFileSync(ids, JSON.stringify(shape(marked)))
       expect(readDataSets(dir, catalog).errors).toEqual([
         'sets/demo/ids.json: excluded id "demo-demo-maker-flat-30-150-gr" still has a record',
       ])

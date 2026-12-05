@@ -1,0 +1,42 @@
+{
+  "id": "csr-alliant-reloder-15",
+  "manufacturer": "alliant",
+  "name": "Reloder 15",
+  "sourceModel": {
+    "model": "chambersim-records",
+    "burnRate": 0.6127,
+    "form": {
+      "a0": 0,
+      "a1": 0,
+      "z1": 0.3,
+      "z2": 0.6
+    },
+    "heat": {
+      "value": 4300000
+    },
+    "gamma": 1.24,
+    "density": {
+      "value": 1.62
+    },
+    "bulkDensity": {
+      "value": 0.935
+    },
+    "referenceTemperature": {
+      "value": 294.15
+    },
+    "quality": 0.75
+  },
+  "note": "Burn rate Ba fitted to 102 maximum loads of the manufacturer's published load data (38 cartridges), velocity error 3.7 % rms. Not published and therefore only typical or chosen values: Qex (the type (single/double base) is not published, double-base assumed because it fits the velocities better), k, material density pc, bulk density pcd, and the form function (a0, z1, z2: the data hardly determine it). Check every load against the manufacturer's current load data. Alliant publishes the velocity of its maximum loads (every charge is to be reduced by 10 % for a start load) and no pressures; the test barrel is the one listed with each recipe. Bulk density 935 kg/m3 of the original program's record.",
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["sourceModel"],
+        "note": "Alliant Powder's online Reloader's Guide (alliantpowder.com/reloaders, pistol / revolver and rifle recipes; scripts/data/loaddata/alliant_web_extract.py)"
+      }
+    ]
+  }
+}

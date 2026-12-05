@@ -1,0 +1,33 @@
+{
+  "id": "csr-speer-gold-dot-19-4470",
+  "manufacturer": "speer",
+  "name": "Gold Dot 19-4470",
+  "caliber": ".451",
+  "diameter": {
+    "value": 11.46
+  },
+  "mass": {
+    "value": 11.98779835
+  },
+  "length": {
+    "value": 13.6
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.109
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

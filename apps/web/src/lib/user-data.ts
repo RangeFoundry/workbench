@@ -20,6 +20,7 @@ import type { Message } from '../i18n/translate.ts'
 /** Files above this size are skipped on import: a sheet file carries its photo as base64. */
 export const maxFileBytes = maxUserDataBytes
 export const tooLargeMessage = `The file is larger than ${maxFileBytes / 1e6} MB.`
+export const tooLargeRefusal = `${tooLargeMessage} Split it and import the parts.`
 export const notJsonMessage = 'The file is not JSON.'
 export const notDataFileMessage = 'The file is not a RangeFoundry data file.'
 

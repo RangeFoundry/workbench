@@ -5,8 +5,6 @@ import { anySignal } from './any-signal.ts'
 import { apiFetch, fetchRecord } from './api-fetch.ts'
 import type { ErrorBody, InteriorResponse, PowderSummary } from './api-types.ts'
 
-/** Answers of a busy pool (503) are asked again this often before the powder counts as failed. */
-const busyRetries = 5
 /** A request that has not answered after this many ms counts as failed (a ladder answers within 15 s, `ladderBudgetMs` of the API). */
 export const requestTimeout = 20_000
 
@@ -34,29 +32,15 @@ export async function fetchPowderList(signal: AbortSignal): Promise<PowderSummar
   return items
 }
 
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms)
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer)
-        resolve()
-      },
-      { once: true },
-    )
-  })
-
 /** The answer, the reason there is none (`refusal`: the body of a 422), or undefined after an abort. */
 type Posted<T> = { answer: T } | { reason: string; refusal?: ErrorBody | undefined } | undefined
 
-/** A busy pool (503 `busy`) gives its `retry-after` (s, at least 1) while `retry` holds; anything else gives the reason. */
-async function postOnce<T>(
+/** Any refusal ends the powder's row. Undefined once `signal` aborted. */
+export async function postJson<T>(
   path: string,
   body: object,
   signal: AbortSignal,
-  retry: boolean,
-): Promise<Posted<T> | { retryAfter: number }> {
+): Promise<Posted<T>> {
   try {
     const res = await apiFetch(path, {
       method: 'POST',
@@ -68,8 +52,6 @@ async function postOnce<T>(
     // a body cut by the abort is no answer
     if (signal.aborted) return undefined
     if (res.ok && json) return { answer: json }
-    if (res.status === 503 && json?.reason === 'busy' && retry)
-      return { retryAfter: Math.max(1, Number(res.headers.get('retry-after')) || 1) }
     if (res.status === 503 && json?.reason === 'timeout')
       return { reason: 'The run passed the time limit.' }
     return {
@@ -82,25 +64,6 @@ async function postOnce<T>(
       reason: 'A data file did not load or the computation failed. Check the connection and retry.',
     }
   }
-}
-
-/** Runs `post` again after each busy answer's `retry-after`, `busyRetries` times at most; undefined once `signal` aborts. */
-async function retryWhenBusy<T>(
-  post: (retry: boolean) => Promise<Posted<T> | { retryAfter: number }>,
-  signal: AbortSignal,
-): Promise<Posted<T>> {
-  for (let attempt = 0; ; attempt++) {
-    const out = await post(attempt < busyRetries)
-    if (!out || !('retryAfter' in out)) return out
-    if (signal.aborted) return undefined
-    await wait(out.retryAfter * 1000, signal)
-    if (signal.aborted) return undefined
-  }
-}
-
-/** A busy pool is asked again after its `retry-after`; any other refusal ends the powder's row. Undefined once `signal` aborted. */
-export function postJson<T>(path: string, body: object, signal: AbortSignal): Promise<Posted<T>> {
-  return retryWhenBusy<T>((retry) => postOnce<T>(path, body, signal, retry), signal)
 }
 
 /** One `POST /interior` run: the answer without its points, or the reason it gave none. */

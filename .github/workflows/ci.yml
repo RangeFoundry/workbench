@@ -25,11 +25,11 @@ concurrency:
 # oasdiff and Schemathesis together with .devcontainer/Dockerfile, the typos checksum with its version, Playwright
 # together with @playwright/test in pnpm-workspace.yaml (every job that pulls the image fails on a mismatch).
 env:
-  TYPOS_VERSION: 1.51.1
-  TYPOS_SHA256: 93c301fd4120ff076e2cc2a6d6a61cab4a4bdb81899287c0938b452e56d1f454
+  TYPOS_VERSION: 1.53.0
+  TYPOS_SHA256: e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681
   ACTIONLINT_IMAGE: docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
-  OASDIFF_IMAGE: docker.io/tufin/oasdiff:v1.33.0@sha256:6263a96dd2ef0726c54e21fea9b8e1607eac4841add0079324b424c1f52b819c
-  SCHEMATHESIS_IMAGE: docker.io/schemathesis/schemathesis:v4.29.4@sha256:16d21ecba0097fc8a3ca71b8d1db3797d2a057610d808715871216450e63f0a6
+  OASDIFF_IMAGE: docker.io/tufin/oasdiff:v1.41.0@sha256:cb7cd2acde680a724c9d08c27bc687c83628c02c5869ead033b857935fb4e9f4
+  SCHEMATHESIS_IMAGE: docker.io/schemathesis/schemathesis:v4.34.4@sha256:1d25affc81d9ba08d6a6720ec645d6b95722b510d6ca69ff4395ef146d3270fe
   PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
 
 # The jobs stay in this file until a shared gates workflow is released; then they
@@ -204,7 +204,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: 0.13.7
+          version: 0.13.11
           enable-cache: false
       - run: uv sync --locked
       - run: uv run license-check
@@ -213,14 +213,39 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
 
+  # The spelling of the tracked text files (typos, which skips `_typos.toml` itself) on every run, in parallel with the
+  # other jobs: the plan skips `static` for prose that no other check reads, which is where a word breaks.
+  typos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node from .nvmrc runs the message list (i18n.mts imports no package)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Spelling of code, comments, docs and UI text (typos)
+        run: |
+          curl --proto "=https" --tlsv1.2 --fail --silent --show-error --location --retry 3 --max-time 60 --output "$RUNNER_TEMP/typos.tar.gz" "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          echo "$TYPOS_SHA256  $RUNNER_TEMP/typos.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/typos.tar.gz" --directory "$RUNNER_TEMP" ./typos
+          "$RUNNER_TEMP/typos"
+          # the English messages apart, without the UK words of code names; a file, as a pipe hides a failed list
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/i18n.mts messages > "$RUNNER_TEMP/messages.txt"
+          "$RUNNER_TEMP/typos" - < "$RUNNER_TEMP/messages.txt"
+
   # The one check the ruleset requires: it waits for every other job of this workflow and fails when one failed or
-  # was cancelled, or was skipped where the plan cannot skip it (only `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false). It
-  # also checks the spelling of the tracked text files (typos, which skips `_typos.toml` itself) on every run: the
-  # plan skips `static` for prose that no other check reads, which is where a word breaks.
+  # was cancelled, or was skipped where the plan cannot skip it (only `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false).
   check:
     needs:
       [
         changes,
+        typos,
         static,
         test,
         docs,
@@ -237,23 +262,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Node from .nvmrc runs the message list (i18n.mts imports no package)
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - name: Spelling of code, comments, docs and UI text (typos)
-        run: |
-          curl --proto "=https" --tlsv1.2 --fail --silent --show-error --location --output "$RUNNER_TEMP/typos.tar.gz" "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"
-          echo "$TYPOS_SHA256  $RUNNER_TEMP/typos.tar.gz" | sha256sum --check
-          tar --extract --gzip --file "$RUNNER_TEMP/typos.tar.gz" --directory "$RUNNER_TEMP" ./typos
-          "$RUNNER_TEMP/typos"
-          # the English messages apart, without the UK words of code names; a file, as a pipe hides a failed list
-          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON apps/web/scripts/i18n.mts messages > "$RUNNER_TEMP/messages.txt"
-          "$RUNNER_TEMP/typos" - < "$RUNNER_TEMP/messages.txt"
       - name: Results of the other jobs
         env:
           NEEDS: ${{ toJSON(needs) }}
@@ -275,7 +283,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" -w /repo "$ACTIONLINT_IMAGE" -color
       - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
-          version: 1.31.1
+          version: 1.33.1
           advanced-security: false
 
   # It compares a pull request's dependencies with its base, so only a pull request runs the step; the job still

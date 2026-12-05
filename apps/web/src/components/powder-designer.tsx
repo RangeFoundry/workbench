@@ -59,6 +59,7 @@ import { RecordSearch } from './record-search.tsx'
 import { useShortcuts } from './shortcuts.tsx'
 import { EmptyNote, ErrorNote, Message } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
+import { useCatalogueStart } from './use-catalogue-start.ts'
 import { useKeptDraft } from './use-kept-draft.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { recordLoadingText, useRecordLink } from './use-record-link.ts'
@@ -69,11 +70,7 @@ loadEnglish(englishMessages)
 /** The key of the empty draft: nothing to keep before the first edit. */
 const blankKey = namedKey(fileData(newDesign()), '')
 
-const startFailedText = /*i18n*/ {
-  id: 'powderDesigner.recordNotLoaded',
-  message: 'The powder could not be loaded. The designer still works.',
-}
-
+const loadingText = /*i18n*/ { id: 'powderDesigner.loading', message: 'Loading the powder…' }
 const provenanceText: Record<(typeof provenanceKinds)[number], MessageDescriptor> = {
   measured: /*i18n*/ { id: 'powderDesigner.measured', message: 'Measured' },
   published: /*i18n*/ { id: 'powderDesigner.published', message: 'Published' },
@@ -271,12 +268,39 @@ export function PowderDesigner() {
   const tuneHref = saved ? tunePowderHref(saved) : '/powders/tune'
 
   const names = useManufacturerNames()
-  // the catalogue powder last picked to start from, until its record arrives
-  const startedId = useRef<string>(undefined)
+  // held as the message, so a language change rewrites the line shown
+  const [startLine, setStartLine] = useState<MessageDescriptor>()
+  const catalogue = useCatalogueStart<Design>(
+    {
+      load: async (id) => {
+        const record = await fetchRecord<Powder>('powders', id)
+        if (!record) throw new Error('No such powder')
+        return fromFile(catalogueData(record), record.name, system)
+      },
+      loadingText,
+      failText: /*i18n*/ {
+        id: 'powderDesigner.recordNotLoaded',
+        message: 'The powder could not be loaded. The designer still works.',
+      },
+    },
+    setStartLine,
+    (next) => {
+      const show = () => {
+        setLinkFailure(undefined)
+        flush()
+        setRecordId(newId())
+        stored.current = { key: namedKey(fileData(next), next.name), written: false }
+        dispatch({ type: 'start', design: next })
+      }
+      // the File menu asks first where an edit not kept would go
+      return menu.current ? menu.current.startNew(fileData(next), show) : show()
+    },
+  )
 
   const toolbar = (a: { type: string }) => {
     if (a.type === 'new') {
-      startedId.current = undefined
+      catalogue.cancel()
+      setStartLine(undefined)
       setLinkFailure(undefined)
       flush()
       setRecordId(newId())
@@ -285,28 +309,6 @@ export function PowderDesigner() {
     dispatch(a as Action)
   }
 
-  /** A new browser record from catalogue powder `id`, kept from its first edit, as New starts one. */
-  const startFrom = async (id: string) => {
-    startedId.current = id
-    const record = await fetchRecord<Powder>('powders', id).catch(() => undefined)
-    // a later pick answered first wins
-    if (startedId.current !== id) return
-    if (!record) {
-      setLinkFailure(startFailedText)
-      return
-    }
-    setLinkFailure(undefined)
-    const next = fromFile(catalogueData(record), record.name, system)
-    const show = () => {
-      flush()
-      setRecordId(newId())
-      stored.current = { key: namedKey(fileData(next), next.name), written: false }
-      dispatch({ type: 'start', design: next })
-    }
-    // the File menu asks first where an edit not kept would go
-    if (menu.current) await menu.current.startNew(fileData(next), show)
-    else show()
-  }
   const startLabel = i18n._({
     id: 'powderDesigner.startFromRecord',
     message: 'Start from a record',
@@ -613,6 +615,7 @@ export function PowderDesigner() {
   const inputs = (
     <form noValidate onSubmit={(ev) => ev.preventDefault()}>
       {linkFailure && <ErrorNote>{i18n._(linkFailure)}</ErrorNote>}
+      {startLine && startLine !== loadingText && <ErrorNote>{i18n._(startLine)}</ErrorNote>}
       <PropertyGrid
         title={i18n._({ id: 'powderDesigner.parameters', message: 'Parameters' })}
         head={
@@ -623,7 +626,7 @@ export function PowderDesigner() {
               label={startLabel}
               chosen={startLabel}
               describe={(p) => productLabel(p, names)}
-              onSelect={(p) => void startFrom(p.id)}
+              onSelect={(p) => void catalogue.start(p.id)}
               noneText={i18n._({ id: 'powderDesigner.noPowderFound', message: 'No powder found' })}
               unreachableText={i18n._({
                 id: 'powderDesigner.databaseUnreachableDesignerStill',
@@ -633,7 +636,7 @@ export function PowderDesigner() {
           </div>
         }
         sections={sections}
-        message={edited ? general[0] : undefined}
+        message={startLine === loadingText ? i18n._(loadingText) : edited ? general[0] : undefined}
       />
     </form>
   )
@@ -677,7 +680,8 @@ export function PowderDesigner() {
               keptFailure={keptFailure}
               onOpen={(opened, openedName, record) => {
                 // the file menu stored the opened record already: an older draft of the same id must not overwrite it
-                startedId.current = undefined
+                catalogue.cancel()
+                setStartLine(undefined)
                 setLinkFailure(undefined)
                 if (record.id === recordId) drop()
                 else flush()

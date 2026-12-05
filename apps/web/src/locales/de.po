@@ -5116,6 +5116,10 @@ msgstr "Die Messungen werden geladen"
 msgid "states.loading.thePowderComparison"
 msgstr "Der Vergleich der Treibladungspulver wird geladen"
 
+# en: "Loading the powder…"
+msgid "powderDesigner.loading"
+msgstr "Das Treibladungspulver wird geladen…"
+
 # en: "Loading the preview"
 msgid "states.loading.thePreview"
 msgstr "Die Vorschau wird geladen"
@@ -5131,6 +5135,10 @@ msgstr "Die Einstellungen werden geladen"
 # en: "Loading the shot groups"
 msgid "states.loading.theShotGroups"
 msgstr "Die Schussbilder werden geladen"
+
+# en: "Loading the target face…"
+msgid "targetDesigner.loading"
+msgstr "Die Scheibe wird geladen…"
 
 # en: "Loading the trajectory"
 msgid "states.loading.theTrajectory"

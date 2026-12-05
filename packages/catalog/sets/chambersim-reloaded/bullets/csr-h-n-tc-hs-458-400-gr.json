@@ -1,0 +1,28 @@
+{
+  "id": "csr-h-n-tc-hs-458-400-gr",
+  "manufacturer": "h-n",
+  "name": "TC HS .458 400 gr",
+  "caliber": ".458",
+  "diameter": {
+    "value": 11.63
+  },
+  "mass": {
+    "value": 25.919564
+  },
+  "length": {
+    "value": 26.6
+  },
+  "note": "Length measured on the product photo of hn-sport.de (standing bullet; camera elevation and scale fixed with a caliper measurement of one bullet), about 4 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length"]
+      }
+    ]
+  }
+}

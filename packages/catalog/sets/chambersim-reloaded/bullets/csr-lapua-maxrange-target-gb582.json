@@ -1,0 +1,38 @@
+{
+  "id": "csr-lapua-maxrange-target-gb582",
+  "manufacturer": "lapua",
+  "name": "MaxRange Target GB582",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.71
+  },
+  "mass": {
+    "value": 9.33104304
+  },
+  "length": {
+    "value": 34.4
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.67
+    },
+    {
+      "dragModel": "G7",
+      "value": 0.335
+    }
+  ],
+  "note": "Length measured on the picture of the bullet on lapua.com (rendering on a transparent background, length / width x diameter), about 5 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "csr-rws-id-classic-2145510",
+  "manufacturer": "rws",
+  "name": "Id Classic 2145510",
+  "caliber": ".323",
+  "diameter": {
+    "value": 8.2
+  },
+  "mass": {
+    "value": 12.83018418
+  },
+  "length": {
+    "value": 33.4
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 0.9
+    },
+    "length": {
+      "value": 3.5
+    }
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}

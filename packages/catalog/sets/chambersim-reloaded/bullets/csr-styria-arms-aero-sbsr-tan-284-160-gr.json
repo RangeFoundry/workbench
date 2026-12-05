@@ -1,0 +1,43 @@
+{
+  "id": "csr-styria-arms-aero-sbsr-tan-284-160-gr",
+  "manufacturer": "styria-arms",
+  "name": "AERO SBSR-TAN, .284 160 gr",
+  "caliber": ".284",
+  "diameter": {
+    "value": 7.21
+  },
+  "mass": {
+    "value": 10.3678256
+  },
+  "length": {
+    "value": 35.1
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 6.27
+    },
+    "length": {
+      "value": 3.9
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.28
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Styria Arms Mayerl, 01-Oct-2026)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

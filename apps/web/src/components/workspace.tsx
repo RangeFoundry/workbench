@@ -130,7 +130,11 @@ export function useCopyLink(query: () => string) {
     error: clipboard.error,
     copy: () => {
       // the address bar keeps the link where the clipboard is not allowed (plain http)
-      window.history.replaceState(null, '', `${window.location.pathname}#${query()}`)
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}#${query()}`,
+      )
       clipboard.copy(window.location.href)
     },
   }

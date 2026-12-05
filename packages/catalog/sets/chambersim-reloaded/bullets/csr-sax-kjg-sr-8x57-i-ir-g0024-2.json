@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-kjg-sr-8x57-i-ir-g0024-2",
+  "manufacturer": "sax",
+  "name": "KJG-SR (8x57 I / IR) G0024.2",
+  "caliber": ".318",
+  "diameter": {
+    "value": 8.09
+  },
+  "mass": {
+    "value": 8.09986375
+  },
+  "length": {
+    "value": 28.4
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.3
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

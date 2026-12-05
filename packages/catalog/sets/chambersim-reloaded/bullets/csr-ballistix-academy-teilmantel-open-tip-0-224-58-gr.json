@@ -1,0 +1,36 @@
+{
+  "id": "csr-ballistix-academy-teilmantel-open-tip-0-224-58-gr",
+  "manufacturer": "ballistix-academy",
+  "name": "Teilmantel Open Tip 0.224 58 gr",
+  "caliber": ".224",
+  "diameter": {
+    "value": 5.69
+  },
+  "mass": {
+    "value": 3.75833678
+  },
+  "length": {
+    "value": 20.2
+  },
+  "note": "Length estimated from mass, diameter and bullet type and scaled by 0.99, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["length"],
+        "kind": "computed",
+        "note": "Length estimated from mass, diameter and bullet type and scaled by 0.99, the median photo / estimate ratio of the maker's bullets, about 10 % uncertain"
+      }
+    ]
+  }
+}

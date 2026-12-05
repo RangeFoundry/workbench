@@ -1,0 +1,33 @@
+{
+  "id": "csr-sax-msg-sl-g0017-1",
+  "manufacturer": "sax",
+  "name": "MSG-SL G0017.1",
+  "caliber": ".339",
+  "diameter": {
+    "value": 8.61
+  },
+  "mass": {
+    "value": 14.003044451
+  },
+  "length": {
+    "value": 42.6
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.64
+    }
+  ],
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "csr-balistix-rbt-huntac-hbn-264-115-gr",
+  "manufacturer": "balistix",
+  "name": "RBT HunTac (HBN) .264 115 gr",
+  "caliber": ".264",
+  "diameter": {
+    "value": 6.68
+  },
+  "mass": {
+    "value": 7.45187465
+  },
+  "length": {
+    "value": 32.31
+  },
+  "base": {
+    "type": "boat-tail",
+    "diameter": {
+      "value": 4.8
+    },
+    "length": {
+      "value": 4.7
+    }
+  },
+  "ballisticCoefficients": [
+    {
+      "dragModel": "G1",
+      "value": 0.38
+    }
+  ],
+  "note": "Dimensions and ballistic coefficient (ICAO, G1) from the manufacturer's bullet file (Balistix Bullets, January 2025)",
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base", "ballisticCoefficients"]
+      }
+    ]
+  }
+}

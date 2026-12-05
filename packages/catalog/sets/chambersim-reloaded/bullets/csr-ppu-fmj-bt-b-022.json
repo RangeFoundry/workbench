@@ -1,0 +1,30 @@
+{
+  "id": "csr-ppu-fmj-bt-b-022",
+  "manufacturer": "ppu",
+  "name": "FMJ BT B-022",
+  "caliber": ".322",
+  "diameter": {
+    "value": 8.18
+  },
+  "mass": {
+    "value": 12.83018418
+  },
+  "length": {
+    "value": 34.1
+  },
+  "base": {
+    "type": "boat-tail"
+  },
+  "nameOnly": true,
+  "provenance": {
+    "kind": "published",
+    "sources": [
+      {
+        "source": "chambersim-reloaded-project-database",
+        "url": "https://github.com/Schildkroet/ChamberSim-Reloaded/tree/ee01449d15372f2739db7c93fa4b3289e06dd597/data",
+        "retrieved": "2026-12-03",
+        "fields": ["diameter", "mass", "length", "base"]
+      }
+    ]
+  }
+}
