@@ -23,6 +23,8 @@ export function guardPop(on: (e: PopStateEvent) => void) {
 
 /** Backs the app took itself whose popstate has not arrived yet, each with the address it keeps. */
 const ownBacks: (string | undefined)[] = []
+/** Set while the hashchange of a Back that kept its fragment is still to come. */
+let ownHash = false
 
 /** A Back no `guardPop` handler takes for the user's, also one added before its popstate arrives; with `keep`, the entry it lands on gets that address. */
 export function backQuietly(keep?: string) {
@@ -36,13 +38,23 @@ if (typeof window !== 'undefined')
     if (ownBacks.length) {
       const keep = ownBacks.shift()
       // an address rewritten on the entry left behind (Copy link, filters) stays, through the prototype as the router's wrapper on the instance would notify it at once
-      if (keep && keep !== window.location.href)
+      if (keep && keep !== window.location.href) {
+        // the fragments differ, so a hashchange follows; its listeners would read the kept fragment as a new one
+        ownHash = new URL(keep).hash !== window.location.hash
         History.prototype.replaceState.call(window.history, window.history.state, '', keep)
+      }
       // a guard added meanwhile has its own entry under this move, which the router must not see either
       if (pops.size) e.stopImmediatePropagation()
       return
     }
     for (const on of [...pops]) on(e)
+  })
+
+if (typeof window !== 'undefined')
+  window.addEventListener('hashchange', (e) => {
+    if (!ownHash) return
+    ownHash = false
+    e.stopImmediatePropagation()
   })
 
 /** Runs `go` once every registered question is accepted, at once without a question, as the router's own navigation starts. */
