@@ -15,6 +15,7 @@ import { faceKeys, listMatches } from '../lib/record-choosers.ts'
 import {
   type Action,
   colours,
+  type Design,
   faceDesign,
   faceOf,
   fieldAt,
@@ -41,6 +42,7 @@ import { useShortcuts } from './shortcuts.tsx'
 import { EmptyNote, ErrorNote } from './states.tsx'
 import { TargetFaceFigure } from './target-face-drawing.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
+import { useCatalogueStart } from './use-catalogue-start.ts'
 import { useKeptDraft } from './use-kept-draft.ts'
 import { recordLoadingText, useRecordLink } from './use-record-link.ts'
 import { Workspace } from './workspace.tsx'
@@ -53,10 +55,7 @@ const fallbackName = 'Target design'
 /** The key of the empty draft: nothing to keep before the first edit. */
 const blankKey = namedKey(fileData(newDesign()), '')
 
-const startFailedText = /*i18n*/ {
-  id: 'targetDesigner.recordNotLoaded',
-  message: 'The target face could not be loaded. The designer still works.',
-}
+const loadingText = /*i18n*/ { id: 'targetDesigner.loading', message: 'Loading the target face…' }
 const notHeldText = /*i18n*/ {
   id: 'targetDesigner.faceNotHeld',
   message:
@@ -141,12 +140,40 @@ export function TargetDesigner() {
   const shown = shape ?? lastShape.current
   const name = design.name.trim() || fallbackName
 
-  // the catalogue face last picked to start from, until its record arrives
-  const startedId = useRef<string>(undefined)
+  // held as the message, so a language change rewrites the line shown
+  const [startLine, setStartLine] = useState<MessageDescriptor>()
+  const catalogue = useCatalogueStart<Design>(
+    {
+      load: async (id) => {
+        const face = await fetchRecord<TargetFace>('target-faces', id)
+        if (!face) throw new Error('No such target face')
+        const held = faceDesign(face)
+        return held ? fromFile(held, face.name, system) : { loadNote: notHeldText }
+      },
+      loadingText,
+      failText: /*i18n*/ {
+        id: 'targetDesigner.recordNotLoaded',
+        message: 'The target face could not be loaded. The designer still works.',
+      },
+    },
+    setStartLine,
+    (next) => {
+      const show = () => {
+        setLinkFailure(undefined)
+        flush()
+        setRecordId(newId())
+        stored.current = { key: namedKey(fileData(next), next.name), written: false }
+        dispatch({ type: 'start', design: next })
+      }
+      // the File menu asks first where an edit not kept would go
+      return menu.current ? menu.current.startNew(fileData(next), show) : show()
+    },
+  )
 
   const toolbar = (a: { type: string }) => {
     if (a.type === 'new') {
-      startedId.current = undefined
+      catalogue.cancel()
+      setStartLine(undefined)
       setLinkFailure(undefined)
       flush()
       setRecordId(newId())
@@ -155,29 +182,6 @@ export function TargetDesigner() {
     dispatch(a as Action)
   }
 
-  /** A new browser record from catalogue face `id`, kept from its first edit, as New starts one. */
-  const startFrom = async (id: string) => {
-    startedId.current = id
-    const face = await fetchRecord<TargetFace>('target-faces', id).catch(() => undefined)
-    // a later pick answered first wins
-    if (startedId.current !== id) return
-    const held = face && faceDesign(face)
-    if (!(face && held)) {
-      setLinkFailure(face ? notHeldText : startFailedText)
-      return
-    }
-    setLinkFailure(undefined)
-    const next = fromFile(held, face.name, system)
-    const show = () => {
-      flush()
-      setRecordId(newId())
-      stored.current = { key: namedKey(fileData(next), next.name), written: false }
-      dispatch({ type: 'start', design: next })
-    }
-    // the File menu asks first where an edit not kept would go
-    if (menu.current) await menu.current.startNew(fileData(next), show)
-    else show()
-  }
   const startLabel = i18n._({
     id: 'targetDesigner.startFromRecord',
     message: 'Start from a record',
@@ -503,6 +507,7 @@ export function TargetDesigner() {
   const inputs = (
     <form noValidate onSubmit={(ev) => ev.preventDefault()}>
       {linkFailure && <ErrorNote>{i18n._(linkFailure)}</ErrorNote>}
+      {startLine && startLine !== loadingText && <ErrorNote>{i18n._(startLine)}</ErrorNote>}
       <PropertyGrid
         title={i18n._({ id: 'targetDesigner.parameters', message: 'Parameters' })}
         head={
@@ -513,7 +518,7 @@ export function TargetDesigner() {
               label={startLabel}
               chosen={startLabel}
               describe={(f) => [f.organization, f.name].filter(Boolean).join(' ')}
-              onSelect={(f) => void startFrom(f.id)}
+              onSelect={(f) => void catalogue.start(f.id)}
               noneText={i18n._({
                 id: 'targetDesigner.noFaceFound',
                 message: 'No target face found',
@@ -526,7 +531,7 @@ export function TargetDesigner() {
           </div>
         }
         sections={sections}
-        message={edited ? general[0] : undefined}
+        message={startLine === loadingText ? i18n._(loadingText) : edited ? general[0] : undefined}
       />
     </form>
   )
@@ -596,7 +601,8 @@ export function TargetDesigner() {
               keptFailure={keptFailure}
               onOpen={(opened, openedName, record) => {
                 // the file menu stored the opened record already: an older draft of the same id must not overwrite it
-                startedId.current = undefined
+                catalogue.cancel()
+                setStartLine(undefined)
                 setLinkFailure(undefined)
                 if (record.id === recordId) drop()
                 else flush()
