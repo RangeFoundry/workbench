@@ -555,10 +555,6 @@ function usePowderName() {
     : undefined
 }
 
-/** The bullet's length is asked under its pick while the chosen record has none. */
-const lengthInPicks = (record: Parameters<typeof recordBulletValues>[0]) =>
-  record !== undefined && recordBulletValues(record).bulletLength === undefined
-
 /** The defaults in the order reloaders override them, the most often first. */
 const defaultOrder = [
   'volume',
@@ -705,7 +701,7 @@ function useChosen(): Record<InputPanel, boolean> {
 
 /** The picks Cartridge, Bullet, Powder and Charge mass with the defaults line, then the input cards Cartridge, Bullet, Gun, Powder with the figure, and the Run bar. */
 export function InputCards() {
-  const { inputs, nextPanel, todo, pending, bulletRecord } = useLoad()
+  const { inputs, nextPanel, todo, pending } = useLoad()
   // the server and the first render lay out a tall window; a low one swaps the figure once mounted
   const { t } = useTranslation()
   const short = useMediaQuery(shortFrame, false) ?? false
@@ -727,9 +723,9 @@ export function InputCards() {
     '.picks [data-field="charge"]',
   ].map((field, i) => !todo[i]?.done && field)
   const emptyPick = open.find(Boolean)
-  // the next open step asks in the picks block: an empty pick, or the Length under the Bullet pick
+  // the next open step asks in the picks block while its pick is empty
   const next = nextPanel === undefined ? -1 : todo.findIndex((s) => !s.done)
-  const nextPick = !!open[next] || (next === 1 && lengthInPicks(bulletRecord))
+  const nextPick = !!open[next]
   // a record chosen in a pick hands the focus to the next empty pick; typing in a field never moves it
   useEffect(() => {
     if (emptyPick && document.activeElement?.closest('.pick'))
@@ -748,7 +744,6 @@ export function InputCards() {
       <Paper withBorder className="picks panel-fields" data-next={nextPick || undefined}>
         {pick('cartridge', <CartridgePicker />)}
         {pick('bullet', <BulletPicker />)}
-        {lengthInPicks(bulletRecord) && <BulletValueField name="bulletLength" />}
         {pick('powder', <PowderPicker names={manufacturers} />)}
         <LoadField name="charge" />
         <DefaultsLine />
@@ -1485,7 +1480,6 @@ function BulletValueFields({ more }: { more?: boolean }) {
   const own = (s: { key: string }) =>
     !s.key.includes('Bc') &&
     !baseDimensionKeys.includes(s.key) &&
-    !(s.key === 'bulletLength' && lengthInPicks(bulletRecord)) &&
     (bulletRecord !== undefined || s.key in typedBulletFields)
   return (
     <>
