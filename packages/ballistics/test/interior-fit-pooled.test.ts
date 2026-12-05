@@ -16,6 +16,7 @@ import {
   type PooledSession,
   predictPooled,
 } from '../src/interior/fit-pooled.ts'
+import { normals } from './random.ts'
 
 /** Synthetic rifle load as in the single-ladder tests, with its own barrel length. */
 const load = (vivacity: number, length = 0.6): InteriorLoad => ({
@@ -41,19 +42,6 @@ const load = (vivacity: number, length = 0.6): InteriorLoad => ({
   ignitionPressure: 5e6,
   startPressure: 30e6,
 })
-
-/** Standard normal draws from a fixed seed (mulberry32 and Box-Muller). */
-const normals = (seed: number) => {
-  let a = seed >>> 0
-  const uniform = () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-  return () => Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform())
-}
 
 const sigma = 3
 /** Truth: burn coefficient per powder, velocity factor per rifle (with its barrel), burn factor per lot. */

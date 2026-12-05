@@ -1,6 +1,7 @@
 /** The sample photo the tool offers and the known truth the tests measure against (`apps/docs/docs/models/bullet-photo.md`). */
 
 import { toSi } from '@rangefoundry/schema'
+import { seededUniforms } from '@rangefoundry/statistics'
 import { type BulletDimensions, bulletProfile } from '@rangefoundry/svg-drawings/bullet'
 import { clamp } from '@rangefoundry/target-recognition'
 import type { ScaleSpan } from './bullet-photo.ts'
@@ -95,17 +96,6 @@ export const samplePhoto = (): BulletPhoto =>
     ruler: { x0: 20, y: 610, heightPx: 70, lengthMm: 45, toEdges: true },
     seed: 7,
   })
-
-/** A deterministic uniform generator in [0, 1) (mulberry32). */
-function random(seed: number): () => number {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 const SUB = 8
 
@@ -251,7 +241,7 @@ export function renderPhoto(spec: PhotoSpec): BulletPhoto {
   const rMax = Math.max(...profile.map(([q]) => q)) * spec.pxPerMm
   const soft = blurred(composite(spec, bullet, shadow, rMax), w, h, spec.blur)
   const cover = spec.chroma ? blurred(bullet, w, h, spec.blur) : undefined
-  const rand = random(spec.seed)
+  const rand = seededUniforms(spec.seed)
   const data = new Uint8ClampedArray(4 * w * h)
   for (let i = 0; i < w * h; i++) {
     // Box-Muller

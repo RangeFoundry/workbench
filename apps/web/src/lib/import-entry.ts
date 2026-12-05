@@ -27,7 +27,13 @@ import { recordOf } from './candidates.ts'
 import { readerErrorText } from './file-diagnostics.ts'
 import type { InvalidRecordDiagnostic } from './import-diagnostics.ts'
 import { type LoadFileFormat, loadFileFormats, loadFormatOf } from './load-file-formats.ts'
-import { type InvalidRecord, maxFileBytes, planImport, type WordedWarning } from './user-data.ts'
+import {
+  type InvalidRecord,
+  maxFileBytes,
+  planImport,
+  tooLargeRefusal,
+  type WordedWarning,
+} from './user-data.ts'
 
 /** A refusal, the app's English text or the table reader's code, carries the refusing load-file format and the reader's message as `detail`. */
 export type CardView =
@@ -177,8 +183,7 @@ const notText =
 
 /** The extension is not read: size, load-file formats in order, a workbook by signature, then JSON or delimited text. */
 async function readFile(bytes: Uint8Array, formats: LoadFileFormat[]): Promise<FileRead> {
-  if (bytes.byteLength > maxFileBytes)
-    return { refusal: 'The file is larger than 40 MB. Split it and import the parts.' }
+  if (bytes.byteLength > maxFileBytes) return { refusal: tooLargeRefusal }
   const format = loadFormatOf(bytes, formats)
   if (format) {
     const p = await format.parse(bytes)

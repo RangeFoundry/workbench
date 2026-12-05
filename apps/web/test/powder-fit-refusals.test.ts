@@ -4,27 +4,15 @@ import {
   type PowderFitOptions,
   type PowderParameter,
 } from '@rangefoundry/ballistics'
+import { normalsFrom, seededUniforms } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
 import { load } from '../../../packages/ballistics/test/powder-load.ts'
 import type { PowderFitReply } from '../src/lib/powder-fit.ts'
 import { answerPowderFit } from '../src/lib/powder-fit-answer.ts'
 
-/** Standard normal numbers from a fixed seed (mulberry32, then Box-Muller). */
-function normals(seed: number) {
-  let a = seed >>> 0
-  const u = () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-  return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u())
-}
-
 /** Five shots per charge (g) at the truth's velocity with a shot SD of 4 m/s. */
 function ladder(grams: number[], seed: number): ChronographString[] {
-  const n = normals(seed)
+  const n = normalsFrom(seededUniforms(seed))
   return grams.map((g) => {
     const r = interior({ ...load(0.45), charge: g / 1000 })
     if (!r.valid) throw new Error(r.reason)
