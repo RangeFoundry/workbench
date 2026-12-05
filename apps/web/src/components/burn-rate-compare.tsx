@@ -60,7 +60,7 @@ function writeAdd(picks: OverlayPick[]) {
   else p.delete('add')
   // commas and the colon of a design's `user:` id as typed: the link stays readable
   const s = p.toString().replaceAll('%2C', ',').replaceAll('%3A', ':')
-  window.history.replaceState(null, '', `${pathname}${s ? `?${s}` : ''}`)
+  window.history.replaceState(window.history.state, '', `${pathname}${s ? `?${s}` : ''}`)
 }
 
 function OverlayBody({
