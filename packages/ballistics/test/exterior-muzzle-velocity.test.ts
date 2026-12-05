@@ -69,6 +69,20 @@ describe('muzzle velocity from a speed measured downrange', () => {
       expect(Math.abs(got - v0)).toBeLessThan(0.3)
     }
   })
+
+  it('converges for a 124 gr 9 mm bullet read at 350 m/s at 100 m, where the speed loss is large', () => {
+    const projectile: Projectile = {
+      mass: 124 * grain,
+      diameter: 0.355 * inch,
+      drag: {
+        kind: 'bc',
+        model: 'G1',
+        bands: [{ ballisticCoefficient: 0.15 * lbPerSqInToKgPerSqM, minVelocity: 0 }],
+      },
+    }
+    const got = muzzleVelocityFromDownrange({ projectile, air, distance: 100, velocity: 350 })
+    expect(Math.abs(flown(projectile, got, 100) - 350)).toBeLessThan(1e-6)
+  })
 })
 
 describe('muzzle velocity from downrange over seeded shots', () => {
