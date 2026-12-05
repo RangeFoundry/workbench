@@ -138,23 +138,25 @@ describe('guardPop', () => {
     remove()
   })
 
-  const hashChange = () => {
-    const e = { stopImmediatePropagation: vi.fn() } as never as HashChangeEvent
+  const hashChange = (oldURL: string, newURL: string) => {
+    const e = { oldURL, newURL, stopImmediatePropagation: vi.fn() } as never as HashChangeEvent
     hashListener?.(e)
     return e.stopImmediatePropagation
   }
 
   it('hides the hashchange of a Back that kept another fragment, and only that one', () => {
-    backQuietly('https://example.test/workbench/#units=si')
+    const kept = 'https://example.test/workbench/#units=si'
+    backQuietly(kept)
     pop()
-    expect(hashChange()).toHaveBeenCalled()
+    expect(hashChange(kept, 'https://example.test/workbench/')).toHaveBeenCalled()
     // a link pasted later is a new fragment
-    expect(hashChange()).not.toHaveBeenCalled()
+    expect(hashChange(kept, 'https://example.test/workbench/#units=us')).not.toHaveBeenCalled()
   })
 
-  it('hides no hashchange after a Back that kept the same fragment', () => {
-    backQuietly('https://example.test/workbench/?q=x')
+  it('hides no later hashchange after a Back across another query, which fires none', () => {
+    const kept = 'https://example.test/workbench/?q=x#units=si'
+    backQuietly(kept)
     pop()
-    expect(hashChange()).not.toHaveBeenCalled()
+    expect(hashChange(kept, 'https://example.test/workbench/?q=x#units=us')).not.toHaveBeenCalled()
   })
 })
