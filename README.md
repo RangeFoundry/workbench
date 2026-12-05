@@ -28,7 +28,7 @@ pnpm run dev:static                        # web app on port 3000, reading data 
 PORT=3010 pnpm --filter @rangefoundry/api start  # REST API on 127.0.0.1:3010, HOST=0.0.0.0 for every interface
 ```
 
-To host the web app, run `pnpm run pages:build` (set `PAGES_BASE_PATH` to the path it is served under, empty for a site root) and copy `pages/` to any static host. The REST API is the container image `ghcr.io/rangefoundry/workbench-api`, published with each API release (`docker run -p 127.0.0.1:3000:3000 ghcr.io/rangefoundry/workbench-api:<version>`). `docker compose up` (or `podman compose up`) builds and starts the API on port 3000 and the documentation on port 3002. The libraries `schema`, `svg-drawings`, `importers` and `data` are in `packages/` and tagged in [GitHub releases](https://github.com/RangeFoundry/workbench/releases). Setup and the dev container: [CONTRIBUTING.md](CONTRIBUTING.md).
+To host the web app, run `pnpm run pages:build` (set `PAGES_BASE_PATH` to the path it is served under, empty for a site root) and copy `pages/` to any static host. The REST API is the container image `ghcr.io/rangefoundry/workbench-api`, published with each API release (`docker run -p 127.0.0.1:3000:3000 ghcr.io/rangefoundry/workbench-api:<version>`). `docker compose up` (or `podman compose up`) builds and starts the API on port 3000 and the documentation on port 3002. The libraries `units`, `statistics`, `schema`, `svg-drawings`, `importers`, `catalog`, `ballistics`, `catalog-files` and `use-cases` are in `packages/` and tagged in [GitHub releases](https://github.com/RangeFoundry/workbench/releases). Setup and the dev container: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Data
 
