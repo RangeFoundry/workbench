@@ -949,10 +949,14 @@ function PromptFrame({ text, field }: { text: string; field?: string | undefined
       `.trajectory-view [data-field="${field}"]`,
     )
     const item = input?.closest('.mantine-Accordion-item')
-    // a closed panel opens first; its input takes the focus once the panel has rendered open
+    // a closed panel opens first; its input takes the focus once the panel shows it
     if (item && !item.hasAttribute('data-active'))
       item.querySelector<HTMLButtonElement>('.mantine-Accordion-control')?.click()
-    requestAnimationFrame(() => input?.focus())
+    const focus = (frames: number) => {
+      if (!input || input.offsetParent || frames === 0) return input?.focus()
+      requestAnimationFrame(() => focus(frames - 1))
+    }
+    focus(30)
   }
   return (
     <div className="trajectory-frame">

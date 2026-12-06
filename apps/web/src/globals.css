@@ -5652,7 +5652,8 @@ main .library-head.page-panel-head > .page-panel-title {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 1.75rem;
+  /* a minimum: under a coarse pointer the segments grow to 44 px (theme.css) */
+  min-height: 1.75rem;
   margin: 0;
   padding: 2px;
   border: 1px solid var(--line);

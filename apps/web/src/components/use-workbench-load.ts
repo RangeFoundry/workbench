@@ -3134,7 +3134,7 @@ export function useWorkbenchState() {
     const r = restoring.current
     if (!r || Object.values(asked).some((a) => a && !a.failed)) return
     restoring.current = undefined
-    setOutcome(r.outcome)
+    setOutcome(r.outcome?.kind === 'ok' ? { ...r.outcome, restored: true } : r.outcome)
     setChanged(r.changed)
   }, [asked])
 

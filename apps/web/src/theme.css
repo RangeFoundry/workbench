@@ -1191,7 +1191,8 @@
 @media screen and (width < 48em), (pointer: coarse) {
   .mantine-InputWrapper-root:has(> .field-step) {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, auto) auto;
+    justify-content: start;
     align-items: center;
     gap: 0 var(--space-2xs);
   }

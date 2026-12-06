@@ -90,6 +90,8 @@ export type Outcome =
       at: string
       /** Run number: a new result starts the chart's playback afresh. */
       id: number
+      /** Brought back with its load's tab, not run in this view. */
+      restored?: true | undefined
       /** Bulk density of the powder record at the run, kg/m³. */
       bulkDensity: number | undefined
       /** A powder record was chosen at the run. */
