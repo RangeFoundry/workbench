@@ -3,18 +3,35 @@ import type { ChronoShot } from '@rangefoundry/schema'
 import { type ChronoDiagnostic, refuse } from './diagnostics.ts'
 import { buildChronoImport, type ChronoImport, type ChronoParserOptions } from './result.ts'
 import { splitDelimited, splitLines } from './text.ts'
-import { parseVelocity, resolveUnit } from './units.ts'
+import { parseVelocity, resolveUnit, type VelocityUnit } from './units.ts'
 
 const velocityColumns = ['V0', 'V0.00m']
 
 /** The header row, the first naming a velocity column, with the delimiter it uses and that column, or undefined. */
 function labRadarHeader(lines: string[]) {
-  for (const [index, line] of lines.entries()) {
-    const delimiter = line.includes(';') ? ';' : ','
-    const column = splitDelimited(line, delimiter).findIndex((c) => velocityColumns.includes(c))
-    if (column >= 0) return { index, delimiter, column } as const
+  return lines
+    .map((line, index) => {
+      const delimiter = line.includes(';') ? ';' : ','
+      const column = splitDelimited(line, delimiter).findIndex((c) => velocityColumns.includes(c))
+      return { index, delimiter, column } as const
+    })
+    .find((h) => h.column >= 0)
+}
+
+/** The rows after the header that start with a shot number, up to the first other non-empty row. */
+function readShots(
+  rows: string[][],
+  column: number,
+  unitText: string | undefined,
+  unit: VelocityUnit,
+): ChronoShot[] {
+  const shots: ChronoShot[] = []
+  for (const cells of rows) {
+    if (/^\d+$/.test(cells[0] ?? '')) {
+      shots.push({ velocity: parseVelocity(cells[column] ?? '', unitText, unit) })
+    } else if (shots.length > 0 && cells.some(Boolean)) break
   }
-  return undefined
+  return shots
 }
 
 /** True when a row names the velocity column `V0` or `V0.00m`. */
@@ -36,14 +53,8 @@ export function parseLabRadar(text: string, options: ChronoParserOptions = {}): 
   const unitText = unitRow?.[1] || undefined
   const warnings: ChronoDiagnostic[] = []
   const unit = resolveUnit(unitText, options, warnings)
-  const shots: ChronoShot[] = []
-  for (const line of lines.slice(h.index + 1)) {
-    if (!line.trim()) continue
-    const cells = splitDelimited(line, h.delimiter)
-    if (/^\d+$/.test(cells[0] ?? '')) {
-      shots.push({ velocity: parseVelocity(cells[h.column] ?? '', unitText, unit) })
-    } else if (shots.length > 0) break
-  }
+  const rows = lines.slice(h.index + 1).map((l) => splitDelimited(l, h.delimiter))
+  const shots = readShots(rows, h.column, unitText, unit)
   return buildChronoImport(
     'labradar-csv',
     {
