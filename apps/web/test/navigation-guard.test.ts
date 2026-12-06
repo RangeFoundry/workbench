@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 /** A navigation the guard lets through. */
 const go = vi.fn()
 let popListener: ((e: PopStateEvent) => void) | undefined
+let hashListener: ((e: HashChangeEvent) => void) | undefined
 /** The state and address of each native `replaceState`. */
 const replaced: [unknown, string][] = []
 /** Each `replaceState` the router's wrapper on the instance would report to the router. */
@@ -10,8 +11,9 @@ const notified: unknown[] = []
 
 // the module adds its Back and Forward listener when it loads
 vi.stubGlobal('window', {
-  addEventListener: (type: string, on: (e: PopStateEvent) => void) => {
+  addEventListener: (type: string, on: (e: Event) => void) => {
     if (type === 'popstate') popListener = on
+    if (type === 'hashchange') hashListener = on
   },
   // a Back moves in a later task: its popstate arrives when the test pops
   history: {
@@ -19,7 +21,7 @@ vi.stubGlobal('window', {
     state: { key: 'k' },
     replaceState: (...args: unknown[]) => notified.push(args),
   },
-  location: { href: 'https://example.test/workbench/' },
+  location: { href: 'https://example.test/workbench/', hash: '' },
 })
 vi.stubGlobal('History', {
   prototype: {
@@ -134,5 +136,27 @@ describe('guardPop', () => {
     expect(notified).toEqual([])
     expect(e.stopImmediatePropagation).toHaveBeenCalled()
     remove()
+  })
+
+  const hashChange = (oldURL: string, newURL: string) => {
+    const e = { oldURL, newURL, stopImmediatePropagation: vi.fn() } as never as HashChangeEvent
+    hashListener?.(e)
+    return e.stopImmediatePropagation
+  }
+
+  it('hides the hashchange of a Back that kept another fragment, and only that one', () => {
+    const kept = 'https://example.test/workbench/#units=si'
+    backQuietly(kept)
+    pop()
+    expect(hashChange(kept, 'https://example.test/workbench/')).toHaveBeenCalled()
+    // a link pasted later is a new fragment
+    expect(hashChange(kept, 'https://example.test/workbench/#units=us')).not.toHaveBeenCalled()
+  })
+
+  it('hides no later hashchange after a Back across another query, which fires none', () => {
+    const kept = 'https://example.test/workbench/?q=x#units=si'
+    backQuietly(kept)
+    pop()
+    expect(hashChange(kept, 'https://example.test/workbench/?q=x#units=us')).not.toHaveBeenCalled()
   })
 })
