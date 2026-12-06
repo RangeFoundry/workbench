@@ -306,6 +306,12 @@ body {
   border-radius: 50%;
 }
 
+/* every dialog's title in one style, as heavy as the panel headings */
+.mantine-Modal-title {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+}
+
 /* native sliders (seating, playback, zoom) fill in the accent in both schemes, as Mantine's */
 input[type="range"] {
   accent-color: var(--accent);
@@ -4661,10 +4667,8 @@ main .library-head.page-panel-head > .page-panel-title {
 .workbench .panel-head > .panel-title {
   flex: none;
   margin: 0;
-  font-size: var(--mantine-font-size-xs);
+  font-size: var(--mantine-font-size-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .workbench .panel-head .mantine-Input-input:not(:focus) {
@@ -5501,7 +5505,6 @@ main .library-head.page-panel-head > .page-panel-title {
   display: flex;
   gap: var(--space-xs);
   align-items: center;
-  font-weight: 600;
 }
 
 .safety-dialog .mantine-Modal-title svg {
@@ -9326,6 +9329,12 @@ main .field-table tr.field-group > th {
   }
 }
 
+/* the open section in weight 600 on the accent tint, not only Mantine's 2 px bar */
+.settings-dialog .mantine-Tabs-tab[data-active] {
+  background: var(--accent-tint);
+  font-weight: 600;
+}
+
 /* the header and the footer stay in view, only the tab area scrolls (as the safety dialog) */
 .settings-dialog .mantine-Modal-content {
   display: flex;
@@ -9341,11 +9350,6 @@ main .field-table tr.field-group > th {
 /* help text at the app's 12 px minimum */
 .settings-dialog :is(.mantine-Checkbox-description, .mantine-InputWrapper-description) {
   font-size: 0.75rem;
-}
-
-/* the title as heavy as the panel headings */
-.settings-dialog .mantine-Modal-title {
-  font-weight: 600;
 }
 
 .your-data {
@@ -12736,11 +12740,6 @@ main .compare-table {
   overflow-wrap: anywhere;
 }
 
-/* a row whose values differ: tinted as a marked row of a record table */
-.compare-table tr[data-differs] > td.num {
-  background: var(--mantine-color-blue-light);
-}
-
 .compare-table td[data-mark] {
   font-weight: 600;
 }
@@ -12764,7 +12763,7 @@ main .compare-table {
 .compare-delta {
   color: var(--muted);
   font-size: 0.85em;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 /* paper prints the hidden notes of a table (`.field-table td .visually-hidden`), not this name:
@@ -13456,8 +13455,6 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .bd-list {
