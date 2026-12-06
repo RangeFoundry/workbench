@@ -180,7 +180,9 @@ export function CaseList({
             }
             breakBefore={state.sort ? undefined : (r, previous) => r.origin !== previous.origin}
             empty={
-              read && counts.user === 0 && on.length === 1 && on[0] === 'user' ? (
+              read &&
+              counts.user === 0 &&
+              (named.length === 0 || (on.length === 1 && on[0] === 'user')) ? (
                 <EmptyNote
                   icon={<Plus size={24} aria-hidden="true" />}
                   title={i18n._({

@@ -1,3 +1,4 @@
+import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Alert, Button, EmptyState, Skeleton, Stack, Text } from '@mantine/core'
 import { FunnelX, Info, OctagonExclamationPoint, TriangleExclamationPoint } from 'lucide-react'
@@ -333,7 +334,12 @@ const noMatchLines = {
   },
 } as const
 
-/** `filters` names the search and the choices set; Clear filters (`onClear`) resets them. */
+/** What a list says when the catalogue has none of its records and no filter is set. */
+const noneLines: Partial<Record<keyof typeof noMatchLines, MessageDescriptor>> = {
+  primers: /*i18n*/ { id: 'states.none.primers', message: 'The catalogue has no primers yet.' },
+}
+
+/** `filters` names the search and the choices set; Clear filters (`onClear`) resets them, and shows only while one is set. */
 export function EmptyList({
   noun,
   filters,
@@ -347,10 +353,11 @@ export function EmptyList({
   return (
     <EmptyNote
       icon={<FunnelX size={24} aria-hidden="true" />}
-      title={i18n._(noMatchLines[noun])}
+      title={i18n._((!filters && noneLines[noun]) || noMatchLines[noun])}
       description={filters}
       action={
-        onClear && (
+        onClear &&
+        filters && (
           <Button variant="default" size={controlSize.row.button} onClick={onClear}>
             {i18n._({ id: 'states.clearFilters', message: 'Clear filters' })}
           </Button>

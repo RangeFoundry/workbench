@@ -1,3 +1,4 @@
+import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import {
   SegmentedControl,
@@ -30,6 +31,7 @@ import {
   defaultVariantIndex,
   groupLabel,
   type MatrixRow,
+  meaningOf,
   rowGroups,
   sideHint,
   signedLength,
@@ -400,6 +402,9 @@ function SidePanel({
                 <TableTh scope="col" className="dim-symbol">
                   {i18n._({ id: 'cartridgeRecord.symbol', message: 'Symbol' })}
                 </TableTh>
+                <TableTh scope="col" className="dim-name">
+                  {i18n._({ id: 'cartridgeRecord.quantity', message: 'Quantity' })}
+                </TableTh>
                 <TableTh scope="col" className="num">
                   <Sized now={limit(length)} also={slotUnits.map((u) => limit(u.length.symbol))} />
                 </TableTh>
@@ -463,6 +468,7 @@ function SideRow({
           <SymbolStop tabIndex={tabIndex}>{r.symbol}</SymbolStop>
         )}
       </TableTh>
+      <TableTd className="dim-name">{meaningOf(r.storedSymbol, [side], table, i18n)}</TableTd>
       <SlotCells
         v={value}
         clearance={side === 'chamber' ? r.clearance : undefined}
@@ -547,6 +553,15 @@ function factParts(v: SpecValue, system: UnitSystem) {
   }
 }
 
+/** The fact strip's symbols by name, the symbol after it as the sheet prints it. */
+const factNames: Record<string, MessageDescriptor> = {
+  Pmax: /*i18n*/ { id: 'cartridgeRecord.factName.pmax', message: 'Max. mean pressure' },
+  PK: /*i18n*/ { id: 'cartridgeRecord.factName.pk', message: 'Max. individual pressure' },
+  PE: /*i18n*/ { id: 'cartridgeRecord.factName.pe', message: 'Proof pressure' },
+  M: /*i18n*/ { id: 'cartridgeRecord.factName.m', message: 'Measuring position' },
+  EE: /*i18n*/ { id: 'cartridgeRecord.factName.ee', message: 'Energy' },
+}
+
 /** The hover help of the facts that are not symbols of the record. */
 const factMeanings = {
   table: /*i18n*/ {
@@ -585,10 +600,11 @@ export function RecordFacts({
     const now = factParts(v, system)
     const also = slotUnits.map((u) => factParts(v, u))
     const text = (p: typeof now) => `${p.number}${p.tolerance ? ` ${p.tolerance}` : ''}`
+    const named = factNames[v.symbol]
     return (
       <Fact
         key={`${v.side ?? ''} ${v.symbol}`}
-        label={v.symbol}
+        label={named ? `${i18n._(named)} ${v.symbol}` : v.symbol}
         notes={notes}
         lead={lead}
         unit={{ now: now.unit, also: also.map((p) => p.unit) }}

@@ -3408,6 +3408,10 @@ msgid "values.energy"
 msgstr "Energie"
 
 # en: "Energy"
+msgid "cartridgeRecord.factName.ee"
+msgstr "Energie"
+
+# en: "Energy"
 msgid "recordFields.energy"
 msgstr "Energie"
 
@@ -5428,6 +5432,14 @@ msgstr "Max ({unit})"
 msgid "cartridges.column.cartridgeLength"
 msgstr "Max. Länge L6"
 
+# en: "Max. individual pressure"
+msgid "cartridgeRecord.factName.pk"
+msgstr "Max. Einzeldruck"
+
+# en: "Max. mean pressure"
+msgid "cartridgeRecord.factName.pmax"
+msgstr "Max. mittlerer Druck"
+
 # en: "maximum mean pressure"
 msgid "cartridgeRecord.meaning.pmax"
 msgstr "Maximaler mittlerer Druck"
@@ -5522,6 +5534,10 @@ msgstr "Messungen, Statistiken, Streukreise, Ringzahlen und Datensätze, die hie
 
 # en: "measuring position"
 msgid "cartridgeRecord.meaning.measuringPosition"
+msgstr "Messstelle"
+
+# en: "Measuring position"
+msgid "cartridgeRecord.factName.m"
 msgstr "Messstelle"
 
 # en: "Member of"
@@ -7316,6 +7332,10 @@ msgstr "liegend"
 msgid "cartridgeRecord.meaning.proofPressure"
 msgstr "Beschussdruck"
 
+# en: "Proof pressure"
+msgid "cartridgeRecord.factName.pe"
+msgstr "Beschussdruck"
+
 # en: "Propellant base"
 msgid "powderDesigner.propellantBase"
 msgstr "Basis des Treibladungspulvers"
@@ -7386,6 +7406,10 @@ msgstr "Dieses Treibladungspulver in „{name}“ übernehmen"
 
 # en: "Quantity"
 msgid "bulletCompare.quantity"
+msgstr "Größe"
+
+# en: "Quantity"
+msgid "cartridgeRecord.quantity"
 msgstr "Größe"
 
 # en: "Quantity"
@@ -8524,6 +8548,10 @@ msgstr "Schulter"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "Schulterdurchmesser bei L1"
 
+# en: "Show all {count}"
+msgid "bulletRecord.showAll"
+msgstr "Alle {count} zeigen"
+
 # en: "Show all fields"
 msgid "settingsSections.showAllFields"
 msgstr "Alle Felder zeigen"
@@ -9265,6 +9293,10 @@ msgstr "der Umriss der Patrone abzüglich einer Wand von überall {wall}, vom Bo
 # en: "The catalogue has no powders. Make one with New powder, or import a table of your powders with Import."
 msgid "powders.noneHint"
 msgstr "Der Katalog enthält kein Treibladungspulver. Legen Sie eines mit „Neues Treibladungspulver“ an oder importieren Sie eine Tabelle Ihrer Treibladungspulver mit Import."
+
+# en: "The catalogue has no primers yet."
+msgid "states.none.primers"
+msgstr "Der Katalog hat noch keine Zündhütchen."
 
 # en: "The charge could not be found."
 msgid "chargeTarget.notFound"

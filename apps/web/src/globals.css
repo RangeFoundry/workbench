@@ -7742,13 +7742,11 @@ main .record-sources .sources th.source-page {
   overflow-wrap: anywhere;
 }
 
-/* from 62em: figure | values in 11 to 9, the side and the sources across under them; one column
-   below it in document order (figure, values, side, sources). The values column takes the
-   figure column's height (no height of its own in the row), its last panel growing, its table the
-   scroll box, so a filter moves nothing */
+/* from 62em: figure | values in 11 to 9, the side and the sources across under them, each panel ending with its content */
 @media screen and (width >= 62em) {
   .record-grid {
     display: grid;
+    align-items: start;
     grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
     grid-template-areas:
       "figure values"
@@ -7839,13 +7837,10 @@ main .record-sources .sources th.source-page {
   vertical-align: middle;
 }
 
-/* phone: a long value (the caliber classes, a combined number) wraps, so the discipline's values
-   and the federation's discipline names stay in view */
-@media screen and (width < 48em) {
-  :is(.discipline-record, .federation-record)
-    :is(.field-table td, .face-table td:not(.num, .nowrap)) {
-    white-space: normal;
-  }
+/* a long value (the caliber classes, a rule list) wraps at every width, so no record scrolls sideways */
+:is(.discipline-record, .federation-record)
+  :is(.field-table td, .face-table td:not(.num, .nowrap)) {
+  white-space: normal;
 }
 
 /* the discipline and federation records: linked facts under the values table, a face drawn small
@@ -7880,24 +7875,6 @@ main .record-sources .sources th.source-page {
 @media print {
   .target-face-drawing {
     max-width: 120mm;
-  }
-}
-
-/* the powder record: burn rate over the chart, the chart takes the column's rest down to the
-   end of the parameters; a flex basis of 0, so the drawn chart never holds the row taller */
-@media screen and (width >= 62em) {
-  .record-chart :is(.record-figure, .vivacity-panel, .burn-rate-curve, .vivacity-chart, .echart) {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .record-chart :is(.vivacity-panel, .burn-rate-curve, .vivacity-chart, .echart) {
-    flex: 1 1 auto;
-  }
-
-  .record-chart .burn-rate-curve .echart > [role="img"] {
-    flex: 1 1 0;
-    min-height: 300px;
   }
 }
 
@@ -7938,9 +7915,12 @@ main .record-sources .sources th.source-page {
   }
 }
 
-/* the record's curve (CSS height): the height of the loading box, so nothing moves on load */
-.burn-rate-curve .echart > [role="img"] {
-  height: 300px;
+/* the record's curve (CSS height): 16:10 up to 380 px, the loading box the same, so nothing moves on load */
+.burn-rate-curve :is(.echart > [role="img"], .vivacity-loading) {
+  height: auto;
+  min-height: 240px;
+  max-height: 380px;
+  aspect-ratio: 16 / 10;
 }
 
 .burn-neighbours {
@@ -8693,12 +8673,6 @@ main .field-table tr.field-group > th {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
-}
-
-:is(.fact, .standard-facts) .flag {
-  width: auto;
-  height: 0.875em;
-  box-shadow: 0 0 0 1px var(--line);
 }
 
 @media print {
@@ -12138,16 +12112,16 @@ main .page-bar h1 {
   background: var(--surface);
 }
 
-/* the name is the row's link: set in the text color and semibold (the shipped Inter weights are
-   400 and 600), the link color and an underline while the row is pointed at or focused, so 500
-   rows are not 500 blue underlines. A block, so a long name ends in its own cell and its box does
-   not lie over the next cell's text */
+/* the name is the row's link: regular in the text color (bold on every row marks nothing), the link
+   color and an underline while the row is pointed at or focused, so 500 rows are not 500 blue
+   underlines. A block, so a long name ends in its own cell and its box does not lie over the next
+   cell's text */
 .directory-table td.name-cell a {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: none;
   text-underline-offset: 0.2em;
 }
@@ -13052,6 +13026,17 @@ main .symbol-table tbody th {
     position: relative;
     min-height: 0;
     overflow: auto;
+  }
+}
+
+/* touch: one name per 44 px row */
+@media (pointer: coarse) {
+  .bullet-cartridges ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bullet-cartridges li {
+    min-height: 2.75rem;
   }
 }
 

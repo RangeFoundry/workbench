@@ -2557,6 +2557,9 @@ msgstr "Empty: the shots of the series, where each lists them."
 msgid "values.energy"
 msgstr "energy"
 
+msgid "cartridgeRecord.factName.ee"
+msgstr "Energy"
+
 msgid "recordFields.energy"
 msgstr "Energy"
 
@@ -4073,6 +4076,12 @@ msgstr "Max ({unit})"
 msgid "cartridges.column.cartridgeLength"
 msgstr "Max length L6"
 
+msgid "cartridgeRecord.factName.pk"
+msgstr "Max. individual pressure"
+
+msgid "cartridgeRecord.factName.pmax"
+msgstr "Max. mean pressure"
+
 msgid "cartridgeRecord.meaning.pmax"
 msgstr "maximum mean pressure"
 
@@ -4144,6 +4153,9 @@ msgstr "Measurements, statistics, group sizes, scores and records shown here can
 
 msgid "cartridgeRecord.meaning.measuringPosition"
 msgstr "measuring position"
+
+msgid "cartridgeRecord.factName.m"
+msgstr "Measuring position"
 
 msgid "federationRecord.memberOf"
 msgstr "Member of"
@@ -5489,6 +5501,9 @@ msgstr "prone"
 msgid "cartridgeRecord.meaning.proofPressure"
 msgstr "proof pressure"
 
+msgid "cartridgeRecord.factName.pe"
+msgstr "Proof pressure"
+
 msgid "powderDesigner.propellantBase"
 msgstr "Propellant base"
 
@@ -5541,6 +5556,9 @@ msgid "recordActions.intoPowder"
 msgstr "Put this powder into ‘{name}’"
 
 msgid "bulletCompare.quantity"
+msgstr "Quantity"
+
+msgid "cartridgeRecord.quantity"
 msgstr "Quantity"
 
 msgid "fieldTable.column.quantity"
@@ -6395,6 +6413,9 @@ msgstr "Shoulder"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "shoulder diameter at L1"
 
+msgid "bulletRecord.showAll"
+msgstr "Show all {count}"
+
 msgid "settingsSections.showAllFields"
 msgstr "Show all fields"
 
@@ -6951,6 +6972,9 @@ msgstr "the cartridge outline less a wall of {wall} everywhere, from the head en
 
 msgid "powders.noneHint"
 msgstr "The catalogue has no powders. Make one with New powder, or import a table of your powders with Import."
+
+msgid "states.none.primers"
+msgstr "The catalogue has no primers yet."
 
 msgid "chargeTarget.notFound"
 msgstr "The charge could not be found."

@@ -349,10 +349,18 @@ function scrollToTop(el: HTMLElement | null) {
   if (top < 0) window.scrollBy(0, top)
 }
 
+/** A sortable column with no value in any row is left out, so its width goes to the name; the link column and a list without rows keep every column. */
+const filledColumns = <T,>(columns: DirectoryColumn<T>[], rows: readonly T[], link: string) =>
+  rows.length === 0
+    ? columns
+    : columns.filter(
+        (c) => c.key === link || !c.value || rows.some((r) => (c.value?.(r) ?? '') !== ''),
+      )
+
 /** From 62em the table is the page's scroll box; rows are windowed (the DOM holds the rows in view), headers sort ascending, descending, then in list order; print shows the first `printCap` rows and says so. */
 export function DirectoryTable<T extends { id: string }>({
   rows,
-  columns,
+  columns: given,
   link,
   href,
   onOpen,
@@ -391,7 +399,8 @@ export function DirectoryTable<T extends { id: string }>({
   phoneAction?: (row: T, tabIndex: number) => ReactNode
 }) {
   const { i18n } = useLingui()
-  const shown = sortedRows(rows, columns, sort)
+  const shown = sortedRows(rows, given, sort)
+  const columns = filledColumns(given, rows, link)
   const printing = usePrinting()
   const { body, start, end, height } = useWindowedRows(shown.length)
   const [from, to] = printing ? [0, Math.min(shown.length, printCap)] : [start, end]
