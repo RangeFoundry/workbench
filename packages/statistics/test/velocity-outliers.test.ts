@@ -30,7 +30,7 @@ describe('grubbsTest', () => {
 
   it('gives no advice below 3 shots or for a string of one velocity', () => {
     expect(grubbsTest([800, 830])).toBeUndefined()
-    expect(grubbsTest([800, 800, 800])).toBeUndefined()
+    expect(grubbsTest([700.1, 700.1, 700.1])).toBeUndefined()
     expect(() => grubbsTest([800, 801, Number.NaN])).toThrow('velocitiesNotFinite')
   })
 })
@@ -44,7 +44,8 @@ describe('standardDeviationInfluence', () => {
     expect(ranked[1]?.standardDeviationWithout).toBeCloseTo(14.023789, 6)
   })
 
-  it('is empty below 3 shots', () => {
+  it('is empty below 3 shots or for a string of one velocity', () => {
     expect(standardDeviationInfluence([800, 830])).toEqual([])
+    expect(standardDeviationInfluence([700.1, 700.1, 700.1])).toEqual([])
   })
 })
