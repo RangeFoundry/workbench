@@ -88,4 +88,4 @@ Analytic: synthetic loads and a seeded simulation. Every number is a simulation,
 
 ## Confidence
 
-High for the first-order term against the simulation it is built from (the agreement is 2.3 percent against a sampling error of about 1 percent in the simulated group and again in the reference group the model starts from); medium for the share figures, which depend on the chosen 6 mm and 20 mm velocity-independent dispersion.
+High for the first-order term against the simulation it is built from (the agreement is 2.3 percent against a 1 percent sampling error; the 2.3 percent is load 1, whose 5000 drawn speeds have a standard deviation 2.3 percent above the set one); medium for the share figures, which depend on the chosen 6 mm and 20 mm velocity-independent dispersion.
