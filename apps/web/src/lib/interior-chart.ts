@@ -251,7 +251,7 @@ function limitMarkLines(pressureLines: LimitLine[], theme: ChartTheme, compact: 
     lineStyle: {
       color: k === 0 ? theme.warning : theme.muted,
       type: k === 0 ? ('dashed' as const) : ('dotted' as const),
-      width: k === 0 ? 2 : 1,
+      width: k === 0 ? 1.5 : 1,
     },
     label: {
       formatter: (compact && l.short) || l.label,

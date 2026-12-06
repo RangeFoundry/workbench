@@ -306,6 +306,11 @@ body {
   border-radius: 50%;
 }
 
+/* native sliders (seating, playback, zoom) fill in the accent in both schemes, as Mantine's */
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -3047,6 +3052,18 @@ td.nowrap {
   flex: none;
 }
 
+/* beside the open loads up to 100em the workbench's title is for screen readers only, so the bar keeps one line */
+@media screen and (width >= 75em) and (width < 100em) {
+  .page-bar-title:has(.load-strip) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 :is(.load-strip, .load-menu-actions) [data-due] {
   position: relative;
 }
@@ -3730,6 +3747,11 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .workbench .readouts dd {
   font-size: var(--mantine-font-size-lg);
+}
+
+.workbench .readout-big .readout-value {
+  font-size: var(--font-size-readout);
+  font-weight: 600;
 }
 
 .readouts dd.readout-note {
@@ -6866,7 +6888,16 @@ main .library-head.page-panel-head > .page-panel-title {
 .readout-bar > span {
   display: block;
   height: 100%;
-  background: var(--series-2-text);
+  background: var(--ink);
+}
+
+/* ink below 85 % of the limit, amber from 85 %, red from 100 %; the share's text says the same */
+.readout-bar[data-level="near"] > span {
+  background: var(--warn-text);
+}
+
+.readout-bar[data-level="over"] > span {
+  background: var(--error-text);
 }
 
 .readout-unit {
@@ -7198,12 +7229,10 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .readouts.readout-keys dd.readout-big {
     grid-area: value;
-    line-height: 1.625rem;
+    line-height: 2rem;
   }
 
   .workbench .readout-big .readout-value {
-    font-size: var(--mantine-font-size-xl);
-    font-weight: 600;
     letter-spacing: -0.01em;
   }
 

@@ -91,7 +91,7 @@ const theme: ChartTheme = chartColors({
   foreground: '--ink',
   muted: '--muted',
   border: '--line',
-  warning: '--warn-text',
+  warning: '--error-text',
   background: '--page',
 })
 
