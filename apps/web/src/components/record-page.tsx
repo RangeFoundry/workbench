@@ -135,9 +135,7 @@ export function RecordPage({
             </p>
             <ul>
               {warnings.map((w) => (
-                <li key={w} lang="en">
-                  {w}
-                </li>
+                <li key={w}>{w}</li>
               ))}
             </ul>
           </Panel>

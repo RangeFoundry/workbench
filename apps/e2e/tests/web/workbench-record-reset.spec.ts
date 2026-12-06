@@ -44,11 +44,11 @@ test('a value changed over its record is marked and one click gives the record v
   await expect(vivacity).toHaveValue(filled)
 })
 
-/** The Bullet card's counted reset, in its head while a value is changed. */
+/** The Bullet card's counted reset, beside its More while a value is changed. */
 const cardReset = (page: Page) =>
   loadForm(page)
-    .locator('section[data-panel="bullet"] > .panel-head')
-    .getByRole('button', { name: /^Reset card/ })
+    .locator('section[data-panel="bullet"]')
+    .getByRole('button', { name: /^Reset \(\d+\), Bullet$/ })
 
 test('Reset card gives a card all its record values back', async ({ page }) => {
   await page.goto('./workbench')

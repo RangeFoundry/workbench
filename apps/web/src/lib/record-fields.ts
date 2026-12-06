@@ -317,13 +317,13 @@ export function buildRows(c: Bullet['construction']): FieldRow[] {
   return rows.map((row, i) => (i === 0 ? { ...row, printed: c.raw } : row))
 }
 
-/** Record order; maker, product number, line and caliber are the page's title and badges. */
 /** The source that marks the record's length as an estimate (kind computed), if one does. */
 const lengthEstimate = (b: Pick<Bullet, 'provenance'>) =>
   b.provenance?.sources.find(
     (s) => (s.kind ?? b.provenance?.kind) === 'computed' && s.fields?.includes('length'),
   )
 
+/** Record order; maker, product number, line and caliber are the page's title and badges. */
 export function bulletDataGroups(b: Bullet): FieldGroup[] {
   const angle = b.base?.angle
   const estimate = lengthEstimate(b)

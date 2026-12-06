@@ -141,8 +141,11 @@
   "Reset {label} to the record value {value}": "{label} auf den Wert des Datensatzes zurücksetzen: {value}",
   "Changed from the default {value}.": "Gegenüber dem Standardwert geändert: {value}.",
   "Reset {label} to the default {value}": "{label} auf den Standardwert zurücksetzen: {value}",
-  "Reset card ({count})": "Karte zurücksetzen ({count})",
-  "Reset {count} changes.": "{count} Änderungen zurückgesetzt.",
+  "Reset ({count})": "Zurücksetzen ({count})",
+  "Reset {count} change.|Reset {count} changes.": {
+    "one": "{count} Änderung zurückgesetzt.",
+    "other": "{count} Änderungen zurückgesetzt."
+  },
   "Reset all changes ({count})": "Alle Änderungen zurücksetzen ({count})",
   "The new record replaced {count} changed value.|The new record replaced {count} changed values.": {
     "one": "Der neue Datensatz hat {count} geänderten Wert ersetzt.",

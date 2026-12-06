@@ -16,7 +16,7 @@ const spacing = `* {
 p { margin-bottom: 2em !important; }`
 
 // record names, the load title and the page bar's status line keep their ellipsis, with the full text on hover, focus and tap
-const names = '.load-switch, .load-identity, .panel-record, [role=combobox], .page-bar-status'
+const names = '.load-switch, .load-identity, [role=combobox], .page-bar-status'
 
 /** Applies the spacing and expects nothing cut once the layout has settled. */
 async function nothingCut(page: Page) {

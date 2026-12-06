@@ -15,6 +15,7 @@ import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
 import { type Bullet, toSi } from '@rangefoundry/schema'
 import { ChevronDown } from 'lucide-react'
 import {
+  type MouseEvent,
   type ReactNode,
   useContext,
   useEffect,
@@ -113,6 +114,7 @@ import { RecordSourceMark } from './source-mark.tsx'
 import { untypedLines } from './untyped-values.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
+import { loadUndo } from './use-load-tabs.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts'
 import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
@@ -209,7 +211,7 @@ export const firearmMassSpec = {
   positive: true,
 } as const satisfies FieldSpec
 
-/** In a window lower than 50em the burn-rate figure takes the cartridge figure's place, which moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
+/** In a window lower than 50em the burn-rate figure takes the cartridge figure's place under the first column, and the cartridge figure moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
 const panelColumns: InputPanel[][] = [
   ['cartridge', 'firearm'],
   ['bullet', 'powder'],
@@ -489,7 +491,9 @@ function LadderPreview() {
     return <p className="ladder-preview wide">{t('Step size: with 2 or more steps.')}</p>
   const start = fields.charge?.si
   const step = ladder.ladderStep?.si
-  if (ladderKind !== 'charge' || start === undefined || !step) return null
+  if (ladderKind !== 'charge') return null
+  // a step size being typed keeps the row, so its message moves no card
+  if (start === undefined || !step) return <p className="ladder-preview wide">{'\u00a0'}</p>
   const values = ladderValues(start, step, ladderSteps, direction)
   return (
     <p className="ladder-preview wide">
@@ -836,13 +840,12 @@ export function InputCards() {
                   </h2>
                   {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
                   {pickers[p]}
-                  <ResetButton panel={p} />
                 </div>
                 <CardBody panel={p} />
               </Paper>
             ))}
-            {/* a low window has more room under the second column's cards */}
-            {i === (short ? 1 : 0) && columns && figure}
+            {/* the first column's cards end higher, as the charge and its ladder lengthen the second */}
+            {i === 0 && columns && figure}
           </div>
         ))}
         {!columns && figure}
@@ -901,21 +904,24 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
   const label = t('More ({count})', { count })
   return (
     <>
-      {!listed && (
-        <Button
-          className="more-toggle wide"
-          size={controlSize.row.button}
-          variant="default"
-          justify="space-between"
-          rightSection={<ChevronDown size={12} aria-hidden="true" />}
-          aria-label={`${label}, ${t(panelTitles[panel])}`}
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setMoreOpen(panel, !open)}
-        >
-          {label}
-        </Button>
-      )}
+      <div className="more-row wide">
+        {!listed && (
+          <Button
+            className="more-toggle"
+            size={controlSize.row.button}
+            variant="default"
+            justify="space-between"
+            rightSection={<ChevronDown size={12} aria-hidden="true" />}
+            aria-label={`${label}, ${t(panelTitles[panel])}`}
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setMoreOpen(panel, !open)}
+          >
+            {label}
+          </Button>
+        )}
+        <ResetButton panel={panel} />
+      </div>
       <div
         ref={rows}
         id={id}
@@ -1339,7 +1345,7 @@ function LoadField({ name: key }: { name: string }) {
       }
       flag={flag}
       hint={hint}
-      defaulted={untyped.some((u) => u.key === key) || undefined}
+      defaulted={(key !== 'travel' && untyped.some((u) => u.key === key)) || undefined}
       action={
         seatingAction(key, spec, seated, previewed, fields, resetKeys, t, i18n) ??
         changeAction(spec, changes[key], resetKeys, t, i18n, toDefault)
@@ -1898,7 +1904,7 @@ const missingValueMark = (
   empty: boolean,
   t: Translator['t'],
 ) =>
-  record && bulletIncomplete(record) && empty
+  record?.nameOnly === true && empty
     ? t('Not in this record, which only names the bullet: type the value.')
     : undefined
 
@@ -2092,7 +2098,7 @@ const cardDefaultKeys: Partial<Record<InputPanel, readonly string[]>> = {
 function ResetButton({ panel }: { panel?: InputPanel }) {
   const load = useLoad()
   const { changes, resetKeys, baseChanged, offSeating, seated } = load
-  const { t } = useTranslation()
+  const { t, tn } = useTranslation()
   const panels = panel ? [panel] : (Object.keys(cardKeys) as InputPanel[])
   const changed = (k: string) =>
     changes[k] !== undefined ||
@@ -2103,8 +2109,16 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
     ...(p === 'bullet' && baseChanged ? [baseTypeKey] : []),
   ])
   const count = keys.length
-  // a card with nothing changed keeps its head for the title and picker
   if (panel && count === 0) return null
+  const resetCard = (e: MouseEvent<HTMLButtonElement>) => {
+    const card = e.currentTarget.closest('section')
+    resetKeys(keys)
+    // the button goes with the changes, so the focus stays in the card
+    ;(
+      card?.querySelector<HTMLElement>('.more-toggle') ??
+      card?.querySelector<HTMLElement>('.panel-head input')
+    )?.focus()
+  }
   const resetAll = () => {
     // the load as it was, opened again by Undo as a tab switch does
     const before = {
@@ -2115,22 +2129,28 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
     }
     resetKeys(keys)
     offerUndo(
-      (t) => t('Reset {count} changes.', { count }),
+      () => tn(count, 'Reset {count} change.', 'Reset {count} changes.'),
       () => {
         load.onOpenFile(before.data, before.custom)
         load.restoreResult(before.outcome, before.changed)
       },
+      loadUndo,
     )
   }
+  const label = panel
+    ? t('Reset ({count})', { count })
+    : t('Reset all changes ({count})', { count })
   return (
     <Button
       className={panel ? 'card-reset' : undefined}
       size="compact-xs"
       variant="default"
       disabled={count === 0}
-      onClick={panel ? () => resetKeys(keys) : resetAll}
+      // a card's reset names its card, as its More does
+      aria-label={panel ? `${label}, ${t(panelTitles[panel])}` : undefined}
+      onClick={panel ? resetCard : resetAll}
     >
-      {panel ? t('Reset card ({count})', { count }) : t('Reset all changes ({count})', { count })}
+      {label}
     </Button>
   )
 }

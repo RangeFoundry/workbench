@@ -128,7 +128,7 @@ test('the powder choosers hide powders without burn values until the filter is o
   await expect(filter).toBeChecked()
   await filter.click({ force: true })
   const option = dialog.getByRole('option').filter({ hasText: 'Burnless' })
-  await expect(option).toContainText('Values missing')
+  await expect(option).toContainText('No burn model')
   await option.click()
 
   // the card names what is missing and the two ways on; Run refuses with the same reason

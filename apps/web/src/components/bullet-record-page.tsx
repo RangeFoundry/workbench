@@ -6,6 +6,7 @@ import { FlaskConical } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { compareFrom } from '../lib/compare-ids.ts'
 import { bulletIncomplete } from '../lib/complete-records.ts'
+import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
 import { checkedBullet } from '../lib/data-sets.ts'
 import {
@@ -77,7 +78,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
         provenance={b.provenance}
         mark={<SourceMark origin={origin} sets={listed} checked={checkedBullet(b)} />}
         credit={set && <SetCredit set={set} />}
-        warnings={set ? checkBullet(b).map((f) => f.message) : []}
+        warnings={set ? checkBullet(b).map((f) => translateMessage(f.message, i18n)) : []}
         strip={
           <>
             <FieldStrip

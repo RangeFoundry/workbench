@@ -4752,9 +4752,22 @@ main .library-head.page-panel-head > .page-panel-title {
   margin: 0;
 }
 
-/* a card's counted reset ends its head, beside the picker */
-.workbench .panel-head > .card-reset {
+/* a card's counted reset ends the row of its More, so it moves no field as it comes and goes */
+.workbench .more-row {
+  display: flex;
+}
+
+.workbench .more-row > .more-toggle {
+  flex: 1 1 auto;
+}
+
+.workbench .more-row > .card-reset {
   flex: none;
+  height: auto;
+}
+
+.workbench .more-row:empty {
+  display: none;
 }
 
 /* a desktop window lower than 45em gives the line one row, the buttons side by side, so a card's open More fits under it */
@@ -4787,6 +4800,7 @@ main .library-head.page-panel-head > .page-panel-title {
         )
     )
   )
+  > .more-row
   > .more-toggle {
   display: none;
 }
@@ -8752,6 +8766,11 @@ main .field-table tr.field-group > th {
   /* the pressure range breaks at its spaces */
   .sheet-steps .num:not(.range) {
     white-space: nowrap;
+  }
+
+  /* the entered step's charge breaks before its words (German "wie eingegeben") */
+  .sheet-steps .num.entered {
+    white-space: normal;
   }
 
   .sheet-steps .wide-blank {
@@ -13698,4 +13717,17 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
 .tour-popover .driver-popover-arrow {
   border-color: var(--page);
+}
+
+/* a card head puts its picker on a line of its own once a long title (German "Treibladungspulver und Treibladung") leaves it less than 8rem */
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench .panel-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 2rem;
+  }
+
+  .workbench .panel-head > :is(.search, .mantine-Select-root) {
+    flex: 1 1 8rem;
+  }
 }

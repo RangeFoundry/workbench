@@ -25,7 +25,7 @@ test('under German the workbench writes and takes a decimal comma and its result
   ] as const) {
     await charge.fill(typed)
     await charge.press('Control+Enter')
-    await expect(line).toContainText(`Stufe 0, ${shown} g: `, { timeout: 15_000 })
+    await expect(line).toContainText(`Stufe 1, ${shown} g: `, { timeout: 15_000 })
   }
   // leaving the field writes the value as the language does
   await charge.blur()

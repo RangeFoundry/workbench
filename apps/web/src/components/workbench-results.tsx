@@ -78,7 +78,7 @@ const heading = (v: ResultTab, t: Translator['t']) => {
   return <h2 className="print-only">{label && t(label)}</h2>
 }
 
-/** Beside the readouts, and taller in the inputs' second column of a low desktop window (`shortFrame`). */
+/** Beside the readouts, and taller in the inputs' first column of a low desktop window (`shortFrame`). */
 export function BurnFigure() {
   const { t } = useTranslation()
   const { burn, powder, powderLabel, runMarks } = useResult()

@@ -464,6 +464,53 @@ const sentences: readonly Described[] = [
     id: 'coreMessage.schema.loadOrFactory',
     message: 'Give a load or factory ammunition, not both.',
   },
+  // the plausibility findings of a data set's bullet and powder (`@rangefoundry/catalog/plausibility`)
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.diameter',
+    message: 'diameter {value} mm is outside 4 to 20 mm',
+  },
+  /*i18n*/ { id: 'coreMessage.plausibility.mass', message: 'mass {value} g is outside 1 to 70 g' },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.ballisticCoefficient',
+    message: '{model} BC {value} is outside {low} to {high}',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.g7g1Ratio',
+    message: 'G7 {g7} is {ratio} times G1 {g1}, outside 0.35 to 0.65',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.lengthRatio',
+    message: 'length {value} mm is {ratio} diameters',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.twist',
+    message: 'twist {value} mm per turn is outside {min} to {max} mm',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.bulkDensity',
+    message: 'bulk density {value} g/cm3 is outside 0 to {max} g/cm3',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.loadingDensity',
+    message: 'loading density {value} g/cm3 is outside 0 to {max} g/cm3',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.flameTemperature',
+    message: 'flame temperature {min} to {max} K is outside {low} to {high} K',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.molarMass',
+    message: 'molar mass {value} kg/kmol is not above {min} kg/kmol (H)',
+  },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.impetus',
+    message: 'impetus {value} J/kg is more than 0.5 % off R0 T / M = {ideal} J/kg',
+  },
+  /*i18n*/ { id: 'coreMessage.plausibility.gamma', message: 'gamma {value} is not above 1' },
+  /*i18n*/ {
+    id: 'coreMessage.plausibility.covolume',
+    message: 'covolume {value} m3/kg is not positive',
+  },
 ]
 
 /** zod's type names, which stand for `{expected}` and `{received}` of `coreMessage.zod.invalidType`. */

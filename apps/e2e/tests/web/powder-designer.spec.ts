@@ -151,6 +151,8 @@ test('a powder design fills the model values, is marked and named in the run and
 })
 
 test('starts from a catalogue powder', async ({ page }) => {
+  // the catalogue alone: a data set on by default lists its own N140
+  await page.addInitScript(() => localStorage.setItem('dataSets', '[]'))
   await gotoHydrated(page, '/powders/designer')
   // a catalogue record of kind derived: its burn law starts as a fitted design
   await page.getByRole('combobox', { name: 'Start from a record' }).fill('N140')

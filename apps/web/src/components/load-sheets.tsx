@@ -96,7 +96,7 @@ export function LoadSheets({
           <tbody>
             {steps.map((s) => (
               <tr key={s.n}>
-                <td className="num">
+                <td className={s.main ? 'num entered' : 'num'}>
                   {s.main ? t('{label}, as entered', { label: s.charge }) : s.charge}
                 </td>
                 {simulated && (

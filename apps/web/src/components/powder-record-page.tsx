@@ -15,6 +15,7 @@ import {
   uncertaintyFactor,
 } from '../lib/burn-rate.ts'
 import { powderIncomplete } from '../lib/complete-records.ts'
+import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
 import {
   fetchManufacturerNames,
@@ -124,7 +125,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
       provenance={p.provenance}
       mark={<SourceMark origin={origin} sets={listed} />}
       credit={set && <SetCredit set={set} />}
-      warnings={set ? checkPowder(p).map((f) => f.message) : []}
+      warnings={set ? checkPowder(p).map((f) => translateMessage(f.message, i18n)) : []}
       kind="powders"
       strip={
         <FieldStrip
