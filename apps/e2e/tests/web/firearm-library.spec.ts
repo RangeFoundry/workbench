@@ -100,7 +100,7 @@ test('the firearm table fits a 1280 px window with its row menu, one save status
     'aria-disabled',
   )
   // a narrower window scrolls the table sideways, the row menu held at the box's edge
-  await page.setViewportSize({ width: 1024, height: 650 })
+  await page.setViewportSize({ width: 800, height: 650 })
   expect(await box.evaluate((b) => b.scrollWidth > b.clientWidth)).toBe(true)
   await expect(row.getByRole('button', { name: 'Actions for Bench rifle' })).toBeInViewport()
   await page.setViewportSize({ width: 1280, height: 650 })
