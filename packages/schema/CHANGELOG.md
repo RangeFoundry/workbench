@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/RangeFoundry/workbench/compare/schema-v0.1.0...schema-v0.1.1) (2026-12-06)
+
+
+### Features
+
+* **catalog:** BDS Z19 sheet with five faces, two shots per face, and the full-sheet drawing ([#13](https://github.com/RangeFoundry/workbench/issues/13)) ([c734229](https://github.com/RangeFoundry/workbench/commit/c734229529c62d09e0915e646be6289dba022cc7))
+
 ## [0.1.0](https://github.com/RangeFoundry/workbench/compare/schema-v0.0.7...schema-v0.1.0) (2026-12-02)
 
 

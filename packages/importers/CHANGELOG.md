@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1](https://github.com/RangeFoundry/workbench/compare/importers-v0.1.0...importers-v0.1.1) (2026-12-06)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/schema bumped to 0.1.1
+
 ## [0.1.0](https://github.com/RangeFoundry/workbench/compare/importers-v0.0.7...importers-v0.1.0) (2026-12-02)
 
 
