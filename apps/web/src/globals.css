@@ -4717,7 +4717,7 @@ main .library-head.page-panel-head > .page-panel-title {
   line-height: 1.5rem;
 }
 
-/* a default's name reads as a link in the line, underlined as colour alone does not tell it (WCAG 1.4.1), 24 px high (WCAG 2.5.8) and no higher than its lines */
+/* a default's name reads as a link in the line, underlined as color alone does not tell it (WCAG 1.4.1), 24 px high (WCAG 2.5.8) and no higher than its lines */
 .workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class]) {
   min-height: 1.5rem;
   padding: 0;
