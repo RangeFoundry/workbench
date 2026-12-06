@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useMemo } from 'react'
 import {
   BurnRateCompare,
   BurnRatesLead,
@@ -6,9 +7,11 @@ import {
   PowdersByBurnRate,
 } from '../../components/burn-rate-compare.tsx'
 import { PageBar } from '../../components/page-bar.tsx'
+import { useSetRows } from '../../components/use-set-rows.ts'
 import { loadEnglish } from '../../i18n/lingui.ts'
 import type { PowderSummary } from '../../lib/api-types.ts'
 import { classifyPowder, isFitted, type UnfittedPowder } from '../../lib/burn-rate.ts'
+import { sourceText, useDataSets } from '../../lib/data-sets.ts'
 import { manufacturerNames } from '../../lib/manufacturers.ts'
 import englishMessages from '../../locales/en/routes/powders/burn-rates.json' with { type: 'json' }
 import { readCatalogue } from '../-data.ts'
@@ -38,8 +41,24 @@ export const Route = createFileRoute('/powders/burn-rates')({
   component: BurnRatesPage,
 })
 
+/** The powders of the data sets switched on, each named with its set's mark; the prerender has none, they join once read. */
+function useSetUnfitted(): UnfittedPowder[] {
+  const rows = useSetRows('powders')
+  const { listed } = useDataSets()
+  return useMemo(
+    () =>
+      rows.flatMap((p) => {
+        const c = classifyPowder(p)
+        // shortcut: a set powder with a fitted curve is not offered in the overlay; none has one, add it to `options` when a set ships one
+        return isFitted(c) ? [] : [{ ...c, label: sourceText(c.label, p, listed) }]
+      }),
+    [rows, listed],
+  )
+}
+
 function BurnRatesPage() {
   const { options, unfitted } = Route.useLoaderData()
+  const fromSets = useSetUnfitted()
   return (
     <>
       <PageBar
@@ -50,7 +69,7 @@ function BurnRatesPage() {
       />
       <BurnRatesLead />
       <BurnRateCompare options={options} />
-      <NoCurve powders={unfitted} />
+      <NoCurve powders={[...unfitted, ...fromSets]} />
     </>
   )
 }

@@ -78,7 +78,9 @@ test('a set switched on lists its rows with its mark in every tab, and off remov
   await expect(toggle).toBeChecked()
 
   await list.bringToFront()
-  await expect(row.getByLabel(setName)).toHaveText('DEMO')
+  // the mark shows the set's short label and names the set
+  await expect(row).toContainText('DEMO')
+  await expect(row).toContainText(setName)
   await expect(row).toContainText('Demo Maker')
   await expect(list.getByRole('row').filter({ hasText: 'Boat Tail .30 178 gr' })).toHaveCount(1)
   await expect(offNote).toBeHidden()

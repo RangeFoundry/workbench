@@ -74,7 +74,7 @@ it('pages, filters and counts the rows of a set that is on, and drops them when 
   ])
   expect(ids(await json('manufacturers'))).toContain('demo-maker')
 
-  stored.delete('dataSets')
+  stored.set('dataSets', '[]')
   expect((await json('bullets?manufacturer=demo-maker')).total).toBe(0)
   expect(ids(await json('manufacturers'))).not.toContain('demo-maker')
 })

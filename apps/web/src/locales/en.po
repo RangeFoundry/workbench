@@ -331,6 +331,9 @@ msgstr "{label}, A to Z"
 msgid "powderRecord.neighbor"
 msgstr "{label}, burn-rate order {order}"
 
+msgid "sourceMark.checked"
+msgstr "{label}, checked"
+
 msgid "directoryTable.highToLow"
 msgstr "{label}, high to low"
 
@@ -430,6 +433,9 @@ msgstr "{name}, CIP table {table}"
 msgid "powderTune.nameFitted"
 msgstr "{name}, fitted"
 
+msgid "sourceMark.checkedName"
+msgstr "{name}; checked against a real bullet by a user of the source"
+
 msgid "powderTune.nameValue"
 msgstr "{name}: {value}"
 
@@ -468,6 +474,9 @@ msgstr "{step}: {charge}"
 
 msgid "cartridgeRecord.symbolMeaning"
 msgstr "{symbol}: {meaning}"
+
+msgid "sourceMark.setName"
+msgstr "{title}, license {license}"
 
 msgid "fieldTable.groupFilter"
 msgstr "{title}: group"
@@ -3044,6 +3053,9 @@ msgstr "From"
 msgid "log.from"
 msgstr "From"
 
+msgid "sourceMark.credit"
+msgstr "From {title}, converted to this app's record format."
+
 msgid "bulletDesigner.fromPhoto"
 msgstr "From a photo"
 
@@ -3659,6 +3671,9 @@ msgstr "Length"
 msgid "recordFields.length"
 msgstr "Length"
 
+msgid "recordFields.lengthEstimated"
+msgstr "Length (est.)"
+
 msgid "cartridgeRecord.meaning.throatConeLength"
 msgstr "length of the cone from H2 down to G1, from L3"
 
@@ -3691,6 +3706,12 @@ msgstr "Library"
 
 msgid "recordSources.column.license"
 msgstr "License"
+
+msgid "dataSources.licenseLink"
+msgstr "License {license}"
+
+msgid "sourceMark.license"
+msgstr "License {license}"
 
 msgid "dataSources.license"
 msgstr "License {license}. Converted to this app's record format: units and fields changed. Source at commit {commit}."
@@ -4151,9 +4172,6 @@ msgstr "Min ({unit})"
 msgid "sources.user"
 msgstr "Mine"
 
-msgid "listSources.column.sourceHelp"
-msgstr "Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog."
-
 msgid "events.minor"
 msgstr "Minor"
 
@@ -4456,6 +4474,9 @@ msgstr "No bullets chosen."
 
 msgid "states.noMatch.bullets"
 msgstr "No bullets match these filters."
+
+msgid "powderRecord.noBurnModel"
+msgstr "No burn model: the record has no burn values"
 
 msgid "holeDetection.noCanvas"
 msgstr "No canvas to read the photo."
@@ -4874,6 +4895,9 @@ msgstr "Ogive Rt/R"
 msgid "listSources.ok"
 msgstr "OK"
 
+msgid "dataSources.onByDefault"
+msgstr "On by default."
+
 msgid "shortcuts.macCmd"
 msgstr "On macOS, Cmd for Ctrl, except Ctrl+Y."
 
@@ -5203,6 +5227,9 @@ msgstr "Place shots, then click each hole."
 
 msgid "values.plated"
 msgstr "plated"
+
+msgid "recordPage.warnings"
+msgstr "Plausibility warnings"
 
 msgid "burnRate.bandNote"
 msgstr "Plus and minus 2 standard uncertainties of the fitted vivacity, a lower bound."
@@ -5809,6 +5836,9 @@ msgstr "revolver"
 
 msgid "values.revolver"
 msgstr "Revolver"
+
+msgid "listSources.column.sourceHelp"
+msgstr "RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name."
 
 msgid "values.rifle"
 msgstr "Rifle"
@@ -6913,6 +6943,9 @@ msgstr "The cut-out touches the edge of the photograph: the whole bullet may not
 msgid "states.dataError"
 msgstr "The data file could not be loaded. Check the connection and retry."
 
+msgid "listSources.setsUnread"
+msgstr "The data sets could not be loaded, so their records are missing. They load once you are online."
+
 msgid "caseEditor.unreachable"
 msgstr "The database is unreachable; the cartridge can be chosen later."
 
@@ -7561,9 +7594,6 @@ msgstr "Values came about by"
 msgid "bulletPhoto.valuesTable"
 msgstr "Values measured from the photograph"
 
-msgid "powderRecord.valuesMissing"
-msgstr "Values missing: no burn values"
-
 msgid "bulletRecord.valuesMissing"
 msgstr "Values missing: the record only names the bullet"
 
@@ -7572,6 +7602,9 @@ msgstr "Values of kind derived, computed or fitted are worked out by this projec
 
 msgid "designer.values"
 msgstr "Values of the design"
+
+msgid "recordPage.warningsLead"
+msgstr "Values of the source that look implausible, kept as the source gives them:"
 
 msgid "burnRateCompare.valuesTable"
 msgstr "Values table"

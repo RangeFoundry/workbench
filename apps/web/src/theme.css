@@ -31,8 +31,8 @@ html:root {
   }
 }
 
-/* the workbench below 48em with the readout bar: the page fills the window and the inputs scroll on their own above the bar, so the bar covers no control at any scroll position (WCAG 2.5.8) */
-@media screen and (width < 48em) {
+/* the workbench below 48em with the readout bar: the page fills the window and the inputs scroll on their own above the bar, so the bar covers no control at any scroll position (WCAG 2.5.8); lower than 32em (400 % zoom) the page scrolls as a whole */
+@media screen and (width < 48em) and (height >= 32em) {
   .page-shell #main:has(.workbench > .workspace-bar) {
     display: flex;
     flex-direction: column;

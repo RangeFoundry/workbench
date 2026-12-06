@@ -20,7 +20,7 @@ type Ask = {
   danger?: boolean
 }
 type Pending = Ask & { resolve: (ok: boolean) => void }
-type Offer = { text: LinguiSay; undo: () => unknown; n: number }
+type Offer = { text: LinguiSay; undo: () => unknown; n: number; scope?: string | undefined }
 
 let queue: Pending[] = []
 let offer: Offer | undefined
@@ -44,11 +44,19 @@ export function confirmDialog(ask: Ask): Promise<boolean> {
   })
 }
 
-/** A notice with Undo after a delete that can be taken back; a later one replaces it. Its number. */
-export function offerUndo(text: LinguiSay, undo: () => unknown) {
-  offer = { text, undo, n: ++n }
+/** A notice with Undo after a delete that can be taken back; a later one replaces it, and `withdrawUndo(scope)` ends one of `scope`. Its number. */
+export function offerUndo(text: LinguiSay, undo: () => unknown, scope?: string) {
+  offer = { text, undo, n: ++n, scope }
   emit()
   return n
+}
+
+/** The undo scope of the workbench's shown load, withdrawn when another load takes its place. */
+export const loadUndo = 'load'
+
+/** Ends the notice of `scope`, whose Undo no longer applies. */
+export function withdrawUndo(scope: string) {
+  if (offer?.scope === scope) close(offer)
 }
 
 /** Whether the notice numbered `k` still shows. */

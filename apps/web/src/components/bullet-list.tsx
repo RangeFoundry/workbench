@@ -75,7 +75,7 @@ export function BulletList({
   const { i18n } = useLingui()
   const [records, removeRow] = useUserRecords()
   const mine = useResolved(records, userBullets)
-  const { listed, on: onSets } = useDataSets()
+  const { listed, on: onSets, unread } = useDataSets()
   const fromSets = useSetRows('bullets')
   const sources = useMemo(() => listOrigins(onSets), [onSets])
   // the browser's designs first: a few rows would sit unseen behind 1684 catalogue rows
@@ -237,9 +237,7 @@ export function BulletList({
       value: (b) => typeOf(b) || undefined,
       cell: typeOf,
     },
-    ...(counts.user > 0 || fromSets.length > 0
-      ? [sourceColumn<BulletRow>(productLabel, removeRow, onSets)]
-      : []),
+    sourceColumn<BulletRow>(productLabel, removeRow, onSets),
   ]
   const facts = (b: BulletRow) => {
     const c = cell(b)
@@ -302,7 +300,7 @@ export function BulletList({
       columns={columns}
       counts={counts}
       sources={sources}
-      dataSets={{ listed, on: onSets }}
+      dataSets={{ listed, on: onSets, unread }}
       scope={
         fits && {
           label: i18n._({
@@ -352,7 +350,7 @@ export function BulletList({
             ids: picked,
             max: maxComparedBullets,
             onChange: replace,
-            can: (b) => originOf(b) === 'rangefoundry',
+            can: (b) => originOf(b) !== 'user',
           }}
           empty={<EmptyList noun="bullets" filters={filterText(named)} onClear={clear} />}
         />

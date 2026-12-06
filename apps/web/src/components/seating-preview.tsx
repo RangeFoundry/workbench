@@ -37,7 +37,7 @@ import { createPortal } from 'react-dom'
 import dynamic from '@/platform/dynamic.tsx'
 import { storedRecords } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
-import { loadEnglish } from '../i18n/lingui.ts'
+import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { apiFetch } from '../lib/api-fetch.ts'
 import type { BulletSummary, CartridgeDetail, CaseSummary } from '../lib/api-types.ts'
@@ -50,7 +50,8 @@ import { measuredWaterCapacitySpec, type UsedWater, usedWater } from '../lib/cas
 import type { OwnCase } from '../lib/case-group.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
-import type { FieldValue } from '../lib/field-spec.ts'
+import { fieldError } from '../lib/field-error.ts'
+import type { FieldSpec, FieldValue } from '../lib/field-spec.ts'
 import { figureViewBuilder } from '../lib/figure-views.ts'
 import type { Cylinder, LandsContact } from '../lib/firearm.ts'
 import { genericCase } from '../lib/generic-case.ts'
@@ -154,6 +155,8 @@ export type Seated = {
   barrel?: number
   /** The barrel length of the preview's field, m, seated or not: the start pressure rule reads it. */
   barrelField?: number
+  /** The barrel length field holds a value its rule refuses: no run may start on the travel it leaves. */
+  barrelInvalid?: boolean
   /** The length the bullet is seated by; the other one is derived. */
   mode?: Mode | undefined
   /** The seating is the preview's own start (initial, L6 or mid-range), not a user move. */
@@ -905,6 +908,7 @@ function seatedReport(o: {
   noCapacity: boolean
   water: UsedWater | undefined
   barrelByUser: boolean
+  barrelInvalid: boolean
 }): Seated {
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity } = o
   const coal = seating?.coal.value
@@ -918,6 +922,7 @@ function seatedReport(o: {
     ...(coal !== undefined && barrel !== undefined && { barrel }),
     ...(coal !== undefined && barrel !== undefined && o.barrelByUser && { barrelTyped: true }),
     ...(barrel !== undefined && { barrelField: barrel }),
+    ...(o.barrelInvalid && { barrelInvalid: true }),
     ...(coal !== undefined && { mode, atStart }),
     ...(figure && { figure }),
   }
@@ -940,7 +945,7 @@ function useReportSeated(
   )
   useEffect(() => () => send.cancel(), [send])
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity, noCapacity } = o
-  const { barrelByUser } = o
+  const { barrelByUser, barrelInvalid } = o
   const water = o.water && waterFrom(o.water)
   const key = [
     caseVolume,
@@ -959,6 +964,7 @@ function useReportSeated(
     JSON.stringify(seating?.cylinder),
     barrel,
     barrelByUser,
+    barrelInvalid,
     mode,
     atStart,
   ]
@@ -976,6 +982,7 @@ function useReportSeated(
       noCapacity,
       water: o.water,
       barrelByUser,
+      barrelInvalid,
     })
     if (sliding) return send.push(values)
     send.cancel()
@@ -1315,6 +1322,9 @@ function useSeatingModel(p: PreviewProps) {
       noCapacity: noCapacityOf(designed, detail, pendingCase, water),
       water,
       barrelByUser,
+      barrelInvalid:
+        barrel.text.trim() !== '' &&
+        fieldError(barrelLengthSpec, barrel, system, linguiOf('en')) !== undefined,
     },
     sliding,
   )
@@ -1516,28 +1526,41 @@ function capacityText(c: Capacity, names: Model['names'], t: T) {
     : t('{id}: {grams} g water', values)
 }
 
+/** The barrel length the preview seats against: above 0. */
+export const barrelLengthSpec = {
+  key: 'barrel',
+  label: /*i18n*/ { id: 'seatingPreview.barrelLength', message: 'Barrel length' },
+  quantity: 'barrelLength',
+  min: 0,
+  positive: true,
+} as const satisfies FieldSpec
+
 function BarrelField({ m }: { m: Model }) {
   const { t } = useTranslation()
+  const { i18n } = useLingui()
+  const [left, setLeft] = useState(false)
   const { system, barrel, barrelTyped } = m
   const barrelDefault = m.p.barrelDefault
   const reset = m.p.onResetBarrel
   return (
     <NumberField
       spec={{
-        key: 'barrel',
-        label: /*i18n*/ { id: 'seatingPreview.barrelLength', message: 'Barrel length' },
+        ...barrelLengthSpec,
         help: m.p.cylinder?.fromForcingCone
           ? /*i18n*/ {
               id: 'seatingPreview.barrelFromForcingCone',
               message: 'From the forcing cone, as the firearm states.',
             }
           : /*i18n*/ { id: 'seatingPreview.barrelFromBreech', message: 'From the breech face.' },
-        quantity: 'barrelLength',
-        min: 0,
       }}
       system={system}
       value={barrel}
+      // shown once left, so "0." on the way to "0.5" is no error; Run refuses it regardless
+      error={left ? (s) => fieldError(barrelLengthSpec, barrel, s, i18n) : undefined}
       muted={!barrelTyped && barrel.si !== undefined}
+      defaulted={
+        (!barrelTyped && barrel.si !== undefined && !barrelDefault?.fromFirearm) || undefined
+      }
       mark={
         !barrelTyped && barrelDefault
           ? t('Default: {source}.', { source: barrelDefault.source })
@@ -1561,12 +1584,14 @@ function BarrelField({ m }: { m: Model }) {
           : undefined
       }
       onChange={(v) => {
+        setLeft(false)
         m.setBarrel(v)
         m.setBarrelTyped(true)
         m.setBarrelByUser(true)
       }}
       // an emptied field takes the default again
       onBlur={() => {
+        setLeft(true)
         if (barrel.text.trim() !== '') return
         m.setBarrelTyped(false)
         m.setBarrelByUser(false)

@@ -35,6 +35,7 @@ import { sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/bullet-compare.json' with { type: 'json' }
 import { Panel } from './panel.tsx'
 import { ScrollRegion } from './scroll-region.tsx'
+import { RecordSourceMark } from './source-mark.tsx'
 import { useUnits } from './units-settings.tsx'
 
 loadEnglish(englishMessages)
@@ -127,6 +128,7 @@ export function BulletCompare({
                           {b.manufacturerName}
                         </Text>
                         <Link href={`/bullets/${b.id}`}>{b.name}</Link>
+                        <RecordSourceMark list="bullets" id={b.id} />
                         {b.diameter && (
                           <Text component="span" inherit c="dimmed" fz="xs" fw={400}>
                             {caliberLabel(b.diameter.value, caliberUnit(system))}

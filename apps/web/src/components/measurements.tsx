@@ -496,7 +496,7 @@ export function Measurements({
         {chronographGuide && (
           <>
             {' '}
-            <Anchor href={chronographGuide} target="_blank" rel="noopener">
+            <Anchor href={chronographGuide} target="_blank" rel="noopener" underline="always">
               {t('How to set up a chronograph')}
             </Anchor>
           </>

@@ -98,6 +98,7 @@ export const bulletKind: ChooserKind<BulletRow> = {
   },
   href: (row) => `/bullets/${row.id}`,
   incomplete: bulletIncomplete,
+  sourced: true,
 }
 
 /** Words in any order, a caliber such as 308, a weight such as 168 or 10.9g; `fit` keeps the bullets that fit the cartridge until its chip is removed. */

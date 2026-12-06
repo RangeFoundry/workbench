@@ -8,7 +8,7 @@ import { nth } from '../lib/nth.ts'
 import { openLoadsKey, openLoadsText, parseOpenLoads } from '../lib/open-loads.ts'
 import { linkParams } from '../lib/query.ts'
 import { namedKey, renamedKey } from '../lib/user-data.ts'
-import { confirmDialog } from './confirm.tsx'
+import { confirmDialog, loadUndo, withdrawUndo } from './confirm.tsx'
 import type { FileState } from './file-menu.tsx'
 import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 
@@ -92,6 +92,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   /** Puts `tab` on the workbench: its load, its File menu state and its result. */
   function install(tab: Tab) {
     const { load } = live.current
+    withdrawUndo(loadUndo)
     if (tab.data) load.onOpenFile(tab.data, tab.custom)
     else load.reset()
     load.fileMenu.current?.restore(tab.file ?? { unsaved: false })
@@ -188,6 +189,11 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       }),
     )
   }
+
+  // an Undo of the shown load would write it over the record opened in its place
+  useEffect(() => {
+    if (fileId) withdrawUndo(loadUndo)
+  }, [fileId])
 
   // a record opened into the shown tab (File menu) leaves no second tab for it
   useEffect(() => {

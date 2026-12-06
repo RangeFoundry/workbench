@@ -275,7 +275,9 @@ export function InteriorChart({
           limits: lines.map((l) => l.label).join(', '),
         })
       : t('Lines mark {events}.', { events: marked }),
-    ladder ? t('The Ladder table gives the values.') : t('The readouts give the values.'),
+    ladder
+      ? t('The Ladder table gives the values.')
+      : t('The Data button opens the values as a table.'),
   ].join(' ')
   return (
     <div className="interior-chart">

@@ -12,7 +12,6 @@ import {
   boatTailed,
   hollowBased,
 } from '../lib/bullet.ts'
-import { bulletIncomplete } from '../lib/complete-records.ts'
 import { rawWording } from '../lib/record-values.ts'
 import { controlSize } from '../lib/theme.ts'
 import { sayLingui } from '../lib/wording.ts'
@@ -58,7 +57,7 @@ export function BaseFormField() {
       size={controlSize.row.input}
       label={t('Base type')}
       description={
-        bulletIncomplete(bulletRecord) && !recorded && !bulletBaseType
+        bulletRecord.nameOnly === true && !recorded && !bulletBaseType
           ? t('Not in this record, which only names the bullet: choose the base type.')
           : undefined
       }

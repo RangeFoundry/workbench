@@ -15,6 +15,7 @@ import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
 import { type Bullet, toSi } from '@rangefoundry/schema'
 import { ChevronDown } from 'lucide-react'
 import {
+  type MouseEvent,
   type ReactNode,
   useContext,
   useEffect,
@@ -51,7 +52,7 @@ import {
   shotgunOnly,
 } from '../lib/complete-records.ts'
 import { heldRefusalText, translateMessage } from '../lib/core-messages.ts'
-import { markedText, useDataSets } from '../lib/data-sets.ts'
+import { checkedBullet, sourceText, useDataSets } from '../lib/data-sets.ts'
 import { dayText } from '../lib/dates.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
 import { quickCartridges } from '../lib/examples.ts'
@@ -77,13 +78,17 @@ import { type SpecKey, typedCaseLength } from '../lib/record-specs.ts'
 import {
   type LadderDirection,
   ladderKinds,
+  ladderValues,
+  maxLadderSteps,
   runKindOf,
+  stepsError,
   temperatureLadderBlockReason,
 } from '../lib/seating-ladder.ts'
 import { shortcutAriaKeys, shortcutLabel } from '../lib/shortcuts.ts'
 import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { cartridgeOptionText } from '../lib/standards.ts'
 import { controlSize } from '../lib/theme.ts'
+import { travelCause } from '../lib/travel-cause.ts'
 import {
   fixedFieldText,
   formatQuantity,
@@ -96,6 +101,7 @@ import type { InputPanel } from '../lib/workbench.ts'
 import { type DefaultKey, defaultSource } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/workbench-inputs.json' with { type: 'json' }
 import { BaseFormField } from './bullet-base.tsx'
+import { loadUndo, offerUndo } from './confirm.tsx'
 import { Noted } from './field-table.tsx'
 import { LotField } from './load-notes.tsx'
 import { NavIcon } from './nav-icons.tsx'
@@ -104,12 +110,13 @@ import { PrimerChoice } from './primer-choice.tsx'
 import { RecordSearch, useChooser } from './record-search.tsx'
 import { SegmentedRow } from './segmented-row.tsx'
 import { SettingsDialog } from './settings-dialog.ts'
+import { RecordSourceMark } from './source-mark.tsx'
 import { untypedLines } from './untyped-values.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts'
-import { useLoad, useResult } from './workbench-context.ts'
+import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
 import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
 // oxlint-disable-next-line import/no-cycle -- workbench-results imports Checklist back; moving one of them breaks the cycle
@@ -187,8 +194,6 @@ export const temperatureStepSpec = {
   min: 0,
 } as const satisfies FieldSpec
 
-/** Steps the API accepts at most (`caps.ladderSteps`). */
-export const maxLadderSteps = 21
 /** A link's or file's direction; anything else is up. */
 export const directionOf = (v: string | null): LadderDirection =>
   v === 'down' || v === 'around' ? v : 'up'
@@ -205,7 +210,7 @@ export const firearmMassSpec = {
   positive: true,
 } as const satisfies FieldSpec
 
-/** In a window lower than 50em the burn-rate figure takes the cartridge figure's place, which moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
+/** In a window lower than 50em the burn-rate figure takes the cartridge figure's place under the first column, and the cartridge figure moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
 const panelColumns: InputPanel[][] = [
   ['cartridge', 'firearm'],
   ['bullet', 'powder'],
@@ -219,7 +224,7 @@ export const shortFrame = '(width >= 75em) and (height < 50em)'
 const panelTitles: Record<InputPanel, Message> = {
   cartridge: msg('Cartridge'),
   bullet: msg('Bullet'),
-  powder: msg('Powder'),
+  powder: msg('Powder and charge'),
   firearm: msg('Gun'),
 }
 
@@ -276,6 +281,7 @@ const directions = [
 function StepSizeField() {
   const {
     system,
+    ladderSteps,
     ladder,
     ladderError,
     ladderKind,
@@ -310,6 +316,8 @@ function StepSizeField() {
       spec={spec}
       system={system}
       value={value}
+      // one step has no size; the line under the row says when it applies
+      disabled={ladderSteps < 2}
       // shown once a run or blur found one, and gone as soon as the cause is fixed
       error={ladderError && stepError}
       onBlur={() => setLadderError(stepError())}
@@ -335,27 +343,35 @@ function StepCountInput() {
   } = useLoad()
   const { t } = useTranslation()
   const around = direction === 'around'
+  // an empty field is wrong once left; a number out of range at once
+  const [left, setLeft] = useState(false)
+  const draftError =
+    stepsDraft === undefined || (stepsDraft === '' && !left)
+      ? undefined
+      : stepsError(stepsDraft, around)
   return (
     <NumberInput
       className="ladder-steps"
-      label={around ? t('Steps each side') : t('Ladder steps')}
+      label={stepsLabel(around, t)}
       labelProps={{ className: 'visually-hidden' }}
       hideControls
-      // around, 0 steps each side is the charge alone
-      min={around ? 0 : 1}
-      max={around ? (maxLadderSteps - 1) / 2 : maxLadderSteps}
       allowDecimal={false}
-      clampBehavior="strict"
+      // a count out of range stays as typed with its message: no silent clamp
+      clampBehavior="none"
       value={stepsDraft ?? (around ? (ladderSteps - 1) / 2 : ladderSteps)}
+      error={draftError?.(t)}
       onChange={(v) => {
         setStepsDraft(v)
-        // an empty field keeps the count
-        if (typeof v !== 'number') return
+        setLeft(false)
+        if (typeof v !== 'number' || stepsError(v, around)) return
         markChanged()
         setLadderSteps(around ? 2 * v + 1 : v)
         setLadderError(undefined)
       }}
-      onBlur={() => setStepsDraft(undefined)}
+      onBlur={() => {
+        setLeft(true)
+        if (stepsDraft !== undefined && !stepsError(stepsDraft, around)) setStepsDraft(undefined)
+      }}
     />
   )
 }
@@ -374,83 +390,130 @@ function ladderKindReason(
   return k.value === 'seating' ? seatingBlock : undefined
 }
 
-/** The ladder kind and direction, once there is more than one step. */
-function LadderChoices() {
+/** The ladder kind (charge, seating, temperature), under the card's More. */
+function LadderKindChoice() {
   const {
-    direction,
-    ladderSteps,
     ladderKind,
     seatingBlock,
     powderLabel,
     powder,
     setLadderKind,
     markChanged,
-    setLadderSteps,
     setLadderError,
-    setDirection,
   } = useLoad()
   const id = useId()
   const { t } = useTranslation()
   return (
-    <>
-      <SegmentedRow
-        legend={t('Ladder')}
-        name={`${id}-kind`}
-        value={ladderKind}
-        segments={ladderKinds.map((k) => ({
-          value: k.value,
-          label: t(k.label),
-          reason: ladderKindReason(
-            k,
-            ladderKind,
-            powderLabel,
-            hasSensitivity(powder),
-            seatingBlock,
-            t,
-          ),
-        }))}
-        onChange={(v) => {
-          markChanged()
-          setLadderKind(runKindOf(v))
-          setLadderError(undefined)
-        }}
-      />
-      <SegmentedRow
-        legend={t('Direction')}
-        name={`${id}-direction`}
-        value={direction}
-        segments={directions.map((d) => ({ value: d.value, label: t(d.label) }))}
-        onChange={(next) => {
-          markChanged()
-          // around the charge needs an odd count of charges
-          if (next === 'around' && ladderSteps % 2 === 0) setLadderSteps(ladderSteps + 1)
-          setDirection(next)
-        }}
-      />
-    </>
+    <SegmentedRow
+      legend={t('Ladder')}
+      name={`${id}-kind`}
+      value={ladderKind}
+      segments={ladderKinds.map((k) => ({
+        value: k.value,
+        label: t(k.label),
+        reason: ladderKindReason(
+          k,
+          ladderKind,
+          powderLabel,
+          hasSensitivity(powder),
+          seatingBlock,
+          t,
+        ),
+      }))}
+      onChange={(v) => {
+        markChanged()
+        setLadderKind(runKindOf(v))
+        setLadderError(undefined)
+      }}
+    />
   )
 }
 
-function LadderInputs() {
-  const { direction, ladderSteps } = useLoad()
+/** The ladder's direction from the charge, beside its steps: it changes which charges run. */
+function DirectionChoice() {
+  const { direction, ladderSteps, markChanged, setLadderSteps, setDirection, setStepsDraft } =
+    useLoad()
+  const id = useId()
   const { t } = useTranslation()
-  const stepsLabel = direction === 'around' ? t('Steps each side') : t('Ladder steps')
   return (
-    // the count and, with more than one step, the step size in one row of one unit
+    <SegmentedRow
+      legend={t('Direction')}
+      name={`${id}-direction`}
+      value={direction}
+      segments={directions.map((d) => ({ value: d.value, label: t(d.label) }))}
+      onChange={(next) => {
+        markChanged()
+        // around the charge needs an odd count of charges
+        if (next === 'around' && ladderSteps % 2 === 0) setLadderSteps(ladderSteps + 1)
+        // a typed count belongs to the old direction's way of counting
+        setStepsDraft(undefined)
+        setDirection(next)
+      }}
+    />
+  )
+}
+
+/** The count's label with the range it takes, so it shows before a wrong count does. */
+const stepsLabel = (around: boolean, t: Translator['t']) =>
+  around
+    ? t('Steps each side ({min} to {max})', { min: 0, max: (maxLadderSteps - 1) / 2 })
+    : t('Ladder steps ({min} to {max})', { min: 1, max: maxLadderSteps })
+
+function LadderInputs() {
+  const { direction } = useLoad()
+  const { t } = useTranslation()
+  const around = direction === 'around'
+  return (
+    // the count and the step size in one row of one unit
     <div className="pair-row wide">
       <span
         aria-hidden="true"
-        title={
-          direction === 'around' ? t('The charge is the middle step.') : t('The charge is step 1.')
-        }
+        title={around ? t('The charge is the middle step.') : t('The charge is step 1.')}
       >
         {/* around, the longer label alone fits the row */}
-        {direction === 'around' ? stepsLabel : t('Ladder steps, size')}
+        {around
+          ? stepsLabel(true, t)
+          : t('Ladder steps ({min} to {max}), size', { min: 1, max: maxLadderSteps })}
       </span>
       {/* the state is the number of charges; around the charge the field counts the steps per side */}
       <StepCountInput />
-      {ladderSteps > 1 && <StepSizeField />}
+      <StepSizeField />
     </div>
+  )
+}
+
+/** Under the ladder row: at one step when the step size applies, else the charges a charge ladder runs, lowest to highest ("40.0 to 41.2 gr in 5 steps"). */
+function LadderPreview() {
+  const { fields, ladder, ladderSteps, ladderKind, direction, system } = useLoad()
+  const { t } = useTranslation()
+  if (ladderSteps < 2)
+    return <p className="ladder-preview wide">{t('Step size: with 2 or more steps.')}</p>
+  const start = fields.charge?.si
+  const step = ladder.ladderStep?.si
+  if (ladderKind !== 'charge') return null
+  // a step size being typed keeps the row, so its message moves no card
+  if (start === undefined || !step) return <p className="ladder-preview wide">{'\u00a0'}</p>
+  const values = ladderValues(start, step, ladderSteps, direction)
+  return (
+    <p className="ladder-preview wide">
+      {t('{from} to {to} in {count} steps', {
+        from: valueWithUnit('charge', system, Math.min(...values)),
+        to: valueWithUnit('charge', system, Math.max(...values)),
+        count: ladderSteps,
+      })}
+    </p>
+  )
+}
+
+/** Charge for a target beside the charge: the charge for a wanted velocity or pressure. */
+function FindCharge() {
+  const open = useContext(ChargeTargetOpen)
+  const { t } = useTranslation()
+  if (!open) return null
+  return (
+    <Button className="find-charge wide" size="compact-xs" variant="subtle" onClick={open}>
+      {t('Find charge…')}
+    </Button>
   )
 }
 
@@ -555,6 +618,19 @@ function usePowderName() {
     : undefined
 }
 
+/** The source mark of the catalogue bullet or powder chosen; none for a design, whose name says so. */
+function ChosenSource({ list }: { list: 'bullets' | 'powders' }) {
+  const { bullet, powder } = useLoad()
+  const record = list === 'bullets' ? bullet : powder
+  return record ? (
+    <RecordSourceMark
+      list={list}
+      id={record.id}
+      checked={list === 'bullets' && checkedBullet(record)}
+    />
+  ) : null
+}
+
 /** The defaults in the order reloaders override them, the most often first. */
 const defaultOrder = [
   'volume',
@@ -566,6 +642,8 @@ const defaultOrder = [
   'boreArea',
   'ignitionPressure',
 ]
+/** The defaults in rows a card always shows, so the defaults line leaves them out. */
+const shownDefaultKeys = new Set([...Object.values(panelFields).flat(), 'barrel', 'startPressure'])
 /** A default the order does not list goes last. */
 const defaultRank = (key: string) => defaultOrder.indexOf(key) + 1 || defaultOrder.length + 1
 
@@ -588,6 +666,8 @@ function DefaultsLine() {
       const value = barrel === undefined ? undefined : printedValue('barrelLength', system, barrel)
       return value === undefined ? [] : [{ ...l, key: 'barrel', label: t('Barrel length'), value }]
     })
+    // a default in a shown row says so there: the line names those under More
+    .filter((l) => !shownDefaultKeys.has(l.key))
     .sort((a, b) => defaultRank(a.key) - defaultRank(b.key))
   const [first] = lines
   const box = useRef<HTMLParagraphElement>(null)
@@ -673,7 +753,6 @@ function DefaultsLine() {
         <button type="button" onClick={() => openSettings('workbench')}>
           {t('Settings')}
         </button>
-        <ResetButton />
       </p>
     </>
   )
@@ -699,7 +778,7 @@ function useChosen(): Record<InputPanel, boolean> {
   }
 }
 
-/** The picks Cartridge, Bullet, Powder and Charge mass with the defaults line, then the input cards Cartridge, Bullet, Gun, Powder with the figure, and the Run bar. */
+/** The defaults line, then the input cards Cartridge, Bullet, Gun, Powder and charge, each with its picker in its head, the figure, and the Run bar. */
 export function InputCards() {
   const { inputs, nextPanel, todo, pending } = useLoad()
   // the server and the first render lay out a tall window; a low one swaps the figure once mounted
@@ -709,46 +788,37 @@ export function InputCards() {
   const [figureCard, setFigureCard] = useState<HTMLDivElement | null>(null)
   const { figureTab } = useLoad()
   const manufacturers = useManufacturerNames()
-  const names: Partial<Record<InputPanel, string | undefined>> = {
-    cartridge: useCartridgeName(),
-    bullet: useBulletName(),
-    powder: usePowderName(),
-  }
   const chosen = useChosen()
-  // the empty picks of the steps still open, in the steps' order
+  // the empty pickers of the steps still open, in the steps' order
   const open = [
-    !chosen.cartridge && '.pick[data-pick="cartridge"] input',
-    !chosen.bullet && '.pick[data-pick="bullet"] input',
-    !chosen.powder && '.pick[data-pick="powder"] input',
-    '.picks [data-field="charge"]',
+    !chosen.cartridge && '[data-panel="cartridge"] > .panel-head input',
+    !chosen.bullet && '[data-panel="bullet"] > .panel-head input',
+    !chosen.powder && '[data-panel="powder"] > .panel-head input',
+    '[data-panel="powder"] [data-field="charge"]',
   ].map((field, i) => !todo[i]?.done && field)
   const emptyPick = open.find(Boolean)
-  // the next open step asks in the picks block while its pick is empty
-  const next = nextPanel === undefined ? -1 : todo.findIndex((s) => !s.done)
-  const nextPick = !!open[next]
-  // a record chosen in a pick hands the focus to the next empty pick; typing in a field never moves it
+  // a record chosen in a picker hands the focus to the next empty picker; typing in a field never moves it
   useEffect(() => {
-    if (emptyPick && document.activeElement?.closest('.pick'))
+    if (emptyPick && document.activeElement?.closest('.panel-head'))
       inputs.current?.querySelector<HTMLElement>(emptyPick)?.focus()
   }, [emptyPick, inputs])
-  const pick = (panel: 'cartridge' | 'bullet' | 'powder', picker: ReactNode) => (
-    <div className="pick" data-pick={panel} data-chosen={chosen[panel] || undefined}>
-      <span aria-hidden="true">{t(panelTitles[panel])}</span>
-      <div>{picker}</div>
-    </div>
-  )
+  const pickers: Record<InputPanel, ReactNode> = {
+    cartridge: <CartridgePicker />,
+    bullet: <BulletPicker />,
+    powder: <PowderPicker names={manufacturers} />,
+    firearm: <GunPicker />,
+  }
   // in the DOM where it shows, so the tab order follows the screen
   const figure = short ? <BurnFigure /> : <div ref={setFigureCard} className="figure-host" />
   return (
     <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
-      <Paper withBorder className="picks panel-fields" data-next={nextPick || undefined}>
-        {pick('cartridge', <CartridgePicker />)}
-        {pick('bullet', <BulletPicker />)}
-        {pick('powder', <PowderPicker names={manufacturers} />)}
-        <LoadField name="charge" />
+      <Paper withBorder className="load-defaults panel-fields">
         <DefaultsLine />
+        <p className="load-reset wide">
+          <ResetButton />
+        </p>
       </Paper>
-      {/* fixed cards: icon and title in the heading, then the chosen record's name; the Gun card's head holds its picker */}
+      {/* fixed cards: icon and title in the heading, then the card's record picker */}
       <div className="panels">
         {panelColumns.map((column, i) => (
           <div key={column.join()} className="panel-column">
@@ -760,28 +830,21 @@ export function InputCards() {
                 className="panel"
                 data-panel={p}
                 aria-labelledby={`panel-${p}`}
-                data-next={(p === nextPanel && !nextPick) || undefined}
+                data-next={p === nextPanel || undefined}
               >
                 <div className="panel-head" data-chosen={chosen[p] || undefined}>
                   <PanelIcon panel={p} />
                   <h2 id={`panel-${p}`} className="panel-title">
                     {t(panelTitles[p])}
                   </h2>
-                  {p === 'firearm' ? (
-                    <GunPicker />
-                  ) : (
-                    names[p] && (
-                      <span className="panel-record" title={names[p]}>
-                        {names[p]}
-                      </span>
-                    )
-                  )}
+                  {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
+                  {pickers[p]}
                 </div>
                 <CardBody panel={p} />
               </Paper>
             ))}
-            {/* a low window has more room under the second column's cards */}
-            {i === (short ? 1 : 0) && columns && figure}
+            {/* the first column's cards end higher, as the charge and its ladder lengthen the second */}
+            {i === 0 && columns && figure}
           </div>
         ))}
         {!columns && figure}
@@ -840,21 +903,24 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
   const label = t('More ({count})', { count })
   return (
     <>
-      {!listed && (
-        <Button
-          className="more-toggle wide"
-          size={controlSize.row.button}
-          variant="default"
-          justify="space-between"
-          rightSection={<ChevronDown size={12} aria-hidden="true" />}
-          aria-label={`${label}, ${t(panelTitles[panel])}`}
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setMoreOpen(panel, !open)}
-        >
-          {label}
-        </Button>
-      )}
+      <div className="more-row wide">
+        {!listed && (
+          <Button
+            className="more-toggle"
+            size={controlSize.row.button}
+            variant="default"
+            justify="space-between"
+            rightSection={<ChevronDown size={12} aria-hidden="true" />}
+            aria-label={`${label}, ${t(panelTitles[panel])}`}
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setMoreOpen(panel, !open)}
+          >
+            {label}
+          </Button>
+        )}
+        <ResetButton panel={panel} />
+      </div>
       <div
         ref={rows}
         id={id}
@@ -1185,6 +1251,7 @@ function LoadField({ name: key }: { name: string }) {
     firearm,
     outcome,
     refusals,
+    untyped,
   } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -1261,6 +1328,13 @@ function LoadField({ name: key }: { name: string }) {
       error={
         props.error &&
         ((s) =>
+          (key === 'travel'
+            ? travelCause(
+                { travel: fields.travel?.si, seated: seated.travel, barrel: seated.barrelField },
+                s,
+                t,
+              )
+            : undefined) ??
           fieldError(spec, fields[key], s, i18n) ??
           burnFormError(siValues(fields), key, t) ??
           // a message a run set, as the engraving values needing each other
@@ -1270,6 +1344,7 @@ function LoadField({ name: key }: { name: string }) {
       }
       flag={flag}
       hint={hint}
+      defaulted={(key !== 'travel' && untyped.some((u) => u.key === key)) || undefined}
       action={
         seatingAction(key, spec, seated, previewed, fields, resetKeys, t, i18n) ??
         changeAction(spec, changes[key], resetKeys, t, i18n, toDefault)
@@ -1571,7 +1646,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
     markChanged,
     changes,
     resetKeys,
-    ladderSteps,
   } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -1590,7 +1664,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
           {fieldsOf(cartridgeMoreFields)}
           <KeepingFields />
           <MoreRows panel={panel} />
-          <ResetButton panel={panel} />
         </MoreSection>
       </div>
     )
@@ -1604,7 +1677,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
         <BulletValueFields />
         <MoreSection panel={panel}>
           <MoreRows panel={panel} />
-          <ResetButton panel={panel} />
         </MoreSection>
       </div>
     )
@@ -1615,19 +1687,23 @@ function CardBody({ panel }: { panel: InputPanel }) {
         <ReplacedNote panel={panel} />
         <BurnlessNote />
         <NewerFitNote />
-        {fieldsOf(panelFields.powder)}
+        {/* the charge first, the ladder right under it: the values a reloader changes most */}
+        <LoadField name="charge" />
+        <FindCharge />
         <LadderInputs />
+        <DirectionChoice />
+        <LadderPreview />
+        {fieldsOf(panelFields.powder)}
+        <LoadField name="startPressure" />
         <ModelRow />
         <MoreSection panel={panel}>
           {/* a record's, a typed one without a record (a link), or the one a record lacks */}
           {(recordSpecs.bulkDensity !== undefined ||
             powder !== undefined ||
             'bulkDensity' in typedSpecFields) && <SpecValueField name="bulkDensity" />}
-          {/* the ladder's kind and direction: two more rows in the card leave the low window's figure no room */}
-          {ladderSteps > 1 && <LadderChoices />}
+          <LadderKindChoice />
           {fieldsOf(powderMoreFields)}
-          {fieldsOf(modelFields)}
-          <ResetButton panel={panel} />
+          {fieldsOf(modelFields.filter((k) => k !== 'startPressure'))}
         </MoreSection>
       </div>
     )
@@ -1660,7 +1736,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
             setGunWeight(value)
           }}
         />
-        <ResetButton panel={panel} />
       </MoreSection>
     </div>
   )
@@ -1718,7 +1793,7 @@ function BulletPicker() {
           b.origin === 'user'
             ? t('{name} (your design)', { name: b.name })
             : missingMark(
-                markedText(describeBullet(b as BulletSummary), b, listed),
+                sourceText(describeBullet(b as BulletSummary), b, listed),
                 bulletIncomplete(b),
                 t,
               )
@@ -1828,13 +1903,17 @@ const missingValueMark = (
   empty: boolean,
   t: Translator['t'],
 ) =>
-  record && bulletIncomplete(record) && empty
+  record?.nameOnly === true && empty
     ? t('Not in this record, which only names the bullet: type the value.')
     : undefined
 
 /** A chooser entry's name with the mark of a record that misses values. */
 const missingMark = (name: string, incomplete: boolean, t: Translator['t']) =>
   incomplete ? t('{name} (values missing)', { name }) : name
+
+/** A powder entry's name with the mark of a powder without a burn model. */
+const noBurnMark = (name: string, incomplete: boolean, t: Translator['t']) =>
+  incomplete ? t('{name} (no burn model)', { name }) : name
 
 /** True once the API answers that the catalogue holds no powder; false while it asks or cannot tell. */
 export function useNoCataloguePowders(): boolean {
@@ -1883,7 +1962,7 @@ function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames
         describe={(p) =>
           shotgunOnly(p)
             ? t('{name} (not a metallic-cartridge powder)', { name: productLabel(p, names) })
-            : missingMark(markedText(productLabel(p, names), p, listed), powderIncomplete(p), t)
+            : noBurnMark(sourceText(productLabel(p, names), p, listed), powderIncomplete(p), t)
         }
         arrange={(items) => completeFirst(items, powderIncomplete, completeOnly)}
         unavailable={shotgunOnly}
@@ -2014,10 +2093,11 @@ const cardDefaultKeys: Partial<Record<InputPanel, readonly string[]>> = {
   firearm: ['travel', 'barrel'],
 }
 
-/** Gives the changed values of one card, or of all four, their record's, default or seated values again. */
+/** Gives the changed values of one card, or of all four, their record's, default or seated values again; all four can be taken back. */
 function ResetButton({ panel }: { panel?: InputPanel }) {
-  const { changes, resetKeys, baseChanged, offSeating, seated } = useLoad()
-  const { t } = useTranslation()
+  const load = useLoad()
+  const { changes, resetKeys, baseChanged, offSeating, seated } = load
+  const { t, tn } = useTranslation()
   const panels = panel ? [panel] : (Object.keys(cardKeys) as InputPanel[])
   const changed = (k: string) =>
     changes[k] !== undefined ||
@@ -2027,15 +2107,51 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
     ...[...cardKeys[p], ...(cardDefaultKeys[p] ?? [])].filter(changed),
     ...(p === 'bullet' && baseChanged ? [baseTypeKey] : []),
   ])
+  const count = keys.length
+  if (panel && count === 0) return null
+  const resetCard = (e: MouseEvent<HTMLButtonElement>) => {
+    const card = e.currentTarget.closest('section')
+    resetKeys(keys)
+    // the button goes with the changes, so the focus stays in the card
+    const toggle = card?.querySelector<HTMLElement>('.more-toggle')
+    // a card without fields behind its More hides the toggle: its picker takes the focus
+    const target = toggle?.offsetParent
+      ? toggle
+      : card?.querySelector<HTMLElement>('.panel-head input')
+    target?.focus()
+  }
+  const resetAll = () => {
+    // the load as it was, opened again by Undo as a tab switch does
+    const before = {
+      data: load.fileData,
+      custom: load.customName,
+      outcome: load.outcome,
+      changed: load.changed,
+    }
+    resetKeys(keys)
+    offerUndo(
+      () => tn(count, 'Reset {count} change.', 'Reset {count} changes.'),
+      () => {
+        load.onOpenFile(before.data, before.custom)
+        load.restoreResult(before.outcome, before.changed)
+      },
+      loadUndo,
+    )
+  }
+  const label = panel
+    ? t('Reset ({count})', { count })
+    : t('Reset all changes ({count})', { count })
   return (
     <Button
-      className={panel && 'wide'}
-      size={panel ? controlSize.row.button : 'compact-xs'}
+      className={panel ? 'card-reset' : undefined}
+      size="compact-xs"
       variant="default"
-      disabled={keys.length === 0}
-      onClick={() => resetKeys(keys)}
+      disabled={count === 0}
+      // a card's reset names its card, as its More does
+      aria-label={panel ? `${label}, ${t(panelTitles[panel])}` : undefined}
+      onClick={panel ? resetCard : resetAll}
     >
-      {panel ? t('Reset card') : t('Reset all')}
+      {label}
     </Button>
   )
 }

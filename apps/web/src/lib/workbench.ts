@@ -76,11 +76,12 @@ export function solidFillWarning(
   }
 }
 
-/** Minus as U+2212; up and down start at the main charge, around is lowest first. */
-export function stepLabel(i: number, steps: number, direction: LadderDirection) {
-  const k = direction === 'around' ? i - (steps - 1) / 2 : direction === 'down' ? -i : i
-  return k === 0 ? '0' : `${k > 0 ? '+' : '−'}${Math.abs(k)}`
-}
+/** Steps count 1 to n in ladder order: up and down start at the charge as entered, around is lowest first. */
+export const stepLabel = (i: number) => String(i + 1)
+
+/** The index of the step that runs the load as entered: the first up or down, the middle one around. */
+export const mainStep = (steps: number, direction: LadderDirection) =>
+  direction === 'around' ? (steps - 1) / 2 : 0
 
 /** `widths` and `room` in px; the rest go into More; a row not yet measured (0) keeps them all. */
 export function resultTabsFit(widths: number[], room: number) {

@@ -137,6 +137,10 @@ test('a 10-shot string entered offline survives reloads and is on the Measuremen
     '9',
   )
 
+  // a temperature can be below 0: the iOS decimal keypad has no minus key
+  await expect(page.getByLabel(/^Air temperature/)).not.toHaveAttribute('inputmode', 'decimal')
+  await expect(page.getByLabel(/^Air pressure/)).toHaveAttribute('inputmode', 'decimal')
+
   // conditions and a note are kept with the string
   await page.getByLabel(/^Air temperature/).fill('11.5')
   await page.getByRole('textbox', { name: 'Note', exact: true }).fill('light rain')

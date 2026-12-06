@@ -31,11 +31,27 @@ function useFieldName() {
   }
 }
 
-/** One note of the open list: its sentence, the way to the input it concerns, and its reason on demand. */
-function NoteEntry({ note }: { note: ResultNote }) {
+/** The way to the input a note concerns, named as its card labels it. */
+function FieldButton({ field }: { field: WarningField }) {
   const { focusField } = useResult()
   const { t } = useTranslation()
   const fieldName = useFieldName()
+  return (
+    <Button
+      variant="default"
+      size={controlSize.row.button}
+      // starts with the visible text (WCAG 2.5.3)
+      aria-label={t('{field}: go to the field', { field: fieldName(field) })}
+      onClick={() => focusField(field)}
+    >
+      {fieldName(field)}
+    </Button>
+  )
+}
+
+/** One note of the open list: its sentence, the way to the input it concerns, and its reason on demand. */
+function NoteEntry({ note }: { note: ResultNote }) {
+  const { t } = useTranslation()
   const [reason, setReason] = useState(false)
   const id = useId()
   const { word, Icon } = noteLooks[note.kind]
@@ -48,17 +64,7 @@ function NoteEntry({ note }: { note: ResultNote }) {
       </span>
       {(field || note.text) && (
         <span className="result-note-actions">
-          {field && (
-            <Button
-              variant="default"
-              size={controlSize.row.button}
-              // starts with the visible text (WCAG 2.5.3)
-              aria-label={t('{field}: go to the field', { field: fieldName(field) })}
-              onClick={() => focusField(field)}
-            >
-              {fieldName(field)}
-            </Button>
-          )}
+          {field && <FieldButton field={field} />}
           {note.text && (
             <ActionIcon
               variant="default"
@@ -83,13 +89,47 @@ function NoteEntry({ note }: { note: ResultNote }) {
   )
 }
 
-/** One line of fixed height with the count of each kind, so a step, an input or a unit change moves nothing below; Show opens every note in the page flow under it. */
+/** The line's text: the first warning's sentence, said when a run brings it, else the counts. */
+function LineText({
+  notes,
+  counts,
+  announce,
+}: {
+  notes: ResultNote[]
+  counts: string[]
+  announce: boolean
+}) {
+  const { t, tn } = useTranslation()
+  const first = notes[0]
+  // a warning is said by its visible line
+  if (first?.kind === 'warning')
+    return (
+      <span className="result-notes-counts" role={announce ? 'status' : undefined}>
+        <span className="message-label">{t('Warning')}:</span> {first.line}
+      </span>
+    )
+  return (
+    <>
+      {/* the count and the most important entry, announced when a run brings a new one */}
+      <p className="visually-hidden" role={announce ? 'status' : undefined}>
+        {first &&
+          `${tn(notes.length, '{count} result note', '{count} result notes')}: ${t(noteLooks[first.kind].word)}: ${first.line}`}
+      </p>
+      <span className="result-notes-counts">
+        {first ? counts.join(', ') : t('No notes for this result.')}
+      </span>
+    </>
+  )
+}
+
+/** One line with the first warning's sentence, else the count of each kind at a fixed height, so a step, an input or a unit change moves nothing below; Show opens every note in the page flow under it. */
 export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
   const { resultNotes: notes = [] } = useResult()
   const { t, tn } = useTranslation()
   const [open, setOpen] = useState(false)
   const id = useId()
   const first = notes[0]
+  const warning = first?.kind === 'warning' ? first : undefined
   const [warnings, messages, plain] = noteKinds.map(
     (kind) => notes.filter((n) => n.kind === kind).length,
   )
@@ -110,15 +150,9 @@ export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
         data-messages={messages}
         data-notes={plain}
       >
-        {/* the count and the most important entry, announced when a run brings a new warning */}
-        <p className="visually-hidden" role={ok.announce ? 'status' : undefined}>
-          {first &&
-            `${tn(notes.length, '{count} result note', '{count} result notes')}: ${t(noteLooks[first.kind].word)}: ${first.line}`}
-        </p>
         <Icon size={16} aria-hidden="true" />
-        <span className="result-notes-counts">
-          {first ? counts.join(', ') : t('No notes for this result.')}
-        </span>
+        <LineText notes={notes} counts={counts} announce={ok.announce} />
+        {warning?.field && <FieldButton field={warning.field} />}
         {first ? (
           <Button
             variant="default"
@@ -127,7 +161,11 @@ export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
             aria-controls={id}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? t('Hide') : t('Show')}
+            {open
+              ? t('Hide')
+              : warning
+                ? t('Show all ({count})', { count: notes.length })
+                : t('Show')}
           </Button>
         ) : (
           // without a note there is no list for the guide to end: the link stands in the line

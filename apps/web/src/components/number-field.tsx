@@ -301,7 +301,7 @@ function FieldEnd({
   )
 }
 
-/** A twist ("1:8" or "8") is text; under a decimal point a field taking negatives is a native number input (the iOS minus key), under a comma every field is text read by `parseNumber`, as number inputs take the point only from a key press. */
+/** A twist ("1:8" or "8") is text; a field taking negatives is text with the full keyboard (the iOS decimal keypad has no minus key, and a native number input writes the browser's decimal mark, not the language's); under a comma every field is text read by `parseNumber`, as number inputs take the point only from a key press. */
 function FieldInput({
   common,
   quantity,
@@ -343,11 +343,8 @@ function FieldInput({
       <TextInput
         {...common}
         ref={keepFocus}
-        {...(quantity !== 'twist' &&
-          (comma
-            ? // the decimal keypad of a phone has no minus key: a signed field keeps the full keyboard
-              !signed && { inputMode: 'decimal' as const }
-            : { type: 'number', step: 'any' }))}
+        // the decimal keypad of a phone has no minus key: a signed field keeps the full keyboard
+        {...(quantity !== 'twist' && !signed && { inputMode: 'decimal' as const })}
         value={text}
         onChange={(e) => onText(e.currentTarget.value, true)}
       />
@@ -382,7 +379,7 @@ function FieldInput({
 
 const noValue: FieldValue = { text: '', si: undefined }
 
-/** The unit is part of the label for screen readers; a field taking negatives stays a native number input, as `NumberInput` defaults to `inputMode="decimal"` and the iOS decimal keypad has no minus key. */
+/** The unit is part of the label for screen readers; a field taking negatives is a text input, as `NumberInput` defaults to `inputMode="decimal"` and the iOS decimal keypad has no minus key. */
 export function NumberField({
   spec,
   system,
@@ -401,6 +398,8 @@ export function NumberField({
   muted,
   unit = 'switch',
   beside,
+  disabled,
+  defaulted,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -432,6 +431,10 @@ export function NumberField({
   unit?: 'switch' | 'text' | 'none' | undefined
   /** A control in the field's row before the input, as a choice the value depends on. */
   beside?: ReactNode
+  /** Shown but not used now, as the step size of a ladder of one step. */
+  disabled?: boolean | undefined
+  /** The value is a default nobody typed: the input carries `data-defaulted`. */
+  defaulted?: true | undefined
 }) {
   const value = given ?? noValue
   // the language shown: the field writes its decimal mark and reads text in it
@@ -471,6 +474,7 @@ export function NumberField({
     // the dense workbench grid hides the description: the label shows it on hover
     labelProps: { title: [helpText, markText].filter(Boolean).join(' ') || undefined },
     required: spec.required,
+    disabled: disabled === true,
     placeholder: typeof placeholder === 'function' ? placeholder(shown) : placeholder,
     withAsterisk: false,
     error: refused ? ambiguousMessage(refused, i18n) : at(error),
@@ -489,6 +493,7 @@ export function NumberField({
     max: spec.max,
     // a note of the result finds the input it concerns by this
     'data-field': spec.key,
+    'data-defaulted': defaulted,
     ...startProps(hint),
     ...endProps({
       marker,

@@ -5,8 +5,13 @@ import englishMessages from '../locales/en/lib/complete-records.json' with { typ
 
 loadEnglish(englishMessages)
 
-/** A bullet record or list item that only names the bullet. */
-export const bulletIncomplete = (b: { nameOnly?: true | undefined }) => b.nameOnly === true
+/** A bullet record or list item that only names the bullet and lacks its diameter, mass or length; a data set's bullet has no product number, so it is name-only though it holds them. */
+export const bulletIncomplete = (b: {
+  nameOnly?: true | undefined
+  diameter?: unknown
+  mass?: unknown
+  length?: unknown
+}) => b.nameOnly === true && (b.diameter == null || b.mass == null || b.length == null)
 
 /** A powder list item without the burn values of an interior model. */
 export const powderIncomplete = (p: { interior?: unknown }) => p.interior === undefined

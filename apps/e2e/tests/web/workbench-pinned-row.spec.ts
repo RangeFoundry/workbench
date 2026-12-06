@@ -41,7 +41,7 @@ for (const [width, height] of [
   [1366, 657],
   [390, 844],
 ] as const)
-  test(`at ${width} x ${height} the cartridge search leads the picks and the Cartridge card holds primer and its lot, then brass, capacity and the case lot in its last row, in keyboard, visual and reading order`, async ({
+  test(`at ${width} x ${height} the cartridge search leads the Cartridge card, which holds primer and its lot, then brass, capacity and the case lot in its last row, in keyboard, visual and reading order`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })

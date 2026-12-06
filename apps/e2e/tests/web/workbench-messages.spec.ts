@@ -196,10 +196,10 @@ test('the notice line and the notes keep their box through a result with warning
   const idle = await seen()
   // 2.4 g: a result without warnings; 2.8 g: a result over its limit with a warning; 60 g: the model refuses the load, an error in the line and in the results
   for (const [grams, outcome] of [
-    ['2.4', /^Simulation done\. Step 0, 2\.40 g/],
-    ['2.8', /^Simulation done\. Step 0, 2\.80 g/],
+    ['2.4', /^Simulation done\. Step 1, 2\.40 g/],
+    ['2.8', /^Simulation done\. Step 1, 2\.80 g/],
     ['60', /^The model refused the load\./],
-    ['2.4', /^Simulation done\. Step 0, 2\.40 g/],
+    ['2.4', /^Simulation done\. Step 1, 2\.40 g/],
   ] as const) {
     await charge.fill(grams)
     await charge.press('Control+Enter')

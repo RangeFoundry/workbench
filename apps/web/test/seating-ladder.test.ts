@@ -69,10 +69,14 @@ describe('temperatureLadder', () => {
     })
   })
 
-  it('stops at a step that reaches 0 K or less and names the temperature', () => {
-    expect(worded(temperatureLadder(20, 10, 3, 'down', show))).toEqual({
-      error: 'The ladder reaches 0 K; a temperature must be above 0 K.',
-    })
+  it('stops at a step outside the powder temperatures of -40 to 70 °C and names it', () => {
+    // 21 °C up by 10 K for 21 steps reaches 221 °C
+    const high = worded(temperatureLadder(294.15, 10, 21, 'up', show))
+    expect('error' in high && high.error).toContain('494.15 K')
+    const low = worded(temperatureLadder(243.15, 10, 3, 'down', show))
+    expect('error' in low && low.error).toContain('223.15 K')
+    // -40 to 70 °C exactly
+    expect(worded(temperatureLadder(233.15, 10, 12, 'up', show))).toHaveProperty('steps')
   })
 })
 

@@ -1156,6 +1156,29 @@ td.nowrap {
   }
 }
 
+/* lower than 32em (400 % zoom) the page scrolls and the Run bar is one sticky line, which a focused field scrolls above (WCAG 2.4.11) */
+@media screen and (width < 48em) and (height < 32em) {
+  html:has(.workspace-bar) {
+    scroll-padding-bottom: 3rem;
+  }
+
+  .workbench > .workspace-bar {
+    min-height: 0;
+    padding-block: var(--space-2xs);
+  }
+
+  .workbench .bar-state {
+    flex-direction: row;
+    gap: var(--space-xs);
+    align-items: baseline;
+  }
+
+  .workbench .bar-run-phone {
+    width: auto;
+    height: 2.25rem;
+  }
+}
+
 @media (width >= 48em) {
   .workspace-tablist,
   .workspace-bar {
@@ -3562,12 +3585,15 @@ main .library-head.page-panel-head > .page-panel-title {
   white-space: nowrap;
 }
 
+/* the load wraps to a second line before it is cut, so the powder's name stays whole */
 .run-line > .load-identity {
+  display: -webkit-box;
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .burn-rate p {
@@ -3687,6 +3713,17 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .result-notes > .result-notes-counts {
   color: var(--ink);
+}
+
+/* the first warning is read in full: its line wraps and grows, the counts' line keeps its height */
+.result-notes[data-kind="warning"] {
+  height: auto;
+  min-height: 1.875rem;
+  white-space: normal;
+}
+
+.result-notes[data-kind="warning"] > .result-notes-counts {
+  overflow: visible;
 }
 
 .flag > svg {
@@ -4629,48 +4666,27 @@ main .library-head.page-panel-head > .page-panel-title {
   background: transparent;
 }
 
-.workbench .pick[data-chosen] .mantine-Input-input::placeholder,
+.workbench .panel-head[data-chosen] .mantine-Input-input::placeholder,
 .search[data-picked] .mantine-Input-input::placeholder {
   color: var(--ink);
   opacity: 1;
 }
 
-/* the chosen record's name beside the card's title, cut with an ellipsis: its pick shows it whole */
-.workbench .panel-head > .panel-record {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--mantine-font-size-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* a note under a card's picker (no catalogue powders) takes a line of its own */
+.workbench .panel-head > .mantine-Text-root {
+  flex-basis: 100%;
+  order: 2;
+  font-weight: 400;
 }
 
-/* the picks above the cards: one per row, each a label and its search field */
-.workbench .picks {
+/* the defaults in use above the cards */
+.workbench .load-defaults {
   grid-template-columns: minmax(0, 1fr);
   margin-bottom: var(--space-2xs);
 }
 
-/* a pick's search field takes the row, not a value's box */
-.workbench .workspace-inputs .picks .pick .mantine-Input-input {
-  width: 100%;
-  padding-inline: var(--input-padding-inline-start) var(--input-padding-inline-end);
-  text-align: left;
-}
-
-.workbench .pick {
-  display: grid;
-  grid-template-columns: var(--value-col, 5.5rem) minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--row-gap, var(--space-xs));
-}
-
-.workbench .picks .search-status:empty {
-  display: none;
-}
-
 /* the defaults in use keep a box of two lines with the buttons in a column at its end, so a changed count moves no row */
-.workbench .workspace-inputs .picks > .defaults-line {
+.workbench .workspace-inputs .load-defaults > .defaults-line {
   position: relative;
   box-sizing: content-box;
   height: 3rem;
@@ -4682,17 +4698,17 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 /* data-tall: a first name longer than the box grows it, so no name is cut */
-.workbench .workspace-inputs .picks > .defaults-line:is([data-all], [data-tall]) {
+.workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
   height: auto;
   min-height: 3rem;
 }
 
 /* the names keep their room unseen while the cartridge's defaults arrive, so the line's text stays in place */
-.workbench .picks > .defaults-line[data-arriving] > .default {
+.workbench .load-defaults > .defaults-line[data-arriving] > .default {
   visibility: hidden;
 }
 
-.workbench .picks > .defaults-settings {
+.workbench .load-defaults > .defaults-settings {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -4701,8 +4717,8 @@ main .library-head.page-panel-head > .page-panel-title {
   line-height: 1.5rem;
 }
 
-/* a default's name reads as a link in the line, 24 px high (WCAG 2.5.8) and no higher than its lines */
-.workbench .picks > :is(.defaults-line, .defaults-settings) button:not([class]) {
+/* a default's name reads as a link in the line, underlined as color alone does not tell it (WCAG 1.4.1), 24 px high (WCAG 2.5.8) and no higher than its lines */
+.workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class]) {
   min-height: 1.5rem;
   padding: 0;
   vertical-align: top;
@@ -4710,11 +4726,13 @@ main .library-head.page-panel-head > .page-panel-title {
   background: none;
   color: var(--link);
   font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
   cursor: pointer;
 }
 
 /* no side padding: "2 weitere" fits the column with the text spacing of WCAG 1.4.12 */
-.workbench .picks > .defaults-line > .mantine-Button-root {
+.workbench .load-defaults > .defaults-line > .mantine-Button-root {
   position: absolute;
   padding-inline: 0;
   inset-block-start: 0;
@@ -4723,28 +4741,47 @@ main .library-head.page-panel-head > .page-panel-title {
   height: 1.5rem;
 }
 
-.workbench .picks > .defaults-line > [aria-expanded] {
+.workbench .load-defaults > .defaults-line > [aria-expanded] {
   inset-block-start: 1.5rem;
 }
 
-/* Reset all ends the row under the line's buttons: a third button in the line would take a name's room */
-.workbench .picks > .defaults-settings > .mantine-Button-root {
-  height: 1.5rem;
-  margin-inline-start: auto;
+/* Reset all changes on a row of its own, so it reads as no Settings reset */
+.workbench .load-defaults > .load-reset {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
 }
 
-/* a desktop window lower than 45em gives the line one row, the buttons side by side, so a card's open More fits under the picks */
+/* a card's counted reset ends the row of its More, so it moves no field as it comes and goes */
+.workbench .more-row {
+  display: flex;
+}
+
+.workbench .more-row > .more-toggle {
+  flex: 1 1 auto;
+}
+
+.workbench .more-row > .card-reset {
+  flex: none;
+  height: auto;
+}
+
+.workbench .more-row:empty {
+  display: none;
+}
+
+/* a desktop window lower than 45em gives the line one row, the buttons side by side, so a card's open More fits under it */
 @media screen and (width >= 75em) and (height < 45em) {
-  .workbench .workspace-inputs .picks > .defaults-line {
+  .workbench .workspace-inputs .load-defaults > .defaults-line {
     height: 1.5rem;
     padding-inline-end: calc(2 * var(--value-col, 5.5rem) + 3 * var(--space-xs));
   }
 
-  .workbench .workspace-inputs .picks > .defaults-line:is([data-all], [data-tall]) {
+  .workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
     min-height: 1.5rem;
   }
 
-  .workbench .picks > .defaults-line > [aria-expanded] {
+  .workbench .load-defaults > .defaults-line > [aria-expanded] {
     inset-block-start: 0;
     inset-inline-end: calc(var(--value-col, 5.5rem) + 2 * var(--space-xs));
   }
@@ -4763,6 +4800,7 @@ main .library-head.page-panel-head > .page-panel-title {
         )
     )
   )
+  > .more-row
   > .more-toggle {
   display: none;
 }
@@ -4799,17 +4837,20 @@ main .library-head.page-panel-head > .page-panel-title {
   line-height: var(--field-height, 1.5rem);
 }
 
-/* from 75em two picks per row, so the cards and the figure keep the window's height */
-@media screen and (width >= 75em) {
-  .workbench .picks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex: none;
-  }
+/* the focus ring inside the segment: the control's box clips one drawn outside (WCAG 2.4.7) */
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root
+  > .mantine-SegmentedControl-root
+  .mantine-SegmentedControl-input:focus-visible
+  + .mantine-SegmentedControl-label {
+  outline-offset: -2px;
 }
 
 /* as wide as two cards where the cards have a fixed width */
 @media screen and (width >= 100em) {
-  .workbench .picks {
+  .workbench .load-defaults {
     max-width: calc(56rem + var(--space-md));
   }
 }
@@ -4818,6 +4859,18 @@ main .library-head.page-panel-head > .page-panel-title {
 .workbench .seating-slot,
 .workbench .seating-slot :is(.seating-controls, .seating-values) {
   display: contents;
+}
+
+/* the ladder's charges or when its step size applies, under the ladder row */
+.workbench .ladder-preview {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* Charge for a target, under the charge it finds */
+.workbench .find-charge {
+  justify-self: start;
 }
 
 /* a record's value in its card: read only, so no field box */
@@ -5466,7 +5519,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 /* the card of the next open step before the first result (checklist) */
-.workbench :is(.panel, .picks)[data-next] {
+.workbench .panel[data-next] {
   border-color: var(--link);
   box-shadow: 0 0 0 1px var(--link);
 }
@@ -6126,9 +6179,10 @@ main .library-head.page-panel-head > .page-panel-title {
     border-color: var(--line);
   }
 
+  /* 2 px as the buttons' ring (WCAG 2.4.7) */
   .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:focus {
     border-color: var(--accent);
-    outline: 1px solid var(--accent);
+    outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
 
@@ -6804,10 +6858,15 @@ main .library-head.page-panel-head > .page-panel-title {
   align-items: center;
   height: 1.625rem;
   padding: 0 var(--space-sm);
-  background: var(--caution-bg);
-  color: var(--caution-fg);
+  border: 1px solid var(--warn-border);
+  color: var(--ink);
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* amber outline and icon, ink text: the amber fill is kept for a run's warnings */
+.workbench .run-line > .notice-text > svg {
+  color: var(--warn-text);
 }
 
 @media print {
@@ -8707,6 +8766,11 @@ main .field-table tr.field-group > th {
   /* the pressure range breaks at its spaces */
   .sheet-steps .num:not(.range) {
     white-space: nowrap;
+  }
+
+  /* the entered step's charge breaks before its words (German "wie eingegeben") */
+  .sheet-steps .num.entered {
+    white-space: normal;
   }
 
   .sheet-steps .wide-blank {
@@ -11273,16 +11337,19 @@ main .page-bar h1 {
   flex: none;
 }
 
-/* the Safety buttons of the bars: light yellow with the caution text color, the contrast of
-   the caution notes in both themes */
+/* the Safety buttons of the bars: amber outline and icon, ink text, the same as the simulation notice; the amber fill is kept for a run's warnings */
 .safety-light {
-  border: 1px solid color-mix(in srgb, var(--caution-fg) 35%, transparent);
-  background: var(--caution-bg);
-  color: var(--caution-fg);
+  border: 1px solid var(--warn-border);
+  background: transparent;
+  color: var(--ink);
+}
+
+.safety-light svg {
+  color: var(--warn-text);
 }
 
 .safety-light:hover {
-  background: color-mix(in srgb, var(--caution-bg), var(--caution-fg) 12%);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 /* below 75em the bar is the first row of the page, so a title with the 1.4.12 text spacing or a
@@ -13650,4 +13717,17 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
 .tour-popover .driver-popover-arrow {
   border-color: var(--page);
+}
+
+/* a card head puts its picker on a line of its own once a long title (German "Treibladungspulver und Treibladung") leaves it less than 8rem */
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench .panel-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 2rem;
+  }
+
+  .workbench .panel-head > :is(.search, .mantine-Select-root) {
+    flex: 1 1 8rem;
+  }
 }

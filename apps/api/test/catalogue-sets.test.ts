@@ -187,6 +187,7 @@ describe('the static output of data sets', () => {
           title: 'Test project database',
           label: 'TST',
           idPrefix: 'tst',
+          license: 'CC-BY-SA-4.0',
           excluded: ['tst-example-a-withdrawn'],
         },
       ],

@@ -31,6 +31,9 @@ export function RecordPage({
   provenance,
   kind,
   sourceFacts,
+  mark,
+  credit,
+  warnings = [],
 }: {
   title: string
   /** The title on a phone, where the bar has room for the name alone (`PageBar`). */
@@ -65,6 +68,12 @@ export function RecordPage({
   kind?: string | undefined
   /** Over the sources table: facts of the record's standard (the cartridge record's table, date, country and method). */
   sourceFacts?: ReactNode
+  /** The record's source mark (`SourceMark`), first beside the title. */
+  mark?: ReactNode
+  /** A line under the bar that credits the record's data set (`SetCredit`). */
+  credit?: ReactNode
+  /** Plausibility warnings of a data set's record (`checkBullet`, `checkPowder`), in English as the check writes them. */
+  warnings?: readonly string[]
 }) {
   const { i18n } = useLingui()
   const facts = badges.map((b) => sayLingui(i18n, b))
@@ -74,13 +83,16 @@ export function RecordPage({
         title={title}
         short={short}
         after={
-          badgeNodes ??
-          facts.map((b, i) => (
-            // oxlint-disable-next-line react/no-array-index-key -- two facts can read the same
-            <MutedBadge key={i} className="record-badge">
-              {b}
-            </MutedBadge>
-          ))
+          <>
+            {mark}
+            {badgeNodes ??
+              facts.map((b, i) => (
+                // oxlint-disable-next-line react/no-array-index-key -- two facts can read the same
+                <MutedBadge key={i} className="record-badge">
+                  {b}
+                </MutedBadge>
+              ))}
+          </>
         }
         actions={
           <RecordActions
@@ -102,11 +114,32 @@ export function RecordPage({
           ))}
         </p>
       )}
+      {credit}
       {strip}
       <div className="record-grid">
         {figure && <div className="record-figure">{figure}</div>}
         <div className="record-values">{values}</div>
         {side && <div className="record-side">{side}</div>}
+        {warnings.length > 0 && (
+          <Panel
+            id="record-warnings"
+            title={i18n._({ id: 'recordPage.warnings', message: 'Plausibility warnings' })}
+            className="record-warnings"
+          >
+            <p>
+              {i18n._({
+                id: 'recordPage.warningsLead',
+                message:
+                  'Values of the source that look implausible, kept as the source gives them:',
+              })}
+            </p>
+            <ul>
+              {warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </Panel>
+        )}
         {provenance && (
           <Panel
             id="record-sources"

@@ -68,7 +68,7 @@ const record = (over: Partial<Bullet>): Bullet =>
     name: 'Name',
     diameter: { value: 7.823 },
     mass: { value: 10.886 },
-    provenance: { kind: 'published' },
+    provenance: { kind: 'published', sources: [] },
     ...over,
   }) as Bullet
 

@@ -31,6 +31,9 @@ msgstr "{kind} shotCount must be a whole number of at least 1"
 msgid "refusal.entryStandardDeviationNotPositive"
 msgstr "{kind} standardDeviation must be positive"
 
+msgid "coreMessage.plausibility.ballisticCoefficient"
+msgstr "{model} BC {value} is outside {low} to {high}"
+
 msgid "coreMessage.warning.rangeIncomplete"
 msgstr "{n} of {m} range cases could not be computed ({list}); the range covers only the computed cases, and the true range can be wider."
 
@@ -202,6 +205,9 @@ msgstr "bracketFailed"
 msgid "coreMessage.label.bulkDensity"
 msgstr "Bulk density"
 
+msgid "coreMessage.plausibility.bulkDensity"
+msgstr "bulk density {value} g/cm3 is outside 0 to {max} g/cm3"
+
 msgid "refusal.bulkDensityNotPositive"
 msgstr "bulk density must be above 0"
 
@@ -301,6 +307,9 @@ msgstr "count must be a positive integer"
 msgid "refusal.coverage"
 msgstr "coverage must lie in (0, 1)"
 
+msgid "coreMessage.plausibility.covolume"
+msgstr "covolume {value} m3/kg is not positive"
+
 msgid "coreMessage.method.crusher"
 msgstr "crusher"
 
@@ -312,6 +321,9 @@ msgstr "degrees of freedom must be positive"
 
 msgid "coreMessage.label.diameter"
 msgstr "Diameter"
+
+msgid "coreMessage.plausibility.diameter"
+msgstr "diameter {value} mm is outside 4 to 20 mm"
 
 msgid "refusal.diameterNotPositive"
 msgstr "diameter must be positive"
@@ -394,8 +406,17 @@ msgstr "Firearm mass must be positive."
 msgid "coreMessage.code.fitFailed"
 msgstr "fit-failed"
 
+msgid "coreMessage.plausibility.flameTemperature"
+msgstr "flame temperature {min} to {max} K is outside {low} to {high} K"
+
 msgid "refusal.formSlopeStartNotPositive"
 msgstr "formSlope needs a start value above 0"
+
+msgid "coreMessage.plausibility.g7g1Ratio"
+msgstr "G7 {g7} is {ratio} times G1 {g1}, outside 0.35 to 0.65"
+
+msgid "coreMessage.plausibility.gamma"
+msgstr "gamma {value} is not above 1"
 
 msgid "refusal.gasVelocityFactorNegative"
 msgstr "Gas velocity factor must not be negative."
@@ -432,6 +453,9 @@ msgstr "humidity {humidity} outside 0..1"
 
 msgid "coreMessage.code.illConditioned"
 msgstr "ill-conditioned"
+
+msgid "coreMessage.plausibility.impetus"
+msgstr "impetus {value} J/kg is more than 0.5 % off R0 T / M = {ideal} J/kg"
 
 msgid "coreMessage.code.imprecise"
 msgstr "imprecise"
@@ -538,6 +562,9 @@ msgstr "latitude"
 msgid "coreMessage.label.length"
 msgstr "Length"
 
+msgid "coreMessage.plausibility.lengthRatio"
+msgstr "length {value} mm is {ratio} diameters"
+
 msgid "refusal.outlineLengthsNotPositive"
 msgstr "length and noseLength must be positive"
 
@@ -550,6 +577,9 @@ msgstr "level must lie in (0, 1)"
 msgid "coreMessage.advisory.limitExceeded"
 msgstr "limit exceeded"
 
+msgid "coreMessage.plausibility.loadingDensity"
+msgstr "loading density {value} g/cm3 is outside 0 to {max} g/cm3"
+
 msgid "refusal.lookAngleOutsideRange"
 msgstr "look angle outside -pi/2..pi/2"
 
@@ -561,6 +591,9 @@ msgstr "Maker"
 
 msgid "coreMessage.label.mass"
 msgstr "Mass"
+
+msgid "coreMessage.plausibility.mass"
+msgstr "mass {value} g is outside 1 to 70 g"
 
 msgid "refusal.massNotPositive"
 msgstr "mass must be positive"
@@ -615,6 +648,9 @@ msgstr "missingValues"
 
 msgid "refusal.modelUnknown"
 msgstr "model {model}"
+
+msgid "coreMessage.plausibility.molarMass"
+msgstr "molar mass {value} kg/kmol is not above {min} kg/kmol (H)"
 
 msgid "refusal.inertiaNotPositive"
 msgstr "moments of inertia must be positive"
@@ -1146,6 +1182,9 @@ msgstr "truing: {reason} ({detail})"
 
 msgid "coreMessage.zodType.tuple"
 msgstr "tuple"
+
+msgid "coreMessage.plausibility.twist"
+msgstr "twist {value} mm per turn is outside {min} to {max} mm"
 
 msgid "refusal.twistNotPositive"
 msgstr "twist must be positive"

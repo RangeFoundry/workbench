@@ -140,11 +140,13 @@ import { changedFromRecord, recordValuesOf, resetsToDefault } from '../lib/recor
 import { pmaxBar, type SpecKey, specValueKeys, typedSpec } from '../lib/record-specs.ts'
 import {
   type LadderDirection,
+  maxLadderSteps,
   type RunnableLadderKind,
   runKindOf,
   type SeatingLengths,
   type SeatingStep,
   seatingLadder,
+  stepsError,
   temperatureLadder,
   temperatureLadderBlockReason,
 } from '../lib/seating-ladder.ts'
@@ -213,7 +215,6 @@ import {
   emptyStep,
   firearmMassSpec,
   ladderSpec,
-  maxLadderSteps,
   requiredModelKeys,
   type SeatingSlotName,
   seatingSlotNames,
@@ -2364,6 +2365,7 @@ export function useWorkbenchState() {
     setOpenedUnmarked(false)
     setSearchKey((k) => k + 1)
     setLadderSteps(1)
+    setStepsDraft(undefined)
     setLadder({ ladderStep: emptyStep })
     setLadderKind('charge')
     setSeatStep({ seatStep: emptyStep })
@@ -2624,12 +2626,15 @@ export function useWorkbenchState() {
       )
 
   const noCartridge = noneChosen(cartridge, cartridgeDesign)
-  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec, else a powder without burn values (not for a Powders tab row, `as`). */
+  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec or field value, else a powder without burn values (not for a Powders tab row, `as`). */
   const refusal = (as: { powder: Powder } | undefined): LinguiSay | undefined =>
     (noCartridge ? (t: Translator['t']) => t('Choose the cartridge.') : undefined) ??
     cartridgeRefusal(cartridgeNeededFor(as?.powder ?? chosenPowder)) ??
     (lengthNeeded ? (t: Translator['t']) => t(lengthNeededMessage) : undefined) ??
     specError() ??
+    // the charge target and the Powders tab send no step count: only the barrel blocks them
+    (seatedNow.current.barrelInvalid ? blockedInput()?.say : undefined) ??
+    fieldRefusal(as) ??
     (as || !burnless ? undefined : burnlessText(burnless))
   /** Taken once, not from this render: a run pressed after a seated volume was written and before it was drawn sends it (#870) and its seating (#938, #970); the Powders tab's rows (`as`) read their batch's start render, so a batch simulates one load. */
   const runValues = (as: unknown): RunValues =>
@@ -2676,14 +2681,20 @@ export function useWorkbenchState() {
       setLadderError(ladderInvalid?.(t, i18n))
       // the seating ladder's reasons are about the seating, not about one field: the status line names them too
       if (ladderInvalid && ladderKind !== 'charge') setStatus({ say: ladderInvalid })
-      invalid = hasErrors || ladderInvalid !== undefined || refused !== undefined
+      invalid = hasErrors || ladderInvalid !== undefined || refused !== undefined || inputsBlocked()
       // on phones the field sits in the Load tab, which is hidden while Results is open
       if (invalid) workspace.current?.showInputs()
     })
     if (invalid) {
       revealInvalid()
+      // a field left unblurred (Enter, Ctrl+Enter) shows no error yet: the status line names it
+      const blocked = blockedInput()
+      if (blocked) setStatus({ say: blocked.say })
       const focus = () =>
-        inputs.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+        (
+          inputs.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+          (blocked && inputs.current?.querySelector<HTMLElement>(blocked.field))
+        )?.focus()
       focus()
       // a panel opening with motion stays display:none until Mantine's collapse starts in a frame callback, which it has two frames later in any queue order
       requestAnimationFrame(() => requestAnimationFrame(focus))
@@ -2691,6 +2702,30 @@ export function useWorkbenchState() {
     }
     void send()
     return true
+  }
+
+  /** A value its field refuses that the form does not hold, the barrel length or a typed count of ladder steps, with the field and why: a run would take the last valid one. */
+  function blockedInput(): { field: string; say: LinguiSay } | undefined {
+    if (seatedNow.current.barrelInvalid)
+      return {
+        field: 'input[data-field="barrel"]',
+        say: (t) => t('Enter a barrel length above 0.'),
+      }
+    const steps =
+      stepsDraft === undefined ? undefined : stepsError(stepsDraft, direction === 'around')
+    return steps && { field: '.ladder-steps input', say: steps }
+  }
+  const inputsBlocked = () => blockedInput() !== undefined
+
+  /** The first load field with a value its rule refuses, in the values a run of `as` sends (a Powders tab batch's start render). */
+  function fieldRefusal(as: unknown): LinguiSay | undefined {
+    const values = runValues(as).fields
+    const refused = interiorFields.find(
+      (f) =>
+        values[f.key]?.text.trim() &&
+        fieldError(f, values[f.key], system, linguiOf('en')) !== undefined,
+    )
+    return refused && ((_, i18n) => fieldError(refused, values[refused.key], system, i18n) ?? '')
   }
 
   /** The message of a typed Pmax, L3 or bulk density its field refuses: a run would read the record's instead. */
@@ -3046,7 +3081,8 @@ export function useWorkbenchState() {
       !form.isValid() ||
       (gunWeight !== undefined &&
         fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
-      stepError() !== undefined
+      stepError() !== undefined ||
+      inputsBlocked()
     if (!changed || loading) return
     if (cartridgeNeeded === 'cartridge') {
       setStatus({ say: (t) => t(cipRecordNeededMessage) })
@@ -3163,6 +3199,7 @@ export function useWorkbenchState() {
   /** The ladder a link carries: its step count, kind, step size and direction. */
   function applyLadder(l: NonNullable<ReturnType<typeof queryLadder>>) {
     setLadderSteps(l.steps)
+    setStepsDraft(undefined)
     setLadderKind(l.kind)
     if (l.kind === 'seating') setSeatStep({ seatStep: l.ladderStep })
     else if (l.kind === 'temperature') setTempStep({ tempStep: l.ladderStep })

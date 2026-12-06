@@ -34,7 +34,11 @@ describe('convert', () => {
         mass: { value: 7.1278801 },
         length: { value: 17 },
         nameOnly: true,
-        provenance: published(cite(['diameter', 'mass', 'length'])),
+        provenance: published(
+          cite(['diameter', 'mass', 'length'], {
+            note: 'Checked against a real bullet by a ChamberSim Reloaded user',
+          }),
+        ),
       },
       {
         id: 'csr-fixture-arms-test-6-5-140-gr',
@@ -125,7 +129,9 @@ describe('convert', () => {
         note: 'Length measured with a caliper on the bullet, validated',
         nameOnly: true,
         provenance: published(
-          cite(['diameter', 'mass', 'length', 'base', 'ballisticCoefficients']),
+          cite(['diameter', 'mass', 'length', 'base', 'ballisticCoefficients'], {
+            note: 'Checked against a real bullet by a ChamberSim Reloaded user',
+          }),
         ),
       },
       {
@@ -157,7 +163,11 @@ describe('convert', () => {
         length: { value: 17.4 },
         note: 'Length measured with a caliper on the bullet, validated; hollow base',
         nameOnly: true,
-        provenance: published(cite(['diameter', 'mass', 'length'])),
+        provenance: published(
+          cite(['diameter', 'mass', 'length'], {
+            note: 'Checked against a real bullet by a ChamberSim Reloaded user',
+          }),
+        ),
       },
       {
         id: 'csr-missouri-bullet-test-452-230-gr',
