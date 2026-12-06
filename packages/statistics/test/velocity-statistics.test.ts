@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { InputError, shotsNeeded, velocityStatistics } from '../src/index.ts'
+import { InputError, meanShotsNeeded, shotsNeeded, velocityStatistics } from '../src/index.ts'
 import { normalsFrom, seededUniforms } from '../src/random.ts'
 
 const normals = (seed: number) => normalsFrom(seededUniforms(seed))
@@ -68,6 +68,20 @@ describe('velocityStatistics', () => {
   })
 })
 
+describe('velocityStatistics: interval of the mean', () => {
+  it('gives the interval of the mean from the Student t table value of 3 degrees of freedom', () => {
+    // 800 +- 3.18245 sqrt(200 / 3) / 2 (t table, 0.975, 3 degrees of freedom)
+    const i = defined(defined(velocityStatistics([790, 800, 810, 800])).meanInterval)
+    expect(i.lower).toBeCloseTo(787.00772, 4)
+    expect(i.upper).toBeCloseTo(812.99228, 4)
+    expect(velocityStatistics([800])?.meanInterval).toBeUndefined()
+    // 2 shots, 1 degree of freedom: 801 +- 12.7062 sqrt(2) / sqrt(2)
+    const two = defined(defined(velocityStatistics([800, 802])).meanInterval)
+    expect(two.lower).toBeCloseTo(801 - 12.7062, 3)
+    expect(two.upper).toBeCloseTo(801 + 12.7062, 3)
+  })
+})
+
 describe('velocityStatistics: interval coverage', () => {
   // seeded normal strings: the interval holds its level at every shot count
   it.each([
@@ -131,5 +145,25 @@ describe('shotsNeeded', () => {
     expect(shotsNeeded(0.01)).toBeGreaterThan(3)
     // 0.01 at this level needs more than the 100 000 shots the search covers
     expect(() => shotsNeeded(0.01, 1 - 1e-9)).toThrow('relativeHalfWidthOutOfReach')
+  })
+})
+
+describe('meanShotsNeeded', () => {
+  // t table at 0.975 over sqrt(n), at n and n - 1: 0.92485, 1.04943 (7); 0.49728, 0.51415 (18); 0.24979, 0.25185 (64)
+  it.each([
+    [1, 7],
+    [0.5, 18],
+    [0.25, 64],
+  ])('relative half-width %f at 95 %% needs %i shots', (width, n) => {
+    expect(meanShotsNeeded(width)).toBe(n)
+  })
+
+  it('starts at 2 shots for a wide interval and refuses what it cannot search', () => {
+    // 12.7062 / sqrt(2) = 8.98464
+    expect(meanShotsNeeded(9)).toBe(2)
+    expect(meanShotsNeeded(8.9)).toBe(3)
+    expect(() => meanShotsNeeded(0.009)).toThrow('relativeHalfWidthBelowMinimum')
+    expect(() => meanShotsNeeded(0.5, 1)).toThrow('confidenceLevelOutsideUnit')
+    expect(() => meanShotsNeeded(0.01, 1 - 1e-9)).toThrow('relativeHalfWidthOutOfReach')
   })
 })

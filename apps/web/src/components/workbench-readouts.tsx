@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react'
 import { Popover, UnstyledButton } from '@mantine/core'
 import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
+import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
 import { TriangleExclamationPoint } from 'lucide-react'
 import { memo, useEffect, useRef } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -19,7 +20,6 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { limitShare, limitWithValue } from '../lib/limit-text.ts'
 import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
 import { momentumParts, momentumText, momentumUnit } from '../lib/momentum.ts'
-import { ipscPowerFactor, powerFactor } from '../lib/power-factor.ts'
 import { type RunnableLadderKind, seatingLengthName } from '../lib/seating-ladder.ts'
 import { niceTicks } from '../lib/ticks.ts'
 import {
@@ -539,7 +539,7 @@ export function Readouts({
         </div>
         <div title={mipTitle}>
           <dt>{t('MIP factor')}</dt>
-          <dd>{formatNumber(powerFactor(ok.load.bullet.mass, r.muzzleVelocity), 1)}</dd>
+          <dd>{formatNumber(minimumImpulse(ok.load.bullet.mass, r.muzzleVelocity), 1)}</dd>
           {readoutFact(mipTitle)}
         </div>
       </dl>

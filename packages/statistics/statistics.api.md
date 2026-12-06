@@ -29,6 +29,17 @@ export type Diagnostic<C extends string = string, P extends object = Record<stri
 export function fQuantileTwoNumeratorDegrees(p: number, m: number): number;
 
 // @public
+export interface GrubbsAdvice {
+    critical: number;
+    index: number;
+    outlier: boolean;
+    statistic: number;
+}
+
+// @public
+export function grubbsTest(velocities: readonly number[]): GrubbsAdvice | undefined;
+
+// @public
 export interface HuberLoss {
     count: number;
     threshold: number;
@@ -58,6 +69,12 @@ export interface Interval {
     lower: number;
     upper: number;
 }
+
+// @public
+export function ipscPowerFactor(mass: number, velocity: number): number;
+
+// @public
+export function kineticEnergy(mass: number, velocity: number): number;
 
 // @public
 export type LogFitFailure = 'unresolved' | 'ill-conditioned' | 'unreachable' | 'not-converged';
@@ -106,6 +123,12 @@ export type LogFitStop = 'stalled' | 'smallStep';
 export function logLeastSquares(fit: LogFitInput): LogFitResult;
 
 // @public
+export function meanShotsNeeded(relativeHalfWidth: number, level?: number): number;
+
+// @public
+export function minimumImpulse(mass: number, velocity: number): number;
+
+// @public
 export function need(ok: boolean, refusal: string | Diagnostic<string, object>): void;
 
 // @public
@@ -121,7 +144,16 @@ export function percentile(sorted: readonly number[], q: number): number;
 export function seededUniforms(seed: number): () => number;
 
 // @public
+export interface ShotInfluence {
+    index: number;
+    standardDeviationWithout: number;
+}
+
+// @public
 export function shotsNeeded(relativeHalfWidth: number, level?: number): number;
+
+// @public
+export function standardDeviationInfluence(velocities: readonly number[]): ShotInfluence[];
 
 // @public
 export type StatisticsIssue = Diagnostic<'probabilityOutsideUnit'> | Diagnostic<'levelOutsideUnit'> | Diagnostic<'confidenceLevelOutsideUnit'> | Diagnostic<'degreesOfFreedomNotPositive'> | Diagnostic<'degreesOfFreedomNotPositiveWhole'> | Diagnostic<'maxIterationsNotPositiveInteger'> | Diagnostic<'maxConditionOutOfRange'> | Diagnostic<'velocitiesNotFinite'> | Diagnostic<'relativeHalfWidthBelowMinimum'> | Diagnostic<'relativeHalfWidthOutOfReach'>;
@@ -138,6 +170,7 @@ export interface VelocityStatistics {
     max: number;
     // (undocumented)
     mean: number;
+    meanInterval?: Interval;
     // (undocumented)
     min: number;
     standardDeviation?: number;

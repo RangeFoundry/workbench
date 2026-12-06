@@ -1,5 +1,6 @@
 /** The workbench interior chart: curves, events, limit lines and the ECharts option. */
 
+import { kineticEnergy } from '@rangefoundry/statistics'
 import { plainNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
 import type { InteriorResponse } from './api-types.ts'
@@ -19,11 +20,11 @@ export function chartX(s: PlaybackSample, x: ChartX, system: UnitSystem) {
   return x === 'time' ? s.time * 1e3 : system.length.fromSi(s.travel)
 }
 
-/** Breech pressure, velocity or kinetic energy `0.5 m v^2` (bullet mass in kg) in display units. */
+/** Breech pressure, velocity or kinetic energy (bullet mass in kg) in display units. */
 export function chartY(s: PlaybackSample, q: ChartQuantity, mass: number, system: UnitSystem) {
   if (q === 'pressure') return system.pressure.fromSi(s.breechPressure)
   if (q === 'velocity') return system.velocity.fromSi(s.velocity)
-  return system.energy.fromSi(0.5 * mass * s.velocity ** 2)
+  return system.energy.fromSi(kineticEnergy(mass, s.velocity))
 }
 
 /** A curve of the points in display units; the last point is the muzzle. */
