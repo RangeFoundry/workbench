@@ -3215,6 +3215,10 @@ msgstr "Entfernung, {unit}"
 msgid "events.division"
 msgstr "Division"
 
+# en: "Docs"
+msgid "shell.docs"
+msgstr "Doku"
+
 # en: "Documentation"
 msgid "shell.documentation"
 msgstr "Dokumentation"
@@ -4275,6 +4279,10 @@ msgstr "Streukreis und Streuung aus einem Foto der Zielscheibe oder einer gezeic
 # en: "Group standard deviation per axis"
 msgid "hitProbability.group"
 msgstr "Standardabweichung der Gruppe je Achse"
+
+# en: "Groups"
+msgid "nav.groups"
+msgstr "Gruppen"
 
 # en: "Groups"
 msgid "targetEditor.groups"
@@ -5628,6 +5636,10 @@ msgstr "Monat"
 msgid "trajectoryInput.tooManyRows"
 msgstr "Mehr als {max} Zeilen; wählen Sie einen größeren Entfernungsschritt."
 
+# en: "More tools"
+msgid "sections.moreTools"
+msgstr "Weitere Werkzeuge"
+
 # en: "Mounted on"
 msgid "firearmFields.mounted"
 msgstr "Montiert am"
@@ -5691,6 +5703,10 @@ msgstr "Mündungs­geschwindigkeit"
 # en: "Muzzle velocity, {unit}"
 msgid "powderCompare.muzzleVelocityUnit"
 msgstr "Mündungsgeschwindigkeit, {unit}"
+
+# en: "My records"
+msgid "sections.myRecords"
+msgstr "Meine Datensätze"
 
 # en: "N"
 msgid "targetEditor.compassN"
@@ -6272,10 +6288,6 @@ msgstr "Kein Treibladungspulver für Metallpatronen"
 msgid "disciplines.notAllowed"
 msgstr "Nicht erlaubt"
 
-# en: "Not available offline"
-msgid "offline.notStoredTitle"
-msgstr "Offline nicht verfügbar"
-
 # en: "Not computed: {reason}"
 msgid "powderCompare.notComputedReason"
 msgstr "Nicht berechnet: {reason}"
@@ -6612,9 +6624,9 @@ msgstr "Sitzungsübersicht öffnen"
 msgid "home.open.groups"
 msgstr "Schussbilder öffnen"
 
-# en: "Open the workbench"
-msgid "powderTune.openWorkbench"
-msgstr "Werkbank öffnen"
+# en: "Open the Measurements tab"
+msgid "powderTune.openMeasurements"
+msgstr "Reiter Messungen öffnen"
 
 # en: "Open this load in the workbench and follow its Measurements link to fit a powder."
 msgid "powderTune.openLoadInWorkbench"
@@ -6823,6 +6835,10 @@ msgstr "Seiten"
 # en: "Pages kept on this device"
 msgid "offline.links"
 msgstr "Auf diesem Gerät gespeicherte Seiten"
+
+# en: "Pages on this device"
+msgid "offline.keptTitle"
+msgstr "Seiten auf diesem Gerät"
 
 # en: "paint"
 msgid "values.paint"
@@ -8305,6 +8321,10 @@ msgid "values.serviceRifle"
 msgstr "Ordonnanzgewehr"
 
 # en: "Session"
+msgid "nav.session"
+msgstr "Sitzung"
+
+# en: "Session"
 msgid "sessionSummary.heading"
 msgstr "Sitzung"
 
@@ -8759,6 +8779,10 @@ msgstr "stehend"
 # en: "Start"
 msgid "powderTune.start"
 msgstr "Start"
+
+# en: "Start a load"
+msgid "continueStrip.start"
+msgstr "Laborierung beginnen"
 
 # en: "Start a new load"
 msgid "recordActions.newLoad"
@@ -9682,6 +9706,10 @@ msgstr "Diese Seite wurde nicht gefunden. Durchsuchen Sie die Datensätze oder �
 msgid "pageError.title"
 msgstr "Diese Seite konnte nicht angezeigt werden."
 
+# en: "This page is not on this device yet"
+msgid "offline.notOnDevice"
+msgstr "Diese Seite ist noch nicht auf diesem Gerät"
+
 # en: "This page needs JavaScript."
 msgid "recordView.needsJavaScript"
 msgstr "Diese Seite braucht JavaScript."
@@ -10343,6 +10371,10 @@ msgid "safety.item.workUp"
 msgstr "Steigern Sie die Treibladung in kleinen Schritten, beginnend mit der Anfangsladung, die der Hersteller des Treibladungspulvers oder des Geschosses für Ihre genauen Komponenten veröffentlicht hat, und prüfen Sie jeden Schritt selbst. Überschreiten Sie niemals die veröffentlichte Maximalladung."
 
 # en: "Workbench"
+msgid "nav.workbench"
+msgstr "Werkbank"
+
+# en: "Workbench"
 msgid "reportIssue.area.workbench"
 msgstr "Werkbank"
 
@@ -10357,10 +10389,6 @@ msgstr "Einstellungen der Werkbank"
 # en: "Working out the pressure range"
 msgid "powderTune.workingOutPressureRange"
 msgstr "Druckbereich wird berechnet"
-
-# en: "Works offline"
-msgid "offline.title"
-msgstr "Funktioniert offline"
 
 # en: "Writes the charge into the charge field"
 msgid "chargeTarget.applyHelp"

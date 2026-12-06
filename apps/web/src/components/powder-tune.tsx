@@ -1349,7 +1349,10 @@ export function PowderTune() {
               id: 'powderTune.emptyPrompt',
               message:
                 'Add a string, or open this page from the Measurements tab of a load with chronograph strings mapped to charges.',
-            })}
+            })}{' '}
+            <Link href="/workbench?tab=measurements">
+              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Measurements tab' })}
+            </Link>
           </p>
         )}
         <AddString
@@ -1362,8 +1365,8 @@ export function PowderTune() {
               id: 'powderTune.noFit',
               message: "No fit: open this page from a saved load's Measurements tab.",
             })}{' '}
-            <Link href="/workbench">
-              {i18n._({ id: 'powderTune.openWorkbench', message: 'Open the workbench' })}
+            <Link href="/workbench?tab=measurements">
+              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Measurements tab' })}
             </Link>
           </p>
         )}

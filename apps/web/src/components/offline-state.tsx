@@ -17,9 +17,10 @@ const none = () => () => {}
 const offlineTitle = /*i18n*/ { id: 'page.offline', message: 'Offline' }
 
 const [tools] = sections
-// the tools and the pages of the user's own records (firearms, a case group) open offline
+// the tools, Range mode and the pages of the user's own records (firearms, a case group) open offline
 const offlineLinks: PageLinks = [
   ...tools.pages,
+  { href: '/range', label: /*i18n*/ { id: 'page.range', message: 'Range mode' } },
   { href: '/firearms', label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' } },
   { href: '/cases/editor', label: /*i18n*/ { id: 'page.casesEditor', message: 'Brass group' } },
 ]
@@ -43,7 +44,7 @@ export function OfflineState() {
       <StandIn
         page={offlineTitle}
         icon={WifiOff}
-        title={i18n._({ id: 'offline.title', message: 'Works offline' })}
+        title={i18n._({ id: 'offline.keptTitle', message: 'Pages on this device' })}
         description={i18n._({
           id: 'offline.about',
           message: 'The tools, your own records and pages you opened before work offline.',
@@ -65,7 +66,10 @@ export function OfflineState() {
     <StandIn
       page={offlineTitle}
       icon={WifiOff}
-      title={i18n._({ id: 'offline.notStoredTitle', message: 'Not available offline' })}
+      title={i18n._({
+        id: 'offline.notOnDevice',
+        message: 'This page is not on this device yet',
+      })}
       description={
         <>
           {before}

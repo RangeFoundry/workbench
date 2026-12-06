@@ -76,9 +76,9 @@ function intoOpenLoad() {
   return query.get(intoParam) === 'open' && link?.kind === 'records' ? link : undefined
 }
 
-/** Whether the URL asks for a load of its own, which then is the shown one. */
+/** Whether the URL asks for a load of its own, which then is the shown one; a result tab alone (`tab`) asks for none. */
 const urlAsksForLoad = () =>
-  window.location.search !== '' ||
+  [...new URLSearchParams(window.location.search).keys()].some((k) => k !== 'tab') ||
   window.location.hash.startsWith('#record=') ||
   linkParams(window.location).has('units')
 

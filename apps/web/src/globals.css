@@ -394,6 +394,11 @@ body {
   text-overflow: ellipsis;
 }
 
+/* the empty line's Start a load: inline, so the line keeps its height */
+.home-continue p a {
+  display: inline;
+}
+
 .home-cards {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -471,6 +476,29 @@ main .home-cards h3 {
 /* a card with tabs keeps them under its text, not at the card's foot */
 .home-cards li:has(> .home-tabs) > p {
   flex: none;
+}
+
+/* home: More tools and My records, links in columns as wide as the longest name */
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.home-links li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 1.5rem;
+}
+
+.home-links svg {
+  flex: none;
+  color: var(--muted);
 }
 
 /* home: the What's new list under the cards, the date left of the linked title and its text */

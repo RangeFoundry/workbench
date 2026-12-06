@@ -196,7 +196,7 @@ test('the powder designer links to the tuning route, where strings typed without
   await expect(
     page.getByText("No fit: open this page from a saved load's Measurements tab."),
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open the workbench' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the Measurements tab' })).toBeVisible()
 })
 
 const sessionId = '3c1d4e8f-9a6b-4d2c-8e1f-7a300b5f7a2e'

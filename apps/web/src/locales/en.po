@@ -2413,6 +2413,9 @@ msgstr "Distance, {unit}"
 msgid "events.division"
 msgstr "Division"
 
+msgid "shell.docs"
+msgstr "Docs"
+
 msgid "shell.documentation"
 msgstr "Documentation"
 
@@ -3208,6 +3211,9 @@ msgstr "Group size and dispersion from a target photo or a drawn target; the pho
 
 msgid "hitProbability.group"
 msgstr "Group standard deviation per axis"
+
+msgid "nav.groups"
+msgstr "Groups"
 
 msgid "targetEditor.groups"
 msgstr "Groups"
@@ -4223,6 +4229,9 @@ msgstr "Month"
 msgid "trajectoryInput.tooManyRows"
 msgstr "More than {max} rows; choose a larger step."
 
+msgid "sections.moreTools"
+msgstr "More tools"
+
 msgid "firearmFields.mounted"
 msgstr "Mounted on"
 
@@ -4270,6 +4279,9 @@ msgstr "Muzzle velocity"
 
 msgid "powderCompare.muzzleVelocityUnit"
 msgstr "Muzzle velocity, {unit}"
+
+msgid "sections.myRecords"
+msgstr "My records"
 
 msgid "targetEditor.compassN"
 msgstr "N"
@@ -4706,9 +4718,6 @@ msgstr "Not a metallic-cartridge powder"
 msgid "disciplines.notAllowed"
 msgstr "Not allowed"
 
-msgid "offline.notStoredTitle"
-msgstr "Not available offline"
-
 msgid "powderCompare.notComputedReason"
 msgstr "Not computed: {reason}"
 
@@ -4961,8 +4970,8 @@ msgstr "Open session summary"
 msgid "home.open.groups"
 msgstr "Open shot groups"
 
-msgid "powderTune.openWorkbench"
-msgstr "Open the workbench"
+msgid "powderTune.openMeasurements"
+msgstr "Open the Measurements tab"
 
 msgid "powderTune.openLoadInWorkbench"
 msgstr "Open this load in the workbench and follow its Measurements link to fit a powder."
@@ -5119,6 +5128,9 @@ msgstr "Pages"
 
 msgid "offline.links"
 msgstr "Pages kept on this device"
+
+msgid "offline.keptTitle"
+msgstr "Pages on this device"
 
 msgid "values.paint"
 msgstr "paint"
@@ -6230,6 +6242,9 @@ msgstr "Service pistol"
 msgid "values.serviceRifle"
 msgstr "Service rifle"
 
+msgid "nav.session"
+msgstr "Session"
+
 msgid "sessionSummary.heading"
 msgstr "Session"
 
@@ -6571,6 +6586,9 @@ msgstr "standing"
 
 msgid "powderTune.start"
 msgstr "Start"
+
+msgid "continueStrip.start"
+msgstr "Start a load"
 
 msgid "recordActions.newLoad"
 msgstr "Start a new load"
@@ -7264,6 +7282,9 @@ msgstr "This page could not be found. Search the records, or open one of these p
 msgid "pageError.title"
 msgstr "This page could not be shown."
 
+msgid "offline.notOnDevice"
+msgstr "This page is not on this device yet"
+
 msgid "recordView.needsJavaScript"
 msgstr "This page needs JavaScript."
 
@@ -7759,6 +7780,9 @@ msgstr "Without a curve"
 msgid "safety.item.workUp"
 msgstr "Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum."
 
+msgid "nav.workbench"
+msgstr "Workbench"
+
 msgid "reportIssue.area.workbench"
 msgstr "Workbench"
 
@@ -7770,9 +7794,6 @@ msgstr "Workbench settings"
 
 msgid "powderTune.workingOutPressureRange"
 msgstr "Working out the pressure range"
-
-msgid "offline.title"
-msgstr "Works offline"
 
 msgid "chargeTarget.applyHelp"
 msgstr "Writes the charge into the charge field"

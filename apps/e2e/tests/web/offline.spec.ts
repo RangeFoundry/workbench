@@ -42,7 +42,7 @@ test('after a visit the home page, a list, a record opened before and the load w
   if (browserName !== 'firefox') {
     // a record of a kind opened before, itself never opened on this device
     await gotoHydrated(page, '/cartridges/223-rem')
-    await expect(page.getByText('Not available offline')).toBeVisible()
+    await expect(page.getByText('This page is not on this device yet')).toBeVisible()
   }
   await context.setOffline(false)
 })

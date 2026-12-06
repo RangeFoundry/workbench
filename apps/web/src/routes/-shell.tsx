@@ -82,6 +82,35 @@ function DialogRow({
   )
 }
 
+/** A page of the rail: its one-word `short` label shown, the full name the link's name where it holds that word (WCAG 2.5.3), else its tooltip. */
+function NavLink({
+  href,
+  current,
+  icon,
+  label,
+  short = label,
+}: {
+  href: string
+  current: boolean
+  icon: string
+  label: string
+  short?: string | undefined
+}) {
+  const holds = label.toLowerCase().split(/\s+/).includes(short.toLowerCase())
+  return (
+    <Link
+      href={href}
+      className="ui-nav-item"
+      aria-current={current ? 'page' : undefined}
+      aria-label={holds && short !== label ? label : undefined}
+      title={short === label ? undefined : label}
+    >
+      <NavIcon name={icon} />
+      <span>{short}</span>
+    </Link>
+  )
+}
+
 /** Search, the pages of every section in a list named by the section with the current one marked, Install from 75em, Settings and the docs; in the drawer below 75em also Report an issue and the repository, which the top bar shows from 75em. */
 function Navigation({
   route,
@@ -105,6 +134,10 @@ function Navigation({
         open={openSiteSearch}
         afterDrawer={afterDrawer}
       />
+      <Link href="/" className="ui-nav-item" aria-current={route === '/' ? 'page' : undefined}>
+        <NavIcon name="/" />
+        <span>{i18n._({ id: 'shellActions.home', message: 'Home' })}</span>
+      </Link>
       {sections.map((section, i) => (
         <div key={section.title.id}>
           <Text
@@ -121,14 +154,13 @@ function Navigation({
           <ul aria-labelledby={`${id}-${i}`} className="nav-section">
             {section.pages.map((p) => (
               <li key={p.href}>
-                <Link
+                <NavLink
                   href={p.href}
-                  className="ui-nav-item"
-                  aria-current={pageCoversRoute(p.href, route) ? 'page' : undefined}
-                >
-                  <NavIcon name={p.icon} />
-                  <span>{i18n._(p.label)}</span>
-                </Link>
+                  current={pageCoversRoute(p.href, route)}
+                  icon={p.icon}
+                  label={i18n._(p.label)}
+                  short={'short' in p ? i18n._(p.short) : undefined}
+                />
               </li>
             ))}
           </ul>
@@ -147,9 +179,13 @@ function Navigation({
         <ReportIssueButton url={repository} drawer onOpen={() => afterDrawer(onReport)} />
       </Box>
       {docs && (
-        <a href={docs} className="ui-nav-item">
+        <a
+          href={docs}
+          className="ui-nav-item"
+          aria-label={i18n._({ id: 'shell.documentation', message: 'Documentation' })}
+        >
           <Library size={20} aria-hidden="true" focusable="false" />
-          <span>{i18n._({ id: 'shell.documentation', message: 'Documentation' })}</span>
+          <span>{i18n._({ id: 'shell.docs', message: 'Docs' })}</span>
         </a>
       )}
       <Box hiddenFrom="lg">

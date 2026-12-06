@@ -67,7 +67,7 @@ for (const [width, height] of sizes)
           'Home test load 3',
           'Home test load 2',
         ])
-      else await expect(strip).toHaveText('Loads you save show here.')
+      else await expect(strip).toHaveText('Loads you save show here. Start a load')
     })
 
 test('an entry of the Continue line opens its load in the workbench', async ({ page }) => {

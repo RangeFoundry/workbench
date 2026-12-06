@@ -6,7 +6,7 @@ const pages = sections
   .flatMap((s): readonly { href: string; label: { message: string } }[] => s.pages)
   .map(({ href, label }) => ({ href, label: label.message }))
 // a tool page and a data page: the links all come from `sections`, the lists below check every one
-const visited = pages.filter(({ href }) => href === '/workbench' || href === '/cartridges')
+const visited = pages.filter(({ href }) => href === '/workbench' || href === '/firearms')
 // the value the web app was built with: set, the shell shows Report an issue and the repository link
 const repository = process.env.NEXT_PUBLIC_REPOSITORY_URL?.trim()
 
@@ -52,7 +52,7 @@ test('at 390 px the drawer lists every section page under its section, and two p
   for (const s of sections)
     await expect(
       nav.getByRole('list', { name: s.title.message, exact: true }).getByRole('link'),
-    ).toHaveText(s.pages.map((p) => p.label.message))
+    ).toHaveText(s.pages.map((p) => ('short' in p ? p.short : p.label).message))
   // Search first and Settings last: no pages, buttons opening their dialogs
   await expect(nav.getByRole('button')).toHaveText([
     'Search',
@@ -192,7 +192,8 @@ test('the drawer marks the current page and its rows are at least 44 px high', a
   const nav = page.getByRole('dialog').getByRole('navigation', { name: 'Main' })
   await expect(nav.locator('[aria-current="page"]')).toHaveText(['Database'])
   const rows = nav.locator('a, button')
-  await expect(rows).toHaveCount(pages.length + (repository ? 4 : 3))
+  // Home and the section pages, then the drawer's other rows
+  await expect(rows).toHaveCount(pages.length + (repository ? 5 : 4))
   for (const box of await rows.evaluateAll((r) => r.map((e) => e.getBoundingClientRect().height)))
     expect(box).toBeGreaterThanOrEqual(44)
 })

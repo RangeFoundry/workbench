@@ -47,7 +47,7 @@ export function AppFrame({
   return (
     <AppShell
       header={{ height: { base: 52, lg: 56 } }}
-      navbar={{ width: '4.5rem', breakpoint: 'lg', collapsed: { mobile: true } }}
+      navbar={{ width: '5.5rem', breakpoint: 'lg', collapsed: { mobile: true } }}
       padding="md"
     >
       <TopBar
@@ -60,7 +60,7 @@ export function AppFrame({
         menu={labels.menu}
       />
       {/* hidden below 75em, where the drawer holds the links: one navigation in the tree at any width */}
-      <AppShell.Navbar component="nav" aria-label={labels.navigation} p="xs" visibleFrom="lg">
+      <AppShell.Navbar component="nav" aria-label={labels.navigation} p={4} visibleFrom="lg">
         {navigation}
       </AppShell.Navbar>
       <NavDrawer

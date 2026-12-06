@@ -113,8 +113,8 @@
 
 .ui-nav-item span {
   max-width: 100%;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  /* the rail's labels are one word each: a break only where a word cannot fit */
+  overflow-wrap: break-word;
   text-align: center;
 }
 
