@@ -321,6 +321,36 @@ test('an unsure hole is amber: a tap removes its shot, a second tap or Enter cou
   await expect(chip(page, 'Shots')).toHaveText('Shots 7')
 })
 
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true })
+
+  test('at 390 px the photo is the one action and a tap on the amber hole the one correction', async ({
+    page,
+  }) => {
+    test.setTimeout(detectionBudget)
+    const png = await facePng(page, 'issf-10m-air-pistol', [...sixHoles, [40.5, -55.2, '#cbc8c0']])
+    await field(page, 'Distance', 'm').fill('10')
+    await field(page, 'Distance', 'm').blur()
+    await page.setViewportSize({ width: 390, height: 844 })
+    // the shot list sits in the closed panels: count the shots on the sheet
+    const shots = page.getByRole('button', { name: /^Group 1, shot \d+,/ })
+    const { count, act } = counter()
+    await act(() => load(page, png))
+    await expect(shots).toHaveCount(7, { timeout: 30_000 })
+    await expect(chip(page, 'Target')).toHaveText('Target 10m Air Pistol Target · detected')
+    await expect(chip(page, 'Caliber')).toHaveText('Caliber 4.5 mm (.177) air · discipline')
+    for (const label of ['Target', 'Caliber', 'Distance', 'Shots'])
+      await expect(chip(page, label)).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await act(() => unsureMark(page).tap())
+    await expect(shots).toHaveCount(6)
+    expect(count.n).toBe(2)
+    // the hole model ran, not its fallback
+    await openChip(page, 'Shots')
+    await expect(fellBack(page)).toHaveCount(0)
+  })
+})
+
 test('the target names the caliber when it has one size, and the shots sit on the holes', async ({
   page,
 }) => {
