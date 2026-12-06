@@ -1107,7 +1107,21 @@ td.nowrap {
   }
 }
 
+/* tablets keep the workbench's Run bar at the bottom too, so Run and the result stay in view while the inputs scroll */
+@media (width < 62em) {
+  html:has(.workbench > .workspace-bar) {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
+/* the workbench's status line wraps: a shared load's name and the file state show in full */
 @media screen and (width < 48em) {
+  .page-frame .page-bar-status {
+    white-space: normal;
+  }
+}
+
+@media screen and (width < 62em) {
   /* the workbench's Run bar: the result's state on two lines, Run at touch size */
   .workbench > .workspace-bar {
     flex-wrap: nowrap;
@@ -1149,11 +1163,6 @@ td.nowrap {
     width: 8.25rem;
     height: 2.75rem;
   }
-
-  /* the workbench's status line wraps: a shared load's name and the file state show in full */
-  .page-frame .page-bar-status {
-    white-space: normal;
-  }
 }
 
 /* lower than 32em (400 % zoom) the page scrolls and the Run bar is one sticky line, which a focused field scrolls above (WCAG 2.4.11) */
@@ -1181,7 +1190,7 @@ td.nowrap {
 
 @media (width >= 48em) {
   .workspace-tablist,
-  .workspace-bar {
+  :not(.workbench) > .workspace-bar {
     display: none;
   }
 
@@ -3788,16 +3797,29 @@ main .library-head.page-panel-head > .page-panel-title {
   margin: 0 0 var(--space-2xs) auto;
 }
 
-/* phones: the sticky Run bar is the run bar, the form's own one is not shown and not focusable
+/* phones and tablets: the sticky Run bar is the run bar, the form's own one is not shown and not focusable
    (a clipped button would take the focus with nothing to see), the inputs keep room above the
    sticky bar; the result tabs fade where they are cut */
-@media (width < 48em) {
+@media (width < 62em) {
   .workbench .run-bar {
     display: none;
   }
 
   .workbench .workspace-inputs {
     padding-bottom: 4.5rem;
+  }
+}
+
+@media (width >= 62em) {
+  .workbench > .workspace-bar {
+    display: none;
+  }
+}
+
+/* a touch screen has no key for the shortcut */
+@media (pointer: coarse) {
+  .run-hint {
+    display: none;
   }
 }
 
@@ -4975,6 +4997,16 @@ main .library-head.page-panel-head > .page-panel-title {
 @media screen and (48em <= width < 62em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
     min-height: 6.703125rem;
+  }
+}
+
+/* a tablet's single column: a number field as wide as its number, not the card */
+@media screen and (48em <= width < 62em) {
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(input[inputmode="decimal"])
+    > .mantine-Input-wrapper {
+    max-width: 12em;
   }
 }
 
@@ -10884,6 +10916,77 @@ main .session-shots th:nth-child(-n + 2) {
 
   .designer .workspace-results .mantine-EmptyState-root {
     margin-block: var(--space-xs);
+  }
+}
+
+/* the workbench on a phone and under a coarse pointer: 16 px field text, so iOS does not zoom */
+@media screen and (width < 48em), (pointer: coarse) {
+  .workbench :is(input, select, textarea, .mantine-Input-input),
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot, .panel-head) .mantine-Input-input {
+    font-size: 16px;
+  }
+}
+
+/* the workbench, the page bar and the header under a coarse pointer: 44 px targets; text links grow their hit area, not the line */
+@media (pointer: coarse) {
+  :is(.workbench, .page-bar, .mantine-AppShell-header)
+    :is(button, a.mantine-Button-root, .mantine-ActionIcon-root):not(.field-end *),
+  .mantine-AppShell-header a {
+    min-height: 2.75rem;
+  }
+
+  :is(.workbench, .page-bar, .mantine-AppShell-header) .mantine-ActionIcon-root {
+    min-width: 2.75rem;
+  }
+
+  .workbench :is(.mantine-Tabs-tab, .mantine-SegmentedControl-label, .segmented-row label) {
+    min-height: 2.75rem;
+  }
+
+  .workbench .mantine-Input-wrapper {
+    --input-height-xs: 2.75rem;
+    --input-height-sm: 2.75rem;
+  }
+
+  .workbench .workspace-inputs {
+    --field-height: 2.75rem;
+    --row-height: 2.75rem;
+  }
+
+  /* a default's name keeps its line; its hit area reaches above and below it */
+  .workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class]) {
+    position: relative;
+  }
+
+  .workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class])::after {
+    position: absolute;
+    inset: -0.625rem 0;
+    content: "";
+  }
+
+  .workbench .workspace-inputs .load-defaults > .defaults-line,
+  .workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
+    height: auto;
+    min-height: 5.5rem;
+  }
+
+  .workbench .load-defaults > .defaults-line > .mantine-Button-root {
+    height: 2.75rem;
+  }
+
+  .workbench .load-defaults > .defaults-line > [aria-expanded] {
+    inset-block-start: 2.75rem;
+  }
+
+  .workbench a:not(.mantine-Button-root, .mantine-ActionIcon-root) {
+    padding-block: 0.75rem;
+  }
+
+  /* inside a field the flag and the action keep the field's height and 24 px of width (WCAG 2.5.8) */
+  .workbench .field-end > :is(.field-flag, .field-action) {
+    align-self: stretch;
+    min-width: 1.5rem;
+    justify-content: center;
   }
 }
 
