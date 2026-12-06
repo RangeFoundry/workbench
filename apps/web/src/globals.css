@@ -519,7 +519,9 @@ main .home-cards h3 {
 }
 
 .home-news p {
+  max-width: 75ch;
   margin: 0;
+  text-wrap: pretty;
 }
 
 /* the tab bar of the Database, between the page bar and the list */
@@ -3559,6 +3561,21 @@ main .library-head.page-panel-head > .page-panel-title {
   overflow: visible;
 }
 
+/* on a phone the warning takes the full line and its buttons start a row under its text */
+@media (width < 48em) {
+  .result-notes[data-kind="warning"] {
+    flex-wrap: wrap;
+  }
+
+  .result-notes[data-kind="warning"] > .result-notes-counts {
+    flex-basis: calc(100% - 16px - var(--space-xs));
+  }
+
+  .result-notes[data-kind="warning"] > .result-notes-counts + button {
+    margin-inline-start: calc(16px + var(--space-xs));
+  }
+}
+
 .flag > svg {
   margin-right: var(--space-2xs);
   vertical-align: -1px;
@@ -3791,8 +3808,6 @@ main .library-head.page-panel-head > .page-panel-title {
   gap: var(--space-xs);
   margin-bottom: var(--space-2xs);
 }
-
-/* a phone: the charge modes on one row, the value, % Pmax and Compute under them */
 
 /* a refusal sentence of the target mode wraps in its row */
 .powder-table td[data-label="Result"] {
@@ -4596,8 +4611,6 @@ main .library-head.page-panel-head > .page-panel-title {
     min-height: 6.703125rem;
   }
 }
-
-/* a tablet's single column: a number field as wide as its number, not the card */
 
 @media screen and (width >= 75em) and (height < 45em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
@@ -5797,8 +5810,6 @@ main .library-head.page-panel-head > .page-panel-title {
     grid-column: 2;
   }
 
-  /* the step size widens with its digits under a text-spacing override (WCAG 2.2 SC 1.4.12) */
-
   /* a segmented choice: the card's width, an input row's height, the input's fill; the chosen
      segment in the selection's color, as the ladder steps */
   .workbench .workspace-inputs .segmented-row {
@@ -6301,7 +6312,8 @@ main .library-head.page-panel-head > .page-panel-title {
   text-align: left;
 }
 
-.limits-popover .limit-sources {
+/* the element type outranks the popover's general text size (theme.css) */
+.limits-popover p.limit-sources {
   font-size: var(--mantine-font-size-xs);
 }
 
@@ -8576,9 +8588,6 @@ main .field-table tr.field-group > th {
   margin: 0;
 }
 
-/* forced colors drop the selected segment's fill (the indicator, and the label's ::before until the
-   control has measured itself): its border marks it */
-
 /* forced colors drop the selected ladder step's fill: its border marks it. Here, after the
    desktop workbench chips, whose own border would win otherwise */
 @media (forced-colors: active) {
@@ -8653,7 +8662,6 @@ main .field-table tr.field-group > th {
 }
 
 /* session, firearms, settings, validation */
-/* settings: one body height for every tab, so switching moves nothing; Close in a footer line */
 
 .your-data {
   width: 100%;
@@ -8664,8 +8672,6 @@ main .field-table tr.field-group > th {
   padding: var(--space-xs) var(--mantine-spacing-md) var(--mantine-spacing-md);
   border-top: 1px solid var(--line);
 }
-
-/* workbench defaults: the label and its note left, the field right */
 
 .chrono-import {
   display: grid;
@@ -10048,11 +10054,6 @@ main .session-shots th:nth-child(-n + 2) {
   }
 }
 
-/* a phone: no drawing yet is one compact note above the inputs, without the panel's title and the
-   empty lines it reserves for a drawing */
-
-/* the workbench on a phone and under a coarse pointer: 16 px field text, so iOS does not zoom */
-
 /* the workbench, the page bar and the header under a coarse pointer: 44 px targets; text links grow their hit area, not the line */
 @media (pointer: coarse) {
   .workbench .workspace-inputs {
@@ -10739,12 +10740,6 @@ main .page-bar h1 {
     width: 7.75rem;
   }
 }
-
-/* the Units button as an icon, named by its whole name, until its preset leaves a record's title
-   its room (German, three page actions) */
-
-/* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
-   Safety button and the title fit in one bar */
 
 /* print: the title as the page heading; the tool pages print their own sheets */
 @media print {

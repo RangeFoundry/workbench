@@ -419,6 +419,8 @@ function useTabFit(tab: ResultTab, setTab: (tab: ResultTab) => void, hasOutcome:
     }
     const observer = new ResizeObserver(measure)
     observer.observe(row)
+    // a late web font or another language widens the tabs, not the row
+    for (const t of row.querySelectorAll('[role="tab"]')) observer.observe(t)
     return () => observer.disconnect()
   }, [hasOutcome, shownTabs])
   return { short, list, shownTabs, fit }

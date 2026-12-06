@@ -419,14 +419,12 @@ function nudgeOf(
 /** Minus and plus beside the input, shown on a phone and under a coarse pointer (globals.css); the new value is announced. */
 function Stepper({
   label,
-  symbol,
   down,
   up,
   input,
   said,
 }: {
   label: string
-  symbol: string
   down: (() => void) | undefined
   up: (() => void) | undefined
   input: ReactNode
@@ -455,7 +453,7 @@ function Stepper({
         <Plus size={18} aria-hidden="true" />
       </ActionIcon>
       <span className="visually-hidden" role="status">
-        {said && `${label}: ${said} ${symbol}`}
+        {said}
       </span>
     </>
   )
@@ -590,21 +588,17 @@ export function NumberField({
       q: spec.quantity,
       unit: shown[spec.quantity],
       label: specLabel,
-      onPick: (id) => setPick(pickUnit(spec.quantity, system, id)),
+      onPick: (id) => {
+        setSaid('')
+        setPick(pickUnit(spec.quantity, system, id))
+      },
     }),
     ...errorProps(muted, hiddenError),
     ...containerProps(
       beside,
       stepper !== undefined &&
         ((input: ReactNode) => (
-          <Stepper
-            label={specLabel}
-            symbol={label}
-            down={nudge(-1)}
-            up={nudge(1)}
-            input={input}
-            said={said}
-          />
+          <Stepper label={specLabel} down={nudge(-1)} up={nudge(1)} input={input} said={said} />
         )),
     ),
   }
@@ -613,6 +607,7 @@ export function NumberField({
       ? typedFieldValue(spec.quantity, shown, raw, range)
       : fieldValueFromText(spec.quantity, shown, raw)
     setRefused(undefined)
+    if (typed) setSaid('')
     setDraft(typed && raw !== localizeNumber(v.text) ? { raw, text: v.text } : undefined)
     if (!own) return onChange(v)
     const next =
@@ -625,7 +620,8 @@ export function NumberField({
   const nudge = (dir: 1 | -1) =>
     nudgeOf(stepper, disabled ? undefined : value.si, shown[spec.quantity], range, dir, (next) => {
       change(String(next), false)
-      setSaid(localizeNumber(String(next)))
+      // the sentence of the tap: a later unit or language change does not reword a value said
+      setSaid(`${specLabel}: ${localizeNumber(String(next))} ${label}`)
     })
   return (
     <FieldInput

@@ -112,7 +112,7 @@ export function ReportIssueButton({
     <Tooltip label={i18n._(label)}>
       <ActionIcon
         variant="default"
-        visibleFrom="lg"
+        visibleFrom="sm"
         aria-label={i18n._(label)}
         className="report-issue"
         onClick={onOpen}

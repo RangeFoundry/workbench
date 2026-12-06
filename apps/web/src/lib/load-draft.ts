@@ -17,7 +17,7 @@ export type DraftTab = {
   changed: boolean
 }
 
-/** The unsaved open loads, `active` the index of the one shown; kept apart from saved loads and files. */
+/** The unsaved open loads, `active` the index of the one shown (-1 when the shown load has no draft); kept apart from saved loads and files. */
 export type LoadDraft = { tabs: DraftTab[]; active: number }
 
 export const loadDraftKey = 'loadDraft'
@@ -58,7 +58,8 @@ export function parseLoadDraft(stored: string | null): LoadDraft | undefined {
       ]
     })
     if (tabs.length === 0) return
-    const active = typeof json.active === 'number' && tabs[json.active] ? json.active : 0
+    const active =
+      typeof json.active === 'number' && (json.active === -1 || tabs[json.active]) ? json.active : 0
     return { tabs, active }
   } catch {
     return

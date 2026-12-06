@@ -13,16 +13,18 @@ const keyValue: Record<KeyQuantity, (ok: Ok) => number> = {
   energy: (ok) => ok.body.result.muzzleEnergy,
 }
 
-/** The same step of the run before this one; none on the first run or where that run has no such step. */
+/** The same step of the run before this one; none on the first run, after a switch to another load's result or where that run has no such step. */
 export function useRunBefore(ok: Ok) {
-  const [runs, setRuns] = useState<{ now: Ok; before: Ok | undefined }>({
+  const [runs, setRuns] = useState<{ now: Ok; before: Ok | undefined; top: number }>({
     now: ok,
     before: undefined,
+    top: ok.id,
   })
   let before = runs.before
   if (runs.now.id !== ok.id) {
-    setRuns({ now: ok, before: runs.now })
-    before = runs.now
+    // run numbers count up across loads: one not above every number seen is a restored result
+    before = ok.id > runs.top ? runs.now : undefined
+    setRuns({ now: ok, before, top: Math.max(runs.top, ok.id) })
   }
   return before?.steps[ok.selected]?.body ? atStep(before, ok.selected) : undefined
 }

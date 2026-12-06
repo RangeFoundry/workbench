@@ -1698,13 +1698,13 @@ function bulletNoteOf(
   )
 }
 
-/** The load workbench's state and actions: inputs, records, seating, ladder, run and result. */
 /** True once a run has taken 150 ms: a shorter run shows no loader. */
 function useLateRun(pending: boolean) {
   const [late] = useDebouncedValue(pending, 150)
   return pending && late
 }
 
+/** The load workbench's state and actions: inputs, records, seating, ladder, run and result. */
 export function useWorkbenchState() {
   const { choice, system } = useUnits()
   const { t } = useTranslation()
@@ -3177,6 +3177,8 @@ export function useWorkbenchState() {
 
   /** The linked records put into the load shown, its other values kept. */
   function putLinked(link: LinkedRecords) {
+    // a result being restored predates these records
+    if (restoring.current) restoring.current.changed = true
     return Promise.all([
       link.cartridge && loadCartridge(link.cartridge),
       link.bullet && chooseBullet(link.bullet),

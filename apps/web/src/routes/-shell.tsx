@@ -184,7 +184,7 @@ function Navigation({
         <a
           href={docs}
           className="ui-nav-item"
-          aria-label={i18n._({ id: 'shell.documentation', message: 'Documentation' })}
+          title={i18n._({ id: 'shell.documentation', message: 'Documentation' })}
         >
           <Library size={20} aria-hidden="true" focusable="false" />
           <span>{i18n._({ id: 'shell.docs', message: 'Docs' })}</span>

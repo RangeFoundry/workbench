@@ -32,7 +32,7 @@ export function RepositoryLink({
       component="a"
       href={url}
       variant="default"
-      visibleFrom="lg"
+      visibleFrom="sm"
       aria-label={i18n._(label)}
       className="repository-link"
     >

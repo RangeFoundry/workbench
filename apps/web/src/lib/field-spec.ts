@@ -79,7 +79,7 @@ export const rangeOf = (spec: FieldSpec): NumberRange => ({
 
 const decimalsOf = (x: number) => String(x).split('.')[1]?.length ?? 0
 
-/** The shown value one step up or down, rounded to the step's decimals; none outside the spec's bounds (in shown units, as typed text is read). */
+/** The shown value one step up or down: the size snapped to whole unit steps (at least one), the value to the unit's decimals; none outside the spec's bounds (in shown units, as typed text is read). */
 export function steppedValue(
   x: number,
   by: number,
@@ -87,11 +87,11 @@ export function steppedValue(
   dir: 1 | -1,
   range: { min?: number | undefined; max?: number | undefined },
 ) {
-  const d = Math.max(decimalsOf(unitStep), decimalsOf(Number(by.toFixed(decimalsOf(unitStep)))))
-  const next = Number((x + dir * by).toFixed(d))
+  const size = Math.max(1, Math.round(Math.abs(by) / unitStep)) * unitStep
+  const next = Number((x + dir * size).toFixed(decimalsOf(unitStep)))
   const inside =
     (range.min === undefined || next >= range.min) && (range.max === undefined || next <= range.max)
-  return inside ? next : undefined
+  return inside && dir * (next - x) > 0 ? next : undefined
 }
 
 /** Canonical text has a point as the decimal mark; typed text goes through {@link typedFieldValue}. */

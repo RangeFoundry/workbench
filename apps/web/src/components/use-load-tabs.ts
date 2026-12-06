@@ -266,7 +266,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     setDraftFailed(
       !keepLoadDraft({
         tabs: kept.map(({ shown: _, ...x }) => x),
-        active: Math.max(shownAt, 0),
+        active: shownAt,
       }),
     )
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the snapshot reads the shown load

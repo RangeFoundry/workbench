@@ -400,7 +400,6 @@ function PeakLimits({
 const meterLevel = (percent: number) =>
   percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined
 
-/** Peak pressure with its share of the limit and the limits table one click away, muzzle velocity and energy, then the others. */
 /** The key readouts' changes since the same step of the previous run, on a line kept for them so nothing below moves. */
 function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
   const { t } = useTranslation()
@@ -430,6 +429,7 @@ function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; syste
   )
 }
 
+/** Peak pressure with its share of the limit and the limits table one click away, muzzle velocity and energy, then the others. */
 export function Readouts({
   ok,
   system,

@@ -200,4 +200,12 @@ describe('steppedValue', () => {
     expect(steppedValue(0.05, 0.1, 0.1, -1, { min: 0 })).toBeUndefined()
     expect(steppedValue(9.95, 0.1, 0.01, 1, { max: 10 })).toBeUndefined()
   })
+
+  it('keeps the direction of the tap and moves at least one unit step', () => {
+    expect(steppedValue(40, -0.5, 0.1, 1, {})).toBe(40.5)
+    expect(steppedValue(40, -0.5, 0.1, -1, {})).toBe(39.5)
+    expect(steppedValue(40, 0.05, 0.1, 1, {})).toBe(40.1)
+    expect(steppedValue(40, 0, 0.1, -1, {})).toBe(39.9)
+    expect(steppedValue(1.5, 0.3086, 0.01, 1, {})).toBe(1.81)
+  })
 })

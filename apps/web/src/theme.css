@@ -291,6 +291,7 @@
 .result-notes > :is(.mantine-Button-root, a) {
   flex: none;
 }
+/* a phone: the charge modes on one row, the value, % Pmax and Compute under them */
 @media (width < 48em) {
   .powder-controls .mantine-SegmentedControl-root {
     flex: 1 1 100%;
@@ -526,6 +527,7 @@
   white-space: normal;
   clip-path: none;
 }
+/* a tablet's single column: a number field as wide as its number, not the card */
 @media screen and (48em <= width < 62em) {
   .workbench
     .workspace-inputs
@@ -839,6 +841,7 @@
   }
 }
 @media screen and (width < 48em), screen and (width >= 62em) {
+  /* the step size widens with its digits under a text-spacing override (WCAG 2.2 SC 1.4.12) */
   @supports (field-sizing: content) {
     .workbench
       .workspace-inputs
@@ -942,12 +945,15 @@
 .message :is(.mantine-Alert-title, .mantine-Alert-message, .mantine-Alert-icon) {
   color: var(--message-fg);
 }
+/* forced colors drop the selected segment's fill (the indicator, and the label's ::before until the
+   control has measured itself): its border marks it */
 @media (forced-colors: active) {
   .mantine-SegmentedControl-indicator,
   .mantine-SegmentedControl-label[data-active]::before {
     border: 2px solid Highlight;
   }
 }
+/* settings: one body height for every tab, so switching moves nothing; Close in a footer line */
 @media screen and (width >= 36em) {
   .settings-dialog .mantine-Tabs-root {
     min-height: min(31rem, 100dvh - 10rem);
@@ -976,6 +982,7 @@
 .settings-dialog :is(.mantine-Checkbox-description, .mantine-InputWrapper-description) {
   font-size: 0.75rem;
 }
+/* workbench defaults: the label and its note left, the field right */
 @media (width >= 48em) {
   .workbench-defaults .mantine-InputWrapper-root {
     display: grid;
@@ -1132,6 +1139,8 @@
     min-height: 24px;
   }
 }
+/* a phone: no drawing yet is one compact note above the inputs, without the panel's title and the
+   empty lines it reserves for a drawing */
 @media screen and (width < 48em) {
   .designer
     .workspace-results:has(.mantine-EmptyState-root)
@@ -1143,6 +1152,7 @@
     margin-block: var(--space-xs);
   }
 }
+/* the workbench on a phone and under a coarse pointer: 16 px field text, so iOS does not zoom */
 @media screen and (width < 48em), (pointer: coarse) {
   .workbench :is(input, select, textarea, .mantine-Input-input),
   .workbench .workspace-inputs :is(.panel-fields, .seating-slot, .panel-head) .mantine-Input-input {
@@ -1195,23 +1205,25 @@
     --ai-size: 2.75rem;
   }
 
-  /* the card's row: label, minus, the value with its unit, plus */
-  .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) {
-    grid-template-columns: minmax(0, 1fr) auto calc(var(--value-col) + var(--unit-col)) auto;
-  }
+  /* the card's row: label, minus, the value with its unit, plus; only where the card's row grid sets its columns (globals.css) */
+  @media (width < 48em), (width >= 62em) {
+    .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) {
+      grid-template-columns: minmax(0, 1fr) auto calc(var(--value-col) + var(--unit-col)) auto;
+    }
 
-  .workbench
-    .workspace-inputs
-    .mantine-InputWrapper-root:has(> .field-step)
-    > .mantine-InputWrapper-label {
-    grid-column: 1;
-  }
+    .workbench
+      .workspace-inputs
+      .mantine-InputWrapper-root:has(> .field-step)
+      > .mantine-InputWrapper-label {
+      grid-column: 1;
+    }
 
-  .workbench
-    .workspace-inputs
-    .mantine-InputWrapper-root:has(> .field-step)
-    > .mantine-Input-wrapper {
-    grid-column: auto;
+    .workbench
+      .workspace-inputs
+      .mantine-InputWrapper-root:has(> .field-step)
+      > .mantine-Input-wrapper {
+      grid-column: auto;
+    }
   }
 }
 @media (pointer: coarse) {
@@ -1347,6 +1359,8 @@
     min-height: var(--button-height, 2.25rem);
   }
 }
+/* the Units button as an icon, named by its whole name, until its preset leaves a record's title
+   its room (German, three page actions) */
 @media screen and (width >= 75em) and (width < 108em) {
   /* beats the bar's left-section padding, so the icon sits in the middle */
   .page-bar .units-link.mantine-Button-root[data-with-left-section] {
@@ -1366,6 +1380,9 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
+     Safety button and the title fit in one bar */
   .page-bar .toolbar > .bar-icon.mantine-Button-root {
     width: var(--button-height, 2.25rem);
     padding: 0;
