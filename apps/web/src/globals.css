@@ -3562,12 +3562,15 @@ main .library-head.page-panel-head > .page-panel-title {
   white-space: nowrap;
 }
 
+/* the load wraps to a second line before it is cut, so the powder's name stays whole */
 .run-line > .load-identity {
+  display: -webkit-box;
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .burn-rate p {
@@ -3687,6 +3690,17 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .result-notes > .result-notes-counts {
   color: var(--ink);
+}
+
+/* the first warning is read in full: its line wraps and grows, the counts' line keeps its height */
+.result-notes[data-kind="warning"] {
+  height: auto;
+  min-height: 1.875rem;
+  white-space: normal;
+}
+
+.result-notes[data-kind="warning"] > .result-notes-counts {
+  overflow: visible;
 }
 
 .flag > svg {
@@ -6787,10 +6801,15 @@ main .library-head.page-panel-head > .page-panel-title {
   align-items: center;
   height: 1.625rem;
   padding: 0 var(--space-sm);
-  background: var(--caution-bg);
-  color: var(--caution-fg);
+  border: 1px solid var(--warn-border);
+  color: var(--ink);
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* amber outline and icon, ink text: the amber fill is kept for a run's warnings */
+.workbench .run-line > .notice-text > svg {
+  color: var(--warn-text);
 }
 
 @media print {
@@ -11256,16 +11275,19 @@ main .page-bar h1 {
   flex: none;
 }
 
-/* the Safety buttons of the bars: light yellow with the caution text color, the contrast of
-   the caution notes in both themes */
+/* the Safety buttons of the bars: amber outline and icon, ink text, the same as the simulation notice; the amber fill is kept for a run's warnings */
 .safety-light {
-  border: 1px solid color-mix(in srgb, var(--caution-fg) 35%, transparent);
-  background: var(--caution-bg);
-  color: var(--caution-fg);
+  border: 1px solid var(--warn-border);
+  background: transparent;
+  color: var(--ink);
+}
+
+.safety-light svg {
+  color: var(--warn-text);
 }
 
 .safety-light:hover {
-  background: color-mix(in srgb, var(--caution-bg), var(--caution-fg) 12%);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 /* below 75em the bar is the first row of the page, so a title with the 1.4.12 text spacing or a

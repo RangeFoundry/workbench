@@ -456,12 +456,13 @@ export function Readouts({
               printedRange(band.pressure, system, t)
             ) : (
               <>
-                <span className="visually-hidden">
-                  {band.sampled ? t('5th to 95th percentile') : t('range')}{' '}
-                </span>
-                {t('{low} to {high}', {
+                {band.sampled && (
+                  <span className="visually-hidden">{t('5th to 95th percentile')} </span>
+                )}
+                {t('range {low} to {high} {unit}', {
                   low: formatQuantity('pressure', system, band.pressure.low),
                   high: formatQuantity('pressure', system, band.pressure.high),
+                  unit: system.pressure.symbol,
                 })}
               </>
             )}
@@ -779,7 +780,10 @@ export function LadderStrip({
   }, [selectedStep, runId])
   return (
     <fieldset className="ladder-strip" data-stale={stale || undefined}>
-      <legend className="ladder-legend">{ladderName(ok, t)}</legend>
+      {/* one step is no ladder: its legend names the charge alone, for screen readers */}
+      <legend className={steps.length > 1 ? 'ladder-legend' : 'visually-hidden'}>
+        {steps.length > 1 ? ladderName(ok, t) : t('Charge')}
+      </legend>
       {ok && steps.length > 1 ? (
         // native radios: arrow keys move and select; Home and End are added
         <div
@@ -815,11 +819,11 @@ export function LadderStrip({
               />
               {/* a selector: the readouts and the Ladder table give each step's values; the cell shows what the step varies, its step number is for screen readers and the main charge's tooltip */}
               <span className="visually-hidden">
-                {s.label === '0'
-                  ? t('Step {label}, main:', { label: s.label })
+                {s.main
+                  ? t('Step {label}, as entered:', { label: s.label })
                   : t('Step {label}:', { label: s.label })}{' '}
               </span>
-              <strong title={s.label === '0' ? t('Main charge') : undefined}>{value(s)}</strong>{' '}
+              <strong title={s.main ? t('As entered') : undefined}>{value(s)}</strong>{' '}
               {s.d?.ofMax && (
                 <span className="cell-percent">{formatNumber(s.d.ofMax.percent, 0)} %</span>
               )}{' '}
@@ -837,8 +841,8 @@ export function LadderStrip({
         // one step as text: its values are the readouts above, its warnings the notes line
         <span className="ladder-step">
           {ok
-            ? t('Step 0, main, {charge}', { charge: chargeText })
-            : t('Step 0, main, {charge}, not run', { charge: chargeText })}
+            ? t('Charge: {charge}', { charge: chargeText })
+            : t('Charge: {charge}, not run', { charge: chargeText })}
         </span>
       )}
     </fieldset>
@@ -935,7 +939,7 @@ function LadderRow({
   return (
     <tr aria-current={current ? 'true' : undefined} data-lot={which}>
       <td data-label={t('Step')}>
-        {s.label === '0' && !which ? `${s.label} ${t('main')}` : s.label}
+        {s.main && !which ? t('{label}, as entered', { label: s.label }) : s.label}
       </td>
       <td data-label={lead[0]} className="num">
         {value(s)}

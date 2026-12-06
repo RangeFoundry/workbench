@@ -83,6 +83,7 @@ import {
   resultNotes,
   type ShownStep,
   selectedLabel,
+  selectedMain,
   shownSteps,
   singleCharge,
   volumeNoteText,
@@ -393,8 +394,8 @@ function mainChargeText(load: Load, ok: OkOutcome | undefined) {
 /** The print's result title of the main step: its charge, or the seating or temperature a ladder of those varies. */
 const mainResultTitle = (ok: OkOutcome, value: string, t: Translate) =>
   singleCharge(ok)
-    ? t('Result, {value}', { value: t('{label} main', { label: value }) })
-    : t('Result, main charge: {value}', { value })
+    ? t('Result, {value}', { value: t('{label}, as entered', { label: value }) })
+    : t('Result, charge as entered: {value}', { value })
 
 /** The workbench's print view: the load, its inputs, the result, the warnings and what follows. */
 function Report(props: ReportProps) {
@@ -445,7 +446,7 @@ function Report(props: ReportProps) {
       )}
       <h2>
         {steps.length > 1 && shownStep
-          ? selectedLabel(ok) === '0'
+          ? selectedMain(ok)
             ? mainResultTitle(ok, props.mainCharge ?? stepValue(shownStep), t)
             : t('Result, step {step}: {value}', {
                 step: selectedLabel(ok),
@@ -516,6 +517,7 @@ function sheetSteps(
   return steps.map((s) => ({
     n: s.n,
     label: s.label,
+    main: s.main,
     charge: stepValue(s),
     pressure:
       s.at &&

@@ -7,8 +7,10 @@ import { printAlone, usePortalBody } from './print.ts'
 /** One charge of the load as the sheets show it: display texts, simulated values. */
 type SheetStep = {
   n: number
-  /** The step relative to the main charge, 0. */
+  /** The step's number, 1 to n. */
   label: string
+  /** The step runs the load as entered. */
+  main: boolean
   charge: string
   pressure?: string | undefined
   ofMax?: string | undefined
@@ -95,7 +97,7 @@ export function LoadSheets({
             {steps.map((s) => (
               <tr key={s.n}>
                 <td className="num">
-                  {s.label === '0' ? t('{label} main', { label: s.charge }) : s.charge}
+                  {s.main ? t('{label}, as entered', { label: s.charge }) : s.charge}
                 </td>
                 {simulated && (
                   <>
@@ -121,11 +123,11 @@ export function LoadSheets({
       {steps.map((s) => (
         <section key={s.n} className="load-sheet step">
           <h1>
-            {s.label !== '0'
+            {!s.main
               ? t('Step {label}: {value}', { label: s.label, value: s.charge })
               : by
-                ? t('{label} main', { label: s.charge })
-                : t('Main charge: {value}', { value: s.charge })}
+                ? t('{label}, as entered', { label: s.charge })
+                : t('As entered: {value}', { value: s.charge })}
           </h1>
           <p className="sheet-sub">{title}</p>
           {table}

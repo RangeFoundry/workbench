@@ -27,14 +27,14 @@ test('the report prints the range with its unit, the inputs with their digits an
     report(page).getByText(/^Corner-case range, input tolerances: \d+ to \d+ psi$/),
   ).toBeVisible()
   await expect(
-    report(page).getByRole('heading', { name: /^Result, main charge: 37\.0 gr$/ }),
+    report(page).getByRole('heading', { name: /^Result, charge as entered: 37\.0 gr$/ }),
   ).toBeVisible()
   const row = (name: string) => report(page).getByRole('row', { name: new RegExp(`^${name} `) })
   await expect(row('Bore diameter')).toContainText('.3000 in')
   await expect(row('COAL')).toContainText('2.8000 in')
   await expect(row('Seating depth')).toContainText('.4157 in')
   await expect(report(page)).not.toContainText(/step 0/i)
-  await expect(report(page)).toContainText('Barrel length study, main step (simulation)')
+  await expect(report(page)).toContainText('Barrel length study, step 1 (simulation)')
 })
 
 test('the Print menu leaves out the sections unticked, also on the next visit', async ({

@@ -586,7 +586,7 @@ test('a run from the Ladder table tab updates the status beside the notice', asy
   await charge.fill('2.3')
   await charge.press('Control+Enter')
   await expect(result.getByRole('status').filter({ hasText: /^Simulation done\./ })).toHaveText(
-    /^Simulation done\. Step 0, 2\.30 g/,
+    /^Simulation done\. Step 1, 2\.30 g/,
     { timeout: 15_000 },
   )
   await expect(result.getByText('Simulation, not load data')).toBeVisible()

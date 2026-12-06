@@ -12,6 +12,7 @@ import {
   bandLine,
   bandNotice,
   bulletLeadTime,
+  mainStep,
   percentOfPressureLimit,
   rangeCardNote,
   rangeHero,
@@ -20,7 +21,6 @@ import {
   shownWarnings,
   solidFillWarning,
   statusText,
-  stepLabel,
 } from '../src/lib/workbench.ts'
 import { defined, missing } from './defined.ts'
 
@@ -266,22 +266,13 @@ describe('mmLength', () => {
   })
 })
 
-describe('stepLabel', () => {
-  // the main charge is 0, lower charges count down, higher ones up
-  const labels = (n: number, d: 'up' | 'down' | 'around') =>
-    Array.from({ length: n }, (_, i) => stepLabel(i, n, d))
-  it('counts up from the main charge', () => {
-    expect(labels(3, 'up')).toEqual(['0', '+1', '+2'])
-  })
-  it('counts down from the main charge', () => {
-    expect(labels(3, 'down')).toEqual(['0', '−1', '−2'])
-  })
-  it('centers around the main charge, lowest first', () => {
-    expect(labels(5, 'around')).toEqual(['−2', '−1', '0', '+1', '+2'])
-  })
-  it('gives the one step 0', () => {
-    expect(labels(1, 'up')).toEqual(['0'])
-    expect(labels(1, 'around')).toEqual(['0'])
+describe('mainStep', () => {
+  // the step that runs the load as entered
+  it('is the first step up or down and the middle one around', () => {
+    expect(mainStep(3, 'up')).toBe(0)
+    expect(mainStep(3, 'down')).toBe(0)
+    expect(mainStep(5, 'around')).toBe(2)
+    expect(mainStep(1, 'around')).toBe(0)
   })
 })
 

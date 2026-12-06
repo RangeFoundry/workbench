@@ -158,7 +158,7 @@ export function SafetyDialog() {
   )
 }
 
-/** Light yellow from the caution tokens of `.safety-light` in globals.css (about 8:1); labeled from 75em, icon only in the phone top bar, screen only. */
+/** An amber outline and icon with ink text (`.safety-light` in globals.css); labeled from 75em, icon only in the phone top bar, screen only. */
 export function SafetyBarButton({
   iconOnly = false,
   className,

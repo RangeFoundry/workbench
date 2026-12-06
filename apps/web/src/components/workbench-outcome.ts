@@ -25,6 +25,7 @@ import { sayLingui } from '../lib/wording.ts'
 import {
   bandLine,
   bulletLeadTime,
+  mainStep,
   percentOfPressureLimit,
   type ShownWarning,
   shownWarnings,
@@ -500,9 +501,12 @@ export function resultLine(
   return t('Step {step}, {at}: {values}.', { step: selectedLabel(ok), at, values })
 }
 
-/** The shown step's label relative to the main charge. */
-export const selectedLabel = (ok: Extract<Outcome, { kind: 'ok' }>) =>
-  stepLabel(ok.selected, ok.steps.length, ok.direction)
+/** The shown step's number, 1 to n. */
+export const selectedLabel = (ok: Extract<Outcome, { kind: 'ok' }>) => stepLabel(ok.selected)
+
+/** The shown step runs the load as entered. */
+export const selectedMain = (ok: Extract<Outcome, { kind: 'ok' }>) =>
+  ok.selected === mainStep(ok.steps.length, ok.direction)
 
 /** Warning codes that flag a step as outside the model; the others are about limits. */
 const modelCodes = ['rangeIncomplete', 'chargeTooSmall']
@@ -567,11 +571,12 @@ export function shownSteps(ok: Extract<Outcome, { kind: 'ok' }> | undefined, t: 
   return (ok?.steps ?? []).map((s, i) => {
     const at = ok && s.body ? atStep(ok, i) : undefined
     // `n` keeps the order the selection uses; `label` is what the page shows
-    const label = stepLabel(i, ok?.steps.length ?? 1, ok?.direction ?? 'up')
     return {
       ...s,
       n: i + 1,
-      label,
+      label: stepLabel(i),
+      // the step that runs the load as entered
+      main: i === mainStep(ok?.steps.length ?? 1, ok?.direction ?? 'up'),
       at,
       d: at && derived(at, t),
       flag: at ? stepFlag(at, t) : undefined,

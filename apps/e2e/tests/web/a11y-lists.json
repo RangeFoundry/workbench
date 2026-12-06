@@ -221,9 +221,9 @@
     },
     {
       "rule": "color-contrast",
-      "node": "title=\"Main charge\"",
+      "node": "title=\"As entered\"",
       "where": "workbench",
-      "reason": "Main charge of the ladder, outside the part of the window or scroll box that shows (the page scrolls to it), which axe reports as covered. Measured against the page background it has 5:1 or more in both themes."
+      "reason": "The step as entered of the ladder, outside the part of the window or scroll box that shows (the page scrolls to it), which axe reports as covered. Measured against the page background it has 5:1 or more in both themes."
     },
     {
       "rule": "color-contrast",
