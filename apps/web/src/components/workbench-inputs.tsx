@@ -101,7 +101,7 @@ import type { InputPanel } from '../lib/workbench.ts'
 import { type DefaultKey, defaultSource } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/workbench-inputs.json' with { type: 'json' }
 import { BaseFormField } from './bullet-base.tsx'
-import { offerUndo } from './confirm.tsx'
+import { loadUndo, offerUndo } from './confirm.tsx'
 import { Noted } from './field-table.tsx'
 import { LotField } from './load-notes.tsx'
 import { NavIcon } from './nav-icons.tsx'
@@ -114,7 +114,6 @@ import { RecordSourceMark } from './source-mark.tsx'
 import { untypedLines } from './untyped-values.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
-import { loadUndo } from './use-load-tabs.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts'
 import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
@@ -2114,10 +2113,12 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
     const card = e.currentTarget.closest('section')
     resetKeys(keys)
     // the button goes with the changes, so the focus stays in the card
-    ;(
-      card?.querySelector<HTMLElement>('.more-toggle') ??
-      card?.querySelector<HTMLElement>('.panel-head input')
-    )?.focus()
+    const toggle = card?.querySelector<HTMLElement>('.more-toggle')
+    // a card without fields behind its More hides the toggle: its picker takes the focus
+    const target = toggle?.offsetParent
+      ? toggle
+      : card?.querySelector<HTMLElement>('.panel-head input')
+    target?.focus()
   }
   const resetAll = () => {
     // the load as it was, opened again by Undo as a tab switch does

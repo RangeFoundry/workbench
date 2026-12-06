@@ -8,7 +8,7 @@ import { nth } from '../lib/nth.ts'
 import { openLoadsKey, openLoadsText, parseOpenLoads } from '../lib/open-loads.ts'
 import { linkParams } from '../lib/query.ts'
 import { namedKey, renamedKey } from '../lib/user-data.ts'
-import { confirmDialog, withdrawUndo } from './confirm.tsx'
+import { confirmDialog, loadUndo, withdrawUndo } from './confirm.tsx'
 import type { FileState } from './file-menu.tsx'
 import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 
@@ -57,9 +57,6 @@ const urlAsksForLoad = () =>
   linkParams(window.location).has('units')
 
 /** The open loads: the tabs, switching, opening saved loads and the stored open set. */
-/** The undo scope of the shown load, withdrawn when another load takes its place. */
-export const loadUndo = 'load'
-
 export function useLoadTabs(load: UseWorkbenchStateResult) {
   const { t } = useTranslation()
   const [tabs, setTabs] = useState<Tab[]>(() => [blank()])

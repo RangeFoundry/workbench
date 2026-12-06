@@ -51,6 +51,9 @@ export function offerUndo(text: LinguiSay, undo: () => unknown, scope?: string) 
   return n
 }
 
+/** The undo scope of the workbench's shown load, withdrawn when another load takes its place. */
+export const loadUndo = 'load'
+
 /** Ends the notice of `scope`, whose Undo no longer applies. */
 export function withdrawUndo(scope: string) {
   if (offer?.scope === scope) close(offer)
