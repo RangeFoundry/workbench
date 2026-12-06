@@ -37,23 +37,23 @@ import { BurnRate, ErrorView, LadderStrip, LadderTable, Readouts } from './workb
 export const Measurements = dynamic(
   () => import('./measurements.tsx').then((m) => m.Measurements),
   {
-    loading: () => <Loading what="the measurements" inline />,
+    loading: () => <Loading what="the measurements" tab />,
   },
 )
 
 const PowderCompare = dynamic(() => import('./powder-compare.tsx').then((m) => m.PowderCompare), {
-  loading: () => <Loading what="the powder comparison" inline />,
+  loading: () => <Loading what="the powder comparison" tab />,
 })
 
 const TrajectoryForm = dynamic(
   () => import('./trajectory-form.tsx').then((m) => m.TrajectoryForm),
   {
-    loading: () => <Loading what="the trajectory" inline />,
+    loading: () => <Loading what="the trajectory" tab />,
   },
 )
 
 const GroupsTab = dynamic(() => import('./groups-tab.tsx').then((m) => m.GroupsTab), {
-  loading: () => <Loading what="the shot groups" inline />,
+  loading: () => <Loading what="the shot groups" tab />,
 })
 
 /** The result tabs; Cartridge only in a low desktop window (`shortFrame`), where the figure leaves the inputs. */

@@ -191,17 +191,21 @@ describe('the cartridge record', () => {
     // the tolerance (and in the chamber the clearance) has a column and a title of its own
     expect(heads('metric-grams')).toEqual([
       'Symbol',
+      'Quantity',
       'Max (mm)',
       'Tolerance',
       'Symbol',
+      'Quantity',
       'Min (mm)',
       'Tolerance, clearance',
     ])
     expect(heads('us')).toEqual([
       'Symbol',
+      'Quantity',
       'Max (in)',
       'Tolerance',
       'Symbol',
+      'Quantity',
       'Min (in)',
       'Tolerance, clearance',
     ])

@@ -165,7 +165,7 @@ export function InteriorChart({
   ]
   // the data tables: each unit in its column head, the cells numbers only
   const cells = (s: ReturnType<typeof at>): [string, string][] => [
-    [t('Time ({unit})', { unit: 'ms' }), formatNumber(s.time * 1e3, 3)],
+    [t('Time ({unit})', { unit: 'ms' }), msText(s.time).replace(' ms', '')],
     [t('Travel ({unit})', { unit: system.length.symbol }), lengthText('travel', system, s.travel)],
     [
       t('Breech pressure ({unit})', { unit: system.pressure.symbol }),

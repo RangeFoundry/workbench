@@ -105,19 +105,23 @@ export function Loading({
   what,
   rows = 3,
   inline = false,
+  tab = false,
 }: {
   what: Loadable
   rows?: number | undefined
   inline?: boolean
+  /** A lazy tab's line: announced, and keeping the tab's room. */
+  tab?: boolean
 }) {
   const { i18n } = useLingui()
   const line = i18n._(loadingLines[what])
-  if (inline)
+  if (tab)
     return (
       <p role="status" className="loading-line">
         {line}
       </p>
     )
+  if (inline) return <p>{line}</p>
   return (
     <div role="status">
       <Text size="sm" c="dimmed">
