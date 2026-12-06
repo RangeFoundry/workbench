@@ -6159,9 +6159,10 @@ main .library-head.page-panel-head > .page-panel-title {
     border-color: var(--line);
   }
 
+  /* 2 px as the buttons' ring (WCAG 2.4.7) */
   .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:focus {
     border-color: var(--accent);
-    outline: 1px solid var(--accent);
+    outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
 

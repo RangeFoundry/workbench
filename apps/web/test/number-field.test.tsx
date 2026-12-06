@@ -30,9 +30,11 @@ const inputOf = (html: string) => /<input[^>]*>/.exec(html)?.[0] ?? ''
 afterEach(() => setShownLanguage('en'))
 
 describe('a number field under English', () => {
-  it('is a number input for a signed quantity and shows the point', () => {
+  it('is a text input with the full keyboard for a signed quantity and shows the point', () => {
+    // a native number input would show the browser's decimal mark ("12,5" in a German browser)
     const input = inputOf(field({ quantity: 'temperature' }, '12.5'))
-    expect(input).toContain('type="number"')
+    expect(input).not.toContain('type="number"')
+    expect(input).not.toContain('inputMode')
     expect(input).toContain('value="12.5"')
   })
 

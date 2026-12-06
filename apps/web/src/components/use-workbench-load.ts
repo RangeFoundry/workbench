@@ -140,11 +140,13 @@ import { changedFromRecord, recordValuesOf, resetsToDefault } from '../lib/recor
 import { pmaxBar, type SpecKey, specValueKeys, typedSpec } from '../lib/record-specs.ts'
 import {
   type LadderDirection,
+  maxLadderSteps,
   type RunnableLadderKind,
   runKindOf,
   type SeatingLengths,
   type SeatingStep,
   seatingLadder,
+  stepsError,
   temperatureLadder,
   temperatureLadderBlockReason,
 } from '../lib/seating-ladder.ts'
@@ -213,7 +215,6 @@ import {
   emptyStep,
   firearmMassSpec,
   ladderSpec,
-  maxLadderSteps,
   requiredModelKeys,
   type SeatingSlotName,
   seatingSlotNames,
@@ -2364,6 +2365,7 @@ export function useWorkbenchState() {
     setOpenedUnmarked(false)
     setSearchKey((k) => k + 1)
     setLadderSteps(1)
+    setStepsDraft(undefined)
     setLadder({ ladderStep: emptyStep })
     setLadderKind('charge')
     setSeatStep({ seatStep: emptyStep })
@@ -2676,7 +2678,7 @@ export function useWorkbenchState() {
       setLadderError(ladderInvalid?.(t, i18n))
       // the seating ladder's reasons are about the seating, not about one field: the status line names them too
       if (ladderInvalid && ladderKind !== 'charge') setStatus({ say: ladderInvalid })
-      invalid = hasErrors || ladderInvalid !== undefined || refused !== undefined
+      invalid = hasErrors || ladderInvalid !== undefined || refused !== undefined || inputsBlocked()
       // on phones the field sits in the Load tab, which is hidden while Results is open
       if (invalid) workspace.current?.showInputs()
     })
@@ -2692,6 +2694,11 @@ export function useWorkbenchState() {
     void send()
     return true
   }
+
+  /** A value its field refuses that the form does not hold, the barrel length or a typed count of ladder steps: a run would take the last valid one. */
+  const inputsBlocked = () =>
+    seatedNow.current.barrelInvalid === true ||
+    (stepsDraft !== undefined && stepsError(stepsDraft, direction === 'around') !== undefined)
 
   /** The message of a typed Pmax, L3 or bulk density its field refuses: a run would read the record's instead. */
   function specError() {
@@ -3046,7 +3053,8 @@ export function useWorkbenchState() {
       !form.isValid() ||
       (gunWeight !== undefined &&
         fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
-      stepError() !== undefined
+      stepError() !== undefined ||
+      inputsBlocked()
     if (!changed || loading) return
     if (cartridgeNeeded === 'cartridge') {
       setStatus({ say: (t) => t(cipRecordNeededMessage) })
@@ -3163,6 +3171,7 @@ export function useWorkbenchState() {
   /** The ladder a link carries: its step count, kind, step size and direction. */
   function applyLadder(l: NonNullable<ReturnType<typeof queryLadder>>) {
     setLadderSteps(l.steps)
+    setStepsDraft(undefined)
     setLadderKind(l.kind)
     if (l.kind === 'seating') setSeatStep({ seatStep: l.ladderStep })
     else if (l.kind === 'temperature') setTempStep({ tempStep: l.ladderStep })

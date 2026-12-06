@@ -301,7 +301,7 @@ function FieldEnd({
   )
 }
 
-/** A twist ("1:8" or "8") is text; under a decimal point a field taking negatives is a native number input (the iOS minus key), under a comma every field is text read by `parseNumber`, as number inputs take the point only from a key press. */
+/** A twist ("1:8" or "8") is text; a field taking negatives is text with the full keyboard (the iOS decimal keypad has no minus key, and a native number input writes the browser's decimal mark, not the language's); under a comma every field is text read by `parseNumber`, as number inputs take the point only from a key press. */
 function FieldInput({
   common,
   quantity,
@@ -343,11 +343,8 @@ function FieldInput({
       <TextInput
         {...common}
         ref={keepFocus}
-        {...(quantity !== 'twist' &&
-          (comma
-            ? // the decimal keypad of a phone has no minus key: a signed field keeps the full keyboard
-              !signed && { inputMode: 'decimal' as const }
-            : { type: 'number', step: 'any' }))}
+        // the decimal keypad of a phone has no minus key: a signed field keeps the full keyboard
+        {...(quantity !== 'twist' && !signed && { inputMode: 'decimal' as const })}
         value={text}
         onChange={(e) => onText(e.currentTarget.value, true)}
       />
@@ -382,7 +379,7 @@ function FieldInput({
 
 const noValue: FieldValue = { text: '', si: undefined }
 
-/** The unit is part of the label for screen readers; a field taking negatives stays a native number input, as `NumberInput` defaults to `inputMode="decimal"` and the iOS decimal keypad has no minus key. */
+/** The unit is part of the label for screen readers; a field taking negatives is a text input, as `NumberInput` defaults to `inputMode="decimal"` and the iOS decimal keypad has no minus key. */
 export function NumberField({
   spec,
   system,

@@ -78,13 +78,16 @@ import {
   type LadderDirection,
   ladderKinds,
   ladderValues,
+  maxLadderSteps,
   runKindOf,
+  stepsError,
   temperatureLadderBlockReason,
 } from '../lib/seating-ladder.ts'
 import { shortcutAriaKeys, shortcutLabel } from '../lib/shortcuts.ts'
 import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { cartridgeOptionText } from '../lib/standards.ts'
 import { controlSize } from '../lib/theme.ts'
+import { travelCause } from '../lib/travel-cause.ts'
 import {
   fixedFieldText,
   formatQuantity,
@@ -189,8 +192,6 @@ export const temperatureStepSpec = {
   min: 0,
 } as const satisfies FieldSpec
 
-/** Steps the API accepts at most (`caps.ladderSteps`). */
-export const maxLadderSteps = 21
 /** A link's or file's direction; anything else is up. */
 export const directionOf = (v: string | null): LadderDirection =>
   v === 'down' || v === 'around' ? v : 'up'
@@ -340,27 +341,35 @@ function StepCountInput() {
   } = useLoad()
   const { t } = useTranslation()
   const around = direction === 'around'
+  // an empty field is wrong once left; a number out of range at once
+  const [left, setLeft] = useState(false)
+  const draftError =
+    stepsDraft === undefined || (stepsDraft === '' && !left)
+      ? undefined
+      : stepsError(stepsDraft, around)
   return (
     <NumberInput
       className="ladder-steps"
-      label={around ? t('Steps each side') : t('Ladder steps')}
+      label={stepsLabel(around, t)}
       labelProps={{ className: 'visually-hidden' }}
       hideControls
-      // around, 0 steps each side is the charge alone
-      min={around ? 0 : 1}
-      max={around ? (maxLadderSteps - 1) / 2 : maxLadderSteps}
       allowDecimal={false}
-      clampBehavior="strict"
+      // a count out of range stays as typed with its message: no silent clamp
+      clampBehavior="none"
       value={stepsDraft ?? (around ? (ladderSteps - 1) / 2 : ladderSteps)}
+      error={draftError?.(t)}
       onChange={(v) => {
         setStepsDraft(v)
-        // an empty field keeps the count
-        if (typeof v !== 'number') return
+        setLeft(false)
+        if (typeof v !== 'number' || stepsError(v, around)) return
         markChanged()
         setLadderSteps(around ? 2 * v + 1 : v)
         setLadderError(undefined)
       }}
-      onBlur={() => setStepsDraft(undefined)}
+      onBlur={() => {
+        setLeft(true)
+        if (stepsDraft !== undefined && !stepsError(stepsDraft, around)) setStepsDraft(undefined)
+      }}
     />
   )
 }
@@ -420,7 +429,8 @@ function LadderKindChoice() {
 
 /** The ladder's direction from the charge, beside its steps: it changes which charges run. */
 function DirectionChoice() {
-  const { direction, ladderSteps, markChanged, setLadderSteps, setDirection } = useLoad()
+  const { direction, ladderSteps, markChanged, setLadderSteps, setDirection, setStepsDraft } =
+    useLoad()
   const id = useId()
   const { t } = useTranslation()
   return (
@@ -433,27 +443,35 @@ function DirectionChoice() {
         markChanged()
         // around the charge needs an odd count of charges
         if (next === 'around' && ladderSteps % 2 === 0) setLadderSteps(ladderSteps + 1)
+        // a typed count belongs to the old direction's way of counting
+        setStepsDraft(undefined)
         setDirection(next)
       }}
     />
   )
 }
 
+/** The count's label with the range it takes, so it shows before a wrong count does. */
+const stepsLabel = (around: boolean, t: Translator['t']) =>
+  around
+    ? t('Steps each side ({min} to {max})', { min: 0, max: (maxLadderSteps - 1) / 2 })
+    : t('Ladder steps ({min} to {max})', { min: 1, max: maxLadderSteps })
+
 function LadderInputs() {
   const { direction } = useLoad()
   const { t } = useTranslation()
-  const stepsLabel = direction === 'around' ? t('Steps each side') : t('Ladder steps')
+  const around = direction === 'around'
   return (
     // the count and the step size in one row of one unit
     <div className="pair-row wide">
       <span
         aria-hidden="true"
-        title={
-          direction === 'around' ? t('The charge is the middle step.') : t('The charge is step 1.')
-        }
+        title={around ? t('The charge is the middle step.') : t('The charge is step 1.')}
       >
         {/* around, the longer label alone fits the row */}
-        {direction === 'around' ? stepsLabel : t('Ladder steps, size')}
+        {around
+          ? stepsLabel(true, t)
+          : t('Ladder steps ({min} to {max}), size', { min: 1, max: maxLadderSteps })}
       </span>
       {/* the state is the number of charges; around the charge the field counts the steps per side */}
       <StepCountInput />
@@ -1296,6 +1314,13 @@ function LoadField({ name: key }: { name: string }) {
       error={
         props.error &&
         ((s) =>
+          (key === 'travel'
+            ? travelCause(
+                { travel: fields.travel?.si, seated: seated.travel, barrel: seated.barrelField },
+                s,
+                t,
+              )
+            : undefined) ??
           fieldError(spec, fields[key], s, i18n) ??
           burnFormError(siValues(fields), key, t) ??
           // a message a run set, as the engraving values needing each other

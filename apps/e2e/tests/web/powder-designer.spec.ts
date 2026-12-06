@@ -27,7 +27,7 @@ const burnLaw: [string, string][] = [
 
 // the accessible name of a number field ends in its unit: `Vivacity (1/s)`
 const field = (page: Page, name: string) =>
-  page.getByRole('spinbutton', { name: new RegExp(`^${name}( \\(|$)`) })
+  page.getByRole('textbox', { name: new RegExp(`^${name}( \\(|$)`) })
 
 async function design(page: Page) {
   await gotoHydrated(page, '/powders/designer')

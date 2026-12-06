@@ -28,6 +28,9 @@ export interface FieldSpec {
   /** Bounds in display units, only where they hold in every unit of the quantity. */
   min?: number
   max?: number
+  /** Bounds in SI, for a quantity whose bounds differ by unit (a temperature); checked at the field's decimals. */
+  siMin?: number
+  siMax?: number
   /** The value must be greater than 0. */
   positive?: boolean
   /** The value must be a whole number. */

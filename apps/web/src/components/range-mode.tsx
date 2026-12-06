@@ -301,7 +301,6 @@ export function RangeMode() {
                 <TextInput
                   label={t('Air temperature ({unit})', { unit: system.temperature.symbol })}
                   size="lg"
-                  inputMode="decimal"
                   value={r.weather.temperature}
                   onChange={(e) =>
                     void r.keep({
