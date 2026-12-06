@@ -1411,6 +1411,10 @@ export function Workbench() {
     listOpener.current = '.load-switch'
     setListOpen(true)
   }, [])
+  const openListFromStart = useCallback(() => {
+    listOpener.current = '.start-open'
+    setListOpen(true)
+  }, [])
   // the Open menu's starts keep their identity, so the File menu's memo holds; they run the actions of the latest render
   const starts = useRef({ asNewLoad, reset })
   starts.current = { asNewLoad, reset }
@@ -1553,7 +1557,13 @@ export function Workbench() {
                 ref={workspace}
                 className="workbench"
                 inputsLabel={t('Load')}
-                inputs={fresh ? <StartCard onAct={markStartCardUsed} /> : <InputCards />}
+                inputs={
+                  fresh ? (
+                    <StartCard onAct={markStartCardUsed} onOpen={openListFromStart} />
+                  ) : (
+                    <InputCards />
+                  )
+                }
                 results={<ResultsArea />}
                 range={<RangeView />}
                 bar={(show) => (

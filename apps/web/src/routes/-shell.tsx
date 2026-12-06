@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react'
 import { Box, Container, Text } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { AppFrame } from '@rangefoundry/ui'
-import { Library } from 'lucide-react'
+import { ArrowLeft, Library } from 'lucide-react'
 import {
   lazy,
   type ReactNode,
@@ -33,6 +33,7 @@ import { ThemeSwitch } from '../components/theme-switch.tsx'
 import { useRoute } from '../components/use-route.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { docsUrl } from '../lib/docs-url.ts'
+import { readShownLoad } from '../lib/open-loads.ts'
 import { repositoryUrl } from '../lib/repository-url.ts'
 import { isToolRoute, pageCoversRoute, sections } from '../lib/sections.ts'
 import { shortcutAriaKeys } from '../lib/shortcuts.ts'
@@ -66,8 +67,8 @@ function DialogRow({
   open: () => void
   afterDrawer: (open: () => void) => void
 }) {
-  // the frame's breakpoint: from 75em the row is in the sidebar, below it in the drawer
-  const wide = useMediaQuery('(width >= 75em)')
+  // the frame's breakpoint: from 48em the row is in the sidebar, below it in the drawer
+  const wide = useMediaQuery('(width >= 48em)')
   return (
     <button
       type="button"
@@ -111,7 +112,7 @@ function NavLink({
   )
 }
 
-/** Search, the pages of every section in a list named by the section with the current one marked, Install from 75em, Settings and the docs; in the drawer below 75em also Report an issue and the repository, which the top bar shows from 75em. */
+/** Search, the pages of every section in a list named by the section with the current one marked, Install from 75em, Settings and the docs; in the drawer below 48em also Report an issue and the repository. */
 function Navigation({
   route,
   afterDrawer,
@@ -175,7 +176,7 @@ function Navigation({
         open={() => openSettings()}
         afterDrawer={afterDrawer}
       />
-      <Box hiddenFrom="lg">
+      <Box hiddenFrom="sm">
         <ReportIssueButton url={repository} drawer onOpen={() => afterDrawer(onReport)} />
       </Box>
       {docs && (
@@ -188,10 +189,61 @@ function Navigation({
           <span>{i18n._({ id: 'shell.docs', message: 'Docs' })}</span>
         </a>
       )}
-      <Box hiddenFrom="lg">
+      <Box hiddenFrom="sm">
         <RepositoryLink url={sourceAddress} drawer />
       </Box>
     </>
+  )
+}
+
+/** Home and the section pages at the window's foot of a phone, each by its short label. */
+function BottomBar({ route }: { route: string }) {
+  const { i18n } = useLingui()
+  return (
+    <>
+      <NavLink
+        href="/"
+        current={route === '/'}
+        icon="/"
+        label={i18n._({ id: 'shellActions.home', message: 'Home' })}
+      />
+      {sections.flatMap((section) =>
+        section.pages.map((p) => (
+          <NavLink
+            key={p.href}
+            href={p.href}
+            current={pageCoversRoute(p.href, route)}
+            icon={p.icon}
+            label={i18n._(p.label)}
+            short={'short' in p ? i18n._(p.short) : undefined}
+          />
+        )),
+      )}
+    </>
+  )
+}
+
+/** Back to the open load from any other page, once the workbench has shown one in this browser. */
+function BackToLoad({ route }: { route: string }) {
+  const { i18n } = useLingui()
+  const [name, setName] = useState<string>()
+  // storage is read after mounting, and again on each page
+  useEffect(() => setName(readShownLoad()), [route])
+  if (!name || route === '/workbench') return null
+  return (
+    <Link
+      href="/workbench"
+      className="back-to-load"
+      aria-label={i18n._({
+        id: 'shell.backToLoadNamed',
+        message: 'Back to load {name}',
+        values: { name },
+      })}
+      title={name}
+    >
+      <ArrowLeft size={16} aria-hidden="true" />
+      <span>{i18n._({ id: 'shell.backToLoad', message: 'Back to load' })}</span>
+    </Link>
   )
 }
 
@@ -216,6 +268,7 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
   const barEnd = wide ? shownEnd : null
   const topEnd = (
     <div className="top-end">
+      <BackToLoad route={route} />
       {/* a slot kept while nothing is offered, so an offer moves nothing; from 75em Install is at the sidebar's foot and Safety in the page bar */}
       <Box hiddenFrom="lg" className="install-slot">
         <InstallButton position="bottom" />
@@ -263,6 +316,8 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         <AppFrame
           brand={<Brand full={route === '/'} />}
+          bar={<BottomBar route={route} />}
+          barHidden={route === '/workbench'}
           navigation={
             <Navigation
               route={route}

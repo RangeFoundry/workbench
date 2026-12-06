@@ -1211,6 +1211,14 @@ msgstr "Beim Maßstab des Lineals weicht die Gesamtlänge auf dem Foto um {perce
 msgid "bulletPhoto.axisDirection"
 msgstr "Achsrichtung, Grad zur x-Achse des Fotos"
 
+# en: "Back to load"
+msgid "shell.backToLoad"
+msgstr "Zurück zur Laborierung"
+
+# en: "Back to load {name}"
+msgid "shell.backToLoadNamed"
+msgstr "Zurück zur Laborierung {name}"
+
 # en: "Back to the fit"
 msgid "powderTune.backToFit"
 msgstr "Zurück zur Anpassung"

@@ -19,7 +19,7 @@
   "A mark of {diameter} mm does not fit a sheet: choose a smaller size or distance.": "Eine Marke von {diameter} mm passt nicht auf ein Blatt: Wählen Sie eine kleinere Größe oder Entfernung.",
   "A primer (catalogue unavailable)": "Ein Zündhütchen (Katalog nicht verfügbar)",
   "A primer not in the catalogue": "Ein Zündhütchen, das nicht im Katalog steht",
-  "A saved load opens from Open in the page bar.": "Eine gespeicherte Laborierung öffnen Sie über „Öffnen“ in der Kopfleiste.",
+  "Open a saved load": "Gespeicherte Laborierung öffnen",
   "About the peak pressure": "Über den Gasdruck",
   "Above the CIP maximum L6 of {length}": "Über dem CIP-Maximum L6 von {length}",
   "Above the cartridge L6 of {length}": "Über dem L6 der Patrone von {length}",

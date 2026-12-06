@@ -910,6 +910,12 @@ msgstr "At the ruler's scale, the overall length in the photograph is {percent, 
 msgid "bulletPhoto.axisDirection"
 msgstr "Axis direction, degrees from the photograph's x axis"
 
+msgid "shell.backToLoad"
+msgstr "Back to load"
+
+msgid "shell.backToLoadNamed"
+msgstr "Back to load {name}"
+
 msgid "powderTune.backToFit"
 msgstr "Back to the fit"
 

@@ -156,6 +156,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
       key: 'base',
       label: /*i18n*/ { id: 'powders.column.base', message: 'Base' },
       width: '5.5rem',
+      wide: true,
       value: (r) => r.propellantBase,
       cell: (r) => (r.propellantBase ? baseText(t, r.propellantBase) : ''),
     },
@@ -205,6 +206,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
       ].join(' '),
       width: '13rem',
       num: true,
+      wide: true,
       value: (r) => r.trainingRows,
       cell: (r) =>
         r.trainingRows === undefined ? null : (

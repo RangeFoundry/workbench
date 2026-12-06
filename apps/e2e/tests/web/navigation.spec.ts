@@ -39,6 +39,22 @@ test('at 1280 px Search and Settings in the sidebar show their names, as a label
   }
 })
 
+test('at 390 px a bar at the foot holds Home and the section pages, 44 px high, and the workbench leaves it out', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoHydrated(page, '/bullets')
+  const bar = page.getByRole('navigation', { name: 'Sections' })
+  const links = bar.getByRole('link')
+  await expect(links).toHaveCount(pages.length + 1)
+  await expect(bar.locator('[aria-current="page"]')).toHaveText('Database')
+  for (const box of await links.evaluateAll((r) => r.map((e) => e.getBoundingClientRect())))
+    expect(box.height).toBeGreaterThanOrEqual(44)
+  await bar.getByRole('link', { name: 'Load workbench' }).click()
+  await expect(page).toHaveURL(exported('/workbench'))
+  await expect(bar).toHaveCount(0)
+})
+
 test('at 390 px the drawer lists every section page under its section, and two pages are two clicks away', async ({
   page,
 }) => {

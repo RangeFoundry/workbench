@@ -106,8 +106,8 @@ button.ui-nav-item {
   cursor: pointer;
 }
 
-/* from 75em the sidebar keeps the section titles for screen readers only; a media query, not a class set after hydration, which moved the links below them */
-@media (width >= 75em) {
+/* from 48em the sidebar keeps the section titles for screen readers only; a media query, not a class set after hydration, which moved the links below them */
+@media (width >= 48em) {
   .nav-section-title {
     position: absolute;
     width: 1px;

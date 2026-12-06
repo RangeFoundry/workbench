@@ -125,6 +125,35 @@ body {
   margin-inline-start: auto;
 }
 
+/* Back to load: a bordered link as high as the bar's buttons; on a narrow phone its arrow only */
+.back-to-load {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--size-control-bar);
+  padding-inline: var(--space-xs);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back-to-load:hover {
+  background: var(--surface);
+}
+
+@media (width < 30em) {
+  .back-to-load {
+    min-width: var(--size-control-bar);
+    justify-content: center;
+  }
+
+  .back-to-load span {
+    display: none;
+  }
+}
+
 /* a block, so the wrappers of the buttons add no line box under them */
 .top-end .mantine-ActionIcon-root {
   display: flex;
@@ -1294,7 +1323,12 @@ td.nowrap {
 /* the actions sit at the foot of the screen, where a thumb reaches; the view is as tall as the
    window less the bar and the tabs */
 .range-view {
-  min-height: calc(100dvh - var(--app-shell-header-offset, 0rem) - 7rem);
+  min-height: calc(
+    100dvh -
+    var(--app-shell-header-offset, 0rem) -
+    var(--app-shell-footer-offset, 0rem) -
+    7rem
+  );
 }
 
 .range-bottom {
@@ -1775,7 +1809,7 @@ td.nowrap {
 
 .grid-help {
   position: sticky;
-  bottom: 0;
+  bottom: var(--app-shell-footer-offset, 0px);
   z-index: 2;
   margin: var(--space-2xs) 0 0;
   background: var(--page);
@@ -11407,13 +11441,18 @@ main .page-bar h1 {
     display: none;
   }
 
-  /* the title takes the narrow room; the open load's name shows from 75em */
-  .page-bar .load-strip {
-    display: none;
+  /* the open load's switcher and New load take the title's room; the page title stays for screen readers */
+  .page-bar-title:has(.load-strip) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .page-bar-title:has(.load-strip) h1 {
-    flex: 0 1 auto;
+  .page-bar .load-strip {
+    min-width: 0;
   }
 
   main .page-bar h1 {

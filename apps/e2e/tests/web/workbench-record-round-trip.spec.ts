@@ -38,3 +38,14 @@ test('a record page leads back to its list with the search it had', async ({ pag
   await page.getByRole('link', { name: '← Bullets' }).click()
   await expect(page).toHaveURL(/\/bullets\/?\?q=fixture$/)
 })
+
+test('at 820 px Back to load returns from a record page to the same load', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await page.goto('./workbench')
+  await openSavedLoad(page)
+  await charge(page).fill('2.45')
+  await gotoHydrated(page, '/powders')
+  await page.getByRole('link', { name: 'Back to load Club load 308' }).click()
+  await expect(page).toHaveURL(/\/workbench\/?$/)
+  await expect(charge(page)).toHaveValue('2.45')
+})

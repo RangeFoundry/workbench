@@ -548,8 +548,8 @@ export function Checklist({
   )
 }
 
-/** A new load with nothing chosen or typed: the start card replaces the cards. `onAct` hears a click or key in the card. */
-export function StartCard({ onAct }: { onAct?: () => void }) {
+/** A new load with nothing chosen or typed: the start card replaces the cards. `onAct` hears a click or key in the card; `onOpen` opens the saved loads. */
+export function StartCard({ onAct, onOpen }: { onAct?: () => void; onOpen: () => void }) {
   const { chooseCartridge: onCartridge, setByHand } = useLoad()
   const { t } = useTranslation()
   return (
@@ -581,8 +581,10 @@ export function StartCard({ onAct }: { onAct?: () => void }) {
         <Button variant="subtle" onClick={() => setByHand(true)}>
           {t('Enter values by hand')}
         </Button>
+        <Button variant="subtle" className="start-open" aria-haspopup="dialog" onClick={onOpen}>
+          {t('Open a saved load')}
+        </Button>
       </div>
-      <p className="start-label">{t('A saved load opens from Open in the page bar.')}</p>
     </Paper>
   )
 }
