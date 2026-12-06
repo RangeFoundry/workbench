@@ -11498,8 +11498,15 @@ main .page-bar h1 {
     white-space: nowrap;
   }
 
+  /* with large text the switcher and New load wrap inside the title's cell */
   .page-bar .load-strip {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
     min-width: 0;
+  }
+
+  .page-bar :is(.load-switch-wrap, .load-switch) {
+    max-width: 100%;
   }
 
   main .page-bar h1 {
