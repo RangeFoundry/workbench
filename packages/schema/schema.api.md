@@ -393,6 +393,9 @@ export interface CatalogueSession extends ChronoSession {
 export const catalogueSession: z.ZodType<CatalogueSession>;
 
 // @public
+export const checkedAgainstBullet = "Checked against a real bullet by a ChamberSim Reloaded user";
+
+// @public
 export function checkedUserDataFileText(records: UserRecords, files?: EmbeddedFile[], invalid?: unknown[]): {
     ok: true;
     text: string;

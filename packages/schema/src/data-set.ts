@@ -78,3 +78,6 @@ export const dataSet: z.ZodObject<
 export interface Retirement extends z.infer<typeof retirement> {}
 /** The manifest of a data set. */
 export interface DataSet extends z.infer<typeof dataSet> {}
+
+/** The note of a ChamberSim Reloaded bullet's published source when a user of that project checked it against a real bullet (its `gValid`). */
+export const checkedAgainstBullet = 'Checked against a real bullet by a ChamberSim Reloaded user'

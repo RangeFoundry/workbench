@@ -1,4 +1,5 @@
 /** The data sets of this build (`catalogue/sets/index.json` of the static output), their indexes, and of them the ones this browser has switched on. */
+import { checkedAgainstBullet, type Provenance } from '@rangefoundry/schema'
 import { catalogueFormat, deriveVersion, type SetIndex } from '@rangefoundry/use-cases/catalog'
 import { useEffect, useMemo, useState } from 'react'
 import { dataFile } from './data-file.ts'
@@ -122,6 +123,10 @@ export const sourceText = (
   const set = listed.find((s) => s.id === row.origin)
   return set ? `${text} (${set.label})` : text
 }
+
+/** A set's bullet that a user of the set's project checked against a real bullet, as its published source notes. */
+export const checkedBullet = (b: { provenance?: Provenance | undefined }) =>
+  b.provenance?.sources.some((s) => s.note === checkedAgainstBullet) ?? false
 
 /** The sources a list offers: RangeFoundry, Mine where `withUser`, and each set switched on. */
 export const listOrigins = (on: readonly ListedSet[], withUser = true) => [

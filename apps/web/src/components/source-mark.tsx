@@ -26,10 +26,13 @@ export function SourceMark({
   origin,
   sets,
   ml,
+  checked = false,
 }: {
   origin: Origin
   sets: readonly ListedSet[]
   ml?: BadgeProps['ml']
+  /** A set's bullet checked against a real bullet (`checkedBullet`). */
+  checked?: boolean | undefined
 }) {
   const { i18n } = useLingui()
   const set = sets.find((s) => s.id === origin)
@@ -37,7 +40,14 @@ export function SourceMark({
   // a set this build does not list (yet) is named by its id
   const short =
     set?.label ?? (origin === 'rangefoundry' ? 'RF' : own ? originName(i18n, origin) : origin)
-  const full = set ? setName(i18n, set) : originName(i18n, origin, sets)
+  const name = set ? setName(i18n, set) : originName(i18n, origin, sets)
+  const full = checked
+    ? i18n._({
+        id: 'sourceMark.checkedName',
+        message: '{name}; checked against a real bullet by a user of the source',
+        values: { name },
+      })
+    : name
   const Icon = origin === 'rangefoundry' ? Library : origin === 'user' ? User : Database
   return (
     <Tooltip label={full}>
@@ -52,7 +62,15 @@ export function SourceMark({
         data-origin={own ? origin : 'set'}
         leftSection={<Icon size={12} aria-hidden="true" />}
       >
-        <span aria-hidden="true">{short}</span>
+        <span aria-hidden="true">
+          {checked
+            ? i18n._({
+                id: 'sourceMark.checked',
+                message: '{label}, checked',
+                values: { label: short },
+              })
+            : short}
+        </span>
         <span className="visually-hidden">{full}</span>
       </Badge>
     </Tooltip>
@@ -67,9 +85,17 @@ export function useRecordSource(list: string, id: string) {
 }
 
 /** The mark of the catalogue record `<list>/<id>`, as `useRecordSource` finds its source. */
-export function RecordSourceMark({ list, id }: { list: string; id: string }) {
+export function RecordSourceMark({
+  list,
+  id,
+  checked,
+}: {
+  list: string
+  id: string
+  checked?: boolean | undefined
+}) {
   const { origin, listed } = useRecordSource(list, id)
-  return <SourceMark origin={origin} sets={listed} />
+  return <SourceMark origin={origin} sets={listed} checked={checked} />
 }
 
 /** The credit a data set's records carry where they are shown: whose records, the license with its link, and that they were converted. */

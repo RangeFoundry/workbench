@@ -52,7 +52,7 @@ The records of a data set are that project's data under its license. The catalog
 
 A set record may have the same name as a built-in record: it stays a separate entry, and its source mark tells the two apart. The name check compares a set's names within the set only. The plausibility findings of a set's bullets and powders are warnings, not errors, as the set keeps its source's published values.
 
-In the web app the ChamberSim Reloaded set is on until the user switches it off in Settings, Data sources; the choice is kept per browser. Each bullet and powder shows its source mark (RF, Mine or the set's short name) wherever it is listed or picked. A set record's page credits the set with its license and lists the set's plausibility warnings for it.
+In the web app the ChamberSim Reloaded set is on until the user switches it off in Settings, Data sources; the choice is kept per browser. Each bullet and powder shows its source mark (RF, Mine or the set's short name) wherever it is listed or picked. A set record's page credits the set with its license and lists the set's plausibility warnings for it. A ChamberSim Reloaded bullet that a user of that project checked against a real bullet notes so on its published source, and its mark reads "checked".
 
 ## Removal on request
 

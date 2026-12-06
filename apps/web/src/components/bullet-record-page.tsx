@@ -7,6 +7,7 @@ import { loadEnglish } from '../i18n/lingui.ts'
 import { compareFrom } from '../lib/compare-ids.ts'
 import { bulletIncomplete } from '../lib/complete-records.ts'
 import { countryOf } from '../lib/countries.ts'
+import { checkedBullet } from '../lib/data-sets.ts'
 import {
   fetchManufacturerNames,
   type ManufacturerNames,
@@ -74,7 +75,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
         compare={compareFrom(b.id, b.diameter?.value)}
         design={`/bullets/designer?from=${encodeURIComponent(b.id)}`}
         provenance={b.provenance}
-        mark={<SourceMark origin={origin} sets={listed} />}
+        mark={<SourceMark origin={origin} sets={listed} checked={checkedBullet(b)} />}
         credit={set && <SetCredit set={set} />}
         warnings={set ? checkBullet(b).map((f) => f.message) : []}
         strip={

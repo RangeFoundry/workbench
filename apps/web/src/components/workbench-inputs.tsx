@@ -51,7 +51,7 @@ import {
   shotgunOnly,
 } from '../lib/complete-records.ts'
 import { heldRefusalText, translateMessage } from '../lib/core-messages.ts'
-import { sourceText, useDataSets } from '../lib/data-sets.ts'
+import { checkedBullet, sourceText, useDataSets } from '../lib/data-sets.ts'
 import { dayText } from '../lib/dates.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
 import { quickCartridges } from '../lib/examples.ts'
@@ -559,8 +559,14 @@ function usePowderName() {
 /** The source mark of the catalogue bullet or powder chosen; none for a design, whose name says so. */
 function ChosenSource({ list }: { list: 'bullets' | 'powders' }) {
   const { bullet, powder } = useLoad()
-  const id = (list === 'bullets' ? bullet : powder)?.id
-  return id ? <RecordSourceMark list={list} id={id} /> : null
+  const record = list === 'bullets' ? bullet : powder
+  return record ? (
+    <RecordSourceMark
+      list={list}
+      id={record.id}
+      checked={list === 'bullets' && checkedBullet(record)}
+    />
+  ) : null
 }
 
 /** The defaults in the order reloaders override them, the most often first. */

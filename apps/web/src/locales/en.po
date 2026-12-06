@@ -331,6 +331,9 @@ msgstr "{label}, A to Z"
 msgid "powderRecord.neighbor"
 msgstr "{label}, burn-rate order {order}"
 
+msgid "sourceMark.checked"
+msgstr "{label}, checked"
+
 msgid "directoryTable.highToLow"
 msgstr "{label}, high to low"
 
@@ -429,6 +432,9 @@ msgstr "{name}, CIP table {table}"
 
 msgid "powderTune.nameFitted"
 msgstr "{name}, fitted"
+
+msgid "sourceMark.checkedName"
+msgstr "{name}; checked against a real bullet by a user of the source"
 
 msgid "powderTune.nameValue"
 msgstr "{name}: {value}"

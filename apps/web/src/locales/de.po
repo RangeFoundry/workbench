@@ -439,6 +439,10 @@ msgstr "{label}, A bis Z"
 msgid "powderRecord.neighbor"
 msgstr "{label}, Rang in der Abbrandreihenfolge: {order}"
 
+# en: "{label}, checked"
+msgid "sourceMark.checked"
+msgstr "{label}, geprüft"
+
 # en: "{label}, high to low"
 msgid "directoryTable.highToLow"
 msgstr "{label}, absteigend"
@@ -570,6 +574,10 @@ msgstr "{name}, CIP-Tabelle {table}"
 # en: "{name}, fitted"
 msgid "powderTune.nameFitted"
 msgstr "{name}, angepasst"
+
+# en: "{name}; checked against a real bullet by a user of the source"
+msgid "sourceMark.checkedName"
+msgstr "{name}; von einem Nutzer der Quelle an einem echten Geschoss geprüft"
 
 # en: "{name}: {value}"
 msgid "powderTune.nameValue"
