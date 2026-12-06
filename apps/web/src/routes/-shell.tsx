@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react'
-import { Box, Container, Text } from '@mantine/core'
+import { Box, Container, Menu, Text } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { AppFrame } from '@rangefoundry/ui'
-import { ArrowLeft, Library } from 'lucide-react'
+import { ArrowLeft, Ellipsis, Library } from 'lucide-react'
 import {
   lazy,
   type ReactNode,
@@ -35,7 +35,7 @@ import { loadEnglish } from '../i18n/lingui.ts'
 import { docsUrl } from '../lib/docs-url.ts'
 import { readShownLoad } from '../lib/open-loads.ts'
 import { repositoryUrl } from '../lib/repository-url.ts'
-import { isToolRoute, pageCoversRoute, sections } from '../lib/sections.ts'
+import { isToolRoute, moreTools, pageCoversRoute, sections } from '../lib/sections.ts'
 import { shortcutAriaKeys } from '../lib/shortcuts.ts'
 import { pageWidth } from '../lib/theme.ts'
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -167,6 +167,7 @@ function Navigation({
           </ul>
         </div>
       ))}
+      <MoreTools route={route} />
       <Box visibleFrom="lg" className="install-slot">
         <InstallButton position="right" />
       </Box>
@@ -193,6 +194,34 @@ function Navigation({
         <RepositoryLink url={sourceAddress} drawer />
       </Box>
     </>
+  )
+}
+
+/** More: the tools under no section, in a menu beside the rail or below the item in the drawer. */
+function MoreTools({ route }: { route: string }) {
+  const { i18n } = useLingui()
+  const wide = useMediaQuery('(width >= 48em)')
+  return (
+    <Menu position={wide ? 'right-start' : 'bottom-start'} withinPortal shadow="sm">
+      <Menu.Target>
+        <button type="button" className="ui-nav-item">
+          <Ellipsis size={20} aria-hidden="true" focusable="false" />
+          <span>{i18n._({ id: 'shell.more', message: 'More' })}</span>
+        </button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {moreTools.map((p) => (
+          <Menu.Item
+            key={p.href}
+            component={Link}
+            href={p.href}
+            aria-current={pageCoversRoute(p.href, route) ? 'page' : undefined}
+          >
+            {i18n._(p.label)}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
   )
 }
 

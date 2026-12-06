@@ -4858,6 +4858,14 @@ main .library-head.page-panel-head > .page-panel-title {
   margin: 0;
 }
 
+/* a group head inside a card's More: muted, with room above it */
+.workbench .more-fields > .more-group {
+  margin: var(--space-sm) 0 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
 /* a card's counted reset ends the row of its More, so it moves no field as it comes and goes */
 .workbench .more-row {
   display: flex;
@@ -5847,6 +5855,43 @@ main .library-head.page-panel-head > .page-panel-title {
   fill-opacity: 0.6;
 }
 
+/* the phone's load sheet: as high as its loads and actions, at most four fifths of the window */
+.load-sheet {
+  height: auto;
+  max-height: 80dvh;
+}
+
+/* a result tab whose code still loads keeps the room of its content, so nothing below jumps */
+.workbench [role="tabpanel"] > .loading-line {
+  min-height: 12rem;
+}
+
+/* the page load bar: an accent line at the window's top, sweeping only where motion is welcome */
+.route-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-bar {
+    animation: route-bar 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes route-bar {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* the slider over the strip: its thumb (6 px) runs from the chart's x at ignition (--track-x) to
    its x at the muzzle (--track-w), so the thumb's center is the marker's x at every position; no
    track of its own, the strip is it */
@@ -5854,11 +5899,32 @@ main .library-head.page-panel-head > .page-panel-title {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--track-x, var(--plot-left)) - 3px);
+  left: calc(var(--track-x, var(--plot-left)) - 8px);
   width: calc(
     var(--track-w, calc(100% + var(--play-w) - var(--plot-left) - var(--plot-right))) +
-    6px
+    16px
   );
+}
+
+/* the timeline under the strip: a 4 px track, its played part in ink */
+.play-time::before,
+.play-time::after {
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  height: 4px;
+  content: "";
+  pointer-events: none;
+}
+
+.play-time::before {
+  right: 8px;
+  background: var(--line);
+}
+
+.play-time::after {
+  width: calc((100% - 16px) * var(--played, 0));
+  background: var(--ink);
 }
 
 .play-time input {
@@ -5884,21 +5950,33 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .play-time input::-webkit-slider-thumb {
   box-sizing: border-box;
-  width: 6px;
+  width: 16px;
   height: 28px;
-  border: 1px solid var(--page);
-  background: var(--gas);
-  box-shadow: 0 0 0 1px var(--ink);
+  border: 0;
+  background: linear-gradient(
+    to right,
+    transparent 4px,
+    var(--ink) 4px 5px,
+    var(--gas) 5px 11px,
+    var(--ink) 11px 12px,
+    transparent 12px
+  );
   appearance: none;
 }
 
 .play-time input::-moz-range-thumb {
   box-sizing: border-box;
-  width: 6px;
+  width: 16px;
   height: 28px;
-  border: 1px solid var(--page);
-  background: var(--gas);
-  box-shadow: 0 0 0 1px var(--ink);
+  border: 0;
+  background: linear-gradient(
+    to right,
+    transparent 4px,
+    var(--ink) 4px 5px,
+    var(--gas) 5px 11px,
+    var(--ink) 11px 12px,
+    transparent 12px
+  );
 }
 
 /* inside the row, which clips what lies beyond it */
@@ -5911,7 +5989,7 @@ main .library-head.page-panel-head > .page-panel-title {
    the slider's scale, which is the chart's x axis) */
 .play-marks {
   position: absolute;
-  inset: 0 3px;
+  inset: 0 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -6412,6 +6490,12 @@ main .library-head.page-panel-head > .page-panel-title {
     color: var(--muted);
     font-size: var(--mantine-font-size-xs);
     white-space: nowrap;
+  }
+
+  /* a derived value's unit starts where an editable field's unit does: the field end's gap and its switch's padding */
+  .workbench .seating-slot .seating-row .row-unit {
+    padding-inline-start: calc(var(--row-gap) + 0.125rem);
+    text-align: left;
   }
 
   /* a derived value: the number and its unit in their columns, the flag word for screen readers */
@@ -9151,6 +9235,37 @@ main .field-table tr.field-group > th {
 .trajectory-empty ul {
   margin: var(--space-2xs) 0 var(--space-sm-md);
   padding-left: var(--space-md);
+}
+
+/* the quantity's name beside its symbol only where the drawing keeps its room; the symbol's note names it below */
+.side-values .dim-name {
+  display: none;
+}
+
+@media screen and (width >= 100em) {
+  .side-values .dim-name {
+    display: table-cell;
+    max-width: 12rem;
+    color: var(--muted);
+  }
+}
+
+/* before a result, an empty plot frame (its two axes) holds the prompt */
+.trajectory-frame {
+  display: grid;
+  gap: var(--space-xs);
+  place-content: center;
+  justify-items: center;
+  min-height: 12rem;
+  margin-top: var(--space-sm);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  text-align: center;
+}
+
+.trajectory-frame > .prompt {
+  margin: 0;
 }
 
 .range-card-button {
@@ -13079,12 +13194,12 @@ main .page-panel-head > .page-panel-title {
   color: var(--muted);
 }
 
-/* the bullet record's drawing: scaled with its panel, at most as tall as the window leaves room for */
+/* the bullet record's drawing: scaled with its panel, at most as tall as the window leaves room for and 420 px, so its dimension text reads near the page's text size */
 @media screen {
   .bullet-record .record-figure .drawing.screen-only {
     width: 100%;
     height: auto;
-    max-height: calc(100svh - 14rem);
+    max-height: min(calc(100svh - 14rem), 420px);
     margin-inline: auto;
   }
 }

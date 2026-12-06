@@ -267,7 +267,9 @@ export function ChartPlayback({
       if (node) node.textContent = shown[key]
     }
     if (scrub.current) {
-      scrub.current.value = String(Math.round(scale.pos(Math.min(time, end)) * scrubSteps))
+      const played = scale.pos(Math.min(time, end))
+      scrub.current.value = String(Math.round(played * scrubSteps))
+      scrub.current.parentElement?.style.setProperty('--played', String(played))
       scrub.current.setAttribute('aria-valuetext', sentence(shown, t))
     }
     for (const e of events)
@@ -491,7 +493,7 @@ export function ChartPlayback({
                         if (c) c.factor = f
                       }}
                     >
-                      {f}×
+                      {t('{factor}× slower', { factor: f })}
                     </Menu.Item>
                   ))}
                 </Menu.Dropdown>

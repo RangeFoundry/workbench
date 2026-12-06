@@ -1,4 +1,5 @@
-import { ActionIcon, Button, Popover } from '@mantine/core'
+import { ActionIcon, Button, Drawer, Popover } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { Check, ChevronDown, FolderOpen, Pencil, Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -58,6 +59,130 @@ export function LoadTabs({
   const index = items.findIndex((tb) => tb.active)
   const shown = items[index]
   const [menu, setMenu] = useState(false)
+  // on a phone the loads open as a sheet from the window's foot, with New load in it
+  const phone = useMediaQuery('(width < 48em)')
+  const trigger = (
+    <Button
+      ref={switcher}
+      variant="default"
+      className="load-switch"
+      aria-label={
+        shown?.unsaved
+          ? t('Load {n}: {label}, unsaved changes, switch load ({count} open)', {
+              n: index + 1,
+              label,
+              count: items.length,
+            })
+          : t('Load {n}: {label}, switch load ({count} open)', {
+              n: index + 1,
+              label,
+              count: items.length,
+            })
+      }
+      // WCAG 2.5.3: the name holds the visible number and label as two words (the space after the number)
+      title={shown?.title}
+      aria-haspopup="dialog"
+      aria-expanded={menu}
+      data-unsaved={shown?.unsaved || undefined}
+      data-due={due || undefined}
+      leftSection={
+        <span className="load-index" aria-hidden="true">
+          {index + 1}{' '}
+        </span>
+      }
+      rightSection={<ChevronDown size={12} aria-hidden="true" />}
+      onClick={() => setMenu((o) => !o)}
+    >
+      {label}
+    </Button>
+  )
+  const menuBody = (
+    <>
+      <ul className="load-menu" aria-label={t('All open loads')}>
+        {items.map((tb) => (
+          <li key={tb.key} className="load-row" data-active={tb.active || undefined}>
+            <button
+              type="button"
+              className="load-row-name"
+              aria-current={tb.active ? 'true' : undefined}
+              title={tb.title}
+              onClick={() => {
+                setMenu(false)
+                onSwitch(tb.key)
+              }}
+            >
+              <span className="load-row-check" aria-hidden="true">
+                {tb.active && <Check size={14} strokeWidth={2.25} />}
+              </span>
+              <span className="load-row-title">{tb.title}</span>
+              {tb.unsaved && (
+                <>
+                  <span className="load-row-dot" aria-hidden="true" />
+                  <span className="visually-hidden">{t(', unsaved changes')}</span>
+                </>
+              )}
+            </button>
+            {items.length > 1 && (
+              <button
+                type="button"
+                className="load-close"
+                aria-label={t('Close {title}', { title: tb.title })}
+                onClick={() => {
+                  // the question about unsaved changes is a dialog: the menu gives way
+                  if (tb.unsaved) setMenu(false)
+                  onClose(tb.key)
+                }}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="load-menu-actions">
+        <Button
+          variant="subtle"
+          size={controlSize.row.button}
+          leftSection={<Pencil size={14} aria-hidden="true" />}
+          onClick={() => {
+            setMenu(false)
+            before.current = { custom: name !== generated, name }
+            open.current = true
+            setDraft(name)
+            setEditing(true)
+          }}
+        >
+          {t('Rename this load')}
+        </Button>
+        <Button
+          variant="subtle"
+          size={controlSize.row.button}
+          leftSection={<FolderOpen size={14} aria-hidden="true" />}
+          aria-haspopup="dialog"
+          data-due={due || undefined}
+          onClick={() => {
+            setMenu(false)
+            onList()
+          }}
+        >
+          {t('Saved loads')}
+        </Button>
+        {phone && (
+          <Button
+            variant="subtle"
+            size={controlSize.row.button}
+            leftSection={<Plus size={14} aria-hidden="true" />}
+            onClick={() => {
+              setMenu(false)
+              onNew()
+            }}
+          >
+            {t('New load')}
+          </Button>
+        )}
+      </div>
+    </>
+  )
   // another load is shown: the edit of the earlier one is over
   useEffect(() => {
     open.current = false
@@ -66,115 +191,25 @@ export function LoadTabs({
   return (
     <div className="load-strip">
       <div className="load-switch-wrap">
-        <AppPopover opened={menu} onChange={setMenu} position="bottom-start" trapFocus>
-          <Popover.Target>
-            <Button
-              ref={switcher}
-              variant="default"
-              className="load-switch"
-              aria-label={
-                shown?.unsaved
-                  ? t('Load {n}: {label}, unsaved changes, switch load ({count} open)', {
-                      n: index + 1,
-                      label,
-                      count: items.length,
-                    })
-                  : t('Load {n}: {label}, switch load ({count} open)', {
-                      n: index + 1,
-                      label,
-                      count: items.length,
-                    })
-              }
-              // WCAG 2.5.3: the name holds the visible number and label as two words (the space after the number)
-              title={shown?.title}
-              aria-haspopup="dialog"
-              aria-expanded={menu}
-              data-unsaved={shown?.unsaved || undefined}
-              data-due={due || undefined}
-              leftSection={
-                <span className="load-index" aria-hidden="true">
-                  {index + 1}{' '}
-                </span>
-              }
-              rightSection={<ChevronDown size={12} aria-hidden="true" />}
-              onClick={() => setMenu((o) => !o)}
+        {phone ? (
+          <>
+            {trigger}
+            <Drawer
+              opened={menu}
+              onClose={() => setMenu(false)}
+              position="bottom"
+              title={t('All open loads')}
+              classNames={{ content: 'load-sheet' }}
             >
-              {label}
-            </Button>
-          </Popover.Target>
-          <Popover.Dropdown>
-            <ul className="load-menu" aria-label={t('All open loads')}>
-              {items.map((tb) => (
-                <li key={tb.key} className="load-row" data-active={tb.active || undefined}>
-                  <button
-                    type="button"
-                    className="load-row-name"
-                    aria-current={tb.active ? 'true' : undefined}
-                    title={tb.title}
-                    onClick={() => {
-                      setMenu(false)
-                      onSwitch(tb.key)
-                    }}
-                  >
-                    <span className="load-row-check" aria-hidden="true">
-                      {tb.active && <Check size={14} strokeWidth={2.25} />}
-                    </span>
-                    <span className="load-row-title">{tb.title}</span>
-                    {tb.unsaved && (
-                      <>
-                        <span className="load-row-dot" aria-hidden="true" />
-                        <span className="visually-hidden">{t(', unsaved changes')}</span>
-                      </>
-                    )}
-                  </button>
-                  {items.length > 1 && (
-                    <button
-                      type="button"
-                      className="load-close"
-                      aria-label={t('Close {title}', { title: tb.title })}
-                      onClick={() => {
-                        // the question about unsaved changes is a dialog: the menu gives way
-                        if (tb.unsaved) setMenu(false)
-                        onClose(tb.key)
-                      }}
-                    >
-                      <X size={12} aria-hidden="true" />
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <div className="load-menu-actions">
-              <Button
-                variant="subtle"
-                size={controlSize.row.button}
-                leftSection={<Pencil size={14} aria-hidden="true" />}
-                onClick={() => {
-                  setMenu(false)
-                  before.current = { custom: name !== generated, name }
-                  open.current = true
-                  setDraft(name)
-                  setEditing(true)
-                }}
-              >
-                {t('Rename this load')}
-              </Button>
-              <Button
-                variant="subtle"
-                size={controlSize.row.button}
-                leftSection={<FolderOpen size={14} aria-hidden="true" />}
-                aria-haspopup="dialog"
-                data-due={due || undefined}
-                onClick={() => {
-                  setMenu(false)
-                  onList()
-                }}
-              >
-                {t('Saved loads')}
-              </Button>
-            </div>
-          </Popover.Dropdown>
-        </AppPopover>
+              {menuBody}
+            </Drawer>
+          </>
+        ) : (
+          <AppPopover opened={menu} onChange={setMenu} position="bottom-start" trapFocus>
+            <Popover.Target>{trigger}</Popover.Target>
+            <Popover.Dropdown>{menuBody}</Popover.Dropdown>
+          </AppPopover>
+        )}
         {editing && (
           <input
             ref={field}

@@ -278,7 +278,9 @@ const states: State[] = [
     name: 'Page tour',
     open: async (page, check) => {
       await gotoHydrated(page, '/workbench')
-      await (await barButton(page, 'Tour')).click()
+      // the workbench's tour sits under More in its page bar
+      await (await barButton(page, 'More')).click()
+      await page.getByRole('menuitem', { name: 'Tour of this page' }).click()
       await settled(page.locator('.driver-popover'))
       await check('popover', '.driver-popover')
     },

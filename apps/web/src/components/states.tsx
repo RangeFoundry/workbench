@@ -112,7 +112,12 @@ export function Loading({
 }) {
   const { i18n } = useLingui()
   const line = i18n._(loadingLines[what])
-  if (inline) return <p>{line}</p>
+  if (inline)
+    return (
+      <p role="status" className="loading-line">
+        {line}
+      </p>
+    )
   return (
     <div role="status">
       <Text size="sm" c="dimmed">

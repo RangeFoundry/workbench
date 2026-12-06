@@ -1,11 +1,11 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Button, Menu } from '@mantine/core'
+import { Button, Indicator, Menu } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { spotlight } from '@mantine/spotlight'
 import { bulletWindow } from '@rangefoundry/ballistics'
 import { savedLoad, toSi } from '@rangefoundry/schema'
-import { Play, Printer, Search as SearchIcon } from 'lucide-react'
+import { Ellipsis, Play, Printer, Search as SearchIcon, Signpost } from 'lucide-react'
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -57,7 +57,7 @@ import { useReportOptions } from './report-host.ts'
 import { SavedLoads, useExportReminder } from './saved-loads.tsx'
 import type { ScanLabelDialog } from './scan-label-dialog.tsx'
 import { useShortcuts } from './shortcuts.tsx'
-import { TourButton } from './tour-button.tsx'
+import { useTour } from './tour-button.tsx'
 import { untypedLines, untypedTitle } from './untyped-values.tsx'
 import { useBarrelStudy } from './use-barrel-study.ts'
 import { useLoadTabs } from './use-load-tabs.ts'
@@ -730,6 +730,44 @@ function fileNote(
   )
 }
 
+/** The bar's rarer actions under More: Search (also its shortcut) and the tour; a dot marks More until the tour was opened once. */
+function PageMore({ onSearch }: { onSearch: () => void }) {
+  const { t } = useTranslation()
+  const { seen, start, button } = useTour('workbench')
+  return (
+    <Indicator disabled={seen} size={8} offset={4}>
+      <Menu position="bottom-end" withinPortal shadow="sm">
+        <Menu.Target>
+          <Button
+            ref={button}
+            variant="default"
+            className="bar-icon"
+            leftSection={<Ellipsis size={18} aria-hidden="true" />}
+          >
+            {t('More')}
+          </Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={<SearchIcon size={16} aria-hidden="true" />}
+            rightSection={<kbd className="search-keys">{shortcutLabel('search')}</kbd>}
+            aria-keyshortcuts={shortcutAriaKeys('search')}
+            onClick={onSearch}
+          >
+            {t('Search')}
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<Signpost size={16} aria-hidden="true" />}
+            onClick={() => void start()}
+          >
+            {t('Tour of this page')}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </Indicator>
+  )
+}
+
 /** The page bar's Print menu: the report and the load sheets. */
 function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport: () => void }) {
   const { t } = useTranslation()
@@ -1174,7 +1212,6 @@ export function Workbench() {
     fileMenu,
     firearm,
     firearms,
-    framed,
     fresh,
     inputs,
     notes,
@@ -1482,22 +1519,6 @@ export function Workbench() {
                 actions={
                   <Toolbar
                     link={link}
-                    search={
-                      <Button
-                        variant="default"
-                        className="bar-icon"
-                        leftSection={<SearchIcon size={18} aria-hidden="true" />}
-                        onClick={() => spotlight.open()}
-                        aria-keyshortcuts={shortcutAriaKeys('search')}
-                        title={
-                          framed
-                            ? t('Search ({keys})', { keys: shortcutLabel('search') })
-                            : undefined
-                        }
-                      >
-                        {t('Search')}
-                      </Button>
-                    }
                     file={
                       <FileMenu
                         ref={fileMenu}
@@ -1537,8 +1558,8 @@ export function Workbench() {
                     }
                     after={
                       <>
-                        <TourButton page="workbench" />
                         <PrintMenu ok={ok} printReport={printReport} />
+                        <PageMore onSearch={() => spotlight.open()} />
                         <PrintViews
                           load={load}
                           ok={ok}

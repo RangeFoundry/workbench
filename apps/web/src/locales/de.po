@@ -5664,6 +5664,10 @@ msgstr "Monolith"
 msgid "logSummary.month"
 msgstr "Monat"
 
+# en: "More"
+msgid "shell.more"
+msgstr "Mehr"
+
 # en: "More than {max} rows; choose a larger step."
 msgid "trajectoryInput.tooManyRows"
 msgstr "Mehr als {max} Zeilen; wählen Sie einen größeren Entfernungsschritt."
@@ -7426,6 +7430,10 @@ msgstr "Dieses Treibladungspulver in „{name}“ übernehmen"
 
 # en: "Quantity"
 msgid "bulletCompare.quantity"
+msgstr "Größe"
+
+# en: "Quantity"
+msgid "cartridgeRecord.quantity"
 msgstr "Größe"
 
 # en: "Quantity"

@@ -401,6 +401,9 @@ function SidePanel({
                 <TableTh scope="col" className="dim-symbol">
                   {i18n._({ id: 'cartridgeRecord.symbol', message: 'Symbol' })}
                 </TableTh>
+                <TableTh scope="col" className="dim-name">
+                  {i18n._({ id: 'cartridgeRecord.quantity', message: 'Quantity' })}
+                </TableTh>
                 <TableTh scope="col" className="num">
                   <Sized now={limit(length)} also={slotUnits.map((u) => limit(u.length.symbol))} />
                 </TableTh>
@@ -464,6 +467,7 @@ function SideRow({
           <SymbolStop tabIndex={tabIndex}>{r.symbol}</SymbolStop>
         )}
       </TableTh>
+      <TableTd className="dim-name">{r.description}</TableTd>
       <SlotCells
         v={value}
         clearance={side === 'chamber' ? r.clearance : undefined}

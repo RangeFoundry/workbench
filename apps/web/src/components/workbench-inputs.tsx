@@ -143,6 +143,10 @@ export const modelFields = [
   'formQ',
   'formZ1',
 ] as const
+/** The model parameters by group, as the Powder card's More heads them. */
+const gasFields = ['propellantEnergy', 'gamma', 'density', 'covolume', 'sebert']
+const burnRateFields = ['vivacity', 'exponent', 'referencePressure', 'ignitionPressure']
+const burnFormFields = ['formA', 'formM', 'formQ', 'formZ1']
 /** The Powder card's optional leak and bore resistance fields, under its More. */
 export const powderMoreFields = [
   'leakArea',
@@ -1693,7 +1697,7 @@ function CardBody({ panel }: { panel: InputPanel }) {
   if (panel === 'bullet')
     return (
       <div className="panel-fields">
-        <LotField lot="bullet" />
+        <LotField lot="bullet" head />
         <ReplacedNote panel={panel} />
         {bulletNote && <p className="note wide">{bulletNote}</p>}
         {fieldsOf(panelFields.bullet)}
@@ -1706,7 +1710,7 @@ function CardBody({ panel }: { panel: InputPanel }) {
   if (panel === 'powder')
     return (
       <div className="panel-fields">
-        <LotField lot="powder" />
+        <LotField lot="powder" head />
         <ReplacedNote panel={panel} />
         <BurnlessNote />
         <NewerFitNote />
@@ -1725,8 +1729,15 @@ function CardBody({ panel }: { panel: InputPanel }) {
             powder !== undefined ||
             'bulkDensity' in typedSpecFields) && <SpecValueField name="bulkDensity" />}
           <LadderKindChoice />
+          {/* a head every four or five rows, so the long list reads in parts */}
+          <h3 className="more-group wide">{t('In the bore')}</h3>
           {fieldsOf(powderMoreFields)}
-          {fieldsOf(modelFields.filter((k) => k !== 'startPressure'))}
+          <h3 className="more-group wide">{t('Powder gas')}</h3>
+          {fieldsOf(gasFields)}
+          <h3 className="more-group wide">{t('Burn rate')}</h3>
+          {fieldsOf(burnRateFields)}
+          <h3 className="more-group wide">{t('Burn form')}</h3>
+          {fieldsOf(burnFormFields)}
         </MoreSection>
       </div>
     )

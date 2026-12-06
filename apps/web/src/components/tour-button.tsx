@@ -7,8 +7,8 @@ import type { Translator } from '../i18n/translate.ts'
 import { markTourSeen, type TourPage, tourSeen, tours } from '../lib/tours.ts'
 import { focusBack } from './focus-back.ts'
 
-/** Starts the short tour of `page`; a dot marks it until the viewer has opened it once. */
-export function TourButton({ page }: { page: TourPage }) {
+/** The short tour of `page`: whether the viewer has opened it, and its start; focus returns to `button`'s element. */
+export function useTour(page: TourPage) {
   const { t } = useTranslation()
   const button = useRef<HTMLButtonElement>(null)
   // read after mount: the static page has no storage
@@ -71,7 +71,13 @@ export function TourButton({ page }: { page: TourPage }) {
     open.current = { driver: driver(config(t)), config }
     open.current.driver.drive()
   }
+  return { seen, start, button }
+}
 
+/** Starts the short tour of `page`; a dot marks it until the viewer has opened it once. */
+export function TourButton({ page }: { page: TourPage }) {
+  const { t } = useTranslation()
+  const { seen, start, button } = useTour(page)
   return (
     <Indicator disabled={seen} size={8} offset={4}>
       <Button

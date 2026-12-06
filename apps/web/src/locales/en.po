@@ -4250,6 +4250,9 @@ msgstr "monolithic"
 msgid "logSummary.month"
 msgstr "Month"
 
+msgid "shell.more"
+msgstr "More"
+
 msgid "trajectoryInput.tooManyRows"
 msgstr "More than {max} rows; choose a larger step."
 
@@ -5571,6 +5574,9 @@ msgid "recordActions.intoPowder"
 msgstr "Put this powder into ‘{name}’"
 
 msgid "bulletCompare.quantity"
+msgstr "Quantity"
+
+msgid "cartridgeRecord.quantity"
 msgstr "Quantity"
 
 msgid "fieldTable.column.quantity"

@@ -1,6 +1,7 @@
-import { Button, TextInput } from '@mantine/core'
+import { ActionIcon, Button, TextInput } from '@mantine/core'
 import { Plus } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from '../i18n/language.ts'
 import { msg } from '../i18n/translate.ts'
 import { type Lots, noteText } from '../lib/load-notes.ts'
@@ -23,7 +24,7 @@ const addLabels = {
 } as const
 
 /** The lot under its component's record choice: an empty one stays behind Add lot until asked for; the field says Lot, its accessible name the full one. */
-export function LotField({ lot }: { lot: keyof Lots }) {
+export function LotField({ lot, head = false }: { lot: keyof Lots; head?: boolean }) {
   const { t } = useTranslation()
   const {
     loadNotes: { lots, setLots },
@@ -37,7 +38,37 @@ export function LotField({ lot }: { lot: keyof Lots }) {
     added.current = false
     input.current?.focus()
   }, [open])
-  if (!open && !lots[lot].trim())
+  const hidden = !open && !lots[lot].trim()
+  // `head`: Add lot is an icon in its card's head, so no row of the card holds it
+  const anchor = useRef<HTMLSpanElement>(null)
+  const [headEl, setHeadEl] = useState<Element | null>(null)
+  useLayoutEffect(() => {
+    if (head && hidden)
+      setHeadEl(anchor.current?.closest('.panel')?.querySelector('.panel-head') ?? null)
+  }, [head, hidden])
+  const add = () => {
+    added.current = true
+    setOpen(true)
+  }
+  if (hidden && head)
+    return (
+      <span ref={anchor} hidden>
+        {headEl &&
+          createPortal(
+            <ActionIcon
+              variant="subtle"
+              className="lot-head-add"
+              aria-label={t(addLabels[lot])}
+              title={t('Add lot')}
+              onClick={add}
+            >
+              <Plus size={16} aria-hidden="true" />
+            </ActionIcon>,
+            headEl,
+          )}
+      </span>
+    )
+  if (hidden)
     return (
       <div className="lot-row">
         <Button
@@ -46,10 +77,7 @@ export function LotField({ lot }: { lot: keyof Lots }) {
           size={controlSize.row.button}
           leftSection={<Plus size={14} aria-hidden="true" />}
           aria-label={t(addLabels[lot])}
-          onClick={() => {
-            added.current = true
-            setOpen(true)
-          }}
+          onClick={add}
         >
           {t('Add lot')}
         </Button>
