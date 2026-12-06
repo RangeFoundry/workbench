@@ -75,7 +75,7 @@ test('an entry of the Continue line opens its load in the workbench', async ({ p
   const strip = await openHome(page, [load(1), load(2)])
   await strip.getByRole('link', { name: 'Home test load 1' }).click()
   await expect(page).toHaveURL(/\/workbench\/?$/)
-  await expect(page.locator('.file-state')).toContainText('Home test load 1')
+  await expect(page.locator('.file-state')).toHaveAttribute('data-full', /Home test load 1/)
 })
 
 for (const [width, height] of sizes)

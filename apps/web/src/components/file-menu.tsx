@@ -257,10 +257,43 @@ const keptText: Record<string, Message | ''> = {
   failed: notKept,
 }
 
-/** The file state's text; `brief` is the page bar's shorter one, where `text` is the tooltip. */
+/** The file state's text; `brief` is the page bar's shorter one, where `text` is the tooltip; `word` replaces `brief` on a phone. */
 interface StateText {
   text: string
   brief?: string
+  word?: string
+}
+
+/** The clock time of an ISO time stamp in `language`, undefined for none. */
+const clockTime = (iso: string | undefined, language: string) => {
+  const at = iso ? new Date(iso) : undefined
+  return at && !Number.isNaN(at.getTime())
+    ? new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }).format(at)
+    : undefined
+}
+
+/** The state of a page that keeps its unsaved changes as a draft in this browser (the workbench). */
+function draftText(
+  args: Parameters<typeof stateText>[0],
+  known: string | undefined,
+  { t, language }: Translator,
+): StateText {
+  const { saved, dirty, unsaved } = args
+  if (saved && !dirty) {
+    const time = clockTime(known, language)
+    return {
+      text: t('Saved: {file}', { file: saved.file }),
+      ...(time && { brief: t('Saved {time}', { time }), word: t('Saved') }),
+    }
+  }
+  if (!unsaved) return stateText(args, t)
+  return {
+    text: saved
+      ? t('Draft in this browser, changed since {file}', { file: saved.file })
+      : t('Draft in this browser'),
+    brief: t('Draft in this browser'),
+    word: t('Draft'),
+  }
 }
 
 /** The file state shown in the page bar. */
@@ -702,6 +735,7 @@ function FileStatus({
   idle,
   state,
   brief,
+  word,
   folderName,
   lines,
   failure,
@@ -715,6 +749,8 @@ function FileStatus({
   state: string
   /** The state shortened for a page bar; `state` is then the tooltip's text. */
   brief: string | undefined
+  /** One word for `brief` on a phone. */
+  word: string | undefined
   /** The workspace folder named after the state, none when it is not in use. */
   folderName: string | undefined
   lines: string
@@ -740,7 +776,15 @@ function FileStatus({
         data-full={(shown && short && `${state}${folder}`) || undefined}
         aria-live="polite"
       >
-        {shown && (short ?? state)}
+        {shown &&
+          (short && word ? (
+            <>
+              <span className="file-state-brief">{short}</span>
+              <span className="file-state-word">{word}</span>
+            </>
+          ) : (
+            (short ?? state)
+          ))}
         {shown && folder}
       </span>
       <span role="status" className="file-message">
@@ -926,6 +970,7 @@ function FileMenuOf<K extends UserRecordKind>({
   kept,
   keptFailure,
   idle,
+  drafted,
   onList,
   browserList,
   starts,
@@ -965,6 +1010,8 @@ function FileMenuOf<K extends UserRecordKind>({
   keptFailure?: StorageFailure | undefined
   /** No record is open (the firearm library before New or Open): the status shows messages only. */
   idle?: boolean
+  /** The page keeps its unsaved changes as a draft in this browser (the workbench): leaving does not ask, and the state reads as a draft. */
+  drafted?: boolean
   /** Opens the page's own list of browser records (the workbench's Saved loads) in place of the menu's. */
   onList?: () => void
   /** With `autosaved` and no `onList`: the menu's own list of the browser's records (the page has none). */
@@ -1133,11 +1180,15 @@ function FileMenuOf<K extends UserRecordKind>({
   )
 
   useEffect(
-    () => (unsaved ? guardLeaving(lineSetter(setLineSaid), () => latest.current.t) : undefined),
-    [unsaved],
+    () =>
+      unsaved && !drafted
+        ? guardLeaving(lineSetter(setLineSaid), () => latest.current.t)
+        : undefined,
+    [unsaved, drafted],
   )
 
-  const state = stateText({ saved, dirty, autosaved, kept, keptFailure, unsaved }, t)
+  const args = { saved, dirty, autosaved, kept, keptFailure, unsaved }
+  const state = drafted ? draftText(args, known.current, tr) : stateText(args, t)
   const ready = allowedFolder(folder)
   // in a page bar the state and messages are its status line: one line, the whole text in its tooltip
   const bar = useContext(BarStatus)
@@ -1149,6 +1200,7 @@ function FileMenuOf<K extends UserRecordKind>({
       idle={idle}
       state={state.text}
       brief={state.brief}
+      word={state.word}
       folderName={ready?.name}
       lines={lines}
       failure={failure}

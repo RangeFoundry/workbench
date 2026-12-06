@@ -3153,6 +3153,20 @@ td.nowrap {
   font-weight: 600;
 }
 
+.file-state-word {
+  display: none;
+}
+
+@media (width < 48em) {
+  .file-state-brief {
+    display: none;
+  }
+
+  .file-state-word {
+    display: inline;
+  }
+}
+
 .file-skipped,
 .file-records {
   padding-left: var(--space-md);

@@ -1512,6 +1512,7 @@ export function Workbench() {
                         onStored={stored}
                         onExported={reminder.exported}
                         onUnsaved={tabs.setUnsaved}
+                        drafted={tabs.drafted}
                         onList={openList}
                         starts={startItems}
                         note={fileNote(
