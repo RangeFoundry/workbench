@@ -10,7 +10,7 @@
      also has a dash pattern; light steps at least 3:1 against --page, the chart background
      (test/drawing-tokens.test.ts) */
   --series-1: #2a78d6;
-  --series-2: #eb6834;
+  --series-2: #e8642f;
   --series-3: #19a371;
   --series-4: #c18300;
   --series-5: #e46494;
@@ -265,10 +265,13 @@ body {
     font-weight: 600;
   }
 
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
   table {
     border-collapse: collapse;
     margin: var(--space-xs) 0 var(--space-lg);
-    font-variant-numeric: tabular-nums;
   }
 
   caption {
@@ -437,7 +440,6 @@ main .home-cards h3 {
 
 .home-cards .home-count {
   flex: none;
-  font-variant-numeric: tabular-nums;
 }
 
 /* the tabs of a Library card: each a link with its record count */
@@ -495,10 +497,6 @@ main .home-cards h3 {
 .home-news p {
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
-}
-
-.home-news time {
-  font-variant-numeric: tabular-nums;
 }
 
 .home-news p {
@@ -583,7 +581,6 @@ main .home-cards h3 {
 th.num,
 td.num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 /* a number and its unit stay on one line; the table scrolls instead */
@@ -597,7 +594,7 @@ td.nowrap {
   display: inline-flex;
   gap: 0.35em;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sort-mark,
@@ -744,7 +741,6 @@ td.nowrap {
 .chart-tooltip dd {
   margin: 0;
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 /* page widths: main reads --page-width, the whole
@@ -813,7 +809,6 @@ td.nowrap {
 .readout-limits {
   color: inherit;
   font: inherit;
-  font-variant-numeric: tabular-nums;
   text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
   text-underline-offset: 0.2em;
   white-space: nowrap;
@@ -962,7 +957,7 @@ td.nowrap {
 .segment-label {
   margin: 0 0 var(--space-2xs);
   font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .status {
@@ -1033,7 +1028,6 @@ td.nowrap {
 .readouts dd {
   margin: 0;
   font-size: var(--mantine-font-size-xl);
-  font-variant-numeric: tabular-nums;
   /* hinted advances differ by a pixel per digit: without them tabular digits keep one width */
   text-rendering: geometricPrecision;
 }
@@ -1093,7 +1087,6 @@ td.nowrap {
   padding: var(--space-xs) var(--space-sm-md);
   border: 1px solid var(--line);
   background: var(--page);
-  font-variant-numeric: tabular-nums;
 }
 
 .workspace-bar > span {
@@ -1238,8 +1231,7 @@ td.nowrap {
   min-height: 2.5rem;
   margin: 0;
   font-size: 2rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -1264,7 +1256,6 @@ td.nowrap {
 .range-peak dd {
   margin: 0;
   font-size: var(--mantine-font-size-lg);
-  font-variant-numeric: tabular-nums;
 }
 
 .range-peak dd.readout-note {
@@ -1726,10 +1717,6 @@ td.nowrap {
 
 .designer .derived-table th {
   font-weight: 400;
-}
-
-.designer .derived-table td {
-  font-variant-numeric: tabular-nums;
 }
 
 .designer-legend {
@@ -2197,7 +2184,6 @@ td.nowrap {
 @media screen {
   .sheet table {
     font-size: var(--mantine-font-size-sm);
-    font-variant-numeric: tabular-nums;
   }
 
   .sheet :is(th, td) {
@@ -2872,7 +2858,6 @@ td.nowrap {
   background: var(--surface);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 /* unsaved changes: a dot on the number, so no text moves */
@@ -3124,7 +3109,7 @@ td.nowrap {
 }
 
 .saved-loads .saved-open[aria-current] {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .saved-storage {
@@ -3238,10 +3223,6 @@ td.nowrap {
 .event-part legend {
   padding-inline: var(--space-2xs);
   font-weight: 600;
-}
-
-.event-part-total {
-  font-variant-numeric: tabular-nums;
 }
 
 @media print {
@@ -3510,7 +3491,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .firearm-table th {
   padding-bottom: var(--space-2xs);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -3652,7 +3633,6 @@ main .library-head.page-panel-head > .page-panel-title {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
 }
 
@@ -3755,7 +3735,6 @@ main .library-head.page-panel-head > .page-panel-title {
 .readouts dd.readout-note {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 .workbench .readouts dd.readout-phrase {
@@ -3779,10 +3758,6 @@ main .library-head.page-panel-head > .page-panel-title {
   float: left;
   padding: 0;
   font-weight: 600;
-}
-
-.ladder-step {
-  font-variant-numeric: tabular-nums;
 }
 
 .ladder-strip .flag,
@@ -3843,7 +3818,6 @@ main .library-head.page-panel-head > .page-panel-title {
   position: relative;
   padding: 0.125rem var(--space-xs);
   border: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
   line-height: 1.35;
   cursor: pointer;
 }
@@ -4238,7 +4212,9 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* the input groups as fixed cards: a heading row with icon and title, then the fields */
 .workbench .panel {
+  --paper-radius: var(--radius-card);
   margin-bottom: var(--space-xs);
+  background: var(--surface);
 }
 
 .workbench .panel-head {
@@ -4666,7 +4642,7 @@ main .library-head.page-panel-head > .page-panel-title {
   flex: none;
   margin: 0;
   font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -4889,7 +4865,6 @@ main .library-head.page-panel-head > .page-panel-title {
   justify-content: space-between;
   gap: var(--space-xs);
   font-size: var(--mantine-font-size-sm);
-  font-variant-numeric: tabular-nums;
 }
 
 :is(.workbench, .more-fields) .record-row > :first-child {
@@ -5504,7 +5479,7 @@ main .library-head.page-panel-head > .page-panel-title {
   display: flex;
   gap: var(--space-xs);
   align-items: center;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .safety-dialog .mantine-Modal-title svg {
@@ -5523,7 +5498,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 .safety-binding {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 @media (width >= 48em) {
@@ -5890,7 +5865,6 @@ main .library-head.page-panel-head > .page-panel-title {
   background: var(--page);
   font-size: var(--mantine-font-size-xs);
   line-height: 1.3;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -7948,7 +7922,6 @@ main .record-sources .sources th.source-page {
 .burn-rate-of {
   flex: none;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 /* the burn rate table, the mean and interval on the list's log scale at its right */
@@ -8092,7 +8065,6 @@ main :is(.symbol-table, .coefficient-table, .record-sources .sources) {
    unit preset applying after mount moves nothing */
 .field-table td {
   min-width: 7.5rem;
-  font-variant-numeric: tabular-nums;
 }
 
 main .field-table tr.field-group > th {
@@ -8164,10 +8136,6 @@ main .field-table tr.field-group > th {
 
   .record tbody td:first-child {
     font-weight: 600;
-  }
-
-  .record td.num {
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -8533,10 +8501,6 @@ main .field-table tr.field-group > th {
 .fact {
   min-width: 3rem;
   white-space: nowrap;
-}
-
-.fact-number {
-  font-variant-numeric: tabular-nums;
 }
 
 .fact-lead {
@@ -8945,7 +8909,6 @@ main .field-table tr.field-group > th {
 
   .sheet-table .num {
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   .sheet-table .blank {
@@ -9227,7 +9190,7 @@ main .field-table tr.field-group > th {
 }
 
 .message-label {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* a place for messages: as high as one message with none or one, so the common case moves nothing; more grow it downward and none scrolls */
@@ -9646,7 +9609,6 @@ main .session-shots th:nth-child(-n + 2) {
   margin: 0;
   font-size: var(--mantine-font-size-lg);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 @media print {
@@ -10241,7 +10203,6 @@ main .session-shots th:nth-child(-n + 2) {
 .prop-grid .filter-readout {
   flex: none;
   min-width: 2.75rem;
-  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -10593,7 +10554,6 @@ main .session-shots th:nth-child(-n + 2) {
   margin: 0;
   font-size: var(--mantine-font-size-md);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -10685,7 +10645,6 @@ main .session-shots th:nth-child(-n + 2) {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--mantine-font-size-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 :is(.readout-table, .shot-table) :is(th, td) {
@@ -11189,7 +11148,7 @@ main .session-shots th:nth-child(-n + 2) {
 .target-canvas .note-text {
   fill: var(--ink);
   stroke: none;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .notes-panel {
@@ -11364,18 +11323,9 @@ main .page-bar h1 {
   text-overflow: ellipsis;
 }
 
-/* a list's count keeps the width of its longest text (page-bar.tsx BarCount) */
-.bar-count {
-  font-variant-numeric: tabular-nums;
-}
-
 /* the workbench's result beside the file status, one line below 75em */
 .page-bar-status > .bar-result + :not(:empty) {
   margin-inline-start: var(--space-sm-md);
-}
-
-.page-bar-status > .bar-result {
-  font-variant-numeric: tabular-nums;
 }
 
 /* on that line the result keeps the width of its longest text (workbench.tsx briefLength), so the file status never moves */
@@ -11927,10 +11877,6 @@ main .page-bar h1 {
   display: none;
 }
 
-.source-count {
-  font-variant-numeric: tabular-nums;
-}
-
 .source-badge {
   flex: none;
 }
@@ -12124,7 +12070,6 @@ main .page-bar h1 {
 
 .directory-table :is(th, td).num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 /* the head: 12 px labels over a muted unit line, top-aligned so the labels of a row of heads
@@ -12315,7 +12260,6 @@ main .page-bar h1 {
   grid-template-columns: 2.75rem 1fr auto;
   gap: var(--space-xs);
   align-items: center;
-  font-variant-numeric: tabular-nums;
 }
 
 .rate-cell .rate-mean {
@@ -12332,7 +12276,6 @@ main .page-bar h1 {
   display: grid;
   justify-items: end;
   line-height: 1.25;
-  font-variant-numeric: tabular-nums;
 }
 
 .directory-table th .th-end {
@@ -12902,7 +12845,8 @@ main .page-panel-head > .page-panel-title {
   :is(.page-panel, .designer .workspace-results, .library-list, .library-editor) {
     padding: 0 var(--panel-pad) var(--panel-pad);
     border: 1px solid var(--line);
-    background: var(--page);
+    border-radius: var(--radius-card);
+    background: var(--surface);
   }
 
   .page-panel.page-panel-flush {
@@ -13448,7 +13392,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 .bd-mass legend {
   padding: 0;
   font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .bd-mass .mantine-NumberInput-root {
@@ -13496,7 +13440,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   background: var(--surface);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -13546,7 +13490,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
 .bd-preview-title {
   margin: 0 0 var(--space-xs);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -13838,7 +13782,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   color: var(--ink);
   background: var(--page);
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--radius-card);
 }
 
 .tour-popover :is(.driver-popover-title, .driver-popover-description) {
@@ -13857,7 +13801,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--radius-default);
 }
 
 .tour-popover :is(.driver-popover-footer button, .driver-popover-close-btn):focus-visible {

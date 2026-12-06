@@ -40,10 +40,7 @@ const components = {
   SegmentedControl: { defaultProps: { size: 'sm' } },
   Checkbox: { defaultProps: { size: 'xs' } },
   Radio: { defaultProps: { size: 'xs' } },
-  // their fallback radius is a pill, not a radius step
-  Switch: { defaultProps: { size: 'xs', radius: 0 } },
-  Badge: { defaultProps: { radius: 0 } },
-  Pill: { defaultProps: { radius: 0 } },
+  Switch: { defaultProps: { size: 'xs' } },
   CloseButton: { defaultProps: { size: 24 } },
   // Also on keyboard focus; `interactive` keeps it open under the pointer (WCAG 1.4.13, hoverable).
   Tooltip: {

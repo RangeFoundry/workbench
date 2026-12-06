@@ -227,7 +227,7 @@ export function ReportIssueDialog({
             comboboxProps={{ withinPortal: false }}
           />
           <Stack gap={4}>
-            <Text size="sm" fw={500} id="report-type">
+            <Text size="sm" fw={600} id="report-type">
               {i18n._({ id: 'reportIssue.typeLabel', message: 'Type' })}
             </Text>
             <SegmentedControl
