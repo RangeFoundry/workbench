@@ -109,11 +109,11 @@ export function LineChart({
   const spread = bars ? y.flatMap((v, i) => [v - (bars[i] ?? 0), v + (bars[i] ?? 0)]) : []
   const yt = niceTicks(...extent([y, limits.map((l) => l.y), include, spread].flat()))
   const ok = x.length >= 2 && xt.length >= 2 && yt.length >= 2
+  const [dx, dy] = [tickDecimals(xt), tickDecimals(yt)]
   // callers pass new arrays on each render: the option follows their values, so a render that changes nothing drawn does not redraw the chart
   const data = JSON.stringify([x, y, limits, xt, yt])
   const option = useMemo(() => {
     if (!ok) return {}
-    const [dx, dy] = [tickDecimals(xt), tickDecimals(yt)]
     const text = axisText(tokens.muted)
     const axis = (ticks: number[], name: string, d: number, max: number | undefined) => ({
       type: 'value',
@@ -213,6 +213,9 @@ export function LineChart({
         height={fill ? undefined : height}
         title={title}
         description={description}
+        readout={(i) =>
+          `${xLabel} ${formatNumber(x[i] ?? Number.NaN, dx)}, ${yLabel} ${formatNumber(y[i] ?? Number.NaN, dy)}`
+        }
         onRender={children || bars ? measure : undefined}
       />
       {(children || bars) && (

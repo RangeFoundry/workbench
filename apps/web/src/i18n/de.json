@@ -725,7 +725,7 @@
   "The range card needs a Trajectory result: see the Trajectory tab.": "Die Schusstafel braucht ein Ergebnis der Flugbahn: siehe Reiter Flugbahn.",
   "The range card needs a bullet record.": "Die Schusstafel braucht einen Geschossdatensatz.",
   "The range covers the input tolerances only, no model error: {list}.": "Der Bereich deckt nur die Eingabetoleranzen ab, keinen Modellfehler: {list}.",
-  "The readouts give the values.": "Die Anzeigen nennen die Werte.",
+  "The Data button opens the values as a table.": "Die Schaltfläche Daten öffnet die Werte als Tabelle.",
   "The request does not match the schema:": "Die Anfrage entspricht nicht dem Schema:",
   "The sampled bands are {notice}: the corner-case range is shown.": "Stichprobenbänder: {notice}. Der Eckfallbereich wird angezeigt.",
   "The seating ladder needs a cartridge and a bullet record.": "Die Setztiefen-Ladeleiter braucht einen Patronen- und einen Geschossdatensatz.",

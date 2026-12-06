@@ -90,3 +90,28 @@ test.describe('on a 360 px touch screen', () => {
     await fitsTheScreen(page)
   })
 })
+
+test('at 400 % zoom (320 x 256) the page scrolls and the Run bar covers no focused control of the Load form (WCAG 2.4.11)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 256 })
+  await gotoHydrated(page, '/workbench')
+  await openSavedLoad(page)
+  await loadForm(page).evaluate((f) => f.querySelector<HTMLElement>('input, button')?.focus())
+  const covered: string[] = []
+  for (let i = 0; i < 150; i++) {
+    const stop = await loadForm(page).evaluate((f) => {
+      const e = document.activeElement as HTMLElement | null
+      if (!e || !f.contains(e)) return null
+      const r = e.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return hit?.closest('.workspace-bar')
+        ? e.getAttribute('aria-label') || e.outerHTML.slice(0, 60)
+        : ''
+    })
+    if (stop === null) break
+    if (stop) covered.push(stop)
+    await page.keyboard.press('Tab')
+  }
+  expect(covered).toEqual([])
+})

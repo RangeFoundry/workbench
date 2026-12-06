@@ -97,6 +97,8 @@ export function SafetyDialog() {
   const translated = language !== 'en'
   const [opened, setOpened] = useState(false)
   const [required, setRequired] = useState(false)
+  // accepted on the first visit: no button opened the dialog, so the focus goes to the page's heading
+  const [landing, setLanding] = useState(false)
   useEffect(() => {
     if (!isSafetyAccepted()) {
       setRequired(true)
@@ -110,6 +112,7 @@ export function SafetyDialog() {
     try {
       localStorage.setItem(ackKey, ackValue)
     } catch {}
+    setLanding(required)
     setRequired(false)
     setOpened(false)
   }
@@ -127,6 +130,15 @@ export function SafetyDialog() {
       centered
       closeOnEscape={!required}
       closeOnClickOutside={!required}
+      returnFocus={!landing}
+      onExitTransitionEnd={() => {
+        if (!landing) return
+        setLanding(false)
+        const heading = document.querySelector<HTMLElement>('h1')
+        if (!heading) return
+        heading.tabIndex = -1
+        heading.focus()
+      }}
       className="safety-dialog"
       closeButton={false}
       // only the text scrolls: the answers stay in view below it on a short phone screen

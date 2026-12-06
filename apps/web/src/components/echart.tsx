@@ -253,6 +253,8 @@ export function EChart({
         max={Math.max(0, points - 1)}
         defaultValue={0}
         onKeyDown={onKey}
+        // the first point and its readout at once, not the slider's bare 0
+        onFocus={() => moveTo(0)}
         // a change that is no handled key (assistive technology, other keys)
         onChange={(e) => moveTo(Number(e.currentTarget.value))}
         onBlur={() => {
