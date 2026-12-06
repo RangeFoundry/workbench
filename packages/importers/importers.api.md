@@ -48,7 +48,7 @@ export type ChronoDiagnostic = ReaderDiagnostic<'sha256Malformed' | 'outsideRang
 export type ChronoFormat = TextChronoFormat | WorkbookChronoFormat;
 
 // @public
-export type ChronoFormatId = 'rangefoundry-json' | 'shotview-csv' | 'shotview-xlsx' | 'labradar-csv' | 'rangefoundry-csv' | 'delimited';
+export type ChronoFormatId = 'rangefoundry-json' | 'shotview-csv' | 'shotview-xlsx' | 'rangefoundry-csv' | 'labradar-csv' | 'delimited';
 
 // @public
 export const chronoFormats: readonly ChronoFormat[];

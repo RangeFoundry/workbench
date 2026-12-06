@@ -35,3 +35,13 @@ it('refuses text without a LabRadar velocity column', () => {
     params: { columns: ['V0', 'V0.00m'] },
   })
 })
+
+it('skips a shot row without a velocity with a warning naming its row', () => {
+  const r = parseChrono(labRadarClassic.replace('0002;2810,50;', '0002;;'))
+  expect(r?.session.strings[0]?.shots.map((s) => s.velocity.value)).toEqual([853.44, 852.0684])
+  expect(r?.warnings).toEqual([{ code: 'noVelocity', params: { row: 16 } }])
+})
+
+it('leaves a RangeFoundry CSV template with a string named V0 to the template reader', () => {
+  expect(parseChrono('string,velocity,velocityUnit\nV0,2800,fps')?.format).toBe('rangefoundry-csv')
+})

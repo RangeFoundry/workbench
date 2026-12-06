@@ -120,8 +120,8 @@ const formats: readonly [
   TextChronoFormat & { id: 'rangefoundry-json' },
   TextChronoFormat & { id: 'shotview-csv' },
   WorkbookChronoFormat & { id: 'shotview-xlsx' },
-  TextChronoFormat & { id: 'labradar-csv' },
   TextChronoFormat & { id: 'rangefoundry-csv' },
+  TextChronoFormat & { id: 'labradar-csv' },
   TextChronoFormat & { id: 'delimited' },
 ] = [
   {
@@ -155,16 +155,6 @@ const formats: readonly [
       parseShotViewWorkbook(book, { ...withoutFormatOptions(options), date: options.date }),
   },
   {
-    id: 'labradar-csv',
-    name: 'LabRadar CSV',
-    reads: 'text',
-    /** True when a row names the velocity column `V0` or `V0.00m`. */
-    detect: isLabRadar,
-    /** Reads a LabRadar export (classic Report.csv or LX) into one string; velocity unit from the `Units velocity` row. */
-    parse: (text: string, options: ParseChronoOptions) =>
-      parseLabRadar(text, withoutFormatOptions(options)),
-  },
-  {
     id: 'rangefoundry-csv',
     name: 'RangeFoundry CSV template',
     reads: 'text',
@@ -173,6 +163,16 @@ const formats: readonly [
     /** Parses a RangeFoundry CSV template; `device` sets the device. */
     parse: (text: string, options: ParseChronoOptions) =>
       parseRangeFoundryCsv(text, { ...withoutFormatOptions(options), device: options.device }),
+  },
+  {
+    id: 'labradar-csv',
+    name: 'LabRadar CSV',
+    reads: 'text',
+    /** True when a row names the velocity column `V0` or `V0.00m`. */
+    detect: isLabRadar,
+    /** Reads a LabRadar export (classic Report.csv or LX) into one string; velocity unit from the `Units velocity` row. */
+    parse: (text: string, options: ParseChronoOptions) =>
+      parseLabRadar(text, withoutFormatOptions(options)),
   },
   {
     id: 'delimited',
@@ -204,8 +204,8 @@ export type ChronoFormatId =
   | 'rangefoundry-json'
   | 'shotview-csv'
   | 'shotview-xlsx'
-  | 'labradar-csv'
   | 'rangefoundry-csv'
+  | 'labradar-csv'
   | 'delimited'
 
 /** The id of a chronograph format that reads a workbook. */
