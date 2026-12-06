@@ -146,7 +146,7 @@ export const withoutRegions = <S extends Pick<TargetSheet, 'groups'>>(sheet: S):
 })
 
 /** Group colors in order of creation: the light chart series colors (`--series-*`). */
-export const groupColours = ['#2a78d6', '#e8642f', '#19a371', '#c18300', '#e46494', '#7c4dcc']
+export const groupColours = ['#2a78d6', '#e8642f', '#19a371', '#c18300', '#e2608f', '#7c4dcc']
 
 export function newGroup(sheet: TargetSheet, id: string, distance: number, i18n: I18n): ShotGroup {
   const n = sheet.groups.length + 1
