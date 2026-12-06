@@ -2,6 +2,11 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { startBundleApi, writeStaticApi } from '@rangefoundry/api/static'
 import type { Bundle } from '@rangefoundry/catalog'
+import {
+  type CatalogueData,
+  type CatalogueKind,
+  openCatalogue,
+} from '@rangefoundry/use-cases/catalog'
 import { exportIds } from '../src/lib/prerender-sample.ts'
 import { dataSets } from './data-sets.ts'
 
@@ -16,6 +21,47 @@ const recordRoutes = [
   ['primers', 'primers', 'primer'],
   ['targets', 'targetFaces', 'target-face'],
 ] as const
+
+/** What the `/disciplines/` and `/targets/` loaders read, one file each: the record fields their rows read and the index lists the rows join. */
+function listFiles(data: CatalogueData) {
+  const c = openCatalogue(data)
+  const record = <K extends CatalogueKind>(kind: K, id: string) => {
+    const found = c.get(kind, id)
+    if (!found) throw new Error(`the ${kind} ${id} is missing`)
+    return found
+  }
+  const disciplines = c.disciplines().items.map(({ id }) => {
+    const { name, number, federation, distance, category, caliberClasses } = record(
+      'discipline',
+      id,
+    )
+    return { id, name, number, federation, distance, category, caliberClasses }
+  })
+  const faces = c.targetFaces().items.map(({ id }) => {
+    const { name, federation, rings, events } = record('targetFace', id)
+    const eventRows = events.map((e) => ({
+      name: e.name,
+      federation: e.federation,
+      distance: e.distance,
+    }))
+    return { id, name, federation, rings, events: eventRows }
+  })
+  return {
+    disciplines: {
+      disciplines,
+      federations: c.federations().items,
+      mappings: c.targetMappings().items,
+      classes: c.caliberClasses().items,
+      faces: c.targetFaces().items.map(({ id, name }) => ({ id, name })),
+    },
+    targets: {
+      faces,
+      mappings: c.targetMappings().items,
+      federations: c.federations().items,
+      disciplines: c.disciplines().items,
+    },
+  }
+}
 
 type RecordIndex = Record<(typeof recordRoutes)[number][1], readonly { item: { id: string } }[]>
 
@@ -52,6 +98,9 @@ if (import.meta.main) {
       at('public/api/catalogue/counts.json'),
       JSON.stringify(Object.fromEntries(counts)),
     )
+    mkdirSync(at('public/api/catalogue/lists'), { recursive: true })
+    for (const [list, file] of Object.entries(listFiles(api.data)))
+      writeFileSync(at(`public/api/catalogue/lists/${list}.json`), JSON.stringify(file))
     mkdirSync(at('dist'), { recursive: true })
     writeFileSync(at('dist/prerender.json'), JSON.stringify(paths))
   } finally {

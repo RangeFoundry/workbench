@@ -49,6 +49,13 @@ export function readCatalogue(): Promise<Catalogue> {
   return opened
 }
 
+/** The list file `catalogue/lists/<name>` that the build writes for one list page; a missing one throws, which fails the build. */
+export async function readList<T>(name: string): Promise<T> {
+  const file = await readData(`catalogue/lists/${name}`)
+  if (file === undefined) throw new Error(`api/catalogue/lists/${name}.json is missing`)
+  return file as T
+}
+
 /** The record file of each of `items` in `kind`; a missing one throws, which fails the build. */
 export const readRecords = <T>(kind: string, items: readonly { id: string }[]) =>
   Promise.all(
