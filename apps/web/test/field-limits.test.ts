@@ -12,9 +12,9 @@ import { validDefault } from '../src/lib/workbench-defaults.ts'
 
 const [metric, us] = [presetUnits('metric-grams'), presetUnits('us')]
 const en = linguiOf('en')
-// the text is what the rule reads; the SI value only marks it as a number
-const error = (spec: FieldSpec, text: string, system = metric) =>
-  fieldError(spec, { text, si: Number(text) }, system, en)
+// the text in the field's unit and its SI value (K for a temperature)
+const error = (spec: FieldSpec, text: string, si = Number(text), system = metric) =>
+  fieldError(spec, { text, si }, system, en)
 const temperature = interiorFields.find((s) => s.key === 'propellantTemperature') as FieldSpec
 
 describe('the barrel length', () => {
@@ -27,16 +27,17 @@ describe('the barrel length', () => {
 
 describe('the powder temperature', () => {
   it('takes -40 to 70 °C and refuses values outside', () => {
-    expect(error(temperature, '-40')).toBeUndefined()
-    expect(error(temperature, '70')).toBeUndefined()
-    expect(error(temperature, '999')).toBeDefined()
-    expect(error(temperature, '-41')).toBeDefined()
+    // -40 °C as typed reaches SI a rounding error below 233.15 K
+    expect(error(temperature, '-40', 233.14999999999998)).toBeUndefined()
+    expect(error(temperature, '70', 343.15)).toBeUndefined()
+    expect(error(temperature, '999', 1272.15)).toBeDefined()
+    expect(error(temperature, '-41', 232.15)).toBeDefined()
   })
 
   it('takes -40 to 158 °F in US units', () => {
-    expect(error(temperature, '-40', us)).toBeUndefined()
-    expect(error(temperature, '158', us)).toBeUndefined()
-    expect(error(temperature, '159', us)).toBeDefined()
+    expect(error(temperature, '-40', 233.15, us)).toBeUndefined()
+    expect(error(temperature, '158', 343.15, us)).toBeUndefined()
+    expect(error(temperature, '159', 343.705, us)).toBeDefined()
   })
 
   it('ignores a stored default outside the range', () => {

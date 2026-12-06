@@ -4,7 +4,7 @@ import { propellantTemperatureRange } from './interior-input.ts'
 /** Steps the API accepts at most (`caps.ladderSteps`); around the charge, an odd count of them. */
 export const maxLadderSteps = 21
 
-/** Why the typed count of ladder steps cannot run, else undefined: a whole number from 1 (around, 0 each side) to {@link maxLadderSteps}, never clamped. */
+/** Why the typed count of ladder steps cannot run, else undefined: a whole number from 1 to {@link maxLadderSteps}, around the charge 0 to 10 each side; never clamped. */
 export function stepsError(draft: string | number, around: boolean): Say | undefined {
   const n = typeof draft === 'number' ? draft : draft.trim() === '' ? Number.NaN : Number(draft)
   const [lo, hi] = around ? [0, (maxLadderSteps - 1) / 2] : [1, maxLadderSteps]

@@ -2626,12 +2626,14 @@ export function useWorkbenchState() {
       )
 
   const noCartridge = noneChosen(cartridge, cartridgeDesign)
-  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec, else a powder without burn values (not for a Powders tab row, `as`). */
+  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec or field value, else a powder without burn values (not for a Powders tab row, `as`). */
   const refusal = (as: { powder: Powder } | undefined): LinguiSay | undefined =>
     (noCartridge ? (t: Translator['t']) => t('Choose the cartridge.') : undefined) ??
     cartridgeRefusal(cartridgeNeededFor(as?.powder ?? chosenPowder)) ??
     (lengthNeeded ? (t: Translator['t']) => t(lengthNeededMessage) : undefined) ??
     specError() ??
+    blockedInput()?.say ??
+    fieldRefusal() ??
     (as || !burnless ? undefined : burnlessText(burnless))
   /** Taken once, not from this render: a run pressed after a seated volume was written and before it was drawn sends it (#870) and its seating (#938, #970); the Powders tab's rows (`as`) read their batch's start render, so a batch simulates one load. */
   const runValues = (as: unknown): RunValues =>
@@ -2684,8 +2686,14 @@ export function useWorkbenchState() {
     })
     if (invalid) {
       revealInvalid()
+      // a field left unblurred (Enter, Ctrl+Enter) shows no error yet: the status line names it
+      const blocked = blockedInput()
+      if (blocked) setStatus({ say: blocked.say })
       const focus = () =>
-        inputs.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+        (
+          inputs.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+          (blocked && inputs.current?.querySelector<HTMLElement>(blocked.field))
+        )?.focus()
       focus()
       // a panel opening with motion stays display:none until Mantine's collapse starts in a frame callback, which it has two frames later in any queue order
       requestAnimationFrame(() => requestAnimationFrame(focus))
@@ -2695,10 +2703,29 @@ export function useWorkbenchState() {
     return true
   }
 
-  /** A value its field refuses that the form does not hold, the barrel length or a typed count of ladder steps: a run would take the last valid one. */
-  const inputsBlocked = () =>
-    seatedNow.current.barrelInvalid === true ||
-    (stepsDraft !== undefined && stepsError(stepsDraft, direction === 'around') !== undefined)
+  /** A value its field refuses that the form does not hold, the barrel length or a typed count of ladder steps, with the field and why: a run would take the last valid one. */
+  function blockedInput(): { field: string; say: LinguiSay } | undefined {
+    if (seatedNow.current.barrelInvalid)
+      return {
+        field: 'input[data-field="barrel"]',
+        say: (t) => t('Enter a barrel length above 0.'),
+      }
+    const steps =
+      stepsDraft === undefined ? undefined : stepsError(stepsDraft, direction === 'around')
+    return steps && { field: '.ladder-steps input', say: steps }
+  }
+  const inputsBlocked = () => blockedInput() !== undefined
+
+  /** The first load field with a value its rule refuses, as the charge target and the Powders tab would send it. */
+  function fieldRefusal(): LinguiSay | undefined {
+    const values = form.getValues()
+    const refused = interiorFields.find(
+      (f) =>
+        values[f.key]?.text.trim() &&
+        fieldError(f, values[f.key], system, linguiOf('en')) !== undefined,
+    )
+    return refused && ((_, i18n) => fieldError(refused, values[refused.key], system, i18n) ?? '')
+  }
 
   /** The message of a typed Pmax, L3 or bulk density its field refuses: a run would read the record's instead. */
   function specError() {

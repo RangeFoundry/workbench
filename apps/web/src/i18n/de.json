@@ -514,6 +514,7 @@
   "Powder lot rows": "Zeilen für Treibladungspulver-Lose",
   "Powder model: {name}": "Treibladungspulvermodell: {name}",
   "Powder temperature": "Pulvertemperatur",
+  "Enter a barrel length above 0.": "Eine Lauflänge über 0 eingeben.",
   "Bullet travel is {travel}: the barrel ({barrel}) is shorter than the cartridge.": "Der Geschossweg ist {travel}: Der Lauf ({barrel}) ist kürzer als die Patrone.",
   "Powder temperature is empty: the temperature ladder starts from it.": "Die Treibladungspulvertemperatur ist leer: Die Temperatur-Ladeleiter beginnt dort.",
   "Powder values from the user design {name}, not a catalogue record.": "Werte des Treibladungspulvers aus dem eigenen Entwurf {name}, nicht aus einem Katalogeintrag.",
