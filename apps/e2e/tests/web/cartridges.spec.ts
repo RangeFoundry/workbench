@@ -256,9 +256,9 @@ test('the record bar holds the badges and actions, the fact cards the pressures 
   await expect(page.locator('.record-sources .standard-facts dd').first()).toHaveText('I')
   await page.goto('./cartridges/10-3-capra')
   const country = page.locator('.record-sources .standard-facts .country')
+  // the name as text, no flag
   await expect(country).toHaveText('Germany')
-  const flag = country.locator('svg.flag')
-  await expect(flag).toHaveAttribute('aria-hidden', 'true')
+  await expect(country.locator('svg')).toHaveCount(0)
   // no units switch of its own: the preset of Settings
   await expect(page.getByRole('radiogroup', { name: 'Units' })).toHaveCount(0)
 })
@@ -266,7 +266,7 @@ test('the record bar holds the badges and actions, the fact cards the pressures 
 test('the strip and table follow the US preset: psi and inches', async ({ page }) => {
   await storeUnits(page, 'us', {})
   await page.goto('./cartridges/308-win')
-  await expect.poll(() => stripText(page)).toMatch(/^Pmax psi 60191 /)
+  await expect.poll(() => stripText(page)).toMatch(/^Max\. mean pressure psi 60191 /)
   // the drawings too; their labels in each unit: apps/web/test/cartridge-drawing.test.tsx
   await expect(figureOf(page, 'Cartridge').getByText('Dimensions in inches')).toHaveCount(1)
   // the case length is a fit: its clearance is the note after the chamber value
@@ -708,9 +708,9 @@ test("the record's unit switch changes the drawings, the facts and the tables, n
   await expect(dimensions(page, 'Cartridge').getByRole('columnheader').nth(1)).toHaveText(
     'Max (in)',
   )
-  await expect.poll(() => stripText(page)).toMatch(/ M in \.9843 /)
+  await expect.poll(() => stripText(page)).toMatch(/ Measuring position in \.9843 /)
   // pressures stay in the preset; the Settings preset is unchanged
-  await expect.poll(() => stripText(page)).toMatch(/^Pmax bar 4150 /)
+  await expect.poll(() => stripText(page)).toMatch(/^Max\. mean pressure bar 4150 /)
   await expect(
     page.locator('.page-bar').getByRole('button', { name: /^Units: / }),
   ).toHaveAccessibleName('Units: Metric (SI)')

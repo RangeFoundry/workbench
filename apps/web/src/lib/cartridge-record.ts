@@ -254,7 +254,7 @@ const noteLine = (n: ValueNote, i18n: I18n) =>
       })
 
 /** What a symbol stands for on the sides that give it; per side where they differ. */
-export function meaningOf(
+function meaningOf(
   symbol: string,
   sides: ('cartridge' | 'chamber' | undefined)[],
   table: string | undefined,

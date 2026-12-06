@@ -7,6 +7,8 @@ test.beforeEach(({ page }) => storeUnits(page))
 test('a bullet record lists the cartridges it fits, linked', async ({ page }) => {
   await gotoHydrated(page, '/bullets/fixture-bullet-168')
   const list = page.getByRole('list', { name: 'Cartridges' })
+  // the first ten show; Show all brings the rest
+  await page.getByRole('button', { name: /^Show all \d+$/ }).click()
   await expect(list.getByRole('link', { name: '308 Win.', exact: true })).toHaveAttribute(
     'href',
     based('/cartridges/308-win/'),

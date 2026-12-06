@@ -7409,10 +7409,6 @@ msgid "bulletCompare.quantity"
 msgstr "Größe"
 
 # en: "Quantity"
-msgid "cartridgeRecord.quantity"
-msgstr "Größe"
-
-# en: "Quantity"
 msgid "fieldTable.column.quantity"
 msgstr "Größe"
 

@@ -5558,9 +5558,6 @@ msgstr "Put this powder into ‘{name}’"
 msgid "bulletCompare.quantity"
 msgstr "Quantity"
 
-msgid "cartridgeRecord.quantity"
-msgstr "Quantity"
-
 msgid "fieldTable.column.quantity"
 msgstr "Quantity"
 
