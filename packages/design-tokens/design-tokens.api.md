@@ -11,42 +11,42 @@ export interface Colors {
         readonly "accent": "#4dabf7";
         readonly "accent-hover": "#74c0fc";
         readonly "accent-tint": "#172a40";
-        readonly "control-line": "#6f7485";
-        readonly "error-text": "#ffa8a8";
-        readonly "ink": "#e9ebf1";
-        readonly "line": "#2f323f";
+        readonly "control-line": "#6e7789";
+        readonly "error-text": "#ff8f80";
+        readonly "ink": "#e8ebf1";
+        readonly "line": "#29303b";
         readonly "link": "#74c0fc";
         readonly "link-hover": "#d0ebff";
-        readonly "muted": "#acb0c0";
+        readonly "muted": "#a3abbb";
         readonly "on-accent": "#10121b";
-        readonly "page": "#10121b";
+        readonly "page": "#0d1016";
         readonly "select": "#fab005";
-        readonly "surface": "#161923";
-        readonly "surface-alt": "#1e212c";
+        readonly "surface": "#151a22";
+        readonly "surface-alt": "#1b212b";
         readonly "warn-border": "#6b5a12";
-        readonly "warn-fill": "#1a1a12";
-        readonly "warn-text": "#f5c518";
+        readonly "warn-fill": "#2a1f0d";
+        readonly "warn-text": "#f3b75c";
     };
     // (undocumented)
     readonly "light": {
         readonly "accent": "#1971c2";
         readonly "accent-hover": "#1864ab";
         readonly "accent-tint": "#e7f5ff";
-        readonly "control-line": "#7b7f91";
-        readonly "error-text": "#c92a2a";
-        readonly "ink": "#1d2130";
-        readonly "line": "#dcdfe9";
+        readonly "control-line": "#868c99";
+        readonly "error-text": "#b42318";
+        readonly "ink": "#141922";
+        readonly "line": "#e2e5ea";
         readonly "link": "#1864ab";
-        readonly "link-hover": "#1d2130";
-        readonly "muted": "#555a6d";
+        readonly "link-hover": "#141922";
+        readonly "muted": "#596172";
         readonly "on-accent": "#ffffff";
-        readonly "page": "#ffffff";
+        readonly "page": "#f6f7f9";
         readonly "select": "#fab005";
-        readonly "surface": "#f6f8fc";
-        readonly "surface-alt": "#eef0f6";
+        readonly "surface": "#ffffff";
+        readonly "surface-alt": "#f1f3f6";
         readonly "warn-border": "#e0b84a";
-        readonly "warn-fill": "#fff6db";
-        readonly "warn-text": "#7a4f00";
+        readonly "warn-fill": "#fff3df";
+        readonly "warn-text": "#8a4f00";
     };
 }
 
@@ -107,8 +107,8 @@ export interface Theme {
     // (undocumented)
     readonly "fontSizes": {
         readonly "xs": "0.75rem";
-        readonly "sm": "0.8125rem";
-        readonly "md": "0.9375rem";
+        readonly "sm": "0.875rem";
+        readonly "md": "0.875rem";
         readonly "lg": "1.0625rem";
         readonly "xl": "1.25rem";
     };
@@ -117,17 +117,17 @@ export interface Theme {
         readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif";
         readonly "sizes": {
             readonly "h1": {
-                readonly "fontSize": "1.5rem";
+                readonly "fontSize": "1rem";
                 readonly "fontWeight": "650";
                 readonly "lineHeight": "1.25";
             };
             readonly "h2": {
-                readonly "fontSize": "1.125rem";
+                readonly "fontSize": "0.9375rem";
                 readonly "fontWeight": "600";
                 readonly "lineHeight": "1.3";
             };
             readonly "h3": {
-                readonly "fontSize": "1rem";
+                readonly "fontSize": "0.875rem";
                 readonly "fontWeight": "600";
                 readonly "lineHeight": "1.35";
             };
@@ -142,18 +142,18 @@ export interface Theme {
     };
     // (undocumented)
     readonly "radius": {
-        readonly "xs": "0px";
-        readonly "sm": "0px";
-        readonly "md": "0px";
-        readonly "lg": "0px";
-        readonly "xl": "0px";
+        readonly "xs": "6px";
+        readonly "sm": "6px";
+        readonly "md": "6px";
+        readonly "lg": "6px";
+        readonly "xl": "6px";
     };
     // (undocumented)
     readonly "respectReducedMotion": true;
     // (undocumented)
     readonly "spacing": {
         readonly "xs": "0.5rem";
-        readonly "sm": "0.625rem";
+        readonly "sm": "0.75rem";
         readonly "md": "1rem";
         readonly "lg": "1.25rem";
         readonly "xl": "2rem";

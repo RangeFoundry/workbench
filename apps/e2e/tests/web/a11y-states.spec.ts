@@ -153,7 +153,7 @@ const states: State[] = [
       await expect(page.locator('.interior-chart .echart [role="img"]')).toBeVisible()
       await check('chart')
       for (const tab of ['Ladder table', 'Notes']) {
-        // below 62em the tabs that do not fit are in the More menu
+        // the tabs that do not fit are in the More menu
         const direct = page.getByRole('tab', { name: tab, exact: true })
         const more = page.getByRole('button', { name: 'More', exact: true })
         await expect(direct.or(more).first()).toBeVisible()

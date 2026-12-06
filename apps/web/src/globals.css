@@ -10,10 +10,10 @@
      also has a dash pattern; light steps at least 3:1 against --page, the chart background
      (test/drawing-tokens.test.ts) */
   --series-1: #2a78d6;
-  --series-2: #eb6834;
+  --series-2: #e8642f;
   --series-3: #19a371;
   --series-4: #c18300;
-  --series-5: #e46494;
+  --series-5: #e2608f;
   --series-6: #7c4dcc;
   --hair: #e3e7ec;
   --grid: #e6e9ee;
@@ -307,10 +307,13 @@ body {
     font-weight: 600;
   }
 
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
   table {
     border-collapse: collapse;
     margin: var(--space-xs) 0 var(--space-lg);
-    font-variant-numeric: tabular-nums;
   }
 
   caption {
@@ -343,6 +346,17 @@ body {
 /* corners are square (theme.ts); a slider's thumb keeps the circle, its shape */
 .mantine-Slider-thumb {
   border-radius: 50%;
+}
+
+/* every dialog's title in one style, as heavy as the panel headings */
+.mantine-Modal-title {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+}
+
+/* native sliders (seating, playback, zoom) fill in the accent in both schemes, as Mantine's */
+input[type="range"] {
+  accent-color: var(--accent);
 }
 
 :focus-visible {
@@ -484,7 +498,6 @@ main .home-cards h3 {
 
 .home-cards .home-count {
   flex: none;
-  font-variant-numeric: tabular-nums;
 }
 
 /* the tabs of a Library card: each a link with its record count */
@@ -565,10 +578,6 @@ main .home-cards h3 {
 .home-news p {
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
-}
-
-.home-news time {
-  font-variant-numeric: tabular-nums;
 }
 
 .home-news p {
@@ -653,7 +662,6 @@ main .home-cards h3 {
 th.num,
 td.num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 /* a number and its unit stay on one line; the table scrolls instead */
@@ -667,7 +675,7 @@ td.nowrap {
   display: inline-flex;
   gap: 0.35em;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sort-mark,
@@ -733,13 +741,13 @@ td.nowrap {
 /* seven columns do not fit a phone: one labeled card per limit; `table.limits` outranks the
    `.sheet` cell rules further down */
 @media screen and (width < 48em) {
-  table.limits,
-  table.limits :is(caption, tbody, tr) {
+  table:is(.limits, .session-strings),
+  table:is(.limits, .session-strings) :is(caption, tbody, tr) {
     display: block;
   }
 
   /* an empty cell stays in the accessibility tree, so the cells after it keep their headers */
-  table.limits :is(thead, td:empty) {
+  table:is(.limits, .session-strings) :is(thead, td:empty) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -748,20 +756,20 @@ td.nowrap {
     clip-path: inset(50%);
   }
 
-  table.limits tr {
+  table:is(.limits, .session-strings) tr {
     border: 1px solid var(--line);
     margin-bottom: var(--space-xs);
   }
 
   /* the label floats in the left padding, so the value keeps its own column */
-  table.limits td {
+  table:is(.limits, .session-strings) td {
     display: flow-root;
     border: 0;
     padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 10.5em;
     text-align: left;
   }
 
-  table.limits td::before {
+  table:is(.limits, .session-strings) td::before {
     content: attr(data-label);
     float: left;
     width: 9.5em;
@@ -772,7 +780,7 @@ td.nowrap {
 
   /* the empty alternative keeps the label out of the cell's accessible name: the header names it */
   @supports (content: "" / "") {
-    table.limits td::before {
+    table:is(.limits, .session-strings) td::before {
       content: attr(data-label) / "";
     }
   }
@@ -814,7 +822,6 @@ td.nowrap {
 .chart-tooltip dd {
   margin: 0;
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 /* page widths: main reads --page-width, the whole
@@ -883,7 +890,6 @@ td.nowrap {
 .readout-limits {
   color: inherit;
   font: inherit;
-  font-variant-numeric: tabular-nums;
   text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
   text-underline-offset: 0.2em;
   white-space: nowrap;
@@ -1032,7 +1038,7 @@ td.nowrap {
 .segment-label {
   margin: 0 0 var(--space-2xs);
   font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .status {
@@ -1103,7 +1109,6 @@ td.nowrap {
 .readouts dd {
   margin: 0;
   font-size: var(--mantine-font-size-xl);
-  font-variant-numeric: tabular-nums;
   /* hinted advances differ by a pixel per digit: without them tabular digits keep one width */
   text-rendering: geometricPrecision;
 }
@@ -1163,7 +1168,6 @@ td.nowrap {
   padding: var(--space-xs) var(--space-sm-md);
   border: 1px solid var(--line);
   background: var(--page);
-  font-variant-numeric: tabular-nums;
 }
 
 .workspace-bar > span {
@@ -1177,7 +1181,21 @@ td.nowrap {
   }
 }
 
+/* tablets keep the workbench's Run bar at the bottom too, so Run and the result stay in view while the inputs scroll */
+@media (width < 62em) {
+  html:has(.workbench > .workspace-bar) {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
+/* the workbench's status line wraps: a shared load's name and the file state show in full */
 @media screen and (width < 48em) {
+  .page-frame .page-bar-status {
+    white-space: normal;
+  }
+}
+
+@media screen and (width < 62em) {
   /* the workbench's Run bar: the result's state on two lines, Run at touch size */
   .workbench > .workspace-bar {
     flex-wrap: nowrap;
@@ -1219,11 +1237,6 @@ td.nowrap {
     width: 8.25rem;
     height: 2.75rem;
   }
-
-  /* the workbench's status line wraps: a shared load's name and the file state show in full */
-  .page-frame .page-bar-status {
-    white-space: normal;
-  }
 }
 
 /* lower than 32em (400 % zoom) the page scrolls and the Run bar is one sticky line, which a focused field scrolls above (WCAG 2.4.11) */
@@ -1251,7 +1264,7 @@ td.nowrap {
 
 @media (width >= 48em) {
   .workspace-tablist,
-  .workspace-bar {
+  :not(.workbench) > .workspace-bar {
     display: none;
   }
 
@@ -1299,8 +1312,7 @@ td.nowrap {
   min-height: 2.5rem;
   margin: 0;
   font-size: 2rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -1325,7 +1337,6 @@ td.nowrap {
 .range-peak dd {
   margin: 0;
   font-size: var(--mantine-font-size-lg);
-  font-variant-numeric: tabular-nums;
 }
 
 .range-peak dd.readout-note {
@@ -1794,10 +1805,6 @@ td.nowrap {
   font-weight: 400;
 }
 
-.designer .derived-table td {
-  font-variant-numeric: tabular-nums;
-}
-
 .designer-legend {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
@@ -2263,7 +2270,6 @@ td.nowrap {
 @media screen {
   .sheet table {
     font-size: var(--mantine-font-size-sm);
-    font-variant-numeric: tabular-nums;
   }
 
   .sheet :is(th, td) {
@@ -2938,7 +2944,6 @@ td.nowrap {
   background: var(--surface);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 /* unsaved changes: a dot on the number, so no text moves */
@@ -3128,6 +3133,18 @@ td.nowrap {
   flex: none;
 }
 
+/* beside the open loads up to 100em the workbench's title is for screen readers only, so the bar keeps one line */
+@media screen and (width >= 75em) and (width < 100em) {
+  .page-bar-title:has(.load-strip) h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 :is(.load-strip, .load-menu-actions) [data-due] {
   position: relative;
 }
@@ -3190,7 +3207,7 @@ td.nowrap {
 }
 
 .saved-loads .saved-open[aria-current] {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .saved-storage {
@@ -3318,10 +3335,6 @@ td.nowrap {
 .event-part legend {
   padding-inline: var(--space-2xs);
   font-weight: 600;
-}
-
-.event-part-total {
-  font-variant-numeric: tabular-nums;
 }
 
 @media print {
@@ -3590,7 +3603,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .firearm-table th {
   padding-bottom: var(--space-2xs);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -3732,7 +3745,6 @@ main .library-head.page-panel-head > .page-panel-title {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
 }
 
@@ -3832,10 +3844,14 @@ main .library-head.page-panel-head > .page-panel-title {
   font-size: var(--mantine-font-size-lg);
 }
 
+.workbench .readout-big .readout-value {
+  font-size: var(--font-size-readout);
+  font-weight: 600;
+}
+
 .readouts dd.readout-note {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 .workbench .readouts dd.readout-phrase {
@@ -3861,10 +3877,6 @@ main .library-head.page-panel-head > .page-panel-title {
   font-weight: 600;
 }
 
-.ladder-step {
-  font-variant-numeric: tabular-nums;
-}
-
 .ladder-strip .flag,
 .ladder-table .flag {
   color: var(--warn-text);
@@ -3877,10 +3889,10 @@ main .library-head.page-panel-head > .page-panel-title {
   margin: 0 0 var(--space-2xs) auto;
 }
 
-/* phones: the sticky Run bar is the run bar, the form's own one is not shown and not focusable
+/* phones and tablets: the sticky Run bar is the run bar, the form's own one is not shown and not focusable
    (a clipped button would take the focus with nothing to see), the inputs keep room above the
-   sticky bar; the result tabs fade where they are cut */
-@media (width < 48em) {
+   sticky bar */
+@media (width < 62em) {
   .workbench .run-bar {
     display: none;
   }
@@ -3890,9 +3902,16 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-@media (width < 62em) {
-  .workbench .result-tablist {
-    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+@media (width >= 62em) {
+  .workbench > .workspace-bar {
+    display: none;
+  }
+}
+
+/* a touch screen has no key for the shortcut */
+@media (pointer: coarse) {
+  .run-hint {
+    display: none;
   }
 }
 
@@ -3916,7 +3935,6 @@ main .library-head.page-panel-head > .page-panel-title {
   position: relative;
   padding: 0.125rem var(--space-xs);
   border: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
   line-height: 1.35;
   cursor: pointer;
 }
@@ -4163,18 +4181,37 @@ main .library-head.page-panel-head > .page-panel-title {
   grid-column: 1 / -1;
 }
 
-/* one row of result tabs that scrolls sideways */
+/* one row of result tabs: the tabs that do not fit go into the More menu beside it */
 .workbench .result-tablist {
+  flex: 1 1 0;
   flex-wrap: nowrap;
-  overflow-x: auto;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .workbench .result-tablist .mantine-Tabs-tab {
   flex: none;
 }
 
-/* from 62em the readouts are a two-column label and value list, not tiles; the tab list
-   wraps instead of hiding tabs */
+.workbench .result-tablist [data-moved] {
+  display: none;
+}
+
+.result-tabbar {
+  display: flex;
+  align-items: center;
+}
+
+.tabs-more[data-unused] {
+  visibility: hidden;
+}
+
+.tabs-more[data-active] {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.25rem;
+}
+
+/* from 62em the readouts are a two-column label and value list, not tiles */
 @media (width >= 62em) {
   .workbench .readouts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4203,31 +4240,6 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .readouts {
     container-type: inline-size;
-  }
-
-  /* one row: the tabs that do not fit go into the More menu beside it */
-  .workbench .result-tablist {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .workbench .result-tablist [data-moved] {
-    display: none;
-  }
-
-  .result-tabbar {
-    display: flex;
-    align-items: center;
-  }
-
-  .tabs-more[data-unused] {
-    visibility: hidden;
-  }
-
-  .tabs-more[data-active] {
-    text-decoration: underline 2px;
-    text-underline-offset: 0.25rem;
   }
 
   /* one row that scrolls sideways, so a long ladder keeps the results' height; a flag as its icon
@@ -4317,7 +4329,9 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* the input groups as fixed cards: a heading row with icon and title, then the fields */
 .workbench .panel {
+  --paper-radius: var(--radius-card);
   margin-bottom: var(--space-xs);
+  background: var(--surface);
 }
 
 .workbench .panel-head {
@@ -4326,8 +4340,6 @@ main .library-head.page-panel-head > .page-panel-title {
   gap: var(--space-xs);
   margin: 0;
   padding: var(--space-2xs) var(--space-xs);
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
 }
@@ -4751,10 +4763,8 @@ main .library-head.page-panel-head > .page-panel-title {
 .workbench .panel-head > .panel-title {
   flex: none;
   margin: 0;
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
 }
 
 .workbench .panel-head .mantine-Input-input:not(:focus) {
@@ -4855,6 +4865,14 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .workbench .more-row > .more-toggle {
   flex: 1 1 auto;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* the charge mass, the value changed most, reads larger in the same row height */
+.workbench .workspace-inputs .panel-fields input.mantine-Input-input[data-field="charge"] {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
 }
 
 .workbench .more-row > .card-reset {
@@ -4975,7 +4993,6 @@ main .library-head.page-panel-head > .page-panel-title {
   justify-content: space-between;
   gap: var(--space-xs);
   font-size: var(--mantine-font-size-sm);
-  font-variant-numeric: tabular-nums;
 }
 
 :is(.workbench, .more-fields) .record-row > :first-child {
@@ -5071,6 +5088,16 @@ main .library-head.page-panel-head > .page-panel-title {
 @media screen and (48em <= width < 62em) {
   .workbench .workspace-inputs .panel-head[data-chosen] ~ .panel-fields .keeping-slot:empty {
     min-height: 6.703125rem;
+  }
+}
+
+/* a tablet's single column: a number field as wide as its number, not the card */
+@media screen and (48em <= width < 62em) {
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(input[inputmode="decimal"])
+    > .mantine-Input-wrapper {
+    max-width: 12em;
   }
 }
 
@@ -5175,7 +5202,6 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .seating-slot :is(.seating-controls, .seating-values) > * {
     margin: 0;
     padding: 0.1875rem var(--space-xs);
-    border-bottom: 1px solid var(--line);
   }
 
   .workbench .seating-slot .mantine-InputWrapper-root {
@@ -5386,15 +5412,10 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .workspace-inputs .panel-fields > * {
     margin: 0;
     padding: 0.1875rem var(--space-xs);
-    border-bottom: 1px solid var(--line);
   }
 
   .workbench .workspace-inputs .panel-fields {
     gap: 0;
-  }
-
-  .workbench .workspace-inputs .panel-fields > :last-child {
-    border-bottom: 0;
   }
 
   .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root {
@@ -5580,7 +5601,6 @@ main .library-head.page-panel-head > .page-panel-title {
   display: flex;
   gap: var(--space-xs);
   align-items: center;
-  font-weight: 700;
 }
 
 .safety-dialog .mantine-Modal-title svg {
@@ -5599,7 +5619,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 .safety-binding {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 @media (width >= 48em) {
@@ -5959,7 +5979,6 @@ main .library-head.page-panel-head > .page-panel-title {
   background: var(--page);
   font-size: var(--mantine-font-size-xs);
   line-height: 1.3;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -6201,7 +6220,6 @@ main .library-head.page-panel-head > .page-panel-title {
     min-height: var(--row-height);
     margin: 0;
     padding: 0 var(--space-xs);
-    border-bottom: 1px solid var(--hair);
   }
 
   .workbench .seating-slot .seating-values dl {
@@ -6563,15 +6581,6 @@ main .library-head.page-panel-head > .page-panel-title {
     --field-height: 1.5rem;
     --row-height: 1.5rem;
   }
-
-  /* the row's line inside its 24 px, under the box, so the row is no higher than its box */
-  .workbench .workspace-inputs .panel-fields > *,
-  .workbench .seating-slot > :not(.seating-controls, .seating-values),
-  .workbench .seating-slot :is(.seating-controls, .seating-values) > *,
-  .workbench .seating-slot .seating-values dl > * {
-    border-bottom: 0;
-    box-shadow: inset 0 -1px 0 var(--hair);
-  }
 }
 
 /* the phone's Load tab: the cards' rows at touch size, 44 px rows and heads, 36 px boxes, a
@@ -6595,10 +6604,6 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .seating-slot .seating-values dl > * {
     min-height: 2.75rem;
     font-size: var(--mantine-font-size-md);
-  }
-
-  .workbench .workspace-inputs .panel-fields > :last-child {
-    border-bottom: 0;
   }
 
   .workbench .panel > :not(.panel-head) {
@@ -6975,8 +6980,17 @@ main .library-head.page-panel-head > .page-panel-title {
 .readout-bar > span {
   display: block;
   height: 100%;
-  background: var(--series-2-text);
+  background: var(--ink);
   transition: width var(--motion-change) ease-out;
+}
+
+/* ink below 85 % of the limit, amber from 85 %, red from 100 %; the share's text says the same */
+.readout-bar[data-level="near"] > span {
+  background: var(--warn-text);
+}
+
+.readout-bar[data-level="over"] > span {
+  background: var(--error-text);
 }
 
 /* a key readout's change since the previous run, its tint fading once */
@@ -7348,12 +7362,10 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .readouts.readout-keys dd.readout-big {
     grid-area: value;
-    line-height: 1.625rem;
+    line-height: 2rem;
   }
 
   .workbench .readout-big .readout-value {
-    font-size: var(--mantine-font-size-xl);
-    font-weight: 600;
     letter-spacing: -0.01em;
   }
 
@@ -8038,7 +8050,6 @@ main .record-sources .sources th.source-page {
 .burn-rate-of {
   flex: none;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 /* the burn rate table, the mean and interval on the list's log scale at its right */
@@ -8182,7 +8193,6 @@ main :is(.symbol-table, .coefficient-table, .record-sources .sources) {
    unit preset applying after mount moves nothing */
 .field-table td {
   min-width: 7.5rem;
-  font-variant-numeric: tabular-nums;
 }
 
 main .field-table tr.field-group > th {
@@ -8254,10 +8264,6 @@ main .field-table tr.field-group > th {
 
   .record tbody td:first-child {
     font-weight: 600;
-  }
-
-  .record td.num {
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -8623,10 +8629,6 @@ main .field-table tr.field-group > th {
 .fact {
   min-width: 3rem;
   white-space: nowrap;
-}
-
-.fact-number {
-  font-variant-numeric: tabular-nums;
 }
 
 .fact-lead {
@@ -9029,7 +9031,6 @@ main .field-table tr.field-group > th {
 
   .sheet-table .num {
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   .sheet-table .blank {
@@ -9311,7 +9312,7 @@ main .field-table tr.field-group > th {
 }
 
 .message-label {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* a place for messages: as high as one message with none or one, so the common case moves nothing; more grow it downward and none scrolls */
@@ -9432,6 +9433,12 @@ main .field-table tr.field-group > th {
   }
 }
 
+/* the open section in weight 600 on the accent tint, not only Mantine's 2 px bar */
+.settings-dialog .mantine-Tabs-tab[data-active] {
+  background: var(--accent-tint);
+  font-weight: 600;
+}
+
 /* the header and the footer stay in view, only the tab area scrolls (as the safety dialog) */
 .settings-dialog .mantine-Modal-content {
   display: flex;
@@ -9447,11 +9454,6 @@ main .field-table tr.field-group > th {
 /* help text at the app's 12 px minimum */
 .settings-dialog :is(.mantine-Checkbox-description, .mantine-InputWrapper-description) {
   font-size: 0.75rem;
-}
-
-/* the title as heavy as the panel headings */
-.settings-dialog .mantine-Modal-title {
-  font-weight: 600;
 }
 
 .your-data {
@@ -9627,10 +9629,15 @@ main .session-shots th:nth-child(-n + 2) {
   }
 }
 
-/* a phone: the seven statistics columns fit the width */
+/* a phone: one block per string, its name as the block's head */
 @media screen and (width < 48em) {
-  .session-result .session-strings :is(th, td) {
-    padding-inline: var(--space-2xs);
+  main .session-strings td:first-child {
+    padding-left: var(--space-xs);
+    font-weight: 600;
+  }
+
+  main .session-strings td:first-child::before {
+    display: none;
   }
 }
 
@@ -9725,7 +9732,6 @@ main .session-shots th:nth-child(-n + 2) {
   margin: 0;
   font-size: var(--mantine-font-size-lg);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 @media print {
@@ -10320,7 +10326,6 @@ main .session-shots th:nth-child(-n + 2) {
 .prop-grid .filter-readout {
   flex: none;
   min-width: 2.75rem;
-  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -10672,7 +10677,6 @@ main .session-shots th:nth-child(-n + 2) {
   margin: 0;
   font-size: var(--mantine-font-size-md);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -10764,7 +10768,6 @@ main .session-shots th:nth-child(-n + 2) {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--mantine-font-size-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 :is(.readout-table, .shot-table) :is(th, td) {
@@ -10991,6 +10994,126 @@ main .session-shots th:nth-child(-n + 2) {
   }
 }
 
+/* the workbench on a phone and under a coarse pointer: 16 px field text, so iOS does not zoom */
+@media screen and (width < 48em), (pointer: coarse) {
+  .workbench :is(input, select, textarea, .mantine-Input-input),
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot, .panel-head) .mantine-Input-input {
+    font-size: 16px;
+  }
+}
+
+/* the workbench, the page bar and the header under a coarse pointer: 44 px targets; text links grow their hit area, not the line */
+@media (pointer: coarse) {
+  :is(.workbench, .page-bar, .mantine-AppShell-header)
+    :is(button, a.mantine-Button-root, .mantine-ActionIcon-root):not(.field-end *),
+  .mantine-AppShell-header a {
+    min-height: 2.75rem;
+  }
+
+  :is(.workbench, .page-bar, .mantine-AppShell-header) .mantine-ActionIcon-root {
+    min-width: 2.75rem;
+  }
+
+  .workbench :is(.mantine-Tabs-tab, .mantine-SegmentedControl-label, .segmented-row label) {
+    min-height: 2.75rem;
+  }
+
+  .workbench .mantine-Input-wrapper {
+    --input-height-xs: 2.75rem;
+    --input-height-sm: 2.75rem;
+  }
+
+  .workbench .workspace-inputs {
+    --field-height: 2.75rem;
+    --row-height: 2.75rem;
+  }
+
+  /* a default's name keeps its line; its hit area reaches above and below it */
+  .workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class]) {
+    position: relative;
+  }
+
+  .workbench .load-defaults > :is(.defaults-line, .defaults-settings) button:not([class])::after {
+    position: absolute;
+    inset: -0.625rem 0;
+    content: "";
+  }
+
+  .workbench .workspace-inputs .load-defaults > .defaults-line,
+  .workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
+    height: auto;
+    min-height: 5.5rem;
+  }
+
+  .workbench .load-defaults > .defaults-line > .mantine-Button-root {
+    height: 2.75rem;
+  }
+
+  .workbench .load-defaults > .defaults-line > [aria-expanded] {
+    inset-block-start: 2.75rem;
+  }
+
+  .workbench a:not(.mantine-Button-root, .mantine-ActionIcon-root) {
+    padding-block: 0.75rem;
+  }
+
+  /* inside a field the flag and the action keep the field's height and 24 px of width (WCAG 2.5.8) */
+  .workbench .field-end > :is(.field-flag, .field-action) {
+    align-self: stretch;
+    min-width: 1.5rem;
+    justify-content: center;
+  }
+}
+
+/* a field's minus and plus: on a phone and under a coarse pointer only, where they replace typing and the slider */
+.field-step {
+  display: none;
+}
+
+@media screen and (width < 48em), (pointer: coarse) {
+  .mantine-InputWrapper-root:has(> .field-step) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--space-2xs);
+  }
+
+  .mantine-InputWrapper-root:has(> .field-step) > :not(.field-step, .mantine-Input-wrapper) {
+    grid-column: 1 / -1;
+  }
+
+  .mantine-InputWrapper-root:has(> .field-step) > .field-step {
+    display: inline-flex;
+    --ai-size: 2.75rem;
+  }
+
+  /* the card's row: label, minus, the value with its unit, plus */
+  .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) {
+    grid-template-columns: minmax(0, 1fr) auto calc(var(--value-col) + var(--unit-col)) auto;
+  }
+
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(> .field-step)
+    > .mantine-InputWrapper-label {
+    grid-column: 1;
+  }
+
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(> .field-step)
+    > .mantine-Input-wrapper {
+    grid-column: auto;
+  }
+}
+
+/* a scroll that starts on the track would move the seating: touch takes the field's minus and plus */
+@media (pointer: coarse) {
+  .seating-slider {
+    display: none;
+  }
+}
+
 /* coarse pointers: 44 px targets and 16 px text in fields, so iOS does not zoom */
 @media (pointer: coarse) {
   :is(.target-editor, .toolbar-pop) :is(.mantine-ActionIcon-root, .mantine-Button-root) {
@@ -11148,7 +11271,7 @@ main .session-shots th:nth-child(-n + 2) {
 .target-canvas .note-text {
   fill: var(--ink);
   stroke: none;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .notes-panel {
@@ -11323,18 +11446,9 @@ main .page-bar h1 {
   text-overflow: ellipsis;
 }
 
-/* a list's count keeps the width of its longest text (page-bar.tsx BarCount) */
-.bar-count {
-  font-variant-numeric: tabular-nums;
-}
-
 /* the workbench's result beside the file status, one line below 75em */
 .page-bar-status > .bar-result + :not(:empty) {
   margin-inline-start: var(--space-sm-md);
-}
-
-.page-bar-status > .bar-result {
-  font-variant-numeric: tabular-nums;
 }
 
 /* on that line the result keeps the width of its longest text (workbench.tsx briefLength), so the file status never moves */
@@ -11898,10 +12012,6 @@ main .page-bar h1 {
   display: none;
 }
 
-.source-count {
-  font-variant-numeric: tabular-nums;
-}
-
 .source-badge {
   flex: none;
 }
@@ -12095,7 +12205,6 @@ main .page-bar h1 {
 
 .directory-table :is(th, td).num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 /* the head: 12 px labels over a muted unit line, top-aligned so the labels of a row of heads
@@ -12286,7 +12395,6 @@ main .page-bar h1 {
   grid-template-columns: 2.75rem 1fr auto;
   gap: var(--space-xs);
   align-items: center;
-  font-variant-numeric: tabular-nums;
 }
 
 .rate-cell .rate-mean {
@@ -12303,7 +12411,6 @@ main .page-bar h1 {
   display: grid;
   justify-items: end;
   line-height: 1.25;
-  font-variant-numeric: tabular-nums;
 }
 
 .directory-table th .th-end {
@@ -12749,11 +12856,6 @@ main .compare-table {
   overflow-wrap: anywhere;
 }
 
-/* a row whose values differ: tinted as a marked row of a record table */
-.compare-table tr[data-differs] > td.num {
-  background: var(--mantine-color-blue-light);
-}
-
 .compare-table td[data-mark] {
   font-weight: 600;
 }
@@ -12777,7 +12879,7 @@ main .compare-table {
 .compare-delta {
   color: var(--muted);
   font-size: 0.85em;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 /* paper prints the hidden notes of a table (`.field-table td .visually-hidden`), not this name:
@@ -12873,7 +12975,8 @@ main .page-panel-head > .page-panel-title {
   :is(.page-panel, .designer .workspace-results, .library-list, .library-editor) {
     padding: 0 var(--panel-pad) var(--panel-pad);
     border: 1px solid var(--line);
-    background: var(--page);
+    border-radius: var(--radius-card);
+    background: var(--surface);
   }
 
   .page-panel.page-panel-flush {
@@ -13430,7 +13533,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 .bd-mass legend {
   padding: 0;
   font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .bd-mass .mantine-NumberInput-root {
@@ -13439,6 +13542,14 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
 .bd-status {
   margin: 0;
+}
+
+/* a set chip and the count share one line */
+.bd-chip-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
 }
 
 .bd-body {
@@ -13470,9 +13581,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   background: var(--surface);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .bd-list {
@@ -13520,7 +13629,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
 .bd-preview-title {
   margin: 0 0 var(--space-xs);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -13549,7 +13658,8 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
     display: block;
   }
 
-  .bd-filters[data-open="false"] > :not(.bd-sort) {
+  /* Sort sits behind Filters too, so the results start higher */
+  .bd-filters[data-open="false"] {
     display: none;
   }
 
@@ -13811,7 +13921,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   color: var(--ink);
   background: var(--page);
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--radius-card);
 }
 
 .tour-popover :is(.driver-popover-title, .driver-popover-description) {
@@ -13830,7 +13940,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--radius-default);
 }
 
 .tour-popover :is(.driver-popover-footer button, .driver-popover-close-btn):focus-visible {

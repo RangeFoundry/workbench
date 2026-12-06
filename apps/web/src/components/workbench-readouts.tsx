@@ -396,6 +396,10 @@ function PeakLimits({
   )
 }
 
+/** The meter's colour step: from 85 % of the limit near, from 100 % over. */
+const meterLevel = (percent: number) =>
+  percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined
+
 /** Peak pressure with its share of the limit and the limits table one click away, muzzle velocity and energy, then the others. */
 /** The key readouts' changes since the same step of the previous run, on a line kept for them so nothing below moves. */
 function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
@@ -502,7 +506,7 @@ export function Readouts({
           </dd>
           {/* the nominal as a share of the limit: the bar's full width is the limit */}
           {ofMax && (
-            <dd className="readout-bar" aria-hidden="true">
+            <dd className="readout-bar" data-level={meterLevel(ofMax.percent)} aria-hidden="true">
               <span style={{ width: `${Math.min(100, ofMax.percent)}%` }} />
             </dd>
           )}

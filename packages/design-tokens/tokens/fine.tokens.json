@@ -18,7 +18,7 @@
     "size": {
       "field": {
         "$type": "dimension",
-        "$value": { "value": 0.8125, "unit": "rem" }
+        "$value": { "value": 0.875, "unit": "rem" }
       }
     }
   }

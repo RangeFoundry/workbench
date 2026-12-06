@@ -761,7 +761,7 @@ function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport
   )
 }
 
-/** The phone bar of the workspace: the result's state and the readouts that change with a run, then Run. */
+/** The phone and tablet bar of the workspace: the result's state and the readouts that change with a run, then Run. */
 function PhoneBar({
   ok,
   stale,
@@ -798,7 +798,8 @@ function PhoneBar({
         loaderProps={{ type: 'dots' }}
         leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
         onClick={() => {
-          if (run()) show()
+          // a tablet shows the results below the inputs: the bar's readouts change in place
+          if (run() && matchMedia('(width < 48em)').matches) show()
         }}
       >
         {t('Run')}

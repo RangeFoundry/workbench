@@ -9,7 +9,12 @@
   "radius": {
     "$type": "dimension",
     "default": {
-      "$value": { "value": 0, "unit": "px" }
+      "$description": "Controls: buttons, inputs, menus.",
+      "$value": { "value": 6, "unit": "px" }
+    },
+    "card": {
+      "$description": "Cards and panels.",
+      "$value": { "value": 10, "unit": "px" }
     }
   },
   "space": {
@@ -21,7 +26,7 @@
       "$value": { "value": 0.5, "unit": "rem" }
     },
     "sm": {
-      "$value": { "value": 0.625, "unit": "rem" }
+      "$value": { "value": 0.75, "unit": "rem" }
     },
     "sm-md": {
       "$value": { "value": 0.75, "unit": "rem" }
@@ -52,23 +57,27 @@
         "$value": { "value": 0.75, "unit": "rem" }
       },
       "sm": {
-        "$value": { "value": 0.8125, "unit": "rem" }
+        "$value": { "value": 0.875, "unit": "rem" }
       },
       "md": {
-        "$value": { "value": 0.9375, "unit": "rem" }
+        "$value": { "value": 0.875, "unit": "rem" }
       },
       "lg": {
         "$value": { "value": 1.0625, "unit": "rem" }
       },
       "xl": {
         "$value": { "value": 1.25, "unit": "rem" }
+      },
+      "readout": {
+        "$description": "A result value: peak pressure, velocity, energy.",
+        "$value": { "value": 1.75, "unit": "rem" }
       }
     },
     "heading": {
       "h1": {
         "size": {
           "$type": "dimension",
-          "$value": { "value": 1.5, "unit": "rem" }
+          "$value": { "value": 1, "unit": "rem" }
         },
         "weight": {
           "$type": "fontWeight",
@@ -82,7 +91,7 @@
       "h2": {
         "size": {
           "$type": "dimension",
-          "$value": { "value": 1.125, "unit": "rem" }
+          "$value": { "value": 0.9375, "unit": "rem" }
         },
         "weight": {
           "$type": "fontWeight",
@@ -96,7 +105,7 @@
       "h3": {
         "size": {
           "$type": "dimension",
-          "$value": { "value": 1, "unit": "rem" }
+          "$value": { "value": 0.875, "unit": "rem" }
         },
         "weight": {
           "$type": "fontWeight",

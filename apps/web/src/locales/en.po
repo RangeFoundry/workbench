@@ -580,6 +580,12 @@ msgstr "A drawn target. Place shots, then click where each shot hit. Or add a ph
 msgid "targetEditor.drawnTargetPlaceShots2"
 msgstr "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target."
 
+msgid "targetEditor.drawnTargetTapShots"
+msgstr "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target: take or choose one."
+
+msgid "targetEditor.drawnTargetTapShots2"
+msgstr "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target."
+
 msgid "targetEditor.groupHoldsMost1000"
 msgstr "A group holds at most 1000 shots."
 
@@ -5258,6 +5264,9 @@ msgstr "Place shots"
 msgid "targetEditor.placeShotsThenClick"
 msgstr "Place shots, then click each hole."
 
+msgid "targetEditor.placeShotsThenTap"
+msgstr "Place shots, then tap each hole."
+
 msgid "values.plated"
 msgstr "plated"
 
@@ -6772,6 +6781,9 @@ msgstr "Table III draws a belt; the other tables draw the same outline."
 
 msgid "cartridgeRecord.meaning.table"
 msgstr "Table: the CIP table of the record, I to XI, by cartridge class"
+
+msgid "targetEditor.takeChoosePhoto"
+msgstr "Take or choose a photo; it stays in this browser and is never uploaded."
 
 msgid "caseEditor.productHelp"
 msgstr "Takes its material and mass; the values you measured replace them."

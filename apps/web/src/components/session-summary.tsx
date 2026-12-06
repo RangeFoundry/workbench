@@ -313,12 +313,15 @@ function StatsRow({
   shots,
   open,
   speed,
+  labels,
 }: {
   name: string
   st: StringStats | undefined
   shots: number
   open: boolean
   speed: (ms: number) => string
+  /** The column heads, each cell's label where a phone shows a block per string. */
+  labels: readonly string[]
 }) {
   const { i18n } = useLingui()
   const interval = st?.standardDeviationInterval
@@ -326,7 +329,7 @@ function StatsRow({
   return (
     <tr className={open ? 'is-open' : undefined}>
       <td>{name}</td>
-      <td className="num">
+      <td className="num" data-label={labels[1]}>
         {st?.excluded
           ? i18n._({
               id: 'sessionSummary.countOfTotal',
@@ -335,11 +338,13 @@ function StatsRow({
             })
           : (st?.count ?? 0)}
       </td>
-      <td className="num">{st ? speed(st.mean) : na}</td>
-      <td className="num">
+      <td className="num" data-label={labels[2]}>
+        {st ? speed(st.mean) : na}
+      </td>
+      <td className="num" data-label={labels[3]}>
         {st?.standardDeviation !== undefined ? speed(st.standardDeviation) : na}
       </td>
-      <td className="num">
+      <td className="num" data-label={labels[4]}>
         {interval
           ? i18n._({
               id: 'sessionSummary.range',
@@ -348,9 +353,15 @@ function StatsRow({
             })
           : na}
       </td>
-      <td className="num">{st ? speed(st.extremeSpread) : na}</td>
-      <td className="num">{st ? speed(st.min) : na}</td>
-      <td className="num">{st ? speed(st.max) : na}</td>
+      <td className="num" data-label={labels[5]}>
+        {st ? speed(st.extremeSpread) : na}
+      </td>
+      <td className="num" data-label={labels[6]}>
+        {st ? speed(st.min) : na}
+      </td>
+      <td className="num" data-label={labels[7]}>
+        {st ? speed(st.max) : na}
+      </td>
     </tr>
   )
 }
@@ -430,6 +441,20 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
   )
   const level = `${formatNumber(100 * (stats.find(Boolean)?.confidenceLevel ?? 0.95), 0)} %`
   const [open, setOpen] = useState('0')
+  const columns = [
+    i18n._({ id: 'sessionSummary.column.string', message: 'String' }),
+    i18n._({ id: 'sessionSummary.shots', message: 'Shots' }),
+    i18n._({ id: 'sessionSummary.mean', message: 'Mean' }),
+    i18n._({ id: 'sessionSummary.column.sd', message: 'SD' }),
+    i18n._({
+      id: 'sessionSummary.column.sdInterval',
+      message: 'SD {level}',
+      values: { level },
+    }),
+    i18n._({ id: 'sessionSummary.column.es', message: 'ES' }),
+    i18n._({ id: 'sessionSummary.column.min', message: 'Min' }),
+    i18n._({ id: 'sessionSummary.column.max', message: 'Max' }),
+  ]
   return (
     <section aria-labelledby="session-result" className="session-result">
       <h2 id="session-result" className="visually-hidden">
@@ -478,20 +503,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                 })}
               </span>
             }
-            columns={[
-              i18n._({ id: 'sessionSummary.column.string', message: 'String' }),
-              i18n._({ id: 'sessionSummary.shots', message: 'Shots' }),
-              i18n._({ id: 'sessionSummary.mean', message: 'Mean' }),
-              i18n._({ id: 'sessionSummary.column.sd', message: 'SD' }),
-              i18n._({
-                id: 'sessionSummary.column.sdInterval',
-                message: 'SD {level}',
-                values: { level },
-              }),
-              i18n._({ id: 'sessionSummary.column.es', message: 'ES' }),
-              i18n._({ id: 'sessionSummary.column.min', message: 'Min' }),
-              i18n._({ id: 'sessionSummary.column.max', message: 'Max' }),
-            ]}
+            columns={columns}
           >
             {session.strings.map((s, k) => (
               <StatsRow
@@ -502,6 +514,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                 shots={s.shots.length}
                 open={String(k) === open}
                 speed={speed}
+                labels={columns}
               />
             ))}
           </PanelTable>
