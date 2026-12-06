@@ -623,6 +623,10 @@ msgstr "{step}: {charge}"
 msgid "cartridgeRecord.symbolMeaning"
 msgstr "{symbol}: {meaning}"
 
+# en: "{title}, license {license}"
+msgid "sourceMark.setName"
+msgstr "{title}, Lizenz {license}"
+
 # en: "{title}: group"
 msgid "fieldTable.groupFilter"
 msgstr "{title}: Gruppe"
@@ -4056,6 +4060,10 @@ msgstr "Von"
 msgid "log.from"
 msgstr "Von"
 
+# en: "From {title}, converted to this app's record format."
+msgid "sourceMark.credit"
+msgstr "Aus {title}, in das Datensatzformat dieser App umgewandelt."
+
 # en: "From a photo"
 msgid "bulletDesigner.fromPhoto"
 msgstr "Aus einem Foto"
@@ -4876,6 +4884,10 @@ msgstr "Länge"
 msgid "recordFields.length"
 msgstr "Länge"
 
+# en: "Length (est.)"
+msgid "recordFields.lengthEstimated"
+msgstr "Länge (geschätzt)"
+
 # en: "length of the cone from H2 down to G1, from L3"
 msgid "cartridgeRecord.meaning.throatConeLength"
 msgstr "Länge des Kegels von H2 bis G1, ab L3"
@@ -4919,6 +4931,14 @@ msgstr "Bibliothek"
 # en: "License"
 msgid "recordSources.column.license"
 msgstr "Lizenz"
+
+# en: "License {license}"
+msgid "dataSources.licenseLink"
+msgstr "Lizenz {license}"
+
+# en: "License {license}"
+msgid "sourceMark.license"
+msgstr "Lizenz {license}"
 
 # en: "License {license}. Converted to this app's record format: units and fields changed. Source at commit {commit}."
 msgid "dataSources.license"
@@ -5532,10 +5552,6 @@ msgstr "Min ({unit})"
 msgid "sources.user"
 msgstr "Meine"
 
-# en: "Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog."
-msgid "listSources.column.sourceHelp"
-msgstr "Meine: In diesem Browser gespeicherte Entwürfe. Eine Datenquelle markiert ihre Zeilen mit ihrem Kurznamen. Zeilen ohne Markierung gehören zum RangeFoundry-Katalog."
-
 # en: "Minor"
 msgid "events.minor"
 msgstr "Minor"
@@ -5939,6 +5955,10 @@ msgstr "Keine Geschosse ausgewählt."
 # en: "No bullets match these filters."
 msgid "states.noMatch.bullets"
 msgstr "Keine Geschosse entsprechen diesen Filtern."
+
+# en: "No burn model: the record has no burn values"
+msgid "powderRecord.noBurnModel"
+msgstr "Kein Abbrandmodell: Der Eintrag hat keine Abbrandwerte"
 
 # en: "No canvas to read the photo."
 msgid "holeDetection.noCanvas"
@@ -6496,6 +6516,10 @@ msgstr "Ogive Rt/R"
 msgid "listSources.ok"
 msgstr "OK"
 
+# en: "On by default."
+msgid "dataSources.onByDefault"
+msgstr "Standardmäßig an."
+
 # en: "On macOS, Cmd for Ctrl, except Ctrl+Y."
 msgid "shortcuts.macCmd"
 msgstr "Unter macOS Cmd statt Ctrl, außer Ctrl+Y."
@@ -6935,6 +6959,10 @@ msgstr "Setzen Sie Schüsse und klicken Sie dann jedes Schussloch an."
 # en: "plated"
 msgid "values.plated"
 msgstr "galvanisch beschichtet"
+
+# en: "Plausibility warnings"
+msgid "recordPage.warnings"
+msgstr "Plausibilitätswarnungen"
 
 # en: "Plus and minus 2 standard uncertainties of the fitted vivacity, a lower bound."
 msgid "burnRate.bandNote"
@@ -7743,6 +7771,10 @@ msgstr "Revolver"
 # en: "Revolver"
 msgid "values.revolver"
 msgstr "Revolver"
+
+# en: "RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name."
+msgid "listSources.column.sourceHelp"
+msgstr "RF: der RangeFoundry-Katalog. Meine: In diesem Browser gespeicherte Entwürfe. Eine Datenquelle markiert ihre Zeilen mit ihrem Kurznamen."
 
 # en: "Rifle"
 msgid "values.rifle"
@@ -9214,6 +9246,10 @@ msgstr "Die Freistellung berührt den Rand des Fotos: Vielleicht ist nicht das g
 msgid "states.dataError"
 msgstr "Die Datendatei konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut."
 
+# en: "The data sets could not be loaded, so their records are missing. They load once you are online."
+msgid "listSources.setsUnread"
+msgstr "Die Datensätze konnten nicht geladen werden, daher fehlen ihre Einträge. Sie laden, sobald Sie online sind."
+
 # en: "The database is unreachable; the cartridge can be chosen later."
 msgid "caseEditor.unreachable"
 msgstr "Die Datenbank ist nicht erreichbar; die Patrone kann später gewählt werden."
@@ -10078,10 +10114,6 @@ msgstr "Herkunft der Werte"
 msgid "bulletPhoto.valuesTable"
 msgstr "Aus dem Foto gemessene Werte"
 
-# en: "Values missing: no burn values"
-msgid "powderRecord.valuesMissing"
-msgstr "Werte fehlen: keine Abbrandwerte"
-
 # en: "Values missing: the record only names the bullet"
 msgid "bulletRecord.valuesMissing"
 msgstr "Werte fehlen: Der Datensatz enthält vom Geschoss nur den Namen"
@@ -10093,6 +10125,10 @@ msgstr "Werte der Art abgeleitet, berechnet oder angepasst ermittelt dieses Proj
 # en: "Values of the design"
 msgid "designer.values"
 msgstr "Werte des Entwurfs"
+
+# en: "Values of the source that look implausible, kept as the source gives them:"
+msgid "recordPage.warningsLead"
+msgstr "Werte der Quelle, die unplausibel wirken, so belassen, wie die Quelle sie angibt:"
 
 # en: "Values table"
 msgid "burnRateCompare.valuesTable"

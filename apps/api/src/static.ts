@@ -101,6 +101,7 @@ export async function writeStaticApi(
       title: set.title,
       label: set.label,
       idPrefix: set.idPrefix,
+      license: set.license,
       excluded,
     })),
     removed: dataSets.removed,

@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react'
+import { checkPowder } from '@rangefoundry/catalog/plausibility'
 import type { Cartridge, Powder } from '@rangefoundry/schema'
 import { ChartColumn } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -35,6 +36,7 @@ import { LinkButton } from './record-actions.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
+import { SetCredit, SourceMark, useRecordSource } from './source-mark.tsx'
 import { VivacityPanel } from './vivacity-panel.tsx'
 
 loadEnglish(englishMessages)
@@ -91,6 +93,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
   )
   const data = powderRowGroups(p, cartridgeNames).filter((g) => g.rows.length > 0)
   const properties = /*i18n*/ { id: 'powderRecord.data', message: 'Properties' }
+  const { origin, set, listed } = useRecordSource('powders', p.id)
   return (
     <RecordPage
       title={productLabel(p, names)}
@@ -101,8 +104,8 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
         powderIncomplete(p)
           ? [
               /*i18n*/ {
-                id: 'powderRecord.valuesMissing',
-                message: 'Values missing: no burn values',
+                id: 'powderRecord.noBurnModel',
+                message: 'No burn model: the record has no burn values',
               },
             ]
           : []
@@ -119,6 +122,9 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
         </LinkButton>
       }
       provenance={p.provenance}
+      mark={<SourceMark origin={origin} sets={listed} />}
+      credit={set && <SetCredit set={set} />}
+      warnings={set ? checkPowder(p).map((f) => f.message) : []}
       kind="powders"
       strip={
         <FieldStrip

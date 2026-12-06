@@ -1,5 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
+import { checkBullet } from '@rangefoundry/catalog/plausibility'
 import type { Bullet } from '@rangefoundry/schema'
 import { FlaskConical } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -24,6 +25,7 @@ import { Panel } from './panel.tsx'
 import { LinkButton } from './record-actions.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
+import { SetCredit, SourceMark, useRecordSource } from './source-mark.tsx'
 
 loadEnglish(englishMessages)
 
@@ -60,6 +62,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
     message: 'Ballistic coefficients',
   }
   const coefficients = ballisticCoefficientRows(b)
+  const { origin, set, listed } = useRecordSource('bullets', b.id)
   return (
     <RecordScope>
       <RecordPage
@@ -71,6 +74,9 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
         compare={compareFrom(b.id, b.diameter?.value)}
         design={`/bullets/designer?from=${encodeURIComponent(b.id)}`}
         provenance={b.provenance}
+        mark={<SourceMark origin={origin} sets={listed} />}
+        credit={set && <SetCredit set={set} />}
+        warnings={set ? checkBullet(b).map((f) => f.message) : []}
         strip={
           <>
             <FieldStrip

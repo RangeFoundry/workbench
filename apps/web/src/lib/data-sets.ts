@@ -11,6 +11,8 @@ export interface ListedSet {
   /** The short mark of its rows, such as "CSR". */
   label: string
   idPrefix: string
+  /** SPDX id of the license of its records; absent in the listing of an older build. */
+  license?: string | undefined
   excluded: string[]
 }
 
@@ -39,9 +41,13 @@ export async function setIndexes(ids: readonly string[]): Promise<SetIndex[]> {
 /** Whether a record of `list` can lie in a data set: only a bullet or powder can. */
 const inSetScope = (list: string) => list === 'bullets' || list === 'powders'
 
+/** The set among `listed` whose id prefix the record `<list>/<id>` carries; only a bullet or powder can lie in one. */
+export const setOfRecord = (listed: readonly ListedSet[], list: string, id: string) =>
+  inSetScope(list) ? listed.find((s) => id.startsWith(`${s.idPrefix}-`)) : undefined
+
 /** The data file of the record `<list>/<id>` among the sets `listed`: a bullet or powder of a set lies in its folder, every other record in `<list>/`. */
 export function recordFileIn(listed: readonly ListedSet[], list: string, id: string) {
-  const set = inSetScope(list) && listed.find((s) => id.startsWith(`${s.idPrefix}-`))
+  const set = setOfRecord(listed, list, id)
   return set ? `catalogue/sets/${set.id}/${list}/${id}` : `${list}/${id}`
 }
 
@@ -87,27 +93,28 @@ export const linkedOffSets = (
   return listed.filter((s) => named.includes(s.id) && !on.includes(s.id))
 }
 
-/** The sets this build lists (none until read) and, of them, the ones switched on. */
+/** The sets this build lists (none until read) and, of them, the ones switched on; `unread`: sets are on but the listing could not be read (offline before the first visit, say). */
 export function useDataSets() {
   const [listed, setListed] = useState<ListedSet[]>([])
+  const [failed, setFailed] = useState(false)
   const ids = useOnSets()
   useEffect(() => {
     let live = true
     listedSets().then(
       (l) => live && setListed(l),
       // without the listing the app shows no set, as on a build without sets
-      () => {},
+      () => live && setFailed(true),
     )
     return () => {
       live = false
     }
   }, [])
   const on = useMemo(() => listed.filter((s) => ids.includes(s.id)), [listed, ids])
-  return { listed, on }
+  return { listed, on, unread: failed && ids.length > 0 }
 }
 
-/** `text` of a row of a field's list with the mark of the set the row comes from, when `listed` holds it. */
-export const markedText = (
+/** `text` of a row with the short name of the set it comes from, "Name (CSR)", when `listed` holds it: the text form of `SourceMark`. */
+export const sourceText = (
   text: string,
   row: { id: string; origin?: string | undefined },
   listed: readonly ListedSet[],

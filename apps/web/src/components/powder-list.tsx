@@ -80,7 +80,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   const { i18n } = useLingui()
   const [records, removeRow, read, failed, retry] = useUserRecords()
   const catalogue = useMemo(() => unpackPowders(packed), [packed])
-  const { listed, on: onSets } = useDataSets()
+  const { listed, on: onSets, unread } = useDataSets()
   const setSummaries = useSetRows('powders')
   const fromSets = useMemo(() => orderPowders(setSummaries), [setSummaries])
   const sources = useMemo(() => listOrigins(onSets), [onSets])
@@ -140,7 +140,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
               {i18n._(notMetallic)}
             </Badge>
           ) : (
-            powderRowIncomplete(r) && <MissingMark />
+            powderRowIncomplete(r) && <MissingMark burn />
           )}
         </>
       ),
@@ -226,9 +226,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
           </span>
         ),
     },
-    ...(counts.user > 0 || fromSets.length > 0
-      ? [sourceColumn<PowderRow>(productLabel, removeRow, onSets)]
-      : []),
+    sourceColumn<PowderRow>(productLabel, removeRow, onSets),
   ]
   const facts = (r: PowderRow) =>
     // the burn-rate order before form and base: a phone's line ends where it is cut
@@ -299,7 +297,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
       columns={columns}
       counts={counts}
       sources={sources}
-      dataSets={{ listed, on: onSets }}
+      dataSets={{ listed, on: onSets, unread }}
       table={
         <>
           {failed !== undefined && <UserRecordsFailed error={failed} onRetry={retry} />}

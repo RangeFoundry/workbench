@@ -170,6 +170,7 @@ export const bulletLabels = {
   diameter: /*i18n*/ { id: 'recordFields.diameter', message: 'Diameter' },
   mass: /*i18n*/ { id: 'recordFields.mass', message: 'Mass' },
   length: /*i18n*/ { id: 'recordFields.length', message: 'Length' },
+  lengthEstimated: /*i18n*/ { id: 'recordFields.lengthEstimated', message: 'Length (est.)' },
   shape: /*i18n*/ { id: 'recordFields.shape', message: 'Shape' },
   noseLength: /*i18n*/ { id: 'recordFields.noseLength', message: 'Nose length' },
   baseToOgive: /*i18n*/ { id: 'recordFields.baseToOgive', message: 'Base to ogive' },
@@ -317,15 +318,24 @@ export function buildRows(c: Bullet['construction']): FieldRow[] {
 }
 
 /** Record order; maker, product number, line and caliber are the page's title and badges. */
+/** The source that marks the record's length as an estimate (kind computed), if one does. */
+const lengthEstimate = (b: Pick<Bullet, 'provenance'>) =>
+  b.provenance?.sources.find(
+    (s) => (s.kind ?? b.provenance?.kind) === 'computed' && s.fields?.includes('length'),
+  )
+
 export function bulletDataGroups(b: Bullet): FieldGroup[] {
   const angle = b.base?.angle
+  const estimate = lengthEstimate(b)
   return [
     {
       title: bulletLabels.size,
       rows: [
         ...length(bulletLabels.diameter, b.diameter, 'd'),
         ...stored('mass', 'g')(bulletLabels.mass, b.mass),
-        ...length(bulletLabels.length, b.length, 'L'),
+        ...length(estimate ? bulletLabels.lengthEstimated : bulletLabels.length, b.length, 'L').map(
+          (row) => (estimate?.note ? { ...row, method: verbatim(estimate.note) } : row),
+        ),
       ],
     },
     {

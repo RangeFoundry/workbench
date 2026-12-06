@@ -1,14 +1,18 @@
-/** The data sets this browser has switched on, every set off by default; kept apart from the set files so that Node scripts can import it. */
+/** The data sets this browser has switched on, `defaultSets` until the user chooses; kept apart from the set files so that Node scripts can import it. */
 import { useSyncExternalStore } from 'react'
 import { storedChoice } from './stored-choice.ts'
 
 const setId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-/** The stored ids, sorted and each once; anything that is not a list of set ids reads as none. */
+/** The sets on in a browser that never chose; a set this build does not list is skipped (`setIndexes`). */
+export const defaultSets: readonly string[] = ['chambersim-reloaded']
+
+/** The stored ids, sorted and each once; no stored choice reads as `defaultSets`, anything that is not a list of set ids as none. */
 export function parseOnSets(text: string | null): string[] {
+  if (text === null) return [...defaultSets]
   let value: unknown
   try {
-    value = JSON.parse(text ?? '[]')
+    value = JSON.parse(text)
   } catch {
     return []
   }
@@ -17,9 +21,8 @@ export function parseOnSets(text: string | null): string[] {
   return [...new Set(ids)].toSorted()
 }
 
-const onSets = storedChoice('dataSets', parseOnSets, (ids) =>
-  ids.length > 0 ? JSON.stringify(ids) : null,
-)
+// "none" is stored as `[]`, so it stays apart from "never chose"
+const onSets = storedChoice('dataSets', parseOnSets, (ids) => JSON.stringify(ids))
 const noSets: string[] = []
 
 /** The ids of the sets switched on in this browser, read outside React. */

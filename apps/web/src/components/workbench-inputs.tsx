@@ -51,7 +51,7 @@ import {
   shotgunOnly,
 } from '../lib/complete-records.ts'
 import { heldRefusalText, translateMessage } from '../lib/core-messages.ts'
-import { markedText, useDataSets } from '../lib/data-sets.ts'
+import { sourceText, useDataSets } from '../lib/data-sets.ts'
 import { dayText } from '../lib/dates.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
 import { quickCartridges } from '../lib/examples.ts'
@@ -104,6 +104,7 @@ import { PrimerChoice } from './primer-choice.tsx'
 import { RecordSearch, useChooser } from './record-search.tsx'
 import { SegmentedRow } from './segmented-row.tsx'
 import { SettingsDialog } from './settings-dialog.ts'
+import { RecordSourceMark } from './source-mark.tsx'
 import { untypedLines } from './untyped-values.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
@@ -555,6 +556,13 @@ function usePowderName() {
     : undefined
 }
 
+/** The source mark of the catalogue bullet or powder chosen; none for a design, whose name says so. */
+function ChosenSource({ list }: { list: 'bullets' | 'powders' }) {
+  const { bullet, powder } = useLoad()
+  const id = (list === 'bullets' ? bullet : powder)?.id
+  return id ? <RecordSourceMark list={list} id={id} /> : null
+}
+
 /** The defaults in the order reloaders override them, the most often first. */
 const defaultOrder = [
   'volume',
@@ -771,9 +779,12 @@ export function InputCards() {
                     <GunPicker />
                   ) : (
                     names[p] && (
-                      <span className="panel-record" title={names[p]}>
-                        {names[p]}
-                      </span>
+                      <>
+                        <span className="panel-record" title={names[p]}>
+                          {names[p]}
+                        </span>
+                        {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
+                      </>
                     )
                   )}
                 </div>
@@ -1718,7 +1729,7 @@ function BulletPicker() {
           b.origin === 'user'
             ? t('{name} (your design)', { name: b.name })
             : missingMark(
-                markedText(describeBullet(b as BulletSummary), b, listed),
+                sourceText(describeBullet(b as BulletSummary), b, listed),
                 bulletIncomplete(b),
                 t,
               )
@@ -1836,6 +1847,10 @@ const missingValueMark = (
 const missingMark = (name: string, incomplete: boolean, t: Translator['t']) =>
   incomplete ? t('{name} (values missing)', { name }) : name
 
+/** A powder entry's name with the mark of a powder without a burn model. */
+const noBurnMark = (name: string, incomplete: boolean, t: Translator['t']) =>
+  incomplete ? t('{name} (no burn model)', { name }) : name
+
 /** True once the API answers that the catalogue holds no powder; false while it asks or cannot tell. */
 export function useNoCataloguePowders(): boolean {
   const [none, setNone] = useState(false)
@@ -1883,7 +1898,7 @@ function PowderPicker({ names }: { names: ReturnType<typeof useManufacturerNames
         describe={(p) =>
           shotgunOnly(p)
             ? t('{name} (not a metallic-cartridge powder)', { name: productLabel(p, names) })
-            : missingMark(markedText(productLabel(p, names), p, listed), powderIncomplete(p), t)
+            : noBurnMark(sourceText(productLabel(p, names), p, listed), powderIncomplete(p), t)
         }
         arrange={(items) => completeFirst(items, powderIncomplete, completeOnly)}
         unavailable={shotgunOnly}

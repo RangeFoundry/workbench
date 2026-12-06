@@ -1,17 +1,7 @@
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Alert,
-  Badge,
-  Button,
-  Checkbox,
-  Group,
-  Popover,
-  Stack,
-  Tooltip,
-} from '@mantine/core'
+import { ActionIcon, Alert, Button, Checkbox, Group, Popover, Stack, Tooltip } from '@mantine/core'
 import type { UserRecord } from '@rangefoundry/schema'
-import { ChevronDown, Database, Trash } from 'lucide-react'
+import { ChevronDown, Trash } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { deleteRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -21,7 +11,6 @@ import { errorText } from '../lib/error-text.ts'
 import {
   type Origin,
   originName,
-  originNames,
   originOf,
   origins,
   readOrigins,
@@ -33,6 +22,7 @@ import englishMessages from '../locales/en/components/list-sources.json' with { 
 import { AppPopover } from './app-popover.tsx'
 import { confirmDialog } from './confirm.tsx'
 import type { DirectoryColumn } from './directory-table.tsx'
+import { SourceMark } from './source-mark.tsx'
 import { ErrorNote } from './states.tsx'
 
 loadEnglish(englishMessages)
@@ -212,7 +202,7 @@ export function SourceFilter({
   )
 }
 
-/** A catalogue row is blank on screen and named for screen readers; a data set row carries the set's mark. */
+/** Every row carries its source's mark (`SourceMark`): RF, Mine with its Delete, or a data set's short name. */
 export function sourceColumn<T extends { id: string; origin?: Origin | undefined }>(
   name: (row: T) => string,
   onDelete: (rowId: string, name: string) => void,
@@ -224,45 +214,20 @@ export function sourceColumn<T extends { id: string; origin?: Origin | undefined
     help: /*i18n*/ {
       id: 'listSources.column.sourceHelp',
       message:
-        'Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog.',
+        'RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name.',
     },
     width: '6.5rem',
     value: (r) => originOf(r),
-    cell: (r, tabIndex) => {
-      const set = sets.find((s) => s.id === r.origin)
-      if (set) return <SetBadge set={set} />
-      return r.origin === 'user' ? (
+    cell: (r, tabIndex) =>
+      r.origin === 'user' ? (
         <Group component="span" display="inline-flex" gap={4} wrap="nowrap">
-          <Badge variant="filled" size="sm" tt="none" className="source-badge">
-            <OriginName origin="user" />
-          </Badge>
+          <SourceMark origin="user" sets={sets} />
           <DeleteRow row={r} name={name(r)} onDelete={onDelete} tabIndex={tabIndex} />
         </Group>
       ) : (
-        <span className="visually-hidden">
-          <OriginName origin="rangefoundry" />
-        </span>
-      )
-    },
+        <SourceMark origin={originOf(r)} sets={sets} />
+      ),
   }
-}
-
-/** A data set's mark: its icon and short name, its full name on hover and for screen readers. */
-function SetBadge({ set }: { set: ListedSet }) {
-  return (
-    <Tooltip label={set.title}>
-      <Badge
-        variant="light"
-        size="sm"
-        tt="none"
-        className="source-badge"
-        leftSection={<Database size={12} aria-hidden="true" />}
-        aria-label={set.title}
-      >
-        {set.label}
-      </Badge>
-    </Tooltip>
-  )
 }
 
 /** A shared link that asks for data sets switched off in this browser: it shows the other rows, and offers to switch them on. */
@@ -308,10 +273,18 @@ export function SetLinkAlert({
   )
 }
 
-/** The name of a source in the language shown. */
-function OriginName({ origin }: { origin: 'rangefoundry' | 'user' }) {
+/** The data sets switched on could not be read, offline before their first visit: the list shows the other rows. */
+export function SetsUnread() {
   const { i18n } = useLingui()
-  return i18n._(originNames[origin])
+  return (
+    <Alert color="gray" variant="light">
+      {i18n._({
+        id: 'listSources.setsUnread',
+        message:
+          'The data sets could not be loaded, so their records are missing. They load once you are online.',
+      })}
+    </Alert>
+  )
 }
 
 /** A Mine row's Delete: in the Source column, and on a phone (where that column is hidden) at the row's end. */

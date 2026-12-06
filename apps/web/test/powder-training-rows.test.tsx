@@ -80,8 +80,8 @@ it('marks a shotgun-only powder on the list as not a metallic-cartridge powder, 
   const row = (id: string) =>
     defined(page.match(new RegExp(`<tr[^>]*data-id="${id}".*?</tr>`))?.[0])
   expect(row('shot')).toContain('Not a metallic-cartridge powder')
-  expect(row('shot')).not.toContain('Values missing')
-  expect(row('both')).toContain('Values missing')
+  expect(row('shot')).not.toContain('No burn model')
+  expect(row('both')).toContain('No burn model')
   expect(row('both')).not.toContain('Not a metallic-cartridge powder')
 })
 
