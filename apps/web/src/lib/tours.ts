@@ -9,7 +9,9 @@ export const tours = {
     {
       target: '.load-strip',
       title: msg('Loads'),
-      text: msg('Each open load has a tab. Saved loads lists the loads kept in this browser.'),
+      text: msg(
+        'The load menu lists your open loads. Saved loads lists the loads kept in this browser.',
+      ),
     },
     {
       target: '.workspace-inputs',

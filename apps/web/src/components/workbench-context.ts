@@ -121,6 +121,9 @@ type InputEchoState = {
 }
 export const InputEcho = createContext<InputEchoState | null>(null)
 
+/** Opens Charge for a target, the dialog the workbench page holds; none outside it. */
+export const ChargeTargetOpen = createContext<(() => void) | undefined>(undefined)
+
 /** The lots of the load and the notes on its sessions. */
 export interface LoadNotesState {
   lots: Lots

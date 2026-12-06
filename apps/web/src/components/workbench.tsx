@@ -64,7 +64,13 @@ import { useLoadTabs } from './use-load-tabs.ts'
 import { useLotRows } from './use-lot-rows.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
 import { useWorkbenchState } from './use-workbench-load.ts'
-import { InputEcho, LoadContext, ResultContext, type ResultState } from './workbench-context.ts'
+import {
+  ChargeTargetOpen,
+  InputEcho,
+  LoadContext,
+  ResultContext,
+  type ResultState,
+} from './workbench-context.ts'
 import {
   emptyStep,
   InputCards,
@@ -1127,6 +1133,15 @@ export function Workbench() {
   const [listOpen, setListOpen] = useState(false)
   const [targetOpen, setTargetOpen] = useState(false)
   const [TargetDialog, setTargetDialog] = useState<typeof ChargeTargetDialog>()
+  // a plain import() on first open keeps the dialog out of the route's first load
+  const openTarget = useCallback(
+    () =>
+      import('./charge-target-dialog.tsx').then((m) => {
+        setTargetDialog(() => m.ChargeTargetDialog)
+        setTargetOpen(true)
+      }),
+    [],
+  )
   const [scanOpen, setScanOpen] = useState(false)
   const [ScanDialog, setScanDialog] = useState<typeof ScanLabelDialog>()
   const { changed: countChange } = reminder
@@ -1214,7 +1229,7 @@ export function Workbench() {
     const used = startCardUsed.current
     startCardUsed.current = false
     if (used && document.activeElement === document.body)
-      focusIfLost(':is(.picks, .panel)[data-next] :is(input, button)', '.picks :is(input, button)')
+      focusIfLost('.panel[data-next] :is(input, button)', '.panel-head :is(input, button)')
   }, [fresh])
 
   const ok = outcome?.kind === 'ok' ? outcome : undefined
@@ -1404,221 +1419,220 @@ export function Workbench() {
 
   return (
     <LoadContext value={load}>
-      <ResultContext value={result}>
-        <InputEcho value={echo}>
-          <div className="page-frame" role="presentation" onKeyDown={frameKeyDown(inputs, run)}>
-            <PageBar
-              title={/*i18n*/ { id: 'page.workbench', message: 'Load workbench' }}
-              translated
-              compact
-              // line 1 the shown result, line 2 the File menu's state (portalled after it)
-              status={
-                <span
-                  className="bar-result"
-                  data-stale={stale || undefined}
-                  data-full={resultStatus(ok, stale, false, t)}
-                  style={{ '--count-w': `${briefLength(ok, t)}ch` } as CSSProperties}
-                >
-                  {resultBrief(ok, stale, t)}
-                </span>
-              }
-              after={
-                <>
-                  <LoadTabs
-                    items={tabs.items}
-                    label={shortName({
-                      custom: load.customName,
-                      cartridge: cartridge?.name,
-                      powder: powder?.name ?? powderLabel,
-                      generated: load.name,
-                    })}
-                    onSwitch={tabs.switchTo}
-                    onClose={tabs.close}
-                    onNew={tabs.newTab}
-                    onList={openListFromSwitcher}
-                    due={reminder.text !== undefined}
-                    name={load.name}
-                    generated={tabs.generated}
-                    onRename={tabs.rename}
-                  />
-                  {/* the page's main action beside the loads; below 75em the form's Run bar holds it */}
-                  <Button
-                    className="bar-run"
-                    aria-label={t('Run simulation')}
-                    aria-keyshortcuts={shortcutAriaKeys('run')}
-                    loading={pending}
-                    loaderProps={{ type: 'dots' }}
-                    leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
-                    title={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
-                    onClick={() => run()}
+      <ChargeTargetOpen value={openTarget}>
+        <ResultContext value={result}>
+          <InputEcho value={echo}>
+            <div className="page-frame" role="presentation" onKeyDown={frameKeyDown(inputs, run)}>
+              <PageBar
+                title={/*i18n*/ { id: 'page.workbench', message: 'Load workbench' }}
+                translated
+                compact
+                // line 1 the shown result, line 2 the File menu's state (portalled after it)
+                status={
+                  <span
+                    className="bar-result"
+                    data-stale={stale || undefined}
+                    data-full={resultStatus(ok, stale, false, t)}
+                    style={{ '--count-w': `${briefLength(ok, t)}ch` } as CSSProperties}
                   >
-                    {t('Run')}
-                  </Button>
-                </>
-              }
-              actions={
-                <Toolbar
-                  link={link}
-                  search={
-                    <Button
-                      variant="default"
-                      className="bar-icon"
-                      leftSection={<SearchIcon size={18} aria-hidden="true" />}
-                      onClick={() => spotlight.open()}
-                      aria-keyshortcuts={shortcutAriaKeys('search')}
-                      title={
-                        framed ? t('Search ({keys})', { keys: shortcutLabel('search') }) : undefined
-                      }
-                    >
-                      {t('Search')}
-                    </Button>
-                  }
-                  file={
-                    <FileMenu
-                      ref={fileMenu}
-                      kind="load"
+                    {resultBrief(ok, stale, t)}
+                  </span>
+                }
+                after={
+                  <>
+                    <LoadTabs
+                      items={tabs.items}
+                      label={shortName({
+                        custom: load.customName,
+                        cartridge: cartridge?.name,
+                        powder: powder?.name ?? powderLabel,
+                        generated: load.name,
+                      })}
+                      onSwitch={tabs.switchTo}
+                      onClose={tabs.close}
+                      onNew={tabs.newTab}
+                      onList={openListFromSwitcher}
+                      due={reminder.text !== undefined}
                       name={load.name}
-                      nameKey={customNameKey(load.customName)}
-                      data={fileData}
-                      problem={
-                        savedLoad.safeParse(fileData).success
-                          ? undefined
-                          : t('Choose the cartridge.')
-                      }
-                      apiData={apiData}
-                      apiRecords={apiRecords}
-                      store={storeLoad}
-                      onOpen={onOpenFile}
-                      onStored={stored}
-                      onExported={reminder.exported}
-                      onUnsaved={tabs.setUnsaved}
-                      onList={openList}
-                      starts={startItems}
-                      note={fileNote(
-                        unresolved,
-                        dropped,
-                        t,
-                        cartridgeNote,
-                        load.standIns.length > 0
-                          ? i18n._(
-                              replacedNote.id,
-                              { list: load.standIns.join(', ') },
-                              { message: replacedNote.message },
-                            )
-                          : undefined,
-                      )}
+                      generated={tabs.generated}
+                      onRename={tabs.rename}
                     />
-                  }
-                  after={
-                    <>
-                      <TourButton page="workbench" />
-                      <PrintMenu ok={ok} printReport={printReport} />
-                      <PrintViews
-                        load={load}
-                        ok={ok}
-                        stale={stale}
-                        stepValue={stepValue}
-                        velocity={velocity}
-                        charge={charge}
-                        lot={lot}
-                        barrel={barrel}
+                    {/* the page's main action beside the loads; below 75em the form's Run bar holds it */}
+                    <Button
+                      className="bar-run"
+                      aria-label={t('Run simulation')}
+                      aria-keyshortcuts={shortcutAriaKeys('run')}
+                      loading={pending}
+                      loaderProps={{ type: 'dots' }}
+                      leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
+                      title={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
+                      onClick={() => run()}
+                    >
+                      {t('Run')}
+                    </Button>
+                  </>
+                }
+                actions={
+                  <Toolbar
+                    link={link}
+                    search={
+                      <Button
+                        variant="default"
+                        className="bar-icon"
+                        leftSection={<SearchIcon size={18} aria-hidden="true" />}
+                        onClick={() => spotlight.open()}
+                        aria-keyshortcuts={shortcutAriaKeys('search')}
+                        title={
+                          framed
+                            ? t('Search ({keys})', { keys: shortcutLabel('search') })
+                            : undefined
+                        }
+                      >
+                        {t('Search')}
+                      </Button>
+                    }
+                    file={
+                      <FileMenu
+                        ref={fileMenu}
+                        kind="load"
+                        name={load.name}
+                        nameKey={customNameKey(load.customName)}
+                        data={fileData}
+                        problem={
+                          savedLoad.safeParse(fileData).success
+                            ? undefined
+                            : t('Choose the cartridge.')
+                        }
+                        apiData={apiData}
+                        apiRecords={apiRecords}
+                        store={storeLoad}
+                        onOpen={onOpenFile}
+                        onStored={stored}
+                        onExported={reminder.exported}
+                        onUnsaved={tabs.setUnsaved}
+                        onList={openList}
+                        starts={startItems}
+                        note={fileNote(
+                          unresolved,
+                          dropped,
+                          t,
+                          cartridgeNote,
+                          load.standIns.length > 0
+                            ? i18n._(
+                                replacedNote.id,
+                                { list: load.standIns.join(', ') },
+                                { message: replacedNote.message },
+                              )
+                            : undefined,
+                        )}
                       />
-                    </>
-                  }
-                />
-              }
-            />
-            <Workspace
-              ref={workspace}
-              className="workbench"
-              inputsLabel={t('Load')}
-              inputs={fresh ? <StartCard onAct={markStartCardUsed} /> : <InputCards />}
-              results={<ResultsArea />}
-              range={<RangeView />}
-              bar={(show) => (
-                <PhoneBar
-                  ok={ok}
-                  stale={stale}
-                  system={system}
-                  pending={pending}
-                  run={run}
-                  show={show}
+                    }
+                    after={
+                      <>
+                        <TourButton page="workbench" />
+                        <PrintMenu ok={ok} printReport={printReport} />
+                        <PrintViews
+                          load={load}
+                          ok={ok}
+                          stale={stale}
+                          stepValue={stepValue}
+                          velocity={velocity}
+                          charge={charge}
+                          lot={lot}
+                          barrel={barrel}
+                        />
+                      </>
+                    }
+                  />
+                }
+              />
+              <Workspace
+                ref={workspace}
+                className="workbench"
+                inputsLabel={t('Load')}
+                inputs={fresh ? <StartCard onAct={markStartCardUsed} /> : <InputCards />}
+                results={<ResultsArea />}
+                range={<RangeView />}
+                bar={(show) => (
+                  <PhoneBar
+                    ok={ok}
+                    stale={stale}
+                    system={system}
+                    pending={pending}
+                    run={run}
+                    show={show}
+                  />
+                )}
+              />
+              <SavedLoads
+                opened={listOpen}
+                onClose={() => {
+                  setListOpen(false)
+                  // the menu item that opened it is gone: the load switcher it came from, else Open, or Page actions
+                  const opener = listOpener.current
+                  listOpener.current = undefined
+                  focusBack(opener, '.file-menu button', '.page-bar .page-bar-toggle')
+                }}
+                tick={storedTick}
+                openIds={tabs.openIds}
+                onOpen={tabs.openRecord}
+                onDeleted={tabs.deleted}
+                onRenamed={tabs.renamed}
+                onStored={stored}
+                reminder={reminder.text}
+                system={system}
+                onScan={() => {
+                  setListOpen(false)
+                  openScan()
+                }}
+              />
+              {TargetDialog && (
+                <TargetDialog opened={targetOpen} onClose={() => setTargetOpen(false)} />
+              )}
+              {ScanDialog && (
+                <ScanDialog
+                  opened={scanOpen}
+                  onClose={() => setScanOpen(false)}
+                  onOpen={tabs.openRecord}
                 />
               )}
-            />
-            <SavedLoads
-              opened={listOpen}
-              onClose={() => {
-                setListOpen(false)
-                // the menu item that opened it is gone: the load switcher it came from, else Open, or Page actions
-                const opener = listOpener.current
-                listOpener.current = undefined
-                focusBack(opener, '.file-menu button', '.page-bar .page-bar-toggle')
-              }}
-              tick={storedTick}
-              openIds={tabs.openIds}
-              onOpen={tabs.openRecord}
-              onDeleted={tabs.deleted}
-              onRenamed={tabs.renamed}
-              onStored={stored}
-              reminder={reminder.text}
-              system={system}
-              onScan={() => {
-                setListOpen(false)
-                openScan()
-              }}
-            />
-            {TargetDialog && (
-              <TargetDialog opened={targetOpen} onClose={() => setTargetOpen(false)} />
-            )}
-            {ScanDialog && (
-              <ScanDialog
-                opened={scanOpen}
-                onClose={() => setScanOpen(false)}
-                onOpen={tabs.openRecord}
+              <WorkbenchSearch
+                onRun={() => run()}
+                // the page bar's actions with the shortcuts that exist
+                commands={searchCommands({
+                  t,
+                  i18n,
+                  run,
+                  fileMenu,
+                  ok: ok !== undefined,
+                  printReport,
+                  phone: Boolean(phone),
+                  workspace,
+                  openTarget,
+                  openList,
+                  openScan,
+                  link,
+                  asNewLoad,
+                  reset,
+                })}
+                onCartridge={(c) =>
+                  pickCartridge({
+                    id: c.id,
+                    name: c.name,
+                    ...summaryFitSource(c),
+                  })
+                }
+                onBullet={(b) => chooseSearchedBullet(b.id, pickDesign, pickBullet)}
+                onPowder={(p) => pickPowder(p.id)}
+                describeBullet={describeBullet}
+                designs={designRows}
+                bulletFit={bulletFit}
+                bulletsLabel={bulletsLabelOf(bulletFit, system, cartridge?.name, t)}
               />
-            )}
-            <WorkbenchSearch
-              onRun={() => run()}
-              // the page bar's actions with the shortcuts that exist
-              commands={searchCommands({
-                t,
-                i18n,
-                run,
-                fileMenu,
-                ok: ok !== undefined,
-                printReport,
-                phone: Boolean(phone),
-                workspace,
-                // a plain import() on first open keeps the dialog out of the route's first load
-                openTarget: () =>
-                  import('./charge-target-dialog.tsx').then((m) => {
-                    setTargetDialog(() => m.ChargeTargetDialog)
-                    setTargetOpen(true)
-                  }),
-                openList,
-                openScan,
-                link,
-                asNewLoad,
-                reset,
-              })}
-              onCartridge={(c) =>
-                pickCartridge({
-                  id: c.id,
-                  name: c.name,
-                  ...summaryFitSource(c),
-                })
-              }
-              onBullet={(b) => chooseSearchedBullet(b.id, pickDesign, pickBullet)}
-              onPowder={(p) => pickPowder(p.id)}
-              describeBullet={describeBullet}
-              designs={designRows}
-              bulletFit={bulletFit}
-              bulletsLabel={bulletsLabelOf(bulletFit, system, cartridge?.name, t)}
-            />
-          </div>
-        </InputEcho>
-      </ResultContext>
+            </div>
+          </InputEcho>
+        </ResultContext>
+      </ChargeTargetOpen>
     </LoadContext>
   )
 }

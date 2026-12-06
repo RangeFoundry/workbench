@@ -37,7 +37,12 @@ export function temperatureLadderBlockReason(
 }
 
 /** The values of a ladder: `start + i * step` up or down, or an odd count centered on `start`, lowest first. */
-function ladderValues(start: number, step: number, steps: number, direction: LadderDirection) {
+export function ladderValues(
+  start: number,
+  step: number,
+  steps: number,
+  direction: LadderDirection,
+) {
   return Array.from({ length: steps }, (_, i) =>
     direction === 'around'
       ? start + (i - (steps - 1) / 2) * step

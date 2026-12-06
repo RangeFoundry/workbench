@@ -401,6 +401,7 @@ export function NumberField({
   muted,
   unit = 'switch',
   beside,
+  disabled,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -432,6 +433,8 @@ export function NumberField({
   unit?: 'switch' | 'text' | 'none' | undefined
   /** A control in the field's row before the input, as a choice the value depends on. */
   beside?: ReactNode
+  /** Shown but not used now, as the step size of a ladder of one step. */
+  disabled?: boolean | undefined
 }) {
   const value = given ?? noValue
   // the language shown: the field writes its decimal mark and reads text in it
@@ -471,6 +474,7 @@ export function NumberField({
     // the dense workbench grid hides the description: the label shows it on hover
     labelProps: { title: [helpText, markText].filter(Boolean).join(' ') || undefined },
     required: spec.required,
+    disabled: disabled === true,
     placeholder: typeof placeholder === 'function' ? placeholder(shown) : placeholder,
     withAsterisk: false,
     error: refused ? ambiguousMessage(refused, i18n) : at(error),
