@@ -767,6 +767,14 @@ msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und klicken Sie dann d
 msgid "targetEditor.drawnTargetPlaceShots2"
 msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und klicken Sie dann dorthin, wo jeder Schuss getroffen hat. Oder fügen Sie ein Foto der Zielscheibe hinzu."
 
+# en: "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target: take or choose one."
+msgid "targetEditor.drawnTargetTapShots"
+msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und tippen Sie dann dorthin, wo jeder Schuss getroffen hat. Oder fügen Sie ein Foto der Zielscheibe hinzu: aufnehmen oder auswählen."
+
+# en: "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target."
+msgid "targetEditor.drawnTargetTapShots2"
+msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und tippen Sie dann dorthin, wo jeder Schuss getroffen hat. Oder fügen Sie ein Foto der Zielscheibe hinzu."
+
 # en: "A group holds at most 1000 shots."
 msgid "targetEditor.groupHoldsMost1000"
 msgstr "Ein Schussbild enthält höchstens 1000 Schüsse."
@@ -6964,6 +6972,10 @@ msgstr "Schüsse setzen"
 msgid "targetEditor.placeShotsThenClick"
 msgstr "Setzen Sie Schüsse und klicken Sie dann jedes Schussloch an."
 
+# en: "Place shots, then tap each hole."
+msgid "targetEditor.placeShotsThenTap"
+msgstr "Setzen Sie Schüsse und tippen Sie dann jedes Schussloch an."
+
 # en: "plated"
 msgid "values.plated"
 msgstr "galvanisch beschichtet"
@@ -8951,6 +8963,10 @@ msgstr "Tabelle III zeichnet einen Gürtel; die anderen Tabellen zeichnen densel
 # en: "Table: the CIP table of the record, I to XI, by cartridge class"
 msgid "cartridgeRecord.meaning.table"
 msgstr "Tabelle: die CIP-Tabelle des Datensatzes, I bis XI, nach Patronenklasse"
+
+# en: "Take or choose a photo; it stays in this browser and is never uploaded."
+msgid "targetEditor.takeChoosePhoto"
+msgstr "Nehmen Sie ein Foto auf oder wählen Sie eines aus; es bleibt in diesem Browser und wird nie hochgeladen."
 
 # en: "Takes its material and mass; the values you measured replace them."
 msgid "caseEditor.productHelp"

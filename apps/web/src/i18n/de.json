@@ -769,6 +769,8 @@
   "Undo of {name} failed: {reason}": "Rückgängig machen von {name} fehlgeschlagen: {reason}",
   "Unit": "Einheit",
   "Unit of {label}: {unit}": "Einheit von {label}: {unit}",
+  "Copy the conditions of the last step": "Bedingungen der letzten Stufe übernehmen",
+  "Open the load in the workbench": "Laborierung in der Werkbank öffnen",
   "Decrease {label}": "{label} verringern",
   "Increase {label}": "{label} erhöhen",
   "Unresolved": "Nicht aufgelöst",

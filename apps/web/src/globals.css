@@ -663,13 +663,13 @@ td.nowrap {
 /* seven columns do not fit a phone: one labeled card per limit; `table.limits` outranks the
    `.sheet` cell rules further down */
 @media screen and (width < 48em) {
-  table.limits,
-  table.limits :is(caption, tbody, tr) {
+  table:is(.limits, .session-strings),
+  table:is(.limits, .session-strings) :is(caption, tbody, tr) {
     display: block;
   }
 
   /* an empty cell stays in the accessibility tree, so the cells after it keep their headers */
-  table.limits :is(thead, td:empty) {
+  table:is(.limits, .session-strings) :is(thead, td:empty) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -678,20 +678,20 @@ td.nowrap {
     clip-path: inset(50%);
   }
 
-  table.limits tr {
+  table:is(.limits, .session-strings) tr {
     border: 1px solid var(--line);
     margin-bottom: var(--space-xs);
   }
 
   /* the label floats in the left padding, so the value keeps its own column */
-  table.limits td {
+  table:is(.limits, .session-strings) td {
     display: flow-root;
     border: 0;
     padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 10.5em;
     text-align: left;
   }
 
-  table.limits td::before {
+  table:is(.limits, .session-strings) td::before {
     content: attr(data-label);
     float: left;
     width: 9.5em;
@@ -702,7 +702,7 @@ td.nowrap {
 
   /* the empty alternative keeps the label out of the cell's accessible name: the header names it */
   @supports (content: "" / "") {
-    table.limits td::before {
+    table:is(.limits, .session-strings) td::before {
       content: attr(data-label) / "";
     }
   }
@@ -9543,10 +9543,15 @@ main .session-shots th:nth-child(-n + 2) {
   }
 }
 
-/* a phone: the seven statistics columns fit the width */
+/* a phone: one block per string, its name as the block's head */
 @media screen and (width < 48em) {
-  .session-result .session-strings :is(th, td) {
-    padding-inline: var(--space-2xs);
+  main .session-strings td:first-child {
+    padding-left: var(--space-xs);
+    font-weight: 600;
+  }
+
+  main .session-strings td:first-child::before {
+    display: none;
   }
 }
 
@@ -13454,6 +13459,14 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   margin: 0;
 }
 
+/* a set chip and the count share one line */
+.bd-chip-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+}
+
 .bd-body {
   display: flex;
   flex: 1;
@@ -13562,7 +13575,8 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
     display: block;
   }
 
-  .bd-filters[data-open="false"] > :not(.bd-sort) {
+  /* Sort sits behind Filters too, so the results start higher */
+  .bd-filters[data-open="false"] {
     display: none;
   }
 

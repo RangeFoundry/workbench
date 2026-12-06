@@ -507,7 +507,9 @@ function ChooserBody<R extends ChooserRow>({
         ref={searchBox}
         data-autofocus
         label={t(texts.search)}
-        description={t(texts.help)}
+        // a phone keeps the room for results: the help is the empty box's text
+        description={phone ? undefined : t(texts.help)}
+        placeholder={phone ? t(texts.help) : undefined}
         autoComplete="off"
         value={query}
         rightSection={state.status === 'loading' ? <Loader size="xs" /> : undefined}
@@ -582,10 +584,12 @@ function ChooserBody<R extends ChooserRow>({
           }}
         />
       </div>
-      {chips}
-      <p role="status" className="search-status bd-status">
-        {message}
-      </p>
+      <div className="bd-chip-line">
+        {chips}
+        <p role="status" className="search-status bd-status">
+          {message}
+        </p>
+      </div>
       <div className="bd-body">
         <Results
           status={state.status}
