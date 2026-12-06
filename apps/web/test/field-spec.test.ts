@@ -10,6 +10,7 @@ import {
   rangeOf,
   siToStored,
   siValues,
+  steppedValue,
   storedToSi,
   switchFields,
   typedFieldValue,
@@ -187,5 +188,16 @@ describe('fieldError', () => {
       min: 0,
     }
     expect(fieldError(ratio, at('-1', ratio), metric, en)).toBe('Ratio must be at least 0.')
+  })
+})
+
+describe('steppedValue', () => {
+  it('steps by the given size, rounded to the unit step, and stops at the bounds', () => {
+    expect(steppedValue(40, 0.1, 0.1, 1, {})).toBe(40.1)
+    expect(steppedValue(40.2, 0.1, 0.1, -1, {})).toBe(40.1)
+    // a ladder step of 0.02 g shown in grains
+    expect(steppedValue(40, 0.308647, 0.1, 1, {})).toBe(40.3)
+    expect(steppedValue(0.05, 0.1, 0.1, -1, { min: 0 })).toBeUndefined()
+    expect(steppedValue(9.95, 0.1, 0.01, 1, { max: 10 })).toBeUndefined()
   })
 })

@@ -769,6 +769,8 @@
   "Undo of {name} failed: {reason}": "Rückgängig machen von {name} fehlgeschlagen: {reason}",
   "Unit": "Einheit",
   "Unit of {label}: {unit}": "Einheit von {label}: {unit}",
+  "Decrease {label}": "{label} verringern",
+  "Increase {label}": "{label} erhöhen",
   "Unresolved": "Nicht aufgelöst",
   "Unresolved: {reasons}": "Nicht aufgelöst: {reasons}",
   "Up": "Aufwärts",

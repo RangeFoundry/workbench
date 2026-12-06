@@ -3799,7 +3799,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* phones and tablets: the sticky Run bar is the run bar, the form's own one is not shown and not focusable
    (a clipped button would take the focus with nothing to see), the inputs keep room above the
-   sticky bar; the result tabs fade where they are cut */
+   sticky bar */
 @media (width < 62em) {
   .workbench .run-bar {
     display: none;
@@ -3820,12 +3820,6 @@ main .library-head.page-panel-head > .page-panel-title {
 @media (pointer: coarse) {
   .run-hint {
     display: none;
-  }
-}
-
-@media (width < 62em) {
-  .workbench .result-tablist {
-    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
   }
 }
 
@@ -4096,18 +4090,37 @@ main .library-head.page-panel-head > .page-panel-title {
   grid-column: 1 / -1;
 }
 
-/* one row of result tabs that scrolls sideways */
+/* one row of result tabs: the tabs that do not fit go into the More menu beside it */
 .workbench .result-tablist {
+  flex: 1 1 0;
   flex-wrap: nowrap;
-  overflow-x: auto;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .workbench .result-tablist .mantine-Tabs-tab {
   flex: none;
 }
 
-/* from 62em the readouts are a two-column label and value list, not tiles; the tab list
-   wraps instead of hiding tabs */
+.workbench .result-tablist [data-moved] {
+  display: none;
+}
+
+.result-tabbar {
+  display: flex;
+  align-items: center;
+}
+
+.tabs-more[data-unused] {
+  visibility: hidden;
+}
+
+.tabs-more[data-active] {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.25rem;
+}
+
+/* from 62em the readouts are a two-column label and value list, not tiles */
 @media (width >= 62em) {
   .workbench .readouts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4136,31 +4149,6 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .readouts {
     container-type: inline-size;
-  }
-
-  /* one row: the tabs that do not fit go into the More menu beside it */
-  .workbench .result-tablist {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .workbench .result-tablist [data-moved] {
-    display: none;
-  }
-
-  .result-tabbar {
-    display: flex;
-    align-items: center;
-  }
-
-  .tabs-more[data-unused] {
-    visibility: hidden;
-  }
-
-  .tabs-more[data-active] {
-    text-decoration: underline 2px;
-    text-underline-offset: 0.25rem;
   }
 
   /* one row that scrolls sideways, so a long ladder keeps the results' height; a flag as its icon
@@ -10987,6 +10975,55 @@ main .session-shots th:nth-child(-n + 2) {
     align-self: stretch;
     min-width: 1.5rem;
     justify-content: center;
+  }
+}
+
+/* a field's minus and plus: on a phone and under a coarse pointer only, where they replace typing and the slider */
+.field-step {
+  display: none;
+}
+
+@media screen and (width < 48em), (pointer: coarse) {
+  .mantine-InputWrapper-root:has(> .field-step) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--space-2xs);
+  }
+
+  .mantine-InputWrapper-root:has(> .field-step) > :not(.field-step, .mantine-Input-wrapper) {
+    grid-column: 1 / -1;
+  }
+
+  .mantine-InputWrapper-root:has(> .field-step) > .field-step {
+    display: inline-flex;
+    --ai-size: 2.75rem;
+  }
+
+  /* the card's row: label, minus, the value with its unit, plus */
+  .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) {
+    grid-template-columns: minmax(0, 1fr) auto calc(var(--value-col) + var(--unit-col)) auto;
+  }
+
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(> .field-step)
+    > .mantine-InputWrapper-label {
+    grid-column: 1;
+  }
+
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(> .field-step)
+    > .mantine-Input-wrapper {
+    grid-column: auto;
+  }
+}
+
+/* a scroll that starts on the track would move the seating: touch takes the field's minus and plus */
+@media (pointer: coarse) {
+  .seating-slider {
+    display: none;
   }
 }
 

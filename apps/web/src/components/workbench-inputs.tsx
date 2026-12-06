@@ -1252,6 +1252,8 @@ function LoadField({ name: key }: { name: string }) {
     outcome,
     refusals,
     untyped,
+    ladder,
+    ladderKind,
   } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -1345,6 +1347,12 @@ function LoadField({ name: key }: { name: string }) {
       flag={flag}
       hint={hint}
       defaulted={(key !== 'travel' && untyped.some((u) => u.key === key)) || undefined}
+      // one charge step per tap: the ladder's step, else the unit's
+      stepper={
+        key === 'charge'
+          ? ((ladderKind === 'charge' ? ladder.ladderStep?.si : undefined) ?? true)
+          : undefined
+      }
       action={
         seatingAction(key, spec, seated, previewed, fields, resetKeys, t, i18n) ??
         changeAction(spec, changes[key], resetKeys, t, i18n, toDefault)

@@ -1953,6 +1953,7 @@ function SeatFields({ m, range }: { m: Model; range: readonly [number, number] }
         system={system}
         value={pos}
         onChange={m.setPos}
+        stepper
         // in the workbench card the field carries the L6 and leade warnings: no rows of their own
         flag={
           card && warnings.length > 0 ? { kind: 'exceeded', text: warnings.join('. ') } : undefined
