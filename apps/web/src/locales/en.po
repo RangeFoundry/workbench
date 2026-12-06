@@ -523,6 +523,9 @@ msgstr "% of Pmax"
 msgid "powderCompare.percentPmax"
 msgstr "% Pmax"
 
+msgid "recordPage.backTo"
+msgstr "← {list}"
+
 msgid "userData.at"
 msgstr "→ at {path}"
 
@@ -5516,6 +5519,15 @@ msgstr "Published"
 msgid "targetEditor.purple"
 msgstr "Purple"
 
+msgid "recordActions.intoBullet"
+msgstr "Put this bullet into ‘{name}’"
+
+msgid "recordActions.intoCartridge"
+msgstr "Put this cartridge into ‘{name}’"
+
+msgid "recordActions.intoPowder"
+msgstr "Put this powder into ‘{name}’"
+
 msgid "bulletCompare.quantity"
 msgstr "Quantity"
 
@@ -6559,6 +6571,9 @@ msgstr "standing"
 
 msgid "powderTune.start"
 msgstr "Start"
+
+msgid "recordActions.newLoad"
+msgstr "Start a new load"
 
 msgid "caseEditor.product"
 msgstr "Start from a case product"

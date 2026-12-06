@@ -6,8 +6,14 @@ import type { Say } from '../i18n/translate.ts'
 import { type DraftTab, keepLoadDraft, loadDraftKey, parseLoadDraft } from '../lib/load-draft.ts'
 import { type LoadRecord, tabAfterClose, tabTitles } from '../lib/load-tabs.ts'
 import { nth } from '../lib/nth.ts'
-import { openLoadsKey, openLoadsText, parseOpenLoads } from '../lib/open-loads.ts'
-import { linkParams } from '../lib/query.ts'
+import {
+  intoParam,
+  keepShownLoad,
+  openLoadsKey,
+  openLoadsText,
+  parseOpenLoads,
+} from '../lib/open-loads.ts'
+import { type LinkedRecords, linkedLoad, linkParams } from '../lib/query.ts'
 import { namedKey, renamedKey } from '../lib/user-data.ts'
 import { confirmDialog, loadUndo, withdrawUndo } from './confirm.tsx'
 import type { FileState } from './file-menu.tsx'
@@ -62,6 +68,13 @@ const draftTab = (d: DraftTab): Tab => ({
   unsaved: true,
   file: { ...d.file, unsaved: true },
 })
+
+/** The records of a record page's link into the open load (`into=open`), undefined for any other address. */
+function intoOpenLoad() {
+  const query = new URLSearchParams(window.location.search)
+  const link = linkedLoad(query)
+  return query.get(intoParam) === 'open' && link?.kind === 'records' ? link : undefined
+}
 
 /** Whether the URL asks for a load of its own, which then is the shown one. */
 const urlAsksForLoad = () =>
@@ -248,6 +261,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       const name = shown ? shownName : (x.title?.(t) ?? '')
       return [{ name, custom: x.custom, data: x.data, file, changed: x.changed, shown }]
     })
+    keepShownLoad(live.current.load.fresh ? undefined : shownName)
     const shownAt = kept.findIndex((x) => x.shown)
     setDraftFailed(
       !keepLoadDraft({
@@ -267,11 +281,20 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [behind])
 
+  /** A record page's records into the load just restored, else into a new load; the address forgets them, so a reload puts nothing in again. */
+  function putInto(into: LinkedRecords, restoredShown: boolean) {
+    const { load } = live.current
+    if (restoredShown) void load.putLinked(into)
+    else load.newLoadWith(into)
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+  }
+
   // the saved loads of the last visit: the stored one shown when the URL asks for nothing
   useEffect(() => {
     let alive = true
     // read now: the share link removes its fragment soon after mounting
-    const asks = urlAsksForLoad()
+    const into = intoOpenLoad()
+    const asks = !into && urlAsksForLoad()
     let stored = parseOpenLoads(null)
     let draft: ReturnType<typeof parseLoadDraft>
     try {
@@ -299,9 +322,13 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
             install(shownNow)
           } else setTabs((ts) => [...ts, ...saved])
         }
+        if (into) putInto(into, Boolean(shownNow && untouched))
         setRestored(true)
       })
-      .catch(() => setRestored(true))
+      .catch(() => {
+        if (into) putInto(into, false)
+        setRestored(true)
+      })
     return () => {
       alive = false
     }

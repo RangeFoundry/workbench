@@ -34,11 +34,6 @@ test('the Measurements tab opens the route with the load strings, and an added s
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
   await page.getByRole('link', { name: 'Fit a powder from these strings' }).click()
-  // the read strings are unsaved work: the page asks before it is left
-  await page
-    .getByRole('dialog', { name: /^Leave this page\?/ })
-    .getByRole('button', { name: 'Leave', exact: true })
-    .click()
   await expect(page).toHaveURL(/\/powders\/tune\/?\?session=/)
 
   const rows = table(page).locator('tbody tr')

@@ -631,6 +631,29 @@ function ChosenSource({ list }: { list: 'bullets' | 'powders' }) {
   ) : null
 }
 
+/** A card's title, a link to the page of its chosen catalogue record while it has one; the load stays as a draft meanwhile. */
+function TitleLink({ panel }: { panel: InputPanel }) {
+  const { cartridge, cartridgeDesign, bullet, bulletDesign, powder, powderDesign } = useLoad()
+  const { t } = useTranslation()
+  const title = t(panelTitles[panel])
+  const record =
+    panel === 'cartridge'
+      ? !cartridgeDesign && cartridge && { list: 'cartridges', ...cartridge }
+      : panel === 'bullet'
+        ? !bulletDesign && bullet && { list: 'bullets', ...bullet }
+        : panel === 'powder' && !powderDesign && powder && { list: 'powders', ...powder }
+  if (!record) return title
+  return (
+    <Link
+      href={`/${record.list}/${encodeURIComponent(record.id)}`}
+      className="panel-title-link"
+      title={t('Open the record of {name}', { name: record.name })}
+    >
+      {title}
+    </Link>
+  )
+}
+
 /** The defaults in the order reloaders override them, the most often first. */
 const defaultOrder = [
   'volume',
@@ -835,7 +858,7 @@ export function InputCards() {
                 <div className="panel-head" data-chosen={chosen[p] || undefined}>
                   <PanelIcon panel={p} />
                   <h2 id={`panel-${p}`} className="panel-title">
-                    {t(panelTitles[p])}
+                    <TitleLink panel={p} />
                   </h2>
                   {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
                   {pickers[p]}

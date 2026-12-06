@@ -4658,6 +4658,13 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-left: auto;
 }
 
+/* a card's title links to its chosen record: underlined, in the title's ink */
+.workbench .panel-title-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .workbench .panel-head .mantine-Input-wrapper {
   --input-left-section-width: 1.5rem;
 }
@@ -13744,4 +13751,20 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   .workbench .panel-head > :is(.search, .mantine-Select-root) {
     flex: 1 1 8rem;
   }
+}
+
+/* a record page's way back to its list, over its bar */
+.record-back {
+  display: inline-block;
+  margin-block-end: var(--space-2xs);
+}
+
+/* "Put this bullet into '<load>'": a long load name ends in an ellipsis, the accessible name stays whole */
+.use-into {
+  max-inline-size: 24rem;
+}
+
+.use-into .mantine-Button-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

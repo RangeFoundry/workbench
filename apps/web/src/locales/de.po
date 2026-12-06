@@ -695,6 +695,10 @@ msgstr "% von Pmax"
 msgid "powderCompare.percentPmax"
 msgstr "% Pmax"
 
+# en: "← {list}"
+msgid "recordPage.backTo"
+msgstr "← {list}"
+
 # en: "→ at {path}"
 msgid "userData.at"
 msgstr "→ bei {path}"
@@ -7352,6 +7356,18 @@ msgstr "Veröffentlicht"
 msgid "targetEditor.purple"
 msgstr "Violett"
 
+# en: "Put this bullet into ‘{name}’"
+msgid "recordActions.intoBullet"
+msgstr "Dieses Geschoss in „{name}“ übernehmen"
+
+# en: "Put this cartridge into ‘{name}’"
+msgid "recordActions.intoCartridge"
+msgstr "Diese Patrone in „{name}“ übernehmen"
+
+# en: "Put this powder into ‘{name}’"
+msgid "recordActions.intoPowder"
+msgstr "Dieses Treibladungspulver in „{name}“ übernehmen"
+
 # en: "Quantity"
 msgid "bulletCompare.quantity"
 msgstr "Größe"
@@ -8743,6 +8759,10 @@ msgstr "stehend"
 # en: "Start"
 msgid "powderTune.start"
 msgstr "Start"
+
+# en: "Start a new load"
+msgid "recordActions.newLoad"
+msgstr "Neue Laborierung beginnen"
 
 # en: "Start from a case product"
 msgid "caseEditor.product"

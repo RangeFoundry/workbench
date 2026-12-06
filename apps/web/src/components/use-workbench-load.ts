@@ -122,12 +122,14 @@ import { generatedName, loadName } from '../lib/load-tabs.ts'
 import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { attachLoad, sessionRef } from '../lib/measurements.ts'
 import { nth } from '../lib/nth.ts'
+import { intoParam } from '../lib/open-loads.ts'
 import { fittedAtDefaultStart, powderValues, recordFill } from '../lib/powder-compare.ts'
 import { type PowderDesign, powderDesigns, powderOf } from '../lib/powder-designs.ts'
 import { unchangedFromRecord } from '../lib/powder-record.ts'
 import { tuneDetail, tuneHeld, writeTuneLoad } from '../lib/powder-tune.ts'
 import {
   droppedIds,
+  type LinkedRecords,
   linkedId,
   linkedLoad,
   linkParams,
@@ -3143,16 +3145,9 @@ export function useWorkbenchState() {
     }
     // a linked load is the record the page starts with, not unsaved work
     if (link?.kind === 'values') asNewLoad(() => fill(query))()
-    // "Use in workbench" on a record page: a new load with the cartridge, the bullet's mass and the powder's model parameters, unsaved only after edits to what the records filled
-    else if (link?.kind === 'records')
-      asNewLoad(() => {
-        fill(new URLSearchParams())
-        return Promise.all([
-          link.cartridge && loadCartridge(link.cartridge),
-          link.bullet && chooseBullet(link.bullet),
-          link.powder && choosePowder(link.powder),
-        ])
-      })()
+    // into the open load: the open loads restore it first (`useLoadTabs`), then put the record in
+    else if (link?.kind === 'records' && query.get(intoParam) === 'open') return
+    else if (link?.kind === 'records') newLoadWith(link)
     else startFromDefaults()
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs on mount only
   }, [])
@@ -3165,6 +3160,23 @@ export function useWorkbenchState() {
     window.addEventListener('hashchange', open)
     return () => window.removeEventListener('hashchange', open)
   }, [])
+
+  /** "Use in workbench" on a record page: a new load with the cartridge, the bullet's mass and the powder's model parameters, unsaved only after edits to what the records filled. */
+  function newLoadWith(link: LinkedRecords) {
+    asNewLoad(() => {
+      fill(new URLSearchParams())
+      return putLinked(link)
+    })()
+  }
+
+  /** The linked records put into the load shown, its other values kept. */
+  function putLinked(link: LinkedRecords) {
+    return Promise.all([
+      link.cartridge && loadCartridge(link.cartridge),
+      link.bullet && chooseBullet(link.bullet),
+      link.powder && choosePowder(link.powder),
+    ])
+  }
 
   /** Tuned defaults start a new record, so a fresh page holds no unsaved work. */
   function startFromDefaults() {
@@ -4112,6 +4124,8 @@ export function useWorkbenchState() {
     readDesigns,
     reset,
     restoreResult,
+    putLinked,
+    newLoadWith,
     run,
     searchKey,
     seated,

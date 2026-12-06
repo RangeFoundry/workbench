@@ -67,6 +67,13 @@ export const droppedIds = (query: URLSearchParams) =>
     return raw && !linkedId(raw) ? [`${k} ${raw}`] : []
   })
 
+/** The records a record page's link puts into the workbench. */
+export type LinkedRecords = {
+  cartridge?: string | undefined
+  bullet?: string | undefined
+  powder?: string | undefined
+}
+
 /** A copied load (`units`), a new load from a record page, or nothing. */
 export function linkedLoad(query: URLSearchParams):
   | { kind: 'values' }
