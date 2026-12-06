@@ -908,7 +908,7 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
           <Button
             className="more-toggle"
             size={controlSize.row.button}
-            variant="default"
+            variant="subtle"
             justify="space-between"
             rightSection={<ChevronDown size={12} aria-hidden="true" />}
             aria-label={`${label}, ${t(panelTitles[panel])}`}
@@ -948,7 +948,7 @@ function SeatingSlot({ name }: { name: SeatingSlotName }) {
 type LoadValues = ReturnType<typeof useLoad>
 type InteriorSpec = (typeof interiorFields)[number]
 
-/** What an optional empty field stands for. */
+/** What an empty field stands for: its record or rule value, else "not set". */
 function fieldPlaceholder(
   key: string,
   quantity: InteriorSpec['quantity'],
@@ -974,7 +974,7 @@ function fieldPlaceholder(
   if (key === 'sebert') return 'Lagrange'
   if (key.startsWith('form')) return t('constant')
   if (fromRecord !== undefined) return (s: UnitSystem) => formatQuantity(quantity, s, fromRecord)
-  return
+  return t('not set')
 }
 
 /** The note of a field that holds a Settings or cited default. */
