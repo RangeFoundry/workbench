@@ -2632,8 +2632,9 @@ export function useWorkbenchState() {
     cartridgeRefusal(cartridgeNeededFor(as?.powder ?? chosenPowder)) ??
     (lengthNeeded ? (t: Translator['t']) => t(lengthNeededMessage) : undefined) ??
     specError() ??
-    blockedInput()?.say ??
-    fieldRefusal() ??
+    // the charge target and the Powders tab send no step count: only the barrel blocks them
+    (seatedNow.current.barrelInvalid ? blockedInput()?.say : undefined) ??
+    fieldRefusal(as) ??
     (as || !burnless ? undefined : burnlessText(burnless))
   /** Taken once, not from this render: a run pressed after a seated volume was written and before it was drawn sends it (#870) and its seating (#938, #970); the Powders tab's rows (`as`) read their batch's start render, so a batch simulates one load. */
   const runValues = (as: unknown): RunValues =>
@@ -2716,9 +2717,9 @@ export function useWorkbenchState() {
   }
   const inputsBlocked = () => blockedInput() !== undefined
 
-  /** The first load field with a value its rule refuses, as the charge target and the Powders tab would send it. */
-  function fieldRefusal(): LinguiSay | undefined {
-    const values = form.getValues()
+  /** The first load field with a value its rule refuses, in the values a run of `as` sends (a Powders tab batch's start render). */
+  function fieldRefusal(as: unknown): LinguiSay | undefined {
+    const values = runValues(as).fields
     const refused = interiorFields.find(
       (f) =>
         values[f.key]?.text.trim() &&
