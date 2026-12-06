@@ -424,6 +424,10 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
       : []),
   ]
   const stats = session.strings.map((s) => stringStats(s.shots))
+  // one velocity range for every string's chart, so switching tabs compares them
+  const velocities = session.strings.flatMap((s) =>
+    s.shots.flatMap((shot) => (shot.excluded ? [] : [v.fromSi(shot.velocity.value)])),
+  )
   const level = `${formatNumber(100 * (stats.find(Boolean)?.confidenceLevel ?? 0.95), 0)} %`
   const [open, setOpen] = useState('0')
   return (
@@ -559,6 +563,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                           label: i18n._({ id: 'sessionSummary.mean', message: 'Mean' }),
                         },
                       ]}
+                      include={velocities}
                       points
                       integerX
                       height={240}

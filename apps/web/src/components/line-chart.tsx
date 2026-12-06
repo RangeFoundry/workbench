@@ -22,8 +22,16 @@ function extent(values: number[]): [number, number] {
   return [lo, hi]
 }
 
-/** Nice ticks from `min` up to `max`; `integer` keeps the whole numbers, for counts such as shot numbers. */
+/** A count axis ticks every whole number up to this span. */
+const everyCount = 12
+
+/** Nice ticks from `min` up to `max`; `integer` keeps the whole numbers, every one over a short span, for counts such as shot numbers. */
 export function axisTicks(min: number, max: number, integer = false) {
+  if (integer && max - min <= everyCount)
+    return Array.from(
+      { length: Math.floor(max) - Math.ceil(min) + 1 },
+      (_, i) => Math.ceil(min) + i,
+    )
   return niceTicks(min, max).filter((t) => t <= max && (!integer || Number.isInteger(t)))
 }
 

@@ -47,7 +47,7 @@ type Limits = Parameters<typeof limitLines>[0]
 export type ChartView = { x: ChartX; quantity: ChartShow }
 
 const quantities = [
-  { value: 'all', label: msg('All'), name: msg('breech pressure, velocity and energy') },
+  { value: 'all', label: msg('Both'), name: msg('breech pressure and velocity') },
   { value: 'pressure', label: msg('Pressure'), name: msg('breech pressure') },
   { value: 'velocity', label: msg('Velocity'), name: msg('bullet velocity') },
   { value: 'energy', label: msg('Energy'), name: msg('bullet energy') },
@@ -322,7 +322,7 @@ export function InteriorChart({
         stage={stage}
         rail={railHost}
         // the grid of interiorOption
-        plot={plotEdges(shown.length, compact)}
+        plot={plotEdges(compact)}
         travelX={x === 'travel' ? (m) => system.length.fromSi(m) : undefined}
         redraw={redraw}
       />

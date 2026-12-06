@@ -5908,7 +5908,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   position: absolute;
   top: var(--marker-top);
-  bottom: calc(32px + 20px);
+  bottom: calc(32px + 40px);
   left: -1px;
   z-index: 1;
   border-left: 2px solid var(--gas);
@@ -5918,13 +5918,6 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .chart-marker[data-active] {
   visibility: visible;
-}
-
-/* a phone's chart has the axis units in a row above the event labels (`plotTops` of lib/interior-chart.ts) */
-@media (width < 48em) {
-  .chart-marker {
-    --marker-top: 34px;
-  }
 }
 
 .chart-marker::after {
