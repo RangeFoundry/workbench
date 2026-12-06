@@ -212,6 +212,10 @@ Its half-width over $s$, $t_{1-\alpha/2,\,n-1}/\sqrt n$, falls with $n$. `meanSh
 
 Code: `packages/statistics/src/velocity-statistics.ts`, `meanShotsNeeded`.
 
+The session summary shows the 95 % interval and $n$ with each statistic. It compares two strings by their intervals: where they overlap, it states that the difference is smaller than the uncertainty. Two strings are ranked by the smaller SD only when the intervals are apart and each has at least 10 shots; with fewer shots, or without an interval, it states that there are too few shots to compare. At $n = 10$ and 95 % the interval runs from 0.69 to 1.83 times $s$, so two strings of 10 shots separate only when their standard deviations differ by a factor of about 2.7.
+
+Code: `apps/web/src/lib/string-comparison.ts`, `compareSd`. `apps/web/src/components/string-comparison.tsx`, `StringComparison`.
+
 ### Outlier advice
 
 Grubbs' test checks the shot farthest from the mean, $G = \max_i \lvert v_i - \bar v \rvert / s$, two-sided at $\alpha = 0.05$, from 3 shots. With $t$ the upper $\alpha/(2n)$ quantile of Student t with $n - 2$ degrees of freedom, the shot may be an outlier when
@@ -222,7 +226,7 @@ $$
 
 Code: `packages/statistics/src/velocity-outliers.ts`, `grubbsTest`.
 
-The critical value is 1.154, 1.715, 2.290 and 2.708 for 3, 5, 10 and 20 shots. A string of one velocity gets no advice.
+The critical value is 1.154, 1.715, 2.290 and 2.708 for 3, 5, 10 and 20 shots. A string of one velocity gets no advice. With 3 shots the largest possible $G$ is $2/\sqrt 3 = 1.1547$, just above the critical value, so two equal readings and a third flag the third.
 
 For each shot, `standardDeviationInfluence` gives the standard deviation $s_{(i)}$ of the other $n - 1$ shots, from 3 shots, lowest first. Since $(n-2)s_{(i)}^2 = (n-1)s^2 - \frac{n}{n-1}(v_i - \bar v)^2$, the first shot is the one farthest from the mean, the one Grubbs' test checks.
 
@@ -241,10 +245,6 @@ $$
 Code: `packages/statistics/src/bullet-energy.ts`, `kineticEnergy`, `ipscPowerFactor`, `minimumImpulse`.
 
 $m_\mathrm{gr}$ is the mass in grains (1 gr = 64.79891 mg), $v_\mathrm{ft/s}$ the velocity in ft/s (1 ft = 0.3048 m), $m_\mathrm{g}$ the mass in g. The workbench shows both power factors for the simulated muzzle velocity.
-
-The session summary shows the 95 % interval and $n$ with each statistic. It compares two strings by their intervals: where they overlap, it states that the difference is smaller than the uncertainty. Two strings are ranked by the smaller SD only when the intervals are apart and each has at least 10 shots; with fewer shots, or without an interval, it states that there are too few shots to compare. At $n = 10$ and 95 % the interval runs from 0.69 to 1.83 times $s$, so two strings of 10 shots separate only when their standard deviations differ by a factor of about 2.7.
-
-Code: `apps/web/src/lib/string-comparison.ts`, `compareSd`. `apps/web/src/components/string-comparison.tsx`, `StringComparison`.
 
 ### Bisection
 

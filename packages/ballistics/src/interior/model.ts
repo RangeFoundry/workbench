@@ -1,6 +1,6 @@
 /** M3 interior model with Noble-Abel gas, `apps/docs/docs/models/interior-m3.md`; SI in and out, temperatures in K. */
 
-import { bisect, InputError, nth } from '@rangefoundry/statistics'
+import { bisect, InputError, kineticEnergy, nth } from '@rangefoundry/statistics'
 
 import { icao } from '../exterior/atmosphere.ts'
 import {
@@ -1063,7 +1063,7 @@ export function interior(
       a.time +
       ((threshold - a.breechPressure) * (b.time - a.time)) / (b.breechPressure - a.breechPressure)
   }
-  const muzzleEnergy = 0.5 * load.bullet.mass * last.velocity ** 2
+  const muzzleEnergy = kineticEnergy(load.bullet.mass, last.velocity)
   return {
     valid: true,
     points,

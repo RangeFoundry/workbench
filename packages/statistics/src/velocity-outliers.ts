@@ -40,7 +40,8 @@ function grubbsCritical(n: number): number {
 export function grubbsTest(velocities: readonly number[]): GrubbsAdvice | undefined {
   const s = velocityStatistics(velocities)
   const sd = s?.standardDeviation
-  if (!s || s.count < minimumShots || !sd) return undefined
+  // the extreme spread, not the deviation, is exactly 0 for one velocity: a rounded mean leaves noise in the deviation
+  if (!s || s.count < minimumShots || !sd || s.extremeSpread === 0) return undefined
   let index = 0
   velocities.forEach((v, i) => {
     if (Math.abs(v - s.mean) > Math.abs(nth(velocities, index) - s.mean)) index = i
@@ -50,10 +51,10 @@ export function grubbsTest(velocities: readonly number[]): GrubbsAdvice | undefi
   return { index, statistic, critical, outlier: statistic > critical }
 }
 
-/** Of the finite velocities of one string, each shot with the standard deviation of the others, lowest first, so the first shot raises the standard deviation most; empty below 3 shots. */
+/** Of the finite velocities of one string, each shot with the standard deviation of the others, lowest first, so the first shot raises the standard deviation most; empty below 3 shots or for a string of one velocity. */
 export function standardDeviationInfluence(velocities: readonly number[]): ShotInfluence[] {
   const all = velocityStatistics(velocities)
-  if (!all || all.count < minimumShots) return []
+  if (!all || all.count < minimumShots || all.extremeSpread === 0) return []
   const sdWithout = (index: number) => {
     const sd = velocityStatistics(velocities.filter((_, j) => j !== index))?.standardDeviation
     if (sd === undefined) throw new RangeError('the other shots of 3 or more have a deviation')
