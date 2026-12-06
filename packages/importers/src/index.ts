@@ -1,6 +1,7 @@
 import type { Workbook } from './cells.ts'
 import { refuse } from './diagnostics.ts'
 import { type DelimitedOptions, parseDelimited } from './generic.ts'
+import { isLabRadar, parseLabRadar } from './labradar.ts'
 import { isRangeFoundryJson, parseRangeFoundryJson } from './rangefoundry-json.ts'
 import type { ChronoImport, ChronoParserOptions } from './result.ts'
 import {
@@ -119,6 +120,7 @@ const formats: readonly [
   TextChronoFormat & { id: 'rangefoundry-json' },
   TextChronoFormat & { id: 'shotview-csv' },
   WorkbookChronoFormat & { id: 'shotview-xlsx' },
+  TextChronoFormat & { id: 'labradar-csv' },
   TextChronoFormat & { id: 'rangefoundry-csv' },
   TextChronoFormat & { id: 'delimited' },
 ] = [
@@ -151,6 +153,16 @@ const formats: readonly [
     /** Reads a ShotView workbook into one string per worksheet; `date` (`YYYY-MM-DD`) keeps one day. */
     parse: (book: Workbook, options: ParseChronoOptions) =>
       parseShotViewWorkbook(book, { ...withoutFormatOptions(options), date: options.date }),
+  },
+  {
+    id: 'labradar-csv',
+    name: 'LabRadar CSV',
+    reads: 'text',
+    /** True when a row names the velocity column `V0` or `V0.00m`. */
+    detect: isLabRadar,
+    /** Reads a LabRadar export (classic Report.csv or LX) into one string; velocity unit from the `Units velocity` row. */
+    parse: (text: string, options: ParseChronoOptions) =>
+      parseLabRadar(text, withoutFormatOptions(options)),
   },
   {
     id: 'rangefoundry-csv',
@@ -192,6 +204,7 @@ export type ChronoFormatId =
   | 'rangefoundry-json'
   | 'shotview-csv'
   | 'shotview-xlsx'
+  | 'labradar-csv'
   | 'rangefoundry-csv'
   | 'delimited'
 
