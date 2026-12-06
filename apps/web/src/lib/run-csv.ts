@@ -1,3 +1,4 @@
+import { kineticEnergy } from '@rangefoundry/statistics'
 import { canonicalNumberText, formatNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
 import type { InteriorResponse } from './api-types.ts'
@@ -42,7 +43,7 @@ export function curvesCsv(
       plain(lengthText('travel', system, p.travel)),
       plain(formatQuantity('pressure', system, p.breechPressure)),
       plain(formatQuantity('velocity', system, p.velocity)),
-      plain(formatQuantity('energy', system, 0.5 * mass * p.velocity ** 2)),
+      plain(formatQuantity('energy', system, kineticEnergy(mass, p.velocity))),
       plain(formatNumber(p.burntFraction * 100, 1)),
     ]),
   ])

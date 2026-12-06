@@ -1,6 +1,6 @@
 # @rangefoundry/statistics
 
-The statistics the ballistics models share: chi-square, F and Student t distributions, velocity statistics with the interval of the standard deviation, least squares on log parameters with the identifiability of each, the Huber loss, bisection, and a seeded random generator. An input it refuses throws `InputError` with a typed issue `{ code, params }` (`StatisticsIssue`) and no text, so the caller words it in its language. No runtime dependencies.
+The statistics the ballistics models share: chi-square, F and Student t distributions, velocity statistics with the intervals of the mean and the standard deviation, Grubbs' test and the standard deviation without each shot as outlier advice, bullet energy and power factors, least squares on log parameters with the identifiability of each, the Huber loss, bisection, and a seeded random generator. An input it refuses throws `InputError` with a typed issue `{ code, params }` (`StatisticsIssue`) and no text, so the caller words it in its language. No runtime dependencies.
 
 With Node 26 or later:
 
