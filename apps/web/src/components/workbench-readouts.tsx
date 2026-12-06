@@ -39,6 +39,7 @@ import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
+import { keyDelta, keyQuantities, useRunBefore } from './run-delta.ts'
 import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
@@ -396,6 +397,35 @@ function PeakLimits({
 }
 
 /** Peak pressure with its share of the limit and the limits table one click away, muzzle velocity and energy, then the others. */
+/** The key readouts' changes since the same step of the previous run, on a line kept for them so nothing below moves. */
+function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
+  const { t } = useTranslation()
+  const before = useRunBefore(ok)
+  const changes = keyQuantities.flatMap((q) => keyDelta(q, ok, before, system) ?? [])
+  const text =
+    before &&
+    changes.length > 0 &&
+    (before.load.charge === ok.load.charge
+      ? t('{changes} since the previous run', { changes: changes.join(', ') })
+      : t('{changes} since charge {from} → {to}', {
+          changes: changes.join(', '),
+          from: formatQuantity('charge', system, before.load.charge),
+          to: withUnit('charge', system, ok.load.charge),
+        }))
+  return (
+    <div className="readout-change">
+      {text && (
+        <>
+          <dt className="visually-hidden">{t('Changes')}</dt>
+          <dd key={ok.id} className="readout-delta" title={text}>
+            {text}
+          </dd>
+        </>
+      )}
+    </div>
+  )
+}
+
 export function Readouts({
   ok,
   system,
@@ -496,6 +526,7 @@ export function Readouts({
             {big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}
           </dd>
         </div>
+        {!printed && <RunChange ok={ok} system={system} />}
       </dl>
       <dl className="readouts readout-list" data-stale={stale || undefined}>
         <div>

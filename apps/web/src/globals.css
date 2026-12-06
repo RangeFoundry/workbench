@@ -57,6 +57,19 @@
   --mantine-color-disabled-color: var(--muted);
 }
 
+/* motion, only where it shows a change; none with reduced motion */
+:root {
+  --motion-change: 200ms;
+  --motion-fade: 1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-change: 0ms;
+    --motion-fade: 0ms;
+  }
+}
+
 /* width queries: range syntax on Mantine's scale (lib/theme.ts) plus 2xs 22.5em (inclusive, for 360 px phones) and 2xl 108em */
 
 /* dark on screen only, so print keeps the light values above; the head script resolves the system setting */
@@ -6963,6 +6976,47 @@ main .library-head.page-panel-head > .page-panel-title {
   display: block;
   height: 100%;
   background: var(--series-2-text);
+  transition: width var(--motion-change) ease-out;
+}
+
+/* a key readout's change since the previous run, its tint fading once */
+.readout-delta {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* the line of the key readouts' changes, kept while a result shows so a second run moves nothing */
+.readouts.readout-keys > .readout-change,
+.workbench .readouts.readout-keys > div.readout-change {
+  display: block;
+  grid-column: 1 / -1;
+  min-height: 1.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.readouts.readout-keys dd.readout-delta,
+.workbench .readouts.readout-keys dd.readout-delta {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.25rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .readout-delta {
+    animation: readout-tint var(--motion-fade) ease-out;
+  }
+}
+
+@keyframes readout-tint {
+  from {
+    background: var(--info-fill);
+  }
 }
 
 .readout-unit {

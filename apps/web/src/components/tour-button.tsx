@@ -46,6 +46,7 @@ export function TourButton({ page }: { page: TourPage }) {
         popover: { title: t(s.title), description: t(s.text) },
       })),
       popoverClass: 'tour-popover',
+      animate: !matchMedia('(prefers-reduced-motion: reduce)').matches,
       showProgress: true,
       progressText: t('Step {current} of {total}', {
         current: '{{current}}',

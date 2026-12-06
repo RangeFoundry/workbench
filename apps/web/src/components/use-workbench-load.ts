@@ -1,7 +1,7 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { useForm } from '@mantine/form'
-import { useMediaQuery } from '@mantine/hooks'
+import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import {
   boreArea,
   bulletFits,
@@ -1699,6 +1699,12 @@ function bulletNoteOf(
 }
 
 /** The load workbench's state and actions: inputs, records, seating, ladder, run and result. */
+/** True once a run has taken 150 ms: a shorter run shows no loader. */
+function useLateRun(pending: boolean) {
+  const [late] = useDebouncedValue(pending, 150)
+  return pending && late
+}
+
 export function useWorkbenchState() {
   const { choice, system } = useUnits()
   const { t } = useTranslation()
@@ -3986,6 +3992,7 @@ export function useWorkbenchState() {
     linkedPowder,
   })
 
+  const shownPending = useLateRun(pending)
   return {
     powderTab,
     refusals,
@@ -4110,7 +4117,7 @@ export function useWorkbenchState() {
     ownCaseId: chosenOwnCase,
     chooseOwnCase,
     storeLoad,
-    pending,
+    pending: shownPending,
     powder: chosenPowder,
     powderDesign,
     powderDesigns: powderDesignList,

@@ -1,15 +1,6 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  Anchor,
-  Button,
-  Loader,
-  NumberInput,
-  Paper,
-  SegmentedControl,
-  Switch,
-  Text,
-} from '@mantine/core'
+import { Anchor, Button, NumberInput, Paper, SegmentedControl, Switch, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
 import { type Bullet, toSi } from '@rangefoundry/schema'
@@ -805,7 +796,7 @@ function useChosen(): Record<InputPanel, boolean> {
 
 /** The defaults line, then the input cards Cartridge, Bullet, Gun, Powder and charge, each with its picker in its head, the figure, and the Run bar. */
 export function InputCards() {
-  const { inputs, nextPanel, todo, pending } = useLoad()
+  const { inputs, nextPanel, todo } = useLoad()
   // the server and the first render lay out a tall window; a low one swaps the figure once mounted
   const { t } = useTranslation()
   const short = useMediaQuery(shortFrame, false) ?? false
@@ -878,7 +869,6 @@ export function InputCards() {
       <div className="run-bar">
         <RunButton />
         <span className="run-hint">{t('or {shortcut}', { shortcut: shortcutLabel('run') })}</span>
-        {pending && <Loader size="xs" aria-hidden="true" />}
       </div>
     </form>
   )
