@@ -100,6 +100,7 @@ import type { InputPanel } from '../lib/workbench.ts'
 import { type DefaultKey, defaultSource } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/workbench-inputs.json' with { type: 'json' }
 import { BaseFormField } from './bullet-base.tsx'
+import { offerUndo } from './confirm.tsx'
 import { Noted } from './field-table.tsx'
 import { LotField } from './load-notes.tsx'
 import { NavIcon } from './nav-icons.tsx'
@@ -638,6 +639,8 @@ const defaultOrder = [
   'boreArea',
   'ignitionPressure',
 ]
+/** The defaults in rows a card always shows, so the defaults line leaves them out. */
+const shownDefaultKeys = new Set([...Object.values(panelFields).flat(), 'barrel', 'startPressure'])
 /** A default the order does not list goes last. */
 const defaultRank = (key: string) => defaultOrder.indexOf(key) + 1 || defaultOrder.length + 1
 
@@ -660,6 +663,8 @@ function DefaultsLine() {
       const value = barrel === undefined ? undefined : printedValue('barrelLength', system, barrel)
       return value === undefined ? [] : [{ ...l, key: 'barrel', label: t('Barrel length'), value }]
     })
+    // a default in a shown row says so there: the line names those under More
+    .filter((l) => !shownDefaultKeys.has(l.key))
     .sort((a, b) => defaultRank(a.key) - defaultRank(b.key))
   const [first] = lines
   const box = useRef<HTMLParagraphElement>(null)
@@ -745,7 +750,6 @@ function DefaultsLine() {
         <button type="button" onClick={() => openSettings('workbench')}>
           {t('Settings')}
         </button>
-        <ResetButton />
       </p>
     </>
   )
@@ -807,6 +811,9 @@ export function InputCards() {
     <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
       <Paper withBorder className="load-defaults panel-fields">
         <DefaultsLine />
+        <p className="load-reset wide">
+          <ResetButton />
+        </p>
       </Paper>
       {/* fixed cards: icon and title in the heading, then the card's record picker */}
       <div className="panels">
@@ -829,6 +836,7 @@ export function InputCards() {
                   </h2>
                   {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
                   {pickers[p]}
+                  <ResetButton panel={p} />
                 </div>
                 <CardBody panel={p} />
               </Paper>
@@ -1238,6 +1246,7 @@ function LoadField({ name: key }: { name: string }) {
     firearm,
     outcome,
     refusals,
+    untyped,
   } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -1330,6 +1339,7 @@ function LoadField({ name: key }: { name: string }) {
       }
       flag={flag}
       hint={hint}
+      defaulted={untyped.some((u) => u.key === key) || undefined}
       action={
         seatingAction(key, spec, seated, previewed, fields, resetKeys, t, i18n) ??
         changeAction(spec, changes[key], resetKeys, t, i18n, toDefault)
@@ -1649,7 +1659,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
           {fieldsOf(cartridgeMoreFields)}
           <KeepingFields />
           <MoreRows panel={panel} />
-          <ResetButton panel={panel} />
         </MoreSection>
       </div>
     )
@@ -1663,7 +1672,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
         <BulletValueFields />
         <MoreSection panel={panel}>
           <MoreRows panel={panel} />
-          <ResetButton panel={panel} />
         </MoreSection>
       </div>
     )
@@ -1691,7 +1699,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
           <LadderKindChoice />
           {fieldsOf(powderMoreFields)}
           {fieldsOf(modelFields.filter((k) => k !== 'startPressure'))}
-          <ResetButton panel={panel} />
         </MoreSection>
       </div>
     )
@@ -1724,7 +1731,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
             setGunWeight(value)
           }}
         />
-        <ResetButton panel={panel} />
       </MoreSection>
     </div>
   )
@@ -2082,9 +2088,10 @@ const cardDefaultKeys: Partial<Record<InputPanel, readonly string[]>> = {
   firearm: ['travel', 'barrel'],
 }
 
-/** Gives the changed values of one card, or of all four, their record's, default or seated values again. */
+/** Gives the changed values of one card, or of all four, their record's, default or seated values again; all four can be taken back. */
 function ResetButton({ panel }: { panel?: InputPanel }) {
-  const { changes, resetKeys, baseChanged, offSeating, seated } = useLoad()
+  const load = useLoad()
+  const { changes, resetKeys, baseChanged, offSeating, seated } = load
   const { t } = useTranslation()
   const panels = panel ? [panel] : (Object.keys(cardKeys) as InputPanel[])
   const changed = (k: string) =>
@@ -2095,15 +2102,35 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
     ...[...cardKeys[p], ...(cardDefaultKeys[p] ?? [])].filter(changed),
     ...(p === 'bullet' && baseChanged ? [baseTypeKey] : []),
   ])
+  const count = keys.length
+  // a card with nothing changed keeps its head for the title and picker
+  if (panel && count === 0) return null
+  const resetAll = () => {
+    // the load as it was, opened again by Undo as a tab switch does
+    const before = {
+      data: load.fileData,
+      custom: load.customName,
+      outcome: load.outcome,
+      changed: load.changed,
+    }
+    resetKeys(keys)
+    offerUndo(
+      (t) => t('Reset {count} changes.', { count }),
+      () => {
+        load.onOpenFile(before.data, before.custom)
+        load.restoreResult(before.outcome, before.changed)
+      },
+    )
+  }
   return (
     <Button
-      className={panel && 'wide'}
-      size={panel ? controlSize.row.button : 'compact-xs'}
+      className={panel ? 'card-reset' : undefined}
+      size="compact-xs"
       variant="default"
-      disabled={keys.length === 0}
-      onClick={() => resetKeys(keys)}
+      disabled={count === 0}
+      onClick={panel ? () => resetKeys(keys) : resetAll}
     >
-      {panel ? t('Reset card') : t('Reset all')}
+      {panel ? t('Reset card ({count})', { count }) : t('Reset all changes ({count})', { count })}
     </Button>
   )
 }

@@ -1558,6 +1558,9 @@ function BarrelField({ m }: { m: Model }) {
       // shown once left, so "0." on the way to "0.5" is no error; Run refuses it regardless
       error={left ? (s) => fieldError(barrelLengthSpec, barrel, s, i18n) : undefined}
       muted={!barrelTyped && barrel.si !== undefined}
+      defaulted={
+        (!barrelTyped && barrel.si !== undefined && !barrelDefault?.fromFirearm) || undefined
+      }
       mark={
         !barrelTyped && barrelDefault
           ? t('Default: {source}.', { source: barrelDefault.source })

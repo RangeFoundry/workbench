@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openMore, openSavedLoad } from './workbench.ts'
@@ -44,6 +44,12 @@ test('a value changed over its record is marked and one click gives the record v
   await expect(vivacity).toHaveValue(filled)
 })
 
+/** The Bullet card's counted reset, in its head while a value is changed. */
+const cardReset = (page: Page) =>
+  loadForm(page)
+    .locator('section[data-panel="bullet"] > .panel-head')
+    .getByRole('button', { name: /^Reset card/ })
+
 test('Reset card gives a card all its record values back', async ({ page }) => {
   await page.goto('./workbench')
   await openSavedLoad(page)
@@ -54,20 +60,13 @@ test('Reset card gives a card all its record values back', async ({ page }) => {
   ]
   const before = [await diameter.inputValue(), await length.inputValue()]
   await openMore(page, 'bullet')
-  await expect(
-    page.locator('.more-fields[data-panel="bullet"]').getByRole('button', { name: 'Reset card' }),
-  ).toBeDisabled()
+  await expect(cardReset(page)).toHaveCount(0)
   await diameter.fill('7.84')
   await length.fill('31.00')
-  await page
-    .locator('.more-fields[data-panel="bullet"]')
-    .getByRole('button', { name: 'Reset card' })
-    .click()
+  await cardReset(page).click()
   await expect(diameter).toHaveValue(before[0] ?? '')
   await expect(length).toHaveValue(before[1] ?? '')
-  await expect(
-    page.locator('.more-fields[data-panel="bullet"]').getByRole('button', { name: 'Reset card' }),
-  ).toBeDisabled()
+  await expect(cardReset(page)).toHaveCount(0)
 })
 
 test('a typed bore diameter leaves the record bore area, which describes the record diameter, and a reset brings it back', async ({
@@ -185,10 +184,7 @@ test('the base form and its dimensions are typed over the record, change the vol
   await expect(cavity).toBeVisible()
   await cavity.fill('3.00')
   await expect(volume).not.toHaveValue(seated)
-  await page
-    .locator('.more-fields[data-panel="bullet"]')
-    .getByRole('button', { name: 'Reset card' })
-    .click()
+  await cardReset(page).click()
   await expect(base).toHaveValue('boat-tail')
   expect(await settled()).toBe(seated)
 })

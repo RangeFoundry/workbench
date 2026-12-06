@@ -399,6 +399,7 @@ export function NumberField({
   unit = 'switch',
   beside,
   disabled,
+  defaulted,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -432,6 +433,8 @@ export function NumberField({
   beside?: ReactNode
   /** Shown but not used now, as the step size of a ladder of one step. */
   disabled?: boolean | undefined
+  /** The value is a default nobody typed: the input carries `data-defaulted`. */
+  defaulted?: true | undefined
 }) {
   const value = given ?? noValue
   // the language shown: the field writes its decimal mark and reads text in it
@@ -490,6 +493,7 @@ export function NumberField({
     max: spec.max,
     // a note of the result finds the input it concerns by this
     'data-field': spec.key,
+    'data-defaulted': defaulted,
     ...startProps(hint),
     ...endProps({
       marker,

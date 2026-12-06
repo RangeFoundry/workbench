@@ -84,12 +84,11 @@ test('a load saved before the current rule with its default start pressure opens
   await expect(loadForm(page).getByRole('textbox', { name: /^Start pressure/ })).toHaveValue('500')
   await expect(page.getByRole('status').filter({ hasText: /308\s*bar.+500\s*bar/ })).toBeVisible()
   await page.getByRole('button', { name: 'Run simulation' }).click()
-  await expect(loadForm(page).locator('.defaults-line [data-default="startPressure"]')).toHaveCount(
-    1,
-    {
-      timeout: 15_000,
-    },
-  )
+  await expect(
+    loadForm(page).locator('input[data-field="startPressure"][data-defaulted]'),
+  ).toHaveCount(1, {
+    timeout: 15_000,
+  })
 })
 
 test('a start pressure typed at the earlier default and saved with the mark list stays as typed', async ({

@@ -4745,10 +4745,16 @@ main .library-head.page-panel-head > .page-panel-title {
   inset-block-start: 1.5rem;
 }
 
-/* Reset all ends the row under the line's buttons: a third button in the line would take a name's room */
-.workbench .load-defaults > .defaults-settings > .mantine-Button-root {
-  height: 1.5rem;
-  margin-inline-start: auto;
+/* Reset all changes on a row of its own, so it reads as no Settings reset */
+.workbench .load-defaults > .load-reset {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+/* a card's counted reset ends its head, beside the picker */
+.workbench .panel-head > .card-reset {
+  flex: none;
 }
 
 /* a desktop window lower than 45em gives the line one row, the buttons side by side, so a card's open More fits under it */
