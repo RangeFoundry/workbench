@@ -504,9 +504,9 @@ export type PowderConfidenceReason =
 
 /** Thresholds of the label and of the reasons. */
 export interface PowderConfidenceRules {
-  /** Largest `tight` value of the larger of the range's relative half-width and the model error. */
+  /** Largest value of the larger of the range's relative half-width and the model error that still reads `tight`. */
   readonly tight: number
-  /** Largest `moderate` value of the larger of the range's relative half-width and the model error. */
+  /** Largest value of the larger of the range's relative half-width and the model error that still reads `moderate`. */
   readonly moderate: number
   /** `narrow-ladder` below this ratio of the largest to the smallest ladder charge. */
   readonly narrowRatio: number
