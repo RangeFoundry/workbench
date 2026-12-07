@@ -21,9 +21,10 @@ import {
   photoFieldConfidence,
   simulationPressureConfidence,
 } from '../src/lib/confidence.ts'
+import { disciplineGroups } from '../src/lib/disciplines.ts'
 import { powderOf } from '../src/lib/powder-designs.ts'
-import { bulletDataGroups } from '../src/lib/record-fields.ts'
-import { targetFaceGroups } from '../src/lib/target-faces.ts'
+import { buildRows, bulletDataGroups } from '../src/lib/record-fields.ts'
+import { targetFaceGroups, targetFaceStrip } from '../src/lib/target-faces.ts'
 import { presetUnits } from '../src/lib/units.ts'
 import { targetBullet } from './fixtures/bullets.ts'
 
@@ -290,5 +291,100 @@ describe('simulation peak-pressure confidence', () => {
     expect(warningsText(lowOk, english.t, i18n)).not.toBe('')
     const lowHtml = render(<Readouts ok={lowOk} system={units} stale={false} />)
     expect(lowHtml).toContain('data-confidence="low"')
+  })
+
+  it('derives case capacity from brass provenance and drops bulletSeating on user-edited cartridge or missing bullet length provenance', () => {
+    const step = {
+      charge: 2.8e-3,
+      propellantTemperature: 294.15,
+      warningCodes: [] as string[],
+      solidFill: false,
+    }
+    const brassNoProv = soundInputs()
+    brassNoProv.capacity = { volumeMeasured: false, waterFrom: 'case' }
+    expect(
+      simulationPressureConfidence(brassNoProv, step, i18n).lowDrivers.map((d) => d.key),
+    ).toEqual(['capacity'])
+
+    const brassThirdParty = soundInputs()
+    brassThirdParty.capacity = {
+      volumeMeasured: false,
+      waterFrom: 'case',
+      waterProvenance: {
+        kind: 'published',
+        sources: [{ title: 'Magazine', origin: 'third-party', fields: ['waterCapacity'] }],
+      },
+    }
+    const brassSim = simulationPressureConfidence(brassThirdParty, step, i18n)
+    expect(brassSim.drivers.find((d) => d.key === 'capacity')?.confidence).toBe('medium')
+
+    const editedCart = soundInputs()
+    editedCart.bulletSeating.cartridgeUserEdited = true
+    expect(
+      simulationPressureConfidence(editedCart, step, i18n).lowDrivers.map((d) => d.key),
+    ).toEqual(['bulletSeating'])
+
+    const noLengthProv = soundInputs()
+    noLengthProv.bulletSeating.bulletProvenance = {
+      kind: 'published',
+      sources: [{ title: 'Maker', origin: 'manufacturer', fields: ['diameter'] }],
+    }
+    expect(
+      simulationPressureConfidence(noLengthProv, step, i18n).lowDrivers.map((d) => d.key),
+    ).toEqual(['bulletSeating'])
+  })
+
+  it('attaches confidence to subpath-cited construction, target-face distance, and discipline rule rows', () => {
+    const leadRows = buildRows(
+      { raw: 'FMJ lead core', core: { material: 'lead' } },
+      {
+        kind: 'published',
+        sources: [
+          { title: 'Maker', origin: 'manufacturer', fields: ['construction.raw'] },
+          {
+            title: 'Mapping',
+            kind: 'derived',
+            fields: ['construction.core.material'],
+            derivedFrom: ['construction.raw'],
+          },
+        ],
+      },
+    )
+    expect(leadRows.at(-1)?.confidence?.confidence).toBe('medium')
+
+    const face = {
+      id: 'f1',
+      name: 'Face',
+      organization: 'ISSF',
+      rings: [{ score: 10, diameter: { value: 50 } }],
+      blackDiameter: { value: 100 },
+      events: [{ id: 'e1', name: '25 m', distance: 25 }],
+      provenance: {
+        kind: 'published' as const,
+        sources: [
+          { title: 'Rule book', origin: 'standard' as const, fields: ['rings', 'blackDiameter'] },
+          { title: 'Rule book', origin: 'standard' as const, fields: ['events.distance'] },
+        ],
+      },
+    } as unknown as Parameters<typeof targetFaceStrip>[0]
+    const distanceCard = targetFaceStrip(face, i18n).find((s) => s.icon === 'distance')
+    expect(distanceCard?.row.confidence?.confidence).toBe('high')
+
+    const discGroups = disciplineGroups(
+      {
+        section: '2.1',
+        page: '12',
+        rules: { firearm: 'short-gun' },
+        provenance: {
+          kind: 'published',
+          sources: [
+            { title: 'Rules', origin: 'standard', fields: ['section', 'page', 'rules.firearm'] },
+          ],
+        },
+      },
+      [],
+      i18n,
+    )
+    expect(discGroups[1]?.rows[0]?.confidence?.confidence).toBe('high')
   })
 })

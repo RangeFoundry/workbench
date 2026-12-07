@@ -1,7 +1,6 @@
 import {
   fieldConfidence,
   type Provenance,
-  sourceConfidence,
   validateProvenanceConfidence,
 } from '@rangefoundry/schema'
 import { isObject } from './json-object.ts'
@@ -43,7 +42,7 @@ const missing = Symbol('missing')
 function valueAt(record: unknown, path: string): unknown {
   let node: unknown = record
   for (const key of path.split('.')) {
-    if (!isObject(node) || !(key in node)) return missing
+    if (!isObject(node) || !Object.hasOwn(node, key) || node[key] === undefined) return missing
     node = node[key]
   }
   return node
@@ -170,7 +169,10 @@ function checkRecordConfidence(dir: string, record: Sourced, errors: string[]) {
 function checkPublishedFileConfidence({ folder, file }: LocatedPublishedLoads, errors: string[]) {
   const where = `loads/${folder}/${file.id}.json`
   const { provenance } = file
-  if (!provenance) return
+  if (!provenance) {
+    if (file.loads.length > 0) errors.push(`${where}: missing provenance`)
+    return
+  }
   const issues = validateProvenanceConfidence(provenance)
   for (const issue of issues) {
     errors.push(`${where}: provenance.${issue.path.join('.')}: ${issue.message}`)
@@ -178,7 +180,7 @@ function checkPublishedFileConfidence({ folder, file }: LocatedPublishedLoads, e
   if (issues.length > 0) return
   for (const load of file.loads) {
     const source = provenance.sources[load.source ?? 0]
-    if (!source || !sourceConfidence(source, provenance.kind)) {
+    if (!source) {
       errors.push(`${where}: load ${load.id}: no derivable confidence class`)
     }
   }

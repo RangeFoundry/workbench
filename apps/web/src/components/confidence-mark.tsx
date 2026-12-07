@@ -27,23 +27,23 @@ function Mark({
   printed?: boolean
 }) {
   const id = useId()
-  const classes = [
-    'confidence-mark',
-    `confidence-mark-${level}`,
-    compact ? 'confidence-mark-compact' : '',
-    printed ? 'confidence-mark-printed' : '',
+  const pillClasses = [
+    'confidence-pill',
+    `confidence-pill-${level}`,
+    compact ? 'confidence-pill-compact' : '',
+    printed ? 'confidence-pill-printed' : '',
   ]
     .filter(Boolean)
     .join(' ')
   const body = (
-    <>
+    <span className={pillClasses}>
       {level === 'low' && <TriangleExclamationPoint size={12} aria-hidden="true" />}
       <span>{label}</span>
-    </>
+    </span>
   )
   if (printed) {
     return (
-      <span className={classes} data-confidence={level}>
+      <span className="confidence-mark confidence-mark-printed" data-confidence={level}>
         {body}
       </span>
     )
@@ -51,12 +51,17 @@ function Mark({
   return (
     <span className="confidence-wrap">
       <Tooltip
-        label={lines.map((line) => <div key={line}>{line}</div>)}
+        label={[...new Set(lines)].map((line) => <div key={line}>{line}</div>)}
         events={tipEvents}
         multiline
         maw={320}
       >
-        <button type="button" className={classes} aria-describedby={id} data-confidence={level}>
+        <button
+          type="button"
+          className="confidence-mark"
+          aria-describedby={id}
+          data-confidence={level}
+        >
           {body}
         </button>
       </Tooltip>

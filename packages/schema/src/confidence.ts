@@ -199,7 +199,7 @@ function resolvedDerivedInputs(
 ): ConfidenceClass[] | undefined {
   if (!resolveInput) return undefined
   const inputs: ConfidenceClass[] = []
-  for (const path of derivedFrom) {
+  for (const path of new Set(derivedFrom)) {
     const resolved = resolveInput(path)
     if (!resolved) return undefined
     inputs.push(resolved)
@@ -234,11 +234,12 @@ export function sourceBaseConfidence(
   resolveInput?: (fieldPath: string) => ConfidenceClass | undefined,
 ): ConfidenceClass | undefined {
   const kind = source.kind ?? recordKind
-  if (kind === 'published') return publishedConfidence(source.origin)
-  if (kind === 'measured') return measuredConfidence(source.origin, source.method)
   if (kind === 'derived' || kind === 'computed') {
     return derivedSourceConfidence(source, resolveInput)
   }
+  if (source.derivedFrom) return undefined
+  if (kind === 'published') return publishedConfidence(source.origin)
+  if (kind === 'measured') return measuredConfidence(source.origin, source.method)
   return fittedConfidence(source.origin, source.method)
 }
 
@@ -306,22 +307,43 @@ function matchingSources<S extends ConfidenceSourceLike>(
   return catchAll
 }
 
+type SourceOutcome = { derived?: SourceConfidenceResult; cycle?: boolean }
+type FieldOutcome<S extends ConfidenceSourceLike> = {
+  result?: FieldConfidence<S>
+  cycle?: boolean
+}
+type ResolveMemo<S extends ConfidenceSourceLike> = {
+  sources: Map<number, SourceOutcome>
+  fields: Map<string, FieldOutcome<S>>
+}
+
+const createMemo = <S extends ConfidenceSourceLike>(): ResolveMemo<S> => ({
+  sources: new Map(),
+  fields: new Map(),
+})
+
 function resolveMatchedSource<S extends ConfidenceSourceLike>(
   provenance: { kind: ProvenanceKind; sources: readonly S[] },
   match: { source: S; index: number },
   visitingSources: ReadonlySet<number>,
-): { derived?: SourceConfidenceResult; cycle?: boolean } {
+  memo: ResolveMemo<S>,
+): SourceOutcome {
+  const cached = memo.sources.get(match.index)
+  if (cached) return cached
   if (visitingSources.has(match.index)) return { cycle: true }
   const nextVisiting = new Set(visitingSources)
   nextVisiting.add(match.index)
   let cycleHit = false
   const derived = sourceConfidence(match.source, provenance.kind, (dep) => {
-    const sub = deriveField(provenance, dep, nextVisiting)
+    const sub = deriveField(provenance, dep, nextVisiting, memo)
     if (sub.cycle) cycleHit = true
     return sub.result?.confidence
   })
-  if (cycleHit) return { cycle: true }
-  return derived ? { derived } : {}
+  let outcome: SourceOutcome = {}
+  if (cycleHit) outcome = { cycle: true }
+  else if (derived) outcome = { derived }
+  memo.sources.set(match.index, outcome)
+  return outcome
 }
 
 function appendUnique(list: string[], items: readonly (string | undefined)[]) {
@@ -335,15 +357,32 @@ function deriveField<S extends ConfidenceSourceLike>(
   provenance: { kind: ProvenanceKind; sources: readonly S[] },
   fieldPath: string,
   visitingSources: ReadonlySet<number>,
-): { result?: FieldConfidence<S>; cycle?: boolean } {
+  memo: ResolveMemo<S>,
+): FieldOutcome<S> {
+  const cached = memo.fields.get(fieldPath)
+  if (cached) return cached
   const matched = matchingSources(provenance.sources, fieldPath)
-  if (matched.length === 0) return {}
+  if (matched.length === 0) {
+    memo.fields.set(fieldPath, {})
+    return {}
+  }
+  const outcome = combineMatchedSources(provenance, matched, visitingSources, memo)
+  memo.fields.set(fieldPath, outcome)
+  return outcome
+}
+
+function combineMatchedSources<S extends ConfidenceSourceLike>(
+  provenance: { kind: ProvenanceKind; sources: readonly S[] },
+  matched: { source: S; index: number }[],
+  visitingSources: ReadonlySet<number>,
+  memo: ResolveMemo<S>,
+): FieldOutcome<S> {
   const bases: ConfidenceClass[] = []
   const finals: ConfidenceClass[] = []
   const reasons: string[] = []
   const derivedFrom: string[] = []
   for (const match of matched) {
-    const resolved = resolveMatchedSource(provenance, match, visitingSources)
+    const resolved = resolveMatchedSource(provenance, match, visitingSources, memo)
     if (resolved.cycle) return { cycle: true }
     if (!resolved.derived) return {}
     bases.push(resolved.derived.base)
@@ -375,7 +414,7 @@ export function fieldConfidence<S extends ConfidenceSourceLike>(
   fieldPath: string,
 ): FieldConfidence<S> | undefined {
   if (!provenance) return undefined
-  return deriveField(provenance, fieldPath, new Set()).result
+  return deriveField(provenance, fieldPath, new Set(), createMemo()).result
 }
 
 /**
@@ -388,8 +427,9 @@ export function recordFieldConfidences<S extends ConfidenceSourceLike>(
 ): { fields: Map<string, FieldConfidence<S>>; unresolved: string[] } {
   const fields = new Map<string, FieldConfidence<S>>()
   const unresolved: string[] = []
+  const memo = createMemo<S>()
   for (const path of paths) {
-    const derived = fieldConfidence(provenance, path)
+    const derived = provenance ? deriveField(provenance, path, new Set(), memo).result : undefined
     if (derived) fields.set(path, derived)
     else unresolved.push(path)
   }
@@ -452,32 +492,27 @@ function missingBasisIssue(
   return MISSING_BASIS_BY_KIND[kind](source, index)
 }
 
-function validateSourceConfidence(
-  provenance: ConfidenceProvenanceLike,
-  source: ConfidenceSourceLike,
-  index: number,
-  issues: ProvenanceConfidenceIssue[],
-) {
-  const basisIssue = missingBasisIssue(source, source.kind ?? provenance.kind, index)
-  if (basisIssue) {
-    issues.push(basisIssue)
-    return
-  }
+type ValidationCtx = {
+  provenance: ConfidenceProvenanceLike
+  memo: ResolveMemo<ConfidenceSourceLike>
+  issues: ProvenanceConfidenceIssue[]
+}
+
+function makeDepResolver(ctx: ValidationCtx, index: number, onFail: () => void) {
   const visiting = new Set<number>([index])
-  let depFailed = false
-  const resolveInput = (dep: string): ConfidenceClass | undefined => {
-    const sub = deriveField(provenance, dep, visiting)
+  return (dep: string): ConfidenceClass | undefined => {
+    const sub = deriveField(ctx.provenance, dep, visiting, ctx.memo)
     if (sub.cycle) {
-      depFailed = true
-      issues.push({
+      onFail()
+      ctx.issues.push({
         path: ['sources', index, 'derivedFrom'],
         message: `circular derivedFrom reference at "${dep}"`,
       })
       return undefined
     }
     if (!sub.result) {
-      depFailed = true
-      issues.push({
+      onFail()
+      ctx.issues.push({
         path: ['sources', index, 'derivedFrom'],
         message: `derivedFrom field "${dep}" has no derivable confidence class`,
       })
@@ -485,10 +520,33 @@ function validateSourceConfidence(
     }
     return sub.result.confidence
   }
-  const base = sourceBaseConfidence(source, provenance.kind, resolveInput)
+}
+
+function validateSourceConfidence(ctx: ValidationCtx, source: ConfidenceSourceLike, index: number) {
+  const effectiveKind = source.kind ?? ctx.provenance.kind
+  if (source.derivedFrom && effectiveKind !== 'derived' && effectiveKind !== 'computed') {
+    ctx.issues.push({
+      path: ['sources', index, 'derivedFrom'],
+      message: 'derivedFrom is only valid on derived or computed sources',
+    })
+    return
+  }
+  const basisIssue = missingBasisIssue(source, effectiveKind, index)
+  if (basisIssue) {
+    ctx.issues.push(basisIssue)
+    return
+  }
+  let depFailed = false
+  const base = sourceBaseConfidence(
+    source,
+    ctx.provenance.kind,
+    makeDepResolver(ctx, index, () => {
+      depFailed = true
+    }),
+  )
   if (!base) {
     if (!depFailed) {
-      issues.push({
+      ctx.issues.push({
         path: ['sources', index],
         message: 'confidence class cannot be derived from this source',
       })
@@ -496,7 +554,7 @@ function validateSourceConfidence(
     return
   }
   if (source.lowerConfidence && confidenceRank(source.lowerConfidence.to) > confidenceRank(base)) {
-    issues.push({
+    ctx.issues.push({
       path: ['sources', index, 'lowerConfidence', 'to'],
       message: `cannot raise confidence class from ${base} to ${source.lowerConfidence.to}`,
     })
@@ -510,9 +568,9 @@ function validateSourceConfidence(
 export function validateProvenanceConfidence(
   provenance: ConfidenceProvenanceLike,
 ): ProvenanceConfidenceIssue[] {
-  const issues: ProvenanceConfidenceIssue[] = []
+  const ctx: ValidationCtx = { provenance, memo: createMemo(), issues: [] }
   provenance.sources.forEach((source, index) => {
-    validateSourceConfidence(provenance, source, index, issues)
+    validateSourceConfidence(ctx, source, index)
   })
-  return issues
+  return ctx.issues
 }

@@ -38,10 +38,10 @@ _Avoid_: record id (for user data)
 `kind` of a provenance block or a source: `published`, `measured`, `derived`, `fitted` or `computed`. A source's `kind` overrides the block's for that source's values.
 
 **Source**:
-One entry of `sources`: a cited publication, file or data set with `title`, `publisher`, `edition`, `page`, `url`, `retrieved`, `sha256`, `fields`, `kind`, `license`, `terms`, `origin`, `run` and `note`.
+One entry of `sources`: a cited publication, file or data set with `title`, `publisher`, `edition`, `page`, `url`, `retrieved`, `sha256`, `fields`, `kind`, `license`, `terms`, `origin`, `method`, `derivedFrom`, `lowerConfidence`, `run` and `note`.
 
 **Source record**:
-A record of kind `sources`: a source several records cite (the C.I.P. TDCC, a rule book), stored once. A record cites it as `{ "source": "<id>" }` with its own `page`, `fields`, `kind`, `note` (before the source record's note) and the `url`, `sha256`, `retrieved` of a file of its own. Answers carry the source resolved.
+A record of kind `sources`: a source several records cite (the C.I.P. TDCC, a rule book), stored once. A record cites it as `{ "source": "<id>" }` with its own `page`, `fields`, `kind`, `method`, `derivedFrom`, `lowerConfidence`, `note` (before the source record's note) and the `url`, `sha256`, `retrieved` of a file of its own. Answers carry the source resolved; merging never raises a shared source's `method` or `lowerConfidence`.
 
 **Edition**:
 `edition`: edition, print or date of a source or rule book as the document states it.
@@ -75,7 +75,19 @@ _Avoid_: maker
 `terms`: URL or note of the publisher's terms where no SPDX license covers the use.
 
 **Source origin**:
-`origin`: who stands behind a source: `manufacturer`, `public` or `community`.
+`origin`: who stands behind a source: `manufacturer`, `standard`, `third-party`, `public` or `community`.
+
+**Measurement method**:
+`method`: how a measured or fitted value was measured (`caliper`, `micrometer`, `scale`, `water-capacity`, `chronograph`, `transducer`, `piezo`, `spark-range`, `ruler` or `photo`).
+
+**Derived from**:
+`derivedFrom`: dot paths of the record fields a `derived` or `computed` source reads; derived confidence never rises above the lowest input.
+
+**Confidence lowering**:
+`lowerConfidence`: `{ to, reason }` on a source that lowers its derived confidence class to `medium` or `low` with a stated reason; raising above the provenance-derived base is refused.
+
+**Confidence class**:
+`high`, `medium` or `low`, derived strictly from provenance (never typed in by hand, never raised above provenance). A derived value is never above its lowest input; a simulation's peak-pressure confidence is the lowest class among case capacity, bullet length and seating, and powder.
 
 **Fit run**:
 `run` of a `fitted` source: `version`, the 16 hex digit model version id the fit report names, and `report`, the report of its evaluation.

@@ -5,7 +5,7 @@ import { isWebLink, type Provenance, type Source } from '@rangefoundry/schema'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
-import { confidenceLabel, methodLabels } from '../lib/confidence.ts'
+import { confidenceLabel, methodLabels, originLabels } from '../lib/confidence.ts'
 import { fieldLabel } from '../lib/field-labels.ts'
 import englishMessages from '../locales/en/components/sources.json' with { type: 'json' }
 import { Day } from './day.tsx'
@@ -44,15 +44,6 @@ const columns = {
 } satisfies Partial<Record<keyof Source, MessageDescriptor>>
 
 const columnKeys = Object.keys(columns) as (keyof typeof columns)[]
-
-/** Who stands behind a source, as the schema names it. */
-const origins: Record<string, MessageDescriptor> = {
-  manufacturer: /*i18n*/ { id: 'recordSources.origin.manufacturer', message: 'manufacturer' },
-  standard: /*i18n*/ { id: 'recordSources.origin.standard', message: 'standard' },
-  'third-party': /*i18n*/ { id: 'recordSources.origin.thirdParty', message: 'third-party' },
-  public: /*i18n*/ { id: 'recordSources.origin.public', message: 'public' },
-  community: /*i18n*/ { id: 'recordSources.origin.community', message: 'community' },
-}
 
 function SourcesHead({ has }: { has: Has }) {
   const { i18n } = useLingui()
@@ -182,7 +173,7 @@ function SourceRow({
   inGroup?: boolean
 }) {
   const { i18n } = useLingui()
-  const origin = s.origin && origins[s.origin]
+  const origin = s.origin && originLabels[s.origin]
   return (
     <TableTr role="row" className={inGroup ? 'source-page-row' : undefined}>
       {inGroup ? (

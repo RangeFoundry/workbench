@@ -209,7 +209,11 @@ export function TargetDesigner() {
     if (fieldKey === 'inner.diameter') return 'innerTen.diameter'
     if (fieldKey === 'inner.height') return 'innerTen.height'
     if (fieldKey.startsWith('ring.')) return 'rings'
-    if (fieldKey.startsWith('event.')) return 'events'
+    if (fieldKey.startsWith('event.')) {
+      if (fieldKey.endsWith('.distance')) return 'events.distance'
+      if (fieldKey.endsWith('.gauge')) return 'events.gauge'
+      return 'events'
+    }
     return fieldKey
   }
 

@@ -327,129 +327,187 @@ const sighterWords = (included: boolean | undefined): LinguiWording[] =>
 /** The sighters, series size and time limits of a discipline or a stage as rows. */
 export function courseRows(
   c: Pick<NonNullable<Discipline['rules']>, 'sighters' | 'seriesShots' | 'timeLimits'>,
+  provenance?: Provenance | undefined,
+  prefix = '',
 ): FieldRow[] {
+  const of = (key: string) => recordFieldConfidence(provenance, `${prefix}${key}`)
   return [
     ...(c.sighters === undefined
       ? []
-      : [
-          c.sighters === 'unlimited'
-            ? {
-                label: /*i18n*/ { id: 'disciplines.row.sighters', message: 'Sighters' },
-                text: 'Any number',
-                words: [/*i18n*/ { id: 'disciplines.anyNumber', message: 'Any number' }],
-              }
-            : {
-                label: /*i18n*/ { id: 'disciplines.row.sighters', message: 'Sighters' },
-                text: String(c.sighters),
-                numeric: true,
-              },
-        ]),
+      : withConfidence(
+          [
+            c.sighters === 'unlimited'
+              ? {
+                  label: /*i18n*/ { id: 'disciplines.row.sighters', message: 'Sighters' },
+                  text: 'Any number',
+                  words: [/*i18n*/ { id: 'disciplines.anyNumber', message: 'Any number' }],
+                }
+              : {
+                  label: /*i18n*/ { id: 'disciplines.row.sighters', message: 'Sighters' },
+                  text: String(c.sighters),
+                  numeric: true,
+                },
+          ],
+          of('sighters'),
+        )),
     ...(c.seriesShots === undefined
       ? []
-      : [
-          {
-            label: /*i18n*/ { id: 'disciplines.row.seriesShots', message: 'Shots per series' },
-            text: String(c.seriesShots),
-            numeric: true,
-          },
-        ]),
-    ...(c.timeLimits ?? []).map((t) => {
-      const words = [
-        { ...coverWords[t.covers], values: duration(t.duration.value) },
-        ...sighterWords(t.includesSighters),
-      ]
-      return {
-        label: /*i18n*/ { id: 'disciplines.row.timeLimit', message: 'Time limit' },
-        text: words.map((w) => sayLingui(linguiOf('en'), w)).join(', '),
-        words,
-        numeric: true,
-        ...(t.duration.raw && { printed: t.duration.raw }),
-      }
-    }),
+      : withConfidence(
+          [
+            {
+              label: /*i18n*/ { id: 'disciplines.row.seriesShots', message: 'Shots per series' },
+              text: String(c.seriesShots),
+              numeric: true,
+            },
+          ],
+          of('seriesShots'),
+        )),
+    ...withConfidence(
+      (c.timeLimits ?? []).map((t) => {
+        const words = [
+          { ...coverWords[t.covers], values: duration(t.duration.value) },
+          ...sighterWords(t.includesSighters),
+        ]
+        return {
+          label: /*i18n*/ { id: 'disciplines.row.timeLimit', message: 'Time limit' },
+          text: words.map((w) => sayLingui(linguiOf('en'), w)).join(', '),
+          words,
+          numeric: true,
+          ...(t.duration.raw && { printed: t.duration.raw }),
+        }
+      }),
+      of('timeLimits'),
+    ),
   ]
 }
 
 /** The rule facts a discipline's rule book states, as rows; none where it states none. */
-export function ruleRows(r: DisciplineRules | undefined): FieldRow[] {
+export function ruleRows(
+  r: DisciplineRules | undefined,
+  provenance?: Provenance | undefined,
+): FieldRow[] {
   if (!r) return []
   const a = r.ammunition
+  const of = (path: string) => recordFieldConfidence(provenance, path)
   return [
     ...(r.firearm
-      ? [
-          {
-            label: /*i18n*/ { id: 'disciplines.row.firearm', message: 'Firearm' },
-            text: titleFromKebab(r.firearm),
-            words: [firearmWords[r.firearm] ?? verbatim(titleFromKebab(r.firearm))],
-          },
-        ]
-      : []),
-    ...list(/*i18n*/ { id: 'disciplines.row.actions', message: 'Actions' }, r.actions),
-    ...list(/*i18n*/ { id: 'disciplines.row.positions', message: 'Positions' }, r.positions),
-    ...list(/*i18n*/ { id: 'disciplines.row.support', message: 'Support' }, r.supports),
-    ...list(/*i18n*/ { id: 'disciplines.row.sights', message: 'Sights' }, r.sights),
-    ...(r.maxMagnification
-      ? [
-          {
-            label: /*i18n*/ {
-              id: 'disciplines.row.maxMagnification',
-              message: 'Magnification up to',
+      ? withConfidence(
+          [
+            {
+              label: /*i18n*/ { id: 'disciplines.row.firearm', message: 'Firearm' },
+              text: titleFromKebab(r.firearm),
+              words: [firearmWords[r.firearm] ?? verbatim(titleFromKebab(r.firearm))],
             },
-            text: `${r.maxMagnification.value}×`,
-            numeric: true,
-          },
-        ]
+          ],
+          of('rules.firearm'),
+        )
       : []),
-    ...quantityRow(
-      /*i18n*/ { id: 'disciplines.row.minTriggerWeight', message: 'Trigger weight from' },
-      'firearmMass',
-      'mass',
-      r.minTriggerWeight,
+    ...withConfidence(
+      list(/*i18n*/ { id: 'disciplines.row.actions', message: 'Actions' }, r.actions),
+      of('rules.actions'),
     ),
-    ...quantityRow(
-      /*i18n*/ { id: 'disciplines.row.maxBarrelLength', message: 'Barrel length up to' },
-      'barrelLength',
-      'length',
-      r.maxBarrelLength,
+    ...withConfidence(
+      list(/*i18n*/ { id: 'disciplines.row.positions', message: 'Positions' }, r.positions),
+      of('rules.positions'),
     ),
-    ...quantityRow(
-      /*i18n*/ { id: 'disciplines.row.maxFirearmMass', message: 'Firearm mass up to' },
-      'firearmMass',
-      'mass',
-      r.maxFirearmMass,
+    ...withConfidence(
+      list(/*i18n*/ { id: 'disciplines.row.support', message: 'Support' }, r.supports),
+      of('rules.supports'),
+    ),
+    ...withConfidence(
+      list(/*i18n*/ { id: 'disciplines.row.sights', message: 'Sights' }, r.sights),
+      of('rules.sights'),
+    ),
+    ...(r.maxMagnification
+      ? withConfidence(
+          [
+            {
+              label: /*i18n*/ {
+                id: 'disciplines.row.maxMagnification',
+                message: 'Magnification up to',
+              },
+              text: `${r.maxMagnification.value}×`,
+              numeric: true,
+            },
+          ],
+          of('rules.maxMagnification'),
+        )
+      : []),
+    ...withConfidence(
+      quantityRow(
+        /*i18n*/ { id: 'disciplines.row.minTriggerWeight', message: 'Trigger weight from' },
+        'firearmMass',
+        'mass',
+        r.minTriggerWeight,
+      ),
+      of('rules.minTriggerWeight'),
+    ),
+    ...withConfidence(
+      quantityRow(
+        /*i18n*/ { id: 'disciplines.row.maxBarrelLength', message: 'Barrel length up to' },
+        'barrelLength',
+        'length',
+        r.maxBarrelLength,
+      ),
+      of('rules.maxBarrelLength'),
+    ),
+    ...withConfidence(
+      quantityRow(
+        /*i18n*/ { id: 'disciplines.row.maxFirearmMass', message: 'Firearm mass up to' },
+        'firearmMass',
+        'mass',
+        r.maxFirearmMass,
+      ),
+      of('rules.maxFirearmMass'),
     ),
     ...(a?.handloads === undefined
       ? []
-      : [
-          {
-            label: /*i18n*/ { id: 'disciplines.row.handloads', message: 'Handloads' },
-            text: a.handloads ? 'Allowed' : 'Not allowed',
-            words: [
-              a.handloads
-                ? /*i18n*/ { id: 'disciplines.allowed', message: 'Allowed' }
-                : /*i18n*/ { id: 'disciplines.notAllowed', message: 'Not allowed' },
-            ],
-          },
-        ]),
-    ...quantityRow(
-      /*i18n*/ { id: 'disciplines.row.minMuzzleEnergy', message: 'Muzzle energy from' },
-      'energy',
-      'energy',
-      a?.minMuzzleEnergy,
+      : withConfidence(
+          [
+            {
+              label: /*i18n*/ { id: 'disciplines.row.handloads', message: 'Handloads' },
+              text: a.handloads ? 'Allowed' : 'Not allowed',
+              words: [
+                a.handloads
+                  ? /*i18n*/ { id: 'disciplines.allowed', message: 'Allowed' }
+                  : /*i18n*/ { id: 'disciplines.notAllowed', message: 'Not allowed' },
+              ],
+            },
+          ],
+          of('rules.ammunition.handloads'),
+        )),
+    ...withConfidence(
+      quantityRow(
+        /*i18n*/ { id: 'disciplines.row.minMuzzleEnergy', message: 'Muzzle energy from' },
+        'energy',
+        'energy',
+        a?.minMuzzleEnergy,
+      ),
+      of('rules.ammunition.minMuzzleEnergy'),
     ),
-    ...quantityRow(
-      /*i18n*/ { id: 'disciplines.row.minBulletMass', message: 'Bullet mass from' },
-      'mass',
-      'mass',
-      a?.minBulletMass,
+    ...withConfidence(
+      quantityRow(
+        /*i18n*/ { id: 'disciplines.row.minBulletMass', message: 'Bullet mass from' },
+        'mass',
+        'mass',
+        a?.minBulletMass,
+      ),
+      of('rules.ammunition.minBulletMass'),
     ),
-    ...quantityRow(
-      /*i18n*/ { id: 'disciplines.row.maxBulletMass', message: 'Bullet mass up to' },
-      'mass',
-      'mass',
-      a?.maxBulletMass,
+    ...withConfidence(
+      quantityRow(
+        /*i18n*/ { id: 'disciplines.row.maxBulletMass', message: 'Bullet mass up to' },
+        'mass',
+        'mass',
+        a?.maxBulletMass,
+      ),
+      of('rules.ammunition.maxBulletMass'),
     ),
-    ...list(/*i18n*/ { id: 'disciplines.row.bulletTypes', message: 'Bullets' }, a?.bulletTypes),
-    ...courseRows(r),
+    ...withConfidence(
+      list(/*i18n*/ { id: 'disciplines.row.bulletTypes', message: 'Bullets' }, a?.bulletTypes),
+      of('rules.ammunition.bulletTypes'),
+    ),
+    ...courseRows(r, provenance, 'rules.'),
   ]
 }
 
@@ -462,7 +520,7 @@ export function disciplineGroups(
   i18n: I18n,
 ): FieldGroup[] {
   const of = (path: string) => recordFieldConfidence(d.provenance, path)
-  const rules = withConfidence(ruleRows(d.rules), of('rules'))
+  const rules = ruleRows(d.rules, d.provenance)
   const classesConfidence = of('caliberClasses')
   return [
     {

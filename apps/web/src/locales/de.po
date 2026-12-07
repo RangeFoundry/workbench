@@ -2011,6 +2011,18 @@ msgstr "Patronen-Editor"
 msgid "cartridgeRecord.dimensions.cartridge"
 msgstr "Maße der Patrone"
 
+# en: "cartridge dimensions edited without a catalogue standard"
+msgid "confidence.reason.cartridgeEdited"
+msgstr "Patronenmaße ohne Katalognorm bearbeitet"
+
+# en: "cartridge dimensions have low confidence"
+msgid "confidence.reason.cartridgeLow"
+msgstr "Patronenmaße haben niedrige Verlässlichkeit"
+
+# en: "cartridge dimensions not from a catalogue record"
+msgid "confidence.reason.cartridgeNoSource"
+msgstr "Patronenmaße nicht aus einem Katalogdatensatz"
+
 # en: "cartridge is not listed by the powder maker"
 msgid "confidence.reason.powderUnlisted"
 msgstr "Patrone wird vom Hersteller des Treibladungspulvers nicht aufgeführt"
@@ -2050,6 +2062,10 @@ msgstr "Gesamtlänge der Patrone."
 # en: "Cartridge shoulder angle"
 msgid "cartridgeDesigner.cartridgeShoulderAngle"
 msgstr "Schulterwinkel der Patrone"
+
+# en: "cartridge source not stated"
+msgid "confidence.reason.cartridgeSourceMissing"
+msgstr "Quelle der Patrone nicht angegeben"
 
 # en: "Cartridge value of the CIP sheet, smallest variant."
 msgid "cartridges.column.maxBulletDiameterHelp"
@@ -2110,6 +2126,10 @@ msgstr "Hülsenvolumen geschätzt"
 # en: "Case capacity less the bullet inside the case. Measure the water capacity of your own brass: a smaller case raises the pressure."
 msgid "interiorInput.volumeHelp"
 msgstr "Hülsenvolumen abzüglich des Geschosses in der Hülse. Messen Sie das Wasservolumen Ihrer eigenen Hülsen: Eine kleinere Hülse erhöht den Druck."
+
+# en: "case capacity record source not stated"
+msgid "confidence.reason.capacityNoSource"
+msgstr "Quelle des Datensatzes für das Hülsenvolumen nicht angegeben"
 
 # en: "Case fill"
 msgid "powderCompare.caseFill"
@@ -2596,11 +2616,11 @@ msgid "targetDesigner.fillHelp"
 msgstr "Farbe der Zone, die diese Ringlinie außen begrenzt."
 
 # en: "community"
-msgid "confidence.origin.community"
+msgid "recordSources.origin.community"
 msgstr "Community"
 
-# en: "community"
-msgid "recordSources.origin.community"
+# en: "Community"
+msgid "confidence.originOption.community"
 msgstr "Community"
 
 # en: "Compare"
@@ -3631,14 +3651,6 @@ msgstr "Eingegeben"
 msgid "sourceLink.entry.range"
 msgstr "Auf dem Schießstand erfasst"
 
-# en: "Entered in range mode"
-msgid "confidence.entry.range"
-msgstr "Im Schießstand-Modus erfasst"
-
-# en: "Entered in the target designer"
-msgid "confidence.entry.targetDesigner"
-msgstr "Im Scheiben-Editor erfasst"
-
 # en: "Entered in the target designer"
 msgid "sourceLink.entry.targetDesigner"
 msgstr "Im Scheiben-Editor erfasst"
@@ -3678,6 +3690,10 @@ msgstr "ES {value}"
 # en: "ES, n = {n}"
 msgid "sessionSummary.esN"
 msgstr "ES, n = {n}"
+
+# en: "estimated capacity of the brass record"
+msgid "confidence.reason.caseLowCapacity"
+msgstr "geschätztes Hülsenvolumen des Hülsendatensatzes"
 
 # en: "estimated capacity record"
 msgid "confidence.reason.estimatedCapacity"
@@ -5445,10 +5461,6 @@ msgid "bulletPhoto.makingSample"
 msgstr "Das Beispielfoto wird erzeugt…"
 
 # en: "manufacturer"
-msgid "confidence.origin.manufacturer"
-msgstr "Hersteller"
-
-# en: "manufacturer"
 msgid "recordSources.origin.manufacturer"
 msgstr "Hersteller"
 
@@ -5462,6 +5474,10 @@ msgstr "Hersteller"
 
 # en: "Manufacturer"
 msgid "cases.column.manufacturer"
+msgstr "Hersteller"
+
+# en: "Manufacturer"
+msgid "confidence.originOption.manufacturer"
 msgstr "Hersteller"
 
 # en: "Manufacturer"
@@ -7621,12 +7637,12 @@ msgid "powderDesigner.provenance"
 msgstr "Herkunft"
 
 # en: "public"
-msgid "confidence.origin.public"
-msgstr "öffentlich"
-
-# en: "public"
 msgid "recordSources.origin.public"
 msgstr "öffentlich"
+
+# en: "Public"
+msgid "confidence.originOption.public"
+msgstr "Öffentlich"
 
 # en: "Public on GitHub. No photos, files or other records of this browser."
 msgid "reportIssue.public"
@@ -9081,11 +9097,11 @@ msgid "events.stages"
 msgstr "Stages"
 
 # en: "standard"
-msgid "confidence.origin.standard"
+msgid "recordSources.origin.standard"
 msgstr "Norm"
 
-# en: "standard"
-msgid "recordSources.origin.standard"
+# en: "Standard"
+msgid "confidence.originOption.standard"
 msgstr "Norm"
 
 # en: "Standard deviation of the water capacity over the cases measured."
@@ -9167,6 +9183,10 @@ msgstr "Ausgehend von {name}."
 # en: "stated capacity of the brass record"
 msgid "confidence.reason.caseStatedCapacity"
 msgstr "angegebenes Volumen des Hülsen-Datensatzes"
+
+# en: "stated capacity of the brass record (third-party)"
+msgid "confidence.reason.caseThirdPartyCapacity"
+msgstr "angegebenes Hülsenvolumen des Hülsendatensatzes (Drittanbieter)"
 
 # en: "Station pressure"
 msgid "trajectoryInput.pressure"
@@ -10015,16 +10035,20 @@ msgid "powderTune.heldTemperature"
 msgstr "Diese Schussreihen können den Temperaturfaktor nicht vom Abbrandkoeffizienten unterscheiden. Er bleibt bei 1, und nur der Abbrandkoeffizient wird angepasst. Fügen Sie Schussreihen bei weiter auseinanderliegenden Temperaturen hinzu."
 
 # en: "third-party"
-msgid "confidence.origin.thirdParty"
-msgstr "Drittquelle"
-
-# en: "third-party"
 msgid "recordSources.origin.thirdParty"
 msgstr "Drittquelle"
+
+# en: "Third-party"
+msgid "confidence.originOption.thirdParty"
+msgstr "Drittanbieter"
 
 # en: "third-party or derived bullet length"
 msgid "confidence.reason.bulletLengthThirdParty"
 msgstr "abgeleitete Geschosslänge oder Drittquelle"
+
+# en: "third-party or derived cartridge dimensions"
+msgid "confidence.reason.cartridgeMedium"
+msgstr "Patronenmaße aus Drittquelle oder abgeleitet"
 
 # en: "This app was updated in another tab. Reload this tab to keep saving."
 msgid "preRelease.updatedMessage"

@@ -3,7 +3,14 @@ import { useLingui } from '@lingui/react'
 
 import { Anchor, NativeSelect } from '@mantine/core'
 import { cartridgeDiameters } from '@rangefoundry/ballistics'
-import { type Bullet, defaultCapacity, fromSi, type Provenance, toSi } from '@rangefoundry/schema'
+import {
+  type Bullet,
+  type Case,
+  defaultCapacity,
+  fromSi,
+  type Provenance,
+  toSi,
+} from '@rangefoundry/schema'
 import { fullSection, svgPath, toPartFrame } from '@rangefoundry/svg-drawings'
 import { bulletDimensions } from '@rangefoundry/svg-drawings/bullet'
 import { drawnTables } from '@rangefoundry/svg-drawings/cartridge'
@@ -894,12 +901,13 @@ function seatedValues(seating: Seating | undefined) {
   }
 }
 
-const waterFrom = (water: UsedWater): NonNullable<Seated['water']> => {
-  const sources = water.record?.provenance?.sources.flatMap((s) => s.title ?? s.publisher ?? [])
+const waterFrom = (water: UsedWater, caseProvenance?: Provenance): NonNullable<Seated['water']> => {
+  const provenance = water.source === 'case' ? caseProvenance : water.record?.provenance
+  const sources = provenance?.sources.flatMap((s) => s.title ?? s.publisher ?? [])
   return {
     from: water.source,
     ...(sources?.length && { sources }),
-    ...(water.record?.provenance && { provenance: water.record.provenance }),
+    ...(provenance && { provenance }),
   }
 }
 
@@ -915,6 +923,7 @@ function seatedReport(o: {
   capacity: Seated['capacity']
   noCapacity: boolean
   water: UsedWater | undefined
+  caseProvenance?: Provenance | undefined
   barrelByUser: boolean
   barrelInvalid: boolean
 }): Seated {
@@ -924,7 +933,7 @@ function seatedReport(o: {
     ...(caseVolume !== undefined && { caseVolume }),
     ...(o.noCapacity && { noCapacity: true }),
     ...(caseVolume !== undefined && capacity && { capacity }),
-    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water) }),
+    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water, o.caseProvenance) }),
     ...(unseated && { unseated }),
     ...seatedValues(seating),
     ...(coal !== undefined && barrel !== undefined && { barrel }),
@@ -954,7 +963,7 @@ function useReportSeated(
   useEffect(() => () => send.cancel(), [send])
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity, noCapacity } = o
   const { barrelByUser, barrelInvalid } = o
-  const water = o.water && waterFrom(o.water)
+  const water = o.water && waterFrom(o.water, o.caseProvenance)
   const key = [
     caseVolume,
     noCapacity,
@@ -1153,6 +1162,18 @@ function useLadderSeating(
 const isAtStart = (pos: FieldValue, mode: Mode, started: { si: number; mode: Mode } | undefined) =>
   pos.si === started?.si && mode === started?.mode
 
+function useCaseProvenance(
+  chosenCase: CaseSummary | undefined,
+  caseId: string | undefined,
+): Provenance | undefined {
+  const caseDetail = useRecord<Case>(
+    chosenCase?.waterCapacity !== undefined && caseId
+      ? `/cases/${encodeURIComponent(caseId)}`
+      : undefined,
+  )
+  return caseDetail.status === 'ok' ? caseDetail.value.provenance : undefined
+}
+
 /** The seating's state and values: every hook of the preview, so its parts only draw. */
 function useSeatingModel(p: PreviewProps) {
   const { t } = useTranslation()
@@ -1203,6 +1224,7 @@ function useSeatingModel(p: PreviewProps) {
   })
   const chosenCase =
     caseList.status === 'ok' ? caseList.value.items.find((c) => c.id === caseId) : undefined
+  const caseProvenance = useCaseProvenance(chosenCase, caseId)
   // a case record is chosen but not read (loading, failed or no longer listed): no other record stands in
   const pendingCase = caseId !== undefined && chosenCase === undefined
   // apart from `fixed`: a unit switch relabels the drawing and keeps the seating position
@@ -1329,6 +1351,7 @@ function useSeatingModel(p: PreviewProps) {
       capacity: capacityOf(water, capacities, p.ownCases, p.ownCaseId),
       noCapacity: noCapacityOf(designed, detail, pendingCase, water),
       water,
+      caseProvenance,
       barrelByUser,
       barrelInvalid:
         barrel.text.trim() !== '' &&

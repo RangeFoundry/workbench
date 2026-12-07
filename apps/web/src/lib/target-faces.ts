@@ -212,7 +212,7 @@ export function targetFaceStrip(
             unit: 'm',
           },
         ],
-        of('events'),
+        of('events.distance'),
       ),
     ),
     ...item(

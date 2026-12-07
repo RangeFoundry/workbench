@@ -50,22 +50,32 @@ function withRanges(draft: UserPowder['draft']): UserPowder['draft'] {
 }
 
 /** Builds a truthful provenance source from `data`, never fabricating a measurement method or maker origin. */
-function provenanceSource(data: UserPowder) {
+export function provenanceSourceOf(
+  data: Pick<UserPowder, 'fit' | 'provenanceKind' | 'measurementMethod' | 'sourceOrigin'>,
+  title = userSource,
+) {
   if (data.fit) {
-    return { title: userSource, method: data.measurementMethod ?? ('chronograph' as const) }
+    return { title, method: data.measurementMethod ?? ('chronograph' as const) }
   }
   if (data.provenanceKind === 'measured') {
     return {
-      title: userSource,
+      title,
+      ...(data.measurementMethod && { method: data.measurementMethod }),
+      ...(data.sourceOrigin && { origin: data.sourceOrigin }),
+    }
+  }
+  if (data.provenanceKind === 'fitted' && (data.measurementMethod || data.sourceOrigin)) {
+    return {
+      title,
       ...(data.measurementMethod && { method: data.measurementMethod }),
       ...(data.sourceOrigin && { origin: data.sourceOrigin }),
     }
   }
   if (data.sourceOrigin) {
-    return { title: userSource, origin: data.sourceOrigin }
+    return { title, origin: data.sourceOrigin }
   }
   return {
-    title: userSource,
+    title,
     origin: 'community' as const,
     lowerConfidence: { to: 'low' as const, reason: 'Source origin not stated' },
   }
@@ -82,7 +92,7 @@ export function powderOf(
     id,
     manufacturer: userMaker,
     name: name.trim() || fallbackName,
-    provenance: { kind: data.provenanceKind, sources: [provenanceSource(data)] },
+    provenance: { kind: data.provenanceKind, sources: [provenanceSourceOf(data)] },
   })
   return parsed.success
     ? { powder: parsed.data }

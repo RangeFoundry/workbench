@@ -65,28 +65,51 @@ describe('checkConfidence derivedFrom', () => {
     expect(checkConfidence(dangling)).toContain(
       'bullets/example-a-1.json: source "Derived" derivedFrom missing field nonexistentField',
     )
+    const protoKey = {
+      ...bundle,
+      bullets: bundle.bullets.map((b) => ({
+        ...b,
+        provenance: {
+          kind: 'published' as const,
+          sources: [
+            { title: 'Maker', origin: 'manufacturer' as const },
+            {
+              title: 'Derived',
+              kind: 'derived' as const,
+              fields: ['mass'],
+              derivedFrom: ['toString'],
+            },
+          ],
+        },
+      })),
+    }
+    expect(checkConfidence(protoKey)).toContain(
+      'bullets/example-a-1.json: source "Derived" derivedFrom missing field toString',
+    )
   })
 })
 
-describe('resolveRecord lowerConfidence merging', () => {
+describe('resolveRecord conservative merging', () => {
   const shared: SourceRecord = {
     id: 'shared-source',
     title: 'Shared table',
     origin: 'public',
+    method: 'photo',
     lowerConfidence: { to: 'low', reason: 'Source figures disagree' },
   }
 
-  it('never lets a source reference raise or drop a source record lowering', () => {
+  it('never lets a source reference raise a source record lowering or measurement method', () => {
     const index = sourceIndex([shared])
     const errors: string[] = []
     const record = resolveRecord(
       {
         id: 'cap-1',
         provenance: {
-          kind: 'published',
+          kind: 'measured',
           sources: [
             {
               source: 'shared-source',
+              method: 'caliper',
               lowerConfidence: { to: 'medium', reason: 'Secondary note' },
             },
           ],
@@ -96,7 +119,10 @@ describe('resolveRecord lowerConfidence merging', () => {
       'capacities/cap-1.json',
       errors,
     ) as { provenance: Provenance }
-    expect(errors).toEqual([])
+    expect(errors).toEqual([
+      'capacities/cap-1.json: provenance.sources.0.method: cannot raise measurement method from photo to caliper',
+    ])
+    expect(record.provenance.sources[0]?.method).toBe('photo')
     expect(record.provenance.sources[0]?.lowerConfidence).toEqual({
       to: 'low',
       reason: 'Secondary note; Source figures disagree',

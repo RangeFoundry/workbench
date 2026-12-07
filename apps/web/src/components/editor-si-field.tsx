@@ -6,6 +6,7 @@ import { fieldError } from '../lib/field-error.ts'
 import { close, type FieldSpec, type SpecText, specText } from '../lib/field-spec.ts'
 import { tipEvents } from '../lib/theme.ts'
 import { roundedFieldText, type UnitSystem } from '../lib/units.ts'
+import { ConfidenceMark } from './confidence-mark.tsx'
 import { NumberField } from './number-field.tsx'
 
 /** A field's help on hover, focus and touch; the field shows no description line. */
@@ -60,13 +61,12 @@ export function EditorSiField({
     value = shown(si)
     setState({ value, system })
   }
-  return (
+  const field = (
     <Tip help={spec.help}>
       <NumberField
         spec={spec}
         system={system}
         value={value}
-        confidence={confidence}
         error={(s) => (left ? fieldError(spec, value, s, i18n) : undefined) ?? error}
         onBlur={() => setLeft(true)}
         onChange={(v) => {
@@ -75,5 +75,12 @@ export function EditorSiField({
         }}
       />
     </Tip>
+  )
+  if (!confidence) return field
+  return (
+    <div className="field-with-confidence editor-field-with-confidence">
+      {field}
+      <ConfidenceMark info={confidence} compact />
+    </div>
   )
 }

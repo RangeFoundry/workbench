@@ -281,18 +281,25 @@ const userFitRange = (powderDesign: PowderDesign | undefined) => {
     : undefined
 }
 
+const cartridgeDesignEdited = (cartridgeDesign: UserCartridgeView | undefined) =>
+  cartridgeDesign !== undefined &&
+  (cartridgeDesign.resolved.base.status !== 'found' ||
+    (cartridgeDesign.data.overrides?.values?.length ?? 0) > 0)
+
 const cartridgeProvenanceOf = (
   cartridge: CartridgeChoice | undefined,
   groove: Groove | undefined,
   cartridgeDesign: UserCartridgeView | undefined,
 ) =>
   (cartridge && groove?.id === cartridge.id ? groove.record?.provenance : undefined) ??
-  (cartridgeDesign?.resolved.base.status === 'found'
+  (cartridgeDesign?.resolved.base.status === 'found' && !cartridgeDesignEdited(cartridgeDesign)
     ? cartridgeDesign.resolved.base.record.provenance
     : undefined)
 
 type ConfidenceBuildArgs = {
   measuredVolume: boolean
+  volumeFollowsWater: boolean
+  volumeFollowsOutline: boolean
   seated: Seated
   cartridge: CartridgeChoice | undefined
   groove: Groove | undefined
@@ -305,6 +312,7 @@ type ConfidenceBuildArgs = {
   linkedPowder: unknown
   origin: Record<string, number> | undefined
   fields: Fields
+  suggestedStartPressure: number | undefined
   powderDesign: PowderDesign | undefined
   unlisted: string | undefined
   resistanceMissing: unknown
@@ -312,15 +320,25 @@ type ConfidenceBuildArgs = {
   sensitivityDefault: unknown
 }
 
+function photoBulletConfidence(data: UserBullet | undefined) {
+  const photo = data?.photo
+  if (!photo) return
+  const photoLength = photo.values.length?.value
+  const overrideLength = data.overrides?.length?.value
+  const hasLength =
+    photoLength !== undefined &&
+    typeof overrideLength === 'number' &&
+    Math.abs(overrideLength - photoLength) <= 1e-6 * Math.max(1, Math.abs(photoLength))
+  return { scaleBasis: photo.scaleBasis, hasLength }
+}
+
 function bulletConfidenceInputs(o: ConfidenceBuildArgs): PressureConfidenceInputs['bulletSeating'] {
-  const photo = o.bulletDesign?.data?.photo
   return {
     bulletProvenance: o.bullet?.provenance ?? o.bulletDesign?.base?.provenance,
     cartridgeProvenance: cartridgeProvenanceOf(o.cartridge, o.groove, o.cartridgeDesign),
+    cartridgeUserEdited: cartridgeDesignEdited(o.cartridgeDesign),
     bulletLengthOverridden: (o.typedBulletFields.bulletLength?.si ?? 0) > 0,
-    bulletPhoto: photo
-      ? { scaleBasis: photo.scaleBasis, hasLength: photo.values.length !== undefined }
-      : undefined,
+    bulletPhoto: photoBulletConfidence(o.bulletDesign?.data),
     bulletDesignOverrideLength: o.bulletDesign?.data?.overrides?.length !== undefined,
     hasBulletLength: o.bulletLength !== undefined,
     unseatedEstimated: o.seated.unseated?.kind === 'estimate',
@@ -329,29 +347,60 @@ function bulletConfidenceInputs(o: ConfidenceBuildArgs): PressureConfidenceInput
 }
 
 function powderConfidenceInputs(o: ConfidenceBuildArgs): PressureConfidenceInputs['powder'] {
-  const powderUnchanged = o.chosenPowder
-    ? !o.origin ||
-      unchangedFromRecord(o.origin, siValues(o.fields)).length === Object.keys(o.origin).length
-    : undefined
+  const powder = o.chosenPowder
+  const origin = o.origin
+  const hasInteriorModel = powder?.interior !== undefined && origin !== undefined
+  const recordUnchanged =
+    hasInteriorModel &&
+    unchangedFromRecord(origin, siValues(o.fields)).length === Object.keys(origin).length
+  const runStart = o.fields.startPressure?.si
+  const suggestedStart = o.suggestedStartPressure
+  const defaultStartOverridden =
+    hasInteriorModel &&
+    fittedAtDefaultStart(powder) &&
+    runStart !== undefined &&
+    (suggestedStart === undefined ||
+      Math.abs(runStart - suggestedStart) > 1e-9 * Math.max(1, Math.abs(suggestedStart)))
+  const powderUnchanged = hasInteriorModel ? recordUnchanged && !defaultStartOverridden : undefined
   return {
-    powderProvenance: o.chosenPowder?.provenance,
-    powderChosen: o.chosenPowder !== undefined || o.linkedPowder !== undefined,
+    powderProvenance: hasInteriorModel ? powder.provenance : undefined,
+    powderChosen: hasInteriorModel || o.linkedPowder !== undefined,
     powderUnchanged,
-    userFitChargeRange: userFitRange(o.powderDesign),
+    userFitChargeRange: hasInteriorModel ? userFitRange(o.powderDesign) : undefined,
     unlistedCartridge: o.unlisted,
     resistanceMissing: o.resistanceMissing !== undefined,
     noCoefficientReference: o.noCoefficient?.noCoefficient?.reference,
     sensitivityDefault: o.sensitivityDefault !== undefined,
-    sensitivityReference: o.chosenPowder ? sensitivityReferenceOf(o.chosenPowder) : undefined,
+    sensitivityReference: hasInteriorModel ? sensitivityReferenceOf(powder) : undefined,
   }
+}
+
+const volumeProvenanceState = (
+  measuredCapacity: number | undefined,
+  runVolume: number | undefined,
+  suggestion: Suggestion | undefined,
+  seatedVolume: number | undefined,
+) => {
+  const derived = [suggestion?.approximate ? undefined : suggestion?.si, seatedVolume]
+  const same = (v: number | undefined) =>
+    runVolume !== undefined &&
+    runVolume > 0 &&
+    v !== undefined &&
+    v > 0 &&
+    Math.abs(v - runVolume) <= 1e-9 * v
+  const measuredVolume = volumeMeasured({ measuredCapacity, volume: runVolume, derived })
+  const volumeFollowsWater = derived.some(same)
+  const volumeFollowsOutline =
+    !volumeFollowsWater && suggestion?.approximate === true && same(suggestion.si)
+  return { measuredVolume, volumeFollowsWater, volumeFollowsOutline }
 }
 
 const buildConfidenceInputs = (o: ConfidenceBuildArgs): PressureConfidenceInputs => ({
   capacity: {
     volumeMeasured: o.measuredVolume,
-    waterFrom: o.seated.water?.from,
-    waterProvenance: o.seated.water?.provenance,
-    cartridgeDesignName: o.cartridgeDesign?.name,
+    waterFrom: o.volumeFollowsWater ? o.seated.water?.from : undefined,
+    waterProvenance: o.volumeFollowsWater ? o.seated.water?.provenance : undefined,
+    cartridgeDesignName: o.volumeFollowsOutline ? o.cartridgeDesign?.name : undefined,
   },
   bulletSeating: bulletConfidenceInputs(o),
   powder: powderConfidenceInputs(o),
@@ -3006,19 +3055,18 @@ export function useWorkbenchState() {
   }) {
     const { body, steps, first, plan } = a
     runs.current += 1
-    const measuredVolume = volumeMeasured({
-      measuredCapacity: measuredWaterCapacity,
-      volume: a.run.fields.volume?.si,
-      // an estimated default is no measured capacity
-      derived: [
-        suggestions.volume?.approximate ? undefined : suggestions.volume?.si,
-        a.run.seated.volume,
-      ],
-    })
+    const { measuredVolume, volumeFollowsWater, volumeFollowsOutline } = volumeProvenanceState(
+      measuredWaterCapacity,
+      a.run.fields.volume?.si,
+      suggestions.volume,
+      a.run.seated.volume,
+    )
     const noCoefficient = noCoefficientOf(chosenPowder)
     const unlisted = unlistedCartridge(powder, cartridge)
     const confidenceInputs = buildConfidenceInputs({
       measuredVolume,
+      volumeFollowsWater,
+      volumeFollowsOutline,
       seated: a.run.seated,
       cartridge,
       groove,
@@ -3031,6 +3079,7 @@ export function useWorkbenchState() {
       linkedPowder,
       origin,
       fields: a.run.fields,
+      suggestedStartPressure: suggestions.startPressure?.si,
       powderDesign,
       unlisted,
       resistanceMissing: a.resistanceMissing,

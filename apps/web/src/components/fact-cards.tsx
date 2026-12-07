@@ -56,8 +56,13 @@ export function Fact({
         )}
       </dt>
       <dd data-unit={unit?.now || undefined}>
-        {children}
-        {confidence && <ConfidenceMark info={confidence} compact />}
+        <span className="fact-value">{children}</span>
+        {confidence && (
+          <>
+            {' '}
+            <ConfidenceMark info={confidence} compact />
+          </>
+        )}
       </dd>
     </div>
   )

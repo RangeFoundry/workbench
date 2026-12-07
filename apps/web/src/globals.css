@@ -12769,42 +12769,19 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 }
 
 .confidence-mark {
+  appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.08rem 0.4rem;
+  justify-content: center;
+  min-width: var(--size-target);
+  min-height: var(--size-target);
+  padding: 0;
+  margin: 0;
+  border: 0;
   border-radius: 999px;
+  background: transparent;
   font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
   cursor: help;
-}
-
-.confidence-mark-compact {
-  padding: 0.04rem 0.34rem;
-  font-size: 0.7rem;
-  line-height: 1.25;
-}
-
-.confidence-mark-high {
-  background: var(--surface-alt);
-  color: var(--muted);
-  border: 1px solid var(--line);
-}
-
-.confidence-mark-medium {
-  background: var(--info-fill);
-  color: var(--info-text);
-  border: 1px solid var(--line);
-}
-
-.confidence-mark-low {
-  background: var(--warn-fill);
-  color: var(--warn-text);
-  border: 1px solid var(--warn-border);
-  font-weight: 600;
 }
 
 .confidence-mark:focus-visible {
@@ -12813,13 +12790,54 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 }
 
 .confidence-mark-printed {
+  min-width: 0;
+  min-height: 0;
   cursor: default;
+}
+
+.confidence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.confidence-pill-compact {
+  padding: 0.04rem 0.34rem;
+  line-height: 1.25;
+}
+
+.confidence-pill-high {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.confidence-pill-medium {
+  background: var(--info-fill);
+  color: var(--info-text);
+  border: 1px solid var(--line);
+}
+
+.confidence-pill-low {
+  background: var(--warn-fill);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+  font-weight: 600;
+}
+
+.confidence-pill-printed {
   border: 0;
   padding: 0;
   background: transparent;
 }
 
-.confidence-mark-printed.confidence-mark-low {
+.confidence-pill-printed.confidence-pill-low {
   color: var(--warn-text);
 }
 
@@ -12838,18 +12856,15 @@ main .cartridge-values td.dim-slot-cell {
   white-space: nowrap;
 }
 
-.designer-label-confidence {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-}
-
 .field-with-confidence {
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
   min-width: 0;
+}
+
+.editor-field-with-confidence {
+  align-items: flex-end;
 }
 
 .field-with-confidence > :first-child {
@@ -12864,6 +12879,11 @@ main .cartridge-values td.dim-slot-cell {
 
 @media print {
   .confidence-mark {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .confidence-pill {
     border: 0;
     padding: 0;
     background: transparent;

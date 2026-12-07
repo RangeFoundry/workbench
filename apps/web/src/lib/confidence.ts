@@ -39,13 +39,25 @@ const confidenceLabels: Record<ConfidenceClass, MessageDescriptor> = {
 export const confidenceLabel = (c: ConfidenceClass, i18n: I18n): string =>
   i18n._(confidenceLabels[c])
 
-/** Labels for citation origins in confidence tooltips. */
+/** Labels for citation origins in confidence tooltips and the Sources table. */
 export const originLabels: Record<SourceOrigin, MessageDescriptor> = {
-  manufacturer: /*i18n*/ { id: 'confidence.origin.manufacturer', message: 'manufacturer' },
-  standard: /*i18n*/ { id: 'confidence.origin.standard', message: 'standard' },
-  'third-party': /*i18n*/ { id: 'confidence.origin.thirdParty', message: 'third-party' },
-  public: /*i18n*/ { id: 'confidence.origin.public', message: 'public' },
-  community: /*i18n*/ { id: 'confidence.origin.community', message: 'community' },
+  manufacturer: /*i18n*/ { id: 'recordSources.origin.manufacturer', message: 'manufacturer' },
+  standard: /*i18n*/ { id: 'recordSources.origin.standard', message: 'standard' },
+  'third-party': /*i18n*/ { id: 'recordSources.origin.thirdParty', message: 'third-party' },
+  public: /*i18n*/ { id: 'recordSources.origin.public', message: 'public' },
+  community: /*i18n*/ { id: 'recordSources.origin.community', message: 'community' },
+}
+
+/** Capitalized labels for citation origins in designer select controls. */
+export const originOptionLabels: Record<SourceOrigin, MessageDescriptor> = {
+  manufacturer: /*i18n*/ {
+    id: 'confidence.originOption.manufacturer',
+    message: 'Manufacturer',
+  },
+  standard: /*i18n*/ { id: 'confidence.originOption.standard', message: 'Standard' },
+  'third-party': /*i18n*/ { id: 'confidence.originOption.thirdParty', message: 'Third-party' },
+  public: /*i18n*/ { id: 'confidence.originOption.public', message: 'Public' },
+  community: /*i18n*/ { id: 'confidence.originOption.community', message: 'Community' },
 }
 
 /** Labels for measurement methods in confidence tooltips and designer controls. */
@@ -62,17 +74,21 @@ export const methodLabels: Record<MeasurementMethod, MessageDescriptor> = {
   photo: /*i18n*/ { id: 'confidence.method.photo', message: 'Photograph' },
 }
 
-/** Localized label of a source entry when a source has no title. */
+const entryTitles = {
+  range: /*i18n*/ { id: 'sourceLink.entry.range', message: 'Entered at the range' },
+  targetDesigner: /*i18n*/ {
+    id: 'sourceLink.entry.targetDesigner',
+    message: 'Entered in the target designer',
+  },
+}
+
+/** The title of `source`; one the user entered in the app is named in the language shown. */
+export const sourceTitle = (source: Source, i18n: I18n) =>
+  source.title ?? (source.entry ? i18n._(entryTitles[source.entry]) : '')
+
+/** Localized label of a source entry, falling back to publisher when untitled. */
 function sourceName(s: Source, i18n: I18n): string {
-  if (s.title) return s.title
-  if (s.entry === 'range')
-    return i18n._({ id: 'confidence.entry.range', message: 'Entered in range mode' })
-  if (s.entry === 'targetDesigner')
-    return i18n._({
-      id: 'confidence.entry.targetDesigner',
-      message: 'Entered in the target designer',
-    })
-  return s.publisher ?? ''
+  return sourceTitle(s, i18n) || s.publisher || ''
 }
 
 /** Derives presentation confidence for a single field path of a record. */
@@ -270,7 +286,7 @@ export function confidenceTooltipLines(info: ValueConfidence, i18n: I18n): strin
         s.origin ? i18n._(originLabels[s.origin]) : undefined,
         s.method ? i18n._(methodLabels[s.method]) : undefined,
       ].filter(Boolean)
-      return tags.length > 0 ? `${name} (${tags.join(', ')})` : name
+      return tags.length > 0 ? (name ? `${name} (${tags.join(', ')})` : tags.join(', ')) : name
     })
     .filter(Boolean)
   if (cited.length > 0) {
@@ -323,6 +339,7 @@ export interface PressureConfidenceInputs {
   bulletSeating: {
     bulletProvenance?: Provenance | undefined
     cartridgeProvenance?: Provenance | undefined
+    cartridgeUserEdited?: boolean | undefined
     bulletLengthOverridden?: boolean | undefined
     bulletPhoto?: { scaleBasis?: string | undefined; hasLength: boolean } | undefined
     bulletDesignOverrideLength?: boolean | undefined
@@ -353,6 +370,39 @@ export interface StepConfidenceState {
 
 const sameTemperature = 0.01
 
+function capacityRecordReason(
+  waterFrom: 'capacity' | 'case',
+  confidence: ConfidenceClass,
+  reasons: readonly string[],
+  i18n: I18n,
+): string {
+  if (reasons.length > 0) return reasons.join('; ')
+  if (waterFrom === 'case') {
+    return confidence === 'high'
+      ? i18n._({
+          id: 'confidence.reason.caseStatedCapacity',
+          message: 'stated capacity of the brass record',
+        })
+      : confidence === 'medium'
+        ? i18n._({
+            id: 'confidence.reason.caseThirdPartyCapacity',
+            message: 'stated capacity of the brass record (third-party)',
+          })
+        : i18n._({
+            id: 'confidence.reason.caseLowCapacity',
+            message: 'estimated capacity of the brass record',
+          })
+  }
+  return confidence === 'high'
+    ? i18n._({ id: 'confidence.reason.makerCapacity', message: 'published capacity record' })
+    : confidence === 'medium'
+      ? i18n._({
+          id: 'confidence.reason.thirdPartyCapacity',
+          message: 'published capacity record (third-party)',
+        })
+      : i18n._({ id: 'confidence.reason.estimatedCapacity', message: 'estimated capacity record' })
+}
+
 function capacityDriver(c: PressureConfidenceInputs['capacity'], i18n: I18n): ConfidenceDriver {
   const label = i18n._({ id: 'confidence.driver.capacity', message: 'Case capacity' })
   if (c.volumeMeasured) {
@@ -367,42 +417,24 @@ function capacityDriver(c: PressureConfidenceInputs['capacity'], i18n: I18n): Co
       sources: [],
     }
   }
-  if (c.waterFrom === 'capacity' && c.waterProvenance) {
+  if (c.waterFrom === 'capacity' || c.waterFrom === 'case') {
     const fc = fieldConfidence(c.waterProvenance, 'waterCapacity')
     if (fc) {
       return {
         key: 'capacity',
         label,
         confidence: fc.confidence,
-        reason:
-          fc.reasons.length > 0
-            ? fc.reasons.join('; ')
-            : fc.confidence === 'high'
-              ? i18n._({
-                  id: 'confidence.reason.makerCapacity',
-                  message: 'published capacity record',
-                })
-              : fc.confidence === 'medium'
-                ? i18n._({
-                    id: 'confidence.reason.thirdPartyCapacity',
-                    message: 'published capacity record (third-party)',
-                  })
-                : i18n._({
-                    id: 'confidence.reason.estimatedCapacity',
-                    message: 'estimated capacity record',
-                  }),
+        reason: capacityRecordReason(c.waterFrom, fc.confidence, fc.reasons, i18n),
         sources: fc.sources,
       }
     }
-  }
-  if (c.waterFrom === 'case') {
     return {
       key: 'capacity',
       label,
-      confidence: 'high',
+      confidence: 'low',
       reason: i18n._({
-        id: 'confidence.reason.caseStatedCapacity',
-        message: 'stated capacity of the brass record',
+        id: 'confidence.reason.capacityNoSource',
+        message: 'case capacity record source not stated',
       }),
       sources: [],
     }
@@ -480,8 +512,7 @@ function bulletLengthConfidence(
       sources: [],
     }
   }
-  const fc =
-    fieldConfidence(b.bulletProvenance, 'length') ?? fieldConfidence(b.bulletProvenance, 'diameter')
+  const fc = fieldConfidence(b.bulletProvenance, 'length')
   if (!fc) {
     return {
       confidence: 'low',
@@ -510,6 +541,66 @@ function bulletLengthConfidence(
   return { confidence: fc.confidence, reasons, sources: fc.sources }
 }
 
+function cartridgeSeatingConfidence(
+  b: PressureConfidenceInputs['bulletSeating'],
+  i18n: I18n,
+): { confidence: ConfidenceClass; reasons: string[]; sources: Source[] } {
+  if (b.cartridgeUserEdited) {
+    return {
+      confidence: 'low',
+      reasons: [
+        i18n._({
+          id: 'confidence.reason.cartridgeEdited',
+          message: 'cartridge dimensions edited without a catalogue standard',
+        }),
+      ],
+      sources: [],
+    }
+  }
+  if (!b.cartridgeProvenance) {
+    return {
+      confidence: 'low',
+      reasons: [
+        i18n._({
+          id: 'confidence.reason.cartridgeNoSource',
+          message: 'cartridge dimensions not from a catalogue record',
+        }),
+      ],
+      sources: [],
+    }
+  }
+  const cartFc = fieldConfidence(b.cartridgeProvenance, 'values')
+  if (!cartFc) {
+    return {
+      confidence: 'low',
+      reasons: [
+        i18n._({
+          id: 'confidence.reason.cartridgeSourceMissing',
+          message: 'cartridge source not stated',
+        }),
+      ],
+      sources: [],
+    }
+  }
+  const reasons = [...cartFc.reasons]
+  if (reasons.length === 0 && cartFc.confidence === 'low') {
+    reasons.push(
+      i18n._({
+        id: 'confidence.reason.cartridgeLow',
+        message: 'cartridge dimensions have low confidence',
+      }),
+    )
+  } else if (reasons.length === 0 && cartFc.confidence === 'medium') {
+    reasons.push(
+      i18n._({
+        id: 'confidence.reason.cartridgeMedium',
+        message: 'third-party or derived cartridge dimensions',
+      }),
+    )
+  }
+  return { confidence: cartFc.confidence, reasons, sources: cartFc.sources }
+}
+
 function bulletSeatingDriver(
   b: PressureConfidenceInputs['bulletSeating'],
   i18n: I18n,
@@ -519,9 +610,10 @@ function bulletSeatingDriver(
     message: 'Bullet length and seating',
   })
   const length = bulletLengthConfidence(b, i18n)
-  const classes: ConfidenceClass[] = [length.confidence]
-  const reasons: string[] = [...length.reasons]
-  const sources: Source[] = [...length.sources]
+  const cart = cartridgeSeatingConfidence(b, i18n)
+  const classes: ConfidenceClass[] = [length.confidence, cart.confidence]
+  const reasons: string[] = [...length.reasons, ...cart.reasons]
+  const sources: Source[] = [...length.sources, ...cart.sources]
 
   if (b.unseatedEstimated) {
     classes.push('low')
@@ -540,11 +632,6 @@ function bulletSeatingDriver(
         message: 'hollow-base cavity depth is assumed',
       }),
     )
-  }
-  const cartFc = fieldConfidence(b.cartridgeProvenance, 'values')
-  if (cartFc) {
-    classes.push(cartFc.confidence)
-    sources.push(...cartFc.sources)
   }
 
   const confidence = lowestConfidence(classes) ?? 'low'

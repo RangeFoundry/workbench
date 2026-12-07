@@ -270,13 +270,19 @@ test('the strip and table follow the US preset: psi and inches', async ({ page }
   // the drawings too; their labels in each unit: apps/web/test/cartridge-drawing.test.tsx
   await expect(figureOf(page, 'Cartridge').getByText('Dimensions in inches')).toHaveCount(1)
   // the case length is a fit: its clearance is the note after the chamber value
-  await expect(symbolRow(page, 'Cartridge', 'L3').getByRole('cell')).toHaveText(['2.0150', ''])
-  await expect(symbolRow(page, 'Chamber', 'L3').getByRole('cell')).toHaveText(['2.0252', '+.0102'])
+  await expect(symbolRow(page, 'Cartridge', 'L3').locator('.dim-value, .dim-slot')).toHaveText([
+    '2.0150',
+    '',
+  ])
+  await expect(symbolRow(page, 'Chamber', 'L3').locator('.dim-value, .dim-slot')).toHaveText([
+    '2.0252',
+    '+.0102',
+  ])
   await expect(
     symbolRow(page, 'Chamber', 'R1').getByRole('note', { name: 'Clearance +.0008' }),
   ).toHaveText('+.0008')
   // the tolerance in its slot, minus as U+2212
-  await expect(symbolRow(page, 'Cartridge', 'L1').getByRole('cell')).toHaveText([
+  await expect(symbolRow(page, 'Cartridge', 'L1').locator('.dim-value, .dim-slot')).toHaveText([
     '1.5598',
     '−.0079',
   ])
@@ -285,15 +291,15 @@ test('the strip and table follow the US preset: psi and inches', async ({ page }
 test('the clearance note keeps its slot when the length unit switches', async ({ page }) => {
   await storeUnits(page, 'metric-grams', {})
   await gotoHydrated(page, '/cartridges/308-win')
-  const cell = symbolRow(page, 'Chamber', 'R1').getByRole('cell')
-  const slot = async () => (await cell.locator('.dim-slot').boundingBox())?.width
+  const row = symbolRow(page, 'Chamber', 'R1')
+  const slot = async () => (await row.locator('.dim-slot').boundingBox())?.width
   const metric = await slot()
   expect(metric).toBeGreaterThan(0)
   await page
     .getByRole('radiogroup', { name: 'Cartridge length unit' })
     .getByText('in', { exact: true })
     .click()
-  await expect(cell).toHaveText(['.4736', '+.0008'])
+  await expect(row.locator('.dim-value, .dim-slot')).toHaveText(['.4736', '+.0008'])
   expect(await slot()).toBe(metric)
 })
 
@@ -336,16 +342,40 @@ test('two tables: symbol and value, the chamber with its clearance as a note whe
       'data-symbol',
       'L3',
     )
-  await expect(symbolRow(page, 'Cartridge', 'L1').getByRole('cell')).toHaveText(['39.62', '−0.2'])
-  await expect(symbolRow(page, 'Chamber', 'L1').getByRole('cell')).toHaveText(['39.48', ''])
-  await expect(symbolRow(page, 'Chamber', 'R1').getByRole('cell')).toHaveText(['12.03', '+0.02'])
-  await expect(symbolRow(page, 'Cartridge', 'L6').getByRole('cell')).toHaveText(['71.12', ''])
+  await expect(symbolRow(page, 'Cartridge', 'L1').locator('.dim-value, .dim-slot')).toHaveText([
+    '39.62',
+    '−0.2',
+  ])
+  await expect(symbolRow(page, 'Chamber', 'L1').locator('.dim-value, .dim-slot')).toHaveText([
+    '39.48',
+    '',
+  ])
+  await expect(symbolRow(page, 'Chamber', 'R1').locator('.dim-value, .dim-slot')).toHaveText([
+    '12.03',
+    '+0.02',
+  ])
+  await expect(symbolRow(page, 'Cartridge', 'L6').locator('.dim-value, .dim-slot')).toHaveText([
+    '71.12',
+    '',
+  ])
   await expect(symbolRow(page, 'Chamber', 'L6')).toHaveCount(0)
-  await expect(symbolRow(page, 'Cartridge', 'r1').getByRole('cell')).toHaveText(['0.76', 'min'])
-  await expect(symbolRow(page, 'Chamber', 'r1').getByRole('cell')).toHaveText(['0.76', 'max'])
+  await expect(symbolRow(page, 'Cartridge', 'r1').locator('.dim-value, .dim-slot')).toHaveText([
+    '0.76',
+    'min',
+  ])
+  await expect(symbolRow(page, 'Chamber', 'r1').locator('.dim-value, .dim-slot')).toHaveText([
+    '0.76',
+    'max',
+  ])
   // Greek letters as in the figure; r1 and R1 stay two rows; angles to 2 decimals
-  await expect(symbolRow(page, 'Cartridge', 'α').getByRole('cell')).toHaveText(['40°', ''])
-  await expect(symbolRow(page, 'Chamber', 'α1').getByRole('cell')).toHaveText(['71.43°', ''])
+  await expect(symbolRow(page, 'Cartridge', 'α').locator('.dim-value, .dim-slot')).toHaveText([
+    '40°',
+    '',
+  ])
+  await expect(symbolRow(page, 'Chamber', 'α1').locator('.dim-value, .dim-slot')).toHaveText([
+    '71.43°',
+    '',
+  ])
   await expect(symbolRow(page, 'Cartridge', 'δ L')).toHaveCount(1)
   // the clearance note: its meaning on hover, "Clearance" for a screen reader, in the chamber table only
   await symbolRow(page, 'Chamber', 'R1').getByRole('note').hover()
@@ -368,10 +398,19 @@ test('9 mm Luger: a zero clearance carries its sign, alpha1 stays as the sheet p
 }) => {
   await storeUnits(page, 'us', {})
   await page.goto('./cartridges/9-mm-luger')
-  await expect(symbolRow(page, 'Chamber', 'L3').getByRole('cell')).toHaveText(['.7539', '±.0000'])
-  await expect(symbolRow(page, 'Chamber', 'α1').getByRole('cell')).toHaveText(['180°', ''])
+  await expect(symbolRow(page, 'Chamber', 'L3').locator('.dim-value, .dim-slot')).toHaveText([
+    '.7539',
+    '±.0000',
+  ])
+  await expect(symbolRow(page, 'Chamber', 'α1').locator('.dim-value, .dim-slot')).toHaveText([
+    '180°',
+    '',
+  ])
   // 1°57'57": 2 decimals, the text as printed in the hover
-  await expect(symbolRow(page, 'Chamber', 'i').getByRole('cell')).toHaveText(['1.97°', ''])
+  await expect(symbolRow(page, 'Chamber', 'i').locator('.dim-value, .dim-slot')).toHaveText([
+    '1.97°',
+    '',
+  ])
   await expect(symbolRow(page, 'Chamber', 'i').locator('[tabindex]')).toHaveAccessibleDescription(
     /Printed as 1°57'57"/,
   )

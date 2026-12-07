@@ -10,7 +10,6 @@ import {
   TextInput,
 } from '@mantine/core'
 import type { Powder } from '@rangefoundry/schema'
-import { sourceBaseConfidence } from '@rangefoundry/schema'
 import { FlaskConical, Plus, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
@@ -18,9 +17,8 @@ import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import type { PowderSummary } from '../lib/api-types.ts'
 import {
-  measuredConfidence,
   methodLabels,
-  originLabels,
+  originOptionLabels,
   recordFieldConfidence,
   type ValueConfidence,
 } from '../lib/confidence.ts'
@@ -51,7 +49,7 @@ import {
   sourceOrigins,
   specOf,
 } from '../lib/powder-designer.ts'
-import { fallbackName } from '../lib/powder-designs.ts'
+import { fallbackName, provenanceSourceOf } from '../lib/powder-designs.ts'
 import { rawWording } from '../lib/record-values.ts'
 import { controlSize } from '../lib/theme.ts'
 import { tunePowderHref } from '../lib/tune-href.ts'
@@ -287,25 +285,24 @@ export function PowderDesigner() {
       )
     }
     if (!design.provenanceKind) return
-    if (design.provenanceKind === 'measured') {
-      return design.measurementMethod ? measuredConfidence(design.measurementMethod) : undefined
-    }
-    if (design.sourceOrigin) {
-      const level = sourceBaseConfidence({ origin: design.sourceOrigin }, design.provenanceKind)
-      if (!level) return
-      return {
-        confidence: level,
-        base: level,
-        sources: [{ title: design.name.trim() || fallbackName, origin: design.sourceOrigin }],
-      }
-    }
-    return {
-      confidence: 'low',
-      base: 'low',
-      sources: [{ title: design.name.trim() || fallbackName, origin: 'community' }],
-      reasons: ['Source origin not stated'],
-    }
-  }, [built, design.measurementMethod, design.name, design.provenanceKind, design.sourceOrigin])
+    const source = provenanceSourceOf(
+      {
+        fit: design.fit?.block,
+        provenanceKind: design.provenanceKind,
+        measurementMethod: design.measurementMethod || undefined,
+        sourceOrigin: design.sourceOrigin || undefined,
+      },
+      design.name.trim() || fallbackName,
+    )
+    return recordFieldConfidence({ kind: design.provenanceKind, sources: [source] }, 'interior')
+  }, [
+    built,
+    design.fit,
+    design.measurementMethod,
+    design.name,
+    design.provenanceKind,
+    design.sourceOrigin,
+  ])
   const problems = 'problems' in built ? built.problems : []
   const keyed = new Map(problems.flatMap((p) => (p.key ? [[p.key, p.message] as const] : [])))
   const general = problems.filter((p) => !p.key).map((p) => p.message)
@@ -555,7 +552,9 @@ export function PowderDesigner() {
                 ? i18n._({ id: 'powderDesigner.choose', message: 'Choose…' })
                 : i18n._(provenanceText[o as keyof typeof provenanceText]),
           )}
-          {design.provenanceKind === 'measured' &&
+          {(design.provenanceKind === 'measured' ||
+            design.provenanceKind === 'fitted' ||
+            design.fit !== undefined) &&
             select(
               i18n._({ id: 'powderDesigner.measurementMethod', message: 'Measurement method' }),
               design.measurementMethod,
@@ -571,7 +570,7 @@ export function PowderDesigner() {
                   : i18n._(methodLabels[o as keyof typeof methodLabels]),
             )}
           {design.provenanceKind !== '' &&
-            design.provenanceKind !== 'measured' &&
+            !design.fit &&
             select(
               i18n._({ id: 'powderDesigner.sourceOrigin', message: 'Source origin' }),
               design.sourceOrigin,
@@ -584,7 +583,7 @@ export function PowderDesigner() {
               (o) =>
                 o === ''
                   ? i18n._({ id: 'powderDesigner.notStated', message: 'Not stated' })
-                  : i18n._(originLabels[o as keyof typeof originLabels]),
+                  : i18n._(originOptionLabels[o as keyof typeof originOptionLabels]),
             )}
           <Textarea
             label={i18n._({ id: 'powderDesigner.note', message: 'Note' })}

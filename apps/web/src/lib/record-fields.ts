@@ -342,7 +342,13 @@ export function buildRows(
       text(bulletLabels.drivingBands, c.drivingBands?.toString()),
       of('construction.drivingBands'),
     ),
-    ...withConfidence(flag(bulletLabels.leadFree, leadFree(c)), of('construction')),
+    ...withConfidence(
+      flag(bulletLabels.leadFree, leadFree(c)),
+      recordFieldsConfidence(provenance, [
+        ...(c.core?.material ? ['construction.core.material'] : []),
+        ...(c.surface ? ['construction.surface'] : []),
+      ]),
+    ),
   ]
   if (rows.length === 0)
     return withConfidence(

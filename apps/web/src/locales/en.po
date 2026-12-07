@@ -1510,6 +1510,15 @@ msgstr "Cartridge designer"
 msgid "cartridgeRecord.dimensions.cartridge"
 msgstr "Cartridge dimensions"
 
+msgid "confidence.reason.cartridgeEdited"
+msgstr "cartridge dimensions edited without a catalogue standard"
+
+msgid "confidence.reason.cartridgeLow"
+msgstr "cartridge dimensions have low confidence"
+
+msgid "confidence.reason.cartridgeNoSource"
+msgstr "cartridge dimensions not from a catalogue record"
+
 msgid "confidence.reason.powderUnlisted"
 msgstr "cartridge is not listed by the powder maker"
 
@@ -1539,6 +1548,9 @@ msgstr "Cartridge overall length."
 
 msgid "cartridgeDesigner.cartridgeShoulderAngle"
 msgstr "Cartridge shoulder angle"
+
+msgid "confidence.reason.cartridgeSourceMissing"
+msgstr "cartridge source not stated"
 
 msgid "cartridges.column.maxBulletDiameterHelp"
 msgstr "Cartridge value of the CIP sheet, smallest variant."
@@ -1584,6 +1596,9 @@ msgstr "Case capacity estimated"
 
 msgid "interiorInput.volumeHelp"
 msgstr "Case capacity less the bullet inside the case. Measure the water capacity of your own brass: a smaller case raises the pressure."
+
+msgid "confidence.reason.capacityNoSource"
+msgstr "case capacity record source not stated"
 
 msgid "powderCompare.caseFill"
 msgstr "Case fill"
@@ -1948,11 +1963,11 @@ msgstr "Color {color}"
 msgid "targetDesigner.fillHelp"
 msgstr "Color of the zone this ring line bounds on the outside."
 
-msgid "confidence.origin.community"
-msgstr "community"
-
 msgid "recordSources.origin.community"
 msgstr "community"
+
+msgid "confidence.originOption.community"
+msgstr "Community"
 
 msgid "comparePicks.compare"
 msgstr "Compare"
@@ -2725,12 +2740,6 @@ msgstr "Entered"
 msgid "sourceLink.entry.range"
 msgstr "Entered at the range"
 
-msgid "confidence.entry.range"
-msgstr "Entered in range mode"
-
-msgid "confidence.entry.targetDesigner"
-msgstr "Entered in the target designer"
-
 msgid "sourceLink.entry.targetDesigner"
 msgstr "Entered in the target designer"
 
@@ -2760,6 +2769,9 @@ msgstr "ES {value}"
 
 msgid "sessionSummary.esN"
 msgstr "ES, n = {n}"
+
+msgid "confidence.reason.caseLowCapacity"
+msgstr "estimated capacity of the brass record"
 
 msgid "confidence.reason.estimatedCapacity"
 msgstr "estimated capacity record"
@@ -4085,9 +4097,6 @@ msgstr "Maker and product, when no saved load was fired."
 msgid "bulletPhoto.makingSample"
 msgstr "Making the sample photograph…"
 
-msgid "confidence.origin.manufacturer"
-msgstr "manufacturer"
-
 msgid "recordSources.origin.manufacturer"
 msgstr "manufacturer"
 
@@ -4098,6 +4107,9 @@ msgid "bullets.column.manufacturer"
 msgstr "Manufacturer"
 
 msgid "cases.column.manufacturer"
+msgstr "Manufacturer"
+
+msgid "confidence.originOption.manufacturer"
 msgstr "Manufacturer"
 
 msgid "powderCompare.manufacturer"
@@ -5717,11 +5729,11 @@ msgstr "Properties"
 msgid "powderDesigner.provenance"
 msgstr "Provenance"
 
-msgid "confidence.origin.public"
-msgstr "public"
-
 msgid "recordSources.origin.public"
 msgstr "public"
+
+msgid "confidence.originOption.public"
+msgstr "Public"
 
 msgid "reportIssue.public"
 msgstr "Public on GitHub. No photos, files or other records of this browser."
@@ -6812,11 +6824,11 @@ msgstr "Stage points"
 msgid "events.stages"
 msgstr "Stages"
 
-msgid "confidence.origin.standard"
-msgstr "standard"
-
 msgid "recordSources.origin.standard"
 msgstr "standard"
+
+msgid "confidence.originOption.standard"
+msgstr "Standard"
 
 msgid "caseGroup.capacitySpreadHelp"
 msgstr "Standard deviation of the water capacity over the cases measured."
@@ -6877,6 +6889,9 @@ msgstr "Started from {name}."
 
 msgid "confidence.reason.caseStatedCapacity"
 msgstr "stated capacity of the brass record"
+
+msgid "confidence.reason.caseThirdPartyCapacity"
+msgstr "stated capacity of the brass record (third-party)"
 
 msgid "trajectoryInput.pressure"
 msgstr "Station pressure"
@@ -7513,14 +7528,17 @@ msgstr "These strings cannot tell one of the values apart from the burn coeffici
 msgid "powderTune.heldTemperature"
 msgstr "These strings cannot tell the temperature factor from the burn coefficient. It stays at 1 and only the burn coefficient is fitted. Add strings at temperatures further apart."
 
-msgid "confidence.origin.thirdParty"
-msgstr "third-party"
-
 msgid "recordSources.origin.thirdParty"
 msgstr "third-party"
 
+msgid "confidence.originOption.thirdParty"
+msgstr "Third-party"
+
 msgid "confidence.reason.bulletLengthThirdParty"
 msgstr "third-party or derived bullet length"
+
+msgid "confidence.reason.cartridgeMedium"
+msgstr "third-party or derived cartridge dimensions"
 
 msgid "preRelease.updatedMessage"
 msgstr "This app was updated in another tab. Reload this tab to keep saving."

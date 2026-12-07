@@ -130,7 +130,7 @@ describe('provenance basis validation', () => {
   })
 })
 
-describe('provenance lowering and derivedFrom validation', () => {
+describe('provenance lowering validation', () => {
   it('refuses raising confidence via lowerConfidence', () => {
     const photo = provenance.safeParse({
       kind: 'measured',
@@ -158,8 +158,10 @@ describe('provenance lowering and derivedFrom validation', () => {
     })
     expect(derived.success).toBe(false)
   })
+})
 
-  it('refuses circular or missing derivedFrom references', () => {
+describe('provenance derivedFrom validation', () => {
+  it('refuses circular, missing or wrong-kind derivedFrom references', () => {
     const circular = provenance.safeParse({
       kind: 'derived',
       sources: [
@@ -176,5 +178,33 @@ describe('provenance lowering and derivedFrom validation', () => {
       ],
     })
     expect(missing.success).toBe(false)
+    const wrongKind = provenance.safeParse({
+      kind: 'published',
+      sources: [
+        { title: 'Maker', origin: 'manufacturer', fields: ['a'] },
+        { title: 'Bad', origin: 'manufacturer', fields: ['b'], derivedFrom: ['a'] },
+      ],
+    })
+    expect(wrongKind.success).toBe(false)
+  })
+})
+
+describe('diamond derivedFrom DAG scaling', () => {
+  it('validates a 40-layer diamond derivedFrom DAG linearly without exponential blowup', () => {
+    const sources: Array<Record<string, unknown>> = [
+      { title: 'Root', kind: 'published', origin: 'manufacturer', fields: ['f0'] },
+    ]
+    for (let i = 1; i <= 40; i += 1) {
+      const prev = `f${i - 1}`
+      sources.push(
+        { title: `A${i}`, kind: 'derived', fields: [`a${i}`], derivedFrom: [prev, prev] },
+        { title: `B${i}`, kind: 'derived', fields: [`b${i}`], derivedFrom: [prev, prev] },
+        { title: `F${i}`, kind: 'derived', fields: [`f${i}`], derivedFrom: [`a${i}`, `b${i}`] },
+      )
+    }
+    const parsed = provenance.parse({ kind: 'derived', sources })
+    expect(fieldConfidence(parsed, 'f0')?.confidence).toBe('high')
+    expect(fieldConfidence(parsed, 'a1')?.confidence).toBe('medium')
+    expect(fieldConfidence(parsed, 'f40')?.confidence).toBe('low')
   })
 })

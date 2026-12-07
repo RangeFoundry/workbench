@@ -1,7 +1,9 @@
 import {
   type ConfidenceLowering,
   confidenceRank,
+  type MeasurementMethod,
   type SourceRecord,
+  sourceBaseConfidence,
   sourceReference,
 } from '@rangefoundry/schema'
 import { isObject } from './json-object.ts'
@@ -57,6 +59,55 @@ function mergeLowering(
   return { to, reason }
 }
 
+/** Combines two measurement methods conservatively: a reference cannot raise a shared source's method. */
+function mergeMethod(
+  own: MeasurementMethod | undefined,
+  shared: MeasurementMethod | undefined,
+  where: string,
+  errors: string[],
+): MeasurementMethod | undefined {
+  if (!own) return shared
+  if (!shared) return own
+  const ownRank = confidenceRank(sourceBaseConfidence({ method: own }, 'measured') ?? 'low')
+  const sharedRank = confidenceRank(sourceBaseConfidence({ method: shared }, 'measured') ?? 'low')
+  if (ownRank > sharedRank) {
+    errors.push(`${where}: cannot raise measurement method from ${shared} to ${own}`)
+    return shared
+  }
+  return own
+}
+
+function mergeSourceRecord(
+  record: SourceRecord,
+  ref: {
+    note?: string | undefined
+    lowerConfidence?: ConfidenceLowering | undefined
+    method?: MeasurementMethod | undefined
+    [key: string]: unknown
+  },
+  where: string,
+  errors: string[],
+) {
+  const { source: _source, note, lowerConfidence: ownLower, method: ownMethod, ...own } = ref
+  const {
+    id: _id,
+    note: shared,
+    lowerConfidence: sharedLower,
+    method: sharedMethod,
+    ...rest
+  } = record
+  const notes = [note, shared].filter(Boolean).join(' ')
+  const lowerConfidence = mergeLowering(ownLower, sharedLower)
+  const method = mergeMethod(ownMethod, sharedMethod, `${where}.method`, errors)
+  return {
+    ...rest,
+    ...own,
+    ...(method && { method }),
+    ...(lowerConfidence && { lowerConfidence }),
+    ...(notes && { note: notes }),
+  }
+}
+
 /** A reference resolved to the source record with this record's parts, or an embedded source noted. */
 function resolveSource(entry: unknown, at: string, { index, file, errors }: Resolving) {
   if (!isObject(entry)) return entry
@@ -74,18 +125,9 @@ function resolveSource(entry: unknown, at: string, { index, file, errors }: Reso
     }
     return entry
   }
-  const { source: id, note, lowerConfidence: ownLower, ...own } = parsed.data
-  const record = cite(id, index, `${file}: ${at}`, errors)
+  const record = cite(parsed.data.source, index, `${file}: ${at}`, errors)
   if (!record) return entry
-  const { id: _id, note: shared, lowerConfidence: sharedLower, ...rest } = record
-  const notes = [note, shared].filter(Boolean).join(' ')
-  const lowerConfidence = mergeLowering(ownLower, sharedLower)
-  return {
-    ...rest,
-    ...own,
-    ...(lowerConfidence && { lowerConfidence }),
-    ...(notes && { note: notes }),
-  }
+  return mergeSourceRecord(record, parsed.data, `${file}: ${at}`, errors)
 }
 
 /** The title, edition, URL and SHA-256 of a source record that is a rule book. */
