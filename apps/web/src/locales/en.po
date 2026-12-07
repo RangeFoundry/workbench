@@ -1573,6 +1573,9 @@ msgstr "Cases the capacity and the other measured values come from."
 msgid "values.cast"
 msgstr "cast"
 
+msgid "safety.item.data"
+msgstr "Catalogue data comes from maker and other publications, is transcribed or estimated, and can be wrong, out of date or differ from your lot. Each value shows its confidence and source. Check the values that drive pressure against the maker's current publication and measure what you can."
+
 msgid "disciplines.column.category"
 msgstr "Category"
 
@@ -6522,7 +6525,7 @@ msgid "recordFields.slowestTwist"
 msgstr "Slowest twist"
 
 msgid "safety.item.inputs"
-msgstr "Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature."
+msgstr "Small input errors can change the predicted pressure greatly. Stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature."
 
 msgid "values.smallPistol"
 msgstr "Small pistol"
@@ -6649,6 +6652,9 @@ msgstr "Start from a record"
 
 msgid "targetDesigner.startFromRecord"
 msgstr "Start from a record"
+
+msgid "safety.item.workUp"
+msgstr "Start from the start charge published by the powder or bullet maker for your exact components. Work up in small steps and check every step yourself. Never exceed the published maximum."
 
 msgid "interiorInput.startPressure"
 msgstr "Start pressure"
@@ -7824,9 +7830,6 @@ msgstr "With scope and attachments; used only for free recoil."
 
 msgid "burnRateCompare.noCurve"
 msgstr "Without a curve"
-
-msgid "safety.item.workUp"
-msgstr "Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum."
 
 msgid "nav.workbench"
 msgstr "Workbench"

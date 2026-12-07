@@ -40,8 +40,9 @@ Reloading ammunition is dangerous: excess pressure can destroy a firearm and inj
 
 - Results are simulations, not load data. Never use a result as a charge weight or as proof that a load is safe.
 - Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe.
-- Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature.
-- Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum.
+- Catalogue data comes from maker and other publications, is transcribed or estimated, and can be wrong, out of date or differ from your lot. Each value shows its confidence and source. Check the values that drive pressure against the maker's current publication and measure what you can.
+- Small input errors can change the predicted pressure greatly. Stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature.
+- Start from the start charge published by the powder or bullet maker for your exact components. Work up in small steps and check every step yourself. Never exceed the published maximum.
 - Measurements, statistics, group sizes, scores and records shown here can contain errors.
 
 Reloading and shooting are at your own risk: you are responsible for your inputs, loads and safety checks.

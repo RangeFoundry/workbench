@@ -2095,6 +2095,10 @@ msgstr "Hülsen, aus denen die Kapazität und die übrigen gemessenen Werte stam
 msgid "values.cast"
 msgstr "gegossen"
 
+# en: "Catalogue data comes from maker and other publications, is transcribed or estimated, and can be wrong, out of date or differ from your lot. Each value shows its confidence and source. Check the values that drive pressure against the maker's current publication and measure what you can."
+msgid "safety.item.data"
+msgstr "Katalogdaten stammen aus Veröffentlichungen der Hersteller und anderer Quellen, werden abgeschrieben oder geschätzt und können falsch oder veraltet sein oder von Ihrem Los abweichen. Jeder Wert zeigt seine Verlässlichkeit und Quelle. Prüfen Sie die Werte, die den Gasdruck bestimmen, anhand der aktuellen Veröffentlichung des Herstellers und messen Sie, was Sie messen können."
+
 # en: "Category"
 msgid "disciplines.column.category"
 msgstr "Waffenart"
@@ -8692,9 +8696,9 @@ msgstr "Langsamer ({unit})"
 msgid "recordFields.slowestTwist"
 msgstr "Langsamster Drall"
 
-# en: "Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature."
+# en: "Small input errors can change the predicted pressure greatly. Stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature."
 msgid "safety.item.inputs"
-msgstr "Kleine Fehler in den Eingaben können den vorhergesagten Druck stark verändern, und gespeicherte Werte passen möglicherweise nicht zu Ihren Komponenten. Messen Sie, was Sie messen können: Hülsenvolumen, Geschossmaße, Setztiefe, Freiflug des Geschosses, Maße von Lauf und Patronenlager, Temperatur."
+msgstr "Kleine Fehler in den Eingaben können den vorhergesagten Druck stark verändern. Gespeicherte Werte passen möglicherweise nicht zu Ihren Komponenten. Messen Sie, was Sie messen können: Hülsenvolumen, Geschossmaße, Setztiefe, Freiflug des Geschosses, Maße von Lauf und Patronenlager, Temperatur."
 
 # en: "Small pistol"
 msgid "values.smallPistol"
@@ -8863,6 +8867,10 @@ msgstr "Von einem Datensatz ausgehen"
 # en: "Start from a record"
 msgid "targetDesigner.startFromRecord"
 msgstr "Von einem Datensatz ausgehen"
+
+# en: "Start from the start charge published by the powder or bullet maker for your exact components. Work up in small steps and check every step yourself. Never exceed the published maximum."
+msgid "safety.item.workUp"
+msgstr "Beginnen Sie mit der Anfangsladung, die der Hersteller des Treibladungspulvers oder des Geschosses für Ihre genauen Komponenten veröffentlicht hat. Steigern Sie die Treibladung in kleinen Schritten und prüfen Sie jeden Schritt selbst. Überschreiten Sie niemals die veröffentlichte Maximalladung."
 
 # en: "Start pressure"
 msgid "interiorInput.startPressure"
@@ -10429,10 +10437,6 @@ msgstr "Mit Zielfernrohr und Anbauteilen; nur für den freien Rückstoß."
 # en: "Without a curve"
 msgid "burnRateCompare.noCurve"
 msgstr "Ohne Kurve"
-
-# en: "Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum."
-msgid "safety.item.workUp"
-msgstr "Steigern Sie die Treibladung in kleinen Schritten, beginnend mit der Anfangsladung, die der Hersteller des Treibladungspulvers oder des Geschosses für Ihre genauen Komponenten veröffentlicht hat, und prüfen Sie jeden Schritt selbst. Überschreiten Sie niemals die veröffentlichte Maximalladung."
 
 # en: "Workbench"
 msgid "nav.workbench"

@@ -22,14 +22,19 @@ export const safety = {
         'Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe.',
     },
     /*i18n*/ {
+      id: 'safety.item.data',
+      message:
+        "Catalogue data comes from maker and other publications, is transcribed or estimated, and can be wrong, out of date or differ from your lot. Each value shows its confidence and source. Check the values that drive pressure against the maker's current publication and measure what you can.",
+    },
+    /*i18n*/ {
       id: 'safety.item.inputs',
       message:
-        'Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature.',
+        'Small input errors can change the predicted pressure greatly. Stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature.',
     },
     /*i18n*/ {
       id: 'safety.item.workUp',
       message:
-        'Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum.',
+        'Start from the start charge published by the powder or bullet maker for your exact components. Work up in small steps and check every step yourself. Never exceed the published maximum.',
     },
     /*i18n*/ {
       id: 'safety.item.records',

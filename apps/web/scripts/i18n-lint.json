@@ -74,7 +74,6 @@
     "The events and disciplines shot on this target": "events: the verified term of Event is Wettbewerb",
     "Shooting distance": "the compound Schießentfernung translates both words",
     "Measurements, statistics, group sizes, scores and records shown here can contain errors.": "Safety text: its wording changes only after review",
-    "Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature.": "a lot: much, not a component lot",
     "Burn rate, {unit}": "the heading of the burn rate figure, a single line in a narrow box where the full term does not fit",
     "boatTailLength must be zero or more": "zero: the number",
     "meplatDiameter must be zero up to the diameter": "zero: the number",
