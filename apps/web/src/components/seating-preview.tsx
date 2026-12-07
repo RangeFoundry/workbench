@@ -998,6 +998,7 @@ function useReportSeated(
       capacity,
       noCapacity,
       water: o.water,
+      caseProvenance: o.caseProvenance,
       barrelByUser,
       barrelInvalid,
     })
@@ -1168,7 +1169,7 @@ function useCaseProvenance(
 ): Provenance | undefined {
   const caseDetail = useRecord<Case>(
     chosenCase?.waterCapacity !== undefined && caseId
-      ? `/cases/${encodeURIComponent(caseId)}`
+      ? `cases/${encodeURIComponent(caseId)}`
       : undefined,
   )
   return caseDetail.status === 'ok' ? caseDetail.value.provenance : undefined

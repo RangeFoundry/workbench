@@ -325,20 +325,24 @@ const createMemo = <S extends ConfidenceSourceLike>(): ResolveMemo<S> => ({
 function resolveMatchedSource<S extends ConfidenceSourceLike>(
   provenance: { kind: ProvenanceKind; sources: readonly S[] },
   match: { source: S; index: number },
-  visitingSources: ReadonlySet<number>,
+  visitingSources: Set<number>,
   memo: ResolveMemo<S>,
 ): SourceOutcome {
   const cached = memo.sources.get(match.index)
   if (cached) return cached
   if (visitingSources.has(match.index)) return { cycle: true }
-  const nextVisiting = new Set(visitingSources)
-  nextVisiting.add(match.index)
+  visitingSources.add(match.index)
   let cycleHit = false
-  const derived = sourceConfidence(match.source, provenance.kind, (dep) => {
-    const sub = deriveField(provenance, dep, nextVisiting, memo)
-    if (sub.cycle) cycleHit = true
-    return sub.result?.confidence
-  })
+  let derived: SourceConfidenceResult | undefined
+  try {
+    derived = sourceConfidence(match.source, provenance.kind, (dep) => {
+      const sub = deriveField(provenance, dep, visitingSources, memo)
+      if (sub.cycle) cycleHit = true
+      return sub.result?.confidence
+    })
+  } finally {
+    visitingSources.delete(match.index)
+  }
   let outcome: SourceOutcome = {}
   if (cycleHit) outcome = { cycle: true }
   else if (derived) outcome = { derived }
@@ -356,7 +360,7 @@ function appendUnique(list: string[], items: readonly (string | undefined)[]) {
 function deriveField<S extends ConfidenceSourceLike>(
   provenance: { kind: ProvenanceKind; sources: readonly S[] },
   fieldPath: string,
-  visitingSources: ReadonlySet<number>,
+  visitingSources: Set<number>,
   memo: ResolveMemo<S>,
 ): FieldOutcome<S> {
   const cached = memo.fields.get(fieldPath)
@@ -374,7 +378,7 @@ function deriveField<S extends ConfidenceSourceLike>(
 function combineMatchedSources<S extends ConfidenceSourceLike>(
   provenance: { kind: ProvenanceKind; sources: readonly S[] },
   matched: { source: S; index: number }[],
-  visitingSources: ReadonlySet<number>,
+  visitingSources: Set<number>,
   memo: ResolveMemo<S>,
 ): FieldOutcome<S> {
   const bases: ConfidenceClass[] = []

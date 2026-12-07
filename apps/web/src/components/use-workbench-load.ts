@@ -67,6 +67,7 @@ import { timeText } from '../lib/dates.ts'
 import { exampleFields } from '../lib/examples.ts'
 import { fieldError } from '../lib/field-error.ts'
 import {
+  close,
   type FieldSpec,
   type Fields,
   type FieldValue,
@@ -328,7 +329,7 @@ function photoBulletConfidence(data: UserBullet | undefined) {
   const hasLength =
     photoLength !== undefined &&
     typeof overrideLength === 'number' &&
-    Math.abs(overrideLength - photoLength) <= 1e-6 * Math.max(1, Math.abs(photoLength))
+    close(overrideLength, photoLength)
   return { scaleBasis: photo.scaleBasis, hasLength }
 }
 
@@ -375,12 +376,15 @@ function powderConfidenceInputs(o: ConfidenceBuildArgs): PressureConfidenceInput
   }
 }
 
-const volumeProvenanceState = (
-  measuredCapacity: number | undefined,
-  runVolume: number | undefined,
-  suggestion: Suggestion | undefined,
-  seatedVolume: number | undefined,
-) => {
+const volumeProvenanceState = (o: {
+  measuredCapacity: number | undefined
+  runVolume: number | undefined
+  suggestion: Suggestion | undefined
+  seatedVolume: number | undefined
+  hasWater: boolean
+  hasCartridgeDesign: boolean
+}) => {
+  const { measuredCapacity, runVolume, suggestion, seatedVolume, hasWater, hasCartridgeDesign } = o
   const derived = [suggestion?.approximate ? undefined : suggestion?.si, seatedVolume]
   const same = (v: number | undefined) =>
     runVolume !== undefined &&
@@ -389,9 +393,9 @@ const volumeProvenanceState = (
     v > 0 &&
     Math.abs(v - runVolume) <= 1e-9 * v
   const measuredVolume = volumeMeasured({ measuredCapacity, volume: runVolume, derived })
-  const volumeFollowsWater = derived.some(same)
-  const volumeFollowsOutline =
-    !volumeFollowsWater && suggestion?.approximate === true && same(suggestion.si)
+  const followsDefault = same(suggestion?.si) || same(seatedVolume)
+  const volumeFollowsWater = hasWater && followsDefault
+  const volumeFollowsOutline = !hasWater && hasCartridgeDesign && followsDefault
   return { measuredVolume, volumeFollowsWater, volumeFollowsOutline }
 }
 
@@ -3055,12 +3059,14 @@ export function useWorkbenchState() {
   }) {
     const { body, steps, first, plan } = a
     runs.current += 1
-    const { measuredVolume, volumeFollowsWater, volumeFollowsOutline } = volumeProvenanceState(
-      measuredWaterCapacity,
-      a.run.fields.volume?.si,
-      suggestions.volume,
-      a.run.seated.volume,
-    )
+    const { measuredVolume, volumeFollowsWater, volumeFollowsOutline } = volumeProvenanceState({
+      measuredCapacity: measuredWaterCapacity,
+      runVolume: a.run.fields.volume?.si,
+      suggestion: suggestions.volume,
+      seatedVolume: a.run.seated.volume,
+      hasWater: a.run.seated.water !== undefined,
+      hasCartridgeDesign: cartridgeDesign !== undefined,
+    })
     const noCoefficient = noCoefficientOf(chosenPowder)
     const unlisted = unlistedCartridge(powder, cartridge)
     const confidenceInputs = buildConfidenceInputs({

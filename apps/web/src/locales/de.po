@@ -9186,7 +9186,7 @@ msgstr "angegebenes Volumen des Hülsen-Datensatzes"
 
 # en: "stated capacity of the brass record (third-party)"
 msgid "confidence.reason.caseThirdPartyCapacity"
-msgstr "angegebenes Hülsenvolumen des Hülsendatensatzes (Drittanbieter)"
+msgstr "angegebenes Hülsenvolumen des Hülsendatensatzes (Drittquelle)"
 
 # en: "Station pressure"
 msgid "trajectoryInput.pressure"
@@ -10040,7 +10040,7 @@ msgstr "Drittquelle"
 
 # en: "Third-party"
 msgid "confidence.originOption.thirdParty"
-msgstr "Drittanbieter"
+msgstr "Drittquelle"
 
 # en: "third-party or derived bullet length"
 msgid "confidence.reason.bulletLengthThirdParty"
