@@ -18,6 +18,7 @@ import {
 import { flushSync } from 'react-dom'
 import { basePath } from '@/platform/build-env.ts'
 import Link from '@/platform/link.tsx'
+import { useAddress } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import {
   type DirectorySort,
@@ -161,16 +162,17 @@ export function useListState(facetKeys: readonly string[] = noFacetKeys) {
   const [state, setState] = useState<DirectoryState>(emptyDirectory)
   // the list's own route: a later one is the page a row opened, which the list's address must not reach
   const [route] = useState(useRoute())
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- the keys of a list are fixed
-  useEffect(() => setState(readDirectory(window.location.search, facetKeys)), [])
+  const address = useAddress()
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- the keys of a list are fixed, and the address is read once
+  useEffect(() => setState(readDirectory(address.search(), facetKeys)), [])
   useEffect(() => {
     // the first render's empty state is not the URL's: written only after a change
     if (state === emptyDirectory) return
-    const { pathname, search } = window.location
+    const search = address.search()
     const next = writeDirectory(state, search, facetKeys)
-    if (next !== search) window.history.replaceState(window.history.state, '', `${pathname}${next}`)
+    if (next !== search) address.replaceSearch(next)
     keepListSearch(route, next)
-  }, [state, facetKeys, route])
+  }, [state, facetKeys, route, address])
   const set = useCallback(
     (next: Partial<DirectoryState>) => setState((s) => ({ ...s, ...next })),
     [],

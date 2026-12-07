@@ -1,5 +1,6 @@
 import { useRouter } from '@tanstack/react-router'
 import type { AnchorHTMLAttributes, MouseEvent, Ref } from 'react'
+import { usePageHost } from './page-host.tsx'
 
 type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   href: string
@@ -25,7 +26,7 @@ const inApp = (
   (!anchor.target || anchor.target === '_self') &&
   anchor.download === undefined
 
-/** The app's link: a plain anchor, with no `aria-current` of the router's own link, navigating in the app on a plain click. */
+/** The app's link: a plain anchor, with no `aria-current` of the router's own link, navigating in the app on a plain click; in host mode the host follows it. */
 export default function Link({
   href,
   replace = false,
@@ -36,6 +37,7 @@ export default function Link({
   ...anchor
 }: LinkProps) {
   const router = useRouter()
+  const host = usePageHost()
   if (!href.startsWith('/') || href.startsWith('//'))
     return (
       <a {...anchor} href={href} onClick={onClick}>
@@ -52,8 +54,10 @@ export default function Link({
         stay = true
       },
     })
+    if (stay) return
+    if (host) host.navigate(href, replace)
     // the router takes the base off an href, so an app path that starts like the base needs it on
-    if (!stay) void router.navigate({ href: served(href), replace })
+    else void router.navigate({ href: served(href), replace })
   }
   return (
     <a {...anchor} href={served(href)} onClick={follow}>

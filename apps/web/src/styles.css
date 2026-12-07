@@ -62,5 +62,6 @@
 @import "@rangefoundry/design-tokens/tokens.css";
 @import "@rangefoundry/design-tokens/mantine-print.css";
 @import "./globals.css";
+@import "./record-pages.css";
 @import "./platform/fonts/fonts.css";
 @import "./theme.css";
