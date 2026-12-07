@@ -79,7 +79,7 @@
     "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "storybook": "10.6.8",
+    "storybook": "11.0.1",
     "typescript": "catalog:",
     "vite": "8.4.1",
     "vitest": "catalog:"
