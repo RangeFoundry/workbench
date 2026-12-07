@@ -25,21 +25,16 @@ export function useShellActions(): { pages: Command[]; commands: Command[] } {
   const { i18n } = useLingui()
   return {
     pages: [
-      { label: i18n._({ id: 'shellActions.home', message: 'Home' }), run: () => router.push('/') },
+      { href: '/', label: /*i18n*/ { id: 'shellActions.home', message: 'Home' } },
       // the pages, and each tab of the Library pages by its own name (Powders, Firearms…)
-      ...sections.flatMap((s) =>
-        s.pages.flatMap((p) =>
-          [p, ...('tabs' in p ? p.tabs : [])].map((x) => ({
-            label: i18n._(x.label),
-            run: () => router.push(x.href),
-          })),
-        ),
-      ),
+      ...sections.flatMap((s) => s.pages.flatMap((p) => [p, ...('tabs' in p ? p.tabs : [])])),
       // every other page: the tools a list or record also opens, and the user's own records
-      ...[...moreTools, ...myRecords]
-        .filter((x) => x.href !== '/firearms')
-        .map((x) => ({ label: i18n._(x.label), run: () => router.push(x.href) })),
-    ],
+      ...moreTools,
+      ...myRecords,
+    ]
+      // a list that is a Database tab and one of the own records counts once
+      .filter((x, i, all) => all.findIndex((y) => y.label.id === x.label.id) === i)
+      .map((x) => ({ label: i18n._(x.label), run: () => router.push(x.href) })),
     commands: [
       { label: i18n._({ id: 'shell.settings', message: 'Settings' }), run: () => openSettings() },
       {

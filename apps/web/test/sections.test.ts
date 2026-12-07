@@ -15,18 +15,20 @@ const hrefs: string[] = sections.flatMap((s) => s.pages.map((p) => p.href))
 it('lists the two groups in order: tools, then the library; four pages in all', () => {
   expect(sections[0].pages.map((p) => p.href)).toEqual(['/workbench', '/session', '/groups'])
   expect(databaseTabs.map((t) => t.href)).toEqual([
-    '/firearms',
     '/cartridges',
-    '/cases',
-    '/primers',
-    '/powders',
     '/bullets',
+    '/powders',
+    '/primers',
     '/targets',
     '/disciplines',
     '/federations',
+    '/firearms',
+    '/cases',
+    '/firearms/log',
+    '/events',
   ])
   // the Database opens on its first tab, where the tab bar starts
-  expect(sections[1].pages.map((p) => p.href)).toEqual(['/firearms'])
+  expect(sections[1].pages.map((p) => p.href)).toEqual(['/cartridges'])
   // Settings is a dialog, no page
   expect(hrefs).not.toContain('/settings')
 })
@@ -41,9 +43,8 @@ const listed = new Set([...hrefs, ...databaseTabs.map((t) => t.href)])
 
 it('holds every static page route as a page or a tab, and each is covered by one page', () => {
   expect(new Set(routes.filter((r) => listed.has(r)))).toEqual(listed)
-  // Events has no tab of the Database, so no rail item is current on it
   for (const r of routes.filter((r) => r !== '/offline'))
-    expect(hrefs.filter((h) => pageCoversRoute(h, r)).length, r).toBe(r === '/events' ? 0 : 1)
+    expect(hrefs.filter((h) => pageCoversRoute(h, r)).length, r).toBe(1)
 })
 
 it('marks no page current on the offline page, which answers for any page not stored', () => {
@@ -52,8 +53,8 @@ it('marks no page current on the offline page, which answers for any page not st
 })
 
 it('marks Database current on the federation pages and the burn-rate overlay it links to', () => {
-  expect(hrefs.filter((h) => pageCoversRoute(h, '/federations/dsb'))).toEqual(['/firearms'])
-  expect(hrefs.filter((h) => pageCoversRoute(h, '/powders/burn-rates'))).toEqual(['/firearms'])
+  expect(hrefs.filter((h) => pageCoversRoute(h, '/federations/dsb'))).toEqual(['/cartridges'])
+  expect(hrefs.filter((h) => pageCoversRoute(h, '/powders/burn-rates'))).toEqual(['/cartridges'])
 })
 
 it('marks the Database current on the firearms and the case group editor', () => {
@@ -61,14 +62,14 @@ it('marks the Database current on the firearms and the case group editor', () =>
     expect(
       hrefs.filter((h) => pageCoversRoute(h, r)),
       r,
-    ).toEqual(['/firearms'])
+    ).toEqual(['/cartridges'])
   expect(hrefs.filter((h) => pageCoversRoute(h, '/'))).toEqual([])
 })
 
 it('shows a tab bar on the route of a tab only, not on a record or a designer under it', () => {
-  expect(libraryOf('/bullets')?.href).toBe('/firearms')
-  expect(libraryOf('/firearms')?.href).toBe('/firearms')
-  expect(libraryOf('/federations')?.href).toBe('/firearms')
+  expect(libraryOf('/bullets')?.href).toBe('/cartridges')
+  expect(libraryOf('/firearms')?.href).toBe('/cartridges')
+  expect(libraryOf('/federations')?.href).toBe('/cartridges')
   for (const r of [
     '/cases/editor',
     '/bullets/designer',
@@ -93,9 +94,9 @@ it('covers each designer by the Database, not by a link of its own', () => {
   for (const list of ['/bullets', '/cartridges', '/targets', '/powders']) {
     expect(routes).toContain(`${list}/designer`)
     expect(hrefs).not.toContain(`${list}/designer`)
-    expect(pageCoversRoute('/firearms', `${list}/designer`)).toBe(true)
+    expect(pageCoversRoute('/cartridges', `${list}/designer`)).toBe(true)
   }
-  expect(pageCoversRoute('/firearms', '/bulletsx')).toBe(false)
+  expect(pageCoversRoute('/cartridges', '/bulletsx')).toBe(false)
 })
 
 it('names a Pages URL by its route: no trailing slash, the root as is', () => {

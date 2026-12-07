@@ -48,9 +48,9 @@ export function AppFrame({
   const footer = bar !== undefined && !barHidden
   return (
     <AppShell
-      header={{ height: { base: 52, lg: 56 } }}
+      header={{ height: { base: 44, sm: 52, lg: 56 } }}
       navbar={{ width: '5.5rem', breakpoint: 'sm', collapsed: { mobile: true } }}
-      footer={{ height: { base: 56, sm: 0 }, collapsed: !footer }}
+      footer={{ height: { base: 54, sm: 0 }, collapsed: !footer }}
       padding="md"
     >
       <TopBar

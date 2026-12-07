@@ -260,7 +260,7 @@ test('the record bar holds the badges and actions, the fact cards the pressures 
   await expect(country).toHaveText('Germany')
   await expect(country.locator('svg')).toHaveCount(0)
   // no units switch of its own: the preset of Settings
-  await expect(page.getByRole('radiogroup', { name: 'Units' })).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('radiogroup', { name: 'Units' })).toHaveCount(0)
 })
 
 test('the strip and table follow the US preset: psi and inches', async ({ page }) => {

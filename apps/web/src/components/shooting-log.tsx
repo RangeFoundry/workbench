@@ -64,6 +64,7 @@ import type { Worded } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/shooting-log.json' with { type: 'json' }
 import { confirmDialog, offerUndo } from './confirm.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
+import { LibraryTabs } from './library-tabs.tsx'
 import { BarButton, useDisciplines } from './log-parts.tsx'
 import { BarCount, PageBar } from './page-bar.tsx'
 import { PrintButton } from './record-actions.tsx'
@@ -1120,6 +1121,7 @@ export function ShootingLog() {
           </>
         }
       />
+      <LibraryTabs />
       <input
         ref={file}
         type="file"

@@ -3071,11 +3071,13 @@ function panelOf(heading: true | undefined) {
   return heading === undefined ? '' : ' page-panel'
 }
 
-/** The editor's height on a phone: from its top edge, not a flex share of the page. */
+/** The editor's height on a phone: from its top edge to the bottom bar, not a flex share of the page. */
 function editorStyle(phoneTop: number | undefined, sheetOpen: boolean): CSSProperties | undefined {
   if (phoneTop === undefined) return undefined
   // with the panels open the photo and the panels below it set the height and the page scrolls
-  return sheetOpen ? { flex: 'none' } : { height: `calc(100dvh - ${phoneTop}px)`, flex: 'none' }
+  return sheetOpen
+    ? { flex: 'none' }
+    : { height: `calc(100dvh - ${phoneTop}px - var(--app-shell-footer-offset, 0px))`, flex: 'none' }
 }
 
 /** The hint of the active tool, or what the tool needs next. */

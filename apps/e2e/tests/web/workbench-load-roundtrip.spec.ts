@@ -73,7 +73,10 @@ test('a saved load reopens with every field as it was and nothing unsaved', asyn
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page.getByRole('button', { name, exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Saved loads' })
+    .getByRole('button', { name, exact: true })
+    .click()
   await expect.poll(values).toEqual(before)
   // the generic brass case gives the capacity again
   await expect(capacity).toHaveAttribute('placeholder', /^3\.6/)
@@ -134,7 +137,10 @@ test('a diameter and length typed over the bullet record are saved as typed valu
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page.getByRole('button', { name, exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Saved loads' })
+    .getByRole('button', { name, exact: true })
+    .click()
   await expect.poll(values).toEqual(before)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   // an emptied field follows the record again once it is left
@@ -177,7 +183,10 @@ test('a load of records keeps the charge, the travel and the start pressure of a
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page.getByRole('button', { name, exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Saved loads' })
+    .getByRole('button', { name, exact: true })
+    .click()
   await expect.poll(values).toEqual(before)
   await expect(page.locator('.file-state')).toContainText('Saved')
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)

@@ -61,15 +61,28 @@
   font-size: var(--mantine-font-size-lg);
   font-weight: 600;
 }
-@media (width < 48em) {
-  .library-tabs .mantine-Tabs-list {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
+/* My Locker: a rule and its name before the user's own lists */
+.library-tabs-group {
+  display: flex;
+  align-items: center;
+  margin-inline-start: var(--space-sm);
+  padding-inline: var(--space-sm) var(--space-2xs);
+  border-inline-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
 
-  .library-tabs .mantine-Tabs-tab {
-    flex: none;
-  }
+/* one row that scrolls sideways where it is wider than the page: the current tab stays in view (library-tabs.tsx) */
+.library-tabs .mantine-Tabs-list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.library-tabs .mantine-Tabs-tab {
+  flex: none;
+  padding-inline: var(--space-xs);
 }
 
 /* Mantine 9.7.2 widens a clearable Select's right section for the clear button, but its rule for
@@ -1548,7 +1561,11 @@ html:root {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+    height: calc(
+      100dvh -
+      var(--app-shell-header-offset, 0rem) -
+      var(--app-shell-footer-offset, 0rem)
+    );
   }
 
   .page-shell #main:has(.workbench > .workspace-bar) :is(.workspace, .workspace-tabs) {

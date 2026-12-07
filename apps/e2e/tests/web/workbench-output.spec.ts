@@ -265,7 +265,10 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page.getByRole('button', { name: saved, exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Saved loads' })
+    .getByRole('button', { name: saved, exact: true })
+    .click()
   await loadForm(page)
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')

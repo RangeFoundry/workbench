@@ -376,6 +376,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       title: nth(titles, i),
       active: tb.key === active,
       unsaved: tb.key === active ? unsaved : tb.unsaved,
+      outcome: tb.key === active ? load.outcome : tb.outcome,
     })),
     close,
     deleted,
