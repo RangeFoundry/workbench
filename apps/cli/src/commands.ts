@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { readPublishedLoads } from '@rangefoundry/catalog-files'
 import { compareKeys, type SourceRecord, sourceRecord } from '@rangefoundry/schema'
+import { nth } from '@rangefoundry/statistics'
 import { DataError, ExpectedError, NoInputError, Refusal, UsageError } from './errors.ts'
 import { type InteriorModel, type Outcome, outcomes } from './evaluate.ts'
 import { fitPowders, notFittedReasons, type PressureKey, priorLines, withFit } from './fit.ts'
@@ -12,6 +13,7 @@ import {
   type Grouping,
   groupsOf,
   halfWidthOf,
+  isUsed,
   metricsOf,
   widthByBarrel,
 } from './metrics.ts'
@@ -32,6 +34,12 @@ import {
 import { type Row, readRows } from './rows.ts'
 import { type Split, splitOf, splitSalt } from './split.ts'
 import { systemErrorCode } from './system-error.ts'
+import {
+  cachedScorer,
+  extrapolationSplits,
+  leaveOneSourceOut,
+  type SubsetScorer,
+} from './validation-splits.ts'
 import { inputsOf, modelVersion, sha256 } from './version.ts'
 
 /** What `verify` and `compare` read: the rows, the records, the split and the sealed-split switch. */
@@ -354,7 +362,11 @@ function leftOut({ rows, records }: Prepared, model: InteriorModel, split: Split
 }
 
 /** An evaluation with the error of each used row of the split, which `verify` adds with `--per-row` and `compare` pairs. */
-type Evaluated = Evaluation & { rows?: RowError[] | undefined }
+type Evaluated = Evaluation & {
+  rows?: RowError[] | undefined
+  leaveOneSourceOut?: VerifyResult['leaveOneSourceOut']
+  extrapolation?: VerifyResult['extrapolation']
+}
 
 /** The values of the saved fit of `--fit` for an evaluation of `model`, which carries the fit's version and the version a fit of this build with the fit's options has; a `Refusal` for a fit of another model. */
 function screenOf(path: string, data: Prepared, model: Model) {
@@ -375,8 +387,80 @@ function screenOf(path: string, data: Prepared, model: Model) {
   }
 }
 
+/** Applies `fitted` to `records`, marking powders that appear only in `heldRows` as `noUsableRow` so record parameters never leak into a held-out fold. */
+function fitOverlay(records: Records, fitted: ReturnType<typeof fitOf>, heldRows: readonly Row[]) {
+  const unnamed = [...new Set(heldRows.map((r) => r.powder))].filter(
+    (id) =>
+      records.powders.get(id)?.interior &&
+      !Object.hasOwn(fitted.powders, id) &&
+      !Object.hasOwn(fitted.notFitted, id),
+  )
+  const notFitted = {
+    ...fitted.notFitted,
+    ...Object.fromEntries(unnamed.map((id) => [id, 'noUsableRow' as const])),
+  }
+  return {
+    records: withFit(records, { powders: fitted.powders, notFitted }),
+    summary: summaryOf({ ...fitted, pressure: fitted.summary.pressure, notFitted }),
+  }
+}
+
+/** Scorer that refits powders on `kept` training rows only and evaluates `held` validation rows; returns null when the reduced subset lacks what the fit options need. */
+function fitSubsetScorer(options: Options, data: Prepared, model: Model): SubsetScorer {
+  // never reuse a saved --family choice made on all training rows in a held-out subset fit
+  const subsetOptions = { ...options, family: undefined }
+  return (kept, held) => {
+    if (kept.length === 0 || held.length === 0) return null
+    const keptRows = kept.map((o) => nth(data.rows, o.index))
+    const heldRows = held.map((o) => nth(data.rows, o.index))
+    let fitted: ReturnType<typeof fitOf>
+    try {
+      fitted = fitOf(subsetOptions, { ...data, rows: keptRows }, model, ['training'])
+    } catch (error) {
+      if (error instanceof Refusal || error instanceof DataError) return null
+      throw error
+    }
+    const { records, summary } = fitOverlay(data.records, fitted, heldRows)
+    const keptOut = estimatedNotUsed(outcomes(keptRows, records, model.interior, ['training']))
+    if (keptOut.filter(isUsed).length === 0) return null
+    const heldOut = estimatedNotUsed(outcomes(heldRows, records, model.interior, ['validation']))
+    return {
+      interval: { basis: 'training', ...halfWidthOf(keptOut) },
+      scored: heldOut,
+      fit: summary,
+    }
+  }
+}
+
+/** Leave-one-source-out and blocked extrapolation splits for a `--split validation` run; empty otherwise. */
+function validationSplitsOf(
+  include: boolean,
+  run: {
+    options: Options
+    data: Prepared
+    model: Model
+    training: Outcome[]
+    validation: Outcome[]
+  },
+) {
+  if (!include) return {}
+  const scorer =
+    run.options.params === 'fit-on-training'
+      ? fitSubsetScorer(run.options, run.data, run.model)
+      : cachedScorer
+  return {
+    leaveOneSourceOut: leaveOneSourceOut(run.training, run.validation, scorer),
+    extrapolation: extrapolationSplits(run.training, run.validation, run.data.records, scorer),
+  }
+}
+
 /** What the model selected by `spec` gives on the split, with the burn coefficients fitted under it in a `fit-on-training` run, or those of the `--fit` file; refuses a split with no evaluable row. */
-async function evaluateModel(spec: string, options: Options, data: Prepared): Promise<Evaluated> {
+async function evaluateModel(
+  spec: string,
+  options: Options,
+  data: Prepared,
+  includeValidationSplits = false,
+): Promise<Evaluated> {
   const model = await loadModel(spec)
   const fitted = fittedFor(options, data, model)
   const records = fitted?.records ?? data.records
@@ -385,11 +469,8 @@ async function evaluateModel(spec: string, options: Options, data: Prepared): Pr
   const estimated = run.filter((o) => o.estimatedCapacity && o.split === options.split)
   const all = estimatedNotUsed(run)
   const inSplit = all.filter((o) => o.split === options.split)
-  const evaluation = evaluate(
-    inSplit,
-    all.filter((o) => o.split === 'training'),
-    options.groupBy,
-  )
+  const training = all.filter((o) => o.split === 'training')
+  const evaluation = evaluate(inSplit, training, options.groupBy)
   if (evaluation.overall.rows.used === 0)
     throw new Refusal(
       `no row of the ${options.split} split could be evaluated (${evaluation.overall.rows.inSplit} in the split)`,
@@ -410,6 +491,13 @@ async function evaluateModel(spec: string, options: Options, data: Prepared): Pr
       estimatedCapacity: metricsOf(estimated, widthByBarrel(evaluation.interval.byBarrel)),
     }),
     ...fitPartsOf(fitted),
+    ...validationSplitsOf(includeValidationSplits, {
+      options,
+      data,
+      model,
+      training,
+      validation: inSplit,
+    }),
     rows: errorsOf(inSplit, estimated),
   }
 }
@@ -473,24 +561,14 @@ function scoreFold({ options, data, model, pool, foldOf }: FoldRun, fold: number
     fitOf(options, { ...data, rows: pool.filter((r) => !held(r)) }, model, foldSplits),
   )
   // as in a full fit, a powder without a fit row has no value, so its rows count as noPowderModel
-  const unnamed = [...new Set(pool.filter(held).map((r) => r.powder))].filter(
-    (id) =>
-      data.records.powders.get(id)?.interior &&
-      !Object.hasOwn(fitted.powders, id) &&
-      !Object.hasOwn(fitted.notFitted, id),
-  )
-  const notFitted = {
-    ...fitted.notFitted,
-    ...Object.fromEntries(unnamed.map((id) => [id, 'noUsableRow' as const])),
-  }
-  const records = withFit(data.records, { powders: fitted.powders, notFitted })
+  const { records, summary } = fitOverlay(data.records, fitted, pool.filter(held))
   const run = outcomes(data.rows, records, model.interior, foldSplits)
   const all = estimatedNotUsed(run)
   const { byBarrel, trainingRows } = halfWidthOf(all.filter((o) => !held(o.row)))
   return {
     fold,
     cartridges: [...foldOf].flatMap(([id, f]) => (f === fold ? [id] : [])).toSorted(compareKeys),
-    fit: summaryOf({ ...fitted, pressure: fitted.summary.pressure, notFitted }),
+    fit: summary,
     interval: { basis: foldPool, byBarrel, trainingRows },
     scored: all.filter((o) => held(o.row)),
     estimated: run.filter((o) => o.estimatedCapacity && held(o.row)),
@@ -580,7 +658,12 @@ export async function verify(options: Options, spec = builtInName): Promise<Veri
   const data = prepare(options)
   const { rows, ...evaluation } = options.folds
     ? await evaluateFolds(spec, options, data)
-    : await evaluateModel(spec, options, data)
+    : await evaluateModel(
+        spec,
+        options,
+        data,
+        options.split === 'validation' && options.fit === undefined,
+      )
   return {
     schemaVersion,
     notice,
@@ -653,6 +736,8 @@ async function baselineOf(spec: string, options: Options, data: Prepared): Promi
     inputs,
     published: _p,
     folds,
+    leaveOneSourceOut: _loso,
+    extrapolation: _extrap,
     ...evaluation
   } = savedResult(spec, 'baseline')
   // its rows were scored by five fits, the candidate's by one

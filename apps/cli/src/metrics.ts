@@ -1,6 +1,6 @@
 import { handgunBarrelLengthLimit } from '@rangefoundry/ballistics'
 import { compareKeys, fromSi } from '@rangefoundry/schema'
-import { percentile } from '@rangefoundry/statistics'
+import { chiSquareCdf, percentile } from '@rangefoundry/statistics'
 import type { Outcome } from './evaluate.ts'
 import { reasons } from './evaluate.ts'
 import { basisOf } from './fit.ts'
@@ -168,6 +168,37 @@ function elasticityOf(used: readonly Used[]) {
   }
 }
 
+/** Half width of the central 90 % normal interval, in standard deviations (Phi^-1(0.95)). */
+const centralNinetySigmas = 1.6448536269514722
+
+/** Decile bins of the probability integral transform histogram. */
+const pitBins = 10
+
+/** Standard normal CDF via the chi-square CDF with one degree of freedom. */
+const normalCdf = (z: number) => 0.5 * (1 + Math.sign(z) * chiSquareCdf(z * z, 1))
+
+/** Probability integral transform of `o` under the normal whose central 90 % interval is model * (1 +/- halfWidth). */
+function pitOf(o: Used, halfWidth: number) {
+  const diff = o.row.velocity - o.prediction.velocity
+  if (halfWidth <= 0) {
+    if (diff === 0) return 0.5
+    return diff > 0 ? 1 : 0
+  }
+  return normalCdf((centralNinetySigmas * diff) / (o.prediction.velocity * halfWidth))
+}
+
+/** Share of `used` in each of ten PIT decile bins [0, 0.1) to [0.9, 1.0]; every row has a non-null half width. */
+function pitHistogram(used: readonly Used[], widthOf: (o: Outcome) => number | null) {
+  const counts = Array.from({ length: pitBins }, () => 0)
+  for (const o of used) {
+    const width = widthOf(o)
+    if (width === null) continue
+    const bin = Math.min(pitBins - 1, Math.max(0, Math.floor(pitOf(o, width) * pitBins)))
+    counts[bin] = (counts[bin] ?? 0) + 1
+  }
+  return counts.map((n) => n / used.length)
+}
+
 /** The metrics of a group of rows; `halfWidth` is the interval of {@link halfWidthOf}, coverage null when a used row has none. */
 export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metrics {
   const used = items.filter(isUsed)
@@ -204,7 +235,7 @@ export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metr
     interval:
       used.length === 0 || used.some((o) => widthOf(o) === null)
         ? null
-        : { coverage: covered.length / used.length },
+        : { coverage: covered.length / used.length, pit: pitHistogram(used, widthOf) },
     elasticity: elasticityOf(used),
   }
 }

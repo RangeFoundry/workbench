@@ -76,9 +76,18 @@ const metrics = z.object({
       coverage: fraction.describe(
         'Share of the used rows whose printed velocity is inside the interval.',
       ),
+      pit: z
+        .array(fraction)
+        .length(10)
+        .optional()
+        .describe(
+          'Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.',
+        ),
     })
     .nullable()
-    .describe('Coverage of the 90 % interval; null without rows or without an interval.'),
+    .describe(
+      'Coverage and PIT check of the 90 % interval; null without rows or without an interval.',
+    ),
   elasticity: z
     .object({
       velocity: elasticity.describe(
@@ -377,6 +386,67 @@ const folds = z
     'With `--folds`: grouped cross-validation by cartridge over the training and validation splits; no row of the test split is read. In `verify`, the evaluation holds the rows of every fold together, each scored by the fit without its fold. In `fit`, the fit outside `folds` stays on the training rows.',
   )
 
+const extrapolationTail = z
+  .object({
+    threshold: z
+      .number()
+      .describe(
+        'Axis cutoff over used training and validation rows: 10th percentile for `bottom`, 90th percentile for `top`.',
+      ),
+    strict: z
+      .literal(true)
+      .optional()
+      .describe(
+        'Present when a tie at the axis bound makes the tail strict (`<` or `>`) instead of inclusive (`<=` or `>=`).',
+      ),
+    interval: interval.describe('Interval calibrated on the training rows outside this tail.'),
+    overall: metrics.describe('Held-out validation rows in this tail.'),
+    fit: fitSummary
+      .optional()
+      .describe('With `--params fit-on-training`: fit on the training rows outside this tail.'),
+  })
+  .nullable()
+  .meta({ id: 'extrapolationTail' })
+  .describe(
+    'Held-out validation rows in this 10 % tail scored against training rows outside it; null when the axis has no spread, training has no usable row, validation has no row in the tail or a fit refuses the subset.',
+  )
+
+const extrapolationAxis = z.object({
+  bottom: extrapolationTail,
+  top: extrapolationTail,
+})
+
+const extrapolation = z
+  .object({
+    chargeRatio: extrapolationAxis.describe(
+      'Blocked 10 % tails of charge-to-bullet mass ratio (m_c / m_p, dimensionless).',
+    ),
+    barrelLength: extrapolationAxis.describe('Blocked 10 % tails of barrel length (mm).'),
+    boreDiameter: extrapolationAxis.describe(
+      'Blocked 10 % tails of bore diameter (chamber land diameter F, mm).',
+    ),
+  })
+  .optional()
+  .describe(
+    'On `--split validation` only (without `--folds` or `--fit`): blocked extrapolation splits holding out the bottom and top 10 % of charge ratio, barrel length and bore diameter from training and scoring the validation rows in each tail; the test split is never read.',
+  )
+
+const leaveOneSourceOut = z
+  .object({
+    sources: count.describe('Distinct stated validation sources held out, one at a time.'),
+    interval: interval.describe(
+      'Interval basis of the source folds; `trainingRows` is the sum of training rows from other stated sources over the folds.',
+    ),
+    overall: metrics.describe(
+      'Validation rows of every held-out source pooled, each scored against training rows of other stated sources only; no source name is printed.',
+    ),
+  })
+  .nullable()
+  .optional()
+  .describe(
+    'On `--split validation` only (without `--folds` or `--fit`): leave-one-source-out over distinct stated `table` labels; null when no validation source has training rows from another stated source. The test split is never read.',
+  )
+
 /** The result of `verify`. */
 export const verifyResult = z.object({
   ...common,
@@ -387,6 +457,8 @@ export const verifyResult = z.object({
   command: z.literal('verify'),
   ...evaluation.shape,
   folds,
+  leaveOneSourceOut,
+  extrapolation,
   rows: z
     .array(
       z.object({

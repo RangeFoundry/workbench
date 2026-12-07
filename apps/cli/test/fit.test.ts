@@ -93,7 +93,11 @@ describe('verify with --fit', () => {
   it('evaluates the values of a saved fit as --params fit-on-training does, marked as a screen', async () => {
     const saved = writeRows(JSON.stringify(await fit(options)), 'fit.json')
     const { screen, ...screened } = await verify({ ...options, fit: saved, perRow: true })
-    const full = await verify({ ...options, params: 'fit-on-training', perRow: true })
+    const {
+      leaveOneSourceOut: _loso,
+      extrapolation: _extrap,
+      ...full
+    } = await verify({ ...options, params: 'fit-on-training', perRow: true })
     expect(screen).toEqual({ version: full.modelVersion })
     expect(screened.overall.velocity?.median).toBeCloseTo(0, 6)
     expect(screened).toEqual(full)

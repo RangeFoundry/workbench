@@ -69,7 +69,19 @@ exit 0
       }
     },
     "interval": {
-      "coverage": 0.8
+      "coverage": 0.8,
+      "pit": [
+        0.2,
+        0,
+        0.2,
+        0,
+        0.2,
+        0,
+        0.2,
+        0.2,
+        0,
+        0
+      ]
     },
     "elasticity": {
       "velocity": null,
@@ -120,7 +132,19 @@ exit 0
         }
       },
       "interval": {
-        "coverage": 0.6666666666666666
+        "coverage": 0.6666666666666666,
+        "pit": [
+          0.3333333333333333,
+          0,
+          0,
+          0,
+          0.3333333333333333,
+          0,
+          0.3333333333333333,
+          0,
+          0,
+          0
+        ]
       },
       "elasticity": {
         "velocity": null,
@@ -150,7 +174,19 @@ exit 0
       },
       "pressureByBasis": {},
       "interval": {
-        "coverage": 1
+        "coverage": 1,
+        "pit": [
+          0,
+          0,
+          0.5,
+          0,
+          0,
+          0,
+          0,
+          0.5,
+          0,
+          0
+        ]
       },
       "elasticity": {
         "velocity": null,
@@ -238,7 +274,19 @@ exit 0
         }
       },
       "interval": {
-        "coverage": 0.6666666666666666
+        "coverage": 0.6666666666666666,
+        "pit": [
+          0.3333333333333333,
+          0,
+          0,
+          0,
+          0.3333333333333333,
+          0,
+          0.3333333333333333,
+          0,
+          0,
+          0
+        ]
       },
       "elasticity": {
         "velocity": null,
@@ -286,7 +334,19 @@ exit 0
       },
       "pressureByBasis": {},
       "interval": {
-        "coverage": 1
+        "coverage": 1,
+        "pit": [
+          0,
+          0,
+          0.5,
+          0,
+          0,
+          0,
+          0,
+          0.5,
+          0,
+          0
+        ]
       },
       "elasticity": {
         "velocity": null,
@@ -338,7 +398,19 @@ exit 0
         },
         "pressureByBasis": {},
         "interval": {
-          "coverage": 0.5
+          "coverage": 0.5,
+          "pit": [
+            0.5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -388,7 +460,19 @@ exit 0
           }
         },
         "interval": {
-          "coverage": 1
+          "coverage": 1,
+          "pit": [
+            0,
+            0,
+            0.3333333333333333,
+            0,
+            0.3333333333333333,
+            0,
+            0.3333333333333333,
+            0,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -431,6 +515,105 @@ exit 0
           "pressure": null
         }
       }
+    }
+  },
+  "leaveOneSourceOut": null,
+  "extrapolation": {
+    "chargeRatio": {
+      "bottom": {
+        "threshold": 0.13962888113172883,
+        "interval": {
+          "basis": "training",
+          "byBarrel": {
+            "rifle": {
+              "halfWidth": 0.0893719806763284,
+              "trainingRows": 10
+            }
+          },
+          "trainingRows": 10
+        },
+        "overall": {
+          "rows": {
+            "inSplit": 2,
+            "used": 2,
+            "notUsed": {}
+          },
+          "velocity": {
+            "median": 0.07000000000000009,
+            "p90": 0.09400000000000007
+          },
+          "pressure": null,
+          "byBarrel": {
+            "rifle": {
+              "rows": 2,
+              "velocity": {
+                "median": 0.07000000000000009,
+                "p90": 0.09400000000000007
+              },
+              "pressure": null
+            }
+          },
+          "pressureByBasis": {},
+          "interval": {
+            "coverage": 0.5,
+            "pit": [
+              0.5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0.5,
+              0,
+              0
+            ]
+          },
+          "elasticity": {
+            "velocity": null,
+            "pressure": null
+          }
+        }
+      },
+      "top": {
+        "threshold": 0.23148998713944516,
+        "interval": {
+          "basis": "training",
+          "byBarrel": {
+            "rifle": {
+              "halfWidth": 0.08388512165935387,
+              "trainingRows": 8
+            }
+          },
+          "trainingRows": 8
+        },
+        "overall": {
+          "rows": {
+            "inSplit": 1,
+            "used": 0,
+            "notUsed": {
+              "modelRefused": 1
+            }
+          },
+          "velocity": null,
+          "pressure": null,
+          "byBarrel": {},
+          "pressureByBasis": {},
+          "interval": null,
+          "elasticity": {
+            "velocity": null,
+            "pressure": null
+          }
+        }
+      }
+    },
+    "barrelLength": {
+      "bottom": null,
+      "top": null
+    },
+    "boreDiameter": {
+      "bottom": null,
+      "top": null
     }
   }
 }

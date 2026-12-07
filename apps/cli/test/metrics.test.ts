@@ -109,7 +109,11 @@ describe('the charge elasticity of metricsOf', () => {
 
 describe('metricsOf', () => {
   it('counts a printed velocity on the edge of the band as covered', () => {
-    expect(metricsOf([used('b', 1100, 1000)], 0.1).interval).toEqual({ coverage: 1 })
+    // printed = model * (1 + h) sits at +1.64485 sigma (Phi = 0.95), in the top PIT decile
+    expect(metricsOf([used('b', 1100, 1000)], 0.1).interval).toEqual({
+      coverage: 1,
+      pit: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    })
   })
 
   it('gives the errors per barrel class, a handgun under 300 mm', () => {
@@ -165,8 +169,11 @@ describe('evaluate', () => {
       },
       trainingRows: 2,
     })
-    // the handgun row at 90 / 1090 is inside its class's band, the rifle row at 30 / 1030 outside
-    expect(r.overall.interval).toEqual({ coverage: 0.5 })
+    // the handgun row at 90 / 1090 is inside its class's band, the rifle row at 30 / 1030 outside; both printed values sit below the model in the lowest PIT decile
+    expect(r.overall.interval).toEqual({
+      coverage: 0.5,
+      pit: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    })
   })
 
   it('gives no coverage to a group with a row of a class without training rows', () => {
@@ -178,7 +185,10 @@ describe('evaluate', () => {
     expect(r.interval.byBarrel).not.toHaveProperty('handgun')
     expect(r.overall.interval).toBeNull()
     expect(r.grouped?.groups.b1?.interval).toBeNull()
-    expect(r.grouped?.groups.b2?.interval).toEqual({ coverage: 1 })
+    expect(r.grouped?.groups.b2?.interval).toEqual({
+      coverage: 1,
+      pit: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+    })
   })
 
   it('groups by bullet', () => {
