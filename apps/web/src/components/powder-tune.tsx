@@ -440,49 +440,43 @@ function FitResult({
   }
   const { band, first, ends } = bandEnds(fit)
   const { setHand, tuned, values, curve } = useHandTuning(fit)
+  // once fitted, the range arrives later from the worker and sits below the controls so it does not shift them
+  const fitState = (
+    <div role="status" className="powder-fit-state">
+      {range && (
+        <p className="fit-label">
+          {i18n._({
+            id: 'powderTune.pressureRange',
+            message: 'Pressure range: {label}, plus and minus {percent} %',
+            values: {
+              label: i18n._(labels[range.confidence.label]),
+              percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
+            },
+          })}
+        </p>
+      )}
+      {state.running && (
+        <p>
+          {fit
+            ? i18n._({
+                id: 'powderTune.workingOutPressureRange',
+                message: 'Working out the pressure range',
+              })
+            : i18n._({ id: 'powderTune.fitting', message: 'Fitting' })}
+        </p>
+      )}
+      {failure && (
+        <Message severity="warning">
+          {failure.kind === 'refused'
+            ? i18n._(refusalTexts[failure.reason])
+            : translateMessage(failure.message, i18n)}
+        </Message>
+      )}
+    </div>
+  )
   return (
     <>
-      <div role="status" className="powder-fit-state">
-        {range && (
-          <p className="fit-label">
-            {i18n._({
-              id: 'powderTune.pressureRange',
-              message: 'Pressure range: {label}, plus and minus {percent} %',
-              values: {
-                label: i18n._(labels[range.confidence.label]),
-                percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
-              },
-            })}
-          </p>
-        )}
-        {state.running && (
-          <p>
-            {fit
-              ? i18n._({
-                  id: 'powderTune.workingOutPressureRange',
-                  message: 'Working out the pressure range',
-                })
-              : i18n._({ id: 'powderTune.fitting', message: 'Fitting' })}
-          </p>
-        )}
-        {failure && (
-          <Message severity="warning">
-            {failure.kind === 'refused'
-              ? i18n._(refusalTexts[failure.reason])
-              : translateMessage(failure.message, i18n)}
-          </Message>
-        )}
-      </div>
-      {range && range.confidence.reasons.length > 0 && (
-        <section className="fit-reasons" aria-labelledby="fit-because">
-          <h2 id="fit-because">{i18n._({ id: 'powderTune.because', message: 'Because' })}</h2>
-          <ul>
-            {range.confidence.reasons.map((r) => (
-              <li key={r}>{i18n._(reasonTexts[r])}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {!fit && fitState}
       {fit?.rule === 'thin' && (
         <Message severity="warning">
           {i18n._({
@@ -668,6 +662,17 @@ function FitResult({
               })}
             </p>
           </div>
+          {fitState}
+          {range && range.confidence.reasons.length > 0 && (
+            <section className="fit-reasons" aria-labelledby="fit-because">
+              <h2 id="fit-because">{i18n._({ id: 'powderTune.because', message: 'Because' })}</h2>
+              <ul>
+                {range.confidence.reasons.map((r) => (
+                  <li key={r}>{i18n._(reasonTexts[r])}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {save && (
             <SaveFit state={state} strings={strings} save={save} tuned={tuned !== undefined} />
           )}
