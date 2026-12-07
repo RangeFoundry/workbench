@@ -661,6 +661,9 @@ msgstr "A typed value replaces every velocity band of the record. Empty: the rec
 msgid "disciplines.column.abbreviation"
 msgstr "Abbreviation"
 
+msgid "settingsSections.about"
+msgstr "About"
+
 msgid "targetEditor.abovePointAimPositive"
 msgstr "Above the point of aim: positive."
 
@@ -924,12 +927,6 @@ msgstr "At the ruler's scale, the overall length in the photograph is {percent, 
 
 msgid "bulletPhoto.axisDirection"
 msgstr "Axis direction, degrees from the photograph's x axis"
-
-msgid "shell.backToLoad"
-msgstr "Back to load"
-
-msgid "shell.backToLoadNamed"
-msgstr "Back to load {name}"
 
 msgid "powderTune.backToFit"
 msgstr "Back to the fit"
@@ -1870,9 +1867,6 @@ msgstr "Close"
 msgid "photoQuality.rule.closeEnough"
 msgstr "Close enough"
 
-msgid "shell.closeNavigation"
-msgstr "Close navigation"
-
 msgid "confirm.closeNotice"
 msgstr "Close notice"
 
@@ -2436,9 +2430,6 @@ msgstr "Distance, {unit}"
 
 msgid "events.division"
 msgstr "Division"
-
-msgid "shell.docs"
-msgstr "Docs"
 
 msgid "shell.documentation"
 msgstr "Documentation"
@@ -3755,6 +3746,9 @@ msgstr "License {license}. Converted to this app's record format: units and fiel
 msgid "settingsSections.light"
 msgstr "Light"
 
+msgid "shell.lightTheme"
+msgstr "Light theme"
+
 msgid "targetEditor.line"
 msgstr "Line"
 
@@ -3967,9 +3961,6 @@ msgstr "Magnum"
 
 msgid "recordFields.magnum"
 msgstr "Magnum"
-
-msgid "shell.main"
-msgstr "Main"
 
 msgid "events.major"
 msgstr "Major"
@@ -4199,8 +4190,14 @@ msgstr "Method"
 msgid "cartridgeRecord.meaning.method"
 msgstr "Method: the pressure measuring method"
 
+msgid "shell.metric"
+msgstr "Metric"
+
 msgid "units.preset.metricGrams"
 msgstr "Metric (SI)"
+
+msgid "shell.toMetric"
+msgstr "Metric units"
 
 msgid "units.preset.metricGrains"
 msgstr "Metric, common use"
@@ -4325,6 +4322,9 @@ msgstr "Muzzle velocity"
 msgid "powderCompare.muzzleVelocityUnit"
 msgstr "Muzzle velocity, {unit}"
 
+msgid "sections.myLocker"
+msgstr "My Locker"
+
 msgid "sections.myRecords"
 msgstr "My records"
 
@@ -4417,9 +4417,6 @@ msgstr "Named in the rule book"
 
 msgid "powderTune.narrowLadder"
 msgstr "Narrow ladder"
-
-msgid "shell.navigation"
-msgstr "Navigation"
 
 msgid "targetEditor.compassNE"
 msgstr "NE"
@@ -5620,6 +5617,9 @@ msgstr "radius at the shoulder start"
 
 msgid "cartridgeRecord.meaning.rimCornerRadius"
 msgstr "radius of the rim corner at the head face"
+
+msgid "nav.range"
+msgstr "Range"
 
 msgid "workspace.range"
 msgstr "Range"
@@ -6827,6 +6827,9 @@ msgstr "Takes its material and mass; the values you measured replace them."
 msgid "values.tangent"
 msgstr "tangent"
 
+msgid "install.safariHint"
+msgstr "Tap Share, then Add to Home Screen."
+
 msgid "disciplineRecord.column.target"
 msgstr "Target"
 
@@ -7591,6 +7594,9 @@ msgstr "Unit: {units}"
 msgid "settingsSections.units"
 msgstr "Units"
 
+msgid "shell.units"
+msgstr "Units"
+
 msgid "shellActions.unitsSettings"
 msgstr "Units settings"
 
@@ -7624,8 +7630,14 @@ msgstr "up"
 msgid "burnRateCompare.upTo"
 msgstr "Up to {max}"
 
+msgid "shell.us"
+msgstr "US"
+
 msgid "units.preset.us"
 msgstr "US customary"
+
+msgid "shell.toUs"
+msgstr "US units"
 
 msgid "interiorInput.volume"
 msgstr "Usable case volume"
@@ -7638,6 +7650,9 @@ msgstr "Usable in the workbench as {name} (your design)."
 
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
+
+msgid "recordActions.useInThisLoad"
+msgstr "Use in this load"
 
 msgid "bulletCompare.useInWorkbench"
 msgstr "Use in workbench"
@@ -7746,9 +7761,6 @@ msgstr "Velocity per shot"
 
 msgid "sessionSummary.chartTitle"
 msgstr "Velocity per shot, {name}"
-
-msgid "settingsSections.version"
-msgstr "Version"
 
 msgid "interiorInput.vivacity"
 msgstr "Vivacity"

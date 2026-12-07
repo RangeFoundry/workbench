@@ -24,9 +24,10 @@ import { RecordScope, UnitSwitch } from './cartridge-record.tsx'
 import { FieldStrip } from './field-strip.tsx'
 import { CoefficientTable, FieldPanel } from './field-table.tsx'
 import { Panel } from './panel.tsx'
-import { LinkButton } from './record-actions.tsx'
+import { LinkButton, UseInThisLoad } from './record-actions.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
+import { useInPane } from './side-pane.tsx'
 import { SetCredit, SourceMark, useRecordSource } from './source-mark.tsx'
 
 loadEnglish(englishMessages)
@@ -36,6 +37,7 @@ type Fits = { id: string; name: string }[]
 
 function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits }) {
   const { i18n } = useLingui()
+  const inPane = useInPane()
   // each named, as a badge holds no heading
   const named: (MessageDescriptor | '' | false | undefined)[] = [
     b.productLine && /*i18n*/ {
@@ -87,14 +89,18 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
               tags={badges}
             />
             {/* below 75em the bar keeps its actions behind Page actions: the primary one stays in view */}
-            <LinkButton
-              href={workbenchHref('bullet', b.id)}
-              icon={<FlaskConical aria-hidden="true" />}
-              primary
-              className="phone-action"
-            >
-              {i18n._({ id: 'bulletRecord.useInWorkbench', message: 'Use in workbench' })}
-            </LinkButton>
+            {inPane ? (
+              <UseInThisLoad href={workbenchHref('bullet', b.id)} className="phone-action" />
+            ) : (
+              <LinkButton
+                href={workbenchHref('bullet', b.id)}
+                icon={<FlaskConical aria-hidden="true" />}
+                primary
+                className="phone-action"
+              >
+                {i18n._({ id: 'bulletRecord.useInWorkbench', message: 'Use in workbench' })}
+              </LinkButton>
+            )}
           </>
         }
         figure={

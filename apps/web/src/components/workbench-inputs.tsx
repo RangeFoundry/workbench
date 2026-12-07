@@ -725,6 +725,7 @@ function DefaultsLine() {
       <p
         ref={box}
         className="defaults-line wide"
+        data-none={!first || undefined}
         data-all={all || undefined}
         data-arriving={arriving || undefined}
       >
@@ -773,6 +774,7 @@ function DefaultsLine() {
         <button type="button" onClick={() => openSettings('workbench')}>
           {t('Settings')}
         </button>
+        <ResetButton />
       </p>
     </>
   )
@@ -834,9 +836,6 @@ export function InputCards() {
     <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
       <Paper withBorder className="load-defaults panel-fields">
         <DefaultsLine />
-        <p className="load-reset wide">
-          <ResetButton />
-        </p>
       </Paper>
       {/* fixed cards: icon and title in the heading, then the card's record picker */}
       <div className="panels">

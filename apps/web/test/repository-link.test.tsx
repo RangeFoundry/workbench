@@ -7,13 +7,13 @@ import { linguiOf } from '../src/i18n/lingui.ts'
 import { repositoryUrl, sourceUrl } from '../src/lib/repository-url.ts'
 
 /** The link's markup in English; a message without its English fails the test. */
-function render(url?: string | undefined, drawer?: boolean) {
+function render(url?: string | undefined) {
   const missing: string[] = []
   const stop = linguiOf('en').on('missing', ({ id }) => missing.push(id))
   const html = renderToStaticMarkup(
     <I18nProvider i18n={linguiOf('en')}>
       <MantineProvider>
-        <RepositoryLink url={url} drawer={drawer} />
+        <RepositoryLink url={url} />
       </MantineProvider>
     </I18nProvider>,
   )
@@ -23,22 +23,14 @@ function render(url?: string | undefined, drawer?: boolean) {
 }
 
 it('renders nothing without a URL', () => {
-  for (const html of [render(), render(undefined, true), render(repositoryUrl(''))]) {
+  for (const html of [render(), render(repositoryUrl(''))]) {
     expect(html).not.toContain('<a')
     expect(html).not.toContain('Source code')
   }
 })
 
-it('the top bar link is an icon with the accessible name, opening in the same tab', () => {
+it('the link in Settings shows the text that is its accessible name, opening in the same tab', () => {
   const html = render('https://example.org/repo')
-  expect(html).toContain('href="https://example.org/repo"')
-  expect(html).toContain('aria-label="Source code on GitHub"')
-  expect(html).not.toContain('target=')
-  expect(html).toContain('<svg')
-})
-
-it('the drawer link shows the text that is its accessible name', () => {
-  const html = render('https://example.org/repo', true)
   expect(html).toContain('href="https://example.org/repo"')
   expect(html).toContain('>Source code on GitHub<')
   expect(html).not.toContain('target=')

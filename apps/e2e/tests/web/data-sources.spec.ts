@@ -45,7 +45,7 @@ const serveSets = (context: BrowserContext) =>
 
 const setName = 'Demo project database'
 
-/** The Data sources tab of the settings dialog, opened from the sidebar. */
+/** The Data sources tab of the settings dialog, opened from the top bar. */
 async function dataSources(page: Page) {
   await settingsEntry(page).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })

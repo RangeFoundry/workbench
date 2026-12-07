@@ -170,14 +170,8 @@ export function SafetyDialog() {
   )
 }
 
-/** An amber outline and icon with ink text (`.safety-light` in globals.css); labeled from 75em, icon only in the phone top bar, screen only. */
-export function SafetyBarButton({
-  iconOnly = false,
-  className,
-}: {
-  iconOnly?: boolean
-  className?: string
-}) {
+/** An amber outline and icon with ink text (`.safety-light` in globals.css); labeled from 75em, icon only below, screen only. */
+export function SafetyBarButton({ iconOnly = false }: { iconOnly?: boolean }) {
   const icon = <NavIcon name="safety" />
   const { i18n } = useLingui()
   return iconOnly ? (
@@ -185,7 +179,7 @@ export function SafetyBarButton({
       <ActionIcon
         color="yellow"
         variant="light"
-        className={`safety-light screen-only ${className ?? ''}`}
+        className="safety-light screen-only"
         aria-label={i18n._(title)}
         onClick={openSafety}
       >
@@ -197,7 +191,7 @@ export function SafetyBarButton({
       color="yellow"
       variant="light"
       leftSection={icon}
-      className="page-bar-safety safety-light screen-only"
+      className="safety-light screen-only"
       onClick={openSafety}
     >
       {i18n._(short)}

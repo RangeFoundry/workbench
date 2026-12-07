@@ -12,13 +12,11 @@ export const storeUnits = (page: Page, preset = 'metric-grams', overrides = defa
     [[preset, overrides], 'units'] as const,
   )
 
-/** The Settings entry of the sidebar: a button opening the settings dialog, in English or German. */
+/** The Settings entry of the top bar from 48em: a button opening the settings dialog, in English or German. */
 export const settingsEntry = (page: Page) =>
-  page
-    .getByRole('navigation', { name: /^(Main|Haupt)$/ })
-    .getByRole('button', { name: /^(Settings|Einstellungen)$/ })
+  page.getByRole('banner').getByRole('button', { name: /^(Settings|Einstellungen)$/ })
 
-/** Opens the settings dialog from the sidebar and waits for it to be in view: it fades in. */
+/** Opens the settings dialog from the top bar and waits for it to be in view: it fades in. */
 async function settingsDialog(page: Page) {
   await settingsEntry(page).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })

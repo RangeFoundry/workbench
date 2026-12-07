@@ -15,35 +15,24 @@
 .top-end .mantine-ActionIcon-root {
   display: flex;
 }
-@media (width < 75em) {
-  .mantine-AppShell-header {
-    position: absolute;
-    /* a row wider than the window (four 72 px buttons at 320 px with 200 % text) scrolls inside the
-       bar: the page itself never scrolls sideways */
-    overflow-x: auto;
-  }
-}
-@media (height <= 40em) {
-  .rail .mantine-ActionIcon-root {
-    --ai-size-xl: 2.25rem;
-  }
+/* a row wider than the window (200 % text at 320 px) scrolls inside the bar: the page itself never scrolls sideways */
+.mantine-AppShell-header {
+  overflow-x: auto;
 }
 
-/* the drawer's rows: 44 px targets (WCAG 2.5.5) */
-.drawer-nav .mantine-NavLink-root {
-  min-height: 44px;
-}
-
-/* the top bar's wordmark is cut to its mark: it ends above the rail, and in the phone bar the title takes its room */
+/* the top bar's wordmark is cut to its mark, so the places have its room */
 .mantine-AppShell-header .brand img {
-  width: 2.25rem;
+  width: 1.75rem;
+  height: 1.75rem;
   object-fit: cover;
   object-position: left center;
 }
 
-/* the home page has no visible title: the whole wordmark */
-.mantine-AppShell-header .brand-full img {
-  width: auto;
+/* the home page has no visible title: the whole wordmark, where the bar has room for it */
+@media (width >= 48em) {
+  .mantine-AppShell-header .brand-full img {
+    width: auto;
+  }
 }
 
 /* Mantine's tabs have line-height 1; with the page's, the tightened tab rows keep 24 px targets */
@@ -61,6 +50,19 @@
   font-size: var(--mantine-font-size-lg);
   font-weight: 600;
 }
+/* My Locker: a rule and its name before the user's own lists */
+.library-tabs-group {
+  display: flex;
+  align-items: center;
+  margin-inline-start: var(--space-sm);
+  padding-inline: var(--space-sm) var(--space-2xs);
+  border-inline-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 @media (width < 48em) {
   .library-tabs .mantine-Tabs-list {
     flex-wrap: nowrap;
@@ -1538,7 +1540,7 @@ html:root {
     flex-direction: column;
     width: 100%;
     height: calc(100dvh - var(--app-shell-header-offset, 0rem));
-    padding-bottom: var(--space-xs);
+    padding-bottom: var(--space-2xs);
   }
 }
 
@@ -1548,7 +1550,11 @@ html:root {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: calc(100dvh - var(--app-shell-header-offset, 0rem));
+    height: calc(
+      100dvh -
+      var(--app-shell-header-offset, 0rem) -
+      var(--app-shell-footer-offset, 0rem)
+    );
   }
 
   .page-shell #main:has(.workbench > .workspace-bar) :is(.workspace, .workspace-tabs) {
@@ -1568,19 +1574,6 @@ html:root {
 
   .page-shell #main:has(.workbench > .workspace-bar) .workspace-bar {
     position: static;
-  }
-}
-
-/* the bar is out of the flow from 75em: an unframed page starts one step below the top bar's rule; a Database page starts with its tab strip at the rule */
-@media screen and (width >= 75em) {
-  .page-shell:not([data-frame]) #main::before {
-    display: block;
-    margin-bottom: var(--space-xs);
-    content: "";
-  }
-
-  .page-shell:not([data-frame]) #main:has(> .library-tabs)::before {
-    display: none;
   }
 }
 

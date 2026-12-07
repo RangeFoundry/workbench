@@ -8,7 +8,7 @@ import { settingsEntry, storeUnits } from './units.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-const sidebarSettings = settingsEntry
+const barSettings = settingsEntry
 const unitsButton = (page: Page) => page.getByRole('button', { name: /^Units: / })
 const stored = (page: Page) =>
   page.evaluate((store) => JSON.parse(localStorage.getItem(store) ?? '{}').preset, 'units')
@@ -29,7 +29,7 @@ async function choose(dialog: Locator, name: string) {
 }
 
 for (const path of ['/cartridges/308-win', '/firearms'])
-  test(`on ${path} the sidebar Settings opens the dialog over the page`, async ({ page }) => {
+  test(`on ${path} the top bar Settings opens the dialog over the page`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(`.${path}`)
     // the page behind keeps its place and width (its height follows content loaded after mounting)
@@ -39,13 +39,13 @@ for (const path of ['/cartridges/308-win', '/firearms'])
         return [r.left, r.top, r.width]
       })
     const before = await place()
-    const dialog = await openFrom(page, sidebarSettings(page))
+    const dialog = await openFrom(page, barSettings(page))
     expect(await place()).toEqual(before)
     await choose(dialog, 'US customary')
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(page).toHaveURL(exported(path))
-    await expect(sidebarSettings(page)).toBeFocused()
+    await expect(barSettings(page)).toBeFocused()
     expect(await stored(page)).toBe('us')
     if (path === '/firearms')
       await expect(unitsButton(page)).toHaveAccessibleName('Units: US customary')
@@ -67,23 +67,23 @@ test('Settings has no page: /settings answers 404 and no entry is a link', async
   const response = await page.goto('./settings')
   expect(response?.status()).toBe(404)
   await page.goto('./session')
-  for (const entry of [sidebarSettings(page), unitsButton(page)])
+  for (const entry of [barSettings(page), unitsButton(page)])
     await expect(entry).not.toHaveAttribute('href')
   // a prefix match: with `trailingSlash` a link to the page renders as `/settings/`
   await expect(page.locator(`a[href^="${based('/settings')}"]`)).toHaveCount(0)
 })
 
-test('at 390 px Settings in the drawer closes the drawer, then opens the dialog', async ({
+test('at 390 px Settings in the More menu closes the menu, then opens the dialog', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('./powders')
-  const button = page.getByRole('button', { name: 'Navigation', exact: true })
+  await gotoHydrated(page, '/powders')
+  const button = page.getByRole('button', { name: 'More', exact: true })
   await button.click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await expect(dialog).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+  await expect(page.getByRole('menu')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(page).toHaveURL(exported('/powders'))
@@ -104,7 +104,7 @@ test('with unsaved firearm edits Settings and Units open the dialog without a qu
   const name = page.getByRole('textbox', { name: /^Name/ })
   await name.fill('Range rifle')
   await expect(page.locator('.file-state')).toHaveText('Unsaved')
-  for (const entry of [sidebarSettings(page), unitsButton(page)]) {
+  for (const entry of [barSettings(page), unitsButton(page)]) {
     const dialog = await openFrom(page, entry)
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
@@ -129,7 +129,7 @@ test('the Manufacturers section of General deletes a user manufacturer that no r
   await field.blur()
   await field.fill('Kept')
   await field.blur()
-  const dialog = await openFrom(page, sidebarSettings(page))
+  const dialog = await openFrom(page, barSettings(page))
   await dialog.getByRole('tab', { name: 'General' }).click()
   const panel = dialog.getByRole('region', { name: 'Manufacturers in this browser' })
   await expect(panel).toContainText('Gone unused')
@@ -143,7 +143,7 @@ test('the Manufacturers section of General deletes a user manufacturer that no r
 test('each settings tab is reached by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./powders')
-  const dialog = await openFrom(page, sidebarSettings(page))
+  const dialog = await openFrom(page, barSettings(page))
   const tabs = dialog.getByRole('tablist', { name: 'Settings' })
   await expect(tabs).toHaveAttribute('aria-orientation', 'vertical')
   // the catalog ships a data set, so the Data sources tab is listed
@@ -168,7 +168,7 @@ test('Appearance in General stores the theme as System, Light or Dark', async ({
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('./powders')
-  const dialog = await openFrom(page, sidebarSettings(page))
+  const dialog = await openFrom(page, barSettings(page))
   await dialog.getByRole('tab', { name: 'General' }).click()
   const theme = dialog.getByRole('radiogroup', { name: 'Theme' })
   await expect(theme.getByRole('radio', { name: 'System' })).toBeChecked()
@@ -202,7 +202,7 @@ test('Settings turns the single-key shortcuts off: "/" and "?" do nothing, the c
   await expect(search).toBeFocused()
   await expect(search).toHaveAttribute('aria-keyshortcuts', '/')
 
-  const dialog = await openFrom(page, sidebarSettings(page))
+  const dialog = await openFrom(page, barSettings(page))
   await dialog.getByRole('tab', { name: 'General' }).click()
   const box = dialog.getByRole('checkbox', { name: 'Single-key shortcuts' })
   await expect(box).toBeChecked()
@@ -221,7 +221,7 @@ test('Settings turns the single-key shortcuts off: "/" and "?" do nothing, the c
   await press('?')
   await expect(help).toBeHidden()
 
-  const again = await openFrom(page, sidebarSettings(page))
+  const again = await openFrom(page, barSettings(page))
   await again.getByRole('tab', { name: 'General' }).click()
   await again.getByRole('checkbox', { name: 'Single-key shortcuts' }).check()
   await page.keyboard.press('Escape')

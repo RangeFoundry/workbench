@@ -85,10 +85,7 @@ test('Settings, General: Your data counts the records per kind and opens the lis
   await gotoHydrated(page, '/cases')
   await putRecords(page, records)
   await page.reload()
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('button', { name: 'Settings' })
-    .click()
+  await page.getByRole('banner').getByRole('button', { name: 'Settings' }).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await dialog.getByRole('tab', { name: 'General' }).click()
   const table = dialog.getByRole('table')

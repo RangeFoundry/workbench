@@ -4,9 +4,36 @@ import { Check, ChevronDown, FolderOpen, Pencil, Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { controlSize } from '../lib/theme.ts'
+import { formatQuantity, type UnitSystem } from '../lib/units.ts'
 import { AppPopover } from './app-popover.tsx'
+import { useUnits } from './units-settings.tsx'
+import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 
-type LoadTabItem = { key: string; title: string; active: boolean; unsaved: boolean }
+type LoadTabItem = {
+  key: string
+  title: string
+  active: boolean
+  unsaved: boolean
+  outcome?: UseWorkbenchStateResult['outcome']
+}
+
+/** A run load's charge, peak pressure and muzzle velocity, as a tab shows them; nothing before a run. */
+function tabValues(outcome: LoadTabItem['outcome'], system: UnitSystem) {
+  if (outcome?.kind !== 'ok') return
+  return [
+    [formatQuantity('charge', system, outcome.load.charge), system.charge.symbol],
+    [
+      formatQuantity('pressure', system, outcome.body.pressureRange.nominalPressure),
+      system.pressure.symbol,
+    ],
+    [
+      formatQuantity('velocity', system, outcome.body.result.muzzleVelocity),
+      system.velocity.symbol,
+    ],
+  ]
+    .map((v) => v.join('\u00a0'))
+    .join(' · ')
+}
 
 /** The rename field covers the switcher, so nothing moves; an empty name is the generated one. */
 export function LoadTabs({
@@ -61,6 +88,7 @@ export function LoadTabs({
   const [menu, setMenu] = useState(false)
   // on a phone the loads open as a sheet from the window's foot, with New load in it
   const phone = useMediaQuery('(width < 48em)')
+  const { system } = useUnits()
   const trigger = (
     <Button
       ref={switcher}
@@ -85,15 +113,18 @@ export function LoadTabs({
       aria-expanded={menu}
       data-unsaved={shown?.unsaved || undefined}
       data-due={due || undefined}
-      leftSection={
-        <span className="load-index" aria-hidden="true">
-          {index + 1}{' '}
-        </span>
-      }
-      rightSection={<ChevronDown size={12} aria-hidden="true" />}
+      {...(phone && {
+        leftSection: (
+          <span className="load-index" aria-hidden="true">
+            {index + 1}{' '}
+          </span>
+        ),
+        rightSection: <ChevronDown size={12} aria-hidden="true" />,
+      })}
       onClick={() => setMenu((o) => !o)}
     >
-      {label}
+      {/* from 48em the tabs show the loads: the menu's button is its chevron */}
+      {phone ? label : <ChevronDown size={14} aria-hidden="true" />}
     </Button>
   )
   const menuBody = (
@@ -190,6 +221,45 @@ export function LoadTabs({
   }, [shown?.key])
   return (
     <div className="load-strip">
+      {!phone && (
+        <ul className="load-tabs" aria-label={t('All open loads')}>
+          {items.map((tb) => {
+            const values = tabValues(tb.outcome, system)
+            return (
+              <li key={tb.key} className="load-tab" data-active={tb.active || undefined}>
+                <button
+                  type="button"
+                  className="load-tab-name"
+                  aria-current={tb.active ? 'true' : undefined}
+                  title={tb.title}
+                  onClick={() => tb.active || onSwitch(tb.key)}
+                >
+                  <span className="load-tab-title">
+                    {tb.title}
+                    {tb.unsaved && (
+                      <>
+                        <span className="load-row-dot" aria-hidden="true" />
+                        <span className="visually-hidden">{t(', unsaved changes')}</span>
+                      </>
+                    )}
+                  </span>
+                  {values && <span className="load-tab-values">{values}</span>}
+                </button>
+                {items.length > 1 && (
+                  <button
+                    type="button"
+                    className="load-close"
+                    aria-label={t('Close {title}', { title: tb.title })}
+                    onClick={() => onClose(tb.key)}
+                  >
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
       <div className="load-switch-wrap">
         {phone ? (
           <>

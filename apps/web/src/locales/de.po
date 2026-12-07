@@ -879,6 +879,10 @@ msgstr "Ein eingegebener Wert ersetzt alle Geschwindigkeitsbereiche des Datensat
 msgid "disciplines.column.abbreviation"
 msgstr "Abkürzung"
 
+# en: "About"
+msgid "settingsSections.about"
+msgstr "Über"
+
 # en: "Above the point of aim: positive."
 msgid "targetEditor.abovePointAimPositive"
 msgstr "Über dem Haltepunkt: positiv."
@@ -1230,14 +1234,6 @@ msgstr "Beim Maßstab des Lineals weicht die Gesamtlänge auf dem Foto um {perce
 # en: "Axis direction, degrees from the photograph's x axis"
 msgid "bulletPhoto.axisDirection"
 msgstr "Achsrichtung, Grad zur x-Achse des Fotos"
-
-# en: "Back to load"
-msgid "shell.backToLoad"
-msgstr "Zurück zur Laborierung"
-
-# en: "Back to load {name}"
-msgid "shell.backToLoadNamed"
-msgstr "Zurück zur Laborierung {name}"
 
 # en: "Back to the fit"
 msgid "powderTune.backToFit"
@@ -2491,10 +2487,6 @@ msgstr "Schließen"
 msgid "photoQuality.rule.closeEnough"
 msgstr "Nah genug"
 
-# en: "Close navigation"
-msgid "shell.closeNavigation"
-msgstr "Navigation schließen"
-
 # en: "Close notice"
 msgid "confirm.closeNotice"
 msgstr "Hinweis schließen"
@@ -3246,10 +3238,6 @@ msgstr "Entfernung, {unit}"
 # en: "Division"
 msgid "events.division"
 msgstr "Division"
-
-# en: "Docs"
-msgid "shell.docs"
-msgstr "Doku"
 
 # en: "Documentation"
 msgid "shell.documentation"
@@ -5004,6 +4992,10 @@ msgstr "Lizenz {license}. In das Datensatzformat dieser App umgewandelt: Einheit
 msgid "settingsSections.light"
 msgstr "Hell"
 
+# en: "Light theme"
+msgid "shell.lightTheme"
+msgstr "Helles Farbschema"
+
 # en: "Line"
 msgid "targetEditor.line"
 msgstr "Linie"
@@ -5287,10 +5279,6 @@ msgstr "Magnum"
 # en: "Magnum"
 msgid "recordFields.magnum"
 msgstr "Magnum"
-
-# en: "Main"
-msgid "shell.main"
-msgstr "Haupt"
 
 # en: "Major"
 msgid "events.major"
@@ -5596,9 +5584,17 @@ msgstr "Verfahren"
 msgid "cartridgeRecord.meaning.method"
 msgstr "Verfahren: das Verfahren der Druckmessung"
 
+# en: "Metric"
+msgid "shell.metric"
+msgstr "Metrisch"
+
 # en: "Metric (SI)"
 msgid "units.preset.metricGrams"
 msgstr "Metrisch (SI)"
+
+# en: "Metric units"
+msgid "shell.toMetric"
+msgstr "Metrische Einheiten"
 
 # en: "Metric, common use"
 msgid "units.preset.metricGrains"
@@ -5764,6 +5760,10 @@ msgstr "Mündungs­geschwindigkeit"
 msgid "powderCompare.muzzleVelocityUnit"
 msgstr "Mündungsgeschwindigkeit, {unit}"
 
+# en: "My Locker"
+msgid "sections.myLocker"
+msgstr "Mein Spind"
+
 # en: "My records"
 msgid "sections.myRecords"
 msgstr "Meine Datensätze"
@@ -5887,10 +5887,6 @@ msgstr "In der Sportordnung genannt"
 # en: "Narrow ladder"
 msgid "powderTune.narrowLadder"
 msgstr "Schmale Ladeleiter"
-
-# en: "Navigation"
-msgid "shell.navigation"
-msgstr "Navigation"
 
 # en: "NE"
 msgid "targetEditor.compassNE"
@@ -7491,6 +7487,10 @@ msgstr "Radius am Schulterbeginn"
 # en: "radius of the rim corner at the head face"
 msgid "cartridgeRecord.meaning.rimCornerRadius"
 msgstr "Radius der Randkante an der Bodenfläche"
+
+# en: "Range"
+msgid "nav.range"
+msgstr "Stand"
 
 # en: "Range"
 msgid "workspace.range"
@@ -9100,6 +9100,10 @@ msgstr "Übernimmt Material und Masse; Ihre gemessenen Werte ersetzen sie."
 msgid "values.tangent"
 msgstr "tangential"
 
+# en: "Tap Share, then Add to Home Screen."
+msgid "install.safariHint"
+msgstr "Tippen Sie auf Teilen, dann auf Zum Home-Bildschirm."
+
 # en: "Target"
 msgid "disciplineRecord.column.target"
 msgstr "Scheibe"
@@ -10118,6 +10122,10 @@ msgstr "Einheit: {units}"
 msgid "settingsSections.units"
 msgstr "Einheiten"
 
+# en: "Units"
+msgid "shell.units"
+msgstr "Einheiten"
+
 # en: "Units settings"
 msgid "shellActions.unitsSettings"
 msgstr "Einstellungen der Einheiten"
@@ -10162,9 +10170,17 @@ msgstr "hoch"
 msgid "burnRateCompare.upTo"
 msgstr "Bis zu {max}"
 
+# en: "US"
+msgid "shell.us"
+msgstr "US"
+
 # en: "US customary"
 msgid "units.preset.us"
 msgstr "US-amerikanisch"
+
+# en: "US units"
+msgid "shell.toUs"
+msgstr "US-Einheiten"
 
 # en: "Usable case volume"
 msgid "interiorInput.volume"
@@ -10181,6 +10197,10 @@ msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf)."
 # en: "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf). Ohne Parameter des Abbrandgesetzes füllt es keine Modellwerte."
+
+# en: "Use in this load"
+msgid "recordActions.useInThisLoad"
+msgstr "In dieser Laborierung verwenden"
 
 # en: "Use in workbench"
 msgid "bulletCompare.useInWorkbench"
@@ -10325,10 +10345,6 @@ msgstr "Geschwindigkeit je Schuss"
 # en: "Velocity per shot, {name}"
 msgid "sessionSummary.chartTitle"
 msgstr "Geschwindigkeit je Schuss, {name}"
-
-# en: "Version"
-msgid "settingsSections.version"
-msgstr "Version"
 
 # en: "Vivacity"
 msgid "interiorInput.vivacity"

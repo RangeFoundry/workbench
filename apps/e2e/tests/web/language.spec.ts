@@ -130,7 +130,7 @@ test('the workbench in German after the fixture load run has no axe finding', as
   expect(await problems(page, 'workbench in German')).toEqual([])
 })
 
-test('the designers in German at 1280 px keep the title, every action, Safety and the theme switch in the page bar', async ({
+test('the designers in German at 1280 px keep the title and every action in the page bar, Safety and the theme switch in the top bar', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height })
@@ -155,7 +155,7 @@ test('the designers in German at 1280 px keep the title, every action, Safety an
         return new Set([...range.getClientRects()].map((r) => r.top)).size
       }),
     ).toBe(1)
-    await expect(bar.locator('.page-bar-safety')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('header .safety-light:visible')).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: 'Dunkles Farbschema' })).toBeInViewport({
       ratio: 1,
     })

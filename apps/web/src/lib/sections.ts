@@ -4,13 +4,15 @@ import type { MessageDescriptor } from '@lingui/core'
 interface LibraryTab {
   href: string
   label: MessageDescriptor
+  /** Listed under My Locker: the user's own records, kept in this browser. */
+  locker?: true
 }
 
-/** A page of the sidebar, drawer, search and home cards. */
+/** A page of the top bar, search and home cards. */
 export interface PageEntry {
   href: string
   label: MessageDescriptor
-  /** The label in the rail, one short word; `label` stays the link's accessible name. */
+  /** The label in the top bar and a phone's foot bar, one short word; `label` stays the link's accessible name. */
   short?: MessageDescriptor
   /** The icon's name in `nav-icons.tsx`. */
   icon: string
@@ -20,31 +22,23 @@ export interface PageEntry {
   covers?: readonly string[]
 }
 
-/** The lists of the Database: catalogue records each with its sources, and the user's own records next to them. */
+/** The lists of the Database: the catalogue first, then My Locker, the user's own records. */
 export const databaseTabs: readonly LibraryTab[] = [
-  {
-    href: '/firearms',
-    label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' },
-  },
   {
     href: '/cartridges',
     label: /*i18n*/ { id: 'page.cartridges', message: 'Cartridges' },
   },
   {
-    href: '/cases',
-    label: /*i18n*/ { id: 'page.cases', message: 'Brass' },
-  },
-  {
-    href: '/primers',
-    label: /*i18n*/ { id: 'page.primers', message: 'Primers' },
+    href: '/bullets',
+    label: /*i18n*/ { id: 'page.bullets', message: 'Bullets' },
   },
   {
     href: '/powders',
     label: /*i18n*/ { id: 'page.powders', message: 'Powders' },
   },
   {
-    href: '/bullets',
-    label: /*i18n*/ { id: 'page.bullets', message: 'Bullets' },
+    href: '/primers',
+    label: /*i18n*/ { id: 'page.primers', message: 'Primers' },
   },
   {
     href: '/targets',
@@ -58,7 +52,30 @@ export const databaseTabs: readonly LibraryTab[] = [
     href: '/federations',
     label: /*i18n*/ { id: 'page.federations', message: 'Federations' },
   },
+  {
+    href: '/firearms',
+    label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' },
+    locker: true,
+  },
+  {
+    href: '/cases',
+    label: /*i18n*/ { id: 'page.cases', message: 'Brass' },
+    locker: true,
+  },
+  {
+    href: '/firearms/log',
+    label: /*i18n*/ { id: 'page.firearmsLog', message: 'Shooting log' },
+    locker: true,
+  },
+  {
+    href: '/events',
+    label: /*i18n*/ { id: 'page.events', message: 'Competition events' },
+    locker: true,
+  },
 ]
+
+/** The title of the Database tabs of the user's own records. */
+export const lockerTitle = /*i18n*/ { id: 'sections.myLocker', message: 'My Locker' }
 
 /** Information architecture (two groups, tools first): the sidebar, drawer, search, home cards and not-found page read it, each loading its English (`locales/en/lib/sections.json`), as the e2e specs import this module outside the app. */
 export const sections = [
@@ -91,7 +108,7 @@ export const sections = [
     pages: [
       {
         // the first tab, where the tab bar starts
-        href: '/firearms',
+        href: '/cartridges',
         label: /*i18n*/ { id: 'sections.database', message: 'Database' },
         icon: 'database',
         tabs: databaseTabs,
@@ -180,7 +197,23 @@ export const toolRoutes = [
 
 export const isToolRoute = (route: string) => toolRoutes.includes(route)
 
-const pages = sections.flatMap((s): readonly PageEntry[] => s.pages)
+/** The five places of the top bar and of a phone's foot bar. */
+export const places: readonly PageEntry[] = [
+  { href: '/', label: /*i18n*/ { id: 'shellActions.home', message: 'Home' }, icon: '/' },
+  sections[0].pages[0],
+  {
+    href: '/range',
+    label: /*i18n*/ { id: 'page.range', message: 'Range mode' },
+    short: /*i18n*/ { id: 'nav.range', message: 'Range' },
+    icon: '/range',
+    covers: ['/session'],
+  },
+  sections[0].pages[2],
+  sections[1].pages[0],
+]
+
+// the places first: Range covers the session summary
+const pages = [...places, ...sections.flatMap((s): readonly PageEntry[] => s.pages)]
 
 /** Pages without a sidebar link of their own count under their tab; the offline page answers for any page, so it belongs to none. */
 export const pageCoversRoute = (href: string, route: string) => {

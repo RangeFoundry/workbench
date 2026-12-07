@@ -132,6 +132,8 @@ export function WorkbenchSearch({
   const pages = shell.pages.filter((c) => c.label.toLowerCase().includes(lower))
   const records = typeof found === 'object' ? found : undefined
   const none = noneFound(shown.length + pages.length, records)
+  // on the workbench a record goes into the load shown; elsewhere it opens its page
+  const use = onRun && <span className="search-use">{t('Use in this load')}</span>
   return (
     <Spotlight.Root
       {...(store && { store })}
@@ -209,6 +211,7 @@ export function WorkbenchSearch({
                 key={c.id}
                 label={cartridgeOptionText(c)}
                 onClick={() => onCartridge(c)}
+                rightSection={use}
               />
             ))}
           </Spotlight.ActionsGroup>
@@ -224,6 +227,7 @@ export function WorkbenchSearch({
                     : sourceText(describeBullet(b as BulletSummary), b, listed)
                 }
                 onClick={() => onBullet(b)}
+                rightSection={use}
               />
             ))}
           </Spotlight.ActionsGroup>
@@ -237,6 +241,7 @@ export function WorkbenchSearch({
                 key={p.id}
                 label={sourceText(productLabel(p, names), p, listed)}
                 onClick={() => onPowder(p)}
+                rightSection={use}
               />
             ))}
           </Spotlight.ActionsGroup>

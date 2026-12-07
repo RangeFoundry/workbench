@@ -93,11 +93,29 @@
   margin-inline-start: auto;
 }
 
-/* A navigation link: the icon over its label in the rail, side by side in the phone's panel */
+/* The top bar's height: its controls' height (44 px under a coarse pointer) with a little room */
+:root {
+  --ui-top-height: 2.75rem;
+}
+
+@media (width >= 48em) {
+  :root {
+    --ui-top-height: 2.5rem;
+  }
+}
+
+@media (width >= 48em) and (pointer: coarse) {
+  :root {
+    --ui-top-height: 3rem;
+  }
+}
+
+/* A navigation link: its label in the top bar from 48em, the icon over its label in the bar at a phone's foot */
 .ui-nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.125rem;
   min-height: var(--size-target);
   padding: var(--space-xs) 0;
@@ -113,7 +131,7 @@
 
 .ui-nav-item span {
   max-width: 100%;
-  /* the rail's labels are one word each: a break only where a word cannot fit */
+  /* a label is one word: it breaks only where the word cannot fit */
   overflow-wrap: break-word;
   text-align: center;
 }
@@ -121,15 +139,8 @@
 .ui-nav-item[aria-current="page"] {
   color: var(--accent);
   /* more than a color, which forced colors would drop */
-  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-/* the menu button and the drawer's close button at the bar's control size: 44 px under a coarse pointer */
-.ui-frame-button {
-  min-width: var(--size-control-bar);
-  min-height: var(--size-control-bar);
 }
 
 .ui-nav-item:focus-visible {
@@ -137,49 +148,45 @@
   outline-offset: -2px;
 }
 
-/* below Mantine's sm breakpoint (48em), where AppFrame's navigation is the menu button's drawer */
-@media (width < 48em) {
-  .ui-nav-item {
-    flex-direction: row;
-    gap: var(--space-sm);
-    padding-inline: var(--space-sm);
-    font-size: var(--font-size-md);
-  }
+/* the top bar's places: labels side by side, the bar's control height */
+.ui-top-nav .ui-nav-item {
+  flex-direction: row;
+  min-height: var(--size-control-row);
+  padding: 0 var(--space-sm);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
 
-  /* Mantine hides visibleFrom="sm" and AppShell's navbar offset only at 48em minus 0.1px: from 767.9 px they would disagree with these rules */
+.ui-top-nav .ui-nav-item svg {
+  display: none;
+}
+
+.ui-top-nav .ui-nav-item[aria-current="page"] {
+  background: var(--surface-alt);
+  color: var(--accent);
+}
+
+/* below Mantine's sm breakpoint (48em) */
+@media (width < 48em) {
+  /* Mantine hides visibleFrom="sm" only at 48em minus 0.1px: from 767.9 px it would disagree with these rules */
   .mantine-visible-from-sm {
     display: none !important;
   }
-
-  html:root {
-    --app-shell-navbar-offset: 0px;
-  }
 }
 
-/* The bar at the window's foot below 48em: its links side by side, each icon over its label */
+/* The bar at a phone's foot: its links side by side, each icon over its label */
 .ui-bar {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
 }
 
-.ui-bar .ui-nav-item {
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.125rem;
-  padding-inline: 0;
-  font-size: var(--font-size-xs);
-}
-
 /* five labels of one word side by side: each stays whole */
 .ui-bar .ui-nav-item span {
   overflow-wrap: normal;
   white-space: nowrap;
-}
-
-/* the current one by its color and underline: semibold, "Datenbank" outgrows a fifth of 320 px */
-.ui-bar .ui-nav-item[aria-current="page"] {
-  font-weight: 400;
 }
 
 /* a window under 32em high keeps its height for the page */

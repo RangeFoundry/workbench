@@ -47,6 +47,6 @@ it('the not-found state has its page h1, offers Search and links every page of t
     'href="/workbench/"',
     'href="/session/"',
     'href="/groups/"',
-    'href="/firearms/"',
+    'href="/cartridges/"',
   ])
 })

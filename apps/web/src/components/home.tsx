@@ -45,7 +45,7 @@ const abouts: Record<(typeof sections)[number]['pages'][number]['href'], Message
     message:
       'Group size and dispersion from a target photo or a drawn target; the photo stays in your browser.',
   },
-  '/firearms': /*i18n*/ {
+  '/cartridges': /*i18n*/ {
     id: 'home.about.database',
     message: 'The published records, each with its source, and your own beside them.',
   },

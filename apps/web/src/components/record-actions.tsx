@@ -27,6 +27,7 @@ import { intoParam, readShownLoad } from '../lib/open-loads.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/record-actions.json' with { type: 'json' }
 import { AppPopover, popoverWidth } from './app-popover.tsx'
+import { useInPane } from './side-pane.tsx'
 import { TourButton } from './tour-button.tsx'
 import { UnitsIconButton } from './units-settings.tsx'
 
@@ -62,13 +63,30 @@ export function LinkButton({
   )
 }
 
+/** In the pane beside a load: the record goes into that load. */
+export function UseInThisLoad({ href, className }: { href: string; className: string }) {
+  const { i18n } = useLingui()
+  return (
+    <LinkButton
+      href={`${href}&${intoParam}=open`}
+      icon={<FlaskConical aria-hidden="true" />}
+      primary
+      className={className}
+    >
+      {i18n._({ id: 'recordActions.useInThisLoad', message: 'Use in this load' })}
+    </LinkButton>
+  )
+}
+
 /** "Use in workbench": with a load open there, the record goes into it by default, and a second button starts a new load with it. */
 function UseInWorkbench({ href }: { href: string }) {
   const { i18n } = useLingui()
   const [shown, setShown] = useState<string>()
   // read after mounting: the prerendered page knows no open load
   useEffect(() => setShown(readShownLoad()), [])
+  const inPane = useInPane()
   const icon = <FlaskConical aria-hidden="true" />
+  if (inPane) return <UseInThisLoad href={href} className="use-into" />
   if (!shown)
     return (
       <LinkButton href={href} icon={icon} primary>

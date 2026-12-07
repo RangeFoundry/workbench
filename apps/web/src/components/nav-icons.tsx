@@ -1,6 +1,7 @@
 import { BulletIcon, CartridgeIcon, PowderIcon, RifleIcon } from '@rangefoundry/ui'
 import {
   ChartColumn,
+  Crosshair,
   Database,
   Download,
   FlaskConical,
@@ -24,6 +25,7 @@ const icons: Record<string, LucideIcon> = {
   '/powders': PowderIcon,
   '/workbench': FlaskConical,
   '/session': ChartColumn,
+  '/range': Crosshair,
   '/groups': Target,
   settings: Settings,
   search: Search,
