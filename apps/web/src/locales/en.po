@@ -1585,6 +1585,9 @@ msgstr "Cases the capacity and the other measured values come from."
 msgid "values.cast"
 msgstr "cast"
 
+msgid "safety.item.data"
+msgstr "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. Check the values that drive pressure against the maker's current publication."
+
 msgid "disciplines.column.category"
 msgstr "Category"
 
@@ -4164,7 +4167,7 @@ msgid "firearmFields.overallLengthAtLandsHelp"
 msgstr "Measured overall length with the bullet touching the lands."
 
 msgid "safety.item.measured"
-msgstr "Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe."
+msgstr "Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error."
 
 msgid "bulletPhoto.measured"
 msgstr "Measured, with standard uncertainty"
@@ -6955,6 +6958,9 @@ msgstr "That record is not a design of this kind."
 msgid "recordLink.notInBrowser"
 msgstr "That record is not in this browser."
 
+msgid "safety.item.noWarning"
+msgstr "The absence of a warning does not mean a load is safe."
+
 msgid "bulletDesigner.baseRecordChangedSince"
 msgstr "The base record {name} changed since this design was saved. Fields you did not change follow it; Save keeps the design against the new base."
 
@@ -7853,7 +7859,7 @@ msgid "burnRateCompare.noCurve"
 msgstr "Without a curve"
 
 msgid "safety.item.workUp"
-msgstr "Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum."
+msgstr "Work up in small steps from the start charge published by the powder or bullet maker for your exact components. Check every step yourself. Never exceed the published maximum."
 
 msgid "nav.workbench"
 msgstr "Workbench"

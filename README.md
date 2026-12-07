@@ -39,10 +39,12 @@ The records in `packages/catalog/records/` hold one cartridge record per C.I.P. 
 Reloading ammunition is dangerous: excess pressure can destroy a firearm and injure or kill. This software helps you plan, simulate and document. It does not replace published load data, the instructions of your component and equipment makers, or safe practice.
 
 - Results are simulations, not load data. Never use a result as a charge weight or as proof that a load is safe.
-- Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe.
+- Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error.
+- The absence of a warning does not mean a load is safe.
+- Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. Check the values that drive pressure against the maker's current publication.
 - Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature.
-- Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum.
 - Measurements, statistics, group sizes, scores and records shown here can contain errors.
+- Work up in small steps from the start charge published by the powder or bullet maker for your exact components. Check every step yourself. Never exceed the published maximum.
 
 Reloading and shooting are at your own risk: you are responsible for your inputs, loads and safety checks.
 
