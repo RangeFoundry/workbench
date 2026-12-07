@@ -41,6 +41,7 @@ import {
   type WeatherText,
   withSession,
 } from '../lib/range-entry.ts'
+import { storeErrorText } from '../lib/storage-failure-text.ts'
 import { fixedFieldText } from '../lib/units.ts'
 import { sayError, WordedError } from '../lib/worded-error.ts'
 import { confirmDialog } from './confirm.tsx'
@@ -230,6 +231,7 @@ export function useRangeMode() {
   const [loads, setLoads] = useState<RangeLoad[]>()
   /** The unsaved loads of closed workbench tabs. */
   const [loadDrafts, setLoadDrafts] = useState<ClosedDraftTab[]>([])
+  const opening = useRef(false)
   const listDrafts = () => closedDraftTabs().then(setLoadDrafts, () => setLoadDrafts([]))
   const [failure, setFailure] = useState<string>()
   const [loadId, setLoadId] = useState<string>()
@@ -266,6 +268,17 @@ export function useRangeMode() {
 
   /** Saves a draft's load as a new browser load, never over a saved one, takes it out of the draft and chooses it. */
   async function openDraft(d: ClosedDraftTab) {
+    // a second tap while the first writes would find the draft taken
+    if (opening.current) return
+    opening.current = true
+    try {
+      await saveDraft(d)
+    } finally {
+      opening.current = false
+    }
+  }
+
+  async function saveDraft(d: ClosedDraftTab) {
     setFailure(undefined)
     const data = savedLoad.safeParse(d.tab.data)
     if (!data.success)
@@ -277,12 +290,18 @@ export function useRangeMode() {
     const saved = new Date().toISOString()
     const record = { kind: 'load' as const, id: newId(), name: d.tab.name, saved, data: data.data }
     try {
-      await putRecords([record])
+      // a draft changed or taken by a workbench tab meanwhile is neither copied nor removed
+      if (!(await removeDraftTab(d, () => putRecords([record])))) {
+        setFailure(t('The draft changed meanwhile and was not opened.'))
+        return await listDrafts()
+      }
     } catch (e) {
-      return setFailure(t('Not saved in this browser: {error}', { error: errorText(e) }))
+      return setFailure(
+        t('Not saved in this browser: {error} The draft stays; the workbench opens it.', {
+          error: storeErrorText(e, t),
+        }),
+      )
     }
-    // a draft changed meanwhile stays as it is: the saved load is a copy
-    await removeDraftTab(d).catch(() => false)
     setLoads((l) => [...(l ?? []), { id: record.id, name: record.name, data: record.data }])
     setLoadId(record.id)
     await listDrafts()

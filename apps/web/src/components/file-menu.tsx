@@ -107,9 +107,11 @@ import { BarStatus } from './page-bar.tsx'
 import { useReportOptions } from './report-host.ts'
 import { useShortcuts } from './shortcuts.tsx'
 
-/** Save's second entry: on a page whose Save keeps the record in the browser, it exports the file. */
-const saveAsLabel = (inBrowser: boolean | undefined) =>
-  inBrowser ? msg('Export to a file…') : msg('Save as…')
+/** Save's second entry and its failure: on a page whose Save keeps the record in the browser, it exports the file. */
+const saveAsWords = (inBrowser: boolean | undefined) =>
+  inBrowser
+    ? { label: msg('Export to a file…'), failed: msg('Export failed: {error}') }
+    : { label: msg('Save as…'), failed: msg('Save as failed: {error}') }
 
 /** A question that drops what the page holds, answered in the app's confirm dialog. */
 const ask = (title: string, confirmLabel: string) =>
@@ -1083,7 +1085,7 @@ function FileMenuOf<K extends UserRecordKind>({
   }
   useShortcuts({
     save: commands.save,
-    saveAs: () => act(msg('Save as failed: {error}'), () => save(true))(),
+    saveAs: () => act(saveAsWords(savesInBrowser).failed, () => save(true))(),
     open: commands.openFile,
   })
   const keyNow = (d: unknown) => keyOf(d, nameKey ?? '')
@@ -1304,7 +1306,7 @@ function FileMenuOf<K extends UserRecordKind>({
       if (!store || (await store(record))) onStored?.()
     } catch (e) {
       return setFailure(({ t }) =>
-        t('Not saved in this browser: {error}. Export to a file… keeps it.', {
+        t('Not saved in this browser: {error} Export to a file… keeps this load.', {
           error: storeErrorText(e, t),
         }),
       )
@@ -1769,10 +1771,10 @@ function FileMenuOf<K extends UserRecordKind>({
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Item
-              onClick={act(msg('Save as failed: {error}'), () => save(true))}
+              onClick={act(saveAsWords(savesInBrowser).failed, () => save(true))}
               {...keyed('saveAs')}
             >
-              {t(saveAsLabel(savesInBrowser))}
+              {t(saveAsWords(savesInBrowser).label)}
             </Menu.Item>
             {shareable.includes(kind) && (
               <Menu.Item onClick={act(msg('Share failed: {error}'), share)}>

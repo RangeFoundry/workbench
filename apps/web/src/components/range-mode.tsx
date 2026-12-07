@@ -126,8 +126,8 @@ function DraftList({ r }: { r: ReturnType<typeof useRangeMode> }) {
       </Text>
       <Stack gap="xs" mt="xs">
         {r.loadDrafts.map((d) => (
-          <Group key={`${d.key} ${d.index}`} gap="xs" wrap="nowrap" data-draft>
-            <Text style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{d.tab.name}</Text>
+          <Group key={`${d.key} ${d.index}`} gap="xs" data-draft>
+            <Text style={{ flex: '1 1 8rem', overflowWrap: 'anywhere' }}>{d.tab.name}</Text>
             <Button variant="default" mih={target} onClick={() => void r.openDraft(d)}>
               {t('Save and open')}
             </Button>

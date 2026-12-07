@@ -291,7 +291,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       dropAdopted(adopted.current)
       adopted.current = []
     }
-    setDraftFailed(!written)
+    setDraftFailed(!written && kept.length > 0)
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the snapshot reads the shown load
   }, [restored, tabs, active, unsaved, load.fileData, load.customName, load.name, fileId])
 
