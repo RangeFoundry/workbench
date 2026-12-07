@@ -26,7 +26,7 @@ For a circular zone of radius $R$, circular normal dispersion $\sigma$ and cente
 
 ## Numbers
 
-Monte Carlo against the integral: the largest difference over the 42 cases is 0.126 percentage points (at $d = 0$, $R = \sigma$, where the closed form is $1 - e^{-1/2} = 0.39347$ and the simulation 0.39221, 1.6 standard errors); every other case is within 0.11. The cross-check against the Poisson mixture in the tests agrees to 7 decimals for $d/\sigma$ of 0.5, 1, 2, 3, 4 and $R/\sigma$ of 0.25, 0.5, 1, 2, 4.
+Monte Carlo against the integral: the largest difference over the 42 cases is 0.170 percentage points (at $d = R = 2\sigma$, where the integral gives 0.39650 and the simulation 0.39480, 2.2 standard errors); every other case is within 0.11. The cross-check against the Poisson mixture in the tests agrees to 7 decimals for $d/\sigma$ of 0.5, 1, 2, 3, 4 and $R/\sigma$ of 0.25, 0.5, 1, 2, 4.
 
 Interior maximum. A zone of radius $R$, offset $d$, the probability against $\sigma/R$ (scan step 0.05):
 
@@ -46,7 +46,7 @@ Shots needed (wanted chance 0.5, 0.9, 0.99): $p = 0.02$: 35, 114, 228; $p = 0.1$
 
 ## Result
 
-Improved. Both adopted (0.126 against 0.5 percentage points, an interior maximum for $d > R$, the formula reproduced). The offset is an optional argument of `ellipseProbability` and `hitProbability`; without it the result is bit for bit the centered one. `shotsToHit` returns the whole shots and the mean number of shots from the single-shot probability. Assumptions and Limits on the [model page](../models/hit-probability.md).
+Improved. Both adopted (0.170 against 0.5 percentage points, an interior maximum for $d > R$, the formula reproduced). The offset is an optional argument of `ellipseProbability` and `hitProbability`; without it the result is bit for bit the centered one. `shotsToHit` returns the whole shots and the mean number of shots from the single-shot probability. Assumptions and Limits on the [model page](../models/hit-probability.md).
 
 The offset is an input of a prediction, not a sight setting: the text beside it says where the measured group center lies against the point of aim and what that does to the probability, and gives no direction to move anything.
 
@@ -64,4 +64,4 @@ Analytic: synthetic cases, closed forms and a seeded Monte Carlo.
 
 ## Confidence
 
-High for the integral and the formula (a deterministic cross-check to 7 decimals and a Monte Carlo within 0.13 percentage points); medium for the wiring, which depends on how the form presents the offset.
+High for the integral and the formula (a deterministic cross-check to 7 decimals and a Monte Carlo within 0.17 percentage points); medium for the wiring, which depends on how the form presents the offset.

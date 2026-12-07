@@ -15,7 +15,7 @@ export const Frame: Story = {
     <AppFrame
       brand={
         <Anchor href="#" fw={650}>
-          Ballistics
+          Workbench
         </Anchor>
       }
       navigation={
@@ -84,7 +84,7 @@ function DialogOpener() {
     <AppFrame
       brand={
         <Anchor href="#" fw={650}>
-          Ballistics
+          Workbench
         </Anchor>
       }
       navigation={<Button aria-haspopup="dialog">Report an issue</Button>}

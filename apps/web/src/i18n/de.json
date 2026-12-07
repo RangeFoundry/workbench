@@ -2180,6 +2180,7 @@
   "no string on {date}; dates in the file: {dates}": "keine Schussreihe am {date}; Daten in der Datei: {dates}",
   "no velocity; skipped": "keine Geschwindigkeit; übersprungen",
   "not a ShotView CSV: no \"#\" header row with a velocity unit": "keine ShotView-CSV: keine Kopfzeile „#“ mit einer Geschwindigkeitseinheit",
+  "not a LabRadar CSV: no header row naming a velocity column from {columns}": "keine LabRadar-CSV: keine Kopfzeile mit einer Geschwindigkeitsspalte aus {columns}",
   "not an XLS workbook: byte order mark is not FFFE": "keine XLS-Arbeitsmappe: Byte-Reihenfolge-Markierung ist nicht FFFE",
   "not an XLS workbook: directory entry {entry} is out of range or repeated": "keine XLS-Arbeitsmappe: Verzeichniseintrag {entry} liegt außerhalb des Bereichs oder wiederholt sich",
   "not an XLS workbook: mini sector {sector} has no mini FAT entry": "keine XLS-Arbeitsmappe: Mini-Sektor {sector} hat keinen Mini-FAT-Eintrag",

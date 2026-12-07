@@ -17,7 +17,7 @@ it('a local build says so, and leaves out a missing commit', () => {
 })
 
 it('the printed tag names the version and the commit, and a local build as such', () => {
-  expect(buildTag(build)).toBe('Ballistics 0.0.4 abc1234')
-  expect(buildTag({ ...build, development: true })).toBe('Ballistics development 0.0.4 abc1234')
-  expect(buildTag({ ...build, commit: '' })).toBe('Ballistics 0.0.4')
+  expect(buildTag(build)).toBe('Workbench 0.0.4 abc1234')
+  expect(buildTag({ ...build, development: true })).toBe('Workbench development 0.0.4 abc1234')
+  expect(buildTag({ ...build, commit: '' })).toBe('Workbench 0.0.4')
 })

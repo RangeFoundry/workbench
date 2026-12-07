@@ -25,4 +25,4 @@ Try one or more of these tasks in the [web app](https://rangefoundry.github.io/w
 
 ## Post for the community channels
 
-> Ballistics is close to its 1.0 release, and we would like your feedback. Short tasks to try in the web app: a first load, a chronograph session, truing, a shot group from a photo, powder tuning, an import and the German interface. Pick any of them, no sign-up needed: https://rangefoundry.github.io/workbench/docs/feedback-tasks/. Tell us where you got stuck with Report an issue in the app, an issue on GitHub, or here.
+> Workbench is close to its 1.0 release, and we would like your feedback. Short tasks to try in the web app: a first load, a chronograph session, truing, a shot group from a photo, powder tuning, an import and the German interface. Pick any of them, no sign-up needed: https://rangefoundry.github.io/workbench/docs/feedback-tasks/. Tell us where you got stuck with Report an issue in the app, an issue on GitHub, or here.

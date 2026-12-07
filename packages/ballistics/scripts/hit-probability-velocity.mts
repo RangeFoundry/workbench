@@ -1,7 +1,6 @@
 // Velocity-spread term of the hit probability against a seeded simulation of impact heights (apps/docs/docs/research/hit-probability-velocity-term.md); synthetic loads only, every number a simulation, not load data
 
-// the generator of the other hit-probability scripts, so the seeds give the same draws; shortcut: an import from a sibling package, drop it when the scripts take the generator of statistics
-import { normals } from '../../shot-groups/scripts/rng.mts'
+import { normalsFrom, seededUniforms } from '@rangefoundry/statistics'
 import {
   lbPerSqInToKgPerSqM,
   standardAtmosphere,
@@ -63,7 +62,7 @@ for (const intrinsicSd of intrinsicSds) {
     const nominal = heights(shot(l.v0, l.bc, bore))
     const perturbed = heights(shot(l.v0 + step, l.bc, bore))
     const slope = perturbed.map((h, i) => (h - (nominal[i] ?? 0)) / step)
-    const draw = normals(1000 + li)
+    const draw = normalsFrom(seededUniforms(1000 + li))
     const byDistance = distances.map(() => [] as number[])
     for (let n = 0; n < samples; n++) {
       const hs = heights(shot(l.v0 + l.sd * draw(), l.bc, bore))

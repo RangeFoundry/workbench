@@ -99,3 +99,37 @@ export const shotViewSheetGerman = {
     ['Alle Sch\u00FCsse sind in den Berechnungen enthalten'],
   ],
 }
+
+/** LabRadar classic Report.csv: semicolons, decimal commas, `V0` in fps; the statistics block above the header names its own unit. */
+export const labRadarClassic = [
+  'sep=;',
+  'Device ID;LBR-0000001;;',
+  ';;;',
+  'Series No;0007;;',
+  'Total number of shots;0003;;',
+  ';;;',
+  'Units velocity;fps;;',
+  'Units distances;m;;',
+  ';;;',
+  'Stats - Average;853,38;m/s;',
+  'Stats - Highest;856,64;m/s;',
+  'Stats - Lowest;852,07;m/s;',
+  ';;;',
+  'Shot ID;V0;V10;V20;Ke0;Proj. Weight;Date;Time',
+  '0001;2800,00;2790,00;2780,00;3000;42;01-03-2026;10:00:01',
+  '0002;2810,50;2800,50;2790,50;3020;42;01-03-2026;10:00:31',
+  '0003;2795,50;2785,50;2775,50;2990;42;01-03-2026;10:00:58',
+  ';;;',
+].join('\r\n')
+
+/** LabRadar LX export: commas, `V0.00m` in m/s; a statistics block after the shots in its own unit. */
+export const labRadarLx = [
+  'Device ID,LX-0000002',
+  'Units velocity,m/s',
+  'Shot ID,V0.00m,V25.00m,V50.00m,Date,Time',
+  '1,850.5,845.0,840.0,2026-03-04,10:00:01',
+  '2,848.0,843.0,838.0,2026-03-04,10:00:20',
+  'Average,2786.9,fps',
+  'Highest,2790.3,fps',
+  'Lowest,2782.2,fps',
+].join('\n')

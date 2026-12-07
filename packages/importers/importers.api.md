@@ -42,13 +42,13 @@ export type Candidate = UserRecord extends infer R ? R extends UserRecord ? Omit
 } : never : never;
 
 // @public
-export type ChronoDiagnostic = ReaderDiagnostic<'sha256Malformed' | 'outsideRange' | 'noShots' | 'unitDiffersFromCaller' | 'unknownUnit' | 'missingUnit' | 'unknownUnitNamedByCaller' | 'missingUnitNamedByCaller' | 'velocityNotNumber' | 'velocityNotPositive' | 'skipRowsNotWhole' | 'skipRowsWithHeaderText' | 'columnBelowOne' | 'emptyHeaderText' | 'noHeaderRow' | 'commaMaySplit' | 'commaMayCutVelocity' | 'cellCountDiffers' | 'moreCellsThanHeader' | 'moreCellsThanHeaderComma' | 'unitCellDiffersFromHeader' | 'coldBoreUnknown' | 'noVelocity' | 'stringReturns' | 'notShotView' | 'footerDateUnknown' | 'footerDateMissing' | 'noShotViewHeader' | 'statisticNotNumber' | 'statisticDiffers' | 'footerStatisticsMissing' | 'dateFromOption' | 'noShotRows' | 'noStringOnDate' | 'severalDays' | 'notSessionJson' | 'versionUnsupported' | 'memberNotPositive' | 'memberNotText' | 'memberNotObject' | 'memberNotDeviceKind' | 'velocityRequired' | 'memberNotBoolean' | 'excludedNotText' | 'noStrings' | 'noStringShots' | 'memberNotDate' | 'notTemplate' | 'needsColumnMapping' | 'readsText' | 'readsWorkbooks'>;
+export type ChronoDiagnostic = ReaderDiagnostic<'sha256Malformed' | 'outsideRange' | 'noShots' | 'unitDiffersFromCaller' | 'unknownUnit' | 'missingUnit' | 'unknownUnitNamedByCaller' | 'missingUnitNamedByCaller' | 'velocityNotNumber' | 'velocityNotPositive' | 'skipRowsNotWhole' | 'skipRowsWithHeaderText' | 'columnBelowOne' | 'emptyHeaderText' | 'noHeaderRow' | 'commaMaySplit' | 'commaMayCutVelocity' | 'cellCountDiffers' | 'moreCellsThanHeader' | 'moreCellsThanHeaderComma' | 'unitCellDiffersFromHeader' | 'coldBoreUnknown' | 'noVelocity' | 'stringReturns' | 'notShotView' | 'notLabRadar' | 'footerDateUnknown' | 'footerDateMissing' | 'noShotViewHeader' | 'statisticNotNumber' | 'statisticDiffers' | 'footerStatisticsMissing' | 'dateFromOption' | 'noShotRows' | 'noStringOnDate' | 'severalDays' | 'notSessionJson' | 'versionUnsupported' | 'memberNotPositive' | 'memberNotText' | 'memberNotObject' | 'memberNotDeviceKind' | 'velocityRequired' | 'memberNotBoolean' | 'excludedNotText' | 'noStrings' | 'noStringShots' | 'memberNotDate' | 'notTemplate' | 'needsColumnMapping' | 'readsText' | 'readsWorkbooks'>;
 
 // @public
 export type ChronoFormat = TextChronoFormat | WorkbookChronoFormat;
 
 // @public
-export type ChronoFormatId = 'rangefoundry-json' | 'shotview-csv' | 'shotview-xlsx' | 'rangefoundry-csv' | 'delimited';
+export type ChronoFormatId = 'rangefoundry-json' | 'shotview-csv' | 'shotview-xlsx' | 'rangefoundry-csv' | 'labradar-csv' | 'delimited';
 
 // @public
 export const chronoFormats: readonly ChronoFormat[];

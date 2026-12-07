@@ -7,6 +7,7 @@ it('has one entry for each id of ChronoFormatId and WorkbookFormatId, and no oth
     'rangefoundry-json': true,
     'shotview-csv': true,
     'shotview-xlsx': true,
+    'labradar-csv': true,
     'rangefoundry-csv': true,
     delimited: true,
   }
