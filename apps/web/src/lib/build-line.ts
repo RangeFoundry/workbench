@@ -17,5 +17,5 @@ export function buildLine({ development, version, commit, day }: Build): string 
 
 /** On a printed report, so a filed sheet traces to the build that computed it; the same in every language. */
 export function buildTag({ development, version, commit }: Build): string {
-  return ['Ballistics', development && 'development', version, commit].filter(Boolean).join(' ')
+  return ['Workbench', development && 'development', version, commit].filter(Boolean).join(' ')
 }
