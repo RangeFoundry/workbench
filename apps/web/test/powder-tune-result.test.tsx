@@ -106,6 +106,13 @@ describe('the result view of the tuning route', () => {
   it('shows no band line before the fit has arrived', () => {
     expect(text({ running: true })).not.toContain('Band:')
   })
+
+  it('places the pressure range and its reasons after hand tuning so their arrival does not shift the sliders', () => {
+    const endOfHandTuning = html.indexOf('</fieldset>')
+    expect(endOfHandTuning).toBeGreaterThan(-1)
+    expect(html.indexOf('role="status"')).toBeGreaterThan(endOfHandTuning)
+    expect(html.indexOf('id="fit-because"')).toBeGreaterThan(endOfHandTuning)
+  })
 })
 
 describe('hand tuning', () => {
