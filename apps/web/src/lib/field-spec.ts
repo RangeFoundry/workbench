@@ -77,6 +77,20 @@ export const rangeOf = (spec: FieldSpec): NumberRange => ({
   integer: spec.integer,
 })
 
+/** The bounds a stepper keeps to, in the shown unit `fromSi`: the display bounds and the SI bounds, the narrower of each. */
+export function stepRange(spec: FieldSpec, fromSi: (si: number) => number): NumberRange {
+  const tighter = (
+    a: number | undefined,
+    b: number | undefined,
+    pick: (x: number, y: number) => number,
+  ) => (a === undefined ? b : b === undefined ? a : pick(a, b))
+  return {
+    ...rangeOf(spec),
+    min: tighter(spec.min, spec.siMin === undefined ? undefined : fromSi(spec.siMin), Math.max),
+    max: tighter(spec.max, spec.siMax === undefined ? undefined : fromSi(spec.siMax), Math.min),
+  }
+}
+
 const decimalsOf = (x: number) => String(x).split('.')[1]?.length ?? 0
 
 /** The shown value one step up or down: the size snapped to whole unit steps (at least one), the value to the unit's decimals; none outside the spec's bounds (in shown units, as typed text is read). */

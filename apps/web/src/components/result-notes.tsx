@@ -104,7 +104,12 @@ function LineText({
   // a warning is said by its visible line
   if (first?.kind === 'warning')
     return (
-      <span className="result-notes-counts" role={announce ? 'status' : undefined}>
+      <span
+        className="result-notes-counts"
+        role={announce ? 'status' : undefined}
+        // the whole sentence on hover where a low window cuts the line (globals.css)
+        title={`${t('Warning')}: ${first.line}`}
+      >
         <span className="message-label">{t('Warning')}:</span> {first.line}
       </span>
     )

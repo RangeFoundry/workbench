@@ -111,7 +111,7 @@
       "rule": "color-contrast",
       "node": ".ladder-table.limits",
       "where": "workbench",
-      "reason": "Column header or value of the ladder table beyond the edge of its scroll box, which fades out there (the table scrolls sideways at 1280 px). Measured against the page background it has 5:1 or more in both themes."
+      "reason": "Column header or value of the ladder table that the edge of its scroll box cuts: its ten columns are wider than the results column at 1280 px, so it scrolls sideways, and axe counts the cut part as covered. Measured against the page background it has 5:1 or more in both themes."
     },
     {
       "rule": "color-contrast",

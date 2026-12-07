@@ -180,7 +180,7 @@ const plotTop = 24
 const plotBottom = 44
 
 /** One source for the grid and the playback strip: 64 px of pressure labels and the axis name beside them; right, the velocity axis and its name, past the 76 px of Play and the speed (`globals.css` `.play-controls`), so the muzzle lies left of the controls; `compact` leaves room for the slider's thumb at the muzzle. */
-export const plotEdges = (compact = false): readonly [number, number] => [64, compact ? 80 : 100]
+export const plotEdges = (compact = false): readonly [number, number] => [64, compact ? 84 : 100]
 
 /** Colors of the chart, the page's tokens so light and dark match the app. */
 export type ChartTheme = Record<
@@ -418,7 +418,8 @@ function yAxisOptions(
   }
   return quantities.map((q, i) => ({
     type: 'value' as const,
-    name: names[q],
+    // a long name (German "Geschwindigkeit") puts its unit on a second line, so it stays inside a low chart
+    name: names[q].length > 18 ? names[q].replace(' (', '\n(') : names[q],
     nameTextStyle: { color: theme[`${q}Text`] },
     nameLocation: 'middle' as const,
     nameRotate: 90,

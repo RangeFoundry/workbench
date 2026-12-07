@@ -11,6 +11,7 @@ import {
   siToStored,
   siValues,
   steppedValue,
+  stepRange,
   storedToSi,
   switchFields,
   typedFieldValue,
@@ -209,3 +210,27 @@ describe('steppedValue', () => {
     expect(steppedValue(1.5, 0.3086, 0.01, 1, {})).toBe(1.81)
   })
 })
+
+describe('stepRange', () => {
+  // a seating length between 70.5 and 72 mm, shown in inches
+  const coal: FieldSpec = { ...seatingSpec(), siMin: 0.0705, siMax: 0.072, min: 0 }
+  const inches = (si: number) => si / 0.0254
+
+  it('keeps the stepper inside SI bounds in the shown unit, the narrower bound of each side', () => {
+    const range = stepRange(coal, inches)
+    expect(range.min).toBeCloseTo(2.775591, 6)
+    expect(range.max).toBeCloseTo(2.834646, 6)
+    expect(steppedValue(2.83, 0.001, 0.001, 1, range)).toBe(2.831)
+    expect(steppedValue(2.834, 0.001, 0.001, 1, range)).toBeUndefined()
+    expect(steppedValue(2.776, 0.001, 0.001, -1, range)).toBeUndefined()
+    expect(stepRange({ ...coal, min: 2.8 }, inches).min).toBe(2.8)
+  })
+
+  it('takes the display bounds alone without SI bounds', () => {
+    expect(stepRange(length, inches)).toEqual({ min: 1, max: 100, integer: undefined })
+  })
+})
+
+function seatingSpec(): FieldSpec {
+  return { key: 'coal', label: { id: 'test.length', message: 'Length' }, quantity: 'length' }
+}

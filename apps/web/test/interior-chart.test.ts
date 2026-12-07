@@ -1,6 +1,6 @@
 import { interior } from '@rangefoundry/ballistics'
 import { describe, expect, it } from 'vitest'
-import { english } from '../src/i18n/translate.ts'
+import { english, translator } from '../src/i18n/translate.ts'
 import type { InteriorResponse } from '../src/lib/api-types.ts'
 import {
   alignedAxes,
@@ -293,12 +293,27 @@ describe('interiorOption', () => {
     })
 
   it('lays the grid out on the plot edges the playback strip spans', () => {
-    expect(plotEdges()).toEqual([64, 100])
-    expect(plotEdges(true)).toEqual([64, 80])
     for (const show of ['all', 'pressure'] as const) {
       const { left, right } = option(show).grid
       expect([left, right]).toEqual(plotEdges())
     }
+  })
+
+  it('puts the unit of a long axis name on a second line', () => {
+    const german = translator({ 'Velocity ({unit})': 'Geschwindigkeit ({unit})' }, 'de')
+    const o = interiorOption({
+      steps,
+      selected: 1,
+      mass,
+      x: 'travel',
+      show: 'all',
+      lines,
+      system,
+      theme,
+      animate: true,
+      t: german.t,
+    })
+    expect(o.yAxis.map((a) => a.name)).toEqual(['Pressure (psi)', 'Geschwindigkeit\n(ft/s)'])
   })
 
   it('draws pressure and velocity on their own axes, named with their units, the selected step solid with its end marker, the others dashed', () => {

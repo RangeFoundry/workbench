@@ -3562,6 +3562,18 @@ main .library-head.page-panel-head > .page-panel-title {
   overflow: visible;
 }
 
+/* a low desktop window keeps the warning to one line: the whole sentence is its title and under Show all */
+@media screen and (width >= 75em) and (height < 50em) {
+  .result-notes[data-kind="warning"] {
+    height: 1.875rem;
+    white-space: nowrap;
+  }
+
+  .result-notes[data-kind="warning"] > .result-notes-counts {
+    overflow: hidden;
+  }
+}
+
 /* on a phone the warning takes the full line and its buttons start a row under its text */
 @media (width < 48em) {
   .result-notes[data-kind="warning"] {
@@ -5320,7 +5332,7 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* the slider over the strip: its thumb (6 px) runs from the chart's x at ignition (--track-x) to
+/* the slider over the strip: its thumb (16 px) runs from the chart's x at ignition (--track-x) to
    its x at the muzzle (--track-w), so the thumb's center is the marker's x at every position; no
    track of its own, the strip is it */
 .play-time {
@@ -12466,6 +12478,20 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
   :lang(de) .workbench .readouts.readout-list > div {
     gap: var(--space-2xs);
+  }
+}
+
+/* a low desktop window: the readout labels take the smaller size, so each row keeps one line and the list its four rows */
+@media screen and (width >= 75em) and (height < 50em) {
+  .workbench .readouts.readout-list dt {
+    font-size: var(--mantine-font-size-xs);
+  }
+}
+
+/* a narrower unit column gives a label such as "Case capacity (H₂O)" its one line, so the first column fits a low window */
+@media screen and (width >= 75em) and (width < 108em) and (height < 45em) {
+  .workbench .workspace-inputs {
+    --unit-col: 3rem;
   }
 }
 

@@ -1925,7 +1925,19 @@ function SeatSlider({ m, range }: { m: Model; range: readonly [number, number] }
 /** The seating by COAL or CBTO: the mode, its field and the slider. */
 function SeatFields({ m, range }: { m: Model; range: readonly [number, number] }) {
   const { t } = useTranslation()
+  const { i18n } = useLingui()
+  const [typing, setTyping] = useState(false)
   const { id, mode, pos, system, canCbto, card, warnings } = m
+  const spec: FieldSpec = {
+    key: 'position',
+    label: { ...modeName, values: { name: seatingLengthName[mode] } },
+    help: modeHelp[mode],
+    quantity: 'length',
+    min: 0,
+    // the slider's range: plus and minus stop there, and a value outside it is an error
+    siMin: toSi('length', range[0] + m.ladderShift),
+    siMax: toSi('length', range[1] + m.ladderShift),
+  }
   return (
     <>
       <SegmentedRow
@@ -1943,16 +1955,16 @@ function SeatFields({ m, range }: { m: Model; range: readonly [number, number] }
         onChange={m.changeMode}
       />
       <NumberField
-        spec={{
-          key: 'position',
-          label: { ...modeName, values: { name: seatingLengthName[mode] } },
-          help: modeHelp[mode],
-          quantity: 'length',
-          min: 0,
-        }}
+        spec={spec}
         system={system}
         value={pos}
-        onChange={m.setPos}
+        // shown once the typing ends, so "7" on the way to "71.12" is no error
+        error={typing ? undefined : (s) => fieldError(spec, pos, s, i18n)}
+        onChange={(v) => {
+          setTyping(true)
+          m.setPos(v)
+        }}
+        onBlur={() => setTyping(false)}
         stepper
         // in the workbench card the field carries the L6 and leade warnings: no rows of their own
         flag={

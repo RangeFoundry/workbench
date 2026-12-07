@@ -29,6 +29,7 @@ import {
   rangeOf,
   specText,
   steppedValue,
+  stepRange,
   typedFieldValue,
 } from '../lib/field-spec.ts'
 import {
@@ -618,11 +619,18 @@ export function NumberField({
     onChange(next.value)
   }
   const nudge = (dir: 1 | -1) =>
-    nudgeOf(stepper, disabled ? undefined : value.si, shown[spec.quantity], range, dir, (next) => {
-      change(String(next), false)
-      // the sentence of the tap: a later unit or language change does not reword a value said
-      setSaid(`${specLabel}: ${localizeNumber(String(next))} ${label}`)
-    })
+    nudgeOf(
+      stepper,
+      disabled ? undefined : value.si,
+      shown[spec.quantity],
+      stepRange(spec, shown[spec.quantity].fromSi),
+      dir,
+      (next) => {
+        change(String(next), false)
+        // the sentence of the tap: a later unit or language change does not reword a value said
+        setSaid(`${specLabel}: ${localizeNumber(String(next))} ${label}`)
+      },
+    )
   return (
     <FieldInput
       common={common}
