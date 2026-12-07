@@ -115,7 +115,7 @@ const bySourceClass = z
   .meta({ id: 'metricsBySourceClass' })
   .optional()
   .describe(
-    'Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.',
+    'Metrics per source class present (`maker-tested`: load tables a powder or bullet maker printed, with or without a pressure; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.',
   )
 
 const pressureFit = z

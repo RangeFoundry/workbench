@@ -41,20 +41,20 @@ Real rows and real records are passed by path and are never committed. The repos
 
 One CSV file, or a folder of `.csv` files read in name order, with a header line. Columns:
 
-| Column                                  | Meaning                                                                                                                                                        | Required |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `cartridge`, `bullet`, `powder`         | Record ids                                                                                                                                                     | yes      |
-| `charge_g`                              | Charge, g                                                                                                                                                      | yes      |
-| `velocity_ms`                           | Printed muzzle velocity, m/s                                                                                                                                   | yes      |
-| `pressure_bar`                          | Printed peak pressure, bar                                                                                                                                     | no       |
-| `barrel_mm`                             | Barrel length, mm; a row without it is not used (`noBarrelLength`)                                                                                             | no       |
-| `temperature_c`                         | Propellant temperature, degC; default the temperature of the powder's fit                                                                                      | no       |
-| `coal_mm`                               | Cartridge overall length, mm; default the sheet's L6                                                                                                           | no       |
-| `pressure_basis`                        | The basis the pressure was measured on (`transducer`, `case-contact`, ...); pressure errors are grouped by it, `unstated` without one                          | no       |
-| `muzzle_distance_m`                     | Distance of the measuring point from the muzzle, m; the velocity is corrected to the muzzle ([below](#muzzle-distance))                                        | no       |
-| `bearing_mm`, `session`, `rifle`, `lot` | `session`, `rifle` and `lot` group the rows into sessions of the [fit](#fit); `bearing_mm` is carried, unused                                                  | no       |
-| `table`                                 | A free label of the source table: carried; keys `--pressure-factor table` and `table-cartridge`, leave-one-source-out splits and the charge elasticity ladders | no       |
-| `source_class`                          | Source class: `maker-tested` (maker's own pressure-tested load tables), `independent` (independently measured with method stated) or `other` (default)         | no       |
+| Column                                  | Meaning                                                                                                                                                                                 | Required |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `cartridge`, `bullet`, `powder`         | Record ids                                                                                                                                                                              | yes      |
+| `charge_g`                              | Charge, g                                                                                                                                                                               | yes      |
+| `velocity_ms`                           | Printed muzzle velocity, m/s                                                                                                                                                            | yes      |
+| `pressure_bar`                          | Printed peak pressure, bar                                                                                                                                                              | no       |
+| `barrel_mm`                             | Barrel length, mm; a row without it is not used (`noBarrelLength`)                                                                                                                      | no       |
+| `temperature_c`                         | Propellant temperature, degC; default the temperature of the powder's fit                                                                                                               | no       |
+| `coal_mm`                               | Cartridge overall length, mm; default the sheet's L6                                                                                                                                    | no       |
+| `pressure_basis`                        | The basis the pressure was measured on (`transducer`, `case-contact`, ...); pressure errors are grouped by it, `unstated` without one                                                   | no       |
+| `muzzle_distance_m`                     | Distance of the measuring point from the muzzle, m; the velocity is corrected to the muzzle ([below](#muzzle-distance))                                                                 | no       |
+| `bearing_mm`, `session`, `rifle`, `lot` | `session`, `rifle` and `lot` group the rows into sessions of the [fit](#fit); `bearing_mm` is carried, unused                                                                           | no       |
+| `table`                                 | A free label of the source table: carried; keys `--pressure-factor table` and `table-cartridge`, leave-one-source-out splits and the charge elasticity ladders                          | no       |
+| `source_class`                          | Source class: `maker-tested` (load tables a powder or bullet maker printed, with or without a pressure), `independent` (independently measured with method stated) or `other` (default) | no       |
 
 A problem in the file is reported as file, line and column with a reason, never with the value, and the exit code is 65. Fields may be double-quoted. A number is a plain decimal or exponent form (`0.5`, `2.5e1`); `0x1F` and `0b11` are not numbers.
 

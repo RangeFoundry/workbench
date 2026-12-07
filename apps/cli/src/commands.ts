@@ -481,6 +481,10 @@ interface IndependentFitContext {
   mainIndices: ReadonlyMap<string, number[]>
 }
 
+/** The own entry `id` of `record`, never an inherited one such as `constructor`. */
+const ownEntry = <T>(record: Readonly<Record<string, T>>, id: string) =>
+  Object.hasOwn(record, id) ? record[id] : undefined
+
 /** Partitions powders in `kept` and `held` into unchanged (copied from `mainFitted`), dropped, and changed. */
 function partitionPowders(
   ctx: IndependentFitContext,
@@ -497,9 +501,9 @@ function partitionPowders(
     if (!ctx.data.records.powders.get(id)?.interior) continue
     const own = keptIndices.get(id)
     if (sameIndices(own, ctx.mainIndices.get(id))) {
-      const value = ctx.mainFitted.powders[id]
+      const value = ownEntry(ctx.mainFitted.powders, id)
       if (value) powders[id] = value
-      else notFitted[id] = ctx.mainFitted.notFitted[id] ?? 'noUsableRow'
+      else notFitted[id] = ownEntry(ctx.mainFitted.notFitted, id) ?? 'noUsableRow'
     } else if (!own || own.length === 0) {
       notFitted[id] = 'noUsableRow'
       dirty.add(id)

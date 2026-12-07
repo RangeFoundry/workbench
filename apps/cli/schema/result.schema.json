@@ -290,7 +290,7 @@
           "additionalProperties": false
         },
         "bySourceClass": {
-          "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+          "description": "Metrics per source class present (`maker-tested`: load tables a powder or bullet maker printed, with or without a pressure; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
           "$ref": "#/$defs/metricsBySourceClass"
         },
         "byFamily": {
@@ -2217,7 +2217,7 @@
                   "description": "Validation rows of every held-out source pooled, each scored against training rows of other stated sources only; no source name is printed."
                 },
                 "bySourceClass": {
-                  "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+                  "description": "Metrics per source class present (`maker-tested`: load tables a powder or bullet maker printed, with or without a pressure; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
                   "$ref": "#/$defs/metricsBySourceClass"
                 }
               },
@@ -2632,7 +2632,7 @@
               "additionalProperties": false
             },
             "bySourceClass": {
-              "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+              "description": "Metrics per source class present (`maker-tested`: load tables a powder or bullet maker printed, with or without a pressure; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
               "$ref": "#/$defs/metricsBySourceClass"
             },
             "byFamily": {
@@ -3958,7 +3958,7 @@
               "additionalProperties": false
             },
             "bySourceClass": {
-              "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+              "description": "Metrics per source class present (`maker-tested`: load tables a powder or bullet maker printed, with or without a pressure; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
               "$ref": "#/$defs/metricsBySourceClass"
             },
             "byFamily": {
@@ -7209,7 +7209,7 @@
               "description": "Held-out validation rows in this tail."
             },
             "bySourceClass": {
-              "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+              "description": "Metrics per source class present (`maker-tested`: load tables a powder or bullet maker printed, with or without a pressure; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
               "$ref": "#/$defs/metricsBySourceClass"
             },
             "fit": {

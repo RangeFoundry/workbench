@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { DataError, NoInputError } from './errors.ts'
 import { systemErrorCode } from './system-error.ts'
 
-/** Provenance class of a load row: maker pressure-tested table, independent measurement with method stated, or anything else. */
+/** Provenance class of a load row: a load table a maker printed (with or without a pressure), independent measurement with method stated, or anything else. */
 export const sourceClasses = ['maker-tested', 'independent', 'other'] as const
 
 /** One of {@link sourceClasses}. */
