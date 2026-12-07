@@ -399,6 +399,16 @@ describe('the measured case capacity of a load', () => {
     expect(toApiLoad(base, { cartridge: 'catalogue:308-win' }).case).toBeUndefined()
   })
 
+  it('keeps the range records of the ladder steps in the file and leaves them out of the API file', () => {
+    const records = [
+      { kind: 'charge' as const, value: 2.9, pressureSigns: ['ejectorMark' as const] },
+    ]
+    const base = parts({ ladderRecords: records })
+    expect(toLoad(base).ladderRecords).toEqual(records)
+    expect(toApiLoad(base, {}).ladderRecords).toBeUndefined()
+    expect(toLoad(parts({ ladderRecords: [] })).ladderRecords).toBeUndefined()
+  })
+
   it('names a primer record next to the lot, keeps both through a saved file and refuses the older text', () => {
     const base = parts({
       cartridge: 'catalogue:308-win',

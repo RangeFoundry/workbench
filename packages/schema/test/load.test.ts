@@ -235,6 +235,49 @@ describe('Load lots, snapshots and ladder', () => {
   })
 })
 
+describe('Load range records', () => {
+  it('keeps one range record per ladder step and refuses a second one of the step', () => {
+    const record = {
+      kind: 'charge',
+      value: 2.9,
+      date: '2026-11-28',
+      strings: [
+        {
+          shots: [
+            { velocity: { value: 790 }, fouling: true },
+            { velocity: { value: 801 }, coldBore: true },
+            { velocity: { value: 805 } },
+          ],
+        },
+      ],
+      group: {
+        distance: { value: 100000 },
+        size: { value: 18.5 },
+        shots: [{ x: { value: 4 }, y: { value: -2 } }],
+      },
+      pressureSigns: ['ejectorMark'],
+      conditions: { airTemperature: { value: 8 }, windSpeed: { value: 2 } },
+      note: 'Bolt lift normal',
+    }
+    const ranged = { ...userLoad, ladderRecords: [record, { kind: 'seating', value: 2.9 }] }
+    expect(load.parse(ranged)).toEqual(ranged)
+    expectIssueAt(
+      load,
+      { ...userLoad, ladderRecords: [record, { kind: 'charge', value: 2.9000000001 }] },
+      'ladderRecords.1.value',
+    )
+    expectIssueAt(
+      load,
+      {
+        ...userLoad,
+        ladderRecords: [{ ...record, pressureSigns: ['ejectorMark', 'ejectorMark'] }],
+      },
+      'ladderRecords.0.pressureSigns',
+    )
+    expectIssueAt(load, { ...catalogueLoad, ladderRecords: [record] }, 'ladderRecords')
+  })
+})
+
 it('reads a load saved before the bullet lot unchanged', () => {
   const session = `user:${other}`
   const old = {

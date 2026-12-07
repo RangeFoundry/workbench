@@ -138,7 +138,10 @@ test('a powder design fills the model values, is marked and named in the run and
   await input(/^Usable case volume/).fill('3.2')
   await input(/^Charge mass/).fill('2.4')
   await openMore(page, 'firearm')
+  // the derived travel is written once the cartridge and barrel are read; a fill before it lands in front of it
+  await expect(input(/^Bullet travel/)).toHaveValue('569.0')
   await input(/^Bullet travel/).fill('600')
+  await expect(input(/^Bullet travel/)).toHaveValue('600')
   await input(/^Twist/).fill('305')
   await input(/^Charge mass/).press('Control+Enter')
   await expect(page.getByText(/^Simulation done\. /)).toBeAttached({ timeout: 15_000 })

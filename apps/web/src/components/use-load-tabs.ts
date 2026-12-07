@@ -1,9 +1,18 @@
-import type { Load } from '@rangefoundry/schema'
+import type { Load, UserRecord } from '@rangefoundry/schema'
 import { useEffect, useRef, useState } from 'react'
 import { storedRecords } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import type { Say } from '../i18n/translate.ts'
-import { type DraftTab, keepLoadDraft, loadDraftKey, parseLoadDraft } from '../lib/load-draft.ts'
+import {
+  claimDraftKey,
+  type DraftTab,
+  draftEntries,
+  dropAdopted,
+  gatherDrafts,
+  keepLoadDraft,
+  lockClosed,
+  renewDraftKey,
+} from '../lib/load-draft.ts'
 import { type LoadRecord, tabAfterClose, tabTitles } from '../lib/load-tabs.ts'
 import { nth } from '../lib/nth.ts'
 import {
@@ -31,6 +40,7 @@ type Tab = {
   /** Undefined: a load with nothing chosen or typed, restored by `reset()`. */
   data?: Load | undefined
   outcome?: UseWorkbenchStateResult['outcome']
+  baseline?: UseWorkbenchStateResult['baseline']
   changed: boolean
   file?: FileState | undefined
   unsaved: boolean
@@ -92,6 +102,10 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   const [restored, setRestored] = useState(false)
   /** The browser refused the draft: leaving asks again, as nothing would keep the changes. */
   const [draftFailed, setDraftFailed] = useState(false)
+  /** This tab's draft key, and the drafts of closed tabs it took over, removed once its own holds every restored draft tab. */
+  const draftKey = useRef('')
+  const adopted = useRef<[string, string][]>([])
+  const restoredTabs = useRef<ReadonlySet<string>>(new Set())
   const fileId = load.fileMenu.current?.id()
   const live = useRef({ load, tabs, active, unsaved })
   live.current = { load, tabs, active, unsaved }
@@ -111,6 +125,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       custom: load.customName,
       data: load.fresh ? undefined : load.fileData,
       outcome: load.outcome,
+      baseline: load.baseline,
       changed: load.changed,
       file: menu?.snapshot(),
       unsaved,
@@ -124,7 +139,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     if (tab.data) load.onOpenFile(tab.data, tab.custom)
     else load.reset()
     load.fileMenu.current?.restore(tab.file ?? { unsaved: false })
-    load.restoreResult(tab.outcome, tab.changed)
+    load.restoreResult(tab.outcome, tab.changed, tab.baseline)
     setActive(tab.key)
     setUnsaved(tab.unsaved)
   }
@@ -253,9 +268,11 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     if (!restored) return
     const now = snapshot()
     const shownName = live.current.load.name
+    let unwritten = false
     const kept = tabs.flatMap((tb): (DraftTab & { shown: boolean })[] => {
       const shown = tb.key === active
       const x = shown ? now : tb
+      if (x.unsaved && !x.data && restoredTabs.current.has(tb.key)) unwritten = true
       if (!x.unsaved || !x.data) return []
       const { unsaved: _, handle: __, ...file } = x.file ?? { unsaved: false }
       const name = shown ? shownName : (x.title?.(t) ?? '')
@@ -263,12 +280,18 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     })
     keepShownLoad(live.current.load.fresh ? undefined : shownName)
     const shownAt = kept.findIndex((x) => x.shown)
-    setDraftFailed(
-      !keepLoadDraft({
+    // no key: the restore failed before it claimed one, and nothing keeps the changes
+    const written =
+      draftKey.current !== '' &&
+      keepLoadDraft(draftKey.current, {
         tabs: kept.map(({ shown: _, ...x }) => x),
         active: shownAt,
-      }),
-    )
+      })
+    if (written && !unwritten) {
+      dropAdopted(adopted.current)
+      adopted.current = []
+    }
+    setDraftFailed(!written && kept.length > 0)
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the snapshot reads the shown load
   }, [restored, tabs, active, unsaved, load.fileData, load.customName, load.name, fileId])
 
@@ -296,15 +319,28 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     const into = intoOpenLoad()
     const asks = !into && urlAsksForLoad()
     let stored = parseOpenLoads(null)
-    let draft: ReturnType<typeof parseLoadDraft>
     try {
       stored = parseOpenLoads(localStorage.getItem(openLoadsKey))
-      draft = parseLoadDraft(localStorage.getItem(loadDraftKey))
     } catch {}
-    storedRecords()
-      .then(({ records }) => {
+    const restore = async () => {
+      // the drafts open without the saved loads when the store does not answer
+      const [key, { records }] = await Promise.all([
+        claimDraftKey(),
+        storedRecords().catch(() => ({ records: [] as UserRecord[] })),
+      ])
+      const closed = await lockClosed(draftEntries().flatMap(([k]) => (k === key ? [] : [k])))
+      // read again once locked: a closing tab may have written its last change meanwhile
+      const gathered = gatherDrafts(draftEntries(), key, closed)
+      return { key: gathered.ownKept ? await renewDraftKey() : key, records, gathered }
+    }
+    restore()
+      .then(({ key, records, gathered }) => {
         if (!alive) return
+        draftKey.current = key
+        adopted.current = gathered.adopted
+        const draft = gathered.draft
         const drafts = (draft?.tabs ?? []).map(draftTab)
+        restoredTabs.current = new Set(drafts.map((d) => d.key))
         const draftShown = drafts[draft?.active ?? 0]
         // a saved load with a draft opens as the draft, in the saved load's place
         const reopened = stored.ids.flatMap((id) => {

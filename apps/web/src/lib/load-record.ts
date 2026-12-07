@@ -2,6 +2,7 @@
 import {
   type AnalysisKey,
   analysisKinds,
+  type LadderRecord,
   type Load,
   ladderStepKinds,
   type SessionSnapshot,
@@ -158,6 +159,8 @@ export interface LoadParts {
   /** The lots as typed, and what the load was at each session. */
   lots?: Lots | undefined
   snapshots?: readonly SessionSnapshot[] | undefined
+  /** What was measured at the range per ladder step, as stored. */
+  ladderRecords?: readonly LadderRecord[] | undefined
 }
 
 type Analysis = NonNullable<Load['analysis']>
@@ -225,6 +228,7 @@ export function toLoad(p: LoadParts): Load {
     primer: primerOf(p.primerRecord, p.lots),
     case: caseOf(p.caseRecord, p.lots),
     snapshots: p.snapshots?.length ? [...p.snapshots] : undefined,
+    ladderRecords: p.ladderRecords?.length ? [...p.ladderRecords] : undefined,
   }
 }
 
@@ -267,6 +271,7 @@ export function toApiLoad(
     sessions: [],
     lots: undefined,
     snapshots: undefined,
+    ladderRecords: undefined,
     powders: undefined,
   })
 }

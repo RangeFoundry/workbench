@@ -107,6 +107,12 @@ import { BarStatus } from './page-bar.tsx'
 import { useReportOptions } from './report-host.ts'
 import { useShortcuts } from './shortcuts.tsx'
 
+/** Save's second entry and its failure: on a page whose Save keeps the record in the browser, it exports the file. */
+const saveAsWords = (inBrowser: boolean | undefined) =>
+  inBrowser
+    ? { label: msg('Export to a file…'), failed: msg('Export failed: {error}') }
+    : { label: msg('Save as…'), failed: msg('Save as failed: {error}') }
+
 /** A question that drops what the page holds, answered in the app's confirm dialog. */
 const ask = (title: string, confirmLabel: string) =>
   confirmDialog({ title, confirmLabel, danger: true })
@@ -971,6 +977,7 @@ function FileMenuOf<K extends UserRecordKind>({
   keptFailure,
   idle,
   drafted,
+  savesInBrowser,
   onList,
   browserList,
   starts,
@@ -1012,6 +1019,8 @@ function FileMenuOf<K extends UserRecordKind>({
   idle?: boolean
   /** The page keeps its unsaved changes as a draft in this browser (the workbench): leaving does not ask, and the state reads as a draft. */
   drafted?: boolean
+  /** Save keeps the record in this browser with no file dialog, and Save as is Export to a file (the workbench). */
+  savesInBrowser?: boolean
   /** Opens the page's own list of browser records (the workbench's Saved loads) in place of the menu's. */
   onList?: () => void
   /** With `autosaved` and no `onList`: the menu's own list of the browser's records (the page has none). */
@@ -1076,7 +1085,7 @@ function FileMenuOf<K extends UserRecordKind>({
   }
   useShortcuts({
     save: commands.save,
-    saveAs: () => act(msg('Save as failed: {error}'), () => save(true))(),
+    saveAs: () => act(saveAsWords(savesInBrowser).failed, () => save(true))(),
     open: commands.openFile,
   })
   const keyNow = (d: unknown) => keyOf(d, nameKey ?? '')
@@ -1269,6 +1278,7 @@ function FileMenuOf<K extends UserRecordKind>({
   }
 
   async function save(as: boolean) {
+    if (savesInBrowser) return as ? exportFile() : saveInBrowser()
     const prepared = await prepareSave(as)
     if (!prepared) return
     const written = await writeSave(as, prepared)
@@ -1282,6 +1292,39 @@ function FileMenuOf<K extends UserRecordKind>({
     setSaved({ file: written.name, json: keyOf(data, nameKey ?? '') })
     // the copy is what the page shows now
     if (autosaved && as) onOpen(data, name, record)
+  }
+
+  /** The browser record, no file; a refusal is shown with Export as the way out. */
+  async function saveInBrowser() {
+    const prepared = await prepareSave(false)
+    if (!prepared) return
+    const { record } = prepared
+    const stored = await storedRecord(record.id).catch(() => undefined)
+    if (!(await newerGuard(() => known.current, t)(stored?.saved))) return keptNewer()
+    // a store that wrote the load and then failed: a retry writes the same record, not a second one
+    id.current = record.id
+    try {
+      if (!store) await putRecords([record])
+      if (!store || (await store(record))) onStored?.()
+    } catch (e) {
+      return setFailure(({ t }) =>
+        t('Not saved in this browser: {error} Export to a file… keeps this load.', {
+          error: storeErrorText(e, t),
+        }),
+      )
+    }
+    known.current = record.saved
+    setSaved({ file: `${name} (browser)`, json: keyOf(data, nameKey ?? '') })
+    void noteStorage()
+    noteInstall()
+  }
+
+  /** The record's file with its id; nothing else changes, and a cancelled dialog writes nothing. */
+  async function exportFile() {
+    const prepared = await prepareSave(false)
+    if (!prepared) return
+    const r = await saveAs(prepared.text, recordFileName(name), ready)
+    if (r) setMessage(({ t }) => t('Exported to {file}.', { file: r.name }))
   }
 
   function keptNewer() {
@@ -1729,10 +1772,10 @@ function FileMenuOf<K extends UserRecordKind>({
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Item
-              onClick={act(msg('Save as failed: {error}'), () => save(true))}
+              onClick={act(saveAsWords(savesInBrowser).failed, () => save(true))}
               {...keyed('saveAs')}
             >
-              {t('Save as…')}
+              {t(saveAsWords(savesInBrowser).label)}
             </Menu.Item>
             {shareable.includes(kind) && (
               <Menu.Item onClick={act(msg('Share failed: {error}'), share)}>
