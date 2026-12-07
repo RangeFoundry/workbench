@@ -11,6 +11,7 @@ import {
   gatherDrafts,
   keepLoadDraft,
   lockClosed,
+  renewDraftKey,
 } from '../lib/load-draft.ts'
 import { type LoadRecord, tabAfterClose, tabTitles } from '../lib/load-tabs.ts'
 import { nth } from '../lib/nth.ts'
@@ -103,7 +104,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   const [draftFailed, setDraftFailed] = useState(false)
   /** This tab's draft key, and the drafts of closed tabs it took over, removed once its own holds every restored draft tab. */
   const draftKey = useRef('')
-  const adopted = useRef<string[]>([])
+  const adopted = useRef<[string, string][]>([])
   const restoredTabs = useRef<ReadonlySet<string>>(new Set())
   const fileId = load.fileMenu.current?.id()
   const live = useRef({ load, tabs, active, unsaved })
@@ -329,7 +330,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       ])
       const closed = await lockClosed(draftEntries().flatMap(([k]) => (k === key ? [] : [k])))
       // read again once locked: a closing tab may have written its last change meanwhile
-      return { key, records, gathered: gatherDrafts(draftEntries(), key, closed) }
+      const gathered = gatherDrafts(draftEntries(), key, closed)
+      return { key: gathered.ownKept ? await renewDraftKey() : key, records, gathered }
     }
     restore()
       .then(({ key, records, gathered }) => {

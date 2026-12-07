@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { gatherDrafts } from '../src/lib/load-draft.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { dropAdopted, gatherDrafts } from '../src/lib/load-draft.ts'
 
 const tab = (name: string, charge: number, file: Record<string, unknown> = {}) => ({
   name,
@@ -57,14 +57,16 @@ describe('gatherDrafts', () => {
         ],
         active: 0,
       },
-      adopted: ['loadDraft'],
+      adopted: [['loadDraft', before]],
+      ownKept: false,
     })
   })
 
   it("opens this tab's draft first, then those of closed tabs, and leaves open tabs' drafts alone", () => {
+    const closed = text([tab('B', 2.9)])
     const { draft, adopted } = gatherDrafts(
       [
-        ['loadDraft.closed', text([tab('B', 2.9)])],
+        ['loadDraft.closed', closed],
         ['loadDraft.open', text([tab('C', 3.0)])],
         ['loadDraft.mine', text([tab('X', 2.7), tab('A', 2.8)], 1)],
         ['loadDraftTab', 'mine'],
@@ -74,7 +76,7 @@ describe('gatherDrafts', () => {
     )
     expect(draft?.tabs.map((t) => t.name)).toEqual(['X', 'A', 'B'])
     expect(draft?.active).toBe(1)
-    expect(adopted).toEqual(['loadDraft.closed'])
+    expect(adopted).toEqual([['loadDraft.closed', closed]])
   })
 
   it('shows the draft a closed tab showed when this tab has none', () => {
@@ -98,7 +100,16 @@ describe('gatherDrafts', () => {
         'loadDraft.mine',
         new Set(['loadDraft.closed', 'loadDraft.later']),
       ),
-    ).toEqual({ draft: undefined, adopted: [] })
+    ).toEqual({ draft: undefined, adopted: [], ownKept: false })
+  })
+
+  it("keeps this tab's own draft stored and unopened when it holds a tab this version cannot read", () => {
+    const later = text([tab('A', 2.8), { ...tab('C', 3.0), data: { origin: 'later' } }])
+    expect(gatherDrafts([['loadDraft.mine', later]], 'loadDraft.mine', new Set())).toEqual({
+      draft: undefined,
+      adopted: [],
+      ownKept: true,
+    })
   })
 
   it('keeps a second draft of one saved load as unsaved work of its own', () => {
@@ -111,9 +122,27 @@ describe('gatherDrafts', () => {
       'loadDraft.mine',
       new Set(['loadDraft.closed']),
     )
-    expect(draft?.tabs.map((t) => [t.data.charge?.value, t.file.id])).toEqual([
-      [2.8, file.id],
-      [2.9, undefined],
+    expect(draft?.tabs.map((t) => [t.data.charge?.value, t.file])).toEqual([
+      [2.8, { id: file.id, saved: file.saved, known: undefined, initial: undefined }],
+      [2.9, { initial: '' }],
     ])
   })
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+it('removes a taken-over draft only while it holds the text read, so a later write by an earlier version stays', () => {
+  const stored = new Map([
+    ['loadDraft', 'written again'],
+    ['loadDraft.closed', 'read'],
+  ])
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => stored.get(k) ?? null,
+    removeItem: (k: string) => stored.delete(k),
+  })
+  dropAdopted([
+    ['loadDraft', 'read'],
+    ['loadDraft.closed', 'read'],
+  ])
+  expect([...stored]).toEqual([['loadDraft', 'written again']])
 })

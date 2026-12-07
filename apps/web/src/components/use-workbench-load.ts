@@ -2357,6 +2357,8 @@ export function useWorkbenchState() {
     setReplaced(undefined)
     setOutcome(undefined)
     setBaseline(undefined)
+    // a tab's result still waiting for its records belongs to the load before this one
+    restoring.current = undefined
     showChart(undefined)
     setChanged(false)
     setStatus('')

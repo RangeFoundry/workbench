@@ -91,20 +91,28 @@ function writtenTabs(stored: string | null): number {
   }
 }
 
-/** The drafts this tab opens: its own (`key`), then those of closed tabs whose lock it holds (`closed`), then the shared one of earlier versions; `adopted` are removed once this tab's draft is written. A draft with a tab this version cannot read stays stored, unopened. */
+/** A stored draft whose every tab this version reads. */
+function readable(stored: string | null): LoadDraft | undefined {
+  const d = parseLoadDraft(stored)
+  return d && d.tabs.length === writtenTabs(stored) ? d : undefined
+}
+
+/** The drafts this tab opens: its own (`key`), then those of closed tabs whose lock it holds (`closed`), then the shared one of earlier versions; `adopted` (key and the text read) are removed once this tab's draft is written. A draft with a tab this version cannot read stays stored, unopened; `ownKept` says this tab's own one is such a draft. */
 export function gatherDrafts(
   entries: readonly (readonly [string, string | null])[],
   key: string,
   closed: ReadonlySet<string>,
-): { draft: LoadDraft | undefined; adopted: string[] } {
-  const own = parseLoadDraft(entries.find(([k]) => k === key)?.[1] ?? null)
+): { draft: LoadDraft | undefined; adopted: [string, string][]; ownKept: boolean } {
+  const ownText = entries.find(([k]) => k === key)?.[1] ?? null
+  const own = readable(ownText)
+  const ownKept = !own && writtenTabs(ownText) > 0
   const others = entries
     .filter(([k]) => k !== key && closed.has(k) && k.startsWith(tabKeyPrefix))
     .toSorted(([a], [b]) => a.localeCompare(b))
     .concat(entries.filter(([k]) => k === loadDraftKey && closed.has(k)))
     .flatMap(([k, v]) => {
-      const d = parseLoadDraft(v)
-      return d && d.tabs.length === writtenTabs(v) ? [{ key: k, draft: d }] : []
+      const d = readable(v)
+      return d && v !== null ? [{ key: k, text: v, draft: d }] : []
     })
   const drafts = (own ? [own] : []).concat(others.map((x) => x.draft))
   const ids = new Set<string>()
@@ -117,11 +125,13 @@ export function gatherDrafts(
         if (id !== undefined) ids.add(id)
         return tb
       }
-      return { ...tb, file: {} }
+      // an empty start text keeps it unsaved, as a new record's
+      return { ...tb, file: { initial: '' } }
     })
   const first = drafts[0]
-  if (!first) return { draft: undefined, adopted: [] }
-  return { draft: { tabs, active: first.active }, adopted: others.map((x) => x.key) }
+  const adopted = others.map((x): [string, string] => [x.key, x.text])
+  if (!first) return { draft: undefined, adopted, ownKept }
+  return { draft: { tabs, active: first.active }, adopted, ownKept }
 }
 
 let claimed: Promise<string> | undefined
@@ -144,19 +154,18 @@ const hold = (locks: LockManager, name: string, wait?: number) =>
     locks.request(name, options, granted).catch(() => resolve(false))
   })
 
-async function claim(): Promise<string> {
+async function claim(fresh = false): Promise<string> {
   const locks = lockManager()
   // without Web Locks (an insecure origin) no tab can tell an open tab from a closed one: all share one draft, as before
   if (!locks) return loadDraftKey
   let id: string | null = null
   try {
-    id = sessionStorage.getItem(tabIdKey)
+    if (!fresh) id = sessionStorage.getItem(tabIdKey)
   } catch {}
   // a reload's old page can still hold the lock a moment; a duplicated tab copied the id of an open one
-  if (!id || !(await hold(locks, tabKeyPrefix + id, 1000))) {
-    id = newId()
-    await hold(locks, tabKeyPrefix + id, 1000)
-  }
+  if (!id || !(await hold(locks, tabKeyPrefix + id, 1000)))
+    do id = newId()
+    while (!(await hold(locks, tabKeyPrefix + id)))
   try {
     sessionStorage.setItem(tabIdKey, id)
   } catch {}
@@ -166,6 +175,12 @@ async function claim(): Promise<string> {
 /** This tab's draft key, kept over reloads while the tab lives; the one shared key without Web Locks. */
 export function claimDraftKey(): Promise<string> {
   claimed ??= claim()
+  return claimed
+}
+
+/** A new key for this tab, whose own draft holds a tab this version cannot read: that draft stays stored for a version that reads it. */
+export function renewDraftKey(): Promise<string> {
+  claimed = claim(true)
   return claimed
 }
 
@@ -188,10 +203,10 @@ export function draftEntries(): [string, string | null][] {
   }
 }
 
-/** Removes the drafts this tab has taken over, after it has written its own. */
-export function dropAdopted(keys: readonly string[]) {
-  for (const k of keys)
+/** Removes the drafts this tab has taken over, after it has written its own; one written again since it was read (by a page of an earlier version) stays. */
+export function dropAdopted(adopted: readonly (readonly [string, string])[]) {
+  for (const [k, text] of adopted)
     try {
-      localStorage.removeItem(k)
+      if (localStorage.getItem(k) === text) localStorage.removeItem(k)
     } catch {}
 }
