@@ -1,5 +1,7 @@
-The files under this identifier state facts as published by the maker named in each record's
-`manufacturer` field or by the publisher named in its `provenance`. The project claims no rights
-in these facts and grants none. Values a citation marks as derived, computed or fitted are the
-project's own work from the cited source and fall under CC BY-SA 4.0. The publisher's terms apply, as each citation links them
-in `terms`.
+The files under this identifier state facts from third-party sources (makers, standards bodies,
+shooting federations and other publishers named in each record's `provenance` or `manufacturer`
+field) that state no license. The project claims no rights in these third-party facts and grants
+none; the source's terms apply, whether or not a citation links or states them in `terms`. CC BY-SA
+4.0 covers only the project's own results and contributions: fitted, derived and computed values,
+data contributors measured and submitted themselves, and the project's selection, structure and
+drawings.

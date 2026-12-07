@@ -1,24 +1,22 @@
-The data records in this package (`records/`) are licensed under the Creative Commons
-Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0):
+The Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
-Each source states its license in its `license` field (SPDX id), and data from that source keeps
-it; data from a source without one is CC BY-SA 4.0.
+CC BY-SA 4.0 covers only the project's own results and contributions in `records/`:
+- values a citation marks as `fitted`, `derived` or `computed` (including fitted powder `interior`
+  parameters);
+- data contributors measured and submitted themselves;
+- the project's selection, structure and drawings.
 
-Exceptions: records of data a manufacturer published (a source with `origin` `manufacturer`, such as a
-load table) carry no project license: the manufacturer's own terms apply, as its source states them
-in `terms`. The same holds for the bullet, powder and manufacturer records of facts a maker or another
-publisher prints (`records/bullets/`, `records/powders/` and `records/manufacturers/`) and for the case
-capacity records whose citations link a publisher's `terms`: the project claims no rights in these
-facts and grants none, and the publisher's terms apply, as each citation links them
-in `terms` (LicenseRef-Published-Facts, ../../LICENSES/LicenseRef-Published-Facts.txt). Values a
-citation marks as derived, computed or fitted (including fitted powder `interior` parameters) are the
-project's own result and fall under CC BY-SA 4.0.
+A source that states its own license in its `license` field (SPDX id) keeps that license for the
+data taken from it.
 
-Third-party facts: CC BY-SA 4.0 covers only the project's own selection, structure and drawings.
-The project claims no rights in facts taken from third-party sources (C.I.P. sheets, federation
-rule books). The project is not affiliated with or endorsed by the Bundesverwaltungsamt (BVA),
-the shooting sport federations or the C.I.P.
+Data from a third-party source (a manufacturer, standards body, shooting federation, handbook,
+magazine, website or other third-party publisher) that states no license is not CC BY-SA 4.0 and
+carries no project license: the project claims no rights in third-party facts and grants none, and
+the source's terms apply, whether or not a citation links or states them in `terms`
+(LicenseRef-Published-Facts; LICENSES/LicenseRef-Published-Facts.txt in the repository). The project
+is not affiliated with or endorsed by the Bundesverwaltungsamt (BVA), the shooting sport
+federations, the C.I.P., or any cited maker or publisher.
 
 Attribution: "RangeFoundry data records", with a link to the repository and the source named in
 each record's provenance where the source requires it.

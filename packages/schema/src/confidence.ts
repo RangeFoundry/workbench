@@ -41,8 +41,9 @@ const sourceOriginParser = z.enum([
 /**
  * Who stands behind a source: the `manufacturer` (data it supplied or published; terms it states
  * go in `terms`), a `standard` (C.I.P., SAAMI or a federation rule book), a `third-party`
- * publication (handbook, magazine or equipment maker table), `public` data under an open license
- * or in the public domain, or `community` contributions.
+ * publication (handbook, magazine or equipment maker table), `public` publicly available sources
+ * (such as open-licensed wikis, public-domain documents or public web pages; any stated license
+ * goes in `license`), or `community` contributions.
  * Inferred type: {@link SourceOrigin}.
  */
 export const sourceOrigin: z.ZodEnum<

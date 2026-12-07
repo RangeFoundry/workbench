@@ -10,18 +10,18 @@ Every catalog record names the sources of its values in `provenance.sources` ([r
 
 ## Own records
 
-Records whose sources are the project's own (the [construction wording map](bullet-construction.md), the thermochemistry solver) fall under the catalog license, CC BY-SA 4.0 (`packages/catalog/LICENSE`). A source with an SPDX `license` keeps that license for the data taken from it.
+Records whose sources are the project's own (the [construction wording map](bullet-construction.md), the thermochemistry solver), values a citation marks as `fitted`, `derived` or `computed`, data contributors measured and submitted themselves, and the project's selection, structure and drawings fall under CC BY-SA 4.0 (`packages/catalog/LICENSE`). A source that states its own SPDX `license` keeps that license for the data taken from it.
 
 ## Maker and published records
 
-A bullet, powder or case capacity record from a maker or another publisher (a magazine, a measured density table, a shop's list) holds facts as the publisher prints them. Each citation names:
+A record citing a maker, standards body, shooting federation or other third-party publisher (a handbook, a magazine, a measured density table, a shop's list) holds facts as the publisher prints them. Each citation names:
 
 - the publisher;
 - the URL, or for a document without one, its title and edition;
 - the retrieval date, where known;
-- the publisher's terms, as a link in `terms`.
+- the publisher's terms, as a link or note in `terms` where stated.
 
-When a source names a publisher and links its terms, under no SPDX `license` and with an `origin` other than `public` or `community`, the record page says the record holds facts as that publisher publishes them, that the publisher has not reviewed the record, and that its terms apply; the Terms column links them. Data from a source with `origin` `manufacturer`, and facts from a bullet, powder, manufacturer or terms-linked capacity source that links a publisher's `terms`, carry no project license: the publisher's terms apply. Values a citation marks `derived`, `computed` or `fitted` are the project's own result and fall under CC BY-SA 4.0 regardless of the cited source's `origin`, as does data from any other source without a `license` (`packages/catalog/LICENSE`). The records of a [data set](#data-sets) carry the license and attribution of the set's source instead.
+When a source names a publisher under no open SPDX `license` and either states `terms` or is a `published` third-party source (`manufacturer`, `standard`, `third-party` or `public`), the record page says the record holds facts as that publisher publishes them, that the publisher has not reviewed the record, and that its terms apply; the Terms column links or shows `terms` where present. Data from any third-party source (a manufacturer, standards body, shooting federation, handbook, magazine, website or other third-party publisher) that states no `license` is not CC BY-SA 4.0 and carries no project license (`LicenseRef-Published-Facts`): the project claims no rights in third-party facts and grants none, and the source's terms apply, whether or not a citation links or states them in `terms`. Values a citation marks `derived`, `computed` or `fitted`, data contributors measured and submitted themselves, and the project's selection, structure and drawings fall under CC BY-SA 4.0 (`packages/catalog/LICENSE`). The records of a [data set](#data-sets) carry the license and attribution of the set's source instead.
 
 The catalog check (`makerRows` of `@rangefoundry/catalog`) refuses a maker source without a field list, and one without a terms link unless it is a community list of the bullet `length` only. A maker source may supply only the fields of `makerSourceFields` (`@rangefoundry/schema`); a fitted powder source whose field list names only `interior` or fields below it may supply those.
 

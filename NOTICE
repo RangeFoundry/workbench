@@ -1,19 +1,17 @@
 RangeFoundry
 
-The data records (packages/catalog/records/) are licensed under CC BY-SA 4.0
-(packages/catalog/LICENSE). CC BY-SA 4.0 covers only the project's own selection, structure and
-drawings. The project claims no rights in facts taken from third-party sources (C.I.P. sheets,
-federation rule books). The project is not affiliated with or endorsed by the
-Bundesverwaltungsamt (BVA), the shooting sport federations or the C.I.P.
+In the data records (packages/catalog/records/, see packages/catalog/LICENSE), CC BY-SA 4.0 covers
+only the project's own results and contributions: fitted, derived and computed values, data
+contributors measured and submitted themselves, and the project's selection, structure and drawings.
+A source that states its own license in its license field keeps it.
 
-Records of data a manufacturer published (a source with origin manufacturer),
-the bullet, powder and manufacturer records (packages/catalog/records/bullets/,
-powders/ and manufacturers/) and the case capacity records whose citations link
-a publisher's terms state facts as a maker or another publisher prints them.
-They carry no project license (LicenseRef-Published-Facts,
-LICENSES/LicenseRef-Published-Facts.txt): the project claims no rights in these
-facts, and the publisher's terms apply, as each citation links them. The project
-is not affiliated with or endorsed by these makers and publishers.
+Data from a third-party source (a manufacturer, standards body such as C.I.P., shooting federation,
+handbook, magazine, website or other third-party publisher) that states no license is not CC BY-SA
+4.0 and carries no project license (LicenseRef-Published-Facts,
+LICENSES/LicenseRef-Published-Facts.txt): the project claims no rights in third-party facts and
+grants none, and the source's terms apply, whether or not a citation links or states them in terms.
+The project is not affiliated with or endorsed by the Bundesverwaltungsamt (BVA), the shooting sport
+federations, the C.I.P., or any cited maker or publisher.
 
 ---
 

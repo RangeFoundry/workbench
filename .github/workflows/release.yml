@@ -68,7 +68,7 @@ jobs:
           matrix=$(jq -nc \
             --arg av "$API_VERSION" --arg at "$API_TAG" \
             '[{name: "api", dockerfile: "apps/api/Dockerfile", version: $av, tag: $at,
-               licenses: "AGPL-3.0-or-later AND MIT AND CC-BY-SA-4.0 AND Apache-2.0"}]
+               licenses: "AGPL-3.0-or-later AND MIT AND CC-BY-SA-4.0 AND Apache-2.0 AND LicenseRef-Published-Facts"}]
              | map(select(.version != ""))')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
       # the released npm packages in dependency order: each one after the workspace packages it depends on

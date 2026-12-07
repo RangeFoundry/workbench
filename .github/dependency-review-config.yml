@@ -27,7 +27,7 @@ allow-dependencies-licenses:
   - pkg:npm/unicode-match-property-value-ecmascript # MIT, read with LicenseRef-scancode-unicode
   - pkg:npm/uri-js # BSD-2-Clause, read with BSD-2-Clause-Views
   - pkg:npm/@rangefoundry/ballistics # AGPL-3.0-or-later, the repository's own workspace packages
-  - pkg:npm/@rangefoundry/catalog # AGPL-3.0-or-later AND CC-BY-SA-4.0, the repository's own workspace packages
+  - pkg:npm/@rangefoundry/catalog # SEE LICENSE IN LICENSE (AGPL-3.0-or-later code, CC-BY-SA-4.0 project data, LicenseRef-Published-Facts third-party facts), the repository's own workspace package
   - pkg:npm/@rangefoundry/schema # AGPL-3.0-or-later, the repository's own workspace packages
   - pkg:npm/@rangefoundry/statistics # AGPL-3.0-or-later, the repository's own workspace packages
   - pkg:npm/@rangefoundry/use-cases # AGPL-3.0-or-later, the repository's own workspace packages

@@ -74,20 +74,30 @@ function SourceMeta({ source: s }: { source: Source }) {
 /** The kinds whose values this project works out from the cited source. */
 const workedKinds: readonly Provenance['kind'][] = ['derived', 'computed', 'fitted']
 
-/** A source whose publisher's terms apply: it names the publisher and links its terms, under no project license. */
-const isPublished = (s: Source) =>
+/** Origins of third-party publications whose facts carry no project license when unlicensed. */
+const thirdPartyOrigins = new Set<Source['origin']>([
+  'manufacturer',
+  'standard',
+  'third-party',
+  'public',
+])
+
+/** A source whose publisher's terms apply: names its publisher under no open SPDX license, with stated terms or as a published third-party source. */
+const isPublished = (s: Source, recordKind: Provenance['kind']) =>
   s.publisher !== undefined &&
-  s.terms !== undefined &&
-  isWebLink(s.terms) &&
   (s.license === undefined || s.license.startsWith('LicenseRef-')) &&
-  s.origin !== 'public' &&
-  s.origin !== 'community'
+  (s.terms !== undefined ||
+    (thirdPartyOrigins.has(s.origin) && (s.kind ?? recordKind) === 'published'))
 
 /** Whose facts the record states and whose terms apply, and that the project works out the values the Kind column marks derived, computed or fitted. */
 function SourcesLead({ provenance }: { provenance: Provenance }) {
   const { i18n } = useLingui()
   const publishers = [
-    ...new Set(provenance.sources.filter(isPublished).map((s) => s.publisher as string)),
+    ...new Set(
+      provenance.sources
+        .filter((s) => isPublished(s, provenance.kind))
+        .map((s) => s.publisher as string),
+    ),
   ]
   const worked = provenance.sources.some((s) => workedKinds.includes(s.kind ?? provenance.kind))
   if (publishers.length === 0 && !worked) return null

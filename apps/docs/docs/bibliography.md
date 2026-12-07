@@ -132,7 +132,7 @@ Measurement data imported as values carry their license: public domain in the US
 
 ## Component data sources
 
-Cited by the manufacturer and case capacity records, grouped by maker or publisher, then the project's own methods and the Wikipedia pages (CC BY-SA 4.0) that case capacities and cartridge primer sizes cite. The makers hold the rights to their publications, and the records carry no project license on what the makers published (`packages/catalog/LICENSE`). The records may keep selected source wording in fields such as `raw` and `note`; no source table or figure is copied.
+Cited by the manufacturer and case capacity records, grouped by maker or publisher, then the project's own methods and the Wikipedia pages (CC BY-SA 4.0) that case capacities and cartridge primer sizes cite. Third-party makers and publishers hold the rights to their publications, and data from third-party sources without a stated license carries no project license (`LicenseRef-Published-Facts`, `packages/catalog/LICENSE`). The records may keep selected source wording in fields such as `raw` and `note`; no source table or figure is copied.
 
 ### ADI World Class Powders
 

@@ -5,7 +5,7 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor-eikelandin-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/eikelandin)
 [![CI](https://github.com/RangeFoundry/workbench/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RangeFoundry/workbench/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/RangeFoundry/workbench/badge)](https://scorecard.dev/viewer/?uri=github.com/RangeFoundry/workbench)
-[![License: AGPL-3.0, CC-BY-SA-4.0 data](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC--BY--SA--4.0%20data-blue)](REUSE.toml)
+[![License: AGPL-3.0, see REUSE.toml](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20REUSE-blue)](REUSE.toml)
 [![Release](https://img.shields.io/github/v/release/RangeFoundry/workbench?filter=web-v*)](https://github.com/RangeFoundry/workbench/releases)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/hUCSjDYNaa)
 
@@ -32,7 +32,7 @@ To host the web app, run `pnpm run pages:build` (set `PAGES_BASE_PATH` to the pa
 
 ## Data
 
-The records in `packages/catalog/records/` hold one cartridge record per C.I.P. sheet, target faces, shooting federations and their disciplines, bullets, powders, case capacities and manufacturers. Bullet, powder and manufacturer records cite the maker's own publication, case capacity records cite Wikipedia (CC BY-SA 4.0) or published articles with publisher terms; powders carry model parameters fitted to the makers' load tables. Data a maker published carries no project license, the fitted parameters are under the data license (`packages/catalog/LICENSE`). The tests use invented records of their own (`tooling/test-kit/records/`), which the catalog refuses.
+The records in `packages/catalog/records/` hold one cartridge record per C.I.P. sheet, target faces, shooting federations and their disciplines, bullets, powders, case capacities and manufacturers. Bullet, powder and manufacturer records cite the maker's own publication, case capacity records cite Wikipedia (CC BY-SA 4.0) or published articles with publisher terms; powders carry model parameters fitted to the makers' load tables. Facts from third-party sources that state no license carry no project license; CC BY-SA 4.0 covers only the project's own results, contributor measurements, selection, structure and drawings (`packages/catalog/LICENSE`). The tests use invented records of their own (`tooling/test-kit/records/`), which the catalog refuses.
 
 ## Safety
 
@@ -58,6 +58,6 @@ Reloading and shooting are at your own risk: you are responsible for your inputs
 ## License
 
 - Code and documentation (apps, packages, tools, tests, scripts, the training code, the docs site with its examples and the Markdown files): AGPL-3.0-or-later, see [LICENSE](LICENSE). The design tokens (`packages/design-tokens/`), which other projects use, are MIT.
-- Data records (`packages/catalog/records/`): each source states its license in its `license` field, data from a source without one is CC BY-SA 4.0, except data a maker published (a source with `origin` `manufacturer`), the bullet, powder and manufacturer records of facts a maker or another publisher prints, and case capacity records whose citations link a publisher's `terms`, which carry no project license (see [packages/catalog/LICENSE](packages/catalog/LICENSE)).
+- Data records (`packages/catalog/records/`): a source that states its own license in `license` keeps it. Data from a third-party source that states no license carries no project license (`LicenseRef-Published-Facts`): the project claims no rights in third-party facts and grants none, and the source's terms apply. CC BY-SA 4.0 covers only the project's own results and contributions: fitted, derived and computed values, data contributors measured and submitted themselves, and the project's selection, structure and drawings (see [packages/catalog/LICENSE](packages/catalog/LICENSE)).
 - The RangeFoundry Workbench name and logo: no open license, see [LICENSES/LicenseRef-Brand.txt](LICENSES/LicenseRef-Brand.txt) and [NOTICE](NOTICE).
 - The hole-detection model weights and the synthetic training photos: CC-BY-SA-4.0, see [LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt).

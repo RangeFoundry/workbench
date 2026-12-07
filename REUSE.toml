@@ -19,24 +19,29 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = ["2026 the RangeFoundry contributors", "2026 GitHub Inc."]
 SPDX-License-Identifier = "AGPL-3.0-or-later AND MIT"
 
-# Catalog records (NOTICE, packages/catalog/LICENSE).
+# Catalog records: facts from third-party sources without a stated license carry no project license (LicenseRef-Published-Facts); CC BY-SA 4.0 covers only the project's own results, contributor measurements, selection, structure and drawings (NOTICE, packages/catalog/LICENSE).
 [[annotations]]
 path = "packages/catalog/records/**"
+precedence = "override"
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
-SPDX-License-Identifier = "CC-BY-SA-4.0"
+SPDX-License-Identifier = "LicenseRef-Published-Facts AND CC-BY-SA-4.0"
 
-# Facts makers and other publishers print (packages/catalog/LICENSE).
+# Cartridge records: C.I.P. sheet facts carry no project license (LicenseRef-Published-Facts); Wikipedia primer sizes (CC-BY-SA-4.0) and the project's selection, structure and drawings carry CC BY-SA 4.0.
+[[annotations]]
+path = "packages/catalog/records/cartridges/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors, Wikipedia contributors"
+SPDX-License-Identifier = "LicenseRef-Published-Facts AND CC-BY-SA-4.0"
+
+# Project-derived groupings and bibliographic source records: the project's own work under CC BY-SA 4.0 (packages/catalog/LICENSE).
 [[annotations]]
 path = [
-  "packages/catalog/records/bullets/*.json",
-  "packages/catalog/records/manufacturers/*.json",
-  "packages/catalog/records/powders/*.json",
-  "packages/catalog/records/capacities/6-5-prc-shooting-times.json",
-  "packages/catalog/records/capacities/6-8-western-shooting-times.json",
-  "packages/catalog/records/capacities/7-mm-precision-rifle-cartridge-hodgdon.json",
+  "packages/catalog/records/caliber-classes/*.json",
+  "packages/catalog/records/sources/*.json",
 ]
-SPDX-FileCopyrightText = "NONE"
-SPDX-License-Identifier = "LicenseRef-Published-Facts AND CC-BY-SA-4.0"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # The ChamberSim Reloaded data set: that project's data, converted (packages/catalog/sets/chambersim-reloaded/set.json, NOTICE).
 [[annotations]]
@@ -53,6 +58,7 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 # Records derived from Wikipedia: the Wikipedia contributors hold rights in them too.
 [[annotations]]
 path = "packages/catalog/records/capacities/*-wikipedia.json"
+precedence = "override"
 SPDX-FileCopyrightText = "2026 the RangeFoundry contributors, Wikipedia contributors"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 

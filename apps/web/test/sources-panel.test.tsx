@@ -81,11 +81,51 @@ it("shows each source's own kind and that the project works out the values when 
 it('says the project works out fitted values from an open-license source, without the publisher line', () => {
   const html = renderRecord({
     kind: 'fitted',
-    sources: [{ title: 'Open drag table', origin: 'public', license: 'CC-BY-4.0' }],
+    sources: [
+      {
+        title: 'Open drag table',
+        publisher: 'Example Lab',
+        terms: 'https://example.com/terms',
+        origin: 'public',
+        license: 'CC-BY-4.0',
+      },
+    ],
   })
   expect(html).toContain('>fitted</td>')
   expect(html).toContain(workedLine)
   expect(html).not.toContain('Facts as')
+  const unlicensedPublic = renderRecord({
+    kind: 'published',
+    sources: [{ ...powderSheet, origin: 'public' }],
+  })
+  expect(unlicensedPublic).toContain(leadLine)
+  const statedTerms = renderRecord({
+    kind: 'published',
+    sources: [
+      {
+        title: 'IPSC Rules',
+        publisher: 'IPSC',
+        origin: 'standard',
+        terms: 'All rights reserved by the publisher.',
+      },
+    ],
+  })
+  expect(statedTerms).toContain(
+    'Facts as IPSC publishes them. IPSC has not reviewed this record; its terms apply.',
+  )
+  const unlicensedStandard = renderRecord({
+    kind: 'published',
+    sources: [{ title: 'C.I.P. TDCC', publisher: 'C.I.P.', origin: 'standard' }],
+  })
+  expect(unlicensedStandard).toContain(
+    'Facts as C.I.P. publishes them. C.I.P. has not reviewed this record; its terms apply.',
+  )
+  const derivedStandard = renderRecord({
+    kind: 'derived',
+    sources: [{ title: 'C.I.P. TDCC', publisher: 'C.I.P.', origin: 'standard' }],
+  })
+  expect(derivedStandard).not.toContain('Facts as')
+  expect(derivedStandard).toContain(workedLine)
 })
 
 it('names each publisher and links its terms, without a Kind column or the second sentence for published values', () => {
