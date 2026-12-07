@@ -2,7 +2,6 @@ name: Drawing baseline
 
 # Renders the drawing baseline of a pull request branch in CI's Playwright image on an x64 runner and commits the changed snapshots to that branch.
 on:
-  pull_request:
   workflow_dispatch:
     inputs:
       branch:
@@ -13,7 +12,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.branch || github.head_ref }}
+  group: ${{ github.workflow }}-${{ inputs.branch }}
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +26,7 @@ jobs:
       head: ${{ steps.changed.outputs.head }}
       count: ${{ steps.changed.outputs.count }}
     env:
-      BRANCH: ${{ inputs.branch || github.head_ref }}
+      BRANCH: ${{ inputs.branch }}
       PAGES_BASE_PATH: /workbench
       WEB_URL: http://localhost:3003/workbench/
       NEXT_PUBLIC_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
@@ -39,7 +38,7 @@ jobs:
         run: '[ "$BRANCH" != "$DEFAULT_BRANCH" ]'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.branch || github.head_ref }}
+          ref: ${{ inputs.branch }}
           persist-credentials: false
       - uses: ./.github/actions/pnpm
       # the image the branch's ci.yml pins, so the pixels are CI's
@@ -89,7 +88,7 @@ jobs:
         working-directory: baseline
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ inputs.branch || github.head_ref }}
+          BRANCH: ${{ inputs.branch }}
           HEAD_SHA: ${{ needs.render.outputs.head }}
         run: |
           find . -type f | sort | while read -r file; do
