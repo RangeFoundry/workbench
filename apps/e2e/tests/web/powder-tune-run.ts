@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
-import { openSavedLoad } from './workbench.ts'
+import { openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
 
 // one string per step of the fixture load's charge ladder, 5 steps
@@ -22,10 +22,7 @@ export async function openFit(page: Page) {
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
   await runLine(page)
-  // the phone layout keeps the run's tabs behind its Results tab
-  const results = page.getByRole('tab', { name: 'Results', exact: true })
-  if (await results.isVisible()) await results.click()
-  await page.getByRole('tab', { name: 'Measurements', exact: true }).click()
+  await openResultTab(page, 'Measurements')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'ladder.csv', mimeType: 'text/csv', buffer: Buffer.from(ladder) })

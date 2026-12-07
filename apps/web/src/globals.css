@@ -1983,10 +1983,11 @@ td.nowrap {
   margin: var(--space-xs) 0 var(--space-md);
 }
 
-/* no kerning and unhinted advances, so a text is as wide as the glyph table of lib/drawing says */
+/* no kerning, proportional digits (the body's are tabular) and unhinted advances, so a text is as wide as the glyph table of lib/drawing says */
 .drawing text {
   font-family: var(--font-drawing), sans-serif;
   font-kerning: none;
+  font-variant-numeric: normal;
   text-rendering: geometricPrecision;
   fill: var(--draw-text);
 }
@@ -4479,6 +4480,11 @@ main .library-head.page-panel-head > .page-panel-title {
   font-weight: 400;
 }
 
+/* muted text on the hover fill falls under 4.5:1 */
+.workbench .more-row > .more-toggle:hover {
+  color: var(--ink);
+}
+
 .workbench .more-row > .card-reset {
   flex: none;
   height: auto;
@@ -5193,9 +5199,9 @@ main .library-head.page-panel-head > .page-panel-title {
   width: 34px;
 }
 
-/* the 44 px touch width of the controls would push the speed past the screen's edge */
+/* the 44 px touch width of the controls would push the speed past the screen's edge; outranks that rule in theme.css */
 @media (pointer: coarse) {
-  .play-controls .play-button {
+  .playback .play-controls .play-button {
     min-width: 28px;
   }
 }
@@ -6555,10 +6561,10 @@ main .library-head.page-panel-head > .page-panel-title {
     min-width: 0;
   }
 
-  /* without the figure beside it the list takes three columns of four rows */
+  /* without the figure beside it the list takes three columns of four rows, each as wide as its longest row needs */
   .workbench .results-head:not(:has(.burn-figure)) > .readouts.readout-list {
     grid-template-rows: repeat(4, minmax(1.5rem, auto));
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, auto);
   }
 
   .workbench .readouts.readout-keys {
@@ -7722,8 +7728,8 @@ main .field-table tr.field-group > th {
   .cartridge-sides {
     --drawing-chrome: 16.25rem;
 
-    /* the chamber's table is a little wider (its clearances): its panel too, both drawings keep their width */
-    grid-template-columns: minmax(0, 0.985fr) minmax(0, 1.015fr);
+    /* the chamber's table is a little wider (its clearances and longer quantity names): its panel too, both drawings keep their width */
+    grid-template-columns: minmax(0, 0.979fr) minmax(0, 1.021fr);
   }
 
   /* a side without a drawing takes the width of its table */
@@ -11170,12 +11176,13 @@ main .page-bar h1 {
 }
 
 @media screen {
+  /* mixed with the table's surface, not the grey page, so links and muted text keep 4.5:1 under the pointer */
   .directory-table tr[data-picked] {
-    background: color-mix(in srgb, var(--link) 12%, var(--page));
+    background: color-mix(in srgb, var(--link) 12%, var(--surface));
   }
 
   .directory-table tr[data-picked]:hover {
-    background: color-mix(in srgb, var(--link) 18%, var(--page));
+    background: color-mix(in srgb, var(--link) 18%, var(--surface));
   }
 
   .directory-table .select-cell input {

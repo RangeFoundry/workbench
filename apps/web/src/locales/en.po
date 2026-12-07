@@ -4259,6 +4259,9 @@ msgstr "More than {max} rows; choose a larger step."
 msgid "sections.moreTools"
 msgstr "More tools"
 
+msgid "shell.moreTools"
+msgstr "More tools"
+
 msgid "firearmFields.mounted"
 msgstr "Mounted on"
 

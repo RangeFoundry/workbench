@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { putRecords } from './user-store.ts'
-import { openSavedLoad } from './workbench.ts'
+import { openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
 
 const STEPS = 5
@@ -38,22 +38,6 @@ const stored = (page: Page, kind: string) =>
     [kind, 'rangefoundry-user-data'] as const,
   )
 
-/** A tab of the results: on the phone layout behind the Results tab, below 62em maybe in the More menu. */
-async function openTab(page: Page, name: string) {
-  const results = page.getByRole('tab', { name: 'Results', exact: true })
-  const direct = page.getByRole('tab', { name, exact: true })
-  const more = page.getByRole('button', { name: 'More', exact: true })
-  await expect(results.or(direct).or(more).first()).toBeVisible()
-  if (await results.isVisible()) await results.click()
-  await expect(direct.or(more).first()).toBeVisible()
-  if (await direct.isVisible()) await direct.click()
-  else {
-    await more.click()
-    await page.getByRole('menuitem', { name }).click()
-  }
-  await expect(page.getByRole('tabpanel', { name })).toBeVisible()
-}
-
 /** Five steps with three groups each, the shots linked to their chronograph strings except those of the first group of each of the first three steps, on the Groups tab with its ladder panel open. */
 export async function openLadderGroups(page: Page) {
   await page.addInitScript(() => {
@@ -63,7 +47,7 @@ export async function openLadderGroups(page: Page) {
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
   await runLine(page)
-  await openTab(page, 'Measurements')
+  await openResultTab(page, 'Measurements')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
@@ -100,7 +84,7 @@ export async function openLadderGroups(page: Page) {
       data: { references: [], targetRotation: 0, groups, load: load.id },
     },
   ])
-  await openTab(page, 'Groups')
+  await openResultTab(page, 'Groups')
   await page.getByRole('button', { name: 'Expand', exact: true }).click()
   const ladder = page.locator('.ladder-groups')
   // the compact layout folds the panels behind a strip, which opens on the Group tab

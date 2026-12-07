@@ -153,17 +153,8 @@ const states: State[] = [
       await expect(page.locator('.interior-chart .echart [role="img"]')).toBeVisible()
       await check('chart')
       for (const tab of ['Ladder table', 'Notes']) {
-        // the tabs that do not fit are in the More menu
-        const direct = page.getByRole('tab', { name: tab, exact: true })
-        const more = page.getByRole('button', { name: 'More', exact: true })
-        await expect(direct.or(more).first()).toBeVisible()
-        if (await direct.isVisible()) await direct.click()
-        else {
-          await more.click()
-          await page.getByRole('menuitem', { name: tab }).click()
-        }
-        // axe reads the panel shown and the menu gone, not a fading menu over the old panel
-        await expect(page.getByRole('tabpanel', { name: tab })).toBeVisible()
+        await openResultTab(page, tab)
+        // axe reads the menu gone, not a fading menu over the old panel
         await expect(page.getByRole('menu')).toBeHidden()
         await check(tab)
       }
@@ -218,6 +209,8 @@ const states: State[] = [
   },
   {
     name: 'Result notes',
+    // the sticky Run bar of a phone covers the opened list in a 900 px window
+    scrolls: true,
     open: async (page, check) => {
       await runSavedLoad(page)
       await showResults(page)
@@ -279,7 +272,7 @@ const states: State[] = [
     open: async (page, check) => {
       await gotoHydrated(page, '/workbench')
       // the workbench's tour sits under More in its page bar
-      await (await barButton(page, 'More')).click()
+      await (await barButton(page, 'More for this page')).click()
       await page.getByRole('menuitem', { name: 'Tour of this page' }).click()
       await settled(page.locator('.driver-popover'))
       await check('popover', '.driver-popover')

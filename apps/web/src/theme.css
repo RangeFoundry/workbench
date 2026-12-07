@@ -852,6 +852,17 @@
       width: auto;
       min-width: calc(var(--value-col) - 2rem - var(--row-gap));
     }
+
+    /* so does a value with a flag or an action in its box, into the unit's column */
+    .workbench
+      .workspace-inputs
+      .mantine-Input-wrapper:has(.field-end .field-flag, .field-end .field-action)
+      .mantine-Input-input {
+      field-sizing: content;
+      width: auto;
+      min-width: var(--value-col);
+      max-width: calc(var(--value-col) + var(--unit-col));
+    }
   }
 }
 @media screen and (width < 48em), screen and (width >= 62em) {

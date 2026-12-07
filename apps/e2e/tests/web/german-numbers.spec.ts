@@ -15,7 +15,7 @@ test('under German the workbench writes and takes a decimal comma and its result
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
   await openSavedLoad(page, 'de')
 
-  const charge = loadForm(page, 'Laborierung').getByLabel(/^Ladungsmasse/)
+  const charge = loadForm(page, 'Laborierung').getByRole('textbox', { name: /^Ladungsmasse/ })
   await expect(charge).toHaveValue('2,40')
   const line = page.locator('.result').getByText(/^Simulation abgeschlossen\. /)
   // a comma and a point both give the value; the result writes the comma

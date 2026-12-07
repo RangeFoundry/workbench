@@ -69,9 +69,10 @@ test('at 390 px the drawer lists every section page under its section, and two p
     await expect(
       nav.getByRole('list', { name: s.title.message, exact: true }).getByRole('link'),
     ).toHaveText(s.pages.map((p) => ('short' in p ? p.short : p.label).message))
-  // Search first and Settings last: no pages, buttons opening their dialogs
+  // Search first, More with the tools under no section, then Settings: no pages, buttons opening their dialog or menu
   await expect(nav.getByRole('button')).toHaveText([
     'Search',
+    'More',
     'Settings',
     ...(repository ? ['Report an issue'] : []),
   ])
@@ -209,7 +210,7 @@ test('the drawer marks the current page and its rows are at least 44 px high', a
   await expect(nav.locator('[aria-current="page"]')).toHaveText(['Database'])
   const rows = nav.locator('a, button')
   // Home and the section pages, then the drawer's other rows
-  await expect(rows).toHaveCount(pages.length + (repository ? 5 : 4))
+  await expect(rows).toHaveCount(pages.length + (repository ? 6 : 5))
   for (const box of await rows.evaluateAll((r) => r.map((e) => e.getBoundingClientRect().height)))
     expect(box).toBeGreaterThanOrEqual(44)
 })

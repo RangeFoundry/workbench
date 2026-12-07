@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { showGerman } from './german.ts'
 import { choosePreset, storeUnits } from './units.ts'
-import { loadForm, openMore } from './workbench.ts'
+import { loadForm, openMore, openResultTab } from './workbench.ts'
 import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page, 'us', {}))
@@ -168,28 +168,6 @@ test('in German the pressure range keeps its gap and the Powder card its lot', a
   ).toBeVisible()
 })
 
-/** A tab of the results: on the phone behind the Results tab, maybe in the More menu. */
-async function openTab(page: Page, name: string) {
-  const direct = page.getByRole('tab', { name, exact: true })
-  const more = page.getByRole('button', { name: 'More', exact: true })
-  const panel = page.getByRole('tabpanel', { name })
-  await expect(direct.or(more).first()).toBeVisible()
-  // the row measures its tabs again while the page settles: a tab can move into the More menu
-  const clicked =
-    (await direct.isVisible()) &&
-    (await direct.click({ timeout: 3000 }).then(
-      () => true,
-      () => false,
-    ))
-  // a click that lands after its timeout shows the panel; the More menu lists only the tabs that do not fit in the row
-  if (!clicked && !(await panel.isVisible())) {
-    await more.click()
-    await page.getByRole('menuitem', { name }).click()
-  }
-  await expect(panel).toBeVisible()
-  return panel
-}
-
 /** Save writes its file to the origin's private storage instead of asking where. */
 const stubSavePicker = (page: Page) =>
   page.addInitScript(() => {
@@ -223,7 +201,7 @@ test('the Powders tab keeps a typed target the same pressure when the units chan
 }) => {
   await stubSavePicker(page)
   await runSavedLoad(page)
-  const tab = await openTab(page, 'Powders')
+  const tab = await openResultTab(page, 'Powders')
   await tab
     .locator('label')
     .filter({ hasText: /^Target$/ })
@@ -248,7 +226,7 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   await stubSavePicker(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await runSavedLoad(page)
-  let tab = await openTab(page, 'Powders')
+  let tab = await openResultTab(page, 'Powders')
   await tab
     .locator('label')
     .filter({ hasText: /^Case fill$/ })
@@ -291,7 +269,7 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   await loadForm(page)
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')
-  tab = await openTab(page, 'Powders')
+  tab = await openResultTab(page, 'Powders')
   await expect(tab.getByRole('radio', { name: 'Case fill' })).toBeChecked()
   await expect(tab.getByRole('textbox', { name: 'Case fill' })).toHaveValue('90 %')
   await expect(tab.getByRole('combobox', { name: 'Manufacturer' })).toHaveValue(name)

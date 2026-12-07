@@ -1035,6 +1035,8 @@ function GroupPanel({ ed }: { ed: Ed }) {
         <>
           <TextInput
             label={i18n._({ id: 'targetEditor.groupName', message: 'Group name' })}
+            // a name, not a number: the whole row, so a long or spaced name is not cut
+            className="full-row"
             size={controlSize.row.input}
             value={group.name}
             maxLength={200}

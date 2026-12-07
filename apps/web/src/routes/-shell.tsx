@@ -204,7 +204,11 @@ function MoreTools({ route }: { route: string }) {
   return (
     <Menu position={wide ? 'right-start' : 'bottom-start'} withinPortal shadow="sm">
       <Menu.Target>
-        <button type="button" className="ui-nav-item">
+        <button
+          type="button"
+          className="ui-nav-item"
+          aria-label={i18n._({ id: 'shell.moreTools', message: 'More tools' })}
+        >
           <Ellipsis size={20} aria-hidden="true" focusable="false" />
           <span>{i18n._({ id: 'shell.more', message: 'More' })}</span>
         </button>

@@ -743,6 +743,7 @@ function PageMore({ onSearch }: { onSearch: () => void }) {
             variant="default"
             className="bar-icon"
             leftSection={<Ellipsis size={18} aria-hidden="true" />}
+            aria-label={t('More for this page')}
           >
             {t('More')}
           </Button>

@@ -5676,6 +5676,10 @@ msgstr "Mehr als {max} Zeilen; wählen Sie einen größeren Entfernungsschritt."
 msgid "sections.moreTools"
 msgstr "Weitere Werkzeuge"
 
+# en: "More tools"
+msgid "shell.moreTools"
+msgstr "Mehr Werkzeuge"
+
 # en: "Mounted on"
 msgid "firearmFields.mounted"
 msgstr "Montiert am"
