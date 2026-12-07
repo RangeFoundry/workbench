@@ -31,6 +31,23 @@ export type CorrectionStats = {
 export function correctionStats(perPhoto: readonly number[]): CorrectionStats;
 
 // @public
+export const EURO_COINS: readonly EuroCoinSpec[];
+
+// @public
+export type EuroCoinId = '2eur' | '1eur' | '50c' | '20c' | '10c' | '5c';
+
+// @public
+export type EuroCoinLook = 'bimetal-silver-rim' | 'bimetal-gold-rim' | 'gold' | 'copper';
+
+// @public
+export type EuroCoinSpec = {
+    readonly id: EuroCoinId;
+    readonly label: string;
+    readonly diameterMm: number;
+    readonly look: EuroCoinLook;
+};
+
+// @public
 export type FaceFit<F extends PrintedFace = PrintedFace> = FacePlane & {
     face: F;
 };
@@ -91,6 +108,15 @@ export type FaceSearch<F extends PrintedFace = PrintedFace> = {
 
 // @public
 export function findFace<F extends PrintedFace = PrintedFace>(image: RgbaImage, faces: readonly F[], scale?: number, hole?: number): FaceSearch<F>;
+
+// @public
+export function findReferenceObject(image: RgbaImage, options?: FindReferenceObjectOptions): ReferenceObjectFit | undefined;
+
+// @public
+export type FindReferenceObjectOptions = {
+    cartridges?: readonly ReferenceCartridge[] | undefined;
+    paper?: readonly Point[] | undefined;
+};
 
 // @public
 export function fitDiameter(search: FaceSearch, diameter: number): FacePlane | undefined;
@@ -173,6 +199,12 @@ export type HoleProposal = {
     clusterSize: number;
     clusterId: number;
     diameter: number;
+};
+
+// @public
+export const ID1_CARD: {
+    readonly widthMm: 85.6;
+    readonly heightMm: 53.98;
 };
 
 // @public
@@ -335,6 +367,63 @@ export type Proposals = {
     holeDiameter?: number;
     example?: HoleExample;
 };
+
+// @public
+export type ReferenceCalibration = {
+    kind: 'rectangle';
+    corners: [Point, Point, Point, Point];
+    widthMm: number;
+    heightMm: number;
+} | {
+    kind: 'line';
+    a: Point;
+    b: Point;
+    lengthMm: number;
+};
+
+// @public
+export type ReferenceCartridge = {
+    readonly id: string;
+    readonly name: string;
+    readonly caseLengthMm: number;
+    readonly cartridgeLengthMm?: number | undefined;
+    readonly rimDiameterMm?: number | undefined;
+    readonly baseDiameterMm?: number | undefined;
+    readonly bulletDiameterMm?: number | undefined;
+};
+
+// @public
+export type ReferenceObjectChoice = {
+    id: string;
+    kind: ReferenceObjectKind;
+    name: string;
+    isCase?: boolean | undefined;
+    sizeMm: number;
+    otherSizeMm?: number | undefined;
+    pxPerMm: number;
+    calibration: ReferenceCalibration;
+};
+
+// @public
+export type ReferenceObjectFit = {
+    kind: ReferenceObjectKind;
+    id: string;
+    name: string;
+    isCase?: boolean | undefined;
+    sure: boolean;
+    score: number;
+    pxPerMm: number;
+    centre: Point;
+    calibration: ReferenceCalibration;
+    ellipse?: Ellipse | undefined;
+    choices: ReferenceObjectChoice[];
+};
+
+// @public
+export type ReferenceObjectKind = 'coin' | 'card' | 'cartridge' | 'ruler';
+
+// @public
+export function referenceObjectOnPhoto(fit: ReferenceObjectFit, k: number, x0: number, y0: number): ReferenceObjectFit;
 
 // @public
 export type Region = readonly Point[] | {

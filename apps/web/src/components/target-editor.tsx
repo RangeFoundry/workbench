@@ -95,7 +95,7 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { photoGuide } from '../lib/docs-url.ts'
 import { errorText } from '../lib/error-text.ts'
 import { isFaceId } from '../lib/face-records.ts'
-import { calibrateSheetOnFace } from '../lib/face-sheet.ts'
+import { calibrateSheetOnFace, calibrateSheetOnObject } from '../lib/face-sheet.ts'
 import { typedFieldValue } from '../lib/field-spec.ts'
 import { clickOptions, freeId } from '../lib/firearm.ts'
 import { type Interval, keyReadouts, readouts, statLines } from '../lib/group-readouts.ts'
@@ -3404,6 +3404,7 @@ export function TargetEditor({
     },
     openCalibrate: () => setPop('calibrate'),
     onFace: (found) => applyCal((s) => calibrateSheetOnFace(s, group?.id, found, score.scope)),
+    onObject: (object) => applyCal((s) => calibrateSheetOnObject(s, object)),
     say,
     tool,
     startTool,

@@ -43,6 +43,10 @@ msgstr "{address} wurde auf diesem Gerät noch nie geöffnet und ist daher nicht
 msgid "dataSources.counts"
 msgstr "{bullets, plural, one {# Geschoss} other {# Geschosse}}, {powders, plural, one {# Treibladungspulver} other {# Treibladungspulver}}, {makers, plural, one {# Hersteller} other {# Hersteller}}"
 
+# en: "{coin} coin"
+msgid "holeDetection.scaleCoin"
+msgstr "Münze ({coin})"
+
 # en: "{count, decimal} to check"
 msgid "holeDetection.toCheck"
 msgstr "{count, decimal} zu prüfen"
@@ -554,6 +558,14 @@ msgstr "{name} (eigener Entwurf, kein Katalogdatensatz)"
 # en: "{name} (user design)"
 msgid "burnRateCompare.userDesign"
 msgstr "{name} (eigener Entwurf)"
+
+# en: "{name} cartridge"
+msgid "holeDetection.scaleCartridge"
+msgstr "Patrone ({name})"
+
+# en: "{name} case"
+msgid "holeDetection.scaleCase"
+msgstr "Hülse ({name})"
 
 # en: "{name} has no round count; set one on the Firearms page to add the event to it."
 msgid "events.noRoundCount"
@@ -1250,6 +1262,10 @@ msgstr "Ballistische Koeffizienten"
 # en: "Band: uncertainty of the fitted parameters only, not model error. Simulation, not load data."
 msgid "powderTune.bandNote"
 msgstr "Band: nur die Unsicherheit der angepassten Parameter, kein Modellfehler. Simulation, keine Ladedaten."
+
+# en: "bank card"
+msgid "holeDetection.scaleCard"
+msgstr "Bankkarte"
 
 # en: "Barrel"
 msgid "firearms.column.barrel"
@@ -5612,6 +5628,10 @@ msgstr "Minor"
 msgid "events.misses"
 msgstr "Fehlschüsse"
 
+# en: "mm ruler"
+msgid "holeDetection.scaleRuler"
+msgstr "mm-Lineal"
+
 # en: "Model fit"
 msgid "powderRecord.modelFit"
 msgstr "Modellanpassung"
@@ -6231,6 +6251,14 @@ msgstr "Noch kein Maßstab."
 # en: "No target face found"
 msgid "targetDesigner.noFaceFound"
 msgstr "Keine Scheibe gefunden"
+
+# en: "No target found: scale from {object}."
+msgid "holeDetection.scaleFromObject"
+msgstr "Keine Zielscheibe gefunden: Maßstab aus {object}."
+
+# en: "No target found: scale guessed from {object}. Open Scale to pick another."
+msgid "holeDetection.scaleFromObjectGuessed"
+msgstr "Keine Zielscheibe gefunden: Maßstab aus {object} geschätzt. Öffnen Sie Maßstab, um ein anderes Objekt zu wählen."
 
 # en: "No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale."
 msgid "holeDetection.noTargetPaperScale"
@@ -7600,6 +7628,10 @@ msgstr "Referenz"
 msgid "hitProbability.reference"
 msgstr "Referenzentfernung"
 
+# en: "Reference object"
+msgid "holeDetection.referenceObject"
+msgstr "Referenzobjekt"
+
 # en: "Reference pressure"
 msgid "interiorInput.referencePressure"
 msgstr "Referenzdruck"
@@ -8195,6 +8227,10 @@ msgstr "Maßstab aus der eingegebenen Gesamtlänge, ohne Lineal: Die Breiten set
 # en: "scale from the paper (A4)"
 msgid "holeDetection.scaleFromPaper"
 msgstr "Maßstab aus dem Papier (A4)"
+
+# en: "Scale set to {object}."
+msgid "holeDetection.scaleSetObject"
+msgstr "Maßstab auf {object} gesetzt."
 
 # en: "Score"
 msgid "targetEditor.score"

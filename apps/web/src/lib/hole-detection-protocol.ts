@@ -6,6 +6,8 @@ import type {
   FlaggedRegion,
   HoleExample,
   HoleProposal,
+  ReferenceCartridge,
+  ReferenceObjectFit,
 } from '@rangefoundry/target-recognition'
 import type { QualityIssue, TargetLayout } from './photo-quality.ts'
 import type { Point } from './target-geometry.ts'
@@ -43,12 +45,13 @@ export type WorkerRequest =
         /** Try hole sizes around `holeDiameter` (the bullet) and keep the one the holes show (`autoDetect`). */
         auto?: boolean
       })
-  /** `pxPerMm` is the photo's known scale, `holeDiameter` (m) the bullet's, for the face search and the quality check's hole size; `layout` is a hint for the check. */
+  /** `pxPerMm` is the photo's known scale, `holeDiameter` (m) the bullet's, for the face search and the quality check's hole size; `cartridges` gives candidate catalogue cartridges for reference-object scale; `layout` is a hint for the check. */
   | (Photo & {
       kind: 'face'
       faces: TargetFace[]
       pxPerMm?: number
       holeDiameter?: number
+      cartridges?: ReferenceCartridge[] | undefined
       layout?: TargetLayout | undefined
     })
   /** Detection from the hole under `at` (`detectFromExample`); `holeDiameter` sets the sizes it tries. */
@@ -67,6 +70,12 @@ export type WorkerReply =
       /** What the picked hole showed; absent when no hole was found there. */
       example?: HoleExample
     }
-  /** The search on the photo's px (`fits` is empty when no face is proposed), the photo's quality problems and the paper's outline, photo px. */
-  | { kind: 'face'; search: FaceSearch<TargetFace>; quality: QualityIssue[]; paper: Point[] }
+  /** The search on the photo's px (`fits` is empty when no face is proposed), an optional reference object on the target plane, the photo's quality problems and the paper's outline, photo px. */
+  | {
+      kind: 'face'
+      search: FaceSearch<TargetFace>
+      referenceObject?: ReferenceObjectFit | undefined
+      quality: QualityIssue[]
+      paper: Point[]
+    }
   | { kind: 'error'; message: string }

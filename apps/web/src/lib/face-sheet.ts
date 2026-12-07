@@ -1,6 +1,13 @@
 /** The outer ring's square gives perspective and scale in one; pure, no React or DOM. */
-import { type ShotGroup, type TargetFace, type TargetSheet, toSi } from '@rangefoundry/schema'
-import type { FaceGeometry, FacePlane } from '@rangefoundry/target-recognition'
+import {
+  type CalibrationReference,
+  type ShotGroup,
+  type TargetFace,
+  type TargetSheet,
+  toSi,
+} from '@rangefoundry/schema'
+import { applyMatrix, rectangleCorners, solveHomography } from '@rangefoundry/shot-groups'
+import type { FaceGeometry, FacePlane, ReferenceObjectFit } from '@rangefoundry/target-recognition'
 import { type FederationData, mappingOf } from './face-disciplines.ts'
 import { nth } from './nth.ts'
 import { faceAlignment } from './ring-scoring.ts'
@@ -35,6 +42,61 @@ export function calibrateSheetOnFace(
     targetRotation: 0,
     targetOrigin: { x: found.centre.x, y: found.centre.y },
     groups: sheet.groups.map((g) => (g.id === groupId ? groupFaceChoice(g, found, scope) : g)),
+  }
+}
+
+/** `sheet` calibrated on a detected reference object (coin, ID-1 card, cartridge or mm ruler); groups keep their face. */
+export function calibrateSheetOnObject(
+  sheet: TargetSheet,
+  object: Pick<ReferenceObjectFit, 'centre' | 'calibration'>,
+): TargetSheet {
+  const cal = object.calibration
+  const reference: CalibrationReference =
+    cal.kind === 'rectangle'
+      ? {
+          kind: 'rectangle',
+          corners: [
+            { x: cal.corners[0].x, y: cal.corners[0].y },
+            { x: cal.corners[1].x, y: cal.corners[1].y },
+            { x: cal.corners[2].x, y: cal.corners[2].y },
+            { x: cal.corners[3].x, y: cal.corners[3].y },
+          ],
+          width: toSi('length', cal.widthMm),
+          height: toSi('length', cal.heightMm),
+        }
+      : {
+          kind: 'line',
+          a: { x: cal.a.x, y: cal.a.y },
+          b: { x: cal.b.x, y: cal.b.y },
+          length: toSi('length', cal.lengthMm),
+        }
+  const targetRotation =
+    reference.kind === 'rectangle'
+      ? uprightRotation(reference.corners, reference.width, reference.height, object.centre)
+      : 0
+  return {
+    ...sheet,
+    references: [reference],
+    targetRotation,
+    targetOrigin: { x: object.centre.x, y: object.centre.y },
+  }
+}
+
+/** Counter-clockwise target rotation (rad) that aligns target +X with photo +x at `centre` for a rectangle reference. */
+function uprightRotation(
+  corners: readonly [Point, Point, Point, Point],
+  width: number,
+  height: number,
+  centre: Point,
+): number {
+  try {
+    const h = solveHomography(corners, rectangleCorners(width, height))
+    const o = applyMatrix(h, centre)
+    const ex = applyMatrix(h, { x: centre.x + 1, y: centre.y })
+    const angle = Math.atan2(ex.y - o.y, ex.x - o.x)
+    return Number.isFinite(angle) && Math.abs(angle) > 1e-6 ? angle : 0
+  } catch {
+    return 0
   }
 }
 
