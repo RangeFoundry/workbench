@@ -295,3 +295,34 @@ test('the chosen load names its components, the statistics follow Add shot, and 
     expect(box.y).toBeLessThan(list.y)
   }
 })
+
+test('Range mode lists the drafts of closed workbench tabs: Save and open makes one a saved load, Delete drops one after asking', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/range')
+  const tab = (name: string, charge: number) => ({
+    name,
+    data: { ...load.data, cartridge: 'catalogue:308-win', charge: { value: charge } },
+    file: {},
+    changed: true,
+  })
+  await page.evaluate(
+    (text) => localStorage.setItem('loadDraft.closed', text),
+    JSON.stringify({ tabs: [tab('Draft A', 42.5), tab('Draft B', 43)], active: 0 }),
+  )
+  await page.reload()
+  await expect(page.locator('[data-draft]')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Delete the draft Draft B' }).click()
+  const ask = page.getByRole('dialog', { name: /^Delete the draft Draft B\?/ })
+  await ask.getByRole('button', { name: 'Delete' }).click()
+  await expect(page.locator('[data-draft]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Save and open' }).click()
+  await expect(
+    page.getByRole('combobox', { name: 'Saved load' }).locator('option:checked'),
+  ).toHaveText('Draft A')
+  await expect(page.locator('[data-draft]')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('loadDraft.closed'))).toBeNull()
+  expect((await stored(page, 'load')).map((r) => [r.name, r.data])).toEqual([
+    ['Draft A', tab('Draft A', 42.5).data],
+  ])
+})

@@ -9,7 +9,7 @@ import {
   TextInput,
 } from '@mantine/core'
 import { toSi } from '@rangefoundry/schema'
-import { Camera, Delete as DeleteIcon, Gauge } from 'lucide-react'
+import { Camera, Delete as DeleteIcon, Gauge, Trash } from 'lucide-react'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -115,6 +115,38 @@ function LoadChoice({ r }: { r: ReturnType<typeof useRangeMode> }) {
   )
 }
 
+/** The unsaved loads of closed workbench tabs: Save and open makes one a saved load here, Delete drops it after asking. */
+function DraftList({ r }: { r: ReturnType<typeof useRangeMode> }) {
+  const { t } = useTranslation()
+  if (r.loadDrafts.length === 0) return null
+  return (
+    <section aria-labelledby="range-drafts">
+      <Text id="range-drafts" fw={600}>
+        {t('Drafts in this browser')}
+      </Text>
+      <Stack gap="xs" mt="xs">
+        {r.loadDrafts.map((d) => (
+          <Group key={`${d.key} ${d.index}`} gap="xs" wrap="nowrap" data-draft>
+            <Text style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{d.tab.name}</Text>
+            <Button variant="default" mih={target} onClick={() => void r.openDraft(d)}>
+              {t('Save and open')}
+            </Button>
+            <Button
+              variant="default"
+              mih={target}
+              miw={target}
+              aria-label={t('Delete the draft {name}', { name: d.tab.name })}
+              onClick={() => void r.deleteDraft(d)}
+            >
+              <Trash size={18} aria-hidden="true" />
+            </Button>
+          </Group>
+        ))}
+      </Stack>
+    </section>
+  )
+}
+
 /** The count, mean, SD and ES of the step's shots, above the number pad. */
 function RangeStats({ r, step }: { r: ReturnType<typeof useRangeMode>; step: string }) {
   const { t } = useTranslation()
@@ -169,7 +201,7 @@ export function RangeMode() {
       />
       <Stack gap="md" maw="32rem" mx="auto" py="md" px="md">
         {r.failure && <Message severity="error">{r.failure}</Message>}
-        {r.loads?.length === 0 && (
+        {r.loads?.length === 0 && r.loadDrafts.length === 0 && (
           <EmptyNote
             icon={<Gauge size={32} aria-hidden="true" />}
             title={t('No saved loads in this browser')}
@@ -182,6 +214,7 @@ export function RangeMode() {
           />
         )}
         <LoadChoice r={r} />
+        <DraftList r={r} />
         {r.load && r.step && (
           <>
             <fieldset style={{ border: 0, padding: 0, margin: 0 }}>

@@ -210,3 +210,39 @@ export function dropAdopted(adopted: readonly (readonly [string, string])[]) {
       if (localStorage.getItem(k) === text) localStorage.removeItem(k)
     } catch {}
 }
+
+/** An unsaved load of a closed tab's draft, as Range mode lists it: `text` is the draft as read. */
+export type ClosedDraftTab = { key: string; text: string; index: number; tab: DraftTab }
+
+/** The loads of drafts no open tab holds, each of whose tabs this version reads. */
+export async function closedDraftTabs(): Promise<ClosedDraftTab[]> {
+  const held = new Set(
+    (
+      await lockManager()
+        ?.query()
+        .catch(() => undefined)
+    )?.held?.map((l) => l.name),
+  )
+  return draftEntries().flatMap(([key, text]) => {
+    const d = held.has(key) ? undefined : readable(text)
+    return d && text !== null ? d.tabs.map((tab, index) => ({ key, text, index, tab })) : []
+  })
+}
+
+/** Removes one load from a closed tab's draft while no tab holds it and it still holds the text read; false when it was not removed. */
+export async function removeDraftTab({ key, text, index }: ClosedDraftTab): Promise<boolean> {
+  const remove = () => {
+    if (localStorage.getItem(key) !== text) return false
+    // the stored tabs as written, so a later version's fields stay
+    const d = JSON.parse(text) as { tabs: unknown[]; active: number }
+    d.tabs.splice(index, 1)
+    if (d.active === index) d.active = -1
+    else if (d.active > index) d.active -= 1
+    if (d.tabs.length === 0) localStorage.removeItem(key)
+    else localStorage.setItem(key, JSON.stringify(d))
+    return true
+  }
+  const locks = lockManager()
+  if (!locks) return remove()
+  return locks.request(key, { ifAvailable: true }, (lock) => (lock ? remove() : false))
+}

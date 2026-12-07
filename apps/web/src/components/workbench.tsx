@@ -709,8 +709,9 @@ const replacedNote = /*i18n*/ {
   message: 'Not in the catalogue, the generic one of the cartridge is used: {list}.',
 }
 
-/** What the File menu could not load, and the cartridge an opened load lacks, as its note. */
+/** A draft the browser refused, what the File menu could not load and the cartridge an opened load lacks, as its note. */
 function fileNote(
+  drafted: boolean,
   unresolved: string[],
   dropped: string[],
   t: Translator['t'],
@@ -719,6 +720,10 @@ function fileNote(
 ) {
   return (
     [
+      !drafted &&
+        t(
+          'This browser did not keep the draft. Save keeps the load in this browser; Export to a file… writes it out.',
+        ),
       cartridgeNote,
       unresolved.length &&
         t('Not loaded, kept in the file: {list}.', { list: unresolved.join(', ') }),
@@ -1540,9 +1545,11 @@ export function Workbench() {
                         onExported={reminder.exported}
                         onUnsaved={tabs.setUnsaved}
                         drafted={tabs.drafted}
+                        savesInBrowser
                         onList={openList}
                         starts={startItems}
                         note={fileNote(
+                          tabs.drafted,
                           unresolved,
                           dropped,
                           t,

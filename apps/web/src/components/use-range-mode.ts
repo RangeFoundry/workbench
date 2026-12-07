@@ -1,8 +1,16 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { type Load, parseRef, type SessionRecord, toSi, userRecord } from '@rangefoundry/schema'
+import {
+  type Load,
+  parseRef,
+  type SessionRecord,
+  savedLoad,
+  toSi,
+  userRecord,
+} from '@rangefoundry/schema'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
+  putRecords,
   requestPersistentStorage,
   storedRecord,
   storedRecords,
@@ -13,6 +21,8 @@ import type { LinguiSay, Say, Translator } from '../i18n/translate.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import { errorText } from '../lib/error-text.ts'
 import { roundsDue, withSessionRounds } from '../lib/firearm.ts'
+import { type ClosedDraftTab, closedDraftTabs, removeDraftTab } from '../lib/load-draft.ts'
+import { newId } from '../lib/new-id.ts'
 import {
   addShot,
   type ComponentKind,
@@ -33,6 +43,7 @@ import {
 } from '../lib/range-entry.ts'
 import { fixedFieldText } from '../lib/units.ts'
 import { sayError, WordedError } from '../lib/worded-error.ts'
+import { confirmDialog } from './confirm.tsx'
 import { useUnits } from './units-settings.tsx'
 
 const subscribe = (notify: () => void) => {
@@ -217,6 +228,9 @@ export function useRangeMode() {
   const { i18n } = useLingui()
   const { system } = useUnits()
   const [loads, setLoads] = useState<RangeLoad[]>()
+  /** The unsaved loads of closed workbench tabs. */
+  const [loadDrafts, setLoadDrafts] = useState<ClosedDraftTab[]>([])
+  const listDrafts = () => closedDraftTabs().then(setLoadDrafts, () => setLoadDrafts([]))
   const [failure, setFailure] = useState<string>()
   const [loadId, setLoadId] = useState<string>()
   const [session, setSession] = useState<SessionRecord>()
@@ -247,7 +261,46 @@ export function useRangeMode() {
         setStepKey(new URLSearchParams(window.location.search).get('step') ?? undefined)
       })
       .catch((e: unknown) => setFailure(errorText(e)))
+    void listDrafts()
   }, [])
+
+  /** Saves a draft's load as a new browser load, never over a saved one, takes it out of the draft and chooses it. */
+  async function openDraft(d: ClosedDraftTab) {
+    setFailure(undefined)
+    const data = savedLoad.safeParse(d.tab.data)
+    if (!data.success)
+      return setFailure(
+        t('{name} has no cartridge yet: choose it in the workbench, which opens this draft.', {
+          name: d.tab.name,
+        }),
+      )
+    const saved = new Date().toISOString()
+    const record = { kind: 'load' as const, id: newId(), name: d.tab.name, saved, data: data.data }
+    try {
+      await putRecords([record])
+    } catch (e) {
+      return setFailure(t('Not saved in this browser: {error}', { error: errorText(e) }))
+    }
+    // a draft changed meanwhile stays as it is: the saved load is a copy
+    await removeDraftTab(d).catch(() => false)
+    setLoads((l) => [...(l ?? []), { id: record.id, name: record.name, data: record.data }])
+    setLoadId(record.id)
+    await listDrafts()
+  }
+
+  /** Deletes a draft's load once the user confirmed. */
+  async function deleteDraft(d: ClosedDraftTab) {
+    setFailure(undefined)
+    const sure = await confirmDialog({
+      title: t('Delete the draft {name}? Its unsaved changes are lost.', { name: d.tab.name }),
+      confirmLabel: t('Delete'),
+      danger: true,
+    })
+    if (!sure) return
+    if (!(await removeDraftTab(d).catch(() => false)))
+      setFailure(t('The draft changed meanwhile and was not deleted.'))
+    await listDrafts()
+  }
 
   const load = loads?.find((l) => l.id === loadId)
   const steps = load ? rangeSteps(load.data) : []
@@ -470,6 +523,9 @@ export function useRangeMode() {
   return {
     system,
     loads,
+    loadDrafts,
+    openDraft,
+    deleteDraft,
     lastWeather,
     failure,
     load,

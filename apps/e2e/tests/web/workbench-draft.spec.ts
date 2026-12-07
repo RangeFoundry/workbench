@@ -64,6 +64,9 @@ test('where the browser refuses the draft, leaving asks again', async ({ page })
   await openSavedLoad(page)
   await charge(page).fill('2.45')
   await expect(page.locator('.file-state')).toHaveText('Unsaved')
+  await expect(page.locator('.file-message[role="status"]')).toContainText(
+    'This browser did not keep the draft. Save keeps the load in this browser; Export to a file… writes it out.',
+  )
   await followNav(page, 'Database')
   await expect(page.getByRole('dialog', { name: /^Leave this page\?/ })).toBeVisible()
 })
@@ -183,4 +186,27 @@ test('a draft kept by an earlier version opens, and moves to the draft of this t
       ),
     )
     .toEqual(['own'])
+})
+
+test('Save keeps the load in this browser with no file dialog, and a cancelled export leaves the draft', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  // the user closes the file dialog without choosing a file
+  await page.addInitScript(() => {
+    ;(window as unknown as Record<string, unknown>).showSaveFilePicker = () =>
+      Promise.reject(new DOMException('closed', 'AbortError'))
+  })
+  await page.goto('./workbench')
+  await openSavedLoad(page)
+  await charge(page).fill('2.45')
+  await expect(page.locator('.file-state-brief')).toHaveText('Draft in this browser')
+  await (await barButton(page, 'Save options')).click()
+  await page.getByRole('menuitem', { name: 'Export to a file…' }).click()
+  await expect(page.locator('.file-state-brief')).toHaveText('Draft in this browser')
+  await page.reload()
+  await expect(charge(page)).toHaveValue('2.45')
+  await (await barButton(page, 'Save')).click()
+  await expect(page.locator('.file-state')).toHaveAttribute('data-full', /^Saved: .+ \(browser\)$/)
+  expect((await storedLoads(page)).map((r) => r.data.charge)).toEqual([{ value: 2.45 }])
 })

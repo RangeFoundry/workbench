@@ -2290,5 +2290,16 @@
   "The browser store holds data of another version of this app, so this edit was not saved. Save as… writes it to a file; then reload the page.": "Der Browserspeicher enthält Daten einer anderen Version dieser App, deshalb wurde diese Änderung nicht gespeichert. Speichern unter… schreibt sie in eine Datei; danach die Seite neu laden.",
   "This browser keeps no data for this page (a private window or blocked site data), so this edit was not saved. Save as… writes it to a file; to keep records here, open the page in a normal window with site data allowed.": "Dieser Browser speichert für diese Seite keine Daten (privates Fenster oder gesperrte Websitedaten), deshalb wurde diese Änderung nicht gespeichert. Speichern unter… schreibt sie in eine Datei; um Datensätze hier zu behalten, die Seite in einem normalen Fenster mit erlaubten Websitedaten öffnen.",
   "No burn model": "Kein Abbrandmodell",
-  "{name} (no burn model)": "{name} (kein Abbrandmodell)"
+  "{name} (no burn model)": "{name} (kein Abbrandmodell)",
+  "Not saved in this browser: {error}. Export to a file… keeps it.": "Nicht in diesem Browser gespeichert: {error}. „In eine Datei exportieren…“ sichert den Stand.",
+  "Exported to {file}.": "Nach {file} exportiert.",
+  "Export to a file…": "In eine Datei exportieren…",
+  "This browser did not keep the draft. Save keeps the load in this browser; Export to a file… writes it out.": "Dieser Browser hat den Zwischenstand nicht behalten. Speichern behält die Laborierung in diesem Browser; „In eine Datei exportieren…“ schreibt sie in eine Datei.",
+  "{name} has no cartridge yet: choose it in the workbench, which opens this draft.": "{name} hat noch keine Patrone: Wählen Sie sie in der Werkbank, die diesen Zwischenstand öffnet.",
+  "Not saved in this browser: {error}": "Nicht in diesem Browser gespeichert: {error}",
+  "Delete the draft {name}? Its unsaved changes are lost.": "Den Zwischenstand {name} löschen? Seine ungespeicherten Änderungen gehen verloren.",
+  "The draft changed meanwhile and was not deleted.": "Der Zwischenstand hat sich inzwischen geändert und wurde nicht gelöscht.",
+  "Drafts in this browser": "Zwischenstände in diesem Browser",
+  "Save and open": "Speichern und öffnen",
+  "Delete the draft {name}": "Zwischenstand {name} löschen"
 }
