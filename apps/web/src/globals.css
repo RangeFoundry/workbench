@@ -10801,14 +10801,9 @@ main .page-bar h1 {
     border: 0;
   }
 
-  /* the repository link takes a 36 px button and a gap left of the theme switch: the bar ends before it */
-  :root:has(.repository-link) .page-bar {
-    right: 6.5rem;
-  }
-
-  /* Report an issue comes with the repository link: one more button and gap */
+  /* Report an issue takes a 36 px button and a gap left of the theme switch: the bar ends before it */
   :root:has(.report-issue) .page-bar {
-    right: 9.25rem;
+    right: 6.5rem;
   }
 
   /* the theme switch is as high as the bar's buttons (36 px) and, with the 1 px rule of the top
@@ -10834,14 +10829,6 @@ main .page-bar h1 {
 
   .page-bar {
     column-gap: var(--space-xs);
-  }
-}
-
-/* up to 80em the two icons leave the workbench's bar too little room: its load switcher gives it,
-   the load's name cut with an ellipsis; off the scale: 75em overflows the bar, 88em cuts the name at 1280 px */
-@media screen and (width >= 75em) and (width < 80em) {
-  :root:has(.report-issue) .load-switch {
-    width: 7.75rem;
   }
 }
 
