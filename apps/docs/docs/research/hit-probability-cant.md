@@ -26,7 +26,7 @@ A drop $H$ below the line of sight, rolled by $c$, moves the impact right by $H\
 
 One degree of cant: 200 yd, 7.93 in drop: horizontal 0.1384 in, vertical 0.0012 in (figures of the question: 0.14 in and 0.001 in, rounded to two digits, 1.1 percent and a rounded 0.001). 1000 yd, 296 in drop: horizontal 5.166 in (figure of the question 5.2 in, 0.7 percent), vertical 0.045 in. The rotation of the drop vector gives the same values to the printed digits.
 
-Seeded simulation against $H\sigma_c$, error in percent of the model, largest over the five cant standard deviations: 200 yd 0.33 percent (5 degrees), 1000 yd 0.34 percent (5 degrees); at 1 degree 0.08 and 0.04 percent. Model horizontal standard deviation:
+Seeded simulation against $H\sigma_c$, error in percent of the model, largest over the five cant standard deviations: 200 yd 0.34 percent (5 degrees), 1000 yd 0.39 percent (5 degrees); at 1 degree 0.03 and 0.10 percent. Model horizontal standard deviation:
 
 | Cant SD, degrees | 200 yd, in | 1000 yd, in |
 | ---------------- | ---------- | ----------- |

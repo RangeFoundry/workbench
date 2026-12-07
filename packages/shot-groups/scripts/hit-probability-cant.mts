@@ -1,5 +1,5 @@
 // Rifle cant against its closed form and a seeded simulation (apps/docs/docs/research/hit-probability-cant.md); the drops are the issue's example figures (inches), a synthetic case
-import { normals } from './rng.mts'
+import { normalsFrom, seededUniforms } from '@rangefoundry/statistics'
 
 const deg = Math.PI / 180
 const cases = [
@@ -31,7 +31,7 @@ for (const c of cases) {
 console.log(
   'seeded simulation, normally distributed cant: horizontal SD against drop x SD x pi/180',
 )
-const draw = normals(369)
+const draw = normalsFrom(seededUniforms(369))
 let worst = 0
 for (const c of cases) {
   for (const s of [0.5, 1, 2, 3, 5]) {

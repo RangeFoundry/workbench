@@ -1,13 +1,14 @@
 // Offset of the point of impact and shots needed against a seeded Monte Carlo (apps/docs/docs/research/hit-probability-offset-shots-needed.md); a synthetic case, a circular normal dispersion of 1 (all lengths in units of sigma)
+
+import { normalsFrom, seededUniforms } from '@rangefoundry/statistics'
 import { ellipseProbability, shotsToHit } from '../src/index.ts'
-import { normals } from './rng.mts'
 
 const draws = 400_000
 const offsets = [0, 0.5, 1, 1.5, 2, 3, 4]
 const radii = [0.25, 0.5, 1, 2, 3, 4]
 const sigma = { horizontal: 1, vertical: 1 }
 
-const draw = normals(369)
+const draw = normalsFrom(seededUniforms(369))
 
 /** Hits inside the circle of radius `r` of `draws` shots with unit sigma, offset by `d`. */
 function simulatedHits(d: number, r: number): number {
