@@ -289,15 +289,34 @@ export function useRangeMode() {
       )
     const saved = new Date().toISOString()
     const record = { kind: 'load' as const, id: newId(), name: d.tab.name, saved, data: data.data }
+    // a record the store would keep as invalid (a name over the limit) leaves the draft as it is
+    if (!userRecord.safeParse(record).success)
+      return setFailure(
+        t('{name} cannot be saved here: the workbench opens this draft and says why.', {
+          name: d.tab.name,
+        }),
+      )
+    const copy = { done: false }
     try {
-      // a draft changed or taken by a workbench tab meanwhile is neither copied nor removed
-      if (!(await removeDraftTab(d, () => putRecords([record])))) {
+      // a draft changed or taken by a workbench tab before the copy is neither copied nor removed
+      const removed = await removeDraftTab(d, async () => {
+        await putRecords([record])
+        copy.done = true
+      })
+      if (!copy.done) {
         setFailure(t('The draft changed meanwhile and was not opened.'))
         return await listDrafts()
       }
+      if (!removed) setFailure(t('Saved as a copy; the draft changed meanwhile and stays.'))
     } catch (e) {
-      return setFailure(
-        t('Not saved in this browser: {error} The draft stays; the workbench opens it.', {
+      if (!copy.done)
+        return setFailure(
+          t('Not saved in this browser: {error} The draft stays; the workbench opens it.', {
+            error: storeErrorText(e, t),
+          }),
+        )
+      setFailure(
+        t('Saved; the draft could not be removed and stays: {error}', {
           error: storeErrorText(e, t),
         }),
       )

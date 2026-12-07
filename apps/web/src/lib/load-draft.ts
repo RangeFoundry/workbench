@@ -178,9 +178,9 @@ export function claimDraftKey(): Promise<string> {
   return claimed
 }
 
-/** A new key for this tab, whose own draft holds a tab this version cannot read: that draft stays stored for a version that reads it. */
+/** A new key for this tab, whose own draft holds a tab this version cannot read: that draft stays stored for a version that reads it. Without Web Locks every tab shares one key, so none: this tab then keeps no draft. */
 export function renewDraftKey(): Promise<string> {
-  claimed = claim(true)
+  claimed = lockManager() ? claim(true) : Promise.resolve('')
   return claimed
 }
 
@@ -225,7 +225,7 @@ export async function closedDraftTabs(): Promise<ClosedDraftTab[]> {
   })
 }
 
-/** Runs `first` (the load kept elsewhere), then removes it from a closed tab's draft, while no tab holds the draft and it still holds the text read; false when nothing ran. */
+/** Runs `first` (the load kept elsewhere), then removes it from a closed tab's draft, while no tab holds the draft and it still holds the text read; false when the draft was not changed. */
 export async function removeDraftTab(
   { key, text, index }: ClosedDraftTab,
   first?: () => Promise<unknown>,
@@ -233,6 +233,8 @@ export async function removeDraftTab(
   const remove = async () => {
     if (localStorage.getItem(key) !== text) return false
     await first?.()
+    // a page of an earlier version takes no lock: a draft it wrote meanwhile stays
+    if (localStorage.getItem(key) !== text) return false
     // the stored tabs as written, so a later version's fields stay
     const d = JSON.parse(text) as { tabs: unknown[]; active: number }
     d.tabs.splice(index, 1)

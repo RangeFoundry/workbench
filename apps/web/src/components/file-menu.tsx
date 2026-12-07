@@ -1301,6 +1301,8 @@ function FileMenuOf<K extends UserRecordKind>({
     const { record } = prepared
     const stored = await storedRecord(record.id).catch(() => undefined)
     if (!(await newerGuard(() => known.current, t)(stored?.saved))) return keptNewer()
+    // a store that wrote the load and then failed: a retry writes the same record, not a second one
+    id.current = record.id
     try {
       if (!store) await putRecords([record])
       if (!store || (await store(record))) onStored?.()
@@ -1311,7 +1313,6 @@ function FileMenuOf<K extends UserRecordKind>({
         }),
       )
     }
-    id.current = record.id
     known.current = record.saved
     setSaved({ file: `${name} (browser)`, json: keyOf(data, nameKey ?? '') })
     void noteStorage()

@@ -2302,5 +2302,8 @@
   "Delete the draft {name}": "Zwischenstand {name} löschen",
   "Not saved in this browser: {error} Export to a file… keeps this load.": "Nicht in diesem Browser gespeichert: {error} „In eine Datei exportieren…“ sichert diese Laborierung.",
   "Not saved in this browser: {error} The draft stays; the workbench opens it.": "Nicht in diesem Browser gespeichert: {error} Der Zwischenstand bleibt; die Werkbank öffnet ihn.",
-  "The draft changed meanwhile and was not opened.": "Der Zwischenstand hat sich inzwischen geändert und wurde nicht geöffnet."
+  "The draft changed meanwhile and was not opened.": "Der Zwischenstand hat sich inzwischen geändert und wurde nicht geöffnet.",
+  "{name} cannot be saved here: the workbench opens this draft and says why.": "{name} kann hier nicht gespeichert werden: Die Werkbank öffnet diesen Zwischenstand und nennt den Grund.",
+  "Saved as a copy; the draft changed meanwhile and stays.": "Als Kopie gespeichert; der Zwischenstand hat sich inzwischen geändert und bleibt.",
+  "Saved; the draft could not be removed and stays: {error}": "Gespeichert; der Zwischenstand konnte nicht entfernt werden und bleibt: {error}"
 }

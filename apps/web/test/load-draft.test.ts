@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dropAdopted, gatherDrafts } from '../src/lib/load-draft.ts'
+import { dropAdopted, gatherDrafts, removeDraftTab, renewDraftKey } from '../src/lib/load-draft.ts'
 
 const tab = (name: string, charge: number, file: Record<string, unknown> = {}) => ({
   name,
@@ -145,4 +145,30 @@ it('removes a taken-over draft only while it holds the text read, so a later wri
     ['loadDraft.closed', 'read'],
   ])
   expect([...stored]).toEqual([['loadDraft', 'written again']])
+})
+
+it('without Web Locks a tab whose shared draft it cannot read takes no key, so that draft stays', async () => {
+  vi.stubGlobal('navigator', {})
+  expect(await renewDraftKey()).toBe('')
+})
+
+it('Range mode leaves a draft that an earlier version wrote while its copy was stored', async () => {
+  const stored = new Map([['loadDraft', text([tab('A', 2.8)])]])
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => stored.get(k) ?? null,
+    setItem: (k: string, v: string) => stored.set(k, v),
+    removeItem: (k: string) => stored.delete(k),
+  })
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: (_: string, __: unknown, f: (lock: object) => unknown) => Promise.resolve(f({})),
+    },
+  })
+  const read = stored.get('loadDraft') ?? ''
+  const later = text([tab('A', 2.9)])
+  const removed = await removeDraftTab(
+    { key: 'loadDraft', text: read, index: 0, tab: tab('A', 2.8) as never },
+    async () => void stored.set('loadDraft', later),
+  )
+  expect([removed, stored.get('loadDraft')]).toEqual([false, later])
 })
