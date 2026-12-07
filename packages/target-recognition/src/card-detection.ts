@@ -359,8 +359,8 @@ function aspectMatches(
   expected: number,
 ): boolean {
   if (aspect.mode === 'projective') return Math.abs(aspect.ratio / expected - 1) <= 0.085
-  // Near fronto-parallel: reject squares (1.0) and A4 sheets (1.414) cleanly.
-  if (aspect.mode === 'fronto') return Math.abs(aspect.ratio / expected - 1) <= 0.075
+  // Near fronto-parallel: reject squares (1.0), 4:3 (1.33), A4/A5 (1.414), 3:2 (1.50) and 16:9 (1.78).
+  if (aspect.mode === 'fronto') return Math.abs(aspect.ratio / expected - 1) <= 0.04
   // Single-axis tilt (one vanishing point at infinity): allow cos(35 deg) foreshortening on one side.
   const rel = aspect.ratio / expected
   return rel >= 0.8 && rel <= 1.25
@@ -384,8 +384,9 @@ function recoveredAspectRatio(
   const [u1, v1, w1] = [h[0] - cx * h[6], h[3] - cy * h[6], h[6]]
   const [u2, v2, w2] = [h[1] - cx * h[7], h[4] - cy * h[7], h[7]]
   const maxSide = Math.max(width, height)
-  // Both edge pairs nearly parallel in the image: fronto-parallel view.
-  if (Math.abs(w1) * maxSide < 0.015 && Math.abs(w2) * maxSide < 0.015)
+  const wScale = Math.max(1e-9, Math.abs(h[8]))
+  // Both edge pairs nearly parallel in the image (dimensionless perspective ratio per unit side): fronto-parallel view.
+  if (Math.abs(w1) / wScale < 0.003 && Math.abs(w2) / wScale < 0.003)
     return { ratio: ratio2d, mode: 'fronto' }
   const denom = w1 * w2
   if (Math.abs(denom) > 1e-10) {

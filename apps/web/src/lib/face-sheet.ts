@@ -6,6 +6,7 @@ import {
   type TargetSheet,
   toSi,
 } from '@rangefoundry/schema'
+import { applyMatrix, rectangleCorners, solveHomography } from '@rangefoundry/shot-groups'
 import type { FaceGeometry, FacePlane, ReferenceObjectFit } from '@rangefoundry/target-recognition'
 import { type FederationData, mappingOf } from './face-disciplines.ts'
 import { nth } from './nth.ts'
@@ -69,11 +70,33 @@ export function calibrateSheetOnObject(
           b: { x: cal.b.x, y: cal.b.y },
           length: toSi('length', cal.lengthMm),
         }
+  const targetRotation =
+    reference.kind === 'rectangle'
+      ? uprightRotation(reference.corners, reference.width, reference.height, object.centre)
+      : 0
   return {
     ...sheet,
     references: [reference],
-    targetRotation: 0,
+    targetRotation,
     targetOrigin: { x: object.centre.x, y: object.centre.y },
+  }
+}
+
+/** Counter-clockwise target rotation (rad) that aligns target +X with photo +x at `centre` for a rectangle reference. */
+function uprightRotation(
+  corners: readonly [Point, Point, Point, Point],
+  width: number,
+  height: number,
+  centre: Point,
+): number {
+  try {
+    const h = solveHomography(corners, rectangleCorners(width, height))
+    const o = applyMatrix(h, centre)
+    const ex = applyMatrix(h, { x: centre.x + 1, y: centre.y })
+    const angle = Math.atan2(ex.y - o.y, ex.x - o.x)
+    return Number.isFinite(angle) && Math.abs(angle) > 1e-6 ? angle : 0
+  } catch {
+    return 0
   }
 }
 

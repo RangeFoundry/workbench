@@ -87,7 +87,7 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   }
 }
 
-/** Runs face search and, when needed, reference-object scale detection on the downscaled shot. */
+/** Runs face search, reference-object scale detection, and finally hole-size disambiguation in fallback order. */
 function searchFaceAndObject(
   shotImage: { width: number; height: number; data: Uint8ClampedArray },
   paperShot: Point[],
@@ -96,15 +96,19 @@ function searchFaceAndObject(
 ) {
   const holeMm = r.holeDiameter ? fromSi('length', r.holeDiameter) : undefined
   const scale = r.pxPerMm ? r.pxPerMm * fk : undefined
-  let found = findFace(shotImage, r.faces, scale, holeMm)
-  // Search for a coin, card, cartridge or mm ruler when no target face matched or ratio twins need a scale.
+  // First search target faces without hole-size fallback so a reference object takes precedence over hole size.
+  let found = findFace(shotImage, r.faces, scale)
   const needObject = !found.fits.length || (!r.pxPerMm && found.alike.length >= 2)
   const foundObject = needObject
     ? findReferenceObject(shotImage, { cartridges: r.cartridges, paper: paperShot })
     : undefined
   if (foundObject?.sure && !r.pxPerMm && found.alike.length >= 2) {
-    const disambiguated = findFace(shotImage, r.faces, foundObject.pxPerMm, holeMm)
+    const disambiguated = findFace(shotImage, r.faces, foundObject.pxPerMm)
     if (disambiguated.fits.length) found = disambiguated
+  }
+  // Hole-size disambiguation runs last if ratio twins remain unresolved.
+  if (!r.pxPerMm && holeMm && found.alike.length >= 2) {
+    found = findFace(shotImage, r.faces, undefined, holeMm)
   }
   return { found, foundObject, holeMm }
 }

@@ -120,21 +120,22 @@ export type ReferenceObjectFit = {
   choices: ReferenceObjectChoice[]
 }
 
-/** Circumscribed parallelogram corners (tl, tr, br, bl in image px) of an ellipse, oriented upright. */
+/** Circumscribed parallelogram corners (tl, tr, br, bl in image px) of an ellipse, oriented upright with photo +x right and -y up. */
 export function ellipseSquareCorners(e: Ellipse): [Point, Point, Point, Point] {
-  // Keep major axis pointing right (cos >= 0) so the calibrated sheet stays upright.
-  let angle = e.angle % Math.PI
-  if (angle > Math.PI / 2) angle -= Math.PI
-  if (angle <= -Math.PI / 2) angle += Math.PI
-  const [ux, uy] = [Math.cos(angle), Math.sin(angle)]
-  const [vx, vy] = [-uy, ux]
+  const [c, s] = [Math.cos(e.angle), Math.sin(e.angle)]
   const [a, b] = [e.semiMajor, e.semiMinor]
-  return [
-    { x: e.centreX - a * ux - b * vx, y: e.centreY - a * uy - b * vy },
-    { x: e.centreX + a * ux - b * vx, y: e.centreY + a * uy - b * vy },
-    { x: e.centreX + a * ux + b * vx, y: e.centreY + a * uy + b * vy },
-    { x: e.centreX - a * ux + b * vx, y: e.centreY - a * uy + b * vy },
-  ]
+  // Rotate the rectified unit circle so photo +x maps to target +x and photo -y maps to target +y (no axis twist under yaw or circular noise).
+  const phi = Math.atan2(s / b, c / a)
+  const [cp, sp] = [Math.cos(phi), Math.sin(phi)]
+  const corner = (tx: number, ty: number): Point => {
+    const u = tx * cp - ty * sp
+    const v = -(tx * sp + ty * cp)
+    return {
+      x: e.centreX + a * u * c - b * v * s,
+      y: e.centreY + a * u * s + b * v * c,
+    }
+  }
+  return [corner(-1, 1), corner(1, 1), corner(1, -1), corner(-1, -1)]
 }
 
 /** Oriented rectangle corners (tl, tr, br, bl in image px) from center, unit length axis and half-sizes. */

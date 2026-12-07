@@ -519,11 +519,10 @@ function walkTicks(
   const pts: number[] = []
   let [cur, step, missed] = [o.seedPos, o.periodSamples, 0]
   while (missed < 2) {
-    const target = cur + o.dir * step
+    const target = cur + o.dir * (missed + 1) * step
     const best = strongestPeakIn(sig, target - 0.35 * step, target + 0.35 * step, o.minPeak)
     if (best < 0) {
       missed++
-      cur = target
       continue
     }
     const pos = refinePeak(sig, best)

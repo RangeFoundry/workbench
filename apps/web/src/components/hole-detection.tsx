@@ -17,6 +17,7 @@ import {
   fitDiameter,
   fitPicked,
   type HoleProposal,
+  type ReferenceCalibration,
   type ReferenceObjectChoice,
   type ReferenceObjectFit,
 } from '@rangefoundry/target-recognition'
@@ -301,6 +302,7 @@ export function useHoleDetection({
     setProposals([])
     setFlagged([])
     setFound(undefined)
+    setTargetSource(undefined)
     setScaleObject(undefined)
     setResult(false)
   }, [turn])
@@ -671,7 +673,8 @@ export function useHoleDetection({
     const last = ranAt.current
     if (result && request && last && request !== last.request) {
       if (size?.diameter !== last.hole) {
-        if (targetSource === 'paper' && !group?.face) recognise(true, true).catch(failed)
+        if (shouldRetryReference(sheet.references, targetSource, scaleObject, group?.face))
+          recognise(true, true).catch(failed)
         else run().catch(failed)
       } else {
         // the run used this size already, as a learned one
@@ -936,6 +939,7 @@ export function useHoleDetection({
     const chip = { menu, setMenu }
     const first = targetChipSummary({
       calibrated,
+      references: sheet.references,
       group,
       record,
       scaleObject,
@@ -966,7 +970,9 @@ export function useHoleDetection({
             diameter={diameter0}
             onPickFace={pickFace}
             onDiameter={commitDiameter}
-            onFind={() => recognise(false)}
+            onFind={() =>
+              recognise(false, targetSource === 'paper' && isPaperCalibration(sheet.references))
+            }
             onCalibrate={() => {
               setMenu(undefined)
               openCalibrate()
@@ -1159,9 +1165,67 @@ function caliberChoice(
 /** Where the target or scale of the first chip came from. */
 type TargetSource = 'detected' | 'guessed' | 'object' | 'object-guessed' | 'paper'
 
+/** True when a caliber change should re-search for a catalogue cartridge on the sheet. */
+function shouldRetryReference(
+  refs: TargetSheet['references'],
+  targetSource: TargetSource | undefined,
+  scaleObject: ReferenceObjectFit | undefined,
+  face: ShotGroup['face'],
+): boolean {
+  if (face) return false
+  if (targetSource === 'paper' && isPaperCalibration(refs)) return true
+  return (
+    scaleObject?.kind === 'cartridge' && matchesObjectCalibration(refs, scaleObject.calibration)
+  )
+}
+
+/** True when `refs` is the single reference created from `cal` (false after manual edits or undo). */
+function matchesObjectCalibration(
+  refs: TargetSheet['references'],
+  cal: ReferenceCalibration,
+): boolean {
+  if (refs.length !== 1) return false
+  const [ref] = refs
+  if (!ref) return false
+  if (cal.kind === 'rectangle') {
+    if (ref.kind !== 'rectangle') return false
+    if (
+      Math.abs(ref.width - toSi('length', cal.widthMm)) > 1e-9 ||
+      Math.abs(ref.height - toSi('length', cal.heightMm)) > 1e-9
+    )
+      return false
+    return ref.corners.every(
+      (p, i) =>
+        Math.abs(p.x - (cal.corners[i]?.x ?? Number.NaN)) < 1e-6 &&
+        Math.abs(p.y - (cal.corners[i]?.y ?? Number.NaN)) < 1e-6,
+    )
+  }
+  if (ref.kind !== 'line') return false
+  return (
+    Math.abs(ref.length - toSi('length', cal.lengthMm)) <= 1e-9 &&
+    Math.abs(ref.a.x - cal.a.x) < 1e-6 &&
+    Math.abs(ref.a.y - cal.a.y) < 1e-6 &&
+    Math.abs(ref.b.x - cal.b.x) < 1e-6 &&
+    Math.abs(ref.b.y - cal.b.y) < 1e-6
+  )
+}
+
+/** True when `refs` is the single A4 square created by the paper-edge fallback. */
+function isPaperCalibration(refs: TargetSheet['references']): boolean {
+  if (refs.length !== 1) return false
+  const [ref] = refs
+  const side = toSi('length', paperLong)
+  return (
+    ref?.kind === 'rectangle' &&
+    Math.abs(ref.width - side) <= 1e-9 &&
+    Math.abs(ref.height - side) <= 1e-9
+  )
+}
+
 /** Display fields for the first chip: either a target face or a detected reference-object scale. */
 function targetChipSummary(o: {
   calibrated: boolean
+  references: TargetSheet['references']
   group: ShotGroup
   record: TargetFace | undefined
   scaleObject: ReferenceObjectFit | undefined
@@ -1169,26 +1233,34 @@ function targetChipSummary(o: {
   targetNote: string | undefined
   i18n: I18n
 }) {
-  const { calibrated, group, record, scaleObject, targetSource, targetNote, i18n } = o
+  const { calibrated, references, group, record, scaleObject, targetSource, targetNote, i18n } = o
   const isObject = targetSource === 'object' || targetSource === 'object-guessed'
-  const object = calibrated && !group.face && isObject ? scaleObject : undefined
-  if (object) {
-    const name = referenceObjectLabel(object, i18n)
+  const objectActive =
+    calibrated &&
+    !group.face &&
+    isObject &&
+    scaleObject !== undefined &&
+    matchesObjectCalibration(references, scaleObject.calibration)
+  if (objectActive && scaleObject) {
+    const name = referenceObjectLabel(scaleObject, i18n)
     return {
       label: i18n._({ id: 'holeDetection.scale', message: 'Scale' }),
       value: name,
       note: targetNote,
       warn: targetSource === 'object-guessed',
-      object,
+      object: scaleObject,
       scaleLabel: name,
     }
   }
+  const activePaper = targetSource === 'paper' && isPaperCalibration(references)
+  const effectiveSource =
+    isObject || (targetSource === 'paper' && !activePaper) ? undefined : targetSource
   const faceName = record?.id === group.face?.id ? record?.name : '…'
   return {
     label: i18n._({ id: 'holeDetection.target', message: 'Target' }),
     value: group.face ? (faceName ?? '…') : i18n._({ id: 'holeDetection.none', message: 'none' }),
-    note: targetNote,
-    warn: targetSource === 'guessed' || targetSource === 'paper',
+    note: effectiveSource ? targetNote : undefined,
+    warn: effectiveSource === 'guessed' || effectiveSource === 'paper',
     object: undefined,
     scaleLabel: undefined,
   }

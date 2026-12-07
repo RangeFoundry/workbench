@@ -196,6 +196,40 @@ describe('faceSheet', () => {
       expect(Math.abs(t.y)).toBeLessThan(1e-4)
     }
 
+    // A card rotated 35 deg on a level photo keeps target +X aligned with photo +x.
+    const a = (35 * Math.PI) / 180
+    const [cs, sn] = [Math.cos(a), Math.sin(a)]
+    const rotCorner = (dx: number, dy: number) => ({
+      x: 500 + dx * cs - dy * sn,
+      y: 400 + dx * sn + dy * cs,
+    })
+    const tiltedCard = {
+      centre: { x: 500, y: 400 },
+      calibration: {
+        kind: 'rectangle' as const,
+        corners: [
+          rotCorner(-214, -134.95),
+          rotCorner(214, -134.95),
+          rotCorner(214, 134.95),
+          rotCorner(-214, 134.95),
+        ] as [
+          { x: number; y: number },
+          { x: number; y: number },
+          { x: number; y: number },
+          { x: number; y: number },
+        ],
+        widthMm: 85.6,
+        heightMm: 53.98,
+      },
+    }
+    const tiltedFrame = frameOf(calibrateSheetOnObject(sheet([group('g1')]), tiltedCard))
+    expect(tiltedFrame).toBeDefined()
+    if (tiltedFrame) {
+      const right = viewToTarget(tiltedFrame, { x: 550, y: 400 })
+      expect(right.x).toBeCloseTo(0.01, 4)
+      expect(Math.abs(right.y)).toBeLessThan(1e-4)
+    }
+
     const lineObject = {
       centre: { x: 400, y: 300 },
       calibration: {

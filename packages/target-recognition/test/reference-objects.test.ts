@@ -296,6 +296,26 @@ describe('findReferenceObject: Euro coins (sure types)', () => {
       })
 })
 
+describe('findReferenceObject: Euro coin orientation under yaw and tilt', () => {
+  it('keeps target axes aligned with photo horizontal under yaw and diagonal tilt', () => {
+    for (const [tilt, yaw] of [
+      [0, 30],
+      [20, 20],
+      [0, 0],
+    ] as const) {
+      const cam: Camera = { width: 1200, height: 900, pxPerMm: 6.5, tilt, yaw, roll: 0, depth: 5 }
+      const { image } = renderPlane({ cam, noise: 2, paint: coinPainter('1eur', 0, 0) })
+      const fit = findReferenceObject(image)
+      expect(fit).toBeDefined()
+      if (!fit) return
+      const cal = calibrate([toReference(fit.calibration)], 0, fit.centre)
+      const right = toTarget(cal, { x: fit.centre.x + 80, y: fit.centre.y })
+      expect(right.x).toBeGreaterThan(0)
+      expect(Math.abs(right.y)).toBeLessThan(0.02 * right.x)
+    }
+  })
+})
+
 describe('findReferenceObject: Euro coin disambiguation and guessed choices', () => {
   it('tells 1 € apart from 50 c by bimetal ring and 20 c apart from 5 c by color', () => {
     const cam: Camera = { width: 1200, height: 900, pxPerMm: 6.5, tilt: 20, roll: 12, depth: 5 }
@@ -517,6 +537,27 @@ describe('findReferenceObject: metric mm ruler', () => {
       const truth = directionalScale(h, { x: 0, y: -30 }, Math.cos(rad), Math.sin(rad))
       expect(Math.abs(fit.pxPerMm / truth - 1)).toBeLessThan(0.02)
     })
+})
+
+describe('findReferenceObject: ruler edge cases', () => {
+  it('keeps tracking a metric ruler when isolated ticks are obscured', () => {
+    const cam: Camera = { width: 1400, height: 900, pxPerMm: 7.5, depth: 5 }
+    const base = rulerPainter({ cx: 0, cy: -30, lengthMm: 120, widthMm: 22 })
+    const { image, h } = renderPlane({
+      cam,
+      paint: (x, y) => {
+        if (y >= -41 && y <= -19 && (Math.abs(x - -6) <= 0.45 || Math.abs(x - 6) <= 0.45))
+          return [212, 214, 218]
+        return base(x, y)
+      },
+    })
+    const fit = findReferenceObject(image)
+    expect([fit?.kind, fit?.sure]).toEqual(['ruler', true])
+    if (!fit) return
+    expect(Math.abs(fit.pxPerMm / directionalScale(h, { x: 0, y: -30 }, 1, 0) - 1)).toBeLessThan(
+      0.02,
+    )
+  })
 
   it('rejects an imperial ruler with mod-4/mod-8 tick hierarchy', () => {
     const cam: Camera = { width: 1400, height: 900, pxPerMm: 7.5, depth: 5 }
@@ -528,7 +569,24 @@ describe('findReferenceObject: metric mm ruler', () => {
   })
 })
 
-describe('findReferenceObject: rejections', () => {
+describe('findReferenceObject: non-standard object rejections', () => {
+  it('rejects fronto-parallel non-ID-1 rectangles (4:3, A5, 3:2, 16:9)', () => {
+    const cam: Camera = { width: 1200, height: 900, pxPerMm: 4.5, depth: 5 }
+    for (const [wMm, hMm] of [
+      [80, 60],
+      [85, 60.1],
+      [90, 60],
+      [96, 54],
+    ] as const) {
+      const { image } = renderPlane({
+        cam,
+        noise: 2,
+        paint: (x, y) => (Math.abs(x) <= wMm / 2 && Math.abs(y) <= hMm / 2 ? [42, 76, 134] : null),
+      })
+      expect(findReferenceObject(image), `${wMm}x${hMm}`).toBeUndefined()
+    }
+  })
+
   it('does not detect a pen (no standard size)', () => {
     const cam: Camera = { width: 1200, height: 900, pxPerMm: 5.5, depth: 5 }
     const luger = catalogueCartridge('9-mm-luger')
@@ -542,7 +600,9 @@ describe('findReferenceObject: rejections', () => {
     })
     expect(findReferenceObject(image, { cartridges: [luger] })).toBeUndefined()
   })
+})
 
+describe('findReferenceObject: target-only rejections', () => {
   it('returns undefined on blank paper and on existing synthetic target photos without reference objects', async () => {
     const blank = renderPlane({
       cam: { width: 800, height: 600, pxPerMm: 5, depth: 5 },

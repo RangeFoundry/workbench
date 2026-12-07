@@ -353,4 +353,15 @@ it('uses a detected reference object before the paper fallback, marks guessed co
   expect(updatedChip?.props.value).toBe('20 c coin')
   expect(updatedChip?.props.note).toBeUndefined()
   expect(updatedChip?.props.warn).toBe(false)
+
+  // Manual calibration replacing references clears the reference-object chip label.
+  current = {
+    ...current,
+    references: [{ kind: 'line', a: { x: 100, y: 500 }, b: { x: 600, y: 500 }, length: 0.05 }],
+  }
+  const afterManual = rerender()
+  const manualChip = findElement(afterManual.chips, (el) => el.props.id === 'target')
+  expect(manualChip?.props.label).toBe('Target')
+  expect(manualChip?.props.value).toBe('none')
+  expect(manualChip?.props.warn).toBe(false)
 })
