@@ -2,27 +2,41 @@ import { useLocation, useRouter as useStartRouter } from '@tanstack/react-router
 import { useMemo } from 'react'
 import { whenAllowed } from '../lib/navigation-guard.ts'
 import { basePath } from './build-env.ts'
+import { hostAddress, usePageHost } from './page-host.tsx'
 
-/** The path below the base path. */
-export const usePathname = () => useLocation({ select: (location) => location.pathname })
+/** The path below the base path; the host's page in host mode. */
+export function usePathname() {
+  const host = usePageHost()
+  const pathname = useLocation({ select: (location) => location.pathname })
+  return host ? hostAddress(host).pathname : pathname
+}
 
+/** The query; the host's page's in host mode. */
 export function useSearchParams() {
-  const search = useLocation({ select: (location) => location.searchStr })
+  const host = usePageHost()
+  const routed = useLocation({ select: (location) => location.searchStr })
+  const search = host ? hostAddress(host).search : routed
   return useMemo(() => new URLSearchParams(search), [search])
 }
 
-/** The methods the views call; `push` and `replace` ask the navigation guard's questions first, `refresh` runs the loaders again. */
+/** The methods the views call; `push` and `replace` ask the navigation guard's questions first, `refresh` runs the loaders again; in host mode `push` and `replace` go to the host. */
 export function useRouter() {
   const router = useStartRouter()
+  const host = usePageHost()
   return useMemo(
     () => ({
       // the router takes the base off an href, so an app path that starts like the base needs it on
-      push: (href: string) => whenAllowed(() => void router.navigate({ href: basePath + href })),
+      push: (href: string) =>
+        host
+          ? host.navigate(href, false)
+          : whenAllowed(() => void router.navigate({ href: basePath + href })),
       replace: (href: string) =>
-        whenAllowed(() => void router.navigate({ href: basePath + href, replace: true })),
+        host
+          ? host.navigate(href, true)
+          : whenAllowed(() => void router.navigate({ href: basePath + href, replace: true })),
       back: () => router.history.back(),
       refresh: () => void router.invalidate(),
     }),
-    [router],
+    [router, host],
   )
 }

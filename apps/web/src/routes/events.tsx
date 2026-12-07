@@ -1,14 +1,12 @@
-import type { EventType } from '@rangefoundry/schema'
 import { createFileRoute } from '@tanstack/react-router'
 import { CompetitionEvents } from '../components/competition-events.tsx'
-import { readCatalogue, readRecords } from './-data.ts'
 import { listHead } from './-list-route.ts'
+import { eventsPage } from './-pages.tsx'
 import { searchOf } from './-search.ts'
 
 export const Route = createFileRoute('/events')({
   validateSearch: searchOf(),
-  loader: async () =>
-    readRecords<EventType>('event-types', (await readCatalogue()).eventTypes().items),
+  loader: eventsPage,
   head: () =>
     listHead(
       'Competition events',

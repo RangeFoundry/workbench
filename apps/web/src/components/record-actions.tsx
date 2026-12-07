@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useState } from 'react'
 import Link from '@/platform/link.tsx'
+import { type UsedKind, useAddress, usePageHost } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { intoParam, readShownLoad } from '../lib/open-loads.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
@@ -62,20 +63,15 @@ export function LinkButton({
   )
 }
 
-/** "Use in workbench": with a load open there, the record goes into it by default, and a second button starts a new load with it. */
+/** "Use in workbench": with a load open there, the record goes into it by default, and a second button starts a new load with it; in host mode the host's `onUse` puts it into the open load. */
 function UseInWorkbench({ href }: { href: string }) {
   const { i18n } = useLingui()
+  const onUse = usePageHost()?.onUse
   const [shown, setShown] = useState<string>()
   // read after mounting: the prerendered page knows no open load
   useEffect(() => setShown(readShownLoad()), [])
   const icon = <FlaskConical aria-hidden="true" />
-  if (!shown)
-    return (
-      <LinkButton href={href} icon={icon} primary>
-        {i18n._({ id: 'recordActions.useInWorkbench', message: 'Use in workbench' })}
-      </LinkButton>
-    )
-  const kind = new URLSearchParams(href.split('?')[1]).keys().next().value
+  const [kind, id] = new URLSearchParams(href.split('?')[1]).entries().next().value ?? []
   const values = { name: shown }
   const into =
     kind === 'bullet'
@@ -91,6 +87,19 @@ function UseInWorkbench({ href }: { href: string }) {
             message: 'Put this cartridge into ‘{name}’',
             values,
           })
+  const useHere = i18n._({ id: 'recordActions.useInWorkbench', message: 'Use in workbench' })
+  if (onUse && id)
+    return (
+      <Button variant="filled" leftSection={icon} onClick={() => onUse(kind as UsedKind, id)}>
+        {shown ? into : useHere}
+      </Button>
+    )
+  if (!shown)
+    return (
+      <LinkButton href={href} icon={icon} primary>
+        {useHere}
+      </LinkButton>
+    )
   return (
     <>
       <LinkButton href={`${href}&${intoParam}=open`} icon={icon} primary className="use-into">
@@ -123,6 +132,7 @@ export function RecordActions({
 }) {
   const { i18n } = useLingui()
   const clipboard = useClipboard({ timeout: 2000 })
+  const address = useAddress()
   return (
     <>
       {workbench && <UseInWorkbench href={workbench} />}
@@ -156,7 +166,7 @@ export function RecordActions({
         <ActionIcon
           variant="default"
           aria-label={i18n._({ id: 'recordActions.copyLink', message: 'Copy link' })}
-          onClick={() => clipboard.copy(window.location.href)}
+          onClick={() => clipboard.copy(address.url())}
         >
           <LinkIcon aria-hidden="true" />
         </ActionIcon>

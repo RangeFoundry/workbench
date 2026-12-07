@@ -10,21 +10,68 @@ const charge = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Cha
 const bulletPicker = (page: Page) =>
   loadForm(page).getByRole('combobox', { name: /^Search bullets/ })
 
-test('the bullet card opens its record, and that page puts another bullet into the open load', async ({
+const pane = (page: Page) => page.getByRole('complementary', { name: 'Side pane' })
+
+test('the bullet card opens its record beside the load, where another bullet goes into the open load', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./workbench')
   await openSavedLoad(page)
   await charge(page).fill('2.45')
-  await loadForm(page).getByRole('link', { name: 'Bullet', exact: true }).click()
-  await expect(page).toHaveURL(/\/bullets\/fixture-bullet-168\/?$/)
-  await gotoHydrated(page, '/bullets/fixture-bullet-150')
-  await page.getByRole('link', { name: 'Put this bullet into ‘Club load 308’' }).click()
-  await expect(page).toHaveURL(/\/workbench\/?$/)
+  const opener = loadForm(page).getByRole('link', { name: 'Bullet', exact: true })
+  await opener.click()
+  await expect(pane(page).getByRole('heading', { name: /168 gr HPBT Fixture/ })).toBeVisible()
+  await pane(page).getByRole('link', { name: '← Bullets' }).click()
+  await pane(page).getByRole('searchbox', { name: 'Search' }).fill('150 gr Flat Base Fixture')
+  await pane(page)
+    .getByRole('link', { name: /150 gr Flat Base Fixture/ })
+    .first()
+    .click()
+  // the pane is as narrow as a phone: the page bar holds its actions behind Page actions
+  await pane(page).getByRole('button', { name: 'Page actions' }).click()
+  await pane(page).getByRole('button', { name: 'Put this bullet into ‘Club load 308’' }).click()
   await expect(bulletPicker(page)).toHaveAttribute('placeholder', /150 gr Flat Base Fixture/)
   await expect(charge(page)).toHaveValue('2.45')
-  await expect(page.locator('.file-state-brief')).toHaveText('Draft in this browser')
+  await expect(page).toHaveURL(/\/workbench\/?$/)
+  await page.keyboard.press('Escape')
+  await expect(pane(page)).toHaveCount(0)
+  await expect(opener).toBeFocused()
+})
+
+test('below 95em the pane lies over the load, from 95em beside it', async ({ page }) => {
+  await page.goto('./workbench')
+  await openSavedLoad(page)
+  for (const [width, beside] of [
+    [1280, false],
+    [1920, true],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    await loadForm(page).getByRole('link', { name: 'Bullet', exact: true }).click()
+    await expect(pane(page).getByRole('heading', { level: 1 })).toBeVisible()
+    const mainEnd = await page
+      .locator('main')
+      .evaluate(
+        (el) =>
+          el.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(el).paddingRight),
+      )
+    const paneStart = await pane(page).evaluate((el) => el.getBoundingClientRect().left)
+    expect(mainEnd <= paneStart, `${width} px`).toBe(beside)
+    await page.keyboard.press('Escape')
+  }
+})
+
+test('on a phone the bullet card opens the record page, and Back returns to the load', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./workbench')
+  await openSavedLoad(page)
+  await loadForm(page).getByRole('link', { name: 'Bullet', exact: true }).click()
+  await expect(page).toHaveURL(/\/bullets\/fixture-bullet-168\/?$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/workbench\/?$/)
+  await expect(pane(page)).toHaveCount(0)
 })
 
 test('a record page leads back to its list with the search it had', async ({ page }) => {

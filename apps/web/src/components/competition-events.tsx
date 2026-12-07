@@ -22,6 +22,7 @@ import {
 import type { EventTotals, StageScore } from '@rangefoundry/shot-groups'
 import { Plus, Trash } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { useAddress } from '@/platform/page-host.tsx'
 import {
   deleteRecord,
   putRecords,
@@ -1172,13 +1173,14 @@ function EventsBody({
 /** `?record=<id>` opens that event in the form once the events are read. */
 function useEventLink(data: EventsData | undefined, open: (r: EventRecord) => void) {
   const done = useRef(false)
+  const address = useAddress()
   useEffect(() => {
     if (!data || done.current) return
     done.current = true
-    const id = new URLSearchParams(window.location.search).get('record')
+    const id = new URLSearchParams(address.search()).get('record')
     const r = id ? data.events.find((e) => e.id === id) : undefined
     if (r) open(r)
-  }, [data, open])
+  }, [data, open, address])
 }
 
 /** Saving offers the event's rounds to the firearm's round count, one confirm, never on its own. */

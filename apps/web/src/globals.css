@@ -161,6 +161,11 @@ body {
   font-size: var(--mantine-font-size-xs);
 }
 
+/* the record pages' widths: the window's on a route, a side pane's own when it renders them in place */
+html {
+  container: page / inline-size;
+}
+
 /* app shell: Mantine AppShell with the icon rail (4.5rem, page-shell.tsx) */
 :root {
   /* the page bar in the phone top bar: after the burger and the mark, before Install, Safety and
@@ -653,7 +658,7 @@ td.nowrap {
 }
 
 /* sticky headers stick to the window once the table fits the page */
-@media (width >= 62em) {
+@container page (width >= 62em) {
   .scroll:has(> table > thead[data-sticky]) {
     overflow-x: visible;
   }
@@ -674,48 +679,50 @@ td.nowrap {
 
 /* seven columns do not fit a phone: one labeled card per limit; `table.limits` outranks the
    `.sheet` cell rules further down */
-@media screen and (width < 48em) {
-  table:is(.limits, .session-strings),
-  table:is(.limits, .session-strings) :is(caption, tbody, tr) {
-    display: block;
-  }
+@media screen {
+  @container page (width < 48em) {
+    table:is(.limits, .session-strings),
+    table:is(.limits, .session-strings) :is(caption, tbody, tr) {
+      display: block;
+    }
 
-  /* an empty cell stays in the accessibility tree, so the cells after it keep their headers */
-  table:is(.limits, .session-strings) :is(thead, td:empty) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+    /* an empty cell stays in the accessibility tree, so the cells after it keep their headers */
+    table:is(.limits, .session-strings) :is(thead, td:empty) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
 
-  table:is(.limits, .session-strings) tr {
-    border: 1px solid var(--line);
-    margin-bottom: var(--space-xs);
-  }
+    table:is(.limits, .session-strings) tr {
+      border: 1px solid var(--line);
+      margin-bottom: var(--space-xs);
+    }
 
-  /* the label floats in the left padding, so the value keeps its own column */
-  table:is(.limits, .session-strings) td {
-    display: flow-root;
-    border: 0;
-    padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 10.5em;
-    text-align: left;
-  }
+    /* the label floats in the left padding, so the value keeps its own column */
+    table:is(.limits, .session-strings) td {
+      display: flow-root;
+      border: 0;
+      padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 10.5em;
+      text-align: left;
+    }
 
-  table:is(.limits, .session-strings) td::before {
-    content: attr(data-label);
-    float: left;
-    width: 9.5em;
-    margin-left: -10em;
-    color: var(--muted);
-    white-space: normal;
-  }
-
-  /* the empty alternative keeps the label out of the cell's accessible name: the header names it */
-  @supports (content: "" / "") {
     table:is(.limits, .session-strings) td::before {
-      content: attr(data-label) / "";
+      content: attr(data-label);
+      float: left;
+      width: 9.5em;
+      margin-left: -10em;
+      color: var(--muted);
+      white-space: normal;
+    }
+
+    /* the empty alternative keeps the label out of the cell's accessible name: the header names it */
+    @supports (content: "" / "") {
+      table:is(.limits, .session-strings) td::before {
+        content: attr(data-label) / "";
+      }
     }
   }
 }
@@ -1054,7 +1061,7 @@ td.nowrap {
 }
 
 /* Run in the page bar from 75em; narrower, the form's Run bar and the phone bar hold it */
-@media (width < 75em) {
+@container page (width < 75em) {
   .page-bar .bar-run {
     display: none;
   }
@@ -1108,9 +1115,11 @@ td.nowrap {
 }
 
 /* the workbench's status line wraps: a shared load's name and the file state show in full */
-@media screen and (width < 48em) {
-  .page-frame .page-bar-status {
-    white-space: normal;
+@media screen {
+  @container page (width < 48em) {
+    .page-frame .page-bar-status {
+      white-space: normal;
+    }
   }
 }
 
@@ -1793,18 +1802,20 @@ td.nowrap {
   grid-template-columns: minmax(10.5rem, 1.5fr) repeat(2, minmax(0, 1fr)) 1.75rem;
 }
 
-@media screen and (width < 36em) {
-  .face-event {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) 1.75rem;
-  }
+@media screen {
+  @container page (width < 36em) {
+    .face-event {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) 1.75rem;
+    }
 
-  .face-event > :first-child {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
+    .face-event > :first-child {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
 
-  .face-head.face-event > :first-child {
-    display: none;
+    .face-head.face-event > :first-child {
+      display: none;
+    }
   }
 }
 
@@ -2872,57 +2883,59 @@ td.nowrap {
 /* the workbench bar from 75em: Run beside the loads, then a status block of 10.5rem (line 1 the
    result, line 2 the File menu's state), so a change of either moves nothing; Search, Copy link and
    Print as icons named by their text */
-@media screen and (width >= 75em) {
-  .page-bar:has(.load-strip) {
-    gap: var(--space-xs);
-  }
+@media screen {
+  @container page (width >= 75em) {
+    .page-bar:has(.load-strip) {
+      gap: var(--space-xs);
+    }
 
-  main .page-bar:has(.load-strip) h1 {
-    flex: 0 1 auto;
-    margin-right: var(--space-xs);
-    font-size: var(--mantine-font-size-lg);
-    line-height: 1.1;
-  }
+    main .page-bar:has(.load-strip) h1 {
+      flex: 0 1 auto;
+      margin-right: var(--space-xs);
+      font-size: var(--mantine-font-size-lg);
+      line-height: 1.1;
+    }
 
-  .page-bar .bar-run {
-    width: 5.25rem;
-  }
+    .page-bar .bar-run {
+      width: 5.25rem;
+    }
 
-  /* where the room runs out (a long German title and labels) the status gives it first, down to
-     its first words, then the title wraps; the title is never narrower than its content, so Run
-     does not cover the status */
-  .page-bar:has(.load-strip) .page-bar-title {
-    min-width: min-content;
-  }
+    /* where the room runs out (a long German title and labels) the status gives it first, down to
+       its first words, then the title wraps; the title is never narrower than its content, so Run
+       does not cover the status */
+    .page-bar:has(.load-strip) .page-bar-title {
+      min-width: min-content;
+    }
 
-  .page-bar:has(.load-strip) .page-bar-status {
-    display: flex;
-    flex: 0 1000 10.5rem;
-    flex-direction: column;
-    min-width: 8rem;
-    justify-content: center;
-    margin-right: auto;
-    line-height: 1.0625rem;
-  }
+    .page-bar:has(.load-strip) .page-bar-status {
+      display: flex;
+      flex: 0 1000 10.5rem;
+      flex-direction: column;
+      min-width: 8rem;
+      justify-content: center;
+      margin-right: auto;
+      line-height: 1.0625rem;
+    }
 
-  .page-bar:has(.load-strip) .page-bar-status > * {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+    .page-bar:has(.load-strip) .page-bar-status > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-  .page-bar:has(.load-strip) .page-bar-status .file-status {
-    margin-inline-start: 0;
-    font-size: var(--mantine-font-size-xs);
-  }
+    .page-bar:has(.load-strip) .page-bar-status .file-status {
+      margin-inline-start: 0;
+      font-size: var(--mantine-font-size-xs);
+    }
 
-  .page-bar .bar-result {
-    color: var(--ink);
-    font-weight: 600;
-  }
+    .page-bar .bar-result {
+      color: var(--ink);
+      font-weight: 600;
+    }
 
-  .page-bar .bar-result[data-stale] {
-    color: var(--warn-text);
+    .page-bar .bar-result[data-stale] {
+      color: var(--warn-text);
+    }
   }
 }
 
@@ -3005,14 +3018,16 @@ td.nowrap {
 }
 
 /* beside the open loads up to 100em the workbench's title is for screen readers only, so the bar keeps one line */
-@media screen and (width >= 75em) and (width < 100em) {
-  .page-bar-title:has(.load-strip) h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+@media screen {
+  @container page (width >= 75em) and (width < 100em) {
+    .page-bar-title:has(.load-strip) h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }
 
@@ -3116,7 +3131,7 @@ td.nowrap {
   display: none;
 }
 
-@media (width < 48em) {
+@container page (width < 48em) {
   .file-state-brief {
     display: none;
   }
@@ -3305,7 +3320,7 @@ td.nowrap {
   gap: var(--space-lg);
 }
 
-@media (width >= 62em) {
+@container page (width >= 62em) {
   .library[data-editing] {
     grid-template-columns: 18rem minmax(0, 1fr);
     align-items: start;
@@ -3322,17 +3337,19 @@ td.nowrap {
 /* the firearm table's columns all have a width (72rem): a 1280 px window holds them, below it the
    table scrolls sideways in its box with the row menu held at its edge, above it the filler column
    takes the room left and the name keeps its width */
-@media screen and (width >= 48em) {
-  .library > .directory > .directory-scroll {
-    overflow-x: auto;
-  }
+@media screen {
+  @container page (width >= 48em) {
+    .library > .directory > .directory-scroll {
+      overflow-x: auto;
+    }
 
-  .library .directory-table col.name-cell {
-    width: var(--w);
-  }
+    .library .directory-table col.name-cell {
+      width: var(--w);
+    }
 
-  .library .directory-table col.filler {
-    width: auto;
+    .library .directory-table col.filler {
+      width: auto;
+    }
   }
 }
 
@@ -7007,13 +7024,13 @@ main .record-heading {
   flex-shrink: 0;
 }
 
-@media (width < 75em) {
+@container page (width < 75em) {
   .page-bar .record-badge {
     display: none;
   }
 }
 
-@media (width >= 75em) {
+@container page (width >= 75em) {
   .record-facts {
     display: none;
   }
@@ -7077,39 +7094,41 @@ main .record-sources .sources th.source-page {
 }
 
 /* a phone: one block per source, each value after its column's name, nothing to scroll sideways */
-@media screen and (width < 48em) {
-  .record-sources .sources :is(tbody, tr, th, td) {
-    display: block;
-  }
+@media screen {
+  @container page (width < 48em) {
+    .record-sources .sources :is(tbody, tr, th, td) {
+      display: block;
+    }
 
-  .record-sources .sources thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+    .record-sources .sources thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
-  .record-sources .sources :is(tr + tr, tbody + tbody) {
-    border-top: 1px solid var(--line);
-  }
+    .record-sources .sources :is(tr + tr, tbody + tbody) {
+      border-top: 1px solid var(--line);
+    }
 
-  main .record-sources .sources :is(th, td) {
-    padding-block: 0.125rem;
-    border: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
+    main .record-sources .sources :is(th, td) {
+      padding-block: 0.125rem;
+      border: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
 
-  .record-sources .sources td[data-label]::before {
-    content: attr(data-label) ": ";
-    font-weight: 600;
-  }
+    .record-sources .sources td[data-label]::before {
+      content: attr(data-label) ": ";
+      font-weight: 600;
+    }
 
-  /* a source without this value: no bare label */
-  .record-sources .sources td[data-label]:empty {
-    display: none;
+    /* a source without this value: no bare label */
+    .record-sources .sources td[data-label]:empty {
+      display: none;
+    }
   }
 }
 
@@ -7171,72 +7190,74 @@ main .record-sources .sources th.source-page {
 }
 
 /* from 62em: figure | values in 11 to 9, the side and the sources across under them, each panel ending with its content */
-@media screen and (width >= 62em) {
-  .record-grid {
-    display: grid;
-    align-items: start;
-    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-    grid-template-areas:
-      "figure values"
-      "side side"
-      "sources sources";
-    gap: 0 var(--panel-gap);
-  }
+@media screen {
+  @container page (width >= 62em) {
+    .record-grid {
+      display: grid;
+      align-items: start;
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      grid-template-areas:
+        "figure values"
+        "side side"
+        "sources sources";
+      gap: 0 var(--panel-gap);
+    }
 
-  .record-grid > :is(.record-side, .record-sources) {
-    margin-top: var(--panel-gap);
-  }
+    .record-grid > :is(.record-side, .record-sources) {
+      margin-top: var(--panel-gap);
+    }
 
-  /* the bullet: the data table whole at the right, the cartridges under the figure (after the
-     data on a phone, its document order) */
-  .bullet-record .record-grid {
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas:
-      "figure data"
-      "cartridges data"
-      "sources sources";
-  }
+    /* the bullet: the data table whole at the right, the cartridges under the figure (after the
+       data on a phone, its document order) */
+    .bullet-record .record-grid {
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "figure data"
+        "cartridges data"
+        "sources sources";
+    }
 
-  .bullet-record .record-grid > .record-values {
-    display: contents;
-  }
+    .bullet-record .record-grid > .record-values {
+      display: contents;
+    }
 
-  .bullet-record .record-values > .field-panel {
-    grid-area: data;
-  }
+    .bullet-record .record-values > .field-panel {
+      grid-area: data;
+    }
 
-  .bullet-record .record-values > .bullet-cartridges {
-    grid-area: cartridges;
-    align-self: start;
-  }
+    .bullet-record .record-values > .bullet-cartridges {
+      grid-area: cartridges;
+      align-self: start;
+    }
 
-  /* relative: the rows' visually hidden notes clip with the box, not grow the page */
-  .field-panel > .scroll {
-    position: relative;
-  }
+    /* relative: the rows' visually hidden notes clip with the box, not grow the page */
+    .field-panel > .scroll {
+      position: relative;
+    }
 
-  .record-values {
-    grid-area: values;
-  }
+    .record-values {
+      grid-area: values;
+    }
 
-  .record-side {
-    grid-area: side;
-  }
+    .record-side {
+      grid-area: side;
+    }
 
-  .record-figure {
-    grid-area: figure;
-  }
+    .record-figure {
+      grid-area: figure;
+    }
 
-  .record-sources {
-    grid-area: sources;
-  }
+    .record-sources {
+      grid-area: sources;
+    }
 
-  /* a record without a figure (case, primer): the values across the page */
-  .plain-record .record-grid {
-    grid-template-areas:
-      "values values"
-      "side side"
-      "sources sources";
+    /* a record without a figure (case, primer): the values across the page */
+    .plain-record .record-grid {
+      grid-template-areas:
+        "values values"
+        "side side"
+        "sources sources";
+    }
   }
 }
 
@@ -7495,31 +7516,33 @@ main :is(.symbol-table, .coefficient-table, .record-sources .sources) {
 
 /* phone: a powder or bullet table at full width, a long value wraps, the symbol stays in view
    while a wide table scrolls sideways */
-@media screen and (width < 48em) {
-  :is(.record-chart, .bullet-record) .field-table {
-    width: 100%;
-  }
+@media screen {
+  @container page (width < 48em) {
+    :is(.record-chart, .bullet-record) .field-table {
+      width: 100%;
+    }
 
-  :is(.record-chart, .bullet-record) .field-table td:not(.field-unit-cell, .num) {
-    white-space: normal;
-  }
+    :is(.record-chart, .bullet-record) .field-table td:not(.field-unit-cell, .num) {
+      white-space: normal;
+    }
 
-  /* narrow cell padding, so the unit column fits at 320 px */
-  :is(.record-chart, .bullet-record) .field-table :is(th, td) {
-    padding-inline: var(--space-2xs);
-  }
+    /* narrow cell padding, so the unit column fits at 320 px */
+    :is(.record-chart, .bullet-record) .field-table :is(th, td) {
+      padding-inline: var(--space-2xs);
+    }
 
-  /* a fitted value breaks before its percent (no-break spaces inside) */
-  .symbol-table td.num {
-    white-space: normal;
-  }
+    /* a fitted value breaks before its percent (no-break spaces inside) */
+    .symbol-table td.num {
+      white-space: normal;
+    }
 
-  .symbol-table .field-symbol {
-    width: 2.5rem;
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: var(--page);
+    .symbol-table .field-symbol {
+      width: 2.5rem;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--page);
+    }
   }
 }
 
@@ -7678,21 +7701,23 @@ main .field-table tr.field-group > th {
   }
 }
 
-@media screen and (width >= 48em) {
-  .side-body {
-    grid-template-columns: minmax(0, 26rem) max-content;
-    justify-content: center;
-    align-items: start;
-  }
+@media screen {
+  @container page (width >= 48em) {
+    .side-body {
+      grid-template-columns: minmax(0, 26rem) max-content;
+      justify-content: center;
+      align-items: start;
+    }
 
-  .side-figure {
-    grid-column: 1;
-    grid-row: 1;
-  }
+    .side-figure {
+      grid-column: 1;
+      grid-row: 1;
+    }
 
-  .side-body > .scroll {
-    grid-column: 2;
-    grid-row: 1;
+    .side-body > .scroll {
+      grid-column: 2;
+      grid-row: 1;
+    }
   }
 }
 
@@ -7732,13 +7757,15 @@ main .field-table tr.field-group > th {
 }
 
 /* a wide window: larger type and a wider table */
-@media screen and (width >= 88em) {
-  main .cartridge-values {
-    font-size: var(--mantine-font-size-md);
-  }
+@media screen {
+  @container page (width >= 88em) {
+    main .cartridge-values {
+      font-size: var(--mantine-font-size-md);
+    }
 
-  .side-body {
-    grid-template-columns: minmax(0, 26rem) max-content;
+    .side-body {
+      grid-template-columns: minmax(0, 26rem) max-content;
+    }
   }
 }
 
@@ -7900,9 +7927,11 @@ main .field-table tr.field-group > th {
 }
 
 /* the sides take the whole width, the sources under them */
-@media screen and (width >= 62em) {
-  .cartridge-record .record-grid {
-    display: block;
+@media screen {
+  @container page (width >= 62em) {
+    .cartridge-record .record-grid {
+      display: block;
+    }
   }
 }
 
@@ -7992,13 +8021,15 @@ main .field-table tr.field-group > th {
 }
 
 /* a phone: a value longer than the window (a German method) wraps inside its card */
-@media screen and (width < 48em) {
-  .fact {
-    white-space: normal;
-  }
+@media screen {
+  @container page (width < 48em) {
+    .fact {
+      white-space: normal;
+    }
 
-  .fact dd {
-    overflow-wrap: anywhere;
+    .fact dd {
+      overflow-wrap: anywhere;
+    }
   }
 }
 
@@ -8492,11 +8523,13 @@ main .field-table tr.field-group > th {
   display: none;
 }
 
-@media screen and (width >= 100em) {
-  .side-values .dim-name {
-    display: table-cell;
-    max-width: 12rem;
-    color: var(--muted);
+@media screen {
+  @container page (width >= 100em) {
+    .side-values .dim-name {
+      display: table-cell;
+      max-width: 12rem;
+      color: var(--muted);
+    }
   }
 }
 
@@ -8684,7 +8717,7 @@ main .field-table tr.field-group > th {
   flex: none;
 }
 
-@media (width < 48em) {
+@container page (width < 48em) {
   .message-slot {
     min-height: 4.5rem;
   }
@@ -8823,7 +8856,7 @@ main .field-table tr.field-group > th {
   margin: 0;
 }
 
-@media (width < 36em) {
+@container page (width < 36em) {
   .chrono-import {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -8858,7 +8891,7 @@ main .field-table tr.field-group > th {
 }
 
 /* a phone: the hint takes a line under the label */
-@media (width < 36em) {
+@container page (width < 36em) {
   .session-import .drop-zone {
     flex-wrap: wrap;
   }
@@ -8909,70 +8942,76 @@ main .session-shots th:nth-child(-n + 2) {
 }
 
 /* a phone: one block per string, its name as the block's head */
-@media screen and (width < 48em) {
-  main .session-strings td:first-child {
-    padding-left: var(--space-xs);
-    font-weight: 600;
-  }
+@media screen {
+  @container page (width < 48em) {
+    main .session-strings td:first-child {
+      padding-left: var(--space-xs);
+      font-weight: 600;
+    }
 
-  main .session-strings td:first-child::before {
-    display: none;
-  }
-}
-
-@media screen and (width >= 48em) {
-  .session-result .scroll:has(> .session-strings) {
-    max-height: 12rem;
-  }
-
-  .session-result :is(.session-strings, .session-shots) :is(th, td) {
-    padding-block: var(--space-2xs);
+    main .session-strings td:first-child::before {
+      display: none;
+    }
   }
 }
 
-@media screen and (width >= 62em) {
-  .session-panels {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-areas:
-      "strings shots"
-      "velocity shots";
-    gap: var(--panel-gap);
-  }
+@media screen {
+  @container page (width >= 48em) {
+    .session-result .scroll:has(> .session-strings) {
+      max-height: 12rem;
+    }
 
-  main .session-panels .page-panel {
-    margin-top: 0;
+    .session-result :is(.session-strings, .session-shots) :is(th, td) {
+      padding-block: var(--space-2xs);
+    }
   }
+}
 
-  .session-panels > :first-child {
-    grid-area: strings;
-  }
+@media screen {
+  @container page (width >= 62em) {
+    .session-panels {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas:
+        "strings shots"
+        "velocity shots";
+      gap: var(--panel-gap);
+    }
 
-  .session-velocity {
-    grid-area: velocity;
-  }
+    main .session-panels .page-panel {
+      margin-top: 0;
+    }
 
-  /* the shots end with the left column and scroll inside */
-  .session-shots-panel {
-    grid-area: shots;
-    display: flex;
-    flex-direction: column;
-    height: 0;
-    min-height: 100%;
-  }
+    .session-panels > :first-child {
+      grid-area: strings;
+    }
 
-  .session-shots-of[data-open] {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    min-height: 0;
-  }
+    .session-velocity {
+      grid-area: velocity;
+    }
 
-  .session-shots-of .scroll {
-    position: relative;
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: auto;
+    /* the shots end with the left column and scroll inside */
+    .session-shots-panel {
+      grid-area: shots;
+      display: flex;
+      flex-direction: column;
+      height: 0;
+      min-height: 100%;
+    }
+
+    .session-shots-of[data-open] {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .session-shots-of .scroll {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+    }
   }
 }
 
@@ -9039,16 +9078,20 @@ main .session-shots th:nth-child(-n + 2) {
   min-height: 0;
 }
 
-@media screen and (width >= 62em) {
-  .page-shell[data-frame] .groups-page {
-    flex: 1 1 0;
+@media screen {
+  @container page (width >= 62em) {
+    .page-shell[data-frame] .groups-page {
+      flex: 1 1 0;
+    }
   }
 }
 
 /* below the window frame the page has no height to give: the editor takes most of the window */
-@media screen and (width < 62em) {
-  .groups-page .target-editor:not([data-phone]) .target-body {
-    min-height: min(75svh, 40rem);
+@media screen {
+  @container page (width < 62em) {
+    .groups-page .target-editor:not([data-phone]) .target-body {
+      min-height: min(75svh, 40rem);
+    }
   }
 }
 
@@ -9615,7 +9658,7 @@ main .session-shots th:nth-child(-n + 2) {
   border-bottom: 1px solid var(--line);
 }
 
-@media (width < 48em) {
+@container page (width < 48em) {
   .target-stage:has(> .detect-chips) {
     --detect-chips-height: calc(2 * var(--detect-chip-row) + 3 * var(--space-2xs) + 1px);
   }
@@ -10484,13 +10527,15 @@ main .page-bar h1 {
   display: none;
 }
 
-@media screen and (width < 48em) {
-  .page-title-long {
-    display: none;
-  }
+@media screen {
+  @container page (width < 48em) {
+    .page-title-long {
+      display: none;
+    }
 
-  .page-title-short {
-    display: inline;
+    .page-title-short {
+      display: inline;
+    }
   }
 }
 
@@ -10510,10 +10555,12 @@ main .page-bar h1 {
 }
 
 /* on that line the result keeps the width of its longest text (workbench.tsx briefLength), so the file status never moves */
-@media screen and (width < 75em) {
-  .page-bar-status > .bar-result {
-    display: inline-block;
-    min-width: var(--count-w);
+@media screen {
+  @container page (width < 75em) {
+    .page-bar-status > .bar-result {
+      display: inline-block;
+      min-width: var(--count-w);
+    }
   }
 }
 
@@ -10626,218 +10673,226 @@ main .page-bar h1 {
 /* below 75em the bar is the first row of the page, so a title with the 1.4.12 text spacing or a
    long German compound wraps over as many lines as it needs; "Page actions" shows the actions in
    a panel below it */
-@media screen and (width < 75em) {
-  .page-bar {
-    position: relative;
-    z-index: calc(var(--app-shell-header-z-index, 100) + 1);
-    display: grid;
-    grid-template: "title toggle" auto "status toggle" auto / minmax(0, 1fr) auto;
-    align-content: center;
-    gap: 0 var(--space-xs);
-    height: auto;
-    min-height: 2.25rem;
-    margin: var(--space-2xs) 0 var(--space-xs);
-    border: 0;
-  }
+@media screen {
+  @container page (width < 75em) {
+    .page-bar {
+      position: relative;
+      z-index: calc(var(--app-shell-header-z-index, 100) + 1);
+      display: grid;
+      grid-template: "title toggle" auto "status toggle" auto / minmax(0, 1fr) auto;
+      align-content: center;
+      gap: 0 var(--space-xs);
+      height: auto;
+      min-height: 2.25rem;
+      margin: var(--space-2xs) 0 var(--space-xs);
+      border: 0;
+    }
 
-  /* the home page's title is for screen readers only: its bar holds no row */
-  .page-bar:has(> .page-bar-title > h1.visually-hidden) {
-    min-height: 0;
-    margin: 0;
-  }
+    /* the home page's title is for screen readers only: its bar holds no row */
+    .page-bar:has(> .page-bar-title > h1.visually-hidden) {
+      min-height: 0;
+      margin: 0;
+    }
 
-  .page-bar-title {
-    grid-area: title;
-  }
+    .page-bar-title {
+      grid-area: title;
+    }
 
-  /* the open load's switcher and New load take the title's room; the page title stays for screen readers */
-  .page-bar-title:has(.load-strip) h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+    /* the open load's switcher and New load take the title's room; the page title stays for screen readers */
+    .page-bar-title:has(.load-strip) h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
-  /* with large text the switcher and New load wrap inside the title's cell */
-  .page-bar .load-strip {
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
+    /* with large text the switcher and New load wrap inside the title's cell */
+    .page-bar .load-strip {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
 
-  .page-bar :is(.load-switch-wrap, .load-switch) {
-    max-width: 100%;
-  }
+    .page-bar :is(.load-switch-wrap, .load-switch) {
+      max-width: 100%;
+    }
 
-  main .page-bar h1 {
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-  }
+    main .page-bar h1 {
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
 
-  /* a long German compound breaks at a syllable where the browser knows the language's hyphenation */
-  :lang(de) main .page-bar h1 {
-    hyphens: auto;
-  }
+    /* a long German compound breaks at a syllable where the browser knows the language's hyphenation */
+    :lang(de) main .page-bar h1 {
+      hyphens: auto;
+    }
 
-  .page-bar-status {
-    grid-area: status;
-    font-size: var(--mantine-font-size-xs);
-    line-height: 1.25;
-  }
+    .page-bar-status {
+      grid-area: status;
+      font-size: var(--mantine-font-size-xs);
+      line-height: 1.25;
+    }
 
-  .page-bar-status:empty {
-    display: none;
-  }
+    .page-bar-status:empty {
+      display: none;
+    }
 
-  .page-bar-toggle {
-    display: inline-flex;
-    grid-area: toggle;
-  }
+    .page-bar-toggle {
+      display: inline-flex;
+      grid-area: toggle;
+    }
 
-  /* the top bar's own Safety icon button stands in for it */
-  .page-bar-safety {
-    display: none;
-  }
+    /* the top bar's own Safety icon button stands in for it */
+    .page-bar-safety {
+      display: none;
+    }
 
-  .page-bar-actions {
-    position: absolute;
-    top: calc(100% - 4px);
-    right: 0;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    min-width: 12rem;
-    padding: var(--space-xs);
-    border: 1px solid var(--line);
-    background: var(--mantine-color-body);
-    box-shadow: var(--mantine-shadow-sm);
-  }
+    .page-bar-actions {
+      position: absolute;
+      top: calc(100% - 4px);
+      right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 12rem;
+      padding: var(--space-xs);
+      border: 1px solid var(--line);
+      background: var(--mantine-color-body);
+      box-shadow: var(--mantine-shadow-sm);
+    }
 
-  .page-bar[data-open] .page-bar-actions {
-    display: flex;
-  }
+    .page-bar[data-open] .page-bar-actions {
+      display: flex;
+    }
 
-  .page-bar:not([data-single]) .page-bar-actions .units-preset {
-    display: none;
-  }
+    .page-bar:not([data-single]) .page-bar-actions .units-preset {
+      display: none;
+    }
 
-  .page-bar:not([data-single]) .page-bar-actions .units-full {
-    display: inline;
-  }
+    .page-bar:not([data-single]) .page-bar-actions .units-full {
+      display: inline;
+    }
 
-  .page-bar-actions .save-group > :first-child {
-    flex: 1;
-  }
+    .page-bar-actions .save-group > :first-child {
+      flex: 1;
+    }
 
-  /* one action shows as itself, in the toggle's place */
-  .page-bar[data-single] .page-bar-actions {
-    grid-area: toggle;
-    position: static;
-    display: flex;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
+    /* one action shows as itself, in the toggle's place */
+    .page-bar[data-single] .page-bar-actions {
+      grid-area: toggle;
+      position: static;
+      display: flex;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
   }
 }
 
 /* a designer from 48em to 75em: Open, Save and Units stay in the bar, "Page actions" holds only
    Undo, Redo and New (`fold` of page-bar.tsx); on a phone all of them are rows of the panel */
-@media screen and (width >= 48em) and (width < 75em) {
-  .page-bar[data-fold] {
-    grid-template: "title actions toggle" auto "status actions toggle" auto / minmax(0, 1fr) auto auto;
-  }
+@media screen {
+  @container page (width >= 48em) and (width < 75em) {
+    .page-bar[data-fold] {
+      grid-template: "title actions toggle" auto "status actions toggle" auto / minmax(0, 1fr) auto auto;
+    }
 
-  .page-bar[data-fold] .page-bar-actions {
-    grid-area: actions;
-    position: static;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-  }
+    .page-bar[data-fold] .page-bar-actions {
+      grid-area: actions;
+      position: static;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
 
-  .page-bar[data-fold] .page-bar-fold {
-    position: absolute;
-    top: calc(100% - 4px);
-    right: 0;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2xs);
-    min-width: 12rem;
-    padding: var(--space-xs);
-    border: 1px solid var(--line);
-    background: var(--mantine-color-body);
-    box-shadow: var(--mantine-shadow-sm);
-  }
+    .page-bar[data-fold] .page-bar-fold {
+      position: absolute;
+      top: calc(100% - 4px);
+      right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2xs);
+      min-width: 12rem;
+      padding: var(--space-xs);
+      border: 1px solid var(--line);
+      background: var(--mantine-color-body);
+      box-shadow: var(--mantine-shadow-sm);
+    }
 
-  .page-bar[data-fold][data-open] .page-bar-fold {
-    display: flex;
-  }
+    .page-bar[data-fold][data-open] .page-bar-fold {
+      display: flex;
+    }
 
-  .page-bar[data-fold] .page-bar-actions .save-group > :first-child {
-    flex: none;
+    .page-bar[data-fold] .page-bar-actions .save-group > :first-child {
+      flex: none;
+    }
   }
 }
 
 /* below 22.5em the panel is at most as wide as the bar, so its rows wrap */
-@media screen and (width <= 22.5em) {
-  .page-bar .page-bar-actions {
-    min-width: 0;
-    max-width: 100%;
+@media screen {
+  @container page (width <= 22.5em) {
+    .page-bar .page-bar-actions {
+      min-width: 0;
+      max-width: 100%;
+    }
   }
 }
 
 /* from 75em the bar sits in the top bar between the wordmark's column and the theme switch: its
    title starts where the content starts, and the bar is centered in the 56 px band with 8 px above
    and below */
-@media screen and (width >= 75em) {
-  .page-bar {
-    position: fixed;
-    top: 0.5rem;
-    right: 3.75rem;
-    left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
-    z-index: calc(var(--app-shell-header-z-index, 100) + 1);
-    margin: 0;
-    border: 0;
-  }
+@media screen {
+  @container page (width >= 75em) {
+    .page-bar {
+      position: fixed;
+      top: 0.5rem;
+      right: 3.75rem;
+      left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
+      z-index: calc(var(--app-shell-header-z-index, 100) + 1);
+      margin: 0;
+      border: 0;
+    }
 
-  /* Report an issue takes a 36 px button and a gap left of the theme switch: the bar ends before it */
-  :root:has(.report-issue) .page-bar {
-    right: 6.5rem;
-  }
+    /* Report an issue takes a 36 px button and a gap left of the theme switch: the bar ends before it */
+    :root:has(.report-issue) .page-bar {
+      right: 6.5rem;
+    }
 
-  /* the theme switch is as high as the bar's buttons (36 px) and, with the 1 px rule of the top
-     bar, centered on them; 16 px from the window's edge, the bar ends 8 px before it */
-  .top-end {
-    margin-top: 1px;
-  }
+    /* the theme switch is as high as the bar's buttons (36 px) and, with the 1 px rule of the top
+       bar, centered on them; 16 px from the window's edge, the bar ends 8 px before it */
+    .top-end {
+      margin-top: 1px;
+    }
 
-  /* in the bar's end slot (site-header.tsx), so they follow its actions in the keyboard order: the
-     bar reaches to the top bar's padding and centers them with its own buttons */
-  .page-bar-end {
-    display: contents;
-  }
+    /* in the bar's end slot (site-header.tsx), so they follow its actions in the keyboard order: the
+       bar reaches to the top bar's padding and centers them with its own buttons */
+    .page-bar-end {
+      display: contents;
+    }
 
-  :root .page-bar:has(> .page-bar-end > .top-end) {
-    right: var(--mantine-spacing-md);
-  }
+    :root .page-bar:has(> .page-bar-end > .top-end) {
+      right: var(--mantine-spacing-md);
+    }
 
-  /* no auto margin of its own: the workbench's status pushes the actions right with one */
-  .page-bar-end > .top-end {
-    margin: 0;
-  }
+    /* no auto margin of its own: the workbench's status pushes the actions right with one */
+    .page-bar-end > .top-end {
+      margin: 0;
+    }
 
-  .page-bar {
-    column-gap: var(--space-xs);
+    .page-bar {
+      column-gap: var(--space-xs);
+    }
   }
 }
 
@@ -11013,53 +11068,55 @@ main .page-bar h1 {
 
 /* a phone's status line is 244 px wide at 320 px and 314 px at 390 px: while rows are picked, the
    summary has it and the count steps aside, still read by screen readers; Clear is its icon */
-@media screen and (width < 48em) {
-  .clear-picks .clear-picks-text {
-    display: none;
-  }
+@media screen {
+  @container page (width < 48em) {
+    .clear-picks .clear-picks-text {
+      display: none;
+    }
 
-  /* "2 hidden" is its icon and count, the words still read */
-  .hidden-picks .hidden-picks-count {
-    display: inline;
-  }
+    /* "2 hidden" is its icon and count, the words still read */
+    .hidden-picks .hidden-picks-count {
+      display: inline;
+    }
 
-  /* beside "2 hidden" the count drops "(max 4)", so Clear still fits at 320 px in German */
-  .selection-summary:has(.hidden-picks) .selection-count-short {
-    display: inline;
-  }
+    /* beside "2 hidden" the count drops "(max 4)", so Clear still fits at 320 px in German */
+    .selection-summary:has(.hidden-picks) .selection-count-short {
+      display: inline;
+    }
 
-  .hidden-picks .hidden-picks-text,
-  .selection-summary:has(.hidden-picks) .selection-count-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+    .hidden-picks .hidden-picks-text,
+    .selection-summary:has(.hidden-picks) .selection-count-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
 
-  /* the line has the height of Clear (a 24 px target) also without picks, so a pick moves nothing */
-  .page-bar-status:has(> .selection-summary) {
-    display: flex;
-    align-items: center;
-    min-height: 1.5rem;
-  }
+    /* the line has the height of Clear (a 24 px target) also without picks, so a pick moves nothing */
+    .page-bar-status:has(> .selection-summary) {
+      display: flex;
+      align-items: center;
+      min-height: 1.5rem;
+    }
 
-  .page-bar-status :is(.clear-picks, .hidden-picks) {
-    height: 1.5rem;
-    min-height: 0;
-  }
+    .page-bar-status :is(.clear-picks, .hidden-picks) {
+      height: 1.5rem;
+      min-height: 0;
+    }
 
-  /* after the count (margin from the rule of the status line's parts), which steps aside */
-  .page-bar-status > .bar-count + .selection-summary {
-    margin-inline-start: 0;
-  }
+    /* after the count (margin from the rule of the status line's parts), which steps aside */
+    .page-bar-status > .bar-count + .selection-summary {
+      margin-inline-start: 0;
+    }
 
-  .page-bar-status:has(> .selection-summary[data-picked]) > .bar-count {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    .page-bar-status:has(> .selection-summary[data-picked]) > .bar-count {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 }
 
@@ -11396,36 +11453,38 @@ main .page-bar h1 {
 
 /* a row with a menu held at the box's edge: the sticky cell lies over the link's box, so the
    focused row's cells draw the ring instead, the menu cell its right end beside its rule */
-@media screen and (width >= 48em) {
-  .directory-table
-    tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible)
-    > td:not(.filler) {
-    box-shadow:
-      inset 0 2px 0 var(--link),
-      inset 0 -2px 0 var(--link);
-  }
+@media screen {
+  @container page (width >= 48em) {
+    .directory-table
+      tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible)
+      > td:not(.filler) {
+      box-shadow:
+        inset 0 2px 0 var(--link),
+        inset 0 -2px 0 var(--link);
+    }
 
-  .directory-table
-    tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible)
-    > td:first-child {
-    box-shadow:
-      inset 2px 0 0 var(--link),
-      inset 0 2px 0 var(--link),
-      inset 0 -2px 0 var(--link);
-  }
+    .directory-table
+      tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible)
+      > td:first-child {
+      box-shadow:
+        inset 2px 0 0 var(--link),
+        inset 0 2px 0 var(--link),
+        inset 0 -2px 0 var(--link);
+    }
 
-  .directory-table
-    tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible)
-    > td.sticky-end {
-    box-shadow:
-      inset -2px 0 0 var(--link),
-      inset 0 2px 0 var(--link),
-      inset 0 -2px 0 var(--link),
-      inset 1px 0 0 var(--line);
-  }
+    .directory-table
+      tr[data-row]:has(> td.sticky-end):has(td.name-cell a:focus-visible)
+      > td.sticky-end {
+      box-shadow:
+        inset -2px 0 0 var(--link),
+        inset 0 2px 0 var(--link),
+        inset 0 -2px 0 var(--link),
+        inset 1px 0 0 var(--line);
+    }
 
-  .directory-table tr[data-row]:has(> td.sticky-end) td.name-cell a:focus-visible::after {
-    outline: none;
+    .directory-table tr[data-row]:has(> td.sticky-end) td.name-cell a:focus-visible::after {
+      outline: none;
+    }
   }
 }
 
@@ -11446,25 +11505,27 @@ main .page-bar h1 {
   display: none;
 }
 
-@media screen and (width >= 62em) {
-  .page-shell[data-frame] .directory {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    min-height: 0;
-  }
+@media screen {
+  @container page (width >= 62em) {
+    .page-shell[data-frame] .directory {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      min-height: 0;
+    }
 
-  .page-shell[data-frame] .directory-scroll {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: auto;
-  }
+    .page-shell[data-frame] .directory-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+    }
 
-  /* the burn-rate overlay: the powders without a curve scroll below the chart */
-  .page-shell[data-frame] .no-curve {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: auto;
+    /* the burn-rate overlay: the powders without a curve scroll below the chart */
+    .page-shell[data-frame] .no-curve {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+    }
   }
 }
 
@@ -11547,58 +11608,62 @@ main .page-bar h1 {
 
 /* the firearm library's table scrolls sideways in its own box from 48em: its head sticks in that
    box, at its top */
-@media screen and (width >= 48em) {
-  .library > .directory > .directory-scroll .directory-table thead :is(th, td) {
-    top: 0;
+@media screen {
+  @container page (width >= 48em) {
+    .library > .directory > .directory-scroll .directory-table thead :is(th, td) {
+      top: 0;
+    }
   }
 }
 
-@media screen and (width < 48em) {
-  .directory-table :is(th, td, col):not(.name-cell, .select-cell, .empty-cell) {
-    display: none;
-  }
+@media screen {
+  @container page (width < 48em) {
+    .directory-table :is(th, td, col):not(.name-cell, .select-cell, .empty-cell) {
+      display: none;
+    }
 
-  /* a phone's one column: no header over the no-match note */
-  .directory-table:has(.empty-cell) thead {
-    display: none;
-  }
+    /* a phone's one column: no header over the no-match note */
+    .directory-table:has(.empty-cell) thead {
+      display: none;
+    }
 
-  /* one height for every row, as the windowed rows need: the name on one line, the facts on two
-     at most */
-  .directory-table tr[data-row] {
-    height: 4rem;
-  }
+    /* one height for every row, as the windowed rows need: the name on one line, the facts on two
+       at most */
+    .directory-table tr[data-row] {
+      height: 4rem;
+    }
 
-  .directory-table td.name-cell > * {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+    .directory-table td.name-cell > * {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-  .directory-table .facts {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    color: var(--muted);
-    font-size: var(--mantine-font-size-xs);
-    line-height: 1.25;
-    white-space: normal;
-  }
+    .directory-table .facts {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      color: var(--muted);
+      font-size: var(--mantine-font-size-xs);
+      line-height: 1.25;
+      white-space: normal;
+    }
 
-  /* a Mine row's Delete, at the end of the row: the Source column is hidden here */
-  .directory-table td.name-cell[data-action] {
-    padding-right: 2.5rem;
-  }
+    /* a Mine row's Delete, at the end of the row: the Source column is hidden here */
+    .directory-table td.name-cell[data-action] {
+      padding-right: 2.5rem;
+    }
 
-  .directory-table td.name-cell > .phone-action {
-    position: absolute;
-    top: 50%;
-    right: 0.25rem;
-    z-index: 1;
-    display: block;
-    overflow: visible;
-    transform: translateY(-50%);
+    .directory-table td.name-cell > .phone-action {
+      position: absolute;
+      top: 50%;
+      right: 0.25rem;
+      z-index: 1;
+      display: block;
+      overflow: visible;
+      transform: translateY(-50%);
+    }
   }
 }
 
@@ -11852,43 +11917,47 @@ main .page-panel-head > .page-panel-title {
   margin: 0;
 }
 
-@media screen and (width >= 48em) {
-  :is(.page-panel, .designer .workspace-results, .library-list, .library-editor) {
-    padding: 0 var(--panel-pad) var(--panel-pad);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-  }
+@media screen {
+  @container page (width >= 48em) {
+    :is(.page-panel, .designer .workspace-results, .library-list, .library-editor) {
+      padding: 0 var(--panel-pad) var(--panel-pad);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+    }
 
-  .page-panel.page-panel-flush {
-    padding: 0;
-  }
+    .page-panel.page-panel-flush {
+      padding: 0;
+    }
 
-  main .page-panel table {
-    margin-block: 0;
-  }
+    main .page-panel table {
+      margin-block: 0;
+    }
 
-  .page-panel > .page-panel-head {
-    margin: 0 calc(-1 * var(--panel-pad)) var(--space-2xs);
-    padding: 0 var(--panel-pad);
-    border-bottom: 1px solid var(--line);
-  }
+    .page-panel > .page-panel-head {
+      margin: 0 calc(-1 * var(--panel-pad)) var(--space-2xs);
+      padding: 0 var(--panel-pad);
+      border-bottom: 1px solid var(--line);
+    }
 
-  :is(.designer .workspace-results, .library-list, .library-editor) {
-    padding-top: var(--panel-pad);
-  }
+    :is(.designer .workspace-results, .library-list, .library-editor) {
+      padding-top: var(--panel-pad);
+    }
 
-  .page-panel + .page-panel,
-  .burn-overlay + .no-curve {
-    margin-top: var(--panel-gap);
+    .page-panel + .page-panel,
+    .burn-overlay + .no-curve {
+      margin-top: var(--panel-gap);
+    }
   }
 }
 
-@media screen and (width < 48em) {
-  .page-panel {
-    padding: 0;
-    border: 0;
-    background: none;
+@media screen {
+  @container page (width < 48em) {
+    .page-panel {
+      padding: 0;
+      border: 0;
+      background: none;
+    }
   }
 }
 
@@ -11914,21 +11983,23 @@ main .page-panel-head > .page-panel-title {
 }
 
 /* beside the drawing the table is as wide as its content: the drawing keeps the rest, whole */
-@media screen and (width >= 48em) {
-  main .side-values {
-    width: auto;
-  }
+@media screen {
+  @container page (width >= 48em) {
+    main .side-values {
+      width: auto;
+    }
 
-  main .side-values :is(th, td) {
-    padding-inline: var(--space-2xs);
-  }
+    main .side-values :is(th, td) {
+      padding-inline: var(--space-2xs);
+    }
 
-  main .side-values td.num {
-    min-width: 0;
-  }
+    main .side-values td.num {
+      min-width: 0;
+    }
 
-  main .side-values tbody th {
-    min-width: 2.25rem;
+    main .side-values tbody th {
+      min-width: 2.25rem;
+    }
   }
 }
 
@@ -11992,19 +12063,19 @@ main .page-panel-head > .page-panel-title {
   margin-inline-start: auto;
 }
 
-@media (width < 48em) {
+@container page (width < 48em) {
   .fact-tags {
     display: none;
   }
 }
 
-@media (width >= 48em) {
+@container page (width >= 48em) {
   :is(.bullet-record, .record-chart) .record-facts {
     display: none;
   }
 }
 
-@media (width < 48em) {
+@container page (width < 48em) {
   :is(.bullet-record, .record-chart) .record-facts {
     display: block;
   }
@@ -12071,18 +12142,20 @@ main .symbol-table tbody th {
   font-size: var(--mantine-font-size-xs);
 }
 
-@media screen and (width >= 62em) {
-  .bullet-cartridges {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    max-height: 16rem;
-  }
+@media screen {
+  @container page (width >= 62em) {
+    .bullet-cartridges {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      max-height: 16rem;
+    }
 
-  .bullet-cartridges .scroll {
-    position: relative;
-    min-height: 0;
-    overflow: auto;
+    .bullet-cartridges .scroll {
+      position: relative;
+      min-height: 0;
+      overflow: auto;
+    }
   }
 }
 
@@ -12328,17 +12401,19 @@ main .cartridge-values td.dim-slot-cell {
   }
 }
 
-@media screen and (width < 48em) {
-  /* the search on a row of its own, then Source and Sort, which keep their text and wrap */
-  .directory-filters > .directory-search {
-    flex-basis: 100%;
-    max-width: none;
-  }
+@media screen {
+  @container page (width < 48em) {
+    /* the search on a row of its own, then Source and Sort, which keep their text and wrap */
+    .directory-filters > .directory-search {
+      flex-basis: 100%;
+      max-width: none;
+    }
 
-  .directory-filters > :is(.source-filter, .sort-select) {
-    display: block;
-    flex: 1 1 0;
-    min-width: 7.5rem;
+    .directory-filters > :is(.source-filter, .sort-select) {
+      display: block;
+      flex: 1 1 0;
+      min-width: 7.5rem;
+    }
   }
 }
 
@@ -12539,9 +12614,11 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 }
 
 /* the Run button of the page bar keeps its width for the longer German word */
-@media screen and (width >= 75em) {
-  :lang(de) .page-bar .bar-run {
-    padding-inline-end: var(--space-2xs);
+@media screen {
+  @container page (width >= 75em) {
+    :lang(de) .page-bar .bar-run {
+      padding-inline-end: var(--space-2xs);
+    }
   }
 }
 

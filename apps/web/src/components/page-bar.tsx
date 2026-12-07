@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { usePageHost } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { tipEvents } from '../lib/theme.ts'
 import { titleTemplate } from '../lib/title-template.ts'
@@ -165,9 +166,10 @@ export function PageBar({
 )) {
   const { i18n } = useLingui()
   const title = translated ? i18n._(given) : given
-  // React writes the head's English title back after hydration: keep the tab in the language shown
+  const hosted = usePageHost() !== undefined
+  // React writes the head's English title back after hydration: keep the tab in the language shown; a page in a host leaves the tab to the host
   useEffect(() => {
-    if (!translated) return
+    if (!translated || hosted) return
     const wanted = titleTemplate.replace('%s', title)
     const keep = () => {
       if (document.title !== wanted) document.title = wanted
@@ -176,7 +178,7 @@ export function PageBar({
     const head = new MutationObserver(keep)
     head.observe(document.head, { childList: true, subtree: true, characterData: true })
     return () => head.disconnect()
-  }, [translated, title])
+  }, [translated, title, hosted])
   const [statusLine, setStatusLine] = useState<HTMLDivElement | null>(null)
   const full = useWholeText(statusLine)
   const [open, setOpen] = useState(false)

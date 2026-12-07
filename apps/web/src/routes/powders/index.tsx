@@ -1,17 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PowderList } from '../../components/powder-list.tsx'
-import type { PowderSummary } from '../../lib/api-types.ts'
-import { powderListData } from '../../lib/list-page-data.ts'
-import { readCatalogue } from '../-data.ts'
 import { listHead } from '../-list-route.ts'
+import { powderListPage } from '../-pages.tsx'
 import { searchOf } from '../-search.ts'
 
 export const Route = createFileRoute('/powders/')({
   validateSearch: searchOf(),
-  loader: async () => {
-    const c = await readCatalogue()
-    return powderListData(c.powders().items as PowderSummary[], c.manufacturers().items)
-  },
+  loader: powderListPage,
   head: () =>
     listHead(
       'Powders',

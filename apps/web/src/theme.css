@@ -1305,74 +1305,81 @@
 .page-bar-actions > .mantine-Indicator-root {
   display: inline-flex;
 }
-@media screen and (width < 75em) {
-  /* the title takes the narrow room: a record's badges are in the facts line below the bar */
-  .page-bar-title > .mantine-Badge-root {
-    display: none;
-  }
+@media screen {
+  @container page (width < 75em) {
+    /* the title takes the narrow room: a record's badges are in the facts line below the bar */
+    .page-bar-title > .mantine-Badge-root {
+      display: none;
+    }
 
-  /* the panel's actions are rows with their text: an icon button shows its name, Save takes the
-     row beside its chevron */
-  .page-bar:not([data-single]) .page-bar-actions .mantine-Button-inner {
-    justify-content: flex-start;
-  }
+    /* the panel's actions are rows with their text: an icon button shows its name, Save takes the
+       row beside its chevron */
+    .page-bar:not([data-single]) .page-bar-actions .mantine-Button-inner {
+      justify-content: flex-start;
+    }
 
-  .page-bar:not([data-single]) .page-bar-actions .save-more .mantine-Button-inner {
-    justify-content: center;
-  }
+    .page-bar:not([data-single]) .page-bar-actions .save-more .mantine-Button-inner {
+      justify-content: center;
+    }
 
-  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root {
-    justify-content: flex-start;
-    gap: var(--space-2xs);
-    width: auto;
-    padding-inline: 0.45rem 1.125rem;
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 600;
-    white-space: nowrap;
-  }
+    .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root {
+      justify-content: flex-start;
+      gap: var(--space-2xs);
+      width: auto;
+      padding-inline: 0.45rem 1.125rem;
+      font-size: var(--mantine-font-size-sm);
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
-  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root::after {
-    content: attr(aria-label);
-  }
+    .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root::after {
+      content: attr(aria-label);
+    }
 
-  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-icon {
-    flex: none;
-    width: auto;
-    height: auto;
-  }
+    .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-icon {
+      flex: none;
+      width: auto;
+      height: auto;
+    }
 
-  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-icon > svg {
-    width: 0.8125rem;
-    height: 0.8125rem;
-  }
+    .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-icon > svg {
+      width: 0.8125rem;
+      height: 0.8125rem;
+    }
 
-  /* the Tour button fills its row, so the unseen dot sits on its corner */
-  .page-bar:not([data-single]) .page-bar-actions > .mantine-Indicator-root > .mantine-Button-root {
-    flex: 1;
+    /* the Tour button fills its row, so the unseen dot sits on its corner */
+    .page-bar:not([data-single])
+      .page-bar-actions
+      > .mantine-Indicator-root
+      > .mantine-Button-root {
+      flex: 1;
+    }
   }
 }
-@media screen and (width >= 48em) and (width < 75em) {
-  /* the actions in the bar keep their bar look, not the panel's rows */
-  .page-bar[data-fold] .page-bar-actions .mantine-ActionIcon-root:not(.page-bar-fold *) {
-    justify-content: revert-layer;
-    gap: revert-layer;
-    width: revert-layer;
-    padding-inline: revert-layer;
-    font-size: revert-layer;
-    font-weight: revert-layer;
-    white-space: revert-layer;
-  }
+@media screen {
+  @container page (width >= 48em) and (width < 75em) {
+    /* the actions in the bar keep their bar look, not the panel's rows */
+    .page-bar[data-fold] .page-bar-actions .mantine-ActionIcon-root:not(.page-bar-fold *) {
+      justify-content: revert-layer;
+      gap: revert-layer;
+      width: revert-layer;
+      padding-inline: revert-layer;
+      font-size: revert-layer;
+      font-weight: revert-layer;
+      white-space: revert-layer;
+    }
 
-  .page-bar[data-fold] .page-bar-actions .mantine-ActionIcon-root:not(.page-bar-fold *)::after {
-    content: none;
-  }
+    .page-bar[data-fold] .page-bar-actions .mantine-ActionIcon-root:not(.page-bar-fold *)::after {
+      content: none;
+    }
 
-  .page-bar[data-fold]
-    .page-bar-actions
-    .mantine-ActionIcon-root:not(.page-bar-fold *)
-    :is(.mantine-ActionIcon-icon, .mantine-ActionIcon-icon > svg) {
-    width: revert-layer;
-    height: revert-layer;
+    .page-bar[data-fold]
+      .page-bar-actions
+      .mantine-ActionIcon-root:not(.page-bar-fold *)
+      :is(.mantine-ActionIcon-icon, .mantine-ActionIcon-icon > svg) {
+      width: revert-layer;
+      height: revert-layer;
+    }
   }
 }
 @media screen and (width <= 22.5em) {
@@ -1391,44 +1398,46 @@
 }
 /* the Units button as an icon, named by its whole name, until its preset leaves a record's title
    its room (German, three page actions) */
-@media screen and (width >= 75em) and (width < 108em) {
-  /* beats the bar's left-section padding, so the icon sits in the middle */
-  .page-bar .units-link.mantine-Button-root[data-with-left-section] {
-    width: var(--button-height, 2.25rem);
-    padding: 0;
-  }
+@media screen {
+  @container page (width >= 75em) and (width < 108em) {
+    /* beats the bar's left-section padding, so the icon sits in the middle */
+    .page-bar .units-link.mantine-Button-root[data-with-left-section] {
+      width: var(--button-height, 2.25rem);
+      padding: 0;
+    }
 
-  .page-bar .units-link .mantine-Button-section[data-position="left"] {
-    margin: 0;
-  }
+    .page-bar .units-link .mantine-Button-section[data-position="left"] {
+      margin: 0;
+    }
 
-  .page-bar .units-link .mantine-Button-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+    .page-bar .units-link .mantine-Button-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
-  /* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
-     Safety button and the title fit in one bar */
-  .page-bar .toolbar > .bar-icon.mantine-Button-root {
-    width: var(--button-height, 2.25rem);
-    padding: 0;
-  }
+    /* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
+       Safety button and the title fit in one bar */
+    .page-bar .toolbar > .bar-icon.mantine-Button-root {
+      width: var(--button-height, 2.25rem);
+      padding: 0;
+    }
 
-  .page-bar .toolbar > .bar-icon .mantine-Button-section {
-    margin: 0;
-  }
+    .page-bar .toolbar > .bar-icon .mantine-Button-section {
+      margin: 0;
+    }
 
-  .page-bar .toolbar > .bar-icon .mantine-Button-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    .page-bar .toolbar > .bar-icon .mantine-Button-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }
 .directory-filters > .sort-select .mantine-Input-input[placeholder]:not(:placeholder-shown) {
@@ -1446,13 +1455,15 @@
   color: var(--ink);
   opacity: 1;
 }
-@media screen and (width < 48em) {
-  .clear-picks .mantine-Button-section {
-    margin-inline-end: 0;
-  }
+@media screen {
+  @container page (width < 48em) {
+    .clear-picks .mantine-Button-section {
+      margin-inline-end: 0;
+    }
 
-  .hidden-picks .mantine-Button-section {
-    margin-inline-end: 2px;
+    .hidden-picks .mantine-Button-section {
+      margin-inline-end: 2px;
+    }
   }
 }
 

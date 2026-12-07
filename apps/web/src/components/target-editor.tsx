@@ -74,6 +74,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { z } from 'zod'
+import { type Address, useAddress } from '@/platform/page-host.tsx'
 import {
   deletePhoto,
   deleteRecord,
@@ -277,15 +278,16 @@ const blank = (
 }
 
 /** A new sheet opens on the face and event of `/groups?face=<id>&event=<event id>`; none in the workbench tab (no `heading`) or for a malformed id, and an event name longer than any record's or with control characters is left out. */
-function linkedFace(heading: true | undefined) {
-  const url = new URL(window.location.href)
-  const id = heading ? url.searchParams.get('face') : null
+function linkedFace(heading: true | undefined, address: Address) {
+  const query = new URLSearchParams(address.search())
+  const id = heading ? query.get('face') : null
   if (!id) return
-  const event = url.searchParams.get('event')
+  const event = query.get('event')
   // used once: a reload opens the sheet saved since, not another new one
-  url.searchParams.delete('face')
-  url.searchParams.delete('event')
-  window.history.replaceState(window.history.state, '', url)
+  query.delete('face')
+  query.delete('event')
+  const rest = query.toString()
+  address.replaceSearch(rest ? `?${rest}` : '')
   if (!recordIdRegex.test(id)) return
   // oxlint-disable-next-line no-control-regex -- control characters are what it rejects
   return event && event.length <= 200 && !/[\u0000-\u001f]/.test(event) ? { id, event } : { id }
@@ -3177,6 +3179,7 @@ export function TargetEditor({
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const { system } = useUnits()
+  const address = useAddress()
   /** The distance of a new sheet: 100 of the display unit (100 yd or 100 m), held in m. */
   const newDistance = useRef(0)
   newDistance.current = system.range.toSi(100)
@@ -3561,7 +3564,7 @@ export function TargetEditor({
           last = localStorage.getItem(lastSheet)
         } catch {}
         const r = list.find((x) => x.id === last) ?? list[0]
-        const linked = linkedFace(heading)
+        const linked = linkedFace(heading, address)
         // a well-formed id no face record has opens no face
         return (linked ? isFaceId(linked.id) : Promise.resolve(false)).then((known) => {
           if (!live) return

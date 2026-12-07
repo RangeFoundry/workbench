@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react'
 import { Anchor } from '@mantine/core'
 import type { Provenance } from '@rangefoundry/schema'
 import { type ReactNode, useEffect, useState } from 'react'
-import { basePath } from '@/platform/build-env.ts'
 import Link from '@/platform/link.tsx'
+import { useAddress } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { listHref } from '../lib/list-return.ts'
 import { databaseTabs } from '../lib/sections.ts'
@@ -26,12 +26,13 @@ function BackToList() {
     href: string
     label: (typeof databaseTabs)[number]['label']
   }>()
+  const address = useAddress()
   // read after mounting: the prerendered page knows no search
   useEffect(() => {
-    const route = routeOf(window.location.pathname.slice(basePath.length))
+    const route = routeOf(address.pathname())
     const tab = databaseTabs.find((x) => route.startsWith(`${x.href}/`))
     setList(tab && { href: listHref(tab.href), label: tab.label })
-  }, [])
+  }, [address])
   if (!list) return null
   const { href } = list
   return (

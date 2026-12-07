@@ -42,6 +42,7 @@ import { shortcutAriaKeys, shortcutLabel, shortcuts } from '../lib/shortcuts.ts'
 import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { formatQuantity, mmLength, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/workbench.json' with { type: 'json' }
+import type { UsedKind } from '../platform/page-host.tsx'
 import { BarrelTable } from './barrel-length.tsx'
 import type { ChargeTargetDialog } from './charge-target-dialog.tsx'
 import { FileMenu } from './file-menu.tsx'
@@ -57,6 +58,7 @@ import { useReportOptions } from './report-host.ts'
 import { SavedLoads, useExportReminder } from './saved-loads.tsx'
 import type { ScanLabelDialog } from './scan-label-dialog.tsx'
 import { useShortcuts } from './shortcuts.tsx'
+import { useSidePane } from './side-pane.tsx'
 import { useTour } from './tour-button.tsx'
 import { untypedLines, untypedTitle } from './untyped-values.tsx'
 import { useBarrelStudy } from './use-barrel-study.ts'
@@ -1439,6 +1441,13 @@ export function Workbench() {
   // Ctrl+Enter is caught by the frame below, Ctrl+P prints the report once the barrel length study has computed
   useShortcuts({ run: null, print: ok ? printReport : null })
   const phone = useMediaQuery('(width < 48em)')
+  const { putLinked } = load
+  const putRecord = useCallback(
+    (kind: UsedKind, id: string) => void putLinked({ [kind]: id }),
+    [putLinked],
+  )
+  // on a phone a link opens its page, so Back returns
+  const side = useSidePane(putRecord, phone === false)
   /** What opened Saved loads, which gets the focus back: a selector, none for the menu's item. */
   const listOpener = useRef<string | undefined>(undefined)
   const openList = useCallback(() => setListOpen(true), [])
@@ -1472,7 +1481,12 @@ export function Workbench() {
       <ChargeTargetOpen value={openTarget}>
         <ResultContext value={result}>
           <InputEcho value={echo}>
-            <div className="page-frame" role="presentation" onKeyDown={frameKeyDown(inputs, run)}>
+            <div
+              className="page-frame"
+              role="presentation"
+              onKeyDown={frameKeyDown(inputs, run)}
+              onClickCapture={side.onClickCapture}
+            >
               <PageBar
                 title={/*i18n*/ { id: 'page.workbench', message: 'Load workbench' }}
                 translated
@@ -1673,6 +1687,7 @@ export function Workbench() {
                 bulletsLabel={bulletsLabelOf(bulletFit, system, cartridge?.name, t)}
               />
             </div>
+            {side.pane}
           </InputEcho>
         </ResultContext>
       </ChargeTargetOpen>
