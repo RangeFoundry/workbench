@@ -9450,9 +9450,9 @@ msgstr "Das Lochmodell wurde nicht geladen; stattdessen lief die klassische Erke
 msgid "holeDetection.holeMustLeast4"
 msgstr "Das Schussloch muss mindestens 4 px breit sein"
 
-# en: "The label includes the model's pressure error: in a held-out check of {rows} peak pressures printed in load tables, from {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and single ones up to {largest} % above it. On another cartridge it can be more."
+# en: "The label includes the model's pressure error: in a check against {rows} peak pressures printed in load tables, for {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and some up to {largest} % above it. In your rifle, with your powder lot, at another temperature or on another cartridge it can be more."
 msgid "powderTune.modelError"
-msgstr "Die Einstufung enthält den Druckfehler des Modells: In einer Prüfung an {rows} in Ladetabellen gedruckten Spitzendrücken von {cartridges} zurückgehaltenen Patronen lag etwa jeder zehnte mehr als {percent} % neben dem Modellwert, einzelne bis zu {largest} % darüber. Bei einer anderen Patrone kann es mehr sein."
+msgstr "Die Einstufung enthält den Druckfehler des Modells: Bei einer Prüfung an {rows} in Ladetabellen gedruckten Spitzendrücken von {cartridges} Patronen lag etwa jeder zehnte mehr als {percent} % neben dem Modellwert, manche bis zu {largest} % darüber. In der eigenen Waffe, mit dem eigenen Pulverlos, bei einer anderen Temperatur oder bei einer anderen Patrone kann es mehr sein."
 
 # en: "The largest range and the step must be above 0."
 msgid "trajectoryInput.stepsAboveZero"

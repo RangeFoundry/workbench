@@ -504,9 +504,9 @@ export type PowderConfidenceReason =
 
 /** Thresholds of the label and of the reasons. */
 export interface PowderConfidenceRules {
-  /** Largest relative half-width of a `tight` range. */
+  /** Largest `tight` value of the larger of the range's relative half-width and the model error. */
   readonly tight: number
-  /** Largest relative half-width of a `moderate` range. */
+  /** Largest `moderate` value of the larger of the range's relative half-width and the model error. */
   readonly moderate: number
   /** `narrow-ladder` below this ratio of the largest to the smallest ladder charge. */
   readonly narrowRatio: number
@@ -546,7 +546,7 @@ export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
 
 /** Label and reasons of a powder fit. */
 export interface PowderConfidence {
-  /** Width class of the range: `tight`, `moderate` or `loose`. */
+  /** Class of the larger of the range's relative half-width and the model error: `tight`, `moderate` or `loose`. */
   label: PowderFitLabel
   /** Every reason that applies, in a fixed order; they do not change the label. */
   reasons: PowderConfidenceReason[]

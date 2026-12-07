@@ -15,5 +15,5 @@ powder no-powder              0/1        -        -        -        -        -
 not used: unknownCartridge 1, unknownBullet 1, unknownPowder 1, noPowderModel 1, noCaseCapacity 1, noBarrelLength 1, modelRefused 1
 pressure by basis, median / P90: unstated 15.0 / 19.0 % (2 rows)
 charge elasticity, median over groups: velocity no group; pressure no group
-pressure around the model: 9 in 10 rows within +/- 15.9 %; 90 % bound of printed over model per cartridge none (2 rows, 1 cartridge)
+pressure around the model: 9 in 10 rows within +/- 15.9 %; 90 % bound of printed above model per cartridge none (2 rows, 1 cartridge)
 --- stderr

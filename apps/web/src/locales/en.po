@@ -7091,7 +7091,7 @@ msgid "holeDetection.holeMustLeast4"
 msgstr "The hole must be at least 4 px across"
 
 msgid "powderTune.modelError"
-msgstr "The label includes the model's pressure error: in a held-out check of {rows} peak pressures printed in load tables, from {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and single ones up to {largest} % above it. On another cartridge it can be more."
+msgstr "The label includes the model's pressure error: in a check against {rows} peak pressures printed in load tables, for {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and some up to {largest} % above it. In your rifle, with your powder lot, at another temperature or on another cartridge it can be more."
 
 msgid "trajectoryInput.stepsAboveZero"
 msgstr "The largest range and the step must be above 0."

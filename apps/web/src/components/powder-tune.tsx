@@ -444,31 +444,16 @@ function FitResult({
     <>
       <div role="status" className="powder-fit-state">
         {range && (
-          <>
-            <p className="fit-label">
-              {i18n._({
-                id: 'powderTune.pressureRange',
-                message: 'Pressure range: {label}, plus and minus {percent} % from the inputs',
-                values: {
-                  label: i18n._(labels[range.confidence.label]),
-                  percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
-                },
-              })}
-            </p>
-            <p>
-              {i18n._({
-                id: 'powderTune.modelError',
-                message:
-                  "The label includes the model's pressure error: in a held-out check of {rows} peak pressures printed in load tables, from {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and single ones up to {largest} % above it. On another cartridge it can be more.",
-                values: {
-                  rows: formatNumber(range.confidence.modelError.rows, 0),
-                  cartridges: formatNumber(range.confidence.modelError.cartridges, 0),
-                  percent: formatNumber(range.confidence.modelError.halfWidth * 100, 0),
-                  largest: formatNumber(range.confidence.modelError.largestAbove * 100, 0),
-                },
-              })}
-            </p>
-          </>
+          <p className="fit-label">
+            {i18n._({
+              id: 'powderTune.pressureRange',
+              message: 'Pressure range: {label}, plus and minus {percent} % from the inputs',
+              values: {
+                label: i18n._(labels[range.confidence.label]),
+                percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
+              },
+            })}
+          </p>
         )}
         {state.running && (
           <p>
@@ -488,6 +473,21 @@ function FitResult({
           </Message>
         )}
       </div>
+      {range && (
+        <p>
+          {i18n._({
+            id: 'powderTune.modelError',
+            message:
+              "The label includes the model's pressure error: in a check against {rows} peak pressures printed in load tables, for {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and some up to {largest} % above it. In your rifle, with your powder lot, at another temperature or on another cartridge it can be more.",
+            values: {
+              rows: formatNumber(range.confidence.modelError.rows, 0),
+              cartridges: formatNumber(range.confidence.modelError.cartridges, 0),
+              percent: formatNumber(range.confidence.modelError.halfWidth * 100, 0),
+              largest: formatNumber(range.confidence.modelError.largestAbove * 100, 0),
+            },
+          })}
+        </p>
+      )}
       {range && range.confidence.reasons.length > 0 && (
         <section className="fit-reasons" aria-labelledby="fit-because">
           <h2 id="fit-because">{i18n._({ id: 'powderTune.because', message: 'Because' })}</h2>

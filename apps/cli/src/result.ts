@@ -102,7 +102,7 @@ const metrics = z.object({
       upper: fraction
         .nullable()
         .describe(
-          'One-sided 90 % bound of printed over model peak pressure, minus 1, by split conformal over cartridges: each cartridge scores its largest row, and the bound is the ceil((n + 1) 0.9)-th smallest of the n scores; null with fewer than 9 cartridges.',
+          'One-sided 90 % bound of printed over model peak pressure, minus 1, by split conformal over cartridges: each cartridge scores its largest row, and the bound is the ceil((n + 1) 0.9)-th smallest of the n scores; null with fewer than 9 cartridges. A 90 % guarantee only for scores the model was not fitted to: the validation split of a --params fit-on-training run, not the training split or --folds.',
         ),
       rows: count.describe('Used rows that print a pressure in bar and have a model peak above 0.'),
       cartridges: count.describe('Cartridges of those rows.'),

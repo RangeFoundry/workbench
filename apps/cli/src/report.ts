@@ -100,7 +100,7 @@ function bandLines(b: Metrics['pressureBand']) {
   if (!b) return []
   const upper = b.upper === null ? 'none' : `${b.upper > 0 ? '+' : ''}${pct(b.upper)} %`
   return [
-    `pressure around the model: 9 in 10 rows within +/- ${pct(b.halfWidth)} %; 90 % bound of printed over model per cartridge ${upper} (${b.rows} rows, ${b.cartridges} ${b.cartridges === 1 ? 'cartridge' : 'cartridges'})`,
+    `pressure around the model: 9 in 10 rows within +/- ${pct(b.halfWidth)} %; 90 % bound of printed above model per cartridge ${upper} (${b.rows} ${b.rows === 1 ? 'row' : 'rows'}, ${b.cartridges} ${b.cartridges === 1 ? 'cartridge' : 'cartridges'})`,
   ]
 }
 

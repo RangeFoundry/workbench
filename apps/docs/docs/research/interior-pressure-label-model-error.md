@@ -48,6 +48,9 @@ Second checks with the floor of 65 %:
 | Rows                                               | Cartridges | Pressure rows | Within plus and minus 65 % | Largest $r$ |
 | -------------------------------------------------- | ---------- | ------------- | -------------------------- | ----------- |
 | Training split, same run (in the fit for velocity) | 13         | 4,937         | 94.3 %                     | +184.6 %    |
+| Training and validation, `verify --folds`          | 18         | 5,756         | 92.2 %                     | +189.1 %    |
+
+The folds run (model version `85a36960bb20f5ec73cad6f6a16fc5232c6d0b975968c1fa7f66d6d933780652`, 5 folds by cartridge) scores each row by a fit without its fold: `pressureBand.halfWidth` 59.9 %, below the floor of 65 %; per cartridge the rows within plus and minus 65 % range from 69.0 % to 100 %. Its `upper` of +189.1 % is the largest of the 18 scores and is cross-conformal, so it is no bound with the guarantee above.
 
 The label of a range before and after: before, a range of half width up to 10 % read `tight`, up to 25 % `moderate`; after, every range reads `loose`, since the floor of 65 % lies above 25 %. No label reads narrower than before.
 
