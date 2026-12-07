@@ -434,6 +434,15 @@ const extrapolation = z
 const leaveOneSourceOut = z
   .object({
     sources: count.describe('Distinct stated validation sources held out, one at a time.'),
+    omitted: z
+      .object({
+        sources: count.describe('Distinct stated validation sources that could not be scored.'),
+        rows: count.describe('Validation rows in those omitted sources.'),
+      })
+      .optional()
+      .describe(
+        'Present when at least one stated validation source could not be scored (no training rows from another stated source, or the fit refused the reduced training subset); marks the pooled result incomplete without naming any source.',
+      ),
     interval: interval.describe(
       'Interval basis of the source folds; `trainingRows` is the sum of training rows from other stated sources over the folds.',
     ),

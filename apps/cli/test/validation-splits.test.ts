@@ -287,6 +287,35 @@ describe('validation-only split isolation', () => {
   })
 })
 
+describe('incomplete leave-one-source-out folds', () => {
+  it('reports omitted source folds and their validation row count without naming sources', async () => {
+    // training has only sourceA, so sourceB in validation is scored against sourceA while sourceA in validation cannot be held out
+    const partialPath = writeRows(
+      rowsCsv([
+        { cartridge: '30-br', charge: 2.0, barrel: 600, velocity: 0.01, table: 'sourceA' },
+        { cartridge: '30-br', charge: 2.2, barrel: 600, velocity: -0.02, table: 'sourceA' },
+        { cartridge: '308-match', charge: 2.0, barrel: 600, velocity: 0.01, table: 'sourceA' },
+        { cartridge: '308-match', charge: 2.2, barrel: 600, velocity: 0.02, table: 'sourceB' },
+      ]),
+    )
+    const r = await verify({
+      rows: partialPath,
+      records: recordRoots,
+      split: 'validation',
+      final: false,
+    })
+    expect(validateSchema(r), JSON.stringify(validateSchema.errors)).toBe(true)
+    expect(r.leaveOneSourceOut).toMatchObject({
+      sources: 1,
+      omitted: { sources: 1, rows: 1 },
+      overall: { rows: { inSplit: 1, used: 1 } },
+    })
+    const table = verifyTable(r)
+    expect(table).toContain('leave-one-source-out (1 source, 1 omitted: 1 row)')
+    expect(JSON.stringify(r)).not.toMatch(/source[AB]/)
+  })
+})
+
 describe('validation-only splits with --params fit-on-training', { timeout: 60_000 }, () => {
   it('refits without the held-out source and without the held-out tails', async () => {
     const r = await verify({

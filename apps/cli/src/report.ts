@@ -144,25 +144,30 @@ function extrapolationRows(extrapolation: NonNullable<VerifyResult['extrapolatio
   return { body, pits }
 }
 
+/** Table row and PIT line for `leaveOneSourceOut`. */
+function sourceOutRows(loso: NonNullable<VerifyResult['leaveOneSourceOut']> | null) {
+  if (!loso) return { body: [emptyRow('leave-one-source-out (no data)')], pits: [] }
+  const omitted = loso.omitted
+    ? `, ${loso.omitted.sources} omitted: ${loso.omitted.rows} ${loso.omitted.rows === 1 ? 'row' : 'rows'}`
+    : ''
+  const label = `leave-one-source-out (${loso.sources} ${loso.sources === 1 ? 'source' : 'sources'}${omitted})`
+  return {
+    body: [rowsOf(label, loso.overall)],
+    pits: loso.overall.interval?.pit
+      ? [`  leave-one-source-out PIT (deciles %): ${loso.overall.interval.pit.map(pct).join(' ')}`]
+      : [],
+  }
+}
+
 /** The validation-only leave-one-source-out and blocked extrapolation splits table, none on other splits. */
 function validationSplitLines(r: VerifyResult) {
   if (r.leaveOneSourceOut === undefined && r.extrapolation === undefined) return []
   const body: string[][] = []
   const pits: string[] = []
   if (r.leaveOneSourceOut !== undefined) {
-    const loso = r.leaveOneSourceOut
-    if (loso) {
-      body.push(
-        rowsOf(
-          `leave-one-source-out (${loso.sources} ${loso.sources === 1 ? 'source' : 'sources'})`,
-          loso.overall,
-        ),
-      )
-      if (loso.overall.interval?.pit)
-        pits.push(
-          `  leave-one-source-out PIT (deciles %): ${loso.overall.interval.pit.map(pct).join(' ')}`,
-        )
-    } else body.push(emptyRow('leave-one-source-out (no data)'))
+    const loso = sourceOutRows(r.leaveOneSourceOut)
+    body.push(...loso.body)
+    pits.push(...loso.pits)
   }
   if (r.extrapolation) {
     const extra = extrapolationRows(r.extrapolation)

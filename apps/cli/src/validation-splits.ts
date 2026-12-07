@@ -74,11 +74,17 @@ export function leaveOneSourceOut(
   ].toSorted(compareKeys)
   const attributedTraining = training.filter((o) => o.row.table !== undefined)
   const folds: SubsetResult[] = []
+  let omittedSources = 0
+  let omittedRows = 0
   for (const source of sources) {
     const kept = attributedTraining.filter((o) => o.row.table !== source)
     const held = validation.filter((o) => o.row.table === source)
     const res = score(kept, held)
     if (res) folds.push(res)
+    else {
+      omittedSources += 1
+      omittedRows += held.length
+    }
   }
   if (folds.length === 0) return null
   const widths = new Map<Outcome, number | null>()
@@ -90,6 +96,7 @@ export function leaveOneSourceOut(
   const trainingCount = folds.reduce((n, f) => n + f.interval.trainingRows, 0)
   return {
     sources: folds.length,
+    ...(omittedSources > 0 && { omitted: { sources: omittedSources, rows: omittedRows } }),
     interval: { basis: 'training', trainingRows: trainingCount },
     overall: metricsOf(scored, (o) => widths.get(o) ?? null),
   }
@@ -153,7 +160,7 @@ export function extrapolationSplits(
   }
 }
 
-/** Scorer that reuses precomputed outcomes (for `--params records` and `--fit`), calibrating the interval on `kept` training outcomes only. */
+/** Scorer that reuses precomputed outcomes (for `--params records`), calibrating the interval on `kept` training outcomes only. */
 export const cachedScorer: SubsetScorer = (kept, held) => {
   if (kept.filter(isUsed).length === 0 || held.length === 0) return null
   return { interval: { basis: 'training', ...halfWidthOf(kept) }, scored: [...held] }

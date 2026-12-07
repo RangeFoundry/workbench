@@ -1993,6 +1993,26 @@
                   "maximum": 9007199254740991,
                   "description": "Distinct stated validation sources held out, one at a time."
                 },
+                "omitted": {
+                  "description": "Present when at least one stated validation source could not be scored (no training rows from another stated source, or the fit refused the reduced training subset); marks the pooled result incomplete without naming any source.",
+                  "type": "object",
+                  "properties": {
+                    "sources": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Distinct stated validation sources that could not be scored."
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Validation rows in those omitted sources."
+                    }
+                  },
+                  "required": ["sources", "rows"],
+                  "additionalProperties": false
+                },
                 "interval": {
                   "type": "object",
                   "properties": {
