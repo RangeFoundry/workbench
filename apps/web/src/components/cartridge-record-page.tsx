@@ -13,6 +13,7 @@ import {
   variantMatrix,
 } from '../lib/cartridge-record.ts'
 import { drawable } from '../lib/cartridge-sheet.ts'
+import { recordConfidence } from '../lib/confidence.ts'
 import { parseCountries } from '../lib/countries.ts'
 import { workbenchHref } from '../lib/query.ts'
 import { methodWording } from '../lib/record-values.ts'
@@ -124,6 +125,7 @@ export function Cartridge({ c }: { c: CartridgeDetail }) {
             }}
             countries={c.country ? parseCountries(c.country) : undefined}
             method={c.pressureMethod && methodWording(c.pressureMethod)}
+            confidence={gap ? undefined : recordConfidence(c, 'values')}
           />
         }
         strip={

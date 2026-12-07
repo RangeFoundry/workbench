@@ -21,7 +21,7 @@ test('the Safety notice must be accepted on the first visit and stays accepted',
 })
 
 test('an acceptance of the earlier Safety text asks again', async ({ page }) => {
-  await page.addInitScript((store) => localStorage.setItem(store, '4'), 'safety-ack')
+  await page.addInitScript((store) => localStorage.setItem(store, '5'), 'safety-ack')
   await page.goto('./')
   const dialog = page.getByRole('dialog', { name: 'Safety notice' })
   await expect(dialog).toBeVisible()

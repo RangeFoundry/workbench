@@ -2,9 +2,11 @@ import { useLingui } from '@lingui/react'
 import { type CSSProperties, memo, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
+import type { Confidence } from '../lib/confidence.ts'
 import type { FieldSpec, FieldValue } from '../lib/field-spec.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/designer-field.json' with { type: 'json' }
+import { ConfidenceMark } from './field-table.tsx'
 import { type FieldFlag, NumberField } from './number-field.tsx'
 
 loadEnglish(englishMessages)
@@ -38,6 +40,7 @@ export const DesignerField = memo(function DesignerField({
   unit = 'switch',
   symbol,
   revert,
+  confidence,
   dispatch,
 }: {
   spec: FieldSpec
@@ -56,6 +59,8 @@ export const DesignerField = memo(function DesignerField({
   symbol?: string | undefined
   /** Given while the design started from a record, so a changed value's flag reverts it; the designer's dispatch, stable for the memo. */
   revert?: ((a: RevertAction) => void) | undefined
+  /** The value's confidence class, shown beside the field; a stable object, as the memo compares it by identity. */
+  confidence?: Confidence | undefined
   dispatch: (a: FieldAction) => void
 }) {
   const { t } = useTranslation()
@@ -110,6 +115,7 @@ export const DesignerField = memo(function DesignerField({
         }}
         onBlur={() => setTyping(false)}
       />
+      <ConfidenceMark confidence={confidence} />
     </div>
   )
 })

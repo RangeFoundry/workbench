@@ -1240,6 +1240,9 @@ msgstr "Bullet from a photograph"
 msgid "chargeTarget.bulletLeadTime"
 msgstr "Bullet lead time"
 
+msgid "confidence.input.bulletLength"
+msgstr "bullet length"
+
 msgid "trajectoryInput.length"
 msgstr "Bullet length (optional)"
 
@@ -1537,6 +1540,9 @@ msgstr "Cartridges, {filters}"
 msgid "cartridgeRecord.case"
 msgstr "Case"
 
+msgid "confidence.input.capacity"
+msgstr "case capacity"
+
 msgid "units.quantity.capacity"
 msgstr "Case capacity"
 
@@ -1586,7 +1592,7 @@ msgid "values.cast"
 msgstr "cast"
 
 msgid "safety.item.data"
-msgstr "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. Check the values that drive pressure against the maker's current publication."
+msgstr "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. Check the values that drive pressure against the maker's current publication. The record pages show the confidence class and source of the values."
 
 msgid "disciplines.column.category"
 msgstr "Category"
@@ -1963,6 +1969,9 @@ msgstr "Computed by a model"
 msgid "bulletDesigner.computedDesign"
 msgstr "Computed from the design: {values}."
 
+msgid "confidence.computed"
+msgstr "Computed from the values it rests on."
+
 msgid "bullet.sectionalDensityMethod"
 msgstr "Computed: mass over diameter squared."
 
@@ -1977,6 +1986,15 @@ msgstr "Computing {done, decimal} of {total, decimal} powders"
 
 msgid "powderCompare.computingPowdersShort"
 msgstr "Computing powders."
+
+msgid "confidence.line.high"
+msgstr "Confidence: high"
+
+msgid "confidence.line.low"
+msgstr "Confidence: low"
+
+msgid "confidence.line.medium"
+msgstr "Confidence: medium"
 
 msgid "firearms.column.configuration"
 msgstr "Configuration"
@@ -2689,6 +2707,12 @@ msgstr "ES {value}"
 msgid "sessionSummary.esN"
 msgstr "ES, n = {n}"
 
+msgid "confidence.photo"
+msgstr "Estimated from a photo."
+
+msgid "confidence.estimated"
+msgstr "Estimated from the outline: no case capacity measured or recorded."
+
 msgid "photoQuality.rule.evenLight"
 msgstr "Even light, no reflection"
 
@@ -2974,6 +2998,9 @@ msgstr "Fitted powder"
 
 msgid "powderDesigner.fittedData"
 msgstr "Fitted to data"
+
+msgid "confidence.fitted"
+msgstr "Fitted to your strings."
 
 msgid "powderTune.fittedValues"
 msgstr "Fitted values"
@@ -3319,6 +3346,9 @@ msgstr "Hide panels"
 
 msgid "targetEditor.high"
 msgstr "high"
+
+msgid "confidence.high"
+msgstr "High"
 
 msgid "targetEditor.highLeft"
 msgstr "high left"
@@ -3950,6 +3980,9 @@ msgstr "Lot burn rate change"
 msgid "targetEditor.low"
 msgstr "low"
 
+msgid "confidence.low"
+msgstr "Low"
+
 msgid "targetEditor.lowLeft"
 msgstr "low left"
 
@@ -4154,6 +4187,9 @@ msgstr "measured"
 msgid "powderDesigner.measured"
 msgstr "Measured"
 
+msgid "confidence.measured"
+msgstr "Measured by you: water capacity."
+
 msgid "firearmFields.baseToOgiveAtLandsHelp"
 msgstr "Measured cartridge length to the ogive with the bullet touching the lands."
 
@@ -4183,6 +4219,9 @@ msgstr "measuring position"
 
 msgid "cartridgeRecord.factName.m"
 msgstr "Measuring position"
+
+msgid "confidence.medium"
+msgstr "Medium"
 
 msgid "federationRecord.memberOf"
 msgstr "Member of"
@@ -4690,6 +4729,9 @@ msgstr "No saved load uses this powder."
 
 msgid "bulletPhoto.noScale"
 msgstr "No scale yet."
+
+msgid "confidence.unknown"
+msgstr "No source to derive a class from."
 
 msgid "targetDesigner.noFaceFound"
 msgstr "No target face found"
@@ -5335,6 +5377,9 @@ msgstr "polymer-tip"
 
 msgid "disciplines.row.positions"
 msgstr "Positions"
+
+msgid "confidence.input.powder"
+msgstr "powder"
 
 msgid "powderCompare.powder"
 msgstr "Powder"
@@ -6245,6 +6290,9 @@ msgstr "Search the list"
 msgid "cartridgeDesigner.seatBullet"
 msgstr "Seat a bullet"
 
+msgid "confidence.input.seating"
+msgstr "seating"
+
 msgid "interiorInput.sebert"
 msgstr "Sébert factor"
 
@@ -6647,6 +6695,9 @@ msgstr "Stage points"
 msgid "events.stages"
 msgstr "Stages"
 
+msgid "recordSources.origin.standard"
+msgstr "standard"
+
 msgid "caseGroup.capacitySpreadHelp"
 msgstr "Standard deviation of the water capacity over the cases measured."
 
@@ -7035,6 +7086,9 @@ msgstr "The catalogue has no primers yet."
 
 msgid "chargeTarget.notFound"
 msgstr "The charge could not be found."
+
+msgid "confidence.outsideFit"
+msgstr "The charge is outside the charges the powder was fitted on."
 
 msgid "powderTune.refusedIllConditioned"
 msgstr "The charges are too close to separate the chosen values. Add a string at a charge well apart, or a measured pressure."
@@ -7702,6 +7756,9 @@ msgstr "Value"
 msgid "targetEditor.value"
 msgstr "Value"
 
+msgid "cartridgeRecord.valuesConfidence"
+msgstr "Values"
+
 msgid "settingsSections.unitsNote"
 msgstr "Values are stored in SI units; a change only converts the display."
 
@@ -7920,6 +7977,9 @@ msgstr "Your data"
 
 msgid "log.ownRecord"
 msgstr "Your own record; a club or authority decides whether to accept it."
+
+msgid "confidence.typed"
+msgstr "Your own value: no source or method stated."
 
 msgid "pageError.kept"
 msgstr "Your saved records stay in this browser. Reload the page; if the error comes back, report an issue with the message below."

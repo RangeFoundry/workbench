@@ -23,6 +23,7 @@ import {
   designerSpecs,
   evaluate,
   type FieldState,
+  fieldConfidence,
   fieldInUse,
   fileData,
   fromRecord,
@@ -480,6 +481,7 @@ export function BulletDesigner() {
               implausible={implausible(s, value.si)}
               symbol={bulletSymbols.find((b) => b.path === s.key)?.symbol}
               revert={revertTo}
+              confidence={fieldConfidence(design, s)}
               dispatch={dispatch}
             />
           )

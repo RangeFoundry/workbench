@@ -48,6 +48,14 @@ import { designShape } from '../lib/bullet-designer.ts'
 import { drawable, withCaseLength } from '../lib/cartridge-sheet.ts'
 import { measuredWaterCapacitySpec, type UsedWater, usedWater } from '../lib/case-capacity.ts'
 import type { OwnCase } from '../lib/case-group.ts'
+import {
+  type Confidence,
+  computedConfidence,
+  measuredConfidence,
+  recordConfidence,
+  typedConfidence,
+  unknownConfidence,
+} from '../lib/confidence.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
 import { fieldError } from '../lib/field-error.ts'
@@ -169,8 +177,10 @@ export type Seated = {
   unseated?: BelowMouth
   /** The cartridge record is read and gives no case capacity: no capacity record, no brass record with one, none measured. */
   noCapacity?: true
-  /** Where `caseVolume` comes from, with the titles of a capacity record's sources. */
-  water?: { from: UsedWater['source']; sources?: string[] }
+  /** Where `caseVolume` comes from, with the titles of a capacity record's sources and the capacity's confidence class. */
+  water?: { from: UsedWater['source']; sources?: string[]; confidence: Confidence }
+  /** The seating's confidence class: worked out from the sheet at the preview's start, else the user's own. */
+  seatingConfidence?: Confidence
   /** The user typed the barrel length: neither the default nor the firearm's. */
   barrelTyped?: true
 }
@@ -890,10 +900,26 @@ function seatedValues(seating: Seating | undefined) {
   }
 }
 
-const waterFrom = (water: UsedWater): NonNullable<Seated['water']> => {
+/** Where the water comes from and its class; `maker` is the name of a capacity record's case maker. */
+const waterFrom = (water: UsedWater, maker: string | undefined): NonNullable<Seated['water']> => {
   const sources = water.record?.provenance?.sources.flatMap((s) => s.title ?? s.publisher ?? [])
-  return { from: water.source, ...(sources?.length && { sources }) }
+  const confidence =
+    water.source === 'measured'
+      ? measuredConfidence
+      : ((water.record && recordConfidence(water.record, 'waterCapacity', maker)) ??
+        unknownConfidence)
+  return { from: water.source, ...(sources?.length && { sources }), confidence }
 }
+
+/** The seating's class: worked out from the sheet at the start, else the user's own. */
+const seatingConfidenceOf = (atStart: boolean | undefined, sheet: Confidence | undefined) =>
+  (atStart && sheet && computedConfidence([sheet])) || typedConfidence
+
+/** The class of the cartridge sheet's values the start seating is worked out from; none for a design or a saved seating. */
+const sheetConfidence = (designed: boolean, saved: unknown, detail: Load<CartridgeDetail>) =>
+  !designed && !saved && detail.status === 'ok'
+    ? recordConfidence(detail.value, 'values')
+    : undefined
 
 /** What the page's fields follow, from the seating; none seated reports `{}`. */
 function seatedReport(o: {
@@ -907,8 +933,12 @@ function seatedReport(o: {
   capacity: Seated['capacity']
   noCapacity: boolean
   water: UsedWater | undefined
+  /** The name of the capacity record's case maker. */
+  capacityMaker: string | undefined
   barrelByUser: boolean
   barrelInvalid: boolean
+  /** The confidence class of the sheet the start seating is worked out from; none for a design or a saved seating. */
+  sheet: Confidence | undefined
 }): Seated {
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity } = o
   const coal = seating?.coal.value
@@ -916,14 +946,18 @@ function seatedReport(o: {
     ...(caseVolume !== undefined && { caseVolume }),
     ...(o.noCapacity && { noCapacity: true }),
     ...(caseVolume !== undefined && capacity && { capacity }),
-    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water) }),
+    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water, o.capacityMaker) }),
     ...(unseated && { unseated }),
     ...seatedValues(seating),
     ...(coal !== undefined && barrel !== undefined && { barrel }),
     ...(coal !== undefined && barrel !== undefined && o.barrelByUser && { barrelTyped: true }),
     ...(barrel !== undefined && { barrelField: barrel }),
     ...(o.barrelInvalid && { barrelInvalid: true }),
-    ...(coal !== undefined && { mode, atStart }),
+    ...(coal !== undefined && {
+      mode,
+      atStart,
+      seatingConfidence: seatingConfidenceOf(atStart, o.sheet),
+    }),
     ...(figure && { figure }),
   }
 }
@@ -945,8 +979,8 @@ function useReportSeated(
   )
   useEffect(() => () => send.cancel(), [send])
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity, noCapacity } = o
-  const { barrelByUser, barrelInvalid } = o
-  const water = o.water && waterFrom(o.water)
+  const { barrelByUser, barrelInvalid, sheet, capacityMaker } = o
+  const water = o.water && waterFrom(o.water, capacityMaker)
   const key = [
     caseVolume,
     noCapacity,
@@ -967,6 +1001,7 @@ function useReportSeated(
     barrelInvalid,
     mode,
     atStart,
+    sheet?.class,
   ]
   // no seated bullet reports {}: the page forgets the earlier seating
   useEffect(() => {
@@ -981,8 +1016,10 @@ function useReportSeated(
       capacity,
       noCapacity,
       water: o.water,
+      capacityMaker,
       barrelByUser,
       barrelInvalid,
+      sheet,
     })
     if (sliding) return send.push(values)
     send.cancel()
@@ -1117,6 +1154,15 @@ function watersOf<T extends Parameters<typeof usedWater>[0]['capacities'][number
     ...records,
   })
   return { stock, capacity: stock?.record, water }
+}
+
+/** The name of the case maker of the capacity record the water comes from. */
+const capacityMakerOf = (
+  water: UsedWater<Capacity> | undefined,
+  names: ReturnType<typeof useManufacturerNames>,
+) => {
+  const maker = water?.record?.caseManufacturer
+  return maker === undefined ? undefined : names.get(maker)
 }
 
 /** Whether a read cartridge record gives no case capacity; a design's outline gives its volume, and a brass record still being read may state one. */
@@ -1294,6 +1340,7 @@ function useSeatingModel(p: PreviewProps) {
   const atStart = isAtStart(seatPos, seatMode, started)
   const caseVolume = caseVolumeOf(measured, water)
   const { bulletNow: chosenBullet, shaped, refused } = geometry
+  const initialSeat = initial?.seating
   const unseated = useUnseated({
     chosenBullet,
     seating,
@@ -1305,7 +1352,7 @@ function useSeatingModel(p: PreviewProps) {
     refused: !!refused,
     seatMode,
     seatValue,
-    initialSeat: initial?.seating,
+    initialSeat,
     canCbto,
   })
   useReportSeated(
@@ -1321,10 +1368,12 @@ function useSeatingModel(p: PreviewProps) {
       capacity: capacityOf(water, capacities, p.ownCases, p.ownCaseId),
       noCapacity: noCapacityOf(designed, detail, pendingCase, water),
       water,
+      capacityMaker: capacityMakerOf(water, names),
       barrelByUser,
       barrelInvalid:
         barrel.text.trim() !== '' &&
         fieldError(barrelLengthSpec, barrel, system, linguiOf('en')) !== undefined,
+      sheet: sheetConfidence(designed, initialSeat, detail),
     },
     sliding,
   )

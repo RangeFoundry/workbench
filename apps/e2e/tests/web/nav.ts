@@ -2,7 +2,7 @@ import { type Page, test } from '@playwright/test'
 import { defined } from '../../../web/test/defined.ts'
 
 /** The `safety-ack` value of an accepted Safety dialog (`apps/web/src/components/safety-dialog.tsx`). */
-export const safetyAck = '5'
+export const safetyAck = '6'
 
 /** The `baseURL` of the project the running test belongs to, with its base path and a trailing slash. */
 const projectBase = () => defined(test.info().project.use.baseURL)

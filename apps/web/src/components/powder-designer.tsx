@@ -16,6 +16,7 @@ import Link from '@/platform/link.tsx'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import type { PowderSummary } from '../lib/api-types.ts'
+import { typedConfidence } from '../lib/confidence.ts'
 import { fieldError } from '../lib/field-error.ts'
 import { specText } from '../lib/field-spec.ts'
 import { historyOf } from '../lib/history.ts'
@@ -336,6 +337,7 @@ export function PowderDesigner() {
         changed={false}
         error={fieldError(spec, value, system, i18n) ?? shown(spec.key)}
         unit={text}
+        confidence={value.si === undefined ? undefined : typedConfidence}
         dispatch={dispatch}
       />
     )
