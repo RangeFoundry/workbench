@@ -66,7 +66,7 @@
     "@microsoft/api-extractor": "catalog:",
     "@storybook/addon-a11y": "11.0.1",
     "@storybook/addon-vitest": "11.0.1",
-    "@storybook/react-vite": "10.6.8",
+    "@storybook/react-vite": "11.0.1",
     "@types/node": "catalog:",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
