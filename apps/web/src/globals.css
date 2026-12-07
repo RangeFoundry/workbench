@@ -7729,7 +7729,7 @@ main .field-table tr.field-group > th {
     --drawing-chrome: 16.25rem;
 
     /* the chamber's table is a little wider (its clearances and longer quantity names): its panel too, both drawings keep their width */
-    grid-template-columns: minmax(0, 0.979fr) minmax(0, 1.021fr);
+    grid-template-columns: minmax(0, 0.983fr) minmax(0, 1.017fr);
   }
 
   /* a side without a drawing takes the width of its table */

@@ -1055,6 +1055,11 @@
   grid-template-columns: auto minmax(0, 1fr);
 }
 
+/* the group name keeps the narrow value column: less padding, so a spaced "Schussbild 1" is not cut */
+.prop-grid .group-name-input {
+  padding-inline: var(--space-2xs);
+}
+
 /* a select whose names are long: the label above, the select across the column */
 .prop-grid > .mantine-InputWrapper-root.full-row {
   grid-template-columns: minmax(0, 1fr);
