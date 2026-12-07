@@ -67,16 +67,16 @@ test('the firearm table fits a 1280 px window with its row menu, one save status
 }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await storeUnits(page)
-  // the tab strip as high as on a framed list (56 px: under the top bar's rule)
+  // the tab strip as high as on a framed list (88 px: under the top bar and the page bar)
   const strip = page.locator('.library-tabs')
   const stripTop = async () => (await strip.boundingBox())?.y
   await page.goto('./bullets')
   await expect(page.locator('tbody tr[data-row]').first()).toBeVisible()
-  await expect.poll(stripTop).toBe(56)
+  await expect.poll(stripTop).toBe(88)
   await page.goto('./firearms')
   await expect(page.locator('.mantine-EmptyState-root')).toBeVisible()
   await expect(page.locator('tbody tr[data-row]')).toHaveCount(0)
-  await expect.poll(stripTop).toBe(56)
+  await expect.poll(stripTop).toBe(88)
   // no firearm: Export CSV has nothing to export; nothing open, nothing to print
   await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveAttribute(
     'aria-disabled',
@@ -99,8 +99,8 @@ test('the firearm table fits a 1280 px window with its row menu, one save status
   await expect(page.getByRole('button', { name: 'Export CSV' })).not.toHaveAttribute(
     'aria-disabled',
   )
-  // a narrower window scrolls the table sideways, the row menu held at the box's edge
-  await page.setViewportSize({ width: 800, height: 650 })
+  // the narrowest window with columns scrolls the table sideways, the row menu held at the box's edge
+  await page.setViewportSize({ width: 768, height: 650 })
   expect(await box.evaluate((b) => b.scrollWidth > b.clientWidth)).toBe(true)
   await expect(row.getByRole('button', { name: 'Actions for Bench rifle' })).toBeInViewport()
   await page.setViewportSize({ width: 1280, height: 650 })
