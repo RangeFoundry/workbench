@@ -34,6 +34,9 @@ msgstr "{address} was never opened on this device, so it is not stored. The tool
 msgid "dataSources.counts"
 msgstr "{bullets, plural, one {# bullet} other {# bullets}}, {powders, plural, one {# powder} other {# powders}}, {makers, plural, one {# maker} other {# makers}}"
 
+msgid "holeDetection.scaleCoin"
+msgstr "{coin} coin"
+
 msgid "holeDetection.toCheck"
 msgstr "{count, decimal} to check"
 
@@ -417,6 +420,12 @@ msgstr "{name} (user design, not a catalogue record)"
 
 msgid "burnRateCompare.userDesign"
 msgstr "{name} (user design)"
+
+msgid "holeDetection.scaleCartridge"
+msgstr "{name} cartridge"
+
+msgid "holeDetection.scaleCase"
+msgstr "{name} case"
 
 msgid "events.noRoundCount"
 msgstr "{name} has no round count; set one on the Firearms page to add the event to it."
@@ -939,6 +948,9 @@ msgstr "Ballistic coefficients"
 
 msgid "powderTune.bandNote"
 msgstr "Band: uncertainty of the fitted parameters only, not model error. Simulation, not load data."
+
+msgid "holeDetection.scaleCard"
+msgstr "bank card"
 
 msgid "firearms.column.barrel"
 msgstr "Barrel"
@@ -4211,6 +4223,9 @@ msgstr "Minor"
 msgid "events.misses"
 msgstr "Misses"
 
+msgid "holeDetection.scaleRuler"
+msgstr "mm ruler"
+
 msgid "powderRecord.modelFit"
 msgstr "Model fit"
 
@@ -4675,6 +4690,12 @@ msgstr "No scale yet."
 
 msgid "targetDesigner.noFaceFound"
 msgstr "No target face found"
+
+msgid "holeDetection.scaleFromObject"
+msgstr "No target found: scale from {object}."
+
+msgid "holeDetection.scaleFromObjectGuessed"
+msgstr "No target found: scale guessed from {object}. Open Scale to pick another."
 
 msgid "holeDetection.noTargetPaperScale"
 msgstr "No target found: the scale is a guess from the paper, taken as A4. Choose a target or calibrate for a true scale."
@@ -5702,6 +5723,9 @@ msgstr "Reference"
 msgid "hitProbability.reference"
 msgstr "Reference distance"
 
+msgid "holeDetection.referenceObject"
+msgstr "Reference object"
+
 msgid "interiorInput.referencePressure"
 msgstr "Reference pressure"
 
@@ -6148,6 +6172,9 @@ msgstr "Scale from the overall length entered, no ruler: widths assume a square 
 
 msgid "holeDetection.scaleFromPaper"
 msgstr "scale from the paper (A4)"
+
+msgid "holeDetection.scaleSetObject"
+msgstr "Scale set to {object}."
 
 msgid "targetEditor.score"
 msgstr "Score"

@@ -5,11 +5,13 @@ import {
   clamp,
   faceLabel,
   findFace,
+  findReferenceObject,
   type HoleDetectionInput,
   onPhoto,
   type ProposalRequest,
   type Proposals,
   paperOutline,
+  referenceObjectOnPhoto,
   WORK_DIAMETER,
 } from '@rangefoundry/target-recognition'
 import { errorText } from './error-text.ts'
@@ -85,6 +87,28 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   }
 }
 
+/** Runs face search and, when needed, reference-object scale detection on the downscaled shot. */
+function searchFaceAndObject(
+  shotImage: { width: number; height: number; data: Uint8ClampedArray },
+  paperShot: Point[],
+  r: Extract<WorkerRequest, { kind: 'face' }>,
+  fk: number,
+) {
+  const holeMm = r.holeDiameter ? fromSi('length', r.holeDiameter) : undefined
+  const scale = r.pxPerMm ? r.pxPerMm * fk : undefined
+  let found = findFace(shotImage, r.faces, scale, holeMm)
+  // Search for a coin, card, cartridge or mm ruler when no target face matched or ratio twins need a scale.
+  const needObject = !found.fits.length || (!r.pxPerMm && found.alike.length >= 2)
+  const foundObject = needObject
+    ? findReferenceObject(shotImage, { cartridges: r.cartridges, paper: paperShot })
+    : undefined
+  if (foundObject?.sure && !r.pxPerMm && found.alike.length >= 2) {
+    const disambiguated = findFace(shotImage, r.faces, foundObject.pxPerMm, holeMm)
+    if (disambiguated.fits.length) found = disambiguated
+  }
+  return { found, foundObject, holeMm }
+}
+
 /** The face search and the quality check over the whole turned photo, resized to `FACE_LONG` px on its longer side. */
 async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<WorkerReply> {
   const t = turnedBox(r.width, r.height, r.photoRotation)
@@ -93,23 +117,29 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
   const fk = Math.min(1, FACE_LONG / Math.max(fx1 - fx0, fy1 - fy0))
   const shot = await pixels(r, fx0, fy0, fx1, fy1, fk)
   post({ kind: 'progress', done: 0.3 })
-  const found = findFace(
-    { width: shot.width, height: shot.height, data: shot.data },
-    r.faces,
-    r.pxPerMm && r.pxPerMm * fk,
-    r.holeDiameter && fromSi('length', r.holeDiameter),
-  )
-  // the hole on the resized photo, from the scale of the best fit
+  const shotImage = { width: shot.width, height: shot.height, data: shot.data }
+  const paperShot = paperOutline(shotImage)
+  const { found, foundObject, holeMm } = searchFaceAndObject(shotImage, paperShot, r, fk)
+  // the hole on the resized photo, from the scale of the best fit or the reference object
   const [fit] = found.fits
-  const holePx = fit && r.holeDiameter ? fit.pxPerMm * fromSi('length', r.holeDiameter) : undefined
+  const pxPerMm = fit?.pxPerMm ?? foundObject?.pxPerMm
+  const holePx = pxPerMm && holeMm ? pxPerMm * holeMm : undefined
   // the selected target's layout, else the one of a face found for sure; a weaker match is no hint
   const layout =
     r.layout ?? (found.sure && found.alike.length < 2 && fit ? layoutOf(fit.face) : undefined)
   const quality = photoQuality({ image: shot, scale: fk, black: found.black, holePx, layout })
-  const paper = paperOutline({ width: shot.width, height: shot.height, data: shot.data }).map(
-    (p) => ({ x: p.x / fk + fx0, y: p.y / fk + fy0 }),
-  )
-  return { kind: 'face', search: onPhoto(found, fk, fx0, fy0), quality, paper }
+  const paper = paperShot.map((p) => ({ x: p.x / fk + fx0, y: p.y / fk + fy0 }))
+  const referenceObject =
+    !found.fits.length && foundObject
+      ? referenceObjectOnPhoto(foundObject, fk, fx0, fy0)
+      : undefined
+  return {
+    kind: 'face',
+    search: onPhoto(found, fk, fx0, fy0),
+    ...(referenceObject && { referenceObject }),
+    quality,
+    paper,
+  }
 }
 
 /** A detection run on the region (or the face, or the whole turned photo) at the working size. */

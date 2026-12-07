@@ -68,7 +68,7 @@ function half(list: Point[]): Point[] {
 }
 
 /** Convex hull, counter-clockwise (y down: clockwise on screen), by the monotone chain (A. M. Andrew, 1979). */
-function convexHull(points: Point[]): Point[] {
+export function convexHull(points: Point[]): Point[] {
   const p = points.toSorted((a, b) => a.x - b.x || a.y - b.y)
   return [...half(p), ...half(p.toReversed())]
 }

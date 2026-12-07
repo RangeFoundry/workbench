@@ -35,6 +35,23 @@ export {
 export { type ModelManifest, type ModelScores, modelManifest } from './model-manifest.ts'
 export { clamp, components, median1 } from './raster-ops.ts'
 export {
+  type FindReferenceObjectOptions,
+  findReferenceObject,
+  referenceObjectOnPhoto,
+} from './reference-objects.ts'
+export {
+  EURO_COINS,
+  type EuroCoinId,
+  type EuroCoinLook,
+  type EuroCoinSpec,
+  ID1_CARD,
+  type ReferenceCalibration,
+  type ReferenceCartridge,
+  type ReferenceObjectChoice,
+  type ReferenceObjectFit,
+  type ReferenceObjectKind,
+} from './reference-types.ts'
+export {
   type FaceFit,
   type FaceGeometry,
   type FacePlane,

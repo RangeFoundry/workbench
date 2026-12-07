@@ -6,7 +6,11 @@ import {
   project,
   render,
 } from '../../../packages/target-recognition/test/face-render.ts'
-import { calibrateSheetOnFace, faceGeometry } from '../src/lib/face-sheet.ts'
+import {
+  calibrateSheetOnFace,
+  calibrateSheetOnObject,
+  faceGeometry,
+} from '../src/lib/face-sheet.ts'
 import { frameOf, viewToTarget } from '../src/lib/target-editor.ts'
 import { apply3 } from '../src/lib/target-geometry.ts'
 import { faceById, faces } from './catalog-faces.ts'
@@ -149,6 +153,69 @@ describe('faceSheet', () => {
     expect(
       calibrateSheetOnFace({ ...sheet([group('g1')]), references: [line] }, 'g1', found).references,
     ).toHaveLength(1)
+  })
+
+  it('calibrates the sheet on a detected reference object (rectangle or line) without changing group faces', () => {
+    const own = { id: face.id, event: '25m-standard-pistol' }
+    const rectObject = {
+      centre: { x: 500, y: 400 },
+      calibration: {
+        kind: 'rectangle' as const,
+        corners: [
+          { x: 286, y: 265 },
+          { x: 714, y: 265 },
+          { x: 714, y: 534.9 },
+          { x: 286, y: 534.9 },
+        ] as [
+          { x: number; y: number },
+          { x: number; y: number },
+          { x: number; y: number },
+          { x: number; y: number },
+        ],
+        widthMm: 85.6,
+        heightMm: 53.98,
+      },
+    }
+    const next = calibrateSheetOnObject(sheet([group('g1', own)]), rectObject)
+    expect(next.references).toHaveLength(1)
+    const ref = defined(next.references[0])
+    expect(ref.kind).toBe('rectangle')
+    if (ref.kind === 'rectangle') {
+      expect(ref.width).toBeCloseTo(0.0856, 6)
+      expect(ref.height).toBeCloseTo(0.05398, 6)
+    }
+    expect(next.targetRotation).toBe(0)
+    expect(next.targetOrigin).toEqual(rectObject.centre)
+    expect(defined(next.groups[0]).face).toEqual(own)
+    const frame = frameOf(next)
+    expect(frame).toBeDefined()
+    if (frame) {
+      // 5 px/mm: 50 px to the right of centre = 10 mm = 0.01 m
+      const t = viewToTarget(frame, { x: 550, y: 400 })
+      expect(t.x).toBeCloseTo(0.01, 4)
+      expect(Math.abs(t.y)).toBeLessThan(1e-4)
+    }
+
+    const lineObject = {
+      centre: { x: 400, y: 300 },
+      calibration: {
+        kind: 'line' as const,
+        a: { x: 200, y: 300 },
+        b: { x: 600, y: 300 },
+        lengthMm: 50,
+      },
+    }
+    const fromLine = calibrateSheetOnObject(sheet([group('g1')]), lineObject)
+    const lref = defined(fromLine.references[0])
+    expect(lref.kind).toBe('line')
+    if (lref.kind === 'line') expect(lref.length).toBeCloseTo(0.05, 6)
+    const lineFrame = frameOf(fromLine)
+    expect(lineFrame).toBeDefined()
+    if (lineFrame) {
+      // 400 px / 50 mm = 8 px/mm -> 80 px = 0.01 m
+      const t = viewToTarget(lineFrame, { x: 480, y: 300 })
+      expect(t.x).toBeCloseTo(0.01, 4)
+    }
   })
 })
 
