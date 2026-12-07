@@ -81,9 +81,9 @@ const renderReadouts = (ok: Ok) =>
 
 describe('fitted powder pressure label on the workbench', () => {
   it('shows the held-out P90 model error in readouts, peak facts, and result notes', () => {
-    const ok = makeOk({ label: 'loose', modelError: { bound: 0.381, basis: 'held-out-p90' } })
+    const ok = makeOk({ label: 'loose', modelError: { bound: 1.184, basis: 'held-out-p90' } })
     const expected =
-      'Fitted powder pressure label: loose (includes 38.1 % held-out pressure P90 model error)'
+      'Fitted powder pressure label: loose (includes 118.4 % held-out pressure P90 model error)'
     expect(renderReadouts(ok)).toContain(expected)
     expect(peakFacts(ok, system, english.t)).toContain(`${expected}.`)
     expect(resultNotes(ok, [], system, english.t)).toContainEqual({

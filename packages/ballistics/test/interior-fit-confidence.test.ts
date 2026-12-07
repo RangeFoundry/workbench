@@ -259,8 +259,8 @@ const labelAt = (
   ).label
 
 describe('confidence label', () => {
-  it('never labels narrower than the 38.1 % held-out pressure P90 floor by default and widens monotonically', () => {
-    expect([labelAt(0.05), labelAt(0.1), labelAt(0.25), labelAt(0.381), labelAt(0.5)]).toEqual([
+  it('never labels narrower than the 118.4 % held-out pressure P90 floor by default and widens monotonically', () => {
+    expect([labelAt(0.05), labelAt(0.1), labelAt(0.25), labelAt(1.184), labelAt(1.5)]).toEqual([
       'loose',
       'loose',
       'loose',
@@ -268,13 +268,13 @@ describe('confidence label', () => {
       'loose',
     ])
     const narrow = powderConfidence(velocityFit, withWidth(velocityRange, 0.05))
-    expect(narrow.relativeHalfWidth).toBe(0.381)
+    expect(narrow.relativeHalfWidth).toBe(1.184)
     expect(narrow.inputRelativeHalfWidth).toBe(0.05)
-    expect(narrow.modelError).toEqual({ bound: 0.381, basis: 'held-out-p90' })
+    expect(narrow.modelError).toEqual({ bound: 1.184, basis: 'held-out-p90' })
     expect(narrow.reasons).toContain('held-out-pressure-error')
-    const wider = powderConfidence(velocityFit, withWidth(velocityRange, 0.5))
-    expect(wider.relativeHalfWidth).toBe(0.5)
-    expect(wider.inputRelativeHalfWidth).toBe(0.5)
+    const wider = powderConfidence(velocityFit, withWidth(velocityRange, 1.5))
+    expect(wider.relativeHalfWidth).toBe(1.5)
+    expect(wider.inputRelativeHalfWidth).toBe(1.5)
     expect(wider.reasons).not.toContain('held-out-pressure-error')
   })
 
@@ -283,7 +283,7 @@ describe('confidence label', () => {
     expect(c.reasons).toEqual(['no-pressure', 'capacity-estimated', 'held-out-pressure-error'])
     expect(c.basis).toBe('from-scratch')
     expect(c.inputRelativeHalfWidth).toBe(velocityRange.relativeHalfWidth)
-    expect(c.relativeHalfWidth).toBe(0.381)
+    expect(c.relativeHalfWidth).toBe(1.184)
     expect(c.label).toBe('loose')
     const f = fitLadder(withPressure)
     const r = powderPressureRange(f, withPressure, {
@@ -293,7 +293,7 @@ describe('confidence label', () => {
     expect(measured.reasons).toEqual(['held-out-pressure-error'])
     expect(measured.label).toBe('loose')
     expect(measured.inputRelativeHalfWidth).toBeLessThan(velocityRange.relativeHalfWidth)
-    expect(measured.relativeHalfWidth).toBe(0.381)
+    expect(measured.relativeHalfWidth).toBe(1.184)
   })
 })
 

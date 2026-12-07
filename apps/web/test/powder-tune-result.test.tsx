@@ -92,7 +92,7 @@ describe('the result view of the tuning route', () => {
     // under a visible heading, and the label in no color of a verdict
     expect(shown).toContain('<h2 id="fit-because">Because</h2>')
     expect(shown).toMatch(
-      /Pressure label: loose \(plus and minus \d+\.\d % from inputs; includes 38\.1 % held-out pressure P90 model error\)/,
+      /Pressure label: loose \(plus and minus \d+\.\d % from inputs; includes 118\.4 % held-out pressure P90 model error\)/,
     )
     expect(shown).not.toMatch(/\bsafe/i)
   })

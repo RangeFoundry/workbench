@@ -74,7 +74,7 @@ describe('saving a fit as a user powder', () => {
     expect(fit?.parameters).toEqual(['burnRate'])
     expect(fit?.date).toBe(date.toISOString())
     expect(fit?.confidence).toBe('loose')
-    expect(fit?.pressureModelError).toEqual({ bound: 0.381, basis: 'held-out-p90' })
+    expect(fit?.pressureModelError).toEqual({ bound: 1.184, basis: 'held-out-p90' })
     expect(fit?.sessions).toEqual([`user:${session}`])
   })
 
@@ -247,11 +247,11 @@ describe('the fit mark', () => {
     expect(reopened?.fit).toEqual(record.data.fit)
     expect(activeFitConfidence(reopened, origin, origin, system)).toEqual({
       label: 'loose',
-      modelError: { bound: 0.381, basis: 'held-out-p90' },
+      modelError: { bound: 1.184, basis: 'held-out-p90' },
     })
     expect(activeFitConfidence(reopened, origin, { ...origin, gamma: 1.3 }, system)).toEqual({
       label: 'loose',
-      modelError: { bound: 0.381, basis: 'held-out-p90' },
+      modelError: { bound: 1.184, basis: 'held-out-p90' },
     })
     expect(
       activeFitConfidence(

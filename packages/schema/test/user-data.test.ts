@@ -332,10 +332,10 @@ const fitWithError = (confidence: 'tight' | 'moderate' | 'loose', bound: number,
 
 describe('userPowderFit pressureModelError', () => {
   it('accepts consistent held-out-p90 and conformal bounds and rejects invalid or narrower labels', () => {
-    expect(fitWithError('loose', 0.381, 'held-out-p90')).toBe(true)
+    expect(fitWithError('loose', 1.184, 'held-out-p90')).toBe(true)
     expect(fitWithError('moderate', 0.25, 'conformal')).toBe(true)
     expect(fitWithError('tight', 0.1, 'conformal')).toBe(true)
-    expect(fitWithError('moderate', 0.381, 'held-out-p90')).toBe(false)
+    expect(fitWithError('moderate', 1.184, 'held-out-p90')).toBe(false)
     expect(fitWithError('tight', 0.15, 'conformal')).toBe(false)
     expect(fitWithError('loose', -0.01, 'conformal')).toBe(false)
     expect(fitWithError('loose', 0.2, 'none')).toBe(false)

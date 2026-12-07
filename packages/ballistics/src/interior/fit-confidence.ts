@@ -532,11 +532,11 @@ export interface PowderConfidenceRules {
   readonly priorSpread: number
 }
 
-/** The thresholds in use; `heldOutPressureP90` is the held-out pressure P90 of `apps/docs/docs/models/validation.md` until a calibrated bound replaces it. */
+/** The thresholds in use; `heldOutPressureP90` is the held-out salted validation pressure P90 (118.4 % over 1,120 rows, 5 cartridges, 7 tables, `apps/docs/docs/models/validation.md`) until a calibrated conformal bound replaces it. */
 export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
   tight: 0.1,
   moderate: 0.25,
-  heldOutPressureP90: 0.381,
+  heldOutPressureP90: 1.184,
   narrowRatio: 1.1,
   correlation: 0.9,
   trendRows: 5,
