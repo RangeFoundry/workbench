@@ -124,8 +124,8 @@
           "properties": {
             "basis": {
               "type": "string",
-              "enum": ["test", "validation", "training", "training+validation"],
-              "description": "Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`."
+              "enum": ["validation", "test", "training+validation"],
+              "description": "Held-out rows the conformal bound is calibrated on: `validation`, `test`, or `training+validation` out-of-fold rows with `--folds`. Never calibrated on `--split training`."
             },
             "level": {
               "type": "number",
@@ -2172,8 +2172,8 @@
               "properties": {
                 "basis": {
                   "type": "string",
-                  "enum": ["test", "validation", "training", "training+validation"],
-                  "description": "Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`."
+                  "enum": ["validation", "test", "training+validation"],
+                  "description": "Held-out rows the conformal bound is calibrated on: `validation`, `test`, or `training+validation` out-of-fold rows with `--folds`. Never calibrated on `--split training`."
                 },
                 "level": {
                   "type": "number",
@@ -3518,8 +3518,8 @@
               "properties": {
                 "basis": {
                   "type": "string",
-                  "enum": ["test", "validation", "training", "training+validation"],
-                  "description": "Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`."
+                  "enum": ["validation", "test", "training+validation"],
+                  "description": "Held-out rows the conformal bound is calibrated on: `validation`, `test`, or `training+validation` out-of-fold rows with `--folds`. Never calibrated on `--split training`."
                 },
                 "level": {
                   "type": "number",

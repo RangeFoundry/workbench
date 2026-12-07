@@ -8220,8 +8220,7 @@ main .field-table tr.field-group > th {
     font-size: 10pt;
   }
 
-  .print-report .readout-note,
-  .print-report .readout-fit {
+  .print-report .readouts dd:is(.readout-note, .readout-fit) {
     font-size: 8pt;
   }
 

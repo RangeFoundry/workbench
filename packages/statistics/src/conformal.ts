@@ -1,21 +1,23 @@
 import { nth } from './errors.ts'
 import { need } from './issue.ts'
 
+const two53 = 2 ** 53
+
 /** Smallest group count G with G / (G + 1) at least `level`, so a finite-sample group-wise conformal upper bound exists (`apps/docs/docs/models/validation.md`). */
 export function conformalMinGroups(level: number): number {
   need(Number.isFinite(level) && level > 0 && level < 1, {
     code: 'levelOutsideUnit',
     params: {},
   })
+  if (level <= 0.5) return 1
   const raw = level / (1 - level)
-  if (!Number.isFinite(raw) || raw >= Number.MAX_SAFE_INTEGER) return Number.POSITIVE_INFINITY
-  let g = Math.max(1, Math.floor(raw))
-  while (g > 1 && (g - 1) / g >= level) g--
-  while (g / (g + 1) < level) {
-    if (g >= Number.MAX_SAFE_INTEGER) return Number.POSITIVE_INFINITY
-    g++
+  if (Number.isFinite(raw) && raw <= Number.MAX_SAFE_INTEGER) {
+    const g = Math.floor(raw)
+    if (g >= 1 && g / (g + 1) >= level && (g === 1 || (g - 1) / g < level)) return g
   }
-  return g
+  const m = BigInt(level * two53)
+  const k = BigInt((1 - level) * two53)
+  return Number((m + k - 1n) / k)
 }
 
 /** Refuses any non-finite score before group-count checks so invalid data never hides behind null. */
@@ -43,9 +45,9 @@ function advanceGroup(state: PooledState, group: number): void {
   } else state.partial.set(group, next / size)
 }
 
-/** Exact sum of per-group empirical CDFs at the current block, or 0 while the upper bound stays below `threshold`. */
-function pooledCdfAt(state: PooledState, threshold: number): number {
-  if (state.complete + state.partial.size < threshold) return 0
+/** Exact sum of per-group empirical CDFs at the current block, or 0 while the upper bound stays below `level`. */
+function pooledCdfAt(state: PooledState, count: number, level: number): number {
+  if ((state.complete + state.partial.size) / (count + 1) < level) return 0
   let sum = state.complete
   for (const share of state.partial.values()) sum += share
   return sum
@@ -70,7 +72,6 @@ export function conformalUpperBound(
     complete: 0,
     partial: new Map(),
   }
-  const threshold = level * (count + 1)
   for (let i = 0; i < entries.length; ) {
     const score = nth(entries, i).score
     // right-continuous empirical CDF: every tied score at `score` counts together
@@ -78,7 +79,7 @@ export function conformalUpperBound(
       advanceGroup(state, nth(entries, i).group)
       i++
     }
-    if (pooledCdfAt(state, threshold) / (count + 1) >= level) return score
+    if (pooledCdfAt(state, count, level) / (count + 1) >= level) return score
   }
   return null
 }

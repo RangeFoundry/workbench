@@ -201,79 +201,99 @@ const fitPoint = z.strictObject({
   bulletMass: quantity('mass', z.number().positive()).describe('Bullet mass, g.'),
 })
 
-const userPowderFitParser = z.strictObject({
-  input: z.array(fitPoint).min(1).max(40).describe('The points of the fit, at most 40.'),
-  parameters: z
-    .array(fitParameter)
-    .min(1)
-    .refine((ps) => new Set(ps).size === ps.length, 'Duplicate parameter')
-    .describe('The parameters the fit freed. The others kept the values of the input.'),
-  options: z
-    .strictObject({
-      prior: z
-        .partialRecord(
-          fitParameter,
-          z.strictObject({
-            value: z
-              .number()
-              .positive()
-              .describe(
-                'Center, in the stored unit of the parameter: burn coefficient 1/s, start pressure bar, energy J/kg, factors 1.',
-              ),
-            sigma: z.number().positive().describe('Standard deviation of the log parameter, 1.'),
-          }),
-        )
-        .describe('Gaussian prior per freed parameter. Absent: no prior.')
-        .optional(),
-      loss: z
-        .discriminatedUnion('kind', [
-          z.strictObject({ kind: z.literal('quadratic').describe('Quadratic loss.') }),
-          z.strictObject({
-            kind: z.literal('huber').describe('Huber loss.'),
-            threshold: z.number().positive().describe('Threshold in sigmas of the rows, 1.'),
-          }),
-        ])
-        .describe('Loss of the fit.'),
-    })
-    .describe('Prior and loss of the fit.'),
-  date: z.iso.datetime().describe('Time of the fit, ISO 8601 in UTC.'),
-  model: z.string().min(1).max(64).describe('Interior model of the fit, such as `m3`.'),
-  modelVersion: z.string().min(1).max(64).describe('Version of the model code that fitted.'),
-  confidence: z
-    .enum(['tight', 'moderate', 'loose'])
-    .describe(
-      'Width class of the peak-pressure range: effective relative width up to 10 %, up to 25 %, or above, including `pressureModelError` when present.',
-    ),
-  pressureModelError: z
-    .strictObject({
-      bound: z
-        .number()
-        .nonnegative()
-        .describe(
-          'Held-out peak-pressure error bound included in `confidence`, as a relative fraction.',
-        ),
-      basis: z
-        .enum(['held-out-p90', 'conformal'])
-        .describe(
-          'How `bound` was obtained: `held-out-p90` (uncalibrated held-out P90 floor) or `conformal` (group-wise conformal upper bound on held-out rows).',
-        ),
-    })
-    .describe(
-      'Held-out peak-pressure model error included in `confidence`. Absent: the label rests on input spread only, with no model error.',
-    )
-    .optional(),
-  reasons: z
-    .array(z.string().min(1).max(64))
-    .max(20)
-    .describe('Why the confidence is not better, or what the fit rests on, as the fit named them.'),
-  sessions: z
-    .array(userRef('session'))
-    .max(50)
-    .describe('The sessions the points came from, for information only: never resolved.'),
-  previous: userRef('powder')
-    .describe('The powder record this one refits. Never resolved.')
-    .optional(),
-})
+const userPowderFitParser = z
+  .strictObject({
+    input: z.array(fitPoint).min(1).max(40).describe('The points of the fit, at most 40.'),
+    parameters: z
+      .array(fitParameter)
+      .min(1)
+      .refine((ps) => new Set(ps).size === ps.length, 'Duplicate parameter')
+      .describe('The parameters the fit freed. The others kept the values of the input.'),
+    options: z
+      .strictObject({
+        prior: z
+          .partialRecord(
+            fitParameter,
+            z.strictObject({
+              value: z
+                .number()
+                .positive()
+                .describe(
+                  'Center, in the stored unit of the parameter: burn coefficient 1/s, start pressure bar, energy J/kg, factors 1.',
+                ),
+              sigma: z.number().positive().describe('Standard deviation of the log parameter, 1.'),
+            }),
+          )
+          .describe('Gaussian prior per freed parameter. Absent: no prior.')
+          .optional(),
+        loss: z
+          .discriminatedUnion('kind', [
+            z.strictObject({ kind: z.literal('quadratic').describe('Quadratic loss.') }),
+            z.strictObject({
+              kind: z.literal('huber').describe('Huber loss.'),
+              threshold: z.number().positive().describe('Threshold in sigmas of the rows, 1.'),
+            }),
+          ])
+          .describe('Loss of the fit.'),
+      })
+      .describe('Prior and loss of the fit.'),
+    date: z.iso.datetime().describe('Time of the fit, ISO 8601 in UTC.'),
+    model: z.string().min(1).max(64).describe('Interior model of the fit, such as `m3`.'),
+    modelVersion: z.string().min(1).max(64).describe('Version of the model code that fitted.'),
+    confidence: z
+      .enum(['tight', 'moderate', 'loose'])
+      .describe(
+        'Width class of the peak-pressure range: effective relative width up to 10 %, up to 25 %, or above, including `pressureModelError` when present.',
+      ),
+    pressureModelError: z
+      .strictObject({
+        bound: z
+          .number()
+          .nonnegative()
+          .describe(
+            'Held-out peak-pressure error bound included in `confidence`, as a relative fraction.',
+          ),
+        basis: z
+          .enum(['held-out-p90', 'conformal'])
+          .describe(
+            'How `bound` was obtained: `held-out-p90` (uncalibrated held-out P90 floor) or `conformal` (group-wise conformal upper bound on held-out rows).',
+          ),
+      })
+      .describe(
+        'Held-out peak-pressure model error included in `confidence`. Absent: the label rests on input spread only, with no model error.',
+      )
+      .optional(),
+    reasons: z
+      .array(z.string().min(1).max(64))
+      .max(20)
+      .describe(
+        'Why the confidence is not better, or what the fit rests on, as the fit named them.',
+      ),
+    sessions: z
+      .array(userRef('session'))
+      .max(50)
+      .describe('The sessions the points came from, for information only: never resolved.'),
+    previous: userRef('powder')
+      .describe('The powder record this one refits. Never resolved.')
+      .optional(),
+  })
+  .superRefine((fit, ctx) => {
+    const bound = fit.pressureModelError?.bound
+    if (bound === undefined) return
+    if (bound > 0.25 && fit.confidence !== 'loose')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['confidence'],
+        message:
+          'confidence cannot be narrower than pressureModelError.bound (> 0.25 requires loose)',
+      })
+    else if (bound > 0.1 && fit.confidence === 'tight')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['confidence'],
+        message: 'confidence cannot be tight when pressureModelError.bound exceeds 0.1',
+      })
+  })
 
 /**
  * What a fitted user powder was fitted to and how: a copy of the points, so that deleting or

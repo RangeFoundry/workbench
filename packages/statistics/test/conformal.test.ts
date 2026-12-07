@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { conformalMinGroups, conformalUpperBound, InputError } from '../src/index.ts'
 
 describe('conformalMinGroups', () => {
-  it('returns the exact smallest group count at 0.5, 0.8, 0.9 and 0.95 without float drift', () => {
+  it('returns the exact smallest group count at 0.5, 0.8, 0.9, 0.95 and near-1 levels in O(1)', () => {
     expect(conformalMinGroups(0.5)).toBe(1)
     expect(conformalMinGroups(0.8)).toBe(4)
     expect(conformalMinGroups(0.9)).toBe(9)
     expect(conformalMinGroups(0.95)).toBe(19)
+    expect(conformalMinGroups(1 - 1e-12)).toBe(1000022122209)
+    expect(conformalMinGroups(1 - 1e-15)).toBe(1000799917193443)
+    expect(conformalUpperBound([[0.1]], 1 - 1e-15)).toBeNull()
   })
 
   it('refuses a level outside (0, 1)', () => {
@@ -27,6 +30,9 @@ describe('conformalUpperBound quantiles and weights', () => {
     expect(conformalUpperBound(nineteen, 0.9)).toBeCloseTo(0.36, 12)
     expect(conformalUpperBound(nineteen.slice(0, 18), 0.95)).toBeNull()
     expect(conformalUpperBound(nineteen, 0.95)).toBeCloseTo(0.38, 12)
+    // 24 singletons at 0.56: 14 / 25 === 0.56 even though 0.56 * 25 > 14 in float64
+    const twentyFour = Array.from({ length: 24 }, (_, i) => [i + 1])
+    expect(conformalUpperBound(twentyFour, 0.56)).toBe(14)
   })
 
   it('weights every group equally so a large low-residual group does not pull down the bound', () => {

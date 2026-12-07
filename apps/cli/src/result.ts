@@ -252,9 +252,9 @@ const fitSummary = z.object({
 const pressureBoundCalibration = z
   .object({
     basis: z
-      .enum([...splits, foldPool])
+      .enum(['validation', 'test', foldPool])
       .describe(
-        'Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`.',
+        'Held-out rows the conformal bound is calibrated on: `validation`, `test`, or `training+validation` out-of-fold rows with `--folds`. Never calibrated on `--split training`.',
       ),
     level: fraction.describe('Nominal one-sided coverage level (0.9).'),
     groupBy: z

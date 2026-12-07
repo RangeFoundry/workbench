@@ -357,7 +357,7 @@ msgstr "{kind}; Maßstab {deviation} % vom Mittel"
 
 # en: "{label} (includes {bound} % held-out pressure P90 model error)"
 msgid "powderConfidence.valueHeldOutP90"
-msgstr "{label} (schließt {bound} % zurückgehaltenen Druck-P90-Modellfehler ein)"
+msgstr "{label} (schließt {bound} % Gasdruck-P90-Modellfehler aus Validierungsdaten ein)"
 
 # en: "{label} (includes +{bound} % conformal pressure upper bound)"
 msgid "powderConfidence.valueConformal"
@@ -3954,7 +3954,7 @@ msgstr "Angepasstes Treibladungspulver"
 
 # en: "Fitted powder pressure label: {label} (includes {bound} % held-out pressure P90 model error)"
 msgid "powderConfidence.workbenchHeldOutP90"
-msgstr "Druckeinstufung des angepassten Treibladungspulvers: {label} (schließt {bound} % zurückgehaltenen Druck-P90-Modellfehler ein)"
+msgstr "Druckeinstufung des angepassten Treibladungspulvers: {label} (schließt {bound} % Gasdruck-P90-Modellfehler aus Validierungsdaten ein)"
 
 # en: "Fitted powder pressure label: {label} (includes +{bound} % conformal pressure upper bound)"
 msgid "powderConfidence.workbenchConformal"
@@ -4418,7 +4418,7 @@ msgstr "Höhe, {unit}"
 
 # en: "Held-out peak-pressure error is wider than the input spread"
 msgid "powderTune.heldOutPressureError"
-msgstr "Der zurückgehaltene Spitzendruckfehler ist breiter als die Eingabestreuung"
+msgstr "Der Gasdruck-Modellfehler aus Validierungsdaten ist größer als die Eingabestreuung"
 
 # en: "Hidden by the search or a filter"
 msgid "comparePicks.hiddenTitle"
@@ -7230,7 +7230,7 @@ msgstr "Druckexponent ungleich 1: Die Abbrandgeschwindigkeit je Druck hängt vom
 
 # en: "Pressure label: {label} (plus and minus {input} % from inputs; includes {bound} % held-out pressure P90 model error)"
 msgid "powderConfidence.tuneHeldOutP90"
-msgstr "Druckeinstufung: {label} (plus und minus {input} % aus Eingaben; schließt {bound} % zurückgehaltenen Druck-P90-Modellfehler ein)"
+msgstr "Druckeinstufung: {label} (plus und minus {input} % aus Eingaben; schließt {bound} % Gasdruck-P90-Modellfehler aus Validierungsdaten ein)"
 
 # en: "Pressure label: {label} (plus and minus {input} % from inputs; includes +{bound} % conformal pressure upper bound)"
 msgid "powderConfidence.tuneConformal"

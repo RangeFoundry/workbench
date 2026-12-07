@@ -1,7 +1,7 @@
 ---
 
 title: Pressure confidence label and conformal upper bound
-description: "Result: improved (conservative 38.1 % held-out pressure P90 floor adopted by default, plus group-wise conformal upper bound in the CLI and explicit model-error display in the web UI). Confidence: medium on the safety floor and estimator, low on the final calibrated bound until run on held-out salted validation rows."
+description: "Result: improved (conservative 38.1 % held-out pressure P90 floor adopted by default, plus group-wise conformal upper bound in the CLI and explicit model-error display in the web UI). Confidence: medium on the default floor and estimator, low on the final calibrated bound until run on held-out salted validation rows."
 ---
 
 # Pressure confidence label and conformal upper bound
@@ -12,7 +12,7 @@ description: "Result: improved (conservative 38.1 % held-out pressure P90 floor 
 
 ## Method
 
-Two evaluations were run, because the real published load rows for the salted validation split are not present on this machine (`BALLISTICS_ROWS`, `BALLISTICS_RECORDS`, and `VALIDATION_ROWS` are unset and `packages/catalog/records/loads/` contains only `.gitkeep`):
+Two evaluations were run, because real published load rows for the salted validation split are not in the repository (`BALLISTICS_ROWS`, `BALLISTICS_RECORDS`, and `VALIDATION_ROWS` are unset and `packages/catalog/records/loads/` contains only `.gitkeep`):
 
 1. **Synthetic powder-fit worlds (before vs after)**: the four truth worlds of [extrapolation margin](interior-powder-fit-extrapolation-margin.md) (`exact`, `inputs`, `structure-mild`, `structure`), 40 replicates per world, 5 charges from 2.2 to 2.6 g, both velocity-only ladders (4 m/s noise) and ladders with one pressure row at the middle charge (5 % sigma). Each replicate runs `fitPowder`, `powderPressureRange`, and `powderConfidence` before the change (input spread alone) and after the change (default `heldOutPressureP90 = 0.381` floor from [validation.md](../models/validation.md#results), 4,060 rows, earlier split rule). Metrics: label counts (`tight`, `moderate`, `loose`), median input relative half-width, median effective relative half-width, median and P90 signed relative excess $(p_\text{true} - \hat p) / \hat p$, and one-sided upper coverage $\Pr(p_\text{true} \le \hat p(1 + h))$.
 2. **Synthetic 12-source CLI evaluation**: 95 validation rows across 12 synthetic source tables of unequal size (3 to 20 rows per table) with source-level bias $\mathcal{N}(0.05, 0.12^2)$ and row noise $\mathcal{N}(0, 0.04^2)$ in signed relative excess $(p_\text{printed} - p_\text{model}) / p_\text{model}$, plus 5 training rows with zero pressure residual to verify that in-sample training rows do not pull the validation conformal bound downward. Scored with `verify` on the `validation` split.
@@ -46,7 +46,7 @@ q_{1-\alpha} = \inf\left\{t \in \mathbb{R} : \frac{1}{G+1}\sum_{g=1}^{G} \hat F_
 b = \max(0,\; q_{1-\alpha})
 $$
 
-This pooled-CDF formulation relates to the two-layer hierarchical conformal methods of [Dunn 2023](../bibliography.md#dunn-2023) (whose pooled-CDF estimator uses denominator $1/G$ with asymptotic guarantees) and [Lee 2023](../bibliography.md#lee-2023) (finite-sample hierarchical conformal inference). With denominator $G + 1$, the bound satisfies exact finite-sample group-exchangeable coverage $\mathbb{E}[\hat F_{G+1}(q_{1-\alpha})] \ge 1 - \alpha$: let $q^*$ be the smallest $t$ such that $(G+1)^{-1} \sum_{g=1}^{G+1} \hat F_g(t) \ge 1 - \alpha$ over the exchangeable groups $S_1, \dots, S_{G+1}$. Because $\hat F_{G+1}(t) \le 1$, any $t$ satisfying $(G+1)^{-1} \sum_{g=1}^{G} \hat F_g(t) \ge 1 - \alpha$ also satisfies $(G+1)^{-1} \sum_{g=1}^{G+1} \hat F_g(t) \ge 1 - \alpha$, hence $q_{1-\alpha} \ge q^*$ almost surely. By symmetry of the $G + 1$ exchangeable groups, $q^*$ is permutation-invariant, so $\mathbb{E}[\hat F_{G+1}(q_{1-\alpha})] \ge \mathbb{E}[\hat F_{G+1}(q^*)] = (G+1)^{-1} \sum_{g=1}^{G+1} \mathbb{E}[\hat F_g(q^*)] \ge 1 - \alpha$. Clamping $b = \max(0, q_{1-\alpha})$ only widens the upper bound when $q_{1-\alpha} < 0$.
+This pooled-CDF formulation relates to the two-layer hierarchical conformal methods of [Dunn 2023](../bibliography.md#dunn-2023) (whose pooled-CDF estimator uses denominator $1/G$ with asymptotic guarantees) and [Lee 2023](../bibliography.md#lee-2023) (finite-sample hierarchical conformal inference). With denominator $G + 1$, the bound satisfies exact finite-sample group-exchangeable coverage $\mathbb{E}[\hat F_{G+1}(q_{1-\alpha})] \ge 1 - \alpha$: let $q^*$ be the smallest $t$ such that $(G+1)^{-1} \sum_{g=1}^{G+1} \hat F_g(t) \ge 1 - \alpha$ over the exchangeable groups $S_1, \dots, S_{G+1}$. Because $\hat F_{G+1}(t) \ge 0$, any $t$ satisfying $(G+1)^{-1} \sum_{g=1}^{G} \hat F_g(t) \ge 1 - \alpha$ also satisfies $(G+1)^{-1} \sum_{g=1}^{G+1} \hat F_g(t) \ge 1 - \alpha$, hence $q_{1-\alpha} \ge q^*$ almost surely. By symmetry of the $G + 1$ exchangeable groups, $q^*$ is permutation-invariant, so $\mathbb{E}[\hat F_{G+1}(q_{1-\alpha})] \ge \mathbb{E}[\hat F_{G+1}(q^*)] = (G+1)^{-1} \sum_{g=1}^{G+1} \mathbb{E}[\hat F_g(q^*)] \ge 1 - \alpha$. Clamping $b = \max(0, q_{1-\alpha})$ only widens the upper bound when $q_{1-\alpha} < 0$.
 
 ## Numbers
 
@@ -82,11 +82,11 @@ Over 95 synthetic validation rows across 12 source tables (3 to 20 rows per sour
 | Leave-one-source-out row coverage    |          93.7 % |
 | Leave-one-source-out group coverage  |          91.7 % |
 
-Documented real-data reference (not rerun here because real rows are absent on this machine): 38.1 % P90 absolute pressure error over 4,060 rows on the earlier unsalted validation split ([validation.md](../models/validation.md#results)).
+Documented real-data reference (not rerun here because real load rows are not in the repository): 38.1 % P90 absolute pressure error over 4,060 rows on the earlier unsalted validation split ([validation.md](../models/validation.md#results)).
 
 ## Result
 
-Improved. Adopted the held-out peak-pressure P90 (38.1 %, `held-out-p90`) as the default floor in `powderConfidence`, implemented the finite-sample group-wise conformal upper bound in `@rangefoundry/statistics` and CLI `verify` (with held-out calibration and leave-one-source-out coverage), persisted optional `pressureModelError` in `userPowderFit`, and displayed the pressure label together with its included model error (or lack of one for legacy saved fits) on the tuning screen and workbench. Real salted validation calibration was not run because real load rows are not on this machine.
+Improved. Adopted the held-out peak-pressure P90 (38.1 %, `held-out-p90`) as the default floor in `powderConfidence`, implemented the finite-sample group-wise conformal upper bound in `@rangefoundry/statistics` and CLI `verify` (with held-out calibration and leave-one-source-out coverage), persisted optional `pressureModelError` in `userPowderFit`, and displayed the pressure label together with its included model error (or lack of one for legacy saved fits) on the tuning screen and workbench. Real salted validation calibration was not run because real load rows are not in the repository.
 
 ## Data basis
 

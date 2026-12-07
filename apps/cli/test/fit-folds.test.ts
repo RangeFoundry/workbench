@@ -57,6 +57,7 @@ describe('--folds', { timeout: 180_000 }, () => {
   it('scores each fold of the training and validation cartridges by a fit on the other folds', async () => {
     const r = await verify({ ...folded, folds: true })
     expect(r.split).toBe('training+validation')
+    expect(r.pressureBound).toMatchObject({ basis: 'training+validation' })
     expect(r.folds?.each.map((f) => f.cartridges)).toEqual([
       ['30-06-spring'],
       ['308-match'],

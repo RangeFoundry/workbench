@@ -7,6 +7,7 @@ import {
   type UserPowder,
   type UserPowderFit,
   type UserRecord,
+  userRecord,
 } from '@rangefoundry/schema'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/powder-designs.json' with { type: 'json' }
@@ -94,6 +95,15 @@ export const powderDesigns = (records: readonly UserRecord[]): PowderDesign[] =>
       ? [{ id: r.id, name: r.name, powder: built.powder, fit: r.data.fit }]
       : []
   })
+
+/** A stored user powder record parsed and built as a `PowderDesign` (preserving `fit`), or undefined when invalid or not a powder. */
+export function storedPowderDesign(raw: unknown, id: string): PowderDesign | undefined {
+  const r = userRecord.safeParse(raw)
+  if (!r.success || r.data.kind !== 'powder') return
+  const built = powderOf(r.data.data, r.data.name, id)
+  if (!('powder' in built)) return
+  return { id, name: r.data.name, powder: built.powder, fit: r.data.data.fit }
+}
 
 /** A refit names the record it refits, so the chain walks forward from `id`; `deleteRecords` relinks; undefined when no refit is stored. */
 export function newerFit(designs: readonly PowderDesign[], id: string): PowderDesign | undefined {

@@ -124,8 +124,8 @@ import { attachLoad, sessionRef } from '../lib/measurements.ts'
 import { nth } from '../lib/nth.ts'
 import { intoParam } from '../lib/open-loads.ts'
 import { fittedAtDefaultStart, powderValues, recordFill } from '../lib/powder-compare.ts'
-import { type PowderDesign, powderDesigns, powderOf } from '../lib/powder-designs.ts'
-import { isFitHandTuned, unchangedFromRecord } from '../lib/powder-record.ts'
+import { type PowderDesign, powderDesigns, storedPowderDesign } from '../lib/powder-designs.ts'
+import { activeFitConfidence, unchangedFromRecord } from '../lib/powder-record.ts'
 import { tuneDetail, tuneHeld, writeTuneLoad } from '../lib/powder-tune.ts'
 import {
   droppedIds,
@@ -2520,13 +2520,10 @@ export function useWorkbenchState() {
     const id = parseRef(ref)?.id ?? ''
     storedRecord(id)
       .then((raw) => {
-        const r = userRecord.safeParse(raw)
-        const built =
-          r.success && r.data.kind === 'powder' && powderOf(r.data.data, r.data.name, id)
+        const design = storedPowderDesign(raw, id)
         if (signal.aborted) return
-        if (!r.success || r.data.kind !== 'powder' || !built || !('powder' in built))
-          return lost('powder', ref)
-        takePowderDesign({ id, name: r.data.name, powder: built.powder }, true, keep)
+        if (!design) return lost('powder', ref)
+        takePowderDesign(design, true, keep)
       })
       .catch(() => {
         if (!signal.aborted) lost('powder', ref)
@@ -2944,13 +2941,12 @@ export function useWorkbenchState() {
         ],
       }),
       powderDesign: powderDesign?.name,
-      powderFitConfidence:
-        powderDesign?.fit && !isFitHandTuned(powderDesign, origin, siValues(a.run.fields), system)
-          ? {
-              label: powderDesign.fit.confidence,
-              modelError: powderDesign.fit.pressureModelError,
-            }
-          : undefined,
+      powderFitConfidence: activeFitConfidence(
+        powderDesign,
+        origin,
+        siValues(a.run.fields),
+        system,
+      ),
       identity: identityOf({
         cartridge,
         cartridgeDesign,

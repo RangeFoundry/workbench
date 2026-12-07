@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { compare, verify } from '../src/commands.ts'
 import { Refusal } from '../src/errors.ts'
+import { loadRecords } from '../src/records.ts'
 import type { Metrics } from '../src/result.ts'
 import { rowsPath } from './data.ts'
 import { recordRoots, rootWithEstimate, rowsCsv, writeRows } from './fixture.ts'
@@ -280,6 +281,52 @@ describe('verify pressure upper bound', () => {
       underPredicted: 1,
       coverage: 0.9,
       groupCoverage: 0.9,
+    })
+    // --split training must never calibrate a conformal bound on in-sample training rows
+    const trainRun = await verify({ ...options, rows, split: 'training' })
+    expect(trainRun.pressureBound).toBeUndefined()
+    expect(trainRun.overall.pressureBound).toEqual({
+      rows: 10,
+      groups: 10,
+      underPredicted: 0,
+      coverage: null,
+      groupCoverage: null,
+    })
+  })
+})
+
+describe('verify pressure upper bound on estimated capacity and legacy baselines', () => {
+  it('scores estimatedCapacity rows from an external source against the validation upper bound', async () => {
+    const estRecords = [...recordRoots, rootWithEstimate('7-62-x-54-r', 4.1)]
+    const validation = Array.from({ length: 10 }, (_, i) => ({
+      cartridge: '308-match',
+      charge: 2.0 + 0.05 * i,
+      velocity: 0,
+      pressure: 1 / (1.31 + 0.01 * i) - 1,
+      table: `v${i}`,
+    }))
+    const rows = writeRows(
+      rowsCsv(
+        [
+          ...validation,
+          {
+            cartridge: '7-62-x-54-r',
+            charge: 2.0,
+            velocity: 0,
+            pressure: 1 / 1.35 - 1,
+            table: 'ext-source',
+          },
+        ],
+        loadRecords(estRecords),
+      ),
+    )
+    const estRun = await verify({ ...options, rows, records: estRecords })
+    expect(estRun.estimatedCapacity?.pressureBound).toEqual({
+      rows: 1,
+      groups: 1,
+      underPredicted: 1,
+      coverage: 1,
+      groupCoverage: 1,
     })
   })
 

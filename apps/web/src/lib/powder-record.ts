@@ -4,6 +4,7 @@ import { linguiOf, loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/powder-record.json' with { type: 'json' }
 import { localDay } from './dates.ts'
 import { interiorQuantities } from './interior-quantities.ts'
+import type { StoredPowderConfidence } from './powder-confidence-text.ts'
 import { fixedFieldText, type UnitSystem } from './units.ts'
 
 loadEnglish(englishMessages)
@@ -70,7 +71,7 @@ export const fitMark = (
       )
 
 /** Whether any fitted parameter of `design` moved from its saved fit value `origin` at display precision in `s`. */
-export function isFitHandTuned(
+function isFitHandTuned(
   design: { powder: Powder; fit?: UserPowderFit | undefined } | undefined,
   origin: Record<string, number> | undefined,
   values: Record<string, number | undefined>,
@@ -84,6 +85,20 @@ export function isFitHandTuned(
     return quantity ? fixedFieldText(quantity, s, si) : `${si}`
   }
   return handTuned(design.powder, origin, values, shown)
+}
+
+/** The active saved fit's pressure confidence label when `design` has a fit with `origin` values and no fitted parameter was hand-tuned; undefined otherwise. */
+export function activeFitConfidence(
+  design: { powder: Powder; fit?: UserPowderFit | undefined } | undefined,
+  origin: Record<string, number> | undefined,
+  values: Record<string, number | undefined>,
+  s: UnitSystem,
+): StoredPowderConfidence | undefined {
+  if (!design?.fit || !origin || isFitHandTuned(design, origin, values, s)) return
+  return {
+    label: design.fit.confidence,
+    modelError: design.fit.pressureModelError,
+  }
 }
 
 /** `origin`: the record values the fit filled, `values`: the SI field values, compared as the fields write them in `s`; undefined for a powder not saved from a fit. */

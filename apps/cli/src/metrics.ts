@@ -92,10 +92,10 @@ function leaveOneSourceOutBounds(
   return loso
 }
 
-/** One-sided group-wise conformal upper bound on signed relative pressure excess (printed - model) / model grouped by source table, calibrated on held-out rows (`split` or out-of-fold); `boundFor` returns each calibration source's leave-one-source-out bound so no source enters its own coverage check, and the full bound for external sources. */
+/** One-sided group-wise conformal upper bound on signed relative pressure excess (printed - model) / model grouped by source table, calibrated on held-out rows (`validation`, `test`, or out-of-fold); `boundFor` returns each calibration source's leave-one-source-out bound so no source enters its own coverage check, and the full bound for external sources. */
 export function pressureBoundOf(
   calibration: readonly Outcome[],
-  basis: Split | typeof foldPool,
+  basis: Exclude<Split, 'training'> | typeof foldPool,
   level = pressureBoundLevel,
 ) {
   const { bySource, rows } = pressureExcessBySource(calibration)
@@ -380,18 +380,18 @@ export function groupsOf(
   }
 }
 
-/** What one model gave on the rows of `split`, with the velocity interval calibrated on `training` and the one-sided pressure bound calibrated on `split`. */
+/** What one model gave on the rows of `split`, with the velocity interval calibrated on `training` and optional held-out conformal pressure bound `bound`. */
 export function evaluate(
   split: readonly Outcome[],
   training: readonly Outcome[],
   by?: Grouping,
-  bound = pressureBoundOf(split, 'validation'),
+  bound?: ReturnType<typeof pressureBoundOf>,
 ): Omit<Evaluation, 'model' | 'modelVersion'> {
   const { byBarrel, trainingRows } = halfWidthOf(training)
   return {
     interval: { basis: 'training', byBarrel, trainingRows },
-    pressureBound: bound.summary,
-    ...groupsOf(split, widthByBarrel(byBarrel), by, bound.boundFor),
+    ...(bound && { pressureBound: bound.summary }),
+    ...groupsOf(split, widthByBarrel(byBarrel), by, bound?.boundFor),
   }
 }
 

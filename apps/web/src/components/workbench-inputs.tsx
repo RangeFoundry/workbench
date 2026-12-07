@@ -62,7 +62,7 @@ import { hasSensitivity } from '../lib/interior-request.ts'
 import { productLabel } from '../lib/manufacturers.ts'
 import { workbenchPressureNote } from '../lib/powder-confidence-text.ts'
 import { newerFit } from '../lib/powder-designs.ts'
-import { isFitHandTuned, loadFitMark, recordMark } from '../lib/powder-record.ts'
+import { activeFitConfidence, loadFitMark, recordMark } from '../lib/powder-record.ts'
 import { printedValue } from '../lib/print-format.ts'
 import { resetsToDefault } from '../lib/record-changes.ts'
 import { constructionRows, structureText } from '../lib/record-fields.ts'
@@ -1647,19 +1647,9 @@ function BurnlessNote() {
 function FitConfidenceNote() {
   const { powderDesign, origin, fields, system } = useLoad()
   const { i18n } = useLingui()
-  if (!powderDesign?.fit || isFitHandTuned(powderDesign, origin, siValues(fields), system))
-    return null
-  return (
-    <p className="note wide">
-      {workbenchPressureNote(
-        {
-          label: powderDesign.fit.confidence,
-          modelError: powderDesign.fit.pressureModelError,
-        },
-        i18n,
-      )}
-    </p>
-  )
+  const confidence = activeFitConfidence(powderDesign, origin, siValues(fields), system)
+  if (!confidence) return null
+  return <p className="note wide">{workbenchPressureNote(confidence, i18n)}</p>
 }
 
 /** The note on a load whose powder design has a newer fit, with the switch to it. */

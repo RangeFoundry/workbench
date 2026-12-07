@@ -34,7 +34,7 @@ import { shortName } from '../lib/load-tabs.ts'
 import { sampler } from '../lib/playback.ts'
 import { workbenchPressureValue } from '../lib/powder-confidence-text.ts'
 import { powderDesignNote } from '../lib/powder-designs.ts'
-import { isFitHandTuned, loadFitMark } from '../lib/powder-record.ts'
+import { activeFitConfidence, loadFitMark } from '../lib/powder-record.ts'
 import { printedField, printedValue } from '../lib/print-format.ts'
 import type { PrintChoice } from '../lib/print-sections.ts'
 import { inputsQuery, withRecordValues, withTab } from '../lib/query.ts'
@@ -249,16 +249,8 @@ function powderPrintRows(
   const { powderDesign, origin, fields, system } = load
   const values = siValues(fields)
   const mark = loadFitMark(powderDesign, origin, values, system, (day) => day, i18n)
-  const fitConfidence =
-    powderDesign?.fit && !isFitHandTuned(powderDesign, origin, values, system)
-      ? workbenchPressureValue(
-          {
-            label: powderDesign.fit.confidence,
-            modelError: powderDesign.fit.pressureModelError,
-          },
-          i18n,
-        )
-      : undefined
+  const confidence = activeFitConfidence(powderDesign, origin, values, system)
+  const fitConfidence = confidence && workbenchPressureValue(confidence, i18n)
   const name = load.powderLabel ?? ''
   return [
     [

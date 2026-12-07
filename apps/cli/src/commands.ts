@@ -386,7 +386,7 @@ async function evaluateModel(spec: string, options: Options, data: Prepared): Pr
   const estimated = run.filter((o) => o.estimatedCapacity && o.split === options.split)
   const all = estimatedNotUsed(run)
   const inSplit = all.filter((o) => o.split === options.split)
-  const bound = pressureBoundOf(inSplit, options.split)
+  const bound = options.split === 'training' ? undefined : pressureBoundOf(inSplit, options.split)
   const evaluation = evaluate(
     inSplit,
     all.filter((o) => o.split === 'training'),
@@ -413,7 +413,7 @@ async function evaluateModel(spec: string, options: Options, data: Prepared): Pr
       estimatedCapacity: metricsOf(
         estimated,
         widthByBarrel(evaluation.interval.byBarrel),
-        bound.boundFor,
+        bound?.boundFor,
       ),
     }),
     ...fitPartsOf(fitted),
