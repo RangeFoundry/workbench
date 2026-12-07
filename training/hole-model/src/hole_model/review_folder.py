@@ -52,6 +52,7 @@ The photos are third-party forum photos and not ours to publish: do not post or 
    Keys: 1 or Right for Fully correct, 2 or Up for Improve, 3 or Left for Unusable, Z or Backspace to go back.
    On a phone, swipe right for Fully correct and left for Unusable.
 3. Verdicts save in the browser as you go. Use the same browser to continue later.
+   Start over keeps the current verdicts as a backup in the browser and starts with none.
 4. When done, press Export and put the downloaded verdicts.json into this folder.
 """
 

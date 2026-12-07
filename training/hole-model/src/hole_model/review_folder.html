@@ -39,6 +39,7 @@
 <header>
   <button id="back" type="button">Back</button>
   <span id="where" class="grow"></span>
+  <button id="restart" type="button">Start over</button>
   <button id="export" type="button">Export</button>
 </header>
 <p id="warn" hidden>This browser does not keep verdicts for this file: they are lost on reload. Export before you close
@@ -67,7 +68,7 @@
 <script>
 "use strict";
 const ITEMS = /*ITEMS*/[];
-const KEY = "hole-mark-verdicts";
+const KEY = "hole-mark-verdicts-2";
 const $ = (id) => document.getElementById(id);
 let saved = {};
 try {
@@ -177,6 +178,18 @@ $("note-text").onkeydown = (e) => {
   if (e.key === "Escape") $("note").hidden = true;
 };
 $("back").onclick = back;
+$("restart").onclick = () => {
+  if (!confirm("Start over? The current verdicts move to a backup in this browser and every photo starts unjudged.")) return;
+  try {
+    localStorage.setItem(`${KEY}-backup-${new Date().toISOString()}`, JSON.stringify(saved));
+  } catch {
+    $("warn").hidden = false;
+  }
+  saved = {};
+  store();
+  history.length = 0;
+  show(ITEMS.length ? 0 : -1);
+};
 $("export").onclick = $("export-done").onclick = exportVerdicts;
 const KEYS = { 1: "correct", 2: "improve", 3: "unusable", ArrowRight: "correct", ArrowUp: "improve",
   ArrowLeft: "unusable" };

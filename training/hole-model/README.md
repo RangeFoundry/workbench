@@ -95,7 +95,7 @@ uv run python -m hole_model.review_folder --photos <corpus folder> --marks <mark
 
 With `--post-texts`, a local `manifest.json` that gives the `post_text` of each photo by its original `sha256`, each photo gets a shot-count hint: the counts its forum post states ("10 Schuss", "fünf Treffer", "5 shots"). A photo is flagged for a count check when its mark count is not a stated count or, with none stated, not 3, 5, 10 or 20; flagged photos come first. The hint is advisory, as a post may describe several groups, a series or sighting shots: it never changes marks and goes into `verdicts.json` beside each verdict.
 
-`index.html` opens by double-click, with no server. It shows one photo at a time, starting at the first without a verdict, and takes Fully correct, Improve (with an optional note) or Unusable by button, key or swipe. Verdicts stay in the browser's storage and Export downloads `verdicts.json`. A verdict belongs to the marks it was given on: rebuilt marks start unjudged.
+`index.html` opens by double-click, with no server. It shows one photo at a time, starting at the first without a verdict, and takes Fully correct, Improve (with an optional note) or Unusable by button, key or swipe. Verdicts stay in the browser's storage and Export downloads `verdicts.json`. Start over moves the current verdicts to a timestamped backup key in the same storage and starts with none. A verdict belongs to the marks it was given on: rebuilt marks start unjudged.
 
 ```sh
 uv run python -m hole_model.apply_verdicts --verdicts <review folder>/verdicts.json --marks <marks file>
