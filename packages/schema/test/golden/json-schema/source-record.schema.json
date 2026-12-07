@@ -47,10 +47,11 @@
       "type": "string",
       "enum": [
         "manufacturer",
+        "standard",
         "public",
         "community"
       ],
-      "description": "Who stands behind the source: manufacturer, public or community."
+      "description": "Who stands behind the source: manufacturer, standard, public or community."
     },
     "note": {
       "type": "string",

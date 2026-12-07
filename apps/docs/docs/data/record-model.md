@@ -51,9 +51,40 @@ A user record is `{id, kind, name, saved, data}`; the entity, with its `origin`,
 
 `load`, `caseCapacity`, `chronoSession`, `case` and `firearm` take any of the three; the user records `bullet`, `cartridge`, `powder` and `manufacturer` carry `origin: 'user'`.
 
-The finer standing of a citation (manufacturer, public, community) is `provenance.sources[].origin`. `manufacturer` is data the maker supplied or published: terms it states go in `terms`, and such a source carries no project license ([Published loads](published-loads.md#sources)).
+The finer standing of a citation (manufacturer, standard, public, community) is `provenance.sources[].origin`; `standard` is a standards body (C.I.P., SAAMI). `manufacturer` is data the maker supplied or published: terms it states go in `terms`, and such a source carries no project license ([Published loads](published-loads.md#sources)).
 
 A fitted source names the data the values were fitted to, and its `origin` says whose data that is. The public catalog holds a fitted source that states no origin or the origin `manufacturer` only on a manufacturer record and, for `interior` alone, on a powder (a maker's load table is the data such a source names): the check is `makerRows` of `@rangefoundry/catalog`, run over the committed records by `tools/test/catalog/maker-rows.test.ts`. A source without its own `kind` takes the kind of the record's provenance, so on a record whose provenance kind is `fitted` a source for other values (a name, a country) states its own `kind`.
+
+## Confidence
+
+Every value carries a confidence class, `high`, `medium` or `low`, derived from where it comes from and never typed in (`packages/schema/src/confidence.ts`). A value is a leaf of a bullet, powder, cartridge, case or case capacity record that holds a number; a quantity (`{ value }`) or an array counts as one (`valuePaths`).
+
+A source's class follows from its kind (its own `kind`, else the record's) and its `origin` (`statedConfidence`):
+
+| Kind                            | Origin                                                                                                           | Class    |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
+| `published`, `measured`         | `standard`, or `manufacturer` with a `publisher` that starts with the name of the record's maker as a whole word | `high`   |
+| `published`, `measured`         | any other: `public`, `community`, another maker's, or none stated                                                | `medium` |
+| `derived`, `computed`, `fitted` | any                                                                                                              | `medium` |
+
+- A source lowers that class with `lowered`: `{ class, reason }`, `class` `medium` or `low`, the reason in words ("lot unknown", "sources disagree beyond their tolerance", "assumed, none found"). `high` is no value of `lowered`, so nothing raises a class above what kind and origin give.
+- A value's sources are those whose `fields` name it or a path above it, and those without `fields`. A group of values (such as `interior`) also takes the sources of a path below it. Its class is the lowest of theirs (`valueConfidence`). The maker of a case capacity is its `caseManufacturer`.
+- A value derived from others is never above the lowest of its inputs (`lowestConfidence`), and a derived, computed or fitted value is at most `medium`.
+- `data:validate` refuses a value of a bullet, powder, cartridge, case or case capacity that no source supports, so its class cannot be derived, and a `lowered` class that is not below the class kind and origin give (`checkConfidence` in `packages/catalog/src/confidence.ts`). The check runs on the records as read, with each cited source record resolved: a schema sees one record and not the origin of the source record it cites, so it checks only the shape of `lowered`.
+
+A user value has no provenance; the web app classes it by how it was entered (`apps/web/src/lib/confidence.ts`):
+
+| User value                                                                  | Class                  |
+| --------------------------------------------------------------------------- | ---------------------- |
+| a measured case capacity (water capacity, in the workbench or a case group) | `high`                 |
+| a value typed in a designer or the workbench, no method stated              | `medium`               |
+| a bullet value measured from a photograph                                   | `low`                  |
+| a design value that follows its catalogue base                              | the base value's class |
+| a user powder, typed or fitted                                              | `medium`               |
+| a user powder run at a charge outside the charges of its fit                | `low`                  |
+| a catalogue powder without a burn model, its model values typed             | `medium`               |
+
+The record pages and the designers show the class beside each value, with its source on hover, focus or tap. A simulation shows the lowest class among the values that drive its peak pressure: the case capacity (an approximate volume from the outline is `low`), the bullet length and seating, and the powder. A `low` class there is a warning of the run.
 
 ## References and ids
 
@@ -127,7 +158,7 @@ A user cartridge cannot override `defaults`. `data:validate` checks the default 
 
 ## Powder
 
-A powder needs no name-only marker: only `id`, `manufacturer` and `name` are required, so a powder with only a name is a valid record. `provenance` is required unless the record holds basic fields only (`powderBasicFields`).
+A powder needs no name-only marker: only `id`, `manufacturer` and `name` are required, so a powder with only a name is a valid record. `provenance` is required unless the record holds basic fields only (`powderBasicFields`); a basic field that holds a number (a burn-rate chart's position) still needs a source for its [confidence class](#confidence) in the catalogue.
 
 Two basic fields carry what the makers state:
 

@@ -993,8 +993,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -1305,8 +1323,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -1860,8 +1896,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -2062,8 +2116,26 @@
                                     },
                                     "origin": {
                                       "type": "string",
-                                      "enum": ["manufacturer", "public", "community"],
-                                      "description": "Who stands behind the source: manufacturer, public or community."
+                                      "enum": ["manufacturer", "standard", "public", "community"],
+                                      "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                    },
+                                    "lowered": {
+                                      "type": "object",
+                                      "properties": {
+                                        "class": {
+                                          "type": "string",
+                                          "enum": ["medium", "low"],
+                                          "description": "The confidence class, below the derived one."
+                                        },
+                                        "reason": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Why the class is lowered, such as \"lot unknown\"."
+                                        }
+                                      },
+                                      "required": ["class", "reason"],
+                                      "additionalProperties": false,
+                                      "description": "A lower confidence class for the values this source supports, with the reason."
                                     },
                                     "run": {
                                       "type": "object",
@@ -2662,8 +2734,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -3319,8 +3409,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -3852,8 +3960,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -4777,8 +4903,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -6409,8 +6553,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -7952,8 +8114,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -8388,8 +8568,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -10149,8 +10347,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -11562,8 +11778,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -12483,8 +12717,31 @@
                                           },
                                           "origin": {
                                             "type": "string",
-                                            "enum": ["manufacturer", "public", "community"],
-                                            "description": "Who stands behind the source: manufacturer, public or community."
+                                            "enum": [
+                                              "manufacturer",
+                                              "standard",
+                                              "public",
+                                              "community"
+                                            ],
+                                            "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                          },
+                                          "lowered": {
+                                            "type": "object",
+                                            "properties": {
+                                              "class": {
+                                                "type": "string",
+                                                "enum": ["medium", "low"],
+                                                "description": "The confidence class, below the derived one."
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Why the class is lowered, such as \"lot unknown\"."
+                                              }
+                                            },
+                                            "required": ["class", "reason"],
+                                            "additionalProperties": false,
+                                            "description": "A lower confidence class for the values this source supports, with the reason."
                                           },
                                           "run": {
                                             "type": "object",
@@ -13416,8 +13673,31 @@
                                           },
                                           "origin": {
                                             "type": "string",
-                                            "enum": ["manufacturer", "public", "community"],
-                                            "description": "Who stands behind the source: manufacturer, public or community."
+                                            "enum": [
+                                              "manufacturer",
+                                              "standard",
+                                              "public",
+                                              "community"
+                                            ],
+                                            "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                          },
+                                          "lowered": {
+                                            "type": "object",
+                                            "properties": {
+                                              "class": {
+                                                "type": "string",
+                                                "enum": ["medium", "low"],
+                                                "description": "The confidence class, below the derived one."
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Why the class is lowered, such as \"lot unknown\"."
+                                              }
+                                            },
+                                            "required": ["class", "reason"],
+                                            "additionalProperties": false,
+                                            "description": "A lower confidence class for the values this source supports, with the reason."
                                           },
                                           "run": {
                                             "type": "object",
@@ -15127,8 +15407,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -15285,8 +15583,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -17289,8 +17605,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -17458,8 +17792,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -17627,8 +17979,26 @@
                                       },
                                       "origin": {
                                         "type": "string",
-                                        "enum": ["manufacturer", "public", "community"],
-                                        "description": "Who stands behind the source: manufacturer, public or community."
+                                        "enum": ["manufacturer", "standard", "public", "community"],
+                                        "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                      },
+                                      "lowered": {
+                                        "type": "object",
+                                        "properties": {
+                                          "class": {
+                                            "type": "string",
+                                            "enum": ["medium", "low"],
+                                            "description": "The confidence class, below the derived one."
+                                          },
+                                          "reason": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Why the class is lowered, such as \"lot unknown\"."
+                                          }
+                                        },
+                                        "required": ["class", "reason"],
+                                        "additionalProperties": false,
+                                        "description": "A lower confidence class for the values this source supports, with the reason."
                                       },
                                       "run": {
                                         "type": "object",
@@ -21225,8 +21595,31 @@
                                           },
                                           "origin": {
                                             "type": "string",
-                                            "enum": ["manufacturer", "public", "community"],
-                                            "description": "Who stands behind the source: manufacturer, public or community."
+                                            "enum": [
+                                              "manufacturer",
+                                              "standard",
+                                              "public",
+                                              "community"
+                                            ],
+                                            "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                          },
+                                          "lowered": {
+                                            "type": "object",
+                                            "properties": {
+                                              "class": {
+                                                "type": "string",
+                                                "enum": ["medium", "low"],
+                                                "description": "The confidence class, below the derived one."
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Why the class is lowered, such as \"lot unknown\"."
+                                              }
+                                            },
+                                            "required": ["class", "reason"],
+                                            "additionalProperties": false,
+                                            "description": "A lower confidence class for the values this source supports, with the reason."
                                           },
                                           "run": {
                                             "type": "object",
@@ -22377,8 +22770,31 @@
                                           },
                                           "origin": {
                                             "type": "string",
-                                            "enum": ["manufacturer", "public", "community"],
-                                            "description": "Who stands behind the source: manufacturer, public or community."
+                                            "enum": [
+                                              "manufacturer",
+                                              "standard",
+                                              "public",
+                                              "community"
+                                            ],
+                                            "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                          },
+                                          "lowered": {
+                                            "type": "object",
+                                            "properties": {
+                                              "class": {
+                                                "type": "string",
+                                                "enum": ["medium", "low"],
+                                                "description": "The confidence class, below the derived one."
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Why the class is lowered, such as \"lot unknown\"."
+                                              }
+                                            },
+                                            "required": ["class", "reason"],
+                                            "additionalProperties": false,
+                                            "description": "A lower confidence class for the values this source supports, with the reason."
                                           },
                                           "run": {
                                             "type": "object",
@@ -24199,8 +24615,31 @@
                                           },
                                           "origin": {
                                             "type": "string",
-                                            "enum": ["manufacturer", "public", "community"],
-                                            "description": "Who stands behind the source: manufacturer, public or community."
+                                            "enum": [
+                                              "manufacturer",
+                                              "standard",
+                                              "public",
+                                              "community"
+                                            ],
+                                            "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                          },
+                                          "lowered": {
+                                            "type": "object",
+                                            "properties": {
+                                              "class": {
+                                                "type": "string",
+                                                "enum": ["medium", "low"],
+                                                "description": "The confidence class, below the derived one."
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Why the class is lowered, such as \"lot unknown\"."
+                                              }
+                                            },
+                                            "required": ["class", "reason"],
+                                            "additionalProperties": false,
+                                            "description": "A lower confidence class for the values this source supports, with the reason."
                                           },
                                           "run": {
                                             "type": "object",
@@ -25472,8 +25911,31 @@
                                           },
                                           "origin": {
                                             "type": "string",
-                                            "enum": ["manufacturer", "public", "community"],
-                                            "description": "Who stands behind the source: manufacturer, public or community."
+                                            "enum": [
+                                              "manufacturer",
+                                              "standard",
+                                              "public",
+                                              "community"
+                                            ],
+                                            "description": "Who stands behind the source: manufacturer, standard, public or community."
+                                          },
+                                          "lowered": {
+                                            "type": "object",
+                                            "properties": {
+                                              "class": {
+                                                "type": "string",
+                                                "enum": ["medium", "low"],
+                                                "description": "The confidence class, below the derived one."
+                                              },
+                                              "reason": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Why the class is lowered, such as \"lot unknown\"."
+                                              }
+                                            },
+                                            "required": ["class", "reason"],
+                                            "additionalProperties": false,
+                                            "description": "A lower confidence class for the values this source supports, with the reason."
                                           },
                                           "run": {
                                             "type": "object",
@@ -26304,8 +26766,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -27625,8 +28105,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -28095,8 +28593,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -28771,8 +29287,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",
@@ -29183,8 +29717,26 @@
                               },
                               "origin": {
                                 "type": "string",
-                                "enum": ["manufacturer", "public", "community"],
-                                "description": "Who stands behind the source: manufacturer, public or community."
+                                "enum": ["manufacturer", "standard", "public", "community"],
+                                "description": "Who stands behind the source: manufacturer, standard, public or community."
+                              },
+                              "lowered": {
+                                "type": "object",
+                                "properties": {
+                                  "class": {
+                                    "type": "string",
+                                    "enum": ["medium", "low"],
+                                    "description": "The confidence class, below the derived one."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Why the class is lowered, such as \"lot unknown\"."
+                                  }
+                                },
+                                "required": ["class", "reason"],
+                                "additionalProperties": false,
+                                "description": "A lower confidence class for the values this source supports, with the reason."
                               },
                               "run": {
                                 "type": "object",

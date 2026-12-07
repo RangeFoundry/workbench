@@ -13,16 +13,38 @@ export const provenanceKind: z.ZodEnum<
   z.core.util.ToEnum<'published' | 'measured' | 'derived' | 'fitted' | 'computed'>
 > = provenanceKindParser satisfies Exact<typeof provenanceKind, typeof provenanceKindParser>
 
-const sourceOriginParser = z.enum(['manufacturer', 'public', 'community'])
+const sourceOriginParser = z.enum(['manufacturer', 'standard', 'public', 'community'])
 
 /**
  * Who stands behind a source: the `manufacturer` (data it supplied or published; terms it states
- * go in `terms`), `public` data under an open license or in the public domain (it can come from a
- * manufacturer too), or `community` contributions.
+ * go in `terms`), a `standard` body (C.I.P., SAAMI), `public` data under an open license or in the
+ * public domain (it can come from a manufacturer too), or `community` contributions.
  * Inferred type: {@link SourceOrigin}.
  */
-export const sourceOrigin: z.ZodEnum<z.core.util.ToEnum<'manufacturer' | 'public' | 'community'>> =
-  sourceOriginParser satisfies Exact<typeof sourceOrigin, typeof sourceOriginParser>
+export const sourceOrigin: z.ZodEnum<
+  z.core.util.ToEnum<'manufacturer' | 'standard' | 'public' | 'community'>
+> = sourceOriginParser satisfies Exact<typeof sourceOrigin, typeof sourceOriginParser>
+
+const loweredParser = z
+  .object({
+    class: z.enum(['medium', 'low']).describe('The confidence class, below the derived one.'),
+    reason: z.string().min(1).describe('Why the class is lowered, such as "lot unknown".'),
+  })
+  .strict()
+
+/**
+ * A lower confidence class for the values a source supports, with the reason: a lot or unit that is
+ * unknown, sources that disagree beyond their tolerance, a value assumed because none was found.
+ * `high` is not a value: nothing raises a class above what the source's kind and origin give.
+ * Inferred type: {@link Lowered}.
+ */
+export const lowered: z.ZodObject<
+  {
+    class: z.ZodEnum<z.core.util.ToEnum<'medium' | 'low'>>
+    reason: z.ZodString
+  },
+  z.core.$strict
+> = loweredParser satisfies Exact<typeof lowered, typeof loweredParser>
 
 /** Whether a source's `terms` is a link: it starts with http:// or https://. Any other text is a note. */
 export const isWebLink = (text: string): boolean => /^https?:\/\//.test(text)
@@ -93,7 +115,10 @@ const sourceParser = z.object({
     )
     .optional(),
   origin: sourceOrigin
-    .describe('Who stands behind the source: manufacturer, public or community.')
+    .describe('Who stands behind the source: manufacturer, standard, public or community.')
+    .optional(),
+  lowered: lowered
+    .describe('A lower confidence class for the values this source supports, with the reason.')
     .optional(),
   run: z
     .object({
@@ -153,6 +178,8 @@ export const source: z.ZodObject<{
   terms: z.ZodOptional<z.ZodString>
   /** Who stands behind the source; `title` names the actual source (for example the site and the table). */
   origin: z.ZodOptional<typeof sourceOrigin>
+  /** A lower confidence class for the values this source supports, with the reason; never a higher one. */
+  lowered: z.ZodOptional<typeof lowered>
   /** The fit run behind a `fitted` source: model version id the report names, report of its evaluation (absent in the public catalog). */
   run: z.ZodOptional<
     z.ZodObject<{ version: z.ZodString; report: z.ZodOptional<z.ZodString> }, z.core.$strict>
@@ -170,7 +197,7 @@ export const source: z.ZodObject<{
 >
 
 const sourceRecordParser = sourceParser
-  .omit({ page: true, fields: true, kind: true, run: true, entry: true })
+  .omit({ page: true, fields: true, kind: true, run: true, entry: true, lowered: true })
   .extend({ id: recordId, title: sourceParser.shape.title.unwrap() })
   .strict()
 
@@ -180,7 +207,10 @@ const sourceRecordParser = sourceParser
  * Inferred type: {@link SourceRecord}.
  */
 export const sourceRecord: z.ZodObject<
-  Omit<(typeof source)['shape'], 'page' | 'fields' | 'kind' | 'run' | 'entry' | 'title'> & {
+  Omit<
+    (typeof source)['shape'],
+    'page' | 'fields' | 'kind' | 'run' | 'entry' | 'lowered' | 'title'
+  > & {
     id: typeof recordId
     title: z.ZodString
   },
@@ -196,6 +226,7 @@ const sourceReferenceParser = sourceParser
     fields: true,
     kind: true,
     run: true,
+    lowered: true,
     note: true,
   })
   .extend({ source: recordId })
@@ -203,7 +234,7 @@ const sourceReferenceParser = sourceParser
 
 /**
  * A record's citation of a {@link sourceRecord}: its id and the parts of this record (page, fields,
- * kind, note, and the URL, SHA-256 and retrieval date of a file of its own). Resolved on reading,
+ * kind, lowered class, note, and the URL, SHA-256 and retrieval date of a file of its own). Resolved on reading,
  * each part set here replaces the one of the source record, a note goes before the source
  * record's note.
  * Inferred type: {@link SourceReference}.
@@ -211,7 +242,7 @@ const sourceReferenceParser = sourceParser
 export const sourceReference: z.ZodObject<
   Pick<
     (typeof source)['shape'],
-    'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'note'
+    'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'lowered' | 'note'
   > & { source: typeof recordId },
   z.core.$strict
 > = sourceReferenceParser satisfies Exact<typeof sourceReference, typeof sourceReferenceParser>
@@ -238,7 +269,9 @@ export interface Source extends z.infer<typeof source> {}
 export interface SourceRecord extends z.infer<typeof sourceRecord> {}
 /** A record's citation of a source record by id, with the parts of this record. */
 export interface SourceReference extends z.infer<typeof sourceReference> {}
-/** Who stands behind a source: `manufacturer`, `public` or `community`. */
+/** Who stands behind a source: `manufacturer`, `standard`, `public` or `community`. */
 export type SourceOrigin = z.infer<typeof sourceOrigin>
+/** A lower confidence class of a source's values and its reason. */
+export interface Lowered extends z.infer<typeof lowered> {}
 /** The provenance block of a record: kind and at least one source. */
 export interface Provenance extends z.infer<typeof provenance> {}
