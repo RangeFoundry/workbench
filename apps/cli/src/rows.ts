@@ -3,6 +3,12 @@ import { join } from 'node:path'
 import { DataError, NoInputError } from './errors.ts'
 import { systemErrorCode } from './system-error.ts'
 
+/** Provenance class of a load row: maker pressure-tested table, independent measurement with method stated, or anything else. */
+export const sourceClasses = ['maker-tested', 'independent', 'other'] as const
+
+/** One of {@link sourceClasses}. */
+export type SourceClass = (typeof sourceClasses)[number]
+
 /** One load row: records by id, the load and the printed result. */
 export interface Row {
   /** 1-based line in its file. */
@@ -40,7 +46,12 @@ export interface Row {
   printedBullet?: string | undefined
   /** A free label of the source table: carried with the row, part of a result only as a factor key of `--pressure-factor table` or `table-cartridge` and as the source of a charge elasticity ladder. */
   table?: string | undefined
+  /** Provenance class of the row (`maker-tested`, `independent` or `other`); defaults to `other` when omitted. */
+  sourceClass?: SourceClass | undefined
 }
+
+/** The source class of `row`, defaulting to `other` when omitted. */
+export const sourceClassOf = (row: Row): SourceClass => row.sourceClass ?? 'other'
 
 /** The rows of a path and the bytes they were read from. */
 export interface RowFiles {
@@ -67,6 +78,7 @@ const columns = {
   rifle: 'text',
   lot: 'text',
   table: 'text',
+  source_class: 'sourceClass',
 } as const
 type Column = keyof typeof columns
 const isColumn = (name: string): name is Column => Object.hasOwn(columns, name)
@@ -101,10 +113,24 @@ function records(text: string, name: string): { fields: string[]; line: number }
 
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 
+/** Whether `value` is a recognized validation source class. */
+function isSourceClass(value: string): value is SourceClass {
+  return sourceClasses.some((c) => c === value)
+}
+
+/** `value` as a source class when recognized, else undefined. */
+function parseSourceClass(value: string): SourceClass | undefined {
+  return isSourceClass(value) ? value : undefined
+}
+
 /** The problem with a value of the kind `kind`, or undefined. The value itself is never quoted. */
 function valueProblem(kind: (typeof columns)[Column], value: string): string | undefined {
   if (kind === 'text') return undefined
   if (kind === 'id') return value === '' ? 'is empty' : undefined
+  if (kind === 'sourceClass')
+    return value === '' || isSourceClass(value)
+      ? undefined
+      : `must be one of ${sourceClasses.join(', ')}`
   return value === '' ? undefined : numberProblem(kind, value)
 }
 
@@ -161,6 +187,7 @@ function toRow(
       rifle: cell('rifle') || undefined,
       lot: cell('lot') || undefined,
       table: cell('table') || undefined,
+      sourceClass: parseSourceClass(cell('source_class')),
     },
   }
 }

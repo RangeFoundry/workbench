@@ -84,6 +84,7 @@ function rowOf(
     barrel: load.barrel?.length?.value,
     coal: load.coal?.value,
     table,
+    sourceClass: 'maker-tested',
   }
 }
 

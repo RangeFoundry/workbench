@@ -31,7 +31,7 @@ import {
   type VerifyResult,
   verifyResult,
 } from './result.ts'
-import { type Row, readRows } from './rows.ts'
+import { type Row, readRows, sourceClasses } from './rows.ts'
 import { type Split, splitOf, splitSalt } from './split.ts'
 import { systemErrorCode } from './system-error.ts'
 import {
@@ -432,6 +432,142 @@ function fitSubsetScorer(options: Options, data: Prepared, model: Model): Subset
   }
 }
 
+/** Maps each powder id in `items` to its ascending row indices. */
+function indicesByPowder(items: readonly Outcome[]) {
+  const map = new Map<string, number[]>()
+  for (const o of items) {
+    const list = map.get(o.row.powder)
+    if (list) list.push(o.index)
+    else map.set(o.row.powder, [o.index])
+  }
+  return map
+}
+
+/** Whether two optional ascending index arrays hold the exact same row indices. */
+function sameIndices(a: readonly number[] | undefined, b: readonly number[] | undefined) {
+  const la = a?.length ?? 0
+  const lb = b?.length ?? 0
+  if (la !== lb) return false
+  for (let i = 0; i < la; i++) if (a?.[i] !== b?.[i]) return false
+  return true
+}
+
+/** Reuses clean outcomes and recomputes outcomes for rows whose powder was refitted or dropped. */
+function reuseOutcomes(
+  items: readonly Outcome[],
+  dirty: ReadonlySet<string>,
+  run: { rows: readonly Row[]; records: Records; model: InteriorModel; split: Split },
+) {
+  const dirtyItems = items.filter((o) => dirty.has(o.row.powder))
+  if (dirtyItems.length === 0) return [...items]
+  const fresh = estimatedNotUsed(
+    outcomes(
+      dirtyItems.map((o) => nth(run.rows, o.index)),
+      run.records,
+      run.model,
+      [run.split],
+    ),
+  )
+  const byIndex = new Map(dirtyItems.map((o, i) => [o.index, { ...nth(fresh, i), index: o.index }]))
+  return items.map((o) => byIndex.get(o.index) ?? o)
+}
+
+/** Context for exact unchanged-powder reuse when powders are fitted independently. */
+interface IndependentFitContext {
+  options: Options
+  data: Prepared
+  model: Model
+  mainFitted: ReturnType<typeof fitOf>
+  mainIndices: ReadonlyMap<string, number[]>
+}
+
+/** Partitions powders in `kept` and `held` into unchanged (copied from `mainFitted`), dropped, and changed. */
+function partitionPowders(
+  ctx: IndependentFitContext,
+  kept: readonly Outcome[],
+  held: readonly Outcome[],
+) {
+  const keptIndices = indicesByPowder(kept)
+  const names = new Set([...kept, ...held].map((o) => o.row.powder))
+  const powders: ReturnType<typeof fitOf>['powders'] = {}
+  const notFitted: ReturnType<typeof fitOf>['notFitted'] = {}
+  const changed = new Set<string>()
+  const dirty = new Set<string>()
+  for (const id of names) {
+    if (!ctx.data.records.powders.get(id)?.interior) continue
+    const own = keptIndices.get(id)
+    if (sameIndices(own, ctx.mainIndices.get(id))) {
+      const value = ctx.mainFitted.powders[id]
+      if (value) powders[id] = value
+      else notFitted[id] = ctx.mainFitted.notFitted[id] ?? 'noUsableRow'
+    } else if (!own || own.length === 0) {
+      notFitted[id] = 'noUsableRow'
+      dirty.add(id)
+    } else {
+      changed.add(id)
+      dirty.add(id)
+    }
+  }
+  return { powders, notFitted, changed, dirty }
+}
+
+/** Scorer that reuses `mainFitted` for powders whose training rows did not change and refits only changed powders; bit-for-bit identical to full refitting when powders are fitted independently. */
+function independentSubsetScorer(ctx: IndependentFitContext): SubsetScorer {
+  const subsetOptions = { ...ctx.options, family: undefined }
+  return (kept, held) => {
+    if (kept.length === 0 || held.length === 0) return null
+    const { powders, notFitted, changed, dirty } = partitionPowders(ctx, kept, held)
+    if (changed.size > 0) {
+      const rows = kept
+        .filter((o) => changed.has(o.row.powder))
+        .map((o) => nth(ctx.data.rows, o.index))
+      try {
+        const refit = fitOf(subsetOptions, { ...ctx.data, rows }, ctx.model, ['training'])
+        Object.assign(powders, refit.powders)
+        Object.assign(notFitted, refit.notFitted)
+      } catch (error) {
+        if (error instanceof Refusal || error instanceof DataError) return null
+        throw error
+      }
+    }
+    const records = withFit(ctx.data.records, { powders, notFitted })
+    const base = { rows: ctx.data.rows, records, model: ctx.model.interior }
+    const keptOut = reuseOutcomes(kept, dirty, { ...base, split: 'training' })
+    if (keptOut.filter(isUsed).length === 0) return null
+    const heldOut = reuseOutcomes(held, dirty, { ...base, split: 'validation' })
+    return {
+      interval: { basis: 'training', ...halfWidthOf(keptOut) },
+      scored: heldOut,
+      fit: summaryOf({ velocitySigma: ctx.mainFitted.velocitySigma, powders, notFitted }),
+    }
+  }
+}
+
+/** Picks the subset scorer for validation splits: exact unchanged-powder reuse when powders fit independently, full subset refit for coupled fit options, else cached outcomes. */
+function subsetScorerFor(run: {
+  options: Options
+  data: Prepared
+  model: Model
+  fitted: Fitted
+  training: Outcome[]
+}): SubsetScorer {
+  if (run.options.params !== 'fit-on-training') return cachedScorer
+  const fitted = run.fitted
+  const coupled =
+    run.options.exponent !== undefined ||
+    run.options.pressureSigma !== undefined ||
+    run.options.energy !== undefined
+  if (coupled || !fitted || !('powders' in fitted))
+    return fitSubsetScorer(run.options, run.data, run.model)
+  return independentSubsetScorer({
+    options: run.options,
+    data: run.data,
+    model: run.model,
+    mainFitted: fitted,
+    mainIndices: indicesByPowder(run.training),
+  })
+}
+
 /** Leave-one-source-out and blocked extrapolation splits for a `--split validation` run; empty otherwise. */
 function validationSplitsOf(
   include: boolean,
@@ -439,15 +575,13 @@ function validationSplitsOf(
     options: Options
     data: Prepared
     model: Model
+    fitted: Fitted
     training: Outcome[]
     validation: Outcome[]
   },
 ) {
   if (!include) return {}
-  const scorer =
-    run.options.params === 'fit-on-training'
-      ? fitSubsetScorer(run.options, run.data, run.model)
-      : cachedScorer
+  const scorer = subsetScorerFor(run)
   return {
     leaveOneSourceOut: leaveOneSourceOut(run.training, run.validation, scorer),
     extrapolation: extrapolationSplits(run.training, run.validation, run.data.records, scorer),
@@ -495,6 +629,7 @@ async function evaluateModel(
       options,
       data,
       model,
+      fitted,
       training,
       validation: inSplit,
     }),
@@ -790,8 +925,19 @@ function changesOf(baseline: Omit<Evaluated, 'rows'>, candidate: Omit<Evaluated,
     const change = changeOf(before, after)
     return oneWidth ? { ...change, intervalCoverage: null } : change
   }
+  const classes = sourceClasses.filter(
+    (c) => baseline.bySourceClass?.[c] !== undefined || candidate.bySourceClass?.[c] !== undefined,
+  )
   return {
     overall: changeIn(baseline.overall, candidate.overall),
+    ...(classes.length > 0 && {
+      bySourceClass: Object.fromEntries(
+        classes.map((c) => [
+          c,
+          changeIn(baseline.bySourceClass?.[c], candidate.bySourceClass?.[c]),
+        ]),
+      ),
+    }),
     byFamily: Object.fromEntries(
       [...families]
         .toSorted(compareKeys)

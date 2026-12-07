@@ -5,6 +5,7 @@ import type { Outcome } from './evaluate.ts'
 import { reasons } from './evaluate.ts'
 import { basisOf } from './fit.ts'
 import type { Change, Evaluation, Metrics } from './result.ts'
+import { type SourceClass, sourceClasses, sourceClassOf } from './rows.ts'
 
 type Used = Outcome & { prediction: { velocity: number; pressure: number } }
 
@@ -269,10 +270,24 @@ const keyOf: Record<Grouping, (o: Outcome) => string> = {
   construction: (o) => o.construction,
 }
 
-/** The metrics of the rows of `split`, all together and by family, powder and `by`. */
+/** The metrics of `items` per source class present (`maker-tested`, `independent`, `other`), in canonical order. */
+export function groupBySourceClass(
+  items: readonly Outcome[],
+  halfWidth: HalfWidth,
+): Partial<Record<SourceClass, Metrics>> {
+  const entries: [SourceClass, Metrics][] = []
+  for (const cls of sourceClasses) {
+    const list = items.filter((o) => sourceClassOf(o.row) === cls)
+    if (list.length > 0) entries.push([cls, metricsOf(list, halfWidth)])
+  }
+  return Object.fromEntries(entries) as Partial<Record<SourceClass, Metrics>>
+}
+
+/** The metrics of the rows of `split`, all together and by source class, family, powder and `by`. */
 export function groupsOf(split: readonly Outcome[], halfWidth: HalfWidth, by?: Grouping) {
   return {
     overall: metricsOf(split, halfWidth),
+    bySourceClass: groupBySourceClass(split, halfWidth),
     byFamily: grouped(split, keyOf.family, halfWidth),
     byPowder: grouped(split, keyOf.powder, halfWidth),
     ...(by && { grouped: { by, groups: grouped(split, keyOf[by], halfWidth) } }),

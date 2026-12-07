@@ -289,6 +289,10 @@
           "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
           "additionalProperties": false
         },
+        "bySourceClass": {
+          "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+          "$ref": "#/$defs/metricsBySourceClass"
+        },
         "byFamily": {
           "type": "object",
           "propertyNames": {
@@ -2211,6 +2215,10 @@
                   "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
                   "additionalProperties": false,
                   "description": "Validation rows of every held-out source pooled, each scored against training rows of other stated sources only; no source name is printed."
+                },
+                "bySourceClass": {
+                  "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+                  "$ref": "#/$defs/metricsBySourceClass"
                 }
               },
               "required": ["sources", "interval", "overall"],
@@ -2622,6 +2630,10 @@
               },
               "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
               "additionalProperties": false
+            },
+            "bySourceClass": {
+              "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+              "$ref": "#/$defs/metricsBySourceClass"
             },
             "byFamily": {
               "type": "object",
@@ -3944,6 +3956,10 @@
               },
               "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
               "additionalProperties": false
+            },
+            "bySourceClass": {
+              "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+              "$ref": "#/$defs/metricsBySourceClass"
             },
             "byFamily": {
               "type": "object",
@@ -5273,6 +5289,52 @@
                 "intervalCoverage"
               ],
               "additionalProperties": false
+            },
+            "bySourceClass": {
+              "description": "Per source class (`maker-tested`, `independent`, `other`), when present.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": ["maker-tested", "independent", "other"]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "usedRows": {
+                    "type": "number",
+                    "description": "Candidate minus baseline used rows."
+                  },
+                  "velocityMedian": {
+                    "description": "Candidate minus baseline; null where either has none.",
+                    "type": ["number", "null"]
+                  },
+                  "velocityP90": {
+                    "description": "Candidate minus baseline; null where either has none.",
+                    "type": ["number", "null"]
+                  },
+                  "pressureMedian": {
+                    "description": "Candidate minus baseline; null where either has none.",
+                    "type": ["number", "null"]
+                  },
+                  "pressureP90": {
+                    "description": "Candidate minus baseline; null where either has none.",
+                    "type": ["number", "null"]
+                  },
+                  "intervalCoverage": {
+                    "description": "Candidate minus baseline; null where either has none.",
+                    "type": ["number", "null"]
+                  }
+                },
+                "required": [
+                  "usedRows",
+                  "velocityMedian",
+                  "velocityP90",
+                  "pressureMedian",
+                  "pressureP90",
+                  "intervalCoverage"
+                ],
+                "additionalProperties": false
+              }
             },
             "byFamily": {
               "type": "object",
@@ -6622,6 +6684,184 @@
       "required": ["velocity", "pressure"],
       "additionalProperties": false
     },
+    "metricsBySourceClass": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": ["maker-tested", "independent", "other"]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "object",
+            "properties": {
+              "inSplit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Rows of the split in this group."
+              },
+              "used": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Rows the model gave a result for."
+              },
+              "notUsed": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "unknownCartridge",
+                    "unknownBullet",
+                    "unknownPowder",
+                    "noPowderModel",
+                    "noCaseCapacity",
+                    "noBulletLength",
+                    "noBulletShape",
+                    "noBarrelLength",
+                    "missingCartridgeValue",
+                    "modelRefused",
+                    "noBulletDrag",
+                    "distanceNotReached",
+                    "measuredSpeedTooLow",
+                    "muzzleVelocityNotConverged",
+                    "estimatedCapacity"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "description": "Rows not used, by reason; a reason without rows is left out."
+              }
+            },
+            "required": ["inSplit", "used", "notUsed"],
+            "additionalProperties": false
+          },
+          "velocity": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "median": {
+                    "type": "number",
+                    "description": "Median of the absolute relative error, as a fraction."
+                  },
+                  "p90": {
+                    "type": "number",
+                    "description": "90th percentile of the absolute relative error, as a fraction."
+                  }
+                },
+                "required": ["median", "p90"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absolute relative error of the muzzle velocity over the used rows; null without one."
+          },
+          "pressure": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "median": {
+                    "type": "number",
+                    "description": "Median of the absolute relative error, as a fraction."
+                  },
+                  "p90": {
+                    "type": "number",
+                    "description": "90th percentile of the absolute relative error, as a fraction."
+                  },
+                  "rows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Used rows that print a peak pressure."
+                  }
+                },
+                "required": ["median", "p90", "rows"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absolute relative error of the peak pressure over the used rows that print one in bar, every basis together."
+          },
+          "byBarrel": {
+            "description": "The velocity and pressure errors per barrel class: `handgun`, a barrel under 300 mm, else `rifle`. A class without a used row is left out; a result written before it has none.",
+            "$ref": "#/$defs/errorsByBarrel"
+          },
+          "pressureByBasis": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": "number",
+                  "description": "Median of the absolute relative error, as a fraction."
+                },
+                "p90": {
+                  "type": "number",
+                  "description": "90th percentile of the absolute relative error, as a fraction."
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["median", "p90", "rows"],
+              "additionalProperties": false
+            },
+            "description": "The pressure error per basis, the measuring method a row prints (`transducer`, `case-contact`, `piezo`, ..., `unstated` without one); a basis is never compared with another. A basis without a used row in bar is left out."
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "coverage": {
+                    "type": "number",
+                    "description": "Share of the used rows whose printed velocity is inside the interval."
+                  },
+                  "pit": {
+                    "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                    "minItems": 10,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "description": "A fraction: 0.034 is 3.4 %."
+                    }
+                  }
+                },
+                "required": ["coverage"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
+          },
+          "elasticity": {
+            "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+            "$ref": "#/$defs/chargeElasticity"
+          }
+        },
+        "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
+        "additionalProperties": false
+      }
+    },
     "pooledByBarrel": {
       "type": "object",
       "propertyNames": {
@@ -6967,6 +7207,10 @@
               "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
               "additionalProperties": false,
               "description": "Held-out validation rows in this tail."
+            },
+            "bySourceClass": {
+              "description": "Metrics per source class present (`maker-tested`: maker pressure-tested load tables; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.",
+              "$ref": "#/$defs/metricsBySourceClass"
             },
             "fit": {
               "description": "With `--params fit-on-training`: fit on the training rows outside this tail.",
