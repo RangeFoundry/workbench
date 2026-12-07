@@ -51,6 +51,7 @@ export type ChronoDiagnostic = ReaderDiagnostic<
   | 'noVelocity'
   | 'stringReturns'
   | 'notShotView'
+  | 'notLabRadar'
   | 'footerDateUnknown'
   | 'footerDateMissing'
   | 'noShotViewHeader'
