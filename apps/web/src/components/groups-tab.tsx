@@ -87,7 +87,7 @@ export function GroupsTab({
         {...props}
         charges={charges}
         slopeAt={slopeAt}
-        stepLabels={charges?.map((_, i) => stepLabel(i, charges.length, ladder?.direction ?? 'up'))}
+        stepLabels={charges?.map((_, i) => stepLabel(i))}
         expand={{ expanded, onChange: (on) => (on ? setExpanded(true) : close()) }}
       />
     </div>

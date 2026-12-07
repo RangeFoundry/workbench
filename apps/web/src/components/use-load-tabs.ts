@@ -3,12 +3,19 @@ import { useEffect, useRef, useState } from 'react'
 import { storedRecords } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import type { Say } from '../i18n/translate.ts'
+import { type DraftTab, keepLoadDraft, loadDraftKey, parseLoadDraft } from '../lib/load-draft.ts'
 import { type LoadRecord, tabAfterClose, tabTitles } from '../lib/load-tabs.ts'
 import { nth } from '../lib/nth.ts'
-import { openLoadsKey, openLoadsText, parseOpenLoads } from '../lib/open-loads.ts'
-import { linkParams } from '../lib/query.ts'
+import {
+  intoParam,
+  keepShownLoad,
+  openLoadsKey,
+  openLoadsText,
+  parseOpenLoads,
+} from '../lib/open-loads.ts'
+import { type LinkedRecords, linkedLoad, linkParams } from '../lib/query.ts'
 import { namedKey, renamedKey } from '../lib/user-data.ts'
-import { confirmDialog } from './confirm.tsx'
+import { confirmDialog, loadUndo, withdrawUndo } from './confirm.tsx'
 import type { FileState } from './file-menu.tsx'
 import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 
@@ -50,9 +57,28 @@ const savedTab = (r: LoadRecord): Tab => ({
   },
 })
 
-/** Whether the URL asks for a load of its own, which then is the shown one. */
+/** A draft kept in this browser, as unsaved work: a saved load's draft keeps that load's file state. */
+const draftTab = (d: DraftTab): Tab => ({
+  key: newKey(),
+  recordId: d.file.id,
+  title: () => d.name,
+  custom: d.custom,
+  data: d.data,
+  changed: d.changed,
+  unsaved: true,
+  file: { ...d.file, unsaved: true },
+})
+
+/** The records of a record page's link into the open load (`into=open`), undefined for any other address. */
+function intoOpenLoad() {
+  const query = new URLSearchParams(window.location.search)
+  const link = linkedLoad(query)
+  return query.get(intoParam) === 'open' && link?.kind === 'records' ? link : undefined
+}
+
+/** Whether the URL asks for a load of its own, which then is the shown one; a result tab alone (`tab`) asks for none. */
 const urlAsksForLoad = () =>
-  window.location.search !== '' ||
+  [...new URLSearchParams(window.location.search).keys()].some((k) => k !== 'tab') ||
   window.location.hash.startsWith('#record=') ||
   linkParams(window.location).has('units')
 
@@ -64,6 +90,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   /** Whether the shown load has unsaved changes (the File menu reports it). */
   const [unsaved, setUnsaved] = useState(false)
   const [restored, setRestored] = useState(false)
+  /** The browser refused the draft: leaving asks again, as nothing would keep the changes. */
+  const [draftFailed, setDraftFailed] = useState(false)
   const fileId = load.fileMenu.current?.id()
   const live = useRef({ load, tabs, active, unsaved })
   live.current = { load, tabs, active, unsaved }
@@ -92,6 +120,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   /** Puts `tab` on the workbench: its load, its File menu state and its result. */
   function install(tab: Tab) {
     const { load } = live.current
+    withdrawUndo(loadUndo)
     if (tab.data) load.onOpenFile(tab.data, tab.custom)
     else load.reset()
     load.fileMenu.current?.restore(tab.file ?? { unsaved: false })
@@ -189,6 +218,11 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     )
   }
 
+  // an Undo of the shown load would write it over the record opened in its place
+  useEffect(() => {
+    if (fileId) withdrawUndo(loadUndo)
+  }, [fileId])
+
   // a record opened into the shown tab (File menu) leaves no second tab for it
   useEffect(() => {
     if (!fileId) return
@@ -214,8 +248,32 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     } catch {}
   }, [restored, tabs, active, fileId])
 
-  // reload and close ask while a load behind the shown one has unsaved changes
-  const behind = tabs.some((tb) => tb.key !== active && tb.unsaved)
+  // the open loads with unsaved changes, kept as a draft in this browser apart from saved loads and files
+  useEffect(() => {
+    if (!restored) return
+    const now = snapshot()
+    const shownName = live.current.load.name
+    const kept = tabs.flatMap((tb): (DraftTab & { shown: boolean })[] => {
+      const shown = tb.key === active
+      const x = shown ? now : tb
+      if (!x.unsaved || !x.data) return []
+      const { unsaved: _, handle: __, ...file } = x.file ?? { unsaved: false }
+      const name = shown ? shownName : (x.title?.(t) ?? '')
+      return [{ name, custom: x.custom, data: x.data, file, changed: x.changed, shown }]
+    })
+    keepShownLoad(live.current.load.fresh ? undefined : shownName)
+    const shownAt = kept.findIndex((x) => x.shown)
+    setDraftFailed(
+      !keepLoadDraft({
+        tabs: kept.map(({ shown: _, ...x }) => x),
+        active: shownAt,
+      }),
+    )
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the snapshot reads the shown load
+  }, [restored, tabs, active, unsaved, load.fileData, load.customName, load.name, fileId])
+
+  // reload and close ask while a load behind the shown one has unsaved changes the browser does not keep
+  const behind = draftFailed && tabs.some((tb) => tb.key !== active && tb.unsaved)
   useEffect(() => {
     if (!behind) return
     const warn = (e: BeforeUnloadEvent) => e.preventDefault()
@@ -223,23 +281,38 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [behind])
 
+  /** A record page's records into the load just restored, else into a new load; the address forgets them, so a reload puts nothing in again. */
+  function putInto(into: LinkedRecords, restoredShown: boolean) {
+    const { load } = live.current
+    if (restoredShown) void load.putLinked(into)
+    else load.newLoadWith(into)
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+  }
+
   // the saved loads of the last visit: the stored one shown when the URL asks for nothing
   useEffect(() => {
     let alive = true
     // read now: the share link removes its fragment soon after mounting
-    const asks = urlAsksForLoad()
+    const into = intoOpenLoad()
+    const asks = !into && urlAsksForLoad()
     let stored = parseOpenLoads(null)
+    let draft: ReturnType<typeof parseLoadDraft>
     try {
       stored = parseOpenLoads(localStorage.getItem(openLoadsKey))
+      draft = parseLoadDraft(localStorage.getItem(loadDraftKey))
     } catch {}
     storedRecords()
       .then(({ records }) => {
         if (!alive) return
-        const saved = stored.ids.flatMap((id) => {
+        const drafts = (draft?.tabs ?? []).map(draftTab)
+        const draftShown = drafts[draft?.active ?? 0]
+        // a saved load with a draft opens as the draft, in the saved load's place
+        const reopened = stored.ids.flatMap((id) => {
           const r = records.find((x): x is LoadRecord => x.kind === 'load' && x.id === id)
-          return r ? [savedTab(r)] : []
+          return r ? [drafts.find((d) => d.recordId === id) ?? savedTab(r)] : []
         })
-        const shownNow = saved.find((tb) => tb.recordId === stored.active)
+        const saved = reopened.concat(drafts.filter((d) => !reopened.includes(d)))
+        const shownNow = draftShown ?? saved.find((tb) => tb.recordId === stored.active)
         const { load, unsaved, tabs } = live.current
         const untouched =
           load.fresh && !unsaved && tabs.length === 1 && !load.fileMenu.current?.id()
@@ -249,9 +322,13 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
             install(shownNow)
           } else setTabs((ts) => [...ts, ...saved])
         }
+        if (into) putInto(into, Boolean(shownNow && untouched))
         setRestored(true)
       })
-      .catch(() => setRestored(true))
+      .catch(() => {
+        if (into) putInto(into, false)
+        setRestored(true)
+      })
     return () => {
       alive = false
     }
@@ -273,6 +350,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     openRecord,
     setUnsaved,
     switchTo,
+    /** Unsaved changes are kept as a draft in this browser. */
+    drafted: !draftFailed,
     openIds: tabs.flatMap((tb) => {
       const id = tb.key === active ? fileId : tb.recordId
       return id ? [id] : []

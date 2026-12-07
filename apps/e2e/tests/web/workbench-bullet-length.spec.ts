@@ -12,7 +12,6 @@ const length = (page: Page) =>
   loadForm(page)
     .locator('section[data-panel="bullet"]')
     .getByRole('textbox', { name: /^Length/ })
-const picks = (page: Page) => loadForm(page).locator('.picks')
 
 /** The fixture bullet without its length and the dimensions that rest on it, as the catalogue bullets without a length are; left out on purpose, so no data backfill completes it. */
 async function withoutLength(page: Page) {
@@ -42,10 +41,9 @@ async function openLoad(page: Page) {
     '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
   )
   await expect(length(page)).toBeVisible()
-  await expect(picks(page).getByRole('textbox', { name: /^Length/ })).toHaveCount(0)
-  // the Bullet step is next: its card carries the mark, not the picks
+  // the Bullet step is next: its card alone carries the mark
   await expect(loadForm(page).locator('section[data-panel="bullet"]')).toHaveAttribute('data-next')
-  await expect(picks(page)).not.toHaveAttribute('data-next')
+  await expect(loadForm(page).locator('[data-next]')).toHaveCount(1)
   expect(served()).toBe(true)
   await expect(length(page)).toHaveValue('')
   await charge(page).fill('2.4')

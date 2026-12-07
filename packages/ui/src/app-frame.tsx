@@ -16,8 +16,12 @@ import {
 export interface AppFrameProps {
   /** The product's name or mark, as a link home. */
   brand: ReactNode
-  /** The main navigation's links: a rail from 75em, a drawer the menu button opens below it. */
+  /** The main navigation's links: a rail from 48em, a drawer the menu button opens below it. */
   navigation: ReactNode
+  /** The few most used links in a bar at the window's foot below 48em, beside the drawer. */
+  bar?: ReactNode
+  /** Leaves the bar out, for a page with a bar of its own at its foot. */
+  barHidden?: boolean
   /** Actions at the end of the top bar, such as settings. */
   end?: ReactNode
   /** The account menu of a surface with accounts; the offline apps leave it out. */
@@ -32,22 +36,21 @@ export interface AppFrameProps {
 export function AppFrame({
   brand,
   navigation,
+  bar,
+  barHidden = false,
   end,
   account,
   onDrawerClosed,
   children,
 }: AppFrameProps): ReactElement {
-  const { i18n } = useLingui()
-  const labels = {
-    menu: i18n._({ id: 'ui.frame.menu', message: 'Navigation' }),
-    navigation: i18n._({ id: 'ui.frame.navigation', message: 'Main' }),
-    close: i18n._({ id: 'ui.frame.close', message: 'Close navigation' }),
-  }
+  const labels = useFrameLabels()
   const { opened, toggle, close, menuButton } = useNavDrawer()
+  const footer = bar !== undefined && !barHidden
   return (
     <AppShell
       header={{ height: { base: 52, lg: 56 } }}
-      navbar={{ width: '4.5rem', breakpoint: 'lg', collapsed: { mobile: true } }}
+      navbar={{ width: '5.5rem', breakpoint: 'sm', collapsed: { mobile: true } }}
+      footer={{ height: { base: 56, sm: 0 }, collapsed: !footer }}
       padding="md"
     >
       <TopBar
@@ -59,10 +62,11 @@ export function AppFrame({
         menuButton={menuButton}
         menu={labels.menu}
       />
-      {/* hidden below 75em, where the drawer holds the links: one navigation in the tree at any width */}
-      <AppShell.Navbar component="nav" aria-label={labels.navigation} p="xs" visibleFrom="lg">
+      {/* hidden below 48em, where the drawer holds the links: one main navigation in the tree at any width */}
+      <AppShell.Navbar component="nav" aria-label={labels.navigation} p={4} visibleFrom="sm">
         {navigation}
       </AppShell.Navbar>
+      {footer && <FrameBar label={labels.bar}>{bar}</FrameBar>}
       <NavDrawer
         brand={brand}
         navigation={navigation}
@@ -77,19 +81,39 @@ export function AppFrame({
   )
 }
 
-/** Whether the drawer is open, closed from 75em, and the menu button that opens it. */
+/** The bar at the window's foot below 48em. */
+function FrameBar({ label, children }: { label: string; children: ReactNode }): ReactElement {
+  return (
+    <AppShell.Footer component="nav" aria-label={label} className="ui-bar" hiddenFrom="sm">
+      {children}
+    </AppShell.Footer>
+  )
+}
+
+/** The names of the frame's controls and landmarks in the shown language. */
+function useFrameLabels() {
+  const { i18n } = useLingui()
+  return {
+    menu: i18n._({ id: 'ui.frame.menu', message: 'Navigation' }),
+    navigation: i18n._({ id: 'ui.frame.navigation', message: 'Main' }),
+    close: i18n._({ id: 'ui.frame.close', message: 'Close navigation' }),
+    bar: i18n._({ id: 'ui.frame.bar', message: 'Sections' }),
+  }
+}
+
+/** Whether the drawer is open, closed from 48em, and the menu button that opens it. */
 function useNavDrawer() {
   const [opened, { toggle, close }] = useDisclosure(false)
   const menuButton = useRef<HTMLButtonElement>(null)
-  // the drawer is only hidden from 75em: left open there, its focus trap and scroll lock would stay
-  const wide = useMediaQuery('(width >= 75em)')
+  // the drawer is only hidden from 48em: left open there, its focus trap and scroll lock would stay
+  const wide = useMediaQuery('(width >= 48em)')
   useEffect(() => {
     if (wide) close()
   }, [wide, close])
   return { opened, toggle, close, menuButton }
 }
 
-/** The top bar: the menu button below 75em, the brand, and the actions at its end. */
+/** The top bar: the menu button below 48em, the brand, and the actions at its end. */
 function TopBar({
   brand,
   end,
@@ -109,7 +133,7 @@ function TopBar({
       <Group h="100%" wrap="nowrap" gap="sm">
         <Burger
           ref={menuButton}
-          hiddenFrom="lg"
+          hiddenFrom="sm"
           size="sm"
           className="ui-frame-button"
           opened={opened}
@@ -138,7 +162,7 @@ function afterExit(
   onClosed()
 }
 
-/** The main navigation below 75em, in a drawer the menu button opens. */
+/** The main navigation below 48em, in a drawer the menu button opens. */
 function NavDrawer({
   brand,
   navigation,
@@ -166,7 +190,7 @@ function NavDrawer({
       opened={opened}
       onClose={close}
       size="xs"
-      hiddenFrom="lg"
+      hiddenFrom="sm"
       {...(onClosed && {
         // under reduced motion the drawer leaves before Mantine gives the focus back, and a dialog opened then would return it to the body
         onExitTransitionEnd: () => afterExit(menuButton.current, content.current, onClosed),

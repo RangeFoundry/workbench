@@ -8,9 +8,13 @@ test.beforeEach(({ page }) => storeUnits(page))
 const result = (page: Page) => page.locator('.result').getByText(/^Simulation done\. /)
 const charge = (page: Page) => loadForm(page).getByLabel(/^Charge mass/)
 const twist = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Twist/ })
-/** The defaults line: the values the load uses without the user typing them, one entry per field. */
+/** The defaults line: the values under More the load uses without the user typing them, one entry per field. */
 const untyped = (page: Page) => loadForm(page).locator('.defaults-line')
-const row = (page: Page, key: string) => untyped(page).locator(`[data-default="${key}"]`)
+/** A default in use: its entry in the defaults line, or its shown field marked as one. */
+const row = (page: Page, key: string) =>
+  loadForm(page).locator(
+    `.defaults-line [data-default="${key}"], input[data-field="${key}"][data-defaulted]`,
+  )
 
 /** A fresh profile without a firearm: 308 Win with the fixture bullet and FP40, every value but the charge from records and defaults. */
 async function freshLoad(page: Page, width: number) {

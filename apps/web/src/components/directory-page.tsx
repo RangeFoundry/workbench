@@ -7,7 +7,7 @@ import { countText, type ListNoun, widestCount } from '../lib/lists.ts'
 import type { Origin } from '../lib/sources.ts'
 import { DirectoryFilters, type Scope, type SortColumn } from './directory-table.tsx'
 import { LibraryTabs } from './library-tabs.tsx'
-import { SetLinkAlert, SourceFilter } from './list-sources.tsx'
+import { SetLinkAlert, SetsUnread, SourceFilter } from './list-sources.tsx'
 import { BarCount, PageBar } from './page-bar.tsx'
 
 /** The page bar counts `shown` of `total`; `filters` stand beside the search and the source filter. */
@@ -43,7 +43,9 @@ export function DirectoryPage({
   counts: Record<Origin, number>
   sources?: readonly Origin[] | undefined
   /** The data sets this build lists and those switched on: the filter names them, a link to one that is off offers it. */
-  dataSets?: { listed: readonly ListedSet[]; on: readonly ListedSet[] } | undefined
+  dataSets?:
+    | { listed: readonly ListedSet[]; on: readonly ListedSet[]; unread?: boolean | undefined }
+    | undefined
   scope?: Scope | undefined
   /** After the source filter. */
   filters?: ReactNode
@@ -68,6 +70,7 @@ export function DirectoryPage({
       <LibraryTabs />
       <div className="directory">
         {dataSets && <SetLinkAlert src={state.sources} {...dataSets} />}
+        {dataSets?.unread && <SetsUnread />}
         <DirectoryFilters
           query={state.query}
           onQuery={(q) => set({ query: q })}

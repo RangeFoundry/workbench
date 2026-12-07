@@ -26,7 +26,12 @@ export function ContinueStrip() {
   return (
     <nav className="home-continue screen-only" aria-label={i18n._(label)}>
       {loads?.length === 0 && (
-        <p>{i18n._({ id: 'continueStrip.empty', message: 'Loads you save show here.' })}</p>
+        <p>
+          {i18n._({ id: 'continueStrip.empty', message: 'Loads you save show here.' })}{' '}
+          <Link href="/workbench">
+            {i18n._({ id: 'continueStrip.start', message: 'Start a load' })}
+          </Link>
+        </p>
       )}
       {loads && loads.length > 0 && (
         <>

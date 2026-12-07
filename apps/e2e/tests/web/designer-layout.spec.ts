@@ -27,8 +27,7 @@ test("a metric target's black area is typed in mm with its own switch", async ({
   await storeUnits(page, 'us')
   await gotoHydrated(page, '/targets/designer')
   await page.getByRole('button', { name: 'in, switch Black area diameter to mm' }).click()
-  // a number input without negatives: a spinbutton
-  const black = page.getByRole('spinbutton', { name: /Black area diameter \(mm\)$/ })
+  const black = page.getByRole('textbox', { name: /Black area diameter \(mm\)$/ })
   await black.fill('59.5')
   await expect(black).toHaveValue('59.5')
 })

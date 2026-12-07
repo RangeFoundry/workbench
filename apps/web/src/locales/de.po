@@ -439,6 +439,10 @@ msgstr "{label}, A bis Z"
 msgid "powderRecord.neighbor"
 msgstr "{label}, Rang in der Abbrandreihenfolge: {order}"
 
+# en: "{label}, checked"
+msgid "sourceMark.checked"
+msgstr "{label}, geprüft"
+
 # en: "{label}, high to low"
 msgid "directoryTable.highToLow"
 msgstr "{label}, absteigend"
@@ -571,6 +575,10 @@ msgstr "{name}, CIP-Tabelle {table}"
 msgid "powderTune.nameFitted"
 msgstr "{name}, angepasst"
 
+# en: "{name}; checked against a real bullet by a user of the source"
+msgid "sourceMark.checkedName"
+msgstr "{name}; von einem Nutzer der Quelle an einem echten Geschoss geprüft"
+
 # en: "{name}: {value}"
 msgid "powderTune.nameValue"
 msgstr "{name}: {value}"
@@ -622,6 +630,10 @@ msgstr "{step}: {charge}"
 # en: "{symbol}: {meaning}"
 msgid "cartridgeRecord.symbolMeaning"
 msgstr "{symbol}: {meaning}"
+
+# en: "{title}, license {license}"
+msgid "sourceMark.setName"
+msgstr "{title}, Lizenz {license}"
 
 # en: "{title}: group"
 msgid "fieldTable.groupFilter"
@@ -682,6 +694,10 @@ msgstr "% von Pmax"
 # en: "% Pmax"
 msgid "powderCompare.percentPmax"
 msgstr "% Pmax"
+
+# en: "← {list}"
+msgid "recordPage.backTo"
+msgstr "← {list}"
 
 # en: "→ at {path}"
 msgid "userData.at"
@@ -754,6 +770,14 @@ msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und klicken Sie dann d
 # en: "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target."
 msgid "targetEditor.drawnTargetPlaceShots2"
 msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und klicken Sie dann dorthin, wo jeder Schuss getroffen hat. Oder fügen Sie ein Foto der Zielscheibe hinzu."
+
+# en: "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target: take or choose one."
+msgid "targetEditor.drawnTargetTapShots"
+msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und tippen Sie dann dorthin, wo jeder Schuss getroffen hat. Oder fügen Sie ein Foto der Zielscheibe hinzu: aufnehmen oder auswählen."
+
+# en: "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target."
+msgid "targetEditor.drawnTargetTapShots2"
+msgstr "Eine gezeichnete Zielscheibe. Setzen Sie Schüsse und tippen Sie dann dorthin, wo jeder Schuss getroffen hat. Oder fügen Sie ein Foto der Zielscheibe hinzu."
 
 # en: "A group holds at most 1000 shots."
 msgid "targetEditor.groupHoldsMost1000"
@@ -1194,6 +1218,14 @@ msgstr "Beim Maßstab des Lineals weicht die Gesamtlänge auf dem Foto um {perce
 # en: "Axis direction, degrees from the photograph's x axis"
 msgid "bulletPhoto.axisDirection"
 msgstr "Achsrichtung, Grad zur x-Achse des Fotos"
+
+# en: "Back to load"
+msgid "shell.backToLoad"
+msgstr "Zurück zur Laborierung"
+
+# en: "Back to load {name}"
+msgid "shell.backToLoadNamed"
+msgstr "Zurück zur Laborierung {name}"
 
 # en: "Back to the fit"
 msgid "powderTune.backToFit"
@@ -3199,6 +3231,10 @@ msgstr "Entfernung, {unit}"
 msgid "events.division"
 msgstr "Division"
 
+# en: "Docs"
+msgid "shell.docs"
+msgstr "Doku"
+
 # en: "Documentation"
 msgid "shell.documentation"
 msgstr "Dokumentation"
@@ -3385,6 +3421,10 @@ msgstr "Leer: die Schüsse der Serien, wo jede sie aufführt."
 
 # en: "energy"
 msgid "values.energy"
+msgstr "Energie"
+
+# en: "Energy"
+msgid "cartridgeRecord.factName.ee"
 msgstr "Energie"
 
 # en: "Energy"
@@ -4056,6 +4096,10 @@ msgstr "Von"
 msgid "log.from"
 msgstr "Von"
 
+# en: "From {title}, converted to this app's record format."
+msgid "sourceMark.credit"
+msgstr "Aus {title}, in das Datensatzformat dieser App umgewandelt."
+
 # en: "From a photo"
 msgid "bulletDesigner.fromPhoto"
 msgstr "Aus einem Foto"
@@ -4255,6 +4299,10 @@ msgstr "Streukreis und Streuung aus einem Foto der Zielscheibe oder einer gezeic
 # en: "Group standard deviation per axis"
 msgid "hitProbability.group"
 msgstr "Standardabweichung der Gruppe je Achse"
+
+# en: "Groups"
+msgid "nav.groups"
+msgstr "Gruppen"
 
 # en: "Groups"
 msgid "targetEditor.groups"
@@ -4876,6 +4924,10 @@ msgstr "Länge"
 msgid "recordFields.length"
 msgstr "Länge"
 
+# en: "Length (est.)"
+msgid "recordFields.lengthEstimated"
+msgstr "Länge (geschätzt)"
+
 # en: "length of the cone from H2 down to G1, from L3"
 msgid "cartridgeRecord.meaning.throatConeLength"
 msgstr "Länge des Kegels von H2 bis G1, ab L3"
@@ -4919,6 +4971,14 @@ msgstr "Bibliothek"
 # en: "License"
 msgid "recordSources.column.license"
 msgstr "Lizenz"
+
+# en: "License {license}"
+msgid "dataSources.licenseLink"
+msgstr "Lizenz {license}"
+
+# en: "License {license}"
+msgid "sourceMark.license"
+msgstr "Lizenz {license}"
 
 # en: "License {license}. Converted to this app's record format: units and fields changed. Source at commit {commit}."
 msgid "dataSources.license"
@@ -5388,6 +5448,14 @@ msgstr "Max ({unit})"
 msgid "cartridges.column.cartridgeLength"
 msgstr "Max. Länge L6"
 
+# en: "Max. individual pressure"
+msgid "cartridgeRecord.factName.pk"
+msgstr "Max. Einzeldruck"
+
+# en: "Max. mean pressure"
+msgid "cartridgeRecord.factName.pmax"
+msgstr "Max. mittlerer Druck"
+
 # en: "maximum mean pressure"
 msgid "cartridgeRecord.meaning.pmax"
 msgstr "Maximaler mittlerer Druck"
@@ -5484,6 +5552,10 @@ msgstr "Messungen, Statistiken, Streukreise, Ringzahlen und Datensätze, die hie
 msgid "cartridgeRecord.meaning.measuringPosition"
 msgstr "Messstelle"
 
+# en: "Measuring position"
+msgid "cartridgeRecord.factName.m"
+msgstr "Messstelle"
+
 # en: "Member of"
 msgid "federationRecord.memberOf"
 msgstr "Mitglied von"
@@ -5531,10 +5603,6 @@ msgstr "Min ({unit})"
 # en: "Mine"
 msgid "sources.user"
 msgstr "Meine"
-
-# en: "Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog."
-msgid "listSources.column.sourceHelp"
-msgstr "Meine: In diesem Browser gespeicherte Entwürfe. Eine Datenquelle markiert ihre Zeilen mit ihrem Kurznamen. Zeilen ohne Markierung gehören zum RangeFoundry-Katalog."
 
 # en: "Minor"
 msgid "events.minor"
@@ -5596,9 +5664,21 @@ msgstr "Monolith"
 msgid "logSummary.month"
 msgstr "Monat"
 
+# en: "More"
+msgid "shell.more"
+msgstr "Mehr"
+
 # en: "More than {max} rows; choose a larger step."
 msgid "trajectoryInput.tooManyRows"
 msgstr "Mehr als {max} Zeilen; wählen Sie einen größeren Entfernungsschritt."
+
+# en: "More tools"
+msgid "sections.moreTools"
+msgstr "Weitere Werkzeuge"
+
+# en: "More tools"
+msgid "shell.moreTools"
+msgstr "Mehr Werkzeuge"
 
 # en: "Mounted on"
 msgid "firearmFields.mounted"
@@ -5663,6 +5743,10 @@ msgstr "Mündungs­geschwindigkeit"
 # en: "Muzzle velocity, {unit}"
 msgid "powderCompare.muzzleVelocityUnit"
 msgstr "Mündungsgeschwindigkeit, {unit}"
+
+# en: "My records"
+msgid "sections.myRecords"
+msgstr "Meine Datensätze"
 
 # en: "N"
 msgid "targetEditor.compassN"
@@ -5939,6 +6023,10 @@ msgstr "Keine Geschosse ausgewählt."
 # en: "No bullets match these filters."
 msgid "states.noMatch.bullets"
 msgstr "Keine Geschosse entsprechen diesen Filtern."
+
+# en: "No burn model: the record has no burn values"
+msgid "powderRecord.noBurnModel"
+msgstr "Kein Abbrandmodell: Der Eintrag hat keine Abbrandwerte"
 
 # en: "No canvas to read the photo."
 msgid "holeDetection.noCanvas"
@@ -6240,10 +6328,6 @@ msgstr "Kein Treibladungspulver für Metallpatronen"
 msgid "disciplines.notAllowed"
 msgstr "Nicht erlaubt"
 
-# en: "Not available offline"
-msgid "offline.notStoredTitle"
-msgstr "Offline nicht verfügbar"
-
 # en: "Not computed: {reason}"
 msgid "powderCompare.notComputedReason"
 msgstr "Nicht berechnet: {reason}"
@@ -6496,6 +6580,10 @@ msgstr "Ogive Rt/R"
 msgid "listSources.ok"
 msgstr "OK"
 
+# en: "On by default."
+msgid "dataSources.onByDefault"
+msgstr "Standardmäßig an."
+
 # en: "On macOS, Cmd for Ctrl, except Ctrl+Y."
 msgid "shortcuts.macCmd"
 msgstr "Unter macOS Cmd statt Ctrl, außer Ctrl+Y."
@@ -6576,9 +6664,9 @@ msgstr "Sitzungsübersicht öffnen"
 msgid "home.open.groups"
 msgstr "Schussbilder öffnen"
 
-# en: "Open the workbench"
-msgid "powderTune.openWorkbench"
-msgstr "Werkbank öffnen"
+# en: "Open the Measurements tab"
+msgid "powderTune.openMeasurements"
+msgstr "Reiter Messungen öffnen"
 
 # en: "Open this load in the workbench and follow its Measurements link to fit a powder."
 msgid "powderTune.openLoadInWorkbench"
@@ -6788,6 +6876,10 @@ msgstr "Seiten"
 msgid "offline.links"
 msgstr "Auf diesem Gerät gespeicherte Seiten"
 
+# en: "Pages on this device"
+msgid "offline.keptTitle"
+msgstr "Seiten auf diesem Gerät"
+
 # en: "paint"
 msgid "values.paint"
 msgstr "Lack"
@@ -6932,9 +7024,17 @@ msgstr "Schüsse setzen"
 msgid "targetEditor.placeShotsThenClick"
 msgstr "Setzen Sie Schüsse und klicken Sie dann jedes Schussloch an."
 
+# en: "Place shots, then tap each hole."
+msgid "targetEditor.placeShotsThenTap"
+msgstr "Setzen Sie Schüsse und tippen Sie dann jedes Schussloch an."
+
 # en: "plated"
 msgid "values.plated"
 msgstr "galvanisch beschichtet"
+
+# en: "Plausibility warnings"
+msgid "recordPage.warnings"
+msgstr "Plausibilitätswarnungen"
 
 # en: "Plus and minus 2 standard uncertainties of the fitted vivacity, a lower bound."
 msgid "burnRate.bandNote"
@@ -7260,6 +7360,10 @@ msgstr "liegend"
 msgid "cartridgeRecord.meaning.proofPressure"
 msgstr "Beschussdruck"
 
+# en: "Proof pressure"
+msgid "cartridgeRecord.factName.pe"
+msgstr "Beschussdruck"
+
 # en: "Propellant base"
 msgid "powderDesigner.propellantBase"
 msgstr "Basis des Treibladungspulvers"
@@ -7316,8 +7420,24 @@ msgstr "Veröffentlicht"
 msgid "targetEditor.purple"
 msgstr "Violett"
 
+# en: "Put this bullet into ‘{name}’"
+msgid "recordActions.intoBullet"
+msgstr "Dieses Geschoss in „{name}“ übernehmen"
+
+# en: "Put this cartridge into ‘{name}’"
+msgid "recordActions.intoCartridge"
+msgstr "Diese Patrone in „{name}“ übernehmen"
+
+# en: "Put this powder into ‘{name}’"
+msgid "recordActions.intoPowder"
+msgstr "Dieses Treibladungspulver in „{name}“ übernehmen"
+
 # en: "Quantity"
 msgid "bulletCompare.quantity"
+msgstr "Größe"
+
+# en: "Quantity"
+msgid "cartridgeRecord.quantity"
 msgstr "Größe"
 
 # en: "Quantity"
@@ -7743,6 +7863,10 @@ msgstr "Revolver"
 # en: "Revolver"
 msgid "values.revolver"
 msgstr "Revolver"
+
+# en: "RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name."
+msgid "listSources.column.sourceHelp"
+msgstr "RF: der RangeFoundry-Katalog. Meine: In diesem Browser gespeicherte Entwürfe. Eine Datenquelle markiert ihre Zeilen mit ihrem Kurznamen."
 
 # en: "Rifle"
 msgid "values.rifle"
@@ -8249,6 +8373,10 @@ msgid "values.serviceRifle"
 msgstr "Ordonnanzgewehr"
 
 # en: "Session"
+msgid "nav.session"
+msgstr "Sitzung"
+
+# en: "Session"
 msgid "sessionSummary.heading"
 msgstr "Sitzung"
 
@@ -8447,6 +8575,10 @@ msgstr "Schulter"
 # en: "shoulder diameter at L1"
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "Schulterdurchmesser bei L1"
+
+# en: "Show all {count}"
+msgid "bulletRecord.showAll"
+msgstr "Alle {count} zeigen"
 
 # en: "Show all fields"
 msgid "settingsSections.showAllFields"
@@ -8704,6 +8836,14 @@ msgstr "stehend"
 msgid "powderTune.start"
 msgstr "Start"
 
+# en: "Start a load"
+msgid "continueStrip.start"
+msgstr "Laborierung beginnen"
+
+# en: "Start a new load"
+msgid "recordActions.newLoad"
+msgstr "Neue Laborierung beginnen"
+
 # en: "Start from a case product"
 msgid "caseEditor.product"
 msgstr "Von einem Hülsenprodukt ausgehen"
@@ -8911,6 +9051,10 @@ msgstr "Tabelle III zeichnet einen Gürtel; die anderen Tabellen zeichnen densel
 # en: "Table: the CIP table of the record, I to XI, by cartridge class"
 msgid "cartridgeRecord.meaning.table"
 msgstr "Tabelle: die CIP-Tabelle des Datensatzes, I bis XI, nach Patronenklasse"
+
+# en: "Take or choose a photo; it stays in this browser and is never uploaded."
+msgid "targetEditor.takeChoosePhoto"
+msgstr "Nehmen Sie ein Foto auf oder wählen Sie eines aus; es bleibt in diesem Browser und wird nie hochgeladen."
 
 # en: "Takes its material and mass; the values you measured replace them."
 msgid "caseEditor.productHelp"
@@ -9182,6 +9326,10 @@ msgstr "der Umriss der Patrone abzüglich einer Wand von überall {wall}, vom Bo
 msgid "powders.noneHint"
 msgstr "Der Katalog enthält kein Treibladungspulver. Legen Sie eines mit „Neues Treibladungspulver“ an oder importieren Sie eine Tabelle Ihrer Treibladungspulver mit Import."
 
+# en: "The catalogue has no primers yet."
+msgid "states.none.primers"
+msgstr "Der Katalog hat noch keine Zündhütchen."
+
 # en: "The charge could not be found."
 msgid "chargeTarget.notFound"
 msgstr "Die Treibladung konnte nicht gefunden werden."
@@ -9213,6 +9361,10 @@ msgstr "Die Freistellung berührt den Rand des Fotos: Vielleicht ist nicht das g
 # en: "The data file could not be loaded. Check the connection and retry."
 msgid "states.dataError"
 msgstr "Die Datendatei konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut."
+
+# en: "The data sets could not be loaded, so their records are missing. They load once you are online."
+msgid "listSources.setsUnread"
+msgstr "Die Datensätze konnten nicht geladen werden, daher fehlen ihre Einträge. Sie laden, sobald Sie online sind."
 
 # en: "The database is unreachable; the cartridge can be chosen later."
 msgid "caseEditor.unreachable"
@@ -9617,6 +9769,10 @@ msgstr "Diese Seite wurde nicht gefunden. Durchsuchen Sie die Datensätze oder �
 # en: "This page could not be shown."
 msgid "pageError.title"
 msgstr "Diese Seite konnte nicht angezeigt werden."
+
+# en: "This page is not on this device yet"
+msgid "offline.notOnDevice"
+msgstr "Diese Seite ist noch nicht auf diesem Gerät"
 
 # en: "This page needs JavaScript."
 msgid "recordView.needsJavaScript"
@@ -10078,10 +10234,6 @@ msgstr "Herkunft der Werte"
 msgid "bulletPhoto.valuesTable"
 msgstr "Aus dem Foto gemessene Werte"
 
-# en: "Values missing: no burn values"
-msgid "powderRecord.valuesMissing"
-msgstr "Werte fehlen: keine Abbrandwerte"
-
 # en: "Values missing: the record only names the bullet"
 msgid "bulletRecord.valuesMissing"
 msgstr "Werte fehlen: Der Datensatz enthält vom Geschoss nur den Namen"
@@ -10093,6 +10245,10 @@ msgstr "Werte der Art abgeleitet, berechnet oder angepasst ermittelt dieses Proj
 # en: "Values of the design"
 msgid "designer.values"
 msgstr "Werte des Entwurfs"
+
+# en: "Values of the source that look implausible, kept as the source gives them:"
+msgid "recordPage.warningsLead"
+msgstr "Werte der Quelle, die unplausibel wirken, so belassen, wie die Quelle sie angibt:"
 
 # en: "Values table"
 msgid "burnRateCompare.valuesTable"
@@ -10279,6 +10435,10 @@ msgid "safety.item.workUp"
 msgstr "Steigern Sie die Treibladung in kleinen Schritten, beginnend mit der Anfangsladung, die der Hersteller des Treibladungspulvers oder des Geschosses für Ihre genauen Komponenten veröffentlicht hat, und prüfen Sie jeden Schritt selbst. Überschreiten Sie niemals die veröffentlichte Maximalladung."
 
 # en: "Workbench"
+msgid "nav.workbench"
+msgstr "Werkbank"
+
+# en: "Workbench"
 msgid "reportIssue.area.workbench"
 msgstr "Werkbank"
 
@@ -10293,10 +10453,6 @@ msgstr "Einstellungen der Werkbank"
 # en: "Working out the pressure range"
 msgid "powderTune.workingOutPressureRange"
 msgstr "Druckbereich wird berechnet"
-
-# en: "Works offline"
-msgid "offline.title"
-msgstr "Funktioniert offline"
 
 # en: "Writes the charge into the charge field"
 msgid "chargeTarget.applyHelp"

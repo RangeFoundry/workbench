@@ -49,7 +49,24 @@ export function fieldError(
   const symbol = shown[spec.quantity].symbol
   const unit = symbol ? ` ${symbol}` : ''
   const x = spec.quantity === 'twist' ? (parseTwist(text) ?? Number.NaN) : Number(text)
-  return rangeError(spec, label, x, unit, i18n)
+  return rangeError(spec, label, x, unit, i18n) ?? siRangeError(spec, label, value.si, shown, i18n)
+}
+
+/** The message of an SI bound that the SI value `si` breaks, worded in the field's shown unit; a typed bound off by a rounding error holds. */
+function siRangeError(
+  spec: FieldSpec,
+  label: string,
+  si: number,
+  shown: UnitSystem,
+  i18n: I18n,
+): string | undefined {
+  const { fromSi, decimals, symbol } = shown[spec.quantity]
+  const at = (bound: number) => Number(fromSi(bound).toFixed(decimals))
+  const unit = symbol ? ` ${symbol}` : ''
+  if (spec.siMin !== undefined && si < spec.siMin - 1e-9)
+    return i18n._({ ...texts.atLeast, values: { label, min: at(spec.siMin), unit } })
+  if (spec.siMax !== undefined && si > spec.siMax + 1e-9)
+    return i18n._({ ...texts.atMost, values: { label, max: at(spec.siMax), unit } })
 }
 
 /** The message of the first bound that the number `x` breaks, undefined when it holds them all. */

@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react'
 import {
   Accordion,
   ActionIcon,
+  Button,
   Menu,
   NativeSelect,
   Radio,
@@ -169,7 +170,7 @@ type Attempt =
   /** A changed field shows an error. */
   | { kind: 'invalid'; label: SpecText }
   /** A missing choice or an empty field not yet edited: plain text, no alert. */
-  | { kind: 'prompt'; text: string }
+  | { kind: 'prompt'; text: string; field?: string }
   | { kind: 'error'; error: unknown }
 
 /** An angle in the correction unit, with its symbol. */
@@ -190,15 +191,19 @@ function checkFields(i: Inputs, t: T, i18n: I18n) {
   const errors: Record<string, string> = {}
   let invalid: SpecText | undefined
   let empty: string | undefined
+  let emptyKey: string | undefined
   for (const s of specs) {
     const error = fieldError(s, i.fields[s.key], i.system, i18n)
     if (!error) continue
     if (i.touched[s.key]) {
       errors[s.key] = error
       invalid ??= s.label
-    } else empty ??= error
+    } else if (!empty) {
+      empty = error
+      emptyKey = s.key
+    }
   }
-  return { errors, invalid, empty }
+  return { errors, invalid, empty, emptyKey }
 }
 
 type Drawn =
@@ -255,9 +260,17 @@ function evaluate(
   t: T,
   i18n: I18n,
 ): { errors: Record<string, string>; attempt: Attempt } {
-  const { errors, invalid, empty } = checkFields(i, t, i18n)
+  const { errors, invalid, empty, emptyKey } = checkFields(i, t, i18n)
   if (invalid) return { errors, attempt: { kind: 'invalid', label: invalid } }
-  const prompt = (text: string) => ({ errors, attempt: { kind: 'prompt', text } as const })
+  // a prompt for an empty field names it, so the empty frame can lead to it
+  const prompt = (text: string) => ({
+    errors,
+    attempt: {
+      kind: 'prompt',
+      text,
+      ...(text === empty && emptyKey !== undefined && { field: emptyKey }),
+    } as const,
+  })
   const si = siValues(i.fields)
   const drawn = i.source === 'manual' ? manualDrawn(i, si, empty) : recordDrawn(i, empty, t)
   if ('prompt' in drawn) return prompt(drawn.prompt)
@@ -926,6 +939,37 @@ function neededOf(
   ]
 }
 
+/** The chart's empty frame before a result: the prompt, and a button to the empty field it names. */
+function PromptFrame({ text, field }: { text: string; field?: string | undefined }) {
+  const { t } = useTranslation()
+  const { i18n } = useLingui()
+  const spec = (allFields as readonly FieldSpec[]).find((f) => f.key === field)
+  const goTo = () => {
+    const input = document.querySelector<HTMLInputElement>(
+      `.trajectory-view [data-field="${field}"]`,
+    )
+    const item = input?.closest('.mantine-Accordion-item')
+    // a closed panel opens first; its input takes the focus once the panel shows it
+    if (item && !item.hasAttribute('data-active'))
+      item.querySelector<HTMLButtonElement>('.mantine-Accordion-control')?.click()
+    const focus = (frames: number) => {
+      if (!input || input.offsetParent || frames === 0) return input?.focus()
+      requestAnimationFrame(() => focus(frames - 1))
+    }
+    focus(30)
+  }
+  return (
+    <div className="trajectory-frame">
+      <p className="prompt">{text}</p>
+      {spec && (
+        <Button variant="subtle" size="compact-sm" onClick={goTo}>
+          {t('Go to {field}', { field: specText(spec.label, i18n) })}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 /** The alert, the prompt, or before the first result what is still needed. */
 function FormNotes({
   alert,
@@ -944,7 +988,7 @@ function FormNotes({
     <>
       {alert}
       {attempt.kind === 'prompt' && attempt.text && !emptyState && (
-        <p className="prompt">{attempt.text}</p>
+        <PromptFrame text={attempt.text} field={attempt.field} />
       )}
       {emptyState && (
         <section aria-labelledby="trajectory-empty" className="trajectory-empty">

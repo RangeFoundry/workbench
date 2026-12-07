@@ -44,34 +44,6 @@ carry no open license (LicenseRef-Brand, LICENSES/LicenseRef-Brand.txt).
 
 ---
 
-The cartridge pages render country flags from country-flag-icons 1.6.20
-(https://gitlab.com/catamphetamine/country-flag-icons, npm package
-country-flag-icons) as inline SVG, under the MIT License that follows.
-
-The MIT License
-
-Copyright (c) 2020 @catamphetamine <purecatamphetamine@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
----
-
 The web app bundles Apache ECharts 6.1.0 (https://echarts.apache.org, npm package
 echarts) under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Its NOTICE file reads:
@@ -227,11 +199,11 @@ the package declares. Written by `node tools/src/licences.ts --write`.
 @lingui/core 6.12.0 MIT
 @lingui/message-utils 6.12.0 MIT
 @lingui/react 6.12.0 MIT
-@mantine/core 9.8.2 MIT
-@mantine/form 9.8.2 MIT
-@mantine/hooks 9.8.2 MIT
-@mantine/spotlight 9.8.2 MIT
-@mantine/store 9.8.2 MIT
+@mantine/core 9.9.0 MIT
+@mantine/form 9.9.0 MIT
+@mantine/hooks 9.9.0 MIT
+@mantine/spotlight 9.9.0 MIT
+@mantine/store 9.9.0 MIT
 @messageformat/date-skeleton 1.1.0 MIT
 @messageformat/parser 5.2.0 MIT
 @noble/hashes 2.4.0 MIT
@@ -245,21 +217,21 @@ the package declares. Written by `node tools/src/licences.ts --write`.
 @protobufjs/path 1.1.2 BSD-3-Clause
 @protobufjs/pool 1.1.0 BSD-3-Clause
 @protobufjs/utf8 1.1.2 BSD-3-Clause
-@scalar/client-side-rendering 0.4.23 MIT
-@scalar/fastify-api-reference 1.83.0 MIT
-@scalar/helpers 0.19.0 MIT
-@scalar/json-magic 0.22.0 MIT
-@scalar/schemas 0.20.0 MIT
-@scalar/types 0.32.0 MIT
+@scalar/client-side-rendering 0.4.27 MIT
+@scalar/fastify-api-reference 1.86.1 MIT
+@scalar/helpers 0.21.0 MIT
+@scalar/json-magic 0.24.0 MIT
+@scalar/schemas 0.22.1 MIT
+@scalar/types 0.34.1 MIT
 @scalar/validation 0.6.9 MIT
 @serwist/utils 9.6.0 MIT
 @standard-schema/spec 1.1.0 MIT
 @tanstack/history 1.162.5 MIT
 @tanstack/react-router 1.170.46 MIT
 @tanstack/react-start-client 1.168.45 MIT
-@tanstack/react-start-rsc 0.1.68 MIT
+@tanstack/react-start-rsc 0.1.69 MIT
 @tanstack/react-start-server 1.167.52 MIT
-@tanstack/react-start 1.169.7 MIT
+@tanstack/react-start 1.170.0 MIT
 @tanstack/react-store 0.11.2 MIT
 @tanstack/router-core 1.171.39 MIT
 @tanstack/start-client-core 1.170.39 MIT
@@ -267,7 +239,7 @@ the package declares. Written by `node tools/src/licences.ts --write`.
 @tanstack/start-server-core 1.169.45 MIT
 @tanstack/start-storage-context 1.167.41 MIT
 @tanstack/store 0.11.2 MIT
-@types/node 26.6.6 MIT
+@types/node 26.6.11 MIT
 abstract-logging 2.0.1 MIT
 ajv-formats 3.0.1 MIT
 ajv 8.20.0 MIT
@@ -276,7 +248,6 @@ avvio 9.3.0 MIT
 clsx 2.1.1 MIT
 cookie-es 3.1.1 MIT
 cookie 1.1.1 MIT
-country-flag-icons 1.6.20 MIT
 dequal 2.0.3 MIT
 detect-node-es 1.1.0 MIT
 dexie 4.4.7 Apache-2.0
@@ -306,7 +277,7 @@ jsqr 1.4.0 Apache-2.0
 klona 2.0.6 MIT
 light-my-request 6.6.0 BSD-3-Clause
 long 5.3.2 Apache-2.0
-lucide-react 1.78.0 ISC
+lucide-react 1.87.0 ISC
 moo 0.5.3 BSD-3-Clause
 nanoid 6.0.2 MIT
 on-exit-leak-free 2.1.2 MIT

@@ -8,6 +8,9 @@ import { interiorQuantities } from './interior-quantities.ts'
 
 loadEnglish(englishMessages)
 
+/** The powder temperatures a load takes, K (-40 to 70 °C): the field and a temperature ladder refuse others. */
+export const propellantTemperatureRange = { siMin: 233.15, siMax: 343.15 }
+
 /** `apps/docs/docs/models/interior-m3.md`; load-defining fields start empty so no value reads as a load. */
 export const interiorFields = [
   {
@@ -174,6 +177,7 @@ export const interiorFields = [
     },
     quantity: interiorQuantities.propellantTemperature,
     required: true,
+    ...propellantTemperatureRange,
   },
   {
     key: 'ignitionPressure',

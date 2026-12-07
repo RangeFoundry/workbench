@@ -2,9 +2,16 @@ import { localStorageColorSchemeManager, mantineHtmlProps } from '@mantine/core'
 import { colors } from '@rangefoundry/design-tokens'
 import { UiProvider } from '@rangefoundry/ui'
 import uiCss from '@rangefoundry/ui/ui.css?url'
-import { createRootRoute, HeadContent, Outlet, Scripts, useRouter } from '@tanstack/react-router'
+import {
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router'
 import { LucideProvider } from 'lucide-react'
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { ConfirmHost } from '../components/confirm.tsx'
 import { SettingsDialogProvider } from '../components/providers.tsx'
 import { UnitsProvider } from '../components/units-settings.tsx'
@@ -111,7 +118,26 @@ function Root() {
   useEffect(() => registerServiceWorker(() => void router.invalidate()), [router])
   return (
     <Shell>
+      <RouteBar />
       <Outlet />
     </Shell>
   )
+}
+
+/** A thin bar at the window's top while a page takes more than 300 ms to load; a quick one shows nothing. */
+function RouteBar() {
+  const { t } = useTranslation()
+  const pending = useRouterState({ select: (s) => s.status === 'pending' })
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!pending) {
+      setShown(false)
+      return
+    }
+    const timer = setTimeout(() => setShown(true), 300)
+    return () => clearTimeout(timer)
+  }, [pending])
+  return shown ? (
+    <div className="route-bar" role="progressbar" aria-label={t('Loading the page')} />
+  ) : null
 }

@@ -331,6 +331,9 @@ msgstr "{label}, A to Z"
 msgid "powderRecord.neighbor"
 msgstr "{label}, burn-rate order {order}"
 
+msgid "sourceMark.checked"
+msgstr "{label}, checked"
+
 msgid "directoryTable.highToLow"
 msgstr "{label}, high to low"
 
@@ -430,6 +433,9 @@ msgstr "{name}, CIP table {table}"
 msgid "powderTune.nameFitted"
 msgstr "{name}, fitted"
 
+msgid "sourceMark.checkedName"
+msgstr "{name}; checked against a real bullet by a user of the source"
+
 msgid "powderTune.nameValue"
 msgstr "{name}: {value}"
 
@@ -468,6 +474,9 @@ msgstr "{step}: {charge}"
 
 msgid "cartridgeRecord.symbolMeaning"
 msgstr "{symbol}: {meaning}"
+
+msgid "sourceMark.setName"
+msgstr "{title}, license {license}"
 
 msgid "fieldTable.groupFilter"
 msgstr "{title}: group"
@@ -513,6 +522,9 @@ msgstr "% of Pmax"
 
 msgid "powderCompare.percentPmax"
 msgstr "% Pmax"
+
+msgid "recordPage.backTo"
+msgstr "← {list}"
 
 msgid "userData.at"
 msgstr "→ at {path}"
@@ -567,6 +579,12 @@ msgstr "A drawn target. Place shots, then click where each shot hit. Or add a ph
 
 msgid "targetEditor.drawnTargetPlaceShots2"
 msgstr "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target."
+
+msgid "targetEditor.drawnTargetTapShots"
+msgstr "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target: take or choose one."
+
+msgid "targetEditor.drawnTargetTapShots2"
+msgstr "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target."
 
 msgid "targetEditor.groupHoldsMost1000"
 msgstr "A group holds at most 1000 shots."
@@ -897,6 +915,12 @@ msgstr "At the ruler's scale, the overall length in the photograph is {percent, 
 
 msgid "bulletPhoto.axisDirection"
 msgstr "Axis direction, degrees from the photograph's x axis"
+
+msgid "shell.backToLoad"
+msgstr "Back to load"
+
+msgid "shell.backToLoadNamed"
+msgstr "Back to load {name}"
 
 msgid "powderTune.backToFit"
 msgstr "Back to the fit"
@@ -2401,6 +2425,9 @@ msgstr "Distance, {unit}"
 msgid "events.division"
 msgstr "Division"
 
+msgid "shell.docs"
+msgstr "Docs"
+
 msgid "shell.documentation"
 msgstr "Documentation"
 
@@ -2541,6 +2568,9 @@ msgstr "Empty: the shots of the series, where each lists them."
 
 msgid "values.energy"
 msgstr "energy"
+
+msgid "cartridgeRecord.factName.ee"
+msgstr "Energy"
 
 msgid "recordFields.energy"
 msgstr "Energy"
@@ -3044,6 +3074,9 @@ msgstr "From"
 msgid "log.from"
 msgstr "From"
 
+msgid "sourceMark.credit"
+msgstr "From {title}, converted to this app's record format."
+
 msgid "bulletDesigner.fromPhoto"
 msgstr "From a photo"
 
@@ -3193,6 +3226,9 @@ msgstr "Group size and dispersion from a target photo or a drawn target; the pho
 
 msgid "hitProbability.group"
 msgstr "Group standard deviation per axis"
+
+msgid "nav.groups"
+msgstr "Groups"
 
 msgid "targetEditor.groups"
 msgstr "Groups"
@@ -3659,6 +3695,9 @@ msgstr "Length"
 msgid "recordFields.length"
 msgstr "Length"
 
+msgid "recordFields.lengthEstimated"
+msgstr "Length (est.)"
+
 msgid "cartridgeRecord.meaning.throatConeLength"
 msgstr "length of the cone from H2 down to G1, from L3"
 
@@ -3691,6 +3730,12 @@ msgstr "Library"
 
 msgid "recordSources.column.license"
 msgstr "License"
+
+msgid "dataSources.licenseLink"
+msgstr "License {license}"
+
+msgid "sourceMark.license"
+msgstr "License {license}"
 
 msgid "dataSources.license"
 msgstr "License {license}. Converted to this app's record format: units and fields changed. Source at commit {commit}."
@@ -4043,6 +4088,12 @@ msgstr "Max ({unit})"
 msgid "cartridges.column.cartridgeLength"
 msgstr "Max length L6"
 
+msgid "cartridgeRecord.factName.pk"
+msgstr "Max. individual pressure"
+
+msgid "cartridgeRecord.factName.pmax"
+msgstr "Max. mean pressure"
+
 msgid "cartridgeRecord.meaning.pmax"
 msgstr "maximum mean pressure"
 
@@ -4115,6 +4166,9 @@ msgstr "Measurements, statistics, group sizes, scores and records shown here can
 msgid "cartridgeRecord.meaning.measuringPosition"
 msgstr "measuring position"
 
+msgid "cartridgeRecord.factName.m"
+msgstr "Measuring position"
+
 msgid "federationRecord.memberOf"
 msgstr "Member of"
 
@@ -4150,9 +4204,6 @@ msgstr "Min ({unit})"
 
 msgid "sources.user"
 msgstr "Mine"
-
-msgid "listSources.column.sourceHelp"
-msgstr "Mine: designs saved in this browser. A data set marks its rows with its short name. Rows without a mark are the RangeFoundry catalog."
 
 msgid "events.minor"
 msgstr "Minor"
@@ -4199,8 +4250,17 @@ msgstr "monolithic"
 msgid "logSummary.month"
 msgstr "Month"
 
+msgid "shell.more"
+msgstr "More"
+
 msgid "trajectoryInput.tooManyRows"
 msgstr "More than {max} rows; choose a larger step."
+
+msgid "sections.moreTools"
+msgstr "More tools"
+
+msgid "shell.moreTools"
+msgstr "More tools"
 
 msgid "firearmFields.mounted"
 msgstr "Mounted on"
@@ -4249,6 +4309,9 @@ msgstr "Muzzle velocity"
 
 msgid "powderCompare.muzzleVelocityUnit"
 msgstr "Muzzle velocity, {unit}"
+
+msgid "sections.myRecords"
+msgstr "My records"
 
 msgid "targetEditor.compassN"
 msgstr "N"
@@ -4456,6 +4519,9 @@ msgstr "No bullets chosen."
 
 msgid "states.noMatch.bullets"
 msgstr "No bullets match these filters."
+
+msgid "powderRecord.noBurnModel"
+msgstr "No burn model: the record has no burn values"
 
 msgid "holeDetection.noCanvas"
 msgstr "No canvas to read the photo."
@@ -4682,9 +4748,6 @@ msgstr "Not a metallic-cartridge powder"
 msgid "disciplines.notAllowed"
 msgstr "Not allowed"
 
-msgid "offline.notStoredTitle"
-msgstr "Not available offline"
-
 msgid "powderCompare.notComputedReason"
 msgstr "Not computed: {reason}"
 
@@ -4874,6 +4937,9 @@ msgstr "Ogive Rt/R"
 msgid "listSources.ok"
 msgstr "OK"
 
+msgid "dataSources.onByDefault"
+msgstr "On by default."
+
 msgid "shortcuts.macCmd"
 msgstr "On macOS, Cmd for Ctrl, except Ctrl+Y."
 
@@ -4934,8 +5000,8 @@ msgstr "Open session summary"
 msgid "home.open.groups"
 msgstr "Open shot groups"
 
-msgid "powderTune.openWorkbench"
-msgstr "Open the workbench"
+msgid "powderTune.openMeasurements"
+msgstr "Open the Measurements tab"
 
 msgid "powderTune.openLoadInWorkbench"
 msgstr "Open this load in the workbench and follow its Measurements link to fit a powder."
@@ -5093,6 +5159,9 @@ msgstr "Pages"
 msgid "offline.links"
 msgstr "Pages kept on this device"
 
+msgid "offline.keptTitle"
+msgstr "Pages on this device"
+
 msgid "values.paint"
 msgstr "paint"
 
@@ -5201,8 +5270,14 @@ msgstr "Place shots"
 msgid "targetEditor.placeShotsThenClick"
 msgstr "Place shots, then click each hole."
 
+msgid "targetEditor.placeShotsThenTap"
+msgstr "Place shots, then tap each hole."
+
 msgid "values.plated"
 msgstr "plated"
+
+msgid "recordPage.warnings"
+msgstr "Plausibility warnings"
 
 msgid "burnRate.bandNote"
 msgstr "Plus and minus 2 standard uncertainties of the fitted vivacity, a lower bound."
@@ -5447,6 +5522,9 @@ msgstr "prone"
 msgid "cartridgeRecord.meaning.proofPressure"
 msgstr "proof pressure"
 
+msgid "cartridgeRecord.factName.pe"
+msgstr "Proof pressure"
+
 msgid "powderDesigner.propellantBase"
 msgstr "Propellant base"
 
@@ -5489,7 +5567,19 @@ msgstr "Published"
 msgid "targetEditor.purple"
 msgstr "Purple"
 
+msgid "recordActions.intoBullet"
+msgstr "Put this bullet into ‘{name}’"
+
+msgid "recordActions.intoCartridge"
+msgstr "Put this cartridge into ‘{name}’"
+
+msgid "recordActions.intoPowder"
+msgstr "Put this powder into ‘{name}’"
+
 msgid "bulletCompare.quantity"
+msgstr "Quantity"
+
+msgid "cartridgeRecord.quantity"
 msgstr "Quantity"
 
 msgid "fieldTable.column.quantity"
@@ -5809,6 +5899,9 @@ msgstr "revolver"
 
 msgid "values.revolver"
 msgstr "Revolver"
+
+msgid "listSources.column.sourceHelp"
+msgstr "RF: the RangeFoundry catalog. Mine: designs saved in this browser. A data set marks its rows with its short name."
 
 msgid "values.rifle"
 msgstr "Rifle"
@@ -6188,6 +6281,9 @@ msgstr "Service pistol"
 msgid "values.serviceRifle"
 msgstr "Service rifle"
 
+msgid "nav.session"
+msgstr "Session"
+
 msgid "sessionSummary.heading"
 msgstr "Session"
 
@@ -6337,6 +6433,9 @@ msgstr "Shoulder"
 
 msgid "cartridgeRecord.meaning.shoulderDiameter"
 msgstr "shoulder diameter at L1"
+
+msgid "bulletRecord.showAll"
+msgstr "Show all {count}"
 
 msgid "settingsSections.showAllFields"
 msgstr "Show all fields"
@@ -6530,6 +6629,12 @@ msgstr "standing"
 msgid "powderTune.start"
 msgstr "Start"
 
+msgid "continueStrip.start"
+msgstr "Start a load"
+
+msgid "recordActions.newLoad"
+msgstr "Start a new load"
+
 msgid "caseEditor.product"
 msgstr "Start from a case product"
 
@@ -6685,6 +6790,9 @@ msgstr "Table III draws a belt; the other tables draw the same outline."
 
 msgid "cartridgeRecord.meaning.table"
 msgstr "Table: the CIP table of the record, I to XI, by cartridge class"
+
+msgid "targetEditor.takeChoosePhoto"
+msgstr "Take or choose a photo; it stays in this browser and is never uploaded."
 
 msgid "caseEditor.productHelp"
 msgstr "Takes its material and mass; the values you measured replace them."
@@ -6889,6 +6997,9 @@ msgstr "the cartridge outline less a wall of {wall} everywhere, from the head en
 msgid "powders.noneHint"
 msgstr "The catalogue has no powders. Make one with New powder, or import a table of your powders with Import."
 
+msgid "states.none.primers"
+msgstr "The catalogue has no primers yet."
+
 msgid "chargeTarget.notFound"
 msgstr "The charge could not be found."
 
@@ -6912,6 +7023,9 @@ msgstr "The cut-out touches the edge of the photograph: the whole bullet may not
 
 msgid "states.dataError"
 msgstr "The data file could not be loaded. Check the connection and retry."
+
+msgid "listSources.setsUnread"
+msgstr "The data sets could not be loaded, so their records are missing. They load once you are online."
 
 msgid "caseEditor.unreachable"
 msgstr "The database is unreachable; the cartridge can be chosen later."
@@ -7215,6 +7329,9 @@ msgstr "This page could not be found. Search the records, or open one of these p
 
 msgid "pageError.title"
 msgstr "This page could not be shown."
+
+msgid "offline.notOnDevice"
+msgstr "This page is not on this device yet"
 
 msgid "recordView.needsJavaScript"
 msgstr "This page needs JavaScript."
@@ -7561,9 +7678,6 @@ msgstr "Values came about by"
 msgid "bulletPhoto.valuesTable"
 msgstr "Values measured from the photograph"
 
-msgid "powderRecord.valuesMissing"
-msgstr "Values missing: no burn values"
-
 msgid "bulletRecord.valuesMissing"
 msgstr "Values missing: the record only names the bullet"
 
@@ -7572,6 +7686,9 @@ msgstr "Values of kind derived, computed or fitted are worked out by this projec
 
 msgid "designer.values"
 msgstr "Values of the design"
+
+msgid "recordPage.warningsLead"
+msgstr "Values of the source that look implausible, kept as the source gives them:"
 
 msgid "burnRateCompare.valuesTable"
 msgstr "Values table"
@@ -7711,6 +7828,9 @@ msgstr "Without a curve"
 msgid "safety.item.workUp"
 msgstr "Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum."
 
+msgid "nav.workbench"
+msgstr "Workbench"
+
 msgid "reportIssue.area.workbench"
 msgstr "Workbench"
 
@@ -7722,9 +7842,6 @@ msgstr "Workbench settings"
 
 msgid "powderTune.workingOutPressureRange"
 msgstr "Working out the pressure range"
-
-msgid "offline.title"
-msgstr "Works offline"
 
 msgid "chargeTarget.applyHelp"
 msgstr "Writes the charge into the charge field"

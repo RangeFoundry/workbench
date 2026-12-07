@@ -6,6 +6,8 @@ import { gotoHydrated } from './nav.ts'
 test('a bullet list filtered by tip and base narrows the list, survives a reload and clears', async ({
   page,
 }) => {
+  // the catalogue alone: the rows of a data set on by default arrive later and change the count
+  await page.addInitScript(() => localStorage.setItem('dataSets', '[]'))
   await gotoHydrated(page, '/bullets')
   const filters = page.locator('.directory-filters')
   // the mounted count: a streamed copy not yet revealed holds the same text without the role

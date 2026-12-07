@@ -5,7 +5,9 @@ import {
   CircleQuestionMark,
   Database,
   Link,
+  Minus,
   PencilLine,
+  Plus,
   RotateCcw,
   SquareFunction,
   TriangleExclamationPoint,
@@ -26,6 +28,8 @@ import {
   fieldValueFromText,
   rangeOf,
   specText,
+  steppedValue,
+  stepRange,
   typedFieldValue,
 } from '../lib/field-spec.ts'
 import {
@@ -301,7 +305,7 @@ function FieldEnd({
   )
 }
 
-/** A twist ("1:8" or "8") is text; under a decimal point a field taking negatives is a native number input (the iOS minus key), under a comma every field is text read by `parseNumber`, as number inputs take the point only from a key press. */
+/** A twist ("1:8" or "8") is text; a field taking negatives is text with the full keyboard (the iOS decimal keypad has no minus key, and a native number input writes the browser's decimal mark, not the language's); under a comma every field is text read by `parseNumber`, as number inputs take the point only from a key press. */
 function FieldInput({
   common,
   quantity,
@@ -343,11 +347,8 @@ function FieldInput({
       <TextInput
         {...common}
         ref={keepFocus}
-        {...(quantity !== 'twist' &&
-          (comma
-            ? // the decimal keypad of a phone has no minus key: a signed field keeps the full keyboard
-              !signed && { inputMode: 'decimal' as const }
-            : { type: 'number', step: 'any' }))}
+        // the decimal keypad of a phone has no minus key: a signed field keeps the full keyboard
+        {...(quantity !== 'twist' && !signed && { inputMode: 'decimal' as const })}
         value={text}
         onChange={(e) => onText(e.currentTarget.value, true)}
       />
@@ -382,7 +383,84 @@ function FieldInput({
 
 const noValue: FieldValue = { text: '', si: undefined }
 
-/** The unit is part of the label for screen readers; a field taking negatives stays a native number input, as `NumberInput` defaults to `inputMode="decimal"` and the iOS decimal keypad has no minus key. */
+/** The input's container: the control `beside` it, and the input wrapped by `wrap`. */
+const containerProps = (beside: ReactNode, wrap: false | ((input: ReactNode) => ReactNode)) =>
+  beside !== undefined || wrap
+    ? {
+        inputContainer: (input: ReactNode) => (
+          <>
+            {beside}
+            {wrap ? wrap(input) : input}
+          </>
+        ),
+      }
+    : {}
+
+/** The step down or up for `apply`, none while the field is empty or disabled or the next value is out of bounds. */
+function nudgeOf(
+  stepper: number | true | undefined,
+  si: number | undefined,
+  unit: Unit,
+  range: NumberRange,
+  dir: 1 | -1,
+  apply: (next: number) => void,
+) {
+  const { step } = unit
+  if (stepper === undefined || step === undefined || si === undefined) return
+  const next = steppedValue(
+    unit.fromSi(si),
+    stepper === true ? step : unit.fromSi(stepper),
+    step,
+    dir,
+    range,
+  )
+  return next === undefined ? undefined : () => apply(next)
+}
+
+/** Minus and plus beside the input, shown on a phone and under a coarse pointer (globals.css); the new value is announced. */
+function Stepper({
+  label,
+  down,
+  up,
+  input,
+  said,
+}: {
+  label: string
+  down: (() => void) | undefined
+  up: (() => void) | undefined
+  input: ReactNode
+  said: string
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <ActionIcon
+        className="field-step"
+        variant="default"
+        aria-label={t('Decrease {label}', { label })}
+        disabled={!down}
+        onClick={down}
+      >
+        <Minus size={18} aria-hidden="true" />
+      </ActionIcon>
+      {input}
+      <ActionIcon
+        className="field-step"
+        variant="default"
+        aria-label={t('Increase {label}', { label })}
+        disabled={!up}
+        onClick={up}
+      >
+        <Plus size={18} aria-hidden="true" />
+      </ActionIcon>
+      <span className="visually-hidden" role="status">
+        {said}
+      </span>
+    </>
+  )
+}
+
+/** The unit is part of the label for screen readers; a field taking negatives is a text input, as `NumberInput` defaults to `inputMode="decimal"` and the iOS decimal keypad has no minus key. */
 export function NumberField({
   spec,
   system,
@@ -401,6 +479,9 @@ export function NumberField({
   muted,
   unit = 'switch',
   beside,
+  disabled,
+  defaulted,
+  stepper,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -432,6 +513,12 @@ export function NumberField({
   unit?: 'switch' | 'text' | 'none' | undefined
   /** A control in the field's row before the input, as a choice the value depends on. */
   beside?: ReactNode
+  /** Shown but not used now, as the step size of a ladder of one step. */
+  disabled?: boolean | undefined
+  /** The value is a default nobody typed: the input carries `data-defaulted`. */
+  defaulted?: true | undefined
+  /** Minus and plus buttons by this step, SI; `true` for the shown unit's step. */
+  stepper?: number | true | undefined
 }) {
   const value = given ?? noValue
   // the language shown: the field writes its decimal mark and reads text in it
@@ -442,6 +529,7 @@ export function NumberField({
   // a pasted text that could be read two ways, worded where it shows
   const [refused, setRefused] = useState<Extract<ParsedNumber, { kind: 'ambiguous' }>>()
   const [pick, setPick] = useState<UnitPick>()
+  const [said, setSaid] = useState('')
   // the field's own unit, held in memory: gone with a change of the Settings or a reload
   if (livePick(pick, system) !== pick) setPick(undefined)
   const shown = pickedSystem(spec.quantity, system, pick)
@@ -471,6 +559,7 @@ export function NumberField({
     // the dense workbench grid hides the description: the label shows it on hover
     labelProps: { title: [helpText, markText].filter(Boolean).join(' ') || undefined },
     required: spec.required,
+    disabled: disabled === true,
     placeholder: typeof placeholder === 'function' ? placeholder(shown) : placeholder,
     withAsterisk: false,
     error: refused ? ambiguousMessage(refused, i18n) : at(error),
@@ -489,6 +578,7 @@ export function NumberField({
     max: spec.max,
     // a note of the result finds the input it concerns by this
     'data-field': spec.key,
+    'data-defaulted': defaulted,
     ...startProps(hint),
     ...endProps({
       marker,
@@ -499,23 +589,26 @@ export function NumberField({
       q: spec.quantity,
       unit: shown[spec.quantity],
       label: specLabel,
-      onPick: (id) => setPick(pickUnit(spec.quantity, system, id)),
+      onPick: (id) => {
+        setSaid('')
+        setPick(pickUnit(spec.quantity, system, id))
+      },
     }),
     ...errorProps(muted, hiddenError),
-    ...(beside !== undefined && {
-      inputContainer: (input: ReactNode) => (
-        <>
-          {beside}
-          {input}
-        </>
-      ),
-    }),
+    ...containerProps(
+      beside,
+      stepper !== undefined &&
+        ((input: ReactNode) => (
+          <Stepper label={specLabel} down={nudge(-1)} up={nudge(1)} input={input} said={said} />
+        )),
+    ),
   }
   const change = (raw: string, typed: boolean) => {
     const v = typed
       ? typedFieldValue(spec.quantity, shown, raw, range)
       : fieldValueFromText(spec.quantity, shown, raw)
     setRefused(undefined)
+    if (typed) setSaid('')
     setDraft(typed && raw !== localizeNumber(v.text) ? { raw, text: v.text } : undefined)
     if (!own) return onChange(v)
     const next =
@@ -525,6 +618,19 @@ export function NumberField({
     setPick(pick && { ...pick, typed: next.typed })
     onChange(next.value)
   }
+  const nudge = (dir: 1 | -1) =>
+    nudgeOf(
+      stepper,
+      disabled ? undefined : value.si,
+      shown[spec.quantity],
+      stepRange(spec, shown[spec.quantity].fromSi),
+      dir,
+      (next) => {
+        change(String(next), false)
+        // the sentence of the tap: a later unit or language change does not reword a value said
+        setSaid(`${specLabel}: ${localizeNumber(String(next))} ${label}`)
+      },
+    )
   return (
     <FieldInput
       common={common}

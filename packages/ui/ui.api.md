@@ -18,6 +18,8 @@ export function AppFrame(input: AppFrameProps): ReactElement;
 // @public
 export interface AppFrameProps {
     account?: ReactNode;
+    bar?: ReactNode;
+    barHidden?: boolean;
     brand: ReactNode;
     children: ReactNode;
     end?: ReactNode;

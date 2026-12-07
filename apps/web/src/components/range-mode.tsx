@@ -15,6 +15,7 @@ import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { decimalMark, formatNumber, plainNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
+import { openOnWorkbench } from '../lib/open-loads.ts'
 import type { RangeStep } from '../lib/range-entry.ts'
 import { loadSummary, rangeStats } from '../lib/range-entry.ts'
 import { type UnitSystem, withUnit } from '../lib/units.ts'
@@ -114,7 +115,7 @@ function LoadChoice({ r }: { r: ReturnType<typeof useRangeMode> }) {
   )
 }
 
-/** The count, mean, SD and ES of the step's shots, under Add shot. */
+/** The count, mean, SD and ES of the step's shots, above the number pad. */
 function RangeStats({ r, step }: { r: ReturnType<typeof useRangeMode>; step: string }) {
   const { t } = useTranslation()
   const stats = rangeStats(r.string)
@@ -208,6 +209,7 @@ export function RangeMode() {
                 ))}
               </div>
             </fieldset>
+            <RangeStats r={r} step={stepName(r.step, system, t)} />
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -256,7 +258,6 @@ export function RangeMode() {
                 </Button>
               </Stack>
             </form>
-            <RangeStats r={r} step={stepName(r.step, system, t)} />
             <div role="status" aria-live="polite">
               {r.saved}
             </div>
@@ -298,10 +299,20 @@ export function RangeMode() {
                 {t('Conditions and note')}
               </Text>
               <Stack gap="sm">
+                {r.lastWeather && !Object.values(r.weather).some((v) => v.trim()) && (
+                  <Button
+                    variant="default"
+                    mih={target}
+                    onClick={() =>
+                      r.lastWeather && void r.keep({ weather: r.lastWeather, note: r.note })
+                    }
+                  >
+                    {t('Copy the conditions of the last step')}
+                  </Button>
+                )}
                 <TextInput
                   label={t('Air temperature ({unit})', { unit: system.temperature.symbol })}
                   size="lg"
-                  inputMode="decimal"
                   value={r.weather.temperature}
                   onChange={(e) =>
                     void r.keep({
@@ -358,6 +369,15 @@ export function RangeMode() {
               {t('Shot groups for a target photo')}
             </Button>
             <RoundCount r={r} />
+            <Button
+              component={Link}
+              href="/workbench"
+              variant="default"
+              mih={target}
+              onClick={() => r.load && openOnWorkbench(r.load.id)}
+            >
+              {t('Open the load in the workbench')}
+            </Button>
             <Button component={Link} href="/session" variant="default" mih={target}>
               {t('Session summary')}
             </Button>

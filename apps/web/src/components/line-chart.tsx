@@ -22,8 +22,16 @@ function extent(values: number[]): [number, number] {
   return [lo, hi]
 }
 
-/** Nice ticks from `min` up to `max`; `integer` keeps the whole numbers, for counts such as shot numbers. */
+/** A count axis ticks every whole number up to this span. */
+const everyCount = 12
+
+/** Nice ticks from `min` up to `max`; `integer` keeps the whole numbers, every one over a short span, for counts such as shot numbers. */
 export function axisTicks(min: number, max: number, integer = false) {
+  if (integer && max - min <= everyCount)
+    return Array.from(
+      { length: Math.floor(max) - Math.ceil(min) + 1 },
+      (_, i) => Math.ceil(min) + i,
+    )
   return niceTicks(min, max).filter((t) => t <= max && (!integer || Number.isInteger(t)))
 }
 
@@ -109,11 +117,11 @@ export function LineChart({
   const spread = bars ? y.flatMap((v, i) => [v - (bars[i] ?? 0), v + (bars[i] ?? 0)]) : []
   const yt = niceTicks(...extent([y, limits.map((l) => l.y), include, spread].flat()))
   const ok = x.length >= 2 && xt.length >= 2 && yt.length >= 2
+  const [dx, dy] = [tickDecimals(xt), tickDecimals(yt)]
   // callers pass new arrays on each render: the option follows their values, so a render that changes nothing drawn does not redraw the chart
   const data = JSON.stringify([x, y, limits, xt, yt])
   const option = useMemo(() => {
     if (!ok) return {}
-    const [dx, dy] = [tickDecimals(xt), tickDecimals(yt)]
     const text = axisText(tokens.muted)
     const axis = (ticks: number[], name: string, d: number, max: number | undefined) => ({
       type: 'value',
@@ -213,6 +221,9 @@ export function LineChart({
         height={fill ? undefined : height}
         title={title}
         description={description}
+        readout={(i) =>
+          `${xLabel} ${formatNumber(x[i] ?? Number.NaN, dx)}, ${yLabel} ${formatNumber(y[i] ?? Number.NaN, dy)}`
+        }
         onRender={children || bars ? measure : undefined}
       />
       {(children || bars) && (

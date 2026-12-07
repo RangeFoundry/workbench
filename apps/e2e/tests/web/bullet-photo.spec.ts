@@ -61,8 +61,8 @@ test('the diameter and the overall length from a caliper give the scale without 
   await expect(dialog.getByText('No scale yet.')).toBeVisible()
   await expect(length).toHaveCount(0)
 
-  await dialog.getByRole('spinbutton', { name: /^Diameter, caliper/ }).fill('7.8')
-  await dialog.getByRole('spinbutton', { name: /^Overall length, caliper/ }).fill('31.4')
+  await dialog.getByRole('textbox', { name: /^Diameter, caliper/ }).fill('7.8')
+  await dialog.getByRole('textbox', { name: /^Overall length, caliper/ }).fill('31.4')
   await expect(dialog.getByText(/^Scale \d+\.\d+ px\/mm, uncertainty/)).toBeVisible()
   await expect(length).toContainText(/31\.\d+ ± /)
   // what a scale from the sizes entered without a ruler rests on, shown with the values
@@ -80,8 +80,8 @@ test('a saved design shows its scale note without a request after the designer h
   const length = dialog.getByRole('row', { name: /^Length/ })
   await expect(length).toContainText(/31\.\d+ ± /, { timeout: 30_000 })
   await dialog.getByRole('button', { name: 'Clear the scale' }).click()
-  await dialog.getByRole('spinbutton', { name: /^Diameter, caliper/ }).fill('7.8')
-  await dialog.getByRole('spinbutton', { name: /^Overall length, caliper/ }).fill('31.4')
+  await dialog.getByRole('textbox', { name: /^Diameter, caliper/ }).fill('7.8')
+  await dialog.getByRole('textbox', { name: /^Overall length, caliper/ }).fill('31.4')
   await expect(length).toContainText(/31\.\d+ ± /)
   await dialog.getByRole('button', { name: 'Open in designer' }).click()
   await expect(dialog).toBeHidden()

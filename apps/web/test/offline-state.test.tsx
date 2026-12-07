@@ -25,13 +25,14 @@ function html(node: ReactNode) {
 it('the offline state has its page h1 and a title below it, Retry and links to the pages kept on the device', () => {
   const page = html(<OfflineState />)
   expect(page).toMatch(/<h1[^>]*>Offline<\/h1>/)
-  expect(page).toContain('Not available offline')
+  expect(page).toContain('This page is not on this device yet')
   expect(page).toMatch(/<button[^>]*>.*Retry/)
   expect(page).toContain('aria-label="Pages kept on this device"')
   expect(page.match(/href="\/[^"]*"/g)).toEqual([
     'href="/workbench/"',
     'href="/session/"',
     'href="/groups/"',
+    'href="/range/"',
     'href="/firearms/"',
     'href="/cases/editor/"',
   ])
@@ -46,6 +47,6 @@ it('the not-found state has its page h1, offers Search and links every page of t
     'href="/workbench/"',
     'href="/session/"',
     'href="/groups/"',
-    'href="/cartridges/"',
+    'href="/firearms/"',
   ])
 })

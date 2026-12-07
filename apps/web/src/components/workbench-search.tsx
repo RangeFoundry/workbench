@@ -7,7 +7,7 @@ import { useTranslation } from '../i18n/language.ts'
 import type { BulletSummary, CartridgeSummary, PowderSummary } from '../lib/api-types.ts'
 import type { BulletRow } from '../lib/bullet-rows.ts'
 import { findBullets } from '../lib/bullet-search.ts'
-import { markedText, useDataSets } from '../lib/data-sets.ts'
+import { sourceText, useDataSets } from '../lib/data-sets.ts'
 import { productLabel } from '../lib/manufacturers.ts'
 import { cartridgeOptionText } from '../lib/standards.ts'
 import { searchRecords } from './record-search.tsx'
@@ -221,7 +221,7 @@ export function WorkbenchSearch({
                 label={
                   b.origin === 'user'
                     ? t('{name} (your design)', { name: b.name })
-                    : markedText(describeBullet(b as BulletSummary), b, listed)
+                    : sourceText(describeBullet(b as BulletSummary), b, listed)
                 }
                 onClick={() => onBullet(b)}
               />
@@ -235,7 +235,7 @@ export function WorkbenchSearch({
             {records.powders.map((p) => (
               <Spotlight.Action
                 key={p.id}
-                label={markedText(productLabel(p, names), p, listed)}
+                label={sourceText(productLabel(p, names), p, listed)}
                 onClick={() => onPowder(p)}
               />
             ))}

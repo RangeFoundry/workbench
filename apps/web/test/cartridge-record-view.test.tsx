@@ -133,12 +133,14 @@ describe('the cartridge record', () => {
   it('shows the strip in the preset units: pressures, test barrel, dimensions, case, then the bullets link', () => {
     const metric = strip('metric-grams')
     expect(text(metric)).toBe(
-      'Pmax bar 4150 PK bar 4773 PE bar 5190 M mm 25 EE J 3920 L3 mm 51.18 L6 mm 71.12 G1 mm 7.85 Case rimless Bullets (2)',
+      'Max. mean pressure bar 4150 Max. individual pressure bar 4773 Proof pressure bar 5190 Measuring position mm 25 Energy J 3920 L3 mm 51.18 L6 mm 71.12 G1 mm 7.85 Case rimless Bullets (2)',
     )
     // the standard is in the Sources panel, not in the strip
     expect(text(metric)).not.toMatch(/Table|Revised|Country|Method/)
     const us = text(strip('us'))
-    expect(us).toMatch(/^Pmax psi 60191 PK psi 69227 .* M in \.9843 .* L3 in 2\.0150 /)
+    expect(us).toMatch(
+      /^Max\. mean pressure psi 60191 Max\. individual pressure psi 69227 .* Measuring position in \.9843 .* L3 in 2\.0150 /,
+    )
   })
 
   it('names M, EE and the strip dimensions on hover', () => {
@@ -189,17 +191,21 @@ describe('the cartridge record', () => {
     // the tolerance (and in the chamber the clearance) has a column and a title of its own
     expect(heads('metric-grams')).toEqual([
       'Symbol',
+      'Quantity',
       'Max (mm)',
       'Tolerance',
       'Symbol',
+      'Quantity',
       'Min (mm)',
       'Tolerance, clearance',
     ])
     expect(heads('us')).toEqual([
       'Symbol',
+      'Quantity',
       'Max (in)',
       'Tolerance',
       'Symbol',
+      'Quantity',
       'Min (in)',
       'Tolerance, clearance',
     ])

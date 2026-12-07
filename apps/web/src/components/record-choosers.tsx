@@ -140,6 +140,8 @@ export const powderKind: ChooserKind<PowderRow> = {
   ],
   href: (row) => `/powders/${row.id}`,
   incomplete: powderRowIncomplete,
+  noBurnModel: true,
+  sourced: true,
   unavailable: (row) => (shotgunOnly(row) ? notMetallic : undefined),
 }
 

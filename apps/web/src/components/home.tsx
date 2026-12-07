@@ -3,7 +3,14 @@ import { useLingui } from '@lingui/react'
 import { type ReactNode, Suspense } from 'react'
 import Link from '@/platform/link.tsx'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
-import { sections } from '../lib/sections.ts'
+import {
+  moreTools,
+  moreToolsTitle,
+  myRecords,
+  myRecordsTitle,
+  type PageEntry,
+  sections,
+} from '../lib/sections.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/home.json' with { type: 'json' }
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -38,7 +45,7 @@ const abouts: Record<(typeof sections)[number]['pages'][number]['href'], Message
     message:
       'Group size and dispersion from a target photo or a drawn target; the photo stays in your browser.',
   },
-  '/cartridges': /*i18n*/ {
+  '/firearms': /*i18n*/ {
     id: 'home.about.database',
     message: 'The published records, each with its source, and your own beside them.',
   },
@@ -122,6 +129,33 @@ export function Home({ counts }: { counts: Record<string, ReactNode> }) {
           ))}
         </ul>
       </Panel>
+      <PageList id="home-more" title={i18n._(moreToolsTitle)} pages={moreTools} />
+      <PageList id="home-mine" title={i18n._(myRecordsTitle)} pages={myRecords} />
     </>
+  )
+}
+
+/** A titled list of page links, each with its icon. */
+function PageList({
+  id,
+  title,
+  pages,
+}: {
+  id: string
+  title: string
+  pages: readonly PageEntry[]
+}) {
+  const { i18n } = useLingui()
+  return (
+    <Panel id={id} title={title}>
+      <ul className="home-links">
+        {pages.map((p) => (
+          <li key={p.href}>
+            <NavIcon name={p.icon} size={18} />
+            <Link href={p.href}>{i18n._(p.label)}</Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   )
 }

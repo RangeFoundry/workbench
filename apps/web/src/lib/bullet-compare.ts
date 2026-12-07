@@ -60,7 +60,11 @@ const keyTitle: LinguiWording = /*i18n*/ { id: 'bulletCompare.keyValues', messag
 const untitled: LinguiWording = { verbatim: '' }
 
 /** A wording as a map key: a message by its English text without its values, the others by their parts. */
-const keyOf = (w: LinguiWording) => ('id' in w ? linguiOf('en')._(w.id) : JSON.stringify(w))
+const keyOf = (w: LinguiWording) =>
+  // an estimated length shares the row of the measured lengths it is compared with
+  'id' in w
+    ? linguiOf('en')._(w.id === bulletLabels.lengthEstimated.id ? bulletLabels.length.id : w.id)
+    : JSON.stringify(w)
 
 /** The rows of one bullet's group merged into `rows`: its value at place `at`, a repeated label once per repeat. */
 function mergeRows(

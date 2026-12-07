@@ -7,11 +7,12 @@ const listed = [
   { id: 'other', title: 'Other database', label: 'OTH', idPrefix: 'oth', excluded: [] },
 ]
 
-it('reads the stored set ids: sorted, each once, invalid ones and invalid text left out', () => {
+it('reads the stored set ids: sorted, each once, invalid ones and invalid text left out; no choice as the default', () => {
   expect(parseOnSets('["other","demo","demo","../x","",3]')).toEqual(['demo', 'other'])
   expect(parseOnSets('{"demo":true}')).toEqual([])
   expect(parseOnSets('not json')).toEqual([])
-  expect(parseOnSets(null)).toEqual([])
+  expect(parseOnSets('[]')).toEqual([])
+  expect(parseOnSets(null)).toEqual(['chambersim-reloaded'])
 })
 
 it('names the listed sets a link asks for that are off', () => {

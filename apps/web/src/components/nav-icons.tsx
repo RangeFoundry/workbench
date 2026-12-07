@@ -4,6 +4,7 @@ import {
   Database,
   Download,
   FlaskConical,
+  House,
   Info,
   type LucideIcon,
   Search,
@@ -14,6 +15,7 @@ import {
 
 /** Lucide icons (ISC, https://lucide.dev); a cartridge, a bullet, a rifle and powder are `ui`'s own on Lucide's grid. */
 const icons: Record<string, LucideIcon> = {
+  '/': House,
   // the Library page: the Database
   database: Database,
   '/cartridges': CartridgeIcon,

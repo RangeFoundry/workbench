@@ -86,6 +86,8 @@
     "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select.": "click: a mouse click",
     "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target: choose, drop or paste one.": "click: a mouse click; hit: a shot lands, not a scored Treffer",
     "A drawn target. Place shots, then click where each shot hit. Or add a photo of the target.": "click: a mouse click; hit: a shot lands",
+    "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target: take or choose one.": "hit: a shot lands, not a scored Treffer",
+    "A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target.": "hit: a shot lands",
     "Place shots, then click each hole.": "click: a mouse click",
     "Click the photo point of target (0, 0). {keys}": "click: a mouse click",
     "Click the point of aim of the active group. {keys}": "click: a mouse click",

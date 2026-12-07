@@ -1,4 +1,19 @@
 import { type Message, msg, type Say } from '../i18n/translate.ts'
+import { propellantTemperatureRange } from './interior-input.ts'
+
+/** Steps the API accepts at most (`caps.ladderSteps`); around the charge, an odd count of them. */
+export const maxLadderSteps = 21
+
+/** Why the typed count of ladder steps cannot run, else undefined: a whole number from 1 to {@link maxLadderSteps}, around the charge 0 to 10 each side; never clamped. */
+export function stepsError(draft: string | number, around: boolean): Say | undefined {
+  const n = typeof draft === 'number' ? draft : draft.trim() === '' ? Number.NaN : Number(draft)
+  const [lo, hi] = around ? [0, (maxLadderSteps - 1) / 2] : [1, maxLadderSteps]
+  if (Number.isInteger(n) && n >= lo && n <= hi) return
+  return (t) =>
+    around
+      ? t('Steps each side must be {min} to {max}.', { min: lo, max: hi })
+      : t('Ladder steps must be {min} to {max}.', { min: lo, max: hi })
+}
 
 /** The direction of a ladder: up or down from the start, or around it. */
 export type LadderDirection = 'up' | 'down' | 'around'
@@ -37,7 +52,12 @@ export function temperatureLadderBlockReason(
 }
 
 /** The values of a ladder: `start + i * step` up or down, or an odd count centered on `start`, lowest first. */
-function ladderValues(start: number, step: number, steps: number, direction: LadderDirection) {
+export function ladderValues(
+  start: number,
+  step: number,
+  steps: number,
+  direction: LadderDirection,
+) {
   return Array.from({ length: steps }, (_, i) =>
     direction === 'around'
       ? start + (i - (steps - 1) / 2) * step
@@ -58,12 +78,17 @@ export function temperatureLadder(
       error: (t) => t('Powder temperature is empty: the temperature ladder starts from it.'),
     }
   const values = ladderValues(start, step, steps, direction)
-  const lo = Math.min(...values)
-  if (!(lo > 0))
+  const [lo, hi] = [Math.min(...values), Math.max(...values)]
+  const { siMin, siMax } = propellantTemperatureRange
+  // a rung beyond the powder temperature field's own range: rounding of a typed start still holds
+  const out = lo < siMin - 1e-9 ? lo : hi > siMax + 1e-9 ? hi : undefined
+  if (out !== undefined)
     return {
       error: (t) =>
-        t('The ladder reaches {temperature}; a temperature must be above 0 K.', {
-          temperature: show(lo),
+        t('The ladder reaches {temperature}; a powder temperature must be {min} to {max}.', {
+          temperature: show(out),
+          min: show(siMin),
+          max: show(siMax),
         }),
     }
   return { steps: values }

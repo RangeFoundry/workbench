@@ -75,13 +75,13 @@ export function chartEvents(
   }
   if (z1 !== undefined && z1 < 1) inBarrel('z1', 'z1', z1)
   events.push({ key: 'peak', label: t('peak'), time: r.maxPressureTime })
-  inBarrel('burnt', '95 %', burntFractionLine)
+  inBarrel('burnt', t('95 % burnt'), burntFractionLine)
   if (r.burnout) events.push({ key: 'burnout', label: t('burnout'), time: r.burnout.time })
   events.push({ key: 'muzzle', label: t('muzzle'), time: r.muzzleTime })
   return events.sort((a, b) => a.time - b.time)
 }
 
-/** Rows of event labels above the plot; the plot's top margin (`plotTops`) holds one, beside the axis units or below them when compact. */
+/** Rows of event labels above the plot; the plot's top margin (`plotTop`) holds one. */
 const labelRowCount = 1
 /** Kept first when labels collide: the dropped ones stay in the tooltip and the data table. */
 const labelPriority: readonly ChartEvent['key'][] = [
@@ -167,23 +167,21 @@ export function limitLines(limits: Limit[] | undefined, system: UnitSystem, t: T
   ]
 }
 
-/** What the chart draws: every quantity on its own axis, or one alone. */
+/** What the chart draws: pressure and velocity on their own axes, or one quantity alone. */
 export type ChartShow = ChartQuantity | 'all'
 
-/** The quantities `show` draws, in axis order: pressure on the left, velocity and energy on the right. */
+/** The quantities `show` draws, in axis order: pressure on the left, velocity on the right; energy, velocity squared, only alone. */
 export function shownQuantities(show: ChartShow): ChartQuantity[] {
-  return show === 'all' ? ['pressure', 'velocity', 'energy'] : [show]
+  return show === 'all' ? ['pressure', 'velocity'] : [show]
 }
 
-/** A 12 px text box is 14 px high plus its 8 px offset from the axis, so 20 px would cut it; `compact` adds a row, the units above the event labels (`globals.css` `.chart-marker`). */
-const plotTops = { wide: 24, compact: 38 }
-const plotBottom = 24
+/** A 12 px text box is 14 px high plus its 8 px offset from the axis, so 20 px would cut it (`globals.css` `.chart-marker`). */
+const plotTop = 24
+/** The tick labels, then the x axis name under them. */
+const plotBottom = 44
 
-/** One source for the grid and the playback strip: 56 px of pressure labels, 72 px for Play and the speed (`globals.css` `.play-controls`); `compact` has one right axis and room for the slider's thumb at the muzzle beside the controls' 76 px. */
-export const plotEdges = (shown: number, compact = false): readonly [number, number] => [
-  56,
-  compact ? 80 : shown > 1 ? 100 : 72,
-]
+/** One source for the grid and the playback strip: 64 px of pressure labels and the axis name beside them; right, the velocity axis and its name, past the 76 px of Play and the speed (`globals.css` `.play-controls`), so the muzzle lies left of the controls; `compact` leaves room for the slider's thumb at the muzzle. */
+export const plotEdges = (compact = false): readonly [number, number] => [64, compact ? 84 : 100]
 
 /** Colors of the chart, the page's tokens so light and dark match the app. */
 export type ChartTheme = Record<
@@ -252,7 +250,7 @@ function limitMarkLines(pressureLines: LimitLine[], theme: ChartTheme, compact: 
     lineStyle: {
       color: k === 0 ? theme.warning : theme.muted,
       type: k === 0 ? ('dashed' as const) : ('dotted' as const),
-      width: k === 0 ? 2 : 1,
+      width: k === 0 ? 1.5 : 1,
     },
     label: {
       formatter: (compact && l.short) || l.label,
@@ -292,8 +290,8 @@ const curveMarks = (
 
 /** The selected step's curves: solid, on top, with the hover dot. */
 const selectedLook = { symbol: 'circle', z: 3, width: 2.5, type: 'solid' as const, opacity: 1 }
-/** The other steps' curves: dashed and faint, without a hover dot. */
-const otherLook = { symbol: 'none', z: 2, width: 1, type: 'dashed' as const, opacity: 0.6 }
+/** The other steps' curves: thin and dashed, without a hover dot; opaque for 3:1 against the plot. */
+const otherLook = { symbol: 'none', z: 2, width: 1, type: 'dashed' as const, opacity: 1 }
 
 type CurveSeriesInput = {
   steps: Step[]
@@ -334,11 +332,10 @@ function stepCurve(
     symbol: look.symbol,
     silent: !own,
     z: look.z,
-    // the selected energy curve dashed, so color is not the only key between velocity and energy
     lineStyle: {
       color: theme[q],
       width: own && q !== 'pressure' ? 2 : look.width,
-      type: own && q === 'energy' ? [7, 4] : look.type,
+      type: look.type,
       opacity: look.opacity,
     },
     itemStyle: { color: theme[q] },
@@ -362,21 +359,20 @@ function xAxisOption(
   [xMin, axisEnd]: [number, number],
   system: UnitSystem,
   theme: ChartTheme,
+  t: Translator['t'],
 ) {
   return {
     type: 'value' as const,
     min: xMin,
     // the axis ends at the data: the last muzzle of the steps, plus the room above
     max: axisEnd,
-    // the unit at the tick row's right end, where the last tick label is left out
-    name: xAxis === 'time' ? 'ms' : system.length.symbol,
-    nameLocation: 'end' as const,
-    nameGap: 0,
-    nameTextStyle: {
-      align: 'right' as const,
-      verticalAlign: 'top' as const,
-      padding: [8, 0, 0, 0],
-    },
+    // the quantity and its unit under the tick row
+    name:
+      xAxis === 'time'
+        ? t('Time ({unit})', { unit: 'ms' })
+        : t('Bullet travel ({unit})', { unit: system.length.symbol }),
+    nameLocation: 'middle' as const,
+    nameGap: 26,
     axisLine: axisLine(theme.border),
     // the muted ink: a label takes the axis line's color (the border) unless one is given
     axisLabel: { formatter: plain, showMaxLabel: false, color: theme.muted },
@@ -407,29 +403,29 @@ export function alignedAxes(maxima: readonly number[], count?: number) {
   return best?.axes ?? []
 }
 
-/** One y axis per shown quantity on `axes`: pressure left, the others right; `compact` writes the energy ticks under the velocity ticks of one right axis. */
+/** One y axis per shown quantity on `axes`, pressure left and velocity right, each named by its quantity and unit along it. */
 function yAxisOptions(
   quantities: ChartQuantity[],
   axes: { max: number; interval: number }[],
   system: UnitSystem,
   theme: ChartTheme,
-  compact: boolean,
+  t: Translator['t'],
 ) {
   const unit = { pressure: system.pressure, velocity: system.velocity, energy: system.energy }
-  const options = quantities.map((q, i) => ({
+  const names = {
+    pressure: t('Pressure ({unit})', { unit: unit.pressure.symbol }),
+    velocity: t('Velocity ({unit})', { unit: unit.velocity.symbol }),
+    energy: t('Energy ({unit})', { unit: unit.energy.symbol }),
+  }
+  return quantities.map((q, i) => ({
     type: 'value' as const,
-    name: unit[q].symbol,
-    nameTextStyle: {
-      color: theme[`${q}Text`],
-      align: i === 0 ? ('right' as const) : ('left' as const),
-      // 8 px off the axis line: a peak label close to the left edge centers on its line
-      padding: i === 0 ? [0, 8, 0, 0] : [0, 0, 0, 4],
-    },
-    nameLocation: 'end' as const,
-    // Each unit sits at its axis's outer end, clear of the event labels over the plot, in a row above them when compact.
-    nameGap: compact ? 21 : 8,
+    // a long name (German "Geschwindigkeit") puts its unit on a second line, so it stays inside a low chart
+    name: names[q].length > 18 ? names[q].replace(' (', '\n(') : names[q],
+    nameTextStyle: { color: theme[`${q}Text`] },
+    nameLocation: 'middle' as const,
+    nameRotate: 90,
+    nameGap: 44,
     position: i === 0 ? ('left' as const) : ('right' as const),
-    offset: i === 2 ? 48 : 0,
     min: 0,
     max: nth(axes, i).max,
     interval: nth(axes, i).interval,
@@ -437,26 +433,6 @@ function yAxisOptions(
     axisLabel: { color: theme[`${q}Text`], formatter: plain },
     splitLine: { show: i === 0, lineStyle: { color: theme.grid } },
   }))
-  const [pressure, velocity, energy] = options
-  if (!compact || !pressure || !velocity || !energy) return options
-  const rich = { v: { color: theme.velocityText }, e: { color: theme.energyText } }
-  // the aligned axes share the tick count, so a tick's index gives the energy at its height
-  const energyAt = (v: number) =>
-    plain(Math.round(v / nth(axes, 1).interval) * nth(axes, 2).interval)
-  return [
-    pressure,
-    {
-      ...velocity,
-      name: `{v|${unit.velocity.symbol}} {e|${unit.energy.symbol}}`,
-      nameTextStyle: { ...velocity.nameTextStyle, rich },
-      axisLabel: {
-        ...velocity.axisLabel,
-        formatter: (v: number) => `{v|${plain(v)}}\n{e|${energyAt(v)}}`,
-        rich,
-      },
-    },
-    { ...energy, show: false },
-  ]
 }
 
 /** Only data: tooltips and sizes are the component's. */
@@ -487,7 +463,7 @@ export function interiorOption({
   /** The run's burn form z1, for its event line. */
   z1?: number | undefined
   t: Translator['t']
-  /** A phone's chart: one right axis, the units in a row of their own, short reference labels. */
+  /** A phone's chart: short reference labels, room for the playback slider's thumb. */
   compact?: boolean
   /** The pressure axis already drawn for this load: kept while no run is higher than it, so a lower run moves the curve and not the axis. */
   pressureAxis?: { max: number; interval: number } | undefined
@@ -540,7 +516,7 @@ export function interiorOption({
     eventMarks: eventMarkLines(events, eventX, rowOf, theme),
     limitMarks: limitMarkLines(lines ?? [], theme, compact),
   })
-  const [left, right] = plotEdges(shown.length, compact)
+  const [left, right] = plotEdges(compact)
   return {
     aria: { enabled: false },
     animation: animate,
@@ -548,9 +524,9 @@ export function interiorOption({
     animationDurationUpdate: 300,
     textStyle: { color: theme.muted, fontFamily: 'inherit' },
     // room above the plot for the row of event labels
-    grid: { left, right, top: compact ? plotTops.compact : plotTops.wide, bottom: plotBottom },
-    xAxis: xAxisOption(x, [xMin, axisEnd], system, theme),
-    yAxis: yAxisOptions(shown, axes, system, theme, compact),
+    grid: { left, right, top: plotTop, bottom: plotBottom },
+    xAxis: xAxisOption(x, [xMin, axisEnd], system, theme, t),
+    yAxis: yAxisOptions(shown, axes, system, theme, t),
     series: curves,
   }
 }

@@ -1,6 +1,6 @@
 import { interior } from '@rangefoundry/ballistics'
 import { describe, expect, it } from 'vitest'
-import { english } from '../src/i18n/translate.ts'
+import { english, translator } from '../src/i18n/translate.ts'
 import type { InteriorResponse } from '../src/lib/api-types.ts'
 import {
   alignedAxes,
@@ -293,36 +293,44 @@ describe('interiorOption', () => {
     })
 
   it('lays the grid out on the plot edges the playback strip spans', () => {
-    expect(plotEdges(1)).toEqual([56, 72])
-    expect(plotEdges(3)).toEqual([56, 100])
-    for (const [show, n] of [
-      ['all', 3],
-      ['pressure', 1],
-    ] as const) {
+    for (const show of ['all', 'pressure'] as const) {
       const { left, right } = option(show).grid
-      expect([left, right]).toEqual(plotEdges(n))
+      expect([left, right]).toEqual(plotEdges())
     }
   })
 
-  it('draws every quantity on its own axis under its unit, the selected step opaque with its end marker and its energy dashed', () => {
+  it('puts the unit of a long axis name on a second line', () => {
+    const german = translator({ 'Velocity ({unit})': 'Geschwindigkeit ({unit})' }, 'de')
+    const o = interiorOption({
+      steps,
+      selected: 1,
+      mass,
+      x: 'travel',
+      show: 'all',
+      lines,
+      system,
+      theme,
+      animate: true,
+      t: german.t,
+    })
+    expect(o.yAxis.map((a) => a.name)).toEqual(['Pressure (psi)', 'Geschwindigkeit\n(ft/s)'])
+  })
+
+  it('draws pressure and velocity on their own axes, named with their units, the selected step solid with its end marker, the others dashed', () => {
     const o = option('all')
-    expect(o.yAxis.map((a) => a.name)).toEqual(['psi', 'ft/s', 'ft·lbf'])
+    expect(o.yAxis.map((a) => a.name)).toEqual(['Pressure (psi)', 'Velocity (ft/s)'])
     // one grid line is a tick of every axis
     const counts = o.yAxis.map((a) => a.max / a.interval)
     expect(new Set(counts).size).toBe(1)
-    expect(o.xAxis.name).toBe('in')
+    expect(o.xAxis.name).toBe('Bullet travel (in)')
     // the tick labels are text, not the border color of the axis line
     expect(o.xAxis.axisLabel.color).toBe(theme.muted)
-    expect(o.series).toHaveLength(6)
-    const own = o.series.filter((s) => s.lineStyle.opacity === 1)
-    expect(own.map((s) => s.name)).toEqual([
-      'Step 2 breech pressure',
-      'Step 2 velocity',
-      'Step 2 energy',
-    ])
-    expect(own.map((s) => s.markPoint?.data.at(-1)?.symbol)).toEqual(['circle', 'rect', 'diamond'])
+    expect(o.series).toHaveLength(4)
+    const own = o.series.filter((s) => !s.silent)
+    expect(own.map((s) => s.name)).toEqual(['Step 2 breech pressure', 'Step 2 velocity'])
+    expect(own.map((s) => s.markPoint?.data.at(-1)?.symbol)).toEqual(['circle', 'rect'])
     expect(defined(own[1]).markPoint?.data.at(-1)?.coord).toEqual(defined(own[1]).data.at(-1))
-    expect(own.map((s) => s.lineStyle.type)).toEqual(['solid', 'solid', [7, 4]])
+    expect(o.series.map((s) => s.lineStyle.type)).toEqual(['dashed', 'solid', 'dashed', 'solid'])
   })
 
   it('ends the x axis 0.5 % of the range past the last muzzle of the steps', () => {
@@ -399,7 +407,7 @@ describe('interiorOption', () => {
     expect(drawn({ max: 120000, interval: 20000 })[0]).toEqual([120000, 6])
     const lower = drawn({ max: 120000, interval: 20000 }, [{ n: 1, result: slower }])
     expect(lower[0]).toEqual([120000, 6])
-    expect(lower.map(([, count]) => count)).toEqual([6, 6, 6])
+    expect(lower.map(([, count]) => count)).toEqual([6, 6])
     // a run above the kept axis draws a new one that holds it
     expect(defined(drawn({ max: 30000, interval: 5000 })[0])[0]).toBeGreaterThan(60191)
   })

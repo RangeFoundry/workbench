@@ -55,7 +55,7 @@ test('a changed powder lot between two sessions is a note on the load and its se
     ['Bullet lot', 'B1'],
   ] as const)
     await lots.getByLabel(label, { exact: true }).fill(lot)
-  await page.getByRole('tab', { name: 'Measurements', exact: true }).click()
+  await openResultTab(page, 'Measurements')
   await read(page, 'day1.csv')
   await expect(page.getByRole('status').filter({ hasText: 'Read day1.csv' })).toBeVisible()
   await (await barButton(page, 'Save')).click()
@@ -65,7 +65,7 @@ test('a changed powder lot between two sessions is a note on the load and its se
   // the lot of the next session differs; a note shows before the load is saved again
   await openResultTab(page, 'Notes')
   await lots.getByLabel('Powder lot', { exact: true }).fill('P2')
-  await page.getByRole('tab', { name: 'Measurements', exact: true }).click()
+  await openResultTab(page, 'Measurements')
   await read(page, 'day2.csv')
   await expect(page.getByRole('status').filter({ hasText: 'Read day2.csv' })).toBeVisible()
   const note = 'Powder lot is P2 in day2.csv and was P1 in day1.csv.'

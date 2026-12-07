@@ -39,6 +39,7 @@ import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
+import { keyDelta, keyQuantities, useRunBefore } from './run-delta.ts'
 import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
@@ -395,6 +396,39 @@ function PeakLimits({
   )
 }
 
+/** The meter's colour step: from 85 % of the limit near, from 100 % over. */
+const meterLevel = (percent: number) =>
+  percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined
+
+/** The key readouts' changes since the same step of the previous run, on a line kept for them so nothing below moves. */
+function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
+  const { t } = useTranslation()
+  const before = useRunBefore(ok)
+  const changes = keyQuantities.flatMap((q) => keyDelta(q, ok, before, system) ?? [])
+  const text =
+    before &&
+    changes.length > 0 &&
+    (before.load.charge === ok.load.charge
+      ? t('{changes} since the previous run', { changes: changes.join(', ') })
+      : t('{changes} since charge {from} → {to}', {
+          changes: changes.join(', '),
+          from: formatQuantity('charge', system, before.load.charge),
+          to: withUnit('charge', system, ok.load.charge),
+        }))
+  return (
+    <div className="readout-change">
+      {text && (
+        <>
+          <dt className="visually-hidden">{t('Changes')}</dt>
+          <dd key={ok.id} className="readout-delta" title={text}>
+            {text}
+          </dd>
+        </>
+      )}
+    </div>
+  )
+}
+
 /** Peak pressure with its share of the limit and the limits table one click away, muzzle velocity and energy, then the others. */
 export function Readouts({
   ok,
@@ -456,12 +490,13 @@ export function Readouts({
               printedRange(band.pressure, system, t)
             ) : (
               <>
-                <span className="visually-hidden">
-                  {band.sampled ? t('5th to 95th percentile') : t('range')}{' '}
-                </span>
-                {t('{low} to {high}', {
+                {band.sampled && (
+                  <span className="visually-hidden">{t('5th to 95th percentile')} </span>
+                )}
+                {t('range {low} to {high} {unit}', {
                   low: formatQuantity('pressure', system, band.pressure.low),
                   high: formatQuantity('pressure', system, band.pressure.high),
+                  unit: system.pressure.symbol,
                 })}
               </>
             )}
@@ -471,7 +506,7 @@ export function Readouts({
           </dd>
           {/* the nominal as a share of the limit: the bar's full width is the limit */}
           {ofMax && (
-            <dd className="readout-bar" aria-hidden="true">
+            <dd className="readout-bar" data-level={meterLevel(ofMax.percent)} aria-hidden="true">
               <span style={{ width: `${Math.min(100, ofMax.percent)}%` }} />
             </dd>
           )}
@@ -495,6 +530,7 @@ export function Readouts({
             {big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}
           </dd>
         </div>
+        {!printed && <RunChange ok={ok} system={system} />}
       </dl>
       <dl className="readouts readout-list" data-stale={stale || undefined}>
         <div>
@@ -779,7 +815,10 @@ export function LadderStrip({
   }, [selectedStep, runId])
   return (
     <fieldset className="ladder-strip" data-stale={stale || undefined}>
-      <legend className="ladder-legend">{ladderName(ok, t)}</legend>
+      {/* one step is no ladder: its legend names the charge alone, for screen readers */}
+      <legend className={steps.length > 1 ? 'ladder-legend' : 'visually-hidden'}>
+        {steps.length > 1 ? ladderName(ok, t) : t('Charge')}
+      </legend>
       {ok && steps.length > 1 ? (
         // native radios: arrow keys move and select; Home and End are added
         <div
@@ -815,11 +854,11 @@ export function LadderStrip({
               />
               {/* a selector: the readouts and the Ladder table give each step's values; the cell shows what the step varies, its step number is for screen readers and the main charge's tooltip */}
               <span className="visually-hidden">
-                {s.label === '0'
-                  ? t('Step {label}, main:', { label: s.label })
+                {s.main
+                  ? t('Step {label}, as entered:', { label: s.label })
                   : t('Step {label}:', { label: s.label })}{' '}
               </span>
-              <strong title={s.label === '0' ? t('Main charge') : undefined}>{value(s)}</strong>{' '}
+              <strong title={s.main ? t('As entered') : undefined}>{value(s)}</strong>{' '}
               {s.d?.ofMax && (
                 <span className="cell-percent">{formatNumber(s.d.ofMax.percent, 0)} %</span>
               )}{' '}
@@ -837,8 +876,8 @@ export function LadderStrip({
         // one step as text: its values are the readouts above, its warnings the notes line
         <span className="ladder-step">
           {ok
-            ? t('Step 0, main, {charge}', { charge: chargeText })
-            : t('Step 0, main, {charge}, not run', { charge: chargeText })}
+            ? t('Charge: {charge}', { charge: chargeText })
+            : t('Charge: {charge}, not run', { charge: chargeText })}
         </span>
       )}
     </fieldset>
@@ -935,7 +974,7 @@ function LadderRow({
   return (
     <tr aria-current={current ? 'true' : undefined} data-lot={which}>
       <td data-label={t('Step')}>
-        {s.label === '0' && !which ? `${s.label} ${t('main')}` : s.label}
+        {s.main && !which ? t('{label}, as entered', { label: s.label }) : s.label}
       </td>
       <td data-label={lead[0]} className="num">
         {value(s)}

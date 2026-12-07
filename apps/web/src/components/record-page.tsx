@@ -1,16 +1,49 @@
 import { useLingui } from '@lingui/react'
+import { Anchor } from '@mantine/core'
 import type { Provenance } from '@rangefoundry/schema'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
+import { basePath } from '@/platform/build-env.ts'
+import Link from '@/platform/link.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { listHref } from '../lib/list-return.ts'
+import { databaseTabs } from '../lib/sections.ts'
 import { type LinguiWording, sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/record-page.json' with { type: 'json' }
+import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
 import { PageBar } from './page-bar.tsx'
 import { Panel } from './panel.tsx'
 import { RecordActions } from './record-actions.tsx'
 import { provenanceKinds, Sources } from './sources.tsx'
 import { MutedBadge } from './standard-badge.tsx'
+import { routeOf } from './use-route.ts'
 
-loadEnglish(englishMessages)
+loadEnglish(englishMessages, sectionsEnglish)
+
+/** "← Bullets": back to the record's list with the search it last had in this tab. */
+function BackToList() {
+  const { i18n } = useLingui()
+  const [list, setList] = useState<{
+    href: string
+    label: (typeof databaseTabs)[number]['label']
+  }>()
+  // read after mounting: the prerendered page knows no search
+  useEffect(() => {
+    const route = routeOf(window.location.pathname.slice(basePath.length))
+    const tab = databaseTabs.find((x) => route.startsWith(`${x.href}/`))
+    setList(tab && { href: listHref(tab.href), label: tab.label })
+  }, [])
+  if (!list) return null
+  const { href } = list
+  return (
+    <Anchor component={Link} href={href} size="sm" className="record-back screen-only">
+      {i18n._({
+        id: 'recordPage.backTo',
+        message: '← {list}',
+        values: { list: i18n._(list.label) },
+      })}
+    </Anchor>
+  )
+}
 
 /** From 62em a fixed grid of figure, values and the side column over the sources; on a phone one column in document order. */
 export function RecordPage({
@@ -31,6 +64,9 @@ export function RecordPage({
   provenance,
   kind,
   sourceFacts,
+  mark,
+  credit,
+  warnings = [],
 }: {
   title: string
   /** The title on a phone, where the bar has room for the name alone (`PageBar`). */
@@ -65,22 +101,32 @@ export function RecordPage({
   kind?: string | undefined
   /** Over the sources table: facts of the record's standard (the cartridge record's table, date, country and method). */
   sourceFacts?: ReactNode
+  /** The record's source mark (`SourceMark`), first beside the title. */
+  mark?: ReactNode
+  /** A line under the bar that credits the record's data set (`SetCredit`). */
+  credit?: ReactNode
+  /** Plausibility warnings of a data set's record (`checkBullet`, `checkPowder`), in English as the check writes them. */
+  warnings?: readonly string[]
 }) {
   const { i18n } = useLingui()
   const facts = badges.map((b) => sayLingui(i18n, b))
   return (
     <div className={`record record-frame${className ? ` ${className}` : ''}`}>
+      <BackToList />
       <PageBar
         title={title}
         short={short}
         after={
-          badgeNodes ??
-          facts.map((b, i) => (
-            // oxlint-disable-next-line react/no-array-index-key -- two facts can read the same
-            <MutedBadge key={i} className="record-badge">
-              {b}
-            </MutedBadge>
-          ))
+          <>
+            {mark}
+            {badgeNodes ??
+              facts.map((b, i) => (
+                // oxlint-disable-next-line react/no-array-index-key -- two facts can read the same
+                <MutedBadge key={i} className="record-badge">
+                  {b}
+                </MutedBadge>
+              ))}
+          </>
         }
         actions={
           <RecordActions
@@ -102,11 +148,32 @@ export function RecordPage({
           ))}
         </p>
       )}
+      {credit}
       {strip}
       <div className="record-grid">
         {figure && <div className="record-figure">{figure}</div>}
         <div className="record-values">{values}</div>
         {side && <div className="record-side">{side}</div>}
+        {warnings.length > 0 && (
+          <Panel
+            id="record-warnings"
+            title={i18n._({ id: 'recordPage.warnings', message: 'Plausibility warnings' })}
+            className="record-warnings"
+          >
+            <p>
+              {i18n._({
+                id: 'recordPage.warningsLead',
+                message:
+                  'Values of the source that look implausible, kept as the source gives them:',
+              })}
+            </p>
+            <ul>
+              {warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </Panel>
+        )}
         {provenance && (
           <Panel
             id="record-sources"

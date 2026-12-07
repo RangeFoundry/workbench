@@ -57,3 +57,26 @@ export function newestLoads(values: unknown[], count: number): RecentLoad[] {
 
 /** The three newest saved loads of the browser store. */
 export const recentLoads = async () => newestLoads(await allRecords(), 3)
+
+/** The name of the load the workbench shows, kept while it holds something (`localStorage` `shownLoad`): record pages offer to put a record into it. */
+const shownLoadKey = 'shownLoad'
+
+/** The shown load's name, undefined for none. */
+export function readShownLoad(): string | undefined {
+  try {
+    return localStorage.getItem(shownLoadKey) || undefined
+  } catch {
+    return
+  }
+}
+
+/** Keeps `name` as the shown load's, or forgets it for an empty load. */
+export function keepShownLoad(name: string | undefined) {
+  try {
+    if (name) localStorage.setItem(shownLoadKey, name)
+    else localStorage.removeItem(shownLoadKey)
+  } catch {}
+}
+
+/** The query of a record page's link that puts its record into the shown load instead of a new one. */
+export const intoParam = 'into'

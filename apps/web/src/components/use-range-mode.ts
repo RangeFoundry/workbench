@@ -156,6 +156,23 @@ async function roundOfferOf(load: RangeLoad, ref: string, shots: number) {
 
 const noWeather: WeatherText = { temperature: '', pressure: '', wind: '' }
 
+/** A string's stored conditions as the fields' text, in the units shown. */
+function weatherText(
+  c: SessionRecord['data']['strings'][number]['conditions'],
+  system: ReturnType<typeof useUnits>['system'],
+): WeatherText {
+  const at = (q: 'temperature' | 'airPressure' | 'windSpeed', si: number | undefined) =>
+    si === undefined ? '' : fixedFieldText(q, system, si)
+  return {
+    temperature: at(
+      'temperature',
+      c?.airTemperature && toSi('temperature', c.airTemperature.value),
+    ),
+    pressure: at('airPressure', c?.stationPressure && toSi('pressure', c.stationPressure.value)),
+    wind: at('windSpeed', c?.windSpeed && toSi('velocity', c.windSpeed.value)),
+  }
+}
+
 const draftKey = (session: string, step: string) => `range-draft:${session}:${step}`
 
 /** The weather and note typed for a string before its first shot, kept in this browser until then. */
@@ -286,17 +303,7 @@ export function useRangeMode() {
       setNote(draft?.note ?? '')
       return
     }
-    const c = string?.conditions
-    const at = (q: 'temperature' | 'airPressure' | 'windSpeed', si: number | undefined) =>
-      si === undefined ? '' : fixedFieldText(q, system, si)
-    setWeather({
-      temperature: at(
-        'temperature',
-        c?.airTemperature && toSi('temperature', c.airTemperature.value),
-      ),
-      pressure: at('airPressure', c?.stationPressure && toSi('pressure', c.stationPressure.value)),
-      wind: at('windSpeed', c?.windSpeed && toSi('velocity', c.windSpeed.value)),
-    })
+    setWeather(weatherText(string?.conditions, system))
     setNote(string?.note ?? '')
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the string changes with these
   }, [step?.key, loadId, session?.id, system])
@@ -456,9 +463,14 @@ export function useRangeMode() {
     }
   }
 
+  // the conditions of the last other string of the day that has some, for a step that has none yet
+  const earlier = session?.data.strings.findLast((s, i) => i !== index && s.conditions)
+  const lastWeather = earlier && weatherText(earlier.conditions, system)
+
   return {
     system,
     loads,
+    lastWeather,
     failure,
     load,
     loadId,

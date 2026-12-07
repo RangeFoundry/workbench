@@ -1,7 +1,6 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import {
-  Badge,
   Button,
   type ComboboxData,
   Loader,
@@ -28,9 +27,11 @@ import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { completeFirst } from '../lib/complete-records.ts'
 import { useOnSets } from '../lib/data-set-choice.ts'
 import { type ListedSet, useDataSets } from '../lib/data-sets.ts'
+import { originOf } from '../lib/sources.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { AppModal } from './app-modal.tsx'
 import { MissingMark } from './missing-mark.tsx'
+import { SourceMark } from './source-mark.tsx'
 import { EmptyNote, ErrorNote } from './states.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 
@@ -159,6 +160,10 @@ export interface ChooserKind<R extends ChooserRow> {
   href?: (row: R) => string | undefined
   /** Values missing (`complete-records.ts`): "Complete records only" hides it, else it follows the complete ones with a mark. */
   incomplete?: (row: R) => boolean
+  /** An incomplete row lacks a burn model (a powder), which its mark names. */
+  noBurnModel?: true
+  /** A kind that data sets hold (bullets, powders): every row shows its source mark, else only a Mine row. */
+  sourced?: true
   /** Why the row cannot be chosen: it stays listed, greyed out with the reason. */
   unavailable?: (row: R) => MessageDescriptor | undefined
 }
@@ -251,7 +256,6 @@ function ResultRow<R extends ChooserRow>({
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const unavailable = kind.unavailable?.(row)
-  const set = sets.find((s) => s.id === row.origin)
   return (
     // keyboard: the search box owns the focus and moves the highlight
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- see above
@@ -272,17 +276,10 @@ function ResultRow<R extends ChooserRow>({
         {row.manufacturerName && <span className="bd-maker">{row.manufacturerName}</span>}
         <span>
           {row.name}
-          {row.origin === 'user' && (
-            <Badge ml="xs" variant="light">
-              {t('Your design')}
-            </Badge>
+          {(kind.sourced || row.origin === 'user') && (
+            <SourceMark origin={originOf(row)} sets={sets} ml="xs" />
           )}
-          {set && (
-            <Badge ml="xs" variant="light" tt="none" title={set.title}>
-              {set.label}
-            </Badge>
-          )}
-          {kind.incomplete?.(row) && <MissingMark />}
+          {kind.incomplete?.(row) && <MissingMark burn={kind.noBurnModel} />}
         </span>
         {unavailable && <span className="bd-reason">{i18n._(unavailable)}</span>}
       </span>
@@ -510,7 +507,9 @@ function ChooserBody<R extends ChooserRow>({
         ref={searchBox}
         data-autofocus
         label={t(texts.search)}
-        description={t(texts.help)}
+        // a phone keeps the room for results: the help is the empty box's text
+        description={phone ? undefined : t(texts.help)}
+        placeholder={phone ? t(texts.help) : undefined}
         autoComplete="off"
         value={query}
         rightSection={state.status === 'loading' ? <Loader size="xs" /> : undefined}
@@ -585,10 +584,12 @@ function ChooserBody<R extends ChooserRow>({
           }}
         />
       </div>
-      {chips}
-      <p role="status" className="search-status bd-status">
-        {message}
-      </p>
+      <div className="bd-chip-line">
+        {chips}
+        <p role="status" className="search-status bd-status">
+          {message}
+        </p>
+      </div>
       <div className="bd-body">
         <Results
           status={state.status}

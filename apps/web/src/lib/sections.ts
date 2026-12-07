@@ -10,6 +10,8 @@ interface LibraryTab {
 export interface PageEntry {
   href: string
   label: MessageDescriptor
+  /** The label in the rail, one short word; `label` stays the link's accessible name. */
+  short?: MessageDescriptor
   /** The icon's name in `nav-icons.tsx`. */
   icon: string
   /** The routes the page shows as tabs, in the tab bar's order; each is current under this page. */
@@ -66,17 +68,20 @@ export const sections = [
       {
         href: '/workbench',
         label: /*i18n*/ { id: 'page.workbench', message: 'Load workbench' },
+        short: /*i18n*/ { id: 'nav.workbench', message: 'Workbench' },
         icon: '/workbench',
       },
       {
         href: '/session',
         label: /*i18n*/ { id: 'page.session', message: 'Session summary' },
+        short: /*i18n*/ { id: 'nav.session', message: 'Session' },
         icon: '/session',
         covers: ['/range'],
       },
       {
         href: '/groups',
         label: /*i18n*/ { id: 'page.groups', message: 'Shot groups' },
+        short: /*i18n*/ { id: 'nav.groups', message: 'Groups' },
         icon: '/groups',
       },
     ],
@@ -85,15 +90,83 @@ export const sections = [
     title: /*i18n*/ { id: 'sections.library', message: 'Library' },
     pages: [
       {
-        href: '/cartridges',
+        // the first tab, where the tab bar starts
+        href: '/firearms',
         label: /*i18n*/ { id: 'sections.database', message: 'Database' },
         icon: 'database',
         tabs: databaseTabs,
-        covers: ['/events'],
       },
     ],
   },
 ] as const satisfies readonly { title: MessageDescriptor; pages: readonly PageEntry[] }[]
+
+/** The pages under no rail item, for search and Home: the tools a list or record page also opens. */
+export const moreTools: readonly PageEntry[] = [
+  { href: '/range', label: /*i18n*/ { id: 'page.range', message: 'Range mode' }, icon: '/session' },
+  {
+    href: '/powders/tune',
+    label: /*i18n*/ { id: 'page.powdersTune', message: 'Tune a powder' },
+    icon: '/powders',
+  },
+  {
+    href: '/powders/burn-rates',
+    label: /*i18n*/ { id: 'page.powdersBurnRates', message: 'Powder burn rates' },
+    icon: '/powders',
+  },
+  {
+    href: '/bullets/compare',
+    label: /*i18n*/ { id: 'page.bulletsCompare', message: 'Compare bullets' },
+    icon: '/bullets',
+  },
+  {
+    href: '/bullets/designer',
+    label: /*i18n*/ { id: 'page.bulletsDesigner', message: 'Bullet designer' },
+    icon: '/bullets',
+  },
+  {
+    href: '/cartridges/designer',
+    label: /*i18n*/ { id: 'page.cartridgesDesigner', message: 'Cartridge designer' },
+    icon: '/cartridges',
+  },
+  {
+    href: '/powders/designer',
+    label: /*i18n*/ { id: 'page.powdersDesigner', message: 'Powder designer' },
+    icon: '/powders',
+  },
+  {
+    href: '/targets/designer',
+    label: /*i18n*/ { id: 'page.targetsDesigner', message: 'Target designer' },
+    icon: '/groups',
+  },
+  {
+    href: '/cases/editor',
+    label: /*i18n*/ { id: 'page.casesEditor', message: 'Brass group' },
+    icon: 'database',
+  },
+]
+
+/** The user's own records, kept in this browser. */
+export const myRecords: readonly PageEntry[] = [
+  {
+    href: '/firearms',
+    label: /*i18n*/ { id: 'page.firearms', message: 'Firearms' },
+    icon: '/firearms',
+  },
+  {
+    href: '/firearms/log',
+    label: /*i18n*/ { id: 'page.firearmsLog', message: 'Shooting log' },
+    icon: '/firearms',
+  },
+  {
+    href: '/events',
+    label: /*i18n*/ { id: 'page.events', message: 'Competition events' },
+    icon: '/groups',
+  },
+]
+
+/** The titles of Home's lists of `moreTools` and `myRecords`. */
+export const moreToolsTitle = /*i18n*/ { id: 'sections.moreTools', message: 'More tools' }
+export const myRecordsTitle = /*i18n*/ { id: 'sections.myRecords', message: 'My records' }
 
 /** Tool pages: no reading measure on their text; every other page is a document page. */
 export const toolRoutes = [

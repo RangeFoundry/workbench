@@ -28,6 +28,9 @@ export interface FieldSpec {
   /** Bounds in display units, only where they hold in every unit of the quantity. */
   min?: number
   max?: number
+  /** Bounds in SI, for a quantity whose bounds differ by unit (a temperature); checked at the field's decimals. */
+  siMin?: number
+  siMax?: number
   /** The value must be greater than 0. */
   positive?: boolean
   /** The value must be a whole number. */
@@ -73,6 +76,37 @@ export const rangeOf = (spec: FieldSpec): NumberRange => ({
   max: spec.max,
   integer: spec.integer,
 })
+
+/** The bounds a stepper keeps to, in the shown unit `fromSi`: the display bounds and the SI bounds, the narrower of each. */
+export function stepRange(spec: FieldSpec, fromSi: (si: number) => number): NumberRange {
+  const tighter = (
+    a: number | undefined,
+    b: number | undefined,
+    pick: (x: number, y: number) => number,
+  ) => (a === undefined ? b : b === undefined ? a : pick(a, b))
+  return {
+    ...rangeOf(spec),
+    min: tighter(spec.min, spec.siMin === undefined ? undefined : fromSi(spec.siMin), Math.max),
+    max: tighter(spec.max, spec.siMax === undefined ? undefined : fromSi(spec.siMax), Math.min),
+  }
+}
+
+const decimalsOf = (x: number) => String(x).split('.')[1]?.length ?? 0
+
+/** The shown value one step up or down: the size snapped to whole unit steps (at least one), the value to the unit's decimals; none outside the spec's bounds (in shown units, as typed text is read). */
+export function steppedValue(
+  x: number,
+  by: number,
+  unitStep: number,
+  dir: 1 | -1,
+  range: { min?: number | undefined; max?: number | undefined },
+) {
+  const size = Math.max(1, Math.round(Math.abs(by) / unitStep)) * unitStep
+  const next = Number((x + dir * size).toFixed(decimalsOf(unitStep)))
+  const inside =
+    (range.min === undefined || next >= range.min) && (range.max === undefined || next <= range.max)
+  return inside && dir * (next - x) > 0 ? next : undefined
+}
 
 /** Canonical text has a point as the decimal mark; typed text goes through {@link typedFieldValue}. */
 export function fieldValueFromText(q: Quantity, system: UnitSystem, text: string): FieldValue {

@@ -27,6 +27,7 @@ import {
   readDirectory,
   writeDirectory,
 } from '../lib/directory.ts'
+import { keepListSearch } from '../lib/list-return.ts'
 import { type ListNoun, sortRows } from '../lib/lists.ts'
 import { pickRange } from '../lib/selection.ts'
 import { shortcutAriaKeys } from '../lib/shortcuts.ts'
@@ -36,6 +37,7 @@ import { Noted } from './field-table.tsx'
 import { usePrintEvents } from './print.ts'
 import { watchOverflow } from './scroll-region.tsx'
 import { useShortcuts, useSingleKeys } from './shortcuts.tsx'
+import { useRoute } from './use-route.ts'
 
 loadEnglish(englishMessages)
 
@@ -157,6 +159,8 @@ const noFacetKeys: readonly string[] = []
 /** Read after mounting, not with `useSearchParams`, so the page stays prerendered with its first rows; `facetKeys` is a constant of the list. */
 export function useListState(facetKeys: readonly string[] = noFacetKeys) {
   const [state, setState] = useState<DirectoryState>(emptyDirectory)
+  // the list's own route: a later one is the page a row opened, which the list's address must not reach
+  const [route] = useState(useRoute())
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- the keys of a list are fixed
   useEffect(() => setState(readDirectory(window.location.search, facetKeys)), [])
   useEffect(() => {
@@ -165,7 +169,8 @@ export function useListState(facetKeys: readonly string[] = noFacetKeys) {
     const { pathname, search } = window.location
     const next = writeDirectory(state, search, facetKeys)
     if (next !== search) window.history.replaceState(window.history.state, '', `${pathname}${next}`)
-  }, [state, facetKeys])
+    keepListSearch(route, next)
+  }, [state, facetKeys, route])
   const set = useCallback(
     (next: Partial<DirectoryState>) => setState((s) => ({ ...s, ...next })),
     [],
@@ -344,10 +349,18 @@ function scrollToTop(el: HTMLElement | null) {
   if (top < 0) window.scrollBy(0, top)
 }
 
+/** A sortable column with no value in any row is left out, so its width goes to the name; the link column and a list without rows keep every column. */
+const filledColumns = <T,>(columns: DirectoryColumn<T>[], rows: readonly T[], link: string) =>
+  rows.length === 0
+    ? columns
+    : columns.filter(
+        (c) => c.key === link || !c.value || rows.some((r) => (c.value?.(r) ?? '') !== ''),
+      )
+
 /** From 62em the table is the page's scroll box; rows are windowed (the DOM holds the rows in view), headers sort ascending, descending, then in list order; print shows the first `printCap` rows and says so. */
 export function DirectoryTable<T extends { id: string }>({
   rows,
-  columns,
+  columns: given,
   link,
   href,
   onOpen,
@@ -386,7 +399,8 @@ export function DirectoryTable<T extends { id: string }>({
   phoneAction?: (row: T, tabIndex: number) => ReactNode
 }) {
   const { i18n } = useLingui()
-  const shown = sortedRows(rows, columns, sort)
+  const shown = sortedRows(rows, given, sort)
+  const columns = filledColumns(given, rows, link)
   const printing = usePrinting()
   const { body, start, end, height } = useWindowedRows(shown.length)
   const [from, to] = printing ? [0, Math.min(shown.length, printCap)] : [start, end]

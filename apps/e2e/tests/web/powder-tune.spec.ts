@@ -5,7 +5,7 @@ import { gotoHydrated } from './nav.ts'
 import { openFit } from './powder-tune-run.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
-import { loadForm, openSavedLoad } from './workbench.ts'
+import { loadForm, openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
 
 // The powder tuning route lists the open load's chronograph strings per charge and takes more typed in; the Measurements tab and the powder designer link to it, in Metric (SI): g, m/s
@@ -29,16 +29,11 @@ test('the Measurements tab opens the route with the load strings, and an added s
   await page.goto('./workbench')
   await openSavedLoad(page)
   await runLine(page)
-  await page.getByRole('tab', { name: 'Measurements', exact: true }).click()
+  await openResultTab(page, 'Measurements')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
   await page.getByRole('link', { name: 'Fit a powder from these strings' }).click()
-  // the read strings are unsaved work: the page asks before it is left
-  await page
-    .getByRole('dialog', { name: /^Leave this page\?/ })
-    .getByRole('button', { name: 'Leave', exact: true })
-    .click()
   await expect(page).toHaveURL(/\/powders\/tune\/?\?session=/)
 
   const rows = table(page).locator('tbody tr')
@@ -100,7 +95,7 @@ for (const answer of ['loads', 'fails'] as const)
     await page.goto('./workbench')
     await openSavedLoad(page)
     await runLine(page)
-    await page.getByRole('tab', { name: 'Measurements', exact: true }).click()
+    await openResultTab(page, 'Measurements')
     await page
       .locator('input[type="file"]#measurements-file')
       .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
@@ -201,7 +196,7 @@ test('the powder designer links to the tuning route, where strings typed without
   await expect(
     page.getByText("No fit: open this page from a saved load's Measurements tab."),
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open the workbench' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the Measurements tab' })).toBeVisible()
 })
 
 const sessionId = '3c1d4e8f-9a6b-4d2c-8e1f-7a300b5f7a2e'

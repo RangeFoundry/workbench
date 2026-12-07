@@ -112,7 +112,7 @@ export function ReportIssueButton({
     <Tooltip label={i18n._(label)}>
       <ActionIcon
         variant="default"
-        visibleFrom="lg"
+        visibleFrom="sm"
         aria-label={i18n._(label)}
         className="report-issue"
         onClick={onOpen}
@@ -227,7 +227,7 @@ export function ReportIssueDialog({
             comboboxProps={{ withinPortal: false }}
           />
           <Stack gap={4}>
-            <Text size="sm" fw={500} id="report-type">
+            <Text size="sm" fw={600} id="report-type">
               {i18n._({ id: 'reportIssue.typeLabel', message: 'Type' })}
             </Text>
             <SegmentedControl

@@ -40,6 +40,22 @@ test('a page found by Ctrl+K opens', async ({ page }) => {
   await expect(page).toHaveURL(exported('/groups'))
 })
 
+// the pages under no rail item: each found by a word of its name
+for (const [typed, name] of [
+  ['tune', 'Tune a powder'],
+  ['events', 'Competition events'],
+  ['range', 'Range mode'],
+  ['designer', 'Bullet designer'],
+  ['compare', 'Compare bullets'],
+  ['burn rates', 'Powder burn rates'],
+] as const)
+  test(`Ctrl+K finds ${name} by "${typed}"`, async ({ page }) => {
+    await gotoHydrated(page, '/powders')
+    await open(page)
+    await field(page).fill(typed)
+    await expect(search(page).getByRole('button', { name, exact: true })).toBeVisible()
+  })
+
 test('a record found by Ctrl+K opens its page', async ({ page }) => {
   await gotoHydrated(page, '/powders')
   await open(page)

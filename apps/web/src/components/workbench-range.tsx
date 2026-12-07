@@ -56,12 +56,13 @@ function PeakPressure({
           <dt>{t('Peak pressure')}</dt>
           <dd>{p(ok.body.pressureRange.nominalPressure)}</dd>
           <dd className="readout-note">
-            <span className="visually-hidden">
-              {band.sampled ? t('5th to 95th percentile') : t('range')}{' '}
-            </span>
-            {t('{low} to {high}', {
+            {band.sampled && (
+              <span className="visually-hidden">{t('5th to 95th percentile')} </span>
+            )}
+            {t('range {low} to {high} {unit}', {
               low: formatQuantity('pressure', system, band.pressure.low),
-              high: p(band.pressure.high),
+              high: formatQuantity('pressure', system, band.pressure.high),
+              unit: system.pressure.symbol,
             })}
           </dd>
         </div>

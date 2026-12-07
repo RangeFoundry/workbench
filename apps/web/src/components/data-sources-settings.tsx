@@ -1,19 +1,19 @@
 import { useLingui } from '@lingui/react'
 import { Anchor, Group, Paper, Stack, Switch, Text } from '@mantine/core'
 import type { DataSet } from '@rangefoundry/schema'
-import { Database } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { dataFile } from '../lib/data-file.ts'
-import { switchSet, useOnSets } from '../lib/data-set-choice.ts'
+import { defaultSets, switchSet, useOnSets } from '../lib/data-set-choice.ts'
 import type { ListedSet } from '../lib/data-sets.ts'
 import englishMessages from '../locales/en/components/data-sources-settings.json' with {
   type: 'json',
 }
+import { licenseUrl, SourceMark } from './source-mark.tsx'
 
 loadEnglish(englishMessages)
 
-/** The data sets of this build, each with its switch, every set off until switched on. */
+/** The data sets of this build, each with its switch; a set of `defaultSets` is on until switched off. */
 export function DataSourcesForm({ listed }: { listed: readonly ListedSet[] }) {
   const { i18n } = useLingui()
   return (
@@ -51,7 +51,7 @@ function DataSource({ set }: { set: ListedSet }) {
     <Paper withBorder p="sm">
       <Stack gap={4}>
         <Group gap="xs" wrap="nowrap">
-          <Database size={16} aria-hidden="true" />
+          <SourceMark origin={set.id} sets={[set]} />
           <Switch
             label={set.title}
             labelPosition="left"
@@ -59,6 +59,11 @@ function DataSource({ set }: { set: ListedSet }) {
             onChange={(e) => switchSet(set.id, e.currentTarget.checked)}
           />
         </Group>
+        {defaultSets.includes(set.id) && (
+          <Text size="sm" c="dimmed">
+            {i18n._({ id: 'dataSources.onByDefault', message: 'On by default.' })}
+          </Text>
+        )}
         {manifest && (
           <>
             <Text size="sm">
@@ -84,9 +89,23 @@ function DataSource({ set }: { set: ListedSet }) {
                 values: { license: manifest.license, commit: manifest.commit.slice(0, 7) },
               })}
             </Text>
-            <Anchor href={manifest.url} target="_blank" rel="noreferrer" size="sm">
-              {i18n._({ id: 'dataSources.source', message: 'The source' })}
-            </Anchor>
+            <Group gap="md">
+              <Anchor href={manifest.url} target="_blank" rel="noreferrer" size="sm">
+                {i18n._({ id: 'dataSources.source', message: 'The source' })}
+              </Anchor>
+              <Anchor
+                href={licenseUrl(manifest.license)}
+                target="_blank"
+                rel="noreferrer"
+                size="sm"
+              >
+                {i18n._({
+                  id: 'dataSources.licenseLink',
+                  message: 'License {license}',
+                  values: { license: manifest.license },
+                })}
+              </Anchor>
+            </Group>
           </>
         )}
       </Stack>

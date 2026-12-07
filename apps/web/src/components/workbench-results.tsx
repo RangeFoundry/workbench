@@ -37,23 +37,23 @@ import { BurnRate, ErrorView, LadderStrip, LadderTable, Readouts } from './workb
 export const Measurements = dynamic(
   () => import('./measurements.tsx').then((m) => m.Measurements),
   {
-    loading: () => <Loading what="the measurements" inline />,
+    loading: () => <Loading what="the measurements" tab />,
   },
 )
 
 const PowderCompare = dynamic(() => import('./powder-compare.tsx').then((m) => m.PowderCompare), {
-  loading: () => <Loading what="the powder comparison" inline />,
+  loading: () => <Loading what="the powder comparison" tab />,
 })
 
 const TrajectoryForm = dynamic(
   () => import('./trajectory-form.tsx').then((m) => m.TrajectoryForm),
   {
-    loading: () => <Loading what="the trajectory" inline />,
+    loading: () => <Loading what="the trajectory" tab />,
   },
 )
 
 const GroupsTab = dynamic(() => import('./groups-tab.tsx').then((m) => m.GroupsTab), {
-  loading: () => <Loading what="the shot groups" inline />,
+  loading: () => <Loading what="the shot groups" tab />,
 })
 
 /** The result tabs; Cartridge only in a low desktop window (`shortFrame`), where the figure leaves the inputs. */
@@ -78,7 +78,7 @@ const heading = (v: ResultTab, t: Translator['t']) => {
   return <h2 className="print-only">{label && t(label)}</h2>
 }
 
-/** Beside the readouts, and taller in the inputs' second column of a low desktop window (`shortFrame`). */
+/** Beside the readouts, and taller in the inputs' first column of a low desktop window (`shortFrame`). */
 export function BurnFigure() {
   const { t } = useTranslation()
   const { burn, powder, powderLabel, runMarks } = useResult()
@@ -258,18 +258,16 @@ type ChecklistItems = ReturnType<typeof useResult>['todo']
 
 type ShownTabs = (typeof resultTabs)[number][]
 
-/** The tab row; from 62em the tabs that do not fit go into the More menu, which stays in the row. */
+/** The tab row; the tabs that do not fit go into the More menu, which stays in the row. */
 function ResultTabBar({
   shownTabs,
   fit,
-  framed,
   tab,
   choose,
   listRef,
 }: {
   shownTabs: ShownTabs
   fit: number
-  framed: boolean | undefined
   tab: ResultTab
   choose: (v: ResultTab) => void
   listRef: RefObject<HTMLDivElement | null>
@@ -293,32 +291,30 @@ function ResultTabBar({
           </Tabs.Tab>
         ))}
       </Tabs.List>
-      {framed && (
-        // always in the row, so the tabs keep their room whether it is needed or not
-        <Menu position="bottom-end" withInitialFocusPlaceholder={false}>
-          <Menu.Target>
-            <Button
-              variant="subtle"
-              size={controlSize.row.button}
-              className="tabs-more"
-              data-unused={moved.length === 0 || undefined}
-              data-active={moved.some(([v]) => v === tab) || undefined}
-              aria-hidden={moved.length === 0 || undefined}
-              tabIndex={moved.length === 0 ? -1 : undefined}
-              rightSection={<ChevronDown size={12} aria-hidden="true" />}
-            >
-              {t('More')}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {moved.map(([v, label]) => (
-              <Menu.Item key={v} onClick={() => choose(v)} aria-current={v === tab || undefined}>
-                {t(label)}
-              </Menu.Item>
-            ))}
-          </Menu.Dropdown>
-        </Menu>
-      )}
+      {/* always in the row, so the tabs keep their room whether it is needed or not */}
+      <Menu position="bottom-end" withInitialFocusPlaceholder={false}>
+        <Menu.Target>
+          <Button
+            variant="subtle"
+            size={controlSize.row.button}
+            className="tabs-more"
+            data-unused={moved.length === 0 || undefined}
+            data-active={moved.some(([v]) => v === tab) || undefined}
+            aria-hidden={moved.length === 0 || undefined}
+            tabIndex={moved.length === 0 ? -1 : undefined}
+            rightSection={<ChevronDown size={12} aria-hidden="true" />}
+          >
+            {t('More')}
+          </Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          {moved.map(([v, label]) => (
+            <Menu.Item key={v} onClick={() => choose(v)} aria-current={v === tab || undefined}>
+              {t(label)}
+            </Menu.Item>
+          ))}
+        </Menu.Dropdown>
+      </Menu>
     </div>
   )
 }
@@ -389,10 +385,8 @@ function RunLine({
   )
 }
 
-/** Which tabs show and how many fit their row; the rest go into the More menu from 62em. */
+/** Which tabs show and how many fit their row; the rest go into the More menu. */
 function useTabFit(tab: ResultTab, setTab: (tab: ResultTab) => void, hasOutcome: boolean) {
-  // from 62em the tabs that do not fit their row go into a More menu; narrower, the row scrolls sideways
-  const framed = useMediaQuery('screen and (width >= 62em)')
   // in a low desktop window the burn-rate figure stands in the inputs' second column
   const short = useMediaQuery(shortFrame, false) ?? false
   const list = useRef<HTMLDivElement>(null)
@@ -406,7 +400,7 @@ function useTabFit(tab: ResultTab, setTab: (tab: ResultTab) => void, hasOutcome:
   }, [short, tab, setTab])
   useEffect(() => {
     const row = list.current
-    if (!framed || !row) {
+    if (!row) {
       setFit(shownTabs.length)
       return
     }
@@ -425,9 +419,11 @@ function useTabFit(tab: ResultTab, setTab: (tab: ResultTab) => void, hasOutcome:
     }
     const observer = new ResizeObserver(measure)
     observer.observe(row)
+    // a late web font or another language widens the tabs, not the row
+    for (const t of row.querySelectorAll('[role="tab"]')) observer.observe(t)
     return () => observer.disconnect()
-  }, [framed, hasOutcome, shownTabs])
-  return { framed, short, list, shownTabs, fit }
+  }, [hasOutcome, shownTabs])
+  return { short, list, shownTabs, fit }
 }
 
 /** The results list with the chosen powder's burn rate beside it; an error in their place. */
@@ -602,16 +598,9 @@ export const ResultsArea = memo(function ResultsArea() {
     setTab(v)
     setSeen((s) => (s.has(v) ? s : new Set([...s, v])))
   }
-  const { framed, short, list, shownTabs, fit } = useTabFit(tab, setTab, outcome !== undefined)
+  const { short, list, shownTabs, fit } = useTabFit(tab, setTab, outcome !== undefined)
   const tabList = (
-    <ResultTabBar
-      shownTabs={shownTabs}
-      fit={fit}
-      framed={framed}
-      tab={tab}
-      choose={choose}
-      listRef={list}
-    />
+    <ResultTabBar shownTabs={shownTabs} fit={fit} tab={tab} choose={choose} listRef={list} />
   )
 
   return (

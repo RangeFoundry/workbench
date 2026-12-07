@@ -113,8 +113,8 @@
 
 .ui-nav-item span {
   max-width: 100%;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  /* the rail's labels are one word each: a break only where a word cannot fit */
+  overflow-wrap: break-word;
   text-align: center;
 }
 
@@ -137,8 +137,8 @@
   outline-offset: -2px;
 }
 
-/* below Mantine's lg breakpoint (75em), where AppFrame's navigation is the menu button's drawer */
-@media (width < 75em) {
+/* below Mantine's sm breakpoint (48em), where AppFrame's navigation is the menu button's drawer */
+@media (width < 48em) {
   .ui-nav-item {
     flex-direction: row;
     gap: var(--space-sm);
@@ -146,12 +146,49 @@
     font-size: var(--font-size-md);
   }
 
-  /* Mantine hides visibleFrom="lg" and AppShell's navbar offset only at 75em minus 0.1px: from 1199.9 px they would disagree with these rules */
-  .mantine-visible-from-lg {
+  /* Mantine hides visibleFrom="sm" and AppShell's navbar offset only at 48em minus 0.1px: from 767.9 px they would disagree with these rules */
+  .mantine-visible-from-sm {
     display: none !important;
   }
 
   html:root {
     --app-shell-navbar-offset: 0px;
+  }
+}
+
+/* The bar at the window's foot below 48em: its links side by side, each icon over its label */
+.ui-bar {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.ui-bar .ui-nav-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  padding-inline: 0;
+  font-size: var(--font-size-xs);
+}
+
+/* five labels of one word side by side: each stays whole */
+.ui-bar .ui-nav-item span {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* the current one by its color and underline: semibold, "Datenbank" outgrows a fifth of 320 px */
+.ui-bar .ui-nav-item[aria-current="page"] {
+  font-weight: 400;
+}
+
+/* a window under 32em high keeps its height for the page */
+@media (height < 32em) {
+  .ui-bar {
+    display: none;
+  }
+
+  html:root {
+    --app-shell-footer-offset: 0px;
   }
 }

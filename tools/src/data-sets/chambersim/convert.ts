@@ -1,11 +1,12 @@
-import type {
-  Bullet,
-  DataSet,
-  Manufacturer,
-  Powder,
-  Provenance,
-  SourceRecord,
-  SourceReference,
+import {
+  type Bullet,
+  checkedAgainstBullet,
+  type DataSet,
+  type Manufacturer,
+  type Powder,
+  type Provenance,
+  type SourceRecord,
+  type SourceReference,
 } from '@rangefoundry/schema'
 import { z } from 'zod'
 import type { Projectile, Propellant, SourceData } from './source-schema.ts'
@@ -36,6 +37,9 @@ export const propellantKey = (p: Propellant): SourceKey => ({
   name: p.pname,
   ...(p.lotid && { lot: p.lotid }),
 })
+
+/** The published source's note of a bullet a user of the source checked against a real one. */
+const checkedNote = (p: Projectile) => (p.gValid ? { note: checkedAgainstBullet } : {})
 
 /** Gives the id of a source record from its kind, key and {@link slugId}, which the converter takes as is by default. */
 export type IdOf = (kind: KeyKind, key: SourceKey, slugId: string) => string
@@ -173,7 +177,7 @@ export function convert(
       provenance: {
         kind: 'published',
         sources: [
-          cite(published),
+          cite(published, checkedNote(p)),
           ...(computed.length > 0
             ? [cite(computed, { kind: 'computed', ...(p.descr && { note: p.descr }) })]
             : []),

@@ -6,7 +6,7 @@ const pages = sections
   .flatMap((s): readonly { href: string; label: { message: string } }[] => s.pages)
   .map(({ href, label }) => ({ href, label: label.message }))
 // a tool page and a data page: the links all come from `sections`, the lists below check every one
-const visited = pages.filter(({ href }) => href === '/workbench' || href === '/cartridges')
+const visited = pages.filter(({ href }) => href === '/workbench' || href === '/firearms')
 // the value the web app was built with: set, the shell shows Report an issue and the repository link
 const repository = process.env.NEXT_PUBLIC_REPOSITORY_URL?.trim()
 
@@ -39,6 +39,22 @@ test('at 1280 px Search and Settings in the sidebar show their names, as a label
   }
 })
 
+test('at 390 px a bar at the foot holds Home and the section pages, 44 px high, and the workbench leaves it out', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoHydrated(page, '/bullets')
+  const bar = page.getByRole('navigation', { name: 'Sections' })
+  const links = bar.getByRole('link')
+  await expect(links).toHaveCount(pages.length + 1)
+  await expect(bar.locator('[aria-current="page"]')).toHaveText('Database')
+  for (const box of await links.evaluateAll((r) => r.map((e) => e.getBoundingClientRect())))
+    expect(box.height).toBeGreaterThanOrEqual(44)
+  await bar.getByRole('link', { name: 'Load workbench' }).click()
+  await expect(page).toHaveURL(exported('/workbench'))
+  await expect(bar).toHaveCount(0)
+})
+
 test('at 390 px the drawer lists every section page under its section, and two pages are two clicks away', async ({
   page,
 }) => {
@@ -52,10 +68,11 @@ test('at 390 px the drawer lists every section page under its section, and two p
   for (const s of sections)
     await expect(
       nav.getByRole('list', { name: s.title.message, exact: true }).getByRole('link'),
-    ).toHaveText(s.pages.map((p) => p.label.message))
-  // Search first and Settings last: no pages, buttons opening their dialogs
+    ).toHaveText(s.pages.map((p) => ('short' in p ? p.short : p.label).message))
+  // Search first, More with the tools under no section, then Settings: no pages, buttons opening their dialog or menu
   await expect(nav.getByRole('button')).toHaveText([
     'Search',
+    'More',
     'Settings',
     ...(repository ? ['Report an issue'] : []),
   ])
@@ -192,7 +209,8 @@ test('the drawer marks the current page and its rows are at least 44 px high', a
   const nav = page.getByRole('dialog').getByRole('navigation', { name: 'Main' })
   await expect(nav.locator('[aria-current="page"]')).toHaveText(['Database'])
   const rows = nav.locator('a, button')
-  await expect(rows).toHaveCount(pages.length + (repository ? 4 : 3))
+  // Home and the section pages, then the drawer's other rows
+  await expect(rows).toHaveCount(pages.length + (repository ? 6 : 5))
   for (const box of await rows.evaluateAll((r) => r.map((e) => e.getBoundingClientRect().height)))
     expect(box).toBeGreaterThanOrEqual(44)
 })

@@ -1035,6 +1035,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
         <>
           <TextInput
             label={i18n._({ id: 'targetEditor.groupName', message: 'Group name' })}
+            classNames={{ input: 'group-name-input' }}
             size={controlSize.row.input}
             value={group.name}
             maxLength={200}
@@ -1981,10 +1982,16 @@ function PhotoPanel({ ed }: { ed: Ed }) {
     <>
       <h2 className="prop-head">{i18n._({ id: 'targetEditor.photo', message: 'Photo' })}</h2>
       <p className="note">
-        {i18n._({
-          id: 'targetEditor.chooseDropPastePhoto',
-          message: 'Choose, drop or paste a photo; it stays in this browser and is never uploaded.',
-        })}
+        {coarse
+          ? i18n._({
+              id: 'targetEditor.takeChoosePhoto',
+              message: 'Take or choose a photo; it stays in this browser and is never uploaded.',
+            })
+          : i18n._({
+              id: 'targetEditor.chooseDropPastePhoto',
+              message:
+                'Choose, drop or paste a photo; it stays in this browser and is never uploaded.',
+            })}
         {photoGuide && (
           <>
             {' '}
@@ -2434,6 +2441,7 @@ function Canvas({ ed }: { ed: Ed }) {
     startActions,
     takePhoto,
     unscaled,
+    coarse,
   } = ed
   const { i18n } = useLingui()
   const statsBox = group && stats && <StatsBoxContent ed={ed} />
@@ -2510,11 +2518,17 @@ function Canvas({ ed }: { ed: Ed }) {
       {blankSheet && (
         <div className="canvas-start">
           <p>
-            {i18n._({
-              id: 'targetEditor.drawnTargetPlaceShots',
-              message:
-                'A drawn target. Place shots, then click where each shot hit. Or add a photo of the target: choose, drop or paste one.',
-            })}
+            {coarse
+              ? i18n._({
+                  id: 'targetEditor.drawnTargetTapShots',
+                  message:
+                    'A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target: take or choose one.',
+                })
+              : i18n._({
+                  id: 'targetEditor.drawnTargetPlaceShots',
+                  message:
+                    'A drawn target. Place shots, then click where each shot hit. Or add a photo of the target: choose, drop or paste one.',
+                })}
           </p>
           {startActions(controlSize.bar.button)}
         </div>
@@ -2715,7 +2729,7 @@ function BottomSheet({ ed }: { ed: Ed }) {
 /** The side column of the compact tab: the key statistics, or how to start. */
 function KeySide({ ed }: { ed: Ed }) {
   const { i18n } = useLingui()
-  const { group, stats, sheet, frame, startActions } = ed
+  const { group, stats, sheet, frame, startActions, coarse } = ed
   return (
     <aside
       className="target-side key-side"
@@ -2731,7 +2745,7 @@ function KeySide({ ed }: { ed: Ed }) {
         </>
       ) : (
         <Stack gap={4}>
-          <p className="note">{startNote(!!sheet.photo, !!frame, i18n)}</p>
+          <p className="note">{startNote(!!sheet.photo, !!frame, coarse, i18n)}</p>
           {startActions(controlSize.row.button)}
         </Stack>
       )}
@@ -2740,12 +2754,23 @@ function KeySide({ ed }: { ed: Ed }) {
 }
 
 /** What to do first on a compact tab without shots. */
-function startNote(photo: boolean, scaled: boolean, i18n: I18n) {
+function startNote(photo: boolean, scaled: boolean, coarse: boolean, i18n: I18n) {
+  if (!photo && coarse)
+    return i18n._({
+      id: 'targetEditor.drawnTargetTapShots2',
+      message:
+        'A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target.',
+    })
   if (!photo)
     return i18n._({
       id: 'targetEditor.drawnTargetPlaceShots2',
       message:
         'A drawn target. Place shots, then click where each shot hit. Or add a photo of the target.',
+    })
+  if (scaled && coarse)
+    return i18n._({
+      id: 'targetEditor.placeShotsThenTap',
+      message: 'Place shots, then tap each hole.',
     })
   return scaled
     ? i18n._({

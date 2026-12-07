@@ -106,6 +106,16 @@ export function SlashBreaks({ text }: { text: string }) {
   )
 }
 
+const thousands = new Intl.NumberFormat('en')
+
+/** A number of five or more integer digits in groups of three with a thin space (SI Brochure 5.4.4); a name or a text value stays as written. */
+const grouped = (row: FieldRow, text: string) =>
+  row.value || row.numeric
+    ? text.replace(/(?<![.,\d])\d{5,}/g, (d) =>
+        thousands.format(BigInt(d)).replaceAll(',', '\u2009'),
+      )
+    : text
+
 /** A row's links, as the listed cartridges of a powder: separated as the plain text is, free to wrap. */
 function RowLinks({ links }: { links: NonNullable<FieldRow['links']> }) {
   return links.map((l, i) => (
@@ -128,7 +138,7 @@ function Row({ row, system }: { row: FieldRow; system: UnitSystem }) {
         </TableTd>
       </TableTr>
     )
-  const value = <SlashBreaks text={rowValue(row, system, i18n)} />
+  const value = <SlashBreaks text={grouped(row, rowValue(row, system, i18n))} />
   return (
     <TableTr>
       <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
@@ -166,7 +176,9 @@ function SymbolRow({
 }) {
   const { i18n } = useLingui()
   const notes = rowNotes(row, i18n)
-  const { number, unit } = rowParts(row, system, i18n)
+  const parts = rowParts(row, system, i18n)
+  const { unit } = parts
+  const number = grouped(row, parts.number)
   return (
     <TableTr data-symbol={row.symbol} data-off={off || undefined}>
       {symbolColumn && (

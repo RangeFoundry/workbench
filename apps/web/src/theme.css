@@ -1,3 +1,1514 @@
+/* The app's overrides of Mantine's component classes, in their former cascade order; the ones of @rangefoundry/ui are in its ui.css */
+/* Mantine's field border is gray-4, about 1.5:1 on white; an error or success field keeps its state border */
+:root[data-mantine-color-scheme]
+  .mantine-Input-wrapper[data-variant="default"]:not([data-error]):not([data-success]) {
+  --input-bd: var(--control-line);
+}
+
+/* an unchecked box or radio takes the field border too: Mantine's gray-4 is about 1.5:1 on white */
+.mantine-Checkbox-input:not(:checked, [data-indeterminate], :disabled, [data-error]),
+.mantine-Radio-radio:not(:checked, :disabled, [data-error]) {
+  border-color: var(--control-line);
+}
+
+/* a block, so the wrappers of the buttons add no line box under them */
+.top-end .mantine-ActionIcon-root {
+  display: flex;
+}
+@media (width < 75em) {
+  .mantine-AppShell-header {
+    position: absolute;
+    /* a row wider than the window (four 72 px buttons at 320 px with 200 % text) scrolls inside the
+       bar: the page itself never scrolls sideways */
+    overflow-x: auto;
+  }
+}
+@media (height <= 40em) {
+  .rail .mantine-ActionIcon-root {
+    --ai-size-xl: 2.25rem;
+  }
+}
+
+/* the drawer's rows: 44 px targets (WCAG 2.5.5) */
+.drawer-nav .mantine-NavLink-root {
+  min-height: 44px;
+}
+
+/* the top bar's wordmark is cut to its mark: it ends above the rail, and in the phone bar the title takes its room */
+.mantine-AppShell-header .brand img {
+  width: 2.25rem;
+  object-fit: cover;
+  object-position: left center;
+}
+
+/* the home page has no visible title: the whole wordmark */
+.mantine-AppShell-header .brand-full img {
+  width: auto;
+}
+
+/* Mantine's tabs have line-height 1; with the page's, the tightened tab rows keep 24 px targets */
+.mantine-Tabs-tab {
+  line-height: inherit;
+}
+
+/* corners are square (theme.ts); a slider's thumb keeps the circle, its shape */
+.mantine-Slider-thumb {
+  border-radius: 50%;
+}
+
+/* every dialog's title in one style, as heavy as the panel headings */
+.mantine-Modal-title {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+}
+@media (width < 48em) {
+  .library-tabs .mantine-Tabs-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .library-tabs .mantine-Tabs-tab {
+    flex: none;
+  }
+}
+
+/* Mantine 9.7.2 widens a clearable Select's right section for the clear button, but its rule for
+   the input's end padding never matches (the wrapper as its own descendant): the value ran under
+   the clear button */
+.mantine-Input-wrapper[data-size="xs"][data-with-right-section]:has([data-combined-clear-section]) {
+  --input-padding-inline-end: 2.5625rem;
+}
+
+.mantine-Input-wrapper[data-size="sm"][data-with-right-section]:has([data-combined-clear-section]) {
+  --input-padding-inline-end: 3.125rem;
+}
+
+.mantine-Popover-dropdown :is(.limits, .limit-sources) {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.range-view :is(.mantine-Button-root, select, .drop-zone, .mantine-Select-input) {
+  min-height: 2.75rem;
+}
+
+/* a label wraps at 360 px instead of being cut */
+.range-actions .mantine-Button-root {
+  height: auto;
+  padding-block: var(--space-2xs);
+}
+
+.range-actions .mantine-Button-label {
+  white-space: normal;
+  text-align: center;
+}
+
+/* a value changed against the record, as a bar inside the input's edge so nothing moves; the flag
+   and the description say so in words */
+.designer-field[data-changed] .mantine-Input-input {
+  box-shadow: inset 3px 0 0 var(--warn-text);
+}
+
+.designer-seat :is(.seating-controls, .search) > .mantine-InputWrapper-root {
+  display: grid;
+  grid-template-columns: minmax(0, var(--label-column)) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-xs);
+  min-height: 1.6875rem;
+}
+
+.designer-seat .mantine-InputWrapper-root > * {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.designer-seat .mantine-InputWrapper-root > .mantine-InputWrapper-label {
+  grid-column: 1;
+  margin: 0;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+.designer-seat
+  .mantine-InputWrapper-root
+  > :is(.mantine-InputWrapper-description, .mantine-InputWrapper-error) {
+  grid-row: 2;
+  margin: 0;
+}
+
+.designer-seat .mantine-Input-wrapper {
+  --input-height-sm: var(--field-height);
+  --input-height-xs: var(--field-height);
+}
+
+.designer-seat .mantine-Input-input {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.designer :is(.prop-grid, .side-grid) .mantine-InputWrapper-label {
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* no gap above the input for its (hidden) description: the row centers it on the label */
+.designer :is(.prop-grid, .side-grid) .mantine-InputWrapper-root > .mantine-Input-wrapper {
+  margin: 0;
+}
+
+.side-grid .mantine-Input-input {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.powder-designer .designer-checks .mantine-Checkbox-root {
+  display: flex;
+  align-items: center;
+  min-height: 1.75rem;
+}
+@media print {
+  .mantine-Modal-header,
+  .workspace button:not(.mantine-Accordion-control) {
+    display: none;
+  }
+  .workspace .mantine-Accordion-panel {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+  }
+
+  .mantine-Alert-root {
+    break-inside: avoid;
+  }
+}
+.side-grid
+  .mantine-InputWrapper-root
+  > :is(.mantine-InputWrapper-label, .mantine-InputWrapper-description),
+.library-editor .mantine-InputWrapper-root > .mantine-InputWrapper-description,
+.firearm-table .mantine-InputWrapper-root > .mantine-InputWrapper-label,
+.workbench .workspace-inputs :is(.mantine-InputWrapper-description, .seating-slider > label),
+.more-fields[data-panel="powder"] .mantine-InputWrapper-description,
+.prop-grid .mantine-InputWrapper-root > .mantine-InputWrapper-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.load-switch .mantine-Button-inner {
+  justify-content: flex-start;
+}
+
+.load-switch .mantine-Button-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media screen and (width >= 75em) {
+  /* the root class beats the bar's left-section padding below, so the icon sits in the middle */
+  .page-bar:has(.load-strip) .bar-icon.mantine-Button-root {
+    width: var(--button-height, 2.25rem);
+    padding: 0;
+  }
+
+  .page-bar:has(.load-strip) .bar-icon .mantine-Button-section {
+    margin: 0;
+  }
+
+  .page-bar:has(.load-strip) .bar-icon .mantine-Button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.saved-loads .saved-open .mantine-Button-inner {
+  justify-content: flex-start;
+}
+
+.log-filters :is(.mantine-Select-root, .mantine-TextInput-root) {
+  width: 10rem;
+}
+
+.library-editor .mantine-Input-wrapper {
+  --input-height-sm: var(--field-height);
+  /* Mantine spaces an input from its error; the error has its own slot here */
+  margin-block: 0;
+}
+
+.firearm-table .mantine-InputWrapper-root {
+  position: relative;
+}
+.firearm-grid > .mantine-InputWrapper-root,
+.firearm-grid > div > .mantine-InputWrapper-root {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-xs);
+}
+
+.firearm-grid > .mantine-InputWrapper-root > *,
+.firearm-grid > div > .mantine-InputWrapper-root > * {
+  grid-column: 2;
+}
+
+.firearm-grid > .mantine-InputWrapper-root > .mantine-InputWrapper-label,
+.firearm-grid > div > .mantine-InputWrapper-root > .mantine-InputWrapper-label {
+  grid-column: 1;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 400;
+}
+
+.library-editor .mantine-InputWrapper-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 0.75rem;
+  white-space: nowrap;
+}
+
+.firearm-table .mantine-Input-wrapper {
+  min-width: 5rem;
+}
+
+.firearm-table td:first-child .mantine-Input-wrapper {
+  min-width: 8rem;
+}
+
+@media print {
+  .library :is(.mantine-Button-root, .mantine-ActionIcon-root) {
+    display: none;
+  }
+}
+
+.result-notes > :is(.mantine-Button-root, a) {
+  flex: none;
+}
+/* a phone: the charge modes on one row, the value, % Pmax and Compute under them */
+@media (width < 48em) {
+  .powder-controls .mantine-SegmentedControl-root {
+    flex: 1 1 100%;
+  }
+
+  .powder-controls .mantine-NumberInput-root {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+
+/* wide enough for 90.5 before the suffix % of Pmax; the field has this width in every mode */
+.powder-controls .mantine-NumberInput-root {
+  width: 7.75rem;
+}
+
+.ladder-steps > .mantine-InputWrapper-error {
+  grid-column: 1 / -1;
+}
+
+.workbench .result-tablist .mantine-Tabs-tab {
+  flex: none;
+}
+@media screen and (width >= 62em) {
+  .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    align-items: center;
+    column-gap: var(--space-xs);
+  }
+
+  .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root > * {
+    grid-column: 2;
+  }
+
+  .workbench
+    .workspace-inputs
+    .panel-fields
+    > .mantine-InputWrapper-root
+    > .mantine-InputWrapper-label {
+    grid-column: 1;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 400;
+  }
+
+  .workbench
+    .workspace-inputs
+    .panel-fields
+    > .mantine-InputWrapper-root
+    > :is(.mantine-InputWrapper-description, .mantine-InputWrapper-error) {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+}
+
+/* a plain text field, not the card's right-aligned value boxes */
+.workbench .workspace-inputs .panel-fields .lot-row > .lot-field .mantine-Input-input {
+  width: 100%;
+  height: var(--field-height);
+  min-height: var(--field-height);
+  padding-inline: revert-layer;
+  background: var(--page);
+  text-align: left;
+}
+
+.workbench
+  .workspace-inputs
+  .panel-fields
+  .lot-row
+  > .lot-field
+  .mantine-Input-input:not(:focus, [data-error]) {
+  border-color: var(--line);
+}
+
+/* labels above the selects, the selects as plain fields, not the cards' value boxes */
+.workbench .keeping-fields .mantine-Input-wrapper {
+  --input-height-xs: var(--field-height);
+}
+
+.workbench .keeping-fields .mantine-ActionIcon-root {
+  width: var(--field-height);
+  min-width: var(--field-height);
+  height: var(--field-height);
+  min-height: var(--field-height);
+}
+
+/* .more-fields outranks the value boxes' rule of the cards' media blocks */
+.workbench .workspace-inputs .more-fields .keeping-fields .mantine-Input-input {
+  width: 100%;
+  padding-inline: revert-layer;
+  border-color: var(--line);
+  background: var(--page);
+  text-align: left;
+}
+
+/* a card's heading is its record picker: icon, then the field at full width */
+.workbench .panel-head > :is(.search, .mantine-Select-root) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* the record's name on a line of its own under the title, so it is not cut */
+.workbench .panel-head > :is(.search, .mantine-Select-root) {
+  flex-basis: 100%;
+  order: 1;
+}
+
+.workbench .panel-head > .mantine-ActionIcon-root {
+  margin-left: auto;
+}
+
+.workbench .panel-head .mantine-Input-wrapper {
+  --input-left-section-width: 1.5rem;
+}
+
+.workbench .panel-head .search .mantine-Input-input {
+  padding-inline-end: 1.5rem;
+}
+
+.workbench .panel-head .mantine-Input-input:not(:focus) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.workbench .panel-head[data-chosen] .mantine-Input-input::placeholder,
+.search[data-picked] .mantine-Input-input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+/* a note under a card's picker (no catalogue powders) takes a line of its own */
+.workbench .panel-head > .mantine-Text-root {
+  flex-basis: 100%;
+  order: 2;
+  font-weight: 400;
+}
+
+/* no side padding: "2 weitere" fits the column with the text spacing of WCAG 1.4.12 */
+.workbench .load-defaults > .defaults-line > .mantine-Button-root {
+  position: absolute;
+  padding-inline: 0;
+  inset-block-start: 0;
+  inset-inline-end: var(--space-xs);
+  width: var(--value-col, 5.5rem);
+  height: 1.5rem;
+}
+
+/* the charge mass, the value changed most, reads larger in the same row height */
+.workbench .workspace-inputs .panel-fields input.mantine-Input-input[data-field="charge"] {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+}
+
+/* the drag model choice in the BC row: at the end of the label's column, beside the value it names */
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root
+  > .mantine-SegmentedControl-root {
+  grid-column: 1;
+  justify-self: end;
+  padding: 0;
+}
+
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root:has(> .mantine-SegmentedControl-root)
+  > :is(.mantine-InputWrapper-label, .mantine-SegmentedControl-root, .mantine-Input-wrapper) {
+  grid-row: 1;
+}
+
+/* segments as high as the row's box, 24 px at least (WCAG 2.5.8) */
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root
+  > .mantine-SegmentedControl-root
+  .mantine-SegmentedControl-label {
+  min-width: 1.5rem;
+  height: var(--field-height, 1.5rem);
+  padding-block: 0;
+  line-height: var(--field-height, 1.5rem);
+}
+
+/* the focus ring inside the segment: the control's box clips one drawn outside (WCAG 2.4.7) */
+.workbench
+  .workspace-inputs
+  .panel-fields
+  > .mantine-InputWrapper-root
+  > .mantine-SegmentedControl-root
+  .mantine-SegmentedControl-input:focus-visible
+  + .mantine-SegmentedControl-label {
+  outline-offset: -2px;
+}
+
+/* a field error moves no row: the red border marks the field, the message shows below it
+   over the next rows while the field has the focus or the pointer, and is its description always */
+.workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-InputWrapper-root {
+  position: relative;
+}
+
+.workbench
+  .workspace-inputs
+  :is(.panel-fields, .seating-slot)
+  .mantine-InputWrapper-root
+  > .mantine-InputWrapper-error {
+  position: absolute;
+  z-index: 3;
+  inset: 100% 0 auto auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.workbench
+  .workspace-inputs
+  :is(.panel-fields, .seating-slot)
+  .mantine-InputWrapper-root:is(:focus-within, :hover)
+  > .mantine-InputWrapper-error {
+  width: max-content;
+  max-width: 18rem;
+  height: auto;
+  margin: 2px 0 0;
+  padding: var(--space-2xs) var(--space-xs);
+  overflow: visible;
+  border: 1px solid var(--mantine-color-error);
+  background: var(--page);
+  box-shadow: var(--mantine-shadow-sm);
+  font-size: var(--mantine-font-size-xs);
+  white-space: normal;
+  clip-path: none;
+}
+/* a tablet's single column: a number field as wide as its number, not the card */
+@media screen and (48em <= width < 62em) {
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(input[inputmode="decimal"])
+    > .mantine-Input-wrapper {
+    max-width: 12em;
+  }
+}
+@media screen and (width >= 62em) {
+  .workbench .seating-slot .mantine-InputWrapper-root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem;
+    align-items: center;
+    column-gap: var(--space-xs);
+  }
+
+  .workbench .seating-slot .mantine-InputWrapper-root > * {
+    grid-column: 2;
+  }
+
+  .workbench .seating-slot .mantine-InputWrapper-root > .mantine-InputWrapper-label {
+    grid-column: 1;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 400;
+  }
+}
+
+.cartridge-figure .mantine-SegmentedControl-root {
+  margin-bottom: var(--space-xs);
+}
+
+.workbench .result-tablist .mantine-Tabs-tab {
+  padding: var(--space-2xs) var(--space-xs);
+}
+
+@media screen and (width >= 62em) {
+  .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root {
+    grid-template-columns: minmax(0, 1fr) 8rem;
+  }
+
+  /* a value cell: Mantine's input with square corners and its whole border (--control-line), as
+     table cells (no lone bottom rule) */
+  .workbench
+    .workspace-inputs
+    :is(.panel-fields, .seating-slot, .embedded-calculator)
+    .mantine-Input-input,
+  .workbench .embedded-calculator .mantine-Input-input {
+    background: var(--page);
+  }
+
+  .workbench
+    .workspace-inputs
+    :is(.panel-fields, .seating-slot)
+    .mantine-Input-input:where(:not([data-error])),
+  .workbench .embedded-calculator .mantine-Input-input:where(:not([data-error])) {
+    border-color: var(--control-line);
+  }
+
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:focus,
+  .workbench .embedded-calculator .mantine-Input-input:focus {
+    border-color: var(--accent);
+  }
+}
+
+/* before the first run only what has content: the figure's Cartridge tab of a low window */
+.result[data-empty]
+  :is(
+    .ladder-strip,
+    .result-tablist [role="tab"]:not([data-before-run], [data-before-run] *),
+    .mantine-Tabs-panel:not([data-before-run], [data-before-run] *)
+  ) {
+  display: none;
+}
+
+/* the safety dialog: a warning in the warning color */
+.safety-dialog .mantine-Modal-content {
+  border-top: 0.375rem solid var(--mantine-color-yellow-5);
+}
+
+.safety-dialog .mantine-Modal-header {
+  background: var(--caution-bg);
+}
+
+.safety-dialog .mantine-Modal-title {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.safety-dialog .mantine-Modal-title svg {
+  color: var(--caution-fg);
+}
+@media screen and (width >= 62em) {
+  .workbench .embedded-calculator .mantine-Accordion-item {
+    break-inside: avoid;
+  }
+
+  .workbench .embedded-calculator .mantine-Accordion-control {
+    padding: 0.125rem var(--space-2xs);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+  }
+
+  .workbench .embedded-calculator .mantine-Accordion-label {
+    padding: 0.125rem 0;
+  }
+
+  .workbench .embedded-calculator .mantine-Accordion-content {
+    padding: 0 var(--space-2xs) var(--space-2xs);
+  }
+
+  .workbench .embedded-calculator .mantine-Input-wrapper {
+    --input-height-sm: var(--field-height);
+  }
+
+  .workbench .embedded-calculator .mantine-InputWrapper-root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+    align-items: center;
+    column-gap: var(--space-xs);
+    padding: 0;
+  }
+
+  .workbench .embedded-calculator .mantine-InputWrapper-root > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .workbench .embedded-calculator .mantine-InputWrapper-root > .mantine-InputWrapper-label {
+    grid-column: 1;
+    overflow: hidden;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workbench .embedded-calculator .mantine-InputWrapper-root > .mantine-InputWrapper-error {
+    grid-column: 1 / -1;
+  }
+
+  .workbench .embedded-calculator :is(.mantine-InputWrapper-description, .from-load) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Mantine sets --input-height inline from the size's variable, defined on the wrapper's class */
+  .workbench .workspace-inputs .mantine-Input-wrapper {
+    --input-height-sm: var(--field-height);
+  }
+
+  .workbench .workspace-inputs .mantine-InputWrapper-root > .mantine-Input-wrapper {
+    margin: 0;
+  }
+
+  .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root,
+  .workbench .seating-slot .mantine-InputWrapper-root {
+    grid-template-columns: minmax(0, 1fr) var(--field-column, 9rem);
+  }
+
+  .workbench
+    .workspace-inputs
+    :is(.panel-fields, .seating-slot)
+    .mantine-InputWrapper-root
+    > .mantine-InputWrapper-label {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .workbench .workspace-inputs .mantine-InputWrapper-label[title] {
+    cursor: help;
+    text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
+    text-underline-offset: 0.2em;
+  }
+
+  .workbench .workspace-inputs .mantine-InputWrapper-root > .mantine-InputWrapper-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench .panel-head > :is(.search, .mantine-Select-root) {
+    flex: 1 1 0;
+    order: 0;
+  }
+
+  /* the menu stays whole beside a long title (German "Treibladungspulver") and record name */
+  .workbench .panel-head > .mantine-ActionIcon-root {
+    flex-shrink: 0;
+  }
+
+  .workbench .panel-head .mantine-Input-wrapper {
+    --input-height-xs: var(--field-height);
+  }
+
+  .workbench .panel-head .mantine-Input-input,
+  .workbench .panel-head .mantine-Input-input:not(:focus) {
+    border-color: var(--line);
+    background: var(--page);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 400;
+  }
+
+  .workbench .panel-head .mantine-ActionIcon-root {
+    width: var(--field-height);
+    min-width: var(--field-height);
+    height: var(--field-height);
+    min-height: var(--field-height);
+  }
+
+  .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root,
+  .workbench .seating-slot .mantine-InputWrapper-root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--field-column, 9rem);
+    align-items: center;
+    column-gap: var(--space-2xs);
+  }
+
+  /* the typed value: right aligned in a filled box that stops at the unit, a frame on hover,
+     the focus ring on focus */
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input {
+    border-color: transparent;
+    background: var(--surface);
+    text-align: right;
+  }
+
+  .workbench
+    .workspace-inputs
+    :is(.panel-fields, .seating-slot)
+    .mantine-Input-input:where(:not([data-error])) {
+    border-color: transparent;
+  }
+
+  .workbench
+    .workspace-inputs
+    :is(.panel-fields, .seating-slot)
+    .mantine-Input-input:where(:not([data-error])):hover {
+    border-color: var(--line);
+  }
+
+  /* 2 px as the buttons' ring (WCAG 2.4.7) */
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root,
+  .workbench .seating-slot .mantine-InputWrapper-root {
+    display: grid;
+    grid-template-columns: minmax(var(--label-min), 1fr) var(--value-col) var(--unit-col);
+    align-items: center;
+    column-gap: var(--row-gap);
+  }
+
+  .workbench .workspace-inputs .mantine-InputWrapper-root > .mantine-InputWrapper-label {
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .workbench .workspace-inputs .mantine-InputWrapper-root > .mantine-Input-wrapper {
+    grid-column: 2 / -1;
+    min-width: 0;
+  }
+
+  /* the value's box fills its column and the row's height, the digits at its right edge */
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input {
+    box-sizing: border-box;
+    width: var(--value-col);
+    min-height: var(--field-height);
+    height: var(--field-height);
+    padding-inline: var(--space-2xs) var(--space-xs);
+  }
+
+  .workbench
+    .workspace-inputs
+    .mantine-Input-wrapper:has(.field-end .field-flag, .field-end .field-action)
+    .mantine-Input-input {
+    padding-inline-end: 2.25rem;
+  }
+
+  .workbench .workspace-inputs .pair-row > .mantine-InputWrapper-root {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .workbench .workspace-inputs .pair-row > .mantine-InputWrapper-root:last-child {
+    position: relative;
+    grid-column: 3 / -1;
+  }
+
+  .workbench .workspace-inputs .pair-row .ladder-steps .mantine-Input-input {
+    width: 100%;
+    padding-inline: var(--space-2xs);
+  }
+
+  .workbench
+    .workspace-inputs
+    .pair-row
+    > .mantine-InputWrapper-root:last-child
+    .mantine-Input-input {
+    width: calc(var(--value-col) - 2rem - var(--row-gap));
+    padding-inline: var(--space-2xs);
+  }
+}
+@media screen and (width < 48em), screen and (width >= 62em) {
+  /* the step size widens with its digits under a text-spacing override (WCAG 2.2 SC 1.4.12) */
+  @supports (field-sizing: content) {
+    .workbench
+      .workspace-inputs
+      .pair-row
+      > .mantine-InputWrapper-root:last-child
+      .mantine-Input-input {
+      field-sizing: content;
+      width: auto;
+      min-width: calc(var(--value-col) - 2rem - var(--row-gap));
+    }
+
+    /* so does a value with a flag or an action in its box, into the unit's column */
+    .workbench
+      .workspace-inputs
+      .mantine-Input-wrapper:has(.field-end .field-flag, .field-end .field-action)
+      .mantine-Input-input {
+      field-sizing: content;
+      width: auto;
+      min-width: var(--value-col);
+      max-width: calc(var(--value-col) + var(--unit-col));
+    }
+  }
+}
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench .workspace-inputs .pair-row .mantine-InputWrapper-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media screen and (width < 48em) {
+  .workbench .panel-head > :is(.search, .mantine-Select-root) {
+    flex-basis: 0;
+  }
+
+  .workbench .panel-head .mantine-Input-wrapper {
+    --input-height-xs: 2.25rem;
+  }
+
+  .workbench .panel-head .mantine-ActionIcon-root {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .workbench .panel-head .mantine-Input-input {
+    font-size: var(--mantine-font-size-md);
+  }
+
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input,
+  .workbench .workspace-inputs .mantine-InputWrapper-root > .mantine-InputWrapper-label {
+    font-size: var(--mantine-font-size-md);
+  }
+}
+
+.figure-head > .mantine-SegmentedControl-root {
+  flex: 1;
+}
+
+@media screen and (width >= 75em) {
+  .workbench .figure-host .figure-head > .mantine-SegmentedControl-root {
+    flex: 1;
+    margin: 0;
+  }
+}
+
+.figure-tab .figure-head > .mantine-SegmentedControl-root {
+  flex: none;
+  width: 20rem;
+  margin: 0;
+}
+
+@media screen and (width >= 62em) {
+  .workbench .results-error > .mantine-Alert-root {
+    margin: 0;
+  }
+
+  /* the selected tab changes color and underline only: a bolder label would widen the tab */
+  .workbench .result-tablist .mantine-Tabs-tab {
+    height: 100%;
+    padding: 0 var(--space-sm);
+    border-bottom-width: 2px;
+    color: var(--muted);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .workbench .result-tablist .mantine-Tabs-tab[data-active] {
+    border-bottom-color: var(--mantine-primary-color-filled);
+    background: none;
+    color: var(--ink);
+  }
+}
+
+@media print {
+  .page-panel-head .mantine-SegmentedControl-root {
+    display: none;
+  }
+}
+
+.message .mantine-Alert-wrapper {
+  gap: var(--space-xs);
+}
+
+.message .mantine-Alert-icon {
+  margin-inline-end: 0;
+}
+
+.message :is(.mantine-Alert-title, .mantine-Alert-message, .mantine-Alert-icon) {
+  color: var(--message-fg);
+}
+/* forced colors drop the selected segment's fill (the indicator, and the label's ::before until the
+   control has measured itself): its border marks it */
+@media (forced-colors: active) {
+  .mantine-SegmentedControl-indicator,
+  .mantine-SegmentedControl-label[data-active]::before {
+    border: 2px solid Highlight;
+  }
+}
+/* settings: one body height for every tab, so switching moves nothing; Close in a footer line */
+@media screen and (width >= 36em) {
+  .settings-dialog .mantine-Tabs-root {
+    min-height: min(31rem, 100dvh - 10rem);
+  }
+}
+
+/* the open section in weight 600 on the accent tint, not only Mantine's 2 px bar */
+.settings-dialog .mantine-Tabs-tab[data-active] {
+  background: var(--accent-tint);
+  font-weight: 600;
+}
+
+/* the header and the footer stay in view, only the tab area scrolls (as the safety dialog) */
+.settings-dialog .mantine-Modal-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-dialog .mantine-Modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* help text at the app's 12 px minimum */
+.settings-dialog :is(.mantine-Checkbox-description, .mantine-InputWrapper-description) {
+  font-size: 0.75rem;
+}
+/* workbench defaults: the label and its note left, the field right */
+@media (width >= 48em) {
+  .workbench-defaults .mantine-InputWrapper-root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 12rem;
+    column-gap: var(--space-md);
+    align-items: center;
+  }
+
+  .workbench-defaults .mantine-InputWrapper-label {
+    grid-column: 1;
+  }
+
+  .workbench-defaults .mantine-InputWrapper-description {
+    grid-column: 1;
+  }
+
+  .workbench-defaults .mantine-Input-wrapper {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .workbench-defaults .mantine-InputWrapper-error {
+    grid-column: 1 / -1;
+  }
+}
+
+.session-velocity .mantine-Tabs-list {
+  gap: var(--space-2xs);
+}
+
+.session-velocity .mantine-Tabs-tab {
+  padding: 0.125rem var(--space-xs);
+  font-size: var(--mantine-font-size-xs);
+}
+
+@media print {
+  .session-tabs .mantine-Tabs-list {
+    display: none;
+  }
+
+  /* every string prints, not only the open tab */
+  .session-tabs .mantine-Tabs-panel {
+    display: block !important;
+    break-inside: avoid;
+  }
+}
+
+/* the tool switch is disabled until the sheet opens: its label color must not fade in from the
+   disabled grey, which fails contrast for the 170 ms an axe scan can fall into */
+.target-toolbar .mantine-SegmentedControl-label {
+  transition: none;
+}
+
+.target-tabs .mantine-Tabs-tab {
+  padding: var(--space-2xs) var(--space-2xs);
+  font-size: var(--mantine-font-size-xs);
+}
+.prop-grid > .mantine-InputWrapper-root.colour-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* the group name keeps the narrow value column: less padding, so a spaced "Schussbild 1" is not cut */
+.prop-grid .group-name-input {
+  padding-inline: var(--space-2xs);
+}
+
+/* a select whose names are long: the label above, the select across the column */
+.prop-grid > .mantine-InputWrapper-root.full-row {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.125rem;
+}
+
+.prop-grid .mantine-InputWrapper-root.full-row > * {
+  grid-column: 1;
+}
+
+.prop-grid .filter-row-value > .mantine-Slider-root {
+  flex: 1 1 auto;
+}
+
+/* Mantine trims the label to the cap height, which cuts the descenders under the ellipsis */
+.detect-chip .mantine-Button-label {
+  display: block;
+  height: auto;
+  text-box-trim: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+/* Add ring, Add event, Add ingredient: apart from the rows above and the next heading */
+.designer :is(.prop-grid, .side-grid) > .mantine-Button-root {
+  justify-self: start;
+  margin: var(--space-xs) 0 var(--space-sm-md);
+}
+
+.prop-grid > .mantine-InputWrapper-root,
+.prop-grid > .designer-field > .mantine-InputWrapper-root,
+.prop-grid > .ref-row > .mantine-InputWrapper-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  column-gap: var(--space-xs);
+  min-height: 1.6875rem;
+}
+
+/* the designers' rows: the label in a fixed track, the field in the rest of the row; a number at
+   most 10rem wide with its unit, text (Manufacturer, Name) and choices as wide as the cell */
+.prop-grid.designer-grid > .mantine-InputWrapper-root,
+.prop-grid.designer-grid > .designer-field > .mantine-InputWrapper-root {
+  grid-template-columns: minmax(0, var(--label-column)) minmax(0, 1fr);
+}
+
+.prop-grid.designer-grid
+  > .designer-field
+  > .mantine-InputWrapper-root:not(:has(select))
+  > .mantine-Input-wrapper {
+  max-width: 10rem;
+}
+
+/* Mantine sets --input-height inline from the size's variable, defined on the wrapper's class */
+:is(.prop-grid, .side-grid, .stats-panel) .mantine-Input-wrapper {
+  --input-height-sm: var(--field-height);
+  --input-height-xs: var(--field-height);
+}
+
+.prop-grid .mantine-Input-input {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.prop-grid .mantine-InputWrapper-root > * {
+  grid-column: 2;
+}
+
+.prop-grid .mantine-InputWrapper-root > .mantine-InputWrapper-label {
+  grid-column: 1;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+.prop-grid :is(.mantine-InputWrapper-label[title], .prop-label[title]) {
+  cursor: help;
+  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
+  text-underline-offset: 0.2em;
+}
+
+.prop-grid .mantine-InputWrapper-root > .mantine-InputWrapper-error {
+  grid-column: 1 / -1;
+  font-size: var(--mantine-font-size-xs);
+}
+@media screen and (width < 48em), (pointer: coarse) {
+  .designer :is(.prop-grid, .side-grid, .powder-row) :is(.mantine-Input-input, select) {
+    font-size: 16px;
+  }
+
+  .designer :is(.face-row, .powder-row) > .mantine-ActionIcon-root {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+/* a phone: no drawing yet is one compact note above the inputs, without the panel's title and the
+   empty lines it reserves for a drawing */
+@media screen and (width < 48em) {
+  .designer
+    .workspace-results:has(.mantine-EmptyState-root)
+    :is(.designer-panel-head, .derived-line:empty, .stale-line:empty) {
+    display: none;
+  }
+
+  .designer .workspace-results .mantine-EmptyState-root {
+    margin-block: var(--space-xs);
+  }
+}
+/* the workbench on a phone and under a coarse pointer: 16 px field text, so iOS does not zoom */
+@media screen and (width < 48em), (pointer: coarse) {
+  .workbench :is(input, select, textarea, .mantine-Input-input),
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot, .panel-head) .mantine-Input-input {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  :is(.workbench, .page-bar, .mantine-AppShell-header)
+    :is(button, a.mantine-Button-root, .mantine-ActionIcon-root):not(.field-end *),
+  .mantine-AppShell-header a {
+    min-height: 2.75rem;
+  }
+
+  :is(.workbench, .page-bar, .mantine-AppShell-header) .mantine-ActionIcon-root {
+    min-width: 2.75rem;
+  }
+
+  .workbench :is(.mantine-Tabs-tab, .mantine-SegmentedControl-label, .segmented-row label) {
+    min-height: 2.75rem;
+  }
+
+  .workbench .mantine-Input-wrapper {
+    --input-height-xs: 2.75rem;
+    --input-height-sm: 2.75rem;
+  }
+
+  .workbench .load-defaults > .defaults-line > .mantine-Button-root {
+    height: 2.75rem;
+  }
+
+  .workbench a:not(.mantine-Button-root, .mantine-ActionIcon-root) {
+    padding-block: 0.75rem;
+  }
+}
+
+@media screen and (width < 48em), (pointer: coarse) {
+  .mantine-InputWrapper-root:has(> .field-step) {
+    display: grid;
+    grid-template-columns: auto minmax(0, auto) auto;
+    justify-content: start;
+    align-items: center;
+    gap: 0 var(--space-2xs);
+  }
+
+  .mantine-InputWrapper-root:has(> .field-step) > :not(.field-step, .mantine-Input-wrapper) {
+    grid-column: 1 / -1;
+  }
+
+  .mantine-InputWrapper-root:has(> .field-step) > .field-step {
+    display: inline-flex;
+    --ai-size: 2.75rem;
+  }
+
+  /* the card's row: label, minus, the value with its unit, plus; only where the card's row grid sets its columns (globals.css) */
+  @media (width < 48em), (width >= 62em) {
+    .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) {
+      grid-template-columns: minmax(0, 1fr) auto calc(var(--value-col) + var(--unit-col)) auto;
+    }
+
+    .workbench
+      .workspace-inputs
+      .mantine-InputWrapper-root:has(> .field-step)
+      > .mantine-InputWrapper-label {
+      grid-column: 1;
+    }
+
+    .workbench
+      .workspace-inputs
+      .mantine-InputWrapper-root:has(> .field-step)
+      > .mantine-Input-wrapper {
+      grid-column: auto;
+    }
+  }
+}
+@media (pointer: coarse) {
+  :is(.target-editor, .toolbar-pop) :is(.mantine-ActionIcon-root, .mantine-Button-root) {
+    --ai-size-input-xs: 2.75rem;
+    --ai-size-input-sm: 2.75rem;
+    --button-height-xs: 2.75rem;
+    --button-height-sm: 2.75rem;
+  }
+
+  .target-toolbar .mantine-ActionIcon-root {
+    --ai-size: 2.75rem;
+  }
+
+  :is(.target-editor, .toolbar-pop) .mantine-Input-wrapper {
+    --input-height-xs: 2.75rem;
+    --input-height-sm: 2.75rem;
+  }
+
+  :is(.target-editor, .toolbar-pop) :is(input, select, textarea, .mantine-Input-input) {
+    font-size: 16px;
+  }
+
+  .target-editor .mantine-SegmentedControl-label {
+    min-height: 2.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .target-editor .mantine-Tabs-tab {
+    min-height: 2.75rem;
+  }
+}
+
+.notes-panel > .mantine-Button-root {
+  align-self: flex-start;
+}
+
+.note-tools .mantine-NativeSelect-root {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.placeholder-table td .mantine-Button-root {
+  width: 100%;
+}
+
+/* the tour button's Indicator keeps a box, so its dot sits on the button */
+.page-bar-actions > .mantine-Indicator-root {
+  display: inline-flex;
+}
+@media screen and (width < 75em) {
+  /* the title takes the narrow room: a record's badges are in the facts line below the bar */
+  .page-bar-title > .mantine-Badge-root {
+    display: none;
+  }
+
+  /* the panel's actions are rows with their text: an icon button shows its name, Save takes the
+     row beside its chevron */
+  .page-bar:not([data-single]) .page-bar-actions .mantine-Button-inner {
+    justify-content: flex-start;
+  }
+
+  .page-bar:not([data-single]) .page-bar-actions .save-more .mantine-Button-inner {
+    justify-content: center;
+  }
+
+  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root {
+    justify-content: flex-start;
+    gap: var(--space-2xs);
+    width: auto;
+    padding-inline: 0.45rem 1.125rem;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root::after {
+    content: attr(aria-label);
+  }
+
+  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-icon {
+    flex: none;
+    width: auto;
+    height: auto;
+  }
+
+  .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-icon > svg {
+    width: 0.8125rem;
+    height: 0.8125rem;
+  }
+
+  /* the Tour button fills its row, so the unseen dot sits on its corner */
+  .page-bar:not([data-single]) .page-bar-actions > .mantine-Indicator-root > .mantine-Button-root {
+    flex: 1;
+  }
+}
+@media screen and (width >= 48em) and (width < 75em) {
+  /* the actions in the bar keep their bar look, not the panel's rows */
+  .page-bar[data-fold] .page-bar-actions .mantine-ActionIcon-root:not(.page-bar-fold *) {
+    justify-content: revert-layer;
+    gap: revert-layer;
+    width: revert-layer;
+    padding-inline: revert-layer;
+    font-size: revert-layer;
+    font-weight: revert-layer;
+    white-space: revert-layer;
+  }
+
+  .page-bar[data-fold] .page-bar-actions .mantine-ActionIcon-root:not(.page-bar-fold *)::after {
+    content: none;
+  }
+
+  .page-bar[data-fold]
+    .page-bar-actions
+    .mantine-ActionIcon-root:not(.page-bar-fold *)
+    :is(.mantine-ActionIcon-icon, .mantine-ActionIcon-icon > svg) {
+    width: revert-layer;
+    height: revert-layer;
+  }
+}
+@media screen and (width <= 22.5em) {
+  .page-bar:not([data-single])
+    .page-bar-actions
+    :is(.mantine-Button-root, .mantine-ActionIcon-root, .mantine-Button-label) {
+    white-space: normal;
+  }
+
+  .page-bar:not([data-single])
+    .page-bar-actions
+    :is(.mantine-Button-root, .mantine-ActionIcon-root) {
+    height: auto;
+    min-height: var(--button-height, 2.25rem);
+  }
+}
+/* the Units button as an icon, named by its whole name, until its preset leaves a record's title
+   its room (German, three page actions) */
+@media screen and (width >= 75em) and (width < 108em) {
+  /* beats the bar's left-section padding, so the icon sits in the middle */
+  .page-bar .units-link.mantine-Button-root[data-with-left-section] {
+    width: var(--button-height, 2.25rem);
+    padding: 0;
+  }
+
+  .page-bar .units-link .mantine-Button-section[data-position="left"] {
+    margin: 0;
+  }
+
+  .page-bar .units-link .mantine-Button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
+     Safety button and the title fit in one bar */
+  .page-bar .toolbar > .bar-icon.mantine-Button-root {
+    width: var(--button-height, 2.25rem);
+    padding: 0;
+  }
+
+  .page-bar .toolbar > .bar-icon .mantine-Button-section {
+    margin: 0;
+  }
+
+  .page-bar .toolbar > .bar-icon .mantine-Button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.directory-filters > .sort-select .mantine-Input-input[placeholder]:not(:placeholder-shown) {
+  border-color: var(--link);
+  background: color-mix(in srgb, var(--link) 8%, var(--page));
+}
+
+/* its look is the Source button's: the page background and the text color, also as placeholder */
+.directory-filters > .sort-select .mantine-Input-input {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.directory-filters > .sort-select .mantine-Input-input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+@media screen and (width < 48em) {
+  .clear-picks .mantine-Button-section {
+    margin-inline-end: 0;
+  }
+
+  .hidden-picks .mantine-Button-section {
+    margin-inline-end: 2px;
+  }
+}
+
+/* the calculator grid puts a field's label beside it: here a field stands alone in its cell */
+.workbench .embedded-calculator .truing-session .mantine-InputWrapper-root {
+  display: block;
+}
+
+.truing-table .mantine-Input-wrapper {
+  min-width: 5rem;
+}
+
+/* nothing chosen yet: the note set off from the bar */
+.compare-view .mantine-EmptyState-root {
+  padding-top: var(--space-lg);
+}
+
+/* the page bar's button icons: small, so the record names keep their room at 1280 */
+.page-bar .mantine-Button-root[data-with-left-section] {
+  padding-inline-start: calc(var(--button-padding-x) / 2.5);
+}
+
+.page-bar .mantine-Button-section[data-position="left"] {
+  margin-inline-end: var(--space-2xs);
+}
+
+.page-bar .mantine-Button-section > svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+/* the line, caliber and product badges of the bullet and powder strips: 12 px */
+.fact-tags .mantine-Badge-root {
+  height: auto;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.bd-modal .mantine-Modal-content[data-full-screen] .bd {
+  height: calc(100dvh - 5rem);
+}
+
+.bd-filters > .mantine-Select-root:not(.bd-sort) {
+  flex: 1 1 12rem;
+}
+
+.bd-mass .mantine-NumberInput-root {
+  width: 5rem;
+}
+@media screen and (width >= 75em) and (width < 108em) {
+  :lang(de)
+    .workbench
+    .workspace-inputs
+    :is(.panel-fields, .seating-slot)
+    .mantine-InputWrapper-root
+    > .mantine-InputWrapper-label {
+    font-size: var(--mantine-font-size-xs);
+  }
+}
+@media screen and (width < 48em), screen and (width >= 62em) {
+  .workbench .panel-head > :is(.search, .mantine-Select-root) {
+    flex: 1 1 8rem;
+  }
+}
+
+.use-into .mantine-Button-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* What the app sets beyond the theme of @rangefoundry/ui; `html` outranks the variables MantineProvider writes after the head */
 html:root {
   --mantine-font-family: var(--font-ui), system-ui, sans-serif;
@@ -31,8 +1542,8 @@ html:root {
   }
 }
 
-/* the workbench below 48em with the readout bar: the page fills the window and the inputs scroll on their own above the bar, so the bar covers no control at any scroll position (WCAG 2.5.8) */
-@media screen and (width < 48em) {
+/* the workbench below 48em with the readout bar: the page fills the window and the inputs scroll on their own above the bar, so the bar covers no control at any scroll position (WCAG 2.5.8); lower than 32em (400 % zoom) the page scrolls as a whole */
+@media screen and (width < 48em) and (height >= 32em) {
   .page-shell #main:has(.workbench > .workspace-bar) {
     display: flex;
     flex-direction: column;
@@ -106,8 +1617,8 @@ button.ui-nav-item {
   cursor: pointer;
 }
 
-/* from 75em the sidebar keeps the section titles for screen readers only; a media query, not a class set after hydration, which moved the links below them */
-@media (width >= 75em) {
+/* from 48em the sidebar keeps the section titles for screen readers only; a media query, not a class set after hydration, which moved the links below them */
+@media (width >= 48em) {
   .nav-section-title {
     position: absolute;
     width: 1px;

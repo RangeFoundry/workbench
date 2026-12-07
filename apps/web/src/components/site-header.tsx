@@ -180,7 +180,7 @@ function SectionLinks({
       <Text
         id={id}
         size="xs"
-        fw={500}
+        fw={600}
         c="dimmed"
         mb={4}
         className={rail ? 'visually-hidden' : undefined}

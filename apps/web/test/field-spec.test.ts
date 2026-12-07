@@ -10,6 +10,8 @@ import {
   rangeOf,
   siToStored,
   siValues,
+  steppedValue,
+  stepRange,
   storedToSi,
   switchFields,
   typedFieldValue,
@@ -189,3 +191,46 @@ describe('fieldError', () => {
     expect(fieldError(ratio, at('-1', ratio), metric, en)).toBe('Ratio must be at least 0.')
   })
 })
+
+describe('steppedValue', () => {
+  it('steps by the given size, rounded to the unit step, and stops at the bounds', () => {
+    expect(steppedValue(40, 0.1, 0.1, 1, {})).toBe(40.1)
+    expect(steppedValue(40.2, 0.1, 0.1, -1, {})).toBe(40.1)
+    // a ladder step of 0.02 g shown in grains
+    expect(steppedValue(40, 0.308647, 0.1, 1, {})).toBe(40.3)
+    expect(steppedValue(0.05, 0.1, 0.1, -1, { min: 0 })).toBeUndefined()
+    expect(steppedValue(9.95, 0.1, 0.01, 1, { max: 10 })).toBeUndefined()
+  })
+
+  it('keeps the direction of the tap and moves at least one unit step', () => {
+    expect(steppedValue(40, -0.5, 0.1, 1, {})).toBe(40.5)
+    expect(steppedValue(40, -0.5, 0.1, -1, {})).toBe(39.5)
+    expect(steppedValue(40, 0.05, 0.1, 1, {})).toBe(40.1)
+    expect(steppedValue(40, 0, 0.1, -1, {})).toBe(39.9)
+    expect(steppedValue(1.5, 0.3086, 0.01, 1, {})).toBe(1.81)
+  })
+})
+
+describe('stepRange', () => {
+  // a seating length between 70.5 and 72 mm, shown in inches
+  const coal: FieldSpec = { ...seatingSpec(), siMin: 0.0705, siMax: 0.072, min: 0 }
+  const inches = (si: number) => si / 0.0254
+
+  it('keeps the stepper inside SI bounds in the shown unit, the narrower bound of each side', () => {
+    const range = stepRange(coal, inches)
+    expect(range.min).toBeCloseTo(2.775591, 6)
+    expect(range.max).toBeCloseTo(2.834646, 6)
+    expect(steppedValue(2.83, 0.001, 0.001, 1, range)).toBe(2.831)
+    expect(steppedValue(2.834, 0.001, 0.001, 1, range)).toBeUndefined()
+    expect(steppedValue(2.776, 0.001, 0.001, -1, range)).toBeUndefined()
+    expect(stepRange({ ...coal, min: 2.8 }, inches).min).toBe(2.8)
+  })
+
+  it('takes the display bounds alone without SI bounds', () => {
+    expect(stepRange(length, inches)).toEqual({ min: 1, max: 100, integer: undefined })
+  })
+})
+
+function seatingSpec(): FieldSpec {
+  return { key: 'coal', label: { id: 'test.length', message: 'Length' }, quantity: 'length' }
+}

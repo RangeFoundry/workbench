@@ -20,9 +20,10 @@ import {
   Printer,
   Target,
 } from 'lucide-react'
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { intoParam, readShownLoad } from '../lib/open-loads.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/record-actions.json' with { type: 'json' }
 import { AppPopover, popoverWidth } from './app-popover.tsx'
@@ -61,6 +62,47 @@ export function LinkButton({
   )
 }
 
+/** "Use in workbench": with a load open there, the record goes into it by default, and a second button starts a new load with it. */
+function UseInWorkbench({ href }: { href: string }) {
+  const { i18n } = useLingui()
+  const [shown, setShown] = useState<string>()
+  // read after mounting: the prerendered page knows no open load
+  useEffect(() => setShown(readShownLoad()), [])
+  const icon = <FlaskConical aria-hidden="true" />
+  if (!shown)
+    return (
+      <LinkButton href={href} icon={icon} primary>
+        {i18n._({ id: 'recordActions.useInWorkbench', message: 'Use in workbench' })}
+      </LinkButton>
+    )
+  const kind = new URLSearchParams(href.split('?')[1]).keys().next().value
+  const values = { name: shown }
+  const into =
+    kind === 'bullet'
+      ? i18n._({ id: 'recordActions.intoBullet', message: 'Put this bullet into ‘{name}’', values })
+      : kind === 'powder'
+        ? i18n._({
+            id: 'recordActions.intoPowder',
+            message: 'Put this powder into ‘{name}’',
+            values,
+          })
+        : i18n._({
+            id: 'recordActions.intoCartridge',
+            message: 'Put this cartridge into ‘{name}’',
+            values,
+          })
+  return (
+    <>
+      <LinkButton href={`${href}&${intoParam}=open`} icon={icon} primary className="use-into">
+        {into}
+      </LinkButton>
+      <LinkButton href={href}>
+        {i18n._({ id: 'recordActions.newLoad', message: 'Start a new load' })}
+      </LinkButton>
+    </>
+  )
+}
+
 /** One component, so the record pages' actions cannot drift: each where the record has one, the icon buttons named on hover and focus; the bullet comparison shows the icon buttons alone. */
 export function RecordActions({
   compare,
@@ -83,11 +125,7 @@ export function RecordActions({
   const clipboard = useClipboard({ timeout: 2000 })
   return (
     <>
-      {workbench && (
-        <LinkButton href={workbench} icon={<FlaskConical aria-hidden="true" />} primary>
-          {i18n._({ id: 'recordActions.useInWorkbench', message: 'Use in workbench' })}
-        </LinkButton>
-      )}
+      {workbench && <UseInWorkbench href={workbench} />}
       {groups && (
         <LinkButton href={groups} icon={<Target aria-hidden="true" />} primary>
           {i18n._({ id: 'recordActions.openInShotGroups', message: 'Open in shot groups' })}

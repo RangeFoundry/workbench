@@ -16,7 +16,7 @@ const spacing = `* {
 p { margin-bottom: 2em !important; }`
 
 // record names, the load title and the page bar's status line keep their ellipsis, with the full text on hover, focus and tap
-const names = '.load-switch, .load-identity, .panel-record, [role=combobox], .page-bar-status'
+const names = '.load-switch, .load-identity, [role=combobox], .page-bar-status'
 
 /** Applies the spacing and expects nothing cut once the layout has settled. */
 async function nothingCut(page: Page) {
@@ -67,7 +67,7 @@ for (const language of ['en', 'de'] as const)
     await gotoHydrated(page, '/workbench')
     await openSavedLoad(page, language)
     await loadForm(page, language === 'de' ? 'Laborierung' : 'Load')
-      .getByLabel(language === 'de' ? /^Ladungsmasse/ : /^Charge mass/)
+      .getByRole('textbox', { name: language === 'de' ? /^Ladungsmasse/ : /^Charge mass/ })
       .press('Control+Enter')
     await expect(page.locator('.results-head .readout-list')).toBeVisible({ timeout: 15_000 })
     await runSettled(page)

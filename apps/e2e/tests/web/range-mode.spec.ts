@@ -137,6 +137,10 @@ test('a 10-shot string entered offline survives reloads and is on the Measuremen
     '9',
   )
 
+  // a temperature can be below 0: the iOS decimal keypad has no minus key
+  await expect(page.getByLabel(/^Air temperature/)).not.toHaveAttribute('inputmode', 'decimal')
+  await expect(page.getByLabel(/^Air pressure/)).toHaveAttribute('inputmode', 'decimal')
+
   // conditions and a note are kept with the string
   await page.getByLabel(/^Air temperature/).fill('11.5')
   await page.getByRole('textbox', { name: 'Note', exact: true }).fill('light rain')
@@ -173,7 +177,7 @@ test('a 10-shot string entered offline survives reloads and is on the Measuremen
 
   // at home: the load opens in the workbench and its Measurements tab lists the session
   await openSaved(page, saved)
-  await page.getByRole('tab', { name: 'Measurements', exact: true }).click()
+  await openResultTab(page, 'Measurements')
   await expect(page.locator('legend.series-name')).toContainText('range')
   await expect(page.getByLabel(/^String 1: /)).toBeAttached()
   await expect(page.getByText('light rain')).toBeVisible()
@@ -279,7 +283,7 @@ test('the chosen load names its components, the statistics follow Add shot, and 
       .evaluateAll((b) => b.map((e) => Math.round(e.getBoundingClientRect().width)))
     expect(widths).toHaveLength(5)
     expect(new Set(widths).size, widths.join(' ')).toBe(1)
-    // the statistics sit right under Add shot, above the shot list, whatever the number of shots
+    // the statistics sit above the number pad and its Add shot, and above the shot list, whatever the number of shots
     for (const v of [850, 852, 849, 851, 853, 848]) await shoot(page, v)
     const add = await page.getByRole('button', { name: 'Add shot' }).boundingBox()
     const stats = page.getByRole('region', { name: /^Statistics, / })
@@ -287,8 +291,7 @@ test('the chosen load names its components, the statistics follow Add shot, and 
     const box = await stats.boundingBox()
     const list = await page.getByRole('region', { name: 'Shots of this step' }).boundingBox()
     if (!add || !box || !list) throw new Error('not shown')
-    expect(box.y).toBeGreaterThan(add.y)
-    expect(box.y - (add.y + add.height)).toBeLessThan(40)
+    expect(box.y + box.height).toBeLessThanOrEqual(add.y)
     expect(box.y).toBeLessThan(list.y)
   }
 })

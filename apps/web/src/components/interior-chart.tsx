@@ -4,6 +4,7 @@ import { kineticEnergy } from '@rangefoundry/statistics'
 import type { ECharts } from 'echarts/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
+import { formatNumber } from '../i18n/number.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
 import { type StripFigure, stripModel } from '../lib/barrel-strip.ts'
 import {
@@ -31,6 +32,7 @@ import {
 import { controlSize } from '../lib/theme.ts'
 import {
   formatQuantity,
+  lengthText,
   msText,
   percentText,
   shownLength,
@@ -48,7 +50,7 @@ type Limits = Parameters<typeof limitLines>[0]
 export type ChartView = { x: ChartX; quantity: ChartShow }
 
 const quantities = [
-  { value: 'all', label: msg('All'), name: msg('breech pressure, velocity and energy') },
+  { value: 'all', label: msg('Both'), name: msg('breech pressure and velocity') },
   { value: 'pressure', label: msg('Pressure'), name: msg('breech pressure') },
   { value: 'velocity', label: msg('Velocity'), name: msg('bullet velocity') },
   { value: 'energy', label: msg('Energy'), name: msg('bullet energy') },
@@ -92,7 +94,7 @@ const theme: ChartTheme = chartColors({
   foreground: '--ink',
   muted: '--muted',
   border: '--line',
-  warning: '--warn-text',
+  warning: '--error-text',
   background: '--page',
 })
 
@@ -162,6 +164,30 @@ export function InteriorChart({
     [t('Energy'), withUnit('energy', system, kineticEnergy(mass, s.velocity))],
     [t('Burnt'), percentText(s.burntFraction)],
   ]
+  // the data tables: each unit in its column head, the cells numbers only
+  const cells = (s: ReturnType<typeof at>): [string, string][] => [
+    [t('Time ({unit})', { unit: 'ms' }), msText(s.time).replace(' ms', '')],
+    [t('Travel ({unit})', { unit: system.length.symbol }), lengthText('travel', system, s.travel)],
+    [
+      t('Breech pressure ({unit})', { unit: system.pressure.symbol }),
+      formatQuantity('pressure', system, s.breechPressure),
+    ],
+    [
+      t('Velocity ({unit})', { unit: system.velocity.symbol }),
+      formatQuantity('velocity', system, s.velocity),
+    ],
+    [
+      t('Energy ({unit})', { unit: system.energy.symbol }),
+      formatQuantity('energy', system, 0.5 * mass * s.velocity ** 2),
+    ],
+    [t('Burnt ({unit})', { unit: '%' }), formatNumber(s.burntFraction * 100, 1)],
+  ]
+  // z1 joins the shot's events, so its chart line has a name
+  const z1Event = events.find((e) => e.key === 'z1')
+  const tableEvents = [
+    ...playbackEvents(r, t),
+    ...(z1Event ? [{ ...z1Event, label: t('z1: the second burn stage starts') }] : []),
+  ].sort((a, b) => a.time - b.time)
   const stepName = ladder
     ? (step.value ?? t('Step {step}', { step: step.label ?? step.n }))
     : t('Nominal load')
@@ -276,7 +302,9 @@ export function InteriorChart({
           limits: lines.map((l) => l.label).join(', '),
         })
       : t('Lines mark {events}.', { events: marked }),
-    ladder ? t('The Ladder table gives the values.') : t('The readouts give the values.'),
+    ladder
+      ? t('The Ladder table gives the values.')
+      : t('The Data button opens the values as a table.'),
   ].join(' ')
   return (
     <div className="interior-chart">
@@ -321,7 +349,7 @@ export function InteriorChart({
         stage={stage}
         rail={railHost}
         // the grid of interiorOption
-        plot={plotEdges(shown.length, compact)}
+        plot={plotEdges(compact)}
         travelX={x === 'travel' ? (m) => system.length.fromSi(m) : undefined}
         redraw={redraw}
       />
@@ -351,16 +379,15 @@ export function InteriorChart({
       >
         {downloads}
         <PanelTable
-          label={t('Chart data')}
+          label={t('Events')}
           className="limits"
-          caption={t('{step} at 20 evenly spaced times from ignition to muzzle exit (simulation)', {
-            step: stepName,
-          })}
-          columns={values(at(0)).map(([k]) => k)}
+          caption={t('Events of the shot (simulation)')}
+          columns={[t('Event'), ...cells(at(0)).map(([k]) => k)]}
         >
-          {chartRows(r.points).map((s) => (
-            <tr key={s.time}>
-              {values(s).map(([k, text]) => (
+          {tableEvents.map((e) => (
+            <tr key={e.key}>
+              <td data-label={t('Event')}>{e.label}</td>
+              {cells(at(e.time)).map(([k, text]) => (
                 <td key={k} data-label={k} className="num">
                   {text}
                 </td>
@@ -369,15 +396,16 @@ export function InteriorChart({
           ))}
         </PanelTable>
         <PanelTable
-          label={t('Events')}
+          label={t('Chart data')}
           className="limits"
-          caption={t('Events of the shot (simulation)')}
-          columns={[t('Event'), ...values(at(0)).map(([k]) => k)]}
+          caption={t('{step} at 20 evenly spaced times from ignition to muzzle exit (simulation)', {
+            step: stepName,
+          })}
+          columns={cells(at(0)).map(([k]) => k)}
         >
-          {playbackEvents(r, t).map((e) => (
-            <tr key={e.key}>
-              <td data-label={t('Event')}>{e.label}</td>
-              {values(at(e.time)).map(([k, text]) => (
+          {chartRows(r.points).map((s) => (
+            <tr key={s.time}>
+              {cells(s).map(([k, text]) => (
                 <td key={k} data-label={k} className="num">
                   {text}
                 </td>

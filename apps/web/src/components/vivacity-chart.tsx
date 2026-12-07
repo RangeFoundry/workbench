@@ -181,7 +181,20 @@ export function VivacityChart({
   )
   return (
     <div className="chart vivacity-chart">
-      <EChart option={option} height={height} title={title} description={description} />
+      <EChart
+        option={option}
+        height={height}
+        title={title}
+        description={description}
+        readout={(i) => {
+          const z = chartBurntFractions[i]
+          if (z === undefined) return ''
+          return [
+            `${t('Burnt fraction z')} ${formatNumber(z, 2)}`,
+            ...series.map(({ powder: p }) => `${p.label} ${formatNumber(curveAt(p, z).value, 2)}`),
+          ].join(', ')
+        }}
+      />
     </div>
   )
 }

@@ -153,17 +153,8 @@ const states: State[] = [
       await expect(page.locator('.interior-chart .echart [role="img"]')).toBeVisible()
       await check('chart')
       for (const tab of ['Ladder table', 'Notes']) {
-        // below 62em the tabs that do not fit are in the More menu
-        const direct = page.getByRole('tab', { name: tab, exact: true })
-        const more = page.getByRole('button', { name: 'More', exact: true })
-        await expect(direct.or(more).first()).toBeVisible()
-        if (await direct.isVisible()) await direct.click()
-        else {
-          await more.click()
-          await page.getByRole('menuitem', { name: tab }).click()
-        }
-        // axe reads the panel shown and the menu gone, not a fading menu over the old panel
-        await expect(page.getByRole('tabpanel', { name: tab })).toBeVisible()
+        await openResultTab(page, tab)
+        // axe reads the menu gone, not a fading menu over the old panel
         await expect(page.getByRole('menu')).toBeHidden()
         await check(tab)
       }
@@ -218,6 +209,8 @@ const states: State[] = [
   },
   {
     name: 'Result notes',
+    // the sticky Run bar of a phone covers the opened list in a 900 px window
+    scrolls: true,
     open: async (page, check) => {
       await runSavedLoad(page)
       await showResults(page)
@@ -278,7 +271,9 @@ const states: State[] = [
     name: 'Page tour',
     open: async (page, check) => {
       await gotoHydrated(page, '/workbench')
-      await (await barButton(page, 'Tour')).click()
+      // the workbench's tour sits under More in its page bar
+      await (await barButton(page, 'More for this page')).click()
+      await page.getByRole('menuitem', { name: 'Tour of this page' }).click()
       await settled(page.locator('.driver-popover'))
       await check('popover', '.driver-popover')
     },
@@ -296,7 +291,8 @@ const states: State[] = [
       const drawer = await openSavedLoads(page)
       await drawer.getByRole('button', { name: /^Delete / }).click()
       await settled(page.getByRole('dialog', { name: /^Delete .* from this browser\?/ }))
-      await check('dialog', '[role="dialog"]')
+      // the drawer behind the overlay is also a dialog; the state Saved loads checks it uncovered
+      await check('dialog', '.mantine-Modal-content[role="dialog"]')
     },
   },
   {
@@ -586,7 +582,7 @@ test('a run from the Ladder table tab updates the status beside the notice', asy
   await charge.fill('2.3')
   await charge.press('Control+Enter')
   await expect(result.getByRole('status').filter({ hasText: /^Simulation done\./ })).toHaveText(
-    /^Simulation done\. Step 0, 2\.30 g/,
+    /^Simulation done\. Step 1, 2\.30 g/,
     { timeout: 15_000 },
   )
   await expect(result.getByText('Simulation, not load data')).toBeVisible()

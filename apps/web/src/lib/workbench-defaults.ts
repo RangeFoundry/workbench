@@ -41,9 +41,16 @@ const cited = () =>
 
 /** A usable default: finite, within the field's bounds; temperature (K) and ignition pressure above 0. */
 export function validDefault(key: DefaultKey, si: unknown): si is number {
-  const spec = interiorFields.find((s) => s.key === key) as { min?: number }
+  const spec = interiorFields.find((s) => s.key === key) as {
+    min?: number
+    siMin?: number
+    siMax?: number
+  }
   if (typeof si !== 'number' || !Number.isFinite(si)) return false
   if (key !== 'startPressure' && si <= 0) return false
+  // a stored value is rounded SI: a bound reached by a rounding error still holds
+  if (spec.siMin !== undefined && si < spec.siMin - 1e-9) return false
+  if (spec.siMax !== undefined && si > spec.siMax + 1e-9) return false
   return spec.min === undefined || si >= spec.min
 }
 

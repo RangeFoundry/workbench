@@ -1,11 +1,11 @@
 FROM mcr.microsoft.com/devcontainers/typescript-node:26-bookworm@sha256:37a0de6c51d0154ff7035b7471780b379286637207359e1b852704891452bdbd
 
 # agent-side tools that run in the container: MCP servers for Mantine docs and Playwright
-# the e2e headless shell too: keep 1.65.1 equal to @playwright/test in pnpm-lock.yaml (postCreateCommand installs it on a mismatch)
+# the e2e headless shell too: keep 1.65.2 equal to @playwright/test in pnpm-lock.yaml (postCreateCommand installs it on a mismatch)
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN npm i -g --prefix /usr/local @mantine/mcp-server@9.8.2 @playwright/mcp@0.0.86 \
   && cd /usr/local/lib/node_modules/@playwright/mcp && npx playwright install --with-deps chromium \
-  && npx -y playwright@1.65.1 install --only-shell chromium \
+  && npx -y playwright@1.65.2 install --only-shell chromium \
   && chown -R node:node /ms-playwright \
   && npm cache clean --force && rm -rf /root/.npm/_npx
 

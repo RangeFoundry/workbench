@@ -1,7 +1,7 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { useForm } from '@mantine/form'
-import { useMediaQuery } from '@mantine/hooks'
+import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import {
   boreArea,
   bulletFits,
@@ -122,12 +122,14 @@ import { generatedName, loadName } from '../lib/load-tabs.ts'
 import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { attachLoad, sessionRef } from '../lib/measurements.ts'
 import { nth } from '../lib/nth.ts'
+import { intoParam } from '../lib/open-loads.ts'
 import { fittedAtDefaultStart, powderValues, recordFill } from '../lib/powder-compare.ts'
 import { type PowderDesign, powderDesigns, powderOf } from '../lib/powder-designs.ts'
 import { unchangedFromRecord } from '../lib/powder-record.ts'
 import { tuneDetail, tuneHeld, writeTuneLoad } from '../lib/powder-tune.ts'
 import {
   droppedIds,
+  type LinkedRecords,
   linkedId,
   linkedLoad,
   linkParams,
@@ -140,11 +142,13 @@ import { changedFromRecord, recordValuesOf, resetsToDefault } from '../lib/recor
 import { pmaxBar, type SpecKey, specValueKeys, typedSpec } from '../lib/record-specs.ts'
 import {
   type LadderDirection,
+  maxLadderSteps,
   type RunnableLadderKind,
   runKindOf,
   type SeatingLengths,
   type SeatingStep,
   seatingLadder,
+  stepsError,
   temperatureLadder,
   temperatureLadderBlockReason,
 } from '../lib/seating-ladder.ts'
@@ -213,7 +217,6 @@ import {
   emptyStep,
   firearmMassSpec,
   ladderSpec,
-  maxLadderSteps,
   requiredModelKeys,
   type SeatingSlotName,
   seatingSlotNames,
@@ -1695,6 +1698,12 @@ function bulletNoteOf(
   )
 }
 
+/** True once a run has taken 150 ms: a shorter run shows no loader. */
+function useLateRun(pending: boolean) {
+  const [late] = useDebouncedValue(pending, 150)
+  return pending && late
+}
+
 /** The load workbench's state and actions: inputs, records, seating, ladder, run and result. */
 export function useWorkbenchState() {
   const { choice, system } = useUnits()
@@ -2364,6 +2373,7 @@ export function useWorkbenchState() {
     setOpenedUnmarked(false)
     setSearchKey((k) => k + 1)
     setLadderSteps(1)
+    setStepsDraft(undefined)
     setLadder({ ladderStep: emptyStep })
     setLadderKind('charge')
     setSeatStep({ seatStep: emptyStep })
@@ -2624,12 +2634,15 @@ export function useWorkbenchState() {
       )
 
   const noCartridge = noneChosen(cartridge, cartridgeDesign)
-  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec, else a powder without burn values (not for a Powders tab row, `as`). */
+  /** Why no run can start: no cartridge, what the cartridge lacks for the powder in use, a bullet without a length, a refused typed spec or field value, else a powder without burn values (not for a Powders tab row, `as`). */
   const refusal = (as: { powder: Powder } | undefined): LinguiSay | undefined =>
     (noCartridge ? (t: Translator['t']) => t('Choose the cartridge.') : undefined) ??
     cartridgeRefusal(cartridgeNeededFor(as?.powder ?? chosenPowder)) ??
     (lengthNeeded ? (t: Translator['t']) => t(lengthNeededMessage) : undefined) ??
     specError() ??
+    // the charge target and the Powders tab send no step count: only the barrel blocks them
+    (seatedNow.current.barrelInvalid ? blockedInput()?.say : undefined) ??
+    fieldRefusal(as) ??
     (as || !burnless ? undefined : burnlessText(burnless))
   /** Taken once, not from this render: a run pressed after a seated volume was written and before it was drawn sends it (#870) and its seating (#938, #970); the Powders tab's rows (`as`) read their batch's start render, so a batch simulates one load. */
   const runValues = (as: unknown): RunValues =>
@@ -2676,14 +2689,20 @@ export function useWorkbenchState() {
       setLadderError(ladderInvalid?.(t, i18n))
       // the seating ladder's reasons are about the seating, not about one field: the status line names them too
       if (ladderInvalid && ladderKind !== 'charge') setStatus({ say: ladderInvalid })
-      invalid = hasErrors || ladderInvalid !== undefined || refused !== undefined
+      invalid = hasErrors || ladderInvalid !== undefined || refused !== undefined || inputsBlocked()
       // on phones the field sits in the Load tab, which is hidden while Results is open
       if (invalid) workspace.current?.showInputs()
     })
     if (invalid) {
       revealInvalid()
+      // a field left unblurred (Enter, Ctrl+Enter) shows no error yet: the status line names it
+      const blocked = blockedInput()
+      if (blocked) setStatus({ say: blocked.say })
       const focus = () =>
-        inputs.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+        (
+          inputs.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+          (blocked && inputs.current?.querySelector<HTMLElement>(blocked.field))
+        )?.focus()
       focus()
       // a panel opening with motion stays display:none until Mantine's collapse starts in a frame callback, which it has two frames later in any queue order
       requestAnimationFrame(() => requestAnimationFrame(focus))
@@ -2691,6 +2710,30 @@ export function useWorkbenchState() {
     }
     void send()
     return true
+  }
+
+  /** A value its field refuses that the form does not hold, the barrel length or a typed count of ladder steps, with the field and why: a run would take the last valid one. */
+  function blockedInput(): { field: string; say: LinguiSay } | undefined {
+    if (seatedNow.current.barrelInvalid)
+      return {
+        field: 'input[data-field="barrel"]',
+        say: (t) => t('Enter a barrel length above 0.'),
+      }
+    const steps =
+      stepsDraft === undefined ? undefined : stepsError(stepsDraft, direction === 'around')
+    return steps && { field: '.ladder-steps input', say: steps }
+  }
+  const inputsBlocked = () => blockedInput() !== undefined
+
+  /** The first load field with a value its rule refuses, in the values a run of `as` sends (a Powders tab batch's start render). */
+  function fieldRefusal(as: unknown): LinguiSay | undefined {
+    const values = runValues(as).fields
+    const refused = interiorFields.find(
+      (f) =>
+        values[f.key]?.text.trim() &&
+        fieldError(f, values[f.key], system, linguiOf('en')) !== undefined,
+    )
+    return refused && ((_, i18n) => fieldError(refused, values[refused.key], system, i18n) ?? '')
   }
 
   /** The message of a typed Pmax, L3 or bulk density its field refuses: a run would read the record's instead. */
@@ -3046,7 +3089,8 @@ export function useWorkbenchState() {
       !form.isValid() ||
       (gunWeight !== undefined &&
         fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
-      stepError() !== undefined
+      stepError() !== undefined ||
+      inputsBlocked()
     if (!changed || loading) return
     if (cartridgeNeeded === 'cartridge') {
       setStatus({ say: (t) => t(cipRecordNeededMessage) })
@@ -3090,7 +3134,7 @@ export function useWorkbenchState() {
     const r = restoring.current
     if (!r || Object.values(asked).some((a) => a && !a.failed)) return
     restoring.current = undefined
-    setOutcome(r.outcome)
+    setOutcome(r.outcome?.kind === 'ok' ? { ...r.outcome, restored: true } : r.outcome)
     setChanged(r.changed)
   }, [asked])
 
@@ -3107,16 +3151,9 @@ export function useWorkbenchState() {
     }
     // a linked load is the record the page starts with, not unsaved work
     if (link?.kind === 'values') asNewLoad(() => fill(query))()
-    // "Use in workbench" on a record page: a new load with the cartridge, the bullet's mass and the powder's model parameters, unsaved only after edits to what the records filled
-    else if (link?.kind === 'records')
-      asNewLoad(() => {
-        fill(new URLSearchParams())
-        return Promise.all([
-          link.cartridge && loadCartridge(link.cartridge),
-          link.bullet && chooseBullet(link.bullet),
-          link.powder && choosePowder(link.powder),
-        ])
-      })()
+    // into the open load: the open loads restore it first (`useLoadTabs`), then put the record in
+    else if (link?.kind === 'records' && query.get(intoParam) === 'open') return
+    else if (link?.kind === 'records') newLoadWith(link)
     else startFromDefaults()
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs on mount only
   }, [])
@@ -3129,6 +3166,25 @@ export function useWorkbenchState() {
     window.addEventListener('hashchange', open)
     return () => window.removeEventListener('hashchange', open)
   }, [])
+
+  /** "Use in workbench" on a record page: a new load with the cartridge, the bullet's mass and the powder's model parameters, unsaved only after edits to what the records filled. */
+  function newLoadWith(link: LinkedRecords) {
+    asNewLoad(() => {
+      fill(new URLSearchParams())
+      return putLinked(link)
+    })()
+  }
+
+  /** The linked records put into the load shown, its other values kept. */
+  function putLinked(link: LinkedRecords) {
+    // a result being restored predates these records
+    if (restoring.current) restoring.current.changed = true
+    return Promise.all([
+      link.cartridge && loadCartridge(link.cartridge),
+      link.bullet && chooseBullet(link.bullet),
+      link.powder && choosePowder(link.powder),
+    ])
+  }
 
   /** Tuned defaults start a new record, so a fresh page holds no unsaved work. */
   function startFromDefaults() {
@@ -3163,6 +3219,7 @@ export function useWorkbenchState() {
   /** The ladder a link carries: its step count, kind, step size and direction. */
   function applyLadder(l: NonNullable<ReturnType<typeof queryLadder>>) {
     setLadderSteps(l.steps)
+    setStepsDraft(undefined)
     setLadderKind(l.kind)
     if (l.kind === 'seating') setSeatStep({ seatStep: l.ladderStep })
     else if (l.kind === 'temperature') setTempStep({ tempStep: l.ladderStep })
@@ -3937,6 +3994,7 @@ export function useWorkbenchState() {
     linkedPowder,
   })
 
+  const shownPending = useLateRun(pending)
   return {
     powderTab,
     refusals,
@@ -4061,7 +4119,7 @@ export function useWorkbenchState() {
     ownCaseId: chosenOwnCase,
     chooseOwnCase,
     storeLoad,
-    pending,
+    pending: shownPending,
     powder: chosenPowder,
     powderDesign,
     powderDesigns: powderDesignList,
@@ -4075,6 +4133,8 @@ export function useWorkbenchState() {
     readDesigns,
     reset,
     restoreResult,
+    putLinked,
+    newLoadWith,
     run,
     searchKey,
     seated,

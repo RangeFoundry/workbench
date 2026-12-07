@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { putRecords } from './user-store.ts'
 
-/** The workbench's input column: the picks Cartridge, Bullet, Powder and Charge mass, the cards Cartridge, Gun, Bullet, Powder and the Run bar. */
+/** The workbench's input column: the defaults line, the cards Cartridge, Gun, Bullet, Powder and charge, each with its picker in its head, and the Run bar. */
 export const loadForm = (page: Page, name = 'Load') => page.getByRole('form', { name })
 
 /** Opens a card's "More (n)", its rarely needed rows: the Cartridge card's hold the primer and its lot, the brass record, the case capacity record and the case lot. */
@@ -125,10 +125,27 @@ export async function openSavedLoad(
   ).toHaveCount(2, { timeout: 15_000 })
 }
 
-/** Opens a result tab, from the More menu when the tab bar has no room for it. */
+/** Opens a result tab and returns its panel: on the phone behind the Results tab, from the More menu when the tab row has no room for it. */
 export async function openResultTab(page: Page, name: string) {
-  const tab = page.getByRole('tab', { name, exact: true })
-  if (await tab.isVisible()) return tab.click()
-  await page.locator('.result .tabs-more').click()
-  await page.getByRole('menuitem', { name, exact: true }).click()
+  const results = page.getByRole('tab', { name: /^(Results|Ergebnisse)$/ })
+  const direct = page.getByRole('tab', { name, exact: true })
+  const more = page.locator('.tabs-more').locator('visible=true')
+  const panel = page.getByRole('tabpanel', { name })
+  await expect(results.or(direct).or(more).first()).toBeVisible()
+  if (await results.isVisible()) await results.click()
+  await expect(direct.or(more).first()).toBeVisible()
+  // the row measures its tabs again while the page settles: a tab can move into the More menu
+  const clicked =
+    (await direct.isVisible()) &&
+    (await direct.click({ timeout: 3000 }).then(
+      () => true,
+      () => false,
+    ))
+  // a click that lands after its timeout shows the panel; the More menu lists only the tabs that do not fit in the row
+  if (!clicked && !(await panel.isVisible())) {
+    await more.first().click()
+    await page.getByRole('menuitem', { name, exact: true }).click()
+  }
+  await expect(panel).toBeVisible()
+  return panel
 }
