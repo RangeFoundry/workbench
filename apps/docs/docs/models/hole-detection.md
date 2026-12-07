@@ -34,7 +34,7 @@ An action is a file choice, a click, or a value typed and entered. A decision is
 | Known (bullet or marker)                        | 1: choose the photo | none      |
 | From the target (its caliber classes' one size) | 1: choose the photo | none      |
 
-Each unsure hole adds one tap where the user removes its shot. A guessed target or hole size adds the change in its chip's menu. The counts are asserted in `apps/e2e/tests/web/groups-face.spec.ts` (the known hole size test and the test of the target's caliber).
+Each unsure hole adds one tap where the user removes its shot. A guessed target or hole size adds the change in its chip's menu. The counts are asserted in `apps/e2e/tests/web/groups-face.spec.ts` (the known hole size test and the test of the target's caliber), and at 390 px with one unsure hole in the phone test.
 
 ## Quality bar
 
