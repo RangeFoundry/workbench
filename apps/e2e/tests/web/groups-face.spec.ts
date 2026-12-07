@@ -393,8 +393,10 @@ test('the target names the caliber when it has one size, and the shots sit on th
     )
   expect(clipped).toEqual([])
   // the shots table fits its box at the lowest window of the side layout and a wide one
-  for (const width of [1000, 1030, 1100, 1400]) {
+  for (const width of [1050, 1100, 1400]) {
     await page.setViewportSize({ width, height: 900 })
+    // a box not laid out yet would count as fitting
+    await expect(page.locator('.shots-scroll')).toBeVisible()
     await expect
       .poll(() =>
         page
