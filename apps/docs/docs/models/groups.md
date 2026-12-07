@@ -200,9 +200,51 @@ The relative half-width of the interval is $w(n) = (u_n - l_n)/2$ with $l_n$ and
 
 Code: `packages/statistics/src/velocity-statistics.ts`, `shotsNeeded`.
 
+The interval of the population mean needs 2 shots. With $t_{1-\alpha/2,\,n-1}$ the Student t quantile:
+
+$$
+\bar v \pm t_{1-\alpha/2,\,n-1} \frac{s}{\sqrt n}
+$$
+
+Code: `packages/statistics/src/velocity-statistics.ts`, `velocityStatistics` (`meanHalfWidthFactor`).
+
+Its half-width over $s$, $t_{1-\alpha/2,\,n-1}/\sqrt n$, falls with $n$. `meanShotsNeeded` returns the smallest $n \ge 2$ with this at most the wanted value, by the same search. A margin $e$ in m/s for a string with standard deviation $s$ is the value $e/s$. At the 95 % level, 7, 18 and 64 shots give a margin of 1, 0.5 and 0.25 times $s$.
+
+Code: `packages/statistics/src/velocity-statistics.ts`, `meanShotsNeeded`.
+
 The session summary shows the 95 % interval and $n$ with each statistic. It compares two strings by their intervals: where they overlap, it states that the difference is smaller than the uncertainty. Two strings are ranked by the smaller SD only when the intervals are apart and each has at least 10 shots; with fewer shots, or without an interval, it states that there are too few shots to compare. At $n = 10$ and 95 % the interval runs from 0.69 to 1.83 times $s$, so two strings of 10 shots separate only when their standard deviations differ by a factor of about 2.7.
 
 Code: `apps/web/src/lib/string-comparison.ts`, `compareSd`. `apps/web/src/components/string-comparison.tsx`, `StringComparison`.
+
+### Outlier advice
+
+Grubbs' test checks the shot farthest from the mean, $G = \max_i \lvert v_i - \bar v \rvert / s$, two-sided at $\alpha = 0.05$, from 3 shots. With $t$ the upper $\alpha/(2n)$ quantile of Student t with $n - 2$ degrees of freedom, the shot may be an outlier when
+
+$$
+G > \frac{n-1}{\sqrt n} \sqrt{\frac{t^2}{n - 2 + t^2}}
+$$
+
+Code: `packages/statistics/src/velocity-outliers.ts`, `grubbsTest`.
+
+The critical value is 1.154, 1.715, 2.290 and 2.708 for 3, 5, 10 and 20 shots. A string of one velocity gets no advice. With 3 shots the largest possible $G$ is $2/\sqrt 3 = 1.1547$, just above the critical value, so two equal readings and a third flag the third.
+
+For each shot, `standardDeviationInfluence` gives the standard deviation $s_{(i)}$ of the other $n - 1$ shots, from 3 shots, lowest first. Since $(n-2)s_{(i)}^2 = (n-1)s^2 - \frac{n}{n-1}(v_i - \bar v)^2$, the first shot is the one farthest from the mean, the one Grubbs' test checks.
+
+Code: `packages/statistics/src/velocity-outliers.ts`, `standardDeviationInfluence`.
+
+Both are advice: no shot is excluded.
+
+### Energy and power factors
+
+For a bullet of mass $m$ at velocity $v$:
+
+$$
+E = \tfrac12 m v^2, \qquad \mathrm{PF}_\mathrm{IPSC} = \frac{m_\mathrm{gr}\, v_\mathrm{ft/s}}{1000}, \qquad \mathrm{MIP} = 0.1\, m_\mathrm{g}\, v_\mathrm{m/s}
+$$
+
+Code: `packages/statistics/src/bullet-energy.ts`, `kineticEnergy`, `ipscPowerFactor`, `minimumImpulse`.
+
+$m_\mathrm{gr}$ is the mass in grains (1 gr = 64.79891 mg), $v_\mathrm{ft/s}$ the velocity in ft/s (1 ft = 0.3048 m), $m_\mathrm{g}$ the mass in g. The workbench shows both power factors for the simulated muzzle velocity.
 
 ### Bisection
 
@@ -298,6 +340,8 @@ The intervals use $\nu = \sum_j (n_j - 1)$ per axis and $2\sum_j (n_j - 1)$ for 
 | $\nu$                         | Degrees of freedom                                                               | 1           | 1              |
 | $v_i$, $\bar v$, $s$          | Velocity of shot $i$ of a string, mean, standard deviation                       | m/s         | m/s            |
 | $l_n$, $u_n$, $w$             | Limits of the interval of $\sigma$ over $s$ for $n$ shots, relative half-width   | 1           | 1              |
+| $G$, $s_{(i)}$                | Grubbs' statistic, standard deviation without shot $i$                           | 1, m/s      | 1, m/s         |
+| $E$, $m$                      | Kinetic energy, bullet mass                                                      | J, g        | J, kg          |
 | $\chi^2_{q,\nu}$              | Quantile of the chi-square distribution at probability $q$                       | 1           | 1              |
 | $P$, $Q$                      | Regularized lower and upper incomplete gamma functions                           | 1           | 1              |
 | $t$, $\theta$                 | Student's t quantile and its angle $\arctan(t/\sqrt{\nu})$                       | 1, no kind  | 1, rad         |
@@ -316,7 +360,7 @@ The intervals use $\nu = \sum_j (n_j - 1)$ per axis and $2\sum_j (n_j - 1)$ for 
 
 ## Limits
 
-- Minimum shot counts: the center and the aim offset need 1 shot, every dispersion value and the dispersion ellipse 2, the prediction ellipse 3, the velocity correlation 3 shots with a velocity, not all of one velocity or one height.
+- Minimum shot counts: the center and the aim offset need 1 shot, every dispersion value, the dispersion ellipse and the interval of the mean velocity 2, the prediction ellipse, Grubbs' test and the standard deviation without each shot 3, the velocity correlation 3 shots with a velocity, not all of one velocity or one height.
 - The interval of a velocity standard deviation holds its level only for normal velocities. In simulated strings of 10 to 30 shots from skewed, heavy-tailed or stray-shot populations, an interval stated at 95 % covered the true value 76 to 90 % of the time, and it is too narrow, not too wide. A percentile bootstrap covered less at these shot counts and is not used. ([research log](../research/velocity-sd-interval.md)) The extreme spread of a string carries no interval.
 - Mean radius, extreme spread, width, height, the pair distances and the elliptical CEP carry no interval. Their small-sample distributions exist only as tables.
 - The circular CEP overstates the CEP of an elongated group, by 6.9 % at an axis ratio of 2, 14.2 % at 3 and at most 23.5 % ([research log](../research/group-cep-circular-vs-elliptical.md)). The elliptical CEP holds for any axis ratio and equals the circular one for equal, uncorrelated axes.
@@ -329,7 +373,7 @@ The intervals use $\nu = \sum_j (n_j - 1)$ per axis and $2\sum_j (n_j - 1)$ for 
 - [Grubbs 1991](../bibliography.md#grubbs-1991): center of impact p. 3, sample variances pp. 4 to 6, eqs. (1) and (6), CEP p. 9, range of the coordinates p. 10, eq. (7), radial standard deviation pp. 15 to 17, eq. (9), mean radius pp. 18 and 19, extreme spread p. 19, mean extreme spread of several groups (note after the preface).
 - [Carlson 2021](../bibliography.md#carlson-2021): CEP of a circular normal spread, sections 1.4.2.1 and 1.4.2.2, pp. 4 to 7, and the CEP of a bivariate normal as a disc integral found by iteration, section 1.4.2.3, p. 7.
 - [Hoover 1984](../bibliography.md#hoover-1984): coverage of the covariance ellipse, section 2.5, p. 7.
-- [NIST/SEMATECH](../bibliography.md#nist-sematech): 1.3.5.6 (measures of scale), 1.3.5.8 (chi-square interval for the variance), 1.3.6.6.5 (F distribution), 1.3.6.6.6 (chi-square distribution), 4.4.3.1 (least-squares slope), 6.5.4.1 and 6.5.4.2 (mean vector, covariance, correlation), 6.5.4.3.3 and 6.5.4.3.4 (limit for a further observation, the prediction ellipse), 6.5.5.1 (principal components).
+- [NIST/SEMATECH](../bibliography.md#nist-sematech): 1.3.5.6 (measures of scale), 1.3.5.2 (confidence limits for the mean), 1.3.5.8 (chi-square interval for the variance), 1.3.5.17.1 (Grubbs' test), 1.3.6.6.5 (F distribution), 1.3.6.6.6 (chi-square distribution), 4.4.3.1 (least-squares slope), 6.5.4.1 and 6.5.4.2 (mean vector, covariance, correlation), 6.5.4.3.3 and 6.5.4.3.4 (limit for a further observation, the prediction ellipse), 6.5.5.1 (principal components).
 - [DLMF](../bibliography.md#dlmf): 8.2.4 and 8.2.6 (incomplete gamma functions), 8.7.1 (series), 8.9.2 (continued fraction), 8.17.1 and 8.17.2 (incomplete beta function), 8.17.4 (symmetry), 8.17.22 and 8.17.23 (continued fraction, and where it converges fast).
 - [Lentz 1976](../bibliography.md#lentz-1976): the Lentz method for evaluating a continued fraction, which the code uses in its modified form with a floor on the terms.
 - [Abramowitz 1964](../bibliography.md#abramowitz-1964): 26.7.3 and 26.7.4 (Student's t distribution for whole degrees of freedom), page numbers unverified.

@@ -1,5 +1,5 @@
 import { degreesOfFreedom, near, positive, probability, velocities } from '@rangefoundry/test-kit'
-import { assert, double, integer, property } from 'fast-check'
+import { assert, double, integer, pre, property } from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { bisect } from '../src/bisect.ts'
 import { chiSquareCdf, chiSquareQuantile, chiSquareSurvival } from '../src/chi-square.ts'
@@ -7,6 +7,7 @@ import { nth } from '../src/errors.ts'
 import { huberCost } from '../src/huber.ts'
 import { normalsFrom, seededUniforms } from '../src/random.ts'
 import { studentTwoSidedQuantile } from '../src/student-t.ts'
+import { grubbsTest, standardDeviationInfluence } from '../src/velocity-outliers.ts'
 import { velocityStatistics } from '../src/velocity-statistics.ts'
 
 describe('distribution properties', () => {
@@ -56,6 +57,39 @@ describe('velocity statistics properties', () => {
         expect(moved.standardDeviation).toEqual(
           near(defined(s.standardDeviation), { relative: 1e-6, absolute: 1e-6 }),
         )
+      }),
+    )
+  })
+})
+
+const width = (i: { lower: number; upper: number }) => i.upper - i.lower
+
+const sdWithout = (v: readonly number[], i: number) =>
+  defined(velocityStatistics(v.filter((__, j) => j !== i))?.standardDeviation)
+
+describe('velocity advice properties', () => {
+  it('narrows the interval of the mean when a shot at the mean is added', () => {
+    assert(
+      property(velocities(2, 30), (v) => {
+        const s = defined(velocityStatistics(v))
+        pre(defined(s.standardDeviation) > 1e-9)
+        const after = defined(defined(velocityStatistics([...v, s.mean])).meanInterval)
+        expect(width(after)).toBeLessThan(width(defined(s.meanInterval)))
+      }),
+    )
+  })
+
+  it('lowers the standard deviation most by removing the top-ranked shot, the one Grubbs tests', () => {
+    assert(
+      property(velocities(3, 30), (v) => {
+        const s = defined(velocityStatistics(v))
+        pre(defined(s.standardDeviation) > 1e-9)
+        const top = defined(standardDeviationInfluence(v)[0])
+        const lowest = Math.min(...v.map((_, i) => sdWithout(v, i)))
+        expect(top.standardDeviationWithout).toEqual(near(lowest, { relative: 1e-12 }))
+        const distance = (i: number) => Math.abs(defined(v[i]) - s.mean)
+        const tested = defined(grubbsTest(v)).index
+        expect(distance(top.index)).toEqual(near(distance(tested), { relative: 1e-9 }))
       }),
     )
   })

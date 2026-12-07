@@ -27,7 +27,6 @@ const other: [file: string, text: string][] = [
   ['apps/web/src/components/target-export.tsx', 'box.w / 1000'],
   ['apps/web/src/components/target-export.tsx', 'width: 1000'],
   ['apps/web/src/lib/bullet-compare.ts', 'em * 1100'],
-  ['apps/web/src/lib/power-factor.ts', '(velocity / metersPerFoot)'],
   ['apps/web/src/lib/burn-rate.ts', 'perPa * 1e6'],
   ['apps/web/src/lib/record-fields.ts', '/ 1e6'],
 ]

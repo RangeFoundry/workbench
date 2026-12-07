@@ -1,4 +1,5 @@
 import { cylinderGapLeakage } from '@rangefoundry/ballistics'
+import { kineticEnergy } from '@rangefoundry/statistics'
 import type { Translator } from '../i18n/translate.ts'
 import type { InteriorResponse } from './api-types.ts'
 import { firstIndexBeyondTravel } from './interior-chart.ts'
@@ -110,7 +111,7 @@ export function valuesAtTravel(run: Run, travel: number, mass: number): BarrelVa
   const velocity = mix('velocity')
   return {
     velocity,
-    energy: 0.5 * mass * velocity ** 2,
+    energy: kineticEnergy(mass, velocity),
     breechPressure: mix('breechPressure'),
     burntFraction: mix('burntFraction'),
     barrelTime: mix('time') - run.shotStartTime,

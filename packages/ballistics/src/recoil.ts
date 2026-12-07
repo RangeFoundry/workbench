@@ -1,3 +1,4 @@
+import { kineticEnergy } from '@rangefoundry/statistics'
 import { need } from './issue.ts'
 
 /** Gas velocity at the muzzle over the projectile's muzzle velocity, by firearm type (SAAMI, Gun Recoil - Technical, Free Recoil Energy, Rev. 7/9/2018, https://saami.org/wp-content/uploads/2025/03/Gun-Recoil-Formulae-2018-07-9.pdf, after the British Text Book of Small Arms, 1929; `apps/docs/docs/models/free-recoil.md`). */
@@ -49,5 +50,5 @@ export function freeRecoil(input: FreeRecoilInput): FreeRecoil {
   })
   const momentum = projectileMass * muzzleVelocity + chargeMass * gasFactor * muzzleVelocity
   const velocity = momentum / firearmMass
-  return { momentum, velocity, energy: 0.5 * firearmMass * velocity ** 2 }
+  return { momentum, velocity, energy: kineticEnergy(firearmMass, velocity) }
 }
