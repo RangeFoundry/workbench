@@ -260,6 +260,16 @@
                     "coverage": {
                       "type": "number",
                       "description": "Share of the used rows whose printed velocity is inside the interval."
+                    },
+                    "pit": {
+                      "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                      "minItems": 10,
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "description": "A fraction: 0.034 is 3.4 %."
+                      }
                     }
                   },
                   "required": ["coverage"],
@@ -269,7 +279,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Coverage of the 90 % interval; null without rows or without an interval."
+              "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
             },
             "elasticity": {
               "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -426,6 +436,16 @@
                       "coverage": {
                         "type": "number",
                         "description": "Share of the used rows whose printed velocity is inside the interval."
+                      },
+                      "pit": {
+                        "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                        "minItems": 10,
+                        "maxItems": 10,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "description": "A fraction: 0.034 is 3.4 %."
+                        }
                       }
                     },
                     "required": ["coverage"],
@@ -435,7 +455,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
               },
               "elasticity": {
                 "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -594,6 +614,16 @@
                       "coverage": {
                         "type": "number",
                         "description": "Share of the used rows whose printed velocity is inside the interval."
+                      },
+                      "pit": {
+                        "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                        "minItems": 10,
+                        "maxItems": 10,
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "description": "A fraction: 0.034 is 3.4 %."
+                        }
                       }
                     },
                     "required": ["coverage"],
@@ -603,7 +633,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
               },
               "elasticity": {
                 "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -770,6 +800,16 @@
                           "coverage": {
                             "type": "number",
                             "description": "Share of the used rows whose printed velocity is inside the interval."
+                          },
+                          "pit": {
+                            "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                            "minItems": 10,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "description": "A fraction: 0.034 is 3.4 %."
+                            }
                           }
                         },
                         "required": ["coverage"],
@@ -779,7 +819,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                    "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -937,6 +977,16 @@
                     "coverage": {
                       "type": "number",
                       "description": "Share of the used rows whose printed velocity is inside the interval."
+                    },
+                    "pit": {
+                      "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                      "minItems": 10,
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "description": "A fraction: 0.034 is 3.4 %."
+                      }
                     }
                   },
                   "required": ["coverage"],
@@ -946,7 +996,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Coverage of the 90 % interval; null without rows or without an interval."
+              "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
             },
             "elasticity": {
               "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -1099,6 +1149,16 @@
                     "coverage": {
                       "type": "number",
                       "description": "Share of the used rows whose printed velocity is inside the interval."
+                    },
+                    "pit": {
+                      "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                      "minItems": 10,
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "description": "A fraction: 0.034 is 3.4 %."
+                      }
                     }
                   },
                   "required": ["coverage"],
@@ -1108,7 +1168,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Coverage of the 90 % interval; null without rows or without an interval."
+              "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
             },
             "elasticity": {
               "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -1739,6 +1799,16 @@
                               "coverage": {
                                 "type": "number",
                                 "description": "Share of the used rows whose printed velocity is inside the interval."
+                              },
+                              "pit": {
+                                "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                                "minItems": 10,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "description": "A fraction: 0.034 is 3.4 %."
+                                }
                               }
                             },
                             "required": ["coverage"],
@@ -1748,7 +1818,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                        "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                       },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -1909,6 +1979,302 @@
             }
           },
           "required": ["unit", "count", "salt", "cartridges", "each", "aggregate"],
+          "additionalProperties": false
+        },
+        "leaveOneSourceOut": {
+          "description": "On `--split validation` only (without `--folds` or `--fit`): leave-one-source-out over distinct stated `table` labels; null when no validation source has training rows from another stated source. The test split is never read.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "sources": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Distinct stated validation sources held out, one at a time."
+                },
+                "omitted": {
+                  "description": "Present when at least one stated validation source could not be scored (no training rows from another stated source, or the fit refused the reduced training subset); marks the pooled result incomplete without naming any source.",
+                  "type": "object",
+                  "properties": {
+                    "sources": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Distinct stated validation sources that could not be scored."
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Validation rows in those omitted sources."
+                    }
+                  },
+                  "required": ["sources", "rows"],
+                  "additionalProperties": false
+                },
+                "interval": {
+                  "type": "object",
+                  "properties": {
+                    "basis": {
+                      "type": "string",
+                      "enum": ["training", "training+validation"],
+                      "description": "The split whose used rows set the half width: `training`, or with `--folds` the training and validation rows the fit read."
+                    },
+                    "byBarrel": {
+                      "description": "The half width of the 90 % interval per barrel class, as `byBarrel` of the metrics. A class without a used row in `basis` is left out, and its rows have no interval. Absent at the top of a `--folds` result, where each row takes the half width of its class in its fold, and in a result written before it.",
+                      "$ref": "#/$defs/halfWidthByBarrel"
+                    },
+                    "halfWidth": {
+                      "description": "Only in a result written before `byBarrel`: one half width for every row, the 90th percentile of |model - printed| / printed of the velocity on the training split.",
+                      "type": ["number", "null"]
+                    },
+                    "trainingRows": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Used rows of `basis` the half width comes from; at the top of a `--folds` result the sum over the folds, in which each row counts once for every fold whose half width it sets."
+                    }
+                  },
+                  "required": ["basis", "trainingRows"],
+                  "additionalProperties": false,
+                  "description": "Interval basis of the source folds; `trainingRows` is the sum of training rows from other stated sources over the folds."
+                },
+                "overall": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "object",
+                      "properties": {
+                        "inSplit": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Rows of the split in this group."
+                        },
+                        "used": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Rows the model gave a result for."
+                        },
+                        "notUsed": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "enum": [
+                              "unknownCartridge",
+                              "unknownBullet",
+                              "unknownPowder",
+                              "noPowderModel",
+                              "noCaseCapacity",
+                              "noBulletLength",
+                              "noBulletShape",
+                              "noBarrelLength",
+                              "missingCartridgeValue",
+                              "modelRefused",
+                              "noBulletDrag",
+                              "distanceNotReached",
+                              "measuredSpeedTooLow",
+                              "muzzleVelocityNotConverged",
+                              "estimatedCapacity"
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "description": "Rows not used, by reason; a reason without rows is left out."
+                        }
+                      },
+                      "required": ["inSplit", "used", "notUsed"],
+                      "additionalProperties": false
+                    },
+                    "velocity": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "median": {
+                              "type": "number",
+                              "description": "Median of the absolute relative error, as a fraction."
+                            },
+                            "p90": {
+                              "type": "number",
+                              "description": "90th percentile of the absolute relative error, as a fraction."
+                            }
+                          },
+                          "required": ["median", "p90"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Absolute relative error of the muzzle velocity over the used rows; null without one."
+                    },
+                    "pressure": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "median": {
+                              "type": "number",
+                              "description": "Median of the absolute relative error, as a fraction."
+                            },
+                            "p90": {
+                              "type": "number",
+                              "description": "90th percentile of the absolute relative error, as a fraction."
+                            },
+                            "rows": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "Used rows that print a peak pressure."
+                            }
+                          },
+                          "required": ["median", "p90", "rows"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Absolute relative error of the peak pressure over the used rows that print one in bar, every basis together."
+                    },
+                    "byBarrel": {
+                      "description": "The velocity and pressure errors per barrel class: `handgun`, a barrel under 300 mm, else `rifle`. A class without a used row is left out; a result written before it has none.",
+                      "$ref": "#/$defs/errorsByBarrel"
+                    },
+                    "pressureByBasis": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "median": {
+                            "type": "number",
+                            "description": "Median of the absolute relative error, as a fraction."
+                          },
+                          "p90": {
+                            "type": "number",
+                            "description": "90th percentile of the absolute relative error, as a fraction."
+                          },
+                          "rows": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["median", "p90", "rows"],
+                        "additionalProperties": false
+                      },
+                      "description": "The pressure error per basis, the measuring method a row prints (`transducer`, `case-contact`, `piezo`, ..., `unstated` without one); a basis is never compared with another. A basis without a used row in bar is left out."
+                    },
+                    "interval": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "coverage": {
+                              "type": "number",
+                              "description": "Share of the used rows whose printed velocity is inside the interval."
+                            },
+                            "pit": {
+                              "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                              "minItems": 10,
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "description": "A fraction: 0.034 is 3.4 %."
+                              }
+                            }
+                          },
+                          "required": ["coverage"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
+                    },
+                    "elasticity": {
+                      "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                      "$ref": "#/$defs/chargeElasticity"
+                    }
+                  },
+                  "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
+                  "additionalProperties": false,
+                  "description": "Validation rows of every held-out source pooled, each scored against training rows of other stated sources only; no source name is printed."
+                }
+              },
+              "required": ["sources", "interval", "overall"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extrapolation": {
+          "description": "On `--split validation` only (without `--folds` or `--fit`): blocked extrapolation splits holding out the bottom and top 10 % of charge ratio, barrel length and bore diameter from training and scoring the validation rows in each tail; the test split is never read.",
+          "type": "object",
+          "properties": {
+            "chargeRatio": {
+              "type": "object",
+              "properties": {
+                "bottom": {
+                  "description": "Held-out validation rows in this 10 % tail scored against training rows outside it; null when the axis has no spread, training has no usable row, validation has no row in the tail or a fit refuses the subset.",
+                  "$ref": "#/$defs/extrapolationTail"
+                },
+                "top": {
+                  "description": "Held-out validation rows in this 10 % tail scored against training rows outside it; null when the axis has no spread, training has no usable row, validation has no row in the tail or a fit refuses the subset.",
+                  "$ref": "#/$defs/extrapolationTail"
+                }
+              },
+              "required": ["bottom", "top"],
+              "additionalProperties": false,
+              "description": "Blocked 10 % tails of charge-to-bullet mass ratio (m_c / m_p, dimensionless)."
+            },
+            "barrelLength": {
+              "type": "object",
+              "properties": {
+                "bottom": {
+                  "description": "Held-out validation rows in this 10 % tail scored against training rows outside it; null when the axis has no spread, training has no usable row, validation has no row in the tail or a fit refuses the subset.",
+                  "$ref": "#/$defs/extrapolationTail"
+                },
+                "top": {
+                  "description": "Held-out validation rows in this 10 % tail scored against training rows outside it; null when the axis has no spread, training has no usable row, validation has no row in the tail or a fit refuses the subset.",
+                  "$ref": "#/$defs/extrapolationTail"
+                }
+              },
+              "required": ["bottom", "top"],
+              "additionalProperties": false,
+              "description": "Blocked 10 % tails of barrel length (mm)."
+            },
+            "boreDiameter": {
+              "type": "object",
+              "properties": {
+                "bottom": {
+                  "description": "Held-out validation rows in this 10 % tail scored against training rows outside it; null when the axis has no spread, training has no usable row, validation has no row in the tail or a fit refuses the subset.",
+                  "$ref": "#/$defs/extrapolationTail"
+                },
+                "top": {
+                  "description": "Held-out validation rows in this 10 % tail scored against training rows outside it; null when the axis has no spread, training has no usable row, validation has no row in the tail or a fit refuses the subset.",
+                  "$ref": "#/$defs/extrapolationTail"
+                }
+              },
+              "required": ["bottom", "top"],
+              "additionalProperties": false,
+              "description": "Blocked 10 % tails of bore diameter (chamber land diameter F, mm)."
+            }
+          },
+          "required": ["chargeRatio", "barrelLength", "boreDiameter"],
           "additionalProperties": false
         },
         "rows": {
@@ -2228,6 +2594,16 @@
                         "coverage": {
                           "type": "number",
                           "description": "Share of the used rows whose printed velocity is inside the interval."
+                        },
+                        "pit": {
+                          "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          }
                         }
                       },
                       "required": ["coverage"],
@@ -2237,7 +2613,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -2394,6 +2770,16 @@
                           "coverage": {
                             "type": "number",
                             "description": "Share of the used rows whose printed velocity is inside the interval."
+                          },
+                          "pit": {
+                            "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                            "minItems": 10,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "description": "A fraction: 0.034 is 3.4 %."
+                            }
                           }
                         },
                         "required": ["coverage"],
@@ -2403,7 +2789,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                    "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -2562,6 +2948,16 @@
                           "coverage": {
                             "type": "number",
                             "description": "Share of the used rows whose printed velocity is inside the interval."
+                          },
+                          "pit": {
+                            "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                            "minItems": 10,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "description": "A fraction: 0.034 is 3.4 %."
+                            }
                           }
                         },
                         "required": ["coverage"],
@@ -2571,7 +2967,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                    "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -2738,6 +3134,16 @@
                               "coverage": {
                                 "type": "number",
                                 "description": "Share of the used rows whose printed velocity is inside the interval."
+                              },
+                              "pit": {
+                                "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                                "minItems": 10,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "description": "A fraction: 0.034 is 3.4 %."
+                                }
                               }
                             },
                             "required": ["coverage"],
@@ -2747,7 +3153,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                        "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                       },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -2905,6 +3311,16 @@
                         "coverage": {
                           "type": "number",
                           "description": "Share of the used rows whose printed velocity is inside the interval."
+                        },
+                        "pit": {
+                          "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          }
                         }
                       },
                       "required": ["coverage"],
@@ -2914,7 +3330,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -3067,6 +3483,16 @@
                         "coverage": {
                           "type": "number",
                           "description": "Share of the used rows whose printed velocity is inside the interval."
+                        },
+                        "pit": {
+                          "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          }
                         }
                       },
                       "required": ["coverage"],
@@ -3076,7 +3502,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -3490,6 +3916,16 @@
                         "coverage": {
                           "type": "number",
                           "description": "Share of the used rows whose printed velocity is inside the interval."
+                        },
+                        "pit": {
+                          "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          }
                         }
                       },
                       "required": ["coverage"],
@@ -3499,7 +3935,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -3656,6 +4092,16 @@
                           "coverage": {
                             "type": "number",
                             "description": "Share of the used rows whose printed velocity is inside the interval."
+                          },
+                          "pit": {
+                            "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                            "minItems": 10,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "description": "A fraction: 0.034 is 3.4 %."
+                            }
                           }
                         },
                         "required": ["coverage"],
@@ -3665,7 +4111,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                    "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -3824,6 +4270,16 @@
                           "coverage": {
                             "type": "number",
                             "description": "Share of the used rows whose printed velocity is inside the interval."
+                          },
+                          "pit": {
+                            "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                            "minItems": 10,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "type": "number",
+                              "description": "A fraction: 0.034 is 3.4 %."
+                            }
                           }
                         },
                         "required": ["coverage"],
@@ -3833,7 +4289,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                    "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -4000,6 +4456,16 @@
                               "coverage": {
                                 "type": "number",
                                 "description": "Share of the used rows whose printed velocity is inside the interval."
+                              },
+                              "pit": {
+                                "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                                "minItems": 10,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "description": "A fraction: 0.034 is 3.4 %."
+                                }
                               }
                             },
                             "required": ["coverage"],
@@ -4009,7 +4475,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                        "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                       },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -4167,6 +4633,16 @@
                         "coverage": {
                           "type": "number",
                           "description": "Share of the used rows whose printed velocity is inside the interval."
+                        },
+                        "pit": {
+                          "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          }
                         }
                       },
                       "required": ["coverage"],
@@ -4176,7 +4652,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -4329,6 +4805,16 @@
                         "coverage": {
                           "type": "number",
                           "description": "Share of the used rows whose printed velocity is inside the interval."
+                        },
+                        "pit": {
+                          "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          }
                         }
                       },
                       "required": ["coverage"],
@@ -4338,7 +4824,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -5767,6 +6253,16 @@
                               "coverage": {
                                 "type": "number",
                                 "description": "Share of the used rows whose printed velocity is inside the interval."
+                              },
+                              "pit": {
+                                "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                                "minItems": 10,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "number",
+                                  "description": "A fraction: 0.034 is 3.4 %."
+                                }
                               }
                             },
                             "required": ["coverage"],
@@ -5776,7 +6272,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                        "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
                       },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -6258,6 +6754,424 @@
         "additionalProperties": false
       },
       "required": ["handgun", "rifle"]
+    },
+    "extrapolationTail": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "threshold": {
+              "type": "number",
+              "description": "Axis cutoff over used training and validation rows: 10th percentile for `bottom`, 90th percentile for `top`."
+            },
+            "strict": {
+              "description": "Present when a tie at the axis bound makes the tail strict (`<` or `>`) instead of inclusive (`<=` or `>=`).",
+              "type": "boolean",
+              "const": true
+            },
+            "interval": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "type": "string",
+                  "enum": ["training", "training+validation"],
+                  "description": "The split whose used rows set the half width: `training`, or with `--folds` the training and validation rows the fit read."
+                },
+                "byBarrel": {
+                  "description": "The half width of the 90 % interval per barrel class, as `byBarrel` of the metrics. A class without a used row in `basis` is left out, and its rows have no interval. Absent at the top of a `--folds` result, where each row takes the half width of its class in its fold, and in a result written before it.",
+                  "$ref": "#/$defs/halfWidthByBarrel"
+                },
+                "halfWidth": {
+                  "description": "Only in a result written before `byBarrel`: one half width for every row, the 90th percentile of |model - printed| / printed of the velocity on the training split.",
+                  "type": ["number", "null"]
+                },
+                "trainingRows": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Used rows of `basis` the half width comes from; at the top of a `--folds` result the sum over the folds, in which each row counts once for every fold whose half width it sets."
+                }
+              },
+              "required": ["basis", "trainingRows"],
+              "additionalProperties": false,
+              "description": "Interval calibrated on the training rows outside this tail."
+            },
+            "overall": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "object",
+                  "properties": {
+                    "inSplit": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Rows of the split in this group."
+                    },
+                    "used": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Rows the model gave a result for."
+                    },
+                    "notUsed": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "unknownCartridge",
+                          "unknownBullet",
+                          "unknownPowder",
+                          "noPowderModel",
+                          "noCaseCapacity",
+                          "noBulletLength",
+                          "noBulletShape",
+                          "noBarrelLength",
+                          "missingCartridgeValue",
+                          "modelRefused",
+                          "noBulletDrag",
+                          "distanceNotReached",
+                          "measuredSpeedTooLow",
+                          "muzzleVelocityNotConverged",
+                          "estimatedCapacity"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "description": "Rows not used, by reason; a reason without rows is left out."
+                    }
+                  },
+                  "required": ["inSplit", "used", "notUsed"],
+                  "additionalProperties": false
+                },
+                "velocity": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "median": {
+                          "type": "number",
+                          "description": "Median of the absolute relative error, as a fraction."
+                        },
+                        "p90": {
+                          "type": "number",
+                          "description": "90th percentile of the absolute relative error, as a fraction."
+                        }
+                      },
+                      "required": ["median", "p90"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute relative error of the muzzle velocity over the used rows; null without one."
+                },
+                "pressure": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "median": {
+                          "type": "number",
+                          "description": "Median of the absolute relative error, as a fraction."
+                        },
+                        "p90": {
+                          "type": "number",
+                          "description": "90th percentile of the absolute relative error, as a fraction."
+                        },
+                        "rows": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Used rows that print a peak pressure."
+                        }
+                      },
+                      "required": ["median", "p90", "rows"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Absolute relative error of the peak pressure over the used rows that print one in bar, every basis together."
+                },
+                "byBarrel": {
+                  "description": "The velocity and pressure errors per barrel class: `handgun`, a barrel under 300 mm, else `rifle`. A class without a used row is left out; a result written before it has none.",
+                  "$ref": "#/$defs/errorsByBarrel"
+                },
+                "pressureByBasis": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "median": {
+                        "type": "number",
+                        "description": "Median of the absolute relative error, as a fraction."
+                      },
+                      "p90": {
+                        "type": "number",
+                        "description": "90th percentile of the absolute relative error, as a fraction."
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": ["median", "p90", "rows"],
+                    "additionalProperties": false
+                  },
+                  "description": "The pressure error per basis, the measuring method a row prints (`transducer`, `case-contact`, `piezo`, ..., `unstated` without one); a basis is never compared with another. A basis without a used row in bar is left out."
+                },
+                "interval": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "coverage": {
+                          "type": "number",
+                          "description": "Share of the used rows whose printed velocity is inside the interval."
+                        },
+                        "pit": {
+                          "description": "Probability integral transform histogram across ten decile bins [0, 0.1) to [0.9, 1.0]: share of used rows in each bin under the normal distribution whose central 90 % interval is the stated band (1 +/- h); each bin is near 0.1 when calibrated. A result written before it has none.",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          }
+                        }
+                      },
+                      "required": ["coverage"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Coverage and PIT check of the 90 % interval; null without rows or without an interval."
+                },
+                "elasticity": {
+                  "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
+                  "$ref": "#/$defs/chargeElasticity"
+                }
+              },
+              "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval"],
+              "additionalProperties": false,
+              "description": "Held-out validation rows in this tail."
+            },
+            "fit": {
+              "description": "With `--params fit-on-training`: fit on the training rows outside this tail.",
+              "type": "object",
+              "properties": {
+                "velocitySigma": {
+                  "type": "number",
+                  "description": "Velocity sigma of the fit, a fraction of the velocity."
+                },
+                "powders": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Powders fitted."
+                },
+                "notFitted": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "enum": [
+                      "unresolved",
+                      "invalid",
+                      "not-converged",
+                      "ill-conditioned",
+                      "underdetermined",
+                      "noUsableRow"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "description": "Powders not fitted, by reason; a reason without powders is left out."
+                },
+                "exponent": {
+                  "description": "With `--exponent family`: the pressure exponents of the fit.",
+                  "type": "object",
+                  "properties": {
+                    "pooled": {
+                      "type": "number",
+                      "description": "The exponent of least mean chi square over all powders that entered."
+                    },
+                    "families": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "number"
+                      },
+                      "description": "By powder family, the exponent it chose."
+                    }
+                  },
+                  "required": ["pooled", "families"],
+                  "additionalProperties": false
+                },
+                "pressure": {
+                  "description": "With `--pressure-sigma`: the burn coefficients come from a second fit, in which the printed pressures of the training rows join the velocities, each over the factor of its key of `--pressure-factor`.",
+                  "type": "object",
+                  "properties": {
+                    "sigma": {
+                      "type": "number",
+                      "description": "Pressure sigma of each row, a fraction of its printed pressure over the factor of its key."
+                    },
+                    "by": {
+                      "default": "basis",
+                      "description": "The key of `--pressure-factor` a factor is computed per and applied by: `basis`, the pressure basis (`unstated` without one); `table`, the table label (`unstated` without one); `cartridge`; `table-cartridge`, `<table>/<cartridge>`. A result without it reads as `basis`.",
+                      "type": "string",
+                      "enum": ["basis", "table", "cartridge", "table-cartridge"]
+                    },
+                    "factors": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "factor": {
+                            "type": "number",
+                            "description": "The model peak pressure times this is what the rows of the key read: the exponential of the median log of printed over model peak pressure of its rows under the fit to velocities only."
+                          },
+                          "rows": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "Pressure rows of the key of the powders fitted to velocities."
+                          }
+                        },
+                        "required": ["factor", "rows"],
+                        "additionalProperties": false
+                      },
+                      "description": "By key of the training rows; a key without a row of a powder fitted to velocities is left out, and its training pressures are not read."
+                    }
+                  },
+                  "required": ["sigma", "by", "factors"],
+                  "additionalProperties": false
+                },
+                "energy": {
+                  "description": "With `--energy prior`.",
+                  "type": "object",
+                  "properties": {
+                    "factor": {
+                      "type": "number",
+                      "description": "The energy-level factor the prior impetus values were scaled by."
+                    }
+                  },
+                  "required": ["factor"],
+                  "additionalProperties": false
+                },
+                "energyFamily": {
+                  "description": "With `--energy family`: each powder's energy is fitted with its burn coefficient, under a Gaussian prior on its log centered on its family's median impetus (or `pooled`) over its own gamma minus 1.",
+                  "type": "object",
+                  "properties": {
+                    "fullWeight": {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "cartridges": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["rows", "cartridges"],
+                      "additionalProperties": false,
+                      "description": "Rows the fit uses (with `--folds`, those of the other four folds) and their cartridges at which a powder's weight is 1: its weight is min(1, rows / `rows`, cartridges / `cartridges`) and its prior sigma the spread times the root of the weight. The reference powders are those of weight 1."
+                    },
+                    "familyMinimum": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Fewest reference powders a family needs for its own center."
+                    },
+                    "families": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "impetus": {
+                            "type": "number",
+                            "description": "Median record impetus, (gamma - 1) times the energy, J/kg."
+                          },
+                          "sigma": {
+                            "type": "number",
+                            "description": "Spread of ln impetus: 1.4826 times its median absolute deviation, at least 0.02; the prior sigma of a powder of full weight."
+                          },
+                          "powders": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "Reference powders it is taken over."
+                          }
+                        },
+                        "required": ["impetus", "sigma", "powders"],
+                        "additionalProperties": false
+                      },
+                      "description": "By powder family (propellant base and grain form), the center of its reference powders; a family with fewer than `familyMinimum` is left out and its powders take `pooled`."
+                    },
+                    "pooled": {
+                      "type": "object",
+                      "properties": {
+                        "impetus": {
+                          "type": "number",
+                          "description": "Median record impetus, (gamma - 1) times the energy, J/kg."
+                        },
+                        "sigma": {
+                          "type": "number",
+                          "description": "Spread of ln impetus: 1.4826 times its median absolute deviation, at least 0.02; the prior sigma of a powder of full weight."
+                        },
+                        "powders": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Reference powders it is taken over."
+                        }
+                      },
+                      "required": ["impetus", "sigma", "powders"],
+                      "additionalProperties": false,
+                      "description": "The center of all reference powders."
+                    }
+                  },
+                  "required": ["fullWeight", "familyMinimum", "families", "pooled"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["velocitySigma", "powders", "notFitted"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["threshold", "interval", "overall"],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "pairedByBarrel": {
       "type": "object",

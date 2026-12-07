@@ -12,7 +12,18 @@ powder fixture-powder-fp40    3/8      2.0      8.4     15.0     19.0     66.7
 powder fixture-powder-plain   0/1        -        -        -        -        -
 powder fixture-powder-sp20    2/2      3.5      3.9        -        -    100.0
 powder no-powder              0/1        -        -        -        -        -
+interval PIT (deciles %): 20.0 0.0 20.0 0.0 20.0 0.0 20.0 20.0 0.0 0.0
 not used: unknownCartridge 1, unknownBullet 1, unknownPowder 1, noPowderModel 1, noCaseCapacity 1, noBarrelLength 1, modelRefused 1
 pressure by basis, median / P90: unstated 15.0 / 19.0 % (2 rows)
 charge elasticity, median over groups: velocity no group; pressure no group
+held-out validation splits:
+split                                used  v med %  v P90 %  p med %  p P90 %  cover %
+leave-one-source-out (no data)          -        -        -        -        -        -
+charge ratio bottom 10 % (<= 0.140)   2/2      7.0      9.4        -        -     50.0
+charge ratio top 10 % (>= 0.231)      0/1        -        -        -        -        -
+barrel length bottom 10 % (no data)     -        -        -        -        -        -
+barrel length top 10 % (no data)        -        -        -        -        -        -
+bore diameter bottom 10 % (no data)     -        -        -        -        -        -
+bore diameter top 10 % (no data)        -        -        -        -        -        -
+  charge ratio bottom 10 % PIT (deciles %): 50.0 0.0 0.0 0.0 0.0 0.0 0.0 50.0 0.0 0.0
 --- stderr

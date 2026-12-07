@@ -26,6 +26,11 @@ The test split is run once per model version, at release, with the model version
 
 The salt dates from 2026-11-12. The rule before it had none, and its test split was read for eight model versions, so it is spent and every cartridge was assigned again ([research entry](../research/validation-split-salt.md)). A result of the earlier rule is not compared with one of this rule. The powder records, the friction constants and the start-pressure rule were fitted on the earlier rule's training rows, which hold cartridges of this rule's validation and test splits, and no command line option refits the friction constants or the start-pressure rule. So under this rule only a run with `--params fit-on-training` is held out, and only for the values its fit sets.
 
+On `--split validation` only (never on the training split or the sealed test split), `verify` also reports two held-out stress splits:
+
+- **Leave-one-source-out**: each distinct source table (`table` label) present in the validation split is held out in turn. Its validation rows are scored against training rows of other stated sources only (and refitted on those training rows under `--params fit-on-training`), then pooled across sources without printing any source name.
+- **Blocked extrapolation splits**: for each of three axes, the 10th and 90th percentiles are taken over the used training and validation rows (never the test split). The three axes are charge ratio ($m_c / m_p$, charge mass over bullet mass), barrel length (mm) and bore diameter (chamber land diameter $F$, mm). Each tail holds out the bottom 10 % or top 10 % from the training rows (both interval calibration and `--params fit-on-training` refitting) and scores the validation rows in that tail.
+
 ### Metrics
 
 All errors are absolute relative errors. For the muzzle velocity the error of a row is $|v_\text{model} - v_\text{printed}| / v_\text{printed}$, and the same for the peak pressure of rows that carry one.
@@ -33,6 +38,7 @@ All errors are absolute relative errors. For the muzzle velocity the error of a 
 - Median and 90th percentile (P90) of the error, over the rows the model gave a result for.
 - Rows the model did not run are counted by reason, next to the metrics. A model that refuses rows would otherwise look better.
 - Interval coverage: the share of rows whose printed value lies inside the 90 % interval the model states for it, the model velocity times $(1 \pm h)$. The half width $h$ is set per barrel class (handgun under 300 mm, rifle): the 90th percentile of $|v_\text{model} - v_\text{printed}| / v_\text{model}$, the distance the coverage tests, over the training rows of the class. Handgun and rifle rows differ in error and in their share of each split, so on the training rows one half width over both would be too wide for rifle rows and too narrow for handgun rows. The half width is the 90th percentile of the class's training rows, so about 90 % of them lie inside on many rows and fewer on few; on rows outside the training split the coverage can be lower. The half width comes from the training split and is not a prediction interval.
+- Probability integral transform (PIT): next to coverage, `verify` prints the share of used rows in each of ten decile bins $[0, 0.1)$ to $[0.9, 1.0]$ under the normal distribution whose central 90 % interval is $v_\text{model}(1 \pm h)$, with $\sigma = v_\text{model} h / z_{0.95}$ ($z_{0.95} \approx 1.645$). A calibrated interval sits near 10 % per bin; heavy outer bins indicate intervals that are too narrow, heavy inner bins intervals that are too wide, and skewed bins directional bias.
 - Charge elasticity: whether the model follows a charge ladder. A group is the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and source table with at least three distinct charges. Per group, the least-squares slope of $\ln v$ on $\ln m_\text{charge}$ is taken for the model values and for the printed values of the same rows, and the same for the peak pressure over the rows that print one and whose model peak is above 0. The elasticity reported is the median slope over the groups, of the model and of the printed values, with the number of groups. The ratio is the model median over the printed median (a ratio of the two medians, not a median of per-group ratios): 1 means the model's velocity or pressure rises with the charge as the printed rows do, below 1 that it rises less.
 - Each metric is reported for all rows of the split, per powder and per powder family.
 
@@ -75,7 +81,22 @@ Pressure, rows that carry a printed peak pressure in bar (piezo, transducer, C.I
 | All                                          | 4,060   | 15.0 %                | 38.1 %             |
 | Not in the fitted set (leave-one-powder-out) | no data | no data               | no data            |
 
-Not measured: the sealed test split of the salted rule (the earlier rule's test split gave the baseline of median 3.4 %, P90 9.0 % and is spent), by-session checks, a fit of each powder from rows.
+Not measured: the sealed test split of the salted rule (the earlier rule's test split gave the baseline of median 3.4 %, P90 9.0 % and is spent), by-session checks, a fit of each powder from rows, and the leave-one-source-out, blocked extrapolation and PIT decile baseline below on the real load rows.
+
+### Source, extrapolation and PIT baseline
+
+Baseline for the validation-only source and extrapolation splits and the PIT decile check, to be filled from a local `verify --rows <rows> --records <records> --params fit-on-training --split validation` run on the load rows outside the repository (the repository holds no measured rows):
+
+| Validation split          | Rows         | Velocity median | Velocity P90 | Coverage     | PIT deciles (%) |
+| ------------------------- | ------------ | --------------- | ------------ | ------------ | --------------- |
+| All (validation split)    | not measured | not measured    | not measured | not measured | not measured    |
+| Leave-one-source-out      | not measured | not measured    | not measured | not measured | not measured    |
+| Charge ratio bottom 10 %  | not measured | not measured    | not measured | not measured | not measured    |
+| Charge ratio top 10 %     | not measured | not measured    | not measured | not measured | not measured    |
+| Barrel length bottom 10 % | not measured | not measured    | not measured | not measured | not measured    |
+| Barrel length top 10 %    | not measured | not measured    | not measured | not measured | not measured    |
+| Bore diameter bottom 10 % | not measured | not measured    | not measured | not measured | not measured    |
+| Bore diameter top 10 %    | not measured | not measured    | not measured | not measured | not measured    |
 
 ### Pooled powder fit
 

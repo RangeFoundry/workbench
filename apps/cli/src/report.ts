@@ -95,6 +95,95 @@ function elasticityLines(e: Metrics['elasticity']) {
   ]
 }
 
+/** The PIT decile histogram of `interval`, none without one. */
+function pitLines(interval: Metrics['interval']) {
+  if (!interval?.pit) return []
+  return [`interval PIT (deciles %): ${interval.pit.map((x) => pct(x)).join(' ')}`]
+}
+
+const emptyRow = (name: string) => [name, '-', '-', '-', '-', '-', '-']
+
+/** Format a blocked extrapolation cutoff with its axis unit. */
+function cutoffLabel(axis: 'chargeRatio' | 'barrelLength' | 'boreDiameter', threshold: number) {
+  if (axis === 'chargeRatio') return threshold.toFixed(3)
+  if (axis === 'barrelLength') return `${Math.round(threshold)} mm`
+  return `${threshold.toFixed(2)} mm`
+}
+
+const splitAxes = [
+  ['chargeRatio', 'charge ratio'],
+  ['barrelLength', 'barrel length'],
+  ['boreDiameter', 'bore diameter'],
+] as const
+
+const tailSides = [
+  ['bottom', '<=', '<'],
+  ['top', '>=', '>'],
+] as const
+
+/** Table rows and PIT lines for the blocked extrapolation splits. */
+function extrapolationRows(extrapolation: NonNullable<VerifyResult['extrapolation']>) {
+  const body: string[][] = []
+  const pits: string[] = []
+  for (const [key, label] of splitAxes)
+    for (const [side, inclusiveOp, strictOp] of tailSides) {
+      const tail = extrapolation[key][side]
+      if (!tail) {
+        body.push(emptyRow(`${label} ${side} 10 % (no data)`))
+        continue
+      }
+      const op = tail.strict ? strictOp : inclusiveOp
+      body.push(
+        rowsOf(`${label} ${side} 10 % (${op} ${cutoffLabel(key, tail.threshold)})`, tail.overall),
+      )
+      if (tail.overall.interval?.pit)
+        pits.push(
+          `  ${label} ${side} 10 % PIT (deciles %): ${tail.overall.interval.pit.map(pct).join(' ')}`,
+        )
+    }
+  return { body, pits }
+}
+
+/** Table row and PIT line for `leaveOneSourceOut`. */
+function sourceOutRows(loso: NonNullable<VerifyResult['leaveOneSourceOut']> | null) {
+  if (!loso) return { body: [emptyRow('leave-one-source-out (no data)')], pits: [] }
+  const omitted = loso.omitted
+    ? `, ${loso.omitted.sources} omitted: ${loso.omitted.rows} ${loso.omitted.rows === 1 ? 'row' : 'rows'}`
+    : ''
+  const label = `leave-one-source-out (${loso.sources} ${loso.sources === 1 ? 'source' : 'sources'}${omitted})`
+  return {
+    body: [rowsOf(label, loso.overall)],
+    pits: loso.overall.interval?.pit
+      ? [`  leave-one-source-out PIT (deciles %): ${loso.overall.interval.pit.map(pct).join(' ')}`]
+      : [],
+  }
+}
+
+/** The validation-only leave-one-source-out and blocked extrapolation splits table, none on other splits. */
+function validationSplitLines(r: VerifyResult) {
+  if (r.leaveOneSourceOut === undefined && r.extrapolation === undefined) return []
+  const body: string[][] = []
+  const pits: string[] = []
+  if (r.leaveOneSourceOut !== undefined) {
+    const loso = sourceOutRows(r.leaveOneSourceOut)
+    body.push(...loso.body)
+    pits.push(...loso.pits)
+  }
+  if (r.extrapolation) {
+    const extra = extrapolationRows(r.extrapolation)
+    body.push(...extra.body)
+    pits.push(...extra.pits)
+  }
+  return [
+    'held-out validation splits:',
+    table(
+      metricHead.map((h, i) => (i === 0 ? 'split' : h)),
+      body,
+    ),
+    ...pits,
+  ]
+}
+
 /** `verify` as text: the version, the screen line, the interval and one line per group. */
 export function verifyTable(r: VerifyResult): string {
   const groups = [
@@ -125,9 +214,11 @@ export function verifyTable(r: VerifyResult): string {
     ...publishedLines(r.published),
     `split ${r.split}  salt ${r.splitSalt}  interval half width ${r.folds ? 'of the class of each row in its fold' : `${widthsLine(r.interval)} of ${r.interval.trainingRows} training rows`}`,
     table(metricHead, groups),
+    ...pitLines(r.overall.interval),
     ...(reasons.length > 0 ? [`not used: ${reasons.join(', ')}`] : []),
     ...(bases.length > 0 ? [`pressure by basis, median / P90: ${bases.join(', ')}`] : []),
     ...elasticityLines(r.overall.elasticity),
+    ...validationSplitLines(r),
     ...foldLines(r.folds),
   ].join('\n')
 }

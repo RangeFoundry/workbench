@@ -70,7 +70,19 @@ exit 0
         }
       },
       "interval": {
-        "coverage": 0.8
+        "coverage": 0.8,
+        "pit": [
+          0.2,
+          0,
+          0.2,
+          0,
+          0.2,
+          0,
+          0.2,
+          0.2,
+          0,
+          0
+        ]
       },
       "elasticity": {
         "velocity": null,
@@ -121,7 +133,19 @@ exit 0
           }
         },
         "interval": {
-          "coverage": 0.6666666666666666
+          "coverage": 0.6666666666666666,
+          "pit": [
+            0.3333333333333333,
+            0,
+            0,
+            0,
+            0.3333333333333333,
+            0,
+            0.3333333333333333,
+            0,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -151,7 +175,19 @@ exit 0
         },
         "pressureByBasis": {},
         "interval": {
-          "coverage": 1
+          "coverage": 1,
+          "pit": [
+            0,
+            0,
+            0.5,
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -239,7 +275,19 @@ exit 0
           }
         },
         "interval": {
-          "coverage": 0.6666666666666666
+          "coverage": 0.6666666666666666,
+          "pit": [
+            0.3333333333333333,
+            0,
+            0,
+            0,
+            0.3333333333333333,
+            0,
+            0.3333333333333333,
+            0,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -287,7 +335,19 @@ exit 0
         },
         "pressureByBasis": {},
         "interval": {
-          "coverage": 1
+          "coverage": 1,
+          "pit": [
+            0,
+            0,
+            0.5,
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -372,7 +432,19 @@ exit 0
         }
       },
       "interval": {
-        "coverage": 0.8
+        "coverage": 0.8,
+        "pit": [
+          0.2,
+          0.4,
+          0.4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "elasticity": {
         "velocity": null,
@@ -423,7 +495,19 @@ exit 0
           }
         },
         "interval": {
-          "coverage": 0.6666666666666666
+          "coverage": 0.6666666666666666,
+          "pit": [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -453,7 +537,19 @@ exit 0
         },
         "pressureByBasis": {},
         "interval": {
-          "coverage": 1
+          "coverage": 1,
+          "pit": [
+            0,
+            0.5,
+            0.5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -541,7 +637,19 @@ exit 0
           }
         },
         "interval": {
-          "coverage": 0.6666666666666666
+          "coverage": 0.6666666666666666,
+          "pit": [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
@@ -589,7 +697,19 @@ exit 0
         },
         "pressureByBasis": {},
         "interval": {
-          "coverage": 1
+          "coverage": 1,
+          "pit": [
+            0,
+            0.5,
+            0.5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "elasticity": {
           "velocity": null,
