@@ -1,6 +1,7 @@
 {
   "id": "lovex",
   "name": "Lovex",
+  "owner": "Explosia a.s.",
   "country": "CZ",
   "website": "https://explosia.cz/en/propellants/reloading-powders/",
   "provenance": {
@@ -15,7 +16,7 @@
         "publisher": "Explosia a.s.",
         "url": "https://explosia.cz/en/contacts/",
         "retrieved": "2026-11-06",
-        "fields": ["country", "website"],
+        "fields": ["country", "website", "owner"],
         "origin": "manufacturer",
         "note": "Address: Semtín 107, 530 02 Pardubice, Czech Republic (company id IČ 25291581). Explosia makes the Lovex powders (propellants page of the same site); lovex.cz serves unrelated content."
       }

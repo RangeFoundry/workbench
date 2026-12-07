@@ -1,6 +1,7 @@
 {
   "id": "sako",
   "name": "Sako",
+  "owner": "Beretta Holding S.A.",
   "country": "FI",
   "website": "https://www.sako.global/",
   "provenance": {
@@ -20,6 +21,13 @@
         "fields": ["country", "website"],
         "origin": "manufacturer",
         "note": "Footer: Sako Ltd, P.O. Box 149, FI-11101 Riihimäki, Finland."
+      },
+      {
+        "source": "beretta-holding-iconic-brands",
+        "url": "https://berettaholding.com/iconic-brands/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "note": "Lists Sako among Beretta Holding S.A. brands (operating company: Sako Ltd; sako.global footer also names Beretta Holding Group)."
       }
     ]
   }

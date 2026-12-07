@@ -29,6 +29,7 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 [[annotations]]
 path = [
   "packages/catalog/records/bullets/*.json",
+  "packages/catalog/records/manufacturers/*.json",
   "packages/catalog/records/powders/*.json",
   "packages/catalog/records/capacities/6-5-prc-shooting-times.json",
   "packages/catalog/records/capacities/6-8-western-shooting-times.json",

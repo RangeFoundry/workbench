@@ -1,6 +1,7 @@
 {
   "id": "berger",
   "name": "Berger",
+  "owner": "Nammo AS",
   "country": "US",
   "website": "https://bergerbullets.com/",
   "provenance": {
@@ -20,6 +21,15 @@
         "fields": ["country", "website"],
         "origin": "manufacturer",
         "note": "Contact by mail: Capstone Precision Group, 4051 N Higley Rd, Mesa, AZ 85215, United States."
+      },
+      {
+        "title": "Nammo, commercial brands page",
+        "publisher": "Nammo AS",
+        "url": "https://www.nammo.com/our-brands/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "origin": "manufacturer",
+        "note": "Lists Berger among Nammo Commercial Brands; Berger Bullets footer states Part of Nammo Group, with US operations through Capstone Precision Group."
       }
     ]
   }

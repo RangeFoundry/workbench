@@ -1,6 +1,7 @@
 {
   "id": "reload-swiss",
   "name": "Reload Swiss",
+  "owner": "Nitrochemie Wimmis AG",
   "country": "CH",
   "website": "https://www.reload-swiss.com/",
   "provenance": {
@@ -20,6 +21,15 @@
         "fields": ["country", "website"],
         "origin": "manufacturer",
         "note": "Address: Nitrochemie Wimmis AG, Niesenstrasse 44, 3752 Wimmis/BE, Switzerland."
+      },
+      {
+        "title": "Reload Swiss, who we are",
+        "publisher": "Nitrochemie Wimmis AG",
+        "url": "https://www.reload-swiss.com/en/about-us/who-we-are",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "origin": "manufacturer",
+        "note": "States that Reload Swiss RS is the brand from Nitrochemie Wimmis AG, which develops and produces Reload Swiss RS propellant powders."
       }
     ]
   }

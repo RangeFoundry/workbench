@@ -20,16 +20,20 @@ Schema: `packages/schema/src/manufacturer.ts`. Records: `packages/catalog/record
 
 `records/manufacturers/<id>.json`, schema `manufacturer`.
 
-| Field        | Meaning                                                                 |
-| ------------ | ----------------------------------------------------------------------- |
-| `id`         | Record id, the file name                                                |
-| `name`       | Name as the manufacturer prints it on its products                      |
-| `country`    | ISO 3166-1 alpha-2 code of the company behind the name                  |
-| `website`    | The manufacturer's site, or the brand's page on its owner's site, https |
-| `aliases`    | Former names and other names the products are sold under                |
-| `provenance` | Sources of the name, the country, the website and the aliases; optional |
+| Field          | Meaning                                                                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | Record id, the file name                                                                                                                      |
+| `name`         | Name as the manufacturer prints it on its products                                                                                            |
+| `owner`        | Company that owns the brand, or for a licensed brand (such as Winchester reloading powders) the company licensed to make and publish its data |
+| `formerOwners` | Companies that previously owned or made the brand (for example Western Powders for Accurate and Ramshot before Hodgdon acquired them)         |
+| `country`      | ISO 3166-1 alpha-2 code of the company behind the name                                                                                        |
+| `website`      | The manufacturer's site, or the brand's page on its owner's site, https                                                                       |
+| `aliases`      | Former names and other names the products are sold under                                                                                      |
+| `provenance`   | Sources of the name, the owner, the country, the website and the aliases; optional                                                            |
 
-`country` is the country of the address the manufacturer's own contact page, imprint or safety data sheet names: for a brand, its owner's (IMR, Ramshot, Winchester and Accurate: Hodgdon, United States; Rottweil, whose reloading powders RWS GmbH sells: Germany). Every manufacturer field is basic, so neither the schema nor `data:validate` asks for provenance or a source for any of them, the country included (`checkCoverage`, `packages/catalog/src/coverage.ts`); a manufacturer that has sources still cites them in `provenance`. Western has no website, because its former domain now serves unrelated content.
+`owner` maps a brand to the company that owns or makes it (for example Accurate, IMR, Ramshot and licensed Winchester reloading powders to Hodgdon Powder Company; Lovex to Explosia a.s.; Rottweil to RWS GmbH), confirmed from the company's own page and cited in `provenance`. `formerOwners` lists a confirmed previous owner whose publications the catalogue still cites (Western Powders for Accurate and Ramshot). Confidence derivation (`recordConfidenceOptions`, `packages/catalog/src/confidence.ts`) accepts `origin: manufacturer` sources published by the brand itself, its `owner`, or its `formerOwners` as maker data (`high` when published, `medium` when fitted), while an unmapped cross-company source is treated as `third-party` (`medium` when published, `low` when fitted).
+
+`country` is the country of the address the manufacturer's own contact page, imprint or safety data sheet names: for a brand, its owner's (IMR, Ramshot, Winchester and Accurate: Hodgdon, United States; Rottweil, whose reloading powders RWS GmbH sells: Germany). Every manufacturer field is basic, so neither the schema nor `data:validate` asks for provenance or a source for any of them, the country included (`checkCoverage`, `packages/catalog/src/coverage.ts`); a manufacturer that has sources still cites them in `provenance`, and `checkConfidence` verifies that every non-identity field present on the record derives a confidence class. Western has no website, because its former domain now serves unrelated content.
 
 ## Id
 

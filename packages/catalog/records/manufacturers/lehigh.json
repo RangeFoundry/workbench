@@ -1,6 +1,7 @@
 {
   "id": "lehigh",
   "name": "Lehigh Defense",
+  "owner": "Wilson Combat",
   "country": "US",
   "website": "https://wilsoncombat.com/lehigh-defense/",
   "provenance": {
@@ -20,6 +21,15 @@
         "fields": ["country", "website"],
         "origin": "manufacturer",
         "note": "lehighdefense.com redirects to the Lehigh Defense page on the Wilson Combat site. Address: Wilson Combat, 2452 County Road 719, Berryville, AR 72616, United States."
+      },
+      {
+        "title": "Wilson Combat, Lehigh Defense brand page",
+        "publisher": "Wilson Combat",
+        "url": "https://wilsoncombat.com/lehigh-defense/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "origin": "manufacturer",
+        "note": "lehighdefense.com redirects here; page lists Lehigh Defense under The Wilson Family of Companies / Our Brands (Wilson Combat)."
       }
     ]
   }

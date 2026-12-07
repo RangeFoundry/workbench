@@ -1,6 +1,7 @@
 {
   "id": "sellier-bellot",
   "name": "Sellier & Bellot",
+  "owner": "Colt CZ Group SE",
   "country": "CZ",
   "website": "https://www.sellier-bellot.cz/",
   "provenance": {
@@ -20,6 +21,15 @@
         "fields": ["country", "website"],
         "origin": "manufacturer",
         "note": "Sellier & Bellot Int. a.s., Lidická 667, 258 01 Vlašim, Česká republika (Czech Republic). sellier-bellot.com redirects to this site."
+      },
+      {
+        "title": "Sellier & Bellot, company page",
+        "publisher": "Sellier & Bellot",
+        "url": "https://www.sellier-bellot.cz/en/company/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "origin": "manufacturer",
+        "note": "States that in 2024 Sellier & Bellot became part of Colt CZ Group SE."
       }
     ]
   }

@@ -143,6 +143,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - ADI World Class Powders, FAQ "Is Hodgdon propellant the same as ADI propellant?"
 - ADI World Class Powders, pistol load data page, powder list.
 - ADI load data web pages (rifle and pistol), 2026-10-13.
+- Australian Munitions, home page. <https://www.australian-munitions.com.au/>
 
 ### Alliant Powder
 
@@ -192,6 +193,11 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 
 - Berger Bullets, privacy policy. <https://bergerbullets.com/privacy-policy/>
 - Berger Bullets, Quick Reference Sheet 2020.
+- Nammo, commercial brands page. <https://www.nammo.com/our-brands/>
+
+### Beretta Holding
+
+- Beretta Holding, iconic brands page. <https://berettaholding.com/iconic-brands/>
 
 ### Cutting Edge Bullets
 
@@ -317,6 +323,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Hodgdon safety data sheet "Spherical Powders", February 2022 cover. <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-hodgdon-spherical-powders-sds.pdf>
 - IMR safety data sheet "Single Base Powders", February 2022 cover. <https://hodgdonpowderco.com/wp-content/uploads/2023/04/2022-imr-single-base-sds.pdf>
 - Ramshot SDS "Double Base Powders - Ramshot", March 2022, TAC (inner sheet St. Marks Powder, revision 10, 12/11/2021). <https://hodgdonpowderco.com/wp-content/uploads/2023/06/2022-Ramshot-TAC-SDS.pdf>
+- Hodgdon Powder Company, about page. <https://hodgdonpowderco.com/about-us/>
 - Hodgdon Powder Company, locations page. <https://hodgdonpowderco.com/locations/>
 
 ### Hornady Manufacturing
@@ -343,6 +350,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 
 - Lehigh Defense store, product attributes (GraphQL).
 - Wilson Combat, contact page. <https://wilsoncombat.com/contact-us/>
+- Wilson Combat, Lehigh Defense brand page. <https://wilsoncombat.com/lehigh-defense/>
 
 ### Missouri Bullet Company
 
@@ -387,6 +395,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Reload Swiss loading data web table, 2026-10-12.
 - Reload Swiss, burn rate chart (Abbrenngeschwindigkeit). <https://www.reload-swiss.com/Reload%20Swiss/Service/Reload-Swiss-Burn-rate-chart.pdf>
 - Reload Swiss, career page. <https://www.reload-swiss.com/en/about-us/career>
+- Reload Swiss, who we are. <https://www.reload-swiss.com/en/about-us/who-we-are>
 
 ### RWS
 
@@ -403,6 +412,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 
 - Sellier & Bellot, component bullets (pistol and revolver table).
 - Sellier & Bellot, component bullets (rifle table).
+- Sellier & Bellot, company page. <https://www.sellier-bellot.cz/en/company/>
 - Sellier & Bellot, contacts page. <https://www.sellier-bellot.cz/en/contacts/>
 
 ### Shooters World
@@ -426,6 +436,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 - Vectan web page, Range of powders. <https://www.vectan.fr/UK/range-of-powders>
 - Vectan, powder ranges page (Tubal range order). <https://www.vectan.fr/FR/les-gammes-de-poudres>
 - Vectan, mentions légales. <https://www.vectan.fr/FR/mentions-legales>
+- Nobel Sport, about us. <https://www.vectan.fr/UK/about-us>
 
 ### Vihtavuori
 

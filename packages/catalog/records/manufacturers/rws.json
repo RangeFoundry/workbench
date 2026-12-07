@@ -1,6 +1,7 @@
 {
   "id": "rws",
   "name": "RWS",
+  "owner": "Beretta Holding S.A.",
   "country": "DE",
   "website": "https://rws-ammunition.com/",
   "provenance": {
@@ -18,6 +19,13 @@
         "retrieved": "2026-11-06",
         "fields": ["country", "website"],
         "note": "Anschrift: RWS GmbH, Kronacher Straße 63, 90765 Fürth, Deutschland."
+      },
+      {
+        "source": "beretta-holding-iconic-brands",
+        "url": "https://berettaholding.com/iconic-brands/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "note": "Lists RWS among Beretta Holding S.A. brands (operating company: RWS GmbH)."
       }
     ]
   }

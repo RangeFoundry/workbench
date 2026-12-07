@@ -329,13 +329,6 @@ const publishedLoadsParser = z
         p.sources.forEach((s, i) => {
           for (const k of ['publisher', 'url', 'retrieved', 'origin'] as const)
             if (s[k] === undefined) issue(['sources', i, k], `a table source names its ${k}`)
-          if (s.origin === 'manufacturer' && s.license !== undefined) {
-            if (!s.license.startsWith('LicenseRef-') || s.terms === undefined)
-              issue(
-                ['sources', i, 'license'],
-                "maker data has no project license: only the maker's own terms, as LicenseRef-<name> with terms",
-              )
-          }
         })
       })
       .optional(),

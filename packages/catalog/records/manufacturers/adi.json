@@ -1,6 +1,7 @@
 {
   "id": "adi",
   "name": "ADI",
+  "owner": "Thales Australia Limited",
   "country": "AU",
   "website": "https://www.adiworldclass.com.au/",
   "provenance": {
@@ -18,6 +19,15 @@
         "retrieved": "2026-10-19",
         "fields": ["country", "website"],
         "note": "Reloading enquiries: Australian Munitions, Private Bag No. 1, Mulwala, New South Wales 2647, Australia."
+      },
+      {
+        "title": "Australian Munitions, home page",
+        "publisher": "Thales Australia Limited",
+        "url": "https://www.australian-munitions.com.au/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "origin": "manufacturer",
+        "note": "States that Australian Munitions is a business of Thales Australia Limited and lists ADI Sporting Powders and Ammunition as its propellant brand."
       }
     ]
   }

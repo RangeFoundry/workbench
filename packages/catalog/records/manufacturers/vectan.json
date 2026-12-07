@@ -1,6 +1,7 @@
 {
   "id": "vectan",
   "name": "Vectan",
+  "owner": "Nobel Sport",
   "country": "FR",
   "website": "https://www.vectan.fr/",
   "provenance": {
@@ -20,6 +21,15 @@
         "fields": ["country", "website"],
         "origin": "manufacturer",
         "note": "NOBELSPORT SA, 57 Rue Pierre Charron, 75008 Paris, France."
+      },
+      {
+        "title": "Nobel Sport, about us",
+        "publisher": "Nobel Sport",
+        "url": "https://www.vectan.fr/UK/about-us",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "origin": "manufacturer",
+        "note": "NOBELSPORT SA (Nobel Sport) manufactures and publishes the Vectan propellant powder range (see also mentions légales on the same site)."
       }
     ]
   }

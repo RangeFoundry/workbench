@@ -1,6 +1,8 @@
 {
   "id": "ramshot",
   "name": "Ramshot",
+  "owner": "Hodgdon Powder Company",
+  "formerOwners": ["Western Powders"],
   "country": "US",
   "website": "https://hodgdonpowderco.com/ramshot/",
   "provenance": {
@@ -18,6 +20,13 @@
         "retrieved": "2026-11-06",
         "fields": ["country", "website"],
         "note": "Corporate headquarters: Hodgdon Powder Company, 6430 Vista Drive, Shawnee, KS 66218, United States. ramshot.com redirects to the Ramshot brand page on the same site."
+      },
+      {
+        "source": "hodgdon-powder-company-about",
+        "url": "https://hodgdonpowderco.com/about-us/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner", "formerOwners"],
+        "note": "States that Hodgdon Powder Company purchased the Accurate Powder and Ramshot smokeless brands from Western Powders in October 2020."
       }
     ]
   }

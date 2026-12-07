@@ -1,6 +1,10 @@
 import type { Provenance, SourceRecord } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
-import { checkConfidence, countConfidenceByKind } from '../src/confidence.ts'
+import {
+  checkConfidence,
+  countConfidenceByKind,
+  publisherMatchesCompany,
+} from '../src/confidence.ts'
 import { checkRecords } from '../src/records.ts'
 import { resolveRecord, sourceIndex } from '../src/sources.ts'
 import { bundle } from './bundle.ts'
@@ -126,6 +130,91 @@ describe('resolveRecord conservative merging', () => {
     expect(record.provenance.sources[0]?.lowerConfidence).toEqual({
       to: 'low',
       reason: 'Secondary note; Source figures disagree',
+    })
+  })
+})
+
+describe('company publisher matching', () => {
+  it('matches company legal-form and industry-suffix variants without matching other companies', () => {
+    expect(publisherMatchesCompany('Hodgdon Powder Co.', 'Hodgdon Powder Company')).toBe(true)
+    expect(publisherMatchesCompany('RWS', 'RWS GmbH')).toBe(true)
+    expect(publisherMatchesCompany('Explosia a.s.', 'Explosia a.s.')).toBe(true)
+    expect(publisherMatchesCompany('Hodgdon Powder Co.', 'Accurate')).toBe(false)
+    expect(publisherMatchesCompany('Explosia a.s.', 'Lovex')).toBe(false)
+    expect(publisherMatchesCompany('Fixture Bullets', 'Fixture Powder Co.')).toBe(false)
+  })
+})
+
+const brandPowderProvenance: Provenance = {
+  kind: 'published',
+  sources: [
+    {
+      title: 'Parent Co. product page',
+      publisher: 'Parent Co.',
+      origin: 'manufacturer',
+      fields: ['grainForm'],
+    },
+    {
+      title: 'Former Owner guide',
+      publisher: 'Former Maker Inc.',
+      origin: 'manufacturer',
+      fields: ['propellantBase'],
+    },
+  ],
+}
+
+const brandOwnerProvenance: Provenance = {
+  kind: 'published',
+  sources: [
+    {
+      title: 'Parent Co. about page',
+      publisher: 'Parent Co.',
+      origin: 'manufacturer',
+      fields: ['owner', 'formerOwners'],
+    },
+  ],
+}
+
+describe('brand-to-company ownership confidence mapping', () => {
+  it('derives high for maker data of a mapped brand and medium for an unmapped brand', () => {
+    const mapped = {
+      ...bundle,
+      manufacturers: [
+        ...bundle.manufacturers,
+        {
+          id: 'mapped-brand',
+          name: 'Mapped Brand',
+          owner: 'Parent Company',
+          formerOwners: ['Former Maker Inc.'],
+          provenance: brandOwnerProvenance,
+        },
+        { id: 'unmapped-brand', name: 'Unmapped Brand' },
+      ],
+      powders: [
+        {
+          id: 'mapped-brand-1',
+          manufacturer: 'mapped-brand',
+          name: 'Mapped 1',
+          grainForm: 'ball' as const,
+          propellantBase: 'double' as const,
+          provenance: brandPowderProvenance,
+        },
+        {
+          id: 'unmapped-brand-1',
+          manufacturer: 'unmapped-brand',
+          name: 'Unmapped 1',
+          grainForm: 'ball' as const,
+          propellantBase: 'double' as const,
+          provenance: brandPowderProvenance,
+        },
+      ],
+    }
+    expect(checkConfidence(mapped)).toEqual([])
+    expect(countConfidenceByKind(mapped)['powders']).toEqual({
+      high: 2,
+      medium: 2,
+      low: 0,
+      total: 4,
     })
   })
 })

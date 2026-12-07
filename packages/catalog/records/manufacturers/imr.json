@@ -1,6 +1,7 @@
 {
   "id": "imr",
   "name": "IMR",
+  "owner": "Hodgdon Powder Company",
   "country": "US",
   "website": "https://hodgdonpowderco.com/imr/",
   "provenance": {
@@ -16,6 +17,13 @@
         "retrieved": "2026-11-06",
         "fields": ["country", "website"],
         "note": "Corporate headquarters: Hodgdon Powder Company, 6430 Vista Drive, Shawnee, KS 66218, United States. imrpowder.com redirects to the IMR brand page on the same site."
+      },
+      {
+        "source": "hodgdon-powder-company-about",
+        "url": "https://hodgdonpowderco.com/about-us/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "note": "States that Hodgdon Powder Company purchased IMR Powder Company in October 2003."
       }
     ]
   }

@@ -10,6 +10,18 @@
       "type": "string",
       "minLength": 1
     },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formerOwners": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "country": {
       "type": "string",
       "pattern": "^[A-Z]{2}$"

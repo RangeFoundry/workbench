@@ -6,12 +6,14 @@ drawings. The project claims no rights in facts taken from third-party sources (
 federation rule books). The project is not affiliated with or endorsed by the
 Bundesverwaltungsamt (BVA), the shooting sport federations or the C.I.P.
 
-The bullet and powder records (packages/catalog/records/bullets/ and powders/) and the case
-capacity records whose citations link a publisher's terms state facts as a
-maker or another publisher prints them. They carry no project license (LicenseRef-Published-Facts,
-LICENSES/LicenseRef-Published-Facts.txt): the project claims no rights in these facts, and the
-publisher's terms apply, as each citation links them. The project is not
-affiliated with or endorsed by these makers and publishers.
+Records of data a manufacturer published (a source with origin manufacturer),
+the bullet, powder and manufacturer records (packages/catalog/records/bullets/,
+powders/ and manufacturers/) and the case capacity records whose citations link
+a publisher's terms state facts as a maker or another publisher prints them.
+They carry no project license (LicenseRef-Published-Facts,
+LICENSES/LicenseRef-Published-Facts.txt): the project claims no rights in these
+facts, and the publisher's terms apply, as each citation links them. The project
+is not affiliated with or endorsed by these makers and publishers.
 
 ---
 

@@ -7,6 +7,8 @@ import { provenance } from './provenance.ts'
 const manufacturerParser = z.strictObject({
   id: recordId,
   name: z.string().min(1),
+  owner: z.string().min(1).optional(),
+  formerOwners: z.array(z.string().min(1)).min(1).optional(),
   country: countryCode.optional(),
   website: z.url({ protocol: /^https$/ }).optional(),
   aliases: z.array(z.string().min(1)).min(1).optional(),
@@ -25,6 +27,16 @@ export const manufacturer: z.ZodObject<
     id: typeof recordId
     /** Name as the manufacturer prints it on its products or site. */
     name: z.ZodString
+    /**
+     * Company that owns the brand, or for a licensed brand (such as Winchester reloading powders)
+     * the company licensed to make and publish data for it, as the company's own page states it.
+     */
+    owner: z.ZodOptional<z.ZodString>
+    /**
+     * Companies that previously owned or made the brand (for example Western Powders for Accurate
+     * and Ramshot before Hodgdon acquired them), as the owning company's own page states it.
+     */
+    formerOwners: z.ZodOptional<z.ZodArray<z.ZodString>>
     /**
      * Country of the company behind the name, ISO 3166-1 alpha-2, as its own contact page, imprint
      * or safety data sheet names it; a basic fact that needs no source.

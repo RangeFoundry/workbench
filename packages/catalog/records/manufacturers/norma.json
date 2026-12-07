@@ -1,6 +1,7 @@
 {
   "id": "norma",
   "name": "Norma",
+  "owner": "Beretta Holding S.A.",
   "country": "SE",
   "website": "https://www.norma-ammunition.com/",
   "provenance": {
@@ -20,6 +21,13 @@
         "fields": ["country", "website"],
         "origin": "manufacturer",
         "note": "Norma Precision AB, Jägargatan 2, 673 35 Åmotfors, Sweden."
+      },
+      {
+        "source": "beretta-holding-iconic-brands",
+        "url": "https://berettaholding.com/iconic-brands/",
+        "retrieved": "2026-12-07",
+        "fields": ["owner"],
+        "note": "Lists Norma among Beretta Holding S.A. brands (operating company: Norma Precision AB)."
       }
     ]
   }

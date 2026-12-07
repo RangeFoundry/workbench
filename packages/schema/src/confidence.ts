@@ -138,10 +138,22 @@ export interface ConfidenceSourceLike {
   publisher?: string | undefined
   fields?: readonly string[] | undefined
   kind?: ProvenanceKind | undefined
+  license?: string | undefined
+  terms?: string | undefined
   origin?: SourceOrigin | undefined
   method?: MeasurementMethod | undefined
   derivedFrom?: readonly string[] | undefined
   lowerConfidence?: ConfidenceLowering | undefined
+}
+
+/** Context options for confidence derivation, such as checking a maker source against brand ownership. */
+export interface ConfidenceOptions {
+  /**
+   * Returns whether an `origin: 'manufacturer'` source is published by the record's own maker or
+   * its confirmed owning company. Returning `false` treats the source as `third-party` (`medium`
+   * for published, `low` for fitted) so unmapped cross-company sources never read `high`.
+   */
+  isMakerSource?: ((source: ConfidenceSourceLike) => boolean) | undefined
 }
 
 /** Minimal shape of a provenance block needed to derive field confidence. */
@@ -178,6 +190,20 @@ export function derivedConfidence(inputs: readonly ConfidenceClass[]): Confidenc
 const highOrigins: ReadonlySet<SourceOrigin> = new Set(['manufacturer', 'standard'])
 const mediumOrigins: ReadonlySet<SourceOrigin> = new Set(['third-party', 'public', 'community'])
 
+function effectiveOrigin(
+  source: ConfidenceSourceLike,
+  options?: ConfidenceOptions,
+): SourceOrigin | undefined {
+  if (
+    source.origin === 'manufacturer' &&
+    options?.isMakerSource &&
+    !options.isMakerSource(source)
+  ) {
+    return 'third-party'
+  }
+  return source.origin
+}
+
 function publishedConfidence(origin: SourceOrigin | undefined): ConfidenceClass | undefined {
   if (!origin) return undefined
   if (highOrigins.has(origin)) return 'high'
@@ -210,10 +236,12 @@ function resolvedDerivedInputs(
 function derivedSourceConfidence(
   source: ConfidenceSourceLike,
   resolveInput?: (fieldPath: string) => ConfidenceClass | undefined,
+  options?: ConfidenceOptions,
 ): ConfidenceClass | undefined {
   const inputs = source.derivedFrom ? resolvedDerivedInputs(source.derivedFrom, resolveInput) : []
   if (!inputs) return undefined
-  if (source.origin) inputs.push(highOrigins.has(source.origin) ? 'high' : 'medium')
+  const origin = effectiveOrigin(source, options)
+  if (origin) inputs.push(highOrigins.has(origin) ? 'high' : 'medium')
   if (source.method) inputs.push(source.method === 'photo' ? 'low' : 'high')
   return derivedConfidence(inputs)
 }
@@ -232,15 +260,17 @@ export function sourceBaseConfidence(
   source: ConfidenceSourceLike,
   recordKind: ProvenanceKind,
   resolveInput?: (fieldPath: string) => ConfidenceClass | undefined,
+  options?: ConfidenceOptions,
 ): ConfidenceClass | undefined {
   const kind = source.kind ?? recordKind
   if (kind === 'derived' || kind === 'computed') {
-    return derivedSourceConfidence(source, resolveInput)
+    return derivedSourceConfidence(source, resolveInput, options)
   }
   if (source.derivedFrom) return undefined
-  if (kind === 'published') return publishedConfidence(source.origin)
-  if (kind === 'measured') return measuredConfidence(source.origin, source.method)
-  return fittedConfidence(source.origin, source.method)
+  const origin = effectiveOrigin(source, options)
+  if (kind === 'published') return publishedConfidence(origin)
+  if (kind === 'measured') return measuredConfidence(origin, source.method)
+  return fittedConfidence(origin, source.method)
 }
 
 /** Derived confidence of one source with its base class and any lowering reason. */
@@ -255,12 +285,18 @@ export function sourceConfidence(
   source: ConfidenceSourceLike,
   recordKind: ProvenanceKind,
   resolveInput?: (fieldPath: string) => ConfidenceClass | undefined,
+  options?: ConfidenceOptions,
 ): SourceConfidenceResult | undefined {
-  const base = sourceBaseConfidence(source, recordKind, resolveInput)
+  const base = sourceBaseConfidence(source, recordKind, resolveInput, options)
   if (!base) return undefined
   const lowering = source.lowerConfidence
   if (!lowering) return { confidence: base, base }
-  if (confidenceRank(lowering.to) > confidenceRank(base)) return undefined
+  if (confidenceRank(lowering.to) > confidenceRank(base)) {
+    if (options?.isMakerSource) {
+      return { confidence: base, base, reason: lowering.reason }
+    }
+    return undefined
+  }
   return { confidence: lowering.to, base, reason: lowering.reason }
 }
 
@@ -315,11 +351,15 @@ type FieldOutcome<S extends ConfidenceSourceLike> = {
 type ResolveMemo<S extends ConfidenceSourceLike> = {
   sources: Map<number, SourceOutcome>
   fields: Map<string, FieldOutcome<S>>
+  options?: ConfidenceOptions | undefined
 }
 
-const createMemo = <S extends ConfidenceSourceLike>(): ResolveMemo<S> => ({
+const createMemo = <S extends ConfidenceSourceLike>(
+  options?: ConfidenceOptions,
+): ResolveMemo<S> => ({
   sources: new Map(),
   fields: new Map(),
+  options,
 })
 
 function resolveMatchedSource<S extends ConfidenceSourceLike>(
@@ -335,11 +375,16 @@ function resolveMatchedSource<S extends ConfidenceSourceLike>(
   let cycleHit = false
   let derived: SourceConfidenceResult | undefined
   try {
-    derived = sourceConfidence(match.source, provenance.kind, (dep) => {
-      const sub = deriveField(provenance, dep, visitingSources, memo)
-      if (sub.cycle) cycleHit = true
-      return sub.result?.confidence
-    })
+    derived = sourceConfidence(
+      match.source,
+      provenance.kind,
+      (dep) => {
+        const sub = deriveField(provenance, dep, visitingSources, memo)
+        if (sub.cycle) cycleHit = true
+        return sub.result?.confidence
+      },
+      memo.options,
+    )
   } finally {
     visitingSources.delete(match.index)
   }
@@ -416,9 +461,10 @@ function combineMatchedSources<S extends ConfidenceSourceLike>(
 export function fieldConfidence<S extends ConfidenceSourceLike>(
   provenance: ConfidenceProvenanceLike<S> | undefined,
   fieldPath: string,
+  options?: ConfidenceOptions,
 ): FieldConfidence<S> | undefined {
   if (!provenance) return undefined
-  return deriveField(provenance, fieldPath, new Set(), createMemo()).result
+  return deriveField(provenance, fieldPath, new Set(), createMemo(options)).result
 }
 
 /**
@@ -428,10 +474,11 @@ export function fieldConfidence<S extends ConfidenceSourceLike>(
 export function recordFieldConfidences<S extends ConfidenceSourceLike>(
   provenance: ConfidenceProvenanceLike<S> | undefined,
   paths: readonly string[],
+  options?: ConfidenceOptions,
 ): { fields: Map<string, FieldConfidence<S>>; unresolved: string[] } {
   const fields = new Map<string, FieldConfidence<S>>()
   const unresolved: string[] = []
-  const memo = createMemo<S>()
+  const memo = createMemo<S>(options)
   for (const path of paths) {
     const derived = provenance ? deriveField(provenance, path, new Set(), memo).result : undefined
     if (derived) fields.set(path, derived)
@@ -444,6 +491,20 @@ export function recordFieldConfidences<S extends ConfidenceSourceLike>(
 export interface ProvenanceConfidenceIssue {
   path: (string | number)[]
   message: string
+}
+
+/** Refuses any project SPDX license on maker data (`origin: 'manufacturer'`); only `LicenseRef-<name>` with `terms` is allowed. */
+export function makerLicenseIssue(
+  source: Pick<ConfidenceSourceLike, 'origin' | 'license' | 'terms'>,
+  path: (string | number)[],
+): ProvenanceConfidenceIssue | undefined {
+  if (source.origin !== 'manufacturer' || source.license === undefined) return undefined
+  if (source.license.startsWith('LicenseRef-') && source.terms !== undefined) return undefined
+  return {
+    path,
+    message:
+      "maker data has no project license: only the maker's own terms, as LicenseRef-<name> with terms",
+  }
 }
 
 function derivedBasisIssue(
@@ -574,6 +635,8 @@ export function validateProvenanceConfidence(
 ): ProvenanceConfidenceIssue[] {
   const ctx: ValidationCtx = { provenance, memo: createMemo(), issues: [] }
   provenance.sources.forEach((source, index) => {
+    const licenseIssue = makerLicenseIssue(source, ['sources', index, 'license'])
+    if (licenseIssue) ctx.issues.push(licenseIssue)
     validateSourceConfidence(ctx, source, index)
   })
   return ctx.issues

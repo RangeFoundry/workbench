@@ -6,6 +6,7 @@ import {
   provenance,
   recordFieldConfidences,
   sourceBaseConfidence,
+  sourceRecord,
 } from '../src/index.ts'
 
 describe('confidence derivation', () => {
@@ -206,5 +207,58 @@ describe('diamond derivedFrom DAG scaling', () => {
     expect(fieldConfidence(parsed, 'f0')?.confidence).toBe('high')
     expect(fieldConfidence(parsed, 'a1')?.confidence).toBe('medium')
     expect(fieldConfidence(parsed, 'f40')?.confidence).toBe('low')
+  })
+})
+
+describe('maker license validation', () => {
+  it('refuses a project SPDX license on origin manufacturer in provenance and sourceRecord', () => {
+    const bad = { title: 'Maker table', origin: 'manufacturer', license: 'CC-BY-SA-4.0' }
+    const noTerms = {
+      title: 'Maker table',
+      origin: 'manufacturer',
+      license: 'LicenseRef-Maker-Terms',
+    }
+    const own = { ...noTerms, terms: 'https://example.org/terms' }
+    expect(provenance.safeParse({ kind: 'published', sources: [bad] }).success).toBe(false)
+    expect(provenance.safeParse({ kind: 'published', sources: [noTerms] }).success).toBe(false)
+    expect(provenance.safeParse({ kind: 'published', sources: [own] }).success).toBe(true)
+    expect(sourceRecord.safeParse({ id: 'maker-src', ...bad }).success).toBe(false)
+    expect(
+      sourceRecord.safeParse({
+        id: 'maker-src',
+        title: 'Maker table',
+        origin: 'manufacturer',
+        terms: 'https://example.org/terms',
+      }).success,
+    ).toBe(true)
+  })
+})
+
+describe('maker ownership derivation options', () => {
+  it('downgrades an unmatched origin manufacturer source to third-party when isMakerSource returns false', () => {
+    const p = provenance.parse({
+      kind: 'published',
+      sources: [
+        {
+          title: 'Other company sheet',
+          publisher: 'Other Co.',
+          origin: 'manufacturer',
+          fields: ['grainForm'],
+        },
+        {
+          title: 'Other company manual',
+          publisher: 'Other Co.',
+          origin: 'manufacturer',
+          kind: 'fitted',
+          fields: ['interior'],
+        },
+      ],
+    })
+    const reject = { isMakerSource: () => false }
+    expect(fieldConfidence(p, 'grainForm', reject)?.confidence).toBe('medium')
+    expect(fieldConfidence(p, 'interior', reject)?.confidence).toBe('low')
+    const accept = { isMakerSource: () => true }
+    expect(fieldConfidence(p, 'grainForm', accept)?.confidence).toBe('high')
+    expect(fieldConfidence(p, 'interior', accept)?.confidence).toBe('medium')
   })
 })

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   confidenceLowering,
+  makerLicenseIssue,
   measurementMethod,
   provenanceKind,
   type SourceOrigin,
@@ -184,6 +185,10 @@ const sourceRecordParser = sourceParser
   .omit({ page: true, fields: true, kind: true, run: true, entry: true })
   .extend({ id: recordId, title: sourceParser.shape.title.unwrap() })
   .strict()
+  .superRefine((s, ctx) => {
+    const issue = makerLicenseIssue(s, ['license'])
+    if (issue) ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
+  })
 
 /**
  * A source that several records cite, stored once (`records/sources/<id>.json`). Records name it

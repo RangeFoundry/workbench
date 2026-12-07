@@ -538,6 +538,11 @@ export const confidenceLowering: z.ZodObject<{
 }, z.core.$strict>;
 
 // @public
+export interface ConfidenceOptions {
+    isMakerSource?: ((source: ConfidenceSourceLike) => boolean) | undefined;
+}
+
+// @public
 export interface ConfidenceProvenanceLike<S extends ConfidenceSourceLike = ConfidenceSourceLike> {
     // (undocumented)
     kind: ProvenanceKind;
@@ -559,6 +564,8 @@ export interface ConfidenceSourceLike {
     // (undocumented)
     kind?: ProvenanceKind | undefined;
     // (undocumented)
+    license?: string | undefined;
+    // (undocumented)
     lowerConfidence?: ConfidenceLowering | undefined;
     // (undocumented)
     method?: MeasurementMethod | undefined;
@@ -566,6 +573,8 @@ export interface ConfidenceSourceLike {
     origin?: SourceOrigin | undefined;
     // (undocumented)
     publisher?: string | undefined;
+    // (undocumented)
+    terms?: string | undefined;
     // (undocumented)
     title?: string | undefined;
 }
@@ -800,7 +809,7 @@ export interface FieldConfidence<S extends ConfidenceSourceLike = ConfidenceSour
 }
 
 // @public
-export function fieldConfidence<S extends ConfidenceSourceLike>(provenance: ConfidenceProvenanceLike<S> | undefined, fieldPath: string): FieldConfidence<S> | undefined;
+export function fieldConfidence<S extends ConfidenceSourceLike>(provenance: ConfidenceProvenanceLike<S> | undefined, fieldPath: string, options?: ConfidenceOptions): FieldConfidence<S> | undefined;
 
 // @public
 export interface Firearm extends z.infer<typeof firearm> {
@@ -1077,6 +1086,9 @@ export function loadWaterCapacity(records: LoadCapacityRecords): {
 export function lowestConfidence(classes: readonly ConfidenceClass[]): ConfidenceClass | undefined;
 
 // @public
+export function makerLicenseIssue(source: Pick<ConfidenceSourceLike, 'origin' | 'license' | 'terms'>, path: (string | number)[]): ProvenanceConfidenceIssue | undefined;
+
+// @public
 export const makerSourceFields: {
     readonly bullet: readonly string[];
     readonly powder: readonly string[];
@@ -1090,6 +1102,8 @@ export interface Manufacturer extends z.infer<typeof manufacturer> {
 export const manufacturer: z.ZodObject<{
     id: typeof recordId;
     name: z.ZodString;
+    owner: z.ZodOptional<z.ZodString>;
+    formerOwners: z.ZodOptional<z.ZodArray<z.ZodString>>;
     country: z.ZodOptional<z.ZodString>;
     website: z.ZodOptional<z.ZodURL>;
     aliases: z.ZodOptional<z.ZodArray<z.ZodString>>;
@@ -1581,7 +1595,7 @@ export function readShareLink(hash: string): Promise<ShareLinkRead | undefined>;
 export function readUserDataFile(text: string): UserDataRead;
 
 // @public
-export function recordFieldConfidences<S extends ConfidenceSourceLike>(provenance: ConfidenceProvenanceLike<S> | undefined, paths: readonly string[]): {
+export function recordFieldConfidences<S extends ConfidenceSourceLike>(provenance: ConfidenceProvenanceLike<S> | undefined, paths: readonly string[], options?: ConfidenceOptions): {
     fields: Map<string, FieldConfidence<S>>;
     unresolved: string[];
 };
@@ -1820,10 +1834,10 @@ export const source: z.ZodObject<{
 }>;
 
 // @public
-export function sourceBaseConfidence(source: ConfidenceSourceLike, recordKind: ProvenanceKind, resolveInput?: (fieldPath: string) => ConfidenceClass | undefined): ConfidenceClass | undefined;
+export function sourceBaseConfidence(source: ConfidenceSourceLike, recordKind: ProvenanceKind, resolveInput?: (fieldPath: string) => ConfidenceClass | undefined, options?: ConfidenceOptions): ConfidenceClass | undefined;
 
 // @public
-export function sourceConfidence(source: ConfidenceSourceLike, recordKind: ProvenanceKind, resolveInput?: (fieldPath: string) => ConfidenceClass | undefined): SourceConfidenceResult | undefined;
+export function sourceConfidence(source: ConfidenceSourceLike, recordKind: ProvenanceKind, resolveInput?: (fieldPath: string) => ConfidenceClass | undefined, options?: ConfidenceOptions): SourceConfidenceResult | undefined;
 
 // @public
 export interface SourceConfidenceResult {

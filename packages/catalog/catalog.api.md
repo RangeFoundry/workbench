@@ -13,6 +13,7 @@ import type { CatalogueCase } from '@rangefoundry/schema';
 import type { CatalogueCaseCapacity } from '@rangefoundry/schema';
 import type { CatalogueLoad } from '@rangefoundry/schema';
 import type { CatalogueSession } from '@rangefoundry/schema';
+import { ConfidenceOptions } from '@rangefoundry/schema';
 import type { DataSet } from '@rangefoundry/schema';
 import type { Discipline } from '@rangefoundry/schema';
 import type { EventType } from '@rangefoundry/schema';
@@ -20,7 +21,7 @@ import type { Federation } from '@rangefoundry/schema';
 import type { FiringSeries } from '@rangefoundry/schema';
 import { LoadTable } from '@rangefoundry/schema';
 import { LoadTables } from '@rangefoundry/schema';
-import type { Manufacturer } from '@rangefoundry/schema';
+import { Manufacturer } from '@rangefoundry/schema';
 import { Powder } from '@rangefoundry/schema';
 import { Primer } from '@rangefoundry/schema';
 import type { PrimerCompound } from '@rangefoundry/schema';
@@ -474,6 +475,12 @@ export type PublishedLoadTargets = {
     powders: readonly Pick<Powder, 'id'>[];
     primers: readonly Primer[];
 };
+
+// @public
+export function publisherMatchesCompany(publisher: string, company: string): boolean;
+
+// @public
+export function recordConfidenceOptions(dir: string, record: object, manufacturers: ReadonlyMap<string, Manufacturer>): ConfidenceOptions | undefined;
 
 // @public
 export function recordDataPaths(kind: string, record: object): string[];
