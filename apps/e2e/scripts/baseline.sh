@@ -3,6 +3,7 @@
 # @playwright/test version, as CI does, so the image's fonts render the snapshots.
 # DRAWING_BASELINE=full for the full set (drawing-baseline.spec.ts). WEB_URL as for the e2e tests (the exported site, `pnpm run pages:serve`, port 3003; Docker Desktop without host networking:
 # http://host.docker.internal:3003); arguments go to the `full` pass of `playwright test` (such as --update-snapshots).
+# When this run is slow or unstable, the Drawing baseline workflow (drawing-baseline.yml, started by hand on the branch) renders and commits the snapshots in CI.
 set -eu
 cd "$(dirname "$0")/../../.."
 version=$(node -p "require('./apps/e2e/node_modules/@playwright/test/package.json').version")
