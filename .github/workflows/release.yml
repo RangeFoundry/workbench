@@ -248,7 +248,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: LandinHaus/workflows/.github/workflows/publish-npm.yml@dc5f67442d1fa092d218a07a79ddfe6df852c94c # v0.2.0
+    uses: LandinHaus/workflows/.github/workflows/publish-npm.yml@8da5463f8ff1bf1f3da73cfc50de554c93fc4940 # v0.3.0
     with:
       tag: ${{ needs.release-please.outputs.tag }}
       node-version: "26"
