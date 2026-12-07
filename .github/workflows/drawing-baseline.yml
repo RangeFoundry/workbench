@@ -1,0 +1,105 @@
+name: Drawing baseline
+
+# Renders the drawing baseline of a pull request branch in CI's Playwright image on an x64 runner and commits the changed snapshots to that branch.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The pull request branch whose drawing baseline snapshots to update
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  # The branch's code runs here, with a read-only token; the commit job gets the write token.
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      head: ${{ steps.changed.outputs.head }}
+      count: ${{ steps.changed.outputs.count }}
+    env:
+      BRANCH: ${{ inputs.branch }}
+      PAGES_BASE_PATH: /workbench
+      WEB_URL: http://localhost:3003/workbench/
+      NEXT_PUBLIC_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      E2E_RECORDS: tooling/test-kit/records
+    steps:
+      - name: Refuse the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: '[ "$BRANCH" != "$DEFAULT_BRANCH" ]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      # the image the branch's ci.yml pins, so the pixels are CI's
+      - run: echo "PLAYWRIGHT_IMAGE=$(yq .env.PLAYWRIGHT_IMAGE .github/workflows/ci.yml)" >> "$GITHUB_ENV"
+      - name: Pull the Playwright image of the locked @playwright/test
+        uses: ./.github/actions/playwright-image
+        with:
+          package: apps/e2e/node_modules/@playwright/test/package.json
+      - run: pnpm --filter "@rangefoundry/web^..." run build
+      - run: pnpm --filter @rangefoundry/tools run pages --no-docs
+      - name: Serve the site
+        run: |
+          node tools/src/pages-serve.ts &
+          for _ in $(seq 1 30); do curl --silent --fail "$WEB_URL" > /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Drawing baseline in the Playwright image, updating the snapshots
+        run: pnpm --filter @rangefoundry/e2e run drawing-baseline --update-snapshots
+      - id: changed
+        name: Collect the changed snapshots
+        run: |
+          git ls-files --modified --others --exclude-standard -- apps/e2e/tests/web/drawing-baseline.spec.ts-snapshots > "$RUNNER_TEMP/changed.txt"
+          mkdir "$RUNNER_TEMP/baseline"
+          xargs --no-run-if-empty cp --parents --target-directory="$RUNNER_TEMP/baseline" < "$RUNNER_TEMP/changed.txt"
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "count=$(wc -l < "$RUNNER_TEMP/changed.txt")" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/changed.txt"
+      - if: steps.changed.outputs.count != '0'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drawing-baseline
+          path: ${{ runner.temp }}/baseline
+
+  # createCommitOnBranch with GITHUB_TOKEN makes a commit that GitHub signs; it fails when the branch moved since render.
+  commit:
+    needs: render
+    if: needs.render.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: drawing-baseline
+          path: baseline
+      - name: Commit the changed snapshots to the branch
+        working-directory: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
+          HEAD_SHA: ${{ needs.render.outputs.head }}
+        run: |
+          find . -type f | sort | while read -r file; do
+            jq --null-input --arg path "${file#./}" --rawfile contents <(base64 --wrap=0 "$file") '{$path, $contents}'
+          done | jq --slurp --arg repo "$GITHUB_REPOSITORY" --arg branch "$BRANCH" --arg head "$HEAD_SHA" '{
+            query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
+            variables: {input: {
+              branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+              expectedHeadOid: $head,
+              message: {headline: "test(e2e): update the drawing baseline snapshots"},
+              fileChanges: {additions: .}
+            }}
+          }' > "$RUNNER_TEMP/commit.json"
+          gh api graphql --input "$RUNNER_TEMP/commit.json" --jq .data.createCommitOnBranch.commit.url
