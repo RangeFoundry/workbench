@@ -1,5 +1,6 @@
 import { Button, Group, SegmentedControl } from '@mantine/core'
 import { useMediaQuery, useReducedMotion } from '@mantine/hooks'
+import { kineticEnergy } from '@rangefoundry/statistics'
 import type { ECharts } from 'echarts/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -160,7 +161,7 @@ export function InteriorChart({
     [t('Travel'), shownLength('travel', system, s.travel)],
     [t('Breech pressure'), withUnit('pressure', system, s.breechPressure)],
     [t('Velocity'), withUnit('velocity', system, s.velocity)],
-    [t('Energy'), withUnit('energy', system, 0.5 * mass * s.velocity ** 2)],
+    [t('Energy'), withUnit('energy', system, kineticEnergy(mass, s.velocity))],
     [t('Burnt'), percentText(s.burntFraction)],
   ]
   // the data tables: each unit in its column head, the cells numbers only

@@ -1,5 +1,5 @@
 /** Point-mass (`apps/docs/docs/models/exterior-point-mass.md`) and modified point-mass (`apps/docs/docs/models/exterior-modified-point-mass.md`) trajectory in 3-D; SI in and out, angles in rad; integrated in the local-level ground frame (x downrange, y up, z right), the line of sight an output projection (`apps/docs/docs/models/exterior-point-mass.md`, "Frames"). */
-import { nth } from '@rangefoundry/statistics'
+import { kineticEnergy, nth } from '@rangefoundry/statistics'
 import { type DragModel, type DragTable, dragTables } from '../drag-tables.ts'
 import { InputError, need } from '../issue.ts'
 import { overlay, type Settings } from '../settings.ts'
@@ -505,7 +505,7 @@ function trajectoryPointAt(
       time: t,
       velocity,
       mach: m,
-      energy: 0.5 * p.mass * velocity ** 2,
+      energy: kineticEnergy(p.mass, velocity),
       height: el(y, 0) * nx + el(y, 1) * ny,
       windage: el(y, 2),
       pathAngle: Math.atan2(el(y, 4), Math.hypot(el(y, 3), el(y, 5))),

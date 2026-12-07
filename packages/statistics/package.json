@@ -1,7 +1,7 @@
 {
   "name": "@rangefoundry/statistics",
   "version": "0.1.0",
-  "description": "Distributions, velocity statistics, robust least squares on log parameters and a seeded random generator.",
+  "description": "Distributions, velocity statistics and outlier advice, bullet energy and power factors, robust least squares on log parameters and a seeded random generator.",
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
