@@ -126,8 +126,9 @@
     },
     {
       "rule": "th-has-data-cells",
-      "node": "field-table",
-      "reason": "A group title row of a record's field table is one header cell across both columns (scope rowgroup, colspan 2) over the rows of its group; axe cannot map a spanning row group header to data cells."
+      "node": "aria-labelledby=\"record-data\"",
+      "where": ["/targets", "/disciplines"],
+      "reason": "A group title row of the record's field table is one header cell across both columns (scope rowgroup, colspan 2) over the rows of its group; axe cannot map a spanning row group header to data cells."
     },
     {
       "rule": "label-content-name-mismatch",
