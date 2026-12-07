@@ -1,41 +1,32 @@
 import { useLingui } from '@lingui/react'
-import { Box, Container, Menu, Text } from '@mantine/core'
+import { Box, Container, Menu, SegmentedControl } from '@mantine/core'
 import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { AppFrame } from '@rangefoundry/ui'
 import { ArrowLeft, Ellipsis, Library } from 'lucide-react'
-import {
-  lazy,
-  type ReactNode,
-  Suspense,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { lazy, type ReactNode, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { docsAddress, noDocs, repositoryAddress, sourceAddress } from '@/platform/build-env.ts'
+import { docsAddress, noDocs, repositoryAddress } from '@/platform/build-env.ts'
 import { useBarEnd } from '../components/bar-end.ts'
+import { Brand } from '../components/brand.tsx'
 import { ChunkReload } from '../components/chunk-reload.tsx'
 import { InstallButton } from '../components/install-button.tsx'
 import { NavIcon } from '../components/nav-icons.tsx'
 import { frameRoutes } from '../components/page-shell.tsx'
 import { PreReleaseData } from '../components/pre-release-data.tsx'
 import { ReportIssueButton, ReportIssueDialog } from '../components/report-issue.tsx'
-import { RepositoryLink } from '../components/repository-link.tsx'
 import { ContentSkipLink, ResultsSkipLink } from '../components/results-skip-link.tsx'
 import { SafetyBarButton, SafetyDialog } from '../components/safety-dialog.tsx'
 import { openSiteSearch, searchHost, siteSearchEvent } from '../components/search-host.ts'
 import { SettingsDialog } from '../components/settings-dialog.ts'
 import { openShortcuts, ShortcutsHelp, useShortcuts } from '../components/shortcuts.tsx'
-import { Brand } from '../components/site-header.tsx'
 import { ThemeSwitch } from '../components/theme-switch.tsx'
+import { useUnits } from '../components/units-settings.tsx'
 import { useRoute } from '../components/use-route.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { docsUrl } from '../lib/docs-url.ts'
 import { readShownLoad } from '../lib/open-loads.ts'
 import { repositoryUrl } from '../lib/repository-url.ts'
-import { isToolRoute, moreTools, pageCoversRoute, sections } from '../lib/sections.ts'
+import { isToolRoute, moreTools, pageCoversRoute, places, sections } from '../lib/sections.ts'
 import { shortcutAriaKeys } from '../lib/shortcuts.ts'
 import { pageWidth } from '../lib/theme.ts'
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -112,7 +103,32 @@ function NavLink({
   )
 }
 
-/** Search, the pages of every section in a list named by the section with the current one marked, Install from 75em, Settings and the docs; in the drawer below 48em also Report an issue and the repository. */
+/** The rail's pages: the five places, with Session summary one click away beside Range. */
+const railPages = places.flatMap((p) => (p.href === '/range' ? [p, sections[0].pages[1]] : [p]))
+const railHrefs = railPages.map((p) => p.href)
+
+/** Metric or US units in one click; a metric preset other than the common one stays as it is. */
+function UnitsSwitch() {
+  const { choice, choose } = useUnits()
+  const { i18n } = useLingui()
+  return (
+    <SegmentedControl
+      size="xs"
+      orientation="vertical"
+      fullWidth
+      className="rail-units"
+      aria-label={i18n._({ id: 'shell.units', message: 'Units' })}
+      value={choice.preset === 'us' ? 'us' : 'metric'}
+      onChange={(v) => choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: {} })}
+      data={[
+        { value: 'metric', label: i18n._({ id: 'shell.metric', message: 'Metric' }) },
+        { value: 'us', label: i18n._({ id: 'shell.us', message: 'US' }) },
+      ]}
+    />
+  )
+}
+
+/** Search, the places with the current one marked, More, the units, Install, Settings and the docs; in the drawer below 48em also Report an issue. */
 function Navigation({
   route,
   afterDrawer,
@@ -125,7 +141,6 @@ function Navigation({
 }) {
   const { i18n } = useLingui()
   const openSettings = useContext(SettingsDialog)
-  const id = useId()
   return (
     <>
       <DialogRow
@@ -135,41 +150,27 @@ function Navigation({
         open={openSiteSearch}
         afterDrawer={afterDrawer}
       />
-      <Link href="/" className="ui-nav-item" aria-current={route === '/' ? 'page' : undefined}>
-        <NavIcon name="/" />
-        <span>{i18n._({ id: 'shellActions.home', message: 'Home' })}</span>
-      </Link>
-      {sections.map((section, i) => (
-        <div key={section.title.id}>
-          <Text
-            id={`${id}-${i}`}
-            size="xs"
-            fw={500}
-            c="dimmed"
-            mt="xs"
-            mb={4}
-            className="nav-section-title"
-          >
-            {i18n._(section.title)}
-          </Text>
-          <ul aria-labelledby={`${id}-${i}`} className="nav-section">
-            {section.pages.map((p) => (
-              <li key={p.href}>
-                <NavLink
-                  href={p.href}
-                  current={pageCoversRoute(p.href, route)}
-                  icon={p.icon}
-                  label={i18n._(p.label)}
-                  short={'short' in p ? i18n._(p.short) : undefined}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <ul className="nav-section">
+        {railPages.map((p) => (
+          <li key={p.href}>
+            <NavLink
+              href={p.href}
+              // a page with its own rail item is only its own: Range covers the session summary only in the phone bar
+              current={
+                route === p.href || (pageCoversRoute(p.href, route) && !railHrefs.includes(route))
+              }
+              icon={p.icon}
+              label={i18n._(p.label)}
+              short={p.short ? i18n._(p.short) : undefined}
+            />
+          </li>
+        ))}
+      </ul>
       <MoreTools route={route} />
-      <Box visibleFrom="lg" className="install-slot">
-        <InstallButton position="right" />
+      <UnitsSwitch />
+      {/* on a phone the header has it: in the drawer its hint would close the drawer */}
+      <Box visibleFrom="sm">
+        <InstallButton rail />
       </Box>
       <DialogRow
         icon="settings"
@@ -190,9 +191,6 @@ function Navigation({
           <span>{i18n._({ id: 'shell.docs', message: 'Docs' })}</span>
         </a>
       )}
-      <Box hiddenFrom="sm">
-        <RepositoryLink url={sourceAddress} drawer />
-      </Box>
     </>
   )
 }
@@ -214,46 +212,36 @@ function MoreTools({ route }: { route: string }) {
         </button>
       </Menu.Target>
       <Menu.Dropdown>
-        {moreTools.map((p) => (
-          <Menu.Item
-            key={p.href}
-            component={Link}
-            href={p.href}
-            aria-current={pageCoversRoute(p.href, route) ? 'page' : undefined}
-          >
-            {i18n._(p.label)}
-          </Menu.Item>
-        ))}
+        {moreTools
+          .filter((p) => p.href !== '/range')
+          .map((p) => (
+            <Menu.Item
+              key={p.href}
+              component={Link}
+              href={p.href}
+              aria-current={pageCoversRoute(p.href, route) ? 'page' : undefined}
+            >
+              {i18n._(p.label)}
+            </Menu.Item>
+          ))}
       </Menu.Dropdown>
     </Menu>
   )
 }
 
-/** Home and the section pages at the window's foot of a phone, each by its short label. */
+/** The five places at the window's foot of a phone, each by its short label. */
 function BottomBar({ route }: { route: string }) {
   const { i18n } = useLingui()
-  return (
-    <>
-      <NavLink
-        href="/"
-        current={route === '/'}
-        icon="/"
-        label={i18n._({ id: 'shellActions.home', message: 'Home' })}
-      />
-      {sections.flatMap((section) =>
-        section.pages.map((p) => (
-          <NavLink
-            key={p.href}
-            href={p.href}
-            current={pageCoversRoute(p.href, route)}
-            icon={p.icon}
-            label={i18n._(p.label)}
-            short={'short' in p ? i18n._(p.short) : undefined}
-          />
-        )),
-      )}
-    </>
-  )
+  return places.map((p) => (
+    <NavLink
+      key={p.href}
+      href={p.href}
+      current={pageCoversRoute(p.href, route)}
+      icon={p.icon}
+      label={i18n._(p.label)}
+      short={p.short ? i18n._(p.short) : undefined}
+    />
+  ))
 }
 
 /** Back to the open load from any other page, once the workbench has shown one in this browser. */
@@ -280,7 +268,7 @@ function BackToLoad({ route }: { route: string }) {
   )
 }
 
-/** Install, Safety, Report an issue, the repository and the theme, and the search that Search, Ctrl+K and the home page's field open. */
+/** Install on a phone, Safety, Report an issue and the theme, and the search that Search, Ctrl+K and the home page's field open. */
 function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
   // each request opens the site search; the workbench opens its own (`searchHost`)
   const [searches, setSearches] = useState(0)
@@ -302,15 +290,14 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
   const topEnd = (
     <div className="top-end">
       <BackToLoad route={route} />
-      {/* a slot kept while nothing is offered, so an offer moves nothing; from 75em Install is at the sidebar's foot and Safety in the page bar */}
-      <Box hiddenFrom="lg" className="install-slot">
-        <InstallButton position="bottom" />
+      {/* from 48em Install is in the rail; from 75em Safety is in the page bar */}
+      <Box hiddenFrom="sm">
+        <InstallButton />
       </Box>
       <Box hiddenFrom="lg">
         <SafetyBarButton iconOnly />
       </Box>
       <ReportIssueButton url={repository} onOpen={onReport} />
-      <RepositoryLink url={sourceAddress} />
       <ThemeSwitch />
     </div>
   )
@@ -350,7 +337,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <AppFrame
           brand={<Brand full={route === '/'} />}
           bar={<BottomBar route={route} />}
-          barHidden={route === '/workbench'}
           navigation={
             <Navigation
               route={route}

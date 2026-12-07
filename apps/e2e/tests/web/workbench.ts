@@ -88,10 +88,11 @@ export async function chooseSavedLoad(page: Page, language: 'en' | 'de' = 'en') 
   const item = page.getByRole('menuitem', {
     name: de ? /^Gespeicherte Laborierungen/ : /^Saved loads/,
   })
-  const name = page.getByRole('button', { name: fixtureLoad.name, exact: true })
   const drawer = page.getByRole('dialog', {
     name: de ? 'Gespeicherte Laborierungen' : 'Saved loads',
   })
+  // in the drawer: a load tab can have the same name
+  const name = drawer.getByRole('button', { name: fixtureLoad.name, exact: true })
   // retried: the menu can close again before the item's click while the page still hydrates; an open drawer's overlay blocks the menu, so then only its list is awaited
   await expect(async () => {
     if (!(await drawer.isVisible())) {

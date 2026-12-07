@@ -6,8 +6,10 @@ const pages = sections
   .flatMap((s): readonly { href: string; label: { message: string } }[] => s.pages)
   .map(({ href, label }) => ({ href, label: label.message }))
 // a tool page and a data page: the links all come from `sections`, the lists below check every one
-const visited = pages.filter(({ href }) => href === '/workbench' || href === '/firearms')
-// the value the web app was built with: set, the shell shows Report an issue and the repository link
+const visited = pages.filter(({ href }) => href === '/workbench' || href === '/cartridges')
+// the rail's pages: the five places, Session summary beside Range, each by its one-word label
+const rail = ['Home', 'Workbench', 'Range', 'Session', 'Groups', 'Database']
+// the value the web app was built with: set, the shell shows Report an issue
 const repository = process.env.NEXT_PUBLIC_REPOSITORY_URL?.trim()
 
 test('at 1280 px a tool page and a data page are one sidebar click from a record page', async ({
@@ -20,6 +22,29 @@ test('at 1280 px a tool page and a data page are one sidebar click from a record
     await followNav(page, label)
     await expect(page).toHaveURL(exported(href))
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  }
+})
+
+test('at 1280 px the rail holds the five places and Session summary, each marking only its own pages', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await gotoHydrated(page, '/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('list').getByRole('link')).toHaveText(rail)
+  await expect(nav.getByRole('radiogroup', { name: 'Units' })).toBeVisible()
+  const current = nav.locator('[aria-current="page"]')
+  for (const [path, item] of [
+    ['/range', 'Range mode'],
+    ['/session', 'Session summary'],
+    ['/firearms', 'Database'],
+    ['/firearms/log', 'Database'],
+    ['/events', 'Database'],
+  ] as const) {
+    await gotoHydrated(page, path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(current).toHaveCount(1)
+    await expect(current).toHaveAccessibleName(item)
   }
 })
 
@@ -39,36 +64,36 @@ test('at 1280 px Search and Settings in the sidebar show their names, as a label
   }
 })
 
-test('at 390 px a bar at the foot holds Home and the section pages, 44 px high, and the workbench leaves it out', async ({
+test('at 390 px a bar at the foot holds the five places, 44 px high, the workbench too', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/bullets')
   const bar = page.getByRole('navigation', { name: 'Sections' })
   const links = bar.getByRole('link')
-  await expect(links).toHaveCount(pages.length + 1)
+  await expect(links).toHaveText(rail.filter((name) => name !== 'Session'))
   await expect(bar.locator('[aria-current="page"]')).toHaveText('Database')
   for (const box of await links.evaluateAll((r) => r.map((e) => e.getBoundingClientRect())))
     expect(box.height).toBeGreaterThanOrEqual(44)
   await bar.getByRole('link', { name: 'Load workbench' }).click()
   await expect(page).toHaveURL(exported('/workbench'))
-  await expect(bar).toHaveCount(0)
+  await expect(bar.locator('[aria-current="page"]')).toHaveText('Workbench')
+  // the workbench's Run bar sits above it
+  const [run, foot] = [
+    await page.locator('.workbench > .workspace-bar').boundingBox(),
+    await bar.boundingBox(),
+  ]
+  expect((run?.y ?? 0) + (run?.height ?? 0)).toBeLessThanOrEqual((foot?.y ?? 0) + 1)
 })
 
-test('at 390 px the drawer lists every section page under its section, and two pages are two clicks away', async ({
-  page,
-}) => {
+test('at 390 px the drawer lists the rail, and two pages are two clicks away', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./cartridges')
   const button = page.getByRole('button', { name: 'Navigation', exact: true })
   await button.click()
   const drawer = page.getByRole('dialog')
   const nav = drawer.getByRole('navigation', { name: 'Main' })
-  // the sidebar's groups in order, each page under its group
-  for (const s of sections)
-    await expect(
-      nav.getByRole('list', { name: s.title.message, exact: true }).getByRole('link'),
-    ).toHaveText(s.pages.map((p) => ('short' in p ? p.short : p.label).message))
+  await expect(nav.getByRole('list').getByRole('link')).toHaveText(rail)
   // Search first, More with the tools under no section, then Settings: no pages, buttons opening their dialog or menu
   await expect(nav.getByRole('button')).toHaveText([
     'Search',
@@ -127,33 +152,38 @@ test('a cartridge, after a search, and a report are two clicks from the home pag
   await expect(page).toHaveURL(exported('/cartridges/308-win'))
 })
 
-test('the Database tabs follow the tabs pattern and carry the search to the next kind', async ({
+test('the Database tabs follow the tabs pattern, open on Cartridges, group My Locker and carry the search to the next kind', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await gotoHydrated(page, '/cartridges')
+  await gotoHydrated(page, '/')
+  await followNav(page, 'Database')
+  await expect(page).toHaveURL(exported('/cartridges'))
   const tabs = page.getByRole('tablist', { name: 'Database' })
   await expect(tabs.getByRole('tab')).toHaveText([
-    'Firearms',
     'Cartridges',
-    'Brass',
-    'Primers',
-    'Powders',
     'Bullets',
+    'Powders',
+    'Primers',
     'Targets',
     'Disciplines',
     'Federations',
+    'Firearms',
+    'Brass',
+    'Shooting log',
+    'Competition events',
   ])
+  await expect(tabs.getByText('My Locker')).toBeVisible()
   await expect(tabs.getByRole('tab', { selected: true })).toHaveText('Cartridges')
   await page.getByRole('searchbox', { name: 'Search' }).fill('win')
   // the arrow key moves the focus only: Enter opens the tab
   await tabs.getByRole('tab', { selected: true }).focus()
   await page.keyboard.press('ArrowRight')
-  await expect(tabs.getByRole('tab', { name: 'Brass' })).toBeFocused()
+  await expect(tabs.getByRole('tab', { name: 'Bullets' })).toBeFocused()
   await expect(page).toHaveURL(/\/cartridges\/\?q=win$/)
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(exported('/cases?q=win'))
-  await expect(page.getByRole('tab', { selected: true })).toHaveText('Brass')
+  await expect(page).toHaveURL(exported('/bullets?q=win'))
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('Bullets')
   // the sidebar names the Database as the current page on every tab
   await expect(
     page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]'),
@@ -209,8 +239,8 @@ test('the drawer marks the current page and its rows are at least 44 px high', a
   const nav = page.getByRole('dialog').getByRole('navigation', { name: 'Main' })
   await expect(nav.locator('[aria-current="page"]')).toHaveText(['Database'])
   const rows = nav.locator('a, button')
-  // Home and the section pages, then the drawer's other rows
-  await expect(rows).toHaveCount(pages.length + (repository ? 6 : 5))
+  // the rail's pages, then Search, More, Settings and Report an issue
+  await expect(rows).toHaveCount(rail.length + (repository ? 4 : 3))
   for (const box of await rows.evaluateAll((r) => r.map((e) => e.getBoundingClientRect().height)))
     expect(box).toBeGreaterThanOrEqual(44)
 })
@@ -269,7 +299,7 @@ test('from 75em the top bar buttons follow the page actions in the keyboard orde
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/cartridges/308-win')
   const safety = page.locator('.page-bar').getByRole('button', { name: 'Safety', exact: true })
-  const after = [...(repository ? ['Report an issue'] : []), 'Source code on GitHub', 'Dark theme']
+  const after = [...(repository ? ['Report an issue'] : []), 'Dark theme']
   await safety.focus()
   let left = (await safety.boundingBox())?.x ?? 0
   for (const name of after) {

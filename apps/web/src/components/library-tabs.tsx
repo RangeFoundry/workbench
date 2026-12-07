@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react'
 import { Tabs } from '@mantine/core'
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { useRouter } from '@/platform/navigation.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { libraryOf } from '../lib/sections.ts'
+import { libraryOf, lockerTitle } from '../lib/sections.ts'
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
 import { useRoute } from './use-route.ts'
 
@@ -16,12 +16,13 @@ export function LibraryTabs() {
   const { i18n } = useLingui()
   const page = libraryOf(route)
   const list = useRef<HTMLDivElement>(null)
-  // the strip scrolls on a phone: the current tab stays in view
+  // the strip scrolls where it is wider than the page: the current tab stays in view
   useEffect(() => {
     const box = list.current
     const tab = box?.querySelector<HTMLElement>('[aria-selected="true"]')
     if (box && tab) box.scrollLeft = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2
-  }, [route])
+    // the German labels load after the page and widen the tabs
+  }, [route, i18n.locale])
   if (!page?.tabs) return null
   return (
     <Tabs
@@ -36,10 +37,16 @@ export function LibraryTabs() {
       }}
     >
       <Tabs.List ref={list} aria-label={i18n._(page.label)}>
-        {page.tabs.map((tab) => (
-          <Tabs.Tab key={tab.href} value={tab.href}>
-            {i18n._(tab.label)}
-          </Tabs.Tab>
+        {page.tabs.map((tab, i) => (
+          <Fragment key={tab.href}>
+            {/* the tabs' own names say the rest: a heading in a tab list is no tab */}
+            {tab.locker && !page.tabs?.[i - 1]?.locker && (
+              <span className="library-tabs-group" aria-hidden="true">
+                {i18n._(lockerTitle)}
+              </span>
+            )}
+            <Tabs.Tab value={tab.href}>{i18n._(tab.label)}</Tabs.Tab>
+          </Fragment>
         ))}
       </Tabs.List>
     </Tabs>

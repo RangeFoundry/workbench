@@ -3,6 +3,11 @@
   "reviewed": [
     {
       "rule": "color-contrast",
+      "node": "class=\"library-tabs-group\"",
+      "reason": "The My Locker label in the Database tab row, which scrolls sideways on a phone: the part outside the row counts as covered. The muted text has 5.8:1 on the page background in the light theme and 8.25:1 in the dark one."
+    },
+    {
+      "rule": "color-contrast",
       "node": "<text ",
       "reason": "Text of a drawing or chart, which axe cannot match to a background. It is drawn in the muted or drawing ink on the page background, 5:1 or more in both themes by measurement, and the token pairs are asserted in apps/web/test/drawing-tokens.test.ts."
     },

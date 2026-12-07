@@ -76,7 +76,10 @@ async function openSaved(page: Page, { name, values }: { name: string; values: s
   await gotoHydrated(page, '/workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page.getByRole('button', { name, exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Saved loads' })
+    .getByRole('button', { name, exact: true })
+    .click()
   await expect(page.locator('.file-state')).toContainText('Saved')
   // the name shows before the records fill the fields: a run started earlier finds them empty
   await expect.poll(() => formValues(page)).toEqual(values)

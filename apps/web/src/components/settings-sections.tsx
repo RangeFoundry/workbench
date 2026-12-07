@@ -13,7 +13,7 @@ import {
 } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import type { ReactNode } from 'react'
-import { buildLine } from '@/platform/build-env.ts'
+import { buildLine, sourceAddress } from '@/platform/build-env.ts'
 import { chooseLanguage, type Language, languages, useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { useDataSets } from '../lib/data-sets.ts'
@@ -21,6 +21,7 @@ import englishMessages from '../locales/en/components/settings-sections.json' wi
 import { DataSourcesForm } from './data-sources-settings.tsx'
 import { useInstall } from './install-button.tsx'
 import { ManufacturersForm } from './manufacturers-settings.tsx'
+import { RepositoryLink } from './repository-link.tsx'
 import type { SettingsTab } from './settings-dialog.ts'
 import { setSingleKeys, useSingleKeys } from './shortcuts.tsx'
 import { UnitsForm } from './units-settings.tsx'
@@ -241,10 +242,11 @@ export function SettingsSections({
             <ManufacturersForm />
           </Section>
           <Section
-            id="settings-version"
-            title={i18n._({ id: 'settingsSections.version', message: 'Version' })}
+            id="settings-about"
+            title={i18n._({ id: 'settingsSections.about', message: 'About' })}
           >
             <Text size="sm">{buildLine}</Text>
+            <RepositoryLink url={sourceAddress} />
           </Section>
         </Stack>
       </Tabs.Panel>

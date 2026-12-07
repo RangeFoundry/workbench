@@ -1,5 +1,5 @@
 import { I18nProvider } from '@lingui/react'
-import { AppShell, MantineProvider } from '@mantine/core'
+import { MantineProvider } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
@@ -8,7 +8,6 @@ import { ReportIssueButton, ReportIssueDialog } from '../src/components/report-i
 import { ContentSkipLink, ResultsSkipLink } from '../src/components/results-skip-link.tsx'
 import { SafetyBarButton } from '../src/components/safety-dialog.tsx'
 import { useShellActions } from '../src/components/shell-actions.ts'
-import { SiteHeader } from '../src/components/site-header.tsx'
 import { ThemeSwitch } from '../src/components/theme-switch.tsx'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { AppError } from '../src/routes/-error.tsx'
@@ -43,19 +42,6 @@ function Commands() {
   const { pages, commands } = useShellActions()
   return [...pages, ...commands].map((c) => c.label).join('|')
 }
-
-it('the shell has its English without a page: alpha note, navigation, Search and Settings', () => {
-  const { html, missing } = english(
-    <AppShell>
-      <SiteHeader />
-    </AppShell>,
-  )
-  expect(missing).toEqual([])
-  expect(html).toContain('Alpha version: breaking changes are to be expected.')
-  expect(html).toContain('aria-label="Main"')
-  expect(html).toContain('Search')
-  expect(html).toContain('Settings')
-})
 
 it('the search commands have their English without a page', () => {
   const { html, missing } = english(<Commands />)

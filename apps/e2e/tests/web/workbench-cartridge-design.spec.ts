@@ -162,7 +162,10 @@ test('a load saved on a design keeps the design by reference and reopens with it
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page.getByRole('button', { name, exact: true }).click()
+  await page
+    .getByRole('dialog', { name: 'Saved loads' })
+    .getByRole('button', { name, exact: true })
+    .click()
   const field = (label: RegExp) => form.getByRole('textbox', { name: label })
   await expect(
     page.locator('.seating-figure svg[aria-labelledby]').filter({ visible: true }).first(),

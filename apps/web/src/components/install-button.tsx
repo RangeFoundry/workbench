@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Tooltip } from '@mantine/core'
+import { Button, Popover, Text } from '@mantine/core'
 import { useSyncExternalStore } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/components/install-button.json' with { type: 'json' }
@@ -24,6 +24,7 @@ if (typeof window !== 'undefined') {
   })
   window.addEventListener('appinstalled', () => setOffer(undefined))
 }
+const noSubscription = () => () => {}
 const subscribe = (l: () => void) => {
   listeners.add(l)
   return () => listeners.delete(l)
@@ -45,23 +46,47 @@ export function useInstall() {
   )
 }
 
-/** Install: shown only while the browser offers to install the app; one offer, one prompt. */
-export function InstallButton({ position }: { position: 'right' | 'bottom' }) {
+/** Safari on an iPhone or iPad in a tab, not opened from the Home Screen: `navigator.standalone` is false there (WebKit only), touch points tell it from a Mac. */
+const safariTab = () =>
+  'standalone' in navigator && navigator.standalone === false && navigator.maxTouchPoints > 0
+
+/** Install, labelled: while the browser offers its install prompt (Chromium) it opens that, in Safari on an iPhone or iPad a short Add to Home Screen hint; else nothing. In the rail its icon over its label, as Settings. */
+export function InstallButton({ rail = false }: { rail?: boolean }) {
   const install = useInstall()
   const { i18n } = useLingui()
-  if (!install) return null
-  return (
-    <Tooltip
-      label={i18n._({ id: 'install.tooltip', message: 'Install as an app' })}
-      position={position}
-    >
-      <ActionIcon
-        variant="default"
-        aria-label={i18n._({ id: 'install.label', message: 'Install' })}
-        onClick={install}
-      >
+  const hint = useSyncExternalStore(noSubscription, safariTab, () => false)
+  const label = i18n._({ id: 'install.label', message: 'Install' })
+  const title = i18n._({ id: 'install.tooltip', message: 'Install as an app' })
+  const button = (onClick?: () => void) =>
+    rail ? (
+      <button type="button" className="ui-nav-item" title={title} {...(onClick && { onClick })}>
         <NavIcon name="install" />
-      </ActionIcon>
-    </Tooltip>
+        <span>{label}</span>
+      </button>
+    ) : (
+      <Button
+        variant="default"
+        className="install-entry"
+        leftSection={<NavIcon name="install" size={16} />}
+        title={title}
+        {...(onClick && { onClick })}
+      >
+        {label}
+      </Button>
+    )
+  if (install) return button(install)
+  if (!hint) return null
+  return (
+    <Popover position={rail ? 'right-end' : 'bottom-end'} withArrow shadow="sm" width={260}>
+      <Popover.Target>{button()}</Popover.Target>
+      <Popover.Dropdown>
+        <Text size="sm">
+          {i18n._({
+            id: 'install.safariHint',
+            message: 'Tap Share, then Add to Home Screen.',
+          })}
+        </Text>
+      </Popover.Dropdown>
+    </Popover>
   )
 }

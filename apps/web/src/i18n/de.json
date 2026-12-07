@@ -2305,5 +2305,6 @@
   "The draft changed meanwhile and was not opened.": "Der Zwischenstand hat sich inzwischen geändert und wurde nicht geöffnet.",
   "{name} cannot be saved here: the workbench opens this draft and says why.": "{name} kann hier nicht gespeichert werden: Die Werkbank öffnet diesen Zwischenstand und nennt den Grund.",
   "Saved as a copy; the draft changed meanwhile and stays.": "Als Kopie gespeichert; der Zwischenstand hat sich inzwischen geändert und bleibt.",
-  "Saved; the draft could not be removed and stays: {error}": "Gespeichert; der Zwischenstand konnte nicht entfernt werden und bleibt: {error}"
+  "Saved; the draft could not be removed and stays: {error}": "Gespeichert; der Zwischenstand konnte nicht entfernt werden und bleibt: {error}",
+  "Use in this load": "In dieser Laborierung verwenden"
 }

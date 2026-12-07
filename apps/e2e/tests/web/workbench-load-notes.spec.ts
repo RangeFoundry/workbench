@@ -92,6 +92,7 @@ test('a changed powder lot between two sessions is a note on the load and its se
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page
+    .getByRole('dialog', { name: 'Saved loads' })
     .getByRole('button', { name: (await storedLoads(page))[0]?.name ?? '', exact: true })
     .click()
   await expect(page.locator('.file-state')).toContainText('Saved')

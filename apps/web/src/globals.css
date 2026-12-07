@@ -214,6 +214,10 @@ body {
 /* the early-alpha badge over the foot of the mark: out of the flow, so it moves nothing */
 .brand {
   position: relative;
+  /* the mark alone is narrower than a target: 44 px under a finger */
+  min-width: var(--size-control-row);
+  min-height: var(--size-control-row);
+  align-items: center;
 }
 
 .brand .alpha-badge {
@@ -1069,10 +1073,10 @@ td.nowrap {
   font-size: var(--mantine-font-size-sm);
 }
 
-/* the phone readout bar stays at the bottom of the screen while the inputs scroll */
+/* the phone readout bar stays at the bottom of the screen, above the places, while the inputs scroll */
 .workspace-bar {
   position: sticky;
-  bottom: 0;
+  bottom: var(--app-shell-footer-offset, 0px);
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
@@ -1092,14 +1096,14 @@ td.nowrap {
 @media (width < 48em) {
   /* a focused field at the end of the inputs scrolls above the readout bar (WCAG 2.4.11) */
   html:has(.workspace-bar) {
-    scroll-padding-bottom: 5rem;
+    scroll-padding-bottom: calc(5rem + var(--app-shell-footer-offset, 0px));
   }
 }
 
 /* tablets keep the workbench's Run bar at the bottom too, so Run and the result stay in view while the inputs scroll */
 @media (width < 62em) {
   html:has(.workbench > .workspace-bar) {
-    scroll-padding-bottom: 5rem;
+    scroll-padding-bottom: calc(5rem + var(--app-shell-footer-offset, 0px));
   }
 }
 
@@ -2727,6 +2731,85 @@ td.nowrap {
   position: relative;
 }
 
+/* from 48em each open load is a tab of the strip: its name over its charge, peak and velocity */
+.load-tabs {
+  display: flex;
+  gap: var(--space-2xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.load-tab {
+  /* the tab holds its hidden texts, so the strip's scroll clips them and the page never widens */
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 15rem;
+  min-height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-default);
+  background: var(--surface-alt);
+}
+
+.load-tab[data-active] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.load-tab-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: var(--size-target);
+  padding: 0 var(--space-xs);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.load-tab-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.load-tab-values {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.load-tab .load-close {
+  align-self: stretch;
+  align-items: center;
+  min-width: var(--size-target);
+  justify-content: center;
+}
+
+/* beside the tabs the switcher is its chevron: the name field reaches over the tabs */
+.load-tabs ~ .load-switch-wrap .load-switch {
+  width: auto;
+}
+
+.load-tabs ~ .load-switch-wrap .load-edit {
+  left: auto;
+  width: 14rem;
+}
+
 .load-switch {
   width: 12.25rem;
   padding-inline: var(--space-xs);
@@ -2841,6 +2924,13 @@ td.nowrap {
   .page-bar .bar-result[data-stale] {
     color: var(--warn-text);
   }
+}
+
+/* with the open loads as tabs the title block takes the room left, and the tabs scroll inside it: Run and the actions stay in view */
+.page-bar:has(.load-tabs) .page-bar-title,
+.page-bar:has(.load-tabs) .load-strip {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 /* the menu of every open load: name, unsaved dot, check on the shown one, Close */
@@ -6883,10 +6973,9 @@ main .library-head.page-panel-head > .page-panel-title {
   width: auto;
 }
 
-/* the top bar's Install slot, the size of the bar's ActionIcon, kept while nothing is offered */
-.install-slot {
-  width: var(--ai-size-input-sm);
-  height: var(--ai-size-input-sm);
+/* the rail's Metric or US switch, one above the other in the rail's width */
+.rail-units {
+  margin-block: var(--space-2xs);
 }
 
 /* a lead line stays within a readable measure, narrower than the document's (above, same weight, later) */
@@ -10721,14 +10810,9 @@ main .page-bar h1 {
     border: 0;
   }
 
-  /* the repository link takes a 36 px button and a gap left of the theme switch: the bar ends before it */
-  :root:has(.repository-link) .page-bar {
-    right: 6.5rem;
-  }
-
-  /* Report an issue comes with the repository link: one more button and gap */
+  /* Report an issue takes a 36 px button and a gap left of the theme switch: the bar ends before it */
   :root:has(.report-issue) .page-bar {
-    right: 9.25rem;
+    right: 6.5rem;
   }
 
   /* the theme switch is as high as the bar's buttons (36 px) and, with the 1 px rule of the top
@@ -10754,14 +10838,6 @@ main .page-bar h1 {
 
   .page-bar {
     column-gap: var(--space-xs);
-  }
-}
-
-/* up to 80em the two icons leave the workbench's bar too little room: its load switcher gives it,
-   the load's name cut with an ellipsis; off the scale: 75em overflows the bar, 88em cuts the name at 1280 px */
-@media screen and (width >= 75em) and (width < 80em) {
-  :root:has(.report-issue) .load-switch {
-    width: 7.75rem;
   }
 }
 
@@ -12758,4 +12834,18 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 /* "Put this bullet into '<load>'": a long load name ends in an ellipsis, the accessible name stays whole */
 .use-into {
   max-inline-size: 24rem;
+}
+
+/* a record of the workbench's search goes into the load: said beside it */
+.search-use {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+/* on a narrow phone Install is its label alone, so the bar keeps its other buttons */
+@media (width < 22.5em) {
+  .install-entry .mantine-Button-section {
+    display: none;
+  }
 }
