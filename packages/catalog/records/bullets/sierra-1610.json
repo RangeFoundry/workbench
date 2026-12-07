@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.293
+      "value": 0.293,
+      "minVelocity": {
+        "value": 853.44,
+        "raw": "2800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.289,
+      "minVelocity": {
+        "value": 640.08,
+        "raw": "2100 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.283,
+      "minVelocity": {
+        "value": 457.2,
+        "raw": "1500 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.272
     }
   ],
   "provenance": {
@@ -31,7 +55,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/25-cal-87-gr-spt-varmintking-svk/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "5",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.195
+      "value": 0.195,
+      "minVelocity": {
+        "value": 640.08,
+        "raw": "2100 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.212,
+      "minVelocity": {
+        "value": 533.4,
+        "raw": "1750 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.232,
+      "minVelocity": {
+        "value": 426.72,
+        "raw": "1400 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.248
     }
   ],
   "provenance": {
@@ -31,7 +55,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/375-cal-200-gr-fn-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "13",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

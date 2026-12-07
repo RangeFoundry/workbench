@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.545
+      "value": 0.545,
+      "minVelocity": {
+        "value": 731.52,
+        "raw": "2400 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.53,
+      "minVelocity": {
+        "value": 548.64,
+        "raw": "1800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.495
     },
     {
       "dragModel": "G7",
@@ -36,6 +52,13 @@
         "url": "https://sierrabullets.com/30-cal-175-gr-tipped-matchking-tmk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "11",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

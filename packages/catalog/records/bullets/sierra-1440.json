@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.196
+      "value": 0.196,
+      "minVelocity": {
+        "value": 1021.08,
+        "raw": "3350 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.182,
+      "minVelocity": {
+        "value": 838.2,
+        "raw": "2750 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.177,
+      "minVelocity": {
+        "value": 685.8,
+        "raw": "2250 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.171
     }
   ],
   "provenance": {
@@ -31,7 +55,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/22-cal-40-gr-tipped-varmintking-tvk/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "1",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

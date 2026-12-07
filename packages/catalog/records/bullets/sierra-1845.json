@@ -24,7 +24,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.457
+      "value": 0.457,
+      "minVelocity": {
+        "value": 853.44,
+        "raw": "2800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.45,
+      "minVelocity": {
+        "value": 670.56,
+        "raw": "2200 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.437,
+      "minVelocity": {
+        "value": 548.64,
+        "raw": "1800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.412
     },
     {
       "dragModel": "G7",
@@ -39,6 +63,13 @@
         "url": "https://sierrabullets.com/270-cal-140-gr-sbt-gameking-sgk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "base.type", "construction.raw", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "7",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.336
+      "value": 0.336,
+      "minVelocity": {
+        "value": 792.48,
+        "raw": "2600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.346,
+      "minVelocity": {
+        "value": 548.64,
+        "raw": "1800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.36
     }
   ],
   "provenance": {
@@ -31,7 +47,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/30-cal-150-gr-spt-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "10",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

@@ -24,7 +24,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.119
+      "value": 0.119,
+      "minVelocity": {
+        "value": 731.52,
+        "raw": "2400 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.153,
+      "minVelocity": {
+        "value": 548.64,
+        "raw": "1800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.186
     }
   ],
   "provenance": {
@@ -34,7 +50,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/30-cal-125-gr-hp-fn-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "9",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

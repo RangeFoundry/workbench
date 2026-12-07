@@ -24,7 +24,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.14
+      "value": 0.14,
+      "minVelocity": {
+        "value": 335.28,
+        "raw": "1100 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.2,
+      "minVelocity": {
+        "value": 274.32,
+        "raw": "900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.205
     }
   ],
   "provenance": {
@@ -34,7 +50,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/45-cal-230-gr-fmj-tournament-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "4",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

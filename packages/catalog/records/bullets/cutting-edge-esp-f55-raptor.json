@@ -17,11 +17,8 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.115
-    },
-    {
-      "dragModel": "G1",
-      "value": 0.22
+      "value": 0.22,
+      "note": "With tip installed (250 yd); without tip is 0.115 (50 yd)"
     }
   ],
   "slowestTwist": {
@@ -32,8 +29,8 @@
     "sources": [
       {
         "source": "cutting-edge-bullets-technical-data-sheets-2026",
-        "url": "https://cdn.shopify.com/s/files/1/0838/7185/8986/files/TechDataSheets2026.pdf",
-        "retrieved": "2026-10-08",
+        "url": "https://cdn.shopify.com/s/files/1/0838/7185/8986/files/TechDataSheets2026a.pdf",
+        "retrieved": "2026-12-07",
         "page": "8",
         "fields": ["diameter", "mass", "length", "ballisticCoefficients", "slowestTwist"]
       }

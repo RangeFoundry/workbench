@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.373
+      "value": 0.373,
+      "minVelocity": {
+        "value": 853.44,
+        "raw": "2800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.363,
+      "minVelocity": {
+        "value": 670.56,
+        "raw": "2200 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.352,
+      "minVelocity": {
+        "value": 518.16,
+        "raw": "1700 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.342
     }
   ],
   "provenance": {
@@ -31,7 +55,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/6mm-100-gr-spt-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "4",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

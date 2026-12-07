@@ -21,7 +21,47 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.287
+      "value": 0.287,
+      "minVelocity": {
+        "value": 1097.28,
+        "raw": "3600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.27,
+      "minVelocity": {
+        "value": 1036.32,
+        "raw": "3400 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.255,
+      "minVelocity": {
+        "value": 853.44,
+        "raw": "2800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.236,
+      "minVelocity": {
+        "value": 701.04,
+        "raw": "2300 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.21,
+      "minVelocity": {
+        "value": 579.12,
+        "raw": "1900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.18
     }
   ],
   "provenance": {
@@ -31,7 +71,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/20-cal-39-gr-tipped-varmintking-tvk/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "1",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

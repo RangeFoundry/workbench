@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.462
+      "value": 0.462,
+      "minVelocity": {
+        "value": 792.48,
+        "raw": "2600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.447,
+      "minVelocity": {
+        "value": 640.08,
+        "raw": "2100 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.424,
+      "minVelocity": {
+        "value": 487.68,
+        "raw": "1600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.405
     },
     {
       "dragModel": "G7",
@@ -36,6 +60,13 @@
         "url": "https://sierrabullets.com/30-cal-168-gr-hpbt-matchking-smk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "base.type", "tip.type", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "11",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

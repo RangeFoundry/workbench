@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.42
+      "value": 0.42,
+      "minVelocity": {
+        "value": 731.52,
+        "raw": "2400 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.415,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.395,
+      "minVelocity": {
+        "value": 533.4,
+        "raw": "1750 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.38
     },
     {
       "dragModel": "G7",
@@ -36,6 +60,13 @@
         "url": "https://sierrabullets.com/22-cal-77-gr-tipped-matchking-tmk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "3",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.225
+      "value": 0.225,
+      "minVelocity": {
+        "value": 899.16,
+        "raw": "2950 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.211,
+      "minVelocity": {
+        "value": 693.42,
+        "raw": "2275 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.203
     }
   ],
   "provenance": {
@@ -31,7 +47,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/6mm-55-gr-tipped-varmintking-tvk/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "3",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

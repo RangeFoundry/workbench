@@ -149,6 +149,29 @@ describe('checkBullet', () => {
   })
 })
 
+describe('checkBullet banded coefficients', () => {
+  it('compares the top bands for the G7 to G1 ratio', () => {
+    expect(
+      bulletKinds({
+        ballisticCoefficients: [
+          { dragModel: 'G1', value: 0.5, minVelocity: { value: 700 } },
+          { dragModel: 'G1', value: 0.3 },
+          { dragModel: 'G7', value: 0.24 },
+        ],
+      }),
+    ).toEqual([])
+    expect(
+      bulletKinds({
+        ballisticCoefficients: [
+          { dragModel: 'G1', value: 0.3, minVelocity: { value: 700 } },
+          { dragModel: 'G1', value: 0.5 },
+          { dragModel: 'G7', value: 0.24 },
+        ],
+      }),
+    ).toEqual(['g7-g1-ratio'])
+  })
+})
+
 const capacity = (value: number): CaseCapacity => ({
   id: 'test-capacity',
   origin: 'catalogue',

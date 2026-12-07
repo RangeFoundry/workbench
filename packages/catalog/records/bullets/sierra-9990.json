@@ -24,7 +24,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.094
+      "value": 0.094,
+      "minVelocity": {
+        "value": 365.76,
+        "raw": "1200 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.109,
+      "minVelocity": {
+        "value": 259.08,
+        "raw": "850 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.106
     }
   ],
   "provenance": {
@@ -34,7 +50,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/9mm-90-gr-jhp-sig-v-crown/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "1",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

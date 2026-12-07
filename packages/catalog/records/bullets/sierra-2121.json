@@ -24,7 +24,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.349
+      "value": 0.349,
+      "minVelocity": {
+        "value": 807.72,
+        "raw": "2650 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.338,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.33,
+      "minVelocity": {
+        "value": 487.68,
+        "raw": "1600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.31
     }
   ],
   "provenance": {
@@ -34,7 +58,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/30-cal-125-gr-hp-cn-matchking-smk/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "9",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

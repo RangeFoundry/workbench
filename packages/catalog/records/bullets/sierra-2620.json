@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.462
+      "value": 0.462,
+      "minVelocity": {
+        "value": 883.92,
+        "raw": "2900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.455,
+      "minVelocity": {
+        "value": 716.28,
+        "raw": "2350 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.448,
+      "minVelocity": {
+        "value": 579.12,
+        "raw": "1900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.435
     }
   ],
   "provenance": {
@@ -31,7 +55,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/338-cal-225-gr-spt-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "12",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",
