@@ -291,7 +291,8 @@ const states: State[] = [
       const drawer = await openSavedLoads(page)
       await drawer.getByRole('button', { name: /^Delete / }).click()
       await settled(page.getByRole('dialog', { name: /^Delete .* from this browser\?/ }))
-      await check('dialog', '[role="dialog"]')
+      // the drawer behind the overlay is also a dialog; the state Saved loads checks it uncovered
+      await check('dialog', '.mantine-Modal-content[role="dialog"]')
     },
   },
   {

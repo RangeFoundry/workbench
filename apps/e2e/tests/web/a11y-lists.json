@@ -125,6 +125,11 @@
       "reason": "The group title row is one header cell across all four columns (scope rowgroup, colspan 4) over the rows of its group; axe cannot map a spanning row group header to data cells."
     },
     {
+      "rule": "th-has-data-cells",
+      "node": "field-table",
+      "reason": "A group title row of a record's field table is one header cell across both columns (scope rowgroup, colspan 2) over the rows of its group; axe cannot map a spanning row group header to data cells."
+    },
+    {
       "rule": "label-content-name-mismatch",
       "node": "field-unit-switch",
       "reason": "The visible text is the unit symbol and the name starts with it (\"g, switch Charge mass to gr\"); axe cannot judge a one-character label."
