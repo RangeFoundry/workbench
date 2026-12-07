@@ -1,18 +1,13 @@
 name: Drawing baseline
 
-# Renders the drawing baseline of a pull request branch in CI's Playwright image on an x64 runner and commits the changed snapshots to that branch.
+# Renders the drawing baseline of the branch it is started on (its "Use workflow from" ref) in CI's Playwright image on an x64 runner and commits the changed snapshots to that branch.
 on:
   workflow_dispatch:
-    inputs:
-      branch:
-        description: The pull request branch whose drawing baseline snapshots to update
-        required: true
-        type: string
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.branch }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,19 +21,18 @@ jobs:
       head: ${{ steps.changed.outputs.head }}
       count: ${{ steps.changed.outputs.count }}
     env:
-      BRANCH: ${{ inputs.branch }}
       PAGES_BASE_PATH: /workbench
       WEB_URL: http://localhost:3003/workbench/
       NEXT_PUBLIC_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
       E2E_RECORDS: tooling/test-kit/records
     steps:
-      - name: Refuse the default branch
+      # started on the branch, not given it as an input, so its code runs in that branch's cache scope
+      - name: Refuse the default branch and tags
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: '[ "$BRANCH" != "$DEFAULT_BRANCH" ]'
+        run: '[ "$GITHUB_REF_TYPE" = branch ] && [ "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.branch }}
           persist-credentials: false
       - uses: ./.github/actions/pnpm
       # the image the branch's ci.yml pins, so the pixels are CI's
@@ -88,7 +82,7 @@ jobs:
         working-directory: baseline
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ inputs.branch }}
+          BRANCH: ${{ github.ref_name }}
           HEAD_SHA: ${{ needs.render.outputs.head }}
         run: |
           find . -type f | sort | while read -r file; do
