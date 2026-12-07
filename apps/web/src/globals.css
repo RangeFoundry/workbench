@@ -9097,6 +9097,11 @@ main .session-shots th:nth-child(-n + 2) {
   grid-template-columns: 17rem minmax(0, 1fr) 18.75rem;
 }
 
+/* as a page panel (/groups), the right column also holds the panel's padding and border */
+.target-editor[data-wide] .target-body:has(> .page-panel) {
+  grid-template-columns: 17rem minmax(0, 1fr) calc(18.75rem + 2 * var(--panel-pad) + 2px);
+}
+
 .target-side {
   /* holds the hidden captions and descriptions, so none stretches the page below a scrolled column */
   position: relative;

@@ -17,7 +17,8 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 SYNTHETIC = "synthetic"
 REAL_CONFIRMED = "real confirmed"
 REAL_UNCHECKED = "real unchecked"
-DATA_CLASSES = (SYNTHETIC, REAL_CONFIRMED, REAL_UNCHECKED)
+REAL_OWNER_CONFIRMED = "real owner-confirmed"
+DATA_CLASSES = (SYNTHETIC, REAL_OWNER_CONFIRMED, REAL_CONFIRMED, REAL_UNCHECKED)
 
 
 class SplitError(ValueError):
