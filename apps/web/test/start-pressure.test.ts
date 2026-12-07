@@ -6,6 +6,7 @@ import { english } from '../src/i18n/translate.ts'
 import type { Suggestions } from '../src/lib/input-defaults.ts'
 import {
   earlierStartPressure,
+  fittedRifleStart,
   keptStartPressure,
   startPressureDefault,
 } from '../src/lib/start-pressure.ts'
@@ -26,72 +27,57 @@ const of = (barrel: number | undefined, structure?: string, current = cited) =>
     t: english.t,
   })
 
-/** A powder fitted without a start pressure of its own, at a barrel that is only assumed. */
-const assumedFitted = (barrel: number, structure?: string) =>
+/** At a barrel that is only assumed: the rifle class's own, or one of Settings. */
+const assumed = (barrel: number, structure: string | undefined, rifleClassBarrel: boolean) =>
   startPressureDefault({
     barrel,
     barrelAssumed: true,
+    rifleClassBarrel,
     construction: structure === undefined ? undefined : { structure },
     current: cited,
-    fittedPowder: true,
     show,
     t: english.t,
   })
 
 it('gives two bullets of different construction different default start pressures', () => {
-  const lead = startPressureDefault({
-    barrel: pistol,
-    construction: { structure: 'cast' },
-    current: cited,
-    show,
-    t: english.t,
-  })
+  const lead = of(pistol, 'cast')
   const solid = of(pistol, 'monolithic')
   expect([lead.si, solid.si]).toEqual([24.3e6, 50e6])
   expect(lead.approximate).toBe(true)
 })
 
 it('gives a rifle barrel the rifle value of the construction', () => {
-  expect(of(rifle, 'monolithic').si).toBe(35.3e6)
   expect(of(rifle, 'cup-and-core').si).toBe(29.2e6)
   // plated has no rifle rows: the rifle assumption
   expect(of(rifle, 'plated').si).toBe(cited)
 })
 
-it('counts a bullet whose construction is not known as monolithic, the highest start pressure', () => {
-  expect([of(pistol).si, of(pistol, 'frangible').si, of(rifle).si]).toEqual([50e6, 50e6, 35.3e6])
+it('gives a rifle cartridge at its assumed barrel the rifle value', () => {
+  expect(assumed(rifle, 'cup-and-core', true).si).toBe(29.2e6)
+  expect(assumed(rifle, undefined, true).si).toBe(29.2e6)
 })
 
-it('takes the higher of the handgun and the rifle value without a barrel length', () => {
-  expect(of(undefined).si).toBe(50e6)
-  expect(of(undefined, 'cup-and-core').si).toBe(30.8e6)
+it('lets a known barrel under 300 mm pick the handgun value, also for a rifle cartridge', () => {
+  expect([of(0.25, 'cup-and-core').si, of(0.25, 'monolithic').si]).toEqual([30.8e6, 50e6])
 })
 
-it('takes the higher of the handgun and the rifle value at an assumed barrel', () => {
-  // cast: handgun 24.3 MPa, the fit 30 MPa
-  const cast = assumedFitted(pistol, 'cast')
-  expect([cast.si, cast.approximate]).toEqual([30e6, undefined])
-  // no construction: handgun monolithic 50 MPa over the fit
-  expect(assumedFitted(rifle).si).toBe(50e6)
-  // cup-and-core: handgun jacketed 30.8 MPa over the fit
-  const jacketed = assumedFitted(rifle, 'cup-and-core')
-  expect([jacketed.si, jacketed.approximate]).toEqual([30.8e6, true])
+it('counts a bullet whose construction is not stated as jacketed', () => {
+  expect([of(rifle).si, of(rifle, 'frangible').si, of(pistol).si]).toEqual([29.2e6, 29.2e6, 30.8e6])
+  expect(
+    startPressureDefault({ barrel: rifle, construction: {}, current: cited, show, t: english.t })
+      .si,
+  ).toBe(29.2e6)
 })
 
-it('keeps the start pressure of the fit for a rifle and a powder fitted without one', () => {
-  const fitted = (barrel: number, current = cited) =>
-    startPressureDefault({
-      barrel,
-      construction: { structure: 'monolithic' },
-      current,
-      fittedPowder: true,
-      show,
-      t: english.t,
-    })
-  expect([fitted(rifle).si, fitted(rifle).approximate]).toEqual([30e6, undefined])
-  // the handgun rows of the fit ran at the value of their construction
-  expect(fitted(pistol).si).toBe(50e6)
-  expect(fitted(rifle, 28e6).si).toBe(28e6)
+it('takes monolithic only from a stated structure', () => {
+  expect([of(rifle, 'monolithic').si, of(pistol, 'monolithic').si]).toEqual([35.3e6, 50e6])
+})
+
+it('takes the higher of the handgun and the rifle value without a barrel or at a Settings barrel', () => {
+  expect(of(undefined).si).toBe(30.8e6)
+  // cast: handgun 24.3 MPa, rifle 30 MPa
+  expect(assumed(0.25, 'cast', false).si).toBe(30e6)
+  expect(assumed(rifle, 'cup-and-core', false).si).toBe(30.8e6)
 })
 
 it("keeps the user's own default of Settings", () => {
@@ -150,4 +136,16 @@ it('tells a kept start pressure equal to the current or the earlier default from
   expect(keptStartPressure(30.8e6, 50e6, 30.8e6)).toBe('earlier')
   expect(keptStartPressure(31e6, 50e6, 30.8e6)).toBeUndefined()
   expect(keptStartPressure(30.8e6, 50e6, undefined)).toBeUndefined()
+})
+
+it('gives the 30 MPa a fitted powder kept in a known rifle barrel under the rule before, and nothing elsewhere', () => {
+  const former = (barrel: number, barrelAssumed: boolean, fittedPowder = true, current = cited) =>
+    fittedRifleStart({ barrel, barrelAssumed, current, fittedPowder })
+  expect(former(rifle, false)).toBe(30e6)
+  expect([
+    former(rifle, true),
+    former(pistol, false),
+    former(rifle, false, false),
+    former(rifle, false, true, 28e6),
+  ]).toEqual([undefined, undefined, undefined, undefined])
 })
