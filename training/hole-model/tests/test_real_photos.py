@@ -73,6 +73,17 @@ def test_check_answers_make_a_photo_confirmed_and_keep_an_unresolved_one() -> No
     }
 
 
+def test_owner_verdicts_drop_an_unusable_photo_and_mark_a_correct_one_owner_confirmed() -> None:
+    rows = [row("a1", "correction", owner_verdict="unusable"), row("b2", "correction", owner_verdict="correct")]
+    rows.append(row("c3", "correction", owner_verdict="improve"))
+    sets, dropped = convert(rows, {"1" * 64: "p", "2" * 64: "q", "3" * 64: "r"}, NO_HOLDOUT, 0, no_dhash)
+    assert {name: p["data"] for name, p in sets["train"].items()} == {
+        "/photos/b2.jpg": "real owner-confirmed",
+        "/photos/c3.jpg": "real confirmed",
+    }
+    assert dropped == {"owner unusable": 1}
+
+
 def test_photos_matching_a_holdout_photo_by_sha256_or_source_post_are_dropped(tmp_path: Path) -> None:
     images = {"v1": {"sha256": "6" * 64}, "v2": {"original_sha256": "h" * 64}}
     for name, sha, post in (("v1", "a" * 64, "post 1"), ("v2", "f" * 64, "post 2")):

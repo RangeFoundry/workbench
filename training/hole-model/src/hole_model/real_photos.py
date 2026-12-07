@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from hole_model.dhash import MAX_DISTANCE, dhash, distance
-from hole_model.splits import REAL_CONFIRMED, REAL_UNCHECKED, SplitError
+from hole_model.splits import REAL_CONFIRMED, REAL_OWNER_CONFIRMED, REAL_UNCHECKED, SplitError
 
 CONFIRMED = ("correct", "correction")
 UNCHECKED = ("unchecked", "fix_later")
@@ -130,12 +130,17 @@ def convert(
             dropped[reason] += 1
         elif verdict == UNUSABLE:
             dropped["unusable"] += 1
+        elif row.get("owner_verdict") == UNUSABLE:
+            dropped["owner unusable"] += 1
         elif verdict in UNCHECKED and row["positions_status"] not in TRAINABLE_STATUS:
             dropped["unchecked and neither complete nor partial"] += 1
         elif not any(h.get("diameter_px") for h in row["holes"]):
             dropped["no hole size"] += 1
         else:
-            data = REAL_CONFIRMED if verdict in CONFIRMED else REAL_UNCHECKED
+            if row.get("owner_verdict") == "correct":
+                data = REAL_OWNER_CONFIRMED
+            else:
+                data = REAL_CONFIRMED if verdict in CONFIRMED else REAL_UNCHECKED
             split = "validation" if in_validation(post, validation_share) else "train"
             sets[split][row["image"]] = entry(row, post, data)
     return sets, dropped

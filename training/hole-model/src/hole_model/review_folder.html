@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hole mark verification</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --correct: #1e7d32; --improve: #b26a00; --unusable: #b3261e;
+    font-family: system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  #card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #photo a { display: contents; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 8px; padding: 6px 12px; flex-wrap: wrap; }
+  header .grow { flex: 1; min-width: 0; }
+  progress { width: 100%; height: 6px; display: block; accent-color: var(--correct); }
+  button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; }
+  #photo { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; touch-action: pan-y pinch-zoom; }
+  #photo img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+  .meta { padding: 4px 12px; margin: 0; font-size: 0.9rem; }
+  .post { font-size: 0.8rem; max-height: 6em; overflow-y: auto; }
+  .flag { color: var(--unusable); font-weight: 600; }
+  #verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px 12px 12px; }
+  #verdicts button { color: #fff; border: 3px solid transparent; padding: 14px 8px; font-size: 1.1rem; font-weight: 600; }
+  #verdicts button[aria-pressed="true"] { border-color: CanvasText; }
+  .correct { background: var(--correct); }
+  .improve { background: var(--improve); }
+  .unusable { background: var(--unusable); }
+  #note { padding: 0 12px 12px; display: flex; gap: 8px; }
+  #note input { flex: 1; font: inherit; padding: 8px; min-width: 0; }
+  #done { padding: 24px 16px; max-width: 40rem; margin: 0 auto; }
+  #warn { color: var(--unusable); padding: 0 12px; margin: 0; }
+  @media (max-width: 600px) { #verdicts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<progress id="bar" max="1" value="0"></progress>
+<header>
+  <button id="back" type="button">Back</button>
+  <span id="where" class="grow"></span>
+  <button id="export" type="button">Export</button>
+</header>
+<p id="warn" hidden>This browser does not keep verdicts for this file: they are lost on reload. Export before you close
+  the page.</p>
+<main id="card" hidden>
+  <div id="photo"><a id="link" target="_blank"><img id="img" alt=""></a></div>
+  <p class="meta" id="meta"></p>
+  <details class="meta post" id="post"><summary>Post text</summary><span id="post-text"></span></details>
+  <div id="verdicts">
+    <button type="button" class="correct" data-verdict="correct">Fully correct (1)</button>
+    <button type="button" class="improve" data-verdict="improve">Improve (2)</button>
+    <button type="button" class="unusable" data-verdict="unusable">Unusable (3)</button>
+  </div>
+  <form id="note" hidden>
+    <input id="note-text" aria-label="What to improve (optional)" placeholder="What to improve, mark numbers (optional)">
+    <button type="submit">Next</button>
+  </form>
+</main>
+<section id="done" hidden>
+  <h1>All photos have a verdict</h1>
+  <p id="counts"></p>
+  <p>Press Export and put the downloaded verdicts.json into this folder. Third-party forum photos: do not post or
+    share them.</p>
+  <button id="export-done" type="button">Export</button>
+</section>
+<script>
+"use strict";
+const ITEMS = /*ITEMS*/[];
+const KEY = "hole-mark-verdicts";
+const $ = (id) => document.getElementById(id);
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+} catch {
+  $("warn").hidden = false;
+}
+// a verdict belongs to the marks it was given on, so rebuilt marks start unjudged
+const key = (it) => `${it.id}:${it.marks}`;
+const verdictOf = (it) => saved[key(it)]?.verdict;
+const open = () => ITEMS.filter((it) => !verdictOf(it)).length;
+let current = -1;
+const history = [];
+
+function store() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch {
+    $("warn").hidden = false;
+  }
+}
+function nextOpen(from) {
+  for (let k = 1; k <= ITEMS.length; k++) {
+    const i = (from + k) % ITEMS.length;
+    if (!verdictOf(ITEMS[i])) return i;
+  }
+  return -1;
+}
+function show(i) {
+  current = i;
+  const left = open();
+  $("bar").value = (ITEMS.length - left) / ITEMS.length;
+  $("back").disabled = history.length === 0 && i <= 0;
+  $("note").hidden = true;
+  // the hidden note field would keep the focus and swallow the keys
+  document.activeElement?.blur();
+  if (i < 0) {
+    $("card").hidden = true;
+    $("done").hidden = false;
+    const n = (v) => ITEMS.filter((it) => verdictOf(it) === v).length;
+    $("counts").textContent = `Fully correct ${n("correct")}, Improve ${n("improve")}, Unusable ${n("unusable")}.`;
+    $("where").textContent = `${ITEMS.length} of ${ITEMS.length} judged`;
+    return;
+  }
+  const it = ITEMS[i];
+  $("done").hidden = true;
+  $("card").hidden = false;
+  $("where").textContent = `${it.n} of ${ITEMS.length}, photo ${it.id}, ${left} left`;
+  $("link").href = $("img").src = `photos/${it.id}.jpg`;
+  $("img").alt = `Photo ${it.id} with ${it.holes} numbered marks`;
+  const span = (className, textContent) => Object.assign(document.createElement("span"), { className, textContent });
+  const count = it.stated.length ? `Post says ${it.stated.join(" or ")}, marks ${it.holes}` : `${it.holes} marks`;
+  $("meta").replaceChildren(
+    ...(it.countCheck ? [span("flag", "Count check: ")] : []),
+    `${count}, ${it.boxes} dashed boxes, ${it.split}. `,
+    ...(it.unusable ? [span("flag", "The checker judged this photo unusable. ")] : []),
+    it.note ? `Checker's note: ${it.note}` : "");
+  // the post text is a hint only: a post may describe several groups, a series or sighting shots
+  $("post").hidden = !it.postText;
+  $("post").open = it.postText.length <= 200;
+  $("post-text").textContent = it.postText;
+  for (const b of document.querySelectorAll("#verdicts button")) {
+    b.setAttribute("aria-pressed", String(verdictOf(it) === b.dataset.verdict));
+  }
+  const after = nextOpen(i);
+  if (after >= 0) new Image().src = `photos/${ITEMS[after].id}.jpg`;
+}
+function decide(verdict, note) {
+  if (current < 0) return;
+  const it = ITEMS[current];
+  saved[key(it)] = { verdict, note: note ?? saved[key(it)]?.note ?? "" };
+  store();
+  history.push(current);
+  show(nextOpen(current));
+}
+function choose(verdict) {
+  if (current < 0) return;
+  if (verdict !== "improve") return decide(verdict);
+  $("note").hidden = false;
+  $("note-text").value = saved[key(ITEMS[current])]?.note ?? "";
+  $("note-text").focus();
+}
+function back() {
+  const i = history.length ? history.pop() : current > 0 ? current - 1 : -1;
+  if (i >= 0) show(i);
+}
+function exportVerdicts() {
+  const verdicts = {};
+  for (const it of ITEMS) {
+    const v = saved[key(it)];
+    if (v?.verdict) verdicts[it.id] = {
+      marks: it.marks, verdict: v.verdict, note: v.note, hint: { stated: it.stated, countCheck: it.countCheck } };
+  }
+  const blob = new Blob([JSON.stringify({ verdicts }, null, 1)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "verdicts.json" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+for (const b of document.querySelectorAll("#verdicts button")) b.onclick = () => choose(b.dataset.verdict);
+$("note").onsubmit = (e) => {
+  e.preventDefault();
+  decide("improve", $("note-text").value);
+};
+$("note-text").onkeydown = (e) => {
+  if (e.key === "Escape") $("note").hidden = true;
+};
+$("back").onclick = back;
+$("export").onclick = $("export-done").onclick = exportVerdicts;
+const KEYS = { 1: "correct", 2: "improve", 3: "unusable", ArrowRight: "correct", ArrowUp: "improve",
+  ArrowLeft: "unusable" };
+document.addEventListener("keydown", (e) => {
+  if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (KEYS[e.key]) {
+    e.preventDefault();
+    choose(KEYS[e.key]);
+  } else if (e.key === "z" || e.key === "Z" || e.key === "Backspace") {
+    e.preventDefault();
+    back();
+  }
+});
+let touch = null;
+$("photo").addEventListener("touchstart", (e) => {
+  touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+}, { passive: true });
+$("photo").addEventListener("touchmove", (e) => {
+  if (e.touches.length > 1) touch = null;
+}, { passive: true });
+$("photo").addEventListener("touchend", (e) => {
+  if (!touch || window.visualViewport?.scale > 1) return;
+  const dx = e.changedTouches[0].clientX - touch[0];
+  const dy = e.changedTouches[0].clientY - touch[1];
+  touch = null;
+  if (Math.abs(dx) > 80 && Math.abs(dy) < Math.abs(dx) / 2) choose(dx > 0 ? "correct" : "unusable");
+});
+const first = ITEMS.findIndex((it) => !verdictOf(it));
+show(first);
+</script>
+</body>
+</html>

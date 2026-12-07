@@ -1,0 +1,174 @@
+"""Builds a review folder of every checked photo: a JPEG with its checked marks drawn and numbered, and an index.html
+that opens by double-click and saves a Fully correct, Improve or Unusable verdict with a note per photo.
+
+usage: uv run python -m hole_model.review_folder --photos <corpus folder> --marks <marks file> --holdout <folder>...
+    --out <folder>
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+from hole_model.dhash import dhash
+from hole_model.real_photos import CONFIRMED, UNUSABLE, Holdout, holdout_match, read_holdout, read_posts, source_post
+from hole_model.splits import SplitError
+
+LONG_SIDE = 1600
+QUALITY = 80
+MARK = (0, 180, 216)
+PAGE = Path(__file__).with_name("review_folder.html")
+USUAL_COUNTS = (3, 5, 10, 20)
+COUNT_WORDS = {"drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "zwölf": 12}
+COUNT_WORDS |= {"fünfzehn": 15, "zwanzig": 20, "dreißig": 30, "three": 3, "five": 5, "ten": 10, "twenty": 20}
+STATED = re.compile(
+    r"\b(\d{1,3}|" + "|".join(sorted(COUNT_WORDS, key=len, reverse=True)) + r")\s*-?\s*"
+    r"(?:schuss|schüsse|schuß|schuesse|treffer|shots?)\b",
+    re.IGNORECASE,
+)
+README = """Hole mark verification
+
+The photos are third-party forum photos and not ours to publish: do not post or share them.
+
+1. Double-click index.html. It opens in the browser and needs no internet.
+2. It shows one photo at a time. Check its numbered blue marks; click the photo to see it full size.
+   Fully correct: every hole has exactly one mark, no mark sits on no hole, and a dashed box covers only a spot
+   where single holes cannot be told apart.
+   Improve: something is wrong or missing; say what in the note (mark numbers help).
+   Unusable: the photo cannot teach the model, for example no holes can be seen.
+   Keys: 1 or Right for Fully correct, 2 or Up for Improve, 3 or Left for Unusable, Z or Backspace to go back.
+   On a phone, swipe right for Fully correct and left for Unusable.
+3. Verdicts save in the browser as you go. Use the same browser to continue later.
+4. When done, press Export and put the downloaded verdicts.json into this folder.
+"""
+
+
+def marks_digest(row: dict[str, Any]) -> str:
+    """Changes when the photo or its marks change, so a verdict never confirms marks the owner did not see."""
+    marks = [row["image_sha256"], row["holes"], row["masked_regions"]]
+    return hashlib.sha256(json.dumps(marks, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def reviewable(
+    rows: list[dict[str, Any]], posts: dict[str, str], holdout: Holdout, photos: Path
+) -> list[dict[str, Any]]:
+    """The checked rows, unusable ones included, that match no holdout photo by the keys `convert` drops them by."""
+    return [
+        r
+        for r in rows
+        if r["verdict"] in (*CONFIRMED, UNUSABLE)
+        and not holdout_match(r, source_post(r, posts), holdout, lambda row: dhash(photos / row["image"]))
+    ]
+
+
+def stated_counts(text: str) -> list[int]:
+    """The distinct shot counts a post text states ("10 Schuss", "fünf Treffer", "5 shots"), in order."""
+    counts: list[int] = []
+    for word in STATED.findall(text):
+        n = int(word) if word.isdigit() else COUNT_WORDS[word.lower()]
+        if 0 < n <= 100 and n not in counts:
+            counts.append(n)
+    return counts
+
+
+def count_check(holes: int, stated: list[int]) -> bool:
+    """Whether the mark count is not one the post states or, without a stated count, not a usual group size."""
+    return holes not in (stated or USUAL_COUNTS)
+
+
+def upright(path: Path, width: int, height: int) -> Image.Image:
+    """The photo in the orientation whose size the marks' pixels refer to."""
+    with Image.open(path) as raw:
+        turned = ImageOps.exif_transpose(raw).convert("RGB")
+        if turned.size == (width, height):
+            return turned
+        plain = raw.convert("RGB")
+    if plain.size != (width, height):
+        raise SplitError(f"{path}: {plain.size} px, but the marks are for {width} x {height}")
+    return plain
+
+
+def draw(photo: Image.Image, row: dict[str, Any]) -> Image.Image:
+    """The photo at `LONG_SIDE` px with each mark circled and numbered from 1, and each masked box dashed."""
+    s = LONG_SIDE / max(photo.size)
+    img = photo.resize((round(photo.width * s), round(photo.height * s)), Image.Resampling.LANCZOS)
+    d = ImageDraw.Draw(img)
+    font = ImageFont.load_default(20)
+    for x, y, w, h in (r["box_px"] for r in row["masked_regions"]):
+        corners = [(x * s, y * s), ((x + w) * s, y * s), ((x + w) * s, (y + h) * s), (x * s, (y + h) * s)]
+        for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1], strict=True):
+            for t in (i / 20 for i in range(20)):
+                u = t + 1 / 40
+                d.line([(ax + (bx - ax) * t, ay + (by - ay) * t), (ax + (bx - ax) * u, ay + (by - ay) * u)], MARK, 3)
+    for n, hole in enumerate(row["holes"], 1):
+        cx, cy, r = hole["x_px"] * s, hole["y_px"] * s, max(hole["diameter_px"] * s / 2, 4)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=MARK, width=2)
+        d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=MARK)
+        d.text((cx + r * 0.7, cy - r * 0.7), str(n), (255, 255, 255), font, "lb", stroke_width=3, stroke_fill=(0, 0, 0))
+    return img
+
+
+def item(n: int, row: dict[str, Any], post_text: str) -> dict[str, Any]:
+    """What the page shows of one photo; the shot-count hint is advisory, as a post may describe several groups."""
+    stated = stated_counts(post_text)
+    return {
+        "n": n,
+        "id": row["id"],
+        "marks": marks_digest(row),
+        "split": row["split"],
+        "holes": len(row["holes"]),
+        "boxes": len(row["masked_regions"]),
+        "unusable": row["verdict"] == UNUSABLE,
+        "note": row.get("note", ""),
+        "postText": post_text,
+        "stated": stated,
+        "countCheck": count_check(len(row["holes"]), stated),
+    }
+
+
+def build(rows: list[dict[str, Any]], photos: Path, out: Path, post_texts: dict[str, str]) -> int:
+    """Writes the JPEGs, index.html and README.txt into `out`, count-check photos first; returns the photo count.
+
+    `post_texts` maps the original sha256 of a photo to the text of its forum post."""
+    (out / "photos").mkdir(parents=True, exist_ok=True)
+    texts = {r["id"]: post_texts.get(r["original_sha256"], "") for r in rows}
+    hints = {r["id"]: count_check(len(r["holes"]), stated_counts(texts[r["id"]])) for r in rows}
+    items = []
+    for n, row in enumerate(sorted(rows, key=lambda r: (not hints[r["id"]], r["id"])), 1):
+        img = draw(upright(photos / row["image"], row["width"], row["height"]), row)
+        img.save(out / "photos" / f"{row['id']}.jpg", quality=QUALITY, optimize=True)
+        items.append(item(n, row, texts[row["id"]]))
+        print(f"{n}/{len(rows)} {row['id']}", end="\r", file=sys.stderr)
+    data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
+    (out / "index.html").write_text(PAGE.read_text().replace("/*ITEMS*/[]", data))
+    (out / "README.txt").write_text(README)
+    return len(items)
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    p.add_argument("--photos", type=Path, required=True, help="corpus folder that the marks' image paths start from")
+    p.add_argument("--marks", type=Path, required=True, help="local marks file, one JSON row per photo")
+    p.add_argument("--holdout", type=Path, nargs="+", required=True, help="holdout folders: their photos are left out")
+    p.add_argument("--out", type=Path, required=True, help="review folder; keep it outside the repository")
+    p.add_argument("--post-texts", type=Path, help="local manifest.json with the sha256 and post_text of each photo")
+    a = p.parse_args(argv)
+    if not a.marks.is_file():
+        sys.exit(f"{a.marks}: no marks file; pass the local marks file with --marks")
+    rows = [json.loads(line) for line in a.marks.read_text().splitlines() if line.strip()]
+    try:
+        rows = reviewable(rows, read_posts(a.photos / "images.jsonl"), read_holdout(a.holdout), a.photos)
+        manifest = json.loads(a.post_texts.read_text()) if a.post_texts else []
+        count = build(rows, a.photos, a.out, {m["sha256"]: m.get("post_text") or "" for m in manifest})
+    except SplitError as e:
+        sys.exit(str(e))
+    print(f"{count} photos in {a.out}")
+
+
+if __name__ == "__main__":
+    main()

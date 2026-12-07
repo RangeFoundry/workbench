@@ -50,6 +50,8 @@ uv run hole-model convert --labels <merged marks> --posts <corpus images.jsonl> 
 | `unchecked`, `fix_later` | `real unchecked`: the model's marks, only for photos whose marks are complete or partial |
 | `unusable`               | dropped                                                                                  |
 
+The owner's verdict (`owner_verdict`, see [Owner verdicts](#owner-verdicts)) comes first: `correct` makes the photo `real owner-confirmed`, `unusable` drops it.
+
 - The regions with unresolved holes become `masked` boxes (x, y, width, height in px): the loss and the scores leave them out, so they teach neither hole nor background.
 - A photo is dropped when its image or original sha256 matches a holdout photo, it comes from a holdout photo's source post, or its dHash is within 6 bits of a holdout photo's, so a re-encoded or resized copy goes too. Of the holdout folders only the `sha256`, `source_group` and `dhash` of `manifest.json` and the `sha256`, `original_sha256` and `source_group` of `images.jsonl` are read; `convert` refuses a manifest row without a `dhash`.
 - The session is the source post. A fixed share of the posts (`--validation-share`, default 0.2, above 0 and below 1, chosen by the hash of the post) forms the validation split, so one post's photos sit in one split.
@@ -63,7 +65,7 @@ uv run hole-model holdout-dhash --holdout <holdout folder>...
 
 The hash is the 64-bit difference hash of the photo after its EXIF rotation, in grayscale at 9 x 8 px (Lanczos): bit 8 x row + column is set where a pixel is brighter than its right neighbor. Target photos of the same face can sit within 6 bits of each other, so the drop also takes some photos that are not copies.
 
-Label set entries may carry `data` (`synthetic` when absent, `real confirmed` or `real unchecked`) and `masked`. Real training photos are scaled so their hole shows at 16 px, as the app does; with `--real-scale-jitter` each drawn real photo shows its hole at a random 8 to 32 px instead, the hole sizes of the synthetic photos. A photo smaller than the crop is edge-padded and the padding masked. An input list for real photos names the synthetic and the real training sets under `train` and only `data/real/validation.json` under `validation`, so the threshold and early stopping use real photos only.
+Label set entries may carry `data` (`synthetic` when absent, `real owner-confirmed`, `real confirmed` or `real unchecked`) and `masked`. Real training photos are scaled so their hole shows at 16 px, as the app does; with `--real-scale-jitter` each drawn real photo shows its hole at a random 8 to 32 px instead, the hole sizes of the synthetic photos. A photo smaller than the crop is edge-padded and the padding masked. An input list for real photos names the synthetic and the real training sets under `train` and only `data/real/validation.json` under `validation`, so the threshold and early stopping use real photos only.
 
 ## Checked marks
 
@@ -83,6 +85,24 @@ uv run python -m hole_model.review_marks --photos <corpus folder> --marks <marks
 
 It leaves out every photo that `convert` drops as a holdout match, before the sample is drawn, so the page never shows one. It serves on 127.0.0.1 with a random token in the address, opens the browser and saves to `runs/mark-review.json` (`--out`). A verdict file of another sample, or of the same photos with other marks, is refused. The sample is 30 checked photos (`--size`), an equal share from each of three strata of touching holes (none, 1 to 3, 4 or more; centers closer than the mean diameter of the two holes), drawn with seed 57 (`--seed`), a stratum short of photos filled from the others; a stopped review resumes at the first photo without a verdict.
 
+## Owner verdicts
+
+The owner rates every checked photo in a review folder, outside the repository, as the photos stay local. It holds one JPEG per checked training and validation photo (1600 px on the long side) with its checked marks circled and numbered and its masked boxes dashed, an `index.html` and a `README.txt`. The photos the check judged unusable are in it too, flagged; holdout matches are left out, by the keys `convert` drops them by.
+
+```sh
+uv run python -m hole_model.review_folder --photos <corpus folder> --marks <marks file> --holdout <holdout folder>... --post-texts <manifest.json> --out <review folder>
+```
+
+With `--post-texts`, a local `manifest.json` that gives the `post_text` of each photo by its original `sha256`, each photo gets a shot-count hint: the counts its forum post states ("10 Schuss", "fünf Treffer", "5 shots"). A photo is flagged for a count check when its mark count is not a stated count or, with none stated, not 3, 5, 10 or 20; flagged photos come first. The hint is advisory, as a post may describe several groups, a series or sighting shots: it never changes marks and goes into `verdicts.json` beside each verdict.
+
+`index.html` opens by double-click, with no server. It shows one photo at a time, starting at the first without a verdict, and takes Fully correct, Improve (with an optional note) or Unusable by button, key or swipe. Verdicts stay in the browser's storage and Export downloads `verdicts.json`. A verdict belongs to the marks it was given on: rebuilt marks start unjudged.
+
+```sh
+uv run python -m hole_model.apply_verdicts --verdicts <review folder>/verdicts.json --marks <marks file>
+```
+
+It sets `owner_verdict` (`correct`, `improve` or `unusable`) and `owner_note` on each judged row of the marks file and lists the photos to improve, with their notes. A verdict on marks that changed since the folder was built is skipped and listed. The re-check run before a retrain takes the rows with `owner_verdict` `improve`; it removes both owner fields from a row whose marks it changes. `convert` then drops the Unusable photos and labels the Fully correct ones `real owner-confirmed`, which `scores.json` counts per split.
+
 ## Train and score
 
 ```sh
@@ -95,7 +115,7 @@ uv run hole-model score --model runs/base/hole-model.onnx --labels <label set> -
 `train` runs on one CPU thread with deterministic algorithms, so the same seed, data and lockfile give the same `scores.json`. It writes to the output folder:
 
 - `hole-model.onnx`: opset 17, input `image` (N x 3 x H x W, RGB in 0..1, H and W multiples of 16), output `heat` (N x 1 x H/2 x W/2 probabilities of a hole center).
-- `scores.json`: the git commit (with `-dirty` when anything in this folder is uncommitted), versions (with the `onnxruntime-web` version the parity stands for), seeds, training settings, photo counts per split and data class (`synthetic`, `real confirmed`, `real unchecked`), the real share, the real scale jitter and the early stopping steps, the sha256 of each label set file per split, parameters, file size, the largest ONNX Runtime to PyTorch difference on one validation photo, the threshold with the best F1 score on the validation split, the validation and test recall, precision and corrections (median, 90th percentile from 20 photos, maximum), and the wrong-size sweep: the same scores when the app expects 0.5 to 2 times the true hole size.
+- `scores.json`: the git commit (with `-dirty` when anything in this folder is uncommitted), versions (with the `onnxruntime-web` version the parity stands for), seeds, training settings, photo counts per split and data class (`synthetic`, `real owner-confirmed`, `real confirmed`, `real unchecked`), the real share, the real scale jitter and the early stopping steps, the sha256 of each label set file per split, parameters, file size, the largest ONNX Runtime to PyTorch difference on one validation photo, the threshold with the best F1 score on the validation split, the validation and test recall, precision and corrections (median, 90th percentile from 20 photos, maximum), and the wrong-size sweep: the same scores when the app expects 0.5 to 2 times the true hole size.
 
 `train` exits 1 after writing `scores.json` when ONNX Runtime differs from PyTorch by more than 1e-5 or the ONNX file is larger than 1 MiB.
 
