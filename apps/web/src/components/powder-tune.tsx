@@ -34,6 +34,7 @@ import { fetchManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { type ChargeRow, chargeRows } from '../lib/measurements.ts'
 import { newId } from '../lib/new-id.ts'
 import { openOnWorkbench } from '../lib/open-loads.ts'
+import { tunePressureLine } from '../lib/powder-confidence-text.ts'
 import { type PowderFitState, temperatureFit, withSensitivity } from '../lib/powder-fit.ts'
 import { fitMark } from '../lib/powder-record.ts'
 import { fittedPowder, maxFitPoints, refitOf } from '../lib/powder-save.ts'
@@ -78,12 +79,6 @@ async function readSessions(ids: string[]) {
   )
 }
 
-const labels = {
-  tight: /*i18n*/ { id: 'powderTune.tight', message: 'tight' },
-  moderate: /*i18n*/ { id: 'powderTune.moderate', message: 'moderate' },
-  loose: /*i18n*/ { id: 'powderTune.loose', message: 'loose' },
-}
-
 /** The reasons of `powderConfidence` in plain words. */
 export const reasonTexts: Record<PowderConfidenceReason, MessageDescriptor> = {
   'no-pressure': /*i18n*/ { id: 'powderTune.noMeasuredPressure', message: 'No measured pressure' },
@@ -110,6 +105,10 @@ export const reasonTexts: Record<PowderConfidenceReason, MessageDescriptor> = {
   'input-refit-failed': /*i18n*/ {
     id: 'powderTune.inputLeftOutPressureRange',
     message: 'An input left out of the pressure range',
+  },
+  'held-out-pressure-error': /*i18n*/ {
+    id: 'powderTune.heldOutPressureError',
+    message: 'Held-out peak-pressure error is wider than the input spread',
   },
 }
 
@@ -443,18 +442,7 @@ function FitResult({
   return (
     <>
       <div role="status" className="powder-fit-state">
-        {range && (
-          <p className="fit-label">
-            {i18n._({
-              id: 'powderTune.pressureRange',
-              message: 'Pressure range: {label}, plus and minus {percent} %',
-              values: {
-                label: i18n._(labels[range.confidence.label]),
-                percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
-              },
-            })}
-          </p>
-        )}
+        {range && <p className="fit-label">{tunePressureLine(range.confidence, i18n)}</p>}
         {state.running && (
           <p>
             {fit

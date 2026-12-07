@@ -145,6 +145,7 @@ export type InteriorIssue =
   | Diagnostic<'traceInvalid'>
   | Diagnostic<'traceNeverFalls'>
   | Diagnostic<'rangeWithoutWidth'>
+  | Diagnostic<'pressureModelErrorInvalid'>
   | Diagnostic<'countNotPositiveInteger'>
   | Diagnostic<'burnCoefficientOrEnergyNotPositive'>
   | Diagnostic<'noPoint'>

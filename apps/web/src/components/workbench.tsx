@@ -32,8 +32,9 @@ import { interiorFields } from '../lib/interior-input.ts'
 import { lotsLine } from '../lib/load-notes.ts'
 import { shortName } from '../lib/load-tabs.ts'
 import { sampler } from '../lib/playback.ts'
+import { workbenchPressureValue } from '../lib/powder-confidence-text.ts'
 import { powderDesignNote } from '../lib/powder-designs.ts'
-import { loadFitMark } from '../lib/powder-record.ts'
+import { isFitHandTuned, loadFitMark } from '../lib/powder-record.ts'
 import { printedField, printedValue } from '../lib/print-format.ts'
 import type { PrintChoice } from '../lib/print-sections.ts'
 import { inputsQuery, withRecordValues, withTab } from '../lib/query.ts'
@@ -246,7 +247,18 @@ function powderPrintRows(
   i18n: I18n,
 ): PrintRows {
   const { powderDesign, origin, fields, system } = load
-  const mark = loadFitMark(powderDesign, origin, siValues(fields), system, (day) => day, i18n)
+  const values = siValues(fields)
+  const mark = loadFitMark(powderDesign, origin, values, system, (day) => day, i18n)
+  const fitConfidence =
+    powderDesign?.fit && !isFitHandTuned(powderDesign, origin, values, system)
+      ? workbenchPressureValue(
+          {
+            label: powderDesign.fit.confidence,
+            modelError: powderDesign.fit.pressureModelError,
+          },
+          i18n,
+        )
+      : undefined
   const name = load.powderLabel ?? ''
   return [
     [
@@ -257,6 +269,7 @@ function powderPrintRows(
           : t('{name} (user design)', { name })
         : load.powderLabel,
     ],
+    [t('Pressure label'), fitConfidence],
     printRow(load, 'charge', t, i18n),
     [t('Powder temperature'), runTemperature],
     [t('Ladder'), ladderPrintText(load, t)],

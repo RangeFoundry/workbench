@@ -154,6 +154,7 @@ export function fittedPowder(
         model: 'm3',
         modelVersion: web.version,
         confidence: f.confidence.label,
+        pressureModelError: { ...f.confidence.modelError },
         reasons: [...f.confidence.reasons],
         // the list is for information
         sessions: f.sessions.map((s) => `user:${s}` as const).slice(0, maxFitSessions),

@@ -796,6 +796,9 @@ msgstr "pressure {pressure} Pa"
 msgid "refusal.airDensityOutsideRange"
 msgstr "pressure {pressure} Pa at temperature {temperature} K gives an air density of {density} kg/m3, outside 0 to {max} kg/m3"
 
+msgid "refusal.pressureModelErrorInvalid"
+msgstr "pressure model error must be finite and at least 0"
+
 msgid "refusal.pressureBasesMixed"
 msgstr "pressure rows use more than one basis: {rows}"
 
@@ -882,6 +885,9 @@ msgstr "rifleSigma and lotSigma must be positive"
 
 msgid "coreMessage.answer.samplingSingle"
 msgstr "sampling applies to a single run, not to a ladder"
+
+msgid "refusal.scoresNotFinite"
+msgstr "scores must be finite"
 
 msgid "coreMessage.import.noTable"
 msgstr "Sheet \"{name}\" has no table of two columns or more. Move the table to the first sheet."

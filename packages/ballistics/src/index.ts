@@ -151,6 +151,8 @@ export {
   type PowderRangeContribution,
   type PowderRangeOptions,
   type PowderRangePoint,
+  type PressureModelError,
+  type PressureModelErrorBasis,
   powderConfidence,
   powderConfidenceRules,
   powderPressureRange,

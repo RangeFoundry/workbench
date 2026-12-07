@@ -3448,7 +3448,31 @@
                           "moderate",
                           "loose"
                         ],
-                        "description": "Width class of the peak-pressure range: relative half-width up to 10 %, up to 25 %, or above."
+                        "description": "Width class of the peak-pressure range: effective relative width up to 10 %, up to 25 %, or above, including `pressureModelError` when present."
+                      },
+                      "pressureModelError": {
+                        "type": "object",
+                        "properties": {
+                          "bound": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Held-out peak-pressure error bound included in `confidence`, as a relative fraction."
+                          },
+                          "basis": {
+                            "type": "string",
+                            "enum": [
+                              "held-out-p90",
+                              "conformal"
+                            ],
+                            "description": "How `bound` was obtained: `held-out-p90` (uncalibrated held-out P90 floor) or `conformal` (group-wise conformal upper bound on held-out rows)."
+                          }
+                        },
+                        "required": [
+                          "bound",
+                          "basis"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Held-out peak-pressure model error included in `confidence`. Absent: the label rests on input spread only, with no model error."
                       },
                       "reasons": {
                         "maxItems": 20,

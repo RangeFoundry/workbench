@@ -48,6 +48,10 @@ const statisticsWords = {
     id: 'refusal.relativeHalfWidthOutOfReach',
     message: 'relative half-width needs more shots than the search covers',
   },
+  scoresNotFinite: /*i18n*/ {
+    id: 'refusal.scoresNotFinite',
+    message: 'scores must be finite',
+  },
 } satisfies Record<StatisticsIssue['code'], Described>
 
 const groupStatisticsWords = {
@@ -504,6 +508,10 @@ const interiorWords = {
   rangeWithoutWidth: /*i18n*/ {
     id: 'refusal.rangeWithoutWidth',
     message: 'the range has no width',
+  },
+  pressureModelErrorInvalid: /*i18n*/ {
+    id: 'refusal.pressureModelErrorInvalid',
+    message: 'pressure model error must be finite and at least 0',
   },
   countNotPositiveInteger: /*i18n*/ {
     id: 'refusal.countNotPositiveInteger',

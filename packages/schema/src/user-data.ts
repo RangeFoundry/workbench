@@ -242,8 +242,26 @@ const userPowderFitParser = z.strictObject({
   confidence: z
     .enum(['tight', 'moderate', 'loose'])
     .describe(
-      'Width class of the peak-pressure range: relative half-width up to 10 %, up to 25 %, or above.',
+      'Width class of the peak-pressure range: effective relative width up to 10 %, up to 25 %, or above, including `pressureModelError` when present.',
     ),
+  pressureModelError: z
+    .strictObject({
+      bound: z
+        .number()
+        .nonnegative()
+        .describe(
+          'Held-out peak-pressure error bound included in `confidence`, as a relative fraction.',
+        ),
+      basis: z
+        .enum(['held-out-p90', 'conformal'])
+        .describe(
+          'How `bound` was obtained: `held-out-p90` (uncalibrated held-out P90 floor) or `conformal` (group-wise conformal upper bound on held-out rows).',
+        ),
+    })
+    .describe(
+      'Held-out peak-pressure model error included in `confidence`. Absent: the label rests on input spread only, with no model error.',
+    )
+    .optional(),
   reasons: z
     .array(z.string().min(1).max(64))
     .max(20)
@@ -312,6 +330,15 @@ export const userPowderFit: z.ZodObject<
     model: z.ZodString
     modelVersion: z.ZodString
     confidence: z.ZodEnum<z.core.util.ToEnum<'tight' | 'moderate' | 'loose'>>
+    pressureModelError: z.ZodOptional<
+      z.ZodObject<
+        {
+          bound: z.ZodNumber
+          basis: z.ZodEnum<z.core.util.ToEnum<'held-out-p90' | 'conformal'>>
+        },
+        z.core.$strict
+      >
+    >
     reasons: z.ZodArray<z.ZodString>
     sessions: z.ZodArray<z.ZodString>
     previous: z.ZodOptional<z.ZodString>

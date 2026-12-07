@@ -79,6 +79,32 @@ const metrics = z.object({
     })
     .nullable()
     .describe('Coverage of the 90 % interval; null without rows or without an interval.'),
+  pressureBound: z
+    .object({
+      rows: count.describe(
+        'Used rows with a printed peak pressure in bar and a positive model peak.',
+      ),
+      groups: count.describe('Distinct source tables (`table`, or `unstated`) among those rows.'),
+      underPredicted: fraction.describe(
+        'Share of those rows whose printed peak pressure is above the model peak pressure.',
+      ),
+      coverage: fraction
+        .nullable()
+        .describe(
+          'Share of those rows with printed peak pressure at most model * (1 + upperBound), scored by leave-one-source-out conformal bounds; null when too few source groups exist.',
+        ),
+      groupCoverage: fraction
+        .nullable()
+        .describe(
+          'Mean over the source tables present of each source table’s leave-one-source-out coverage; null when `coverage` is null.',
+        ),
+    })
+    .nullable()
+    .meta({ id: 'pressureBoundMetrics' })
+    .optional()
+    .describe(
+      'One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.',
+    ),
   elasticity: z
     .object({
       velocity: elasticity.describe(
@@ -223,12 +249,38 @@ const fitSummary = z.object({
   energyFamily,
 })
 
+const pressureBoundCalibration = z
+  .object({
+    basis: z
+      .enum([...splits, foldPool])
+      .describe(
+        'Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`.',
+      ),
+    level: fraction.describe('Nominal one-sided coverage level (0.9).'),
+    groupBy: z
+      .literal('table')
+      .describe('Source grouping key (`table`, or `unstated` without one).'),
+    upperBound: fraction
+      .nullable()
+      .describe(
+        'Group-wise pooled-CDF conformal upper quantile of (printed - model) / model clamped at 0; null when `groups` is below `minGroups`.',
+      ),
+    groups: count.describe('Distinct source tables with pressure rows in `basis`.'),
+    minGroups: count.describe('Fewest source tables required to define a bound at `level`.'),
+    rows: count.describe('Used pressure rows in bar with positive model peak in `basis`.'),
+  })
+  .optional()
+  .describe(
+    'One-sided group-wise conformal upper bound on peak pressure calibrated on held-out rows; absent in a result written before it.',
+  )
+
 const evaluation = z.object({
   model: z.string().describe('The name or module path the model was selected by.'),
   modelVersion: z
     .string()
     .describe('SHA-256 over the model sources, the records the rows name and the rows bytes.'),
   interval,
+  pressureBound: pressureBoundCalibration,
   overall: metrics,
   byFamily: z
     .record(z.string(), metrics)

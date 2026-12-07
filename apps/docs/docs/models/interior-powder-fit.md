@@ -239,15 +239,21 @@ With fewer than 3 neighbors the prior is weak: it is centered on the target's ow
 
 ### Confidence label
 
-`powderConfidence` sets a label from the relative half-width $h$ of the range and lists the reasons that apply. The label describes the width of the simulation's pressure range, not a load:
+`powderConfidence` sets a label from the effective relative pressure half-width $h$, which floors the fixed-input spread $h_\text{input}$ from `powderPressureRange` at the held-out peak-pressure model error bound $h_\text{model}$:
+
+$$
+h = \max\bigl(h_\text{input},\; h_\text{model}\bigr)
+$$
+
+Code: `packages/ballistics/src/interior/fit-confidence.ts`, `powderConfidence`, `powderConfidenceRules`.
+
+Without a calibrated bound from the caller, `modelError` defaults to `heldOutPressureP90` ($0.381$, `basis: 'held-out-p90'`, from the held-out pressure P90 of 38.1 % over 4,060 rows on the [validation page](validation.md#results)). Until a calibrated one-sided conformal upper bound (`basis: 'conformal'`) is computed on held-out rows of the salted validation split, no fitted powder is labelled narrower than `loose`. Even with a smaller calibrated bound, $h$ never drops below $h_\text{input}$. Both `inputRelativeHalfWidth` ($h_\text{input}$) and `modelError` are returned alongside the effective `relativeHalfWidth` ($h$). The label describes the width of the simulation's pressure range, not a load:
 
 | Label      | $h$        |
 | ---------- | ---------- |
 | `tight`    | up to 10 % |
 | `moderate` | up to 25 % |
 | `loose`    | above 25 % |
-
-Code: `packages/ballistics/src/interior/fit-confidence.ts`, `powderConfidence`, `powderConfidenceRules`.
 
 The reasons do not change the label. They say what the range rests on or does not hold, in a fixed order:
 
@@ -262,8 +268,9 @@ The reasons do not change the label. They say what the range rests on or does no
 | `outside-similar-powders`   | the fitted burn coefficient lies more than 2 standard deviations of the prior from its center                                                                |
 | `extrapolated`              | a point of the range lies outside the fit's domain on the charge or barrel length axis                                                                       |
 | `input-refit-failed`        | the refit for an input failed, so the input is not in the range                                                                                              |
+| `held-out-pressure-error`   | the held-out pressure model error bound `modelError.bound` exceeds the fixed-input spread $h_\text{input}$                                                   |
 
-The thresholds are assumptions, to be tuned against real sessions. A `tight` label says that the inputs the range holds move the pressure little. It does not cover the model error of the inputs it leaves out, and a trend in the residuals, a prior far from the data or an extrapolation weaken it as the reasons say.
+Result and confidence: improved (adopted conservative default floor of 38.1 % and conformal calibration support; confidence medium on the synthetic safety gate and estimator, low on the final calibrated bound until `verify` runs on held-out salted validation rows; [research log](../research/interior-pressure-confidence-label.md)). On synthetic ladders with structural model error (`structure`), the previous label called all 40 fits `tight` at 36.0 % (velocity-only) and 38.5 % (with one pressure row) upper-bound coverage; with the held-out P90 floor all 40 read `loose` at 100.0 % coverage. The tuning screen and the workbench print the label together with the model error it includes (or state that an older saved fit includes input spread only and no model error). A trend in the residuals, a prior far from the data or an extrapolation weaken a fit as the reasons say.
 
 ### Identifiability
 

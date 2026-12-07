@@ -20,6 +20,12 @@ export function chiSquareQuantile(p: number, df: number): number;
 export function chiSquareSurvival(x: number, df: number): number;
 
 // @public
+export function conformalMinGroups(level: number): number;
+
+// @public
+export function conformalUpperBound(groups: readonly (readonly number[])[], level?: number): number | null;
+
+// @public
 export type Diagnostic<C extends string = string, P extends object = Record<string, never>> = {
     code: C;
     params: P;
@@ -156,7 +162,7 @@ export function shotsNeeded(relativeHalfWidth: number, level?: number): number;
 export function standardDeviationInfluence(velocities: readonly number[]): ShotInfluence[];
 
 // @public
-export type StatisticsIssue = Diagnostic<'probabilityOutsideUnit'> | Diagnostic<'levelOutsideUnit'> | Diagnostic<'confidenceLevelOutsideUnit'> | Diagnostic<'degreesOfFreedomNotPositive'> | Diagnostic<'degreesOfFreedomNotPositiveWhole'> | Diagnostic<'maxIterationsNotPositiveInteger'> | Diagnostic<'maxConditionOutOfRange'> | Diagnostic<'velocitiesNotFinite'> | Diagnostic<'relativeHalfWidthBelowMinimum'> | Diagnostic<'relativeHalfWidthOutOfReach'>;
+export type StatisticsIssue = Diagnostic<'probabilityOutsideUnit'> | Diagnostic<'levelOutsideUnit'> | Diagnostic<'confidenceLevelOutsideUnit'> | Diagnostic<'degreesOfFreedomNotPositive'> | Diagnostic<'degreesOfFreedomNotPositiveWhole'> | Diagnostic<'maxIterationsNotPositiveInteger'> | Diagnostic<'maxConditionOutOfRange'> | Diagnostic<'velocitiesNotFinite'> | Diagnostic<'scoresNotFinite'> | Diagnostic<'relativeHalfWidthBelowMinimum'> | Diagnostic<'relativeHalfWidthOutOfReach'>;
 
 // @public
 export function studentTwoSidedQuantile(level: number, df: number): number;

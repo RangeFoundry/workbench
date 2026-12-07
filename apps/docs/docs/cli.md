@@ -87,6 +87,14 @@ Rows that are not used are counted by reason: `unknownCartridge`, `unknownBullet
 
 A pressure is compared only with pressures of its own basis: `pressureByBasis` of each group holds the median and P90 of the pressure error and the rows for each basis (`transducer`, `case-contact`, `piezo`, `unstated`, ...). No value is converted between bases. `pressure` stays the error over every row in bar, all bases together.
 
+### Pressure upper bound
+
+`verify` computes a one-sided group-wise conformal upper bound on the signed relative peak-pressure excess $(p_\text{printed} - p_\text{model}) / p_\text{model}$ over used rows that print a pressure in bar and have a positive model peak, grouped by `table` (`unstated` without one) so each source carries equal weight ([validation page](models/validation.md#metrics)). Calibration runs on the held-out rows (`split`, or out-of-fold predictions of `training+validation` under `--folds`), never on in-sample training rows.
+
+- Top-level `pressureBound` holds `basis`, `level` (0.9), `groupBy` (`table`), `upperBound` (clamped at 0, null below `minGroups` = 9 groups), `groups`, `minGroups` and `rows`.
+- Each metrics block (`overall`, `byFamily`, `byPowder`, `grouped`, `estimatedCapacity`, and `folds.each[].overall`) carries `pressureBound` (null without pressure rows in bar): `rows`, `groups`, `underPredicted` (share of rows with $p_\text{printed} > p_\text{model}$), and leave-one-source-out `coverage` and `groupCoverage` (null when fewer than `minGroups + 1` = 10 calibration groups exist).
+- The table prints a `pressure upper bound` line when at least one pressure row in bar is present. A saved baseline written before `pressureBound` remains valid in `compare`.
+
 ### Errors by barrel class
 
 `byBarrel` of each group holds the velocity and pressure errors of `velocity` and `pressure` per barrel class, in the JSON only: `handgun` for a barrel under 300 mm, the limit of the start-pressure rule, else `rifle`. A class without a used row is left out. The two classes differ in error and in their share of each split, so a pooled median or P90 moves with the mix of rows; read a change by class, in `byBarrel` of `paired` or of each side. With `--per-row` each row carries its class as `barrel`; `paired` of `compare` and `folds.aggregate` give both classes in `byBarrel`, each quantity null without a row, with the bootstrap over the cartridges of the class. A baseline saved without the classes takes each row's class from the candidate.

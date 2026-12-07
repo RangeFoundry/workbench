@@ -10,6 +10,7 @@ export type StatisticsIssue =
   | Diagnostic<'maxIterationsNotPositiveInteger'>
   | Diagnostic<'maxConditionOutOfRange'>
   | Diagnostic<'velocitiesNotFinite'>
+  | Diagnostic<'scoresNotFinite'>
   | Diagnostic<'relativeHalfWidthBelowMinimum'>
   | Diagnostic<'relativeHalfWidthOutOfReach'>
 

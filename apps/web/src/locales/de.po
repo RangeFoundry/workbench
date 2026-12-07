@@ -355,6 +355,18 @@ msgstr "{kind} {n, decimal} hinzugefügt."
 msgid "targetEditor.scaleMean"
 msgstr "{kind}; Maßstab {deviation} % vom Mittel"
 
+# en: "{label} (includes {bound} % held-out pressure P90 model error)"
+msgid "powderConfidence.valueHeldOutP90"
+msgstr "{label} (schließt {bound} % zurückgehaltenen Druck-P90-Modellfehler ein)"
+
+# en: "{label} (includes +{bound} % conformal pressure upper bound)"
+msgid "powderConfidence.valueConformal"
+msgstr "{label} (schließt +{bound} % konforme obere Druckgrenze ein)"
+
+# en: "{label} (input spread only, no model error)"
+msgid "powderConfidence.valueNoModelError"
+msgstr "{label} (nur Eingabestreuung, kein Modellfehler)"
+
 # en: "{label} {value}."
 msgid "cartridgeDesigner.labelValue"
 msgstr "{label} {value}."
@@ -3940,6 +3952,18 @@ msgstr "Angepasste M3-Kurve"
 msgid "powderTune.fittedPowder"
 msgstr "Angepasstes Treibladungspulver"
 
+# en: "Fitted powder pressure label: {label} (includes {bound} % held-out pressure P90 model error)"
+msgid "powderConfidence.workbenchHeldOutP90"
+msgstr "Druckeinstufung des angepassten Treibladungspulvers: {label} (schließt {bound} % zurückgehaltenen Druck-P90-Modellfehler ein)"
+
+# en: "Fitted powder pressure label: {label} (includes +{bound} % conformal pressure upper bound)"
+msgid "powderConfidence.workbenchConformal"
+msgstr "Druckeinstufung des angepassten Treibladungspulvers: {label} (schließt +{bound} % konforme obere Druckgrenze ein)"
+
+# en: "Fitted powder pressure label: {label} (input spread only, no model error)"
+msgid "powderConfidence.workbenchNoModelError"
+msgstr "Druckeinstufung des angepassten Treibladungspulvers: {label} (nur Eingabestreuung, kein Modellfehler)"
+
 # en: "Fitted to data"
 msgid "powderDesigner.fittedData"
 msgstr "An Daten angepasst"
@@ -4391,6 +4415,10 @@ msgstr "Höhe an allen Ringen oder an keinem"
 # en: "Height, {unit}"
 msgid "targetDesigner.heightUnit"
 msgstr "Höhe, {unit}"
+
+# en: "Held-out peak-pressure error is wider than the input spread"
+msgid "powderTune.heldOutPressureError"
+msgstr "Der zurückgehaltene Spitzendruckfehler ist breiter als die Eingabestreuung"
 
 # en: "Hidden by the search or a filter"
 msgid "comparePicks.hiddenTitle"
@@ -5233,7 +5261,7 @@ msgid "disciplines.firearm.longGun"
 msgstr "Langwaffe"
 
 # en: "loose"
-msgid "powderTune.loose"
+msgid "powderConfidence.loose"
 msgstr "weit"
 
 # en: "Lot burn rate change"
@@ -5629,7 +5657,7 @@ msgid "powderRecord.modelParameters"
 msgstr "Modellparameter"
 
 # en: "moderate"
-msgid "powderTune.moderate"
+msgid "powderConfidence.moderate"
 msgstr "mittel"
 
 # en: "Molar mass"
@@ -7200,6 +7228,14 @@ msgstr "Druckexponent {exponent, decimal}, nicht 1: Die Abbrandgeschwindigkeit j
 msgid "burnRate.unfit.exponent"
 msgstr "Druckexponent ungleich 1: Die Abbrandgeschwindigkeit je Druck hängt vom Druck ab, daher gibt es keine einzelne Kurve."
 
+# en: "Pressure label: {label} (plus and minus {input} % from inputs; includes {bound} % held-out pressure P90 model error)"
+msgid "powderConfidence.tuneHeldOutP90"
+msgstr "Druckeinstufung: {label} (plus und minus {input} % aus Eingaben; schließt {bound} % zurückgehaltenen Druck-P90-Modellfehler ein)"
+
+# en: "Pressure label: {label} (plus and minus {input} % from inputs; includes +{bound} % conformal pressure upper bound)"
+msgid "powderConfidence.tuneConformal"
+msgstr "Druckeinstufung: {label} (plus und minus {input} % aus Eingaben; schließt +{bound} % konforme obere Druckgrenze ein)"
+
 # en: "Pressure of the gas present when the run starts, the primer gas taken as powder gas, in the pressure unit shown."
 msgid "interiorInput.ignitionPressureHelp"
 msgstr "Druck des Gases, das beim Start der Rechnung vorhanden ist, das Gas des Zündhütchens als Gas des Treibladungspulvers genommen, in der angezeigten Druckeinheit."
@@ -7215,10 +7251,6 @@ msgstr "Druckbereich"
 # en: "Pressure range, {unit}"
 msgid "powderCompare.pressureRangeUnit"
 msgstr "Druckbereich, {unit}"
-
-# en: "Pressure range: {label}, plus and minus {percent} %"
-msgid "powderTune.pressureRange"
-msgstr "Druckbereich: {label}, plus und minus {percent} %"
 
 # en: "Pressure the vivacity burn law refers to, in the pressure unit shown."
 msgid "interiorInput.referencePressureHelp"
@@ -9803,7 +9835,7 @@ msgid "powderDesigner.tickFittedParameter"
 msgstr "Kreuzen Sie mindestens einen angepassten Parameter an."
 
 # en: "tight"
-msgid "powderTune.tight"
+msgid "powderConfidence.tight"
 msgstr "eng"
 
 # en: "Time (s)"

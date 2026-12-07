@@ -1,10 +1,12 @@
 import { handgunBarrelLengthLimit } from '@rangefoundry/ballistics'
 import { compareKeys, fromSi } from '@rangefoundry/schema'
-import { percentile } from '@rangefoundry/statistics'
+import { conformalMinGroups, conformalUpperBound, percentile } from '@rangefoundry/statistics'
 import type { Outcome } from './evaluate.ts'
 import { reasons } from './evaluate.ts'
 import { basisOf } from './fit.ts'
+import type { foldPool } from './folds.ts'
 import type { Change, Evaluation, Metrics } from './result.ts'
+import type { Split } from './split.ts'
 
 type Used = Outcome & { prediction: { velocity: number; pressure: number } }
 
@@ -30,6 +32,121 @@ export const signedPressureError = (o: Used) =>
 const pressureError = (o: Used) => {
   const error = signedPressureError(o)
   return error === undefined ? undefined : Math.abs(error)
+}
+
+/** Signed relative excess of printed peak pressure over model peak pressure: (printed - model) / model; undefined without a printed pressure in bar or a positive model peak. */
+const signedPressureExcess = (o: Used) => {
+  const modelBar =
+    o.row.pressure === undefined || o.prediction.pressure <= 0
+      ? undefined
+      : fromSi('pressure', o.prediction.pressure)
+  return modelBar === undefined || o.row.pressure === undefined
+    ? undefined
+    : (o.row.pressure - modelBar) / modelBar
+}
+
+/** Nominal level of the one-sided conformal peak-pressure upper bound. */
+const pressureBoundLevel = 0.9
+
+/** One-sided conformal pressure upper bound for a source (`table`, or `unstated`), null when undefined. */
+export type PressureBoundFor = (source: string) => number | null
+
+const sourceOf = (o: Outcome) => o.row.table ?? 'unstated'
+
+const clampUpperBound = (q: number | null) => (q === null ? null : Math.max(0, q))
+
+/** Signed relative pressure excesses of used rows grouped by source table. */
+function pressureExcessBySource(items: readonly Outcome[]) {
+  const bySource = new Map<string, number[]>()
+  let rows = 0
+  for (const o of items) {
+    if (!isUsed(o)) continue
+    const excess = signedPressureExcess(o)
+    if (excess === undefined) continue
+    const source = sourceOf(o)
+    const list = bySource.get(source) ?? []
+    list.push(excess)
+    bySource.set(source, list)
+    rows++
+  }
+  return { bySource, rows }
+}
+
+/** Leave-one-source-out conformal upper bound per source in `bySource`, clamped at 0; null per source when G - 1 is below `minGroups`. */
+function leaveOneSourceOutBounds(
+  bySource: Map<string, number[]>,
+  level: number,
+  minGroups: number,
+) {
+  const loso = new Map<string, number | null>()
+  if (bySource.size - 1 < minGroups) {
+    for (const source of bySource.keys()) loso.set(source, null)
+    return loso
+  }
+  for (const source of bySource.keys()) {
+    const others = [...bySource.entries()].flatMap(([key, scores]) =>
+      key === source ? [] : [scores],
+    )
+    loso.set(source, clampUpperBound(conformalUpperBound(others, level)))
+  }
+  return loso
+}
+
+/** One-sided group-wise conformal upper bound on signed relative pressure excess (printed - model) / model grouped by source table, calibrated on held-out rows (`split` or out-of-fold); `boundFor` returns each calibration source's leave-one-source-out bound so no source enters its own coverage check, and the full bound for external sources. */
+export function pressureBoundOf(
+  calibration: readonly Outcome[],
+  basis: Split | typeof foldPool,
+  level = pressureBoundLevel,
+) {
+  const { bySource, rows } = pressureExcessBySource(calibration)
+  const minGroups = conformalMinGroups(level)
+  const upperBound = clampUpperBound(conformalUpperBound([...bySource.values()], level))
+  const loso = leaveOneSourceOutBounds(bySource, level, minGroups)
+  return {
+    summary: {
+      basis,
+      level,
+      groupBy: 'table' as const,
+      upperBound,
+      groups: bySource.size,
+      minGroups,
+      rows,
+    },
+    boundFor: (source: string) => (loso.has(source) ? (loso.get(source) ?? null) : upperBound),
+  }
+}
+
+/** Coverage of the one-sided pressure upper bound over `used` and share of rows where the model peak sits below the printed value. */
+function pressureBoundMetrics(used: readonly Used[], boundFor: PressureBoundFor) {
+  const { bySource, rows } = pressureExcessBySource(used)
+  if (rows === 0) return null
+  let under = 0
+  for (const scores of bySource.values()) for (const s of scores) if (s > 0) under++
+  const bounds = [...bySource.keys()].map((source) => [source, boundFor(source)] as const)
+  if (bounds.some(([, b]) => b === null))
+    return {
+      rows,
+      groups: bySource.size,
+      underPredicted: under / rows,
+      coverage: null,
+      groupCoverage: null,
+    }
+  let coveredRows = 0
+  let groupCoverageSum = 0
+  for (const [source, bound] of bounds) {
+    if (bound === null) continue
+    const scores = bySource.get(source) ?? []
+    const hit = scores.filter((s) => s <= bound).length
+    coveredRows += hit
+    groupCoverageSum += hit / scores.length
+  }
+  return {
+    rows,
+    groups: bySource.size,
+    underPredicted: under / rows,
+    coverage: coveredRows / rows,
+    groupCoverage: groupCoverageSum / bySource.size,
+  }
 }
 
 /** Percentile `q` (0 to 1) of `values`, at least one. */
@@ -169,7 +286,11 @@ function elasticityOf(used: readonly Used[]) {
 }
 
 /** The metrics of a group of rows; `halfWidth` is the interval of {@link halfWidthOf}, coverage null when a used row has none. */
-export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metrics {
+export function metricsOf(
+  items: readonly Outcome[],
+  halfWidth: HalfWidth,
+  pressureBound: PressureBoundFor = () => null,
+): Metrics {
   const used = items.filter(isUsed)
   const widthOf = typeof halfWidth === 'function' ? halfWidth : () => halfWidth
   const covered = used.filter((o) => {
@@ -205,12 +326,18 @@ export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metr
       used.length === 0 || used.some((o) => widthOf(o) === null)
         ? null
         : { coverage: covered.length / used.length },
+    pressureBound: pressureBoundMetrics(used, pressureBound),
     elasticity: elasticityOf(used),
   }
 }
 
 /** The groups of `items` by `key`, each with its metrics. */
-function grouped(items: readonly Outcome[], key: (o: Outcome) => string, halfWidth: HalfWidth) {
+function grouped(
+  items: readonly Outcome[],
+  key: (o: Outcome) => string,
+  halfWidth: HalfWidth,
+  pressureBound?: PressureBoundFor,
+) {
   const groups = new Map<string, Outcome[]>()
   for (const o of items) {
     const list = groups.get(key(o)) ?? []
@@ -220,7 +347,7 @@ function grouped(items: readonly Outcome[], key: (o: Outcome) => string, halfWid
   return Object.fromEntries(
     [...groups]
       .toSorted(([a], [b]) => compareKeys(a, b))
-      .map(([name, list]) => [name, metricsOf(list, halfWidth)]),
+      .map(([name, list]) => [name, metricsOf(list, halfWidth, pressureBound)]),
   )
 }
 
@@ -239,25 +366,32 @@ const keyOf: Record<Grouping, (o: Outcome) => string> = {
 }
 
 /** The metrics of the rows of `split`, all together and by family, powder and `by`. */
-export function groupsOf(split: readonly Outcome[], halfWidth: HalfWidth, by?: Grouping) {
+export function groupsOf(
+  split: readonly Outcome[],
+  halfWidth: HalfWidth,
+  by?: Grouping,
+  pressureBound?: PressureBoundFor,
+) {
   return {
-    overall: metricsOf(split, halfWidth),
-    byFamily: grouped(split, keyOf.family, halfWidth),
-    byPowder: grouped(split, keyOf.powder, halfWidth),
-    ...(by && { grouped: { by, groups: grouped(split, keyOf[by], halfWidth) } }),
+    overall: metricsOf(split, halfWidth, pressureBound),
+    byFamily: grouped(split, keyOf.family, halfWidth, pressureBound),
+    byPowder: grouped(split, keyOf.powder, halfWidth, pressureBound),
+    ...(by && { grouped: { by, groups: grouped(split, keyOf[by], halfWidth, pressureBound) } }),
   }
 }
 
-/** What one model gave on the rows of `split`, with the interval calibrated on `training`. */
+/** What one model gave on the rows of `split`, with the velocity interval calibrated on `training` and the one-sided pressure bound calibrated on `split`. */
 export function evaluate(
   split: readonly Outcome[],
   training: readonly Outcome[],
   by?: Grouping,
+  bound = pressureBoundOf(split, 'validation'),
 ): Omit<Evaluation, 'model' | 'modelVersion'> {
   const { byBarrel, trainingRows } = halfWidthOf(training)
   return {
     interval: { basis: 'training', byBarrel, trainingRows },
-    ...groupsOf(split, widthByBarrel(byBarrel), by),
+    pressureBound: bound.summary,
+    ...groupsOf(split, widthByBarrel(byBarrel), by, bound.boundFor),
   }
 }
 

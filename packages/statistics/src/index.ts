@@ -1,6 +1,7 @@
 export { bisect } from './bisect.ts'
 export { ipscPowerFactor, kineticEnergy, minimumImpulse } from './bullet-energy.ts'
 export { chiSquareCdf, chiSquareQuantile, chiSquareSurvival } from './chi-square.ts'
+export { conformalMinGroups, conformalUpperBound } from './conformal.ts'
 export { type Diagnostic, InputError, need, nth } from './errors.ts'
 export { fQuantileTwoNumeratorDegrees } from './f-distribution.ts'
 export type { HuberLoss } from './huber.ts'

@@ -1059,6 +1059,10 @@ msgstr "Druck {pressure} Pa nicht zulässig"
 msgid "refusal.airDensityOutsideRange"
 msgstr "Druck {pressure} Pa bei Temperatur {temperature} K ergibt eine Luftdichte von {density} kg/m3 außerhalb von 0 bis {max} kg/m3"
 
+# en: "pressure model error must be finite and at least 0"
+msgid "refusal.pressureModelErrorInvalid"
+msgstr "Der Druck-Modellfehler muss endlich und mindestens 0 sein"
+
 # en: "pressure rows use more than one basis: {rows}"
 msgid "refusal.pressureBasesMixed"
 msgstr "Druckzeilen auf mehr als einer Messgrundlage: {rows}"
@@ -1174,6 +1178,10 @@ msgstr "rifleSigma und lotSigma müssen positiv sein"
 # en: "sampling applies to a single run, not to a ladder"
 msgid "coreMessage.answer.samplingSingle"
 msgstr "Die Stichprobe gilt für eine einzelne Berechnung, nicht für einen Ladeleiter"
+
+# en: "scores must be finite"
+msgid "refusal.scoresNotFinite"
+msgstr "Die Werte müssen endlich sein"
 
 # en: "Sheet \"{name}\" has no table of two columns or more. Move the table to the first sheet."
 msgid "coreMessage.import.noTable"

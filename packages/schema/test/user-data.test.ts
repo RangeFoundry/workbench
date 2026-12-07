@@ -327,6 +327,19 @@ describe('userDataFile powder drafts and fits', () => {
   })
 })
 
+describe('userPowderFit pressureModelError', () => {
+  it('accepts held-out-p90 and conformal bounds and rejects negative bounds or unknown bases', () => {
+    expect(ok({ ...powderFit, pressureModelError: { bound: 0.381, basis: 'held-out-p90' } })).toBe(
+      true,
+    )
+    expect(ok({ ...powderFit, pressureModelError: { bound: 0.25, basis: 'conformal' } })).toBe(true)
+    expect(ok({ ...powderFit, pressureModelError: { bound: -0.01, basis: 'conformal' } })).toBe(
+      false,
+    )
+    expect(ok({ ...powderFit, pressureModelError: { bound: 0.2, basis: 'none' } })).toBe(false)
+  })
+})
+
 describe('userDataFile ids, manufacturers and faces', () => {
   it('refuses a powder with an id that is no UUID, and says why', () => {
     const r = userRecord.safeParse({ ...powderRecord, id: 'old-1' })

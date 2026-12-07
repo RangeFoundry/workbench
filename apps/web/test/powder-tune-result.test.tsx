@@ -91,8 +91,32 @@ describe('the result view of the tuning route', () => {
     for (const r of all) expect(shown).toContain(`<li>${reasonTexts[r].message}</li>`)
     // under a visible heading, and the label in no color of a verdict
     expect(shown).toContain('<h2 id="fit-because">Because</h2>')
-    expect(shown).toMatch(/<p class="fit-label">Pressure range: \w+, plus and minus/)
-    expect(shown).not.toMatch(/\bsafe\b/i)
+    expect(shown).toMatch(
+      /Pressure label: loose \(plus and minus \d+\.\d % from inputs; includes 38\.1 % held-out pressure P90 model error\)/,
+    )
+    expect(shown).not.toMatch(/\bsafe/i)
+  })
+
+  it('names a calibrated conformal upper bound as one-sided without plus and minus on the bound', () => {
+    const state = {
+      fit: fitted,
+      range: {
+        ...ranged,
+        confidence: {
+          ...ranged.confidence,
+          label: 'moderate' as const,
+          relativeHalfWidth: 0.18,
+          inputRelativeHalfWidth: 0.055,
+          modelError: { bound: 0.18, basis: 'conformal' as const },
+        },
+      },
+      running: false,
+    }
+    const shown = text(state)
+    expect(shown).toContain(
+      'Pressure label: moderate (plus and minus 5.5 % from inputs; includes +18.0 % conformal pressure upper bound)',
+    )
+    expect(shown).not.toMatch(/\bsafe/i)
   })
 
   it('lists the drawn velocity and band per charge step in the Chart data table', () => {

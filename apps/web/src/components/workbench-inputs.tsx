@@ -60,8 +60,9 @@ import {
 } from '../lib/interior-input.ts'
 import { hasSensitivity } from '../lib/interior-request.ts'
 import { productLabel } from '../lib/manufacturers.ts'
+import { workbenchPressureNote } from '../lib/powder-confidence-text.ts'
 import { newerFit } from '../lib/powder-designs.ts'
-import { loadFitMark, recordMark } from '../lib/powder-record.ts'
+import { isFitHandTuned, loadFitMark, recordMark } from '../lib/powder-record.ts'
 import { printedValue } from '../lib/print-format.ts'
 import { resetsToDefault } from '../lib/record-changes.ts'
 import { constructionRows, structureText } from '../lib/record-fields.ts'
@@ -1642,6 +1643,25 @@ function BurnlessNote() {
   )
 }
 
+/** The saved pressure confidence label of an active fitted powder design, hidden once hand-tuned. */
+function FitConfidenceNote() {
+  const { powderDesign, origin, fields, system } = useLoad()
+  const { i18n } = useLingui()
+  if (!powderDesign?.fit || isFitHandTuned(powderDesign, origin, siValues(fields), system))
+    return null
+  return (
+    <p className="note wide">
+      {workbenchPressureNote(
+        {
+          label: powderDesign.fit.confidence,
+          modelError: powderDesign.fit.pressureModelError,
+        },
+        i18n,
+      )}
+    </p>
+  )
+}
+
 /** The note on a load whose powder design has a newer fit, with the switch to it. */
 function NewerFitNote() {
   const { powderDesign, powderDesigns, pickPowderDesign } = useLoad()
@@ -1715,6 +1735,7 @@ function CardBody({ panel }: { panel: InputPanel }) {
         <LotField lot="powder" head />
         <ReplacedNote panel={panel} />
         <BurnlessNote />
+        <FitConfidenceNote />
         <NewerFitNote />
         {/* the charge first, the ladder right under it: the values a reloader changes most */}
         <LoadField name="charge" />

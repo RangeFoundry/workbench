@@ -7,6 +7,7 @@ import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
 import { TriangleExclamationPoint } from 'lucide-react'
 import { memo, useEffect, useRef } from 'react'
 import { useTranslation } from '../i18n/language.ts'
+import { linguiOf } from '../i18n/lingui.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import type { ErrorBody, InteriorResponse } from '../lib/api-types.ts'
@@ -20,6 +21,7 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { limitShare, limitWithValue } from '../lib/limit-text.ts'
 import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
 import { momentumParts, momentumText, momentumUnit } from '../lib/momentum.ts'
+import { workbenchPressureNote } from '../lib/powder-confidence-text.ts'
 import { type RunnableLadderKind, seatingLengthName } from '../lib/seating-ladder.ts'
 import { niceTicks } from '../lib/ticks.ts'
 import {
@@ -153,6 +155,7 @@ export function peakFacts(
   ok: Extract<Outcome, { kind: 'ok' }>,
   system: UnitSystem,
   t: Translator['t'],
+  i18n: I18n = linguiOf('en'),
 ) {
   const { result: r, pressureRange: range, sampled } = ok.body
   const tol = range.tolerances
@@ -209,6 +212,7 @@ export function peakFacts(
           failed,
           total: range.cases.length,
         }),
+    ok.powderFitConfidence ? `${workbenchPressureNote(ok.powderFitConfidence, i18n)}.` : undefined,
   ]
     .filter(Boolean)
     .join(' ')
@@ -443,12 +447,13 @@ export function Readouts({
   printed?: boolean
 }) {
   const { t } = useTranslation()
+  const { i18n } = useLingui()
   const { result: r, pressureRange: range } = ok.body
   const band = resultBand(ok.body, printed)
   const { ofMax, lead, ratio } = derived(ok, t)
   const p = (pa: number) => unit(formatQuantity('pressure', system, pa), system.pressure.symbol)
   const msUnit = (s: number) => unit(formatNumber(s * 1e3, 3), 'ms')
-  const peakTitle = peakFacts(ok, system, t)
+  const peakTitle = peakFacts(ok, system, t, i18n)
   const mipTitle = t(
     '0.1 times the bullet mass in g times the muzzle velocity in m/s ({source}).',
     {
@@ -509,6 +514,9 @@ export function Readouts({
             <dd className="readout-bar" data-level={meterLevel(ofMax.percent)} aria-hidden="true">
               <span style={{ width: `${Math.min(100, ofMax.percent)}%` }} />
             </dd>
+          )}
+          {ok.powderFitConfidence && (
+            <dd className="readout-fit">{workbenchPressureNote(ok.powderFitConfidence, i18n)}</dd>
           )}
           {readoutFact(peakTitle)}
         </div>

@@ -15,7 +15,7 @@ import { fileData, fromFile } from '../src/lib/powder-designer.ts'
 import { newerFit, powderDesigns } from '../src/lib/powder-designs.ts'
 import type { PowderFitReply } from '../src/lib/powder-fit.ts'
 import { answerPowderFit } from '../src/lib/powder-fit-answer.ts'
-import { fitMark, loadFitMark } from '../src/lib/powder-record.ts'
+import { fitMark, isFitHandTuned, loadFitMark } from '../src/lib/powder-record.ts'
 import { fittedPowder, maxFitPoints, refitOf } from '../src/lib/powder-save.ts'
 import type { TuneString } from '../src/lib/powder-tune.ts'
 import { presetUnits } from '../src/lib/units.ts'
@@ -73,7 +73,8 @@ describe('saving a fit as a user powder', () => {
     )
     expect(fit?.parameters).toEqual(['burnRate'])
     expect(fit?.date).toBe(date.toISOString())
-    expect(fit?.confidence).toBe(ranged.confidence.label)
+    expect(fit?.confidence).toBe('loose')
+    expect(fit?.pressureModelError).toEqual({ bound: 0.381, basis: 'held-out-p90' })
     expect(fit?.sessions).toEqual([`user:${session}`])
   })
 
@@ -242,6 +243,18 @@ describe('the fit mark', () => {
     expect(mark({ ...origin, vivacity: (origin.vivacity ?? 0) * 1.05 })).toBe(
       'simulation parameters, hand-tuned',
     )
+    expect(isFitHandTuned(design, origin, origin, system)).toBe(false)
+    expect(isFitHandTuned(design, origin, { ...origin, gamma: 1.3 }, system)).toBe(false)
+    expect(
+      isFitHandTuned(
+        design,
+        origin,
+        { ...origin, vivacity: (origin.vivacity ?? 0) * 1.05 },
+        system,
+      ),
+    ).toBe(true)
+    expect(isFitHandTuned({ powder: design.powder }, origin, origin, system)).toBe(false)
+    expect(isFitHandTuned(design, undefined, origin, system)).toBe(false)
     // an input of the fit is no fitted parameter
     expect(mark({ ...origin, gamma: 1.3 })).toContain('fitted to 5 strings')
     expect(loadFitMark({ powder: design.powder }, origin, origin, system, dayText)).toBe(undefined)

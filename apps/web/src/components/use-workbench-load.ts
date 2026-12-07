@@ -125,7 +125,7 @@ import { nth } from '../lib/nth.ts'
 import { intoParam } from '../lib/open-loads.ts'
 import { fittedAtDefaultStart, powderValues, recordFill } from '../lib/powder-compare.ts'
 import { type PowderDesign, powderDesigns, powderOf } from '../lib/powder-designs.ts'
-import { unchangedFromRecord } from '../lib/powder-record.ts'
+import { isFitHandTuned, unchangedFromRecord } from '../lib/powder-record.ts'
 import { tuneDetail, tuneHeld, writeTuneLoad } from '../lib/powder-tune.ts'
 import {
   droppedIds,
@@ -2944,6 +2944,13 @@ export function useWorkbenchState() {
         ],
       }),
       powderDesign: powderDesign?.name,
+      powderFitConfidence:
+        powderDesign?.fit && !isFitHandTuned(powderDesign, origin, siValues(a.run.fields), system)
+          ? {
+              label: powderDesign.fit.confidence,
+              modelError: powderDesign.fit.pressureModelError,
+            }
+          : undefined,
       identity: identityOf({
         cartridge,
         cartridgeDesign,

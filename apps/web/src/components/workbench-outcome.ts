@@ -9,6 +9,10 @@ import type { InteriorBody } from '../lib/interior-input.ts'
 import { rampAtJump } from '../lib/interior-request.ts'
 import { limitShare } from '../lib/limit-text.ts'
 import { nth } from '../lib/nth.ts'
+import {
+  type StoredPowderConfidence,
+  workbenchPressureNote,
+} from '../lib/powder-confidence-text.ts'
 import { rawWording } from '../lib/record-values.ts'
 import { type Gap, gapWords } from '../lib/resistance-gaps.ts'
 import type {
@@ -125,6 +129,8 @@ export type Outcome =
       volumeMeasured: boolean
       /** The user powder design whose model parameters the run's fields took. */
       powderDesign?: string | undefined
+      /** The saved pressure confidence label of the fitted user powder at the run, omitted once hand-tuned. */
+      powderFitConfidence?: StoredPowderConfidence | undefined
       /** The chosen cartridge's name when the powder record lists other cartridges only. */
       unlisted?: string | undefined
       /** Id of the cartridge record the run compared its limits with. */
@@ -421,6 +427,14 @@ export function resultNotes(
         ]
       : []),
     ...designs.flatMap((line) => (line ? [{ kind: 'note' as const, line }] : [])),
+    ...(ok.powderFitConfidence
+      ? [
+          {
+            kind: (ok.powderFitConfidence.modelError ? 'note' : 'message') as NoteKind,
+            line: workbenchPressureNote(ok.powderFitConfidence, i18n),
+          },
+        ]
+      : []),
     ...noRampNotes(ok, t),
     ...(ok.sensitivityDefault
       ? [

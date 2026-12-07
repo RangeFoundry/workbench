@@ -1,8 +1,10 @@
+import { useLingui } from '@lingui/react'
 import { ActionIcon, Button, Popover } from '@mantine/core'
 import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber } from '../i18n/number.ts'
+import { workbenchPressureNote } from '../lib/powder-confidence-text.ts'
 import { formatQuantity, type UnitSystem, withUnit } from '../lib/units.ts'
 import { bandLine, rangeCardNote, rangeHero, resultBand } from '../lib/workbench.ts'
 import { AppPopover, popoverWidth } from './app-popover.tsx'
@@ -46,6 +48,7 @@ function PeakPressure({
   system: UnitSystem
 }) {
   const { t } = useTranslation()
+  const { i18n } = useLingui()
   const ofMax = derived(ok, t).ofMax
   const band = resultBand(ok.body)
   const p = (pa: number) => withUnit('pressure', system, pa)
@@ -65,6 +68,9 @@ function PeakPressure({
               unit: system.pressure.symbol,
             })}
           </dd>
+          {ok.powderFitConfidence && (
+            <dd className="readout-fit">{workbenchPressureNote(ok.powderFitConfidence, i18n)}</dd>
+          )}
         </div>
         {ofMax?.limit.pressure && (
           <div>
@@ -88,7 +94,7 @@ function PeakPressure({
           </ActionIcon>
         </Popover.Target>
         <Popover.Dropdown>
-          <p className="range-help">{peakFacts(ok, system, t)}</p>
+          <p className="range-help">{peakFacts(ok, system, t, i18n)}</p>
         </Popover.Dropdown>
       </AppPopover>
     </>

@@ -247,48 +247,82 @@ const withWidth = (range: typeof velocityRange, width: number) => ({
   relativeHalfWidth: width,
 })
 
-/** The label of the velocity-only fit at the relative half-width `w`. */
-const labelAt = (w: number) => powderConfidence(velocityFit, withWidth(velocityRange, w)).label
+/** The label of the velocity-only fit at the relative half-width `w`, with an optional model-error floor. */
+const labelAt = (
+  w: number,
+  modelError?: { readonly bound: number; readonly basis: 'held-out-p90' | 'conformal' },
+) =>
+  powderConfidence(
+    velocityFit,
+    withWidth(velocityRange, w),
+    modelError ? { modelError } : undefined,
+  ).label
 
 describe('confidence label', () => {
-  it('sets the label from the relative half-width at 10 % and 25 %', () => {
-    expect([
-      labelAt(0.05),
-      labelAt(0.1),
-      labelAt(0.1001),
-      labelAt(0.25),
-      labelAt(0.2501),
-      labelAt(0.6),
-    ]).toEqual(['tight', 'tight', 'moderate', 'moderate', 'loose', 'loose'])
+  it('never labels narrower than the 38.1 % held-out pressure P90 floor by default and widens monotonically', () => {
+    expect([labelAt(0.05), labelAt(0.1), labelAt(0.25), labelAt(0.381), labelAt(0.5)]).toEqual([
+      'loose',
+      'loose',
+      'loose',
+      'loose',
+      'loose',
+    ])
+    const narrow = powderConfidence(velocityFit, withWidth(velocityRange, 0.05))
+    expect(narrow.relativeHalfWidth).toBe(0.381)
+    expect(narrow.inputRelativeHalfWidth).toBe(0.05)
+    expect(narrow.modelError).toEqual({ bound: 0.381, basis: 'held-out-p90' })
+    expect(narrow.reasons).toContain('held-out-pressure-error')
+    const wider = powderConfidence(velocityFit, withWidth(velocityRange, 0.5))
+    expect(wider.relativeHalfWidth).toBe(0.5)
+    expect(wider.inputRelativeHalfWidth).toBe(0.5)
+    expect(wider.reasons).not.toContain('held-out-pressure-error')
   })
 
-  it('states the basis and the reasons of a velocity-only fit with an estimated capacity', () => {
+  it('keeps the held-out floor even with a pressure row and measured capacity, while dropping no-pressure', () => {
     const c = powderConfidence(velocityFit, velocityRange)
-    expect(c.reasons).toEqual(['no-pressure', 'capacity-estimated'])
+    expect(c.reasons).toEqual(['no-pressure', 'capacity-estimated', 'held-out-pressure-error'])
     expect(c.basis).toBe('from-scratch')
-    expect(c.relativeHalfWidth).toBe(velocityRange.relativeHalfWidth)
-    expect(c.label).toBe('tight')
-    // looser energy and capacity uncertainties widen the range into the next classes
-    const label = (energy: number) =>
-      powderConfidence(
-        velocityFit,
-        powderPressureRange(velocityFit, velocityOnly, {
-          inputs: { propellantEnergy: { standardUncertainty: energy } },
-        }),
-      )
-    expect(label(0.05).label).toBe('moderate')
-    expect(label(0.1).label).toBe('loose')
-  })
-
-  it('drops no-pressure and tightens with a pressure row and a measured capacity', () => {
+    expect(c.inputRelativeHalfWidth).toBe(velocityRange.relativeHalfWidth)
+    expect(c.relativeHalfWidth).toBe(0.381)
+    expect(c.label).toBe('loose')
     const f = fitLadder(withPressure)
     const r = powderPressureRange(f, withPressure, {
       inputs: { caseCapacity: { basis: 'measured' } },
     })
-    const c = powderConfidence(f, r)
-    expect(c.reasons).toEqual([])
-    expect(c.label).toBe('tight')
-    expect(c.relativeHalfWidth).toBeLessThan(velocityRange.relativeHalfWidth)
+    const measured = powderConfidence(f, r)
+    expect(measured.reasons).toEqual(['held-out-pressure-error'])
+    expect(measured.label).toBe('loose')
+    expect(measured.inputRelativeHalfWidth).toBeLessThan(velocityRange.relativeHalfWidth)
+    expect(measured.relativeHalfWidth).toBe(0.381)
+  })
+})
+
+describe('confidence label with a calibrated conformal bound', () => {
+  it('applies a calibrated conformal bound as a floor against the 10 % and 25 % thresholds', () => {
+    const low = { bound: 0.05, basis: 'conformal' as const }
+    expect([
+      labelAt(0.05, low),
+      labelAt(0.1, low),
+      labelAt(0.1001, low),
+      labelAt(0.25, low),
+      labelAt(0.2501, low),
+      labelAt(0.6, low),
+    ]).toEqual(['tight', 'tight', 'moderate', 'moderate', 'loose', 'loose'])
+    const mid = { bound: 0.2, basis: 'conformal' as const }
+    const floored = powderConfidence(velocityFit, withWidth(velocityRange, 0.05), {
+      modelError: mid,
+    })
+    expect(floored.label).toBe('moderate')
+    expect(floored.relativeHalfWidth).toBe(0.2)
+    expect(floored.inputRelativeHalfWidth).toBe(0.05)
+    expect(floored.modelError).toEqual(mid)
+    expect(floored.reasons).toContain('held-out-pressure-error')
+    const inputDominates = powderConfidence(velocityFit, withWidth(velocityRange, 0.3), {
+      modelError: mid,
+    })
+    expect(inputDominates.label).toBe('loose')
+    expect(inputDominates.relativeHalfWidth).toBe(0.3)
+    expect(inputDominates.reasons).not.toContain('held-out-pressure-error')
   })
 })
 
@@ -302,6 +336,7 @@ describe('confidence label flags', () => {
       'capacity-estimated',
       'narrow-ladder',
       'extrapolated',
+      'held-out-pressure-error',
     ])
   })
 
@@ -379,5 +414,11 @@ describe('confidence label flags of priors and refits', () => {
     expect(() => powderConfidence(velocityFit, withWidth(velocityRange, Number.NaN))).toThrow(
       InputError,
     )
+    for (const bad of [-0.01, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(() =>
+        powderConfidence(velocityFit, velocityRange, {
+          modelError: { bound: bad, basis: 'conformal' },
+        }),
+      ).toThrow(InputError)
   })
 })

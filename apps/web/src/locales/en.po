@@ -268,6 +268,15 @@ msgstr "{kind} {n, decimal} added."
 msgid "targetEditor.scaleMean"
 msgstr "{kind}; scale {deviation} % from the mean"
 
+msgid "powderConfidence.valueHeldOutP90"
+msgstr "{label} (includes {bound} % held-out pressure P90 model error)"
+
+msgid "powderConfidence.valueConformal"
+msgstr "{label} (includes +{bound} % conformal pressure upper bound)"
+
+msgid "powderConfidence.valueNoModelError"
+msgstr "{label} (input spread only, no model error)"
+
 msgid "cartridgeDesigner.labelValue"
 msgstr "{label} {value}."
 
@@ -2957,6 +2966,15 @@ msgstr "Fitted M3 curve"
 msgid "powderTune.fittedPowder"
 msgstr "Fitted powder"
 
+msgid "powderConfidence.workbenchHeldOutP90"
+msgstr "Fitted powder pressure label: {label} (includes {bound} % held-out pressure P90 model error)"
+
+msgid "powderConfidence.workbenchConformal"
+msgstr "Fitted powder pressure label: {label} (includes +{bound} % conformal pressure upper bound)"
+
+msgid "powderConfidence.workbenchNoModelError"
+msgstr "Fitted powder pressure label: {label} (input spread only, no model error)"
+
 msgid "powderDesigner.fittedData"
 msgstr "Fitted to data"
 
@@ -3295,6 +3313,9 @@ msgstr "height on all rings or on none"
 
 msgid "targetDesigner.heightUnit"
 msgstr "Height, {unit}"
+
+msgid "powderTune.heldOutPressureError"
+msgstr "Held-out peak-pressure error is wider than the input spread"
 
 msgid "comparePicks.hiddenTitle"
 msgstr "Hidden by the search or a filter"
@@ -3926,7 +3947,7 @@ msgstr "Loads you save show here."
 msgid "disciplines.firearm.longGun"
 msgstr "Long gun"
 
-msgid "powderTune.loose"
+msgid "powderConfidence.loose"
 msgstr "loose"
 
 msgid "lotRows.fraction"
@@ -4223,7 +4244,7 @@ msgstr "Model output from fitted M3 parameters, not manufacturer data."
 msgid "powderRecord.modelParameters"
 msgstr "Model parameters"
 
-msgid "powderTune.moderate"
+msgid "powderConfidence.moderate"
 msgstr "moderate"
 
 msgid "powderDesigner.molarMass"
@@ -5402,6 +5423,12 @@ msgstr "Pressure exponent {exponent, decimal}, not 1: the burn rate per pressure
 msgid "burnRate.unfit.exponent"
 msgstr "Pressure exponent other than 1: the burn rate per pressure depends on the pressure, so there is no single curve."
 
+msgid "powderConfidence.tuneHeldOutP90"
+msgstr "Pressure label: {label} (plus and minus {input} % from inputs; includes {bound} % held-out pressure P90 model error)"
+
+msgid "powderConfidence.tuneConformal"
+msgstr "Pressure label: {label} (plus and minus {input} % from inputs; includes +{bound} % conformal pressure upper bound)"
+
 msgid "interiorInput.ignitionPressureHelp"
 msgstr "Pressure of the gas present when the run starts, the primer gas taken as powder gas, in the pressure unit shown."
 
@@ -5413,9 +5440,6 @@ msgstr "Pressure range"
 
 msgid "powderCompare.pressureRangeUnit"
 msgstr "Pressure range, {unit}"
-
-msgid "powderTune.pressureRange"
-msgstr "Pressure range: {label}, plus and minus {percent} %"
 
 msgid "interiorInput.referencePressureHelp"
 msgstr "Pressure the vivacity burn law refers to, in the pressure unit shown."
@@ -7354,7 +7378,7 @@ msgstr "Tick 2 to 4 bullets in the list, then Compare."
 msgid "powderDesigner.tickFittedParameter"
 msgstr "Tick at least one fitted parameter."
 
-msgid "powderTune.tight"
+msgid "powderConfidence.tight"
 msgstr "tight"
 
 msgid "events.time"

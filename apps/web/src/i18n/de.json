@@ -545,6 +545,7 @@
   "Power factor (IPSC)": "Power-Faktor (IPSC)",
   "Pressure": "Druck",
   "Pressure ({unit})": "Druck ({unit})",
+  "Pressure label": "Druckeinstufung",
   "Pressure limits": "Druckgrenzwerte",
   "Pressure limits of the cartridge": "Druckgrenzwerte der Patrone",
   "Pressure limits: C.I.P. TDCC, cartridge record {name}": "Druckgrenzwerte: C.I.P. TDCC, Patronendatensatz {name}",

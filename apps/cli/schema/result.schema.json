@@ -118,6 +118,58 @@
           "required": ["basis", "trainingRows"],
           "additionalProperties": false
         },
+        "pressureBound": {
+          "description": "One-sided group-wise conformal upper bound on peak pressure calibrated on held-out rows; absent in a result written before it.",
+          "type": "object",
+          "properties": {
+            "basis": {
+              "type": "string",
+              "enum": ["test", "validation", "training", "training+validation"],
+              "description": "Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`."
+            },
+            "level": {
+              "type": "number",
+              "description": "Nominal one-sided coverage level (0.9)."
+            },
+            "groupBy": {
+              "type": "string",
+              "const": "table",
+              "description": "Source grouping key (`table`, or `unstated` without one)."
+            },
+            "upperBound": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "description": "A fraction: 0.034 is 3.4 %."
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Group-wise pooled-CDF conformal upper quantile of (printed - model) / model clamped at 0; null when `groups` is below `minGroups`."
+            },
+            "groups": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Distinct source tables with pressure rows in `basis`."
+            },
+            "minGroups": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Fewest source tables required to define a bound at `level`."
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Used pressure rows in bar with positive model peak in `basis`."
+            }
+          },
+          "required": ["basis", "level", "groupBy", "upperBound", "groups", "minGroups", "rows"],
+          "additionalProperties": false
+        },
         "overall": {
           "type": "object",
           "properties": {
@@ -270,6 +322,10 @@
                 }
               ],
               "description": "Coverage of the 90 % interval; null without rows or without an interval."
+            },
+            "pressureBound": {
+              "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+              "$ref": "#/$defs/pressureBoundMetrics"
             },
             "elasticity": {
               "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -436,6 +492,10 @@
                   }
                 ],
                 "description": "Coverage of the 90 % interval; null without rows or without an interval."
+              },
+              "pressureBound": {
+                "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                "$ref": "#/$defs/pressureBoundMetrics"
               },
               "elasticity": {
                 "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -604,6 +664,10 @@
                   }
                 ],
                 "description": "Coverage of the 90 % interval; null without rows or without an interval."
+              },
+              "pressureBound": {
+                "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                "$ref": "#/$defs/pressureBoundMetrics"
               },
               "elasticity": {
                 "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -781,6 +845,10 @@
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
                   },
+                  "pressureBound": {
+                    "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                    "$ref": "#/$defs/pressureBoundMetrics"
+                  },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
                     "$ref": "#/$defs/chargeElasticity"
@@ -948,6 +1016,10 @@
               ],
               "description": "Coverage of the 90 % interval; null without rows or without an interval."
             },
+            "pressureBound": {
+              "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+              "$ref": "#/$defs/pressureBoundMetrics"
+            },
             "elasticity": {
               "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
               "$ref": "#/$defs/chargeElasticity"
@@ -1109,6 +1181,10 @@
                 }
               ],
               "description": "Coverage of the 90 % interval; null without rows or without an interval."
+            },
+            "pressureBound": {
+              "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+              "$ref": "#/$defs/pressureBoundMetrics"
             },
             "elasticity": {
               "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -1750,6 +1826,10 @@
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
                       },
+                      "pressureBound": {
+                        "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                        "$ref": "#/$defs/pressureBoundMetrics"
+                      },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
                         "$ref": "#/$defs/chargeElasticity"
@@ -2086,6 +2166,66 @@
               "required": ["basis", "trainingRows"],
               "additionalProperties": false
             },
+            "pressureBound": {
+              "description": "One-sided group-wise conformal upper bound on peak pressure calibrated on held-out rows; absent in a result written before it.",
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "type": "string",
+                  "enum": ["test", "validation", "training", "training+validation"],
+                  "description": "Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`."
+                },
+                "level": {
+                  "type": "number",
+                  "description": "Nominal one-sided coverage level (0.9)."
+                },
+                "groupBy": {
+                  "type": "string",
+                  "const": "table",
+                  "description": "Source grouping key (`table`, or `unstated` without one)."
+                },
+                "upperBound": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "description": "A fraction: 0.034 is 3.4 %."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Group-wise pooled-CDF conformal upper quantile of (printed - model) / model clamped at 0; null when `groups` is below `minGroups`."
+                },
+                "groups": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Distinct source tables with pressure rows in `basis`."
+                },
+                "minGroups": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Fewest source tables required to define a bound at `level`."
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Used pressure rows in bar with positive model peak in `basis`."
+                }
+              },
+              "required": [
+                "basis",
+                "level",
+                "groupBy",
+                "upperBound",
+                "groups",
+                "minGroups",
+                "rows"
+              ],
+              "additionalProperties": false
+            },
             "overall": {
               "type": "object",
               "properties": {
@@ -2238,6 +2378,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "pressureBound": {
+                  "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                  "$ref": "#/$defs/pressureBoundMetrics"
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -2404,6 +2548,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "pressureBound": {
+                    "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                    "$ref": "#/$defs/pressureBoundMetrics"
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -2572,6 +2720,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "pressureBound": {
+                    "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                    "$ref": "#/$defs/pressureBoundMetrics"
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -2749,6 +2901,10 @@
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
                       },
+                      "pressureBound": {
+                        "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                        "$ref": "#/$defs/pressureBoundMetrics"
+                      },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
                         "$ref": "#/$defs/chargeElasticity"
@@ -2916,6 +3072,10 @@
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
                 },
+                "pressureBound": {
+                  "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                  "$ref": "#/$defs/pressureBoundMetrics"
+                },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
                   "$ref": "#/$defs/chargeElasticity"
@@ -3077,6 +3237,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "pressureBound": {
+                  "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                  "$ref": "#/$defs/pressureBoundMetrics"
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -3348,6 +3512,66 @@
               "required": ["basis", "trainingRows"],
               "additionalProperties": false
             },
+            "pressureBound": {
+              "description": "One-sided group-wise conformal upper bound on peak pressure calibrated on held-out rows; absent in a result written before it.",
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "type": "string",
+                  "enum": ["test", "validation", "training", "training+validation"],
+                  "description": "Held-out rows the conformal bound is calibrated on: the scored split (`validation`, etc.) or `training+validation` out-of-fold rows with `--folds`."
+                },
+                "level": {
+                  "type": "number",
+                  "description": "Nominal one-sided coverage level (0.9)."
+                },
+                "groupBy": {
+                  "type": "string",
+                  "const": "table",
+                  "description": "Source grouping key (`table`, or `unstated` without one)."
+                },
+                "upperBound": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "description": "A fraction: 0.034 is 3.4 %."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Group-wise pooled-CDF conformal upper quantile of (printed - model) / model clamped at 0; null when `groups` is below `minGroups`."
+                },
+                "groups": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Distinct source tables with pressure rows in `basis`."
+                },
+                "minGroups": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Fewest source tables required to define a bound at `level`."
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Used pressure rows in bar with positive model peak in `basis`."
+                }
+              },
+              "required": [
+                "basis",
+                "level",
+                "groupBy",
+                "upperBound",
+                "groups",
+                "minGroups",
+                "rows"
+              ],
+              "additionalProperties": false
+            },
             "overall": {
               "type": "object",
               "properties": {
@@ -3500,6 +3724,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "pressureBound": {
+                  "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                  "$ref": "#/$defs/pressureBoundMetrics"
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -3666,6 +3894,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "pressureBound": {
+                    "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                    "$ref": "#/$defs/pressureBoundMetrics"
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -3834,6 +4066,10 @@
                       }
                     ],
                     "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                  },
+                  "pressureBound": {
+                    "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                    "$ref": "#/$defs/pressureBoundMetrics"
                   },
                   "elasticity": {
                     "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -4011,6 +4247,10 @@
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
                       },
+                      "pressureBound": {
+                        "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                        "$ref": "#/$defs/pressureBoundMetrics"
+                      },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
                         "$ref": "#/$defs/chargeElasticity"
@@ -4178,6 +4418,10 @@
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
                 },
+                "pressureBound": {
+                  "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                  "$ref": "#/$defs/pressureBoundMetrics"
+                },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
                   "$ref": "#/$defs/chargeElasticity"
@@ -4339,6 +4583,10 @@
                     }
                   ],
                   "description": "Coverage of the 90 % interval; null without rows or without an interval."
+                },
+                "pressureBound": {
+                  "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                  "$ref": "#/$defs/pressureBoundMetrics"
                 },
                 "elasticity": {
                   "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
@@ -5778,6 +6026,10 @@
                         ],
                         "description": "Coverage of the 90 % interval; null without rows or without an interval."
                       },
+                      "pressureBound": {
+                        "description": "One-sided conformal peak-pressure upper bound coverage and under-prediction share; null without pressure rows in bar; absent in a result written before it.",
+                        "$ref": "#/$defs/pressureBoundMetrics"
+                      },
                       "elasticity": {
                         "description": "The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.",
                         "$ref": "#/$defs/chargeElasticity"
@@ -6052,6 +6304,60 @@
         "required": ["rows", "velocity", "pressure"],
         "additionalProperties": false
       }
+    },
+    "pressureBoundMetrics": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Used rows with a printed peak pressure in bar and a positive model peak."
+            },
+            "groups": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Distinct source tables (`table`, or `unstated`) among those rows."
+            },
+            "underPredicted": {
+              "type": "number",
+              "description": "Share of those rows whose printed peak pressure is above the model peak pressure."
+            },
+            "coverage": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "description": "A fraction: 0.034 is 3.4 %."
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Share of those rows with printed peak pressure at most model * (1 + upperBound), scored by leave-one-source-out conformal bounds; null when too few source groups exist."
+            },
+            "groupCoverage": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "description": "A fraction: 0.034 is 3.4 %."
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mean over the source tables present of each source table’s leave-one-source-out coverage; null when `coverage` is null."
+            }
+          },
+          "required": ["rows", "groups", "underPredicted", "coverage", "groupCoverage"],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "chargeElasticity": {
       "type": "object",

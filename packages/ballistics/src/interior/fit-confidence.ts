@@ -487,8 +487,19 @@ export function similarPowdersPrior(
   }
 }
 
-/** Confidence label of the fit's range: the relative half-width of the peak-pressure range is up to 10 %, up to 25 %, or above. */
+/** Confidence label of the fit's range: effective peak-pressure relative width up to 10 %, up to 25 %, or above, never narrower than the held-out pressure model error allows. */
 export type PowderFitLabel = 'tight' | 'moderate' | 'loose'
+
+/** How the held-out peak-pressure model error floor was obtained: `held-out-p90` (uncalibrated held-out P90 fallback) or `conformal` (group-wise conformal upper bound on held-out rows). */
+export type PressureModelErrorBasis = 'held-out-p90' | 'conformal'
+
+/** Held-out peak-pressure model error applied as a floor on the confidence label. */
+export interface PressureModelError {
+  /** One-sided upper bound or held-out P90, as a relative fraction (at least 0). */
+  readonly bound: number
+  /** How `bound` was obtained. */
+  readonly basis: PressureModelErrorBasis
+}
 
 /** Why the label is not better, or what the fit rests on. */
 export type PowderConfidenceReason =
@@ -501,13 +512,16 @@ export type PowderConfidenceReason =
   | 'weak-prior'
   | 'extrapolated'
   | 'input-refit-failed'
+  | 'held-out-pressure-error'
 
-/** Thresholds of the label and of the reasons. */
+/** Thresholds of the label, of the held-out model-error floor, and of the reasons. */
 export interface PowderConfidenceRules {
-  /** Largest relative half-width of a `tight` range. */
+  /** Largest effective relative width of a `tight` range. */
   readonly tight: number
-  /** Largest relative half-width of a `moderate` range. */
+  /** Largest effective relative width of a `moderate` range. */
   readonly moderate: number
+  /** Held-out peak-pressure P90 relative error applied as the default floor until a calibrated conformal bound exists (`apps/docs/docs/models/validation.md`). */
+  readonly heldOutPressureP90: number
   /** `narrow-ladder` below this ratio of the largest to the smallest ladder charge. */
   readonly narrowRatio: number
   /** `start-pressure-correlated` above this magnitude of the correlation with the burn coefficient. */
@@ -518,10 +532,11 @@ export interface PowderConfidenceRules {
   readonly priorSpread: number
 }
 
-/** The thresholds in use. Assumptions, to be tuned against real sessions. */
+/** The thresholds in use; `heldOutPressureP90` is the held-out pressure P90 of `apps/docs/docs/models/validation.md` until a calibrated bound replaces it. */
 export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
   tight: 0.1,
   moderate: 0.25,
+  heldOutPressureP90: 0.381,
   narrowRatio: 1.1,
   correlation: 0.9,
   trendRows: 5,
@@ -530,20 +545,26 @@ export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
 
 /** Label and reasons of a powder fit. */
 export interface PowderConfidence {
-  /** Width class of the range: `tight`, `moderate` or `loose`. */
+  /** Width class of the range: `tight`, `moderate` or `loose`, never narrower than `modelError.bound` allows. */
   label: PowderFitLabel
   /** Every reason that applies, in a fixed order; they do not change the label. */
   reasons: PowderConfidenceReason[]
   /** What the fit started from. */
   basis: PowderFit['basis']
-  /** The relative half-width the label is set from. */
+  /** Effective relative width the label is set from: the larger of `inputRelativeHalfWidth` and `modelError.bound`. */
   relativeHalfWidth: number
+  /** Relative half-width from the fit covariance and fixed-input refits alone, without model error. */
+  inputRelativeHalfWidth: number
+  /** Held-out peak-pressure model error included in `relativeHalfWidth` and `label`. */
+  modelError: PressureModelError
 }
 
 /** Option of `powderConfidence`. */
 export interface PowderConfidenceOptions {
   /** The prior the fit was given, when it came from `similarPowdersPrior`. */
   similar?: SimilarPowdersPrior | undefined
+  /** Calibrated held-out peak-pressure model error floor; default `heldOutPressureP90` (`held-out-p90`). */
+  modelError?: PressureModelError | undefined
 }
 
 /** Velocity residuals ordered by charge in one or two sign blocks while above their uncertainties (chi-square per row above 1): the model misses a trend, not noise; only a fit with velocity sigmas is tested. */
@@ -617,20 +638,34 @@ function labelOf(w: number, rules: PowderConfidenceRules): PowderFitLabel {
   return w <= rules.moderate ? 'moderate' : 'loose'
 }
 
-/** Label of a fit's pressure range by its relative half-width, with the reasons that apply (`apps/docs/docs/models/interior-powder-fit.md`, "Confidence label"); it describes the simulation's uncertainty, not a load. */
+/** Label of a fit's pressure range by the larger of its input relative half-width and the held-out peak-pressure model error floor, with the reasons that apply (`apps/docs/docs/models/interior-powder-fit.md`, "Confidence label"); it describes the simulation's uncertainty, not a load. */
 export function powderConfidence(
   fit: PowderFit,
   range: PowderPressureRange,
   options: PowderConfidenceOptions = {},
 ): PowderConfidence {
   const rules = powderConfidenceRules
-  const w = range.relativeHalfWidth
-  need(Number.isFinite(w), { code: 'rangeWithoutWidth', params: {} })
-  const reasons = [...ladderReasons(fit, range), ...rangeReasons(fit, range, options.similar)]
+  const inputWidth = range.relativeHalfWidth
+  need(Number.isFinite(inputWidth), { code: 'rangeWithoutWidth', params: {} })
+  const modelError: PressureModelError = options.modelError
+    ? { bound: options.modelError.bound, basis: options.modelError.basis }
+    : { bound: rules.heldOutPressureP90, basis: 'held-out-p90' }
+  need(Number.isFinite(modelError.bound) && modelError.bound >= 0, {
+    code: 'pressureModelErrorInvalid',
+    params: {},
+  })
+  const w = Math.max(inputWidth, modelError.bound)
+  const reasons: PowderConfidenceReason[] = [
+    ...ladderReasons(fit, range),
+    ...rangeReasons(fit, range, options.similar),
+    ...(modelError.bound > inputWidth ? (['held-out-pressure-error'] as const) : []),
+  ]
   return {
     label: labelOf(w, rules),
     reasons,
     basis: fit.basis,
     relativeHalfWidth: w,
+    inputRelativeHalfWidth: inputWidth,
+    modelError,
   }
 }

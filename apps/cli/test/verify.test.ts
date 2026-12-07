@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { verify } from '../src/commands.ts'
+import { compare, verify } from '../src/commands.ts'
 import { Refusal } from '../src/errors.ts'
 import type { Metrics } from '../src/result.ts'
 import { rowsPath } from './data.ts'
@@ -240,5 +240,54 @@ describe('verify on the other splits', () => {
     const r = await verify({ ...options, rows: only })
     expect(r.interval).toEqual({ basis: 'training', byBarrel: {}, trainingRows: 0 })
     expect(r.overall.interval).toBeNull()
+  })
+})
+
+describe('verify pressure upper bound', () => {
+  it('calibrates on held-out validation rows rather than in-sample training rows', async () => {
+    const training = Array.from({ length: 10 }, (_, i) => ({
+      cartridge: '30-br',
+      charge: 2.0 + 0.05 * i,
+      velocity: 0,
+      pressure: 0,
+      table: `t${i}`,
+    }))
+    // printed = (1 + excess) * model for excess 0.31..0.40 -> full bound 0.40, LOSO coverage 9/10
+    const validation = Array.from({ length: 10 }, (_, i) => {
+      const excess = 0.31 + 0.01 * i
+      return {
+        cartridge: '308-match',
+        charge: 2.0 + 0.05 * i,
+        velocity: 0,
+        pressure: 1 / (1 + excess) - 1,
+        table: `v${i}`,
+      }
+    })
+    const rows = writeRows(rowsCsv([...training, ...validation]))
+    const r = await verify({ ...options, rows })
+    expect(r.pressureBound).toEqual({
+      basis: 'validation',
+      level: 0.9,
+      groupBy: 'table',
+      upperBound: expect.closeTo(0.4, 9),
+      groups: 10,
+      minGroups: 9,
+      rows: 10,
+    })
+    expect(r.overall.pressureBound).toEqual({
+      rows: 10,
+      groups: 10,
+      underPredicted: 1,
+      coverage: 0.9,
+      groupCoverage: 0.9,
+    })
+  })
+
+  it('compares against a saved baseline written without pressureBound', async () => {
+    const { pressureBound: _pb, overall, ...rest } = await verify(options)
+    const { pressureBound: _om, ...legacyOverall } = overall
+    const legacy = writeRows(JSON.stringify({ ...rest, overall: legacyOverall }), 'legacy.json')
+    const compared = await compare(options, legacy, 'm3')
+    expect(compared.change.overall.pressureP90).toBe(0)
   })
 })

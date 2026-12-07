@@ -69,6 +69,23 @@ export const fitMark = (
         },
       )
 
+/** Whether any fitted parameter of `design` moved from its saved fit value `origin` at display precision in `s`. */
+export function isFitHandTuned(
+  design: { powder: Powder; fit?: UserPowderFit | undefined } | undefined,
+  origin: Record<string, number> | undefined,
+  values: Record<string, number | undefined>,
+  s: UnitSystem,
+) {
+  if (!design?.fit || !origin) return false
+  const shown = (key: string, si: number) => {
+    const quantity = Object.hasOwn(interiorQuantities, key)
+      ? interiorQuantities[key as keyof typeof interiorQuantities]
+      : undefined
+    return quantity ? fixedFieldText(quantity, s, si) : `${si}`
+  }
+  return handTuned(design.powder, origin, values, shown)
+}
+
 /** `origin`: the record values the fit filled, `values`: the SI field values, compared as the fields write them in `s`; undefined for a powder not saved from a fit. */
 export function loadFitMark(
   design: { powder: Powder; fit?: UserPowderFit | undefined } | undefined,
@@ -79,14 +96,13 @@ export function loadFitMark(
   i18n: I18n = linguiOf('en'),
 ) {
   if (!design?.fit || !origin) return
-  const shown = (key: string, si: number) => {
-    const quantity = Object.hasOwn(interiorQuantities, key)
-      ? interiorQuantities[key as keyof typeof interiorQuantities]
-      : undefined
-    return quantity ? fixedFieldText(quantity, s, si) : `${si}`
-  }
-  const tuned = handTuned(design.powder, origin, values, shown)
-  return fitMark(design.fit.input.length, design.fit.date, tuned, day, i18n)
+  return fitMark(
+    design.fit.input.length,
+    design.fit.date,
+    isFitHandTuned(design, origin, values, s),
+    day,
+    i18n,
+  )
 }
 
 /** Undefined for a field the record does not fill. */

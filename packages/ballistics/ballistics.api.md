@@ -608,7 +608,7 @@ export type InteriorInvalid = {
 };
 
 // @public
-export type InteriorIssue = Diagnostic<'gasVelocityFactorNegative'> | Diagnostic<'muzzleVelocityNegative'> | Diagnostic<'chargeMassNegative'> | Diagnostic<'projectileMassNotPositive'> | Diagnostic<'firearmMassNotPositive'> | Diagnostic<'loadRatioTargetNeedsBulkDensity'> | Diagnostic<'bulkDensityNotPositive'> | Diagnostic<'targetValueNotPositive'> | Diagnostic<'modelLeavesBarrelBeforeWindowEnd'> | Diagnostic<'traceWindowTooShort'> | Diagnostic<'traceNoPositivePressure'> | Diagnostic<'sigmaPartial'> | Diagnostic<'chargeNotPositive'> | Diagnostic<'noTrace'> | Diagnostic<'curveFitNeedsTwoStageVivacity'> | Diagnostic<'fallFractionOutsideUnit'> | Diagnostic<'exponentStartNotPositive'> | Diagnostic<'transitionStartNotBelowOne'> | Diagnostic<'formSlopeStartNotPositive'> | Diagnostic<'curveFitParametersInvalid'> | Diagnostic<'sigmaNotPositive'> | Diagnostic<'traceSensorUnknown'> | Diagnostic<'traceInvalid'> | Diagnostic<'traceNeverFalls'> | Diagnostic<'rangeWithoutWidth'> | Diagnostic<'countNotPositiveInteger'> | Diagnostic<'burnCoefficientOrEnergyNotPositive'> | Diagnostic<'noPoint'> | Diagnostic<'inputUncertaintyNegative', {
+export type InteriorIssue = Diagnostic<'gasVelocityFactorNegative'> | Diagnostic<'muzzleVelocityNegative'> | Diagnostic<'chargeMassNegative'> | Diagnostic<'projectileMassNotPositive'> | Diagnostic<'firearmMassNotPositive'> | Diagnostic<'loadRatioTargetNeedsBulkDensity'> | Diagnostic<'bulkDensityNotPositive'> | Diagnostic<'targetValueNotPositive'> | Diagnostic<'modelLeavesBarrelBeforeWindowEnd'> | Diagnostic<'traceWindowTooShort'> | Diagnostic<'traceNoPositivePressure'> | Diagnostic<'sigmaPartial'> | Diagnostic<'chargeNotPositive'> | Diagnostic<'noTrace'> | Diagnostic<'curveFitNeedsTwoStageVivacity'> | Diagnostic<'fallFractionOutsideUnit'> | Diagnostic<'exponentStartNotPositive'> | Diagnostic<'transitionStartNotBelowOne'> | Diagnostic<'formSlopeStartNotPositive'> | Diagnostic<'curveFitParametersInvalid'> | Diagnostic<'sigmaNotPositive'> | Diagnostic<'traceSensorUnknown'> | Diagnostic<'traceInvalid'> | Diagnostic<'traceNeverFalls'> | Diagnostic<'rangeWithoutWidth'> | Diagnostic<'pressureModelErrorInvalid'> | Diagnostic<'countNotPositiveInteger'> | Diagnostic<'burnCoefficientOrEnergyNotPositive'> | Diagnostic<'noPoint'> | Diagnostic<'inputUncertaintyNegative', {
     input: string;
 }> | Diagnostic<'noHeldOutString'> | Diagnostic<'velocitySigmaMissing'> | Diagnostic<'targetPowderNotInFit'> | Diagnostic<'velocitySigmaNegative'> | Diagnostic<'levelOutsideUnit'> | Diagnostic<'pooledFitNoCovariance'> | Diagnostic<'groupPriorNotPositive', {
     kind: string;
@@ -1084,7 +1084,9 @@ export interface PowderAxisRange {
 // @public
 export interface PowderConfidence {
     basis: PowderFit['basis'];
+    inputRelativeHalfWidth: number;
     label: PowderFitLabel;
+    modelError: PressureModelError;
     reasons: PowderConfidenceReason[];
     relativeHalfWidth: number;
 }
@@ -1094,15 +1096,17 @@ export function powderConfidence(fit: PowderFit, range: PowderPressureRange, opt
 
 // @public
 export interface PowderConfidenceOptions {
+    modelError?: PressureModelError | undefined;
     similar?: SimilarPowdersPrior | undefined;
 }
 
 // @public
-export type PowderConfidenceReason = 'no-pressure' | 'capacity-estimated' | 'narrow-ladder' | 'residual-trend' | 'start-pressure-correlated' | 'outside-similar-powders' | 'weak-prior' | 'extrapolated' | 'input-refit-failed';
+export type PowderConfidenceReason = 'no-pressure' | 'capacity-estimated' | 'narrow-ladder' | 'residual-trend' | 'start-pressure-correlated' | 'outside-similar-powders' | 'weak-prior' | 'extrapolated' | 'input-refit-failed' | 'held-out-pressure-error';
 
 // @public
 export interface PowderConfidenceRules {
     readonly correlation: number;
+    readonly heldOutPressureP90: number;
     readonly moderate: number;
     readonly narrowRatio: number;
     readonly priorSpread: number;
@@ -1370,6 +1374,15 @@ export interface PressureCase {
 
 // @public
 export type PressureInput = keyof PressureTolerances;
+
+// @public
+export interface PressureModelError {
+    readonly basis: PressureModelErrorBasis;
+    readonly bound: number;
+}
+
+// @public
+export type PressureModelErrorBasis = 'held-out-p90' | 'conformal';
 
 // @public
 export interface PressureRange {

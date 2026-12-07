@@ -83,6 +83,24 @@ function foldLines(f: VerifyResult['folds']) {
   ]
 }
 
+/** The one-sided conformal pressure upper bound summary line, none without pressure rows. */
+function pressureBoundLines(r: VerifyResult) {
+  const p = r.pressureBound
+  if (!p || p.rows === 0) return []
+  const m = r.overall.pressureBound
+  const head = `pressure upper bound (${Math.round(100 * p.level)} %, by ${p.groupBy} on ${p.basis}):`
+  const under = `under-predicted ${pct(m?.underPredicted)} %`
+  if (p.upperBound === null)
+    return [`${head} none (${p.groups} of ${p.minGroups} groups needed, ${p.rows} rows); ${under}`]
+  const coverage =
+    m?.coverage != null
+      ? `${pct(m.coverage)} % rows, ${pct(m.groupCoverage)} % groups`
+      : `none (needs ${p.minGroups + 1} groups)`
+  return [
+    `${head} +${pct(p.upperBound)} % (${p.rows} rows, ${p.groups} groups); ${under}; leave-one-source-out coverage ${coverage}`,
+  ]
+}
+
 /** The charge elasticity of all rows, none for a result without it. */
 function elasticityLines(e: Metrics['elasticity']) {
   if (!e) return []
@@ -127,6 +145,7 @@ export function verifyTable(r: VerifyResult): string {
     table(metricHead, groups),
     ...(reasons.length > 0 ? [`not used: ${reasons.join(', ')}`] : []),
     ...(bases.length > 0 ? [`pressure by basis, median / P90: ${bases.join(', ')}`] : []),
+    ...pressureBoundLines(r),
     ...elasticityLines(r.overall.elasticity),
     ...foldLines(r.folds),
   ].join('\n')

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Outcome, Prediction } from '../src/evaluate.ts'
-import { changeOf, evaluate, metricsOf } from '../src/metrics.ts'
+import { changeOf, evaluate, metricsOf, pressureBoundOf } from '../src/metrics.ts'
 
 const outcome = (bullet: string, velocity: number, prediction: Prediction): Outcome => ({
   index: 0,
@@ -207,5 +207,61 @@ describe('changeOf', () => {
   it('takes a missing group as none', () => {
     expect(changeOf(undefined, some)).toMatchObject({ usedRows: 1, velocityMedian: null })
     expect(changeOf(some, undefined)).toMatchObject({ usedRows: -1, intervalCoverage: null })
+  })
+})
+
+const pressureRow = (table: string, modelBar: number, printedBar: number): Outcome => ({
+  ...outcome('b', 1000, { velocity: 1000, pressure: modelBar * 1e5 }),
+  row: {
+    line: 2,
+    cartridge: 'c',
+    bullet: 'b',
+    powder: 'p',
+    table,
+    charge: 1,
+    velocity: 1000,
+    pressure: printedBar,
+  },
+})
+
+describe('pressureBoundOf and metricsOf pressureBound', () => {
+  it('computes the conformal upper bound and leave-one-source-out coverage across 10 sources', () => {
+    const excesses = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+    const rows = excesses.map((e, i) => pressureRow(`s${i}`, 3000, 3000 * (1 + e)))
+    const { summary, boundFor } = pressureBoundOf(rows, 'validation')
+    expect(summary).toEqual({
+      basis: 'validation',
+      level: 0.9,
+      groupBy: 'table',
+      upperBound: expect.closeTo(0.5, 12),
+      groups: 10,
+      minGroups: 9,
+      rows: 10,
+    })
+    expect(metricsOf(rows, null, boundFor).pressureBound).toEqual({
+      rows: 10,
+      groups: 10,
+      underPredicted: 1,
+      coverage: expect.closeTo(0.9, 12),
+      groupCoverage: expect.closeTo(0.9, 12),
+    })
+  })
+
+  it('clamps negative conformal quantiles at 0 and drops LOSO coverage below 10 sources', () => {
+    const neg = Array.from({ length: 10 }, (_, i) => pressureRow(`n${i}`, 3000, 2700))
+    const negBound = pressureBoundOf(neg, 'validation')
+    expect(negBound.summary.upperBound).toBe(0)
+    expect(metricsOf(neg, null, negBound.boundFor).pressureBound).toEqual({
+      rows: 10,
+      groups: 10,
+      underPredicted: 0,
+      coverage: 1,
+      groupCoverage: 1,
+    })
+    const nine = neg.slice(0, 9)
+    const nineBound = pressureBoundOf(nine, 'validation')
+    expect(nineBound.summary.upperBound).toBe(0)
+    expect(metricsOf(nine, null, nineBound.boundFor).pressureBound?.coverage).toBeNull()
+    expect(pressureBoundOf(neg.slice(0, 8), 'validation').summary.upperBound).toBeNull()
   })
 })

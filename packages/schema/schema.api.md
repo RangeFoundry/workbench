@@ -2143,6 +2143,10 @@ export const userPowderFit: z.ZodObject<{
     model: z.ZodString;
     modelVersion: z.ZodString;
     confidence: z.ZodEnum<z.core.util.ToEnum<'tight' | 'moderate' | 'loose'>>;
+    pressureModelError: z.ZodOptional<z.ZodObject<{
+        bound: z.ZodNumber;
+        basis: z.ZodEnum<z.core.util.ToEnum<'held-out-p90' | 'conformal'>>;
+    }, z.core.$strict>>;
     reasons: z.ZodArray<z.ZodString>;
     sessions: z.ZodArray<z.ZodString>;
     previous: z.ZodOptional<z.ZodString>;

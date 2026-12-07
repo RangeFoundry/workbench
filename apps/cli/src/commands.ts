@@ -13,6 +13,7 @@ import {
   groupsOf,
   halfWidthOf,
   metricsOf,
+  pressureBoundOf,
   widthByBarrel,
 } from './metrics.ts'
 import { builtInName, fitFiles, loadModel, type Model } from './model.ts'
@@ -385,10 +386,12 @@ async function evaluateModel(spec: string, options: Options, data: Prepared): Pr
   const estimated = run.filter((o) => o.estimatedCapacity && o.split === options.split)
   const all = estimatedNotUsed(run)
   const inSplit = all.filter((o) => o.split === options.split)
+  const bound = pressureBoundOf(inSplit, options.split)
   const evaluation = evaluate(
     inSplit,
     all.filter((o) => o.split === 'training'),
     options.groupBy,
+    bound,
   )
   if (evaluation.overall.rows.used === 0)
     throw new Refusal(
@@ -407,7 +410,11 @@ async function evaluateModel(spec: string, options: Options, data: Prepared): Pr
       },
     }),
     ...(estimated.length > 0 && {
-      estimatedCapacity: metricsOf(estimated, widthByBarrel(evaluation.interval.byBarrel)),
+      estimatedCapacity: metricsOf(
+        estimated,
+        widthByBarrel(evaluation.interval.byBarrel),
+        bound.boundFor,
+      ),
     }),
     ...fitPartsOf(fitted),
     rows: errorsOf(inSplit, estimated),
@@ -517,20 +524,23 @@ function crossValidate(options: FitOptions, data: Prepared, model: Model) {
       return f.scored.map((o) => [o.index, width(o)] as const)
     }),
   )
+  const scored = each.flatMap((f) => f.scored)
+  const pressureBound = pressureBoundOf(scored, foldPool)
   return {
-    scored: each.flatMap((f) => f.scored),
+    scored,
     estimated: each.flatMap((f) => f.estimated),
     halfWidth: (o: Outcome) => widths.get(o.index) ?? null,
+    pressureBound,
     trainingRows: each.reduce((n, f) => n + f.interval.trainingRows, 0),
     folds: {
       ...({ unit: 'cartridge', count: foldCount, salt: foldSalt } as const),
       cartridges: foldOf.size,
-      each: each.map(({ fold, cartridges, fit: summary, interval, scored }) => ({
+      each: each.map(({ fold, cartridges, fit: summary, interval, scored: foldScored }) => ({
         fold,
         cartridges,
         fit: summary,
         interval,
-        overall: metricsOf(scored, widthByBarrel(interval.byBarrel)),
+        overall: metricsOf(foldScored, widthByBarrel(interval.byBarrel), pressureBound.boundFor),
       })),
       aggregate: foldAggregate(each.map((f) => rowErrors(f.scored))),
     },
@@ -558,7 +568,7 @@ async function evaluateFolds(spec: string, options: Options, data: Prepared) {
     throw new UsageError('--folds and --leave-one-powder-out do not combine')
   const model = await loadModel(spec)
   const cv = crossValidate(options, data, model)
-  const evaluation = groupsOf(cv.scored, cv.halfWidth, options.groupBy)
+  const evaluation = groupsOf(cv.scored, cv.halfWidth, options.groupBy, cv.pressureBound.boundFor)
   if (evaluation.overall.rows.used === 0)
     throw new Refusal(
       `no row of the training and validation splits could be evaluated (${evaluation.overall.rows.inSplit} in the splits)`,
@@ -567,8 +577,11 @@ async function evaluateFolds(spec: string, options: Options, data: Prepared) {
     model: model.name,
     modelVersion: versionOf(model, data, foldParams(options, data)),
     interval: { basis: foldPool, trainingRows: cv.trainingRows },
+    pressureBound: cv.pressureBound.summary,
     ...evaluation,
-    ...(cv.estimated.length > 0 && { estimatedCapacity: metricsOf(cv.estimated, cv.halfWidth) }),
+    ...(cv.estimated.length > 0 && {
+      estimatedCapacity: metricsOf(cv.estimated, cv.halfWidth, cv.pressureBound.boundFor),
+    }),
     folds: cv.folds,
     rows: errorsOf(cv.scored, cv.estimated),
   }
