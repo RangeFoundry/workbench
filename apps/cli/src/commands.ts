@@ -925,9 +925,13 @@ function changesOf(baseline: Omit<Evaluated, 'rows'>, candidate: Omit<Evaluated,
     const change = changeOf(before, after)
     return oneWidth ? { ...change, intervalCoverage: null } : change
   }
-  const classes = sourceClasses.filter(
-    (c) => baseline.bySourceClass?.[c] !== undefined || candidate.bySourceClass?.[c] !== undefined,
-  )
+  const classes =
+    baseline.bySourceClass !== undefined && candidate.bySourceClass !== undefined
+      ? sourceClasses.filter(
+          (c) =>
+            baseline.bySourceClass?.[c] !== undefined || candidate.bySourceClass?.[c] !== undefined,
+        )
+      : []
   return {
     overall: changeIn(baseline.overall, candidate.overall),
     ...(classes.length > 0 && {

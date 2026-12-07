@@ -96,15 +96,16 @@ function elasticityLines(e: Metrics['elasticity']) {
   ]
 }
 
-/** The PIT decile histogram of `interval`, none without one, plus per source class when more than one class has a PIT. */
+/** The PIT decile histogram of `interval`, plus per source class when more than one class has a PIT (or when overall has none). */
 function pitLines(interval: Metrics['interval'], bySourceClass?: VerifyResult['bySourceClass']) {
-  if (!interval?.pit) return []
-  const lines = [`interval PIT (deciles %): ${interval.pit.map((x) => pct(x)).join(' ')}`]
+  const lines = interval?.pit
+    ? [`interval PIT (deciles %): ${interval.pit.map((x) => pct(x)).join(' ')}`]
+    : []
   const classPits = sourceClasses.flatMap((cls) => {
     const pit = bySourceClass?.[cls]?.interval?.pit
     return pit ? [[cls, pit] as const] : []
   })
-  if (classPits.length > 1)
+  if (classPits.length > 1 || (lines.length === 0 && classPits.length > 0))
     for (const [cls, pit] of classPits)
       lines.push(`  source class ${cls} PIT (deciles %): ${pit.map((x) => pct(x)).join(' ')}`)
   return lines
