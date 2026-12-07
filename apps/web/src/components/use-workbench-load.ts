@@ -124,8 +124,10 @@ import {
 } from '../lib/load-record.ts'
 import { generatedName, loadName } from '../lib/load-tabs.ts'
 import {
+  fetchManufacturers,
   type ManufacturerNames,
   type ManufacturerRegistry,
+  manufacturerRegistry,
   productLabel,
 } from '../lib/manufacturers.ts'
 import { attachLoad, sessionRef } from '../lib/measurements.ts'
@@ -314,6 +316,7 @@ type ConfidenceBuildArgs = {
   bulletDesign: { data?: UserBullet | undefined; base?: Bullet | undefined } | undefined
   typedBulletFields: Fields
   bulletLength: number | undefined
+  cataloguePowder: Powder | undefined
   chosenPowder: Powder | undefined
   linkedPowder: unknown
   origin: Record<string, number> | undefined
@@ -377,8 +380,8 @@ function powderConfidenceInputs(o: ConfidenceBuildArgs): PressureConfidenceInput
   return {
     powderProvenance: hasInteriorModel ? powder.provenance : undefined,
     makerOptions:
-      hasInteriorModel && o.manufacturersById
-        ? recordConfidenceOptions('powders', powder, o.manufacturersById)
+      hasInteriorModel && o.cataloguePowder && o.manufacturersById
+        ? recordConfidenceOptions('powders', o.cataloguePowder, o.manufacturersById)
         : undefined,
     powderChosen: hasInteriorModel || o.linkedPowder !== undefined,
     powderUnchanged,
@@ -3089,6 +3092,7 @@ export function useWorkbenchState() {
     castHardness: number | undefined
     table: string | undefined
     gasFactorNote: string | undefined
+    manufacturersById: ManufacturerRegistry
   }) {
     const { body, steps, first, plan } = a
     runs.current += 1
@@ -3114,6 +3118,7 @@ export function useWorkbenchState() {
       bulletDesign,
       typedBulletFields,
       bulletLength,
+      cataloguePowder: powder,
       chosenPowder,
       linkedPowder,
       origin,
@@ -3124,7 +3129,7 @@ export function useWorkbenchState() {
       resistanceMissing: a.resistanceMissing,
       noCoefficient,
       sensitivityDefault: a.sensitivityDefault,
-      manufacturersById: manufacturers.ready ? manufacturers.byId : undefined,
+      manufacturersById: a.manufacturersById,
     })
     const ok = {
       kind: 'ok' as const,
@@ -3247,7 +3252,12 @@ export function useWorkbenchState() {
   ) {
     const { body } = req
     // the free recoil's gas factor needs the cartridge's CIP table: wait for a record still loading
-    const { table, gasFactorNote } = await tableOf(cartridge, groove, recordTable, signal)
+    const [{ table, gasFactorNote }, manufacturersById] = await Promise.all([
+      tableOf(cartridge, groove, recordTable, signal),
+      manufacturers.ready
+        ? Promise.resolve(manufacturers.byId)
+        : fetchManufacturers().then(manufacturerRegistry, () => new Map()),
+    ])
     if (signal.aborted) return
     const answer = await runRequest(plan, request, body, signal)
     if (!answer) return
@@ -3255,7 +3265,7 @@ export function useWorkbenchState() {
     const { res, json, steps } = answer
     const first = firstStep(steps, direction === 'around')
     if (first >= 0) {
-      showOk({ ...req, steps, first, plan, table, gasFactorNote })
+      showOk({ ...req, steps, first, plan, table, gasFactorNote, manufacturersById })
       return
     }
     const failed = failedRun(steps, res, json)

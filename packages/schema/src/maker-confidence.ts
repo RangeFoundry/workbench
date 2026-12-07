@@ -116,11 +116,14 @@ function collectOwnerChain(
   },
 ) {
   if (ctx.visited.has(maker.id)) return
+  const isRoot = ctx.visited.size === 0
   ctx.visited.add(maker.id)
   ctx.out.push(maker.name, ...(maker.aliases ?? []))
   if (maker.owner) ctx.out.push(maker.owner)
-  if (maker.formerOwners) ctx.out.push(...maker.formerOwners)
-  ctx.out.push(...licensedCompanies(maker, ctx.dir))
+  if (isRoot) {
+    if (maker.formerOwners) ctx.out.push(...maker.formerOwners)
+    ctx.out.push(...licensedCompanies(maker, ctx.dir))
+  }
   if (!maker.owner) return
   for (const candidate of ctx.manufacturers.values()) {
     if (!ctx.visited.has(candidate.id) && publisherMatchesCompany(maker.owner, candidate.name)) {

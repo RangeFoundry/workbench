@@ -531,10 +531,10 @@ export function BulletDesigner() {
 
   const originConfidenceOptions = useMemo(
     () =>
-      design.origin && manufacturers.ready
+      design.origin
         ? recordConfidenceOptions('bullets', design.origin, manufacturers.byId)
         : undefined,
-    [design.origin, manufacturers.byId, manufacturers.ready],
+    [design.origin, manufacturers.byId],
   )
   const [photoOpen, setPhotoOpen] = useState(false)
   const photoButton = useRef<HTMLButtonElement>(null)

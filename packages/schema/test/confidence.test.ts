@@ -266,7 +266,7 @@ describe('maker ownership derivation options', () => {
           origin: 'manufacturer',
           kind: 'fitted',
           fields: ['interior'],
-          lowerConfidence: { to: 'low', reason: 'Single-cartridge fit' },
+          lowerConfidence: { to: 'medium', reason: 'Single-cartridge fit' },
         },
       ],
     })
@@ -278,7 +278,7 @@ describe('maker ownership derivation options', () => {
     })
     const accept = { isMakerSource: () => true }
     expect(fieldConfidence(p, 'grainForm', accept)?.confidence).toBe('high')
-    expect(fieldConfidence(p, 'interior', accept)?.confidence).toBe('low')
+    expect(fieldConfidence(p, 'interior', accept)?.confidence).toBe('medium')
     expect(
       sourceConfidence(
         {
@@ -300,12 +300,23 @@ describe('company matching and recordConfidenceOptions', () => {
     expect(publisherMatchesCompany('Colt CZ Group S.E.', 'Colt CZ Group SE')).toBe(true)
     expect(publisherMatchesCompany('Sellier & Bellot Int. a.s.', 'Sellier & Bellot')).toBe(true)
     const makers = new Map([
-      ['parent', { id: 'parent', name: 'Parent Co.', owner: 'Holding S.A.' }],
+      [
+        'parent',
+        {
+          id: 'parent',
+          name: 'Parent Co.',
+          owner: 'Holding S.A.',
+          formerOwners: ['Old Parent Co.'],
+          licensees: { powders: 'Parent Licensee' },
+        },
+      ],
       ['sub', { id: 'sub', name: 'Sub Brand', owner: 'Parent Co.' }],
       ['licensed', { id: 'licensed', name: 'Licensed', licensees: { powders: 'Powder Licensee' } }],
     ])
     const subOpts = recordConfidenceOptions('powders', { manufacturer: 'sub' }, makers)
     expect(subOpts.isMakerSource?.({ publisher: 'Holding S.A.' })).toBe(true)
+    expect(subOpts.isMakerSource?.({ publisher: 'Old Parent Co.' })).toBe(false)
+    expect(subOpts.isMakerSource?.({ publisher: 'Parent Licensee' })).toBe(false)
     const powderLic = recordConfidenceOptions('powders', { manufacturer: 'licensed' }, makers)
     const bulletLic = recordConfidenceOptions('bullets', { manufacturer: 'licensed' }, makers)
     expect(powderLic.isMakerSource?.({ publisher: 'Powder Licensee' })).toBe(true)
