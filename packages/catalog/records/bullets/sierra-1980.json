@@ -27,7 +27,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.66
+      "value": 0.66,
+      "minVelocity": {
+        "value": 502.92,
+        "raw": "1650 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.65,
+      "minVelocity": {
+        "value": 457.2,
+        "raw": "1500 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.61
     }
   ],
   "provenance": {
@@ -37,14 +53,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/7mm-180-gr-hpbt-matchking-smk/",
         "retrieved": "2026-10-08",
-        "fields": [
-          "diameter",
-          "mass",
-          "base.type",
-          "tip.type",
-          "construction.raw",
-          "ballisticCoefficients"
-        ]
+        "fields": ["diameter", "mass", "base.type", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "9",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

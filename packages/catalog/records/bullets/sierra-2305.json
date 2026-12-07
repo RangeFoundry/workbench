@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.274
+      "value": 0.274,
+      "minVelocity": {
+        "value": 762.0,
+        "raw": "2500 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.282,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.289
     }
   ],
   "provenance": {
@@ -31,7 +47,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/303-cal-125-gr-spt-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "12",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

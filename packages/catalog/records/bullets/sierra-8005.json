@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.102
+      "value": 0.102,
+      "minVelocity": {
+        "value": 944.88,
+        "raw": "3100 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.106,
+      "minVelocity": {
+        "value": 777.24,
+        "raw": "2550 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.113,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.116
     }
   ],
   "provenance": {
@@ -31,7 +55,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/30-cal-85-gr-rn-sports-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "1",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

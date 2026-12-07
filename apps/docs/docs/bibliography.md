@@ -417,6 +417,8 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 ### Sierra Bullets
 
 - Sierra Bullets.
+- Sierra Bullets, Ballistic Coefficients - Handgun. <https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf>
+- Sierra Bullets, Ballistic Coefficients - Rifle. <https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf>
 - Sierra Bullets, contact page.
 
 ### Vectan

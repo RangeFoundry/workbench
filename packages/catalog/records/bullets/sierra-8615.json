@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.213
+      "value": 0.213,
+      "minVelocity": {
+        "value": 365.76,
+        "raw": "1200 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.23,
+      "minVelocity": {
+        "value": 274.32,
+        "raw": "900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.195
     }
   ],
   "provenance": {
@@ -31,7 +47,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/44-cal-250-gr-fpj-tournament-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "3",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

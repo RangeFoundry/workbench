@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.133
+      "value": 0.133,
+      "minVelocity": {
+        "value": 396.24,
+        "raw": "1300 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.155,
+      "minVelocity": {
+        "value": 274.32,
+        "raw": "900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.14
     }
   ],
   "provenance": {
@@ -31,7 +47,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/38-cal-125-gr-jhp-sports-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "2",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

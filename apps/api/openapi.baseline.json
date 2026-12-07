@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RangeFoundry API",
-    "version": "0.0.7",
-    "description": "Records of cartridges, components and competitions, and the exterior and interior ballistics models. Quantities are SI (m, kg, s, Pa, K, rad) unless a field names another unit. Results are simulations, not load data."
+    "version": "0.1.0",
+    "description": "Records of cartridges, components and competitions, and the exterior and interior ballistics models. Quantities are SI (m, kg, s, Pa, K, rad) unless a field names another unit. Results are simulations, not load data. [Source code of this version](https://github.com/RangeFoundry/workbench/tree/api-v0.1.0) (AGPL-3.0-or-later)."
   },
   "tags": [
     {
@@ -828,6 +828,7 @@
                             "properties": {
                               "value": {
                                 "type": "number",
+                                "minimum": 0,
                                 "description": "In m/s."
                               },
                               "raw": {
@@ -891,6 +892,25 @@
                       "type": "boolean",
                       "const": true,
                       "description": "A record that only names the bullet: it has no product number."
+                    },
+                    "retired": {
+                      "type": "object",
+                      "properties": {
+                        "commit": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{40}$",
+                          "description": "Commit of the source the record is no longer in."
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                          "description": "Date of that commit, ISO 8601."
+                        }
+                      },
+                      "required": ["commit", "date"],
+                      "additionalProperties": false,
+                      "description": "Set on a data set record that has left its source."
                     },
                     "provenance": {
                       "type": "object",
@@ -1043,7 +1063,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1351,7 +1371,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2128,7 +2148,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2713,7 +2733,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3365,7 +3385,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3898,7 +3918,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5033,7 +5053,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6665,7 +6685,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8007,7 +8027,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8644,7 +8664,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10405,7 +10425,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11608,7 +11628,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13480,7 +13500,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15356,7 +15376,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17694,7 +17714,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19093,6 +19113,7 @@
                                                 "properties": {
                                                   "value": {
                                                     "type": "number",
+                                                    "minimum": 0,
                                                     "description": "In m/s."
                                                   },
                                                   "raw": {
@@ -21964,6 +21985,304 @@
                                     "additionalProperties": false
                                   },
                                   "description": "What the load was at each of its sessions, at most one per session of `sessions`."
+                                },
+                                "ladderRecords": {
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": ["charge", "seating", "temperature"],
+                                        "description": "What the ladder step varies: the kind of the ladder it was fired in."
+                                      },
+                                      "value": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0,
+                                        "description": "The ladder step: its charge in g, seating length in mm or powder temperature in K. With `kind` the key of the record."
+                                      },
+                                      "date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                                        "description": "Day the step was fired, ISO 8601."
+                                      },
+                                      "strings": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "shots": {
+                                              "minItems": 1,
+                                              "maxItems": 200,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "velocity": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "value": {
+                                                        "type": "number",
+                                                        "description": "In m/s."
+                                                      },
+                                                      "raw": {
+                                                        "type": "string",
+                                                        "minLength": 1,
+                                                        "description": "The value as written in the source, when it differed."
+                                                      }
+                                                    },
+                                                    "required": ["value"],
+                                                    "unit": "m/s",
+                                                    "description": "Velocity of the shot, m/s."
+                                                  },
+                                                  "coldBore": {
+                                                    "type": "boolean",
+                                                    "description": "First shot from a cold or clean barrel."
+                                                  },
+                                                  "excluded": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "boolean",
+                                                        "const": true
+                                                      },
+                                                      {
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                      }
+                                                    ],
+                                                    "description": "The shot is left out of statistics: `true` when the user left it out at the range (the app names the reason in the reader language), else the reason, for example a misread."
+                                                  },
+                                                  "fouling": {
+                                                    "type": "boolean",
+                                                    "description": "A fouling shot: fired to foul a clean barrel before the string."
+                                                  }
+                                                },
+                                                "required": ["velocity"]
+                                              },
+                                              "description": "Shots of the string in the order fired."
+                                            },
+                                            "note": {
+                                              "type": "string",
+                                              "maxLength": 2000,
+                                              "description": "Note on the string, plain text."
+                                            }
+                                          },
+                                          "required": ["shots"]
+                                        },
+                                        "description": "Chronograph strings fired at this step."
+                                      },
+                                      "group": {
+                                        "type": "object",
+                                        "properties": {
+                                          "distance": {
+                                            "type": "object",
+                                            "properties": {
+                                              "value": {
+                                                "type": "number",
+                                                "exclusiveMinimum": 0,
+                                                "description": "In mm."
+                                              },
+                                              "raw": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The value as written in the source, when it differed."
+                                              }
+                                            },
+                                            "required": ["value"],
+                                            "unit": "mm",
+                                            "description": "Muzzle to target."
+                                          },
+                                          "size": {
+                                            "type": "object",
+                                            "properties": {
+                                              "value": {
+                                                "type": "number",
+                                                "exclusiveMinimum": 0,
+                                                "description": "In mm."
+                                              },
+                                              "raw": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The value as written in the source, when it differed."
+                                              }
+                                            },
+                                            "required": ["value"],
+                                            "unit": "mm",
+                                            "description": "Group size as measured: center to center of the two shots farthest apart."
+                                          },
+                                          "shots": {
+                                            "maxItems": 100,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "x": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "value": {
+                                                      "type": "number",
+                                                      "description": "In mm."
+                                                    },
+                                                    "raw": {
+                                                      "type": "string",
+                                                      "minLength": 1,
+                                                      "description": "The value as written in the source, when it differed."
+                                                    }
+                                                  },
+                                                  "required": ["value"],
+                                                  "unit": "mm",
+                                                  "description": "Right of the point of aim."
+                                                },
+                                                "y": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "value": {
+                                                      "type": "number",
+                                                      "description": "In mm."
+                                                    },
+                                                    "raw": {
+                                                      "type": "string",
+                                                      "minLength": 1,
+                                                      "description": "The value as written in the source, when it differed."
+                                                    }
+                                                  },
+                                                  "required": ["value"],
+                                                  "unit": "mm",
+                                                  "description": "Up from the point of aim."
+                                                },
+                                                "excluded": {
+                                                  "type": "boolean",
+                                                  "description": "Left out of the statistics, still shown."
+                                                }
+                                              },
+                                              "required": ["x", "y"]
+                                            },
+                                            "description": "Shots of the group on the target."
+                                          }
+                                        },
+                                        "required": ["distance"],
+                                        "description": "The group shot at this step."
+                                      },
+                                      "pressureSigns": {
+                                        "maxItems": 6,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "enum": [
+                                            "flattenedPrimer",
+                                            "crateredPrimer",
+                                            "piercedPrimer",
+                                            "ejectorMark",
+                                            "hardBoltLift",
+                                            "caseHeadExpansion"
+                                          ]
+                                        },
+                                        "description": "Signs the user saw on fired cases or the action. Observations, not a measured pressure: each has other causes, and their absence proves no pressure either."
+                                      },
+                                      "conditions": {
+                                        "type": "object",
+                                        "properties": {
+                                          "airTemperature": {
+                                            "type": "object",
+                                            "properties": {
+                                              "value": {
+                                                "type": "number",
+                                                "description": "In degC."
+                                              },
+                                              "raw": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The value as written in the source, when it differed."
+                                              }
+                                            },
+                                            "required": ["value"],
+                                            "unit": "degC",
+                                            "description": "Air temperature."
+                                          },
+                                          "propellantTemperature": {
+                                            "type": "object",
+                                            "properties": {
+                                              "value": {
+                                                "type": "number",
+                                                "description": "In degC."
+                                              },
+                                              "raw": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The value as written in the source, when it differed."
+                                              }
+                                            },
+                                            "required": ["value"],
+                                            "unit": "degC",
+                                            "description": "Temperature of the powder."
+                                          },
+                                          "stationPressure": {
+                                            "type": "object",
+                                            "properties": {
+                                              "value": {
+                                                "type": "number",
+                                                "description": "In bar."
+                                              },
+                                              "raw": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The value as written in the source, when it differed."
+                                              }
+                                            },
+                                            "required": ["value"],
+                                            "unit": "bar",
+                                            "description": "Absolute air pressure at the site."
+                                          },
+                                          "relativeHumidity": {
+                                            "type": "object",
+                                            "properties": {
+                                              "value": {
+                                                "type": "number",
+                                                "description": "In %."
+                                              },
+                                              "raw": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The value as written in the source, when it differed."
+                                              }
+                                            },
+                                            "required": ["value"],
+                                            "unit": "%",
+                                            "description": "Relative humidity."
+                                          },
+                                          "windSpeed": {
+                                            "type": "object",
+                                            "properties": {
+                                              "value": {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "description": "In m/s."
+                                              },
+                                              "raw": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The value as written in the source, when it differed."
+                                              }
+                                            },
+                                            "required": ["value"],
+                                            "unit": "m/s",
+                                            "description": "Wind speed."
+                                          }
+                                        },
+                                        "description": "The weather when the step was fired."
+                                      },
+                                      "note": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "description": "Note on the step, plain text."
+                                      }
+                                    },
+                                    "required": ["kind", "value"]
+                                  },
+                                  "description": "What was measured at the range per ladder step, at most one record per step (`kind` and `value`). A record stays when the ladder changes."
                                 },
                                 "provenance": {
                                   "type": "object",
@@ -26051,7 +26370,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26088,7 +26407,7 @@
         "operationId": "getPowders",
         "tags": ["Records"],
         "summary": "List powders",
-        "description": "A page of powders ordered by manufacturer name and name, digit runs in numeric order. `q` keeps the powders whose manufacturer name or alias followed by the product name holds every word of it, in any order, and ranks them by match, ties in the default order. Each item carries the burn parameters of its interior model where the record has them.",
+        "description": "A page of powders ordered by manufacturer name and name, digit runs in numeric order. `q` keeps the powders whose manufacturer name or alias followed by the product name holds every word of it, in any order, and ranks them by match, ties in the default order. Each item carries the burn parameters of its interior model where the record has them. These are simulation inputs, not load data.",
         "parameters": [
           {
             "name": "q",
@@ -26330,7 +26649,7 @@
         "operationId": "getPowdersById",
         "tags": ["Records"],
         "summary": "Get a powder",
-        "description": "The powder record with its provenance where it has one.",
+        "description": "The powder record with its provenance where it has one. Its interior values are simulation inputs, not load data.",
         "parameters": [
           {
             "name": "id",
@@ -27068,6 +27387,159 @@
                       },
                       "description": "The uses the maker states for the powder: rifle, handgun, shotgun."
                     },
+                    "sourceModel": {
+                      "type": "object",
+                      "properties": {
+                        "model": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                          "description": "Id of the source program's model the values belong to."
+                        },
+                        "burnRate": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "description": "Burn-rate coefficient of the source model, in the unit of the source."
+                        },
+                        "form": {
+                          "type": "object",
+                          "properties": {
+                            "a0": {
+                              "type": "number"
+                            },
+                            "a1": {
+                              "type": "number"
+                            },
+                            "z1": {
+                              "type": "number"
+                            },
+                            "z2": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["a0", "a1", "z1", "z2"],
+                          "additionalProperties": false,
+                          "description": "Coefficients of the form function of the source model."
+                        },
+                        "heat": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "In J/kg."
+                            },
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The value as written in the source, when it differed."
+                            }
+                          },
+                          "required": ["value"],
+                          "additionalProperties": false,
+                          "unit": "J/kg",
+                          "description": "Heat of explosion the source model uses, a typical value."
+                        },
+                        "gamma": {
+                          "type": "number",
+                          "exclusiveMinimum": 1,
+                          "description": "Ratio of specific heats the source model uses."
+                        },
+                        "density": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "In g/cm3."
+                            },
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The value as written in the source, when it differed."
+                            }
+                          },
+                          "required": ["value"],
+                          "additionalProperties": false,
+                          "unit": "g/cm3",
+                          "description": "Solid density of the grains the source model uses."
+                        },
+                        "bulkDensity": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "In g/cm3."
+                            },
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The value as written in the source, when it differed."
+                            }
+                          },
+                          "required": ["value"],
+                          "additionalProperties": false,
+                          "unit": "g/cm3",
+                          "description": "Bulk density the source model uses."
+                        },
+                        "referenceTemperature": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "In K."
+                            },
+                            "raw": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The value as written in the source, when it differed."
+                            }
+                          },
+                          "required": ["value"],
+                          "additionalProperties": false,
+                          "unit": "K",
+                          "description": "Propellant temperature the source model values hold at."
+                        },
+                        "quality": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "description": "Quality of the fit as the source rates it, from 0 to 1; 0: not rated."
+                        }
+                      },
+                      "required": [
+                        "model",
+                        "burnRate",
+                        "form",
+                        "heat",
+                        "gamma",
+                        "density",
+                        "referenceTemperature",
+                        "quality"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Burn-model values of a data set's source, shown apart and not simulated."
+                    },
+                    "retired": {
+                      "type": "object",
+                      "properties": {
+                        "commit": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{40}$",
+                          "description": "Commit of the source the record is no longer in."
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                          "description": "Date of that commit, ISO 8601."
+                        }
+                      },
+                      "required": ["commit", "date"],
+                      "additionalProperties": false,
+                      "description": "Set on a data set record that has left its source."
+                    },
                     "note": {
                       "type": "string",
                       "minLength": 1
@@ -27219,7 +27691,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27689,7 +28161,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28365,7 +28837,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28777,7 +29249,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "Not Found: a record id the catalogue does not hold, with `code` `recordNotFound` and `params` `kind` and `id`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28829,7 +29301,7 @@
           },
           "params": {
             "type": "object",
-            "description": "A typed refusal or an unknown record id of a compute route: the values its message needs, named by `code`. A number JSON cannot hold (`NaN`, `Infinity`) arrives as its text."
+            "description": "A typed refusal or an unknown record id: the values its message needs, named by `code`. A number JSON cannot hold (`NaN`, `Infinity`) arrives as its text."
           },
           "detail": {
             "type": "object",

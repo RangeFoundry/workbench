@@ -21,7 +21,39 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.147
+      "value": 0.147,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.171,
+      "minVelocity": {
+        "value": 487.68,
+        "raw": "1600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.199,
+      "minVelocity": {
+        "value": 365.76,
+        "raw": "1200 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.21,
+      "minVelocity": {
+        "value": 274.32,
+        "raw": "900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.165
     }
   ],
   "provenance": {
@@ -31,7 +63,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/38-cal-180-gr-fpj-tournament-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "2",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

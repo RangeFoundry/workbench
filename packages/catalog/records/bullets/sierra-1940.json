@@ -24,7 +24,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.533
+      "value": 0.533,
+      "minVelocity": {
+        "value": 762.0,
+        "raw": "2500 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.538,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.56
     },
     {
       "dragModel": "G7",
@@ -39,6 +55,13 @@
         "url": "https://sierrabullets.com/7mm-175-gr-sbt-gameking-sgk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "base.type", "construction.raw", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "9",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

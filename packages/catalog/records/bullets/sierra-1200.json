@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.116
+      "value": 0.116,
+      "minVelocity": {
+        "value": 838.2,
+        "raw": "2750 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.122,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.135
     }
   ],
   "provenance": {
@@ -31,7 +47,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/22-cal-40-gr-hornet-varmintking-svk/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "1",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

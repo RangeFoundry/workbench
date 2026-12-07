@@ -24,7 +24,39 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.1
+      "value": 0.1,
+      "minVelocity": {
+        "value": 640.08,
+        "raw": "2100 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.124,
+      "minVelocity": {
+        "value": 502.92,
+        "raw": "1650 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.161,
+      "minVelocity": {
+        "value": 365.76,
+        "raw": "1200 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.175,
+      "minVelocity": {
+        "value": 274.32,
+        "raw": "900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.125
     }
   ],
   "provenance": {
@@ -34,7 +66,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/38-cal-158-gr-jsp-sports-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "2",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

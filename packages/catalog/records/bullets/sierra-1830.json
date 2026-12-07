@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.37
+      "value": 0.37,
+      "minVelocity": {
+        "value": 822.96,
+        "raw": "2700 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.379,
+      "minVelocity": {
+        "value": 670.56,
+        "raw": "2200 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.383
     }
   ],
   "provenance": {
@@ -31,7 +47,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/270-cal-130-gr-spt-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "7",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

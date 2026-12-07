@@ -27,7 +27,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.311
+      "value": 0.311,
+      "minVelocity": {
+        "value": 548.64,
+        "raw": "1800 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.304,
+      "minVelocity": {
+        "value": 457.2,
+        "raw": "1500 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.285
     },
     {
       "dragModel": "G7",
@@ -49,6 +65,13 @@
           "construction.raw",
           "ballisticCoefficients"
         ]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "4",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

@@ -11,7 +11,7 @@ import { type QuantitySchema, quantity } from './units.ts'
 const ballisticCoefficientParser = z.object({
   dragModel: z.enum(['G1', 'G7']),
   value: z.number().positive(),
-  minVelocity: quantity('velocity').optional(),
+  minVelocity: quantity('velocity', z.number().min(0)).optional(),
   note: z.string().min(1).optional(),
 })
 
@@ -423,7 +423,7 @@ const bulletFields = z.object({
 })
 
 type BulletFields = z.infer<typeof bulletFields>
-type Issue = (path: string[], message: string) => void
+type Issue = (path: PropertyKey[], message: string) => void
 
 /** A name-only record has no product number; a full one needs a product number and a diameter. */
 function identityIssues(b: BulletFields, issue: Issue) {
@@ -521,6 +521,23 @@ function cannelureOnShank(b: BulletFields, issue: Issue) {
     issue(['cannelure', 'depth'], 'must be smaller than the radius')
 }
 
+/** Refuses overlapping velocity bands of one drag model; an absent `minVelocity` starts at 0. */
+function ballisticCoefficientIssues(b: BulletFields, issue: Issue) {
+  const bcs = b.ballisticCoefficients
+  if (!bcs) return
+  const seen = new Set<string>()
+  for (const [i, c] of bcs.entries()) {
+    const start = c.minVelocity?.value ?? 0
+    const key = `${c.dragModel}:${start}`
+    if (seen.has(key))
+      issue(
+        ['ballisticCoefficients', i],
+        `overlaps another ${c.dragModel} band starting at ${start} m/s`,
+      )
+    else seen.add(key)
+  }
+}
+
 const bulletParser = bulletFields.superRefine((b, ctx) => {
   needsCountrySource(b, ctx)
   needsProvenance('bullet', b, ctx)
@@ -534,6 +551,7 @@ const bulletParser = bulletFields.superRefine((b, ctx) => {
   cannelureOnShank(b, issue)
   jacketIssue(b, below)
   cavityDepthIssues(b, issue, below)
+  ballisticCoefficientIssues(b, issue)
 })
 
 /** A projectile as its manufacturer sells it. Inferred type: {@link Bullet}. */

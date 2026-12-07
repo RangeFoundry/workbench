@@ -454,6 +454,52 @@ describe('bullet construction', () => {
   })
 })
 
+describe('bullet ballistic coefficients', () => {
+  it('accepts distinct velocity bands per drag model and refuses overlapping or negative ones', () => {
+    accepts({
+      ballisticCoefficients: [
+        { dragModel: 'G1', value: 0.462, minVelocity: { value: 792.48 } },
+        { dragModel: 'G1', value: 0.447, minVelocity: { value: 640.08 } },
+        { dragModel: 'G1', value: 0.405 },
+        { dragModel: 'G7', value: 0.224 },
+      ],
+    })
+    rejectsAt(
+      {
+        ballisticCoefficients: [{ dragModel: 'G1', value: 0.462, minVelocity: { value: -1 } }],
+      },
+      'ballisticCoefficients.0.minVelocity.value',
+    )
+    rejectsAt(
+      {
+        ballisticCoefficients: [
+          { dragModel: 'G1', value: 0.5 },
+          { dragModel: 'G1', value: 0.48 },
+        ],
+      },
+      'ballisticCoefficients.1',
+    )
+    rejectsAt(
+      {
+        ballisticCoefficients: [
+          { dragModel: 'G1', value: 0.5, minVelocity: { value: 0 } },
+          { dragModel: 'G1', value: 0.48 },
+        ],
+      },
+      'ballisticCoefficients.1',
+    )
+    rejectsAt(
+      {
+        ballisticCoefficients: [
+          { dragModel: 'G7', value: 0.25, minVelocity: { value: 600 } },
+          { dragModel: 'G7', value: 0.24, minVelocity: { value: 600 } },
+        ],
+      },
+      'ballisticCoefficients.1',
+    )
+  })
+})
+
 describe('bullet construction rules and country', () => {
   it('takes a gas check only for a cast bullet and driving bands only for a monolithic one', () => {
     accepts({ construction: { raw: 'x', structure: 'cast', gasCheck: true } })

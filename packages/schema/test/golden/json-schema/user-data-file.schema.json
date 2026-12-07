@@ -1356,6 +1356,7 @@
                                   "properties": {
                                     "value": {
                                       "type": "number",
+                                      "minimum": 0,
                                       "description": "In m/s."
                                     },
                                     "raw": {

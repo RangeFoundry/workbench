@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.5
+      "value": 0.5,
+      "minVelocity": {
+        "value": 929.64,
+        "raw": "3050 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.49,
+      "minVelocity": {
+        "value": 472.44,
+        "raw": "1550 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.46
     },
     {
       "dragModel": "G7",
@@ -36,6 +52,13 @@
         "url": "https://sierrabullets.com/6mm-95-gr-tipped-matchking-tmk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "4",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

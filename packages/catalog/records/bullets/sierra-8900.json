@@ -24,7 +24,39 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.12
+      "value": 0.12,
+      "minVelocity": {
+        "value": 731.52,
+        "raw": "2400 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.145,
+      "minVelocity": {
+        "value": 579.12,
+        "raw": "1900 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.185,
+      "minVelocity": {
+        "value": 426.72,
+        "raw": "1400 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.21,
+      "minVelocity": {
+        "value": 350.52,
+        "raw": "1150 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.23
     }
   ],
   "provenance": {
@@ -34,7 +66,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/45-70-cal-300-gr-hp-fn-pro-hunter/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "13",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

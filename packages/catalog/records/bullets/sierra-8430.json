@@ -24,7 +24,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.12
+      "value": 0.12,
+      "minVelocity": {
+        "value": 350.52,
+        "raw": "1150 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.13,
+      "minVelocity": {
+        "value": 304.8,
+        "raw": "1000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.142,
+      "minVelocity": {
+        "value": 259.08,
+        "raw": "850 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.11
     }
   ],
   "provenance": {
@@ -34,7 +58,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/10mm-150-gr-jhp-sports-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "3",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

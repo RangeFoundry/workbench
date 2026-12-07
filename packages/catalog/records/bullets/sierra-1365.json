@@ -24,7 +24,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.25
+      "value": 0.25,
+      "minVelocity": {
+        "value": 914.4,
+        "raw": "3000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.245,
+      "minVelocity": {
+        "value": 609.6,
+        "raw": "2000 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.235
     },
     {
       "dragModel": "G7",
@@ -39,6 +55,13 @@
         "url": "https://sierrabullets.com/22-cal-55-gr-sbt-gameking-sgk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "base.type", "construction.raw", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "2",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

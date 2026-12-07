@@ -166,7 +166,7 @@ The bore is taken as horizontal, the air as still and uniform, and the measuring
 - A BC against the wrong standard function (for example a G1 BC read against G7) cannot be detected. The result names the drag model used (`dragModel`).
 - A drag curve needs at least two nodes, strictly rising Mach and $C_D \ge 0$. A BC must be positive, and bands need distinct thresholds.
 - With the standard tables the two interpolations differ most after the bullet turns transonic or subsonic. A sparse custom curve depends more on the choice than the standard tables.
-- Research log: [monotone cubic against hand-computed values](../research/drag-monotone-cubic-closed-form.md), [reference air and Earth curvature](../research/exterior-reference-air-earth-curvature.md).
+- Research log: [monotone cubic against hand-computed values](../research/drag-monotone-cubic-closed-form.md), [reference air and Earth curvature](../research/exterior-reference-air-earth-curvature.md), [ballistic coefficients by velocity band](../research/exterior-bc-velocity-bands.md).
 
 ## Sources
 

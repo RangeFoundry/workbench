@@ -24,7 +24,39 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.185
+      "value": 0.185,
+      "minVelocity": {
+        "value": 487.68,
+        "raw": "1600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.198,
+      "minVelocity": {
+        "value": 441.96,
+        "raw": "1450 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.212,
+      "minVelocity": {
+        "value": 390.144,
+        "raw": "1280 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.227,
+      "minVelocity": {
+        "value": 350.52,
+        "raw": "1150 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.234
     }
   ],
   "provenance": {
@@ -34,7 +66,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/50-cal-400-gr-jsp-sports-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "tip.type", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "tip.type", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "4",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

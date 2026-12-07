@@ -164,13 +164,22 @@ function checkCoefficientRanges(ballisticCoefficients: BallisticCoefficients): F
   })
 }
 
+/** Highest-velocity band of `model` (absent `minVelocity` starts at 0). */
+function topBand(ballisticCoefficients: BallisticCoefficients, model: 'G1' | 'G7') {
+  return ballisticCoefficients
+    .filter((b) => b.dragModel === model)
+    .reduce<BallisticCoefficients[number] | undefined>(
+      (best, b) =>
+        !best || (b.minVelocity?.value ?? 0) > (best.minVelocity?.value ?? 0) ? b : best,
+      undefined,
+    )
+}
+
 /** The G7 is 0.43 to 0.55 times the G1 for every pair in the records; outside 0.35 to 0.65 one of the two is wrong. */
 function checkG7G1Ratio(ballisticCoefficients: BallisticCoefficients): Finding[] {
-  const g1Coefficients = ballisticCoefficients.filter((b) => b.dragModel === 'G1' && !b.minVelocity)
-  const g7Coefficients = ballisticCoefficients.filter((b) => b.dragModel === 'G7' && !b.minVelocity)
-  const [g1Coefficient, ...moreG1] = g1Coefficients
-  const [g7Coefficient, ...moreG7] = g7Coefficients
-  if (!g1Coefficient || !g7Coefficient || moreG1.length > 0 || moreG7.length > 0) return []
+  const g1Coefficient = topBand(ballisticCoefficients, 'G1')
+  const g7Coefficient = topBand(ballisticCoefficients, 'G7')
+  if (!g1Coefficient || !g7Coefficient) return []
   const [g1, g7] = [g1Coefficient.value, g7Coefficient.value]
   const ratio = g7 / g1
   if (!(ratio < 0.35 || ratio > 0.65)) return []

@@ -21,7 +21,23 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.508
+      "value": 0.508,
+      "minVelocity": {
+        "value": 792.48,
+        "raw": "2600 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.42,
+      "minVelocity": {
+        "value": 411.48,
+        "raw": "1350 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.308
     },
     {
       "dragModel": "G7",
@@ -36,6 +52,13 @@
         "url": "https://sierrabullets.com/270-cal-140-gr-tipped-gameking-tgk/",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-rifle",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-rifle.pdf",
+        "retrieved": "2026-12-07",
+        "page": "7",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

@@ -21,7 +21,31 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.125
+      "value": 0.125,
+      "minVelocity": {
+        "value": 335.28,
+        "raw": "1100 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.146,
+      "minVelocity": {
+        "value": 297.18,
+        "raw": "975 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.112,
+      "minVelocity": {
+        "value": 236.22,
+        "raw": "775 fps"
+      }
+    },
+    {
+      "dragModel": "G1",
+      "value": 0.083
     }
   ],
   "provenance": {
@@ -31,7 +55,14 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/32-cal-90-gr-jhc-sports-master/",
         "retrieved": "2026-10-08",
-        "fields": ["diameter", "mass", "construction.raw", "ballisticCoefficients"]
+        "fields": ["diameter", "mass", "construction.raw"]
+      },
+      {
+        "source": "sierra-bullets-ballistic-coefficients-handgun",
+        "url": "https://sierrabullets.com/content/ballistic-coefficients/bc-chart-handgun.pdf",
+        "retrieved": "2026-12-07",
+        "page": "1",
+        "fields": ["ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

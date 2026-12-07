@@ -17,19 +17,13 @@
   "ballisticCoefficients": [
     {
       "dragModel": "G1",
-      "value": 0.659
-    },
-    {
-      "dragModel": "G1",
-      "value": 0.665
+      "value": 0.659,
+      "note": "Applied Ballistics LLC testing; Oehler 89 value is 0.665"
     },
     {
       "dragModel": "G7",
-      "value": 0.338
-    },
-    {
-      "dragModel": "G7",
-      "value": 0.333
+      "value": 0.338,
+      "note": "Applied Ballistics LLC testing; Oehler 89 value is 0.333"
     }
   ],
   "slowestTwist": {
@@ -40,8 +34,8 @@
     "sources": [
       {
         "source": "cutting-edge-bullets-technical-data-sheets-2026",
-        "url": "https://cdn.shopify.com/s/files/1/0838/7185/8986/files/TechDataSheets2026.pdf",
-        "retrieved": "2026-10-08",
+        "url": "https://cdn.shopify.com/s/files/1/0838/7185/8986/files/TechDataSheets2026a.pdf",
+        "retrieved": "2026-12-07",
         "page": "4",
         "fields": ["diameter", "mass", "length", "ballisticCoefficients", "slowestTwist"]
       }
