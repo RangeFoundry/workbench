@@ -1103,7 +1103,7 @@ td.nowrap {
 /* tablets keep the workbench's Run bar at the bottom too, so Run and the result stay in view while the inputs scroll */
 @media (width < 62em) {
   html:has(.workbench > .workspace-bar) {
-    scroll-padding-bottom: 5rem;
+    scroll-padding-bottom: calc(5rem + var(--app-shell-footer-offset, 0px));
   }
 }
 
@@ -2743,6 +2743,8 @@ td.nowrap {
 }
 
 .load-tab {
+  /* the tab holds its hidden texts, so the strip's scroll clips them and the page never widens */
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
@@ -2922,6 +2924,13 @@ td.nowrap {
   .page-bar .bar-result[data-stale] {
     color: var(--warn-text);
   }
+}
+
+/* with the open loads as tabs the title block takes the room left, and the tabs scroll inside it: Run and the actions stay in view */
+.page-bar:has(.load-tabs) .page-bar-title,
+.page-bar:has(.load-tabs) .load-strip {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 /* the menu of every open load: name, unsaved dot, check on the shown one, Close */

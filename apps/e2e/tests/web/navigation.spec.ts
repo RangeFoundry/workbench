@@ -31,7 +31,7 @@ test('at 1280 px the rail holds the five places and Session summary, each markin
   await page.setViewportSize({ width: 1280, height: 900 })
   await gotoHydrated(page, '/')
   const nav = page.getByRole('navigation', { name: 'Main' })
-  await expect(nav.getByRole('link')).toHaveText(rail)
+  await expect(nav.getByRole('list').getByRole('link')).toHaveText(rail)
   await expect(nav.getByRole('radiogroup', { name: 'Units' })).toBeVisible()
   const current = nav.locator('[aria-current="page"]')
   for (const [path, item] of [

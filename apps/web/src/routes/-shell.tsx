@@ -168,7 +168,10 @@ function Navigation({
       </ul>
       <MoreTools route={route} />
       <UnitsSwitch />
-      <InstallButton rail />
+      {/* on a phone the header has it: in the drawer its hint would close the drawer */}
+      <Box visibleFrom="sm">
+        <InstallButton rail />
+      </Box>
       <DialogRow
         icon="settings"
         label={i18n._({ id: 'shell.settings', message: 'Settings' })}
