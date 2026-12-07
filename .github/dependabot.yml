@@ -1,4 +1,4 @@
-# Weekly version updates, grouped per ecosystem (npm: minor and patch); security updates come at once
+# Weekly version updates, one group per ecosystem (npm: major, minor and patch); security updates come at once
 # (repository settings), except that pnpm installs no release younger than three days: a fix that new needs an
 # entry in minimumReleaseAgeExclude of pnpm-workspace.yaml. Three days of cooldown let a broken or malicious release be pulled first
 # (.github/zizmor.yml tells zizmor, whose audit expects seven). The npm ecosystem reads pnpm-lock.yaml
@@ -15,8 +15,8 @@ updates:
     cooldown:
       default-days: 3
     groups:
-      npm:
-        update-types: [minor, patch]
+      all:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directories: [/, /.github/actions/*]
     schedule:
