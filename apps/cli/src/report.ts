@@ -1,5 +1,6 @@
 import { barrelClasses } from './metrics.ts'
 import type { Change, CompareResult, FitResult, Metrics, VerifyResult } from './result.ts'
+import { sourceClasses } from './rows.ts'
 
 /** A fraction as percent with one decimal, `-` for none. */
 const pct = (x: number | null | undefined) => (x == null ? '-' : (100 * x).toFixed(1))
@@ -95,10 +96,27 @@ function elasticityLines(e: Metrics['elasticity']) {
   ]
 }
 
-/** The PIT decile histogram of `interval`, none without one. */
-function pitLines(interval: Metrics['interval']) {
-  if (!interval?.pit) return []
-  return [`interval PIT (deciles %): ${interval.pit.map((x) => pct(x)).join(' ')}`]
+/** The PIT decile histogram of `interval`, plus per source class when more than one class has a PIT (or when overall has none). */
+function pitLines(interval: Metrics['interval'], bySourceClass?: VerifyResult['bySourceClass']) {
+  const lines = interval?.pit
+    ? [`interval PIT (deciles %): ${interval.pit.map((x) => pct(x)).join(' ')}`]
+    : []
+  const classPits = sourceClasses.flatMap((cls) => {
+    const pit = bySourceClass?.[cls]?.interval?.pit
+    return pit ? [[cls, pit] as const] : []
+  })
+  if (classPits.length > 1 || (lines.length === 0 && classPits.length > 0))
+    for (const [cls, pit] of classPits)
+      lines.push(`  source class ${cls} PIT (deciles %): ${pit.map((x) => pct(x)).join(' ')}`)
+  return lines
+}
+
+/** Per-source-class indented table rows for a held-out validation split. */
+function splitClassRows(bySourceClass?: VerifyResult['bySourceClass']) {
+  return sourceClasses.flatMap((cls) => {
+    const m = bySourceClass?.[cls]
+    return m ? [rowsOf(`  class ${cls}`, m)] : []
+  })
 }
 
 const emptyRow = (name: string) => [name, '-', '-', '-', '-', '-', '-']
@@ -135,6 +153,7 @@ function extrapolationRows(extrapolation: NonNullable<VerifyResult['extrapolatio
       const op = tail.strict ? strictOp : inclusiveOp
       body.push(
         rowsOf(`${label} ${side} 10 % (${op} ${cutoffLabel(key, tail.threshold)})`, tail.overall),
+        ...splitClassRows(tail.bySourceClass),
       )
       if (tail.overall.interval?.pit)
         pits.push(
@@ -152,7 +171,7 @@ function sourceOutRows(loso: NonNullable<VerifyResult['leaveOneSourceOut']> | nu
     : ''
   const label = `leave-one-source-out (${loso.sources} ${loso.sources === 1 ? 'source' : 'sources'}${omitted})`
   return {
-    body: [rowsOf(label, loso.overall)],
+    body: [rowsOf(label, loso.overall), ...splitClassRows(loso.bySourceClass)],
     pits: loso.overall.interval?.pit
       ? [`  leave-one-source-out PIT (deciles %): ${loso.overall.interval.pit.map(pct).join(' ')}`]
       : [],
@@ -188,6 +207,10 @@ function validationSplitLines(r: VerifyResult) {
 export function verifyTable(r: VerifyResult): string {
   const groups = [
     rowsOf('all', r.overall),
+    ...sourceClasses.flatMap((cls) => {
+      const m = r.bySourceClass?.[cls]
+      return m ? [rowsOf(`source class ${cls}`, m)] : []
+    }),
     ...(r.estimatedCapacity ? [rowsOf('estimated capacity', r.estimatedCapacity)] : []),
     ...Object.entries(r.byFamily).map(([k, m]) => rowsOf(`family ${k}`, m)),
     ...Object.entries(r.byPowder).map(([k, m]) => rowsOf(`powder ${k}`, m)),
@@ -214,7 +237,7 @@ export function verifyTable(r: VerifyResult): string {
     ...publishedLines(r.published),
     `split ${r.split}  salt ${r.splitSalt}  interval half width ${r.folds ? 'of the class of each row in its fold' : `${widthsLine(r.interval)} of ${r.interval.trainingRows} training rows`}`,
     table(metricHead, groups),
-    ...pitLines(r.overall.interval),
+    ...pitLines(r.overall.interval, r.bySourceClass),
     ...(reasons.length > 0 ? [`not used: ${reasons.join(', ')}`] : []),
     ...(bases.length > 0 ? [`pressure by basis, median / P90: ${bases.join(', ')}`] : []),
     ...elasticityLines(r.overall.elasticity),
@@ -249,6 +272,10 @@ function pairedLines(p: CompareResult['paired']) {
 export function compareTable(r: CompareResult): string {
   const groups = [
     changeRow('all', r.change.overall),
+    ...sourceClasses.flatMap((cls) => {
+      const c = r.change.bySourceClass?.[cls]
+      return c ? [changeRow(`source class ${cls}`, c)] : []
+    }),
     ...Object.entries(r.change.byFamily).map(([k, c]) => changeRow(`family ${k}`, c)),
     ...Object.entries(r.change.grouped ?? {}).map(([k, c]) =>
       changeRow(`${r.candidate.grouped?.by} ${k}`, c),

@@ -176,6 +176,7 @@ describe('rowsFromPublished', () => {
         barrel: 600,
         coal: 71,
         table: 'fixture-powder',
+        sourceClass: 'maker-tested',
       },
       {
         line: 2,
@@ -191,6 +192,7 @@ describe('rowsFromPublished', () => {
         barrel: 600,
         coal: 71,
         table: 'fixture-powder',
+        sourceClass: 'maker-tested',
       },
     ])
   })

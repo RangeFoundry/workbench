@@ -5,6 +5,7 @@ candidate <repo>/apps/cli/test/fixtures/worse-model.mjs  version <sha256>
 split validation  salt 2026-11-12  change = candidate minus baseline, percentage points
 group                     used  v med %  v P90 %  p med %  p P90 %  cover %
 all                          0    +8.10   +10.32     0.00     0.00     0.00
+source class other           0    +8.10   +10.32     0.00     0.00     0.00
 family double/extruded       0    +9.10   +10.62     0.00     0.00     0.00
 family single/ball           0    +5.95    +8.63        -        -     0.00
 family unknown               0        -        -        -        -        -

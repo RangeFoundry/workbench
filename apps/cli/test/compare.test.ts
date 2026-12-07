@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { compare, verify } from '../src/commands.ts'
 import { Refusal } from '../src/errors.ts'
 import { loadModel } from '../src/model.ts'
+import { compareTable } from '../src/report.ts'
 import { rowsPath } from './data.ts'
 import { recordRoots, rootWithEstimate, rowsCsv, writeRows } from './fixture.ts'
 
@@ -151,6 +152,19 @@ describe('compare reading the baseline', () => {
     const folder = saved.replace('bom.json', 'folder.json')
     mkdirSync(folder)
     await expect(compare(options, folder, 'm3')).rejects.toThrow('cannot be read: EISDIR')
+  })
+})
+
+describe('compare reading a baseline without source classes', () => {
+  it('omits bySourceClass change when the saved baseline has no bySourceClass', async () => {
+    const { bySourceClass: _, ...beforeSourceClasses } = await verify(options)
+    const r = await compare(
+      options,
+      writeRows(JSON.stringify(beforeSourceClasses), 'before-classes.json'),
+      'm3',
+    )
+    expect(r.change.bySourceClass).toBeUndefined()
+    expect(compareTable(r)).not.toContain('source class ')
   })
 })
 

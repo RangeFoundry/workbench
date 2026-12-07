@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { interior } from '@rangefoundry/ballistics'
 import { type InteriorModel, predict } from '../src/evaluate.ts'
 import { loadRecords, type Records } from '../src/records.ts'
-import type { Row } from '../src/rows.ts'
+import type { Row, SourceClass } from '../src/rows.ts'
 
 /** The invented test records of `@rangefoundry/test-kit`: makers, bullets, powders and a cartridge. */
 export const fixtureRoot = join(import.meta.dirname, '../../../tooling/test-kit/records')
@@ -53,6 +53,7 @@ export interface Spec {
   pressure?: number
   pressureBasis?: string
   table?: string
+  sourceClass?: SourceClass
 }
 
 const columns =
@@ -78,13 +79,15 @@ export function rowsCsv(
   truth: Records = records,
   model: InteriorModel = interior,
 ): string {
+  const withClass = specs.some((s) => s.sourceClass !== undefined)
+  const header = withClass ? `${columns},source_class` : columns
   const lines = specs.map((s) => {
     const row = rowOf(s)
     const p = predict(row, truth, model)
     const ok = 'velocity' in p
     const velocity = ok ? p.velocity / (1 + s.velocity) : 800
     const pressure = ok && s.pressure !== undefined ? p.pressure / 1e5 / (1 + s.pressure) : ''
-    return [
+    const fields = [
       row.cartridge,
       row.bullet,
       row.powder,
@@ -94,9 +97,11 @@ export function rowsCsv(
       s.pressureBasis ?? '',
       row.barrel ?? '',
       s.table ?? '',
-    ].join(',')
+      ...(withClass ? [s.sourceClass ?? ''] : []),
+    ]
+    return fields.join(',')
   })
-  return `${columns}\n${lines.join('\n')}\n`
+  return `${header}\n${lines.join('\n')}\n`
 }
 
 /** Writes `text` to a new folder and returns the file's path. */

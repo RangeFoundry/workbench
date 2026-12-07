@@ -2,11 +2,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { describe, expect, it, vi } from 'vitest'
-import { verify } from '../src/commands.ts'
+import { compare, verify } from '../src/commands.ts'
+import { DataError } from '../src/errors.ts'
 import type { Outcome } from '../src/evaluate.ts'
 import { metricsOf } from '../src/metrics.ts'
-import { verifyTable } from '../src/report.ts'
+import { compareTable, verifyTable } from '../src/report.ts'
 import { result, type VerifyResult } from '../src/result.ts'
+import { parseRows } from '../src/rows.ts'
 import { tailRule } from '../src/validation-splits.ts'
 import { fp40, planted, sp20 } from './fit-rows.ts'
 import { recordRoots, rowsCsv, type Spec, writeRows } from './fixture.ts'
@@ -313,6 +315,107 @@ describe('incomplete leave-one-source-out folds', () => {
     const table = verifyTable(r)
     expect(table).toContain('leave-one-source-out (1 source, 1 omitted: 1 row)')
     expect(JSON.stringify(r)).not.toMatch(/source[AB]/)
+  })
+})
+
+const classedPath = writeRows(
+  rowsCsv([
+    {
+      cartridge: '30-br',
+      charge: 2.0,
+      barrel: 600,
+      velocity: 0.01,
+      table: 's1',
+      sourceClass: 'maker-tested',
+    },
+    {
+      cartridge: '30-br',
+      charge: 2.4,
+      barrel: 600,
+      velocity: -0.02,
+      table: 's2',
+      sourceClass: 'independent',
+    },
+    {
+      cartridge: '308-match',
+      charge: 2.0,
+      barrel: 600,
+      velocity: 0.01,
+      table: 's1',
+      sourceClass: 'maker-tested',
+    },
+    {
+      cartridge: '308-match',
+      charge: 2.2,
+      barrel: 600,
+      velocity: 0.03,
+      table: 's2',
+      sourceClass: 'independent',
+    },
+    { cartridge: '308-match', charge: 2.4, barrel: 600, velocity: 0.06, table: 's3' },
+  ]),
+)
+
+describe('source classes', () => {
+  it('reports verify, leave-one-source-out and extrapolation per source class and rejects bad values', async () => {
+    expect(() =>
+      parseRows(
+        'cartridge,bullet,powder,charge_g,velocity_ms,source_class\n308-match,b,p,2,800,bogus\n',
+        'bad.csv',
+      ),
+    ).toThrow(DataError)
+    const r = await verify({
+      rows: classedPath,
+      records: recordRoots,
+      split: 'validation',
+      final: false,
+    })
+    expect(validateSchema(r), JSON.stringify(validateSchema.errors)).toBe(true)
+    expect(r).toMatchObject({
+      bySourceClass: {
+        'maker-tested': { velocity: { median: expect.closeTo(0.01, 9) } },
+        independent: { velocity: { median: expect.closeTo(0.03, 9) } },
+        other: { velocity: { median: expect.closeTo(0.06, 9) } },
+      },
+      leaveOneSourceOut: {
+        bySourceClass: {
+          'maker-tested': { rows: { used: 1 } },
+          independent: { rows: { used: 1 } },
+          other: { rows: { used: 1 } },
+        },
+      },
+      extrapolation: {
+        chargeRatio: {
+          bottom: { bySourceClass: { 'maker-tested': { rows: { used: 1 } } } },
+          top: { bySourceClass: { other: { rows: { used: 1 } } } },
+        },
+      },
+    })
+    const table = verifyTable(r)
+    for (const line of [
+      'source class maker-tested',
+      'source class independent',
+      'source class other',
+      '  class maker-tested',
+      '  source class independent PIT (deciles %):',
+    ])
+      expect(table).toContain(line)
+  })
+})
+
+describe('source classes in compare', () => {
+  it('reports compare changes per source class', async () => {
+    const cmp = await compare(
+      { rows: classedPath, records: recordRoots, split: 'validation', final: false },
+      'm3',
+      'm3',
+    )
+    expect(Object.keys(cmp.change.bySourceClass ?? {})).toEqual([
+      'maker-tested',
+      'independent',
+      'other',
+    ])
+    expect(compareTable(cmp)).toContain('source class independent')
   })
 })
 

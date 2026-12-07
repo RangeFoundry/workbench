@@ -89,6 +89,72 @@ exit 0
         "pressure": null
       }
     },
+    "bySourceClass": {
+      "other": {
+        "rows": {
+          "inSplit": 12,
+          "used": 5,
+          "notUsed": {
+            "unknownCartridge": 1,
+            "unknownBullet": 1,
+            "unknownPowder": 1,
+            "noPowderModel": 1,
+            "noCaseCapacity": 1,
+            "noBarrelLength": 1,
+            "modelRefused": 1
+          }
+        },
+        "velocity": {
+          "median": 0.030000000000000124,
+          "p90": 0.0760000000000001
+        },
+        "pressure": {
+          "median": 0.14999999999999997,
+          "p90": 0.18999999999999992,
+          "rows": 2
+        },
+        "byBarrel": {
+          "rifle": {
+            "rows": 5,
+            "velocity": {
+              "median": 0.030000000000000124,
+              "p90": 0.0760000000000001
+            },
+            "pressure": {
+              "median": 0.14999999999999997,
+              "p90": 0.18999999999999992,
+              "rows": 2
+            }
+          }
+        },
+        "pressureByBasis": {
+          "unstated": {
+            "median": 0.14999999999999997,
+            "p90": 0.18999999999999992,
+            "rows": 2
+          }
+        },
+        "interval": {
+          "coverage": 0.8,
+          "pit": [
+            0.2,
+            0,
+            0.2,
+            0,
+            0.2,
+            0,
+            0.2,
+            0.2,
+            0,
+            0
+          ]
+        },
+        "elasticity": {
+          "velocity": null,
+          "pressure": null
+        }
+      }
+    },
     "byFamily": {
       "double/extruded": {
         "rows": {
@@ -449,6 +515,72 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
+      }
+    },
+    "bySourceClass": {
+      "other": {
+        "rows": {
+          "inSplit": 12,
+          "used": 5,
+          "notUsed": {
+            "unknownCartridge": 1,
+            "unknownBullet": 1,
+            "unknownPowder": 1,
+            "noPowderModel": 1,
+            "noCaseCapacity": 1,
+            "noBarrelLength": 1,
+            "modelRefused": 1
+          }
+        },
+        "velocity": {
+          "median": 0.11100000000000013,
+          "p90": 0.17920000000000025
+        },
+        "pressure": {
+          "median": 0.14999999999999997,
+          "p90": 0.18999999999999992,
+          "rows": 2
+        },
+        "byBarrel": {
+          "rifle": {
+            "rows": 5,
+            "velocity": {
+              "median": 0.11100000000000013,
+              "p90": 0.17920000000000025
+            },
+            "pressure": {
+              "median": 0.14999999999999997,
+              "p90": 0.18999999999999992,
+              "rows": 2
+            }
+          }
+        },
+        "pressureByBasis": {
+          "unstated": {
+            "median": 0.14999999999999997,
+            "p90": 0.18999999999999992,
+            "rows": 2
+          }
+        },
+        "interval": {
+          "coverage": 0.8,
+          "pit": [
+            0.2,
+            0.4,
+            0.4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "elasticity": {
+          "velocity": null,
+          "pressure": null
+        }
       }
     },
     "byFamily": {
@@ -820,6 +952,16 @@ exit 0
       "pressureMedian": 0,
       "pressureP90": 0,
       "intervalCoverage": 0
+    },
+    "bySourceClass": {
+      "other": {
+        "usedRows": 0,
+        "velocityMedian": 0.081,
+        "velocityP90": 0.10320000000000015,
+        "pressureMedian": 0,
+        "pressureP90": 0,
+        "intervalCoverage": 0
+      }
     },
     "byFamily": {
       "double/extruded": {

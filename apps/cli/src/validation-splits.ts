@@ -1,7 +1,7 @@
 import { compareKeys } from '@rangefoundry/schema'
 import { nth, percentile } from '@rangefoundry/statistics'
 import type { Outcome } from './evaluate.ts'
-import { halfWidthOf, isUsed, metricsOf, widthByBarrel } from './metrics.ts'
+import { groupBySourceClass, halfWidthOf, isUsed, metricsOf, widthByBarrel } from './metrics.ts'
 import type { Records } from './records.ts'
 import type { VerifyResult } from './result.ts'
 import type { Row } from './rows.ts'
@@ -94,11 +94,13 @@ export function leaveOneSourceOut(
   }
   const scored = folds.flatMap((f) => f.scored)
   const trainingCount = folds.reduce((n, f) => n + f.interval.trainingRows, 0)
+  const widthOf = (o: Outcome) => widths.get(o) ?? null
   return {
     sources: folds.length,
     ...(omittedSources > 0 && { omitted: { sources: omittedSources, rows: omittedRows } }),
     interval: { basis: 'training', trainingRows: trainingCount },
-    overall: metricsOf(scored, (o) => widths.get(o) ?? null),
+    overall: metricsOf(scored, widthOf),
+    bySourceClass: groupBySourceClass(scored, widthOf),
   }
 }
 
@@ -125,11 +127,13 @@ function blockedTail(input: AxisSplitInput, side: 'bottom' | 'top') {
   })
   const res = input.score(kept, held)
   if (!res) return null
+  const widthOf = widthByBarrel(res.interval.byBarrel)
   return {
     threshold: rule.threshold,
     ...(rule.strict && { strict: true as const }),
     interval: res.interval,
-    overall: metricsOf(res.scored, widthByBarrel(res.interval.byBarrel)),
+    overall: metricsOf(res.scored, widthOf),
+    bySourceClass: groupBySourceClass(res.scored, widthOf),
     ...(res.fit && { fit: res.fit }),
   }
 }

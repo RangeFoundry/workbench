@@ -4,6 +4,7 @@ import { notFittedReasons, pressureKeys } from './fit.ts'
 import { foldCount, foldPool, foldSalt } from './folds.ts'
 import { barrelClasses, groupings } from './metrics.ts'
 import { skipReasons } from './published-rows.ts'
+import { sourceClasses } from './rows.ts'
 import { splitSalt, splits } from './split.ts'
 
 /** Version of the JSON shape every result carries as `schemaVersion`. */
@@ -107,6 +108,15 @@ const metrics = z.object({
 
 /** Metrics of one group. */
 export type Metrics = z.infer<typeof metrics>
+
+const bySourceClass = z
+  .partialRecord(z.enum(sourceClasses), metrics)
+  // one definition in the JSON schema, referenced by every evaluation and split
+  .meta({ id: 'metricsBySourceClass' })
+  .optional()
+  .describe(
+    'Metrics per source class present (`maker-tested`: load tables a powder or bullet maker printed, with or without a pressure; `independent`: independently measured with method stated; `other`: anything else). A class without rows is left out; a result written before it has none.',
+  )
 
 const pressureFit = z
   .object({
@@ -239,6 +249,7 @@ const evaluation = z.object({
     .describe('SHA-256 over the model sources, the records the rows name and the rows bytes.'),
   interval,
   overall: metrics,
+  bySourceClass,
   byFamily: z
     .record(z.string(), metrics)
     .describe('By powder family, `<propellant base>/<grain form>` of the powder record.'),
@@ -401,6 +412,7 @@ const extrapolationTail = z
       ),
     interval: interval.describe('Interval calibrated on the training rows outside this tail.'),
     overall: metrics.describe('Held-out validation rows in this tail.'),
+    bySourceClass,
     fit: fitSummary
       .optional()
       .describe('With `--params fit-on-training`: fit on the training rows outside this tail.'),
@@ -449,6 +461,7 @@ const leaveOneSourceOut = z
     overall: metrics.describe(
       'Validation rows of every held-out source pooled, each scored against training rows of other stated sources only; no source name is printed.',
     ),
+    bySourceClass,
   })
   .nullable()
   .optional()
@@ -552,6 +565,10 @@ const compareResult = z.object({
     ),
   change: z.object({
     overall: change,
+    bySourceClass: z
+      .partialRecord(z.enum(sourceClasses), change)
+      .optional()
+      .describe('Per source class (`maker-tested`, `independent`, `other`), when present.'),
     byFamily: z.record(z.string(), change),
     grouped: z.record(z.string(), change).optional().describe('Per group of `--group-by`.'),
     estimatedCapacity: change
