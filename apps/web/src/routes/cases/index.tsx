@@ -1,21 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { CaseList } from '../../components/case-list.tsx'
-import type { CartridgeSummary, CaseSummary } from '../../lib/api-types.ts'
-import { caseListData } from '../../lib/list-page-data.ts'
-import { readCatalogue } from '../-data.ts'
 import { listHead } from '../-list-route.ts'
+import { caseListPage } from '../-pages.tsx'
 import { searchOf } from '../-search.ts'
 
 export const Route = createFileRoute('/cases/')({
   validateSearch: searchOf(),
-  loader: async () => {
-    const c = await readCatalogue()
-    return caseListData(
-      c.cases().items as CaseSummary[],
-      c.cartridges().items as CartridgeSummary[],
-      c.manufacturers().items,
-    )
-  },
+  loader: caseListPage,
   head: () =>
     listHead(
       'Brass',

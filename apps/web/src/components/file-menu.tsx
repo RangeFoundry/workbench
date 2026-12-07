@@ -99,6 +99,7 @@ import {
   forgetFolder,
   restoreFolder,
 } from '../lib/workspace-folder.ts'
+import { useAddress, usePageHost } from '../platform/page-host.tsx'
 import { AppModal } from './app-modal.tsx'
 import { confirmDialog } from './confirm.tsx'
 import { focusBack } from './focus-back.ts'
@@ -1037,6 +1038,8 @@ function FileMenuOf<K extends UserRecordKind>({
   const known = useRef<string | undefined>(undefined)
   const [saved, setSaved] = useState<{ file: string; json: string }>()
   const tr = useTranslation()
+  const host = usePageHost()
+  const address = useAddress()
   const { i18n } = useLingui()
   const { t } = tr
   /** The status line and the failure (announced as an alert), written in the language shown. */
@@ -1106,7 +1109,8 @@ function FileMenuOf<K extends UserRecordKind>({
 
   // a share link opens on load and when pasted into this tab (a fragment change, no reload)
   useEffect(() => {
-    if (!shareable.includes(kind)) return
+    // in a host the fragment is the host page's own
+    if (!shareable.includes(kind) || host) return
     const read = () =>
       openSharedLink(
         kind,
@@ -1423,7 +1427,7 @@ function FileMenuOf<K extends UserRecordKind>({
       return setFailure(({ t, ...tr }) =>
         t('Not shared: {reason}', { reason: reasonText(refused, { t, ...tr }) }),
       )
-    const page = window.location.origin + window.location.pathname
+    const page = address.url().replace(/[?#].*/, '')
     const link = await shareLink(await withMakers(current()), page)
     if (!link) return setFailure(({ t }) => tooLongText(kind, t))
     await copy(link, msg('Share link'))

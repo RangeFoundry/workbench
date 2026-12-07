@@ -10,7 +10,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 const frames = (page: Page) => page.frames().filter((f) => f !== page.mainFrame())
 
 for (const width of [1920, 1280])
-  test(`at ${width} px the frame and the workbench hold no frame, and a record opened from the load is a page`, async ({
+  test(`at ${width} px the frame and the workbench hold no frame, and a record opened from the load shows in the side pane, in the same document`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
@@ -21,8 +21,10 @@ for (const width of [1920, 1280])
     await page.goto('./workbench')
     await openSavedLoad(page)
     await loadForm(page).getByRole('link', { name: 'Bullet', exact: true }).click()
-    await expect(page).toHaveURL(/\/bullets\/fixture-bullet-168\/?$/)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page).toHaveURL(/\/workbench\/?$/)
+    await expect(
+      page.getByRole('complementary', { name: 'Side pane' }).getByRole('heading', { level: 1 }),
+    ).toBeVisible()
     expect(frames(page)).toEqual([])
     await expect(page.locator('iframe')).toHaveCount(0)
   })

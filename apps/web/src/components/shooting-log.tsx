@@ -21,6 +21,7 @@ import {
 } from '@rangefoundry/schema'
 import { EllipsisVertical, Plus } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { useAddress } from '@/platform/page-host.tsx'
 import {
   deleteRecord,
   putRecords,
@@ -859,13 +860,14 @@ type Editing = { id: string; entry: ShootingLogEntry; isNew: boolean }
 /** `?record=<id>` opens that entry in the form once the log is read. */
 function useEntryLink(data: LogData | undefined, open: (r: ShootingLogRecord) => void) {
   const done = useRef(false)
+  const address = useAddress()
   useEffect(() => {
     if (!data || done.current) return
     done.current = true
-    const id = new URLSearchParams(window.location.search).get('record')
+    const id = new URLSearchParams(address.search()).get('record')
     const r = id ? data.entries.find((e) => e.id === id) : undefined
     if (r) open(r)
-  }, [data, open])
+  }, [data, open, address])
 }
 
 /** The list area: the read error, the loading state or the table of the entries shown. */

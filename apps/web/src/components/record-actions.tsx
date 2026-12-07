@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useState } from 'react'
 import Link from '@/platform/link.tsx'
-import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
+import { type UsedKind, useAddress, usePageHost } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { intoParam, readShownLoad } from '../lib/open-loads.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
@@ -132,6 +132,7 @@ export function RecordActions({
 }) {
   const { i18n } = useLingui()
   const clipboard = useClipboard({ timeout: 2000 })
+  const address = useAddress()
   return (
     <>
       {workbench && <UseInWorkbench href={workbench} />}
@@ -165,7 +166,7 @@ export function RecordActions({
         <ActionIcon
           variant="default"
           aria-label={i18n._({ id: 'recordActions.copyLink', message: 'Copy link' })}
-          onClick={() => clipboard.copy(window.location.href)}
+          onClick={() => clipboard.copy(address.url())}
         >
           <LinkIcon aria-hidden="true" />
         </ActionIcon>

@@ -25,7 +25,10 @@ export const usePageHost = () => useContext(PageHostContext)
 /** A host's address as a `URL`, whose origin is a placeholder: only the path and query are read. */
 export const hostAddress = (host: PageHost) => new URL(host.href, 'https://host.invalid')
 
-/** The page's address read when an effect or event runs, and its query rewritten without a navigation: the window's on a route, the host's in host mode. */
+/** The page's address, read and rewritten by `useAddress`. */
+export type Address = ReturnType<typeof useAddress>
+
+/** The page's address read when an effect or event runs, its whole URL for a link to it, and its query rewritten without a navigation: the window's on a route, the host's in host mode. */
 export function useAddress() {
   const host = usePageHost()
   return useMemo(
@@ -36,6 +39,11 @@ export function useAddress() {
             search: () => hostAddress(host).search,
             replaceSearch: (search: string) =>
               host.navigate(`${hostAddress(host).pathname}${search}`, true),
+            // the served form: the prerendered pages are folders
+            url: () => {
+              const { pathname, search } = hostAddress(host)
+              return `${window.location.origin}${basePath}${pathname.replace(/\/?$/, '/')}${search}`
+            },
           }
         : {
             pathname: () => window.location.pathname.slice(basePath.length),
@@ -44,8 +52,9 @@ export function useAddress() {
               window.history.replaceState(
                 window.history.state,
                 '',
-                `${window.location.pathname}${search}`,
+                `${window.location.pathname}${search}${window.location.hash}`,
               ),
+            url: () => window.location.href,
           },
     [host],
   )

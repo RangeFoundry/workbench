@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react'
 import { Tabs } from '@mantine/core'
 import { Fragment, useEffect, useRef } from 'react'
 import { useRouter } from '@/platform/navigation.ts'
+import { useAddress } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { libraryOf, lockerTitle } from '../lib/sections.ts'
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -13,6 +14,7 @@ loadEnglish(sectionsEnglish)
 export function LibraryTabs() {
   const route = useRoute()
   const router = useRouter()
+  const address = useAddress()
   const { i18n } = useLingui()
   const page = libraryOf(route)
   const list = useRef<HTMLDivElement>(null)
@@ -32,7 +34,7 @@ export function LibraryTabs() {
       onChange={(href) => {
         if (!href || href === route) return
         // read at the click: the list keeps its search in the address without rendering again
-        const q = new URLSearchParams(window.location.search).get('q')
+        const q = new URLSearchParams(address.search()).get('q')
         router.push(q ? `${href}?${new URLSearchParams({ q })}` : href)
       }}
     >
