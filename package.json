@@ -30,10 +30,10 @@
     "postinstall": "node hooks/install.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@mantine/mcp-server": "9.8.3",
+    "@biomejs/biome": "2.6.10",
+    "@mantine/mcp-server": "9.9.0",
     "eslint-plugin-regexp": "3.3.3",
-    "knip": "^6.50.0",
+    "knip": "^6.51.1",
     "oxlint": "catalog:"
   }
 }
