@@ -1,0 +1,81 @@
+{
+  "format": "rangefoundry-user-data",
+  "records": [
+    {
+      "data": {
+        "analysis": {
+          "bulletBase": "boat-tail",
+          "fromDefault": [
+            "startPressure"
+          ],
+          "ladder": {
+            "direction": "around",
+            "kind": "charge",
+            "step": 0.05,
+            "stepCount": 7
+          },
+          "overrides": {
+            "propellantTemperature": 21,
+            "startPressure": 300,
+            "throatWear": 0.4
+          },
+          "powders": {
+            "base": "single",
+            "fill": 95,
+            "mode": "fill"
+          }
+        },
+        "bullet": "user:00000000-0000-4000-8000-000000000002",
+        "bulletLot": "B-17",
+        "capacity": "user:00000000-0000-4000-8000-000000000005",
+        "cartridge": "catalogue:308-win",
+        "case": {
+          "lot": "C-3",
+          "record": "user:00000000-0000-4000-8000-000000000011"
+        },
+        "charge": {
+          "value": 2.85
+        },
+        "firearm": "user:00000000-0000-4000-8000-000000000007",
+        "note": "Ladder at 100 m",
+        "origin": "user",
+        "powder": "user:00000000-0000-4000-8000-000000000004",
+        "powderLot": "P-221",
+        "primer": {
+          "lot": "L-9",
+          "record": "catalogue:cci-br2"
+        },
+        "seating": {
+          "by": "baseToOgive",
+          "value": {
+            "value": 57.2
+          }
+        },
+        "sessions": [
+          "user:00000000-0000-4000-8000-000000000008"
+        ],
+        "snapshots": [
+          {
+            "dismissed": [
+              "lot-changed"
+            ],
+            "powderLot": "P-221",
+            "roundCount": 1200,
+            "seating": {
+              "by": "baseToOgive",
+              "value": {
+                "value": 57.2
+              }
+            },
+            "session": "user:00000000-0000-4000-8000-000000000008"
+          }
+        ]
+      },
+      "id": "00000000-0000-4000-8000-000000000014",
+      "kind": "load",
+      "name": "308 ladder",
+      "saved": "2026-10-13T10:00:00.000Z"
+    }
+  ],
+  "version": 1
+}

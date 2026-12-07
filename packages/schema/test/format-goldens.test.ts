@@ -253,6 +253,46 @@ const everyKind = [
   event,
   shootingLogEntry,
 ]
+/** A load with every field the workbench wrote before `ladderRecords`: files saved then must read back unchanged. */
+const loadBeforeLadderRecords = {
+  kind: 'load',
+  id: id(14),
+  name: '308 ladder',
+  saved,
+  data: {
+    origin: 'user',
+    cartridge: 'catalogue:308-win',
+    firearm: user(7),
+    bullet: user(2),
+    powder: user(4),
+    powderLot: 'P-221',
+    bulletLot: 'B-17',
+    charge: { value: 2.85 },
+    capacity: user(5),
+    primer: { record: 'catalogue:cci-br2', lot: 'L-9' },
+    case: { record: user(11), lot: 'C-3' },
+    seating: { by: 'baseToOgive', value: { value: 57.2 } },
+    note: 'Ladder at 100 m',
+    analysis: {
+      overrides: { startPressure: 300, propellantTemperature: 21, throatWear: 0.4 },
+      fromDefault: ['startPressure'],
+      bulletBase: 'boat-tail',
+      ladder: { kind: 'charge', stepCount: 7, step: 0.05, direction: 'around' },
+      powders: { mode: 'fill', fill: 95, base: 'single' },
+    },
+    sessions: [user(8)],
+    snapshots: [
+      {
+        session: user(8),
+        powderLot: 'P-221',
+        seating: { by: 'baseToOgive', value: { value: 57.2 } },
+        roundCount: 1200,
+        dismissed: ['lot-changed'],
+      },
+    ],
+  },
+}
+
 // a 1 x 1 pixel PNG
 const photo = {
   id: 'photo-1',
@@ -267,6 +307,11 @@ const cases = {
     version: 1,
     records: everyKind,
     files: [photo],
+  },
+  'v1-load-before-ladder-records': {
+    format: 'rangefoundry-user-data',
+    version: 1,
+    records: [loadBeforeLadderRecords],
   },
 }
 const names = Object.keys(cases) as (keyof typeof cases)[]
