@@ -10,6 +10,9 @@ services:
     # an init process reaps the exited children of test runs; with `sleep infinity` as PID 1 they
     # piled up as zombies until the pids limit stopped builds
     init: true
+    # a Chrome crash under qemu writes multi-GB qemu_*.core files that fill the VM disk; Playwright traces still report it
+    ulimits:
+      core: 0
     # WORKSPACE and GIT_COMMON come from .env, written by initializeCommand; host paths are kept so git worktree paths match on both sides
     volumes:
       - ${WORKSPACE}:${WORKSPACE}:cached
