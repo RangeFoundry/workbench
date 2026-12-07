@@ -2008,7 +2008,7 @@ export function useWorkbenchState() {
   /** The lots of the load and what it was at each session (`Load.snapshots`). */
   const [lots, setLots] = useState<Lots>(noLots)
   const [snapshots, setSnapshots] = useState<SessionSnapshot[]>([])
-  /** What was measured at the range per ladder step (`Load.ladderRecords`), kept as opened until edited. */
+  /** What was measured at the range per ladder step (`Load.ladderRecords`), kept as opened. */
   const [ladderRecords, setLadderRecords] = useState<LadderRecord[]>([])
   /** The snapshots of the last committed render, the stored ones or the load as it is: what Save writes. */
   const snapshotsNow = useRef<SessionSnapshot[]>([])
