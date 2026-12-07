@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { baseTypes } from './bullet.ts'
+import { chronoShot } from './chrono-session.ts'
 import type { Exact } from './exact.ts'
 import { text } from './fields.ts'
 import { catalogueRef, recordId, ref } from './ids.ts'
@@ -312,6 +313,162 @@ export const sessionSnapshot: z.ZodObject<
   z.core.$strict
 > = sessionSnapshotParser satisfies Exact<typeof sessionSnapshot, typeof sessionSnapshotParser>
 
+const groupLength = () => quantity('length', z.number().positive())
+
+const ladderRecordParser = z.object({
+  kind: z
+    .enum(['charge', 'seating', 'temperature'])
+    .describe('What the ladder step varies: the kind of the ladder it was fired in.'),
+  value: z
+    .number()
+    .positive()
+    .describe(
+      'The ladder step: its charge in g, seating length in mm or powder temperature in K. With `kind` the key of the record.',
+    ),
+  date: z.iso.date().describe('Day the step was fired, ISO 8601.').optional(),
+  strings: z
+    .array(
+      z.object({
+        shots: z
+          .array(
+            chronoShot.extend({
+              fouling: z
+                .boolean()
+                .describe('A fouling shot: fired to foul a clean barrel before the string.')
+                .optional(),
+            }),
+          )
+          .min(1)
+          .max(200)
+          .describe('Shots of the string in the order fired.'),
+        note: text(2000).describe('Note on the string, plain text.').optional(),
+      }),
+    )
+    .max(20)
+    .describe('Chronograph strings fired at this step.')
+    .optional(),
+  group: z
+    .strictObject({
+      distance: groupLength().describe('Muzzle to target.'),
+      size: groupLength()
+        .describe('Group size as measured: center to center of the two shots farthest apart.')
+        .optional(),
+      shots: z
+        .array(
+          z.object({
+            x: quantity('length').describe('Right of the point of aim.'),
+            y: quantity('length').describe('Up from the point of aim.'),
+            excluded: z.boolean().describe('Left out of the statistics, still shown.').optional(),
+          }),
+        )
+        .max(100)
+        .describe('Shots of the group on the target.')
+        .optional(),
+    })
+    .describe('The group shot at this step.')
+    .optional(),
+  pressureSigns: z
+    .array(
+      z.enum([
+        'flattenedPrimer',
+        'crateredPrimer',
+        'piercedPrimer',
+        'ejectorMark',
+        'hardBoltLift',
+        'caseHeadExpansion',
+      ]),
+    )
+    .max(6)
+    .refine((xs) => new Set(xs).size === xs.length, 'Each sign once')
+    .describe(
+      'Signs the user saw on fired cases or the action. Observations, not a measured pressure: each has other causes, and their absence proves no pressure either.',
+    )
+    .optional(),
+  conditions: z
+    .strictObject({
+      airTemperature: quantity('temperature').describe('Air temperature.').optional(),
+      propellantTemperature: quantity('temperature')
+        .describe('Temperature of the powder.')
+        .optional(),
+      stationPressure: quantity('pressure')
+        .describe('Absolute air pressure at the site.')
+        .optional(),
+      relativeHumidity: quantity('relativeHumidity').describe('Relative humidity.').optional(),
+      windSpeed: quantity('velocity', z.number().nonnegative()).describe('Wind speed.').optional(),
+    })
+    .describe('The weather when the step was fired.')
+    .optional(),
+  note: text(2000).describe('Note on the step, plain text.').optional(),
+})
+
+/**
+ * What was measured and seen at the range for one ladder step of a load, keyed by the step's kind
+ * and value: chronograph strings with cold-bore and fouling marks, the group, pressure signs and
+ * the conditions. Lengths in mm. Inferred type: {@link LadderRecord}.
+ */
+export const ladderRecord: z.ZodObject<{
+  kind: z.ZodEnum<z.core.util.ToEnum<'charge' | 'seating' | 'temperature'>>
+  value: z.ZodNumber
+  date: z.ZodOptional<z.ZodISODate>
+  strings: z.ZodOptional<
+    z.ZodArray<
+      z.ZodObject<{
+        shots: z.ZodArray<
+          z.ZodObject<{
+            velocity: QuantitySchema
+            coldBore: z.ZodOptional<z.ZodBoolean>
+            excluded: z.ZodOptional<z.ZodUnion<readonly [z.ZodLiteral<true>, z.ZodString]>>
+            fouling: z.ZodOptional<z.ZodBoolean>
+          }>
+        >
+        note: z.ZodOptional<z.ZodString>
+      }>
+    >
+  >
+  group: z.ZodOptional<
+    z.ZodObject<{
+      distance: QuantitySchema
+      size: z.ZodOptional<QuantitySchema>
+      shots: z.ZodOptional<
+        z.ZodArray<
+          z.ZodObject<{
+            x: QuantitySchema
+            y: QuantitySchema
+            excluded: z.ZodOptional<z.ZodBoolean>
+          }>
+        >
+      >
+    }>
+  >
+  pressureSigns: z.ZodOptional<
+    z.ZodArray<
+      z.ZodEnum<
+        z.core.util.ToEnum<
+          | 'flattenedPrimer'
+          | 'crateredPrimer'
+          | 'piercedPrimer'
+          | 'ejectorMark'
+          | 'hardBoltLift'
+          | 'caseHeadExpansion'
+        >
+      >
+    >
+  >
+  conditions: z.ZodOptional<
+    z.ZodObject<{
+      airTemperature: z.ZodOptional<QuantitySchema>
+      propellantTemperature: z.ZodOptional<QuantitySchema>
+      stationPressure: z.ZodOptional<QuantitySchema>
+      relativeHumidity: z.ZodOptional<QuantitySchema>
+      windSpeed: z.ZodOptional<QuantitySchema>
+    }>
+  >
+  note: z.ZodOptional<z.ZodString>
+}> = ladderRecordParser satisfies Exact<typeof ladderRecord, typeof ladderRecordParser>
+
+/** Two ladder values closer than this, in their stored unit (g, mm, K), are one step. */
+export const ladderValueTolerance = 1e-6
+
 const loadShape = z.object({
   id: recordId.describe('Id of a catalogue load, the file name without `.json`.').optional(),
   origin: z
@@ -388,6 +545,13 @@ const loadShape = z.object({
     .max(50)
     .describe('What the load was at each of its sessions, at most one per session of `sessions`.')
     .optional(),
+  ladderRecords: z
+    .array(ladderRecord)
+    .max(100)
+    .describe(
+      'What was measured at the range per ladder step, at most one record per step (`kind` and `value`). A record stays when the ladder changes.',
+    )
+    .optional(),
   provenance: provenance
     .describe('Where the values come from, wherever the record has a source.')
     .optional(),
@@ -401,6 +565,8 @@ const checkCatalogueFields = (l: LoadFields, issue: LoadIssue) => {
   if (l.name === undefined) issue(['name'], 'A catalogue load needs a name')
   for (const k of ['cartridge', 'bullet', 'powder', 'charge'] as const)
     if (l[k] === undefined) issue([k], `A catalogue load needs a ${k}`)
+  if (l.ladderRecords !== undefined)
+    issue(['ladderRecords'], 'A catalogue load carries no range records')
   checkCatalogOnly(
     [
       [['capacity'], l.capacity],
@@ -461,6 +627,12 @@ const loadParser = loadShape.superRefine((l, ctx) => {
       issue(['snapshots', i, 'session'], 'Not a session of this load')
     else if (l.snapshots?.findIndex((x) => x.session === snapshot.session) !== i)
       issue(['snapshots', i, 'session'], 'A second snapshot of one session')
+  })
+  l.ladderRecords?.forEach((r, i) => {
+    const first = l.ladderRecords?.findIndex(
+      (x) => x.kind === r.kind && Math.abs(x.value - r.value) < ladderValueTolerance,
+    )
+    if (first !== i) issue(['ladderRecords', i, 'value'], 'A second record of one ladder step')
   })
 })
 
@@ -537,6 +709,7 @@ export const load: z.ZodObject<{
   analysis: z.ZodOptional<typeof loadAnalysis>
   sessions: z.ZodOptional<z.ZodArray<z.ZodString>>
   snapshots: z.ZodOptional<z.ZodArray<typeof sessionSnapshot>>
+  ladderRecords: z.ZodOptional<z.ZodArray<typeof ladderRecord>>
   provenance: z.ZodOptional<typeof provenance>
 }> = loadParser satisfies Exact<typeof load, typeof loadParser>
 
@@ -567,6 +740,8 @@ export interface AnalysisOverrides extends z.infer<typeof analysisOverrides> {}
 export interface LoadAnalysis extends z.infer<typeof loadAnalysis> {}
 /** A cartridge recipe in stored units: references to its records, charge, seating and analysis. */
 export interface Load extends z.infer<typeof load> {}
+/** What was measured and seen at the range for one ladder step. */
+export interface LadderRecord extends z.infer<typeof ladderRecord> {}
 /** What a load was at one of its chronograph sessions: lots, seating, round count, dismissed notes. */
 export interface SessionSnapshot extends z.infer<typeof sessionSnapshot> {}
 /** A load the app saves: the cartridge is present. */

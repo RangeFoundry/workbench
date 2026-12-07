@@ -22,6 +22,7 @@ import {
   savedCapacityRef,
   toApiLoad,
   toLoad,
+  withLadderRecord,
 } from '../src/lib/load-record.ts'
 import { waterVolume } from '../src/lib/units.ts'
 import { canonicalJson } from '../src/lib/user-data.ts'
@@ -397,6 +398,31 @@ describe('the measured case capacity of a load', () => {
       record: 'catalogue:example-case-308',
     })
     expect(toApiLoad(base, { cartridge: 'catalogue:308-win' }).case).toBeUndefined()
+  })
+
+  it('keeps the range records of the ladder steps in the file and leaves them out of the API file', () => {
+    const records = [
+      { kind: 'charge' as const, value: 2.9, pressureSigns: ['ejectorMark' as const] },
+    ]
+    const base = parts({ ladderRecords: records })
+    expect(toLoad(base).ladderRecords).toEqual(records)
+    expect(toApiLoad(base, {}).ladderRecords).toBeUndefined()
+    expect(toLoad(parts({ ladderRecords: [] })).ladderRecords).toBeUndefined()
+  })
+
+  it('puts a range record in the place of the one of its step and drops one with nothing but its step', () => {
+    const a = { kind: 'charge' as const, value: 2.8, note: 'a' }
+    const b = { kind: 'charge' as const, value: 2.9, note: 'b' }
+    expect(withLadderRecord([a, b], { kind: 'charge', value: 2.8000000001, note: 'c' })).toEqual([
+      { kind: 'charge', value: 2.8000000001, note: 'c' },
+      b,
+    ])
+    expect(withLadderRecord([a, b], { kind: 'seating', value: 2.8, note: 'd' })).toEqual([
+      a,
+      b,
+      { kind: 'seating', value: 2.8, note: 'd' },
+    ])
+    expect(withLadderRecord([a, b], { kind: 'charge', value: 2.8, note: undefined })).toEqual([b])
   })
 
   it('names a primer record next to the lot, keeps both through a saved file and refuses the older text', () => {

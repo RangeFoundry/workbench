@@ -866,11 +866,52 @@ export const isEstimatedCapacity: (capacity: Pick<CaseCapacity, 'provenance'>) =
 export const isWebLink: (text: string) => boolean;
 
 // @public
+export interface LadderRecord extends z.infer<typeof ladderRecord> {
+}
+
+// @public
+export const ladderRecord: z.ZodObject<{
+    kind: z.ZodEnum<z.core.util.ToEnum<'charge' | 'seating' | 'temperature'>>;
+    value: z.ZodNumber;
+    date: z.ZodOptional<z.ZodISODate>;
+    strings: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        shots: z.ZodArray<z.ZodObject<{
+            velocity: QuantitySchema;
+            coldBore: z.ZodOptional<z.ZodBoolean>;
+            excluded: z.ZodOptional<z.ZodUnion<readonly [z.ZodLiteral<true>, z.ZodString]>>;
+            fouling: z.ZodOptional<z.ZodBoolean>;
+        }>>;
+        note: z.ZodOptional<z.ZodString>;
+    }>>>;
+    group: z.ZodOptional<z.ZodObject<{
+        distance: QuantitySchema;
+        size: z.ZodOptional<QuantitySchema>;
+        shots: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            x: QuantitySchema;
+            y: QuantitySchema;
+            excluded: z.ZodOptional<z.ZodBoolean>;
+        }>>>;
+    }>>;
+    pressureSigns: z.ZodOptional<z.ZodArray<z.ZodEnum<z.core.util.ToEnum<'flattenedPrimer' | 'crateredPrimer' | 'piercedPrimer' | 'ejectorMark' | 'hardBoltLift' | 'caseHeadExpansion'>>>>;
+    conditions: z.ZodOptional<z.ZodObject<{
+        airTemperature: z.ZodOptional<QuantitySchema>;
+        propellantTemperature: z.ZodOptional<QuantitySchema>;
+        stationPressure: z.ZodOptional<QuantitySchema>;
+        relativeHumidity: z.ZodOptional<QuantitySchema>;
+        windSpeed: z.ZodOptional<QuantitySchema>;
+    }>>;
+    note: z.ZodOptional<z.ZodString>;
+}>;
+
+// @public
 export const ladderStepKinds: {
     readonly charge: 'mass';
     readonly seating: 'length';
     readonly temperature: 'absoluteTemperature';
 };
+
+// @public
+export const ladderValueTolerance = 0.000001;
 
 // @public
 export function leadFree(c: ConstructionFields | undefined): boolean | undefined;
@@ -925,6 +966,7 @@ export const load: z.ZodObject<{
     analysis: z.ZodOptional<typeof loadAnalysis>;
     sessions: z.ZodOptional<z.ZodArray<z.ZodString>>;
     snapshots: z.ZodOptional<z.ZodArray<typeof sessionSnapshot>>;
+    ladderRecords: z.ZodOptional<z.ZodArray<typeof ladderRecord>>;
     provenance: z.ZodOptional<typeof provenance>;
 }>;
 

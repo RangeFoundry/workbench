@@ -2162,6 +2162,7 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
       data: load.fileData,
       custom: load.customName,
       outcome: load.outcome,
+      baseline: load.baseline,
       changed: load.changed,
     }
     resetKeys(keys)
@@ -2169,7 +2170,7 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
       () => tn(count, 'Reset {count} change.', 'Reset {count} changes.'),
       () => {
         load.onOpenFile(before.data, before.custom)
-        load.restoreResult(before.outcome, before.changed)
+        load.restoreResult(before.outcome, before.changed, before.baseline)
       },
       loadUndo,
     )

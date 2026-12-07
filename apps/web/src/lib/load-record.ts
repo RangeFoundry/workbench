@@ -2,8 +2,10 @@
 import {
   type AnalysisKey,
   analysisKinds,
+  type LadderRecord,
   type Load,
   ladderStepKinds,
+  ladderValueTolerance,
   type SessionSnapshot,
   toSi,
   type UserRecord,
@@ -158,6 +160,8 @@ export interface LoadParts {
   /** The lots as typed, and what the load was at each session. */
   lots?: Lots | undefined
   snapshots?: readonly SessionSnapshot[] | undefined
+  /** What was measured at the range per ladder step, as stored. */
+  ladderRecords?: readonly LadderRecord[] | undefined
 }
 
 type Analysis = NonNullable<Load['analysis']>
@@ -225,7 +229,21 @@ export function toLoad(p: LoadParts): Load {
     primer: primerOf(p.primerRecord, p.lots),
     case: caseOf(p.caseRecord, p.lots),
     snapshots: p.snapshots?.length ? [...p.snapshots] : undefined,
+    ladderRecords: p.ladderRecords?.length ? [...p.ladderRecords] : undefined,
   }
+}
+
+/** `records` with `record` in the place of the one of its step; a record that holds nothing but its step leaves none. */
+export function withLadderRecord(
+  records: readonly LadderRecord[],
+  record: LadderRecord,
+): LadderRecord[] {
+  const same = (r: LadderRecord) =>
+    r.kind === record.kind && Math.abs(r.value - record.value) < ladderValueTolerance
+  const empty = Object.values(record).filter((v) => v !== undefined).length <= 2
+  const at = records.findIndex(same)
+  if (at === -1) return empty ? [...records] : [...records, record]
+  return records.flatMap((r, i) => (i !== at ? [r] : empty ? [] : [record]))
 }
 
 /** The load's `primer`: the primer record chosen and the primer lot typed; none when neither is set. */
@@ -267,6 +285,7 @@ export function toApiLoad(
     sessions: [],
     lots: undefined,
     snapshots: undefined,
+    ladderRecords: undefined,
     powders: undefined,
   })
 }

@@ -751,6 +751,67 @@
             "session": "user:6f5e4d3c-2b1a-4098-8f7e-6d5c4b3a2918"
           }
         ],
+        "ladderRecords": [
+          {
+            "kind": "charge",
+            "value": 2.8,
+            "date": "2026-11-28",
+            "strings": [
+              {
+                "shots": [
+                  {
+                    "velocity": {
+                      "value": 801
+                    },
+                    "coldBore": true,
+                    "fouling": true
+                  }
+                ],
+                "note": "Wind from the left"
+              }
+            ],
+            "group": {
+              "distance": {
+                "value": 100000
+              },
+              "size": {
+                "value": 18.5
+              },
+              "shots": [
+                {
+                  "x": {
+                    "value": 4
+                  },
+                  "y": {
+                    "value": -2
+                  },
+                  "excluded": true
+                }
+              ]
+            },
+            "pressureSigns": [
+              "ejectorMark"
+            ],
+            "conditions": {
+              "airTemperature": {
+                "value": 8
+              },
+              "propellantTemperature": {
+                "value": 10
+              },
+              "stationPressure": {
+                "value": 965
+              },
+              "relativeHumidity": {
+                "value": 70
+              },
+              "windSpeed": {
+                "value": 2
+              }
+            },
+            "note": "Bolt lift normal"
+          }
+        ],
         "provenance": {
           "kind": "published",
           "sources": [

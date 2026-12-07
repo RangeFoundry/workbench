@@ -22,6 +22,7 @@ import {
   type Bullet,
   type Firearm,
   fromSi,
+  type LadderRecord,
   type Load,
   type Powder,
   parseRef,
@@ -117,6 +118,7 @@ import {
   savedCapacityRef,
   toApiLoad,
   toLoad,
+  withLadderRecord,
 } from '../lib/load-record.ts'
 import { generatedName, loadName } from '../lib/load-tabs.ts'
 import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
@@ -649,10 +651,11 @@ function ladderPartOf(
 function isFresh(a: {
   chosen: unknown[]
   byHand: boolean
+  ladderRecords: readonly unknown[]
   fields: Fields
   defaulted: ReadonlySet<string>
 }) {
-  if (a.chosen.some(Boolean) || a.byHand) return false
+  if (a.chosen.some(Boolean) || a.byHand || a.ladderRecords.length > 0) return false
   return Object.entries(a.fields).every(([k, v]) => a.defaulted.has(k) || v.text === '')
 }
 
@@ -1942,6 +1945,8 @@ export function useWorkbenchState() {
   const [clearedBullet, setBulletNote] = useState<ClearedBullet>()
   const [pending, setPending] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | undefined>(undefined)
+  /** The run "what changed" compares with: the load's first result until the user keeps another. */
+  const [baseline, setBaseline] = useState<Extract<Outcome, { kind: 'ok' }>>()
   /** Inputs changed after the shown outcome was computed. */
   const [changed, setChanged] = useState(false)
   /** Counts the edits of the inputs: a print waiting for the barrel length study is tied to one. */
@@ -2004,6 +2009,8 @@ export function useWorkbenchState() {
   /** The lots of the load and what it was at each session (`Load.snapshots`). */
   const [lots, setLots] = useState<Lots>(noLots)
   const [snapshots, setSnapshots] = useState<SessionSnapshot[]>([])
+  /** What was measured at the range per ladder step (`Load.ladderRecords`), kept as opened until edited. */
+  const [ladderRecords, setLadderRecords] = useState<LadderRecord[]>([])
   /** The snapshots of the last committed render, the stored ones or the load as it is: what Save writes. */
   const snapshotsNow = useRef<SessionSnapshot[]>([])
   const sessionsNow = useRef<SessionRecord[]>([])
@@ -2350,6 +2357,7 @@ export function useWorkbenchState() {
     setOrigin(undefined)
     setReplaced(undefined)
     setOutcome(undefined)
+    setBaseline(undefined)
     showChart(undefined)
     setChanged(false)
     setStatus('')
@@ -2387,6 +2395,7 @@ export function useWorkbenchState() {
     openedRefs.current = []
     setLots(noLots)
     setSnapshots([])
+    setLadderRecords([])
     lastWarnings.current = ''
   }
 
@@ -2972,6 +2981,7 @@ export function useWorkbenchState() {
     lastWarnings.current = warnings
     showChart(undefined)
     setOutcome(ok)
+    setBaseline((b) => b ?? ok)
     setStatus({ prefix: (t) => t('Simulation done. ') })
     // the sampled band of the step shown first follows the result: it takes up to its time budget
     const bandController = new AbortController()
@@ -3126,17 +3136,33 @@ export function useWorkbenchState() {
   }, [edits])
 
   /** Put back once the records of the load have arrived, since each arriving record marks the load changed. */
-  const restoring = useRef<{ outcome: Outcome | undefined; changed: boolean }>(undefined)
-  const restoreResult = (outcome: Outcome | undefined, wasChanged: boolean) => {
-    restoring.current = { outcome, changed: wasChanged }
+  const restoring = useRef<{
+    outcome: Outcome | undefined
+    changed: boolean
+    baseline: typeof baseline
+  }>(undefined)
+  const restoreResult = (
+    outcome: Outcome | undefined,
+    wasChanged: boolean,
+    kept: typeof baseline,
+  ) => {
+    restoring.current = { outcome, changed: wasChanged, baseline: kept }
   }
   useEffect(() => {
     const r = restoring.current
     if (!r || Object.values(asked).some((a) => a && !a.failed)) return
     restoring.current = undefined
     setOutcome(r.outcome?.kind === 'ok' ? { ...r.outcome, restored: true } : r.outcome)
+    setBaseline(r.baseline)
     setChanged(r.changed)
   }, [asked])
+  /** The shown result becomes the run "what changed" compares with. */
+  const keepBaseline = () => {
+    if (outcome?.kind === 'ok') setBaseline(outcome)
+  }
+  /** Writes a ladder step's range record over the one of that step; a record with nothing but its step is removed. */
+  const putLadderRecord = (record: LadderRecord) =>
+    setLadderRecords((rs) => withLadderRecord(rs, record))
 
   // a copied link fills the form once
   useEffect(() => {
@@ -3476,6 +3502,7 @@ export function useWorkbenchState() {
     setNotes(d.note ?? '')
     setLots(lotsFrom(d))
     setSnapshots(d.snapshots ?? [])
+    setLadderRecords(d.ladderRecords ?? [])
     openSessions(sessions)
     powderTab.open(d.analysis?.powders)
   }
@@ -3846,6 +3873,7 @@ export function useWorkbenchState() {
     bulletBase: savedBaseType,
     sessions: sessionRefs,
     powders: powderTab.saved,
+    ladderRecords,
   }
   const loadFile = toLoad(loadParts)
   // the file for the API: every value of the moment typed, the catalogue records only, and the cartridge design the file carries
@@ -3950,6 +3978,7 @@ export function useWorkbenchState() {
   const fresh = isFresh({
     chosen: [cartridge, cartridgeDesign, bullet, bulletDesign, powder, powderDesign, outcome],
     byHand,
+    ladderRecords,
     fields,
     defaulted,
   })
@@ -4106,6 +4135,10 @@ export function useWorkbenchState() {
     opened,
     origin,
     outcome,
+    baseline,
+    keepBaseline,
+    ladderRecords,
+    putLadderRecord,
     measuredWaterCapacity,
     capacityId: chosenCapacity,
     setCapacityChoice: chooseCapacity,

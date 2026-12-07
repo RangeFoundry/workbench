@@ -4598,6 +4598,342 @@
                     },
                     "description": "What the load was at each of its sessions, at most one per session of `sessions`."
                   },
+                  "ladderRecords": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "charge",
+                            "seating",
+                            "temperature"
+                          ],
+                          "description": "What the ladder step varies: the kind of the ladder it was fired in."
+                        },
+                        "value": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "description": "The ladder step: its charge in g, seating length in mm or powder temperature in K. With `kind` the key of the record."
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                          "description": "Day the step was fired, ISO 8601."
+                        },
+                        "strings": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "shots": {
+                                "minItems": 1,
+                                "maxItems": 200,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "velocity": {
+                                      "type": "object",
+                                      "properties": {
+                                        "value": {
+                                          "type": "number",
+                                          "description": "In m/s."
+                                        },
+                                        "raw": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "The value as written in the source, when it differed."
+                                        }
+                                      },
+                                      "required": [
+                                        "value"
+                                      ],
+                                      "unit": "m/s",
+                                      "description": "Velocity of the shot, m/s."
+                                    },
+                                    "coldBore": {
+                                      "type": "boolean",
+                                      "description": "First shot from a cold or clean barrel."
+                                    },
+                                    "excluded": {
+                                      "anyOf": [
+                                        {
+                                          "type": "boolean",
+                                          "const": true
+                                        },
+                                        {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      ],
+                                      "description": "The shot is left out of statistics: `true` when the user left it out at the range (the app names the reason in the reader language), else the reason, for example a misread."
+                                    },
+                                    "fouling": {
+                                      "type": "boolean",
+                                      "description": "A fouling shot: fired to foul a clean barrel before the string."
+                                    }
+                                  },
+                                  "required": [
+                                    "velocity"
+                                  ]
+                                },
+                                "description": "Shots of the string in the order fired."
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 2000,
+                                "description": "Note on the string, plain text."
+                              }
+                            },
+                            "required": [
+                              "shots"
+                            ]
+                          },
+                          "description": "Chronograph strings fired at this step."
+                        },
+                        "group": {
+                          "type": "object",
+                          "properties": {
+                            "distance": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "description": "In mm."
+                                },
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The value as written in the source, when it differed."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "unit": "mm",
+                              "description": "Muzzle to target."
+                            },
+                            "size": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "description": "In mm."
+                                },
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The value as written in the source, when it differed."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "unit": "mm",
+                              "description": "Group size as measured: center to center of the two shots farthest apart."
+                            },
+                            "shots": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "type": "number",
+                                        "description": "In mm."
+                                      },
+                                      "raw": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "The value as written in the source, when it differed."
+                                      }
+                                    },
+                                    "required": [
+                                      "value"
+                                    ],
+                                    "unit": "mm",
+                                    "description": "Right of the point of aim."
+                                  },
+                                  "y": {
+                                    "type": "object",
+                                    "properties": {
+                                      "value": {
+                                        "type": "number",
+                                        "description": "In mm."
+                                      },
+                                      "raw": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "The value as written in the source, when it differed."
+                                      }
+                                    },
+                                    "required": [
+                                      "value"
+                                    ],
+                                    "unit": "mm",
+                                    "description": "Up from the point of aim."
+                                  },
+                                  "excluded": {
+                                    "type": "boolean",
+                                    "description": "Left out of the statistics, still shown."
+                                  }
+                                },
+                                "required": [
+                                  "x",
+                                  "y"
+                                ]
+                              },
+                              "description": "Shots of the group on the target."
+                            }
+                          },
+                          "required": [
+                            "distance"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The group shot at this step."
+                        },
+                        "pressureSigns": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "flattenedPrimer",
+                              "crateredPrimer",
+                              "piercedPrimer",
+                              "ejectorMark",
+                              "hardBoltLift",
+                              "caseHeadExpansion"
+                            ]
+                          },
+                          "description": "Signs the user saw on fired cases or the action. Observations, not a measured pressure: each has other causes, and their absence proves no pressure either."
+                        },
+                        "conditions": {
+                          "type": "object",
+                          "properties": {
+                            "airTemperature": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "description": "In degC."
+                                },
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The value as written in the source, when it differed."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "unit": "degC",
+                              "description": "Air temperature."
+                            },
+                            "propellantTemperature": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "description": "In degC."
+                                },
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The value as written in the source, when it differed."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "unit": "degC",
+                              "description": "Temperature of the powder."
+                            },
+                            "stationPressure": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "description": "In bar."
+                                },
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The value as written in the source, when it differed."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "unit": "bar",
+                              "description": "Absolute air pressure at the site."
+                            },
+                            "relativeHumidity": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "description": "In %."
+                                },
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The value as written in the source, when it differed."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "unit": "%",
+                              "description": "Relative humidity."
+                            },
+                            "windSpeed": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "description": "In m/s."
+                                },
+                                "raw": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The value as written in the source, when it differed."
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "unit": "m/s",
+                              "description": "Wind speed."
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "The weather when the step was fired."
+                        },
+                        "note": {
+                          "type": "string",
+                          "maxLength": 2000,
+                          "description": "Note on the step, plain text."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "value"
+                      ]
+                    },
+                    "description": "What was measured at the range per ladder step, at most one record per step (`kind` and `value`). A record stays when the ladder changes."
+                  },
                   "provenance": {
                     "type": "object",
                     "properties": {
