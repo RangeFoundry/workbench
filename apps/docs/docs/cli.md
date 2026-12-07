@@ -87,6 +87,16 @@ Rows that are not used are counted by reason: `unknownCartridge`, `unknownBullet
 
 A pressure is compared only with pressures of its own basis: `pressureByBasis` of each group holds the median and P90 of the pressure error and the rows for each basis (`transducer`, `case-contact`, `piezo`, `unstated`, ...). No value is converted between bases. `pressure` stays the error over every row in bar, all bases together.
 
+### Pressure around the model
+
+`pressureBand` of each group says where the printed peak pressures lie around the model's, over the used rows that print one in bar and whose model peak is above 0, by the ratio $r = p_\text{printed} / p_\text{model} - 1$ (null without such a row):
+
+- `halfWidth`: the 90th percentile of $|r|$, the half width $h$ of the band $p_\text{model} (1 \pm h)$ that holds 9 in 10 of the rows. It is a half width over the model peak, as the [confidence label](models/interior-powder-fit.md#confidence-label) reads one, and not the error above, which is taken against the printed pressure.
+- `upper`: a one-sided 90 % bound of $r$ by split conformal prediction ([Lei 2018](bibliography.md#lei-2018)) over cartridges, the unit of the [split](#split). Each cartridge scores the largest $r$ of its rows, so the bound is one that every row of a new cartridge stays at or below; the scores are sorted and the bound is the $\lceil (n + 1)\,0.9 \rceil$-th smallest of the $n$. Cartridges drawn like those of the group stay at or below it with a probability of at least 90 % ([Dunn 2022](bibliography.md#dunn-2022) for groups of rows). With fewer than 9 cartridges that rank lies beyond the last score and `upper` is null. The guarantee holds for scores the model was not fitted to: on the validation split of a `--params fit-on-training` run (for the values its fit sets), not on the training split, whose rows the fit has seen, nor over the folds of `--folds`, whose scores come from five fits (cross-conformal, with a weaker guarantee).
+- `rows` and `cartridges`: what the two rest on.
+
+The table prints the line `pressure around the model` for all rows. A result written before it has none.
+
 ### Errors by barrel class
 
 `byBarrel` of each group holds the velocity and pressure errors of `velocity` and `pressure` per barrel class, in the JSON only: `handgun` for a barrel under 300 mm, the limit of the start-pressure rule, else `rifle`. A class without a used row is left out. The two classes differ in error and in their share of each split, so a pooled median or P90 moves with the mix of rows; read a change by class, in `byBarrel` of `paired` or of each side. With `--per-row` each row carries its class as `barrel`; `paired` of `compare` and `folds.aggregate` give both classes in `byBarrel`, each quantity null without a row, with the bootstrap over the cartridges of the class. A baseline saved without the classes takes each row's class from the candidate.

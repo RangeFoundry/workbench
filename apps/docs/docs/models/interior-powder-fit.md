@@ -239,13 +239,15 @@ With fewer than 3 neighbors the prior is weak: it is centered on the target's ow
 
 ### Confidence label
 
-`powderConfidence` sets a label from the relative half-width $h$ of the range and lists the reasons that apply. The label describes the width of the simulation's pressure range, not a load:
+`powderConfidence` sets a label from the larger of the relative half-width $h$ of the range and the held-out model error $e$ of the peak pressure, and lists the reasons that apply. The label describes the width of the simulation's pressure range with the model error, not a load:
 
-| Label      | $h$        |
-| ---------- | ---------- |
-| `tight`    | up to 10 % |
-| `moderate` | up to 25 % |
-| `loose`    | above 25 % |
+| Label      | $\max(h, e)$ |
+| ---------- | ------------ |
+| `tight`    | up to 10 %   |
+| `moderate` | up to 25 %   |
+| `loose`    | above 25 %   |
+
+$e$ is 65 %: the 90th percentile of $|p_\text{printed} - p_\text{model}| / p_\text{model}$ over the held-out rows of the [validation split](validation.md#pressure-around-the-model), 64.5 %, rounded up. It is measured in the units of $h$, a half width over the model peak, so a range never reads narrower than the band that held 9 in 10 printed pressures of the held-out cartridges. With $e$ above 25 %, every range reads `loose` until a model change lowers the measured error. The range itself does not hold $e$: its ends stay those of the inputs. The result gives $e$ in `modelError` (`halfWidth`), with the largest held-out printed pressure above the model peak (`largestAbove`, +202 %, rounded up from +201.6 %) and the rows and cartridges both rest on (1,120 and 5); the tuning screen states all four beside the range. $e$ is not a calibrated bound for a new cartridge: 3 of the 5 cartridges have a row more than 65 % above the model, and the bound by cartridge needs at least 9 ([Pressure around the model](validation.md#pressure-around-the-model)).
 
 Code: `packages/ballistics/src/interior/fit-confidence.ts`, `powderConfidence`, `powderConfidenceRules`.
 
@@ -263,7 +265,7 @@ The reasons do not change the label. They say what the range rests on or does no
 | `extrapolated`              | a point of the range lies outside the fit's domain on the charge or barrel length axis                                                                       |
 | `input-refit-failed`        | the refit for an input failed, so the input is not in the range                                                                                              |
 
-The thresholds are assumptions, to be tuned against real sessions. A `tight` label says that the inputs the range holds move the pressure little. It does not cover the model error of the inputs it leaves out, and a trend in the residuals, a prior far from the data or an extrapolation weaken it as the reasons say.
+The thresholds of 10 % and 25 % are assumptions, to be tuned against real sessions; $e$ is measured. A `tight` label would say that the inputs the range holds move the pressure little and that the model has shown a held-out pressure error that small. A trend in the residuals, a prior far from the data or an extrapolation weaken any label as the reasons say.
 
 ### Identifiability
 

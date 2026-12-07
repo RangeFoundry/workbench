@@ -487,7 +487,7 @@ export function similarPowdersPrior(
   }
 }
 
-/** Confidence label of the fit's range: the relative half-width of the peak-pressure range is up to 10 %, up to 25 %, or above. */
+/** Confidence label of the fit's range: the larger of the relative half-width of the peak-pressure range and the held-out model error is up to 10 %, up to 25 %, or above. */
 export type PowderFitLabel = 'tight' | 'moderate' | 'loose'
 
 /** Why the label is not better, or what the fit rests on. */
@@ -516,9 +516,23 @@ export interface PowderConfidenceRules {
   readonly trendRows: number
   /** `outside-similar-powders` beyond this many standard deviations of the prior. */
   readonly priorSpread: number
+  /** Held-out model error of the peak pressure; no label reads narrower than its half width. */
+  readonly modelError: PowderModelError
 }
 
-/** The thresholds in use. Assumptions, to be tuned against real sessions. */
+/** How far printed peak pressures lay from the model on held-out rows, as fractions of the model peak. */
+export interface PowderModelError {
+  /** The half width around the model peak that held 9 in 10 of them. */
+  readonly halfWidth: number
+  /** The largest printed pressure above the model peak, printed over model minus 1. */
+  readonly largestAbove: number
+  /** Held-out rows that print a pressure, which the two rest on. */
+  readonly rows: number
+  /** Cartridges of those rows. */
+  readonly cartridges: number
+}
+
+/** The thresholds in use: assumptions, to be tuned against real sessions, except `modelError`, measured (`apps/docs/docs/models/validation.md`, "Pressure around the model"). */
 export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
   tight: 0.1,
   moderate: 0.25,
@@ -526,6 +540,8 @@ export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
   correlation: 0.9,
   trendRows: 5,
   priorSpread: 2,
+  // 64.5 % and 201.6 % on the validation split, salt 2026-11-12, rounded up
+  modelError: Object.freeze({ halfWidth: 0.65, largestAbove: 2.02, rows: 1120, cartridges: 5 }),
 })
 
 /** Label and reasons of a powder fit. */
@@ -536,8 +552,10 @@ export interface PowderConfidence {
   reasons: PowderConfidenceReason[]
   /** What the fit started from. */
   basis: PowderFit['basis']
-  /** The relative half-width the label is set from. */
+  /** The relative half-width of the range. */
   relativeHalfWidth: number
+  /** The held-out model error the label includes, `powderConfidenceRules.modelError`. */
+  modelError: PowderModelError
 }
 
 /** Option of `powderConfidence`. */
@@ -617,7 +635,7 @@ function labelOf(w: number, rules: PowderConfidenceRules): PowderFitLabel {
   return w <= rules.moderate ? 'moderate' : 'loose'
 }
 
-/** Label of a fit's pressure range by its relative half-width, with the reasons that apply (`apps/docs/docs/models/interior-powder-fit.md`, "Confidence label"); it describes the simulation's uncertainty, not a load. */
+/** Label of a fit's pressure range by the larger of its relative half-width and the held-out model error, with the reasons that apply (`apps/docs/docs/models/interior-powder-fit.md`, "Confidence label"); it describes the simulation's uncertainty, not a load. */
 export function powderConfidence(
   fit: PowderFit,
   range: PowderPressureRange,
@@ -628,9 +646,10 @@ export function powderConfidence(
   need(Number.isFinite(w), { code: 'rangeWithoutWidth', params: {} })
   const reasons = [...ladderReasons(fit, range), ...rangeReasons(fit, range, options.similar)]
   return {
-    label: labelOf(w, rules),
+    label: labelOf(Math.max(w, rules.modelError.halfWidth), rules),
     reasons,
     basis: fit.basis,
     relativeHalfWidth: w,
+    modelError: rules.modelError,
   }
 }

@@ -95,6 +95,15 @@ function elasticityLines(e: Metrics['elasticity']) {
   ]
 }
 
+/** The pressure band of all rows, none for a result without a pressure row. */
+function bandLines(b: Metrics['pressureBand']) {
+  if (!b) return []
+  const upper = b.upper === null ? 'none' : `${b.upper > 0 ? '+' : ''}${pct(b.upper)} %`
+  return [
+    `pressure around the model: 9 in 10 rows within +/- ${pct(b.halfWidth)} %; 90 % bound of printed over model per cartridge ${upper} (${b.rows} rows, ${b.cartridges} ${b.cartridges === 1 ? 'cartridge' : 'cartridges'})`,
+  ]
+}
+
 /** `verify` as text: the version, the screen line, the interval and one line per group. */
 export function verifyTable(r: VerifyResult): string {
   const groups = [
@@ -128,6 +137,7 @@ export function verifyTable(r: VerifyResult): string {
     ...(reasons.length > 0 ? [`not used: ${reasons.join(', ')}`] : []),
     ...(bases.length > 0 ? [`pressure by basis, median / P90: ${bases.join(', ')}`] : []),
     ...elasticityLines(r.overall.elasticity),
+    ...bandLines(r.overall.pressureBand),
     ...foldLines(r.folds),
   ].join('\n')
 }

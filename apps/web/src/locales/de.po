@@ -7216,9 +7216,9 @@ msgstr "Druckbereich"
 msgid "powderCompare.pressureRangeUnit"
 msgstr "Druckbereich, {unit}"
 
-# en: "Pressure range: {label}, plus and minus {percent} %"
+# en: "Pressure range: {label}, plus and minus {percent} % from the inputs"
 msgid "powderTune.pressureRange"
-msgstr "Druckbereich: {label}, plus und minus {percent} %"
+msgstr "Druckbereich: {label}, plus und minus {percent} % aus den Eingaben"
 
 # en: "Pressure the vivacity burn law refers to, in the pressure unit shown."
 msgid "interiorInput.referencePressureHelp"
@@ -9449,6 +9449,10 @@ msgstr "Das Lochmodell wurde nicht geladen; stattdessen lief die klassische Erke
 # en: "The hole must be at least 4 px across"
 msgid "holeDetection.holeMustLeast4"
 msgstr "Das Schussloch muss mindestens 4 px breit sein"
+
+# en: "The label includes the model's pressure error: in a held-out check of {rows} peak pressures printed in load tables, from {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and single ones up to {largest} % above it. On another cartridge it can be more."
+msgid "powderTune.modelError"
+msgstr "Die Einstufung enthält den Druckfehler des Modells: In einer Prüfung an {rows} in Ladetabellen gedruckten Spitzendrücken von {cartridges} zurückgehaltenen Patronen lag etwa jeder zehnte mehr als {percent} % neben dem Modellwert, einzelne bis zu {largest} % darüber. Bei einer anderen Patrone kann es mehr sein."
 
 # en: "The largest range and the step must be above 0."
 msgid "trajectoryInput.stepsAboveZero"

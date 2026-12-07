@@ -242,7 +242,7 @@ const userPowderFitParser = z.strictObject({
   confidence: z
     .enum(['tight', 'moderate', 'loose'])
     .describe(
-      'Width class of the peak-pressure range: relative half-width up to 10 %, up to 25 %, or above.',
+      'Width class of the peak-pressure range: the larger of its relative half-width and the held-out model error of the peak pressure is up to 10 %, up to 25 %, or above.',
     ),
   reasons: z
     .array(z.string().min(1).max(64))

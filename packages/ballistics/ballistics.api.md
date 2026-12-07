@@ -1085,6 +1085,7 @@ export interface PowderAxisRange {
 export interface PowderConfidence {
     basis: PowderFit['basis'];
     label: PowderFitLabel;
+    modelError: PowderModelError;
     reasons: PowderConfidenceReason[];
     relativeHalfWidth: number;
 }
@@ -1103,6 +1104,7 @@ export type PowderConfidenceReason = 'no-pressure' | 'capacity-estimated' | 'nar
 // @public
 export interface PowderConfidenceRules {
     readonly correlation: number;
+    readonly modelError: PowderModelError;
     readonly moderate: number;
     readonly narrowRatio: number;
     readonly priorSpread: number;
@@ -1249,6 +1251,14 @@ export interface PowderInteriorRecord {
             z1: number;
         };
     } | undefined;
+}
+
+// @public
+export interface PowderModelError {
+    readonly cartridges: number;
+    readonly halfWidth: number;
+    readonly largestAbove: number;
+    readonly rows: number;
 }
 
 // @public

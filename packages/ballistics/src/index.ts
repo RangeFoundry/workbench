@@ -146,6 +146,7 @@ export {
   type PowderFitLabel,
   type PowderInput,
   type PowderInputUncertainty,
+  type PowderModelError,
   type PowderPressureRange,
   type PowderRangeBand,
   type PowderRangeContribution,

@@ -74,6 +74,12 @@ exit 0
     "elasticity": {
       "velocity": null,
       "pressure": null
+    },
+    "pressureBand": {
+      "halfWidth": 0.15909090909090906,
+      "upper": null,
+      "rows": 2,
+      "cartridges": 1
     }
   },
   "byFamily": {
@@ -125,6 +131,12 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
+      },
+      "pressureBand": {
+        "halfWidth": 0.15909090909090906,
+        "upper": null,
+        "rows": 2,
+        "cartridges": 1
       }
     },
     "single/ball": {
@@ -155,7 +167,8 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
-      }
+      },
+      "pressureBand": null
     },
     "unknown": {
       "rows": {
@@ -173,7 +186,8 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
-      }
+      },
+      "pressureBand": null
     },
     "unspecified/flake": {
       "rows": {
@@ -191,7 +205,8 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
-      }
+      },
+      "pressureBand": null
     }
   },
   "byPowder": {
@@ -243,6 +258,12 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
+      },
+      "pressureBand": {
+        "halfWidth": 0.15909090909090906,
+        "upper": null,
+        "rows": 2,
+        "cartridges": 1
       }
     },
     "fixture-powder-plain": {
@@ -261,7 +282,8 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
-      }
+      },
+      "pressureBand": null
     },
     "fixture-powder-sp20": {
       "rows": {
@@ -291,7 +313,8 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
-      }
+      },
+      "pressureBand": null
     },
     "no-powder": {
       "rows": {
@@ -309,7 +332,8 @@ exit 0
       "elasticity": {
         "velocity": null,
         "pressure": null
-      }
+      },
+      "pressureBand": null
     }
   },
   "grouped": {
@@ -343,7 +367,8 @@ exit 0
         "elasticity": {
           "velocity": null,
           "pressure": null
-        }
+        },
+        "pressureBand": null
       },
       "308-match": {
         "rows": {
@@ -393,6 +418,12 @@ exit 0
         "elasticity": {
           "velocity": null,
           "pressure": null
+        },
+        "pressureBand": {
+          "halfWidth": 0.15909090909090906,
+          "upper": null,
+          "rows": 2,
+          "cartridges": 1
         }
       },
       "7-62-x-54-r": {
@@ -411,7 +442,8 @@ exit 0
         "elasticity": {
           "velocity": null,
           "pressure": null
-        }
+        },
+        "pressureBand": null
       },
       "unknown-4": {
         "rows": {
@@ -429,7 +461,8 @@ exit 0
         "elasticity": {
           "velocity": null,
           "pressure": null
-        }
+        },
+        "pressureBand": null
       }
     }
   }

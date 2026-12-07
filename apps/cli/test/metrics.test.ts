@@ -209,3 +209,39 @@ describe('changeOf', () => {
     expect(changeOf(some, undefined)).toMatchObject({ usedRows: -1, intervalCoverage: null })
   })
 })
+
+/** A used row of `cartridge` whose printed peak pressure is `ratio` above the model's 3000 bar. */
+const aboveModel = (cartridge: string, ratio: number): Outcome => {
+  const o = used('b', 1000, 1000)
+  return { ...o, row: { ...o.row, cartridge, pressure: 3000 * (1 + ratio) } }
+}
+
+describe('the pressure band of metricsOf', () => {
+  it('takes the 19th of 20 cartridge scores, each the largest of its rows, and the P90 of the rows', () => {
+    const rows = [
+      // one score for c1: a quantile over rows would take 0.6
+      ...[-0.2, 0.5, 0.7, 0.6].map((r) => aboveModel('c1', r)),
+      ...Array.from({ length: 19 }, (_, i) => aboveModel(`c${i + 2}`, (i + 2) / 100)),
+      // no printed pressure, and a model peak of 0: not scored
+      onBarrel(600, 1000),
+      { ...aboveModel('c21', 0.9), prediction: { velocity: 1000, pressure: 0 } },
+    ]
+    expect(metricsOf(rows, null).pressureBand).toEqual({
+      halfWidth: expect.closeTo(0.44, 12),
+      upper: expect.closeTo(0.2, 12),
+      rows: 23,
+      cartridges: 20,
+    })
+  })
+
+  it('has no upper bound with 8 cartridges and none without a pressure row', () => {
+    const rows = Array.from({ length: 8 }, (_, i) => aboveModel(`c${i}`, 0.1))
+    expect(metricsOf(rows, null).pressureBand).toEqual({
+      halfWidth: expect.closeTo(0.1, 12),
+      upper: null,
+      rows: 8,
+      cartridges: 8,
+    })
+    expect(metricsOf([onBarrel(600, 1000)], null).pressureBand).toBeNull()
+  })
+})

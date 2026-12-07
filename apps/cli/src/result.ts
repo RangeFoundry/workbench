@@ -94,6 +94,26 @@ const metrics = z.object({
     .describe(
       'The charge elasticity, d ln value / d ln charge: per group of the used rows of one cartridge, bullet (of a stand-in bullet also its printed text), powder and `table` label (`unstated` without one) with at least three distinct charges, the least-squares slope of ln value on ln charge, of the model and of the printed values of the same rows. A result written before it has none.',
     ),
+  pressureBand: z
+    .object({
+      halfWidth: fraction.describe(
+        '90th percentile over the rows of |printed - model| / model peak pressure: the half width of the band model * (1 +/- h) that holds 9 in 10 of them.',
+      ),
+      upper: fraction
+        .nullable()
+        .describe(
+          'One-sided 90 % bound of printed over model peak pressure, minus 1, by split conformal over cartridges: each cartridge scores its largest row, and the bound is the ceil((n + 1) 0.9)-th smallest of the n scores; null with fewer than 9 cartridges.',
+        ),
+      rows: count.describe('Used rows that print a pressure in bar and have a model peak above 0.'),
+      cartridges: count.describe('Cartridges of those rows.'),
+    })
+    // one definition in the JSON schema, referenced by every group
+    .meta({ id: 'pressureBand' })
+    .nullable()
+    .optional()
+    .describe(
+      'Where the printed peak pressures lie around the model peak: null without a used row that prints one in bar with a model peak above 0; a result written before it has none.',
+    ),
 })
 
 /** Metrics of one group. */

@@ -444,16 +444,31 @@ function FitResult({
     <>
       <div role="status" className="powder-fit-state">
         {range && (
-          <p className="fit-label">
-            {i18n._({
-              id: 'powderTune.pressureRange',
-              message: 'Pressure range: {label}, plus and minus {percent} %',
-              values: {
-                label: i18n._(labels[range.confidence.label]),
-                percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
-              },
-            })}
-          </p>
+          <>
+            <p className="fit-label">
+              {i18n._({
+                id: 'powderTune.pressureRange',
+                message: 'Pressure range: {label}, plus and minus {percent} % from the inputs',
+                values: {
+                  label: i18n._(labels[range.confidence.label]),
+                  percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
+                },
+              })}
+            </p>
+            <p>
+              {i18n._({
+                id: 'powderTune.modelError',
+                message:
+                  "The label includes the model's pressure error: in a held-out check of {rows} peak pressures printed in load tables, from {cartridges} cartridges, about 1 in 10 lay more than {percent} % from the model peak, and single ones up to {largest} % above it. On another cartridge it can be more.",
+                values: {
+                  rows: formatNumber(range.confidence.modelError.rows, 0),
+                  cartridges: formatNumber(range.confidence.modelError.cartridges, 0),
+                  percent: formatNumber(range.confidence.modelError.halfWidth * 100, 0),
+                  largest: formatNumber(range.confidence.modelError.largestAbove * 100, 0),
+                },
+              })}
+            </p>
+          </>
         )}
         {state.running && (
           <p>

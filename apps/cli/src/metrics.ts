@@ -168,6 +168,28 @@ function elasticityOf(used: readonly Used[]) {
   }
 }
 
+/** How far the printed peak pressures lie from the model's, as printed over model, minus 1, of the used rows that print one in bar with a model peak above 0: `halfWidth` is the 90th percentile of its magnitude; `upper` the one-sided 90 % bound by split conformal over cartridges, each scored by its largest row, the ceil((n + 1) 0.9)-th smallest of the n scores, null with fewer than 9 cartridges; null without such a row. */
+function pressureBandOf(used: readonly Used[]) {
+  const scores = new Map<string, number>()
+  const distances: number[] = []
+  for (const o of used) {
+    if (o.row.pressure === undefined || !(o.prediction.pressure > 0)) continue
+    const ratio = o.row.pressure / fromSi('pressure', o.prediction.pressure) - 1
+    distances.push(Math.abs(ratio))
+    scores.set(o.row.cartridge, Math.max(scores.get(o.row.cartridge) ?? ratio, ratio))
+  }
+  if (distances.length === 0) return null
+  const sorted = [...scores.values()].toSorted((a, b) => a - b)
+  // integer arithmetic, so a rank of (n + 1) 0.9 that is whole is not rounded up by the float
+  const rank = Math.ceil(((sorted.length + 1) * 9) / 10)
+  return {
+    halfWidth: percentileOf(distances, 0.9),
+    upper: sorted[rank - 1] ?? null,
+    rows: distances.length,
+    cartridges: sorted.length,
+  }
+}
+
 /** The metrics of a group of rows; `halfWidth` is the interval of {@link halfWidthOf}, coverage null when a used row has none. */
 export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metrics {
   const used = items.filter(isUsed)
@@ -206,6 +228,7 @@ export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metr
         ? null
         : { coverage: covered.length / used.length },
     elasticity: elasticityOf(used),
+    pressureBand: pressureBandOf(used),
   }
 }
 

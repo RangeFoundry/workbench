@@ -3448,7 +3448,7 @@
                           "moderate",
                           "loose"
                         ],
-                        "description": "Width class of the peak-pressure range: relative half-width up to 10 %, up to 25 %, or above."
+                        "description": "Width class of the peak-pressure range: the larger of its relative half-width and the held-out model error of the peak pressure is up to 10 %, up to 25 %, or above."
                       },
                       "reasons": {
                         "maxItems": 20,
