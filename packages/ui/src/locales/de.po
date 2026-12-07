@@ -9,5 +9,20 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/app-frame.tsx
+msgid "ui.frame.close"
+msgstr "Navigation schließen"
+
+#. js-lingui-explicit-id
+#: src/app-frame.tsx
 msgid "ui.frame.navigation"
 msgstr "Haupt"
+
+#. js-lingui-explicit-id
+#: src/app-frame.tsx
+msgid "ui.frame.menu"
+msgstr "Navigation"
+
+#. js-lingui-explicit-id
+#: src/app-frame.tsx
+msgid "ui.frame.bar"
+msgstr "Bereiche"

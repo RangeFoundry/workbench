@@ -23,7 +23,7 @@ export const based = (path: string) => new URL(projectBase()).pathname.replace(/
 /** `path` as the static export serves it: below the base path, with a trailing slash before any query or fragment. */
 export const exported = (path: string) => based(path.replace(/\/?(?=[?#]|$)/, '/'))
 
-/** Follows a place of the top bar from 48em. */
+/** Follows a page link of the sidebar from 75em. */
 export const followNav = (page: Page, label: string) =>
   page
     .getByRole('navigation', { name: 'Main' })

@@ -4,11 +4,11 @@ import { gotoHydrated } from './nav.ts'
 // the screens of the frame: Home, the workbench with its load tabs, a list, a record, the session summary and shot groups
 const routes = ['/', '/workbench', '/cartridges', '/cartridges/308-win', '/session', '/groups']
 
-/** The visible controls of the top bar, a phone's foot bar and the load tabs, each named by its text or label, with its box. */
+/** The visible controls of the top bar, the rail, a phone's foot bar and the load tabs, each named by its text or label, with its box. */
 const frameTargets = (page: Page) =>
   page
     .locator(
-      ':is(header, .ui-bar, .load-strip) :is(a, button, label:has(input[type="radio"])):visible',
+      ':is(header, .mantine-AppShell-navbar, .ui-bar, .load-strip) :is(a, button, label:has(input[type="radio"])):visible',
     )
     .evaluateAll((els) =>
       els.map((e) => {

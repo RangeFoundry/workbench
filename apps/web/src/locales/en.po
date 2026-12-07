@@ -928,6 +928,12 @@ msgstr "At the ruler's scale, the overall length in the photograph is {percent, 
 msgid "bulletPhoto.axisDirection"
 msgstr "Axis direction, degrees from the photograph's x axis"
 
+msgid "shell.backToLoad"
+msgstr "Back to load"
+
+msgid "shell.backToLoadNamed"
+msgstr "Back to load {name}"
+
 msgid "powderTune.backToFit"
 msgstr "Back to the fit"
 
@@ -2431,6 +2437,9 @@ msgstr "Distance, {unit}"
 msgid "events.division"
 msgstr "Division"
 
+msgid "shell.docs"
+msgstr "Docs"
+
 msgid "shell.documentation"
 msgstr "Documentation"
 
@@ -3746,9 +3755,6 @@ msgstr "License {license}. Converted to this app's record format: units and fiel
 msgid "settingsSections.light"
 msgstr "Light"
 
-msgid "shell.lightTheme"
-msgstr "Light theme"
-
 msgid "targetEditor.line"
 msgstr "Line"
 
@@ -4195,9 +4201,6 @@ msgstr "Metric"
 
 msgid "units.preset.metricGrams"
 msgstr "Metric (SI)"
-
-msgid "shell.toMetric"
-msgstr "Metric units"
 
 msgid "units.preset.metricGrains"
 msgstr "Metric, common use"
@@ -7636,9 +7639,6 @@ msgstr "US"
 msgid "units.preset.us"
 msgstr "US customary"
 
-msgid "shell.toUs"
-msgstr "US units"
-
 msgid "interiorInput.volume"
 msgstr "Usable case volume"
 
@@ -7650,9 +7650,6 @@ msgstr "Usable in the workbench as {name} (your design)."
 
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
-
-msgid "recordActions.useInThisLoad"
-msgstr "Use in this load"
 
 msgid "bulletCompare.useInWorkbench"
 msgstr "Use in workbench"

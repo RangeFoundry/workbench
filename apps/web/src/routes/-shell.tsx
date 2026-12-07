@@ -1,40 +1,33 @@
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Box,
-  Button,
-  Container,
-  Menu,
-  SegmentedControl,
-  useComputedColorScheme,
-  useMantineColorScheme,
-} from '@mantine/core'
-import { useHotkeys, useMounted } from '@mantine/hooks'
+import { Box, Container, Menu, SegmentedControl } from '@mantine/core'
+import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { AppFrame } from '@rangefoundry/ui'
-import { Bug, Ellipsis, Library, Moon, Ruler, Settings, Sun } from 'lucide-react'
+import { ArrowLeft, Ellipsis, Library } from 'lucide-react'
 import { lazy, type ReactNode, Suspense, useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { docsAddress, noDocs, repositoryAddress } from '@/platform/build-env.ts'
+import { useBarEnd } from '../components/bar-end.ts'
 import { Brand } from '../components/brand.tsx'
 import { ChunkReload } from '../components/chunk-reload.tsx'
 import { InstallButton } from '../components/install-button.tsx'
 import { NavIcon } from '../components/nav-icons.tsx'
 import { frameRoutes } from '../components/page-shell.tsx'
 import { PreReleaseData } from '../components/pre-release-data.tsx'
-import { ReportIssueDialog } from '../components/report-issue.tsx'
+import { ReportIssueButton, ReportIssueDialog } from '../components/report-issue.tsx'
 import { ContentSkipLink, ResultsSkipLink } from '../components/results-skip-link.tsx'
 import { SafetyBarButton, SafetyDialog } from '../components/safety-dialog.tsx'
-import { searchHost, siteSearchEvent } from '../components/search-host.ts'
+import { openSiteSearch, searchHost, siteSearchEvent } from '../components/search-host.ts'
 import { SettingsDialog } from '../components/settings-dialog.ts'
 import { openShortcuts, ShortcutsHelp, useShortcuts } from '../components/shortcuts.tsx'
-import { useInPane, usePaneLinks } from '../components/side-pane.tsx'
 import { ThemeSwitch } from '../components/theme-switch.tsx'
 import { useUnits } from '../components/units-settings.tsx'
 import { useRoute } from '../components/use-route.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { docsUrl } from '../lib/docs-url.ts'
+import { readShownLoad } from '../lib/open-loads.ts'
 import { repositoryUrl } from '../lib/repository-url.ts'
-import { isToolRoute, moreTools, pageCoversRoute, places } from '../lib/sections.ts'
-import { shortcutAriaKeys, shortcutLabel } from '../lib/shortcuts.ts'
+import { isToolRoute, moreTools, pageCoversRoute, places, sections } from '../lib/sections.ts'
+import { shortcutAriaKeys } from '../lib/shortcuts.ts'
 import { pageWidth } from '../lib/theme.ts'
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
 import englishMessages from '../locales/en/routes/-shell.json' with { type: 'json' }
@@ -51,73 +44,81 @@ const SiteSearch = lazy(() =>
 const repository = repositoryUrl(repositoryAddress)
 const docs = docsUrl(docsAddress, undefined, noDocs)
 
-/** The five places: the one-word `short` label shown, the full name the link's name where it holds that word (WCAG 2.5.3), else its tooltip. */
-function Places({ route }: { route: string }) {
-  const { i18n } = useLingui()
-  return places.map((p) => {
-    const label = i18n._(p.label)
-    const short = p.short ? i18n._(p.short) : label
-    const holds = label.toLowerCase().split(/\s+/).includes(short.toLowerCase())
-    return (
-      <Link
-        key={p.href}
-        href={p.href}
-        className="ui-nav-item"
-        aria-current={pageCoversRoute(p.href, route) ? 'page' : undefined}
-        aria-label={holds && short !== label ? label : undefined}
-        title={short === label ? undefined : label}
-      >
-        <NavIcon name={p.icon} />
-        <span>{short}</span>
-      </Link>
-    )
-  })
-}
-
-/** Search, labelled with its shortcut from 62em, an icon below it. */
-function SearchButton({ onOpen }: { onOpen: () => void }) {
-  const { i18n } = useLingui()
-  const label = i18n._({ id: 'shell.search', message: 'Search' })
+/** Search or Settings in the navigation, in the page links' look (the icon over its label in the sidebar): from the drawer the dialog opens once the drawer has closed. */
+function DialogRow({
+  icon,
+  label,
+  ariaKeys,
+  open,
+  afterDrawer,
+}: {
+  icon: string
+  label: string
+  ariaKeys?: string
+  open: () => void
+  afterDrawer: (open: () => void) => void
+}) {
+  // the frame's breakpoint: from 48em the row is in the sidebar, below it in the drawer
+  const wide = useMediaQuery('(width >= 48em)')
   return (
-    <>
-      <Button
-        variant="default"
-        className="top-search"
-        visibleFrom="md"
-        aria-keyshortcuts={shortcutAriaKeys('search')}
-        aria-haspopup="dialog"
-        leftSection={<NavIcon name="search" size={16} />}
-        rightSection={<kbd className="search-keys">{shortcutLabel('search')}</kbd>}
-        onClick={onOpen}
-      >
-        {label}
-      </Button>
-      <ActionIcon
-        variant="default"
-        hiddenFrom="md"
-        aria-label={label}
-        aria-keyshortcuts={shortcutAriaKeys('search')}
-        aria-haspopup="dialog"
-        onClick={onOpen}
-      >
-        <NavIcon name="search" />
-      </ActionIcon>
-    </>
+    <button
+      type="button"
+      className="ui-nav-item"
+      aria-haspopup="dialog"
+      aria-keyshortcuts={ariaKeys}
+      onClick={() => (wide ? open() : afterDrawer(open))}
+    >
+      <NavIcon name={icon} />
+      <span>{label}</span>
+    </button>
   )
 }
+
+/** A page of the rail: its one-word `short` label shown, the full name the link's name where it holds that word (WCAG 2.5.3), else its tooltip. */
+function NavLink({
+  href,
+  current,
+  icon,
+  label,
+  short = label,
+}: {
+  href: string
+  current: boolean
+  icon: string
+  label: string
+  short?: string | undefined
+}) {
+  const holds = label.toLowerCase().split(/\s+/).includes(short.toLowerCase())
+  return (
+    <Link
+      href={href}
+      className="ui-nav-item"
+      aria-current={current ? 'page' : undefined}
+      aria-label={holds && short !== label ? label : undefined}
+      title={short === label ? undefined : label}
+    >
+      <NavIcon name={icon} />
+      <span>{short}</span>
+    </Link>
+  )
+}
+
+/** The rail's pages: the five places, with Session summary one click away beside Range. */
+const railPages = places.flatMap((p) => (p.href === '/range' ? [p, sections[0].pages[1]] : [p]))
+const railHrefs = railPages.map((p) => p.href)
 
 /** Metric or US units in one click; a metric preset other than the common one stays as it is. */
 function UnitsSwitch() {
   const { choice, choose } = useUnits()
   const { i18n } = useLingui()
-  const us = choice.preset === 'us'
   return (
     <SegmentedControl
       size="xs"
-      className="units-switch"
-      visibleFrom="sm"
+      orientation="vertical"
+      fullWidth
+      className="rail-units"
       aria-label={i18n._({ id: 'shell.units', message: 'Units' })}
-      value={us ? 'us' : 'metric'}
+      value={choice.preset === 'us' ? 'us' : 'metric'}
       onChange={(v) => choose({ preset: v === 'us' ? 'us' : 'metric-grains', overrides: {} })}
       data={[
         { value: 'metric', label: i18n._({ id: 'shell.metric', message: 'Metric' }) },
@@ -127,52 +128,87 @@ function UnitsSwitch() {
   )
 }
 
-/** Settings from 48em; on a phone it is in More. */
-function SettingsButton() {
+/** Search, the places with the current one marked, More, the units, Install, Settings and the docs; in the drawer below 48em also Report an issue. */
+function Navigation({
+  route,
+  afterDrawer,
+  onReport,
+}: {
+  route: string
+  /** Opens a dialog once the drawer has closed. */
+  afterDrawer: (open: () => void) => void
+  onReport: () => void
+}) {
   const { i18n } = useLingui()
   const openSettings = useContext(SettingsDialog)
-  const label = i18n._({ id: 'shell.settings', message: 'Settings' })
   return (
-    <ActionIcon
-      variant="default"
-      visibleFrom="sm"
-      aria-label={label}
-      title={label}
-      aria-haspopup="dialog"
-      onClick={() => openSettings()}
-    >
-      <Settings size={20} aria-hidden="true" />
-    </ActionIcon>
+    <>
+      <DialogRow
+        icon="search"
+        label={i18n._({ id: 'shell.search', message: 'Search' })}
+        ariaKeys={shortcutAriaKeys('search')}
+        open={openSiteSearch}
+        afterDrawer={afterDrawer}
+      />
+      <ul className="nav-section">
+        {railPages.map((p) => (
+          <li key={p.href}>
+            <NavLink
+              href={p.href}
+              // a page with its own rail item is only its own: Range covers the session summary only in the phone bar
+              current={
+                route === p.href || (pageCoversRoute(p.href, route) && !railHrefs.includes(route))
+              }
+              icon={p.icon}
+              label={i18n._(p.label)}
+              short={p.short ? i18n._(p.short) : undefined}
+            />
+          </li>
+        ))}
+      </ul>
+      <MoreTools route={route} />
+      <UnitsSwitch />
+      <InstallButton rail />
+      <DialogRow
+        icon="settings"
+        label={i18n._({ id: 'shell.settings', message: 'Settings' })}
+        open={() => openSettings()}
+        afterDrawer={afterDrawer}
+      />
+      <Box hiddenFrom="sm">
+        <ReportIssueButton url={repository} drawer onOpen={() => afterDrawer(onReport)} />
+      </Box>
+      {docs && (
+        <a
+          href={docs}
+          className="ui-nav-item"
+          title={i18n._({ id: 'shell.documentation', message: 'Documentation' })}
+        >
+          <Library size={20} aria-hidden="true" focusable="false" />
+          <span>{i18n._({ id: 'shell.docs', message: 'Docs' })}</span>
+        </a>
+      )}
+    </>
   )
 }
 
-/** The rest: the tools under no place, the docs and Report an issue; on a phone also Settings, the theme and the units, which have no room in its bar. */
-function MoreMenu({ route, onReport }: { route: string; onReport: () => void }) {
+/** More: the tools under no section, in a menu beside the rail or below the item in the drawer. */
+function MoreTools({ route }: { route: string }) {
   const { i18n } = useLingui()
-  const openSettings = useContext(SettingsDialog)
-  const { setColorScheme } = useMantineColorScheme()
-  const computed = useComputedColorScheme('light')
-  const dark = useMounted() && computed === 'dark'
-  const { choice, choose } = useUnits()
-  const target = useRef<HTMLButtonElement>(null)
-  // a dialog opened from an item returns the focus to More, not to the item gone with the menu
-  const fromMore = (open: () => void) => () => {
-    target.current?.focus()
-    open()
-  }
+  const wide = useMediaQuery('(width >= 48em)')
   return (
-    <Menu position="bottom-end" withinPortal shadow="sm">
+    <Menu position={wide ? 'right-start' : 'bottom-start'} withinPortal shadow="sm">
       <Menu.Target>
-        <ActionIcon
-          ref={target}
-          variant="default"
-          aria-label={i18n._({ id: 'shell.more', message: 'More' })}
+        <button
+          type="button"
+          className="ui-nav-item"
+          aria-label={i18n._({ id: 'shell.moreTools', message: 'More tools' })}
         >
-          <Ellipsis size={20} aria-hidden="true" />
-        </ActionIcon>
+          <Ellipsis size={20} aria-hidden="true" focusable="false" />
+          <span>{i18n._({ id: 'shell.more', message: 'More' })}</span>
+        </button>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>{i18n._({ id: 'shell.moreTools', message: 'More tools' })}</Menu.Label>
         {moreTools
           .filter((p) => p.href !== '/range')
           .map((p) => (
@@ -185,64 +221,51 @@ function MoreMenu({ route, onReport }: { route: string; onReport: () => void }) 
               {i18n._(p.label)}
             </Menu.Item>
           ))}
-        <Menu.Item component={Link} href="/session">
-          {i18n._({ id: 'page.session', message: 'Session summary' })}
-        </Menu.Item>
-        <Menu.Divider />
-        <Menu.Item
-          hiddenFrom="sm"
-          leftSection={<Settings size={16} aria-hidden="true" />}
-          aria-haspopup="dialog"
-          onClick={fromMore(() => openSettings())}
-        >
-          {i18n._({ id: 'shell.settings', message: 'Settings' })}
-        </Menu.Item>
-        <Menu.Item
-          hiddenFrom="sm"
-          leftSection={<Ruler size={16} aria-hidden="true" />}
-          onClick={() =>
-            choose({ preset: choice.preset === 'us' ? 'metric-grains' : 'us', overrides: {} })
-          }
-        >
-          {choice.preset === 'us'
-            ? i18n._({ id: 'shell.toMetric', message: 'Metric units' })
-            : i18n._({ id: 'shell.toUs', message: 'US units' })}
-        </Menu.Item>
-        <Menu.Item
-          hiddenFrom="sm"
-          leftSection={
-            dark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />
-          }
-          onClick={() => setColorScheme(dark ? 'light' : 'dark')}
-        >
-          {dark
-            ? i18n._({ id: 'shell.lightTheme', message: 'Light theme' })
-            : i18n._({ id: 'themeSwitch.dark', message: 'Dark theme' })}
-        </Menu.Item>
-        {docs && (
-          <Menu.Item
-            component="a"
-            href={docs}
-            leftSection={<Library size={16} aria-hidden="true" />}
-          >
-            {i18n._({ id: 'shell.documentation', message: 'Documentation' })}
-          </Menu.Item>
-        )}
-        {repository && (
-          <Menu.Item
-            leftSection={<Bug size={16} aria-hidden="true" />}
-            aria-haspopup="dialog"
-            onClick={fromMore(onReport)}
-          >
-            {i18n._({ id: 'reportIssue.title', message: 'Report an issue' })}
-          </Menu.Item>
-        )}
       </Menu.Dropdown>
     </Menu>
   )
 }
 
-/** Search, the units, Install, Safety, the theme, Settings and More, and the search that Search, Ctrl+K and the home page's field open. */
+/** The five places at the window's foot of a phone, each by its short label. */
+function BottomBar({ route }: { route: string }) {
+  const { i18n } = useLingui()
+  return places.map((p) => (
+    <NavLink
+      key={p.href}
+      href={p.href}
+      current={pageCoversRoute(p.href, route)}
+      icon={p.icon}
+      label={i18n._(p.label)}
+      short={p.short ? i18n._(p.short) : undefined}
+    />
+  ))
+}
+
+/** Back to the open load from any other page, once the workbench has shown one in this browser. */
+function BackToLoad({ route }: { route: string }) {
+  const { i18n } = useLingui()
+  const [name, setName] = useState<string>()
+  // storage is read after mounting, and again on each page
+  useEffect(() => setName(readShownLoad()), [route])
+  if (!name || route === '/workbench') return null
+  return (
+    <Link
+      href="/workbench"
+      className="back-to-load"
+      aria-label={i18n._({
+        id: 'shell.backToLoadNamed',
+        message: 'Back to load {name}',
+        values: { name },
+      })}
+      title={name}
+    >
+      <ArrowLeft size={16} aria-hidden="true" />
+      <span>{i18n._({ id: 'shell.backToLoad', message: 'Back to load' })}</span>
+    </Link>
+  )
+}
+
+/** Install on a phone, Safety, Report an issue and the theme, and the search that Search, Ctrl+K and the home page's field open. */
 function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
   // each request opens the site search; the workbench opens its own (`searchHost`)
   const [searches, setSearches] = useState(0)
@@ -257,24 +280,27 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
   })
   useHotkeys([['mod+K', () => searchHost.page || openSearch()]], [])
   useShortcuts({ search: null, help: openShortcuts })
+  // from 75em the page bar sits in the top bar before these (globals.css), so in its end slot they follow its actions in the keyboard order as on screen
+  const wide = useMediaQuery('(width >= 75em)')
+  const shownEnd = useBarEnd()
+  const barEnd = wide ? shownEnd : null
+  const topEnd = (
+    <div className="top-end">
+      <BackToLoad route={route} />
+      {/* from 48em Install is in the rail; from 75em Safety is in the page bar */}
+      <Box hiddenFrom="sm">
+        <InstallButton />
+      </Box>
+      <Box hiddenFrom="lg">
+        <SafetyBarButton iconOnly />
+      </Box>
+      <ReportIssueButton url={repository} onOpen={onReport} />
+      <ThemeSwitch />
+    </div>
+  )
   return (
     <>
-      <div className="top-end">
-        <SearchButton onOpen={openSearch} />
-        <UnitsSwitch />
-        <InstallButton />
-        <Box hiddenFrom="lg">
-          <SafetyBarButton iconOnly />
-        </Box>
-        <Box visibleFrom="lg">
-          <SafetyBarButton />
-        </Box>
-        <Box visibleFrom="sm">
-          <ThemeSwitch />
-        </Box>
-        <SettingsButton />
-        <MoreMenu route={route} onReport={onReport} />
-      </div>
+      {barEnd ? createPortal(topEnd, barEnd) : topEnd}
       {searches > 0 && (
         <Suspense fallback={null}>
           <SiteSearch request={searches} />
@@ -285,23 +311,13 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
   )
 }
 
-/** `ui`'s frame with the app's wordmark, places and top bar actions; the page container takes the skip link's `#main`, as `main` is the frame's. */
+/** `ui`'s frame with the app's wordmark, pages and top bar actions; the page container takes the skip link's `#main`, as `main` is the frame's. */
 export function Shell({ children }: { children: ReactNode }) {
   const route = useRoute()
   const [reporting, setReporting] = useState(false)
-  const inPane = useInPane()
-  usePaneLinks(inPane)
-  // beside a load the page is all there is: the frame around it is the workbench's
-  if (inPane)
-    return (
-      <div className="page-shell" data-pane="">
-        <main>
-          <Container id="main" tabIndex={-1} size={pageWidth}>
-            {children}
-          </Container>
-        </main>
-      </div>
-    )
+  const report = () => setReporting(true)
+  // from the drawer the dialog opens once the drawer has closed and given focus back to its button
+  const afterDrawer = useRef<(() => void) | undefined>(undefined)
   return (
     <>
       <ContentSkipLink />
@@ -317,8 +333,21 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         <AppFrame
           brand={<Brand full={route === '/'} />}
-          navigation={<Places route={route} />}
-          end={<BarEnd route={route} onReport={() => setReporting(true)} />}
+          bar={<BottomBar route={route} />}
+          navigation={
+            <Navigation
+              route={route}
+              afterDrawer={(open) => {
+                afterDrawer.current = open
+              }}
+              onReport={report}
+            />
+          }
+          end={<BarEnd route={route} onReport={report} />}
+          onDrawerClosed={() => {
+            afterDrawer.current?.()
+            afterDrawer.current = undefined
+          }}
         >
           <Container id="main" tabIndex={-1} size={pageWidth}>
             {children}

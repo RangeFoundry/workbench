@@ -16,12 +16,13 @@ export function LibraryTabs() {
   const { i18n } = useLingui()
   const page = libraryOf(route)
   const list = useRef<HTMLDivElement>(null)
-  // the strip scrolls on a phone: the current tab stays in view
+  // the strip scrolls where it is wider than the page: the current tab stays in view
   useEffect(() => {
     const box = list.current
     const tab = box?.querySelector<HTMLElement>('[aria-selected="true"]')
     if (box && tab) box.scrollLeft = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2
-  }, [route])
+    // the German labels load after the page and widen the tabs
+  }, [route, i18n.locale])
   if (!page?.tabs) return null
   return (
     <Tabs

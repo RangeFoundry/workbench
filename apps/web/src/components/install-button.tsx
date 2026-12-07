@@ -50,27 +50,34 @@ export function useInstall() {
 const safariTab = () =>
   'standalone' in navigator && navigator.standalone === false && navigator.maxTouchPoints > 0
 
-/** Install, labelled: while the browser offers its install prompt (Chromium) it opens that, in Safari on an iPhone or iPad a short Add to Home Screen hint; else nothing. */
-export function InstallButton() {
+/** Install, labelled: while the browser offers its install prompt (Chromium) it opens that, in Safari on an iPhone or iPad a short Add to Home Screen hint; else nothing. In the rail its icon over its label, as Settings. */
+export function InstallButton({ rail = false }: { rail?: boolean }) {
   const install = useInstall()
   const { i18n } = useLingui()
   const hint = useSyncExternalStore(noSubscription, safariTab, () => false)
   const label = i18n._({ id: 'install.label', message: 'Install' })
-  const button = (onClick?: () => void) => (
-    <Button
-      variant="default"
-      className="install-entry"
-      leftSection={<NavIcon name="install" size={16} />}
-      title={i18n._({ id: 'install.tooltip', message: 'Install as an app' })}
-      {...(onClick && { onClick })}
-    >
-      {label}
-    </Button>
-  )
+  const title = i18n._({ id: 'install.tooltip', message: 'Install as an app' })
+  const button = (onClick?: () => void) =>
+    rail ? (
+      <button type="button" className="ui-nav-item" title={title} {...(onClick && { onClick })}>
+        <NavIcon name="install" />
+        <span>{label}</span>
+      </button>
+    ) : (
+      <Button
+        variant="default"
+        className="install-entry"
+        leftSection={<NavIcon name="install" size={16} />}
+        title={title}
+        {...(onClick && { onClick })}
+      >
+        {label}
+      </Button>
+    )
   if (install) return button(install)
   if (!hint) return null
   return (
-    <Popover position="bottom-end" withArrow shadow="sm" width={260}>
+    <Popover position={rail ? 'right-end' : 'bottom-end'} withArrow shadow="sm" width={260}>
       <Popover.Target>{button()}</Popover.Target>
       <Popover.Dropdown>
         <Text size="sm">

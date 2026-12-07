@@ -118,12 +118,41 @@ body {
   line-height: 1.5;
 }
 
-/* the top bar's right end: Search, the units, Install, Safety, the theme switch and More */
+/* the top bar's right end: Install slot, Safety, theme switch */
 .top-end {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
   margin-inline-start: auto;
+}
+
+/* Back to load: a bordered link as high as the bar's buttons; on a narrow phone its arrow only */
+.back-to-load {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--size-control-bar);
+  padding-inline: var(--space-xs);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back-to-load:hover {
+  background: var(--surface);
+}
+
+@media (width < 30em) {
+  .back-to-load {
+    min-width: var(--size-control-bar);
+    justify-content: center;
+  }
+
+  .back-to-load span {
+    display: none;
+  }
 }
 
 /* the text a report sends, as GitHub shows it before rendering */
@@ -132,10 +161,54 @@ body {
   font-size: var(--mantine-font-size-xs);
 }
 
+/* app shell: Mantine AppShell with the icon rail (4.5rem, page-shell.tsx) */
+:root {
+  /* the page bar in the phone top bar: after the burger and the mark, before Install, Safety and
+     the theme switch (site-header.tsx), all 36 px */
+  --top-start: 6.875rem;
+  --top-end: 8.625rem;
+}
+
 /* a formatting context: the page bar's top margin stays inside main instead of collapsing through
    it and moving the whole page down, which made every short page scroll by that margin */
 .page-main {
   display: flow-root;
+}
+
+/* the phone top bar scrolls away with the page (AppShell fixes it). From
+   75em it stays fixed over the page, as the sidebar does */
+
+/* a window shorter than the links scrolls the links, not the sidebar: Install and Settings (the
+   foot) stay in view (four Tools pages overflow 720 px). The padding leaves the focus
+   ring room inside the scroll box, which clips it */
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rail-links {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -6px;
+  padding: 4px 6px;
+  overflow: hidden auto;
+}
+
+.rail-foot {
+  flex: none;
+}
+
+/* a window lower than 40em: smaller buttons and gaps, so every link fits above the foot at 500 px */
+@media (height <= 40em) {
+  .rail-links,
+  .rail-foot {
+    gap: var(--space-2xs);
+  }
+
+  .rail-foot {
+    padding-top: var(--space-2xs);
+  }
 }
 
 /* the early-alpha badge over the foot of the mark: out of the flow, so it moves nothing */
@@ -150,7 +223,7 @@ body {
 .brand .alpha-badge {
   position: absolute;
   bottom: -0.25rem;
-  left: 0.875rem;
+  left: 1.125rem;
   /* an absolute box shrinks to the room right of `left`, which cut the label */
   width: max-content;
   max-width: none;
@@ -2658,7 +2731,7 @@ td.nowrap {
   position: relative;
 }
 
-/* from 48em each open load is a tab of the 34 px strip: its name over its charge, peak and velocity */
+/* from 48em each open load is a tab of the strip: its name over its charge, peak and velocity */
 .load-tabs {
   display: flex;
   gap: var(--space-2xs);
@@ -2798,11 +2871,8 @@ td.nowrap {
    result, line 2 the File menu's state), so a change of either moves nothing; Search, Copy link and
    Print as icons named by their text */
 @media screen and (width >= 75em) {
-  /* the load tabs' strip right under the top bar, so the inputs keep the window's height */
   .page-bar:has(.load-strip) {
     gap: var(--space-xs);
-    height: 2.125rem;
-    margin: 0;
   }
 
   main .page-bar:has(.load-strip) h1 {
@@ -4439,11 +4509,6 @@ main .library-head.page-panel-head > .page-panel-title {
   line-height: 1.5rem;
 }
 
-/* no defaults: one line, no reserved room */
-.workbench .workspace-inputs .load-defaults > .defaults-line[data-none] {
-  height: auto;
-}
-
 /* data-tall: a first name longer than the box grows it, so no name is cut */
 .workbench .workspace-inputs .load-defaults > .defaults-line:is([data-all], [data-tall]) {
   height: auto;
@@ -4482,9 +4547,11 @@ main .library-head.page-panel-head > .page-panel-title {
   inset-block-start: 1.5rem;
 }
 
-/* Reset all changes ends the Settings line */
-.workbench .load-defaults > .defaults-settings > .mantine-Button-root {
-  margin-inline-start: auto;
+/* Reset all changes on a row of its own, so it reads as no Settings reset */
+.workbench .load-defaults > .load-reset {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
 }
 
 /* a group head inside a card's More: muted, with room above it */
@@ -6895,6 +6962,11 @@ main .library-head.page-panel-head > .page-panel-title {
    record line's labels muted, tolerances after their value */
 .record table {
   width: auto;
+}
+
+/* the rail's Metric or US switch, one above the other in the rail's width */
+.rail-units {
+  margin-block: var(--space-2xs);
 }
 
 /* a lead line stays within a readable measure, narrower than the document's (above, same weight, later) */
@@ -10376,7 +10448,7 @@ main .session-shots th:nth-child(-n + 2) {
   gap: var(--space-xs) var(--space-sm-md);
   min-width: 0;
   height: 2.5rem;
-  margin: 0 0 var(--space-xs);
+  margin: var(--space-2xs) 0 var(--space-xs);
   border-bottom: 1px solid var(--line);
 }
 
@@ -10503,6 +10575,11 @@ main .page-bar h1 {
   display: contents;
 }
 
+/* the top bar's buttons come here from 75em only (site-header.tsx); below it no grid cell */
+.page-bar-end {
+  display: none;
+}
+
 /* the Units button shows its preset; the phone panel's row the whole name, as the icon buttons' rows */
 .units-full {
   display: none;
@@ -10516,6 +10593,10 @@ main .page-bar h1 {
 
 .page-bar-toggle {
   display: none;
+}
+
+.page-bar-safety {
+  flex: none;
 }
 
 /* the Safety buttons of the bars: amber outline and icon, ink text, the same as the simulation notice; the amber fill is kept for a run's warnings */
@@ -10604,6 +10685,11 @@ main .page-bar h1 {
   .page-bar-toggle {
     display: inline-flex;
     grid-area: toggle;
+  }
+
+  /* the top bar's own Safety icon button stands in for it */
+  .page-bar-safety {
+    display: none;
   }
 
   .page-bar-actions {
@@ -10701,10 +10787,61 @@ main .page-bar h1 {
   }
 }
 
-/* from 75em the bar is one row under the top bar, its actions beside the title */
+/* from 75em the bar sits in the top bar between the wordmark's column and the theme switch: its
+   title starts where the content starts, and the bar is centered in the 56 px band with 8 px above
+   and below */
 @media screen and (width >= 75em) {
   .page-bar {
+    position: fixed;
+    top: 0.5rem;
+    right: 3.75rem;
+    left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
+    z-index: calc(var(--app-shell-header-z-index, 100) + 1);
+    margin: 0;
+    border: 0;
+  }
+
+  /* the repository link takes a 36 px button and a gap left of the theme switch: the bar ends before it */
+  :root:has(.repository-link) .page-bar {
+    right: 6.5rem;
+  }
+
+  /* Report an issue comes with the repository link: one more button and gap */
+  :root:has(.report-issue) .page-bar {
+    right: 9.25rem;
+  }
+
+  /* the theme switch is as high as the bar's buttons (36 px) and, with the 1 px rule of the top
+     bar, centered on them; 16 px from the window's edge, the bar ends 8 px before it */
+  .top-end {
+    margin-top: 1px;
+  }
+
+  /* in the bar's end slot (site-header.tsx), so they follow its actions in the keyboard order: the
+     bar reaches to the top bar's padding and centers them with its own buttons */
+  .page-bar-end {
+    display: contents;
+  }
+
+  :root .page-bar:has(> .page-bar-end > .top-end) {
+    right: var(--mantine-spacing-md);
+  }
+
+  /* no auto margin of its own: the workbench's status pushes the actions right with one */
+  .page-bar-end > .top-end {
+    margin: 0;
+  }
+
+  .page-bar {
     column-gap: var(--space-xs);
+  }
+}
+
+/* up to 80em the two icons leave the workbench's bar too little room: its load switcher gives it,
+   the load's name cut with an ellipsis; off the scale: 75em overflows the bar, 88em cuts the name at 1280 px */
+@media screen and (width >= 75em) and (width < 80em) {
+  :root:has(.report-issue) .load-switch {
+    width: 7.75rem;
   }
 }
 
@@ -10717,6 +10854,7 @@ main .page-bar h1 {
 
   .page-bar-status,
   .page-bar-actions,
+  .page-bar-end,
   .page-bar-toggle,
   .load-strip > button,
   .load-switch,
@@ -12702,55 +12840,6 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   max-inline-size: 24rem;
 }
 
-/* the side pane (side-pane.tsx): a list or record beside the load, docked from 95em (1520 px), the
-   page narrower by its width; below it a drawer over the page */
-.side-pane {
-  position: fixed;
-  top: var(--app-shell-header-offset, 0px);
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  width: 28rem;
-  border-inline-start: 1px solid var(--line);
-  background: var(--page);
-}
-
-.mantine-AppShell-main:has(.side-pane) {
-  padding-inline-end: calc(28rem + var(--mantine-spacing-md));
-}
-
-.side-pane-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-md);
-  border-bottom: 1px solid var(--line);
-}
-
-.side-pane-head h2 {
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--mantine-font-size-md);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.side-pane-frame {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  border: 0;
-}
-
-.side-pane-body {
-  display: flex;
-  height: calc(100% - 3.75rem);
-  padding: 0;
-}
-
 /* a record of the workbench's search goes into the load: said beside it */
 .search-use {
   color: var(--muted);
@@ -12758,7 +12847,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   white-space: nowrap;
 }
 
-/* on a narrow phone Install is its label alone, so the bar keeps Search, Safety and More */
+/* on a narrow phone Install is its label alone, so the bar keeps its other buttons */
 @media (width < 22.5em) {
   .install-entry .mantine-Button-section {
     display: none;

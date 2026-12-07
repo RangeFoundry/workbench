@@ -45,19 +45,25 @@ async function settled(dialog: Locator) {
   return dialog
 }
 
-/** A button of the top bar from 48em, an item of its More menu below it. */
-async function fromBar(page: Page, name: string) {
-  const more = page.getByRole('button', { name: 'More', exact: true })
-  const bar = page.getByRole('banner').getByRole('button', { name, exact: true })
-  await expect(more).toBeVisible()
-  if (await bar.isVisible()) return bar
-  await more.click()
-  return page.getByRole('menuitem', { name, exact: true })
+/** A button of the sidebar from 75em, of the navigation drawer below it. */
+async function fromNav(page: Page, name: string) {
+  const burger = page.getByRole('button', { name: 'Navigation', exact: true })
+  const sidebar = page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name, exact: true })
+  await expect(burger.or(sidebar).first()).toBeVisible()
+  if (await burger.isVisible()) {
+    await burger.click()
+    return page
+      .getByRole('dialog', { name: 'Navigation' })
+      .getByRole('button', { name, exact: true })
+  }
+  return sidebar
 }
 
 async function openSettings(page: Page, tab: string) {
   await gotoHydrated(page, '/powders')
-  await (await fromBar(page, 'Settings')).click()
+  await (await fromNav(page, 'Settings')).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await dialog.getByRole('tab', { name: tab }).click()
   await expect(dialog.getByRole('tabpanel', { name: tab })).toBeVisible()

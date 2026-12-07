@@ -579,7 +579,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                       include={velocities}
                       points
                       integerX
-                      height={220}
+                      height={240}
                       title={i18n._({
                         id: 'sessionSummary.chartTitle',
                         message: 'Velocity per shot, {name}',

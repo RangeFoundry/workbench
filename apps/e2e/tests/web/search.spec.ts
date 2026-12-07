@@ -112,24 +112,22 @@ test('commands found by Ctrl+K open the settings and set the theme', async ({ pa
   )
 })
 
-test('the top bar Search opens the search, at 1280 and at 390 px', async ({ page }) => {
+test('the sidebar Search opens the search; at 390 px the drawer has it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await gotoHydrated(page, '/powders')
   await page
-    .getByRole('banner')
-    .getByRole('button', { name: /^Search/ })
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name: 'Search', exact: true })
     .click()
   await expect(field(page)).toBeFocused()
   await page.keyboard.press('Escape')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page
-    .getByRole('banner')
-    .getByRole('button', { name: /^Search/ })
-    .click()
+  await page.getByRole('button', { name: 'Navigation', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Search', exact: true }).click()
   await expect(field(page)).toBeFocused()
 })
 
-test('on the workbench Ctrl+K and the top bar Search open one search, with the pages', async ({
+test('on the workbench Ctrl+K and the sidebar Search open one search, with the pages', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -141,8 +139,8 @@ test('on the workbench Ctrl+K and the top bar Search open one search, with the p
   await page.keyboard.press('Escape')
   await expect(field(page)).toBeHidden()
   await page
-    .getByRole('banner')
-    .getByRole('button', { name: /^Search/ })
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('button', { name: 'Search', exact: true })
     .click()
   await expect(field(page)).toBeFocused()
   await expect(field(page)).toHaveCount(1)

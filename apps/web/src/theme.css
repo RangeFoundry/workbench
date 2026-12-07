@@ -15,24 +15,35 @@
 .top-end .mantine-ActionIcon-root {
   display: flex;
 }
-/* a row wider than the window (200 % text at 320 px) scrolls inside the bar: the page itself never scrolls sideways */
-.mantine-AppShell-header {
-  overflow-x: auto;
+@media (width < 75em) {
+  .mantine-AppShell-header {
+    position: absolute;
+    /* a row wider than the window (four 72 px buttons at 320 px with 200 % text) scrolls inside the
+       bar: the page itself never scrolls sideways */
+    overflow-x: auto;
+  }
+}
+@media (height <= 40em) {
+  .rail .mantine-ActionIcon-root {
+    --ai-size-xl: 2.25rem;
+  }
 }
 
-/* the top bar's wordmark is cut to its mark, so the places have its room */
+/* the drawer's rows: 44 px targets (WCAG 2.5.5) */
+.drawer-nav .mantine-NavLink-root {
+  min-height: 44px;
+}
+
+/* the top bar's wordmark is cut to its mark: it ends above the rail, and in the phone bar the title takes its room */
 .mantine-AppShell-header .brand img {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2.25rem;
   object-fit: cover;
   object-position: left center;
 }
 
-/* the home page has no visible title: the whole wordmark, where the bar has room for it */
-@media (width >= 48em) {
-  .mantine-AppShell-header .brand-full img {
-    width: auto;
-  }
+/* the home page has no visible title: the whole wordmark */
+.mantine-AppShell-header .brand-full img {
+  width: auto;
 }
 
 /* Mantine's tabs have line-height 1; with the page's, the tightened tab rows keep 24 px targets */
@@ -63,15 +74,15 @@
   white-space: nowrap;
 }
 
-@media (width < 48em) {
-  .library-tabs .mantine-Tabs-list {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
+/* one row that scrolls sideways where it is wider than the page: the current tab stays in view (library-tabs.tsx) */
+.library-tabs .mantine-Tabs-list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
 
-  .library-tabs .mantine-Tabs-tab {
-    flex: none;
-  }
+.library-tabs .mantine-Tabs-tab {
+  flex: none;
+  padding-inline: var(--space-xs);
 }
 
 /* Mantine 9.7.2 widens a clearable Select's right section for the clear button, but its rule for
@@ -1540,7 +1551,7 @@ html:root {
     flex-direction: column;
     width: 100%;
     height: calc(100dvh - var(--app-shell-header-offset, 0rem));
-    padding-bottom: var(--space-2xs);
+    padding-bottom: var(--space-xs);
   }
 }
 
@@ -1574,6 +1585,19 @@ html:root {
 
   .page-shell #main:has(.workbench > .workspace-bar) .workspace-bar {
     position: static;
+  }
+}
+
+/* the bar is out of the flow from 75em: an unframed page starts one step below the top bar's rule; a Database page starts with its tab strip at the rule */
+@media screen and (width >= 75em) {
+  .page-shell:not([data-frame]) #main::before {
+    display: block;
+    margin-bottom: var(--space-xs);
+    content: "";
+  }
+
+  .page-shell:not([data-frame]) #main:has(> .library-tabs)::before {
+    display: none;
   }
 }
 

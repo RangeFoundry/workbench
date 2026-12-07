@@ -9,8 +9,8 @@ import type { I18n } from '@lingui/core';
 import { LucideIcon } from 'lucide-react';
 import { MantineProviderProps } from '@mantine/core';
 import type { Messages } from '@lingui/core';
-import type { ReactElement } from 'react';
-import type { ReactNode } from 'react';
+import { ReactElement } from 'react';
+import { ReactNode } from 'react';
 
 // @public
 export function AppFrame(input: AppFrameProps): ReactElement;
@@ -18,11 +18,13 @@ export function AppFrame(input: AppFrameProps): ReactElement;
 // @public
 export interface AppFrameProps {
     account?: ReactNode;
+    bar?: ReactNode;
     barHidden?: boolean;
     brand: ReactNode;
     children: ReactNode;
     end?: ReactNode;
     navigation: ReactNode;
+    onDrawerClosed?: () => void;
 }
 
 // @public

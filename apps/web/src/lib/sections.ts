@@ -8,11 +8,11 @@ interface LibraryTab {
   locker?: true
 }
 
-/** A page of the top bar, search and home cards. */
+/** A page of the sidebar, drawer, search and home cards. */
 export interface PageEntry {
   href: string
   label: MessageDescriptor
-  /** The label in the top bar and a phone's foot bar, one short word; `label` stays the link's accessible name. */
+  /** The label in the rail, one short word; `label` stays the link's accessible name. */
   short?: MessageDescriptor
   /** The icon's name in `nav-icons.tsx`. */
   icon: string
@@ -197,7 +197,7 @@ export const toolRoutes = [
 
 export const isToolRoute = (route: string) => toolRoutes.includes(route)
 
-/** The five places of the top bar and of a phone's foot bar. */
+/** The five places of the rail and of a phone's foot bar. */
 export const places: readonly PageEntry[] = [
   { href: '/', label: /*i18n*/ { id: 'shellActions.home', message: 'Home' }, icon: '/' },
   sections[0].pages[0],
@@ -212,7 +212,7 @@ export const places: readonly PageEntry[] = [
   sections[1].pages[0],
 ]
 
-// the places first: Range covers the session summary
+// the places first: in a phone's foot bar Range covers the session summary
 const pages = [...places, ...sections.flatMap((s): readonly PageEntry[] => s.pages)]
 
 /** Pages without a sidebar link of their own count under their tab; the offline page answers for any page, so it belongs to none. */

@@ -57,7 +57,6 @@ import { useReportOptions } from './report-host.ts'
 import { SavedLoads, useExportReminder } from './saved-loads.tsx'
 import type { ScanLabelDialog } from './scan-label-dialog.tsx'
 import { useShortcuts } from './shortcuts.tsx'
-import { paneTarget, SidePane, usePaneUse } from './side-pane.tsx'
 import { useTour } from './tour-button.tsx'
 import { untypedLines, untypedTitle } from './untyped-values.tsx'
 import { useBarrelStudy } from './use-barrel-study.ts'
@@ -1177,9 +1176,6 @@ export function Workbench() {
   const load = useWorkbenchState()
   const names = useManufacturerNames()
   const tabs = useLoadTabs(load)
-  // a list or record opened from the load shows beside it
-  const [pane, setPane] = useState<string>()
-  usePaneUse(load.putLinked)
   const reminder = useExportReminder()
   const [listOpen, setListOpen] = useState(false)
   const [targetOpen, setTargetOpen] = useState(false)
@@ -1476,21 +1472,11 @@ export function Workbench() {
       <ChargeTargetOpen value={openTarget}>
         <ResultContext value={result}>
           <InputEcho value={echo}>
-            <div
-              className="page-frame"
-              role="presentation"
-              onKeyDown={frameKeyDown(inputs, run)}
-              onClickCapture={(e) => {
-                const path = paneTarget(e)
-                if (!path) return
-                e.preventDefault()
-                e.stopPropagation()
-                setPane(path)
-              }}
-            >
+            <div className="page-frame" role="presentation" onKeyDown={frameKeyDown(inputs, run)}>
               <PageBar
                 title={/*i18n*/ { id: 'page.workbench', message: 'Load workbench' }}
                 translated
+                compact
                 // line 1 the shown result, line 2 the File menu's state (portalled after it)
                 status={
                   <span
@@ -1686,7 +1672,6 @@ export function Workbench() {
                 bulletFit={bulletFit}
                 bulletsLabel={bulletsLabelOf(bulletFit, system, cartridge?.name, t)}
               />
-              {pane && <SidePane path={pane} onClose={() => setPane(undefined)} />}
             </div>
           </InputEcho>
         </ResultContext>

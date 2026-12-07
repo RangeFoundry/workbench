@@ -13,7 +13,7 @@ type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 /** An app path as the site serves it: below the base path, with a trailing slash before any query or fragment (the prerendered pages are folders). */
-export const served = (path: string) => base + path.replace(/\/?(?=[?#]|$)/, '/')
+const served = (path: string) => base + path.replace(/\/?(?=[?#]|$)/, '/')
 
 /** A left click without a modifier on a link that opens in this tab, which the link handles itself. */
 const inApp = (
