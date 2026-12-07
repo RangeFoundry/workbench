@@ -8,7 +8,7 @@ from PIL import Image
 
 from hole_model.dhash import dhash, hash_holdout
 from hole_model.net import loss_mask
-from hole_model.real_photos import Holdout, convert, read_holdout, write
+from hole_model.real_photos import Holdout, convert, marks_digest, read_holdout, write
 from hole_model.splits import SplitError
 
 NO_HOLDOUT = Holdout(frozenset(), frozenset(), frozenset())
@@ -73,13 +73,18 @@ def test_check_answers_make_a_photo_confirmed_and_keep_an_unresolved_one() -> No
     }
 
 
-def test_owner_verdicts_drop_an_unusable_photo_and_mark_a_correct_one_owner_confirmed() -> None:
-    rows = [row("a1", "correction", owner_verdict="unusable"), row("b2", "correction", owner_verdict="correct")]
-    rows.append(row("c3", "correction", owner_verdict="improve"))
-    sets, dropped = convert(rows, {"1" * 64: "p", "2" * 64: "q", "3" * 64: "r"}, NO_HOLDOUT, 0, no_dhash)
+def test_owner_verdicts_drop_an_unusable_photo_and_mark_a_correct_one_owner_confirmed_while_its_marks_hold() -> None:
+    rows = [row("a1", "correction", owner_verdict="unusable"), row("b2", "unusable", owner_verdict="correct")]
+    rows += [row("c3", "correction", owner_verdict="correct"), row("d4", "correction", owner_verdict="improve")]
+    for r in rows[1:]:
+        r["owner_marks"] = marks_digest(r)
+    rows[2]["holes"] = rows[2]["holes"][:1]
+    posts = {"1" * 64: "p", "2" * 64: "q", "3" * 64: "r", "4" * 64: "s"}
+    sets, dropped = convert(rows, posts, NO_HOLDOUT, 0, no_dhash)
     assert {name: p["data"] for name, p in sets["train"].items()} == {
         "/photos/b2.jpg": "real owner-confirmed",
         "/photos/c3.jpg": "real confirmed",
+        "/photos/d4.jpg": "real confirmed",
     }
     assert dropped == {"owner unusable": 1}
 

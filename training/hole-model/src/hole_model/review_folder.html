@@ -100,7 +100,7 @@ function show(i) {
   current = i;
   const left = open();
   $("bar").value = (ITEMS.length - left) / ITEMS.length;
-  $("back").disabled = history.length === 0 && i <= 0;
+  $("back").disabled = history.length === 0 && i === 0;
   $("note").hidden = true;
   // the hidden note field would keep the focus and swallow the keys
   document.activeElement?.blur();
@@ -151,7 +151,8 @@ function choose(verdict) {
   $("note-text").focus();
 }
 function back() {
-  const i = history.length ? history.pop() : current > 0 ? current - 1 : -1;
+  // after a reload of a finished review, Back opens the last photo
+  const i = history.length ? history.pop() : current < 0 ? ITEMS.length - 1 : current - 1;
   if (i >= 0) show(i);
 }
 function exportVerdicts() {

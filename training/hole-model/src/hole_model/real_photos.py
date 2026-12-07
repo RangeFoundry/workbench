@@ -35,7 +35,13 @@ class Holdout:
 
 
 def _rows(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def marks_digest(row: dict[str, Any]) -> str:
+    """Changes when the photo or its marks change, so a verdict never confirms marks the owner did not see."""
+    marks = [row["image_sha256"], row["holes"], row["masked_regions"]]
+    return hashlib.sha256(json.dumps(marks, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def read_holdout(folders: Iterable[Path]) -> Holdout:
@@ -123,21 +129,23 @@ def convert(
     dropped: Counter[str] = Counter()
     for row in rows:
         verdict = row["verdict"]
+        # owner approval holds only for the marks it was given on
+        owner_confirmed = row.get("owner_verdict") == "correct" and row.get("owner_marks") == marks_digest(row)
         if verdict not in (*CONFIRMED, *UNCHECKED, UNUSABLE):
             raise SplitError(f"{row['image']}: unknown verdict {verdict!r}")
         post = source_post(row, posts)
         if reason := holdout_match(row, post, holdout, photo_dhash):
             dropped[reason] += 1
-        elif verdict == UNUSABLE:
-            dropped["unusable"] += 1
         elif row.get("owner_verdict") == UNUSABLE:
             dropped["owner unusable"] += 1
+        elif verdict == UNUSABLE and not owner_confirmed:
+            dropped["unusable"] += 1
         elif verdict in UNCHECKED and row["positions_status"] not in TRAINABLE_STATUS:
             dropped["unchecked and neither complete nor partial"] += 1
         elif not any(h.get("diameter_px") for h in row["holes"]):
             dropped["no hole size"] += 1
         else:
-            if row.get("owner_verdict") == "correct":
+            if owner_confirmed:
                 data = REAL_OWNER_CONFIRMED
             else:
                 data = REAL_CONFIRMED if verdict in CONFIRMED else REAL_UNCHECKED

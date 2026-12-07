@@ -101,7 +101,7 @@ With `--post-texts`, a local `manifest.json` that gives the `post_text` of each 
 uv run python -m hole_model.apply_verdicts --verdicts <review folder>/verdicts.json --marks <marks file>
 ```
 
-It sets `owner_verdict` (`correct`, `improve` or `unusable`) and `owner_note` on each judged row of the marks file and lists the photos to improve, with their notes. A verdict on marks that changed since the folder was built is skipped and listed. The re-check run before a retrain takes the rows with `owner_verdict` `improve`; it removes both owner fields from a row whose marks it changes. `convert` then drops the Unusable photos and labels the Fully correct ones `real owner-confirmed`, which `scores.json` counts per split.
+It sets `owner_verdict` (`correct`, `improve` or `unusable`), `owner_note` and `owner_marks` (the digest of the judged marks) on each judged row of the marks file and lists the photos to improve, with their notes. A verdict on marks that changed since the folder was built is skipped and listed. The re-check run before a retrain takes the rows with `owner_verdict` `improve`. `convert` drops the Unusable photos, also those the check kept, and labels the Fully correct ones `real owner-confirmed`, which `scores.json` counts per split. Fully correct holds only while the row's marks match `owner_marks`, so marks changed after the verdict train as `real confirmed` again; Fully correct on a photo the check judged unusable keeps it, when it has marks.
 
 ## Train and score
 

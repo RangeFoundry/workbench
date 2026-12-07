@@ -1,5 +1,5 @@
 """Reads the owner's verdicts.json of a review folder into the local marks file: each judged row gets `owner_verdict`
-(correct, improve or unusable) and `owner_note`.
+(correct, improve or unusable), `owner_note` and `owner_marks`, the digest of the marks the verdict was given on.
 
 usage: uv run python -m hole_model.apply_verdicts --verdicts <review folder>/verdicts.json --marks <marks file>
 """
@@ -12,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from hole_model.review_folder import marks_digest
+from hole_model.real_photos import marks_digest
 
 OWNER_VERDICTS = ("correct", "improve", "unusable")
 
@@ -39,6 +39,7 @@ def apply(rows: list[dict[str, Any]], verdicts: Any) -> tuple[Counter[str], list
             continue
         by_id[photo]["owner_verdict"] = v["verdict"]
         by_id[photo]["owner_note"] = v["note"]
+        by_id[photo]["owner_marks"] = v["marks"]
         applied[v["verdict"]] += 1
     return applied, stale
 
@@ -48,13 +49,13 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--verdicts", type=Path, required=True, help="verdicts.json exported by the review folder")
     p.add_argument("--marks", type=Path, required=True, help="local marks file, one JSON row per photo; updated")
     a = p.parse_args(argv)
-    rows = [json.loads(line) for line in a.marks.read_text().splitlines() if line.strip()]
+    rows = [json.loads(line) for line in a.marks.read_text(encoding="utf-8").splitlines() if line.strip()]
     try:
-        applied, stale = apply(rows, json.loads(a.verdicts.read_text()))
+        applied, stale = apply(rows, json.loads(a.verdicts.read_text(encoding="utf-8")))
     except (VerdictError, json.JSONDecodeError) as e:
         sys.exit(f"{a.verdicts}: {e}")
     tmp = a.marks.with_suffix(".tmp")
-    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     os.replace(tmp, a.marks)
     print(f"applied {dict(sorted(applied.items()))} to {a.marks}")
     for photo in stale:

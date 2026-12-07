@@ -5,8 +5,8 @@ import pytest
 from PIL import Image
 
 from hole_model.apply_verdicts import VerdictError, apply
-from hole_model.real_photos import Holdout
-from hole_model.review_folder import build, count_check, marks_digest, reviewable, stated_counts
+from hole_model.real_photos import Holdout, marks_digest
+from hole_model.review_folder import build, count_check, reviewable, stated_counts
 
 
 def row(name: str, verdict: str = "correction") -> dict[str, Any]:
@@ -31,6 +31,8 @@ def test_the_folder_holds_checked_and_unusable_photos_but_no_holdout_match(tmp_p
     rows = [row("a1"), row("b2", "unusable"), row("c3"), row("d4", "unchecked")]
     holdout = Holdout(frozenset({"3" * 64}), frozenset(), frozenset())
     kept = reviewable(rows, {"1" * 64: "p", "2" * 64: "q", "3" * 64: "r", "4" * 64: "s"}, holdout, tmp_path)
+    (tmp_path / "out" / "photos").mkdir(parents=True)
+    (tmp_path / "out" / "photos" / "c3.jpg").write_bytes(b"from an earlier build")
     assert build(kept, tmp_path, tmp_path / "out", {}) == 2
     assert sorted(p.name for p in (tmp_path / "out" / "photos").iterdir()) == ["a1.jpg", "b2.jpg"]
     assert '"id": "b2"' in (tmp_path / "out" / "index.html").read_text()
@@ -46,10 +48,10 @@ def test_verdicts_set_the_owner_fields_and_skip_photos_whose_marks_changed() -> 
     applied, stale = apply(rows, {"verdicts": verdicts})
     assert applied == {"correct": 1, "improve": 1}
     assert stale == ["c3"]
-    assert [(r.get("owner_verdict"), r.get("owner_note")) for r in rows] == [
-        ("correct", ""),
-        ("improve", "mark 1 is off"),
-        (None, None),
+    assert [(r.get("owner_verdict"), r.get("owner_note"), r.get("owner_marks")) for r in rows] == [
+        ("correct", "", marks_digest(rows[0])),
+        ("improve", "mark 1 is off", marks_digest(rows[1])),
+        (None, None, None),
     ]
 
 

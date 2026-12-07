@@ -6,7 +6,6 @@ usage: uv run python -m hole_model.review_folder --photos <corpus folder> --mark
 """
 
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -16,7 +15,16 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from hole_model.dhash import dhash
-from hole_model.real_photos import CONFIRMED, UNUSABLE, Holdout, holdout_match, read_holdout, read_posts, source_post
+from hole_model.real_photos import (
+    CONFIRMED,
+    UNUSABLE,
+    Holdout,
+    holdout_match,
+    marks_digest,
+    read_holdout,
+    read_posts,
+    source_post,
+)
 from hole_model.splits import SplitError
 
 LONG_SIDE = 1600
@@ -46,12 +54,6 @@ The photos are third-party forum photos and not ours to publish: do not post or 
 3. Verdicts save in the browser as you go. Use the same browser to continue later.
 4. When done, press Export and put the downloaded verdicts.json into this folder.
 """
-
-
-def marks_digest(row: dict[str, Any]) -> str:
-    """Changes when the photo or its marks change, so a verdict never confirms marks the owner did not see."""
-    marks = [row["image_sha256"], row["holes"], row["masked_regions"]]
-    return hashlib.sha256(json.dumps(marks, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def reviewable(
@@ -136,6 +138,10 @@ def build(rows: list[dict[str, Any]], photos: Path, out: Path, post_texts: dict[
 
     `post_texts` maps the original sha256 of a photo to the text of its forum post."""
     (out / "photos").mkdir(parents=True, exist_ok=True)
+    # a photo left out since the last build, a new holdout match for one, must not stay in the folder
+    for old in (out / "photos").glob("*.jpg"):
+        if old.stem not in {r["id"] for r in rows}:
+            old.unlink()
     texts = {r["id"]: post_texts.get(r["original_sha256"], "") for r in rows}
     hints = {r["id"]: count_check(len(r["holes"]), stated_counts(texts[r["id"]])) for r in rows}
     items = []
@@ -145,8 +151,8 @@ def build(rows: list[dict[str, Any]], photos: Path, out: Path, post_texts: dict[
         items.append(item(n, row, texts[row["id"]]))
         print(f"{n}/{len(rows)} {row['id']}", end="\r", file=sys.stderr)
     data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
-    (out / "index.html").write_text(PAGE.read_text().replace("/*ITEMS*/[]", data))
-    (out / "README.txt").write_text(README)
+    (out / "index.html").write_text(PAGE.read_text(encoding="utf-8").replace("/*ITEMS*/[]", data), encoding="utf-8")
+    (out / "README.txt").write_text(README, encoding="utf-8")
     return len(items)
 
 
@@ -160,10 +166,10 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
     if not a.marks.is_file():
         sys.exit(f"{a.marks}: no marks file; pass the local marks file with --marks")
-    rows = [json.loads(line) for line in a.marks.read_text().splitlines() if line.strip()]
+    rows = [json.loads(line) for line in a.marks.read_text(encoding="utf-8").splitlines() if line.strip()]
     try:
         rows = reviewable(rows, read_posts(a.photos / "images.jsonl"), read_holdout(a.holdout), a.photos)
-        manifest = json.loads(a.post_texts.read_text()) if a.post_texts else []
+        manifest = json.loads(a.post_texts.read_text(encoding="utf-8")) if a.post_texts else []
         count = build(rows, a.photos, a.out, {m["sha256"]: m.get("post_text") or "" for m in manifest})
     except SplitError as e:
         sys.exit(str(e))
