@@ -26,7 +26,7 @@
     "@rangefoundry/catalog": "workspace:*",
     "@rangefoundry/schema": "workspace:*",
     "@rangefoundry/use-cases": "workspace:*",
-    "@scalar/fastify-api-reference": "1.86.2",
+    "@scalar/fastify-api-reference": "1.87.0",
     "fastify": "^5.12.8",
     "zod": "catalog:"
   },

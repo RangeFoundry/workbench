@@ -63,7 +63,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "catalog:",
-    "fake-indexeddb": "^6.2.8",
+    "fake-indexeddb": "^6.2.9",
     "happy-dom": "21.0.4",
     "sharp": "catalog:",
     "typescript": "catalog:",
