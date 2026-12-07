@@ -72,7 +72,7 @@ describe('readRecords', () => {
   })
 
   it('reports a load that names a missing bullet or powder, or a user record', () => {
-    const provenance = { kind: 'published', sources: [{ title: 'Test' }] }
+    const provenance = { kind: 'published', sources: [{ title: 'Test', origin: 'public' }] }
     const load = {
       id: 'by-reference',
       origin: 'catalogue',
@@ -136,7 +136,7 @@ describe('readRecords', () => {
         powder: 'catalogue:test-powder',
         capacity: 'catalogue:missing-capacity',
         charge: { value: 3 },
-        provenance: { kind: 'published', sources: [{ title: 'Test' }] },
+        provenance: { kind: 'published', sources: [{ title: 'Test', origin: 'public' }] },
       })
     })
     expect(errors).toContain(
@@ -149,7 +149,7 @@ describe('readRecords', () => {
   })
 
   it('reports an unknown or missing manufacturer of a powder, a case capacity and a load table', () => {
-    const provenance = { kind: 'published', sources: [{ title: 'Test' }] }
+    const provenance = { kind: 'published', sources: [{ title: 'Test', origin: 'public' }] }
     const errors = errorsAfter((_root, write) => {
       write('powders/test-powder.json', {
         id: 'test-powder',
@@ -235,7 +235,7 @@ describe('readRecords', () => {
       ]
       writeFileSync(path, JSON.stringify(session))
       write('sources/uncited.json', { id: 'uncited', title: 'Uncited' })
-      const provenance = { kind: 'published', sources: [{ title: 'Shared' }] }
+      const provenance = { kind: 'published', sources: [{ title: 'Shared', origin: 'public' }] }
       write('manufacturers/a.json', { id: 'a', name: 'A', provenance })
       write('manufacturers/b.json', { id: 'b', name: 'B', provenance })
     })
@@ -304,7 +304,10 @@ describe('readRecords default capacity', () => {
     origin: 'catalogue',
     cartridge: 'catalogue:test-cartridge',
     waterCapacity: { value: 1 },
-    provenance: { kind: 'measured', sources: [{ title: 'Test measurement' }] },
+    provenance: {
+      kind: 'measured',
+      sources: [{ title: 'Test measurement', method: 'water-capacity' }],
+    },
   }
 
   it('asks a cartridge with a capacity record in a single root for its default', () => {
@@ -314,7 +317,7 @@ describe('readRecords default capacity', () => {
   })
 
   it('asks a cartridge whose only capacity record is computed for its default', () => {
-    const provenance = { kind: 'computed', sources: [{ title: 'Model' }] }
+    const provenance = { kind: 'computed', sources: [{ title: 'Model', origin: 'public' }] }
     expect(
       errorsAfter((_root, write) =>
         write('capacities/test-capacity.json', { ...capacity, provenance }),
@@ -323,7 +326,10 @@ describe('readRecords default capacity', () => {
   })
 
   it('asks for no default of a cartridge whose capacity record is an estimate', () => {
-    const provenance = { kind: 'derived', sources: [{ title: 'Outline estimate' }] }
+    const provenance = {
+      kind: 'derived',
+      sources: [{ title: 'Outline estimate', origin: 'public' }],
+    }
     expect(
       errorsAfter((_root, write) =>
         write('capacities/test-capacity.json', { ...capacity, provenance }),

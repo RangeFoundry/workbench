@@ -241,7 +241,7 @@ it('reads a kept cartridge base with the fields the API adds', async () => {
   // the API answers the sources resolved, where the stored file names them by reference
   const answer = {
     ...cartridge308,
-    provenance: { kind: 'published', sources: [{ title: 'C.I.P. sheet' }] },
+    provenance: { kind: 'published', sources: [{ title: 'C.I.P. sheet', origin: 'standard' }] },
     aliases: [],
     capacities: [],
     revision: 'aaa',

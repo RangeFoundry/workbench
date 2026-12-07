@@ -23,8 +23,8 @@ const scoredBy = {
   outward: /*i18n*/ { id: 'faceRecord.scoredBy.outward', message: 'Hole edge, outward' },
 }
 
-/** A face record without its sources, which the page's sources panel shows. */
-type FaceValues = Omit<Face, 'provenance'>
+/** A face record with optional provenance for deriving field confidence. */
+type FaceValues = Omit<Face, 'provenance'> & { provenance?: Face['provenance'] | undefined }
 
 /** The face's facts under the page bar. */
 export function FaceStrip({ face }: { face: FaceValues }) {

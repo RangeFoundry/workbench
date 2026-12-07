@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { eventType } from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
-const provenance = { kind: 'published', sources: [{ title: 'Test rule book' }] }
+const provenance = {
+  kind: 'published',
+  sources: [{ title: 'Test rule book', origin: 'standard' }],
+}
 const ruleBook = {
   title: 'Test rule book',
   edition: '2026',

@@ -402,12 +402,13 @@ function bulletData(name: string, c: Cells, makerId: string | undefined): DataOf
   }
 }
 
-/** The data of a powder row: a measured draft with the grain form, base and bulk density it gives. */
+/** The data of a powder row: a community-published draft with the grain form, base and bulk density it gives. */
 function powderData(c: Cells): DataOf<'powder'> {
   const bulk = quantityOf(c['bulkDensity'])
   return {
     origin: 'user',
-    provenanceKind: 'measured',
+    provenanceKind: 'published',
+    sourceOrigin: 'community',
     draft: {
       ...(typeof c['grainForm'] === 'string' && {
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the choices of the field spell only these values

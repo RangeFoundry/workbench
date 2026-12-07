@@ -141,7 +141,8 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "alliant-safety-data-sheet-15-25-smokeless-powder",

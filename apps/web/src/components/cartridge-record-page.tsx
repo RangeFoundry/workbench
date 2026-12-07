@@ -132,6 +132,7 @@ export function Cartridge({ c }: { c: CartridgeDetail }) {
               values={facts}
               notes={facts.map((v) => pressureStripNote(v, c.table, i18n))}
               caseType={c.caseType}
+              provenance={c.provenance}
             >
               {bullets > 0 && <CartridgeBullets id={c.id} count={bullets} />}
             </RecordFacts>
@@ -156,6 +157,7 @@ export function Cartridge({ c }: { c: CartridgeDetail }) {
                   variants={matrix.variants}
                   rows={matrix.rows}
                   labelledBy="record-variants"
+                  provenance={c.provenance}
                 />
               </Panel>
             )}
@@ -168,6 +170,7 @@ export function Cartridge({ c }: { c: CartridgeDetail }) {
               rows={rows}
               table={c.table}
               drawn={[...new Set(list.flatMap((f) => f.drawn.map((d) => d.side)))]}
+              provenance={c.provenance}
             />
           )
         }

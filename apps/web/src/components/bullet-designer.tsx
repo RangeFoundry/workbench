@@ -2,7 +2,7 @@ import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Anchor, Button, NativeSelect, Text, TextInput } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { type Bullet, toSi, type UserBullet } from '@rangefoundry/schema'
+import { type Bullet, lowestConfidence, toSi, type UserBullet } from '@rangefoundry/schema'
 import { face, type LengthUnit } from '@rangefoundry/svg-drawings'
 import { bulletFigureModel, bulletSymbols } from '@rangefoundry/svg-drawings/bullet'
 import { Camera } from 'lucide-react'
@@ -33,9 +33,20 @@ import {
   newDesign,
   reduce,
 } from '../lib/bullet-designer.ts'
-import { photoText } from '../lib/bullet-photo-design.ts'
+import { photoText, valueText } from '../lib/bullet-photo-design.ts'
+import type { PhotoField } from '../lib/bullet-photo-measure.ts'
+import {
+  assumedConfidence,
+  type ConfidenceClass,
+  derivedInputConfidence,
+  enteredConfidence,
+  photoFieldConfidence,
+  recordFieldConfidence,
+  type ValueConfidence,
+} from '../lib/confidence.ts'
 import { bulletGuide } from '../lib/docs-url.ts'
 import { fieldError } from '../lib/field-error.ts'
+import { close, storedToSi } from '../lib/field-spec.ts'
 import { fetchManufacturerNames, noManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { type FieldRow, rowLabel, rowValue } from '../lib/record-fields.ts'
 import { rawWording } from '../lib/record-values.ts'
@@ -44,6 +55,7 @@ import { resolveBullet } from '../lib/variants.ts'
 import { sayLingui, verbatim } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/bullet-designer.json' with { type: 'json' }
 import { description } from './bullet-drawing.tsx'
+import { ConfidenceMark } from './confidence-mark.tsx'
 import { DesignerField, revertOf } from './designer-field.tsx'
 import { DesignerToolbar } from './designer-toolbar.tsx'
 import { FieldTable } from './field-table.tsx'
@@ -351,7 +363,12 @@ function markDimension(box: HTMLElement | null, t: Element | null) {
 }
 
 /** The values of the print sheet: identity, choices and the entered fields. */
-const printRows = (design: Design, manufacturer: string | undefined, i18n: I18n): FieldRow[] => [
+const printRows = (
+  design: Design,
+  manufacturer: string | undefined,
+  confidences: ReadonlyMap<string, ValueConfidence>,
+  i18n: I18n,
+): FieldRow[] => [
   ...(
     [
       [/*i18n*/ { id: 'bulletDesigner.manufacturer', message: 'Manufacturer' }, manufacturer],
@@ -372,11 +389,94 @@ const printRows = (design: Design, manufacturer: string | undefined, i18n: I18n)
   ),
   ...designerSpecs.flatMap((s): FieldRow[] => {
     const si = design.fields[s.key]?.si
+    const confidence = confidences.get(s.key)
     return si === undefined
       ? []
-      : [{ label: verbatim(i18n._(s.label)), value: { quantity: s.quantity, si } }]
+      : [
+          {
+            label: verbatim(i18n._(s.label)),
+            value: { quantity: s.quantity, si },
+            ...(confidence && { confidence }),
+          },
+        ]
   }),
 ]
+
+function directFieldConfidence(
+  s: DesignerSpec,
+  state: FieldState,
+  si: number | undefined,
+  design: Design,
+  system: UnitSystem,
+): ValueConfidence | undefined {
+  if (state.kind === 'record') return recordFieldConfidence(design.origin?.provenance, s.key)
+  if (state.kind === 'assumed') {
+    return assumedConfidence(state.basis ? localizeDecimals(state.basis) : undefined)
+  }
+  if (state.kind !== 'entered') return
+  const pv = design.photo?.values[s.key as PhotoField]
+  const pvSi = pv && storedToSi(s.quantity as Parameters<typeof storedToSi>[0], pv.value)
+  if (pv && pvSi !== undefined && si !== undefined && close(si, pvSi)) {
+    return photoFieldConfidence(
+      s.key,
+      design.photo?.scaleBasis,
+      valueText(s, system, { value: pv.value, uncertainty: pv.standardUncertainty }),
+    )
+  }
+  return enteredConfidence()
+}
+
+function lowestRowConfidence(rows: readonly FieldRow[]): ValueConfidence | undefined {
+  return rows.reduce<ValueConfidence | undefined>((acc, r) => {
+    if (!r.confidence) return acc
+    if (!acc) return r.confidence
+    return lowestConfidence([acc.confidence, r.confidence.confidence]) === r.confidence.confidence
+      ? r.confidence
+      : acc
+  }, undefined)
+}
+
+function ComputedDesignLine({
+  rows,
+  system,
+  i18n,
+}: {
+  rows: readonly FieldRow[]
+  system: UnitSystem
+  i18n: I18n
+}) {
+  const computed =
+    rows.length > 0
+      ? i18n._({
+          id: 'bulletDesigner.computedDesign',
+          message: 'Computed from the design: {values}.',
+          values: {
+            values: rows
+              .map((r) => `${rowLabel(r, system, i18n)} ${rowValue(r, system, i18n)}`)
+              .join(', '),
+          },
+        })
+      : ''
+  const confidence = lowestRowConfidence(rows)
+  return (
+    <Text
+      component="p"
+      inherit
+      fz="sm"
+      m="0.25rem 0 0"
+      className="derived-line"
+      title={computed || undefined}
+    >
+      {computed}
+      {confidence && (
+        <>
+          {' '}
+          <ConfidenceMark info={confidence} compact />
+        </>
+      )}
+    </Text>
+  )
+}
 
 /** The last valid drawing stays while the input is refused. */
 export function BulletDesigner() {
@@ -446,6 +546,24 @@ export function BulletDesigner() {
       i18n,
     ) ?? (e.refusal?.field === key ? e.refusal.reason : undefined)
 
+  // derive per-field confidence: photo caliper scale basis is high, photo-measured/entered/assumed are low, derived follows its lowest input
+  const fieldConfidences = useMemo(() => {
+    const direct = new Map<string, ValueConfidence>()
+    for (const s of designerSpecs) {
+      const state = e.states[s.key]
+      if (!state || state.kind === 'empty') continue
+      const c = directFieldConfidence(s, state, design.fields[s.key]?.si, design, system)
+      if (c) direct.set(s.key, c)
+    }
+    const inputs: ConfidenceClass[] = [...direct.values()].map((c) => c.confidence)
+    const derived = derivedInputConfidence(inputs)
+    const out = new Map<string, ValueConfidence>(direct)
+    for (const s of designerSpecs) {
+      if (e.states[s.key]?.kind === 'derived' && derived) out.set(s.key, derived)
+    }
+    return out
+  }, [design, e.states, system])
+
   const groupFields = (g: Group) => (
     <div className="prop-grid designer-grid">
       {(Object.keys(choiceLabels) as ChoiceKey[])
@@ -479,6 +597,7 @@ export function BulletDesigner() {
               // a soft flag: the value stays and the drawing follows it
               implausible={implausible(s, value.si)}
               symbol={bulletSymbols.find((b) => b.path === s.key)?.symbol}
+              confidence={fieldConfidences.get(s.key)}
               revert={revertTo}
               dispatch={dispatch}
             />
@@ -606,21 +725,13 @@ export function BulletDesigner() {
     </form>
   )
 
-  const computed =
-    e.computed.length > 0
-      ? i18n._({
-          id: 'bulletDesigner.computedDesign',
-          message: 'Computed from the design: {values}.',
-          values: {
-            values: e.computed
-              .map((r) => `${rowLabel(r, system, i18n)} ${rowValue(r, system, i18n)}`)
-              .join(', '),
-          },
-        })
-      : ''
-
   // print: the drawing and the values, not the form
-  const values = printRows(design, manufacturers.nameOf(design.manufacturer), i18n)
+  const values = printRows(
+    design,
+    manufacturers.nameOf(design.manufacturer),
+    fieldConfidences,
+    i18n,
+  )
 
   const results = (
     <>
@@ -693,16 +804,7 @@ export function BulletDesigner() {
         </figure>
       )}
       {/* two reserved lines, so the drawing keeps its height; all of it in the title */}
-      <Text
-        component="p"
-        inherit
-        fz="sm"
-        m="0.25rem 0 0"
-        className="derived-line"
-        title={computed || undefined}
-      >
-        {computed}
-      </Text>
+      <ComputedDesignLine rows={e.computed} system={system} i18n={i18n} />
       <div className="print-only">
         <FieldTable
           caption={/*i18n*/ { id: 'designer.values', message: 'Values of the design' }}

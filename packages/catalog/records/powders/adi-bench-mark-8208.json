@@ -74,7 +74,8 @@
         "url": "https://www.adiworldclass.com.au/2012/06/13/bench-mark-8208-launches-at-shot-show/",
         "retrieved": "2026-10-13",
         "fields": ["grainForm"],
-        "terms": "https://www.thalesgroup.com/en/node/2736979/"
+        "terms": "https://www.thalesgroup.com/en/node/2736979/",
+        "origin": "manufacturer"
       },
       {
         "source": "adi-world-class-powders-faq-is-hodgdon",

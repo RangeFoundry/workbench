@@ -178,7 +178,8 @@
         "retrieved": "2026-10-13",
         "fields": ["grainForm", "propellantBase", "scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "adi-world-class-powders-faq-is-hodgdon",

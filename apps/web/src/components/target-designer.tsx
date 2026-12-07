@@ -6,9 +6,11 @@ import { Plus, Target, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
+import { measuredConfidence, recordFieldConfidence } from '../lib/confidence.ts'
 import { catalogueSummaries, type FaceSummary } from '../lib/face-records.ts'
 import { colourWord } from '../lib/face-words.ts'
 import { fieldError } from '../lib/field-error.ts'
+import { close } from '../lib/field-spec.ts'
 import { historyOf } from '../lib/history.ts'
 import { newId } from '../lib/new-id.ts'
 import { faceKeys, listMatches } from '../lib/record-choosers.ts'
@@ -142,13 +144,22 @@ export function TargetDesigner() {
 
   // held as the message, so a language change rewrites the line shown
   const [startLine, setStartLine] = useState<MessageDescriptor>()
-  const catalogue = useCatalogueStart<Design>(
+  const [sourceOrigin, setSourceOrigin] = useState<{
+    provenance: TargetFace['provenance']
+    values: Record<string, number | undefined>
+  }>()
+  const catalogue = useCatalogueStart<{
+    design: Design
+    provenance: TargetFace['provenance']
+  }>(
     {
       load: async (id) => {
         const face = await fetchRecord<TargetFace>('target-faces', id)
         if (!face) throw new Error('No such target face')
         const held = faceDesign(face)
-        return held ? fromFile(held, face.name, system) : { loadNote: notHeldText }
+        return held
+          ? { design: fromFile(held, face.name, system), provenance: face.provenance }
+          : { loadNote: notHeldText }
       },
       loadingText,
       failText: /*i18n*/ {
@@ -157,12 +168,16 @@ export function TargetDesigner() {
       },
     },
     setStartLine,
-    (next) => {
+    ({ design: next, provenance }) => {
       const show = () => {
         setLinkFailure(undefined)
         flush()
         setRecordId(newId())
         stored.current = { key: namedKey(fileData(next), next.name), written: false }
+        setSourceOrigin({
+          provenance,
+          values: Object.fromEntries(Object.entries(next.fields).map(([k, v]) => [k, v.si])),
+        })
         dispatch({ type: 'start', design: next })
       }
       // the File menu asks first where an edit not kept would go
@@ -175,6 +190,7 @@ export function TargetDesigner() {
       catalogue.cancel()
       setStartLine(undefined)
       setLinkFailure(undefined)
+      setSourceOrigin(undefined)
       flush()
       setRecordId(newId())
       stored.current = { key: blankKey, written: false }
@@ -187,6 +203,16 @@ export function TargetDesigner() {
     message: 'Start from a record',
   })
 
+  const sourcePathOf = (fieldKey: string) => {
+    if (fieldKey === 'black.diameter') return 'blackDiameter'
+    if (fieldKey === 'black.height') return 'blackHeight'
+    if (fieldKey === 'inner.diameter') return 'innerTen.diameter'
+    if (fieldKey === 'inner.height') return 'innerTen.height'
+    if (fieldKey.startsWith('ring.')) return 'rings'
+    if (fieldKey.startsWith('event.')) return 'events'
+    return fieldKey
+  }
+
   /** `none` in the ring and event tables, whose column headers name the unit. */
   const field = (
     fieldKey: string,
@@ -196,6 +222,13 @@ export function TargetDesigner() {
   ) => {
     const spec = { ...specOf(fieldKey), label }
     const value = fieldAt(design, fieldKey)
+    const originSi = sourceOrigin?.values[fieldKey]
+    const confidence =
+      value.si === undefined
+        ? undefined
+        : sourceOrigin && originSi !== undefined && close(value.si, originSi)
+          ? recordFieldConfidence(sourceOrigin.provenance, sourcePathOf(fieldKey))
+          : measuredConfidence('ruler')
     return (
       <DesignerField
         key={fieldKey}
@@ -206,6 +239,7 @@ export function TargetDesigner() {
         changed={false}
         error={fieldError(spec, value, system, i18n) ?? (edited ? keyed.get(fieldKey) : undefined)}
         unit={unit}
+        confidence={confidence}
         dispatch={dispatch}
       />
     )
@@ -604,6 +638,7 @@ export function TargetDesigner() {
                 catalogue.cancel()
                 setStartLine(undefined)
                 setLinkFailure(undefined)
+                setSourceOrigin(undefined)
                 if (record.id === recordId) drop()
                 else flush()
                 setRecordId(record.id)

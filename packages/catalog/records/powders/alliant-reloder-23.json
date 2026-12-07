@@ -84,7 +84,8 @@
         "retrieved": "2026-11-19",
         "fields": ["name", "scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",
@@ -113,7 +114,8 @@
         "retrieved": "2026-11-19",
         "fields": ["aliases"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "derived"
+        "kind": "derived",
+        "origin": "manufacturer"
       },
       {
         "source": "alliant-reloader-s-guide-2023-metallic-tables",

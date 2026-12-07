@@ -8,7 +8,10 @@ import {
 } from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
-const provenance = { kind: 'published', sources: [{ title: 'Example manual' }] }
+const provenance = {
+  kind: 'published',
+  sources: [{ title: 'Example manual', origin: 'manufacturer' }],
+}
 const catalogue = {
   id: 'example-308-win',
   origin: 'catalogue',
@@ -152,7 +155,13 @@ describe('loadWaterCapacity', () => {
 describe('defaultCapacity', () => {
   const capacities = [
     { id: 'c-published' },
-    { id: 'a-estimate', provenance: { kind: 'derived' as const, sources: [{ title: 'Outline' }] } },
+    {
+      id: 'a-estimate',
+      provenance: {
+        kind: 'derived' as const,
+        sources: [{ title: 'Outline', origin: 'standard' as const }],
+      },
+    },
     { id: 'b-published' },
   ]
 

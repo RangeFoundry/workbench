@@ -202,7 +202,11 @@ function standIn(bulletId: string, mass: number, diameter: number, length: numbe
     provenance: {
       kind: 'derived',
       sources: [
-        { title: 'Stand-in of the command line: cartridge G1, printed mass, modeled length' },
+        {
+          title: 'Stand-in of the command line: cartridge G1, printed mass, modeled length',
+          origin: 'community',
+          lowerConfidence: { to: 'low', reason: 'Stand-in bullet with modeled length' },
+        },
       ],
     },
   }

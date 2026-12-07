@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react'
 
 import { Anchor, NativeSelect } from '@mantine/core'
 import { cartridgeDiameters } from '@rangefoundry/ballistics'
-import { type Bullet, defaultCapacity, fromSi, toSi } from '@rangefoundry/schema'
+import { type Bullet, defaultCapacity, fromSi, type Provenance, toSi } from '@rangefoundry/schema'
 import { fullSection, svgPath, toPartFrame } from '@rangefoundry/svg-drawings'
 import { bulletDimensions } from '@rangefoundry/svg-drawings/bullet'
 import { drawnTables } from '@rangefoundry/svg-drawings/cartridge'
@@ -169,8 +169,12 @@ export type Seated = {
   unseated?: BelowMouth
   /** The cartridge record is read and gives no case capacity: no capacity record, no brass record with one, none measured. */
   noCapacity?: true
-  /** Where `caseVolume` comes from, with the titles of a capacity record's sources. */
-  water?: { from: UsedWater['source']; sources?: string[] }
+  /** Where `caseVolume` comes from, with the titles and provenance of a capacity record's sources. */
+  water?: {
+    from: UsedWater['source']
+    sources?: string[]
+    provenance?: Provenance | undefined
+  }
   /** The user typed the barrel length: neither the default nor the firearm's. */
   barrelTyped?: true
 }
@@ -892,7 +896,11 @@ function seatedValues(seating: Seating | undefined) {
 
 const waterFrom = (water: UsedWater): NonNullable<Seated['water']> => {
   const sources = water.record?.provenance?.sources.flatMap((s) => s.title ?? s.publisher ?? [])
-  return { from: water.source, ...(sources?.length && { sources }) }
+  return {
+    from: water.source,
+    ...(sources?.length && { sources }),
+    ...(water.record?.provenance && { provenance: water.record.provenance }),
+  }
 }
 
 /** What the page's fields follow, from the seating; none seated reports `{}`. */

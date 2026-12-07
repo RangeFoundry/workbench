@@ -13,7 +13,10 @@ const record = {
   compound: 'lead-free',
   intendedUse: 'General rifle loads.',
   performance: [{ property: 'Drop height', value: '25 mm' }],
-  provenance: { kind: 'published', sources: [{ title: 'Example data sheet' }] },
+  provenance: {
+    kind: 'published',
+    sources: [{ title: 'Example data sheet', origin: 'manufacturer' }],
+  },
 }
 
 describe('Primer', () => {

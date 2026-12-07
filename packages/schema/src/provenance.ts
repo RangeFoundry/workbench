@@ -1,28 +1,18 @@
 import { z } from 'zod'
+import {
+  confidenceLowering,
+  measurementMethod,
+  provenanceKind,
+  type SourceOrigin,
+  sourceOrigin,
+  validateProvenanceConfidence,
+} from './confidence.ts'
 import type { Exact } from './exact.ts'
 import { sha256 } from './fields.ts'
 import { recordId } from './ids.ts'
 
-const provenanceKindParser = z.enum(['published', 'measured', 'derived', 'fitted', 'computed'])
-
-/**
- * How a value came about: read from a publication, measured, derived from other values, fitted to
- * data or computed by a model. A source may state its own kind.
- */
-export const provenanceKind: z.ZodEnum<
-  z.core.util.ToEnum<'published' | 'measured' | 'derived' | 'fitted' | 'computed'>
-> = provenanceKindParser satisfies Exact<typeof provenanceKind, typeof provenanceKindParser>
-
-const sourceOriginParser = z.enum(['manufacturer', 'public', 'community'])
-
-/**
- * Who stands behind a source: the `manufacturer` (data it supplied or published; terms it states
- * go in `terms`), `public` data under an open license or in the public domain (it can come from a
- * manufacturer too), or `community` contributions.
- * Inferred type: {@link SourceOrigin}.
- */
-export const sourceOrigin: z.ZodEnum<z.core.util.ToEnum<'manufacturer' | 'public' | 'community'>> =
-  sourceOriginParser satisfies Exact<typeof sourceOrigin, typeof sourceOriginParser>
+export type { SourceOrigin }
+export { provenanceKind, sourceOrigin }
 
 /** Whether a source's `terms` is a link: it starts with http:// or https://. Any other text is a note. */
 export const isWebLink = (text: string): boolean => /^https?:\/\//.test(text)
@@ -93,7 +83,22 @@ const sourceParser = z.object({
     )
     .optional(),
   origin: sourceOrigin
-    .describe('Who stands behind the source: manufacturer, public or community.')
+    .describe(
+      'Who stands behind the source: manufacturer, standard, third-party, public or community.',
+    )
+    .optional(),
+  method: measurementMethod
+    .describe(
+      'Measurement method for a measured or fitted source (such as caliper or chronograph).',
+    )
+    .optional(),
+  derivedFrom: z
+    .array(z.string().min(1))
+    .min(1)
+    .describe('Dot paths of record fields a derived or computed source reads.')
+    .optional(),
+  lowerConfidence: confidenceLowering
+    .describe('Explicitly lowers the derived confidence class with a stated reason; never raises.')
     .optional(),
   run: z
     .object({
@@ -153,6 +158,12 @@ export const source: z.ZodObject<{
   terms: z.ZodOptional<z.ZodString>
   /** Who stands behind the source; `title` names the actual source (for example the site and the table). */
   origin: z.ZodOptional<typeof sourceOrigin>
+  /** Measurement method for a measured or fitted source (caliper, water-capacity, chronograph, photo, etc.). */
+  method: z.ZodOptional<typeof measurementMethod>
+  /** Dot paths of record fields a derived or computed source reads. */
+  derivedFrom: z.ZodOptional<z.ZodArray<z.ZodString>>
+  /** Explicitly lowers this source's derived confidence class with a stated reason; never raises. */
+  lowerConfidence: z.ZodOptional<typeof confidenceLowering>
   /** The fit run behind a `fitted` source: model version id the report names, report of its evaluation (absent in the public catalog). */
   run: z.ZodOptional<
     z.ZodObject<{ version: z.ZodString; report: z.ZodOptional<z.ZodString> }, z.core.$strict>
@@ -195,6 +206,9 @@ const sourceReferenceParser = sourceParser
     sha256: true,
     fields: true,
     kind: true,
+    method: true,
+    derivedFrom: true,
+    lowerConfidence: true,
     run: true,
     note: true,
   })
@@ -203,27 +217,44 @@ const sourceReferenceParser = sourceParser
 
 /**
  * A record's citation of a {@link sourceRecord}: its id and the parts of this record (page, fields,
- * kind, note, and the URL, SHA-256 and retrieval date of a file of its own). Resolved on reading,
- * each part set here replaces the one of the source record, a note goes before the source
- * record's note.
+ * kind, method, derivedFrom, lowerConfidence, note, and the URL, SHA-256 and retrieval date of a
+ * file of its own). Resolved on reading, each part set here replaces the one of the source record,
+ * a note goes before the source record's note, and `lowerConfidence` keeps the lower class.
  * Inferred type: {@link SourceReference}.
  */
 export const sourceReference: z.ZodObject<
   Pick<
     (typeof source)['shape'],
-    'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'note'
+    | 'page'
+    | 'url'
+    | 'retrieved'
+    | 'sha256'
+    | 'fields'
+    | 'kind'
+    | 'method'
+    | 'derivedFrom'
+    | 'lowerConfidence'
+    | 'run'
+    | 'note'
   > & { source: typeof recordId },
   z.core.$strict
 > = sourceReferenceParser satisfies Exact<typeof sourceReference, typeof sourceReferenceParser>
 
-const provenanceParser = z.object({
-  kind: provenanceKind.describe('How the values came about.'),
-  sources: z.array(source).min(1).describe('The sources of the values, at least one.'),
-  note: z.string().min(1).describe('Note on the provenance.').optional(),
-})
+const provenanceParser = z
+  .object({
+    kind: provenanceKind.describe('How the values came about.'),
+    sources: z.array(source).min(1).describe('The sources of the values, at least one.'),
+    note: z.string().min(1).describe('Note on the provenance.').optional(),
+  })
+  .superRefine((p, ctx) => {
+    for (const issue of validateProvenanceConfidence(p)) {
+      ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
+    }
+  })
 
 /**
- * Where the values of a record come from: a kind and at least one source.
+ * Where the values of a record come from: a kind and at least one source. Refuses any source
+ * whose confidence class cannot be derived or whose `lowerConfidence` attempts to raise its class.
  * Inferred type: {@link Provenance}.
  */
 export const provenance: z.ZodObject<{
@@ -238,7 +269,5 @@ export interface Source extends z.infer<typeof source> {}
 export interface SourceRecord extends z.infer<typeof sourceRecord> {}
 /** A record's citation of a source record by id, with the parts of this record. */
 export interface SourceReference extends z.infer<typeof sourceReference> {}
-/** Who stands behind a source: `manufacturer`, `public` or `community`. */
-export type SourceOrigin = z.infer<typeof sourceOrigin>
 /** The provenance block of a record: kind and at least one source. */
 export interface Provenance extends z.infer<typeof provenance> {}

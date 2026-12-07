@@ -78,6 +78,7 @@ describe('checkSet', () => {
       const powder = json(root, 'powders/tst-hodgdon-test-powder.json')
       const other = {
         title: 'Other table',
+        origin: 'public',
         url: 'https://example.org/other',
         fields: ['sourceModel'],
       }

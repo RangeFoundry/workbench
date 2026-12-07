@@ -204,7 +204,10 @@ describe('published load files', () => {
         name: 'Stated primer',
         size: 'large-rifle',
         magnum: false,
-        provenance: { kind: 'published', sources: [{ title: 'Test', fields: ['size', 'magnum'] }] },
+        provenance: {
+          kind: 'published',
+          sources: [{ title: 'Test', origin: 'manufacturer', fields: ['size', 'magnum'] }],
+        },
       })
       write(
         'loads/test-cartridge/test-manufacturer.json',
@@ -291,7 +294,10 @@ describe('published load files', () => {
         name: 'Magnum primer',
         size: 'large-rifle',
         magnum: true,
-        provenance: { kind: 'published', sources: [{ title: 'Test', fields: ['size', 'magnum'] }] },
+        provenance: {
+          kind: 'published',
+          sources: [{ title: 'Test', origin: 'manufacturer', fields: ['size', 'magnum'] }],
+        },
       })
       write(
         'loads/test-cartridge/test-manufacturer.json',
@@ -312,7 +318,10 @@ describe('published load files', () => {
         manufacturer: 'test-manufacturer',
         name: 'Magnum primer',
         size: 'large-rifle',
-        provenance: { kind: 'published', sources: [{ title: 'Test', fields: ['size'] }] },
+        provenance: {
+          kind: 'published',
+          sources: [{ title: 'Test', origin: 'manufacturer', fields: ['size'] }],
+        },
       })
       write(
         'loads/test-cartridge/test-manufacturer.json',

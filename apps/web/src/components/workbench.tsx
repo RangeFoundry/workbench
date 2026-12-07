@@ -24,6 +24,7 @@ import { msg, type Translator } from '../i18n/translate.ts'
 import type { InteriorResponse } from '../lib/api-types.ts'
 import { summaryFitSource } from '../lib/bullet-fit.ts'
 import { classifyPowder, typedBurn } from '../lib/burn-rate.ts'
+import { lowConfidenceWarningDetail, lowConfidenceWarningLine } from '../lib/confidence.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { localDay } from '../lib/dates.ts'
 import { siValues, specText } from '../lib/field-spec.ts'
@@ -80,6 +81,7 @@ import {
 } from './workbench-inputs.tsx'
 import {
   type Outcome,
+  pressureConfidenceOf,
   resultNotes,
   type ShownStep,
   selectedLabel,
@@ -402,7 +404,19 @@ function Report(props: ReportProps) {
   const { ok, chartSlot, steps, loadTitle, stale, fromDesign, approximate, untyped, printGroups } =
     props
   const { stepValue, warnings, system, sections, t } = props
+  const { i18n } = useLingui()
   const shownStep = steps.find((s) => s.n - 1 === ok.selected) ?? steps[0]
+  const lowSim = pressureConfidenceOf(ok, i18n)
+  const reportWarnings = [
+    ...(warnings ?? []),
+    ...(lowSim?.confidence === 'low'
+      ? [
+          {
+            text: `${lowConfidenceWarningLine(lowSim, i18n)} ${lowConfidenceWarningDetail(lowSim, i18n)}`,
+          },
+        ]
+      : []),
+  ]
   return (
     <PrintReport chartSlot={chartSlot} after={<ReportAfter {...props} />}>
       <h1>{loadTitle}</h1>
@@ -455,9 +469,9 @@ function Report(props: ReportProps) {
           : t('Result')}
       </h2>
       <Readouts ok={ok} system={system} stale={false} printed />
-      {warnings && warnings.length > 0 && (
+      {reportWarnings.length > 0 && (
         <ul>
-          {warnings.map((w) => (
+          {reportWarnings.map((w) => (
             <li key={w.text}>{w.text}</li>
           ))}
         </ul>

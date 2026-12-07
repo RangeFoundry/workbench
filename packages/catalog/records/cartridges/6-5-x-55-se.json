@@ -399,7 +399,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize"],
-        "note": "Infobox, Primer type: Large rifle."
+        "note": "Infobox, Primer type: Large rifle.",
+        "origin": "public"
       }
     ]
   }

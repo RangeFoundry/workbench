@@ -59,8 +59,14 @@ describe('derive', () => {
 
 describe('build', () => {
   it('writes records without kind, origin and revision', () => {
-    expect(JSON.stringify(built.records)).not.toMatch(/"(?:origin|revision)"/)
-    expect(Object.keys(defined(built.records.cartridge['alpha-rifle']))).not.toContain('kind')
+    for (const [kind, group] of Object.entries(built.records)) {
+      if (typeof group !== 'object' || group === null) continue
+      for (const rec of Object.values(group as Record<string, Record<string, unknown>>)) {
+        expect(Object.keys(rec), kind).not.toContain('kind')
+        expect(Object.keys(rec), kind).not.toContain('origin')
+        expect(Object.keys(rec), kind).not.toContain('revision')
+      }
+    }
   })
 
   it('names a component without its manufacturer', () => {

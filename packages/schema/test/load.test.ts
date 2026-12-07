@@ -39,7 +39,7 @@ const catalogueLoad = {
   bullet: 'catalogue:example-a-1',
   powder: 'catalogue:example-a-fast',
   charge: { value: 2.8 },
-  provenance: { kind: 'published', sources: [{ title: 'Example manual' }] },
+  provenance: { kind: 'published', sources: [{ title: 'Example manual', origin: 'manufacturer' }] },
 } as const
 const wrap = (data: object, kind = 'load') => ({
   kind,
@@ -132,6 +132,11 @@ describe('Load overrides and catalogue fields', () => {
   })
 })
 
+const measuredProvenance = {
+  kind: 'measured',
+  sources: [{ title: 'Own measurement', method: 'chronograph' }],
+}
+
 describe('Load references to records', () => {
   it('names records only: a user record is no catalogue record, a description is measured data', () => {
     expectIssueAt(load, { ...catalogueLoad, bullet: `user:${uuid}` }, 'bullet')
@@ -142,11 +147,7 @@ describe('Load references to records', () => {
     }
     expectIssueAt(load, { ...catalogueLoad, ...description }, 'bullet')
     expectIssueAt(load, { ...userLoad, ...description }, 'powder')
-    const measured = {
-      ...catalogueLoad,
-      ...description,
-      provenance: { kind: 'measured', sources: [{ title: 'Own measurement' }] },
-    }
+    const measured = { ...catalogueLoad, ...description, provenance: measuredProvenance }
     expect(issuePaths(load, measured)).toEqual([])
   })
 
@@ -156,7 +157,7 @@ describe('Load references to records', () => {
       { ...catalogueLoad, case: { manufacturer: `user:${uuid}` } },
       'case.manufacturer',
     )
-    const measured = { provenance: { kind: 'measured', sources: [{ title: 'Own measurement' }] } }
+    const measured = { provenance: measuredProvenance }
     const legacy = { manufacturer: 'catalogue:maker', manufacturerName: 'Maker' }
     expectIssueAt(
       load,

@@ -12,5 +12,5 @@
     "core": { "material": "lead-alloy" }
   },
   "note": "Synthetic test fixture, not a product: the drawing fills in the outline from the diameter, length, mass and construction.",
-  "provenance": { "kind": "derived", "sources": [{ "title": "Test fixture" }] }
+  "provenance": { "kind": "derived", "sources": [{ "title": "Test fixture", "origin": "public" }] }
 }

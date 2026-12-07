@@ -170,7 +170,8 @@
         "retrieved": "2026-11-15",
         "fields": ["propellantBase"],
         "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
-        "kind": "derived"
+        "kind": "derived",
+        "origin": "manufacturer"
       },
       {
         "source": "vihtavuori-safety-data-sheet-n-powder-high",

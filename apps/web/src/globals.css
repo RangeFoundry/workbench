@@ -12759,3 +12759,122 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 .use-into {
   max-inline-size: 24rem;
 }
+
+/* derived confidence class next to displayed values, using verified contrast tokens in light and dark */
+.confidence-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: var(--space-2xs);
+  vertical-align: middle;
+}
+
+.confidence-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.confidence-mark-compact {
+  padding: 0.04rem 0.34rem;
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+
+.confidence-mark-high {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.confidence-mark-medium {
+  background: var(--info-fill);
+  color: var(--info-text);
+  border: 1px solid var(--line);
+}
+
+.confidence-mark-low {
+  background: var(--warn-fill);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+  font-weight: 600;
+}
+
+.confidence-mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.confidence-mark-printed {
+  cursor: default;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.confidence-mark-printed.confidence-mark-low {
+  color: var(--warn-text);
+}
+
+.workbench .readouts > .readout-wide dt {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.workbench .readouts > .readout-wide dt .confidence-wrap {
+  margin-inline-start: 0;
+}
+
+main .cartridge-values td.dim-slot-cell {
+  white-space: nowrap;
+}
+
+.designer-label-confidence {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.field-with-confidence {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.field-with-confidence > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.field-with-confidence > .confidence-wrap {
+  margin-inline-start: 0;
+  flex: 0 0 auto;
+}
+
+@media print {
+  .confidence-mark {
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .field-table td .confidence-tip {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

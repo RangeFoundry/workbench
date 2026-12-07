@@ -43,7 +43,8 @@
         "url": "https://www.hornady.com/bullets/rifle/30-cal-308-168-gr-bthp-match",
         "retrieved": "2026-10-08",
         "fields": ["diameter", "mass", "ogive.form", "base.type", "tip.type", "construction.raw"],
-        "terms": "https://www.hornady.com/terms-of-use"
+        "terms": "https://www.hornady.com/terms-of-use",
+        "origin": "manufacturer"
       },
       {
         "source": "hornady-2026-product-catalog",

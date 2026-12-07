@@ -9,7 +9,7 @@ const full = {
   name: 'Test bullet',
   diameter: { value: 7.823 },
   mass: { value: 10.886 },
-  provenance: { kind: 'published', sources: [{ title: 'Data sheet' }] },
+  provenance: { kind: 'published', sources: [{ title: 'Data sheet', origin: 'manufacturer' }] },
 } as const
 
 const { productNumber: _p, diameter: _d, ...named } = full

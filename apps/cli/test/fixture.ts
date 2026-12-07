@@ -33,7 +33,7 @@ export function rootWithEstimate(cartridge: string, value: number) {
       waterCapacity: { value },
       provenance: {
         kind: 'derived',
-        sources: [{ title: 'Outline estimate', fields: ['waterCapacity'] }],
+        sources: [{ title: 'Outline estimate', origin: 'public', fields: ['waterCapacity'] }],
       },
     }),
   )

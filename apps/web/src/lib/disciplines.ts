@@ -13,6 +13,7 @@ import {
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { plainNumber } from '../i18n/number.ts'
 import englishMessages from '../locales/en/lib/disciplines.json' with { type: 'json' }
+import { recordFieldConfidence, type ValueConfidence } from './confidence.ts'
 import type { DirectoryState } from './directory.ts'
 import type { DisciplineSummary, FederationSummary, MappingSummary } from './face-disciplines.ts'
 import type { Facet } from './facets.ts'
@@ -181,12 +182,19 @@ const stripLabels = {
   category: /*i18n*/ { id: 'disciplines.strip.category', message: 'Category' },
 }
 
+const withConfidence = (rows: FieldRow[], confidence: ValueConfidence | undefined): FieldRow[] =>
+  confidence ? rows.map((row) => ({ ...row, confidence })) : rows
+
 /** The discipline's facts under the page bar: federation, distance, category. */
 export function disciplineStrip(
-  d: Pick<DisciplineRecord, 'federation' | 'distance' | 'category'>,
+  d: Pick<DisciplineRecord, 'federation' | 'distance' | 'category'> & {
+    provenance?: Provenance | undefined
+  },
   i18n: I18n,
   federation = d.federation,
 ): StripItem[] {
+  const distanceConfidence = recordFieldConfidence(d.provenance, 'distance')
+  const categoryConfidence = recordFieldConfidence(d.provenance, 'category')
   return [
     {
       icon: 'federation',
@@ -202,6 +210,7 @@ export function disciplineStrip(
           distance: toSi('length', d.distance.value),
           unit: d.distance.unit,
         }),
+        ...(distanceConfidence && { confidence: distanceConfidence }),
       },
     },
     ...(d.category
@@ -209,7 +218,11 @@ export function disciplineStrip(
           {
             icon: 'form' as const,
             label: i18n._(stripLabels.category),
-            row: { label: stripLabels.category, text: kebabValue(i18n, d.category) },
+            row: {
+              label: stripLabels.category,
+              text: kebabValue(i18n, d.category),
+              ...(categoryConfidence && { confidence: categoryConfidence }),
+            },
           },
         ]
       : []),
@@ -442,43 +455,64 @@ export function ruleRows(r: DisciplineRules | undefined): FieldRow[] {
 
 /** The discipline's values beyond the strip: number, section, page and the caliber classes. */
 export function disciplineGroups(
-  d: Pick<DisciplineRecord, 'number' | 'section' | 'page' | 'caliberClasses' | 'rules'>,
+  d: Pick<DisciplineRecord, 'number' | 'section' | 'page' | 'caliberClasses' | 'rules'> & {
+    provenance?: Provenance | undefined
+  },
   classes: readonly CaliberClassRef[],
   i18n: I18n,
 ): FieldGroup[] {
-  const rules = ruleRows(d.rules)
+  const of = (path: string) => recordFieldConfidence(d.provenance, path)
+  const rules = withConfidence(ruleRows(d.rules), of('rules'))
+  const classesConfidence = of('caliberClasses')
   return [
     {
       rows: [
         ...(d.number
-          ? [
-              {
-                label: /*i18n*/ { id: 'disciplines.row.number', message: 'Number' },
-                text: d.number,
-              },
-            ]
+          ? withConfidence(
+              [
+                {
+                  label: /*i18n*/ { id: 'disciplines.row.number', message: 'Number' },
+                  text: d.number,
+                },
+              ],
+              of('number'),
+            )
           : []),
-        { label: /*i18n*/ { id: 'disciplines.row.section', message: 'Section' }, text: d.section },
-        { label: /*i18n*/ { id: 'disciplines.row.page', message: 'Page' }, text: d.page },
+        ...withConfidence(
+          [
+            {
+              label: /*i18n*/ { id: 'disciplines.row.section', message: 'Section' },
+              text: d.section,
+            },
+          ],
+          of('section'),
+        ),
+        ...withConfidence(
+          [{ label: /*i18n*/ { id: 'disciplines.row.page', message: 'Page' }, text: d.page }],
+          of('page'),
+        ),
         ...(d.caliberClasses
-          ? [
-              {
-                label: /*i18n*/ {
-                  id: 'disciplines.row.caliberClasses',
-                  message: 'Caliber classes',
+          ? withConfidence(
+              [
+                {
+                  label: /*i18n*/ {
+                    id: 'disciplines.row.caliberClasses',
+                    message: 'Caliber classes',
+                  },
+                  text: caliberClassRefs(d, classes)
+                    .map((c) => c.name)
+                    .join(', '),
                 },
-                text: caliberClassRefs(d, classes)
-                  .map((c) => c.name)
-                  .join(', '),
-              },
-              {
-                label: /*i18n*/ {
-                  id: 'disciplines.row.caliberClassBasis',
-                  message: 'Caliber classes from',
+                {
+                  label: /*i18n*/ {
+                    id: 'disciplines.row.caliberClassBasis',
+                    message: 'Caliber classes from',
+                  },
+                  text: i18n._(classBasis[d.caliberClasses.basis]),
                 },
-                text: i18n._(classBasis[d.caliberClasses.basis]),
-              },
-            ]
+              ],
+              classesConfidence,
+            )
           : []),
       ],
     },

@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import type { ValueConfidence } from '../lib/confidence.ts'
 import { presetUnits } from '../lib/units.ts'
+import { ConfidenceMark } from './confidence-mark.tsx'
 // oxlint-disable-next-line import/no-cycle -- field-table imports Sized back; moving one of them breaks the cycle
 import { Noted } from './field-table.tsx'
 
@@ -27,6 +29,7 @@ export function Fact({
   notes = [],
   lead,
   unit,
+  confidence,
   children,
 }: {
   label: string
@@ -35,6 +38,8 @@ export function Fact({
   lead?: boolean
   /** The unit after the label, as a table head has it (and printed after the value). */
   unit?: { now: string; also: string[] } | undefined
+  /** Derived confidence class of the displayed fact. */
+  confidence?: ValueConfidence | undefined
   children: ReactNode
 }) {
   return (
@@ -50,7 +55,10 @@ export function Fact({
           </>
         )}
       </dt>
-      <dd data-unit={unit?.now || undefined}>{children}</dd>
+      <dd data-unit={unit?.now || undefined}>
+        {children}
+        {confidence && <ConfidenceMark info={confidence} compact />}
+      </dd>
     </div>
   )
 }

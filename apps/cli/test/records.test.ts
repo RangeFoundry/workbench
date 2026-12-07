@@ -68,7 +68,10 @@ describe('loadRecords', () => {
       cartridge,
       material: 'brass',
       waterCapacity: { value: 1.9 },
-      provenance: { kind: 'published', sources: [{ title: 'Test case maker' }] },
+      provenance: {
+        kind: 'published',
+        sources: [{ title: 'Test case maker', origin: 'manufacturer' }],
+      },
     })
     const r = loadRecords([...recordRoots, root])
     expect(r.capacities.get('223-rem')?.id).toBe('223-rem-wikipedia')

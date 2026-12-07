@@ -197,7 +197,8 @@
         "retrieved": "2026-10-13",
         "fields": ["grainForm"],
         "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "rangefoundry-constant-volume-equilibrium-solver",
@@ -244,7 +245,8 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Vihtavuori product page, N310",
@@ -253,7 +255,8 @@
         "retrieved": "2026-11-15",
         "fields": ["aliases"],
         "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "vihtavuori-safety-data-sheet-n-powder-revised-03",
@@ -270,7 +273,8 @@
         "retrieved": "2026-11-15",
         "fields": ["grainDimensions"],
         "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",

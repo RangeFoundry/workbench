@@ -141,7 +141,8 @@
         "page": "section 9",
         "fields": ["grainForm"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "derived"
+        "kind": "derived",
+        "origin": "manufacturer"
       },
       {
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
@@ -173,7 +174,8 @@
         "page": "p. 2",
         "fields": ["composition"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Alliant safety data sheet \"American Select\"",
@@ -183,7 +185,8 @@
         "page": "section 3",
         "fields": ["propellantBase"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "derived"
+        "kind": "derived",
+        "origin": "manufacturer"
       },
       {
         "title": "Alliant Powder product page, American Select",
@@ -192,7 +195,8 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Alliant safety data sheet \"American Select\"",
@@ -202,7 +206,8 @@
         "page": "section 1",
         "fields": ["country"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Alliant safety data sheet \"American Select\"",
@@ -212,7 +217,8 @@
         "page": "section 14",
         "fields": ["transport"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",

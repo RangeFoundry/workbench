@@ -26,6 +26,7 @@
     "sources": [
       {
         "title": "Test fixture",
+        "method": "spark-range",
         "url": "https://example.org/report",
         "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }

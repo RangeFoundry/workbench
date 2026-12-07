@@ -58,6 +58,7 @@ function FederationRecordView({
               : undefined
           }
           website={f.website}
+          provenance={f.provenance}
         />
       }
       side={

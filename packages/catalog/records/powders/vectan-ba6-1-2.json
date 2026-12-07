@@ -92,7 +92,8 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://www.vectan.fr/FR/mentions-legales",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "vectan-catalogue-12-2023-powder-ranges",

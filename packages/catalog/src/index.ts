@@ -1,4 +1,5 @@
 export * from './catalogue.ts'
+export * from './confidence.ts'
 export * from './coverage.ts'
 export * from './data-set.ts'
 export * from './data-set-rule.ts'

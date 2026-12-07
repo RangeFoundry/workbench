@@ -12,5 +12,5 @@
   "noseLength": { "value": 16 },
   "bearingLength": { "value": 12 },
   "note": "Synthetic test fixture, not a product: no committed record has a flat base type.",
-  "provenance": { "kind": "derived", "sources": [{ "title": "Test fixture" }] }
+  "provenance": { "kind": "derived", "sources": [{ "title": "Test fixture", "origin": "public" }] }
 }

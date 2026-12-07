@@ -20,6 +20,14 @@ import { untranslated } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
 import englishMessages from '../locales/en/lib/bullet-designer.json' with { type: 'json' }
 import { computedBulletRows } from './bullet.ts'
+import {
+  type ConfidenceClass,
+  derivedFieldConfidence,
+  derivedInputConfidence,
+  photoFieldConfidence,
+  recordFieldConfidence,
+  type ValueConfidence,
+} from './confidence.ts'
 import { fieldError } from './field-error.ts'
 import {
   close,
@@ -201,6 +209,7 @@ interface Origin {
   /** The base's manufacturer, `catalogue:<id>`. */
   manufacturer: string
   name: string
+  provenance?: Bullet['provenance'] | undefined
   si: Record<string, number | undefined>
   choices: Choices
 }
@@ -274,6 +283,7 @@ function originOf(r: Bullet, names: ManufacturerNames): Origin {
     ...(revisionOf(r) && { revision: revisionOf(r) }),
     manufacturer: `catalogue:${r.manufacturer}`,
     name: r.name,
+    ...(r.provenance && { provenance: r.provenance }),
     ...valuesOf(r),
   }
 }
@@ -706,6 +716,28 @@ function ogiveFills(
   fill['ogive.radiusRatio'] = [q, assumed]
 }
 
+function designComputedConfidence(
+  design: Design,
+  states: Record<string, FieldState>,
+  keys: readonly string[],
+): ValueConfidence | undefined {
+  const provenance = design.origin?.provenance
+  if (provenance && keys.every((k) => states[k]?.kind === 'record'))
+    return derivedFieldConfidence(provenance, keys)
+  const inputs: ConfidenceClass[] = keys.map((k) => {
+    if (states[k]?.kind === 'record' && provenance)
+      return recordFieldConfidence(provenance, k)?.confidence ?? 'low'
+    const pv = design.photo?.values[k as keyof NonNullable<UserBullet['photo']>['values']]
+    const spec = designerSpecs.find((s) => s.key === k)
+    const pvSi = pv && spec && storedToSi(stored(spec), pv.value)
+    const si = design.fields[k]?.si
+    if (pv && pvSi !== undefined && si !== undefined && close(si, pvSi))
+      return photoFieldConfidence(k, design.photo?.scaleBasis).confidence
+    return 'low'
+  })
+  return derivedInputConfidence(inputs)
+}
+
 /** A refusal naming `last` shows at that field; invalid text gives no drawing, so the page keeps its last one. */
 export function evaluate(
   design: Design,
@@ -723,6 +755,13 @@ export function evaluate(
         diameter: { value: v.diameter as number },
         ...(v.length !== undefined && v.length > 0 && { length: { value: v.length } }),
         ...(choices['tip.type'] && { tip: { type: choices['tip.type'] } }),
+      }).map((row) => {
+        const keys =
+          row.value?.quantity === 'sectionalDensity'
+            ? ['mass', 'diameter']
+            : ['mass', 'diameter', 'length']
+        const confidence = designComputedConfidence(design, states, keys)
+        return confidence ? { ...row, confidence } : row
       })
     : []
   const done = (refusal: Evaluation['refusal']): Evaluation => ({ refusal, states, computed })

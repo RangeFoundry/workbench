@@ -1,4 +1,9 @@
-import { type SourceRecord, sourceReference } from '@rangefoundry/schema'
+import {
+  type ConfidenceLowering,
+  confidenceRank,
+  type SourceRecord,
+  sourceReference,
+} from '@rangefoundry/schema'
 import { isObject } from './json-object.ts'
 
 /**
@@ -40,6 +45,18 @@ function embeddedKey({ sha256, title, url }: Record<string, unknown>): string {
   return `${String(title)} ${url === undefined || url === null ? '' : String(url)}`
 }
 
+/** Combines two confidence lowerings conservatively: keeps the lower class and joins both reasons. */
+function mergeLowering(
+  own: ConfidenceLowering | undefined,
+  shared: ConfidenceLowering | undefined,
+): ConfidenceLowering | undefined {
+  if (!own) return shared
+  if (!shared) return own
+  const to = confidenceRank(own.to) <= confidenceRank(shared.to) ? own.to : shared.to
+  const reason = own.reason === shared.reason ? own.reason : `${own.reason}; ${shared.reason}`
+  return { to, reason }
+}
+
 /** A reference resolved to the source record with this record's parts, or an embedded source noted. */
 function resolveSource(entry: unknown, at: string, { index, file, errors }: Resolving) {
   if (!isObject(entry)) return entry
@@ -57,12 +74,18 @@ function resolveSource(entry: unknown, at: string, { index, file, errors }: Reso
     }
     return entry
   }
-  const { source: id, note, ...own } = parsed.data
+  const { source: id, note, lowerConfidence: ownLower, ...own } = parsed.data
   const record = cite(id, index, `${file}: ${at}`, errors)
   if (!record) return entry
-  const { id: _id, note: shared, ...rest } = record
+  const { id: _id, note: shared, lowerConfidence: sharedLower, ...rest } = record
   const notes = [note, shared].filter(Boolean).join(' ')
-  return { ...rest, ...own, ...(notes && { note: notes }) }
+  const lowerConfidence = mergeLowering(ownLower, sharedLower)
+  return {
+    ...rest,
+    ...own,
+    ...(lowerConfidence && { lowerConfidence }),
+    ...(notes && { note: notes }),
+  }
 }
 
 /** The title, edition, URL and SHA-256 of a source record that is a rule book. */

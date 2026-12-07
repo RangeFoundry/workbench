@@ -13,7 +13,7 @@ const record = {
   compound: 'lead-free',
   provenance: {
     kind: 'published',
-    sources: [{ title: 'Test catalogue', fields: ['size', 'compound'] }],
+    sources: [{ title: 'Test catalogue', origin: 'manufacturer', fields: ['size', 'compound'] }],
   },
 }
 
@@ -44,7 +44,10 @@ describe('primer records', () => {
         id: 'third-primer',
         name: 'Third',
         manufacturer: 'missing-maker',
-        provenance: { ...record.provenance, sources: [{ title: 'Test', fields: ['size'] }] },
+        provenance: {
+          ...record.provenance,
+          sources: [{ title: 'Test', origin: 'manufacturer', fields: ['size'] }],
+        },
       })
     })
     expect(errors.some((e) => e.startsWith('primers/other-primer.json: size:'))).toBe(true)

@@ -77,7 +77,8 @@
         "url": "https://www.reload-swiss.com/Reload%20Swiss/Produkte/RS14/RS14-EN.pdf",
         "retrieved": "2026-10-13",
         "fields": ["name", "grainForm"],
-        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint"
+        "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
+        "origin": "manufacturer"
       },
       {
         "title": "Reload Swiss data sheet RS14 (EN)",
@@ -86,7 +87,8 @@
         "retrieved": "2026-10-13",
         "fields": ["propellantBase"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
-        "kind": "derived"
+        "kind": "derived",
+        "origin": "manufacturer"
       },
       {
         "source": "reload-swiss-loading-data-web-table-2026-10-12",
@@ -109,7 +111,8 @@
         "retrieved": "2026-11-15",
         "fields": ["country", "bulkDensity", "scope"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Reload Swiss data sheet RS14 (EN)",
@@ -118,7 +121,8 @@
         "retrieved": "2026-11-15",
         "fields": ["heatOfExplosion"],
         "terms": "https://www.reload-swiss.com/en/meta/navigations/footer/imprint",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       }
     ]
   }

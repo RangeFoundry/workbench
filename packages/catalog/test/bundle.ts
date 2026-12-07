@@ -1,7 +1,10 @@
 import type { Cartridge, Provenance } from '@rangefoundry/schema'
 import type { Bundle } from '../src/records.ts'
 
-const published: Provenance = { kind: 'published', sources: [{ title: 'Test standard' }] }
+const published: Provenance = {
+  kind: 'published',
+  sources: [{ title: 'Test standard', origin: 'standard' }],
+}
 
 const sheet = (c: Pick<Cartridge, 'id' | 'name' | 'table' | 'values' | 'aliases'>): Cartridge => ({
   ...c,
@@ -66,7 +69,10 @@ export const bundle: Bundle = {
       manufacturer: 'example-a',
       name: 'Fast',
       bulkDensity: { value: 0.9, raw: 'VMD 0.072 cm³/gr' },
-      provenance: { kind: 'derived', sources: [{ title: 'Test chart', fields: ['bulkDensity'] }] },
+      provenance: {
+        kind: 'derived',
+        sources: [{ title: 'Test chart', origin: 'third-party', fields: ['bulkDensity'] }],
+      },
     },
     { id: 'example-b-slow', manufacturer: 'example-b', name: 'Slow', provenance: published },
   ],

@@ -30,8 +30,13 @@ test('the line counts the notes, Show opens every one in the page with no box th
   await expect(band(page)).toHaveCount(1, { timeout: 10_000 })
   const count = await items.count()
   expect(count).toBeGreaterThan(0)
-  // the count and the most important entry for screen readers
-  await expect(notes(page).locator('p.visually-hidden')).toContainText(`${count} result note`)
+  // the warning line is shown directly when a warning is active; otherwise the count is announced visually hidden
+  const hasWarning = (await notes(page).getAttribute('data-warnings')) !== '0'
+  if (hasWarning) {
+    await expect(notes(page).locator('.result-notes-counts')).toContainText(/^Warning:/)
+  } else {
+    await expect(notes(page).locator('p.visually-hidden')).toContainText(`${count} result note`)
+  }
   // the line's counts by kind add up to the entries
   const counted = await notes(page).evaluate((line) =>
     ['warnings', 'messages', 'notes'].reduce((sum, kind) => sum + Number(line.dataset[kind]), 0),

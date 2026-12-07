@@ -306,7 +306,8 @@
           "kind": "measured",
           "sources": [
             {
-              "entry": "range"
+              "entry": "range",
+              "method": "chronograph"
             }
           ]
         }
@@ -579,6 +580,8 @@
       "data": {
         "origin": "user",
         "provenanceKind": "fitted",
+        "sourceOrigin": "community",
+        "measurementMethod": "chronograph",
         "draft": {
           "grainForm": "extruded",
           "propellantBase": "double",
@@ -681,7 +684,8 @@
           "kind": "published",
           "sources": [
             {
-              "title": "Water weight, 10 cases"
+              "title": "Water weight, 10 cases",
+              "origin": "community"
             }
           ]
         }
@@ -755,7 +759,8 @@
           "kind": "published",
           "sources": [
             {
-              "title": "Club load book"
+              "title": "Club load book",
+              "origin": "community"
             }
           ]
         }
@@ -887,7 +892,8 @@
           "kind": "measured",
           "sources": [
             {
-              "title": "Day 1"
+              "title": "Day 1",
+              "method": "chronograph"
             }
           ]
         },
@@ -1071,7 +1077,8 @@
           "kind": "published",
           "sources": [
             {
-              "title": "Own measurement"
+              "title": "Own measurement",
+              "origin": "community"
             }
           ]
         }

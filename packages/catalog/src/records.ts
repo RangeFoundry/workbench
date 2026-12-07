@@ -21,6 +21,7 @@ import type {
 } from '@rangefoundry/schema'
 import { parseRef } from '@rangefoundry/schema'
 import { checkCaliberClasses } from './caliber-classes.ts'
+import { checkConfidence } from './confidence.ts'
 import { checkCoverage, type FieldClassKind } from './coverage.ts'
 import { checkEventTypes } from './event-types.ts'
 import { checkFederations } from './federations.ts'
@@ -255,6 +256,7 @@ export function checkRecords({
     applyExceptions(c, errors)
   }
   checkSourceCoverage(bundle, errors)
+  errors.push(...checkConfidence(bundle, published))
   // a published-load file holds third-party data and needs provenance, the permanent rule beside the kinds in checkSourceCoverage
   for (const { folder, file } of published)
     if (!file.provenance) errors.push(`loads/${folder}/${file.id}.json: needs provenance`)

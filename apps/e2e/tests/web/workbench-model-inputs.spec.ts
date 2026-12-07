@@ -104,7 +104,10 @@ async function withBurnlessPowder(page: Page) {
         ...record,
         id: 'e2e-burnless',
         name: 'Burnless',
-        provenance: { kind: 'published', sources: [{ title: 'End-to-end fixture' }] },
+        provenance: {
+          kind: 'published',
+          sources: [{ title: 'End-to-end fixture', origin: 'public' }],
+        },
       },
     })
   })

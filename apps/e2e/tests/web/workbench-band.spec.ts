@@ -10,7 +10,7 @@ test('a run shows the band as a result note, axe clean in light and dark', async
   await page.setViewportSize({ width: 1280, height: 650 })
   await runSavedLoad(page)
   // the list is open, so axe reads its entries too
-  await page.locator('.result-notes').getByRole('button', { name: 'Show', exact: true }).click()
+  await page.locator('.result-notes').getByRole('button', { name: /^Show/ }).click()
   await expect(
     page.locator('.result-notes-list li[data-kind="note"] .result-note-line').last(),
   ).toHaveText(

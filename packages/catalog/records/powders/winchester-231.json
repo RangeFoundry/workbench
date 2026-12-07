@@ -199,7 +199,8 @@
         "retrieved": "2026-10-13",
         "fields": ["grainForm", "propellantBase", "scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",

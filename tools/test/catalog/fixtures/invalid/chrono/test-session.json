@@ -7,7 +7,30 @@
     "manufacturer": "catalogue:test-manufacturer",
     "model": "Model"
   },
-  "conditions": { "airTemperature": { "value": 15 } },
-  "strings": [{ "load": "catalogue:missing-load", "shots": [{ "velocity": { "value": 800 } }] }],
-  "provenance": { "kind": "measured", "sources": [{ "title": "Test fixture" }] }
+  "conditions": {
+    "airTemperature": {
+      "value": 15
+    }
+  },
+  "strings": [
+    {
+      "load": "catalogue:missing-load",
+      "shots": [
+        {
+          "velocity": {
+            "value": 800
+          }
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "kind": "measured",
+    "sources": [
+      {
+        "title": "Test fixture",
+        "method": "chronograph"
+      }
+    ]
+  }
 }

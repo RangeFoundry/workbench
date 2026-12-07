@@ -2033,6 +2033,33 @@
                     ],
                     "description": "How the values came about: the kind of the provenance the designer builds. Burn-law parameters need `fitted`."
                   },
+                  "sourceOrigin": {
+                    "type": "string",
+                    "enum": [
+                      "manufacturer",
+                      "standard",
+                      "third-party",
+                      "public",
+                      "community"
+                    ],
+                    "description": "Who stands behind the source of the powder values, when stated in the powder designer."
+                  },
+                  "measurementMethod": {
+                    "type": "string",
+                    "enum": [
+                      "caliper",
+                      "micrometer",
+                      "scale",
+                      "water-capacity",
+                      "chronograph",
+                      "transducer",
+                      "piezo",
+                      "spark-range",
+                      "ruler",
+                      "photo"
+                    ],
+                    "description": "Measurement method for measured or fitted powder values, when stated."
+                  },
                   "draft": {
                     "type": "object",
                     "properties": {
@@ -3745,10 +3772,61 @@
                               "type": "string",
                               "enum": [
                                 "manufacturer",
+                                "standard",
+                                "third-party",
                                 "public",
                                 "community"
                               ],
-                              "description": "Who stands behind the source: manufacturer, public or community."
+                              "description": "Who stands behind the source: manufacturer, standard, third-party, public or community."
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "caliper",
+                                "micrometer",
+                                "scale",
+                                "water-capacity",
+                                "chronograph",
+                                "transducer",
+                                "piezo",
+                                "spark-range",
+                                "ruler",
+                                "photo"
+                              ],
+                              "description": "Measurement method for a measured or fitted source (such as caliper or chronograph)."
+                            },
+                            "derivedFrom": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "description": "Dot paths of record fields a derived or computed source reads."
+                            },
+                            "lowerConfidence": {
+                              "type": "object",
+                              "properties": {
+                                "to": {
+                                  "type": "string",
+                                  "enum": [
+                                    "medium",
+                                    "low"
+                                  ],
+                                  "description": "Lowered confidence class; never raises above what provenance allows."
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Stated reason why the source lowers the confidence class."
+                                }
+                              },
+                              "required": [
+                                "to",
+                                "reason"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Explicitly lowers the derived confidence class with a stated reason; never raises."
                             },
                             "run": {
                               "type": "object",
@@ -4696,10 +4774,61 @@
                               "type": "string",
                               "enum": [
                                 "manufacturer",
+                                "standard",
+                                "third-party",
                                 "public",
                                 "community"
                               ],
-                              "description": "Who stands behind the source: manufacturer, public or community."
+                              "description": "Who stands behind the source: manufacturer, standard, third-party, public or community."
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "caliper",
+                                "micrometer",
+                                "scale",
+                                "water-capacity",
+                                "chronograph",
+                                "transducer",
+                                "piezo",
+                                "spark-range",
+                                "ruler",
+                                "photo"
+                              ],
+                              "description": "Measurement method for a measured or fitted source (such as caliper or chronograph)."
+                            },
+                            "derivedFrom": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "description": "Dot paths of record fields a derived or computed source reads."
+                            },
+                            "lowerConfidence": {
+                              "type": "object",
+                              "properties": {
+                                "to": {
+                                  "type": "string",
+                                  "enum": [
+                                    "medium",
+                                    "low"
+                                  ],
+                                  "description": "Lowered confidence class; never raises above what provenance allows."
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Stated reason why the source lowers the confidence class."
+                                }
+                              },
+                              "required": [
+                                "to",
+                                "reason"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Explicitly lowers the derived confidence class with a stated reason; never raises."
                             },
                             "run": {
                               "type": "object",
@@ -6734,10 +6863,61 @@
                               "type": "string",
                               "enum": [
                                 "manufacturer",
+                                "standard",
+                                "third-party",
                                 "public",
                                 "community"
                               ],
-                              "description": "Who stands behind the source: manufacturer, public or community."
+                              "description": "Who stands behind the source: manufacturer, standard, third-party, public or community."
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "caliper",
+                                "micrometer",
+                                "scale",
+                                "water-capacity",
+                                "chronograph",
+                                "transducer",
+                                "piezo",
+                                "spark-range",
+                                "ruler",
+                                "photo"
+                              ],
+                              "description": "Measurement method for a measured or fitted source (such as caliper or chronograph)."
+                            },
+                            "derivedFrom": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "description": "Dot paths of record fields a derived or computed source reads."
+                            },
+                            "lowerConfidence": {
+                              "type": "object",
+                              "properties": {
+                                "to": {
+                                  "type": "string",
+                                  "enum": [
+                                    "medium",
+                                    "low"
+                                  ],
+                                  "description": "Lowered confidence class; never raises above what provenance allows."
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Stated reason why the source lowers the confidence class."
+                                }
+                              },
+                              "required": [
+                                "to",
+                                "reason"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Explicitly lowers the derived confidence class with a stated reason; never raises."
                             },
                             "run": {
                               "type": "object",
@@ -8182,10 +8362,61 @@
                               "type": "string",
                               "enum": [
                                 "manufacturer",
+                                "standard",
+                                "third-party",
                                 "public",
                                 "community"
                               ],
-                              "description": "Who stands behind the source: manufacturer, public or community."
+                              "description": "Who stands behind the source: manufacturer, standard, third-party, public or community."
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "caliper",
+                                "micrometer",
+                                "scale",
+                                "water-capacity",
+                                "chronograph",
+                                "transducer",
+                                "piezo",
+                                "spark-range",
+                                "ruler",
+                                "photo"
+                              ],
+                              "description": "Measurement method for a measured or fitted source (such as caliper or chronograph)."
+                            },
+                            "derivedFrom": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "description": "Dot paths of record fields a derived or computed source reads."
+                            },
+                            "lowerConfidence": {
+                              "type": "object",
+                              "properties": {
+                                "to": {
+                                  "type": "string",
+                                  "enum": [
+                                    "medium",
+                                    "low"
+                                  ],
+                                  "description": "Lowered confidence class; never raises above what provenance allows."
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Stated reason why the source lowers the confidence class."
+                                }
+                              },
+                              "required": [
+                                "to",
+                                "reason"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Explicitly lowers the derived confidence class with a stated reason; never raises."
                             },
                             "run": {
                               "type": "object",

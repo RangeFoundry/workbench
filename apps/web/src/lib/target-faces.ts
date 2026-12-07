@@ -11,6 +11,7 @@ import {
 } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/target-faces.json' with { type: 'json' }
+import { recordFieldConfidence, type ValueConfidence } from './confidence.ts'
 import type { DisciplineSummary, FederationSummary, MappingSummary } from './face-disciplines.ts'
 import type { Face } from './face-organization.ts'
 import { colourWord } from './face-words.ts'
@@ -177,10 +178,17 @@ const ringLabel = (i18n: I18n, r: TargetFace['rings'][number]): LinguiWording =>
     : /*i18n*/ { id: 'targets.ring', message: 'Ring {value}', values: { value: r.value } }
 }
 
+const withConfidence = (rows: FieldRow[], confidence: ValueConfidence | undefined): FieldRow[] =>
+  confidence ? rows.map((row) => ({ ...row, confidence })) : rows
+
 /** The face's facts under the page bar: federation, distances, outer diameter, black area, rings. */
-export function targetFaceStrip(f: Omit<Face, 'provenance'>, i18n: I18n): StripItem[] {
+export function targetFaceStrip(
+  f: Omit<Face, 'provenance'> & { provenance?: TargetFace['provenance'] | undefined },
+  i18n: I18n,
+): StripItem[] {
   const outer = nth(f.rings, 0)
   const oval = outer.height !== undefined
+  const of = (path: string) => recordFieldConfidence(f.provenance, path)
   const item = (icon: StripItem['icon'], label: MessageDescriptor, rows: FieldRow[]) =>
     rows[0] ? [{ icon, label: i18n._(label), row: rows[0] }] : []
   const labels = {
@@ -192,69 +200,109 @@ export function targetFaceStrip(f: Omit<Face, 'provenance'>, i18n: I18n): StripI
   }
   return [
     ...item('federation', labels.federation, text(labels.federation, f.organization)),
-    ...item('distance', labels.distance, [
-      {
-        label: labels.distance,
-        text: faceDistances(f).join(', '),
-        numeric: true,
-        unit: 'm',
-      },
-    ]),
+    ...item(
+      'distance',
+      labels.distance,
+      withConfidence(
+        [
+          {
+            label: labels.distance,
+            text: faceDistances(f).join(', '),
+            numeric: true,
+            unit: 'm',
+          },
+        ],
+        of('events'),
+      ),
+    ),
     ...item(
       'diameter',
       oval
         ? /*i18n*/ { id: 'targets.strip.outerDiameterWidth', message: 'Outer diameter width' }
         : labels.outerDiameter,
-      length(labels.outerDiameter, outer.diameter.value, outer.diameter.raw),
+      withConfidence(
+        length(labels.outerDiameter, outer.diameter.value, outer.diameter.raw),
+        of('rings'),
+      ),
     ),
     ...item(
       'black',
       oval
         ? /*i18n*/ { id: 'targets.strip.blackAreaWidth', message: 'Black area width' }
         : labels.blackArea,
-      length(labels.blackArea, f.blackDiameter.value, f.blackDiameter.raw),
+      withConfidence(
+        length(labels.blackArea, f.blackDiameter.value, f.blackDiameter.raw),
+        of('blackDiameter'),
+      ),
     ),
-    ...item('rings', labels.rings, text(labels.rings, String(f.rings.length))),
+    ...item(
+      'rings',
+      labels.rings,
+      withConfidence(text(labels.rings, String(f.rings.length)), of('rings')),
+    ),
   ]
 }
 
 /** The face's values beyond the strip: scoring and sheet, then the ring diameters outer to inner and the inner ten. */
-export function targetFaceGroups(f: Omit<TargetFace, 'provenance'>, i18n: I18n): FieldGroup[] {
+export function targetFaceGroups(
+  f: Omit<TargetFace, 'provenance'> & { provenance?: TargetFace['provenance'] | undefined },
+  i18n: I18n,
+): FieldGroup[] {
   const oval = nth(f.rings, 0).height !== undefined
   const unset = i18n._({ id: 'targets.notStated', message: 'Not stated' })
+  const of = (path: string) => recordFieldConfidence(f.provenance, path)
+  const ringsConfidence = of('rings')
   return [
     {
       title: /*i18n*/ { id: 'targets.group.target', message: 'Target' },
       rows: [
-        ...length(
-          /*i18n*/ { id: 'targets.row.blackAreaHeight', message: 'Black area height' },
-          f.blackHeight?.value,
-          f.blackHeight?.raw,
+        ...withConfidence(
+          length(
+            /*i18n*/ { id: 'targets.row.blackAreaHeight', message: 'Black area height' },
+            f.blackHeight?.value,
+            f.blackHeight?.raw,
+          ),
+          of('blackHeight'),
         ),
-        ...text(
-          /*i18n*/ { id: 'targets.row.innerTenRule', message: 'Inner ten rule' },
-          f.innerTen && (f.innerTen.rule ? i18n._(innerTenRule[f.innerTen.rule]) : unset),
+        ...withConfidence(
+          text(
+            /*i18n*/ { id: 'targets.row.innerTenRule', message: 'Inner ten rule' },
+            f.innerTen && (f.innerTen.rule ? i18n._(innerTenRule[f.innerTen.rule]) : unset),
+          ),
+          f.innerTen?.rule ? of('innerTen.rule') : undefined,
         ),
-        ...text(
-          /*i18n*/ { id: 'targets.row.tenthRingValues', message: 'Tenth-ring values' },
-          yesNo(i18n, f.decimal, unset),
+        ...withConfidence(
+          text(
+            /*i18n*/ { id: 'targets.row.tenthRingValues', message: 'Tenth-ring values' },
+            yesNo(i18n, f.decimal, unset),
+          ),
+          f.decimal !== undefined ? of('decimal') : undefined,
         ),
-        ...text(
-          /*i18n*/ { id: 'targets.row.numeralsPrinted', message: 'Numerals printed' },
-          yesNo(i18n, f.numerals, unset),
+        ...withConfidence(
+          text(
+            /*i18n*/ { id: 'targets.row.numeralsPrinted', message: 'Numerals printed' },
+            yesNo(i18n, f.numerals, unset),
+          ),
+          f.numerals !== undefined ? of('numerals') : undefined,
         ),
         ...(f.paper
-          ? [
-              {
-                label: /*i18n*/ { id: 'targets.row.sheet', message: 'Sheet' },
-                text: `${f.paper.format && f.paper.format !== 'other' ? `${f.paper.format}, ` : ''}${f.paper.width.value} × ${f.paper.height.value} mm`,
-                numeric: true as const,
-              },
-            ]
+          ? withConfidence(
+              [
+                {
+                  label: /*i18n*/ { id: 'targets.row.sheet', message: 'Sheet' },
+                  text: `${f.paper.format && f.paper.format !== 'other' ? `${f.paper.format}, ` : ''}${f.paper.width.value} × ${f.paper.height.value} mm`,
+                  numeric: true as const,
+                },
+              ],
+              of('paper'),
+            )
           : []),
-        ...text(
-          /*i18n*/ { id: 'targets.row.scoringCenters', message: 'Scoring centers on the sheet' },
-          f.bulls && String(f.bulls.length),
+        ...withConfidence(
+          text(
+            /*i18n*/ { id: 'targets.row.scoringCenters', message: 'Scoring centers on the sheet' },
+            f.bulls && String(f.bulls.length),
+          ),
+          of('bulls'),
         ),
       ],
     },
@@ -263,27 +311,36 @@ export function targetFaceGroups(f: Omit<TargetFace, 'provenance'>, i18n: I18n):
         ? /*i18n*/ { id: 'targets.group.ringDiametersWidth', message: 'Ring diameters width' }
         : /*i18n*/ { id: 'targets.group.ringDiameters', message: 'Ring diameters' },
       rows: [
-        ...f.rings.flatMap((r) => [
-          ...length(ringLabel(i18n, r), r.diameter.value, r.diameter.raw),
-          ...length(
-            /*i18n*/ {
-              id: 'targets.ringHeight',
-              message: 'Ring {value} height',
-              values: { value: r.value },
-            },
-            r.height?.value,
-            r.height?.raw,
-          ),
-        ]),
-        ...length(
-          /*i18n*/ { id: 'targets.row.innerTen', message: 'Inner ten' },
-          f.innerTen?.diameter.value,
-          f.innerTen?.diameter.raw,
+        ...withConfidence(
+          f.rings.flatMap((r) => [
+            ...length(ringLabel(i18n, r), r.diameter.value, r.diameter.raw),
+            ...length(
+              /*i18n*/ {
+                id: 'targets.ringHeight',
+                message: 'Ring {value} height',
+                values: { value: r.value },
+              },
+              r.height?.value,
+              r.height?.raw,
+            ),
+          ]),
+          ringsConfidence,
         ),
-        ...length(
-          /*i18n*/ { id: 'targets.row.innerTenHeight', message: 'Inner ten height' },
-          f.innerTen?.height?.value,
-          f.innerTen?.height?.raw,
+        ...withConfidence(
+          length(
+            /*i18n*/ { id: 'targets.row.innerTen', message: 'Inner ten' },
+            f.innerTen?.diameter.value,
+            f.innerTen?.diameter.raw,
+          ),
+          of('innerTen.diameter'),
+        ),
+        ...withConfidence(
+          length(
+            /*i18n*/ { id: 'targets.row.innerTenHeight', message: 'Inner ten height' },
+            f.innerTen?.height?.value,
+            f.innerTen?.height?.raw,
+          ),
+          of('innerTen.height'),
         ),
       ],
     },

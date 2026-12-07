@@ -27,7 +27,8 @@
     "kind": "measured",
     "sources": [
       {
-        "title": "Test fixture"
+        "title": "Test fixture",
+        "method": "chronograph"
       }
     ]
   }

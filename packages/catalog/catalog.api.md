@@ -228,6 +228,9 @@ export function checkCase(record: Pick<CatalogueCase, 'flashHole' | 'mass' | 'wa
 export function checkChronoSession(session: CatalogueSession): Finding[];
 
 // @public
+export function checkConfidence(bundle: Bundle, published?: readonly LocatedPublishedLoads[]): string[];
+
+// @public
 export function checkCoverage(record: {
     provenance?: Provenance | undefined;
 }, kind?: FieldClassKind): string[];
@@ -258,6 +261,21 @@ export function checkSources(index: SourceIndex, errors: string[]): void;
 
 // @public
 export function checkSpec(spec: Pick<Cartridge, 'values'>): Finding[];
+
+// @public
+export interface ConfidenceCounts {
+    // (undocumented)
+    high: number;
+    // (undocumented)
+    low: number;
+    // (undocumented)
+    medium: number;
+    // (undocumented)
+    total: number;
+}
+
+// @public
+export function countConfidenceByKind(bundle: Bundle): Record<string, ConfidenceCounts>;
 
 // @public
 export const dataSetKinds: readonly ['manufacturers', 'bullets', 'powders'];
@@ -456,6 +474,9 @@ export type PublishedLoadTargets = {
     powders: readonly Pick<Powder, 'id'>[];
     primers: readonly Primer[];
 };
+
+// @public
+export function recordDataPaths(kind: string, record: object): string[];
 
 // @public
 export interface RecordOfKind {

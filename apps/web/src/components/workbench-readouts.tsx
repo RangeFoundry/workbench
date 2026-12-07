@@ -37,6 +37,7 @@ import {
 import { type CapacityRule, capacityRuleText } from '../lib/volume-tolerance.ts'
 import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib/workbench.ts'
 import { AppPopover, popoverWidth } from './app-popover.tsx'
+import { PeakPressureConfidence } from './confidence-mark.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
 import { keyDelta, keyQuantities, useRunBefore } from './run-delta.ts'
@@ -49,6 +50,7 @@ import {
   needsNetwork,
   notReached,
   type Outcome,
+  pressureConfidenceOf,
   type ShownStep,
 } from './workbench-outcome.ts'
 
@@ -443,9 +445,11 @@ export function Readouts({
   printed?: boolean
 }) {
   const { t } = useTranslation()
+  const { i18n } = useLingui()
   const { result: r, pressureRange: range } = ok.body
   const band = resultBand(ok.body, printed)
   const { ofMax, lead, ratio } = derived(ok, t)
+  const pressureConfidence = pressureConfidenceOf(ok, i18n)
   const p = (pa: number) => unit(formatQuantity('pressure', system, pa), system.pressure.symbol)
   const msUnit = (s: number) => unit(formatNumber(s * 1e3, 3), 'ms')
   const peakTitle = peakFacts(ok, system, t)
@@ -480,6 +484,9 @@ export function Readouts({
           <dt>
             {key('pressure')}
             {t('Peak pressure')}
+            {pressureConfidence && (
+              <PeakPressureConfidence sim={pressureConfidence} printed={printed} />
+            )}
           </dt>
           <dd className="readout-big">
             {big(formatQuantity('pressure', system, range.nominalPressure), system.pressure.symbol)}

@@ -14,7 +14,12 @@
         "url": "https://en.wikipedia.org/w/index.php?title=.300_Remington_Ultra_Magnum&oldid=1313173783",
         "retrieved": "2026-10-08",
         "license": "CC-BY-SA-4.0",
-        "note": "Infobox, Case capacity: 110.2 gr H2O (7.14 cm3). The text gives 122.5 gr (7.30 cm3) overflow capacity, which is inconsistent and not used."
+        "note": "Infobox, Case capacity: 110.2 gr H2O (7.14 cm3). The text gives 122.5 gr (7.30 cm3) overflow capacity, which is inconsistent and not used.",
+        "origin": "public",
+        "lowerConfidence": {
+          "to": "low",
+          "reason": "Source figures disagree beyond tolerance (110.2 gr vs 122.5 gr)"
+        }
       }
     ]
   }

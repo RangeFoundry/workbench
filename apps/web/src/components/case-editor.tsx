@@ -9,13 +9,14 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core'
-import { type Case, caseMaterials } from '@rangefoundry/schema'
+import { type Case, caseMaterials, type MeasurementMethod } from '@rangefoundry/schema'
 import { X } from 'lucide-react'
 import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { apiFetch } from '../lib/api-fetch.ts'
 import type { CartridgeSummary, CaseSummary } from '../lib/api-types.ts'
 import { caseGroupCapacitySpec, caseGroupFields } from '../lib/case-group-fields.ts'
+import { measuredConfidence } from '../lib/confidence.ts'
 import { capacityGuide } from '../lib/docs-url.ts'
 import { fieldSi, fieldStored } from '../lib/firearm.ts'
 import { kebabValue } from '../lib/list-values.ts'
@@ -54,6 +55,14 @@ function useProducts(cartridge: string | undefined) {
   }, [cartridge])
   return items
 }
+
+const caseFieldMethod: Partial<Record<(typeof caseGroupFields)[number]['key'], MeasurementMethod>> =
+  {
+    mass: 'scale',
+    trimLength: 'caliper',
+    neckWall: 'micrometer',
+    spread: 'water-capacity',
+  }
 
 /** The open group of cases: its cartridge, the case product it starts from, the measured values and notes. */
 export function CaseEditor({
@@ -220,17 +229,23 @@ export function CaseEditor({
           spec={caseGroupCapacitySpec}
           system={system}
           si={capacity}
+          confidence={capacity !== undefined ? measuredConfidence('water-capacity') : undefined}
           onChange={setCapacity}
         />
-        {caseGroupFields.map((spec) => (
-          <EditorSiField
-            key={spec.key}
-            spec={spec}
-            system={system}
-            si={fieldSi(spec, data[spec.key])}
-            onChange={(si) => patch({ [spec.key]: fieldStored(spec, si) })}
-          />
-        ))}
+        {caseGroupFields.map((spec) => {
+          const si = fieldSi(spec, data[spec.key])
+          const method = caseFieldMethod[spec.key]
+          return (
+            <EditorSiField
+              key={spec.key}
+              spec={spec}
+              system={system}
+              si={si}
+              confidence={si !== undefined && method ? measuredConfidence(method) : undefined}
+              onChange={(next) => patch({ [spec.key]: fieldStored(spec, next) })}
+            />
+          )
+        })}
         <Textarea
           className="wide"
           label={i18n._({ id: 'caseEditor.notes', message: 'Notes' })}

@@ -52,6 +52,7 @@ export interface Origin {
   /** The `revision` of the catalogue record, as the API answered it. */
   revision?: string | undefined
   table?: string | undefined
+  provenance?: CartridgeDetail['provenance'] | undefined
   values: SpecValue[]
   si: Record<string, number | undefined>
 }
@@ -89,11 +90,16 @@ function siOf(values: readonly SpecValue[]): Origin['si'] {
 }
 
 /** The origin a design is measured against: a cartridge record's values. */
-export const originOf = (c: Pick<CartridgeDetail, 'id' | 'name' | 'table' | 'values'>): Origin => ({
+export const originOf = (
+  c: Pick<CartridgeDetail, 'id' | 'name' | 'table' | 'values'> & {
+    provenance?: CartridgeDetail['provenance']
+  },
+): Origin => ({
   id: c.id,
   title: `CIP ${c.name}`,
   ...(revisionOf(c) && { revision: revisionOf(c) }),
   table: c.table,
+  ...(c.provenance && { provenance: c.provenance }),
   values: c.values,
   si: siOf(c.values),
 })

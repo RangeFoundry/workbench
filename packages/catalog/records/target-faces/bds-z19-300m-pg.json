@@ -133,7 +133,11 @@
         "fields": ["bulls"],
         "page": "Z19 (printed Z-19, PDF p. 20)",
         "kind": "derived",
-        "note": "Measured on the sheet figure, which is drawn to scale within 0.5 %: corners 155 mm left and right and 150 mm above and below the middle face, within 2 mm."
+        "note": "Measured on the sheet figure, which is drawn to scale within 0.5 %: corners 155 mm left and right and 150 mm above and below the middle face, within 2 mm.",
+        "lowerConfidence": {
+          "to": "low",
+          "reason": "Measured from the sheet figure"
+        }
       },
       {
         "source": "bds-sporthandbuch-zielscheiben-2025",

@@ -19,7 +19,10 @@ import {
 } from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
-const measured = { kind: 'measured', sources: [{ title: 'Range log' }] } as const
+const measured = {
+  kind: 'measured',
+  sources: [{ title: 'Range log', method: 'chronograph' }],
+} as const
 
 const validLoad = {
   id: 'test-load',
@@ -137,7 +140,14 @@ describe('firingSeries', () => {
     velocity: { point: 'initial velocity', shots: [{ value: 800 }, { value: 802 }] },
     provenance: {
       kind: 'measured',
-      sources: [{ title: 'Paper', url: 'https://doi.org/10.1/x', license: 'CC-BY-4.0' }],
+      sources: [
+        {
+          title: 'Paper',
+          url: 'https://doi.org/10.1/x',
+          license: 'CC-BY-4.0',
+          method: 'chronograph',
+        },
+      ],
     },
   }
 
@@ -174,7 +184,14 @@ const firings = {
   ],
   provenance: {
     kind: 'measured',
-    sources: [{ title: 'Report', url: 'https://example.org/r', sha256: 'a'.repeat(64) }],
+    sources: [
+      {
+        title: 'Report',
+        url: 'https://example.org/r',
+        sha256: 'a'.repeat(64),
+        method: 'spark-range',
+      },
+    ],
   },
 }
 
@@ -299,8 +316,8 @@ const validBullet = {
   provenance: {
     kind: 'published',
     sources: [
-      { title: 'Data sheet' },
-      { title: 'Photograph', kind: 'measured', fields: ['meplatDiameter'] },
+      { title: 'Data sheet', origin: 'manufacturer' },
+      { title: 'Photograph', kind: 'measured', method: 'photo', fields: ['meplatDiameter'] },
     ],
   },
 } as const
@@ -489,16 +506,21 @@ describe('bullet construction rules and country', () => {
     ])
       rejectsAt({ construction: { ...unmapped, ...fields } }, 'construction')
   })
+})
 
+describe('bullet country provenance', () => {
   it('needs a source that names the country, from a code of two capital letters', () => {
-    const named = { title: 'Contact page', fields: ['country'] }
+    const named = { title: 'Contact page', origin: 'manufacturer', fields: ['country'] }
     const sources = (...more: object[]) => ({
       provenance: { kind: 'published', sources: [...validBullet.provenance.sources, ...more] },
     })
     expect(bullet.parse({ ...validBullet, country: 'US', ...sources(named) }).country).toBe('US')
     rejectsAt({ country: 'US' }, 'country')
     rejectsAt(
-      { country: 'US', provenance: { kind: 'published', sources: [{ title: 'Sheet' }] } },
+      {
+        country: 'US',
+        provenance: { kind: 'published', sources: [{ title: 'Sheet', origin: 'manufacturer' }] },
+      },
       'country',
     )
     for (const country of ['us', 'USA', 'United States'])
@@ -626,7 +648,10 @@ describe('specValue', () => {
 })
 
 describe('cartridge', () => {
-  const published = { kind: 'published', sources: [{ title: 'Test standard' }] } as const
+  const published = {
+    kind: 'published',
+    sources: [{ title: 'Test standard', origin: 'standard' }],
+  } as const
   const record = {
     id: 'test-cartridge',
     name: 'Test',
@@ -707,6 +732,7 @@ const interior = {
 
 const fittedSource = {
   title: 'Manufacturer load data, edition 1',
+  origin: 'manufacturer',
   fields: ['interior'],
   kind: 'fitted',
   note: '40 training rows.',
@@ -824,7 +850,7 @@ describe('manufacturer', () => {
     id: 'test-manufacturer',
     name: 'Test Manufacturer Ltd.',
     aliases: ['Test Brand'],
-    provenance: { kind: 'published', sources: [{ title: 'Product page' }] },
+    provenance: { kind: 'published', sources: [{ title: 'Product page', origin: 'manufacturer' }] },
   }
 
   it('accepts a record with aliases and rejects an empty name, empty aliases and a site that is not https', () => {

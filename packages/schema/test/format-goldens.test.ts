@@ -138,7 +138,7 @@ const session = {
         shots: [{ velocity: { value: 800 } }, { velocity: { value: 790 }, excluded: 'flyer' }],
       },
     ],
-    provenance: { kind: 'measured', sources: [{ title: 'day1.csv' }] },
+    provenance: { kind: 'measured', sources: [{ title: 'day1.csv', method: 'chronograph' }] },
   },
 }
 const targetSheet = {

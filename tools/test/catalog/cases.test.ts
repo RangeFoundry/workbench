@@ -6,7 +6,10 @@ import { readRecords } from '../../src/catalog/catalog-records.ts'
 
 const fixtures = join(import.meta.dirname, 'fixtures', 'valid')
 
-const provenance = { kind: 'published', sources: [{ title: 'Test catalogue' }] }
+const provenance = {
+  kind: 'published',
+  sources: [{ title: 'Test catalogue', origin: 'manufacturer' }],
+}
 const record = {
   id: 'test-case',
   origin: 'catalogue',
@@ -64,7 +67,7 @@ describe('case records', () => {
         mass: { value: 11 },
         provenance: {
           kind: 'published',
-          sources: [{ title: 'Test catalogue', fields: ['material'] }],
+          sources: [{ title: 'Test catalogue', origin: 'manufacturer', fields: ['material'] }],
         },
       },
     })

@@ -428,7 +428,11 @@
           "blackDiameter",
           "blackHeight",
           "paper",
-          "numerals"
+          "numerals",
+          "events.category",
+          "events.distance",
+          "events.name",
+          "events.section"
         ]
       },
       {

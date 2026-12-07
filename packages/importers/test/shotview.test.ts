@@ -28,7 +28,7 @@ describe('parseShotView: an English export and bore flags', () => {
     expect(r.session.muzzleDistance).toBeUndefined()
     expect(r.session.provenance).toEqual({
       kind: 'measured',
-      sources: [{ title: 'session.csv', sha256: 'a'.repeat(64) }],
+      sources: [{ title: 'session.csv', sha256: 'a'.repeat(64), method: 'chronograph' }],
     })
     expect(r.stringLabels).toEqual(['Test load A 42.0gr'])
     expect(r.missingPaths).toEqual([

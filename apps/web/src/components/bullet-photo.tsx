@@ -18,12 +18,14 @@ import { fixedNumber } from '../i18n/number.ts'
 import type { Design } from '../lib/bullet-designer.ts'
 import { paintPhoto } from '../lib/bullet-photo-canvas.ts'
 import { type PhotoRow, storedText, valueText } from '../lib/bullet-photo-design.ts'
+import { photoFieldConfidence, recordFieldConfidence } from '../lib/confidence.ts'
 import { fieldError } from '../lib/field-error.ts'
 import type { FieldValue } from '../lib/field-spec.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/bullet-photo.json' with { type: 'json' }
 import { AppModal } from './app-modal.tsx'
+import { ConfidenceMark } from './confidence-mark.tsx'
 import { NumberField } from './number-field.tsx'
 import { type MessageEntry, MessageSlot } from './states.tsx'
 import { distanceSpec, useBulletPhoto } from './use-bullet-photo.ts'
@@ -230,12 +232,15 @@ function ValuesTable({
   rows,
   system,
   record,
+  found,
 }: {
   rows: PhotoRow[]
   system: UnitSystem
   record: Design['origin']
+  found: PhotoState['found']
 }) {
   const { i18n } = useLingui()
+  const scaleBasis = found?.measurement?.scaleBasis
   return (
     <Table
       className="field-table"
@@ -257,20 +262,34 @@ function ValuesTable({
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {rows.map((r) => (
-          <Table.Tr key={r.spec.key} data-differs={r.differs || undefined}>
-            <Table.Th scope="row">{i18n._(r.spec.label)}</Table.Th>
-            <Table.Td>{valueText(r.spec, system, r.value)}</Table.Td>
-            {record && (
+        {rows.map((r) => {
+          const measured = valueText(r.spec, system, r.value)
+          const recordConfidence =
+            r.record !== undefined
+              ? recordFieldConfidence(record?.provenance, r.spec.key)
+              : undefined
+          return (
+            <Table.Tr key={r.spec.key} data-differs={r.differs || undefined}>
+              <Table.Th scope="row">{i18n._(r.spec.label)}</Table.Th>
               <Table.Td>
-                {r.record === undefined
-                  ? i18n._({ id: 'bulletPhoto.notGiven', message: 'not given' })
-                  : storedText(r.spec, system, r.record)}
-                {r.differs && ` ${i18n._({ id: 'bulletPhoto.differs', message: '(differs)' })}`}
+                {measured}
+                <ConfidenceMark
+                  info={photoFieldConfidence(r.spec.key, scaleBasis, measured)}
+                  compact
+                />
               </Table.Td>
-            )}
-          </Table.Tr>
-        ))}
+              {record && (
+                <Table.Td>
+                  {r.record === undefined
+                    ? i18n._({ id: 'bulletPhoto.notGiven', message: 'not given' })
+                    : storedText(r.spec, system, r.record)}
+                  {recordConfidence && <ConfidenceMark info={recordConfidence} compact />}
+                  {r.differs && ` ${i18n._({ id: 'bulletPhoto.differs', message: '(differs)' })}`}
+                </Table.Td>
+              )}
+            </Table.Tr>
+          )
+        })}
       </Table.Tbody>
     </Table>
   )
@@ -504,7 +523,9 @@ function PhotoTool({
           label={i18n._({ id: 'bulletPhoto.messages', message: 'Photograph messages' })}
           messages={messages}
         />
-        {p.rows.length > 0 && <ValuesTable rows={p.rows} system={system} record={record} />}
+        {p.rows.length > 0 && (
+          <ValuesTable rows={p.rows} system={system} record={record} found={found} />
+        )}
         <Flex gap="xs" mt="sm" align="center" wrap="wrap">
           <Button
             disabled={!(p.ready && p.design && drawing)}

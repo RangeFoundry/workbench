@@ -116,7 +116,7 @@ describe('sessionOf', () => {
       device: { kind: 'doppler-radar', manufacturerName: 'Manufacturer', model: 'Radar' },
       muzzleDistance: { value: 3000 },
       strings: [{ shots: [shot(800), shot(790, 'flyer')] }, { shots: [shot(810)] }],
-      provenance: { kind: 'measured', sources: [{ title: 'day1.csv' }] },
+      provenance: { kind: 'measured', sources: [{ title: 'day1.csv', method: 'chronograph' }] },
     },
     stringLabels: ['A', undefined],
     velocityUnits: [],
@@ -148,7 +148,7 @@ describe('sessionOf', () => {
           },
           { shots: [shot(810)] },
         ],
-        provenance: { kind: 'measured', sources: [{ title: 'day1.csv' }] },
+        provenance: { kind: 'measured', sources: [{ title: 'day1.csv', method: 'chronograph' }] },
       },
     })
     expect(userRecord.safeParse(s).success).toBe(true)
@@ -168,7 +168,10 @@ describe('sessionOf', () => {
     // the source title falls back to the name when the file gave none
     const untitled = {
       ...data.session,
-      provenance: { kind: 'measured' as const, sources: [{}] as [object] },
+      provenance: {
+        kind: 'measured' as const,
+        sources: [{ method: 'chronograph' as const }] as [{ method: 'chronograph' }],
+      },
     }
     const t = sessionOf('x.csv', { ...data, session: untitled }, [], { id, now })
     expect(defined(t.data.provenance?.sources[0]).title).toBe('x.csv')

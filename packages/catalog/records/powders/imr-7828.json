@@ -176,7 +176,8 @@
         "page": "1",
         "fields": ["propellantBase"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "derived"
+        "kind": "derived",
+        "origin": "manufacturer"
       },
       {
         "source": "rangefoundry-constant-volume-equilibrium-solver",

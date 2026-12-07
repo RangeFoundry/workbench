@@ -13,6 +13,12 @@ import { formatNumber, localizeDecimals } from '../i18n/number.ts'
 import englishMessages from '../locales/en/lib/record-fields.json' with { type: 'json' }
 import { computedBulletRows } from './bullet.ts'
 import {
+  derivedFieldConfidence,
+  recordFieldConfidence,
+  recordFieldsConfidence,
+  type ValueConfidence,
+} from './confidence.ts'
+import {
   cupWording,
   materialCore,
   rawWording,
@@ -64,7 +70,12 @@ export interface FieldRow {
   fromVelocity?: number
   /** The value as links, each with its text, in place of `text` on screen; `text` stays the plain value. */
   links?: { href: string; text: string }[]
+  /** Derived confidence metadata of the value, shown as a compact pill with source/reason tooltip. */
+  confidence?: ValueConfidence | undefined
 }
+
+const withConfidence = (rows: FieldRow[], confidence: ValueConfidence | undefined): FieldRow[] =>
+  confidence ? rows.map((row) => ({ ...row, confidence })) : rows
 
 /** Rows under a group heading row (Dimensions, Computed, Coefficients); no title, no heading row. */
 export type FieldGroup = {
@@ -281,39 +292,63 @@ const length = stored('length', 'mm')
 const twist = stored('twist', 'mm')
 
 /** The manufacturer's wording as printed on the first row. */
-export function buildRows(c: Bullet['construction']): FieldRow[] {
+export function buildRows(
+  c: Bullet['construction'],
+  provenance?: Bullet['provenance'],
+): FieldRow[] {
   if (!c) return []
   const material = (m: string) => m.replaceAll('-', ' ')
   const jacket = c.jacket
+  const of = (path: string) => recordFieldConfidence(provenance, path)
   const rows: FieldRow[] = [
-    ...word(bulletLabels.structure, c.structure, rawWording),
-    ...(jacket
-      ? jacket.material
-        ? word(bulletLabels.jacket, jacket.material, spacedWording, material(jacket.material))
-        : flag(bulletLabels.jacket, true)
-      : []),
-    ...length(bulletLabels.jacketThickness, jacket?.thickness),
-    ...word(
-      bulletLabels.core,
-      c.core?.material,
-      spacedWording,
-      c.core && material(c.core.material),
+    ...withConfidence(
+      word(bulletLabels.structure, c.structure, rawWording),
+      of('construction.structure'),
     ),
-    ...text(bulletLabels.coreHardness, c.core?.hardness?.value.toString()),
+    ...withConfidence(
+      jacket
+        ? jacket.material
+          ? word(bulletLabels.jacket, jacket.material, spacedWording, material(jacket.material))
+          : flag(bulletLabels.jacket, true)
+        : [],
+      of(jacket?.material ? 'construction.jacket.material' : 'construction.jacket'),
+    ),
+    ...withConfidence(
+      length(bulletLabels.jacketThickness, jacket?.thickness),
+      of('construction.jacket.thickness'),
+    ),
+    ...withConfidence(
+      word(bulletLabels.core, c.core?.material, spacedWording, c.core && material(c.core.material)),
+      of('construction.core.material'),
+    ),
+    ...withConfidence(
+      text(bulletLabels.coreHardness, c.core?.hardness?.value.toString()),
+      of('construction.core.hardness'),
+    ),
     ...(c.surface
-      ? [
-          {
-            label: bulletLabels.surface,
-            text: c.surface.map(material).join(', '),
-            words: c.surface.map(spacedWording),
-          },
-        ]
+      ? withConfidence(
+          [
+            {
+              label: bulletLabels.surface,
+              text: c.surface.map(material).join(', '),
+              words: c.surface.map(spacedWording),
+            },
+          ],
+          of('construction.surface'),
+        )
       : []),
-    ...flag(bulletLabels.gasCheck, c.gasCheck),
-    ...text(bulletLabels.drivingBands, c.drivingBands?.toString()),
-    ...flag(bulletLabels.leadFree, leadFree(c)),
+    ...withConfidence(flag(bulletLabels.gasCheck, c.gasCheck), of('construction.gasCheck')),
+    ...withConfidence(
+      text(bulletLabels.drivingBands, c.drivingBands?.toString()),
+      of('construction.drivingBands'),
+    ),
+    ...withConfidence(flag(bulletLabels.leadFree, leadFree(c)), of('construction')),
   ]
-  if (rows.length === 0) return [{ label: bulletLabels.construction, text: c.raw }]
+  if (rows.length === 0)
+    return withConfidence(
+      [{ label: bulletLabels.construction, text: c.raw }],
+      of('construction.raw'),
+    )
   return rows.map((row, i) => (i === 0 ? { ...row, printed: c.raw } : row))
 }
 
@@ -327,60 +362,97 @@ const lengthEstimate = (b: Pick<Bullet, 'provenance'>) =>
 export function bulletDataGroups(b: Bullet): FieldGroup[] {
   const angle = b.base?.angle
   const estimate = lengthEstimate(b)
+  const of = (path: string) => recordFieldConfidence(b.provenance, path)
   return [
     {
       title: bulletLabels.size,
       rows: [
-        ...length(bulletLabels.diameter, b.diameter, 'd'),
-        ...stored('mass', 'g')(bulletLabels.mass, b.mass),
-        ...length(estimate ? bulletLabels.lengthEstimated : bulletLabels.length, b.length, 'L').map(
-          (row) => (estimate?.note ? { ...row, method: verbatim(estimate.note) } : row),
+        ...withConfidence(length(bulletLabels.diameter, b.diameter, 'd'), of('diameter')),
+        ...withConfidence(stored('mass', 'g')(bulletLabels.mass, b.mass), of('mass')),
+        ...withConfidence(
+          length(estimate ? bulletLabels.lengthEstimated : bulletLabels.length, b.length, 'L').map(
+            (row) => (estimate?.note ? { ...row, method: verbatim(estimate.note) } : row),
+          ),
+          of('length'),
         ),
       ],
     },
     {
       title: bulletLabels.shape,
       rows: [
-        ...length(bulletLabels.noseLength, b.noseLength, 'n'),
-        ...length(bulletLabels.baseToOgive, b.baseToOgive, 'BTO'),
-        ...length(bulletLabels.bearingLength, b.bearingLength, 'b'),
-        ...word(bulletLabels.ogive, b.ogive?.form, rawWording),
-        ...length(bulletLabels.ogiveRadius, b.ogive?.radius, 'R'),
-        ...stored('ratio', '1')(bulletLabels.ogiveRadiusRatio, b.ogive?.radiusRatio, 'Rt/R'),
-        ...length(bulletLabels.meplatDiameter, b.meplatDiameter, 'dm'),
+        ...withConfidence(length(bulletLabels.noseLength, b.noseLength, 'n'), of('noseLength')),
+        ...withConfidence(
+          length(bulletLabels.baseToOgive, b.baseToOgive, 'BTO'),
+          of('baseToOgive'),
+        ),
+        ...withConfidence(
+          length(bulletLabels.bearingLength, b.bearingLength, 'b'),
+          of('bearingLength'),
+        ),
+        ...withConfidence(word(bulletLabels.ogive, b.ogive?.form, rawWording), of('ogive.form')),
+        ...withConfidence(
+          length(bulletLabels.ogiveRadius, b.ogive?.radius, 'R'),
+          of('ogive.radius'),
+        ),
+        ...withConfidence(
+          stored('ratio', '1')(bulletLabels.ogiveRadiusRatio, b.ogive?.radiusRatio, 'Rt/R'),
+          of('ogive.radiusRatio'),
+        ),
+        ...withConfidence(
+          length(bulletLabels.meplatDiameter, b.meplatDiameter, 'dm'),
+          of('meplatDiameter'),
+        ),
       ],
     },
     {
       title: bulletLabels.tipAndBase,
       rows: [
-        ...word(bulletLabels.tip, b.tip?.type, rawWording),
-        ...length(bulletLabels.tipLength, b.tip?.length, 'lt'),
-        ...length(bulletLabels.hollowPointMouthDiameter, b.tip?.mouthDiameter, 'dh'),
-        ...word(bulletLabels.baseType, b.base?.type, rawWording),
-        ...length(bulletLabels.baseLength, b.base?.length, 't'),
-        ...length(bulletLabels.baseDiameter, b.base?.diameter, 'db'),
-        ...length(bulletLabels.cavityDiameter, b.base?.cavityDiameter, 'dc'),
-        ...length(bulletLabels.cavityDepth, b.base?.cavityDepth),
+        ...withConfidence(word(bulletLabels.tip, b.tip?.type, rawWording), of('tip.type')),
+        ...withConfidence(length(bulletLabels.tipLength, b.tip?.length, 'lt'), of('tip.length')),
+        ...withConfidence(
+          length(bulletLabels.hollowPointMouthDiameter, b.tip?.mouthDiameter, 'dh'),
+          of('tip.mouthDiameter'),
+        ),
+        ...withConfidence(word(bulletLabels.baseType, b.base?.type, rawWording), of('base.type')),
+        ...withConfidence(length(bulletLabels.baseLength, b.base?.length, 't'), of('base.length')),
+        ...withConfidence(
+          length(bulletLabels.baseDiameter, b.base?.diameter, 'db'),
+          of('base.diameter'),
+        ),
+        ...withConfidence(
+          length(bulletLabels.cavityDiameter, b.base?.cavityDiameter, 'dc'),
+          of('base.cavityDiameter'),
+        ),
+        ...withConfidence(
+          length(bulletLabels.cavityDepth, b.base?.cavityDepth),
+          of('base.cavityDepth'),
+        ),
         // degrees and minutes on manufacturer sheets: the stored decimal degrees, not rounded to whole degrees
         ...(angle
-          ? [
-              {
-                label: bulletLabels.boatTailAngle,
-                text: degreeText(angle.value),
-                numeric: true as const,
-                unit: 'deg',
-                ...(angle.raw && { printed: angle.raw }),
-              },
-            ]
+          ? withConfidence(
+              [
+                {
+                  label: bulletLabels.boatTailAngle,
+                  text: degreeText(angle.value),
+                  numeric: true as const,
+                  unit: 'deg',
+                  ...(angle.raw && { printed: angle.raw }),
+                },
+              ],
+              of('base.angle'),
+            )
           : []),
       ],
     },
-    { title: bulletLabels.build, rows: buildRows(b.construction) },
+    { title: bulletLabels.build, rows: buildRows(b.construction, b.provenance) },
     {
       title: bulletLabels.twist,
       rows: [
-        ...twist(bulletLabels.recommendedTwist, b.recommendedTwist),
-        ...twist(bulletLabels.slowestTwist, b.slowestTwist),
+        ...withConfidence(
+          twist(bulletLabels.recommendedTwist, b.recommendedTwist),
+          of('recommendedTwist'),
+        ),
+        ...withConfidence(twist(bulletLabels.slowestTwist, b.slowestTwist), of('slowestTwist')),
       ],
     },
     { title: bulletLabels.computed, rows: computedBulletRows(b) },
@@ -388,7 +460,10 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
 }
 
 /** The ballistic coefficient rows of a bullet page: drag model, band and note in record order. */
-export function ballisticCoefficientRows(b: Pick<Bullet, 'ballisticCoefficients'>): FieldRow[] {
+export function ballisticCoefficientRows(
+  b: Pick<Bullet, 'ballisticCoefficients'> & { provenance?: Bullet['provenance'] },
+): FieldRow[] {
+  const confidence = recordFieldConfidence(b.provenance, 'ballisticCoefficients')
   return (b.ballisticCoefficients ?? []).map((bc) => ({
     label: verbatim(bc.dragModel),
     value: {
@@ -397,6 +472,7 @@ export function ballisticCoefficientRows(b: Pick<Bullet, 'ballisticCoefficients'
     },
     ...(bc.minVelocity && { fromVelocity: bc.minVelocity.value }),
     ...(bc.note && { method: verbatim(bc.note) }),
+    ...(confidence && { confidence }),
   }))
 }
 
@@ -502,11 +578,14 @@ export function powderRowGroups(
   cartridgeNames: ReadonlyMap<string, string> = new Map(),
 ): FieldGroup[] {
   const t = p.thermochemistry
+  const of = (path: string) => recordFieldConfidence(p.provenance, path)
+  const compositionConfidence = of('composition')
+  const thermoConfidence = of('thermochemistry')
   return [
     {
       rows: [
-        ...text(recordLabels.aliases, p.aliases?.join('; ')),
-        ...listedRows(p.listedCartridges, cartridgeNames),
+        ...withConfidence(text(recordLabels.aliases, p.aliases?.join('; ')), of('aliases')),
+        ...withConfidence(listedRows(p.listedCartridges, cartridgeNames), of('listedCartridges')),
       ],
     },
     {
@@ -530,24 +609,28 @@ export function powderRowGroups(
           ],
           numeric: true,
           ...(c.raw && { printed: c.raw }),
+          ...(compositionConfidence && { confidence: compositionConfidence }),
         }),
       ),
     },
     {
       title: recordLabels.thermochemistry,
       rows: t
-        ? [
-            {
-              label: recordLabels.loadingDensity,
-              text: `${t.loadingDensity.value} g/cm³`,
-              numeric: true,
-            },
-            computed(recordLabels.flameTemperature, ' K', t.flameTemperature),
-            computed(recordLabels.impetus, ' J/kg', t.impetus),
-            computed(recordLabels.gamma, '', t.gamma),
-            computed(recordLabels.molarMass, ' kg/kmol', t.molarMass),
-            computed(recordLabels.covolume, ' m³/kg', t.covolume),
-          ]
+        ? withConfidence(
+            [
+              {
+                label: recordLabels.loadingDensity,
+                text: `${t.loadingDensity.value} g/cm³`,
+                numeric: true,
+              },
+              computed(recordLabels.flameTemperature, ' K', t.flameTemperature),
+              computed(recordLabels.impetus, ' J/kg', t.impetus),
+              computed(recordLabels.gamma, '', t.gamma),
+              computed(recordLabels.molarMass, ' kg/kmol', t.molarMass),
+              computed(recordLabels.covolume, ' m³/kg', t.covolume),
+            ],
+            thermoConfidence,
+          )
         : [],
     },
   ]
@@ -576,6 +659,8 @@ export function fittedParameterRows(
 ): FieldRow[] {
   const i = p.interior
   if (!i) return []
+  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior')
+  const ratioConfidence = derivedFieldConfidence(p.provenance, ['interior', 'thermochemistry'])
   const row = (
     label: MessageDescriptor,
     value: number,
@@ -587,6 +672,7 @@ export function fittedParameterRows(
     numeric: true,
     ...(unit && { unit }),
     method: fittedNote(k),
+    ...(interiorConfidence && { confidence: interiorConfidence }),
   })
   const { energy: e } = i
   return [
@@ -623,6 +709,7 @@ export function fittedParameterRows(
             label: recordLabels.energyRatio,
             text: formatNumber(ratio.value, 2),
             numeric: true,
+            ...(ratioConfidence && { confidence: ratioConfidence }),
             method:
               ratio.median === undefined
                 ? /*i18n*/ {
@@ -646,6 +733,7 @@ export function fittedParameterRows(
 export function modelInputRows(p: Powder): FieldRow[] {
   const i = p.interior
   if (!i) return []
+  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior')
   // stored in bar
   const bar = (label: MessageDescriptor, s: QuantityValue | undefined): FieldRow[] =>
     s
@@ -657,47 +745,50 @@ export function modelInputRows(p: Powder): FieldRow[] {
         ]
       : []
   const r = i.resistance
-  return [
-    { label: recordLabels.gamma, text: formatSignificant(i.gamma, 4), numeric: true },
-    {
-      label: recordLabels.covolume,
-      value: { quantity: 'covolume', si: i.covolume.value, significantDigits: 3 },
-    },
-    // stored in g/cm³
-    {
-      label: recordLabels.solidDensity,
-      value: { quantity: 'density', si: toSi('density', i.density.value), significantDigits: 3 },
-    },
-    ...bar(recordLabels.referencePressure, i.referencePressure),
-    ...bar(recordLabels.ignitionPressure, i.ignitionPressure),
-    ...(i.startPressure
-      ? bar(recordLabels.startPressure, i.startPressure)
-      : [
-          {
-            label: recordLabels.startPressure,
-            text: 'per load row',
-            words: [recordLabels.perLoadRow],
-            method: recordLabels.startPressureNote,
-          },
-        ]),
-    // stored in °C
-    {
-      label: recordLabels.propellantTemperature,
-      value: { quantity: 'temperature', si: toSi('temperature', i.propellantTemperature.value) },
-    },
-    { label: recordLabels.pressureExponent, text: String(i.pressureExponent), numeric: true },
-    ...(r
-      ? bar(recordLabels.boreResistance, r.stress).map((row) => ({
-          ...row,
-          method: /*i18n*/ {
-            id: 'recordFields.boreResistanceNote',
-            message:
-              'Stress; groove oversize {oversize, decimal} per percent, engraving {engraving, decimal} of the start pressure.',
-            values: { oversize: r.oversize, engraving: r.engraving },
-          },
-        }))
-      : []),
-  ]
+  return withConfidence(
+    [
+      { label: recordLabels.gamma, text: formatSignificant(i.gamma, 4), numeric: true },
+      {
+        label: recordLabels.covolume,
+        value: { quantity: 'covolume', si: i.covolume.value, significantDigits: 3 },
+      },
+      // stored in g/cm³
+      {
+        label: recordLabels.solidDensity,
+        value: { quantity: 'density', si: toSi('density', i.density.value), significantDigits: 3 },
+      },
+      ...bar(recordLabels.referencePressure, i.referencePressure),
+      ...bar(recordLabels.ignitionPressure, i.ignitionPressure),
+      ...(i.startPressure
+        ? bar(recordLabels.startPressure, i.startPressure)
+        : [
+            {
+              label: recordLabels.startPressure,
+              text: 'per load row',
+              words: [recordLabels.perLoadRow],
+              method: recordLabels.startPressureNote,
+            },
+          ]),
+      // stored in °C
+      {
+        label: recordLabels.propellantTemperature,
+        value: { quantity: 'temperature', si: toSi('temperature', i.propellantTemperature.value) },
+      },
+      { label: recordLabels.pressureExponent, text: String(i.pressureExponent), numeric: true },
+      ...(r
+        ? bar(recordLabels.boreResistance, r.stress).map((row) => ({
+            ...row,
+            method: /*i18n*/ {
+              id: 'recordFields.boreResistanceNote',
+              message:
+                'Stress; groove oversize {oversize, decimal} per percent, engraving {engraving, decimal} of the start pressure.',
+              values: { oversize: r.oversize, engraving: r.engraving },
+            },
+          }))
+        : []),
+    ],
+    interiorConfidence,
+  )
 }
 
 const burnFormLabels = {
@@ -711,11 +802,13 @@ const burnFormLabels = {
 export function burnFormRows(p: Powder): FieldRow[] {
   const f = p.interior?.burnForm
   if (!f) return []
+  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior')
   const row = (symbol: 'a' | 'm' | 'q' | 'z1', value: number): FieldRow => ({
     symbol,
     label: burnFormLabels[symbol],
     text: String(value),
     numeric: true,
+    ...(interiorConfidence && { confidence: interiorConfidence }),
   })
   return [
     ...(p.interior?.fitted.includes('form.a') ? [] : [row('a', f.a.value)]),
@@ -800,9 +893,21 @@ const bcItem = (dragModel: string, rows: FieldRow[]): StripItem[] =>
 /** A bullet's type for the strip: its tip and its base as words ("hollow-point, boat-tail"), what the record gives. */
 const bulletType = (b: Bullet): FieldRow[] => {
   const parts = [b.tip?.type, b.base?.type].flatMap((x): string[] => (x ? [x] : []))
+  const paths = [
+    b.tip?.type ? 'tip.type' : undefined,
+    b.base?.type ? 'base.type' : undefined,
+  ].filter((x): x is string => x !== undefined)
+  const confidence = recordFieldsConfidence(b.provenance, paths)
   return parts.length === 0
     ? []
-    : [{ label: recordLabels.type, text: parts.join(', '), words: parts.map((p) => rawWording(p)) }]
+    : [
+        {
+          label: recordLabels.type,
+          text: parts.join(', '),
+          words: parts.map((p) => rawWording(p)),
+          ...(confidence && { confidence }),
+        },
+      ]
 }
 
 export function bulletStrip(b: Bullet): StripItem[] {
@@ -812,14 +917,30 @@ export function bulletStrip(b: Bullet): StripItem[] {
     return c ? [c] : []
   })
   const item = stripItem
+  const of = (path: string) => recordFieldConfidence(b.provenance, path)
   const sd = computedBulletRows(b).find((r) => r.value?.quantity === 'sectionalDensity')
   return [
-    ...item('diameter', bulletLabels.diameter, length(bulletLabels.diameter, b.diameter)),
-    ...item('mass', bulletLabels.mass, stored('mass', 'g')(bulletLabels.mass, b.mass)),
-    ...item('length', bulletLabels.length, length(bulletLabels.length, b.length)),
+    ...item(
+      'diameter',
+      bulletLabels.diameter,
+      withConfidence(length(bulletLabels.diameter, b.diameter), of('diameter')),
+    ),
+    ...item(
+      'mass',
+      bulletLabels.mass,
+      withConfidence(stored('mass', 'g')(bulletLabels.mass, b.mass), of('mass')),
+    ),
+    ...item(
+      'length',
+      bulletLabels.length,
+      withConfidence(length(bulletLabels.length, b.length), of('length')),
+    ),
     // the same icon: `FieldStrip` puts both in one card
     ...shown.flatMap((bc) =>
-      bcItem(bc.dragModel, ballisticCoefficientRows({ ballisticCoefficients: [bc] })),
+      bcItem(
+        bc.dragModel,
+        ballisticCoefficientRows({ ballisticCoefficients: [bc], provenance: b.provenance }),
+      ),
     ),
     ...item('sectionalDensity', recordLabels.sectionalDensity, sd ? [sd] : []),
     ...item('form', recordLabels.type, bulletType(b)),
@@ -840,14 +961,25 @@ export function powderStrip(
   place?: { order: number; total: number },
   manufacturerName?: string,
 ): StripItem[] {
+  const of = (path: string) => recordFieldConfidence(p.provenance, path)
+  const interiorConfidence = of('interior')
+  const burnRateConfidence = derivedFieldConfidence(p.provenance, ['interior'])
   return [
     ...stripItem(
       'manufacturer',
       recordLabels.manufacturer,
       text(recordLabels.manufacturer, manufacturerName || undefined),
     ),
-    ...stripItem('form', recordLabels.form, word(recordLabels.form, p.grainForm, rawWording)),
-    ...stripItem('base', recordLabels.base, word(recordLabels.base, p.propellantBase, rawWording)),
+    ...stripItem(
+      'form',
+      recordLabels.form,
+      withConfidence(word(recordLabels.form, p.grainForm, rawWording), of('grainForm')),
+    ),
+    ...stripItem(
+      'base',
+      recordLabels.base,
+      withConfidence(word(recordLabels.base, p.propellantBase, rawWording), of('propellantBase')),
+    ),
     ...(place
       ? stripItem('burnRate', recordLabels.burnRate, [
           {
@@ -862,6 +994,7 @@ export function powderStrip(
             ],
             unit: '1 = fastest',
             unitWords: recordLabels.fastest,
+            ...(burnRateConfidence && { confidence: burnRateConfidence }),
           },
         ])
       : []),
@@ -875,36 +1008,48 @@ export function powderStrip(
               si: toSi('density', p.interior.density.value),
               significantDigits: 3,
             },
+            ...(interiorConfidence && { confidence: interiorConfidence }),
           },
         ])
       : []),
     ...(p.bulkDensity
-      ? stripItem('bulkDensity', recordLabels.bulkDensity, [
-          {
-            label: recordLabels.bulkDensity,
-            text: `${p.bulkDensity.value}`,
-            numeric: true,
-            unit: 'g/cm³',
-            ...(p.bulkDensity.raw && { printed: p.bulkDensity.raw }),
-          },
-        ])
+      ? stripItem(
+          'bulkDensity',
+          recordLabels.bulkDensity,
+          withConfidence(
+            [
+              {
+                label: recordLabels.bulkDensity,
+                text: `${p.bulkDensity.value}`,
+                numeric: true,
+                unit: 'g/cm³',
+                ...(p.bulkDensity.raw && { printed: p.bulkDensity.raw }),
+              },
+            ],
+            of('bulkDensity'),
+          ),
+        )
       : []),
   ]
 }
 
 /** The stated water capacity of a case as a row: the mass of water in g, shown as the volume it fills. */
-const capacityRow = (c: Pick<Case, 'waterCapacity'>): FieldRow[] =>
+const capacityRow = (c: Pick<Case, 'waterCapacity' | 'provenance'>): FieldRow[] =>
   c.waterCapacity
-    ? [
-        {
-          label: recordLabels.waterCapacity,
-          value: { quantity: 'capacity', si: waterVolume(c.waterCapacity.value) },
-          ...(c.waterCapacity.raw && { printed: c.waterCapacity.raw }),
-        },
-      ]
+    ? withConfidence(
+        [
+          {
+            label: recordLabels.waterCapacity,
+            value: { quantity: 'capacity', si: waterVolume(c.waterCapacity.value) },
+            ...(c.waterCapacity.raw && { printed: c.waterCapacity.raw }),
+          },
+        ],
+        recordFieldConfidence(c.provenance, 'waterCapacity'),
+      )
     : []
 
 export function caseStrip(c: Case, manufacturerName?: string): StripItem[] {
+  const of = (path: string) => recordFieldConfidence(c.provenance, path)
   return [
     ...stripItem(
       'manufacturer',
@@ -914,14 +1059,22 @@ export function caseStrip(c: Case, manufacturerName?: string): StripItem[] {
     ...stripItem(
       'material',
       recordLabels.material,
-      word(recordLabels.material, c.material, titleWording, titleFromKebab(c.material)),
+      withConfidence(
+        word(recordLabels.material, c.material, titleWording, titleFromKebab(c.material)),
+        of('material'),
+      ),
     ),
-    ...stripItem('mass', bulletLabels.mass, stored('mass', 'g')(bulletLabels.mass, c.mass)),
+    ...stripItem(
+      'mass',
+      bulletLabels.mass,
+      withConfidence(stored('mass', 'g')(bulletLabels.mass, c.mass), of('mass')),
+    ),
     ...stripItem('capacity', recordLabels.waterCapacity, capacityRow(c)),
   ]
 }
 
 export function primerStrip(p: Primer, manufacturerName?: string): StripItem[] {
+  const of = (path: string) => recordFieldConfidence(p.provenance, path)
   return [
     ...stripItem(
       'manufacturer',
@@ -931,16 +1084,22 @@ export function primerStrip(p: Primer, manufacturerName?: string): StripItem[] {
     ...stripItem(
       'form',
       bulletLabels.size,
-      word(bulletLabels.size, p.size, titleWording, titleFromKebab(p.size)),
+      withConfidence(
+        word(bulletLabels.size, p.size, titleWording, titleFromKebab(p.size)),
+        of('size'),
+      ),
     ),
     ...stripItem(
       'material',
       recordLabels.primingCompound,
-      word(
-        recordLabels.primingCompound,
-        p.compound,
-        titleWording,
-        p.compound && titleFromKebab(p.compound),
+      withConfidence(
+        word(
+          recordLabels.primingCompound,
+          p.compound,
+          titleWording,
+          p.compound && titleFromKebab(p.compound),
+        ),
+        of('compound'),
       ),
     ),
   ]
@@ -948,20 +1107,27 @@ export function primerStrip(p: Primer, manufacturerName?: string): StripItem[] {
 
 /** Each as the source prints it; maker, size and compound are the cards of `primerStrip`. */
 export function primerRowGroups(p: Primer): FieldGroup[] {
+  const of = (path: string) => recordFieldConfidence(p.provenance, path)
   return [
     {
       rows: [
-        ...text(recordLabels.productNumber, p.productNumber),
-        ...flag(recordLabels.magnum, p.magnum, true),
-        ...word(
-          recordLabels.cupMaterial,
-          p.cup?.material,
-          cupWording,
-          p.cup?.material && titleFromKebab(p.cup.material),
+        ...withConfidence(text(recordLabels.productNumber, p.productNumber), of('productNumber')),
+        ...withConfidence(flag(recordLabels.magnum, p.magnum, true), of('magnum')),
+        ...withConfidence(
+          word(
+            recordLabels.cupMaterial,
+            p.cup?.material,
+            cupWording,
+            p.cup?.material && titleFromKebab(p.cup.material),
+          ),
+          of('cup.material'),
         ),
-        ...length(recordLabels.cupThickness, p.cup?.thickness),
-        ...text(recordLabels.intendedUse, p.intendedUse),
-        ...(p.performance ?? []).flatMap((f) => text(verbatim(f.property), f.value)),
+        ...withConfidence(length(recordLabels.cupThickness, p.cup?.thickness), of('cup.thickness')),
+        ...withConfidence(text(recordLabels.intendedUse, p.intendedUse), of('intendedUse')),
+        ...withConfidence(
+          (p.performance ?? []).flatMap((f) => text(verbatim(f.property), f.value)),
+          of('performance'),
+        ),
       ],
     },
   ]
@@ -979,22 +1145,26 @@ const pocketText = (p: NonNullable<Case['primerPocket']>) =>
 
 /** Maker, material, mass and capacity are the cards of `caseStrip`. */
 export function caseRowGroups(c: Case): FieldGroup[] {
+  const of = (path: string) => recordFieldConfidence(c.provenance, path)
   return [
     {
       rows: [
-        ...text(recordLabels.productNumber, c.productNumber),
-        ...text(recordLabels.headstamp, c.headstamp),
+        ...withConfidence(text(recordLabels.productNumber, c.productNumber), of('productNumber')),
+        ...withConfidence(text(recordLabels.headstamp, c.headstamp), of('headstamp')),
         ...(c.primerPocket
-          ? [
-              {
-                label: recordLabels.primerPocket,
-                text: pocketText(c.primerPocket),
-                words: pocketWords(c.primerPocket),
-              },
-            ]
+          ? withConfidence(
+              [
+                {
+                  label: recordLabels.primerPocket,
+                  text: pocketText(c.primerPocket),
+                  words: pocketWords(c.primerPocket),
+                },
+              ],
+              of('primerPocket'),
+            )
           : []),
-        ...length(recordLabels.flashHole, c.flashHole),
-        ...flag(recordLabels.annealed, c.annealed, true),
+        ...withConfidence(length(recordLabels.flashHole, c.flashHole), of('flashHole')),
+        ...withConfidence(flag(recordLabels.annealed, c.annealed, true), of('annealed')),
       ],
     },
   ]

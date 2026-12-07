@@ -15,7 +15,12 @@
   "provenance": {
     "kind": "measured",
     "sources": [
-      { "title": "Test fixture", "url": "https://example.org/paper", "license": "CC-BY-4.0" }
+      {
+        "title": "Test fixture",
+        "method": "chronograph",
+        "url": "https://example.org/paper",
+        "license": "CC-BY-4.0"
+      }
     ]
   }
 }

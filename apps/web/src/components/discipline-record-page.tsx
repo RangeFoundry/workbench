@@ -65,7 +65,12 @@ function DisciplineRecordView({
       provenance={d.provenance}
       strip={
         <DisciplineStrip
-          record={{ federation: d.federation, distance: d.distance, category: d.category }}
+          record={{
+            federation: d.federation,
+            distance: d.distance,
+            category: d.category,
+            provenance: d.provenance,
+          }}
           federation={federation?.abbreviation}
         />
       }
@@ -96,6 +101,7 @@ function DisciplineRecordView({
             page: d.page,
             caliberClasses: d.caliberClasses,
             rules: d.rules,
+            provenance: d.provenance,
           }}
           classes={classes}
           federation={{ id: d.federation, name: federation?.name ?? d.federation }}

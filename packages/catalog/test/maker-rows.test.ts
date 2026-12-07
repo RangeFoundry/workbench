@@ -294,6 +294,7 @@ describe('makerRows of a maker source that names a field below a detailed path',
         sources: [
           {
             ...page,
+            origin: 'manufacturer',
             fields: ['composition', 'thermochemistry.flameTemperature', 'thermochemistry.impetus'],
           },
         ],

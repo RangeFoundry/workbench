@@ -253,7 +253,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize"],
-        "note": "Infobox, Primer type: Large pistol LP (some makers are now using small pistol SP)."
+        "note": "Infobox, Primer type: Large pistol LP (some makers are now using small pistol SP).",
+        "origin": "public"
       }
     ]
   }

@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react'
 import { type CSSProperties, memo, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
+import type { ValueConfidence } from '../lib/confidence.ts'
 import type { FieldSpec, FieldValue } from '../lib/field-spec.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/designer-field.json' with { type: 'json' }
@@ -37,6 +38,7 @@ export const DesignerField = memo(function DesignerField({
   implausible,
   unit = 'switch',
   symbol,
+  confidence,
   revert,
   dispatch,
 }: {
@@ -54,6 +56,8 @@ export const DesignerField = memo(function DesignerField({
   unit?: 'switch' | 'text' | 'none' | undefined
   /** The drawing's symbol of the value, shown before the label; focus marks it in the drawing. */
   symbol?: string | undefined
+  /** Derived confidence class of the value shown beside the input. */
+  confidence?: ValueConfidence | undefined
   /** Given while the design started from a record, so a changed value's flag reverts it; the designer's dispatch, stable for the memo. */
   revert?: ((a: RevertAction) => void) | undefined
   dispatch: (a: FieldAction) => void
@@ -86,6 +90,7 @@ export const DesignerField = memo(function DesignerField({
         error={!!error}
         unit={unit}
         flag={marker}
+        confidence={confidence}
         // the tooltip keeps the help, which names the record's value
         action={
           revert && changed && !error

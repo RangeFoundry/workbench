@@ -1,8 +1,10 @@
 import { useLingui } from '@lingui/react'
+import type { Provenance } from '@rangefoundry/schema'
 import type { ReactNode } from 'react'
 import Link from '@/platform/link.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { plainNumber } from '../i18n/number.ts'
+import { recordFieldConfidence } from '../lib/confidence.ts'
 import { countryName } from '../lib/countries.ts'
 import { kebabValue } from '../lib/list-values.ts'
 import { controlSize } from '../lib/theme.ts'
@@ -65,12 +67,14 @@ export function FederationData({
   country,
   member,
   website,
+  provenance,
 }: {
   /** An ISO 3166-1 alpha-2 code, or `international` for a world body. */
   country: string
   /** The international federation this one belongs to: its id and name. */
   member?: { id: string; name: string } | undefined
   website?: string | undefined
+  provenance?: Provenance | undefined
 }) {
   const { i18n } = useLingui()
   const title = /*i18n*/ { id: 'federationRecord.data', message: 'Federation' }
@@ -80,6 +84,7 @@ export function FederationData({
       : /^[A-Z]{2}$/.test(country)
         ? countryName(country, country)
         : country
+  const countryConfidence = recordFieldConfidence(provenance, 'country')
   return (
     <Panel id="record-data" title={i18n._(title)}>
       <FieldTable
@@ -91,6 +96,7 @@ export function FederationData({
               {
                 label: /*i18n*/ { id: 'federationRecord.country', message: 'Country' },
                 text: place,
+                ...(countryConfidence && { confidence: countryConfidence }),
               },
             ],
           },

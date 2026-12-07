@@ -626,7 +626,7 @@ describe('POST /interior pressure range and limits', () => {
     expect(body.resolved.cartridge).toEqual({
       id: 'alpha-rifle',
       name: 'Alpha Rifle',
-      provenance: { kind: 'published', sources: [{ title: 'Test standard' }] },
+      provenance: { kind: 'published', sources: [{ title: 'Test standard', origin: 'standard' }] },
     })
     const m3 = await run({ cartridge: 'alpha-rifle' })
     expect(m3.status).toBe(200)

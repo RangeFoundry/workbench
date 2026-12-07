@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest'
+import {
+  derivedConfidence,
+  fieldConfidence,
+  lowestConfidence,
+  provenance,
+  recordFieldConfidences,
+  sourceBaseConfidence,
+} from '../src/index.ts'
+
+describe('confidence derivation', () => {
+  it('derives high, medium and low from provenance kind, origin and method', () => {
+    expect(sourceBaseConfidence({ title: 'Maker', origin: 'manufacturer' }, 'published')).toBe(
+      'high',
+    )
+    expect(sourceBaseConfidence({ title: 'C.I.P.', origin: 'standard' }, 'published')).toBe('high')
+    expect(sourceBaseConfidence({ title: 'Magazine', origin: 'third-party' }, 'published')).toBe(
+      'medium',
+    )
+    expect(sourceBaseConfidence({ title: 'Wiki', origin: 'public' }, 'published')).toBe('medium')
+    expect(sourceBaseConfidence({ title: 'Forum', origin: 'community' }, 'published')).toBe(
+      'medium',
+    )
+    expect(sourceBaseConfidence({ title: 'Own', method: 'caliper' }, 'measured')).toBe('high')
+    expect(sourceBaseConfidence({ title: 'Own', method: 'water-capacity' }, 'measured')).toBe(
+      'high',
+    )
+    expect(
+      sourceBaseConfidence({ title: 'Forum', origin: 'community', method: 'caliper' }, 'measured'),
+    ).toBe('medium')
+    expect(sourceBaseConfidence({ title: 'Photo', method: 'photo' }, 'measured')).toBe('low')
+    expect(sourceBaseConfidence({ title: 'Maker', origin: 'manufacturer' }, 'fitted')).toBe(
+      'medium',
+    )
+    expect(sourceBaseConfidence({ title: 'Chrono', method: 'chronograph' }, 'fitted')).toBe(
+      'medium',
+    )
+    expect(sourceBaseConfidence({ title: 'Wiki', origin: 'public' }, 'fitted')).toBe('low')
+    expect(sourceBaseConfidence({ title: 'Maker', origin: 'manufacturer' }, 'derived')).toBe(
+      'medium',
+    )
+    expect(sourceBaseConfidence({ title: 'Community', origin: 'community' }, 'computed')).toBe(
+      'low',
+    )
+  })
+
+  it('never derives a value above its lowest input', () => {
+    expect(derivedConfidence(['high', 'high'])).toBe('medium')
+    expect(derivedConfidence(['high', 'medium'])).toBe('low')
+    expect(derivedConfidence(['medium'])).toBe('low')
+    expect(derivedConfidence(['high', 'low'])).toBe('low')
+    expect(derivedConfidence([])).toBeUndefined()
+    expect(lowestConfidence(['high', 'medium'])).toBe('medium')
+    expect(lowestConfidence(['high', 'low', 'medium'])).toBe('low')
+    expect(lowestConfidence([])).toBeUndefined()
+  })
+})
+
+describe('field confidence chains', () => {
+  it('resolves field specificity, derivedFrom chains and lowering reasons', () => {
+    const p = provenance.parse({
+      kind: 'published',
+      sources: [
+        { title: 'Maker sheet', origin: 'manufacturer' },
+        {
+          title: 'Wikipedia',
+          origin: 'public',
+          fields: ['defaults.primerSize'],
+          lowerConfidence: { to: 'low', reason: 'Unverified secondary citation' },
+        },
+        {
+          title: 'Solver',
+          kind: 'computed',
+          fields: ['thermochemistry'],
+          derivedFrom: ['composition'],
+        },
+      ],
+    })
+    expect(fieldConfidence(p, 'values')?.confidence).toBe('high')
+    expect(fieldConfidence(p, 'defaults.primerSize')).toMatchObject({
+      confidence: 'low',
+      base: 'medium',
+      reasons: ['Unverified secondary citation'],
+    })
+    expect(fieldConfidence(p, 'thermochemistry.impetus')).toMatchObject({
+      confidence: 'medium',
+      base: 'medium',
+      derivedFrom: ['composition'],
+    })
+    const batch = recordFieldConfidences(p, ['values', 'thermochemistry.gamma'])
+    expect(batch.unresolved).toEqual([])
+    expect(batch.fields.get('values')?.confidence).toBe('high')
+    expect(batch.fields.get('thermochemistry.gamma')?.confidence).toBe('medium')
+  })
+})
+
+describe('derivedFrom lowering', () => {
+  it('lowers derived confidence to low when any derivedFrom input is medium', () => {
+    const p = provenance.parse({
+      kind: 'published',
+      sources: [
+        { title: 'Community DB', origin: 'community', fields: ['composition'] },
+        {
+          title: 'Solver',
+          kind: 'computed',
+          fields: ['thermochemistry'],
+          derivedFrom: ['composition'],
+        },
+      ],
+    })
+    expect(fieldConfidence(p, 'composition')?.confidence).toBe('medium')
+    expect(fieldConfidence(p, 'thermochemistry')?.confidence).toBe('low')
+  })
+})
+
+describe('provenance basis validation', () => {
+  it('refuses provenance whose confidence cannot be derived', () => {
+    expect(
+      provenance.safeParse({ kind: 'published', sources: [{ title: 'No origin' }] }).success,
+    ).toBe(false)
+    expect(
+      provenance.safeParse({ kind: 'measured', sources: [{ title: 'No method' }] }).success,
+    ).toBe(false)
+    expect(
+      provenance.safeParse({ kind: 'derived', sources: [{ title: 'No inputs' }] }).success,
+    ).toBe(false)
+    expect(provenance.safeParse({ kind: 'fitted', sources: [{ title: 'No basis' }] }).success).toBe(
+      false,
+    )
+  })
+})
+
+describe('provenance lowering and derivedFrom validation', () => {
+  it('refuses raising confidence via lowerConfidence', () => {
+    const photo = provenance.safeParse({
+      kind: 'measured',
+      sources: [
+        {
+          title: 'Photo',
+          method: 'photo',
+          lowerConfidence: { to: 'medium', reason: 'Looks close' },
+        },
+      ],
+    })
+    expect(photo.success).toBe(false)
+    const derived = provenance.safeParse({
+      kind: 'published',
+      sources: [
+        { title: 'Community', origin: 'community', fields: ['a'] },
+        {
+          title: 'Derived from medium',
+          kind: 'derived',
+          fields: ['b'],
+          derivedFrom: ['a'],
+          lowerConfidence: { to: 'medium', reason: 'Try raising low to medium' },
+        },
+      ],
+    })
+    expect(derived.success).toBe(false)
+  })
+
+  it('refuses circular or missing derivedFrom references', () => {
+    const circular = provenance.safeParse({
+      kind: 'derived',
+      sources: [
+        { title: 'A', fields: ['a'], derivedFrom: ['b'] },
+        { title: 'B', fields: ['b'], derivedFrom: ['a'] },
+      ],
+    })
+    expect(circular.success).toBe(false)
+    const missing = provenance.safeParse({
+      kind: 'published',
+      sources: [
+        { title: 'Maker', origin: 'manufacturer', fields: ['diameter'] },
+        { title: 'Solver', kind: 'computed', fields: ['length'], derivedFrom: ['missing'] },
+      ],
+    })
+    expect(missing.success).toBe(false)
+  })
+})

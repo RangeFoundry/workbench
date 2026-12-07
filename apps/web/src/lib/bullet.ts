@@ -2,6 +2,7 @@ import { millerStability, type Projectile } from '@rangefoundry/ballistics'
 import { type Bullet, baseTypes, fromSi, toSi } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/bullet.json' with { type: 'json' }
+import { derivedFieldConfidence } from './confidence.ts'
 import type { FieldRow } from './record-fields.ts'
 import { metersPerFoot, pascalsPerInHg } from './units.ts'
 
@@ -241,10 +242,15 @@ export function millerTwist(r: Pick<Bullet, 'mass' | 'diameter' | 'length'>): nu
 
 /** The computed rows of a bullet page, each with its method on hover. */
 export function computedBulletRows(
-  r: Pick<Bullet, 'mass' | 'diameter' | 'length'> & { tip?: { type: string } | undefined },
+  r: Pick<Bullet, 'mass' | 'diameter' | 'length'> & {
+    tip?: { type: string } | undefined
+    provenance?: Bullet['provenance']
+  },
 ): FieldRow[] {
   const twist = millerTwist(r)
   const density = sectionalDensity(r)
+  const sdConfidence = derivedFieldConfidence(r.provenance, ['mass', 'diameter'])
+  const twistConfidence = derivedFieldConfidence(r.provenance, ['mass', 'diameter', 'length'])
   return [
     ...(density === undefined
       ? []
@@ -256,6 +262,7 @@ export function computedBulletRows(
               id: 'bullet.sectionalDensityMethod',
               message: 'Computed: mass over diameter squared.',
             },
+            ...(sdConfidence && { confidence: sdConfidence }),
           } satisfies FieldRow,
         ]),
     ...(twist === undefined
@@ -276,6 +283,7 @@ export function computedBulletRows(
                     id: 'bullet.millerMethod',
                     message: "Computed: Miller's rule at 2800 ft/s, 59 °F, 29.92 inHg.",
                   },
+            ...(twistConfidence && { confidence: twistConfidence }),
           } satisfies FieldRow,
         ]),
   ]

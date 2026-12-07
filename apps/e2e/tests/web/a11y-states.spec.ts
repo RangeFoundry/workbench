@@ -214,7 +214,7 @@ const states: State[] = [
     open: async (page, check) => {
       await runSavedLoad(page)
       await showResults(page)
-      await page.locator('.result-notes').getByRole('button', { name: 'Show', exact: true }).click()
+      await page.locator('.result-notes').getByRole('button', { name: /^Show/ }).click()
       const list = page.locator('.result-notes-list')
       await expect(list).toBeVisible()
       // one reason open, so its text is read too

@@ -355,7 +355,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize"],
-        "note": "Infobox, Primer type: Berdan or Boxer small pistol."
+        "note": "Infobox, Primer type: Berdan or Boxer small pistol.",
+        "origin": "public"
       }
     ]
   }

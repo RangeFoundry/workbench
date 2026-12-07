@@ -15,7 +15,7 @@ const face = {
   blackDiameter: mm(20),
   decimal: true,
   events: [{ id: 'test-event', name: 'Test event', distance: mm(10000), gauge: mm(4.5) }],
-  provenance: { kind: 'published', sources: [{ title: 'Test rule book' }] },
+  provenance: { kind: 'published', sources: [{ title: 'Test rule book', origin: 'standard' }] },
 }
 
 describe('targetFace', () => {

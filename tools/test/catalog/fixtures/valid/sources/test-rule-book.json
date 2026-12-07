@@ -1,6 +1,7 @@
 {
   "id": "test-rule-book",
   "title": "Test rule book",
+  "origin": "standard",
   "edition": "2026",
   "note": "Rule book note.",
   "url": "https://example.org/rules.pdf",

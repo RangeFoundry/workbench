@@ -98,8 +98,16 @@ describe('checkDesign', () => {
     expect(built.problems).toEqual([expect.objectContaining({ key: 'provenanceKind' })])
   })
 
-  it('takes a name alone with a provenance kind', () => {
-    const d = fromFile({ origin: 'user', provenanceKind: 'measured' }, 'Plain', metric)
+  it('takes a name alone with a provenance kind and method, and refuses measured without a method', () => {
+    const bare = fromFile({ origin: 'user', provenanceKind: 'measured' }, 'Plain', metric)
+    const refused = checkDesign(bare, id)
+    if (!('problems' in refused)) throw new Error('built a measured powder without a method')
+    expect(refused.problems).toContainEqual(expect.objectContaining({ key: 'measurementMethod' }))
+    const d = fromFile(
+      { origin: 'user', provenanceKind: 'measured', measurementMethod: 'scale' },
+      'Plain',
+      metric,
+    )
     expect('powder' in checkDesign(d, id)).toBe(true)
   })
 

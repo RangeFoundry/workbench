@@ -345,6 +345,7 @@ export interface SessionCandidate {
         sources: [{
             title?: string;
             sha256?: string;
+            method: 'chronograph';
             note?: string;
         }];
     };

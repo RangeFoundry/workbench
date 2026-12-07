@@ -199,7 +199,8 @@
         "url": "https://shop.hodgdon.com/accurate-no-2/",
         "retrieved": "2026-10-13",
         "fields": ["name", "grainForm", "propellantBase", "scope"],
-        "terms": "https://hodgdonpowderco.com/terms-of-service/"
+        "terms": "https://hodgdonpowderco.com/terms-of-service/",
+        "origin": "manufacturer"
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",

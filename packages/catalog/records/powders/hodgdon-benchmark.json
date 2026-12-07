@@ -165,7 +165,8 @@
         "page": "p. 3",
         "fields": ["composition"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Hodgdon Powder Co. product page, Hodgdon Benchmark® Extreme Rifle® Powder",
@@ -174,7 +175,8 @@
         "retrieved": "2026-10-13",
         "fields": ["grainForm", "propellantBase", "scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "adi-world-class-powders-faq-is-hodgdon",
@@ -218,7 +220,8 @@
         "page": "p. 1",
         "fields": ["country"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",

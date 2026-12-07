@@ -137,6 +137,7 @@ export function fittedPowder(
     data: {
       origin: 'user',
       provenanceKind: 'fitted',
+      measurementMethod: 'chronograph',
       draft,
       fit: {
         input: [...points.values()].map((s) => ({

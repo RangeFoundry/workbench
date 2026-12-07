@@ -349,7 +349,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize", "defaults.primerMagnum"],
-        "note": "Infobox, Primer type: magnum large rifle."
+        "note": "Infobox, Primer type: magnum large rifle.",
+        "origin": "public"
       }
     ]
   }

@@ -6,7 +6,7 @@ const valid = {
   name: '.22 rimfire',
   diameter: { value: 5.6 },
   cartridges: ['22-long-rifle'],
-  provenance: { kind: 'derived', sources: [{ title: 'Test' }] },
+  provenance: { kind: 'derived', sources: [{ title: 'Test', origin: 'standard' }] },
 }
 
 describe('caliberClass', () => {

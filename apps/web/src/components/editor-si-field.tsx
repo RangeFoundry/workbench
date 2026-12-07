@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react'
 import { Tooltip } from '@mantine/core'
 import { type ReactElement, useState } from 'react'
+import type { ValueConfidence } from '../lib/confidence.ts'
 import { fieldError } from '../lib/field-error.ts'
 import { close, type FieldSpec, type SpecText, specText } from '../lib/field-spec.ts'
 import { tipEvents } from '../lib/theme.ts'
@@ -31,6 +32,7 @@ export function EditorSiField({
   si,
   onChange,
   error,
+  confidence,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -38,6 +40,8 @@ export function EditorSiField({
   onChange: (si: number | undefined) => void
   /** A cross-field error of the schema, shown when the field itself is valid. */
   error?: string | undefined
+  /** Derived confidence metadata shown beside the input when a value is set. */
+  confidence?: ValueConfidence | undefined
 }) {
   const { i18n } = useLingui()
   const shown = (x: number | undefined) => ({
@@ -62,6 +66,7 @@ export function EditorSiField({
         spec={spec}
         system={system}
         value={value}
+        confidence={confidence}
         error={(s) => (left ? fieldError(spec, value, s, i18n) : undefined) ?? error}
         onBlur={() => setLeft(true)}
         onChange={(v) => {

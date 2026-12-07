@@ -241,7 +241,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize", "defaults.primerMagnum"],
-        "note": "Infobox, Primer type: Small Pistol Magnum."
+        "note": "Infobox, Primer type: Small Pistol Magnum.",
+        "origin": "public"
       }
     ]
   }

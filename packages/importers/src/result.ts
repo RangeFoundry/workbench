@@ -30,7 +30,10 @@ export interface SessionCandidate {
   muzzleDistance?: QuantityValue
   strings: { shots: ChronoShot[] }[]
   note?: string
-  provenance: { kind: 'measured'; sources: [{ title?: string; sha256?: string; note?: string }] }
+  provenance: {
+    kind: 'measured'
+    sources: [{ title?: string; sha256?: string; method: 'chronograph'; note?: string }]
+  }
 }
 
 /**
@@ -67,7 +70,7 @@ const maxVelocity = 2000
 
 /** File name, hash and, when a velocity unit named by the caller was used, a note saying so. */
 function provenanceSource(options: ChronoParserOptions, warnings: ChronoDiagnostic[]): Source {
-  const source: Source = {}
+  const source: Source = { method: 'chronograph' }
   if (options.fileName) source.title = options.fileName
   if (options.sha256) source.sha256 = checkSha256(options.sha256)
   // raw keeps only the file's text, so the record states the unit the user named

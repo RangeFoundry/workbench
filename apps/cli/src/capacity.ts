@@ -100,7 +100,9 @@ export function estimateCapacities(records: Records) {
             sources: [
               {
                 title: 'Case capacity estimated from the case outline of the cartridge record',
+                origin: 'public',
                 fields: ['waterCapacity'],
+                lowerConfidence: { to: 'low', reason: 'Estimated from case outline' },
                 note,
               },
             ],

@@ -5,7 +5,10 @@ const base = {
   id: 'test-powder',
   manufacturer: 'test-manufacturer',
   name: 'Powder',
-  provenance: { kind: 'published', sources: [{ title: 'Product page', fields: ['name'] }] },
+  provenance: {
+    kind: 'published',
+    sources: [{ title: 'Product page', origin: 'manufacturer', fields: ['name'] }],
+  },
 } as const
 
 const paths = (record: object) =>
@@ -77,7 +80,7 @@ describe('powder burn-rate charts and scope', () => {
 
 describe('powder country and listed cartridges', () => {
   it('accepts a country with a source that names it, and rejects the other cases', () => {
-    const named = { title: 'Supplier address', fields: ['country'] }
+    const named = { title: 'Supplier address', origin: 'manufacturer', fields: ['country'] }
     const sources = (...more: object[]) => ({
       kind: 'published',
       sources: [...base.provenance.sources, ...more],
@@ -88,7 +91,7 @@ describe('powder country and listed cartridges', () => {
       paths({
         ...base,
         country: 'FI',
-        provenance: { kind: 'published', sources: [{ title: 'Sheet' }] },
+        provenance: { kind: 'published', sources: [{ title: 'Sheet', origin: 'manufacturer' }] },
       }),
     ).toEqual(['country'])
     expect(paths({ ...base, country: 'FI' })).toEqual(['country'])

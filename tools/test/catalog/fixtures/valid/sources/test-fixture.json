@@ -1,4 +1,6 @@
 {
   "id": "test-fixture",
-  "title": "Test fixture"
+  "title": "Test fixture",
+  "origin": "public",
+  "method": "chronograph"
 }

@@ -752,7 +752,7 @@ describe('POST /interior/load-file, references', () => {
       origin: 'catalogue',
       id: 'described',
       name: 'Described',
-      provenance: { kind: 'measured', sources: [{ title: 'Test' }] },
+      provenance: { kind: 'measured', sources: [{ title: 'Test', method: 'chronograph' }] },
       powder: { manufacturer: 'catalogue:example-a', name: 'Described' },
     })
     expect((await simulate(body)).status).toBe(200)

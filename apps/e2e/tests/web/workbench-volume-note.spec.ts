@@ -36,7 +36,7 @@ test('a record capacity and a volume typed over the measured capacity show the n
     .press('Control+Enter')
   await expect(message).toHaveCount(1, { timeout: 15_000 })
   // what to enter is its reason, shown on demand in the open list
-  await line.getByRole('button', { name: 'Show', exact: true }).click()
+  await line.getByRole('button', { name: /^Show/ }).click()
   await expect(message).toBeVisible()
   const reason = message.locator('.result-note-reason')
   await expect(reason).toBeHidden()

@@ -188,6 +188,7 @@
           "kind": "measured",
           "sources": [
             {
+              "method": "chronograph",
               "title": "day1.csv"
             }
           ]

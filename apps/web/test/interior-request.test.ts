@@ -25,8 +25,9 @@ const record = JSON.parse(
     'utf8',
   ),
 )
-// the record names its source by id; the schema needs a title
+// the record names its source by id; the schema needs a title and origin
 record.provenance.sources[0].title = 'Synthetic test data'
+record.provenance.sources[0].origin = 'public'
 const demo = powder.parse(record)
 
 it('hands the tuning route the load the workbench runs, as its run parses it', () => {

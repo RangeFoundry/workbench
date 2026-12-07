@@ -142,7 +142,8 @@
         "url": "https://vihtavuori.com/powder/3n37-powder/",
         "retrieved": "2026-10-13",
         "fields": ["grainForm"],
-        "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/"
+        "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
+        "origin": "manufacturer"
       },
       {
         "source": "vihtavuori-reloading-data-release-14-9-2026",
@@ -192,7 +193,8 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "vihtavuori-safety-data-sheet-n-powder-revised-03",
@@ -209,7 +211,8 @@
         "retrieved": "2026-11-15",
         "fields": ["grainDimensions"],
         "terms": "https://vihtavuori.com/company/disclaimers/legal-notice/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",

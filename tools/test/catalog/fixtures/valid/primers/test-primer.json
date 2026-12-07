@@ -7,7 +7,8 @@
     "kind": "published",
     "sources": [
       {
-        "title": "Test primer data sheet"
+        "title": "Test primer data sheet",
+        "origin": "public"
       }
     ]
   }

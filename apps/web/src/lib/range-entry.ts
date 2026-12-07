@@ -153,7 +153,10 @@ const changeString =
               date: localDate(context.now),
               device: { kind: 'other' },
               strings: [],
-              provenance: { kind: 'measured', sources: [{ entry: 'range' }] },
+              provenance: {
+                kind: 'measured',
+                sources: [{ entry: 'range', method: 'chronograph' }],
+              },
             },
           }
     const at = stringIndex(base, step)

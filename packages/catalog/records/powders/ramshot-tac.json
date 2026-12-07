@@ -192,7 +192,8 @@
         "retrieved": "2026-10-12",
         "fields": ["composition"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Hodgdon Powder Co. product page, Ramshot TAC® Rifle Powder",
@@ -201,7 +202,8 @@
         "retrieved": "2026-10-13",
         "fields": ["grainForm", "propellantBase", "scope"],
         "terms": "https://hodgdonpowderco.com/terms-of-service/",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "hodgdon-annual-manual-2025-rifle-and-pistol",

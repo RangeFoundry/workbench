@@ -229,6 +229,12 @@ msgstr "{count} selected (max {max})"
 msgid "holeDetection.holeOfSize"
 msgstr "{diameter} hole"
 
+msgid "confidence.sim.driverLine"
+msgstr "{driver}: {level} ({reason})"
+
+msgid "confidence.sim.driverDetail"
+msgstr "{driver}: {reason}."
+
 msgid "holeDetection.faceChoice"
 msgstr "{face} ({outer}): {event}, {distance}"
 
@@ -865,6 +871,9 @@ msgstr "Appearance"
 msgid "chargeTarget.apply"
 msgstr "Apply"
 
+msgid "confidence.reason.outlineCapacity"
+msgstr "approximate volume from cartridge design outline"
+
 msgid "reportIssue.areaLabel"
 msgstr "Area"
 
@@ -879,6 +888,12 @@ msgstr "Arrow keys move the cursor, Shift for single pixels, Control for large s
 
 msgid "recordFields.asPrinted"
 msgstr "As printed: {printed}"
+
+msgid "confidence.reason.defaultTempCoeff"
+msgstr "assumed grain-form temperature coefficient away from fit reference"
+
+msgid "confidence.basis.assumed"
+msgstr "Assumed value."
 
 msgid "bulletDesigner.assumed"
 msgstr "Assumed: {value}"
@@ -1231,6 +1246,24 @@ msgstr "Bullet lead time"
 msgid "trajectoryInput.length"
 msgstr "Bullet length (optional)"
 
+msgid "confidence.driver.bulletSeating"
+msgstr "Bullet length and seating"
+
+msgid "confidence.reason.bulletLengthTyped"
+msgstr "bullet length edited without a stated measurement method"
+
+msgid "confidence.reason.bulletLengthPhoto"
+msgstr "bullet length estimated from a photograph"
+
+msgid "confidence.reason.bulletLengthEstimated"
+msgstr "bullet length estimated in record"
+
+msgid "confidence.reason.bulletLengthCaliper"
+msgstr "bullet length measured with a caliper"
+
+msgid "confidence.reason.noBulletLength"
+msgstr "bullet length not given"
+
 msgid "interiorInput.bulletMass"
 msgstr "Bullet mass"
 
@@ -1249,8 +1282,14 @@ msgstr "Bullet mass up to"
 msgid "firearmFields.landsBullet"
 msgstr "Bullet of the lands contact"
 
+msgid "confidence.reason.bulletNoSource"
+msgstr "bullet source not stated"
+
 msgid "interiorInput.travel"
 msgstr "Bullet travel"
+
+msgid "confidence.reason.unseatedEstimated"
+msgstr "bullet volume below case mouth is estimated"
 
 msgid "disciplines.row.bulletTypes"
 msgstr "Bullets"
@@ -1375,6 +1414,9 @@ msgstr "Calibrate: scale references, rotation and origin"
 msgid "targetEditor.calibratePhotoHasScale"
 msgstr "Calibrate: the photo has no scale yet; mark a reference of known size"
 
+msgid "confidence.method.caliper"
+msgstr "Caliper"
+
 msgid "bulletPhoto.caliperHelp"
 msgstr "Caliper sizes give the scale without a ruler and check it with one. Together they reveal a tilted bullet or a shadow in the cut-out."
 
@@ -1468,6 +1510,9 @@ msgstr "Cartridge designer"
 msgid "cartridgeRecord.dimensions.cartridge"
 msgstr "Cartridge dimensions"
 
+msgid "confidence.reason.powderUnlisted"
+msgstr "cartridge is not listed by the powder maker"
+
 msgid "cartridgeRecord.meaning.l3PlusG"
 msgstr "cartridge L3 plus the chamber G"
 
@@ -1524,6 +1569,9 @@ msgstr "Cartridges, {filters}"
 
 msgid "cartridgeRecord.case"
 msgstr "Case"
+
+msgid "confidence.driver.capacity"
+msgstr "Case capacity"
 
 msgid "units.quantity.capacity"
 msgstr "Case capacity"
@@ -1645,6 +1693,9 @@ msgstr "Chamber neck length"
 msgid "cartridgeDesigner.chamberShoulderAngle"
 msgstr "Chamber shoulder angle"
 
+msgid "confidence.reason.unmeasuredVolume"
+msgstr "chamber volume entered without a measured capacity"
+
 msgid "powderTune.chamberVolumeFactor"
 msgstr "Chamber volume factor"
 
@@ -1693,6 +1744,9 @@ msgstr "Charge ({unit})"
 msgid "chargeTarget.title"
 msgstr "Charge for a target"
 
+msgid "confidence.reason.outsideFitRange"
+msgstr "charge is outside the fitted range"
+
 msgid "interiorInput.charge"
 msgstr "Charge mass"
 
@@ -1719,6 +1773,9 @@ msgstr "Choose a cartridge first"
 
 msgid "powderTune.chooseLoad"
 msgstr "Choose a load; it opens in the workbench, where its Measurements link fits the powder."
+
+msgid "powderDesigner.chooseMeasurementMethod"
+msgstr "Choose a measurement method."
 
 msgid "bulletPhoto.chooseHelp"
 msgstr "Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded."
@@ -1749,6 +1806,9 @@ msgstr "Choose…"
 
 msgid "settingsSections.installChrome"
 msgstr "Chrome, Edge: Install in the address bar or the browser menu."
+
+msgid "confidence.method.chronograph"
+msgstr "Chronograph"
 
 msgid "sessionSummary.chronoFile"
 msgstr "Chronograph file"
@@ -1888,6 +1948,9 @@ msgstr "Color {color}"
 msgid "targetDesigner.fillHelp"
 msgstr "Color of the zone this ring line bounds on the outside."
 
+msgid "confidence.origin.community"
+msgstr "community"
+
 msgid "recordSources.origin.community"
 msgstr "community"
 
@@ -1965,6 +2028,12 @@ msgstr "Computing {done, decimal} of {total, decimal} powders"
 
 msgid "powderCompare.computingPowdersShort"
 msgstr "Computing powders."
+
+msgid "recordSources.column.confidence"
+msgstr "Confidence"
+
+msgid "confidence.heading"
+msgstr "Confidence: {level}"
 
 msgid "firearms.column.configuration"
 msgstr "Configuration"
@@ -2251,6 +2320,9 @@ msgstr "Derived and assumed values are not dimensioned."
 msgid "cartridgeDesigner.derivedDrawing"
 msgstr "Derived by the drawing: {value}"
 
+msgid "confidence.basis.derived"
+msgstr "Derived from other values in the design."
+
 msgid "cartridgeDesigner.derivedDesign"
 msgstr "Derived from the design"
 
@@ -2325,6 +2397,9 @@ msgstr "Diameter, caliper (optional)"
 
 msgid "bulletCompare.difference"
 msgstr "difference to the first bullet"
+
+msgid "confidence.basis.measuredMethod"
+msgstr "Direct measurement."
 
 msgid "holeDetection.discipline"
 msgstr "discipline"
@@ -2650,8 +2725,17 @@ msgstr "Entered"
 msgid "sourceLink.entry.range"
 msgstr "Entered at the range"
 
+msgid "confidence.entry.range"
+msgstr "Entered in range mode"
+
+msgid "confidence.entry.targetDesigner"
+msgstr "Entered in the target designer"
+
 msgid "sourceLink.entry.targetDesigner"
 msgstr "Entered in the target designer"
+
+msgid "confidence.basis.entered"
+msgstr "Entered without a stated measurement method."
 
 msgid "log.entries"
 msgstr "Entries"
@@ -2676,6 +2760,9 @@ msgstr "ES {value}"
 
 msgid "sessionSummary.esN"
 msgstr "ES, n = {n}"
+
+msgid "confidence.reason.estimatedCapacity"
+msgstr "estimated capacity record"
 
 msgid "photoQuality.rule.evenLight"
 msgstr "Even light, no reflection"
@@ -2947,6 +3034,12 @@ msgstr "Fitted"
 
 msgid "recordFields.fittedGroup"
 msgstr "Fitted (simulated, with {k, decimal} standard uncertainties)"
+
+msgid "confidence.reason.resistanceMissing"
+msgstr "fitted bore-resistance law is not applied"
+
+msgid "confidence.reason.fittedWithinRange"
+msgstr "fitted burn model within its range"
 
 msgid "recordFields.energyRatioMedianNote"
 msgstr "Fitted energy over thermochemistry energy (impetus over gamma minus 1); median of the {powders} powders with thermochemistry {median}. Below 1 is expected: the fit also carries the losses the model leaves out."
@@ -3308,6 +3401,9 @@ msgstr "Hide panels"
 msgid "targetEditor.high"
 msgstr "high"
 
+msgid "confidence.level.high"
+msgstr "High"
+
 msgid "targetEditor.highLeft"
 msgstr "high left"
 
@@ -3346,6 +3442,9 @@ msgstr "hollow point"
 
 msgid "bulletDesigner.hollowRound"
 msgstr "hollow round"
+
+msgid "confidence.reason.cavityAssumed"
+msgstr "hollow-base cavity depth is assumed"
 
 msgid "values.hollowPoint"
 msgstr "hollow-point"
@@ -3779,6 +3878,9 @@ msgstr "Load"
 msgid "sessionSummary.loadExample"
 msgstr "Load example"
 
+msgid "confidence.reason.outsideModelRegime"
+msgstr "load is outside the fitted model regime"
+
 msgid "log.column.ammunition"
 msgstr "Load or ammunition"
 
@@ -3938,11 +4040,23 @@ msgstr "Lot burn rate change"
 msgid "targetEditor.low"
 msgstr "low"
 
+msgid "confidence.level.low"
+msgstr "Low"
+
+msgid "confidence.sim.lowWarningLine"
+msgstr "Low confidence in peak pressure ({drivers})."
+
 msgid "targetEditor.lowLeft"
 msgstr "low left"
 
 msgid "targetEditor.lowRight"
 msgstr "low right"
+
+msgid "recordSources.lowered"
+msgstr "Lowered to {level}: {reason}"
+
+msgid "confidence.loweredLine"
+msgstr "Lowered: {reason}"
 
 msgid "disciplines.row.maxMagnification"
 msgstr "Magnification up to"
@@ -3970,6 +4084,9 @@ msgstr "Maker and product, when no saved load was fired."
 
 msgid "bulletPhoto.makingSample"
 msgstr "Making the sample photograph…"
+
+msgid "confidence.origin.manufacturer"
+msgstr "manufacturer"
 
 msgid "recordSources.origin.manufacturer"
 msgstr "manufacturer"
@@ -4151,17 +4268,29 @@ msgstr "Measured depth of the hollow base. Empty: its radius, an assumption the 
 msgid "bulletPhoto.measuredFrom"
 msgstr "Measured from a photograph ({width} × {height} px, {scale} px/mm ± {uncertainty} %, no image stored)."
 
+msgid "confidence.basis.photograph"
+msgstr "Measured from a photograph."
+
 msgid "firearmFields.overallLengthAtLandsHelp"
 msgstr "Measured overall length with the bullet touching the lands."
 
 msgid "safety.item.measured"
 msgstr "Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe."
 
+msgid "confidence.reason.measuredCapacity"
+msgstr "measured water capacity"
+
+msgid "confidence.basis.caliperScale"
+msgstr "Measured with a caliper as the photograph scale basis."
+
 msgid "bulletPhoto.measured"
 msgstr "Measured, with standard uncertainty"
 
 msgid "seatingPreview.measuredCapacityDesigned"
 msgstr "Measured: water to the mouth of your fired cases. Empty: not given, and so is the volume behind the bullet."
+
+msgid "powderDesigner.measurementMethod"
+msgstr "Measurement method"
 
 msgid "safety.item.records"
 msgstr "Measurements, statistics, group sizes, scores and records shown here can contain errors."
@@ -4171,6 +4300,9 @@ msgstr "measuring position"
 
 msgid "cartridgeRecord.factName.m"
 msgstr "Measuring position"
+
+msgid "confidence.level.medium"
+msgstr "Medium"
 
 msgid "federationRecord.memberOf"
 msgstr "Member of"
@@ -4187,6 +4319,9 @@ msgstr "Metal"
 msgid "cartridgeRecord.method"
 msgstr "Method"
 
+msgid "recordSources.column.method"
+msgstr "Method"
+
 msgid "cartridgeRecord.meaning.method"
 msgstr "Method: the pressure measuring method"
 
@@ -4195,6 +4330,9 @@ msgstr "Metric (SI)"
 
 msgid "units.preset.metricGrains"
 msgstr "Metric, common use"
+
+msgid "confidence.method.micrometer"
+msgstr "Micrometer"
 
 msgid "powderDesigner.min"
 msgstr "Min"
@@ -4225,6 +4363,9 @@ msgstr "Model output from fitted M3 parameters, not manufacturer data."
 
 msgid "powderRecord.modelParameters"
 msgstr "Model parameters"
+
+msgid "confidence.reason.powderTyped"
+msgstr "model parameters entered without a powder record"
 
 msgid "powderTune.moderate"
 msgstr "moderate"
@@ -5198,6 +5339,9 @@ msgstr "Peak pressure"
 msgid "powderCompare.peakPressure"
 msgstr "Peak pressure"
 
+msgid "confidence.sim.tooltipHead"
+msgstr "Peak pressure confidence: {level} (lowest of the driving inputs)"
+
 msgid "powderCompare.peakPressureUnit"
 msgstr "Peak pressure, {unit}"
 
@@ -5231,6 +5375,9 @@ msgstr "Photo: add, replace or remove; contrast and darken"
 msgid "targetEditor.photoChooseDropPaste"
 msgstr "Photo: choose, drop or paste one; it stays in this browser and is never uploaded"
 
+msgid "confidence.method.photo"
+msgstr "Photograph"
+
 msgid "bulletPhoto.messages"
 msgstr "Photograph messages"
 
@@ -5245,6 +5392,9 @@ msgstr "Pick one hole"
 
 msgid "values.piezo"
 msgstr "piezo"
+
+msgid "confidence.method.piezo"
+msgstr "Piezo transducer"
 
 msgid "targetEditor.pink"
 msgstr "Pink"
@@ -5315,6 +5465,9 @@ msgstr "polymer-tip"
 msgid "disciplines.row.positions"
 msgstr "Positions"
 
+msgid "confidence.driver.powder"
+msgstr "Powder"
+
 msgid "powderCompare.powder"
 msgstr "Powder"
 
@@ -5336,8 +5489,17 @@ msgstr "Powder data is unavailable right now."
 msgid "page.powdersDesigner"
 msgstr "Powder designer"
 
+msgid "confidence.reason.powderNoSource"
+msgstr "powder fit source not stated"
+
+msgid "confidence.reason.powderLowFit"
+msgstr "powder fitted to third-party or community data"
+
 msgid "interiorInput.chargeHelp"
 msgstr "Powder mass of one round, in the mass unit shown."
+
+msgid "confidence.reason.powderEdited"
+msgstr "powder model parameters edited by hand"
 
 msgid "powderTune.powderName"
 msgstr "Powder name"
@@ -5422,6 +5584,9 @@ msgstr "Pressure range: {label}, plus and minus {percent} %"
 
 msgid "interiorInput.referencePressureHelp"
 msgstr "Pressure the vivacity burn law refers to, in the pressure unit shown."
+
+msgid "confidence.method.transducer"
+msgstr "Pressure transducer"
 
 msgid "workbench.replacedPrimer"
 msgstr "primer {id}"
@@ -5552,6 +5717,9 @@ msgstr "Properties"
 msgid "powderDesigner.provenance"
 msgstr "Provenance"
 
+msgid "confidence.origin.public"
+msgstr "public"
+
 msgid "recordSources.origin.public"
 msgstr "public"
 
@@ -5566,6 +5734,15 @@ msgstr "Published"
 
 msgid "powderDesigner.published"
 msgstr "Published"
+
+msgid "confidence.reason.publishedBulletSeating"
+msgstr "published bullet and cartridge dimensions"
+
+msgid "confidence.reason.makerCapacity"
+msgstr "published capacity record"
+
+msgid "confidence.reason.thirdPartyCapacity"
+msgstr "published capacity record (third-party)"
 
 msgid "targetEditor.purple"
 msgstr "Purple"
@@ -6074,6 +6251,9 @@ msgstr "Rule books ({count})"
 msgid "federationRecord.ruleBooksTable"
 msgstr "Rule books table"
 
+msgid "confidence.method.ruler"
+msgstr "Ruler"
+
 msgid "disciplines.rules"
 msgstr "Rules"
 
@@ -6130,6 +6310,9 @@ msgstr "Saved loads with this powder"
 
 msgid "powderTune.savesFittedNotHandTuned"
 msgstr "Saves the fitted values, not the hand-tuned ones. Type those on the workbench."
+
+msgid "confidence.method.scale"
+msgstr "Scale"
 
 msgid "holeDetection.scale"
 msgstr "Scale"
@@ -6575,6 +6758,12 @@ msgstr "Source"
 msgid "repositoryLink.label"
 msgstr "Source code on GitHub"
 
+msgid "powderDesigner.sourceOrigin"
+msgstr "Source origin"
+
+msgid "confidence.sourceLine"
+msgstr "Source: {source}"
+
 msgid "listSources.button"
 msgstr "Source: {text}"
 
@@ -6586,6 +6775,9 @@ msgstr "Sources ({kind})"
 
 msgid "recordSources.table"
 msgstr "Sources table"
+
+msgid "confidence.method.sparkRange"
+msgstr "Spark range"
 
 msgid "powderDesigner.specificEnergy"
 msgstr "Specific energy"
@@ -6619,6 +6811,12 @@ msgstr "Stage points"
 
 msgid "events.stages"
 msgstr "Stages"
+
+msgid "confidence.origin.standard"
+msgstr "standard"
+
+msgid "recordSources.origin.standard"
+msgstr "standard"
 
 msgid "caseGroup.capacitySpreadHelp"
 msgstr "Standard deviation of the water capacity over the cases measured."
@@ -6676,6 +6874,9 @@ msgstr "Started from {name}."
 
 msgid "cartridgeDesigner.startedFrom"
 msgstr "Started from {name}."
+
+msgid "confidence.reason.caseStatedCapacity"
+msgstr "stated capacity of the brass record"
 
 msgid "trajectoryInput.pressure"
 msgstr "Station pressure"
@@ -6903,6 +7104,9 @@ msgstr "Temperature"
 
 msgid "powderTune.temperature"
 msgstr "Temperature ({unit})"
+
+msgid "confidence.reason.noTempCoeff"
+msgstr "temperature differs from fit reference without a temperature coefficient"
 
 msgid "powderTune.temperatureFactor"
 msgstr "Temperature factor"
@@ -7309,6 +7513,15 @@ msgstr "These strings cannot tell one of the values apart from the burn coeffici
 msgid "powderTune.heldTemperature"
 msgstr "These strings cannot tell the temperature factor from the burn coefficient. It stays at 1 and only the burn coefficient is fitted. Add strings at temperatures further apart."
 
+msgid "confidence.origin.thirdParty"
+msgstr "third-party"
+
+msgid "recordSources.origin.thirdParty"
+msgstr "third-party"
+
+msgid "confidence.reason.bulletLengthThirdParty"
+msgstr "third-party or derived bullet length"
+
 msgid "preRelease.updatedMessage"
 msgstr "This app was updated in another tab. Reload this tab to keep saving."
 
@@ -7648,6 +7861,9 @@ msgstr "Used by the stability estimate, the bore resistance of a fitted powder a
 msgid "interiorInput.bulletDiameterHelp"
 msgstr "Used by the trajectory, stability and groups. The interior run uses the bore diameter of the Cartridge card."
 
+msgid "confidence.reason.bulletDesignLength"
+msgstr "user bullet length without a stated measurement method"
+
 msgid "powderDesigner.userDesignWorkbenchMarks"
 msgstr "User design: the workbench marks every result computed with it."
 
@@ -7763,6 +7979,9 @@ msgid "states.warning"
 msgstr "Warning"
 
 msgid "cases.column.capacity"
+msgstr "Water capacity"
+
+msgid "confidence.method.waterCapacity"
 msgstr "Water capacity"
 
 msgid "recordFields.waterCapacity"

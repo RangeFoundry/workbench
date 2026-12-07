@@ -26,6 +26,7 @@ export const targetBullet: Bullet = {
     sources: [
       {
         title: 'Example A catalog',
+        origin: 'manufacturer',
         url: 'https://example.com/catalog',
         retrieved: '2026-01-01',
         fields: [
@@ -70,6 +71,7 @@ export const matchBullet: Bullet = {
     sources: [
       {
         title: 'Example B catalog',
+        origin: 'manufacturer',
         url: 'https://example.com/catalog-b',
         retrieved: '2026-01-01',
       },

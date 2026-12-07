@@ -49,6 +49,28 @@ function withRanges(draft: UserPowder['draft']): UserPowder['draft'] {
   }
 }
 
+/** Builds a truthful provenance source from `data`, never fabricating a measurement method or maker origin. */
+function provenanceSource(data: UserPowder) {
+  if (data.fit) {
+    return { title: userSource, method: data.measurementMethod ?? ('chronograph' as const) }
+  }
+  if (data.provenanceKind === 'measured') {
+    return {
+      title: userSource,
+      ...(data.measurementMethod && { method: data.measurementMethod }),
+      ...(data.sourceOrigin && { origin: data.sourceOrigin }),
+    }
+  }
+  if (data.sourceOrigin) {
+    return { title: userSource, origin: data.sourceOrigin }
+  }
+  return {
+    title: userSource,
+    origin: 'community' as const,
+    lowerConfidence: { to: 'low' as const, reason: 'Source origin not stated' },
+  }
+}
+
 /** An empty Min or Max of a thermochemistry range counts as its value. */
 export function powderOf(
   data: UserPowder,
@@ -60,7 +82,7 @@ export function powderOf(
     id,
     manufacturer: userMaker,
     name: name.trim() || fallbackName,
-    provenance: { kind: data.provenanceKind, sources: [{ title: userSource }] },
+    provenance: { kind: data.provenanceKind, sources: [provenanceSource(data)] },
   })
   return parsed.success
     ? { powder: parsed.data }

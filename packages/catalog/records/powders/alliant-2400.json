@@ -188,7 +188,8 @@
         "page": "pp. 2-3",
         "fields": ["composition"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "alliant-powder-reloader-s-guide-2023",
@@ -244,7 +245,8 @@
         "page": "section 3",
         "fields": ["propellantBase"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "derived"
+        "kind": "derived",
+        "origin": "manufacturer"
       },
       {
         "title": "Alliant Powder product page, 2400",
@@ -253,7 +255,8 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Alliant Powder SDS \"15-25 Smokeless Powder\", revision 03/01/2017, version 2.0",
@@ -263,7 +266,8 @@
         "page": "section 1",
         "fields": ["country"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "title": "Alliant Powder SDS \"15-25 Smokeless Powder\", revision 03/01/2017, version 2.0",
@@ -273,7 +277,8 @@
         "page": "section 14",
         "fields": ["transport"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       },
       {
         "source": "lovex-reloading-guide-2019-edition-1-explosia",

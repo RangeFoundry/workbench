@@ -5,6 +5,7 @@ import { isWebLink, type Provenance, type Source } from '@rangefoundry/schema'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
+import { confidenceLabel, methodLabels } from '../lib/confidence.ts'
 import { fieldLabel } from '../lib/field-labels.ts'
 import englishMessages from '../locales/en/components/sources.json' with { type: 'json' }
 import { Day } from './day.tsx'
@@ -33,6 +34,8 @@ export const provenanceKinds: Record<Provenance['kind'], MessageDescriptor> = {
 const columns = {
   origin: /*i18n*/ { id: 'recordSources.column.origin', message: 'Origin' },
   kind: /*i18n*/ { id: 'recordSources.column.kind', message: 'Kind' },
+  method: /*i18n*/ { id: 'recordSources.column.method', message: 'Method' },
+  lowerConfidence: /*i18n*/ { id: 'recordSources.column.confidence', message: 'Confidence' },
   retrieved: /*i18n*/ { id: 'recordSources.column.retrieved', message: 'Retrieved' },
   license: /*i18n*/ { id: 'recordSources.column.license', message: 'License' },
   terms: /*i18n*/ { id: 'recordSources.column.terms', message: 'Terms' },
@@ -45,6 +48,8 @@ const columnKeys = Object.keys(columns) as (keyof typeof columns)[]
 /** Who stands behind a source, as the schema names it. */
 const origins: Record<string, MessageDescriptor> = {
   manufacturer: /*i18n*/ { id: 'recordSources.origin.manufacturer', message: 'manufacturer' },
+  standard: /*i18n*/ { id: 'recordSources.origin.standard', message: 'standard' },
+  'third-party': /*i18n*/ { id: 'recordSources.origin.thirdParty', message: 'third-party' },
   public: /*i18n*/ { id: 'recordSources.origin.public', message: 'public' },
   community: /*i18n*/ { id: 'recordSources.origin.community', message: 'community' },
 }
@@ -136,6 +141,32 @@ function CoversCell({ fields, kind }: { fields: string[] | undefined; kind: stri
   )
 }
 
+function SourceConfidenceCells({ source: s, has }: { source: Source; has: Has }) {
+  const { i18n } = useLingui()
+  return (
+    <>
+      {has('method') && (
+        <TableTd role="cell" data-label={i18n._(columns.method)}>
+          {s.method && i18n._(methodLabels[s.method])}
+        </TableTd>
+      )}
+      {has('lowerConfidence') && (
+        <TableTd role="cell" data-label={i18n._(columns.lowerConfidence)}>
+          {s.lowerConfidence &&
+            i18n._({
+              id: 'recordSources.lowered',
+              message: 'Lowered to {level}: {reason}',
+              values: {
+                level: confidenceLabel(s.lowerConfidence.to, i18n),
+                reason: s.lowerConfidence.reason,
+              },
+            })}
+        </TableTd>
+      )}
+    </>
+  )
+}
+
 /** `inGroup`: under its document's head row, headed by its page (or "No page stated"), the document's own data being in the head. */
 function SourceRow({
   source: s,
@@ -178,6 +209,7 @@ function SourceRow({
           {i18n._(provenanceKinds[s.kind ?? recordKind])}
         </TableTd>
       )}
+      <SourceConfidenceCells source={s} has={has} />
       {has('retrieved') && (
         <TableTd role="cell" className="nowrap" data-label={i18n._(columns.retrieved)}>
           {s.retrieved && <Day day={s.retrieved} />}

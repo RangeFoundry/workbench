@@ -22,6 +22,7 @@ import {
   parseNumber,
 } from '../i18n/number.ts'
 import { ambiguousMessage } from '../lib/ambiguous-number.ts'
+import type { ValueConfidence } from '../lib/confidence.ts'
 import {
   type FieldSpec,
   type FieldValue,
@@ -43,6 +44,7 @@ import {
 } from '../lib/field-unit.ts'
 import { tipEvents } from '../lib/theme.ts'
 import { type Quantity, twistTyped, type Unit, type UnitSystem } from '../lib/units.ts'
+import { ConfidenceMark } from './confidence-mark.tsx'
 
 /** The value follows the seated bullet, is the record's, is above a limit or refused, differs from the record, or is derived by the drawing (the designers). */
 export type FieldFlag = {
@@ -383,14 +385,27 @@ function FieldInput({
 
 const noValue: FieldValue = { text: '', si: undefined }
 
-/** The input's container: the control `beside` it, and the input wrapped by `wrap`. */
-const containerProps = (beside: ReactNode, wrap: false | ((input: ReactNode) => ReactNode)) =>
-  beside !== undefined || wrap
+/** The input's container: the control `beside` it, the input wrapped by `wrap`, and an optional confidence pill `after` it. */
+const containerProps = (
+  beside: ReactNode,
+  wrap: false | ((input: ReactNode) => ReactNode),
+  confidence?: ValueConfidence,
+) =>
+  beside !== undefined || wrap || confidence !== undefined
     ? {
         inputContainer: (input: ReactNode) => (
           <>
             {beside}
-            {wrap ? wrap(input) : input}
+            {confidence ? (
+              <div className="field-with-confidence">
+                {wrap ? wrap(input) : input}
+                <ConfidenceMark info={confidence} compact />
+              </div>
+            ) : wrap ? (
+              wrap(input)
+            ) : (
+              input
+            )}
           </>
         ),
       }
@@ -482,6 +497,7 @@ export function NumberField({
   disabled,
   defaulted,
   stepper,
+  confidence,
 }: {
   spec: FieldSpec
   system: UnitSystem
@@ -519,6 +535,8 @@ export function NumberField({
   defaulted?: true | undefined
   /** Minus and plus buttons by this step, SI; `true` for the shown unit's step. */
   stepper?: number | true | undefined
+  /** Derived confidence pill shown beside the input outside the label. */
+  confidence?: ValueConfidence | undefined
 }) {
   const value = given ?? noValue
   // the language shown: the field writes its decimal mark and reads text in it
@@ -601,6 +619,7 @@ export function NumberField({
         ((input: ReactNode) => (
           <Stepper label={specLabel} down={nudge(-1)} up={nudge(1)} input={input} said={said} />
         )),
+      confidence,
     ),
   }
   const change = (raw: string, typed: boolean) => {

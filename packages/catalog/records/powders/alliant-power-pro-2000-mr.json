@@ -82,7 +82,8 @@
         "url": "https://www.alliantpowder.com/products/powder/power_pro_2000.aspx",
         "retrieved": "2026-10-13",
         "fields": ["grainForm"],
-        "terms": "https://www.thekineticgroup.com/termsconditions.html"
+        "terms": "https://www.thekineticgroup.com/termsconditions.html",
+        "origin": "manufacturer"
       },
       {
         "source": "alliant-reloader-s-guide-2023-metallic-tables",
@@ -109,7 +110,8 @@
         "retrieved": "2026-11-15",
         "fields": ["scope"],
         "terms": "https://www.thekineticgroup.com/termsconditions.html",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       }
     ]
   }

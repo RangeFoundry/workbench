@@ -100,6 +100,7 @@ export function FieldStrip({
                 label={stripLabel(i, system, i18n)}
                 notes={rowNotes(i.row, i18n)}
                 unit={{ now: now.unit, also: also.map((p) => p.unit) }}
+                confidence={i.row.confidence}
               >
                 <Sized
                   now={<span className="fact-number">{now.number}</span>}

@@ -92,7 +92,8 @@
         "url": "https://www.norma-ammunition.com/products/components/gunpowder/norma-217---20902175",
         "retrieved": "2026-10-13",
         "fields": ["name"],
-        "terms": "https://www.norma-ammunition.com/about-norma/impressum"
+        "terms": "https://www.norma-ammunition.com/about-norma/impressum",
+        "origin": "manufacturer"
       },
       {
         "source": "norma-reloading-data-web-pages-2026-10-13",
@@ -127,7 +128,8 @@
         "retrieved": "2026-11-15",
         "fields": ["bulkDensity", "scope"],
         "terms": "https://www.norma-ammunition.com/about-norma/impressum",
-        "kind": "published"
+        "kind": "published",
+        "origin": "manufacturer"
       }
     ]
   }

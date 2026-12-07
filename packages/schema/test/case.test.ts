@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { cartridgeCase, caseMaterials, catalogueCase } from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
-const provenance = { kind: 'published', sources: [{ title: 'Example catalogue' }] }
+const provenance = {
+  kind: 'published',
+  sources: [{ title: 'Example catalogue', origin: 'manufacturer' }],
+}
 const record = {
   id: 'example-308-win-brass',
   origin: 'catalogue',

@@ -15,14 +15,16 @@
         "edition": "2021-06-02",
         "url": "https://www.shootingtimes.com/editorial/68-western-short-action-277-caliber-cartridge/393061",
         "retrieved": "2026-11-18",
-        "terms": "https://www.outdoorsg.com/about/terms-of-service/"
+        "terms": "https://www.outdoorsg.com/about/terms-of-service/",
+        "origin": "third-party"
       },
       {
         "title": "6.8 Western",
         "publisher": "Handloader",
         "url": "https://www.handloadermagazine.com/6-8-western",
         "retrieved": "2026-11-18",
-        "terms": "https://www.handloadermagazine.com/"
+        "terms": "https://www.handloadermagazine.com/",
+        "origin": "third-party"
       }
     ]
   }

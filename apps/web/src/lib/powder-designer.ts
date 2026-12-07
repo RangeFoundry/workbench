@@ -3,8 +3,11 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import {
   fromSi,
+  type MeasurementMethod,
+  measurementMethods,
   type Powder,
   type QuantityKind,
+  type SourceOrigin,
   toSi,
   type UserPowder,
   type UserPowderFit,
@@ -58,6 +61,14 @@ export const provenanceKinds = [
   'fitted',
   'computed',
 ] as const satisfies readonly ProvenanceKind[]
+export const sourceOrigins = [
+  'manufacturer',
+  'standard',
+  'third-party',
+  'public',
+  'community',
+] as const satisfies readonly SourceOrigin[]
+export const powderMeasurementMethods: readonly MeasurementMethod[] = measurementMethods
 
 /** The parameters the fit of the burn law moved, as the record names them. */
 export const fittedKeys = ['vivacity', 'energy', 'form.a'] as const satisfies readonly FittedKey[]
@@ -347,6 +358,8 @@ interface Ingredient {
 export interface Design {
   name: string
   provenanceKind: ProvenanceKind | ''
+  sourceOrigin: SourceOrigin | ''
+  measurementMethod: MeasurementMethod | ''
   grainForm: NonNullable<Powder['grainForm']> | ''
   propellantBase: NonNullable<Powder['propellantBase']> | ''
   /** One alias per line. */
@@ -384,6 +397,8 @@ export const fieldAt = (d: Design, key: string): FieldValue => d.fields[key] ?? 
 export const newDesign = (): Design => ({
   name: '',
   provenanceKind: '',
+  sourceOrigin: '',
+  measurementMethod: '',
   grainForm: '',
   propellantBase: '',
   aliases: '',
@@ -477,6 +492,8 @@ export function fileData(d: Design): UserPowder {
   return {
     origin: 'user',
     ...(d.provenanceKind && { provenanceKind: d.provenanceKind }),
+    ...(d.sourceOrigin && { sourceOrigin: d.sourceOrigin }),
+    ...(d.measurementMethod && { measurementMethod: d.measurementMethod }),
     ...(Object.keys(draft).length > 0 && { draft: draft as NonNullable<UserPowder['draft']> }),
     ...(fit && { fit }),
   }
@@ -492,10 +509,22 @@ const unofferedOf = (interior: Tree | undefined): Tree =>
 /** The draft's text fields as the form shows them, empty where the draft has none. */
 function draftTexts(
   data: UserPowder,
-): Pick<Design, 'provenanceKind' | 'grainForm' | 'propellantBase' | 'aliases' | 'note' | 'fitted'> {
+): Pick<
+  Design,
+  | 'provenanceKind'
+  | 'sourceOrigin'
+  | 'measurementMethod'
+  | 'grainForm'
+  | 'propellantBase'
+  | 'aliases'
+  | 'note'
+  | 'fitted'
+> {
   const draft = data.draft
   return {
     provenanceKind: data.provenanceKind ?? '',
+    sourceOrigin: data.sourceOrigin ?? '',
+    measurementMethod: data.measurementMethod ?? '',
     grainForm: draft?.grainForm ?? '',
     propellantBase: draft?.propellantBase ?? '',
     aliases: (draft?.aliases ?? []).join('\n'),
@@ -537,14 +566,22 @@ export function fromFile(data: UserPowder, name: string, system: UnitSystem): De
 }
 
 /** The record data of catalogue powder `p`: `fromFile` reads only the fields a draft holds. */
-export const catalogueData = (p: Powder): UserPowder => ({
-  origin: 'user',
-  // a design's burn law needs the kind `fitted`, which a catalogue record states per source
-  ...(p.interior
-    ? { provenanceKind: 'fitted' as const }
-    : p.provenance?.kind && { provenanceKind: p.provenance.kind }),
-  draft: { ...p, composition: p.composition ?? [] },
-})
+export const catalogueData = (p: Powder): UserPowder => {
+  const interiorSource = p.provenance?.sources.find(
+    (s) => !s.fields || s.fields.some((f) => f === 'interior' || f.startsWith('interior.')),
+  )
+  const first = interiorSource ?? p.provenance?.sources[0]
+  return {
+    origin: 'user',
+    // a design's burn law needs the kind `fitted`, which a catalogue record states per source
+    ...(p.interior
+      ? { provenanceKind: 'fitted' as const }
+      : p.provenance?.kind && { provenanceKind: p.provenance.kind }),
+    ...(first?.origin && { sourceOrigin: first.origin }),
+    ...(first?.method && { measurementMethod: first.method }),
+    draft: { ...p, composition: p.composition ?? [] },
+  }
+}
 
 /** A reason the draft is no powder: the field it belongs to, else it is about the record as a whole. */
 export interface Problem {
@@ -764,6 +801,16 @@ function problemsOf(d: Design, issues: Issue[], i18n: I18n): Problem[] {
   const live = liveRows(d)
   return issues.flatMap((issue): Problem[] => {
     const key = keyOf(live, issue.path)
+    if (key === 'measurementMethod')
+      return [
+        {
+          key,
+          message: i18n._({
+            id: 'powderDesigner.chooseMeasurementMethod',
+            message: 'Choose a measurement method.',
+          }),
+        },
+      ]
     if (key === 'provenanceKind')
       return [
         {
@@ -805,6 +852,8 @@ function keyOf(live: readonly Ingredient[], path: PropertyKey[]): string | undef
     const row = typeof index === 'number' ? live[index] : undefined
     return row && `comp.${row.id}.${part === 'max' ? 'max' : 'min'}`
   }
+  // a missing measurement method is reported at its own selector
+  if (head === 'provenance' && path[3] === 'method') return 'measurementMethod'
   // the burn law needs a fitted source, which the provenance kind gives
   if (head === 'provenance' || (head === 'interior' && path.length === 1)) return 'provenanceKind'
   if (head === 'interior' && index === 'fitted') return 'fitted'
@@ -849,6 +898,8 @@ export type Action =
   | { type: 'name'; value: string }
   | { type: 'text'; key: 'aliases' | 'note'; value: string }
   | { type: 'provenanceKind'; value: ProvenanceKind | '' }
+  | { type: 'sourceOrigin'; value: SourceOrigin | '' }
+  | { type: 'measurementMethod'; value: MeasurementMethod | '' }
   | { type: 'grainForm'; value: Design['grainForm'] }
   | { type: 'propellantBase'; value: Design['propellantBase'] }
   | { type: 'fitted'; key: FittedKey; value: boolean }
@@ -873,6 +924,10 @@ export function reduce(h: History<Design>, a: Action): History<Design> {
       return editHistory(h, { ...d, [a.key]: a.value }, a.key)
     case 'provenanceKind':
       return pushHistory(h, { ...d, provenanceKind: a.value }, 'provenanceKind')
+    case 'sourceOrigin':
+      return pushHistory(h, { ...d, sourceOrigin: a.value }, 'sourceOrigin')
+    case 'measurementMethod':
+      return pushHistory(h, { ...d, measurementMethod: a.value }, 'measurementMethod')
     case 'grainForm':
       return pushHistory(h, { ...d, grainForm: a.value }, 'grainForm')
     case 'propellantBase':

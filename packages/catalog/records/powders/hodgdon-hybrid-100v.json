@@ -139,7 +139,8 @@
         "url": "https://shop.hodgdon.com/hodgdon-hybrid-100v/",
         "retrieved": "2026-10-13",
         "fields": ["name", "grainForm", "propellantBase", "scope"],
-        "terms": "https://hodgdonpowderco.com/terms-of-service/"
+        "terms": "https://hodgdonpowderco.com/terms-of-service/",
+        "origin": "manufacturer"
       },
       {
         "source": "hodgdon-burn-rate-2026-11-14",

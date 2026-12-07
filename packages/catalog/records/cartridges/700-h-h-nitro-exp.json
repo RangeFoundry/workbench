@@ -233,7 +233,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize", "defaults.primerMagnum"],
-        "note": "Infobox, Primer type: Boxer; Magnum Large Rifle."
+        "note": "Infobox, Primer type: Boxer; Magnum Large Rifle.",
+        "origin": "public"
       }
     ]
   }

@@ -117,7 +117,9 @@ export function DisciplineStrip({
   record,
   federation,
 }: {
-  record: Pick<DisciplineRecord, 'federation' | 'distance' | 'category'>
+  record: Pick<DisciplineRecord, 'federation' | 'distance' | 'category'> & {
+    provenance?: DisciplineRecord['provenance']
+  }
   /** The federation's abbreviation. */
   federation?: string | undefined
 }) {
@@ -142,7 +144,9 @@ export function DisciplineData({
   book,
   international,
 }: {
-  record: Pick<DisciplineRecord, 'number' | 'section' | 'page' | 'caliberClasses' | 'rules'>
+  record: Pick<DisciplineRecord, 'number' | 'section' | 'page' | 'caliberClasses' | 'rules'> & {
+    provenance?: DisciplineRecord['provenance']
+  }
   classes: readonly { id: string; name: string }[]
   federation: { id: string; name: string }
   book?: RuleBookCitation | undefined

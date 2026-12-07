@@ -216,7 +216,7 @@ const savedLadder = [
           shots: [{ velocity: { value: 800 } }, { velocity: { value: 804 } }],
         },
       ],
-      provenance: { kind: 'measured', sources: [{ title: 'Ladder' }] },
+      provenance: { kind: 'measured', sources: [{ title: 'Ladder', method: 'chronograph' }] },
     },
   },
   {

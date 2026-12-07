@@ -12,7 +12,10 @@ const saved = '2026-10-13T10:00:00.000Z'
 const sessionId = '3f1c2b4e-9a7d-4c1e-8b25-6d0f4a9e7c13'
 const loadId = '7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57'
 const sheetId = 'b1c2d3e4-1111-4222-8333-444455556666'
-const provenance = { kind: 'measured', sources: [{ title: 'day1.csv' }] }
+const provenance = {
+  kind: 'measured',
+  sources: [{ title: 'day1.csv', method: 'chronograph' }],
+}
 const shot = (v: number) => ({ velocity: { value: v } })
 
 /** What an import gives and the Measurements tab holds: no id, date, maker, conditions or load yet. */

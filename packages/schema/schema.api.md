@@ -519,6 +519,58 @@ export const competitionEvent: z.ZodObject<{
 }, z.core.$strict>;
 
 // @public
+export type ConfidenceClass = z.infer<typeof confidenceClass>;
+
+// @public
+export const confidenceClass: z.ZodEnum<z.core.util.ToEnum<'high' | 'medium' | 'low'>>;
+
+// @public
+export const confidenceClasses: readonly ConfidenceClass[];
+
+// @public
+export interface ConfidenceLowering extends z.infer<typeof confidenceLowering> {
+}
+
+// @public
+export const confidenceLowering: z.ZodObject<{
+    to: z.ZodEnum<z.core.util.ToEnum<'medium' | 'low'>>;
+    reason: z.ZodString;
+}, z.core.$strict>;
+
+// @public
+export interface ConfidenceProvenanceLike<S extends ConfidenceSourceLike = ConfidenceSourceLike> {
+    // (undocumented)
+    kind: ProvenanceKind;
+    // (undocumented)
+    sources: readonly S[];
+}
+
+// @public
+export const confidenceRank: (value: ConfidenceClass) => number;
+
+// @public
+export interface ConfidenceSourceLike {
+    // (undocumented)
+    derivedFrom?: readonly string[] | undefined;
+    // (undocumented)
+    entry?: 'range' | 'targetDesigner' | undefined;
+    // (undocumented)
+    fields?: readonly string[] | undefined;
+    // (undocumented)
+    kind?: ProvenanceKind | undefined;
+    // (undocumented)
+    lowerConfidence?: ConfidenceLowering | undefined;
+    // (undocumented)
+    method?: MeasurementMethod | undefined;
+    // (undocumented)
+    origin?: SourceOrigin | undefined;
+    // (undocumented)
+    publisher?: string | undefined;
+    // (undocumented)
+    title?: string | undefined;
+}
+
+// @public
 export interface ConstructionFields extends z.infer<typeof constructionFields> {
 }
 
@@ -576,6 +628,9 @@ export const dataSet: z.ZodObject<{
 
 // @public
 export function defaultCapacity<T extends Pick<CatalogueCaseCapacity, 'id' | 'provenance'>>(cartridge: Pick<Cartridge, 'defaults'>, capacities: readonly T[]): T | undefined;
+
+// @public
+export function derivedConfidence(inputs: readonly ConfidenceClass[]): ConfidenceClass | undefined;
 
 // @public
 export function detailedFields(kind: 'bullet' | 'powder', record: object): string[];
@@ -729,6 +784,23 @@ export const federation: z.ZodObject<{
     }, z.core.$strict>>;
     provenance: z.ZodOptional<typeof provenance>;
 }, z.core.$strict>;
+
+// @public
+export interface FieldConfidence<S extends ConfidenceSourceLike = ConfidenceSourceLike> {
+    // (undocumented)
+    base: ConfidenceClass;
+    // (undocumented)
+    confidence: ConfidenceClass;
+    // (undocumented)
+    derivedFrom?: string[] | undefined;
+    // (undocumented)
+    reasons: string[];
+    // (undocumented)
+    sources: S[];
+}
+
+// @public
+export function fieldConfidence<S extends ConfidenceSourceLike>(provenance: ConfidenceProvenanceLike<S> | undefined, fieldPath: string): FieldConfidence<S> | undefined;
 
 // @public
 export interface Firearm extends z.infer<typeof firearm> {
@@ -1002,6 +1074,9 @@ export function loadWaterCapacity(records: LoadCapacityRecords): {
 } | undefined;
 
 // @public
+export function lowestConfidence(classes: readonly ConfidenceClass[]): ConfidenceClass | undefined;
+
+// @public
 export const makerSourceFields: {
     readonly bullet: readonly string[];
     readonly powder: readonly string[];
@@ -1031,6 +1106,15 @@ export const maxShareLinkChars = 8000;
 
 // @public
 export const maxUserDataBytes = 40000000;
+
+// @public
+export type MeasurementMethod = z.infer<typeof measurementMethod>;
+
+// @public
+export const measurementMethod: z.ZodEnum<z.core.util.ToEnum<'caliper' | 'micrometer' | 'scale' | 'water-capacity' | 'chronograph' | 'transducer' | 'piezo' | 'spark-range' | 'ruler' | 'photo'>>;
+
+// @public
+export const measurementMethods: readonly MeasurementMethod[];
 
 // @public
 export const ogiveForms: z.ZodEnum<z.core.util.ToEnum<'tangent' | 'secant' | 'hybrid' | 'round-nose' | 'flat-nose'>>;
@@ -1324,6 +1408,17 @@ export const provenance: z.ZodObject<{
 }>;
 
 // @public
+export interface ProvenanceConfidenceIssue {
+    // (undocumented)
+    message: string;
+    // (undocumented)
+    path: (string | number)[];
+}
+
+// @public
+export type ProvenanceKind = z.infer<typeof provenanceKind>;
+
+// @public
 export const provenanceKind: z.ZodEnum<z.core.util.ToEnum<'published' | 'measured' | 'derived' | 'fitted' | 'computed'>>;
 
 // @public
@@ -1484,6 +1579,12 @@ export function readShareLink(hash: string): Promise<ShareLinkRead | undefined>;
 
 // @public
 export function readUserDataFile(text: string): UserDataRead;
+
+// @public
+export function recordFieldConfidences<S extends ConfidenceSourceLike>(provenance: ConfidenceProvenanceLike<S> | undefined, paths: readonly string[]): {
+    fields: Map<string, FieldConfidence<S>>;
+    unresolved: string[];
+};
 
 // @public
 export const recordId: z.ZodString;
@@ -1708,6 +1809,9 @@ export const source: z.ZodObject<{
     license: z.ZodOptional<z.ZodString>;
     terms: z.ZodOptional<z.ZodString>;
     origin: z.ZodOptional<typeof sourceOrigin>;
+    method: z.ZodOptional<typeof measurementMethod>;
+    derivedFrom: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    lowerConfidence: z.ZodOptional<typeof confidenceLowering>;
     run: z.ZodOptional<z.ZodObject<{
         version: z.ZodString;
         report: z.ZodOptional<z.ZodString>;
@@ -1716,10 +1820,26 @@ export const source: z.ZodObject<{
 }>;
 
 // @public
+export function sourceBaseConfidence(source: ConfidenceSourceLike, recordKind: ProvenanceKind, resolveInput?: (fieldPath: string) => ConfidenceClass | undefined): ConfidenceClass | undefined;
+
+// @public
+export function sourceConfidence(source: ConfidenceSourceLike, recordKind: ProvenanceKind, resolveInput?: (fieldPath: string) => ConfidenceClass | undefined): SourceConfidenceResult | undefined;
+
+// @public
+export interface SourceConfidenceResult {
+    // (undocumented)
+    base: ConfidenceClass;
+    // (undocumented)
+    confidence: ConfidenceClass;
+    // (undocumented)
+    reason?: string | undefined;
+}
+
+// @public
 export type SourceOrigin = z.infer<typeof sourceOrigin>;
 
 // @public
-export const sourceOrigin: z.ZodEnum<z.core.util.ToEnum<'manufacturer' | 'public' | 'community'>>;
+export const sourceOrigin: z.ZodEnum<z.core.util.ToEnum<'manufacturer' | 'standard' | 'third-party' | 'public' | 'community'>>;
 
 // @public
 export interface SourceRecord extends z.infer<typeof sourceRecord> {
@@ -1736,7 +1856,7 @@ export interface SourceReference extends z.infer<typeof sourceReference> {
 }
 
 // @public
-export const sourceReference: z.ZodObject<Pick<(typeof source)['shape'], 'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'note'> & {
+export const sourceReference: z.ZodObject<Pick<(typeof source)['shape'], 'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'method' | 'derivedFrom' | 'lowerConfidence' | 'run' | 'note'> & {
     source: typeof recordId;
 }, z.core.$strict>;
 
@@ -2104,6 +2224,8 @@ export interface UserPowder extends z.infer<typeof userPowder> {
 export const userPowder: z.ZodObject<{
     origin: z.ZodLiteral<'user'>;
     provenanceKind: z.ZodOptional<typeof provenanceKind>;
+    sourceOrigin: z.ZodOptional<typeof sourceOrigin>;
+    measurementMethod: z.ZodOptional<typeof measurementMethod>;
     draft: z.ZodOptional<typeof powderDraft>;
     fit: z.ZodOptional<typeof userPowderFit>;
 }>;
@@ -2190,6 +2312,9 @@ export type UserRecordSchema<K extends string, D extends z.ZodType> = z.ZodObjec
 
 // @public
 export function userRefFields(r: RecordOfUser): string[];
+
+// @public
+export function validateProvenanceConfidence(provenance: ConfidenceProvenanceLike): ProvenanceConfidenceIssue[];
 
 // @public
 export const valueKey: (v: {

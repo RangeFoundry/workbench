@@ -11,7 +11,7 @@ import {
   TableTr,
   Tooltip,
 } from '@mantine/core'
-import type { SpecValue } from '@rangefoundry/schema'
+import type { Provenance, SpecValue } from '@rangefoundry/schema'
 import { Crosshair, Cylinder, Gauge, Ruler } from 'lucide-react'
 import {
   type CSSProperties,
@@ -37,11 +37,13 @@ import {
   specValueText,
   toleranceText,
 } from '../lib/cartridge-record.ts'
+import { recordFieldConfidence, type ValueConfidence } from '../lib/confidence.ts'
 import { caseTypeText } from '../lib/list-values.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import { drawingLengthUnit, type UnitSystem } from '../lib/units.ts'
 import { type LinguiWording, sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/cartridge-record.json' with { type: 'json' }
+import { ConfidenceMark } from './confidence-mark.tsx'
 import { Countries } from './countries.tsx'
 import { Fact, FactCard, FactCards, Label, Sized, slotUnits } from './fact-cards.tsx'
 import { arrowStops, Noted, SymbolStop } from './field-table.tsx'
@@ -98,10 +100,12 @@ function SlotCells({
   v,
   clearance,
   system,
+  confidence,
 }: {
   v: SpecValue | undefined
   clearance?: number | undefined
   system: UnitSystem
+  confidence?: ValueConfidence | undefined
 }) {
   const text = (u: UnitSystem) =>
     v?.value === undefined
@@ -127,6 +131,7 @@ function SlotCells({
           {tolerance && gap && ' '}
           {gap && <Clearance text={gap} negative={(clearance ?? 0) < 0} />}
         </span>
+        {v && confidence && <ConfidenceMark info={confidence} compact />}
       </TableTd>
     </>
   )
@@ -293,14 +298,17 @@ export function CartridgeSides({
   rows,
   table,
   drawn,
+  provenance,
 }: {
   pairs: { variant?: string | undefined; cartridge: ReactNode; chamber: ReactNode }[]
   rows: CombinedRow[]
   table?: string | undefined
   /** The sides with a drawing; a panel without one takes its table's width, the reason under it. */
   drawn: ('cartridge' | 'chamber')[]
+  provenance?: Provenance | undefined
 }) {
   const { variant } = useContext(RecordView)
+  const valuesConfidence = recordFieldConfidence(provenance, 'values')
   return (
     <div className="cartridge-sides">
       {(['cartridge', 'chamber'] as const).map((side) => (
@@ -310,6 +318,7 @@ export function CartridgeSides({
           undrawn={!drawn.includes(side)}
           rows={rows.filter((r) => r[side])}
           table={table}
+          confidence={valuesConfidence}
           figures={pairs.map((p, i) => (
             <div
               key={p.variant ?? i}
@@ -330,12 +339,14 @@ function SidePanel({
   undrawn,
   rows,
   table,
+  confidence,
   figures,
 }: {
   side: 'cartridge' | 'chamber'
   undrawn: boolean
   rows: CombinedRow[]
   table?: string | undefined
+  confidence?: ValueConfidence | undefined
   figures: ReactNode
 }) {
   const { i18n } = useLingui()
@@ -429,6 +440,7 @@ function SidePanel({
                     table={table}
                     tabbable={r.key === active}
                     system={system}
+                    confidence={confidence}
                   />
                 ))}
               </TableTbody>
@@ -447,12 +459,14 @@ function SideRow({
   table,
   tabbable,
   system,
+  confidence,
 }: {
   row: CombinedRow
   side: 'cartridge' | 'chamber'
   table?: string | undefined
   tabbable: boolean
   system: UnitSystem
+  confidence?: ValueConfidence | undefined
 }) {
   const { i18n } = useLingui()
   const hint = sideHint(r, side, table, i18n)
@@ -472,6 +486,7 @@ function SideRow({
         v={value}
         clearance={side === 'chamber' ? r.clearance : undefined}
         system={system}
+        confidence={confidence}
       />
     </TableTr>
   )
@@ -490,14 +505,17 @@ export function VariantMatrix({
   variants,
   rows,
   labelledBy,
+  provenance,
 }: {
   variants: string[]
   rows: MatrixRow[]
   labelledBy: string
+  provenance?: Provenance | undefined
 }) {
   const { i18n } = useLingui()
   const { system } = useUnits()
   const { variant } = useContext(RecordView)
+  const valuesConfidence = recordFieldConfidence(provenance, 'values')
   return (
     <ScrollRegion
       label={i18n._({ id: 'cartridgeRecord.variantsTable', message: 'Variants table' })}
@@ -527,10 +545,13 @@ export function VariantMatrix({
               {r.cells.map((c, i) => (
                 <TableTd key={variants[i]} className="num" data-shown={i === variant || undefined}>
                   {c && (
-                    <Sized
-                      now={<Value v={c} system={system} />}
-                      also={slotUnits.map((u) => matrixText(c, u))}
-                    />
+                    <>
+                      <Sized
+                        now={<Value v={c} system={system} />}
+                        also={slotUnits.map((u) => matrixText(c, u))}
+                      />
+                      {valuesConfidence && <ConfidenceMark info={valuesConfidence} compact />}
+                    </>
                   )}
                 </TableTd>
               ))}
@@ -582,15 +603,19 @@ export function RecordFacts({
   values,
   notes,
   caseType,
+  provenance,
   children,
 }: {
   values: SpecValue[]
   notes: string[][]
   caseType?: string | undefined
+  provenance?: Provenance | undefined
   children?: ReactNode
 }) {
   const { i18n } = useLingui()
   const { system } = useUnits()
+  const valuesConfidence = recordFieldConfidence(provenance, 'values')
+  const caseTypeConfidence = recordFieldConfidence(provenance, 'caseType')
   const items = values.map((v, i) => ({ v, notes: notes[i] ?? [] }))
   const pressures = items.filter(({ v }) => !v.side && v.quantity === 'pressure')
   const test = items.filter(({ v }) => !v.side && v.quantity !== 'pressure')
@@ -607,6 +632,7 @@ export function RecordFacts({
         notes={notes}
         lead={lead}
         unit={{ now: now.unit, also: also.map((p) => p.unit) }}
+        confidence={valuesConfidence}
       >
         <Sized
           now={
@@ -632,6 +658,7 @@ export function RecordFacts({
           <Fact
             label={i18n._({ id: 'cartridgeRecord.case', message: 'Case' })}
             notes={[i18n._(factMeanings.case)]}
+            confidence={caseTypeConfidence}
           >
             {caseTypeText(i18n, caseType)}
           </Fact>

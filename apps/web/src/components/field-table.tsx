@@ -28,6 +28,7 @@ import { controlSize, tipEvents } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { type LinguiWording, sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/field-table.json' with { type: 'json' }
+import { ConfidenceMark } from './confidence-mark.tsx'
 // oxlint-disable-next-line import/no-cycle -- fact-cards imports Noted back; moving one of them breaks the cycle
 import { Sized, slotUnits } from './fact-cards.tsx'
 import { Panel } from './panel.tsx'
@@ -135,6 +136,7 @@ function Row({ row, system }: { row: FieldRow; system: UnitSystem }) {
         <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
         <TableTd className="field-links">
           <RowLinks links={row.links} />
+          {row.confidence && <ConfidenceMark info={row.confidence} compact />}
         </TableTd>
       </TableTr>
     )
@@ -144,6 +146,7 @@ function Row({ row, system }: { row: FieldRow; system: UnitSystem }) {
       <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
       <TableTd className="nowrap num">
         {notes.length > 0 ? <Noted value={value} notes={notes} /> : value}
+        {row.confidence && <ConfidenceMark info={row.confidence} compact />}
       </TableTd>
     </TableTr>
   )
@@ -192,6 +195,7 @@ function SymbolRow({
       </TableTd>
       <TableTd className="field-unit-cell">
         <Sized now={unit} also={slotUnits.map((u) => rowParts(row, u, i18n).unit)} />
+        {row.confidence && <ConfidenceMark info={row.confidence} compact />}
       </TableTd>
     </TableTr>
   )
@@ -439,7 +443,10 @@ export function CoefficientTable({ label, rows }: { label: LinguiWording; rows: 
             // oxlint-disable-next-line react/no-array-index-key -- a drag model can repeat
             <TableTr key={k}>
               <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
-              <TableTd className="nowrap num">{rowParts(row, system, i18n).number}</TableTd>
+              <TableTd className="nowrap num">
+                {rowParts(row, system, i18n).number}
+                {row.confidence && <ConfidenceMark info={row.confidence} compact />}
+              </TableTd>
               <TableTd className="field-note-cell">
                 {row.method && sayLingui(i18n, row.method)}
               </TableTd>

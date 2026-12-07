@@ -3,7 +3,10 @@ import { z } from 'zod'
 import { discipline, federation, targetMapping } from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
-const provenance = { kind: 'published', sources: [{ title: 'Test rule book' }] }
+const provenance = {
+  kind: 'published',
+  sources: [{ title: 'Test rule book', origin: 'standard' }],
+}
 const mm = (value: number) => ({ value })
 
 const validFederation = {

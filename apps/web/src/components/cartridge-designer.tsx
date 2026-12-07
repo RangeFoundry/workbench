@@ -47,6 +47,13 @@ import {
 import { groupLabel, meaningText, symbolText } from '../lib/cartridge-record.ts'
 import { type Group, groups } from '../lib/cartridge-symbols.ts'
 import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
+import {
+  type ConfidenceClass,
+  derivedInputConfidence,
+  enteredConfidence,
+  recordFieldConfidence,
+  type ValueConfidence,
+} from '../lib/confidence.ts'
 import { fieldError } from '../lib/field-error.ts'
 import type { FieldValue } from '../lib/field-spec.ts'
 import type { FieldRow } from '../lib/record-fields.ts'
@@ -55,6 +62,7 @@ import { resolveCartridge } from '../lib/variants.ts'
 import { verbatim } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/cartridge-designer.json' with { type: 'json' }
 import { CartridgeDrawing, type View } from './cartridge-drawing.tsx'
+import { ConfidenceMark } from './confidence-mark.tsx'
 import { DesignerField, revertOf } from './designer-field.tsx'
 import { DesignerToolbar } from './designer-toolbar.tsx'
 import { FieldTable } from './field-table.tsx'
@@ -254,7 +262,15 @@ const TableSelect = memo(function TableSelect({
 })
 
 /** The derived values as a table of label and value; a row's title has the value's basis. */
-function DerivedTable({ rows, system }: { rows: Derived[]; system: UnitSystem }) {
+function DerivedTable({
+  rows,
+  system,
+  confidence,
+}: {
+  rows: Derived[]
+  system: UnitSystem
+  confidence?: ValueConfidence | undefined
+}) {
   const { i18n } = useLingui()
   if (rows.length === 0) return null
   return (
@@ -272,7 +288,10 @@ function DerivedTable({ rows, system }: { rows: Derived[]; system: UnitSystem })
         {rows.map((d) => (
           <Table.Tr key={d.key} title={d.basis}>
             <Table.Th scope="row">{d.label}</Table.Th>
-            <Table.Td>{valueText(d.quantity, system, d.si)}</Table.Td>
+            <Table.Td>
+              {valueText(d.quantity, system, d.si)}
+              {confidence && <ConfidenceMark info={confidence} compact />}
+            </Table.Td>
           </Table.Tr>
         ))}
       </Table.Tbody>
@@ -639,6 +658,24 @@ export function CartridgeDesigner() {
   const errorOf = (s: CartridgeFieldSpec) => fieldErrorText(s, design, system, refusal, e, t, i18n)
 
   const shotshell = design.table === 'VII'
+  const { fieldConfidences, derivedConfidenceInfo } = useMemo(() => {
+    const recordValues = recordFieldConfidence(design.origin?.provenance, 'values')
+    const direct = new Map<string, ValueConfidence>()
+    for (const s of fieldSpecs) {
+      const state = e.states[s.key]
+      if (!state) continue
+      if (state.kind === 'record' && recordValues) direct.set(s.key, recordValues)
+      else if (state.kind === 'entered') direct.set(s.key, enteredConfidence())
+    }
+    const inputs: ConfidenceClass[] = [...direct.values()].map((c) => c.confidence)
+    const derived = derivedInputConfidence(inputs)
+    const out = new Map<string, ValueConfidence>(direct)
+    for (const s of fieldSpecs) {
+      if (e.states[s.key]?.kind === 'derived' && derived) out.set(s.key, derived)
+    }
+    return { fieldConfidences: out, derivedConfidenceInfo: derived }
+  }, [design.origin?.provenance, e.states])
+
   const field = (s: CartridgeFieldSpec) => {
     const state = e.states[s.key]
     const value = design.fields[s.key]
@@ -656,6 +693,7 @@ export function CartridgeDesigner() {
         error={errorOf(s)}
         // the column header names the length unit; an angle keeps its own
         unit={s.quantity === 'length' ? 'none' : 'text'}
+        confidence={fieldConfidences.get(s.key)}
         revert={revertOf(design, dispatch)}
         dispatch={dispatch}
       />
@@ -760,9 +798,16 @@ export function CartridgeDesigner() {
   // print: the drawing and the values, not the form
   const values = fieldSpecs.flatMap((s): FieldRow[] => {
     const si = design.fields[s.key]?.si
+    const confidence = fieldConfidences.get(s.key)
     return si === undefined
       ? []
-      : [{ label: verbatim(fieldLabel(s, i18n)), value: { quantity: s.quantity, si } }]
+      : [
+          {
+            label: verbatim(fieldLabel(s, i18n)),
+            value: { quantity: s.quantity, si },
+            ...(confidence && { confidence }),
+          },
+        ]
   })
 
   const results = (
@@ -799,7 +844,11 @@ export function CartridgeDesigner() {
         />
       )}
       {/* of the drawing shown: a refusal keeps them with the earlier drawing */}
-      <DerivedTable rows={drawn?.derived ?? []} system={system} />
+      <DerivedTable
+        rows={drawn?.derived ?? []}
+        system={system}
+        confidence={derivedConfidenceInfo}
+      />
       <div className="print-only">
         <FieldTable
           caption={/*i18n*/ { id: 'designer.values', message: 'Values of the design' }}

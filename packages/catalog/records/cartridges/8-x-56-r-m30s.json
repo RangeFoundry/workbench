@@ -347,7 +347,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize"],
-        "note": "Infobox, Primer type: Berdan or Boxer Large Rifle."
+        "note": "Infobox, Primer type: Berdan or Boxer Large Rifle.",
+        "origin": "public"
       }
     ]
   }

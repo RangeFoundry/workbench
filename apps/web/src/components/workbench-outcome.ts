@@ -3,8 +3,15 @@ import { castHarderThanPeak, cylinderGapLeakage, loadRatio } from '@rangefoundry
 import { fromSi } from '@rangefoundry/schema'
 import { linguiOf } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
-import { msg, type Translator } from '../i18n/translate.ts'
+import { english, msg, type Translator } from '../i18n/translate.ts'
 import type { ErrorBody, InteriorLadderResponse, InteriorResponse } from '../lib/api-types.ts'
+import {
+  lowConfidenceWarningDetail,
+  lowConfidenceWarningLine,
+  type PressureConfidenceInputs,
+  type SimulationConfidence,
+  simulationPressureConfidence,
+} from '../lib/confidence.ts'
 import type { InteriorBody } from '../lib/interior-input.ts'
 import { rampAtJump } from '../lib/interior-request.ts'
 import { limitShare } from '../lib/limit-text.ts'
@@ -162,6 +169,8 @@ export type Outcome =
       direction: LadderDirection
       /** What the ladder varies; a seating ladder seats the bullet by `seatingBy`. */
       ladder: { kind: RunnableLadderKind; seatingBy?: SeatingLengthKind | undefined }
+      /** Run-level provenance inputs used to derive peak-pressure confidence per step. */
+      confidenceInputs?: PressureConfidenceInputs | undefined
     }
   | {
       kind: 'error'
@@ -276,9 +285,44 @@ export function derived(ok: Shown, t: Translator['t']) {
   }
 }
 
-/** The warnings of a result as one text, the unlisted cartridge's among them; empty without any. */
-export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t']) =>
-  [...derived(ok, t).warnings, ...(ok.unlisted ? [ok.unlisted] : [])].join('\n')
+/** Derives peak-pressure confidence for the currently selected step of `ok`, or `undefined` when inputs are absent. */
+export function pressureConfidenceOf(
+  ok: Extract<Outcome, { kind: 'ok' }>,
+  i18n: I18n = linguiOf('en'),
+): SimulationConfidence | undefined {
+  if (!ok.confidenceInputs) return undefined
+  const fill = solidFillWarning(
+    ok.load.charge,
+    ok.load.propellant.density,
+    ok.bulkDensity,
+    ok.load.chamber.volume,
+    english.t,
+  )
+  return simulationPressureConfidence(
+    ok.confidenceInputs,
+    {
+      charge: ok.load.charge,
+      propellantTemperature: ok.load.propellantTemperature,
+      warningCodes: ok.body.warnings.map((w) => w.code),
+      solidFill: fill !== undefined,
+    },
+    i18n,
+  )
+}
+
+/** The warnings of a result as one text, the unlisted cartridge's and low peak-pressure confidence among them; empty without any. */
+export const warningsText = (
+  ok: Extract<Outcome, { kind: 'ok' }>,
+  t: Translator['t'],
+  i18n: I18n = linguiOf('en'),
+) => {
+  const sim = pressureConfidenceOf(ok, i18n)
+  return [
+    ...derived(ok, t).warnings,
+    ...(ok.unlisted ? [ok.unlisted] : []),
+    ...(sim?.confidence === 'low' ? [lowConfidenceWarningLine(sim, i18n)] : []),
+  ].join('\n')
+}
 
 /** The warnings of the shown step as the page shows them: in its pressure unit, each with its one sentence. */
 export function warningLines(
@@ -363,6 +407,7 @@ export function resultNotes(
   i18n: I18n = linguiOf('en'),
 ): ResultNote[] {
   const { ratio } = derived(ok, t)
+  const simConfidence = pressureConfidenceOf(ok, i18n)
   const band = bandLine(ok.body, system, t)
   const fill = !ok.powderChosen ? 'powder' : !ok.bulkDensity ? 'density' : 'volume'
   const designs = [
@@ -396,6 +441,15 @@ export function resultNotes(
                 cartridge: ok.unlisted,
               },
             ),
+          },
+        ]
+      : []),
+    ...(simConfidence?.confidence === 'low'
+      ? [
+          {
+            kind: 'warning' as const,
+            line: lowConfidenceWarningLine(simConfidence, i18n),
+            text: lowConfidenceWarningDetail(simConfidence, i18n),
           },
         ]
       : []),

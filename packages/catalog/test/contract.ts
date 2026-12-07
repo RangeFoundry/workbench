@@ -72,23 +72,23 @@ const lists: [string, List, string[], number?][] = [
 
 /** Kind, id, revision and name where it has one; a revision changes with any field of the stored record, so update it with the fixture. */
 const records: [CatalogueKind, string, string, string?][] = [
-  ['cartridge', 'alpha-rifle', '1d2713937e50c5', 'Alpha Rifle'],
-  ['manufacturer', 'example-a', '137c9d55f895bd', 'Example A'],
-  ['powder', 'example-a-fast', '19e0478241d44d', 'Fast'],
-  ['primer', 'example-a-large-rifle', '10f3c2652460d4', 'Large Rifle'],
-  ['bullet', 'example-a-1', '001abc6b0beec5', 'Test 168'],
-  ['case', 'alpha-brass', '0fc76454c0c1ef', 'Alpha Brass'],
-  ['caseCapacity', 'alpha-rifle-test', '1634ea6acba1ee'],
-  ['targetFace', 'test-face', '0ad5cb203143c5', 'Test Face'],
-  ['federation', 'test-federation', '1de7b755784a79', 'Test Federation'],
-  ['discipline', 'test-discipline', '1c3619c5c4c31b', 'Test discipline'],
-  ['targetMapping', 'test-discipline-test-face', '1487636e7e4668'],
-  ['caliberClass', 'air-4-5', '1d5d128ae27e4d', '4.5 mm (.177) air'],
-  ['eventType', 'test-championship', '0b6d36f7b9213b', 'Test championship'],
+  ['cartridge', 'alpha-rifle', '0cc15a4faf1c96', 'Alpha Rifle'],
+  ['manufacturer', 'example-a', '0a7e94cccd084e', 'Example A'],
+  ['powder', 'example-a-fast', '0863bfdd291cd2', 'Fast'],
+  ['primer', 'example-a-large-rifle', '1829171de8f861', 'Large Rifle'],
+  ['bullet', 'example-a-1', '07ffb42e2866cf', 'Test 168'],
+  ['case', 'alpha-brass', '10c04c20448a9c', 'Alpha Brass'],
+  ['caseCapacity', 'alpha-rifle-test', '1b73cd4cf16a74'],
+  ['targetFace', 'test-face', '0b3ae7bd14dd78', 'Test Face'],
+  ['federation', 'test-federation', '0a789d9f3c03ea', 'Test Federation'],
+  ['discipline', 'test-discipline', '1829ed68fa0a87', 'Test discipline'],
+  ['targetMapping', 'test-discipline-test-face', '0f78cc4e19c699'],
+  ['caliberClass', 'air-4-5', '0bac9cf6e77ad0', '4.5 mm (.177) air'],
+  ['eventType', 'test-championship', '042086baa82a7f', 'Test championship'],
 ]
 
 /** The SHA-256 of every record of the fixture bundle: update it with the fixture or the record file's header. */
-const fixtureDataHash = '54d3b177acab15454234f7d3b6ada5ea64a547ddf4d97d03bb07b7c7cdc8df67'
+const fixtureDataHash = '0b69e35342b2e7bcdc0435ce6533c154a67716411309803fe529053351557ea9'
 
 /** The lists of the contract, which every opener answers, the static site's index included. */
 export function catalogueListContract(name: string, open: OpenCatalogue): void {

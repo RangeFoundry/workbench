@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { cartridgeCase } from './case.ts'
 import { caseCapacity } from './case-capacity.ts'
 import { chronoSession } from './chrono-session.ts'
+import { measurementMethod, provenanceKind, sourceOrigin } from './confidence.ts'
 import type { Exact } from './exact.ts'
 import { text } from './fields.ts'
 import { firearm } from './firearm.ts'
@@ -9,7 +10,6 @@ import { catalogueRef, parseRef, ref, userIdRegex } from './ids.ts'
 import { load } from './load.ts'
 import { bulletOverrides, cartridgeOverrides, powderDraft } from './overrides.ts'
 import { isPlain } from './plain.ts'
-import { provenanceKind } from './provenance.ts'
 import { faceColour } from './target-face.ts'
 import { targetSheet } from './target-sheet.ts'
 import { type QuantitySchema, quantity } from './units.ts'
@@ -326,6 +326,14 @@ const userPowderParser = z.object({
       'How the values came about: the kind of the provenance the designer builds. Burn-law parameters need `fitted`.',
     )
     .optional(),
+  sourceOrigin: sourceOrigin
+    .describe(
+      'Who stands behind the source of the powder values, when stated in the powder designer.',
+    )
+    .optional(),
+  measurementMethod: measurementMethod
+    .describe('Measurement method for measured or fitted powder values, when stated.')
+    .optional(),
   draft: powderDraft.describe('The powder fields entered so far, in stored units.').optional(),
   fit: userPowderFit
     .describe('What a fitted powder was fitted to and how, kept with the powder.')
@@ -334,13 +342,15 @@ const userPowderParser = z.object({
 
 /**
  * A powder of the user in the powder designer: the powder fields entered so far in stored units,
- * each optional while the draft is unfinished, and the provenance kind the designer builds the
- * record's provenance with. The record's `name` is the powder's name.
+ * each optional while the draft is unfinished, and the provenance kind, origin and measurement
+ * method the designer builds the record's provenance with. The record's `name` is the powder's name.
  * Inferred type: {@link UserPowder}.
  */
 export const userPowder: z.ZodObject<{
   origin: z.ZodLiteral<'user'>
   provenanceKind: z.ZodOptional<typeof provenanceKind>
+  sourceOrigin: z.ZodOptional<typeof sourceOrigin>
+  measurementMethod: z.ZodOptional<typeof measurementMethod>
   draft: z.ZodOptional<typeof powderDraft>
   fit: z.ZodOptional<typeof userPowderFit>
 }> = userPowderParser satisfies Exact<typeof userPowder, typeof userPowderParser>

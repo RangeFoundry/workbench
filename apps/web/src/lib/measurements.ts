@@ -52,7 +52,11 @@ export function sessionOf(
       ...(c.note && { note: c.note }),
       provenance: {
         kind: 'measured',
-        sources: c.provenance.sources.map((x) => ({ ...x, title: x.title ?? name })),
+        sources: c.provenance.sources.map((x) => ({
+          ...x,
+          title: x.title ?? name,
+          method: x.method ?? 'chronograph',
+        })),
       },
     },
   }

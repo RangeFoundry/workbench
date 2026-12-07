@@ -394,7 +394,8 @@
         "retrieved": "2026-11-26",
         "license": "CC-BY-SA-4.0",
         "fields": ["defaults.primerSize"],
-        "note": "Infobox, Primer type: Large rifle for prototypes, small rifle since start of production."
+        "note": "Infobox, Primer type: Large rifle for prototypes, small rifle since start of production.",
+        "origin": "public"
       }
     ]
   }

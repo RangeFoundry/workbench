@@ -98,6 +98,16 @@ function chargeGrams(c: XmlElement): number | undefined {
   return Number.isFinite(kg) && kg > 0 ? Number((kg * 1000).toPrecision(12)) : undefined
 }
 
+const csrMeasurementProvenance = {
+  kind: 'measured' as const,
+  sources: [
+    {
+      title: 'Measurements of a ChamberSim Reloaded load file',
+      method: 'chronograph' as const,
+    },
+  ],
+}
+
 /** Each measurement series of the appendix as a session candidate whose strings name the load. */
 function sessionsOf(
   appendix: XmlElement | undefined,
@@ -132,10 +142,7 @@ function sessionsOf(
       strings: strings
         .slice(0, maxStrings)
         .map((s) => ({ load: `user:${idOfKey(load.key)}` as const, ...s })),
-      provenance: {
-        kind: 'measured' as const,
-        sources: [{ title: 'Measurements of a ChamberSim Reloaded load file' }],
-      },
+      provenance: csrMeasurementProvenance,
     }
     // The first series of a content keeps the plain key; a repeat adds its count, so ids stay apart.
     const content = JSON.stringify(data)

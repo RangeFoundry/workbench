@@ -32,8 +32,6 @@ function TargetFaceRecord({
 }: { face: TargetFace } & Extras) {
   const f = withOrganization(face, federations)
   const rows = faceEventRows(f, mappings, disciplines, federations)
-  // the sources are the page's own panel
-  const { provenance: _, ...values } = f
   return (
     <RecordPage
       title={f.name}
@@ -41,7 +39,7 @@ function TargetFaceRecord({
       className="target-face-record"
       groups={`/groups?face=${encodeURIComponent(f.id)}`}
       provenance={f.provenance}
-      strip={<FaceStrip face={values} />}
+      strip={<FaceStrip face={f} />}
       figure={
         <Panel
           id="face-drawing"
@@ -51,7 +49,7 @@ function TargetFaceRecord({
           <TargetFaceDrawing face={f} />
         </Panel>
       }
-      values={<FaceValuesPanel face={values} />}
+      values={<FaceValuesPanel face={f} />}
       side={
         <FaceEvents
           rows={rows}

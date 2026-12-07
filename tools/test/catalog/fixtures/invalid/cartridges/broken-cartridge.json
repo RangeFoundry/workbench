@@ -34,7 +34,8 @@
     "kind": "published",
     "sources": [
       {
-        "title": "Test fixture"
+        "title": "Test fixture",
+        "origin": "standard"
       }
     ]
   }
