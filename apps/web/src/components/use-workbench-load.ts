@@ -118,7 +118,6 @@ import {
   savedCapacityRef,
   toApiLoad,
   toLoad,
-  withLadderRecord,
 } from '../lib/load-record.ts'
 import { generatedName, loadName } from '../lib/load-tabs.ts'
 import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
@@ -3160,9 +3159,6 @@ export function useWorkbenchState() {
   const keepBaseline = () => {
     if (outcome?.kind === 'ok') setBaseline(outcome)
   }
-  /** Writes a ladder step's range record over the one of that step; a record with nothing but its step is removed. */
-  const putLadderRecord = (record: LadderRecord) =>
-    setLadderRecords((rs) => withLadderRecord(rs, record))
 
   // a copied link fills the form once
   useEffect(() => {
@@ -4137,8 +4133,6 @@ export function useWorkbenchState() {
     outcome,
     baseline,
     keepBaseline,
-    ladderRecords,
-    putLadderRecord,
     measuredWaterCapacity,
     capacityId: chosenCapacity,
     setCapacityChoice: chooseCapacity,

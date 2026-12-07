@@ -327,9 +327,9 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
         claimDraftKey(),
         storedRecords().catch(() => ({ records: [] as UserRecord[] })),
       ])
-      const entries = draftEntries()
-      const closed = await lockClosed(entries.flatMap(([k]) => (k === key ? [] : [k])))
-      return { key, records, gathered: gatherDrafts(entries, key, closed) }
+      const closed = await lockClosed(draftEntries().flatMap(([k]) => (k === key ? [] : [k])))
+      // read again once locked: a closing tab may have written its last change meanwhile
+      return { key, records, gathered: gatherDrafts(draftEntries(), key, closed) }
     }
     restore()
       .then(({ key, records, gathered }) => {

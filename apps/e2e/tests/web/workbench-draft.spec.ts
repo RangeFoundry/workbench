@@ -129,12 +129,22 @@ test('the range records of a saved load stay through a draft, a reload and a sav
     .toEqual([[{ value: 2.45 }, ladderRecords]])
 })
 
-test("a closed tab's draft opens in the next tab", async ({ page, context }) => {
+test("an open tab's draft stays its own, and opens in the next tab once that tab is closed", async ({
+  page,
+  context,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./workbench')
   await openSavedLoad(page)
   await charge(page).fill('2.45')
   await expect(page.locator('.file-state-brief')).toHaveText('Draft in this browser')
+  const other = await context.newPage()
+  await other.setViewportSize({ width: 1280, height: 900 })
+  await other.goto('./workbench')
+  // the saved load of the open set, complete once its bullet is seated
+  await expect(loadForm(other).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
+  await expect(charge(other)).not.toHaveValue('2.45')
+  await other.close()
   await page.close()
   const next = await context.newPage()
   await next.setViewportSize({ width: 1280, height: 900 })

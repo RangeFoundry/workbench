@@ -22,7 +22,7 @@ export type DraftTab = {
 export type LoadDraft = { tabs: DraftTab[]; active: number }
 
 /** The one draft key every tab shared before drafts were kept per tab: read once, then removed. */
-export const loadDraftKey = 'loadDraft'
+const loadDraftKey = 'loadDraft'
 const tabKeyPrefix = `${loadDraftKey}.`
 const tabIdKey = 'loadDraftTab'
 
@@ -42,7 +42,7 @@ function draftFile(x: unknown): DraftFile {
 }
 
 /** A stored draft; tabs whose load fails the schema are left out, anything else damaged reads as none. */
-export function parseLoadDraft(stored: string | null): LoadDraft | undefined {
+function parseLoadDraft(stored: string | null): LoadDraft | undefined {
   try {
     const json = JSON.parse(stored ?? 'null') as { tabs?: unknown; active?: unknown } | null
     if (!Array.isArray(json?.tabs)) return
@@ -101,7 +101,7 @@ export function gatherDrafts(
   const others = entries
     .filter(([k]) => k !== key && closed.has(k) && k.startsWith(tabKeyPrefix))
     .toSorted(([a], [b]) => a.localeCompare(b))
-    .concat(entries.filter(([k]) => k === loadDraftKey))
+    .concat(entries.filter(([k]) => k === loadDraftKey && closed.has(k)))
     .flatMap(([k, v]) => {
       const d = parseLoadDraft(v)
       return d && d.tabs.length === writtenTabs(v) ? [{ key: k, draft: d }] : []
@@ -145,15 +145,17 @@ const hold = (locks: LockManager, name: string, wait?: number) =>
   })
 
 async function claim(): Promise<string> {
+  const locks = lockManager()
+  // without Web Locks (an insecure origin) no tab can tell an open tab from a closed one: all share one draft, as before
+  if (!locks) return loadDraftKey
   let id: string | null = null
   try {
     id = sessionStorage.getItem(tabIdKey)
   } catch {}
-  const locks = lockManager()
   // a reload's old page can still hold the lock a moment; a duplicated tab copied the id of an open one
-  if (!id || (locks && !(await hold(locks, tabKeyPrefix + id, 1000)))) {
+  if (!id || !(await hold(locks, tabKeyPrefix + id, 1000))) {
     id = newId()
-    if (locks) await hold(locks, tabKeyPrefix + id, 1000)
+    await hold(locks, tabKeyPrefix + id, 1000)
   }
   try {
     sessionStorage.setItem(tabIdKey, id)
@@ -161,13 +163,13 @@ async function claim(): Promise<string> {
   return tabKeyPrefix + id
 }
 
-/** This tab's draft key, kept over reloads while the tab lives. */
+/** This tab's draft key, kept over reloads while the tab lives; the one shared key without Web Locks. */
 export function claimDraftKey(): Promise<string> {
   claimed ??= claim()
   return claimed
 }
 
-/** The keys of closed tabs' drafts this tab takes over, holding their locks so no other tab takes them too; none without Web Locks (an insecure origin). */
+/** The keys of closed tabs' drafts this tab takes over, holding their locks so no other tab takes them too; none without Web Locks. */
 export async function lockClosed(keys: readonly string[]): Promise<Set<string>> {
   const locks = lockManager()
   if (!locks) return new Set()

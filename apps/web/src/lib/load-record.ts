@@ -5,7 +5,6 @@ import {
   type LadderRecord,
   type Load,
   ladderStepKinds,
-  ladderValueTolerance,
   type SessionSnapshot,
   toSi,
   type UserRecord,
@@ -231,19 +230,6 @@ export function toLoad(p: LoadParts): Load {
     snapshots: p.snapshots?.length ? [...p.snapshots] : undefined,
     ladderRecords: p.ladderRecords?.length ? [...p.ladderRecords] : undefined,
   }
-}
-
-/** `records` with `record` in the place of the one of its step; a record that holds nothing but its step leaves none. */
-export function withLadderRecord(
-  records: readonly LadderRecord[],
-  record: LadderRecord,
-): LadderRecord[] {
-  const same = (r: LadderRecord) =>
-    r.kind === record.kind && Math.abs(r.value - record.value) < ladderValueTolerance
-  const empty = Object.values(record).filter((v) => v !== undefined).length <= 2
-  const at = records.findIndex(same)
-  if (at === -1) return empty ? [...records] : [...records, record]
-  return records.flatMap((r, i) => (i !== at ? [r] : empty ? [] : [record]))
 }
 
 /** The load's `primer`: the primer record chosen and the primer lot typed; none when neither is set. */

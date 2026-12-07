@@ -34,7 +34,7 @@ const before = JSON.stringify({
 
 describe('gatherDrafts', () => {
   it('opens the shared draft of earlier versions as it was, and takes it over', () => {
-    expect(gatherDrafts([['loadDraft', before]], 'loadDraft.a', new Set())).toEqual({
+    expect(gatherDrafts([['loadDraft', before]], 'loadDraft.a', new Set(['loadDraft']))).toEqual({
       draft: {
         tabs: [
           {

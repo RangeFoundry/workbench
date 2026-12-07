@@ -348,7 +348,7 @@ const ladderRecordParser = z.object({
     .describe('Chronograph strings fired at this step.')
     .optional(),
   group: z
-    .strictObject({
+    .object({
       distance: groupLength().describe('Muzzle to target.'),
       size: groupLength()
         .describe('Group size as measured: center to center of the two shots farthest apart.')
@@ -385,7 +385,7 @@ const ladderRecordParser = z.object({
     )
     .optional(),
   conditions: z
-    .strictObject({
+    .object({
       airTemperature: quantity('temperature').describe('Air temperature.').optional(),
       propellantTemperature: quantity('temperature')
         .describe('Temperature of the powder.')
@@ -467,7 +467,7 @@ export const ladderRecord: z.ZodObject<{
 }> = ladderRecordParser satisfies Exact<typeof ladderRecord, typeof ladderRecordParser>
 
 /** Two ladder values closer than this, in their stored unit (g, mm, K), are one step. */
-export const ladderValueTolerance = 1e-6
+const ladderValueTolerance = 1e-6
 
 const loadShape = z.object({
   id: recordId.describe('Id of a catalogue load, the file name without `.json`.').optional(),

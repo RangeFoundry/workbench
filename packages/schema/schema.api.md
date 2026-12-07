@@ -911,9 +911,6 @@ export const ladderStepKinds: {
 };
 
 // @public
-export const ladderValueTolerance = 0.000001;
-
-// @public
 export function leadFree(c: ConstructionFields | undefined): boolean | undefined;
 
 // @public

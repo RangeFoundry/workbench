@@ -925,7 +925,6 @@
             "required": [
               "distance"
             ],
-            "additionalProperties": false,
             "description": "The group shot at this step."
           },
           "pressureSigns": {
@@ -1044,7 +1043,6 @@
                 "description": "Wind speed."
               }
             },
-            "additionalProperties": false,
             "description": "The weather when the step was fired."
           },
           "note": {
