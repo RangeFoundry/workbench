@@ -32,6 +32,9 @@ it('shows the title linked, the publisher, the edition, the retrieval day, the l
   expect(linked).toContain('<time dateTime="2026-05-01">1 May 2026</time>')
   expect(linked).toContain('>LicenseRef-example-data</td>')
   expect(linked).toContain('<a href="https://example.com/terms">Terms</a></td>')
+  expect(linked).toContain(
+    'Facts as Example Bullets Inc. publishes them. Example Bullets Inc. has not reviewed this record; its terms apply.',
+  )
   expect(linked).toContain('Checked by hand.')
   expect(render({ ...sheet, terms: 'written permission, 2026-11-02' })).toContain(
     '>written permission, 2026-11-02</td>',

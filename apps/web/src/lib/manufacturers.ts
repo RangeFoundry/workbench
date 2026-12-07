@@ -13,6 +13,12 @@ export const noManufacturerNames: ManufacturerNames = new Map()
 export const manufacturerNames = (items: readonly ManufacturerSummary[]): ManufacturerNames =>
   new Map(items.map((m) => [m.id, m.name]))
 
+/** Manufacturer summaries by id, used to verify brand ownership for confidence derivation. */
+export type ManufacturerRegistry = ReadonlyMap<string, ManufacturerSummary>
+
+export const manufacturerRegistry = (items: readonly ManufacturerSummary[]): ManufacturerRegistry =>
+  new Map(items.map((m) => [m.id, m]))
+
 /** Empty for none or an unknown reference. */
 export const refName = (names: ManufacturerNames, ref: string | undefined) =>
   (ref?.startsWith('catalogue:')

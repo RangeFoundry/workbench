@@ -74,12 +74,12 @@ function SourceMeta({ source: s }: { source: Source }) {
 /** The kinds whose values this project works out from the cited source. */
 const workedKinds: readonly Provenance['kind'][] = ['derived', 'computed', 'fitted']
 
-/** A source whose publisher's terms apply: it names the publisher and links its terms, under no license. */
+/** A source whose publisher's terms apply: it names the publisher and links its terms, under no project license. */
 const isPublished = (s: Source) =>
   s.publisher !== undefined &&
   s.terms !== undefined &&
   isWebLink(s.terms) &&
-  s.license === undefined &&
+  (s.license === undefined || s.license.startsWith('LicenseRef-')) &&
   s.origin !== 'public' &&
   s.origin !== 'community'
 

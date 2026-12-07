@@ -7,6 +7,7 @@ import {
   fetchManufacturers,
   knownManufacturers,
   manufacturerNames,
+  manufacturerRegistry,
   manufacturersChanged,
   newManufacturerRecord,
   referTo,
@@ -60,6 +61,7 @@ export function useManufacturers() {
     window.addEventListener(manufacturersChanged, reload)
     return () => window.removeEventListener(manufacturersChanged, reload)
   }, [reload])
+  const byId = useMemo(() => manufacturerRegistry(catalogue), [catalogue])
   const known = useMemo(() => knownManufacturers(catalogue, mine), [catalogue, mine])
   const names = useMemo(
     () => withUserManufacturers(manufacturerNames(catalogue), mine),
@@ -100,6 +102,7 @@ export function useManufacturers() {
   )
   const nameOf = useCallback((ref: string | undefined) => refName(names, ref), [names])
   return {
+    byId,
     known,
     names,
     ready,

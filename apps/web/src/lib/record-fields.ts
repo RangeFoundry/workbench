@@ -2,6 +2,7 @@ import type { I18n, MessageDescriptor } from '@lingui/core'
 import {
   type Bullet,
   type Case,
+  type ConfidenceOptions,
   leadFree,
   type Powder,
   type Primer,
@@ -295,11 +296,12 @@ const twist = stored('twist', 'mm')
 export function buildRows(
   c: Bullet['construction'],
   provenance?: Bullet['provenance'],
+  options?: ConfidenceOptions,
 ): FieldRow[] {
   if (!c) return []
   const material = (m: string) => m.replaceAll('-', ' ')
   const jacket = c.jacket
-  const of = (path: string) => recordFieldConfidence(provenance, path)
+  const of = (path: string) => recordFieldConfidence(provenance, path, options)
   const rows: FieldRow[] = [
     ...withConfidence(
       word(bulletLabels.structure, c.structure, rawWording),
@@ -344,10 +346,14 @@ export function buildRows(
     ),
     ...withConfidence(
       flag(bulletLabels.leadFree, leadFree(c)),
-      recordFieldsConfidence(provenance, [
-        ...(c.core?.material ? ['construction.core.material'] : []),
-        ...(c.surface ? ['construction.surface'] : []),
-      ]),
+      recordFieldsConfidence(
+        provenance,
+        [
+          ...(c.core?.material ? ['construction.core.material'] : []),
+          ...(c.surface ? ['construction.surface'] : []),
+        ],
+        options,
+      ),
     ),
   ]
   if (rows.length === 0)
@@ -365,10 +371,10 @@ const lengthEstimate = (b: Pick<Bullet, 'provenance'>) =>
   )
 
 /** Record order; maker, product number, line and caliber are the page's title and badges. */
-export function bulletDataGroups(b: Bullet): FieldGroup[] {
+export function bulletDataGroups(b: Bullet, options?: ConfidenceOptions): FieldGroup[] {
   const angle = b.base?.angle
   const estimate = lengthEstimate(b)
-  const of = (path: string) => recordFieldConfidence(b.provenance, path)
+  const of = (path: string) => recordFieldConfidence(b.provenance, path, options)
   return [
     {
       title: bulletLabels.size,
@@ -450,7 +456,7 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
           : []),
       ],
     },
-    { title: bulletLabels.build, rows: buildRows(b.construction, b.provenance) },
+    { title: bulletLabels.build, rows: buildRows(b.construction, b.provenance, options) },
     {
       title: bulletLabels.twist,
       rows: [
@@ -461,15 +467,16 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
         ...withConfidence(twist(bulletLabels.slowestTwist, b.slowestTwist), of('slowestTwist')),
       ],
     },
-    { title: bulletLabels.computed, rows: computedBulletRows(b) },
+    { title: bulletLabels.computed, rows: computedBulletRows(b, options) },
   ].filter((g) => g.rows.length > 0)
 }
 
 /** The ballistic coefficient rows of a bullet page: drag model, band and note in record order. */
 export function ballisticCoefficientRows(
   b: Pick<Bullet, 'ballisticCoefficients'> & { provenance?: Bullet['provenance'] },
+  options?: ConfidenceOptions,
 ): FieldRow[] {
-  const confidence = recordFieldConfidence(b.provenance, 'ballisticCoefficients')
+  const confidence = recordFieldConfidence(b.provenance, 'ballisticCoefficients', options)
   return (b.ballisticCoefficients ?? []).map((bc) => ({
     label: verbatim(bc.dragModel),
     value: {
@@ -582,9 +589,10 @@ function listedRows(
 export function powderRowGroups(
   p: Powder,
   cartridgeNames: ReadonlyMap<string, string> = new Map(),
+  options?: ConfidenceOptions,
 ): FieldGroup[] {
   const t = p.thermochemistry
-  const of = (path: string) => recordFieldConfidence(p.provenance, path)
+  const of = (path: string) => recordFieldConfidence(p.provenance, path, options)
   const compositionConfidence = of('composition')
   const thermoConfidence = of('thermochemistry')
   return [
@@ -662,11 +670,17 @@ export function fittedParameterRows(
   p: Powder,
   k: number,
   ratio?: { value: number; median?: number; powders?: number },
+  options?: ConfidenceOptions,
 ): FieldRow[] {
   const i = p.interior
   if (!i) return []
-  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior')
-  const ratioConfidence = derivedFieldConfidence(p.provenance, ['interior', 'thermochemistry'])
+  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior', options)
+  const ratioConfidence = derivedFieldConfidence(
+    p.provenance,
+    ['interior', 'thermochemistry'],
+    undefined,
+    options,
+  )
   const row = (
     label: MessageDescriptor,
     value: number,
@@ -736,10 +750,10 @@ export function fittedParameterRows(
 }
 
 /** The fixed inputs of a powder's model fit from their stored units, at 3 significant digits. */
-export function modelInputRows(p: Powder): FieldRow[] {
+export function modelInputRows(p: Powder, options?: ConfidenceOptions): FieldRow[] {
   const i = p.interior
   if (!i) return []
-  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior')
+  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior', options)
   // stored in bar
   const bar = (label: MessageDescriptor, s: QuantityValue | undefined): FieldRow[] =>
     s
@@ -805,10 +819,10 @@ const burnFormLabels = {
 } as const
 
 /** The burn form's constants with their symbols; `a` only where it was not fitted. */
-export function burnFormRows(p: Powder): FieldRow[] {
+export function burnFormRows(p: Powder, options?: ConfidenceOptions): FieldRow[] {
   const f = p.interior?.burnForm
   if (!f) return []
-  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior')
+  const interiorConfidence = recordFieldConfidence(p.provenance, 'interior', options)
   const row = (symbol: 'a' | 'm' | 'q' | 'z1', value: number): FieldRow => ({
     symbol,
     label: burnFormLabels[symbol],
@@ -829,6 +843,7 @@ export function powderParameterGroups(
   p: Powder,
   k: number,
   ratio?: { value: number; median?: number; powders?: number },
+  options?: ConfidenceOptions,
 ): FieldGroup[] {
   return [
     {
@@ -838,18 +853,18 @@ export function powderParameterGroups(
         values: { k },
       },
       filter: recordLabels.fittedFilter,
-      rows: fittedParameterRows(p, k, ratio),
+      rows: fittedParameterRows(p, k, ratio, options),
     },
     {
       title: recordLabels.fixedInputsGroup,
       filter: recordLabels.fixedInputsFilter,
-      rows: modelInputRows(p),
+      rows: modelInputRows(p, options),
     },
     // twoStage is the one burn form of the schema
     {
       title: recordLabels.burnFormGroup,
       filter: recordLabels.fixedInputsFilter,
-      rows: burnFormRows(p),
+      rows: burnFormRows(p, options),
     },
   ].filter((g) => g.rows.length > 0)
 }
@@ -897,13 +912,13 @@ const bcItem = (dragModel: string, rows: FieldRow[]): StripItem[] =>
     : []
 
 /** A bullet's type for the strip: its tip and its base as words ("hollow-point, boat-tail"), what the record gives. */
-const bulletType = (b: Bullet): FieldRow[] => {
+const bulletType = (b: Bullet, options?: ConfidenceOptions): FieldRow[] => {
   const parts = [b.tip?.type, b.base?.type].flatMap((x): string[] => (x ? [x] : []))
   const paths = [
     b.tip?.type ? 'tip.type' : undefined,
     b.base?.type ? 'base.type' : undefined,
   ].filter((x): x is string => x !== undefined)
-  const confidence = recordFieldsConfidence(b.provenance, paths)
+  const confidence = recordFieldsConfidence(b.provenance, paths, options)
   return parts.length === 0
     ? []
     : [
@@ -916,15 +931,15 @@ const bulletType = (b: Bullet): FieldRow[] => {
       ]
 }
 
-export function bulletStrip(b: Bullet): StripItem[] {
+export function bulletStrip(b: Bullet, options?: ConfidenceOptions): StripItem[] {
   const bcs = b.ballisticCoefficients ?? []
   const shown = ['G1', 'G7'].flatMap((m) => {
     const c = bcs.find((x) => x.dragModel === m)
     return c ? [c] : []
   })
   const item = stripItem
-  const of = (path: string) => recordFieldConfidence(b.provenance, path)
-  const sd = computedBulletRows(b).find((r) => r.value?.quantity === 'sectionalDensity')
+  const of = (path: string) => recordFieldConfidence(b.provenance, path, options)
+  const sd = computedBulletRows(b, options).find((r) => r.value?.quantity === 'sectionalDensity')
   return [
     ...item(
       'diameter',
@@ -945,11 +960,14 @@ export function bulletStrip(b: Bullet): StripItem[] {
     ...shown.flatMap((bc) =>
       bcItem(
         bc.dragModel,
-        ballisticCoefficientRows({ ballisticCoefficients: [bc], provenance: b.provenance }),
+        ballisticCoefficientRows(
+          { ballisticCoefficients: [bc], provenance: b.provenance },
+          options,
+        ),
       ),
     ),
     ...item('sectionalDensity', recordLabels.sectionalDensity, sd ? [sd] : []),
-    ...item('form', recordLabels.type, bulletType(b)),
+    ...item('form', recordLabels.type, bulletType(b, options)),
   ]
 }
 
@@ -966,10 +984,11 @@ export function powderStrip(
   p: Powder,
   place?: { order: number; total: number },
   manufacturerName?: string,
+  options?: ConfidenceOptions,
 ): StripItem[] {
-  const of = (path: string) => recordFieldConfidence(p.provenance, path)
+  const of = (path: string) => recordFieldConfidence(p.provenance, path, options)
   const interiorConfidence = of('interior')
-  const burnRateConfidence = derivedFieldConfidence(p.provenance, ['interior'])
+  const burnRateConfidence = derivedFieldConfidence(p.provenance, ['interior'], undefined, options)
   return [
     ...stripItem(
       'manufacturer',
@@ -1040,7 +1059,10 @@ export function powderStrip(
 }
 
 /** The stated water capacity of a case as a row: the mass of water in g, shown as the volume it fills. */
-const capacityRow = (c: Pick<Case, 'waterCapacity' | 'provenance'>): FieldRow[] =>
+const capacityRow = (
+  c: Pick<Case, 'waterCapacity' | 'provenance'>,
+  options?: ConfidenceOptions,
+): FieldRow[] =>
   c.waterCapacity
     ? withConfidence(
         [
@@ -1050,12 +1072,16 @@ const capacityRow = (c: Pick<Case, 'waterCapacity' | 'provenance'>): FieldRow[] 
             ...(c.waterCapacity.raw && { printed: c.waterCapacity.raw }),
           },
         ],
-        recordFieldConfidence(c.provenance, 'waterCapacity'),
+        recordFieldConfidence(c.provenance, 'waterCapacity', options),
       )
     : []
 
-export function caseStrip(c: Case, manufacturerName?: string): StripItem[] {
-  const of = (path: string) => recordFieldConfidence(c.provenance, path)
+export function caseStrip(
+  c: Case,
+  manufacturerName?: string,
+  options?: ConfidenceOptions,
+): StripItem[] {
+  const of = (path: string) => recordFieldConfidence(c.provenance, path, options)
   return [
     ...stripItem(
       'manufacturer',
@@ -1075,12 +1101,16 @@ export function caseStrip(c: Case, manufacturerName?: string): StripItem[] {
       bulletLabels.mass,
       withConfidence(stored('mass', 'g')(bulletLabels.mass, c.mass), of('mass')),
     ),
-    ...stripItem('capacity', recordLabels.waterCapacity, capacityRow(c)),
+    ...stripItem('capacity', recordLabels.waterCapacity, capacityRow(c, options)),
   ]
 }
 
-export function primerStrip(p: Primer, manufacturerName?: string): StripItem[] {
-  const of = (path: string) => recordFieldConfidence(p.provenance, path)
+export function primerStrip(
+  p: Primer,
+  manufacturerName?: string,
+  options?: ConfidenceOptions,
+): StripItem[] {
+  const of = (path: string) => recordFieldConfidence(p.provenance, path, options)
   return [
     ...stripItem(
       'manufacturer',
@@ -1112,8 +1142,8 @@ export function primerStrip(p: Primer, manufacturerName?: string): StripItem[] {
 }
 
 /** Each as the source prints it; maker, size and compound are the cards of `primerStrip`. */
-export function primerRowGroups(p: Primer): FieldGroup[] {
-  const of = (path: string) => recordFieldConfidence(p.provenance, path)
+export function primerRowGroups(p: Primer, options?: ConfidenceOptions): FieldGroup[] {
+  const of = (path: string) => recordFieldConfidence(p.provenance, path, options)
   return [
     {
       rows: [
@@ -1150,8 +1180,8 @@ const pocketText = (p: NonNullable<Case['primerPocket']>) =>
   [titleFromKebab(p.type), p.size].filter(Boolean).join(', ')
 
 /** Maker, material, mass and capacity are the cards of `caseStrip`. */
-export function caseRowGroups(c: Case): FieldGroup[] {
-  const of = (path: string) => recordFieldConfidence(c.provenance, path)
+export function caseRowGroups(c: Case, options?: ConfidenceOptions): FieldGroup[] {
+  const of = (path: string) => recordFieldConfidence(c.provenance, path, options)
   return [
     {
       rows: [

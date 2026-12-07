@@ -1,6 +1,6 @@
 import { I18nProvider } from '@lingui/react'
 import { MantineProvider } from '@mantine/core'
-import type { Provenance, TargetFace } from '@rangefoundry/schema'
+import { type Provenance, recordConfidenceOptions, type TargetFace } from '@rangefoundry/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ConfidenceMark } from '../src/components/confidence-mark.tsx'
@@ -386,5 +386,51 @@ describe('simulation peak-pressure confidence', () => {
       i18n,
     )
     expect(discGroups[1]?.rows[0]?.confidence?.confidence).toBe('high')
+  })
+
+  it('downgrades unmapped cross-company powder fits to low peak-pressure confidence and emits a warning', () => {
+    const makers = new Map([
+      [
+        'licensed-brand',
+        { id: 'licensed-brand', name: 'Licensed', licensees: { powders: 'Maker Co.' } },
+      ],
+      ['unmapped-brand', { id: 'unmapped-brand', name: 'Unmapped' }],
+    ])
+    const crossCompanyFit: Provenance = {
+      kind: 'fitted',
+      sources: [
+        {
+          title: 'Maker Co. manual',
+          publisher: 'Maker Co.',
+          origin: 'manufacturer',
+          fields: ['interior'],
+        },
+      ],
+    }
+    const mappedInputs = soundInputs()
+    mappedInputs.powder.powderProvenance = crossCompanyFit
+    mappedInputs.powder.makerOptions = recordConfidenceOptions(
+      'powders',
+      { manufacturer: 'licensed-brand' },
+      makers,
+    )
+    const mappedOk = makeOk(mappedInputs)
+    expect(pressureConfidenceOf(mappedOk, i18n)?.confidence).toBe('medium')
+    expect(
+      resultNotes(mappedOk, [], units, english.t, i18n).filter((n) => n.kind === 'warning'),
+    ).toEqual([])
+
+    const unmappedInputs = soundInputs()
+    unmappedInputs.powder.powderProvenance = crossCompanyFit
+    unmappedInputs.powder.makerOptions = recordConfidenceOptions(
+      'powders',
+      { manufacturer: 'unmapped-brand' },
+      makers,
+    )
+    const unmappedOk = makeOk(unmappedInputs)
+    expect(pressureConfidenceOf(unmappedOk, i18n)?.confidence).toBe('low')
+    expect(
+      resultNotes(unmappedOk, [], units, english.t, i18n).filter((n) => n.kind === 'warning'),
+    ).toHaveLength(1)
   })
 })

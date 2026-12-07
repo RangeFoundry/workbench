@@ -1,7 +1,9 @@
 {
   "id": "winchester",
   "name": "Winchester",
-  "owner": "Hodgdon Powder Company",
+  "licensees": {
+    "powders": "Hodgdon Powder Company"
+  },
   "country": "US",
   "website": "https://hodgdonpowderco.com/winchester/",
   "provenance": {
@@ -22,8 +24,8 @@
         "source": "hodgdon-powder-company-about",
         "url": "https://hodgdonpowderco.com/about-us/",
         "retrieved": "2026-12-07",
-        "fields": ["owner"],
-        "note": "States that in March 2006 Hodgdon Powder Company and Winchester Ammunition announced that Winchester-branded reloading powders are licensed to Hodgdon, and lists Winchester among Hodgdon's smokeless powder brands."
+        "fields": ["licensees.powders"],
+        "note": "States that in March 2006 Hodgdon Powder Company and Winchester Ammunition announced that Winchester-branded reloading powders are licensed to Hodgdon, and lists Winchester among Hodgdon's smokeless powder brands. Scoped to powders because Winchester Ammunition (Olin) owns the Winchester brand for ammunition and non-powder components."
       }
     ]
   }

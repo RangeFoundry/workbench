@@ -121,7 +121,17 @@ export const cartridgeRow = (c: Cartridge): IndexRow<CartridgeItem> => ({
 
 /** The index row of a manufacturer. */
 export const manufacturerRow = (m: Manufacturer): IndexRow<ManufacturerItem> => ({
-  item: { id: m.id, name: m.name, ...compact({ aliases: m.aliases, website: m.website }) },
+  item: {
+    id: m.id,
+    name: m.name,
+    ...compact({
+      owner: m.owner,
+      formerOwners: m.formerOwners,
+      licensees: m.licensees,
+      aliases: m.aliases,
+      website: m.website,
+    }),
+  },
   sortKey: sortKey(m.name),
   search: searchKey([m.name, ...(m.aliases ?? [])]),
 })

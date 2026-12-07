@@ -18,7 +18,13 @@ const basic: Bullet = {
 vi.mock('../src/components/use-record.ts', () => ({
   useRecord: () => ({ state: { status: 'ok', data: basic }, retry: () => {} }),
   useRead: () => ({
-    state: { status: 'ok', data: new Map([['test-maker', 'Test Maker']]) },
+    state: {
+      status: 'ok',
+      data: {
+        names: new Map([['test-maker', 'Test Maker']]),
+        makers: new Map([['test-maker', { id: 'test-maker', name: 'Test Maker' }]]),
+      },
+    },
     retry: () => {},
   }),
 }))

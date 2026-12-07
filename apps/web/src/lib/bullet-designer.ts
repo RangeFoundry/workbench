@@ -2,6 +2,7 @@ import type { I18n, MessageDescriptor } from '@lingui/core'
 import {
   type Bullet,
   baseTypes,
+  type ConfidenceOptions,
   fromSi,
   ogiveForms,
   tipTypes,
@@ -720,13 +721,14 @@ function designComputedConfidence(
   design: Design,
   states: Record<string, FieldState>,
   keys: readonly string[],
+  options?: ConfidenceOptions,
 ): ValueConfidence | undefined {
   const provenance = design.origin?.provenance
   if (provenance && keys.every((k) => states[k]?.kind === 'record'))
-    return derivedFieldConfidence(provenance, keys)
+    return derivedFieldConfidence(provenance, keys, undefined, options)
   const inputs: ConfidenceClass[] = keys.map((k) => {
     if (states[k]?.kind === 'record' && provenance)
-      return recordFieldConfidence(provenance, k)?.confidence ?? 'low'
+      return recordFieldConfidence(provenance, k, options)?.confidence ?? 'low'
     const pv = design.photo?.values[k as keyof NonNullable<UserBullet['photo']>['values']]
     const spec = designerSpecs.find((s) => s.key === k)
     const pvSi = pv && spec && storedToSi(stored(spec), pv.value)
@@ -745,6 +747,7 @@ export function evaluate(
   last?: string,
   t: Translator['t'] = untranslated(),
   i18n: I18n = linguiOf('en'),
+  confidenceOptions?: ConfidenceOptions,
 ): Evaluation {
   const { choices } = design
   const { v, states } = fieldStates(design)
@@ -760,7 +763,7 @@ export function evaluate(
           row.value?.quantity === 'sectionalDensity'
             ? ['mass', 'diameter']
             : ['mass', 'diameter', 'length']
-        const confidence = designComputedConfidence(design, states, keys)
+        const confidence = designComputedConfidence(design, states, keys, confidenceOptions)
         return confidence ? { ...row, confidence } : row
       })
     : []

@@ -25,6 +25,7 @@ import {
   type Load,
   type Powder,
   parseRef,
+  recordConfidenceOptions,
   type SessionRecord,
   type SessionSnapshot,
   toSi,
@@ -122,7 +123,11 @@ import {
   toLoad,
 } from '../lib/load-record.ts'
 import { generatedName, loadName } from '../lib/load-tabs.ts'
-import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
+import {
+  type ManufacturerNames,
+  type ManufacturerRegistry,
+  productLabel,
+} from '../lib/manufacturers.ts'
 import { attachLoad, sessionRef } from '../lib/measurements.ts'
 import { nth } from '../lib/nth.ts'
 import { intoParam } from '../lib/open-loads.ts'
@@ -319,6 +324,7 @@ type ConfidenceBuildArgs = {
   resistanceMissing: unknown
   noCoefficient: { noCoefficient?: { reference: number } | undefined } | undefined
   sensitivityDefault: unknown
+  manufacturersById?: ManufacturerRegistry | undefined
 }
 
 function photoBulletConfidence(data: UserBullet | undefined) {
@@ -334,8 +340,13 @@ function photoBulletConfidence(data: UserBullet | undefined) {
 }
 
 function bulletConfidenceInputs(o: ConfidenceBuildArgs): PressureConfidenceInputs['bulletSeating'] {
+  const sourceBullet = o.bullet ?? o.bulletDesign?.base
   return {
-    bulletProvenance: o.bullet?.provenance ?? o.bulletDesign?.base?.provenance,
+    bulletProvenance: sourceBullet?.provenance,
+    makerOptions:
+      sourceBullet && o.manufacturersById
+        ? recordConfidenceOptions('bullets', sourceBullet, o.manufacturersById)
+        : undefined,
     cartridgeProvenance: cartridgeProvenanceOf(o.cartridge, o.groove, o.cartridgeDesign),
     cartridgeUserEdited: cartridgeDesignEdited(o.cartridgeDesign),
     bulletLengthOverridden: (o.typedBulletFields.bulletLength?.si ?? 0) > 0,
@@ -365,6 +376,10 @@ function powderConfidenceInputs(o: ConfidenceBuildArgs): PressureConfidenceInput
   const powderUnchanged = hasInteriorModel ? recordUnchanged && !defaultStartOverridden : undefined
   return {
     powderProvenance: hasInteriorModel ? powder.provenance : undefined,
+    makerOptions:
+      hasInteriorModel && o.manufacturersById
+        ? recordConfidenceOptions('powders', powder, o.manufacturersById)
+        : undefined,
     powderChosen: hasInteriorModel || o.linkedPowder !== undefined,
     powderUnchanged,
     userFitChargeRange: hasInteriorModel ? userFitRange(o.powderDesign) : undefined,
@@ -399,11 +414,29 @@ const volumeProvenanceState = (o: {
   return { measuredVolume, volumeFollowsWater, volumeFollowsOutline }
 }
 
+const capacityMakerOptions = (o: ConfidenceBuildArgs) => {
+  if (!o.volumeFollowsWater || !o.manufacturersById) return
+  const water = o.seated.water
+  if (water?.from === 'case')
+    return recordConfidenceOptions(
+      'cases',
+      { manufacturer: water.manufacturer },
+      o.manufacturersById,
+    )
+  if (water?.from === 'capacity')
+    return recordConfidenceOptions(
+      'capacities',
+      { caseManufacturer: water.manufacturer },
+      o.manufacturersById,
+    )
+}
+
 const buildConfidenceInputs = (o: ConfidenceBuildArgs): PressureConfidenceInputs => ({
   capacity: {
     volumeMeasured: o.measuredVolume,
     waterFrom: o.volumeFollowsWater ? o.seated.water?.from : undefined,
     waterProvenance: o.volumeFollowsWater ? o.seated.water?.provenance : undefined,
+    makerOptions: capacityMakerOptions(o),
     cartridgeDesignName: o.volumeFollowsOutline ? o.cartridgeDesign?.name : undefined,
   },
   bulletSeating: bulletConfidenceInputs(o),
@@ -3091,6 +3124,7 @@ export function useWorkbenchState() {
       resistanceMissing: a.resistanceMissing,
       noCoefficient,
       sensitivityDefault: a.sensitivityDefault,
+      manufacturersById: manufacturers.ready ? manufacturers.byId : undefined,
     })
     const ok = {
       kind: 'ok' as const,

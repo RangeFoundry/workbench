@@ -176,11 +176,12 @@ export type Seated = {
   unseated?: BelowMouth
   /** The cartridge record is read and gives no case capacity: no capacity record, no brass record with one, none measured. */
   noCapacity?: true
-  /** Where `caseVolume` comes from, with the titles and provenance of a capacity record's sources. */
+  /** Where `caseVolume` comes from, with the titles, manufacturer and provenance of a capacity record's sources. */
   water?: {
     from: UsedWater['source']
     sources?: string[]
     provenance?: Provenance | undefined
+    manufacturer?: string | undefined
   }
   /** The user typed the barrel length: neither the default nor the firearm's. */
   barrelTyped?: true
@@ -901,13 +902,16 @@ function seatedValues(seating: Seating | undefined) {
   }
 }
 
-const waterFrom = (water: UsedWater, caseProvenance?: Provenance): NonNullable<Seated['water']> => {
-  const provenance = water.source === 'case' ? caseProvenance : water.record?.provenance
+const waterFrom = (water: UsedWater, caseRecord?: Case): NonNullable<Seated['water']> => {
+  const provenance = water.source === 'case' ? caseRecord?.provenance : water.record?.provenance
+  const manufacturer =
+    water.source === 'case' ? caseRecord?.manufacturer : water.record?.caseManufacturer
   const sources = provenance?.sources.flatMap((s) => s.title ?? s.publisher ?? [])
   return {
     from: water.source,
     ...(sources?.length && { sources }),
     ...(provenance && { provenance }),
+    ...(manufacturer && { manufacturer }),
   }
 }
 
@@ -923,7 +927,7 @@ function seatedReport(o: {
   capacity: Seated['capacity']
   noCapacity: boolean
   water: UsedWater | undefined
-  caseProvenance?: Provenance | undefined
+  caseRecord?: Case | undefined
   barrelByUser: boolean
   barrelInvalid: boolean
 }): Seated {
@@ -933,7 +937,7 @@ function seatedReport(o: {
     ...(caseVolume !== undefined && { caseVolume }),
     ...(o.noCapacity && { noCapacity: true }),
     ...(caseVolume !== undefined && capacity && { capacity }),
-    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water, o.caseProvenance) }),
+    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water, o.caseRecord) }),
     ...(unseated && { unseated }),
     ...seatedValues(seating),
     ...(coal !== undefined && barrel !== undefined && { barrel }),
@@ -963,7 +967,7 @@ function useReportSeated(
   useEffect(() => () => send.cancel(), [send])
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity, noCapacity } = o
   const { barrelByUser, barrelInvalid } = o
-  const water = o.water && waterFrom(o.water, o.caseProvenance)
+  const water = o.water && waterFrom(o.water, o.caseRecord)
   const key = [
     caseVolume,
     noCapacity,
@@ -998,7 +1002,7 @@ function useReportSeated(
       capacity,
       noCapacity,
       water: o.water,
-      caseProvenance: o.caseProvenance,
+      caseRecord: o.caseRecord,
       barrelByUser,
       barrelInvalid,
     })
@@ -1163,16 +1167,16 @@ function useLadderSeating(
 const isAtStart = (pos: FieldValue, mode: Mode, started: { si: number; mode: Mode } | undefined) =>
   pos.si === started?.si && mode === started?.mode
 
-function useCaseProvenance(
+function useCaseRecord(
   chosenCase: CaseSummary | undefined,
   caseId: string | undefined,
-): Provenance | undefined {
+): Case | undefined {
   const caseDetail = useRecord<Case>(
     chosenCase?.waterCapacity !== undefined && caseId
       ? `cases/${encodeURIComponent(caseId)}`
       : undefined,
   )
-  return caseDetail.status === 'ok' ? caseDetail.value.provenance : undefined
+  return caseDetail.status === 'ok' ? caseDetail.value : undefined
 }
 
 /** The seating's state and values: every hook of the preview, so its parts only draw. */
@@ -1225,7 +1229,7 @@ function useSeatingModel(p: PreviewProps) {
   })
   const chosenCase =
     caseList.status === 'ok' ? caseList.value.items.find((c) => c.id === caseId) : undefined
-  const caseProvenance = useCaseProvenance(chosenCase, caseId)
+  const caseRecord = useCaseRecord(chosenCase, caseId)
   // a case record is chosen but not read (loading, failed or no longer listed): no other record stands in
   const pendingCase = caseId !== undefined && chosenCase === undefined
   // apart from `fixed`: a unit switch relabels the drawing and keeps the seating position
@@ -1352,7 +1356,7 @@ function useSeatingModel(p: PreviewProps) {
       capacity: capacityOf(water, capacities, p.ownCases, p.ownCaseId),
       noCapacity: noCapacityOf(designed, detail, pendingCase, water),
       water,
-      caseProvenance,
+      caseRecord,
       barrelByUser,
       barrelInvalid:
         barrel.text.trim() !== '' &&

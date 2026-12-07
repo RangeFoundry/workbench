@@ -1,190 +1,17 @@
 import {
-  type ConfidenceOptions,
-  type ConfidenceSourceLike,
   fieldConfidence,
-  fold,
   type Manufacturer,
   type Provenance,
-  parseRef,
+  publisherMatchesCompany,
+  recordConfidenceOptions,
+  sourceConfidence,
   validateProvenanceConfidence,
 } from '@rangefoundry/schema'
 import { isObject } from './json-object.ts'
 import type { LocatedPublishedLoads } from './published-loads.ts'
 import type { Bundle } from './records.ts'
 
-const legalSuffixes = new Set([
-  'co',
-  'company',
-  'inc',
-  'llc',
-  'ltd',
-  'limited',
-  'gmbh',
-  'ag',
-  'sa',
-  'as',
-  'ab',
-  'oy',
-  'se',
-  'corp',
-  'corporation',
-  'jsc',
-])
-
-const industrySuffixes = new Set([
-  'powder',
-  'powders',
-  'bullets',
-  'bullet',
-  'ammunition',
-  'manufacturing',
-  'precision',
-  'world class powders',
-  'group',
-])
-
-// Normalizes a company or publisher name and strips trailing legal-entity suffixes.
-function stripLegalForm(name: string): string {
-  const tokens = fold(name)
-    .toLowerCase()
-    .replaceAll(/[®™]/g, '')
-    .replaceAll(/[^a-z0-9&]+/g, ' ')
-    .trim()
-    .split(' ')
-    .filter(Boolean)
-  while (tokens.length > 1) {
-    const last = tokens.at(-1)
-    const prev = tokens.at(-2)
-    if (!last) break
-    if (tokens.length > 2 && ((prev === 'a' && last === 's') || (prev === 's' && last === 'a'))) {
-      tokens.splice(-2, 2)
-      continue
-    }
-    if (legalSuffixes.has(last)) {
-      tokens.pop()
-      continue
-    }
-    break
-  }
-  return tokens.join(' ')
-}
-
-function hasIndustrySuffix(longer: string, shorter: string): boolean {
-  return longer.startsWith(`${shorter} `) && industrySuffixes.has(longer.slice(shorter.length + 1))
-}
-
-/** Whether `publisher` names the same company as `company` (ignoring legal forms and industry suffixes). */
-export function publisherMatchesCompany(publisher: string, company: string): boolean {
-  const p = stripLegalForm(publisher)
-  const c = stripLegalForm(company)
-  if (!p || !c) return false
-  return p === c || hasIndustrySuffix(p, c) || hasIndustrySuffix(c, p)
-}
-
-function manufacturerCompanies(maker: Manufacturer): string[] {
-  return [
-    maker.name,
-    ...(maker.aliases ?? []),
-    ...(maker.owner ? [maker.owner] : []),
-    ...(maker.formerOwners ?? []),
-  ]
-}
-
-function publisherMatchesManufacturer(publisher: string, maker: Manufacturer): boolean {
-  return manufacturerCompanies(maker).some((company) => publisherMatchesCompany(publisher, company))
-}
-
-function stringField(record: object, key: string): string | undefined {
-  if (!isObject(record) || !Object.hasOwn(record, key)) return undefined
-  const value = record[key]
-  return typeof value === 'string' ? value : undefined
-}
-
-const refId = (value: string | undefined) => (value ? (parseRef(value)?.id ?? value) : undefined)
-
-const makerIdByDir: Record<string, (record: object) => string | undefined> = {
-  manufacturers: (r) => stringField(r, 'id'),
-  powders: (r) => stringField(r, 'manufacturer'),
-  bullets: (r) => stringField(r, 'manufacturer'),
-  primers: (r) => stringField(r, 'manufacturer'),
-  cases: (r) => refId(stringField(r, 'manufacturer')),
-  capacities: (r) => refId(stringField(r, 'caseManufacturer')),
-}
-
-function recordMakerId(dir: string, record: object): string | undefined {
-  return Object.hasOwn(makerIdByDir, dir) ? makerIdByDir[dir]?.(record) : undefined
-}
-
-function burnRateChartMakers(
-  record: object,
-  manufacturers: ReadonlyMap<string, Manufacturer>,
-): Manufacturer[] {
-  const charts = (record as { burnRateCharts?: readonly { chart: { manufacturer: string } }[] })
-    .burnRateCharts
-  if (!charts) return []
-  const out: Manufacturer[] = []
-  for (const entry of charts) {
-    const maker = manufacturers.get(entry.chart.manufacturer)
-    if (maker) out.push(maker)
-  }
-  return out
-}
-
-function aliasMakers(
-  record: object,
-  manufacturers: ReadonlyMap<string, Manufacturer>,
-): Manufacturer[] {
-  const aliases = (record as { aliases?: readonly string[] }).aliases
-  if (!aliases || aliases.length === 0) return []
-  const foldedAliases = aliases.map((a) => fold(a).toLowerCase())
-  const out: Manufacturer[] = []
-  for (const maker of manufacturers.values()) {
-    const prefix = `${fold(maker.name).toLowerCase()} `
-    if (foldedAliases.some((a) => a.startsWith(prefix))) out.push(maker)
-  }
-  return out
-}
-
-function isPowderMakerSource(
-  source: ConfidenceSourceLike,
-  record: object,
-  maker: Manufacturer,
-  manufacturers: ReadonlyMap<string, Manufacturer>,
-): boolean {
-  const publisher = source.publisher
-  if (!publisher) return false
-  if (source.fields?.length === 1 && source.fields[0] === 'burnRateCharts') {
-    return burnRateChartMakers(record, manufacturers).some((m) =>
-      publisherMatchesManufacturer(publisher, m),
-    )
-  }
-  if (source.fields?.length === 1 && source.fields[0] === 'aliases') {
-    if (aliasMakers(record, manufacturers).some((m) => publisherMatchesManufacturer(publisher, m)))
-      return true
-  }
-  return publisherMatchesManufacturer(publisher, maker)
-}
-
-/**
- * Builds `ConfidenceOptions` verifying that `origin: 'manufacturer'` sources on `record`
- * come from the record's own manufacturer or its confirmed owning/former owning company.
- */
-export function recordConfidenceOptions(
-  dir: string,
-  record: object,
-  manufacturers: ReadonlyMap<string, Manufacturer>,
-): ConfidenceOptions | undefined {
-  const makerId = recordMakerId(dir, record)
-  if (!makerId) return dir === 'capacities' ? { isMakerSource: () => false } : undefined
-  const maker = manufacturers.get(makerId)
-  if (!maker) return { isMakerSource: () => false }
-  return {
-    isMakerSource: (source) => {
-      if (dir === 'powders') return isPowderMakerSource(source, record, maker, manufacturers)
-      return source.publisher ? publisherMatchesManufacturer(source.publisher, maker) : false
-    },
-  }
-}
+export { publisherMatchesCompany, recordConfidenceOptions }
 
 /** Value counts per derived confidence class for one record kind or a bundle. */
 export interface ConfidenceCounts {
@@ -351,7 +178,11 @@ function checkRecordConfidence(
   }
 }
 
-function checkPublishedFileConfidence({ folder, file }: LocatedPublishedLoads, errors: string[]) {
+function checkPublishedFileConfidence(
+  { folder, file }: LocatedPublishedLoads,
+  manufacturers: ReadonlyMap<string, Manufacturer>,
+  errors: string[],
+) {
   const where = `loads/${folder}/${file.id}.json`
   const { provenance } = file
   if (!provenance) {
@@ -363,9 +194,10 @@ function checkPublishedFileConfidence({ folder, file }: LocatedPublishedLoads, e
     errors.push(`${where}: provenance.${issue.path.join('.')}: ${issue.message}`)
   }
   if (issues.length > 0) return
+  const options = recordConfidenceOptions('publishedLoads', file, manufacturers)
   for (const load of file.loads) {
     const source = provenance.sources[load.source ?? 0]
-    if (!source) {
+    if (!source || !sourceConfidence(source, provenance.kind, undefined, options)) {
       errors.push(`${where}: load ${load.id}: no derivable confidence class`)
     }
   }
@@ -385,7 +217,7 @@ export function checkConfidence(
   for (const [dir, records] of bundleEntries(bundle)) {
     for (const record of records) checkRecordConfidence(dir, record, manufacturers, errors)
   }
-  for (const entry of published) checkPublishedFileConfidence(entry, errors)
+  for (const entry of published) checkPublishedFileConfidence(entry, manufacturers, errors)
   return errors
 }
 

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react'
 import { checkPowder } from '@rangefoundry/catalog/plausibility'
-import type { Cartridge, Powder } from '@rangefoundry/schema'
+import { type Cartridge, type Powder, recordConfidenceOptions } from '@rangefoundry/schema'
 import { ChartColumn } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { fetchPowderList } from '../lib/api-client.ts'
@@ -18,8 +18,11 @@ import { powderIncomplete } from '../lib/complete-records.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
 import {
-  fetchManufacturerNames,
+  fetchManufacturers,
   type ManufacturerNames,
+  type ManufacturerRegistry,
+  manufacturerNames,
+  manufacturerRegistry,
   productLabel,
   withManufacturerName,
 } from '../lib/manufacturers.ts'
@@ -67,9 +70,10 @@ function place(
   }
 }
 
-/** Besides the record: the manufacturer names, a fitted powder's place in the burn-rate order, the cartridges the manufacturer lists it for. */
+/** Besides the record: the manufacturer names and registry, a fitted powder's place in the burn-rate order, the cartridges the manufacturer lists it for. */
 interface Extras {
   names: ManufacturerNames
+  makers: ManufacturerRegistry
   placed: BurnRatePlace | undefined
   cartridgeNames: ReadonlyMap<string, string>
 }
@@ -82,17 +86,21 @@ async function cartridgeNamesOf(ids: string[], signal: AbortSignal) {
   return new Map(records.flatMap((c) => (c ? [[c.id, c.name] as const] : [])))
 }
 
-function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extras) {
+function PowderRecord({ p, names, makers, placed, cartridgeNames }: { p: Powder } & Extras) {
   const { i18n } = useLingui()
   const manufacturerName = names.get(p.manufacturer)
+  const confidenceOptions = recordConfidenceOptions('powders', p, makers)
   const curve = classifyPowder(p, names)
   const ratio = fittedEnergyRatio(p)
   const parameters = powderParameterGroups(
     p,
     uncertaintyFactor,
     ratio === undefined ? undefined : { value: ratio },
+    confidenceOptions,
   )
-  const data = powderRowGroups(p, cartridgeNames).filter((g) => g.rows.length > 0)
+  const data = powderRowGroups(p, cartridgeNames, confidenceOptions).filter(
+    (g) => g.rows.length > 0,
+  )
   const properties = /*i18n*/ { id: 'powderRecord.data', message: 'Properties' }
   const { origin, set, listed } = useRecordSource('powders', p.id)
   return (
@@ -129,7 +137,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
       kind="powders"
       strip={
         <FieldStrip
-          items={powderStrip(p, placed, manufacturerName)}
+          items={powderStrip(p, placed, manufacturerName, confidenceOptions)}
           country={p.country ? countryOf(p.country) : undefined}
         />
       }
@@ -174,12 +182,14 @@ export function PowderRecordPage({ id, name }: { id: string; name: string }) {
       name={name}
       what="Powder"
       extras={async (p, signal) => {
-        const names = await fetchManufacturerNames()
+        const items = await fetchManufacturers()
+        const names = manufacturerNames(items)
+        const makers = manufacturerRegistry(items)
         const placed = isFitted(classifyPowder(p, names))
           ? place(await fetchPowderList(signal), names, p)
           : undefined
         const cartridgeNames = await cartridgeNamesOf(p.listedCartridges ?? [], signal)
-        return { names, placed, cartridgeNames }
+        return { names, makers, placed, cartridgeNames }
       }}
     >
       {(p, extras) => <PowderRecord p={p} {...extras} />}

@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { checkBullet } from '@rangefoundry/catalog/plausibility'
-import type { Bullet } from '@rangefoundry/schema'
+import { type Bullet, recordConfidenceOptions } from '@rangefoundry/schema'
 import { FlaskConical } from 'lucide-react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { compareFrom } from '../lib/compare-ids.ts'
@@ -10,8 +10,11 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
 import { checkedBullet } from '../lib/data-sets.ts'
 import {
-  fetchManufacturerNames,
+  fetchManufacturers,
   type ManufacturerNames,
+  type ManufacturerRegistry,
+  manufacturerNames,
+  manufacturerRegistry,
   productLabel,
 } from '../lib/manufacturers.ts'
 import { workbenchHref } from '../lib/query.ts'
@@ -34,8 +37,19 @@ loadEnglish(englishMessages)
 /** The cartridges a bullet fits, by name. */
 type Fits = { id: string; name: string }[]
 
-function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits }) {
+function BulletRecord({
+  b,
+  label,
+  makers,
+  fits,
+}: {
+  b: Bullet
+  label: string
+  makers: ManufacturerRegistry
+  fits: Fits
+}) {
   const { i18n } = useLingui()
+  const confidenceOptions = recordConfidenceOptions('bullets', b, makers)
   // each named, as a badge holds no heading
   const named: (MessageDescriptor | '' | false | undefined)[] = [
     b.productLine && /*i18n*/ {
@@ -63,7 +77,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
     id: 'bulletRecord.coefficients',
     message: 'Ballistic coefficients',
   }
-  const coefficients = ballisticCoefficientRows(b)
+  const coefficients = ballisticCoefficientRows(b, confidenceOptions)
   const { origin, set, listed } = useRecordSource('bullets', b.id)
   return (
     <RecordScope>
@@ -82,7 +96,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
         strip={
           <>
             <FieldStrip
-              items={bulletStrip(b)}
+              items={bulletStrip(b, confidenceOptions)}
               country={b.country ? countryOf(b.country) : undefined}
               tags={badges}
             />
@@ -123,7 +137,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
             <FieldPanel
               id="record-data"
               title={/*i18n*/ { id: 'bulletRecord.data', message: 'Bullet data' }}
-              groups={bulletDataGroups(b)}
+              groups={bulletDataGroups(b, confidenceOptions)}
             >
               {b.note && <p className="record-note">{b.note}</p>}
             </FieldPanel>
@@ -138,14 +152,19 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
 /** `fits` (the cartridges it fits by the CIP rule, `fitsOf`) comes from the build: the API has no route that lists them and the browser no fit code. */
 export function BulletRecordPage({ id, name, fits }: { id: string; name: string; fits: Fits }) {
   return (
-    <RecordViewWith<Bullet, ManufacturerNames>
+    <RecordViewWith<Bullet, { names: ManufacturerNames; makers: ManufacturerRegistry }>
       kind="bullets"
       id={id}
       name={name}
       what="Bullet"
-      extras={() => fetchManufacturerNames()}
+      extras={async () => {
+        const items = await fetchManufacturers()
+        return { names: manufacturerNames(items), makers: manufacturerRegistry(items) }
+      }}
     >
-      {(b, names) => <BulletRecord b={b} label={productLabel(b, names)} fits={fits} />}
+      {(b, { names, makers }) => (
+        <BulletRecord b={b} label={productLabel(b, names)} makers={makers} fits={fits} />
+      )}
     </RecordViewWith>
   )
 }

@@ -4,8 +4,12 @@ import {
   fieldConfidence,
   lowestConfidence,
   provenance,
+  publisherMatchesCompany,
+  recordConfidenceOptions,
   recordFieldConfidences,
+  source,
   sourceBaseConfidence,
+  sourceConfidence,
   sourceRecord,
 } from '../src/index.ts'
 
@@ -211,18 +215,29 @@ describe('diamond derivedFrom DAG scaling', () => {
 })
 
 describe('maker license validation', () => {
-  it('refuses a project SPDX license on origin manufacturer in provenance and sourceRecord', () => {
+  it('refuses a project SPDX license or bare LicenseRef- on origin manufacturer in source, provenance and sourceRecord', () => {
     const bad = { title: 'Maker table', origin: 'manufacturer', license: 'CC-BY-SA-4.0' }
+    const bare = {
+      title: 'Maker table',
+      origin: 'manufacturer',
+      license: 'LicenseRef-',
+      terms: 'https://example.org/terms',
+    }
     const noTerms = {
       title: 'Maker table',
       origin: 'manufacturer',
       license: 'LicenseRef-Maker-Terms',
     }
     const own = { ...noTerms, terms: 'https://example.org/terms' }
+    expect(source.safeParse(bad).success).toBe(false)
+    expect(source.safeParse(bare).success).toBe(false)
+    expect(source.safeParse(own).success).toBe(true)
     expect(provenance.safeParse({ kind: 'published', sources: [bad] }).success).toBe(false)
+    expect(provenance.safeParse({ kind: 'published', sources: [bare] }).success).toBe(false)
     expect(provenance.safeParse({ kind: 'published', sources: [noTerms] }).success).toBe(false)
     expect(provenance.safeParse({ kind: 'published', sources: [own] }).success).toBe(true)
     expect(sourceRecord.safeParse({ id: 'maker-src', ...bad }).success).toBe(false)
+    expect(sourceRecord.safeParse({ id: 'maker-src', ...bare }).success).toBe(false)
     expect(
       sourceRecord.safeParse({
         id: 'maker-src',
@@ -235,7 +250,7 @@ describe('maker license validation', () => {
 })
 
 describe('maker ownership derivation options', () => {
-  it('downgrades an unmatched origin manufacturer source to third-party when isMakerSource returns false', () => {
+  it('downgrades unmatched maker sources while preserving lowering rules and refusing raises', () => {
     const p = provenance.parse({
       kind: 'published',
       sources: [
@@ -251,14 +266,51 @@ describe('maker ownership derivation options', () => {
           origin: 'manufacturer',
           kind: 'fitted',
           fields: ['interior'],
+          lowerConfidence: { to: 'low', reason: 'Single-cartridge fit' },
         },
       ],
     })
     const reject = { isMakerSource: () => false }
     expect(fieldConfidence(p, 'grainForm', reject)?.confidence).toBe('medium')
-    expect(fieldConfidence(p, 'interior', reject)?.confidence).toBe('low')
+    expect(fieldConfidence(p, 'interior', reject)).toMatchObject({
+      confidence: 'low',
+      reasons: ['Single-cartridge fit'],
+    })
     const accept = { isMakerSource: () => true }
     expect(fieldConfidence(p, 'grainForm', accept)?.confidence).toBe('high')
-    expect(fieldConfidence(p, 'interior', accept)?.confidence).toBe('medium')
+    expect(fieldConfidence(p, 'interior', accept)?.confidence).toBe('low')
+    expect(
+      sourceConfidence(
+        {
+          title: 'Photo',
+          method: 'photo',
+          lowerConfidence: { to: 'medium', reason: 'Illegal raise' },
+        },
+        'measured',
+        undefined,
+        reject,
+      ),
+    ).toBeUndefined()
+  })
+})
+
+describe('company matching and recordConfidenceOptions', () => {
+  it('handles legal suffixes, spacing, transitive owners, product licensees and fail-closed records', () => {
+    expect(publisherMatchesCompany('NOBELSPORT SA', 'Nobel Sport')).toBe(true)
+    expect(publisherMatchesCompany('Colt CZ Group S.E.', 'Colt CZ Group SE')).toBe(true)
+    expect(publisherMatchesCompany('Sellier & Bellot Int. a.s.', 'Sellier & Bellot')).toBe(true)
+    const makers = new Map([
+      ['parent', { id: 'parent', name: 'Parent Co.', owner: 'Holding S.A.' }],
+      ['sub', { id: 'sub', name: 'Sub Brand', owner: 'Parent Co.' }],
+      ['licensed', { id: 'licensed', name: 'Licensed', licensees: { powders: 'Powder Licensee' } }],
+    ])
+    const subOpts = recordConfidenceOptions('powders', { manufacturer: 'sub' }, makers)
+    expect(subOpts.isMakerSource?.({ publisher: 'Holding S.A.' })).toBe(true)
+    const powderLic = recordConfidenceOptions('powders', { manufacturer: 'licensed' }, makers)
+    const bulletLic = recordConfidenceOptions('bullets', { manufacturer: 'licensed' }, makers)
+    expect(powderLic.isMakerSource?.({ publisher: 'Powder Licensee' })).toBe(true)
+    expect(bulletLic.isMakerSource?.({ publisher: 'Powder Licensee' })).toBe(false)
+    const noMaker = recordConfidenceOptions('capacities', {}, makers)
+    expect(noMaker.isMakerSource?.({ publisher: 'Parent Co.' })).toBe(false)
   })
 })

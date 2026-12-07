@@ -1,5 +1,5 @@
 import { millerStability, type Projectile } from '@rangefoundry/ballistics'
-import { type Bullet, baseTypes, fromSi, toSi } from '@rangefoundry/schema'
+import { type Bullet, baseTypes, type ConfidenceOptions, fromSi, toSi } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/bullet.json' with { type: 'json' }
 import { derivedFieldConfidence } from './confidence.ts'
@@ -246,11 +246,22 @@ export function computedBulletRows(
     tip?: { type: string } | undefined
     provenance?: Bullet['provenance']
   },
+  options?: ConfidenceOptions,
 ): FieldRow[] {
   const twist = millerTwist(r)
   const density = sectionalDensity(r)
-  const sdConfidence = derivedFieldConfidence(r.provenance, ['mass', 'diameter'])
-  const twistConfidence = derivedFieldConfidence(r.provenance, ['mass', 'diameter', 'length'])
+  const sdConfidence = derivedFieldConfidence(
+    r.provenance,
+    ['mass', 'diameter'],
+    undefined,
+    options,
+  )
+  const twistConfidence = derivedFieldConfidence(
+    r.provenance,
+    ['mass', 'diameter', 'length'],
+    undefined,
+    options,
+  )
   return [
     ...(density === undefined
       ? []

@@ -6,6 +6,7 @@ import type {
   CaseMaterial,
   CaseType,
   CatalogueCaseCapacity,
+  Manufacturer,
   Powder,
   PrimerCompound,
   PrimerSize,
@@ -49,6 +50,9 @@ export interface CartridgeDetail extends Omit<Cartridge, 'aliases'> {
 export interface ManufacturerSummary {
   id: string
   name: string
+  owner?: string
+  formerOwners?: string[]
+  licensees?: Manufacturer['licensees']
   aliases?: string[]
   website?: string
 }

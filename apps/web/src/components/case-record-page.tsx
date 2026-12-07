@@ -1,10 +1,13 @@
-import type { CatalogueCase } from '@rangefoundry/schema'
+import { type CatalogueCase, recordConfidenceOptions } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import type { CartridgeDetail } from '../lib/api-types.ts'
 import {
-  fetchManufacturerNames,
+  fetchManufacturers,
   type ManufacturerNames,
+  type ManufacturerRegistry,
+  manufacturerNames,
+  manufacturerRegistry,
   productLabel,
 } from '../lib/manufacturers.ts'
 import { caseRowGroups, caseStrip } from '../lib/record-fields.ts'
@@ -18,22 +21,24 @@ import { RecordViewWith } from './record-view.tsx'
 
 loadEnglish(englishMessages)
 
-/** What the page reads besides the record: the manufacturer names and the cartridge the case is for. */
+/** What the page reads besides the record: the manufacturer names and registry, and the cartridge the case is for. */
 interface Extras {
   names: ManufacturerNames
+  makers: ManufacturerRegistry
   cartridge: CartridgeDetail | undefined
 }
 
-function CaseRecord({ c, names, cartridge }: { c: CatalogueCase } & Extras) {
+function CaseRecord({ c, names, makers, cartridge }: { c: CatalogueCase } & Extras) {
   const maker = names.get(refId(c.manufacturer))
-  const groups = caseRowGroups(c).filter((g) => g.rows.length > 0)
+  const confidenceOptions = recordConfidenceOptions('cases', c, makers)
+  const groups = caseRowGroups(c, confidenceOptions).filter((g) => g.rows.length > 0)
   return (
     <RecordPage
       title={productLabel({ name: c.name, ...(maker && { manufacturerName: maker }) })}
       badges={[]}
       provenance={c.provenance}
       strip={
-        <FieldStrip items={caseStrip(c, maker)}>
+        <FieldStrip items={caseStrip(c, maker, confidenceOptions)}>
           {cartridge && <CaseCartridgeFact id={cartridge.id} name={cartridge.name} />}
         </FieldStrip>
       }
@@ -61,11 +66,11 @@ export function CaseRecordPage({ id, name }: { id: string; name: string }) {
       name={name}
       what="Case"
       extras={async (c, signal) => {
-        const [names, cartridge] = await Promise.all([
-          fetchManufacturerNames(),
+        const [items, cartridge] = await Promise.all([
+          fetchManufacturers(),
           fetchRecord<CartridgeDetail>('cartridges', refId(c.cartridge), signal),
         ])
-        return { names, cartridge }
+        return { names: manufacturerNames(items), makers: manufacturerRegistry(items), cartridge }
       }}
     >
       {(c, extras) => <CaseRecord c={c} {...extras} />}

@@ -20,4 +20,4 @@ Documentation: https://rangefoundry.github.io/workbench/docs/libraries/catalog/
 
 Changes: https://github.com/RangeFoundry/workbench/blob/main/packages/catalog/CHANGELOG.md
 
-License: code AGPL-3.0-or-later. Data records (`records/`): each source states its license in its `license` field, data from a source without one is CC BY-SA 4.0, except data a maker published (a source with `origin` `manufacturer`), which carries no project license (see `LICENSE`).
+License: code AGPL-3.0-or-later. Data records (`records/`): each source states its license in its `license` field, data from a source without one is CC BY-SA 4.0, except data a maker published (a source with `origin` `manufacturer`), the bullet, powder and manufacturer records of facts a maker or another publisher prints, and case capacity records whose citations link a publisher's `terms`, which carry no project license (see `LICENSE`).

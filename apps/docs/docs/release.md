@@ -80,7 +80,7 @@ Settings outside the repository, once per new package (see the [npm documentatio
 2. On `https://www.npmjs.com/package/<name>/access`, Trusted publishing, GitHub Actions: organization `RangeFoundry`, repository `workbench`, workflow `release.yml`, environment empty (npm then restricts no branch), allowed actions `npm publish`. A trusted publisher expires unless a publish uses it within 2 days.
 3. Publishing access: "Require two-factor authentication and disallow tokens".
 
-`pnpm --filter @rangefoundry/<name> pack --dry-run` lists the package contents: `dist` without source maps and the license files (`catalog`: `LICENSE` for CC BY-SA 4.0 and `LICENSE-AGPL`), no sources, tests or records folder.
+`pnpm --filter @rangefoundry/<name> pack --dry-run` lists the package contents: `dist` without source maps and the license files (`catalog`: `LICENSE` for the data license and `LICENSE-AGPL`), no sources, tests or records folder.
 
 ## Contract baselines
 

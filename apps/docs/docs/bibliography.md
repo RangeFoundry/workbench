@@ -338,7 +338,7 @@ Cited by the manufacturer and case capacity records, grouped by maker or publish
 
 ### Lapua
 
-- Lapua, about page. <https://www.lapua.com/more/about/>
+- Lapua, about page. <https://lapua.com/company/about-us/>
 - Lapua.
 
 ### Lee Precision

@@ -18,7 +18,7 @@
         "page": "section 1.3",
         "url": "https://vihtavuori.com/wp-content/uploads/2026/08/N-Powder-Centralite-RELO-18-01-2026-en.pdf",
         "retrieved": "2026-10-19",
-        "fields": ["country"],
+        "fields": ["country", "owner"],
         "note": "Supplier of the safety data sheet: Nammo Vihtavuori Oy, Ruutitehtaantie 80, 41330 Vihtavuori, Finland."
       },
       {
@@ -26,9 +26,9 @@
         "publisher": "Nammo Vihtavuori Oy",
         "url": "https://vihtavuori.com/company/vihtavuori/contact-information/",
         "retrieved": "2026-12-07",
-        "fields": ["website", "owner"],
+        "fields": ["website"],
         "origin": "manufacturer",
-        "note": "Operating company Nammo Vihtavuori Oy (supplier in safety data sheet section 1.3); contact page states Part of Nammo Group."
+        "note": "Contact page footer states Part of Nammo Group."
       }
     ]
   }

@@ -2,7 +2,14 @@ import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Anchor, Button, NativeSelect, Text, TextInput } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { type Bullet, lowestConfidence, toSi, type UserBullet } from '@rangefoundry/schema'
+import {
+  type Bullet,
+  type ConfidenceOptions,
+  lowestConfidence,
+  recordConfidenceOptions,
+  toSi,
+  type UserBullet,
+} from '@rangefoundry/schema'
 import { face, type LengthUnit } from '@rangefoundry/svg-drawings'
 import { bulletFigureModel, bulletSymbols } from '@rangefoundry/svg-drawings/bullet'
 import { Camera } from 'lucide-react'
@@ -408,8 +415,10 @@ function directFieldConfidence(
   si: number | undefined,
   design: Design,
   system: UnitSystem,
+  options?: ConfidenceOptions,
 ): ValueConfidence | undefined {
-  if (state.kind === 'record') return recordFieldConfidence(design.origin?.provenance, s.key)
+  if (state.kind === 'record')
+    return recordFieldConfidence(design.origin?.provenance, s.key, options)
   if (state.kind === 'assumed') {
     return assumedConfidence(state.basis ? localizeDecimals(state.basis) : undefined)
   }
@@ -520,11 +529,18 @@ export function BulletDesigner() {
     },
   })
 
+  const originConfidenceOptions = useMemo(
+    () =>
+      design.origin && manufacturers.ready
+        ? recordConfidenceOptions('bullets', design.origin, manufacturers.byId)
+        : undefined,
+    [design.origin, manufacturers.byId, manufacturers.ready],
+  )
   const [photoOpen, setPhotoOpen] = useState(false)
   const photoButton = useRef<HTMLButtonElement>(null)
   const e = useMemo(
-    () => evaluate(design, system, history.last, t, i18n),
-    [design, system, history.last, t, i18n],
+    () => evaluate(design, system, history.last, t, i18n, originConfidenceOptions),
+    [design, system, history.last, t, i18n, originConfidenceOptions],
   )
   const lastGood = useRef<Drawing | undefined>(undefined)
   if (e.drawing) lastGood.current = e.drawing
@@ -552,7 +568,14 @@ export function BulletDesigner() {
     for (const s of designerSpecs) {
       const state = e.states[s.key]
       if (!state || state.kind === 'empty') continue
-      const c = directFieldConfidence(s, state, design.fields[s.key]?.si, design, system)
+      const c = directFieldConfidence(
+        s,
+        state,
+        design.fields[s.key]?.si,
+        design,
+        system,
+        originConfidenceOptions,
+      )
       if (c) direct.set(s.key, c)
     }
     const inputs: ConfidenceClass[] = [...direct.values()].map((c) => c.confidence)
@@ -562,7 +585,7 @@ export function BulletDesigner() {
       if (e.states[s.key]?.kind === 'derived' && derived) out.set(s.key, derived)
     }
     return out
-  }, [design, e.states, system])
+  }, [design, e.states, originConfidenceOptions, system])
 
   const groupFields = (g: Group) => (
     <div className="prop-grid designer-grid">
@@ -745,6 +768,7 @@ export function BulletDesigner() {
           }}
           system={system}
           record={design.origin}
+          confidenceOptions={originConfidenceOptions}
           onOpen={begin}
         />
       )}

@@ -1104,11 +1104,38 @@ export const manufacturer: z.ZodObject<{
     name: z.ZodString;
     owner: z.ZodOptional<z.ZodString>;
     formerOwners: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    licensees: z.ZodOptional<z.ZodObject<{
+        powders: z.ZodOptional<z.ZodString>;
+        bullets: z.ZodOptional<z.ZodString>;
+        primers: z.ZodOptional<z.ZodString>;
+        cases: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>;
     country: z.ZodOptional<z.ZodString>;
     website: z.ZodOptional<z.ZodURL>;
     aliases: z.ZodOptional<z.ZodArray<z.ZodString>>;
     provenance: z.ZodOptional<typeof provenance>;
 }, z.core.$strict>;
+
+// @public
+export interface ManufacturerIdentity {
+    // (undocumented)
+    aliases?: readonly string[] | undefined;
+    // (undocumented)
+    formerOwners?: readonly string[] | undefined;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    licensees?: {
+        powders?: string | undefined;
+        bullets?: string | undefined;
+        primers?: string | undefined;
+        cases?: string | undefined;
+    } | undefined;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    owner?: string | undefined;
+}
 
 // @public
 export type MappingKey = Pick<TargetMapping, 'id' | 'face'> & {
@@ -1552,6 +1579,9 @@ export const publishedPrimer: z.ZodObject<{
 }, z.core.$strict>;
 
 // @public
+export function publisherMatchesCompany(publisher: string, company: string): boolean;
+
+// @public
 export function quantity(kind: QuantityKind, value?: z.ZodNumber): QuantitySchema;
 
 export { QuantityKind }
@@ -1593,6 +1623,9 @@ export function readShareLink(hash: string): Promise<ShareLinkRead | undefined>;
 
 // @public
 export function readUserDataFile(text: string): UserDataRead;
+
+// @public
+export function recordConfidenceOptions(dir: string, record: object, manufacturers: ReadonlyMap<string, ManufacturerIdentity>): ConfidenceOptions;
 
 // @public
 export function recordFieldConfidences<S extends ConfidenceSourceLike>(provenance: ConfidenceProvenanceLike<S> | undefined, paths: readonly string[], options?: ConfidenceOptions): {

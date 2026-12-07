@@ -1,8 +1,11 @@
-import type { Primer } from '@rangefoundry/schema'
+import { type Primer, recordConfidenceOptions } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import {
-  fetchManufacturerNames,
+  fetchManufacturers,
   type ManufacturerNames,
+  type ManufacturerRegistry,
+  manufacturerNames,
+  manufacturerRegistry,
   productLabel,
 } from '../lib/manufacturers.ts'
 import { primerRowGroups, primerStrip } from '../lib/record-fields.ts'
@@ -17,22 +20,26 @@ loadEnglish(englishMessages)
 /** The primer record page: the record from its data file, rendered in the browser. */
 export function PrimerRecordPage({ id, name }: { id: string; name: string }) {
   return (
-    <RecordViewWith<Primer, ManufacturerNames>
+    <RecordViewWith<Primer, { names: ManufacturerNames; makers: ManufacturerRegistry }>
       kind="primers"
       id={id}
       name={name}
       what="Primer"
-      extras={() => fetchManufacturerNames()}
+      extras={async () => {
+        const items = await fetchManufacturers()
+        return { names: manufacturerNames(items), makers: manufacturerRegistry(items) }
+      }}
     >
-      {(p, names) => {
+      {(p, { names, makers }) => {
         const maker = names.get(p.manufacturer)
-        const groups = primerRowGroups(p).filter((g) => g.rows.length > 0)
+        const confidenceOptions = recordConfidenceOptions('primers', p, makers)
+        const groups = primerRowGroups(p, confidenceOptions).filter((g) => g.rows.length > 0)
         return (
           <RecordPage
             title={productLabel({ name: p.name, ...(maker && { manufacturerName: maker }) })}
             badges={[]}
             provenance={p.provenance}
-            strip={<FieldStrip items={primerStrip(p, maker)} />}
+            strip={<FieldStrip items={primerStrip(p, maker, confidenceOptions)} />}
             className="plain-record"
             values={
               <FieldPanel

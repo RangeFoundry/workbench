@@ -124,6 +124,9 @@ export interface CartridgeItem {
 export interface ManufacturerItem {
   id: string
   name: string
+  owner?: string
+  formerOwners?: string[]
+  licensees?: Manufacturer['licensees']
   aliases?: string[]
   website?: string
 }

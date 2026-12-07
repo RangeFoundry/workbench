@@ -155,6 +155,9 @@ const manufacturerList = page(
   z.strictObject({
     id: manufacturer.shape.id,
     name: manufacturer.shape.name,
+    owner: manufacturer.shape.owner,
+    formerOwners: manufacturer.shape.formerOwners,
+    licensees: manufacturer.shape.licensees,
     aliases: manufacturer.shape.aliases,
     website: manufacturer.shape.website,
   }),

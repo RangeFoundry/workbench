@@ -175,6 +175,10 @@ export const source: z.ZodObject<{
     message: 'a source needs a title or an entry',
     path: ['title'],
   })
+  .superRefine((s, ctx) => {
+    const issue = makerLicenseIssue(s, ['license'])
+    if (issue) ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
+  })
   // the JSON Schemas cannot carry the refine: they state the same rule
   .meta({ anyOf: [{ required: ['title'] }, { required: ['entry'] }] }) satisfies Exact<
   typeof source,

@@ -22,6 +22,28 @@
         "minLength": 1
       }
     },
+    "licensees": {
+      "type": "object",
+      "properties": {
+        "powders": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bullets": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primers": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cases": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
     "country": {
       "type": "string",
       "pattern": "^[A-Z]{2}$"

@@ -27029,6 +27029,40 @@
                             "type": "string",
                             "minLength": 1
                           },
+                          "owner": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "formerOwners": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "licensees": {
+                            "type": "object",
+                            "properties": {
+                              "powders": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "bullets": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "primers": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "cases": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "additionalProperties": false
+                          },
                           "aliases": {
                             "minItems": 1,
                             "type": "array",
@@ -27121,6 +27155,28 @@
                         "type": "string",
                         "minLength": 1
                       }
+                    },
+                    "licensees": {
+                      "type": "object",
+                      "properties": {
+                        "powders": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "bullets": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "primers": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "cases": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "additionalProperties": false
                     },
                     "country": {
                       "type": "string",

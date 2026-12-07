@@ -11,7 +11,7 @@ import {
   Text,
 } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { fromSi, toSi } from '@rangefoundry/schema'
+import { type ConfidenceOptions, fromSi, toSi } from '@rangefoundry/schema'
 import { useEffect, useId, useRef, useState } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { fixedNumber } from '../i18n/number.ts'
@@ -232,11 +232,13 @@ function ValuesTable({
   rows,
   system,
   record,
+  confidenceOptions,
   found,
 }: {
   rows: PhotoRow[]
   system: UnitSystem
   record: Design['origin']
+  confidenceOptions?: ConfidenceOptions | undefined
   found: PhotoState['found']
 }) {
   const { i18n } = useLingui()
@@ -266,7 +268,7 @@ function ValuesTable({
           const measured = valueText(r.spec, system, r.value)
           const recordConfidence =
             r.record !== undefined
-              ? recordFieldConfidence(record?.provenance, r.spec.key)
+              ? recordFieldConfidence(record?.provenance, r.spec.key, confidenceOptions)
               : undefined
           return (
             <Table.Tr key={r.spec.key} data-differs={r.differs || undefined}>
@@ -299,11 +301,13 @@ function ValuesTable({
 function PhotoTool({
   system,
   record,
+  confidenceOptions,
   onOpen,
   onPhoto,
 }: {
   system: UnitSystem
   record: Design['origin']
+  confidenceOptions?: ConfidenceOptions | undefined
   onOpen: (d: Design) => Promise<boolean>
   /** Called with whether a photograph is loaded: the dialog widens for one. */
   onPhoto: (loaded: boolean) => void
@@ -524,7 +528,13 @@ function PhotoTool({
           messages={messages}
         />
         {p.rows.length > 0 && (
-          <ValuesTable rows={p.rows} system={system} record={record} found={found} />
+          <ValuesTable
+            rows={p.rows}
+            system={system}
+            record={record}
+            confidenceOptions={confidenceOptions}
+            found={found}
+          />
         )}
         <Flex gap="xs" mt="sm" align="center" wrap="wrap">
           <Button
@@ -552,12 +562,14 @@ export function BulletPhoto({
   onClose,
   system,
   record,
+  confidenceOptions,
   onOpen,
 }: {
   opened: boolean
   onClose: () => void
   system: UnitSystem
   record: Design['origin']
+  confidenceOptions?: ConfidenceOptions | undefined
   /** Resolves true when the designer took the design, false when the user kept their unsaved one. */
   onOpen: (d: Design) => Promise<boolean>
 }) {
@@ -583,6 +595,7 @@ export function BulletPhoto({
         onPhoto={setPhoto}
         system={system}
         record={record}
+        confidenceOptions={confidenceOptions}
         onOpen={async (d) => {
           const taken = await onOpen(d)
           if (taken) onClose()

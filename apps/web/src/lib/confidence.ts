@@ -1,6 +1,7 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import {
   type ConfidenceClass,
+  type ConfidenceOptions,
   derivedConfidence,
   fieldConfidence,
   lowestConfidence,
@@ -95,8 +96,9 @@ function sourceName(s: Source, i18n: I18n): string {
 export function recordFieldConfidence(
   provenance: Provenance | undefined,
   fieldPath: string,
+  options?: ConfidenceOptions,
 ): ValueConfidence | undefined {
-  const fc = fieldConfidence(provenance, fieldPath)
+  const fc = fieldConfidence(provenance, fieldPath, options)
   if (!fc) return undefined
   return {
     confidence: fc.confidence,
@@ -110,9 +112,10 @@ export function recordFieldConfidence(
 export function recordFieldsConfidence(
   provenance: Provenance | undefined,
   fieldPaths: readonly string[],
+  options?: ConfidenceOptions,
 ): ValueConfidence | undefined {
   const found = fieldPaths.flatMap((p) => {
-    const fc = fieldConfidence(provenance, p)
+    const fc = fieldConfidence(provenance, p, options)
     return fc ? [fc] : []
   })
   if (found.length === 0) return undefined
@@ -129,9 +132,10 @@ export function derivedFieldConfidence(
   provenance: Provenance | undefined,
   inputPaths: readonly string[],
   basis?: MessageDescriptor,
+  options?: ConfidenceOptions,
 ): ValueConfidence | undefined {
   const inputs = inputPaths.flatMap((p) => {
-    const fc = fieldConfidence(provenance, p)
+    const fc = fieldConfidence(provenance, p, options)
     return fc ? [fc] : []
   })
   if (inputs.length === 0) return undefined
@@ -334,10 +338,12 @@ export interface PressureConfidenceInputs {
     volumeMeasured: boolean
     waterFrom?: 'measured' | 'capacity' | 'case' | undefined
     waterProvenance?: Provenance | undefined
+    makerOptions?: ConfidenceOptions | undefined
     cartridgeDesignName?: string | undefined
   }
   bulletSeating: {
     bulletProvenance?: Provenance | undefined
+    makerOptions?: ConfidenceOptions | undefined
     cartridgeProvenance?: Provenance | undefined
     cartridgeUserEdited?: boolean | undefined
     bulletLengthOverridden?: boolean | undefined
@@ -349,6 +355,7 @@ export interface PressureConfidenceInputs {
   }
   powder: {
     powderProvenance?: Provenance | undefined
+    makerOptions?: ConfidenceOptions | undefined
     powderChosen: boolean
     powderUnchanged?: boolean | undefined
     userFitChargeRange?: readonly [number, number] | undefined
@@ -418,7 +425,7 @@ function capacityDriver(c: PressureConfidenceInputs['capacity'], i18n: I18n): Co
     }
   }
   if (c.waterFrom === 'capacity' || c.waterFrom === 'case') {
-    const fc = fieldConfidence(c.waterProvenance, 'waterCapacity')
+    const fc = fieldConfidence(c.waterProvenance, 'waterCapacity', c.makerOptions)
     if (fc) {
       return {
         key: 'capacity',
@@ -512,7 +519,7 @@ function bulletLengthConfidence(
       sources: [],
     }
   }
-  const fc = fieldConfidence(b.bulletProvenance, 'length')
+  const fc = fieldConfidence(b.bulletProvenance, 'length', b.makerOptions)
   if (!fc) {
     return {
       confidence: 'low',
@@ -737,7 +744,7 @@ function powderDriver(
       sources: [],
     }
   }
-  const fc = fieldConfidence(p.powderProvenance, 'interior')
+  const fc = fieldConfidence(p.powderProvenance, 'interior', p.makerOptions)
   const sources = fc?.sources ?? []
   const classes: ConfidenceClass[] = [fc?.confidence ?? 'low']
   const lowReasons: string[] = [...(fc?.reasons ?? [])]

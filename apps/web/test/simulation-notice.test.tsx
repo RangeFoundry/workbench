@@ -20,6 +20,7 @@ vi.mock('../src/components/use-record.ts', () => ({
       status: 'ok',
       data: {
         names: new Map([['example', 'Example']]),
+        makers: new Map([['example', { id: 'example', name: 'Example' }]]),
         placed: undefined,
         cartridgeNames: new Map(),
       },

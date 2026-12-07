@@ -287,13 +287,32 @@ export function sourceConfidence(
   resolveInput?: (fieldPath: string) => ConfidenceClass | undefined,
   options?: ConfidenceOptions,
 ): SourceConfidenceResult | undefined {
-  const base = sourceBaseConfidence(source, recordKind, resolveInput, options)
+  return deriveSourceConfidence(source, recordKind, { resolveInput, options })
+}
+
+function deriveSourceConfidence(
+  source: ConfidenceSourceLike,
+  recordKind: ProvenanceKind,
+  ctx: {
+    resolveInput?: ((fieldPath: string) => ConfidenceClass | undefined) | undefined
+    options?: ConfidenceOptions | undefined
+    resolveIntrinsic?: ((fieldPath: string) => ConfidenceClass | undefined) | undefined
+  },
+): SourceConfidenceResult | undefined {
+  const base = sourceBaseConfidence(source, recordKind, ctx.resolveInput, ctx.options)
   if (!base) return undefined
   const lowering = source.lowerConfidence
   if (!lowering) return { confidence: base, base }
   if (confidenceRank(lowering.to) > confidenceRank(base)) {
-    if (options?.isMakerSource) {
-      return { confidence: base, base, reason: lowering.reason }
+    if (ctx.options?.isMakerSource) {
+      const intrinsic = sourceBaseConfidence(
+        source,
+        recordKind,
+        ctx.resolveIntrinsic ?? ctx.resolveInput,
+      )
+      if (intrinsic && confidenceRank(lowering.to) <= confidenceRank(intrinsic)) {
+        return { confidence: base, base, reason: lowering.reason }
+      }
     }
     return undefined
   }
@@ -375,16 +394,19 @@ function resolveMatchedSource<S extends ConfidenceSourceLike>(
   let cycleHit = false
   let derived: SourceConfidenceResult | undefined
   try {
-    derived = sourceConfidence(
-      match.source,
-      provenance.kind,
-      (dep) => {
+    const resolveIntrinsic = memo.options?.isMakerSource
+      ? (dep: string) =>
+          deriveField(provenance, dep, new Set(visitingSources), createMemo()).result?.confidence
+      : undefined
+    derived = deriveSourceConfidence(match.source, provenance.kind, {
+      resolveInput: (dep) => {
         const sub = deriveField(provenance, dep, visitingSources, memo)
         if (sub.cycle) cycleHit = true
         return sub.result?.confidence
       },
-      memo.options,
-    )
+      options: memo.options,
+      resolveIntrinsic,
+    })
   } finally {
     visitingSources.delete(match.index)
   }
@@ -493,13 +515,15 @@ export interface ProvenanceConfidenceIssue {
   message: string
 }
 
+const licenseRefPattern = /^LicenseRef-[A-Za-z0-9.+-]+$/
+
 /** Refuses any project SPDX license on maker data (`origin: 'manufacturer'`); only `LicenseRef-<name>` with `terms` is allowed. */
 export function makerLicenseIssue(
   source: Pick<ConfidenceSourceLike, 'origin' | 'license' | 'terms'>,
   path: (string | number)[],
 ): ProvenanceConfidenceIssue | undefined {
   if (source.origin !== 'manufacturer' || source.license === undefined) return undefined
-  if (source.license.startsWith('LicenseRef-') && source.terms !== undefined) return undefined
+  if (licenseRefPattern.test(source.license) && source.terms !== undefined) return undefined
   return {
     path,
     message:

@@ -218,3 +218,64 @@ describe('brand-to-company ownership confidence mapping', () => {
     })
   })
 })
+
+const alSource = {
+  title: 'Al sheet',
+  publisher: 'Al',
+  origin: 'manufacturer' as const,
+  fields: ['aliases'],
+}
+
+const boundaryBundle = {
+  ...bundle,
+  manufacturers: [
+    ...bundle.manufacturers,
+    { id: 'al', name: 'Al' },
+    { id: 'brand-x', name: 'Brand X' },
+  ],
+  powders: [
+    {
+      id: 'brand-x-1',
+      manufacturer: 'brand-x',
+      name: 'One',
+      aliases: ['Al-200'],
+      provenance: { kind: 'published' as const, sources: [alSource] },
+    },
+    {
+      id: 'brand-x-2',
+      manufacturer: 'brand-x',
+      name: 'Two',
+      aliases: ['Alpha 100'],
+      provenance: { kind: 'published' as const, sources: [alSource] },
+    },
+  ],
+  capacities: [
+    {
+      id: 'unattributed-cap',
+      origin: 'catalogue' as const,
+      cartridge: 'catalogue:alpha-rifle',
+      waterCapacity: { value: 3.5 },
+      provenance: {
+        kind: 'published' as const,
+        sources: [{ title: 'Brand X', publisher: 'Brand X', origin: 'manufacturer' as const }],
+      },
+    },
+  ],
+}
+
+describe('alias word boundaries and fail-closed capacity', () => {
+  it('requires word boundary on alias citations and fails closed without a manufacturer id', () => {
+    expect(countConfidenceByKind(boundaryBundle)['powders']).toEqual({
+      high: 1,
+      medium: 1,
+      low: 0,
+      total: 2,
+    })
+    expect(countConfidenceByKind(boundaryBundle)['capacities']).toEqual({
+      high: 0,
+      medium: 1,
+      low: 0,
+      total: 1,
+    })
+  })
+})
