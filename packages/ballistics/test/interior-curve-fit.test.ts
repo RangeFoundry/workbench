@@ -9,6 +9,7 @@ import {
   fitPressureCurves,
   type PressureHistory,
   type PressureSensor,
+  traceTimeShift,
 } from '../src/interior/curve-fit.ts'
 import { normals } from './random.ts'
 
@@ -507,5 +508,13 @@ describe('curve fit failures of the runs', () => {
   it('names the window when the model leaves the barrel before it ends', () => {
     const quick = load({ vivacity: 20, exponent: 0.5, a: 0.8, z1: 0.3 })
     rejectsWith(() => fitPressureCurve(quick, t, base), 'modelLeavesBarrelBeforeWindowEnd')
+  })
+})
+
+describe('trace time shift', () => {
+  it('lines up the rise of a trace taken 0.3 ms after the model clock', () => {
+    const run = interior(truth)
+    if (!run.valid) throw new Error(run.reason)
+    expect(traceTimeShift(trace(truth, 0, 'base'), run.points)).toBeCloseTo(3e-4, 5)
   })
 })

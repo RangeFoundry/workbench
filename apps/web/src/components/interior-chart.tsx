@@ -1,5 +1,6 @@
 import { Button, Group, SegmentedControl } from '@mantine/core'
 import { useMediaQuery, useReducedMotion } from '@mantine/hooks'
+import { traceTimeShift } from '@rangefoundry/ballistics'
 import { kineticEnergy } from '@rangefoundry/statistics'
 import type { ECharts } from 'echarts/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
@@ -30,6 +31,7 @@ import {
   sampler,
 } from '../lib/playback.ts'
 import { controlSize } from '../lib/theme.ts'
+import { type MeasuredTrace, sensorNames } from '../lib/trace-sensors.ts'
 import {
   formatQuantity,
   lengthText,
@@ -98,6 +100,45 @@ const theme: ChartTheme = chartColors({
   background: '--page',
 })
 
+/** The trace on the selected step's clock, moved by the curve fit's start shift. */
+function useTraceOnClock(trace: MeasuredTrace | undefined, points: PlaybackResult['points']) {
+  return useMemo(() => {
+    if (!trace) return
+    const shift = traceTimeShift(trace, points)
+    return { ...trace, shift, time: trace.time.map((v) => v - shift) }
+  }, [trace, points])
+}
+
+const traceSignature = (trace?: MeasuredTrace) => (trace ? `${trace.key}:${trace.sensor}` : '')
+
+/** What the dotted trace is: one rifle and one sensor, and its shift; or why it is not drawn. */
+function TraceNote({
+  trace,
+  drawn,
+  step,
+}: {
+  trace: MeasuredTrace & { shift: number }
+  drawn: boolean
+  step: string
+}) {
+  const { t } = useTranslation()
+  return (
+    <p className="note">
+      {drawn
+        ? t(
+            'Measured: {file}, {sensor} pressure, shifted {shift} to the rise of {step}. A measurement of one rifle and one sensor, not load data.',
+            {
+              file: trace.name,
+              sensor: t(sensorNames[trace.sensor]),
+              shift: msText(trace.shift),
+              step,
+            },
+          )
+        : t('The measured trace draws against time, with pressure shown.')}
+    </p>
+  )
+}
+
 /** Pressure, velocity and energy on their own axes; `selected` solid with its event lines, the tooltip also by keyboard, a collapsed data table. */
 export function InteriorChart({
   steps,
@@ -114,6 +155,7 @@ export function InteriorChart({
   downloads,
   axisKey,
   lot,
+  measured,
   controls,
 }: {
   /** Valid steps in ladder order, one without a ladder. `label`: the step as the page names it, relative to the main charge; `value`: its charge or seating as shown. */
@@ -145,6 +187,8 @@ export function InteriorChart({
   axisKey: string
   /** The selected step at the lot's burn rates, drawn dotted. */
   lot?: PlaybackResult[] | undefined
+  /** A measured pressure trace, drawn dotted on the selected step's clock. */
+  measured?: MeasuredTrace | undefined
   /** More controls on the chart's row. */
   controls?: ReactNode
 }) {
@@ -194,6 +238,7 @@ export function InteriorChart({
     ...playbackEvents(r, t),
     ...(z1Event ? [{ ...z1Event, label: t('z1: the second burn stage starts') }] : []),
   ].sort((a, b) => a.time - b.time)
+  const onClock = useTraceOnClock(measured, r.points)
   const stepName = ladder
     ? (step.value ?? t('Step {step}', { step: step.label ?? step.n }))
     : t('Nominal load')
@@ -227,6 +272,7 @@ export function InteriorChart({
     JSON.stringify(lines),
     axisKey,
     lot?.map((l) => l.muzzleTime).join(),
+    traceSignature(measured),
   ].join('|')
   // the pressure axis drawn for this load in this unit, which a lower run keeps
   const drawnAxis = useRef<{ key: string; axis?: { max: number; interval: number } }>({ key: '' })
@@ -247,6 +293,7 @@ export function InteriorChart({
       t,
       compact,
       lot,
+      measured: onClock,
     })
     const cell = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`
     return {
@@ -380,6 +427,9 @@ export function InteriorChart({
         />
         <div className="chart-rail" ref={setRailHost} />
       </div>
+      {onClock && (
+        <TraceNote trace={onClock} drawn={x === 'time' && withPressure} step={stepName} />
+      )}
       {withPressure && !lines && (
         <p className="note">{t('No compared pressure limit for this result: no limit lines.')}</p>
       )}

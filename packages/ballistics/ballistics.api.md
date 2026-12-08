@@ -1369,6 +1369,14 @@ export interface PressureCase {
 }
 
 // @public
+export interface PressureHistory {
+    pressure: readonly number[];
+    sensor: PressureSensor;
+    sigma?: number | undefined;
+    time: readonly number[];
+}
+
+// @public
 export type PressureInput = keyof PressureTolerances;
 
 // @public
@@ -1381,6 +1389,9 @@ export interface PressureRange {
     quantity: 'maxPressure';
     tolerances: PressureTolerances;
 }
+
+// @public
+export type PressureSensor = 'breech' | 'mean' | 'base';
 
 // @public
 export const pressureToleranceDefaults: Readonly<PressureTolerances>;
@@ -1805,6 +1816,9 @@ export interface TargetMotion {
     // (undocumented)
     speed: number;
 }
+
+// @public
+export function traceTimeShift(trace: Pick<PressureHistory, 'sensor' | 'time' | 'pressure'>, points: readonly InteriorPoint[]): number;
 
 // @public
 export interface Trajectory {

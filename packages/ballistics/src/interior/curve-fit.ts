@@ -527,16 +527,32 @@ function startShifts(
   return traces.map(({ charge, pick, window }) => {
     const start = interior(curveLoad(law, [], [], charge), options.options)
     if (!start.valid) throw new PowderFitError('invalid', { result: start })
-    const risePressure = start.points.map((p) => pick(p))
     return (
       window.start -
-      riseTime(
+      riseAt(
         start.points.map((p) => p.time),
-        risePressure,
-        peakLevel * maxOf(risePressure),
+        start.points.map(pick),
       )
     )
   })
+}
+
+/** Time of the series' rise to 25 % of its peak. */
+const riseAt = (time: readonly number[], value: readonly number[]) =>
+  riseTime(time, value, peakLevel * maxOf(value))
+
+/** Trace time minus model time that lines up the 25 % rise of the trace with that of the model's pressure at the trace's sensor: the curve fit's start shift, without the fit. */
+export function traceTimeShift(
+  trace: Pick<PressureHistory, 'sensor' | 'time' | 'pressure'>,
+  points: readonly InteriorPoint[],
+): number {
+  return (
+    riseAt(trace.time, trace.pressure) -
+    riseAt(
+      points.map((p) => p.time),
+      points.map(pressureOf(trace.sensor)),
+    )
+  )
 }
 
 /** The checked inputs of a curve fit, its windows and its law restated at the traces' peak. */

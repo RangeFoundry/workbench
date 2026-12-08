@@ -451,6 +451,7 @@ export function interiorOption({
   compact = false,
   pressureAxis,
   lot = [],
+  measured,
 }: {
   steps: Step[]
   selected: number
@@ -470,6 +471,8 @@ export function interiorOption({
   pressureAxis?: { max: number; interval: number } | undefined
   /** The selected step at the lot's burn rates, drawn dotted. */
   lot?: PlaybackResult[] | undefined
+  /** A measured pressure trace on the model's clock (s, Pa), drawn dotted against time. */
+  measured?: { time: readonly number[]; pressure: readonly number[] } | undefined
 }) {
   const shown = shownQuantities(show)
   const r = nth(steps, selected).result
@@ -493,12 +496,23 @@ export function interiorOption({
       .map((e) => ({ key: e.key, label: e.label, x: eventX(e) })),
     xMax - xMin,
   )
+  const pressureIndex = shown.indexOf('pressure')
+  // the trace within the simulated shot: before ignition and after the muzzle the model says nothing
+  const trace =
+    measured && x === 'time' && pressureIndex >= 0
+      ? measured.time.flatMap((time, i) => {
+          const v = time * 1e3
+          return v >= xMin && v <= xMax
+            ? [[v, system.pressure.fromSi(nth(measured.pressure, i))] as const]
+            : []
+        })
+      : []
   // the pressure axis reaches 10 % past the limit line, so a run close above it does not rescale the axis
   const limitTop = lines?.length ? Math.max(...lines.map((l) => l.y)) : 0
   const maxima = shown.map((q) =>
     drawn.reduce(
       (a, d) => d.points.reduce((b, p) => Math.max(b, chartY(p, q, mass, system)), a),
-      q === 'pressure' ? limitTop * 1.1 : 0,
+      q === 'pressure' ? trace.reduce((a, [, y]) => Math.max(a, y), limitTop * 1.1) : 0,
     ),
   )
   const kept =
@@ -531,7 +545,28 @@ export function interiorOption({
     grid: { left, right, top: plotTop, bottom: plotBottom },
     xAxis: xAxisOption(x, [xMin, axisEnd], system, theme, t),
     yAxis: yAxisOptions(shown, axes, system, theme, t),
-    series: [...curves, ...lotCurves(lot, { xAxis: x, quantities: shown, mass, system, theme })],
+    series: [
+      ...curves,
+      ...lotCurves(lot, { xAxis: x, quantities: shown, mass, system, theme }),
+      ...(trace.length
+        ? [
+            {
+              type: 'line' as const,
+              name: 'Measured pressure',
+              yAxisIndex: pressureIndex,
+              data: trace,
+              showSymbol: false,
+              symbol: 'none',
+              silent: true,
+              z: 1,
+              lineStyle: { color: theme.foreground, width: 1.5, type: 'dotted' as const },
+              emphasis: { disabled: true },
+              markPoint: undefined,
+              markLine: undefined,
+            },
+          ]
+        : []),
+    ],
   }
 }
 

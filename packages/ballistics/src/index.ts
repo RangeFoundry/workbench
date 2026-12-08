@@ -114,6 +114,11 @@ export {
   chargeUpperBound,
   solveCharge,
 } from './interior/charge-solver.ts'
+export {
+  type PressureHistory,
+  type PressureSensor,
+  traceTimeShift,
+} from './interior/curve-fit.ts'
 export { cylinderGapDischarge, cylinderGapLeakage } from './interior/cylinder-gap.ts'
 export {
   type FittedPowderParameter,

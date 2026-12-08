@@ -10,6 +10,7 @@ import { vivacityUnit } from '../lib/burn-rate.ts'
 import { toCsv } from '../lib/csv.ts'
 import { defaultLotFraction } from '../lib/lot-rows.ts'
 import { controlSize } from '../lib/theme.ts'
+import type { MeasuredTrace } from '../lib/trace-sensors.ts'
 import { percentText, type UnitSystem } from '../lib/units.ts'
 import { resultTabsFit } from '../lib/workbench.ts'
 import { BarrelLength } from './barrel-length.tsx'
@@ -18,6 +19,7 @@ import { LadderTarget } from './ladder-target.tsx'
 import { LazyInteriorChart } from './lazy-chart.tsx'
 import { LoadLots, SessionNotes } from './load-notes.tsx'
 import { LotPanel } from './lot-rows.tsx'
+import { MeasuredTraceControl } from './measured-trace-control.tsx'
 import { chartCopy } from './print-report.tsx'
 import { ResultNotes } from './result-notes.tsx'
 import { RunDownloads } from './run-downloads.tsx'
@@ -164,6 +166,8 @@ const ResultChart = memo(function ResultChart() {
     setLotShown,
   } = useResult()
   const { t } = useTranslation()
+  // held only here, for this page's life: the file is read in the browser and stored nowhere
+  const [trace, setTrace] = useState<MeasuredTrace>()
   const valid = useMemo(
     () =>
       steps.flatMap((s) =>
@@ -205,6 +209,7 @@ const ResultChart = memo(function ResultChart() {
       axisKey={Object.values(ok.identity).join()}
       z1={z1}
       lot={lotRuns}
+      measured={trace}
       controls={
         <>
           {lot.applies && (
@@ -217,6 +222,7 @@ const ResultChart = memo(function ResultChart() {
               onChange={(e) => setLotShown(e.currentTarget.checked)}
             />
           )}
+          <MeasuredTraceControl trace={trace} onTrace={setTrace} />
           <StepRecordControls />
         </>
       }
