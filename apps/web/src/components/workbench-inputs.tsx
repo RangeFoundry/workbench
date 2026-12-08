@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react'
 import { Anchor, Button, NumberInput, Paper, SegmentedControl, Switch, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { boreArea, cylinderGapDischarge } from '@rangefoundry/ballistics'
-import { type Bullet, toSi } from '@rangefoundry/schema'
+import { type Bullet, shotgunOnly, toSi } from '@rangefoundry/schema'
 import { ChevronDown } from 'lucide-react'
 import {
   type MouseEvent,
@@ -36,12 +36,7 @@ import { fitOf, summaryFitSource } from '../lib/bullet-fit.ts'
 import type { BulletRow } from '../lib/bullet-rows.ts'
 import { findBullets } from '../lib/bullet-search.ts'
 import type { CartridgeRow } from '../lib/cartridge-rows.ts'
-import {
-  bulletIncomplete,
-  completeFirst,
-  powderIncomplete,
-  shotgunOnly,
-} from '../lib/complete-records.ts'
+import { bulletIncomplete, completeFirst, powderIncomplete } from '../lib/complete-records.ts'
 import { heldRefusalText, translateMessage } from '../lib/core-messages.ts'
 import { checkedBullet, sourceText, useDataSets } from '../lib/data-sets.ts'
 import { dayText } from '../lib/dates.ts'

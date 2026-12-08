@@ -44,6 +44,8 @@ Tier 1, repository records only: 589 `Pmax` values on 551 of 577 cartridges. Lef
 
 Tier 2, with records outside the repository: 248 powders (224 with an interior model), a water capacity for 53 cartridges, 35,232 maximum-flag rows.
 
+- Shotshell-only powders: not counted apart in this run, so both the 224 with a model and the 24 without one may hold some. Today's split is in [Catalogue storage](../data/catalogue-storage.md).
+
 - `Pmax` values left out: 12 crusher, 337 without a capacity and without a row, 187 without a capacity. 53 classified, one reference load per cartridge (the row with the lower-median nominal peak pressure).
 - Rows left out: 12,832 without a water capacity record, 2,302 without bullet mass, charge or barrel length, 166 with a powder without an interior model, 138 with an invalid nominal run. 16,942 rows run. These account for 32,380 of the 35,232 rows; the log gives no reason for the other 2,852 and the script was not kept, so the reason cannot be recovered. One of the 53 per-cartridge ranges is incomplete (a case left the model).
 

@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react'
 import { Badge, Box, Button, Text } from '@mantine/core'
+import { shotgunOnly } from '@rangefoundry/schema'
 import { FlaskConical, Plus } from 'lucide-react'
 import { useDeferredValue, useMemo } from 'react'
 import Link from '@/platform/link.tsx'
@@ -16,7 +17,7 @@ import {
   unfitTitles,
   vivacityUnit,
 } from '../lib/burn-rate.ts'
-import { notMetallic, powderRowIncomplete, shotgunOnly } from '../lib/complete-records.ts'
+import { notMetallic, powderRowIncomplete } from '../lib/complete-records.ts'
 import { listOrigins, useDataSets } from '../lib/data-sets.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { baseLine, baseText, grainFormText } from '../lib/list-values.ts'

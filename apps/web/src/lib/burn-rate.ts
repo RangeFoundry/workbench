@@ -2,12 +2,12 @@
 
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { dynamicVivacity, meanDynamicVivacity, type VivacityBurn } from '@rangefoundry/ballistics'
-import { type Powder, toSi } from '@rangefoundry/schema'
+import { type Powder, shotgunOnly, toSi } from '@rangefoundry/schema'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import englishMessages from '../locales/en/lib/burn-rate.json' with { type: 'json' }
 import type { PowderSummary } from './api-types.ts'
-import { notMetallic, shotgunOnly } from './complete-records.ts'
+import { notMetallic } from './complete-records.ts'
 import { type ManufacturerNames, productLabel } from './manufacturers.ts'
 import { nth } from './nth.ts'
 

@@ -69,6 +69,7 @@ A local run of `verify --json` on load rows that are not in the repository, with
 | Per powder (one line each)                   | not published | not published | not published         | not published      | not published     |
 | Not in the fitted set (leave-one-powder-out) | no data       | no data       | no data               | no data            | no data           |
 - Rows: 16,871 in the split, 10,497 used; not used: 5,583 without a case capacity, 639 refused by the model, 120 without powder parameters, 32 without a bullet shape.
+- Shotshell-only powders: not counted apart in this run. `verify` checks a powder's interior model, not its `scope`, so a shotshell-only powder's rows ran where its record has a model and count as without powder parameters where it has none.
 - Families: 514 rows of families with fewer than 5 cartridges or a single source are merged into "other", which is not reported. Per powder lines are not published: a single powder's rows can make the line attributable.
 - Inputs the rows do not carry: the bullet is a stand-in per cartridge and bullet mass, with the length from a fit of length over mass and diameter of the bullet records; a row without a barrel length takes the median printed barrel of its cartridge, else 610 mm (case longer than 33 mm) or 120 mm.
 - A powder without rows gets no value, so the leave-one-powder-out line reports no data and the count of powders without a value. A family median estimate of such a powder measured a median velocity error of 15.7 %, a P90 of 61.7 % and 31.9 % coverage, too weak to show ([command line](../cli.md#powder-not-in-the-fitted-set)).
@@ -110,6 +111,7 @@ A local run of `verify --rows <rows> --records <records> --params fit-on-trainin
 | Bore diameter top, `other`             | 15/34        | 6.90 %          | 22.85 %      | 86.7 %   | 13.3 13.3 40.0 6.7 0.0 0.0 0.0 0.0 13.3 13.3  |
 
 - Rows not used on the validation split (`All`, 10,948 in split, 5,750 used): 3,535 without a case capacity, 1,330 refused by the model, 232 unknown cartridge, 101 without a fitted powder model.
+- Shotshell-only powders: not counted apart, as in the run above.
 - Pressure on the validation split (2,302 rows with a printed peak pressure in bar; CUP rows carry no pressure): median 23.1 %, P90 83.9 %; no class line is published, since `independent` and `other` have fewer than 5 pressure rows each. Charge elasticity (`All`): velocity ratio 1.021 (360 groups), pressure ratio 2.230 (171 groups).
 - Leave-one-source-out pools 12 stated sources (0 omitted); powders that appear in only one source have no training rows from another source and count as `noPowderModel`, leaving 1,915 cross-source rows (all `maker-tested`).
 - Inputs the rows do not carry follow the same stand-in bullet and barrel rules as above. The `independent` class (13 used rows, 7 cartridges) and `other` class (80 used rows, 24 cartridges) hold few rows in this collection; per-tail class rows are omitted where they hold fewer than 5 used rows or would let one be derived. The run took 44 min on one core.
