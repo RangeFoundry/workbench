@@ -8,7 +8,6 @@ import {
   type PublishedLoads,
   parseRef,
 } from '@rangefoundry/schema'
-import { logLeastSquares } from '@rangefoundry/statistics'
 import type { Finding } from './plausibility.ts'
 
 /** A file of published loads and the cartridge folder it is read from. */
@@ -372,20 +371,23 @@ const tableThreshold = 0.15
 /** One velocity row of a table: its load, charge kind, ln bullet mass, ln charge and velocity. */
 type TableRow = { load: string; kind: string; covariates: number[]; velocity: number }
 
-/** The velocity rows of a file grouped by powder, source, barrel length and velocity point; the file is one cartridge. */
+/** The group of a velocity row: powder, source, barrel length and velocity point; the file is one cartridge. */
+const tableKey = (l: PublishedLoad, point: NonNullable<Charge['velocity']>['point']) =>
+  JSON.stringify([
+    l.powder.record ?? l.powder.printed,
+    l.source ?? 0,
+    l.barrel?.length?.value,
+    point?.label,
+    point?.distance?.value,
+  ])
+
+/** The velocity rows of a file grouped by `tableKey`. */
 function tableGroups(file: PublishedLoads): TableRow[][] {
   const groups = new Map<string, TableRow[]>()
   for (const l of file.loads)
     for (const c of l.charges) {
       if (!c.velocity) continue
-      const { point } = c.velocity
-      const key = JSON.stringify([
-        l.powder.record ?? l.powder.printed,
-        l.source ?? 0,
-        l.barrel?.length?.value,
-        point?.label,
-        point?.distance?.value,
-      ])
+      const key = tableKey(l, c.velocity.point)
       groups.set(key, [
         ...(groups.get(key) ?? []),
         {
@@ -399,46 +401,65 @@ function tableGroups(file: PublishedLoads): TableRow[][] {
   return [...groups.values()]
 }
 
-/** Thrown by a fit whose masses and charges cannot be told apart. */
-class Unresolved extends Error {}
+const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length
 
-/** The velocities of ln v = a + b ln m + c ln q fitted with Huber loss; a covariate without spread is left out, and a group the fit cannot resolve gives none. */
-function tableFit(rows: TableRow[]): readonly number[] | undefined {
-  const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length
-  const vRef = Math.exp(mean(rows.map((r) => Math.log(r.velocity))))
-  const columns = [0, 1]
-    .map((k) => rows.map((r) => r.covariates[k] ?? 0))
-    .filter((c) => Math.max(...c) - Math.min(...c) > 1e-9)
-    .map((c) => c.map((x) => x - mean(c)))
-  const predict = (theta: number[]) =>
-    rows.map(
-      (_, i) =>
-        Math.exp(
-          (theta[0] ?? 0) + columns.reduce((s, c, k) => s + (theta[k + 1] ?? 0) * (c[i] ?? 0), 0),
-        ) * vRef,
-    )
-  try {
-    return logLeastSquares({
-      parameterCount: columns.length + 1,
-      observed: rows.map((r) => r.velocity),
-      // 1 % of the velocity: the Huber threshold below is in percent of it
-      standardUncertainty: rows.map((r) => 0.01 * r.velocity),
-      weighted: true,
-      floor: rows.map(() => 0),
-      first: predict([]),
-      predict,
-      huber: { threshold: 1.5, count: rows.length },
-      maxIterations: 100,
-      maxCondition: 1e8,
-      fail: (reason) => {
-        if (reason === 'unresolved' || reason === 'ill-conditioned') throw new Unresolved(reason)
-        throw new Error(`table fit: ${reason}`)
-      },
-    }).predicted
-  } catch (error) {
-    if (error instanceof Unresolved) return undefined
-    throw error
+/** The determinant of a square matrix by Laplace expansion along its first row; for at most 3 rows. */
+const determinant = (m: number[][]): number =>
+  m.length === 0
+    ? 1
+    : (m[0] ?? []).reduce(
+        (s, v, j) =>
+          s + (-1) ** j * v * determinant(m.slice(1).map((row) => row.filter((_x, k) => k !== j))),
+        0,
+      )
+
+/** The solution of the symmetric system `a` x = `b` by Cramer's rule, none where `a` is singular (its determinant below 1e-12 of its diagonal product). */
+function solve(a: number[][], b: number[]): number[] | undefined {
+  const d = determinant(a)
+  if (!(Math.abs(d) > 1e-12 * a.reduce((s, row, i) => s * Math.abs(row[i] ?? 0), 1)))
+    return undefined
+  return a.map(
+    (_row, j) => determinant(a.map((row, i) => row.map((v, k) => (k === j ? (b[i] ?? 0) : v)))) / d,
+  )
+}
+
+/** Residual in ln velocity beyond which a row counts linearly (Huber loss): 1.5 %. */
+const huberThreshold = 0.015
+
+/** The velocities of ln v = a + b ln m + c ln q fitted by iteratively reweighted least squares with Huber loss; a covariate without spread is left out, and masses and charges the fit cannot tell apart give none. */
+function tableFit(rows: TableRow[]): number[] | undefined {
+  const y = rows.map((r) => Math.log(r.velocity))
+  const x = rows.map(() => [1])
+  for (const k of [0, 1]) {
+    const c = rows.map((r) => r.covariates[k] ?? 0)
+    const centre = mean(c)
+    if (Math.max(...c) - Math.min(...c) > 1e-9)
+      for (const [i, row] of x.entries()) row.push((c[i] ?? 0) - centre)
   }
+  const p = x[0]?.length ?? 0
+  let weights = rows.map(() => 1)
+  let fitted: number[] = []
+  for (let iteration = 0; iteration < 100; iteration++) {
+    const normal = Array.from({ length: p }, (_row, j) =>
+      Array.from({ length: p }, (_column, k) =>
+        x.reduce((s, row, i) => s + (weights[i] ?? 0) * (row[j] ?? 0) * (row[k] ?? 0), 0),
+      ),
+    )
+    const right = Array.from({ length: p }, (_row, j) =>
+      x.reduce((s, row, i) => s + (weights[i] ?? 0) * (row[j] ?? 0) * (y[i] ?? 0), 0),
+    )
+    const beta = solve(normal, right)
+    if (!beta) return undefined
+    const next = x.map((row) => row.reduce((s, v, j) => s + v * (beta[j] ?? 0), 0))
+    const settled = next.every((v, i) => Math.abs(v - (fitted[i] ?? Number.NaN)) < 1e-12)
+    fitted = next
+    if (settled) break
+    weights = fitted.map((v, i) => {
+      const r = Math.abs((y[i] ?? 0) - v)
+      return r > huberThreshold ? huberThreshold / r : 1
+    })
+  }
+  return fitted.map(Math.exp)
 }
 
 /** The rows of a group of at least `tableMinRows` whose velocity is off its table's fit by more than `tableThreshold`. */

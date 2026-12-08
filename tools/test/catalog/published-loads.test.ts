@@ -555,5 +555,9 @@ describe('plausibility warnings of published loads', () => {
       undefined,
     )
     expect(findings.map((f) => [f.load, f.finding])).toEqual([['d', 'table-inconsistent']])
+    // the max row, about 980 / 829 - 1 = +18.2 % off
+    const residual = /max velocity is ([+-][\d.]+) %/.exec(findings[0]?.message ?? '')?.[1]
+    expect(Number(residual)).toBeGreaterThan(16)
+    expect(Number(residual)).toBeLessThan(20)
   })
 })
