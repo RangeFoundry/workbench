@@ -1593,7 +1593,9 @@ html:root {
   }
 
   /* positioned: the hidden texts placed absolutely inside them would otherwise lengthen the page, which scrolled the page bar away */
-  .page-shell #main:has(.workbench > .workspace-bar) :is(.workspace-inputs, .workspace-results) {
+  .page-shell
+    #main:has(.workbench > .workspace-bar)
+    :is(.workspace-inputs, .workspace-results, .workspace-range) {
     position: relative;
     flex: 1 1 0;
     min-height: 0;

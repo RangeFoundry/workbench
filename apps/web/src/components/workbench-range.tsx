@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { Button, SimpleGrid, Text, TextInput } from '@mantine/core'
+import { ActionIcon, Button, SimpleGrid, Text, TextInput } from '@mantine/core'
 import { fromSi, type LadderRecord, toSi } from '@rangefoundry/schema'
 import { Delete as DeleteIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -280,7 +280,19 @@ function ShotEntry({
           value={typed}
           error={error}
           onChange={(e) => setTyped(e.currentTarget.value)}
+          rightSectionWidth={target + 8}
+          rightSection={
+            <ActionIcon
+              variant="subtle"
+              size={target}
+              aria-label={t('Delete last digit')}
+              onClick={() => setTyped((x) => x.slice(0, -1))}
+            >
+              <DeleteIcon size={24} aria-hidden="true" />
+            </ActionIcon>
+          }
         />
+        {/* Add shot takes the last key's place, so the pad and the button fit the first screen */}
         <SimpleGrid cols={3} spacing="xs" role="group" aria-label={t('Number pad')}>
           {padKeys.map((k) => {
             // the decimal key writes the mark of the language shown; the field takes either mark
@@ -290,7 +302,7 @@ function ShotEntry({
                 key={k}
                 type="button"
                 variant="default"
-                h={56}
+                h={52}
                 fz="xl"
                 onClick={() => setTyped((x) => (x + text).slice(0, 8))}
               >
@@ -299,18 +311,14 @@ function ShotEntry({
             )
           })}
           <Button
-            type="button"
-            variant="default"
-            h={56}
-            aria-label={t('Delete last digit')}
-            onClick={() => setTyped((x) => x.slice(0, -1))}
+            type="submit"
+            h={52}
+            aria-label={t('Add shot to {step}', { step: stepName })}
+            disabled={typed.trim() === ''}
           >
-            <DeleteIcon size={24} aria-hidden="true" />
+            {t('Add shot')}
           </Button>
         </SimpleGrid>
-        <Button type="submit" h={56} fz="lg" disabled={typed.trim() === ''}>
-          {t('Add shot to {step}', { step: stepName })}
-        </Button>
       </form>
     </>
   )
@@ -437,12 +445,11 @@ function DayConditions({
     const today = localDate(new Date())
     setKept(keepDay(today, now.conditions))
     const was = weatherOf(day)
+    const follows = (r: LadderRecord) =>
+      r.date === today && !!r.strings?.length && weatherOf(r.conditions) === was
+    // no step follows the day: the load stays as it was, so it does not read as changed
     setLadderRecords((rs) =>
-      rs.map((r) =>
-        r.date === today && r.strings?.length && weatherOf(r.conditions) === was
-          ? withWeather(r, now.conditions)
-          : r,
-      ),
+      rs.some(follows) ? rs.map((r) => (follows(r) ? withWeather(r, now.conditions) : r)) : rs,
     )
   }
 
@@ -541,11 +548,11 @@ function RangeActions() {
   const [chrono, setChrono] = useState(false)
   const [panel, setPanel] = useState(false)
   const card = useRangeCard()
-  // the range card is the Trajectory tab's result: mounting the tab (hidden) computes it
+  // the range card is the Trajectory tab's result: mounting the tab (hidden) computes it; offline its chunk may be missing, whose failed load would reload the page away from the entries
   const runId = ok?.id
   const waited = useWaited(runId)
   useEffect(() => {
-    if (runId !== undefined)
+    if (runId !== undefined && navigator.onLine)
       setSeen((s) => (s.has('trajectory') ? s : new Set([...s, 'trajectory'])))
   }, [runId, setSeen])
   return (
@@ -604,7 +611,7 @@ export function RangeView({ drafted }: { drafted: boolean }) {
   const step = ok && steps[ok.selected]
   if (!key || !step)
     return (
-      <section className="range-view" aria-label={t('Range')}>
+      <section className="range-view" aria-label={t('Range mode')}>
         <Text>{t('Run the simulation to enter shots per ladder step.')}</Text>
       </section>
     )
@@ -615,7 +622,7 @@ export function RangeView({ drafted }: { drafted: boolean }) {
     system,
   }
   return (
-    <section className="range-view" aria-label={t('Range')}>
+    <section className="range-view" aria-label={t('Range mode')}>
       {!drafted && (
         <Message severity="error">
           {t(

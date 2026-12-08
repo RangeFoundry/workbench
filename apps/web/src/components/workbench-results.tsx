@@ -125,7 +125,7 @@ export const measuredSteps = (
     : undefined
 
 /** The ladder bar; before a run it shows the charge field's value. */
-export function ShownStrip({ name }: { name?: string | undefined } = {}) {
+function ShownStrip() {
   const { ok, steps, stale, stepValue, select } = useResult()
   const { chargeText } = useInputEcho()
   return useMemo(
@@ -137,10 +137,9 @@ export function ShownStrip({ name }: { name?: string | undefined } = {}) {
         chargeText={chargeText}
         value={stepValue}
         select={select}
-        name={name}
       />
     ),
-    [ok, steps, stale, chargeText, stepValue, select, name],
+    [ok, steps, stale, chargeText, stepValue, select],
   )
 }
 

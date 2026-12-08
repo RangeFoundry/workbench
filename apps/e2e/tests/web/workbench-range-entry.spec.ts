@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { AxeBuilder } from './a11y.ts'
+import { cut } from './cut.ts'
 import { showGerman } from './german.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
@@ -67,8 +68,8 @@ test.describe('offline', () => {
       await page.getByRole('button', { name: k, exact: true }).click()
     await page.getByRole('button', { name: /^Add shot to / }).click()
     // the native field takes the decimal comma too
-    await page.getByLabel('Velocity (m/s)').fill('796,5')
-    await page.getByLabel('Velocity (m/s)').press('Enter')
+    await page.getByLabel('Velocity (m/s)', { exact: true }).fill('796,5')
+    await page.getByLabel('Velocity (m/s)', { exact: true }).press('Enter')
     await expect(shots(page)).toHaveText(['1: 790.0cold bore', '2: 796.5'])
     await page.getByRole('button', { name: 'Ejector mark', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Ejector mark', exact: true })).toHaveAttribute(
@@ -106,8 +107,8 @@ test('the conditions of the day go to each step fired today, and a step keeps it
   await rangeTab(page).click()
   const add = async (step: number, v: string) => {
     await steps(page).nth(step).click()
-    await page.getByLabel('Velocity (m/s)').fill(v)
-    await page.getByLabel('Velocity (m/s)').press('Enter')
+    await page.getByLabel('Velocity (m/s)', { exact: true }).fill(v)
+    await page.getByLabel('Velocity (m/s)', { exact: true }).press('Enter')
   }
   await add(0, '780')
   await page.getByLabel(/^Air temperature/).fill('-4')
@@ -137,8 +138,8 @@ test('the Range tab fits 320 px in German with 44 px targets, and has no axe vio
   await gotoHydrated(page, '/workbench')
   await openNineSteps(page)
   await rangeTab(page).click()
-  await page.getByLabel('Velocity (m/s)').fill('790')
-  await page.getByLabel('Velocity (m/s)').press('Enter')
+  await page.getByLabel('Velocity (m/s)', { exact: true }).fill('790')
+  await page.getByLabel('Velocity (m/s)', { exact: true }).press('Enter')
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     const { violations } = await new AxeBuilder({ page })
@@ -162,4 +163,6 @@ test('the Range tab fits 320 px in German with 44 px targets, and has no axe vio
     )
   expect(small).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Eigene Bedingungen für diese Stufe' }).click()
+  await expect.poll(() => cut(page)).toEqual([])
 })
