@@ -4145,9 +4145,6 @@ msgstr "Mean vivacity"
 msgid "powders.likeNamed"
 msgstr "mean vivacity ±{percent} % of {name}"
 
-msgid "powders.like"
-msgstr "Mean vivacity ±{percent} % of {name} (model output)"
-
 msgid "sessionSummary.meanN"
 msgstr "Mean, n = {n}"
 
@@ -4243,6 +4240,9 @@ msgstr "Model fit table"
 
 msgid "burnRate.modelCaption"
 msgstr "Model output from fitted M3 parameters, not manufacturer data."
+
+msgid "powders.like"
+msgstr "Model output: mean vivacity ±{percent} % of {name}"
 
 msgid "powderRecord.modelParameters"
 msgstr "Model parameters"
@@ -5394,7 +5394,7 @@ msgid "burnRateCompare.powders"
 msgstr "Powders in the overlay"
 
 msgid "powderRecord.like"
-msgstr "Powders within ±10 % of this mean vivacity"
+msgstr "Powders within ±{percent} % of this mean vivacity"
 
 msgid "powders.filtered"
 msgstr "Powders, {filters}"

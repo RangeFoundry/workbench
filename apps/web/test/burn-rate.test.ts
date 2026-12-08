@@ -204,6 +204,12 @@ describe('the powders within a vivacity window of a powder', () => {
     expect(within('like', 20)).toEqual(['like', 'slower', 'faster', 'tooSlow', 'tooFast'])
   })
 
+  it('keeps a powder whose mean lies on a bound of the window', () => {
+    const edges = [row('like', 1.5), row('low', 1.2), row('high', 1.8)]
+    const w = vivacityWindow(edges, 'like', 20)
+    expect(w && edges.filter(w.has).map((r) => r.id)).toEqual(['like', 'low', 'high'])
+  })
+
   it('gives no window for a powder without a mean or not in the list', () => {
     expect(within('unfitted', 10)).toBeUndefined()
     expect(within('missing', 10)).toBeUndefined()

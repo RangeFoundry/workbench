@@ -5524,10 +5524,6 @@ msgstr "Mittlere Vivacity"
 msgid "powders.likeNamed"
 msgstr "mittlere Vivacity ±{percent} % von {name}"
 
-# en: "Mean vivacity ±{percent} % of {name} (model output)"
-msgid "powders.like"
-msgstr "Mittlere Vivacity ±{percent} % von {name} (Modellergebnis)"
-
 # en: "Mean, n = {n}"
 msgid "sessionSummary.meanN"
 msgstr "Mittelwert, n = {n}"
@@ -5655,6 +5651,10 @@ msgstr "Tabelle der Modellanpassung"
 # en: "Model output from fitted M3 parameters, not manufacturer data."
 msgid "burnRate.modelCaption"
 msgstr "Modellergebnis aus angepassten M3-Parametern, keine Herstellerdaten."
+
+# en: "Model output: mean vivacity ±{percent} % of {name}"
+msgid "powders.like"
+msgstr "Modellergebnis: mittlere Vivacity ±{percent} % von {name}"
 
 # en: "Model parameters"
 msgid "powderRecord.modelParameters"
@@ -7188,9 +7188,9 @@ msgstr "Treibladungspulver für diese Laborierung (Simulation)"
 msgid "burnRateCompare.powders"
 msgstr "Treibladungspulver in der Überlagerung"
 
-# en: "Powders within ±10 % of this mean vivacity"
+# en: "Powders within ±{percent} % of this mean vivacity"
 msgid "powderRecord.like"
-msgstr "Treibladungspulver innerhalb ±10 % dieser mittleren Vivacity"
+msgstr "Treibladungspulver innerhalb von ±{percent} % dieser mittleren Vivacity"
 
 # en: "Powders, {filters}"
 msgid "powders.filtered"

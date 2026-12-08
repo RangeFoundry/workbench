@@ -325,7 +325,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
         like && {
           label: i18n._({
             id: 'powders.like',
-            message: 'Mean vivacity ±{percent} % of {name} (model output)',
+            message: 'Model output: mean vivacity ±{percent} % of {name}',
             values: { percent, name: productLabel(like) },
           }),
           onRemove: () => set({ like: '', within: '' }),
