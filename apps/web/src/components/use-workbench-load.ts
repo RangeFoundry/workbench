@@ -1121,13 +1121,11 @@ function movedLine(moved: { say: LinguiSay; si: number } | undefined, ran: numbe
   return ran === undefined || keptStartPressure(ran, moved.si, undefined) ? moved.say : undefined
 }
 
-/** `base` with the start pressure default: the barrel of the preview's field (typed, seated or not), else the start's own, and the bullet's construction; a barrel that still follows an assumed default, and was not typed, counts as assumed. */
+/** `base` with the start pressure default: the barrel of the preview's field (typed, seated or not), else the start's own, and the bullet's construction; a barrel that still follows an assumed default counts as assumed. */
 function withStartPressure(
   base: Suggestions,
   a: {
     barrel: number | undefined
-    /** The barrel length was typed for this load. */
-    barrelTyped: boolean
     construction: Parameters<typeof startPressureDefault>[0]['construction']
     current: number
     system: UnitSystem
@@ -1140,7 +1138,7 @@ function withStartPressure(
     unit: system.pressure.symbol,
   }
   const used = barrel ?? base.barrelLength?.si
-  const followsDefault = !a.barrelTyped && used === base.barrelLength?.si
+  const followsDefault = used === base.barrelLength?.si
   return {
     ...base,
     startPressure: startPressureDefault({
@@ -3715,7 +3713,6 @@ export function useWorkbenchState() {
   )
   const suggestions = withStartPressure(baseSuggestions, {
     barrel: seated.barrelField,
-    barrelTyped: seated.barrelTyped === true,
     construction: bulletRecord?.construction,
     current: defaults.startPressure,
     system,
