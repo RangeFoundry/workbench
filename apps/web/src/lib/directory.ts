@@ -14,6 +14,10 @@ export interface DirectoryState {
   compareIds?: string
   /** Bullets: the id of a cartridge; only the bullets that fit it by the CIP rule (`fitRule`). */
   fits?: string
+  /** Powders: the id of a powder; only the powders whose mean vivacity lies within `within` percent of its. */
+  like?: string
+  /** Powders: the plus-minus window of `like` in percent, one of `vivacityWindows`. */
+  within?: string
   /** The values chosen per choice filter (`facets.ts`), under the filter's key as URL key, comma-separated. */
   facets?: Record<string, string[]>
 }
@@ -25,6 +29,8 @@ export const noFilters: Partial<DirectoryState> = {
   ...emptyDirectory,
   sources: '',
   fits: '',
+  like: '',
+  within: '',
   facets: {},
 }
 
@@ -34,6 +40,8 @@ const urlKeys = [
   ['sources', 'src'],
   ['compareIds', 'pick'],
   ['fits', 'fits'],
+  ['like', 'like'],
+  ['within', 'within'],
 ] as const satisfies readonly (readonly [Exclude<keyof DirectoryState, 'sort'>, string])[]
 
 /** `search` read into a state; `facetKeys` are the choice filters of the list, read where the URL has them. */

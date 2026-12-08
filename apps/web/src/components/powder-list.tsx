@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { Badge, Box, Button, Text } from '@mantine/core'
+import { Badge, Box, Button, SegmentedControl, Text } from '@mantine/core'
 import { shotgunOnly } from '@rangefoundry/schema'
 import { FlaskConical, Plus } from 'lucide-react'
 import { useDeferredValue, useMemo } from 'react'
@@ -16,6 +16,9 @@ import {
   rateDomain,
   unfitTitles,
   vivacityUnit,
+  vivacityWindow,
+  vivacityWindows,
+  windowPercent,
 } from '../lib/burn-rate.ts'
 import { notMetallic, powderRowIncomplete } from '../lib/complete-records.ts'
 import { listOrigins, useDataSets } from '../lib/data-sets.ts'
@@ -23,6 +26,7 @@ import { listTitles } from '../lib/list-titles.ts'
 import { baseLine, baseText, grainFormText } from '../lib/list-values.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
 import { productLabel } from '../lib/manufacturers.ts'
+import { controlSize } from '../lib/theme.ts'
 import {
   inOverlay,
   type PackedPowder,
@@ -100,12 +104,22 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   // over every row: a design faster or slower than the catalogue keeps its place on the scale
   const domain = useMemo(() => rateDomain(items), [items])
   const counts = useMemo(() => countOrigins(items), [items])
+  // a powder id the list does not know, or one without a mean vivacity, filters nothing and shows as no scope
+  const percent = windowPercent(state.within)
+  const like = vivacityWindow(items, state.like ?? '', percent)?.like
+  const inWindow = useMemo(
+    () => vivacityWindow(items, filters.like ?? '', windowPercent(filters.within)),
+    [items, filters.like, filters.within],
+  )
   const shown = useMemo(
     () =>
       items.filter(
-        (r) => inOrigins(r, filters.sources, sources) && powderMatches(r, filters.query),
+        (r) =>
+          inOrigins(r, filters.sources, sources) &&
+          powderMatches(r, filters.query) &&
+          (!inWindow || inWindow.has(r)),
       ),
-    [items, filters, sources],
+    [items, filters, sources, inWindow],
   )
   const ids = useMemo(() => new Set(items.map((r) => r.id)), [items])
   const [picked, untick, replace] = usePicks(
@@ -117,6 +131,12 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
 
   const query = state.query.trim()
   const named = [
+    like &&
+      i18n._({
+        id: 'powders.likeNamed',
+        message: 'mean vivacity ±{percent} % of {name}',
+        values: { percent, name: productLabel(like) },
+      }),
     onlyText(i18n, readOrigins(state.sources, sources), sources, onSets),
     matchingText(i18n, query),
   ].filter(Boolean)
@@ -301,6 +321,30 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
       counts={counts}
       sources={sources}
       dataSets={{ listed, on: onSets, unread }}
+      scope={
+        like && {
+          label: i18n._({
+            id: 'powders.like',
+            message: 'Mean vivacity ±{percent} % of {name} (model output)',
+            values: { percent, name: productLabel(like) },
+          }),
+          onRemove: () => set({ like: '', within: '' }),
+        }
+      }
+      filters={
+        like && (
+          <SegmentedControl
+            size={controlSize.row.toggle}
+            aria-label={i18n._({ id: 'powders.window', message: 'Vivacity window' })}
+            value={String(percent)}
+            data={vivacityWindows.map((w) => ({
+              value: String(w),
+              label: i18n._({ id: 'powders.windowValue', message: '±{w} %', values: { w } }),
+            }))}
+            onChange={(within) => set({ within })}
+          />
+        )
+      }
       table={
         <>
           {failed !== undefined && <UserRecordsFailed error={failed} onRetry={retry} />}

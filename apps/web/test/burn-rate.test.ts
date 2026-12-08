@@ -13,6 +13,7 @@ import {
   rateTicks,
   typedBurn,
   uncertaintyFactor,
+  vivacityWindow,
 } from '../src/lib/burn-rate.ts'
 
 const record = (
@@ -174,6 +175,38 @@ describe('the neighbors of a powder in the burn-rate order', () => {
   it('gives nothing for a powder without an order or not in the list', () => {
     expect(neighbours(rows, 'none')).toBeUndefined()
     expect(neighbours(rows, 'missing')).toBeUndefined()
+  })
+})
+
+describe('the powders within a vivacity window of a powder', () => {
+  const row = (id: string, meanVivacity?: number): PowderRow => ({
+    id,
+    manufacturer: 'm',
+    manufacturerName: 'M',
+    name: id,
+    meanVivacity,
+  })
+  const rows = [
+    row('like', 1),
+    row('slower', 0.91),
+    row('faster', 1.09),
+    row('tooSlow', 0.89),
+    row('tooFast', 1.11),
+    row('unfitted'),
+  ]
+  const within = (id: string, percent: number) => {
+    const w = vivacityWindow(rows, id, percent)
+    return w && rows.filter(w.has).map((r) => r.id)
+  }
+
+  it('lists only the powders whose mean lies within plus or minus the window', () => {
+    expect(within('like', 10)).toEqual(['like', 'slower', 'faster'])
+    expect(within('like', 20)).toEqual(['like', 'slower', 'faster', 'tooSlow', 'tooFast'])
+  })
+
+  it('gives no window for a powder without a mean or not in the list', () => {
+    expect(within('unfitted', 10)).toBeUndefined()
+    expect(within('missing', 10)).toBeUndefined()
   })
 })
 

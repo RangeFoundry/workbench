@@ -149,6 +149,14 @@ export function BurnRateSummary({
                 rows={place.slower}
               />
               <p className="record-note">
+                <Link href={`/powders?like=${encodeURIComponent(powder.id)}`}>
+                  {i18n._({
+                    id: 'powderRecord.like',
+                    message: 'Powders within ±10 % of this mean vivacity',
+                  })}
+                </Link>
+              </p>
+              <p className="record-note">
                 {i18n._({
                   id: 'powderRecord.neighborNote',
                   message:
