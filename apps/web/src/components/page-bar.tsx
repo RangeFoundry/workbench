@@ -133,7 +133,6 @@ export function PageBar({
   single = false,
   reserve = false,
   titleHidden = false,
-  compact = false,
 }: {
   /** The h1 for screen readers only: the home page shows the wordmark instead. */
   titleHidden?: boolean
@@ -150,8 +149,6 @@ export function PageBar({
   single?: boolean
   /** Holds the box of the bar that replaces it, so nothing moves: the status row and the Page actions slot, empty and not shown. */
   reserve?: boolean | undefined
-  /** The Safety button as an icon, as the workbench's other secondary actions. */
-  compact?: boolean
 } & (
   | {
       /** The h1: a record's name, as published. */
@@ -222,16 +219,9 @@ export function PageBar({
         <PageTitle title={title} short={short} hidden={titleHidden} hydrated={mounted} />
         {after}
       </div>
-      {/* the line ends in an ellipsis where it is too long: its whole text on hover, focus and tap */}
+      {/* the line ends in an ellipsis where it is too long: its whole text on hover and tap; its words are short, so it is no Tab stop */}
       <Tooltip label={full} events={tipEvents} multiline maw={320} disabled={!full}>
-        <div
-          className="page-bar-status"
-          ref={setStatusLine}
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a cut-off status line takes focus, so the keyboard reaches its whole text in the tooltip
-          tabIndex={full ? 0 : undefined}
-          role="note"
-          aria-label={full || undefined}
-        >
+        <div className="page-bar-status" ref={setStatusLine} role="note">
           {/* the File menu's state text sets the line height of a final status: the same class here */}
           {status ?? (reserve ? <span className="file-state">{'\u00a0'}</span> : undefined)}
         </div>
@@ -285,7 +275,7 @@ export function PageBar({
         />
       )}
       {/* on every page from 75em; below it the top bar's icon button (site-header.tsx) */}
-      <SafetyBarButton iconOnly={compact} className="page-bar-safety" />
+      <SafetyBarButton className="page-bar-safety" />
       {/* from 75em the top bar's Report, repository and theme buttons, after the actions as shown */}
       <div ref={endSlot} className="page-bar-end" />
     </div>

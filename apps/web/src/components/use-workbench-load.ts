@@ -2165,7 +2165,7 @@ export function useWorkbenchState() {
   const gunWeightUsed = usableWeight(gunWeight)
   const [ladderError, setLadderError] = useState<string | undefined>()
   const [direction, setDirection] = useState<LadderDirection>('up')
-  const [chartView, setChartView] = useState<ChartView>({ x: 'travel', quantity: 'all' })
+  const [chartView, setChartView] = useState<ChartView>({ x: 'travel', quantity: 'velocity' })
   const framed = useMediaQuery('screen and (width >= 62em)')
   const running = useRef<AbortController | null>(null)
   // the sampled band request of the shown result: an edit leaves it running, a new run ends it

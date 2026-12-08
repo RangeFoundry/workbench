@@ -17,6 +17,7 @@ import {
   useContext,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -284,6 +285,7 @@ function draftText(
   args: Parameters<typeof stateText>[0],
   known: string | undefined,
   { t, language }: Translator,
+  changedAt: string,
 ): StateText {
   const { saved, dirty, unsaved } = args
   if (saved && !dirty) {
@@ -294,12 +296,10 @@ function draftText(
     }
   }
   if (!unsaved) return stateText(args, t)
+  const draft = t('Draft, autosaved {time}', { time: clockTime(changedAt, language) ?? '' })
   return {
-    text: saved
-      ? t('Draft in this browser, changed since {file}', { file: saved.file })
-      : t('Draft in this browser'),
-    brief: t('Draft in this browser'),
-    word: t('Draft'),
+    text: saved ? t('{draft}, changed since {file}', { draft, file: saved.file }) : draft,
+    brief: draft,
   }
 }
 
@@ -1094,6 +1094,9 @@ function FileMenuOf<K extends UserRecordKind>({
     open: commands.openFile,
   })
   const keyNow = (d: unknown) => keyOf(d, nameKey ?? '')
+  // the draft keeps every change: its last change is its autosave time
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- a new text is a new change
+  const changedAt = useMemo(() => new Date().toISOString(), [now])
   const latest = useRef({ unsaved, now, saved, use, openShared, keyNow, t, ...commands })
   latest.current = { unsaved, now, saved, use, openShared, keyNow, t, ...commands }
   const unsavedCallback = useRef(onUnsaved)
@@ -1203,7 +1206,7 @@ function FileMenuOf<K extends UserRecordKind>({
   )
 
   const args = { saved, dirty, autosaved, kept, keptFailure, unsaved }
-  const state = drafted ? draftText(args, known.current, tr) : stateText(args, t)
+  const state = drafted ? draftText(args, known.current, tr, changedAt) : stateText(args, t)
   const ready = allowedFolder(folder)
   // in a page bar the state and messages are its status line: one line, the whole text in its tooltip
   const bar = useContext(BarStatus)

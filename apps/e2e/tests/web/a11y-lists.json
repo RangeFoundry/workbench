@@ -306,6 +306,29 @@
       "node": "mantine-Switch-label",
       "where": "workbench",
       "reason": "Label of the chart's lot switch below the visible part of the window at the phone widths (the page scrolls to it), which axe reports as covered. It uses the page's text color on the page background: 5:1 or more in both themes."
+    },
+    {
+      "rule": "color-contrast",
+      "node": "chart-switch",
+      "where": "workbench",
+      "reason": "Name of a chart switch (Right axis, Along) at the phone widths, which axe reports as covered by the sticky result footer. It uses the muted ink on the page background, 4.5:1 or more in both themes as every muted text."
+    },
+    {
+      "rule": "color-contrast",
+      "node": "chart-key",
+      "where": "workbench",
+      "reason": "Key under the chart (the limit line and the numbered events) at the phone widths, below the visible part or under the sticky result footer, which axe reports as covered; a circle's single digit is short text. It uses the page's text color on the page background, 5:1 or more in both themes."
+    },
+    {
+      "rule": "color-contrast",
+      "node": "event-number",
+      "where": "workbench",
+      "reason": "Circle of an event in the key under the chart, whose single digit axe reports as short text it cannot measure. It uses the page's text color on the page background, 5:1 or more in both themes."
+    },
+    {
+      "rule": "color-contrast",
+      "node": "alpha-badge",
+      "reason": "The Alpha tag beside the wordmark in the top bar, which axe reports as overlapping another box. It uses the muted ink on the top bar's background, 4.5:1 or more in both themes as every muted text."
     }
   ]
 }

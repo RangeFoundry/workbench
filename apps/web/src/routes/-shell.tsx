@@ -295,7 +295,7 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
         <InstallButton />
       </Box>
       <Box hiddenFrom="lg">
-        <SafetyBarButton iconOnly />
+        <SafetyBarButton />
       </Box>
       <ReportIssueButton url={repository} onOpen={onReport} />
       <ThemeSwitch />

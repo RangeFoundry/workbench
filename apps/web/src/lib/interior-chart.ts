@@ -74,16 +74,20 @@ export function chartEvents(
       events.push({ key, label, time })
   }
   if (z1 !== undefined && z1 < 1) inBarrel('z1', 'z1', z1)
-  events.push({ key: 'peak', label: t('peak'), time: r.maxPressureTime })
+  events.push({ key: 'peak', label: t('Peak'), time: r.maxPressureTime })
   inBarrel('burnt', t('95 % burnt'), burntFractionLine)
-  if (r.burnout) events.push({ key: 'burnout', label: t('burnout'), time: r.burnout.time })
-  events.push({ key: 'muzzle', label: t('muzzle'), time: r.muzzleTime })
+  if (r.burnout) events.push({ key: 'burnout', label: t('Burnout'), time: r.burnout.time })
+  events.push({ key: 'muzzle', label: t('Muzzle'), time: r.muzzleTime })
   return events.sort((a, b) => a.time - b.time)
 }
 
-/** Rows of event labels above the plot; the plot's top margin (`plotTop`) holds one. */
-const labelRowCount = 1
-/** Kept first when labels collide: the dropped ones stay in the tooltip and the data table. */
+/** The events the chart numbers, in time order; z1 is a model symbol, so it stays in the data table, and the 10 % line keeps no number. */
+export const numberedEvents = (events: readonly ChartEvent[]) =>
+  events.filter((e) => e.key !== 'z1' && e.key !== 'tenPercent')
+
+/** Rows of numbered circles above the plot; the plot's top margin (`plotTop`) holds them. */
+const labelRowCount = 2
+/** Kept first when circles collide: the dropped ones stay in the key, the tooltip and the data table. */
 const labelPriority: readonly ChartEvent['key'][] = [
   'muzzle',
   'peak',
@@ -92,13 +96,14 @@ const labelPriority: readonly ChartEvent['key'][] = [
   'z1',
   'tenPercent',
 ]
-/** Width of a label as a fraction of the x axis: per character, plus a gap (about 7 px a character at 400 px). */
-const labelWidth = (label: string) => 0.018 * label.length + 0.01
+/** Width of a numbered circle and its gap as a fraction of the x axis: 20 px of a 400 px plot, of a 170 px one on a phone. */
+const circleWidth = (compact: boolean) => (compact ? 0.12 : 0.05)
 
-/** By priority, each in the lowest row it fits; a label in no row keeps its line. */
+/** By priority, each in the lowest row it fits; a circle in no row keeps its line. */
 export function eventLabelRows(
-  events: readonly { key: ChartEvent['key']; label: string; x: number }[],
+  events: readonly { key: ChartEvent['key']; x: number }[],
   range: number,
+  compact = false,
 ): Map<ChartEvent['key'], number> {
   const rows = new Map<ChartEvent['key'], number>()
   const taken: [number, number][][] = Array.from({ length: labelRowCount }, () => [])
@@ -106,8 +111,8 @@ export function eventLabelRows(
     (a, b) => labelPriority.indexOf(a.key) - labelPriority.indexOf(b.key),
   )
   for (const e of byPriority) {
-    const w = labelWidth(e.label) * range
-    const from = e.key === 'muzzle' ? e.x - w : e.x - w / 2
+    const w = circleWidth(compact) * range
+    const from = e.x - w / 2
     const row = taken.findIndex((spans) => spans.every(([a, b]) => b <= from || from + w <= a))
     if (row < 0) continue
     nth(taken, row).push([from, from + w])
@@ -151,7 +156,7 @@ type Limit = NonNullable<InteriorResponse['limits']>[number]
 /** Percentages of the limit that the reference lines mark. */
 const referenceLines = [85, 75] as const
 
-/** At the compared limit and its `referenceLines` percentages, in display units, undefined without such a limit; never "safe". */
+/** At the compared limit and its `referenceLines` percentages ("85 % of CIP Pmax"), in display units, undefined without such a limit; never "safe". */
 export function limitLines(limits: Limit[] | undefined, system: UnitSystem, t: Translator['t']) {
   const l = pressureLimit(limits)
   if (l?.pressure === undefined) return
@@ -162,21 +167,20 @@ export function limitLines(limits: Limit[] | undefined, system: UnitSystem, t: T
     ...referenceLines.map((m) => ({
       y: (max * m) / 100,
       label: limitShare(l, m, t),
-      short: `${m} %`,
     })),
   ]
 }
 
-/** What the chart draws: pressure and velocity on their own axes, or one quantity alone. */
-export type ChartShow = ChartQuantity | 'all'
+/** What the chart draws on its right axis; pressure is always on the left. */
+export type ChartShow = 'velocity' | 'energy'
 
-/** The quantities `show` draws, in axis order: pressure on the left, velocity on the right; energy, velocity squared, only alone. */
-export function shownQuantities(show: ChartShow): ChartQuantity[] {
-  return show === 'all' ? ['pressure', 'velocity'] : [show]
+/** The quantities drawn, in axis order: pressure on the left, `show` on the right. */
+function shownQuantities(show: ChartShow): ChartQuantity[] {
+  return ['pressure', show]
 }
 
-/** A 12 px text box is 14 px high plus its 8 px offset from the axis, so 20 px would cut it (`globals.css` `.chart-marker`). */
-const plotTop = 24
+/** One row of 16 px numbered circles above the plot's top edge, a second 18 px higher when two collide. */
+const plotTop = (rows: number) => 24 + 18 * (rows - 1)
 /** The tick labels, then the x axis name under them. */
 const plotBottom = 44
 
@@ -210,36 +214,46 @@ const curveMarkers: Record<ChartQuantity, 'circle' | 'rect' | 'diamond'> = {
   energy: 'diamond',
 }
 
-/** `short`: the label of a narrow chart, where the long one crossed the curves. */
-type LimitLine = { y: number; label: string; short?: string }
+type LimitLine = { y: number; label: string }
 /** Plain numbers as elsewhere in the app: no grouping, no float noise. */
 const plain = (v: number) => plainNumber(Number(v.toPrecision(10)))
 const axisLine = (color: string) => ({ show: true, lineStyle: { color } })
 
-/** Mark line data of the events of the selected step: dashed, the label in its row. */
+/** Mark line data of the events of the selected step: dashed, a numbered circle in its row, the number of the key under the chart. */
 function eventMarkLines(
   events: ChartEvent[],
   eventX: (e: ChartEvent) => number,
   rowOf: Map<ChartEvent['key'], number>,
   theme: ChartTheme,
 ) {
-  return events.map((e) => ({
-    name: e.key,
-    xAxis: eventX(e),
-    lineStyle: { color: theme.muted, type: 'dashed' as const, width: 1 },
-    label: {
-      formatter: rowOf.has(e.key) ? e.label : '',
-      position: 'end' as const,
-      distance: 5,
-      // the muzzle line is the right edge: its label reads to the left of it
-      align: e.key === 'muzzle' ? ('right' as const) : ('center' as const),
-      color: theme.muted,
-    },
-  }))
+  const numbers = numberedEvents(events).map((e) => e.key)
+  return events.map((e) => {
+    const row = rowOf.get(e.key)
+    return {
+      name: e.key,
+      xAxis: eventX(e),
+      lineStyle: { color: theme.muted, type: 'dashed' as const, width: 1 },
+      label: {
+        formatter: row === undefined ? '' : String(numbers.indexOf(e.key) + 1),
+        position: 'end' as const,
+        distance: 2 + (row ?? 0) * 18,
+        align: 'center' as const,
+        width: 14,
+        height: 14,
+        lineHeight: 14,
+        borderRadius: 8,
+        borderWidth: row === undefined ? 0 : 1,
+        borderColor: theme.foreground,
+        backgroundColor: row === undefined ? 'transparent' : theme.background,
+        color: theme.foreground,
+        fontSize: 11,
+      },
+    }
+  })
 }
 
-/** Mark line data of the limit (first, dashed, its label at the plot's left end) and reference lines (dotted, labels at the right end, the lower of two below its line). */
-function limitMarkLines(pressureLines: LimitLine[], theme: ChartTheme, compact: boolean) {
+/** Mark line data of the limit (first, dashed, named in the key under the chart, so its label never crosses a curve) and reference lines (dotted, labels at the right end on the page color, the lower of two below its line). */
+function limitMarkLines(pressureLines: LimitLine[], theme: ChartTheme) {
   // of two reference lines the lower one's label goes below it: in a short plot the lines lie close
   const low =
     pressureLines.length > 2 ? Math.min(...pressureLines.slice(1).map((l) => l.y)) : Number.NaN
@@ -253,13 +267,12 @@ function limitMarkLines(pressureLines: LimitLine[], theme: ChartTheme, compact: 
       width: k === 0 ? 1.5 : 1,
     },
     label: {
-      formatter: (compact && l.short) || l.label,
-      // at opposite ends, so the limit's label never meets a margin label close below it
-      position: k === 0 ? ('insideStartTop' as const) : margin(l),
-      color: k === 0 ? theme.warning : theme.muted,
-      fontWeight: k === 0 ? 600 : 400,
-      // on a narrow plot the curves run through the labels: the page color behind them keeps them legible
-      ...(compact && k > 0 && { backgroundColor: theme.background, padding: [1, 2] }),
+      formatter: k === 0 ? '' : l.label,
+      position: margin(l),
+      color: theme.muted,
+      // the curves run through the labels: the page color behind them keeps them legible
+      backgroundColor: theme.background,
+      padding: [1, 2],
     },
   }))
 }
@@ -410,6 +423,7 @@ function yAxisOptions(
   system: UnitSystem,
   theme: ChartTheme,
   t: Translator['t'],
+  top: number,
 ) {
   const unit = { pressure: system.pressure, velocity: system.velocity, energy: system.energy }
   const names = {
@@ -421,7 +435,8 @@ function yAxisOptions(
     type: 'value' as const,
     // a long name (German "Geschwindigkeit") puts its unit on a second line, so it stays inside a low chart
     name: names[q].length > 18 ? names[q].replace(' (', '\n(') : names[q],
-    nameTextStyle: { color: theme[`${q}Text`] },
+    // centred on the chart's height rather than the plot's, so a long name fits a low chart; the rotated text's right is up
+    nameTextStyle: { color: theme[`${q}Text`], padding: [0, Math.max(0, plotBottom - top), 0, 0] },
     nameLocation: 'middle' as const,
     nameRotate: 90,
     nameGap: 44,
@@ -464,7 +479,7 @@ export function interiorOption({
   /** The run's burn form z1, for its event line. */
   z1?: number | undefined
   t: Translator['t']
-  /** A phone's chart: short reference labels, room for the playback slider's thumb. */
+  /** A phone's chart: wider circles for its narrow plot, room for the playback slider's thumb. */
   compact?: boolean
   /** The pressure axis already drawn for this load: kept while no run is higher than it, so a lower run moves the curve and not the axis. */
   pressureAxis?: { max: number; interval: number } | undefined
@@ -486,12 +501,11 @@ export function interiorOption({
     const v = chartX(at(e.time), x, system)
     return Number.isFinite(v) ? Math.min(xMax, v) : xMax
   }
-  // no label at the 10 % line: at the plot's left edge it met the pressure axis unit
+  const drawnEvents = events.filter((e) => e.key !== 'z1')
   const rowOf = eventLabelRows(
-    events
-      .filter((e) => e.key !== 'tenPercent')
-      .map((e) => ({ key: e.key, label: e.label, x: eventX(e) })),
+    numberedEvents(events).map((e) => ({ key: e.key, x: eventX(e) })),
     xMax - xMin,
+    compact,
   )
   // the pressure axis reaches 10 % past the limit line, so a run close above it does not rescale the axis
   const limitTop = lines?.length ? Math.max(...lines.map((l) => l.y)) : 0
@@ -517,20 +531,21 @@ export function interiorOption({
     quantities: shown,
     system,
     theme,
-    eventMarks: eventMarkLines(events, eventX, rowOf, theme),
-    limitMarks: limitMarkLines(lines ?? [], theme, compact),
+    eventMarks: eventMarkLines(drawnEvents, eventX, rowOf, theme),
+    limitMarks: limitMarkLines(lines ?? [], theme),
   })
   const [left, right] = plotEdges(compact)
+  const top = plotTop(Math.max(1, ...[...rowOf.values()].map((r) => r + 1)))
   return {
     aria: { enabled: false },
     animation: animate,
     animationDuration: 500,
     animationDurationUpdate: 300,
     textStyle: { color: theme.muted, fontFamily: 'inherit' },
-    // room above the plot for the row of event labels
-    grid: { left, right, top: plotTop, bottom: plotBottom },
+    // room above the plot for the rows of numbered circles
+    grid: { left, right, top, bottom: plotBottom },
     xAxis: xAxisOption(x, [xMin, axisEnd], system, theme, t),
-    yAxis: yAxisOptions(shown, axes, system, theme, t),
+    yAxis: yAxisOptions(shown, axes, system, theme, t, top),
     series: [...curves, ...lotCurves(lot, { xAxis: x, quantities: shown, mass, system, theme })],
   }
 }

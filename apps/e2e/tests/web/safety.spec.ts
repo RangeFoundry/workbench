@@ -65,10 +65,10 @@ test('the yellow Safety button of the top bar opens the Safety notice; print hid
     'safety-ack',
   ] as const)
   const dialog = page.getByRole('dialog', { name: 'Safety notice' })
-  // the page bar from 75em, named by its text; the phone top bar below, icon only
+  // the page bar from 75em, the phone top bar below, both named by their text
   for (const [width, bar, name, label] of [
     [1280, '.page-bar', 'Safety', 'Safety'],
-    [390, 'header', 'Safety notice', ''],
+    [390, 'header', 'Safety', 'Safety'],
   ] as const) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('./cartridges')

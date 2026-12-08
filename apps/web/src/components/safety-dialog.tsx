@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Button, Group, Tooltip } from '@mantine/core'
+import { Button, Group } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
@@ -170,37 +170,18 @@ export function SafetyDialog() {
   )
 }
 
-/** An amber outline and icon with ink text (`.safety-light` in globals.css); labeled from 75em, icon only in the phone top bar, screen only. */
-export function SafetyBarButton({
-  iconOnly = false,
-  className,
-}: {
-  iconOnly?: boolean
-  className?: string
-}) {
-  const icon = <NavIcon name="safety" />
+/** An amber outline and icon with ink text (`.safety-light` in globals.css), labeled in every bar but a 320 px top bar, screen only. */
+export function SafetyBarButton({ className }: { className?: string }) {
   const { i18n } = useLingui()
-  return iconOnly ? (
-    <Tooltip label={i18n._(short)}>
-      <ActionIcon
-        color="yellow"
-        variant="light"
-        className={`safety-light screen-only ${className ?? ''}`}
-        aria-label={i18n._(title)}
-        onClick={openSafety}
-      >
-        {icon}
-      </ActionIcon>
-    </Tooltip>
-  ) : (
+  return (
     <Button
       color="yellow"
       variant="light"
-      leftSection={icon}
-      className="page-bar-safety safety-light screen-only"
+      leftSection={<NavIcon name="safety" />}
+      className={`safety-light screen-only ${className ?? ''}`}
       onClick={openSafety}
     >
-      {i18n._(short)}
+      <span className="safety-word">{i18n._(short)}</span>
     </Button>
   )
 }

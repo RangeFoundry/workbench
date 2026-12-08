@@ -1708,32 +1708,16 @@ msgid "bullets.filtered"
 msgstr "Geschosse, {filters}"
 
 # en: "Burn form a"
-msgid "interiorInput.formA"
-msgstr "Abbrandform a"
-
-# en: "Burn form a"
 msgid "recordFields.burnFormA"
 msgstr "Abbrandform a"
-
-# en: "Burn form m"
-msgid "interiorInput.formM"
-msgstr "Abbrandform m"
 
 # en: "Burn form m"
 msgid "recordFields.burnFormM"
 msgstr "Abbrandform m"
 
 # en: "Burn form q"
-msgid "interiorInput.formQ"
-msgstr "Abbrandform q"
-
-# en: "Burn form q"
 msgid "recordFields.burnFormQ"
 msgstr "Abbrandform q"
-
-# en: "Burn form z1"
-msgid "interiorInput.formZ1"
-msgstr "Abbrandform z1"
 
 # en: "Burn form z1"
 msgid "recordFields.burnFormZ1"
@@ -3748,6 +3732,10 @@ msgstr "Größter Schussabstand ({unit})"
 msgid "values.extruded"
 msgstr "Röhrchenpulver"
 
+# en: "Factor a"
+msgid "interiorInput.formA"
+msgstr "Faktor a"
+
 # en: "Factory ammunition"
 msgid "log.factoryAmmunition"
 msgstr "Fabrikmunition"
@@ -3907,6 +3895,10 @@ msgstr "Schusswaffen, {filters}"
 # en: "Firings of these cases so far."
 msgid "caseGroup.timesFiredHelp"
 msgstr "Bisherige Abschüsse dieser Hülsen."
+
+# en: "First exponent m"
+msgid "interiorInput.formM"
+msgstr "Erster Exponent m"
 
 # en: "Fit a powder from chronograph strings"
 msgid "powderDesigner.fitPowderChronographStrings"
@@ -8331,6 +8323,14 @@ msgstr "Sébert-Faktor"
 # en: "secant"
 msgid "values.secant"
 msgstr "sekantial"
+
+# en: "Second exponent q"
+msgid "interiorInput.formQ"
+msgstr "Zweiter Exponent q"
+
+# en: "Second stage from z1"
+msgid "interiorInput.formZ1"
+msgstr "Zweite Stufe ab z1"
 
 # en: "Section"
 msgid "disciplines.row.section"

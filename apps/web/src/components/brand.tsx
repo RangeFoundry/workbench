@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { Anchor, Badge, Tooltip } from '@mantine/core'
+import { Anchor, Tooltip } from '@mantine/core'
 import { useId } from 'react'
 import Image from '@/platform/image.tsx'
 import Link from '@/platform/link.tsx'
@@ -13,7 +13,7 @@ loadEnglish(alphaEnglish)
 
 const name = 'RangeFoundry Workbench'
 
-/** The theme's wordmark picked by CSS before hydration as in `ThemeSwitch`, the alpha badge laid over its foot so it takes no room in the bar (globals.css); `full` shows the whole wordmark, else its mark. */
+/** The theme's wordmark picked by CSS before hydration as in `ThemeSwitch`, the alpha tag beside it (globals.css); `full` shows the whole wordmark, else its mark. */
 export function Brand({ full }: { full?: boolean }) {
   const note = useId()
   const { i18n } = useLingui()
@@ -29,9 +29,7 @@ export function Brand({ full }: { full?: boolean }) {
         >
           <Image src={light} alt={name} width={113} height={40} className="mantine-dark-hidden" />
           <Image src={dark} alt={name} width={113} height={40} className="mantine-light-hidden" />
-          <Badge component="span" size="xs" variant="filled" className="alpha-badge">
-            Alpha
-          </Badge>
+          <span className="alpha-badge">Alpha</span>
         </Anchor>
       </Tooltip>
       {/* the tooltip renders only while open: screen readers get the note from here */}

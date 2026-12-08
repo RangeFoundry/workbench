@@ -226,16 +226,11 @@ html {
 }
 
 .brand .alpha-badge {
-  position: absolute;
-  bottom: -0.25rem;
-  left: 1.125rem;
-  /* an absolute box shrinks to the room right of `left`, which cut the label */
-  width: max-content;
-  max-width: none;
-  padding-inline: 3px;
-  letter-spacing: 0;
-  transform: translateX(-50%);
-  pointer-events: none;
+  margin-inline-start: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* element defaults: in the base layer, below Mantine's (layers.css), so a Mantine component's
@@ -750,6 +745,80 @@ td.nowrap {
 /* workbench interior chart: switches above, tooltip values, collapsed data table */
 .chart-controls {
   align-items: center;
+}
+
+/* a switch with its name before it; the row wraps a switch whole to the next line, and a long German switch under its name */
+.chart-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.chart-switch > span {
+  white-space: nowrap;
+}
+
+.chart-controls .mantine-SegmentedControl-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-control-row);
+}
+
+/* under the chart: the slow-down, the limit line and the events, in columns of one width, so
+   another step's event text never changes the number of rows */
+.chart-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  align-items: center;
+  gap: var(--space-2xs) var(--space-sm);
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.chart-key[hidden] {
+  display: none;
+}
+
+/* Data at the first row's end, beside the slow-down, so a phone's key ends on text */
+.chart-key .chart-data {
+  grid-row: 1;
+  grid-column: -2 / -1;
+  justify-self: end;
+}
+
+.chart-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.chart-key li:empty {
+  display: none;
+}
+
+.event-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+
+.limit-key {
+  flex: none;
+  width: 1.125rem;
+  border-top: 2px dashed var(--error-text);
 }
 
 .chart-tooltip dl {
@@ -4345,6 +4414,13 @@ main .library-head.page-panel-head > .page-panel-title {
     min-height: 160px;
     contain: size;
   }
+
+  /* shortcut: a low window folds the chart key into a second control row, so the chart gives it 34 px; back to 160 px when the ladder grid leaves the results column */
+  @media (height < 56em) {
+    .workbench .plain-chart .echart > [role="img"] {
+      min-height: 126px;
+    }
+  }
 }
 
 /* under the Cartridge card's More, the record choices that depend on the cartridge: each choice,
@@ -5314,7 +5390,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .playback {
   --play-w: 76px;
   position: relative;
-  height: 28px;
+  height: var(--size-control-row);
   min-width: 0;
   margin: 4px 0 0;
   padding: 0;
@@ -5324,28 +5400,15 @@ main .library-head.page-panel-head > .page-panel-title {
 .play-controls {
   position: absolute;
   top: 0;
-  right: 0;
+  /* clear of the scroll edge, where an overlay scrollbar paints */
+  right: var(--space-xs);
   display: flex;
-  gap: 2px;
-  width: 64px;
 }
 
-.play-controls :is(.play-button, .play-speed) {
+.play-controls .play-button {
   flex: none;
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
-}
-
-.play-controls .play-speed {
-  width: 34px;
-}
-
-/* the 44 px touch width of the controls would push the speed past the screen's edge; outranks that rule in theme.css */
-@media (pointer: coarse) {
-  .playback .play-controls .play-button {
-    min-width: 28px;
-  }
+  width: var(--size-control-row);
+  height: var(--size-control-row);
 }
 
 /* the playback is for the screen: its display would otherwise win over .screen-only */
@@ -10587,6 +10650,26 @@ main .page-bar h1 {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
+/* a 320 px top bar has no room for the word beside the wordmark: the icon stays, the word names it for screen readers */
+@media (width < 22.5em) {
+  .top-end .safety-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .top-end .safety-light {
+    padding-inline: var(--space-xs);
+  }
+
+  .top-end .safety-light .mantine-Button-section {
+    margin: 0;
+  }
+}
+
 /* below 75em the bar is the first row of the page, so a title with the 1.4.12 text spacing or a
    long German compound wraps over as many lines as it needs; "Page actions" shows the actions in
    a panel below it */
@@ -13019,4 +13102,23 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
     width: 2.75rem;
     height: 2.75rem;
   }
+}
+
+/* the workbench's status line: the result and the file state in one size and weight, the color telling their state */
+.page-bar-status :is(.bar-result, .file-state) {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* a page's status words are short: they wrap rather than cut, so no Tab stop and tooltip must reveal them */
+:is(.page-bar-status, .page-bar-status > *) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* the page's "..." toggle at the top of its two rows, level with the load picker */
+.page-bar:has(.load-strip) .page-bar-toggle {
+  align-self: start;
 }

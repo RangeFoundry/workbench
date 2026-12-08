@@ -68,7 +68,6 @@ it('the skip links, theme switch, Safety buttons, report button and continue str
       <ResultsSkipLink />
       <ThemeSwitch />
       <SafetyBarButton />
-      <SafetyBarButton iconOnly />
       <ReportIssueButton url="https://example.org/repo" onOpen={() => {}} />
       <ContinueStrip />
     </>,
@@ -80,7 +79,6 @@ it('the skip links, theme switch, Safety buttons, report button and continue str
     '>Skip to results<',
     'aria-label="Dark theme"',
     '>Safety<',
-    'aria-label="Safety notice"',
     'aria-label="Report an issue"',
     'aria-label="Continue"',
   ])

@@ -1,6 +1,6 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Button, Indicator, Menu } from '@mantine/core'
+import { Button, Indicator, Menu, UnstyledButton } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { spotlight } from '@mantine/spotlight'
 import { bulletWindow } from '@rangefoundry/ballistics'
@@ -97,7 +97,7 @@ import {
   warningLines,
 } from './workbench-outcome.ts'
 import { RangeView } from './workbench-range.tsx'
-import { LadderTable, LimitsView, ladderName, Readouts } from './workbench-readouts.tsx'
+import { LadderTable, LimitsView, ladderName, Readouts, refusalOf } from './workbench-readouts.tsx'
 import { InspectorBurnFigure, ResultsArea } from './workbench-results.tsx'
 import { WorkbenchSearch } from './workbench-search.tsx'
 import { Toolbar, useCopyLink, Workspace } from './workspace.tsx'
@@ -672,13 +672,16 @@ function usePrintWhenReady({
   ])
 }
 
-/** The result's state for a bar: not run, stale or its time; the phone bar words it shorter. */
+/** The result's state for a bar: not run, refused, stale or its time; the phone bar words it shorter. */
 function resultStatus(
-  ok: OkOutcome | undefined,
+  outcome: Outcome | undefined,
   stale: boolean,
   phone: boolean,
-  t: Translator['t'],
+  { t, i18n }: { t: Translator['t']; i18n: I18n },
 ) {
+  const refused = refusalOf(outcome, t, i18n)
+  if (refused) return refused.line
+  const ok = outcome?.kind === 'ok' ? outcome : undefined
   if (!ok) return t('Not run')
   if (stale)
     return phone ? t('Inputs changed, result is old') : t('Inputs changed since this result')
@@ -686,17 +689,21 @@ function resultStatus(
 }
 
 /** The page bar's short result state; the sentence of `resultStatus` is its tooltip. */
-function resultBrief(ok: OkOutcome | undefined, stale: boolean, t: Translator['t']) {
-  if (!ok) return t('Not run')
-  return stale ? t('Inputs changed') : t('Run {time}', { time: ok.at })
+function resultBrief(outcome: Outcome | undefined, stale: boolean, t: Translator['t']) {
+  if (outcome?.kind === 'error') return t('Run refused')
+  if (outcome?.kind !== 'ok') return t('Not run')
+  return stale ? t('Inputs changed') : t('Result of {time}', { time: outcome.at })
 }
 
 /** The length of the longest text `resultBrief` gives: its span keeps that width, so the file status after it never moves. */
 const briefLength = (ok: OkOutcome | undefined, t: Translator['t']) =>
   Math.max(
-    ...[t('Not run'), t('Inputs changed'), t('Run {time}', { time: ok?.at ?? '00:00:00' })].map(
-      (text) => text.length,
-    ),
+    ...[
+      t('Not run'),
+      t('Run refused'),
+      t('Inputs changed'),
+      t('Result of {time}', { time: ok?.at ?? '00:00:00' }),
+    ].map((text) => text.length),
   )
 
 /** Ctrl+Enter, or Enter in a field of the inputs, from any control of the bar and the workspace runs. */
@@ -748,7 +755,8 @@ function PageMore({ onSearch }: { onSearch: () => void }) {
   const { seen, start, button } = useTour('workbench')
   return (
     <Indicator disabled={seen} size={8} offset={4}>
-      <Menu position="bottom-end" withinPortal shadow="sm">
+      {/* no focus placeholder: a menu holds only menu items (axe aria-required-children) */}
+      <Menu position="bottom-end" withinPortal shadow="sm" withInitialFocusPlaceholder={false}>
         <Menu.Target>
           <Button
             ref={button}
@@ -812,8 +820,9 @@ function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport
   )
 }
 
-/** The phone and tablet result footer: the simulation label, peak, share of Pmax, velocity and the first warning, then Run. */
+/** The phone and tablet result footer: the simulation label, peak, share of Pmax, velocity and the refusal or first warning, which goes to its field, then Run. */
 function PhoneBar({
+  outcome,
   ok,
   stale,
   system,
@@ -821,6 +830,7 @@ function PhoneBar({
   run,
   show,
 }: {
+  outcome: Outcome | undefined
   ok: OkOutcome | undefined
   stale: boolean
   system: UnitSystem
@@ -829,34 +839,52 @@ function PhoneBar({
   show: () => void
 }) {
   const { t } = useTranslation()
-  const { resultNotes } = useResult()
+  const { i18n } = useLingui()
+  const { resultNotes, focusField } = useResult()
   const ofMax = ok && derived(ok, t).ofMax
-  const warning = resultNotes?.find((n) => n.kind === 'warning')?.line
+  const warning = resultNotes?.find((n) => n.kind === 'warning')
+  const refused = refusalOf(outcome, t, i18n)
+  const field = refused ? refused.field : !stale ? warning?.field : undefined
+  const state = (
+    <>
+      <SimulationNotice screenOnly />
+      {ok && (
+        <span className="bar-values">
+          {[
+            withUnit('pressure', system, ok.body.pressureRange.nominalPressure),
+            ofMax?.limit.pressure &&
+              t('{percent} % of Pmax', { percent: formatNumber(ofMax.percent, 0) }),
+            withUnit('velocity', system, ok.body.result.muzzleVelocity),
+          ]
+            .filter(Boolean)
+            .join(', ')}
+        </span>
+      )}
+      {/* the refusal, the result's state while it is not current, else the first warning */}
+      {refused ? (
+        <span className="bar-warning">{refused.line}</span>
+      ) : !ok || stale ? (
+        <span className="bar-result" data-stale={stale || undefined}>
+          {resultStatus(outcome, stale, true, { t, i18n })}
+        </span>
+      ) : (
+        warning && <span className="bar-warning">{warning.line}</span>
+      )}
+    </>
+  )
   return (
     <>
-      <span className="bar-state">
-        <SimulationNotice screenOnly />
-        {ok && (
-          <span className="bar-values">
-            {[
-              withUnit('pressure', system, ok.body.pressureRange.nominalPressure),
-              ofMax?.limit.pressure &&
-                t('{percent} % of Pmax', { percent: formatNumber(ofMax.percent, 0) }),
-              withUnit('velocity', system, ok.body.result.muzzleVelocity),
-            ]
-              .filter(Boolean)
-              .join(', ')}
-          </span>
-        )}
-        {/* the result's state while it is not current, else the first warning */}
-        {!ok || stale ? (
-          <span className="bar-result" data-stale={stale || undefined}>
-            {resultStatus(ok, stale, true, t)}
-          </span>
-        ) : (
-          warning && <span className="bar-warning">{warning}</span>
-        )}
-      </span>
+      {field ? (
+        <UnstyledButton
+          className="bar-state"
+          title={t('Go to the field')}
+          onClick={() => focusField(field)}
+        >
+          {state}
+        </UnstyledButton>
+      ) : (
+        <span className="bar-state">{state}</span>
+      )}
       <Button
         className="bar-run-phone"
         aria-label={t('Run simulation')}
@@ -1557,16 +1585,15 @@ export function Workbench() {
               <PageBar
                 title={/*i18n*/ { id: 'page.workbench', message: 'Load workbench' }}
                 translated
-                compact
                 // line 1 the shown result, line 2 the File menu's state (portalled after it)
                 status={
                   <span
                     className="bar-result"
                     data-stale={stale || undefined}
-                    data-full={resultStatus(ok, stale, false, t)}
+                    data-full={resultStatus(outcome, stale, false, { t, i18n })}
                     style={{ '--count-w': `${briefLength(ok, t)}ch` } as CSSProperties}
                   >
-                    {resultBrief(ok, stale, t)}
+                    {resultBrief(outcome, stale, t)}
                   </span>
                 }
                 after={
@@ -1683,6 +1710,7 @@ export function Workbench() {
                 range={<RangeView drafted={tabs.drafted} />}
                 bar={(show) => (
                   <PhoneBar
+                    outcome={outcome}
                     ok={ok}
                     stale={stale}
                     system={system}

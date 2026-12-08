@@ -278,7 +278,7 @@ describe('interiorOption', () => {
     system,
     english.t,
   )
-  const option = (show: 'all' | 'pressure', x: 'travel' | 'time' = 'travel') =>
+  const option = (show: 'velocity' | 'energy', x: 'travel' | 'time' = 'travel') =>
     interiorOption({
       steps,
       selected: 1,
@@ -293,7 +293,7 @@ describe('interiorOption', () => {
     })
 
   it('lays the grid out on the plot edges the playback strip spans', () => {
-    for (const show of ['all', 'pressure'] as const) {
+    for (const show of ['velocity', 'energy'] as const) {
       const { left, right } = option(show).grid
       expect([left, right]).toEqual(plotEdges())
     }
@@ -306,7 +306,7 @@ describe('interiorOption', () => {
       selected: 1,
       mass,
       x: 'travel',
-      show: 'all',
+      show: 'velocity',
       lines,
       system,
       theme,
@@ -317,7 +317,7 @@ describe('interiorOption', () => {
   })
 
   it('draws pressure and velocity on their own axes, named with their units, the selected step solid with its end marker, the others dashed', () => {
-    const o = option('all')
+    const o = option('velocity')
     expect(o.yAxis.map((a) => a.name)).toEqual(['Pressure (psi)', 'Velocity (ft/s)'])
     // one grid line is a tick of every axis
     const counts = o.yAxis.map((a) => a.max / a.interval)
@@ -334,12 +334,12 @@ describe('interiorOption', () => {
   })
 
   it('ends the x axis 0.5 % of the range past the last muzzle of the steps', () => {
-    const o = option('all', 'time')
+    const o = option('velocity', 'time')
     const last = Math.max(...steps.map((s) => (s.result.points.at(-1)?.time ?? 0) * 1e3))
     expect(o.xAxis.max).toBeCloseTo(last + (last - o.xAxis.min) * 5e-3, 9)
     const travel = system.length.fromSi(r.points.at(-1)?.travel ?? 0)
-    expect(option('pressure').xAxis.max).toBeCloseTo(
-      travel + (travel - option('pressure').xAxis.min) * 5e-3,
+    expect(option('energy').xAxis.max).toBeCloseTo(
+      travel + (travel - option('energy').xAxis.min) * 5e-3,
       9,
     )
   })
@@ -352,7 +352,7 @@ describe('interiorOption', () => {
       selected: 0,
       mass,
       x: 'time',
-      show: 'all',
+      show: 'velocity',
       lines,
       system,
       theme,
@@ -363,27 +363,30 @@ describe('interiorOption', () => {
   })
 
   it('puts event lines and the limit lines once, on the selected pressure curve', () => {
-    const marks = option('all').series.flatMap((s) => s.markLine?.data ?? [])
+    const marks = option('velocity').series.flatMap((s) => s.markLine?.data ?? [])
     expect(marks.filter((m) => 'xAxis' in m).map((m) => m.name)).toEqual(
       chartEvents(r, undefined, english.t).map((e) => e.key),
     )
-    expect(marks.filter((m) => 'yAxis' in m).map((m) => m.label.formatter)).toEqual(
-      lines?.map((l) => l.label),
-    )
+    // the limit is named in the key under the chart, the margins on the plot with their base
+    expect(marks.filter((m) => 'yAxis' in m).map((m) => m.label.formatter)).toEqual([
+      '',
+      '85 % of CIP Pmax',
+      '75 % of CIP Pmax',
+    ])
   })
 
-  it('labels the limit at the left end and the margins at the right, the lower margin below its line', () => {
-    const marks = option('pressure').series.flatMap((s) => s.markLine?.data ?? [])
+  it('labels the margins at the right end, the lower margin below its line', () => {
+    const marks = option('energy').series.flatMap((s) => s.markLine?.data ?? [])
     const limits = marks.filter((m) => 'yAxis' in m)
     expect(limits.map((m) => [m.yAxis, m.label.position])).toEqual([
-      [defined(lines?.[0]).y, 'insideStartTop'],
+      [defined(lines?.[0]).y, 'insideEndTop'],
       [defined(lines?.[1]).y, 'insideEndTop'],
       [defined(lines?.[2]).y, 'insideEndBottom'],
     ])
   })
 
   it('stretches the pressure axis to the limit line', () => {
-    expect(defined(option('all').yAxis[0]).max).toBeGreaterThanOrEqual(
+    expect(defined(option('velocity').yAxis[0]).max).toBeGreaterThanOrEqual(
       Math.max(...(lines ?? []).map((l) => l.y)),
     )
   })
@@ -395,7 +398,7 @@ describe('interiorOption', () => {
         selected: 0,
         mass,
         x: 'travel',
-        show: 'all',
+        show: 'velocity',
         lines,
         system,
         theme,
@@ -412,13 +415,12 @@ describe('interiorOption', () => {
     expect(defined(drawn({ max: 30000, interval: 5000 })[0])[0]).toBeGreaterThan(60191)
   })
 
-  it('gives every event label of the example but the 10 % line a place', () => {
-    const marks = option('all').series.flatMap((s) => s.markLine?.data ?? [])
+  it('numbers every event of the example but the 10 % line', () => {
+    const marks = option('velocity').series.flatMap((s) => s.markLine?.data ?? [])
     const events = marks.filter((m) => 'xAxis' in m)
     expect(events.find((m) => m.name === 'tenPercent')?.label.formatter).toBe('')
     const labels = events.filter((m) => m.name !== 'tenPercent').map((m) => m.label.formatter)
-    expect(labels.length).toBeGreaterThan(0)
-    expect(labels.every((l) => l.trim() !== '')).toBe(true)
+    expect(labels).toEqual(['1', '2', '3'])
   })
 
   it('puts the selected step peak dot at its own peak, also below a close higher one, without a label', () => {
@@ -431,7 +433,7 @@ describe('interiorOption', () => {
       selected: 0,
       mass,
       x: 'travel',
-      show: 'pressure',
+      show: 'velocity',
       lines,
       system,
       theme,
@@ -439,7 +441,8 @@ describe('interiorOption', () => {
       t: english.t,
     })
     const marks = o.series.flatMap((s) => s.markPoint?.data ?? [])
-    expect(marks.map((m) => m.name)).toEqual(['Step 1 peak', 'Step 1 end'])
+    // the velocity curve ends in its own marker
+    expect(marks.map((m) => m.name)).toEqual(['Step 1 peak', 'Step 1 end', 'Step 1 end'])
     expect(defined(marks[0]).coord[1]).toBeCloseTo(
       system.pressure.fromSi(close.peakBreechPressure),
       6,
@@ -454,7 +457,7 @@ describe('interiorOption', () => {
         selected: 1,
         mass,
         x: 'travel',
-        show: 'all',
+        show: 'velocity',
         lines,
         system,
         theme,
@@ -484,67 +487,27 @@ describe('alignedAxes', () => {
 })
 
 describe('eventLabelRows', () => {
-  const ev = (key: 'tenPercent' | 'z1' | 'peak' | 'burnt' | 'burnout' | 'muzzle', x: number) => ({
-    key,
-    label: {
-      tenPercent: '10 %',
-      z1: 'z1',
-      peak: 'peak',
-      burnt: '95 %',
-      burnout: 'burnout',
-      muzzle: 'muzzle',
-    }[key],
-    x,
-  })
+  type Key = 'tenPercent' | 'z1' | 'peak' | 'burnt' | 'burnout' | 'muzzle'
+  const ev = (key: Key, x: number) => ({ key, x })
 
-  it('puts well separated labels in the top row', () => {
+  it('puts well separated circles in the top row', () => {
     const rows = eventLabelRows(
-      [ev('tenPercent', 0), ev('z1', 0.2), ev('peak', 0.4), ev('burnt', 0.6), ev('burnout', 0.8)],
+      [ev('peak', 0.2), ev('burnt', 0.4), ev('burnout', 0.6), ev('muzzle', 0.8)],
       1,
     )
-    expect([...rows.values()]).toEqual([0, 0, 0, 0, 0])
+    expect([...rows.values()]).toEqual([0, 0, 0, 0])
   })
 
-  it('keeps the more important of close labels in the row and drops the others', () => {
-    // widths: "10 %" 0.082, "z1" 0.046, "peak" 0.082 of the axis; z1 [0.007, 0.053], peak [0.019, 0.101]
-    const rows = eventLabelRows([ev('tenPercent', 0), ev('z1', 0.03), ev('peak', 0.06)], 1)
-    expect(rows.get('peak')).toBe(0)
-    // their lines stay
-    expect(rows.has('z1')).toBe(false)
-    expect(rows.has('tenPercent')).toBe(false)
+  it('stacks close circles in two rows by priority and drops a third', () => {
+    // circles 0.05 of the axis wide: all three overlap
+    const rows = eventLabelRows([ev('burnt', 0.5), ev('burnout', 0.51), ev('peak', 0.52)], 1)
+    expect([rows.get('peak'), rows.get('burnout'), rows.get('burnt')]).toEqual([0, 1, undefined])
   })
 
-  it('leaves no two labels of a row overlapping, whatever the clustering', () => {
-    const widths = {
-      tenPercent: 0.082,
-      z1: 0.046,
-      peak: 0.082,
-      burnt: 0.082,
-      burnout: 0.136,
-      muzzle: 0.118,
-    }
-    const keys = Object.keys(widths) as (keyof typeof widths)[]
-    for (let seed = 1; seed <= 200; seed++) {
-      const spread = (seed % 10) / 40
-      const events = keys.map((key, i) => ev(key, 0.3 + spread * ((i * seed) % 6)))
-      const rows = eventLabelRows(events, 1)
-      const spans = events.flatMap((e) => {
-        const row = rows.get(e.key)
-        const w = widths[e.key]
-        const from = e.key === 'muzzle' ? e.x - w : e.x - w / 2
-        return row === undefined ? [] : [{ row, from, to: from + w }]
-      })
-      for (const [i, a] of spans.entries())
-        for (const b of spans.slice(i + 1))
-          if (a.row === b.row) expect(a.to <= b.from || b.to <= a.from).toBe(true)
-      expect(Math.max(...rows.values())).toBe(0)
-    }
-  })
-
-  it('ends the muzzle label at its line', () => {
-    // muzzle "muzzle" 0.118 wide spans [0.882, 1]; burnout 0.136 wide centered at 0.85 spans [0.782, 0.918]
-    const rows = eventLabelRows([ev('burnout', 0.85), ev('muzzle', 1)], 1)
-    expect([rows.get('muzzle'), rows.get('burnout')]).toEqual([0, undefined])
-    expect(eventLabelRows([ev('burnout', 0.7), ev('muzzle', 1)], 1).get('burnout')).toBe(0)
+  it('takes wider circles on a phone', () => {
+    // 0.08 apart: clear at 0.05 wide, overlapping at 0.12
+    const events = [ev('peak', 0.3), ev('burnt', 0.38)]
+    expect([...eventLabelRows(events, 1).values()]).toEqual([0, 0])
+    expect([...eventLabelRows(events, 1, true).values()]).toEqual([0, 1])
   })
 })

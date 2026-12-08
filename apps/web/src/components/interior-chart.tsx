@@ -2,7 +2,7 @@ import { Button, Group, SegmentedControl } from '@mantine/core'
 import { useMediaQuery, useReducedMotion } from '@mantine/hooks'
 import { kineticEnergy } from '@rangefoundry/statistics'
 import type { ECharts } from 'echarts/core'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber } from '../i18n/number.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
@@ -17,9 +17,9 @@ import {
   chartY,
   interiorOption,
   limitLines,
+  numberedEvents,
   plotEdges,
   sampleAtX,
-  shownQuantities,
 } from '../lib/interior-chart.ts'
 import { nth } from '../lib/nth.ts'
 import {
@@ -49,26 +49,19 @@ type Limits = Parameters<typeof limitLines>[0]
 /** What the chart shows; the workbench holds it, so it survives a tab switch and a new run. */
 export type ChartView = { x: ChartX; quantity: ChartShow }
 
+/** The right axis's choices; pressure is always drawn on the left. */
 const quantities = [
-  { value: 'all', label: msg('Both'), name: msg('breech pressure and velocity') },
-  { value: 'pressure', label: msg('Pressure'), name: msg('breech pressure') },
-  { value: 'velocity', label: msg('Velocity'), name: msg('bullet velocity') },
-  { value: 'energy', label: msg('Energy'), name: msg('bullet energy') },
+  { value: 'velocity', label: msg('Velocity'), name: msg('breech pressure and velocity') },
+  { value: 'energy', label: msg('Energy'), name: msg('breech pressure and bullet energy') },
 ] as const
 
-const symbols = { pressure: 'p', velocity: 'v', energy: 'E' } as const
-
-/** A quantity's switch: its line key and symbol, the name for screen readers and on hover. */
-const quantityLabel = ({ value, label }: (typeof quantities)[number], t: Translator['t']) =>
-  value === 'all' ? (
-    t(label)
-  ) : (
-    <span title={t(label)} className="quantity-option">
-      <span className="series-key" data-q={value} aria-hidden="true" />
-      <span aria-hidden="true">{symbols[value]}</span>
-      <span className="visually-hidden">{t(label)}</span>
-    </span>
-  )
+/** A quantity's switch: its line key and its word. */
+const quantityLabel = ({ value, label }: (typeof quantities)[number], t: Translator['t']) => (
+  <span className="quantity-option">
+    <span className="series-key" data-q={value} aria-hidden="true" />
+    {t(label)}
+  </span>
+)
 
 /** What the chart draws, named for a sentence. */
 const quantityName = (quantity: ChartShow, t: Translator['t']) =>
@@ -157,10 +150,9 @@ export function InteriorChart({
   const step = nth(steps, selected)
   const r = step.result
   const ladder = steps.length > 1
-  const shown = shownQuantities(quantity)
-  const withPressure = shown.includes('pressure')
-  const lines = withPressure ? limitLines(limits, system, t) : undefined
+  const lines = limitLines(limits, system, t)
   const events = chartEvents(r, z1, t)
+  const numbered = numberedEvents(events)
   const at = sampler(r.points)
   const values = (s: ReturnType<typeof at>): [string, string][] => [
     [t('Time'), msText(s.time)],
@@ -206,6 +198,13 @@ export function InteriorChart({
     })
   const [stage, setStage] = useState<HTMLDivElement | null>(null)
   const [railHost, setRailHost] = useState<HTMLDivElement | null>(null)
+  const [speedSlot, setSpeedSlot] = useState<HTMLElement | null>(null)
+  // shortcut: a desktop window too low for the key folds it, until the ladder grid leaves the results column
+  const fold = useMediaQuery('(width >= 62em) and (height < 56em)', false, {
+    getInitialValueInEffect: false,
+  })
+  const [keyOpen, setKeyOpen] = useState(false)
+  const keyId = useId()
   const muzzleTravel = nth(r.points, r.points.length - 1).travel
   const stripDrawn = useMemo(() => strip && stripModel(strip, muzzleTravel), [strip, muzzleTravel])
   // what the chart draws; a new option only when this changes, so typing elsewhere never redraws it
@@ -265,8 +264,8 @@ export function InteriorChart({
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the signature names every input drawn
   }, [signature])
-  // the selected step's first curve, which the keyboard walks
-  const focus = shown.length === 0 ? 0 : selected
+  // the selected step's pressure curve, which the keyboard walks
+  const focus = selected
   const named = quantityName(quantity, t)
   const chart = useRef<ECharts | null>(null)
   const redraw = useRef<() => void>(undefined)
@@ -280,13 +279,10 @@ export function InteriorChart({
     drawnFor.current = option
     // kept only once drawn: a render React drops must not set the scale
     if (drawnAxis.current.key !== axisFor) drawnAxis.current = { key: axisFor }
-    if (withPressure) {
-      const { max, interval } = nth(option.yAxis, 0)
-      drawnAxis.current.axis = { max, interval }
-    }
+    const { max, interval } = nth(option.yAxis, 0)
+    drawnAxis.current.axis = { max, interval }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the option carries the key and quantity it was drawn with
   }, [option])
-  const firstShown = shown[0] ?? 'pressure'
   const split = powderSplit(r, at)
   const energy = energySplit(r.energy)
   const energyUnit = system.energy.symbol
@@ -294,7 +290,40 @@ export function InteriorChart({
     pressure: withUnit('pressure', system, r.peakBreechPressure),
     velocity: withUnit('velocity', system, r.muzzleVelocity),
   })
-  const marked = events.map((e) => e.label).join(', ')
+  // where an event lies on the x axis, for the key under the chart
+  const eventAt = (time: number) =>
+    x === 'time' ? msText(time) : shownLength('travel', system, at(time).travel)
+  const keyed = numbered.map((e, i) =>
+    t('{n} {event} at {where}', { n: i + 1, event: e.label, where: eventAt(e.time) }),
+  )
+  const marked = keyed.join(', ')
+  // before the shot start the powder burns in the case; else it burns on past the muzzle
+  const outside = (event: string, fraction: number) =>
+    at(r.shotStartTime).burntFraction >= fraction
+      ? t('{event}: before the bullet moves', { event })
+      : t('{event}: past the muzzle', { event })
+  const absent = [
+    { key: 'burnt', text: outside(t('95 % burnt'), 0.95) },
+    { key: 'burnout', text: outside(t('Burnout'), 1) },
+  ].filter(({ key }) => !numbered.some((e) => e.key === key))
+  const keyItems = [
+    ...(lines ?? []).slice(0, 1).map((line) => (
+      <li key="limit">
+        <span className="limit-key" aria-hidden="true" />
+        {line.label}
+      </li>
+    )),
+    ...numbered.map((e, i) => (
+      <li key={e.key}>
+        <span className="event-number" aria-hidden="true">
+          {i + 1}
+        </span>
+        {t('{event} at {where}', { event: e.label, where: eventAt(e.time) })}
+      </li>
+    )),
+    // a burn event outside the barrel keeps its place, so a step without it moves nothing
+    ...absent.map(({ key, text }) => <li key={key}>{text}</li>),
+  ]
   const description = [
     ladder
       ? t('{count} ladder steps of {quantity}; {step} solid, the others dashed. {step} {key}.', {
@@ -317,38 +346,62 @@ export function InteriorChart({
   ]
     .filter(Boolean)
     .join(' ')
+  const dataButton = (
+    <Button
+      size={controlSize.row.button}
+      px={8}
+      variant="default"
+      aria-label={t('Chart data')}
+      title={t("The chart's values as a table")}
+      onClick={() => setDataOpen(true)}
+    >
+      {t('Data')}
+    </Button>
+  )
   return (
     <div className="interior-chart">
       <Group gap="xs" className="chart-controls">
-        <SegmentedControl
-          size={controlSize.row.toggle}
-          aria-label={t('Chart quantity')}
-          data={quantities.map((q) => ({ value: q.value, label: quantityLabel(q, t) }))}
-          value={quantity}
-          onChange={(v) => onView({ ...view, quantity: v as ChartShow })}
-        />
-        <SegmentedControl
-          size={controlSize.row.toggle}
-          aria-label={t('Chart x axis')}
-          data={[
-            { value: 'travel', label: t('Travel') },
-            { value: 'time', label: t('Time') },
-          ]}
-          value={x}
-          onChange={(v) => onView({ ...view, x: v as ChartX })}
-        />
+        <div className="chart-switch">
+          <span aria-hidden="true">{t('Right axis')}</span>
+          <SegmentedControl
+            size={controlSize.row.toggle}
+            aria-label={t('Right axis')}
+            data={quantities.map((q) => ({ value: q.value, label: quantityLabel(q, t) }))}
+            value={quantity}
+            onChange={(v) => onView({ ...view, quantity: v as ChartShow })}
+          />
+        </div>
+        <div className="chart-switch">
+          <span aria-hidden="true">{t('Along')}</span>
+          <SegmentedControl
+            size={controlSize.row.toggle}
+            aria-label={t('Along')}
+            data={[
+              { value: 'travel', label: t('Travel') },
+              { value: 'time', label: t('Time') },
+            ]}
+            value={x}
+            onChange={(v) => onView({ ...view, x: v as ChartX })}
+          />
+        </div>
         {controls}
-        <Button
-          size={controlSize.row.button}
-          px={8}
-          variant="default"
-          ml="auto"
-          aria-label={t('Chart data')}
-          title={t("The chart's values as a table")}
-          onClick={() => setDataOpen(true)}
-        >
-          {t('Data')}
-        </Button>
+        {fold && (
+          <>
+            <Button
+              size={controlSize.row.button}
+              px={8}
+              variant="subtle"
+              className="screen-only"
+              aria-expanded={keyOpen}
+              aria-controls={keyId}
+              onClick={() => setKeyOpen((open) => !open)}
+            >
+              {t('Key ({n})', { n: keyItems.length })}
+            </Button>
+            <span className="screen-only" ref={setSpeedSlot} />
+            <span className="screen-only">{dataButton}</span>
+          </>
+        )}
       </Group>
       <ChartPlayback
         key={playKey}
@@ -356,10 +409,11 @@ export function InteriorChart({
         strip={stripDrawn}
         system={system}
         x={(s) => chartX(s, x, system)}
-        y={(s) => chartY(s, firstShown, mass, system)}
+        y={(s) => chartY(s, 'pressure', mass, system)}
         chart={chart}
         stage={stage}
         rail={railHost}
+        speedSlot={speedSlot}
         // the grid of interiorOption
         plot={plotEdges(compact)}
         travelX={x === 'travel' ? (m) => system.length.fromSi(m) : undefined}
@@ -380,7 +434,12 @@ export function InteriorChart({
         />
         <div className="chart-rail" ref={setRailHost} />
       </div>
-      {withPressure && !lines && (
+      <ul className="chart-key" id={fold ? keyId : undefined} hidden={fold && !keyOpen}>
+        {!fold && <li className="screen-only" ref={setSpeedSlot} />}
+        {keyItems}
+        {!fold && <li className="chart-data screen-only">{dataButton}</li>}
+      </ul>
+      {!lines && (
         <p className="note">{t('No compared pressure limit for this result: no limit lines.')}</p>
       )}
       <AppModal

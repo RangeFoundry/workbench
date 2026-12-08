@@ -96,7 +96,7 @@ export function LoadTabs({
       className="load-switch"
       aria-label={
         shown?.unsaved
-          ? t('Load {n}: {label}, unsaved changes, switch load ({count} open)', {
+          ? t('Load {n}: {label}, draft, switch load ({count} open)', {
               n: index + 1,
               label,
               count: items.length,
@@ -149,7 +149,7 @@ export function LoadTabs({
               {tb.unsaved && (
                 <>
                   <span className="load-row-dot" aria-hidden="true" />
-                  <span className="visually-hidden">{t(', unsaved changes')}</span>
+                  <span className="visually-hidden">{t(', draft')}</span>
                 </>
               )}
             </button>
@@ -239,7 +239,7 @@ export function LoadTabs({
                     {tb.unsaved && (
                       <>
                         <span className="load-row-dot" aria-hidden="true" />
-                        <span className="visually-hidden">{t(', unsaved changes')}</span>
+                        <span className="visually-hidden">{t(', draft')}</span>
                       </>
                     )}
                   </span>
@@ -269,6 +269,7 @@ export function LoadTabs({
               onClose={() => setMenu(false)}
               position="bottom"
               title={t('All open loads')}
+              closeButtonProps={{ 'aria-label': t('Close') }}
               classNames={{ content: 'load-sheet' }}
             >
               {menuBody}

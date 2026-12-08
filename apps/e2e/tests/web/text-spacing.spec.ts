@@ -15,8 +15,8 @@ const spacing = `* {
 }
 p { margin-bottom: 2em !important; }`
 
-// record names, the load title and the page bar's status line keep their ellipsis, with the full text on hover, focus and tap
-const names = '.load-switch, .load-identity, [role=combobox], .page-bar-status'
+// record names and the load title keep their ellipsis, with the full text on hover, focus and tap; the workbench's status line wraps
+const names = '.load-switch, .load-identity, [role=combobox]'
 
 /** Applies the spacing and expects nothing cut once the layout has settled. */
 async function nothingCut(page: Page) {
@@ -32,23 +32,6 @@ for (const width of [1280, 390])
     await page.setViewportSize({ width, height: 800 })
     await runSavedLoad(page)
     await nothingCut(page)
-    // the status line's whole text is its tooltip on focus
-    const line = page.locator('.page-bar-status')
-    const whole = await line.evaluate((box) =>
-      Array.from(box.querySelectorAll('*'))
-        .filter((e) => e.childElementCount === 0)
-        .map((e) => e.getAttribute('data-full') ?? e.textContent?.trim())
-        .filter(Boolean)
-        .join(' '),
-    )
-    // reached by the keyboard: a tooltip opens on visible focus, not on a script's focus after a click
-    await line.focus()
-    await page.keyboard.press('Shift+Tab')
-    await page.keyboard.press('Tab')
-    await expect(line).toBeFocused()
-    await expect(page.getByRole('tooltip')).toHaveText(whole)
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('tooltip')).toBeHidden()
     if (width === 390) {
       await page.getByRole('tab', { name: /^(Results|Chart and ladder)$/ }).click()
       await expect.poll(() => cutText(page, names)).toEqual([])

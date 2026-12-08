@@ -19,7 +19,7 @@ export async function runSavedLoad(page: Page) {
   await loadForm(page)
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')
-  await expect(page.getByText(/^Run \d/)).toBeAttached({ timeout: 15_000 })
+  await expect(page.getByText(/^Result of \d/)).toBeAttached({ timeout: 15_000 })
   await runSettled(page)
 }
 

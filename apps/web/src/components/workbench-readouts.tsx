@@ -35,6 +35,7 @@ import {
   withUnit,
 } from '../lib/units.ts'
 import { type CapacityRule, capacityRuleText } from '../lib/volume-tolerance.ts'
+import type { WarningField } from '../lib/warning-field.ts'
 import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib/workbench.ts'
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
@@ -96,6 +97,28 @@ function errorHeadline(
   const sentence = status === 422 && b.reason ? invalidRunText[b.reason] : undefined
   if (sentence) return t(sentence)
   return b.message ? translateMessage(b.message, i18n) : t('HTTP {status}', { status })
+}
+
+/** The input of the load form a refusal points at: the one its `input` field names, else the charge, which every other reason's sentence asks to change. */
+const refusalFields: Record<string, WarningField> = {
+  'chamber.volume': 'volume',
+  'barrel.twist': 'twist',
+  charge: 'charge',
+}
+
+/** A refused run in one line, with the input to change; undefined for a run that was not refused. */
+export function refusalOf(outcome: Outcome | undefined, t: Translator['t'], i18n: I18n) {
+  if (outcome?.kind !== 'error') return
+  const b = outcome.body
+  if (outcome.status === 502 || !b)
+    return { line: t(outcome.offline ? needsNetwork : notReached), field: undefined }
+  const field =
+    outcome.status !== 422
+      ? undefined
+      : b.reason === 'input'
+        ? refusalFields[b.field ?? '']
+        : 'charge'
+  return { line: errorHeadline(outcome.status, b, t, i18n), field }
 }
 
 export function ErrorView({ outcome }: { outcome: Extract<Outcome, { kind: 'error' }> }) {

@@ -1209,6 +1209,13 @@
     min-height: 2.75rem;
   }
 
+  /* the taller label keeps its text in the middle */
+  .workbench .mantine-SegmentedControl-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .workbench .mantine-Input-wrapper {
     --input-height-xs: 2.75rem;
     --input-height-sm: 2.75rem;
