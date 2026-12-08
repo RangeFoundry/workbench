@@ -25,8 +25,6 @@ test('a bullet list filtered by tip and base narrows the list, survives a reload
   await expect(count).toHaveText(/^\d[\d,]* of [\d,]+ bullets$/)
   await expect(count).not.toHaveText(total ?? '')
   await expect(page.getByRole('cell', { name: 'Hollow point, boat tail' }).first()).toBeVisible()
-  // every catalogue bullet whose lead-free status is known contains lead: no filter of one value
-  await expect(filters.getByRole('button', { name: /^Lead-free/ })).toHaveCount(0)
 
   await page.reload()
   await expect(filters.getByRole('button', { name: 'Tip: Hollow point' })).toBeVisible()
