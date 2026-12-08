@@ -7,7 +7,7 @@ import {
 import { compareKeys, fromSi, type Powder, toSi } from '@rangefoundry/schema'
 import { InputError, nth, percentile as sortedPercentile } from '@rangefoundry/statistics'
 import { DataError, Refusal } from './errors.ts'
-import { type InteriorModel, loadOf, outcomes, predict } from './evaluate.ts'
+import { type InteriorModel, loadOf, outcomes, predict, printedStructure } from './evaluate.ts'
 import type { Records } from './records.ts'
 import type { Row } from './rows.ts'
 import { type Split, splitOf } from './split.ts'
@@ -128,6 +128,8 @@ function sessionsOf(
       r.rifle,
       r.lot,
       r.table,
+      // the start pressure of a stand-in bullet follows its printed construction
+      printedStructure(r),
     ])
     groups.set(key, [...(groups.get(key) ?? []), r])
   }

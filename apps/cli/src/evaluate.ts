@@ -72,7 +72,7 @@ export const constructionOf = (bullet: Bullet | undefined) => {
 }
 
 /** The structure the printed text of a stand-in bullet (`bulletMass` set) names. */
-function printedStructure(row: Row) {
+export function printedStructure(row: Row) {
   const printed = row.bulletMass === undefined ? undefined : row.printedBullet
   return printed === undefined ? undefined : printedConstruction(printed)
 }
