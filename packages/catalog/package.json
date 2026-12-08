@@ -52,7 +52,8 @@
     "test": "vitest run --coverage && publint --strict && attw --pack . --profile esm-only"
   },
   "dependencies": {
-    "@rangefoundry/schema": "workspace:*"
+    "@rangefoundry/schema": "workspace:*",
+    "@rangefoundry/statistics": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

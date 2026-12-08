@@ -727,6 +727,9 @@ importers:
       '@rangefoundry/schema':
         specifier: workspace:*
         version: link:../schema
+      '@rangefoundry/statistics':
+        specifier: workspace:*
+        version: link:../statistics
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'

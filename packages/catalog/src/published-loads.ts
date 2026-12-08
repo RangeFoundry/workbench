@@ -8,6 +8,7 @@ import {
   type PublishedLoads,
   parseRef,
 } from '@rangefoundry/schema'
+import { logLeastSquares } from '@rangefoundry/statistics'
 import type { Finding } from './plausibility.ts'
 
 /** A file of published loads and the cartridge folder it is read from. */
@@ -363,6 +364,90 @@ function cartridgeFindings(l: PublishedLoad, cartridge: CartridgeLimits): Findin
   return [...pressureAboveMax(l, cartridge), ...coalAboveMax(l, cartridge)]
 }
 
+/** Rows a group needs before its fit is trusted. */
+const tableMinRows = 12
+/** Residual above which a row does not fit its table; 15 % as in ChamberSim-Reloaded's `sample_filter.py` (unverified). */
+const tableThreshold = 0.15
+
+/** One velocity row of a table: its load, charge kind, ln bullet mass, ln charge and velocity. */
+type TableRow = { load: string; kind: string; covariates: number[]; velocity: number }
+
+/** The velocity rows of a file grouped by powder and source; the file is one cartridge. */
+function tableGroups(file: PublishedLoads): TableRow[][] {
+  const groups = new Map<string, TableRow[]>()
+  for (const l of file.loads) {
+    const key = JSON.stringify([l.powder.record ?? l.powder.printed, l.source ?? 0])
+    const rows = groups.get(key) ?? []
+    for (const c of l.charges)
+      if (c.velocity)
+        rows.push({
+          load: l.id,
+          kind: c.kind,
+          covariates: [Math.log(l.bullet.mass.value), Math.log(c.charge.value)],
+          velocity: c.velocity.value,
+        })
+    groups.set(key, rows)
+  }
+  return [...groups.values()]
+}
+
+/** The velocities of ln v = a + b ln m + c ln q fitted with Huber loss; a covariate without spread is left out, and a fit that fails gives none. */
+function tableFit(rows: TableRow[]): readonly number[] | undefined {
+  const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length
+  const vRef = Math.exp(mean(rows.map((r) => Math.log(r.velocity))))
+  const columns = [0, 1]
+    .map((k) => rows.map((r) => r.covariates[k] ?? 0))
+    .filter((c) => Math.max(...c) - Math.min(...c) > 1e-9)
+    .map((c) => c.map((x) => x - mean(c)))
+  const predict = (theta: number[]) =>
+    rows.map((_, i) =>
+      Math.exp(
+        (theta[0] ?? 0) + columns.reduce((s, c, k) => s + (theta[k + 1] ?? 0) * (c[i] ?? 0), 0),
+      ) * vRef,
+    )
+  try {
+    return logLeastSquares({
+      parameterCount: columns.length + 1,
+      observed: rows.map((r) => r.velocity),
+      // 1 % of the velocity: the Huber threshold below is in percent of it
+      standardUncertainty: rows.map((r) => 0.01 * r.velocity),
+      weighted: true,
+      floor: rows.map(() => 0),
+      first: predict([]),
+      predict,
+      huber: { threshold: 1.5, count: rows.length },
+      maxIterations: 100,
+      maxCondition: 1e8,
+      fail: (reason) => {
+        throw new Error(reason)
+      },
+    }).predicted
+  } catch {
+    // a group whose masses and charges the fit cannot tell apart is not checked
+    return undefined
+  }
+}
+
+/** The rows of a group of at least `tableMinRows` whose velocity is off its table's fit by more than `tableThreshold`. */
+function tableFindings(file: PublishedLoads): PublishedLoadFinding[] {
+  return tableGroups(file).flatMap((rows) => {
+    const predicted = rows.length >= tableMinRows ? tableFit(rows) : undefined
+    if (!predicted) return []
+    return rows.flatMap((r, i) => {
+      const residual = r.velocity / (predicted[i] ?? r.velocity) - 1
+      if (!(Math.abs(residual) > tableThreshold)) return []
+      const percent = `${residual > 0 ? '+' : ''}${(100 * residual).toFixed(1)} %`
+      return [
+        {
+          load: r.load,
+          finding: 'table-inconsistent',
+          message: `the ${r.kind} velocity is ${percent} off the fit of its ${rows.length} rows of the same powder and source`,
+        },
+      ]
+    })
+  })
+}
+
 /**
  * The plausibility findings of a published load file, each a warning: a printed value that looks
  * wrong is still the maker's value and stays as printed. Findings:
@@ -373,17 +458,22 @@ function cartridgeFindings(l: PublishedLoad, cartridge: CartridgeLimits): Findin
  * - `pressure-above-cartridge-max`: a pressure with a value in bar whose method is the cartridge
  *   record's `pressureMethod` is above the record's largest `Pmax`. Other methods, and case-contact
  *   pressure always, are not compared: no value is converted between pressure bases;
- * - `coal-above-cartridge-max`: COAL above the record's largest `L6` (maximum cartridge length).
- * Without a cartridge record only the order findings apply.
+ * - `coal-above-cartridge-max`: COAL above the record's largest `L6` (maximum cartridge length);
+ * - `table-inconsistent`: in a group of at least 12 velocity rows with the same powder and source,
+ *   a velocity more than 15 % off the Huber fit of ln velocity on ln bullet mass and ln charge.
+ * Without a cartridge record only the order and table findings apply.
  */
 export function checkPublishedLoadPlausibility(
   file: PublishedLoads,
   cartridge: Pick<Cartridge, 'id' | 'pressureMethod' | 'values'> | undefined,
 ): PublishedLoadFinding[] {
-  return file.loads.flatMap((l) =>
-    [...orderFindings(l), ...(cartridge ? cartridgeFindings(l, cartridge) : [])].map((f) => ({
-      ...f,
-      load: l.id,
-    })),
-  )
+  return [
+    ...file.loads.flatMap((l) =>
+      [...orderFindings(l), ...(cartridge ? cartridgeFindings(l, cartridge) : [])].map((f) => ({
+        ...f,
+        load: l.id,
+      })),
+    ),
+    ...tableFindings(file),
+  ]
 }
