@@ -1,11 +1,13 @@
 import { InputError, nth } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
 import {
+  type ChargeSolution,
   type ChargeTargetKind,
   chargeUpperBound,
   type InteriorLoad,
   type InteriorResult,
   interior,
+  limitingCharge,
   solidFill,
   solidFillLimit,
   solveCharge,
@@ -243,5 +245,22 @@ describe('solveCharge branches, with an injected run, invalid runs', () => {
       reason: 'noValidRun',
       failure: { reason: 'input', field: 'ignitionPressure' },
     })
+  })
+})
+
+describe('limitingCharge', () => {
+  const reached = (charge: number) => ({ reached: true, charge }) as ChargeSolution
+  const refused = { reached: false, reason: 'aboveRange', evaluationCount: 32 } as const
+
+  it('takes the smaller charge, the first on a tie', () => {
+    expect(limitingCharge([reached(0.003), reached(0.0027)])).toEqual({
+      solution: reached(0.0027),
+      limiting: 1,
+    })
+    expect(limitingCharge([reached(0.003), reached(0.003)]).limiting).toBe(0)
+  })
+
+  it('answers the first refusal', () => {
+    expect(limitingCharge([reached(0.001), refused])).toEqual({ solution: refused, limiting: 1 })
   })
 })

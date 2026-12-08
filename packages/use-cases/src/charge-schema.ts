@@ -65,12 +65,20 @@ const chargeBodyParser = interiorBase
       })
       .describe('The load: chamber, barrel, bullet and propellant, SI units.'),
     target,
+    secondTarget: target
+      .optional()
+      .describe(
+        'A second target: the answer takes the smaller of the two charges and names the limiting target.',
+      ),
     powder: interiorBase.shape.cartridge.describe(
       'Powder record id. Its bulk density applies when load.propellant.bulkDensity is absent.',
     ),
   })
   .refine(
-    (b) => b.target.kind !== 'loadRatio' || b.load.propellant.bulkDensity !== undefined || b.powder,
+    (b) =>
+      (b.target.kind !== 'loadRatio' && b.secondTarget?.kind !== 'loadRatio') ||
+      b.load.propellant.bulkDensity !== undefined ||
+      b.powder,
     {
       message: 'propellant.bulkDensity or powder is required for the loadRatio target',
       path: ['load', 'propellant', 'bulkDensity'],
@@ -81,7 +89,7 @@ const chargeBodyParser = interiorBase
     path: ['options', 'maxSteps'],
   })
   .describe(
-    'The charge at which one M3 interior run reaches a target value. Results are simulations, not load data.',
+    'The charge at which one M3 interior run reaches a target value, or the smaller charge of two targets. Results are simulations, not load data.',
   )
 
 /**
@@ -106,6 +114,16 @@ export const chargeBody: z.ZodObject<
         unit: z.ZodOptional<z.ZodLiteral<'percentOfLimit'>>
       },
       z.core.$strict
+    >
+    secondTarget: z.ZodOptional<
+      z.ZodObject<
+        {
+          kind: z.ZodEnum<{ [K in (typeof chargeTargetKinds)[number]]: K }>
+          value: z.ZodNumber
+          unit: z.ZodOptional<z.ZodLiteral<'percentOfLimit'>>
+        },
+        z.core.$strict
+      >
     >
     powder: z.ZodOptional<z.ZodString>
   },

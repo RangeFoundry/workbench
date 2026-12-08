@@ -335,3 +335,14 @@ export function solveCharge(
   }
   return solveInRange(scan, valid, target.value, runs)
 }
+
+/** Of the solutions for several targets of one load, in target order: the first refusal, else the one with the smallest charge, the first on a tie; `limiting` is its index. */
+export function limitingCharge(solutions: readonly ChargeSolution[]): {
+  solution: ChargeSolution
+  limiting: number
+} {
+  const charges = solutions.map((s) => (s.reached ? s.charge : Number.NaN))
+  const refused = charges.findIndex(Number.isNaN)
+  const limiting = refused >= 0 ? refused : charges.indexOf(Math.min(...charges))
+  return { solution: nth(solutions, limiting), limiting }
+}

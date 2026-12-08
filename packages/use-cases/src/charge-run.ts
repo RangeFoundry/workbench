@@ -2,11 +2,13 @@
 
 import {
   type ChargeTarget,
+  limitingCharge,
   overlay,
   type PressureRange,
   pressureToleranceDefaults,
 } from '@rangefoundry/ballistics'
 import { type Powder, toSi } from '@rangefoundry/schema'
+import { nth } from '@rangefoundry/statistics'
 import { notice, resolvedRecord, unprocessable } from './answer.ts'
 import type { ChargeBody } from './charge-schema.ts'
 import { bulkDensityBound, m3Options } from './interior-schema.ts'
@@ -55,8 +57,9 @@ const targetLimit = (found: Limit, pressure: number) => ({
   pressure,
 })
 
-/** The request's, or for a percentage target a share of the compared limit, as the workbench's percent readout; a 422 body when there is no such limit or when the compared limits of the cartridge's variants differ. */
+/** The requested target, or for a percentage target a share of the compared limit, as the workbench's percent readout; a 422 body when there is no such limit or when the compared limits of the cartridge's variants differ. */
 function percentTarget(
+  requested: ChargeBody['target'],
   body: ChargeBody,
   cartridge: CartridgeWithSpecs | undefined,
 ):
@@ -67,8 +70,8 @@ function percentTarget(
       }
     }
   | { refusal: ReturnType<typeof unprocessableAnswer> } {
-  const target: ChargeTarget = { kind: body.target.kind, value: body.target.value }
-  if (body.target.unit !== 'percentOfLimit') return { target }
+  const target: ChargeTarget = { kind: requested.kind, value: requested.value }
+  if (requested.unit !== 'percentOfLimit') return { target }
   const compared = (
     limitCheck(emptyPressureRange, cartridge, undefined, body.pressureLimit).limits ?? []
   ).filter((l) => l.compared && l.pressure !== undefined)
@@ -91,7 +94,7 @@ function percentTarget(
     }
   const limit = targetLimit(found, found.pressure)
   return {
-    target: { kind: 'peakPressure', value: (body.target.value / 100) * limit.pressure },
+    target: { kind: 'peakPressure', value: (requested.value / 100) * limit.pressure },
     limit,
   }
 }
@@ -100,6 +103,7 @@ function percentTarget(
 function unreachedAnswer(
   solution: Extract<Results['chargeSolve'], { reached: false }>,
   target: object,
+  refused: object = {},
 ) {
   const { failure } = solution
   return unprocessableAnswer(
@@ -107,21 +111,21 @@ function unreachedAnswer(
     failure
       ? `no scanned charge gives a valid run: interior ${failure.reason}${failure.field ? ` (${failure.field})` : ''}`
       : `charge solver: ${solution.reason}`,
-    { target, reachable: solution.reachable, failure, units: responseUnits.m3 },
+    { target, ...refused, reachable: solution.reachable, failure, units: responseUnits.m3 },
   )
 }
 
 /** The 200 body: the solved charge, its run without curves, the range, the limits and the warnings. */
 function chargeAnswer({
   solution,
-  target,
+  targets,
   run,
   range,
   checked,
   powder,
 }: {
   solution: Extract<Results['chargeSolve'], { reached: true }>
-  target: object
+  targets: object
   run: Extract<Results['interiorM3']['result'], { valid: true }>
   range: PressureRange
   checked: ReturnType<typeof limitCheck>
@@ -132,7 +136,7 @@ function chargeAnswer({
     notice,
     model: 'm3',
     units: responseUnits.m3,
-    target,
+    ...targets,
     charge: solution.charge,
     achievedValue: solution.value,
     relativeTolerance: solution.tolerance,
@@ -179,27 +183,50 @@ export async function runChargeTarget(
 ): Promise<{ status: 200 | 422; payload: Record<string, unknown> }> {
   const cartridge =
     body.cartridge === undefined ? undefined : await context.findCartridge(body.cartridge)
-  const { bulkDensity: requested, ...propellant } = body.load.propellant
-  const { bulkDensity, powder } = await resolvePowder(context.findPowder, body.powder, requested)
-  if (body.target.kind === 'loadRatio' && bulkDensity === undefined)
+  const { bulkDensity: stated, ...propellant } = body.load.propellant
+  const { bulkDensity, powder } = await resolvePowder(context.findPowder, body.powder, stated)
+  const asked = Object.entries({ target: body.target, secondTarget: body.secondTarget }).flatMap(
+    ([name, requested]) => (requested ? [{ name, requested }] : []),
+  )
+  if (asked.some(({ requested }) => requested.kind === 'loadRatio') && bulkDensity === undefined)
     throw new InputError({
       code: 'powderWithoutBulkDensity',
       params: { powder: String(body.powder) },
     })
 
-  const chosen = percentTarget(body, cartridge)
-  if ('refusal' in chosen) return { status: 422, payload: chosen.refusal }
-  const { target, limit } = chosen
+  const chosen: { name: string; target: ChargeTarget; echo: object }[] = []
+  for (const { name, requested } of asked) {
+    const found = percentTarget(requested, body, cartridge)
+    if ('refusal' in found) return { status: 422, payload: found.refusal }
+    const { target, limit } = found
+    chosen.push({
+      name,
+      target,
+      echo: { ...target, ...(limit && { percentOfLimit: requested.value, limit }) },
+    })
+  }
 
   const options = m3Options(caps.chargeSteps, body.options)
-  const solution = await context.compute.run({
-    kind: 'chargeSolve',
-    load: { ...body.load, propellant },
-    target,
-    options: { bulkDensity, options },
-  })
-  const echoTarget = { ...target, ...(limit && { percentOfLimit: body.target.value, limit }) }
-  if (!solution.reached) return { status: 422, payload: unreachedAnswer(solution, echoTarget) }
+  const solutions = []
+  // one task per target, in turn: each keeps the deadline of one solve
+  for (const { target } of chosen)
+    solutions.push(
+      await context.compute.run({
+        kind: 'chargeSolve',
+        load: { ...body.load, propellant },
+        target,
+        options: { bulkDensity, options },
+      }),
+    )
+  const { solution, limiting } = limitingCharge(solutions)
+  const { name, echo } = nth(chosen, limiting)
+  const naming = (field: string) => (chosen.length > 1 ? { [field]: name } : {})
+  if (!solution.reached)
+    return { status: 422, payload: unreachedAnswer(solution, echo, naming('refusedTarget')) }
+  const targets = {
+    ...Object.fromEntries(chosen.map((c) => [c.name, c.echo])),
+    ...naming('limitingTarget'),
+  }
   // the pressure range, limits and warnings at the solved charge, as `POST /interior` gives them
   const load = { ...body.load, propellant, charge: solution.charge }
   const tolerances = overlay(pressureToleranceDefaults, body.tolerances)
@@ -213,6 +240,6 @@ export async function runChargeTarget(
   const checked = limitCheck(range, cartridge, { result, load }, body.pressureLimit)
   return {
     status: 200,
-    payload: chargeAnswer({ solution, target: echoTarget, run: result, range, checked, powder }),
+    payload: chargeAnswer({ solution, targets, run: result, range, checked, powder }),
   }
 }

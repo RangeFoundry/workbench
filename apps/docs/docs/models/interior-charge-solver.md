@@ -70,6 +70,18 @@ Code: `packages/ballistics/src/interior/charge-solver.ts`, `within`, `chargeSolv
 
 or after 60 iterations. An iteration runs `interior` twice where the false-position charge gives no valid run, so a call makes at most $32 + 2 \cdot 60$ runs (`chargeSolverMaxRuns`).
 
+### Two targets
+
+With two targets, for example a muzzle velocity and a share of the pressure limit, each target is solved on its own and the smaller charge is the answer:
+
+$$
+m = \min(m_1, m_2)
+$$
+
+Code: `packages/ballistics/src/interior/charge-solver.ts`, `limitingCharge`.
+
+The target with the smaller charge is the limiting target, the first on a tie, and the answer carries its value and reachable range. Where one target is refused, the answer is the first refusal. For a quantity that rises with the charge (peak pressure, muzzle velocity, load ratio), the run at the smaller charge stays at or below the other target value.
+
 ### Refusals
 
 - `noValidRun`: no scanned charge gives a valid run with the target defined. The refusal carries the reason and field of the first invalid run.
