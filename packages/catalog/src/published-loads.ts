@@ -372,26 +372,37 @@ const tableThreshold = 0.15
 /** One velocity row of a table: its load, charge kind, ln bullet mass, ln charge and velocity. */
 type TableRow = { load: string; kind: string; covariates: number[]; velocity: number }
 
-/** The velocity rows of a file grouped by powder and source; the file is one cartridge. */
+/** The velocity rows of a file grouped by powder, source, barrel length and velocity point; the file is one cartridge. */
 function tableGroups(file: PublishedLoads): TableRow[][] {
   const groups = new Map<string, TableRow[]>()
-  for (const l of file.loads) {
-    const key = JSON.stringify([l.powder.record ?? l.powder.printed, l.source ?? 0])
-    const rows = groups.get(key) ?? []
-    for (const c of l.charges)
-      if (c.velocity)
-        rows.push({
+  for (const l of file.loads)
+    for (const c of l.charges) {
+      if (!c.velocity) continue
+      const { point } = c.velocity
+      const key = JSON.stringify([
+        l.powder.record ?? l.powder.printed,
+        l.source ?? 0,
+        l.barrel?.length?.value,
+        point?.label,
+        point?.distance?.value,
+      ])
+      groups.set(key, [
+        ...(groups.get(key) ?? []),
+        {
           load: l.id,
           kind: c.kind,
           covariates: [Math.log(l.bullet.mass.value), Math.log(c.charge.value)],
           velocity: c.velocity.value,
-        })
-    groups.set(key, rows)
-  }
+        },
+      ])
+    }
   return [...groups.values()]
 }
 
-/** The velocities of ln v = a + b ln m + c ln q fitted with Huber loss; a covariate without spread is left out, and a fit that fails gives none. */
+/** Thrown by a fit whose masses and charges cannot be told apart. */
+class Unresolved extends Error {}
+
+/** The velocities of ln v = a + b ln m + c ln q fitted with Huber loss; a covariate without spread is left out, and a group the fit cannot resolve gives none. */
 function tableFit(rows: TableRow[]): readonly number[] | undefined {
   const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length
   const vRef = Math.exp(mean(rows.map((r) => Math.log(r.velocity))))
@@ -400,10 +411,11 @@ function tableFit(rows: TableRow[]): readonly number[] | undefined {
     .filter((c) => Math.max(...c) - Math.min(...c) > 1e-9)
     .map((c) => c.map((x) => x - mean(c)))
   const predict = (theta: number[]) =>
-    rows.map((_, i) =>
-      Math.exp(
-        (theta[0] ?? 0) + columns.reduce((s, c, k) => s + (theta[k + 1] ?? 0) * (c[i] ?? 0), 0),
-      ) * vRef,
+    rows.map(
+      (_, i) =>
+        Math.exp(
+          (theta[0] ?? 0) + columns.reduce((s, c, k) => s + (theta[k + 1] ?? 0) * (c[i] ?? 0), 0),
+        ) * vRef,
     )
   try {
     return logLeastSquares({
@@ -419,12 +431,13 @@ function tableFit(rows: TableRow[]): readonly number[] | undefined {
       maxIterations: 100,
       maxCondition: 1e8,
       fail: (reason) => {
-        throw new Error(reason)
+        if (reason === 'unresolved' || reason === 'ill-conditioned') throw new Unresolved(reason)
+        throw new Error(`table fit: ${reason}`)
       },
     }).predicted
-  } catch {
-    // a group whose masses and charges the fit cannot tell apart is not checked
-    return undefined
+  } catch (error) {
+    if (error instanceof Unresolved) return undefined
+    throw error
   }
 }
 
@@ -441,7 +454,7 @@ function tableFindings(file: PublishedLoads): PublishedLoadFinding[] {
         {
           load: r.load,
           finding: 'table-inconsistent',
-          message: `the ${r.kind} velocity is ${percent} off the fit of its ${rows.length} rows of the same powder and source`,
+          message: `the ${r.kind} velocity is ${percent} off the fit of its ${rows.length} rows of the same powder, source, barrel and velocity point`,
         },
       ]
     })
@@ -459,8 +472,9 @@ function tableFindings(file: PublishedLoads): PublishedLoadFinding[] {
  *   record's `pressureMethod` is above the record's largest `Pmax`. Other methods, and case-contact
  *   pressure always, are not compared: no value is converted between pressure bases;
  * - `coal-above-cartridge-max`: COAL above the record's largest `L6` (maximum cartridge length);
- * - `table-inconsistent`: in a group of at least 12 velocity rows with the same powder and source,
- *   a velocity more than 15 % off the Huber fit of ln velocity on ln bullet mass and ln charge.
+ * - `table-inconsistent`: in a group of at least 12 velocity rows with the same powder, source,
+ *   barrel length and velocity point, a velocity more than 15 % off the Huber fit of ln velocity on
+ *   ln bullet mass and ln charge.
  * Without a cartridge record only the order and table findings apply.
  */
 export function checkPublishedLoadPlausibility(
