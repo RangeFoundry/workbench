@@ -448,11 +448,11 @@ function DayConditions({
     const was = weatherOf(day)
     followers.current = new Set(
       ladderRecords
-        // a step whose shots were all removed keeps the date and conditions, so it still follows
+        // a step whose shots were all removed keeps its date and air values, so it still follows; a powder temperature alone does not
         .filter(
           (r) =>
             r.date === today &&
-            (!!r.strings?.length || !!r.conditions) &&
+            (!!r.strings?.length || weatherOf(r.conditions) !== weatherOf(undefined)) &&
             weatherOf(r.conditions) === was,
         )
         .map(stepId),
@@ -554,8 +554,8 @@ function DayConditions({
       <div id="range-own-conditions" hidden={!own}>
         {own && (
           <Conditions
-            // a step of its own starts its fields afresh
-            key={`${stepKey.kind} ${stepKey.value}`}
+            // a step of its own, or a step the day just changed, starts its fields afresh
+            key={`${stepId(stepKey)} ${weatherOf(day)}`}
             record={record}
             change={change}
             system={system}

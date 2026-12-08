@@ -781,6 +781,7 @@ function useChosen(): Record<InputPanel, boolean> {
     bullet,
     bulletDesign,
     powder,
+    powderDesign,
     firearm,
     linkedBullet,
     linkedPowder,
@@ -788,7 +789,7 @@ function useChosen(): Record<InputPanel, boolean> {
   return {
     cartridge: !!(cartridge || cartridgeDesign),
     bullet: !!(bullet || bulletDesign || linkedBullet?.name),
-    powder: !!(powder || linkedPowder?.name),
+    powder: !!(powder || powderDesign || linkedPowder?.name),
     firearm: !!firearm,
   }
 }
