@@ -53,7 +53,7 @@ The budgets, tested as the best of fifteen runs after a warm-up (other test file
 
 - 221 with an interior model.
 - 22 without one.
-- 3 shotshell-only (`scope` shotgun only), 2 of them with an interior model; the workbench's pickers and the Powders tab leave them out.
+- 3 shotshell-only (`scope` shotgun only), 2 of them with an interior model. The workbench's pickers list them as unavailable, and the Powders tab marks them "Not a metallic-cartridge powder".
 
 The ChamberSim Reloaded set adds 279 powders:
 
