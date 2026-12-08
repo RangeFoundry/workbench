@@ -129,7 +129,7 @@ const powderSourceModel = z.object({
 export const powderScopes: z.ZodEnum<{ rifle: 'rifle'; handgun: 'handgun'; shotgun: 'shotgun' }> =
   z.enum(['rifle', 'handgun', 'shotgun'])
 
-/** A powder whose maker states shotgun use only: the metallic cartridges the models compute leave it out. */
+/** A powder whose maker states shotgun use only: the web app's metallic-cartridge runs leave it out. */
 export const shotgunOnly = (p: { scope?: readonly string[] | undefined }): boolean =>
   p.scope !== undefined && p.scope.length > 0 && p.scope.every((s) => s === 'shotgun')
 

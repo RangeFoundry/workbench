@@ -110,7 +110,8 @@ A local run of `verify --rows <rows> --records <records> --params fit-on-trainin
 | Bore diameter top, `maker-tested`      | 1,666/2,259  | 5.73 %          | 13.17 %      | 88.2 %   | 16.6 14.5 14.8 10.7 8.8 7.3 8.9 6.9 5.7 5.7   |
 | Bore diameter top, `other`             | 15/34        | 6.90 %          | 22.85 %      | 86.7 %   | 13.3 13.3 40.0 6.7 0.0 0.0 0.0 0.0 13.3 13.3  |
 
-- Rows not used on the validation split (`All`, 10,948 in split, 5,750 used): 3,535 without a case capacity, 1,330 refused by the model, 232 unknown cartridge, 101 without a fitted powder model. Shotshell-only powders are not counted apart, as in the run above.
+- Rows not used on the validation split (`All`, 10,948 in split, 5,750 used): 3,535 without a case capacity, 1,330 refused by the model, 232 unknown cartridge, 101 without a fitted powder model.
+- Shotshell-only powders: not counted apart, as in the run above.
 - Pressure on the validation split (2,302 rows with a printed peak pressure in bar; CUP rows carry no pressure): median 23.1 %, P90 83.9 %; no class line is published, since `independent` and `other` have fewer than 5 pressure rows each. Charge elasticity (`All`): velocity ratio 1.021 (360 groups), pressure ratio 2.230 (171 groups).
 - Leave-one-source-out pools 12 stated sources (0 omitted); powders that appear in only one source have no training rows from another source and count as `noPowderModel`, leaving 1,915 cross-source rows (all `maker-tested`).
 - Inputs the rows do not carry follow the same stand-in bullet and barrel rules as above. The `independent` class (13 used rows, 7 cartridges) and `other` class (80 used rows, 24 cartridges) hold few rows in this collection; per-tail class rows are omitted where they hold fewer than 5 used rows or would let one be derived. The run took 44 min on one core.

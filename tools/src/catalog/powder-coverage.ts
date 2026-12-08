@@ -1,6 +1,6 @@
 import { shotgunOnly } from '@rangefoundry/schema'
 
-/** Powders by coverage: with an interior model, without one, and shotshell-only, whose parameters the models leave out either way. */
+/** Powders by coverage: with an interior model, without one, and shotshell-only, counted apart with or without one. */
 export function powderCoverage(
   powders: readonly { interior?: unknown; scope?: readonly string[] | undefined }[],
 ) {

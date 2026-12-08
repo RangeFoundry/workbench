@@ -19,7 +19,7 @@ for (const warning of warnings) console.warn(`warning: ${warning}`)
 for (const [id, set] of sets.sets) {
   const own = Object.entries(set.records).map(([kind, records]) => `${records.length} ${kind}`)
   console.log(`set ${id}: ${own.join(', ')}`)
-  if (set.records.powders) console.log(`set ${id} ${coverageLine(set.records.powders)}`)
+  if (set.records.powders.length > 0) console.log(`set ${id} ${coverageLine(set.records.powders)}`)
 }
 const counts = Object.entries(bundle).flatMap(([kind, records]) =>
   Array.isArray(records) ? [`${records.length} ${kind}`] : [],
