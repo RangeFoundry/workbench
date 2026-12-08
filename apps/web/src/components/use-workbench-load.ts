@@ -2074,8 +2074,8 @@ export function useWorkbenchState() {
   const [snapshots, setSnapshots] = useState<SessionSnapshot[]>([])
   /** What was measured at the range per ladder step (`Load.ladderRecords`), kept as opened. */
   const [ladderRecords, setLadderRecords] = useState<LadderRecord[]>([])
-  /** The step records the load was opened or last saved with: what another tab's change is told from. */
-  const openedLadder = useRef<readonly LadderRecord[]>([])
+  /** The step records the store held when the load was opened or last saved: what another tab's change is told from; undefined when unknown, as for a restored draft. */
+  const openedLadder = useRef<readonly LadderRecord[] | undefined>([])
   /** The snapshots of the last committed render, the stored ones or the load as it is: what Save writes. */
   const snapshotsNow = useRef<SessionSnapshot[]>([])
   const sessionsNow = useRef<SessionRecord[]>([])
@@ -3884,7 +3884,13 @@ export function useWorkbenchState() {
       ])
       // a session another tab added stays unknown here, so every Save keeps it until the load is opened again
       openedRefs.current = record.kind === 'load' ? (record.data.sessions ?? []) : []
-      openedLadder.current = record.kind === 'load' ? (record.data.ladderRecords ?? []) : []
+      const savedLadder = merged.kind === 'load' ? (merged.data.ladderRecords ?? []) : []
+      openedLadder.current = savedLadder
+      // a step another tab linked shows here too, so an edit of that step keeps it
+      if (merged !== record && record.kind === 'load') {
+        const sent = JSON.stringify(record.data.ladderRecords ?? [])
+        setLadderRecords((rs) => (JSON.stringify(rs) === sent ? savedLadder : rs))
+      }
       // edits made while the store wrote are kept; the strings they mapped name the load too
       const latest = sessionsNow.current.map((s) => attachLoad(s, ref))
       const late = latest.filter((s, i) => s !== sessionsNow.current[i])
@@ -4284,6 +4290,7 @@ export function useWorkbenchState() {
     setNotes,
     ladderRecords,
     setLadderRecords,
+    ladderOpened: openedLadder,
     setChronoSessions,
     manufacturerRef,
     manufacturerName: manufacturers.nameOf,

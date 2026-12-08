@@ -29,6 +29,20 @@ describe('withStoredRecords', () => {
     ])
   })
 
+  it('drops a step another tab cleared and this tab left as opened', () => {
+    const opened = [step(2.4, 'opened'), step(2.5, 'opened')]
+    const own = loadRecord([step(2.4, 'opened'), step(2.5, 'edited here')])
+    const stored = loadRecord([step(2.5, 'opened')])
+    expect(recordsOf(withStoredRecords(own, stored, opened))).toEqual([step(2.5, 'edited here')])
+  })
+
+  it('keeps an edit undone in another key order as unchanged', () => {
+    const opened = [{ kind: 'charge' as const, value: 2.4, date: '2026-12-01', note: 'opened' }]
+    const own = loadRecord([{ kind: 'charge', value: 2.4, note: 'opened', date: '2026-12-01' }])
+    const stored = loadRecord([step(2.4, 'linked there')])
+    expect(recordsOf(withStoredRecords(own, stored, opened))).toEqual([step(2.4, 'linked there')])
+  })
+
   it('leaves a load without step records without them', () => {
     const own = loadRecord()
     expect(withStoredRecords(own, { ...own }, [])).toBe(own)

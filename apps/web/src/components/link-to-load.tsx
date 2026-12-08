@@ -66,7 +66,11 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
         )
         const all = host ? [{ id: openId, name: host.name, steps: host.steps }, ...saved] : saved
         setTargets(all)
-        setLoadId((id) => id ?? all[0]?.id)
+        // a load or a step gone since the last link starts over at the first
+        const id = all.some((x) => x.id === loadId) ? loadId : all[0]?.id
+        setLoadId(id)
+        if (id !== loadId || Number(step) >= (all.find((x) => x.id === id)?.steps.length ?? 0))
+          setStep('0')
       },
       (e: unknown) => {
         setTargets([])
@@ -145,6 +149,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
                 onChange={(e) => {
                   setLoadId(e.currentTarget.value)
                   setStep('0')
+                  setOutcome(undefined)
                 }}
               />
               {target && target.steps.length === 0 ? (
@@ -159,10 +164,17 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
                   size={controlSize.bar.input}
                   data={(target?.steps ?? []).map((s, i) => ({ value: String(i), label: s.label }))}
                   value={step}
-                  onChange={(e) => setStep(e.currentTarget.value)}
+                  onChange={(e) => {
+                    setStep(e.currentTarget.value)
+                    setOutcome(undefined)
+                  }}
                 />
               )}
-              <Button onClick={() => void link()} loading={busy} disabled={!at}>
+              <Button
+                onClick={() => void link()}
+                loading={busy}
+                disabled={!at || outcome?.ok === true}
+              >
                 {t('Link')}
               </Button>
             </>

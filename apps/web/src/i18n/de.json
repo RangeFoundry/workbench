@@ -2318,7 +2318,6 @@
   "Peak ({unit})": "Spitze ({unit})",
   "% of Pmax": "% von Pmax",
   "Pressure range ({unit})": "Druckbereich ({unit})",
-  "{count} shots on the target, from Shot groups": "{count} Schüsse auf der Zielscheibe, aus Schussbilder",
   "{count} signs": "{count} Anzeichen",
   "{delta} at the top": "{delta} am oberen Ende",
   "{sign}{count} point|{sign}{count} points": {
@@ -2358,7 +2357,6 @@
   "Link {what} to a load": "{what} mit einer Laborierung verknüpfen",
   "Link to load": "Mit Laborierung verknüpfen",
   "Mean ({unit})": "Mittelwert ({unit})",
-  "Mean {mean}, SD {sd}, ES {es} over {count} shots": "Mittelwert {mean}, SD {sd}, ES {es} aus {count} Schüssen",
   "Mean velocity": "Mittlere Geschwindigkeit",
   "Range records: measured and seen": "Schießstand-Einträge: gemessen und gesehen",
   "No load is saved in this browser yet. Save one on the workbench first.": "In diesem Browser ist noch keine Laborierung gespeichert. Speichern Sie zuerst eine in der Werkbank.",
@@ -2378,5 +2376,18 @@
   "The shots go into the range record of the ladder step you pick. They are measured values; the load keeps them apart from the simulation.": "Die Schüsse kommen in den Schießstand-Eintrag der gewählten Stufe der Ladeleiter. Es sind Messwerte; die Laborierung hält sie von der Simulation getrennt.",
   "This load": "Diese Laborierung",
   "This load has no step to link to. Open it on the workbench and enter its charge first.": "Diese Laborierung hat keine Stufe zum Verknüpfen. Öffnen Sie sie in der Werkbank und geben Sie zuerst ihre Treibladung ein.",
-  "What you measured and saw at the range for this step, saved with the load. The simulated values stay apart: simulation, not load data.": "Was Sie auf dem Schießstand für diese Stufe gemessen und gesehen haben, gespeichert mit der Laborierung. Die simulierten Werte bleiben getrennt: Simulation, keine Ladedaten."
+  "What you measured and saw at the range for this step, saved with the load. The simulated values stay apart: simulation, not load data.": "Was Sie auf dem Schießstand für diese Stufe gemessen und gesehen haben, gespeichert mit der Laborierung. Die simulierten Werte bleiben getrennt: Simulation, keine Ladedaten.",
+  "A step takes at most {count} shots on the target.": "Eine Stufe nimmt höchstens {count} Schüsse auf der Zielscheibe auf.",
+  "A string takes at most {count} shots.": "Eine Schussreihe nimmt höchstens {count} Schüsse auf.",
+  "A step takes at most {count} strings.": "Eine Stufe nimmt höchstens {count} Schussreihen auf.",
+  "Mean {mean}, SD {sd}, ES {es} over {count} shot|Mean {mean}, SD {sd}, ES {es} over {count} shots": {
+    "one": "Mittelwert {mean}, SD {sd}, ES {es} aus {count} Schuss",
+    "other": "Mittelwert {mean}, SD {sd}, ES {es} aus {count} Schüssen"
+  },
+  "{count} shot on the target, from Shot groups|{count} shots on the target, from Shot groups": {
+    "one": "{count} Schuss auf der Zielscheibe, aus Schussbilder",
+    "other": "{count} Schüsse auf der Zielscheibe, aus Schussbilder"
+  },
+  "A compare needs two steps with a result: a ladder, or a second load open in a tab.": "Ein Vergleich braucht zwei Stufen mit Ergebnis: eine Ladeleiter oder eine zweite Laborierung, die in einem Tab offen ist.",
+  "{size} at {distance}": "{size} auf {distance}"
 }

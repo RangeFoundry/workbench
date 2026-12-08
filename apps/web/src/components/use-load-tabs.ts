@@ -1,4 +1,4 @@
-import type { Load, UserRecord } from '@rangefoundry/schema'
+import type { LadderRecord, Load, UserRecord } from '@rangefoundry/schema'
 import { useEffect, useRef, useState } from 'react'
 import { storedRecords } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
@@ -41,6 +41,8 @@ type Tab = {
   data?: Load | undefined
   outcome?: UseWorkbenchStateResult['outcome']
   baseline?: UseWorkbenchStateResult['baseline']
+  /** The step records the store held when the tab's load was opened or saved; undefined when unknown. */
+  ladderOpened?: readonly LadderRecord[] | undefined
   changed: boolean
   file?: FileState | undefined
   unsaved: boolean
@@ -126,6 +128,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       data: load.fresh ? undefined : load.fileData,
       outcome: load.outcome,
       baseline: load.baseline,
+      ladderOpened: load.ladderOpened.current,
       changed: load.changed,
       file: menu?.snapshot(),
       unsaved,
@@ -138,6 +141,10 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     withdrawUndo(loadUndo)
     if (tab.data) load.onOpenFile(tab.data, tab.custom)
     else load.reset()
+    // the tab's data holds its edits, not what the store held; a tab without edits holds what it held
+    if (tab.data)
+      load.ladderOpened.current =
+        tab.ladderOpened ?? (tab.unsaved ? undefined : (tab.data.ladderRecords ?? []))
     load.fileMenu.current?.restore(tab.file ?? { unsaved: false })
     load.restoreResult(tab.outcome, tab.changed, tab.baseline)
     setActive(tab.key)

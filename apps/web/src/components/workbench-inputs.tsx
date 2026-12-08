@@ -2156,12 +2156,14 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
       outcome: load.outcome,
       baseline: load.baseline,
       changed: load.changed,
+      ladderOpened: load.ladderOpened.current,
     }
     resetKeys(keys)
     offerUndo(
       () => tn(count, 'Reset {count} change.', 'Reset {count} changes.'),
       () => {
         load.onOpenFile(before.data, before.custom)
+        load.ladderOpened.current = before.ladderOpened
         load.restoreResult(before.outcome, before.changed, before.baseline)
       },
       loadUndo,

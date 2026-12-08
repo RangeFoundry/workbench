@@ -21,9 +21,11 @@ import { parseNumber, plainNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { ambiguousMessage } from '../lib/ambiguous-number.ts'
 import {
+  limitSay,
   type Measured,
   measuredOf,
   recordAt,
+  roomFor,
   type StepKey,
   stepKey,
   withRecord,
@@ -281,7 +283,7 @@ function Strings({
   change: Change
   system: UnitSystem
 }) {
-  const { t } = useTranslation()
+  const { t, tn } = useTranslation()
   const { i18n } = useLingui()
   const strings = record?.strings ?? []
   const [to, setTo] = useState(String(Math.max(strings.length - 1, 0)))
@@ -294,6 +296,8 @@ function Strings({
   const add = () => {
     const v = parseVelocity(typed, unit.toSi, t, i18n)
     if ('error' in v) return setError(v.error)
+    if (into >= strings.length && !roomFor.string(record)) return setError(limitSay.strings(t))
+    if (!roomFor.shot(strings[into]?.shots.length ?? 0)) return setError(limitSay.stringShots(t))
     setError(undefined)
     setTyped('')
     const shot = { velocity: { value: fromSi('velocity', v.velocity) } }
@@ -403,15 +407,20 @@ function Strings({
             </div>
             {st && (
               <Text size="sm">
-                {t('Mean {mean}, SD {sd}, ES {es} over {count} shots', {
-                  mean: withUnit('velocity', system, st.mean),
-                  sd:
-                    st.standardDeviation === undefined
-                      ? t('n/a')
-                      : withUnit('velocity', system, st.standardDeviation),
-                  es: withUnit('velocity', system, st.extremeSpread),
-                  count: st.count,
-                })}
+                {tn(
+                  st.count,
+                  'Mean {mean}, SD {sd}, ES {es} over {count} shot',
+                  'Mean {mean}, SD {sd}, ES {es} over {count} shots',
+                  {
+                    mean: withUnit('velocity', system, st.mean),
+                    sd:
+                      st.standardDeviation === undefined
+                        ? t('n/a')
+                        : withUnit('velocity', system, st.standardDeviation),
+                    es: withUnit('velocity', system, st.extremeSpread),
+                    count: st.count,
+                  },
+                )}
               </Text>
             )}
           </div>
@@ -467,7 +476,7 @@ function GroupFields({
   change: Change
   system: UnitSystem
 }) {
-  const { t } = useTranslation()
+  const { t, tn } = useTranslation()
   const { i18n } = useLingui()
   const g = record?.group
   const text = (q: 'range' | 'length', mm: number | undefined) =>
@@ -535,12 +544,19 @@ function GroupFields({
       {shots > 0 && (
         <Group justify="space-between" mt="xs">
           <Text size="sm">
-            {t('{count} shots on the target, from Shot groups', { count: shots })}
+            {tn(
+              shots,
+              '{count} shot on the target, from Shot groups',
+              '{count} shots on the target, from Shot groups',
+            )}
           </Text>
           <Button
             variant="default"
             size={controlSize.row.button}
-            onClick={() => change((r) => (r.group ? { ...r, group: setShotsOff(r.group) } : r))}
+            onClick={() => {
+              setError({})
+              change((r) => (r.group ? { ...r, group: setShotsOff(r.group) } : r))
+            }}
           >
             {t('Remove the shots')}
           </Button>
@@ -643,8 +659,10 @@ function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClose: () =
     }
   }
   const next = steps.find((s) => s.body && s.n - 1 !== ok.selected)
-  const a = sideOf(picked.a, sideId('this', ok.selected))
-  const b = sideOf(picked.b, next ? sideId('this', next.n - 1) : (choices[1]?.id ?? ''))
+  const a = sideOf(picked.a, sideId('this', ok.selected)) ?? sideOf(choices[0]?.id, '')
+  const b =
+    sideOf(picked.b, next ? sideId('this', next.n - 1) : '') ??
+    sideOf(choices.find((c) => c.id !== a?.id)?.id, '')
   return (
     <Drawer.Root opened={opened} onClose={onClose} position="right" size="lg">
       <Drawer.Overlay />
@@ -666,7 +684,15 @@ function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClose: () =
                 />
               ))}
             </SimpleGrid>
-            {a && b && <CompareTable a={a} b={b} />}
+            {choices.length < 2 ? (
+              <Text size="sm">
+                {t(
+                  'A compare needs two steps with a result: a ladder, or a second load open in a tab.',
+                )}
+              </Text>
+            ) : (
+              a && b && <CompareTable a={a} b={b} />
+            )}
           </Stack>
         </Drawer.Body>
       </Drawer.Content>
@@ -727,11 +753,34 @@ function quantityRow(
   }
 }
 
+/** Each side's group at its distance; the change only between groups shot at the same distance. */
+function groupRow(
+  ma: Measured | undefined,
+  mb: Measured | undefined,
+  system: UnitSystem,
+  t: Translator['t'],
+): Row {
+  const text = (m: Measured | undefined) =>
+    m?.group === undefined || m.groupDistance === undefined
+      ? ''
+      : t('{size} at {distance}', {
+          size: withUnit('length', system, m.group),
+          distance: withUnit('range', system, m.groupDistance),
+        })
+  const row = quantityRow(t('Group'), 'length', ma?.group, mb?.group, system)
+  const same =
+    ma?.groupDistance !== undefined &&
+    mb?.groupDistance !== undefined &&
+    Math.abs(ma.groupDistance - mb.groupDistance) < 1e-6
+  return { ...row, a: text(ma), b: text(mb), delta: same ? row.delta : undefined }
+}
+
 /** The change between two percentages in whole points; undefined when either is missing or they round alike. */
 function points(x: number | undefined, y: number | undefined, tn: Translator['tn']) {
-  if (x === undefined || y === undefined || Math.round(x) === Math.round(y)) return
-  const n = Math.abs(Math.round(y - x))
-  return tn(n, '{sign}{count} point', '{sign}{count} points', { sign: y > x ? '+' : '−' })
+  if (x === undefined || y === undefined) return
+  const d = Math.round(y) - Math.round(x)
+  if (d === 0) return
+  return tn(Math.abs(d), '{sign}{count} point', '{sign}{count} points', { sign: d > 0 ? '+' : '−' })
 }
 
 const percent = (x: number | undefined, t: Translator['t']) =>
@@ -809,7 +858,7 @@ function measuredRows(a: Side, b: Side, system: UnitSystem, t: Translator['t']):
     quantityRow(t('Mean velocity'), 'velocity', ...v('mean'), system),
     quantityRow(t('SD'), 'velocity', ...v('standardDeviation'), system),
     quantityRow(t('ES'), 'velocity', ...v('extremeSpread'), system),
-    quantityRow(t('Group'), 'length', ma?.group, mb?.group, system),
+    groupRow(ma, mb, system, t),
     { label: t('Pressure signs'), a: signsText(ma), b: signsText(mb), delta: undefined },
   ]
 }

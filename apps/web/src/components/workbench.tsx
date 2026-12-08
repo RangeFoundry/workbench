@@ -1489,10 +1489,11 @@ export function Workbench() {
             ? [{ key, label: t('Step {label}, {value}', { label: s.label, value: stepValue(s) }) }]
             : []
         }),
+        // throws here, not in a state update, so Link to load reports a limit
         attach: (key: StepKey, a: Attach) =>
-          setLadderRecords((rs) => withRecord(rs, key, (r) => attached(r, a))),
+          setLadderRecords(withRecord(ladderRecords, key, (r) => attached(r, a))),
       },
-    [ok, steps, stepValue, setLadderRecords, loadTitle, t],
+    [ok, steps, stepValue, ladderRecords, setLadderRecords, loadTitle, t],
   )
   // on a phone a link opens its page, so Back returns
   const side = useSidePane(putRecord, phone === false, rangeTarget)

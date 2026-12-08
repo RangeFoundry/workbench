@@ -8,6 +8,7 @@ import {
   type UserRecord,
 } from '@rangefoundry/schema'
 import { groupStatistics } from '@rangefoundry/shot-groups'
+import type { Say } from '../i18n/translate.ts'
 import { storedOf } from './firearm.ts'
 import { ladderValues, type RunnableLadderKind } from './seating-ladder.ts'
 import { type StringStats, stringStats } from './string-stats.ts'
@@ -57,9 +58,9 @@ export interface Measured {
   signs: NonNullable<LadderRecord['pressureSigns']>
 }
 
-/** Undefined for a step without a record. */
+/** Undefined for a step without shots, a group or pressure signs. */
 export function measuredOf(r: LadderRecord | undefined): Measured | undefined {
-  if (!r) return
+  if (!r || (!r.strings?.length && !r.group && !r.pressureSigns?.length)) return
   const all = (r.strings ?? []).flatMap((s) => s.shots)
   const g = r.group
   const spread =
@@ -82,6 +83,12 @@ export function measuredOf(r: LadderRecord | undefined): Measured | undefined {
   }
 }
 
+/** Whether a string or a step has room for one more shot or string. */
+export const roomFor = {
+  string: (r: LadderRecord | undefined) => (r?.strings?.length ?? 0) < recordLimits.strings,
+  shot: (shots: number) => shots < recordLimits.stringShots,
+}
+
 /** A step has shots: chronograph shots or shots on the target. */
 export const hasShots = (r: LadderRecord | undefined) =>
   (r?.strings?.some((s) => s.shots.length > 0) ?? false) || (r?.group?.shots?.length ?? 0) > 0
@@ -91,11 +98,27 @@ export type Attach =
   | { kind: 'string'; shots: NonNullable<LadderRecord['strings']>[number]['shots'] }
   | { kind: 'group'; group: NonNullable<LadderRecord['group']> }
 
-/** A string joins the step's strings; a group replaces the step's group. */
-export const attached = (r: LadderRecord, a: Attach): LadderRecord =>
-  a.kind === 'string'
-    ? { ...r, strings: [...(r.strings ?? []), { shots: a.shots }] }
-    : { ...r, group: a.group }
+/** The schema's limits of a step record (`packages/schema/src/load.ts`), and how each is worded. */
+const recordLimits = { strings: 20, stringShots: 200, groupShots: 100 }
+export const limitSay = {
+  strings: (t) => t('A step takes at most {count} strings.', { count: recordLimits.strings }),
+  stringShots: (t) =>
+    t('A string takes at most {count} shots.', { count: recordLimits.stringShots }),
+  groupShots: (t) =>
+    t('A step takes at most {count} shots on the target.', { count: recordLimits.groupShots }),
+} satisfies Record<keyof typeof recordLimits, Say>
+
+/** A string joins the step's strings; a group replaces the step's group. Throws past the schema's limits, which the load could then not be saved with. */
+export function attached(r: LadderRecord, a: Attach): LadderRecord {
+  if (a.kind === 'group') {
+    if ((a.group.shots?.length ?? 0) > recordLimits.groupShots)
+      throw new WordedError(limitSay.groupShots)
+    return { ...r, group: a.group }
+  }
+  if (a.shots.length > recordLimits.stringShots) throw new WordedError(limitSay.stringShots)
+  if ((r.strings?.length ?? 0) >= recordLimits.strings) throw new WordedError(limitSay.strings)
+  return { ...r, strings: [...(r.strings ?? []), { shots: a.shots }] }
+}
 
 /** A group of Shot groups (target m) as a step's group: shots from the point of aim, mm. */
 export function groupAttach(g: ShotGroup): Attach {
@@ -142,21 +165,30 @@ export function attachToStored(raw: UserRecord, key: StepKey, a: Attach, now: Da
   return { ...raw, saved: now.toISOString(), data: { ...raw.data, ladderRecords } }
 }
 
-/** A step record another tab changed in the store since `opened`, and this tab did not, stays; this tab's own change wins. */
+/** A record as text whatever the order of its keys, so an edit undone compares equal. */
+const json = (r: LadderRecord | undefined) =>
+  JSON.stringify(r ?? null, (_, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  )
+
+/** A step record another tab changed or removed in the store since `opened`, and this tab did not, follows the store; this tab's own change wins. With `opened` unknown, this tab's records win. */
 export function withStoredRecords(
   record: UserRecord,
   stored: UserRecord | undefined,
-  opened: readonly LadderRecord[],
+  opened: readonly LadderRecord[] | undefined,
 ): UserRecord {
-  if (record.kind !== 'load' || stored?.kind !== 'load') return record
-  const json = (r: LadderRecord | undefined) => JSON.stringify(r ?? null)
+  if (record.kind !== 'load' || stored?.kind !== 'load' || !opened) return record
   const mine = record.data.ladderRecords ?? []
+  const theirs = stored.data.ladderRecords ?? []
   let own = mine
-  for (const s of stored.data.ladderRecords ?? []) {
-    const was = recordAt(opened, s)
-    if (json(s) === json(was) || json(recordAt(own, s)) !== json(was)) continue
-    own = withRecord(own, s, () => s)
+  for (const key of [...theirs, ...opened]) {
+    const [now, was] = [recordAt(theirs, key), recordAt(opened, key)]
+    if (json(now) === json(was) || json(recordAt(own, key)) !== json(was)) continue
+    own = withRecord(own, key, () => now ?? { kind: key.kind, value: key.value })
   }
   if (own === mine) return record
-  return { ...record, data: { ...record.data, ladderRecords: own } }
+  const { ladderRecords: _, ...data } = record.data
+  return { ...record, data: own.length ? { ...data, ladderRecords: own } : data }
 }
