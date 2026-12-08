@@ -1707,6 +1707,8 @@ td.nowrap {
     display: block;
     height: auto;
     min-height: 2lh;
+    -webkit-line-clamp: none;
+    line-clamp: none;
   }
 }
 
@@ -2003,6 +2005,8 @@ td.nowrap {
   .designer .derived-line {
     display: block;
     height: auto;
+    -webkit-line-clamp: none;
+    line-clamp: none;
   }
 }
 
