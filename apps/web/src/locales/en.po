@@ -538,6 +538,9 @@ msgstr "← {list}"
 msgid "userData.at"
 msgstr "→ at {path}"
 
+msgid "powders.windowValue"
+msgstr "±{w} %"
+
 msgid "cartridgeDesigner.wallAssumed"
 msgstr "0.3 mm (assumed, no G1)"
 
@@ -4139,6 +4142,9 @@ msgstr "Mean vivacity"
 msgid "powders.column.rate"
 msgstr "Mean vivacity"
 
+msgid "powders.likeNamed"
+msgstr "mean vivacity ±{percent} % of {name}"
+
 msgid "sessionSummary.meanN"
 msgstr "Mean, n = {n}"
 
@@ -4234,6 +4240,9 @@ msgstr "Model fit table"
 
 msgid "burnRate.modelCaption"
 msgstr "Model output from fitted M3 parameters, not manufacturer data."
+
+msgid "powders.like"
+msgstr "Model output: mean vivacity ±{percent} % of {name}"
 
 msgid "powderRecord.modelParameters"
 msgstr "Model parameters"
@@ -5383,6 +5392,9 @@ msgstr "Powders for this load (simulation)"
 
 msgid "burnRateCompare.powders"
 msgstr "Powders in the overlay"
+
+msgid "powderRecord.like"
+msgstr "Powders within ±{percent} % of this mean vivacity"
 
 msgid "powders.filtered"
 msgstr "Powders, {filters}"
@@ -7779,6 +7791,9 @@ msgstr "vivacity {value, decimal} 1/s, plus and minus {factor} times {sigma, dec
 
 msgid "powderTune.vivacityFarSimilarPowders"
 msgstr "Vivacity far from the similar powders"
+
+msgid "powders.window"
+msgstr "Vivacity window"
 
 msgid "interiorInput.covolumeHelp"
 msgstr "Volume per mass of the powder gas that its molecules take up (Noble-Abel gas), in cm³/g."

@@ -385,6 +385,33 @@ export function neighbours(rows: readonly PowderRow[], id: string, n = 5) {
   }
 }
 
+/** The plus-minus windows of "powders like this one", percent of the chosen powder's mean vivacity. */
+export const vivacityWindows = [5, 10, 20] as const
+
+/** The window without a `within` in the URL. */
+export const defaultWindow = 10
+
+/** The window of the URL's `within`; any other text is the default. */
+export const windowPercent = (within: string | undefined) =>
+  vivacityWindows.find((w) => String(w) === within) ?? defaultWindow
+
+/** The row `id` and a test for the rows whose mean vivacity lies within plus or minus `percent` of its, bounds included; undefined for a row without a mean. */
+export function vivacityWindow<T extends PowderRow>(
+  rows: readonly T[],
+  id: string,
+  percent: number,
+) {
+  const like = rows.find((r) => r.id === id && r.meanVivacity !== undefined)
+  if (like?.meanVivacity === undefined) return
+  const low = like.meanVivacity * (1 - percent / 100)
+  const high = like.meanVivacity * (1 + percent / 100)
+  return {
+    like,
+    has: (r: PowderRow) =>
+      r.meanVivacity !== undefined && r.meanVivacity * near >= low && r.meanVivacity <= high * near,
+  }
+}
+
 /** Powders in the overlay at once. */
 export const maxOverlay = 6
 

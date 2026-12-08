@@ -715,6 +715,10 @@ msgstr "← {list}"
 msgid "userData.at"
 msgstr "→ bei {path}"
 
+# en: "±{w} %"
+msgid "powders.windowValue"
+msgstr "±{w} %"
+
 # en: "0.3 mm (assumed, no G1)"
 msgid "cartridgeDesigner.wallAssumed"
 msgstr "0,3 mm (angenommen, kein G1)"
@@ -5516,6 +5520,10 @@ msgstr "Mittlere Vivacity"
 msgid "powders.column.rate"
 msgstr "Mittlere Vivacity"
 
+# en: "mean vivacity ±{percent} % of {name}"
+msgid "powders.likeNamed"
+msgstr "mittlere Vivacity ±{percent} % von {name}"
+
 # en: "Mean, n = {n}"
 msgid "sessionSummary.meanN"
 msgstr "Mittelwert, n = {n}"
@@ -5643,6 +5651,10 @@ msgstr "Tabelle der Modellanpassung"
 # en: "Model output from fitted M3 parameters, not manufacturer data."
 msgid "burnRate.modelCaption"
 msgstr "Modellergebnis aus angepassten M3-Parametern, keine Herstellerdaten."
+
+# en: "Model output: mean vivacity ±{percent} % of {name}"
+msgid "powders.like"
+msgstr "Modellergebnis: mittlere Vivacity ±{percent} % von {name}"
 
 # en: "Model parameters"
 msgid "powderRecord.modelParameters"
@@ -7175,6 +7187,10 @@ msgstr "Treibladungspulver für diese Laborierung (Simulation)"
 # en: "Powders in the overlay"
 msgid "burnRateCompare.powders"
 msgstr "Treibladungspulver in der Überlagerung"
+
+# en: "Powders within ±{percent} % of this mean vivacity"
+msgid "powderRecord.like"
+msgstr "Treibladungspulver innerhalb von ±{percent} % dieser mittleren Vivacity"
 
 # en: "Powders, {filters}"
 msgid "powders.filtered"
@@ -10369,6 +10385,10 @@ msgstr "Vivacity {value, decimal} 1/s, plus und minus {factor} mal {sigma, decim
 # en: "Vivacity far from the similar powders"
 msgid "powderTune.vivacityFarSimilarPowders"
 msgstr "Vivacity weit von den ähnlichen Treibladungspulvern entfernt"
+
+# en: "Vivacity window"
+msgid "powders.window"
+msgstr "Vivacity-Fenster"
 
 # en: "Volume per mass of the powder gas that its molecules take up (Noble-Abel gas), in cm³/g."
 msgid "interiorInput.covolumeHelp"
