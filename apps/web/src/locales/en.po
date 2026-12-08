@@ -1718,7 +1718,7 @@ msgid "caseEditor.cartridgeFirst"
 msgstr "Choose a cartridge first"
 
 msgid "powderTune.chooseLoad"
-msgstr "Choose a load; it opens in the workbench, where its Measurements link fits the powder."
+msgstr "Choose a load; it opens in the workbench, where the link in its Chrono tab fits the powder."
 
 msgid "bulletPhoto.chooseHelp"
 msgstr "Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded."
@@ -5022,7 +5022,7 @@ msgid "powderTune.openMeasurements"
 msgstr "Open the Chrono tab"
 
 msgid "powderTune.openLoadInWorkbench"
-msgstr "Open this load in the workbench and follow its Measurements link to fit a powder."
+msgstr "Open this load in the workbench and follow the link in its Chrono tab to fit a powder."
 
 msgid "values.openMeplat"
 msgstr "open-meplat"

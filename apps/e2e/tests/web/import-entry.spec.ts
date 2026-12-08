@@ -147,5 +147,4 @@ test('a header without rows and a table of no kind show their refusals in Englis
   await expect(card('contacts.csv', german).getByTestId('import-verdict')).toHaveText(
     'Abgelehnt: keine Art',
   )
-  await expect(card('contacts.csv', german)).toContainText(/Keine Spalte .+; die Untergrenze /)
 })

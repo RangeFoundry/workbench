@@ -422,7 +422,7 @@ test('a box label being printed follows a language switch', async ({ page }) => 
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page
     .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name: 'Print a box label of Label load' })
+    .getByRole('button', { name: 'Box label of Label load' })
     .click()
   const label = page.locator('.box-labels .box-label')
   await expect(label.locator('th', { hasText: /^Powder$/ })).toBeAttached()

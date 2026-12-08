@@ -4220,6 +4220,8 @@ export function useWorkbenchState() {
     nameSay,
     fullName: fullNameSay(t),
     fullNameSay,
+    /** Records of an opened load still on their way: the generated name reads them. */
+    recordsPending: Object.values(asked).some((r) => r && !r.failed),
     setCustomName,
     firearm,
     firearmGone,

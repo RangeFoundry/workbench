@@ -2287,9 +2287,9 @@ msgstr "Wählen"
 msgid "caseEditor.cartridgeFirst"
 msgstr "Zuerst eine Patrone wählen"
 
-# en: "Choose a load; it opens in the workbench, where its Measurements link fits the powder."
+# en: "Choose a load; it opens in the workbench, where the link in its Chrono tab fits the powder."
 msgid "powderTune.chooseLoad"
-msgstr "Wählen Sie eine Laborierung; sie öffnet sich in der Werkbank, wo ihr Link in den Messungen das Treibladungspulver anpasst."
+msgstr "Wählen Sie eine Laborierung; sie öffnet sich in der Werkbank, wo der Link in ihrem Tab Chrono das Treibladungspulver anpasst."
 
 # en: "Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded."
 msgid "bulletPhoto.chooseHelp"
@@ -6692,9 +6692,9 @@ msgstr "Schussbilder öffnen"
 msgid "powderTune.openMeasurements"
 msgstr "Tab Chrono öffnen"
 
-# en: "Open this load in the workbench and follow its Measurements link to fit a powder."
+# en: "Open this load in the workbench and follow the link in its Chrono tab to fit a powder."
 msgid "powderTune.openLoadInWorkbench"
-msgstr "Öffnen Sie diese Laborierung in der Werkbank und folgen Sie dem Link in ihren Messungen, um ein Treibladungspulver anzupassen."
+msgstr "Öffnen Sie diese Laborierung in der Werkbank und folgen Sie dem Link in ihrem Tab Chrono, um ein Treibladungspulver anzupassen."
 
 # en: "open-meplat"
 msgid "values.openMeplat"

@@ -1024,7 +1024,7 @@ export function TuneNotes({
             {i18n._({
               id: 'powderTune.openLoadInWorkbench',
               message:
-                'Open this load in the workbench and follow its Measurements link to fit a powder.',
+                'Open this load in the workbench and follow the link in its Chrono tab to fit a powder.',
             })}
           </Link>
         </p>
@@ -1185,7 +1185,7 @@ function PowderChoice({
               {i18n._({
                 id: 'powderTune.chooseLoad',
                 message:
-                  'Choose a load; it opens in the workbench, where its Measurements link fits the powder.',
+                  'Choose a load; it opens in the workbench, where the link in its Chrono tab fits the powder.',
               })}
             </p>
             <ul>

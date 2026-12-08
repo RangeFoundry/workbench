@@ -39,8 +39,8 @@ Shots: [`r3-2/`](r3-2/), `before-*` from the branch before R3-2, `after-*` from 
 
 Shots: [`r3-10/`](r3-10/), `before-*` from the branch before R3-10, `after-*` from the branch.
 
-- Close: an unsaved tab asks "Save and close", "Close without saving" or Cancel (`choiceDialog` in `confirm.tsx`). Save goes through the File menu's Save, which now resolves true once saved; a tab behind the shown one is shown first. Every close offers Undo, which puts the tab back in its place with its draft.
-- Tabs: a tablist from 48em. Arrow keys, Home and End move the focus, Enter shows a load, Alt+Shift+Left/Right and a drag move a tab, Delete and a middle click close one, F2 and a double click rename the shown one. Tabs are at most 8.5 rem, the row scrolls sideways and fades at an end that hides tabs, the shown tab scrolls into view, and "All n" lists every load.
+- Close: an unsaved tab asks "Save and close", "Close without saving" or Cancel (`choiceDialog` in `confirm.tsx`). Save goes through the File menu's Save, which now resolves true once saved; a tab behind the shown one is shown first, once its records are in (`recordsPending`), and the tab shown before comes back when Save fails. Every close offers Undo, which puts the tab back in its place with its draft; when its saved load is open in another tab again, Undo shows that tab instead, and a rename or delete in Saved loads withdraws the Undo.
+- Tabs: a tablist from 48em. A tab shows the name and, after a run, the muzzle velocity; the tooltip holds the full name and the charge, pressure and velocity. Arrow keys, Home and End move the focus, Enter shows a load, Alt+Shift+Left/Right and a drag move a tab, Delete and a middle click close one, F2 and a double click rename the shown one. Tabs are at most 8.5 rem, the row scrolls sideways and fades at an end that hides tabs, the shown tab scrolls into view, and "All n" lists every load.
 - "+": the cartridge search takes the focus and a status line says "New load is open".
 - Rename: a 20 rem field over the start of the strip, its keys and character count under it; a phone adds Done.
 - Names: a load nobody named is "cartridge · powder charge" (`generatedName`); the long name (`fullName`) is the tooltip and the printed name. Save names the record by the short name.
@@ -57,6 +57,7 @@ Shots: [`r3-10/`](r3-10/), `before-*` from the branch before R3-10, `after-*` fr
 - The owner has not yet confirmed: the speed in the key row, the Data button in the key row, the CIP line named only in the key, and the 10 % burnt line left unnumbered.
 - R3-10: a chronograph CSV under Import is not read as shots; the import says to add it in the Chrono tab. The offer "Add n shots to this load" needs a detector and a path from the File menu into the Measurements sessions.
 - R3-10: after a reload, loads that were never saved come after the saved ones; a reorder among saved loads is kept.
+- R3-10: a tab shows only the muzzle velocity, because the text spacing check (`text-spacing.spec.ts`) cuts no text and an 8.5 rem tab cannot hold charge, pressure and velocity. Exempting `.load-tab` like the other names would show all three with an ellipsis; that loosens a check, so it waits for the owner.
 - R3-10: the Undo of a closed tab lasts while its notice shows (10 s, held under the pointer); a reload drops it. "Recently closed" (7 days) is not built.
 
 ## For the next pass

@@ -20,7 +20,7 @@ type LoadTabItem = {
   outcome?: UseWorkbenchStateResult['outcome']
 }
 
-/** A run load's charge, peak pressure and muzzle velocity, as a tab shows them; nothing before a run. */
+/** A run load's charge, peak pressure and muzzle velocity for its tab's tooltip, the velocity last; nothing before a run. */
 function tabValues(outcome: LoadTabItem['outcome'], system: UnitSystem) {
   if (outcome?.kind !== 'ok') return
   return [
@@ -33,9 +33,7 @@ function tabValues(outcome: LoadTabItem['outcome'], system: UnitSystem) {
       formatQuantity('velocity', system, outcome.body.result.muzzleVelocity),
       system.velocity.symbol,
     ],
-  ]
-    .map((v) => v.join('\u00a0'))
-    .join(' · ')
+  ].map((v) => v.join('\u00a0'))
 }
 
 /** The tab of `key`, else the shown one, in `list`. */
@@ -113,10 +111,10 @@ function TabRow({
       const to = key === 'Home' ? 0 : key === 'End' ? items.length - 1 : i + step
       tabIn(list.current, items[(to + items.length) % items.length]?.key)?.focus()
     } else if (key === 'Delete' && items.length > 1) {
-      // after the question: a closed tab leaves the focus nowhere, a kept one has it back already
+      // a closed tab takes the focus with it, also once the question's dialog has faded: the shown tab takes it
       void Promise.resolve(onClose(tb.key)).then(() =>
         requestAnimationFrame(() => {
-          if (document.activeElement === document.body) tabIn(list.current)?.focus()
+          if (!tabIn(list.current, tb.key)) tabIn(list.current)?.focus()
         }),
       )
     } else if (key === 'F2' && tb.active) onRename()
@@ -153,7 +151,8 @@ function TabRow({
               onDragStart={(e) => {
                 dragged.current = tb.key
                 e.dataTransfer.effectAllowed = 'move'
-                e.dataTransfer.setData('text/plain', tb.title)
+                // a type of its own: no text field takes the drop
+                e.dataTransfer.setData('application/x-load-tab', tb.key)
               }}
               onDragOver={(e) => {
                 if (dragged.current === undefined) return
@@ -178,7 +177,7 @@ function TabRow({
                 aria-selected={tb.active}
                 aria-keyshortcuts="F2 Delete Alt+Shift+ArrowLeft Alt+Shift+ArrowRight"
                 tabIndex={tb.active ? 0 : -1}
-                title={tb.full ?? tb.title}
+                title={[tb.full ?? tb.title, values?.join(' · ')].filter(Boolean).join('\n')}
                 onClick={() => tb.active || onSwitch(tb.key)}
                 onDoubleClick={() => tb.active && onRename()}
                 onAuxClick={(e) => {
@@ -187,7 +186,7 @@ function TabRow({
                 onKeyDown={(e) => keys(e, i)}
               >
                 <span className="load-tab-title">
-                  {tb.title}
+                  <span className="load-tab-label">{tb.title}</span>
                   {tb.unsaved && (
                     <>
                       <span className="load-row-dot" aria-hidden="true" />
@@ -195,7 +194,8 @@ function TabRow({
                     </>
                   )}
                 </span>
-                {values && <span className="load-tab-values">{values}</span>}
+                {/* the velocity only: the generated name holds the charge, and a narrow tab cuts no text */}
+                {values && <span className="load-tab-values">{values.at(-1)}</span>}
               </button>
               {items.length > 1 && (
                 // pointer only: Delete closes the focused tab, and the list under All names each Close
@@ -204,6 +204,7 @@ function TabRow({
                   className="load-close"
                   tabIndex={-1}
                   aria-hidden="true"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => onClose(tb.key)}
                 >
                   <X size={12} aria-hidden="true" />
@@ -325,6 +326,12 @@ export function LoadTabs({
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [said, setSaid] = useState('')
+  /** Opens a new load; the status clears first, so a second one is announced too. */
+  const startNew = () => {
+    onNew()
+    setSaid('')
+    requestAnimationFrame(() => setSaid(t('New load is open')))
+  }
   const switcher = useRef<HTMLButtonElement>(null)
   const strip = useRef<HTMLDivElement>(null)
   /** The name before the edit, which Escape puts back. */
@@ -332,6 +339,8 @@ export function LoadTabs({
   const index = items.findIndex((tb) => tb.active)
   const shown = items[index]
   const [menu, setMenu] = useState(false)
+  /** True while the sheet closes for a new load: the focus goes to its cartridge, not back to the sheet's opener. */
+  const leaving = useRef(false)
   // on a phone the loads open as a sheet from the window's foot, with New load in it
   const phone = useMediaQuery('(width < 48em)') ?? false
   /** The unmounted field may blur once more: the edit ends once. */
@@ -447,8 +456,9 @@ export function LoadTabs({
             size={controlSize.row.button}
             leftSection={<Plus size={14} aria-hidden="true" />}
             onClick={() => {
+              leaving.current = true
               setMenu(false)
-              onNew()
+              startNew()
             }}
           >
             {t('New load')}
@@ -480,6 +490,10 @@ export function LoadTabs({
             <Drawer
               opened={menu}
               onClose={() => setMenu(false)}
+              returnFocus={!leaving.current}
+              onExitTransitionEnd={() => {
+                leaving.current = false
+              }}
               position="bottom"
               title={t('All open loads')}
               closeButtonProps={{ 'aria-label': t('Close') }}
@@ -501,10 +515,7 @@ export function LoadTabs({
         variant="default"
         aria-label={t('New load')}
         title={t('New load')}
-        onClick={() => {
-          onNew()
-          setSaid(t('New load is open'))
-        }}
+        onClick={startNew}
       >
         <Plus size={18} aria-hidden="true" />
       </ActionIcon>

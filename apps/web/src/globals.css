@@ -2977,8 +2977,12 @@ td.nowrap {
   align-items: center;
   gap: var(--space-2xs);
   max-width: 100%;
-  overflow: hidden;
   font-weight: 600;
+}
+
+.load-tab-label {
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -3051,7 +3055,6 @@ td.nowrap {
   padding: 0 var(--space-2xs);
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
-  white-space: nowrap;
   background: var(--surface);
   border-radius: var(--radius-default);
 }
