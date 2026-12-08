@@ -25,14 +25,14 @@ test('on a phone Run is one shown button and the form keeps no hidden focus stop
   await expect(run).toBeInViewport({ ratio: 1 })
 })
 
-// the rows open under the button, so with the button at the top of the Load panel they open in view
-test("on a phone the Cartridge card's More opens its primer, brass and lots in view from the top of the Load panel", async ({
+// the rows open under the button, so with the button at the top of the Setup panel they open in view
+test("on a phone the Cartridge card's More opens its primer, brass and lots in view from the top of the Setup panel", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
-  await page.getByRole('tab', { name: 'Load' }).click()
+  await page.getByRole('tab', { name: 'Setup' }).click()
   const card = loadForm(page).locator('section[data-panel="cartridge"]')
   await card.locator('.more-toggle').evaluate((e) => e.scrollIntoView({ block: 'start' }))
   await card.locator('.more-toggle').click()
@@ -73,9 +73,9 @@ test.describe('on a 360 px touch screen', () => {
   }) => {
     test.setTimeout(60_000)
     await runSavedLoad(page)
-    await page.getByRole('tab', { name: 'Load', exact: true }).click()
+    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
     await fitsTheScreen(page)
-    await page.getByRole('tab', { name: 'Results', exact: true }).first().click()
+    await page.getByRole('tab', { name: 'Chart and ladder', exact: true }).click()
     await fitsTheScreen(page)
     // Play and the speed end the results, which round their last half pixel away
     const playback = page.locator('.play-controls').getByRole('button')

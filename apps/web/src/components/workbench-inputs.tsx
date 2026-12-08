@@ -204,12 +204,10 @@ export const firearmMassSpec = {
 } as const satisfies FieldSpec
 
 /** One flow in this order, the DOM's order too, so Tab follows the screen; below 75em the cartridge figure ends it, from 75em it is the result tab Cartridge (`FigureTab`). */
-const panelColumns: InputPanel[][] = [
-  ['cartridge', 'firearm'],
-  ['bullet', 'powder'],
-]
+const panelOrder: InputPanel[] = ['cartridge', 'firearm', 'bullet', 'powder']
+const phoneFilledOrder: InputPanel[] = ['powder', 'cartridge', 'firearm', 'bullet']
 
-/** The desktop frame: the cards in the inspector column, the cartridge figure in the result tab Cartridge (`panelColumns`). */
+/** The desktop frame: the cards in the inspector column, the cartridge figure in the result tab Cartridge (`panelOrder`). */
 export const inspectorFrame = '(width >= 75em)'
 /** A desktop window too low for the burn-rate figure beside the readouts: it ends the inspector. */
 export const shortFrame = '(width >= 75em) and (height < 50em)'
@@ -783,6 +781,7 @@ function useChosen(): Record<InputPanel, boolean> {
     bullet,
     bulletDesign,
     powder,
+    powderDesign,
     firearm,
     linkedBullet,
     linkedPowder,
@@ -790,7 +789,7 @@ function useChosen(): Record<InputPanel, boolean> {
   return {
     cartridge: !!(cartridge || cartridgeDesign),
     bullet: !!(bullet || bulletDesign || linkedBullet?.name),
-    powder: !!(powder || linkedPowder?.name),
+    powder: !!(powder || powderDesign || linkedPowder?.name),
     firearm: !!firearm,
   }
 }
@@ -818,6 +817,17 @@ export function InputCards() {
     if (emptyPick && document.activeElement?.closest('.panel-head'))
       inputs.current?.querySelector<HTMLElement>(emptyPick)?.focus()
   }, [emptyPick, inputs])
+  // on a phone a load that opens filled starts with Powder and charge, the card a range day changes most; picking or clearing one card never moves the cards
+  const phone = useMediaQuery('(width < 48em)', false) ?? false
+  const all = chosen.cartridge && chosen.bullet && chosen.powder
+  const none = !chosen.cartridge && !chosen.bullet && !chosen.powder
+  const [filled, setFilled] = useState(all)
+  useEffect(() => {
+    if (none) setFilled(false)
+    // filled from within the form, by a card's picker: the cards stay where the user works
+    else if (all && !inputs.current?.contains(document.activeElement)) setFilled(true)
+  }, [all, none, inputs])
+  const order = phone && filled ? phoneFilledOrder : panelOrder
   const pickers: Record<InputPanel, ReactNode> = {
     cartridge: <CartridgePicker />,
     bullet: <BulletPicker />,
@@ -834,30 +844,27 @@ export function InputCards() {
       </Paper>
       {/* fixed cards: icon and title in the heading, then the card's record picker */}
       <div className="panels">
-        {panelColumns.map((column) => (
-          <div key={column.join()} className="panel-column">
-            {column.map((p) => (
-              <Paper
-                key={p}
-                component="section"
-                withBorder
-                className="panel"
-                data-panel={p}
-                aria-labelledby={`panel-${p}`}
-                data-next={p === nextPanel || undefined}
-              >
-                <div className="panel-head" data-chosen={chosen[p] || undefined}>
-                  <PanelIcon panel={p} />
-                  <h2 id={`panel-${p}`} className="panel-title">
-                    <TitleLink panel={p} />
-                  </h2>
-                  {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
-                  {pickers[p]}
-                </div>
-                <CardBody panel={p} />
-              </Paper>
-            ))}
-          </div>
+        {/* keyed by card, so a new order moves the cards and keeps their state and focus */}
+        {order.map((p) => (
+          <Paper
+            key={p}
+            component="section"
+            withBorder
+            className="panel"
+            data-panel={p}
+            aria-labelledby={`panel-${p}`}
+            data-next={p === nextPanel || undefined}
+          >
+            <div className="panel-head" data-chosen={chosen[p] || undefined}>
+              <PanelIcon panel={p} />
+              <h2 id={`panel-${p}`} className="panel-title">
+                <TitleLink panel={p} />
+              </h2>
+              {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
+              {pickers[p]}
+            </div>
+            <CardBody panel={p} />
+          </Paper>
         ))}
         {!inspector && <div ref={setFigureCard} className="figure-host" />}
       </div>

@@ -25,7 +25,7 @@ test('the line counts the notes, Show opens every one in the page with no box th
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await runSavedLoad(page)
-  await page.getByRole('tab', { name: 'Results', exact: true }).click()
+  await page.getByRole('tab', { name: 'Chart and ladder', exact: true }).click()
   const items = list(page).locator('li[data-kind]')
   await expect(band(page)).toHaveCount(1, { timeout: 10_000 })
   const count = await items.count()

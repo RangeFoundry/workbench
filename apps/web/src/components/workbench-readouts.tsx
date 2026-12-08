@@ -795,13 +795,10 @@ export function LadderStrip({
   chargeText,
   value,
   select,
-  name = 'ladder-step',
 }: {
   ok: Extract<Outcome, { kind: 'ok' }> | undefined
   steps: ShownStep[]
   stale: boolean
-  /** The radios' group name; the phone range view has a second strip. */
-  name?: string | undefined
   /** The charge of the shown result, else of the field. */
   chargeText: string
   /** What a step varies: its charge, or its seating length. */
@@ -856,7 +853,7 @@ export function LadderStrip({
             >
               <input
                 type="radio"
-                name={name}
+                name="ladder-step"
                 className="visually-hidden"
                 checked={s.n - 1 === ok.selected}
                 disabled={!s.body}

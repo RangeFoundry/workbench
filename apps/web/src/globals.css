@@ -1135,7 +1135,8 @@ td.nowrap {
   /* the workbench's Run bar: the result's state on two lines, Run at touch size */
   .workbench > .workspace-bar {
     flex-wrap: nowrap;
-    min-height: 4.25rem;
+    /* three lines, so a run that adds a warning moves nothing */
+    min-height: 5rem;
     margin: 0 -1rem;
     padding: var(--space-sm-md) var(--space-md);
     border-width: 1px 0 0;
@@ -1155,22 +1156,43 @@ td.nowrap {
   }
 
   .workbench .bar-state .bar-result {
+    font-weight: 600;
+  }
+
+  .workbench .bar-state .bar-result[data-stale],
+  .workbench .bar-state .bar-warning {
+    color: var(--warn-text);
+  }
+
+  /* the result footer: the label, then the values, then the state or the first warning */
+  .workbench .bar-state .notice-text {
+    display: block;
+    white-space: normal;
     font-size: var(--mantine-font-size-sm);
     font-weight: 600;
   }
 
-  .workbench .bar-state .bar-result[data-stale] {
+  .workbench .bar-state .notice-text > svg {
+    margin-right: var(--space-2xs);
     color: var(--warn-text);
+    vertical-align: -0.125em;
   }
 
-  .workbench .bar-values {
-    color: var(--muted);
+  /* the values wrap rather than cut on a narrow phone */
+  .workbench .bar-state > .bar-values {
+    font-size: var(--mantine-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: normal;
+  }
+
+  .workbench .bar-state .bar-result,
+  .workbench .bar-state .bar-warning {
     font-size: var(--mantine-font-size-xs);
   }
 
   .workbench .bar-run-phone {
     flex: none;
-    width: 8.25rem;
+    min-width: 5.5rem;
     height: 2.75rem;
   }
 }
@@ -1192,9 +1214,29 @@ td.nowrap {
     align-items: baseline;
   }
 
+  /* one line: the label stays, the values and the state are on the Chart and ladder tab */
+  .workbench .bar-state > :not(.notice-text) {
+    display: none;
+  }
+
+  .workbench .bar-state .notice-text {
+    white-space: nowrap;
+    font-size: var(--mantine-font-size-xs);
+  }
+
   .workbench .bar-run-phone {
     width: auto;
+    min-width: 0;
     height: 2.25rem;
+  }
+}
+
+@media (width < 48em) {
+  /* a long German name wraps in its tab instead of pushing a tab to a second row */
+  .workbench .workspace-tablist [role="tab"] {
+    flex: 1 1 0;
+    min-height: 2.75rem;
+    white-space: normal;
   }
 }
 
@@ -1217,7 +1259,7 @@ td.nowrap {
   }
 }
 
-/* the phone range view: charge and velocity first, touch-sized controls (44 px) */
+/* the phone range view: one-hand entry of the selected step, touch-sized controls (44 px) */
 .range-view {
   display: flex;
   flex-direction: column;
@@ -1225,87 +1267,106 @@ td.nowrap {
   min-width: 0;
 }
 
-.range-hero,
-.range-peak dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-sm-md);
-  margin: 0;
+/* the steps scroll sideways in their own row, so the page never does */
+.range-steps {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding-bottom: var(--space-2xs);
 }
 
-.range-hero > div,
-.range-peak dl > div {
-  min-width: 0;
+.range-steps > button {
+  flex: none;
+  height: auto;
 }
 
-.range-hero dt,
-.range-peak dt {
-  color: var(--muted);
-  font-size: var(--mantine-font-size-sm);
-}
-
-.range-hero dd {
-  min-height: 2.5rem;
-  margin: 0;
-  font-size: 2rem;
-  font-weight: 600;
+.range-step {
+  display: flex;
+  flex-direction: column;
   line-height: 1.25;
 }
 
-.range-hero dd span {
-  color: var(--muted);
-  font-size: var(--mantine-font-size-md);
+.range-step-count {
+  font-size: var(--mantine-font-size-xs);
   font-weight: 400;
 }
 
-.range-peak {
-  display: flex;
-  align-items: flex-start;
+.range-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr));
   gap: var(--space-xs);
-  min-height: 4.5rem;
-}
-
-.range-peak dl {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.range-peak dd {
   margin: 0;
-  font-size: var(--mantine-font-size-lg);
+  padding: var(--space-xs) var(--space-sm-md);
+  border: 1px solid var(--line);
 }
 
-.range-peak dd.readout-note {
+.range-stats dt {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
 }
 
-/* the actions sit at the foot of the screen, where a thumb reaches; the view is as tall as the
-   window less the bar and the tabs */
-.range-view {
-  min-height: calc(
-    100dvh -
-    var(--app-shell-header-offset, 0rem) -
-    var(--app-shell-footer-offset, 0rem) -
-    7rem
-  );
+.range-stats dd {
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.range-bottom {
+.range-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+/* a German label wraps in its button instead of being cut */
+.range-marks .mantine-Button-root,
+.range-actions .mantine-Button-root {
+  height: auto;
+  padding-block: var(--space-2xs);
+}
+
+.range-marks .mantine-Button-label,
+.range-actions .mantine-Button-label {
+  white-space: normal;
+}
+
+.range-entry {
   display: grid;
   gap: var(--space-xs);
-  margin-top: auto;
 }
 
-.range-state {
-  min-height: 1.5em;
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 600;
+/* out of the flow while empty, so it takes no gap and stays a live region */
+.range-said:empty {
+  position: absolute;
+}
+
+.range-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-sm-md);
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.range-mark {
+  margin-left: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.range-day-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
 }
 
 .range-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-xs);
 }
 
@@ -1314,20 +1375,6 @@ td.nowrap {
   margin: 0;
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
-}
-
-.range-help {
-  margin: 0;
-  font-size: var(--mantine-font-size-sm);
-}
-
-.range-view .ladder-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: var(--space-2xs) var(--space-sm-md);
 }
 
 @media print {
@@ -4338,11 +4385,6 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-top: var(--space-2xs);
 }
 
-/* the columns have no box: one flow in the order of the markup, Cartridge, Gun, Bullet, Powder */
-.panel-column {
-  display: contents;
-}
-
 .workbench .panels {
   display: flex;
   flex-direction: column;
@@ -6045,10 +6087,6 @@ main .library-head.page-panel-head > .page-panel-title {
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
-  }
-
-  .workbench .panels > .panel-column {
-    display: contents;
   }
 
   .workbench .panel {

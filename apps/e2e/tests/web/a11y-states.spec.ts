@@ -72,7 +72,7 @@ async function openSettings(page: Page, tab: string) {
 
 /** The phone layout shows the inputs or the results: the results of a run are on their own tab. */
 async function showResults(page: Page) {
-  const tab = page.getByRole('tab', { name: 'Results', exact: true })
+  const tab = page.getByRole('tab', { name: 'Chart and ladder', exact: true })
   await expect(tab.or(page.getByRole('region', { name: 'Results' })).first()).toBeVisible()
   if (await tab.isVisible()) await tab.click()
 }
@@ -83,7 +83,7 @@ const inCards = cards.map((card) => `section[data-panel="${card}"]`).join(', ')
 
 /** The phone layout shows the inputs or the results: back to the input cards. */
 async function showLoad(page: Page) {
-  const tab = page.getByRole('tab', { name: 'Load', exact: true })
+  const tab = page.getByRole('tab', { name: 'Setup', exact: true })
   if (await tab.isVisible()) await tab.click()
 }
 

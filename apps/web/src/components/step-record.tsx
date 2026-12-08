@@ -64,7 +64,7 @@ export const stepRecords = (ok: Ok, records: readonly LadderRecord[]) =>
     return key && recordAt(records, key)
   })
 
-function signName(sign: Sign, t: Translator['t']) {
+export function signName(sign: Sign, t: Translator['t']) {
   const names: Record<Sign, string> = {
     flattenedPrimer: t('Flattened primer'),
     crateredPrimer: t('Cratered primer'),
@@ -76,7 +76,7 @@ function signName(sign: Sign, t: Translator['t']) {
   return names[sign]
 }
 
-const signs: Sign[] = [
+export const signs: Sign[] = [
   'flattenedPrimer',
   'crateredPrimer',
   'piercedPrimer',
@@ -146,7 +146,7 @@ export function StepRecordControls() {
 }
 
 /** One step's range record on the workbench: chronograph strings, group, pressure signs, conditions, date and note, kept in the load. */
-function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+export function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const { ok, steps, stepValue, select, ladderRecords, setLadderRecords } = useResult()
   const key = ok && stepKeyAt(ok, ok.selected)
@@ -195,10 +195,14 @@ function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose: () =>
   )
 }
 
-type Change = (f: (r: LadderRecord) => LadderRecord) => void
+export type Change = (f: (r: LadderRecord) => LadderRecord) => void
 
 /** `r` without `field`, or with it set to `value`. */
-function setField<K extends keyof LadderRecord>(r: LadderRecord, field: K, value: LadderRecord[K]) {
+export function setField<K extends keyof LadderRecord>(
+  r: LadderRecord,
+  field: K,
+  value: LadderRecord[K],
+) {
   const { [field]: _, ...rest } = r
   return (value === undefined ? rest : { ...rest, [field]: value }) as LadderRecord
 }
@@ -571,7 +575,20 @@ const setShotsOff = (g: NonNullable<LadderRecord['group']>) => {
   return rest
 }
 
-function Conditions({
+type Weather = NonNullable<LadderRecord['conditions']>
+
+/** `r` with the air temperature, air pressure and wind of `c`; the powder temperature and humidity have no field on the page and stay as stored. */
+export function withWeather(r: LadderRecord, c: Weather) {
+  const { airTemperature: _a, stationPressure: _p, windSpeed: _w, ...kept } = r.conditions ?? {}
+  const all = { ...kept, ...c }
+  return setField(r, 'conditions', Object.keys(all).length ? all : undefined)
+}
+
+/** The air temperature, air pressure and wind of `c` as one text, to tell two apart. */
+export const weatherOf = (c: Weather | undefined) =>
+  JSON.stringify([c?.airTemperature?.value, c?.stationPressure?.value, c?.windSpeed?.value])
+
+export function Conditions({
   record,
   change,
   system,
@@ -589,12 +606,7 @@ function Conditions({
     const read = parseWeather(next, system, t, i18n)
     if ('error' in read) return setError(read.error)
     setError(undefined)
-    change((r) => {
-      // the powder temperature and humidity have no field here: they stay as stored
-      const { airTemperature: _a, stationPressure: _p, windSpeed: _w, ...kept } = r.conditions ?? {}
-      const all = { ...kept, ...read.conditions }
-      return setField(r, 'conditions', Object.keys(all).length ? all : undefined)
-    })
+    change((r) => withWeather(r, read.conditions))
   }
   const field = (k: keyof WeatherText, label: string) => (
     <TextInput

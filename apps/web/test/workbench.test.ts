@@ -15,7 +15,6 @@ import {
   mainStep,
   percentOfPressureLimit,
   rangeCardNote,
-  rangeHero,
   resultBand,
   resultTabsFit,
   shownWarnings,
@@ -287,28 +286,6 @@ describe('tabsThatFit', () => {
   })
   it('keeps every tab before the row is measured', () => {
     expect(resultTabsFit([50, 60], 0)).toBe(2)
-  })
-})
-
-describe('rangeHero', () => {
-  const grain = 0.06479891e-3
-  const fps = 0.3048
-  it('gives charge and velocity in the preset units, the step only on a ladder', () => {
-    const us = presetUnits('us')
-    expect(rangeHero(us, 42.5 * grain, 2511 * fps, undefined, english.t)).toEqual({
-      step: undefined,
-      charge: { value: '42.5', unit: 'gr' },
-      velocity: { value: '2511', unit: 'ft/s' },
-    })
-    expect(rangeHero(us, 42.5 * grain, 2511 * fps, '−1', english.t).step).toBe('Step −1')
-  })
-  it('follows the metric velocity unit', () => {
-    expect(
-      rangeHero(presetUnits('metric-grains'), 42.5 * grain, 765.3, '0', english.t).velocity,
-    ).toEqual({
-      value: '765',
-      unit: 'm/s',
-    })
   })
 })
 

@@ -286,21 +286,6 @@ export const rangeCardNote = (
         ? t('The range card needs a Trajectory result: see the Trajectory tab.')
         : ''
 
-/** In the page's units, with the step's label on a ladder. */
-export function rangeHero(
-  system: UnitSystem,
-  charge: number,
-  velocity: number,
-  label: string | undefined,
-  t: Translator['t'],
-) {
-  return {
-    step: label === undefined ? undefined : t('Step {label}', { label }),
-    charge: { value: formatQuantity('charge', system, charge), unit: system.charge.symbol },
-    velocity: { value: formatQuantity('velocity', system, velocity), unit: system.velocity.symbol },
-  }
-}
-
 /** Peak pressure (Pa) and muzzle velocity (m/s): 5th to 95th percentile of the sampled band, else the corner cases; `cornerOnly` so a print does not depend on sampling. */
 export function resultBand(body: InteriorResponse, cornerOnly = false) {
   const { sampled, pressureRange: range } = body
