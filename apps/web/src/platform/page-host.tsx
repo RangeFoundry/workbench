@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo } from 'react'
+import type { Attach, StepKey } from '../lib/ladder-records.ts'
 import { basePath } from './build-env.ts'
 
 /** The kinds of record "Use in this load" takes. */
@@ -12,6 +13,15 @@ export interface PageHost {
   navigate: (href: string, replace: boolean) => void
   /** "Use in this load": puts the record into the load the host has open. */
   onUse?: (kind: UsedKind, id: string) => void
+  /** Link to load: the load the host has open takes a string or a group at one of its steps. */
+  rangeTarget?: RangeTarget | undefined
+}
+
+/** The open load as Link to load offers it: its name, its steps and how a step takes what is linked. */
+export interface RangeTarget {
+  name: string
+  steps: { key: StepKey; label: string }[]
+  attach: (key: StepKey, a: Attach) => void
 }
 
 const PageHostContext = createContext<PageHost | undefined>(undefined)

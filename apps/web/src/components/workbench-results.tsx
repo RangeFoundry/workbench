@@ -567,7 +567,7 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
             <div className="plain-chart">
               <ResultChart />
             </div>
-            {steps.length > 1 && <LadderGrid />}
+            <LadderGrid />
           </>
         ) : (
           notRun(msg('Run the simulation to see the breech pressure curve.'), t)

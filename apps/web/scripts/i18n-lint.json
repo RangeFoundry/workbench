@@ -126,7 +126,8 @@
     "velocity unit \"{text}\" is unknown; name the unit to import this file": "name: the verb (state it), not a name",
     "velocity unit missing is unknown; name the unit to import this file": "name: the verb (state it), not a name",
     "XLS record at byte {at} does not hold the cells it names": "names: the verb (refers to), not a name",
-    "XLSX parts {other} and {name} differ only in case": "case: letter case, not a cartridge case"
+    "XLSX parts {other} and {name} differ only in case": "case: letter case, not a cartridge case",
+    "Enter a number above zero.": "zero is the number"
   },
   "safeTexts": [
     "A flat spot is a statistical observation of the strings fired: neighboring charges whose slope of mean velocity has a {level} % band that includes zero. Few shots make wide bands. It is not a safety statement and not a charge to load.",
@@ -183,7 +184,12 @@
       "SD vert.",
       "Status",
       "Symbol",
-      "Wind"
+      "Wind",
+      "A",
+      "B",
+      "B − A",
+      "ES ({unit})",
+      "SD ({unit})"
     ]
   }
 }

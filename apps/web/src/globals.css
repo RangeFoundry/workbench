@@ -12874,3 +12874,61 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   color: var(--warn-text);
   font-weight: 600;
 }
+
+/* the step's range record and the compare open from here, over the grid's top */
+.ladder-grid-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-block-start: var(--space-xs);
+}
+
+/* the measured columns stand apart from the simulated ones */
+.ladder-grid .measured-start {
+  border-inline-start: 1px solid var(--line);
+}
+
+/* the group heads sit above the sticky column heads, which then start below them */
+.ladder-grid .ladder-grid-groups th {
+  color: var(--ink);
+}
+
+.ladder-grid thead:has(.ladder-grid-groups) tr:last-child th {
+  top: 1.75rem;
+}
+
+.ladder-grid .ladder-grid-groups th + th {
+  border-inline-start: 1px solid var(--line);
+}
+
+.step-shots :is(th, td) {
+  padding-inline: var(--space-2xs);
+}
+
+.step-shots .num,
+.step-compare .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* the velocity field, the string it goes into and Add shot on one line while they fit */
+.step-add-shot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: flex-start;
+  margin-block-start: var(--space-xs);
+}
+
+.step-add-shot > .mantine-TextInput-root {
+  flex: 1 1 8rem;
+}
+
+.step-add-shot > .mantine-Button-root {
+  margin-block-start: 1.5rem;
+}
+
+.step-string + .step-string {
+  margin-block-start: var(--space-xs);
+}

@@ -29,6 +29,7 @@ import { localDay } from '../lib/dates.ts'
 import { siValues, specText } from '../lib/field-spec.ts'
 import { activeClick } from '../lib/firearm.ts'
 import { interiorFields } from '../lib/interior-input.ts'
+import { type Attach, attached, type StepKey, withRecord } from '../lib/ladder-records.ts'
 import { lotsLine } from '../lib/load-notes.ts'
 import { shortName } from '../lib/load-tabs.ts'
 import { sampler } from '../lib/playback.ts'
@@ -59,6 +60,7 @@ import { SavedLoads, useExportReminder } from './saved-loads.tsx'
 import type { ScanLabelDialog } from './scan-label-dialog.tsx'
 import { useShortcuts } from './shortcuts.tsx'
 import { useSidePane } from './side-pane.tsx'
+import { stepKeyAt } from './step-record.tsx'
 import { useTour } from './tour-button.tsx'
 import { untypedLines, untypedTitle } from './untyped-values.tsx'
 import { useBarrelStudy } from './use-barrel-study.ts'
@@ -1224,6 +1226,8 @@ export function Workbench() {
     fresh,
     inputs,
     notes,
+    ladderRecords,
+    setLadderRecords,
     chronoSessions,
     edits,
     onOpenFile,
@@ -1332,6 +1336,17 @@ export function Workbench() {
   // the File menu's id: set by Save and Open, which re-render the page
   const fileId = fileMenu.current?.id()
   const ownFirearm = firearms.some((f) => f.id === firearm) ? firearm : undefined
+  const tabItems = useRef(tabs.items)
+  tabItems.current = tabs.items
+  const otherLoads = useCallback(
+    () =>
+      tabItems.current.flatMap((x) =>
+        !x.active && x.outcome?.kind === 'ok'
+          ? [{ key: x.key, title: x.title, ok: x.outcome, records: x.records }]
+          : [],
+      ),
+    [],
+  )
   const result = useMemo<ResultState>(
     () => ({
       ok,
@@ -1361,6 +1376,9 @@ export function Workbench() {
       trajectory,
       notes,
       setNotes,
+      ladderRecords,
+      setLadderRecords,
+      otherLoads,
       chronoSessions,
       setChronoSessions,
       manufacturerRef,
@@ -1410,6 +1428,9 @@ export function Workbench() {
       trajectory,
       notes,
       setNotes,
+      ladderRecords,
+      setLadderRecords,
+      otherLoads,
       chronoSessions,
       setChronoSessions,
       manufacturerRef,
@@ -1457,8 +1478,24 @@ export function Workbench() {
     (kind: UsedKind, id: string) => void putLinked({ [kind]: id }),
     [putLinked],
   )
+  const loadTitle = tabs.items.find((x) => x.active)?.title ?? ''
+  const rangeTarget = useMemo(
+    () =>
+      ok && {
+        name: loadTitle,
+        steps: steps.flatMap((s, i) => {
+          const key = stepKeyAt(ok, i)
+          return key
+            ? [{ key, label: t('Step {label}, {value}', { label: s.label, value: stepValue(s) }) }]
+            : []
+        }),
+        attach: (key: StepKey, a: Attach) =>
+          setLadderRecords((rs) => withRecord(rs, key, (r) => attached(r, a))),
+      },
+    [ok, steps, stepValue, setLadderRecords, loadTitle, t],
+  )
   // on a phone a link opens its page, so Back returns
-  const side = useSidePane(putRecord, phone === false)
+  const side = useSidePane(putRecord, phone === false, rangeTarget)
   /** What opened Saved loads, which gets the focus back: a selector, none for the menu's item. */
   const listOpener = useRef<string | undefined>(undefined)
   const openList = useCallback(() => setListOpen(true), [])

@@ -99,6 +99,7 @@ import {
   specFields,
 } from '../lib/interior-input.ts'
 import { hasSensitivity, interiorRequest, sensitivityReferenceOf } from '../lib/interior-request.ts'
+import { withStoredRecords } from '../lib/ladder-records.ts'
 import {
   dismissed,
   effectiveSnapshots,
@@ -2073,6 +2074,8 @@ export function useWorkbenchState() {
   const [snapshots, setSnapshots] = useState<SessionSnapshot[]>([])
   /** What was measured at the range per ladder step (`Load.ladderRecords`), kept as opened. */
   const [ladderRecords, setLadderRecords] = useState<LadderRecord[]>([])
+  /** The step records the load was opened or last saved with: what another tab's change is told from. */
+  const openedLadder = useRef<readonly LadderRecord[]>([])
   /** The snapshots of the last committed render, the stored ones or the load as it is: what Save writes. */
   const snapshotsNow = useRef<SessionSnapshot[]>([])
   const sessionsNow = useRef<SessionRecord[]>([])
@@ -2461,6 +2464,7 @@ export function useWorkbenchState() {
     setLots(noLots)
     setSnapshots([])
     setLadderRecords([])
+    openedLadder.current = []
     lastWarnings.current = ''
   }
 
@@ -3568,6 +3572,7 @@ export function useWorkbenchState() {
     setLots(lotsFrom(d))
     setSnapshots(d.snapshots ?? [])
     setLadderRecords(d.ladderRecords ?? [])
+    openedLadder.current = d.ladderRecords ?? []
     openSessions(sessions)
     powderTab.open(d.analysis?.powders)
   }
@@ -3867,7 +3872,11 @@ export function useWorkbenchState() {
       const changed = attached.filter((s, i) => s !== sessionsNow.current[i])
       // a session another tab (the range page) added to the stored load since this one opened it stays
       const stored = await storedRecord(record.id).catch(() => undefined)
-      const merged = withStoredSessions(record, stored, openedRefs.current)
+      const merged = withStoredRecords(
+        withStoredSessions(record, stored, openedRefs.current),
+        stored,
+        openedLadder.current,
+      )
       await putRecords([
         ...(c ? [capacityRecord(c.cartridge, c.m3, new Date())] : []),
         ...changed,
@@ -3875,6 +3884,7 @@ export function useWorkbenchState() {
       ])
       // a session another tab added stays unknown here, so every Save keeps it until the load is opened again
       openedRefs.current = record.kind === 'load' ? (record.data.sessions ?? []) : []
+      openedLadder.current = record.kind === 'load' ? (record.data.ladderRecords ?? []) : []
       // edits made while the store wrote are kept; the strings they mapped name the load too
       const latest = sessionsNow.current.map((s) => attachLoad(s, ref))
       const late = latest.filter((s, i) => s !== sessionsNow.current[i])
@@ -4272,6 +4282,8 @@ export function useWorkbenchState() {
     linkedBullet,
     linkedPowder,
     setNotes,
+    ladderRecords,
+    setLadderRecords,
     setChronoSessions,
     manufacturerRef,
     manufacturerName: manufacturers.nameOf,
