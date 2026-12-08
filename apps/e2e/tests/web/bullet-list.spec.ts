@@ -13,6 +13,8 @@ test('a bullet list filtered by tip and base narrows the list, survives a reload
   // the mounted count: a streamed copy not yet revealed holds the same text without the role
   const count = page.locator('.page-bar-status [role="status"]')
   const total = await count.textContent()
+  // the catalogue holds bullets with a lead core and with a stated lead-free core: a filter of two values
+  await expect(filters.getByRole('button', { name: /^Lead-free/ })).toBeVisible()
   await filters.getByRole('button', { name: 'Tip', exact: true }).click()
   // each option counts the rows it leaves
   const hollow = page.getByRole('checkbox', { name: /^Hollow point\s*\d+$/ })
