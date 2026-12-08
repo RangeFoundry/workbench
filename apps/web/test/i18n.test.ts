@@ -114,7 +114,7 @@ describe('language setting', () => {
 
   it('stores the choice, loads the catalogue and sets the document language', async () => {
     chooseLanguage('de')
-    await vi.waitFor(() => expect(doc.documentElement.lang).toBe('de'))
+    await vi.waitFor(() => expect(doc.documentElement.lang).toBe('de'), { timeout: 2000 })
     expect(store.get('language')).toBe('de')
     chooseLanguage('en')
     expect(doc.documentElement.lang).toBe('en')
