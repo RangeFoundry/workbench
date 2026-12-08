@@ -1212,9 +1212,15 @@ function seatingAction(
   }
 }
 
-/** The sentence of a run the model refused, at the field it names. */
-function refusedAt(outcome: Outcome | undefined, key: string, t: Translator['t'], i18n: I18n) {
-  const refused = refusalOf(outcome, t, i18n)
+/** The sentence of a run the model refused, at the field it names; an edit since (`changed`) leaves it to the next run. */
+function refusedAt(
+  outcome: Outcome | undefined,
+  changed: boolean,
+  key: string,
+  t: Translator['t'],
+  i18n: I18n,
+) {
+  const refused = changed ? undefined : refusalOf(outcome, t, i18n)
   return refused?.field === key ? refused.line : undefined
 }
 
@@ -1276,6 +1282,7 @@ function LoadField({ name: key }: { name: string }) {
     firearmList,
     firearm,
     outcome,
+    changed,
     refusals,
     untyped,
     ladder,
@@ -1297,7 +1304,7 @@ function LoadField({ name: key }: { name: string }) {
   const fromRecord = recordBore?.[key as keyof typeof recordBore]
   const flag = seatingFlag(key, seated, previewed, fields, seatedSources, t)
   const toDefault = resetsToDefault(key, suggestions, origin)
-  const refused = refusedAt(outcome, key, t, i18n)
+  const refused = refusedAt(outcome, changed, key, t, i18n)
   return (
     <NumberField
       spec={spec}
@@ -2094,7 +2101,11 @@ function GunPicker() {
         // an empty library: the list offers the way to fill it, in a new tab beside the load
         {...(firearms.length === 0 && {
           extra: [{ id: 'add', label: t('Add a firearm (opens a new tab)') }],
-          onExtra: () => window.open(`${basePath}/firearms/`, '_blank', 'noopener'),
+          onExtra: () => {
+            window.open(`${basePath}/firearms/`, '_blank', 'noopener')
+            // back in this tab, the library holds the firearm added there
+            window.addEventListener('focus', () => void readDesigns(), { once: true })
+          },
         })}
       />
       <FirearmChooser

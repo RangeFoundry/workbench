@@ -2427,7 +2427,7 @@
   "Barrel": "Lauf",
   "tab\u0004Powders": "Pulver",
   "Nothing was imported.": "Nichts wurde importiert.",
-  "Open or paste what Save, Export all or Copy JSON wrote. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.": "Öffnen oder fügen Sie ein, was Speichern, Alles exportieren oder JSON kopieren geschrieben hat. Eine Chronograph-Datei gehört zu einer Laborierung: Fügen Sie sie im Tab Chrono der Werkbank hinzu.",
+  "Open or paste what Save or Copy JSON wrote. Import takes what Export all wrote. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.": "Öffnen oder fügen Sie ein, was Speichern oder JSON kopieren geschrieben hat. Import liest, was Alles exportieren geschrieben hat. Eine Chronograph-Datei gehört zu einer Laborierung: Fügen Sie sie im Tab Chrono der Werkbank hinzu.",
   "These columns are not bullets, powders or cartridges. Pick the kind by hand, or use a table with headers such as Name, Diameter, Weight. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.": "Diese Spalten sind keine Geschosse, Treibladungspulver oder Patronen. Wählen Sie die Art von Hand oder nehmen Sie eine Tabelle mit Spaltenköpfen wie Name, Durchmesser, Gewicht. Eine Chronograph-Datei gehört zu einer Laborierung: Fügen Sie sie im Tab Chrono der Werkbank hinzu.",
   "Box label": "Etikett",
   "Box label of {name}": "Etikett von {name}",

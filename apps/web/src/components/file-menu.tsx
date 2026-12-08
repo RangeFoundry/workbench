@@ -839,7 +839,7 @@ function ImportReport({
       {report.skipped.length > 0 && (
         <p>
           {t(
-            'Open or paste what Save, Export all or Copy JSON wrote. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
+            'Open or paste what Save or Copy JSON wrote. Import takes what Export all wrote. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
           )}
         </p>
       )}

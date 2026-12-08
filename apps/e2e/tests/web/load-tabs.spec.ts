@@ -31,8 +31,14 @@ const storedCharges = (page: Page) =>
         const open = indexedDB.open(store)
         open.onerror = () => no(open.error)
         open.onsuccess = () => {
-          const all = open.result.transaction('records').objectStore('records').getAll()
-          all.onsuccess = () =>
+          const db = open.result
+          const all = db.transaction('records').objectStore('records').getAll()
+          all.onerror = () => {
+            db.close()
+            no(all.error)
+          }
+          all.onsuccess = () => {
+            db.close()
             ok(
               Object.fromEntries(
                 all.result
@@ -40,6 +46,7 @@ const storedCharges = (page: Page) =>
                   .map((r: { name: string; data: { charge: unknown } }) => [r.name, r.data.charge]),
               ),
             )
+          }
         }
       }),
     'rangefoundry-user-data',

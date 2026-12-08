@@ -36,6 +36,7 @@ export function Workspace({
   inputsLabel,
   resultsLabel: resultsName,
   className,
+  panel,
 }: {
   inputs: ReactNode
   results: ReactNode
@@ -49,6 +50,8 @@ export function Workspace({
   /** Name of the results tab below 48em, already translated; Results when absent. The results region keeps the name Results. */
   resultsLabel?: string
   className?: string
+  /** The panel of an outer tab, which it shows. */
+  panel?: { id: string; labelledBy: string } | undefined
 }) {
   const { i18n } = useLingui()
   const resultsLabel = i18n._({ id: 'workspace.results', message: 'Results' })
@@ -87,7 +90,10 @@ export function Workspace({
     }
   }, [show])
   return (
-    <div className={className ? `workspace ${className}` : 'workspace'}>
+    <div
+      className={className ? `workspace ${className}` : 'workspace'}
+      {...(panel && { id: panel.id, role: 'tabpanel', 'aria-labelledby': panel.labelledBy })}
+    >
       <Tabs value={tab} onChange={(v) => setTab(v ?? 'inputs')} className="workspace-tabs">
         <Tabs.List grow className="workspace-tablist">
           <Tabs.Tab value="inputs">

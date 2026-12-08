@@ -116,6 +116,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   const fileId = load.fileMenu.current?.id()
   const live = useRef({ load, tabs, active, unsaved })
   live.current = { load, tabs, active, unsaved }
+  /** A Save of Save and close is under way: the File menu writes its result into the load shown, so no other load is shown meanwhile. */
+  const saving = useRef(false)
 
   const titles = tabTitles(
     tabs.map((tb) => (tb.key === active ? load.name : (tb.title?.(t) ?? t('New load')))),
@@ -173,7 +175,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
 
   function switchTo(key: string) {
     const target = live.current.tabs.find((tb) => tb.key === key)
-    if (!target || key === live.current.active) return
+    if (!target || key === live.current.active || saving.current) return
     const current = snapshot()
     setTabs((ts) => replace(ts, current))
     install(target)
@@ -181,6 +183,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
 
   /** Adds `tab` and shows it; a shown load with nothing in it is replaced instead. */
   function add(tab: Tab) {
+    if (saving.current) return
     const { load, unsaved, active } = live.current
     const current = snapshot()
     const empty = load.fresh && !unsaved && !current.recordId
@@ -217,9 +220,15 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       // the user may have moved on while the records loaded: Save would write that load
       if (live.current.active !== key) return { saved: false }
     }
-    const saved = (await live.current.load.fileMenu.current?.save()) === true
-    // the snapshot for Undo must hold the saved state
-    await afterCommit()
+    saving.current = true
+    let saved = false
+    try {
+      saved = (await live.current.load.fileMenu.current?.save()) === true
+      // the snapshot for Undo must hold the saved state
+      await afterCommit()
+    } finally {
+      saving.current = false
+    }
     if (!saved && back) switchTo(back)
     return { saved, back }
   }
@@ -243,6 +252,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       if (choice === 'confirm') {
         const done = await saveTab(key)
         if (!done.saved) return
+        // an edit made while the write ran is not in the saved copy: the tab stays open with it
+        if (live.current.load.fileMenu.current?.snapshot().unsaved) return
         back = done.back
       }
     }
@@ -262,16 +273,24 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     )
   }
 
-  /** A closed tab back at index `at`, shown; a tab that opened its saved load since stays and is shown instead. */
+  /** A closed tab back at index `at`, shown. A tab that opened its saved load since: without edits it gives way to a closed draft; with edits the draft comes back as new unsaved work beside it; a closed tab without edits shows that tab instead. */
   function reopen(tab: Tab, at: number) {
+    if (saving.current) return
+    const { active, unsaved } = live.current
     const open = tab.recordId ? holding(tab.recordId) : undefined
-    if (open) return switchTo(open.key)
+    if (open && !tab.unsaved) return switchTo(open.key)
+    const edited = open !== undefined && (open.key === active ? unsaved : open.unsaved)
+    const back: Tab = edited
+      ? { ...tab, recordId: undefined, file: { initial: '', unsaved: true } }
+      : tab
     const current = snapshot()
     setTabs((ts) => {
-      const rest = replace(ts, current).filter((tb) => tb.key !== tab.key)
-      return [...rest.slice(0, at), tab, ...rest.slice(at)]
+      const rest = replace(ts, current).filter(
+        (tb) => tb.key !== tab.key && (edited || tb.key !== open?.key),
+      )
+      return [...rest.slice(0, at), back, ...rest.slice(at)]
     })
-    install(tab)
+    install(back)
   }
 
   /** Moves tab `key` to index `to`; each tab keeps its load and draft. */

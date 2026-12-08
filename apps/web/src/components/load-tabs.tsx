@@ -42,6 +42,10 @@ const tabIn = (list: HTMLElement | null, key?: string) =>
     key ? el.dataset.key === key : el.getAttribute('aria-selected') === 'true',
   )
 
+/** The workbench below the tabs, which shows the selected load. */
+export const loadPanelId = 'load-panel'
+export const loadTabId = (key: string) => `load-tab-${key}`
+
 /** The step of an arrow key along the row, 0 for another key. */
 const arrowStep = (key: string) => (key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0)
 
@@ -172,6 +176,8 @@ function TabRow({
               <button
                 type="button"
                 role="tab"
+                id={loadTabId(tb.key)}
+                aria-controls={loadPanelId}
                 data-key={tb.key}
                 className="load-tab-name"
                 aria-selected={tb.active}

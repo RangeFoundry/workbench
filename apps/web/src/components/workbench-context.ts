@@ -110,7 +110,7 @@ export type ResultState = {
   chartView: ChartView
   setChartView: (view: ChartView) => void
   /** Keeps the report's copy of the chart. */
-  showChart: (copy: SVGSVGElement | undefined) => void
+  showChart: (copy: Element[] | undefined) => void
   /** The run's status line; the Run button sits in the page bar. */
   status: string
 }

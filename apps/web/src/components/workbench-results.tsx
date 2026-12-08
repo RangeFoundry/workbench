@@ -199,8 +199,10 @@ const ResultChart = memo(function ResultChart() {
       view={chartView}
       onView={setChartView}
       onRender={(c) => {
-        const svg = c.getDom().querySelector('svg')
-        if (svg) showChart(chartCopy(svg))
+        const dom = c.getDom()
+        const svg = dom.querySelector('svg')
+        if (svg)
+          showChart(chartCopy(svg, dom.closest('.interior-chart')?.querySelector('.chart-key')))
       }}
       strip={strip}
       playKey={`${ok.id} ${ok.selected}`}

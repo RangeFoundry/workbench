@@ -20,7 +20,7 @@ import {
   Printer,
   Target,
 } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { type UsedKind, useAddress, usePageHost } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -92,7 +92,7 @@ export function UseInWorkbench({
   disabled,
 }: {
   href: string
-  onClick?: () => void
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void
   disabled?: boolean
 }) {
   const { i18n } = useLingui()
@@ -150,7 +150,7 @@ export function UseInWorkbench({
   )
 }
 
-/** A designer's "Use in this load": the browser's record once it is kept or being written (`flush` writes it before the link is followed), else the catalogue record it started from, unchanged; in the drawing's head, or with `phone` over the drawing below 48em. */
+/** A designer's "Use in this load": the browser's record once it is kept or being written (the link is followed once `flush` has written it; a refused write keeps the designer open), else the catalogue record it started from, unchanged; in the drawing's head, or with `phone` over the drawing below 48em. */
 export function DesignHandoff({
   kind,
   kept,
@@ -164,9 +164,11 @@ export function DesignHandoff({
   recordId: string
   /** The design shown: the record it started from, and whether its base is gone (`locked`). */
   design: { origin?: { id: string } | undefined; locked?: unknown }
-  flush: () => void
+  flush: () => Promise<boolean>
   phone?: boolean
 }) {
+  /** The click that follows the link once the draft is written. */
+  const written = useRef(false)
   const origin = design.origin?.id
   const href =
     kept === 'saved' || kept === 'saving'
@@ -175,8 +177,24 @@ export function DesignHandoff({
         ? workbenchHref(kind, origin)
         : undefined
   if (!href) return null
+  const follow = (e: MouseEvent<HTMLAnchorElement>) => {
+    const again = written.current
+    written.current = false
+    // a new window opens at once
+    if (again || e.metaKey || e.ctrlKey || e.shiftKey) {
+      void flush()
+      return
+    }
+    e.preventDefault()
+    const link = e.currentTarget
+    void flush().then((ok) => {
+      if (!ok) return
+      written.current = true
+      link.click()
+    })
+  }
   const button = (
-    <UseInWorkbench href={href} onClick={flush} disabled={design.locked !== undefined} />
+    <UseInWorkbench href={href} onClick={follow} disabled={design.locked !== undefined} />
   )
   return <div className={phone ? 'designer-phone-action' : 'designer-head-action'}>{button}</div>
 }

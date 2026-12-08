@@ -2070,16 +2070,16 @@ export function useWorkbenchState() {
     [printing, printMedia, seen],
   )
   /** The report's copy of the chart: taken after each draw, also in a hidden tab; a new run or step clears it. */
-  const reportCopy = useRef<SVGSVGElement | undefined>(undefined)
+  const reportCopy = useRef<Element[] | undefined>(undefined)
   const reportChart = useRef<HTMLDivElement | null>(null)
-  const showChart = useCallback((copy: SVGSVGElement | undefined) => {
+  const showChart = useCallback((copy: Element[] | undefined) => {
     reportCopy.current = copy
-    reportChart.current?.replaceChildren(...(copy ? [copy] : []))
+    reportChart.current?.replaceChildren(...(copy ?? []))
   }, [])
   // the report mounts after the chart may have drawn: its slot takes the last copy
   const chartSlot = useCallback((slot: HTMLDivElement | null) => {
     reportChart.current = slot
-    if (slot && reportCopy.current) slot.replaceChildren(reportCopy.current)
+    if (slot && reportCopy.current) slot.replaceChildren(...reportCopy.current)
   }, [])
   const [notes, setNotes] = useState('')
   /** Stored as they change; the load keeps their references (`sessionRefs`, in order, also those the store did not answer), links do not carry them. */
@@ -2612,7 +2612,7 @@ export function useWorkbenchState() {
     const signal = pick('powders')
     want('powder', ref)
     const id = parseRef(ref)?.id ?? ''
-    storedRecord(id)
+    return storedRecord(id)
       .then((raw) => {
         const r = userRecord.safeParse(raw)
         const built =
@@ -3398,7 +3398,7 @@ export function useWorkbenchState() {
     const signal = pick('cartridges')
     want('cartridge', ref)
     const id = parseRef(ref)?.id ?? ''
-    storedRecord(id)
+    return storedRecord(id)
       .then(async (raw) => {
         const r = userRecord.safeParse(raw)
         const resolved =
@@ -3420,7 +3420,7 @@ export function useWorkbenchState() {
     const signal = pick('bullets')
     want('bullet', ref)
     const id = parseRef(ref)?.id ?? ''
-    storedRecord(id)
+    return storedRecord(id)
       .then(async (raw) => {
         const r = userRecord.safeParse(raw)
         const resolved =
@@ -3666,23 +3666,25 @@ export function useWorkbenchState() {
     return q === 'length' ? shownLength('travel', system, si) : withUnit(q, system, si)
   }
 
-  const parts = nameParts({
-    cartridge,
-    cartridgeDesign,
-    bulletLabel,
-    bulletDesign,
-    powder,
-    powderLabel,
-    charge: shown('charge', 'mass'),
-  })
+  // the charge formatted when the name shows, so a tab behind the shown one follows the language
+  const parts = () =>
+    nameParts({
+      cartridge,
+      cartridgeDesign,
+      bulletLabel,
+      bulletDesign,
+      powder,
+      powderLabel,
+      charge: shown('charge', 'mass'),
+    })
   /** The generated name worded when it shows, its charge included: a tab behind the shown one keeps it. */
-  const generatedSay: Say = (t) => generatedName(parts, t)
+  const generatedSay: Say = (t) => generatedName(parts(), t)
   const generated = generatedSay(t)
   /** The load's name: the typed one, else the generated one; Save names the record and the file by it. */
   const name = loadName(customName, generated)
   const nameSay: Say = (t) => loadName(customName, generatedSay(t))
   /** The long name of the tooltip and the printed sheet: what the load holds, whatever its name. */
-  const fullNameSay: Say = (t) => fullName(parts, t)
+  const fullNameSay: Say = (t) => fullName(parts(), t)
 
   const { bulletFit, bulletParams } = bulletFilter(allDiameters, cartridge)
   const describeBullet = (b: BulletSummary) =>

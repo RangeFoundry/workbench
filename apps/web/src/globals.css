@@ -3128,12 +3128,6 @@ td.nowrap {
       line-height: 1.0625rem;
     }
 
-    .page-bar:has(.load-strip) .page-bar-status > * {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     .page-bar:has(.load-strip) .page-bar-status .file-status {
       margin-inline-start: 0;
       font-size: var(--mantine-font-size-xs);

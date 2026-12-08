@@ -50,7 +50,7 @@ import { FileMenu } from './file-menu.tsx'
 import { focusBack, focusIfLost } from './focus-back.ts'
 import { preloadInteriorChart } from './lazy-chart.tsx'
 import { LoadSheets, printSheets } from './load-sheets.tsx'
-import { LoadTabs } from './load-tabs.tsx'
+import { LoadTabs, loadPanelId, loadTabId } from './load-tabs.tsx'
 import { LotChartBlock, preloadLotChart } from './lot-rows.tsx'
 import { PageBar } from './page-bar.tsx'
 import { PrintReport } from './print-report.tsx'
@@ -1526,7 +1526,8 @@ export function Workbench() {
     (kind: UsedKind, id: string) => void putLinked({ [kind]: id }),
     [putLinked],
   )
-  const loadTitle = tabs.items.find((x) => x.active)?.title ?? ''
+  const shownTab = tabs.items.find((x) => x.active)
+  const loadTitle = shownTab?.title ?? ''
   const rangeTarget = useMemo(
     () =>
       ok && {
@@ -1657,7 +1658,8 @@ export function Workbench() {
                         onStored={stored}
                         onExported={reminder.exported}
                         onUnsaved={tabs.setUnsaved}
-                        drafted={tabs.drafted}
+                        // the draft keeps a load with something set: an empty load's typed name alone is unsaved
+                        drafted={tabs.drafted && !fresh}
                         savesInBrowser
                         onList={openList}
                         starts={startItems}
@@ -1699,6 +1701,12 @@ export function Workbench() {
               <Workspace
                 ref={workspace}
                 className="workbench"
+                // from 48em the load tabs name it; a phone lists the loads in a sheet
+                panel={
+                  phone || !shownTab
+                    ? undefined
+                    : { id: loadPanelId, labelledBy: loadTabId(shownTab.key) }
+                }
                 inputsLabel={t('Setup')}
                 resultsLabel={t('Chart and ladder')}
                 inputs={
