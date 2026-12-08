@@ -310,10 +310,13 @@ export function InteriorChart({
           limits: lines.map((l) => l.label).join(', '),
         })
       : t('Lines mark {events}.', { events: marked }),
+    lot?.length ? t("Dotted: the selected step at the lot's slower and faster burn rate.") : '',
     ladder
       ? t('The Ladder table gives the values.')
       : t('The Data button opens the values as a table.'),
-  ].join(' ')
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
     <div className="interior-chart">
       <Group gap="xs" className="chart-controls">

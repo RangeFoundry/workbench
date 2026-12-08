@@ -406,7 +406,7 @@ function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; syste
   const { t } = useTranslation()
   const { baseline, keepBaseline } = useResult()
   const kept = baseline?.id === ok.id
-  const before = kept ? undefined : baselineStep(baseline, ok.selected)
+  const before = kept ? undefined : baselineStep(baseline, ok)
   const changes = keyQuantities.flatMap((q) => keyDelta(q, ok, before, system) ?? [])
   const text = kept
     ? t('This run is the baseline.')
@@ -424,11 +424,16 @@ function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; syste
       <dt className="visually-hidden">{t('Baseline')}</dt>
       <dd key={ok.id} className="readout-delta" title={text || undefined}>
         <span>{text}</span>
-        {!kept && (
-          <Button variant="subtle" size="compact-xs" onClick={keepBaseline}>
-            {t('Keep as baseline')}
-          </Button>
-        )}
+        {/* shown on every run, so the line keeps its height and a kept button keeps the focus */}
+        <Button
+          variant="subtle"
+          size="compact-xs"
+          data-disabled={kept}
+          aria-disabled={kept}
+          onClick={() => !kept && keepBaseline()}
+        >
+          {t('Keep as baseline')}
+        </Button>
       </dd>
     </div>
   )

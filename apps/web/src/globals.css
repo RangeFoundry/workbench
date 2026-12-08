@@ -12502,6 +12502,12 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   .workbench .readouts.readout-list dt {
     font-size: var(--mantine-font-size-xs);
   }
+
+  /* the burn figure at the inspector's end, framed as beside the readouts */
+  .workbench .workspace-inputs > .burn-figure {
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px solid var(--line);
+  }
 }
 
 /* a narrower unit column gives a label such as "Case capacity (H₂O)" its one line, so the first column fits a low window */
@@ -12811,7 +12817,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   }
 
   .workbench .result[data-tab="results"]:has(.ladder-grid) .workbench-centre > .ladder-strip {
-    display: flex;
+    display: block;
   }
 }
 
@@ -12840,7 +12846,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   white-space: normal;
 }
 
-.ladder-grid td.num {
+.ladder-grid .num {
   font-variant-numeric: tabular-nums;
   text-align: end;
 }

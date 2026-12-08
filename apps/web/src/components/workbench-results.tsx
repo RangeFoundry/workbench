@@ -210,7 +210,7 @@ const ResultChart = memo(function ResultChart() {
           <Switch
             size={controlSize.row.toggle}
             label={t('Lot ±{percent}', {
-              percent: percentText(lot.rows?.fraction ?? defaultLotFraction),
+              percent: percentText(lot.rows?.fraction ?? lot.percent.si ?? defaultLotFraction),
             })}
             checked={lotShown}
             onChange={(e) => setLotShown(e.currentTarget.checked)}
@@ -320,7 +320,7 @@ function ResultTabBar({
     <div className="result-tabbar">
       <Tabs.List ref={listRef} className="result-tablist">
         {shownTabs.map(([v, label], i) => (
-          // before the first run only the tab with content: the figure of a low window
+          // before the first run only the tab with content: the desktop figure
           <Tabs.Tab
             key={v}
             value={v}
@@ -659,7 +659,7 @@ export const ResultsArea = memo(function ResultsArea() {
       data-tab={ok ? tab : undefined}
     >
       <Tabs
-        // before the first run a low window shows the figure, the one panel with content
+        // before the first run the desktop shows the figure, the one panel with content
         value={figureTab && !outcome ? 'cartridge' : tab}
         onChange={(v) => choose((v ?? 'results') as ResultTab)}
         className="result-tabs workbench-results"

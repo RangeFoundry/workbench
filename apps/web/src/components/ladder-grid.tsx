@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useRef } from 'react'
+import { type KeyboardEvent, useEffect, useRef } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber } from '../i18n/number.ts'
 import { formatQuantity } from '../lib/units.ts'
@@ -17,19 +17,31 @@ const moves: Record<string, (i: number, last: number) => number> = {
 export function LadderGrid() {
   const { ok, steps, system, stale, stepValue, select } = useResult()
   const { t } = useTranslation()
-  const rows = useRef<HTMLTableSectionElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const [selectedStep, runId] = [ok?.selected, ok?.id]
+  useEffect(() => {
+    // the grid's own scroll only, the row clear of the sticky head: scrollIntoView would move the page as well
+    const b = box.current
+    const row = b?.querySelector('tbody > tr[aria-selected="true"]')
+    if (!b || !row || selectedStep === undefined) return
+    const [r, br] = [row.getBoundingClientRect(), b.getBoundingClientRect()]
+    const top = br.top + (b.querySelector('thead')?.getBoundingClientRect().height ?? 0)
+    const bottom = br.top + b.clientTop + b.clientHeight
+    if (r.top < top) b.scrollTop -= top - r.top
+    else if (r.bottom > bottom) b.scrollTop += r.bottom - bottom
+  }, [selectedStep, runId])
   if (!ok) return null
   const valid = steps.filter((s) => s.body)
   const ratioShown = steps.some((s) => s.d?.ratio !== undefined)
   const onKeyDown = (e: KeyboardEvent) => {
     const move = moves[e.key]
-    if (!move) return
+    if (!move || e.altKey || e.ctrlKey || e.metaKey) return
     e.preventDefault()
     const at = valid.findIndex((s) => s.n - 1 === ok.selected)
     const to = valid[move(Math.max(at, 0), valid.length - 1)]
     if (!to) return
     select(to.n - 1)
-    rows.current?.querySelector<HTMLElement>(`tr[data-step="${to.n}"]`)?.focus()
+    box.current?.querySelector<HTMLElement>(`tr[data-step="${to.n}"]`)?.focus()
   }
   const pressure = (si: number) => formatQuantity('pressure', system, si)
   const range = (s: ShownStep) =>
@@ -40,7 +52,7 @@ export function LadderGrid() {
     })
   const units = { unit: system.pressure.symbol }
   return (
-    <div className="ladder-grid-scroll">
+    <div ref={box} className="ladder-grid-scroll">
       <table
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the data grid pattern of the ARIA Authoring Practices: its rows take the focus and the arrow keys
         role="grid"
@@ -52,16 +64,26 @@ export function LadderGrid() {
         <thead>
           <tr>
             <th scope="col">{t('Step')}</th>
-            <th scope="col">{ladderLead(ok, t)[0]}</th>
-            <th scope="col">{t('Peak ({unit})', units)}</th>
-            <th scope="col">{t('% of Pmax')}</th>
-            <th scope="col">{t('Pressure range ({unit})', units)}</th>
-            <th scope="col">{t('Velocity ({unit})', { unit: system.velocity.symbol })}</th>
+            <th scope="col" className="num">
+              {ladderLead(ok, t)[0]}
+            </th>
+            <th scope="col" className="num">
+              {t('Peak ({unit})', units)}
+            </th>
+            <th scope="col" className="num">
+              {t('% of Pmax')}
+            </th>
+            <th scope="col" className="num">
+              {t('Pressure range ({unit})', units)}
+            </th>
+            <th scope="col" className="num">
+              {t('Velocity ({unit})', { unit: system.velocity.symbol })}
+            </th>
             {ratioShown && <th scope="col">{t('Case fill')}</th>}
             <th scope="col">{t('Flags')}</th>
           </tr>
         </thead>
-        <tbody ref={rows} onKeyDown={onKeyDown}>
+        <tbody onKeyDown={onKeyDown}>
           {steps.map((s) => {
             const selected = s.n - 1 === ok.selected
             return (
@@ -70,21 +92,21 @@ export function LadderGrid() {
                 data-step={s.n}
                 aria-selected={selected}
                 aria-disabled={!s.body || undefined}
-                tabIndex={selected ? 0 : -1}
+                tabIndex={s.body ? (selected ? 0 : -1) : undefined}
                 onClick={() => s.body && select(s.n - 1)}
               >
                 <td>{s.main ? t('{label}, as entered', { label: s.label }) : s.label}</td>
                 <td className="num">{stepValue(s)}</td>
                 <td className="num">{s.body && pressure(s.body.pressureRange.nominalPressure)}</td>
                 <td className="num">
-                  {s.d?.ofMax ? `${formatNumber(s.d.ofMax.percent, 0)} %` : ''}
+                  {s.d?.ofMax ? `${formatNumber(s.d.ofMax.percent, 0)} %` : s.body && t('no limit')}
                 </td>
                 <td className="num">{range(s)}</td>
                 <td className="num">
                   {s.body && formatQuantity('velocity', system, s.body.result.muzzleVelocity)}
                 </td>
                 {ratioShown && <td>{s.at && s.d && loadRatioText(s.at, s.d.ratio, t)}</td>}
-                <td>{s.flag || s.error ? flagView(s.flag ?? t('model error')) : ''}</td>
+                <td>{s.flag || s.error ? flagView(s.flag ?? t('model error')) : t('none')}</td>
               </tr>
             )
           })}

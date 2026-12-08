@@ -2313,6 +2313,7 @@
   "No change against the baseline": "Keine Änderung gegenüber der Referenz",
   "This run is the baseline.": "Diese Berechnung ist die Referenz.",
   "Lot ±{percent}": "Los ±{percent}",
+  "Dotted: the selected step at the lot's slower and faster burn rate.": "Gepunktet: der gewählte Schritt mit der langsameren und der schnelleren Abbrandgeschwindigkeit des Loses.",
   "{low} to {high}": "{low} bis {high}",
   "Peak ({unit})": "Spitze ({unit})",
   "% of Pmax": "% von Pmax",

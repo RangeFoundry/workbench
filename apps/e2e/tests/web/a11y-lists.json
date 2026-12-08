@@ -299,7 +299,7 @@
       "rule": "color-contrast",
       "node": "tr[data-step=",
       "where": "workbench",
-      "reason": "Cell of a ladder grid row below the visible part of the window or of its scroll box (the page or the grid scrolls to it), which axe reports as covered. The rows use the page's text color on the page background: 5:1 or more in both themes."
+      "reason": "Cell of a ladder grid row below the visible part of the window or of its scroll box (the page or the grid scrolls to it), which axe reports as covered. The cells use the text, muted or warning color on the page background or, in the selected row, the info fill: 5.7:1 or more in both themes."
     },
     {
       "rule": "color-contrast",
