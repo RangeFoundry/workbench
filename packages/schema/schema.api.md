@@ -1701,6 +1701,11 @@ export const shotGroup: z.ZodObject<{
 }>;
 
 // @public
+export const shotgunOnly: (p: {
+    scope?: readonly string[] | undefined;
+}) => boolean;
+
+// @public
 export const shotString: z.ZodObject<{
     load: z.ZodOptional<z.ZodString>;
     label: z.ZodOptional<z.ZodString>;

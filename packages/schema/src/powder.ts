@@ -129,6 +129,10 @@ const powderSourceModel = z.object({
 export const powderScopes: z.ZodEnum<{ rifle: 'rifle'; handgun: 'handgun'; shotgun: 'shotgun' }> =
   z.enum(['rifle', 'handgun', 'shotgun'])
 
+/** A powder whose maker states shotgun use only: the metallic cartridges the models compute leave it out. */
+export const shotgunOnly = (p: { scope?: readonly string[] | undefined }): boolean =>
+  p.scope !== undefined && p.scope.length > 0 && p.scope.every((s) => s === 'shotgun')
+
 /** Each maker's chart is its own scale, so the entries stay apart and carry no merged number. */
 const powderBurnRateCharts = z
   .array(
