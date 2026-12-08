@@ -26,6 +26,14 @@
       "value": 0.462
     }
   ],
+  "construction": {
+    "raw": "custom quality jacket form-fits the lead-alloy core",
+    "structure": "cup-and-core",
+    "core": {
+      "material": "lead-alloy"
+    },
+    "jacket": {}
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -34,6 +42,17 @@
         "url": "https://www.nosler.com/30-caliber-168gr-hpbt-custom-competition-100ct.html",
         "retrieved": "2026-09-05",
         "fields": ["diameter", "mass", "length", "ballisticCoefficients", "base.type", "tip.type"]
+      },
+      {
+        "source": "nosler",
+        "url": "https://www.nosler.com/30-caliber-168gr-hpbt-custom-competition-100ct.html",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.structure", "construction.core", "construction.jacket"],
+        "kind": "derived"
       }
     ]
   }

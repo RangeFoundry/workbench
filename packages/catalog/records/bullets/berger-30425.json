@@ -41,6 +41,16 @@
   "recommendedTwist": {
     "value": 304.8
   },
+  "construction": {
+    "raw": "J4 Precision Jackets, consistent core; most Berger bullets have a copper jacket and a lead core (all but Match Solid)",
+    "structure": "cup-and-core",
+    "core": {
+      "material": "lead"
+    },
+    "jacket": {
+      "material": "copper"
+    }
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -59,6 +69,23 @@
           "ballisticCoefficients",
           "recommendedTwist"
         ]
+      },
+      {
+        "source": "berger-bullets",
+        "url": "https://bergerbullets.com/product/30-caliber-168-grain-hybrid-target/",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "berger-bullets",
+        "url": "https://bergerbullets.com/faq/",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.structure", "construction.core", "construction.jacket.material"],
+        "kind": "derived"
       }
     ]
   }

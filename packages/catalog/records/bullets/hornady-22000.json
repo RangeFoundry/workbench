@@ -10,6 +10,13 @@
   "mass": {
     "value": 1.555
   },
+  "construction": {
+    "raw": "match-grade AMP jacket, non-lead core of a frangible copper alloy",
+    "core": {
+      "material": "copper-alloy"
+    },
+    "jacket": {}
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -19,6 +26,24 @@
         "retrieved": "2026-10-08",
         "page": "91",
         "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "hornady-2026-product-catalog",
+        "url": "https://static.hornady.media/presscenter/docs/1411008168-1768498925-Hornady-2026-Product-Catalog.pdf",
+        "retrieved": "2026-12-08",
+        "page": "91",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "hornady-manufacturing",
+        "url": "https://www.hornady.com/bullets/ntx",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.core", "construction.jacket"],
+        "kind": "derived"
       }
     ]
   }
