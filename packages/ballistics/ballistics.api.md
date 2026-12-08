@@ -849,7 +849,10 @@ export function leastSpecValue(values: readonly {
 }[], side: string, symbol: string): number | undefined;
 
 // @public
-export function limitingCharge(solutions: readonly ChargeSolution[]): {
+export function limitingCharge(solved: readonly {
+    kind: ChargeTargetKind;
+    solution: ChargeSolution;
+}[]): {
     solution: ChargeSolution;
     limiting: number;
 };

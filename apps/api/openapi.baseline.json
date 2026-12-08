@@ -14503,7 +14503,7 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
-                      "description": "Model runs made, scan included"
+                      "description": "Model runs made, scan included, over both targets with a second target"
                     },
                     "reachable": {
                       "type": "object",

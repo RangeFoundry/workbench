@@ -99,11 +99,10 @@ function percentTarget(
   }
 }
 
-/** The 422 body of a target the solver did not reach, with the reachable values. */
+/** The 422 body of a target the solver did not reach, with the requested targets and the reachable values. */
 function unreachedAnswer(
   solution: Extract<Results['chargeSolve'], { reached: false }>,
-  target: object,
-  refused: object = {},
+  targets: object,
 ) {
   const { failure } = solution
   return unprocessableAnswer(
@@ -111,7 +110,7 @@ function unreachedAnswer(
     failure
       ? `no scanned charge gives a valid run: interior ${failure.reason}${failure.field ? ` (${failure.field})` : ''}`
       : `charge solver: ${solution.reason}`,
-    { target, ...refused, reachable: solution.reachable, failure, units: responseUnits.m3 },
+    { ...targets, reachable: solution.reachable, failure, units: responseUnits.m3 },
   )
 }
 
@@ -207,26 +206,30 @@ export async function runChargeTarget(
   }
 
   const options = m3Options(caps.chargeSteps, body.options)
-  const solutions = []
+  const solved = []
   // one task per target, in turn: each keeps the deadline of one solve
   for (const { target } of chosen)
-    solutions.push(
-      await context.compute.run({
+    solved.push({
+      kind: target.kind,
+      solution: await context.compute.run({
         kind: 'chargeSolve',
         load: { ...body.load, propellant },
         target,
         options: { bulkDensity, options },
       }),
-    )
-  const { solution, limiting } = limitingCharge(solutions)
-  const { name, echo } = nth(chosen, limiting)
-  const naming = (field: string) => (chosen.length > 1 ? { [field]: name } : {})
-  if (!solution.reached)
-    return { status: 422, payload: unreachedAnswer(solution, echo, naming('refusedTarget')) }
-  const targets = {
+    })
+  const { solution, limiting } = limitingCharge(solved)
+  const evaluationCount = solved.reduce((n, s) => n + s.solution.evaluationCount, 0)
+  const named = (field: string) => ({
     ...Object.fromEntries(chosen.map((c) => [c.name, c.echo])),
-    ...naming('limitingTarget'),
-  }
+    ...(chosen.length > 1 && { [field]: nth(chosen, limiting).name }),
+  })
+  if (!solution.reached)
+    return {
+      status: 422,
+      payload: unreachedAnswer({ ...solution, evaluationCount }, named('refusedTarget')),
+    }
+  const targets = named('limitingTarget')
   // the pressure range, limits and warnings at the solved charge, as `POST /interior` gives them
   const load = { ...body.load, propellant, charge: solution.charge }
   const tolerances = overlay(pressureToleranceDefaults, body.tolerances)
@@ -240,6 +243,13 @@ export async function runChargeTarget(
   const checked = limitCheck(range, cartridge, { result, load }, body.pressureLimit)
   return {
     status: 200,
-    payload: chargeAnswer({ solution, targets, run: result, range, checked, powder }),
+    payload: chargeAnswer({
+      solution: { ...solution, evaluationCount },
+      targets,
+      run: result,
+      range,
+      checked,
+      powder,
+    }),
   }
 }

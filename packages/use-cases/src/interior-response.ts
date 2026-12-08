@@ -411,7 +411,7 @@ export const chargeTargetResponse: z.ZodType = z.looseObject({
     'Target quantity of the run at the charge, of the limiting target with a second target, unit of its kind',
   ),
   relativeTolerance: num('Relative tolerance on the target, 1'),
-  evaluationCount: int('Model runs made, scan included'),
+  evaluationCount: int('Model runs made, scan included, over both targets with a second target'),
   reachable: z
     .looseObject({
       minValue: extreme('Lowest target value over the valid scanned charges'),

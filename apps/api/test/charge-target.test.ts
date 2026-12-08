@@ -191,6 +191,14 @@ describe('POST /interior/charge-target', () => {
     })
     expect(swapped.body.limitingTarget).toBe('target')
     expect(swapped.body.charge).toBe(body.charge)
+    // a pressure no allowed charge reaches sets no bound
+    const unbound = await post({
+      load,
+      target: velocity,
+      secondTarget: { kind: 'peakPressure', value: 1e11 },
+    })
+    expect(unbound.status).toBe(200)
+    expect(unbound.body.limitingTarget).toBe('target')
   })
 
   it('refuses two targets where one is not reached and names it', async () => {
@@ -200,7 +208,13 @@ describe('POST /interior/charge-target', () => {
       secondTarget: { kind: 'muzzleVelocity', value: 1 },
     })
     expect(status).toBe(422)
-    expect(body).toMatchObject({ reason: 'belowRange', refusedTarget: 'secondTarget', notice })
+    expect(body).toMatchObject({
+      reason: 'belowRange',
+      target: { kind: 'peakPressure', value: 1e8 },
+      secondTarget: { kind: 'muzzleVelocity', value: 1 },
+      refusedTarget: 'secondTarget',
+      notice,
+    })
   })
 
   it('refuses a percentage without a compared limit', async () => {

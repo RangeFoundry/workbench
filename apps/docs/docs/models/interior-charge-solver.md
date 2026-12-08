@@ -80,7 +80,7 @@ $$
 
 Code: `packages/ballistics/src/interior/charge-solver.ts`, `limitingCharge`.
 
-The target with the smaller charge is the limiting target, the first on a tie, and the answer carries its value and reachable range. Where one target is refused, the answer is the first refusal. For a quantity that rises with the charge (peak pressure, muzzle velocity, load ratio), the run at the smaller charge stays at or below the other target value.
+The target with the smaller charge is the limiting target, the first on a tie, and the answer carries its value and reachable range. A target of peak pressure, muzzle velocity or load ratio above every value the allowed charges reach (`aboveRange`) sets no bound while the other target is reached. Any other refusal of a target, or two such targets, gives the first refusal. For a quantity that rises with the charge (peak pressure, muzzle velocity, load ratio), the run at the smaller charge stays at or below the other target value.
 
 ### Refusals
 

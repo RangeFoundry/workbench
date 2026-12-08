@@ -1,6 +1,7 @@
 import { InputError, nth } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
 import {
+  type ChargeRefusal,
   type ChargeSolution,
   type ChargeTargetKind,
   chargeUpperBound,
@@ -248,19 +249,40 @@ describe('solveCharge branches, with an injected run, invalid runs', () => {
   })
 })
 
-describe('limitingCharge', () => {
-  const reached = (charge: number) => ({ reached: true, charge }) as ChargeSolution
-  const refused = { reached: false, reason: 'aboveRange', evaluationCount: 32 } as const
+const reached = (charge: number) => ({ reached: true, charge }) as ChargeSolution
+const refused = (reason: ChargeRefusal): ChargeSolution => ({
+  reached: false,
+  reason,
+  evaluationCount: 32,
+})
+const velocity = (solution: ChargeSolution) => ({ kind: 'muzzleVelocity' as const, solution })
+const barrel = (solution: ChargeSolution) => ({ kind: 'barrelTime' as const, solution })
 
+describe('limitingCharge', () => {
   it('takes the smaller charge, the first on a tie', () => {
-    expect(limitingCharge([reached(0.003), reached(0.0027)])).toEqual({
+    expect(limitingCharge([velocity(reached(0.003)), barrel(reached(0.0027))])).toEqual({
       solution: reached(0.0027),
       limiting: 1,
     })
-    expect(limitingCharge([reached(0.003), reached(0.003)]).limiting).toBe(0)
+    expect(limitingCharge([velocity(reached(0.003)), velocity(reached(0.003))]).limiting).toBe(0)
   })
 
-  it('answers the first refusal', () => {
-    expect(limitingCharge([reached(0.001), refused])).toEqual({ solution: refused, limiting: 1 })
+  it('takes the reached charge where a rising quantity lies above its range', () => {
+    const solved = [velocity(refused('aboveRange')), velocity(reached(0.003))]
+    expect(limitingCharge(solved)).toEqual({ solution: reached(0.003), limiting: 1 })
+    expect(
+      limitingCharge([velocity(refused('aboveRange')), velocity(refused('aboveRange'))]).limiting,
+    ).toBe(0)
+  })
+
+  it('answers the first other refusal', () => {
+    const below = refused('belowRange')
+    expect(limitingCharge([velocity(reached(0.001)), velocity(below)])).toEqual({
+      solution: below,
+      limiting: 1,
+    })
+    expect(limitingCharge([barrel(refused('aboveRange')), velocity(reached(0.001))]).limiting).toBe(
+      0,
+    )
   })
 })
