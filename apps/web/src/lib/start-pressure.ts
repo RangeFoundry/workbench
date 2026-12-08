@@ -66,7 +66,14 @@ export function startPressureDefault(a: {
           ),
     }
   })()
-  if (!eitherBarrel) return chosen
+  if (barrel !== undefined) return chosen
+  if (!eitherBarrel)
+    return {
+      ...chosen,
+      source: t('{source}; barrel length assumed: the rifle barrel of a rifle cartridge', {
+        source: chosen.source,
+      }),
+    }
   return {
     ...chosen,
     source: t(
@@ -76,15 +83,24 @@ export function startPressureDefault(a: {
   }
 }
 
-/** The 30 MPa a powder fitted without a start pressure of its own kept in a known barrel of 300 mm or longer under the rule before, which a load saved then holds as no value; undefined elsewhere. */
-export function fittedRifleStart(a: {
+/** The start pressure of the rule before this one, which a load saved without a value ran at: an unknown construction counted as monolithic, a powder fitted without a start pressure of its own kept 30 MPa in a rifle barrel, and an assumed or missing barrel took the higher of handgun and rifle. */
+export function formerStartPressure(a: {
   barrel: number | undefined
-  barrelAssumed?: boolean | undefined
+  barrelAssumed: boolean
+  construction: StructureFields | undefined
   current: number
   fittedPowder: boolean
-}): number | undefined {
-  if (a.current !== citedDefaults.startPressure.si || !a.fittedPowder || a.barrelAssumed) return
-  return a.barrel !== undefined && a.barrel >= handgunBarrelLengthLimit ? a.current : undefined
+}): number {
+  const { current } = a
+  if (current !== citedDefaults.startPressure.si) return current
+  const construction = structureOf(a.construction?.structure)?.construction ?? 'monolithic'
+  const handgun = defaultStartPressure(barrelLengthByClass.pistol, construction).value
+  const rifle = a.fittedPowder
+    ? current
+    : defaultStartPressure(barrelLengthByClass.rifle, construction).value
+  const barrel = !a.barrelAssumed && a.barrel !== undefined && a.barrel > 0 ? a.barrel : undefined
+  if (barrel === undefined) return Math.max(handgun, rifle)
+  return barrel < handgunBarrelLengthLimit ? handgun : rifle
 }
 
 /** The by-construction default of the rule before an unknown construction or an assumed barrel erred high, which a load saved then holds as a value; undefined where that rule gave no by-construction value (a saved load left the others out). */

@@ -155,7 +155,7 @@ import {
 } from '../lib/seating-ladder.ts'
 import {
   earlierStartPressure,
-  fittedRifleStart,
+  formerStartPressure,
   keptStartPressure,
   startPressureDefault,
 } from '../lib/start-pressure.ts'
@@ -1074,8 +1074,8 @@ function startRecordsPending(a: {
   return a.cartridge !== undefined && !a.barrelKnown && !a.read.includes(a.cartridge)
 }
 
-/** What an opened load's start pressure does once its records are in: whether it follows the current default, and the value it moved from, if any. A load without one follows already; one that ran at the fit's 30 MPa in a rifle barrel moved. */
-function openedStartMove(a: {
+/** What an opened load's start pressure does once its records are in: whether it follows the current default, and the value it moved from, if any. A load without one follows already and moved from the value of the rule before. */
+export function openedStartMove(a: {
   opened: { held: boolean; marked: boolean | undefined }
   si: number | undefined
   current: number
@@ -1089,9 +1089,10 @@ function openedStartMove(a: {
 }): { follow: boolean; was: number | undefined } {
   const { opened, si, current, barrel } = a
   if (!opened.held) {
-    const former = fittedRifleStart({
+    const former = formerStartPressure({
       barrel,
       barrelAssumed: barrel === a.barrelDefault?.si && a.barrelDefault?.assumed === true,
+      construction: a.construction,
       current: a.settings,
       fittedPowder: a.fittedPowder,
     })
@@ -1839,6 +1840,8 @@ export function useWorkbenchState() {
   const gunPending = useRef(false)
   /** An opened load's start pressure, while its records arrive; `marked`: the load saved it as a default, `undefined` for a load saved before the mark. */
   const openedStart = useRef<{ held: boolean; marked: boolean | undefined }>(undefined)
+  /** The line that says an opened load's start pressure moved; the first run's status keeps it. */
+  const startMoved = useRef<LinguiSay>(undefined)
   /** Counts the opened loads: the same firearm chosen again is no change of `firearm`. */
   const [opens, setOpens] = useState(0)
   const powderTab = usePowderTab()
@@ -2375,6 +2378,7 @@ export function useWorkbenchState() {
 
   function reset() {
     setCustomName(undefined)
+    startMoved.current = undefined
     powderTab.open(undefined)
     setAsked({})
     setDropped([])
@@ -3035,7 +3039,9 @@ export function useWorkbenchState() {
     showChart(undefined)
     setOutcome(ok)
     setBaseline((b) => b ?? ok)
-    setStatus({ prefix: (t) => t('Simulation done. ') })
+    const moved = startMoved.current
+    startMoved.current = undefined
+    setStatus({ prefix: (t, i18n) => (moved ? `${moved(t, i18n)} ` : '') + t('Simulation done. ') })
     // the sampled band of the step shown first follows the result: it takes up to its time budget
     const bandController = new AbortController()
     bandRequest.current = bandController
@@ -3968,7 +3974,7 @@ export function useWorkbenchState() {
       })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- on a change of a default or of what follows
   }, [suggestionKey, followed, seatedVolume])
-  // once the opened load's records have arrived, a start pressure it saved as a default, or one equal to the default of the earlier rule (saved before the mark), follows the current rule
+  // once the opened load's records (and without a known barrel its cartridge record) have arrived, a start pressure it saved as a default, or one equal to the default of the earlier rule (saved before the mark), follows the current rule; one it did not save says what it moved from
   useEffect(() => {
     const opened = openedStart.current
     if (!opened) return
@@ -3998,14 +4004,14 @@ export function useWorkbenchState() {
     if (move.was === undefined) return
     const was = withUnit('pressure', system, move.was)
     const now = withUnit('pressure', system, current.si)
-    setStatus({
-      say: (t) =>
-        t(
-          'The start pressure {was} was the default of an earlier rule: it now follows the current one, {now}.',
-          { was, now },
-        ),
-    })
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records and the firearm library have arrived
+    const say: LinguiSay = (t) =>
+      t(
+        'The start pressure {was} was the default of an earlier rule: it now follows the current one, {now}.',
+        { was, now },
+      )
+    startMoved.current = say
+    setStatus({ say })
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records, the firearm library and the cartridge record have arrived
   }, [asked, firearm, firearmsRead, opens, groove, grooveFailed])
   const [dragModel] = useDragModel()
   const bc = bcOf(bulletNow, dragModel)

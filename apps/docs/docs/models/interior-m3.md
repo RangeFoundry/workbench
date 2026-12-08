@@ -613,8 +613,8 @@ The workbench fills each run field the user did not type from a record, the fire
 
 The figures below are model output of `interior`, not load data and not measurements. Two reference runs, each default varied alone with the others held:
 
-- 308 Win: cartridge record `308-win`, capacity record `308-win-wikipedia` (3.629 cm³), powder record `reload-swiss-rs52`, 2.95 g, bullet record `sierra-2200` (10.886 g, no length: 30.86 mm typed, unverified), COAL 71.1 mm, barrel 600 mm. Start pressure 30 MPa: a known rifle barrel with a catalogue powder.
-- 9 mm Luger: cartridge record `9-mm-luger`, capacity record `9-mm-luger-wikipedia` (0.862 cm³), powder record `reload-swiss-rs24`, 0.42 g, bullet record `sierra-8120` (8.1 g, no length: 15.0 mm typed, unverified), COAL 27.7 mm, barrel 122 mm. Start pressure 50 MPa: a known handgun barrel, and the record's construction has no structure, so monolithic is assumed.
+- 308 Win: cartridge record `308-win`, capacity record `308-win-wikipedia` (3.629 cm³), powder record `reload-swiss-rs52`, 2.95 g, bullet record `sierra-2200` (10.886 g, no length: 30.86 mm typed, unverified), COAL 71.1 mm, barrel 600 mm. Start pressure held at 30 MPa.
+- 9 mm Luger: cartridge record `9-mm-luger`, capacity record `9-mm-luger-wikipedia` (0.862 cm³), powder record `reload-swiss-rs24`, 0.42 g, bullet record `sierra-8120` (8.1 g, no length: 15.0 mm typed, unverified), COAL 27.7 mm, barrel 122 mm. Start pressure held at 50 MPa.
 
 Charge, barrel and COAL are the maximum charge, the barrel and the C.O.L. of the rows "308 Win. 168 HPBT Sierra" with RS52 and "9 mm Luger 125 FMJ Sierra" with RS24 of the [Reload Swiss Ladedaten Guide 2025](https://www.reload-swiss.com/Reload%20Swiss/Service/Brosch%C3%BCren%20und%20Produktdatenbl%C3%A4tter/Reload-Swiss-Ladedaten-Guide-2025-DE-EN.pdf). The volume is the capacity less the bullet below the case mouth, the travel the barrel less the seated bullet base, with the COAL held. Peak breech pressure bar / muzzle velocity m/s, model output:
 

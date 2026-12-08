@@ -1,12 +1,12 @@
 import { bulletStructures } from '@rangefoundry/ballistics'
 import { constructionFields } from '@rangefoundry/schema'
 import { expect, it } from 'vitest'
-import { followWrites } from '../src/components/use-workbench-load.ts'
+import { followWrites, openedStartMove } from '../src/components/use-workbench-load.ts'
 import { english } from '../src/i18n/translate.ts'
 import type { Suggestions } from '../src/lib/input-defaults.ts'
 import {
   earlierStartPressure,
-  fittedRifleStart,
+  formerStartPressure,
   keptStartPressure,
   startPressureDefault,
 } from '../src/lib/start-pressure.ts'
@@ -138,14 +138,72 @@ it('tells a kept start pressure equal to the current or the earlier default from
   expect(keptStartPressure(30.8e6, 50e6, undefined)).toBeUndefined()
 })
 
-it('gives the 30 MPa a fitted powder kept in a known rifle barrel under the rule before, and nothing elsewhere', () => {
-  const former = (barrel: number, barrelAssumed: boolean, fittedPowder = true, current = cited) =>
-    fittedRifleStart({ barrel, barrelAssumed, current, fittedPowder })
-  expect(former(rifle, false)).toBe(30e6)
+it('gives the start pressure of the rule before, which a load saved without a value ran at', () => {
+  const former = (
+    barrel: number | undefined,
+    barrelAssumed: boolean,
+    structure?: string,
+    fittedPowder = true,
+    current = cited,
+  ) =>
+    formerStartPressure({
+      barrel,
+      barrelAssumed,
+      construction: structure === undefined ? undefined : { structure },
+      current,
+      fittedPowder,
+    })
   expect([
+    former(rifle, false),
+    former(rifle, false, 'cup-and-core', false),
     former(rifle, true),
-    former(pistol, false),
-    former(rifle, false, false),
-    former(rifle, false, true, 28e6),
-  ]).toEqual([undefined, undefined, undefined, undefined])
+    former(undefined, false, 'cup-and-core'),
+    former(pistol, false, 'cup-and-core'),
+    former(rifle, false, undefined, true, 28e6),
+  ]).toEqual([30e6, 29.2e6, 50e6, 30.8e6, 30.8e6, 28e6])
+})
+
+it('lets an opened load follow the current rule where it saved a default, and names the value it moved from', () => {
+  const move = (
+    opened: { held: boolean; marked: boolean | undefined },
+    si: number | undefined,
+    current: number,
+    o: { barrel: number; assumed?: true; structure?: string; designed?: true },
+  ) =>
+    openedStartMove({
+      opened,
+      si,
+      current,
+      barrel: o.barrel,
+      barrelDefault: o.assumed ? { si: o.barrel, source: '', assumed: true } : undefined,
+      construction: o.structure === undefined ? undefined : { structure: o.structure },
+      settings: cited,
+      fittedPowder: !o.designed,
+      recordStart: false,
+    })
+  // a typed powder: the earlier rule held no value for a fitted one in a rifle barrel
+  const settingsBarrel = {
+    barrel: 0.61,
+    assumed: true,
+    structure: 'cup-and-core',
+    designed: true,
+  } as const
+  expect([
+    // saved as a default
+    move({ held: true, marked: true }, 50e6, 29.2e6, { barrel: rifle }),
+    // saved before the mark, equal to the earlier rule's value
+    move({ held: true, marked: undefined }, 29.2e6, 30.8e6, settingsBarrel),
+    // typed: the empty list
+    move({ held: true, marked: false }, 29.2e6, 30.8e6, settingsBarrel),
+    // not saved, a fitted powder in a known rifle barrel
+    move({ held: false, marked: undefined }, undefined, 29.2e6, { barrel: rifle }),
+    // not saved, no firearm, a construction not stated
+    move({ held: false, marked: undefined }, undefined, 29.2e6, { barrel: rifle, assumed: true }),
+  ]).toEqual([
+    { follow: true, was: 50e6 },
+    { follow: true, was: 29.2e6 },
+    { follow: false, was: undefined },
+    { follow: false, was: 30e6 },
+    { follow: false, was: 50e6 },
+  ])
 })

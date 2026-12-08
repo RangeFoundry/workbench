@@ -41,7 +41,7 @@ test('a copied link runs where its bullet and powder records are missing, at a h
   // the cartridge record's limit is read from its file after the page loads
   await openMore(missing, 'cartridge')
   await expect(form.getByRole('textbox', { name: /^Pmax/ })).toHaveValue('4150')
-  // without the bullet record the construction is not known, without the firearm the barrel is assumed: both err high
+  // the run without the bullet and powder records peaks higher than the one with them
   const peak = (line: string | null) => Number(/peak (\d+) bar/.exec(line ?? '')?.[1])
   expect(peak(await runLine(missing))).toBeGreaterThan(peak(withRecords))
 })

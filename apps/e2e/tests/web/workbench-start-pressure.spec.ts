@@ -55,10 +55,8 @@ test('a barrel length of Settings counts as assumed: it holds one length for eve
   await expect(field).toHaveValue('308')
 })
 
-/** Opens the fixture load in the fixture rifle (609.6 mm) with a bullet record without a construction and `analysis`, once the bullet is seated, auto-run off. */
+/** Opens the fixture load in the fixture rifle (609.6 mm) with a bullet record without a construction and `analysis`, once the bullet is seated. */
 async function openSaved(page: Page, analysis: object) {
-  // a run's own status would replace the line that names the start pressure
-  await page.addInitScript(() => localStorage.setItem('workbenchAutoRun', 'off'))
   const served = await withoutConstruction(page)
   const saved = { ...fixtureLoad, data: { ...fixtureLoad.data, analysis } }
   await gotoHydrated(page, '/workbench')
@@ -79,13 +77,19 @@ test('a load saved with the default start pressure of an earlier rule opens at t
 }) => {
   await openSaved(page, { overrides: { startPressure: 500 }, fromDefault: ['startPressure'] })
   await expect(field(page)).toHaveValue('292')
-  await expect(page.getByRole('status').filter({ hasText: /500\s*bar.+292\s*bar/ })).toBeVisible()
-  await page.getByRole('button', { name: 'Run simulation' }).click()
+  // the run on opening keeps the line in its own status
+  await expect(
+    page.getByRole('status').filter({ hasText: /500\s*bar.+292\s*bar.+Simulation done/ }),
+  ).toBeVisible()
   await expect(
     loadForm(page).locator('input[data-field="startPressure"][data-defaulted]'),
   ).toHaveCount(1, {
     timeout: 15_000,
   })
+  // another value offers the way back to the default
+  await field(page).fill('400')
+  await expect(field(page)).toHaveValue('400')
+  await expect(loadForm(page).getByRole('button', { name: /^Reset start pressure/i })).toBeVisible()
 })
 
 test('a load saved without a start pressure, run at the fit of its powder in a rifle barrel, says it moved', async ({

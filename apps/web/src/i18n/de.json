@@ -1915,6 +1915,7 @@
   "the COAL entered": "der eingegebenen COAL",
   "{name} assumed": "{name} angenommen",
   "{source}; barrel length assumed: the higher of the handgun and rifle start pressure": "{source}; Lauflänge angenommen: der höhere Startdruck aus Kurzwaffe und Büchse",
+  "{source}; barrel length assumed: the rifle barrel of a rifle cartridge": "{source}; Lauflänge angenommen: der Büchsenlauf einer Büchsenpatrone",
   "{construction}, handgun barrel: handgun load tables, barrel under 300 mm; approximate, 95 % interval {low} to {high} {unit}": "{construction}, Kurzwaffenlauf: Laborierungstabellen für Kurzwaffen, Lauf unter 300 mm; näherungsweise, 95-%-Intervall {low} bis {high} {unit}",
   "{construction}, rifle barrel: rifle load tables, barrel 300 mm or longer; approximate, 95 % interval {low} to {high} {unit}": "{construction}, Büchsenlauf: Laborierungstabellen für Büchsen, Lauf ab 300 mm; näherungsweise, 95-%-Intervall {low} bis {high} {unit}",
   "No temperature coefficient": "Kein Temperaturkoeffizient",
