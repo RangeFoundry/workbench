@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from '../i18n/language.ts'
+import { whenAllowed } from '../lib/navigation-guard.ts'
 import { basePath } from '../platform/build-env.ts'
 import { useRouter } from '../platform/navigation.ts'
 import { PageHostProvider, type UsedKind } from '../platform/page-host.tsx'
@@ -21,10 +22,15 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
   const router = useRouter()
   const [href, setHref] = useState<string>()
   const opener = useRef<HTMLElement | null>(null)
-  const close = useCallback(() => {
-    setHref(undefined)
-    focusBack(opener.current)
-  }, [])
+  // a hosted page with unsaved changes asks first, as leaving the page does
+  const close = useCallback(
+    () =>
+      whenAllowed(() => {
+        setHref(undefined)
+        focusBack(opener.current)
+      }),
+    [],
+  )
   const leave = useCallback(
     (to: string) => {
       setHref(undefined)
@@ -32,7 +38,10 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
     },
     [router],
   )
-  const navigate = useCallback((to: string) => (pageAt(to) ? setHref(to) : leave(to)), [leave])
+  const navigate = useCallback(
+    (to: string) => whenAllowed(() => (pageAt(to) ? setHref(to) : leave(to))),
+    [leave],
+  )
   const onClickCapture = useCallback(
     (event: MouseEvent) => {
       if (!enabled || event.defaultPrevented || event.button !== 0) return
