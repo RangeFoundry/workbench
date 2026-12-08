@@ -1701,6 +1701,15 @@ td.nowrap {
   line-clamp: 2;
 }
 
+/* a phone: the whole derived line, which grows inside the drawing's scroll box */
+@media screen and (width < 48em) {
+  .designer .derived-line {
+    display: block;
+    height: auto;
+    min-height: 2lh;
+  }
+}
+
 /* empty, it covers nothing below it */
 .grid-help:empty {
   background: none;

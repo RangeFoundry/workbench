@@ -50,7 +50,7 @@ for (const width of [1280, 390])
     await page.keyboard.press('Escape')
     await expect(page.getByRole('tooltip')).toBeHidden()
     if (width === 390) {
-      await page.getByRole('tab', { name: 'Results', exact: true }).click()
+      await page.getByRole('tab', { name: /^(Results|Chart and ladder)$/ }).click()
       await expect.poll(() => cutText(page, names)).toEqual([])
     }
   })
@@ -115,10 +115,16 @@ test('at 1280 px the shot groups in German cut nothing with the spacing', async 
     expect(await side.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
 })
 
+/** Opens a designer and waits for its lazily loaded fields: after hydration it shows only the bar and a loading line. */
+async function gotoDesigner(page: Page, path: string) {
+  await gotoHydrated(page, path)
+  await page.locator('main .designer').waitFor()
+}
+
 for (const path of ['/bullets/designer', '/powders/designer', '/targets/designer'])
   test(`at 320 px ${path} cuts nothing with the spacing`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 })
-    await gotoHydrated(page, path)
+    await gotoDesigner(page, path)
     await nothingCut(page)
   })
 
@@ -127,7 +133,7 @@ test('at 320 px the German designers cut nothing with the spacing', async ({ pag
   await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
   await page.setViewportSize({ width: 320, height: 800 })
   for (const path of ['/bullets/designer', '/powders/designer', '/targets/designer']) {
-    await gotoHydrated(page, path)
+    await gotoDesigner(page, path)
     await nothingCut(page)
   }
 })
