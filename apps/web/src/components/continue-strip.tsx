@@ -39,7 +39,7 @@ export function ContinueStrip() {
           <ul>
             {loads.map((r) => (
               <li key={r.id}>
-                <Link href="/workbench" title={r.name} onClick={() => openOnWorkbench(r.id)}>
+                <Link href="/workbench" title={r.name} onClick={(e) => openOnWorkbench(r.id, e)}>
                   {r.name}
                 </Link>
               </li>

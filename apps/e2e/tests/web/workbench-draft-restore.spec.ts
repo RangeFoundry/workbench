@@ -62,21 +62,20 @@ for (const [name, open] of firsts)
     await expect(charge(page)).toHaveValue('2.45')
   })
 
-const lost: [string, Record<string, unknown>, string, (c: BrowserContext) => Promise<unknown>][] =
+const lost: [string, Record<string, unknown>, string, (c: BrowserContext) => Promise<unknown>][] = [
   [
-    [
-      'a powder the network does not answer',
-      fixtureLoad.data,
-      'fixture-powder-fp40',
-      (context) => context.route('**/api/powders/fixture-powder-fp40.json', (r) => r.abort()),
-    ],
-    [
-      'a deleted bullet design',
-      { ...fixtureLoad.data, bullet: 'user:5e2b9c41-8a7d-4f06-b3c1-9d0e6a2f7b18' },
-      'user:5e2b9c41-8a7d-4f06-b3c1-9d0e6a2f7b18',
-      async () => {},
-    ],
-  ]
+    'a powder the network does not answer',
+    fixtureLoad.data,
+    'fixture-powder-fp40',
+    (context) => context.route('**/api/powders/fixture-powder-fp40.json', (r) => r.abort()),
+  ],
+  [
+    'a deleted bullet design',
+    { ...fixtureLoad.data, bullet: 'user:5e2b9c41-8a7d-4f06-b3c1-9d0e6a2f7b18' },
+    'user:5e2b9c41-8a7d-4f06-b3c1-9d0e6a2f7b18',
+    async () => {},
+  ],
+]
 
 for (const [name, data, missing, fail] of lost)
   test(`the draft of ${name} names it as a saved load does, and the rest comes back`, async ({
@@ -115,4 +114,6 @@ test('a new load is what a reload shows, the earlier draft staying behind it', a
   await page.reload()
   await expect(loadTabs(page)).toHaveCount(2)
   await expect(start).toBeVisible()
+  await page.locator('.load-tabs .load-tab-name:not([aria-current])').click()
+  await expect(charge(page)).toHaveValue('2.45')
 })
