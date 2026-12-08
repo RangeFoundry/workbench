@@ -168,7 +168,7 @@ it('lets an opened load follow the current rule where it saved a default, and na
     opened: { held: boolean; marked: boolean | undefined },
     si: number | undefined,
     current: number,
-    o: { barrel: number; assumed?: true; structure?: string; designed?: true },
+    o: { barrel: number; assumed?: true; structure?: string; designed?: true; ownStart?: true },
   ) =>
     openedStartMove({
       opened,
@@ -179,7 +179,7 @@ it('lets an opened load follow the current rule where it saved a default, and na
       construction: o.structure === undefined ? undefined : { structure: o.structure },
       settings: cited,
       fittedPowder: !o.designed,
-      recordStart: false,
+      recordStart: o.ownStart === true,
     })
   // a typed powder: the earlier rule held no value for a fitted one in a rifle barrel
   const settingsBarrel = {
@@ -199,11 +199,19 @@ it('lets an opened load follow the current rule where it saved a default, and na
     move({ held: false, marked: undefined }, undefined, 29.2e6, { barrel: rifle }),
     // not saved, no firearm, a construction not stated
     move({ held: false, marked: undefined }, undefined, 29.2e6, { barrel: rifle, assumed: true }),
+    // not saved, the powder's own start pressure
+    move({ held: false, marked: undefined }, undefined, 29.2e6, {
+      barrel: rifle,
+      assumed: true,
+      designed: true,
+      ownStart: true,
+    }),
   ]).toEqual([
     { follow: true, was: 50e6 },
     { follow: true, was: 29.2e6 },
     { follow: false, was: undefined },
     { follow: false, was: 30e6 },
     { follow: false, was: 50e6 },
+    { follow: false, was: undefined },
   ])
 })

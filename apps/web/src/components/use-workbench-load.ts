@@ -1088,6 +1088,9 @@ export function openedStartMove(a: {
   recordStart: boolean
 }): { follow: boolean; was: number | undefined } {
   const { opened, si, current, barrel } = a
+  const stays = { follow: false, was: undefined }
+  // a powder with its own start pressure ran at it under either rule
+  if (a.recordStart) return stays
   if (!opened.held) {
     const former = formerStartPressure({
       barrel,
@@ -1098,8 +1101,7 @@ export function openedStartMove(a: {
     })
     return { follow: false, was: former === current ? undefined : former }
   }
-  const stays = { follow: false, was: undefined }
-  if (si === undefined || a.recordStart) return stays
+  if (si === undefined) return stays
   const earlier = earlierStartPressure({
     barrel,
     construction: a.construction,
