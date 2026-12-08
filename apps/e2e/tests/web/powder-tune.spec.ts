@@ -29,7 +29,7 @@ test('the Measurements tab opens the route with the load strings, and an added s
   await page.goto('./workbench')
   await openSavedLoad(page)
   await runLine(page)
-  await openResultTab(page, 'Measurements')
+  await openResultTab(page, 'Chrono')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
@@ -95,7 +95,7 @@ for (const answer of ['loads', 'fails'] as const)
     await page.goto('./workbench')
     await openSavedLoad(page)
     await runLine(page)
-    await openResultTab(page, 'Measurements')
+    await openResultTab(page, 'Chrono')
     await page
       .locator('input[type="file"]#measurements-file')
       .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
@@ -194,9 +194,9 @@ test('the powder designer links to the tuning route, where strings typed without
   await page.getByRole('button', { name: 'Add a string' }).click()
   await expect(table(page).locator('tbody tr')).toHaveCount(1)
   await expect(
-    page.getByText("No fit: open this page from a saved load's Measurements tab."),
+    page.getByText("No fit: open this page from a saved load's Chrono tab."),
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open the Measurements tab' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the Chrono tab' })).toBeVisible()
 })
 
 const sessionId = '3c1d4e8f-9a6b-4d2c-8e1f-7a300b5f7a2e'

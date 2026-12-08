@@ -1,6 +1,6 @@
-import { ActionIcon, Button, Drawer, Text, TextInput } from '@mantine/core'
+import { Button, Drawer, Text, TextInput } from '@mantine/core'
 import { parseRef } from '@rangefoundry/schema'
-import { Copy, Download, Pencil, Printer, Trash } from 'lucide-react'
+import { Check, Copy, Download, Pencil, Printer, Trash } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { deleteRecord, storedRecord, storedRecords } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
@@ -328,6 +328,10 @@ export function SavedLoads({
                             size={controlSize.row.button}
                             className="saved-open"
                             aria-current={openIds.includes(r.id) || undefined}
+                            leftSection={
+                              openIds.includes(r.id) && <Check size={14} aria-hidden="true" />
+                            }
+                            title={openIds.includes(r.id) ? t('Open in a tab') : undefined}
                             onClick={() => {
                               onOpen(r)
                               onClose()
@@ -338,61 +342,65 @@ export function SavedLoads({
                         )}
                         <span className="file-reason saved-use">{usageText(r.id)}</span>
                         <span className="file-reason">{dateTimeText(new Date(r.saved))}</span>
-                        <ActionIcon
-                          size={controlSize.row.icon}
-                          variant="subtle"
-                          aria-label={t('Rename {name}', { name: r.name })}
-                          title={t('Rename')}
-                          onClick={() => edit(r.id, r.name)}
-                        >
-                          <Pencil size={16} aria-hidden="true" />
-                        </ActionIcon>
-                        <ActionIcon
-                          size={controlSize.row.icon}
-                          variant="subtle"
-                          aria-label={t('Duplicate {name}', { name: r.name })}
-                          title={t('Duplicate')}
-                          onClick={() => duplicate(r)}
-                        >
-                          <Copy size={16} aria-hidden="true" />
-                        </ActionIcon>
-                        <ActionIcon
-                          size={controlSize.row.icon}
-                          variant="subtle"
-                          aria-label={t('Export {name}', { name: r.name })}
-                          title={t('Export to a file')}
-                          onClick={() => exportOne(r)}
-                        >
-                          <Download size={16} aria-hidden="true" />
-                        </ActionIcon>
-                        <ActionIcon
-                          size={controlSize.row.icon}
-                          variant="subtle"
-                          aria-label={t('Print a box label of {name}', { name: r.name })}
-                          title={t('Print a box label')}
-                          onClick={() =>
-                            // a plain import(): the label and its QR code stay out of the workbench's weight
-                            import('./box-label.tsx')
-                              .then((m) => m.printBoxLabel(r, system, setLabel))
-                              .catch((e) =>
-                                setMessage((t) =>
-                                  t('Print failed: {error}', { error: errorText(e) }),
-                                ),
-                              )
-                          }
-                        >
-                          <Printer size={16} aria-hidden="true" />
-                        </ActionIcon>
-                        <ActionIcon
-                          size={controlSize.row.icon}
-                          variant="subtle"
-                          color="red"
-                          aria-label={t('Delete {name}', { name: r.name })}
-                          title={t('Delete')}
-                          onClick={() => remove(r)}
-                        >
-                          <Trash size={16} aria-hidden="true" />
-                        </ActionIcon>
+                        <span className="saved-actions">
+                          <Button
+                            size={controlSize.row.button}
+                            variant="default"
+                            leftSection={<Pencil size={14} aria-hidden="true" />}
+                            aria-label={t('Rename {name}', { name: r.name })}
+                            onClick={() => edit(r.id, r.name)}
+                          >
+                            {t('Rename')}
+                          </Button>
+                          <Button
+                            size={controlSize.row.button}
+                            variant="default"
+                            leftSection={<Copy size={14} aria-hidden="true" />}
+                            aria-label={t('Duplicate {name}', { name: r.name })}
+                            onClick={() => duplicate(r)}
+                          >
+                            {t('Duplicate')}
+                          </Button>
+                          <Button
+                            size={controlSize.row.button}
+                            variant="default"
+                            leftSection={<Download size={14} aria-hidden="true" />}
+                            aria-label={t('Export {name}', { name: r.name })}
+                            title={t('Export to a file')}
+                            onClick={() => exportOne(r)}
+                          >
+                            {t('Export')}
+                          </Button>
+                          <Button
+                            size={controlSize.row.button}
+                            variant="default"
+                            leftSection={<Printer size={14} aria-hidden="true" />}
+                            aria-label={t('Box label of {name}', { name: r.name })}
+                            title={t('Print a box label')}
+                            onClick={() =>
+                              // a plain import(): the label and its QR code stay out of the workbench's weight
+                              import('./box-label.tsx')
+                                .then((m) => m.printBoxLabel(r, system, setLabel))
+                                .catch((e) =>
+                                  setMessage((t) =>
+                                    t('Print failed: {error}', { error: errorText(e) }),
+                                  ),
+                                )
+                            }
+                          >
+                            {t('Box label')}
+                          </Button>
+                          <Button
+                            size={controlSize.row.button}
+                            variant="default"
+                            color="red"
+                            leftSection={<Trash size={14} aria-hidden="true" />}
+                            aria-label={t('Delete {name}', { name: r.name })}
+                            onClick={() => remove(r)}
+                          >
+                            {t('Delete')}
+                          </Button>
+                        </span>
                       </li>
                     ))}
                   </ul>

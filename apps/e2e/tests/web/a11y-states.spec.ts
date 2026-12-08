@@ -152,7 +152,7 @@ const states: State[] = [
       await showResults(page)
       await expect(page.locator('.interior-chart .echart [role="img"]')).toBeVisible()
       await check('chart')
-      for (const tab of ['Ladder table', 'Notes']) {
+      for (const tab of ['Ladder', 'Notes']) {
         await openResultTab(page, tab)
         // axe reads the menu gone, not a fading menu over the old panel
         await expect(page.getByRole('menu')).toBeHidden()
@@ -576,7 +576,7 @@ test('a run from the Ladder table tab updates the status beside the notice', asy
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1280, height: 650 })
   await runSavedLoad(page)
-  await openResultTab(page, 'Ladder table')
+  await openResultTab(page, 'Ladder')
   const result = page.locator('.result')
   const charge = loadForm(page).getByLabel(/^Charge mass/)
   await charge.fill('2.3')

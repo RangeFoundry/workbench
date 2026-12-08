@@ -126,27 +126,14 @@ export async function openSavedLoad(
   ).toHaveCount(2, { timeout: 15_000 })
 }
 
-/** Opens a result tab and returns its panel: on the phone behind the Chart and ladder tab, from the More menu when the tab row has no room for it. */
+/** Opens a result tab and returns its panel: on the phone behind the Chart and ladder tab. */
 export async function openResultTab(page: Page, name: string) {
   const results = page.getByRole('tab', { name: /^(Chart and ladder|Diagramm und Leiter)$/ })
   const direct = page.getByRole('tab', { name, exact: true })
-  const more = page.locator('.tabs-more').locator('visible=true')
-  const panel = page.getByRole('tabpanel', { name })
-  await expect(results.or(direct).or(more).first()).toBeVisible()
+  await expect(results.or(direct).first()).toBeVisible()
   if (await results.isVisible()) await results.click()
-  await expect(direct.or(more).first()).toBeVisible()
-  // the row measures its tabs again while the page settles: a tab can move into the More menu
-  const clicked =
-    (await direct.isVisible()) &&
-    (await direct.click({ timeout: 3000 }).then(
-      () => true,
-      () => false,
-    ))
-  // a click that lands after its timeout shows the panel; the More menu lists only the tabs that do not fit in the row
-  if (!clicked && !(await panel.isVisible())) {
-    await more.first().click()
-    await page.getByRole('menuitem', { name, exact: true }).click()
-  }
+  await direct.click()
+  const panel = page.getByRole('tabpanel', { name, exact: true })
   await expect(panel).toBeVisible()
   return panel
 }

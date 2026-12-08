@@ -6,7 +6,7 @@ import { type Catalogue, english, translator } from '../src/i18n/translate.ts'
 import { recordOf } from '../src/lib/candidates.ts'
 import { installCoreMessages } from '../src/lib/core-message-table.ts'
 import { parseCsrLoad } from '../src/lib/grt-load-file.ts'
-import { kindRefusalText, tableReadText, tableReasonText } from '../src/lib/import-diagnostics.ts'
+import { tableReadText, tableReasonText } from '../src/lib/import-diagnostics.ts'
 import { type BuildView, type ImportReply, importWorker } from '../src/lib/import-entry.ts'
 
 const en = linguiOf('en')
@@ -105,23 +105,6 @@ describe('a file without a table and a table without a kind in English and Germa
     const shown = tableReadText(d, german.t, en)
     expect(inEnglish).not.toBe(shown)
     for (const text of [inEnglish, shown]) expect(text).not.toMatch(/[{}]/)
-  })
-
-  it('words noKind in both, with each kind and the floor', () => {
-    const d = {
-      code: 'noKind',
-      params: {
-        scores: [
-          { kind: 'cartridge', score: 0.25 },
-          { kind: 'bullet', score: 0.1 },
-          { kind: 'powder', score: 0 },
-        ],
-        floor: 0.4,
-      },
-    } as const
-    expect(kindRefusalText(d, t)).toContain('(cartridges 0.25, bullets 0.10, powders 0.00; ')
-    expect(kindRefusalText(d, t)).toContain(' 0.40)')
-    expect(kindRefusalText(d, german.t)).not.toBe(kindRefusalText(d, t))
   })
 })
 

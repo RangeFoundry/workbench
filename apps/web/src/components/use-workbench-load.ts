@@ -120,7 +120,7 @@ import {
   toApiLoad,
   toLoad,
 } from '../lib/load-record.ts'
-import { generatedName, loadName } from '../lib/load-tabs.ts'
+import { fullName, generatedName, loadName } from '../lib/load-tabs.ts'
 import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { attachLoad, sessionRef } from '../lib/measurements.ts'
 import { nth } from '../lib/nth.ts'
@@ -1703,12 +1703,14 @@ const nameParts = (o: {
   cartridgeDesign: { name: string } | undefined
   bulletLabel: string | undefined
   bulletDesign: { name: string } | undefined
+  powder: { name: string } | undefined
   powderLabel: string | undefined
   charge: string | undefined
 }) => ({
   cartridge: o.cartridge?.name ?? o.cartridgeDesign?.name,
   bullet: o.bulletLabel ?? o.bulletDesign?.name,
   powder: o.powderLabel,
+  powderName: o.powder?.name ?? o.powderLabel,
   charge: o.charge,
 })
 
@@ -3664,23 +3666,23 @@ export function useWorkbenchState() {
     return q === 'length' ? shownLength('travel', system, si) : withUnit(q, system, si)
   }
 
+  const parts = nameParts({
+    cartridge,
+    cartridgeDesign,
+    bulletLabel,
+    bulletDesign,
+    powder,
+    powderLabel,
+    charge: shown('charge', 'mass'),
+  })
   /** The generated name worded when it shows, its charge included: a tab behind the shown one keeps it. */
-  const generatedSay: Say = (t) =>
-    generatedName(
-      nameParts({
-        cartridge,
-        cartridgeDesign,
-        bulletLabel,
-        bulletDesign,
-        powderLabel,
-        charge: shown('charge', 'mass'),
-      }),
-      t,
-    )
+  const generatedSay: Say = (t) => generatedName(parts, t)
   const generated = generatedSay(t)
   /** The load's name: the typed one, else the generated one; Save names the record and the file by it. */
   const name = loadName(customName, generated)
   const nameSay: Say = (t) => loadName(customName, generatedSay(t))
+  /** The long name of the tooltip and the printed sheet: what the load holds, whatever its name. */
+  const fullNameSay: Say = (t) => fullName(parts, t)
 
   const { bulletFit, bulletParams } = bulletFilter(allDiameters, cartridge)
   const describeBullet = (b: BulletSummary) =>
@@ -4216,6 +4218,8 @@ export function useWorkbenchState() {
     customName,
     name,
     nameSay,
+    fullName: fullNameSay(t),
+    fullNameSay,
     setCustomName,
     firearm,
     firearmGone,

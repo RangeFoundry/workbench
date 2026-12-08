@@ -417,7 +417,7 @@ export function FileCard({
         {c && !('header' in c) && <ReadNote c={c} />}
         {table?.noKind && !e.kind && (
           <Text size="sm" c="var(--error-text)">
-            {kindRefusalText(table.noKind, t)}
+            {kindRefusalText(t)}
           </Text>
         )}
         {table && e.mapping && (

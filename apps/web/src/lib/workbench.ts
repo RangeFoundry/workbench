@@ -83,17 +83,6 @@ export const stepLabel = (i: number) => String(i + 1)
 export const mainStep = (steps: number, direction: LadderDirection) =>
   direction === 'around' ? (steps - 1) / 2 : 0
 
-/** `widths` and `room` in px; the rest go into More; a row not yet measured (0) keeps them all. */
-export function resultTabsFit(widths: number[], room: number) {
-  if (room <= 0) return widths.length
-  let used = 0
-  for (const [i, w] of widths.entries()) {
-    used += w
-    if (used > room) return i
-  }
-  return widths.length
-}
-
 /** A `say` follows the language shown now, a plain string stays as written. */
 export type Status = string | { say: LinguiSay } | { prefix: string | LinguiSay }
 

@@ -710,7 +710,7 @@ msgid "powderTune.addString"
 msgstr "Add a string"
 
 msgid "powderTune.emptyPrompt"
-msgstr "Add a string, or open this page from the Measurements tab of a load with chronograph strings mapped to charges."
+msgstr "Add a string, or open this page from the Chrono tab of a load with chronograph strings mapped to charges."
 
 msgid "powderDesigner.addOneIngredient"
 msgstr "Add at least one ingredient."
@@ -4623,7 +4623,7 @@ msgid "states.noMatch.firearms"
 msgstr "No firearms match these filters."
 
 msgid "powderTune.noFit"
-msgstr "No fit: open this page from a saved load's Measurements tab."
+msgstr "No fit: open this page from a saved load's Chrono tab."
 
 msgid "powderCompare.noModel"
 msgstr "No fitted model parameters"
@@ -5019,7 +5019,7 @@ msgid "home.open.groups"
 msgstr "Open shot groups"
 
 msgid "powderTune.openMeasurements"
-msgstr "Open the Measurements tab"
+msgstr "Open the Chrono tab"
 
 msgid "powderTune.openLoadInWorkbench"
 msgstr "Open this load in the workbench and follow its Measurements link to fit a powder."

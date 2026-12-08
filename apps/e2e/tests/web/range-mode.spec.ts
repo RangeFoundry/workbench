@@ -180,7 +180,7 @@ test('a 10-shot string entered offline survives reloads and is on the Measuremen
 
   // at home: the load opens in the workbench and its Measurements tab lists the session
   await openSaved(page, saved)
-  await openResultTab(page, 'Measurements')
+  await openResultTab(page, 'Chrono')
   await expect(page.locator('legend.series-name')).toContainText('range')
   await expect(page.getByLabel(/^String 1: /)).toBeAttached()
   await expect(page.getByText('light rain')).toBeVisible()

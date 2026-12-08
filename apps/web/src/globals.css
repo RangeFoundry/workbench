@@ -2906,15 +2906,35 @@ td.nowrap {
   position: relative;
 }
 
-/* from 48em each open load is a tab of the strip: its name over its charge, peak and velocity */
+/* from 48em each open load is a tab, its name over its values; the row scrolls and fades at a hiding end */
+.load-tabs-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.load-tabs-scroll[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, black var(--space-lg));
+}
+
+.load-tabs-scroll[data-fade-end] {
+  mask-image: linear-gradient(to left, transparent, black var(--space-lg));
+}
+
+.load-tabs-scroll[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--space-lg),
+    black calc(100% - var(--space-lg)),
+    transparent
+  );
+}
+
 .load-tabs {
   display: flex;
   gap: var(--space-2xs);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
+  width: max-content;
 }
 
 .load-tab {
@@ -2923,7 +2943,7 @@ td.nowrap {
   display: flex;
   flex: none;
   align-items: center;
-  max-width: 15rem;
+  max-width: 8.5rem;
   min-height: 2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-default);
@@ -2964,8 +2984,11 @@ td.nowrap {
 }
 
 .load-tab-values {
+  max-width: 100%;
+  overflow: hidden;
   color: var(--muted);
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .load-tab .load-close {
@@ -2975,14 +2998,9 @@ td.nowrap {
   justify-content: center;
 }
 
-/* beside the tabs the switcher is its chevron: the name field reaches over the tabs */
-.load-tabs ~ .load-switch-wrap .load-switch {
+/* beside the tabs the switcher is "All n" */
+.load-tabs-scroll ~ .load-switch-wrap .load-switch {
   width: auto;
-}
-
-.load-tabs ~ .load-switch-wrap .load-edit {
-  left: auto;
-  width: 14rem;
 }
 
 .load-switch {
@@ -3010,10 +3028,36 @@ td.nowrap {
   box-shadow: inset 0 0 0 1px var(--link);
 }
 
-/* the shown load's name edited in place: the field covers the switcher, which keeps its width */
-.load-edit {
+/* the rename field covers the start of the strip, which keeps its width; its hint hangs under it */
+.load-strip {
+  position: relative;
+}
+
+.load-edit-wrap {
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2xs);
+  width: min(20rem, 100%);
+}
+
+.load-edit-hint {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  margin-top: var(--space-2xs);
+  padding: 0 var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+  background: var(--surface);
+  border-radius: var(--radius-default);
+}
+
+.load-edit {
+  flex: 1;
   min-width: 0;
   padding: 0 var(--space-xs);
   color: inherit;
@@ -3104,8 +3148,8 @@ td.nowrap {
 }
 
 /* with the open loads as tabs the title block takes the room left, and the tabs scroll inside it: Run and the actions stay in view */
-.page-bar:has(.load-tabs) .page-bar-title,
-.page-bar:has(.load-tabs) .load-strip {
+.page-bar:has(.load-tabs-scroll) .page-bar-title,
+.page-bar:has(.load-tabs-scroll) .load-strip {
   flex: 0 1 auto;
   min-width: 0;
 }
@@ -3237,7 +3281,23 @@ td.nowrap {
 .saved-loads .saved-open {
   flex: 1 1 100%;
   min-width: 0;
+  height: auto;
+  min-height: var(--size-target);
   justify-content: flex-start;
+  text-align: start;
+}
+
+/* a long name wraps, never cut */
+.saved-loads .saved-open .mantine-Button-label {
+  white-space: normal;
+}
+
+.saved-actions {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-block: var(--space-2xs);
 }
 
 .saved-loads .saved-rename {
@@ -4193,30 +4253,16 @@ main .library-head.page-panel-head > .page-panel-title {
   column-gap: var(--space-sm-md);
 }
 
-/* one row of result tabs: the tabs that do not fit go into the More menu beside it */
+/* every result tab in the row: a narrow row wraps to a second line, so no tab hides */
 .workbench .result-tablist {
   flex: 1 1 0;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   min-width: 0;
-  overflow: hidden;
-}
-
-.workbench .result-tablist [data-moved] {
-  display: none;
 }
 
 .result-tabbar {
   display: flex;
   align-items: center;
-}
-
-.tabs-more[data-unused] {
-  visibility: hidden;
-}
-
-.tabs-more[data-active] {
-  text-decoration: underline 2px;
-  text-underline-offset: 0.25rem;
 }
 
 /* from 62em the readouts are a two-column label and value list, not tiles */
@@ -5241,11 +5287,6 @@ main .library-head.page-panel-head > .page-panel-title {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
-}
-
-/* and an empty tab bar keeps its box, so the first result moves nothing (apart: no :has(), no rule) */
-.result[data-empty] .result-tabbar:not(:has([data-before-run])) {
-  visibility: hidden;
 }
 
 .next-steps h2 {
@@ -6862,7 +6903,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   /* the result tabs as one card: the tab bar on the surface color, the shown panel under it */
   .workbench .result-tabbar {
-    height: 2.125rem;
+    min-height: 2.125rem;
     padding: 0 var(--space-2xs);
     border: 1px solid var(--line);
     background: var(--surface);

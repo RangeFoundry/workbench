@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { buildTag } from '@/platform/build-env.ts'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -31,7 +32,6 @@ import { activeClick } from '../lib/firearm.ts'
 import { interiorFields } from '../lib/interior-input.ts'
 import { type Attach, attached, type StepKey, withRecord } from '../lib/ladder-records.ts'
 import { lotsLine } from '../lib/load-notes.ts'
-import { shortName } from '../lib/load-tabs.ts'
 import { sampler } from '../lib/playback.ts'
 import { powderDesignNote } from '../lib/powder-designs.ts'
 import { loadFitMark } from '../lib/powder-record.ts'
@@ -1561,6 +1561,14 @@ export function Workbench() {
     listOpener.current = '.load-switch'
     setListOpen(true)
   }, [])
+  /** A new load starts at its cartridge: the search takes the focus once the load is shown. */
+  const newLoad = () => {
+    tabs.newTab()
+    requestAnimationFrame(() => {
+      flushSync(() => workspace.current?.showInputs())
+      document.querySelector<HTMLInputElement>('input[name="cartridge-search"]')?.focus()
+    })
+  }
   const openListFromStart = useCallback(() => {
     listOpener.current = '.start-open'
     setListOpen(true)
@@ -1602,15 +1610,10 @@ export function Workbench() {
                   <>
                     <LoadTabs
                       items={tabs.items}
-                      label={shortName({
-                        custom: load.customName,
-                        cartridge: cartridge?.name,
-                        powder: powder?.name ?? powderLabel,
-                        generated: load.name,
-                      })}
                       onSwitch={tabs.switchTo}
                       onClose={tabs.close}
-                      onNew={tabs.newTab}
+                      onMove={tabs.move}
+                      onNew={newLoad}
                       onList={openListFromSwitcher}
                       due={reminder.text !== undefined}
                       name={load.name}

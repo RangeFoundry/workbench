@@ -47,7 +47,7 @@ export async function openLadderGroups(page: Page) {
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
   await runLine(page)
-  await openResultTab(page, 'Measurements')
+  await openResultTab(page, 'Chrono')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })

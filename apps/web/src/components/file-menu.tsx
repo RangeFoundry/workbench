@@ -172,6 +172,9 @@ const noMaker = msg(
   'Its manufacturer could not be kept in this browser; Save still writes it into the file.',
 )
 
+/** Set once this browser has shown `noStorage`. */
+const storageNotedKey = 'storageNoted'
+
 /** Said once the browser refuses persistent storage. */
 const noStorage = msg(
   'The browser did not grant persistent storage and may clear its records; Export all keeps a copy.',
@@ -208,8 +211,8 @@ export interface FileMenuHandle {
   open(record: UserRecord): Promise<boolean>
   /** The id of the record shown, undefined until it is saved or opened. */
   id(): string | undefined
-  /** Saves the record as the menu's Save does. */
-  save(): void
+  /** Saves the record as the menu's Save does; true once it is saved. */
+  save(): Promise<boolean>
   /** Opens a file as the menu's "Open file" does. */
   openFile(): void
   /** The state of the record shown. */
@@ -817,9 +820,10 @@ function ImportReport({
   const { i18n } = useLingui()
   const { t } = tr
   const said = report.said(tr)
+  const nothing = report.added + report.equal === 0 && !said.invalid && !said.conflicts
   return (
     <>
-      <p>{said.summary}</p>
+      <p>{nothing ? t('Nothing was imported.') : said.summary}</p>
       {said.invalid && <p>{said.invalid}</p>}
       {said.held && <p>{said.held}</p>}
       {report.skipped.length > 0 && (
@@ -831,6 +835,13 @@ function ImportReport({
             </li>
           ))}
         </ul>
+      )}
+      {report.skipped.length > 0 && (
+        <p>
+          {t(
+            'Open or paste what Save, Export all or Copy JSON wrote. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
+          )}
+        </p>
       )}
       {report.notes.length > 0 && (
         <ul className="file-skipped">
@@ -1084,7 +1095,7 @@ function FileMenuOf<K extends UserRecordKind>({
   const { dirty, unsaved } = unsavedState(saved, now, autosaved, kept, initial.current)
   // Save and Open file of the menu, for a page's own commands (the workbench search)
   const commands = {
-    save: () => act(msg('Save failed: {error}'), () => save(false))(),
+    save: () => run(msg('Save failed: {error}'), () => save(false)),
     openFile: () => act(msg('Open failed: {error}'), open)(),
   }
   useShortcuts({
@@ -1228,13 +1239,21 @@ function FileMenuOf<K extends UserRecordKind>({
     />
   )
 
-  /** Runs a file action; a failure is shown (`failed` is its message with `{error}`), not thrown. */
-  const act = (failed: Message, f: () => Promise<void>) => () => {
+  /** Runs a file action, true when it returned true; a failure is shown (`failed` is its message with `{error}`), not thrown. */
+  const run = (failed: Message, f: () => Promise<unknown>) => {
     setMessage()
     setFailure()
+    setStorageNote(false)
     problemSaid.current = false
-    f().catch((e: unknown) => setFailure(({ t }) => t(failed, { error: storeErrorText(e, t) })))
+    return f().then(
+      (done) => done === true,
+      (e: unknown) => {
+        setFailure(({ t }) => t(failed, { error: storeErrorText(e, t) }))
+        return false
+      },
+    )
   }
+  const act = (failed: Message, f: () => Promise<unknown>) => () => void run(failed, f)
 
   /** The record to write and its checked file text; undefined after showing why not. */
   async function prepareSave(as: boolean) {
@@ -1300,6 +1319,7 @@ function FileMenuOf<K extends UserRecordKind>({
     setSaved({ file: written.name, json: keyOf(data, nameKey ?? '') })
     // the copy is what the page shows now
     if (autosaved && as) onOpen(data, name, record)
+    return true
   }
 
   /** The browser record, no file; a refusal is shown with Export as the way out. */
@@ -1325,6 +1345,7 @@ function FileMenuOf<K extends UserRecordKind>({
     setSaved({ file: `${name} (browser)`, json: keyOf(data, nameKey ?? '') })
     void noteStorage()
     noteInstall()
+    return true
   }
 
   /** The record's file with its id; nothing else changes, and a cancelled dialog writes nothing. */
@@ -1394,10 +1415,15 @@ function FileMenuOf<K extends UserRecordKind>({
     } catch {}
   }
 
-  /** States once when the browser refuses persistent storage after a write. */
+  /** States once in this browser, until the next action, when it refuses persistent storage after a write; Saved loads keeps saying it. */
   const noteStorage = () =>
     requestPersistentStorage().then((ok) => {
-      if (!ok) setStorageNote(true)
+      if (ok) return
+      try {
+        if (localStorage.getItem(storageNotedKey)) return
+        localStorage.setItem(storageNotedKey, '1')
+      } catch {}
+      setStorageNote(true)
     })
 
   async function copy(text: string, what: Message) {

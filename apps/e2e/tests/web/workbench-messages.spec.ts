@@ -27,7 +27,7 @@ async function ladderTarget(page: Page) {
     5,
     { timeout: 15_000 },
   )
-  await page.getByRole('tab', { name: 'Ladder table' }).click()
+  await page.getByRole('tab', { name: 'Ladder', exact: true }).click()
   const section = page.getByRole('region', { name: 'Ladder target', exact: true })
   await expect(section).toBeVisible()
   return section

@@ -1,13 +1,7 @@
 /** The worker gives fields as column labels (`labelled` in `import-entry.ts`), so this module carries no importer code. */
 import type { I18n } from '@lingui/core'
-import type {
-  KindDiagnostic,
-  TableDiagnostic,
-  TableKind,
-  TableReadDiagnostic,
-} from '@rangefoundry/importers'
+import type { TableDiagnostic, TableKind, TableReadDiagnostic } from '@rangefoundry/importers'
 import type { Diagnostic } from '@rangefoundry/statistics'
-import { fixedNumber } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { translateMessage } from './core-messages.ts'
 
@@ -98,13 +92,8 @@ export const kindLabels: Record<TableKind, Message> = {
   cartridge: msg('cartridges'),
 }
 
-/** Why no kind is suggested for a table, with the scores and the floor, in the language of `t`. */
-export function kindRefusalText({ params }: KindDiagnostic, t: Translator['t']): string {
-  const scores = params.scores
-    .map((s) => `${t(kindLabels[s.kind])} ${fixedNumber(s.score, 2)}`)
-    .join(', ')
-  return t(
-    'No column matches a bullet, powder or cartridge field ({scores}; the floor is {floor}). Pick the kind by hand, or export a table with headers such as Name, Diameter, Weight.',
-    { scores, floor: fixedNumber(params.floor, 2) },
+/** Why no kind is suggested for a table, and what to do instead, in the language of `t`. */
+export const kindRefusalText = (t: Translator['t']) =>
+  t(
+    'These columns are not bullets, powders or cartridges. Pick the kind by hand, or use a table with headers such as Name, Diameter, Weight. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
   )
-}

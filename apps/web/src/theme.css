@@ -605,13 +605,8 @@
   }
 }
 
-/* before the first run only what has content: the figure's Cartridge tab of a low window */
-.result[data-empty]
-  :is(
-    .ladder-strip,
-    .result-tablist [role="tab"]:not([data-before-run], [data-before-run] *),
-    .mantine-Tabs-panel:not([data-before-run], [data-before-run] *)
-  ) {
+/* before the first run the ladder strip has no steps to show */
+.result[data-empty] .ladder-strip {
   display: none;
 }
 
@@ -938,7 +933,7 @@
 
   /* the selected tab changes color and underline only: a bolder label would widen the tab */
   .workbench .result-tablist .mantine-Tabs-tab {
-    height: 100%;
+    min-height: 2rem;
     padding: 0 var(--space-sm);
     border-bottom-width: 2px;
     color: var(--muted);

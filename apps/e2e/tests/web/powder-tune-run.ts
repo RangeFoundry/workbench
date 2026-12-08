@@ -22,7 +22,7 @@ export async function openFit(page: Page) {
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
   await runLine(page)
-  await openResultTab(page, 'Measurements')
+  await openResultTab(page, 'Chrono')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'ladder.csv', mimeType: 'text/csv', buffer: Buffer.from(ladder) })

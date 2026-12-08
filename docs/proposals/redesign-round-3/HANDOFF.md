@@ -35,15 +35,34 @@ Shots: [`r3-2/`](r3-2/), `before-*` from the branch before R3-2, `after-*` from 
 - Shot groups: "Link to load" under the statistics at every width.
 - fields-9: an empty firearm library reads "No firearm in your library yet", and the picker offers "Add a firearm (opens a new tab)".
 
+### R3-10. Load tabs, names and drafts
+
+Shots: [`r3-10/`](r3-10/), `before-*` from the branch before R3-10, `after-*` from the branch.
+
+- Close: an unsaved tab asks "Save and close", "Close without saving" or Cancel (`choiceDialog` in `confirm.tsx`). Save goes through the File menu's Save, which now resolves true once saved; a tab behind the shown one is shown first. Every close offers Undo, which puts the tab back in its place with its draft.
+- Tabs: a tablist from 48em. Arrow keys, Home and End move the focus, Enter shows a load, Alt+Shift+Left/Right and a drag move a tab, Delete and a middle click close one, F2 and a double click rename the shown one. Tabs are at most 8.5 rem, the row scrolls sideways and fades at an end that hides tabs, the shown tab scrolls into view, and "All n" lists every load.
+- "+": the cartridge search takes the focus and a status line says "New load is open".
+- Rename: a 20 rem field over the start of the strip, its keys and character count under it; a phone adds Done.
+- Names: a load nobody named is "cartridge · powder charge" (`generatedName`); the long name (`fullName`) is the tooltip and the printed name. Save names the record by the short name.
+- File status: the persistent storage warning shows once per browser (`storageNoted`) and clears with the next action; Saved loads keeps saying it.
+- Import: a failed import reads "Nothing was imported." and says what to open or paste; a table with no kind says what to do and where a chronograph file goes.
+- Saved loads: labelled buttons, a check on a load open in a tab, names that wrap.
+- Result tabs: no More menu. The row wraps, with short labels (Ladder, Chrono, Barrel; German Leiter, Chrono, Lauf, Pulver), and shows before the first run with Chart, Ladder, Barrel and Powders disabled and titled why.
+
 ## Open
 
 - Stopgap on low desktop windows (lower than 56em): the chart key folds behind "Key (n)" on the chart's control row, and the chart's minimum height is 126 px instead of 160 px. Both rules carry a `shortcut:` comment (`interior-chart.tsx`, `globals.css`). The owner picked the desktop ladder layout in which the chart takes the free height, a step strip runs under it, and the full step grid moves to the Ladder tab. R3-6 builds it.
 - R3-2: the cartridge record's fact strip and dimension tables keep their symbols, the names in the notes. Plain names there push the 1280 x 800 record past one screen (`cartridges.spec.ts`); they need the token pass (R3-4) or the record layout (R3-7).
 - R3-2: the proposed "New firearm from this load" (fields-9) is not built; the picker links to the library instead.
 - The owner has not yet confirmed: the speed in the key row, the Data button in the key row, the CIP line named only in the key, and the 10 % burnt line left unnumbered.
+- R3-10: a chronograph CSV under Import is not read as shots; the import says to add it in the Chrono tab. The offer "Add n shots to this load" needs a detector and a path from the File menu into the Measurements sessions.
+- R3-10: after a reload, loads that were never saved come after the saved ones; a reorder among saved loads is kept.
+- R3-10: the Undo of a closed tab lasts while its notice shows (10 s, held under the pointer); a reload drops it. "Recently closed" (7 days) is not built.
 
 ## For the next pass
 
+- R3-3 (one range store): the result tab "Chrono" is still the tab value `measurements` (`?tab=measurements`), and its panel prints as "Measurements". The phone "Range" tab and the Chrono tab both take velocities; one store must keep both views. A closed tab's draft lives only in memory while its Undo shows (`close` in `use-load-tabs.ts`); a store change that writes sessions on Save goes through `storeLoad`, which "Save and close" reaches through the File menu's Save.
+- `load-tabs.spec.ts` covers Save and close, Undo with a reload, a moved tab by key and by drag, and every result tab at 390 and 1280 before and after the first run.
 - The chart key is a grid of 8rem columns; the Data button holds the first row's end. A new key item costs a row on a phone, and the phone spec checks that the playback stays in view.
 - `workbench-no-scroll.spec.ts` leaves no spare height in the desktop results column at 1280 x 650 and 1280 x 800.
 - The axe review list (`apps/e2e/tests/web/a11y-lists.json`) holds entries for `chart-switch`, `chart-key`, `event-number` and `alpha-badge`.

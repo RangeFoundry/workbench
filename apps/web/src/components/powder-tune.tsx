@@ -1349,10 +1349,10 @@ export function PowderTune() {
             {i18n._({
               id: 'powderTune.emptyPrompt',
               message:
-                'Add a string, or open this page from the Measurements tab of a load with chronograph strings mapped to charges.',
+                'Add a string, or open this page from the Chrono tab of a load with chronograph strings mapped to charges.',
             })}{' '}
             <Link href="/workbench?tab=measurements">
-              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Measurements tab' })}
+              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Chrono tab' })}
             </Link>
           </p>
         )}
@@ -1364,10 +1364,10 @@ export function PowderTune() {
           <p className="note">
             {i18n._({
               id: 'powderTune.noFit',
-              message: "No fit: open this page from a saved load's Measurements tab.",
+              message: "No fit: open this page from a saved load's Chrono tab.",
             })}{' '}
             <Link href="/workbench?tab=measurements">
-              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Measurements tab' })}
+              {i18n._({ id: 'powderTune.openMeasurements', message: 'Open the Chrono tab' })}
             </Link>
           </p>
         )}

@@ -1,7 +1,6 @@
-import { Button, Menu, Switch, Tabs, Textarea } from '@mantine/core'
+import { Button, Switch, Tabs, Textarea } from '@mantine/core'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
-import { ChevronDown } from 'lucide-react'
-import { memo, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo } from 'react'
 import dynamic from '@/platform/dynamic.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { canonicalNumberText } from '../i18n/number.ts'
@@ -11,7 +10,6 @@ import { toCsv } from '../lib/csv.ts'
 import { defaultLotFraction } from '../lib/lot-rows.ts'
 import { controlSize } from '../lib/theme.ts'
 import { percentText, type UnitSystem } from '../lib/units.ts'
-import { resultTabsFit } from '../lib/workbench.ts'
 import { BarrelLength } from './barrel-length.tsx'
 import { LadderGrid } from './ladder-grid.tsx'
 import { LadderTarget } from './ladder-target.tsx'
@@ -58,25 +56,29 @@ const GroupsTab = dynamic(() => import('./groups-tab.tsx').then((m) => m.GroupsT
   loading: () => <Loading what="the shot groups" tab />,
 })
 
-/** The result tabs; Cartridge only on the desktop (`inspectorFrame`), where the figure leaves the inputs. */
+/** The result tabs, short so that a phone row holds them in two lines, then the printed heading; Cartridge only on the desktop (`inspectorFrame`), where the figure leaves the inputs. */
 export const resultTabs = [
   ['results', msg('Chart')],
   ['cartridge', msg('Cartridge')],
-  ['ladder', msg('Ladder table')],
+  ['ladder', msg('tab\u0004Ladder'), msg('Ladder table')],
   ['trajectory', msg('Trajectory')],
-  ['measurements', msg('Measurements')],
+  ['measurements', msg('Chrono'), msg('Measurements')],
   ['groups', msg('Groups')],
   ['notes', msg('Notes')],
-  ['barrel', msg('Barrel length')],
-  ['powders', msg('Powders')],
+  ['barrel', msg('Barrel'), msg('Barrel length')],
+  ['powders', msg('tab\u0004Powders'), msg('Powders')],
 ] as const
 export type ResultTab = (typeof resultTabs)[number][0]
+
+/** The tabs with nothing to show before the first result. */
+const needsResult: ReadonlySet<ResultTab> = new Set(['results', 'ladder', 'barrel', 'powders'])
 
 const notRun = (text: Message, t: Translator['t']) => (
   <p className="prompt empty-state">{t(text)}</p>
 )
 const heading = (v: ResultTab, t: Translator['t']) => {
-  const label = resultTabs.find(([k]) => k === v)?.[1]
+  const tab = resultTabs.find(([k]) => k === v)
+  const label = tab && (tab[2] ?? tab[1])
   return <h2 className="print-only">{label && t(label)}</h2>
 }
 
@@ -301,63 +303,28 @@ type ChecklistItems = ReturnType<typeof useResult>['todo']
 
 type ShownTabs = (typeof resultTabs)[number][]
 
-/** The tab row; the tabs that do not fit go into the More menu, which stays in the row. */
-function ResultTabBar({
-  shownTabs,
-  fit,
-  tab,
-  choose,
-  listRef,
-}: {
-  shownTabs: ShownTabs
-  fit: number
-  tab: ResultTab
-  choose: (v: ResultTab) => void
-  listRef: RefObject<HTMLDivElement | null>
-}) {
+/** The tab row, every tab in it: a narrow row wraps; a tab that needs a result waits for the first run. */
+function ResultTabBar({ shownTabs, ok }: { shownTabs: ShownTabs; ok: boolean }) {
   const { t } = useTranslation()
-  const moved = shownTabs.slice(fit)
   // the first tab holds the readouts too; on a phone the page's own Results tab is beside them
   const wide = useMediaQuery('(width >= 62em)', false) ?? false
   return (
     <div className="result-tabbar">
-      <Tabs.List ref={listRef} className="result-tablist">
-        {shownTabs.map(([v, label], i) => (
-          // before the first run only the tab with content: the desktop figure
-          <Tabs.Tab
-            key={v}
-            value={v}
-            data-before-run={v === 'cartridge' || undefined}
-            data-moved={i >= fit || undefined}
-          >
-            {t(wide && v === 'results' ? msg('Results') : label)}
-          </Tabs.Tab>
-        ))}
+      <Tabs.List className="result-tablist">
+        {shownTabs.map(([v, label]) => {
+          const waits = !ok && needsResult.has(v)
+          return (
+            <Tabs.Tab
+              key={v}
+              value={v}
+              disabled={waits}
+              title={waits ? t('Needs a result: run the simulation first.') : undefined}
+            >
+              {t(wide && v === 'results' ? msg('Results') : label)}
+            </Tabs.Tab>
+          )
+        })}
       </Tabs.List>
-      {/* always in the row, so the tabs keep their room whether it is needed or not */}
-      <Menu position="bottom-end" withInitialFocusPlaceholder={false}>
-        <Menu.Target>
-          <Button
-            variant="subtle"
-            size={controlSize.row.button}
-            className="tabs-more"
-            data-unused={moved.length === 0 || undefined}
-            data-active={moved.some(([v]) => v === tab) || undefined}
-            aria-hidden={moved.length === 0 || undefined}
-            tabIndex={moved.length === 0 ? -1 : undefined}
-            rightSection={<ChevronDown size={12} aria-hidden="true" />}
-          >
-            {t('More')}
-          </Button>
-        </Menu.Target>
-        <Menu.Dropdown>
-          {moved.map(([v, label]) => (
-            <Menu.Item key={v} onClick={() => choose(v)} aria-current={v === tab || undefined}>
-              {t(label)}
-            </Menu.Item>
-          ))}
-        </Menu.Dropdown>
-      </Menu>
     </div>
   )
 }
@@ -428,48 +395,19 @@ function RunLine({
   )
 }
 
-/** Which tabs show and how many fit their row; the rest go into the More menu. */
-function useTabFit(tab: ResultTab, setTab: (tab: ResultTab) => void, hasOutcome: boolean) {
+/** The tabs shown: Cartridge only where the figure leaves the inputs. */
+function useShownTabs(tab: ResultTab, setTab: (tab: ResultTab) => void) {
   // the desktop shows the cartridge figure in its own tab
   const figureTab = useMediaQuery(inspectorFrame, false) ?? false
-  const list = useRef<HTMLDivElement>(null)
   const shownTabs = useMemo(
     () => resultTabs.filter(([v]) => figureTab || v !== 'cartridge'),
     [figureTab],
   )
-  // by tab value: the Cartridge tab comes and goes
-  const widths = useRef(new Map<ResultTab, number>())
-  const [fit, setFit] = useState<number>(resultTabs.length)
   // a window narrowed to the phone frame has no Cartridge tab
   useEffect(() => {
     if (!figureTab && tab === 'cartridge') setTab('results')
   }, [figureTab, tab, setTab])
-  useEffect(() => {
-    const row = list.current
-    if (!row) {
-      setFit(shownTabs.length)
-      return
-    }
-    const measure = () => {
-      // a tab moved into the menu has no width: it keeps the one it was measured with
-      row.querySelectorAll<HTMLElement>('[role="tab"]').forEach((t, i) => {
-        const tab = shownTabs[i]
-        if (tab && t.offsetWidth) widths.current.set(tab[0], t.offsetWidth)
-      })
-      setFit(
-        resultTabsFit(
-          shownTabs.map(([v]) => widths.current.get(v) ?? 0),
-          row.clientWidth,
-        ),
-      )
-    }
-    const observer = new ResizeObserver(measure)
-    observer.observe(row)
-    // a late web font or another language widens the tabs, not the row
-    for (const t of row.querySelectorAll('[role="tab"]')) observer.observe(t)
-    return () => observer.disconnect()
-  }, [hasOutcome, shownTabs])
-  return { figureTab, list, shownTabs, fit }
+  return { figureTab, shownTabs }
 }
 
 /** The results list with the chosen powder's burn rate beside it; an error in their place. */
@@ -577,7 +515,7 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
         )}
       </Tabs.Panel>
       {figureTab && (
-        <Tabs.Panel value="cartridge" data-before-run>
+        <Tabs.Panel value="cartridge">
           <FigureTab />
         </Tabs.Panel>
       )}
@@ -646,10 +584,7 @@ export const ResultsArea = memo(function ResultsArea() {
     setTab(v)
     setSeen((s) => (s.has(v) ? s : new Set([...s, v])))
   }
-  const { figureTab, list, shownTabs, fit } = useTabFit(tab, setTab, outcome !== undefined)
-  const tabList = (
-    <ResultTabBar shownTabs={shownTabs} fit={fit} tab={tab} choose={choose} listRef={list} />
-  )
+  const { figureTab, shownTabs } = useShownTabs(tab, setTab)
 
   return (
     // one element whether or not a result is shown, so the tabs and the preview keep their state; a region "Result" only with a result
@@ -662,8 +597,8 @@ export const ResultsArea = memo(function ResultsArea() {
       data-tab={ok ? tab : undefined}
     >
       <Tabs
-        // before the first run the desktop shows the figure, the one panel with content
-        value={figureTab && !outcome ? 'cartridge' : tab}
+        // before the first result the desktop shows the figure, a phone the checklist alone
+        value={!ok && needsResult.has(tab) ? (figureTab ? 'cartridge' : null) : tab}
         onChange={(v) => choose((v ?? 'results') as ResultTab)}
         className="result-tabs workbench-results"
       >
@@ -673,7 +608,7 @@ export const ResultsArea = memo(function ResultsArea() {
               {t('Result')}
             </h2>
           )}
-          {tabList}
+          <ResultTabBar shownTabs={shownTabs} ok={ok !== undefined} />
           {/* one line: the load and the notice; the run's time and the stale mark are in the page bar's status, and the status, which the readouts repeat, is for screen readers */}
           <RunLine ok={ok} identity={identity} status={status} echoed={echoed} />
           <ResultsHead
