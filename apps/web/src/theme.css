@@ -1168,6 +1168,12 @@
     min-height: 24px;
   }
 }
+/* a phone: the narrow value column keeps its room for the digits, as the workbench's fields do */
+@media screen and (width < 48em) {
+  .designer .designer-grid .mantine-Input-input {
+    padding-inline-start: var(--space-2xs);
+  }
+}
 /* a phone: no drawing yet is one compact note above the inputs, without the panel's title and the
    empty lines it reserves for a drawing */
 @media screen and (width < 48em) {
