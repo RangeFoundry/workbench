@@ -393,7 +393,11 @@ export const windowPercent = (within: string | undefined) =>
   vivacityWindows.find((w) => String(w) === within) ?? 10
 
 /** The row `id` and a test for the rows whose mean vivacity lies within plus or minus `percent` of its, bounds included; undefined for a row without a mean. */
-export function vivacityWindow<T extends PowderRow>(rows: readonly T[], id: string, percent: number) {
+export function vivacityWindow<T extends PowderRow>(
+  rows: readonly T[],
+  id: string,
+  percent: number,
+) {
   const like = rows.find((r) => r.id === id && r.meanVivacity !== undefined)
   if (like?.meanVivacity === undefined) return
   const low = like.meanVivacity * (1 - percent / 100)

@@ -26,7 +26,6 @@ import { listTitles } from '../lib/list-titles.ts'
 import { baseLine, baseText, grainFormText } from '../lib/list-values.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
 import { productLabel } from '../lib/manufacturers.ts'
-import { controlSize } from '../lib/theme.ts'
 import {
   inOverlay,
   type PackedPowder,
@@ -42,6 +41,7 @@ import {
   originNames,
   readOrigins,
 } from '../lib/sources.ts'
+import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/powder-list.json' with { type: 'json' }
 import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compare-picks.tsx'
 import { Day } from './day.tsx'
