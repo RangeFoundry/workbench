@@ -107,10 +107,16 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
 
   return (
     <>
-      <Button variant="default" size={controlSize.row.button} onClick={open}>
+      <Button
+        variant="default"
+        size={controlSize.row.button}
+        className="link-to-load"
+        onClick={open}
+      >
         {t('Link to load')}
       </Button>
       <AppModal
+        className="step-panel"
         opened={opened}
         onClose={() => setOpened(false)}
         title={t('Link {what} to a load', { what })}

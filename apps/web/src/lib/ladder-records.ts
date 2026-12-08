@@ -150,12 +150,13 @@ export function withStoredRecords(
 ): UserRecord {
   if (record.kind !== 'load' || stored?.kind !== 'load') return record
   const json = (r: LadderRecord | undefined) => JSON.stringify(r ?? null)
-  let own = record.data.ladderRecords ?? []
+  const mine = record.data.ladderRecords ?? []
+  let own = mine
   for (const s of stored.data.ladderRecords ?? []) {
     const was = recordAt(opened, s)
     if (json(s) === json(was) || json(recordAt(own, s)) !== json(was)) continue
     own = withRecord(own, s, () => s)
   }
-  if (own === (record.data.ladderRecords ?? [])) return record
+  if (own === mine) return record
   return { ...record, data: { ...record.data, ladderRecords: own } }
 }

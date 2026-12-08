@@ -23,6 +23,7 @@ import { ResultNotes } from './result-notes.tsx'
 import { RunDownloads } from './run-downloads.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
 import { ErrorNote, Loading } from './states.tsx'
+import { StepRecordControls } from './step-record.tsx'
 import { useInputEcho, useLoad, useResult } from './workbench-context.ts'
 import { FigureTab } from './workbench-figure.tsx'
 import { Checklist, inspectorFrame, shortFrame } from './workbench-inputs.tsx'
@@ -206,16 +207,19 @@ const ResultChart = memo(function ResultChart() {
       z1={z1}
       lot={lotRuns}
       controls={
-        lot.applies && (
-          <Switch
-            size={controlSize.row.toggle}
-            label={t('Lot ±{percent}', {
-              percent: percentText(lot.rows?.fraction ?? lot.percent.si ?? defaultLotFraction),
-            })}
-            checked={lotShown}
-            onChange={(e) => setLotShown(e.currentTarget.checked)}
-          />
-        )
+        <>
+          {lot.applies && (
+            <Switch
+              size={controlSize.row.toggle}
+              label={t('Lot ±{percent}', {
+                percent: percentText(lot.rows?.fraction ?? lot.percent.si ?? defaultLotFraction),
+              })}
+              checked={lotShown}
+              onChange={(e) => setLotShown(e.currentTarget.checked)}
+            />
+          )}
+          <StepRecordControls />
+        </>
       }
       downloads={
         <RunDownloads
@@ -567,7 +571,7 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
             <div className="plain-chart">
               <ResultChart />
             </div>
-            <LadderGrid />
+            {steps.length > 1 && <LadderGrid />}
           </>
         ) : (
           notRun(msg('Run the simulation to see the breech pressure curve.'), t)

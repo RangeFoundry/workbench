@@ -2321,7 +2321,10 @@
   "{count} shots on the target, from Shot groups": "{count} Schüsse auf der Zielscheibe, aus Schussbilder",
   "{count} signs": "{count} Anzeichen",
   "{delta} at the top": "{delta} am oberen Ende",
-  "{delta} points": "{delta} Punkte",
+  "{sign}{count} point|{sign}{count} points": {
+    "one": "{sign}{count} Punkt",
+    "other": "{sign}{count} Punkte"
+  },
   "{letter}: {load}, step {label}": "{letter}: {load}, Stufe {label}",
   "{what} is linked to {load}, {step}.": "{what} ist mit {load} verknüpft, {step}.",
   "A": "A",
@@ -2357,7 +2360,7 @@
   "Mean ({unit})": "Mittelwert ({unit})",
   "Mean {mean}, SD {sd}, ES {es} over {count} shots": "Mittelwert {mean}, SD {sd}, ES {es} aus {count} Schüssen",
   "Mean velocity": "Mittlere Geschwindigkeit",
-  "Measured: your range records": "Gemessen: Ihre Schießstand-Einträge",
+  "Range records: measured and seen": "Schießstand-Einträge: gemessen und gesehen",
   "No load is saved in this browser yet. Save one on the workbench first.": "In diesem Browser ist noch keine Laborierung gespeichert. Speichern Sie zuerst eine in der Werkbank.",
   "none seen": "keine gesehen",
   "Not linked: {reason}": "Nicht verknüpft: {reason}",

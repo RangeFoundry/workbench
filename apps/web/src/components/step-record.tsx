@@ -6,6 +6,7 @@ import {
   Drawer,
   Group,
   NativeSelect,
+  SimpleGrid,
   Stack,
   Table,
   Text,
@@ -61,7 +62,7 @@ export const stepRecords = (ok: Ok, records: readonly LadderRecord[]) =>
     return key && recordAt(records, key)
   })
 
-export function signName(sign: Sign, t: Translator['t']) {
+function signName(sign: Sign, t: Translator['t']) {
   const names: Record<Sign, string> = {
     flattenedPrimer: t('Flattened primer'),
     crateredPrimer: t('Cratered primer'),
@@ -111,8 +112,39 @@ function typedSi(
   return { si: unit.toSi(p.value) }
 }
 
+/** The chart toolbar's buttons that open the shown step's range record and the compare, in the toolbar's free room so the chart keeps its height. */
+export function StepRecordControls() {
+  const { t } = useTranslation()
+  const { ok, steps } = useResult()
+  const [panel, setPanel] = useState<'record' | 'compare'>()
+  const close = () => setPanel(undefined)
+  const shown = ok && steps[ok.selected]
+  return (
+    <>
+      <Button
+        variant="default"
+        size={controlSize.row.button}
+        aria-label={
+          steps.length > 1
+            ? t('Range record, step {label}', { label: shown?.label ?? '' })
+            : undefined
+        }
+        onClick={() => setPanel('record')}
+        disabled={!shown || !shown.body}
+      >
+        {t('Range record')}
+      </Button>
+      <Button variant="default" size={controlSize.row.button} onClick={() => setPanel('compare')}>
+        {t('Compare A and B')}
+      </Button>
+      <StepRecordDrawer opened={panel === 'record'} onClose={close} />
+      <StepCompareDrawer opened={panel === 'compare'} onClose={close} />
+    </>
+  )
+}
+
 /** One step's range record on the workbench: chronograph strings, group, pressure signs, conditions, date and note, kept in the load. */
-export function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const { ok, steps, stepValue, select, ladderRecords, setLadderRecords } = useResult()
   const key = ok && stepKeyAt(ok, ok.selected)
@@ -121,7 +153,7 @@ export function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose
   return (
     <Drawer.Root opened={opened && !!key} onClose={onClose} position="right" size="md">
       <Drawer.Overlay />
-      <Drawer.Content>
+      <Drawer.Content className="step-panel">
         {/* a div: a second <header> beside the site header would be another banner landmark */}
         <Drawer.Header component="div">
           <Drawer.Title>{t('Range record')}</Drawer.Title>
@@ -291,78 +323,84 @@ function Strings({
             <Text size="sm" fw={600}>
               {t('String {n}', { n: si + 1 })}
             </Text>
-            <Table className="step-shots" withRowBorders={false}>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t('Shot')}</Table.Th>
-                  <Table.Th className="num">
-                    {t('Velocity ({unit})', { unit: unit.symbol })}
-                  </Table.Th>
-                  <Table.Th>{t('Cold bore')}</Table.Th>
-                  <Table.Th>{t('Fouling')}</Table.Th>
-                  <Table.Th>{t('Left out')}</Table.Th>
-                  <Table.Th>
-                    <span className="visually-hidden">{t('Remove')}</span>
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {s.shots.map((shot, k) => {
-                  const n = k + 1
-                  const mark = (field: 'coldBore' | 'fouling', on: boolean) => {
-                    const { [field]: _, ...rest } = shot
-                    setShot(si, k, on ? { ...rest, [field]: true } : rest)
-                  }
-                  return (
-                    // oxlint-disable-next-line react/no-array-index-key -- shots have no id: the position in the string is the key
-                    <Table.Tr key={k}>
-                      <Table.Td>{plainNumber(n)}</Table.Td>
-                      <Table.Td className="num">
-                        {formatQuantity('velocity', system, toSi('velocity', shot.velocity.value))}
-                      </Table.Td>
-                      <Table.Td>
-                        <Checkbox
-                          aria-label={t('Cold bore, shot {n}', { n })}
-                          checked={!!shot.coldBore}
-                          onChange={(e) => mark('coldBore', e.currentTarget.checked)}
-                        />
-                      </Table.Td>
-                      <Table.Td>
-                        <Checkbox
-                          aria-label={t('Fouling shot, shot {n}', { n })}
-                          checked={!!shot.fouling}
-                          onChange={(e) => mark('fouling', e.currentTarget.checked)}
-                        />
-                      </Table.Td>
-                      <Table.Td>
-                        <Checkbox
-                          aria-label={t('Left out of the statistics, shot {n}', { n })}
-                          checked={!!shot.excluded}
-                          onChange={(e) => {
-                            const { excluded: _, ...rest } = shot
-                            setShot(
-                              si,
-                              k,
-                              e.currentTarget.checked ? { ...rest, excluded: true } : rest,
-                            )
-                          }}
-                        />
-                      </Table.Td>
-                      <Table.Td>
-                        <ActionIcon
-                          variant="subtle"
-                          size={controlSize.row.icon}
-                          aria-label={t('Remove shot {n}', { n })}
-                          onClick={() => setShot(si, k, undefined)}
-                        >
-                          <Trash aria-hidden="true" />
-                        </ActionIcon>
-                      </Table.Td>
-                    </Table.Tr>
-                  )
-                })}
-              </Table.Tbody>
-            </Table>
+            <div className="step-scroll">
+              <Table className="step-shots" withRowBorders={false}>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>{t('Shot')}</Table.Th>
+                    <Table.Th className="num">
+                      {t('Velocity ({unit})', { unit: unit.symbol })}
+                    </Table.Th>
+                    <Table.Th>{t('Cold bore')}</Table.Th>
+                    <Table.Th>{t('Fouling')}</Table.Th>
+                    <Table.Th>{t('Left out')}</Table.Th>
+                    <Table.Th>
+                      <span className="visually-hidden">{t('Remove')}</span>
+                    </Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {s.shots.map((shot, k) => {
+                    const n = k + 1
+                    const mark = (field: 'coldBore' | 'fouling', on: boolean) => {
+                      const { [field]: _, ...rest } = shot
+                      setShot(si, k, on ? { ...rest, [field]: true } : rest)
+                    }
+                    return (
+                      // oxlint-disable-next-line react/no-array-index-key -- shots have no id: the position in the string is the key
+                      <Table.Tr key={k}>
+                        <Table.Td>{plainNumber(n)}</Table.Td>
+                        <Table.Td className="num">
+                          {formatQuantity(
+                            'velocity',
+                            system,
+                            toSi('velocity', shot.velocity.value),
+                          )}
+                        </Table.Td>
+                        <Table.Td>
+                          <Checkbox
+                            aria-label={t('Cold bore, shot {n}', { n })}
+                            checked={!!shot.coldBore}
+                            onChange={(e) => mark('coldBore', e.currentTarget.checked)}
+                          />
+                        </Table.Td>
+                        <Table.Td>
+                          <Checkbox
+                            aria-label={t('Fouling shot, shot {n}', { n })}
+                            checked={!!shot.fouling}
+                            onChange={(e) => mark('fouling', e.currentTarget.checked)}
+                          />
+                        </Table.Td>
+                        <Table.Td>
+                          <Checkbox
+                            aria-label={t('Left out of the statistics, shot {n}', { n })}
+                            checked={!!shot.excluded}
+                            onChange={(e) => {
+                              const { excluded: _, ...rest } = shot
+                              setShot(
+                                si,
+                                k,
+                                e.currentTarget.checked ? { ...rest, excluded: true } : rest,
+                              )
+                            }}
+                          />
+                        </Table.Td>
+                        <Table.Td>
+                          <ActionIcon
+                            variant="subtle"
+                            size={controlSize.row.icon}
+                            aria-label={t('Remove shot {n}', { n })}
+                            onClick={() => setShot(si, k, undefined)}
+                          >
+                            <Trash aria-hidden="true" />
+                          </ActionIcon>
+                        </Table.Td>
+                      </Table.Tr>
+                    )
+                  })}
+                </Table.Tbody>
+              </Table>
+            </div>
             {st && (
               <Text size="sm">
                 {t('Mean {mean}, SD {sd}, ES {es} over {count} shots', {
@@ -457,11 +495,9 @@ function GroupFields({
         dm === undefined
           ? undefined
           : {
-              ...r.group,
+              ...(r.group?.shots && { shots: r.group.shots }),
               distance: { value: fromSi('length', dm) },
-              ...(sm === undefined
-                ? { size: undefined }
-                : { size: { value: fromSi('length', sm) } }),
+              ...(sm !== undefined && { size: { value: fromSi('length', sm) } }),
             },
       ),
     )
@@ -582,7 +618,7 @@ type Side = {
 const sideId = (load: string, i: number) => `${load}:${i}`
 
 /** Two steps, of this load or of another open load, side by side with B − A. */
-export function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const { ok, steps, otherLoads, ladderRecords } = useResult()
   const [picked, setPicked] = useState<{ a?: string; b?: string }>({})
@@ -612,14 +648,14 @@ export function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClos
   return (
     <Drawer.Root opened={opened} onClose={onClose} position="right" size="lg">
       <Drawer.Overlay />
-      <Drawer.Content>
+      <Drawer.Content className="step-panel">
         <Drawer.Header component="div">
           <Drawer.Title>{t('Compare A and B')}</Drawer.Title>
           <Drawer.CloseButton aria-label={t('Close the compare')} />
         </Drawer.Header>
         <Drawer.Body>
           <Stack gap="md">
-            <Group grow align="flex-end">
+            <SimpleGrid cols={{ base: 1, xs: 2 }}>
               {(['a', 'b'] as const).map((k) => (
                 <SidePick
                   key={k}
@@ -629,7 +665,7 @@ export function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClos
                   onChange={(v) => setPicked((p) => ({ ...p, [k]: v }))}
                 />
               ))}
-            </Group>
+            </SimpleGrid>
             {a && b && <CompareTable a={a} b={b} />}
           </Stack>
         </Drawer.Body>
@@ -692,16 +728,17 @@ function quantityRow(
 }
 
 /** The change between two percentages in whole points; undefined when either is missing or they round alike. */
-function points(x: number | undefined, y: number | undefined, t: Translator['t']) {
+function points(x: number | undefined, y: number | undefined, tn: Translator['tn']) {
   if (x === undefined || y === undefined || Math.round(x) === Math.round(y)) return
-  const sign = y > x ? '+' : '−'
-  return t('{delta} points', { delta: `${sign}${plainNumber(Math.abs(Math.round(y - x)))}` })
+  const n = Math.abs(Math.round(y - x))
+  return tn(n, '{sign}{count} point', '{sign}{count} points', { sign: y > x ? '+' : '−' })
 }
 
 const percent = (x: number | undefined, t: Translator['t']) =>
   x === undefined ? t('no limit') : `${plainNumber(Math.round(x))} %`
 
-function simulatedRows(a: Side, b: Side, system: UnitSystem, t: Translator['t']): Row[] {
+function simulatedRows(a: Side, b: Side, system: UnitSystem, tr: Translator): Row[] {
+  const { t, tn } = tr
   const [ab, bb] = [a.step.body, b.step.body]
   if (!ab || !bb) return []
   const range = (r: typeof ab.pressureRange) =>
@@ -731,7 +768,7 @@ function simulatedRows(a: Side, b: Side, system: UnitSystem, t: Translator['t'])
       b: range(bb.pressureRange),
       delta: top && t('{delta} at the top', { delta: top }),
     },
-    { label: t('% of Pmax'), a: percent(pa, t), b: percent(pb, t), delta: points(pa, pb, t) },
+    { label: t('% of Pmax'), a: percent(pa, t), b: percent(pb, t), delta: points(pa, pb, tn) },
     quantityRow(
       t('Muzzle velocity'),
       'velocity',
@@ -750,7 +787,7 @@ function simulatedRows(a: Side, b: Side, system: UnitSystem, t: Translator['t'])
       label: t('Case fill'),
       a: a.step.at && loadRatioText(a.step.at, a.step.d?.ratio, t),
       b: b.step.at && loadRatioText(b.step.at, b.step.d?.ratio, t),
-      delta: points(fill(a), fill(b), t),
+      delta: points(fill(a), fill(b), tn),
     },
     {
       label: t('Flags'),
@@ -767,7 +804,7 @@ function measuredRows(a: Side, b: Side, system: UnitSystem, t: Translator['t']):
   const v = (k: 'mean' | 'standardDeviation' | 'extremeSpread') =>
     [ma?.velocity?.[k], mb?.velocity?.[k]] as const
   const signsText = (m: Measured | undefined) =>
-    m?.signs.length ? m.signs.map((s) => signName(s, t)).join(', ') : t('none seen')
+    m && (m.signs.length ? m.signs.map((s) => signName(s, t)).join(', ') : t('none seen'))
   return [
     quantityRow(t('Mean velocity'), 'velocity', ...v('mean'), system),
     quantityRow(t('SD'), 'velocity', ...v('standardDeviation'), system),
@@ -778,9 +815,10 @@ function measuredRows(a: Side, b: Side, system: UnitSystem, t: Translator['t']):
 }
 
 function CompareTable({ a, b }: { a: Side; b: Side }) {
-  const { t } = useTranslation()
+  const tr = useTranslation()
+  const { t } = tr
   const { system } = useResult()
-  const simulated = simulatedRows(a, b, system, t)
+  const simulated = simulatedRows(a, b, system, tr)
   const measured = measuredRows(a, b, system, t)
   const head = (s: Side, letter: string) =>
     t('{letter}: {load}, step {label}', { letter, load: s.title, label: s.step.label })
@@ -794,42 +832,47 @@ function CompareTable({ a, b }: { a: Side; b: Side }) {
       </Table.Tr>
     ))
   return (
-    <Table className="step-compare">
-      <caption className="visually-hidden">{t('Compare A and B')}</caption>
-      <Table.Thead>
-        <Table.Tr>
-          <Table.Th scope="col">
-            <span className="visually-hidden">{t('Value')}</span>
-          </Table.Th>
-          <Table.Th scope="col" className="num">
-            {head(a, 'A')}
-          </Table.Th>
-          <Table.Th scope="col" className="num">
-            {head(b, 'B')}
-          </Table.Th>
-          <Table.Th scope="col" className="num">
-            {t('B − A')}
-          </Table.Th>
-        </Table.Tr>
-      </Table.Thead>
-      <Table.Tbody>
-        <Table.Tr>
-          <Table.Th scope="colgroup" colSpan={4}>
-            <SimulationNotice screenOnly />
-          </Table.Th>
-        </Table.Tr>
-        {rows(simulated)}
-        {measured.length > 0 && (
-          <>
-            <Table.Tr>
-              <Table.Th scope="colgroup" colSpan={4}>
-                {t('Measured: your range records')}
-              </Table.Th>
-            </Table.Tr>
-            {rows(measured)}
-          </>
-        )}
-      </Table.Tbody>
-    </Table>
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than a narrow phone scrolls in its own box, which takes the focus for the arrow keys
+    <div className="step-scroll" role="region" aria-label={t('Compare A and B')} tabIndex={0}>
+      <Table className="step-compare">
+        <caption className="visually-hidden">{t('Compare A and B')}</caption>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th scope="col">
+              <span className="visually-hidden">{t('Value')}</span>
+            </Table.Th>
+            <Table.Th scope="col" className="num">
+              <span aria-hidden="true">{t('A')}</span>
+              <span className="visually-hidden">{head(a, t('A'))}</span>
+            </Table.Th>
+            <Table.Th scope="col" className="num">
+              <span aria-hidden="true">{t('B')}</span>
+              <span className="visually-hidden">{head(b, t('B'))}</span>
+            </Table.Th>
+            <Table.Th scope="col" className="num">
+              {t('B − A')}
+            </Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
+          <Table.Tr>
+            <Table.Td colSpan={4}>
+              <SimulationNotice screenOnly />
+            </Table.Td>
+          </Table.Tr>
+          {rows(simulated)}
+          {measured.length > 0 && (
+            <>
+              <Table.Tr>
+                <Table.Td colSpan={4} fw={600}>
+                  {t('Range records: measured and seen')}
+                </Table.Td>
+              </Table.Tr>
+              {rows(measured)}
+            </>
+          )}
+        </Table.Tbody>
+      </Table>
+    </div>
   )
 }

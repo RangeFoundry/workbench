@@ -560,8 +560,10 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                 // oxlint-disable-next-line react/no-array-index-key -- strings keep the file order and have no id
                 <Tabs.Panel key={k} value={String(k)} className="session-string">
                   <h3 className="print-only">{name}</h3>
-                  {st && <Headline st={st} speed={speed} symbol={v.symbol} level={level} />}
-                  <LinkToLoad attach={{ kind: 'string', shots: s.shots }} what={name} />
+                  <div className="session-string-head">
+                    {st && <Headline st={st} speed={speed} symbol={v.symbol} level={level} />}
+                    <LinkToLoad attach={{ kind: 'string', shots: s.shots }} what={name} />
+                  </div>
                   {st && kept.length >= 2 ? (
                     <LazyLineChart
                       x={kept.map(([n]) => n)}
