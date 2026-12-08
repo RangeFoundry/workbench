@@ -117,6 +117,10 @@ test('closing the pane asks before it drops the unsaved changes of the page in i
   await pane(page).getByRole('textbox', { name: /^Name/ }).first().fill('Test rifle')
   const close = pane(page).getByRole('button', { name: 'Close', exact: true }).first()
   const leave = page.getByRole('dialog', { name: /^Leave this page\?/ })
+  // the list's search rewrites the pane's query alone: it keeps the page and asks nothing
+  await pane(page).getByRole('searchbox', { name: 'Search', exact: true }).fill('rifle')
+  await expect(pane(page).getByRole('textbox', { name: /^Name/ }).first()).toHaveValue('Test rifle')
+  await expect(leave).toBeHidden()
   await close.click()
   await leave.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(pane(page).getByRole('heading', { name: 'Firearms' })).toBeVisible()

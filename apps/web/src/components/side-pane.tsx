@@ -39,8 +39,14 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
       }),
     [router],
   )
+  const shownHref = useRef(href)
+  shownHref.current = href
   const navigate = useCallback(
-    (to: string) => (pageAt(to) ? whenAllowed(() => setHref(to), true) : leave(to)),
+    (to: string) => {
+      // a new query of the same page, such as a list's filters, keeps the page and its changes
+      if (pathOf(to) === pathOf(shownHref.current ?? '')) return setHref(to)
+      return pageAt(to) ? whenAllowed(() => setHref(to), true) : leave(to)
+    },
     [leave],
   )
   const onClickCapture = useCallback(
@@ -66,6 +72,8 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
   return { pane, onClickCapture }
 }
 
+const pathOf = (href: string) => href.replace(/[?#].*/, '')
+
 function SidePane({
   href,
   navigate,
@@ -82,7 +90,7 @@ function SidePane({
 }) {
   const { t } = useTranslation()
   const ref = useRef<HTMLElement>(null)
-  const path = href.replace(/[?#].*/, '')
+  const path = pathOf(href)
   const [shown, setShown] = useState<{ path: string; page: ReactNode }>()
   const latest = useRef(href)
   latest.current = href
