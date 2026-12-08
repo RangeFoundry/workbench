@@ -690,7 +690,8 @@ function resultStatus(
 
 /** The page bar's short result state; the sentence of `resultStatus` is its tooltip. */
 function resultBrief(outcome: Outcome | undefined, stale: boolean, t: Translator['t']) {
-  if (outcome?.kind === 'error') return t('Run refused')
+  // a run that never reached the model is not run, as offline
+  if (outcome?.kind === 'error' && outcome.status === 422) return t('Run refused')
   if (outcome?.kind !== 'ok') return t('Not run')
   return stale ? t('Inputs changed') : t('Result of {time}', { time: outcome.at })
 }
@@ -881,6 +882,7 @@ function PhoneBar({
           onClick={() => focusField(field)}
         >
           {state}
+          <span className="visually-hidden">{t('Go to the field')}</span>
         </UnstyledButton>
       ) : (
         <span className="bar-state">{state}</span>

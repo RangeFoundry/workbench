@@ -435,7 +435,7 @@ function yAxisOptions(
     type: 'value' as const,
     // a long name (German "Geschwindigkeit") puts its unit on a second line, so it stays inside a low chart
     name: names[q].length > 18 ? names[q].replace(' (', '\n(') : names[q],
-    // centred on the chart's height rather than the plot's, so a long name fits a low chart; the rotated text's right is up
+    // centered on the chart's height rather than the plot's, so a long name fits a low chart; the rotated text's right is up
     nameTextStyle: { color: theme[`${q}Text`], padding: [0, Math.max(0, plotBottom - top), 0, 0] },
     nameLocation: 'middle' as const,
     nameRotate: 90,

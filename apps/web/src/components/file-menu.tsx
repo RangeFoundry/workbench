@@ -17,7 +17,6 @@ import {
   useContext,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -1094,9 +1093,9 @@ function FileMenuOf<K extends UserRecordKind>({
     open: commands.openFile,
   })
   const keyNow = (d: unknown) => keyOf(d, nameKey ?? '')
-  // the draft keeps every change: its last change is its autosave time
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- a new text is a new change
-  const changedAt = useMemo(() => new Date().toISOString(), [now])
+  // the draft is written on every change and again when it is restored (use-load-tabs.ts): that is its autosave time
+  const [changedAt, setChangedAt] = useState(() => new Date().toISOString())
+  useEffect(() => setChangedAt(new Date().toISOString()), [now])
   const latest = useRef({ unsaved, now, saved, use, openShared, keyNow, t, ...commands })
   latest.current = { unsaved, now, saved, use, openShared, keyNow, t, ...commands }
   const unsavedCallback = useRef(onUnsaved)

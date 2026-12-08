@@ -2277,7 +2277,7 @@
   "{name} has no cartridge yet: choose it in the workbench, which opens this draft.": "{name} hat noch keine Patrone: Wählen Sie sie in der Werkbank, die diesen Entwurf öffnet.",
   "Delete the draft {name}? Its unsaved changes are lost.": "Den Entwurf {name} löschen? Seine ungespeicherten Änderungen gehen verloren.",
   "The draft changed meanwhile and was not deleted.": "Der Entwurf hat sich inzwischen geändert und wurde nicht gelöscht.",
-  "Drafts in this browser": "Zwischenstände in diesem Browser",
+  "Drafts in this browser": "Entwürfe in diesem Browser",
   "Save and open": "Speichern und öffnen",
   "Delete the draft {name}": "Entwurf {name} löschen",
   "Not saved in this browser: {error} Export to a file… keeps this load.": "Nicht in diesem Browser gespeichert: {error} „In eine Datei exportieren…“ sichert diese Laborierung.",

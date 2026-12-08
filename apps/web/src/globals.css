@@ -768,11 +768,10 @@ td.nowrap {
   min-height: var(--size-control-row);
 }
 
-/* under the chart: the slow-down, the limit line and the events, in columns of one width, so
-   another step's event text never changes the number of rows */
+/* columns of one width, so another step's event text never changes the number of rows */
 .chart-key {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
   align-items: center;
   gap: var(--space-2xs) var(--space-sm);
   margin: var(--space-2xs) 0 0;
@@ -783,6 +782,13 @@ td.nowrap {
 
 .chart-key[hidden] {
   display: none;
+}
+
+/* a print shows the key a low window folds */
+@media print {
+  .chart-key[hidden] {
+    display: grid;
+  }
 }
 
 /* Data at the first row's end, beside the slow-down, so a phone's key ends on text */
@@ -1231,6 +1237,11 @@ td.nowrap {
   .workbench .bar-state .bar-result[data-stale],
   .workbench .bar-state .bar-warning {
     color: var(--warn-text);
+  }
+
+  /* a line that jumps to its field reads as a link */
+  .workbench button.bar-state .bar-warning {
+    text-decoration: underline;
   }
 
   /* the result footer: the label, then the values, then the state or the first warning */

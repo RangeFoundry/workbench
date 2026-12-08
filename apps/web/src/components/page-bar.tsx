@@ -219,9 +219,14 @@ export function PageBar({
         <PageTitle title={title} short={short} hidden={titleHidden} hydrated={mounted} />
         {after}
       </div>
-      {/* the line ends in an ellipsis where it is too long: its whole text on hover and tap; its words are short, so it is no Tab stop */}
+      {/* the line wraps; a shortened part's whole text on hover and tap and in the name, as its words are no Tab stop */}
       <Tooltip label={full} events={tipEvents} multiline maw={320} disabled={!full}>
-        <div className="page-bar-status" ref={setStatusLine} role="note">
+        <div
+          className="page-bar-status"
+          ref={setStatusLine}
+          role="note"
+          aria-label={full || undefined}
+        >
           {/* the File menu's state text sets the line height of a final status: the same class here */}
           {status ?? (reserve ? <span className="file-state">{'\u00a0'}</span> : undefined)}
         </div>
