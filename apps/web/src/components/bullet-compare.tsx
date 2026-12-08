@@ -35,7 +35,7 @@ import { controlSize } from '../lib/theme.ts'
 import { sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/bullet-compare.json' with { type: 'json' }
 import { Panel } from './panel.tsx'
-import { useShownLoad } from './record-actions.tsx'
+import { IntoLabel, useShownLoad } from './record-actions.tsx'
 import { ScrollRegion } from './scroll-region.tsx'
 import { RecordSourceMark } from './source-mark.tsx'
 import { useUnits } from './units-settings.tsx'
@@ -148,10 +148,7 @@ export function BulletCompare({
                             })}
                           >
                             <FlaskConical aria-hidden="true" />
-                            {i18n._({
-                              id: 'bulletCompare.useInThisLoad',
-                              message: 'Use in this load',
-                            })}
+                            <IntoLabel shown={shown} />
                           </Link>
                         )}
                         <Link

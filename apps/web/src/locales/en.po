@@ -7654,9 +7654,6 @@ msgstr "Usable in the workbench as {name} (your design). Without burn-law parame
 msgid "bulletCompare.useInThisLoadFor"
 msgstr "Use {name} in this load ‘{load}’"
 
-msgid "bulletCompare.useInThisLoad"
-msgstr "Use in this load"
-
 msgid "recordActions.useInThisLoad"
 msgstr "Use in this load"
 

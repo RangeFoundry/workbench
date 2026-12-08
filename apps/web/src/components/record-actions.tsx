@@ -73,7 +73,7 @@ export function useShownLoad() {
 }
 
 /** "Use in this load" over the open load's name, so a long name never squeezes the title. */
-function IntoLabel({ shown }: { shown: string }) {
+export function IntoLabel({ shown }: { shown: string }) {
   const { i18n } = useLingui()
   return (
     <span className="use-into-label">
@@ -115,7 +115,7 @@ export function UseInWorkbench({
     )
   if (disabled)
     return (
-      <Button variant="filled" leftSection={icon} disabled>
+      <Button variant="filled" leftSection={icon} className="use-into" disabled>
         {shown ? <IntoLabel shown={shown} /> : useHere}
       </Button>
     )

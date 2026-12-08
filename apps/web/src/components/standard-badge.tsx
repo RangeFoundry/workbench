@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react'
 import { Badge, Tooltip } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { tipEvents } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/standard-badge.json' with { type: 'json' }
 
 loadEnglish(englishMessages)
@@ -29,7 +30,13 @@ export function StandardBadge({ label }: { label: string }) {
       {name && <span className="visually-hidden">{name}</span>}
     </Badge>
   )
-  return name ? <Tooltip label={name}>{badge}</Tooltip> : badge
+  return name ? (
+    <Tooltip label={name} events={tipEvents}>
+      {badge}
+    </Tooltip>
+  ) : (
+    badge
+  )
 }
 
 /** A record fact as a quiet badge: line, caliber, product number, the gap mark. */

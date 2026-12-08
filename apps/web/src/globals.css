@@ -11418,14 +11418,15 @@ main .page-bar h1 {
   container: directory / inline-size;
 }
 
-/* a tablet's list box: the columns of a wide box and the burn rate's scale give their room to the
-   name, which a 768 px window left none, and the Sort shows to sort by the hidden columns; a print
-   keeps every column */
 /* the bullet list's maker in the name cell, only where its own column is hidden on a tablet */
 .name-maker {
   display: none;
   color: var(--muted);
 }
+
+/* a tablet's list box: the columns of a wide box and the burn rate's scale give their room to the
+   name, which a 768 px window left none, and the Sort shows to sort by the hidden columns; a print
+   keeps every column */
 
 @media screen {
   @container directory (width < 64rem) {
@@ -12080,6 +12081,7 @@ main .page-panel-head > .page-panel-title {
 .designer-head-action,
 .designer-phone-action {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-xs);
 }
 
@@ -12111,7 +12113,9 @@ main .page-panel-head > .page-panel-title {
 }
 
 @media print {
-  .record-phone-action {
+  .record-phone-action,
+  .designer-head-action,
+  .designer-phone-action {
     display: none;
   }
 }
@@ -12983,7 +12987,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
 /* "Use in this load" over the load's name: a long name ends in an ellipsis, the accessible name stays whole */
 .use-into {
-  max-inline-size: 24rem;
+  max-inline-size: min(24rem, 100%);
   height: auto;
   min-height: var(--button-height);
   padding-block: var(--space-2xs);

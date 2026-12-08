@@ -10203,10 +10203,6 @@ msgid "bulletCompare.useInThisLoadFor"
 msgstr "{name} in dieser Laborierung „{load}“ verwenden"
 
 # en: "Use in this load"
-msgid "bulletCompare.useInThisLoad"
-msgstr "In dieser Laborierung verwenden"
-
-# en: "Use in this load"
 msgid "recordActions.useInThisLoad"
 msgstr "In dieser Laborierung verwenden"
 
