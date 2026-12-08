@@ -126,9 +126,9 @@ export async function openSavedLoad(
   ).toHaveCount(2, { timeout: 15_000 })
 }
 
-/** Opens a result tab and returns its panel: on the phone behind the Results tab, from the More menu when the tab row has no room for it. */
+/** Opens a result tab and returns its panel: on the phone behind the Chart and ladder tab, from the More menu when the tab row has no room for it. */
 export async function openResultTab(page: Page, name: string) {
-  const results = page.getByRole('tab', { name: /^(Results|Ergebnisse)$/ })
+  const results = page.getByRole('tab', { name: /^(Chart and ladder|Diagramm und Leiter)$/ })
   const direct = page.getByRole('tab', { name, exact: true })
   const more = page.locator('.tabs-more').locator('visible=true')
   const panel = page.getByRole('tabpanel', { name })

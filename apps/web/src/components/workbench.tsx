@@ -41,7 +41,7 @@ import { inputsQuery, withRecordValues, withTab } from '../lib/query.ts'
 import { seatingLengthName } from '../lib/seating-ladder.ts'
 import { shortcutAriaKeys, shortcutLabel, shortcuts } from '../lib/shortcuts.ts'
 import { userBulletRows, userRecordId } from '../lib/sources.ts'
-import { formatQuantity, mmLength, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
+import { mmLength, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/workbench.json' with { type: 'json' }
 import type { UsedKind } from '../platform/page-host.tsx'
 import { BarrelTable } from './barrel-length.tsx'
@@ -60,6 +60,7 @@ import { SavedLoads, useExportReminder } from './saved-loads.tsx'
 import type { ScanLabelDialog } from './scan-label-dialog.tsx'
 import { useShortcuts } from './shortcuts.tsx'
 import { useSidePane } from './side-pane.tsx'
+import { SimulationNotice } from './simulation-notice.tsx'
 import { stepKeyAt } from './step-record.tsx'
 import { useTour } from './tour-button.tsx'
 import { untypedLines, untypedTitle } from './untyped-values.tsx'
@@ -74,6 +75,7 @@ import {
   LoadContext,
   ResultContext,
   type ResultState,
+  useResult,
 } from './workbench-context.ts'
 import {
   emptyStep,
@@ -83,6 +85,7 @@ import {
   StartCard,
 } from './workbench-inputs.tsx'
 import {
+  derived,
   type Outcome,
   resultNotes,
   type ShownStep,
@@ -679,7 +682,7 @@ function resultStatus(
   if (!ok) return t('Not run')
   if (stale)
     return phone ? t('Inputs changed, result is old') : t('Inputs changed since this result')
-  return phone ? t('Result {time}', { time: ok.at }) : t('Result of {time}', { time: ok.at })
+  return t('Result of {time}', { time: ok.at })
 }
 
 /** The page bar's short result state; the sentence of `resultStatus` is its tooltip. */
@@ -809,7 +812,7 @@ function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport
   )
 }
 
-/** The phone and tablet bar of the workspace: the result's state and the readouts that change with a run, then Run. */
+/** The phone and tablet result footer: the simulation label, peak, share of Pmax, velocity and the first warning, then Run. */
 function PhoneBar({
   ok,
   stale,
@@ -826,17 +829,32 @@ function PhoneBar({
   show: () => void
 }) {
   const { t } = useTranslation()
+  const { resultNotes } = useResult()
+  const ofMax = ok && derived(ok, t).ofMax
+  const warning = resultNotes?.find((n) => n.kind === 'warning')?.line
   return (
     <>
-      {/* the result's state, then the readouts that change with a run */}
       <span className="bar-state">
-        <span className="bar-result" data-stale={stale || undefined}>
-          {resultStatus(ok, stale, true, t)}
-        </span>
+        <SimulationNotice screenOnly />
         {ok && (
           <span className="bar-values">
-            {`${formatQuantity('pressure', system, ok.body.pressureRange.nominalPressure)} ${system.pressure.symbol}, ${withUnit('velocity', system, ok.body.result.muzzleVelocity)}`}
+            {[
+              withUnit('pressure', system, ok.body.pressureRange.nominalPressure),
+              ofMax?.limit.pressure &&
+                t('{percent} % of Pmax', { percent: formatNumber(ofMax.percent, 0) }),
+              withUnit('velocity', system, ok.body.result.muzzleVelocity),
+            ]
+              .filter(Boolean)
+              .join(', ')}
           </span>
+        )}
+        {/* the result's state while it is not current, else the first warning */}
+        {!ok || stale ? (
+          <span className="bar-result" data-stale={stale || undefined}>
+            {resultStatus(ok, stale, true, t)}
+          </span>
+        ) : (
+          warning && <span className="bar-warning">{warning}</span>
         )}
       </span>
       <Button
@@ -1649,7 +1667,8 @@ export function Workbench() {
               <Workspace
                 ref={workspace}
                 className="workbench"
-                inputsLabel={t('Load')}
+                inputsLabel={t('Setup')}
+                resultsLabel={t('Chart and ladder')}
                 inputs={
                   fresh ? (
                     <StartCard onAct={markStartCardUsed} onOpen={openListFromStart} />
@@ -1661,7 +1680,7 @@ export function Workbench() {
                   )
                 }
                 results={<ResultsArea />}
-                range={<RangeView />}
+                range={<RangeView drafted={tabs.drafted} />}
                 bar={(show) => (
                   <PhoneBar
                     ok={ok}

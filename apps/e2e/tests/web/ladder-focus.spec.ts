@@ -18,8 +18,8 @@ for (const width of [1280, 390])
     await form.getByRole('radio', { name: 'Charge', exact: true }).check()
     await form.getByLabel(/^Step size/).fill('0.15')
     await form.getByLabel(/^Step size/).press('Control+Enter')
-    // the phone layout keeps the run's ladder behind its Results tab
-    const results = page.getByRole('tab', { name: 'Results', exact: true })
+    // the phone layout keeps the run's ladder behind its Chart and ladder tab
+    const results = page.getByRole('tab', { name: 'Chart and ladder', exact: true })
     if (await results.isVisible()) await results.click()
     const grid = page.getByRole('grid', { name: 'Charge ladder steps' })
     const rows = grid.locator('tbody > tr')

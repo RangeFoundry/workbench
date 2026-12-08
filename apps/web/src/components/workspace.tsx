@@ -34,6 +34,7 @@ export function Workspace({
   bar,
   ref,
   inputsLabel,
+  resultsLabel: resultsName,
   className,
 }: {
   inputs: ReactNode
@@ -45,6 +46,8 @@ export function Workspace({
   ref?: Ref<WorkspaceHandle>
   /** Name of the inputs tab below 48em, already translated; Inputs when absent. */
   inputsLabel?: string
+  /** Name of the results tab below 48em, already translated; Results when absent. The results region keeps the name Results. */
+  resultsLabel?: string
   className?: string
 }) {
   const { i18n } = useLingui()
@@ -90,7 +93,7 @@ export function Workspace({
           <Tabs.Tab value="inputs">
             {inputsLabel ?? i18n._({ id: 'workspace.inputs', message: 'Inputs' })}
           </Tabs.Tab>
-          <Tabs.Tab value="results">{resultsLabel}</Tabs.Tab>
+          <Tabs.Tab value="results">{resultsName ?? resultsLabel}</Tabs.Tab>
           {range && (
             <Tabs.Tab value="range">{i18n._({ id: 'workspace.range', message: 'Range' })}</Tabs.Tab>
           )}
@@ -117,7 +120,7 @@ export function Workspace({
           </Tabs.Panel>
         )}
       </Tabs>
-      {tab !== 'range' && <div className="workspace-bar">{bar(show)}</div>}
+      <div className="workspace-bar">{bar(show)}</div>
     </div>
   )
 }
