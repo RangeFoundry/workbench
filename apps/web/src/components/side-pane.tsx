@@ -22,24 +22,25 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
   const router = useRouter()
   const [href, setHref] = useState<string>()
   const opener = useRef<HTMLElement | null>(null)
-  // a hosted page with unsaved changes asks first, as leaving the page does
+  // a hosted page with unsaved changes asks first, as leaving the page does; the workbench's own question stays for leaving the workbench
   const close = useCallback(
     () =>
       whenAllowed(() => {
         setHref(undefined)
         focusBack(opener.current)
-      }),
+      }, true),
     [],
   )
   const leave = useCallback(
-    (to: string) => {
-      setHref(undefined)
-      router.push(to)
-    },
+    (to: string) =>
+      whenAllowed(() => {
+        setHref(undefined)
+        router.push(to)
+      }),
     [router],
   )
   const navigate = useCallback(
-    (to: string) => whenAllowed(() => (pageAt(to) ? setHref(to) : leave(to))),
+    (to: string) => (pageAt(to) ? whenAllowed(() => setHref(to), true) : leave(to)),
     [leave],
   )
   const onClickCapture = useCallback(

@@ -374,7 +374,7 @@ function leavingLink(e: MouseEvent) {
 }
 
 /** The leave-page prompt, a question before an in-app link or a router push or replace, and a guard history entry, so Back and Forward ask too; returns the cleanup. */
-function guardLeaving(say: (said: Said) => void, language: () => Translator['t']) {
+function guardLeaving(say: (said: Said) => void, language: () => Translator['t'], hosted: boolean) {
   const { leave, leaving, asking } = createLeave(language)
   /** Set while a Back taken during the question is undone by a step forward. */
   let undoing = false
@@ -388,7 +388,7 @@ function guardLeaving(say: (said: Said) => void, language: () => Translator['t']
     e.stopPropagation()
     void leave().then((go) => go && a.click())
   }
-  const guard = { ...window.history.state, fileGuard: true }
+  const guard = { ...window.history.state, fileGuard: Math.random() }
   // the guard entry replaces the forward entries (Navigation API, Chromium; elsewhere unknown)
   if ((window as { navigation?: { canGoForward: boolean } }).navigation?.canGoForward)
     say(plain(msg('Forward is not available while changes are not saved to a file.')))
@@ -416,7 +416,7 @@ function guardLeaving(say: (said: Said) => void, language: () => Translator['t']
       window.history.back()
     })
   }
-  const unguard = guardNavigation(leave)
+  const unguard = guardNavigation(leave, hosted)
   const unpop = guardPop(pop)
   window.addEventListener('beforeunload', warn)
   document.addEventListener('click', link, true)
@@ -425,8 +425,9 @@ function guardLeaving(say: (said: Said) => void, language: () => Translator['t']
     window.removeEventListener('beforeunload', warn)
     document.removeEventListener('click', link, true)
     unpop()
-    // saved again: the guard entry goes; a navigation away has moved past it already
-    if (!leaving() && window.history.state?.fileGuard) backQuietly(window.location.href)
+    // saved again, or a side pane closed or moved on: the guard entry goes; a navigation away has moved past it already
+    if ((!leaving() || hosted) && window.history.state?.fileGuard === guard.fileGuard)
+      backQuietly(window.location.href)
   }
 }
 
@@ -1039,6 +1040,7 @@ function FileMenuOf<K extends UserRecordKind>({
   const [saved, setSaved] = useState<{ file: string; json: string }>()
   const tr = useTranslation()
   const host = usePageHost()
+  const hosted = host !== undefined
   const address = useAddress()
   const { i18n } = useLingui()
   const { t } = tr
@@ -1195,9 +1197,9 @@ function FileMenuOf<K extends UserRecordKind>({
   useEffect(
     () =>
       unsaved && !drafted
-        ? guardLeaving(lineSetter(setLineSaid), () => latest.current.t)
+        ? guardLeaving(lineSetter(setLineSaid), () => latest.current.t, hosted)
         : undefined,
-    [unsaved, drafted],
+    [unsaved, drafted, hosted],
   )
 
   const args = { saved, dirty, autosaved, kept, keptFailure, unsaved }

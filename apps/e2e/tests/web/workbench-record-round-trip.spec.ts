@@ -101,6 +101,7 @@ test('closing the pane asks before it drops the unsaved changes of the page in i
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('./')
   await page.goto('./workbench')
   await openSavedLoad(page)
   // any app link of the load opens beside it: here the firearm library, whose new firearm is not saved
@@ -122,4 +123,7 @@ test('closing the pane asks before it drops the unsaved changes of the page in i
   await close.click()
   await leave.getByRole('button', { name: 'Leave', exact: true }).click()
   await expect(pane(page)).toHaveCount(0)
+  // the pane's guard entry went with it: one Back leaves the workbench
+  await page.goBack()
+  await expect(page).not.toHaveURL(/\/workbench\/?$/)
 })
