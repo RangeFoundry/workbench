@@ -5219,9 +5219,8 @@ main .library-head.page-panel-head > .page-panel-title {
     white-space: nowrap;
   }
 
-  /* the chart controls on one row */
+  /* the chart controls on one row where they fit; wider text spacing (WCAG 1.4.12) wraps them */
   .workbench .chart-controls {
-    flex-wrap: nowrap;
     gap: var(--space-2xs);
   }
 
