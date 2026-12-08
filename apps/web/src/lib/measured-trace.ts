@@ -7,6 +7,7 @@ import {
   parsePressureHistory,
   ReaderError,
 } from '@rangefoundry/importers'
+import { toSi } from '@rangefoundry/units'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { translateMessage } from './core-messages.ts'
 import { errorText } from './error-text.ts'
@@ -20,14 +21,19 @@ export async function readTrace(file: File, sensor: PressureSensor): Promise<Mea
   const read = parsePressureHistory(decodeText(new Uint8Array(await file.arrayBuffer())), {
     sensor,
   })
+  if (!read.pressureBar.some((bar) => bar > 0)) throw new Error(noPositivePressure)
   return {
     name: file.name,
     key: `${file.name}:${file.size}:${file.lastModified}`,
     sensor,
     time: read.time,
-    pressure: read.pressureBar.map((bar) => bar * 1e5),
+    pressure: read.pressureBar.map((bar) => toSi('pressure', bar)),
   }
 }
+
+const noPositivePressure = msg(
+  'the trace has no pressure above 0; check the sign and the column of the pressure',
+)
 
 const columnNames: Record<'time' | 'pressure', Message> = {
   time: msg('time'),
@@ -65,5 +71,6 @@ export function traceErrorText(error: unknown, t: Translator['t'], i18n: I18n): 
     return t(traceMessages[d.code], values)
   }
   if (d && isFileDiagnostic(d)) return fileDiagnosticText(d, t)
+  if (errorText(error) === noPositivePressure) return t(noPositivePressure)
   return translateMessage(errorText(error), i18n)
 }

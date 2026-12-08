@@ -546,6 +546,7 @@ export function traceTimeShift(
   trace: Pick<PressureHistory, 'sensor' | 'time' | 'pressure'>,
   points: readonly InteriorPoint[],
 ): number {
+  need(maxOf(trace.pressure) > 0, { code: 'traceNoPositivePressure', params: {} })
   return (
     riseAt(trace.time, trace.pressure) -
     riseAt(

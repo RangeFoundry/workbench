@@ -134,7 +134,9 @@ function TraceNote({
               step,
             },
           )
-        : t('The measured trace draws against time, with pressure shown.')}
+        : t(
+            'The measured trace is not drawn: it shows against time with pressure, within the simulated shot.',
+          )}
     </p>
   )
 }
@@ -276,7 +278,8 @@ export function InteriorChart({
   ].join('|')
   // the pressure axis drawn for this load in this unit, which a lower run keeps
   const drawnAxis = useRef<{ key: string; axis?: { max: number; interval: number } }>({ key: '' })
-  const axisFor = `${axisKey}|${system.pressure.symbol}`
+  // a removed trace must not leave its peak's scale behind
+  const axisFor = `${axisKey}|${system.pressure.symbol}|${traceSignature(measured)}`
   const option = useMemo(() => {
     const base = interiorOption({
       pressureAxis: drawnAxis.current.key === axisFor ? drawnAxis.current.axis : undefined,
@@ -428,7 +431,11 @@ export function InteriorChart({
         <div className="chart-rail" ref={setRailHost} />
       </div>
       {onClock && (
-        <TraceNote trace={onClock} drawn={x === 'time' && withPressure} step={stepName} />
+        <TraceNote
+          trace={onClock}
+          drawn={option.series.some((s) => s.name === 'Measured pressure')}
+          step={stepName}
+        />
       )}
       {withPressure && !lines && (
         <p className="note">{t('No compared pressure limit for this result: no limit lines.')}</p>

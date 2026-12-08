@@ -334,7 +334,7 @@ describe('interiorOption', () => {
   })
 
   it('draws a measured trace dotted against time within the shot, on a pressure axis that holds it', () => {
-    const measured = { time: [-1e-4, 2e-4, 4e-4, 1], pressure: [0, 1e8, 2e8, 3e8] }
+    const measured = { time: [-1e-4, 2e-4, 4e-4, 1], pressure: [0, 1e8, 6e8, 3e8] }
     const at = (x: 'travel' | 'time') =>
       interiorOption({
         steps,
@@ -354,8 +354,8 @@ describe('interiorOption', () => {
     expect(defined(trace[0]).lineStyle.type).toBe('dotted')
     const data = defined(trace[0]).data as unknown as [number, number][]
     expect(data.map(([x]) => x)).toEqual([0.2, 0.4])
-    expect(defined(data[1])[1]).toBeCloseTo(29007.55, 1)
-    expect(defined(at('time').yAxis[0]).max).toBeGreaterThanOrEqual(29007.55)
+    expect(defined(data[1])[1]).toBeCloseTo(87022.6, 1)
+    expect(defined(at('time').yAxis[0]).max).toBeGreaterThanOrEqual(87022.6)
     expect(at('travel').series.some((s) => s.name === 'Measured pressure')).toBe(false)
   })
 

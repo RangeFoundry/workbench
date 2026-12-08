@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react'
 import { Button, CloseButton, FileButton, NativeSelect, Text } from '@mantine/core'
 import type { PressureSensor } from '@rangefoundry/ballistics'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { controlSize } from '../lib/theme.ts'
 import { type MeasuredTrace, sensorNames, traceAccept } from '../lib/trace-sensors.ts'
@@ -17,19 +17,30 @@ export function MeasuredTraceControl({
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const [error, setError] = useState<string>()
+  // the same file picked again after a fix must read again
+  const reset = useRef<() => void>(null)
+  const show = (next: MeasuredTrace | undefined) => {
+    setError(undefined)
+    onTrace(next)
+  }
   const read = async (file: File | null) => {
     if (!file) return
-    const { readTrace, traceErrorText } = await import('../lib/measured-trace.ts')
     try {
-      onTrace(await readTrace(file, trace?.sensor ?? 'breech'))
-      setError(undefined)
-    } catch (e) {
-      setError(traceErrorText(e, t, i18n))
+      const { readTrace, traceErrorText } = await import('../lib/measured-trace.ts')
+      try {
+        show(await readTrace(file, trace?.sensor ?? 'breech'))
+      } catch (e) {
+        setError(traceErrorText(e, t, i18n))
+      }
+    } catch {
+      setError(t('The file could not be read.'))
+    } finally {
+      reset.current?.()
     }
   }
   return (
     <>
-      <FileButton onChange={(f) => void read(f)} accept={traceAccept}>
+      <FileButton onChange={(f) => void read(f)} accept={traceAccept} resetRef={reset}>
         {(props) => (
           <Button
             {...props}
@@ -49,12 +60,11 @@ export function MeasuredTraceControl({
             aria-label={t('Sensor location')}
             data={Object.entries(sensorNames).map(([value, name]) => ({ value, label: t(name) }))}
             value={trace.sensor}
-            onChange={(e) => onTrace({ ...trace, sensor: e.currentTarget.value as PressureSensor })}
+            onChange={(e) => show({ ...trace, sensor: e.currentTarget.value as PressureSensor })}
           />
           <CloseButton
-            size={controlSize.row.button}
             aria-label={t('Remove the measured trace')}
-            onClick={() => onTrace(undefined)}
+            onClick={() => show(undefined)}
           />
         </>
       )}

@@ -16,7 +16,7 @@ export type ChartQuantity = 'pressure' | 'velocity' | 'energy'
 type Point = PlaybackResult['points'][number]
 
 /** Value of sample `s` on x axis `x` in the units of `system`: travel in the length unit, or time since ignition in ms. */
-export function chartX(s: PlaybackSample, x: ChartX, system: UnitSystem) {
+export function chartX(s: Pick<PlaybackSample, 'time' | 'travel'>, x: ChartX, system: UnitSystem) {
   return x === 'time' ? s.time * 1e3 : system.length.fromSi(s.travel)
 }
 
@@ -497,15 +497,19 @@ export function interiorOption({
     xMax - xMin,
   )
   const pressureIndex = shown.indexOf('pressure')
-  // the trace within the simulated shot: before ignition and after the muzzle the model says nothing
+  // the trace within the selected step's shot: before ignition and after the muzzle the model says nothing
   const trace =
     measured && x === 'time' && pressureIndex >= 0
-      ? measured.time.flatMap((time, i) => {
-          const v = time * 1e3
-          return v >= xMin && v <= xMax
-            ? [[v, system.pressure.fromSi(nth(measured.pressure, i))] as const]
-            : []
-        })
+      ? measured.time.flatMap((time, i) =>
+          time >= 0 && time <= r.muzzleTime
+            ? [
+                [
+                  chartX({ time, travel: 0 }, x, system),
+                  system.pressure.fromSi(nth(measured.pressure, i)),
+                ] as const,
+              ]
+            : [],
+        )
       : []
   // the pressure axis reaches 10 % past the limit line, so a run close above it does not rescale the axis
   const limitTop = lines?.length ? Math.max(...lines.map((l) => l.y)) : 0
