@@ -16,8 +16,8 @@ export type Suggestion = {
   halfWidth?: number
   /** An assumption that may not fit this load's firearm (the class's barrel, or the one of Settings for every cartridge). */
   assumed?: true
-  /** The rifle class's own assumed barrel, of a rifle cartridge. */
-  rifleClass?: true
+  /** The class of the cartridge an assumed barrel belongs to: the start pressure follows it. */
+  cartridgeClass?: CartridgeClass
 }
 
 /** The form fields that follow a default until typed; the barrel length is the seating's own field. */
@@ -165,7 +165,12 @@ function barrelLengthDefault(
       fromFirearm: true,
     }
   if (positive(settingsBarrelLength))
-    return { si: settingsBarrelLength, source: t('your default from Settings'), assumed: true }
+    return {
+      si: settingsBarrelLength,
+      source: t('your default from Settings'),
+      assumed: true,
+      ...(cartridge?.class && { cartridgeClass: cartridge.class }),
+    }
   if (cartridge?.class)
     return {
       si: barrelLengthByClass[cartridge.class],
@@ -174,6 +179,6 @@ function barrelLengthDefault(
           ? t('pistol barrel, assumption, no source')
           : t('rifle barrel, assumption, no source'),
       assumed: true,
-      ...(cartridge.class === 'rifle' && { rifleClass: true as const }),
+      cartridgeClass: cartridge.class,
     }
 }

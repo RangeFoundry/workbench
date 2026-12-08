@@ -16,13 +16,13 @@ const constructionName = {
   monolithic: msg('monolithic'),
 }
 
-/** By bullet construction and barrel class (under 300 mm or not) with a 95 % interval (`apps/docs/docs/models/interior-m3.md`, "Shot start"). A construction the record does not state counts as jacketed, assumed; monolithic needs the record's structure. A known barrel picks the class by its length, the rifle class's own assumed barrel the rifle class; a Settings barrel (one length for every cartridge) or none takes the higher of the handgun and rifle value. */
+/** By bullet construction and barrel class (under 300 mm or not) with a 95 % interval (`apps/docs/docs/models/interior-m3.md`, "Shot start"). A construction the record does not state counts as jacketed, assumed; monolithic needs the record's structure. A known barrel picks the class by its length; an assumed one (the cartridge class's own or the one of Settings) follows the cartridge class; without a class, or without a barrel, the higher of the handgun and rifle value. */
 export function startPressureDefault(a: {
   barrel: number | undefined
   /** The barrel length is an assumption (the class's or the one of Settings), not the firearm's or typed for this load. */
   barrelAssumed?: boolean | undefined
-  /** The assumed barrel is the rifle class's own, of a rifle cartridge. */
-  rifleClassBarrel?: boolean | undefined
+  /** The class of the cartridge an assumed barrel belongs to. */
+  cartridgeClass?: Suggestion['cartridgeClass']
   construction: StructureFields | undefined
   /** The start pressure default of Settings, SI. */
   current: number
@@ -37,11 +37,13 @@ export function startPressureDefault(a: {
   const handgunRule = defaultStartPressure(barrelLengthByClass.pistol, construction)
   const rifleRule = defaultStartPressure(barrelLengthByClass.rifle, construction)
   const barrel = !a.barrelAssumed && a.barrel !== undefined && a.barrel > 0 ? a.barrel : undefined
-  const eitherBarrel = barrel === undefined && !(a.barrelAssumed && a.rifleClassBarrel)
+  const byClass = barrel === undefined && a.barrelAssumed ? a.cartridgeClass : undefined
   const handgun =
-    barrel === undefined
-      ? eitherBarrel && handgunRule.value >= rifleRule.value
-      : barrel < handgunBarrelLengthLimit
+    barrel !== undefined
+      ? barrel < handgunBarrelLengthLimit
+      : byClass
+        ? byClass === 'pistol'
+        : handgunRule.value >= rifleRule.value
   const rule = handgun ? handgunRule : rifleRule
   const chosen = ((): Suggestion => {
     if (!rule.interval) return { si: rule.value, source: t(citedDefaults.startPressure.source) }
@@ -67,12 +69,20 @@ export function startPressureDefault(a: {
     }
   })()
   if (barrel !== undefined) return chosen
-  if (!eitherBarrel)
+  if (byClass)
     return {
       ...chosen,
-      source: t('{source}; barrel length assumed: the rifle barrel of a rifle cartridge', {
-        source: chosen.source,
-      }),
+      source:
+        byClass === 'rifle'
+          ? t('{source}; barrel length assumed: a rifle cartridge takes the rifle barrel value', {
+              source: chosen.source,
+            })
+          : t(
+              '{source}; barrel length assumed: a pistol cartridge takes the handgun barrel value',
+              {
+                source: chosen.source,
+              },
+            ),
     }
   return {
     ...chosen,
