@@ -22,13 +22,21 @@ export function LadderGrid() {
   useEffect(() => {
     // the grid's own scroll only, the row clear of the sticky head: scrollIntoView would move the page as well
     const b = box.current
-    const row = b?.querySelector('tbody > tr[aria-selected="true"]')
-    if (!b || !row || selectedStep === undefined) return
-    const [r, br] = [row.getBoundingClientRect(), b.getBoundingClientRect()]
-    const top = br.top + (b.querySelector('thead')?.getBoundingClientRect().height ?? 0)
-    const bottom = br.top + b.clientTop + b.clientHeight
-    if (r.top < top) b.scrollTop -= top - r.top
-    else if (r.bottom > bottom) b.scrollTop += r.bottom - bottom
+    if (!b || selectedStep === undefined) return
+    const fit = () => {
+      const row = b.querySelector('tbody > tr[aria-selected="true"]')
+      if (!row) return
+      const [r, br] = [row.getBoundingClientRect(), b.getBoundingClientRect()]
+      const top = br.top + (b.querySelector('thead')?.getBoundingClientRect().height ?? 0)
+      const bottom = br.top + b.clientTop + b.clientHeight
+      if (r.top < top) b.scrollTop -= top - r.top
+      else if (r.bottom > bottom) b.scrollTop += r.bottom - bottom
+    }
+    fit()
+    // a grid hidden in a low window measures nothing: it fits again once shown
+    const observer = new ResizeObserver(fit)
+    observer.observe(b)
+    return () => observer.disconnect()
   }, [selectedStep, runId])
   if (!ok) return null
   const valid = steps.filter((s) => s.body)
