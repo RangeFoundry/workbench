@@ -102,6 +102,7 @@ import { clickOptions, freeId } from '../lib/firearm.ts'
 import { type Interval, keyReadouts, readouts, statLines } from '../lib/group-readouts.ts'
 import { editHistory, type History, historyOf, pushHistory, redo, undo } from '../lib/history.ts'
 import { type LadderImpact, ladderImpact } from '../lib/ladder-impact.ts'
+import { groupAttach } from '../lib/ladder-records.ts'
 import { newId } from '../lib/new-id.ts'
 import { nth } from '../lib/nth.ts'
 import { shortcutAriaKeys, shortcutLabel, shortcutMatches } from '../lib/shortcuts.ts'
@@ -140,6 +141,7 @@ import { useHoleDetection } from './hole-detection.tsx'
 import { LadderChrono } from './ladder-chrono.tsx'
 import { LadderImpactNote } from './ladder-impact.tsx'
 import { LazyLineChart } from './lazy-chart.tsx'
+import { LinkToLoad } from './link-to-load.tsx'
 import { PageBar } from './page-bar.tsx'
 import { usePopoverReturn } from './popover-return.ts'
 import { usePrintEvents } from './print.ts'
@@ -2613,6 +2615,9 @@ function SidePanel({ ed, v }: { ed: Ed; v: string }) {
       <>
         <Headline ed={ed} />
         {group && stats && <StatsPanel ed={ed} />}
+        {group && group.shots.length > 0 && (
+          <LinkToLoad attach={groupAttach(group)} what={group.name} />
+        )}
       </>
     )
   if (v === 'notes') return notesPanel

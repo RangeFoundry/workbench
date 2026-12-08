@@ -1,4 +1,4 @@
-import { formatQuantity, type UnitSystem } from '../lib/units.ts'
+import { formatQuantity, type Quantity, type UnitSystem } from '../lib/units.ts'
 import { mainStep } from '../lib/workbench.ts'
 import { atStep, type Outcome } from './workbench-outcome.ts'
 
@@ -25,8 +25,11 @@ export function baselineStep(baseline: Ok | undefined, ok: Ok) {
 
 /** The signed change of `q` from `before` to `ok` with its unit, undefined when it shows as no change. */
 export function keyDelta(q: KeyQuantity, ok: Ok, before: Ok | undefined, system: UnitSystem) {
-  if (!before) return
-  const [now, was] = [keyValue[q](ok), keyValue[q](before)]
+  return before && signedDelta(q, keyValue[q](ok), keyValue[q](before), system)
+}
+
+/** The signed change from `was` to `now`, SI, in the unit of `q` with its symbol; undefined when it shows as no change. */
+export function signedDelta(q: Quantity, now: number, was: number, system: UnitSystem) {
   if (formatQuantity(q, system, now) === formatQuantity(q, system, was)) return
   const sign = now > was ? '+' : '−'
   return `${sign}${formatQuantity(q, system, Math.abs(now - was))} ${system[q].symbol}`

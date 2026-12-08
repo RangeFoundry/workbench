@@ -5,7 +5,6 @@ import {
   parseRef,
   type SessionRecord,
   savedLoad,
-  toSi,
   userRecord,
 } from '@rangefoundry/schema'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -39,10 +38,10 @@ import {
   stringIndex,
   typedRounds,
   type WeatherText,
+  weatherText,
   withSession,
 } from '../lib/range-entry.ts'
 import { storeErrorText } from '../lib/storage-failure-text.ts'
-import { fixedFieldText } from '../lib/units.ts'
 import { sayError, WordedError } from '../lib/worded-error.ts'
 import { confirmDialog } from './confirm.tsx'
 import { useUnits } from './units-settings.tsx'
@@ -167,23 +166,6 @@ async function roundOfferOf(load: RangeLoad, ref: string, shots: number) {
 }
 
 const noWeather: WeatherText = { temperature: '', pressure: '', wind: '' }
-
-/** A string's stored conditions as the fields' text, in the units shown. */
-function weatherText(
-  c: SessionRecord['data']['strings'][number]['conditions'],
-  system: ReturnType<typeof useUnits>['system'],
-): WeatherText {
-  const at = (q: 'temperature' | 'airPressure' | 'windSpeed', si: number | undefined) =>
-    si === undefined ? '' : fixedFieldText(q, system, si)
-  return {
-    temperature: at(
-      'temperature',
-      c?.airTemperature && toSi('temperature', c.airTemperature.value),
-    ),
-    pressure: at('airPressure', c?.stationPressure && toSi('pressure', c.stationPressure.value)),
-    wind: at('windSpeed', c?.windSpeed && toSi('velocity', c.windSpeed.value)),
-  }
-}
 
 const draftKey = (session: string, step: string) => `range-draft:${session}:${step}`
 

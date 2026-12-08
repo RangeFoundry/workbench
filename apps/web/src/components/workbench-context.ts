@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core'
 import type { LoadNote, LoadNoteRule } from '@rangefoundry/ballistics'
-import type { Powder, SessionRecord } from '@rangefoundry/schema'
+import type { LadderRecord, Powder, SessionRecord } from '@rangefoundry/schema'
 import type { Context, Dispatch, RefObject, SetStateAction } from 'react'
 import { createContext, useContext } from 'react'
 import type { InteriorResponse } from '../lib/api-types.ts'
@@ -18,6 +18,14 @@ import type { LotRows } from './use-lot-rows.ts'
 import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 import type { Outcome, ResultNote, ShownStep } from './workbench-outcome.ts'
 import type { ResultTab } from './workbench-results.tsx'
+
+/** An open load of another tab, for the compare. */
+export type OtherLoad = {
+  key: string
+  title: string
+  ok: Extract<Outcome, { kind: 'ok' }>
+  records: readonly LadderRecord[]
+}
 
 /** The load: fields, records, seating, ladder and the actions; read by the input cards. */
 export const LoadContext = createContext<UseWorkbenchStateResult | null>(null)
@@ -71,6 +79,11 @@ export type ResultState = {
   trajectory: RefObject<TrajectoryHandle | null>
   notes: string
   setNotes: (notes: string) => void
+  /** What was measured at the range per ladder step (`Load.ladderRecords`). */
+  ladderRecords: readonly LadderRecord[]
+  setLadderRecords: Dispatch<SetStateAction<LadderRecord[]>>
+  /** The other open loads with a result, as their tabs keep them; read when the compare opens. */
+  otherLoads: () => OtherLoad[]
   /** The Measurements tab's chronograph sessions: user records, which the load references. */
   chronoSessions: SessionRecord[]
   setChronoSessions: Dispatch<SetStateAction<SessionRecord[]>>

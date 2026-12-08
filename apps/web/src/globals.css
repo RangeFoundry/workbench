@@ -5219,9 +5219,8 @@ main .library-head.page-panel-head > .page-panel-title {
     white-space: nowrap;
   }
 
-  /* the chart controls on one row */
+  /* the chart controls on one row where they fit; wider text spacing (WCAG 1.4.12) wraps them */
   .workbench .chart-controls {
-    flex-wrap: nowrap;
     gap: var(--space-2xs);
   }
 
@@ -8897,6 +8896,15 @@ main .session-shots th:nth-child(-n + 2) {
 
 .session-strings-note {
   margin: var(--space-2xs) 0 0;
+}
+
+/* Link to load shares the headline's row, so the chart below keeps its height */
+.session-string-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xs);
 }
 
 .session-headline dt {
@@ -12873,4 +12881,91 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 .ladder-grid .flag {
   color: var(--warn-text);
   font-weight: 600;
+}
+
+/* the measured columns stand apart from the simulated ones */
+.ladder-grid .measured-start {
+  border-inline-start: 1px solid var(--line);
+}
+
+/* the group heads sit above the sticky column heads, which then start below them */
+.ladder-grid .ladder-grid-groups th {
+  color: var(--ink);
+}
+
+.ladder-grid thead:has(.ladder-grid-groups) tr:last-child th {
+  top: 1.75rem;
+}
+
+.ladder-grid .ladder-grid-groups th + th {
+  border-inline-start: 1px solid var(--line);
+}
+
+.step-shots :is(th, td) {
+  padding-inline: var(--space-2xs);
+}
+
+.step-shots .num,
+.step-compare .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* the velocity field, the string it goes into and Add shot on one line while they fit */
+.step-add-shot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: flex-start;
+  margin-block-start: var(--space-xs);
+}
+
+.step-add-shot > .mantine-TextInput-root {
+  flex: 1 1 8rem;
+}
+
+.step-add-shot > .mantine-Button-root {
+  margin-block-start: 1.5rem;
+}
+
+.step-string + .step-string {
+  margin-block-start: var(--space-xs);
+}
+
+/* the signs and the notes of a step wrap: the compare's columns share a phone's width */
+.step-compare td.num {
+  white-space: normal;
+}
+
+/* a table wider than a 320 px phone scrolls in its own box, not the page */
+.step-scroll {
+  overflow-x: auto;
+}
+
+/* the panels sit outside the workbench, so its touch sizes are set here too: 44 px targets, 16 px field text */
+@media (pointer: coarse) {
+  .link-to-load,
+  .step-panel :is(.mantine-Button-root, .mantine-ActionIcon-root, .mantine-Input-wrapper) {
+    min-height: 2.75rem;
+  }
+
+  .step-panel :is(.mantine-ActionIcon-root, .mantine-CloseButton-root) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .step-panel :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .step-panel .mantine-Checkbox-label {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .step-shots :is(.mantine-Checkbox-inner, .mantine-Checkbox-input) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }

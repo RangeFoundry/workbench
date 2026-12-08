@@ -6,7 +6,7 @@ import { parseNumber, untranslated } from '../i18n/number.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
 import { ambiguousMessage } from './ambiguous-number.ts'
 import { stringStats } from './string-stats.ts'
-import { type Unit, type UnitSystem, withUnit } from './units.ts'
+import { fixedFieldText, type Unit, type UnitSystem, withUnit } from './units.ts'
 import { WordedError } from './worded-error.ts'
 
 type SessionString = SessionRecord['data']['strings'][number]
@@ -340,6 +340,20 @@ export function parseWeather(
   if (typeof wind === 'number')
     conditions.windSpeed = { value: fromSi('velocity', units.windSpeed.toSi(wind)) }
   return { conditions }
+}
+
+/** Stored conditions as the weather fields' text, in the units shown. */
+export function weatherText(c: Conditions | undefined, system: UnitSystem): WeatherText {
+  const at = (q: 'temperature' | 'airPressure' | 'windSpeed', si: number | undefined) =>
+    si === undefined ? '' : fixedFieldText(q, system, si)
+  return {
+    temperature: at(
+      'temperature',
+      c?.airTemperature && toSi('temperature', c.airTemperature.value),
+    ),
+    pressure: at('airPressure', c?.stationPressure && toSi('pressure', c.stationPressure.value)),
+    wind: at('windSpeed', c?.windSpeed && toSi('velocity', c.windSpeed.value)),
+  }
 }
 
 /** The weather of a string as one line in the units shown, `''` without any. */
