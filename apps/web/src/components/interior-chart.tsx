@@ -113,6 +113,8 @@ export function InteriorChart({
   z1,
   downloads,
   axisKey,
+  lot,
+  controls,
 }: {
   /** Valid steps in ladder order, one without a ladder. `label`: the step as the page names it, relative to the main charge; `value`: its charge or seating as shown. */
   steps: {
@@ -141,6 +143,10 @@ export function InteriorChart({
   downloads?: ReactNode
   /** One load: while it stands and no run is higher than the pressure axis, the axis keeps its scale. */
   axisKey: string
+  /** The selected step at the lot's burn rates, drawn dotted. */
+  lot?: PlaybackResult[] | undefined
+  /** More controls on the chart's row. */
+  controls?: ReactNode
 }) {
   const { x, quantity } = view
   const { t, language } = useTranslation()
@@ -220,6 +226,7 @@ export function InteriorChart({
     mass,
     JSON.stringify(lines),
     axisKey,
+    lot?.map((l) => l.muzzleTime).join(),
   ].join('|')
   // the pressure axis drawn for this load in this unit, which a lower run keeps
   const drawnAxis = useRef<{ key: string; axis?: { max: number; interval: number } }>({ key: '' })
@@ -239,6 +246,7 @@ export function InteriorChart({
       z1,
       t,
       compact,
+      lot,
     })
     const cell = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`
     return {
@@ -326,6 +334,7 @@ export function InteriorChart({
           value={x}
           onChange={(v) => onView({ ...view, x: v as ChartX })}
         />
+        {controls}
         <Button
           size={controlSize.row.button}
           px={8}

@@ -294,6 +294,18 @@
       "node": "",
       "where": ["Settings"],
       "reason": "Text of the Settings dialog at the edge of its scrolling tab area, partly clipped by the box or the pinned footer, so axe cannot match it to a background. It is the text or muted color on the dialog background, 5:1 or more in both themes."
+    },
+    {
+      "rule": "color-contrast",
+      "node": "tr[data-step=",
+      "where": "workbench",
+      "reason": "Cell of a ladder grid row below the visible part of the window or of its scroll box (the page or the grid scrolls to it), which axe reports as covered. The rows use the page's text color on the page background: 5:1 or more in both themes."
+    },
+    {
+      "rule": "color-contrast",
+      "node": "mantine-Switch-label",
+      "where": "workbench",
+      "reason": "Label of the chart's lot switch below the visible part of the window at the phone widths (the page scrolls to it), which axe reports as covered. It uses the page's text color on the page background: 5:1 or more in both themes."
     }
   ]
 }

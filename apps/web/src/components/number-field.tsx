@@ -187,14 +187,24 @@ const startProps = (hint: FieldHint | undefined) =>
     leftSectionPointerEvents: 'all' as const,
   }
 
-/** The unit shows once, as the field's suffix; the label keeps it for screen readers. */
-function fieldLabel(text: string, unit: string): ReactNode {
-  if (!unit) return text
+/** The unit shows once, as the field's suffix; the label keeps it for screen readers. A default's mark is seen only: the description names its source. */
+function fieldLabel(text: string, unit: string, defaulted?: boolean): ReactNode {
+  if (!unit && !defaulted) return text
   return (
     <>
       {text}
-      <span className="visually-hidden"> ({unit})</span>
+      {unit && <span className="visually-hidden"> ({unit})</span>}
+      {defaulted && <DefaultMark />}
     </>
+  )
+}
+
+function DefaultMark() {
+  const { t } = useTranslation()
+  return (
+    <span className="default-mark" aria-hidden="true">
+      {t('default')}
+    </span>
   )
 }
 
@@ -554,7 +564,7 @@ export function NumberField({
   const switchable = unit === 'switch' && units.length > 1
   const longest = Math.max(...units.map(([, u]) => u.symbol.length))
   const common = {
-    label: fieldLabel(specLabel, label),
+    label: fieldLabel(specLabel, label, defaulted),
     description: describedBy,
     // the dense workbench grid hides the description: the label shows it on hover
     labelProps: { title: [helpText, markText].filter(Boolean).join(' ') || undefined },

@@ -1,6 +1,6 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Popover, UnstyledButton } from '@mantine/core'
+import { Button, Popover, UnstyledButton } from '@mantine/core'
 import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
 import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
@@ -39,10 +39,11 @@ import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
-import { keyDelta, keyQuantities, useRunBefore } from './run-delta.ts'
+import { baselineStep, keyDelta, keyQuantities } from './run-delta.ts'
 import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
+import { useResult } from './workbench-context.ts'
 import {
   derived,
   loadRatioText,
@@ -400,31 +401,35 @@ function PeakLimits({
 const meterLevel = (percent: number) =>
   percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined
 
-/** The key readouts' changes since the same step of the previous run, on a line kept for them so nothing below moves. */
+/** The key readouts' changes against the same step of the baseline run, and the control that keeps the shown run as the baseline; one line, so nothing below moves. */
 function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
   const { t } = useTranslation()
-  const before = useRunBefore(ok)
+  const { baseline, keepBaseline } = useResult()
+  const kept = baseline?.id === ok.id
+  const before = kept ? undefined : baselineStep(baseline, ok.selected)
   const changes = keyQuantities.flatMap((q) => keyDelta(q, ok, before, system) ?? [])
-  const text =
-    before &&
-    changes.length > 0 &&
-    (before.load.charge === ok.load.charge
-      ? t('{changes} since the previous run', { changes: changes.join(', ') })
-      : t('{changes} since charge {from} → {to}', {
-          changes: changes.join(', '),
-          from: formatQuantity('charge', system, before.load.charge),
-          to: withUnit('charge', system, ok.load.charge),
-        }))
+  const text = kept
+    ? t('This run is the baseline.')
+    : before &&
+      (changes.length === 0
+        ? t('No change against the baseline')
+        : before.load.charge === ok.load.charge
+          ? t('{changes} against the baseline', { changes: changes.join(', ') })
+          : t('{changes} against the baseline at {from}', {
+              changes: changes.join(', '),
+              from: withUnit('charge', system, before.load.charge),
+            }))
   return (
     <div className="readout-change">
-      {text && (
-        <>
-          <dt className="visually-hidden">{t('Changes')}</dt>
-          <dd key={ok.id} className="readout-delta" title={text}>
-            {text}
-          </dd>
-        </>
-      )}
+      <dt className="visually-hidden">{t('Baseline')}</dt>
+      <dd key={ok.id} className="readout-delta" title={text || undefined}>
+        <span>{text}</span>
+        {!kept && (
+          <Button variant="subtle" size="compact-xs" onClick={keepBaseline}>
+            {t('Keep as baseline')}
+          </Button>
+        )}
+      </dd>
     </div>
   )
 }
@@ -887,7 +892,7 @@ export function LadderStrip({
 type LadderLot = { fraction: number; steps: Record<Lot, ShownStep[]> }
 
 /** The leading columns of the ladder table: what a step varies, with a seating ladder the case volume. */
-function ladderLead(ok: Extract<Outcome, { kind: 'ok' }> | undefined, t: Translator['t']) {
+export function ladderLead(ok: Extract<Outcome, { kind: 'ok' }> | undefined, t: Translator['t']) {
   if (ok?.ladder.kind === 'seating')
     return [seatingLengthName[ok.ladder.seatingBy ?? 'overallLength'], t('Usable case volume')]
   return ok?.ladder.kind === 'temperature' ? [t('Powder temperature')] : [t('Charge')]

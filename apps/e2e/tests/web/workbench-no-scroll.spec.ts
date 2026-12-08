@@ -7,7 +7,7 @@ import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-// from 1280 x 650 nothing scrolls and nothing is cut, with every panel in its default state; below 75em only the inputs column scrolls
+// from 1280 x 650 the page does not scroll and nothing is cut, with every panel in its default state; the inspector and the ladder grid scroll down in place
 
 /** Every scroll container of the page that has more content than room, and the page itself. */
 const overflowing = (page: Page) =>
@@ -22,14 +22,15 @@ const overflowing = (page: Page) =>
     }
     const watched = (e: HTMLElement) =>
       scrolls(getComputedStyle(e)) ||
-      e.matches('.workspace-inputs, .ladder-cells, .workspace-results')
+      e.matches('.workspace-inputs, .ladder-cells, .ladder-grid-scroll, .workspace-results')
     const directions = (h: number, w: number) => `${h > 1 ? 'v' : ''}${w > 1 ? 'h' : ''}`
     const element = (e: HTMLElement): string[] => {
       if (!watched(e)) return []
       const [h, w] = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]
-      // the ladder steps are one row that scrolls sideways, never down
+      // the ladder steps are one row that scrolls sideways, never down; the grid's rows scroll down
       const wide = w > 1 && !e.matches('.ladder-cells')
-      if (h > 1 || wide) return [`${e.tagName}.${e.className} ${directions(h, w)}`]
+      const tall = h > 1 && !e.matches('.ladder-grid-scroll')
+      if (tall || wide) return [`${e.tagName}.${e.className} ${directions(h, w)}`]
       return []
     }
     return [
@@ -37,6 +38,10 @@ const overflowing = (page: Page) =>
       ...[...document.querySelectorAll<HTMLElement>('main *')].flatMap(element),
     ]
   })
+
+/** What scrolls besides the inspector, which scrolls down in place. */
+const besidesInspector = async (page: Page) =>
+  (await overflowing(page)).filter((e) => !/ workspace-inputs v$/.test(e))
 
 /** Runs the fixture load with a `steps`-step ladder of `kind`; its top steps carry the widest flags. */
 async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) {
@@ -47,10 +52,8 @@ async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) 
   await form.getByLabel(/^Step size/).fill(kind === 'Charge' ? '0.15' : '0.5')
   await form.getByRole('radio', { name: kind === 'Charge' ? 'Up' : 'Down', exact: true }).check()
   await form.getByLabel(/^Step size/).press('Control+Enter')
-  await expect(page.getByRole('group', { name: `${kind} ladder` }).getByRole('radio')).toHaveCount(
-    steps,
-    { timeout: 15_000 },
-  )
+  // the grid's rows, also where a low window shows the strip instead
+  await expect(page.locator('.ladder-grid tbody > tr')).toHaveCount(steps, { timeout: 15_000 })
   // the rule holds with every card in its default state
   await form.locator('section[data-panel="powder"] .more-toggle').click()
 }
@@ -84,7 +87,7 @@ for (const [width, height, shown] of [
       ).toBeAttached({
         timeout: 10_000,
       })
-      await expect.poll(() => overflowing(page)).toEqual([])
+      await expect.poll(() => besidesInspector(page)).toEqual([])
       expect(await cut(page)).toEqual([])
     })
 
@@ -104,7 +107,7 @@ for (const [state, ladder] of [states[0], states[1]])
     ).toBeAttached({
       timeout: 10_000,
     })
-    await expect.poll(() => overflowing(page)).toEqual([])
+    await expect.poll(() => besidesInspector(page)).toEqual([])
     expect(await cut(page)).toEqual([])
   })
 
@@ -143,7 +146,7 @@ for (const [width, height, scrolls] of [
     await expect(page.getByRole('button', { name: 'Print range card' })).toBeVisible()
     await expect(page.getByLabel(/^Range step/)).toBeVisible()
     await expect(page.getByRole('img', { name: /^Height above the line of sight/ })).toBeAttached()
-    await expect.poll(() => overflowing(page)).toEqual(scrolls)
+    await expect.poll(() => besidesInspector(page)).toEqual(scrolls)
   })
 
 test('the Trajectory tab keeps its inputs when another tab is opened and it is opened again', async ({
@@ -198,6 +201,6 @@ for (const [width, height] of [
     await charge.fill('20')
     await charge.press('Control+Enter')
     await expect(page.getByText('The simulation did not run.')).toBeVisible()
-    await expect.poll(() => overflowing(page)).toEqual([])
+    await expect.poll(() => besidesInspector(page)).toEqual([])
     expect(await cut(page)).toEqual([])
   })
