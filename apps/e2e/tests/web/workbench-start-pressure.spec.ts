@@ -42,17 +42,17 @@ test('a bullet without a construction in a rifle cartridge at its assumed barrel
   await expect(field).not.toHaveAccessibleDescription('')
 })
 
-test('a barrel length of Settings counts as assumed: it holds one length for every cartridge', async ({
+test('a barrel length of Settings follows the cartridge class: a rifle cartridge takes the rifle start pressure, whatever the length', async ({
   page,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem('workbenchDefaults', JSON.stringify({ barrelLength: 0.61 })),
+    localStorage.setItem('workbenchDefaults', JSON.stringify({ barrelLength: 0.25 })),
   )
   const served = await withoutConstruction(page)
   const field = await startPressure(page)
   expect(served()).toBe(true)
-  // 30.8 MPa: the higher of handgun jacketed (30.8 MPa) and rifle jacketed (29.2 MPa)
-  await expect(field).toHaveValue('308')
+  // 29.2 MPa: jacketed assumed, rifle; by its 250 mm, or the higher of both, it would be handgun jacketed (30.8 MPa)
+  await expect(field).toHaveValue('292')
 })
 
 /** Opens the fixture load in the fixture rifle (609.6 mm) with a bullet record without a construction and `analysis`, once the bullet is seated. */

@@ -16,6 +16,14 @@
   "tip": {
     "type": "full-metal-jacket"
   },
+  "construction": {
+    "raw": "AMP bullet jacket, core cold swaged from pure lead",
+    "structure": "cup-and-core",
+    "core": {
+      "material": "lead"
+    },
+    "jacket": {}
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -25,6 +33,17 @@
         "retrieved": "2026-10-08",
         "page": "97",
         "fields": ["diameter", "mass", "base.type", "tip.type"]
+      },
+      {
+        "source": "hornady-manufacturing",
+        "url": "https://www.hornady.com/bullets/fmj",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.structure", "construction.core", "construction.jacket"],
+        "kind": "derived"
       }
     ]
   }

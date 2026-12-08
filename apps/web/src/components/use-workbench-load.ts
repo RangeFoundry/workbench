@@ -1144,7 +1144,7 @@ function withStartPressure(
     startPressure: startPressureDefault({
       barrel: used,
       barrelAssumed: followsDefault && base.barrelLength?.assumed === true,
-      rifleClassBarrel: followsDefault && base.barrelLength?.rifleClass === true,
+      cartridgeClass: followsDefault ? base.barrelLength?.cartridgeClass : undefined,
       construction,
       current,
       show,

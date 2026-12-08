@@ -52,6 +52,13 @@
       "value": 0.224
     }
   ],
+  "construction": {
+    "raw": "Jacketed Lead",
+    "core": {
+      "material": "lead"
+    },
+    "jacket": {}
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -73,6 +80,17 @@
         "url": "https://sierrabullets.com/contact-us/",
         "retrieved": "2026-10-19",
         "fields": ["country"]
+      },
+      {
+        "source": "sierra-bullets",
+        "url": "https://sierrabullets.com/30-cal-168-gr-hpbt-matchking-smk/",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.core", "construction.jacket"],
+        "kind": "derived"
       }
     ]
   }

@@ -20,6 +20,10 @@
       "value": 0.304
     }
   ],
+  "construction": {
+    "raw": "AMP bullet jacket",
+    "jacket": {}
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -29,6 +33,17 @@
         "retrieved": "2026-10-08",
         "page": "72",
         "fields": ["diameter", "mass", "ballisticCoefficients"]
+      },
+      {
+        "source": "hornady-manufacturing",
+        "url": "https://www.hornady.com/bullets/a-tip-match",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.jacket"],
+        "kind": "derived"
       }
     ]
   }

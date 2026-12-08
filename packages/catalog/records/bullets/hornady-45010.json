@@ -10,6 +10,10 @@
   "mass": {
     "value": 16.2
   },
+  "construction": {
+    "raw": "Monolithic Construction: one-piece copper alloy",
+    "structure": "monolithic"
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -19,6 +23,17 @@
         "retrieved": "2026-10-08",
         "page": "93",
         "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "hornady-manufacturing",
+        "url": "https://www.hornady.com/bullets/monoflex",
+        "retrieved": "2026-12-08",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.structure"],
+        "kind": "derived"
       }
     ]
   }

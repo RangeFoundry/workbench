@@ -10,6 +10,11 @@
   "mass": {
     "value": 15.552
   },
+  "construction": {
+    "raw": "jacketed; protected point locks the bullet nose to the core",
+    "structure": "cup-and-core",
+    "jacket": {}
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -19,6 +24,18 @@
         "retrieved": "2026-10-08",
         "page": "99",
         "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "hornady-2026-product-catalog",
+        "url": "https://static.hornady.media/presscenter/docs/1411008168-1768498925-Hornady-2026-Product-Catalog.pdf",
+        "retrieved": "2026-12-08",
+        "page": "99",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.structure", "construction.jacket"],
+        "kind": "derived"
       }
     ]
   }

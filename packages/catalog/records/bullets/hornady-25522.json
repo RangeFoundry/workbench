@@ -10,6 +10,14 @@
   "mass": {
     "value": 7.581
   },
+  "construction": {
+    "raw": "lead core, InterLock ring keeps core and jacket locked",
+    "structure": "cup-and-core",
+    "core": {
+      "material": "lead"
+    },
+    "jacket": {}
+  },
   "provenance": {
     "kind": "published",
     "sources": [
@@ -19,6 +27,18 @@
         "retrieved": "2026-10-08",
         "page": "84",
         "fields": ["diameter", "mass"]
+      },
+      {
+        "source": "hornady-2026-product-catalog",
+        "url": "https://static.hornady.media/presscenter/docs/1411008168-1768498925-Hornady-2026-Product-Catalog.pdf",
+        "retrieved": "2026-12-08",
+        "page": "84",
+        "fields": ["construction.raw"]
+      },
+      {
+        "source": "mapping-of-the-maker-wording-tools-src-bullets",
+        "fields": ["construction.structure", "construction.core", "construction.jacket"],
+        "kind": "derived"
       }
     ]
   }

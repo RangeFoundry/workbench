@@ -27,12 +27,17 @@ const of = (barrel: number | undefined, structure?: string, current = cited) =>
     t: english.t,
   })
 
-/** At a barrel that is only assumed: the rifle class's own, or one of Settings. */
-const assumed = (barrel: number, structure: string | undefined, rifleClassBarrel: boolean) =>
+/** At a barrel that is only assumed (the class's own, or one of Settings), of a cartridge of `cartridgeClass`. */
+const assumed = (
+  barrel: number,
+  structure: string | undefined,
+  cartridgeClass: 'rifle' | 'pistol' | undefined,
+  barrelAssumed = true,
+) =>
   startPressureDefault({
     barrel,
-    barrelAssumed: true,
-    rifleClassBarrel,
+    barrelAssumed,
+    cartridgeClass,
     construction: structure === undefined ? undefined : { structure },
     current: cited,
     show,
@@ -53,8 +58,19 @@ it('gives a rifle barrel the rifle value of the construction', () => {
 })
 
 it('gives a rifle cartridge at its assumed barrel the rifle value', () => {
-  expect(assumed(rifle, 'cup-and-core', true).si).toBe(29.2e6)
-  expect(assumed(rifle, undefined, true).si).toBe(29.2e6)
+  expect(assumed(rifle, 'cup-and-core', 'rifle').si).toBe(29.2e6)
+  expect(assumed(rifle, undefined, 'rifle').si).toBe(29.2e6)
+})
+
+it('lets a Settings barrel follow the cartridge class, not its length', () => {
+  // 250 mm of Settings on a rifle cartridge: the rifle values, not handgun 30.8 or 50 MPa
+  expect([assumed(0.25, undefined, 'rifle').si, assumed(0.25, 'monolithic', 'rifle').si]).toEqual([
+    29.2e6, 35.3e6,
+  ])
+  // 610 mm of Settings on a pistol cartridge: handgun cast, not rifle 30 MPa
+  expect(assumed(0.61, 'cast', 'pistol').si).toBe(24.3e6)
+  // a firearm's 250 mm barrel still decides by its length
+  expect(assumed(0.25, undefined, 'rifle', false).si).toBe(30.8e6)
 })
 
 it('lets a known barrel under 300 mm pick the handgun value, also for a rifle cartridge', () => {
@@ -73,11 +89,11 @@ it('takes monolithic only from a stated structure', () => {
   expect([of(rifle, 'monolithic').si, of(pistol, 'monolithic').si]).toEqual([35.3e6, 50e6])
 })
 
-it('takes the higher of the handgun and the rifle value without a barrel or at a Settings barrel', () => {
+it('takes the higher of the handgun and the rifle value without a barrel or a cartridge class', () => {
   expect(of(undefined).si).toBe(30.8e6)
   // cast: handgun 24.3 MPa, rifle 30 MPa
-  expect(assumed(0.25, 'cast', false).si).toBe(30e6)
-  expect(assumed(rifle, 'cup-and-core', false).si).toBe(30.8e6)
+  expect(assumed(0.25, 'cast', undefined).si).toBe(30e6)
+  expect(assumed(rifle, 'cup-and-core', undefined).si).toBe(30.8e6)
 })
 
 it("keeps the user's own default of Settings", () => {
