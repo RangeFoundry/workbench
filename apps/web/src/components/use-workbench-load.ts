@@ -1115,6 +1115,12 @@ export function openedStartMove(a: {
   }
 }
 
+/** The line that says an opened load's start pressure moved, while the run holds the value it moved to: a start pressure typed since makes it stale. */
+function movedLine(moved: { say: LinguiSay; si: number } | undefined, ran: number | undefined) {
+  if (!moved) return
+  return ran === undefined || keptStartPressure(ran, moved.si, undefined) ? moved.say : undefined
+}
+
 /** `base` with the start pressure default: the barrel of the preview's field (typed, seated or not), else the start's own, and the bullet's construction; a barrel that still follows an assumed default counts as assumed. */
 function withStartPressure(
   base: Suggestions,
@@ -1843,7 +1849,7 @@ export function useWorkbenchState() {
   /** An opened load's start pressure, while its records arrive; `marked`: the load saved it as a default, `undefined` for a load saved before the mark. */
   const openedStart = useRef<{ held: boolean; marked: boolean | undefined }>(undefined)
   /** The line that says an opened load's start pressure moved; the first run's status keeps it. */
-  const startMoved = useRef<LinguiSay>(undefined)
+  const startMoved = useRef<{ say: LinguiSay; si: number }>(undefined)
   /** Counts the opened loads: the same firearm chosen again is no change of `firearm`. */
   const [opens, setOpens] = useState(0)
   const powderTab = usePowderTab()
@@ -3041,9 +3047,9 @@ export function useWorkbenchState() {
     showChart(undefined)
     setOutcome(ok)
     setBaseline((b) => b ?? ok)
-    const moved = startMoved.current
+    const say = movedLine(startMoved.current, a.run.fields.startPressure?.si)
     startMoved.current = undefined
-    setStatus({ prefix: (t, i18n) => (moved ? `${moved(t, i18n)} ` : '') + t('Simulation done. ') })
+    setStatus({ prefix: (t, i18n) => (say ? `${say(t, i18n)} ` : '') + t('Simulation done. ') })
     // the sampled band of the step shown first follows the result: it takes up to its time budget
     const bandController = new AbortController()
     bandRequest.current = bandController
@@ -4011,7 +4017,7 @@ export function useWorkbenchState() {
         'The start pressure {was} was the default of an earlier rule: it now follows the current one, {now}.',
         { was, now },
       )
-    startMoved.current = say
+    startMoved.current = { say, si: current.si }
     setStatus({ say })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records, the firearm library and the cartridge record have arrived
   }, [asked, firearm, firearmsRead, opens, groove, grooveFailed])
