@@ -450,6 +450,7 @@ export function interiorOption({
   t,
   compact = false,
   pressureAxis,
+  lot = [],
 }: {
   steps: Step[]
   selected: number
@@ -467,11 +468,14 @@ export function interiorOption({
   compact?: boolean
   /** The pressure axis already drawn for this load: kept while no run is higher than it, so a lower run moves the curve and not the axis. */
   pressureAxis?: { max: number; interval: number } | undefined
+  /** The selected step at the lot's burn rates, drawn dotted. */
+  lot?: PlaybackResult[] | undefined
 }) {
   const shown = shownQuantities(show)
   const r = nth(steps, selected).result
   const at = sampler(r.points)
-  const xs = steps.flatMap((s) => s.result.points.map((p) => chartX(p, x, system)))
+  const drawn = [...steps.map((s) => s.result), ...lot]
+  const xs = drawn.flatMap((d) => d.points.map((p) => chartX(p, x, system)))
   const events = chartEvents(r, z1, t)
   // reduce, not a spread: a ladder of long runs passes the engine's argument limit
   const xMax = xs.reduce((a, v) => Math.max(a, v), -Infinity)
@@ -492,8 +496,8 @@ export function interiorOption({
   // the pressure axis reaches 10 % past the limit line, so a run close above it does not rescale the axis
   const limitTop = lines?.length ? Math.max(...lines.map((l) => l.y)) : 0
   const maxima = shown.map((q) =>
-    steps.reduce(
-      (a, s) => s.result.points.reduce((b, p) => Math.max(b, chartY(p, q, mass, system)), a),
+    drawn.reduce(
+      (a, d) => d.points.reduce((b, p) => Math.max(b, chartY(p, q, mass, system)), a),
       q === 'pressure' ? limitTop * 1.1 : 0,
     ),
   )
@@ -527,6 +531,33 @@ export function interiorOption({
     grid: { left, right, top: plotTop, bottom: plotBottom },
     xAxis: xAxisOption(x, [xMin, axisEnd], system, theme, t),
     yAxis: yAxisOptions(shown, axes, system, theme, t),
-    series: curves,
+    series: [...curves, ...lotCurves(lot, { xAxis: x, quantities: shown, mass, system, theme })],
   }
+}
+
+/** The lot's curves: thin, dotted, under the steps' and silent. */
+function lotCurves(
+  lot: PlaybackResult[],
+  o: Pick<CurveSeriesInput, 'xAxis' | 'quantities' | 'mass' | 'system' | 'theme'>,
+) {
+  return lot.flatMap((r, k) =>
+    o.quantities.map((q, axis) => {
+      const c = chartSeries(r.points, o.xAxis, q, o.mass, o.system)
+      return {
+        type: 'line' as const,
+        name: `Lot ${k + 1} ${axisNames[q].toLowerCase()}`,
+        yAxisIndex: axis,
+        data: c.x.map((v, i) => [v, c.y[i]]),
+        showSymbol: false,
+        symbol: 'none',
+        silent: true,
+        z: 1,
+        lineStyle: { color: o.theme[q], width: 1, type: 'dotted' as const, opacity: 1 },
+        itemStyle: { color: o.theme[q] },
+        emphasis: { disabled: true },
+        markPoint: undefined,
+        markLine: undefined,
+      }
+    }),
+  )
 }

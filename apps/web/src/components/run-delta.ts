@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { formatQuantity, type UnitSystem } from '../lib/units.ts'
+import { mainStep } from '../lib/workbench.ts'
 import { atStep, type Outcome } from './workbench-outcome.ts'
 
 type Ok = Extract<Outcome, { kind: 'ok' }>
@@ -13,18 +13,14 @@ const keyValue: Record<KeyQuantity, (ok: Ok) => number> = {
   energy: (ok) => ok.body.result.muzzleEnergy,
 }
 
-/** The same step of the run before this one; none on the first run, after a switch to another load's result or where that run has no such step. */
-export function useRunBefore(ok: Ok) {
-  const [runs, setRuns] = useState<{ now: Ok; before: Ok | undefined }>({
-    now: ok,
-    before: undefined,
-  })
-  let before = runs.before
-  if (runs.now.id !== ok.id) {
-    before = ok.restored ? undefined : runs.now
-    setRuns({ now: ok, before })
-  }
-  return before?.steps[ok.selected]?.body ? atStep(before, ok.selected) : undefined
+/** The baseline's step that `ok` is compared with: the same step of a ladder as long, else the step as entered; none where that step failed. */
+export function baselineStep(baseline: Ok | undefined, ok: Ok) {
+  if (!baseline) return
+  const at =
+    baseline.steps.length === ok.steps.length
+      ? ok.selected
+      : mainStep(baseline.steps.length, baseline.direction)
+  return baseline.steps[at]?.body ? atStep(baseline, at) : undefined
 }
 
 /** The signed change of `q` from `before` to `ok` with its unit, undefined when it shows as no change. */

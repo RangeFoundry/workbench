@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from '../i18n/language.ts'
+import { whenAllowed } from '../lib/navigation-guard.ts'
 import { basePath } from '../platform/build-env.ts'
 import { useRouter } from '../platform/navigation.ts'
 import { PageHostProvider, type UsedKind } from '../platform/page-host.tsx'
@@ -21,18 +22,33 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
   const router = useRouter()
   const [href, setHref] = useState<string>()
   const opener = useRef<HTMLElement | null>(null)
-  const close = useCallback(() => {
-    setHref(undefined)
-    focusBack(opener.current)
-  }, [])
+  // a hosted page with unsaved changes asks first, as leaving the page does; the workbench's own question stays for leaving the workbench
+  const close = useCallback(
+    () =>
+      whenAllowed(() => {
+        setHref(undefined)
+        focusBack(opener.current)
+      }, true),
+    [],
+  )
   const leave = useCallback(
-    (to: string) => {
-      setHref(undefined)
-      router.push(to)
-    },
+    (to: string) =>
+      whenAllowed(() => {
+        setHref(undefined)
+        router.push(to)
+      }),
     [router],
   )
-  const navigate = useCallback((to: string) => (pageAt(to) ? setHref(to) : leave(to)), [leave])
+  const shownHref = useRef(href)
+  shownHref.current = href
+  const navigate = useCallback(
+    (to: string) => {
+      // a new query of the same page, such as a list's filters, keeps the page and its changes
+      if (pathOf(to) === pathOf(shownHref.current ?? '')) return setHref(to)
+      return pageAt(to) ? whenAllowed(() => setHref(to), true) : leave(to)
+    },
+    [leave],
+  )
   const onClickCapture = useCallback(
     (event: MouseEvent) => {
       if (!enabled || event.defaultPrevented || event.button !== 0) return
@@ -56,6 +72,8 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
   return { pane, onClickCapture }
 }
 
+const pathOf = (href: string) => href.replace(/[?#].*/, '')
+
 function SidePane({
   href,
   navigate,
@@ -72,7 +90,7 @@ function SidePane({
 }) {
   const { t } = useTranslation()
   const ref = useRef<HTMLElement>(null)
-  const path = href.replace(/[?#].*/, '')
+  const path = pathOf(href)
   const [shown, setShown] = useState<{ path: string; page: ReactNode }>()
   const latest = useRef(href)
   latest.current = href

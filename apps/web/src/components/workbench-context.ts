@@ -33,6 +33,10 @@ export type ResultState = {
   pending: boolean
   /** The notes of the shown step in the page's units: the summary line counts them, a field shows the ones that concern it. */
   resultNotes: ResultNote[] | undefined
+  /** The run the readouts compare with: the first of the load, else the one kept. */
+  baseline: Extract<Outcome, { kind: 'ok' }> | undefined
+  /** The shown result becomes the baseline. */
+  keepBaseline: () => void
   /** Moves the focus to the input a note concerns; on a phone the Load tab opens first. */
   focusField: (field: WarningField) => void
   system: UnitSystem
@@ -87,6 +91,9 @@ export type ResultState = {
   barrel: BarrelStudy
   /** The Ladder table tab's lot rows; the report prints the same rows. */
   lot: LotRows
+  /** The chart draws the selected step at the lot's burn rates. */
+  lotShown: boolean
+  setLotShown: (shown: boolean) => void
   chartView: ChartView
   setChartView: (view: ChartView) => void
   /** Keeps the report's copy of the chart. */

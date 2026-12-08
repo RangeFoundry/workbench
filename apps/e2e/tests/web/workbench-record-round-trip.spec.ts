@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { gotoHydrated } from './nav.ts'
+import { based, exported, gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openSavedLoad } from './workbench.ts'
 
@@ -95,4 +95,42 @@ test('at 820 px Back to load returns from a record page to the same load', async
   await page.getByRole('link', { name: 'Back to load Club load 308' }).click()
   await expect(page).toHaveURL(/\/workbench\/?$/)
   await expect(charge(page)).toHaveValue('2.45')
+})
+
+test('closing the pane asks before it drops the unsaved changes of the page in it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('./')
+  await page.goto('./workbench')
+  await openSavedLoad(page)
+  // any app link of the load opens beside it: here the firearm library, whose new firearm is not saved
+  await loadForm(page).evaluate((form, href) => {
+    const link = document.createElement('a')
+    link.href = href
+    link.textContent = 'Firearm library'
+    form.prepend(link)
+  }, based('/firearms'))
+  await loadForm(page).getByRole('link', { name: 'Firearm library' }).click()
+  await pane(page).getByRole('button', { name: 'Page actions' }).click()
+  await pane(page).getByRole('button', { name: 'New firearm' }).click()
+  await pane(page).getByRole('textbox', { name: /^Name/ }).first().fill('Test rifle')
+  const close = pane(page).getByRole('button', { name: 'Close', exact: true }).first()
+  const leave = page.getByRole('dialog', { name: /^Leave this page\?/ })
+  // the list's search rewrites the pane's query alone: it keeps the page and asks nothing
+  await pane(page).getByRole('searchbox', { name: 'Search', exact: true }).fill('rifle')
+  await expect(pane(page).getByRole('textbox', { name: /^Name/ }).first()).toHaveValue('Test rifle')
+  await expect(leave).toBeHidden()
+  await close.click()
+  await leave.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(pane(page).getByRole('heading', { name: 'Firearms' })).toBeVisible()
+  // the closing dialog's overlay would take the next click
+  await expect(leave).toBeHidden()
+  await close.click()
+  await leave.getByRole('button', { name: 'Leave', exact: true }).click()
+  await expect(pane(page)).toHaveCount(0)
+  // the pane's guard entry went with it: one Back leaves the workbench
+  await expect.poll(() => page.evaluate(() => window.history.state?.fileGuard)).toBeUndefined()
+  await page.goBack()
+  await expect.poll(() => new URL(page.url()).pathname).toBe(exported('/'))
 })

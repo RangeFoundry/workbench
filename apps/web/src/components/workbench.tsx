@@ -93,7 +93,7 @@ import {
 } from './workbench-outcome.ts'
 import { RangeView } from './workbench-range.tsx'
 import { LadderTable, LimitsView, ladderName, Readouts } from './workbench-readouts.tsx'
-import { ResultsArea } from './workbench-results.tsx'
+import { InspectorBurnFigure, ResultsArea } from './workbench-results.tsx'
 import { WorkbenchSearch } from './workbench-search.tsx'
 import { Toolbar, useCopyLink, Workspace } from './workspace.tsx'
 
@@ -958,9 +958,10 @@ function useLongerRuns({
     system,
     enabled: barrelWanted,
   })
-  // the lot rows are requested once the Ladder table was opened or a print asked for them
+  // the lot rows are requested once the Ladder table was opened, the chart shows them or a print asked for them
   const [lotWanted, setLotWanted] = useState(false)
-  if (!lotWanted && (tab === 'ladder' || printAsked)) {
+  const [lotShown, setLotShown] = useState(false)
+  if (!lotWanted && (tab === 'ladder' || printAsked || lotShown)) {
     setLotWanted(true)
     preloadLotChart()
   }
@@ -971,7 +972,7 @@ function useLongerRuns({
     [barrel.key, lot.key, edits],
   )
   usePrintWhenReady({ printAsked, setPrintAsked, barrel, lot, edits, setPrinting })
-  return { barrel, lot, printReport }
+  return { barrel, lot, lotShown, setLotShown, printReport }
 }
 
 type PrintViewsProps = {
@@ -1245,6 +1246,8 @@ export function Workbench() {
     handOffTune,
     focusField,
     tuneHeld,
+    baseline,
+    keepBaseline,
     setPrinting,
     setSeen,
     setTab,
@@ -1299,7 +1302,7 @@ export function Workbench() {
     [system],
   )
   const steps = useMemo(() => shownSteps(ok, t), [ok, t])
-  const { barrel, lot, printReport } = useLongerRuns({
+  const { barrel, lot, lotShown, setLotShown, printReport } = useLongerRuns({
     ok,
     steps,
     system,
@@ -1367,8 +1370,12 @@ export function Workbench() {
       ownFirearm,
       handOffTune,
       tuneHeld,
+      baseline,
+      keepBaseline,
       barrel,
       lot,
+      lotShown,
+      setLotShown,
       chartView,
       setChartView,
       showChart,
@@ -1412,8 +1419,12 @@ export function Workbench() {
       ownFirearm,
       handOffTune,
       tuneHeld,
+      baseline,
+      keepBaseline,
       barrel,
       lot,
+      lotShown,
+      setLotShown,
       chartView,
       setChartView,
       showChart,
@@ -1605,7 +1616,10 @@ export function Workbench() {
                   fresh ? (
                     <StartCard onAct={markStartCardUsed} onOpen={openListFromStart} />
                   ) : (
-                    <InputCards />
+                    <>
+                      <InputCards />
+                      <InspectorBurnFigure />
+                    </>
                   )
                 }
                 results={<ResultsArea />}

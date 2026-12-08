@@ -3224,9 +3224,9 @@ export function useWorkbenchState() {
     setChanged(r.changed)
   }, [asked])
   /** The shown result becomes the run "what changed" compares with. */
-  const keepBaseline = () => {
+  const keepBaseline = useCallback(() => {
     if (outcome?.kind === 'ok') setBaseline(outcome)
-  }
+  }, [outcome])
 
   // a copied link fills the form once
   useEffect(() => {

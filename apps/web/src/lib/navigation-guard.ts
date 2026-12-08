@@ -1,11 +1,11 @@
 /** `push` and `replace` of `@/platform/navigation.ts` ask every registered question first (`whenAllowed`); links are guarded by `file-menu.tsx`, Back and Forward by `guardPop`. */
 
 // shortcut: a dev Fast Refresh of this module empties the set until a reload, keep it on the router if that bites
-const questions = new Set<() => Promise<boolean>>()
+const questions = new Map<() => Promise<boolean>, boolean>()
 
-/** Registers a question asked before a navigation from code; returns its removal. */
-export function guardNavigation(ask: () => Promise<boolean>) {
-  questions.add(ask)
+/** Registers a question asked before a navigation from code, `hosted` for a page drawn in a side pane; returns its removal. */
+export function guardNavigation(ask: () => Promise<boolean>, hosted = false) {
+  questions.set(ask, hosted)
   return () => {
     questions.delete(ask)
   }
@@ -59,11 +59,12 @@ if (typeof window !== 'undefined')
     if (own && e.oldURL === own.oldURL && e.newURL === own.newURL) e.stopImmediatePropagation()
   })
 
-/** Runs `go` once every registered question is accepted, at once without a question, as the router's own navigation starts. */
-export function whenAllowed(go: () => void) {
-  if (!questions.size) return go()
+/** Runs `go` once every registered question, with `hostedOnly` every hosted page's, is accepted, at once without a question, as the router's own navigation starts. */
+export function whenAllowed(go: () => void, hostedOnly = false) {
+  const asked = [...questions].flatMap(([ask, hosted]) => (hosted || !hostedOnly ? [ask] : []))
+  if (!asked.length) return go()
   void (async () => {
-    for (const ask of [...questions]) if (!(await ask())) return
+    for (const ask of asked) if (!(await ask())) return
     go()
   })()
 }

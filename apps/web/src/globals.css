@@ -878,6 +878,14 @@ td.nowrap {
   color: var(--muted);
 }
 
+/* the mark of a value nobody typed, beside its label */
+.default-mark {
+  margin-inline-start: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
 .field-flag-seating,
 .field-flag-warning {
   color: var(--warn-text);
@@ -4317,37 +4325,17 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-top: var(--space-2xs);
 }
 
-/* the input groups in two columns from 75em of window beside the sidebar;
-   narrower, the columns have no box */
+/* the columns have no box: one flow in the order of the markup, Cartridge, Gun, Bullet, Powder */
 .panel-column {
   display: contents;
 }
 
-/* one flow below 75em in the order of the markup: Cartridge, Gun, Bullet, Powder, the figure */
-@media (width < 75em) {
-  .workbench .panels {
-    display: flex;
-    flex-direction: column;
-  }
+.workbench .panels {
+  display: flex;
+  flex-direction: column;
 }
 
 @media screen and (width >= 75em) {
-  .workbench .workspace-tabs {
-    grid-template-columns: 48rem minmax(0, 1fr);
-  }
-
-  .workbench .panels {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 var(--space-md);
-    align-items: start;
-  }
-
-  .workbench .panel-column {
-    display: block;
-    min-width: 0;
-  }
-
   .workbench .panels .search-status:empty {
     display: none;
   }
@@ -4648,13 +4636,6 @@ main .library-head.page-panel-head > .page-panel-title {
   display: none;
 }
 
-/* as wide as two cards where the cards have a fixed width */
-@media screen and (width >= 100em) {
-  .workbench .load-defaults {
-    max-width: calc(56rem + var(--space-md));
-  }
-}
-
 /* the seating controls and values portalled into the Cartridge and Gun cards: rows of the card */
 .workbench .seating-slot,
 .workbench .seating-slot :is(.seating-controls, .seating-values) {
@@ -4807,18 +4788,6 @@ main .library-head.page-panel-head > .page-panel-title {
 :is(.more-fields, .figure-more) .note {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
-}
-
-/* open values take their own height: the drawing keeps a fixed one and the column scrolls */
-@media screen and (width >= 75em) {
-  .workbench .panel-column > .figure-host:has(.figure-more > details[open]) {
-    flex: none;
-  }
-
-  .workbench .figure-host:has(.figure-more > details[open]) .cartridge-figure {
-    flex: none;
-    height: 12rem;
-  }
 }
 
 .workbench .model-row {
@@ -6043,12 +6012,11 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* the input columns from 75em: two of 304 px with 4 px between them, then 12 px, then the results.
-   Column A Cartridge and Gun with the cartridge figure filling the rest, column B Powder and Bullet.
-   In a window lower than 50em the burn-rate figure takes the cartridge figure's place */
+/* the inspector from 75em: one column of 368 px, the cards stacked in the order of the markup,
+   then 12 px, then the results; the cartridge figure is a result tab */
 @media screen and (width >= 75em) {
   .workbench .workspace-tabs {
-    grid-template-columns: 38.25rem minmax(0, 1fr);
+    grid-template-columns: 23rem minmax(0, 1fr);
     gap: var(--space-sm-md);
   }
 
@@ -6062,63 +6030,17 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 
   .workbench .panels {
-    grid-template-columns: repeat(2, 19rem);
-    grid-template-rows: minmax(0, 1fr);
-    column-gap: var(--space-2xs);
-    align-items: stretch;
-  }
-
-  .workbench .panels > .panel-column {
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
   }
 
+  .workbench .panels > .panel-column {
+    display: contents;
+  }
+
   .workbench .panel {
     margin: 0;
-  }
-
-  .workbench .panel-column > :is(.figure-host, .burn-figure) {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .workbench .panel-column > .burn-figure {
-    padding: var(--space-2xs) var(--space-xs);
-    border: 1px solid var(--line);
-  }
-}
-
-/* from 100em the inputs take 40 % of the window, so labels keep their words; cards up to 448 px */
-@media screen and (width >= 100em) {
-  .workbench .workspace-tabs {
-    grid-template-columns: 40vw minmax(0, 1fr);
-  }
-
-  .workbench .panels {
-    grid-template-columns: repeat(2, minmax(0, 28rem));
-    justify-content: start;
-  }
-}
-
-/* from 150em three input columns: Cartridge and Gun, Bullet, Powder; the second block lays out
-   Bullet and Powder side by side in the order of the markup, so Tab goes left to right */
-@media screen and (width >= 150em) {
-  .workbench .workspace-tabs {
-    grid-template-columns: 78rem minmax(0, 1fr);
-  }
-
-  .workbench .panels {
-    grid-template-columns: repeat(3, minmax(0, 28rem));
-  }
-
-  .workbench .panels > .panel-column:nth-child(2) {
-    display: grid;
-    grid-column: 2 / 4;
-    grid-template-columns: subgrid;
-    align-items: start;
   }
 }
 
@@ -6144,75 +6066,10 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 @media screen and (width >= 75em) {
-  .workbench .figure-host .cartridge-figure {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-  }
-
-  .workbench .figure-host .figure-head {
-    display: flex;
-    flex: none;
-    align-items: center;
-    height: 2rem;
-    padding: 0 var(--space-2xs);
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
-  }
-
-  /* the drawing takes the card's free height and width */
-  .workbench .figure-host .figure-view {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .workbench .figure-host .figure-panel {
-    container: figure / size;
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    margin: var(--space-xs);
-  }
-
-  .workbench .figure-host .figure-panel > .seating-preview {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .workbench :is(.figure-host, .figure-tab) .seating-figure {
+  .workbench .figure-tab .seating-figure {
     display: flex;
     gap: var(--space-xs);
     justify-content: flex-start;
-  }
-
-  .workbench .figure-host .seating-figure {
-    flex: 1;
-    width: 100%;
-    min-height: 0;
-  }
-
-  .workbench .figure-host .seating-figure .drawing:is(.screen-only, *):not(.print-only) {
-    flex: 1 1 0;
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-    max-height: none;
-  }
-
-  /* a card too low for a readable drawing shows none: its head keeps the views and the full view */
-  @container figure (height < 7.5rem) {
-    .workbench .figure-host :is(.seating-figure, .seating-fill) {
-      display: none;
-    }
   }
 }
 
@@ -6364,7 +6221,7 @@ main .library-head.page-panel-head > .page-panel-title {
   background: var(--error-text);
 }
 
-/* a key readout's change since the previous run, its tint fading once */
+/* a key readout's change against the baseline, its tint fading once */
 .readout-delta {
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
@@ -6383,13 +6240,14 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .readouts.readout-keys dd.readout-delta,
 .workbench .readouts.readout-keys dd.readout-delta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2xs);
+  align-items: center;
   margin: 0;
-  overflow: hidden;
   font-size: var(--mantine-font-size-sm);
   line-height: 1.25rem;
   text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -12644,6 +12502,12 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   .workbench .readouts.readout-list dt {
     font-size: var(--mantine-font-size-xs);
   }
+
+  /* the burn figure at the inspector's end, framed as beside the readouts */
+  .workbench .workspace-inputs > .burn-figure {
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px solid var(--line);
+  }
 }
 
 /* a narrower unit column gives a label such as "Case capacity (H₂O)" its one line, so the first column fits a low window */
@@ -12925,4 +12789,88 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   .install-entry .mantine-Button-section {
     display: none;
   }
+}
+
+/* the Results tab's ladder: one row per step, the selected one the chart and readouts show */
+.ladder-grid-scroll {
+  overflow: auto;
+  margin-block-start: var(--space-xs);
+}
+
+/* on the Results tab the grid stands for the step strip */
+.workbench .result[data-tab="results"]:has(.ladder-grid) .workbench-centre > .ladder-strip {
+  display: none;
+}
+
+/* the chart keeps the free height: the grid takes what the window has left, its rows scroll */
+@media screen and (width >= 62em) {
+  .workbench .results-panel > .ladder-grid-scroll {
+    flex: none;
+    max-height: clamp(5.5rem, 100dvh - 42rem, 16rem);
+  }
+}
+
+/* a window under 50em high, or one without the inspector, leaves the chart no room for the grid's rows: the strip comes back, the Ladder table tab has the rows */
+@media screen and (width >= 62em) and (height < 50em), screen and (width >= 62em) and (width < 75em) {
+  .workbench .results-panel > .ladder-grid-scroll {
+    display: none;
+  }
+
+  .workbench .result[data-tab="results"]:has(.ladder-grid) .workbench-centre > .ladder-strip {
+    display: block;
+  }
+}
+
+.ladder-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.ladder-grid :is(th, td) {
+  padding: var(--space-2xs) var(--space-xs);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* the heads wrap, so the numbers set the columns' widths */
+.ladder-grid th {
+  position: sticky;
+  top: 0;
+  background: var(--page);
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.ladder-grid .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.ladder-grid tbody tr {
+  cursor: pointer;
+}
+
+.ladder-grid tbody tr[aria-selected="true"] {
+  background: var(--info-fill);
+  font-weight: 600;
+}
+
+.ladder-grid tbody tr[aria-disabled] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.ladder-grid tbody tr:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.ladder-grid .flag {
+  color: var(--warn-text);
+  font-weight: 600;
 }

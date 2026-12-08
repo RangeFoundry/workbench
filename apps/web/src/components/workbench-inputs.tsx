@@ -110,8 +110,6 @@ import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts
 import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
 import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
-// oxlint-disable-next-line import/no-cycle -- workbench-results imports Checklist back; moving one of them breaks the cycle
-import { BurnFigure } from './workbench-results.tsx'
 
 loadEnglish(englishMessages)
 
@@ -205,16 +203,15 @@ export const firearmMassSpec = {
   positive: true,
 } as const satisfies FieldSpec
 
-/** In a window lower than 50em the burn-rate figure takes the cartridge figure's place under the first column, and the cartridge figure moves to the result tab Cartridge (`FigureTab`); below 75em the columns have no box, one flow in this order with the figure last. Powder ends its column, so the rows that open in it move no card; from 150em Bullet and Powder stand side by side in this order, the DOM's order too, so Tab follows the screen. */
+/** One flow in this order, the DOM's order too, so Tab follows the screen; below 75em the cartridge figure ends it, from 75em it is the result tab Cartridge (`FigureTab`). */
 const panelColumns: InputPanel[][] = [
   ['cartridge', 'firearm'],
   ['bullet', 'powder'],
 ]
 
-/** From 75em the figure stands under the first column, below it after the cards (`panelColumns`). */
-const columnsFrame = '(width >= 75em)'
-
-/** The desktop frame of a window lower than 50em, where the picks and the cards leave the drawing no readable height (`panelColumns`). */
+/** The desktop frame: the cards in the inspector column, the cartridge figure in the result tab Cartridge (`panelColumns`). */
+export const inspectorFrame = '(width >= 75em)'
+/** A desktop window too low for the burn-rate figure beside the readouts: it ends the inspector. */
 export const shortFrame = '(width >= 75em) and (height < 50em)'
 const panelTitles: Record<InputPanel, Message> = {
   cartridge: msg('Cartridge'),
@@ -385,7 +382,7 @@ function ladderKindReason(
   return k.value === 'seating' ? seatingBlock : undefined
 }
 
-/** The ladder kind (charge, seating, temperature), under the card's More. */
+/** The ladder kind (charge, seating, temperature), above the steps and their size. */
 function LadderKindChoice() {
   const {
     ladderKind,
@@ -801,10 +798,9 @@ function useChosen(): Record<InputPanel, boolean> {
 /** The defaults line, then the input cards Cartridge, Bullet, Gun, Powder and charge, each with its picker in its head, the figure, and the Run bar. */
 export function InputCards() {
   const { inputs, nextPanel, todo } = useLoad()
-  // the server and the first render lay out a tall window; a low one swaps the figure once mounted
+  // the server and the first render lay out a phone; the desktop moves the figure to its tab once mounted
   const { t } = useTranslation()
-  const short = useMediaQuery(shortFrame, false) ?? false
-  const columns = useMediaQuery(columnsFrame, false) ?? false
+  const inspector = useMediaQuery(inspectorFrame, false) ?? false
   const [figureCard, setFigureCard] = useState<HTMLDivElement | null>(null)
   const { figureTab } = useLoad()
   const manufacturers = useManufacturerNames()
@@ -828,8 +824,6 @@ export function InputCards() {
     powder: <PowderPicker names={manufacturers} />,
     firearm: <GunPicker />,
   }
-  // in the DOM where it shows, so the tab order follows the screen
-  const figure = short ? <BurnFigure /> : <div ref={setFigureCard} className="figure-host" />
   return (
     <form ref={inputs} noValidate onSubmit={(e) => e.preventDefault()} aria-label={t('Load')}>
       <Paper withBorder className="load-defaults panel-fields">
@@ -840,7 +834,7 @@ export function InputCards() {
       </Paper>
       {/* fixed cards: icon and title in the heading, then the card's record picker */}
       <div className="panels">
-        {panelColumns.map((column, i) => (
+        {panelColumns.map((column) => (
           <div key={column.join()} className="panel-column">
             {column.map((p) => (
               <Paper
@@ -863,13 +857,11 @@ export function InputCards() {
                 <CardBody panel={p} />
               </Paper>
             ))}
-            {/* the first column's cards end higher, as the charge and its ladder lengthen the second */}
-            {i === 0 && columns && figure}
           </div>
         ))}
-        {!columns && figure}
+        {!inspector && <div ref={setFigureCard} className="figure-host" />}
       </div>
-      <LoadFigure host={short ? figureTab : figureCard} />
+      <LoadFigure host={inspector ? figureTab : figureCard} />
       <div className="run-bar">
         <RunButton />
         <span className="run-hint">{t('or {shortcut}', { shortcut: shortcutLabel('run') })}</span>
@@ -1719,6 +1711,7 @@ function CardBody({ panel }: { panel: InputPanel }) {
         {/* the charge first, the ladder right under it: the values a reloader changes most */}
         <LoadField name="charge" />
         <FindCharge />
+        <LadderKindChoice />
         <LadderInputs />
         <DirectionChoice />
         <LadderPreview />
@@ -1730,7 +1723,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
           {(recordSpecs.bulkDensity !== undefined ||
             powder !== undefined ||
             'bulkDensity' in typedSpecFields) && <SpecValueField name="bulkDensity" />}
-          <LadderKindChoice />
           {/* a head every four or five rows, so the long list reads in parts */}
           <h3 className="more-group wide">{t('In the bore')}</h3>
           {fieldsOf(powderMoreFields)}

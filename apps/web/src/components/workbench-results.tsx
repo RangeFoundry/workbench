@@ -1,4 +1,4 @@
-import { Button, Menu, Tabs, Textarea } from '@mantine/core'
+import { Button, Menu, Switch, Tabs, Textarea } from '@mantine/core'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
 import { ChevronDown } from 'lucide-react'
 import { memo, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
@@ -8,10 +8,12 @@ import { canonicalNumberText } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { vivacityUnit } from '../lib/burn-rate.ts'
 import { toCsv } from '../lib/csv.ts'
+import { defaultLotFraction } from '../lib/lot-rows.ts'
 import { controlSize } from '../lib/theme.ts'
-import type { UnitSystem } from '../lib/units.ts'
+import { percentText, type UnitSystem } from '../lib/units.ts'
 import { resultTabsFit } from '../lib/workbench.ts'
 import { BarrelLength } from './barrel-length.tsx'
+import { LadderGrid } from './ladder-grid.tsx'
 import { LadderTarget } from './ladder-target.tsx'
 import { LazyInteriorChart } from './lazy-chart.tsx'
 import { LoadLots, SessionNotes } from './load-notes.tsx'
@@ -23,8 +25,7 @@ import { SimulationNotice } from './simulation-notice.tsx'
 import { ErrorNote, Loading } from './states.tsx'
 import { useInputEcho, useLoad, useResult } from './workbench-context.ts'
 import { FigureTab } from './workbench-figure.tsx'
-// oxlint-disable-next-line import/no-cycle -- workbench-inputs imports BurnFigure back; moving one of them breaks the cycle
-import { Checklist, shortFrame } from './workbench-inputs.tsx'
+import { Checklist, inspectorFrame, shortFrame } from './workbench-inputs.tsx'
 import {
   type Outcome,
   resultLine,
@@ -56,7 +57,7 @@ const GroupsTab = dynamic(() => import('./groups-tab.tsx').then((m) => m.GroupsT
   loading: () => <Loading what="the shot groups" tab />,
 })
 
-/** The result tabs; Cartridge only in a low desktop window (`shortFrame`), where the figure leaves the inputs. */
+/** The result tabs; Cartridge only on the desktop (`inspectorFrame`), where the figure leaves the inputs. */
 export const resultTabs = [
   ['results', msg('Chart')],
   ['cartridge', msg('Cartridge')],
@@ -78,11 +79,10 @@ const heading = (v: ResultTab, t: Translator['t']) => {
   return <h2 className="print-only">{label && t(label)}</h2>
 }
 
-/** Beside the readouts, and taller in the inputs' first column of a low desktop window (`shortFrame`). */
-export function BurnFigure() {
+/** Beside the readouts. */
+function BurnFigure() {
   const { t } = useTranslation()
   const { burn, powder, powderLabel, runMarks } = useResult()
-  const short = useMediaQuery(shortFrame, false) ?? false
   return (
     burn && (
       <section aria-labelledby="burn-rate-title" className="burn-figure">
@@ -102,7 +102,7 @@ export function BurnFigure() {
               : t('of the typed model parameters')}
           </span>
         </h3>
-        <BurnRate p={burn} powderId={powder?.id} marks={runMarks} height={short ? 80 : 104} />
+        <BurnRate p={burn} powderId={powder?.id} marks={runMarks} height={104} />
       </section>
     )
   )
@@ -143,9 +143,27 @@ export function ShownStrip({ name }: { name?: string | undefined } = {}) {
   )
 }
 
+/** The burn-rate figure at the end of the inspector of a low desktop window (`shortFrame`), so the readout list takes three columns. */
+export function InspectorBurnFigure() {
+  const short = useMediaQuery(shortFrame, false) ?? false
+  return short ? <BurnFigure /> : null
+}
+
 /** The interior chart of the shown run; its report copy is taken after each draw. */
 const ResultChart = memo(function ResultChart() {
-  const { ok, steps, system, stepValue, chartView, setChartView, showChart } = useResult()
+  const {
+    ok,
+    steps,
+    system,
+    stepValue,
+    chartView,
+    setChartView,
+    showChart,
+    lot,
+    lotShown,
+    setLotShown,
+  } = useResult()
+  const { t } = useTranslation()
   const valid = useMemo(
     () =>
       steps.flatMap((s) =>
@@ -154,6 +172,15 @@ const ResultChart = memo(function ResultChart() {
     [steps, stepValue],
   )
   const strip = useMemo(() => ok && stripFigureOf(ok), [ok])
+  const lotRuns = useMemo(
+    () =>
+      lotShown && ok && lot.rows
+        ? Object.values(lot.rows.steps).flatMap(
+            (l) => l.find((s) => s.n - 1 === ok.selected)?.body?.result ?? [],
+          )
+        : undefined,
+    [lotShown, ok, lot.rows],
+  )
   if (!ok) return null
   const { burn } = ok.load.propellant
   const z1 = burn.kind === 'vivacity' && burn.form.kind === 'twoStage' ? burn.form.z1 : undefined
@@ -177,6 +204,19 @@ const ResultChart = memo(function ResultChart() {
       playKey={`${ok.id} ${ok.selected}`}
       axisKey={Object.values(ok.identity).join()}
       z1={z1}
+      lot={lotRuns}
+      controls={
+        lot.applies && (
+          <Switch
+            size={controlSize.row.toggle}
+            label={t('Lot ±{percent}', {
+              percent: percentText(lot.rows?.fraction ?? lot.percent.si ?? defaultLotFraction),
+            })}
+            checked={lotShown}
+            onChange={(e) => setLotShown(e.currentTarget.checked)}
+          />
+        )
+      }
       downloads={
         <RunDownloads
           body={ok.body}
@@ -280,7 +320,7 @@ function ResultTabBar({
     <div className="result-tabbar">
       <Tabs.List ref={listRef} className="result-tablist">
         {shownTabs.map(([v, label], i) => (
-          // before the first run only the tab with content: the figure of a low window
+          // before the first run only the tab with content: the desktop figure
           <Tabs.Tab
             key={v}
             value={v}
@@ -387,17 +427,20 @@ function RunLine({
 
 /** Which tabs show and how many fit their row; the rest go into the More menu. */
 function useTabFit(tab: ResultTab, setTab: (tab: ResultTab) => void, hasOutcome: boolean) {
-  // in a low desktop window the burn-rate figure stands in the inputs' second column
-  const short = useMediaQuery(shortFrame, false) ?? false
+  // the desktop shows the cartridge figure in its own tab
+  const figureTab = useMediaQuery(inspectorFrame, false) ?? false
   const list = useRef<HTMLDivElement>(null)
-  const shownTabs = useMemo(() => resultTabs.filter(([v]) => short || v !== 'cartridge'), [short])
+  const shownTabs = useMemo(
+    () => resultTabs.filter(([v]) => figureTab || v !== 'cartridge'),
+    [figureTab],
+  )
   // by tab value: the Cartridge tab comes and goes
   const widths = useRef(new Map<ResultTab, number>())
   const [fit, setFit] = useState<number>(resultTabs.length)
-  // a window grown out of the low frame has no Cartridge tab
+  // a window narrowed to the phone frame has no Cartridge tab
   useEffect(() => {
-    if (!short && tab === 'cartridge') setTab('results')
-  }, [short, tab, setTab])
+    if (!figureTab && tab === 'cartridge') setTab('results')
+  }, [figureTab, tab, setTab])
   useEffect(() => {
     const row = list.current
     if (!row) {
@@ -423,7 +466,7 @@ function useTabFit(tab: ResultTab, setTab: (tab: ResultTab) => void, hasOutcome:
     for (const t of row.querySelectorAll('[role="tab"]')) observer.observe(t)
     return () => observer.disconnect()
   }, [hasOutcome, shownTabs])
-  return { short, list, shownTabs, fit }
+  return { figureTab, list, shownTabs, fit }
 }
 
 /** The results list with the chosen powder's burn rate beside it; an error in their place. */
@@ -434,7 +477,6 @@ function ResultsHead({
   stale,
   todo,
   next,
-  short,
 }: {
   outcome: Outcome | undefined
   ok: Extract<Outcome, { kind: 'ok' }> | undefined
@@ -442,9 +484,9 @@ function ResultsHead({
   stale: boolean
   todo: ChecklistItems
   next: number
-  short: boolean
 }) {
   const { t } = useTranslation()
+  const short = useMediaQuery(shortFrame, false) ?? false
   return (
     <div className="results-head">
       {outcome?.kind === 'error' ? (
@@ -501,7 +543,7 @@ function PowdersPanel({ system }: { system: UnitSystem }) {
   return <PowderCompare key={powderTab.key} system={system} />
 }
 
-function ResultPanels({ short }: { short: boolean }) {
+function ResultPanels({ figureTab }: { figureTab: boolean }) {
   const { t } = useTranslation()
   const {
     ok,
@@ -521,14 +563,17 @@ function ResultPanels({ short }: { short: boolean }) {
         {heading('results', t)}
         {ok ? (
           // from 62em the chart's height is the room the column leaves (globals.css)
-          <div className="plain-chart">
-            <ResultChart />
-          </div>
+          <>
+            <div className="plain-chart">
+              <ResultChart />
+            </div>
+            {steps.length > 1 && <LadderGrid />}
+          </>
         ) : (
           notRun(msg('Run the simulation to see the breech pressure curve.'), t)
         )}
       </Tabs.Panel>
-      {short && (
+      {figureTab && (
         <Tabs.Panel value="cartridge" data-before-run>
           <FigureTab />
         </Tabs.Panel>
@@ -598,7 +643,7 @@ export const ResultsArea = memo(function ResultsArea() {
     setTab(v)
     setSeen((s) => (s.has(v) ? s : new Set([...s, v])))
   }
-  const { short, list, shownTabs, fit } = useTabFit(tab, setTab, outcome !== undefined)
+  const { figureTab, list, shownTabs, fit } = useTabFit(tab, setTab, outcome !== undefined)
   const tabList = (
     <ResultTabBar shownTabs={shownTabs} fit={fit} tab={tab} choose={choose} listRef={list} />
   )
@@ -614,8 +659,8 @@ export const ResultsArea = memo(function ResultsArea() {
       data-tab={ok ? tab : undefined}
     >
       <Tabs
-        // before the first run a low window shows the figure, the one panel with content
-        value={short && !outcome ? 'cartridge' : tab}
+        // before the first run the desktop shows the figure, the one panel with content
+        value={figureTab && !outcome ? 'cartridge' : tab}
         onChange={(v) => choose((v ?? 'results') as ResultTab)}
         className="result-tabs workbench-results"
       >
@@ -635,12 +680,11 @@ export const ResultsArea = memo(function ResultsArea() {
             stale={stale}
             todo={todo}
             next={next}
-            short={short}
           />
           {ok && <ResultNotes ok={ok} />}
-          {/* the ladder bar drives every tab */}
+          {/* the ladder bar drives every tab; where the Results tab shows the grid, the grid stands for it (globals.css) */}
           <ShownStrip />
-          <ResultPanels short={short} />
+          <ResultPanels figureTab={figureTab} />
         </div>
       </Tabs>
     </section>
