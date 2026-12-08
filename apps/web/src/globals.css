@@ -1214,8 +1214,19 @@ td.nowrap {
     align-items: baseline;
   }
 
+  /* one line: the label stays, the values and the state are on the Chart and ladder tab */
+  .workbench .bar-state > :not(.notice-text) {
+    display: none;
+  }
+
+  .workbench .bar-state .notice-text {
+    white-space: nowrap;
+    font-size: var(--mantine-font-size-xs);
+  }
+
   .workbench .bar-run-phone {
     width: auto;
+    min-width: 0;
     height: 2.25rem;
   }
 }

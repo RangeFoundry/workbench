@@ -821,12 +821,11 @@ export function InputCards() {
   const all = chosen.cartridge && chosen.bullet && chosen.powder
   const none = !chosen.cartridge && !chosen.bullet && !chosen.powder
   const [filled, setFilled] = useState(all)
-  const [wasNone, setWasNone] = useState(none)
-  if (none !== wasNone) {
-    setWasNone(none)
+  useEffect(() => {
     if (none) setFilled(false)
-    else if (all) setFilled(true)
-  }
+    // filled from within the form, by a card's picker: the cards stay where the user works
+    else if (all && !inputs.current?.contains(document.activeElement)) setFilled(true)
+  }, [all, none, inputs])
   const order = phone && filled ? phoneFilledOrder : panelOrder
   const pickers: Record<InputPanel, ReactNode> = {
     cartridge: <CartridgePicker />,

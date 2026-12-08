@@ -164,3 +164,21 @@ test('the Range tab fits 320 px in German with 44 px targets, and has no axe vio
   await page.getByRole('button', { name: 'Eigene Bedingungen für diese Stufe' }).click()
   await expect.poll(() => cut(page)).toEqual([])
 })
+
+test('on a phone a saved load opens on Powder and charge, and picking the last card moves no card', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const first = loadForm(page).locator('section.panel').first()
+  await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168')
+  const picker = loadForm(page).locator('[data-panel="powder"] > .panel-head input')
+  await picker.fill('FP40')
+  await page.getByRole('option', { name: /FP40/ }).first().click()
+  await expect(loadForm(page).locator('[data-panel="powder"] > .panel-head')).toHaveAttribute(
+    'data-chosen',
+  )
+  await expect(first).toHaveAttribute('data-panel', 'cartridge')
+  await openNineSteps(page)
+  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+  await expect(first).toHaveAttribute('data-panel', 'powder')
+})
