@@ -226,7 +226,7 @@ test('the record bar holds the badges and actions, the fact cards the pressures 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('308 Win.')
   await expect(page).toHaveTitle(/308 Win\./)
   const bar = page.locator('.page-bar')
-  await expect(bar.locator('.standard-badge')).toHaveText('CIP')
+  await expect(bar.locator('.standard-badge')).toHaveText(/^CIP/)
   // no verification badge
   await expect(page.getByText(/^(Verified|Unverified)$/)).toHaveCount(0)
   await expect(bar.locator('.record-aliases')).toHaveText('308 Winchester, 7,62 x 51')

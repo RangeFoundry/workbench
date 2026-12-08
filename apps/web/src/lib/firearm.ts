@@ -147,7 +147,7 @@ export const gunPicker = (
   t: Translator['t'],
 ) => ({
   rows: stored.map((f) => firearmRow(f.id, f.name, f.data)),
-  placeholder: stored.length ? t('Choose a firearm') : t('Add a firearm under Firearms'),
+  placeholder: stored.length ? t('Choose a firearm') : t('No firearm in your library yet'),
 })
 
 /** The catalogue record id a cartridge reference names; undefined for a `user:` reference. */

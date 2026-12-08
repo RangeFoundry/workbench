@@ -75,23 +75,23 @@ function grid(props: Partial<Props> = {}) {
   return { root, help }
 }
 
-it('shows the focused field help in the foot line in place of the message, until the focus leaves', () => {
+it('shows the focused field help in the foot line until the focus leaves', () => {
   const g = grid()
-  expect(g.help()).toEqual({ text: 'Pick a field.', hidden: false })
+  expect(g.help().text).toBeUndefined()
   g.root().props.onFocus({ target: input('Diameter', 'd1') })
   g.root()
   // screen readers have the description from the field already
   expect(g.help()).toEqual({ text: 'Diameter: Measured at the base.', hidden: true })
   g.root().props.onBlur()
   g.root()
-  expect(g.help()).toEqual({ text: 'Pick a field.', hidden: false })
+  expect(g.help().text).toBeUndefined()
 })
 
-it('keeps the message for a focused field without help', () => {
+it('keeps the message above the fields while a field has the focus', () => {
   const g = grid()
-  g.root().props.onFocus({ target: input('Notes', null) })
-  g.root()
-  expect(g.help().text).toBe('Pick a field.')
+  g.root().props.onFocus({ target: input('Diameter', 'd1') })
+  const [first] = kids(g.root().props.children)
+  expect(first?.props.children).toBe('Pick a field.')
 })
 
 it('heads the sections one level below the panel title, and folds them on a phone', () => {

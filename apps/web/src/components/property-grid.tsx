@@ -31,7 +31,7 @@ export function useFocusedHelp() {
   }
 }
 
-/** An Accordion only on phones; the foot's reserved line shows the focused field's help (a tap focuses too), else `message`, and keeps its height, so nothing moves. */
+/** An Accordion only on phones; `message` sits under the head and scrolls with the fields; the foot's reserved line shows the focused field's help (a tap focuses too) and keeps its height, so nothing moves. */
 export function PropertyGrid({
   title,
   head,
@@ -54,6 +54,7 @@ export function PropertyGrid({
         </div>
       )}
       {head}
+      {message && <p className="grid-message">{message}</p>}
       {phone ? (
         <Accordion
           multiple
@@ -80,7 +81,7 @@ export function PropertyGrid({
         })
       )}
       {/* the help repeats the field's description, which screen readers have already */}
-      <p className="grid-help">{help ? <span aria-hidden="true">{help}</span> : message}</p>
+      <p className="grid-help">{help && <span aria-hidden="true">{help}</span>}</p>
     </div>
   )
 }

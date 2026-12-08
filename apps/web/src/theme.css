@@ -1320,8 +1320,8 @@
 }
 @media screen {
   @container page (width < 75em) {
-    /* the title takes the narrow room: a record's badges are in the facts line below the bar */
-    .page-bar-title > .mantine-Badge-root {
+    /* the title takes the narrow room: a record's badges, but its source mark, are in the facts line */
+    .page-bar-title > .mantine-Badge-root:not(.source-badge) {
       display: none;
     }
 

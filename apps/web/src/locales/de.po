@@ -2335,6 +2335,10 @@ msgstr "Chrome, Edge: Installieren in der Adressleiste oder im Browsermenü."
 msgid "sessionSummary.chronoFile"
 msgstr "Chronograph-Datei"
 
+# en: "CIP: the permanent international commission for the proof of small arms"
+msgid "standardBadge.cip"
+msgstr "C.I.P.: Ständige Internationale Kommission für die Prüfung von Handfeuerwaffen"
+
 # en: "Circular estimate {value} {unit}, {interval}; assumes circular spread."
 msgid "targetEditor.circularEstimateAssumesCircular"
 msgstr "Kreisschätzung {value} {unit}, {interval}; setzt kreisförmige Streuung voraus."
@@ -7440,18 +7444,6 @@ msgstr "Veröffentlicht"
 msgid "targetEditor.purple"
 msgstr "Violett"
 
-# en: "Put this bullet into ‘{name}’"
-msgid "recordActions.intoBullet"
-msgstr "Dieses Geschoss in „{name}“ übernehmen"
-
-# en: "Put this cartridge into ‘{name}’"
-msgid "recordActions.intoCartridge"
-msgstr "Diese Patrone in „{name}“ übernehmen"
-
-# en: "Put this powder into ‘{name}’"
-msgid "recordActions.intoPowder"
-msgstr "Dieses Treibladungspulver in „{name}“ übernehmen"
-
 # en: "Quantity"
 msgid "bulletCompare.quantity"
 msgstr "Größe"
@@ -8881,8 +8873,16 @@ msgid "continueStrip.start"
 msgstr "Laborierung beginnen"
 
 # en: "Start a new load"
+msgid "bulletCompare.newLoad"
+msgstr "Neue Laborierung beginnen"
+
+# en: "Start a new load"
 msgid "recordActions.newLoad"
 msgstr "Neue Laborierung beginnen"
+
+# en: "Start a new load with {name}"
+msgid "bulletCompare.newLoadFor"
+msgstr "Neue Laborierung mit {name} beginnen"
 
 # en: "Start from a case product"
 msgid "caseEditor.product"
@@ -10198,12 +10198,20 @@ msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf). Ohne Parameter des Abbrandgesetzes füllt es keine Modellwerte."
 
-# en: "Use in workbench"
-msgid "bulletCompare.useInWorkbench"
-msgstr "In der Werkbank verwenden"
+# en: "Use {name} in this load ‘{load}’"
+msgid "bulletCompare.useInThisLoadFor"
+msgstr "{name} in dieser Laborierung „{load}“ verwenden"
+
+# en: "Use in this load"
+msgid "bulletCompare.useInThisLoad"
+msgstr "In dieser Laborierung verwenden"
+
+# en: "Use in this load"
+msgid "recordActions.useInThisLoad"
+msgstr "In dieser Laborierung verwenden"
 
 # en: "Use in workbench"
-msgid "bulletRecord.useInWorkbench"
+msgid "bulletCompare.useInWorkbench"
 msgstr "In der Werkbank verwenden"
 
 # en: "Use in workbench"

@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { basePath } from '@/platform/build-env.ts'
 import dynamic from '@/platform/dynamic.tsx'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
@@ -2090,6 +2091,11 @@ function GunPicker() {
           },
         }}
         clear={{ label: t('Clear the firearm'), onClear: () => pickFirearm(null) }}
+        // an empty library: the list offers the way to fill it, in a new tab beside the load
+        {...(firearms.length === 0 && {
+          extra: [{ id: 'add', label: t('Add a firearm (opens a new tab)') }],
+          onExtra: () => window.open(`${basePath}/firearms/`, '_blank', 'noopener'),
+        })}
       />
       <FirearmChooser
         opened={dialog.opened}

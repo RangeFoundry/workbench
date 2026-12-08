@@ -1737,7 +1737,7 @@ const statusLineOf = (
   i18n: I18n,
 ) => statusText(status, outcome && resultLineOf(outcome, system, t), t, i18n)
 
-/** The note on the bullet: a record a cartridge change cleared, else one below the firearm's groove. */
+/** The note on the bullet: a record a cartridge change cleared, a bullet that does not fit the cartridge, else one below the firearm's groove. */
 function bulletNoteOf(
   cleared: ClearedBullet | undefined,
   diameter: number | undefined,
@@ -1746,9 +1746,23 @@ function bulletNoteOf(
     system: UnitSystem
     siLength: (si: number | undefined) => string | undefined
     t: Translator['t']
+    cartridge: CartridgeChoice | undefined
   },
 ) {
-  const { system, t } = o
+  const { system, t, cartridge } = o
+  const fit = fitOf(cartridge)
+  const mm = diameter === undefined ? undefined : fromSi('length', diameter)
+  // read at render, not when a record arrives: a handoff's records come in any order
+  if (!cleared && cartridge && fit && mm !== undefined && !bulletFits(mm, fit))
+    return t(
+      'The bullet diameter {diameter} does not fit {cartridge} (over {above}, up to G1 {g1}). Check the bullet or the cartridge before you run.',
+      {
+        diameter: mmLength(system, mm),
+        cartridge: cartridge.name,
+        above: mmLength(system, bulletWindow(fit).above),
+        g1: mmLength(system, fit.g1),
+      },
+    )
   if (!cleared) return undersizeNote(diameter, gun?.grooveDiameter, o.siLength, t)
   return t(
     'Bullet record {record} cleared: its diameter {diameter} does not fit {cartridge} (over {above}, up to G1 {g1}); the bullet mass stays as typed.',
@@ -3273,10 +3287,20 @@ export function useWorkbenchState() {
   function putLinked(link: LinkedRecords) {
     // a result being restored predates these records
     if (restoring.current) restoring.current.changed = true
+    const design = (ref: string | undefined) => ref?.startsWith('user:')
     return Promise.all([
-      link.cartridge && loadCartridge(link.cartridge),
-      link.bullet && chooseBullet(link.bullet),
-      link.powder && choosePowder(link.powder),
+      link.cartridge &&
+        (design(link.cartridge)
+          ? openCartridgeDesign(link.cartridge, true)
+          : loadCartridge(link.cartridge)),
+      link.bullet &&
+        (design(link.bullet)
+          ? openBulletDesign(link.bullet, true, false)
+          : chooseBullet(link.bullet)),
+      link.powder &&
+        (design(link.powder)
+          ? openPowderDesign(link.powder, new Set())
+          : choosePowder(link.powder)),
     ])
   }
 
@@ -3367,8 +3391,8 @@ export function useWorkbenchState() {
       })
   }
 
-  /** The cartridge design `ref` (`user:<id>`) of an opened file; kept in the load, as asked, when it does not resolve. */
-  function openCartridgeDesign(ref: string) {
+  /** The cartridge design `ref` (`user:<id>`) of an opened file, or of a designer's handoff (`fill`); kept in the load, as asked, when it does not resolve. */
+  function openCartridgeDesign(ref: string, fill = false) {
     const signal = pick('cartridges')
     want('cartridge', ref)
     const id = parseRef(ref)?.id ?? ''
@@ -3381,7 +3405,7 @@ export function useWorkbenchState() {
         if (!r.success || r.data.kind !== 'cartridge' || !resolved) return lost('cartridge', ref)
         const d = { id, name: r.data.name, data: r.data.data, resolved }
         if (workbenchDesign(d.data, resolved, d.name, unitsNow.current))
-          takeCartridgeDesign(d, false)
+          takeCartridgeDesign(d, fill)
         else lost('cartridge', ref)
       })
       .catch(() => {
@@ -3389,8 +3413,8 @@ export function useWorkbenchState() {
       })
   }
 
-  /** The bullet design `ref` (`user:<id>`) of an opened load; `fill` writes its mass into the Bullet mass field. */
-  function openBulletDesign(ref: string, fill: boolean) {
+  /** The bullet design `ref` (`user:<id>`) of an opened load, or of a designer's handoff (`keepTyped` false); `fill` writes its mass into the Bullet mass field. */
+  function openBulletDesign(ref: string, fill: boolean, keepTyped = true) {
     const signal = pick('bullets')
     want('bullet', ref)
     const id = parseRef(ref)?.id ?? ''
@@ -3403,7 +3427,7 @@ export function useWorkbenchState() {
         if (!r.success || r.data.kind !== 'bullet' || !resolved || resolved.problem)
           return lost('bullet', ref)
         const mass = resolved.record.mass && toSi('mass', resolved.record.mass.value)
-        takeBulletDesign({ id, name: r.data.name, si: { mass }, resolved }, fill, true)
+        takeBulletDesign({ id, name: r.data.name, si: { mass }, resolved }, fill, keepTyped)
       })
       .catch(() => {
         if (!signal.aborted) lost('bullet', ref)
@@ -4095,6 +4119,7 @@ export function useWorkbenchState() {
     system,
     siLength,
     t,
+    cartridge,
   })
 
   const recordLink = recordLinkOf({

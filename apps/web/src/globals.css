@@ -1858,6 +1858,13 @@ td.nowrap {
   margin-bottom: var(--space-2xs);
 }
 
+/* the designer's "Started from" line: in the flow, so it covers no field */
+.grid-message {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
 /* a record search's list of matches over the page: its own edge and a shadow */
 .record-search-list {
   border: 1px solid var(--line);
@@ -1915,7 +1922,7 @@ td.nowrap {
 /* the cartridge designer: Symbol | Cartridge | Chamber, the unit once in the column header */
 .side-row {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(6rem, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 var(--space-xs);
   align-items: center;
   min-height: 1.75rem;
@@ -1928,8 +1935,17 @@ td.nowrap {
   font-weight: 600;
 }
 
+/* the CIP symbol, then its plain name */
 .side-row > .prop-label {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.25;
+}
+
+.side-symbol {
+  color: var(--ink);
   font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
 }
 
 /* the target face designer: a ring is its numbers, then its two colors; the column header names
@@ -9772,12 +9788,6 @@ main .session-shots th:nth-child(-n + 2) {
   font-weight: 400;
 }
 
-.side-row > .prop-label[title] {
-  cursor: help;
-  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
-  text-underline-offset: 0.2em;
-}
-
 .prop-grid .ref-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -11411,10 +11421,20 @@ main .page-bar h1 {
 /* a tablet's list box: the columns of a wide box and the burn rate's scale give their room to the
    name, which a 768 px window left none, and the Sort shows to sort by the hidden columns; a print
    keeps every column */
+/* the bullet list's maker in the name cell, only where its own column is hidden on a tablet */
+.name-maker {
+  display: none;
+  color: var(--muted);
+}
+
 @media screen {
   @container directory (width < 64rem) {
     .directory-table .wide-only {
       display: none;
+    }
+
+    .directory-table .name-maker {
+      display: inline;
     }
 
     .directory:has(.wide-only) > .directory-filters > .sort-select {
@@ -11642,6 +11662,11 @@ main .page-bar h1 {
        at most */
     .directory-table tr[data-row] {
       height: 4rem;
+    }
+
+    /* a phone row names the maker in its facts line */
+    .directory-table .name-maker {
+      display: none;
     }
 
     .directory-table td.name-cell > * {
@@ -12044,18 +12069,49 @@ main .page-panel-head > .page-panel-title {
 }
 
 /* the record's primary action on a phone and tablet, where the bar keeps it behind Page actions */
-.phone-action {
+.record-phone-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
   margin: 0 0 var(--space-xs);
 }
 
-@media (width >= 75em) {
-  .phone-action {
+/* a designer's "Use in this load": in the drawing's head, over the drawing on a phone */
+.designer-head-action,
+.designer-phone-action {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.designer-head-action {
+  margin-inline-start: auto;
+}
+
+.designer-phone-action {
+  margin: 0 0 var(--space-xs);
+}
+
+@container page (width < 48em) {
+  .designer-head-action {
+    display: none;
+  }
+}
+
+@container page (width >= 48em) {
+  .designer-phone-action {
+    display: none;
+  }
+}
+
+/* the page's width, as the page bar's: a record in the narrow side pane keeps it too */
+@container page (width >= 75em) {
+  .record-phone-action {
     display: none;
   }
 }
 
 @media print {
-  .phone-action {
+  .record-phone-action {
     display: none;
   }
 }
@@ -12925,9 +12981,29 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   margin-block-end: var(--space-2xs);
 }
 
-/* "Put this bullet into '<load>'": a long load name ends in an ellipsis, the accessible name stays whole */
+/* "Use in this load" over the load's name: a long name ends in an ellipsis, the accessible name stays whole */
 .use-into {
   max-inline-size: 24rem;
+  height: auto;
+  min-height: var(--button-height);
+  padding-block: var(--space-2xs);
+}
+
+.use-into-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  line-height: 1.2;
+}
+
+.use-into-load {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* a record of the workbench's search goes into the load: said beside it */

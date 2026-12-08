@@ -13,6 +13,7 @@ import { FaceEvents, FaceStrip, FaceValuesPanel } from './face-record.tsx'
 import { Panel } from './panel.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
+import { RecordSourceMark } from './source-mark.tsx'
 import { TargetFaceDrawing } from './target-face-drawing.tsx'
 
 loadEnglish(englishMessages)
@@ -39,6 +40,7 @@ function TargetFaceRecord({
       title={f.name}
       badges={[]}
       className="target-face-record"
+      mark={<RecordSourceMark list="targets" id={f.id} />}
       groups={`/groups?face=${encodeURIComponent(f.id)}`}
       provenance={f.provenance}
       strip={<FaceStrip face={values} />}

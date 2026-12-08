@@ -24,6 +24,7 @@ import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
 import { FacetFilters, useFacets } from './facet-filters.tsx'
 import { HomepageLink } from './homepage-link.tsx'
+import { sourceColumn } from './list-sources.tsx'
 import { EmptyList } from './states.tsx'
 
 loadEnglish(englishMessages)
@@ -107,6 +108,7 @@ export function DisciplineList({
       value: (r) => r.faceIds.length,
       cell: (r) => r.faceIds.length,
     },
+    sourceColumn<DisciplineRow>((r) => r.name),
   ]
   const facts = (r: DisciplineRow) =>
     [r.federation, r.number, disciplineDistance(r), r.category && kebabValue(i18n, r.category)]
@@ -223,6 +225,7 @@ export function FederationList({ items }: { items: FederationRow[] }) {
       value: (r) => r.website ?? '',
       cell: (r, tabIndex) => r.website && <HomepageLink url={r.website} tabIndex={tabIndex} />,
     },
+    sourceColumn<FederationRow>((r) => r.name),
   ]
   const facts = (r: FederationRow) =>
     [

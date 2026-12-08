@@ -62,6 +62,7 @@ import { FileMenu } from './file-menu.tsx'
 import type { FieldFlag } from './number-field.tsx'
 import { PageBar } from './page-bar.tsx'
 import { PropertyGrid } from './property-grid.tsx'
+import { DesignHandoff } from './record-actions.tsx'
 import { RecordSearch } from './record-search.tsx'
 import { EmptyNote, Loading } from './states.tsx'
 import { UnitsIconButton, useFieldUnits } from './units-settings.tsx'
@@ -578,6 +579,7 @@ export function CartridgeDesigner() {
     opened,
     recordId,
     kept,
+    flush,
     toolbarDispatch,
   } = useDesigner<Design, Action, 'cartridge'>({
     reduce,
@@ -665,8 +667,9 @@ export function CartridgeDesigner() {
     <div className="side-grid">
       {rowsOf(g).map((r) => (
         <div key={r.symbol} className="side-row">
-          <span className="prop-label" title={meaningText(r.meaning, i18n)}>
-            {symbolText(r.symbol)}
+          <span className="prop-label">
+            <span className="side-symbol">{symbolText(r.symbol)}</span>{' '}
+            {meaningText(r.meaning, i18n)}
           </span>
           {(['cartridge', 'chamber'] as const).map((side) => {
             const s = r.sides[side]
@@ -697,6 +700,13 @@ export function CartridgeDesigner() {
       dispatch={toolbarDispatch}
     />
   )
+  const handoff = {
+    kind: 'cartridge' as const,
+    kept,
+    recordId,
+    design,
+    flush,
+  }
   const actions = (
     <>
       <FileMenu
@@ -772,6 +782,7 @@ export function CartridgeDesigner() {
           {i18n._({ id: 'cartridgeDesigner.drawing', message: 'Drawing' })}
         </h2>
         <div ref={setViewSlot} className="designer-view-slot" />
+        <DesignHandoff {...handoff} />
       </div>
       {/* a slot of its own: a refusal does not move the drawing */}
       <Text component="p" inherit fz="sm" m={0} className="stale-line" title={refusal?.reason}>
@@ -822,6 +833,7 @@ export function CartridgeDesigner() {
         <p role="status" className="status visually-hidden">
           {announced}
         </p>
+        <DesignHandoff {...handoff} phone />
         {/* on a phone the drawing stays above the fields, no tabs */}
         <Workspace inputs={inputs} results={results} bar={() => null} />
       </div>

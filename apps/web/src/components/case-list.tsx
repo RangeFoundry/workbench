@@ -57,18 +57,18 @@ export function CaseList({
   const named = [onlyText(i18n, on), matchingText(i18n, query)].filter(Boolean)
   const columns: DirectoryColumn<CaseRow>[] = [
     {
+      key: 'name',
+      label: /*i18n*/ { id: 'cases.column.name', message: 'Name' },
+      value: (r) => r.name,
+      cell: (r) => r.name,
+    },
+    {
       key: 'manufacturer',
       label: /*i18n*/ { id: 'cases.column.manufacturer', message: 'Manufacturer' },
       width: '10.5rem',
       dim: true,
       value: (r) => r.manufacturerName,
       cell: (r) => r.manufacturerName,
-    },
-    {
-      key: 'name',
-      label: /*i18n*/ { id: 'cases.column.name', message: 'Name' },
-      value: (r) => r.name,
-      cell: (r) => r.name,
     },
     {
       key: 'cartridge',
@@ -112,7 +112,7 @@ export function CaseList({
           ? ''
           : formatQuantity('capacity', system, waterVolume(r.waterCapacity)),
     },
-    ...(counts.user > 0 ? [sourceColumn<CaseRow>(productLabel, removeRow)] : []),
+    sourceColumn<CaseRow>(productLabel, removeRow),
   ]
   const facts = (r: CaseRow) =>
     [

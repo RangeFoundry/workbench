@@ -1,4 +1,4 @@
-import { recordIdRegex } from '@rangefoundry/schema'
+import { recordIdRegex, userIdRegex } from '@rangefoundry/schema'
 import type { FieldSpec, Fields } from './field-spec.ts'
 import { exactFieldText, type PresetId, type UnitSystem } from './units.ts'
 
@@ -60,11 +60,15 @@ export function tabQuery(search: string, tab: string): URLSearchParams | undefin
 export const linkedId = (raw: string | null) =>
   raw && raw.length <= 64 && recordIdRegex.test(raw) ? raw : undefined
 
-/** The `cartridge`, `bullet` and `powder` values of a link that `linkedId` drops, as `<kind> <value>`. */
+/** A catalogue record id, or a design of this browser as `user:<id>` (a designer's handoff). */
+const linkedRecord = (raw: string | null) =>
+  raw?.startsWith('user:') && userIdRegex.test(raw.slice(5)) ? raw : linkedId(raw)
+
+/** The `cartridge`, `bullet` and `powder` values of a link that `linkedRecord` drops, as `<kind> <value>`. */
 export const droppedIds = (query: URLSearchParams) =>
   (['cartridge', 'bullet', 'powder'] as const).flatMap((k) => {
     const raw = query.get(k)
-    return raw && !linkedId(raw) ? [`${k} ${raw}`] : []
+    return raw && !linkedRecord(raw) ? [`${k} ${raw}`] : []
   })
 
 /** The records a record page's link puts into the workbench. */
@@ -85,9 +89,9 @@ export function linkedLoad(query: URLSearchParams):
     }
   | undefined {
   if (query.has('units')) return { kind: 'values' }
-  const cartridge = linkedId(query.get('cartridge'))
-  const bullet = linkedId(query.get('bullet'))
-  const powder = linkedId(query.get('powder'))
+  const cartridge = linkedRecord(query.get('cartridge'))
+  const bullet = linkedRecord(query.get('bullet'))
+  const powder = linkedRecord(query.get('powder'))
   if (!cartridge && !bullet && !powder) return undefined
   return {
     kind: 'records',
@@ -97,7 +101,7 @@ export function linkedLoad(query: URLSearchParams):
   }
 }
 
-/** The link of a record page's "Use in workbench": a new load with that cartridge, bullet or powder. */
+/** The link of a record page's "Use in workbench": a new load with that cartridge, bullet or powder; `user:<id>` names a design of this browser. */
 export const workbenchHref = (kind: 'cartridge' | 'bullet' | 'powder', id: string) =>
   `/workbench?${new URLSearchParams({ [kind]: id })}`
 

@@ -53,7 +53,7 @@ import { ManufacturerInput } from './manufacturer-input.tsx'
 import type { FieldFlag } from './number-field.tsx'
 import { PageBar } from './page-bar.tsx'
 import { PropertyGrid } from './property-grid.tsx'
-import { DrawingNotes } from './record-actions.tsx'
+import { DesignHandoff, DrawingNotes } from './record-actions.tsx'
 import { RecordSearch } from './record-search.tsx'
 import { TechnicalDrawing } from './technical-drawing.tsx'
 import { UnitsIconButton } from './units-settings.tsx'
@@ -398,6 +398,7 @@ export function BulletDesigner() {
     opened,
     recordId,
     kept,
+    flush,
     toolbarDispatch,
   } = useDesigner<Design, Action, 'bullet'>({
     reduce,
@@ -530,6 +531,13 @@ export function BulletDesigner() {
       dispatch={toolbarDispatch}
     />
   )
+  const handoff = {
+    kind: 'bullet' as const,
+    kept,
+    recordId,
+    design,
+    flush,
+  }
   const actions = (
     <>
       <Button
@@ -641,6 +649,7 @@ export function BulletDesigner() {
         <h2 className="page-panel-title record-heading">
           {i18n._({ id: 'bulletDesigner.drawing', message: 'Drawing' })}
         </h2>
+        <DesignHandoff {...handoff} />
       </div>
       {/* a slot of its own: a refusal does not move the drawing */}
       <Text component="p" inherit fz="sm" m={0} className="stale-line" title={e.refusal?.reason}>
@@ -737,6 +746,7 @@ export function BulletDesigner() {
         <p role="status" className="status visually-hidden">
           {announced}
         </p>
+        <DesignHandoff {...handoff} phone />
         {/* on a phone the drawing stays above the fields, no tabs */}
         <Workspace inputs={inputs} results={results} bar={() => null} />
       </div>

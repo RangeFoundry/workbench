@@ -125,7 +125,7 @@ export function TargetFaceList({
       value: (r) => r.disciplines,
       cell: (r) => r.disciplines,
     },
-    ...(counts.user > 0 ? [sourceColumn<TargetFaceRow>((r) => r.name, removeRow)] : []),
+    sourceColumn<TargetFaceRow>((r) => r.name, removeRow),
   ]
   const facts = (r: TargetFaceRow) =>
     [

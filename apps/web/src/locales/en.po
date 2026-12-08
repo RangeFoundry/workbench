@@ -1753,6 +1753,9 @@ msgstr "Chrome, Edge: Install in the address bar or the browser menu."
 msgid "sessionSummary.chronoFile"
 msgstr "Chronograph file"
 
+msgid "standardBadge.cip"
+msgstr "CIP: the permanent international commission for the proof of small arms"
+
 msgid "targetEditor.circularEstimateAssumesCircular"
 msgstr "Circular estimate {value} {unit}, {interval}; assumes circular spread."
 
@@ -5582,15 +5585,6 @@ msgstr "Published"
 msgid "targetEditor.purple"
 msgstr "Purple"
 
-msgid "recordActions.intoBullet"
-msgstr "Put this bullet into ‘{name}’"
-
-msgid "recordActions.intoCartridge"
-msgstr "Put this cartridge into ‘{name}’"
-
-msgid "recordActions.intoPowder"
-msgstr "Put this powder into ‘{name}’"
-
 msgid "bulletCompare.quantity"
 msgstr "Quantity"
 
@@ -6662,8 +6656,14 @@ msgstr "Start"
 msgid "continueStrip.start"
 msgstr "Start a load"
 
+msgid "bulletCompare.newLoad"
+msgstr "Start a new load"
+
 msgid "recordActions.newLoad"
 msgstr "Start a new load"
+
+msgid "bulletCompare.newLoadFor"
+msgstr "Start a new load with {name}"
 
 msgid "caseEditor.product"
 msgstr "Start from a case product"
@@ -7651,10 +7651,16 @@ msgstr "Usable in the workbench as {name} (your design)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
 
-msgid "bulletCompare.useInWorkbench"
-msgstr "Use in workbench"
+msgid "bulletCompare.useInThisLoadFor"
+msgstr "Use {name} in this load ‘{load}’"
 
-msgid "bulletRecord.useInWorkbench"
+msgid "bulletCompare.useInThisLoad"
+msgstr "Use in this load"
+
+msgid "recordActions.useInThisLoad"
+msgstr "Use in this load"
+
+msgid "bulletCompare.useInWorkbench"
 msgstr "Use in workbench"
 
 msgid "recordActions.useInWorkbench"

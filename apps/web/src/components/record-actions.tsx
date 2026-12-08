@@ -25,11 +25,13 @@ import Link from '@/platform/link.tsx'
 import { type UsedKind, useAddress, usePageHost } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { intoParam, readShownLoad } from '../lib/open-loads.ts'
+import { workbenchHref } from '../lib/query.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/record-actions.json' with { type: 'json' }
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { TourButton } from './tour-button.tsx'
 import { UnitsIconButton } from './units-settings.tsx'
+import type { Kept } from './use-kept-draft.ts'
 
 loadEnglish(englishMessages)
 
@@ -63,52 +65,129 @@ export function LinkButton({
   )
 }
 
-/** "Use in workbench": with a load open there, the record goes into it by default, and a second button starts a new load with it; in host mode the host's `onUse` puts it into the open load. */
-function UseInWorkbench({ href }: { href: string }) {
+/** The name of the load shown in the workbench, read after mounting: the prerendered page knows no open load. */
+export function useShownLoad() {
+  const [shown, setShown] = useState<string>()
+  useEffect(() => setShown(readShownLoad()), [])
+  return shown
+}
+
+/** "Use in this load" over the open load's name, so a long name never squeezes the title. */
+function IntoLabel({ shown }: { shown: string }) {
+  const { i18n } = useLingui()
+  return (
+    <span className="use-into-label">
+      <span>{i18n._({ id: 'recordActions.useInThisLoad', message: 'Use in this load' })}</span>{' '}
+      <span className="use-into-load" title={shown}>
+        {shown}
+      </span>
+    </span>
+  )
+}
+
+/** "Use in this load": with a load open in the workbench, `href` (a workbench link) goes into it first, and a second button starts a new load; in host mode the host's `onUse` puts it into the open load. `onClick` runs before the link is followed (a designer keeps its draft). */
+export function UseInWorkbench({
+  href,
+  onClick,
+  disabled,
+}: {
+  href: string
+  onClick?: () => void
+  disabled?: boolean
+}) {
   const { i18n } = useLingui()
   const onUse = usePageHost()?.onUse
-  const [shown, setShown] = useState<string>()
-  // read after mounting: the prerendered page knows no open load
-  useEffect(() => setShown(readShownLoad()), [])
+  const shown = useShownLoad()
   const icon = <FlaskConical aria-hidden="true" />
   const [kind, id] = new URLSearchParams(href.split('?')[1]).entries().next().value ?? []
-  const values = { name: shown }
-  const into =
-    kind === 'bullet'
-      ? i18n._({ id: 'recordActions.intoBullet', message: 'Put this bullet into ‘{name}’', values })
-      : kind === 'powder'
-        ? i18n._({
-            id: 'recordActions.intoPowder',
-            message: 'Put this powder into ‘{name}’',
-            values,
-          })
-        : i18n._({
-            id: 'recordActions.intoCartridge',
-            message: 'Put this cartridge into ‘{name}’',
-            values,
-          })
   const useHere = i18n._({ id: 'recordActions.useInWorkbench', message: 'Use in workbench' })
   if (onUse && id)
     return (
-      <Button variant="filled" leftSection={icon} onClick={() => onUse(kind as UsedKind, id)}>
-        {shown ? into : useHere}
+      <Button
+        variant="filled"
+        leftSection={icon}
+        className="use-into"
+        disabled={!!disabled}
+        onClick={() => onUse(kind as UsedKind, id)}
+      >
+        {shown ? <IntoLabel shown={shown} /> : useHere}
+      </Button>
+    )
+  if (disabled)
+    return (
+      <Button variant="filled" leftSection={icon} disabled>
+        {shown ? <IntoLabel shown={shown} /> : useHere}
       </Button>
     )
   if (!shown)
     return (
-      <LinkButton href={href} icon={icon} primary>
+      <Button
+        component={Link}
+        href={href}
+        variant="filled"
+        leftSection={icon}
+        {...(onClick && { onClick })}
+      >
         {useHere}
-      </LinkButton>
+      </Button>
     )
   return (
     <>
-      <LinkButton href={`${href}&${intoParam}=open`} icon={icon} primary className="use-into">
-        {into}
-      </LinkButton>
-      <LinkButton href={href}>
+      <Button
+        component={Link}
+        href={`${href}&${intoParam}=open`}
+        variant="filled"
+        leftSection={icon}
+        className="use-into"
+        {...(onClick && { onClick })}
+      >
+        <IntoLabel shown={shown} />
+      </Button>
+      <Button component={Link} href={href} variant="default" {...(onClick && { onClick })}>
         {i18n._({ id: 'recordActions.newLoad', message: 'Start a new load' })}
-      </LinkButton>
+      </Button>
     </>
+  )
+}
+
+/** A designer's "Use in this load": the browser's record once it is kept or being written (`flush` writes it before the link is followed), else the catalogue record it started from, unchanged; in the drawing's head, or with `phone` over the drawing below 48em. */
+export function DesignHandoff({
+  kind,
+  kept,
+  recordId,
+  design,
+  flush,
+  phone = false,
+}: {
+  kind: 'bullet' | 'cartridge'
+  kept: Kept
+  recordId: string
+  /** The design shown: the record it started from, and whether its base is gone (`locked`). */
+  design: { origin?: { id: string } | undefined; locked?: unknown }
+  flush: () => void
+  phone?: boolean
+}) {
+  const origin = design.origin?.id
+  const href =
+    kept === 'saved' || kept === 'saving'
+      ? workbenchHref(kind, `user:${recordId}`)
+      : kept === 'blank' && origin
+        ? workbenchHref(kind, origin)
+        : undefined
+  if (!href) return null
+  const button = (
+    <UseInWorkbench href={href} onClick={flush} disabled={design.locked !== undefined} />
+  )
+  return <div className={phone ? 'designer-phone-action' : 'designer-head-action'}>{button}</div>
+}
+
+/** "Open in shot groups", a target's primary action. */
+export function ShotGroupsButton({ href }: { href: string }) {
+  const { i18n } = useLingui()
+  return (
+    <LinkButton href={href} icon={<Target aria-hidden="true" />} primary>
+      {i18n._({ id: 'recordActions.openInShotGroups', message: 'Open in shot groups' })}
+    </LinkButton>
   )
 }
 
@@ -136,11 +215,7 @@ export function RecordActions({
   return (
     <>
       {workbench && <UseInWorkbench href={workbench} />}
-      {groups && (
-        <LinkButton href={groups} icon={<Target aria-hidden="true" />} primary>
-          {i18n._({ id: 'recordActions.openInShotGroups', message: 'Open in shot groups' })}
-        </LinkButton>
-      )}
+      {groups && <ShotGroupsButton href={groups} />}
       {design && (
         <LinkButton href={design} icon={<Pencil aria-hidden="true" />}>
           {i18n._({ id: 'recordActions.openInDesigner', message: 'Open in designer' })}
