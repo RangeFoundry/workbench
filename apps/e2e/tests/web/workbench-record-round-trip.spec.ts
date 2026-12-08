@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { based, gotoHydrated } from './nav.ts'
+import { based, exported, gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openSavedLoad } from './workbench.ts'
 
@@ -128,5 +128,5 @@ test('closing the pane asks before it drops the unsaved changes of the page in i
   // the pane's guard entry went with it: one Back leaves the workbench
   await expect.poll(() => page.evaluate(() => window.history.state?.fileGuard)).toBeUndefined()
   await page.goBack()
-  await expect(page).not.toHaveURL(/\/workbench\/?$/)
+  await expect.poll(() => new URL(page.url()).pathname).toBe(exported('/'))
 })
