@@ -120,10 +120,13 @@ test('closing the pane asks before it drops the unsaved changes of the page in i
   await close.click()
   await leave.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(pane(page).getByRole('heading', { name: 'Firearms' })).toBeVisible()
+  // the closing dialog's overlay would take the next click
+  await expect(leave).toBeHidden()
   await close.click()
   await leave.getByRole('button', { name: 'Leave', exact: true }).click()
   await expect(pane(page)).toHaveCount(0)
   // the pane's guard entry went with it: one Back leaves the workbench
+  await expect.poll(() => page.evaluate(() => window.history.state?.fileGuard)).toBeUndefined()
   await page.goBack()
   await expect(page).not.toHaveURL(/\/workbench\/?$/)
 })
