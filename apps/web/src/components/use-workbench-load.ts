@@ -155,6 +155,7 @@ import {
 } from '../lib/seating-ladder.ts'
 import {
   earlierStartPressure,
+  formerStartPressure,
   keptStartPressure,
   startPressureDefault,
 } from '../lib/start-pressure.ts'
@@ -1060,6 +1061,66 @@ export function runVolumeTolerance(a: {
   return { fraction, rule: fraction === undefined ? undefined : capacity?.rule }
 }
 
+/** Whether the records an opened load's start pressure reads are on their way: the asked ones, the firearm library and, without a known barrel, the cartridge record, whose class picks the barrel the rule assumes. */
+function startRecordsPending(a: {
+  asked: Asked
+  firearmPending: boolean
+  barrelKnown: boolean
+  cartridge: string | undefined
+  /** The cartridge ids of the record read and of a failed read. */
+  read: (string | undefined)[]
+}) {
+  if (a.firearmPending || Object.values(a.asked).some((r) => r && !r.failed)) return true
+  return a.cartridge !== undefined && !a.barrelKnown && !a.read.includes(a.cartridge)
+}
+
+/** What an opened load's start pressure does once its records are in: whether it follows the current default, and the value it moved from, if any. A load without one follows already and moved from the value of the rule before. */
+export function openedStartMove(a: {
+  opened: { held: boolean; marked: boolean | undefined }
+  si: number | undefined
+  current: number
+  barrel: number | undefined
+  barrelDefault: Suggestion | undefined
+  construction: Parameters<typeof startPressureDefault>[0]['construction']
+  settings: number
+  fittedPowder: boolean
+  /** The powder record gives its own start pressure. */
+  recordStart: boolean
+}): { follow: boolean; was: number | undefined } {
+  const { opened, si, current, barrel } = a
+  const stays = { follow: false, was: undefined }
+  // a powder with its own start pressure ran at it under either rule
+  if (a.recordStart) return stays
+  if (!opened.held) {
+    const former = formerStartPressure({
+      barrel,
+      barrelAssumed: barrel === a.barrelDefault?.si && a.barrelDefault?.assumed === true,
+      construction: a.construction,
+      current: a.settings,
+      fittedPowder: a.fittedPowder,
+    })
+    return { follow: false, was: former === current ? undefined : former }
+  }
+  if (si === undefined) return stays
+  const earlier = earlierStartPressure({
+    barrel,
+    construction: a.construction,
+    current: a.settings,
+    fittedPowder: a.fittedPowder,
+  })
+  if (!(opened.marked ?? keptStartPressure(si, current, earlier) === 'earlier')) return stays
+  return {
+    follow: true,
+    was: keptStartPressure(si, current, undefined) === 'current' ? undefined : si,
+  }
+}
+
+/** The line that says an opened load's start pressure moved, while the run holds the value it moved to: a start pressure typed since makes it stale. */
+function movedLine(moved: { say: LinguiSay; si: number } | undefined, ran: number | undefined) {
+  if (!moved) return
+  return ran === undefined || keptStartPressure(ran, moved.si, undefined) ? moved.say : undefined
+}
+
 /** `base` with the start pressure default: the barrel of the preview's field (typed, seated or not), else the start's own, and the bullet's construction; a barrel that still follows an assumed default counts as assumed. */
 function withStartPressure(
   base: Suggestions,
@@ -1067,25 +1128,25 @@ function withStartPressure(
     barrel: number | undefined
     construction: Parameters<typeof startPressureDefault>[0]['construction']
     current: number
-    fittedPowder: boolean
     system: UnitSystem
     t: Translator['t']
   },
 ): Suggestions {
-  const { barrel, construction, current, fittedPowder, system, t } = a
+  const { barrel, construction, current, system, t } = a
   const show = {
     text: (si: number) => formatQuantity('pressure', system, si),
     unit: system.pressure.symbol,
   }
   const used = barrel ?? base.barrelLength?.si
+  const followsDefault = used === base.barrelLength?.si
   return {
     ...base,
     startPressure: startPressureDefault({
       barrel: used,
-      barrelAssumed: used === base.barrelLength?.si && base.barrelLength?.assumed === true,
+      barrelAssumed: followsDefault && base.barrelLength?.assumed === true,
+      rifleClassBarrel: followsDefault && base.barrelLength?.rifleClass === true,
       construction,
       current,
-      fittedPowder,
       show,
       t,
     }),
@@ -1786,7 +1847,9 @@ export function useWorkbenchState() {
   /** An opened load's gun weight comes from its firearm, which is not read yet. */
   const gunPending = useRef(false)
   /** An opened load's start pressure, while its records arrive; `marked`: the load saved it as a default, `undefined` for a load saved before the mark. */
-  const openedStart = useRef<{ marked: boolean | undefined }>(undefined)
+  const openedStart = useRef<{ held: boolean; marked: boolean | undefined }>(undefined)
+  /** The line that says an opened load's start pressure moved; the first run's status keeps it. */
+  const startMoved = useRef<{ say: LinguiSay; si: number }>(undefined)
   /** Counts the opened loads: the same firearm chosen again is no change of `firearm`. */
   const [opens, setOpens] = useState(0)
   const powderTab = usePowderTab()
@@ -2323,6 +2386,7 @@ export function useWorkbenchState() {
 
   function reset() {
     setCustomName(undefined)
+    startMoved.current = undefined
     powderTab.open(undefined)
     setAsked({})
     setDropped([])
@@ -2983,7 +3047,9 @@ export function useWorkbenchState() {
     showChart(undefined)
     setOutcome(ok)
     setBaseline((b) => b ?? ok)
-    setStatus({ prefix: (t) => t('Simulation done. ') })
+    const say = movedLine(startMoved.current, a.run.fields.startPressure?.si)
+    startMoved.current = undefined
+    setStatus({ prefix: (t, i18n) => (say ? `${say(t, i18n)} ` : '') + t('Simulation done. ') })
     // the sampled band of the step shown first follows the result: it takes up to its time budget
     const bandController = new AbortController()
     bandRequest.current = bandController
@@ -3476,9 +3542,10 @@ export function useWorkbenchState() {
   function openLoad(d: Load) {
     reset()
     const { query, typed, fromDefault, sessions } = fromLoad(d)
-    openedStart.current = typed.has('startPressure')
-      ? { marked: fromDefault?.has('startPressure') }
-      : undefined
+    openedStart.current = {
+      held: typed.has('startPressure'),
+      marked: fromDefault?.has('startPressure'),
+    }
     setOpenedUnmarked(typed.has('startPressure') && fromDefault === undefined)
     const cartridgeId = catalogueIdIn(d.cartridge)
     if (cartridgeId) query.set('cartridge', cartridgeId)
@@ -3644,21 +3711,15 @@ export function useWorkbenchState() {
     },
     t,
   )
-  const startInputs = {
+  const suggestions = withStartPressure(baseSuggestions, {
     barrel: seated.barrelField,
     construction: bulletRecord?.construction,
     current: defaults.startPressure,
     system,
     t,
-  }
-  const suggestions = withStartPressure(baseSuggestions, {
-    ...startInputs,
-    // a powder design was typed, not fitted: it takes the rule by construction
-    fittedPowder: fittedAtDefaultStart(powder),
   })
-  // a compared powder record without a start pressure of its own runs at the default of its fit
-  const fittedStart = withStartPressure(baseSuggestions, { ...startInputs, fittedPowder: true })
-    .startPressure?.si
+  // a compared powder record without a start pressure of its own runs at the load's default
+  const fittedStart = suggestions.startPressure?.si
   // the references the load keeps
   const firearmRef = userRefOf(firearm)
   const { cartridgeRef, bulletRef, powderRef } = savedRefsOf(asked, {
@@ -3921,36 +3982,45 @@ export function useWorkbenchState() {
       })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- on a change of a default or of what follows
   }, [suggestionKey, followed, seatedVolume])
-  // once the opened load's records have arrived, a start pressure it saved as a default, or one equal to the default of the earlier rule (saved before the mark), follows the current rule
+  // once the opened load's records (and without a known barrel its cartridge record) have arrived, a start pressure it saved as a default, or one equal to the default of the earlier rule (saved before the mark), follows the current rule; one it did not save says what it moved from
   useEffect(() => {
     const opened = openedStart.current
-    if (!opened || Object.values(asked).some((a) => a && !a.failed)) return
-    if (firearm !== undefined && !firearmsRead) return
+    if (!opened) return
+    const pending = startRecordsPending({
+      asked,
+      firearmPending: firearm !== undefined && !firearmsRead,
+      barrelKnown: seated.barrelTyped || baseSuggestions.barrelLength?.fromFirearm === true,
+      cartridge: cartridge?.id,
+      read: [groove?.id, grooveFailed],
+    })
+    if (pending) return
     openedStart.current = undefined
-    const si = fields.startPressure?.si
     const current = suggestions.startPressure
-    if (si === undefined || !current || typed.has('startPressure')) return
-    if (origin?.startPressure !== undefined) return
-    const earlier = earlierStartPressure({
+    if (!current || typed.has('startPressure')) return
+    const move = openedStartMove({
+      opened,
+      si: fields.startPressure?.si,
+      current: current.si,
       barrel: seated.barrelField ?? baseSuggestions.barrelLength?.si,
+      barrelDefault: baseSuggestions.barrelLength,
       construction: bulletRecord?.construction,
-      current: defaults.startPressure,
+      settings: defaults.startPressure,
       fittedPowder: fittedAtDefaultStart(powder),
+      recordStart: origin?.startPressure !== undefined,
     })
-    if (!(opened.marked ?? keptStartPressure(si, current.si, earlier) === 'earlier')) return
-    setFollowed((s) => followingStart(s, true))
-    if (keptStartPressure(si, current.si, undefined) === 'current') return
-    const was = withUnit('pressure', system, si)
+    if (move.follow) setFollowed((s) => followingStart(s, true))
+    if (move.was === undefined) return
+    const was = withUnit('pressure', system, move.was)
     const now = withUnit('pressure', system, current.si)
-    setStatus({
-      say: (t) =>
-        t(
-          'The start pressure {was} was the default of an earlier rule: it now follows the current one, {now}.',
-          { was, now },
-        ),
-    })
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records and the firearm library have arrived
-  }, [asked, firearm, firearmsRead, opens])
+    const say: LinguiSay = (t) =>
+      t(
+        'The start pressure {was} was the default of an earlier rule: it now follows the current one, {now}.',
+        { was, now },
+      )
+    startMoved.current = { say, si: current.si }
+    setStatus({ say })
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records, the firearm library and the cartridge record have arrived
+  }, [asked, firearm, firearmsRead, opens, groove, grooveFailed])
   const [dragModel] = useDragModel()
   const bc = bcOf(bulletNow, dragModel)
   // the defaults line reads this render's values, as a run pressed now would

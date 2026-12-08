@@ -16,43 +16,38 @@ const constructionName = {
   monolithic: msg('monolithic'),
 }
 
-/** By bullet construction and barrel class (under 300 mm or not) with a 95 % interval; a fitted powder without its own start pressure ran at the rifle assumption, so a rifle barrel keeps it (`apps/docs/docs/models/interior-m3.md`, "Shot start"). A construction the record does not state counts as monolithic, and an assumed or missing barrel takes the higher of the handgun and rifle value: both err towards a higher pressure. */
+/** By bullet construction and barrel class (under 300 mm or not) with a 95 % interval (`apps/docs/docs/models/interior-m3.md`, "Shot start"). A construction the record does not state counts as jacketed, assumed; monolithic needs the record's structure. A known barrel picks the class by its length, the rifle class's own assumed barrel the rifle class; a Settings barrel (one length for every cartridge) or none takes the higher of the handgun and rifle value. */
 export function startPressureDefault(a: {
   barrel: number | undefined
   /** The barrel length is an assumption (the class's or the one of Settings), not the firearm's or typed for this load. */
   barrelAssumed?: boolean | undefined
+  /** The assumed barrel is the rifle class's own, of a rifle cartridge. */
+  rifleClassBarrel?: boolean | undefined
   construction: StructureFields | undefined
   /** The start pressure default of Settings, SI. */
   current: number
-  /** The powder's model has no start pressure of its own: it was fitted at `defaultStartPressure` of each load's barrel. */
-  fittedPowder?: boolean | undefined
   show: { text: (si: number) => string; unit: string }
   t: Translator['t']
 }): Suggestion {
   const { current, show, t } = a
-  const cited = citedDefaults.startPressure
-  if (current !== cited.si) return { si: current, source: t('your default from Settings') }
+  const cited = citedDefaults.startPressure.si
+  if (current !== cited) return { si: current, source: t('your default from Settings') }
   const stated = structureOf(a.construction?.structure)?.construction
-  const construction = stated ?? 'monolithic'
+  const construction = stated ?? 'jacketed'
   const handgunRule = defaultStartPressure(barrelLengthByClass.pistol, construction)
   const rifleRule = defaultStartPressure(barrelLengthByClass.rifle, construction)
-  const rifleValue = a.fittedPowder ? current : rifleRule.value
   const barrel = !a.barrelAssumed && a.barrel !== undefined && a.barrel > 0 ? a.barrel : undefined
+  const eitherBarrel = barrel === undefined && !(a.barrelAssumed && a.rifleClassBarrel)
   const handgun =
-    barrel === undefined ? handgunRule.value >= rifleValue : barrel < handgunBarrelLengthLimit
+    barrel === undefined
+      ? eitherBarrel && handgunRule.value >= rifleRule.value
+      : barrel < handgunBarrelLengthLimit
+  const rule = handgun ? handgunRule : rifleRule
   const chosen = ((): Suggestion => {
-    if (!handgun && a.fittedPowder)
-      return {
-        si: current,
-        source: t('the start pressure the powder record was fitted at, barrel 300 mm or longer'),
-      }
-    const rule = handgun ? handgunRule : rifleRule
-    if (!rule.interval) return { si: rule.value, source: t(cited.source) }
+    if (!rule.interval) return { si: rule.value, source: t(citedDefaults.startPressure.source) }
     const name = t(constructionName[construction])
     const fill = {
-      construction: stated
-        ? name
-        : t('{name} (assumed: not known, the highest start pressure)', { name }),
+      construction: stated ? name : t('{name} assumed', { name }),
       low: show.text(rule.interval[0]),
       high: show.text(rule.interval[1]),
       unit: show.unit,
@@ -62,16 +57,23 @@ export function startPressureDefault(a: {
       approximate: true,
       source: handgun
         ? t(
-            'handgun load tables, bullet construction {construction}, barrel under 300 mm; approximate, 95 % interval {low} to {high} {unit}',
+            '{construction}, handgun barrel: handgun load tables, barrel under 300 mm; approximate, 95 % interval {low} to {high} {unit}',
             fill,
           )
         : t(
-            'rifle load tables, bullet construction {construction}, barrel 300 mm or longer; approximate, 95 % interval {low} to {high} {unit}',
+            '{construction}, rifle barrel: rifle load tables, barrel 300 mm or longer; approximate, 95 % interval {low} to {high} {unit}',
             fill,
           ),
     }
   })()
   if (barrel !== undefined) return chosen
+  if (!eitherBarrel)
+    return {
+      ...chosen,
+      source: t('{source}; barrel length assumed: the rifle barrel of a rifle cartridge', {
+        source: chosen.source,
+      }),
+    }
   return {
     ...chosen,
     source: t(
@@ -79,6 +81,26 @@ export function startPressureDefault(a: {
       { source: chosen.source },
     ),
   }
+}
+
+/** The start pressure of the rule before this one, which a load saved without a value ran at: an unknown construction counted as monolithic, a powder fitted without a start pressure of its own kept 30 MPa in a rifle barrel, and an assumed or missing barrel took the higher of handgun and rifle. */
+export function formerStartPressure(a: {
+  barrel: number | undefined
+  barrelAssumed: boolean
+  construction: StructureFields | undefined
+  current: number
+  fittedPowder: boolean
+}): number {
+  const { current } = a
+  if (current !== citedDefaults.startPressure.si) return current
+  const construction = structureOf(a.construction?.structure)?.construction ?? 'monolithic'
+  const handgun = defaultStartPressure(barrelLengthByClass.pistol, construction).value
+  const rifle = a.fittedPowder
+    ? current
+    : defaultStartPressure(barrelLengthByClass.rifle, construction).value
+  const barrel = !a.barrelAssumed && a.barrel !== undefined && a.barrel > 0 ? a.barrel : undefined
+  if (barrel === undefined) return Math.max(handgun, rifle)
+  return barrel < handgunBarrelLengthLimit ? handgun : rifle
 }
 
 /** The by-construction default of the rule before an unknown construction or an assumed barrel erred high, which a load saved then holds as a value; undefined where that rule gave no by-construction value (a saved load left the others out). */

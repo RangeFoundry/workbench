@@ -173,9 +173,9 @@ test('a load of records keeps the charge, the travel and the start pressure of a
   await (await barButton(page, 'Save')).click()
   await expect.poll(async () => (await storedLoads(page)).length).toBe(1)
   const { name, data } = defined((await storedLoads(page))[0])
-  // without a firearm the barrel is assumed: the handgun jacketed 30.8 MPa over the 30 MPa of the powder's fit, saved as a value marked as a default
+  // without a firearm a rifle cartridge assumes a rifle barrel: jacketed 29.2 MPa, saved as a value marked as a default
   expect(data.analysis).toEqual({
-    overrides: { travel: 533.4, startPressure: 308 },
+    overrides: { travel: 533.4, startPressure: 292 },
     fromDefault: ['startPressure'],
   })
   expect(data.charge).toEqual({ value: 2.4 })

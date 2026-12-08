@@ -31,14 +31,14 @@ async function startPressure(page: Page) {
   return loadForm(page).getByRole('textbox', { name: /^Start pressure/ })
 }
 
-test('a bullet without a construction at the assumed rifle barrel takes the handgun monolithic start pressure', async ({
+test('a bullet without a construction in a rifle cartridge at its assumed barrel takes the jacketed rifle start pressure', async ({
   page,
 }) => {
   const served = await withoutConstruction(page)
   const field = await startPressure(page)
   expect(served()).toBe(true)
-  // 50 MPa: the higher of handgun monolithic (50 MPa) and the fit of the powder (30 MPa)
-  await expect(field).toHaveValue('500')
+  // 29.2 MPa: jacketed assumed, the rifle barrel of a rifle cartridge
+  await expect(field).toHaveValue('292')
   await expect(field).not.toHaveAccessibleDescription('')
 })
 
@@ -51,21 +51,16 @@ test('a barrel length of Settings counts as assumed: it holds one length for eve
   const served = await withoutConstruction(page)
   const field = await startPressure(page)
   expect(served()).toBe(true)
-  await expect(field).toHaveValue('500')
+  // 30.8 MPa: the higher of handgun jacketed (30.8 MPa) and rifle jacketed (29.2 MPa)
+  await expect(field).toHaveValue('308')
 })
 
-/** The fixture rifle with a barrel under 300 mm: the start pressure takes the handgun class. */
-const shortRifle = { ...fixtureRifle, data: { ...fixtureRifle.data, barrelLength: { value: 250 } } }
-
-/** Opens the fixture load in the short rifle with a bullet record without a construction and `analysis`, once the bullet is seated. */
+/** Opens the fixture load in the fixture rifle (609.6 mm) with a bullet record without a construction and `analysis`, once the bullet is seated. */
 async function openSaved(page: Page, analysis: object) {
   const served = await withoutConstruction(page)
-  const saved = {
-    ...fixtureLoad,
-    data: { ...fixtureLoad.data, firearm: `user:${shortRifle.id}`, analysis },
-  }
+  const saved = { ...fixtureLoad, data: { ...fixtureLoad.data, analysis } }
   await gotoHydrated(page, '/workbench')
-  await putRecords(page, [shortRifle, saved])
+  await putRecords(page, [fixtureRifle, saved])
   await page.reload()
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
   await chooseSavedLoad(page)
@@ -75,29 +70,42 @@ async function openSaved(page: Page, analysis: object) {
   await openMore(page, 'powder')
 }
 
-test('a load saved before the current rule with its default start pressure opens at the current default', async ({
+const field = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Start pressure/ })
+
+test('a load saved with the default start pressure of an earlier rule opens at the current default and says so', async ({
   page,
 }) => {
-  // saved before the current rule: 308 bar, the handgun jacketed value a bullet without a construction took then
-  await openSaved(page, { overrides: { startPressure: 308 } })
-  // 50 MPa: barrel under 300 mm, a construction not known counts as monolithic
-  await expect(loadForm(page).getByRole('textbox', { name: /^Start pressure/ })).toHaveValue('500')
-  await expect(page.getByRole('status').filter({ hasText: /308\s*bar.+500\s*bar/ })).toBeVisible()
-  await page.getByRole('button', { name: 'Run simulation' }).click()
+  await openSaved(page, { overrides: { startPressure: 500 }, fromDefault: ['startPressure'] })
+  await expect(field(page)).toHaveValue('292')
+  // the run on opening keeps the line in its own status
+  await expect(
+    page.getByRole('status').filter({ hasText: /500\s*bar.+292\s*bar.+Simulation done/ }),
+  ).toBeVisible()
   await expect(
     loadForm(page).locator('input[data-field="startPressure"][data-defaulted]'),
   ).toHaveCount(1, {
     timeout: 15_000,
   })
+  // another value offers the way back to the default
+  await field(page).fill('400')
+  await expect(field(page)).toHaveValue('400')
+  await expect(loadForm(page).getByRole('button', { name: /^Reset start pressure/i })).toBeVisible()
 })
 
-test('a start pressure typed at the earlier default and saved with the mark list stays as typed', async ({
+test('a load saved without a start pressure, run at the fit of its powder in a rifle barrel, says it moved', async ({
   page,
 }) => {
-  // saved since the mark: the empty list says the 308 bar was typed
-  await openSaved(page, { overrides: { startPressure: 308 }, fromDefault: [] })
+  // a catalogue powder in a known rifle barrel kept the 30 MPa of its fit, which a load does not save
+  await openSaved(page, {})
+  await expect(field(page)).toHaveValue('292')
+  await expect(page.getByRole('status').filter({ hasText: /300\s*bar.+292\s*bar/ })).toBeVisible()
+})
+
+test('a start pressure typed and saved with the mark list stays as typed', async ({ page }) => {
+  // the empty list says the 500 bar was typed
+  await openSaved(page, { overrides: { startPressure: 500 }, fromDefault: [] })
   // the run needs the records the derivation waits for
   await runLine(page)
-  await expect(loadForm(page).getByRole('textbox', { name: /^Start pressure/ })).toHaveValue('308')
-  await expect(page.getByRole('status').filter({ hasText: /308\s*bar.+500\s*bar/ })).toHaveCount(0)
+  await expect(field(page)).toHaveValue('500')
+  await expect(page.getByRole('status').filter({ hasText: /500\s*bar.+292\s*bar/ })).toHaveCount(0)
 })
