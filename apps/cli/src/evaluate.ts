@@ -71,11 +71,15 @@ export const constructionOf = (bullet: Bullet | undefined) => {
   return bulletListFields(bullet).construction ?? 'unspecified'
 }
 
-/** The construction a row is grouped by: of a stand-in bullet (`bulletMass` set) the one its printed text names, else that of the bullet record ({@link constructionOf}). */
-function rowConstruction(row: Row, records: Records) {
+/** The structure the printed text of a stand-in bullet (`bulletMass` set) names. */
+function printedStructure(row: Row) {
   const printed = row.bulletMass === undefined ? undefined : row.printedBullet
-  const named = printed === undefined ? undefined : printedConstruction(printed)
-  return named ?? constructionOf(records.bullets.get(row.bullet))
+  return printed === undefined ? undefined : printedConstruction(printed)
+}
+
+/** The construction a row is grouped by: of a stand-in bullet the one its printed text names ({@link printedStructure}), else that of the bullet record ({@link constructionOf}). */
+function rowConstruction(row: Row, records: Records) {
+  return printedStructure(row) ?? constructionOf(records.bullets.get(row.bullet))
 }
 
 /** What `seat` needs of a row besides the water density, or why it is not known. */
@@ -142,13 +146,19 @@ export function loadOf(row: Row, records: Records): InteriorLoad | Reason {
   const { cartridge, bullet, powder } = found
   const geometry = seated(row, cartridge, bullet, records)
   if (typeof geometry === 'string') return geometry
+  const printed = printedStructure(row)
   try {
     return recordLoad({
       cartridge,
       powder,
-      bullet: { mass: toSi('mass', bullet.mass.value), lengthMm: bullet.length?.value },
+      bullet: {
+        mass: toSi('mass', bullet.mass.value),
+        lengthMm: bullet.length?.value,
+        construction: printed ? { structure: printed } : bullet.construction,
+      },
       charge: toSi('mass', row.charge),
       ...geometry,
+      ...(row.barrel !== undefined && { barrel: toSi('length', row.barrel) }),
       ...(row.temperature !== undefined && { temperature: toSi('temperature', row.temperature) }),
     })
   } catch (error) {

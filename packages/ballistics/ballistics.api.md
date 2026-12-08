@@ -1252,7 +1252,7 @@ export interface PowderInteriorRecord {
 }
 
 // @public
-export function powderModelValues(p: PowderInteriorRecord): Record<string, number> | undefined;
+export function powderModelValues(p: PowderInteriorRecord, barrel?: number, bullet?: StructureFields): Record<string, number> | undefined;
 
 // @public
 export type PowderParameter = 'burnRate' | 'startPressure' | 'volumeFactor' | 'energy' | 'temperatureFactor';
@@ -1559,10 +1559,12 @@ export function recordResistance(p: {
 
 // @public
 export interface RecordRun {
+    barrel?: number | undefined;
     // (undocumented)
     bullet: {
         mass: number;
         lengthMm?: number | undefined;
+        construction?: StructureFields | undefined;
     };
     cartridge: CartridgeSpecs;
     charge: number;

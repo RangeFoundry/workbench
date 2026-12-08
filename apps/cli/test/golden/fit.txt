@@ -6,7 +6,7 @@ exit 0
   "format": "rangefoundry-cli-fit",
   "command": "fit",
   "inputs": {
-    "rows": "c9b90a69c53c45c28a600459d85059bd547d85cafdf17bf0136caffb3a6c108b",
+    "rows": "19235896f2108afc8ee9a2e1a39ec10af2734584eb29cf61c066613183c98995",
     "records": "122cf9832556f988f222502b25f23ac9cdccbae2eff977f27689104ffb62f70a"
   },
   "model": "m3",
@@ -17,13 +17,13 @@ exit 0
   "powders": {
     "fixture-powder-fp40": {
       "vivacity": {
-        "value": 0.6033064749413409,
-        "standardUncertainty": 0.0148016482194092
+        "value": 0.603349552936478,
+        "standardUncertainty": 0.01473192018158888
       },
-      "factor": 0.9857948936950015,
+      "factor": 0.9858652825759444,
       "rows": 3,
       "cartridges": 1,
-      "chiSquarePerDegree": 0.002801989819676655,
+      "chiSquarePerDegree": 0.002812116999537647,
       "iterations": 4
     }
   },

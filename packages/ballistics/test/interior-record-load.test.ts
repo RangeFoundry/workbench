@@ -141,3 +141,26 @@ describe('recordLoad bore area, sensitivity and refusals', () => {
     )
   })
 })
+
+describe('recordLoad start pressure', () => {
+  const nineMm: RecordRun = {
+    cartridge: {
+      values: [
+        { side: 'cartridge', symbol: 'G1', value: 9.03 },
+        { side: 'chamber', symbol: 'F', value: 8.82 },
+        { side: 'chamber', symbol: 'Z', value: 9.02 },
+        { side: 'chamber', symbol: 'u', value: 250 },
+      ],
+    },
+    powder,
+    bullet: { mass: 0.00745, lengthMm: 15.5, construction: { structure: 'monolithic' } },
+    charge: 0.00032,
+    volume: 0.45e-6,
+    travel: 0.09,
+    barrel: 0.102,
+  }
+
+  it('takes the handgun value of a monolithic bullet for a 9 mm load', () => {
+    expect(recordLoad(nineMm).startPressure).toBe(50e6)
+  })
+})

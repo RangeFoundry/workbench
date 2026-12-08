@@ -1,5 +1,5 @@
 import type { Complete } from '../key-list.ts'
-import { defaultStartPressure, handgunBarrelLengthLimit } from './start-pressure.ts'
+import { type StructureFields, startPressureOf } from './start-pressure.ts'
 
 /** A field key of the `values` of `interiorLoad`. */
 export type InteriorValueKey =
@@ -135,8 +135,12 @@ export interface PowderInteriorRecord {
     | undefined
 }
 
-/** SI, by field key; undefined for a record without them; a record without a start pressure gets the fit's rule for barrels from 300 mm. */
-export function powderModelValues(p: PowderInteriorRecord): Record<string, number> | undefined {
+/** SI, by field key; undefined for a record without them; a record without a start pressure gets `startPressureOf` the barrel length (m) and the bullet's construction. */
+export function powderModelValues(
+  p: PowderInteriorRecord,
+  barrel?: number,
+  bullet?: StructureFields,
+): Record<string, number> | undefined {
   const i = p.interior
   if (!i) return undefined
   return {
@@ -150,7 +154,7 @@ export function powderModelValues(p: PowderInteriorRecord): Record<string, numbe
     ignitionPressure: i.ignitionPressure.value * 1e5,
     startPressure: i.startPressure
       ? i.startPressure.value * 1e5
-      : defaultStartPressure(handgunBarrelLengthLimit).value,
+      : startPressureOf(barrel, bullet).value,
     formA: i.burnForm.a.value,
     formM: i.burnForm.m,
     formQ: i.burnForm.q,
