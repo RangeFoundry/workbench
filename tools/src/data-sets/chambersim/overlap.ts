@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { checkedAgainstBullet } from '@rangefoundry/schema'
+import { checkedAgainstBullet, shotgunOnly } from '@rangefoundry/schema'
 import { z } from 'zod'
 import { recordsDir } from '../../catalog/catalog-records.ts'
 import { grain } from './convert.ts'
@@ -29,6 +29,7 @@ const powder = z.looseObject({
   id: z.string(),
   manufacturer: z.string(),
   name: z.string(),
+  scope: z.array(z.string()).optional(),
   bulkDensity: measure,
   note: z.string().optional(),
   interior: z
@@ -49,24 +50,32 @@ type Powder = z.infer<typeof powder>
 const readFolder = <T>(dir: string, schema: z.ZodType<T>) =>
   readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
+    .toSorted()
     .map((f) => schema.parse(JSON.parse(readFileSync(join(dir, f), 'utf8'))))
 
 /** Lowercase letters and digits of `text`, the form two names are compared in. */
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '')
 
-/** Whether the source bullet `s` names the catalog bullet `c`: one maker, and the catalog's product number as whole words of the source name, else the same name. */
+/** The lowercase words of letters and digits of `text`, each between spaces, so that a whole-word search is a substring search. */
+const words = (text: string) =>
+  ` ${text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .join(' ')} `
+
+/** Whether the source bullet `s` names the catalog bullet `c`: one maker, and the catalog's product number as whole words of the source name or the same name. */
 const sameBullet = (s: Bullet, c: Bullet) =>
   s.manufacturer === c.manufacturer &&
-  ((c.productNumber !== undefined &&
-    ` ${s.name.toLowerCase()} `.includes(` ${c.productNumber.toLowerCase()} `)) ||
+  ((!!c.productNumber && words(s.name).includes(words(c.productNumber))) ||
     plain(s.name) === plain(c.name))
 
 /** Whether the source bullet `s` names the catalog bullet `c` with one letter B, C or T after the product number, the suffixes of other box sizes. */
 const suffixedBullet = (s: Bullet, c: Bullet) =>
   s.manufacturer === c.manufacturer &&
-  c.productNumber !== undefined &&
+  !!c.productNumber &&
   ['b', 'c', 't'].some((x) =>
-    ` ${s.name.toLowerCase()} `.includes(` ${c.productNumber?.toLowerCase()}${x} `),
+    words(s.name).includes(`${words(c.productNumber ?? '').trimEnd()}${x} `),
   )
 
 /** Whether the source powder `s` names the catalog powder `c`: one maker, and the same name with the source's lot left out. */
@@ -98,8 +107,11 @@ type Field<T> = {
 const computedFields = (b: Bullet) =>
   b.provenance.sources.filter((s) => s.kind === 'computed').flatMap((s) => s.fields ?? [])
 
-const bc = (model: string) => (b: Bullet) =>
-  b.ballisticCoefficients?.find((c) => c.dragModel === model)?.value
+/** The record's coefficient of `model`, none when it has several by velocity band. */
+const bc = (model: string) => (b: Bullet) => {
+  const found = b.ballisticCoefficients?.filter((c) => c.dragModel === model) ?? []
+  return found.length === 1 ? found[0]?.value : undefined
+}
 
 const bulletFields: Field<Bullet>[] = [
   {
@@ -112,7 +124,7 @@ const bulletFields: Field<Bullet>[] = [
   {
     name: 'mass',
     unit: 'g',
-    tolerance: 0.1 * grain,
+    tolerance: 0.5 * grain,
     value: (b) => b.mass?.value,
     estimated: () => false,
   },
@@ -136,7 +148,9 @@ const bulletFields: Field<Bullet>[] = [
 
 /** The source's list of the values it chose, not took from a publication, `''` without one. */
 const chosen = (p: Powder) =>
-  /Not published and therefore only typical or chosen values: ([^.]*)/.exec(p.note ?? '')?.[1] ?? ''
+  /Not published and therefore only typical (?:or chosen )?values: ([^.]*)/.exec(
+    p.note ?? '',
+  )?.[1] ?? ''
 
 const powderFields: Field<Powder>[] = [
   {
@@ -149,16 +163,16 @@ const powderFields: Field<Powder>[] = [
   {
     name: 'solid density',
     unit: 'g/cm³',
-    tolerance: 0.02,
+    tolerance: 0.01,
     value: (p) => p.interior?.density?.value ?? p.sourceModel?.density?.value,
-    estimated: (p) => /\bpc\b/.test(chosen(p)),
+    estimated: (p) => /\bpc\b|material (?:and bulk )?density/.test(chosen(p)),
   },
   {
     name: 'bulk density',
     unit: 'g/cm³',
-    tolerance: 0.02,
+    tolerance: 0.01,
     value: (p) => p.bulkDensity?.value ?? p.sourceModel?.bulkDensity?.value,
-    estimated: (p) => /\bpcd\b/.test(chosen(p)) && p.bulkDensity === undefined,
+    estimated: (p) => /\bpcd\b|bulk density/.test(chosen(p)) && p.bulkDensity === undefined,
   },
 ]
 
@@ -227,12 +241,22 @@ function overlap() {
   const setPowders = readFolder(join(setDir, 'powders'), powder)
   const bullets = pair(setBullets, catalogBullets, sameBullet)
   const unmatched = setBullets.filter((s) => !bullets.pairs.some(([m]) => m === s))
-  const suffixed = pair(unmatched, catalogBullets, suffixedBullet).pairs
+  const { pairs: suffixed, ambiguous: suffixedAmbiguous } = pair(
+    unmatched,
+    catalogBullets,
+    suffixedBullet,
+  )
   const powders = pair(setPowders, catalogPowders, samePowder)
   const makers = new Set(catalogBullets.map((b) => b.manufacturer))
   const sharedMakers = setBullets.filter((b) => makers.has(b.manufacturer))
+  const loads = (list: Powder[]) =>
+    list.reduce(
+      (n, p) => n + Number(/fitted to ([\d,]+) /.exec(p.note ?? '')?.[1]?.replace(/,/g, '') ?? 0),
+      0,
+    )
+  const shotshell = setPowders.filter(shotgunOnly)
   const fitted = powders.pairs.flatMap(([s, c]): [number, number][] =>
-    s.sourceModel && c.interior?.vivacity
+    s.sourceModel && c.interior?.vivacity && !shotgunOnly(s)
       ? [[s.sourceModel.burnRate, c.interior.vivacity.value]]
       : [],
   )
@@ -246,15 +270,17 @@ function overlap() {
       const matched = bullets.pairs.filter(([s]) => s.manufacturer === m).map(([s]) => s)
       return `  ${m}: ${count(setBullets)} in the set, ${count(catalogBullets)} in the catalog, ${matched.length} matched`
     }),
-    `bullets matched only with a B, C or T after the product number: ${suffixed.length} set records to ${distinct(suffixed)} catalog records, ${suffixed.filter(([, c]) => bullets.pairs.some(([, m]) => m === c)).length} of those also matched exactly`,
+    `bullets matched only with a B, C or T after the product number: ${suffixed.length} set records to ${distinct(suffixed)} catalog records, ${suffixed.filter(([, c]) => bullets.pairs.some(([, m]) => m === c)).length} of those set records to a catalog record also matched exactly; ${suffixedAmbiguous.length} ambiguous`,
+    ...suffixedAmbiguous.map((a) => `  ambiguous ${a}`),
     `bullets checked against a real bullet among the matches: ${bullets.pairs.filter(([s]) => s.provenance.sources.some((x) => x.note === checkedAgainstBullet)).length}`,
     ...compare(bullets.pairs, bulletFields),
     `powders: ${setPowders.length} in the set, ${catalogPowders.length} in the catalog`,
+    `powders whose note names the published loads of their fit: ${setPowders.filter((p) => /fitted to [\d,]+ /.test(p.note ?? '')).length}; ${loads(setPowders)} loads in all, ${loads(shotshell)} of them shotgun loads of ${shotshell.length} shotshell powders`,
     `powders matched: ${powders.pairs.length} set records to ${distinct(powders.pairs)} catalog records; ${powders.ambiguous.length} ambiguous`,
     ...powders.ambiguous.map((a) => `  ambiguous ${a}`),
     `powders with a published bulk density in the set among the matches: ${powders.pairs.filter(([s]) => s.bulkDensity).length}`,
     ...compare(powders.pairs, powderFields),
-    `burn rate: Spearman rank correlation of the set's Ba and the catalog's fitted vivacity over ${fitted.length} matches: ${rankCorrelation(fitted).toFixed(3)}`,
+    `burn rate: Spearman rank correlation of the set's Ba and the catalog's fitted vivacity over ${fitted.length} matches, shotshell lots left out: ${rankCorrelation(fitted).toFixed(3)}`,
   ].join('\n')
 }
 
