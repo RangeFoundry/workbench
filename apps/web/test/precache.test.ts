@@ -156,15 +156,26 @@ it('keeps the newest entries of a runtime cache up to its limit', async () => {
 
 const scope = 'https://rangefoundry.github.io/workbench/'
 
-/** The worker of `buildWorker`, run at the Pages scope: its activate and fetch listeners, the precache it opens and the caches it deletes. */
-async function runWorker() {
+const earlierCaches = [
+  'rangefoundry-workbench-precache-v1-https://rangefoundry.github.io/workbench/',
+  'rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/',
+  'rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/next/',
+]
+
+/** The worker of `buildWorker`, run at the Pages scope over the caches `names`: its install, activate and fetch listeners, the precache it opens, the caches it deletes and whether it skips waiting. */
+async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
   const dir = mkdtempSync(path.join(tmpdir(), 'sw-'))
   dirs.push(dir)
   await buildWorker(dir)
   const source = readFileSync(path.join(dir, 'sw.js'), 'utf8')
-  const listeners: Record<string, ((event: unknown) => void)[]> = { activate: [], fetch: [] }
+  const listeners: Record<string, ((event: unknown) => void)[]> = {
+    install: [],
+    activate: [],
+    fetch: [],
+  }
   const opened: string[] = []
   const deleted: string[] = []
+  const skipped: boolean[] = []
   const cache = {
     keys: async () => [],
     delete: async () => true,
@@ -175,12 +186,7 @@ async function runWorker() {
       opened.push(name)
       return cache
     },
-    keys: async () => [
-      'rangefoundry-workbench-precache-v1-https://rangefoundry.github.io/workbench/',
-      'rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/',
-      'rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/next/',
-      'rangefoundry-shell-abc',
-    ],
+    keys: async () => names,
     delete: async (name: string) => {
       deleted.push(name)
       return true
@@ -191,6 +197,9 @@ async function runWorker() {
     caches,
     registration,
     location: new URL(`${scope}sw.js`),
+    skipWaiting: async () => {
+      skipped.push(true)
+    },
     addEventListener: (type: string, listener: (event: unknown) => void) => {
       listeners[type]?.push(listener)
     },
@@ -200,7 +209,7 @@ async function runWorker() {
     ],
   }
   runInNewContext(source, { self, registration, location: self.location, caches, Request, URL })
-  return { listeners, opened, deleted }
+  return { listeners, opened, deleted, skipped }
 }
 
 it('the built worker keeps its precache in rangefoundry-workbench-precache-v2-<scope> and deletes the outdated and legacy caches on activate', async () => {
@@ -233,4 +242,18 @@ it('the built worker answers a navigation of the app with the precached shell an
   expect(await answers[`${scope}range`]).toBe(
     'https://rangefoundry.github.io/workbench/_shell.html?__WB_REVISION__=2',
   )
+})
+
+it('the built worker skips waiting at install over a legacy cache and waits without one', async () => {
+  const install = async (names: string[]) => {
+    const { listeners, skipped } = await runWorker(names)
+    const waits: Promise<unknown>[] = []
+    for (const listener of listeners.install ?? [])
+      listener({ waitUntil: (p: Promise<unknown>) => waits.push(p) })
+    // the precache step fails here without fetch; only the skip is under test
+    await Promise.allSettled(waits)
+    return skipped.length > 0
+  }
+  expect(await install([...earlierCaches, 'rangefoundry-shell-abc'])).toBe(true)
+  expect(await install(earlierCaches)).toBe(false)
 })
