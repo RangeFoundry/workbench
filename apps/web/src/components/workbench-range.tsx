@@ -304,6 +304,7 @@ function ShotEntry({
                 variant="default"
                 h={52}
                 fz="xl"
+                aria-label={k === '.' ? t('Decimal mark') : undefined}
                 onClick={() => setTyped((x) => (x + text).slice(0, 8))}
               >
                 {text}
@@ -336,7 +337,7 @@ function ShotList({
   const shots = (record?.strings ?? []).flatMap((s) => s.shots)
   return (
     <section aria-labelledby="range-shots">
-      <Text id="range-shots" component="h2" fw={600}>
+      <Text id="range-shots" component="h2" fw={600} tabIndex={-1}>
         {t('Shots, {step}', { step: stepName })}
       </Text>
       {shots.length === 0 ? (
@@ -348,9 +349,9 @@ function ShotList({
               // oxlint-disable-next-line react/no-array-index-key -- shots have no id: the position is the key
               <li key={i}>
                 {`${plainNumber(i + 1)}: ${velocityCell(toSi('velocity', s.velocity.value), system)}`}
-                {s.coldBore && <span className="range-mark">{t('cold bore')}</span>}
-                {s.fouling && <span className="range-mark">{t('fouling')}</span>}
-                {s.excluded && <span className="range-mark">{t('left out')}</span>}
+                {s.coldBore && <span className="range-mark"> {t('cold bore')}</span>}
+                {s.fouling && <span className="range-mark"> {t('fouling')}</span>}
+                {s.excluded && <span className="range-mark"> {t('left out')}</span>}
               </li>
             ))}
           </ol>
@@ -361,6 +362,8 @@ function ShotList({
             onClick={() => {
               change(withoutLastShot)
               onSaid(t('Shot {n} removed.', { n: shots.length }))
+              // the button goes with the last shot: the focus stays in the list
+              if (shots.length === 1) document.getElementById('range-shots')?.focus()
             }}
           >
             {t('Remove the last shot')}
@@ -410,6 +413,8 @@ function SignToggles({ record, change }: StepProps) {
   )
 }
 
+const stepId = (r: StepKey) => `${r.kind} ${r.value}`
+
 /** The conditions of the range day, typed once and kept in this browser; the steps fired today that follow them change with them. */
 function DayConditions({
   day,
@@ -426,7 +431,7 @@ function DayConditions({
 }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
-  const { setLadderRecords } = useResult()
+  const { ladderRecords, setLadderRecords } = useResult()
   const [text, setText] = useState(() => weatherText(day, system))
   // a switch of units writes the day's values in the new ones
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- only the units rewrite the fields
@@ -434,7 +439,26 @@ function DayConditions({
   const [error, setError] = useState<string>()
   const [kept, setKept] = useState(true)
   const [own, setOwn] = useState(false)
-  const followsDay = weatherOf(record?.conditions) === weatherOf(day)
+  // a step without conditions takes the day's with its first shot
+  const followsDay = !record?.conditions || weatherOf(record.conditions) === weatherOf(day)
+  // the steps following the day as a field's edit began, so a step matching a half-typed value keeps its own
+  const followers = useRef<Set<string>>(undefined)
+  function begin() {
+    const today = localDate(new Date())
+    const was = weatherOf(day)
+    followers.current = new Set(
+      ladderRecords
+        // a step whose shots were all removed keeps the date and conditions, so it still follows
+        .filter(
+          (r) =>
+            r.date === today &&
+            (!!r.strings?.length || !!r.conditions) &&
+            weatherOf(r.conditions) === was,
+        )
+        .map(stepId),
+    )
+    return followers.current
+  }
 
   function set(next: WeatherText) {
     setText(next)
@@ -442,11 +466,9 @@ function DayConditions({
     if ('error' in now) return setError(now.error)
     setError(undefined)
     setDay(now.conditions)
-    const today = localDate(new Date())
-    setKept(keepDay(today, now.conditions))
-    const was = weatherOf(day)
-    const follows = (r: LadderRecord) =>
-      r.date === today && !!r.strings?.length && weatherOf(r.conditions) === was
+    setKept(keepDay(localDate(new Date()), now.conditions))
+    const ids = followers.current ?? begin()
+    const follows = (r: LadderRecord) => ids.has(stepId(r))
     // no step follows the day: the load stays as it was, so it does not read as changed
     setLadderRecords((rs) =>
       rs.some(follows) ? rs.map((r) => (follows(r) ? withWeather(r, now.conditions) : r)) : rs,
@@ -467,6 +489,7 @@ function DayConditions({
           label={t('Air temperature ({unit})', { unit: system.temperature.symbol })}
           size="lg"
           value={text.temperature}
+          onFocus={begin}
           onChange={(e) => set({ ...text, temperature: e.currentTarget.value })}
         />
         <TextInput
@@ -474,6 +497,7 @@ function DayConditions({
           size="lg"
           inputMode="decimal"
           value={text.pressure}
+          onFocus={begin}
           onChange={(e) => set({ ...text, pressure: e.currentTarget.value })}
         />
         <TextInput
@@ -481,6 +505,7 @@ function DayConditions({
           size="lg"
           inputMode="decimal"
           value={text.wind}
+          onFocus={begin}
           onChange={(e) => set({ ...text, wind: e.currentTarget.value })}
         />
       </div>
@@ -512,7 +537,8 @@ function DayConditions({
         >
           {t('Own conditions for this step')}
         </Button>
-        {!followsDay && day && (
+        {/* a day with no values would clear the step's own */}
+        {!followsDay && day && weatherOf(day) !== weatherOf(undefined) && (
           <Button
             variant="default"
             mih={target}
@@ -632,7 +658,7 @@ export function RangeView({ drafted }: { drafted: boolean }) {
       )}
       <StepRibbon />
       <StepStats {...props} step={step} />
-      <ShotEntry {...props} day={day} onSaid={setSaid} />
+      <ShotEntry key={stepId(key)} {...props} day={day} onSaid={setSaid} />
       <div role="status" className="range-said">
         {said}
       </div>

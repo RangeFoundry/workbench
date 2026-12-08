@@ -816,10 +816,18 @@ export function InputCards() {
     if (emptyPick && document.activeElement?.closest('.panel-head'))
       inputs.current?.querySelector<HTMLElement>(emptyPick)?.focus()
   }, [emptyPick, inputs])
-  // on a phone a filled load opens on Powder and charge, the card a range day changes most
+  // on a phone a load that opens filled starts with Powder and charge, the card a range day changes most; picking or clearing one card never moves the cards
   const phone = useMediaQuery('(width < 48em)', false) ?? false
-  const order =
-    phone && chosen.cartridge && chosen.bullet && chosen.powder ? phoneFilledOrder : panelOrder
+  const all = chosen.cartridge && chosen.bullet && chosen.powder
+  const none = !chosen.cartridge && !chosen.bullet && !chosen.powder
+  const [filled, setFilled] = useState(all)
+  const [wasNone, setWasNone] = useState(none)
+  if (none !== wasNone) {
+    setWasNone(none)
+    if (none) setFilled(false)
+    else if (all) setFilled(true)
+  }
+  const order = phone && filled ? phoneFilledOrder : panelOrder
   const pickers: Record<InputPanel, ReactNode> = {
     cartridge: <CartridgePicker />,
     bullet: <BulletPicker />,

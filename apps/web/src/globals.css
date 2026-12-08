@@ -1325,8 +1325,9 @@ td.nowrap {
   gap: var(--space-xs);
 }
 
+/* out of the flow while empty, so it takes no gap and stays a live region */
 .range-said:empty {
-  display: none;
+  position: absolute;
 }
 
 .range-shots {

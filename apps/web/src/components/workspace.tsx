@@ -41,7 +41,7 @@ export function Workspace({
   results: ReactNode
   /** A third tab below 48em, the phone range view; mounted while its tab is open. */
   range?: ReactNode
-  /** Readout bar of the phone layout, under the inputs and the results; `show` opens the Results tab and focuses it. */
+  /** Readout bar of the phone layout, under the inputs and the results; `show` opens the Results tab and focuses it, and does nothing from the Range tab. */
   bar: (show: () => void) => ReactNode
   ref?: Ref<WorkspaceHandle>
   /** Name of the inputs tab below 48em, already translated; Inputs when absent. */
@@ -120,7 +120,8 @@ export function Workspace({
           </Tabs.Panel>
         )}
       </Tabs>
-      <div className="workspace-bar">{bar(show)}</div>
+      {/* Run on the Range tab keeps it open, so the next shot goes on there */}
+      <div className="workspace-bar">{bar(tab === 'range' ? () => {} : show)}</div>
     </div>
   )
 }

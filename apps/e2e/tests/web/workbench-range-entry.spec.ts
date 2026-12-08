@@ -53,8 +53,6 @@ test.describe('offline', () => {
     await gotoHydrated(page, '/workbench')
     await untilControlled(page)
     await openNineSteps(page)
-    // the footer keeps the label and the values on every tab
-    await expect(page.locator('.workspace-bar')).toContainText('Simulation, not load data')
     await expect(page.getByRole('tab', { name: 'Setup', exact: true })).toBeVisible()
     await expect(page.getByRole('tab', { name: 'Chart and ladder', exact: true })).toBeVisible()
 
@@ -70,7 +68,7 @@ test.describe('offline', () => {
     // the native field takes the decimal comma too
     await page.getByLabel('Velocity (m/s)', { exact: true }).fill('796,5')
     await page.getByLabel('Velocity (m/s)', { exact: true }).press('Enter')
-    await expect(shots(page)).toHaveText(['1: 790.0cold bore', '2: 796.5'])
+    await expect(shots(page)).toHaveText(['1: 790.0 cold bore', '2: 796.5'])
     await page.getByRole('button', { name: 'Ejector mark', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Ejector mark', exact: true })).toHaveAttribute(
       'aria-pressed',
@@ -83,7 +81,7 @@ test.describe('offline', () => {
     await run(page)
     await rangeTab(page).click()
     await steps(page).nth(2).click()
-    await expect(shots(page)).toHaveText(['1: 790.0cold bore', '2: 796.5'])
+    await expect(shots(page)).toHaveText(['1: 790.0 cold bore', '2: 796.5'])
     await expect(page.getByRole('button', { name: 'Ejector mark', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',

@@ -138,7 +138,7 @@ async function workbenchReady(page: Page) {
   // at 390 px the readout bar's button, the last one, also opens the results
   await page.getByRole('button', { name: 'Run simulation' }).last().click()
   // at 390 px inputs and results are tabs: show the results
-  const results = page.getByRole('tab', { name: 'Results' }).first()
+  const results = page.getByRole('tab', { name: 'Chart and ladder' }).first()
   if (await results.isVisible()) await results.click()
   await page.getByRole('region', { name: 'Result', exact: true }).waitFor()
   // the chart code loads apart from the route; the interior chart is drawn with ECharts
