@@ -1,6 +1,7 @@
 /** `POST /interior/charge-target`: the charge of an M3 run that reaches a target, with range, limits and warnings. */
 
 import {
+  type ChargeSolverOptions,
   type ChargeTarget,
   limitingCharge,
   overlay,
@@ -15,7 +16,7 @@ import { bulkDensityBound, m3Options } from './interior-schema.ts'
 import { InputError } from './issue.ts'
 import { type CartridgeWithSpecs, type Limit, limitCheck } from './limits.ts'
 import { caps } from './schemas.ts'
-import type { ComputeRunner, Results } from './tasks.ts'
+import type { ComputeRunner, Results, Task } from './tasks.ts'
 import { responseUnits } from './units.ts'
 
 /** The compute runner and the record lookups of a charge-target request. Each lookup fails an unknown id with a 404 error. */
@@ -175,6 +176,51 @@ export function powderBulkDensity(record: Powder): number | undefined {
   return value ? toSi('density', value) : undefined
 }
 
+/** A target the solver runs to: its field name in the body, the solver target and its echo in the answer. */
+type ChosenTarget = { name: string; target: ChargeTarget; echo: object }
+
+/** The targets of the request, percentages read against the compared limit; the first percentage refusal instead. */
+function chooseTargets(
+  body: ChargeBody,
+  cartridge: CartridgeWithSpecs | undefined,
+): { chosen: ChosenTarget[] } | { refusal: ReturnType<typeof unprocessableAnswer> } {
+  const chosen: ChosenTarget[] = []
+  for (const [name, requested] of Object.entries({
+    target: body.target,
+    secondTarget: body.secondTarget,
+  })) {
+    if (!requested) continue
+    const found = percentTarget(requested, body, cartridge)
+    if ('refusal' in found) return found
+    const { target, limit } = found
+    const echo = { ...target, ...(limit && { percentOfLimit: requested.value, limit }) }
+    chosen.push({ name, target, echo })
+  }
+  return { chosen }
+}
+
+/** Solves each target as a compute task of its own, in turn, so each keeps the deadline of one solve; the limiting solution with the runs of all, and the answer's target fields with `field` naming the limiting one where there are two. */
+async function solveTargets(
+  compute: ComputeRunner,
+  load: Extract<Task, { kind: 'chargeSolve' }>['load'],
+  chosen: readonly ChosenTarget[],
+  options: ChargeSolverOptions,
+) {
+  const solved = []
+  for (const { target } of chosen)
+    solved.push({
+      kind: target.kind,
+      solution: await compute.run({ kind: 'chargeSolve', load, target, options }),
+    })
+  const { solution, limiting } = limitingCharge(solved)
+  const evaluationCount = solved.reduce((n, s) => n + s.solution.evaluationCount, 0)
+  const targets = (field: string) => ({
+    ...Object.fromEntries(chosen.map((c) => [c.name, c.echo])),
+    ...(chosen.length > 1 && { [field]: nth(chosen, limiting).name }),
+  })
+  return { solution: { ...solution, evaluationCount }, targets }
+}
+
 /** One charge-target request (`body` parsed by `chargeBody`): the status and body of the answer. */
 export async function runChargeTarget(
   context: ChargeContext,
@@ -184,68 +230,42 @@ export async function runChargeTarget(
     body.cartridge === undefined ? undefined : await context.findCartridge(body.cartridge)
   const { bulkDensity: stated, ...propellant } = body.load.propellant
   const { bulkDensity, powder } = await resolvePowder(context.findPowder, body.powder, stated)
-  const asked = Object.entries({ target: body.target, secondTarget: body.secondTarget }).flatMap(
-    ([name, requested]) => (requested ? [{ name, requested }] : []),
+  if (
+    [body.target, body.secondTarget].some((t) => t?.kind === 'loadRatio') &&
+    bulkDensity === undefined
   )
-  if (asked.some(({ requested }) => requested.kind === 'loadRatio') && bulkDensity === undefined)
     throw new InputError({
       code: 'powderWithoutBulkDensity',
       params: { powder: String(body.powder) },
     })
 
-  const chosen: { name: string; target: ChargeTarget; echo: object }[] = []
-  for (const { name, requested } of asked) {
-    const found = percentTarget(requested, body, cartridge)
-    if ('refusal' in found) return { status: 422, payload: found.refusal }
-    const { target, limit } = found
-    chosen.push({
-      name,
-      target,
-      echo: { ...target, ...(limit && { percentOfLimit: requested.value, limit }) },
-    })
-  }
-
+  const targets = chooseTargets(body, cartridge)
+  if ('refusal' in targets) return { status: 422, payload: targets.refusal }
+  const { chosen } = targets
   const options = m3Options(caps.chargeSteps, body.options)
-  const solved = []
-  // one task per target, in turn: each keeps the deadline of one solve
-  for (const { target } of chosen)
-    solved.push({
-      kind: target.kind,
-      solution: await context.compute.run({
-        kind: 'chargeSolve',
-        load: { ...body.load, propellant },
-        target,
-        options: { bulkDensity, options },
-      }),
-    })
-  const { solution, limiting } = limitingCharge(solved)
-  const evaluationCount = solved.reduce((n, s) => n + s.solution.evaluationCount, 0)
-  const named = (field: string) => ({
-    ...Object.fromEntries(chosen.map((c) => [c.name, c.echo])),
-    ...(chosen.length > 1 && { [field]: nth(chosen, limiting).name }),
-  })
+  const { solution, targets: named } = await solveTargets(
+    context.compute,
+    { ...body.load, propellant },
+    chosen,
+    { bulkDensity, options },
+  )
   if (!solution.reached)
-    return {
-      status: 422,
-      payload: unreachedAnswer({ ...solution, evaluationCount }, named('refusedTarget')),
-    }
-  const targets = named('limitingTarget')
+    return { status: 422, payload: unreachedAnswer(solution, named('refusedTarget')) }
   // the pressure range, limits and warnings at the solved charge, as `POST /interior` gives them
   const load = { ...body.load, propellant, charge: solution.charge }
-  const tolerances = overlay(pressureToleranceDefaults, body.tolerances)
   const { result, range } = await context.compute.run({
     kind: 'interiorM3',
     load,
     options,
-    tolerances,
+    tolerances: overlay(pressureToleranceDefaults, body.tolerances),
   })
   if (!result.valid || !range) throw new Error('the solved run is not valid')
   const checked = limitCheck(range, cartridge, { result, load }, body.pressureLimit)
   return {
     status: 200,
     payload: chargeAnswer({
-      solution: { ...solution, evaluationCount },
-      targets,
+      solution,
+      targets: named('limitingTarget'),
       run: result,
       range,
       checked,
