@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { type InteriorLoad, interior } from '@rangefoundry/ballistics'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { neckFriction, startForce, summed } from '../scripts/free-run.mts'
@@ -84,16 +85,15 @@ const training: [string, number][] = [
 ]
 
 const variants = join(import.meta.dirname, '../scripts/variants')
-const fixtures = join(import.meta.dirname, 'fixtures')
 const modules = {
   rampAtJump: join(variants, 'free-run-ramp-at-jump.mts'),
   startForce: join(variants, 'free-run-start-force.mts'),
   neckFriction: join(variants, 'free-run-neck-friction.mts'),
   factor: join(variants, 'cartridge-burn-factor.mts'),
-  energyBroken: join(fixtures, 'variant-energy-broken.mjs'),
-  negativePressure: join(fixtures, 'variant-negative-pressure.mjs'),
-  throwing: join(fixtures, 'variant-throwing.mjs'),
-  spy: join(fixtures, 'variant-spy.mjs'),
+  energyBroken: fileURLToPath(new URL('./fixtures/variant-energy-broken.mjs', import.meta.url)),
+  negativePressure: fileURLToPath(new URL('./fixtures/variant-negative-pressure.mjs', import.meta.url)),
+  throwing: fileURLToPath(new URL('./fixtures/variant-throwing.mjs', import.meta.url)),
+  spy: fileURLToPath(new URL('./fixtures/variant-spy.mjs', import.meta.url)),
 }
 
 /** The CSV text of `rows`. */
