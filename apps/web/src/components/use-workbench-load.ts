@@ -260,8 +260,17 @@ type Seating = LoadParts['seating']
 /** The seating and the typed barrel length, m, of a link or an opened load. */
 type PreviewInitial = { seating?: Seating; barrel?: number }
 
+/** The barrel the start pressure and the load read: the preview's, else an opened load's typed one until the preview shows one, also where none can show; `saved`: the typed one a load keeps. */
+function barrelNowOf(seated: Seated, initial: PreviewInitial | undefined) {
+  const opened = seated.barrelField === undefined ? initial?.barrel : undefined
+  const barrel = seated.barrelField ?? opened
+  const typed = seated.barrelTyped === true || opened !== undefined
+  return { barrel, typed, saved: typed ? barrel : undefined }
+}
+
 /** The preview's start without the opened load's typed barrel length. */
-const withoutBarrel = (p: PreviewInitial | undefined) => p && { seating: p.seating }
+const withoutBarrel = (p: PreviewInitial | undefined) =>
+  p?.barrel === undefined ? p : { seating: p.seating }
 
 /** What the note of a bullet record cleared by a cartridge change names: record, cartridge, mm values. */
 type ClearedBullet = {
@@ -1857,10 +1866,8 @@ export function useWorkbenchState() {
   const [firearm, setFirearm] = useState<string>()
   /** An opened load's gun weight comes from its firearm, which is not read yet. */
   const gunPending = useRef(false)
-  /** An opened load's start pressure, while its records arrive; `marked`: the load saved it as a default, `undefined` for a load saved before the mark; `typedBarrel`: the load holds a typed barrel length. */
-  const openedStart = useRef<{ held: boolean; marked: boolean | undefined; typedBarrel: boolean }>(
-    undefined,
-  )
+  /** An opened load's start pressure, while its records arrive; `marked`: the load saved it as a default, `undefined` for a load saved before the mark. */
+  const openedStart = useRef<{ held: boolean; marked: boolean | undefined }>(undefined)
   /** The line that says an opened load's start pressure moved; the first run's status keeps it. */
   const startMoved = useRef<{ say: LinguiSay; si: number }>(undefined)
   /** Counts the opened loads: the same firearm chosen again is no change of `firearm`. */
@@ -2480,6 +2487,7 @@ export function useWorkbenchState() {
     gunFromFirearm.current = false
     gunPending.current = false
     openedStart.current = undefined
+    barrelEdited.current = false
     setOpenedUnmarked(false)
     setSearchKey((k) => k + 1)
     setLadderSteps(1)
@@ -3589,7 +3597,6 @@ export function useWorkbenchState() {
     openedStart.current = {
       held: typed.has('startPressure'),
       marked: fromDefault?.has('startPressure'),
-      typedBarrel: query.has('barrel'),
     }
     setOpenedUnmarked(typed.has('startPressure') && fromDefault === undefined)
     const cartridgeId = catalogueIdIn(d.cartridge)
@@ -3757,9 +3764,10 @@ export function useWorkbenchState() {
     },
     t,
   )
+  const barrelNow = barrelNowOf(seated, previewInitial)
   const suggestions = withStartPressure(baseSuggestions, {
-    barrel: seated.barrelField,
-    barrelTyped: seated.barrelTyped,
+    barrel: barrelNow.barrel,
+    barrelTyped: barrelNow.typed,
     construction: bulletRecord?.construction,
     current: defaults.startPressure,
     system,
@@ -3991,7 +3999,7 @@ export function useWorkbenchState() {
     seating,
     ladder: ladderPartOf(ladderSteps, ladderKind, activeStep.si, direction),
     bulletBase: savedBaseType,
-    barrelLength: seated.barrelTyped ? seated.barrelField : undefined,
+    barrelLength: barrelNow.saved,
     sessions: sessionRefs,
     powders: powderTab.saved,
     ladderRecords,
@@ -4051,12 +4059,11 @@ export function useWorkbenchState() {
     const pending = startRecordsPending({
       asked,
       firearmPending: firearm !== undefined && !firearmsRead,
-      barrelKnown: seated.barrelTyped || baseSuggestions.barrelLength?.fromFirearm === true,
+      barrelKnown: barrelNow.typed || baseSuggestions.barrelLength?.fromFirearm === true,
       cartridge: cartridge?.id,
       read: [groove?.id, grooveFailed],
     })
-    // the preview reports the load's typed barrel once it shows it
-    if (pending || (opened.typedBarrel && !seated.barrelTyped)) return
+    if (pending) return
     openedStart.current = undefined
     const current = suggestions.startPressure
     if (!current || typed.has('startPressure')) return
@@ -4064,8 +4071,8 @@ export function useWorkbenchState() {
       opened,
       si: fields.startPressure?.si,
       current: current.si,
-      barrel: seated.barrelField ?? baseSuggestions.barrelLength?.si,
-      barrelTyped: seated.barrelTyped,
+      barrel: barrelNow.barrel ?? baseSuggestions.barrelLength?.si,
+      barrelTyped: barrelNow.typed,
       barrelDefault: baseSuggestions.barrelLength,
       construction: bulletRecord?.construction,
       settings: defaults.startPressure,
@@ -4084,7 +4091,7 @@ export function useWorkbenchState() {
     startMoved.current = { say, si: current.si }
     setStatus({ say })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records, the firearm library and the cartridge record have arrived
-  }, [asked, firearm, firearmsRead, opens, groove, grooveFailed, seated.barrelTyped])
+  }, [asked, firearm, firearmsRead, opens, groove, grooveFailed])
   const [dragModel] = useDragModel()
   const bc = bcOf(bulletNow, dragModel)
   // the defaults line reads this render's values, as a run pressed now would

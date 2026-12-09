@@ -468,8 +468,8 @@ function useBulletChoice(linked: PreviewProps['linked']) {
 /** The barrel length field: the gun's or typed, else the default. */
 function useBarrel(o: {
   barrelLength: number | undefined
-  /** The barrel length an opened load holds as typed, m. */
-  initialBarrel: number | undefined
+  /** A link's or an opened load's start, with the barrel length it holds as typed, m. */
+  initial: PreviewProps['initial']
   barrelDefault: Suggestion | undefined
   resets: number | undefined
   /** The gun's barrel length is measured from a revolver's forcing cone, not the breech face. */
@@ -477,7 +477,8 @@ function useBarrel(o: {
   system: UnitSystem
   shown: RefObject<UnitSystem>
 }) {
-  const { barrelLength, initialBarrel, barrelDefault, resets, fromForcingCone, system, shown } = o
+  const { barrelLength, barrelDefault, resets, fromForcingCone, system, shown } = o
+  const initialBarrel = o.initial?.barrel
   const [barrel, setBarrel] = useState<FieldValue>(() => barrelFieldValue(system, barrelLength))
   /** The barrel length is the gun's or typed: no longer the default. */
   const [barrelTyped, setBarrelTyped] = useState(() => barrelLength !== undefined)
@@ -495,10 +496,10 @@ function useBarrel(o: {
   useEffect(() => {
     if (reference.current === fromForcingCone) return
     reference.current = fromForcingCone
-    if (barrelLength !== undefined) return
+    if (barrelLength !== undefined || initialBarrel !== undefined) return
     setBarrelTyped(false)
     setBarrelByUser(false)
-  }, [fromForcingCone, barrelLength])
+  }, [fromForcingCone, barrelLength, initialBarrel])
   const resetsSeen = useRef(resets)
   // a reset of the page takes a typed length back to the gun's, else to the default
   useEffect(() => {
@@ -1182,7 +1183,7 @@ function useSeatingModel(p: PreviewProps) {
   const { barrel, setBarrel, barrelTyped, setBarrelTyped, barrelByUser, setBarrelByUser } =
     useBarrel({
       barrelLength: p.barrelLength,
-      initialBarrel: p.initial?.barrel,
+      initial: p.initial,
       barrelDefault: p.barrelDefault,
       resets: p.barrelResets,
       fromForcingCone: p.cylinder?.fromForcingCone ?? false,

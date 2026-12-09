@@ -64,9 +64,11 @@ test('a barrel length typed equal to the one of Settings decides by its length',
   await withoutConstruction(page)
   const field = await startPressure(page)
   await expect(field).toHaveValue('292')
-  await loadForm(page)
-    .getByRole('textbox', { name: /^Barrel length/ })
-    .fill('250')
+  const barrel = loadForm(page).getByRole('textbox', { name: /^Barrel length/ })
+  await expect(barrel).toHaveValue('250')
+  // typed over the shown default, as a user does: the same text alone fires no change
+  await barrel.clear()
+  await barrel.pressSequentially('250')
   // 30.8 MPa: jacketed assumed, handgun by its 250 mm
   await expect(field).toHaveValue('308')
 })
