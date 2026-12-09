@@ -1,12 +1,6 @@
 import { interior } from '@rangefoundry/ballistics'
 import { describe, expect, it } from 'vitest'
-import {
-  type ChargeContext,
-  chargeBody,
-  chargeTargetExample,
-  inlineRunner,
-  runChargeTarget,
-} from '../src/index.ts'
+import { type ChargeContext, chargeBody, chargeTargetExample, inlineRunner, runChargeTarget } from '../src/index.ts'
 
 /** The charge solver's run configuration (`interiorApiDefaults`, `caps.chargeSteps`). */
 const config = { maxTime: 0.04, maxSteps: 10000 }

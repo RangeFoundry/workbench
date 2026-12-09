@@ -60,8 +60,7 @@ export function LoadSheets({
     </div>
   )
   const lines = (n: number) => Array.from({ length: n }, (_, i) => i)
-  const stepName =
-    by === 'temperature' ? t('Powder temperature') : by ? seatingLengthName[by] : t('Charge')
+  const stepName = by === 'temperature' ? t('Powder temperature') : by ? seatingLengthName[by] : t('Charge')
   return createPortal(
     <div className="load-sheets">
       <section className="load-sheet">

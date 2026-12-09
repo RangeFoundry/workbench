@@ -20,10 +20,7 @@ async function withoutConstruction(page: Page) {
 
 /** Opens 308 Win with the fixture bullet and FP40, a powder fitted without a start pressure of its own, and gives the start pressure field once the bullet is seated. */
 async function startPressure(page: Page) {
-  await gotoHydrated(
-    page,
-    '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
-  )
+  await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   // the bullet record is read once it is seated: volume and travel follow the seating
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
   // the model parameters are under the Powder card's More
@@ -45,9 +42,7 @@ test('a bullet without a construction in a rifle cartridge at its assumed barrel
 test('a barrel length of Settings follows the cartridge class: a rifle cartridge takes the rifle start pressure, whatever the length', async ({
   page,
 }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem('workbenchDefaults', JSON.stringify({ barrelLength: 0.25 })),
-  )
+  await page.addInitScript(() => localStorage.setItem('workbenchDefaults', JSON.stringify({ barrelLength: 0.25 })))
   const served = await withoutConstruction(page)
   const field = await startPressure(page)
   expect(served()).toBe(true)
@@ -55,12 +50,8 @@ test('a barrel length of Settings follows the cartridge class: a rifle cartridge
   await expect(field).toHaveValue('292')
 })
 
-test('a barrel length typed equal to the one of Settings decides by its length', async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    localStorage.setItem('workbenchDefaults', JSON.stringify({ barrelLength: 0.25 })),
-  )
+test('a barrel length typed equal to the one of Settings decides by its length', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('workbenchDefaults', JSON.stringify({ barrelLength: 0.25 })))
   await withoutConstruction(page)
   const field = await startPressure(page)
   await expect(field).toHaveValue('292')
@@ -96,12 +87,8 @@ test('a load saved with the default start pressure of an earlier rule opens at t
   await openSaved(page, { overrides: { startPressure: 500 }, fromDefault: ['startPressure'] })
   await expect(field(page)).toHaveValue('292')
   // the run on opening keeps the line in its own status
-  await expect(
-    page.getByRole('status').filter({ hasText: /500\s*bar.+292\s*bar.+Simulation done/ }),
-  ).toBeVisible()
-  await expect(
-    loadForm(page).locator('input[data-field="startPressure"][data-defaulted]'),
-  ).toHaveCount(1, {
+  await expect(page.getByRole('status').filter({ hasText: /500\s*bar.+292\s*bar.+Simulation done/ })).toBeVisible()
+  await expect(loadForm(page).locator('input[data-field="startPressure"][data-defaulted]')).toHaveCount(1, {
     timeout: 15_000,
   })
   // another value offers the way back to the default

@@ -217,13 +217,7 @@ export function Message({
 }
 
 /** As high as one message at least and as its messages at most, so the common case moves nothing below and no message hides in a box that scrolls; it stays mounted as a polite live region, so a new message is announced. */
-export function MessageSlot({
-  label,
-  messages,
-}: {
-  label: string
-  messages: readonly MessageEntry[]
-}) {
+export function MessageSlot({ label, messages }: { label: string; messages: readonly MessageEntry[] }) {
   return (
     <fieldset
       className="message-slot"

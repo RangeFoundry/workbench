@@ -49,8 +49,7 @@ function rotate(m: number[][], v: number[][], p: number, q: number) {
 /** One cyclic Jacobi sweep: a rotation for each nonzero entry above the diagonal of `m`. */
 function jacobiSweep(m: number[][], v: number[][]) {
   const n = m.length
-  for (let p = 0; p < n - 1; p++)
-    for (let q = p + 1; q < n; q++) if (nth(nth(m, p), q) !== 0) rotate(m, v, p, q)
+  for (let p = 0; p < n - 1; p++) for (let q = p + 1; q < n; q++) if (nth(nth(m, p), q) !== 0) rotate(m, v, p, q)
 }
 
 /** Cyclic Jacobi eigen decomposition of a symmetric matrix; vectors[i][k]: entry i of vector k. */
@@ -67,9 +66,7 @@ function eigen(a: number[][]): { values: number[]; vectors: number[][] } {
 /** Inverse of a symmetric positive definite matrix through its eigen decomposition. */
 function inverse(a: number[][]): number[][] {
   const { values, vectors } = eigen(a)
-  return vectors.map((vi) =>
-    vectors.map((vj) => values.reduce((sum, l, k) => sum + (nth(vi, k) * nth(vj, k)) / l, 0)),
-  )
+  return vectors.map((vi) => vectors.map((vj) => values.reduce((sum, l, k) => sum + (nth(vi, k) * nth(vj, k)) / l, 0)))
 }
 
 const transposeTimes = (j: number[][], b: number[][]) =>
@@ -106,19 +103,13 @@ export function identifiability(j: number[][]): Identifiability {
   const singular = (values[lo] ?? Number.NaN) <= floor
   const lambda = values.map((l) => Math.max(l, floor))
   const inv = r.map((_row, a) =>
-    r.map((_column, b) =>
-      lambda.reduce((s, l, k) => s + (nth(nth(vectors, a), k) * nth(nth(vectors, b), k)) / l, 0),
-    ),
+    r.map((_column, b) => lambda.reduce((s, l, k) => s + (nth(nth(vectors, a), k) * nth(nth(vectors, b), k)) / l, 0)),
   )
   const unbounded = (a: number) => singular && (nth(vectors, a)[lo] ?? Number.NaN) ** 2 > floor
   return {
-    standardUncertainty: inv.map((row, a) =>
-      unbounded(a) ? Infinity : Math.sqrt(nth(row, a)) / nth(d, a),
-    ),
+    standardUncertainty: inv.map((row, a) => (unbounded(a) ? Infinity : Math.sqrt(nth(row, a)) / nth(d, a))),
     conditionalSigma: d.map((x) => 1 / x),
-    correlation: inv.map((row, a) =>
-      row.map((x, b) => x / Math.sqrt(nth(nth(inv, a), a) * nth(nth(inv, b), b))),
-    ),
+    correlation: inv.map((row, a) => row.map((x, b) => x / Math.sqrt(nth(nth(inv, a), a) * nth(nth(inv, b), b)))),
     varianceInflation: inv.map((row, a) => (unbounded(a) ? Infinity : nth(row, a))),
     conditionNumber: singular ? Infinity : Math.sqrt(top / (values[lo] ?? Number.NaN)),
     direction: vectors.map((row) => row[lo] ?? Number.NaN),
@@ -240,9 +231,7 @@ function checkConditioning(fit: LogFitInput, j: number[][], at: number[]): numbe
   const norms = at.map((_, k) => Math.hypot(...j.map((row) => nth(row, k))))
   const largest = Math.max(...norms)
   const unresolved = norms.flatMap((d, k) =>
-    d === 0 || d < 1e-9 * largest || j.every((row, i) => Math.abs(nth(row, k)) < nth(floor, i))
-      ? [k]
-      : [],
+    d === 0 || d < 1e-9 * largest || j.every((row, i) => Math.abs(nth(row, k)) < nth(floor, i)) ? [k] : [],
   )
   if (unresolved.length > 0) fail('unresolved', at, { unresolved })
   const scaled = j.map((row) => row.map((x, k) => x / nth(norms, k)))
@@ -298,8 +287,7 @@ function checkIterations(fit: LogFitInput, iterations: number, j: number[][], th
 }
 
 /** Whether an accepted step from cost `cost` to `next` is too small to continue. */
-const stalled = (cost: number, next: number, tolerance: number) =>
-  (cost - next) / cost < tolerance || next === 0
+const stalled = (cost: number, next: number, tolerance: number) => (cost - next) / cost < tolerance || next === 0
 
 /** The covariance, standard errors and correlations at the solution; none without residual degrees of freedom. */
 function covarianceOf(fit: LogFitInput, jw: number[][], cost: number, dof: number) {
@@ -388,10 +376,7 @@ function acceptStep(
 /** The decrease of `rw`'s sum of squares that the linear model predicts for the step `delta` damped by `lambda`, relative to that sum: MINPACK's `prered`, `|Jw delta|^2 + 2 lambda delta' diag(Jw'Jw) delta`, free of the cancellation of a difference of sums. */
 function predictedDecrease(jw: number[][], rw: number[], delta: number[], lambda: number) {
   const along = jw.reduce((t, row) => t + row.reduce((u, x, k) => u + x * nth(delta, k), 0) ** 2, 0)
-  const damped = delta.reduce(
-    (t, d, k) => t + jw.reduce((u, row) => u + nth(row, k) ** 2, 0) * d * d,
-    0,
-  )
+  const damped = delta.reduce((t, d, k) => t + jw.reduce((u, row) => u + nth(row, k) ** 2, 0) * d * d, 0)
   return (along + 2 * lambda * damped) / chiSquareOf(rw)
 }
 
@@ -407,15 +392,10 @@ function iterate(m: Model, s: State, tolerance: number): LogFitStop | undefined 
   const candidate = s.theta.map((x, k) => x + nth(delta, k))
   const p = small ? null : m.fit.predict(candidate, s.theta)
   const next = p ? m.cost(m.residuals(p)) : Infinity
-  if (p && next < s.cost)
-    return acceptStep(m, s, { theta: candidate, predicted: p, cost: next }, tolerance)
+  if (p && next < s.cost) return acceptStep(m, s, { theta: candidate, predicted: p, cost: next }, tolerance)
   if (small) return 'smallStep'
   // MINPACK lmder's info = 1 on a rejected step: a predicted decrease checked too, so a step into a flat region far from the minimum goes on
-  if (
-    p &&
-    (next - s.cost) / s.cost <= tolerance &&
-    predictedDecrease(jw, rw, delta, s.lambda) <= tolerance
-  )
+  if (p && (next - s.cost) / s.cost <= tolerance && predictedDecrease(jw, rw, delta, s.lambda) <= tolerance)
     return 'stalled'
   s.lambda *= 10
   return undefined
@@ -440,11 +420,6 @@ export function logLeastSquares(fit: LogFitInput): LogFitResult {
     iterations: s.iterations,
     stop,
     weightsSettled: s.weightsSettled,
-    ...covarianceOf(
-      fit,
-      scaled(s.j, m.roots(s.r)),
-      s.cost,
-      fit.observed.length - fit.parameterCount,
-    ),
+    ...covarianceOf(fit, scaled(s.j, m.roots(s.r)), s.cost, fit.observed.length - fit.parameterCount),
   }
 }

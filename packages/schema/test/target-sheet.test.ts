@@ -108,9 +108,7 @@ describe('targetSheet', () => {
   })
 
   it('parses a drawn target without a photo', () => {
-    expect(targetSheet.safeParse({ references: [], targetRotation: 0, groups: [] }).success).toBe(
-      true,
-    )
+    expect(targetSheet.safeParse({ references: [], targetRotation: 0, groups: [] }).success).toBe(true)
   })
 
   it('refuses two rectangles, duplicate group ids and a ladder step without a load', () => {
@@ -169,8 +167,7 @@ describe('targetSheet issues, polarity and units', () => {
       ...sheet,
       groups: [{ ...group, detection: { ...group.detection, polarity } }],
     })
-    for (const polarity of ['dark', 'light'])
-      expect(targetSheet.safeParse(withPolarity(polarity)).success).toBe(true)
+    for (const polarity of ['dark', 'light']) expect(targetSheet.safeParse(withPolarity(polarity)).success).toBe(true)
     expectIssueAt(targetSheet, withPolarity('grey'), 'groups.0.detection.polarity')
   })
 
@@ -196,14 +193,8 @@ describe('targetSheet detection and alignment', () => {
       [{ backing: 'yellow' }, 'backing'],
       [{ minContrast: 1.5 }, 'minContrast'],
     ] as const)
-      expectIssueAt(
-        targetSheet,
-        { ...sheet, groups: [{ ...g, detection }] },
-        `groups.0.detection.${field}`,
-      )
-    expect(targetSheet.safeParse({ ...sheet, groups: [{ ...g, detection: {} }] }).success).toBe(
-      true,
-    )
+      expectIssueAt(targetSheet, { ...sheet, groups: [{ ...g, detection }] }, `groups.0.detection.${field}`)
+    expect(targetSheet.safeParse({ ...sheet, groups: [{ ...g, detection: {} }] }).success).toBe(true)
   })
 
   it('refuses a face alignment of fewer than four marks or marks on one ring', () => {
@@ -212,10 +203,7 @@ describe('targetSheet detection and alignment', () => {
     for (const [face, path] of [
       [{ id: 'issf-50m-rifle', marks: marks.slice(0, 3) }, 'marks'],
       [{ id: 'issf-50m-rifle', marks: marks.map((m) => ({ ...m, ring: 8 })) }, 'marks'],
-      [
-        { id: 'issf-50m-rifle', marks: [{ ...marks[0], ring: 0 }, ...marks.slice(1)] },
-        'marks.0.ring',
-      ],
+      [{ id: 'issf-50m-rifle', marks: [{ ...marks[0], ring: 0 }, ...marks.slice(1)] }, 'marks.0.ring'],
       [{ id: '' }, 'id'],
       [{ id: 'issf-50m-rifle', event: '50m Rifle Prone' }, 'event'],
     ] as const)

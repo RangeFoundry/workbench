@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { test } from 'vitest'
 import { maxTypeLength, tooLong } from './type-length.mts'
 
 test('a rendered type of up to 100 characters passes, a longer one fails', () => {

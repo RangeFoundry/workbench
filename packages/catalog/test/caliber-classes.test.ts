@@ -6,8 +6,7 @@ const provenance = { kind: 'derived' as const, sources: [{ title: 'Test' }] }
 const cartridge = (id: string, g1?: number): Cartridge =>
   ({
     id,
-    values:
-      g1 === undefined ? [] : [{ side: 'cartridge', symbol: 'G1', quantity: 'length', value: g1 }],
+    values: g1 === undefined ? [] : [{ side: 'cartridge', symbol: 'G1', quantity: 'length', value: g1 }],
   }) as unknown as Cartridge
 const cls = (id: string, diameter: number, cartridges: string[]): CaliberClass => ({
   id,
@@ -20,9 +19,7 @@ const check = (caliberClasses: CaliberClass[], disciplineClasses: string[] = [])
   checkCaliberClasses({
     caliberClasses,
     cartridges: [cartridge('a', 5.6), cartridge('b', 5.65), cartridge('c', 6.2), cartridge('d')],
-    disciplines: [
-      { id: 'disc', caliberClasses: { ids: disciplineClasses, basis: 'stated' } },
-    ] as never,
+    disciplines: [{ id: 'disc', caliberClasses: { ids: disciplineClasses, basis: 'stated' } }] as never,
   })
 
 describe('checkCaliberClasses', () => {
@@ -40,8 +37,6 @@ describe('checkCaliberClasses', () => {
   })
 
   it('names a class of a discipline that no record answers', () => {
-    expect(check([cls('x', 5.6, [])], ['nope'])).toEqual([
-      'disciplines/disc.json: unknown caliber class "nope"',
-    ])
+    expect(check([cls('x', 5.6, [])], ['nope'])).toEqual(['disciplines/disc.json: unknown caliber class "nope"'])
   })
 })

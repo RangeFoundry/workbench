@@ -11,9 +11,7 @@ import { printAlone } from './print.ts'
 /** The QR code of `text` as one path of unit squares, sharp at any print size. */
 function QrCode({ text }: { text: string }) {
   const modules = qrModules(text)
-  const d = modules
-    .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : '')))
-    .join('')
+  const d = modules.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join('')
   return (
     <svg
       className="box-label-qr"
@@ -70,17 +68,11 @@ function PrintedLabel({
 }
 
 /** Prints the label alone (`<html data-print="box-label">`) from a portal of `body`, not a `react-dom/client` root of its own, which would split the page's bootstrap chunk. */
-export async function printBoxLabel(
-  r: LoadRecord,
-  system: UnitSystem,
-  show: (label: ReactNode) => void,
-) {
+export async function printBoxLabel(r: LoadRecord, system: UnitSystem, show: (label: ReactNode) => void) {
   const { records } = await storedRecords()
   // the other loads' references are not asked for
   const nameOf = await recordNames(records.filter((x) => x.kind !== 'load' || x.id === r.id))
   // in the document before the browser takes its print snapshot
-  flushSync(() =>
-    show(createPortal(<PrintedLabel r={r} nameOf={nameOf} system={system} />, document.body)),
-  )
+  flushSync(() => show(createPortal(<PrintedLabel r={r} nameOf={nameOf} system={system} />, document.body)))
   printAlone('box-label', () => show(undefined))
 }

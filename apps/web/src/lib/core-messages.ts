@@ -29,8 +29,7 @@ export function setRefusalWords(words: Sentence) {
 }
 
 /** A typed refusal in its English sentence once the words have loaded, else its code. */
-export const issueText = (issue: Diagnostic<string, object>): string =>
-  sentence?.(issue) ?? issue.code
+export const issueText = (issue: Diagnostic<string, object>): string => sentence?.(issue) ?? issue.code
 
 /** Called where the message is shown, so the sentence appears from the render after the words arrive. */
 export const refusalText = (e: unknown): string =>

@@ -137,15 +137,13 @@ function checkedOptions(options: PressureHistoryOptions): {
 } {
   if (!sensors.includes(options.sensor)) refuseTrace('sensorMissing', { sensors })
   const { time: tc = 1, pressure: pc = 2 } = options.columns ?? {}
-  if (![tc, pc].every((c) => Number.isInteger(c) && c >= 1) || tc === pc)
-    refuseTrace('columnsNotDistinct')
+  if (![tc, pc].every((c) => Number.isInteger(c) && c >= 1) || tc === pc) refuseTrace('columnsNotDistinct')
   return { tc, pc, cutoff: checkedCutoff(options.lowPass?.cutoff) }
 }
 
 /** The low-pass cutoff, refused unless it is a frequency above 0 Hz. */
 function checkedCutoff(cutoff: number | undefined): number | undefined {
-  if (cutoff !== undefined && !(Number.isFinite(cutoff) && cutoff > 0))
-    refuseTrace('cutoffNotPositive')
+  if (cutoff !== undefined && !(Number.isFinite(cutoff) && cutoff > 0)) refuseTrace('cutoffNotPositive')
   return cutoff
 }
 
@@ -189,8 +187,7 @@ function readSamples(
     const line = i + first
     if (Number.isNaN(t) || Number.isNaN(p)) refuseTrace('readingNotNumber', { line })
     const [seconds, bar] = [t * tf, p * pf]
-    if (!Number.isFinite(seconds) || !Number.isFinite(bar))
-      refuseTrace('readingNotFinite', { line })
+    if (!Number.isFinite(seconds) || !Number.isFinite(bar)) refuseTrace('readingNotFinite', { line })
     const before = samples.at(-1)
     if (before && seconds <= before.time) refuseTrace('timesNotIncreasing', { line })
     samples.push({ time: seconds, value: bar })
@@ -204,10 +201,7 @@ function readSamples(
  * the file names differently from the option throws. Times must increase. Pressures are returned
  * in bar and times in s; the sensor position is the caller's. A simulation input, never load data.
  */
-export function parsePressureHistory(
-  text: string,
-  options: PressureHistoryOptions,
-): PressureHistoryImport {
+export function parsePressureHistory(text: string, options: PressureHistoryOptions): PressureHistoryImport {
   const { tc, pc, cutoff } = checkedOptions(options)
   const lines = splitLines(text).filter((l) => l.trim())
   const delimiter = options.delimiter ?? detectDelimiter(lines)
@@ -215,12 +209,7 @@ export function parsePressureHistory(
   const header = takeHeader(rows, tc)
   const headerCell = (c: number) => header?.[c - 1] ?? ''
   const warnings: PressureDiagnostic[] = []
-  const timeUnit = columnUnit(
-    { name: 'time', header: headerCell(tc) },
-    timeUnits,
-    options.timeUnit,
-    warnings,
-  )
+  const timeUnit = columnUnit({ name: 'time', header: headerCell(tc) }, timeUnits, options.timeUnit, warnings)
   const pressureUnit = columnUnit(
     { name: 'pressure', header: headerCell(pc) },
     pressureUnits,

@@ -87,12 +87,7 @@ const runners: { [K in Task['kind']]: (t: Extract<Task, { kind: K }>) => Results
       : undefined
     const sampled =
       result.valid && t.sampling
-        ? interiorSampledBand(
-            t.load,
-            t.tolerances,
-            { ...t.sampling, now: () => performance.now() },
-            t.options,
-          )
+        ? interiorSampledBand(t.load, t.tolerances, { ...t.sampling, now: () => performance.now() }, t.options)
         : undefined
     return { result, range, sampled }
   },
@@ -148,9 +143,7 @@ export function serializeError(error: unknown): SerializedError {
 }
 
 /** What a worker posts back for one task: the result, or the error as a plain object. */
-export type TaskReply =
-  | { succeeded: true; value: unknown }
-  | { succeeded: false; error: SerializedError }
+export type TaskReply = { succeeded: true; value: unknown } | { succeeded: false; error: SerializedError }
 
 /** The reply to `task` that a worker posts: runs it in this thread and serializes its error. */
 export function replyTo(task: Task): TaskReply {

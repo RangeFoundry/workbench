@@ -59,10 +59,7 @@ describe('factors', () => {
   })
 
   it('reads a capacity in grains of water at the water density of core', () => {
-    expect(unitsOf.capacity.grH2O.toSi(56)).toBeCloseTo(
-      waterVolume(56 * kilogramsPerGrain * 1e3),
-      15,
-    )
+    expect(unitsOf.capacity.grH2O.toSi(56)).toBeCloseTo(waterVolume(56 * kilogramsPerGrain * 1e3), 15)
   })
 
   it('turns grams of water into its volume and back', () => {
@@ -84,11 +81,7 @@ describe('presets', () => {
         const text = exactFieldText(q, units, si)
         expect(fieldValueFromText(q, units, text).si, `${p} ${q}`).toBe(si)
         for (const other of ids) {
-          const there = fieldValueFromText(
-            q,
-            presetUnits(other),
-            exactFieldText(q, presetUnits(other), si),
-          ).si
+          const there = fieldValueFromText(q, presetUnits(other), exactFieldText(q, presetUnits(other), si)).si
           expect(exactFieldText(q, units, there ?? Number.NaN), `${p} ${other} ${q}`).toBe(text)
         }
       }
@@ -124,9 +117,7 @@ describe('shownText', () => {
     expect(fixedFieldText('charge', metric, 2.48e-3)).toBe('38.3')
     expect(fixedFieldText('mass', metric, 168 * kilogramsPerGrain)).toBe('168.0')
     expect(fixedFieldText('length', us, 2.8 * 0.0254)).toBe('2.8000')
-    expect(fixedFieldText('twist', us, 12 * 0.0254)).toBe(
-      roundedFieldText('twist', us, 12 * 0.0254),
-    )
+    expect(fixedFieldText('twist', us, 12 * 0.0254)).toBe(roundedFieldText('twist', us, 12 * 0.0254))
     expect(fixedFieldText('pressure', metric, 0)).toBe('0')
   })
 })
@@ -142,20 +133,13 @@ describe('a field over a unit switch', () => {
   const mass = spec(interiorFields, 'bulletMass')
   /** The field text after a switch from `from` to `to`, as the calculators show it. */
   const switched = (s: typeof mass, from: typeof us, to: typeof us, text: string) =>
-    switchFields(
-      { [s.key]: fieldValueFromText(s.quantity, from, text) },
-      [s],
-      to,
-      roundedFieldText,
-    )[s.key]
+    switchFields({ [s.key]: fieldValueFromText(s.quantity, from, text) }, [s], to, roundedFieldText)[s.key]
 
   it('names the bound in the shown unit', () => {
     expect(fieldError(step, fieldValueFromText('range', metric, '0.5'), metric, en)).toBe(
       'Range step must be at least 1 m.',
     )
-    expect(fieldError(step, fieldValueFromText('range', us, '0.5'), us, en)).toBe(
-      'Range step must be at least 1 yd.',
-    )
+    expect(fieldError(step, fieldValueFromText('range', us, '0.5'), us, en)).toBe('Range step must be at least 1 yd.')
   })
 
   it('keeps the sign of a value below its bound and its error', () => {
@@ -200,20 +184,7 @@ describe('a twist as 1:N', () => {
   })
 
   it('refuses text that is no twist', () => {
-    for (const text of [
-      '',
-      ' ',
-      'x',
-      '1:',
-      ':8',
-      '2:8',
-      '1:8:2',
-      '1 8',
-      '8 in',
-      '1:x',
-      '1,5',
-      '1:8mm',
-    ])
+    for (const text of ['', ' ', 'x', '1:', ':8', '2:8', '1:8:2', '1 8', '8 in', '1:x', '1,5', '1:8mm'])
       expect(parseTwist(text), text).toBeUndefined()
   })
 
@@ -256,31 +227,18 @@ describe('a twist as 1:N', () => {
     const millimetres = switchFields({ twist: inch }, [twist], mm, roundedFieldText).twist
     expect(millimetres?.text).toBe('1:305')
     expect(millimetres?.si).toBe(inch.si)
-    const back = switchFields(
-      { twist: millimetres as typeof inch },
-      [twist],
-      inches,
-      roundedFieldText,
-    )
+    const back = switchFields({ twist: millimetres as typeof inch }, [twist], inches, roundedFieldText)
     expect(back.twist?.text).toBe('1:12')
   })
 
   it('names the field error for text that is no twist, and the bound for a negative one', () => {
-    expect(fieldError(twist, fieldValueFromText('twist', inches, '1:x'), inches, en)).toBe(
-      'Enter a twist as 1:8 or 8.',
-    )
-    expect(fieldError(twist, fieldValueFromText('twist', inches, '1:'), inches, en)).toBe(
-      'Enter a twist as 1:8 or 8.',
-    )
-    expect(fieldError(twist, fieldValueFromText('twist', inches, ''), inches, en)).toBe(
-      'Enter a number for Twist.',
-    )
+    expect(fieldError(twist, fieldValueFromText('twist', inches, '1:x'), inches, en)).toBe('Enter a twist as 1:8 or 8.')
+    expect(fieldError(twist, fieldValueFromText('twist', inches, '1:'), inches, en)).toBe('Enter a twist as 1:8 or 8.')
+    expect(fieldError(twist, fieldValueFromText('twist', inches, ''), inches, en)).toBe('Enter a number for Twist.')
     expect(fieldError(twist, fieldValueFromText('twist', inches, '1:-8'), inches, en)).toBe(
       'Twist must be at least 0 in.',
     )
-    expect(
-      fieldError(twist, fieldValueFromText('twist', inches, '1:8'), inches, en),
-    ).toBeUndefined()
+    expect(fieldError(twist, fieldValueFromText('twist', inches, '1:8'), inches, en)).toBeUndefined()
     expect(fieldError(twist, fieldValueFromText('twist', inches, '0'), inches, en)).toBeUndefined()
   })
 })

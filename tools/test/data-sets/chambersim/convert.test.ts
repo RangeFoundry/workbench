@@ -202,9 +202,7 @@ describe('convert', () => {
           quality: 0.45,
         },
         note: 'Burn rate Ba fitted to 8 shotshell loads. Bulk density 650 kg/m3 as listed by tireur_reloaded.',
-        provenance: published(
-          cite(['scope', 'sourceModel'], { note: "Test fit to the maker's shotshell load data" }),
-        ),
+        provenance: published(cite(['scope', 'sourceModel'], { note: "Test fit to the maker's shotshell load data" })),
       },
       {
         id: 'csr-vihtavuori-test-n1',
@@ -276,8 +274,7 @@ describe('data-set:chambersim', () => {
     const dir = mkdtempSync(join(tmpdir(), 'chambersim-'))
     dirs.push(dir)
     const out = join(dir, 'chambersim-reloaded')
-    const api = async () =>
-      Response.json({ sha: commit, commit: { committer: { date: '2026-11-23T09:00:00Z' } } })
+    const api = async () => Response.json({ sha: commit, commit: { committer: { date: '2026-11-23T09:00:00Z' } } })
     const code = await main(['--commit', commit, '--from', fixture, '--out', out], dir, api)
     const files = readdirSync(out, { recursive: true, withFileTypes: true })
       .filter((f) => f.isFile())

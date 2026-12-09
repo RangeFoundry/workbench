@@ -75,9 +75,7 @@ export const overlayHelp: Partial<Record<Overlay, Message>> = {
   dispersion: msg(
     'Describes the shots fired: the ellipses holding 50 % and 95 % of a normal spread with their covariance; dashed. Absent below 2 shots.',
   ),
-  rings: msg(
-    "The rings of the active group's target and each shot's value, when a target is chosen (Group).",
-  ),
+  rings: msg("The rings of the active group's target and each shot's value, when a target is chosen (Group)."),
 }
 
 export type Selection = { group: string; index: number }
@@ -153,14 +151,9 @@ type ShotHandlers = {
 }
 
 /** The arrows, Home and End move the focus along the shots of the group (one tab stop per group). */
-function focusAlong(
-  e: KeyboardEvent<SVGElement>,
-  sel: Selection,
-  d: readonly [number, number] | undefined,
-) {
+function focusAlong(e: KeyboardEvent<SVGElement>, sel: Selection, d: readonly [number, number] | undefined) {
   e.preventDefault()
-  const shots =
-    e.currentTarget.parentElement?.parentElement?.querySelectorAll<SVGElement>('.shot-hit')
+  const shots = e.currentTarget.parentElement?.parentElement?.querySelectorAll<SVGElement>('.shot-hit')
   const last = (shots?.length ?? 1) - 1
   const step = d && d[0] + d[1] > 0 ? 1 : -1
   const to = e.key === 'Home' ? 0 : e.key === 'End' ? last : sel.index + step
@@ -168,13 +161,7 @@ function focusAlong(
 }
 
 /** The keys of a shot's mark: Alt+arrows nudge, arrows and Home and End move the focus, Delete removes, E or Space toggles. */
-function shotKey(
-  e: KeyboardEvent<SVGElement>,
-  sel: Selection,
-  s: Point,
-  frame: Frame | undefined,
-  h: ShotHandlers,
-) {
+function shotKey(e: KeyboardEvent<SVGElement>, sel: Selection, s: Point, frame: Frame | undefined, h: ShotHandlers) {
   const d = arrows[e.key]
   if (d && e.altKey && frame) {
     // also keeps Alt+Left from going back in the history
@@ -280,17 +267,7 @@ function AimMark({
 }
 
 /** The magnifier above and left of the pointer, so a finger does not cover it; `children` is the drawing again. */
-function Loupe({
-  at: loupe,
-  k,
-  id,
-  children,
-}: {
-  at: Point
-  k: number
-  id: string
-  children: ReactNode
-}) {
+function Loupe({ at: loupe, k, id, children }: { at: Point; k: number; id: string; children: ReactNode }) {
   const r = 60 * k
   const at = { x: loupe.x - 1.4 * r, y: loupe.y - 1.4 * r }
   const z = 4
@@ -302,16 +279,11 @@ function Loupe({
       <g clipPath={`url(#${id}-loupe)`}>
         <rect x={at.x - r} y={at.y - r} width={2 * r} height={2 * r} className="loupe-bg" />
         {/* drawn again, not a <use>: rules like .target-canvas .shot-mark miss a use's shadow tree */}
-        <g transform={`translate(${at.x} ${at.y}) scale(${z}) translate(${-loupe.x} ${-loupe.y})`}>
-          {children}
-        </g>
+        <g transform={`translate(${at.x} ${at.y}) scale(${z}) translate(${-loupe.x} ${-loupe.y})`}>{children}</g>
       </g>
       <circle cx={at.x} cy={at.y} r={r} className="loupe-halo" />
       <circle cx={at.x} cy={at.y} r={r} className="loupe-ring" />
-      <path
-        className="loupe-cross"
-        d={`M${at.x - r} ${at.y}h${2 * r}M${at.x} ${at.y - r}v${2 * r}`}
-      />
+      <path className="loupe-cross" d={`M${at.x - r} ${at.y}h${2 * r}M${at.x} ${at.y - r}v${2 * r}`} />
     </>
   )
 }
@@ -402,20 +374,10 @@ function OverlayShapes(p: GroupOverlayParts) {
     <>
       {on('box') && box4 && <polygon className="ov-box" points={polyline(box4.map(v))} />}
       {p.ellipses.map((e) => (
-        <polygon
-          key={`${e.kind} ${e.p}`}
-          className={`ov-ellipse ov-${e.kind}`}
-          points={polyline(e.pts)}
-        />
+        <polygon key={`${e.kind} ${e.p}`} className={`ov-ellipse ov-${e.kind}`} points={polyline(e.pts)} />
       ))}
       {on('axis') && ends && (
-        <line
-          className="ov-axis"
-          x1={v(ends[0]).x}
-          y1={v(ends[0]).y}
-          x2={v(ends[1]).x}
-          y2={v(ends[1]).y}
-        />
+        <line className="ov-axis" x1={v(ends[0]).x} y1={v(ends[0]).y} x2={v(ends[1]).x} y2={v(ends[1]).y} />
       )}
       {on('spread') && pair && (
         <line
@@ -426,25 +388,11 @@ function OverlayShapes(p: GroupOverlayParts) {
           y2={v(nth(g.shots, pair[1])).y}
         />
       )}
-      {on('aim') && g.aim && c && (
-        <line className="ov-aim" x1={c.x} y1={c.y} x2={v(g.aim).x} y2={v(g.aim).y} />
-      )}
+      {on('aim') && g.aim && c && <line className="ov-aim" x1={c.x} y1={c.y} x2={v(g.aim).x} y2={v(g.aim).y} />}
       {ex && c && (
-        <line
-          className="ov-excluded"
-          x1={c.x}
-          y1={c.y}
-          x2={ex.x}
-          y2={ex.y}
-          markerEnd={`url(#${p.id}-arrow)`}
-        />
+        <line className="ov-excluded" x1={c.x} y1={c.y} x2={ex.x} y2={ex.y} markerEnd={`url(#${p.id}-arrow)`} />
       )}
-      {c && (
-        <path
-          className="ov-centre"
-          d={`M${c.x - 4 * k} ${c.y}h${8 * k}M${c.x} ${c.y - 4 * k}v${8 * k}`}
-        />
-      )}
+      {c && <path className="ov-centre" d={`M${c.x - 4 * k} ${c.y}h${8 * k}M${c.x} ${c.y - 4 * k}v${8 * k}`} />}
     </>
   )
 }
@@ -478,14 +426,10 @@ function excludedEnd(
 }
 
 /** Every line of a group is in the scene before a label is placed, so no label lands on one. */
-function addSegments(
-  scene: LabelScene,
-  o: Pick<GroupOverlayParts, 'ellipses' | 'ends' | 'c' | 'ex' | 'on' | 'v'>,
-) {
+function addSegments(scene: LabelScene, o: Pick<GroupOverlayParts, 'ellipses' | 'ends' | 'c' | 'ex' | 'on' | 'v'>) {
   const { ellipses, ends, c, ex, on, v } = o
   for (const e of ellipses)
-    for (const [i, p] of e.pts.entries())
-      scene.segments.push([p, nth(e.pts, (i + 1) % e.pts.length)])
+    for (const [i, p] of e.pts.entries()) scene.segments.push([p, nth(e.pts, (i + 1) % e.pts.length)])
   if (on('axis') && ends) scene.segments.push([v(ends[0]), v(ends[1])])
   if (ex && c) scene.segments.push([c, ex])
 }
@@ -513,12 +457,7 @@ function overlayLabels(p: GroupOverlayParts, label: Labeller, t: Translator['t']
 }
 
 /** One group's overlays: its segments enter the scene, then its labels are placed. */
-function overlayOf(
-  g: TargetSheet['groups'][number],
-  scene: LabelScene,
-  ctx: OverlayContext,
-  label: Labeller,
-) {
+function overlayOf(g: TargetSheet['groups'][number], scene: LabelScene, ctx: OverlayContext, label: Labeller) {
   const { overlays, active, k, v, id } = ctx
   const s = groupStatisticsOf(g)
   const c = s.centre && v(s.centre)
@@ -706,9 +645,7 @@ export function TargetCanvas({
   useEffect(() => {
     const el = wrap.current
     if (!el) return
-    const seen = new ResizeObserver(() =>
-      setSize({ w: el.clientWidth || 1, h: el.clientHeight || 1 }),
-    )
+    const seen = new ResizeObserver(() => setSize({ w: el.clientWidth || 1, h: el.clientHeight || 1 }))
     seen.observe(el)
     return () => seen.disconnect()
   }, [])
@@ -883,12 +820,7 @@ export function TargetCanvas({
   )
 
   return (
-    <div
-      ref={wrap}
-      className="target-canvas"
-      data-tool={tool}
-      aria-hidden={still ? true : undefined}
-    >
+    <div ref={wrap} className="target-canvas" data-tool={tool} aria-hidden={still ? true : undefined}>
       <svg
         ref={svg}
         role="application"
@@ -931,11 +863,7 @@ export function TargetCanvas({
         </defs>
         {frame &&
           sheet.groups.map((g) => (
-            <g
-              key={g.id}
-              style={{ color: g.colour }}
-              data-dim={(active !== undefined && g.id !== active) || undefined}
-            >
+            <g key={g.id} style={{ color: g.colour }} data-dim={(active !== undefined && g.id !== active) || undefined}>
               {g.aim && (
                 <AimMark
                   at={v(g.aim)}
@@ -948,8 +876,7 @@ export function TargetCanvas({
                 const sel = { group: g.id, index: i }
                 const isSel = selected?.group === g.id && selected.index === i
                 // the selected shot of the active group, else its first, is the group's tab stop
-                const stop =
-                  selected?.group === g.id && selected.index < g.shots.length ? selected.index : 0
+                const stop = selected?.group === g.id && selected.index < g.shots.length ? selected.index : 0
                 return (
                   // oxlint-disable-next-line react/no-array-index-key -- shots keep their order
                   <g key={i}>
@@ -1043,8 +970,7 @@ export function TargetCanvas({
           onPointerMove={(e) => {
             const d = drag.current
             const r = wrap.current?.getBoundingClientRect()
-            if (d?.kind === 'stats' && r)
-              setStatsAt({ x: e.clientX - r.left - d.dx, y: e.clientY - r.top - d.dy })
+            if (d?.kind === 'stats' && r) setStatsAt({ x: e.clientX - r.left - d.dx, y: e.clientY - r.top - d.dy })
           }}
           onPointerUp={end}
         >

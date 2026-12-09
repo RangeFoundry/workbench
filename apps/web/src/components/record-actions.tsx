@@ -1,13 +1,5 @@
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Button,
-  type ButtonProps,
-  CopyButton,
-  Popover,
-  Tooltip,
-  UnstyledButton,
-} from '@mantine/core'
+import { ActionIcon, Button, type ButtonProps, CopyButton, Popover, Tooltip, UnstyledButton } from '@mantine/core'
 import { useClipboard } from '@mantine/hooks'
 import {
   ArrowLeftRight,
@@ -165,22 +157,12 @@ export function RecordActions({
         </LinkButton>
       )}
       {design && (
-        <LinkButton
-          href={design}
-          icon={<Pencil aria-hidden="true" />}
-          className="bar-icon"
-          tip={openInDesigner}
-        >
+        <LinkButton href={design} icon={<Pencil aria-hidden="true" />} className="bar-icon" tip={openInDesigner}>
           {openInDesigner}
         </LinkButton>
       )}
       {compare && (
-        <LinkButton
-          href={compare}
-          icon={<ArrowLeftRight aria-hidden="true" />}
-          className="bar-icon"
-          tip={compareThem}
-        >
+        <LinkButton href={compare} icon={<ArrowLeftRight aria-hidden="true" />} className="bar-icon" tip={compareThem}>
           {compareThem}
         </LinkButton>
       )}

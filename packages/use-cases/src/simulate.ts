@@ -19,15 +19,7 @@ import {
   solidFillLimit,
 } from '@rangefoundry/ballistics'
 import type { Catalogue } from '@rangefoundry/catalog'
-import {
-  type Bullet,
-  fromSi,
-  type Load,
-  ladderStepKinds,
-  type Powder,
-  toSi,
-  userDataFile,
-} from '@rangefoundry/schema'
+import { type Bullet, fromSi, type Load, ladderStepKinds, type Powder, toSi, userDataFile } from '@rangefoundry/schema'
 import { z } from 'zod'
 import { resistanceGapText } from './advisory-text.ts'
 import { assertFinite, notice, resolvedRecord, unprocessable } from './answer.ts'
@@ -113,10 +105,8 @@ function loadFileRecords(catalogue: Catalogue, record: Load) {
   const cartridgeId = catalogueCartridgeOf(record)
   const cartridge: CartridgeWithSpecs | undefined =
     cartridgeId === undefined ? undefined : findCartridge(catalogue, cartridgeId)
-  const bullet: Bullet | undefined =
-    bulletId === undefined ? undefined : findBullet(catalogue, bulletId)
-  const powder: Powder | undefined =
-    powderId === undefined ? undefined : findPowder(catalogue, powderId)
+  const bullet: Bullet | undefined = bulletId === undefined ? undefined : findBullet(catalogue, bulletId)
+  const powder: Powder | undefined = powderId === undefined ? undefined : findPowder(catalogue, powderId)
   const manufacturer = powder && catalogue.get('manufacturer', powder.manufacturer)
   const powderLabel = powder && `${manufacturer?.name ?? powder.manufacturer} ${powder.name}`
   return { cartridge, bullet, powder, powderLabel }
@@ -136,10 +126,7 @@ type SummaryInputs = {
 }
 
 /** The summary of a valid step, with the solid-fill and resistance warnings of a simulation. */
-function summarizeStep(
-  s: ValidStep,
-  { bulkDensity, chamberVolume, density, powderLabel, missing }: SummaryInputs,
-) {
+function summarizeStep(s: ValidStep, { bulkDensity, chamberVolume, density, powderLabel, missing }: SummaryInputs) {
   const ratio = loadRatio(s.charge, bulkDensity, chamberVolume)
   const warnings: Warning[] = [...s.warnings]
   if (powderLabel && missing.length > 0)
@@ -198,10 +185,7 @@ function shownStep(all: SimulateStep[], around: boolean) {
 }
 
 /** The `resolved` part of a simulation: the run's cartridge and the records with the fields they supplied. */
-function resolvedRecords(
-  cartridge: unknown,
-  { bullet, powder, resistance, summary }: AnswerInputs,
-) {
+function resolvedRecords(cartridge: unknown, { bullet, powder, resistance, summary }: AnswerInputs) {
   return {
     cartridge,
     bullet: bullet && resolvedRecord(bullet, resistance && bullet.length ? ['length'] : []),
@@ -269,8 +253,7 @@ function needChargesAboveZero(charge: number, ladder: InteriorBody['ladder']) {
   if (!ladder) return
   const below = { up: 0, down: ladder.stepCount - 1, around: (ladder.stepCount - 1) / 2 }
   const lowest = charge - below[ladder.direction ?? 'up'] * ladder.chargeStep
-  if (lowest <= 0)
-    throw new InputError({ code: 'ladderChargeNotAboveZero', params: { charge: grams(lowest) } })
+  if (lowest <= 0) throw new InputError({ code: 'ladderChargeNotAboveZero', params: { charge: grams(lowest) } })
 }
 
 /** The bulk density of the run, kg/m3: the file's own, else the powder record's. */
@@ -288,10 +271,7 @@ function takeSensitivity(load: InteriorLoad, powder: Powder | undefined) {
 /** The file's charge ladder as the interior body takes it; none for one step or another kind. */
 function chargeLadderOf(ladder: NonNullable<Load['analysis']>['ladder']) {
   const step = ladder?.step && toSi(ladderStepKinds[ladder.kind ?? 'charge'], ladder.step)
-  return ladder &&
-    (ladder.kind ?? 'charge') === 'charge' &&
-    ladder.stepCount > 1 &&
-    step !== undefined
+  return ladder && (ladder.kind ?? 'charge') === 'charge' && ladder.stepCount > 1 && step !== undefined
     ? { chargeStep: step, stepCount: ladder.stepCount, direction: ladder.direction }
     : undefined
 }
@@ -321,8 +301,7 @@ function bodyParser({
         ...(chargeLadder && { ladder: chargeLadder }),
       })
     } catch (error) {
-      if (error instanceof z.ZodError)
-        throw new z.ZodError(error.issues.map((i) => fileIssue(i, path)))
+      if (error instanceof z.ZodError) throw new z.ZodError(error.issues.map((i) => fileIssue(i, path)))
       throw error
     }
   }
@@ -359,11 +338,7 @@ function noCartridgeRefusal(record: Load, path: Path) {
 }
 
 /** An empty bore area takes the cartridge record's, as the workbench fills it, with the record's land diameter as the bore. */
-function fillBoreArea(
-  load: InteriorLoad,
-  cartridge: CartridgeWithSpecs | undefined,
-  values: Record<string, number>,
-) {
+function fillBoreArea(load: InteriorLoad, cartridge: CartridgeWithSpecs | undefined, values: Record<string, number>) {
   if (cartridge && values['boreArea'] === undefined)
     load.chamber.boreArea = toSi(
       'area',

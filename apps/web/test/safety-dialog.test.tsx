@@ -13,20 +13,13 @@ function buttons(required: boolean) {
   const html = renderToStaticMarkup(
     <I18nProvider i18n={linguiOf('en')}>
       <MantineProvider>
-        <SafetyActions
-          required={required}
-          onAccept={() => {}}
-          onDecline={() => {}}
-          onClose={() => {}}
-        />
+        <SafetyActions required={required} onAccept={() => {}} onDecline={() => {}} onClose={() => {}} />
       </MantineProvider>
     </I18nProvider>,
   )
   stop()
   expect(missing).toEqual([])
-  return [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) =>
-    replaceUntilStable(m[1] ?? '', /<[^>]+>/g),
-  )
+  return [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => replaceUntilStable(m[1] ?? '', /<[^>]+>/g))
 }
 
 it('a required notice offers Decline and I accept', () => {

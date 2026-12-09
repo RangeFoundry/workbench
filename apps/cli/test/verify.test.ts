@@ -6,9 +6,7 @@ import { rowsPath } from './data.ts'
 import { recordRoots, rootWithEstimate, rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const options = { rows: rowsPath, records: recordRoots, split: 'validation', final: false } as const
@@ -65,12 +63,7 @@ describe('verify on the validation split', () => {
 
   it('groups by powder family and by powder', async () => {
     const r = await verify(options)
-    expect(Object.keys(r.byFamily)).toEqual([
-      'double/extruded',
-      'single/ball',
-      'unknown',
-      'unspecified/flake',
-    ])
+    expect(Object.keys(r.byFamily)).toEqual(['double/extruded', 'single/ball', 'unknown', 'unspecified/flake'])
     expectDouble(r.byFamily['double/extruded'])
     expectSingle(r.byFamily['single/ball'])
     expect(r.byFamily.unknown?.rows).toMatchObject({ inSplit: 1, used: 0 })
@@ -100,10 +93,7 @@ describe('verify: the model version', () => {
       ]),
     )
     expect((await verify({ ...options, rows: other })).modelVersion).not.toBe(same.modelVersion)
-    const worse = await verify(
-      options,
-      new URL('./fixtures/worse-model.mjs', import.meta.url).pathname,
-    )
+    const worse = await verify(options, new URL('./fixtures/worse-model.mjs', import.meta.url).pathname)
     expect(worse.modelVersion).not.toBe(same.modelVersion)
     expect(worse.model).toMatch(/worse-model\.mjs$/)
   })
@@ -183,10 +173,7 @@ describe('verify with an estimated case capacity', () => {
       capacity: 'estimated',
     }
     expect(after.rows).toEqual([...(before.rows ?? []), estimated])
-    expect(after.estimatedCapacity?.velocity?.median).toBeCloseTo(
-      Math.abs(after.rows?.at(-1)?.velocity ?? 0),
-      12,
-    )
+    expect(after.estimatedCapacity?.velocity?.median).toBeCloseTo(Math.abs(after.rows?.at(-1)?.velocity ?? 0), 12)
   })
 })
 

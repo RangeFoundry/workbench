@@ -1,9 +1,5 @@
 /** For `useSyncExternalStore`; other tabs follow a change, and where storage refuses, the last choice holds for the page; `write` returns null to remove the key. */
-export function storedChoice<T>(
-  key: string,
-  parse: (text: string | null) => T,
-  write: (value: T) => string | null,
-) {
+export function storedChoice<T>(key: string, parse: (text: string | null) => T, write: (value: T) => string | null) {
   const listeners = new Set<() => void>()
   let page: { value: T; stored: boolean } | undefined
   // the same value while the text is unchanged, as useSyncExternalStore needs

@@ -23,10 +23,7 @@ const listed = { id: 'issf-air', organization: 'ISSF', name: 'Air' }
 
 beforeEach(() => {
   vi.mocked(storedRecords).mockResolvedValue({
-    records: [
-      design('a1', 'Club face', complete),
-      design('b2', 'Half done', { rings: [{}], events: [] }),
-    ],
+    records: [design('a1', 'Club face', complete), design('b2', 'Half done', { rings: [{}], events: [] })],
     invalid: [],
   })
   vi.mocked(apiFetch).mockResolvedValue(Response.json({ items: [listed] }))

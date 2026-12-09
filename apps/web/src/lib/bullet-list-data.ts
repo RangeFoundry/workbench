@@ -22,28 +22,21 @@ export function listCells(b: BulletRow, system: UnitSystem) {
       b.diameter === null
         ? ''
         : inchText(
-            formatNumber(
-              system.length.fromSi(toSi('length', b.diameter)),
-              system.length.symbol === 'in' ? 4 : 3,
-            ),
+            formatNumber(system.length.fromSi(toSi('length', b.diameter)), system.length.symbol === 'in' ? 4 : 3),
             system.length.symbol,
           ),
     sectionalDensity:
-      sd === undefined
-        ? ''
-        : formatNumber(system.sectionalDensity.fromSi(sd), system.sectionalDensity.decimals),
+      sd === undefined ? '' : formatNumber(system.sectionalDensity.fromSi(sd), system.sectionalDensity.decimals),
   }
 }
 
 /** A G1 or G7 column's cell: the coefficient to 3 decimals, lb/in²; empty without one. */
-export const coefficientText = (value: number | null) =>
-  value === null ? '' : formatNumber(value, 3)
+export const coefficientText = (value: number | null) => (value === null ? '' : formatNumber(value, 3))
 
 const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** A tip, base or structure value as a word, hyphens as spaces: "hollow point". */
-const kindWord = (i18n: I18n, value: string) =>
-  sayLingui(i18n, rawWording(value)).replaceAll('-', ' ')
+const kindWord = (i18n: I18n, value: string) => sayLingui(i18n, rawWording(value)).replaceAll('-', ' ')
 
 /** A list item's construction as a name: "Cup and core", "Lead core". */
 export function constructionText(i18n: I18n, value: string) {

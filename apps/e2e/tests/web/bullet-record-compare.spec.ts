@@ -7,9 +7,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 const card = (page: Page, label: RegExp) =>
   page.locator('.fact-cards .fact-card').filter({ has: page.locator('dt', { hasText: label }) })
 
-test('the bullet record shows both BCs in one card, the type, and the tags at 12 px', async ({
-  page,
-}) => {
+test('the bullet record shows both BCs in one card, the type, and the tags at 12 px', async ({ page }) => {
   await gotoHydrated(page, '/bullets/fixture-bullet-168')
   // G1 and G7 share a card
   const bc = card(page, /^BC G1/)
@@ -20,18 +18,13 @@ test('the bullet record shows both BCs in one card, the type, and the tags at 12
   expect(await tag.evaluate((e) => getComputedStyle(e).fontSize)).toBe('12px')
 })
 
-test('the bullet drawing labels a length in fixed decimals per unit; its notes name no symbols', async ({
-  page,
-}) => {
+test('the bullet drawing labels a length in fixed decimals per unit; its notes name no symbols', async ({ page }) => {
   await gotoHydrated(page, '/bullets/fixture-bullet-168')
   const drawing = page.locator('main figure.drawing-figure svg.drawing.screen-only')
   // metric: 2 decimals, the trailing zero kept
   await expect(drawing.getByText('L 30.50', { exact: true })).toHaveCount(1)
   await expect(drawing.getByText('∅d 7.82', { exact: true })).toHaveCount(1)
-  await page
-    .getByRole('radiogroup', { name: 'Length unit' })
-    .getByText('in', { exact: true })
-    .click()
+  await page.getByRole('radiogroup', { name: 'Length unit' }).getByText('in', { exact: true }).click()
   await expect(drawing.getByText('L 1.2008', { exact: true })).toHaveCount(1)
   await page.getByRole('button', { name: 'Drawing notes' }).click()
   const notes = page.locator('.drawing-notes')
@@ -39,9 +32,7 @@ test('the bullet drawing labels a length in fixed decimals per unit; its notes n
   await expect(notes).not.toContainText('Symbols:')
 })
 
-test('the bullet data search looks through every group and names the table when nothing matches', async ({
-  page,
-}) => {
+test('the bullet data search looks through every group and names the table when nothing matches', async ({ page }) => {
   await gotoHydrated(page, '/bullets/fixture-bullet-168')
   const groups = page.getByRole('radiogroup', { name: 'Bullet data: group' })
   const data = page.getByRole('table', { name: 'Bullet data' })
@@ -61,14 +52,10 @@ test('the bullet data search looks through every group and names the table when 
   await expect(shown.filter({ hasText: 'Mass' })).toHaveCount(0)
 })
 
-test('on a phone the bullet record keeps Use in workbench in view and the full name as its title', async ({
-  page,
-}) => {
+test('on a phone the bullet record keeps Use in workbench in view and the full name as its title', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/bullets/fixture-bullet-168')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Fixture Bullets 30 Cal 168 gr HPBT Fixture',
-  )
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fixture Bullets 30 Cal 168 gr HPBT Fixture')
   const workbench = page.locator('main .phone-action')
   await expect(workbench).toBeVisible()
   await expect(workbench).toHaveAttribute('href', based('/workbench/?bullet=fixture-bullet-168'))
@@ -77,9 +64,7 @@ test('on a phone the bullet record keeps Use in workbench in view and the full n
   await expect(workbench).toBeHidden()
 })
 
-test('the comparison puts the key values first, each with its difference to the first bullet', async ({
-  page,
-}) => {
+test('the comparison puts the key values first, each with its difference to the first bullet', async ({ page }) => {
   await gotoHydrated(page, '/bullets/compare?ids=fixture-bullet-168,fixture-bullet-150')
   const table = page.getByRole('table', { name: 'Bullet data' })
   const key = table.locator('tbody').first()
@@ -96,14 +81,10 @@ test('the comparison puts the key values first, each with its difference to the 
   const mass = key.getByRole('row').filter({ hasText: 'Mass' })
   await expect(mass).toHaveAttribute('data-differs', 'true')
   await expect(mass.getByRole('cell').nth(2)).toContainText('(−1.17)')
-  await expect(
-    key.getByRole('row').filter({ hasText: 'Diameter' }).getByRole('cell').nth(2),
-  ).toContainText('(±0.00)')
+  await expect(key.getByRole('row').filter({ hasText: 'Diameter' }).getByRole('cell').nth(2)).toContainText('(±0.00)')
   // the drawings follow the table
   const [data, drawings] = await Promise.all(
-    ['Bullet data', 'Drawings'].map((name) =>
-      page.getByRole('heading', { name, exact: true }).boundingBox(),
-    ),
+    ['Bullet data', 'Drawings'].map((name) => page.getByRole('heading', { name, exact: true }).boundingBox()),
   )
   expect(data?.y).toBeLessThan(drawings?.y ?? 0)
 })
@@ -122,23 +103,14 @@ test('a compared bullet has Use in workbench; Add bullet opens the bullet search
   })
   await unit.getByText('in', { exact: true }).click()
   await expect(
-    page
-      .getByRole('table', { name: 'Bullet data' })
-      .getByRole('row')
-      .filter({ hasText: 'Length' })
-      .first(),
+    page.getByRole('table', { name: 'Bullet data' }).getByRole('row').filter({ hasText: 'Length' }).first(),
   ).toContainText('1.2008')
   await page.getByRole('button', { name: 'Add bullet' }).click()
   await expect(page.getByRole('dialog', { name: 'Choose a bullet' })).toBeVisible()
 })
 
-test('an address naming ids twice compares the first list, as the address keeps both', async ({
-  page,
-}) => {
-  await gotoHydrated(
-    page,
-    '/bullets/compare?ids=fixture-bullet-168,fixture-bullet-150&ids=fixture-bullet-150',
-  )
+test('an address naming ids twice compares the first list, as the address keeps both', async ({ page }) => {
+  await gotoHydrated(page, '/bullets/compare?ids=fixture-bullet-168,fixture-bullet-150&ids=fixture-bullet-150')
   await expect(page.getByRole('table', { name: 'Bullet data' })).toBeVisible()
   await expect(
     page.getByRole('link', {
@@ -152,13 +124,8 @@ test('an address naming ids twice compares the first list, as the address keeps 
   ])
 })
 
-test('the comparison without bullets says so without a warning and offers the list', async ({
-  page,
-}) => {
+test('the comparison without bullets says so without a warning and offers the list', async ({ page }) => {
   await gotoHydrated(page, '/bullets/compare')
   await expect(page.getByText('No bullets chosen.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Choose bullets' })).toHaveAttribute(
-    'href',
-    based('/bullets/'),
-  )
+  await expect(page.getByRole('link', { name: 'Choose bullets' })).toHaveAttribute('href', based('/bullets/'))
 })

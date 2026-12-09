@@ -17,22 +17,15 @@ export interface Table {
  * without rows, JSON that does not parse or is no list of objects, or no delimiter. The app words it.
  */
 export type TableReadDiagnostic = ReaderDiagnostic<
-  | 'noTwoColumns'
-  | 'tooManyColumns'
-  | 'tooManyCells'
-  | 'headerOnly'
-  | 'jsonMalformed'
-  | 'jsonNotTable'
-  | 'noDelimiter'
+  'noTwoColumns' | 'tooManyColumns' | 'tooManyCells' | 'headerOnly' | 'jsonMalformed' | 'jsonNotTable' | 'noDelimiter'
 >
 
 /** A table, or the refusal that says why the input is none. */
 export type TableRead = { table: Table } | { refusal: TableReadDiagnostic }
 
-const refused = (
-  code: TableReadDiagnostic['code'],
-  params: TableReadDiagnostic['params'] = {},
-): TableRead => ({ refusal: { code, params } })
+const refused = (code: TableReadDiagnostic['code'], params: TableReadDiagnostic['params'] = {}): TableRead => ({
+  refusal: { code, params },
+})
 
 type TableDelimiter = ',' | ';' | '\t'
 
@@ -59,8 +52,7 @@ const spaceOrTab = /^[ \t]$/
 const isBlank = (row: string[]) => row.every((x) => x.trim() === '')
 
 /** The length of the line break at `i`: 2 for CR LF, else 1. */
-const lineBreakLength = (text: string, i: number) =>
-  text.charAt(i) === '\r' && text.charAt(i + 1) === '\n' ? 2 : 1
+const lineBreakLength = (text: string, i: number) => (text.charAt(i) === '\r' && text.charAt(i + 1) === '\n' ? 2 : 1)
 
 /** A quoted cell may follow spaces and span lines, blank rows are left out; cells past `maxColumn + 1` in a row are dropped and splitting stops past `maxCells` cells, enough for the size refusal. */
 function splitRows(text: string, delimiter: TableDelimiter): string[][] {
@@ -131,8 +123,7 @@ const numberLike = /^[+-]?(\d+([.,]\d+)?|[.,]\d+)$/
 /** Letters of a spreadsheet column: 0 is A, 26 is AA. */
 function columnLetters(i: number): string {
   let letters = ''
-  for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26))
-    letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters
+  for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters
   return letters
 }
 
@@ -155,8 +146,7 @@ export function tableOfRows(raw: string[][]): TableRead {
   const padded = raw.map((r) => Array.from({ length: width }, (_, i) => (r[i] ?? '').trim()))
   const first = padded[0] ?? []
   const filled = first.filter((c) => c !== '')
-  const hasHeader =
-    filled.length > 0 && filled.filter((c) => numberLike.test(c)).length * 2 < filled.length
+  const hasHeader = filled.length > 0 && filled.filter((c) => numberLike.test(c)).length * 2 < filled.length
   const header = hasHeader
     ? first.map((c, i) => c || `Column ${columnLetters(i)}`)
     : first.map((_, i) => `Column ${columnLetters(i)}`)
@@ -186,9 +176,7 @@ function tableOfObjects(list: unknown): TableRead | undefined {
     table: {
       header: keys,
       hasHeader: true,
-      rows: objects.map((o) =>
-        keys.map((k) => jsonCellText(Object.hasOwn(o, k) ? o[k] : undefined)),
-      ),
+      rows: objects.map((o) => keys.map((k) => jsonCellText(Object.hasOwn(o, k) ? o[k] : undefined))),
     },
   }
 }

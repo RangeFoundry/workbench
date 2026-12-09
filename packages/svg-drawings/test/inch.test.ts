@@ -4,13 +4,7 @@ import { type FigureModel, figureModel } from '../src/cartridge/figure.ts'
 import type { recordFigures } from '../src/cartridge/figures.ts'
 import { regions, regionText } from '../src/cartridge/regions.ts'
 import * as face from '../src/core/face.ts'
-import {
-  arrowheadCorners,
-  boxesOverlap,
-  labelCorners,
-  polygonsOverlap,
-  segHitsBox,
-} from '../src/core/geometry.ts'
+import { arrowheadCorners, boxesOverlap, labelCorners, polygonsOverlap, segHitsBox } from '../src/core/geometry.ts'
 import { figureFrame } from '../src/core/layout.ts'
 import type { PartPoint } from '../src/core/section.ts'
 import { labelText } from '../src/core/text.ts'
@@ -29,17 +23,13 @@ describe('length texts', () => {
     expect(lengthText(11.95)).toBe('11.95')
     expect(lengthText(11.95, 'in')).toBe('.4705')
     expect(lengthText(71.48, 'in')).toBe('2.8142')
-    expect(labelText({ kind: 'diameter', symbol: 'R1', value: 11.95 }, 'in')).toBe(
-      `${face.diameterSign}R1 .4705`,
-    )
-    expect(labelText({ kind: 'length', symbol: 'L6', value: 71.48, derived: true }, 'in')).toBe(
-      '(L6 2.8142)',
-    )
+    expect(labelText({ kind: 'diameter', symbol: 'R1', value: 11.95 }, 'in')).toBe(`${face.diameterSign}R1 .4705`)
+    expect(labelText({ kind: 'length', symbol: 'L6', value: 71.48, derived: true }, 'in')).toBe('(L6 2.8142)')
     expect(labelText({ kind: 'angle', symbol: 'alpha', value: 20 }, 'in')).toBe('α 20°')
     expect(labelText({ kind: 'radius', symbol: 'Rt/R', value: 0.55 }, 'in')).toBe('Rt/R 0.55')
-    expect(
-      regionText({ name: 'neck', values: [{ symbol: 'H2', value: -0.0254 }] } as never, 'in'),
-    ).toBe('H2 −.0010 conflict')
+    expect(regionText({ name: 'neck', values: [{ symbol: 'H2', value: -0.0254 }] } as never, 'in')).toBe(
+      'H2 −.0010 conflict',
+    )
   })
 
   it('prints fixed lengths (the bullet drawing) in mm to 2 decimals, rounded as the decimal text reads', () => {
@@ -88,8 +78,7 @@ function labelFailures(
   for (const m of layout.labels.slice(k + 1))
     if (boxesOverlap(l, m)) failures.push(what(`${l.owner} text overlaps ${m.owner}`))
   for (const s of layout.segs)
-    if (s.owner !== l.owner && segHitsBox(s, l))
-      failures.push(what(`${s.owner} line crosses ${l.owner} text`))
+    if (s.owner !== l.owner && segHitsBox(s, l)) failures.push(what(`${s.owner} line crosses ${l.owner} text`))
   for (const t of tips)
     if (t.owner !== l.owner && polygonsOverlap(t.corners, corners))
       failures.push(what(`${t.owner} arrowhead on ${l.owner} text`))
@@ -111,8 +100,7 @@ function mediumFailures(f: Shown, medium: string, model: FigureModel) {
       owner: t.owner,
       corners: arrowheadCorners(t),
     }))
-    for (const k of layout.labels.keys())
-      failures.push(...labelFailures(what, layout, k, tips, inside))
+    for (const k of layout.labels.keys()) failures.push(...labelFailures(what, layout, k, tips, inside))
   }
   return failures
 }
@@ -142,8 +130,7 @@ function figureFailures(record: (typeof current)[number], f: Shown, em: number, 
 
 it('lays out every CIP figure in inches with its texts clear, inside the frame, at 11 px', () => {
   const failures: string[] = []
-  for (const { record, f, em, across } of inchFigures)
-    failures.push(...figureFailures(record, f, em, across))
+  for (const { record, f, em, across } of inchFigures) failures.push(...figureFailures(record, f, em, across))
   expect(failures).toEqual([])
 }, 300_000)
 
@@ -175,8 +162,9 @@ it('dimensions a bullet in inches, the ratio Rt/R unchanged', () => {
     undimensioned: [],
   } as unknown as Parameters<typeof bulletFigureModel>[0]
   const m = bulletFigureModel(p, 'screen', bulletScreenEm(p, 'in'), 0, 'in')
-  expect(
-    m.layers.bullet.labels.map((l) => l.text).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
-  ).toEqual(['L 1.2205', `${face.diameterSign}d .3079`])
+  expect(m.layers.bullet.labels.map((l) => l.text).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
+    'L 1.2205',
+    `${face.diameterSign}d .3079`,
+  ])
   expect(m.scale.note).toBe('Dimensions in inches')
 })

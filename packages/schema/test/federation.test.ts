@@ -53,9 +53,7 @@ describe('federation', () => {
   it('accepts a national and an international federation', () => {
     expect(federation.safeParse(validFederation).success).toBe(true)
     const world = { ...validFederation, id: 'test-world', country: 'international' }
-    expect(federation.safeParse({ ...world, internationalFederation: undefined }).success).toBe(
-      true,
-    )
+    expect(federation.safeParse({ ...world, internationalFederation: undefined }).success).toBe(true)
   })
 
   it('refuses a country that is no ISO code, a document without its hash or https link and unknown keys', () => {
@@ -99,11 +97,7 @@ describe('discipline', () => {
     expectIssueAt(discipline, noSection, 'section')
     const noUnit = { ...validDiscipline, distance: mm(50000) }
     expectIssueAt(discipline, noUnit, 'distance.unit')
-    expectIssueAt(
-      discipline,
-      { ...validDiscipline, distance: { ...mm(50000), unit: 'ft' } },
-      'distance.unit',
-    )
+    expectIssueAt(discipline, { ...validDiscipline, distance: { ...mm(50000), unit: 'ft' } }, 'distance.unit')
     const both = { ...validDiscipline, distance: { ...mm(50000), unit: 'm/yd' } }
     expect(discipline.safeParse(both).success).toBe(true)
   })
@@ -129,9 +123,7 @@ const rules = {
   },
   sighters: 'unlimited',
   seriesShots: 10,
-  timeLimits: [
-    { duration: { value: 1800, raw: '30 min' }, covers: 'discipline', includesSighters: true },
-  ],
+  timeLimits: [{ duration: { value: 1800, raw: '30 min' }, covers: 'discipline', includesSighters: true }],
 }
 
 describe('discipline rules', () => {
@@ -146,11 +138,7 @@ describe('discipline rules', () => {
     expectIssueAt(discipline, withRules({ firearm: 'shotgun' }), 'rules.firearm')
     expectIssueAt(discipline, withRules({ positions: [] }), 'rules.positions')
     expectIssueAt(discipline, withRules({ positions: ['lying'] }), 'rules.positions.0')
-    expectIssueAt(
-      discipline,
-      withRules({ minTriggerWeight: { value: 0 } }),
-      'rules.minTriggerWeight.value',
-    )
+    expectIssueAt(discipline, withRules({ minTriggerWeight: { value: 0 } }), 'rules.minTriggerWeight.value')
     expectIssueAt(discipline, withRules({ sighters: 'many' }), 'rules.sighters')
     expectIssueAt(discipline, withRules({ sighters: -1 }), 'rules.sighters')
     expectIssueAt(discipline, withRules({ seriesShots: 0 }), 'rules.seriesShots')
@@ -160,11 +148,7 @@ describe('discipline rules', () => {
       withRules({ timeLimits: [{ duration: { value: 30 }, covers: 'hour' }] }),
       'rules.timeLimits.0.covers',
     )
-    expectIssueAt(
-      discipline,
-      withRules({ ammunition: { bulletTypes: ['lead'], maxPower: 3 } }),
-      'rules.ammunition',
-    )
+    expectIssueAt(discipline, withRules({ ammunition: { bulletTypes: ['lead'], maxPower: 3 } }), 'rules.ammunition')
   })
 
   it('puts the stage facts on a mapping', () => {

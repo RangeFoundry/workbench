@@ -86,13 +86,7 @@
       {
         "source": "vdrbw-schiesssportordnung-2023",
         "page": "8.4.1, 8.4.4, 8.4.7, Seite 38, PDF p. 38",
-        "fields": [
-          "rules.actions",
-          "rules.positions",
-          "rules.supports",
-          "rules.sights",
-          "rules.minTriggerWeight"
-        ],
+        "fields": ["rules.actions", "rules.positions", "rules.supports", "rules.sights", "rules.minTriggerWeight"],
         "note": "The barrel limit differs for pistol and revolver (6 and 6.5 in), so no single maximum is set."
       },
       {

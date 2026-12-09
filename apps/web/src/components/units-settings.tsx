@@ -157,13 +157,7 @@ export function useUnits() {
 }
 
 /** Not stored: the cartridge record's drawing unit switch, so its drawing, strip and table agree. */
-export function LengthOverride({
-  unit,
-  children,
-}: {
-  unit?: 'mm' | 'in' | undefined
-  children: ReactNode
-}) {
+export function LengthOverride({ unit, children }: { unit?: 'mm' | 'in' | undefined; children: ReactNode }) {
   const parent = useContext(UnitsContext)
   const value = useMemo(() => {
     if (unit === undefined) return parent
@@ -202,8 +196,7 @@ export function useFieldUnits(
   useEffect(() => {
     const changed = specs.filter((s) => shown.current[s.quantity] !== system[s.quantity])
     shown.current = system
-    if (changed.length > 0)
-      setValues((fields) => switchFields(fields as Fields, changed, system, text))
+    if (changed.length > 0) setValues((fields) => switchFields(fields as Fields, changed, system, text))
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs on a unit change only
   }, [system])
 }
@@ -222,10 +215,7 @@ const choices: [Quantity, MessageDescriptor][] = [
   ['energy', /*i18n*/ { id: 'units.quantity.energy', message: 'Energy' }],
   ['temperature', /*i18n*/ { id: 'units.quantity.temperature', message: 'Temperature' }],
   ['range', /*i18n*/ { id: 'units.quantity.range', message: 'Range, distance' }],
-  [
-    'lineOfSightOffset',
-    /*i18n*/ { id: 'units.quantity.lineOfSightOffset', message: 'Drop, windage' },
-  ],
+  ['lineOfSightOffset', /*i18n*/ { id: 'units.quantity.lineOfSightOffset', message: 'Drop, windage' }],
   ['windSpeed', /*i18n*/ { id: 'units.quantity.windSpeed', message: 'Wind speed' }],
   ['altitude', /*i18n*/ { id: 'units.quantity.altitude', message: 'Altitude' }],
   ['airPressure', /*i18n*/ { id: 'units.quantity.airPressure', message: 'Air pressure' }],
@@ -286,9 +276,7 @@ export function UnitsForm() {
               value: id,
               label: u.symbol,
             }))}
-            onChange={(e) =>
-              set(choice.preset, { ...choice.overrides, [q]: e.currentTarget.value })
-            }
+            onChange={(e) => set(choice.preset, { ...choice.overrides, [q]: e.currentTarget.value })}
           />
         ))}
       </SimpleGrid>

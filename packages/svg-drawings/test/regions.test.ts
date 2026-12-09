@@ -19,8 +19,7 @@ function checkDifferences(id: string, values: Values, conflicts: string[]) {
     for (const { symbol, value } of region.values) {
       count++
       expect(regionSymbols[region.name]).toContain(symbol)
-      const stored = (side: 'cartridge' | 'chamber') =>
-        storedValue(values, side, symbol)?.value as number
+      const stored = (side: 'cartridge' | 'chamber') => storedValue(values, side, symbol)?.value as number
       const [c, ch] = [stored('cartridge'), stored('chamber')]
       expect(value, `${id} ${symbol}`).toBe(Number((ch - c).toFixed(3)))
       if (value < 0) conflicts.push(`${id} ${symbol} ${value}`)
@@ -32,9 +31,7 @@ function checkDifferences(id: string, values: Values, conflicts: string[]) {
 function checkBothSides(id: string, values: Values) {
   for (const symbol of Object.values(regionSymbols).flat()) {
     const has = regions(values).some((r) => r.values.some((v) => v.symbol === symbol))
-    const both = (['cartridge', 'chamber'] as const).every((side) =>
-      storedValue(values, side, symbol),
-    )
+    const both = (['cartridge', 'chamber'] as const).every((side) => storedValue(values, side, symbol))
     if (has) expect(both, `${id} ${symbol}`).toBe(true)
   }
 }
@@ -49,14 +46,7 @@ describe('regions', () => {
     [
       'the 300 Win. Mag. belt R3 next to R1',
       'cip-300-win-mag-2002-05-15',
-      [
-        'head R1 0.08',
-        'head R3 0.08',
-        'body P1 0.03',
-        'shoulder P2 0.03',
-        'shoulder H1 0.06',
-        'neck H2 0.02',
-      ],
+      ['head R1 0.08', 'head R3 0.08', 'body P1 0.03', 'shoulder P2 0.03', 'shoulder H1 0.06', 'neck H2 0.02'],
     ],
     [
       'the 11,5 x 51 recess at R3 and a zero R1',
@@ -80,9 +70,7 @@ describe('regions', () => {
       const head = regions(record(id).values).find((r) => r.name === 'head')
       const R = head?.values.find((v) => v.symbol === 'R')
       expect(R?.value, id).toBeLessThan(0)
-      expect(regionText(head as never)).toContain(
-        `R ${signedLengthText(R?.value as number)} conflict`,
-      )
+      expect(regionText(head as never)).toContain(`R ${signedLengthText(R?.value as number)} conflict`)
     }
   })
 

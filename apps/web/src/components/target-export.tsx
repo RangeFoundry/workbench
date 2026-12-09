@@ -53,13 +53,7 @@ export function StatsBlock({
   const y = box.y + 8 * k
   return (
     <g>
-      <rect
-        className="note-box"
-        x={x}
-        y={y}
-        width={w}
-        height={lines.length * 1.25 * font + 2 * pad}
-      />
+      <rect className="note-box" x={x} y={y} width={w} height={lines.length * 1.25 * font + 2 * pad} />
       <text className="note-text" x={x + pad} y={y + pad} fontSize={font}>
         {lines.map((l, i) => (
           // oxlint-disable-next-line react/no-array-index-key -- lines keep their order
@@ -131,8 +125,7 @@ export function ExportMenu({
 
   async function render() {
     const v = view.current
-    if (!v || (photoId && !photo))
-      return onMessage((t) => t('The photo is not in this browser.'), true)
+    if (!v || (photoId && !photo)) return onMessage((t) => t('The photo is not in this browser.'), true)
     const frozen = renderJob(still, v.extent, photo, turn, stem)
     flushSync(() => setJob(frozen))
     try {
@@ -165,11 +158,7 @@ export function ExportMenu({
               {t('Export')}
             </Button>
           ) : (
-            <ActionIcon
-              variant="default"
-              aria-label={t('Export')}
-              title={t('Export images and print')}
-            >
+            <ActionIcon variant="default" aria-label={t('Export')} title={t('Export images and print')}>
               <span className="icon-slot" aria-hidden="true">
                 <Share />
               </span>
@@ -177,17 +166,10 @@ export function ExportMenu({
           )}
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item
-            disabled={!photo}
-            onClick={original}
-            title={t('The photo file as it was loaded')}
-          >
+          <Menu.Item disabled={!photo} onClick={original} title={t('The photo file as it was loaded')}>
             {t('Original photo')}
           </Menu.Item>
-          <Menu.Item
-            onClick={render}
-            title={t("Photo, overlays, notes and statistics box at the photo's pixel size")}
-          >
+          <Menu.Item onClick={render} title={t("Photo, overlays, notes and statistics box at the photo's pixel size")}>
             {t('Rendered image')}
           </Menu.Item>
           {onPrint && (
@@ -205,10 +187,7 @@ export function ExportMenu({
       </Menu>
       {job &&
         createPortal(
-          <div
-            className="target-offscreen"
-            style={{ width: 1000, height: (1000 * job.box.h) / job.box.w }}
-          >
+          <div className="target-offscreen" style={{ width: 1000, height: (1000 * job.box.h) / job.box.w }}>
             {job.svg}
           </div>,
           document.body,

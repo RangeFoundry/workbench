@@ -40,11 +40,7 @@ describe('targetFace', () => {
   it('refuses an event id used twice in a face and one that is no record id', () => {
     const second = { ...face.events[0], name: 'Other' }
     expectIssueAt(targetFace, { ...face, events: [face.events[0], second] }, 'events.1.id')
-    expectIssueAt(
-      targetFace,
-      { ...face, events: [{ ...face.events[0], id: 'Test Event' }] },
-      'events.0.id',
-    )
+    expectIssueAt(targetFace, { ...face, events: [{ ...face.events[0], id: 'Test Event' }] }, 'events.0.id')
   })
 
   it('refuses a face without events or with a non-positive gauge', () => {
@@ -58,14 +54,8 @@ describe('targetFace', () => {
       { ...face.events[0], federation: 'other', section: '1.2' },
       { id: 'second', name: 'Second', distance: mm(10000) },
     ]
-    expect(targetFace.safeParse({ ...face, innerTen: { diameter: mm(5) }, events }).success).toBe(
-      true,
-    )
-    expectIssueAt(
-      targetFace,
-      { ...face, events: [{ ...events[0], section: '' }] },
-      'events.0.section',
-    )
+    expect(targetFace.safeParse({ ...face, innerTen: { diameter: mm(5) }, events }).success).toBe(true)
+    expectIssueAt(targetFace, { ...face, events: [{ ...events[0], section: '' }] }, 'events.0.section')
   })
 })
 
@@ -138,11 +128,7 @@ describe('targetFace extended geometry', () => {
   })
 
   it('refuses a sheet that is not its format, and a bull off the sheet', () => {
-    expectIssueAt(
-      targetFace,
-      faceWith({ paper: { format: 'A4', width: mm(200), height: mm(297) } }),
-      'paper',
-    )
+    expectIssueAt(targetFace, faceWith({ paper: { format: 'A4', width: mm(200), height: mm(297) } }), 'paper')
     expect(ok({ paper: { format: 'A4', width: mm(297), height: mm(210) } }).success).toBe(true)
     const paper = { width: mm(100), height: mm(100) }
     expectIssueAt(targetFace, faceWith({ paper, bulls: [{ x: mm(60), y: mm(0) }] }), 'bulls.0')
@@ -170,16 +156,8 @@ describe('targetFace oval and stadium rings', () => {
   it('accepts oval rings on all rings only, each smaller than the one outside', () => {
     const oval = [40, 26, 12].map((height, i) => ({ ...colourRings[i], height: mm(height) }))
     expect(ok({ rings: oval, blackHeight: mm(26) }).success).toBe(true)
-    expectIssueAt(
-      targetFace,
-      faceWith({ rings: [oval[0], colourRings[1], colourRings[2]] }),
-      'rings',
-    )
-    expectIssueAt(
-      targetFace,
-      faceWith({ rings: [oval[0], { ...oval[1], height: mm(45) }, oval[2]] }),
-      'rings.1.height',
-    )
+    expectIssueAt(targetFace, faceWith({ rings: [oval[0], colourRings[1], colourRings[2]] }), 'rings')
+    expectIssueAt(targetFace, faceWith({ rings: [oval[0], { ...oval[1], height: mm(45) }, oval[2]] }), 'rings.1.height')
     expectIssueAt(targetFace, faceWith({ blackHeight: mm(26) }), 'rings')
   })
 
@@ -191,25 +169,13 @@ describe('targetFace oval and stadium rings', () => {
     }))
     const innerTen = { diameter: mm(5), height: mm(8), rule: 'touch' }
     expect(ok({ rings: stadium, innerTen }).success).toBe(true)
-    expectIssueAt(
-      targetFace,
-      faceWith({ rings: [stadium[0], colourRings[1], colourRings[2]] }),
-      'rings',
-    )
+    expectIssueAt(targetFace, faceWith({ rings: [stadium[0], colourRings[1], colourRings[2]] }), 'rings')
     const flat = [{ ...stadium[0], height: mm(15) }, stadium[1], stadium[2]]
     expectIssueAt(targetFace, faceWith({ rings: flat }), 'rings.0.height')
     const noHeight = [{ ...colourRings[0], shape: 'stadium' }, colourRings[1], colourRings[2]]
     expectIssueAt(targetFace, faceWith({ rings: noHeight }), 'rings')
-    expectIssueAt(
-      targetFace,
-      faceWith({ rings: stadium, innerTen: { diameter: mm(5) } }),
-      'innerTen.height',
-    )
-    expectIssueAt(
-      targetFace,
-      faceWith({ rings: stadium, innerTen: { ...innerTen, height: mm(4) } }),
-      'innerTen.height',
-    )
+    expectIssueAt(targetFace, faceWith({ rings: stadium, innerTen: { diameter: mm(5) } }), 'innerTen.height')
+    expectIssueAt(targetFace, faceWith({ rings: stadium, innerTen: { ...innerTen, height: mm(4) } }), 'innerTen.height')
     expectIssueAt(targetFace, faceWith({ rings: stadium, decimal: true }), 'decimal')
   })
 })
@@ -220,11 +186,7 @@ describe('targetFace square rings, tenths and events', () => {
     expect(ok({ rings: square }).success).toBe(true)
     const tall = [{ ...square[0], height: mm(40) }, colourRings[1], colourRings[2]]
     expectIssueAt(targetFace, faceWith({ rings: tall }), 'rings.0.height')
-    expectIssueAt(
-      targetFace,
-      faceWith({ rings: [{ ...colourRings[0], shape: 'round' }] }),
-      'rings.0.shape',
-    )
+    expectIssueAt(targetFace, faceWith({ rings: [{ ...colourRings[0], shape: 'round' }] }), 'rings.0.shape')
   })
 
   it('refuses tenth-ring values on a square or oval face, and a cover rule on an oval inner ten', () => {

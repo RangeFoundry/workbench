@@ -13,9 +13,7 @@ export const measuredWaterCapacitySpec = {
 } as const
 
 /** A capacity record as the cartridge's record lists it. */
-type Recorded = { id: string; waterCapacity: { value: number } } & Partial<
-  Pick<CaseCapacity, 'provenance'>
->
+type Recorded = { id: string; waterCapacity: { value: number } } & Partial<Pick<CaseCapacity, 'provenance'>>
 
 /** The water (g) the case volume is read from, where it comes from and the capacity record it is when it is one. */
 export interface UsedWater<T extends Recorded = Recorded> {

@@ -39,21 +39,9 @@ import { useTranslation } from '../i18n/language.ts'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { english, type LinguiSay, type Say, type Translator } from '../i18n/translate.ts'
 import { apiFetch, fetchRecord } from '../lib/api-fetch.ts'
-import type {
-  BulletSummary,
-  CartridgeDetail,
-  ErrorBody,
-  InteriorResponse,
-  SampledBand,
-} from '../lib/api-types.ts'
+import type { BulletSummary, CartridgeDetail, ErrorBody, InteriorResponse, SampledBand } from '../lib/api-types.ts'
 import { runBatch } from '../lib/batch.ts'
-import {
-  type BulletValues,
-  baseTypeKey,
-  diameterMm,
-  recordBulletValues,
-  typedBaseType,
-} from '../lib/bullet.ts'
+import { type BulletValues, baseTypeKey, diameterMm, recordBulletValues, typedBaseType } from '../lib/bullet.ts'
 import { lessBullet } from '../lib/bullet-below-mouth.ts'
 import { fitOf } from '../lib/bullet-fit.ts'
 import { workbenchDesign } from '../lib/cartridge-draft.ts'
@@ -65,13 +53,7 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { timeText } from '../lib/dates.ts'
 import { exampleFields } from '../lib/examples.ts'
 import { fieldError } from '../lib/field-error.ts'
-import {
-  type FieldSpec,
-  type Fields,
-  type FieldValue,
-  siValues,
-  specText,
-} from '../lib/field-spec.ts'
+import { type FieldSpec, type Fields, type FieldValue, siValues, specText } from '../lib/field-spec.ts'
 import type { FigureView } from '../lib/figure-views.ts'
 import { gunValues, sightOptions, storedOf } from '../lib/firearm.ts'
 import { genericPrimer } from '../lib/generic-primer.ts'
@@ -100,14 +82,7 @@ import {
 } from '../lib/interior-input.ts'
 import { hasSensitivity, interiorRequest, sensitivityReferenceOf } from '../lib/interior-request.ts'
 import { withStoredRecords } from '../lib/ladder-records.ts'
-import {
-  dismissed,
-  effectiveSnapshots,
-  type Lots,
-  lotsFrom,
-  noLots,
-  notesOf,
-} from '../lib/load-notes.ts'
+import { dismissed, effectiveSnapshots, type Lots, lotsFrom, noLots, notesOf } from '../lib/load-notes.ts'
 import {
   apiFileRecords,
   capacityOfRecord,
@@ -252,8 +227,7 @@ loadEnglish(englishMessages)
 const replacedCase = /*i18n*/ { id: 'workbench.replacedCase', message: 'brass {id}' }
 const replacedPrimer = /*i18n*/ { id: 'workbench.replacedPrimer', message: 'primer {id}' }
 
-const interiorSpec = (key: string) =>
-  interiorFields.find((s) => s.key === key) as (typeof interiorFields)[number]
+const interiorSpec = (key: string) => interiorFields.find((s) => s.key === key) as (typeof interiorFields)[number]
 
 type Seating = LoadParts['seating']
 
@@ -269,8 +243,7 @@ function barrelNowOf(seated: Seated, initial: PreviewInitial | undefined) {
 }
 
 /** The preview's start without the opened load's typed barrel length. */
-const withoutBarrel = (p: PreviewInitial | undefined) =>
-  p?.barrel === undefined ? p : { seating: p.seating }
+const withoutBarrel = (p: PreviewInitial | undefined) => (p?.barrel === undefined ? p : { seating: p.seating })
 
 /** What the note of a bullet record cleared by a cartridge change names: record, cartridge, mm values. */
 type ClearedBullet = {
@@ -285,9 +258,7 @@ type ClearedBullet = {
 function seatingOf(seated: Seated): Seating {
   const value = seated.mode && seated[seated.mode]
   // to 1 nm: the mm round trip of the preview leaves float noise that would mark an opened file changed
-  return seated.mode && value !== undefined
-    ? { by: seated.mode, value: Math.round(value * 1e9) / 1e9 }
-    : undefined
+  return seated.mode && value !== undefined ? { by: seated.mode, value: Math.round(value * 1e9) / 1e9 } : undefined
 }
 
 /** The load's cartridge from its record: name, G1 and the bore's land and groove diameters. */
@@ -314,8 +285,7 @@ const primerDefaultOf = (cartridge: CartridgeChoice | undefined, groove: Groove 
 /** Groove diameter Z, m, bore area Q, m2, which an empty Bore area takes first, and its CIP table. */
 function grooveValues(cartridge: CartridgeChoice | undefined, groove: Groove | undefined) {
   const loaded = cartridge && groove?.id === cartridge.id ? groove : undefined
-  if (!loaded)
-    return { grooveM: undefined, qM: undefined, landM: undefined, recordTable: undefined }
+  if (!loaded) return { grooveM: undefined, qM: undefined, landM: undefined, recordTable: undefined }
   const chamber = (symbol: string) =>
     loaded.record?.values.find((v) => v.side === 'chamber' && v.symbol === symbol && !v.variant)
   return {
@@ -332,11 +302,7 @@ function firearmMissing(read: boolean, id: string | undefined, library: { id: st
 }
 
 /** The link's values of a record while the record is asked for, loading or missing. */
-function pendingLink<L extends { id: string }>(
-  record: unknown,
-  askedId: string | undefined,
-  linked: L | undefined,
-) {
+function pendingLink<L extends { id: string }>(record: unknown, askedId: string | undefined, linked: L | undefined) {
   return !record && askedId === linked?.id ? linked : undefined
 }
 
@@ -350,12 +316,8 @@ export const typedOverSeating = (
 ) => previewKeys.filter((k) => seated[k] !== undefined && fields[k]?.si !== previewed[k])
 
 /** Why a seating ladder cannot run: no seating, or a volume or travel typed over it. */
-function seatingBlockOf(
-  seatAt: SeatingLengths | undefined,
-  typedKeys: readonly PreviewKey[],
-): LinguiSay | undefined {
-  if (seatAt === undefined)
-    return (t) => t('The seating ladder needs a cartridge and a bullet record.')
+function seatingBlockOf(seatAt: SeatingLengths | undefined, typedKeys: readonly PreviewKey[]): LinguiSay | undefined {
+  if (seatAt === undefined) return (t) => t('The seating ladder needs a cartridge and a bullet record.')
   if (typedKeys.length === 0) return
   return (t, i18n) => {
     const [first = '', second] = typedKeys.map((k) => specText(interiorSpec(k).label, i18n))
@@ -372,23 +334,14 @@ function stepSpecOf(kind: RunnableLadderKind) {
 }
 
 /** The step size field of the ladder kind: its spec and its value. */
-function ladderStepField(
-  kind: RunnableLadderKind,
-  steps: { seat: Fields; temp: Fields; charge: Fields },
-) {
+function ladderStepField(kind: RunnableLadderKind, steps: { seat: Fields; temp: Fields; charge: Fields }) {
   if (kind === 'seating') return [seatingStepSpec, steps.seat.seatStep ?? emptyStep] as const
-  if (kind === 'temperature')
-    return [temperatureStepSpec, steps.temp.tempStep ?? emptyStep] as const
+  if (kind === 'temperature') return [temperatureStepSpec, steps.temp.tempStep ?? emptyStep] as const
   return [ladderSpec, steps.charge.ladderStep ?? emptyStep] as const
 }
 
 /** Once stored or moved away from its start, as the default start would mark an older file changed; the seated bullet's, else the one asked for while it loads. */
-function keptSeating(
-  seated: Seated,
-  start: Seating,
-  initial: Seating | undefined,
-  system: UnitSystem,
-): Seating {
+function keptSeating(seated: Seated, start: Seating, initial: Seating | undefined, system: UnitSystem): Seating {
   const now = seatingOf(seated)
   // a move is a change of the seating field's text: the start typed back as shown is none (the slider snaps back onto the start itself)
   const moved =
@@ -418,10 +371,8 @@ function measuredCapacityOf(
 }
 
 /** The capacity of a catalogue record is chosen for the cartridge it belongs to. */
-const chosenCapacityOf = (
-  choice: { cartridge: string; id: string } | undefined,
-  key: string | undefined,
-) => (choice && choice.cartridge === key ? choice.id : undefined)
+const chosenCapacityOf = (choice: { cartridge: string; id: string } | undefined, key: string | undefined) =>
+  choice && choice.cartridge === key ? choice.id : undefined
 
 const mmToM = (mm: number | undefined) => (mm === undefined ? undefined : toSi('length', mm))
 const mm2ToM2 = (mm2: number | undefined) => (mm2 === undefined ? undefined : toSi('area', mm2))
@@ -460,11 +411,7 @@ type CartridgeSource = {
 }
 
 /** What the chosen cartridge, or its design, gives the defaults. */
-function cartridgeSource(
-  a: CartridgeSource,
-  system: UnitSystem,
-  t: Translator['t'],
-): DefaultSources['cartridge'] {
+function cartridgeSource(a: CartridgeSource, system: UnitSystem, t: Translator['t']): DefaultSources['cartridge'] {
   const { cartridge, design, designLoad, seated } = a
   const show = {
     text: (si: number) => formatQuantity('capacity', system, si),
@@ -475,12 +422,7 @@ function cartridgeSource(
       name: design.name,
       design: true,
       boreDiameter: designLoad?.boreDiameter,
-      capacity: lessBullet(
-        designCapacityOf(seated, designLoad, design, t),
-        seated.unseated,
-        show,
-        t,
-      ),
+      capacity: lessBullet(designCapacityOf(seated, designLoad, design, t), seated.unseated, show, t),
     }
   if (!cartridge) return undefined
   return {
@@ -488,11 +430,7 @@ function cartridgeSource(
     class: cartridgeClass(a.recordTable),
     boreDiameter: mmToM(a.specValue('chamber', 'F')),
     // Q describes the record's land diameter F: a typed other bore diameter leaves no record area
-    boreArea: recordBoreArea(
-      mm2ToM2(a.specValue('chamber', 'Q')),
-      mmToM(a.specValue('chamber', 'F')),
-      a.boreDiameter,
-    ),
+    boreArea: recordBoreArea(mm2ToM2(a.specValue('chamber', 'Q')), mmToM(a.specValue('chamber', 'F')), a.boreDiameter),
     twist: mmToM(a.specValue('chamber', 'u')),
     capacity: lessBullet(
       seated.caseVolume === undefined
@@ -550,10 +488,7 @@ function seatedSourcesOf(
       source: seated.barrelTyped || !barrelDefault ? t('typed') : barrelDefault.source,
     }
     out.travel = seated.cylinder?.run
-      ? t(
-          'Approximate: barrel length {barrel} ({source}) plus the cylinder run, less the seated bullet base.',
-          fill,
-        )
+      ? t('Approximate: barrel length {barrel} ({source}) plus the cylinder run, less the seated bullet base.', fill)
       : t('Approximate: barrel length {barrel} ({source}) less the seated bullet base.', fill)
   }
   return out
@@ -629,8 +564,7 @@ function untypedSource(
   if (seatedKey) return a.seatedSources[seatedKey]
   const follow = followKeys.find((k) => k === key)
   const given = follow && a.followed.has(follow) ? a.suggestions[follow] : undefined
-  if (given?.si === si && !(follow === 'volume' && seatingOwnsVolume(a.now.seated)))
-    return given.source
+  if (given?.si === si && !(follow === 'volume' && seatingOwnsVolume(a.now.seated))) return given.source
   if (a.defaulted.has(key)) return defaultSource(key as DefaultKey, a.defaults, t)
   const current = a.suggestions.startPressure
   // a value typed since the load opened is the user's, also when it equals a default
@@ -647,9 +581,7 @@ function untypedSource(
 /** Whether the seating the load carries is the start's own: the barrel nobody typed. */
 function seatingKeptOf(seated: Seated, suggestions: Suggestions) {
   if (seated.barrel === undefined) return true
-  return (
-    Math.abs(seated.barrel - (suggestions.barrelLength?.si ?? Number.NaN)) <= 1e-9 * seated.barrel
-  )
+  return Math.abs(seated.barrel - (suggestions.barrelLength?.si ?? Number.NaN)) <= 1e-9 * seated.barrel
 }
 
 /** The `ladder` of a load file: the kind, step count, step and direction; none for a single charge. */
@@ -691,11 +623,8 @@ const apiCartridgeRef = (record: { id: string } | undefined, design: { id: strin
 const noneChosen = (...chosen: unknown[]) => !chosen.some(Boolean)
 
 /** The capacity entry's message while a run is refused for want of a capacity. */
-const capacityErrorOf = (
-  asked: boolean,
-  key: ReturnType<typeof cartridgeNeededKey>,
-  t: Translator['t'],
-) => (asked && key === 'measuredWaterCapacity' ? t(capacityNeededMessage) : undefined)
+const capacityErrorOf = (asked: boolean, key: ReturnType<typeof cartridgeNeededKey>, t: Translator['t']) =>
+  asked && key === 'measuredWaterCapacity' ? t(capacityNeededMessage) : undefined
 
 /** The one message of what the cartridge lacks (`cartridgeNeededKey`), none when it lacks nothing. */
 const cartridgeRefusal = (key: ReturnType<typeof cartridgeNeededKey>): LinguiSay | undefined =>
@@ -703,9 +632,7 @@ const cartridgeRefusal = (key: ReturnType<typeof cartridgeNeededKey>): LinguiSay
 
 /** The File menu's request for the cartridge an opened load named none of, while none is chosen. */
 const cartridgeNoteOf = (openedBare: boolean, noCartridge: boolean, t: Translator['t']) =>
-  openedBare && noCartridge
-    ? t('This load has no cartridge: choose one to run and save it.')
-    : undefined
+  openedBare && noCartridge ? t('This load has no cartridge: choose one to run and save it.') : undefined
 
 /** What a run still needs, in the order of the cards; the first open one is next. */
 function todoOf(a: {
@@ -726,9 +653,7 @@ function todoOf(a: {
     {
       label: /*i18n*/ { id: 'workbench.todo.cartridge', message: 'Cartridge' },
       done: !!(cartridge || cartridgeDesign) && !a.cartridgeNeeded,
-      value:
-        cartridge?.name ??
-        (cartridgeDesign && t('{name} (your design)', { name: cartridgeDesign.name })),
+      value: cartridge?.name ?? (cartridgeDesign && t('{name} (your design)', { name: cartridgeDesign.name })),
     },
     {
       label: /*i18n*/ { id: 'workbench.todo.bullet', message: 'Bullet' },
@@ -802,14 +727,12 @@ function recordLinkOf(a: {
   }
 }
 
-const labelOf = (record: Bullet | Powder | undefined, names: ManufacturerNames) =>
-  record && productLabel(record, names)
+const labelOf = (record: Bullet | Powder | undefined, names: ManufacturerNames) => record && productLabel(record, names)
 
 const userRefOf = (id: string | undefined) => (id ? userRef(id) : undefined)
 
 /** The gun weight when above 0: a weight of 0 or less is no weight. */
-const usableWeight = (weight: FieldValue | undefined) =>
-  weight && (weight.si ?? 0) > 0 ? weight : emptyStep
+const usableWeight = (weight: FieldValue | undefined) => (weight && (weight.si ?? 0) > 0 ? weight : emptyStep)
 
 /** The bullet length a run reads, mm: the typed one or the record's, else the link's. */
 function bulletLengthOf(values: BulletValues, linked: LinkedBullet | undefined) {
@@ -820,8 +743,7 @@ function bulletLengthOf(values: BulletValues, linked: LinkedBullet | undefined) 
 /** The bullets that fit the cartridge (`GET /bullets?cartridge`); all without its CIP values or with all diameters on. */
 function bulletFilter(allDiameters: boolean, cartridge: CartridgeChoice | undefined) {
   const bulletFit = allDiameters ? undefined : fitOf(cartridge)
-  const bulletParams =
-    bulletFit && cartridge ? `&cartridge=${encodeURIComponent(cartridge.id)}` : ''
+  const bulletParams = bulletFit && cartridge ? `&cartridge=${encodeURIComponent(cartridge.id)}` : ''
   return { bulletFit, bulletParams }
 }
 
@@ -904,12 +826,7 @@ const resistanceFields = (r: ReturnType<typeof recordResistance>['resistance']) 
 })
 
 /** The name of a powder record without burn values whose model fields are not all typed; it cannot run. */
-function burnlessOf(
-  powder: Powder | undefined,
-  design: unknown,
-  fields: Fields,
-  label: string | undefined,
-) {
+function burnlessOf(powder: Powder | undefined, design: unknown, fields: Fields, label: string | undefined) {
   if (!powder || design || !powderIncomplete(powder)) return
   return requiredModelKeys.some((k) => fields[k]?.si === undefined) ? label : undefined
 }
@@ -976,10 +893,8 @@ export function followPlan(
     const si = now[k]?.si
     if (v === undefined) {
       // not seated in a case of known volume, or a cartridge without a capacity: the earlier seating's volume goes
-      const unseated =
-        k === 'volume' && (values.caseVolume !== undefined || values.noCapacity === true)
-      if (unseated && si !== undefined && si === a.previewed[k])
-        next[k] = { text: '', si: undefined }
+      const unseated = k === 'volume' && (values.caseVolume !== undefined || values.noCapacity === true)
+      if (unseated && si !== undefined && si === a.previewed[k]) next[k] = { text: '', si: undefined }
       continue
     }
     const wasDefault = k === 'volume' && a.followed.has(k) && si === a.written.volume
@@ -993,10 +908,7 @@ export function followPlan(
 }
 
 /** On a new cartridge the volume still seated from the earlier one is emptied and follows no more; a typed volume stays. */
-export function cartridgeSwitchPlan(
-  now: Fields,
-  previewed: Previewed,
-): { next: PreviewFields; following: Previewed } {
+export function cartridgeSwitchPlan(now: Fields, previewed: Previewed): { next: PreviewFields; following: Previewed } {
   const { volume, ...following } = previewed
   const seatedBefore = volume !== undefined && now.volume?.si === volume
   return { next: seatedBefore ? { volume: { text: '', si: undefined } } : {}, following }
@@ -1005,8 +917,7 @@ export function cartridgeSwitchPlan(
 /** `next` and the fields that already held the seated value, in the seating's text: same SI value. */
 function seatedUpdate(next: PreviewFields, seatedText: PreviewFields, now: Fields) {
   const update: PreviewFields = { ...next }
-  for (const k of previewKeys)
-    if (!next[k] && seatedText[k]?.text !== now[k]?.text) update[k] = seatedText[k]
+  for (const k of previewKeys) if (!next[k] && seatedText[k]?.text !== now[k]?.text) update[k] = seatedText[k]
   return update
 }
 
@@ -1018,10 +929,7 @@ export const seatingOwnsVolume = (s: Seated) =>
 const isStartSeating = (values: Seated, suggestions: Suggestions) =>
   values.atStart && (values.barrel === undefined || values.barrel === suggestions.barrelLength?.si)
 
-type Form = Pick<
-  ReturnType<typeof useForm<Fields>>,
-  'getValues' | 'setFieldValue' | 'clearFieldError'
->
+type Form = Pick<ReturnType<typeof useForm<Fields>>, 'getValues' | 'setFieldValue' | 'clearFieldError'>
 
 /** To the cited default, else empty, when the previous powder record filled them and the user did not edit them; returns the keys that got a default. */
 function revertRecordFill(
@@ -1032,15 +940,11 @@ function revertRecordFill(
 ) {
   const back = new Set<string>()
   for (const key of unchangedFromRecord(previous, siValues(form.getValues()))) {
-    const given = (defaultKeys as readonly string[]).includes(key)
-      ? defaults[key as DefaultKey]
-      : undefined
+    const given = (defaultKeys as readonly string[]).includes(key) ? defaults[key as DefaultKey] : undefined
     const spec = interiorFields.find((s) => s.key === key) as FieldSpec
     form.setFieldValue(
       key,
-      given === undefined
-        ? emptyStep
-        : { text: fixedFieldText(spec.quantity, system, given), si: given },
+      given === undefined ? emptyStep : { text: fixedFieldText(spec.quantity, system, given), si: given },
     )
     form.clearFieldError(key)
     if (given !== undefined) back.add(key)
@@ -1112,8 +1016,7 @@ export function openedStartMove(a: {
   if (!opened.held) {
     const former = formerStartPressure({
       barrel,
-      barrelAssumed:
-        !a.barrelTyped && barrel === a.barrelDefault?.si && a.barrelDefault?.assumed === true,
+      barrelAssumed: !a.barrelTyped && barrel === a.barrelDefault?.si && a.barrelDefault?.assumed === true,
       construction: a.construction,
       current: a.settings,
       fittedPowder: a.fittedPowder,
@@ -1194,9 +1097,7 @@ function savedFromDefault(
   typed: ReadonlySet<string>,
 ): ReadonlySet<string> | undefined {
   if (openedUnmarked && !typed.has('startPressure') && !followed.has('startPressure')) return
-  return new Set(
-    followed.has('startPressure') && s.startPressure?.approximate ? ['startPressure'] : [],
-  )
+  return new Set(followed.has('startPressure') && s.startPressure?.approximate ? ['startPressure'] : [])
 }
 
 /** The run's `noCoefficient`: a powder record with a model and no temperature coefficient, at the temperature of its fit. */
@@ -1210,16 +1111,10 @@ export function noCoefficientOf(powder: Powder | undefined) {
 }
 
 /** Both added, at most `maxVolumeFraction`, either alone as it is; `cavityVolumeFraction` holds the default 1 %. */
-function combinedVolumeFraction(
-  approximate: number | undefined,
-  cavity: number | undefined,
-): number | undefined {
+function combinedVolumeFraction(approximate: number | undefined, cavity: number | undefined): number | undefined {
   if (approximate === undefined) return cavity
   if (cavity === undefined) return approximate
-  return Math.min(
-    approximate + cavity - pressureToleranceDefaults.volumeFraction,
-    maxVolumeFraction,
-  )
+  return Math.min(approximate + cavity - pressureToleranceDefaults.volumeFraction, maxVolumeFraction)
 }
 
 /** The followed fields with the start pressure added when `follow`. */
@@ -1227,12 +1122,7 @@ const followingStart = (s: ReadonlySet<FollowKey>, follow: boolean): ReadonlySet
   follow ? new Set([...s, 'startPressure']) : s
 
 /** Writes the powder record's model parameters into the fields, except the `keep` ones; the keys written. */
-function fillRecordValues(
-  form: Form,
-  values: Record<string, number>,
-  keep: ReadonlySet<string>,
-  system: UnitSystem,
-) {
+function fillRecordValues(form: Form, values: Record<string, number>, keep: ReadonlySet<string>, system: UnitSystem) {
   const filled = Object.entries(values).filter(([key]) => !keep.has(key))
   for (const [key, si] of filled) {
     const spec = interiorFields.find((s) => s.key === key) as FieldSpec
@@ -1243,14 +1133,8 @@ function fillRecordValues(
 }
 
 /** The step size field's own error: invalid, or not above 0. */
-function ownStepError(
-  spec: FieldSpec,
-  v: FieldValue,
-  shown: UnitSystem,
-  i18n: I18n,
-): LinguiSay | undefined {
-  if (fieldError(spec, v, shown, i18n) !== undefined)
-    return (_, i18n) => fieldError(spec, v, shown, i18n) ?? ''
+function ownStepError(spec: FieldSpec, v: FieldValue, shown: UnitSystem, i18n: I18n): LinguiSay | undefined {
+  if (fieldError(spec, v, shown, i18n) !== undefined) return (_, i18n) => fieldError(spec, v, shown, i18n) ?? ''
   if (v.si === undefined || v.si > 0) return
   return (t, i18n) => t('{label} must be above 0.', { label: specText(spec.label, i18n) })
 }
@@ -1322,9 +1206,7 @@ async function tableOf(
   const unloaded = pending && !fetched
   return {
     table,
-    gasFactorNote: unloaded
-      ? 'cartridge record not loaded'
-      : 'cartridge record without a CIP table',
+    gasFactorNote: unloaded ? 'cartridge record not loaded' : 'cartridge record without a CIP table',
   }
 }
 
@@ -1363,8 +1245,7 @@ async function runRequest(
   })
   if (signal.aborted) return
   // a busy API or a step past its deadline (503) is a failed request, not a model error; the first answer stands for the run's status when no step has a result
-  const shown =
-    answers.find((a) => a.res.status === 503) ?? answers.find((a) => !a.res.ok) ?? nth(answers, 0)
+  const shown = answers.find((a) => a.res.status === 503) ?? answers.find((a) => !a.res.ok) ?? nth(answers, 0)
   return { ...shown, steps: shown.res.status === 503 ? [] : planSteps(plan, answers, charge) }
 }
 
@@ -1400,9 +1281,7 @@ function identityOf(a: {
   return {
     cartridge: a.cartridge?.name ?? design,
     bullet: a.bulletLabel ?? a.bulletDesign?.name ?? a.linkedBullet?.name,
-    powder: a.powderDesign
-      ? `${a.powderLabel} (user design)`
-      : (a.powderLabel ?? a.linkedPowder?.name),
+    powder: a.powderDesign ? `${a.powderLabel} (user design)` : (a.powderLabel ?? a.linkedPowder?.name),
   }
 }
 
@@ -1419,11 +1298,8 @@ export function runSeatingOf(now: RunValues) {
 }
 
 /** The seated values still the ones the seating preview wrote. */
-const fromSeatingOf = (
-  seated: Seated,
-  fields: Fields,
-  previewed: Partial<Record<PreviewKey, number>>,
-) => previewKeys.filter((k) => seated[k] !== undefined && fields[k]?.si === previewed[k])
+const fromSeatingOf = (seated: Seated, fields: Fields, previewed: Partial<Record<PreviewKey, number>>) =>
+  previewKeys.filter((k) => seated[k] !== undefined && fields[k]?.si === previewed[k])
 
 /** A request that gives no band (busy, past its deadline, unreachable) is said so. */
 function fetchBand(request: unknown, signal: AbortSignal): Promise<SampledBand> {
@@ -1462,12 +1338,7 @@ async function fetchColdPeak(
 }
 
 /** The outcome with the cold-side interval of step `step`, when it is still the run's result showing it. */
-function withColdPeak(
-  o: Outcome | undefined,
-  id: number,
-  step: number,
-  coldPeak: [number, number],
-) {
+function withColdPeak(o: Outcome | undefined, id: number, step: number, coldPeak: [number, number]) {
   if (o?.kind !== 'ok' || o.id !== id || o.selected !== step || !o.sensitivityDefault) return o
   return { ...o, sensitivityDefault: { ...o.sensitivityDefault, coldPeak } }
 }
@@ -1478,9 +1349,7 @@ function withBand(o: Outcome | undefined, id: number, first: number, sampled: Sa
   return {
     ...o,
     body: o.selected === first ? { ...o.body, sampled } : o.body,
-    steps: o.steps.map((s, i) =>
-      i === first && s.body ? { ...s, body: { ...s.body, sampled } } : s,
-    ),
+    steps: o.steps.map((s, i) => (i === first && s.body ? { ...s, body: { ...s.body, sampled } } : s)),
   }
 }
 
@@ -1493,15 +1362,10 @@ export function failedRun(steps: Step[], res: Response, json: Answer['json']) {
     outcome: {
       kind: 'error' as const,
       status,
-      body: error
-        ? { statusCode: 422, notice: json?.notice, ...error }
-        : (json as ErrorBody | undefined),
+      body: error ? { statusCode: 422, notice: json?.notice, ...error } : (json as ErrorBody | undefined),
       retryAfter: res.headers.get('retry-after'),
     },
-    text:
-      status === 422
-        ? 'The model refused the load. The error panel gives the reason.'
-        : `Error ${status}.`,
+    text: status === 422 ? 'The model refused the load. The error panel gives the reason.' : `Error ${status}.`,
   }
 }
 
@@ -1524,9 +1388,7 @@ function linkedFieldsOf(
 /** The fields it holds, none for the rest, and the base form (a text) when it names one. */
 const typedBulletOf = (query: URLSearchParams, system: UnitSystem): Fields => {
   const typed = Object.fromEntries(
-    Object.entries(queryFields(query, bulletFields, system, fixedFieldText)).filter(
-      ([, f]) => f.si !== undefined,
-    ),
+    Object.entries(queryFields(query, bulletFields, system, fixedFieldText)).filter(([, f]) => f.si !== undefined),
   )
   const base = query.get(baseTypeKey) ?? ''
   return typedBaseType({ [baseTypeKey]: { text: base } })
@@ -1537,9 +1399,7 @@ const typedBulletOf = (query: URLSearchParams, system: UnitSystem): Fields => {
 /** The values of the cartridge sheet and the powder a link's query or an opened file types: the fields it holds. */
 const typedSpecOf = (query: URLSearchParams, system: UnitSystem): Fields =>
   Object.fromEntries(
-    Object.entries(queryFields(query, specFields, system, fixedFieldText)).filter(
-      ([, f]) => f.si !== undefined,
-    ),
+    Object.entries(queryFields(query, specFields, system, fixedFieldText)).filter(([, f]) => f.si !== undefined),
   )
 
 /** A value the user typed stays theirs, even when it equals the record's (`typed`). */
@@ -1553,9 +1413,7 @@ function specsGiven(
     ...(cartridgeRef && { pmax: record.pmax, caseLength: record.caseLength }),
     ...(powderRef && { bulkDensity: record.bulkDensity }),
   }
-  return Object.fromEntries(
-    Object.entries(given).filter(([key]) => typedSpec(typed, key as SpecKey) === undefined),
-  )
+  return Object.fromEntries(Object.entries(given).filter(([key]) => typedSpec(typed, key as SpecKey) === undefined))
 }
 
 /** The bulk density the powder record gives, else the one its link carried, SI. */
@@ -1564,8 +1422,7 @@ const recordBulkDensity = (
   linked: { bulkDensity?: number | undefined } | undefined,
 ) => (chosen?.bulkDensity ? toSi('density', chosen.bulkDensity.value) : linked?.bulkDensity)
 
-const typedDensityOf = (typed: Fields, another: unknown) =>
-  another ? undefined : typedSpec(typed, 'bulkDensity')
+const typedDensityOf = (typed: Fields, another: unknown) => (another ? undefined : typedSpec(typed, 'bulkDensity'))
 
 /** The Cartridge card's changed field keys: its specs are typed values of their own, dropped apart. */
 const changedFieldKeys = (changes: Record<string, number>) =>
@@ -1588,19 +1445,11 @@ function queryLadder(query: URLSearchParams, system: UnitSystem) {
   const steps = Number(query.get('ladderSteps'))
   const direction = directionOf(query.get('ladderDirection'))
   const fits =
-    Number.isInteger(steps) &&
-    steps > 1 &&
-    steps <= maxLadderSteps &&
-    (direction !== 'around' || steps % 2 === 1)
+    Number.isInteger(steps) && steps > 1 && steps <= maxLadderSteps && (direction !== 'around' || steps % 2 === 1)
   if (!fits) return
   const kind = runKindOf(query.get('ladderKind'))
   const spec = stepSpecOf(kind)
-  const { ladderStep = emptyStep } = queryFields(
-    query,
-    [{ ...spec, key: 'ladderStep' }],
-    system,
-    fixedFieldText,
-  )
+  const { ladderStep = emptyStep } = queryFields(query, [{ ...spec, key: 'ladderStep' }], system, fixedFieldText)
   return { steps, kind, direction, ladderStep }
 }
 
@@ -1631,8 +1480,7 @@ function userFirearmOf(ref: string | undefined) {
   return target && target.scope === 'user' ? target.id : undefined
 }
 
-const userCartridgeOf = (ref: string | undefined) =>
-  ref && parseRef(ref)?.scope === 'user' ? ref : undefined
+const userCartridgeOf = (ref: string | undefined) => (ref && parseRef(ref)?.scope === 'user' ? ref : undefined)
 
 /** The value a followed field takes: its default, or empty when the default goes and it still holds it. */
 function followedValue(
@@ -1641,8 +1489,7 @@ function followedValue(
   holdsWritten: boolean,
   system: UnitSystem,
 ): FieldValue | undefined {
-  if (target !== undefined)
-    return { text: fixedFieldText(interiorSpec(key).quantity, system, target), si: target }
+  if (target !== undefined) return { text: fixedFieldText(interiorSpec(key).quantity, system, target), si: target }
   // a value the user or a gun gave stays
   return holdsWritten ? { text: '', si: undefined } : undefined
 }
@@ -1677,19 +1524,14 @@ const changedCount = (
   keys: readonly string[],
   changes: Record<string, number>,
   baseChanged: boolean,
-) =>
-  keys.filter((k) => changes[k] !== undefined).length + (panel === 'bullet' && baseChanged ? 1 : 0)
+) => keys.filter((k) => changes[k] !== undefined).length + (panel === 'bullet' && baseChanged ? 1 : 0)
 
 /** The powder the run reads: the record, else the design's. */
-const chosenPowderOf = (powder: Powder | undefined, design: PowderDesign | undefined) =>
-  powder ?? design?.powder
+const chosenPowderOf = (powder: Powder | undefined, design: PowderDesign | undefined) => powder ?? design?.powder
 
 /** The powder record as "<manufacturer name> <product name>", else the design's name. */
-const powderLabelOf = (
-  powder: Powder | undefined,
-  design: PowderDesign | undefined,
-  names: ManufacturerNames,
-) => labelOf(powder, names) ?? design?.name
+const powderLabelOf = (powder: Powder | undefined, design: PowderDesign | undefined, names: ManufacturerNames) =>
+  labelOf(powder, names) ?? design?.name
 
 /** The record being loaded (`asked`, kept too when it did not resolve), else a user design of this browser, else the catalogue record `id`. */
 const savedRef = (asked: string | undefined, design: string | undefined, id: string | undefined) =>
@@ -1700,10 +1542,7 @@ type Chosen = { id: string } | undefined
 /** The references the load keeps for its cartridge, bullet and powder (`savedRef`). */
 function savedRefsOf(
   asked: Asked,
-  c: Record<
-    'cartridge' | 'cartridgeDesign' | 'bullet' | 'bulletDesign' | 'powder' | 'powderDesign',
-    Chosen
-  >,
+  c: Record<'cartridge' | 'cartridgeDesign' | 'bullet' | 'bulletDesign' | 'powder' | 'powderDesign', Chosen>,
 ) {
   return {
     cartridgeRef: savedRef(asked.cartridge?.id, c.cartridgeDesign?.id, c.cartridge?.id),
@@ -1732,11 +1571,7 @@ const nameParts = (o: {
 })
 
 /** The bullet the defaults read: the record with the diameter the run reads. */
-const bulletSource = (
-  bullet: Bullet | undefined,
-  diameter: number | undefined,
-  names: ManufacturerNames,
-) =>
+const bulletSource = (bullet: Bullet | undefined, diameter: number | undefined, names: ManufacturerNames) =>
   bullet && diameter !== undefined ? { name: productLabel(bullet, names), diameter } : undefined
 
 /** The seating a session snapshot keeps, its length as stored. */
@@ -1887,9 +1722,7 @@ export function useWorkbenchState() {
   /** The chosen firearm's active sight, for the Trajectory tab. */
   const sight = sightOptions(firearms.filter((r) => r.id === firearm))[0]?.fill
   /** By name: the cards register their slots, the figure fills them. */
-  const [seatingSlots, setSeatingSlots] = useState<Partial<Record<SeatingSlotName, HTMLElement>>>(
-    {},
-  )
+  const [seatingSlots, setSeatingSlots] = useState<Partial<Record<SeatingSlotName, HTMLElement>>>({})
   /** One ref per slot for the page's life, so a render does not detach and attach it again. */
   const slotRefs = useMemo(
     () =>
@@ -1897,9 +1730,7 @@ export function useWorkbenchState() {
         seatingSlotNames.map((name) => [
           name,
           (node: HTMLElement | null) =>
-            setSeatingSlots((s) =>
-              s[name] === (node ?? undefined) ? s : { ...s, [name]: node ?? undefined },
-            ),
+            setSeatingSlots((s) => (s[name] === (node ?? undefined) ? s : { ...s, [name]: node ?? undefined })),
         ]),
       ) as Record<SeatingSlotName, (node: HTMLElement | null) => void>,
     [],
@@ -1922,16 +1753,11 @@ export function useWorkbenchState() {
         // the firearms read the records only: set before the waits, so a tuning handoff that follows the opened load's firearm finds it
         setFirearms(records.filter((r): r is (typeof firearms)[number] => r.kind === 'firearm'))
         setFirearmsRead(true)
-        const [bullets, cartridges] = await Promise.all([
-          userBullets(records),
-          userCartridges(records),
-        ])
+        const [bullets, cartridges] = await Promise.all([userBullets(records), userCartridges(records)])
         // a design without a mass has nothing to fill
         setDesigns(bullets.filter((d) => d.si.mass !== undefined))
         setCartridgeDesigns(
-          cartridges.filter(
-            (d) => workbenchDesign(d.data, d.resolved, d.name, unitsNow.current) !== undefined,
-          ),
+          cartridges.filter((d) => workbenchDesign(d.data, d.resolved, d.name, unitsNow.current) !== undefined),
         )
         setPowderDesignList(powderDesigns(records))
         setCases(ownCases(records))
@@ -1969,8 +1795,7 @@ export function useWorkbenchState() {
     if (!keepTyped) setTypedBullet({})
     markChanged()
     const mass = d.si.mass
-    if (mass !== undefined)
-      form.setFieldValue('bulletMass', { text: fixedFieldText('mass', system, mass), si: mass })
+    if (mass !== undefined) form.setFieldValue('bulletMass', { text: fixedFieldText('mass', system, mass), si: mass })
   }
   function chooseDesign(id: string) {
     const d = designs.find((r) => r.id === id)
@@ -2010,8 +1835,7 @@ export function useWorkbenchState() {
     }
     markChanged()
     const twist = f.data.twist
-    if (twist !== undefined)
-      form.setFieldValue('twist', { text: fixedFieldText('twist', system, twist), si: twist })
+    if (twist !== undefined) form.setFieldValue('twist', { text: fixedFieldText('twist', system, twist), si: twist })
     const mass = f.data.firearmMass
     if (mass !== undefined) {
       gunFromFirearm.current = true
@@ -2071,10 +1895,7 @@ export function useWorkbenchState() {
     () => setPrinting(false),
   )
   // stable while nothing it reads changes, so the memoized result side keeps it
-  const opened = useCallback(
-    (v: ResultTab) => printing || printMedia || seen.has(v),
-    [printing, printMedia, seen],
-  )
+  const opened = useCallback((v: ResultTab) => printing || printMedia || seen.has(v), [printing, printMedia, seen])
   /** The report's copy of the chart: taken after each draw, also in a hidden tab; a new run or step clears it. */
   const reportCopy = useRef<SVGSVGElement | undefined>(undefined)
   const reportChart = useRef<HTMLDivElement | null>(null)
@@ -2213,31 +2034,11 @@ export function useWorkbenchState() {
     fixedFieldText,
   )
   useFieldUnits([ladderSpec], system, (update) => setLadder((f) => update(f)), fixedFieldText)
-  useFieldUnits(
-    [seatingStepSpec],
-    system,
-    (update) => setSeatStep((f) => update(f)),
-    fixedFieldText,
-  )
-  useFieldUnits(
-    [temperatureStepSpec],
-    system,
-    (update) => setTempStep((f) => update(f)),
-    fixedFieldText,
-  )
-  useFieldUnits(
-    [measuredWaterCapacitySpec],
-    system,
-    (update) => setMeasured((f) => update(f)),
-    fixedFieldText,
-  )
+  useFieldUnits([seatingStepSpec], system, (update) => setSeatStep((f) => update(f)), fixedFieldText)
+  useFieldUnits([temperatureStepSpec], system, (update) => setTempStep((f) => update(f)), fixedFieldText)
+  useFieldUnits([measuredWaterCapacitySpec], system, (update) => setMeasured((f) => update(f)), fixedFieldText)
   useFieldUnits(bulletFields, system, (update) => setTypedBullet((f) => update(f)), fixedFieldText)
-  useFieldUnits(
-    [firearmMassSpec],
-    system,
-    (update) => setGunFields((f) => update(f)),
-    fixedFieldText,
-  )
+  useFieldUnits([firearmMassSpec], system, (update) => setGunFields((f) => update(f)), fixedFieldText)
   const fields = form.values
   /** The powder record without burn values cannot run while its model fields are not all typed; its name, else undefined. */
   const burnless = burnlessOf(powder, powderDesign, fields, powderLabel)
@@ -2297,15 +2098,13 @@ export function useWorkbenchState() {
       field: seatedField,
     })
     // the cylinder sets the run's gap leak: a change of it alone changes the result; a reset seating ({}) or a new one is no edit
-    const cylinderMoved =
-      before.overallLength !== undefined && !sameCylinder(before.cylinder, values.cylinder)
+    const cylinderMoved = before.overallLength !== undefined && !sameCylinder(before.cylinder, values.cylinder)
     if (Object.keys(next).length > 0 || cylinderMoved) markChanged()
     // a value that already was the seated one (an opened load's) takes the seating's text: same SI value
     const seatedText = withSeatedText(now, following)
     const update = seatedUpdate(next, seatedText, now)
     // setValues clears every field's error: only when a field changes
-    if (Object.keys(update).length > 0)
-      keepClean(isStartSeating(values, suggestions), () => form.setValues(update))
+    if (Object.keys(update).length > 0) keepClean(isStartSeating(values, suggestions), () => form.setValues(update))
     setPreviewed(following)
   }
 
@@ -2348,8 +2147,7 @@ export function useWorkbenchState() {
     coldRequest.current = controller
     const body = { model: 'm3' as const, load: stepLoad(ok.load, s), cartridge: ok.cartridge }
     void fetchColdPeak(body, d.coldInterval, controller.signal).then((coldPeak) => {
-      if (coldPeak && !controller.signal.aborted)
-        setOutcome((o) => withColdPeak(o, ok.id, step, coldPeak))
+      if (coldPeak && !controller.signal.aborted) setOutcome((o) => withColdPeak(o, ok.id, step, coldPeak))
     })
   }, [])
 
@@ -2383,8 +2181,7 @@ export function useWorkbenchState() {
       const { [k]: _, ...rest } = a
       return rest
     })
-  const lost = (k: Kind, id: string) =>
-    setAsked((a) => (a[k]?.id === id ? { ...a, [k]: { id, failed: true } } : a))
+  const lost = (k: Kind, id: string) => setAsked((a) => (a[k]?.id === id ? { ...a, [k]: { id, failed: true } } : a))
   /** The record ids of the link the schema refuses, left out of the load (`droppedIds`). */
   const [dropped, setDropped] = useState<string[]>([])
   /** The primer and case records an opened load names that the catalogue no longer holds: the generic ones of the cartridge stand in. */
@@ -2406,13 +2203,7 @@ export function useWorkbenchState() {
     savedBaseType,
     now: bulletNow,
     given: bulletGiven,
-  } = useBulletValues(
-    bullet,
-    bulletDesign,
-    bulletDesign !== undefined,
-    fields.bulletMass?.si,
-    typedBulletFields,
-  )
+  } = useBulletValues(bullet, bulletDesign, bulletDesign !== undefined, fields.bulletMass?.si, typedBulletFields)
   const bulletLength = bulletLengthOf(bulletValues, linkedBullet)
   const lengthNeeded = lengthNeededKey(bulletRecord, bulletLength)
   /** A run was refused for the missing bullet length: its field shows the message until the length is there. */
@@ -2595,12 +2386,7 @@ export function useWorkbenchState() {
   }
 
   /** `p` is a powder record or the powder a user design builds (`design`); `fill` writes its model parameters into the fields, except the `keep` ones. */
-  function takePowder(
-    p: Powder,
-    design: PowderDesign | undefined,
-    fill: boolean,
-    keep: ReadonlySet<string>,
-  ) {
+  function takePowder(p: Powder, design: PowderDesign | undefined, fill: boolean, keep: ReadonlySet<string>) {
     markChanged()
     setPowder(design ? undefined : p)
     setPowderDesign(design)
@@ -2641,11 +2427,9 @@ export function useWorkbenchState() {
     storedRecord(id)
       .then((raw) => {
         const r = userRecord.safeParse(raw)
-        const built =
-          r.success && r.data.kind === 'powder' && powderOf(r.data.data, r.data.name, id)
+        const built = r.success && r.data.kind === 'powder' && powderOf(r.data.data, r.data.name, id)
         if (signal.aborted) return
-        if (!r.success || r.data.kind !== 'powder' || !built || !('powder' in built))
-          return lost('powder', ref)
+        if (!r.success || r.data.kind !== 'powder' || !built || !('powder' in built)) return lost('powder', ref)
         takePowderDesign({ id, name: r.data.name, powder: built.powder }, true, keep)
       })
       .catch(() => {
@@ -2675,10 +2459,7 @@ export function useWorkbenchState() {
   const seatingBlock = seatingBlockOf(seatAt, offSeating)
   /** `seatingBlock` from the seating and the fields now, not this render's (#938). */
   const seatingBlockNow = () =>
-    seatingBlockOf(
-      seatAt,
-      typedOverSeating(seatedNow.current, form.getValues(), previewedNow.current),
-    )
+    seatingBlockOf(seatAt, typedOverSeating(seatedNow.current, form.getValues(), previewedNow.current))
 
   /** The steps of the seating ladder from the seating now, or what stops it, in the shown units. */
   function seatingPlan(shown = system): { steps: SeatingStep[] } | { error: LinguiSay } {
@@ -2687,8 +2468,7 @@ export function useWorkbenchState() {
     if (!seatAt || step === undefined)
       return {
         error:
-          seatingBlockNow() ??
-          ((t, i18n) => t('{label} is empty.', { label: specText(seatingStepSpec.label, i18n) })),
+          seatingBlockNow() ?? ((t, i18n) => t('{label} is empty.', { label: specText(seatingStepSpec.label, i18n) })),
       }
     const show = (m: number) => withUnit('length', shown, m)
     // a typed leak area replaces the cylinder gap's leak in every step, as in the single run
@@ -2711,8 +2491,7 @@ export function useWorkbenchState() {
     const step = tempStep.tempStep?.si
     if (step === undefined)
       return {
-        error: (t, i18n) =>
-          t('{label} is empty.', { label: specText(temperatureStepSpec.label, i18n) }),
+        error: (t, i18n) => t('{label} is empty.', { label: specText(temperatureStepSpec.label, i18n) }),
       }
     return temperatureLadder(fields.propellantTemperature?.si, step, ladderSteps, direction, (k) =>
       withUnit('temperature', shown, k),
@@ -2839,8 +2618,7 @@ export function useWorkbenchState() {
         field: 'input[data-field="barrel"]',
         say: (t) => t('Enter a barrel length above 0.'),
       }
-    const steps =
-      stepsDraft === undefined ? undefined : stepsError(stepsDraft, direction === 'around')
+    const steps = stepsDraft === undefined ? undefined : stepsError(stepsDraft, direction === 'around')
     return steps && { field: '.ladder-steps input', say: steps }
   }
   const inputsBlocked = () => blockedInput() !== undefined
@@ -2849,9 +2627,7 @@ export function useWorkbenchState() {
   function fieldRefusal(as: unknown): LinguiSay | undefined {
     const values = runValues(as).fields
     const refused = interiorFields.find(
-      (f) =>
-        values[f.key]?.text.trim() &&
-        fieldError(f, values[f.key], system, linguiOf('en')) !== undefined,
+      (f) => values[f.key]?.text.trim() && fieldError(f, values[f.key], system, linguiOf('en')) !== undefined,
     )
     return refused && ((_, i18n) => fieldError(refused, values[refused.key], system, i18n) ?? '')
   }
@@ -2968,10 +2744,7 @@ export function useWorkbenchState() {
       if (!menu?.snapshot().unsaved) load = loadRequest().body.load
     } catch {}
     // a record still loading: the tuning route fetches its table; before the first answer only the catalogue id asked for is known (a user design's is not fetched)
-    const asking =
-      !cartridge && !cartridgeDesign && asked.cartridge?.id
-        ? catalogueIdOf(asked.cartridge.id)
-        : undefined
+    const asking = !cartridge && !cartridgeDesign && asked.cartridge?.id ? catalogueIdOf(asked.cartridge.id) : undefined
     const pending = cartridge ? (groove?.id !== cartridge.id ? cartridge.id : undefined) : asking
     // the linked library firearm's action, where its record states one
     const action = firearms.find((r) => r.id === firearm)?.data.action
@@ -3058,10 +2831,7 @@ export function useWorkbenchState() {
         measuredCapacity: measuredWaterCapacity,
         volume: a.run.fields.volume?.si,
         // an estimated default is no measured capacity
-        derived: [
-          suggestions.volume?.approximate ? undefined : suggestions.volume?.si,
-          a.run.seated.volume,
-        ],
+        derived: [suggestions.volume?.approximate ? undefined : suggestions.volume?.si, a.run.seated.volume],
       }),
       powderDesign: powderDesign?.name,
       identity: identityOf({
@@ -3099,10 +2869,7 @@ export function useWorkbenchState() {
     // the sampled band of the step shown first follows the result: it takes up to its time budget
     const bandController = new AbortController()
     bandRequest.current = bandController
-    void fetchBand(
-      { ...stepBody(body, nth(steps, first)), sampling: {} },
-      bandController.signal,
-    ).then((sampled) => {
+    void fetchBand({ ...stepBody(body, nth(steps, first)), sampling: {} }, bandController.signal).then((sampled) => {
       if (!bandController.signal.aborted) setOutcome((o) => withBand(o, ok.id, first, sampled))
     })
     requestColdPeak(ok, first)
@@ -3194,9 +2961,7 @@ export function useWorkbenchState() {
     const controller = new AbortController()
     setGrooveFailed(undefined)
     fetchRecord<CartridgeDetail>('cartridges', id, controller.signal)
-      .then((c) =>
-        c ? setGroove({ id, z: cartridgeGrooveDiameterMm(c), record: c }) : setGrooveFailed(id),
-      )
+      .then((c) => (c ? setGroove({ id, z: cartridgeGrooveDiameterMm(c), record: c }) : setGrooveFailed(id)))
       .catch(() => {
         if (!controller.signal.aborted) setGrooveFailed(id)
       })
@@ -3210,8 +2975,7 @@ export function useWorkbenchState() {
     const invalid =
       Object.values(form.errors).some(Boolean) ||
       !form.isValid() ||
-      (gunWeight !== undefined &&
-        fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
+      (gunWeight !== undefined && fieldError(firearmMassSpec, gunWeight, system, i18n) !== undefined) ||
       stepError() !== undefined ||
       inputsBlocked()
     if (!changed || loading) return
@@ -3254,11 +3018,7 @@ export function useWorkbenchState() {
     changed: boolean
     baseline: typeof baseline
   }>(undefined)
-  const restoreResult = (
-    outcome: Outcome | undefined,
-    wasChanged: boolean,
-    kept: typeof baseline,
-  ) => {
+  const restoreResult = (outcome: Outcome | undefined, wasChanged: boolean, kept: typeof baseline) => {
     restoring.current = { outcome, changed: wasChanged, baseline: kept }
   }
   useEffect(() => {
@@ -3369,12 +3129,7 @@ export function useWorkbenchState() {
     const firearmId = query.get('firearm')
     if (firearmId && firearmId.length <= 64) setFirearm(firearmId)
     gunFromFirearm.current = false
-    const { firearmMass = emptyStep } = queryFields(
-      query,
-      [firearmMassSpec],
-      system,
-      fixedFieldText,
-    )
+    const { firearmMass = emptyStep } = queryFields(query, [firearmMassSpec], system, fixedFieldText)
     setGunFields({ firearmMass: (firearmMass.si ?? 0) > 0 ? firearmMass : emptyStep })
     const own = queryFields(query, [measuredWaterCapacitySpec], system, fixedFieldText)
     if ((own.measuredWaterCapacity?.si ?? 0) > 0) {
@@ -3423,13 +3178,11 @@ export function useWorkbenchState() {
     storedRecord(id)
       .then(async (raw) => {
         const r = userRecord.safeParse(raw)
-        const resolved =
-          r.success && r.data.kind === 'cartridge' && (await resolveCartridge(r.data.data, signal))
+        const resolved = r.success && r.data.kind === 'cartridge' && (await resolveCartridge(r.data.data, signal))
         if (signal.aborted) return
         if (!r.success || r.data.kind !== 'cartridge' || !resolved) return lost('cartridge', ref)
         const d = { id, name: r.data.name, data: r.data.data, resolved }
-        if (workbenchDesign(d.data, resolved, d.name, unitsNow.current))
-          takeCartridgeDesign(d, false)
+        if (workbenchDesign(d.data, resolved, d.name, unitsNow.current)) takeCartridgeDesign(d, false)
         else lost('cartridge', ref)
       })
       .catch(() => {
@@ -3445,11 +3198,9 @@ export function useWorkbenchState() {
     storedRecord(id)
       .then(async (raw) => {
         const r = userRecord.safeParse(raw)
-        const resolved =
-          r.success && r.data.kind === 'bullet' && (await resolveBullet(r.data.data, signal))
+        const resolved = r.success && r.data.kind === 'bullet' && (await resolveBullet(r.data.data, signal))
         if (signal.aborted) return
-        if (!r.success || r.data.kind !== 'bullet' || !resolved || resolved.problem)
-          return lost('bullet', ref)
+        if (!r.success || r.data.kind !== 'bullet' || !resolved || resolved.problem) return lost('bullet', ref)
         const mass = resolved.record.mass && toSi('mass', resolved.record.mass.value)
         takeBulletDesign({ id, name: r.data.name, si: { mass }, resolved }, fill, true)
       })
@@ -3468,8 +3219,7 @@ export function useWorkbenchState() {
       want('capacity', ref)
       return lost('capacity', ref)
     }
-    if (target.scope === 'catalogue')
-      return setCapacityChoice({ cartridge: cartridgeId, id: target.id })
+    if (target.scope === 'catalogue') return setCapacityChoice({ cartridge: cartridgeId, id: target.id })
     openingCapacity.current = ref
     want('capacity', ref)
     storedRecord(target.id)
@@ -3495,8 +3245,7 @@ export function useWorkbenchState() {
     const target = ref ? parseRef(ref) : undefined
     const cartridgeId = forCartridge && parseRef(forCartridge)?.id
     if (!target || !cartridgeId) return
-    if (target.scope !== 'catalogue')
-      return setOwnCaseChoice({ cartridge: cartridgeId, id: target.id })
+    if (target.scope !== 'catalogue') return setOwnCaseChoice({ cartridge: cartridgeId, id: target.id })
     setCaseChoice({ cartridge: cartridgeId, id: target.id })
     whenGone('cases', target.id, () => {
       setCaseChoice((c) => (c?.id === target.id ? undefined : c))
@@ -3712,11 +3461,9 @@ export function useWorkbenchState() {
 
   const specValue = (side: string | undefined, symbol: string) =>
     cartridge && groove?.id === cartridge.id
-      ? groove.record?.values.find((v) => v.side === side && v.symbol === symbol && !v.variant)
-          ?.value
+      ? groove.record?.values.find((v) => v.side === side && v.symbol === symbol && !v.variant)?.value
       : undefined
-  const siLength = (si: number | undefined) =>
-    si === undefined ? undefined : shownLength('diameter', system, si)
+  const siLength = (si: number | undefined) => (si === undefined ? undefined : shownLength('diameter', system, si))
   const mmText = (mm: number | undefined) =>
     mm === undefined ? undefined : shownLength('diameter', system, toSi('length', mm))
   const l3 = caseLengthOf(
@@ -3738,8 +3485,7 @@ export function useWorkbenchState() {
   /** What the chosen cartridge design gives; the design's own values only. */
   const designLoad = useMemo(
     () =>
-      cartridgeDesign &&
-      workbenchDesign(cartridgeDesign.data, cartridgeDesign.resolved, cartridgeDesign.name, system),
+      cartridgeDesign && workbenchDesign(cartridgeDesign.data, cartridgeDesign.resolved, cartridgeDesign.name, system),
     [cartridgeDesign, system],
   )
   const baseSuggestions = suggestDefaults(
@@ -3833,9 +3579,7 @@ export function useWorkbenchState() {
       setField: form.setFieldValue,
       clearError: form.clearFieldError,
       unsetTypedBullet: (drop) =>
-        setTypedBullet((f) =>
-          Object.fromEntries(Object.entries(f).filter(([k]) => !drop.includes(k))),
-        ),
+        setTypedBullet((f) => Object.fromEntries(Object.entries(f).filter(([k]) => !drop.includes(k)))),
       unsetTypedSpec: spec.unset,
       follow: (add) => setFollowed((f) => new Set([...f, ...add])),
       setGunWeight: (v) => {
@@ -3848,10 +3592,7 @@ export function useWorkbenchState() {
       setBarrelResets((c) => c + 1)
       setPreviewInitial(withoutBarrel)
     }
-    const n =
-      records +
-      off.filter((k) => changes[k] === undefined).length +
-      (barrel && seated.barrelTyped ? 1 : 0)
+    const n = records + off.filter((k) => changes[k] === undefined).length + (barrel && seated.barrelTyped ? 1 : 0)
     if (n > 0) {
       markChanged()
       setReplaced(undefined)
@@ -3930,11 +3671,7 @@ export function useWorkbenchState() {
         stored,
         openedLadder.current,
       )
-      await putRecords([
-        ...(c ? [capacityRecord(c.cartridge, c.m3, new Date())] : []),
-        ...changed,
-        merged,
-      ])
+      await putRecords([...(c ? [capacityRecord(c.cartridge, c.m3, new Date())] : []), ...changed, merged])
       // a session another tab added stays unknown here, so every Save keeps it until the load is opened again
       openedRefs.current = record.kind === 'load' ? (record.data.sessions ?? []) : []
       const savedLadder = merged.kind === 'load' ? (merged.data.ladderRecords ?? []) : []
@@ -3961,13 +3698,7 @@ export function useWorkbenchState() {
     roundCount: firearmData?.roundCount,
   })
   useCommit(snapshotsNow, effective)
-  const noteList = notesOf(
-    sessionRefs,
-    effective,
-    chronoSessions,
-    fieldValues.charge,
-    firearmData?.noteAtRoundCount,
-  )
+  const noteList = notesOf(sessionRefs, effective, chronoSessions, fieldValues.charge, firearmData?.noteAtRoundCount)
   const sessionNames = Object.fromEntries(chronoSessions.map((r) => [sessionRef(r.id), r.name]))
   const noteKey = JSON.stringify([lots, noteList, sessionNames])
   const loadNotes = useMemo<LoadNotesState>(
@@ -3976,8 +3707,7 @@ export function useWorkbenchState() {
       setLots,
       notes: noteList,
       sessionName: (ref) => sessionNames[ref] ?? t('a session of another browser'),
-      dismiss: (session, rule) =>
-        setSnapshots((stored) => dismissed(stored, snapshotsNow.current, session, rule)),
+      dismiss: (session, rule) => setSnapshots((stored) => dismissed(stored, snapshotsNow.current, session, rule)),
     }),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `noteKey` holds the values
     [noteKey, t],
@@ -4084,10 +3814,10 @@ export function useWorkbenchState() {
     const was = withUnit('pressure', system, move.was)
     const now = withUnit('pressure', system, current.si)
     const say: LinguiSay = (t) =>
-      t(
-        'The start pressure {was} was the default of an earlier rule: it now follows the current one, {now}.',
-        { was, now },
-      )
+      t('The start pressure {was} was the default of an earlier rule: it now follows the current one, {now}.', {
+        was,
+        now,
+      })
     startMoved.current = { say, si: current.si }
     setStatus({ say })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records, the firearm library and the cartridge record have arrived

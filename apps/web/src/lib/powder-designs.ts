@@ -50,11 +50,7 @@ function withRanges(draft: UserPowder['draft']): UserPowder['draft'] {
 }
 
 /** An empty Min or Max of a thermochemistry range counts as its value. */
-export function powderOf(
-  data: UserPowder,
-  name: string,
-  id: string,
-): { powder: Powder } | { issues: Issue[] } {
+export function powderOf(data: UserPowder, name: string, id: string): { powder: Powder } | { issues: Issue[] } {
   const parsed = powderSchema.safeParse({
     ...withRanges(data.draft),
     id,
@@ -62,9 +58,7 @@ export function powderOf(
     name: name.trim() || fallbackName,
     provenance: { kind: data.provenanceKind, sources: [{ title: userSource }] },
   })
-  return parsed.success
-    ? { powder: parsed.data }
-    : { issues: parsed.error.issues as unknown as Issue[] }
+  return parsed.success ? { powder: parsed.data } : { issues: parsed.error.issues as unknown as Issue[] }
 }
 
 /** The note a result carries, on screen and in print, when the powder values are a user design's. */

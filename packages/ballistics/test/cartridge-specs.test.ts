@@ -25,9 +25,7 @@ describe('diameters of a cartridge record', () => {
 
   it('gives none when G1, F or Z is missing', () => {
     const g1 = v('cartridge', 'G1', 7.85)
-    expect(
-      cartridgeDiameters({ values: [v('chamber', 'F', 7.55), v('chamber', 'Z', 7.82)] }),
-    ).toBeUndefined()
+    expect(cartridgeDiameters({ values: [v('chamber', 'F', 7.55), v('chamber', 'Z', 7.82)] })).toBeUndefined()
     expect(cartridgeDiameters({ values: [g1, v('chamber', 'Z', 7.82)] })).toBeUndefined()
     expect(cartridgeDiameters({ values: [g1, v('chamber', 'F', 7.55)] })).toBeUndefined()
   })

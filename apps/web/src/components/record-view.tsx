@@ -39,9 +39,7 @@ function Pending({
         <Loading what={what.toLowerCase() as Loadable} rows={6} />
       )}
       <noscript>
-        <p>
-          {i18n._({ id: 'recordView.needsJavaScript', message: 'This page needs JavaScript.' })}
-        </p>
+        <p>{i18n._({ id: 'recordView.needsJavaScript', message: 'This page needs JavaScript.' })}</p>
       </noscript>
     </>
   )
@@ -56,13 +54,7 @@ interface RecordRef {
 }
 
 /** The page's HTML holds the head tags and a loading state under the record's name; the record is read from its data file in the browser. */
-export function RecordView<T>({
-  kind,
-  id,
-  name,
-  what,
-  children,
-}: RecordRef & { children: (record: T) => ReactNode }) {
+export function RecordView<T>({ kind, id, name, what, children }: RecordRef & { children: (record: T) => ReactNode }) {
   const { state, retry } = useRecord<T>(kind, id)
   if (state.status === 'ok') return children(state.data)
   return <Pending name={name} what={what} state={state} retry={retry} />

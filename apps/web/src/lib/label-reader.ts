@@ -35,9 +35,7 @@ export function pixelsOf(source: CanvasImageSource, t: Try): RgbaImage {
 
 /** The QR text of a photo file, its orientation applied as the browser shows it, or undefined. */
 export async function readPhoto(file: Blob) {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() =>
-    createImageBitmap(file),
-  )
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file))
   try {
     for (const t of photoTries(bitmap.width, bitmap.height)) {
       const text = await readCode(pixelsOf(bitmap, t))

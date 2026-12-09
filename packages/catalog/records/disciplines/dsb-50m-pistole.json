@@ -49,13 +49,7 @@
       {
         "source": "dsb-sportordnung-2027",
         "page": "0.21, Teil 0 Seite 80, PDF p. 98 (row 2.20)",
-        "fields": [
-          "rules.firearm",
-          "rules.actions",
-          "rules.positions",
-          "rules.sights",
-          "rules.timeLimits"
-        ]
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.sights", "rules.timeLimits"]
       },
       {
         "source": "dsb-sportordnung-2027",

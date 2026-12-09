@@ -132,9 +132,7 @@ export function CartridgeDrawing({
       print: sideModel(d, face.printEm, 0, unit),
     })),
   )
-  const shown = split.filter(
-    (f) => f.side === side && (variant === undefined || f.variant === variant),
-  )
+  const shown = split.filter((f) => f.side === side && (variant === undefined || f.variant === variant))
   if (shown.length === 0) return <Undrawn list={list} side={side} />
   const units = ['mm', 'in'] as const
   const { em, across } = recordScale(all)
@@ -196,22 +194,14 @@ function Combined({
   unit: LengthUnit
 }) {
   const all = list.filter((f) => f.drawn.length)
-  const both = all.filter(
-    (f) => f.drawn.length === 2 && (variant === undefined || f.variant === variant),
-  )
+  const both = all.filter((f) => f.drawn.length === 2 && (variant === undefined || f.variant === variant))
   if (both.length === 0) return null
   const { em, across } = recordScale(all)
   const differences = regions(spec.values)
-  const models = both.map((f) =>
-    figureModel(f.drawn, 'screen', em, across, differences, false, unit),
-  )
-  const sides = all.flatMap((f) =>
-    f.drawn.map((d) => figureModel([d], 'screen', em, across, [], false, unit).frame[3]),
-  )
+  const models = both.map((f) => figureModel(f.drawn, 'screen', em, across, differences, false, unit))
+  const sides = all.flatMap((f) => f.drawn.map((d) => figureModel([d], 'screen', em, across, [], false, unit).frame[3]))
   const tallest = Math.max(...sides, ...models.map((m) => m.frame[3]))
-  const linked: Linked = Object.fromEntries(
-    differences.map((r) => [r.name, r.values.map((v) => v.symbol).join(' ')]),
-  )
+  const linked: Linked = Object.fromEntries(differences.map((r) => [r.name, r.values.map((v) => v.symbol).join(' ')]))
   return both.map((f, k) => (
     <Outline
       key={f.id}
@@ -283,9 +273,7 @@ function described(
   t: Translator['t'],
   angle = false,
 ) {
-  const [symbol, value = '', ...rest] = d.stored
-    ? valueParts(d.stored)
-    : [d.symbol, String(d.value)]
+  const [symbol, value = '', ...rest] = d.stored ? valueParts(d.stored) : [d.symbol, String(d.value)]
   const length = (text: string) =>
     angle || unit === 'mm' ? text : text.replace(/\d+(\.\d+)?/g, (x) => lengthText(Number(x), unit))
   const shown = angle ? angleText(Number(value)) : `${length(value)} ${unit}`
@@ -301,9 +289,7 @@ function regionWords(list: Region[], unit: LengthUnit, t: Translator['t'], i18n:
       .flatMap(({ name, values }) => {
         const own = values.filter((v) => want(v.value))
         return own.length
-          ? [
-              `${name} ${own.map((v) => `${v.symbol} ${signedLengthText(v.value, unit)} ${unit}`).join(', ')}`,
-            ]
+          ? [`${name} ${own.map((v) => `${v.symbol} ${signedLengthText(v.value, unit)} ${unit}`).join(', ')}`]
           : []
       })
       .join('; ')
@@ -316,20 +302,12 @@ function regionWords(list: Region[], unit: LengthUnit, t: Translator['t'], i18n:
 }
 
 /** One description of every view of a figure. */
-function description(
-  drawn: Drawn,
-  list: Region[],
-  unit: LengthUnit,
-  t: Translator['t'],
-  i18n: I18n,
-) {
+function description(drawn: Drawn, list: Region[], unit: LengthUnit, t: Translator['t'], i18n: I18n) {
   const sides = drawn.map(({ side, p }) => {
     const { dimensions, angles, radii } = p.annotation
     const values = [
       ...dimensions.map((d) =>
-        d.kind === 'diameter'
-          ? t('diameter {value}', { value: described(d, unit, t) })
-          : described(d, unit, t),
+        d.kind === 'diameter' ? t('diameter {value}', { value: described(d, unit, t) }) : described(d, unit, t),
       ),
       ...(p.derivedE === undefined
         ? []
@@ -374,12 +352,7 @@ function disabledReason(drawn: Drawn, notes: Figure['notes'], t: Translator['t']
 }
 
 /** Which views are enabled and shown, and the sides the print draws. */
-function viewState(
-  drawn: Drawn,
-  notes: Figure['notes'],
-  view: View | undefined,
-  t: Translator['t'],
-) {
+function viewState(drawn: Drawn, notes: Figure['notes'], view: View | undefined, t: Translator['t']) {
   const reason = disabledReason(drawn, notes, t)
   const drawnSide = reason?.missing === 'cartridge' ? 'chamber' : 'cartridge'
   const enabled = (v: string) => !reason || v === drawnSide
@@ -459,13 +432,7 @@ function PrintFigures({
   const { t } = useTranslation()
   if (!sides)
     return (
-      <TechnicalDrawing
-        id={`${id}-print`}
-        title={title}
-        describedBy={`${id}-desc`}
-        model={print}
-        printScale={scale}
-      />
+      <TechnicalDrawing id={`${id}-print`} title={title} describedBy={`${id}-desc`} model={print} printScale={scale} />
     )
   return sides.map((side) => (
     <div key={side} data-print-view={side}>
@@ -499,9 +466,7 @@ function CombinedCaption({ unit }: { unit: LengthUnit }) {
         <span className="caption-combined-short" role="note" aria-label={definition} tabIndex={0}>
           {unit === 'mm'
             ? t('Combined: nominal minimum difference per region, chamber minus cartridge, in mm.')
-            : t(
-                'Combined: nominal minimum difference per region, chamber minus cartridge, in inches.',
-              )}
+            : t('Combined: nominal minimum difference per region, chamber minus cartridge, in inches.')}
         </span>
       </Tooltip>
       {/* in place of the line where the caption is for screen readers only (a seated bullet) */}
@@ -531,11 +496,8 @@ function FigureCaption({
       {caption}
       {differences !== undefined && differences.length > 0 && <CombinedCaption unit={unit} />}
       {/* the select names the variant on screen */}
-      {variant !== undefined && (
-        <span className="print-only">{` ${t('Variant {variant}.', { variant })}`}</span>
-      )}
-      {notes.some((n) => n.flagNumber) &&
-        ` ${t('The numbered circles on the drawing mark these notes.')}`}
+      {variant !== undefined && <span className="print-only">{` ${t('Variant {variant}.', { variant })}`}</span>}
+      {notes.some((n) => n.flagNumber) && ` ${t('The numbered circles on the drawing mark these notes.')}`}
       {notes.map((n) => (
         <span key={n.text}>
           {' '}
@@ -604,14 +566,7 @@ function Outline({
       style={{ '--figure-readable': readableWidth(model) } as CSSProperties}
     >
       {switchable && (
-        <ViewSwitch
-          id={id}
-          shown={shown}
-          reason={reason}
-          enabled={enabled}
-          onView={onView}
-          slot={controls}
-        />
+        <ViewSwitch id={id} shown={shown} reason={reason} enabled={enabled} onView={onView} slot={controls} />
       )}
       <TechnicalDrawing
         id={id}
@@ -625,13 +580,7 @@ function Outline({
         readable={switchable}
       />
       {print && (
-        <PrintFigures
-          id={id}
-          title={title}
-          print={print}
-          scale={scale}
-          sides={switchable ? printSides : undefined}
-        />
+        <PrintFigures id={id} title={title} print={print} scale={scale} sides={switchable ? printSides : undefined} />
       )}
       <FigureCaption
         caption={caption}

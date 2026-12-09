@@ -12,15 +12,7 @@
   },
   "category": "service-rifle",
   "caliberClasses": {
-    "ids": [
-      "rifle-25",
-      "rifle-6-5",
-      "rifle-270",
-      "rifle-7mm",
-      "rifle-30",
-      "rifle-30-carbine",
-      "rifle-8mm"
-    ],
+    "ids": ["rifle-25", "rifle-6-5", "rifle-270", "rifle-7mm", "rifle-30", "rifle-30-carbine", "rifle-8mm"],
     "basis": "derived"
   },
   "rules": {

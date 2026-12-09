@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { test } from 'node:test'
+import { test } from 'vitest'
 
 const require = createRequire(import.meta.url)
 // Infima comes with the classic theme, not as a dependency of this site
@@ -46,9 +46,7 @@ const declared = (list: Rule[], match: (rule: Rule) => boolean) =>
 
 test("a page printed with the dark theme on keeps none of Infima's dark values", () => {
   const theme = rules(readFileSync(infima, 'utf8'))
-  const ours = rules(
-    readFileSync(require.resolve('@rangefoundry/design-tokens/docusaurus.css'), 'utf8'),
-  )
+  const ours = rules(readFileSync(require.resolve('@rangefoundry/design-tokens/docusaurus.css'), 'utf8'))
   const light = declared(theme, (r) => r.selectors.includes(':root'))
   const dark = declared(theme, (r) => r.selectors.includes("html[data-theme='dark']"))
   const mapped = declared(ours, (r) => !r.print && r.selectors.includes(':root[data-theme]'))

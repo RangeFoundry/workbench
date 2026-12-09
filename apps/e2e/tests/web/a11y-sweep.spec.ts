@@ -14,15 +14,10 @@ const routes = readdirSync(routesDir, { recursive: true, encoding: 'utf8' })
   .sort()
 
 test('every page without a dynamic segment is in the navigation or Home, so the sweep covers it', () => {
-  const pages = [
-    ...sections.flatMap((s): readonly { href: string }[] => s.pages),
-    ...moreTools,
-    ...myRecords,
-  ]
+  const pages = [...sections.flatMap((s): readonly { href: string }[] => s.pages), ...moreTools, ...myRecords]
   // the home page and the offline page have no entry of their own
   const unlisted = routes.filter(
-    (route) =>
-      route !== '/' && route !== '/offline' && !pages.some((p) => pageCoversRoute(p.href, route)),
+    (route) => route !== '/' && route !== '/offline' && !pages.some((p) => pageCoversRoute(p.href, route)),
   )
   expect(unlisted, 'add the page to `sections` in apps/web/src/lib/sections.ts').toEqual([])
   expect(routes).toEqual(expect.arrayContaining(pages.map((p) => p.href)))

@@ -28,10 +28,7 @@ export const ballisticCoefficient: z.ZodObject<{
   /** Lower bound of the velocity band the value applies to, when the manufacturer publishes bands. */
   minVelocity: z.ZodOptional<QuantitySchema>
   note: z.ZodOptional<z.ZodString>
-}> = ballisticCoefficientParser satisfies Exact<
-  typeof ballisticCoefficient,
-  typeof ballisticCoefficientParser
->
+}> = ballisticCoefficientParser satisfies Exact<typeof ballisticCoefficient, typeof ballisticCoefficientParser>
 
 /** Core materials of a bullet that contain lead. */
 const leadCoreMaterials = ['lead', 'lead-alloy'] as const
@@ -54,16 +51,7 @@ const constructionFieldsParser = z
   .object({
     raw: z.string().min(1),
     structure: z
-      .enum([
-        'cup-and-core',
-        'bonded',
-        'partitioned',
-        'monolithic',
-        'cast',
-        'swaged',
-        'plated',
-        'frangible',
-      ])
+      .enum(['cup-and-core', 'bonded', 'partitioned', 'monolithic', 'cast', 'swaged', 'plated', 'frangible'])
       .optional(),
     core: z
       .object({
@@ -73,9 +61,7 @@ const constructionFieldsParser = z
       .optional(),
     jacket: z
       .object({
-        material: z
-          .enum(['copper', 'gilding-metal', 'copper-clad-steel', 'copper-plated-steel', 'steel'])
-          .optional(),
+        material: z.enum(['copper', 'gilding-metal', 'copper-clad-steel', 'copper-plated-steel', 'steel']).optional(),
         thickness: quantity('length', z.number().positive()).optional(),
       })
       .optional(),
@@ -101,13 +87,10 @@ const constructionFieldsParser = z
     unmapped: z.literal(true).optional(),
   })
   .superRefine((c, ctx) => {
-    const issue = (path: string[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message })
+    const issue = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message })
     if (c.unmapped && hasStructuredField(c)) issue([], 'unmapped excludes the structured fields')
-    if (c.gasCheck !== undefined && c.structure !== 'cast')
-      issue(['gasCheck'], 'only for a cast bullet')
-    if (c.drivingBands && c.structure !== 'monolithic')
-      issue(['drivingBands'], 'only for a monolithic bullet')
+    if (c.gasCheck !== undefined && c.structure !== 'cast') issue(['gasCheck'], 'only for a cast bullet')
+    if (c.drivingBands && c.structure !== 'monolithic') issue(['drivingBands'], 'only for a monolithic bullet')
     if (c.core?.hardness && !contains(leadCoreMaterials, c.core.material))
       issue(['core', 'hardness'], 'only for a lead or lead alloy core')
   })
@@ -124,14 +107,7 @@ export const constructionFields: z.ZodObject<{
   structure: z.ZodOptional<
     z.ZodEnum<
       z.core.util.ToEnum<
-        | 'cup-and-core'
-        | 'bonded'
-        | 'partitioned'
-        | 'monolithic'
-        | 'cast'
-        | 'swaged'
-        | 'plated'
-        | 'frangible'
+        'cup-and-core' | 'bonded' | 'partitioned' | 'monolithic' | 'cast' | 'swaged' | 'plated' | 'frangible'
       >
     >
   >
@@ -139,14 +115,7 @@ export const constructionFields: z.ZodObject<{
     z.ZodObject<{
       material: z.ZodEnum<
         z.core.util.ToEnum<
-          | 'lead'
-          | 'lead-alloy'
-          | 'copper'
-          | 'copper-alloy'
-          | 'tin'
-          | 'tungsten'
-          | 'steel'
-          | 'compressed-powder'
+          'lead' | 'lead-alloy' | 'copper' | 'copper-alloy' | 'tin' | 'tungsten' | 'steel' | 'compressed-powder'
         >
       >
       /** Brinell hardness number (HBW, ISO 6506-1) of a lead or lead alloy core, a cast bullet's alloy. */
@@ -158,9 +127,7 @@ export const constructionFields: z.ZodObject<{
     z.ZodObject<{
       material: z.ZodOptional<
         z.ZodEnum<
-          z.core.util.ToEnum<
-            'copper' | 'gilding-metal' | 'copper-clad-steel' | 'copper-plated-steel' | 'steel'
-          >
+          z.core.util.ToEnum<'copper' | 'gilding-metal' | 'copper-clad-steel' | 'copper-plated-steel' | 'steel'>
         >
       >
       thickness: z.ZodOptional<QuantitySchema>
@@ -190,10 +157,7 @@ export const constructionFields: z.ZodObject<{
   drivingBands: z.ZodOptional<z.ZodInt>
   /** Set when no structured field could be derived from `raw`; the wording stays as printed. */
   unmapped: z.ZodOptional<z.ZodLiteral<true>>
-}> = constructionFieldsParser satisfies Exact<
-  typeof constructionFields,
-  typeof constructionFieldsParser
->
+}> = constructionFieldsParser satisfies Exact<typeof constructionFields, typeof constructionFieldsParser>
 
 /** Whether `value` is one of `list`. */
 function contains(list: readonly string[], value: string | undefined): boolean {
@@ -209,9 +173,7 @@ function hasStructuredField(c: {
   gasCheck?: boolean | undefined
   drivingBands?: number | undefined
 }): boolean {
-  return Boolean(
-    c.structure || c.core || c.jacket || c.surface || c.gasCheck !== undefined || c.drivingBands,
-  )
+  return Boolean(c.structure || c.core || c.jacket || c.surface || c.gasCheck !== undefined || c.drivingBands)
 }
 
 /** Bullet construction read from the manufacturer's wording, with `raw` kept as printed. */
@@ -225,11 +187,7 @@ export interface ConstructionFields extends z.infer<typeof constructionFields> {
  */
 export function leadFree(c: ConstructionFields | undefined): boolean | undefined {
   if (!c || c.unmapped) return undefined
-  if (
-    contains(leadCoreMaterials, c.core?.material) ||
-    c.surface?.some((s) => contains(leadSurfaces, s))
-  )
-    return false
+  if (contains(leadCoreMaterials, c.core?.material) || c.surface?.some((s) => contains(leadSurfaces, s))) return false
   const material = c.core?.material
   return material && material !== 'compressed-powder' ? true : undefined
 }
@@ -255,8 +213,7 @@ export interface BulletListFields {
 export function bulletListFields(
   b: Pick<Bullet, 'tip' | 'base' | 'construction' | 'ballisticCoefficients'>,
 ): BulletListFields {
-  const first = (model: 'G1' | 'G7') =>
-    b.ballisticCoefficients?.find((c) => c.dragModel === model)?.value ?? null
+  const first = (model: 'G1' | 'G7') => b.ballisticCoefficients?.find((c) => c.dragModel === model)?.value ?? null
   const material = b.construction?.core?.material
   return {
     ballisticCoefficientG1: first('G1'),
@@ -268,13 +225,7 @@ export function bulletListFields(
   }
 }
 
-const baseTypesParser = z.enum([
-  'flat',
-  'boat-tail',
-  'rebated-boat-tail',
-  'conical-hollow-base',
-  'rounded-hollow-base',
-])
+const baseTypesParser = z.enum(['flat', 'boat-tail', 'rebated-boat-tail', 'conical-hollow-base', 'rounded-hollow-base'])
 
 /**
  * Base types of a bullet. `conical-hollow-base` and `rounded-hollow-base`: a cavity open at the base,
@@ -282,9 +233,7 @@ const baseTypesParser = z.enum([
  * gives it, on a flat base or on the boat tail the other fields describe.
  */
 export const baseTypes: z.ZodEnum<
-  z.core.util.ToEnum<
-    'flat' | 'boat-tail' | 'rebated-boat-tail' | 'conical-hollow-base' | 'rounded-hollow-base'
-  >
+  z.core.util.ToEnum<'flat' | 'boat-tail' | 'rebated-boat-tail' | 'conical-hollow-base' | 'rounded-hollow-base'>
 > = baseTypesParser satisfies Exact<typeof baseTypes, typeof baseTypesParser>
 
 const ogiveFormsParser = z.enum(['tangent', 'secant', 'hybrid', 'round-nose', 'flat-nose'])
@@ -293,23 +242,14 @@ const ogiveFormsParser = z.enum(['tangent', 'secant', 'hybrid', 'round-nose', 'f
  * Ogive forms of a bullet: `tangent`, `secant` and `hybrid` by the head-shape ratio Rt/R,
  * `round-nose` and `flat-nose` for a nose that is no ogive of revolution.
  */
-export const ogiveForms: z.ZodEnum<
-  z.core.util.ToEnum<'tangent' | 'secant' | 'hybrid' | 'round-nose' | 'flat-nose'>
-> = ogiveFormsParser satisfies Exact<typeof ogiveForms, typeof ogiveFormsParser>
+export const ogiveForms: z.ZodEnum<z.core.util.ToEnum<'tangent' | 'secant' | 'hybrid' | 'round-nose' | 'flat-nose'>> =
+  ogiveFormsParser satisfies Exact<typeof ogiveForms, typeof ogiveFormsParser>
 
-const tipTypesParser = z.enum([
-  'hollow-point',
-  'polymer-tip',
-  'soft-point',
-  'full-metal-jacket',
-  'open-meplat',
-])
+const tipTypesParser = z.enum(['hollow-point', 'polymer-tip', 'soft-point', 'full-metal-jacket', 'open-meplat'])
 
 /** Tip types of a bullet: the nose construction. */
 export const tipTypes: z.ZodEnum<
-  z.core.util.ToEnum<
-    'hollow-point' | 'polymer-tip' | 'soft-point' | 'full-metal-jacket' | 'open-meplat'
-  >
+  z.core.util.ToEnum<'hollow-point' | 'polymer-tip' | 'soft-point' | 'full-metal-jacket' | 'open-meplat'>
 > = tipTypesParser satisfies Exact<typeof tipTypes, typeof tipTypesParser>
 
 /** Whether a base type has a cavity open at the base. */
@@ -340,8 +280,7 @@ const bulletBase = z
   .superRefine((base, ctx) => {
     const hollow = hollowBase(base.type)
     const tail = tailedBase(base.type)
-    const issue = (path: string, message: string) =>
-      ctx.addIssue({ code: 'custom', path: [path], message })
+    const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message })
     for (const key of ['diameter', 'angle'] as const) {
       if (base[key] && !tail) issue(key, 'only with a boat-tail or hollow base type')
     }
@@ -382,11 +321,9 @@ const bulletTip = z
     mouthDiameter: quantity('length', z.number().positive()).optional(),
   })
   .superRefine((tip, ctx) => {
-    const issue = (path: string, message: string) =>
-      ctx.addIssue({ code: 'custom', path: [path], message })
+    const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message })
     if (tip.length && tip.type !== 'polymer-tip') issue('length', 'only for a polymer tip')
-    if (tip.mouthDiameter && tip.type !== 'hollow-point')
-      issue('mouthDiameter', 'only for a hollow point')
+    if (tip.mouthDiameter && tip.type !== 'hollow-point') issue('mouthDiameter', 'only for a hollow point')
   })
 
 /** The fields of a bullet before its checks across fields. */
@@ -414,10 +351,7 @@ const bulletFields = z.object({
   recommendedTwist: quantity('length').optional(),
   slowestTwist: quantity('length').optional(),
   note: z.string().min(1).optional(),
-  nameOnly: z
-    .literal(true)
-    .describe('A record that only names the bullet: it has no product number.')
-    .optional(),
+  nameOnly: z.literal(true).describe('A record that only names the bullet: it has no product number.').optional(),
   retired: retirement.describe('Set on a data set record that has left its source.').optional(),
   provenance: provenance.optional(),
 })
@@ -428,22 +362,15 @@ type Issue = (path: PropertyKey[], message: string) => void
 /** A name-only record has no product number; a full one needs a product number and a diameter. */
 function identityIssues(b: BulletFields, issue: Issue) {
   if (b.nameOnly) {
-    if (b.productNumber !== undefined)
-      issue(['productNumber'], 'a name-only record has no product number')
+    if (b.productNumber !== undefined) issue(['productNumber'], 'a name-only record has no product number')
     return
   }
-  if (b.productNumber === undefined)
-    issue(['productNumber'], 'a full record needs a product number')
+  if (b.productNumber === undefined) issue(['productNumber'], 'a full record needs a product number')
   if (b.diameter === undefined) issue(['diameter'], 'a full record needs a diameter')
 }
 
 /** Reports `path` when the size `q` is not smaller than `limit`; nothing while either is unknown. */
-type Below = (
-  path: string[],
-  q: { value: number } | undefined,
-  limit: number | undefined,
-  what: string,
-) => void
+type Below = (path: string[], q: { value: number } | undefined, limit: number | undefined, what: string) => void
 
 /** The meplat, base and tip within the diameter, the tip and base within the lengths. */
 function sizeIssues(b: BulletFields, below: Below) {
@@ -483,16 +410,8 @@ function jacketIssue(b: BulletFields, below: Below) {
 function cavityDepthIssues(b: BulletFields, issue: Issue, below: Below) {
   below(['base', 'cavityDepth'], b.base?.cavityDepth, b.length?.value, 'the length')
   const cavity = b.base?.cavityDiameter?.value
-  if (
-    cavity !== undefined &&
-    b.base?.cavityDepth === undefined &&
-    b.length &&
-    !(cavity / 2 < b.length.value)
-  )
-    issue(
-      ['base', 'cavityDiameter'],
-      'half of it, the cavity depth, must be smaller than the length',
-    )
+  if (cavity !== undefined && b.base?.cavityDepth === undefined && b.length && !(cavity / 2 < b.length.value))
+    issue(['base', 'cavityDiameter'], 'half of it, the cavity depth, must be smaller than the length')
 }
 
 /** Where the shank begins: behind a boat tail where the tail ends, else at the base. */
@@ -513,10 +432,7 @@ function cannelureOnShank(b: BulletFields, issue: Issue) {
     issue(['cannelure', 'start'], 'must not lie on the boat tail')
   const end = shankEnd(b)
   if (end !== undefined && groove.start.value + groove.width.value > end + lengthTolerance)
-    issue(
-      ['cannelure', 'width'],
-      b.noseLength ? 'must end before the nose begins' : 'must end within the length',
-    )
+    issue(['cannelure', 'width'], b.noseLength ? 'must end before the nose begins' : 'must end within the length')
   if (groove.depth && b.diameter && !(groove.depth.value < b.diameter.value / 2))
     issue(['cannelure', 'depth'], 'must be smaller than the radius')
 }
@@ -530,10 +446,7 @@ function ballisticCoefficientIssues(b: BulletFields, issue: Issue) {
     const start = c.minVelocity?.value ?? 0
     const key = `${c.dragModel}:${start}`
     if (seen.has(key))
-      issue(
-        ['ballisticCoefficients', i],
-        `overlaps another ${c.dragModel} band starting at ${start} m/s`,
-      )
+      issue(['ballisticCoefficients', i], `overlaps another ${c.dragModel} band starting at ${start} m/s`)
     else seen.add(key)
   }
 }

@@ -1,10 +1,5 @@
 import { canonicalJson } from '@rangefoundry/schema'
-import {
-  chargeTargetExample,
-  interiorExample,
-  loadFileExample,
-  trajectoryExample,
-} from '@rangefoundry/use-cases'
+import { chargeTargetExample, interiorExample, loadFileExample, trajectoryExample } from '@rangefoundry/use-cases'
 import { buildCatalogue, openCatalogue, sha256 } from '@rangefoundry/use-cases/catalog'
 import { describe, expect, it } from 'vitest'
 import { API_PREFIX, API_VERSION } from '../src/version.ts'
@@ -28,9 +23,7 @@ const reversed = (value: unknown): unknown =>
 
 describe('hashes', () => {
   it('sha256 gives the standard digest', async () => {
-    expect(await sha256('abc')).toBe(
-      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-    )
+    expect(await sha256('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
   })
 })
 

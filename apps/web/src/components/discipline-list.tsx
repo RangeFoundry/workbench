@@ -43,14 +43,8 @@ export function DisciplineList({
   const { i18n } = useLingui()
   const [state, set, clear] = useListState(disciplineFacetKeys)
   const filters = useDeferredValue(state)
-  const facets = useMemo(
-    () => disciplineFacets(items, new Map(faces.map((f) => [f.id, f.name]))),
-    [items, faces],
-  )
-  const searched = useMemo(
-    () => items.filter((r) => disciplineMatches(r, filters, i18n)),
-    [items, filters, i18n],
-  )
+  const facets = useMemo(() => disciplineFacets(items, new Map(faces.map((f) => [f.id, f.name]))), [items, faces])
+  const searched = useMemo(() => items.filter((r) => disciplineMatches(r, filters, i18n)), [items, filters, i18n])
   const { shown, options } = useFacets(items, searched, facets, filters)
   const named = [...facetNames(facets, state.facets ?? {}, i18n), matchingText(i18n, state.query)]
   const classes = (r: DisciplineRow) => r.classes.map((c) => c.name).join(', ')
@@ -183,10 +177,7 @@ export function FederationList({ items }: { items: FederationRow[] }) {
     [items, filters, country],
   )
   const { shown, options } = useFacets(items, searched, federationFacets, filters)
-  const named = [
-    ...facetNames(federationFacets, state.facets ?? {}, i18n),
-    matchingText(i18n, state.query),
-  ]
+  const named = [...facetNames(federationFacets, state.facets ?? {}, i18n), matchingText(i18n, state.query)]
   const columns: DirectoryColumn<FederationRow>[] = [
     {
       key: 'name',
@@ -225,11 +216,7 @@ export function FederationList({ items }: { items: FederationRow[] }) {
     },
   ]
   const facts = (r: FederationRow) =>
-    [
-      r.abbreviation,
-      country(r.country),
-      countText(i18n, r.disciplines, r.disciplines, 'disciplines'),
-    ].join(' · ')
+    [r.abbreviation, country(r.country), countText(i18n, r.disciplines, r.disciplines, 'disciplines')].join(' · ')
   return (
     <DirectoryPage
       title={listTitles.federations}

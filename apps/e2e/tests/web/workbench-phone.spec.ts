@@ -6,9 +6,7 @@ import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-test('on a phone Run is one shown button and the form keeps no hidden focus stop for it', async ({
-  page,
-}) => {
+test('on a phone Run is one shown button and the form keeps no hidden focus stop for it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
@@ -68,9 +66,7 @@ async function fitsTheScreen(page: Page) {
 test.describe('on a 360 px touch screen', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
 
-  test('the workbench tabs scrolled to their ends keep the page bar and the playback in view', async ({
-    page,
-  }) => {
+  test('the workbench tabs scrolled to their ends keep the page bar and the playback in view', async ({ page }) => {
     test.setTimeout(60_000)
     await runSavedLoad(page)
     await page.getByRole('tab', { name: 'Setup', exact: true }).click()
@@ -105,9 +101,7 @@ test('at 400 % zoom (320 x 256) the page scrolls and the Run bar covers no focus
       if (!e || !f.contains(e)) return null
       const r = e.getBoundingClientRect()
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-      return hit?.closest('.workspace-bar')
-        ? e.getAttribute('aria-label') || e.outerHTML.slice(0, 60)
-        : ''
+      return hit?.closest('.workspace-bar') ? e.getAttribute('aria-label') || e.outerHTML.slice(0, 60) : ''
     })
     if (stop === null) break
     if (stop) covered.push(stop)

@@ -28,9 +28,7 @@ describe('string ladder', () => {
 
   it('leaves the sigma out without a string of 2 shots or with no spread', () => {
     expect(pooledVelocitySd([{ charge: 2.8e-3, velocities: [800] }])).toBeUndefined()
-    expect(stringLadder([{ charge: 2.8e-3, velocities: [800] }])).toEqual([
-      { charge: 2.8e-3, muzzleVelocity: 800 },
-    ])
+    expect(stringLadder([{ charge: 2.8e-3, velocities: [800] }])).toEqual([{ charge: 2.8e-3, muzzleVelocity: 800 }])
     expect(stringLadder([{ charge: 2.8e-3, velocities: [800, 800] }])).toEqual([
       { charge: 2.8e-3, muzzleVelocity: 800 },
     ])

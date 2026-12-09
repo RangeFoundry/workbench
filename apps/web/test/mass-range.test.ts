@@ -36,10 +36,7 @@ it('rejects a long input that does not match without backtracking', () => {
 })
 
 it('rejects many points and long digit runs around a point in linear time', () => {
-  for (const text of [
-    `${'.'.repeat(1_000_000)}-g`,
-    `${'1'.repeat(1_000_000)}.${'1'.repeat(1_000_000)}.-g`,
-  ]) {
+  for (const text of [`${'.'.repeat(1_000_000)}-g`, `${'1'.repeat(1_000_000)}.${'1'.repeat(1_000_000)}.-g`]) {
     expect(massRange(text)).toBeUndefined()
   }
 })

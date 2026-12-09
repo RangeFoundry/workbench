@@ -24,11 +24,9 @@ export const stepKey = (kind: RunnableLadderKind, si: number): StepKey => ({
 })
 
 /** As the schema tells one step from another: values closer than a millionth of the stored unit. */
-const sameStep = (r: StepKey, key: StepKey) =>
-  r.kind === key.kind && Math.abs(r.value - key.value) < 1e-6
+const sameStep = (r: StepKey, key: StepKey) => r.kind === key.kind && Math.abs(r.value - key.value) < 1e-6
 
-export const recordAt = (records: readonly LadderRecord[], key: StepKey) =>
-  records.find((r) => sameStep(r, key))
+export const recordAt = (records: readonly LadderRecord[], key: StepKey) => records.find((r) => sameStep(r, key))
 
 /** A record that holds nothing but its key is left out, so clearing every field removes it. */
 const empty = (r: LadderRecord) => Object.keys(r).every((k) => k === 'kind' || k === 'value')
@@ -102,17 +100,14 @@ export type Attach =
 const recordLimits = { strings: 20, stringShots: 200, groupShots: 100 }
 export const limitSay = {
   strings: (t) => t('A step takes at most {count} strings.', { count: recordLimits.strings }),
-  stringShots: (t) =>
-    t('A string takes at most {count} shots.', { count: recordLimits.stringShots }),
-  groupShots: (t) =>
-    t('A step takes at most {count} shots on the target.', { count: recordLimits.groupShots }),
+  stringShots: (t) => t('A string takes at most {count} shots.', { count: recordLimits.stringShots }),
+  groupShots: (t) => t('A step takes at most {count} shots on the target.', { count: recordLimits.groupShots }),
 } satisfies Record<keyof typeof recordLimits, Say>
 
 /** A string joins the step's strings; a group replaces the step's group. Throws past the schema's limits, which the load could then not be saved with. */
 export function attached(r: LadderRecord, a: Attach): LadderRecord {
   if (a.kind === 'group') {
-    if ((a.group.shots?.length ?? 0) > recordLimits.groupShots)
-      throw new WordedError(limitSay.groupShots)
+    if ((a.group.shots?.length ?? 0) > recordLimits.groupShots) throw new WordedError(limitSay.groupShots)
     return { ...r, group: a.group }
   }
   if (a.shots.length > recordLimits.stringShots) throw new WordedError(limitSay.stringShots)

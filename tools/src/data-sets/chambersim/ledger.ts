@@ -104,18 +104,14 @@ export function updateLedger(
       }
       const target = current.get(to)
       if (!target || e.excluded || current.has(was) || known.has(to) || excluded[kind].has(to))
-        throw new Error(
-          `--rename ${e.id}=${to}: needs a key the source dropped and a new key it added`,
-        )
+        throw new Error(`--rename ${e.id}=${to}: needs a key the source dropped and a new key it added`)
       unused.delete(e.id)
       const moved = { ...target.key, id: e.id }
       entries.push(moved)
       events.renamed.push({ from: entryKey(e), to: moved })
     }
     const targets = new Set(events.renamed.map((r) => keyText(entryKey(r.to))))
-    const fresh = source[kind].filter(
-      (s) => !known.has(keyText(s.key)) && !targets.has(keyText(s.key)),
-    )
+    const fresh = source[kind].filter((s) => !known.has(keyText(s.key)) && !targets.has(keyText(s.key)))
     for (const entry of freshEntries(fresh, excluded[kind], taken)) {
       entries.push(entry)
       events[entry.excluded ? 'excluded' : 'added'].push(entry)
@@ -123,9 +119,7 @@ export function updateLedger(
     for (const listed of excluded[kind])
       if (!current.has(listed) && !known.has(listed))
         throw new Error(`excluded.json: ${kind} ${listed} is in neither the source nor ids.json`)
-    const ids = new Map(
-      entries.filter((e) => !e.retired && !e.excluded).map((e) => [keyText(entryKey(e)), e.id]),
-    )
+    const ids = new Map(entries.filter((e) => !e.retired && !e.excluded).map((e) => [keyText(entryKey(e)), e.id]))
     const sorted: KeyEvents = {
       added: byId(events.added, (e) => e.id),
       retired: byId(events.retired, (e) => e.id),
@@ -137,8 +131,7 @@ export function updateLedger(
   }
   const bullets = run('bullets')
   const powders = run('powders')
-  if (unused.size > 0)
-    throw new Error(`--rename: no ledger entry has the id ${[...unused.keys()].join(', ')}`)
+  if (unused.size > 0) throw new Error(`--rename: no ledger entry has the id ${[...unused.keys()].join(', ')}`)
   return {
     ledger: { bullets: bullets.entries, powders: powders.entries },
     ids: { bullets: bullets.ids, powders: powders.ids },

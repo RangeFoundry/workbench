@@ -14,9 +14,7 @@ type Summaries = { bullets: BulletSummary; powders: PowderSummary }
 /** The rows of `list` of every data set switched on, with their manufacturers' names and their set id as `origin`; none until read. */
 export function useSetRows<L extends keyof Summaries>(list: L) {
   const ids = useOnSets()
-  const [rows, setRows] = useState<
-    ReturnType<typeof withManufacturerName<Summaries[L] & { origin: string }>>
-  >([])
+  const [rows, setRows] = useState<ReturnType<typeof withManufacturerName<Summaries[L] & { origin: string }>>>([])
   useEffect(() => {
     let live = true
     Promise.all([

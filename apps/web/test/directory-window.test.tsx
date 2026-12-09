@@ -11,9 +11,7 @@ const render = (count: number) =>
       <I18nProvider i18n={linguiOf('en')}>
         <DirectoryTable<{ id: string }>
           rows={Array.from({ length: count }, (_, i) => ({ id: `r${i}` }))}
-          columns={[
-            { key: 'name', label: { id: 'test.name', message: 'Name' }, cell: (r) => r.id },
-          ]}
+          columns={[{ key: 'name', label: { id: 'test.name', message: 'Name' }, cell: (r) => r.id }]}
           link="name"
           href={(r) => `/x/${r.id}`}
           facts={() => ''}

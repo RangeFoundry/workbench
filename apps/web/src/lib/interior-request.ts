@@ -89,8 +89,7 @@ function resistanceFor(s: InteriorSources, body: InteriorBody) {
         }),
       missing: [],
     }
-  if (cartridge && groove?.id !== cartridge.id)
-    return { resistance: undefined, missing: ['grooveNotLoaded'] as Gap[] }
+  if (cartridge && groove?.id !== cartridge.id) return { resistance: undefined, missing: ['grooveNotLoaded'] as Gap[] }
   return recordResistance(powder, {
     boreDiameter: body.load.chamber.boreDiameter,
     boreArea: body.load.chamber.boreArea,
@@ -114,8 +113,7 @@ export function interiorRequest(s: InteriorSources) {
     s.i18n,
   )
   const bulkDensity =
-    s.bulkDensity ??
-    (powder?.bulkDensity ? toSi('density', powder.bulkDensity.value) : s.linked?.bulkDensity)
+    s.bulkDensity ?? (powder?.bulkDensity ? toSi('density', powder.bulkDensity.value) : s.linked?.bulkDensity)
   const { resistance, missing } = resistanceFor(s, body)
   // the workbench's ramps (record law, typed, linked) start at travel 0: the jump moves them
   const applied = rampAtJump(overrideResistance(resistance, values), s.jump)
@@ -137,17 +135,13 @@ export function interiorRequest(s: InteriorSources) {
         }),
     }
   }
-  const sensitivityDefault =
-    taken?.fallback && taken.form ? { form: taken.form, ...taken.fallback } : undefined
+  const sensitivityDefault = taken?.fallback && taken.form ? { form: taken.form, ...taken.fallback } : undefined
   return { body, bulkDensity, missing, sensitivityDefault }
 }
 
 /** Whether a run of `powder` has a temperature sensitivity: its own, or the default of its grain form. */
-export const hasSensitivity = (
-  powder: Pick<Powder, 'temperatureSensitivity' | 'grainForm'> | undefined,
-) =>
-  powder?.temperatureSensitivity !== undefined ||
-  defaultSensitivity(powder?.grainForm) !== undefined
+export const hasSensitivity = (powder: Pick<Powder, 'temperatureSensitivity' | 'grainForm'> | undefined) =>
+  powder?.temperatureSensitivity !== undefined || defaultSensitivity(powder?.grainForm) !== undefined
 
 /** The reference of a default sensitivity, K: the propellant temperature of the record's fit, else 21 °C. */
 export function sensitivityReferenceOf(powder: Pick<Powder, 'interior'>): number {

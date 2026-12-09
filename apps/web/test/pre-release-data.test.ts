@@ -25,7 +25,5 @@ it('after another tab updated the app, the answer reloads the tab and keeps the 
   vi.stubGlobal('location', { reload })
   await askAboutRefusal('user-db-updated', linguiOf('en'))
   expect(reload).toHaveBeenCalled()
-  await expect(indexedDB.databases()).resolves.toEqual([
-    { name: 'rangefoundry-user-data', version: 2 },
-  ])
+  await expect(indexedDB.databases()).resolves.toEqual([{ name: 'rangefoundry-user-data', version: 2 }])
 })

@@ -137,20 +137,9 @@ describe('drag estimate from the outline against the printed outputs', () => {
       const est = estimateDragFromOutline(c.in)
       expect(est.nodes.map((n) => n.mach)).toEqual([...outlineDragMach])
       for (const [i, n] of est.nodes.entries()) {
-        const got = [
-          n.dragCoefficient,
-          n.head,
-          n.skinFriction,
-          n.band,
-          n.boatTail,
-          n.base,
-          n.basePressureRatio,
-        ]
+        const got = [n.dragCoefficient, n.head, n.skinFriction, n.band, n.boatTail, n.base, n.basePressureRatio]
         for (const [j, v] of got.entries()) {
-          expect(
-            Math.abs(v - nth(nth(c.rows, i), j)),
-            `Mach ${n.mach} column ${j}`,
-          ).toBeLessThanOrEqual(half)
+          expect(Math.abs(v - nth(nth(c.rows, i), j)), `Mach ${n.mach} column ${j}`).toBeLessThanOrEqual(half)
         }
       }
       expect(est.dragTable).toEqual(est.nodes.map((n) => [n.mach, n.dragCoefficient]))
@@ -175,10 +164,7 @@ describe('drag estimate from the outline against the printed outputs', () => {
 describe('drag estimate from the outline warnings', () => {
   it('warns where the report warns', () => {
     expect(estimateDragFromOutline(nth(cases, 0).in).warnings).toEqual([])
-    expect(estimateDragFromOutline(nth(cases, 1).in).warnings).toEqual([
-      'nose-short',
-      'base-pressure-negative',
-    ])
+    expect(estimateDragFromOutline(nth(cases, 1).in).warnings).toEqual(['nose-short', 'base-pressure-negative'])
     const blunt = {
       ...nth(cases, 0).in,
       noseLength: 0.8 * 0.00569,
@@ -211,12 +197,8 @@ describe('drag estimate from the outline warnings', () => {
         bandDiameter: 0.51,
       }).warnings,
     ).toContain('diameter-range')
-    expect(
-      estimateDragFromOutline({ ...nth(cases, 0).in, machNumbers: [0.4, 2] }).warnings,
-    ).toEqual(['mach-range'])
-    expect(
-      estimateDragFromOutline({ ...nth(cases, 0).in, machNumbers: [0.5, 5] }).warnings,
-    ).toEqual([])
+    expect(estimateDragFromOutline({ ...nth(cases, 0).in, machNumbers: [0.4, 2] }).warnings).toEqual(['mach-range'])
+    expect(estimateDragFromOutline({ ...nth(cases, 0).in, machNumbers: [0.5, 5] }).warnings).toEqual([])
   })
 })
 
@@ -237,9 +219,7 @@ describe('drag estimate from the outline on other outlines and wrong ones', () =
     const ok = nth(cases, 0).in
     expect(() => estimateDragFromOutline({ ...ok, diameter: 0 })).toThrow(InputError)
     expect(() => estimateDragFromOutline({ ...ok, noseLength: ok.length })).toThrow(InputError)
-    expect(() => estimateDragFromOutline({ ...ok, meplatDiameter: ok.diameter })).toThrow(
-      InputError,
-    )
+    expect(() => estimateDragFromOutline({ ...ok, meplatDiameter: ok.diameter })).toThrow(InputError)
     expect(() => estimateDragFromOutline({ ...ok, headShape: -1 })).toThrow(InputError)
     expect(() => estimateDragFromOutline({ ...ok, headShape: 3 })).toThrow(InputError)
   })

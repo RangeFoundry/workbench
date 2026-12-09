@@ -75,9 +75,7 @@ const truth: Partial<Record<PhotoField, number>> = {
 function expectNear(m: ReturnType<typeof measured>, k: number) {
   for (const [key, want] of Object.entries(truth)) {
     const got = defined(m.m.values[key as PhotoField])
-    expect(Math.abs(got.value - want), key).toBeLessThanOrEqual(
-      Math.max(k * got.uncertainty, 2 / m.scale.pxPerMm),
-    )
+    expect(Math.abs(got.value - want), key).toBeLessThanOrEqual(Math.max(k * got.uncertainty, 2 / m.scale.pxPerMm))
   }
 }
 
@@ -143,10 +141,7 @@ describe('more than one bullet in the photograph', () => {
       height: 560,
       ruler: { x0: 20, y: 470, heightPx: 50, lengthMm: 30, toEdges: true },
     }
-    const [a, b] = [
-      spec({ ...tall, base: { x: 130, y: 100 } }),
-      spec({ ...tall, base: { x: 130, y: 290 } }),
-    ]
+    const [a, b] = [spec({ ...tall, base: { x: 130, y: 100 } }), spec({ ...tall, base: { x: 130, y: 290 } })]
     const [one, two] = [renderPhoto(a), renderPhoto(b)]
     const both = one.image.data.map((v, i) => Math.min(v, two.image.data[i] ?? v))
     const image = { ...one.image, data: both }
@@ -259,9 +254,7 @@ describe('a drop shadow beside a product-style image', () => {
       expect(m.baseType).toBe('flat')
       expect(m.values['base.length']).toBeUndefined()
       const length = defined(m.values.length)
-      expect(Math.abs(length.value - t.length)).toBeLessThanOrEqual(
-        Math.max(0.01 * t.length, 3 * length.uncertainty),
-      )
+      expect(Math.abs(length.value - t.length)).toBeLessThanOrEqual(Math.max(0.01 * t.length, 3 * length.uncertainty))
       expect(Math.abs(length.value - t.length)).toBeLessThan(0.01 * t.length)
       expect(text(outlineHints(outline).hints)).toMatch(/shadow beside the bullet/)
     })
@@ -300,35 +293,33 @@ describe('a shadow towards the base or far along the axis', () => {
     base: { type: 'flat' },
   }
   /** A product-style image of `t` at `k` px per mm with `shadow`, measured at the scale its diameter gives. */
-  const atDiameter = once(
-    ([t, k, shadow, obliqueBase]: [BulletDimensions, number, PhotoSpec['shadow'], number?]) => {
-      const [length, a] = [t.length * k, (t.diameter / 2) * k]
-      const margin = Math.max(60, 0.15 * length)
-      const photo = renderPhoto({
-        shape: t,
-        pxPerMm: k,
-        width: Math.ceil(length + 2 * margin),
-        height: Math.ceil(margin + 2 * a + length * Math.sin((3 * Math.PI) / 180) + margin),
-        base: { x: margin, y: margin + a },
-        angle: (3 * Math.PI) / 180,
-        paper: 235,
-        bullet: 115,
-        gradient: 10,
-        shading: 30,
-        noise: 3,
-        blur: 1,
-        seed: 11,
-        shadow,
-        obliqueBase,
-      })
-      const seg = segmentPhoto(photo.image)
-      const outline = defined(fitOutline(seg, { edgeSpread: seg.edgeSpread }))
-      const px = measureOutline(outline, { pxPerMm: 1, relUncertainty: 0 })
-      const scale = defined(resolveScale(px, undefined, { diameter: t.diameter }).scale)
-      const hints = [...seg.warnings, ...outlineHints(outline).hints]
-      return { outline, m: measureOutline(outline, scale), hints }
-    },
-  )
+  const atDiameter = once(([t, k, shadow, obliqueBase]: [BulletDimensions, number, PhotoSpec['shadow'], number?]) => {
+    const [length, a] = [t.length * k, (t.diameter / 2) * k]
+    const margin = Math.max(60, 0.15 * length)
+    const photo = renderPhoto({
+      shape: t,
+      pxPerMm: k,
+      width: Math.ceil(length + 2 * margin),
+      height: Math.ceil(margin + 2 * a + length * Math.sin((3 * Math.PI) / 180) + margin),
+      base: { x: margin, y: margin + a },
+      angle: (3 * Math.PI) / 180,
+      paper: 235,
+      bullet: 115,
+      gradient: 10,
+      shading: 30,
+      noise: 3,
+      blur: 1,
+      seed: 11,
+      shadow,
+      obliqueBase,
+    })
+    const seg = segmentPhoto(photo.image)
+    const outline = defined(fitOutline(seg, { edgeSpread: seg.edgeSpread }))
+    const px = measureOutline(outline, { pxPerMm: 1, relUncertainty: 0 })
+    const scale = defined(resolveScale(px, undefined, { diameter: t.diameter }).scale)
+    const hints = [...seg.warnings, ...outlineHints(outline).hints]
+    return { outline, m: measureOutline(outline, scale), hints }
+  })
   // the research evaluation's drop shadow, offset towards the base instead of the tip, at 15 and 30 px per mm; and a pistol bullet's shadow 20 px along the axis and 6 across, blur 4
   const cases: [string, BulletDimensions, number, NonNullable<PhotoSpec['shadow']>][] = [
     ['towards the base, 15 px/mm', rifle, 15, { dx: -9, dy: 13.5, blur: 9, depth: 0.2 }],
@@ -341,8 +332,7 @@ describe('a shadow towards the base or far along the axis', () => {
       const { m, hints } = atDiameter([t, k, shadow])
       expect(m.baseType).toBe('flat')
       const length = defined(m.values.length)
-      const within =
-        Math.abs(length.value - t.length) <= Math.max(0.01 * t.length, 3 * length.uncertainty)
+      const within = Math.abs(length.value - t.length) <= Math.max(0.01 * t.length, 3 * length.uncertainty)
       expect(within || /shadow beside the bullet/.test(text(hints))).toBe(true)
       expect(text(hints)).toMatch(/shadow beside the bullet/)
     })
@@ -357,15 +347,9 @@ describe('a shadow towards the base or far along the axis', () => {
   // the second reader's sweep (#934): a pistol bullet at 30 px per mm, the shadow 0.6 and 1.2 mm towards the base and 0.9 mm across, blur 0.6 mm; the second read 25 px long with no shadow named
   for (const along of [0.6, 1.2])
     it(`a pistol bullet with a shadow ${along} mm towards the base and 0.9 mm across: the shadow named`, () => {
-      const { outline, m, hints } = atDiameter([
-        pistol,
-        30,
-        { dx: -along * 30, dy: 27, blur: 18, depth: 0.2 },
-      ])
+      const { outline, m, hints } = atDiameter([pistol, 30, { dx: -along * 30, dy: 27, blur: 18, depth: 0.2 }])
       const length = defined(m.values.length)
-      const within =
-        Math.abs(length.value - pistol.length) <=
-        Math.max(0.01 * pistol.length, 3 * length.uncertainty)
+      const within = Math.abs(length.value - pistol.length) <= Math.max(0.01 * pistol.length, 3 * length.uncertainty)
       expect(within || /shadow beside the bullet/.test(text(hints))).toBe(true)
       expect(outline.shadow).toEqual({ side: expect.any(String), removed: false })
     })
@@ -389,9 +373,7 @@ describe('a shadow towards the base or far along the axis', () => {
       const { outline, m } = atDiameter([t, k, undefined, slant])
       expect(outline.shadow).toBeUndefined()
       const length = defined(m.values.length)
-      expect(Math.abs(length.value - t.length)).toBeLessThanOrEqual(
-        Math.max(0.01 * t.length, 3 * length.uncertainty),
-      )
+      expect(Math.abs(length.value - t.length)).toBeLessThanOrEqual(Math.max(0.01 * t.length, 3 * length.uncertainty))
     })
 })
 
@@ -496,9 +478,7 @@ describe('the size of the bullet in the photograph', () => {
   })
 
   it('withholds the values of a photograph at 1 px per mm and measures one at 20', () => {
-    const tiny = renderPhoto(
-      spec({ pxPerMm: 1.5, blur: 0.4, ruler: undefined, base: { x: 100, y: 200 } }),
-    )
+    const tiny = renderPhoto(spec({ pxPerMm: 1.5, blur: 0.4, ruler: undefined, base: { x: 100, y: 200 } }))
     const seg = segmentPhoto(tiny.image)
     const outline = defined(fitOutline(seg))
     expect(outlineHints(outline).unusable).toBeDefined()

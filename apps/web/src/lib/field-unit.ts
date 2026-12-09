@@ -14,15 +14,10 @@ export type UnitPick = {
 export const unitList = (q: Quantity) => Object.entries(unitsOf[q] as Record<string, Unit>)
 
 /** Kept in state, a pick would come back when the same `UnitSystem` object returns after another one. */
-export const livePick = (pick: UnitPick | undefined, system: UnitSystem) =>
-  pick?.system === system ? pick : undefined
+export const livePick = (pick: UnitPick | undefined, system: UnitSystem) => (pick?.system === system ? pick : undefined)
 
 /** `system` with the picked unit of `q` in place; `system` itself while no pick is current. */
-export function pickedSystem(
-  q: Quantity,
-  system: UnitSystem,
-  pick: UnitPick | undefined,
-): UnitSystem {
+export function pickedSystem(q: Quantity, system: UnitSystem, pick: UnitPick | undefined): UnitSystem {
   if (pick?.system !== system) return system
   const unit = unitList(q).find(([id]) => id === pick?.id)?.[1]
   return unit ? { ...system, [q]: unit } : system
@@ -35,12 +30,7 @@ export function pickUnit(q: Quantity, system: UnitSystem, id: string): UnitPick 
 }
 
 /** The text a field shows in the picked unit `shown`: converted from the value's SI value. */
-export function pickedText(
-  q: Quantity,
-  shown: UnitSystem,
-  value: FieldValue,
-  pick: UnitPick | undefined,
-): string {
+export function pickedText(q: Quantity, shown: UnitSystem, value: FieldValue, pick: UnitPick | undefined): string {
   if (value.si === undefined) return value.text
   return pick?.typed?.si === value.si ? pick.typed.text : roundedFieldText(q, shown, value.si)
 }

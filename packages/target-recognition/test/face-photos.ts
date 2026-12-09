@@ -6,15 +6,7 @@ import { autoDetect } from '../src/hole-detection.ts'
 import type { RgbaImage } from '../src/image.ts'
 import { type FaceFit, type FaceSearch, faceLabel, type PrintedFace } from '../src/target-face.ts'
 import { defined } from './defined.ts'
-import {
-  type Camera,
-  faceById,
-  faces,
-  type Homography,
-  project,
-  render,
-  type Scene,
-} from './face-render.ts'
+import { type Camera, faceById, faces, type Homography, project, render, type Scene } from './face-render.ts'
 
 // The photos people take of a sheet (`photoScene`): the face search and the hole detection on the face it finds, as the editor runs them; one test file per face, so they run in parallel.
 
@@ -119,11 +111,7 @@ const shadowLight =
   }
 
 /** The camera, the print and the light of each kind of photo of a `W` by `H` px photo; `whole` px per mm shows the whole sheet. */
-function viewsOf(
-  face: PrintedFace,
-  [W, H]: [number, number],
-  whole: number,
-): Record<PhotoKind, Partial<Scene>> {
+function viewsOf(face: PrintedFace, [W, H]: [number, number], whole: number): Record<PhotoKind, Partial<Scene>> {
   const outer = defined(face.rings[0]).diameter.value / 2
   const blackR = face.blackDiameter.value / 2
   const sheet: Scene['sheet'] = {

@@ -25,9 +25,10 @@ describe('ellipse probability with an offset', () => {
     const s = 0.01
     for (const d of [0.5, 1, 2, 3, 4])
       for (const r of [0.25, 0.5, 1, 2, 4])
-        expect(
-          ellipseProbability(r * s, r * s, { horizontal: s, vertical: s }, { dx: d * s, dy: 0 }),
-        ).toBeCloseTo(circleReference(d * s, r * s, s), 7)
+        expect(ellipseProbability(r * s, r * s, { horizontal: s, vertical: s }, { dx: d * s, dy: 0 })).toBeCloseTo(
+          circleReference(d * s, r * s, s),
+          7,
+        )
   })
 
   it('does not depend on the direction of the offset for a circular dispersion and zone', () => {
@@ -68,9 +69,7 @@ describe('ellipse probability with an offset', () => {
 describe('ellipse probability with an offset, at its limits', () => {
   it('is the centered result for a zero offset, bit for bit', () => {
     const sigma = { horizontal: 0.012, vertical: 0.007 }
-    expect(ellipseProbability(0.03, 0.02, sigma, { dx: 0, dy: 0 })).toBe(
-      ellipseProbability(0.03, 0.02, sigma),
-    )
+    expect(ellipseProbability(0.03, 0.02, sigma, { dx: 0, dy: 0 })).toBe(ellipseProbability(0.03, 0.02, sigma))
   })
 
   it('is zero when the zone lies beyond 8 standard deviations of x, and small beyond y', () => {
@@ -110,12 +109,10 @@ describe('ellipse probability with an offset, over the dispersion', () => {
 
   it('refuses a non-finite offset', () => {
     const sigma = { horizontal: 0.01, vertical: 0.01 }
-    expect(issueOf(() => ellipseProbability(0.01, 0.01, sigma, { dx: Number.NaN, dy: 0 }))).toEqual(
-      {
-        code: 'offset',
-        params: {},
-      },
-    )
+    expect(issueOf(() => ellipseProbability(0.01, 0.01, sigma, { dx: Number.NaN, dy: 0 }))).toEqual({
+      code: 'offset',
+      params: {},
+    })
   })
 })
 

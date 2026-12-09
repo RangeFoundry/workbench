@@ -101,8 +101,7 @@ const slowShot = (drag: DragInput): TrajectoryInput => ({
   air: standardAtmosphere(0),
 })
 
-const monotoneCd = (table: DragTable, mach: number) =>
-  dragCoefficient(table, mach, 'monotone-cubic')
+const monotoneCd = (table: DragTable, mach: number) => dragCoefficient(table, mach, 'monotone-cubic')
 
 /** 50 samples per segment of `table`: those that leave the node values or turn against the secant of their segment. */
 function shapeViolations(table: DragTable): string[] {
@@ -255,9 +254,7 @@ describe('BC reference atmosphere', () => {
   it('flies a metro or ICAO BC as a BC without reference', () => {
     const none = trajectory(zeroedAt100({ kind: 'bc', model: 'G7', bands }), ranges)
     for (const reference of ['metro', 'icao'] as const)
-      expect(
-        trajectory(zeroedAt100({ kind: 'bc', model: 'G7', bands, reference }), ranges),
-      ).toEqual(none)
+      expect(trajectory(zeroedAt100({ kind: 'bc', model: 'G7', bands, reference }), ranges)).toEqual(none)
   })
 
   it('rejects an unknown reference and an unknown interpolation', () => {
@@ -376,8 +373,7 @@ describe('monotone cubic interpolation at the nodes and by default', () => {
     for (const table of Object.values(dragTables))
       for (let j = 1; j + 1 < table.length; j++) {
         const [m, c] = nth(table, j)
-        const jump = (read: (x: number) => number) =>
-          Math.abs((read(m + h) - c) / h - (c - read(m - h)) / h)
+        const jump = (read: (x: number) => number) => Math.abs((read(m + h) - c) / h - (c - read(m - h)) / h)
         worst = Math.max(
           worst,
           jump((x) => monotoneCd(table, x)),
@@ -399,9 +395,7 @@ describe('monotone cubic interpolation at the nodes and by default', () => {
     }
     const curve: DragInput = { kind: 'curve', curve: dragTables.G7 }
     for (const drag of [g1, curve])
-      expect(trajectory(shot({ ...drag, interpolation: 'linear' }), ranges)).toEqual(
-        trajectory(shot(drag), ranges),
-      )
+      expect(trajectory(shot({ ...drag, interpolation: 'linear' }), ranges)).toEqual(trajectory(shot(drag), ranges))
   })
 })
 
@@ -417,10 +411,7 @@ describe('monotone cubic interpolation in a trajectory', () => {
     const near = [100, 200, 300]
     const a = trajectory(slowShot({ ...drag, interpolation: 'monotone-cubic' }), near)
     const i = mass / (g1bc * diameter ** 2)
-    const curve = Array.from(
-      { length: 10001 },
-      (_, k) => [k / 2000, i * monotoneCd(dragTables.G1, k / 2000)] as const,
-    )
+    const curve = Array.from({ length: 10001 }, (_, k) => [k / 2000, i * monotoneCd(dragTables.G1, k / 2000)] as const)
     const b = trajectory(slowShot({ kind: 'curve', curve }), near)
     const linear = trajectory(slowShot(drag), near)
     a.points.forEach((p, k) => {
@@ -455,14 +446,9 @@ describe('monotone cubic interpolation error', () => {
         zero: { elevationAngle: elevation, windageAngle: 0 },
       }
       const height = (tol: number) =>
-        nth(
-          trajectory(s, [range], { relativeTolerance: tol, absoluteTolerance: tol, maxSteps: 1e6 })
-            .points,
-          0,
-        ).height
+        nth(trajectory(s, [range], { relativeTolerance: tol, absoluteTolerance: tol, maxSteps: 1e6 }).points, 0).height
       const exact = height(1e-13)
-      for (const tol of [1e-6, 1e-8, 1e-10])
-        expect(Math.abs(height(tol) - exact)).toBeLessThan(tol * range)
+      for (const tol of [1e-6, 1e-8, 1e-10]) expect(Math.abs(height(tol) - exact)).toBeLessThan(tol * range)
     }
   })
 })
@@ -519,8 +505,6 @@ describe('drag table segments', () => {
       [3, 1],
       [4, 1.6],
     ]
-    expect(Math.abs(dragCoefficient(uneven, 2, 'monotone-cubic') / (29 / 60) - 1)).toBeLessThan(
-      1e-15,
-    )
+    expect(Math.abs(dragCoefficient(uneven, 2, 'monotone-cubic') / (29 / 60) - 1)).toBeLessThan(1e-15)
   })
 })

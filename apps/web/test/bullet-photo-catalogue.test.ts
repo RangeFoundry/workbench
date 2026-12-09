@@ -35,14 +35,9 @@ function sample(): Truth[] {
     if (!given) continue
     // a record with a boat-tail length and no base type is drawn as a boat tail
     const dims: BulletDimensions =
-      given.base?.length && !given.base.type
-        ? { ...given, base: { ...given.base, type: 'boat-tail' } }
-        : given
+      given.base?.length && !given.base.type ? { ...given, base: { ...given.base, type: 'boat-tail' } } : given
     if ('reason' in bulletOutline(dims)) continue
-    by.set(r.manufacturer, [
-      ...(by.get(r.manufacturer) ?? []),
-      { id: r.id, maker: r.manufacturer, dims },
-    ])
+    by.set(r.manufacturer, [...(by.get(r.manufacturer) ?? []), { id: r.id, maker: r.manufacturer, dims }])
   }
   const picked = [...by.values()].flatMap((list) => {
     const step = Math.max(1, Math.floor(list.length / perMaker))
@@ -145,12 +140,7 @@ function foreshortened(d: BulletDimensions, deg: number): BulletDimensions {
 /** The bullet drawing the measured values give, as the designer would draw it. */
 function drawn(m: BulletMeasurement): BulletDimensions | undefined {
   const v = (k: keyof BulletMeasurement['values']) => m.values[k]?.value
-  const [diameter, length, nose, tail] = [
-    v('diameter'),
-    v('length'),
-    v('noseLength'),
-    v('base.length'),
-  ]
+  const [diameter, length, nose, tail] = [v('diameter'), v('length'), v('noseLength'), v('base.length')]
   if (!diameter || !length) return
   const radius = v('ogive.radius')
   return {
@@ -165,10 +155,7 @@ function drawn(m: BulletMeasurement): BulletDimensions | undefined {
 }
 
 /** The image after a JPEG round trip at `quality`. */
-async function jpegged(
-  image: { width: number; height: number; data: Uint8ClampedArray },
-  quality: number,
-) {
+async function jpegged(image: { width: number; height: number; data: Uint8ClampedArray }, quality: number) {
   const { width, height } = image
   const raw = { raw: { width, height, channels: 4 as const } }
   const jpg = await sharp(Buffer.from(image.data.buffer), raw).jpeg({ quality }).toBuffer()
@@ -201,9 +188,7 @@ function specOf(s: Scenario, t: BulletDimensions, seed: number): PhotoSpec {
     blur: own ? 0.6 : 1,
     ruler: own ? { x0: 30, y: height - 80, heightPx: 70, lengthMm: 45, toEdges: true } : undefined,
     seed,
-    shadow: s.shadow
-      ? { dx: 0.02 * lengthPx, dy: 0.03 * lengthPx, blur: 0.02 * lengthPx, depth: 0.2 }
-      : undefined,
+    shadow: s.shadow ? { dx: 0.02 * lengthPx, dy: 0.03 * lengthPx, blur: 0.02 * lengthPx, depth: 0.2 } : undefined,
   }
 }
 
@@ -273,9 +258,7 @@ function errorsOf(t: BulletDimensions, m: BulletMeasurement, warnings: number): 
     tail,
     errTail: (m.baseType === 'boat-tail' ? (m.values['base.length']?.value ?? 0) : 0) - tail,
     errVolume: shape ? shape.volume / truth.volume - 1 : nan,
-    errSeated: shape
-      ? revolutionVolume(shape.points, Math.max(0, depth + errLength)) / seated - 1
-      : nan,
+    errSeated: shape ? revolutionVolume(shape.points, Math.max(0, depth + errLength)) / seated - 1 : nan,
   }
 }
 
@@ -335,9 +318,7 @@ describe.skipIf(!out)('bullet photo on catalogue bullets (research evaluation)',
         if (r) rows.push(r)
       }
     const names = [...new Set(rows.map((r) => r.scenario))]
-    const summaries = Object.fromEntries(
-      names.map((n) => [n, summary(rows.filter((r) => r.scenario === n))]),
-    )
+    const summaries = Object.fromEntries(names.map((n) => [n, summary(rows.filter((r) => r.scenario === n))]))
     writeFileSync(out as string, JSON.stringify({ summaries, rows }, null, 1))
   })
 })

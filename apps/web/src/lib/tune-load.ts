@@ -2,13 +2,7 @@ import { firearmAction, powder } from '@rangefoundry/schema'
 import { interiorBody } from '@rangefoundry/use-cases'
 import { fetchRecord } from './api-fetch.ts'
 import type { CartridgeDetail } from './api-types.ts'
-import {
-  tuneActionKey,
-  tuneBaseKey,
-  tuneCartridgeKey,
-  tuneLoadKey,
-  tuneTableKey,
-} from './powder-tune.ts'
+import { tuneActionKey, tuneBaseKey, tuneCartridgeKey, tuneLoadKey, tuneTableKey } from './powder-tune.ts'
 
 /** Apart from `powder-tune.ts`, so the workbench that writes it does not load the run's schema; undefined when none or invalid. */
 export function readTuneLoad(load: string) {

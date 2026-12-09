@@ -1,10 +1,5 @@
 import { readFileSync } from 'node:fs'
-import {
-  DEFAULT_THEME,
-  deepMerge,
-  defaultCssVariablesResolver,
-  mergeMantineTheme,
-} from '@mantine/core'
+import { DEFAULT_THEME, deepMerge, defaultCssVariablesResolver, mergeMantineTheme } from '@mantine/core'
 import { parse } from 'postcss'
 import { expect, it } from 'vitest'
 import { cssVariables, theme } from '../src/index.ts'
@@ -29,10 +24,7 @@ function cssOf(files: string[], context: string[]): Variables {
 
 /** The custom properties MantineProvider sets for the theme and the resolver of the package, on a page with `tokens`. */
 function mantineOf(scheme: Scheme, tokens: Variables): Variables {
-  const resolved = deepMerge(
-    defaultCssVariablesResolver(mergeMantineTheme(DEFAULT_THEME, theme)),
-    cssVariables,
-  )
+  const resolved = deepMerge(defaultCssVariablesResolver(mergeMantineTheme(DEFAULT_THEME, theme)), cssVariables)
   return { ...tokens, ...resolved.variables, ...resolved[scheme] }
 }
 
@@ -44,8 +36,7 @@ function resolve(set: Variables, name: string): string | undefined {
     .replace(/^#(\w)(\w)(\w)$/, '#$1$1$2$2$3$3')
 }
 
-const system =
-  '@screen and (prefers-color-scheme: dark) :root:not([data-mantine-color-scheme], [data-theme])'
+const system = '@screen and (prefers-color-scheme: dark) :root:not([data-mantine-color-scheme], [data-theme])'
 const light = {
   device: [':root'],
   docusaurus: [':root', ':root[data-theme]'],
@@ -79,12 +70,7 @@ const roles: (string | undefined)[][] = [
   ['--mantine-primary-color-light', '--accent-tint', undefined, '--ag-row-selected'],
   ['--mantine-primary-color-contrast', '--on-accent', undefined, undefined],
   ['--mantine-color-default-hover', '--surface-alt', '--ifm-hover-overlay', '--ag-control-hover'],
-  [
-    '--mantine-color-default-border',
-    '--control-line',
-    '--ifm-color-emphasis-500',
-    '--ag-control-line',
-  ],
+  ['--mantine-color-default-border', '--control-line', '--ifm-color-emphasis-500', '--ag-control-line'],
   ['--mantine-color-error', '--error-text', undefined, undefined],
   [undefined, '--surface', '--ifm-background-surface-color', '--ag-surface'],
   ['--mantine-radius-default', '--radius-default', undefined, undefined],
@@ -94,26 +80,21 @@ const roles: (string | undefined)[][] = [
   [undefined, '--font-family-system', undefined, '--ag-font'],
 ]
 
-it.each(['light', 'dark', 'print'] as const)(
-  'the Mantine theme and the CSS outputs agree on a %s page',
-  (kind) => {
-    const page = pages[kind]
-    const device = cssOf(['tokens.css'], page.device)
-    const lightGround = ground(cssOf(['tokens.css'], pages.light.device))
-    // only the dark page differs from the light one; a printed one does not
-    expect(ground(device).join() === lightGround.join()).toBe(kind !== 'dark')
-    const surfaces = [
-      mantineOf(page.mantine, device),
-      device,
-      cssOf(['tokens.css', 'docusaurus.css'], page.docusaurus),
-      cssOf(['tokens.css', 'buildguide.css'], page.buildguide),
-    ]
-    for (const row of roles) {
-      const values = row.flatMap((name, i) =>
-        name === undefined ? [] : [resolve(surfaces[i] ?? {}, name)],
-      )
-      expect(values, row.join(' ')).toEqual(values.map(() => values[1]))
-      expect(values[1], row.join(' ')).toMatch(/^(#[0-9a-f]{6}|[\d.]+(rem|px)|.*sans-serif)$/)
-    }
-  },
-)
+it.each(['light', 'dark', 'print'] as const)('the Mantine theme and the CSS outputs agree on a %s page', (kind) => {
+  const page = pages[kind]
+  const device = cssOf(['tokens.css'], page.device)
+  const lightGround = ground(cssOf(['tokens.css'], pages.light.device))
+  // only the dark page differs from the light one; a printed one does not
+  expect(ground(device).join() === lightGround.join()).toBe(kind !== 'dark')
+  const surfaces = [
+    mantineOf(page.mantine, device),
+    device,
+    cssOf(['tokens.css', 'docusaurus.css'], page.docusaurus),
+    cssOf(['tokens.css', 'buildguide.css'], page.buildguide),
+  ]
+  for (const row of roles) {
+    const values = row.flatMap((name, i) => (name === undefined ? [] : [resolve(surfaces[i] ?? {}, name)]))
+    expect(values, row.join(' ')).toEqual(values.map(() => values[1]))
+    expect(values[1], row.join(' ')).toMatch(/^(#[0-9a-f]{6}|[\d.]+(rem|px)|.*sans-serif)$/)
+  }
+})

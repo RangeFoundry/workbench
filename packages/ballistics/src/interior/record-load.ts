@@ -19,9 +19,7 @@ export interface RecordPowder {
   /** Grain form; its default sensitivity applies without `temperatureSensitivity`. */
   grainForm?: string | undefined
   /** Burn-rate sensitivity: `reference` in K, `cold` and `hot` in 1/K. */
-  temperatureSensitivity?:
-    | { reference: { value: number }; cold: { value: number }; hot: { value: number } }
-    | undefined
+  temperatureSensitivity?: { reference: { value: number }; cold: { value: number }; hot: { value: number } } | undefined
 }
 
 /** What {@link recordLoad} builds a run from: the records and the load's own values. */
@@ -51,9 +49,7 @@ export interface RecordRun {
 
 /** The first value of `symbol` on the chamber side that is not a variant, in the unit of the sheet (mm, mm2); undefined without one. */
 function chamberValue(c: CartridgeSpecs, symbol: string) {
-  return c.values.find(
-    (v) => v.side === 'chamber' && v.symbol === symbol && !v.variant && v.value !== undefined,
-  )?.value
+  return c.values.find((v) => v.side === 'chamber' && v.symbol === symbol && !v.variant && v.value !== undefined)?.value
 }
 
 /** The same in m for a length. */

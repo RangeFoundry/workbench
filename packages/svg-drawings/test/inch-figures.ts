@@ -21,8 +21,7 @@ export const inchFigures = sheets.flatMap((record) => {
 
 // the record page prints each side upright: the screen layout at the print text size
 const layoutsDrawn = {
-  screen: (f: Shown) =>
-    figureModel(f.drawn, 'screen', screenEm([f.drawn], 'in'), 0, [], true, 'in'),
+  screen: (f: Shown) => figureModel(f.drawn, 'screen', screenEm([f.drawn], 'in'), 0, [], true, 'in'),
   print: (f: Shown) => figureModel(f.drawn, 'print', face.printEm, 0, [], false, 'in'),
   'page print': (f: Shown) => figureModel(f.drawn, 'screen', face.printEm, 0, [], false, 'in'),
 }
@@ -33,13 +32,7 @@ export function inchGapFailures(medium: keyof typeof layoutsDrawn) {
   for (const { f } of inchFigures) {
     const model = layoutsDrawn[medium](f)
     for (const { side } of f.drawn)
-      failures.push(
-        ...gapFailures(
-          model.layers[side] as Layout,
-          model.em,
-          (x) => `${f.id} ${side} ${medium} in ${x}`,
-        ),
-      )
+      failures.push(...gapFailures(model.layers[side] as Layout, model.em, (x) => `${f.id} ${side} ${medium} in ${x}`))
   }
   return failures
 }

@@ -54,18 +54,13 @@ describe('percentOfMax', () => {
 
   it('is undefined without a compared limit', () => {
     expect(percentOfPressureLimit(3.81e8, undefined)).toBeUndefined()
-    expect(
-      percentOfPressureLimit(3.81e8, [limit({ compared: false, reason: 'noValue' })]),
-    ).toBeUndefined()
+    expect(percentOfPressureLimit(3.81e8, [limit({ compared: false, reason: 'noValue' })])).toBeUndefined()
   })
 })
 
 describe('leadTime', () => {
   it('is the muzzle time less the 10 % pressure time, both from ignition', () => {
-    expect(bulletLeadTime({ muzzleTime: 1.2e-3, tenPercentPressureTime: 0.25e-3 })).toBeCloseTo(
-      0.95e-3,
-      12,
-    )
+    expect(bulletLeadTime({ muzzleTime: 1.2e-3, tenPercentPressureTime: 0.25e-3 })).toBeCloseTo(0.95e-3, 12)
   })
 
   it('is undefined when the 10 % pressure time is 0', () => {
@@ -116,8 +111,7 @@ describe('shownWarnings', () => {
         },
         {
           code: 'chargeTooSmall',
-          message:
-            'Charge too small for the model: the simulated peak mean pressure, 250 bar, is low',
+          message: 'Charge too small for the model: the simulated peak mean pressure, 250 bar, is low',
         },
         { code: 'test', message: 'Other warning.' },
         { code: 'gyrationRadiusWithoutTwist', message: 'Twist is 0.' },
@@ -125,12 +119,7 @@ describe('shownWarnings', () => {
     }) as unknown as InteriorResponse
 
   it('writes an exceeded limit in the page unit with the sheet date and method, and names it', () => {
-    const [line, small, other, ignored] = shownWarnings(
-      body(4766e5, 4174e5, 5460e5),
-      presetUnits('us'),
-      english.t,
-      en,
-    )
+    const [line, small, other, ignored] = shownWarnings(body(4766e5, 4174e5, 5460e5), presetUnits('us'), english.t, en)
     expect(line).toEqual({
       text: 'Simulated peak pressure 69125 psi (range 60539 to 79191 psi) is above CIP Pmax 60191 psi, source CIP (2008-09-23, transducer).',
       line: 'Peak pressure 69125 psi is above the CIP limit of 60191 psi.',
@@ -155,12 +144,7 @@ describe('shownWarnings', () => {
         ...body(4000e5, 3600e5, 4400e5),
         warnings: [{ code: 'test', message }],
       }) as unknown as InteriorResponse
-    const [us = missing()] = shownWarnings(
-      warned('1.5 bar and 25 bar, 3 barrel'),
-      presetUnits('us'),
-      english.t,
-      en,
-    )
+    const [us = missing()] = shownWarnings(warned('1.5 bar and 25 bar, 3 barrel'), presetUnits('us'), english.t, en)
     expect(us.text).toBe('22 psi and 363 psi, 3 barrel')
     const [metric = missing()] = shownWarnings(
       warned('1.5 bar and 25 bar'),
@@ -243,12 +227,7 @@ describe('shownWarnings', () => {
 
   it('adds decimals while rounding would put a pressure on the limit', () => {
     // 60190.8 psi rounds to the limit's 60191 psi: one decimal keeps it above 60190.7 psi
-    const [line = missing()] = shownWarnings(
-      body(60190.8 * psi, 4000e5, 4400e5),
-      presetUnits('us'),
-      english.t,
-      en,
-    )
+    const [line = missing()] = shownWarnings(body(60190.8 * psi, 4000e5, 4400e5), presetUnits('us'), english.t, en)
     expect(line.text).toMatch(
       /^Simulated peak pressure 60190\.8 psi \(range \d+ to 63816\.6 psi\) is above CIP Pmax 60190\.7 psi,/,
     )
@@ -292,9 +271,7 @@ describe('tabsThatFit', () => {
 describe('rangeCardNote', () => {
   it('names a missing bullet record at once, never while the trajectory result computes', () => {
     expect(rangeCardNote(true, 'bravo-168', false, english.t)).toBe('')
-    expect(rangeCardNote(true, undefined, false, english.t)).toBe(
-      'The range card needs a bullet record.',
-    )
+    expect(rangeCardNote(true, undefined, false, english.t)).toBe('The range card needs a bullet record.')
     expect(rangeCardNote(false, undefined, true, english.t)).toBe('')
   })
 
@@ -355,8 +332,7 @@ describe('sampled band', () => {
     pressure: { p05: 2.9e8, p50: 3e8, p95: 3.2e8 },
     velocity: { p05: 830, p50: 840, p95: 850 },
   }
-  const body = (extra: Partial<InteriorResponse>) =>
-    ({ pressureRange, ...extra }) as InteriorResponse
+  const body = (extra: Partial<InteriorResponse>) => ({ pressureRange, ...extra }) as InteriorResponse
 
   it('shows the percentiles of a sampled band', () => {
     expect(resultBand(body({ sampled }))).toEqual({
@@ -392,11 +368,7 @@ describe('sampled band', () => {
       ['invalid', 'no valid draw'],
     ] as const)
       expect(
-        bandLine(
-          body({ sampled: { ...sampled, status, pressure: undefined, velocity: undefined } }),
-          units,
-          english.t,
-        ),
+        bandLine(body({ sampled: { ...sampled, status, pressure: undefined, velocity: undefined } }), units, english.t),
       ).toBe(`Sampled bands ${word}: corner-case range shown.`)
     expect(bandLine(body({ sampled: { status: 'failed' } }), units, english.t)).toBe(
       'Sampled bands not finished: corner-case range shown.',

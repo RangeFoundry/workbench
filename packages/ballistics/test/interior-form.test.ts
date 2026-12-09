@@ -18,8 +18,7 @@ const grains: Grain[] = [
 ]
 
 /** Burning surface relative to the initial one, from a central difference of Z. */
-const surface = (z: (f: number) => number, f: number, h = 1e-6) =>
-  (z(f + h) - z(f - h)) / (z(h) - z(-h))
+const surface = (z: (f: number) => number, f: number, h = 1e-6) => (z(f + h) - z(f - h)) / (z(h) - z(-h))
 
 describe('geometric form functions', () => {
   it.each(grains)('$shape: Z(0) = 0, Z(end) = 1, Z rising', (grain) => {
@@ -33,8 +32,7 @@ describe('geometric form functions', () => {
       expect(z).toBeGreaterThanOrEqual(last)
       last = z
     }
-    for (const b of form.breaks)
-      expect(Math.abs(form.z(b + 1e-12) - form.z(b - 1e-12))).toBeLessThan(1e-9)
+    for (const b of form.breaks) expect(Math.abs(form.z(b + 1e-12) - form.z(b - 1e-12))).toBeLessThan(1e-9)
   })
 
   // initial surface over volume of one grain, from its dimensions
@@ -54,9 +52,7 @@ describe('geometric form functions', () => {
   it('reduces to the sphere, long-cylinder and long-tube surface laws', () => {
     const sphere = burnForm(geometric({ shape: 'sphere', diameter: 1e-3 }))
     const rod = burnForm(geometric({ shape: 'cylinder', diameter: 1e-3, length: 1e3 }))
-    const tube = burnForm(
-      geometric({ shape: 'tube', diameter: 1e-3, perforationDiameter: 4e-4, length: 1e3 }),
-    )
+    const tube = burnForm(geometric({ shape: 'tube', diameter: 1e-3, perforationDiameter: 4e-4, length: 1e3 }))
     for (const f of [0.1, 0.4, 0.8]) {
       expect(surface(sphere.z, f)).toBeCloseTo((1 - sphere.z(f)) ** (2 / 3), 6)
       expect(surface(rod.z, f)).toBeCloseTo((1 - rod.z(f)) ** (1 / 2), 5)
@@ -70,19 +66,14 @@ const gridArea = (y: number, { dp, s, r0 }: { dp: number; s: number; r0: number 
   const rho = dp / 2 + y
   const r = r0 - y
   const centres: [number, number][] = [[0, 0]]
-  for (let k = 0; k < 6; k++)
-    centres.push([s * Math.cos((k * Math.PI) / 3), s * Math.sin((k * Math.PI) / 3)])
+  for (let k = 0; k < 6; k++) centres.push([s * Math.cos((k * Math.PI) / 3), s * Math.sin((k * Math.PI) / 3)])
   const cell = (2 * r) / n
   let count = 0
   for (let i = 0; i < n; i++) {
     const x = -r + (i + 0.5) * cell
     for (let j = 0; j < n; j++) {
       const yy = -r + (j + 0.5) * cell
-      if (
-        x * x + yy * yy < r * r &&
-        centres.every(([cx, cy]) => (x - cx) ** 2 + (yy - cy) ** 2 > rho * rho)
-      )
-        count++
+      if (x * x + yy * yy < r * r && centres.every(([cx, cy]) => (x - cx) ** 2 + (yy - cy) ** 2 > rho * rho)) count++
     }
   }
   return count * cell * cell
@@ -104,9 +95,7 @@ describe('seven-perforated grain', () => {
       const { inner, outer } = sliverArea(dp / 2 + y, r0 - y, s)
       const exact = 6 * (inner + outer)
       // grid error relative to the sliver area at the end of the web
-      expect(Math.abs(gridArea(y, { dp, s, r0 }) - exact)).toBeLessThan(
-        1e-3 * (Math.PI / 2) * s * s,
-      )
+      expect(Math.abs(gridArea(y, { dp, s, r0 }) - exact)).toBeLessThan(1e-3 * (Math.PI / 2) * s * s)
     }
   })
 
@@ -163,17 +152,13 @@ describe('burn law checks', () => {
     for (const coefficient of [0, Number.POSITIVE_INFINITY])
       expect(burnError({ ...sphere, coefficient })).toBe('propellant.burn.coefficient')
     for (const diameter of [0, Number.POSITIVE_INFINITY])
-      expect(burnError(geometric({ shape: 'sphere', diameter }))).toBe(
-        'propellant.burn.grain.diameter',
-      )
+      expect(burnError(geometric({ shape: 'sphere', diameter }))).toBe('propellant.burn.grain.diameter')
   })
 
   it('checks the perforation and the length of tube and seven-perforated grains', () => {
     // a length of one web is the shortest tube
     expect(burnError(geometric({ ...checkTube, length: 4e-4 }))).toBeUndefined()
-    expect(burnError(geometric({ ...checkTube, length: 3.9e-4 }))).toBe(
-      'propellant.burn.grain.length',
-    )
+    expect(burnError(geometric({ ...checkTube, length: 3.9e-4 }))).toBe('propellant.burn.grain.length')
     expect(burnError(geometric({ ...checkTube, perforationDiameter: 1e-3 }))).toBe(
       'propellant.burn.grain.perforationDiameter',
     )
@@ -240,9 +225,7 @@ describe('vivacity form functions', () => {
   it('rejects a degressive exponent q >= 1, which never burns out', () => {
     const bad = vivacityBurn({ kind: 'twoStage', a: 1.2, m: 0.4, q: 1, z1: 0.6 })
     expect(burnError(bad)).toBe('propellant.burn.form')
-    expect(
-      burnError(vivacityBurn({ kind: 'twoStage', a: 1.2, m: 0.4, q: 2, z1: 1 })),
-    ).toBeUndefined()
+    expect(burnError(vivacityBurn({ kind: 'twoStage', a: 1.2, m: 0.4, q: 2, z1: 1 }))).toBeUndefined()
   })
 })
 

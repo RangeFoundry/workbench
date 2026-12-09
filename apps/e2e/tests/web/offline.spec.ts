@@ -47,11 +47,7 @@ test('after a visit the home page, a list, a record opened before and the load w
   await context.setOffline(false)
 })
 
-test('the compute worker runs a load offline after an online run', async ({
-  page,
-  context,
-  browserName,
-}) => {
+test('the compute worker runs a load offline after an online run', async ({ page, context, browserName }) => {
   test.skip(browserName === 'firefox', 'the reload of openSavedLoad is aborted under the worker')
   await storeUnits(page)
   await gotoHydrated(page, '/workbench')

@@ -9,9 +9,7 @@ const of = (construction: Parameters<typeof bulletListFields>[0]['construction']
 
 describe('bulletListFields', () => {
   it('takes the structure, else the core material as <material>-core, else none', () => {
-    expect(of({ raw: 'x', structure: 'monolithic', core: { material: 'copper' } })).toBe(
-      'monolithic',
-    )
+    expect(of({ raw: 'x', structure: 'monolithic', core: { material: 'copper' } })).toBe('monolithic')
     expect(of({ raw: 'x', core: { material: 'lead' } })).toBe('lead-core')
     expect(of({ raw: 'x', jacket: { material: 'copper' } })).toBeUndefined()
     expect(of(undefined)).toBeUndefined()

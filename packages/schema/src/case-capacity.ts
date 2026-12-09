@@ -18,10 +18,7 @@ const caseCapacityParser = z
     caseManufacturer: ref('manufacturer')
       .describe('The manufacturer of the case, when the source names one.')
       .optional(),
-    caseCondition: z
-      .enum(['new', 'fired', 'sized'])
-      .describe('The condition of the measured case.')
-      .optional(),
+    caseCondition: z.enum(['new', 'fired', 'sized']).describe('The condition of the measured case.').optional(),
     primerState: z
       .enum(['primed-spent', 'unprimed'])
       .describe('Primer pocket when filled: a spent primer seated, or none. Absent: not stated.')
@@ -31,14 +28,11 @@ const caseCapacityParser = z
       .describe('How high the water was filled. Absent: not stated, the mouth is taken.')
       .optional(),
     note: z.string().min(1).describe('Notes on the measurement.').optional(),
-    provenance: provenance
-      .describe('Where the value comes from, wherever the record has a source.')
-      .optional(),
+    provenance: provenance.describe('Where the value comes from, wherever the record has a source.').optional(),
   })
   .superRefine((c, ctx) => {
     if (c.origin !== 'catalogue') return
-    const issue = (path: PropertyKey[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message })
+    const issue = (path: PropertyKey[], message: string) => ctx.addIssue({ code: 'custom', path, message })
     if (c.id === undefined) issue(['id'], 'A catalogue capacity needs an id')
     for (const k of ['cartridge', 'caseManufacturer'] as const)
       if (c[k] !== undefined && !c[k].startsWith('catalogue:'))
@@ -121,16 +115,10 @@ export function loadWaterCapacity(
  * (one the user measured, or a catalogue figure chosen) takes precedence, then the stated capacity
  * of the case record, then the default of the cartridge; with none the capacity is unknown.
  */
-export function loadWaterCapacity(
-  records: LoadCapacityRecords,
-): { grams: number; source: CapacitySource } | undefined
-export function loadWaterCapacity(
-  records: LoadCapacityRecords,
-): { grams: number; source: CapacitySource } | undefined {
+export function loadWaterCapacity(records: LoadCapacityRecords): { grams: number; source: CapacitySource } | undefined
+export function loadWaterCapacity(records: LoadCapacityRecords): { grams: number; source: CapacitySource } | undefined {
   if (records.capacity) return { grams: records.capacity.waterCapacity.value, source: 'capacity' }
-  if (records.case?.waterCapacity)
-    return { grams: records.case.waterCapacity.value, source: 'case' }
-  if (records.cartridgeDefault)
-    return { grams: records.cartridgeDefault.waterCapacity.value, source: 'default' }
+  if (records.case?.waterCapacity) return { grams: records.case.waterCapacity.value, source: 'case' }
+  if (records.cartridgeDefault) return { grams: records.cartridgeDefault.waterCapacity.value, source: 'default' }
   return undefined
 }

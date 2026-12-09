@@ -70,13 +70,7 @@ export interface FaceFigure {
   lines: FaceEllipse[]
 }
 
-const ellipse = (
-  d: number,
-  height: number | undefined,
-  colour: string,
-  ring?: number,
-  shape?: FaceRing['shape'],
-) => ({
+const ellipse = (d: number, height: number | undefined, colour: string, ring?: number, shape?: FaceRing['shape']) => ({
   rx: d / 2,
   ry: (height ?? d) / 2,
   colour,
@@ -100,10 +94,8 @@ export function targetFaceFigure(face: FaceShape): FaceFigure {
   const black = face.blackDiameter.value
   const fills = face.rings.some((r) => r.fill)
   // white on the black zone outside the line
-  const onBlack = (i: number, d: number) =>
-    fills ? face.rings[i - 1]?.fill === 'black' : d <= black
-  const line = (i: number, d: number, colour?: string) =>
-    colour ?? (onBlack(i, d) ? 'white' : 'black')
+  const onBlack = (i: number, d: number) => (fills ? face.rings[i - 1]?.fill === 'black' : d <= black)
+  const line = (i: number, d: number, colour?: string) => colour ?? (onBlack(i, d) ? 'white' : 'black')
   const inner = face.innerTen
   // the black area and the inner ten take the shape of a stadium face
   const stadium = outer.shape === 'stadium' ? 'stadium' : undefined
@@ -129,20 +121,12 @@ export function targetFaceFigure(face: FaceShape): FaceFigure {
     zones: [
       ellipse(w, outer.height?.value, 'white', undefined, outer.shape),
       ...(fills
-        ? face.rings.map((r) =>
-            ellipse(r.diameter.value, r.height?.value, r.fill ?? 'white', r.value, r.shape),
-          )
+        ? face.rings.map((r) => ellipse(r.diameter.value, r.height?.value, r.fill ?? 'white', r.value, r.shape))
         : [ellipse(black, face.blackHeight?.value, 'black', undefined, stadium)]),
     ],
     lines: [
       ...face.rings.map((r, i) =>
-        ellipse(
-          r.diameter.value,
-          r.height?.value,
-          line(i, r.diameter.value, r.line),
-          r.value,
-          r.shape,
-        ),
+        ellipse(r.diameter.value, r.height?.value, line(i, r.diameter.value, r.line), r.value, r.shape),
       ),
       ...(inner
         ? [

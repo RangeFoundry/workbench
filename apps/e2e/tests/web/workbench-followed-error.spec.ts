@@ -7,9 +7,7 @@ import { loadForm, openSavedLoad } from './workbench.ts'
 test.beforeEach(({ page }) => storeUnits(page))
 
 // a reopened load's usable volume follows the seated bullet once the records are back; Run pressed while it arrives keeps no "Enter a number" on the field that then holds it (#870)
-test('Run pressed while the seated volume arrives leaves no error on the volume', async ({
-  page,
-}) => {
+test('Run pressed while the seated volume arrives leaves no error on the volume', async ({ page }) => {
   await page.addInitScript(() => {
     ;(window as unknown as Record<string, unknown>).showSaveFilePicker = async () =>
       (await navigator.storage.getDirectory()).getFileHandle('export.json', { create: true })
@@ -54,9 +52,7 @@ test('Run pressed while the seated volume arrives leaves no error on the volume'
     // each refused run draws the page again: a few hundred presses at most until the volume shows
     tasks.port1.onmessage = () => {
       if (box.value !== '' || ++counted.presses > 1000) return
-      charge.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
-      )
+      charge.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }))
       tasks.port2.postMessage(0)
     }
     const seen = new MutationObserver(() => {

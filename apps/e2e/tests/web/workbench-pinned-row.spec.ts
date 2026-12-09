@@ -18,8 +18,7 @@ const row = [
 ] as const
 const names = row.map(([, name]) => name)
 
-const rowControls = (page: Page) =>
-  row.map(([role, name]) => loadForm(page).getByRole(role, { name, exact: true }))
+const rowControls = (page: Page) => row.map(([role, name]) => loadForm(page).getByRole(role, { name, exact: true }))
 
 /** Pairs of `controls` whose visual order (center, then left) is the reverse of their order in the list; centers, not tops, as a field's buttons are not as high as the field. */
 async function inversions(controls: Locator[]) {
@@ -69,9 +68,7 @@ for (const [width, height] of [
     expect(at).toEqual([...at].sort((a, b) => a - b))
   })
 
-test("the Cartridge card's More holds each of the primer, brass and capacity selects once", async ({
-  page,
-}) => {
+test("the Cartridge card's More holds each of the primer, brass and capacity selects once", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)

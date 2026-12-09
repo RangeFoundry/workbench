@@ -29,9 +29,7 @@ export function SiteSearch({ request }: { request: number }) {
       search={search}
       commands={[]}
       onCartridge={(c) => router.push(`/cartridges/${c.id}`)}
-      onBullet={(b) =>
-        router.push(b.origin === 'user' ? designerHref('bullets', b.id) : `/bullets/${b.id}`)
-      }
+      onBullet={(b) => router.push(b.origin === 'user' ? designerHref('bullets', b.id) : `/bullets/${b.id}`)}
       onPowder={(p) => router.push(`/powders/${p.id}`)}
       describeBullet={(b) => productLabel(b, names)}
       bulletsLabel={i18n._({ id: 'siteSearch.bullets', message: 'Bullets' })}

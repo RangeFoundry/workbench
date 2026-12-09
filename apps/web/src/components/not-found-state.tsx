@@ -71,11 +71,7 @@ export function NotFoundState() {
         id: 'notFound.about',
         message: 'This page could not be found. Search the records, or open one of these pages.',
       })}
-      action={
-        <Button onClick={openSiteSearch}>
-          {i18n._({ id: 'shell.search', message: 'Search' })}
-        </Button>
-      }
+      action={<Button onClick={openSiteSearch}>{i18n._({ id: 'shell.search', message: 'Search' })}</Button>}
       links={sections.flatMap((s): readonly PageEntry[] => s.pages)}
       linksLabel={i18n._({ id: 'notFound.links', message: 'Pages' })}
     />

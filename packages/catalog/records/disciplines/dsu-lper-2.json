@@ -12,16 +12,7 @@
   },
   "category": "precision-rifle",
   "caliberClasses": {
-    "ids": [
-      "rifle-22-cf",
-      "rifle-6mm",
-      "rifle-25",
-      "rifle-6-5",
-      "rifle-270",
-      "rifle-7mm",
-      "rifle-30",
-      "rifle-8mm"
-    ],
+    "ids": ["rifle-22-cf", "rifle-6mm", "rifle-25", "rifle-6-5", "rifle-270", "rifle-7mm", "rifle-30", "rifle-8mm"],
     "basis": "derived"
   },
   "rules": {
@@ -72,13 +63,7 @@
       {
         "source": "dsu-sporthandbuch-2018",
         "page": "Kapitel 3, Seite 32, PDF p. 90",
-        "fields": [
-          "rules.firearm",
-          "rules.actions",
-          "rules.positions",
-          "rules.sights",
-          "rules.timeLimits"
-        ]
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.sights", "rules.timeLimits"]
       },
       {
         "source": "dsu-sporthandbuch-2018",

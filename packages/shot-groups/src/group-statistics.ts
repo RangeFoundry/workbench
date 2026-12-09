@@ -222,8 +222,7 @@ function checkInput(input: GroupInput): void {
       params: {},
     })
   }
-  if (input.aim)
-    need(Number.isFinite(input.aim.x) && Number.isFinite(input.aim.y), { code: 'aim', params: {} })
+  if (input.aim) need(Number.isFinite(input.aim.x) && Number.isFinite(input.aim.y), { code: 'aim', params: {} })
 }
 
 function compassOf(dx: number, dy: number, distance: number): CompassPoint {
@@ -297,9 +296,7 @@ export function groupStatistics(input: GroupInput): GroupStatistics {
   out.standardDeviationX = Math.sqrt(varX)
   out.standardDeviationY = Math.sqrt(varY)
   out.radialStandardDeviation = Math.sqrt(varX + varY)
-  out.radiusStandardDeviation = Math.sqrt(
-    radii.reduce((a, r) => a + (r - meanRadius) ** 2, 0) / (n - 1),
-  )
+  out.radiusStandardDeviation = Math.sqrt(radii.reduce((a, r) => a + (r - meanRadius) ** 2, 0) / (n - 1))
   out.cep = cepFactor * Math.sqrt((varX + varY) / 2)
   out.covariance = { xx: varX, xy: s.xy / (n - 1), yy: varY }
   out.cepElliptical = ellipticalCep(out.covariance)
@@ -362,19 +359,13 @@ function ellipseAt(stats: GroupStatistics, k: number): GroupEllipse | undefined 
 }
 
 /** Holding the fraction `coverage` of a bivariate normal population with the sample covariance, a description of the shots fired: semi-axes m, `angle` of the major axis rad from +x (0 for equal variances), `undefined` below 2 shots (`apps/docs/docs/models/groups.md`, "Dispersion and prediction ellipses"). */
-export function dispersionEllipse(
-  stats: GroupStatistics,
-  coverage: number,
-): GroupEllipse | undefined {
+export function dispersionEllipse(stats: GroupStatistics, coverage: number): GroupEllipse | undefined {
   need(coverage > 0 && coverage < 1, { code: 'coverage', params: {} })
   return ellipseAt(stats, Math.sqrt(-2 * Math.log(1 - coverage)))
 }
 
 /** Holds a further shot from the same population with probability `coverage`, mean and covariance estimated from the group, scale k^2 = 2 (n^2 - 1) / (n (n - 2)) F(2, n - 2); axes as `dispersionEllipse`, `undefined` below 3 shots (`apps/docs/docs/models/groups.md`, "Dispersion and prediction ellipses"). */
-export function predictionEllipse(
-  stats: GroupStatistics,
-  coverage: number,
-): GroupEllipse | undefined {
+export function predictionEllipse(stats: GroupStatistics, coverage: number): GroupEllipse | undefined {
   need(coverage > 0 && coverage < 1, { code: 'coverage', params: {} })
   const n = stats.shotCount
   if (n < 3) return undefined
@@ -407,10 +398,7 @@ function pooledValues(
 }
 
 /** Each about its own center and in angle at its own distance: `angular` always, the length fields only when the groups share one distance (relative difference below 1e-9); the intervals use `confidenceLevel`, the groups' own are ignored (`apps/docs/docs/models/groups.md`, "Angles and pooling"). */
-export function pooledGroupStatistics(
-  groups: GroupInput[],
-  confidenceLevel = 0.95,
-): PooledGroupStatistics {
+export function pooledGroupStatistics(groups: GroupInput[], confidenceLevel = 0.95): PooledGroupStatistics {
   checkLevel(confidenceLevel)
   for (const g of groups) checkInput(g)
   // sums of squares and extreme spreads in angle: lengths over the group's distance

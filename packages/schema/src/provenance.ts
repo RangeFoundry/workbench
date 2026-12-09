@@ -39,27 +39,15 @@ const parsesAsUrl = (text: string) => {
 }
 
 const sourceParser = z.object({
-  title: z
-    .string()
-    .min(1)
-    .describe('Title of the source: the document, or the site and table.')
-    .optional(),
+  title: z.string().min(1).describe('Title of the source: the document, or the site and table.').optional(),
   entry: z
     .enum(['range', 'targetDesigner'])
     .describe(
       'Where the user entered the values in the app, in place of a title: `range` (range mode) or `targetDesigner`. The app names the source in the language of the reader.',
     )
     .optional(),
-  publisher: z
-    .string()
-    .min(1)
-    .describe('Who issued the data: a maker, a standards body or the authors.')
-    .optional(),
-  edition: z
-    .string()
-    .min(1)
-    .describe('Edition, print or date as the document states it.')
-    .optional(),
+  publisher: z.string().min(1).describe('Who issued the data: a maker, a standards body or the authors.').optional(),
+  edition: z.string().min(1).describe('Edition, print or date as the document states it.').optional(),
   page: z.string().min(1).describe('Page or section of the document.').optional(),
   url: z
     .url({ protocol: /^https?$/ })
@@ -92,9 +80,7 @@ const sourceParser = z.object({
       'URL or note of the publisher terms where no SPDX license covers the use. Text starting with http:// or https:// is a link.',
     )
     .optional(),
-  origin: sourceOrigin
-    .describe('Who stands behind the source: manufacturer, public or community.')
-    .optional(),
+  origin: sourceOrigin.describe('Who stands behind the source: manufacturer, public or community.').optional(),
   run: z
     .object({
       version: z
@@ -154,9 +140,7 @@ export const source: z.ZodObject<{
   /** Who stands behind the source; `title` names the actual source (for example the site and the table). */
   origin: z.ZodOptional<typeof sourceOrigin>
   /** The fit run behind a `fitted` source: model version id the report names, report of its evaluation (absent in the public catalog). */
-  run: z.ZodOptional<
-    z.ZodObject<{ version: z.ZodString; report: z.ZodOptional<z.ZodString> }, z.core.$strict>
-  >
+  run: z.ZodOptional<z.ZodObject<{ version: z.ZodString; report: z.ZodOptional<z.ZodString> }, z.core.$strict>>
   note: z.ZodOptional<z.ZodString>
 }> = sourceParser
   .refine((s) => s.title !== undefined || s.entry !== undefined, {
@@ -209,10 +193,9 @@ const sourceReferenceParser = sourceParser
  * Inferred type: {@link SourceReference}.
  */
 export const sourceReference: z.ZodObject<
-  Pick<
-    (typeof source)['shape'],
-    'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'note'
-  > & { source: typeof recordId },
+  Pick<(typeof source)['shape'], 'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'note'> & {
+    source: typeof recordId
+  },
   z.core.$strict
 > = sourceReferenceParser satisfies Exact<typeof sourceReference, typeof sourceReferenceParser>
 

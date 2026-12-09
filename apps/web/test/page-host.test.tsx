@@ -1,11 +1,6 @@
 // @vitest-environment happy-dom
 import 'fake-indexeddb/auto'
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router'
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -119,8 +114,7 @@ it.each(pages)('renders %s in a 448 px host without changing the address', async
   const shown = box.querySelector<HTMLElement>('div[style*="448px"]')
   expect(shown?.childElementCount).toBeGreaterThan(0)
   // the page's links to other pages of the app go to the host
-  for (const link of shown?.querySelectorAll<HTMLAnchorElement>('a[href^="/"]') ?? [])
-    await act(() => link.click())
+  for (const link of shown?.querySelectorAll<HTMLAnchorElement>('a[href^="/"]') ?? []) await act(() => link.click())
   expect(window.location.pathname + window.location.search).toBe(workbench)
   expect(history.location.href).toBe('/workbench')
   act(() => root.unmount())

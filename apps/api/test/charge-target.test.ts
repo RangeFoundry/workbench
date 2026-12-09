@@ -1,9 +1,4 @@
-import {
-  chargeUpperBound,
-  interior,
-  interiorPressureRange,
-  pressureToleranceDefaults,
-} from '@rangefoundry/ballistics'
+import { chargeUpperBound, interior, interiorPressureRange, pressureToleranceDefaults } from '@rangefoundry/ballistics'
 import { ComputeBusy, chargeTargetExample } from '@rangefoundry/use-cases'
 import { describe, expect, it } from 'vitest'
 import { buildApp } from '../src/app.ts'
@@ -207,10 +202,7 @@ describe('POST /interior/charge-target', () => {
       load: { ...load, startPressure: 1e18 },
       target: { kind: 'peakPressure', value: 1e8 },
     })
-    const first = interior(
-      { ...load, startPressure: 1e18, charge: chargeUpperBound(load) * 1e-3 },
-      config,
-    )
+    const first = interior({ ...load, startPressure: 1e18, charge: chargeUpperBound(load) * 1e-3 }, config)
     if (first.valid) throw new Error('invalid run expected')
     expect(status).toBe(422)
     expect(body).toMatchObject({ reason: 'noValidRun', failure: { reason: first.reason }, notice })
@@ -317,19 +309,8 @@ describe('POST /interior/charge-target', () => {
     const operation = (await buildOpenApi()).paths[`${API_PREFIX}/interior/charge-target`]?.post
     expect(operation?.summary).toBe('Solve the charge for a target')
     expect(operation?.description).toContain('Results are simulations, not load data.')
-    expect(Object.keys(operation?.responses ?? {})).toEqual([
-      '200',
-      '400',
-      '404',
-      '413',
-      '415',
-      '422',
-      '500',
-      '503',
-    ])
-    expect(operation?.requestBody?.content['application/json']?.example).toEqual(
-      chargeTargetExample,
-    )
+    expect(Object.keys(operation?.responses ?? {})).toEqual(['200', '400', '404', '413', '415', '422', '500', '503'])
+    expect(operation?.requestBody?.content['application/json']?.example).toEqual(chargeTargetExample)
     const answer = operation?.responses['200']?.content?.['application/json']?.schema
     expect(answer).toHaveProperty('properties.charge')
   })

@@ -33,9 +33,7 @@ export function useTour(page: TourPage) {
     ])
     // a step whose element is not shown (another layout, a closed tab) is left out
     const shown = tours[page].flatMap((s) => {
-      const element = [...document.querySelectorAll(s.target)].find(
-        (e) => e.getClientRects().length > 0,
-      )
+      const element = [...document.querySelectorAll(s.target)].find((e) => e.getClientRects().length > 0)
       return element ? [{ element, s }] : []
     })
     if (shown.length === 0) return

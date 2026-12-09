@@ -49,12 +49,7 @@
       {
         "source": "bdmp-sportordnung-2026-register-8",
         "page": "C.9.1.1, C.9.1.2, Teil C, Seite 59 von 142, PDF p. 59",
-        "fields": [
-          "rules.actions",
-          "rules.sights",
-          "rules.minTriggerWeight",
-          "rules.maxBarrelLength"
-        ]
+        "fields": ["rules.actions", "rules.sights", "rules.minTriggerWeight", "rules.maxBarrelLength"]
       },
       {
         "source": "bdmp-sportordnung-2026-register-8",

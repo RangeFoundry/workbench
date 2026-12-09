@@ -27,9 +27,7 @@ export function useRouter() {
     () => ({
       // the router takes the base off an href, so an app path that starts like the base needs it on
       push: (href: string) =>
-        host
-          ? host.navigate(href, false)
-          : whenAllowed(() => void router.navigate({ href: basePath + href })),
+        host ? host.navigate(href, false) : whenAllowed(() => void router.navigate({ href: basePath + href })),
       replace: (href: string) =>
         host
           ? host.navigate(href, true)

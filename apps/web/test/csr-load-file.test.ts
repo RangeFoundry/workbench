@@ -126,15 +126,11 @@ describe('ChamberSim Reloaded load files', () => {
   })
 
   it('a broken file is skipped with its reason', async () => {
-    const { skipped } = await parseFiles([
-      { name: 'broken.csrload', bytes: bytes(csrText().replace('</title>', '')) },
-    ])
+    const { skipped } = await parseFiles([{ name: 'broken.csrload', bytes: bytes(csrText().replace('</title>', '')) }])
     expect(skipped).toEqual([
       {
         name: 'broken.csrload',
-        reason: expect.stringMatching(
-          /^The file is not a readable ChamberSim Reloaded load file: /,
-        ),
+        reason: expect.stringMatching(/^The file is not a readable ChamberSim Reloaded load file: /),
       },
     ])
   })

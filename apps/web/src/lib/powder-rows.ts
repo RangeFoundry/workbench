@@ -1,12 +1,6 @@
 /** The powder list's rows: search, the packed page props and the browser's powders. */
 import { powder, type UserRecord } from '@rangefoundry/schema'
-import {
-  classifyPowder,
-  type FittedPowder,
-  isFitted,
-  meanRate,
-  type PowderRow,
-} from './burn-rate.ts'
+import { classifyPowder, type FittedPowder, isFitted, meanRate, type PowderRow } from './burn-rate.ts'
 import { present } from './directory.ts'
 import { matchesQuery } from './lists.ts'
 import { userRowId } from './sources.ts'

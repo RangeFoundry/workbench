@@ -25,8 +25,7 @@ const fork = (
 )
 
 /** 1234 as "1.2k", 12 as "12". */
-const count = (n: number): string =>
-  n < 1000 ? `${n}` : `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`
+const count = (n: number): string => (n < 1000 ? `${n}` : `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`)
 
 interface Props {
   /** "owner/name" on GitHub. */

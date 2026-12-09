@@ -28,10 +28,7 @@ const everyCount = 12
 /** Nice ticks from `min` up to `max`; `integer` keeps the whole numbers, every one over a short span, for counts such as shot numbers. */
 export function axisTicks(min: number, max: number, integer = false) {
   if (integer && max - min <= everyCount)
-    return Array.from(
-      { length: Math.floor(max) - Math.ceil(min) + 1 },
-      (_, i) => Math.ceil(min) + i,
-    )
+    return Array.from({ length: Math.floor(max) - Math.ceil(min) + 1 }, (_, i) => Math.ceil(min) + i)
   return niceTicks(min, max).filter((t) => t <= max && (!integer || Number.isInteger(t)))
 }
 
@@ -54,11 +51,7 @@ function ErrorBars({ x, y, bars }: { x: number[]; y: number[]; bars: number[] })
   return (
     <g className="error-bar">
       {x.map((v, i) => {
-        const [px, low, high] = [
-          sc.x(v),
-          sc.y((y[i] ?? 0) - (bars[i] ?? 0)),
-          sc.y((y[i] ?? 0) + (bars[i] ?? 0)),
-        ]
+        const [px, low, high] = [sc.x(v), sc.y((y[i] ?? 0) - (bars[i] ?? 0)), sc.y((y[i] ?? 0) + (bars[i] ?? 0))]
         return (
           // oxlint-disable-next-line react/no-array-index-key -- one bar per point, in order
           <g key={i}>
@@ -210,9 +203,7 @@ export function LineChart({
     const [x0, x1, y0, y1] = [X(xLow), X(xMax), Y(yHigh), Y(yLow)]
     if (![x0, x1, y0, y1].every(Number.isFinite)) return
     const area = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
-    setScale((s) =>
-      s && JSON.stringify(s.area) === JSON.stringify(area) ? s : { x: X, y: Y, area },
-    )
+    setScale((s) => (s && JSON.stringify(s.area) === JSON.stringify(area) ? s : { x: X, y: Y, area }))
   }
   return (
     <div className="chart line-chart">

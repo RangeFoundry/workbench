@@ -51,9 +51,7 @@ const hashes = (dir: string) =>
   )
 
 const holes = (dir: string) =>
-  Object.values(
-    labelSet.parse(JSON.parse(readFileSync(join(dir, 'holes.json'), 'utf8'))).photos,
-  ).map((p) => p.holes)
+  Object.values(labelSet.parse(JSON.parse(readFileSync(join(dir, 'holes.json'), 'utf8'))).photos).map((p) => p.holes)
 
 const draws = ([seed, index]: [number, number], n: number) =>
   Float64Array.from({ length: n }, photoUniforms(seed, index))

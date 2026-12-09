@@ -3,11 +3,7 @@ import { errorAnswer } from '@rangefoundry/use-cases'
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify'
 
 /** A Fastify error handler that answers with a status code and a JSON body. */
-type ComputeErrorHandler = (
-  error: FastifyError,
-  request: FastifyRequest,
-  reply: FastifyReply,
-) => FastifyReply
+type ComputeErrorHandler = (error: FastifyError, request: FastifyRequest, reply: FastifyReply) => FastifyReply
 
 /**
  * Error handler of a compute route plugin: the answer of `errorAnswer`, the notice on requests for

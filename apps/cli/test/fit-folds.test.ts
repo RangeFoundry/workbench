@@ -6,9 +6,7 @@ import { fp40, options, planted, sp20, sp21 } from './fit-rows.ts'
 import { rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const cartridges = ['30-br', '308-win', '30-06-spring', '6-5-creedmoor', '308-match']
@@ -130,9 +128,7 @@ describe('--folds in fit and its refusals', { timeout: 180_000 }, () => {
   })
 
   it('takes options that do not combine as bad input before it counts the cartridges', async () => {
-    await expect(fit({ ...options, folds: true, pressureFactor: 'table' })).rejects.toThrow(
-      UsageError,
-    )
+    await expect(fit({ ...options, folds: true, pressureFactor: 'table' })).rejects.toThrow(UsageError)
     await expect(verify({ ...options, folds: true, params: 'fit-on-training' })).rejects.toThrow(
       '--folds fits each fold and takes no --params or --fit',
     )

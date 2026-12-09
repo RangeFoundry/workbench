@@ -48,15 +48,11 @@ async function settled(dialog: Locator) {
 /** A button of the sidebar from 75em, of the navigation drawer below it. */
 async function fromNav(page: Page, name: string) {
   const burger = page.getByRole('button', { name: 'Navigation', exact: true })
-  const sidebar = page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('button', { name, exact: true })
+  const sidebar = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name, exact: true })
   await expect(burger.or(sidebar).first()).toBeVisible()
   if (await burger.isVisible()) {
     await burger.click()
-    return page
-      .getByRole('dialog', { name: 'Navigation' })
-      .getByRole('button', { name, exact: true })
+    return page.getByRole('dialog', { name: 'Navigation' }).getByRole('button', { name, exact: true })
   }
   return sidebar
 }
@@ -138,9 +134,7 @@ const states: State[] = [
       await gotoHydrated(page, route ?? '')
       await expect(page.locator('html')).toHaveAttribute('lang', 'de')
       await expect(
-        ready === 'tab'
-          ? page.getByRole('tab', { name: 'Treibladungspulver' })
-          : page.locator('#record-sources'),
+        ready === 'tab' ? page.getByRole('tab', { name: 'Treibladungspulver' }) : page.locator('#record-sources'),
       ).toBeVisible()
       await check('page')
     },
@@ -183,9 +177,7 @@ const states: State[] = [
     name: 'workbench with the point of impact per charge of a ladder',
     open: async (page, check) => {
       const ladder = await openLadderGroups(page)
-      await ladder
-        .getByLabel(/^Chronograph, Group 7,/)
-        .selectOption({ label: 'day1.csv, String 7: S7, 5 shots' })
+      await ladder.getByLabel(/^Chronograph, Group 7,/).selectOption({ label: 'day1.csv, String 7: S7, 5 shots' })
       await expect(ladder.getByRole('group', { name: 'Point of impact per charge' })).toBeVisible()
       await expect(ladder.locator('.ladder-impact .echart [role="img"]')).toBeVisible()
       await check('impact', '.ladder-groups')
@@ -348,10 +340,7 @@ const states: State[] = [
         { name: 'notes.txt', buffer: Buffer.from('Notes, from the range\nwindy day') },
       ])
       const dialog = await dialogOf('Tables to read')(page)
-      await expect(dialog.getByTestId('import-verdict')).toHaveText([
-        /^Table of bullets/,
-        'Refused',
-      ])
+      await expect(dialog.getByTestId('import-verdict')).toHaveText([/^Table of bullets/, 'Refused'])
       await check('dialog', '[role="dialog"]')
     },
   },
@@ -384,10 +373,7 @@ const states: State[] = [
     name: 'Database list filter',
     open: async (page, check) => {
       await gotoHydrated(page, '/disciplines')
-      await page
-        .locator('.directory-filters')
-        .getByRole('button', { name: 'Distance', exact: true })
-        .click()
+      await page.locator('.directory-filters').getByRole('button', { name: 'Distance', exact: true }).click()
       await expect(page.getByRole('checkbox', { name: /^25 yd/ })).toBeVisible()
       await check('popover', '.mantine-Popover-dropdown')
     },
@@ -412,9 +398,7 @@ const states: State[] = [
     open: async (page, check) => {
       await gotoHydrated(page, '/session')
       await page.getByRole('button', { name: 'Load example' }).click()
-      await expect(page.getByRole('status').filter({ hasText: 'Read' })).toHaveText(
-        'Read 3 strings, 30 shots.',
-      )
+      await expect(page.getByRole('status').filter({ hasText: 'Read' })).toHaveText('Read 3 strings, 30 shots.')
       await check('page')
     },
   },
@@ -520,15 +504,12 @@ test('the Page actions panel is inside the window at 320 px with 200 % text', as
 
 // WCAG 2.5.8: the note buttons of a case length variants matrix (a cartridge whose values have notes)
 for (const width of widths) {
-  test(`the note buttons of the variants matrix are 24 px high at ${width} px`, async ({
-    page,
-  }) => {
+  test(`the note buttons of the variants matrix are 24 px high at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: tall })
     await gotoHydrated(page, '/cartridges/12')
     const notes = page.locator('.variant-matrix th .field-note')
     await expect(notes.first()).toBeVisible()
-    for (const note of await notes.all())
-      expect((await note.boundingBox())?.height).toBeGreaterThanOrEqual(24)
+    for (const note of await notes.all()) expect((await note.boundingBox())?.height).toBeGreaterThanOrEqual(24)
   })
 }
 
@@ -540,15 +521,12 @@ for (const width of widths) {
       await gotoHydrated(page, `/cartridges/${id}`)
       const symbols = page.locator('.cartridge-values tbody th [tabindex]')
       await expect(symbols.first()).toBeVisible()
-      for (const symbol of await symbols.all())
-        expect((await symbol.boundingBox())?.height).toBeGreaterThanOrEqual(24)
+      for (const symbol of await symbols.all()) expect((await symbol.boundingBox())?.height).toBeGreaterThanOrEqual(24)
     }
   })
 }
 
-test('the selected segment of a segmented control has a border in forced colors', async ({
-  page,
-}) => {
+test('the selected segment of a segmented control has a border in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)

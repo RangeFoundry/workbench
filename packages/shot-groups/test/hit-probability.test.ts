@@ -13,10 +13,7 @@ describe('ellipse probability', () => {
       [0.003, 0.02],
       [0.2, 0.01],
     ] as const)
-      expect(ellipseProbability(r, r, sigma(s))).toBeCloseTo(
-        1 - Math.exp(-(r * r) / (2 * s * s)),
-        13,
-      )
+      expect(ellipseProbability(r, r, sigma(s))).toBeCloseTo(1 - Math.exp(-(r * r) / (2 * s * s)), 13)
   })
 
   it('matches the product of the axis probabilities for a very flat ellipse', () => {
@@ -139,16 +136,15 @@ describe('point dispersion', () => {
 
 describe('point dispersion refusals', () => {
   it('rejects a dispersion of zero', () => {
-    expect(() =>
-      pointDispersion({ group: sigma(0), referenceDistance: 100, distance: 100 }),
-    ).toThrow(InputError)
+    expect(() => pointDispersion({ group: sigma(0), referenceDistance: 100, distance: 100 })).toThrow(InputError)
     for (const group of [
       { horizontal: 0, vertical: 0.01 },
       { horizontal: 0.01, vertical: 0 },
     ])
-      expect(
-        issueOf(() => pointDispersion({ group, referenceDistance: 100, distance: 100 })),
-      ).toEqual({ code: 'group-dispersion', params: {} })
+      expect(issueOf(() => pointDispersion({ group, referenceDistance: 100, distance: 100 }))).toEqual({
+        code: 'group-dispersion',
+        params: {},
+      })
   })
 
   it('rejects a distance of zero and negative uncertainties, and accepts zero ones', () => {
@@ -172,8 +168,9 @@ describe('point dispersion refusals', () => {
         code: 'wind',
         params: {},
       })
-    expect(
-      issueOf(() => pointDispersion({ ...base, range: { sd: -1, verticalPerMetre: 1 } })),
-    ).toEqual({ code: 'range-uncertainty', params: {} })
+    expect(issueOf(() => pointDispersion({ ...base, range: { sd: -1, verticalPerMetre: 1 } }))).toEqual({
+      code: 'range-uncertainty',
+      params: {},
+    })
   })
 })

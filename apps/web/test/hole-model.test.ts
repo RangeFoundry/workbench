@@ -9,9 +9,7 @@ import { wasmSettings } from '../src/lib/onnx-model.ts'
 const site = new URL('../public/', import.meta.url)
 
 it('the hole model manifest parses and names the size and SHA-256 of the file its url serves under the base path', () => {
-  const manifest = modelManifest.parse(
-    JSON.parse(readFileSync(new URL('models/hole-model-0.1.0.json', site), 'utf8')),
-  )
+  const manifest = modelManifest.parse(JSON.parse(readFileSync(new URL('models/hole-model-0.1.0.json', site), 'utf8')))
   expect(manifest.file.url).toBe('models/hole-model-0.1.0.onnx')
   const file = readFileSync(new URL(manifest.file.url, site))
   expect(file.byteLength).toBe(manifest.file.bytes)
@@ -70,11 +68,7 @@ const files =
     return new Response(null, { status: 404 })
   }
 
-function load(
-  serve: Serve,
-  open: ModelLoad['open'] = async () => run,
-  signal = new AbortController().signal,
-) {
+function load(serve: Serve, open: ModelLoad['open'] = async () => run, signal = new AbortController().signal) {
   const fetched: string[] = []
   const opened: string[] = []
   const reported: unknown[] = []
@@ -123,25 +117,14 @@ describe('servedDetector', () => {
   it.each([
     ['', 'https://example.org/'],
     ['/workbench/next', 'https://rangefoundry.github.io/workbench/next/'],
-  ])(
-    'with base path "%s" loads the manifest, the model and the runtime under %s',
-    async (base, at) => {
-      const { loader, fetched, opened } = load(files(at, 'abc'))
-      const { detector, fellBack } = await servedDetector(
-        editionRoot(base, new URL(at).origin),
-        loader,
-      )
-      expect(fellBack).toBe(false)
-      expect(fetched).toEqual([
-        `${at}models/hole-model-0.1.0.json`,
-        `${at}models/hole-model-0.1.0.onnx`,
-      ])
-      expect(opened).toEqual([`${at}models/ort/`])
-      expect((await detector.propose(request)).proposals).toMatchObject([
-        { x: 10.5, y: 10.5, confidence: 1 },
-      ])
-    },
-  )
+  ])('with base path "%s" loads the manifest, the model and the runtime under %s', async (base, at) => {
+    const { loader, fetched, opened } = load(files(at, 'abc'))
+    const { detector, fellBack } = await servedDetector(editionRoot(base, new URL(at).origin), loader)
+    expect(fellBack).toBe(false)
+    expect(fetched).toEqual([`${at}models/hole-model-0.1.0.json`, `${at}models/hole-model-0.1.0.onnx`])
+    expect(opened).toEqual([`${at}models/ort/`])
+    expect((await detector.propose(request)).proposals).toMatchObject([{ x: 10.5, y: 10.5, confidence: 1 }])
+  })
 
   it('answers a whole 4032 x 3024 photo of 16 px holes, which the model would see under its trained 8 px, with the classical detector', async () => {
     const [width, height] = [4032, 3024]
@@ -154,8 +137,7 @@ describe('servedDetector', () => {
     for (const { x, y } of holes)
       for (let v = y - 8; v <= y + 8; v++)
         for (let u = x - 8; u <= x + 8; u++)
-          if ((u - x) ** 2 + (v - y) ** 2 <= 64)
-            data.fill(0, (v * width + u) * 4, (v * width + u) * 4 + 3)
+          if ((u - x) ** 2 + (v - y) ** 2 <= 64) data.fill(0, (v * width + u) * 4, (v * width + u) * 4 + 3)
     const nothing: RunModel = async ({ dims: [, , ph = 0, pw = 0] }) => ({
       data: new Float32Array((ph / 2) * (pw / 2)),
       dims: [1, 1, ph / 2, pw / 2],
@@ -168,9 +150,7 @@ describe('servedDetector', () => {
       pxPerM: 1000,
       expectedHoleDiameter: 0.016,
     })
-    expect(proposals.map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }))).toEqual(
-      expect.arrayContaining(holes),
-    )
+    expect(proposals.map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }))).toEqual(expect.arrayContaining(holes))
     expect(proposals).toHaveLength(3)
   })
 
@@ -181,15 +161,12 @@ describe('servedDetector', () => {
       'xyz',
       'hole-model-0.1.0.onnx: SHA-256 3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282, the manifest names ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
     ],
-  ])(
-    'falls back to the classical detector before opening a model of another %s',
-    async (_, model, message) => {
-      const { loader, opened, reported } = load(files(root, model))
-      expect(await servedDetector(root, loader)).toEqual({ detector: holeDetector, fellBack: true })
-      expect(opened).toEqual([])
-      expect(reported).toEqual([new Error(message)])
-    },
-  )
+  ])('falls back to the classical detector before opening a model of another %s', async (_, model, message) => {
+    const { loader, opened, reported } = load(files(root, model))
+    expect(await servedDetector(root, loader)).toEqual({ detector: holeDetector, fellBack: true })
+    expect(opened).toEqual([])
+    expect(reported).toEqual([new Error(message)])
+  })
 
   it('falls back to the classical detector when the load passes its time limit on a stalled fetch', async () => {
     const limit = new AbortController()
@@ -202,11 +179,7 @@ describe('servedDetector', () => {
   })
 
   it('falls back to the classical detector when the runtime does not open within the time limit', async () => {
-    const { loader, reported } = load(
-      files(root, 'abc'),
-      () => new Promise(() => {}),
-      AbortSignal.timeout(20),
-    )
+    const { loader, reported } = load(files(root, 'abc'), () => new Promise(() => {}), AbortSignal.timeout(20))
     expect(await servedDetector(root, loader)).toEqual({ detector: holeDetector, fellBack: true })
     expect(reported).toMatchObject([{ name: 'TimeoutError' }])
   })

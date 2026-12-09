@@ -28,8 +28,7 @@ export type KeyKind = 'bullets' | 'powders'
 export type SourceKey = { maker: string; name: string; lot?: string }
 
 /** The key of a source record as reports and `--rename` write it: `maker / name[ / lot]`. */
-export const keyText = (key: SourceKey) =>
-  [key.maker, key.name, ...(key.lot ? [key.lot] : [])].join(' / ')
+export const keyText = (key: SourceKey) => [key.maker, key.name, ...(key.lot ? [key.lot] : [])].join(' / ')
 
 export const projectileKey = (p: Projectile): SourceKey => ({ maker: p.mname, name: p.pname })
 export const propellantKey = (p: Propellant): SourceKey => ({
@@ -178,9 +177,7 @@ export function convert(
         kind: 'published',
         sources: [
           cite(published, checkedNote(p)),
-          ...(computed.length > 0
-            ? [cite(computed, { kind: 'computed', ...(p.descr && { note: p.descr }) })]
-            : []),
+          ...(computed.length > 0 ? [cite(computed, { kind: 'computed', ...(p.descr && { note: p.descr }) })] : []),
         ],
       },
     }
@@ -214,10 +211,9 @@ export function convert(
       provenance: {
         kind: 'published',
         sources: [
-          cite(
-            [...(fromGuide ? ['bulkDensity'] : []), ...(shotshell ? ['scope'] : []), 'sourceModel'],
-            { note: p.origin },
-          ),
+          cite([...(fromGuide ? ['bulkDensity'] : []), ...(shotshell ? ['scope'] : []), 'sourceModel'], {
+            note: p.origin,
+          }),
         ],
       },
     }
@@ -263,7 +259,6 @@ export function convert(
 function byId<T extends { id: string }>(records: T[], kind: string): T[] {
   const sorted = records.toSorted((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const twice = sorted.filter((r, i) => i > 0 && sorted[i - 1]?.id === r.id).map((r) => r.id)
-  if (twice.length > 0)
-    throw new Error(`${kind}: several source records give the id ${twice.join(', ')}`)
+  if (twice.length > 0) throw new Error(`${kind}: several source records give the id ${twice.join(', ')}`)
   return sorted
 }

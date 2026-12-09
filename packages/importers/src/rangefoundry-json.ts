@@ -1,11 +1,6 @@
 import type { ChronoSession, ChronoShot } from '@rangefoundry/schema'
 import { type ChronoDiagnostic, refuse } from './diagnostics.ts'
-import {
-  buildChronoImport,
-  type ChronoImport,
-  type ChronoParserOptions,
-  type SessionCandidate,
-} from './result.ts'
+import { buildChronoImport, type ChronoImport, type ChronoParserOptions, type SessionCandidate } from './result.ts'
 import { yearFirstDate } from './text.ts'
 
 /** Value of the `format` member: `rangefoundry-session`. */
@@ -54,8 +49,7 @@ function fail(path: string, code: ChronoDiagnostic['code']): never {
 function positive(o: Obj, key: string, path: string): number | undefined {
   const v = o[key]
   if (v === undefined) return undefined
-  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0)
-    fail(`${path}.${key}`, 'memberNotPositive')
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) fail(`${path}.${key}`, 'memberNotPositive')
   return v
 }
 
@@ -67,16 +61,14 @@ function optionalText(o: Obj, key: string, path: string): string | undefined {
   return v
 }
 
-const isDeviceKind = (x: unknown): x is DeviceKind =>
-  typeof x === 'string' && Object.hasOwn(deviceKindSet, x)
+const isDeviceKind = (x: unknown): x is DeviceKind => typeof x === 'string' && Object.hasOwn(deviceKindSet, x)
 
 /** The `device` member: kind (default `other`), manufacturer name and model as non-empty text when present. */
 function readDevice(root: Obj): SessionCandidate['device'] {
   const dev = root['device'] === undefined ? {} : root['device']
   if (!isObj(dev)) fail('device', 'memberNotObject')
   const kind = dev['kind'] === undefined ? 'other' : dev['kind']
-  if (!isDeviceKind(kind))
-    refuse('memberNotDeviceKind', { path: 'device.kind', kinds: deviceKinds })
+  if (!isDeviceKind(kind)) refuse('memberNotDeviceKind', { path: 'device.kind', kinds: deviceKinds })
   return {
     kind,
     manufacturerName: optionalText(dev, 'manufacturerName', 'device.manufacturerName'),
@@ -96,8 +88,7 @@ function readShot(shot: unknown, p: string): ChronoShot {
   }
   if (shot['excluded'] !== undefined) {
     const excluded = shot['excluded']
-    if (excluded === true || (typeof excluded === 'string' && excluded !== ''))
-      out.excluded = excluded
+    if (excluded === true || (typeof excluded === 'string' && excluded !== '')) out.excluded = excluded
     else fail(`${p}.excluded`, 'excludedNotText')
   }
   return out
@@ -113,8 +104,7 @@ function readStrings(root: Obj): {
   const strings = (root['strings'] as unknown[]).map((s, i) => {
     const at = `strings[${i}]`
     if (!isObj(s)) fail(at, 'memberNotObject')
-    if (s['label'] !== undefined && typeof s['label'] !== 'string')
-      fail(`${at}.label`, 'memberNotText')
+    if (s['label'] !== undefined && typeof s['label'] !== 'string') fail(`${at}.label`, 'memberNotText')
     labels.push(s['label'] || undefined)
     if (!Array.isArray(s['shots']) || s['shots'].length === 0) fail(`${at}.shots`, 'noStringShots')
     const shots = (s['shots'] as unknown[]).map((raw, j) => readShot(raw, `${at}.shots[${j}]`))
@@ -140,13 +130,9 @@ function readDate(root: Obj): string | undefined {
  *   "muzzleDistance"? (m), "note"?, "strings": [{ "label"?, "shots": [{ "velocity" (m/s), "coldBore"?, "excluded"? }] }] }
  * ```
  */
-export function parseRangeFoundryJson(
-  text: string,
-  options: ChronoParserOptions = {},
-): ChronoImport {
+export function parseRangeFoundryJson(text: string, options: ChronoParserOptions = {}): ChronoImport {
   const root = parse(text)
-  if (!isObj(root) || root['format'] !== sessionJsonFormat)
-    refuse('notSessionJson', { format: sessionJsonFormat })
+  if (!isObj(root) || root['format'] !== sessionJsonFormat) refuse('notSessionJson', { format: sessionJsonFormat })
   if (root['version'] !== 1) refuse('versionUnsupported', { version: String(root['version']) })
   const warnings: ChronoDiagnostic[] = []
   const date = readDate(root)
@@ -160,9 +146,7 @@ export function parseRangeFoundryJson(
     {
       date,
       device,
-      ...(distance === undefined
-        ? {}
-        : { muzzleDistance: { value: distance * 1000, raw: `${distance} m` } }),
+      ...(distance === undefined ? {} : { muzzleDistance: { value: distance * 1000, raw: `${distance} m` } }),
       strings,
       ...(note === undefined ? {} : { note }),
     },

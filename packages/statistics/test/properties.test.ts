@@ -35,9 +35,7 @@ describe('distribution properties', () => {
       property(level, level, degreesOfFreedom(1000), (a, b, df) => {
         const [lo, hi] = a < b ? [a, b] : [b, a]
         expect(studentTwoSidedQuantile(lo, df)).toBeLessThanOrEqual(studentTwoSidedQuantile(hi, df))
-        expect(studentTwoSidedQuantile(hi, df + 1)).toBeLessThanOrEqual(
-          studentTwoSidedQuantile(hi, df),
-        )
+        expect(studentTwoSidedQuantile(hi, df + 1)).toBeLessThanOrEqual(studentTwoSidedQuantile(hi, df))
       }),
     )
   })
@@ -51,12 +49,8 @@ describe('velocity statistics properties', () => {
         const moved = defined(velocityStatistics(v.map((x) => x + shift)))
         expect(s.mean).toBeGreaterThanOrEqual(s.min)
         expect(s.mean).toBeLessThanOrEqual(s.max)
-        expect(moved.extremeSpread).toEqual(
-          near(s.extremeSpread, { relative: 1e-9, absolute: 1e-9 }),
-        )
-        expect(moved.standardDeviation).toEqual(
-          near(defined(s.standardDeviation), { relative: 1e-6, absolute: 1e-6 }),
-        )
+        expect(moved.extremeSpread).toEqual(near(s.extremeSpread, { relative: 1e-9, absolute: 1e-9 }))
+        expect(moved.standardDeviation).toEqual(near(defined(s.standardDeviation), { relative: 1e-6, absolute: 1e-6 }))
       }),
     )
   })

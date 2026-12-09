@@ -42,8 +42,7 @@ describe('velocity term against sampled muzzle speeds', () => {
         zero,
       })
       const bore = zeroAngles(shot(v0, { range: 100 }), options)
-      const heights = (v: number) =>
-        trajectory(shot(v, bore), distances, options).points.map((p) => p.height)
+      const heights = (v: number) => trajectory(shot(v, bore), distances, options).points.map((p) => p.height)
       const nominal = heights(v0)
       const slope = heights(v0 + 1).map((h, i) => h - (nominal[i] ?? 0))
       const draw = normalsFrom(seededUniforms(seed))

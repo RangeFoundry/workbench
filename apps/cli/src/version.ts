@@ -33,14 +33,8 @@ export function inputsOf(rows: readonly Row[], files: readonly Uint8Array[], rec
 }
 
 /** SHA-256 over the sorted lines `<label> <sha256 of the file>` of the built sources the evaluation reads (`model.files`) with the `params` line of a fit run, and the `rows` and `records` fingerprints. */
-export function modelVersion(
-  model: Model,
-  inputs: ReturnType<typeof inputsOf>,
-  params?: string,
-): string {
+export function modelVersion(model: Model, inputs: ReturnType<typeof inputsOf>, params?: string): string {
   const lines = model.files.map((f) => `${f.label} ${sha256(readFileSync(f.path))}`)
   if (params !== undefined) lines.push(params)
-  return sha256(
-    [...lines.toSorted(compareKeys), `rows ${inputs.rows}`, `records ${inputs.records}`].join('\n'),
-  )
+  return sha256([...lines.toSorted(compareKeys), `rows ${inputs.rows}`, `records ${inputs.records}`].join('\n'))
 }

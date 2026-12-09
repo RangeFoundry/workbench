@@ -56,10 +56,7 @@ function sampleSupersampled(o: RenderOptions, inv: Homography, x: number, y: num
     for (let sx = 0; sx < 2; sx++) {
       const [px, py] = [x + 0.25 + 0.5 * sx, y + 0.25 + 0.5 * sy]
       const w = inv[6] * px + inv[7] * py + inv[8]
-      const [X, Y] = [
-        (inv[0] * px + inv[1] * py + inv[2]) / w,
-        (inv[3] * px + inv[4] * py + inv[5]) / w,
-      ]
+      const [X, Y] = [(inv[0] * px + inv[1] * py + inv[2]) / w, (inv[3] * px + inv[4] * py + inv[5]) / w]
       const off = o.sheet && (X < o.sheet[0] || X > o.sheet[2] || Y < o.sheet[1] || Y > o.sheet[3])
       const col = o.paint(X, Y) ?? (off ? TABLE : PAPER)
       sr += col[0]
@@ -82,9 +79,7 @@ function renderPlane(o: RenderOptions): { image: RgbaImage; h: Homography } {
     for (let x = 0; x < width; x++) {
       const [r, g, b] = sampleSupersampled(o, inv, x, y)
       const light = 1 - gradient * (x / width)
-      const n = noise
-        ? noise * Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand())
-        : 0
+      const n = noise ? noise * Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand()) : 0
       const idx = (y * width + x) * 4
       data[idx] = Math.max(0, Math.min(255, r * light + n))
       data[idx + 1] = Math.max(0, Math.min(255, g * light + n))
@@ -102,8 +97,7 @@ function catalogueCartridge(id: string): ReferenceCartridge {
     name: string
     values: Array<{ side?: string; symbol: string; value: number }>
   }
-  const get = (sym: string) =>
-    raw.values.find((v) => v.side === 'cartridge' && v.symbol === sym)?.value
+  const get = (sym: string) => raw.values.find((v) => v.side === 'cartridge' && v.symbol === sym)?.value
   return {
     id: raw.id,
     name: raw.name,
@@ -159,11 +153,7 @@ const insideRoundedBox = (ax: number, ay: number, hw: number, hh: number): boole
 }
 
 /** Paints an ISO/IEC 7810 ID-1 bank card with 3.18 mm rounded corners, chip and stripe centered at `(cx, cy)`. */
-function cardPainter(
-  cx: number,
-  cy: number,
-  portrait = false,
-): (x: number, y: number) => Rgb | null {
+function cardPainter(cx: number, cy: number, portrait = false): (x: number, y: number) => Rgb | null {
   const hw = (portrait ? ID1_CARD.heightMm : ID1_CARD.widthMm) / 2
   const hh = (portrait ? ID1_CARD.widthMm : ID1_CARD.heightMm) / 2
   return (x, y) => {
@@ -205,8 +195,7 @@ function cartridgePainter(o: CartridgePaintOptions): (x: number, y: number) => R
     const [s, t] = [dx * cs + dy * sn + L / 2, Math.abs(-dx * sn + dy * cs)]
     if (s < 0 || s > L) return null
     if (s <= 1.3) return t <= rimR ? brass : null
-    if (s <= c.caseLengthMm)
-      return t <= caseRadiusAt(s, c.caseLengthMm, bodyR, bulletR) ? brass : null
+    if (s <= c.caseLengthMm) return t <= caseRadiusAt(s, c.caseLengthMm, bodyR, bulletR) ? brass : null
     const u = (s - c.caseLengthMm) / Math.max(1, L - c.caseLengthMm)
     return t <= bulletR * Math.sqrt(Math.max(0, 1 - u * u)) ? copper : null
   }
@@ -231,24 +220,14 @@ function tickLengthFor(k: number, periodDiv: number): number {
 
 /** Paints a metric ruler lying flat centered at `(cx, cy)` along `rotDeg` with 1, 5 and 10 mm graduations. */
 function rulerPainter(o: RulerPaintOptions): (x: number, y: number) => Rgb | null {
-  const {
-    cx,
-    cy,
-    lengthMm,
-    widthMm,
-    rotDeg = 0,
-    face = [212, 214, 218],
-    tick = [24, 24, 26],
-    periodDiv = 5,
-  } = o
+  const { cx, cy, lengthMm, widthMm, rotDeg = 0, face = [212, 214, 218], tick = [24, 24, 26], periodDiv = 5 } = o
   const [cs, sn] = [Math.cos((rotDeg * Math.PI) / 180), Math.sin((rotDeg * Math.PI) / 180)]
   return (x, y) => {
     const [dx, dy] = [x - cx, y - cy]
     const [s, d] = [dx * cs + dy * sn + lengthMm / 2, -dx * sn + dy * cs + widthMm / 2]
     if (s < 0 || s > lengthMm || d < 0 || d > widthMm) return null
     const k = Math.round(s)
-    if (s >= 5 && s <= lengthMm - 5 && Math.abs(s - k) <= 0.17 && d <= tickLengthFor(k, periodDiv))
-      return tick
+    if (s >= 5 && s <= lengthMm - 5 && Math.abs(s - k) <= 0.17 && d <= tickLengthFor(k, periodDiv)) return tick
     return face
   }
 }
@@ -284,15 +263,11 @@ describe('findReferenceObject: Euro coins (sure types)', () => {
         expect(fit).toBeDefined()
         if (!fit) return
         expect([fit.kind, fit.id, fit.sure]).toEqual(['coin', id, true])
-        expect(
-          Math.abs(fit.pxPerMm / directionalScale(h, { x: 30, y: -18 }, 1, 0) - 1),
-        ).toBeLessThan(0.02)
+        expect(Math.abs(fit.pxPerMm / directionalScale(h, { x: 30, y: -18 }, 1, 0) - 1)).toBeLessThan(0.02)
         const cal = calibrate([toReference(fit.calibration)], 0, fit.centre)
         const a = toTarget(cal, project(h, { x: -20, y: 20 }))
         const b = toTarget(cal, project(h, { x: 40, y: -30 }))
-        expect(Math.abs(Math.hypot(b.x - a.x, b.y - a.y) / Math.hypot(60, 50) - 1)).toBeLessThan(
-          0.02,
-        )
+        expect(Math.abs(Math.hypot(b.x - a.x, b.y - a.y) / Math.hypot(60, 50) - 1)).toBeLessThan(0.02)
       })
 })
 
@@ -383,9 +358,7 @@ describe('findReferenceObject: ISO/IEC 7810 ID-1 bank/ID card', () => {
       const cal = calibrate([toReference(fit.calibration)], 0, fit.centre)
       const p1 = toTarget(cal, project(h, { x: -80, y: -50 }))
       const p2 = toTarget(cal, project(h, { x: 70, y: 60 }))
-      expect(
-        Math.abs(Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.hypot(150, 110) - 1),
-      ).toBeLessThan(0.02)
+      expect(Math.abs(Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.hypot(150, 110) - 1)).toBeLessThan(0.02)
     })
 })
 
@@ -546,17 +519,14 @@ describe('findReferenceObject: ruler edge cases', () => {
     const { image, h } = renderPlane({
       cam,
       paint: (x, y) => {
-        if (y >= -41 && y <= -19 && (Math.abs(x - -6) <= 0.45 || Math.abs(x - 6) <= 0.45))
-          return [212, 214, 218]
+        if (y >= -41 && y <= -19 && (Math.abs(x - -6) <= 0.45 || Math.abs(x - 6) <= 0.45)) return [212, 214, 218]
         return base(x, y)
       },
     })
     const fit = findReferenceObject(image)
     expect([fit?.kind, fit?.sure]).toEqual(['ruler', true])
     if (!fit) return
-    expect(Math.abs(fit.pxPerMm / directionalScale(h, { x: 0, y: -30 }, 1, 0) - 1)).toBeLessThan(
-      0.02,
-    )
+    expect(Math.abs(fit.pxPerMm / directionalScale(h, { x: 0, y: -30 }, 1, 0) - 1)).toBeLessThan(0.02)
   })
 
   it('rejects an imperial ruler with mod-4/mod-8 tick hierarchy', () => {
@@ -611,18 +581,9 @@ describe('findReferenceObject: target-only rejections', () => {
       paint: () => null,
     }).image
     expect(findReferenceObject(blank)).toBeUndefined()
-    for (const file of [
-      'phone-light.jpg',
-      'scan-light.jpg',
-      'phone-dark.jpg',
-      'phone-night.jpg',
-      'scan-orange.jpg',
-    ]) {
+    for (const file of ['phone-light.jpg', 'scan-light.jpg', 'phone-dark.jpg', 'phone-night.jpg', 'scan-orange.jpg']) {
       const url = new URL(`./fixtures/target-photos/${file}`, import.meta.url)
-      const { data, info } = await sharp(readFileSync(url))
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true })
+      const { data, info } = await sharp(readFileSync(url)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
       const img: RgbaImage = {
         width: info.width,
         height: info.height,

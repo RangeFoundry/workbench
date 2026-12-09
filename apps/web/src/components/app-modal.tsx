@@ -29,10 +29,7 @@ export function AppModal({
           {/* the marker of the accessibility sweep's reviewed list */}
           <Modal.Title data-testid="dialog-title">{title}</Modal.Title>
           {closeButton && (
-            <Modal.CloseButton
-              aria-label={i18n._({ id: 'appModal.close', message: 'Close' })}
-              {...closeButton}
-            />
+            <Modal.CloseButton aria-label={i18n._({ id: 'appModal.close', message: 'Close' })} {...closeButton} />
           )}
         </Modal.Header>
         <Modal.Body {...bodyProps}>{children}</Modal.Body>

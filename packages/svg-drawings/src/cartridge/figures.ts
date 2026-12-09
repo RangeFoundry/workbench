@@ -60,10 +60,7 @@ export function recordFigures(spec: {
           : []
     ).map(({ side, p }) => ({
       side,
-      p:
-        'missing' in p
-          ? p
-          : { ...p, notes: p.notes.map((note) => ({ ...note, flagNumber: ++flags })) },
+      p: 'missing' in p ? p : { ...p, notes: p.notes.map((note) => ({ ...note, flagNumber: ++flags })) },
     }))
     const drawn = sides.flatMap(({ side, p }) => ('missing' in p ? [] : [{ side, p }]))
     return {

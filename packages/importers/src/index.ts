@@ -4,12 +4,7 @@ import { type DelimitedOptions, parseDelimited } from './generic.ts'
 import { isLabRadar, parseLabRadar } from './labradar.ts'
 import { isRangeFoundryJson, parseRangeFoundryJson } from './rangefoundry-json.ts'
 import type { ChronoImport, ChronoParserOptions } from './result.ts'
-import {
-  isShotViewHeader,
-  parseShotView,
-  parseShotViewWorkbook,
-  shotViewHeaderIndex,
-} from './shotview.ts'
+import { isShotViewHeader, parseShotView, parseShotViewWorkbook, shotViewHeaderIndex } from './shotview.ts'
 import { isRangeFoundryCsv, parseRangeFoundryCsv } from './template.ts'
 import { splitLines } from './text.ts'
 
@@ -112,8 +107,7 @@ function withoutFormatOptions(options: ParseChronoOptions): ChronoParserOptions 
 }
 
 /** Workbook detection by its cells alone (never by file or worksheet names). */
-const anyRow = (book: Workbook, test: (cells: string[]) => boolean) =>
-  book.worksheets.some((s) => s.rows.some(test))
+const anyRow = (book: Workbook, test: (cells: string[]) => boolean) => book.worksheets.some((s) => s.rows.some(test))
 
 // the literal list, with each id and what it reads in the type: `detectFormat` and `detectWorkbookFormat` fail to compile on an id that `ChronoFormatId` or `WorkbookFormatId` lacks, formats.test.ts on one they have and the list does not
 const formats: readonly [
@@ -131,8 +125,7 @@ const formats: readonly [
     /** True when the text is JSON with `format` `rangefoundry-session`. */
     detect: isRangeFoundryJson,
     /** Parses a RangeFoundry session JSON text; velocities are m/s. */
-    parse: (text: string, options: ParseChronoOptions) =>
-      parseRangeFoundryJson(text, withoutFormatOptions(options)),
+    parse: (text: string, options: ParseChronoOptions) => parseRangeFoundryJson(text, withoutFormatOptions(options)),
   },
   {
     id: 'shotview-csv',
@@ -141,8 +134,7 @@ const formats: readonly [
     /** True when a line is a ShotView header row. */
     detect: (text: string) => shotViewHeaderIndex(splitLines(text)) >= 0,
     /** Reads a ShotView CSV text into one string; velocity unit from the header brackets, date from the footer. */
-    parse: (text: string, options: ParseChronoOptions) =>
-      parseShotView(text, withoutFormatOptions(options)),
+    parse: (text: string, options: ParseChronoOptions) => parseShotView(text, withoutFormatOptions(options)),
   },
   {
     id: 'shotview-xlsx',
@@ -171,8 +163,7 @@ const formats: readonly [
     /** True when a row names the velocity column `V0` or `V0.00m`. */
     detect: isLabRadar,
     /** Reads a LabRadar export (classic Report.csv or LX) into one string; velocity unit from the `Units velocity` row. */
-    parse: (text: string, options: ParseChronoOptions) =>
-      parseLabRadar(text, withoutFormatOptions(options)),
+    parse: (text: string, options: ParseChronoOptions) => parseLabRadar(text, withoutFormatOptions(options)),
   },
   {
     id: 'delimited',
@@ -233,15 +224,8 @@ export function detectWorkbookFormat(book: Workbook): WorkbookFormatId | null {
  * Parses text or a workbook (read by the caller) as `format`, detected by `detectFormat` or
  * `detectWorkbookFormat` when not given; null when none is detected.
  */
-export function parseChrono(
-  input: string | Workbook,
-  options: ParseChronoOptions,
-  format: ChronoFormatId,
-): ChronoImport
-export function parseChrono(
-  input: string | Workbook,
-  options?: ParseChronoOptions,
-): ChronoImport | null
+export function parseChrono(input: string | Workbook, options: ParseChronoOptions, format: ChronoFormatId): ChronoImport
+export function parseChrono(input: string | Workbook, options?: ParseChronoOptions): ChronoImport | null
 export function parseChrono(
   input: string | Workbook,
   options: ParseChronoOptions = {},

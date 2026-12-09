@@ -1,12 +1,7 @@
 /** SI in and out (m, rad); no React or DOM. */
 
 import type { I18n, MessageDescriptor } from '@lingui/core'
-import {
-  type CalibrationReference,
-  type ShotGroup,
-  type TargetSheet,
-  toSi,
-} from '@rangefoundry/schema'
+import { type CalibrationReference, type ShotGroup, type TargetSheet, toSi } from '@rangefoundry/schema'
 import {
   type AimOffset,
   dispersionEllipse,
@@ -44,11 +39,7 @@ export function frameOf(sheet: TargetSheet): Frame | undefined {
   if (sheet.photo === undefined) return drawn
   if (!sheet.references.length) return undefined
   try {
-    const c = calibrate(
-      sheet.references,
-      sheet.targetRotation,
-      sheet.targetOrigin ?? { x: 0, y: 0 },
-    )
+    const c = calibrate(sheet.references, sheet.targetRotation, sheet.targetOrigin ?? { x: 0, y: 0 })
     return { toTarget: c.toTarget, toImage: c.toImage, calibration: c }
   } catch {
     return undefined
@@ -81,25 +72,17 @@ function mapSheetPoints(sheet: TargetSheet, move: <P extends Point>(p: P) => P):
 }
 
 /** Calibration references with every photo point passed through `t`. */
-function turnReferences(
-  references: TargetSheet['references'],
-  t: (p: Point) => Point,
-): CalibrationReference[] {
+function turnReferences(references: TargetSheet['references'], t: (p: Point) => Point): CalibrationReference[] {
   return references.map((r): CalibrationReference => {
     if (r.kind === 'line') return { ...r, a: t(r.a), b: t(r.b) }
     if (r.kind === 'ringCentre') return { ...r, centre: t(r.centre), edge: t(r.edge) }
-    if (r.kind === 'ringEdge')
-      return { ...r, points: [t(r.points[0]), t(r.points[1]), t(r.points[2])] }
+    if (r.kind === 'ringEdge') return { ...r, points: [t(r.points[0]), t(r.points[1]), t(r.points[2])] }
     return { ...r, corners: [t(r.corners[0]), t(r.corners[1]), t(r.corners[2]), t(r.corners[3])] }
   })
 }
 
 /** `angle` in rad, counter-clockwise on screen; target axes stay on the screen and every mark stays on its hole. */
-export function turnSheet(
-  sheet: TargetSheet,
-  size: { width: number; height: number },
-  angle: number,
-): TargetSheet {
+export function turnSheet(sheet: TargetSheet, size: { width: number; height: number }, angle: number): TargetSheet {
   // in (-pi, pi]
   const a = angle - 2 * Math.PI * Math.ceil((angle - Math.PI) / (2 * Math.PI))
   const delta = a - (sheet.photoRotation ?? 0)
@@ -114,9 +97,7 @@ export function turnSheet(
     // the target origin stays on its photo point (absent: photo point 0, 0)
     targetOrigin: t(sheet.targetOrigin ?? { x: 0, y: 0 }),
     groups: sheet.groups.map((g) =>
-      g.detection?.region
-        ? { ...g, detection: { ...g.detection, region: g.detection.region.map(t) } }
-        : g,
+      g.detection?.region ? { ...g, detection: { ...g.detection, region: g.detection.region.map(t) } } : g,
     ),
   }
   const before = frameOf(sheet)
@@ -129,11 +110,10 @@ export function turnSheet(
 }
 
 /** `sheet` with group `id` replaced by `f` of it. */
-export const withGroup = (
-  sheet: TargetSheet,
-  id: string,
-  f: (g: ShotGroup) => ShotGroup,
-): TargetSheet => ({ ...sheet, groups: sheet.groups.map((g) => (g.id === id ? f(g) : g)) })
+export const withGroup = (sheet: TargetSheet, id: string, f: (g: ShotGroup) => ShotGroup): TargetSheet => ({
+  ...sheet,
+  groups: sheet.groups.map((g) => (g.id === id ? f(g) : g)),
+})
 
 /** `sheet` without its groups' detection regions: they are points on the photo it had. */
 export const withoutRegions = <S extends Pick<TargetSheet, 'groups'>>(sheet: S): S => ({
@@ -177,8 +157,7 @@ export function ladderExtremeSpreads(groups: ShotGroup[], charges: number[]) {
   const one = sized.every((x) => x.distance === first?.distance)
   return charges.flatMap((charge, step) => {
     const at = sized.filter((x) => x.step === step)
-    const mean = (f: (x: (typeof at)[number]) => number) =>
-      at.reduce((a, x) => a + f(x), 0) / at.length
+    const mean = (f: (x: (typeof at)[number]) => number) => at.reduce((a, x) => a + f(x), 0) / at.length
     if (!at.length) return []
     return [
       {
@@ -224,11 +203,7 @@ export function shotExtentCorners(shots: ShotGroup['shots']): Point[] | undefine
 export const coverages = [0.5, 0.95] as const
 
 /** Ellipse `e` about the group center as `n` points in target m; undefined without either. */
-export function ellipsePoints(
-  s: GroupStatistics,
-  e: GroupEllipse | undefined,
-  n = 72,
-): Point[] | undefined {
+export function ellipsePoints(s: GroupStatistics, e: GroupEllipse | undefined, n = 72): Point[] | undefined {
   if (!e || !s.centre) return undefined
   const c = s.centre
   const [cos, sin] = [Math.cos(e.angle), Math.sin(e.angle)]

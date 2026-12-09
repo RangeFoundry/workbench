@@ -27,8 +27,7 @@ export function SiField({
   const { system } = useUnits()
   const { i18n } = useLingui()
   const [draft, setDraft] = useState<FieldValue>()
-  const commits = (v: FieldValue) =>
-    !fieldError(spec, v, system, i18n) && (v.si !== undefined || !spec.required)
+  const commits = (v: FieldValue) => !fieldError(spec, v, system, i18n) && (v.si !== undefined || !spec.required)
   const commit = () => {
     if (draft && commits(draft)) onCommit(draft.si)
     setDraft(undefined)
@@ -43,9 +42,7 @@ export function SiField({
       system={system}
       value={value}
       placeholder={
-        shown === undefined
-          ? placeholder
-          : (s) => `${formatQuantity(spec.quantity, s, shown)} ${placeholder}`
+        shown === undefined ? placeholder : (s) => `${formatQuantity(spec.quantity, s, shown)} ${placeholder}`
       }
       error={draft && ((s) => fieldError(spec, draft, s, i18n))}
       onChange={(v) => {

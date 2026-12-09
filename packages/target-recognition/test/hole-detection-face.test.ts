@@ -47,8 +47,7 @@ function smallBlackScene() {
     hits: truth.filter((t) => found.some((p) => Math.hypot(p.x - t.x, p.y - t.y) <= D / 2)).length,
     extra: found.filter(
       (p) =>
-        !truth.some((t) => Math.hypot(p.x - t.x, p.y - t.y) <= D / 2) &&
-        Math.hypot(p.x - far.x, p.y - far.y) > D / 2,
+        !truth.some((t) => Math.hypot(p.x - t.x, p.y - t.y) <= D / 2) && Math.hypot(p.x - far.x, p.y - far.y) > D / 2,
     ).length,
     outside: found.filter((p) => Math.hypot(p.x - far.x, p.y - far.y) <= D / 2).length,
   })
@@ -204,8 +203,7 @@ function printScenes() {
       },
     }
   }
-  const near = (p: { x: number; y: number }, t: { x: number; y: number }) =>
-    Math.hypot(p.x - t.x, p.y - t.y) <= D / 2
+  const near = (p: { x: number; y: number }, t: { x: number; y: number }) => Math.hypot(p.x - t.x, p.y - t.y) <= D / 2
   const hits = (found: readonly HoleProposal[], truth: { x: number; y: number }[]) =>
     truth.map((t) => found.some((p) => near(p, t)))
   const extra = (found: readonly HoleProposal[], truth: { x: number; y: number }[]) =>
@@ -321,9 +319,7 @@ describe('hole detection on a face with holes at one angle from the axes', () =>
       face: faceLabel(geometry, 4.5),
     })
     const truth = spots.map(([x, y]) => project(h, { x, y }))
-    const hits = truth.filter((t) =>
-      found?.proposals.some((p) => Math.hypot(p.x - t.x, p.y - t.y) <= 0.5 * 4.5 * 7.5),
-    )
+    const hits = truth.filter((t) => found?.proposals.some((p) => Math.hypot(p.x - t.x, p.y - t.y) <= 0.5 * 4.5 * 7.5))
     expect(hits).toHaveLength(spots.length)
   })
 })
@@ -405,7 +401,6 @@ describe('a found face on a sheet half in shadow', () => {
       })?.proposals ?? []
     const shadowed = s.holes.map((q) => project(h, q)).filter((t) => t.x > 0.55 * s.camera.width)
     expect(shadowed.length).toBeGreaterThan(1)
-    for (const t of shadowed)
-      expect(found.some((p) => Math.hypot(p.x - t.x, p.y - t.y) <= 0.5 * 4.5 * px)).toBe(true)
+    for (const t of shadowed) expect(found.some((p) => Math.hypot(p.x - t.x, p.y - t.y) <= 0.5 * 4.5 * px)).toBe(true)
   })
 })

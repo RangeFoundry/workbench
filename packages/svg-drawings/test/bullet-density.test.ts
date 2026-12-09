@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  copperDensity,
-  jacketedDensity,
-  leadDensity,
-  materialClass,
-  outlineDensity,
-} from '../src/bullet/index.ts'
+import { copperDensity, jacketedDensity, leadDensity, materialClass, outlineDensity } from '../src/bullet/index.ts'
 import { defined } from './defined.ts'
 
 const provenance = { sources: [{ title: 'fixture' }] }
@@ -63,9 +57,7 @@ describe('outlineDensity', () => {
   it('gives no density without a length, a diameter or a material class', () => {
     expect(outlineDensity({ ...castRoundNose, length: undefined })).toBeUndefined()
     expect(outlineDensity({ ...castRoundNose, construction: undefined })).toBeUndefined()
-    expect(
-      outlineDensity({ ...castRoundNose, construction: { structure: 'cast', unmapped: true } }),
-    ).toBeUndefined()
+    expect(outlineDensity({ ...castRoundNose, construction: { structure: 'cast', unmapped: true } })).toBeUndefined()
   })
 })
 
@@ -94,16 +86,10 @@ describe('jacketedDensity', () => {
 
 describe('materialClass with a recorded core of another metal', () => {
   it('settles no bound when the core contradicts the structure', () => {
-    expect(
-      materialClass({ structure: 'monolithic', core: { material: 'tungsten' } }),
-    ).toBeUndefined()
-    expect(
-      materialClass({ structure: 'cup-and-core', core: { material: 'steel' } }),
-    ).toBeUndefined()
+    expect(materialClass({ structure: 'monolithic', core: { material: 'tungsten' } })).toBeUndefined()
+    expect(materialClass({ structure: 'cup-and-core', core: { material: 'steel' } })).toBeUndefined()
     expect(materialClass({ jacket: {}, core: { material: 'tungsten' } })).toBeUndefined()
-    expect(materialClass({ structure: 'monolithic', core: { material: 'copper-alloy' } })).toBe(
-      'copper',
-    )
+    expect(materialClass({ structure: 'monolithic', core: { material: 'copper-alloy' } })).toBe('copper')
     expect(materialClass({ structure: 'bonded', core: { material: 'lead' } })).toBe('jacketed')
   })
 })

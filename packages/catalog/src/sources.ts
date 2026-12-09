@@ -51,9 +51,7 @@ function resolveSource(entry: unknown, at: string, { index, file, errors }: Reso
   const parsed = sourceReference.safeParse(entry)
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
-      errors.push(
-        `${file}: ${at}${issue.path.length ? `.${issue.path.join('.')}` : ''}: ${issue.message}`,
-      )
+      errors.push(`${file}: ${at}${issue.path.length ? `.${issue.path.join('.')}` : ''}: ${issue.message}`)
     }
     return entry
   }
@@ -78,21 +76,14 @@ const ruleBookOf = ({ title, edition, url, sha256 }: SourceRecord) => ({
  * book of a federation (a source record id) resolved to title, edition, URL and SHA-256, and the
  * rule book of an event type to title, edition, publisher, URL and SHA-256.
  */
-export function resolveRecord(
-  json: unknown,
-  index: SourceIndex,
-  file: string,
-  errors: string[],
-): unknown {
+export function resolveRecord(json: unknown, index: SourceIndex, file: string, errors: string[]): unknown {
   if (!isObject(json)) return json
   const out = { ...json }
   const provenance = json['provenance']
   if (isObject(provenance) && Array.isArray(provenance['sources'])) {
     index.citations.set(
       file,
-      provenance['sources'].map((s) =>
-        isObject(s) && typeof s['source'] === 'string' ? s['source'] : undefined,
-      ),
+      provenance['sources'].map((s) => (isObject(s) && typeof s['source'] === 'string' ? s['source'] : undefined)),
     )
     out['provenance'] = {
       ...provenance,
@@ -144,8 +135,7 @@ export function checkSources(index: SourceIndex, errors: string[]): void {
   for (const [key, files] of index.embedded) {
     const record = bySha.get(key)
     const [first, ...others] = [...files]
-    if (record)
-      for (const file of files) errors.push(`${file}: cite source record "${record}" by id`)
+    if (record) for (const file of files) errors.push(`${file}: cite source record "${record}" by id`)
     else if (others.length) {
       errors.push(`${first}: source also in ${others.join(', ')}, make it a source record`)
     }

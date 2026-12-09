@@ -38,10 +38,7 @@ function entryFields(part: Part) {
 }
 
 /** The local entry (header, name, data, descriptor) and central entry (header, name) of a part. */
-function zipPart(
-  part: Part,
-  offset: number,
-): { local: Buffer[]; central: Buffer[]; length: number } {
+function zipPart(part: Part, offset: number): { local: Buffer[]; central: Buffer[]; length: number } {
   const { method, compressed, crc, size, flags } = entryFields(part)
   const name = Buffer.from(part.name, 'utf8')
   const head = Buffer.alloc(30)
@@ -122,8 +119,7 @@ export function zip(parts: Part[], options: ZipOptions = {}): Uint8Array {
   return new Uint8Array(Buffer.concat([...local, directory, end, comment]))
 }
 
-const xmlText = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const xmlText = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const officeRel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -162,13 +158,10 @@ export function workbookParts(sheets: { name: string; rows?: string[][]; xml?: s
   const sst = strings.map((s) => `<si><t xml:space="preserve">${xmlText(s)}</t></si>`).join('')
   const rels = sheets
     .map(
-      (_, i) =>
-        `<Relationship Id="rId${i + 1}" Type="${officeRel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`,
+      (_, i) => `<Relationship Id="rId${i + 1}" Type="${officeRel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`,
     )
     .join('')
-  const list = sheets
-    .map((s, i) => `<sheet name="${xmlText(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`)
-    .join('')
+  const list = sheets.map((s, i) => `<sheet name="${xmlText(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')
   return [
     { name: '[Content_Types].xml', data: '<Types/>' },
     {
@@ -189,9 +182,6 @@ export function workbookParts(sheets: { name: string; rows?: string[][]; xml?: s
 }
 
 /** An XLSX workbook archive; `method` applies to every part. */
-export function xlsx(
-  sheets: { name: string; rows?: string[][]; xml?: string }[],
-  method = 8,
-): Uint8Array {
+export function xlsx(sheets: { name: string; rows?: string[][]; xml?: string }[], method = 8): Uint8Array {
   return zip(workbookParts(sheets).map((p) => ({ ...p, method })))
 }

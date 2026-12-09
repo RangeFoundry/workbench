@@ -18,8 +18,7 @@ const rings = [
 async function design(page: Page) {
   await gotoHydrated(page, '/targets/designer')
   await page.getByLabel('Name', { exact: true }).fill('Club face')
-  for (let i = 2; i < rings.length; i++)
-    await page.getByRole('button', { name: 'Add ring' }).click()
+  for (let i = 2; i < rings.length; i++) await page.getByRole('button', { name: 'Add ring' }).click()
   for (const [i, [value, diameter]] of rings.entries()) {
     await page.getByLabel(`Ring ${i + 1} value`).fill(String(value))
     await page.getByLabel(`Ring ${i + 1} diameter`).fill(String(diameter))
@@ -45,9 +44,7 @@ test('draws the rings at the entered diameters and reports the face usable', asy
   await expect(page.getByText('Usable in the shot groups')).toBeHidden()
 })
 
-test('keeps the draft in the browser, reopens it and offers the face in the shot groups', async ({
-  page,
-}) => {
+test('keeps the draft in the browser, reopens it and offers the face in the shot groups', async ({ page }) => {
   await design(page)
   await expect(page.getByText('Saved in this browser')).toBeVisible()
   await gotoHydrated(page, '/targets/designer')

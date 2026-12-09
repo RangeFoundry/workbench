@@ -6,9 +6,7 @@ import { storeUnits } from './units.ts'
 const pages = ['308-win', '6mm-me-flobert-court']
 
 for (const cartridge of pages)
-  test(`${cartridge}: the drawn text is at most 2 % wider than the glyph table gives`, async ({
-    page,
-  }) => {
+  test(`${cartridge}: the drawn text is at most 2 % wider than the glyph table gives`, async ({ page }) => {
     const over: string[] = []
     await page.goto(`./cartridges/${cartridge}`)
     // the page draws once it has read the record
@@ -23,14 +21,11 @@ for (const cartridge of pages)
     )
     expect(texts.length, cartridge).toBeGreaterThan(0)
     for (const { text, em, length } of texts)
-      if (length > textWidth(text, em) * 1.02)
-        over.push(`${cartridge} "${text}" ${length} > ${textWidth(text, em)}`)
+      if (length > textWidth(text, em) * 1.02) over.push(`${cartridge} "${text}" ${length} > ${textWidth(text, em)}`)
     expect(over).toEqual([])
   })
 
-test("the designer's views switch by keyboard, keeping the frame and the axis", async ({
-  page,
-}) => {
+test("the designer's views switch by keyboard, keeping the frame and the axis", async ({ page }) => {
   // the designer's fields in mm, the record values unchanged
   await storeUnits(page)
   await page.goto('./cartridges/designer?from=308-win')
@@ -49,10 +44,7 @@ test("the designer's views switch by keyboard, keeping the frame and the axis", 
   await expect(drawing.locator('.dims-combined')).toBeHidden()
   // positions relative to the drawing: focusing an input may scroll the page
   const place = async (part: string) => {
-    const [d, a] = [
-      await drawing.boundingBox(),
-      await drawing.locator(`${part} path.axis`).boundingBox(),
-    ]
+    const [d, a] = [await drawing.boundingBox(), await drawing.locator(`${part} path.axis`).boundingBox()]
     return {
       width: d?.width,
       height: d?.height,
@@ -150,9 +142,7 @@ test('a tall figure fits the window, no smaller than 11 px text', async ({ page 
 
 const figure308 = (page: Page) => page.locator('main').locator('figure.drawing-figure')
 
-test('the record sheet prints on one A4 page; other prints keep the browser page', async ({
-  page,
-}) => {
+test('the record sheet prints on one A4 page; other prints keep the browser page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   // the page sizes of the PDF, pt, with US Letter as the browser's page
   const sizes = async () =>
@@ -170,10 +160,7 @@ test('the record sheet prints on one A4 page; other prints keep the browser page
   // a record page left by a client navigation stays in the document, hidden
   await page.goto('./cartridges/308-win')
   await expect(figure308(page)).toHaveCount(2)
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Database', exact: true })
-    .click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Database', exact: true }).click()
   await page.getByRole('tab', { name: 'Firearms', exact: true }).click()
   await expect(page).toHaveURL(/\/firearms\/$/)
   expect((await sizes())[0]).toEqual([612, 792])

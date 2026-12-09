@@ -14,8 +14,7 @@ export type Drawn<Side extends string = string, P extends Profile = Profile> = {
 export type Medium = 'screen' | 'print'
 
 /** The part frame direction that reads level on the medium. */
-export const readingDirection = (medium: Medium): PartPoint =>
-  medium === 'screen' ? [0, 1] : [1, 0]
+export const readingDirection = (medium: Medium): PartPoint => (medium === 'screen' ? [0, 1] : [1, 0])
 
 /**
  * The dash-dot axis of a side: from 1 mm behind the head to 2 mm past the part, or on to the
@@ -30,12 +29,7 @@ export function axisReach(p: Profile): [number, number] {
 }
 
 /** Width of the drawing across the medium's page direction, in mm, with its margins. */
-export const frameWidth = (
-  box: Layout['box'],
-  medium: Medium,
-  em: number,
-  unit: LengthUnit = 'mm',
-) =>
+export const frameWidth = (box: Layout['box'], medium: Medium, em: number, unit: LengthUnit = 'mm') =>
   Math.max(
     (medium === 'screen' ? box[3] - box[1] : box[2] - box[0]) + 2 * face.frameMargin,
     textWidth(unitNote(unit), em) + 2 * face.frameMargin,

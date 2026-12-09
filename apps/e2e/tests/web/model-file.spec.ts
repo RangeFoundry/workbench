@@ -1,9 +1,7 @@
 import { createHash } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 
-test('the export serves the hole model file, and the service worker does not precache it', async ({
-  request,
-}) => {
+test('the export serves the hole model file, and the service worker does not precache it', async ({ request }) => {
   const res = await request.get('./models/hole-model-0.1.0.onnx')
   expect(res.status()).toBe(200)
   const body = await res.body()

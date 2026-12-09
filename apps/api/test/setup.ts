@@ -34,13 +34,7 @@ const emptyBundle: Bundle = {
 export const testCatalogue = (data: Bundle): Catalogue => openCatalogue(buildCatalogue(data))
 
 /** An app on the catalogue of `seed`, built before the tests of a file or describe block and closed after them (`false`: no records); `load` replaces it by one on another data set, `compute` as `buildApp` takes it, `get` and `post` take the whole URL. */
-export function withApi({
-  seed = bundle,
-  compute,
-}: {
-  seed?: Bundle | false
-  compute?: ComputeRunner
-} = {}) {
+export function withApi({ seed = bundle, compute }: { seed?: Bundle | false; compute?: ComputeRunner } = {}) {
   const send = async (options: InjectOptions) => {
     const res = await api.app.inject(options)
     return { status: res.statusCode, body: res.json() }
@@ -53,8 +47,7 @@ export function withApi({
     catalogue: undefined as unknown as Catalogue,
     app: undefined as unknown as ReturnType<typeof buildApp>,
     get: (url: string) => send({ url }),
-    post: (url: string, payload: unknown) =>
-      send({ method: 'POST', url, payload: payload as object }),
+    post: (url: string, payload: unknown) => send({ method: 'POST', url, payload: payload as object }),
     load: async (data: Bundle) => {
       await api.app.close()
       open(data)

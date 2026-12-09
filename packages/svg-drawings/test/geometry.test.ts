@@ -151,8 +151,7 @@ describe('boxesOverlap', () => {
   it('separates on the cross axis of either box where no other axis does', () => {
     // a small square at 45 degrees to the turned box, 1 + 0.354 mm from its center line at most
     const r = Math.SQRT1_2
-    const small = (v: number) =>
-      label(at(turned, 0, v), [(0.6 - 0.8) * r, (0.8 + 0.6) * r], 0.5, 0.5)
+    const small = (v: number) => label(at(turned, 0, v), [(0.6 - 0.8) * r, (0.8 + 0.6) * r], 0.5, 0.5)
     expect(boxesOverlap(turned, small(1.3))).toBe(true)
     expect(boxesOverlap(turned, small(1.4))).toBe(false)
     expect(boxesOverlap(small(1.4), turned)).toBe(false)

@@ -4,9 +4,7 @@ import { modelManifest } from '@rangefoundry/target-recognition'
 import { MODEL_MANIFEST } from '../src/lib/hole-model.ts'
 
 const at = (p: string) => new URL(`../${p}`, import.meta.url)
-const { runtime } = modelManifest.parse(
-  JSON.parse(readFileSync(at(`public/${MODEL_MANIFEST}`), 'utf8')),
-)
+const { runtime } = modelManifest.parse(JSON.parse(readFileSync(at(`public/${MODEL_MANIFEST}`), 'utf8')))
 const installed = `onnxruntime-web ${JSON.parse(readFileSync(at('node_modules/onnxruntime-web/package.json'), 'utf8')).version}`
 if (`${runtime.package} ${runtime.version}` !== installed)
   throw new Error(`${MODEL_MANIFEST} names ${runtime.package} ${runtime.version}, not ${installed}`)

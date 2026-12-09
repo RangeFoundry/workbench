@@ -53,9 +53,7 @@ export function chargeFill(o: {
 
 /** The powder's fill of the volume the run uses: `volume` (m³, the Usable case volume field) where given, else the volume behind the seated bullet; none without a powder or a seating. */
 export function seatedFill(
-  powder:
-    | { charge: number | undefined; bulkDensity: number | undefined; volume?: number | undefined }
-    | undefined,
+  powder: { charge: number | undefined; bulkDensity: number | undefined; volume?: number | undefined } | undefined,
   seating: Seating | undefined,
 ) {
   if (!powder || !seating) return

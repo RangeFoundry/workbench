@@ -85,11 +85,7 @@ const carbine: UserRecord = {
 }
 
 describe('sightOptions', () => {
-  const options = sightOptions([
-    rifle,
-    carbine,
-    { ...carbine, kind: 'load', data: { origin: 'user' } } as UserRecord,
-  ])
+  const options = sightOptions([rifle, carbine, { ...carbine, kind: 'load', data: { origin: 'user' } } as UserRecord])
 
   it('lists every mount of every configuration, the active configuration of a firearm first', () => {
     expect(options.map((o) => o.label)).toEqual([
@@ -139,10 +135,7 @@ describe('sightOptions', () => {
       ...rifle,
       data: {
         ...data,
-        configurations: [
-          data.configurations[0],
-          { ...data.configurations[1], mounts: [{ ...scope, ...stored }, dot] },
-        ],
+        configurations: [data.configurations[0], { ...data.configurations[1], mounts: [{ ...scope, ...stored }, dot] }],
       },
     } as UserRecord
     const [first = missing(), second = missing()] = sightOptions([withZero])
@@ -167,9 +160,7 @@ describe('firearm helpers', () => {
       data: blankFirearm(),
     }
     expect(userRecord.safeParse(r).success).toBe(true)
-    expect(defined(userRecord.safeParse({ ...r, name: '' }).error?.issues[0]).path).toEqual([
-      'name',
-    ])
+    expect(defined(userRecord.safeParse({ ...r, name: '' }).error?.issues[0]).path).toEqual(['name'])
   })
 
   it('names the field and its place when a firearm is not valid, never a path', () => {
@@ -181,10 +172,7 @@ describe('firearm helpers', () => {
     const problem = (p: object) => firearmProblem('Range rifle', { ...data, ...p })
     expect(
       problem({
-        configurations: [
-          winter,
-          { ...summer, mounts: [summer.mounts[0], { ...dot, zeroRange: { value: 0 } }] },
-        ],
+        configurations: [winter, { ...summer, mounts: [summer.mounts[0], { ...dot, zeroRange: { value: 0 } }] }],
       }),
     ).toBe('Zero range in configuration Summer, mount 2: must be greater than 0.')
     expect(
@@ -241,9 +229,12 @@ describe('stored units at the form edge', () => {
 
   it('gives the Gun card twist, barrel length and mass in SI', () => {
     const data = (rifle as Extract<UserRecord, { kind: 'firearm' }>).data
-    expect(
-      gunValues({ ...data, barrelLength: { value: 610 }, firearmMass: { value: 4200 } }),
-    ).toEqual({ twist: 0.254, barrelLength: 0.61, firearmMass: 4.2, revolver: false })
+    expect(gunValues({ ...data, barrelLength: { value: 610 }, firearmMass: { value: 4200 } })).toEqual({
+      twist: 0.254,
+      barrelLength: 0.61,
+      firearmMass: 4.2,
+      revolver: false,
+    })
     expect(gunValues(blankFirearm())).toEqual({
       lands: undefined,
       twist: undefined,
@@ -340,12 +331,8 @@ describe('activeClick', () => {
     expect(activeClick(carbine)).toBeUndefined()
     // without an active configuration the first one counts: Winter mounts the scope
     const first = scoped({ value: 0.00573 }) as Extract<UserRecord, { kind: 'firearm' }>
-    expect(activeClick({ ...first, data: { ...first.data, active: undefined } })?.click).toBe(
-      toSi('angle', 0.00573),
-    )
-    expect(
-      activeClick({ ...rifle, data: { ...rifle.data, active: undefined } } as UserRecord),
-    ).toBeUndefined()
+    expect(activeClick({ ...first, data: { ...first.data, active: undefined } })?.click).toBe(toSi('angle', 0.00573))
+    expect(activeClick({ ...rifle, data: { ...rifle.data, active: undefined } } as UserRecord)).toBeUndefined()
   })
 })
 
@@ -360,10 +347,9 @@ describe('cardFacts and clickText', () => {
       sight: 'Scope, zero 100 m',
     })
     expect(cardFacts(f, us, english).barrel).toBe('1:10.0 in, left')
-    expect(
-      cardFacts({ ...f, barrelLength: { value: 609.6 } }, presetUnits('metric-grains'), english)
-        .barrel,
-    ).toBe('24.00 in barrel, 1:10.0 in, left')
+    expect(cardFacts({ ...f, barrelLength: { value: 609.6 } }, presetUnits('metric-grains'), english).barrel).toBe(
+      '24.00 in barrel, 1:10.0 in, left',
+    )
     // no active configuration: the first one; nothing entered: nothing shown
     expect(cardFacts({ ...f, active: undefined }, metric, english).sight).toBe('Scope, zero 200 m')
     expect(cardFacts(blankFirearm(), metric, english)).toEqual({
@@ -408,28 +394,13 @@ describe('cardFacts and clickText', () => {
       ],
       active: 'c1',
     })
-    const rows = [
-      zeroed('Scope', 100000),
-      blankFirearm(),
-      zeroed('Scope', 25000),
-      zeroed('Irons', 300000),
-    ]
+    const rows = [zeroed('Scope', 100000), blankFirearm(), zeroed('Scope', 25000), zeroed('Irons', 300000)]
     const order = (dir: 'ascending' | 'descending') =>
       sortRows(rows, (r) => firearmCells(r, metric, english).opticZero, dir).map(
         (r) => firearmCells(r, metric, english).opticZero,
       )
-    expect(order('ascending')).toEqual([
-      'Irons\u001f300000',
-      'Scope\u001f25000',
-      'Scope\u001f100000',
-      undefined,
-    ])
-    expect(order('descending')).toEqual([
-      'Scope\u001f100000',
-      'Scope\u001f25000',
-      'Irons\u001f300000',
-      undefined,
-    ])
+    expect(order('ascending')).toEqual(['Irons\u001f300000', 'Scope\u001f25000', 'Scope\u001f100000', undefined])
+    expect(order('descending')).toEqual(['Scope\u001f100000', 'Scope\u001f25000', 'Irons\u001f300000', undefined])
   })
   it('gives the click value in the turret marking, else in the chosen unit', () => {
     const o = { clickValue: 1e-4 }

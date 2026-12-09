@@ -15,12 +15,7 @@ import {
 import type { z } from 'zod'
 import { fetchRecord } from './api-fetch.ts'
 import type { CartridgeDetail } from './api-types.ts'
-import {
-  fetchManufacturerNames,
-  noManufacturerNames,
-  refName,
-  withUserManufacturers,
-} from './manufacturers.ts'
+import { fetchManufacturerNames, noManufacturerNames, refName, withUserManufacturers } from './manufacturers.ts'
 import { nth } from './nth.ts'
 
 /** The base record of a variant: none given, read, no longer in the catalogue, or not read. */
@@ -115,10 +110,7 @@ export interface ResolvedCartridge {
 }
 
 /** The user bullet `data` with its base read from the catalogue. */
-export async function resolveBullet(
-  data: UserBullet,
-  signal?: AbortSignal,
-): Promise<ResolvedBullet> {
+export async function resolveBullet(data: UserBullet, signal?: AbortSignal): Promise<ResolvedBullet> {
   const base = await readBase<Bullet>('bullets', bullet, data.basedOn, signal)
   const problem = baseProblem(base)
   const from = base.status === 'found' ? base.record : {}
@@ -131,21 +123,12 @@ export async function resolveBullet(
 }
 
 /** The user cartridge `data` with its base read from the catalogue. */
-export async function resolveCartridge(
-  data: UserCartridge,
-  signal?: AbortSignal,
-): Promise<ResolvedCartridge> {
+export async function resolveCartridge(data: UserCartridge, signal?: AbortSignal): Promise<ResolvedCartridge> {
   const base = await readBase<CartridgeDetail>('cartridges', cartridgeBase, data.basedOn, signal)
-  const from =
-    base.status === 'found'
-      ? { table: base.record.table, values: base.record.values }
-      : { values: [] }
+  const from = base.status === 'found' ? { table: base.record.table, values: base.record.values } : { values: [] }
   return {
     base,
-    record: applyOverrides<{ table?: string | undefined; values: SpecValue[] }>(
-      from,
-      data.overrides,
-    ),
+    record: applyOverrides<{ table?: string | undefined; values: SpecValue[] }>(from, data.overrides),
     problem: baseProblem(base),
     changed: baseChanged(data.basedOnRevision, base),
   }
@@ -175,18 +158,14 @@ export interface UserCartridgeView {
 
 /** A record whose base is gone is left out (it opens read-only in the designer); an unanswered base uses the last read. */
 export async function userBullets(records: readonly UserRecord[]): Promise<UserBulletView[]> {
-  const names = withUserManufacturers(
-    await fetchManufacturerNames().catch(() => noManufacturerNames),
-    records,
-  )
+  const names = withUserManufacturers(await fetchManufacturerNames().catch(() => noManufacturerNames), records)
   const views = await Promise.all(
     records.map(async (r): Promise<UserBulletView | undefined> => {
       if (r.kind !== 'bullet') return
       const resolved = await resolveBullet(r.data)
       if (resolved.base.status === 'missing') return
       const { mass, diameter, length } = resolved.record
-      const si = (q: { value: number } | undefined, kind: 'mass' | 'length') =>
-        q && toSi(kind, q.value)
+      const si = (q: { value: number } | undefined, kind: 'mass' | 'length') => q && toSi(kind, q.value)
       return {
         id: r.id,
         name: r.name,
@@ -210,9 +189,7 @@ export async function userCartridges(records: readonly UserRecord[]): Promise<Us
     records.map(async (r): Promise<UserCartridgeView | undefined> => {
       if (r.kind !== 'cartridge') return
       const resolved = await resolveCartridge(r.data)
-      return resolved.base.status === 'missing'
-        ? undefined
-        : { id: r.id, name: r.name, data: r.data, resolved }
+      return resolved.base.status === 'missing' ? undefined : { id: r.id, name: r.name, data: r.data, resolved }
     }),
   )
   return views.filter((v): v is UserCartridgeView => v !== undefined)
@@ -246,8 +223,7 @@ export function dropPath(target: Record<string, unknown>, path: string) {
 }
 
 /** The reference a load file keeps for a catalogue record: a plain id is a catalogue record. */
-export const catalogueRef = (idOrRef: string) =>
-  parseRef(idOrRef) ? idOrRef : `catalogue:${idOrRef}`
+export const catalogueRef = (idOrRef: string) => (parseRef(idOrRef) ? idOrRef : `catalogue:${idOrRef}`)
 
 /** The reference to a user record of the browser; undefined for a catalogue id. */
 export const userRef = (id: string) => (userIdRegex.test(id) ? `user:${id}` : undefined)

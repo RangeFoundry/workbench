@@ -122,12 +122,7 @@ export interface PowderSummary {
   /** The fitted model's fields the burn-rate curve needs, with the training rows and cartridges of the fit. */
   interior?: Pick<
     NonNullable<Powder['interior']>,
-    | 'vivacity'
-    | 'pressureExponent'
-    | 'referencePressure'
-    | 'burnForm'
-    | 'trainingRows'
-    | 'trainingCartridges'
+    'vivacity' | 'pressureExponent' | 'referencePressure' | 'burnForm' | 'trainingRows' | 'trainingCartridges'
   > & {
     /** ISO date the fitted sources were read, the latest of them. */
     retrieved?: string | undefined
@@ -243,10 +238,9 @@ type InteriorLadderStep = { charge: number } & (
 )
 
 /** The answer to a request with `ladder`: the shared fields once, then the steps. */
-export type InteriorLadderResponse = Omit<
-  InteriorResponse,
-  'result' | 'pressureRange' | 'limits' | 'warnings'
-> & { ladderSteps: InteriorLadderStep[] }
+export type InteriorLadderResponse = Omit<InteriorResponse, 'result' | 'pressureRange' | 'limits' | 'warnings'> & {
+  ladderSteps: InteriorLadderStep[]
+}
 
 /** Error bodies of the API, which `static-api.ts` answers in the same shape. */
 export interface ErrorBody {

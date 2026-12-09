@@ -32,12 +32,10 @@ const storedEvents = (page: Page) =>
       r.onsuccess = () => ok(r.result)
       r.onerror = () => no(r.error)
     })
-    const all: { kind: string; id: string; data: Record<string, unknown> }[] = await new Promise(
-      (ok) => {
-        const r = db.transaction('records').objectStore('records').getAll()
-        r.onsuccess = () => ok(r.result)
-      },
-    )
+    const all: { kind: string; id: string; data: Record<string, unknown> }[] = await new Promise((ok) => {
+      const r = db.transaction('records').objectStore('records').getAll()
+      r.onsuccess = () => ok(r.result)
+    })
     db.close()
     return all.filter((r) => r.kind === 'event').sort((a, b) => a.id.localeCompare(b.id))
   }, 'rangefoundry-user-data')
@@ -90,9 +88,7 @@ test('a person adds an IPSC event with two stages and a DSB ring event, sees the
   await expect(ring.locator('.event-total')).toHaveText('Event total: 124.5')
   await ring.getByRole('button', { name: 'Save event' }).click()
   const dialog = page.getByRole('dialog', { name: 'Add to the round count?' })
-  await expect(dialog).toContainText(
-    'Add 20 rounds of this event to the round count of Match pistol?',
-  )
+  await expect(dialog).toContainText('Add 20 rounds of this event to the round count of Match pistol?')
   await dialog.getByRole('button', { name: 'Add' }).click()
   await expect(page.getByText('Round count of Match pistol: 1020.')).toBeVisible()
 
@@ -115,9 +111,7 @@ test('a person adds an IPSC event with two stages and a DSB ring event, sees the
     await stage.getByLabel('Stage points').fill(points)
   }
   // 10 A at 5 and 2 C at 3 (minor), 56 points in 12.5 s
-  await expect(ipsc.getByRole('group', { name: 'Stage 1' })).toContainText(
-    '56 points, hit factor 4.4800',
-  )
+  await expect(ipsc.getByRole('group', { name: 'Stage 1' })).toContainText('56 points, hit factor 4.4800')
   await expect(ipsc.locator('.event-total')).toHaveText('Event total: 180.5')
   await ipsc.getByRole('button', { name: 'Save event' }).click()
   await expect(count(page)).toHaveText('2 events')
@@ -130,9 +124,7 @@ test('a person adds an IPSC event with two stages and a DSB ring event, sees the
     .getByRole('row', { name: /Club match/ })
     .getByRole('link')
     .click()
-  await expect(form(page).getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(
-    'Club match',
-  )
+  await expect(form(page).getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Club match')
   await page.emulateMedia({ media: 'print' })
   const sheet = page.locator('.event-sheet')
   await expect(sheet).toBeVisible()
@@ -144,10 +136,7 @@ test('a person adds an IPSC event with two stages and a DSB ring event, sees the
   await form(page).getByRole('button', { name: 'Cancel' }).click()
 
   // CSV of every event: one row per series or stage
-  const [csv] = await Promise.all([
-    page.waitForEvent('download'),
-    (await barButton(page, 'Export CSV')).click(),
-  ])
+  const [csv] = await Promise.all([page.waitForEvent('download'), (await barButton(page, 'Export CSV')).click()])
   expect(csv.suggestedFilename()).toMatch(/^rangefoundry-events-\d{4}-\d{2}-\d{2}\.csv$/)
   const lines = (await readFile(await csv.path(), 'utf8')).replace(/^﻿/, '').trim().split('\n')
   expect(lines[0]).toMatch(/^Event,Date,Place,Event type,Level,Division,/)
@@ -155,10 +144,7 @@ test('a person adds an IPSC event with two stages and a DSB ring event, sees the
   expect(lines.filter((l) => l.startsWith('Club match,'))).toHaveLength(2)
 
   // JSON of every event, imported again into an empty list
-  const [json] = await Promise.all([
-    page.waitForEvent('download'),
-    (await barButton(page, 'Export JSON')).click(),
-  ])
+  const [json] = await Promise.all([page.waitForEvent('download'), (await barButton(page, 'Export JSON')).click()])
   const path = await json.path()
   const before = await storedEvents(page)
   expect(before).toHaveLength(2)
@@ -180,8 +166,6 @@ test('a person adds an IPSC event with two stages and a DSB ring event, sees the
   await page.reload()
   await expect(count(page)).toHaveText('0 events')
   await page.locator('input[type="file"]').setInputFiles(path)
-  await expect(
-    page.getByText('2 events added, 0 already in this browser, 0 replaced.'),
-  ).toBeVisible()
+  await expect(page.getByText('2 events added, 0 already in this browser, 0 replaced.')).toBeVisible()
   expect(await storedEvents(page)).toEqual(before)
 })

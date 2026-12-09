@@ -24,9 +24,7 @@ describe('label set schema', () => {
   for (const key of ['sha256', 'license', 'author'] as const)
     it(`rejects a photo without ${key}`, () => {
       const { [key]: _, ...rest } = photo
-      expect(issues(rest)).toMatchObject([
-        { code: 'invalid_type', expected: 'string', path: ['photos', 'a.jpg', key] },
-      ])
+      expect(issues(rest)).toMatchObject([{ code: 'invalid_type', expected: 'string', path: ['photos', 'a.jpg', key] }])
     })
 
   it('rejects a sha256 that is not 64 hex characters', () => {

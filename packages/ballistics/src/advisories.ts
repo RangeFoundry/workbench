@@ -41,10 +41,7 @@ const codes = [
 ] as const satisfies readonly AdvisoryId[]
 
 /** Every code of the registry, in registry order. */
-export const advisoryIds: readonly [AdvisoryId, ...AdvisoryId[]] = codes satisfies Complete<
-  AdvisoryId,
-  typeof codes
->
+export const advisoryIds: readonly [AdvisoryId, ...AdvisoryId[]] = codes satisfies Complete<AdvisoryId, typeof codes>
 
 /** The rule of each code. */
 export const advisoryRule: Readonly<Record<AdvisoryId, AdvisoryRule>> = {
@@ -81,10 +78,7 @@ export const advisoryRule: Readonly<Record<AdvisoryId, AdvisoryRule>> = {
 }
 
 /** The inputs of an interior load that the input rules read. */
-export type AdvisoryLoad = Pick<
-  InteriorLoad,
-  'startPressure' | 'ignitionPressure' | 'barrel' | 'bullet' | 'resistance'
->
+export type AdvisoryLoad = Pick<InteriorLoad, 'startPressure' | 'ignitionPressure' | 'barrel' | 'bullet' | 'resistance'>
 
 /** The engraving pressure at travel 0 and the bore resistance there, the friction plus that pressure. */
 function resistanceAtStart(resistance: AdvisoryLoad['resistance']) {
@@ -100,10 +94,7 @@ export function interiorAdvisories(load: AdvisoryLoad): AdvisoryRule[] {
   const rules: [AdvisoryId, boolean][] = [
     ['startPressureBelowResistance', startPressure > 0 && startPressure <= floor],
     ['gyrationRadiusWithoutTwist', bullet.gyrationRadius !== undefined && !(barrel.twist > 0)],
-    [
-      'startPressureHeldOnce',
-      startPressure > floor && startPressure > ignitionPressure && engraving > 0,
-    ],
+    ['startPressureHeldOnce', startPressure > floor && startPressure > ignitionPressure && engraving > 0],
   ]
   return rules.flatMap(([id, fires]) => (fires ? [advisoryRule[id]] : []))
 }

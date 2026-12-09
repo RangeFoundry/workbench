@@ -26,12 +26,10 @@ export {
 } from '@rangefoundry/locale-format'
 
 /** The volume in m3 of `grams` of water: a water capacity as the records store it. */
-export const waterVolume = (grams: number) =>
-  toSi('mass', grams) / toSi('density', waterDensityGramsPerCm3)
+export const waterVolume = (grams: number) => toSi('mass', grams) / toSi('density', waterDensityGramsPerCm3)
 
 /** The mass in g of the water that fills `m3`: the inverse of {@link waterVolume}. */
-export const waterGrams = (m3: number) =>
-  fromSi('mass', m3 * toSi('density', waterDensityGramsPerCm3))
+export const waterGrams = (m3: number) => fromSi('mass', m3 * toSi('density', waterDensityGramsPerCm3))
 
 // the customary factors of `conversions` in `@rangefoundry/units`, by the names the app uses
 export const metersPerInch = conversions.in.factor
@@ -53,8 +51,7 @@ export const presetNames: Record<PresetId, MessageDescriptor> = {
 }
 
 /** The length unit of the technical drawings' labels: inches when lengths are shown in inches. */
-export const drawingLengthUnit = (system: UnitSystem): 'mm' | 'in' =>
-  system.length.symbol === 'in' ? 'in' : 'mm'
+export const drawingLengthUnit = (system: UnitSystem): 'mm' | 'in' => (system.length.symbol === 'in' ? 'in' : 'mm')
 
 /** Stored decimal degrees (converted from degrees, minutes and seconds) to 4 decimals, trailing zeros dropped. */
 export function degreeText(x: number): string {
@@ -62,8 +59,7 @@ export function degreeText(x: number): string {
 }
 
 /** `inchText` of `@rangefoundry/locale-format` in the language shown. */
-export const inchText = (text: string, symbol: string) =>
-  locale.inchText(text, symbol, shownLanguage())
+export const inchText = (text: string, symbol: string) => locale.inchText(text, symbol, shownLanguage())
 
 /** An SI value in the unit of `q` in `system`, without the symbol. */
 export const formatQuantity = (q: Quantity, system: UnitSystem, si: number) =>
@@ -76,8 +72,7 @@ export const msText = (s: number) => locale.msText(s, shownLanguage())
 export const percentText = (fraction: number) => locale.percentText(fraction, shownLanguage())
 
 /** An SI value in the unit of `q` in `system`, with the unit's symbol. */
-export const withUnit = (q: Quantity, system: UnitSystem, si: number) =>
-  locale.withUnit(q, system, si, shownLanguage())
+export const withUnit = (q: Quantity, system: UnitSystem, si: number) => locale.withUnit(q, system, si, shownLanguage())
 
 /** "1:8", "1 in 8" or "8": one turn per that many units of the field's length unit. */
 export function parseTwist(text: string): number | undefined {
@@ -136,5 +131,4 @@ export const shownLength = (kind: locale.LengthKind, system: UnitSystem, si: num
   locale.shownLength(kind, system, si, shownLanguage())
 
 /** A length given in mm in the display unit of `system`, with the symbol. */
-export const mmLength = (system: UnitSystem, mm: number) =>
-  shownLength('diameter', system, toSi('length', mm))
+export const mmLength = (system: UnitSystem, mm: number) => shownLength('diameter', system, toSi('length', mm))

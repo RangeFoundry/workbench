@@ -32,12 +32,7 @@ const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 const truth = [18, 1.5, 3000, -0.8, -17, 3200, 2e-4, -1.5e-4, 1]
 const photo = (q: Point) => applyMatrix(truth, q)
 const sheet = { width: 300, height: 200 }
-const corners = rectangleCorners(sheet.width, sheet.height).map(photo) as [
-  Point,
-  Point,
-  Point,
-  Point,
-]
+const corners = rectangleCorners(sheet.width, sheet.height).map(photo) as [Point, Point, Point, Point]
 const holes = [
   { x: 140, y: 95 },
   { x: 152, y: 103 },
@@ -192,12 +187,11 @@ describe('circleThrough', () => {
       params: {},
     })
     // off the line by 2.25e-6 at 2e6: within 1e-12 of the squared spans (5e12), so on it
-    expect(
-      issueOf(() => circleThrough({ x: 0, y: 0 }, { x: 1e6, y: 1 }, { x: 2e6, y: 2 + 2.25e-6 })),
-    ).toEqual({ code: 'collinear-points', params: {} })
-    expect(() =>
-      circleThrough({ x: 0, y: 0 }, { x: 1e6, y: 1 }, { x: 2e6, y: 2 + 1e-5 }),
-    ).not.toThrow()
+    expect(issueOf(() => circleThrough({ x: 0, y: 0 }, { x: 1e6, y: 1 }, { x: 2e6, y: 2 + 2.25e-6 }))).toEqual({
+      code: 'collinear-points',
+      params: {},
+    })
+    expect(() => circleThrough({ x: 0, y: 0 }, { x: 1e6, y: 1 }, { x: 2e6, y: 2 + 1e-5 })).not.toThrow()
   })
 })
 
@@ -217,11 +211,7 @@ describe('calibrate', () => {
 
   it('scales from a ring center and a point on it, or three points on it', () => {
     const centre = { x: 500, y: 500 }
-    const byCentre = calibrate(
-      [{ kind: 'ringCentre', centre, edge: ringPoint(1), diameter: 50 }],
-      0,
-      origin,
-    )
+    const byCentre = calibrate([{ kind: 'ringCentre', centre, edge: ringPoint(1), diameter: 50 }], 0, origin)
     const byEdge = calibrate(
       [{ kind: 'ringEdge', points: [ringPoint(0.2), ringPoint(2), ringPoint(4)], diameter: 50 }],
       0,
@@ -249,9 +239,7 @@ describe('calibrate on a rectangle', () => {
       { x: 140, y: 95 },
       { x: 152, y: 103 },
     ].entries())
-      expect(dist(toTarget(c, defined(holes[i])), { x: q.x - 150, y: q.y - 100 })).toBeLessThan(
-        1e-6,
-      )
+      expect(dist(toTarget(c, defined(holes[i])), { x: q.x - 150, y: q.y - 100 })).toBeLessThan(1e-6)
     // a ring of 50 mm drawn on the sheet, measured after rectifying
     const ring = (a: number) => photo({ x: 150 + 25 * Math.cos(a), y: 100 + 25 * Math.sin(a) })
     const both = calibrate(
@@ -325,10 +313,7 @@ describe('keepOnPhoto', () => {
   })
 
   it('keeps every shot on its hole when the calibration changes', () => {
-    const moved = check(
-      calibrate([{ ...rect, width: 303, height: 202 }], 0, photo({ x: 150, y: 100 })),
-      1.01,
-    )
+    const moved = check(calibrate([{ ...rect, width: 303, height: 202 }], 0, photo({ x: 150, y: 100 })), 1.01)
     expect(moved).toHaveLength(holes.length)
   })
 

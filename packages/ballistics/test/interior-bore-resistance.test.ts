@@ -44,10 +44,7 @@ describe('bore-resistance law of the load-table fit', () => {
 describe('bore area', () => {
   it('takes the area Q, else the circle of the mean of F and Z, else the circle of F', () => {
     expect(boreArea({ area: 47.51, boreDiameter: 7.62, grooveDiameter: 7.82 })).toBe(47.51)
-    expect(boreArea({ boreDiameter: 7.62, grooveDiameter: 7.82 })).toBeCloseTo(
-      (Math.PI / 4) * 7.72 ** 2,
-      12,
-    )
+    expect(boreArea({ boreDiameter: 7.62, grooveDiameter: 7.82 })).toBeCloseTo((Math.PI / 4) * 7.72 ** 2, 12)
     expect(boreArea({ boreDiameter: 7.62 })).toBeCloseTo((Math.PI / 4) * 7.62 ** 2, 12)
   })
 })

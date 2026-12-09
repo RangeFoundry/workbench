@@ -1,12 +1,5 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
-import {
-  type Bullet,
-  baseTypes,
-  fromSi,
-  ogiveForms,
-  tipTypes,
-  type UserBullet,
-} from '@rangefoundry/schema'
+import { type Bullet, baseTypes, fromSi, ogiveForms, tipTypes, type UserBullet } from '@rangefoundry/schema'
 import {
   type BulletDimensions,
   type BulletModel,
@@ -21,15 +14,7 @@ import type { Translator } from '../i18n/translate.ts'
 import englishMessages from '../locales/en/lib/bullet-designer.json' with { type: 'json' }
 import { computedBulletRows } from './bullet.ts'
 import { fieldError } from './field-error.ts'
-import {
-  close,
-  type FieldSpec,
-  type Fields,
-  type FieldValue,
-  fieldOf,
-  siToStored,
-  storedToSi,
-} from './field-spec.ts'
+import { close, type FieldSpec, type Fields, type FieldValue, fieldOf, siToStored, storedToSi } from './field-spec.ts'
 import { designReduce, editHistory, type History as H, historyOf, pushHistory } from './history.ts'
 import { type ManufacturerNames, noManufacturerNames, productLabel } from './manufacturers.ts'
 import { nth } from './nth.ts'
@@ -68,10 +53,7 @@ const len = (key: string, label: MessageDescriptor, group: Group): DesignerSpec 
 })
 
 /** The SI range of `low` to `high` units of `perUnit` SI each. */
-const range = (low: number, high: number, perUnit: number): [number, number] => [
-  low * perUnit,
-  high * perUnit,
-]
+const range = (low: number, high: number, perUnit: number): [number, number] => [low * perUnit, high * perUnit]
 
 export const designerSpecs: DesignerSpec[] = [
   {
@@ -90,11 +72,7 @@ export const designerSpecs: DesignerSpec[] = [
   },
   len('length', /*i18n*/ { id: 'bulletDesigner.length', message: 'Length' }, 'size'),
   len('noseLength', /*i18n*/ { id: 'bulletDesigner.noseLength', message: 'Nose length' }, 'nose'),
-  len(
-    'ogive.radius',
-    /*i18n*/ { id: 'bulletDesigner.ogiveRadius', message: 'Ogive radius' },
-    'nose',
-  ),
+  len('ogive.radius', /*i18n*/ { id: 'bulletDesigner.ogiveRadius', message: 'Ogive radius' }, 'nose'),
   {
     key: 'ogive.radiusRatio',
     label: /*i18n*/ { id: 'bulletDesigner.ogiveRtR', message: 'Ogive Rt/R' },
@@ -103,56 +81,16 @@ export const designerSpecs: DesignerSpec[] = [
     min: 0,
     max: 1,
   },
-  len(
-    'meplatDiameter',
-    /*i18n*/ { id: 'bulletDesigner.meplatDiameter', message: 'Meplat diameter' },
-    'nose',
-  ),
-  len(
-    'bearingLength',
-    /*i18n*/ { id: 'bulletDesigner.bearingLength', message: 'Bearing length' },
-    'shank',
-  ),
-  len(
-    'baseToOgive',
-    /*i18n*/ { id: 'bulletDesigner.baseOgive', message: 'Base to ogive' },
-    'shank',
-  ),
-  len(
-    'cannelure.start',
-    /*i18n*/ { id: 'bulletDesigner.cannelureStart', message: 'Cannelure start' },
-    'shank',
-  ),
-  len(
-    'cannelure.width',
-    /*i18n*/ { id: 'bulletDesigner.cannelureWidth', message: 'Cannelure width' },
-    'shank',
-  ),
-  len(
-    'cannelure.depth',
-    /*i18n*/ { id: 'bulletDesigner.cannelureDepth', message: 'Cannelure depth' },
-    'shank',
-  ),
-  len(
-    'base.length',
-    /*i18n*/ { id: 'bulletDesigner.boatTailLength', message: 'Boat-tail length' },
-    'base',
-  ),
-  len(
-    'base.diameter',
-    /*i18n*/ { id: 'bulletDesigner.baseDiameter', message: 'Base diameter' },
-    'base',
-  ),
-  len(
-    'base.cavityDiameter',
-    /*i18n*/ { id: 'bulletDesigner.cavityDiameter', message: 'Cavity diameter' },
-    'base',
-  ),
-  len(
-    'base.cavityDepth',
-    /*i18n*/ { id: 'bulletDesigner.cavityDepth', message: 'Cavity depth' },
-    'base',
-  ),
+  len('meplatDiameter', /*i18n*/ { id: 'bulletDesigner.meplatDiameter', message: 'Meplat diameter' }, 'nose'),
+  len('bearingLength', /*i18n*/ { id: 'bulletDesigner.bearingLength', message: 'Bearing length' }, 'shank'),
+  len('baseToOgive', /*i18n*/ { id: 'bulletDesigner.baseOgive', message: 'Base to ogive' }, 'shank'),
+  len('cannelure.start', /*i18n*/ { id: 'bulletDesigner.cannelureStart', message: 'Cannelure start' }, 'shank'),
+  len('cannelure.width', /*i18n*/ { id: 'bulletDesigner.cannelureWidth', message: 'Cannelure width' }, 'shank'),
+  len('cannelure.depth', /*i18n*/ { id: 'bulletDesigner.cannelureDepth', message: 'Cannelure depth' }, 'shank'),
+  len('base.length', /*i18n*/ { id: 'bulletDesigner.boatTailLength', message: 'Boat-tail length' }, 'base'),
+  len('base.diameter', /*i18n*/ { id: 'bulletDesigner.baseDiameter', message: 'Base diameter' }, 'base'),
+  len('base.cavityDiameter', /*i18n*/ { id: 'bulletDesigner.cavityDiameter', message: 'Cavity diameter' }, 'base'),
+  len('base.cavityDepth', /*i18n*/ { id: 'bulletDesigner.cavityDepth', message: 'Cavity depth' }, 'base'),
   {
     key: 'base.angle',
     label: /*i18n*/ { id: 'bulletDesigner.boatTailAngle', message: 'Boat-tail angle' },
@@ -161,11 +99,7 @@ export const designerSpecs: DesignerSpec[] = [
     min: 0,
     max: 90,
   },
-  len(
-    'tip.length',
-    /*i18n*/ { id: 'bulletDesigner.polymerTipLength', message: 'Polymer tip length' },
-    'tip',
-  ),
+  len('tip.length', /*i18n*/ { id: 'bulletDesigner.polymerTipLength', message: 'Polymer tip length' }, 'tip'),
   len(
     'tip.mouthDiameter',
     /*i18n*/ {
@@ -231,19 +165,14 @@ const at = (o: unknown, path: string): unknown =>
   path.split('.').reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], o)
 
 /** Whether a field is in use: it has a value, or it applies to the chosen base, nose form and tip. */
-export function fieldInUse(
-  key: string,
-  { choices: c, fields, origin }: Pick<Design, 'choices' | 'fields' | 'origin'>,
-) {
+export function fieldInUse(key: string, { choices: c, fields, origin }: Pick<Design, 'choices' | 'fields' | 'origin'>) {
   // a value, or one in the catalogue record, keeps the field while it is cleared
   if (fields[key]?.text.trim() || origin?.si[key] !== undefined) return true
-  const hollow =
-    c['base.type'] === 'conical-hollow-base' || c['base.type'] === 'rounded-hollow-base'
+  const hollow = c['base.type'] === 'conical-hollow-base' || c['base.type'] === 'rounded-hollow-base'
   const tail = c['base.type'] === 'boat-tail' || c['base.type'] === 'rebated-boat-tail'
   if (key === 'base.cavityDiameter' || key === 'base.cavityDepth') return hollow
   if (key.startsWith('base.')) return tail || hollow
-  if (key.startsWith('ogive.'))
-    return c['ogive.form'] !== 'round-nose' && c['ogive.form'] !== 'flat-nose'
+  if (key.startsWith('ogive.')) return c['ogive.form'] !== 'round-nose' && c['ogive.form'] !== 'flat-nose'
   if (key === 'tip.length') return c['tip.type'] === 'polymer-tip'
   if (key === 'tip.mouthDiameter') return c['tip.type'] === 'hollow-point'
   return true
@@ -279,11 +208,7 @@ function originOf(r: Bullet, names: ManufacturerNames): Origin {
 }
 
 /** The design of a catalogue record, every stored value from the catalogue; `names` title it. */
-export function fromRecord(
-  r: Bullet,
-  system: UnitSystem,
-  names: ManufacturerNames = noManufacturerNames,
-): Design {
+export function fromRecord(r: Bullet, system: UnitSystem, names: ManufacturerNames = noManufacturerNames): Design {
   return fromOrigin(originOf(r, names), system)
 }
 
@@ -293,9 +218,7 @@ function fromOrigin(origin: Origin, system: UnitSystem): Design {
     manufacturer: origin.manufacturer,
     name: origin.name,
     choices: { ...origin.choices },
-    fields: Object.fromEntries(
-      designerSpecs.map((s) => [s.key, fieldOf(system, s, origin.si[s.key])]),
-    ),
+    fields: Object.fromEntries(designerSpecs.map((s) => [s.key, fieldOf(system, s, origin.si[s.key])])),
     origin,
     basedOn: `catalogue:${origin.id}`,
   }
@@ -328,11 +251,7 @@ export function fromUser(
 const storedOf = (s: FieldSpec, si: number) => Number(siToStored(stored(s), si).toPrecision(12))
 
 /** Sets the override of every designer field that differs from `origin`, and clears the others. */
-function fieldOverrides(
-  overrides: Record<string, unknown>,
-  fields: Design['fields'],
-  origin: Design['origin'],
-) {
+function fieldOverrides(overrides: Record<string, unknown>, fields: Design['fields'], origin: Design['origin']) {
   for (const s of designerSpecs) {
     const si = fields[s.key]?.si
     const was = origin?.si[s.key]
@@ -344,11 +263,7 @@ function fieldOverrides(
 }
 
 /** Sets the override of every choice that differs from `origin`, and clears the others. */
-function choiceOverrides(
-  overrides: Record<string, unknown>,
-  choices: Design['choices'],
-  origin: Design['origin'],
-) {
+function choiceOverrides(overrides: Record<string, unknown>, choices: Design['choices'], origin: Design['origin']) {
   for (const k of Object.keys(choiceOptions) as ChoiceKey[]) {
     dropPath(overrides, k)
     if (choices[k] !== (origin?.choices[k] ?? '')) setPath(overrides, k, choices[k] || null)
@@ -436,11 +351,7 @@ export function reduce(h: History, a: Action): History {
       return editHistory(h, { ...h.present, manufacturer: a.value }, 'manufacturer')
     case 'choice':
       // one step per choice; the choice is the field edited last, where a refusal naming it shows
-      return pushHistory(
-        h,
-        { ...h.present, choices: { ...h.present.choices, [a.key]: a.value } },
-        a.key,
-      )
+      return pushHistory(h, { ...h.present, choices: { ...h.present.choices, [a.key]: a.value } }, a.key)
     case 'new':
       return historyOf(newDesign(a.system, h.present))
     default:
@@ -598,12 +509,7 @@ function cannelureShape(v: StoredValues): Pick<BulletDimensions, 'cannelure'> {
 }
 
 /** The bullet shape of the given values, mm and degrees, with length `L` and nose length `n`. */
-function shapeFromValues(
-  v: StoredValues,
-  choices: Choices,
-  L: number,
-  n: number | undefined,
-): BulletDimensions {
+function shapeFromValues(v: StoredValues, choices: Choices, L: number, n: number | undefined): BulletDimensions {
   const form = choices['ogive.form']
   const radius = v['ogive.radius']
   const ratio = v['ogive.radiusRatio']
@@ -659,12 +565,7 @@ function derivedFills(
 
 type Fill = Record<string, [number, 'derived' | 'assumed', (string | undefined)?]>
 
-function boatTailFills(
-  fill: Fill,
-  o: BulletProfile['outline'],
-  d: number,
-  tag: (i: number) => 'derived' | 'assumed',
-) {
+function boatTailFills(fill: Fill, o: BulletProfile['outline'], d: number, tag: (i: number) => 'derived' | 'assumed') {
   // a boat tail starts at a base edge inside the shank radius; its top is the next point
   const e = o.baseEdge
   const base = nth(o.points, e)
@@ -682,13 +583,7 @@ function boatTailFills(
 }
 
 /** The radius and radius ratio of a nose whose form is not round, from the drawn nose length. */
-function ogiveFills(
-  fill: Fill,
-  o: BulletProfile['outline'],
-  v: StoredValues,
-  choices: Choices,
-  m: number,
-) {
+function ogiveFills(fill: Fill, o: BulletProfile['outline'], v: StoredValues, choices: Choices, m: number) {
   const d = v.diameter as number
   const form = choices['ogive.form']
   if (form === 'round-nose' || form === 'flat-nose') return
@@ -699,9 +594,7 @@ function ogiveFills(
   const q = ratio ?? (radius ? rt / radius : form === 'secant' || form === 'hybrid' ? 0.5 : 1)
   if (!(k > 0 && q > 0)) return
   const assumed =
-    o.noseAssumed || (ratio === undefined && radius === undefined && form !== 'tangent')
-      ? 'assumed'
-      : 'derived'
+    o.noseAssumed || (ratio === undefined && radius === undefined && form !== 'tangent') ? 'assumed' : 'derived'
   fill['ogive.radius'] = [rt / q, assumed]
   fill['ogive.radiusRatio'] = [q, assumed]
 }
@@ -736,9 +629,7 @@ export function evaluate(
   const p = bulletProfile(shape, (f) => given.includes(f), 'entered', drawingLengthUnit(system))
   if ('reason' in p) {
     const field =
-      p.fields.find((f) => f === last) ??
-      p.fields.find((f) => v[f] !== undefined || f in choices) ??
-      nth(p.fields, 0)
+      p.fields.find((f) => f === last) ?? p.fields.find((f) => v[f] !== undefined || f in choices) ?? nth(p.fields, 0)
     return done({ reason: p.reason, field })
   }
 

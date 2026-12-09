@@ -37,10 +37,7 @@ export function lineHits(lcov: string, dir: string): Map<string, Map<number, num
   for (const line of lcov.split('\n')) {
     if (line.startsWith('SF:')) {
       lines = new Map()
-      hits.set(
-        path.relative(root, path.resolve(dir, line.slice(3))).replaceAll(path.sep, '/'),
-        lines,
-      )
+      hits.set(path.relative(root, path.resolve(dir, line.slice(3))).replaceAll(path.sep, '/'), lines)
     } else if (line.startsWith('DA:')) {
       const [number, count] = line.slice(3).split(',')
       lines.set(Number(number), Number(count))
@@ -68,9 +65,9 @@ if (import.meta.main) {
     ),
   )
   const untracked = new Set(git('ls-files', '--others', '--exclude-standard').split('\n'))
-  const workspaces = JSON.parse(
-    run('pnpm', ...process.argv.slice(2), 'ls', '--depth', '-1', '--json'),
-  ) as { path: string }[]
+  const workspaces = JSON.parse(run('pnpm', ...process.argv.slice(2), 'ls', '--depth', '-1', '--json')) as {
+    path: string
+  }[]
   if (workspaces.length === 0) throw new Error('changed-lines: the filters name no workspace')
   const uncovered: string[] = []
   let measured = 0
@@ -81,8 +78,7 @@ if (import.meta.main) {
     // a workspace whose tests measure no coverage has no floor
     if (!scripts?.test?.includes('--coverage')) continue
     const report = path.join(dir, 'coverage/lcov.info')
-    if (!existsSync(report))
-      throw new Error(`changed-lines: ${report} is missing; run the tests first`)
+    if (!existsSync(report)) throw new Error(`changed-lines: ${report} is missing; run the tests first`)
     for (const [file, lines] of lineHits(readFileSync(report, 'utf8'), dir))
       for (const line of untracked.has(file) ? lines.keys() : (added.get(file) ?? [])) {
         const count = lines.get(line)

@@ -25,9 +25,7 @@ export function refit({ store, reset }: UserStoreImplementation) {
   async function designs(): Promise<PowderDesign[]> {
     const { records, invalid } = await storedRecords()
     return [...records, ...invalid.map((i) => i.raw as (typeof records)[number])].flatMap((r) =>
-      r.kind === 'powder'
-        ? [{ id: r.id, name: r.name, powder: {} as Powder, fit: r.data.fit as UserPowderFit }]
-        : [],
+      r.kind === 'powder' ? [{ id: r.id, name: r.name, powder: {} as Powder, fit: r.data.fit as UserPowderFit }] : [],
     )
   }
 
@@ -44,11 +42,7 @@ export function refit({ store, reset }: UserStoreImplementation) {
   describe('deleting a powder of a chain of refits', () => {
     it('relinks the refit of a deleted middle record to its previous', async () => {
       // a <- b <- c, b deleted
-      await putRecords([
-        powder(a, 0),
-        powder(b, 1, `user:${a}`),
-        powder(c, 2, `user:${b}`),
-      ] as never)
+      await putRecords([powder(a, 0), powder(b, 1, `user:${a}`), powder(c, 2, `user:${b}`)] as never)
       await deleteRecords([b])
       expect(await previousOf(c)).toBe(`user:${a}`)
       expect(newerFit(await designs(), a)?.id).toBe(c)
@@ -87,30 +81,16 @@ export function refit({ store, reset }: UserStoreImplementation) {
       const odd = { id: d, kind: 'powder', data: { fit: { previous: 5 } } }
       const bare = { id: 'e'.repeat(8), kind: 'powder' }
       const unfitted = { id: 'f'.repeat(8), kind: 'powder', data: {} }
-      await putRecords([
-        powder(a, 0),
-        powder(b, 1, `user:${a}`),
-        other,
-        load,
-        odd,
-        bare,
-        unfitted,
-      ] as never)
+      await putRecords([powder(a, 0), powder(b, 1, `user:${a}`), other, load, odd, bare, unfitted] as never)
       await deleteRecords([b])
       const left = await stored()
-      expect(new Set(left.map((r) => r.id))).toEqual(
-        new Set([7, a, c, d, 'e'.repeat(8), 'f'.repeat(8)]),
-      )
+      expect(new Set(left.map((r) => r.id))).toEqual(new Set([7, a, c, d, 'e'.repeat(8), 'f'.repeat(8)]))
       for (const r of [other, load, odd, bare, unfitted]) expect(left).toContainEqual(r)
     })
 
     it('leaves the name when the deleted records name each other or themselves', async () => {
       // a <- b <- a, and a <- b <- b, both deleted: no record that stays to name
-      await putRecords([
-        powder(a, 0, `user:${b}`),
-        powder(b, 1, `user:${a}`),
-        powder(c, 2, `user:${a}`),
-      ] as never)
+      await putRecords([powder(a, 0, `user:${b}`), powder(b, 1, `user:${a}`), powder(c, 2, `user:${a}`)] as never)
       await deleteRecords([a, b])
       expect(await previousOf(c)).toBe(`user:${a}`)
       await putRecords([powder(a, 0, `user:${b}`), powder(b, 1, `user:${b}`)] as never)

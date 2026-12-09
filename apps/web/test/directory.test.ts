@@ -10,12 +10,7 @@ import {
   packBullets,
   unpackBullets,
 } from '../src/lib/bullet-list-data.ts'
-import {
-  type BulletItem,
-  bulletBallisticCoefficient,
-  bulletCells,
-  bulletMatches,
-} from '../src/lib/bullet-rows.ts'
+import { type BulletItem, bulletBallisticCoefficient, bulletCells, bulletMatches } from '../src/lib/bullet-rows.ts'
 import { caliberLabel } from '../src/lib/caliber.ts'
 import { facetOptions, facetRows } from '../src/lib/facets.ts'
 import { presetUnits } from '../src/lib/units.ts'
@@ -59,9 +54,7 @@ it('gives the published BC with its drag model: G7 preferred, the other on hover
     model: 'G1',
     value: 0.507,
   })
-  expect(
-    bulletBallisticCoefficient(b({ ballisticCoefficientG1: null, ballisticCoefficientG7: null })),
-  ).toBeUndefined()
+  expect(bulletBallisticCoefficient(b({ ballisticCoefficientG1: null, ballisticCoefficientG7: null }))).toBeUndefined()
 })
 
 it('shows G1 and G7 each in its own column, to three decimals', () => {
@@ -78,9 +71,7 @@ it('computes the sectional density from mass and diameter, none without both', (
 
 it('names the type by tip and base, and the construction by structure or core', () => {
   const i18n = linguiOf('en')
-  expect(bulletTypeText(i18n, b({ tipType: 'hollow-point', baseType: 'boat-tail' }))).toBe(
-    'Hollow point, boat tail',
-  )
+  expect(bulletTypeText(i18n, b({ tipType: 'hollow-point', baseType: 'boat-tail' }))).toBe('Hollow point, boat tail')
   expect(bulletTypeText(i18n, b({ baseType: 'flat' }))).toBe('Flat')
   expect(bulletTypeText(i18n, b({}))).toBe('')
   // a structure that ends in "-core" is no core material

@@ -19,8 +19,7 @@ const facets: Facet<Row>[] = [
   },
   { key: 'rings', label: { id: 'test.rings', message: 'Rings' }, values: (r) => [r.rings] },
 ]
-const ids = (selected: Record<string, string[]>) =>
-  facetRows(rows, facets, selected).map((r) => r.id)
+const ids = (selected: Record<string, string[]>) => facetRows(rows, facets, selected).map((r) => r.id)
 
 it('passes a row with one of the values chosen per filter and every filter', () => {
   expect(ids({})).toEqual(['a', 'b', 'c', 'd'])
@@ -34,9 +33,7 @@ it('passes a row with one of the values chosen per filter and every filter', () 
 
 it('counts each option over the rows the other filters leave, and not its own filter', () => {
   const count = (selected: Record<string, string[]>, key: string, base = rows) =>
-    Object.fromEntries(
-      (facetOptions(rows, base, facets, selected).get(key) ?? []).map((o) => [o.value, o.count]),
-    )
+    Object.fromEntries((facetOptions(rows, base, facets, selected).get(key) ?? []).map((o) => [o.value, o.count]))
   expect(count({}, 'org')).toEqual({ DSB: 2, ISSF: 2 })
   // choosing DSB leaves DSB's own count alone and narrows the distances
   expect(count({ org: ['DSB'] }, 'org')).toEqual({ DSB: 2, ISSF: 2 })
@@ -63,7 +60,8 @@ it('leaves out a filter with fewer than two values unless a value is chosen, and
     { value: '25', text: '25 m', count: 2 },
     { value: '50', text: '50 m', count: 2 },
   ])
-  expect(
-    facetNames(facets, { org: ['DSB'], dist: ['25', '50'], rings: [] }, linguiOf('en')),
-  ).toEqual(['Federation DSB', 'Distance 25 m, 50 m'])
+  expect(facetNames(facets, { org: ['DSB'], dist: ['25', '50'], rings: [] }, linguiOf('en'))).toEqual([
+    'Federation DSB',
+    'Distance 25 m, 50 m',
+  ])
 })

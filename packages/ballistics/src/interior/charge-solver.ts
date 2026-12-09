@@ -4,21 +4,10 @@ import { need } from '../issue.ts'
 import type { Settings } from '../settings.ts'
 
 import { solidFillLimit } from './load-file.ts'
-import {
-  type InteriorLoad,
-  type InteriorOptions,
-  type InteriorResult,
-  type InteriorRun,
-  interior,
-} from './model.ts'
+import { type InteriorLoad, type InteriorOptions, type InteriorResult, type InteriorRun, interior } from './model.ts'
 
 /** Peak pressure (Pa), muzzle velocity (m/s), load ratio (charge over bulk density times chamber volume), barrel time or bullet lead time (s). */
-export type ChargeTargetKind =
-  | 'peakPressure'
-  | 'muzzleVelocity'
-  | 'loadRatio'
-  | 'barrelTime'
-  | 'bulletLeadTime'
+export type ChargeTargetKind = 'peakPressure' | 'muzzleVelocity' | 'loadRatio' | 'barrelTime' | 'bulletLeadTime'
 
 /** `value` in SI: Pa, m/s, 1, s, s. */
 export interface ChargeTarget {
@@ -124,8 +113,7 @@ export function chargeTargetValue(
   if (kind === 'peakPressure') return run.peakBreechPressure
   if (kind === 'muzzleVelocity') return run.muzzleVelocity
   if (kind === 'barrelTime') return run.barrelTime
-  if (kind === 'loadRatio')
-    return bulkDensity === undefined ? undefined : charge / (bulkDensity * load.chamber.volume)
+  if (kind === 'loadRatio') return bulkDensity === undefined ? undefined : charge / (bulkDensity * load.chamber.volume)
   // bullet lead time: muzzle time less the 10 % pressure time, undefined when that is 0
   return run.tenPercentPressureTime > 0 ? run.muzzleTime - run.tenPercentPressureTime : undefined
 }
@@ -146,15 +134,9 @@ interface Point {
 }
 
 /** The point of a valid run, or undefined where its target value is not a finite number. */
-function pointAt(
-  kind: ChargeTargetKind,
-  run: InteriorRun,
-  at: ChargeTargetInputs,
-): Point | undefined {
+function pointAt(kind: ChargeTargetKind, run: InteriorRun, at: ChargeTargetInputs): Point | undefined {
   const value = chargeTargetValue(kind, run, at)
-  return value !== undefined && Number.isFinite(value)
-    ? { charge: at.charge, value, run }
-    : undefined
+  return value !== undefined && Number.isFinite(value) ? { charge: at.charge, value, run } : undefined
 }
 
 /** Runs the model at a charge and counts the runs; keeps the first failure. */
@@ -164,11 +146,7 @@ interface Evaluator {
   failure?: ChargeRunFailure
 }
 
-function evaluator(
-  load: InteriorLoad,
-  kind: ChargeTargetKind,
-  options: ChargeSolverOptions,
-): Evaluator {
+function evaluator(load: InteriorLoad, kind: ChargeTargetKind, options: ChargeSolverOptions): Evaluator {
   const { bulkDensity, options: runOptions, run: model = interior } = options
   const state: Evaluator = {
     evaluationCount: 0,
@@ -189,9 +167,7 @@ function evaluator(
 /** Runs at `scanPoints` log-spaced charges up to `chargeUpperBound`, lowest first; undefined where not valid. */
 function scanCharges(load: InteriorLoad, evaluate: Evaluator['evaluate']): (Point | undefined)[] {
   const high = chargeUpperBound(load)
-  return Array.from({ length: scanPoints }, (_, i) =>
-    evaluate(high * scanSpan ** (1 - i / (scanPoints - 1))),
-  )
+  return Array.from({ length: scanPoints }, (_, i) => evaluate(high * scanSpan ** (1 - i / (scanPoints - 1))))
 }
 
 /** Lowest and highest value over the valid scanned runs, each with its charge. */
@@ -207,8 +183,7 @@ function reachableRange(valid: readonly Point[]): ChargeRange {
 }
 
 /** Whether a value is within `chargeSolverTolerance` of the target value. */
-const within = (value: number, target: number) =>
-  Math.abs(value - target) <= chargeSolverTolerance * target
+const within = (value: number, target: number) => Math.abs(value - target) <= chargeSolverTolerance * target
 
 /** Neighboring valid scan points on opposite sides of the target value. */
 function findBrackets(scan: readonly (Point | undefined)[], target: number): [Point, Point][] {
@@ -231,10 +206,7 @@ interface IllinoisState {
 }
 
 /** The run at the false position charge inside (a, b), at the midpoint where that gives no valid run. */
-function evaluateInside(
-  { a, b, fa, fb }: IllinoisState,
-  evaluate: Evaluator['evaluate'],
-): Point | undefined {
+function evaluateInside({ a, b, fa, fb }: IllinoisState, evaluate: Evaluator['evaluate']): Point | undefined {
   let c = (a.charge * fb - b.charge * fa) / (fb - fa)
   if (!(c > a.charge && c < b.charge)) c = (a.charge + b.charge) / 2
   // a run that is not valid there: bisection
@@ -243,8 +215,7 @@ function evaluateInside(
 
 /** The bracket after the run `p` replaced the end it lies on, the retained end's value halved on a repeat. */
 function narrow({ a, b, fa, fb, side }: IllinoisState, p: Point, fc: number): IllinoisState {
-  if (Math.sign(fc) === Math.sign(fb))
-    return { a, b: p, fa: side === -1 ? fa / 2 : fa, fb: fc, side: -1 }
+  if (Math.sign(fc) === Math.sign(fb)) return { a, b: p, fa: side === -1 ? fa / 2 : fa, fb: fc, side: -1 }
   return { a: p, b, fa: fc, fb: side === 1 ? fb / 2 : fb, side: 1 }
 }
 
@@ -337,21 +308,16 @@ export function solveCharge(
 }
 
 /** Quantities that rise with the charge: a target above every value they reach lies beyond the highest allowed charge. */
-const risesWithCharge: ReadonlySet<ChargeTargetKind> = new Set([
-  'peakPressure',
-  'muzzleVelocity',
-  'loadRatio',
-])
+const risesWithCharge: ReadonlySet<ChargeTargetKind> = new Set(['peakPressure', 'muzzleVelocity', 'loadRatio'])
 
 /** Of the solutions for several targets of one load, in target order: the first refusal, else the one with the smallest charge, the first on a tie; a rising quantity's `aboveRange` counts as beyond every charge while another target is reached. `limiting` is its index. */
-export function limitingCharge(
-  solved: readonly { kind: ChargeTargetKind; solution: ChargeSolution }[],
-): { solution: ChargeSolution; limiting: number } {
+export function limitingCharge(solved: readonly { kind: ChargeTargetKind; solution: ChargeSolution }[]): {
+  solution: ChargeSolution
+  limiting: number
+} {
   const charges = solved.map(({ kind, solution: s }) => {
     if (s.reached) return s.charge
-    return s.reason === 'aboveRange' && risesWithCharge.has(kind)
-      ? Number.POSITIVE_INFINITY
-      : Number.NaN
+    return s.reason === 'aboveRange' && risesWithCharge.has(kind) ? Number.POSITIVE_INFINITY : Number.NaN
   })
   const refused = charges.findIndex(Number.isNaN)
   // every target beyond: indexOf finds the first, a refusal

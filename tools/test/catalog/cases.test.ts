@@ -51,9 +51,7 @@ describe('case records', () => {
         manufacturer: 'catalogue:missing-maker',
       },
     })
-    expect(errors).toContain(
-      'cases/test-case.json: unknown cartridge "catalogue:missing-cartridge"',
-    )
+    expect(errors).toContain('cases/test-case.json: unknown cartridge "catalogue:missing-cartridge"')
     expect(errors).toContain('cases/test-case.json: unknown manufacturer "missing-maker"')
   })
 
@@ -76,9 +74,7 @@ describe('case records', () => {
       'test-case': record,
       'test-case2': { ...record, id: 'test-case2', productNumber: 'T2' },
     })
-    expect(errors.some((e) => e.includes('cases/test-case2.json: duplicate-name:Test case'))).toBe(
-      true,
-    )
+    expect(errors.some((e) => e.includes('cases/test-case2.json: duplicate-name:Test case'))).toBe(true)
   })
 
   /** The errors about the case of a catalogue load over the valid fixtures plus the test case. */
@@ -108,20 +104,18 @@ describe('case records', () => {
   }
 
   it('reports a load whose case record is no record', () => {
-    expect(
-      caseErrors({ cartridge: 'catalogue:test-cartridge', record: 'catalogue:missing-case' }),
-    ).toEqual(['loads/test-load.json: unknown case "catalogue:missing-case"'])
+    expect(caseErrors({ cartridge: 'catalogue:test-cartridge', record: 'catalogue:missing-case' })).toEqual([
+      'loads/test-load.json: unknown case "catalogue:missing-case"',
+    ])
   })
 
   it('accepts a load whose case is a case of its cartridge', () => {
-    expect(
-      caseErrors({ cartridge: 'catalogue:test-cartridge', record: 'catalogue:test-case' }),
-    ).toEqual([])
+    expect(caseErrors({ cartridge: 'catalogue:test-cartridge', record: 'catalogue:test-case' })).toEqual([])
   })
 
   it('reports a load whose case belongs to another cartridge', () => {
-    expect(
-      caseErrors({ cartridge: 'catalogue:other-cartridge', record: 'catalogue:test-case' }),
-    ).toEqual(['loads/test-load.json: case "catalogue:test-case" is a case of another cartridge'])
+    expect(caseErrors({ cartridge: 'catalogue:other-cartridge', record: 'catalogue:test-case' })).toEqual([
+      'loads/test-load.json: case "catalogue:test-case" is a case of another cartridge',
+    ])
   })
 })

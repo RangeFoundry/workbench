@@ -33,10 +33,7 @@ const infinitePaths = {
 }
 
 /** The shot with the projectile of its `bullet` id, and the `resolved` part of the answer. */
-async function resolveShot<S extends TrajectoryBody['shot']>(
-  findBullet: ExteriorContext['findBullet'],
-  shot: S,
-) {
+async function resolveShot<S extends TrajectoryBody['shot']>(findBullet: ExteriorContext['findBullet'], shot: S) {
   const p = shot.projectile
   if (!('bullet' in p)) return { shot: { ...shot, projectile: p }, resolved: undefined }
   const { projectile, bullet: echoed } = bulletProjectile(await findBullet(p.bullet), p)
@@ -44,27 +41,18 @@ async function resolveShot<S extends TrajectoryBody['shot']>(
 }
 
 /** One trajectory request: the body of the answer. */
-export async function runTrajectory(
-  context: ExteriorContext,
-  body: TrajectoryBody,
-): Promise<Record<string, unknown>> {
+export async function runTrajectory(context: ExteriorContext, body: TrajectoryBody): Promise<Record<string, unknown>> {
   const { shot, resolved } = await resolveShot(context.findBullet, body.shot)
   const result = await context.compute.run({
     kind: 'trajectory',
     args: [shot, body.ranges, { maxSteps: caps.trajectorySteps, ...body.options }],
   })
   const mpm = body.options?.model === 'modified-point-mass'
-  return assertFinite(
-    { units: responseUnits.exterior, result, resolved },
-    mpm ? nanPaths.spinDrift : undefined,
-  )
+  return assertFinite({ units: responseUnits.exterior, result, resolved }, mpm ? nanPaths.spinDrift : undefined)
 }
 
 /** One truing request: the body of the answer. */
-export async function runTruing(
-  context: ExteriorContext,
-  body: TruingBody,
-): Promise<Record<string, unknown>> {
+export async function runTruing(context: ExteriorContext, body: TruingBody): Promise<Record<string, unknown>> {
   const { shot, resolved } = await resolveShot(context.findBullet, body.shot)
   const o = {
     maxSteps: caps.truingSteps,
@@ -81,12 +69,7 @@ export async function runTruing(
         })
       : await context.compute.run({
           kind: 'truingDrag',
-          args: [
-            shot,
-            body.observations,
-            { knots: fit.knots, fitMuzzleVelocity: fit.fitMuzzleVelocity },
-            o,
-          ],
+          args: [shot, body.observations, { knots: fit.knots, fitMuzzleVelocity: fit.fitMuzzleVelocity }, o],
         })
   return assertFinite({ units: responseUnits.truing, result, resolved }, nanPaths.truing)
 }
@@ -112,11 +95,7 @@ export async function runRangeStringsPlan(
     kind: 'rangeStringsPlan',
     args: [{ shot, clickValue, dispersion }, candidates, stringsOptions(body.options)],
   })
-  return assertFinite(
-    { units: responseUnits.rangeStrings, result, resolved },
-    infinitePaths.plan,
-    true,
-  )
+  return assertFinite({ units: responseUnits.rangeStrings, result, resolved }, infinitePaths.plan, true)
 }
 
 /** One range strings fit request: the body of the answer. */
@@ -130,11 +109,7 @@ export async function runRangeStringsFit(
     kind: 'rangeStringsFit',
     args: [{ shot, clickValue, entries, chronograph }, stringsOptions(body.options)],
   })
-  return assertFinite(
-    { units: responseUnits.rangeStrings, result, resolved },
-    infinitePaths.fit,
-    true,
-  )
+  return assertFinite({ units: responseUnits.rangeStrings, result, resolved }, infinitePaths.fit, true)
 }
 
 /** Mass, diameter and length of a stability query, the missing ones from the bullet `record`. */
@@ -154,9 +129,7 @@ function fillFromRecord(q: StabilityQuery, record: Bullet) {
 
 /** Mass, diameter and length of a stability query, the missing ones from the bullet `record`, each checked against `stabilityBounds`, with the record's `resolved.bullet` part. */
 function stabilityInputs(q: StabilityQuery, record: Bullet | undefined) {
-  const { mass, diameter, length, resolved } = record
-    ? fillFromRecord(q, record)
-    : { ...q, resolved: undefined }
+  const { mass, diameter, length, resolved } = record ? fillFromRecord(q, record) : { ...q, resolved: undefined }
   if (diameter === undefined && length !== undefined)
     throw new InputError({ code: 'bulletWithoutDiameter', params: { bullet: String(q.bullet) } })
   if (mass === undefined || diameter === undefined || length === undefined)
@@ -166,10 +139,7 @@ function stabilityInputs(q: StabilityQuery, record: Bullet | undefined) {
 }
 
 /** Throws an `InputError` at the first value outside `stabilityBounds`: request values have passed them already, record values have not. */
-function checkBounds(
-  bullet: string | undefined,
-  values: { mass: number; diameter: number; length: number },
-) {
+function checkBounds(bullet: string | undefined, values: { mass: number; diameter: number; length: number }) {
   for (const key of ['mass', 'diameter', 'length'] as const) {
     const value = values[key]
     const [lo, hi] = stabilityBounds[key]

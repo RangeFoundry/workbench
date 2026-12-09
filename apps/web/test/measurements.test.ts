@@ -93,10 +93,7 @@ describe('chargeRows', () => {
       [{ charge: 40 * gr, muzzleVelocity: undefined }, ...steps.slice(1)],
     )
     expect(defined(rows[0]).simulatedVelocity).toBeUndefined()
-    expect(
-      defined(chargeRows([{ charge: 41 * gr + 5e-8, shots: [shot(821)] }], steps)[0])
-        .simulatedVelocity,
-    ).toBe(820)
+    expect(defined(chargeRows([{ charge: 41 * gr + 5e-8, shots: [shot(821)] }], steps)[0]).simulatedVelocity).toBe(820)
   })
 })
 
@@ -185,10 +182,7 @@ describe('sessionOf', () => {
   it('names the load on the mapped strings that name none, and no other', () => {
     const s = make([40 * gr, undefined])
     const attached = attachLoad(s, 'user:7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57')
-    expect(attached.data.strings.map((x) => x.load)).toEqual([
-      'user:7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57',
-      undefined,
-    ])
+    expect(attached.data.strings.map((x) => x.load)).toEqual(['user:7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57', undefined])
     // a string that names a load keeps it, and the same session comes back when nothing changes
     expect(attachLoad(attached, 'user:3f1c2b4e-0000-4000-8000-000000000000')).toBe(attached)
     expect(attachLoad(make([undefined, undefined]), 'user:x')).toEqual(make([undefined, undefined]))
@@ -220,8 +214,6 @@ describe('seriesFlatSpots', () => {
 
   it('needs two charges with two shots each', () => {
     expect(seriesFlatSpots(chargeRows([string(40, [700, 710, 705])], []))).toBeUndefined()
-    expect(
-      seriesFlatSpots(chargeRows([string(40, [700, 710]), string(41, [705])], [])),
-    ).toBeUndefined()
+    expect(seriesFlatSpots(chargeRows([string(40, [700, 710]), string(41, [705])], []))).toBeUndefined()
   })
 })

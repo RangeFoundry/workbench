@@ -1,13 +1,7 @@
 import { InputError, nth } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
 import { minIntervalScale } from '../src/exterior/range-strings.ts'
-import {
-  type Chronograph,
-  fitTruingStrings,
-  planTruingStrings,
-  TruingError,
-  trajectory,
-} from '../src/index.ts'
+import { type Chronograph, fitTruingStrings, planTruingStrings, TruingError, trajectory } from '../src/index.ts'
 import { normals } from './random.ts'
 import {
   click,
@@ -28,8 +22,7 @@ const truth = { v: 1.015, k: 0.96, c: 1.02, offset: 0 }
 const base = { ...truth, offset: 0.15e-3 }
 
 /** Strings the solver gives for the true parameters, plus noise from `noise` (none: exact). */
-const strings = (noise?: () => number, at = { impacts, dials }) =>
-  stringsOf(truth, noise ?? (() => 0), at, !noise)
+const strings = (noise?: () => number, at = { impacts, dials }) => stringsOf(truth, noise ?? (() => 0), at, !noise)
 
 /** Strings of impacts and dials only, without the chronograph. */
 const withoutChronograph = (s: ReturnType<typeof strings>) => ({
@@ -89,13 +82,9 @@ describe('range string fit', () => {
   it('recovers the three parameters from exact strings', () => {
     const r = fitTruingStrings(strings())
     expect(r.parameters.map((p) => p.status)).toEqual(['identified', 'identified', 'identified'])
-    expect(
-      Math.abs((find(r, 'muzzleVelocity').value as number) / (790 * truth.v) - 1),
-    ).toBeLessThan(1e-6)
+    expect(Math.abs((find(r, 'muzzleVelocity').value as number) / (790 * truth.v) - 1)).toBeLessThan(1e-6)
     expect(Math.abs((find(r, 'dragFactor').value as number) / truth.k - 1)).toBeLessThan(1e-6)
-    expect(Math.abs((find(r, 'clickValue').value as number) / (click * truth.c) - 1)).toBeLessThan(
-      1e-6,
-    )
+    expect(Math.abs((find(r, 'clickValue').value as number) / (click * truth.c) - 1)).toBeLessThan(1e-6)
     expect(r.held).toEqual([])
     for (const x of r.residuals) expect(Math.abs(x.standardized)).toBeLessThan(1e-5)
     expect(r.degreesOfFreedom).toBe(4)
@@ -126,9 +115,7 @@ describe('range string fit', () => {
       expect(p.status).toBe('identified')
       const f = find(fit, p.name)
       expect(
-        Math.abs(
-          (p.relativeStandardUncertainty as number) / (f.relativeStandardUncertainty as number) - 1,
-        ),
+        Math.abs((p.relativeStandardUncertainty as number) / (f.relativeStandardUncertainty as number) - 1),
       ).toBeLessThan(0.1)
     }
     expect(plan.observationCount).toBe(7)
@@ -219,9 +206,7 @@ describe('intervals conditional on a held parameter', () => {
 
 describe('weakly identified parameters', () => {
   it('names velocity and drag when the strings have one distance', () => {
-    const r = fitTruingStrings(
-      withoutChronograph(strings(normals(1), { impacts: [300], dials: [] })),
-    )
+    const r = fitTruingStrings(withoutChronograph(strings(normals(1), { impacts: [300], dials: [] })))
     const v = find(r, 'muzzleVelocity')
     const k = find(r, 'dragFactor')
     for (const p of [v, k]) {
@@ -240,9 +225,7 @@ describe('weakly identified parameters', () => {
   })
 
   it('names velocity and drag when two impact distances are alike in effect', () => {
-    const r = fitTruingStrings(
-      withoutChronograph(strings(normals(2), { impacts: [300, 600], dials: [] })),
-    )
+    const r = fitTruingStrings(withoutChronograph(strings(normals(2), { impacts: [300, 600], dials: [] })))
     expect(find(r, 'muzzleVelocity').status).toBe('weak')
     expect(find(r, 'dragFactor').status).toBe('weak')
     expect(find(r, 'dragFactor').varianceInflation).toBeGreaterThan(10)
@@ -386,9 +369,7 @@ describe('groups of entries', () => {
         { ...dialAt300, group: 'b' },
       ]),
     ).not.toThrow()
-    expect(() =>
-      planWithChronograph([impactAt300, { ...impactAt300 }, { ...dialAt300, range: 600 }]),
-    ).not.toThrow()
+    expect(() => planWithChronograph([impactAt300, { ...impactAt300 }, { ...dialAt300, range: 600 }])).not.toThrow()
     expect(() =>
       planWithChronograph([
         { ...impactAt300, group: 'a' },
@@ -423,9 +404,9 @@ describe('rounding of dials', () => {
     })
     const byDefault = fitTruingStrings(s)
     expect(byDefault).toEqual(fitTruingStrings(explicit(1)))
-    expect(
-      find(fitTruingStrings(explicit(0)), 'clickValue').relativeStandardUncertainty,
-    ).toBeLessThan(find(byDefault, 'clickValue').relativeStandardUncertainty as number)
+    expect(find(fitTruingStrings(explicit(0)), 'clickValue').relativeStandardUncertainty).toBeLessThan(
+      find(byDefault, 'clickValue').relativeStandardUncertainty as number,
+    )
   })
 })
 
@@ -434,8 +415,7 @@ describe('residual check', () => {
     const s = strings(normals(5))
     s.entries[1] = {
       ...nth(s.entries, 1),
-      value:
-        nth(s.entries, 1).value + 20 * (nth(s.entries, 1).standardDeviation / Math.sqrt(shots)),
+      value: nth(s.entries, 1).value + 20 * (nth(s.entries, 1).standardDeviation / Math.sqrt(shots)),
     }
     const r = fitTruingStrings(s)
     expect(r.consistent).toBe(false)
@@ -449,8 +429,7 @@ describe('residual check', () => {
     const s = strings(normals(5))
     s.entries[1] = {
       ...nth(s.entries, 1),
-      value:
-        nth(s.entries, 1).value + 20 * (nth(s.entries, 1).standardDeviation / Math.sqrt(shots)),
+      value: nth(s.entries, 1).value + 20 * (nth(s.entries, 1).standardDeviation / Math.sqrt(shots)),
     }
     const r = fitTruingStrings(s)
     expect(r.intervalsTrusted).toBe(false)
@@ -517,9 +496,7 @@ describe('errors in the input', () => {
     expect(fitWith({ entries: [{ ...firstEntry, value: Number.NaN }] })).toThrow(InputError)
     expect(fitWith({ entries: [{ ...firstEntry, rounding: -1 }] })).toThrow(InputError)
     expect(fitWith({ clickValue: 0 })).toThrow(InputError)
-    expect(fitWith({ chronograph: { mean: 790, shotCount: 5, standardDeviation: -1 } })).toThrow(
-      InputError,
-    )
+    expect(fitWith({ chronograph: { mean: 790, shotCount: 5, standardDeviation: -1 } })).toThrow(InputError)
     const chronograph: Chronograph = { mean: 790, shotCount: 5, standardDeviation: 4, rounding: -1 }
     expect(fitWith({ chronograph })).toThrow(InputError)
   })
@@ -600,9 +577,7 @@ describe('errors in the options and plans', () => {
         entries: [{ kind: 'impact', range: 300, shotCount: shots }],
       }),
     ).toThrow(InputError)
-    expect(() =>
-      planTruingStrings({ shot: nominal, clickValue: click, dispersion, entries: [] }),
-    ).toThrow(InputError)
+    expect(() => planTruingStrings({ shot: nominal, clickValue: click, dispersion, entries: [] })).toThrow(InputError)
   })
 })
 
@@ -633,9 +608,7 @@ describe('refusals of a plan', () => {
     expect(refusalPlan(two).refusals).toEqual([])
     // a chronograph fixes the velocity, so one distance is enough
     expect(refusalPlan([two[0] as (typeof two)[number]], chrono).refusals).toEqual([])
-    expect(
-      find(refusalPlan([two[0] as (typeof two)[number]], chrono), 'dragFactor').reasons,
-    ).not.toContain('collinear')
+    expect(find(refusalPlan([two[0] as (typeof two)[number]], chrono), 'dragFactor').reasons).not.toContain('collinear')
   })
 })
 

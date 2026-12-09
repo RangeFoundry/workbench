@@ -41,8 +41,7 @@ if (typeof window !== 'undefined')
       if (keep && keep !== window.location.href) {
         const landed = window.location.href
         // a hashchange follows only when the addresses differ in the fragment alone; its listeners would read the kept fragment as a new one
-        ownHash =
-          keep.split('#')[0] === landed.split('#')[0] ? { oldURL: keep, newURL: landed } : undefined
+        ownHash = keep.split('#')[0] === landed.split('#')[0] ? { oldURL: keep, newURL: landed } : undefined
         History.prototype.replaceState.call(window.history, window.history.state, '', keep)
       }
       // a guard added meanwhile has its own entry under this move, which the router must not see either

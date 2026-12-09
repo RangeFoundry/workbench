@@ -1,10 +1,6 @@
 import type { Primer } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
-import {
-  fetchManufacturerNames,
-  type ManufacturerNames,
-  productLabel,
-} from '../lib/manufacturers.ts'
+import { fetchManufacturerNames, type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { primerRowGroups, primerStrip } from '../lib/record-fields.ts'
 import englishMessages from '../locales/en/components/primer-record-page.json' with { type: 'json' }
 import { FieldStrip } from './field-strip.tsx'

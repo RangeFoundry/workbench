@@ -22,8 +22,7 @@ const boxHitsBox = (a: LabelBox, b: LabelBox, gap: number) =>
   a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap
 
 const boxHitsCircle = (b: LabelBox, c: { x: number; y: number; r: number }, gap: number) =>
-  Math.hypot(Math.max(b.x - c.x, 0, c.x - b.x - b.w), Math.max(b.y - c.y, 0, c.y - b.y - b.h)) <
-  c.r + gap
+  Math.hypot(Math.max(b.x - c.x, 0, c.x - b.x - b.w), Math.max(b.y - c.y, 0, c.y - b.y - b.h)) < c.r + gap
 
 /** Whether segment p-q enters box `b` (Liang-Barsky clipping). */
 function boxHitsSegment(b: LabelBox, [p, q]: [Point, Point]): boolean {
@@ -47,12 +46,7 @@ function boxHitsSegment(b: LabelBox, [p, q]: [Point, Point]): boolean {
 }
 
 /** Outward first, then turned in 45-degree steps, then farther; close to an anchor a crossing line beats a far place; the box is estimated at 0.6 font size per character. */
-export function placeLabel(
-  scene: LabelScene,
-  text: string,
-  anchors: Point[],
-  from: Point,
-): LabelBox {
+export function placeLabel(scene: LabelScene, text: string, anchors: Point[], from: Point): LabelBox {
   const { fontSize, gap, view } = scene
   const [w, h] = [0.6 * fontSize * text.length, 1.2 * fontSize]
   const candidates: { box: LabelBox; near: boolean }[] = []
@@ -70,8 +64,7 @@ export function placeLabel(
       }
     }
   const free = (b: LabelBox) =>
-    !scene.circles.some((c) => boxHitsCircle(b, c, gap)) &&
-    !scene.boxes.some((o) => boxHitsBox(b, o, gap / 2))
+    !scene.circles.some((c) => boxHitsCircle(b, c, gap)) && !scene.boxes.some((o) => boxHitsBox(b, o, gap / 2))
   const clear = (b: LabelBox) => free(b) && !scene.segments.some((s) => boxHitsSegment(b, s))
   const inside = (b: LabelBox) =>
     b.x >= view.x && b.y >= view.y && b.x + b.w <= view.x + view.w && b.y + b.h <= view.y + view.h

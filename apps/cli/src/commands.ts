@@ -35,12 +35,7 @@ import {
 import { type Row, readRows, sourceClasses } from './rows.ts'
 import { type Split, splitOf, splitSalt } from './split.ts'
 import { systemErrorCode } from './system-error.ts'
-import {
-  cachedScorer,
-  extrapolationSplits,
-  leaveOneSourceOut,
-  type SubsetScorer,
-} from './validation-splits.ts'
+import { cachedScorer, extrapolationSplits, leaveOneSourceOut, type SubsetScorer } from './validation-splits.ts'
 import { inputsOf, modelVersion, sha256 } from './version.ts'
 
 /** What `verify` and `compare` read: the rows, the records, the split and the sealed-split switch. */
@@ -147,9 +142,7 @@ function folderLoads(options: FitOptions, folder: string) {
   const roots = options.records.length > 0 ? options.records : [dirname(folder)]
   const files = readPublishedLoads([dirname(folder)], sourcesOf(roots), errors).map((l) => l.file)
   if (errors.length > 0)
-    options.warn?.(
-      `${errors.length} problem(s) in the published load files; those files are left out\n`,
-    )
+    options.warn?.(`${errors.length} problem(s) in the published load files; those files are left out\n`)
   return files
 }
 
@@ -164,8 +157,8 @@ function catalogueRows(options: FitOptions) {
       '--rows catalogue reads the published loads of a records folder with every kind directory, as in a repository clone: give it as the first --records root',
     )
   const records = loadRecords(options.records)
-  const files = (folder === undefined ? records.published : folderLoads(options, folder)).toSorted(
-    (a, b) => compareKeys(`${a.cartridge}/${a.id}`, `${b.cartridge}/${b.id}`),
+  const files = (folder === undefined ? records.published : folderLoads(options, folder)).toSorted((a, b) =>
+    compareKeys(`${a.cartridge}/${a.id}`, `${b.cartridge}/${b.id}`),
   )
   const { rows, skipped } = rowsFromPublished(files, new Set(records.cartridges.keys()))
   if (rows.length === 0) throw new DataError('the published loads give no row')
@@ -177,15 +170,12 @@ function catalogueRows(options: FitOptions) {
 /** The data the commands evaluate models on and fit to. */
 function prepare(options: FitOptions) {
   const catalogue = options.rows === 'catalogue' || isPublishedFolder(options.rows)
-  const read: { rows: Row[]; files: Uint8Array[]; records: Records; published?: Published } =
-    catalogue
-      ? catalogueRows(options)
-      : { ...readRows(options.rows), records: loadRecords(options.records) }
+  const read: { rows: Row[]; files: Uint8Array[]; records: Records; published?: Published } = catalogue
+    ? catalogueRows(options)
+    : { ...readRows(options.rows), records: loadRecords(options.records) }
   const { rows, files, records } = read
   if (records.issues > 0)
-    options.warn?.(
-      `${records.issues} problem(s) in the records; check them before relying on the result\n`,
-    )
+    options.warn?.(`${records.issues} problem(s) in the records; check them before relying on the result\n`)
   return {
     rows,
     records,
@@ -238,9 +228,7 @@ function summaryOf(
     ...(fitted.exponent && {
       exponent: {
         pooled: fitted.exponent.pooled,
-        families: Object.fromEntries(
-          Object.entries(fitted.exponent.families).map(([name, f]) => [name, f.exponent]),
-        ),
+        families: Object.fromEntries(Object.entries(fitted.exponent.families).map(([name, f]) => [name, f.exponent])),
       },
     }),
     ...(fitted.pressure && { pressure: fitted.pressure }),
@@ -251,11 +239,7 @@ function summaryOf(
 
 /** The version of `model` on the data, with the fit's files and the `params` line in a fit run. */
 const versionOf = (model: Model, data: Prepared, params: string | undefined) =>
-  modelVersion(
-    params === undefined ? model : { ...model, files: [...model.files, ...fitFiles()] },
-    data.inputs,
-    params,
-  )
+  modelVersion(params === undefined ? model : { ...model, files: [...model.files, ...fitFiles()] }, data.inputs, params)
 
 /** A saved `fit` result of the rows and records of `data`; a `Refusal` for one of other inputs. */
 function savedFit(path: string, option: 'fit' | 'family', data: Prepared) {
@@ -272,9 +256,7 @@ function familyChoice(path: string, data: Prepared, model: Model, velocitySigma:
   if (saved.energy) throw new Refusal('the --family fit was run with --energy prior')
   if (saved.energyFamily) throw new Refusal('the --family fit was run with --energy family')
   if (saved.velocitySigma !== velocitySigma)
-    throw new Refusal(
-      `the --family fit has velocity sigma ${saved.velocitySigma}, this run ${velocitySigma}`,
-    )
+    throw new Refusal(`the --family fit has velocity sigma ${saved.velocitySigma}, this run ${velocitySigma}`)
   // the version fingerprints the model and fit sources, so an equal one means this build makes the same choice
   const params = paramsLine(saved.velocitySigma, true, saved.pressure, undefined)
   if (versionOf(model, data, params) !== saved.modelVersion)
@@ -295,27 +277,18 @@ function checkFitOptions(options: FitOptions) {
   // one factor on all printed pressures and one per key both set the pressure level with no rule for which comes first
   if (energy === 'prior' && pressureSigma !== undefined)
     throw new UsageError('--energy prior and --pressure-sigma do not combine')
-  if (options.family !== undefined && exponent === undefined)
-    throw new UsageError('--family needs --exponent family')
+  if (options.family !== undefined && exponent === undefined) throw new UsageError('--family needs --exponent family')
   // with --energy prior the family choice is made at each energy-level factor and with --energy family at fitted energies, so a choice saved without it does not stand for it
   if (options.family !== undefined && energy !== undefined)
     throw new UsageError(`--family and --energy ${energy} do not combine`)
 }
 
 /** The fit of a run under `model`, the records with its values laid over, its version line and its summary for an evaluation. */
-function fitOf(
-  options: FitOptions,
-  data: Prepared,
-  model: Model,
-  splits: readonly Split[] = ['training'],
-) {
+function fitOf(options: FitOptions, data: Prepared, model: Model, splits: readonly Split[] = ['training']) {
   checkFitOptions(options)
   const velocitySigma = velocitySigmaOf(options)
   const { exponent, pressureSigma, pressureFactor, energy } = options
-  const family =
-    options.family === undefined
-      ? undefined
-      : familyChoice(options.family, data, model, velocitySigma)
+  const family = options.family === undefined ? undefined : familyChoice(options.family, data, model, velocitySigma)
   // a fit on estimated capacities would move the values of every row of the powder, the rows with a measured capacity too
   const result = fitPowders(data.rows, withoutEstimates(data.records), model.interior, {
     velocitySigma,
@@ -350,9 +323,7 @@ function leftOut({ rows, records }: Prepared, model: InteriorModel, split: Split
     const powder = records.powders.get(id)
     return powder?.interior ? [powder] : []
   })
-  const inSplit = fitted.filter((p) =>
-    rows.some((r) => r.powder === p.id && splitOf(r.cartridge) === split),
-  )
+  const inSplit = fitted.filter((p) => rows.some((r) => r.powder === p.id && splitOf(r.cartridge) === split))
   const items = inSplit.flatMap((powder) => {
     const { interior: _, ...plain } = powder
     const powders = new Map(records.powders).set(powder.id, plain)
@@ -393,9 +364,7 @@ function screenOf(path: string, data: Prepared, model: Model) {
 function fitOverlay(records: Records, fitted: ReturnType<typeof fitOf>, heldRows: readonly Row[]) {
   const unnamed = [...new Set(heldRows.map((r) => r.powder))].filter(
     (id) =>
-      records.powders.get(id)?.interior &&
-      !Object.hasOwn(fitted.powders, id) &&
-      !Object.hasOwn(fitted.notFitted, id),
+      records.powders.get(id)?.interior && !Object.hasOwn(fitted.powders, id) && !Object.hasOwn(fitted.notFitted, id),
   )
   const notFitted = {
     ...fitted.notFitted,
@@ -488,11 +457,7 @@ const ownEntry = <T>(record: Readonly<Record<string, T>>, id: string) =>
   Object.hasOwn(record, id) ? record[id] : undefined
 
 /** Partitions powders in `kept` and `held` into unchanged (copied from `mainFitted`), dropped, and changed. */
-function partitionPowders(
-  ctx: IndependentFitContext,
-  kept: readonly Outcome[],
-  held: readonly Outcome[],
-) {
+function partitionPowders(ctx: IndependentFitContext, kept: readonly Outcome[], held: readonly Outcome[]) {
   const keptIndices = indicesByPowder(kept)
   const names = new Set([...kept, ...held].map((o) => o.row.powder))
   const powders: ReturnType<typeof fitOf>['powders'] = {}
@@ -524,9 +489,7 @@ function independentSubsetScorer(ctx: IndependentFitContext): SubsetScorer {
     if (kept.length === 0 || held.length === 0) return null
     const { powders, notFitted, changed, dirty } = partitionPowders(ctx, kept, held)
     if (changed.size > 0) {
-      const rows = kept
-        .filter((o) => changed.has(o.row.powder))
-        .map((o) => nth(ctx.data.rows, o.index))
+      const rows = kept.filter((o) => changed.has(o.row.powder)).map((o) => nth(ctx.data.rows, o.index))
       try {
         const refit = fitOf(subsetOptions, { ...ctx.data, rows }, ctx.model, ['training'])
         Object.assign(powders, refit.powders)
@@ -560,11 +523,8 @@ function subsetScorerFor(run: {
   if (run.options.params !== 'fit-on-training') return cachedScorer
   const fitted = run.fitted
   const coupled =
-    run.options.exponent !== undefined ||
-    run.options.pressureSigma !== undefined ||
-    run.options.energy !== undefined
-  if (coupled || !fitted || !('powders' in fitted))
-    return fitSubsetScorer(run.options, run.data, run.model)
+    run.options.exponent !== undefined || run.options.pressureSigma !== undefined || run.options.energy !== undefined
+  if (coupled || !fitted || !('powders' in fitted)) return fitSubsetScorer(run.options, run.data, run.model)
   return independentSubsetScorer({
     options: run.options,
     data: run.data,
@@ -619,8 +579,7 @@ async function evaluateModel(
     throw new Refusal(
       `no row of the ${options.split} split could be evaluated (${evaluation.overall.rows.inSplit} in the split)`,
     )
-  const unseen =
-    options.leaveOnePowderOut && leftOut({ ...data, records }, model.interior, options.split)
+  const unseen = options.leaveOnePowderOut && leftOut({ ...data, records }, model.interior, options.split)
   return {
     model: model.name,
     modelVersion: evaluatedVersion(model, data, fitted),
@@ -668,17 +627,13 @@ const fitPartsOf = (fitted: Fitted) => ({
 
 /** `run` with each row of an estimated capacity not used, as `estimatedCapacity`. */
 const estimatedNotUsed = (run: readonly Outcome[]) =>
-  run.map(
-    (o): Outcome =>
-      o.estimatedCapacity ? { ...o, prediction: { reason: 'estimatedCapacity' } } : o,
-  )
+  run.map((o): Outcome => (o.estimatedCapacity ? { ...o, prediction: { reason: 'estimatedCapacity' } } : o))
 
 /** The row errors of `scored` and of `estimated`, marked as estimated, in row order. */
 const errorsOf = (scored: readonly Outcome[], estimated: readonly Outcome[]) =>
-  [
-    ...rowErrors(scored),
-    ...rowErrors(estimated).map((e) => ({ ...e, capacity: 'estimated' as const })),
-  ].toSorted((a, b) => a.row - b.row)
+  [...rowErrors(scored), ...rowErrors(estimated).map((e) => ({ ...e, capacity: 'estimated' as const }))].toSorted(
+    (a, b) => a.row - b.row,
+  )
 
 /** `fit()`, with the number of the fold in the message of the expected error it throws, since the rows of one fold may lack what the whole training split has. */
 function foldFit<T>(fold: number, run: () => T): T {
@@ -702,9 +657,7 @@ interface FoldRun {
 /** Fold `fold` of a `--folds` run, scored by a fit on the rows of the other folds. */
 function scoreFold({ options, data, model, pool, foldOf }: FoldRun, fold: number) {
   const held = (r: Row) => foldOf.get(r.cartridge) === fold
-  const fitted = foldFit(fold, () =>
-    fitOf(options, { ...data, rows: pool.filter((r) => !held(r)) }, model, foldSplits),
-  )
+  const fitted = foldFit(fold, () => fitOf(options, { ...data, rows: pool.filter((r) => !held(r)) }, model, foldSplits))
   // as in a full fit, a powder without a fit row has no value, so its rows count as noPowderModel
   const { records, summary } = fitOverlay(data.records, fitted, pool.filter(held))
   const run = outcomes(data.rows, records, model.interior, foldSplits)
@@ -731,9 +684,7 @@ function crossValidate(options: FitOptions, data: Prepared, model: Model) {
     throw new Refusal(
       `--folds needs ${foldCount} cartridges of the training and validation splits or more, the rows have ${foldOf.size}`,
     )
-  const each = Array.from({ length: foldCount }, (_, fold) =>
-    scoreFold({ options, data, model, pool, foldOf }, fold),
-  )
+  const each = Array.from({ length: foldCount }, (_, fold) => scoreFold({ options, data, model, pool, foldOf }, fold))
   const widths = new Map(
     each.flatMap((f) => {
       const width = widthByBarrel(f.interval.byBarrel)
@@ -763,10 +714,7 @@ function crossValidate(options: FitOptions, data: Prepared, model: Model) {
 /** The params line of a `--folds` run: that of a fit with its options, and the fold rule. */
 function foldParams(options: FitOptions, data: Prepared) {
   const { exponent, pressureSigma, pressureFactor, energy } = options
-  const pressure =
-    pressureSigma === undefined
-      ? undefined
-      : { sigma: pressureSigma, by: pressureFactor ?? 'basis' }
+  const pressure = pressureSigma === undefined ? undefined : { sigma: pressureSigma, by: pressureFactor ?? 'basis' }
   const priors = energy === 'prior' ? priorLines(data.rows, data.records) : energy
   const line = paramsLine(velocitySigmaOf(options), exponent !== undefined, pressure, priors)
   return `${line} folds cartridge ${foldCount} salt ${foldSalt}`
@@ -777,8 +725,7 @@ async function evaluateFolds(spec: string, options: Options, data: Prepared) {
   // each fold is fitted on its own rows, so neither the record values nor a saved fit apply
   if (options.params !== undefined || options.fit !== undefined)
     throw new UsageError('--folds fits each fold and takes no --params or --fit')
-  if (options.leaveOnePowderOut)
-    throw new UsageError('--folds and --leave-one-powder-out do not combine')
+  if (options.leaveOnePowderOut) throw new UsageError('--folds and --leave-one-powder-out do not combine')
   const model = await loadModel(spec)
   const cv = crossValidate(options, data, model)
   const evaluation = groupsOf(cv.scored, cv.halfWidth, options.groupBy)
@@ -803,12 +750,7 @@ export async function verify(options: Options, spec = builtInName): Promise<Veri
   const data = prepare(options)
   const { rows, ...evaluation } = options.folds
     ? await evaluateFolds(spec, options, data)
-    : await evaluateModel(
-        spec,
-        options,
-        data,
-        options.split === 'validation' && options.fit === undefined,
-      )
+    : await evaluateModel(spec, options, data, options.split === 'validation' && options.fit === undefined)
   return {
     schemaVersion,
     notice,
@@ -888,19 +830,14 @@ async function baselineOf(spec: string, options: Options, data: Prepared): Promi
   } = savedResult(spec, 'baseline')
   // its rows were scored by five fits, the candidate's by one
   if (folds) throw new Refusal('the baseline is a --folds result, which compare does not pair')
-  if (split !== options.split)
-    throw new Refusal(`the baseline is a ${split} result, this run is ${options.split}`)
+  if (split !== options.split) throw new Refusal(`the baseline is a ${split} result, this run is ${options.split}`)
   if (inputs.rows !== data.inputs.rows || inputs.records !== data.inputs.records)
     throw new Refusal('the baseline was run on other rows or records')
   return evaluation
 }
 
 /** `compare`: a baseline and a candidate on the same rows and split, with the change per metric. */
-export async function compare(
-  options: Options,
-  baselineSpec: string,
-  candidateSpec: string,
-): Promise<CompareResult> {
+export async function compare(options: Options, baselineSpec: string, candidateSpec: string): Promise<CompareResult> {
   checkSealed(options)
   const data = prepare(options)
   const { rows: baselineRows, ...baseline } = await baselineOf(baselineSpec, options, data)
@@ -926,9 +863,7 @@ export async function compare(
 function changesOf(baseline: Omit<Evaluated, 'rows'>, candidate: Omit<Evaluated, 'rows'>) {
   const by = candidate.grouped?.by
   const sameGroups = by !== undefined && baseline.grouped?.by === by
-  const groupNames = new Set(
-    [baseline, candidate].flatMap((e) => Object.keys(e.grouped?.groups ?? {})),
-  )
+  const groupNames = new Set([baseline, candidate].flatMap((e) => Object.keys(e.grouped?.groups ?? {})))
   const families = new Set([...Object.keys(baseline.byFamily), ...Object.keys(candidate.byFamily)])
   // a baseline saved with one half width for every row measured its coverage against another interval
   const oneWidth = baseline.interval.byBarrel === undefined
@@ -939,24 +874,18 @@ function changesOf(baseline: Omit<Evaluated, 'rows'>, candidate: Omit<Evaluated,
   const classes =
     baseline.bySourceClass !== undefined && candidate.bySourceClass !== undefined
       ? sourceClasses.filter(
-          (c) =>
-            baseline.bySourceClass?.[c] !== undefined || candidate.bySourceClass?.[c] !== undefined,
+          (c) => baseline.bySourceClass?.[c] !== undefined || candidate.bySourceClass?.[c] !== undefined,
         )
       : []
   return {
     overall: changeIn(baseline.overall, candidate.overall),
     ...(classes.length > 0 && {
       bySourceClass: Object.fromEntries(
-        classes.map((c) => [
-          c,
-          changeIn(baseline.bySourceClass?.[c], candidate.bySourceClass?.[c]),
-        ]),
+        classes.map((c) => [c, changeIn(baseline.bySourceClass?.[c], candidate.bySourceClass?.[c])]),
       ),
     }),
     byFamily: Object.fromEntries(
-      [...families]
-        .toSorted(compareKeys)
-        .map((f) => [f, changeIn(baseline.byFamily[f], candidate.byFamily[f])]),
+      [...families].toSorted(compareKeys).map((f) => [f, changeIn(baseline.byFamily[f], candidate.byFamily[f])]),
     ),
     ...(sameGroups && {
       grouped: Object.fromEntries(

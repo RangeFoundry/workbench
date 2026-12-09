@@ -13,15 +13,7 @@ describe('start-card cartridges', () => {
     const r = readRecord(`cartridges/${c.id}.json`)
     expect(r.name).toBe(c.name)
     const least = (side: string, symbol: string) =>
-      Math.min(
-        ...(r.values as Value[])
-          .filter((v) => v.side === side && v.symbol === symbol)
-          .map((v) => v.value),
-      )
-    expect([least('cartridge', 'G1'), least('chamber', 'F'), least('chamber', 'Z')]).toEqual([
-      c.g1,
-      c.land,
-      c.groove,
-    ])
+      Math.min(...(r.values as Value[]).filter((v) => v.side === side && v.symbol === symbol).map((v) => v.value))
+    expect([least('cartridge', 'G1'), least('chamber', 'F'), least('chamber', 'Z')]).toEqual([c.g1, c.land, c.groove])
   })
 })

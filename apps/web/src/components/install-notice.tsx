@@ -30,13 +30,7 @@ export function InstallNotice({ onDismiss }: { onDismiss: () => void }) {
       {t(
         'Add the app to the Home Screen (Share, Add to Home Screen) or on a Mac to the Dock (File, Add to Dock) and save there: Safari deletes the records of a site in a tab after 7 days without a visit. Export all (Save options) keeps a copy.',
       )}
-      <Button
-        display="block"
-        variant="default"
-        mt="xs"
-        size={controlSize.row.button}
-        onClick={onDismiss}
-      >
+      <Button display="block" variant="default" mt="xs" size={controlSize.row.button} onClick={onDismiss}>
         {t('Dismiss')}
       </Button>
     </Message>

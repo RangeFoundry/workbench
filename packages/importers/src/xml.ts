@@ -79,10 +79,7 @@ function skipSpace(text: string, at: number): number {
 }
 
 /** One attribute (white space, name, `=`, a quoted value without `<`) at `at`, else null. */
-function attributeAt(
-  text: string,
-  at: number,
-): { name: string; value: string; length: number } | null {
+function attributeAt(text: string, at: number): { name: string; value: string; length: number } | null {
   const start = skipSpace(text, at)
   const n = start > at ? match(nameAt, text, start) : null
   if (!n) return null
@@ -101,9 +98,7 @@ function attributeAt(
 function tagEndAt(text: string, at: number): { empty: boolean; length: number } | null {
   const i = skipSpace(text, at)
   const empty = text.charAt(i) === '/'
-  return text.charAt(i + (empty ? 1 : 0)) === '>'
-    ? { empty, length: i + (empty ? 2 : 1) - at }
-    : null
+  return text.charAt(i + (empty ? 1 : 0)) === '>' ? { empty, length: i + (empty ? 2 : 1) - at } : null
 }
 
 /** The name and length of an end tag body (`name`, white space, `>`) at `at`, else null. */
@@ -162,8 +157,7 @@ function readAttributes(
     const name = a.name
     if (seen.has(name)) refuseFile('duplicateAttribute', { name, tag: qname })
     seen.add(name)
-    if (seen.size > maxAttributes)
-      refuseFile('tooManyAttributes', { max: maxAttributes, tag: qname })
+    if (seen.size > maxAttributes) refuseFile('tooManyAttributes', { max: maxAttributes, tag: qname })
     spend(remaining, 'characters', a.length)
     if (name !== 'xmlns' && !name.startsWith('xmlns:')) {
       attributes[local(name)] = references(a.value)
@@ -208,16 +202,14 @@ function addText(st: ScanState, t: string): void {
 /** Refuses an XML declaration that names an encoding other than UTF-8. */
 function checkEncoding(pi: string): void {
   const encoding = /^xml\s[\s\S]*?encoding\s*=\s*["']([^"']*)["']/.exec(pi)?.[1]
-  if (encoding !== undefined && encoding.toLowerCase() !== 'utf-8')
-    refuseFile('encodingNotRead', { encoding })
+  if (encoding !== undefined && encoding.toLowerCase() !== 'utf-8') refuseFile('encodingNotRead', { encoding })
 }
 
 /** Closes the element named by the end tag at `lt`; returns the position after the tag. */
 function readEndTag(text: string, lt: number, st: ScanState): number {
   const m = endTagBodyAt(text, lt + 2)
   const top = st.qnames.pop()
-  if (!m || top === undefined || m.name !== top)
-    refuseFile('endTagMismatch', { end: m?.name ?? '', start: top ?? '' })
+  if (!m || top === undefined || m.name !== top) refuseFile('endTagMismatch', { end: m?.name ?? '', start: top ?? '' })
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the path grows with qnames, so it holds the element closed here
   const name = st.path.pop() as string
   st.events.close(name, st.path)

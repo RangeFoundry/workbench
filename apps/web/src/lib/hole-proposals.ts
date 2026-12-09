@@ -43,12 +43,7 @@ export function expectedHoleSize(o: {
 
 /** Corners of the rectangle with opposite corners `a` and `b`, clockwise from top left (y down). */
 export function rectangleFromDiagonal(a: Point, b: Point): Point[] {
-  const [x0, x1, y0, y1] = [
-    Math.min(a.x, b.x),
-    Math.max(a.x, b.x),
-    Math.min(a.y, b.y),
-    Math.max(a.y, b.y),
-  ]
+  const [x0, x1, y0, y1] = [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.y, b.y), Math.max(a.y, b.y)]
   return [
     { x: x0, y: y0 },
     { x: x1, y: y0 },

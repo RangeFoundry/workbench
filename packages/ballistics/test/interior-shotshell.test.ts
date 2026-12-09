@@ -82,9 +82,7 @@ describe('shotshellInterior', () => {
     expect(invalidField({ wadMass: -0.001 })).toBe('wadMass')
     expect(invalidField({ crimpPressure: Number.NaN })).toBe('crimpPressure')
     expect(invalidField({ wadTravel: 0 })).toBe('wadTravel')
-    expect(invalidField({ chamber: { volume: 3e-6, boreDiameter: -1 } })).toBe(
-      'chamber.boreDiameter',
-    )
+    expect(invalidField({ chamber: { volume: 3e-6, boreDiameter: -1 } })).toBe('chamber.boreDiameter')
     expect(invalidField({ chamber: { volume: 0, boreDiameter: 18.42e-3 } })).toBe('chamber.volume')
     expect(invalidField({ wadMass: 0 })).toBeUndefined()
   })

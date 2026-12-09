@@ -1,14 +1,5 @@
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Anchor,
-  Group,
-  NativeSelect,
-  SimpleGrid,
-  Text,
-  Textarea,
-  TextInput,
-} from '@mantine/core'
+import { ActionIcon, Anchor, Group, NativeSelect, SimpleGrid, Text, Textarea, TextInput } from '@mantine/core'
 import { type Case, caseMaterials } from '@rangefoundry/schema'
 import { X } from 'lucide-react'
 import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from 'react'
@@ -84,8 +75,7 @@ export function CaseEditor({
   // the last chosen cartridge: clearing the field does not make the next choice a first one
   const chosen = useRef(data.cartridge ?? '')
   const product = (id: string) => products.find((p) => p.id === id)
-  const label = (p: CaseSummary) =>
-    productLabel({ name: p.name, manufacturer: p.manufacturer }, names)
+  const label = (p: CaseSummary) => productLabel({ name: p.name, manufacturer: p.manufacturer }, names)
   return (
     <section aria-labelledby="library-editor" className="library-editor">
       <Group gap="md" wrap="nowrap" className="page-panel-head library-head">
@@ -118,12 +108,7 @@ export function CaseEditor({
           </Anchor>
         </p>
       )}
-      <SimpleGrid
-        className="firearm-grid"
-        cols={{ base: 1, sm: 2 }}
-        spacing="lg"
-        verticalSpacing="sm"
-      >
+      <SimpleGrid className="firearm-grid" cols={{ base: 1, sm: 2 }} spacing="lg" verticalSpacing="sm">
         <TextInput
           label={i18n._({ id: 'caseEditor.name', message: 'Name' })}
           required
@@ -135,11 +120,7 @@ export function CaseEditor({
           value={data.name ?? ''}
           onChange={(e) => patch({ name: e.currentTarget.value })}
           onBlur={() => setNameLeft(true)}
-          error={
-            nameLeft && !data.name
-              ? i18n._({ id: 'caseEditor.enterName', message: 'Enter a name.' })
-              : undefined
-          }
+          error={nameLeft && !data.name ? i18n._({ id: 'caseEditor.enterName', message: 'Enter a name.' }) : undefined}
         />
         <div className="firearm-row">
           <span className="firearm-label" aria-hidden="true">
@@ -216,12 +197,7 @@ export function CaseEditor({
           value={data.headstamp ?? ''}
           onChange={(e) => patch({ headstamp: e.currentTarget.value || undefined })}
         />
-        <EditorSiField
-          spec={caseGroupCapacitySpec}
-          system={system}
-          si={capacity}
-          onChange={setCapacity}
-        />
+        <EditorSiField spec={caseGroupCapacitySpec} system={system} si={capacity} onChange={setCapacity} />
         {caseGroupFields.map((spec) => (
           <EditorSiField
             key={spec.key}

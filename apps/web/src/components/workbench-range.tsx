@@ -5,14 +5,7 @@ import { Delete as DeleteIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { decimalMark, formatNumber, plainNumber } from '../i18n/number.ts'
-import {
-  limitSay,
-  measuredOf,
-  recordAt,
-  roomFor,
-  type StepKey,
-  withRecord,
-} from '../lib/ladder-records.ts'
+import { limitSay, measuredOf, recordAt, roomFor, type StepKey, withRecord } from '../lib/ladder-records.ts'
 import {
   conditionsText,
   localDate,
@@ -113,9 +106,7 @@ function withoutLastShot(r: LadderRecord) {
   const last = all.at(-1)
   if (!last) return r
   const strings =
-    last.shots.length > 1
-      ? [...all.slice(0, -1), { ...last, shots: last.shots.slice(0, -1) }]
-      : all.slice(0, -1)
+    last.shots.length > 1 ? [...all.slice(0, -1), { ...last, shots: last.shots.slice(0, -1) }] : all.slice(0, -1)
   return setField(r, 'strings', strings.length ? strings : undefined)
 }
 
@@ -130,9 +121,7 @@ function StepRibbon() {
   const ribbon = useRef<HTMLDivElement>(null)
   const selected = ok?.selected
   useEffect(() => {
-    ribbon.current
-      ?.querySelector('[aria-pressed="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    ribbon.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [selected])
   if (!ok || steps.length < 2) return null
   return (
@@ -192,9 +181,7 @@ function StepStats({ step, record, stepName, system }: StepProps & { step: Shown
         </div>
         <div>
           <dt>{t('ES (n)')}</dt>
-          <dd>
-            {measured ? `${v(measured.extremeSpread)} (${plainNumber(measured.count)})` : '–'}
-          </dd>
+          <dd>{measured ? `${v(measured.extremeSpread)} (${plainNumber(measured.count)})` : '–'}</dd>
         </div>
       </dl>
     </section>
@@ -326,13 +313,7 @@ function ShotEntry({
 }
 
 /** The step's shots in the order fired with their marks, and the removal of the last one. */
-function ShotList({
-  record,
-  change,
-  stepName,
-  system,
-  onSaid,
-}: StepProps & { onSaid: (text: string) => void }) {
+function ShotList({ record, change, stepName, system, onSaid }: StepProps & { onSaid: (text: string) => void }) {
   const { t } = useTranslation()
   const shots = (record?.strings ?? []).flatMap((s) => s.shots)
   return (
@@ -470,9 +451,7 @@ function DayConditions({
     const ids = followers.current ?? begin()
     const follows = (r: LadderRecord) => ids.has(stepId(r))
     // no step follows the day: the load stays as it was, so it does not read as changed
-    setLadderRecords((rs) =>
-      rs.some(follows) ? rs.map((r) => (follows(r) ? withWeather(r, now.conditions) : r)) : rs,
-    )
+    setLadderRecords((rs) => (rs.some(follows) ? rs.map((r) => (follows(r) ? withWeather(r, now.conditions) : r)) : rs))
   }
 
   return (
@@ -514,11 +493,7 @@ function DayConditions({
           {error}
         </Text>
       )}
-      {!kept && (
-        <Message severity="error">
-          {t('This browser did not keep the conditions of the day.')}
-        </Message>
-      )}
+      {!kept && <Message severity="error">{t('This browser did not keep the conditions of the day.')}</Message>}
       <Text size="sm" mt="xs">
         {followsDay
           ? t('{step} takes the conditions of the day.', { step: stepName })

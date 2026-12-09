@@ -11,10 +11,7 @@ export type ReaderDiagnostic<Code extends string> = Diagnostic<
 export class ReaderError extends Error {
   readonly diagnostic: ChronoDiagnostic | PressureDiagnostic | FileDiagnostic
 
-  constructor(
-    diagnostic: ChronoDiagnostic | PressureDiagnostic | FileDiagnostic,
-    options?: ErrorOptions,
-  ) {
+  constructor(diagnostic: ChronoDiagnostic | PressureDiagnostic | FileDiagnostic, options?: ErrorOptions) {
     super(diagnostic.code, options)
     this.name = 'ReaderError'
     this.diagnostic = diagnostic
@@ -81,10 +78,7 @@ export type ChronoDiagnostic = ReaderDiagnostic<
 >
 
 /** Throws the refusal `code` with `params`. */
-export function refuse(
-  code: ChronoDiagnostic['code'],
-  params: ChronoDiagnostic['params'] = {},
-): never {
+export function refuse(code: ChronoDiagnostic['code'], params: ChronoDiagnostic['params'] = {}): never {
   throw new ReaderError({ code, params })
 }
 
@@ -106,10 +100,7 @@ export type PressureDiagnostic = ReaderDiagnostic<
 >
 
 /** Throws the pressure-history refusal `code` with `params`. */
-export function refuseTrace(
-  code: PressureDiagnostic['code'],
-  params: PressureDiagnostic['params'] = {},
-): never {
+export function refuseTrace(code: PressureDiagnostic['code'], params: PressureDiagnostic['params'] = {}): never {
   throw new ReaderError({ code, params })
 }
 
@@ -220,10 +211,7 @@ export type FileDiagnostic = ReaderDiagnostic<
 >
 
 /** Throws the file refusal `code` with `params`. */
-export function refuseFile(
-  code: FileDiagnostic['code'],
-  params: FileDiagnostic['params'] = {},
-): never {
+export function refuseFile(code: FileDiagnostic['code'], params: FileDiagnostic['params'] = {}): never {
   throw new ReaderError({ code, params })
 }
 

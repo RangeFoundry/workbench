@@ -112,13 +112,7 @@ class Scene {
     for (const r of [15, 21, 27]) digit(cx + r * 0.7 * mm, cy - r * 0.7 * mm, PAPER)
     digit(cx + 37 * mm, cy + 37 * mm, BLACK)
   }
-  image({
-    noise = 6,
-    gradient,
-  }: {
-    noise?: number
-    gradient?: (x: number, y: number) => number
-  } = {}): RgbaImage {
+  image({ noise = 6, gradient }: { noise?: number; gradient?: (x: number, y: number) => number } = {}): RgbaImage {
     const data = new Uint8ClampedArray(this.width * this.height * 4)
     for (let y = 0; y < this.height; y++)
       for (let x = 0; x < this.width; x++) {
@@ -128,9 +122,7 @@ class Scene {
         const v = defined(this.lum[i]) * f + noise * g
         const c = this.color.get(i)
         data.set(
-          c
-            ? [c[0] * f + noise * g, c[1] * f + noise * g, c[2] * f + noise * g, 255]
-            : [v + 4, v, v - 6, 255],
+          c ? [c[0] * f + noise * g, c[1] * f + noise * g, c[2] * f + noise * g, 255] : [v + 4, v, v - 6, 255],
           i * 4,
         )
       }
@@ -163,10 +155,7 @@ function expectTop(found: HoleProposal[], truth: Point[], tol: number) {
 
 /** The proposals of a run from the hole under `at`. */
 function from(s: Scene, at: Point, extra: Partial<HoleDetectionInput> = {}) {
-  return detectFromExample(
-    { image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet, ...extra },
-    at,
-  )
+  return detectFromExample({ image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet, ...extra }, at)
 }
 
 describe('detectFromExample', () => {
@@ -188,9 +177,7 @@ describe('detectFromExample', () => {
     }
     const first = from(s, defined(truth[0]))?.proposals ?? []
     expect(new Set(first.map((p) => p.clusterId)).size).toBe(3)
-    expect(first.map((p) => p.confidence)).toEqual(
-      first.map((p) => p.confidence).toSorted((a, b) => b - a),
-    )
+    expect(first.map((p) => p.confidence)).toEqual(first.map((p) => p.confidence).toSorted((a, b) => b - a))
   })
 
   it('reports the polarity, the color and the size of the picked hole', () => {
@@ -232,11 +219,7 @@ describe('detectFromExample on a printed face', () => {
     const found = from(s, defined(truth[0]))?.proposals ?? []
     expectTop(found, truth, 0.12)
     // the hole on paper is dark: its own example finds it
-    expect(
-      from(s, onPaper)?.proposals.some(
-        (p) => Math.hypot(p.x - onPaper.x, p.y - onPaper.y) < 0.1 * D,
-      ),
-    ).toBe(true)
+    expect(from(s, onPaper)?.proposals.some((p) => Math.hypot(p.x - onPaper.x, p.y - onPaper.y) < 0.1 * D)).toBe(true)
   })
 
   it('finds holes under a curled-paper brightness gradient', () => {
@@ -293,10 +276,7 @@ describe('detectFromExample with touching holes and holes smaller than the bulle
     for (const prior of [0.85, 1, 1.25]) {
       const found = from(s, defined(truth[0]), { expectedHoleDiameter: bullet * prior })
       expectHoles(found?.proposals ?? [], truth, 0.12)
-      expect(
-        Math.abs((found?.holeDiameter ?? 0) / (d / pxPerM) - 1),
-        `prior ${prior}`,
-      ).toBeLessThan(0.3)
+      expect(Math.abs((found?.holeDiameter ?? 0) / (d / pxPerM) - 1), `prior ${prior}`).toBeLessThan(0.3)
     }
   })
 })
@@ -360,11 +340,7 @@ describe('autoDetect and findHoles', () => {
       { x: 450, y: 600 },
     ]
     for (const t of truth) s.hole(t, 150)
-    expectHoles(
-      detectHoles({ image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet }),
-      truth,
-      0.1,
-    )
+    expectHoles(detectHoles({ image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet }), truth, 0.1)
   })
 
   it('proposes nothing on blank paper, also with noise and a brightness gradient', () => {
@@ -392,20 +368,14 @@ describe('autoDetect and findHoles on print, a stain and a backing color', () =>
       { x: 500, y: 420 },
     ]
     for (const t of truth) s.hole(t, 60)
-    expectHoles(
-      detectHoles({ image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet }),
-      truth,
-      0.1,
-    )
+    expectHoles(detectHoles({ image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet }), truth, 0.1)
     expectHoles(from(s, defined(truth[0]))?.proposals ?? [], truth, 0.1)
   })
 
   it('proposes nothing from a single stain', () => {
     const s = new Scene(600, 400)
     s.hole({ x: 300, y: 200 }, 60)
-    expect(
-      detectHoles({ image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet }),
-    ).toEqual([])
+    expect(detectHoles({ image: s.image(), region: all(s), pxPerM, expectedHoleDiameter: bullet })).toEqual([])
   })
 
   it('with a backing color looks for that color only', () => {
@@ -498,15 +468,11 @@ describe('a large region and invalid input', () => {
   it('finds 12 holes on a 4000 x 3000 px region with 4 px work blocks', () => {
     const s = new Scene(4000, 3000)
     const truth: Point[] = []
-    for (let k = 0; k < 12; k++)
-      truth.push({ x: 300 + (k % 4) * 1000, y: 400 + Math.floor(k / 4) * 1000 })
+    for (let k = 0; k < 12; k++) truth.push({ x: 300 + (k % 4) * 1000, y: 400 + Math.floor(k / 4) * 1000 })
     for (const t of truth) s.hole(t, 60)
     const image = s.image()
     const start = performance.now()
-    const found = detectFromExample(
-      { image, region: all(s), pxPerM, expectedHoleDiameter: bullet },
-      defined(truth[0]),
-    )
+    const found = detectFromExample({ image, region: all(s), pxPerM, expectedHoleDiameter: bullet }, defined(truth[0]))
     const ms = performance.now() - start
     expectHoles(found?.proposals ?? [], truth, 0.1)
     // the time is a measure, not a check: it depends on the machine
@@ -535,9 +501,7 @@ describe('a large region and invalid input', () => {
         ],
       },
     ])
-      expect(() => detectHoles({ ...ok, ...bad }), JSON.stringify(Object.keys(bad))).toThrow(
-        RangeError,
-      )
+      expect(() => detectHoles({ ...ok, ...bad }), JSON.stringify(Object.keys(bad))).toThrow(RangeError)
   })
 })
 
@@ -595,9 +559,7 @@ describe('workBlockSize', () => {
       [60, 20000, 20000],
     ] satisfies [number, number, number][]) {
       const s = workBlockSize(hole, w, h)
-      expect(Math.ceil(w / s) * Math.ceil(h / s), `${hole} ${w} ${h}`).toBeLessThanOrEqual(
-        MAX_WORK_PIXELS,
-      )
+      expect(Math.ceil(w / s) * Math.ceil(h / s), `${hole} ${w} ${h}`).toBeLessThanOrEqual(MAX_WORK_PIXELS)
       expect(hole / s).toBeGreaterThanOrEqual(4)
     }
   })

@@ -1,11 +1,4 @@
-import type {
-  Bullet,
-  Cartridge,
-  CatalogueCase,
-  CatalogueSession,
-  Powder,
-  SpecValue,
-} from '@rangefoundry/schema'
+import type { Bullet, Cartridge, CatalogueCase, CatalogueSession, Powder, SpecValue } from '@rangefoundry/schema'
 
 /** A rule violation, identified by `finding` so that a record can acknowledge it. */
 export type Finding = {
@@ -20,12 +13,7 @@ function near(actual: number, expected: number) {
 const diameterSymbols = ['P1', 'P2', 'R1', 'H1', 'H2']
 const lengthOrder = ['L1', 'L2', 'L3', 'L6']
 
-function findSpecValue(
-  values: SpecValue[],
-  side: SpecValue['side'],
-  symbol: string,
-  variant?: string,
-) {
+function findSpecValue(values: SpecValue[], side: SpecValue['side'], symbol: string, variant?: string) {
   return values.find((v) => v.side === side && v.symbol === symbol && v.variant === variant)?.value
 }
 
@@ -169,8 +157,7 @@ function topBand(ballisticCoefficients: BallisticCoefficients, model: 'G1' | 'G7
   return ballisticCoefficients
     .filter((b) => b.dragModel === model)
     .reduce<BallisticCoefficients[number] | undefined>(
-      (best, b) =>
-        !best || (b.minVelocity?.value ?? 0) > (best.minVelocity?.value ?? 0) ? b : best,
+      (best, b) => (!best || (b.minVelocity?.value ?? 0) > (best.minVelocity?.value ?? 0) ? b : best),
       undefined,
     )
 }
@@ -194,10 +181,7 @@ function checkG7G1Ratio(ballisticCoefficients: BallisticCoefficients): Finding[]
 /** Each coefficient within the range of its drag model, and the G7 to G1 ratio of one pair. */
 function checkBallisticCoefficients(bullet: Bullet): Finding[] {
   const ballisticCoefficients = bullet.ballisticCoefficients ?? []
-  return [
-    ...checkCoefficientRanges(ballisticCoefficients),
-    ...checkG7G1Ratio(ballisticCoefficients),
-  ]
+  return [...checkCoefficientRanges(ballisticCoefficients), ...checkG7G1Ratio(ballisticCoefficients)]
 }
 
 /** Length between 1 and 7 diameters. */
@@ -293,8 +277,7 @@ export function checkCase(
         message: `${key === 'mass' ? 'mass' : 'flash hole'} ${v} ${unit} is outside ${min} to ${max} ${unit}`,
       })
   }
-  if (record.waterCapacity)
-    out.push(...checkCapacity({ waterCapacity: record.waterCapacity }, spec))
+  if (record.waterCapacity) out.push(...checkCapacity({ waterCapacity: record.waterCapacity }, spec))
   return out
 }
 
@@ -342,9 +325,7 @@ function checkThermochemistry(thermochemistry: NonNullable<Powder['thermochemist
       message: `molar mass ${thermochemistry.molarMass.min} kg/kmol is not above ${molarMassMin} kg/kmol (H)`,
     })
   }
-  const ideal =
-    (universalGasConstant * thermochemistry.flameTemperature.value) /
-    thermochemistry.molarMass.value
+  const ideal = (universalGasConstant * thermochemistry.flameTemperature.value) / thermochemistry.molarMass.value
   if (!(Math.abs(thermochemistry.impetus.value - ideal) <= 0.005 * ideal)) {
     findings.push({
       finding: 'impetus-ideal-gas',
@@ -371,10 +352,7 @@ function checkThermochemistry(thermochemistry: NonNullable<Powder['thermochemist
  * solver's temperature bracket, above the lightest species and against the ideal gas.
  */
 export function checkPowder(powder: Powder): Finding[] {
-  return [
-    ...checkBulkDensity(powder),
-    ...(powder.thermochemistry ? checkThermochemistry(powder.thermochemistry) : []),
-  ]
+  return [...checkBulkDensity(powder), ...(powder.thermochemistry ? checkThermochemistry(powder.thermochemistry) : [])]
 }
 
 /** World air temperature extremes, degC (WMO 2025). */
@@ -391,10 +369,7 @@ function checkShotStrings(strings: CatalogueSession['strings']): Finding[] {
   strings.forEach((string, i) => {
     // Powder takes the temperature of its surroundings: not below the coldest air recorded.
     const propellantTemperature = string.propellantTemperature?.value
-    if (
-      propellantTemperature !== undefined &&
-      !(propellantTemperature >= airTemperatureRange.min)
-    ) {
+    if (propellantTemperature !== undefined && !(propellantTemperature >= airTemperatureRange.min)) {
       findings.push({
         finding: 'propellant-temperature-range',
         message: `string ${i + 1}: propellant temperature ${propellantTemperature} degC is below ${airTemperatureRange.min} degC`,
@@ -415,8 +390,7 @@ function checkShotStrings(strings: CatalogueSession['strings']): Finding[] {
 /** Relative humidity within 0 to 100 %. */
 function checkHumidity(conditions: CatalogueSession['conditions']): Finding[] {
   const relativeHumidity = conditions.relativeHumidity?.value
-  if (relativeHumidity === undefined || (relativeHumidity >= 0 && relativeHumidity <= 100))
-    return []
+  if (relativeHumidity === undefined || (relativeHumidity >= 0 && relativeHumidity <= 100)) return []
   return [
     {
       finding: 'humidity-range',

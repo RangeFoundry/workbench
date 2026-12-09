@@ -14,40 +14,28 @@ const chronoMessages: Record<ChronoDiagnostic['code'], Message> = {
     'string {string}: shots {shots} outside {min} to {max} m/s; check the unit, the column and statistics rows',
   ),
   noShots: msg('no shots found'),
-  unitDiffersFromCaller: msg(
-    'velocity unit "{text}" ({unit}) in the file differs from {caller} named by the caller',
-  ),
+  unitDiffersFromCaller: msg('velocity unit "{text}" ({unit}) in the file differs from {caller} named by the caller'),
   unknownUnit: msg('velocity unit "{text}" is unknown; name the unit to import this file'),
   missingUnit: msg('velocity unit missing is unknown; name the unit to import this file'),
-  unknownUnitNamedByCaller: msg(
-    'velocity unit "{text}" in the file; using {unit} as named by the caller',
-  ),
-  missingUnitNamedByCaller: msg(
-    'velocity unit missing in the file; using {unit} as named by the caller',
-  ),
+  unknownUnitNamedByCaller: msg('velocity unit "{text}" in the file; using {unit} as named by the caller'),
+  missingUnitNamedByCaller: msg('velocity unit missing in the file; using {unit} as named by the caller'),
   velocityNotNumber: msg('velocity "{cell}" is not a number'),
   velocityNotPositive: msg('velocity "{cell}" is not positive'),
   skipRowsNotWhole: msg('skipRows must be a whole number >= 0'),
-  skipRowsWithHeaderText: msg(
-    'skipRows applies only when every column is a number; the header row is found by name',
-  ),
+  skipRowsWithHeaderText: msg('skipRows applies only when every column is a number; the header row is found by name'),
   columnBelowOne: msg('column {column} = {number}: column numbers count from 1'),
   emptyHeaderText: msg('column {column}: empty header text'),
   noHeaderRow: msg('no header row holds {names}'),
   commaMaySplit: msg(
     '{rows}: "{cells}" may be a velocity with a decimal comma or a thousands separator split by the delimiter; check the values or {remedy}',
   ),
-  commaMayCutVelocity: msg(
-    '"{cells}" may be one velocity with a decimal comma or a thousands separator; {remedy}',
-  ),
+  commaMayCutVelocity: msg('"{cells}" may be one velocity with a decimal comma or a thousands separator; {remedy}'),
   cellCountDiffers: msg('{cells} cells, row {firstRow} has {firstCells}'),
   moreCellsThanHeader: msg('{cells} cells, the header has {header}'),
   moreCellsThanHeaderComma: msg(
     '{cells} cells, the header has {header}; an unquoted comma inside a cell (a decimal comma or a thousands separator) splits it: {remedy}',
   ),
-  unitCellDiffersFromHeader: msg(
-    'velocityUnit "{cell}" differs from "{token}" in the velocity header "{header}"',
-  ),
+  unitCellDiffersFromHeader: msg('velocityUnit "{cell}" differs from "{token}" in the velocity header "{header}"'),
   coldBoreUnknown: msg('coldBore "{text}" is not one of {choices} or empty'),
   noVelocity: msg('no velocity; skipped'),
   stringReturns: msg('string "{label}" returns after another string; read as a new string'),
@@ -62,9 +50,7 @@ const chronoMessages: Record<ChronoDiagnostic['code'], Message> = {
   dateFromOption: msg('no date read; {date} taken from the date option'),
   noShotRows: msg('no shot rows; skipped'),
   noStringOnDate: msg('no string on {date}; dates in the file: {dates}'),
-  severalDays: msg(
-    'strings from several days ({dates}); enter the date, or import one day with the date option',
-  ),
+  severalDays: msg('strings from several days ({dates}); enter the date, or import one day with the date option'),
   notSessionJson: msg('not a RangeFoundry session JSON file: "format" must be "{format}"'),
   versionUnsupported: msg('version {version} is not supported; expected 1'),
   memberNotPositive: msg('{path}: must be a positive number'),
@@ -101,8 +87,7 @@ function rowsText(rows: readonly string[], t: Translator['t']) {
 
 /** A value as the message shows it: lists joined, the comma remedy and the comma rows in words. */
 function shown(name: string, v: string | number | readonly string[], t: Translator['t']) {
-  if (name === 'remedy' && typeof v === 'string' && Object.hasOwn(remedies, v))
-    return t(remedies[v as CommaRemedy])
+  if (name === 'remedy' && typeof v === 'string' && Object.hasOwn(remedies, v)) return t(remedies[v as CommaRemedy])
   if (name === 'computed' && typeof v === 'number') return fixedNumber(v, 1)
   if (typeof v !== 'object') return v
   if (name === 'rows') return rowsText(v, t)
@@ -110,8 +95,7 @@ function shown(name: string, v: string | number | readonly string[], t: Translat
 }
 
 /** True for a diagnostic of a chronograph reader, which `chronoDiagnosticText` words. */
-const isChronoDiagnostic = (d: { code: string }): d is ChronoDiagnostic =>
-  Object.hasOwn(chronoMessages, d.code)
+const isChronoDiagnostic = (d: { code: string }): d is ChronoDiagnostic => Object.hasOwn(chronoMessages, d.code)
 
 /** What a chronograph reader warned of or refused, in the language of `t`: the worksheet and row first where named. */
 export function chronoDiagnosticText(d: ChronoDiagnostic, t: Translator['t']): string {
@@ -119,9 +103,7 @@ export function chronoDiagnosticText(d: ChronoDiagnostic, t: Translator['t']): s
   const values = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, shown(k, v, t)]))
   const text = t(chronoMessages[d.code], values)
   const atRow = typeof row === 'number' ? t('row {row}: {text}', { row, text }) : text
-  return typeof worksheet === 'number'
-    ? t('worksheet {worksheet}: {text}', { worksheet, text: atRow })
-    : atRow
+  return typeof worksheet === 'number' ? t('worksheet {worksheet}: {text}', { worksheet, text: atRow }) : atRow
 }
 
 /** Why a chronograph file was not read, in the language of `t`: a chronograph or file reader's refusal, `chrono.ts`'s own, or another error's message. */

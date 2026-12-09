@@ -28,10 +28,7 @@ export type LadderImpact =
   | { status: 'ready'; points: ImpactPoint[]; varies: boolean; level: number }
 
 /** Velocity of a linked shot, m/s; none when the session is not at hand or the shot is excluded. */
-function velocityOf(
-  chrono: NonNullable<ShotGroup['shots'][number]['chrono']>,
-  sessions: readonly SessionRecord[],
-) {
+function velocityOf(chrono: NonNullable<ShotGroup['shots'][number]['chrono']>, sessions: readonly SessionRecord[]) {
   const session = sessions.find((s) => sessionRef(s.id) === chrono.session)
   const shot = session?.data.strings[chrono.string]?.shots[chrono.shot]
   return shot && !shot.excluded ? toSi('velocity', shot.velocity.value) : undefined
@@ -81,9 +78,7 @@ export function ladderImpact(
   const slope = slopeAt(first.distance)
   if (slope === undefined) return { status: 'slope' }
   const impact = ladderImpactResiduals(
-    steps.map(
-      (s): ImpactStep => ({ charge: s.charge, heights: s.heights, velocities: s.velocities }),
-    ),
+    steps.map((s): ImpactStep => ({ charge: s.charge, heights: s.heights, velocities: s.velocities })),
     slope,
     level,
   )

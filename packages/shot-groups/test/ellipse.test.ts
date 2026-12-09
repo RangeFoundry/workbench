@@ -69,11 +69,7 @@ describe('ransacEllipse', () => {
     const rnd = seededUniforms(5)
     const good = ring(truth, 150)
     const junk = Array.from({ length: 100 }, () => ({ x: 600 * rnd(), y: 450 * rnd() }))
-    const fit = ransacEllipse(
-      [...good, ...junk],
-      { tolerance: 1, minPoints: 100 },
-      seededUniforms(2),
-    )
+    const fit = ransacEllipse([...good, ...junk], { tolerance: 1, minPoints: 100 }, seededUniforms(2))
     expect(fit).toBeDefined()
     if (!fit) return
     expect(Math.abs(meanRadius(fit.ellipse) / meanRadius(truth) - 1)).toBeLessThan(0.01)
@@ -85,31 +81,18 @@ describe('ransacEllipse', () => {
     const junk = Array.from({ length: 80 }, () => ({ x: 600 * rnd(), y: 450 * rnd() }))
     expect(ransacEllipse(junk, { tolerance: 1, minPoints: 60 }, seededUniforms(1))).toBeUndefined()
     expect(
-      ransacEllipse(
-        ring(truth),
-        { tolerance: 1, minPoints: 50, accept: (e) => e.semiMajor < 100 },
-        seededUniforms(1),
-      ),
+      ransacEllipse(ring(truth), { tolerance: 1, minPoints: 50, accept: (e) => e.semiMajor < 100 }, seededUniforms(1)),
     ).toBeUndefined()
   })
 })
 
 describe('largestGap', () => {
   it('is the largest angle without a point around the center', () => {
-    const half = ring(
-      { centreX: 0, centreY: 0, semiMajor: 10, semiMinor: 10, angle: 0 },
-      50,
-      0,
-      Math.PI,
-    )
+    const half = ring({ centreX: 0, centreY: 0, semiMajor: 10, semiMinor: 10, angle: 0 }, 50, 0, Math.PI)
     expect(largestGap(half, 0, 0)).toBeGreaterThan(Math.PI - 0.2)
-    expect(
-      largestGap(
-        ring({ centreX: 0, centreY: 0, semiMajor: 10, semiMinor: 10, angle: 0 }, 60),
-        0,
-        0,
-      ),
-    ).toBeLessThan(0.2)
+    expect(largestGap(ring({ centreX: 0, centreY: 0, semiMajor: 10, semiMinor: 10, angle: 0 }, 60), 0, 0)).toBeLessThan(
+      0.2,
+    )
     expect(largestGap([], 0, 0)).toBeCloseTo(2 * Math.PI, 12)
   })
 })
@@ -123,9 +106,7 @@ const image = (x: number, y: number) => {
 /** The image of the circle of radius r about the origin as a conic, through a fine polyline. */
 const circleImage = (r: number) => {
   const c = fitEllipse(
-    Array.from({ length: 360 }, (_, k) =>
-      image(r * Math.cos((k * Math.PI) / 180), r * Math.sin((k * Math.PI) / 180)),
-    ),
+    Array.from({ length: 360 }, (_, k) => image(r * Math.cos((k * Math.PI) / 180), r * Math.sin((k * Math.PI) / 180))),
   )
   if (!c) throw new Error('no ellipse')
   return c

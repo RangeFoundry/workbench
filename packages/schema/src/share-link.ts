@@ -7,17 +7,13 @@ export const maxShareLinkChars = 8000
 const fragmentKey = '#record='
 
 /** Why a share link was not read. */
-export type ShareLinkDiagnostic =
-  | Diagnostic<'damagedLink'>
-  | Diagnostic<'longLink', { maxChars: number }>
+export type ShareLinkDiagnostic = Diagnostic<'damagedLink'> | Diagnostic<'longLink', { maxChars: number }>
 
 /** The records of a share link as its file reads them, or why the link was not read. */
 export type ShareLinkRead = UserDataRead | { ok: false; diagnostic: ShareLinkDiagnostic }
 
-const through = async (
-  bytes: Uint8Array<ArrayBuffer>,
-  t: CompressionStream | DecompressionStream,
-) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(t)).arrayBuffer())
+const through = async (bytes: Uint8Array<ArrayBuffer>, t: CompressionStream | DecompressionStream) =>
+  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(t)).arrayBuffer())
 
 /**
  * `page` with `records` in the fragment: the file text, deflate-compressed, base64url; a browser
@@ -42,9 +38,7 @@ export async function readShareLink(hash: string): Promise<ShareLinkRead | undef
   try {
     const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
-    const text = new TextDecoder().decode(
-      await through(bytes, new DecompressionStream('deflate-raw')),
-    )
+    const text = new TextDecoder().decode(await through(bytes, new DecompressionStream('deflate-raw')))
     return readUserDataFile(text)
   } catch {
     return { ok: false, diagnostic: { code: 'damagedLink', params: {} } }

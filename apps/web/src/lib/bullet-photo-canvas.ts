@@ -104,12 +104,7 @@ function drawPoints(g: CanvasRenderingContext2D, px: number, points: Point[]) {
 }
 
 /** Draws the photograph and everything over it. */
-export function paintPhoto(
-  g: CanvasRenderingContext2D,
-  photo: HTMLCanvasElement,
-  tint: HTMLCanvasElement,
-  v: View,
-) {
+export function paintPhoto(g: CanvasRenderingContext2D, photo: HTMLCanvasElement, tint: HTMLCanvasElement, v: View) {
   g.clearRect(0, 0, photo.width, photo.height)
   g.drawImage(photo, 0, 0)
   if (v.hasCut) g.drawImage(tint, 0, 0)

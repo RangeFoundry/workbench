@@ -22,13 +22,7 @@ import {
   shownQuantities,
 } from '../lib/interior-chart.ts'
 import { nth } from '../lib/nth.ts'
-import {
-  energySplit,
-  type PlaybackResult,
-  playbackEvents,
-  powderSplit,
-  sampler,
-} from '../lib/playback.ts'
+import { energySplit, type PlaybackResult, playbackEvents, powderSplit, sampler } from '../lib/playback.ts'
 import { controlSize } from '../lib/theme.ts'
 import {
   formatQuantity,
@@ -178,10 +172,7 @@ export function InteriorChart({
       t('Breech pressure ({unit})', { unit: system.pressure.symbol }),
       formatQuantity('pressure', system, s.breechPressure),
     ],
-    [
-      t('Velocity ({unit})', { unit: system.velocity.symbol }),
-      formatQuantity('velocity', system, s.velocity),
-    ],
+    [t('Velocity ({unit})', { unit: system.velocity.symbol }), formatQuantity('velocity', system, s.velocity)],
     [
       t('Energy ({unit})', { unit: system.energy.symbol }),
       formatQuantity('energy', system, 0.5 * mass * s.velocity ** 2),
@@ -194,9 +185,7 @@ export function InteriorChart({
     ...playbackEvents(r, t),
     ...(z1Event ? [{ ...z1Event, label: t('z1: the second burn stage starts') }] : []),
   ].sort((a, b) => a.time - b.time)
-  const stepName = ladder
-    ? (step.value ?? t('Step {step}', { step: step.label ?? step.n }))
-    : t('Nominal load')
+  const stepName = ladder ? (step.value ?? t('Step {step}', { step: step.label ?? step.n })) : t('Nominal load')
   const readout = (s: ReturnType<typeof at>) =>
     t('{step}: {values}', {
       step: stepName,
@@ -311,9 +300,7 @@ export function InteriorChart({
         })
       : t('Lines mark {events}.', { events: marked }),
     lot?.length ? t("Dotted: the selected step at the lot's slower and faster burn rate.") : '',
-    ladder
-      ? t('The Ladder table gives the values.')
-      : t('The Data button opens the values as a table.'),
+    ladder ? t('The Ladder table gives the values.') : t('The Data button opens the values as a table.'),
   ]
     .filter(Boolean)
     .join(' ')
@@ -383,12 +370,7 @@ export function InteriorChart({
       {withPressure && !lines && (
         <p className="note">{t('No compared pressure limit for this result: no limit lines.')}</p>
       )}
-      <AppModal
-        opened={dataOpen}
-        onClose={() => setDataOpen(false)}
-        title={t('Chart data')}
-        size="auto"
-      >
+      <AppModal opened={dataOpen} onClose={() => setDataOpen(false)} title={t('Chart data')} size="auto">
         {downloads}
         <PanelTable
           label={t('Events')}
@@ -427,12 +409,8 @@ export function InteriorChart({
         </PanelTable>
         <h3>{t('Powder at the muzzle')}</h3>
         <ul>
-          <li>
-            {t('Burnt before the bullet moves: {share}', { share: percentText(split.before) })}
-          </li>
-          <li>
-            {t('Burnt while the bullet travels: {share}', { share: percentText(split.travel) })}
-          </li>
+          <li>{t('Burnt before the bullet moves: {share}', { share: percentText(split.before) })}</li>
+          <li>{t('Burnt while the bullet travels: {share}', { share: percentText(split.travel) })}</li>
           <li>{t('Unburnt at the muzzle: {share}', { share: percentText(split.unburnt) })}</li>
         </ul>
         <PanelTable

@@ -68,9 +68,7 @@ describe('chamberOf', () => {
 
   it('gives no values without a cartridge L3 and leaves out the chamber values a sheet lacks', () => {
     const l3 = { side: 'cartridge', symbol: 'L3', quantity: 'length', value: 51.18 } as const
-    expect(
-      chamberOf(spec.values.filter((v) => !(v.side === 'cartridge' && v.symbol === 'L3'))),
-    ).toBeUndefined()
+    expect(chamberOf(spec.values.filter((v) => !(v.side === 'cartridge' && v.symbol === 'L3')))).toBeUndefined()
     expect(chamberOf([l3])).toEqual({
       caseLength: 51.18,
       cartridgeL6: undefined,
@@ -321,10 +319,7 @@ describe('leadeContact', () => {
   })
 
   it('names the missing chamber values', () => {
-    const c = leadeContact(
-      { ...chamber, leadeStart: undefined, leadeEnd: undefined, leadeAngle: undefined },
-      7.823,
-    )
+    const c = leadeContact({ ...chamber, leadeStart: undefined, leadeEnd: undefined, leadeAngle: undefined }, 7.823)
     expect(c).toEqual({ missing: ['s or G', 'i'] })
   })
 
@@ -353,9 +348,7 @@ describe('seat', () => {
       coal: 71.12,
       lengthSource: 'measured' as const,
     }
-    expect(intrusion({ ...tip, unit: 'in' }).notes.join(' ')).toContain(
-      `0.015 d, ${lengthText(depth, 'in')} in.`,
-    )
+    expect(intrusion({ ...tip, unit: 'in' }).notes.join(' ')).toContain(`0.015 d, ${lengthText(depth, 'in')} in.`)
     expect(intrusion(tip).notes.join(' ')).toContain(`0.015 d, ${+depth.toFixed(3)} mm.`)
   })
 
@@ -365,9 +358,7 @@ describe('seat', () => {
       const c = leadeContact(chamber, g1 + 0.1, unit)
       return 'note' in c ? c.note : undefined
     }
-    expect(at()).toBe(
-      `The bullet diameter ${g1 + 0.1} mm is not below G1 ${g1} mm: contact taken at the leade start.`,
-    )
+    expect(at()).toBe(`The bullet diameter ${g1 + 0.1} mm is not below G1 ${g1} mm: contact taken at the leade start.`)
     expect(at('in')).toBe(
       `The bullet diameter ${lengthText(g1 + 0.1, 'in')} in is not below G1 ${lengthText(g1, 'in')} in: contact taken at the leade start.`,
     )
@@ -422,10 +413,7 @@ describe('seat', () => {
     const s = seat({ ...base, bullet: flat, by: { kind: 'overallLength', value: 71.12 } })
     const depth = 30 - (71.12 - 51.18)
     expect(s.caseVolume?.value).toBeCloseTo(3.571 / waterDensity, 9)
-    expect(s.volumeBehindBullet?.value).toBeCloseTo(
-      3.571 / waterDensity - cylinder(7.823, depth) / 1000,
-      9,
-    )
+    expect(s.volumeBehindBullet?.value).toBeCloseTo(3.571 / waterDensity - cylinder(7.823, depth) / 1000, 9)
     expect(s.volumeBehindBullet?.tag).toBe('derived')
   })
 
@@ -437,19 +425,14 @@ describe('seat', () => {
       bullet: { ...boatTail, base: { type: 'flat' } },
       by: { kind: 'overallLength', value: coal },
     })
-    expect(tail.volumeBehindBullet?.value).toBeGreaterThan(
-      noTail.volumeBehindBullet?.value as number,
-    )
+    expect(tail.volumeBehindBullet?.value).toBeGreaterThan(noTail.volumeBehindBullet?.value as number)
     expect(tail.volumeBehindBullet?.tag).toBe('approximate')
   })
 
   it('flags the volume approximate over an assumed flat base, also with the seated part before the nose', () => {
     // alpha-30425: base.length without base.type, seated in the shank at COAL 72
     const untyped: BulletDimensions = { ...boatTail, base: { length: 5.664 } }
-    for (const bullet of [
-      untyped,
-      { ...boatTail, base: { type: 'boat-tail' } } as BulletDimensions,
-    ]) {
+    for (const bullet of [untyped, { ...boatTail, base: { type: 'boat-tail' } } as BulletDimensions]) {
       const s = seat({ ...base, bullet, by: { kind: 'overallLength', value: 72 } })
       expect(s.depth.value).toBeLessThan(bullet.length - (bullet.noseLength as number))
       expect(s.volumeBehindBullet?.tag).toBe('approximate')
@@ -606,19 +589,13 @@ describe('seat', () => {
   })
 
   it('refuses CBTO without a bullet base-to-ogive', () => {
-    expect(() =>
-      seat({ ...base, bullet: boatTail, by: { kind: 'baseToOgive', value: 52 } }),
-    ).toThrow(/base-to-ogive/)
+    expect(() => seat({ ...base, bullet: boatTail, by: { kind: 'baseToOgive', value: 52 } })).toThrow(/base-to-ogive/)
   })
 
   it('throws the reason of a bullet whose dimensions form no outline', () => {
     const bullet = { ...boatTail, noseLength: 40 }
-    expect(() => seat({ ...base, bullet, by: { kind: 'overallLength', value: 70 } })).toThrow(
-      RangeError,
-    )
-    expect(() => seat({ ...base, bullet, by: { kind: 'overallLength', value: 70 } })).toThrow(
-      /nose length/,
-    )
+    expect(() => seat({ ...base, bullet, by: { kind: 'overallLength', value: 70 } })).toThrow(RangeError)
+    expect(() => seat({ ...base, bullet, by: { kind: 'overallLength', value: 70 } })).toThrow(/nose length/)
   })
 
   it('reports contact at the leade without clamping the bullet', () => {

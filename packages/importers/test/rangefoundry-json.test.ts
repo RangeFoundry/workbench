@@ -19,11 +19,7 @@ const file = {
   strings: [
     {
       label: 'A',
-      shots: [
-        { velocity: 853.5, coldBore: true },
-        { velocity: 856.1 },
-        { velocity: 700, excluded: 'flyer' },
-      ],
+      shots: [{ velocity: 853.5, coldBore: true }, { velocity: 856.1 }, { velocity: 700, excluded: 'flyer' }],
     },
     // a shot left out in range mode
     { shots: [{ velocity: 862.9 }, { velocity: 701, excluded: true }] },
@@ -42,11 +38,7 @@ const refusals: [string, object, object][] = [
     { ...file, strings: [{ shots: [{ velocity: '800' }] }] },
     at('memberNotPositive', 'strings[0].shots[0].velocity'),
   ],
-  [
-    'no velocity',
-    { ...file, strings: [{ shots: [{}] }] },
-    at('velocityRequired', 'strings[0].shots[0].velocity'),
-  ],
+  ['no velocity', { ...file, strings: [{ shots: [{}] }] }, at('velocityRequired', 'strings[0].shots[0].velocity')],
   [
     'zero velocity',
     { ...file, strings: [{ shots: [{ velocity: 0 }] }] },
@@ -68,21 +60,13 @@ const refusals: [string, object, object][] = [
   ],
   ['text date', { ...file, date: 20260305 }, at('memberNotDate', 'date')],
   ['device as text', { ...file, device: 'radar' }, at('memberNotObject', 'device')],
-  [
-    'empty model',
-    { ...file, device: { kind: 'other', model: '' } },
-    at('memberNotText', 'device.model'),
-  ],
+  ['empty model', { ...file, device: { kind: 'other', model: '' } }, at('memberNotText', 'device.model')],
   [
     'number maker',
     { ...file, device: { kind: 'other', manufacturerName: 7 } },
     at('memberNotText', 'device.manufacturerName'),
   ],
-  [
-    'negative distance',
-    { ...file, muzzleDistance: -1 },
-    at('memberNotPositive', '.muzzleDistance'),
-  ],
+  ['negative distance', { ...file, muzzleDistance: -1 }, at('memberNotPositive', '.muzzleDistance')],
   ['empty note', { ...file, note: '' }, at('memberNotText', 'note')],
   ['string as list', { ...file, strings: [[]] }, at('memberNotObject', 'strings[0]')],
   [
@@ -90,11 +74,7 @@ const refusals: [string, object, object][] = [
     { ...file, strings: [{ label: 1, shots: [{ velocity: 800 }] }] },
     at('memberNotText', 'strings[0].label'),
   ],
-  [
-    'shot as number',
-    { ...file, strings: [{ shots: [800] }] },
-    at('memberNotObject', 'strings[0].shots[0]'),
-  ],
+  ['shot as number', { ...file, strings: [{ shots: [800] }] }, at('memberNotObject', 'strings[0].shots[0]')],
   [
     'text cold bore',
     { ...file, strings: [{ shots: [{ velocity: 800, coldBore: 'yes' }] }] },

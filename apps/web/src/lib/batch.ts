@@ -17,9 +17,7 @@ export async function runBatch<T, R>(
       onDone?.(index, result, ++done)
     }
   }
-  const settled = await Promise.allSettled(
-    Array.from({ length: Math.min(limit, items.length) }, worker),
-  )
+  const settled = await Promise.allSettled(Array.from({ length: Math.min(limit, items.length) }, worker))
   const failed = settled.find((s) => s.status === 'rejected')
   if (failed) throw failed.reason
 }

@@ -158,11 +158,7 @@ export function disciplineFacets(
 }
 
 /** Whether a discipline row passes the search (the category also as `i18n` shows it). */
-export const disciplineMatches = (
-  r: DisciplineRow,
-  s: Pick<DirectoryState, 'query'>,
-  i18n: I18n = linguiOf('en'),
-) =>
+export const disciplineMatches = (r: DisciplineRow, s: Pick<DirectoryState, 'query'>, i18n: I18n = linguiOf('en')) =>
   matchesQuery(
     [
       r.name,
@@ -482,9 +478,7 @@ export function disciplineGroups(
           : []),
       ],
     },
-    ...(rules.length > 0
-      ? [{ title: /*i18n*/ { id: 'disciplines.rules', message: 'Rules' }, rows: rules }]
-      : []),
+    ...(rules.length > 0 ? [{ title: /*i18n*/ { id: 'disciplines.rules', message: 'Rules' }, rows: rules }] : []),
   ]
 }
 
@@ -529,10 +523,7 @@ export function federationScope(
 }
 
 /** The list row of a federation. */
-export function federationRow(
-  f: FederationListItem,
-  disciplines: readonly DisciplineSummary[],
-): FederationRow {
+export function federationRow(f: FederationListItem, disciplines: readonly DisciplineSummary[]): FederationRow {
   return {
     id: f.id,
     name: f.name,
@@ -556,8 +547,5 @@ export const federationFacets: Facet<FederationRow>[] = [
 ]
 
 /** Whether a federation row passes the search. */
-export const federationMatches = (
-  r: FederationRow,
-  s: Pick<DirectoryState, 'query'>,
-  countryLabel?: string,
-) => matchesQuery([r.name, r.abbreviation, r.country, countryLabel], s.query)
+export const federationMatches = (r: FederationRow, s: Pick<DirectoryState, 'query'>, countryLabel?: string) =>
+  matchesQuery([r.name, r.abbreviation, r.country, countryLabel], s.query)

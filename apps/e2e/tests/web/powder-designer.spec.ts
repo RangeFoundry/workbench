@@ -26,8 +26,7 @@ const burnLaw: [string, string][] = [
 ]
 
 // the accessible name of a number field ends in its unit: `Vivacity (1/s)`
-const field = (page: Page, name: string) =>
-  page.getByRole('textbox', { name: new RegExp(`^${name}( \\(|$)`) })
+const field = (page: Page, name: string) => page.getByRole('textbox', { name: new RegExp(`^${name}( \\(|$)`) })
 
 async function design(page: Page) {
   await gotoHydrated(page, '/powders/designer')
@@ -111,9 +110,7 @@ test('keeps the draft in the browser and reopens it from the Open menu', async (
   await expect(field(page, 'Form z1')).toHaveValue('0.8')
 })
 
-test('a powder design fills the model values, is marked and named in the run and the print', async ({
-  page,
-}) => {
+test('a powder design fills the model values, is marked and named in the run and the print', async ({ page }) => {
   await page.goto('./workbench')
   await putRecords(page, [record])
   await page.reload()

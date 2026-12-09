@@ -80,14 +80,11 @@ export function rangeLengths(
   if (from === undefined) errors.from = t('Enter From.')
   else if (!(from > 0)) errors.from = t('From must be above 0.')
   if (to === undefined) errors.to = t('Enter To.')
-  else if (from !== undefined && from > 0 && !(to >= from))
-    errors.to = t('To must not be below From.')
-  else if (to > maxBarrelLength)
-    errors.to = t('To must not be above {length}.', { length: shown(maxBarrelLength) })
+  else if (from !== undefined && from > 0 && !(to >= from)) errors.to = t('To must not be below From.')
+  else if (to > maxBarrelLength) errors.to = t('To must not be above {length}.', { length: shown(maxBarrelLength) })
   if (step === undefined) errors.step = t('Enter Step.')
   else if (!(step > 0)) errors.step = t('Step must be above 0.')
-  if (Object.keys(errors).length > 0 || from === undefined || to === undefined || !step)
-    return { errors }
+  if (Object.keys(errors).length > 0 || from === undefined || to === undefined || !step) return { errors }
   const n = Math.floor((to - from) / step + 1e-9) + 1
   if (n > maxLengthCount)
     return {
@@ -102,12 +99,9 @@ export function valuesAtTravel(run: Run, travel: number, mass: number): BarrelVa
   const { points } = run
   const lo = firstIndexBeyondTravel(points, travel)
   const [a, b] =
-    lo === 0
-      ? [nth(points, 0), nth(points, 0)]
-      : [nth(points, lo - 1), nth(points, Math.min(lo, points.length - 1))]
+    lo === 0 ? [nth(points, 0), nth(points, 0)] : [nth(points, lo - 1), nth(points, Math.min(lo, points.length - 1))]
   const f = a === b ? 0 : (travel - a.travel) / (b.travel - a.travel)
-  const mix = (k: 'velocity' | 'burntFraction' | 'breechPressure' | 'time') =>
-    a[k] * (1 - f) + b[k] * f
+  const mix = (k: 'velocity' | 'burntFraction' | 'breechPressure' | 'time') => a[k] * (1 - f) + b[k] * f
   const velocity = mix('velocity')
   return {
     velocity,
@@ -133,12 +127,7 @@ const rowFromRun = (result: Result, length: number, travel: number, mass: number
 })
 
 /** A row read from the longer run at `travel` (m); without values the reason when it answered. */
-function rowFromLongerRun(
-  longer: LongerRun | undefined,
-  length: number,
-  travel: number,
-  mass: number,
-): BarrelRow {
+function rowFromLongerRun(longer: LongerRun | undefined, length: number, travel: number, mass: number): BarrelRow {
   const run = longer && 'points' in longer ? longer : undefined
   const reached = run && travel <= nth(run.points, run.points.length - 1).travel + same
   return {
@@ -147,11 +136,7 @@ function rowFromLongerRun(
     source: 'longer run',
     values: reached ? valuesAtTravel(run, travel, mass) : undefined,
     reason:
-      !longer || reached
-        ? undefined
-        : 'reason' in longer
-          ? longer.reason
-          : 'the longer run ends before this length',
+      !longer || reached ? undefined : 'reason' in longer ? longer.reason : 'the longer run ends before this length',
   }
 }
 
@@ -185,9 +170,7 @@ export function barrelRows({
     .filter((l) => l - baseFromHead > 0 && Math.abs(l - current) > same)
     .map((length): BarrelRow => {
       const travel = length - baseFromHead
-      return travel < muzzle
-        ? rowFromRun(result, length, travel, mass)
-        : rowFromLongerRun(longer, length, travel, mass)
+      return travel < muzzle ? rowFromRun(result, length, travel, mass) : rowFromLongerRun(longer, length, travel, mass)
     })
   const here: BarrelRow = { length: current, current: true, source: 'run', values: own }
   return [...others, here].sort((a, b) => a.length - b.length)
@@ -211,8 +194,7 @@ export function longerBody(
       travel,
     }),
   }
-  if (charges.length < 2)
-    return { model: 'm3' as const, load: { ...load, ...leakage, barrel, charge: charges[0] } }
+  if (charges.length < 2) return { model: 'm3' as const, load: { ...load, ...leakage, barrel, charge: charges[0] } }
   const start = direction === 'around' ? charges[(charges.length - 1) / 2] : charges[0]
   return {
     model: 'm3' as const,

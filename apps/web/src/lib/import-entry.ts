@@ -27,13 +27,7 @@ import { recordOf } from './candidates.ts'
 import { readerErrorText } from './file-diagnostics.ts'
 import type { InvalidRecordDiagnostic } from './import-diagnostics.ts'
 import { type LoadFileFormat, loadFileFormats, loadFormatOf } from './load-file-formats.ts'
-import {
-  type InvalidRecord,
-  maxFileBytes,
-  planImport,
-  tooLargeRefusal,
-  type WordedWarning,
-} from './user-data.ts'
+import { type InvalidRecord, maxFileBytes, planImport, tooLargeRefusal, type WordedWarning } from './user-data.ts'
 
 /** A refusal, the app's English text or the table reader's code, carries the refusing load-file format and the reader's message as `detail`. */
 export type CardView =
@@ -169,17 +163,13 @@ async function workbookTable(bytes: Uint8Array): Promise<FileRead> {
     first ??= `Sheet "${sheet.name}" has no table of two columns or more. Move the table to the first sheet.`
   }
   return {
-    refusal:
-      first ??
-      'The workbook has no cells with text. Open the right file or paste the table into a sheet.',
+    refusal: first ?? 'The workbook has no cells with text. Open the right file or paste the table into a sheet.',
   }
 }
 
 /** `decodeText`'s two reasons as refusals that end with the action. */
-const oddBytes =
-  'UTF-16 text with an odd number of bytes; save it as UTF-8 (CSV UTF-8) and import again.'
-const notText =
-  'The file is not UTF-8 or UTF-16 text; save it as UTF-8 (CSV UTF-8) and import again.'
+const oddBytes = 'UTF-16 text with an odd number of bytes; save it as UTF-8 (CSV UTF-8) and import again.'
+const notText = 'The file is not UTF-8 or UTF-16 text; save it as UTF-8 (CSV UTF-8) and import again.'
 
 /** The extension is not read: size, load-file formats in order, a workbook by signature, then JSON or delimited text. */
 async function readFile(bytes: Uint8Array, formats: LoadFileFormat[]): Promise<FileRead> {
@@ -334,11 +324,7 @@ function cardOf(read: FileRead): CardView {
 }
 
 /** Tables and records stay in the worker, so the page receives summaries only. */
-export function importWorker(
-  store: ImportStore,
-  post: (r: ImportReply) => void,
-  formats = loadFileFormats,
-) {
+export function importWorker(store: ImportStore, post: (r: ImportReply) => void, formats = loadFileFormats) {
   const files = new Map<number, Held>()
   const held = (id: number) => {
     const h = files.get(id)
@@ -374,8 +360,7 @@ export function importWorker(
       return
     }
     if (m.type === 'read') return readAnswer(m.id, m.bytes)
-    if (m.type === 'build')
-      return { type: 'built', id: m.id, build: await build(m.id, m.kind, m.map) }
+    if (m.type === 'build') return { type: 'built', id: m.id, build: await build(m.id, m.kind, m.map) }
     const h = files.get(m.id)
     if (!h?.built) throw new Error('the file is not built')
     // planned again: another file of this import or another tab may have stored a row since the build
@@ -383,8 +368,7 @@ export function importWorker(
     const write = toWrite(h.plan, m.replace).map((r) => ({ ...r, imported: m.imported }))
     await store.put(write)
     const written = write.filter((r) => r.kind !== 'manufacturer').length
-    if (h.kind)
-      return { type: 'committed', id: m.id, written, build: await build(m.id, h.kind, h.map) }
+    if (h.kind) return { type: 'committed', id: m.id, written, build: await build(m.id, h.kind, h.map) }
     h.plan = planOf(h.built, await store.records())
     return { type: 'committed', id: m.id, written, build: viewOf(h) }
   }
@@ -441,9 +425,7 @@ export function readMappings(): SavedMappings {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(mappingsKey) ?? '{}')
     if (!isObject(saved)) return {}
-    return Object.fromEntries(
-      Object.entries(saved).filter((e): e is [string, SavedMapping] => isSavedMapping(e[1])),
-    )
+    return Object.fromEntries(Object.entries(saved).filter((e): e is [string, SavedMapping] => isSavedMapping(e[1])))
   } catch {
     return {}
   }
@@ -461,9 +443,7 @@ export function saveMapping(saved: SavedMappings, name: string, mapping: SavedMa
 /** The names of the saved mappings made for `header`: the same cells in the same order. */
 export const mappingsFor = (saved: SavedMappings, header: readonly string[]) =>
   Object.entries(saved)
-    .filter(
-      ([, m]) => m.header.length === header.length && m.header.every((h, i) => h === header[i]),
-    )
+    .filter(([, m]) => m.header.length === header.length && m.header.every((h, i) => h === header[i]))
     .map(([name]) => name)
 
 /** The last mapping saved for the header, else the suggested kind with the automatic map. */

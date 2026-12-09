@@ -2,15 +2,7 @@ import { useLingui } from '@lingui/react'
 import { Button, Tabs } from '@mantine/core'
 import { useClipboard } from '@mantine/hooks'
 import { Check, Link as LinkIcon } from 'lucide-react'
-import {
-  type ReactNode,
-  type Ref,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react'
+import { type ReactNode, type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/components/workspace.json' with { type: 'json' }
@@ -53,11 +45,7 @@ export function Workspace({
   const { i18n } = useLingui()
   const resultsLabel = i18n._({ id: 'workspace.results', message: 'Results' })
   const [tab, setTab] = useState('inputs')
-  useImperativeHandle(
-    ref,
-    () => ({ showInputs: () => setTab('inputs'), showRange: () => setTab('range') }),
-    [],
-  )
+  useImperativeHandle(ref, () => ({ showInputs: () => setTab('inputs'), showRange: () => setTab('range') }), [])
   // from 48em both panels show and the tab list is gone: a Range tab left open would hide
   useEffect(() => {
     if (!range) return
@@ -90,13 +78,9 @@ export function Workspace({
     <div className={className ? `workspace ${className}` : 'workspace'}>
       <Tabs value={tab} onChange={(v) => setTab(v ?? 'inputs')} className="workspace-tabs">
         <Tabs.List grow className="workspace-tablist">
-          <Tabs.Tab value="inputs">
-            {inputsLabel ?? i18n._({ id: 'workspace.inputs', message: 'Inputs' })}
-          </Tabs.Tab>
+          <Tabs.Tab value="inputs">{inputsLabel ?? i18n._({ id: 'workspace.inputs', message: 'Inputs' })}</Tabs.Tab>
           <Tabs.Tab value="results">{resultsName ?? resultsLabel}</Tabs.Tab>
-          {range && (
-            <Tabs.Tab value="range">{i18n._({ id: 'workspace.range', message: 'Range' })}</Tabs.Tab>
-          )}
+          {range && <Tabs.Tab value="range">{i18n._({ id: 'workspace.range', message: 'Range' })}</Tabs.Tab>}
         </Tabs.List>
         <Tabs.Panel value="inputs" className="workspace-inputs">
           {inputs}
@@ -134,11 +118,7 @@ export function useCopyLink(query: () => string) {
     error: clipboard.error,
     copy: () => {
       // the address bar keeps the link where the clipboard is not allowed (plain http)
-      window.history.replaceState(
-        window.history.state,
-        '',
-        `${window.location.pathname}#${query()}`,
-      )
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}#${query()}`)
       clipboard.copy(window.location.href)
     },
   }
@@ -173,13 +153,7 @@ export function Toolbar({
         variant="default"
         className="bar-icon"
         title={label}
-        leftSection={
-          copied ? (
-            <Check size={18} aria-hidden="true" />
-          ) : (
-            <LinkIcon size={18} aria-hidden="true" />
-          )
-        }
+        leftSection={copied ? <Check size={18} aria-hidden="true" /> : <LinkIcon size={18} aria-hidden="true" />}
         onClick={copy}
       >
         {label}

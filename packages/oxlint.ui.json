@@ -1,17 +1,7 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
   "extends": ["./oxlint.logic.json"],
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "react",
-    "jsx-a11y",
-    "promise",
-    "vitest",
-    "jest"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "promise", "vitest", "jest"],
   "rules": {
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     "jsx-a11y/alt-text": "error",

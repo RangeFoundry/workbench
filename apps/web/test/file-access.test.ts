@@ -14,9 +14,7 @@ function fileHandle(files: Map<string, string>, name: string) {
     name,
     getFile: () => {
       const text = files.get(name)
-      return text === undefined
-        ? Promise.reject(notFound())
-        : Promise.resolve(new File([text], name))
+      return text === undefined ? Promise.reject(notFound()) : Promise.resolve(new File([text], name))
     },
     createWritable: () => {
       let text = ''
@@ -38,9 +36,7 @@ function fileHandle(files: Map<string, string>, name: string) {
 const folderOf = (files: Map<string, string>) =>
   ({
     getFileHandle: (name: string, o?: { create?: boolean }) =>
-      !files.has(name) && !o?.create
-        ? Promise.reject(notFound())
-        : Promise.resolve(fileHandle(files, name)),
+      !files.has(name) && !o?.create ? Promise.reject(notFound()) : Promise.resolve(fileHandle(files, name)),
   }) as never as FileSystemDirectoryHandle
 
 const id = '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f'
@@ -140,9 +136,7 @@ describe('pickFiles', () => {
 
   describe('without the picker, through a file input', () => {
     /** Stubs a file input that `act` answers when clicked. */
-    function input(
-      act: (i: { onchange?: () => void; oncancel?: () => void; files?: File[] }) => void,
-    ) {
+    function input(act: (i: { onchange?: () => void; oncancel?: () => void; files?: File[] }) => void) {
       const i: Record<string, unknown> = {}
       i.click = () => act(i)
       vi.stubGlobal('window', {})

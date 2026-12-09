@@ -18,11 +18,7 @@ type Members = {
 }
 
 /** Checks one member of a class: its record, its single class and G1 against the class diameter. */
-function checkMember(
-  c: CaliberBundle['caliberClasses'][number],
-  id: string,
-  { cartridges, owner }: Members,
-): string[] {
+function checkMember(c: CaliberBundle['caliberClasses'][number], id: string, { cartridges, owner }: Members): string[] {
   const where = `caliber-classes/${c.id}.json`
   const cartridge = cartridges.get(id)
   if (!cartridge) return [`${where}: unknown cartridge "${id}"`]
@@ -46,8 +42,7 @@ export function checkCaliberClasses(bundle: CaliberBundle): string[] {
     cartridges: new Map(bundle.cartridges.map((c) => [c.id, c])),
     owner: new Map<string, string>(),
   }
-  for (const c of bundle.caliberClasses)
-    for (const id of c.cartridges) errors.push(...checkMember(c, id, members))
+  for (const c of bundle.caliberClasses) for (const id of c.cartridges) errors.push(...checkMember(c, id, members))
   const classes = new Set(bundle.caliberClasses.map((c) => c.id))
   for (const d of bundle.disciplines)
     for (const id of d.caliberClasses?.ids ?? [])

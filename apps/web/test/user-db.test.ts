@@ -135,10 +135,7 @@ it('reads what the raw store wrote, and the raw store reads what it writes', asy
   await store.putPhoto('p2', new Blob(['second'], { type: 'image/jpeg' }))
   const after = await rawOpen(1)
   const read = after.transaction(['records', 'files'])
-  await expect(rawRequest(read.objectStore('records').getAll())).resolves.toEqual([
-    record('r1'),
-    record('r2'),
-  ])
+  await expect(rawRequest(read.objectStore('records').getAll())).resolves.toEqual([record('r1'), record('r2')])
   const p2 = (await rawRequest(read.objectStore('files').get('p2'))) as Blob
   after.close()
   await expect(p2.text()).resolves.toBe('second')

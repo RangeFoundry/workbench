@@ -52,8 +52,7 @@ async function matches<T>(
   limit: number,
 ): Promise<State<T>> {
   // the props give `kind` whenever they give no `find`
-  const body = await (find?.(text, limit) ??
-    searchRecords<T>(kind as ApiKind, text, limit, params, signal))
+  const body = await (find?.(text, limit) ?? searchRecords<T>(kind as ApiKind, text, limit, params, signal))
   if (text.length < 2 && body.items.length === 0) return { status: 'idle' }
   return { status: 'ok', items: body.items, total: body.total }
 }
@@ -72,13 +71,7 @@ function arranged<T>(state: State<T>, arrange: ((items: T[]) => T[]) | undefined
 }
 
 /** The status line under the field: what the search is doing or found. */
-function statusLine<T>(
-  state: State<T>,
-  typed: boolean,
-  noneText: string,
-  unreachableText: string,
-  t: Translator['t'],
-) {
+function statusLine<T>(state: State<T>, typed: boolean, noneText: string, unreachableText: string, t: Translator['t']) {
   if (state.status === 'loading') return t('Searching')
   if (state.status === 'error') return unreachableText
   if (state.status !== 'ok' || !typed) return ''
@@ -267,8 +260,7 @@ export function RecordSearch<T extends { id: string }>({
               labelProps: { className: 'visually-hidden' },
               placeholder: chosen,
             })}
-            {...(chosen !== undefined &&
-              !chevron && { leftSection: <Search size={16} aria-hidden="true" /> })}
+            {...(chosen !== undefined && !chevron && { leftSection: <Search size={16} aria-hidden="true" /> })}
             {...(name !== undefined && { name })}
             autoComplete="off"
             value={q}
@@ -296,20 +288,12 @@ export function RecordSearch<T extends { id: string }>({
               if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return
               e.preventDefault()
               const [only] = shown
-              if (
-                only !== undefined &&
-                shown.length === 1 &&
-                combobox.getSelectedOptionIndex() === -1
-              )
-                submit(only)
+              if (only !== undefined && shown.length === 1 && combobox.getSelectedOptionIndex() === -1) submit(only)
             }}
           />
         </Combobox.Target>
         {/* a border and a shadow: the list stands apart from the page under it (globals.css) */}
-        <Combobox.Dropdown
-          className="record-search-list"
-          hidden={items.length === 0 && local.length === 0}
-        >
+        <Combobox.Dropdown className="record-search-list" hidden={items.length === 0 && local.length === 0}>
           <Combobox.Options aria-label={t('Matches')} mah={280} style={{ overflowY: 'auto' }}>
             {local.map((e) => (
               <Combobox.Option value={`extra:${e.id}`} key={`extra:${e.id}`}>
@@ -317,11 +301,7 @@ export function RecordSearch<T extends { id: string }>({
               </Combobox.Option>
             ))}
             {items.map((item) => (
-              <Combobox.Option
-                value={item.id}
-                key={item.id}
-                disabled={unavailable?.(item) ?? false}
-              >
+              <Combobox.Option value={item.id} key={item.id} disabled={unavailable?.(item) ?? false}>
                 {describe(item)}
               </Combobox.Option>
             ))}
@@ -333,8 +313,7 @@ export function RecordSearch<T extends { id: string }>({
         role="status"
         className="search-status"
         data-covered={
-          (state.status === 'ok' && combobox.dropdownOpened && items.length + local.length > 0) ||
-          undefined
+          (state.status === 'ok' && combobox.dropdownOpened && items.length + local.length > 0) || undefined
         }
       >
         {message}

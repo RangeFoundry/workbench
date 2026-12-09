@@ -6,8 +6,7 @@ import { executable } from './executable.ts'
 
 const base = process.env.PAGES_BASE_PATH ?? ''
 // Vite's base without its trailing slash: empty, or a path that starts with a slash and does not end in one
-if (!/^(\/[^/]+)*$/.test(base))
-  throw new Error('PAGES_BASE_PATH must be "" or a path such as /workbench')
+if (!/^(\/[^/]+)*$/.test(base)) throw new Error('PAGES_BASE_PATH must be "" or a path such as /workbench')
 
 const sample = process.argv.includes('--sample')
 const docs = !sample && !process.argv.includes('--no-docs')
@@ -23,9 +22,7 @@ function run(args: string[], env: Record<string, string | undefined>) {
       stdio: 'inherit',
     })
       .on('error', reject)
-      .on('exit', (code) =>
-        code === 0 ? resolve() : reject(new Error(`pnpm ${args.join(' ')} failed`)),
-      )
+      .on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`pnpm ${args.join(' ')} failed`))))
   })
 }
 

@@ -110,9 +110,7 @@ export function createPool({ filename, workerCount, maxQueue, timeoutMs }: PoolO
         worker = idle.pop() ?? spawn()
       } catch (cause) {
         // `new Worker` throws ERR_WORKER_INIT_FAILED (EAGAIN) when no thread can be created: every queued job gets the same answer now instead of waiting for its deadline
-        settle(job).reject(
-          new ComputeBusy('no compute worker could be started', retryAfterSeconds, { cause }),
-        )
+        settle(job).reject(new ComputeBusy('no compute worker could be started', retryAfterSeconds, { cause }))
         continue
       }
       try {
@@ -155,10 +153,7 @@ export function createPool({ filename, workerCount, maxQueue, timeoutMs }: PoolO
 }
 
 /** `rewriteRelativeImportExtensions` rewrites import specifiers only, not this URL. */
-const workerUrl = new URL(
-  import.meta.url.endsWith('.ts') ? './worker.ts' : './worker.js',
-  import.meta.url,
-)
+const workerUrl = new URL(import.meta.url.endsWith('.ts') ? './worker.ts' : './worker.js', import.meta.url)
 
 /** A runner on a pool of `worker.ts` (`worker.js` in `dist`). */
 export function createComputeRunner(options: Omit<PoolOptions, 'filename'>): ComputeRunner {

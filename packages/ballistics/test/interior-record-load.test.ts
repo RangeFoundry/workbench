@@ -129,9 +129,7 @@ describe('recordLoad bore area, sensitivity and refusals', () => {
 
   it('refuses a missing value, a powder without a model and a resistance law without a bullet length', () => {
     const noF = { values: cartridge.values.filter((v) => v.symbol !== 'F' || v.variant) }
-    expect(() => recordLoad({ ...run, cartridge: noF })).toThrow(
-      expect.objectContaining({ field: 'boreDiameter' }),
-    )
+    expect(() => recordLoad({ ...run, cartridge: noF })).toThrow(expect.objectContaining({ field: 'boreDiameter' }))
     expect(() => recordLoad({ ...run, cartridge: noF })).toThrow(ValueError)
     expect(() => recordLoad({ ...run, powder: {} })).toThrow(InputError)
     expect(() => recordLoad({ ...run, bullet: { mass: 0.01 } })).toThrow(

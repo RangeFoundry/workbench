@@ -29,9 +29,7 @@ async function choose(page: Page, language: 'English' | 'Deutsch') {
   return dialog
 }
 
-test('German is chosen in Settings, switches the home page and the dialog, and is remembered', async ({
-  page,
-}) => {
+test('German is chosen in Settings, switches the home page and the dialog, and is remembered', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
@@ -48,12 +46,7 @@ test('German is chosen in Settings, switches the home page and the dialog, and i
   await expect(dialog.getByRole('radiogroup', { name: 'Voreinstellung' })).toBeVisible()
   await expect(dialog).toHaveCSS('opacity', '1')
   expect(
-    (
-      await new AxeBuilder({ page })
-        .include('[role="dialog"]')
-        .withTags(['wcag2a', 'wcag2aa'])
-        .analyze()
-    ).violations,
+    (await new AxeBuilder({ page }).include('[role="dialog"]').withTags(['wcag2a', 'wcag2aa']).analyze()).violations,
   ).toEqual([])
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
@@ -61,8 +54,7 @@ test('German is chosen in Settings, switches the home page and the dialog, and i
   await expect(page.getByRole('heading', { name: 'Werkzeuge', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Patronen', exact: true })).toBeVisible()
   // the page and the dialog in German have no accessibility violation, the page language included
-  const axe = () =>
-    new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+  const axe = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
   expect((await axe().analyze()).violations).toEqual([])
   // a count with the plural of the language
   await expect(
@@ -105,9 +97,7 @@ test('the Database list and a record page show in German', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /^Quellen/ })).toBeVisible()
 })
 
-test('a target sheet created on a full page load in German names its first group in German', async ({
-  page,
-}) => {
+test('a target sheet created on a full page load in German names its first group in German', async ({ page }) => {
   await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
 
   // the German catalog loads after the editor's first render, which is English
@@ -123,9 +113,9 @@ test('the workbench in German after the fixture load run has no axe finding', as
   await showGerman(page)
   await expect(page.getByRole('tab', { name: 'Ladeleiter-Tabelle', exact: true })).toBeVisible()
   // the sampled band's note follows the result
-  await expect(
-    page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ }),
-  ).toBeAttached({ timeout: 10_000 })
+  await expect(page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ })).toBeAttached({
+    timeout: 10_000,
+  })
   await page.waitForLoadState('networkidle')
   expect(await problems(page, 'workbench in German')).toEqual([])
 })
@@ -203,9 +193,7 @@ test.describe('Safety notice', () => {
   // a first visit: nothing accepted yet
   test.use({ storageState: { cookies: [], origins: [] } })
 
-  test('German stands beside the English text, each with the line that English is binding', async ({
-    page,
-  }) => {
+  test('German stands beside the English text, each with the line that English is binding', async ({ page }) => {
     await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
     const dialog = page.getByRole('dialog', { name: 'Sicherheitsregeln' })
     const english = dialog.locator('[lang="en"]').first()
@@ -253,9 +241,7 @@ test('a target editor alert follows a language switch', async ({ page }) => {
   await expect(status).toHaveText(/^Die Datei/)
 })
 
-test('a focused target editor field keeps the focus, and its help follows a language switch', async ({
-  page,
-}) => {
+test('a focused target editor field keeps the focus, and its help follows a language switch', async ({ page }) => {
   await gotoHydrated(page, '/groups')
   await expect(page.getByRole('combobox', { name: 'Target sheet' })).not.toHaveValue('')
   const distance = page.getByRole('textbox', { name: 'Distance (m)', exact: true })
@@ -276,9 +262,7 @@ test('a note of the import report follows a language switch', async ({ page }) =
   const file = JSON.stringify({
     format: 'rangefoundry-user-data',
     version: 1,
-    records: [
-      { kind: 'stage', id: 'later-1', name: 'Later', saved: '2026-01-01T00:00:00.000Z', data: {} },
-    ],
+    records: [{ kind: 'stage', id: 'later-1', name: 'Later', saved: '2026-01-01T00:00:00.000Z', data: {} }],
   })
   // a native picker cannot be driven: the file comes from the origin private file system
   await page.addInitScript((text) => {
@@ -313,10 +297,7 @@ test('a workbench status follows a language switch', async ({ page }) => {
 test('a range mode problem follows a language switch, with its reason', async ({ page }) => {
   const id = '7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57'
   // a load at its session limit: the shot is stored, and the load refuses to name the session
-  const sessions = Array.from(
-    { length: 50 },
-    (_, i) => `user:00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
-  )
+  const sessions = Array.from({ length: 50 }, (_, i) => `user:00000000-0000-4000-8000-${String(i).padStart(12, '0')}`)
   await gotoHydrated(page, '/range')
   await putRecords(page, [
     {
@@ -370,9 +351,7 @@ test('a load tab behind the shown one follows a language switch', async ({ page 
 test('the playback status and a chart readout follow a language switch', async ({ page }) => {
   await runSavedLoad(page)
   await expect(page.locator('.strip-bullet')).toBeAttached()
-  await page
-    .getByRole('slider', { name: /^(Bullet position|Time from ignition)$/ })
-    .press('PageDown')
+  await page.getByRole('slider', { name: /^(Bullet position|Time from ignition)$/ }).press('PageDown')
   const status = page.locator('.playback p[role="status"]')
   await expect(status).toHaveText(/^Shot start at /)
   const readout = page.getByRole('slider', { name: /^Simulated breech pressure.*, readout$/ })
@@ -382,10 +361,7 @@ test('the playback status and a chart readout follow a language switch', async (
   await showGerman(page)
   await expect(status).toHaveText(/^Schussbeginn bei /)
   // the slider is named in German now
-  await expect(page.locator('.echart-keys:focus')).toHaveAttribute(
-    'aria-valuetext',
-    /^\d+,\d+ g: Zeit \d+,\d+ ms, /,
-  )
+  await expect(page.locator('.echart-keys:focus')).toHaveAttribute('aria-valuetext', /^\d+,\d+ g: Zeit \d+,\d+ ms, /)
 })
 
 test('an open tour step follows a language switch', async ({ page }) => {

@@ -83,13 +83,7 @@
       {
         "source": "dsu-sporthandbuch-2018",
         "page": "Kapitel 2, Seite 26, PDF p. 58",
-        "fields": [
-          "rules.firearm",
-          "rules.actions",
-          "rules.maxBarrelLength",
-          "rules.seriesShots",
-          "rules.timeLimits"
-        ]
+        "fields": ["rules.firearm", "rules.actions", "rules.maxBarrelLength", "rules.seriesShots", "rules.timeLimits"]
       },
       {
         "source": "dsu-sporthandbuch-2018",

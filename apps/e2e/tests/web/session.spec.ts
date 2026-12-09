@@ -35,19 +35,15 @@ test('names a file of no known format, then reads a template file of the same na
     if ((r.method() !== 'GET' && r.method() !== 'HEAD') || r.postData()) sent.push(r)
   })
   await choose(page, 'session.csv', 'a,b\n1,2')
-  await expect(
-    page.getByRole('alert').filter({ hasText: 'not a recognized chronograph export' }),
-  ).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'not a recognized chronograph export' })).toBeVisible()
   // the same name again, now a template: read again although the input saw this name before
   await choose(page, 'session.csv', template)
-  await expect(page.getByRole('status').filter({ hasText: 'Read' })).toHaveText(
-    'Read 2 strings, 4 shots.',
-  )
+  await expect(page.getByRole('status').filter({ hasText: 'Read' })).toHaveText('Read 2 strings, 4 shots.')
   // the stats follow a change of the unit preset
   await choosePreset(page, 'US customary')
-  await expect(
-    stats(page).getByRole('row').filter({ hasText: 'String 1: A' }).getByRole('cell').nth(2),
-  ).toHaveText('2802.5')
+  await expect(stats(page).getByRole('row').filter({ hasText: 'String 1: A' }).getByRole('cell').nth(2)).toHaveText(
+    '2802.5',
+  )
   expect(sent).toEqual([])
 })
 
@@ -91,14 +87,10 @@ test('prints the summary without the file control', async ({ page }) => {
 /** Loads the example from the empty state. */
 async function loadExample(page: Page) {
   await page.getByRole('button', { name: 'Load example' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Read' })).toHaveText(
-    'Read 3 strings, 30 shots.',
-  )
+  await expect(page.getByRole('status').filter({ hasText: 'Read' })).toHaveText('Read 3 strings, 30 shots.')
 }
 
-test('the example loads into badges, the strings table and a tab per string with a chart', async ({
-  page,
-}) => {
+test('the example loads into badges, the strings table and a tab per string with a chart', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.addInitScript(() => {
     ;(window as unknown as { printed: number }).printed = 0
@@ -119,9 +111,7 @@ test('the example loads into badges, the strings table and a tab per string with
   await expect(page.getByText('File: rangefoundry-example-session.csv')).toBeVisible()
   await expect(page.getByText('Date: not in the file')).toBeVisible()
   await expect(stats(page).getByRole('row')).toHaveCount(4)
-  await expect(
-    stats(page).getByRole('row').filter({ hasText: 'String 3: Example C' }).getByRole('cell'),
-  ).toHaveText([
+  await expect(stats(page).getByRole('row').filter({ hasText: 'String 3: Example C' }).getByRole('cell')).toHaveText([
     'String 3: Example C',
     '9 of 10',
     '872.5',
@@ -133,29 +123,22 @@ test('the example loads into badges, the strings table and a tab per string with
   ])
 
   const tabs = page.getByRole('tab')
-  await expect(tabs).toHaveText([
-    'String 1: Example A',
-    'String 2: Example B',
-    'String 3: Example C',
-  ])
+  await expect(tabs).toHaveText(['String 1: Example A', 'String 2: Example B', 'String 3: Example C'])
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
   const chart = (name: string) => page.getByRole('img', { name: `Velocity per shot, ${name}` })
   await expect(chart('String 1: Example A')).toBeVisible()
   await expect(chart('String 1: Example A').locator('svg')).toBeAttached()
   await tabs.nth(2).click()
   await expect(chart('String 3: Example C')).toBeVisible()
-  await expect(
-    page.getByRole('table', { name: 'Shots of String 3: Example C' }).getByRole('row').nth(9),
-  ).toContainText('flyer')
+  await expect(page.getByRole('table', { name: 'Shots of String 3: Example C' }).getByRole('row').nth(9)).toContainText(
+    'flyer',
+  )
 
   // fits 1280 x 800 without scrolling the page
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(800)
 
   // CSV of the strings and the shots, named with the local day
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    (await barButton(page, 'Export CSV')).click(),
-  ])
+  const [download] = await Promise.all([page.waitForEvent('download'), (await barButton(page, 'Export CSV')).click()])
   const day = await page.evaluate(() => {
     const d = new Date()
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -197,10 +180,7 @@ test('prints the summary and every chart without the import strip', async ({ pag
     await expect
       .poll(
         async () => {
-          const [box, width] = [
-            await chart.boundingBox(),
-            await main.evaluate((m) => m.clientWidth),
-          ]
+          const [box, width] = [await chart.boundingBox(), await main.evaluate((m) => m.clientWidth)]
           return (box?.width ?? Number.POSITIVE_INFINITY) - width
         },
         { timeout: 15_000 },

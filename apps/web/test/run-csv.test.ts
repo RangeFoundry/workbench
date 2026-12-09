@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { english } from '../src/i18n/translate.ts'
 import type { InteriorResponse } from '../src/lib/api-types.ts'
 import { curvesCsv, resultsCsv } from '../src/lib/run-csv.ts'
-import {
-  formatQuantity,
-  lengthText,
-  msText,
-  percentText,
-  presetUnits,
-  withUnit,
-} from '../src/lib/units.ts'
+import { formatQuantity, lengthText, msText, percentText, presetUnits, withUnit } from '../src/lib/units.ts'
 
 const us = presetUnits('us')
 const t = english.t
@@ -107,11 +100,7 @@ describe('the results download', () => {
 
   it('gives each value with its unit', () => {
     expect(rows[0]).toEqual(['Quantity', 'Value', 'Unit'])
-    expect(row('Peak pressure')).toEqual([
-      'Peak pressure',
-      formatQuantity('pressure', us, 2.8e8),
-      'psi',
-    ])
+    expect(row('Peak pressure')).toEqual(['Peak pressure', formatQuantity('pressure', us, 2.8e8), 'psi'])
     expect(row('Corner-case range, low')?.[1]).toBe(formatQuantity('pressure', us, 2.6e8))
     expect(row('Muzzle velocity')).toEqual(['Muzzle velocity', '2665', 'ft/s'])
     expect(row('Charge')).toEqual(['Charge', '40.1', 'gr'])

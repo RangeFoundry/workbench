@@ -6,17 +6,14 @@ const defaultOverrides: Record<string, string> = { lineOfSightOffset: 'cm' }
 export const storeUnits = (page: Page, preset = 'metric-grams', overrides = defaultOverrides) =>
   page.addInitScript(
     ([[p, o], store]) => {
-      if (localStorage.getItem(store) === null)
-        localStorage.setItem(store, JSON.stringify({ preset: p, overrides: o }))
+      if (localStorage.getItem(store) === null) localStorage.setItem(store, JSON.stringify({ preset: p, overrides: o }))
     },
     [[preset, overrides], 'units'] as const,
   )
 
 /** The Settings entry of the sidebar: a button opening the settings dialog, in English or German. */
 export const settingsEntry = (page: Page) =>
-  page
-    .getByRole('navigation', { name: /^(Main|Haupt)$/ })
-    .getByRole('button', { name: /^(Settings|Einstellungen)$/ })
+  page.getByRole('navigation', { name: /^(Main|Haupt)$/ }).getByRole('button', { name: /^(Settings|Einstellungen)$/ })
 
 /** Opens the settings dialog from the sidebar and waits for it to be in view: it fades in. */
 async function settingsDialog(page: Page) {
@@ -40,10 +37,7 @@ async function openSettings(page: Page) {
 /** In the settings dialog of a second tab, then closed; the preset is a segmented control whose radio inputs are hidden behind their labels. */
 export async function choosePreset(page: Page, name: string) {
   const settings = await openSettings(page)
-  await settings
-    .getByRole('radiogroup', { name: 'Preset' })
-    .getByText(name, { exact: true })
-    .click()
+  await settings.getByRole('radiogroup', { name: 'Preset' }).getByText(name, { exact: true }).click()
   await expect(settings.getByRole('radio', { name, exact: true })).toBeChecked()
   await settings.close()
 }

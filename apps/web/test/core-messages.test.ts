@@ -10,12 +10,7 @@ import { missingValuesAnswer } from '../../../packages/use-cases/dist/load-file.
 import de from '../src/i18n/de.json'
 import { linguiOf, loadLingui } from '../src/i18n/lingui.ts'
 import type { Catalogue } from '../src/i18n/translate.ts'
-import {
-  coreMessages,
-  installCoreMessages,
-  type WarningCode,
-  warningMessages,
-} from '../src/lib/core-message-table.ts'
+import { coreMessages, installCoreMessages, type WarningCode, warningMessages } from '../src/lib/core-message-table.ts'
 import { translateMessage } from '../src/lib/core-messages.ts'
 import { linkReasonText, readLink, shareLink } from '../src/lib/share-link.ts'
 import { parseUserDataFile, userDataText } from '../src/lib/user-data.ts'
@@ -82,9 +77,7 @@ describe('the message table', () => {
   it('refuses a file and a share link of 1000 invalid records quickly, naming the first problems', async () => {
     const records = Array.from({ length: 1000 }, () => ({})) as never
     const file = parseUserDataFile(userDataText(records))
-    const link = await readLink(
-      new URL((await shareLink(records, 'https://example.org/workbench')) as string).hash,
-    )
+    const link = await readLink(new URL((await shareLink(records, 'https://example.org/workbench')) as string).hash)
     for (const [read, shown] of [
       [file, reasonText],
       [link, linkReasonText],
@@ -137,10 +130,7 @@ describe('the message table', () => {
   })
 
   it('matches each message of the installed zod that the table covers to its template', () => {
-    const either = z.discriminatedUnion('k', [
-      z.object({ k: z.literal('a') }),
-      z.object({ k: z.literal('b') }),
-    ])
+    const either = z.discriminatedUnion('k', [z.object({ k: z.literal('a') }), z.object({ k: z.literal('b') })])
     const cases: [string, z.ZodType, unknown][] = [
       ['coreMessage.zod.invalidInput', z.union([z.number(), z.boolean()]), 'x'],
       ['coreMessage.zod.isoDate', z.iso.date(), 'x'],
@@ -217,19 +207,13 @@ describe('the message table', () => {
     expect(translateMessage('truing: unreachable (range 500 m not reached)', ownLingui)).toBe(
       'Truing: unerreichbar (500 m verfehlt)',
     )
-    expect(translateMessage('zero range 5 m not reached (apex)', ownLingui)).toBe(
-      'Fleck 5 m verfehlt (Scheitel)',
-    )
+    expect(translateMessage('zero range 5 m not reached (apex)', ownLingui)).toBe('Fleck 5 m verfehlt (Scheitel)')
     expect(translateMessage('Enter a number for Qx label.', ownLingui)).toBe('Zahl für Qx label.')
     // a value that is a label of the catalogue is translated too
     expect(translateMessage('Enter a number for Pressure.', ownLingui)).toBe('Zahl für Druck.')
     // a number takes the decimal mark of the language, a name keeps its point
-    expect(translateMessage('ladder charge 0.0025 kg must be above 0', ownLingui)).toBe(
-      'Ladung 0,0025 kg zu klein',
-    )
-    expect(translateMessage('bullet 6.5 Creedmoor has no length', ownLingui)).toBe(
-      'Geschoss 6.5 Creedmoor ohne Länge',
-    )
+    expect(translateMessage('ladder charge 0.0025 kg must be above 0', ownLingui)).toBe('Ladung 0,0025 kg zu klein')
+    expect(translateMessage('bullet 6.5 Creedmoor has no length', ownLingui)).toBe('Geschoss 6.5 Creedmoor ohne Länge')
     expect(translateMessage('Error 503.', ownLingui)).toBe('Fehler 503.')
   })
 
@@ -276,9 +260,7 @@ describe('reason codes', () => {
 
   it('reads the unions of the sources', () => {
     expect(union('ballistics/src/exterior/truing.ts', 'TruingReason')).toContain('step-budget')
-    expect(union('ballistics/src/interior/charge-solver.ts', 'ChargeRefusal')).toContain(
-      'toleranceNotReached',
-    )
+    expect(union('ballistics/src/interior/charge-solver.ts', 'ChargeRefusal')).toContain('toleranceNotReached')
     expect(union('ballistics/src/interior/model.ts', 'InteriorReason')).toEqual([
       'input',
       'chamberVolume',
@@ -371,8 +353,7 @@ describe('the warnings of an interior answer', () => {
     const all = missingValuesAnswer({}, [])?.payload.missing.map((m) => m.key) ?? []
     expect(all.length).toBeGreaterThan(2)
     for (const keys of [all, all.slice(1)]) {
-      const message = missingValuesAnswer(values(all.filter((k) => !keys.includes(k))), [])?.payload
-        .message
+      const message = missingValuesAnswer(values(all.filter((k) => !keys.includes(k))), [])?.payload.message
       expect(translateMessage(message ?? '', markerLingui), message).toBe('MAPPED')
       expect(translateMessage(message ?? '', englishLingui)).toBe(message)
     }
@@ -383,10 +364,7 @@ describe('the warnings of an interior answer', () => {
 
   it('writes the load ratio warning with the words of the API', () => {
     // the warning of a load file run is built inside a function that needs a catalogue: its words are read from the source
-    const source = readFileSync(
-      new URL('../../../packages/use-cases/src/simulate.ts', import.meta.url),
-      'utf8',
-    )
+    const source = readFileSync(new URL('../../../packages/use-cases/src/simulate.ts', import.meta.url), 'utf8')
     expect(source).toContain(`solid fill \${fill.toFixed(2)} is above \${solidFillLimit}`)
     expect(source).toContain(
       `load ratio \${ratio.toFixed(2)} is above \${fillLoadRatioLimit(density, bulkDensity).toFixed(2)}, solid fill \${solidFillLimit} for this powder`,
@@ -443,10 +421,7 @@ const folders = {
 
 /** The URL of a source given from its workspace, `<workspace>/src/...`. */
 const sourceUrl = (file: string) =>
-  new URL(
-    `../../../${folders[file.split('/')[0] as keyof typeof folders]}/${file}`,
-    import.meta.url,
-  )
+  new URL(`../../../${folders[file.split('/')[0] as keyof typeof folders]}/${file}`, import.meta.url)
 
 /** The package sources whose messages can reach the app through the API. */
 const sources = [
@@ -462,8 +437,7 @@ const sources = [
 
 /** Files whose messages are no fixed text, each with the reason. */
 const dynamicFiles: Record<string, string> = {
-  'statistics/src/errors.ts':
-    'the definition of `need` and `InputError`: the message is the argument',
+  'statistics/src/errors.ts': 'the definition of `need` and `InputError`: the message is the argument',
   'use-cases/src/tasks.ts': 'passes the message of another error on',
 }
 
@@ -500,6 +474,8 @@ const dynamicArguments: { file: string; arg: string; reason: string }[] = [
 const compound: { file: string; text: string }[] = [
   { file: 'use-cases/src/limits.ts', text: 'the simulated peak mean pressure' },
   { file: 'use-cases/src/simulate.ts', text: 'the model is outside the range it was built for' },
+  // no warning carries this rule text: simulate.ts words the solid fill warning with its values
+  { file: 'use-cases/src/advisory-text.ts', text: 'The solid fill is above the limit of the model' },
   { file: 'use-cases/src/load-file.ts', text: 'The load file lacks' },
 ]
 
@@ -599,15 +575,11 @@ function scan(sample: string): Found[] {
       if (arg?.includes('code:')) continue
       const text = arg === undefined ? undefined : literalText(arg, sample)
       if (text !== undefined) found.push({ where, text })
-      else if (
-        !(file in dynamicFiles || dynamicArguments.some((d) => d.file === file && d.arg === arg))
-      )
+      else if (!(file in dynamicFiles || dynamicArguments.some((d) => d.file === file && d.arg === arg)))
         found.push({ where, text: `<not a fixed text> ${arg ?? ''}` })
     }
   }
-  return found.filter(
-    (f) => !compound.some((c) => f.where.startsWith(c.file) && f.text.includes(c.text)),
-  )
+  return found.filter((f) => !compound.some((c) => f.where.startsWith(c.file) && f.text.includes(c.text)))
 }
 
 const unmapped = (sample: string) =>
@@ -630,12 +602,10 @@ describe('the messages of the packages', () => {
   })
 
   it('maps a message whatever its values are', () => {
-    for (const sample of ['0.5', 'a-b', '1e-9', 'x (y)'])
-      expect(unmapped(sample), sample).toEqual([])
+    for (const sample of ['0.5', 'a-b', '1e-9', 'x (y)']) expect(unmapped(sample), sample).toEqual([])
   })
 
   it('keeps every message as it is in English', () => {
-    for (const f of scan('0.5'))
-      expect(translateMessage(f.text, englishLingui), f.where).toBe(f.text)
+    for (const f of scan('0.5')) expect(translateMessage(f.text, englishLingui), f.where).toBe(f.text)
   })
 })

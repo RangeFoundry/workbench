@@ -26,11 +26,7 @@ export const notMetallic = /*i18n*/ {
 export const powderRowIncomplete = (r: { modelled?: true | undefined }) => r.modelled !== true
 
 /** Complete ones first in their order; without the others when `completeOnly`. */
-export function completeFirst<T>(
-  items: readonly T[],
-  incomplete: (item: T) => boolean,
-  completeOnly: boolean,
-): T[] {
+export function completeFirst<T>(items: readonly T[], incomplete: (item: T) => boolean, completeOnly: boolean): T[] {
   const complete = items.filter((i) => !incomplete(i))
   return completeOnly ? complete : [...complete, ...items.filter(incomplete)]
 }

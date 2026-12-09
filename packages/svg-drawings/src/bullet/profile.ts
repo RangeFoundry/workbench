@@ -1,12 +1,6 @@
 import type { Dimension, Profile, RadiusMark } from '../core/types.ts'
 import type { LengthUnit } from '../core/units.ts'
-import {
-  type BaseType,
-  type BulletDimensions,
-  bulletOutline,
-  type Outline,
-  type Refusal,
-} from './outline.ts'
+import { type BaseType, type BulletDimensions, bulletOutline, type Outline, type Refusal } from './outline.ts'
 
 /** A stored quantity: the value in the stored unit and the text as printed. */
 interface StoredQuantity {
@@ -39,9 +33,7 @@ export interface BulletValues {
         radiusRatio?: StoredQuantity | undefined
       }
     | undefined
-  cannelure?:
-    | { start: StoredQuantity; width: StoredQuantity; depth?: StoredQuantity | undefined }
-    | undefined
+  cannelure?: { start: StoredQuantity; width: StoredQuantity; depth?: StoredQuantity | undefined } | undefined
   tip?:
     | {
         type: string
@@ -49,9 +41,7 @@ export interface BulletValues {
         mouthDiameter?: StoredQuantity | undefined
       }
     | undefined
-  provenance?:
-    | { sources: { title?: string | undefined; fields?: string[] | undefined }[] }
-    | undefined
+  provenance?: { sources: { title?: string | undefined; fields?: string[] | undefined }[] } | undefined
 }
 
 /** A dimensioned field of a bullet drawing. */
@@ -139,9 +129,7 @@ export function bulletDimensions(r: BulletValues): BulletDimensions | undefined 
 
 /** The title of the source that covers a field: one without `fields` covers the whole record; none without provenance. */
 export const sourceTitle = (r: BulletValues, field: string) =>
-  r.provenance?.sources.find(
-    (s) => !s.fields || s.fields.some((f) => field === f || field.startsWith(`${f}.`)),
-  )?.title
+  r.provenance?.sources.find((s) => !s.fields || s.fields.some((f) => field === f || field.startsWith(`${f}.`)))?.title
 
 /** A field's stored quantity by its dot path. */
 const at = (r: BulletValues, field: string): StoredQuantity | undefined =>
@@ -239,9 +227,7 @@ function tailDimensions(shape: BulletDimensions, o: Outline, t: number, add: Add
   add(
     'dc',
     cavityDiameter,
-    o.cavity !== undefined &&
-      cavityDiameter !== undefined &&
-      Math.abs(2 * o.cavity.radius - cavityDiameter) < 1e-9,
+    o.cavity !== undefined && cavityDiameter !== undefined && Math.abs(2 * o.cavity.radius - cavityDiameter) < 1e-9,
     { kind: 'diameter', from: 0, to: 0, radius: o.cavity?.radius, behindHeadFace: true },
   )
 }
@@ -276,11 +262,7 @@ function frontDimensions(shape: BulletDimensions, o: Outline, add: AddDimension)
 }
 
 /** The dimensions of the stored values `sourced` covers that the drawn outline `o` follows. */
-function dimensionsOf(
-  shape: BulletDimensions,
-  o: Outline,
-  sourced: (field: string) => boolean,
-): Dimension[] {
+function dimensionsOf(shape: BulletDimensions, o: Outline, sourced: (field: string) => boolean): Dimension[] {
   const { length: L, diameter } = shape
   const a = diameter / 2
   const z0 = L - o.noseLength
@@ -289,8 +271,7 @@ function dimensionsOf(
   const dimensions: Dimension[] = []
   const add: AddDimension = (symbol, value, ok, d) => {
     const field = bulletSymbols.find((s) => s.symbol === symbol)?.path as string
-    if (value !== undefined && ok && sourced(field))
-      dimensions.push({ symbol, value, stored: { symbol, value }, ...d })
+    if (value !== undefined && ok && sourced(field)) dimensions.push({ symbol, value, stored: { symbol, value }, ...d })
   }
   const station = shankStation(t, z0, groove)
   add('L', L, true, { kind: 'length', from: 0, to: L })
@@ -322,11 +303,7 @@ function dimensionsOf(
 }
 
 /** The nose callouts on the drawn nose, R at its middle and Rt/R further forward; none on a round nose. */
-function ogiveRadii(
-  shape: BulletDimensions,
-  o: Outline,
-  sourced: (field: string) => boolean,
-): RadiusMark[] {
+function ogiveRadii(shape: BulletDimensions, o: Outline, sourced: (field: string) => boolean): RadiusMark[] {
   const L = shape.length
   const z0 = L - o.noseLength
   const radii: RadiusMark[] = []
@@ -341,12 +318,7 @@ function ogiveRadii(
     ['R', shape.ogive?.radius, 0.5],
     ['Rt/R', shape.ogive?.radiusRatio, 0.75],
   ] as const) {
-    if (
-      value === undefined ||
-      round ||
-      !sourced(symbol === 'R' ? 'ogive.radius' : 'ogive.radiusRatio')
-    )
-      continue
+    if (value === undefined || round || !sourced(symbol === 'R' ? 'ogive.radius' : 'ogive.radiusRatio')) continue
     const corner = nosePoint(share)
     if (corner) radii.push({ kind: 'radius', symbol, value, stored: { symbol, value }, corner })
   }
@@ -370,8 +342,5 @@ export function recordProfile(r: BulletValues): BulletProfile | Refusal {
     const field = r.length ? 'diameter' : 'length'
     return { reason: `The record has no ${field}.`, fields: [field] }
   }
-  return bulletProfile(
-    shape,
-    (field) => at(r, field) !== undefined && sourceTitle(r, field) !== undefined,
-  )
+  return bulletProfile(shape, (field) => at(r, field) !== undefined && sourceTitle(r, field) !== undefined)
 }

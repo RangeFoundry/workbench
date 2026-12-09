@@ -18,7 +18,5 @@ export const huberCost = (r: number[], { threshold, count }: HuberLoss): number 
 /** Square roots of the reweighting weights: 1, or sqrt(k/|r|) beyond the threshold. */
 export const huberRoots = (r: number[], huber: HuberLoss | undefined): number[] =>
   r.map((x, i) =>
-    huber && i < huber.count && Math.abs(x) > huber.threshold
-      ? Math.sqrt(huber.threshold / Math.abs(x))
-      : 1,
+    huber && i < huber.count && Math.abs(x) > huber.threshold ? Math.sqrt(huber.threshold / Math.abs(x)) : 1,
   )

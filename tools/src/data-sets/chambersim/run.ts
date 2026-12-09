@@ -3,11 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { type DataSet, dataSet } from '@rangefoundry/schema'
 import { z } from 'zod'
-import {
-  checkSet,
-  idPrefixesOverlap,
-  readSwitch,
-} from '../../../../packages/catalog-files/src/records.ts'
+import { checkSet, idPrefixesOverlap, readSwitch } from '../../../../packages/catalog-files/src/records.ts'
 import { readRecords } from '../../catalog/catalog-records.ts'
 import { recordText } from '../record-text.ts'
 import {
@@ -73,8 +69,7 @@ function readFiles(out: string, kind: ConvertedKind) {
 type ConvertedKind = 'manufacturers' | KeyKind
 
 /** The files of a set: its manifest, its source record and its records by kind. */
-type SetFiles = Pick<ConvertedSet, 'set' | 'source'> &
-  Record<ConvertedKind, readonly { id: string }[]>
+type SetFiles = Pick<ConvertedSet, 'set' | 'source'> & Record<ConvertedKind, readonly { id: string }[]>
 
 /** Writes the set into `out`: `set.json`, its source record and one file per record, and deletes the record files of other ids, such as an excluded record's. */
 export function writeSet(set: SetFiles, out: string) {
@@ -112,9 +107,7 @@ function withRetired(set: ConvertedSet, book: Ledger, out: string): SetFiles {
   const powders = retired('powders')
   const named = new Set([...bullets, ...powders].map((r) => namesMaker.parse(r).manufacturer))
   const converted = new Set(set.manufacturers.map((m) => m.id))
-  const makers = [...readFiles(out, 'manufacturers').values()].filter(
-    (m) => named.has(m.id) && !converted.has(m.id),
-  )
+  const makers = [...readFiles(out, 'manufacturers').values()].filter((m) => named.has(m.id) && !converted.has(m.id))
   const sorted = (list: { id: string }[]) => list.toSorted((a, b) => (a.id < b.id ? -1 : 1))
   const all = {
     manufacturers: sorted([...set.manufacturers, ...makers]),
@@ -228,8 +221,7 @@ function update(
   writeSet(set, out)
   writeFileSync(join(out, 'ids.json'), recordText(book))
   // a rerun that changes nothing keeps the report of the last update
-  if (report.changed || !existsSync(join(out, 'CHANGES.md')))
-    writeFileSync(join(out, 'CHANGES.md'), report.text)
+  if (report.changed || !existsSync(join(out, 'CHANGES.md'))) writeFileSync(join(out, 'CHANGES.md'), report.text)
   return set
 }
 
@@ -240,17 +232,12 @@ export async function main(args: string[], cwd: string, fetcher: typeof fetch = 
     console.error(flags.error)
     return 2
   }
-  if (flags.from)
-    console.warn(`${flags.from} is not checked against ${flags.commit}, which the set names`)
+  if (flags.from) console.warn(`${flags.from} is not checked against ${flags.commit}, which the set names`)
   const out = flags.out ? resolve(cwd, flags.out) : defaultOut
   const manifestPath = join(out, 'set.json')
-  const manifest = existsSync(manifestPath)
-    ? dataSet.parse(JSON.parse(readFileSync(manifestPath, 'utf8')))
-    : undefined
+  const manifest = existsSync(manifestPath) ? dataSet.parse(JSON.parse(readFileSync(manifestPath, 'utf8'))) : undefined
   if (manifest && !existsSync(join(out, 'ids.json'))) {
-    console.error(
-      'set.json without ids.json: restore ids.json from the git history first, or ids may change',
-    )
+    console.error('set.json without ids.json: restore ids.json from the git history first, or ids may change')
     return 2
   }
   const wanted = flags.commit ?? manifest?.commit
@@ -263,9 +250,7 @@ export async function main(args: string[], cwd: string, fetcher: typeof fetch = 
     manifest?.commit === wanted
       ? { commit: manifest.commit, committed: manifest.committed }
       : await commitInfo(wanted, fetcher)
-  const files = flags.from
-    ? readDataFolder(resolve(cwd, flags.from))
-    : await fetchSource(at.commit, fetcher)
+  const files = flags.from ? readDataFolder(resolve(cwd, flags.from)) : await fetchSource(at.commit, fetcher)
   const set = update(out, manifest, at, files, flags)
   if (typeof set === 'number') return set
   const check = checkSet(out, readRecords().bundle)
@@ -277,5 +262,4 @@ export async function main(args: string[], cwd: string, fetcher: typeof fetch = 
   return check.errors.length > 0 ? 1 : 0
 }
 
-if (import.meta.main)
-  process.exitCode = await main(process.argv.slice(2), process.env.INIT_CWD ?? process.cwd())
+if (import.meta.main) process.exitCode = await main(process.argv.slice(2), process.env.INIT_CWD ?? process.cwd())

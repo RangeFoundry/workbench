@@ -18,7 +18,6 @@ export const exclusions = z.array(
 
 /** The key texts of `list` by kind. */
 export function excludedKeys(list: z.infer<typeof exclusions>): Record<KeyKind, Set<string>> {
-  const keys = (kind: KeyKind) =>
-    new Set(list.filter((e) => e.kind === kind).map((e) => keyText(entryKey(e))))
+  const keys = (kind: KeyKind) => new Set(list.filter((e) => e.kind === kind).map((e) => keyText(entryKey(e))))
   return { bullets: keys('bullets'), powders: keys('powders') }
 }

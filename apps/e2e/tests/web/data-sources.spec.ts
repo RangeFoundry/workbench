@@ -36,9 +36,7 @@ const files = new Map<string, unknown>([
 
 const serveSets = (context: BrowserContext) =>
   context.route(/\/api\/catalogue\/sets\/.+\.json$/, (route) => {
-    const name = new URL(route.request().url()).pathname
-      .replace(/^.*\/api\//, '')
-      .replace(/\.json$/, '')
+    const name = new URL(route.request().url()).pathname.replace(/^.*\/api\//, '').replace(/\.json$/, '')
     const body = files.get(name)
     return body === undefined ? route.fulfill({ status: 404 }) : route.fulfill({ json: body })
   })
@@ -53,9 +51,7 @@ async function dataSources(page: Page) {
   return dialog.getByRole('switch', { name: setName })
 }
 
-test('a set switched on lists its rows with its mark in every tab, and off removes them', async ({
-  context,
-}) => {
+test('a set switched on lists its rows with its mark in every tab, and off removes them', async ({ context }) => {
   await serveSets(context)
   const open = async (path: string) => {
     const page = await context.newPage()

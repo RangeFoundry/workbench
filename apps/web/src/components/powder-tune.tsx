@@ -73,9 +73,7 @@ loadEnglish(englishMessages)
 /** The stored sessions `ids` that are valid session records, in order; a missing one is left out. */
 async function readSessions(ids: string[]) {
   const records = await Promise.all(ids.map((id) => storedRecord(id).catch(() => undefined)))
-  return records.filter(
-    (r): r is SessionRecord => r?.kind === 'session' && chronoSession.safeParse(r.data).success,
-  )
+  return records.filter((r): r is SessionRecord => r?.kind === 'session' && chronoSession.safeParse(r.data).success)
 }
 
 /** The reasons of `powderConfidence` in plain words. */
@@ -111,8 +109,7 @@ export const reasonTexts: Record<PowderConfidenceReason, MessageDescriptor> = {
 export const refusalTexts: Record<PowderFitReason, MessageDescriptor> = {
   underdetermined: /*i18n*/ {
     id: 'powderTune.refusedUnderdetermined',
-    message:
-      'Fewer charges than values to fit. Add a string at another charge, or fit the burn coefficient alone.',
+    message: 'Fewer charges than values to fit. Add a string at another charge, or fit the burn coefficient alone.',
   },
   unresolved: /*i18n*/ {
     id: 'powderTune.refusedUnresolved',
@@ -131,8 +128,7 @@ export const refusalTexts: Record<PowderFitReason, MessageDescriptor> = {
   },
   'not-converged': /*i18n*/ {
     id: 'powderTune.refusedNotConverged',
-    message:
-      'The fit did not settle. Start from the burn coefficient of a similar powder, or fit fewer values.',
+    message: 'The fit did not settle. Start from the burn coefficient of a similar powder, or fit fewer values.',
   },
 }
 
@@ -184,18 +180,15 @@ const parameterNames: Record<PowderParameter, { name: MessageDescriptor; quantit
 const endTexts = {
   below: /*i18n*/ {
     id: 'powderTune.unfiredBelowLadder',
-    message:
-      'Unfired {charge} (below the ladder): {velocity}, {level} % interval {lower} to {upper}',
+    message: 'Unfired {charge} (below the ladder): {velocity}, {level} % interval {lower} to {upper}',
   },
   inside: /*i18n*/ {
     id: 'powderTune.unfiredInsideLadder',
-    message:
-      'Unfired {charge} (inside the ladder): {velocity}, {level} % interval {lower} to {upper}',
+    message: 'Unfired {charge} (inside the ladder): {velocity}, {level} % interval {lower} to {upper}',
   },
   above: /*i18n*/ {
     id: 'powderTune.unfiredAboveLadder',
-    message:
-      'Unfired {charge} (above the ladder): {velocity}, {level} % interval {lower} to {upper}',
+    message: 'Unfired {charge} (above the ladder): {velocity}, {level} % interval {lower} to {upper}',
   },
 }
 
@@ -208,9 +201,7 @@ function HandMark({ strings, tuned }: { strings: readonly TuneString[]; tuned: b
   const count = fitStrings(strings).length
   return (
     <>
-      <p className="note fit-mark">
-        {fitMark(count, new Date().toISOString(), tuned, dayText, i18n)}
-      </p>
+      <p className="note fit-mark">{fitMark(count, new Date().toISOString(), tuned, dayText, i18n)}</p>
       {tuned && (
         <p className="note">
           <Badge variant="light" mr="xs">
@@ -305,8 +296,7 @@ function SaveFit({
       const issue = checked?.error?.issues[0]
       setFailed({
         kind: (record?.data.fit?.input.length ?? 0) > maxFitPoints ? 'points' : 'record',
-        reason: (i18n) =>
-          issue ? `${issue.path.join('.')}: ${translateMessage(issue.message, i18n)}` : '',
+        reason: (i18n) => (issue ? `${issue.path.join('.')}: ${translateMessage(issue.message, i18n)}` : ''),
       })
       return
     }
@@ -336,8 +326,7 @@ function SaveFit({
         <p className="note">
           {i18n._({
             id: 'powderTune.savesFittedNotHandTuned',
-            message:
-              'Saves the fitted values, not the hand-tuned ones. Type those on the workbench.',
+            message: 'Saves the fitted values, not the hand-tuned ones. Type those on the workbench.',
           })}
         </p>
       )}
@@ -353,9 +342,7 @@ function SaveFit({
         </Message>
       )}
       {failed && (
-        <ErrorNote
-          title={i18n._({ id: 'powderTune.powderNotSaved', message: 'The powder was not saved.' })}
-        >
+        <ErrorNote title={i18n._({ id: 'powderTune.powderNotSaved', message: 'The powder was not saved.' })}>
           {i18n._({ ...saveFailures[failed.kind], values: { reason: failed.reason(i18n) } })}
         </ErrorNote>
       )}
@@ -382,9 +369,7 @@ function useHandTuning(fit: PowderFitState['fit']) {
   const [hand, setHand] = useState<{ id: number; z: number[] }>()
   const tuned = fit && hand?.id === fit.id ? hand.z : undefined
   const values = useMemo(
-    () =>
-      tuned &&
-      fit?.fit.parameters.map((p, k) => p.value + (tuned[k] ?? 0) * (p.standardUncertainty ?? 0)),
+    () => tuned && fit?.fit.parameters.map((p, k) => p.value + (tuned[k] ?? 0) * (p.standardUncertainty ?? 0)),
     [fit, tuned],
   )
   const handQuery = useMemo(
@@ -592,13 +577,7 @@ function FitResult({
             </Button>
           </fieldset>
           <div className="tune-figure">
-            <TuneChart
-              band={band}
-              curve={curve}
-              ladder={fit.fit.chargeRange}
-              rows={rows}
-              system={system}
-            />
+            <TuneChart band={band} curve={curve} ladder={fit.fit.chargeRange} rows={rows} system={system} />
             {ends.map((p) => (
               <p key={p.charge} className="note band-end">
                 {i18n._({
@@ -616,8 +595,7 @@ function FitResult({
             <p className="note">
               {i18n._({
                 id: 'powderTune.bandNote',
-                message:
-                  'Band: uncertainty of the fitted parameters only, not model error. Simulation, not load data.',
+                message: 'Band: uncertainty of the fitted parameters only, not model error. Simulation, not load data.',
               })}
             </p>
           </div>
@@ -675,9 +653,7 @@ function FitResult({
           </ul>
         </section>
       )}
-      {fit && save && (
-        <SaveFit state={state} strings={strings} save={save} tuned={tuned !== undefined} />
-      )}
+      {fit && save && <SaveFit state={state} strings={strings} save={save} tuned={tuned !== undefined} />}
     </>
   )
 }
@@ -719,9 +695,7 @@ function stringRow(
         )}
         {charge}
       </td>
-      <td className="num">
-        {s.temperature === undefined ? '' : formatNumber(k.fromSi(s.temperature), k.decimals)}
-      </td>
+      <td className="num">{s.temperature === undefined ? '' : formatNumber(k.fromSi(s.temperature), k.decimals)}</td>
       <td className="num">{stats?.count ?? 0}</td>
       <td className="num">{stats ? speed(stats.mean) : ''}</td>
       <td className="num">{sd === undefined ? '' : speed(sd)}</td>
@@ -854,12 +828,7 @@ export function TuneStrings({
 }
 
 /** The add form's fields: label, field, then description and error, so the fields line up. */
-const wrapperOrder: ('label' | 'input' | 'description' | 'error')[] = [
-  'label',
-  'input',
-  'description',
-  'error',
-]
+const wrapperOrder: ('label' | 'input' | 'description' | 'error')[] = ['label', 'input', 'description', 'error']
 
 /** Why a field of the add form does not read, on the field. */
 const formErrors: Record<keyof StringForm, MessageDescriptor> = {
@@ -1027,8 +996,7 @@ export function TuneNotes({
           <Link href="/workbench" onClick={(e) => openOnWorkbench(loadId, e)}>
             {i18n._({
               id: 'powderTune.openLoadInWorkbench',
-              message:
-                'Open this load in the workbench and follow its Measurements link to fit a powder.',
+              message: 'Open this load in the workbench and follow its Measurements link to fit a powder.',
             })}
           </Link>
         </p>
@@ -1039,9 +1007,7 @@ export function TuneNotes({
             id: 'powderTune.leftOutOtherLoad',
             message: 'Left out, the strings of another load at {charges} {unit}',
             values: {
-              charges: loaded.left
-                .map((s) => formatNumber(c.fromSi(s.charge), c.decimals))
-                .join(', '),
+              charges: loaded.left.map((s) => formatNumber(c.fromSi(s.charge), c.decimals)).join(', '),
               unit: c.symbol,
             },
           })}
@@ -1095,9 +1061,7 @@ function usePowderNames(refs: readonly string[], records: readonly UserRecord[])
   useEffect(() => {
     const aborts = new AbortController()
     const wanted = key === '' ? [] : key.split(' ')
-    const own = new Map<string, string>(
-      records.flatMap((r) => (r.kind === 'powder' ? [[`user:${r.id}`, r.name]] : [])),
-    )
+    const own = new Map<string, string>(records.flatMap((r) => (r.kind === 'powder' ? [[`user:${r.id}`, r.name]] : [])))
     const catalogue = wanted.flatMap((ref) => {
       const id = own.has(ref) ? undefined : catalogueIdOf(ref)
       return id ? [{ ref, id }] : []
@@ -1163,9 +1127,7 @@ function PowderChoice({
                     label: i18n._({ id: 'powderTune.choosePowder', message: 'Choose a powder' }),
                   },
                 ]),
-            ...refs
-              .map((r) => ({ value: r, label: names.get(r) ?? r }))
-              .sort((a, b) => a.label.localeCompare(b.label)),
+            ...refs.map((r) => ({ value: r, label: names.get(r) ?? r })).sort((a, b) => a.label.localeCompare(b.label)),
           ]}
           maw="24rem"
         />
@@ -1188,8 +1150,7 @@ function PowderChoice({
             <p>
               {i18n._({
                 id: 'powderTune.chooseLoad',
-                message:
-                  'Choose a load; it opens in the workbench, where its Measurements link fits the powder.',
+                message: 'Choose a load; it opens in the workbench, where its Measurements link fits the powder.',
               })}
             </p>
             <ul>
@@ -1280,10 +1241,7 @@ export function PowderTune() {
 
   const c = system.charge
   const first = loaded?.strings.length ?? 0
-  const strings = useMemo(
-    () => [...(loaded?.strings ?? []), ...added.map((a) => a.string)],
-    [loaded, added],
-  )
+  const strings = useMemo(() => [...(loaded?.strings ?? []), ...added.map((a) => a.string)], [loaded, added])
   const rows = chargeRows(strings, [])
   const [anyway, setAnyway] = useState(false)
   const [sensitivity, setSensitivity] = useState('')
@@ -1293,8 +1251,7 @@ export function PowderTune() {
   }, [interior, sensitivity])
   const fit = usePowderFit(fitLoad, strings, anyway)
   const ladder = fitStrings(strings)
-  const oneTemperature =
-    interior !== undefined && ladder.length > 0 && temperatureFit(interior, ladder) === 'one'
+  const oneTemperature = interior !== undefined && ladder.length > 0 && temperatureFit(interior, ladder) === 'one'
   // no load to fit on and no note of TuneNotes that says why: strings typed on a page opened bare
   const noFit = strings.length > 0 && !interior && !(loaded && loaded.strings.length > 0)
 

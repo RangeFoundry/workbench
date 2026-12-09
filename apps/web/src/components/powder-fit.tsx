@@ -18,20 +18,12 @@ export function PowderFit({ powder }: { powder: Powder }) {
   const cartridges = tables.some((t) => t.trainingCartridges !== undefined)
   const none = i18n._({ id: 'powderRecord.notAvailable', message: 'n/a' })
   return (
-    <Panel
-      id="model-fit"
-      title={/*i18n*/ { id: 'powderRecord.modelFit', message: 'Model fit' }}
-      translated
-    >
-      <ScrollRegion
-        label={i18n._({ id: 'powderRecord.modelFitTable', message: 'Model fit table' })}
-      >
+    <Panel id="model-fit" title={/*i18n*/ { id: 'powderRecord.modelFit', message: 'Model fit' }} translated>
+      <ScrollRegion label={i18n._({ id: 'powderRecord.modelFitTable', message: 'Model fit table' })}>
         <Table aria-labelledby="model-fit">
           <TableThead>
             <TableTr>
-              <TableTh scope="col">
-                {i18n._({ id: 'powderRecord.loadTable', message: 'Load table' })}
-              </TableTh>
+              <TableTh scope="col">{i18n._({ id: 'powderRecord.loadTable', message: 'Load table' })}</TableTh>
               <TableTh scope="col" className="num">
                 {i18n._({ id: 'powderRecord.rows', message: 'Rows' })}
               </TableTh>

@@ -13,9 +13,7 @@ it('a read that never answers fails at its timeout, and the next read fetches th
   vi.stubGlobal(
     'fetch',
     (_url: string, init?: RequestInit) =>
-      new Promise((_resolve, reject) =>
-        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
-      ),
+      new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))),
   )
   const stalled = dataFile('bullets/stalled')
   vi.runAllTimers()

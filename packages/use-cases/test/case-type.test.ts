@@ -34,9 +34,8 @@ describe('caseType', () => {
     const checkSheet = (f: string) => {
       const s = JSON.parse(readFileSync(path.join(dir, f), 'utf8'))
       const v = (symbol: string) =>
-        s.values.find(
-          (x: { side?: string; symbol: string }) => x.side === 'cartridge' && x.symbol === symbol,
-        )?.value ?? null
+        s.values.find((x: { side?: string; symbol: string }) => x.side === 'cartridge' && x.symbol === symbol)?.value ??
+        null
       const type = caseType(v('R1'), v('P1'), v('R3'))
       if (s.id in named) found[s.id] = type
       if (type === undefined) return

@@ -1,14 +1,6 @@
 // Installs `hooks/pre-commit` into this repository's hooks folder (root `postinstall`) as a stub that runs the script of the checkout it is called in, so one install serves every git worktree; it never sets `core.hooksPath`, never overwrites a hook it did not write (a contributor's own hooks path or pre-commit hook, an edited stub too, wins with a one-line message) and never fails the install.
 import { execFileSync } from 'node:child_process'
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { delimiter, isAbsolute, join, resolve } from 'node:path'
 
 const marker = '# managed by hooks/install.mjs'
@@ -31,8 +23,7 @@ function install() {
   if (process.env.CI) return 'CI'
   const bin = findGit()
   if (!bin) return 'git not found'
-  const git = (...args) =>
-    execFileSync(bin, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  const git = (...args) => execFileSync(bin, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
   let hooksPath
   let folder
   try {

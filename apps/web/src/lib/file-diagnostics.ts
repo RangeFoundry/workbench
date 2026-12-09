@@ -5,9 +5,7 @@ import { errorText } from './error-text.ts'
 
 const fileMessages: Record<FileDiagnostic['code'], Message> = {
   utf16OddBytes: msg('UTF-16 text with an odd number of bytes'),
-  notUnicodeText: msg(
-    'the file is not UTF-8 or UTF-16 text; save it as UTF-8 (CSV UTF-8) and import again',
-  ),
+  notUnicodeText: msg('the file is not UTF-8 or UTF-16 text; save it as UTF-8 (CSV UTF-8) and import again'),
   cellBeyondColumnIV: msg('cell {cell} lies beyond column IV'),
   cellOutOfOrder: msg('cell {cell} is out of column order'),
   tooManyCells: msg('the worksheets hold more than {max} cells'),
@@ -37,9 +35,7 @@ const fileMessages: Record<FileDiagnostic['code'], Message> = {
   partMissing: msg('XLSX part {name} is missing'),
   notUtf8: msg('not valid UTF-8'),
   xmlElementsExceeded: msg('the XML parts hold more than {max} elements'),
-  xmlCharactersExceeded: msg(
-    'the XML parts hold more than {max} characters of text and attribute markup',
-  ),
+  xmlCharactersExceeded: msg('the XML parts hold more than {max} characters of text and attribute markup'),
   relationshipTwice: msg('relationship {id} appears twice'),
   sheetNoRelationship: msg('sheet {sheet} has no relationship'),
   sheetPartAgain: msg('sheet {sheet} names part {target} again'),
@@ -67,9 +63,7 @@ const fileMessages: Record<FileDiagnostic['code'], Message> = {
   noRoot: msg('no root element'),
   rootNotLoad: msg('The root element is not {root}.'),
   noLoad: msg('The file holds no load.'),
-  cfbSectorOutsideChain: msg(
-    'not an XLS workbook: sector index {index} lies outside its chain of {length}',
-  ),
+  cfbSectorOutsideChain: msg('not an XLS workbook: sector index {index} lies outside its chain of {length}'),
   cfbTooShort: msg('not an XLS workbook: the file is shorter than its 512-byte header'),
   cfbEndsBefore: msg('not an XLS workbook: the file ends before byte {byte}'),
   cfbByteOrder: msg('not an XLS workbook: byte order mark is not FFFE'),
@@ -81,14 +75,10 @@ const fileMessages: Record<FileDiagnostic['code'], Message> = {
   cfbNoFatEntry: msg('not an XLS workbook: sector {sector} has no FAT entry'),
   cfbNoMiniFatEntry: msg('not an XLS workbook: mini sector {sector} has no mini FAT entry'),
   cfbChainEnds: msg('not an XLS workbook: sector chain ends before the stream does'),
-  cfbStreamTooLarge: msg(
-    'not an XLS workbook: the {stream} stream holds {declared} bytes; the limit is {limit}',
-  ),
+  cfbStreamTooLarge: msg('not an XLS workbook: the {stream} stream holds {declared} bytes; the limit is {limit}'),
   cfbStreamPastEnd: msg('not an XLS workbook: the {stream} stream runs past the end of the file'),
   cfbNoMiniStream: msg('not an XLS workbook: the mini stream is missing'),
-  cfbMiniSectorOutside: msg(
-    'not an XLS workbook: mini sector {sector} lies outside the mini stream',
-  ),
+  cfbMiniSectorOutside: msg('not an XLS workbook: mini sector {sector} lies outside the mini stream'),
   cfbNoRoot: msg('not an XLS workbook: the directory has no root entry'),
   cfbEntryRepeated: msg('not an XLS workbook: directory entry {entry} is out of range or repeated'),
   cfbRootTooLarge: msg('not an XLS workbook: the root storage holds more than {max} entries'),
@@ -97,9 +87,7 @@ const fileMessages: Record<FileDiagnostic['code'], Message> = {
   xlsRecordPastEnd: msg('XLS record at byte {at} runs past the end of the Workbook stream'),
   xlsSubstreamsOverlap: msg('XLS sheet substreams overlap'),
   xlsRecordShort: msg('XLS record at byte {at} is too short'),
-  xlsNotBiff8: msg(
-    'only BIFF8 .xls workbooks (Excel 97 to 2003) are read; save the workbook as .xlsx or export CSV',
-  ),
+  xlsNotBiff8: msg('only BIFF8 .xls workbooks (Excel 97 to 2003) are read; save the workbook as .xlsx or export CSV'),
   xlsNoWorkbookEof: msg('XLS workbook substream has no EOF record'),
   xlsEncrypted: msg('encrypted workbooks are not read; save the workbook without a password'),
   xlsFormulaNoString: msg('formula cell {cell} has no String record'),
@@ -115,15 +103,12 @@ const fileMessages: Record<FileDiagnostic['code'], Message> = {
 }
 
 /** True for a diagnostic of a file reader, which `fileDiagnosticText` words. */
-export const isFileDiagnostic = (d: { code: string }): d is FileDiagnostic =>
-  Object.hasOwn(fileMessages, d.code)
+export const isFileDiagnostic = (d: { code: string }): d is FileDiagnostic => Object.hasOwn(fileMessages, d.code)
 
 /** Why a file reader refused a file, in the language of `t`: the XLS worksheet, the XLSX part and the XLS shared string first where named. */
 export function fileDiagnosticText(d: FileDiagnostic, t: Translator['t']): string {
   const { part, worksheet, sharedString, column, ...rest } = d.params
-  const values = Object.fromEntries(
-    Object.entries(rest).map(([k, v]) => [k, typeof v === 'object' ? v.join(', ') : v]),
-  )
+  const values = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, typeof v === 'object' ? v.join(', ') : v]))
   // a cell without a reference is named by its column
   if (typeof column === 'number') values['cell'] = t('at column {column}', { column })
   const message = t(fileMessages[d.code], values)
@@ -132,9 +117,7 @@ export function fileDiagnosticText(d: FileDiagnostic, t: Translator['t']): strin
       ? t('XLS shared string {sharedString} is malformed: {text}', { sharedString, text: message })
       : message
   const inPart = typeof part === 'string' ? t('XLSX part {part}: {text}', { part, text }) : text
-  return typeof worksheet === 'number'
-    ? t('XLS worksheet {worksheet}: {text}', { worksheet, text: inPart })
-    : inPart
+  return typeof worksheet === 'number' ? t('XLS worksheet {worksheet}: {text}', { worksheet, text: inPart }) : inPart
 }
 
 /** A file reader's refusal in English, or another error's message: the detail of a refused file, English as the readers wrote it. */

@@ -70,9 +70,7 @@ describe('disciplines', () => {
         expect(disciplineValue({ id: f.id, event: e.id })).toBe(value)
         const label = e.organization ? e.name : `${f.organization} ${e.name}`
         // an event on two faces names its face
-        expect([label, `${label} (${f.name})`]).toContain(
-          items.find((i) => i.value === value)?.label,
-        )
+        expect([label, `${label} (${f.name})`]).toContain(items.find((i) => i.value === value)?.label)
         expect(disciplineChoice(value)).toEqual({ id: f.id, event: e.id })
       }
   })
@@ -136,9 +134,7 @@ describe('disciplines of the federations', () => {
   })
 
   it('gives the faces of a discipline shot in two stages', () => {
-    expect(
-      disciplineFaces(data.mappings, 'issf-25m-centre-fire-pistol').map((m) => [m.face, m.stage]),
-    ).toEqual([
+    expect(disciplineFaces(data.mappings, 'issf-25m-centre-fire-pistol').map((m) => [m.face, m.stage])).toEqual([
       ['issf-25m-precision-50m-pistol', 'precision stage'],
       ['issf-25m-rapid-fire-pistol', 'rapid-fire stage'],
     ])

@@ -17,10 +17,7 @@ async function openSavedLoads(page: Page) {
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-test('Safari in a tab shows the notice in Saved loads until it is dismissed', async ({
-  page,
-  browserName,
-}) => {
+test('Safari in a tab shows the notice in Saved loads until it is dismissed', async ({ page, browserName }) => {
   test.skip(browserName !== 'webkit', 'navigator.standalone exists only in WebKit')
   // Safari on iOS, iPadOS and macOS in a tab; the Playwright WebKit builds lack the property
   await page.addInitScript(() =>
@@ -32,10 +29,7 @@ test('Safari in a tab shows the notice in Saved loads until it is dismissed', as
   await gotoHydrated(page, '/workbench')
   await openSavedLoads(page)
   await expect(notice(page)).toBeVisible()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name: 'Dismiss' })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name: 'Dismiss' }).click()
   await expect(notice(page)).toHaveCount(0)
   await page.reload()
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
@@ -45,10 +39,7 @@ test('Safari in a tab shows the notice in Saved loads until it is dismissed', as
 })
 
 test('a browser without navigator.standalone shows no notice', async ({ page, browserName }) => {
-  test.skip(
-    browserName !== 'chromium',
-    'Safari and its macOS WebKit build have navigator.standalone',
-  )
+  test.skip(browserName !== 'chromium', 'Safari and its macOS WebKit build have navigator.standalone')
   await gotoHydrated(page, '/workbench')
   await openSavedLoads(page)
   await expect(page.getByText(/No saved loads yet/)).toBeVisible()

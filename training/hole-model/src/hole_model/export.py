@@ -6,7 +6,7 @@ import numpy as np
 import numpy.typing as npt
 import torch
 
-from hole_model.net import HoleNet
+from hole_model.net import HoleNet, run
 from hole_model.scoring import single_thread_session
 
 OPSET = 17
@@ -14,9 +14,10 @@ OPSET = 17
 
 def export(net: HoleNet, path: Path, sample: npt.NDArray[np.float32]) -> float:
     """Writes the net to `path` and returns the largest absolute difference of ONNX Runtime to PyTorch on `sample`."""
-    net.eval()
-    x = torch.from_numpy(sample)
-    torch.onnx.export(
+    _ = net.eval()
+    x = torch.as_tensor(sample)
+    # torch leaves type arguments of its own signature open (os.PathLike, ScriptFunction)
+    _ = torch.onnx.export(  # pyright: ignore[reportUnknownMemberType]
         net,
         (x,),
         str(path),
@@ -28,6 +29,6 @@ def export(net: HoleNet, path: Path, sample: npt.NDArray[np.float32]) -> float:
         dynamo=False,
     )
     with torch.no_grad():
-        ref = net(x).numpy()
+        ref = run(net, x).numpy()
     got = single_thread_session(str(path)).run(None, {"image": sample})[0]
-    return float(np.abs(ref - got).max())
+    return float(abs(ref - got).max())

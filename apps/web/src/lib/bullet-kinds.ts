@@ -9,9 +9,7 @@ export function bulletSectionalDensity(b: { mass: number | null; diameter: numbe
 }
 
 /** As the API gives a catalogue item: the first G1 and G7, tip, base, construction and lead-free. */
-export function bulletKinds(
-  b: Pick<Bullet, 'tip' | 'base' | 'construction' | 'ballisticCoefficients'>,
-) {
+export function bulletKinds(b: Pick<Bullet, 'tip' | 'base' | 'construction' | 'ballisticCoefficients'>) {
   const f = bulletListFields(b)
   return {
     ballisticCoefficientG1: f.ballisticCoefficientG1,

@@ -24,12 +24,10 @@ function build(files: Record<string, string>) {
       throw new Error(m)
     },
   }
-  return (name: string) =>
-    transform.call(context, files[name] ?? '', path.join(src, name))?.code ?? null
+  return (name: string) => transform.call(context, files[name] ?? '', path.join(src, name))?.code ?? null
 }
 
-const catalog = (ids: string[]) =>
-  JSON.stringify({ messages: Object.fromEntries(ids.map((id) => [id, id])) })
+const catalog = (ids: string[]) => JSON.stringify({ messages: Object.fromEntries(ids.map((id) => [id, id])) })
 
 it('drops the English of ids its own catalog holds when the module loads that catalog at its top level', () => {
   const out = build({

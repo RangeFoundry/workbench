@@ -42,11 +42,7 @@ function naturalKey(file: Pick<PublishedLoads, 'maker' | 'cartridge'>, load: Inc
 }
 
 /** The first 10 hex digits of the SHA-1 of its natural key (`apps/docs/docs/data/published-loads.md`, "Import and re-import"); `occurrence` counts loads of equal key as the table prints them, from 1 (the bare hash, then `<hash>-2`), so a load has the same id in every edition. */
-export function loadId(
-  file: Pick<PublishedLoads, 'maker' | 'cartridge'>,
-  load: IncomingLoad,
-  occurrence = 1,
-) {
+export function loadId(file: Pick<PublishedLoads, 'maker' | 'cartridge'>, load: IncomingLoad, occurrence = 1) {
   const hash = createHash('sha1').update(naturalKey(file, load)).digest('hex').slice(0, 10)
   return occurrence === 1 ? hash : `${hash}-${occurrence}`
 }
@@ -76,8 +72,7 @@ export type MergeReport = {
 /** The merged file and what the merge did. */
 export type MergeResult = { file: PublishedLoads; report: MergeReport; written: boolean }
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /** The dot paths at which `a` and `b` differ, leaves and missing keys. */
 function differences(a: unknown, b: unknown, path: string): string[] {
@@ -88,11 +83,7 @@ function differences(a: unknown, b: unknown, path: string): string[] {
   return [...keys]
     .sort(compareKeys)
     .flatMap((k) =>
-      differences(
-        (a as Record<string, unknown>)[k],
-        (b as Record<string, unknown>)[k],
-        path ? `${path}.${k}` : k,
-      ),
+      differences((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], path ? `${path}.${k}` : k),
     )
 }
 

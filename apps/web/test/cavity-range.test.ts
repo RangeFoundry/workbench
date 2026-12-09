@@ -11,10 +11,7 @@ describe('cavityVolumeFraction', () => {
   it('adds the larger move over the bracket, relative to the volume, to the default 1 %', () => {
     expect(cavityVolumeFraction(range, 0.6e-6)).toBeCloseTo(0.01 + 0.05 / 0.6, 9)
     // a larger volume at the same bracket: a smaller share
-    expect(cavityVolumeFraction({ low: 9.98e-6, high: 10.01e-6 }, 10e-6)).toBeCloseTo(
-      0.01 + 0.02 / 10,
-      9,
-    )
+    expect(cavityVolumeFraction({ low: 9.98e-6, high: 10.01e-6 }, 10e-6)).toBeCloseTo(0.01 + 0.02 / 10, 9)
   })
 
   it('gives none without a bracket (typed depth, solid base) or a volume', () => {

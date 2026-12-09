@@ -12,10 +12,7 @@ for (const [label, list] of [
       const { pathname } = new URL(req.url())
       if (pathname.includes('/api/')) read.push(pathname)
     })
-    await page
-      .getByRole('region', { name: 'Library', exact: true })
-      .getByRole('link', { name: label })
-      .click()
+    await page.getByRole('region', { name: 'Library', exact: true }).getByRole('link', { name: label }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(label)
     await expect(page.getByRole('row').nth(1)).toBeVisible()
     expect(read).toEqual([based(`/api/catalogue/lists/${list}.json`)])

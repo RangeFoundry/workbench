@@ -1,13 +1,6 @@
 /** The npm tarball of each published package, as `pnpm pack --dry-run` lists it after the build: fails on a missing README or entry of `exports`, `bin`, `main` or `types` (a `*` pattern matching no file), a test file, a source map without its sources, a file outside `files`, a bare import in a packed `.js` or `.d.ts` not in `dependencies` or `peerDependencies`, or a dependency on a private workspace package, which npm never gets. Then installs the packed command line offline and runs it. */
 import { execFileSync, spawnSync } from 'node:child_process'
-import {
-  globSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  writeFileSync,
-} from 'node:fs'
+import { globSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { isBuiltin } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, matchesGlob, normalize } from 'node:path'
@@ -156,10 +149,7 @@ function workspaces(root: string) {
 const privateWorkspaces = (all: ReturnType<typeof workspaces>, dir: string) =>
   new Set(
     [...all]
-      .filter(
-        ([name, { manifest }]) =>
-          manifest.private === true && (dir !== cli || !releasedWith010.has(name)),
-      )
+      .filter(([name, { manifest }]) => manifest.private === true && (dir !== cli || !releasedWith010.has(name)))
       .map(([name]) => name),
   )
 
@@ -178,15 +168,8 @@ export function packProblems(dir: string, privates = new Set<string>()): string[
   const pack = packOf(dir)
   if (!pack) return ['pnpm pack listed no package']
   const files = new Set(pack.files.map((f) => f.path))
-  const problems = ['README.md']
-    .filter((f) => !files.has(f))
-    .map((f) => `${f} is not in the tarball`)
-  const entries = [
-    manifest.main,
-    manifest.types,
-    ...exportTargets(manifest.exports),
-    ...exportTargets(manifest.bin),
-  ]
+  const problems = ['README.md'].filter((f) => !files.has(f)).map((f) => `${f} is not in the tarball`)
+  const entries = [manifest.main, manifest.types, ...exportTargets(manifest.exports), ...exportTargets(manifest.bin)]
   for (const entry of new Set(entries.filter((e) => e !== undefined).map((e) => normalize(e))))
     if (!packed(entry, files)) problems.push(`entry point ${entry} is not in the tarball`)
   for (const file of files) {
@@ -227,8 +210,7 @@ export function installProblems(root: string, dir: string): string[] {
     overrides[packed] = `file:${(JSON.parse(out) as { filename: string }).filename}`
     for (const dependency of Object.keys(workspace.manifest.dependencies ?? {}))
       if (!all.has(dependency))
-        overrides[dependency] =
-          `link:${realpathSync(join(workspace.dir, 'node_modules', dependency))}`
+        overrides[dependency] = `link:${realpathSync(join(workspace.dir, 'node_modules', dependency))}`
   }
   const app = join(temp, 'app')
   mkdirSync(app)
@@ -255,9 +237,7 @@ export function installProblems(root: string, dir: string): string[] {
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
     })
-    return ran.status === 0 && ran.stderr === ''
-      ? []
-      : [`${args.join(' ')} exits ${ran.status}: ${ran.stderr.trim()}`]
+    return ran.status === 0 && ran.stderr === '' ? [] : [`${args.join(' ')} exits ${ran.status}: ${ran.stderr.trim()}`]
   })
 }
 

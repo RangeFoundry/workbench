@@ -20,9 +20,7 @@ const calibrationReferenceParser = z.discriminatedUnion('kind', [
     length: positiveMeters().describe('Length from `a` to `b` on the target, m.'),
   }),
   z.object({
-    kind: z
-      .literal('ringCentre')
-      .describe('A ring of known diameter: its center and a point on it.'),
+    kind: z.literal('ringCentre').describe('A ring of known diameter: its center and a point on it.'),
     centre: imagePoint,
     edge: imagePoint,
     diameter: positiveMeters().describe('Ring diameter, m.'),
@@ -85,22 +83,15 @@ export const calibrationReference: z.ZodDiscriminatedUnion<
     }>,
   ],
   'kind'
-> = calibrationReferenceParser satisfies Exact<
-  typeof calibrationReference,
-  typeof calibrationReferenceParser
->
+> = calibrationReferenceParser satisfies Exact<typeof calibrationReference, typeof calibrationReferenceParser>
 
 const groupShotParser = z.object({
   x: meters().describe('Right of the target origin, m.'),
   y: meters().describe('Up from the target origin, m.'),
   excluded: z.boolean().describe('Left out of the statistics, still shown.').optional(),
-  placement: z
-    .enum(['detected', 'placed'])
-    .describe('Found by hole detection or placed by the user.'),
+  placement: z.enum(['detected', 'placed']).describe('Found by hole detection or placed by the user.'),
   holeDiameter: positiveMeters()
-    .describe(
-      'Measured diameter of the hole of a shot accepted from hole detection as a single hole, m.',
-    )
+    .describe('Measured diameter of the hole of a shot accepted from hole detection as a single hole, m.')
     .optional(),
   chrono: z
     .object({
@@ -152,13 +143,9 @@ const shotGroupParser = z.object({
         .describe('Photo points of the polygon searched. A rectangle as its four corners.')
         .optional(),
       expectedHoleDiameter: positiveMeters()
-        .describe(
-          'Expected hole diameter typed by the user, m. Absent: learned, the bullet or the marker.',
-        )
+        .describe('Expected hole diameter typed by the user, m. Absent: learned, the bullet or the marker.')
         .optional(),
-      backing: hexColour
-        .describe('Color seen through a hole, picked in one, `#rrggbb`. Absent: off.')
-        .optional(),
+      backing: hexColour.describe('Color seen through a hole, picked in one, `#rrggbb`. Absent: off.').optional(),
       minContrast: z
         .number()
         .min(0.01)
@@ -167,9 +154,7 @@ const shotGroupParser = z.object({
         .optional(),
       polarity: z
         .enum(['dark', 'light'])
-        .describe(
-          'Holes darker or lighter than their surroundings, from a picked example hole. Absent: both.',
-        )
+        .describe('Holes darker or lighter than their surroundings, from a picked example hole. Absent: both.')
         .optional(),
     })
     .describe('The choices of hole detection on the photo, kept for the next run.')
@@ -178,9 +163,7 @@ const shotGroupParser = z.object({
     .object({
       id: recordId.describe('Id of the `TargetFace` record.'),
       event: recordId
-        .describe(
-          "Id of the face's event whose gauge is the scored hole. Absent: the bullet diameter.",
-        )
+        .describe("Id of the face's event whose gauge is the scored hole. Absent: the bullet diameter.")
         .optional(),
       marks: z
         .array(
@@ -198,9 +181,7 @@ const shotGroupParser = z.object({
         )
         .optional(),
     })
-    .describe(
-      'Ring scoring: the target face record, the event whose gauge scores it, its alignment.',
-    )
+    .describe('Ring scoring: the target face record, the event whose gauge scores it, its alignment.')
     .optional(),
 })
 
@@ -230,9 +211,7 @@ export const shotGroup: z.ZodObject<{
     z.ZodObject<{
       id: z.ZodString
       event: z.ZodOptional<z.ZodString>
-      marks: z.ZodOptional<
-        z.ZodArray<z.ZodObject<{ ring: z.ZodInt; x: z.ZodNumber; y: z.ZodNumber }>>
-      >
+      marks: z.ZodOptional<z.ZodArray<z.ZodObject<{ ring: z.ZodInt; x: z.ZodNumber; y: z.ZodNumber }>>>
     }>
   >
 }> = shotGroupParser satisfies Exact<typeof shotGroup, typeof shotGroupParser>
@@ -241,10 +220,7 @@ const sheetNoteParser = z.object({
   id: localId.describe('Id of the note, unique in the sheet.'),
   x: meters().describe('Right of the target origin, m.'),
   y: meters().describe('Up from the target origin, m.'),
-  text: z
-    .string()
-    .max(1000)
-    .describe('Text of the note. `{key.unit}` placeholders show values of `group`.'),
+  text: z.string().max(1000).describe('Text of the note. `{key.unit}` placeholders show values of `group`.'),
   group: localId.describe('Id of the group whose values the placeholders show.').optional(),
 })
 
@@ -279,9 +255,7 @@ const overlaySwitches = z
 const targetSheetParser = z
   .object({
     photo: localId
-      .describe(
-        "Id of the photo's user file (`files` of the user data file). Absent for a drawn target.",
-      )
+      .describe("Id of the photo's user file (`files` of the user data file). Absent for a drawn target.")
       .optional(),
     references: z
       .array(calibrationReference)
@@ -309,12 +283,9 @@ const targetSheetParser = z
     overlays: overlaySwitches.optional(),
   })
   .superRefine((s, ctx) => {
-    const issue = (path: PropertyKey[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message })
-    if (s.references.filter((r) => r.kind === 'rectangle').length > 1)
-      issue(['references'], 'One rectangle at most')
-    if (s.references.length && s.photo === undefined)
-      issue(['references'], 'References need a photo')
+    const issue = (path: PropertyKey[], message: string) => ctx.addIssue({ code: 'custom', path, message })
+    if (s.references.filter((r) => r.kind === 'rectangle').length > 1) issue(['references'], 'One rectangle at most')
+    if (s.references.length && s.photo === undefined) issue(['references'], 'References need a photo')
     const ids = s.groups.map((g) => g.id)
     ids.forEach((id, i) => {
       if (ids.indexOf(id) !== i) issue(['groups', i, 'id'], 'Duplicate id')

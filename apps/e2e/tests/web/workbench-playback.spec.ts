@@ -60,9 +60,7 @@ test('with reduced motion Play shows the bullet at the muzzle, no flight', async
   expect(at.bullet).toBeLessThan(at.box)
 })
 
-test('the chart readout slider follows the keys and a value change, and is cleared on blur', async ({
-  page,
-}) => {
+test('the chart readout slider follows the keys and a value change, and is cleared on blur', async ({ page }) => {
   await runPlayback(page)
   const readout = page.getByRole('slider', { name: /^Simulated breech pressure.*, readout$/ })
   await readout.focus()
@@ -77,9 +75,7 @@ test('the chart readout slider follows the keys and a value change, and is clear
   await expect(readout).toHaveValue('0')
 })
 
-test('Escape hides the chart tooltip with the pointer or the focus where it is', async ({
-  page,
-}) => {
+test('Escape hides the chart tooltip with the pointer or the focus where it is', async ({ page }) => {
   await runSavedLoad(page)
   // the same chart for the hover and the keys: the lazy interior chart can mount below it between them
   const vivacity = page.getByRole('img', { name: /^Dynamic vivacity/ })
@@ -106,13 +102,9 @@ test('Escape hides the chart tooltip with the pointer or the focus where it is',
 
 test('the playback status follows a unit switch', async ({ page }) => {
   await runPlayback(page)
-  await page
-    .getByRole('slider', { name: /^(Bullet position|Time from ignition)$/ })
-    .press('PageDown')
+  await page.getByRole('slider', { name: /^(Bullet position|Time from ignition)$/ }).press('PageDown')
   const status = page.locator('.playback p[role="status"]')
   await expect(status).toHaveText(/^Shot start at .*, velocity 0 m\/s, breech pressure \d+ bar,/)
   await choosePreset(page, 'US customary')
-  await expect(status).toHaveText(
-    /^Shot start at .*, velocity 0 ft\/s, breech pressure [\d,]+ psi,/,
-  )
+  await expect(status).toHaveText(/^Shot start at .*, velocity 0 ft\/s, breech pressure [\d,]+ psi,/)
 })

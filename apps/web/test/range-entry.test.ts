@@ -56,21 +56,17 @@ it('lists the rungs of a charge ladder lowest first, centered, up or down from t
   const around = rangeSteps(load({ ladder: { stepCount: 3, step: 0.5, direction: 'around' } }))
   expect(around.map((s) => s.charge)).toEqual([42, 42.5, 43])
   expect(around.map((s) => s.offset)).toEqual([-1, 0, 1])
-  expect(
-    rangeSteps(load({ ladder: { stepCount: 3, step: 0.5, direction: 'down' } })).map(
-      (s) => s.charge,
-    ),
-  ).toEqual([41.5, 42, 42.5])
-  expect(
-    rangeSteps(load({ ladder: { stepCount: 2, step: 0.1, direction: 'up' } })).map((s) => s.charge),
-  ).toEqual([42.5, 42.6])
+  expect(rangeSteps(load({ ladder: { stepCount: 3, step: 0.5, direction: 'down' } })).map((s) => s.charge)).toEqual([
+    41.5, 42, 42.5,
+  ])
+  expect(rangeSteps(load({ ladder: { stepCount: 2, step: 0.1, direction: 'up' } })).map((s) => s.charge)).toEqual([
+    42.5, 42.6,
+  ])
 })
 
 it('gives a load without a charge ladder one step', () => {
   expect(rangeSteps(load())).toEqual([{ key: 'charge:42.5000', offset: 0, charge: 42.5 }])
-  expect(rangeSteps(load(undefined, null))).toEqual([
-    { key: 'load', offset: undefined, charge: undefined },
-  ])
+  expect(rangeSteps(load(undefined, null))).toEqual([{ key: 'load', offset: undefined, charge: undefined }])
   // a seating ladder varies another quantity: the string is the load as it is
   const seating = load({ ladder: { kind: 'seating', stepCount: 3, step: 0.1, direction: 'up' } })
   expect(rangeSteps(seating)).toHaveLength(1)
@@ -120,9 +116,7 @@ it('derives one valid session id per load and day', () => {
 })
 
 it('excludes a shot from the statistics and keeps it in the data, and takes the mark off', () => {
-  const entered = defined(
-    apply(addShot(context, main, 850), addShot(context, main, 852), addShot(context, main, 900)),
-  )
+  const entered = defined(apply(addShot(context, main, 850), addShot(context, main, 852), addShot(context, main, 900)))
   const string = () => nth(entered.data.strings, 0)
   expect(rangeStats(string())).toMatchObject({ count: 3, excluded: 0, max: 900 })
   const out = setExcluded(context, main, 2, true)(entered)
@@ -150,13 +144,9 @@ it('sets the weather and the note of a string that has shots, and removes a clea
   expect(cleared).not.toHaveProperty('conditions')
   expect(cleared).not.toHaveProperty('note')
   expect(() => setNotes(context, main, { conditions: {}, note: 'x' })(entered)).not.toThrow()
-  expect(() => setNotes(context, low, { conditions: {}, note: 'x' })(entered)).toThrow(
-    'no shot yet',
-  )
+  expect(() => setNotes(context, low, { conditions: {}, note: 'x' })(entered)).toThrow('no shot yet')
   // the weather typed before the first shot goes with it
-  const first = defined(
-    apply(addShot(context, high, 870, { conditions: { windSpeed: { value: 2 } }, note: 'n' })),
-  )
+  const first = defined(apply(addShot(context, high, 870, { conditions: { windSpeed: { value: 2 } }, note: 'n' })))
   expect(nth(first.data.strings, 0)).toMatchObject({
     conditions: { windSpeed: { value: 2 } },
     note: 'n',
@@ -165,9 +155,7 @@ it('sets the weather and the note of a string that has shots, and removes a clea
 
 it('refuses a change that would store a record the schema rejects', () => {
   const entered = defined(apply(addShot(context, main, 850)))
-  expect(() =>
-    setNotes(context, main, { conditions: {}, note: 'x'.repeat(2001) })(entered),
-  ).toThrow()
+  expect(() => setNotes(context, main, { conditions: {}, note: 'x'.repeat(2001) })(entered)).toThrow()
   expect(() => addShot(context, main, 850, { note: 'x'.repeat(2001) })(undefined)).toThrow()
 })
 
@@ -187,9 +175,7 @@ it('applies two changes to the stored record in one transaction, so neither is l
   const stored = session(await storedRecord(context.id))
   expect(nth(stored.data.strings, 0).shots.map((x) => x.velocity.value)).toEqual([850, 851])
   // a change that throws leaves the record as it was
-  await expect(updateRecord(context.id, setExcluded(context, main, 9, true))).rejects.toThrow(
-    'No such shot.',
-  )
+  await expect(updateRecord(context.id, setExcluded(context, main, 9, true))).rejects.toThrow('No such shot.')
   const same = session(await storedRecord(context.id))
   expect(nth(same.data.strings, 0).shots).toHaveLength(2)
 })
@@ -203,16 +189,14 @@ it('reads typed rounds as the round count adds them, in the decimal mark shown',
     setShownLanguage('en')
   }
   expect(typedRounds('3')).toBe(3)
-  for (const text of ['', '0', '1.5', '-2', 'abc', '1,000'])
-    expect(typedRounds(text)).toBe(undefined)
+  for (const text of ['', '0', '1.5', '-2', 'abc', '1,000']) expect(typedRounds(text)).toBe(undefined)
 })
 
 it('reads a velocity in the unit shown and refuses what is not one', () => {
   const fps = (x: number) => x * 0.3048
   expect(parseVelocity('2800', fps)).toEqual({ velocity: 2800 * 0.3048 })
   expect(parseVelocity(' 850,5 ', (x) => x)).toEqual({ velocity: 850.5 })
-  for (const bad of ['', ' ', '0', '-3', 'abc', '1e999'])
-    expect(parseVelocity(bad, (x) => x)).toHaveProperty('error')
+  for (const bad of ['', ' ', '0', '-3', 'abc', '1e999']) expect(parseVelocity(bad, (x) => x)).toHaveProperty('error')
   expect(parseVelocity('12000', fps)).toHaveProperty('error')
 })
 
@@ -281,9 +265,7 @@ it('reads the weather typed in the units shown and writes it in the stored ones'
 
 it('writes the weather of a string as one line in the units shown', () => {
   expect(conditionsText(undefined, units)).toBe('')
-  expect(
-    conditionsText({ airTemperature: { value: 10 }, windSpeed: { value: 4.4704 } }, units),
-  ).toBe(
+  expect(conditionsText({ airTemperature: { value: 10 }, windSpeed: { value: 4.4704 } }, units)).toBe(
     `air ${withUnit('temperature', units, 283.15)}, wind ${withUnit('windSpeed', units, 4.4704)}`,
   )
 })
@@ -328,21 +310,11 @@ it('names the session in the load with a snapshot of the load as it is, once', (
     ...record,
     data: {
       origin: 'user',
-      sessions: Array.from(
-        { length: 50 },
-        (_, i) => `user:${String(i).padStart(8, '0')}-4444-4444-8444-444444444444`,
-      ),
+      sessions: Array.from({ length: 50 }, (_, i) => `user:${String(i).padStart(8, '0')}-4444-4444-8444-444444444444`),
     },
   } as UserRecord
+  expect(() => withSession(full, 'user:22222222-2222-4222-8222-222222222222', undefined, now)).toThrow('50 sessions')
   expect(() =>
-    withSession(full, 'user:22222222-2222-4222-8222-222222222222', undefined, now),
-  ).toThrow('50 sessions')
-  expect(() =>
-    withSession(
-      { kind: 'bullet' } as UserRecord,
-      'user:22222222-2222-4222-8222-222222222222',
-      undefined,
-      now,
-    ),
+    withSession({ kind: 'bullet' } as UserRecord, 'user:22222222-2222-4222-8222-222222222222', undefined, now),
   ).toThrow('not a valid load')
 })

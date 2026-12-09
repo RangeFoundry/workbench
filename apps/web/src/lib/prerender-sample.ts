@@ -40,11 +40,7 @@ export function isSampling(env: Record<string, string | undefined> = process.env
 }
 
 /** The first id when none of the sample exists, because Cache Components need one per route. */
-export function pickIds(
-  what: string,
-  ids: string[],
-  env: Record<string, string | undefined> = process.env,
-) {
+export function pickIds(what: string, ids: string[], env: Record<string, string | undefined> = process.env) {
   if (!isSampling(env)) return ids
   const wanted = new Set(sampleIds[what] ?? [])
   const picked = ids.filter((id) => wanted.has(id))
@@ -54,10 +50,6 @@ export function pickIds(
 /** The kinds whose record pages make up most of the export; left-out pages answer 404. */
 const cutKinds = new Set(['cartridge', 'bullet', 'powder'])
 
-export function exportIds(
-  what: string,
-  ids: string[],
-  env: Record<string, string | undefined> = process.env,
-) {
+export function exportIds(what: string, ids: string[], env: Record<string, string | undefined> = process.env) {
   return cutKinds.has(what) ? pickIds(what, ids, env) : ids
 }

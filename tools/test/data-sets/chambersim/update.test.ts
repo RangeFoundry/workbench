@@ -1,11 +1,4 @@
-import {
-  copyFileSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -127,9 +120,7 @@ describe('data-set:chambersim updates', () => {
       ].join('\n'),
     )
     const ids = JSON.parse(readFileSync(join(out, 'ids.json'), 'utf8'))
-    expect(ids.bullets.find((e: { name: string }) => e.name === 'Test 6.5 140 gr').id).toBe(
-      `${k4id}-2`,
-    )
+    expect(ids.bullets.find((e: { name: string }) => e.name === 'Test 6.5 140 gr').id).toBe(`${k4id}-2`)
   }, 30_000)
 
   it('restores a retired record under its own id when it comes back', async () => {
@@ -137,12 +128,7 @@ describe('data-set:chambersim updates', () => {
     expect(await run('b', '--accept-drop', 'bullets')).toBe(0)
     expect(await run('c')).toBe(0)
     expect(report()).toBe(
-      [
-        'bbbbbbbb -> cccccccc',
-        `bullets: restored 1 (${k3}, id ${k3id})`,
-        'powders: no change',
-        '',
-      ].join('\n'),
+      ['bbbbbbbb -> cccccccc', `bullets: restored 1 (${k3}, id ${k3id})`, 'powders: no change', ''].join('\n'),
     )
   }, 30_000)
 

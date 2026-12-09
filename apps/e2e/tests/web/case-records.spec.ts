@@ -14,7 +14,7 @@ test('without a chosen case the Cartridge card uses the generic brass case and t
     'placeholder',
     'Brass case 308 Win.',
   )
-  await expect(
-    page.getByRole('combobox', { name: 'Case capacity record', exact: true }),
-  ).toHaveValue('308-win-wikipedia')
+  await expect(page.getByRole('combobox', { name: 'Case capacity record', exact: true })).toHaveValue(
+    '308-win-wikipedia',
+  )
 })

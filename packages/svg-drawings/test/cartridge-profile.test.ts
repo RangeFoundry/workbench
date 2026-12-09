@@ -43,8 +43,7 @@ function drawn(p: ReturnType<typeof cipProfile>): Profile {
   return p
 }
 
-const dimension = (p: Profile, symbol: string) =>
-  p.annotation.dimensions.find((d) => d.symbol === symbol)
+const dimension = (p: Profile, symbol: string) => p.annotation.dimensions.find((d) => d.symbol === symbol)
 /** The lengths and chains of the stack, not the head lengths or S. */
 const lengths = (p: Profile) =>
   p.annotation.dimensions.filter((d) => d.kind !== 'diameter' && !d.behindHeadFace && !d.far)
@@ -107,20 +106,13 @@ describe('profile', () => {
     expect(dimension(noGroove, 'P1')?.from).toBe(1.24)
     // R + e not below E
     const long = { ...straight, E: 2.24, E1: 10, e: 1 }
-    expect(drawn(cipProfile(values('cartridge', long), 'cartridge')).points.slice(2, 4)).toEqual(
-      step,
-    )
+    expect(drawn(cipProfile(values('cartridge', long), 'cartridge')).points.slice(2, 4)).toEqual(step)
   })
 
   it('names a groove delta more than 1 degree off E1, e, P1 and E', () => {
     // the groove from E1 10.4 at 2.8 to P1 11.96 at 3.85 runs at 36.6 deg from the axis
     const groove = (delta: number) =>
-      drawn(
-        cipProfile(
-          [...values('cartridge', bottleneck), angle('delta', delta, 'cartridge')],
-          'cartridge',
-        ),
-      )
+      drawn(cipProfile([...values('cartridge', bottleneck), angle('delta', delta, 'cartridge')], 'cartridge'))
     expect(groove(36).notes).toEqual([])
     const off = groove(30)
     expect(codes(off.notes)).toEqual(['grooveAngle'])
@@ -134,13 +126,7 @@ describe('profile', () => {
     // 32 Win. SL and 401 Win. SL: one cone from E1 at R to P1 at E, e from 0 to 0.002 mm
     const sl = { R1: 8.97, R: 1.27, E: 3.49, E1: 8.64, P1: 8.93, H2: 8.84, L3: 32.64 }
     const derived = (v: Record<string, number>, delta: number, table = 'II') =>
-      drawn(
-        cipProfile(
-          [...values('cartridge', v), angle('delta', delta, 'cartridge')],
-          'cartridge',
-          table,
-        ),
-      )
+      drawn(cipProfile([...values('cartridge', v), angle('delta', delta, 'cartridge')], 'cartridge', table))
     const p = derived(sl, 3.74)
     expect(p.points.slice(2, 6).map(([r, z]) => [r, Number(z.toFixed(4))])).toEqual([
       [4.485, 1.27],
@@ -219,9 +205,7 @@ describe('profile', () => {
   })
 
   it('adds P0 at L0 for a double taper', () => {
-    const p = drawn(
-      cipProfile(values('cartridge', { ...straight, P0: 12.05, L0: 10 }), 'cartridge'),
-    )
+    const p = drawn(cipProfile(values('cartridge', { ...straight, P0: 12.05, L0: 10 }), 'cartridge'))
     expect(p.points.slice(3, 6)).toEqual([
       [6.045, 1.24],
       [6.025, 10],
@@ -231,16 +215,10 @@ describe('profile', () => {
 
   it('names a cartridge front past chamber L3 + h by more than 0.3 mm', () => {
     // 22 Long Shot: the crimped front reaches 1.78 mm past the chamber mouth
-    const longShot = [
-      ...values('cartridge', { L3: 22.38 }),
-      ...values('chamber', { L3: 20.45, h: 0.15 }),
-    ]
+    const longShot = [...values('cartridge', { L3: 22.38 }), ...values('chamber', { L3: 20.45, h: 0.15 })]
     expect(closedFront(longShot)).toMatchObject({ code: 'closedFront', symbols: ['L3', 'h'] })
     expect(closedFront(longShot)?.text).toContain('1.78 mm past')
-    const open = [
-      ...values('cartridge', { L3: 20.9 }),
-      ...values('chamber', { L3: 20.45, h: 0.15 }),
-    ]
+    const open = [...values('cartridge', { L3: 20.9 }), ...values('chamber', { L3: 20.45, h: 0.15 })]
     expect(closedFront(open)).toBeUndefined()
   })
 
@@ -255,10 +233,7 @@ describe('profile', () => {
   it('ends the chamber recess at its own E, else its own R, else the cartridge R', () => {
     const chamber = { R1: 12.22, P1: 12.18, H2: 12.04, L3: 22.81 }
     const ownE = drawn(
-      cipProfile(
-        [...values('chamber', { ...chamber, R: 1.3, E: 3.6 }), ...values('cartridge', { E: 3 })],
-        'chamber',
-      ),
+      cipProfile([...values('chamber', { ...chamber, R: 1.3, E: 3.6 }), ...values('cartridge', { E: 3 })], 'chamber'),
     )
     expect(ownE.points.slice(2, 4)).toEqual([
       [6.11, 3.6],
@@ -266,10 +241,7 @@ describe('profile', () => {
     ])
     expect(ownE.notes).toEqual([])
     const ownR = drawn(
-      cipProfile(
-        [...values('chamber', { ...chamber, R: 1.3 }), ...values('cartridge', { E: 3, R: 1.2 })],
-        'chamber',
-      ),
+      cipProfile([...values('chamber', { ...chamber, R: 1.3 }), ...values('cartridge', { E: 3, R: 1.2 })], 'chamber'),
     )
     expect(ownR.points.slice(2, 4)).toEqual([
       [6.11, 1.3],
@@ -277,10 +249,7 @@ describe('profile', () => {
     ])
     expect(ownR.notes).toEqual([])
     const cartridgeR = drawn(
-      cipProfile(
-        [...values('chamber', chamber), ...values('cartridge', { E: 3, R: 1.24 })],
-        'chamber',
-      ),
+      cipProfile([...values('chamber', chamber), ...values('cartridge', { E: 3, R: 1.24 })], 'chamber'),
     )
     expect(cartridgeR.points.slice(2, 4)).toEqual([
       [6.11, 1.24],
@@ -292,12 +261,7 @@ describe('profile', () => {
 
   it('draws a chamber head narrower than P1 at P1', () => {
     // 458 SOCOM: a rebated rim, chamber R1 below P1
-    const p = drawn(
-      cipProfile(
-        values('chamber', { R1: 12.05, E: 4.35, P1: 13.85, H2: 12.4, L3: 40.39 }),
-        'chamber',
-      ),
-    )
+    const p = drawn(cipProfile(values('chamber', { R1: 12.05, E: 4.35, P1: 13.85, H2: 12.4, L3: 40.39 }), 'chamber'))
     expect(p.points.slice(0, 4)).toEqual([
       [0, 0],
       [6.925, 0],
@@ -316,9 +280,7 @@ describe('profile', () => {
   })
 
   it('ignores values with a variant', () => {
-    const v = values('cartridge', straight).map((x) =>
-      x.symbol === 'H2' ? { ...x, variant: 'automatic' } : x,
-    )
+    const v = values('cartridge', straight).map((x) => (x.symbol === 'H2' ? { ...x, variant: 'automatic' } : x))
     expect(cipProfile(v, 'cartridge')).toEqual({ missing: ['H2'] })
   })
 
@@ -339,18 +301,12 @@ describe('profile', () => {
     const { h: _, ...noH } = rifle
     // (8.74 - 7.87) / 2 / tan(37.5 deg) = 0.567 mm
     const cone = drawn(
-      cipProfile(
-        [...values('chamber', { ...noH, G: 6.98 }), angle('i', 1.75), angle('alpha1', 75)],
-        'chamber',
-      ),
+      cipProfile([...values('chamber', { ...noH, G: 6.98 }), angle('i', 1.75), angle('alpha1', 75)], 'chamber'),
     )
     expect(defined(cone.points[5])[1] - 51.44).toBeCloseTo(0.567, 3)
     expect(cone.notes).toEqual([])
     const step = drawn(
-      cipProfile(
-        [...values('chamber', { ...noH, G: 6.98 }), angle('i', 1.75), angle('alpha1', 180)],
-        'chamber',
-      ),
+      cipProfile([...values('chamber', { ...noH, G: 6.98 }), angle('i', 1.75), angle('alpha1', 180)], 'chamber'),
     )
     expect(step.points[5]).toEqual([3.935, 51.44])
   })
@@ -358,21 +314,14 @@ describe('profile', () => {
   it('names a mouth step without h or a valid alpha1', () => {
     const { h: _, ...noH } = rifle
     const mouth = (extra: SpecValue[], v = noH) =>
-      drawn(
-        cipProfile(
-          [...values('chamber', { ...v, G: 6.98 }), angle('i', 1.75), ...extra],
-          'chamber',
-        ),
-      )
+      drawn(cipProfile([...values('chamber', { ...v, G: 6.98 }), angle('i', 1.75), ...extra], 'chamber'))
     for (const extra of [[], [angle('alpha1', 0)], [angle('alpha1', -1)]]) {
       const p = mouth(extra)
       expect(codes(p.notes)).toEqual(['mouthStep'])
       expect(p.points[5]).toEqual([3.935, 51.44])
     }
     expect(defined(mouth([]).notes[0]).text).toContain('has no h or alpha1')
-    expect(defined(mouth([angle('alpha1', 0)]).notes[0]).text).toContain(
-      'alpha1 0 is not a cone angle',
-    )
+    expect(defined(mouth([angle('alpha1', 0)]).notes[0]).text).toContain('alpha1 0 is not a cone angle')
     // H2 = G1: nothing to step
     expect(mouth([], { ...noH, H2: 7.87 }).notes).toEqual([])
   })
@@ -380,10 +329,7 @@ describe('profile', () => {
   it('names h off the alpha1 cone by more than 0.05 mm', () => {
     const v = (h: number) =>
       drawn(
-        cipProfile(
-          [...values('chamber', { ...rifle, h, G: 6.98 }), angle('i', 1.75), angle('alpha1', 75)],
-          'chamber',
-        ),
+        cipProfile([...values('chamber', { ...rifle, h, G: 6.98 }), angle('i', 1.75), angle('alpha1', 75)], 'chamber'),
       )
     expect(v(0.6).notes).toEqual([])
     const off = v(0.7)
@@ -575,16 +521,8 @@ describe('profile', () => {
 
   it('writes a label as symbol, value, then tolerance or limit', () => {
     const v = { side: 'cartridge', quantity: 'length', value: 11.53 } as const
-    expect(valueParts({ ...v, symbol: 'P2', tolerance: { lower: -0.2 } })).toEqual([
-      'P2',
-      '11.53',
-      '-0.2',
-    ])
-    expect(valueParts({ ...v, symbol: 'r1', value: 0.76, limit: 'min' })).toEqual([
-      'r1',
-      '0.76',
-      'min',
-    ])
+    expect(valueParts({ ...v, symbol: 'P2', tolerance: { lower: -0.2 } })).toEqual(['P2', '11.53', '-0.2'])
+    expect(valueParts({ ...v, symbol: 'r1', value: 0.76, limit: 'min' })).toEqual(['r1', '0.76', 'min'])
     expect(valueParts({ ...v, symbol: 'L3', value: 51.18 })).toEqual(['L3', '51.18'])
   })
 
@@ -593,9 +531,7 @@ describe('profile', () => {
       ...{ L1: 39.62, L2: 43.48, L3: 51.18, R: 1.37, R1: 12.01, E: 3.85, E1: 10.39, e: 1.4 },
       ...{ P1: 11.96, P2: 11.53, r1: 0.76, r2: 3.18, H1: 8.72, H2: 8.72 },
     }
-    const p = drawn(
-      cipProfile([...values('cartridge', cartridge), angle('alpha', 40, 'cartridge')], 'cartridge'),
-    )
+    const p = drawn(cipProfile([...values('cartridge', cartridge), angle('alpha', 40, 'cartridge')], 'cartridge'))
     expect(p.notes).toEqual([])
     expect(p.points).toHaveLength(25)
     const body: SectionPoint = [5.98, 3.85]
@@ -671,13 +607,7 @@ describe('fillet', () => {
 })
 
 /** Asserts the samples lie on one circle of radius r that touches line a-corner and corner-b. */
-function expectTangent(
-  arc: SectionPoint[],
-  r: number,
-  a: SectionPoint,
-  corner: SectionPoint,
-  b: SectionPoint,
-) {
+function expectTangent(arc: SectionPoint[], r: number, a: SectionPoint, corner: SectionPoint, b: SectionPoint) {
   const [[ax, ay], [bx, by], [cx, cy]] = [defined(arc[0]), defined(arc[4]), defined(arc[8])]
   const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
   const sq = (x: number, y: number) => x * x + y * y
@@ -695,11 +625,7 @@ function expectTangent(
   touches(defined(arc[8]), corner, b)
 }
 
-function angle(
-  symbol: string,
-  value: number,
-  side: 'cartridge' | 'chamber' = 'chamber',
-): SpecValue {
+function angle(symbol: string, value: number, side: 'cartridge' | 'chamber' = 'chamber'): SpecValue {
   return { side, symbol, quantity: 'angle', value }
 }
 
@@ -756,9 +682,7 @@ describe('shotshell', () => {
       value: 19,
       variant: '12/70',
     }
-    expect(drawn(shotshellProfile([...cal12, h], 'cartridge', '12/70')).points.at(-1)).toEqual([
-      10.1, 69.8,
-    ])
+    expect(drawn(shotshellProfile([...cal12, h], 'cartridge', '12/70')).points.at(-1)).toEqual([10.1, 69.8])
   })
 
   it('draws the cone from d at l1 to d2 at l2 and checks alpha', () => {
@@ -786,12 +710,8 @@ describe('shotshell', () => {
       [4.4, 1.45],
       [4.175, 45],
     ])
-    expect(p.notes.map((n) => [n.code, n.symbols])).toEqual([
-      ['shoulderPartial', ['d2', 'l1', 'l2']],
-    ])
-    const late = drawn(
-      shotshellProfile([...mori, ...values('cartridge', { l2: 50, l: 45 })], 'cartridge'),
-    )
+    expect(p.notes.map((n) => [n.code, n.symbols])).toEqual([['shoulderPartial', ['d2', 'l1', 'l2']]])
+    const late = drawn(shotshellProfile([...mori, ...values('cartridge', { l2: 50, l: 45 })], 'cartridge'))
     expect(late.notes.map((n) => n.code)).toEqual(['shoulderPartial'])
   })
 
@@ -874,8 +794,7 @@ describe('shotshell', () => {
 })
 
 describe('head chamfer and r0', () => {
-  const head = (v: Record<string, number>) =>
-    drawn(cipProfile(values('cartridge', { ...straight, ...v }), 'cartridge'))
+  const head = (v: Record<string, number>) => drawn(cipProfile(values('cartridge', { ...straight, ...v }), 'cartridge'))
 
   it('insets the head face by f / tan(beta), beta from the face line and f along the axis', () => {
     const p = head({ f: 0.38, beta: 35 })

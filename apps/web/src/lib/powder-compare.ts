@@ -48,27 +48,17 @@ export function powderValues(
   return {
     ...fields,
     ...(other && recordFill(as.powder)),
-    ...(other &&
-      !as.powder.interior?.startPressure &&
-      startDefault !== undefined && { startPressure: startDefault }),
+    ...(other && !as.powder.interior?.startPressure && startDefault !== undefined && { startPressure: startDefault }),
     ...(as?.charge !== undefined && { charge: as.charge }),
   }
 }
 
 /** A change of any part marks the rows as stale. */
-export function compareKey(
-  body: InteriorBody,
-  mode: CompareMode,
-  recordInputs: readonly unknown[],
-): string {
+export function compareKey(body: InteriorBody, mode: CompareMode, recordInputs: readonly unknown[]): string {
   const { charge, ...rest } = body.load
   // the solver ignores the typed charge, which `rest` leaves out
   const chargePart =
-    mode.kind === 'typed'
-      ? charge
-      : mode.kind === 'fill'
-        ? mode.fill
-        : ['target', mode.value, mode.percent]
+    mode.kind === 'typed' ? charge : mode.kind === 'fill' ? mode.fill : ['target', mode.value, mode.percent]
   return JSON.stringify([rest, chargePart, body.cartridge, recordInputs])
 }
 
@@ -80,10 +70,7 @@ export const distinctValues = (
     form?: string | undefined
   }[],
   key: 'manufacturerName' | 'base' | 'form',
-) =>
-  [...new Set(rows.flatMap((r) => (r[key] ? [r[key]] : [])))].sort((a, b) =>
-    a.localeCompare(b, 'en'),
-  )
+) => [...new Set(rows.flatMap((r) => (r[key] ? [r[key]] : [])))].sort((a, b) => a.localeCompare(b, 'en'))
 
 export type PowderFilters = { manufacturerName: string; base: string; form: string }
 

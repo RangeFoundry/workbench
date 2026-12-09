@@ -6,8 +6,7 @@ import { shotViewEnglish, shotViewGerman } from './fixtures.ts'
 import { refusal } from './refusal.ts'
 
 /** The English export with the bore flag cells of the first shot set to `clean` and `cold`. */
-const flagged = (clean: string, cold: string) =>
-  shotViewEnglish.replace(', , X, ', `, ${clean}, ${cold}, `)
+const flagged = (clean: string, cold: string) => shotViewEnglish.replace(', , X, ', `, ${clean}, ${cold}, `)
 /** The string labels of the English export with `line` as its name line. */
 const labelsOf = (line: string) =>
   parseShotView(shotViewEnglish.replace(/^[^\n]*"Test load A 42.0gr"/, line)).stringLabels
@@ -88,9 +87,7 @@ describe('parseShotView: the name line, a German export, dates and the footer', 
     const r = parseShotView(shotViewGerman.replace('M\u00C4RZ', 'QUARZ'))
     expect(r.session.date).toBeUndefined()
     expect(r.missingPaths).toContain('date')
-    expect(r.warnings).toEqual([
-      { code: 'footerDateUnknown', params: { text: 'QUARZ 04, 2026 10:00' } },
-    ])
+    expect(r.warnings).toEqual([{ code: 'footerDateUnknown', params: { text: 'QUARZ 04, 2026 10:00' } }])
     expect(complete(r).date).toBe('2026-03-01')
   })
 
@@ -147,23 +144,18 @@ describe('parseShotView: refused files', () => {
     const notShotView = { code: 'notShotView', params: {} }
     expect(refusal(() => parseShotView(''))).toEqual(notShotView)
     expect(refusal(() => parseShotView('a,b,c\n1,2,3'))).toEqual(notShotView)
-    expect(
-      refusal(() => parseShotView(shotViewEnglish.split('\n').slice(0, 2).join('\n'))),
-    ).toEqual({ code: 'noShots', params: {} })
+    expect(refusal(() => parseShotView(shotViewEnglish.split('\n').slice(0, 2).join('\n')))).toEqual({
+      code: 'noShots',
+      params: {},
+    })
   })
 
   it.each([
     ['not a number', ' "2,810.5",', { code: 'velocityNotNumber', params: { cell: '2,810.5' } }],
-    [
-      'a comma that may group thousands',
-      ' "2,810",',
-      { code: 'velocityNotNumber', params: { cell: '2,810' } },
-    ],
+    ['a comma that may group thousands', ' "2,810",', { code: 'velocityNotNumber', params: { cell: '2,810' } }],
     ['negative', ' -2810.5,', { code: 'velocityNotPositive', params: { cell: '-2810.5' } }],
   ])('refuses a velocity: %s', (_, cell, diagnostic) => {
-    expect(refusal(() => parseShotView(shotViewEnglish.replace(' 2810.5,', cell)))).toEqual(
-      diagnostic,
-    )
+    expect(refusal(() => parseShotView(shotViewEnglish.replace(' 2810.5,', cell)))).toEqual(diagnostic)
   })
 })
 
@@ -173,11 +165,7 @@ describe('parseShotView: footers, quotes, line ends and hashes', () => {
     expect(shotViewEnglish).toContain(shot2)
     const note = shotViewEnglish.replace(shot2, '8.5, , , 2:10:31 PM, , , "wind\n10, 5, gusty"')
     const r = parseShotView(`${note}\n7,1`)
-    expect(r.session.strings[0]?.shots.map((s) => s.velocity.raw)).toEqual([
-      '2800.0 FPS',
-      '2810.5 FPS',
-      '2795.5 FPS',
-    ])
+    expect(r.session.strings[0]?.shots.map((s) => s.velocity.raw)).toEqual(['2800.0 FPS', '2810.5 FPS', '2795.5 FPS'])
     expect(r.warnings).toEqual([])
   })
 
@@ -193,9 +181,7 @@ describe('parseShotView: footers, quotes, line ends and hashes', () => {
 
   it('warns about a footer statistics row with the label only', () => {
     const r = parseShotView(shotViewEnglish.replace('STD DEV,6.3,,,,,,,', 'STD DEV'))
-    expect(r.warnings).toEqual([
-      { code: 'statisticNotNumber', params: { label: 'STD DEV', value: '' } },
-    ])
+    expect(r.warnings).toEqual([{ code: 'statisticNotNumber', params: { label: 'STD DEV', value: '' } }])
   })
 
   it('refuses a shot row without a velocity cell', () => {
@@ -222,8 +208,7 @@ describe('parseShotView: footers, quotes, line ends and hashes', () => {
 })
 
 const header = shotViewEnglish.split('\n')[1] ?? ''
-const dated = (text: string) =>
-  parseShotView(shotViewEnglish.replace(/DATE, "[^"]*"/, `DATE, "${text}"`))
+const dated = (text: string) => parseShotView(shotViewEnglish.replace(/DATE, "[^"]*"/, `DATE, "${text}"`))
 
 describe('ShotView CSV rows and footer dates', () => {
   it('takes a header only with # in its first cell and a bracketed unit in its second', () => {
@@ -265,9 +250,7 @@ describe('ShotView CSV name line, date row, bore flags and footer labels', () =>
     expect(labelsOf('   \nLoad A')).toEqual(['Load A'])
     expect(labelsOf('"Load A, 42.0gr",,')).toEqual(['Load A, 42.0gr'])
     expect(labelsOf(' "Load A, 42.0gr"')).toEqual(['Load A, 42.0gr'])
-    const numbers = parseShotView(
-      shotViewEnglish.replace(/^[^\n]*"Test load A 42.0gr"/, '308, 175gr'),
-    )
+    const numbers = parseShotView(shotViewEnglish.replace(/^[^\n]*"Test load A 42.0gr"/, '308, 175gr'))
     expect(numbers.stringLabels).toEqual(['308, 175gr'])
     expect(numbers.session.strings[0]?.shots).toHaveLength(3)
   })
@@ -284,9 +267,7 @@ describe('ShotView CSV name line, date row, bore flags and footer labels', () =>
   })
 
   it('checks the German labels of the footer statistics', () => {
-    const sd = parseShotView(
-      shotViewGerman.replace('STANDARDABWEICHUNG,"1,1"', 'STANDARDABWEICHUNG,"9,1"'),
-    )
+    const sd = parseShotView(shotViewGerman.replace('STANDARDABWEICHUNG,"1,1"', 'STANDARDABWEICHUNG,"9,1"'))
     expect(sd.warnings).toEqual([
       {
         code: 'statisticDiffers',

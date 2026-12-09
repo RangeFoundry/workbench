@@ -2,7 +2,7 @@
 
 The RangeFoundry catalogue records as one JSON bundle and the checks the records pass. The package reads no files.
 
-With Node 22 or later:
+With Node 26 or later:
 
 ```sh
 npm install @rangefoundry/catalog

@@ -67,9 +67,7 @@ export function readLoadTables(dir: string, errors?: string[]): LoadTables {
   const found: string[] = errors ?? []
   const tables: LoadTables = {}
   if (!listed.success) found.push('load-tables.json: not an object of tables by row file')
-  else
-    for (const [file, entry] of Object.entries(listed.data))
-      readLoadTable(file, entry, tables, found)
+  else for (const [file, entry] of Object.entries(listed.data)) readLoadTable(file, entry, tables, found)
   if (!errors && found.length) throw new Error(found.join('\n'))
   return tables
 }
@@ -87,25 +85,19 @@ function readRootsLoadTables(roots: readonly string[], errors: string[]): LoadTa
 }
 
 /** Of every root's `loads/<cartridge id>/` folder, source references resolved; a missing `loads/` folder is no error, as the plain `Load` records in `loads/` itself are another kind. */
-export function readPublishedLoads(
-  roots: string[],
-  sources: SourceIndex,
-  errors: string[],
-): LocatedPublishedLoads[] {
+export function readPublishedLoads(roots: string[], sources: SourceIndex, errors: string[]): LocatedPublishedLoads[] {
   const folders = new Set<string>()
   for (const root of roots) {
     const path = join(root, 'loads')
     if (!existsSync(path)) continue
-    for (const entry of readdirSync(path, { withFileTypes: true }))
-      if (entry.isDirectory()) folders.add(entry.name)
+    for (const entry of readdirSync(path, { withFileTypes: true })) if (entry.isDirectory()) folders.add(entry.name)
   }
-  return [...folders]
-    .sort(compareKeys)
-    .flatMap((folder) =>
-      readKind(roots, `loads/${folder}`, publishedLoads, { errors, sources, optional: true }).map(
-        (file) => ({ folder, file }),
-      ),
-    )
+  return [...folders].sort(compareKeys).flatMap((folder) =>
+    readKind(roots, `loads/${folder}`, publishedLoads, { errors, sources, optional: true }).map((file) => ({
+      folder,
+      file,
+    })),
+  )
 }
 
 /** What {@link readRecords} returns; valid data has no errors, and the published loads stay out of the bundle, as they are too many for it and the API serves them by cartridge. */
@@ -140,9 +132,7 @@ const kindDirectories = [
 
 /** Whether `root` holds every kind directory of a records root, which {@link readRecords} needs of its first root without a base bundle. */
 export const holdsEveryKind = (root: string) =>
-  kindDirectories.every((dir) =>
-    statSync(join(root, dir), { throwIfNoEntry: false })?.isDirectory(),
-  )
+  kindDirectories.every((dir) => statSync(join(root, dir), { throwIfNoEntry: false })?.isDirectory())
 
 /** Reads every kind directory of `roots`, in this order, the source records first, each kind after the records of `base`. */
 function readBundle(
@@ -150,9 +140,7 @@ function readBundle(
   errors: string[],
   base: Bundle | undefined,
 ): { bundle: Bundle; published: LocatedPublishedLoads[]; citations: SourceIndex['citations'] } {
-  const sources = sourceIndex(
-    readKind(roots, 'sources', sourceRecord, { errors, base: base && [] }),
-  )
+  const sources = sourceIndex(readKind(roots, 'sources', sourceRecord, { errors, base: base && [] }))
   const read = <T extends { id: string }>(
     dir: string,
     schema: z.ZodType<T>,
@@ -216,8 +204,7 @@ const folders: Record<string, string> = {
   chronoSessions: 'chrono',
   rangeFirings: 'range',
 }
-const folderOf = (kind: string) =>
-  folders[kind] ?? kind.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+const folderOf = (kind: string) => folders[kind] ?? kind.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 
 /** The findings of the maker-source rule of the public catalog (`makerRows`), one line per finding with its record file. */
 const makerFindings = (bundle: Bundle, citations: SourceIndex['citations']) =>
@@ -227,10 +214,7 @@ const makerFindings = (bundle: Bundle, citations: SourceIndex['citations']) =>
 
 /** A line per bullet or powder of `bundle` that carries `retired`, which only a data set record may. */
 const retiredFindings = (bundle: Bundle) =>
-  [
-    ...bundle.bullets.map((r) => ({ kind: 'bullets', r })),
-    ...bundle.powders.map((r) => ({ kind: 'powders', r })),
-  ]
+  [...bundle.bullets.map((r) => ({ kind: 'bullets', r })), ...bundle.powders.map((r) => ({ kind: 'powders', r }))]
     .filter(({ r }) => r.retired !== undefined)
     .map(({ kind, r }) => `${kind}/${r.id}.json: retired, which only a data set record carries`)
 
@@ -311,8 +295,7 @@ export function checkSet(root: string, base: Bundle): CheckSetResult {
   const errors: string[] = []
   const set = readManifest(root, errors)
   for (const entry of readdirSync(root, { withFileTypes: true }))
-    if (entry.isDirectory() && !setFolders.has(entry.name))
-      errors.push(`${entry.name}/: not a folder of a data set`)
+    if (entry.isDirectory() && !setFolders.has(entry.name)) errors.push(`${entry.name}/: not a folder of a data set`)
   const result = readRoots([root], base, true)
   const inBase = new Set<unknown>(Object.values(base).flat())
   const own = <T>(records: T[]): T[] => records.filter((r) => !inBase.has(r))
@@ -352,8 +335,7 @@ const setSwitch = z
 export interface SetSwitch extends z.infer<typeof setSwitch> {}
 
 /** Whether one id prefix starts the ids of the other, so that one id could carry both. */
-export const idPrefixesOverlap = (a: string, b: string) =>
-  a === b || a.startsWith(`${b}-`) || b.startsWith(`${a}-`)
+export const idPrefixesOverlap = (a: string, b: string) => a === b || a.startsWith(`${b}-`) || b.startsWith(`${a}-`)
 
 /** The switch `sets.json` of the data sets folder `dir`, which lists no set when it is missing or invalid and then adds its errors. */
 export function readSwitch(dir: string, errors: string[]): SetSwitch {
@@ -369,19 +351,14 @@ export function readSwitch(dir: string, errors: string[]): SetSwitch {
 }
 
 /** The errors between the shipped sets `sets` in switch order: an id prefix that another set or a set in `removed` has, and a record file another set holds. */
-function crossSetErrors(
-  sets: (readonly [string, CheckSetResult])[],
-  removed: SetSwitch['removed'],
-): string[] {
+function crossSetErrors(sets: (readonly [string, CheckSetResult])[], removed: SetSwitch['removed']): string[] {
   const errors: string[] = []
   const owner = new Map<string, string>()
   for (const [i, [id, { set, records }]] of sets.entries()) {
     if (!set) continue
     for (const [, other] of sets.slice(0, i))
       if (other.set && idPrefixesOverlap(set.idPrefix, other.set.idPrefix))
-        errors.push(
-          `sets/sets.json: sets "${other.set.id}" and "${id}" share the id prefix "${set.idPrefix}"`,
-        )
+        errors.push(`sets/sets.json: sets "${other.set.id}" and "${id}" share the id prefix "${set.idPrefix}"`)
     for (const gone of removed)
       if (idPrefixesOverlap(set.idPrefix, gone.idPrefix))
         errors.push(
@@ -413,10 +390,8 @@ export function validateSets(dir: string, base: Bundle): ValidateSetsResult {
     .map((e) => e.name)
     .sort()
   for (const folder of folders)
-    if (!shipped.includes(folder))
-      errors.push(`sets/${folder}/: not listed in shipped of sets/sets.json`)
-  for (const id of shipped)
-    if (!folders.includes(id)) errors.push(`sets/sets.json: shipped set "${id}" has no folder`)
+    if (!shipped.includes(folder)) errors.push(`sets/${folder}/: not listed in shipped of sets/sets.json`)
+  for (const id of shipped) if (!folders.includes(id)) errors.push(`sets/sets.json: shipped set "${id}" has no folder`)
   const listed = shipped.filter((id) => folders.includes(id))
   const sets = listed.map((id) => [id, checkSet(join(dir, id), base)] as const)
   for (const [id, { errors: found }] of sets) errors.push(...found.map((e) => `sets/${id}/${e}`))
@@ -485,12 +460,10 @@ export function readDataSets(dir: string, base: Bundle): ReadDataSetsResult {
     const found = [...checked.errors]
     const excluded = excludedIds(root, found)
     const own = new Set(dataSetKinds.flatMap((kind) => checked.records[kind].map((r) => r.id)))
-    for (const gone of excluded)
-      if (own.has(gone)) found.push(`ids.json: excluded id "${gone}" still has a record`)
+    for (const gone of excluded) if (own.has(gone)) found.push(`ids.json: excluded id "${gone}" still has a record`)
     errors.push(...found.map((e) => `sets/${id}/${e}`))
     const source = checked.set && readSetSource(root, checked.set.source)
-    if (checked.set && source)
-      sets.push({ set: checked.set, source, excluded, records: checked.records })
+    if (checked.set && source) sets.push({ set: checked.set, source, excluded, records: checked.records })
   }
   return { sets, removed, errors }
 }

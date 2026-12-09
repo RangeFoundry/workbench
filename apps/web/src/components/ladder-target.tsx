@@ -56,9 +56,7 @@ export function LadderTarget({
   const body = usePortalBody()
   const [fields, setFields] = useState<Fields>(() => initialFields(specs, system))
   useFieldUnits(specs, system, (update) => setFields((f) => update(f)))
-  const errors = Object.fromEntries(
-    specs.map((s) => [s.key, fieldError(s, fields[s.key], system, i18n)]),
-  )
+  const errors = Object.fromEntries(specs.map((s) => [s.key, fieldError(s, fields[s.key], system, i18n)]))
   const distance = fields.distance?.si
   const size = fields.size?.si
   const valid = !errors.distance && !errors.size && distance !== undefined && size !== undefined
@@ -75,10 +73,9 @@ export function LadderTarget({
       ? [
           {
             severity: 'warning' as const,
-            text: t(
-              'A mark of {diameter} mm does not fit a sheet: choose a smaller size or distance.',
-              { diameter: Math.round(diameter) },
-            ),
+            text: t('A mark of {diameter} mm does not fit a sheet: choose a smaller size or distance.', {
+              diameter: Math.round(diameter),
+            }),
           },
         ]
       : []),
@@ -98,11 +95,7 @@ export function LadderTarget({
             hiddenError
           />
         ))}
-        <Button
-          variant="default"
-          disabled={marks.length === 0}
-          onClick={() => printAlone('ladder-target')}
-        >
+        <Button variant="default" disabled={marks.length === 0} onClick={() => printAlone('ladder-target')}>
           {t('Print ladder target')}
         </Button>
       </div>
@@ -126,12 +119,7 @@ export function LadderTarget({
               {marks.map((m, i) => (
                 // oxlint-disable-next-line react/no-array-index-key -- marks keep the step order and labels can repeat
                 <figure key={i}>
-                  <svg
-                    width={cssMm(m.diameter)}
-                    height={cssMm(m.diameter)}
-                    viewBox="0 0 100 100"
-                    aria-hidden="true"
-                  >
+                  <svg width={cssMm(m.diameter)} height={cssMm(m.diameter)} viewBox="0 0 100 100" aria-hidden="true">
                     <circle cx="50" cy="50" r="50" fill="#000" />
                   </svg>
                   <figcaption>{m.label}</figcaption>

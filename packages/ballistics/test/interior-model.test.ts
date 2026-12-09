@@ -145,10 +145,7 @@ type VivacityForm = Extract<InteriorLoad['propellant']['burn'], { kind: 'vivacit
 
 /** The closed vessel burning `form` at vivacity 0.56 and exponent 1. */
 const formVessel = (form: VivacityForm, config: Parameters<typeof closedVessel>[1] = {}) =>
-  closedVessel(
-    vessel({ kind: 'vivacity', vivacity: 0.56, exponent: 1, referencePressure: pref, form }),
-    config,
-  )
+  closedVessel(vessel({ kind: 'vivacity', vivacity: 0.56, exponent: 1, referencePressure: pref, form }), config)
 
 /** Simpson's rule in ln z over the first stage: the integral of dz / (z phi(z)), phi = (1 + a z)^m, from z0 to z1. */
 function firstStage(z0: number, z1: number, am: number, m: number) {
@@ -351,10 +348,7 @@ const full = (heat = true): InteriorLoad => ({
 type InteriorPoints = Extract<ReturnType<typeof interior>, { valid: true }>
 
 /** Integral of `flux` over the curve by the trapezoidal rule in time. */
-function trapezoid(
-  points: InteriorPoints['points'],
-  flux: (p: InteriorPoints['points'][number]) => number,
-) {
+function trapezoid(points: InteriorPoints['points'], flux: (p: InteriorPoints['points'][number]) => number) {
   let sum = 0
   for (let i = 1; i < points.length; i++) {
     const p0 = nth(points, i - 1)
@@ -399,9 +393,7 @@ describe('energy and consistency checks', () => {
     expect(e.heat).toBeGreaterThan(0)
     expect(e.rotation).toBeGreaterThan(0)
     // A (p_f x_e + area under the engraving profile)
-    expect(rel(e.resistance, 3.75e-5 * (4e6 * 0.6 + 0.002 * 25e6 + 0.005 * 30e6))).toBeLessThan(
-      1e-6,
-    )
+    expect(rel(e.resistance, 3.75e-5 * (4e6 * 0.6 + 0.002 * 25e6 + 0.005 * 30e6))).toBeLessThan(1e-6)
   })
 
   it('p V_f^k is constant after burnout without heat loss (Noble-Abel isentrope)', () => {
@@ -410,9 +402,7 @@ describe('energy and consistency checks', () => {
     const b = r.burnout
     const after = r.points.filter((p) => p.time >= b.time)
     expect(after.length).toBeGreaterThan(100)
-    const invariant = after.map(
-      (p) => p.meanPressure * (3.4e-6 + 3.75e-5 * p.travel - 1e-3 * 0.0028) ** 1.23,
-    )
+    const invariant = after.map((p) => p.meanPressure * (3.4e-6 + 3.75e-5 * p.travel - 1e-3 * 0.0028) ** 1.23)
     for (const v of invariant) expect(rel(v, nth(invariant, 0))).toBeLessThan(1e-12)
   })
 })
@@ -445,9 +435,7 @@ describe('pressure gradient checks', () => {
       // base: m_p' a = A p_b - F_r, with m_c a / A = (p_mean - p_b) / delta
       const accel = (area * (p.meanPressure - p.basePressure)) / ((1 / 3) * 0.0028)
       expect(rel(area * p.basePressure - fr, fullMpr * accel)).toBeLessThan(1e-9)
-      expect(
-        rel(p.breechPressure - p.basePressure, 1.5 * (p.meanPressure - p.basePressure)),
-      ).toBeLessThan(1e-9)
+      expect(rel(p.breechPressure - p.basePressure, 1.5 * (p.meanPressure - p.basePressure))).toBeLessThan(1e-9)
     }
   })
 })
@@ -511,9 +499,7 @@ describe('chambrage gradient', () => {
   })
 
   it('refuses a chamber narrower than the bore and an explicit gradient', () => {
-    expect(
-      interior({ ...chambrageLoad, chamber: { ...chambrageLoad.chamber, area: 4e-5 } }),
-    ).toEqual({
+    expect(interior({ ...chambrageLoad, chamber: { ...chambrageLoad.chamber, area: 4e-5 } })).toEqual({
       valid: false,
       reason: 'input',
       field: 'chamber.area',
@@ -577,8 +563,7 @@ describe('event location', () => {
     const start = r.points.find((p) => p.time === r.shotStartTime)
     expect(rel(start?.meanPressure ?? 0, 25e6)).toBeLessThan(1e-9)
     // the root tolerance of rk45 is 1e-12 in scaled time
-    for (const x of [0.001, 0.003, 0.008])
-      expect(r.points.some((p) => Math.abs(p.travel - x) < 1e-9)).toBe(true)
+    for (const x of [0.001, 0.003, 0.008]) expect(r.points.some((p) => Math.abs(p.travel - x) < 1e-9)).toBe(true)
     expect(r.burnout).not.toBeNull()
     expect(r.points.at(-1)?.travel).toBeCloseTo(0.6, 12)
     for (let i = 1; i < r.points.length; i++)
@@ -643,11 +628,7 @@ const withForm = (form: VivacityForm, config: Partial<InteriorOptions> = {}) => 
 
 const staged: [string, VivacityForm, number[]][] = [
   ['two-stage', { kind: 'twoStage', a: 1.2, m: 0.4, q: 0.3, z1: 0.45 }, [0.45]],
-  [
-    'three-stage',
-    { kind: 'threeStage', a: 1.2, m: 0.4, q: 0.3, z1: 0.45, z2: 0.8, r: 0.3 },
-    [0.45, 0.8],
-  ],
+  ['three-stage', { kind: 'threeStage', a: 1.2, m: 0.4, q: 0.3, z1: 0.45, z2: 0.8, r: 0.3 }, [0.45, 0.8]],
 ]
 
 describe('event location of the form functions', () => {
@@ -688,8 +669,7 @@ describe('event location of the form functions', () => {
     const r = withForm(form)
     if (!r.valid) throw new Error(r.reason)
     // an event state comes from a step to the root found on the dense output, so it lies within the dense-output error
-    for (const z of breakpoints)
-      expect(r.points.some((p) => Math.abs(p.burntFraction - z) < 1e-7)).toBe(true)
+    for (const z of breakpoints) expect(r.points.some((p) => Math.abs(p.burntFraction - z) < 1e-7)).toBe(true)
   })
 })
 
@@ -814,8 +794,7 @@ const leaky = (area: number, extra = {}): InteriorLoad => ({
 })
 
 /** The subsonic branch of the orifice flow factor at the pressure ratio `r`. */
-const subsonic = (k: number, r: number) =>
-  Math.sqrt(((2 * k) / (k - 1)) * (r ** (2 / k) - r ** ((k + 1) / k)))
+const subsonic = (k: number, r: number) => Math.sqrt(((2 * k) / (k - 1)) * (r ** (2 / k) - r ** ((k + 1) / k)))
 
 describe('gas leakage (apps/docs/docs/models/interior-leakage-heat.md)', () => {
   it.each([
@@ -855,8 +834,7 @@ describe('gas leakage (apps/docs/docs/models/interior-leakage-heat.md)', () => {
       expect(leakFlowFactor(k, 1.5)).toBe(0)
       // the subsonic branch of the code meets psi at r* and equals the formula above it
       expect(rel(leakFlowFactor(k, critical * (1 + 1e-9)), psi)).toBeLessThan(1e-8)
-      for (const r of [0.6, 0.8, 0.99])
-        expect(rel(leakFlowFactor(k, r), subsonic(k, r))).toBeLessThan(1e-12)
+      for (const r of [0.6, 0.8, 0.99]) expect(rel(leakFlowFactor(k, r), subsonic(k, r))).toBeLessThan(1e-12)
     }
   })
 
@@ -933,8 +911,7 @@ describe('gas leakage over the curve', () => {
       expect(rel(enthalpy, r.energy.leakage)).toBeLessThan(1e-6)
       // consistency: the gas energy is defined by the same expression as the pressure
       const e = r.energy
-      const sum =
-        e.gas + e.translation + e.rotation + e.gasKinetic + e.resistance + e.heat + e.leakage
+      const sum = e.gas + e.translation + e.rotation + e.gasKinetic + e.resistance + e.heat + e.leakage
       expect(rel(sum, 0.0028 * 3.9e6 * r.muzzleBurntFraction)).toBeLessThan(1e-12)
     }
   })
@@ -947,9 +924,7 @@ describe('gas leakage over the curve', () => {
     expect(after.length).toBeGreaterThan(100)
     expect(after.at(-1)?.leakedMass ?? 0).toBeGreaterThan(1.5 * (nth(after, 0).leakedMass ?? 0))
     const invariant = after.map(
-      (p) =>
-        p.meanPressure *
-        ((3.4e-6 + 3.75e-5 * p.travel) / (0.0028 - (p.leakedMass ?? 0)) - 1e-3) ** 1.23,
+      (p) => p.meanPressure * ((3.4e-6 + 3.75e-5 * p.travel) / (0.0028 - (p.leakedMass ?? 0)) - 1e-3) ** 1.23,
     )
     for (const v of invariant) expect(rel(v, nth(invariant, 0))).toBeLessThan(1e-12)
   })
@@ -1074,8 +1049,7 @@ describe('gas leakage with the leak area and the back pressure', () => {
 
 describe('gas leakage refusals', () => {
   it('input errors and noShotStart', () => {
-    for (const [field, load] of invalidLeakage)
-      expect(interior(load)).toEqual({ valid: false, reason: 'input', field })
+    for (const [field, load] of invalidLeakage) expect(interior(load)).toEqual({ valid: false, reason: 'input', field })
     // constant form, n = 0.5: gas generation grows more slowly than outflow with pressure, so they balance below the start pressure
     const base = full()
     const slow: InteriorLoad = {

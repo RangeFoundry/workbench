@@ -47,11 +47,7 @@ const fileBytes = (text: string) => new TextEncoder().encode(text).byteLength
  * `invalid` entries as given (not part of the format the schema reads: {@link readUserDataFile}
  * hands them on as they are).
  */
-export const userDataFileText = (
-  records: UserRecords,
-  files?: EmbeddedFile[],
-  invalid?: unknown[],
-): string =>
+export const userDataFileText = (records: UserRecords, files?: EmbeddedFile[], invalid?: unknown[]): string =>
   `${JSON.stringify(
     {
       format: userDataFormat,
@@ -75,9 +71,7 @@ function atFileIndex(error: z.ZodError, json: unknown, known: unknown) {
   })
   return error.issues.map((i) => {
     const [field, at, ...rest] = i.path
-    return field === 'records' && typeof at === 'number'
-      ? { ...i, path: [field, index[at] ?? at, ...rest] }
-      : i
+    return field === 'records' && typeof at === 'number' ? { ...i, path: [field, index[at] ?? at, ...rest] } : i
   })
 }
 

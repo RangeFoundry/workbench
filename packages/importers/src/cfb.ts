@@ -108,12 +108,7 @@ function tableNext(
 }
 
 /** `count` sectors, or up to the end when undefined; loops and early ends are refused, and with `inFile` each sector must lie in the file. */
-function readChain(
-  file: CompoundFile,
-  { step, inFile }: Chain,
-  start: number,
-  count?: number,
-): number[] {
+function readChain(file: CompoundFile, { step, inFile }: Chain, start: number, count?: number): number[] {
   const out: number[] = []
   const seen = new Set<number>()
   for (let n = start; count === undefined ? n <= lastRegular : out.length < count; n = step(n)) {

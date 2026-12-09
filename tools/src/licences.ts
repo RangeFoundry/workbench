@@ -75,27 +75,16 @@ interface Step {
 const id = (p: Shipped) => `${p.name}@${p.version}`
 
 const isNotShipped = (name: string) =>
-  Object.keys(notShipped).some((k) =>
-    k.endsWith('*') ? name.startsWith(k.slice(0, -1)) : name === k,
-  )
+  Object.keys(notShipped).some((k) => (k.endsWith('*') ? name.startsWith(k.slice(0, -1)) : name === k))
 
 /** The production dependencies of a lock entry, without the peers `optional` names. */
-const stepsOf = (
-  entry: Entry = {},
-  from = '',
-  optional: Record<string, { optional?: boolean }> = {},
-) =>
+const stepsOf = (entry: Entry = {}, from = '', optional: Record<string, { optional?: boolean }> = {}) =>
   Object.entries({ ...entry.dependencies, ...entry.optionalDependencies })
     .filter(([name]) => !optional[name]?.optional)
     .map(([name, v]): Step => ({ name, version: typeof v === 'string' ? v : v.version, from }))
 
 /** For the production dependencies of the shipped workspaces, an optional peer the lock resolved from elsewhere not counted; throws on a platform package (`os`, `cpu` or `libc` in the lock) that `skip` does not name, as which one is installed differs per machine. */
-export function shippedPackages(
-  lock: Lock,
-  licenses: Licenses,
-  roots = images,
-  skip = isNotShipped,
-): Shipped[] {
+export function shippedPackages(lock: Lock, licenses: Licenses, roots = images, skip = isNotShipped): Shipped[] {
   const seen = new Set<string>()
   const found = new Map<string, Shipped>()
   const todo = roots.map((root): Step => ({ name: '', version: `link:${root}`, from: '' }))
@@ -139,8 +128,7 @@ export function installedLicenses(root: string): Licenses {
   ) as Record<string, { name: string; versions: string[]; license?: unknown }[]>
   const licenses: Licenses = new Map()
   for (const p of Object.values(listed).flat())
-    for (const v of p.versions)
-      licenses.set(`${p.name}@${v}`, typeof p.license === 'string' ? p.license : undefined)
+    for (const v of p.versions) licenses.set(`${p.name}@${v}`, typeof p.license === 'string' ? p.license : undefined)
   return licenses
 }
 
@@ -191,15 +179,14 @@ export function readPolicy(text: string): Policy {
       throw new Error(`${key} must be a list of strings`)
     return value as string[]
   }
-  const excepted = (
-    config['allow-dependencies-licenses'] ? list('allow-dependencies-licenses') : []
-  ).flatMap((purl) => {
-    // the review step also reads the Python lockfile of training/hole-model; this check reads pnpm's packages only
-    if (purl.startsWith('pkg:pypi/')) return []
-    if (!purl.startsWith('pkg:npm/'))
-      throw new Error(`${purl}: only pkg:npm/ and pkg:pypi/ entries`)
-    return [decodeURIComponent(purl.slice('pkg:npm/'.length))]
-  })
+  const excepted = (config['allow-dependencies-licenses'] ? list('allow-dependencies-licenses') : []).flatMap(
+    (purl) => {
+      // the review step also reads the Python lockfile of training/hole-model; this check reads pnpm's packages only
+      if (purl.startsWith('pkg:pypi/')) return []
+      if (!purl.startsWith('pkg:npm/')) throw new Error(`${purl}: only pkg:npm/ and pkg:pypi/ entries`)
+      return [decodeURIComponent(purl.slice('pkg:npm/'.length))]
+    },
+  )
   return { allow: new Set(list('allow-licenses')), excepted: new Set(excepted) }
 }
 
@@ -217,8 +204,7 @@ export function problems(packages: Shipped[], policy: Policy) {
     if (!license) lines.push(`${id}: no license declared`)
     else
       try {
-        if (!satisfies(license, policy.allow))
-          lines.push(`${id}: ${license} is not in allow-licenses`)
+        if (!satisfies(license, policy.allow)) lines.push(`${id}: ${license} is not in allow-licenses`)
       } catch (error) {
         lines.push(`${id}: ${(error as Error).message}`)
       }
@@ -244,8 +230,7 @@ const blockPattern = new RegExp(`${begin}[\\s\\S]*?${end}`)
 /** The job summary: a table of licenses, then the list. */
 export function summary(packages: Shipped[], excepted: Set<string>) {
   const count = new Map<string, number>()
-  for (const p of packages)
-    count.set(p.license ?? 'UNDECLARED', (count.get(p.license ?? 'UNDECLARED') ?? 0) + 1)
+  for (const p of packages) count.set(p.license ?? 'UNDECLARED', (count.get(p.license ?? 'UNDECLARED') ?? 0) + 1)
   const table = [...count].sort((a, b) => b[1] - a[1]).map(([l, n]) => `| ${l} | ${n} |`)
   const named = packages.filter((p) => excepted.has(p.name)).map((p) => `${p.name} ${p.version}`)
   return [

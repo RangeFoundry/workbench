@@ -61,10 +61,7 @@ export function useManufacturers() {
     return () => window.removeEventListener(manufacturersChanged, reload)
   }, [reload])
   const known = useMemo(() => knownManufacturers(catalogue, mine), [catalogue, mine])
-  const names = useMemo(
-    () => withUserManufacturers(manufacturerNames(catalogue), mine),
-    [catalogue, mine],
-  )
+  const names = useMemo(() => withUserManufacturers(manufacturerNames(catalogue), mine), [catalogue, mine])
   const seen = useRef({ catalogue, mine })
   seen.current = { catalogue, mine }
   /** The reference `typed` stands for (the manufacturer it names, else a new user manufacturer); `id` is the UUID of a new one, kept as a draft known to `nameOf` (nothing stored) that the next call for `id` replaces or drops. */

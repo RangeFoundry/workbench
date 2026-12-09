@@ -86,9 +86,6 @@ export const fixtureInterior = {
   formQ: powder.interior.burnForm.q,
   formZ1: powder.interior.burnForm.z1,
 } satisfies Record<
-  Exclude<
-    InteriorKey,
-    'sebert' | 'leakArea' | 'throatWear' | 'boreFriction' | 'engravingPressure' | 'engravingLength'
-  >,
+  Exclude<InteriorKey, 'sebert' | 'leakArea' | 'throatWear' | 'boreFriction' | 'engravingPressure' | 'engravingLength'>,
   number
 >

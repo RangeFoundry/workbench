@@ -1,16 +1,6 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Button,
-  Card,
-  Group,
-  Menu,
-  Text,
-  Title,
-  Tooltip,
-  UnstyledButton,
-} from '@mantine/core'
+import { ActionIcon, Button, Card, Group, Menu, Text, Title, Tooltip, UnstyledButton } from '@mantine/core'
 import {
   type Firearm,
   type Optic,
@@ -20,16 +10,7 @@ import {
   type UserRecord,
 } from '@rangefoundry/schema'
 import { EllipsisVertical, Plus } from 'lucide-react'
-import {
-  type ReactNode,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type ReactNode, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { deleteRecord, putRecords, storedRecords } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
@@ -63,12 +44,7 @@ import { catalogueIdOf } from '../lib/variants.ts'
 import type { Worded } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/firearm-library.json' with { type: 'json' }
 import { offerUndo } from './confirm.tsx'
-import {
-  type DirectoryColumn,
-  DirectoryFilters,
-  DirectoryTable,
-  useListState,
-} from './directory-table.tsx'
+import { type DirectoryColumn, DirectoryFilters, DirectoryTable, useListState } from './directory-table.tsx'
 import { FileMenu, type FileMenuHandle } from './file-menu.tsx'
 import { DataCard } from './firearm-data-card.tsx'
 import { FirearmEditor } from './firearm-editor.tsx'
@@ -272,9 +248,7 @@ function RowActions({
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Item onClick={onOpen}>{i18n._({ id: 'firearms.open', message: 'Open' })}</Menu.Item>
-        <Menu.Item onClick={onDuplicate}>
-          {i18n._({ id: 'firearms.duplicate', message: 'Duplicate' })}
-        </Menu.Item>
+        <Menu.Item onClick={onDuplicate}>{i18n._({ id: 'firearms.duplicate', message: 'Duplicate' })}</Menu.Item>
         {caliberClass && (
           <Menu.Item component={Link} href={classDisciplinesHref(caliberClass.id)}>
             {i18n._({
@@ -341,9 +315,7 @@ function ExportCsvButton({
 }) {
   const { i18n } = useLingui()
   const why = useId()
-  const reason = loaded
-    ? i18n._({ id: 'firearms.noneSaved', message: 'No firearm saved in this browser yet' })
-    : ''
+  const reason = loaded ? i18n._({ id: 'firearms.noneSaved', message: 'No firearm saved in this browser yet' }) : ''
   return (
     <>
       <Tooltip label={reason} disabled={!disabled || !reason} multiline maw={320}>
@@ -416,13 +388,9 @@ function useRangeCards(system: UnitSystem, setFailure: (message: Worded) => void
   const [shown, setShown] = useState<{ View: typeof FirearmRangeCards; cards: LoadRangeCard[] }>()
   const printCards = (r: FirearmRecord) =>
     void import('./firearm-range-cards.tsx')
-      .then(async (m) =>
-        setShown({ View: m.FirearmRangeCards, cards: await m.firearmCards(r.id, system) }),
-      )
+      .then(async (m) => setShown({ View: m.FirearmRangeCards, cards: await m.firearmCards(r.id, system) }))
       .catch((e) => setFailure(() => errorText(e)))
-  const rangeCards = shown && (
-    <shown.View cards={shown.cards} system={system} onDone={() => setShown(undefined)} />
-  )
+  const rangeCards = shown && <shown.View cards={shown.cards} system={system} onDone={() => setShown(undefined)} />
   return { printCards, rangeCards }
 }
 
@@ -442,9 +410,7 @@ function readFirearms(
       setUses(loadUse(records).firearms)
       setGaps(loadGaps(records))
       setList(
-        records
-          .filter((r): r is FirearmRecord => r.kind === 'firearm')
-          .sort((a, b) => a.name.localeCompare(b.name)),
+        records.filter((r): r is FirearmRecord => r.kind === 'firearm').sort((a, b) => a.name.localeCompare(b.name)),
       )
     })
     .catch((e) => {
@@ -455,8 +421,7 @@ function readFirearms(
 }
 
 /** The catalogue id of the bullet of a firearm's lands contact; '' without one. */
-const catalogueBulletId = (f: Firearm) =>
-  (f.landsBullet === undefined ? undefined : catalogueIdOf(f.landsBullet)) ?? ''
+const catalogueBulletId = (f: Firearm) => (f.landsBullet === undefined ? undefined : catalogueIdOf(f.landsBullet)) ?? ''
 
 const nameOfBullet = (i18n: I18n, names: Record<string, string>, ref: string | undefined) => {
   const parsed = ref === undefined ? undefined : parseRef(ref)
@@ -541,22 +506,16 @@ export function FirearmLibrary() {
   const [bulletNames, setBulletNames] = useRecordNames('bullets', catalogueBulletId(data))
   const bulletName = (ref: string | undefined) => nameOfBullet(i18n, bulletNames, ref)
   /** The name of the cartridge a reference names, else the reference as stored. */
-  const cartridgeName = (ref: string | undefined) =>
-    nameOfCartridge(cartridgeNames, gaps.designs, ref)
+  const cartridgeName = (ref: string | undefined) => nameOfCartridge(cartridgeNames, gaps.designs, ref)
 
   // the File menu renders after an edit, from the deferred data
   const fileData = useDeferredValue(data)
-  const problem = useMemo(
-    () => firearmProblem(fileData.name, fileData, t, i18n),
-    [fileData, t, i18n],
-  )
+  const problem = useMemo(() => firearmProblem(fileData.name, fileData, t, i18n), [fileData, t, i18n])
   const issues = useMemo(() => firearmIssues(data), [data])
   /** The schema's cross-field error at `path`, shown on that field. */
   const crossError = (...path: (string | number)[]) =>
-    schemaMessage(
-      issues.find((i) => i.code === 'custom' && i.path.join('/') === path.join('/'))?.message ?? '',
-      t,
-    ) || undefined
+    schemaMessage(issues.find((i) => i.code === 'custom' && i.path.join('/') === path.join('/'))?.message ?? '', t) ||
+    undefined
 
   const patch = (p: Partial<Firearm>) => setData((d) => firearmPatch(d, p))
   const setOptic = (i: number, p: Partial<Optic>) =>
@@ -628,8 +587,7 @@ export function FirearmLibrary() {
   }
 
   const opticName = opticNameIn(data, i18n)
-  const mounted = (id: string) =>
-    data.configurations.some((c) => c.mounts.some((m) => m.optic === id))
+  const mounted = (id: string) => data.configurations.some((c) => c.mounts.some((m) => m.optic === id))
   const newFirearm = () => start(blankFirearm())
   /** An open firearm narrows the list to cards beside it. */
   const compact = editing
@@ -692,13 +650,7 @@ export function FirearmLibrary() {
       .join(' · ')
   }
   const card = (r: FirearmRecord) => (
-    <FirearmCard
-      key={r.id}
-      record={r}
-      lines={lines(r)}
-      actions={actionsMenu(r)}
-      onOpen={() => menu.current?.open(r)}
-    />
+    <FirearmCard key={r.id} record={r} lines={lines(r)} actions={actionsMenu(r)} onOpen={() => menu.current?.open(r)} />
   )
 
   return (
@@ -768,11 +720,7 @@ export function FirearmLibrary() {
               id: 'firearms.searchPlaceholder',
               message: 'Name or cartridge, 308…',
             })}
-            sorting={
-              compact
-                ? undefined
-                : { columns, sort: filters.sort, onSort: (sort) => setFilters({ sort }) }
-            }
+            sorting={compact ? undefined : { columns, sort: filters.sort, onSort: (sort) => setFilters({ sort }) }}
           />
           {failure && <ErrorNote>{failure(i18n)}</ErrorNote>}
           {linkFailure && <ErrorNote>{i18n._(linkFailure)}</ErrorNote>}

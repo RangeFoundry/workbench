@@ -6,9 +6,7 @@ const marks = new Map<string, '.' | ','>()
 export function decimalMark(language: string): '.' | ',' {
   let mark = marks.get(language)
   if (!mark) {
-    const part = new Intl.NumberFormat(language)
-      .formatToParts(1.1)
-      .find((p) => p.type === 'decimal')
+    const part = new Intl.NumberFormat(language).formatToParts(1.1).find((p) => p.type === 'decimal')
     mark = part?.value === ',' ? ',' : '.'
     marks.set(language, mark)
   }
@@ -56,5 +54,4 @@ export const fixedNumber = (x: number, digits: number, language: string): string
   localizeNumber(x.toFixed(digits), language)
 
 /** A number as `String(x)` writes it, on screen. */
-export const plainNumber = (x: number, language: string): string =>
-  localizeNumber(String(x), language)
+export const plainNumber = (x: number, language: string): string => localizeNumber(String(x), language)

@@ -32,8 +32,7 @@ export function useCatalogueStart<D>(
     try {
       const design = await setup.load(id)
       if (started.current !== token) return
-      if (typeof design === 'object' && design !== null && 'loadNote' in design)
-        return say(design.loadNote)
+      if (typeof design === 'object' && design !== null && 'loadNote' in design) return say(design.loadNote)
       await show(design)
       say(undefined)
     } catch {

@@ -56,9 +56,7 @@ describe('a bullet without provenance', () => {
     const thick = { ...construction, jacket: { ...construction.jacket, thickness: { value: 0.6 } } }
     const record = { ...basicBullet, construction: thick }
     expectIssueAt(bullet, record, 'construction.jacket.thickness')
-    expect(messages(bullet, record)).toEqual([
-      'construction.jacket.thickness is a detailed field: needs provenance',
-    ])
+    expect(messages(bullet, record)).toEqual(['construction.jacket.thickness is a detailed field: needs provenance'])
   })
 })
 
@@ -75,9 +73,7 @@ describe('a powder without provenance', () => {
   it('passes with burn-rate charts and scope, basic fields', () => {
     const record = {
       ...basicPowder,
-      burnRateCharts: [
-        { chart: { manufacturer: 'test-manufacturer', edition: '2024' }, position: 3 },
-      ],
+      burnRateCharts: [{ chart: { manufacturer: 'test-manufacturer', edition: '2024' }, position: 3 }],
       scope: ['shotgun'],
     }
     expect(powder.parse(record)).toEqual(record)

@@ -7,25 +7,12 @@ import { anySignal } from '../lib/any-signal.ts'
 import { fetchPowder, fetchPowderList, postInteriorRun, postJson } from '../lib/api-client.ts'
 import type { InteriorResponse, PowderSummary } from '../lib/api-types.ts'
 import { runBatch } from '../lib/batch.ts'
-import {
-  type ChargeTargetRefusal,
-  type ChargeTargetResponse,
-  chargeTargetBody,
-} from '../lib/charge-target.ts'
+import { type ChargeTargetRefusal, type ChargeTargetResponse, chargeTargetBody } from '../lib/charge-target.ts'
 import { notMetallic } from '../lib/complete-records.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import type { InteriorBody } from '../lib/interior-input.ts'
-import {
-  fetchManufacturerNames,
-  type ManufacturerNames,
-  noManufacturerNames,
-} from '../lib/manufacturers.ts'
-import {
-  type CompareMode,
-  compareCharge,
-  compareConcurrency,
-  compareKey,
-} from '../lib/powder-compare.ts'
+import { fetchManufacturerNames, type ManufacturerNames, noManufacturerNames } from '../lib/manufacturers.ts'
+import { type CompareMode, compareCharge, compareConcurrency, compareKey } from '../lib/powder-compare.ts'
 import type { Gap } from '../lib/resistance-gaps.ts'
 import { thrownSay } from '../lib/thrown-say.ts'
 import { percentOfPressureLimit } from '../lib/workbench.ts'
@@ -246,11 +233,7 @@ async function targetRow(
 }
 
 /** One powder's row: its record, then its run, or the reason it has none. */
-async function powderRow(
-  cx: RowContext,
-  head: RowHead,
-  s: PowderSummary,
-): Promise<CompareRow | undefined> {
+async function powderRow(cx: RowContext, head: RowHead, s: PowderSummary): Promise<CompareRow | undefined> {
   if (shotgunOnly(s)) return { ...head, reason: notMetallicReason }
   if (!s.interior) return { ...head, reason: inEnglish(noModel) }
   const fetched = await recordFor(head, s.id, cx.batch)
@@ -272,11 +255,7 @@ async function powderRow(
 }
 
 /** The row of a powder the batch stopped before: no metallic-cartridge use, no model, or the cartridge's missing limit. */
-function skipped(
-  head: RowHead,
-  s: PowderSummary,
-  noLimit: ChargeTargetRefusal | undefined,
-): CompareRow {
+function skipped(head: RowHead, s: PowderSummary, noLimit: ChargeTargetRefusal | undefined): CompareRow {
   if (shotgunOnly(s)) return { ...head, reason: notMetallicReason }
   if (!s.interior) return { ...head, reason: inEnglish(noModel) }
   return { ...head, reason: noLimit?.message ?? inEnglish(noComparableLimit), refusal: noLimit }
@@ -292,9 +271,7 @@ export async function computeRows(
     start: (total: number) => void
     done: (done: number, total: number, rows: () => CompareRow[]) => void
   },
-): Promise<
-  { rows: CompareRow[]; total: number; noLimit?: ChargeTargetRefusal | undefined } | undefined
-> {
+): Promise<{ rows: CompareRow[]; total: number; noLimit?: ChargeTargetRefusal | undefined } | undefined> {
   const [powders, names] = await Promise.all([
     fetchPowderList(signal),
     // without names the rows show the product names alone

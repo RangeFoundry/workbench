@@ -115,8 +115,7 @@ if (import.meta.main) {
   rmSync(path.join(client, '.vite'), { recursive: true })
   const manifest = JSON.parse(readFileSync(path.join(dist, 'client-manifest.json'), 'utf8'))
   const { core, tools } = precacheFiles(manifest)
-  const gzip = (file: string) =>
-    gzipSync(readFileSync(path.join(client, file)), { level: 9 }).length
+  const gzip = (file: string) => gzipSync(readFileSync(path.join(client, file)), { level: 9 }).length
   const sizes = (files: string[]) => new Map(files.map((file) => [file, gzip(file)]))
   const coreSizes = sizes(core)
   const toolSizes = sizes(tools)
@@ -134,8 +133,7 @@ if (import.meta.main) {
     dontCacheBustURLsMatching: /^assets\//,
   })
   if (warnings.length > 0) throw new Error(warnings.join('\n'))
-  if (count !== picked.files.length)
-    throw new Error(`the precache list holds ${count} of ${picked.files.length} files`)
+  if (count !== picked.files.length) throw new Error(`the precache list holds ${count} of ${picked.files.length} files`)
   const all = new Map([...coreSizes, ...toolSizes])
   writeFileSync(
     path.join(worker, 'precache.json'),

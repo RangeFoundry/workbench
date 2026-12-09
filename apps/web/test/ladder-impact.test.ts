@@ -22,9 +22,7 @@ describe('dropSlope', () => {
   })
 
   it('grows with the distance and is undefined without a sight height or a zero range', () => {
-    expect(defined(dropSlope(load, projectile, 200))).toBeGreaterThan(
-      defined(dropSlope(load, projectile, 100)),
-    )
+    expect(defined(dropSlope(load, projectile, 200))).toBeGreaterThan(defined(dropSlope(load, projectile, 100)))
     expect(dropSlope({ ...load, sightHeight: undefined }, projectile, 100)).toBeUndefined()
     expect(dropSlope({ ...load, zeroRange: undefined }, projectile, 100)).toBeUndefined()
   })
@@ -40,9 +38,7 @@ const session = (n: number, velocity: (i: number) => number): SessionRecord =>
     data: {
       origin: 'user',
       device: { kind: 'other' },
-      strings: [
-        { shots: Array.from({ length: n }, (_, i) => ({ velocity: { value: velocity(i) } })) },
-      ],
+      strings: [{ shots: Array.from({ length: n }, (_, i) => ({ velocity: { value: velocity(i) } })) }],
       provenance: { kind: 'measured', sources: [{ title: 'file' }] },
     },
   }) as unknown as SessionRecord
@@ -108,8 +104,7 @@ describe('ladderImpact', () => {
       slope,
     )
     expect(stepped).toMatchObject({ status: 'ready', varies: true })
-    if (stepped.status === 'ready')
-      expect(stepped.points.map((p) => p.shots)).toEqual([15, 15, 15, 15])
+    if (stepped.status === 'ready') expect(stepped.points.map((p) => p.shots)).toEqual([15, 15, 15, 15])
   })
 
   it('needs three charges of three groups with five velocities each and an aim point', () => {
@@ -121,9 +116,7 @@ describe('ladderImpact', () => {
         slope,
       ),
     ).toEqual({ status: 'data' })
-    const short = groups(4, () => 0).map((g, k) =>
-      k % 3 === 0 ? { ...g, shots: g.shots.slice(0, 4) } : g,
-    )
+    const short = groups(4, () => 0).map((g, k) => (k % 3 === 0 ? { ...g, shots: g.shots.slice(0, 4) } : g))
     // every charge keeps two groups: no charge qualifies
     expect(ladderImpact(short, charges, sessions, slope)).toEqual({ status: 'data' })
     const noAim = groups(4, () => 0).map(({ aim: _, ...g }) => g)

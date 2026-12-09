@@ -204,28 +204,19 @@ const items = (schema: z.ZodType, field: string) =>
 
 describe('override schema descriptions', () => {
   it('describes a field without one by its path and record', () => {
-    expect(descriptions(bulletOverrides)['mass']).toBe(
-      'The `mass` of the bullet record. `null` removes it.',
-    )
-    expect(descriptions(cartridgeOverrides)['table']).toBe(
-      'The `table` of the cartridge record. `null` removes it.',
-    )
-    expect(
-      items(bulletOverrides, 'ballisticCoefficients')?.properties?.['dragModel'],
-    ).toMatchObject({
-      description:
-        'The `ballisticCoefficients.[].dragModel` of the bullet record. `null` removes it.',
+    expect(descriptions(bulletOverrides)['mass']).toBe('The `mass` of the bullet record. `null` removes it.')
+    expect(descriptions(cartridgeOverrides)['table']).toBe('The `table` of the cartridge record. `null` removes it.')
+    expect(items(bulletOverrides, 'ballisticCoefficients')?.properties?.['dragModel']).toMatchObject({
+      description: 'The `ballisticCoefficients.[].dragModel` of the bullet record. `null` removes it.',
     })
   })
 
   it('keeps the own description of an array item field and of a whole described item', () => {
     expect(items(cartridgeOverrides, 'values')?.properties?.['value']).toMatchObject({
-      description:
-        'In the stored unit of `quantity`. `null` removes the value of this side, symbol and variant.',
+      description: 'In the stored unit of `quantity`. `null` removes the value of this side, symbol and variant.',
     })
     expect(items(cartridgeOverrides, 'values')?.properties?.['side']).toMatchObject({
-      description:
-        'Column the value is printed in. Absent for pressures, energies and measuring positions.',
+      description: 'Column the value is printed in. Absent for pressures, energies and measuring positions.',
     })
     expect(items(powderDraft, 'composition')?.properties).toMatchObject({
       name: { description: 'Name of the ingredient as the safety data sheet prints it.' },
@@ -254,13 +245,8 @@ describe('powderDraft', () => {
   it('takes a number outside the bounds of the powder record, but not one of another type', () => {
     const draft = { temperatureSensitivity: { reference: { value: -1 } } }
     expect(powderDraft.safeParse(draft).success).toBe(true)
-    expect(
-      bulletOverrides.safeParse({ ballisticCoefficients: [{ dragModel: 'G1', value: -1 }] })
-        .success,
-    ).toBe(false)
-    expect(
-      powderDraft.safeParse({ temperatureSensitivity: { reference: { value: 'x' } } }).success,
-    ).toBe(false)
+    expect(bulletOverrides.safeParse({ ballisticCoefficients: [{ dragModel: 'G1', value: -1 }] }).success).toBe(false)
+    expect(powderDraft.safeParse({ temperatureSensitivity: { reference: { value: 'x' } } }).success).toBe(false)
     expect(powderDraft.safeParse({ composition: [{ min: -5, max: 120 }] }).success).toBe(true)
     expect(powderDraft.safeParse({ composition: [{ min: 'x' }] }).success).toBe(false)
   })

@@ -7,8 +7,7 @@ import { getConfig } from '@lingui/conf'
 const root = path.join(import.meta.dirname, '..')
 
 /** The path, relative to `src/`, of a module's English catalog: `src/locales/en/<module without extension>.json`. */
-const catalogOf = (module: string) =>
-  `locales/en/${path.relative('src', module).replace(/\.[cm]?[jt]sx?$/, '')}.json`
+const catalogOf = (module: string) => `locales/en/${path.relative('src', module).replace(/\.[cm]?[jt]sx?$/, '')}.json`
 
 /** The ids of each module of `origins`, by the modules that write them. */
 function idsByModule(origins: Record<string, { origin?: [string, number?][] }>) {
@@ -30,13 +29,11 @@ const imports = readdirSync(path.join(root, 'src'), { recursive: true, withFileT
         (m[1] as string).split(',').map((name) => name.trim()),
       ),
     )
-    return [...text.matchAll(/import (\w+) from '(\.[^']*\/locales\/en\/[^']+\.json)'/g)].map(
-      ([, name, catalog]) => ({
-        file: path.relative(root, file),
-        catalog: path.resolve(f.parentPath, catalog as string),
-        loaded: loaded.has(name as string),
-      }),
-    )
+    return [...text.matchAll(/import (\w+) from '(\.[^']*\/locales\/en\/[^']+\.json)'/g)].map(([, name, catalog]) => ({
+      file: path.relative(root, file),
+      catalog: path.resolve(f.parentPath, catalog as string),
+      loaded: loaded.has(name as string),
+    }))
   })
 
 const config = getConfig({ cwd: root, configPath: path.join(root, 'lingui.config.ts') })
@@ -57,9 +54,7 @@ for (const [module, ids] of idsByModule(extracted)) {
   const messages = Object.fromEntries(ids.sort().map((id) => [id, compiled.messages[id]]))
   const uncompiled = ids.filter((id) => messages[id] === undefined)
   if (uncompiled.length > 0) {
-    console.error(
-      `${module}: ${uncompiled.join(', ')} not in src/locales/en.po; run lingui extract`,
-    )
+    console.error(`${module}: ${uncompiled.join(', ')} not in src/locales/en.po; run lingui extract`)
     process.exitCode = 1
   }
   writeFileSync(file, JSON.stringify({ messages }))

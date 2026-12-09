@@ -27,12 +27,7 @@ export interface FacetOption {
 const chosen = (selected: FacetSelection, key: string) => selected[key] ?? []
 
 /** Whether a row passes every filter but `skip`: one of the row's values is chosen. */
-function passesFacets<T>(
-  row: T,
-  facets: readonly Facet<T>[],
-  selected: FacetSelection,
-  skip?: string,
-) {
+function passesFacets<T>(row: T, facets: readonly Facet<T>[], selected: FacetSelection, skip?: string) {
   return facets.every((f) => {
     const on = chosen(selected, f.key)
     return f.key === skip || on.length === 0 || f.values(row).some((v) => on.includes(v))
@@ -44,12 +39,7 @@ export const facetRows = <T>(rows: readonly T[], facets: readonly Facet<T>[], s:
   rows.filter((r) => passesFacets(r, facets, s))
 
 /** The rows of `base` that pass the other filters than `facet`, counted by each value they have. */
-function countValues<T>(
-  base: readonly T[],
-  facets: readonly Facet<T>[],
-  selected: FacetSelection,
-  facet: Facet<T>,
-) {
+function countValues<T>(base: readonly T[], facets: readonly Facet<T>[], selected: FacetSelection, facet: Facet<T>) {
   const counts = new Map<string, number>()
   for (const r of base) {
     if (!passesFacets(r, facets, selected, facet.key)) continue
@@ -75,9 +65,7 @@ export function facetOptions<T>(
     const order = f.order ?? ((a, b) => text(a).localeCompare(text(b), 'en', { numeric: true }))
     out.set(
       f.key,
-      [...universe]
-        .sort(order)
-        .map((value) => ({ value, text: text(value), count: counts.get(value) ?? 0 })),
+      [...universe].sort(order).map((value) => ({ value, text: text(value), count: counts.get(value) ?? 0 })),
     )
   }
   return out

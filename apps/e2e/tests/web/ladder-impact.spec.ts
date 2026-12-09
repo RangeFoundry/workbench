@@ -4,9 +4,7 @@ import { storeUnits } from './units.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-test('linking a chronograph string to a ladder group completes the point of impact per charge', async ({
-  page,
-}) => {
+test('linking a chronograph string to a ladder group completes the point of impact per charge', async ({ page }) => {
   const ladder = await openLadderGroups(page)
   const picker = ladder.getByLabel(/^Chronograph, Group 7,/)
   await expect(ladder.getByText(/needs three charges/)).toBeVisible()

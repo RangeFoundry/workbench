@@ -54,15 +54,11 @@ export function readLoadFile(json: unknown): { path: Path; record: Load; name: s
   const unknown = unknownKeys(json, file.data, []).map((p) => issue(p, 'Unknown field'))
   const loads = file.data.records.flatMap((r, i) => (r.kind === 'load' ? [[i, r]] : []))
   if (loads.length !== 1)
-    unknown.push(
-      issue(['records'], `The file must hold exactly one load record, it has ${loads.length}`),
-    )
+    unknown.push(issue(['records'], `The file must hold exactly one load record, it has ${loads.length}`))
   else {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the one record of kind load
     const [i, r] = loads[0] as [number, { data: Load; name: string }]
-    const designs = new Set(
-      file.data.records.flatMap((d) => (d.kind === 'cartridge' ? [`user:${d.id}`] : [])),
-    )
+    const designs = new Set(file.data.records.flatMap((d) => (d.kind === 'cartridge' ? [`user:${d.id}`] : [])))
     unknown.push(...userRefIssues(r.data, ['records', i, 'data'], designs))
   }
   if (unknown.length > 0) throw new z.ZodError(unknown)
@@ -104,30 +100,21 @@ export function loadValues(data: Load, { powder, bullet }: LoadRecords): Record<
 }
 
 /** The bullet length the bore resistance law reads, mm: the typed `bulletLength`, else the record's. */
-export const bulletLengthMm = (
-  values: Record<string, number>,
-  bullet: Bullet | undefined,
-): number | undefined =>
-  values['bulletLength'] === undefined
-    ? bullet?.length?.value
-    : fromSi('length', values['bulletLength'])
+export const bulletLengthMm = (values: Record<string, number>, bullet: Bullet | undefined): number | undefined =>
+  values['bulletLength'] === undefined ? bullet?.length?.value : fromSi('length', values['bulletLength'])
 
 /** The catalogue record id of a `cartridge` or `bullet` of a load file, a plain id or a `catalogue:` reference. */
 export const catalogueIdOf = (target: string): string => parseRef(target)?.id ?? target
 
 /** The catalogue id of the load's cartridge; none without one or for the user's design the file carries. */
 export const catalogueCartridgeOf = (load: Load): string | undefined =>
-  load.cartridge === undefined || parseRef(load.cartridge)?.scope === 'user'
-    ? undefined
-    : catalogueIdOf(load.cartridge)
+  load.cartridge === undefined || parseRef(load.cartridge)?.scope === 'user' ? undefined : catalogueIdOf(load.cartridge)
 
 /** The issues of a strict-object error with one issue per unknown key, at the key's path. */
 export function unknownKeyIssues(error: z.ZodError): z.ZodError {
   return new z.ZodError(
     error.issues.flatMap((i) =>
-      i.code === 'unrecognized_keys'
-        ? i.keys.map((k) => issue([...i.path, k], 'Unknown field'))
-        : [i],
+      i.code === 'unrecognized_keys' ? i.keys.map((k) => issue([...i.path, k], 'Unknown field')) : [i],
     ),
   )
 }
@@ -194,10 +181,7 @@ export interface MissingValuesAnswer {
 }
 
 /** The 422 answer for a load file that lacks solver values (one entry per value, with path and stored quantity), else undefined. */
-export function missingValuesAnswer(
-  values: Record<string, number>,
-  at: Path,
-): MissingValuesAnswer | undefined {
+export function missingValuesAnswer(values: Record<string, number>, at: Path): MissingValuesAnswer | undefined {
   const keys = missingLoadKeys(values)
   if (keys.length === 0) return undefined
   return {
@@ -222,8 +206,7 @@ export function filePath(path: PropertyKey[], at: Path): Path {
   const [head, ...rest] = path.map(String)
   const key = head === 'load' ? siKey[rest.join('.')] : undefined
   if (key) return valuePath(at, key)
-  if (head === 'ladder')
-    return [...at, 'analysis', 'ladder', ...rest.map((k) => (k === 'chargeStep' ? 'step' : k))]
+  if (head === 'ladder') return [...at, 'analysis', 'ladder', ...rest.map((k) => (k === 'chargeStep' ? 'step' : k))]
   return path
 }
 
@@ -232,8 +215,7 @@ function atField<T>(at: Path, read: () => T): T {
   try {
     return read()
   } catch (error) {
-    if (error instanceof ValueError)
-      throw new z.ZodError([issue(valuePath(at, error.field), error.message)])
+    if (error instanceof ValueError) throw new z.ZodError([issue(valuePath(at, error.field), error.message)])
     throw error
   }
 }

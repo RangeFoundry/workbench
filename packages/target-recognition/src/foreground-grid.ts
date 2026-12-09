@@ -84,12 +84,7 @@ export function sampleRgb(image: RgbaImage, x: number, y: number): [number, numb
   }
   const [fx, fy] = [xc - i, yc - j]
   const [w00, w10, w01, w11] = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy]
-  const [k00, k10, k01, k11] = [
-    (j * w + i) * 4,
-    (j * w + i + 1) * 4,
-    ((j + 1) * w + i) * 4,
-    ((j + 1) * w + i + 1) * 4,
-  ]
+  const [k00, k10, k01, k11] = [(j * w + i) * 4, (j * w + i + 1) * 4, ((j + 1) * w + i) * 4, ((j + 1) * w + i + 1) * 4]
   return [
     u8(d, k00) * w00 + u8(d, k10) * w10 + u8(d, k01) * w01 + u8(d, k11) * w11,
     u8(d, k00 + 1) * w00 + u8(d, k10 + 1) * w10 + u8(d, k01 + 1) * w01 + u8(d, k11 + 1) * w11,
@@ -98,11 +93,7 @@ export function sampleRgb(image: RgbaImage, x: number, y: number): [number, numb
 }
 
 /** Downscales `image` to at most `maxSide` px and fits a linear paper-background RGB plane. */
-export function buildColorGrid(
-  image: RgbaImage,
-  maxSide = 480,
-  paper?: readonly Point[],
-): ColorGrid {
+export function buildColorGrid(image: RgbaImage, maxSide = 480, paper?: readonly Point[]): ColorGrid {
   const ch = downsampleRgb(image, maxSide)
   const { planes, bg } = fitPaperPlanes(ch, paper)
   const { width: w, height: h } = ch
@@ -257,12 +248,7 @@ function keepPart(
 }
 
 /** Fills internal holes of one component and computes its moments and 4-connected boundary pixels. */
-function analyzePart(
-  pixels: readonly number[],
-  w: number,
-  h: number,
-  threshold: number,
-): ForegroundPart | undefined {
+function analyzePart(pixels: readonly number[], w: number, h: number, threshold: number): ForegroundPart | undefined {
   const box = pixelBox(pixels, w, h)
   const touchesBorder = box.x0 <= 0 || box.y0 <= 0 || box.x1 >= w - 1 || box.y1 >= h - 1
   const filled = floodExterior(pixels, box, w)
@@ -283,11 +269,7 @@ function pixelBox(pixels: readonly number[], w: number, h: number) {
   return { x0, y0, x1, y1 }
 }
 
-function floodExterior(
-  pixels: readonly number[],
-  box: { x0: number; y0: number; x1: number; y1: number },
-  w: number,
-) {
+function floodExterior(pixels: readonly number[], box: { x0: number; y0: number; x1: number; y1: number }, w: number) {
   const [maskW, maskH] = [box.x1 - box.x0 + 3, box.y1 - box.y0 + 3]
   const [left, top] = [box.x0 - 1, box.y0 - 1]
   const raw = new Uint8Array(maskW * maskH)
@@ -312,13 +294,7 @@ function floodExterior(
   return { outside, maskW, maskH, left, top }
 }
 
-function filledMoments(f: {
-  outside: Uint8Array
-  maskW: number
-  maskH: number
-  left: number
-  top: number
-}) {
+function filledMoments(f: { outside: Uint8Array; maskW: number; maskH: number; left: number; top: number }) {
   const { outside, maskW: bw, maskH: bh, left, top } = f
   let [area, sx, sy, sxx, sxy, syy] = [0, 0, 0, 0, 0, 0]
   const outline: Point[] = []
@@ -355,26 +331,14 @@ function filledMoments(f: {
 }
 
 const touchesOutside = (outside: Uint8Array, bw: number, x: number, y: number) =>
-  Boolean(
-    outside[y * bw + x - 1] ||
-      outside[y * bw + x + 1] ||
-      outside[(y - 1) * bw + x] ||
-      outside[(y + 1) * bw + x],
-  )
+  Boolean(outside[y * bw + x - 1] || outside[y * bw + x + 1] || outside[(y - 1) * bw + x] || outside[(y + 1) * bw + x])
 
 /** Rough A4 paper scale (image px per mm) when the paper outline is visibly inside the photo; undefined if it covers the whole frame. */
-export function paperScaleHint(
-  paper: readonly Point[] | undefined,
-  width: number,
-  height: number,
-): number | undefined {
+export function paperScaleHint(paper: readonly Point[] | undefined, width: number, height: number): number | undefined {
   if (!paper || paper.length < 3) return undefined
   const xs = paper.map((p) => p.x)
   const ys = paper.map((p) => p.y)
-  if (
-    Math.max(...xs) - Math.min(...xs) > 0.96 * width &&
-    Math.max(...ys) - Math.min(...ys) > 0.96 * height
-  )
+  if (Math.max(...xs) - Math.min(...xs) > 0.96 * width && Math.max(...ys) - Math.min(...ys) > 0.96 * height)
     return undefined
   const longSide = minBoundingLongSide(paper)
   return longSide > 0 ? longSide / 297 : undefined

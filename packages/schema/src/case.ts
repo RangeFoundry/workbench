@@ -14,9 +14,7 @@ const caseMaterialsParser = z.enum([
 
 /** Wall materials of a cartridge case. */
 export const caseMaterials: z.ZodEnum<
-  z.core.util.ToEnum<
-    'brass' | 'nickel-plated-brass' | 'lacquered-steel' | 'polymer-coated-steel' | 'aluminium'
-  >
+  z.core.util.ToEnum<'brass' | 'nickel-plated-brass' | 'lacquered-steel' | 'polymer-coated-steel' | 'aluminium'>
 > = caseMaterialsParser satisfies Exact<typeof caseMaterials, typeof caseMaterialsParser>
 
 /** A wall material of {@link caseMaterials}. */
@@ -24,9 +22,7 @@ export type CaseMaterial = z.infer<typeof caseMaterials>
 
 /** Primer pocket of a case: Boxer (one central flash hole) or Berdan (the anvil is in the case), and its size as the source names it. */
 const primerPocket = z.strictObject({
-  type: z
-    .enum(['boxer', 'berdan'])
-    .describe('Boxer (one central flash hole) or Berdan (the anvil is in the case).'),
+  type: z.enum(['boxer', 'berdan']).describe('Boxer (one central flash hole) or Berdan (the anvil is in the case).'),
   size: z
     .string()
     .min(1)
@@ -40,26 +36,16 @@ const cartridgeCaseParser = z
     origin: z
       .enum(['catalogue', 'user', 'shared'])
       .describe('Where the record lives: the git catalogue, this browser, or a received file.'),
-    name: z
-      .string()
-      .min(1)
-      .describe('Name of the product as the manufacturer prints it.')
-      .optional(),
+    name: z.string().min(1).describe('Name of the product as the manufacturer prints it.').optional(),
     manufacturer: ref('manufacturer')
       .describe('The manufacturer of the case. Required of a catalogue case.')
       .optional(),
     cartridge: ref('cartridge'),
     basedOn: catalogueRef('case')
-      .describe(
-        'The catalogue case product a user case group starts from; its fields stay the record of the product.',
-      )
+      .describe('The catalogue case product a user case group starts from; its fields stay the record of the product.')
       .optional(),
     productNumber: z.string().min(1).describe('Product number.').optional(),
-    headstamp: z
-      .string()
-      .min(1)
-      .describe('Marking on the case head as the source states it.')
-      .optional(),
+    headstamp: z.string().min(1).describe('Marking on the case head as the source states it.').optional(),
     material: caseMaterials.describe('Wall material of the case.'),
     primerPocket: primerPocket.describe('The primer pocket: its type and size.').optional(),
     flashHole: quantity('length', z.number().positive())
@@ -71,9 +57,7 @@ const cartridgeCaseParser = z
       .optional(),
     annealed: z.boolean().describe('Whether the case is delivered annealed.').optional(),
     capacity: ref('case capacity')
-      .describe(
-        'The case capacity record that holds the water capacity the user measured on these cases.',
-      )
+      .describe('The case capacity record that holds the water capacity the user measured on these cases.')
       .optional(),
     numberOfFirings: z.int().min(0).describe('Measured: times the cases were fired.').optional(),
     trimLength: quantity('length', z.number().positive())
@@ -88,19 +72,14 @@ const cartridgeCaseParser = z
       .describe('Measured: the number of cases the measured values come from.')
       .optional(),
     spread: quantity('mass', z.number().nonnegative())
-      .describe(
-        'Measured: spread (standard deviation) of the water capacity over the cases measured.',
-      )
+      .describe('Measured: spread (standard deviation) of the water capacity over the cases measured.')
       .optional(),
     note: z.string().min(1).describe('Notes on the product.').optional(),
-    provenance: provenance
-      .describe('Where the values come from, wherever the record has a source.')
-      .optional(),
+    provenance: provenance.describe('Where the values come from, wherever the record has a source.').optional(),
   })
   .superRefine((c, ctx) => {
     if (c.origin !== 'catalogue') return
-    const issue = (path: PropertyKey[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message })
+    const issue = (path: PropertyKey[], message: string) => ctx.addIssue({ code: 'custom', path, message })
     for (const k of ['id', 'name', 'manufacturer', 'productNumber'] as const)
       if (c[k] === undefined) issue([k], `A catalogue case needs ${k === 'id' ? 'an' : 'a'} ${k}`)
     for (const k of ['cartridge', 'manufacturer', 'capacity'] as const)
