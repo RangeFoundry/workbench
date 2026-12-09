@@ -407,7 +407,7 @@ export function RangeMode() {
               href="/workbench"
               variant="default"
               mih={target}
-              onClick={() => r.load && openOnWorkbench(r.load.id)}
+              onClick={(e) => r.load && openOnWorkbench(r.load.id, e)}
             >
               {t('Open the load in the workbench')}
             </Button>

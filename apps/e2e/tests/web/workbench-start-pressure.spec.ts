@@ -55,6 +55,24 @@ test('a barrel length of Settings follows the cartridge class: a rifle cartridge
   await expect(field).toHaveValue('292')
 })
 
+test('a barrel length typed equal to the one of Settings decides by its length', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('workbenchDefaults', JSON.stringify({ barrelLength: 0.25 })),
+  )
+  await withoutConstruction(page)
+  const field = await startPressure(page)
+  await expect(field).toHaveValue('292')
+  const barrel = loadForm(page).getByRole('textbox', { name: /^Barrel length/ })
+  await expect(barrel).toHaveValue('250')
+  // typed over the shown default, as a user does: the same text alone fires no change
+  await barrel.clear()
+  await barrel.pressSequentially('250')
+  // 30.8 MPa: jacketed assumed, handgun by its 250 mm
+  await expect(field).toHaveValue('308')
+})
+
 /** Opens the fixture load in the fixture rifle (609.6 mm) with a bullet record without a construction and `analysis`, once the bullet is seated. */
 async function openSaved(page: Page, analysis: object) {
   const served = await withoutConstruction(page)
@@ -99,6 +117,19 @@ test('a load saved without a start pressure, run at the fit of its powder in a r
   await openSaved(page, {})
   await expect(field(page)).toHaveValue('292')
   await expect(page.getByRole('status').filter({ hasText: /300\s*bar.+292\s*bar/ })).toBeVisible()
+})
+
+test('a load saved with a typed barrel length opens with it over its firearm and decides the start pressure by it', async ({
+  page,
+}) => {
+  await openSaved(page, {
+    overrides: { startPressure: 308 },
+    fromDefault: ['startPressure'],
+    barrelLength: 250,
+  })
+  await expect(loadForm(page).getByRole('textbox', { name: /^Barrel length/ })).toHaveValue('250')
+  // 30.8 MPa: handgun by the typed 250 mm, not rifle by the firearm's 609.6 mm
+  await expect(field(page)).toHaveValue('308')
 })
 
 test('a start pressure typed and saved with the mark list stays as typed', async ({ page }) => {

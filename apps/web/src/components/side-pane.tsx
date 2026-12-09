@@ -1,6 +1,7 @@
 import { CloseButton } from '@mantine/core'
 import {
   Fragment,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   useCallback,
@@ -85,6 +86,13 @@ export function useSidePane(
 
 const pathOf = (href: string) => href.replace(/[?#].*/, '')
 
+// an open dialog or tour takes Escape for itself, also with the focus lost to the body
+const closesPane = (event: globalThis.KeyboardEvent) =>
+  event.key === 'Escape' &&
+  !event.defaultPrevented &&
+  !event.isComposing &&
+  !document.querySelector('[aria-modal="true"]')
+
 function SidePane({
   href,
   navigate,
@@ -127,16 +135,23 @@ function SidePane({
   )
   // also with the focus lost to the body, as when an action the focus was on goes away
   useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
+    const escape = (event: globalThis.KeyboardEvent) => {
       const at = document.activeElement
-      if (event.key !== 'Escape' || event.defaultPrevented) return
-      if (at && at !== document.body && !ref.current?.contains(at)) return
+      if (!closesPane(event) || (at && at !== document.body)) return
       event.preventDefault()
       close()
     }
     document.addEventListener('keydown', escape)
     return () => document.removeEventListener('keydown', escape)
   }, [close])
+  // not an Escape a control took (an open list keeps Mantine's own marker until it renders), nor one from a dialog or menu in a portal
+  const escape = (event: KeyboardEvent) => {
+    const at = event.target as Element
+    if (!closesPane(event.nativeEvent) || !ref.current?.contains(at)) return
+    if (at.getAttribute('data-mantine-stop-propagation') === 'true') return
+    event.preventDefault()
+    close()
+  }
   return (
     <aside
       ref={ref}
@@ -144,6 +159,7 @@ function SidePane({
       aria-label={t('Side pane')}
       aria-busy={shown?.path !== path || undefined}
       tabIndex={-1}
+      onKeyDown={escape}
     >
       <div className="side-pane-head">
         <CloseButton aria-label={t('Close')} onClick={close} />

@@ -74,7 +74,6 @@
     "The events and disciplines shot on this target": "events: the verified term of Event is Wettbewerb",
     "Shooting distance": "the compound Schießentfernung translates both words",
     "Measurements, statistics, group sizes, scores and records shown here can contain errors.": "Safety text: its wording changes only after review",
-    "Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature.": "a lot: much, not a component lot",
     "Burn rate, {unit}": "the heading of the burn rate figure, a single line in a narrow box where the full term does not fit",
     "boatTailLength must be zero or more": "zero: the number",
     "meplatDiameter must be zero up to the diameter": "zero: the number",
@@ -131,13 +130,13 @@
   },
   "safeTexts": [
     "A flat spot is a statistical observation of the strings fired: neighboring charges whose slope of mean velocity has a {level} % band that includes zero. Few shots make wide bands. It is not a safety statement and not a charge to load.",
-    "Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe.",
     "Reloading ammunition is dangerous: excess pressure can destroy a firearm and injure or kill. This software helps you plan, simulate and document. It does not replace published load data, the instructions of your component and equipment makers, or safe practice.",
     "Reloading and shooting are at your own risk: you are responsible for your inputs, loads and safety checks.",
     "Results are simulations, not load data. Never use a result as a charge weight or as proof that a load is safe.",
     "Safety",
     "Safety notice",
-    "Staying at or below L6 says nothing about pressure, magazine fit or safety; seating depth changes pressure."
+    "Staying at or below L6 says nothing about pressure, magazine fit or safety; seating depth changes pressure.",
+    "The absence of a warning does not mean a load is safe."
   ],
   "untranslated": {
     "de": []

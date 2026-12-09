@@ -6,15 +6,16 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "api-check": "f=\"${TMPDIR:-/tmp}/openapi.json\" && TMPDIR=\"${TMPDIR:-/tmp}\" node src/openapi.ts && oasdiff breaking ../apps/api/openapi.baseline.json \"$f\" --fail-on ERR",
+    "api-check": "f=$(node src/openapi.ts) && { oasdiff breaking ../apps/api/openapi.baseline.json \"$f\" --fail-on ERR; s=$?; rm -r \"$(dirname \"$f\")\"; exit $s; }",
     "api-baseline": "node src/openapi.ts baseline && biome format --write --files-max-size=8388608 ../apps/api/openapi.baseline.json",
-    "api-conformance": "f=\"${TMPDIR:-/tmp}/openapi.json\" && TMPDIR=\"${TMPDIR:-/tmp}\" node src/openapi.ts && schemathesis run \"$f\" --url \"${API_URL:-http://localhost:3000}\" --checks not_a_server_error,status_code_conformance,content_type_conformance,response_schema_conformance",
+    "api-conformance": "f=$(node src/openapi.ts) && { schemathesis run \"$f\" --url \"${API_URL:-http://localhost:3000}\" --checks not_a_server_error,status_code_conformance,content_type_conformance,response_schema_conformance; s=$?; rm -r \"$(dirname \"$f\")\"; exit $s; }",
     "pages": "node src/pages.ts",
     "pages:serve": "node src/pages-serve.ts",
     "pack-check": "node src/pack-check.ts",
     "catalog:validate": "node src/catalog/validate.ts",
     "loads:merge": "node src/catalog/merge-loads.ts",
     "data-set:chambersim": "node src/data-sets/chambersim/run.ts",
+    "data-set:chambersim:overlap": "node src/data-sets/chambersim/overlap.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include='src/**/*.ts' --coverage.reporter=text-summary --coverage.reporter=lcov"
   },

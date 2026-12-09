@@ -849,6 +849,15 @@ export function leastSpecValue(values: readonly {
 }[], side: string, symbol: string): number | undefined;
 
 // @public
+export function limitingCharge(solved: readonly {
+    kind: ChargeTargetKind;
+    solution: ChargeSolution;
+}[]): {
+    solution: ChargeSolution;
+    limiting: number;
+};
+
+// @public
 export type LoadFileIssue = Diagnostic<'valueMissing', {
     field: string;
 }> | Diagnostic<'valueNegative', {
@@ -1085,6 +1094,7 @@ export interface PowderAxisRange {
 export interface PowderConfidence {
     basis: PowderFit['basis'];
     label: PowderFitLabel;
+    modelError: number;
     reasons: PowderConfidenceReason[];
     relativeHalfWidth: number;
 }
@@ -1105,6 +1115,7 @@ export interface PowderConfidenceRules {
     readonly correlation: number;
     readonly moderate: number;
     readonly narrowRatio: number;
+    readonly pressureModelError: number;
     readonly priorSpread: number;
     readonly tight: number;
     readonly trendRows: number;
@@ -2052,6 +2063,9 @@ export interface WindSegment {
     speed: number;
     vertical?: number | undefined;
 }
+
+// @public
+export function withModelError(label: PowderFitLabel): PowderFitLabel;
 
 // @public
 export type WorkbenchValueKey = InteriorValueKey | 'firearmMass' | 'bulletDiameter' | 'bulletLength' | 'bulletBcG1' | 'bulletBcG7' | 'bulletBaseLength' | 'bulletBaseDiameter' | 'bulletCavityDiameter' | 'bulletCavityDepth' | 'pmax' | 'caseLength' | 'bulkDensity';

@@ -44,7 +44,7 @@
     "@rangefoundry/ui": "workspace:*",
     "@scalar/api-reference": "1.87.0",
     "katex": "0.19.1",
-    "lucide-react": "1.87.0",
+    "lucide-react": "1.88.0",
     "pagefind": "1.6.0",
     "react": "catalog:",
     "react-dom": "catalog:",

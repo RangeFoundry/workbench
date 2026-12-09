@@ -112,6 +112,7 @@ export {
   type ChargeTarget,
   type ChargeTargetKind,
   chargeUpperBound,
+  limitingCharge,
   solveCharge,
 } from './interior/charge-solver.ts'
 export { cylinderGapDischarge, cylinderGapLeakage } from './interior/cylinder-gap.ts'
@@ -156,6 +157,7 @@ export {
   powderPressureRange,
   type SimilarPowdersPrior,
   type SkippedInput,
+  withModelError,
 } from './interior/fit-confidence.ts'
 export {
   fitPowderPooled,
