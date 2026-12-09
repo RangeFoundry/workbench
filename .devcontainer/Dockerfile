@@ -8,8 +8,8 @@ COPY tools/package.json tools/package-lock.json /opt/devcontainer-tools/
 # without install scripts pnpm's bins stay shebang-less placeholders that fail `exec`, so its install.js links the native binary over them
 RUN npm rm -g pnpm && cd /opt/devcontainer-tools && npm ci --ignore-scripts --no-audit --no-fund \
   && node node_modules/pnpm/install.js \
-  && for bin in mcp-server playwright-mcp pnpm pn pnpx pnx; do ln -s "$PWD/node_modules/.bin/$bin" /usr/local/bin/; done \
-  && cd node_modules/@playwright/mcp && npx playwright install --with-deps chromium \
+  && for bin in mcp-server playwright-mcp pnpm pn pnpx pnx; do ln -s "$PWD/node_modules/.bin/$bin" /usr/local/bin/ || exit 1; done \
+  && cd node_modules/@playwright/mcp && npx --no playwright install --with-deps chromium \
   && npx -y playwright@1.65.2 install --only-shell chromium \
   && chown -R node:node /ms-playwright \
   && npm cache clean --force && rm -rf /root/.npm/_npx
