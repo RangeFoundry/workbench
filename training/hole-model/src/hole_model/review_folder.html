@@ -120,7 +120,8 @@ function show(i) {
   $("link").href = $("img").src = `photos/${it.id}.jpg`;
   $("img").alt = `Photo ${it.id} with ${it.holes} numbered marks`;
   const span = (className, textContent) => Object.assign(document.createElement("span"), { className, textContent });
-  const count = it.stated.length ? `Post says ${it.stated.join(" or ")}, marks ${it.holes}` : `${it.holes} marks`;
+  const count = it.stated.length ? `Post says ${it.stated.join(" or ")}, marks ${it.holes}`
+    : `${it.holes} marks${it.countHint && ` (${it.countHint})`}`;
   $("meta").replaceChildren(
     ...(it.countCheck ? [span("flag", "Count check: ")] : []),
     `${count}, ${it.boxes} dashed boxes, ${it.split}. `,
