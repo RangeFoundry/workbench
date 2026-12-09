@@ -175,6 +175,13 @@ export const chargeBody: z.ZodObject<Omit<InteriorBaseShape, 'model' | 'ladder' 
         value: z.ZodNumber;
         unit: z.ZodOptional<z.ZodLiteral<'percentOfLimit'>>;
     }, z.core.$strict>;
+    secondTarget: z.ZodOptional<z.ZodObject<{
+        kind: z.ZodEnum<{
+            [K in (typeof chargeTargetKinds)[number]]: K;
+        }>;
+        value: z.ZodNumber;
+        unit: z.ZodOptional<z.ZodLiteral<'percentOfLimit'>>;
+    }, z.core.$strict>>;
     powder: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 

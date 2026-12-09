@@ -28,6 +28,10 @@ test('the bullet card opens its record beside the load, where another bullet goe
     .getByRole('link', { name: /150 gr Flat Base Fixture/ })
     .first()
     .click()
+  // until the record loads the pane still shows the list, whose controls would take the click
+  await expect(
+    pane(page).getByRole('heading', { level: 1, name: /150 gr Flat Base Fixture/ }),
+  ).toBeVisible()
   // the pane is as narrow as a phone: the primary action stays in view, the others behind Page actions
   await pane(page).getByRole('button', { name: 'Use in this load Club load 308' }).click()
   await expect(bulletPicker(page)).toHaveAttribute('placeholder', /150 gr Flat Base Fixture/)

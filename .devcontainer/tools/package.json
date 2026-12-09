@@ -1,0 +1,10 @@
+{
+  "name": "devcontainer-tools",
+  "private": true,
+  "description": "The global tools of .devcontainer/Dockerfile, pinned with their lockfile and bumped by hand. Keep pnpm equal to .github/pnpm.",
+  "dependencies": {
+    "@mantine/mcp-server": "9.8.2",
+    "@playwright/mcp": "0.0.86",
+    "pnpm": "12.25.1"
+  }
+}

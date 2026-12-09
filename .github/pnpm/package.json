@@ -1,7 +1,7 @@
 {
   "name": "pnpm-ci",
   "private": true,
-  "description": "The pnpm of the workflows, pinned with its lockfile and bumped by hand (.github/dependabot.yml). Keep .devcontainer/Dockerfile and packageManager in the root package.json equal.",
+  "description": "The pnpm of the workflows, pinned with its lockfile and bumped by hand (.github/dependabot.yml). Keep .devcontainer/tools and packageManager in the root package.json equal.",
   "dependencies": {
     "pnpm": "12.25.1"
   }
