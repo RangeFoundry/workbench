@@ -30,6 +30,16 @@ function powder(
 
 const singleBall = { propellantBase: 'single', grainForm: 'ball' } as const
 const doubleExtruded = { propellantBase: 'double', grainForm: 'extruded' } as const
+/** `p` with its energy fitted too, at `value`. */
+const withEnergy = (p: Powder, value: number): Powder => ({
+  ...p,
+  interior: {
+    ...(p.interior as NonNullable<Powder['interior']>),
+    fitted: ['vivacity', 'energy'],
+    energy: { value },
+  },
+})
+
 const vivacityOf = (p: Powder | undefined) => p?.interior?.vivacity.value
 
 describe('familyPriorPowder', () => {
@@ -87,13 +97,23 @@ describe('familyPriorPowder', () => {
   })
 })
 
-describe('familyPriorPowder family', () => {
+describe('familyPriorPowder without a chart', () => {
   it('has none without interior parameters or without another powder', () => {
     const { interior: _, ...plain } = powder('t', 1, singleBall)
     expect(familyPriorPowder(plain, [powder('a', 1, singleBall)])).toBeUndefined()
     expect(
       familyPriorPowder(powder('t', 1, singleBall), [powder('t', 2, singleBall)]),
     ).toBeUndefined()
+  })
+
+  it('takes the energy from its family, not from the charts', () => {
+    const others = [
+      withEnergy(powder('a', 1, doubleExtruded, [4]), 3e6),
+      withEnergy(powder('b', 4, doubleExtruded, [8]), 5e6),
+    ]
+    const target = withEnergy(powder('t', 50, doubleExtruded, [4]), 9e9)
+    // the geometric mean of 3 MJ/kg and 5 MJ/kg at one gamma, where the chart would give 3 MJ/kg
+    expect(familyPriorPowder(target, others)?.interior?.energy.value).toBeCloseTo(3872983.346, 2)
   })
 
   it('takes a missing base from nitroglycerin in the composition', () => {

@@ -8,20 +8,24 @@ type Field = Interior['fitted'][number]
 /** Weight of the pooled center in a family's center, in powders; fixed before any result on real rows. */
 const pooling = 5
 
-/** Each fitted field on the scale it is pooled on and back: log vivacity, log impetus (gamma - 1) E since gammas differ, `form.a` as is since it may be negative. */
+/** Each fitted field on the scale it is pooled on and back, and whether burn-rate charts order it: log vivacity, log impetus (gamma - 1) E since gammas differ, `form.a` as is since it may be negative. */
 const scales: Record<
   Field,
-  { of: (i: Interior) => number; set: (i: Interior, x: number) => Interior }
+  { of: (i: Interior) => number; set: (i: Interior, x: number) => Interior; charted: boolean }
 > = {
   vivacity: {
+    charted: true,
     of: (i) => Math.log(i.vivacity.value),
     set: (i, x) => ({ ...i, vivacity: { value: Math.exp(x) } }),
   },
   energy: {
+    // left out of the charts: on the catalogue records they raised the P90 error of a powder left out
+    charted: false,
     of: (i) => Math.log((i.gamma - 1) * i.energy.value),
     set: (i, x) => ({ ...i, energy: { value: Math.exp(x) / (i.gamma - 1) } }),
   },
   'form.a': {
+    charted: false,
     of: (i) => i.burnForm.a.value,
     set: (i, x) => ({ ...i, burnForm: { ...i.burnForm, a: { value: x } } }),
   },
@@ -84,7 +88,11 @@ const pooled = (members: readonly number[], all: number) =>
 type Member = { id: string; powder: Powder; interior: Interior; family: string }
 
 /** The estimate of the field `of` of `powder` from `pool`, as {@link familyPriorPowder} describes it. */
-function fieldEstimate(powder: Powder, pool: readonly Member[], of: (i: Interior) => number) {
+function fieldEstimate(
+  powder: Powder,
+  pool: readonly Member[],
+  { of, charted }: (typeof scales)[Field],
+) {
   const family = priorFamily(powder)
   const ofFamily = <T extends { family: string }>(list: readonly T[]) =>
     unnamed.has(family) ? [] : list.filter((m) => m.family === family)
@@ -105,7 +113,7 @@ function fieldEstimate(powder: Powder, pool: readonly Member[], of: (i: Interior
     })
     return values.length === 0 ? undefined : median(values)
   }
-  const chart = chartValue(powder)
+  const chart = charted ? chartValue(powder) : undefined
   if (chart === undefined) {
     const values = pool.map((m) => ({ family: m.family, value: of(m.interior) }))
     return pooled(
@@ -128,7 +136,7 @@ function fieldEstimate(powder: Powder, pool: readonly Member[], of: (i: Interior
   )
 }
 
-/** Each field its fit moved (`interior.fitted`) estimated from `others` with interior parameters: on the burn-rate charts it is on, the median of the other powders' values interpolated to its position, plus its family's offset from such chart values (the median offset of its family's powders pulled toward that of all by {@link pooling} powders); without a chart neighbour, the median of its family pulled toward the median of all; its fixed inputs stay its own; undefined without `interior` or without another powder that has one. */
+/** Each field its fit moved (`interior.fitted`) estimated from `others` with interior parameters: its vivacity on the burn-rate charts it is on, the median of the other powders' values interpolated to its position, plus its family's offset from such chart values (the median offset of its family's powders pulled toward that of all by {@link pooling} powders); its other fields and a vivacity without a chart neighbour, the median of its family pulled toward the median of all; its fixed inputs stay its own; undefined without `interior` or without another powder that has one. */
 export function familyPriorPowder(powder: Powder, others: readonly Powder[]): Powder | undefined {
   const own = powder.interior
   const pool = others.flatMap((p): Member[] =>
@@ -139,8 +147,7 @@ export function familyPriorPowder(powder: Powder, others: readonly Powder[]): Po
   if (!own || pool.length === 0) return undefined
   let interior = own
   for (const field of own.fitted) {
-    const { of, set } = scales[field]
-    interior = set(interior, fieldEstimate(powder, pool, of))
+    interior = scales[field].set(interior, fieldEstimate(powder, pool, scales[field]))
   }
   return { ...powder, interior }
 }
