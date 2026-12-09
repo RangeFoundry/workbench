@@ -96,6 +96,7 @@ describe('verify with --fit', () => {
     const {
       leaveOneSourceOut: _loso,
       extrapolation: _extrap,
+      pressureBound: _bound,
       ...full
     } = await verify({ ...options, params: 'fit-on-training', perRow: true })
     expect(screen).toEqual({ version: full.modelVersion })

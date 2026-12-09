@@ -260,17 +260,10 @@ function pressureBoundOf(items: readonly Outcome[]) {
 }
 
 /** {@link pressureBoundOf} of `items`, all together and per source class present. */
-export function pressureBoundsOf(items: readonly Outcome[]) {
-  return {
-    overall: pressureBoundOf(items),
-    bySourceClass: Object.fromEntries(
-      sourceClasses.flatMap((cls) => {
-        const list = items.filter((o) => sourceClassOf(o.row) === cls)
-        return list.length > 0 ? [[cls, pressureBoundOf(list)] as const] : []
-      }),
-    ),
-  }
-}
+export const pressureBoundsOf = (items: readonly Outcome[]) => ({
+  overall: pressureBoundOf(items),
+  bySourceClass: perSourceClass(items, pressureBoundOf),
+})
 
 /** The groups of `items` by `key`, each with its metrics. */
 function grouped(items: readonly Outcome[], key: (o: Outcome) => string, halfWidth: HalfWidth) {
@@ -301,18 +294,22 @@ const keyOf: Record<Grouping, (o: Outcome) => string> = {
   construction: (o) => o.construction,
 }
 
-/** The metrics of `items` per source class present (`maker-tested`, `independent`, `other`), in canonical order. */
-export function groupBySourceClass(
+/** `valueOf` of the rows of `items` per source class present (`maker-tested`, `independent`, `other`), in canonical order. */
+function perSourceClass<T>(
   items: readonly Outcome[],
-  halfWidth: HalfWidth,
-): Partial<Record<SourceClass, Metrics>> {
-  const entries: [SourceClass, Metrics][] = []
+  valueOf: (list: Outcome[]) => T,
+): Partial<Record<SourceClass, T>> {
+  const entries: [SourceClass, T][] = []
   for (const cls of sourceClasses) {
     const list = items.filter((o) => sourceClassOf(o.row) === cls)
-    if (list.length > 0) entries.push([cls, metricsOf(list, halfWidth)])
+    if (list.length > 0) entries.push([cls, valueOf(list)])
   }
-  return Object.fromEntries(entries) as Partial<Record<SourceClass, Metrics>>
+  return Object.fromEntries(entries) as Partial<Record<SourceClass, T>>
 }
+
+/** The metrics of `items` per source class present, in canonical order. */
+export const groupBySourceClass = (items: readonly Outcome[], halfWidth: HalfWidth) =>
+  perSourceClass(items, (list) => metricsOf(list, halfWidth))
 
 /** The metrics of the rows of `split`, all together and by source class, family, powder and `by`. */
 export function groupsOf(split: readonly Outcome[], halfWidth: HalfWidth, by?: Grouping) {

@@ -226,10 +226,11 @@ const fromSource = (table: string, r: number): Outcome => {
   return { ...o, row: { ...o.row, table, pressure: 3000 * (1 + r) } }
 }
 
-describe('the conformal pressure bound', () => {
-  const sources = (n: number) =>
-    Array.from({ length: n }, (_, i) => fromSource(`s${i + 1}`, (i + 1) / 100))
+/** `n` sources of one row each, source i printed i % above the model. */
+const sources = (n: number) =>
+  Array.from({ length: n }, (_, i) => fromSource(`s${i + 1}`, (i + 1) / 100))
 
+describe('the conformal pressure bound', () => {
   it('takes the 19th of 20 source scores, each the largest signed printed over model of its rows', () => {
     const rows = [
       // largest of -0.3 and -0.1: a score by magnitude would be 0.3
@@ -242,7 +243,12 @@ describe('the conformal pressure bound', () => {
       { ...fromSource('s22', 0.5), prediction: { velocity: 1000, pressure: 0 } },
     ]
     const bound = pressureBoundsOf(rows)
-    expect(bound.overall).toEqual({ upper: expect.closeTo(0.19, 12), rank: 19, rows: 22, sources: 20 })
+    expect(bound.overall).toEqual({
+      upper: expect.closeTo(0.19, 12),
+      rank: 19,
+      rows: 22,
+      sources: 20,
+    })
     expect(bound.bySourceClass).toEqual({ other: bound.overall })
   })
 

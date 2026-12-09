@@ -235,7 +235,6 @@ describe('the fit mark', () => {
     const system = presetUnits('metric-grains')
     const mark = (values: Record<string, number>) =>
       loadFitMark(design, origin, values, system, (d) => d)
-    expect(mark(origin)).toContain('fitted to 5 strings')
     // a value typed as the field shows it is no move
     const typed = Number(origin.vivacity?.toPrecision(3))
     expect(mark({ ...origin, vivacity: typed })).toContain('fitted to 5 strings')

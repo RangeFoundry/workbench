@@ -574,7 +574,7 @@ function subsetScorerFor(run: {
   })
 }
 
-/** Leave-one-source-out and blocked extrapolation splits for a `--split validation` run; empty otherwise. */
+/** Leave-one-source-out, blocked extrapolation splits and the conformal pressure bound for a `--split validation` run; empty otherwise. */
 function validationSplitsOf(
   include: boolean,
   run: {

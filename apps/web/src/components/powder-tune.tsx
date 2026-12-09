@@ -629,12 +629,10 @@ function FitResult({
           <p className="fit-label">
             {i18n._({
               id: 'powderTune.pressureRange',
-              message:
-                "Pressure range: {label}, plus and minus {percent} % from the inputs. The label includes the model's own pressure error: on load tables it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one.",
+              message: 'Pressure range: {label}, plus and minus {percent} % from the inputs',
               values: {
                 label: i18n._(fitLabels[range.confidence.label]),
                 percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
-                error: formatNumber(range.confidence.modelError * 100, 0),
               },
             })}
           </p>
@@ -657,6 +655,16 @@ function FitResult({
           </Message>
         )}
       </div>
+      {range && (
+        <p className="note">
+          {i18n._({
+            id: 'powderTune.modelError',
+            message:
+              "The label includes the model's own pressure error: on cartridges it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one. For your rifle and powder lot it may be larger.",
+            values: { error: formatNumber(range.confidence.modelError * 100, 0) },
+          })}
+        </p>
+      )}
       {range && range.confidence.reasons.length > 0 && (
         <section className="fit-reasons" aria-labelledby="fit-because">
           <h2 id="fit-because">{i18n._({ id: 'powderTune.because', message: 'Because' })}</h2>

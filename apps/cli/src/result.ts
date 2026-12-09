@@ -474,7 +474,7 @@ const pressureBound = z
     upper: fraction
       .nullable()
       .describe(
-        'printed / model - 1 of the peak pressure that every row of a new source stays at or below with a probability of at least 90 %: each source scores its largest row, and the bound is the `rank`-th smallest of the scores; null with fewer than 9 sources.',
+        'printed / model - 1 of the peak pressure that every validation row of a further source, drawn like these, stays at or below with a probability of at least 90 %: each source scores its largest row, and the bound is the `rank`-th smallest of the scores; null with fewer than 9 sources. The split is by cartridge, so a source can have training rows the fit read: no bound for a source the fit never saw.',
       ),
     rank: count.describe(
       'ceil((sources + 1) 0.9): with 9 to 18 sources the bound is the largest score.',
