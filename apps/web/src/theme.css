@@ -1425,20 +1425,18 @@
       white-space: nowrap;
     }
 
-    /* a designer's Undo, Redo and Reset, and a record's actions beside a load's name, as icons named by their text until the German labels, the Safety button and the title fit in one bar */
-    .page-bar .toolbar > .bar-icon.mantine-Button-root,
-    .page-bar-actions:has(> .use-into) .bar-icon.mantine-Button-root {
+    /* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
+       Safety button and the title fit in one bar */
+    .page-bar .toolbar > .bar-icon.mantine-Button-root {
       width: var(--button-height, 2.25rem);
       padding: 0;
     }
 
-    .page-bar .toolbar > .bar-icon .mantine-Button-section,
-    .page-bar-actions:has(> .use-into) .bar-icon .mantine-Button-section {
+    .page-bar .toolbar > .bar-icon .mantine-Button-section {
       margin: 0;
     }
 
-    .page-bar .toolbar > .bar-icon .mantine-Button-label,
-    .page-bar-actions:has(> .use-into) .bar-icon .mantine-Button-label {
+    .page-bar .toolbar > .bar-icon .mantine-Button-label {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -1536,12 +1534,36 @@
   }
 }
 
+/* a record's actions beside a load's name as icons named by their tooltips, until the German labels, the load's name and the title fit in one bar */
+@media screen {
+  @container page (width >= 75em) and (width < 120em) {
+    .page-bar-actions:has(> .use-into) .bar-icon.mantine-Button-root {
+      width: var(--button-height, 2.25rem);
+      padding: 0;
+    }
+
+    .page-bar-actions:has(> .use-into) .bar-icon .mantine-Button-section {
+      margin: 0;
+    }
+
+    .page-bar-actions:has(> .use-into) .bar-icon .mantine-Button-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
 .use-into .mantine-Button-label {
   overflow: hidden;
 }
 
 .use-into .mantine-Button-label > span {
   overflow: hidden;
+  line-height: normal;
   text-overflow: ellipsis;
 }
 

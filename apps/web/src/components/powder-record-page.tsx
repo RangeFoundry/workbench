@@ -120,7 +120,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
           href={tunePowderHref(`catalogue:${p.id}`)}
           icon={<ChartColumn aria-hidden="true" />}
           className="bar-icon"
-          title={tune}
+          tip={tune}
         >
           {tune}
         </LinkButton>
