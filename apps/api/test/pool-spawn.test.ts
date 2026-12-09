@@ -10,8 +10,7 @@ vi.mock('node:worker_threads', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:worker_threads')>()
   class Worker extends real.Worker {
     constructor(...args: ConstructorParameters<typeof real.Worker>) {
-      if (fail.on.has(++fail.count))
-        throw Object.assign(new Error('EAGAIN'), { code: 'ERR_WORKER_INIT_FAILED' })
+      if (fail.on.has(++fail.count)) throw Object.assign(new Error('EAGAIN'), { code: 'ERR_WORKER_INIT_FAILED' })
       super(...args)
       workers.push(this)
     }
@@ -23,9 +22,7 @@ const filename = new URL('./fixtures/spin-worker.ts', import.meta.url)
 const ms = (n: number) => new Promise((resolve) => setTimeout(resolve, n))
 /** Resolves when the newest worker starts its task (spin-worker's `started` message). */
 const started = () =>
-  new Promise<void>((resolve) =>
-    workers.at(-1)?.on('message', (m: { started?: boolean }) => m.started && resolve()),
-  )
+  new Promise<void>((resolve) => workers.at(-1)?.on('message', (m: { started?: boolean }) => m.started && resolve()))
 const failOn = (...n: number[]) => {
   fail.count = 0
   fail.on = new Set(n)

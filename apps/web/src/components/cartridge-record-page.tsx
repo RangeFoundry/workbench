@@ -17,9 +17,7 @@ import { parseCountries } from '../lib/countries.ts'
 import { workbenchHref } from '../lib/query.ts'
 import { methodWording } from '../lib/record-values.ts'
 import { verbatim } from '../lib/wording.ts'
-import englishMessages from '../locales/en/components/cartridge-record-page.json' with {
-  type: 'json',
-}
+import englishMessages from '../locales/en/components/cartridge-record-page.json' with { type: 'json' }
 import { ByLengthUnit } from './by-length-unit.tsx'
 import { CartridgeBullets } from './cartridge-bullets.tsx'
 import { CartridgeDrawing } from './cartridge-drawing.tsx'
@@ -152,11 +150,7 @@ export function Cartridge({ c }: { c: CartridgeDetail }) {
                 className="record-variants"
                 controls={<VariantSelect variants={matrix.variants} />}
               >
-                <VariantMatrix
-                  variants={matrix.variants}
-                  rows={matrix.rows}
-                  labelledBy="record-variants"
-                />
+                <VariantMatrix variants={matrix.variants} rows={matrix.rows} labelledBy="record-variants" />
               </Panel>
             )}
           </>

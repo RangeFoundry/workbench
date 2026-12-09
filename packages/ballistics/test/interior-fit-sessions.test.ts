@@ -67,9 +67,7 @@ const points = (list: PowderSession[]): LadderPoint[] =>
     s.ladder.map((x) => ({
       ...x,
       ...(s.barrelLength === undefined ? {} : { barrelLength: s.barrelLength }),
-      ...(s.propellantTemperature === undefined
-        ? {}
-        : { propellantTemperature: s.propellantTemperature }),
+      ...(s.propellantTemperature === undefined ? {} : { propellantTemperature: s.propellantTemperature }),
     })),
   )
 const lengths = [0.4, 0.5, 0.6]
@@ -121,9 +119,7 @@ describe('powder fit over barrel lengths', () => {
     expect(e.reason).toBe('unresolved')
     expect(e.unresolved).toEqual([1])
     // barrel lengths that differ by less than 5 % do not count as several
-    const close = failure(() =>
-      fitPowder(start, points(sessions([0.6, 0.62], [294.15])), { parameters }),
-    )
+    const close = failure(() => fitPowder(start, points(sessions([0.6, 0.62], [294.15])), { parameters }))
     expect(close.reason).toBe('unresolved')
   })
 
@@ -155,9 +151,7 @@ describe('powder fit over temperatures', () => {
   it('refuses the temperature factor from one temperature', () => {
     const e = failure(() => fitPowder(start, points(sessions([0.6], [313.15])), { parameters }))
     expect(e.reason).toBe('ill-conditioned')
-    const reference = failure(() =>
-      fitPowder(start, points(sessions([0.6], [294.15])), { parameters }),
-    )
+    const reference = failure(() => fitPowder(start, points(sessions([0.6], [294.15])), { parameters }))
     expect(reference.reason).toBe('unresolved')
   })
 
@@ -166,9 +160,7 @@ describe('powder fit over temperatures', () => {
       ...start,
       propellant: { ...start.propellant, temperatureSensitivity: undefined },
     }
-    expect(() => fitPowder(bare, points(sessions([0.6], temperatures)), { parameters })).toThrow(
-      InputError,
-    )
+    expect(() => fitPowder(bare, points(sessions([0.6], temperatures)), { parameters })).toThrow(InputError)
   })
 
   it('predicts with the fitted factor', () => {
@@ -193,14 +185,9 @@ describe('powder fit over sessions', () => {
       parameters: ['burnRate', 'energy', 'temperatureFactor'],
     })
     expect(r.resolved).toEqual(['burnRate'])
-    expect(r.held.map((h) => h.name).toSorted((a, b) => a.localeCompare(b))).toEqual([
-      'energy',
-      'temperatureFactor',
-    ])
+    expect(r.held.map((h) => h.name).toSorted((a, b) => a.localeCompare(b))).toEqual(['energy', 'temperatureFactor'])
     expect(r.load.propellant.specificEnergy).toBe(3.9e6)
-    expect(r.load.propellant.temperatureSensitivity).toEqual(
-      start.propellant.temperatureSensitivity,
-    )
+    expect(r.load.propellant.temperatureSensitivity).toEqual(start.propellant.temperatureSensitivity)
   })
 
   it('holds only the parameter the sessions leave open', () => {
@@ -331,15 +318,11 @@ describe('powder fit over sessions, defaults and refusals', () => {
 
   it('keeps the burn coefficient and refuses empty input', () => {
     expect(() => fitPowderSessions(start, [])).toThrow(InputError)
-    expect(() =>
-      fitPowderSessions(start, sessions([0.6], [294.15]), { parameters: ['energy'] }),
-    ).toThrow(InputError)
+    expect(() => fitPowderSessions(start, sessions([0.6], [294.15]), { parameters: ['energy'] })).toThrow(InputError)
   })
 
   it('throws a failure that names no parameter to give up', () => {
-    expect(() => fitPowderSessions(start, sessions([0.6], [294.15]), { maxIterations: 1 })).toThrow(
-      PowderFitError,
-    )
+    expect(() => fitPowderSessions(start, sessions([0.6], [294.15]), { maxIterations: 1 })).toThrow(PowderFitError)
   })
 
   it('refuses pressures on different bases in different sessions', () => {

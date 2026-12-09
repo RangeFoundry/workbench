@@ -23,5 +23,4 @@ export function untypedLines(rows: readonly UntypedRow[], system: UnitSystem, i1
   })
 }
 
-export const untypedTitle = (count: number, t: Translator['t']) =>
-  t('Values you did not type ({count})', { count })
+export const untypedTitle = (count: number, t: Translator['t']) => t('Values you did not type ({count})', { count })

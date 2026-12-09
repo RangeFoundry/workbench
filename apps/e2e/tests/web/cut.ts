@@ -6,8 +6,7 @@ const controls = 'main :is(button, [role=tab], input, label, dt, dd, .field-unit
 export const cut = (page: Page) => cutIn(page, { strict: false, exempt: '', controls })
 
 /** Every field and every element of `main` with text of its own that overflows its box sideways or downwards or is cut by an ancestor, except inside what `exempt` matches. */
-export const cutText = (page: Page, exempt: string) =>
-  cutIn(page, { strict: true, exempt, controls })
+export const cutText = (page: Page, exempt: string) => cutIn(page, { strict: true, exempt, controls })
 
 const cutIn = (page: Page, options: { strict: boolean; exempt: string; controls: string }) =>
   page.evaluate(({ strict, exempt, controls }) => {
@@ -36,10 +35,8 @@ const cutIn = (page: Page, options: { strict: boolean; exempt: string; controls:
     // how the text of `e` overflows its own box, if it does
     const overflows = (e: HTMLElement) => {
       const s = getComputedStyle(e)
-      if ((e.tagName === 'INPUT' || clips(s.overflowX)) && e.scrollWidth > e.clientWidth + 1)
-        return 'overflows'
-      if (strict && clips(s.overflowY) && e.scrollHeight > e.clientHeight + 1)
-        return 'overflows downwards'
+      if ((e.tagName === 'INPUT' || clips(s.overflowX)) && e.scrollWidth > e.clientWidth + 1) return 'overflows'
+      if (strict && clips(s.overflowY) && e.scrollHeight > e.clientHeight + 1) return 'overflows downwards'
     }
     const problems = (e: HTMLElement): string[] => {
       if (strict && exempt && e.closest(exempt)) return []

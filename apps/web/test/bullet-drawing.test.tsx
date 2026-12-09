@@ -19,12 +19,7 @@ const { TechnicalDrawing } = await import('../src/components/technical-drawing.t
 const records = testBundle().bullets as Bullet[]
 
 /** No committed record has a polymer tip, and only an invented one a flat base; the sparse cast bullet and the boat-tail length without a base type keep the drawing's fill-in covered: test fixtures. */
-const fixtures = [
-  'bullet-flat-base',
-  'bullet-polymer-tip',
-  'bullet-sparse-cast',
-  'bullet-tail-no-type',
-].map(
+const fixtures = ['bullet-flat-base', 'bullet-polymer-tip', 'bullet-sparse-cast', 'bullet-tail-no-type'].map(
   (f) => JSON.parse(readFileSync(new URL(`fixtures/${f}.json`, import.meta.url), 'utf8')) as Bullet,
 )
 
@@ -56,11 +51,7 @@ function laid(r: Bullet, p: BulletProfile, medium: 'screen' | 'print') {
 }
 
 /** Draws the record under both media; its layout failures go to `failures`. False when it is refused. */
-function checkRecord(
-  r: (typeof records)[number],
-  failures: string[],
-  reasons: Map<string, number>,
-): boolean {
+function checkRecord(r: (typeof records)[number], failures: string[], reasons: Map<string, number>): boolean {
   const p = recordProfile(r)
   if ('reason' in p) {
     if (r.length && p.reason === 'The record has no length.') failures.push(`${r.id} refused`)
@@ -118,9 +109,9 @@ describe('bullet drawing markup', () => {
           <TechnicalDrawing id={`${r.id}-drawing`} title={r.id} desc={r.id} model={model} />,
         )
         expect(svg).toContain(`<title id="${r.id}-drawing-title">`)
-        await expect(
-          svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '),
-        ).toMatchFileSnapshot(`golden/bullet-${r.id}-${medium}.svg`)
+        await expect(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')).toMatchFileSnapshot(
+          `golden/bullet-${r.id}-${medium}.svg`,
+        )
       }
     })
 })

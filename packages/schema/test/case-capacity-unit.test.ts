@@ -13,8 +13,7 @@ function* properties(node: unknown, path = ''): Generator<[string, string, Node]
       yield [`${path}.${key}`, key, child]
       yield* properties(child, `${path}.${key}`)
     }
-    for (const [key, child] of Object.entries(n))
-      if (key !== 'properties') yield* properties(child, path)
+    for (const [key, child] of Object.entries(n)) if (key !== 'properties') yield* properties(child, path)
   }
 }
 
@@ -58,8 +57,7 @@ describe('the case capacity in the schema', () => {
   })
 
   it('is stored in one unit, g', () => {
-    for (const p of capacities.filter((c) => c.key === 'waterCapacity'))
-      expect(p.node.unit, p.path).toBe('g')
+    for (const p of capacities.filter((c) => c.key === 'waterCapacity')) expect(p.node.unit, p.path).toBe('g')
     expect(schema.units.mass).toBe('g')
   })
 })

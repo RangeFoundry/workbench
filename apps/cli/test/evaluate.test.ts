@@ -66,10 +66,7 @@ describe('predict on records without a part', () => {
       'a cartridge without a chamber diameter',
       changed({
         cartridges: new Map([
-          [
-            row.cartridge,
-            { ...cartridge, values: cartridge.values.filter((v) => v.symbol !== 'F') },
-          ],
+          [row.cartridge, { ...cartridge, values: cartridge.values.filter((v) => v.symbol !== 'F') }],
         ]),
       }),
       'missingCartridgeValue',
@@ -78,10 +75,7 @@ describe('predict on records without a part', () => {
       'a cartridge without a case length',
       changed({
         cartridges: new Map([
-          [
-            row.cartridge,
-            { ...cartridge, values: cartridge.values.filter((v) => v.symbol !== 'L3') },
-          ],
+          [row.cartridge, { ...cartridge, values: cartridge.values.filter((v) => v.symbol !== 'L3') }],
         ]),
       }),
       'missingCartridgeValue',
@@ -95,16 +89,11 @@ describe('predict with the COAL of the row', () => {
   it('takes a COAL from the row for a cartridge sheet without L6', () => {
     const noL6 = changed({
       cartridges: new Map([
-        [
-          row.cartridge,
-          { ...cartridge, values: cartridge.values.filter((v) => v.symbol !== 'L6') },
-        ],
+        [row.cartridge, { ...cartridge, values: cartridge.values.filter((v) => v.symbol !== 'L6') }],
       ]),
     })
     expect(predict(row, noL6, interior)).toEqual({ reason: 'missingCartridgeValue' })
-    expect(predict({ ...row, coal: 71.12 }, noL6, interior)).toEqual(
-      predict(row, records, interior),
-    )
+    expect(predict({ ...row, coal: 71.12 }, noL6, interior)).toEqual(predict(row, records, interior))
   })
 })
 
@@ -118,23 +107,13 @@ describe('predict with a model that refuses or throws', () => {
         throw new InputError('x')
       }),
     ).toEqual({ reason: 'modelRefused' })
-    for (const muzzleVelocity of [
-      Number.NaN,
-      Number.POSITIVE_INFINITY,
-      Number.NEGATIVE_INFINITY,
-      -300,
-      0,
-    ])
-      expect(
-        predict(row, records, (load) => ({ ...interior(load), muzzleVelocity }) as never),
-      ).toEqual({ reason: 'modelRefused' })
-    expect(
-      predict(
-        row,
-        records,
-        (load) => ({ ...interior(load), peakBreechPressure: Number.NaN }) as never,
-      ),
-    ).toEqual({ reason: 'modelRefused' })
+    for (const muzzleVelocity of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -300, 0])
+      expect(predict(row, records, (load) => ({ ...interior(load), muzzleVelocity }) as never)).toEqual({
+        reason: 'modelRefused',
+      })
+    expect(predict(row, records, (load) => ({ ...interior(load), peakBreechPressure: Number.NaN }) as never)).toEqual({
+      reason: 'modelRefused',
+    })
     expect(() =>
       predict(row, records, () => {
         throw new Error('defect')
@@ -157,12 +136,8 @@ describe('constructionOf', () => {
     expect(constructionOf(bullet)).toBe('cup-and-core')
     expect(constructionOf({ ...bullet, construction: undefined })).toBe('unspecified')
     const raw = { raw: 'x' }
-    expect(constructionOf({ ...bullet, construction: { ...raw, structure: 'bonded' } })).toBe(
-      'bonded',
-    )
-    expect(
-      constructionOf({ ...bullet, construction: { ...raw, core: { material: 'lead' } } }),
-    ).toBe('lead-core')
+    expect(constructionOf({ ...bullet, construction: { ...raw, structure: 'bonded' } })).toBe('bonded')
+    expect(constructionOf({ ...bullet, construction: { ...raw, core: { material: 'lead' } } })).toBe('lead-core')
   })
 })
 
@@ -183,11 +158,6 @@ describe('outcomes', () => {
       { ...row, printedBullet: 'Solid Copper HP' },
     ]
     const out = outcomes(rows, records, interior, ['training', 'validation', 'test'])
-    expect(out.map((o) => o.construction)).toEqual([
-      'plated',
-      'monolithic',
-      'unknown',
-      'cup-and-core',
-    ])
+    expect(out.map((o) => o.construction)).toEqual(['plated', 'monolithic', 'unknown', 'cup-and-core'])
   })
 })

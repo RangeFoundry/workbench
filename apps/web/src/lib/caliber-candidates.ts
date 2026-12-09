@@ -1,11 +1,5 @@
 /** The photo flow's caliber candidates (`apps/docs/docs/models/hole-detection.md`, "Caliber candidates"). */
-import {
-  type CaliberClass,
-  type Discipline,
-  type GroupFace,
-  parseRef,
-  toSi,
-} from '@rangefoundry/schema'
+import { type CaliberClass, type Discipline, type GroupFace, parseRef, toSi } from '@rangefoundry/schema'
 import { storedRecords } from '@/platform/user-store.ts'
 import { apiFetch, fetchRecord } from './api-fetch.ts'
 import { mappingOf } from './face-disciplines.ts'
@@ -35,25 +29,18 @@ export function caliberCandidates(
     return { candidates: classes.toSorted((a, b) => own(a) - own(b)), preselected: undefined }
   const d = hole.diameter
   if (hole.source !== 'bullet' && hole.source !== 'marker') {
-    const fits = (c: CandidateClass) =>
-      d >= HOLE_BAND[0] * c.diameter && d <= HOLE_BAND[1] * c.diameter ? 0 : 1
+    const fits = (c: CandidateClass) => (d >= HOLE_BAND[0] * c.diameter && d <= HOLE_BAND[1] * c.diameter ? 0 : 1)
     return {
       candidates: classes.toSorted(
-        (a, b) =>
-          fits(a) - fits(b) ||
-          own(a) - own(b) ||
-          Math.abs(d / a.diameter - 1) - Math.abs(d / b.diameter - 1),
+        (a, b) => fits(a) - fits(b) || own(a) - own(b) || Math.abs(d / a.diameter - 1) - Math.abs(d / b.diameter - 1),
       ),
       preselected: undefined,
     }
   }
   const off = (c: CandidateClass) => Math.abs(c.diameter - d)
   const nearest = classes.reduce((a, b) => (off(b) < off(a) ? b : a))
-  const tied = (c: CandidateClass) =>
-    Math.abs(c.diameter - nearest.diameter) < HOLE_SIZE_RESOLUTION ? 0 : 1
-  const candidates = classes.toSorted(
-    (a, b) => tied(a) - tied(b) || (tied(a) ? 0 : own(a) - own(b)) || off(a) - off(b),
-  )
+  const tied = (c: CandidateClass) => (Math.abs(c.diameter - nearest.diameter) < HOLE_SIZE_RESOLUTION ? 0 : 1)
+  const candidates = classes.toSorted((a, b) => tied(a) - tied(b) || (tied(a) ? 0 : own(a) - own(b)) || off(a) - off(b))
   const preselected = classes.filter((c) => !tied(c)).length === 1 ? nearest.id : undefined
   return { candidates, preselected }
 }
@@ -65,9 +52,7 @@ export async function caliberClassesOf(face: Pick<GroupFace, 'id' | 'event'>) {
   const ids = discipline
     ? ((await fetchRecord<Discipline>('disciplines', discipline))?.caliberClasses?.ids ?? [])
     : ((await faceClasses()).find((f) => f.id === face.id)?.caliberClasses ?? [])
-  const classes = await Promise.all(
-    ids.map((id) => fetchRecord<CaliberClass>('caliber-classes', id)),
-  )
+  const classes = await Promise.all(ids.map((id) => fetchRecord<CaliberClass>('caliber-classes', id)))
   return classes.flatMap((c): CandidateClass[] =>
     c
       ? [

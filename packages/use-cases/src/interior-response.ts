@@ -117,9 +117,7 @@ const pressureRange = z
     cases: z
       .array(
         z.looseObject({
-          input: z
-            .enum([...pressureInputs, 'all'])
-            .describe('The input moved, or all for every input at once'),
+          input: z.enum([...pressureInputs, 'all']).describe('The input moved, or all for every input at once'),
           side: z
             .literal([1, -1])
             .describe(
@@ -129,10 +127,7 @@ const pressureRange = z
             .looseObject(Object.fromEntries(pressureInputs.map((i) => [i, side])))
             .optional()
             .describe('For input all: the side used per input'),
-          maxPressure: z
-            .number()
-            .nullable()
-            .describe('Peak pressure of the case, Pa, null when the run is invalid'),
+          maxPressure: z.number().nullable().describe('Peak pressure of the case, Pa, null when the run is invalid'),
           reason: text('Why maxPressure is null').optional(),
         }),
       )
@@ -197,9 +192,7 @@ const warnings = z
   .array(
     z.looseObject({
       code: z.enum(advisoryIds).describe('The rule of the message'),
-      severity: z
-        .enum(['error', 'warn', 'info'])
-        .describe('error blocks a run, warn and info never change a result'),
+      severity: z.enum(['error', 'warn', 'info']).describe('error blocks a run, warn and info never change a result'),
       inputs: z.array(z.string()).describe('The inputs the rule reads'),
       fix: text('What changes the situation'),
       message: text('The message'),
@@ -226,23 +219,17 @@ const maximumCheck = z
     dominantInput: z
       .enum(pressureInputs)
       .nullable()
-      .describe(
-        'The input whose two tolerance ends differ most in peak pressure, null when no input moves it',
-      ),
+      .describe('The input whose two tolerance ends differ most in peak pressure, null when no input moves it'),
     message: text('A statement about the simulated range and the maximum'),
   })
   .optional()
-  .describe(
-    'Where the entered maximumPressure lies against pressureRange. Absent without maximumPressure.',
-  )
+  .describe('Where the entered maximumPressure lies against pressureRange. Absent without maximumPressure.')
 
 const cartridge = z
   .looseObject({
     id: text('Cartridge id'),
     name: text('Cartridge name'),
-    provenance: provenance
-      .optional()
-      .describe('Provenance of the cartridge record, where it has one'),
+    provenance: provenance.optional().describe('Provenance of the cartridge record, where it has one'),
   })
   .describe('The cartridge record of the request')
 
@@ -252,12 +239,8 @@ const record = (description: string) =>
       id: text('Record id'),
       manufacturer: text('Manufacturer id'),
       name: text('Product name'),
-      suppliedFields: z
-        .array(z.string())
-        .describe('Names of the request values the record supplied'),
-      provenance: provenance
-        .optional()
-        .describe('Provenance of the record; absent on a record of basic fields only'),
+      suppliedFields: z.array(z.string()).describe('Names of the request values the record supplied'),
+      provenance: provenance.optional().describe('Provenance of the record; absent on a record of basic fields only'),
     })
     .describe(description)
 
@@ -297,12 +280,7 @@ export const interiorResponse: z.ZodType = z.union([
     model: z.literal('m3').describe('The interior model'),
     units: m3Units,
     ladderSteps: z
-      .array(
-        z.union([
-          z.looseObject({ charge, result, ...interiorChecked }),
-          z.looseObject({ charge, error }),
-        ]),
-      )
+      .array(z.union([z.looseObject({ charge, result, ...interiorChecked }), z.looseObject({ charge, error })]))
       .describe('One run per charge of the ladder, or its error'),
     resolved: z
       .looseObject({ cartridge: cartridge.optional() })
@@ -317,9 +295,7 @@ const summary = z
     muzzleVelocity: num('Projectile velocity at muzzle exit, m/s'),
     muzzleEnergy: num('Kinetic energy of the projectile at the muzzle, J'),
     barrelTime: num('Time from shot start to muzzle exit, s'),
-    loadRatio: num(
-      'Charge over bulk density times chamber volume, 1, absent without a bulk density',
-    ).optional(),
+    loadRatio: num('Charge over bulk density times chamber volume, 1, absent without a bulk density').optional(),
     muzzleBurntFraction: num('Burnt fraction of the charge at muzzle exit, 1'),
   })
   .describe('The values the workbench shows for the step')
@@ -376,9 +352,7 @@ const targetEcho = z.looseObject({
   value: num(
     'Target value: Pa, m/s, 1, s or s for peakPressure, muzzleVelocity, loadRatio, barrelTime, bulletLeadTime',
   ),
-  percentOfLimit: num(
-    'The requested percentage of the limit, present with a percentage target',
-  ).optional(),
+  percentOfLimit: num('The requested percentage of the limit, present with a percentage target').optional(),
   limit: z
     .looseObject({
       cartridge: text('Id of the cartridge, absent for a typed limit').optional(),
@@ -399,9 +373,7 @@ export const chargeTargetResponse: z.ZodType = z.looseObject({
   model: z.literal('m3').describe('The interior model'),
   units: m3Units,
   target: targetEcho.describe('The target the solver ran to'),
-  secondTarget: targetEcho
-    .optional()
-    .describe('The second target the solver ran to, present when the request has one'),
+  secondTarget: targetEcho.optional().describe('The second target the solver ran to, present when the request has one'),
   limitingTarget: z
     .enum(['target', 'secondTarget'])
     .optional()
@@ -417,9 +389,7 @@ export const chargeTargetResponse: z.ZodType = z.looseObject({
       minValue: extreme('Lowest target value over the valid scanned charges'),
       maxValue: extreme('Highest target value over the valid scanned charges'),
     })
-    .describe(
-      'Reachable values over the scanned charges, of the limiting target with a second target',
-    ),
+    .describe('Reachable values over the scanned charges, of the limiting target with a second target'),
   burnoutInBarrel: z.boolean().describe('The charge burns out before muzzle exit'),
   result: z.looseObject(runFields).describe('The M3 run at the charge, without the curve'),
   ...checked,

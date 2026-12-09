@@ -9,12 +9,7 @@ export function inchText(text: string, symbol: string, language: string): string
 }
 
 /** An SI value in the unit of `q` in `system`, without the symbol. */
-export function formatQuantity(
-  q: Quantity,
-  system: UnitSystem,
-  si: number,
-  language: string,
-): string {
+export function formatQuantity(q: Quantity, system: UnitSystem, si: number, language: string): string {
   const unit = system[q]
   return inchText(formatNumber(unit.fromSi(si), unit.decimals, language), unit.symbol, language)
 }
@@ -24,8 +19,7 @@ export const withUnit = (q: Quantity, system: UnitSystem, si: number, language: 
   `${formatQuantity(q, system, si, language)} ${system[q].symbol}`
 
 /** A time in s as milliseconds with 3 decimals: "1.234 ms". */
-export const msText = (s: number, language: string): string =>
-  `${formatNumber(s * 1e3, 3, language)} ms`
+export const msText = (s: number, language: string): string => `${formatNumber(s * 1e3, 3, language)} ms`
 
 /** A fraction as a percentage with 1 decimal: "12.5 %". */
 export const percentText = (fraction: number, language: string): string =>
@@ -40,23 +34,13 @@ const lengthDigits: Record<LengthKind, Readonly<Record<string, number>>> = {
 }
 
 /** A length in the display unit of `system` with the workbench decimals of its kind, without the symbol. */
-export function lengthText(
-  kind: LengthKind,
-  system: UnitSystem,
-  si: number,
-  language: string,
-): string {
+export function lengthText(kind: LengthKind, system: UnitSystem, si: number, language: string): string {
   const unit = system.length
   return formatNumber(unit.fromSi(si), lengthDigits[kind][unit.symbol] ?? unit.decimals, language)
 }
 
 /** A length in the display unit of `system` with the workbench decimals of its kind, and the symbol. */
-export function shownLength(
-  kind: LengthKind,
-  system: UnitSystem,
-  si: number,
-  language: string,
-): string {
+export function shownLength(kind: LengthKind, system: UnitSystem, si: number, language: string): string {
   const { symbol } = system.length
   return `${inchText(lengthText(kind, system, si, language), symbol, language)} ${symbol}`
 }

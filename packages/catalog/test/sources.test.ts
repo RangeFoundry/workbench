@@ -22,10 +22,7 @@ describe('resolveRecord', () => {
     const out = resolveRecord({ ruleBooks: [7, 'book'] }, sourceIndex([book]), 'f.json', errors)
     expect(errors).toEqual(['f.json: ruleBooks.0: name a source record by id'])
     expect(out).toEqual({
-      ruleBooks: [
-        7,
-        { title: 'Rule book', edition: undefined, url: undefined, sha256: book.sha256 },
-      ],
+      ruleBooks: [7, { title: 'Rule book', edition: undefined, url: undefined, sha256: book.sha256 }],
     })
   })
 

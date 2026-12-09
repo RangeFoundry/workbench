@@ -118,12 +118,7 @@ describe('metricsOf', () => {
 
   it('gives the errors per barrel class, a handgun under 300 mm', () => {
     const m = metricsOf(
-      [
-        withPressure(120, 1100, 2500),
-        withPressure(299, 1100),
-        withPressure(300, 1020),
-        withPressure(610, 1020),
-      ],
+      [withPressure(120, 1100, 2500), withPressure(299, 1100), withPressure(300, 1020), withPressure(610, 1020)],
       null,
     )
     expect(m.byBarrel).toEqual({
@@ -144,10 +139,7 @@ describe('metricsOf', () => {
 describe('evaluate', () => {
   it('calibrates the interval on the used training rows only', () => {
     const training = used('b', 1000, 1100)
-    const { interval } = evaluate(
-      [],
-      [{ ...training, row: { ...training.row, barrel: 610 } }, refused],
-    )
+    const { interval } = evaluate([], [{ ...training, row: { ...training.row, barrel: 610 } }, refused])
     expect(interval).toEqual({
       basis: 'training',
       byBarrel: { rifle: { halfWidth: expect.closeTo(0.0909091, 6), trainingRows: 1 } },
@@ -156,10 +148,7 @@ describe('evaluate', () => {
   })
 
   it('calibrates one half width per barrel class on the distance the coverage tests', () => {
-    const r = evaluate(
-      [onBarrel(120, 1090), onBarrel(610, 1030)],
-      [onBarrel(120, 1100), onBarrel(610, 1020)],
-    )
+    const r = evaluate([onBarrel(120, 1090), onBarrel(610, 1030)], [onBarrel(120, 1100), onBarrel(610, 1020)])
     // |model - printed| / model: 100 / 1100 and 20 / 1020, not 0.10 and 0.02
     expect(r.interval).toEqual({
       basis: 'training',
@@ -227,8 +216,7 @@ const fromSource = (table: string, r: number): Outcome => {
 }
 
 /** `n` sources of one row each, source i printed i % above the model. */
-const sources = (n: number) =>
-  Array.from({ length: n }, (_, i) => fromSource(`s${i + 1}`, (i + 1) / 100))
+const sources = (n: number) => Array.from({ length: n }, (_, i) => fromSource(`s${i + 1}`, (i + 1) / 100))
 
 describe('the conformal pressure bound', () => {
   it('takes the 19th of 20 source scores, each the largest signed printed over model of its rows', () => {

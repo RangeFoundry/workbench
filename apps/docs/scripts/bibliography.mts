@@ -20,8 +20,7 @@ const normalUrl = (url: string) => {
 }
 
 /** DOIs in a text, lower case, without a trailing full stop. */
-const dois = (text: string) =>
-  (text.match(doiPattern) ?? []).map((d) => d.toLowerCase().replace(/\.$/, ''))
+const dois = (text: string) => (text.match(doiPattern) ?? []).map((d) => d.toLowerCase().replace(/\.$/, ''))
 
 /** The ids of the bibliography entries (`<a id="...">`). */
 function entryIds(bibliography: string): Set<string> {
@@ -108,8 +107,7 @@ function codeLineErrors(code: string, n: number, root: string): string[] {
     return []
   })
   for (const name of names.filter((name) => !files.includes(name)))
-    if (!texts.some((t) => t.includes(name)))
-      errors.push(`line ${n}: ${name} not in ${files.join(', ')}`)
+    if (!texts.some((t) => t.includes(name))) errors.push(`line ${n}: ${name} not in ${files.join(', ')}`)
   return errors
 }
 

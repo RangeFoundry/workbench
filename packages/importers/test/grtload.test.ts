@@ -71,10 +71,7 @@ function grtFile(o: {
   const body = Object.entries(sections).map(
     ([name, fields]) =>
       `<${name}>${eol}${fields
-        .map(
-          ([n, v, u = '']) =>
-            `<input name='${n}' value='${v}' unit='${u}' type='decimal' descr='x' />`,
-        )
+        .map(([n, v, u = '']) => `<input name='${n}' value='${v}' unit='${u}' type='decimal' descr='x' />`)
         .join(eol)}${eol}</${name}>`,
   )
   return [
@@ -98,13 +95,7 @@ describe('readGrtLoad: the component records', () => {
   it('reads a load with its cartridge, bullet, maker and powder, each a valid user record', () => {
     const { records, unmapped, warnings } = read(grtFile({}))
     for (const r of records) expect(userRecord.safeParse(r).success, r.kind).toBe(true)
-    expect(records.map((r) => r.kind)).toEqual([
-      'cartridge',
-      'manufacturer',
-      'bullet',
-      'powder',
-      'load',
-    ])
+    expect(records.map((r) => r.kind)).toEqual(['cartridge', 'manufacturer', 'bullet', 'powder', 'load'])
     const cartridge = ofKind(records, 'cartridge')
     const bullet = ofKind(records, 'bullet')
     const powder = ofKind(records, 'powder')
@@ -195,9 +186,7 @@ describe('readGrtLoad: fields, overflows and ids', () => {
     })
     const { unmapped, warnings } = read(text)
     expect(unmapped).toContain('caliber.odd')
-    expect(warnings).toEqual([
-      { code: 'notConverted', params: { at: 'gun.twistlen', value: '200', unit: 'in' } },
-    ])
+    expect(warnings).toEqual([{ code: 'notConverted', params: { at: 'gun.twistlen', value: '200', unit: 'in' } }])
   })
 
   it('drops a value whose conversion overflows, with a warning, and reads the rest', () => {
@@ -212,9 +201,7 @@ describe('readGrtLoad: fields, overflows and ids', () => {
       },
     })
     const { records, warnings } = read(text)
-    expect(warnings).toEqual([
-      { code: 'notConverted', params: { at: 'propellant.mc', value: '1e308', unit: 'kg' } },
-    ])
+    expect(warnings).toEqual([{ code: 'notConverted', params: { at: 'propellant.mc', value: '1e308', unit: 'kg' } }])
     const load = ofKind(records, 'load')
     expect(load.data.charge).toBeUndefined()
     expect(load.data.analysis?.overrides?.propellantTemperature).toBe(20)
@@ -263,15 +250,12 @@ describe('readGrtLoad: units', () => {
 describe('readGrtLoad: line ends, warnings, names and refused files', () => {
   it('reads CRLF lines, a byte order mark and a large appendix; measurements and pictures are not read', () => {
     const picture = `<gallery title="p"><picture name="a.jpg" data="${'A'.repeat(80_000)}" /></gallery>`
-    const measured =
-      '<Measurement><charge name="1" value="0.001"><shot velocity="800" /></charge></Measurement>'
+    const measured = '<Measurement><charge name="1" value="0.001"><shot velocity="800" /></charge></Measurement>'
     const { records, unmapped } = read(
       `\uFEFF${grtFile({ eol: '\r\n', appendix: picture + measured, extra: '<caliberfile><var name="a" value="1" /></caliberfile>' })}`,
     )
     expect(ofKind(records, 'load').data.note).toBeUndefined()
-    expect(unmapped).toEqual(
-      expect.arrayContaining(['caliberfile', 'appendix.gallery', 'appendix.Measurement']),
-    )
+    expect(unmapped).toEqual(expect.arrayContaining(['caliberfile', 'appendix.gallery', 'appendix.Measurement']))
   })
 
   it('warns on a shotshell load and on text that is not percent-encoded', () => {
@@ -290,9 +274,7 @@ describe('readGrtLoad: line ends, warnings, names and refused files', () => {
 
   it('names a load without title, cartridge, bullet or powder by its kind', () => {
     const { records } = read(grtFile({ title: '', sections: {}, appendix: '' }))
-    expect(records).toEqual([
-      expect.objectContaining({ kind: 'load', name: 'Load', data: { origin: 'user' } }),
-    ])
+    expect(records).toEqual([expect.objectContaining({ kind: 'load', name: 'Load', data: { origin: 'user' } })])
   })
 
   it('refuses XML of another root, a file without load and text that is no XML', () => {

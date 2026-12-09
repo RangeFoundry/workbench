@@ -229,8 +229,7 @@ const named = (r: { data: object }) => ({
   data: { ...r.data, manufacturerName: 'Maker' },
 })
 
-const ok = (fit: object) =>
-  userRecord.safeParse({ ...fittedPowder, data: { ...fittedPowder.data, fit } }).success
+const ok = (fit: object) => userRecord.safeParse({ ...fittedPowder, data: { ...fittedPowder.data, fit } }).success
 
 describe('userDataFile', () => {
   it('accepts every record kind', () => {
@@ -254,12 +253,9 @@ describe('userDataFile', () => {
   it('keeps the import a record came from and checks its bounds', () => {
     const imported = { source: 'Maker load data 2026', file: 'loads.csv', day: '2026-10-20' }
     const withImport = { ...loadRecord, imported }
-    expect(userDataFile.parse(JSON.parse(JSON.stringify(file([withImport])))).records).toEqual([
-      withImport,
-    ])
+    expect(userDataFile.parse(JSON.parse(JSON.stringify(file([withImport])))).records).toEqual([withImport])
     expect(userRecord.safeParse(loadRecord).success).toBe(true)
-    const bad = (i: object) =>
-      userRecord.safeParse({ ...loadRecord, imported: { ...imported, ...i } }).success
+    const bad = (i: object) => userRecord.safeParse({ ...loadRecord, imported: { ...imported, ...i } }).success
     expect(bad({ source: '' })).toBe(false)
     expect(bad({ source: 'x'.repeat(500) })).toBe(true)
     expect(bad({ source: 'x'.repeat(501) })).toBe(false)
@@ -272,9 +268,7 @@ describe('userDataFile', () => {
   it('keeps a case group and its measured fields through a round trip', () => {
     const json = JSON.parse(JSON.stringify(file([caseRecord])))
     expect(userDataFile.parse(json).records).toEqual([caseRecord])
-    expect(
-      userRecord.safeParse({ ...caseRecord, data: { ...caseRecord.data, material: 1 } }).success,
-    ).toBe(false)
+    expect(userRecord.safeParse({ ...caseRecord, data: { ...caseRecord.data, material: 1 } }).success).toBe(false)
   })
 })
 
@@ -314,9 +308,7 @@ describe('userDataFile powder drafts and fits', () => {
   it('rejects a fit with more than 40 points, a negative charge or a missing field', () => {
     const [point] = powderFit.input
     expect(ok({ ...powderFit, input: Array.from({ length: 40 }, () => ({ ...point })) })).toBe(true)
-    expect(ok({ ...powderFit, input: Array.from({ length: 41 }, () => ({ ...point })) })).toBe(
-      false,
-    )
+    expect(ok({ ...powderFit, input: Array.from({ length: 41 }, () => ({ ...point })) })).toBe(false)
     expect(ok({ ...powderFit, input: [{ ...point, charge: { value: -2.8 } }] })).toBe(false)
     const { caseCapacity: _, ...noCapacity } = point
     expect(ok({ ...powderFit, input: [noCapacity] })).toBe(false)
@@ -340,8 +332,7 @@ describe('userDataFile ids, manufacturers and faces', () => {
   })
 
   it('refuses the manufacturer name of an older bullet or firearm', () => {
-    for (const r of [bulletRecord, firearmRecord])
-      expect(userRecord.safeParse(named(r)).success).toBe(false)
+    for (const r of [bulletRecord, firearmRecord]) expect(userRecord.safeParse(named(r)).success).toBe(false)
   })
 
   it('takes a manufacturer reference of either scope and refuses a plain text', () => {
@@ -447,26 +438,19 @@ describe('userDataFile overrides and older kinds', () => {
         },
       },
     }
-    expect(userDataFile.parse(file([bulletRecord, removed])).records).toEqual([
-      bulletRecord,
-      removed,
-    ])
+    expect(userDataFile.parse(file([bulletRecord, removed])).records).toEqual([bulletRecord, removed])
   })
 
   it('refuses the design kinds of the older format', () => {
     for (const kind of ['bulletDesign', 'cartridgeDesign'])
-      expect(userRecord.safeParse({ ...bulletRecord, kind }).error?.issues[0]?.path).toEqual([
-        'kind',
-      ])
+      expect(userRecord.safeParse({ ...bulletRecord, kind }).error?.issues[0]?.path).toEqual(['kind'])
   })
 })
 
 describe('userDataFile refusals', () => {
   it('rejects two records with one id', () => {
     const twin = { ...loadRecord, name: 'Another load' }
-    expect(userDataFile.safeParse(file([loadRecord, twin])).error?.issues[0]?.path).toEqual([
-      'records',
-    ])
+    expect(userDataFile.safeParse(file([loadRecord, twin])).error?.issues[0]?.path).toEqual(['records'])
   })
 
   it('rejects another format and a newer version', () => {
@@ -526,9 +510,7 @@ describe('userDataFile files', () => {
     ])
       expect(userDataFile.safeParse(withFiles(bad)).success).toBe(false)
     for (const type of ['jpeg', 'png', 'webp', 'gif', 'avif', 'heic', 'bmp'])
-      expect(userDataFile.safeParse(withFiles([{ ...png, type: `image/${type}` }])).success).toBe(
-        true,
-      )
+      expect(userDataFile.safeParse(withFiles([{ ...png, type: `image/${type}` }])).success).toBe(true)
   })
 })
 
@@ -631,9 +613,7 @@ describe('competition event', () => {
   })
 
   it('takes ring values in tenths only and a total that agrees with the shots', () => {
-    expect(userRecord.safeParse(withSeries([{ shots: [10.4, 9.9], total: 20.3 }])).success).toBe(
-      true,
-    )
+    expect(userRecord.safeParse(withSeries([{ shots: [10.4, 9.9], total: 20.3 }])).success).toBe(true)
     expect(userRecord.safeParse(withSeries([{ shots: [9.95] }])).success).toBe(false)
     expect(userRecord.safeParse(withSeries([{ total: 95.55 }])).success).toBe(false)
     expect(userRecord.safeParse(withSeries([{ shots: [10, 9], total: 20 }])).success).toBe(false)
@@ -641,10 +621,7 @@ describe('competition event', () => {
 
   it('reports a firearm, load or target sheet it names that the file does not hold', () => {
     const r = userRecord.parse(ringEvent)
-    expect(checkUserRefs([r]).map((d) => d.field)).toEqual([
-      'firearm',
-      'results.series.0.targetSheet',
-    ])
+    expect(checkUserRefs([r]).map((d) => d.field)).toEqual(['firearm', 'results.series.0.targetSheet'])
     expect(userRefFields(r)).toEqual(['firearm', 'results.series.0.targetSheet'])
   })
 })
@@ -712,8 +689,7 @@ describe('firearm', () => {
   it('states its action optionally: a record without it stays valid', () => {
     expect('action' in firearmRecord.data).toBe(false)
     expect(firearmPaths({})).toBeUndefined()
-    for (const action of ['rifle', 'pistol', 'revolver'])
-      expect(firearmPaths({ action })).toBeUndefined()
+    for (const action of ['rifle', 'pistol', 'revolver']) expect(firearmPaths({ action })).toBeUndefined()
     expect(firearmPaths({ action: 'shotgun' })).toEqual(['data.action'])
   })
 
@@ -731,70 +707,51 @@ describe('firearm', () => {
   })
 
   it('needs a mount per configuration, finite numbers and a known twist direction', () => {
-    expect(firearmPaths({ configurations: [{ ...config, mounts: [] }] })).toEqual([
-      'data.configurations.0.mounts',
-    ])
-    expect(firearmPaths({ twist: { value: Number.POSITIVE_INFINITY } })).toEqual([
-      'data.twist.value',
-    ])
+    expect(firearmPaths({ configurations: [{ ...config, mounts: [] }] })).toEqual(['data.configurations.0.mounts'])
+    expect(firearmPaths({ twist: { value: Number.POSITIVE_INFINITY } })).toEqual(['data.twist.value'])
     expect(firearmPaths({ twistHand: 'up' })).toEqual(['data.twistHand'])
     expect(firearmPaths({ roundCount: 1.5 })).toEqual(['data.roundCount'])
-    expect(firearmPaths({ roundCountDate: '2026-10-12T08:00:00Z' })).toEqual([
-      'data.roundCountDate',
-    ])
+    expect(firearmPaths({ roundCountDate: '2026-10-12T08:00:00Z' })).toEqual(['data.roundCountDate'])
   })
 
   it('caps texts and lists', () => {
     expect(firearmPaths({ notes: 'x'.repeat(10001) })).toEqual(['data.notes'])
-    expect(
-      firearmPaths({ optics: Array.from({ length: 21 }, (_, i) => ({ ...dot, id: `o${i}` })) }),
-    ).toContain('data.optics')
+    expect(firearmPaths({ optics: Array.from({ length: 21 }, (_, i) => ({ ...dot, id: `o${i}` })) })).toContain(
+      'data.optics',
+    )
     const counted = { session: 'user:00000000-0000-4000-8000-000000000001', rounds: 3 }
     expect(firearmPaths({ countedSessions: [counted] })).toBeUndefined()
-    expect(
-      firearmPaths({ countedSessions: Array.from({ length: 5001 }, () => ({ ...counted })) }),
-    ).toEqual(['data.countedSessions'])
-    expect(firearmPaths({ countedSessions: [{ ...counted, rounds: -1 }] })).toEqual([
-      'data.countedSessions.0.rounds',
+    expect(firearmPaths({ countedSessions: Array.from({ length: 5001 }, () => ({ ...counted })) })).toEqual([
+      'data.countedSessions',
     ])
-    expect(firearmPaths({ countedSessions: [{ ...counted, shots: 3 }] })).toEqual([
-      'data.countedSessions.0',
-    ])
+    expect(firearmPaths({ countedSessions: [{ ...counted, rounds: -1 }] })).toEqual(['data.countedSessions.0.rounds'])
+    expect(firearmPaths({ countedSessions: [{ ...counted, shots: 3 }] })).toEqual(['data.countedSessions.0'])
   })
 })
 
 it('takes a firearm barrel length from the forcing cone and a cylinder gap on a revolver only', () => {
   const revolver = { barrelLengthFrom: 'forcingCone', cylinderGap: { value: 0.1 } }
   expect(firearmPaths({ ...revolver, action: 'revolver' })).toBeUndefined()
-  expect(firearmPaths({ ...revolver, action: 'pistol' })).toEqual([
-    'data.barrelLengthFrom',
-    'data.cylinderGap',
-  ])
+  expect(firearmPaths({ ...revolver, action: 'pistol' })).toEqual(['data.barrelLengthFrom', 'data.cylinderGap'])
   expect(firearmPaths({ barrelLengthFrom: 'breechFace' })).toBeUndefined()
 })
 
 describe('firearm magnification, dates and empty entries', () => {
   it('checks the magnification range and the configuration dates', () => {
-    expect(
-      firearmPaths({ optics: [{ ...scope, minMagnification: 25, maxMagnification: 5 }, dot] }),
-    ).toEqual(['data.optics.0.maxMagnification'])
-    expect(
-      firearmPaths({ optics: [{ ...scope, minMagnification: 5, maxMagnification: 5 }, dot] }),
-    ).toBeUndefined()
+    expect(firearmPaths({ optics: [{ ...scope, minMagnification: 25, maxMagnification: 5 }, dot] })).toEqual([
+      'data.optics.0.maxMagnification',
+    ])
+    expect(firearmPaths({ optics: [{ ...scope, minMagnification: 5, maxMagnification: 5 }, dot] })).toBeUndefined()
     const dated = (mounted: string, removed: string) => ({
       configurations: [{ ...config, mounted, removed }],
     })
-    expect(firearmPaths(dated('2026-05-01', '2026-04-30'))).toEqual([
-      'data.configurations.0.removed',
-    ])
+    expect(firearmPaths(dated('2026-05-01', '2026-04-30'))).toEqual(['data.configurations.0.removed'])
     expect(firearmPaths(dated('2026-05-01', '2026-05-01'))).toBeUndefined()
     // also while another field of the configuration is not valid
     const unzeroed = { ...config.mounts[0], zeroRange: { value: 0 } }
     expect(
       firearmPaths({
-        configurations: [
-          { ...config, mounts: [unzeroed], mounted: '2026-05-01', removed: '2026-04-30' },
-        ],
+        configurations: [{ ...config, mounts: [unzeroed], mounted: '2026-05-01', removed: '2026-04-30' }],
       }),
     ).toEqual(['data.configurations.0.mounts.0.zeroRange.value', 'data.configurations.0.removed'])
   })
@@ -824,8 +781,7 @@ describe('firearm mounts and truing', () => {
         ['zeroPressure', -1],
       ] as const)
         expect(firearmPaths(mountWith({ [key]: { value: bad } }))).toEqual([at(key)])
-      for (const bad of [0, -1])
-        expect(firearmPaths(mountWith({ dragFactor: bad }))).toEqual([at('dragFactor', '')])
+      for (const bad of [0, -1]) expect(firearmPaths(mountWith({ dragFactor: bad }))).toEqual([at('dragFactor', '')])
       expect(firearmPaths(mountWith({ zeroHumidity: { value: 0 } }))).toBeUndefined()
       expect(firearmPaths(mountWith({ zeroHumidity: { value: 100 } }))).toBeUndefined()
       // below 0 degC is a valid zero
@@ -844,18 +800,14 @@ describe('firearm mounts and truing', () => {
 
     it('rejects a dial in lengths, an impact in clicks and an unknown parameter', () => {
       const [impact, dial] = truingResult.rows
+      expect(firearmPaths(withResults([{ ...truingResult, rows: [{ ...dial, mean: { value: 64 } }] }]))).toEqual([
+        'data.configurations.0.truing.0.rows.0.mean',
+      ])
+      expect(firearmPaths(withResults([{ ...truingResult, rows: [{ ...impact, mean: -120 }] }]))).toEqual([
+        'data.configurations.0.truing.0.rows.0.mean',
+      ])
       expect(
-        firearmPaths(withResults([{ ...truingResult, rows: [{ ...dial, mean: { value: 64 } }] }])),
-      ).toEqual(['data.configurations.0.truing.0.rows.0.mean'])
-      expect(
-        firearmPaths(withResults([{ ...truingResult, rows: [{ ...impact, mean: -120 }] }])),
-      ).toEqual(['data.configurations.0.truing.0.rows.0.mean'])
-      expect(
-        firearmPaths(
-          withResults([
-            { ...truingResult, parameters: [{ name: 'twist', status: 'weak', reasons: [] }] },
-          ]),
-        ),
+        firearmPaths(withResults([{ ...truingResult, parameters: [{ name: 'twist', status: 'weak', reasons: [] }] }])),
       ).toEqual(['data.configurations.0.truing.0.parameters.0.name'])
     })
   })
@@ -900,9 +852,7 @@ describe('firearm units, makers and the old shape', () => {
   })
 
   it('takes a maker reference of either scope, and one schema for every origin', () => {
-    expect(
-      firearmPaths({ manufacturer: 'user:2f6c1f3e-9b5a-4a8e-8f21-3c1d7a5b9e10' }),
-    ).toBeUndefined()
+    expect(firearmPaths({ manufacturer: 'user:2f6c1f3e-9b5a-4a8e-8f21-3c1d7a5b9e10' })).toBeUndefined()
     expect(firearmPaths({ manufacturer: 'Maker' })).toEqual(['data.manufacturer'])
     for (const origin of ['catalogue', 'user', 'shared'])
       expect(firearm.safeParse({ ...firearmRecord.data, origin }).success).toBe(true)
@@ -912,9 +862,7 @@ describe('firearm units, makers and the old shape', () => {
   it('stores every quantity in the one unit of its kind', () => {
     const props = z.toJSONSchema(firearm).properties as Record<string, { unit?: string }>
     expect(
-      Object.fromEntries(
-        ['barrelLength', 'twist', 'grooveDiameter', 'firearmMass'].map((k) => [k, props[k]?.unit]),
-      ),
+      Object.fromEntries(['barrelLength', 'twist', 'grooveDiameter', 'firearmMass'].map((k) => [k, props[k]?.unit])),
     ).toEqual({
       barrelLength: units.length,
       twist: units.length,
@@ -926,15 +874,9 @@ describe('firearm units, makers and the old shape', () => {
 
 describe('versionProblem', () => {
   it('refuses another version, naming the version it reads', () => {
-    expect(versionProblem(file([bulletRecord], 4))).toBe(
-      'The file has format version 4; this app reads version 1.',
-    )
-    expect(versionProblem(file([], 0))).toBe(
-      'The file has format version 0; this app reads version 1.',
-    )
-    expect(versionProblem(file([], '1'))).toBe(
-      'The file has format version "1"; this app reads version 1.',
-    )
+    expect(versionProblem(file([bulletRecord], 4))).toBe('The file has format version 4; this app reads version 1.')
+    expect(versionProblem(file([], 0))).toBe('The file has format version 0; this app reads version 1.')
+    expect(versionProblem(file([], '1'))).toBe('The file has format version "1"; this app reads version 1.')
     expect(userDataFile.safeParse(file([bulletRecord], 4)).success).toBe(false)
   })
 
@@ -986,14 +928,12 @@ describe('userRefFields', () => {
 const open = (cartridge: string, bullet: string) =>
   userRecord.safeParse({ ...loadRecord, data: { ...loadRecord.data, cartridge, bullet } }).success
 
-const withPowder = (powder: string) =>
-  userRecord.parse({ ...loadRecord, data: { ...loadRecord.data, powder } })
+const withPowder = (powder: string) => userRecord.parse({ ...loadRecord, data: { ...loadRecord.data, powder } })
 
 const withRefs = (cartridge: string, bullet: string) =>
   userRecord.parse({ ...loadRecord, data: { ...loadRecord.data, cartridge, bullet } })
 
-const withFirearm = (ref: string) =>
-  userRecord.parse({ ...loadRecord, data: { ...loadRecord.data, firearm: ref } })
+const withFirearm = (ref: string) => userRecord.parse({ ...loadRecord, data: { ...loadRecord.data, firearm: ref } })
 
 const parsedFirearm = userRecord.parse(firearmRecord)
 
@@ -1021,9 +961,7 @@ describe('checkUserRefs', () => {
 
   it('leaves a catalogue reference and a record without references alone', () => {
     expect(checkUserRefs([withFirearm('catalogue:some-rifle')])).toEqual([])
-    expect(checkUserRefs([userRecord.parse(loadRecord), userRecord.parse(bulletRecord)])).toEqual(
-      [],
-    )
+    expect(checkUserRefs([userRecord.parse(loadRecord), userRecord.parse(bulletRecord)])).toEqual([])
   })
 })
 
@@ -1088,9 +1026,7 @@ describe('checkUserRefs components of a load', () => {
       },
     ])
     // a design of the other kind under that id does not answer
-    expect(
-      checkUserRefs([withRefs('catalogue:308-win', `user:${uuid}`), own[0] as never]),
-    ).toHaveLength(1)
+    expect(checkUserRefs([withRefs('catalogue:308-win', `user:${uuid}`), own[0] as never])).toHaveLength(1)
   })
 
   it('reports a load whose powder is a user reference nobody answers', () => {
@@ -1133,9 +1069,7 @@ describe('checkUserRefs capacities and case groups', () => {
       ['caseCapacity', 'cartridge'],
       ['caseCapacity', 'caseManufacturer'],
     ])
-    expect(
-      checkUserRefs([{ ...userRecord.parse(cartridgeRecord), id: uuid }, capacity]),
-    ).toHaveLength(1)
+    expect(checkUserRefs([{ ...userRecord.parse(cartridgeRecord), id: uuid }, capacity])).toHaveLength(1)
   })
 
   it('reports a case group whose capacity record nobody answers, and a load whose case group is missing', () => {
@@ -1168,10 +1102,7 @@ describe('checkUserRefs sheets', () => {
       },
     ])
     expect(
-      checkUserRefs([
-        sheet,
-        userRecord.parse({ ...loadRecord, id: '00000000-0000-4000-8000-00000000dead' }),
-      ]),
+      checkUserRefs([sheet, userRecord.parse({ ...loadRecord, id: '00000000-0000-4000-8000-00000000dead' })]),
     ).toEqual([])
   })
 })
@@ -1202,9 +1133,7 @@ describe('shootingLogEntry', () => {
 
   it('takes factory ammunition as text and refuses it together with a load', () => {
     expect(userRecord.safeParse(entry({ ammunition: 'Maker 9 mm 124 gr' })).success).toBe(true)
-    expect(
-      userRecord.safeParse(entry({ ammunition: 'Maker 9 mm', load: `user:${designUuid}` })).success,
-    ).toBe(false)
+    expect(userRecord.safeParse(entry({ ammunition: 'Maker 9 mm', load: `user:${designUuid}` })).success).toBe(false)
   })
 
   it('refuses a missing date or rounds, a negative count, a catalogue firearm and an empty confirmer', () => {
@@ -1228,9 +1157,7 @@ describe('shootingLogEntry references', () => {
   })
 
   it('reports a firearm, load or event the set does not hold, and names them as user references', () => {
-    const r = userRecord.parse(
-      entry({ firearm: `user:${uuid}`, load: `user:${designUuid}`, event: `user:${uuid}` }),
-    )
+    const r = userRecord.parse(entry({ firearm: `user:${uuid}`, load: `user:${designUuid}`, event: `user:${uuid}` }))
     expect(checkUserRefs([r]).map((d) => d.field)).toEqual(['firearm', 'load', 'event'])
     expect(userRefFields(r)).toEqual(['firearm', 'load', 'event'])
   })

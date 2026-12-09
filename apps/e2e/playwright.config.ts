@@ -33,8 +33,7 @@ export default defineConfig({
   // on GitHub Actions the default `dot` plus annotations, so a failed test shows on the pull request without the job log
   ...(process.env.GITHUB_ACTIONS && { reporter: [['dot'], ['github']] }),
   // the default without {-projectName}: a renamed project still finds the committed snapshots
-  snapshotPathTemplate:
-    '{testDir}/{testFileDir}/{testFileName}-snapshots/{arg}{-snapshotSuffix}{ext}',
+  snapshotPathTemplate: '{testDir}/{testFileDir}/{testFileName}-snapshots/{arg}{-snapshotSuffix}{ext}',
   projects: [
     {
       name: 'full',
@@ -59,12 +58,7 @@ export default defineConfig({
       name: 'storage-webkit',
       testDir: './tests/web',
       // the export, foreign storage and editions specs seed a photo Blob or Cache Storage, which a WebKit test context refuses
-      testMatch: [
-        'user-store-layout.spec.ts',
-        'import-entry.spec.ts',
-        'offline.spec.ts',
-        'install-notice.spec.ts',
-      ],
+      testMatch: ['user-store-layout.spec.ts', 'import-entry.spec.ts', 'offline.spec.ts', 'install-notice.spec.ts'],
       use: browserAt(webUrl, devices['Desktop Safari']),
     },
     ...(pagesUrl

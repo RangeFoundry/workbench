@@ -47,11 +47,7 @@ function compact(row: Record<string, unknown>) {
  * 0.3 mm and at most 0.7 mm wider, rebated with it more than 0.25 mm narrower, rimless between.
  * Bounds set by hand.
  */
-export function caseType(
-  r1: number | null,
-  p1: number | null,
-  r3: number | null,
-): CaseType | undefined {
+export function caseType(r1: number | null, p1: number | null, r3: number | null): CaseType | undefined {
   if (r3 !== null) return 'belted'
   if (r1 === null || p1 === null) return undefined
   // to 0.01 mm, the records' resolution, so a difference on a bound stays on its side
@@ -142,14 +138,7 @@ function componentKeys(m: Manufacturer, c: { name: string; aliases?: string[] | 
 /** The M3 parameters the burn-rate curve reads, with the training rows and cartridges of the fit and the latest day its fitted sources were read. */
 function interiorItem({ interior, provenance }: Powder): PowderItem['interior'] {
   if (!interior) return undefined
-  const {
-    vivacity,
-    pressureExponent,
-    referencePressure,
-    burnForm,
-    trainingRows,
-    trainingCartridges,
-  } = interior
+  const { vivacity, pressureExponent, referencePressure, burnForm, trainingRows, trainingCartridges } = interior
   const retrieved = (provenance?.sources ?? [])
     .filter(
       (s) =>
@@ -229,11 +218,7 @@ export function bulletRow(b: Bullet, m: Manufacturer): IndexRow<BulletItem> {
  * The index row of a case of manufacturer `m` for the cartridge with id `cartridge` (the current
  * ids its references resolve to), searched by the manufacturer with its name or product number.
  */
-export const caseRow = (
-  c: CatalogueCase,
-  m: Manufacturer,
-  cartridge: string,
-): IndexRow<CaseItem> => ({
+export const caseRow = (c: CatalogueCase, m: Manufacturer, cartridge: string): IndexRow<CaseItem> => ({
   item: {
     id: c.id,
     manufacturer: m.id,
@@ -323,9 +308,7 @@ export const eventTypeRow = (e: EventType): IndexRow<EventTypeItem> => ({
 
 /** Rows in the order of their sort keys, ties by id. */
 export function byKey<T extends { id: string }>(rows: IndexRow<T>[]): IndexRow<T>[] {
-  return rows.toSorted(
-    (a, b) => compareKeys(a.sortKey, b.sortKey) || compareKeys(a.item.id, b.item.id),
-  )
+  return rows.toSorted((a, b) => compareKeys(a.sortKey, b.sortKey) || compareKeys(a.item.id, b.item.id))
 }
 
 /** A name without case, spaces and punctuation, so `N-140` and `n140` compare equal. */

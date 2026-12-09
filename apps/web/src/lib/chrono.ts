@@ -41,11 +41,7 @@ export const templateJson = `${JSON.stringify(
     strings: [
       {
         label: 'A',
-        shots: [
-          { velocity: 852, coldBore: true },
-          { velocity: 856 },
-          { velocity: 854, excluded: 'flyer' },
-        ],
+        shots: [{ velocity: 852, coldBore: true }, { velocity: 856 }, { velocity: 854, excluded: 'flyer' }],
       },
       { label: 'B', shots: [{ velocity: 863 }] },
     ],
@@ -102,10 +98,7 @@ export async function chronoFileBytes(file: Blob) {
 }
 
 /** A chronograph export told by its content and parsed in the caller's process; nothing is sent. */
-export async function readChrono(
-  bytes: Uint8Array,
-  options: ChronoParserOptions,
-): Promise<ChronoImport> {
+export async function readChrono(bytes: Uint8Array, options: ChronoParserOptions): Promise<ChronoImport> {
   if (isWorkbook(bytes)) {
     const result = parseChrono(await readWorkbook(bytes), options)
     if (result) return result
@@ -119,11 +112,7 @@ export async function readChrono(
 }
 
 /** `fallback` only when the file names no unit the importers know. */
-export async function readSession(
-  bytes: Uint8Array,
-  fileName: string,
-  fallback: VelocityUnit,
-): Promise<ChronoImport> {
+export async function readSession(bytes: Uint8Array, fileName: string, fallback: VelocityUnit): Promise<ChronoImport> {
   try {
     return await readChrono(bytes, { fileName })
   } catch (first) {
@@ -131,17 +120,14 @@ export async function readSession(
       return await readChrono(bytes, { fileName, velocityUnit: fallback })
     } catch (second) {
       // the file names its unit, so the first reason is the one that counts
-      throw second instanceof ReaderError && second.diagnostic.code === 'unitDiffersFromCaller'
-        ? first
-        : second
+      throw second instanceof ReaderError && second.diagnostic.code === 'unitDiffersFromCaller' ? first : second
     }
   }
 }
 
 /** Header and one row per string (numbers with a point, whatever the language shown): shots, excluded, mean, SD, ES, min and max in `unit` with 1 decimal. */
 function statisticsRows(data: ChronoImport, unit: Unit): (string | number)[][] {
-  const v = (ms: number | undefined) =>
-    ms === undefined ? '' : formatNumber(unit.fromSi(ms), 1, 'en')
+  const v = (ms: number | undefined) => (ms === undefined ? '' : formatNumber(unit.fromSi(ms), 1, 'en'))
   const u = ` (${unit.symbol})`
   return [
     ['String', 'Shots', 'Excluded', ...['Mean', 'SD', 'ES', 'Min', 'Max'].map((h) => h + u)],
@@ -163,8 +149,7 @@ function statisticsRows(data: ChronoImport, unit: Unit): (string | number)[][] {
 
 /** Header and one row per shot: string, number, velocity in `unit` with 1 decimal, cold bore, exclusion. */
 function shotRows(data: ChronoImport, unit: Unit): (string | number)[][] {
-  const v = (ms: number | undefined) =>
-    ms === undefined ? '' : formatNumber(unit.fromSi(ms), 1, 'en')
+  const v = (ms: number | undefined) => (ms === undefined ? '' : formatNumber(unit.fromSi(ms), 1, 'en'))
   return [
     ['String', 'Shot', `Velocity (${unit.symbol})`, 'Cold bore', 'Excluded'],
     ...data.session.strings.flatMap((s, k) =>

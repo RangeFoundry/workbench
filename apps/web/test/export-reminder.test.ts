@@ -60,9 +60,7 @@ describe('reminderText', () => {
   })
 
   it('reminds 7 days after the last export, else after the first save', () => {
-    expect(text({ changes: 1, exportedAt: daysAgo(7) })).toBe(
-      '1 save since the last export, 7 days ago.',
-    )
+    expect(text({ changes: 1, exportedAt: daysAgo(7) })).toBe('1 save since the last export, 7 days ago.')
     expect(text({ changes: 1, firstChangeAt: daysAgo(7) })).toBe('1 save, never exported.')
   })
 })

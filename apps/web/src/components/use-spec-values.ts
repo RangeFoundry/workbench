@@ -17,10 +17,7 @@ export function useSpecValues(
   const [typed, setTyped] = useState<Fields>({})
   useFieldUnits(specFields, system, (update) => setTyped((f) => update(f)), fixedFieldText)
   const { pmax, caseLength, bulkDensity } = given
-  const record = useMemo(
-    () => recordSpecValues({ pmax, caseLength, bulkDensity }),
-    [pmax, caseLength, bulkDensity],
-  )
+  const record = useMemo(() => recordSpecValues({ pmax, caseLength, bulkDensity }), [pmax, caseLength, bulkDensity])
   const key = JSON.stringify(effectiveSpecValues(record, typed))
   const values = useMemo(() => JSON.parse(key) as SpecValues, [key])
   /** Drops the typed values of `keys`: the fields show the records' values again. */

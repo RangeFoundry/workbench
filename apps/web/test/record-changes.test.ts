@@ -60,10 +60,7 @@ it('resets each kind of value its own way and counts the resets', () => {
     restoreDefault: vi.fn(),
     setGunWeight: vi.fn(),
   }
-  const n = resetToRecord(
-    ['vivacity', 'boreDiameter', 'bulletLength', 'firearmMass', 'gamma', 'pmax'],
-    targets,
-  )
+  const n = resetToRecord(['vivacity', 'boreDiameter', 'bulletLength', 'firearmMass', 'gamma', 'pmax'], targets)
   expect(n).toBe(5)
   expect(targets.unsetTypedSpec).toHaveBeenCalledWith(['pmax'])
   expect(targets.unsetTypedBullet).toHaveBeenCalledWith(['bulletLength'])
@@ -105,9 +102,7 @@ it('gives a typed powder temperature its default again, as a default', () => {
   })
   expect(targets.restoreDefault).toHaveBeenCalledWith(['propellantTemperature'])
   // a temperature the load's record gives is the record's, not a default
-  expect(resetsToDefault('propellantTemperature', {}, { propellantTemperature: 288.15 })).toBe(
-    false,
-  )
+  expect(resetsToDefault('propellantTemperature', {}, { propellantTemperature: 288.15 })).toBe(false)
 })
 
 it('resets a changed base form with the base dimensions typed for it', () => {

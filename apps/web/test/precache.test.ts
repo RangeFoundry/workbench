@@ -3,12 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { afterEach, expect, it } from 'vitest'
-import {
-  buildWorker,
-  checkWorker,
-  precacheFiles,
-  withinBudget,
-} from '../scripts/service-worker.mts'
+import { buildWorker, checkWorker, precacheFiles, withinBudget } from '../scripts/service-worker.mts'
 import { isLegacyCache, outdatedPrecaches, trimCache } from '../src/lib/offline.ts'
 
 const dirs: string[] = []
@@ -21,11 +16,7 @@ const manifest = {
     file: 'assets/index-A1.js',
     isEntry: true,
     imports: ['_react-dom-B2.js'],
-    assets: [
-      'assets/Inter-Regular-C3.woff2',
-      'assets/Inter-SemiBold-D4.woff2',
-      'assets/styles-E5.css',
-    ],
+    assets: ['assets/Inter-Regular-C3.woff2', 'assets/Inter-SemiBold-D4.woff2', 'assets/styles-E5.css'],
   },
   '_react-dom-B2.js': { file: 'assets/react-dom-B2.js' },
   '_units-F6.js': { file: 'assets/units-F6.js' },
@@ -107,9 +98,7 @@ it('fails a precache above 1,500,000 gzip bytes and takes the tools only while t
 })
 
 it('fails a worker that opens the user store, not one that holds the background sync store of Serwist', () => {
-  expect(() => checkWorker('indexedDB.open("rangefoundry-user-data", 1)')).toThrow(
-    /rangefoundry-user-data/,
-  )
+  expect(() => checkWorker('indexedDB.open("rangefoundry-user-data", 1)')).toThrow(/rangefoundry-user-data/)
   expect(() => checkWorker('indexedDB.open("serwist-background-sync", 3)')).not.toThrow()
 })
 
@@ -206,12 +195,9 @@ async function runWorker() {
 it('the built worker keeps its precache in rangefoundry-workbench-precache-v2-<scope> and deletes the outdated and legacy caches on activate', async () => {
   const { listeners, opened, deleted } = await runWorker()
   const waits: Promise<unknown>[] = []
-  for (const listener of listeners.activate ?? [])
-    listener({ waitUntil: (p: Promise<unknown>) => waits.push(p) })
+  for (const listener of listeners.activate ?? []) listener({ waitUntil: (p: Promise<unknown>) => waits.push(p) })
   await Promise.all(waits)
-  expect(opened).toEqual([
-    'rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/',
-  ])
+  expect(opened).toEqual(['rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/'])
   expect(deleted).toEqual([
     'rangefoundry-workbench-precache-v1-https://rangefoundry.github.io/workbench/',
     'rangefoundry-shell-abc',
@@ -230,7 +216,5 @@ it('the built worker answers a navigation of the app with the precached shell an
         },
       })
   expect(Object.keys(answers)).toEqual([`${scope}range`])
-  expect(await answers[`${scope}range`]).toBe(
-    'https://rangefoundry.github.io/workbench/_shell.html?__WB_REVISION__=2',
-  )
+  expect(await answers[`${scope}range`]).toBe('https://rangefoundry.github.io/workbench/_shell.html?__WB_REVISION__=2')
 })

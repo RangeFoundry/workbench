@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  castHarderThanPeak,
-  obturationPressurePerBrinell,
-  plainBaseCastHardness,
-} from '../src/interior/obturation.ts'
+import { castHarderThanPeak, obturationPressurePerBrinell, plainBaseCastHardness } from '../src/interior/obturation.ts'
 
 const cast = (hardness?: number, gasCheck?: boolean) => ({
   structure: 'cast',

@@ -58,9 +58,7 @@ describe('shotFrom', () => {
     const calm = shotFromValues(defaults, projectile, 'left')
     expect(calm.wind).toBeUndefined()
     expect(calm.air).toEqual({ temperature: 288.15, pressure: 101325, altitude: 0, humidity: 0 })
-    expect(shotFromValues({ ...defaults, twist: 0.254 }, projectile, 'left').firearm.twist).toBe(
-      0.254,
-    )
+    expect(shotFromValues({ ...defaults, twist: 0.254 }, projectile, 'left').firearm.twist).toBe(0.254)
   })
 
   it('leaves the zero in the shot air without zero air fields and with an empty factor', () => {
@@ -120,16 +118,9 @@ describe('trajectoryResult', () => {
     const r = trajectoryResult({ ...values, ...hot }, projectile, 'right')
     expect(r.trajectory.bore.elevationAngle).not.toBeCloseTo(base.trajectory.bore.elevationAngle, 7)
     expect(Math.abs(defined(r.tablePoints[1]).height)).toBeGreaterThan(1e-5)
-    expect(defined(r.tablePoints[10]).height).not.toBeCloseTo(
-      defined(base.tablePoints[10]).height,
-      3,
-    )
+    expect(defined(r.tablePoints[10]).height).not.toBeCloseTo(defined(base.tablePoints[10]).height, 3)
     // the shot's own air as the zero air is the default zero
-    const same = trajectoryResult(
-      { ...values, zeroTemperature: 288.15, zeroPressure: 101325 },
-      projectile,
-      'right',
-    )
+    const same = trajectoryResult({ ...values, zeroTemperature: 288.15, zeroPressure: 101325 }, projectile, 'right')
     expect(same.trajectory.bore.elevationAngle).toBe(base.trajectory.bore.elevationAngle)
     expect(defined(same.tablePoints[10]).height).toBe(defined(base.tablePoints[10]).height)
   })
@@ -143,11 +134,7 @@ describe('trajectoryResult', () => {
     expect(mps[5]).toBeGreaterThan(defined(mps[2]))
     expect(defined(mph[5]) / defined(mps[5])).toBeCloseTo(0.44704, 2)
     // the wind of the shot itself is not part of the bracket
-    const windy = trajectoryResult(
-      { ...values, windSpeed: 5, windFrom: Math.PI / 2 },
-      projectile,
-      'right',
-    )
+    const windy = trajectoryResult({ ...values, windSpeed: 5, windFrom: Math.PI / 2 }, projectile, 'right')
     expect(windy.windPerUnit.mps[5]).toBeCloseTo(defined(mps[5]), 9)
   })
 
@@ -156,11 +143,9 @@ describe('trajectoryResult', () => {
   })
 
   it('throws the range and input errors', () => {
-    expect(() =>
-      trajectoryResult({ ...values, rangeStep: 1, maxRange: 1000 }, projectile, 'right'),
-    ).toThrow(/500 rows/)
-    expect(() =>
-      trajectoryResult({ ...values, muzzleVelocity: undefined }, projectile, 'right'),
-    ).toThrow('Enter a number for Muzzle velocity.')
+    expect(() => trajectoryResult({ ...values, rangeStep: 1, maxRange: 1000 }, projectile, 'right')).toThrow(/500 rows/)
+    expect(() => trajectoryResult({ ...values, muzzleVelocity: undefined }, projectile, 'right')).toThrow(
+      'Enter a number for Muzzle velocity.',
+    )
   })
 })

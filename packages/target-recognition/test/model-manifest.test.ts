@@ -3,16 +3,13 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { modelManifest } from '../src/model-manifest.ts'
 
-const example = JSON.parse(
-  readFileSync(join(import.meta.dirname, 'fixtures', 'model-manifest.json'), 'utf8'),
-)
+const example = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'model-manifest.json'), 'utf8'))
 const withFile = (file: object) => ({ ...example, file: { ...example.file, ...file } })
 const withTraining = (training: object) => ({
   ...example,
   license: { ...example.license, training: { ...example.license.training, ...training } },
 })
-const withClasses = (classes: object) =>
-  withTraining({ classes: { ...example.license.training.classes, ...classes } })
+const withClasses = (classes: object) => withTraining({ classes: { ...example.license.training.classes, ...classes } })
 const withSynthetic = (synthetic: object) => ({
   ...example,
   measured: { ...example.measured, synthetic: { ...example.measured.synthetic, ...synthetic } },
@@ -21,11 +18,7 @@ const { model: _, ...licenseWithoutModel } = example.license
 const trainingPath = ['license', 'training']
 
 const rejected: [string, object, object][] = [
-  [
-    'an unknown key',
-    { ...example, notes: 'x' },
-    { code: 'unrecognized_keys', keys: ['notes'], path: [] },
-  ],
+  ['an unknown key', { ...example, notes: 'x' }, { code: 'unrecognized_keys', keys: ['notes'], path: [] }],
   ...['sources', 'credits'].map((key): [string, object, object] => [
     `${key} in the training data summary`,
     withTraining({ [key]: [] }),
@@ -69,18 +62,12 @@ const rejected: [string, object, object][] = [
     withFile({ sha256: '9f86d081' }),
     { code: 'invalid_format', format: 'regex', path: ['file', 'sha256'] },
   ],
-  [
-    'zero bytes',
-    withFile({ bytes: 0 }),
-    { code: 'too_small', minimum: 0, inclusive: false, path: ['file', 'bytes'] },
-  ],
-  ...['https://example.org/m.onnx', '/models/m.onnx', '../m.onnx'].map(
-    (url): [string, object, object] => [
-      `${url} as the file url`,
-      withFile({ url }),
-      { code: 'invalid_format', format: 'regex', path: ['file', 'url'] },
-    ],
-  ),
+  ['zero bytes', withFile({ bytes: 0 }), { code: 'too_small', minimum: 0, inclusive: false, path: ['file', 'bytes'] }],
+  ...['https://example.org/m.onnx', '/models/m.onnx', '../m.onnx'].map((url): [string, object, object] => [
+    `${url} as the file url`,
+    withFile({ url }),
+    { code: 'invalid_format', format: 'regex', path: ['file', 'url'] },
+  ]),
   ...['/models/ort/', 'https://example.org/ort/', 'models/../ort/', 'models/ort'].map(
     (wasmPaths): [string, object, object] => [
       `${wasmPaths} as the WASM folder`,

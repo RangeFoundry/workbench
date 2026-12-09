@@ -25,12 +25,7 @@ function pair(touches: Map<number, Pt>) {
   return { m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d: Math.hypot(a.x - b.x, a.y - b.y) }
 }
 
-function pinchDown(
-  st: PinchState,
-  el: SVGSVGElement,
-  latest: { current: Latest },
-  e: PointerEvent,
-) {
+function pinchDown(st: PinchState, el: SVGSVGElement, latest: { current: Latest }, e: PointerEvent) {
   if (e.pointerType !== 'touch') return
   // a primary touch starts a new gesture: touches that ended unseen are dropped
   if (e.isPrimary) {

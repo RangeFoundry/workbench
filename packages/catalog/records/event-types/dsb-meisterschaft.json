@@ -4,12 +4,7 @@
   "federation": "dsb",
   "ruleBook": "dsb-sportordnung-2027",
   "scoring": { "method": "rings" },
-  "levels": [
-    "Kreis-/Gaumeisterschaft",
-    "Bezirks-/Gaumeisterschaft",
-    "Landesmeisterschaft",
-    "Deutsche Meisterschaft"
-  ],
+  "levels": ["Kreis-/Gaumeisterschaft", "Bezirks-/Gaumeisterschaft", "Landesmeisterschaft", "Deutsche Meisterschaft"],
   "provenance": {
     "kind": "published",
     "sources": [

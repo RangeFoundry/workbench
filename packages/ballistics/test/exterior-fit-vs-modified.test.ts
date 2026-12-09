@@ -1,11 +1,6 @@
 import { nth } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
-import {
-  lbPerSqInToKgPerSqM,
-  standardAtmosphere,
-  type TrajectoryInput,
-  trajectory,
-} from '../src/index.ts'
+import { lbPerSqInToKgPerSqM, standardAtmosphere, type TrajectoryInput, trajectory } from '../src/index.ts'
 
 // A 168 gr, 0.308 in bullet of 3.98 calibers at 2600 ft/s in sea-level standard air, G7 BC 0.218 lb/in2; chosen, not measured: inertias 0.10 (axial) and 1.0 (transverse) times m d^2, lift slope 2.1, overturning-moment slope 1.81 at Mach 2.4 (gyroscopic stability 1.7 at the muzzle for the 12 in twist) rising linearly to 4.0 at Mach 0.8.
 const yd = 0.9144
@@ -39,9 +34,7 @@ const shot = (twist: number, wind = 0): TrajectoryInput => ({
   firearm: { sightHeight: 0.05, twist: twist * inch, twistHand: 'right' },
   air: standardAtmosphere(0),
   zero: { elevationAngle: 0.004, windageAngle: 0 },
-  ...(wind
-    ? { wind: [{ endDistance: 1e9, speed: wind * mph, fromDirection: 1.5 * Math.PI }] }
-    : {}),
+  ...(wind ? { wind: [{ endDistance: 1e9, speed: wind * mph, fromDirection: 1.5 * Math.PI }] } : {}),
 })
 
 const ranges = [100 * yd, 600 * yd, 1000 * yd]

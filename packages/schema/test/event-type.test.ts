@@ -75,11 +75,7 @@ describe('eventType', () => {
       'scoring.points.major',
     )
     const noD = { major: { A: 5, C: 4, metal: 5 }, minor: zones(5, 3, 1) }
-    expectIssueAt(
-      eventType,
-      { ...hitFactor, scoring: { ...hitFactor.scoring, points: noD } },
-      'scoring.points.major.D',
-    )
+    expectIssueAt(eventType, { ...hitFactor, scoring: { ...hitFactor.scoring, points: noD } }, 'scoring.points.major.D')
   })
 
   it('needs the major floor above the minor floor', () => {
@@ -103,11 +99,7 @@ describe('eventType levels, magazines and rule books', () => {
   })
 
   it('needs an https rule book URL with a SHA-256', () => {
-    expectIssueAt(
-      eventType,
-      { ...rings, ruleBook: { ...ruleBook, url: 'http://example.org/r.pdf' } },
-      'ruleBook.url',
-    )
+    expectIssueAt(eventType, { ...rings, ruleBook: { ...ruleBook, url: 'http://example.org/r.pdf' } }, 'ruleBook.url')
     const { sha256: _sha, ...noSha } = ruleBook
     expectIssueAt(eventType, { ...rings, ruleBook: noSha }, 'ruleBook.sha256')
   })

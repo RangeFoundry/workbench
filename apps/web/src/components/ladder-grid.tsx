@@ -147,17 +147,12 @@ export function LadderGrid() {
                   {s.d?.ofMax ? `${formatNumber(s.d.ofMax.percent, 0)} %` : s.body && t('no limit')}
                 </td>
                 <td className="num">{range(s)}</td>
-                <td className="num">
-                  {s.body && formatQuantity('velocity', system, s.body.result.muzzleVelocity)}
-                </td>
+                <td className="num">{s.body && formatQuantity('velocity', system, s.body.result.muzzleVelocity)}</td>
                 {ratioShown && <td>{s.at && s.d && loadRatioText(s.at, s.d.ratio, t)}</td>}
                 <td>{s.flag || s.error ? flagView(s.flag ?? t('model error')) : t('none')}</td>
                 {measuredShown &&
                   measuredCells(measuredOf(records[s.n - 1]), system, t).map((c, i) => (
-                    <td
-                      key={measuredKeys[i]}
-                      className={i === 0 ? 'num measured-start' : i < 5 ? 'num' : undefined}
-                    >
+                    <td key={measuredKeys[i]} className={i === 0 ? 'num measured-start' : i < 5 ? 'num' : undefined}>
                       {c}
                     </td>
                   ))}

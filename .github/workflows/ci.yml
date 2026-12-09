@@ -252,20 +252,7 @@ jobs:
   # The one check the ruleset requires: it waits for every other job of this workflow and fails when one failed or
   # was cancelled, or was skipped where the plan cannot skip it (only `static`, `test`, `docs` and `hole-model` may be, and the e2e jobs when the plan's `e2e` is false).
   check:
-    needs:
-      [
-        changes,
-        typos,
-        static,
-        test,
-        docs,
-        e2e-checks,
-        e2e-shard,
-        e2e,
-        hole-model,
-        workflows,
-        dependency-review,
-      ]
+    needs: [changes, typos, static, test, docs, e2e-checks, e2e-shard, e2e, hole-model, workflows, dependency-review]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

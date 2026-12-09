@@ -127,11 +127,7 @@ function stepRows(
 }
 
 /** Whether the run's barrel is the seating's barrel length, within the shown precision, 0.05 mm. */
-function atSeatingOf(
-  base: number | undefined,
-  seatedBarrel: number | undefined,
-  runTravel: number | undefined,
-) {
+function atSeatingOf(base: number | undefined, seatedBarrel: number | undefined, runTravel: number | undefined) {
   if (base === undefined || seatedBarrel === undefined || runTravel === undefined) return true
   return Math.abs(base + runTravel - seatedBarrel) < 5e-5
 }
@@ -141,10 +137,7 @@ const travelOf = (
   lengths: Parameters<typeof longerTravel>[0] | undefined,
   base: number | undefined,
   runTravel: number | undefined,
-) =>
-  lengths && base !== undefined && runTravel !== undefined
-    ? longerTravel(lengths, base, runTravel)
-    : undefined
+) => (lengths && base !== undefined && runTravel !== undefined ? longerTravel(lengths, base, runTravel) : undefined)
 
 /** The longer run's request: the run, its shown step on a single charge, the travel and the attempt. */
 const longerKey = (
@@ -152,10 +145,7 @@ const longerKey = (
   single: boolean,
   travel: number | undefined,
   attempt: number,
-) =>
-  ok && travel !== undefined
-    ? `${ok.id}|${single ? `${ok.selected}|` : ''}${travel}|${attempt}`
-    : undefined
+) => (ok && travel !== undefined ? `${ok.id}|${single ? `${ok.selected}|` : ''}${travel}|${attempt}` : undefined)
 
 /** The range typed (the defaults until then); the longer run for the lengths beyond the barrel is requested once the tab has been opened (`enabled`). */
 export function useBarrelStudy({
@@ -230,14 +220,8 @@ export function useBarrelStudy({
   }, [enabled, key])
   const got = longer?.key === key ? longer : undefined
   const pending = enabled && key !== undefined && got === undefined
-  const rows = useMemo(
-    () => stepRows(ok, steps, lengths, base, got?.runs),
-    [ok, steps, lengths, base, got],
-  )
-  const setRange = useCallback(
-    (k: RangeKey, v: FieldValue) => setTyped((t) => ({ ...t, [k]: v })),
-    [],
-  )
+  const rows = useMemo(() => stepRows(ok, steps, lengths, base, got?.runs), [ok, steps, lengths, base, got])
+  const setRange = useCallback((k: RangeKey, v: FieldValue) => setTyped((t) => ({ ...t, [k]: v })), [])
   const errors = 'errors' in planned ? planned.errors : undefined
   const seatedBarrel = ok?.printed.seated.barrel
   const atSeating = atSeatingOf(base, seatedBarrel, runTravel)

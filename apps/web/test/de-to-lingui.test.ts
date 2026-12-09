@@ -59,9 +59,7 @@ it('quotes each apostrophe of the German so a placeholder after one still fills'
     },
   })
   expect(catalog['profile.named']?.translation).toBe("Profil ''{name}''")
-  expect(catalog['profile.count']?.translation).toBe(
-    "{count, plural, one {# Profil von ''{name}''} other {# Profile}}",
-  )
+  expect(catalog['profile.count']?.translation).toBe("{count, plural, one {# Profil von ''{name}''} other {# Profile}}")
 })
 
 it('writes a decimal argument of the English into the German, whose de.json key has it plain', () => {

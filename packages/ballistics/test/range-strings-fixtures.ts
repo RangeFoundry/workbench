@@ -55,9 +55,7 @@ function trueShot(truth: Truth): TrajectoryInput {
       ...nominal.projectile,
       drag: {
         ...g7,
-        bands: [
-          { ballisticCoefficient: nth(g7.bands, 0).ballisticCoefficient / truth.k, minVelocity: 0 },
-        ],
+        bands: [{ ballisticCoefficient: nth(g7.bands, 0).ballisticCoefficient / truth.k, minVelocity: 0 }],
       },
     },
   }

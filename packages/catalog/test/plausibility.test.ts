@@ -1,18 +1,6 @@
-import type {
-  Bullet,
-  CaseCapacity,
-  CatalogueSession,
-  Powder,
-  SpecValue,
-} from '@rangefoundry/schema'
+import type { Bullet, CaseCapacity, CatalogueSession, Powder, SpecValue } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
-import {
-  checkBullet,
-  checkCapacity,
-  checkChronoSession,
-  checkPowder,
-  checkSpec,
-} from '../src/plausibility.ts'
+import { checkBullet, checkCapacity, checkChronoSession, checkPowder, checkSpec } from '../src/plausibility.ts'
 
 const spec = (values: SpecValue[]) => ({ values })
 
@@ -40,27 +28,17 @@ const findings = (values: SpecValue[]) => checkSpec(spec(values)).map((f) => f.f
 
 describe('checkSpec', () => {
   it('accepts rounded PK and PE for rifle and handgun ratios', () => {
-    expect(findings([pressure('Pmax', 4150), pressure('PK', 4773), pressure('PE', 5190)])).toEqual(
-      [],
-    )
-    expect(findings([pressure('Pmax', 2300), pressure('PK', 2645), pressure('PE', 2990)])).toEqual(
-      [],
-    )
+    expect(findings([pressure('Pmax', 4150), pressure('PK', 4773), pressure('PE', 5190)])).toEqual([])
+    expect(findings([pressure('Pmax', 2300), pressure('PK', 2645), pressure('PE', 2990)])).toEqual([])
   })
 
   it('accepts pressures rounded to 10 bar', () => {
-    expect(findings([pressure('Pmax', 1050), pressure('PK', 1200), pressure('PE', 1320)])).toEqual(
-      [],
-    )
+    expect(findings([pressure('Pmax', 1050), pressure('PK', 1200), pressure('PE', 1320)])).toEqual([])
   })
 
   it('flags PK and PE off their ratios, per variant', () => {
     expect(
-      findings([
-        pressure('Pmax', 740, '12/70'),
-        pressure('PK', 800, '12/70'),
-        pressure('PE', 900, '12/70'),
-      ]),
+      findings([pressure('Pmax', 740, '12/70'), pressure('PK', 800, '12/70'), pressure('PE', 900, '12/70')]),
     ).toEqual(['pk-ratio@12/70', 'pe-ratio@12/70'])
   })
 
@@ -70,22 +48,11 @@ describe('checkSpec', () => {
   })
 
   it('flags lengths out of order, allowing L3 equal to L6', () => {
-    expect(
-      findings([
-        cartridge('L1', 30),
-        cartridge('L2', 34),
-        cartridge('L3', 41),
-        cartridge('L6', 41),
-      ]),
-    ).toEqual([])
-    expect(
-      findings([
-        cartridge('L1', 20),
-        cartridge('L2', 20),
-        cartridge('L3', 38.8),
-        cartridge('L6', 37.3),
-      ]),
-    ).toEqual(['length-order:L1-L2', 'length-order:L3-L6'])
+    expect(findings([cartridge('L1', 30), cartridge('L2', 34), cartridge('L3', 41), cartridge('L6', 41)])).toEqual([])
+    expect(findings([cartridge('L1', 20), cartridge('L2', 20), cartridge('L3', 38.8), cartridge('L6', 37.3)])).toEqual([
+      'length-order:L1-L2',
+      'length-order:L3-L6',
+    ])
   })
 
   it('flags a case longer than its chamber', () => {
@@ -102,8 +69,7 @@ const plausibleBullet: Bullet = {
   mass: { value: 10.886 },
   provenance: { kind: 'published', sources: [{ title: 'Test' }] },
 }
-const bulletKinds = (b: Partial<Bullet>) =>
-  checkBullet({ ...plausibleBullet, ...b }).map((f) => f.finding)
+const bulletKinds = (b: Partial<Bullet>) => checkBullet({ ...plausibleBullet, ...b }).map((f) => f.finding)
 
 describe('checkBullet', () => {
   it('accepts a plausible bullet', () => {
@@ -200,13 +166,9 @@ describe('checkCapacity', () => {
   it('uses P1 or R1 alone when the spec has only one of them', () => {
     // pi / 4 * 12^2 mm^2 * 50 mm = 5.65 g.
     expect(capacityKinds(5.6, spec([cartridge('P1', 12), cartridge('L3', 50)]))).toEqual([])
-    expect(capacityKinds(5.7, spec([cartridge('P1', 12), cartridge('L3', 50)]))).toEqual([
-      'capacity-range',
-    ])
+    expect(capacityKinds(5.7, spec([cartridge('P1', 12), cartridge('L3', 50)]))).toEqual(['capacity-range'])
     expect(capacityKinds(5.6, spec([cartridge('R1', 12), cartridge('L3', 50)]))).toEqual([])
-    expect(capacityKinds(5.7, spec([cartridge('R1', 12), cartridge('L3', 50)]))).toEqual([
-      'capacity-range',
-    ])
+    expect(capacityKinds(5.7, spec([cartridge('R1', 12), cartridge('L3', 50)]))).toEqual(['capacity-range'])
   })
 })
 
@@ -251,26 +213,20 @@ describe('checkPowder', () => {
   it('accepts loading density, flame temperature and molar mass at their bounds', () => {
     expect(kinds(withThermo({ loadingDensity: { value: 1.6 } }))).toEqual([])
     expect(kinds(withThermo({ loadingDensity: { value: 0.01 } }))).toEqual([])
-    expect(kinds(withThermo({ flameTemperature: { value: 3000, min: 300, max: 6000 } }))).toEqual(
-      [],
-    )
+    expect(kinds(withThermo({ flameTemperature: { value: 3000, min: 300, max: 6000 } }))).toEqual([])
     expect(kinds(withThermo({ molarMass: { value: 25, min: 1.01, max: 25 } }))).toEqual([])
   })
 
   it('flags loading density, flame temperature and molar mass out of range', () => {
     expect(kinds(withThermo({ loadingDensity: { value: 0 } }))).toEqual(['loading-density-range'])
-    expect(kinds(withThermo({ loadingDensity: { value: 1.65 } }))).toEqual([
-      'loading-density-range',
-    ])
+    expect(kinds(withThermo({ loadingDensity: { value: 1.65 } }))).toEqual(['loading-density-range'])
     expect(kinds(withThermo({ flameTemperature: { value: 3000, min: 290, max: 3000 } }))).toEqual([
       'flame-temperature-range',
     ])
     expect(kinds(withThermo({ flameTemperature: { value: 3000, min: 3000, max: 6500 } }))).toEqual([
       'flame-temperature-range',
     ])
-    expect(kinds(withThermo({ molarMass: { value: 25, min: 1.008, max: 25 } }))).toEqual([
-      'molar-mass-range',
-    ])
+    expect(kinds(withThermo({ molarMass: { value: 25, min: 1.008, max: 25 } }))).toEqual(['molar-mass-range'])
   })
 })
 
@@ -299,8 +255,7 @@ describe('checkChronoSession', () => {
     strings: [{ load: 'catalogue:test-load', shots: [{ velocity: { value: 800 } }] }],
     provenance: { kind: 'measured', sources: [{ title: 'Test' }] },
   }
-  const kinds = (s: Partial<CatalogueSession>) =>
-    checkChronoSession({ ...base, ...s }).map((f) => f.finding)
+  const kinds = (s: Partial<CatalogueSession>) => checkChronoSession({ ...base, ...s }).map((f) => f.finding)
   const conditions = (c: Partial<CatalogueSession['conditions']>) => ({
     conditions: { ...base.conditions, ...c },
   })
@@ -311,9 +266,9 @@ describe('checkChronoSession', () => {
   })
 
   it('flags each rule', () => {
-    expect(
-      kinds({ strings: [{ load: 'catalogue:test-load', shots: [{ velocity: { value: 0 } }] }] }),
-    ).toEqual(['velocity-range'])
+    expect(kinds({ strings: [{ load: 'catalogue:test-load', shots: [{ velocity: { value: 0 } }] }] })).toEqual([
+      'velocity-range',
+    ])
     expect(kinds(conditions({ relativeHumidity: { value: 120 } }))).toEqual(['humidity-range'])
     expect(kinds(conditions({ relativeHumidity: { value: -1 } }))).toEqual(['humidity-range'])
     expect(kinds(conditions({ airTemperature: { value: 60 } }))).toEqual(['air-temperature-range'])

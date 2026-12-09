@@ -5,10 +5,7 @@ import { args, bar, inLanguage, presets } from './visual-check.mts'
 describe('visual check arguments', () => {
   it('takes page paths and presets together, each page once', () => {
     expect(args(['/', '--preset', 'calculators', '/workbench'])).toEqual(['/', '/workbench'])
-    expect(args(['--preset=calculators', '--preset', 'drawing'])).toEqual([
-      ...presets.calculators,
-      ...presets.drawing,
-    ])
+    expect(args(['--preset=calculators', '--preset', 'drawing'])).toEqual([...presets.calculators, ...presets.drawing])
   })
 
   it('rejects an unknown preset and names the known ones', () => {

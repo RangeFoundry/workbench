@@ -59,9 +59,7 @@ describe('checkCoverage by field class', () => {
     const jacket = { raw: 'Jacketed', jacket: { thickness: { value: 0.3 } } }
     const sheet = provenance([{ title: 'Sheet', fields: ['mass'] }])
     const jacketed = { ...basicBullet, construction: jacket, provenance: sheet }
-    expect(checkCoverage(jacketed, 'bullet')).toEqual([
-      'field construction.jacket.thickness has no source',
-    ])
+    expect(checkCoverage(jacketed, 'bullet')).toEqual(['field construction.jacket.thickness has no source'])
     const powder = {
       id: 'p',
       name: 'P',
@@ -136,10 +134,7 @@ describe('checkCoverage findings', () => {
       length: { value: 2 },
       provenance: provenance([{ title: 'S', fields: ['mass', 'diameter'] }]),
     }
-    expect(checkCoverage(record)).toEqual([
-      'source "S" names missing field diameter',
-      'field length has no source',
-    ])
+    expect(checkCoverage(record)).toEqual(['source "S" names missing field diameter', 'field length has no source'])
   })
 
   it('reports a powder form, base or alias that no source names', () => {

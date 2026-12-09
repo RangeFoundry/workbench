@@ -62,8 +62,7 @@ function parseLoadDraft(stored: string | null): LoadDraft | undefined {
       ]
     })
     if (tabs.length === 0) return
-    const active =
-      typeof json.active === 'number' && (json.active === -1 || tabs[json.active]) ? json.active : 0
+    const active = typeof json.active === 'number' && (json.active === -1 || tabs[json.active]) ? json.active : 0
     return { tabs, active }
   } catch {
     return
@@ -149,8 +148,7 @@ const hold = (locks: LockManager, name: string, wait?: number) =>
       heldHere.add(name)
       return new Promise<never>(() => {})
     }
-    const options =
-      wait === undefined ? { ifAvailable: true } : { signal: AbortSignal.timeout(wait) }
+    const options = wait === undefined ? { ifAvailable: true } : { signal: AbortSignal.timeout(wait) }
     locks.request(name, options, granted).catch(() => resolve(false))
   })
 
@@ -244,7 +242,5 @@ export async function removeDraftTab(
     else localStorage.setItem(key, JSON.stringify(d))
     return true
   }
-  return (
-    lockManager()?.request(key, { ifAvailable: true }, (lock) => (lock ? remove() : false)) ?? false
-  )
+  return lockManager()?.request(key, { ifAvailable: true }, (lock) => (lock ? remove() : false)) ?? false
 }

@@ -7,13 +7,7 @@ import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
-import {
-  noComparableLimitText,
-  refusalText,
-  targetError,
-  targetNumber,
-  targetUnit,
-} from '../lib/charge-target.ts'
+import { noComparableLimitText, refusalText, targetError, targetNumber, targetUnit } from '../lib/charge-target.ts'
 import { productLabel } from '../lib/manufacturers.ts'
 import {
   type ColumnSort,
@@ -122,13 +116,9 @@ const rangeColumn: Column = {
   unit: 'pressure',
   value: (r) => r.values?.range.low,
 }
-const columnsFor = (target: boolean) =>
-  target ? columns.map((c) => (c.key === 'peak' ? rangeColumn : c)) : columns
+const columnsFor = (target: boolean) => (target ? columns.map((c) => (c.key === 'peak' ? rangeColumn : c)) : columns)
 
-const nextSort = (
-  key: string,
-  dir: 'ascending' | 'descending' | undefined,
-): ColumnSort | undefined => {
+const nextSort = (key: string, dir: 'ascending' | 'descending' | undefined): ColumnSort | undefined => {
   if (dir === undefined) return { column: key, dir: 'ascending' }
   return dir === 'ascending' ? { column: key, dir: 'descending' } : undefined
 }
@@ -148,12 +138,7 @@ function SortHead({
 }) {
   const { i18n } = useLingui()
   return (
-    <th
-      scope="col"
-      aria-sort={dir}
-      className={first || c.key === 'flags' ? undefined : 'num'}
-      data-col={c.key}
-    >
+    <th scope="col" aria-sort={dir} className={first || c.key === 'flags' ? undefined : 'num'} data-col={c.key}>
       <UnstyledButton className="sort-button" onClick={() => onSort(nextSort(c.key, dir))}>
         <span>
           {i18n._(c.label)}
@@ -185,9 +170,7 @@ function FillCell({ ratio }: { ratio: number | undefined }) {
       {ratio === undefined ? (
         <>
           <span aria-hidden="true">&ndash;</span>
-          <span className="visually-hidden">
-            {i18n._({ id: 'powderCompare.unknown', message: 'unknown' })}
-          </span>
+          <span className="visually-hidden">{i18n._({ id: 'powderCompare.unknown', message: 'unknown' })}</span>
         </>
       ) : (
         `${formatNumber(ratio * 100, 0)} %`
@@ -215,9 +198,7 @@ function ValueCells({
   const flag = r.flagText?.(t)
   return (
     <>
-      <td data-label={i18n._({ id: 'powderCompare.flags', message: 'Flags' })}>
-        {flag && flagView(flag)}
-      </td>
+      <td data-label={i18n._({ id: 'powderCompare.flags', message: 'Flags' })}>{flag && flagView(flag)}</td>
       {target ? (
         <td
           data-label={i18n._({
@@ -248,10 +229,7 @@ function ValueCells({
           {formatQuantity('pressure', system, values.peak)}
         </td>
       )}
-      <td
-        data-label={i18n._({ id: 'powderCompare.percentMaximum', message: 'Percent of maximum' })}
-        className="num"
-      >
+      <td data-label={i18n._({ id: 'powderCompare.percentMaximum', message: 'Percent of maximum' })} className="num">
         {values.percent === undefined
           ? i18n._({ id: 'powderCompare.noLimit', message: 'no limit' })
           : `${formatNumber(values.percent, 0)} %`}
@@ -267,10 +245,7 @@ function ValueCells({
         {formatQuantity('velocity', system, values.velocity)}
       </td>
       <FillCell ratio={r.ratio} />
-      <td
-        data-label={i18n._({ id: 'powderCompare.burntMuzzle', message: 'Burnt at the muzzle' })}
-        className="num"
-      >
+      <td data-label={i18n._({ id: 'powderCompare.burntMuzzle', message: 'Burnt at the muzzle' })} className="num">
         {formatNumber(values.burnt * 100, 0)} %
       </td>
       <td data-label={i18n._({ id: 'powderCompare.burnout', message: 'Burnout' })} className="num">
@@ -312,9 +287,7 @@ function PowderRow({
           {name}
         </UnstyledButton>
         {r.id === current && (
-          <span className="barrel-current">
-            {i18n._({ id: 'powderCompare.current', message: 'current' })}
-          </span>
+          <span className="barrel-current">{i18n._({ id: 'powderCompare.current', message: 'current' })}</span>
         )}
       </td>
       <td
@@ -330,10 +303,7 @@ function PowderRow({
       {r.values ? (
         <ValueCells row={r} values={r.values} target={target} system={system} />
       ) : (
-        <td
-          data-label={i18n._({ id: 'powderCompare.result', message: 'Result' })}
-          colSpan={columns.length - 2}
-        >
+        <td data-label={i18n._({ id: 'powderCompare.result', message: 'Result' })} colSpan={columns.length - 2}>
           {i18n._({
             id: 'powderCompare.notComputedReason',
             message: 'Not computed: {reason}',
@@ -372,9 +342,7 @@ const Rows = memo(function Rows({
 }) {
   const { i18n } = useLingui()
   return (
-    <ScrollRegion
-      label={i18n._({ id: 'powderCompare.powdersLoad', message: 'Powders for this load' })}
-    >
+    <ScrollRegion label={i18n._({ id: 'powderCompare.powdersLoad', message: 'Powders for this load' })}>
       {withTableRoles(
         <table className="limits ladder-table powder-table">
           <caption className="visually-hidden">
@@ -470,17 +438,12 @@ function useTargetText(first: PowderTabState, percent: boolean, system: UnitSyst
     setTarget(switchedTarget({ ...target, percent }, shown, system))
   }
   // a typed value is read in the shown unit: the pressure kept from a unit switch no longer applies
-  const setTargetText = (targetText: number | string) =>
-    setTarget({ targetText, targetKept: undefined })
+  const setTargetText = (targetText: number | string) => setTarget({ targetText, targetKept: undefined })
   return { ...target, setTargetText }
 }
 
 /** Whether the tab shows what it opened with: the manufacturer filter compared by its id. */
-function sameTab(
-  now: PowderTabState,
-  first: PowderTabState,
-  idOf: (name: string) => string | undefined,
-) {
+function sameTab(now: PowderTabState, first: PowderTabState, idOf: (name: string) => string | undefined) {
   const key = (s: PowderTabState) =>
     JSON.stringify([
       s.kind,
@@ -500,8 +463,7 @@ function useKeptFilters(first: PowderTabState, names: ReadonlyMap<string, string
   // a kept manufacturer filter whose name is not known yet; picking one clears it
   const [maker, setMaker] = useState(first.maker)
   const makerName = maker && names.get(maker)
-  if (makerName && !filters.manufacturerName)
-    setFilters((f) => ({ ...f, manufacturerName: makerName }))
+  if (makerName && !filters.manufacturerName) setFilters((f) => ({ ...f, manufacturerName: makerName }))
   return { filters, setFilters, maker, setMaker }
 }
 
@@ -718,11 +680,7 @@ function ChargeInput({
 }
 
 /** Cancels the run when another powder is picked (a design's id before its powder's, which a record and its designs share), as its parameters go into the fields the later rows read. */
-function useCancelOnPick(
-  design: string | undefined,
-  powder: string | undefined,
-  cancel: () => void,
-) {
+function useCancelOnPick(design: string | undefined, powder: string | undefined, cancel: () => void) {
   const picked = design ?? powder
   const runFor = useRef(picked)
   useEffect(() => {
@@ -736,8 +694,7 @@ function useCancelOnPick(
 export function PowderCompare({ system }: { system: UnitSystem }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
-  const { loadRequest, powder, powderDesign, pickPowder, applyCharge, fields, cartridge } =
-    useLoad()
+  const { loadRequest, powder, powderDesign, pickPowder, applyCharge, fields, cartridge } = useLoad()
   const { powderTab } = useLoad()
   // the mode and the filters the load was saved with (`key` on this tab: an opened load starts afresh)
   const names = useManufacturerNames()
@@ -750,14 +707,7 @@ export function PowderCompare({ system }: { system: UnitSystem }) {
   const { targetText, targetKept, setTargetText } = useTargetText(first, percent, system)
   // the reason shows for a typed value, and for an empty field once it was left
   const [targetLeft, setTargetLeft] = useState(false)
-  const targetField = targetOf(
-    targetText,
-    targetLeft,
-    percent,
-    cartridge !== undefined,
-    system,
-    i18n,
-  )
+  const targetField = targetOf(targetText, targetLeft, percent, cartridge !== undefined, system, i18n)
   const { unit, valid: targetValid, shown: targetShown } = targetField
   const asPercent = percent && cartridge !== undefined
   const mode = modeOf(
@@ -765,8 +715,7 @@ export function PowderCompare({ system }: { system: UnitSystem }) {
     fillValid ? (fill as number) / 100 : undefined,
     // a share of Pmax is no pressure: its unit reads the percentage
     targetValid
-      ? (targetPressure({ targetText, targetKept, percent }, system) ??
-          unit.toSi(targetNumber(targetText)))
+      ? (targetPressure({ targetText, targetKept, percent }, system) ?? unit.toSi(targetNumber(targetText)))
       : undefined,
     asPercent,
   )
@@ -795,24 +744,14 @@ export function PowderCompare({ system }: { system: UnitSystem }) {
   const forms = useMemo(() => distinctValues(study.rows, 'form'), [study.rows])
   const reason = (r: CompareRow) =>
     r.refusal
-      ? refusalText(
-          r.refusal,
-          'peakPressure',
-          system,
-          study.mode?.kind === 'target' && study.mode.percent,
-          t,
-          i18n,
-        )
+      ? refusalText(r.refusal, 'peakPressure', system, study.mode?.kind === 'target' && study.mode.percent, t, i18n)
       : reasonText(r, t, i18n)
   const csv = () => powderTableCsv(shown, target, system, t, reason)
   const { progress, running, message } = study
   const shotgun = study.rows.filter((r) => r.reason === notMetallicReason).length
   const failed = study.rows.filter((r) => !r.values).length - shotgun
   // `loadRequest` is a new function on each change of the load, so filter and sort changes skip it
-  const stale = useMemo(
-    () => isStale(loadRequest, mode, study.key, running),
-    [loadRequest, mode, study.key, running],
-  )
+  const stale = useMemo(() => isStale(loadRequest, mode, study.key, running), [loadRequest, mode, study.key, running])
   const text = statusText(
     {
       running,
@@ -930,9 +869,7 @@ export function PowderCompare({ system }: { system: UnitSystem }) {
       </p>
       {/* the count changes with every answer: the live region says only start, end and cancel */}
       <p className="visually-hidden" role="status">
-        {running
-          ? i18n._({ id: 'powderCompare.computingPowdersShort', message: 'Computing powders.' })
-          : text}
+        {running ? i18n._({ id: 'powderCompare.computingPowdersShort', message: 'Computing powders.' }) : text}
       </p>
       <Rows
         rows={shown}

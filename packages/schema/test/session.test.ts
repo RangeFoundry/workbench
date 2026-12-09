@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  catalogueSession,
-  checkUserRefs,
-  chronoSession,
-  type UserRecords,
-  userRecord,
-} from '../src/index.ts'
+import { catalogueSession, checkUserRefs, chronoSession, type UserRecords, userRecord } from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
 const saved = '2026-10-13T10:00:00.000Z'
@@ -20,10 +14,7 @@ const fromFile = {
   origin: 'user',
   device: { kind: 'doppler-radar', model: 'Radar' },
   muzzleDistance: { value: 3000 },
-  strings: [
-    { label: 'A', shots: [shot(800), { ...shot(790), excluded: 'flyer' }] },
-    { shots: [shot(810)] },
-  ],
+  strings: [{ label: 'A', shots: [shot(800), { ...shot(790), excluded: 'flyer' }] }, { shots: [shot(810)] }],
   provenance,
 }
 
@@ -63,9 +54,7 @@ describe('chronoSession', () => {
             name: 'Group',
             colour: '#336699',
             distance: 100,
-            shots: [
-              { x: 0, y: 0, placement: 'placed', chrono: { session: ref, string: 0, shot: 1 } },
-            ],
+            shots: [{ x: 0, y: 0, placement: 'placed', chrono: { session: ref, string: 0, shot: 1 } }],
           },
         ],
       }),
@@ -92,17 +81,9 @@ describe('chronoSession of the catalogue and string variations', () => {
       const value = structuredClone(catalogue) as Record<string, unknown>
       if (tail) delete (value[head] as Record<string, unknown>)[tail]
       else delete value[head]
-      expectIssueAt(
-        catalogueSession,
-        value,
-        path === 'conditions' ? 'conditions.airTemperature' : path,
-      )
+      expectIssueAt(catalogueSession, value, path === 'conditions' ? 'conditions.airTemperature' : path)
     }
-    expectIssueAt(
-      catalogueSession,
-      { ...catalogue, strings: [{ shots: [shot(800)] }] },
-      'strings.0.load',
-    )
+    expectIssueAt(catalogueSession, { ...catalogue, strings: [{ shots: [shot(800)] }] }, 'strings.0.load')
     expectIssueAt(
       chronoSession,
       { ...catalogue, strings: [{ load: `user:${loadId}`, shots: [shot(800)] }] },
@@ -115,9 +96,7 @@ describe('chronoSession of the catalogue and string variations', () => {
     const charge = { kind: 'charge', value: { value: 2.48 } }
     const seating = { kind: 'seating', value: { value: 71.5 } }
     for (const variation of [charge, seating])
-      expect(chronoSession.safeParse({ ...fromFile, strings: strings(variation) }).success).toBe(
-        true,
-      )
+      expect(chronoSession.safeParse({ ...fromFile, strings: strings(variation) }).success).toBe(true)
     expectIssueAt(
       chronoSession,
       { ...fromFile, strings: strings({ kind: 'charge', value: { value: 0 } }) },
@@ -152,10 +131,6 @@ describe('chronoSession weather, notes and refusals', () => {
 
   it('refuses a string without shots and a session whose provenance is not measured', () => {
     expectIssueAt(chronoSession, { ...fromFile, strings: [{ shots: [] }] }, 'strings.0.shots')
-    expectIssueAt(
-      chronoSession,
-      { ...fromFile, provenance: { ...provenance, kind: 'computed' } },
-      'provenance',
-    )
+    expectIssueAt(chronoSession, { ...fromFile, provenance: { ...provenance, kind: 'computed' } }, 'provenance')
   })
 })

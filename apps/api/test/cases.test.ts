@@ -43,10 +43,7 @@ describe('the catalogue of cases', () => {
   })
 
   it('filters by cartridge and manufacturer, and searches name, maker, alias and product number', () => {
-    expect(ids(catalogue.cases({ cartridge: 'alpha-rifle' }))).toEqual([
-      'alpha-brass',
-      'alpha-steel',
-    ])
+    expect(ids(catalogue.cases({ cartridge: 'alpha-rifle' }))).toEqual(['alpha-brass', 'alpha-steel'])
     expect(ids(catalogue.cases({ manufacturer: 'example-b' }))).toEqual(['alpha-steel'])
     expect(catalogue.cases({ cartridge: 'no-such' }).total).toBe(0)
     expect(ids(catalogue.cases({ q: 'alpha steel' }))).toEqual(['alpha-steel'])
@@ -79,12 +76,8 @@ describe('GET /cases', () => {
     const all = await get(`${API_PREFIX}/cases`)
     expect(all.status).toBe(200)
     expect(all.body.total).toBe(3)
-    expect(ids((await get(`${API_PREFIX}/cases?cartridge=beta-pistol`)).body)).toEqual([
-      'beta-brass',
-    ])
-    expect(ids((await get(`${API_PREFIX}/cases?manufacturer=example-b`)).body)).toEqual([
-      'alpha-steel',
-    ])
+    expect(ids((await get(`${API_PREFIX}/cases?cartridge=beta-pistol`)).body)).toEqual(['beta-brass'])
+    expect(ids((await get(`${API_PREFIX}/cases?manufacturer=example-b`)).body)).toEqual(['alpha-steel'])
     expect((await get(`${API_PREFIX}/cases?q=steel`)).body.total).toBe(1)
     expect((await get(`${API_PREFIX}/cases?cartridge=Alpha Rifle`)).status).toBe(400)
   })

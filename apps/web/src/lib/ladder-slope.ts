@@ -17,11 +17,7 @@ export interface DropSlopeLoad {
 const half = 10
 
 /** Height change at `distance` (m) per m/s of muzzle velocity: two trajectories ±`half` with the zero's bore angles, ICAO air, no wind; undefined without a muzzle velocity, sight height or zero range, or when the solver refuses (`apps/docs/docs/models/interior-ladder-impact.md`, "Drop slope"). */
-export function dropSlope(
-  load: DropSlopeLoad,
-  projectile: Projectile,
-  distance: number,
-): number | undefined {
+export function dropSlope(load: DropSlopeLoad, projectile: Projectile, distance: number): number | undefined {
   try {
     const shot = shotFromValues(
       {
@@ -37,8 +33,7 @@ export function dropSlope(
       'right',
     )
     const zero = zeroAngles(shot)
-    const at = (muzzleVelocity: number) =>
-      trajectory({ ...shot, muzzleVelocity, zero }, [distance]).points[0]?.height
+    const at = (muzzleVelocity: number) => trajectory({ ...shot, muzzleVelocity, zero }, [distance]).points[0]?.height
     const [slow, fast] = [at(shot.muzzleVelocity - half), at(shot.muzzleVelocity + half)]
     if (slow === undefined || fast === undefined) return undefined
     const slope = (fast - slow) / (2 * half)

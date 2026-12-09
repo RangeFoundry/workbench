@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  type InteriorLoad,
-  type InteriorOptions,
-  type InteriorRun,
-  interior,
-} from '../src/index.ts'
+import { type InteriorLoad, type InteriorOptions, type InteriorRun, interior } from '../src/index.ts'
 import { m3Load } from './fixtures.ts'
 
 const pref = 98066.5
@@ -142,8 +137,7 @@ const grainLoad: InteriorLoad = {
 /** Every length times s, volumes, masses and the charge times s^3, areas times s^2; pressures and material constants kept. */
 function scaledLoad(load: InteriorLoad, s: number): InteriorLoad {
   const burn = load.propellant.burn
-  if (burn.kind !== 'geometric' || burn.grain.shape !== 'sevenPerf')
-    throw new Error('grain expected')
+  if (burn.kind !== 'geometric' || burn.grain.shape !== 'sevenPerf') throw new Error('grain expected')
   const grain = burn.grain
   return {
     ...load,
@@ -231,14 +225,8 @@ describe('chamber volume against barrel length', () => {
     ['rifle', rifle],
   ])('first-order relation, %s', (_name, load) => {
     const free = load.chamber.volume - load.charge / load.propellant.density
-    const dL = slope(
-      (x) => ({ ...load, barrel: { ...load.barrel, length: x } }),
-      load.barrel.length,
-    )
-    const dV = slope(
-      (x) => ({ ...load, chamber: { ...load.chamber, volume: x } }),
-      load.chamber.volume,
-    )
+    const dL = slope((x) => ({ ...load, barrel: { ...load.barrel, length: x } }), load.barrel.length)
+    const dV = slope((x) => ({ ...load, chamber: { ...load.chamber, volume: x } }), load.chamber.volume)
     expect(rel(dV, (-load.barrel.length / free) * dL)).toBeLessThan(0.05)
   })
 })
@@ -279,12 +267,7 @@ describe('velocity elasticities of a gun-class load', () => {
   const load = proxy203
 
   it.each([
-    [
-      'shell mass',
-      -0.4,
-      -0.4,
-      (x: number) => ({ ...load, bullet: { mass: load.bullet.mass * x } }),
-    ],
+    ['shell mass', -0.4, -0.4, (x: number) => ({ ...load, bullet: { mass: load.bullet.mass * x } })],
     ['charge', 0.6, 0.7, (x: number) => ({ ...load, charge: load.charge * x })],
     [
       'chamber volume',
@@ -292,12 +275,7 @@ describe('velocity elasticities of a gun-class load', () => {
       -0.25,
       (x: number) => ({ ...load, chamber: { ...load.chamber, volume: load.chamber.volume * x } }),
     ],
-    [
-      'shot travel',
-      0.2,
-      0.2,
-      (x: number) => ({ ...load, barrel: { ...load.barrel, length: load.barrel.length * x } }),
-    ],
+    ['shot travel', 0.2, 0.2, (x: number) => ({ ...load, barrel: { ...load.barrel, length: load.barrel.length * x } })],
   ])('%s', (_name, low, high, change) => {
     const e = elasticity(change)
     expect(e).toBeGreaterThan(low - 0.1)

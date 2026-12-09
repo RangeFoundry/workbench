@@ -43,18 +43,12 @@ function viewOf(
   if (!model) throw new Error(`${id} has no ${view} view`)
   return {
     model,
-    svg: renderToStaticMarkup(
-      <TechnicalDrawing id="f" title={id} model={model} level={medium === 'print'} />,
-    ),
+    svg: renderToStaticMarkup(<TechnicalDrawing id="f" title={id} model={model} level={medium === 'print'} />),
   }
 }
 
 /** A side view shares the Combined view's frame, text size, scale and part placement. */
-function expectSharedFrame(
-  model: FigureModel,
-  svg: string,
-  combined: { model: FigureModel; svg: string },
-) {
+function expectSharedFrame(model: FigureModel, svg: string, combined: { model: FigureModel; svg: string }) {
   expect(model.frame).toEqual(combined.model.frame)
   expect(model.em).toBe(combined.model.em)
   expect(model.scale).toEqual(combined.model.scale)
@@ -79,9 +73,7 @@ function expectViewsAgree(
   medium: 'screen' | 'print',
 ) {
   const models = figureViews(spec, drawn, unit, undefined, medium)
-  const views = (['combined', 'cartridge', 'chamber'] as const).map((view) =>
-    viewOf(id, models, view, medium),
-  )
+  const views = (['combined', 'cartridge', 'chamber'] as const).map((view) => viewOf(id, models, view, medium))
   const [combined = missing(), ...sides] = views
   for (const { model, svg } of sides) expectSharedFrame(model, svg, combined)
   // the case outline itself is the same with and without its dimensions
@@ -102,8 +94,7 @@ describe('hiding the dimensions keeps the outline in place', () => {
       const drawn = previewDrawn(spec.values, spec.table, range[1] + 2)
       if ('missing' in drawn) throw new Error(`${id} misses ${drawn.missing}`)
       for (const unit of ['mm', 'in'] as const)
-        for (const medium of ['screen', 'print'] as const)
-          expectViewsAgree(id, spec, drawn, unit, medium)
+        for (const medium of ['screen', 'print'] as const) expectViewsAgree(id, spec, drawn, unit, medium)
     })
 
   it("the cartridge designer's views draw one screen SVG, the same in each view", () => {
@@ -125,18 +116,14 @@ describe('hiding the dimensions keeps the outline in place', () => {
 
 describe("the workbench card's Cartridge view", () => {
   const spec = record('cip-308-win-2008-09-23')
-  const symbols = (labels: { text: string }[] | undefined) =>
-    (labels ?? []).map((l) => l.text.split(' ')[0]).sort()
+  const symbols = (labels: { text: string }[] | undefined) => (labels ?? []).map((l) => l.text.split(' ')[0]).sort()
 
   it("draws the record page's dimensions with the seated COAL in place of L6, and CBTO", () => {
     const page = figureViews(spec, undefined, 'mm').cartridge?.layers.cartridge
-    const seated = figureViews(spec, undefined, 'mm', { coal: 68.74, cbto: 52.74 }).cartridge
-      ?.layers.cartridge
+    const seated = figureViews(spec, undefined, 'mm', { coal: 68.74, cbto: 52.74 }).cartridge?.layers.cartridge
     const recordSymbols = symbols(page?.labels)
     expect(recordSymbols).toContain('L6')
-    expect(symbols(seated?.labels)).toEqual(
-      [...recordSymbols.filter((s) => s !== 'L6'), 'COAL', 'CBTO'].sort(),
-    )
+    expect(symbols(seated?.labels)).toEqual([...recordSymbols.filter((s) => s !== 'L6'), 'COAL', 'CBTO'].sort())
     // angles and radii stay as on the record page
     expect(seated?.labels.length).toBe((page?.labels.length ?? 0) + 1)
     expect(seated?.labels.map((l) => l.text)).toContain('COAL 68.74')
@@ -155,12 +142,8 @@ describe("the workbench card's Cartridge view", () => {
     const level = figureViews(spec, undefined, 'mm', seated, 'print').cartridge
     const upright = figureViews(spec, undefined, 'mm', seated).cartridge
     expect(level?.medium).toBe('print')
-    expect(symbols(level?.layers.cartridge?.labels)).toEqual(
-      symbols(upright?.layers.cartridge?.labels),
-    )
-    const svg = renderToStaticMarkup(
-      <TechnicalDrawing id="f" title="308" model={level as FigureModel} level />,
-    )
+    expect(symbols(level?.layers.cartridge?.labels)).toEqual(symbols(upright?.layers.cartridge?.labels))
+    const svg = renderToStaticMarkup(<TechnicalDrawing id="f" title="308" model={level as FigureModel} level />)
     expect(svg).toMatch(/class="drawing [^"]*screen-only"/)
     expect(svg).toContain('data-level="true"')
     // level: the part is not turned

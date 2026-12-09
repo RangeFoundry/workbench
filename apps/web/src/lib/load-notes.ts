@@ -1,9 +1,4 @@
-import {
-  type LoadNote,
-  type LoadNoteRule,
-  loadNotes,
-  type SessionReading,
-} from '@rangefoundry/ballistics'
+import { type LoadNote, type LoadNoteRule, loadNotes, type SessionReading } from '@rangefoundry/ballistics'
 import { type Load, type SessionRecord, type SessionSnapshot, toSi } from '@rangefoundry/schema'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { sessionRef } from './measurements.ts'
@@ -102,9 +97,7 @@ function velocityOf(record: SessionRecord | undefined, charge: number | undefine
   if (!record || charge === undefined) return
   const shots = record.data.strings
     .filter(
-      (s) =>
-        s.variation?.kind === 'charge' &&
-        Math.abs(toSi('mass', s.variation.value.value) - charge) < sameCharge,
+      (s) => s.variation?.kind === 'charge' && Math.abs(toSi('mass', s.variation.value.value) - charge) < sameCharge,
     )
     .flatMap((s) => s.shots)
   const st = stringStats(shots)

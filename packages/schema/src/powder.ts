@@ -98,10 +98,7 @@ const powderTemperatureSensitivity = z.object({
 /** The burn-model values another program's records state; this app's simulation does not use them, as the form function and the losses differ from M3. */
 const powderSourceModel = z.object({
   model: recordId.describe("Id of the source program's model the values belong to."),
-  burnRate: z
-    .number()
-    .positive()
-    .describe('Burn-rate coefficient of the source model, in the unit of the source.'),
+  burnRate: z.number().positive().describe('Burn-rate coefficient of the source model, in the unit of the source.'),
   form: z
     .object({ a0: z.number(), a1: z.number(), z1: z.number(), z2: z.number() })
     .describe('Coefficients of the form function of the source model.'),
@@ -109,25 +106,20 @@ const powderSourceModel = z.object({
     'Heat of explosion the source model uses, a typical value.',
   ),
   gamma: z.number().gt(1).describe('Ratio of specific heats the source model uses.'),
-  density: quantity('density', z.number().positive()).describe(
-    'Solid density of the grains the source model uses.',
-  ),
-  bulkDensity: quantity('density', z.number().positive())
-    .describe('Bulk density the source model uses.')
-    .optional(),
+  density: quantity('density', z.number().positive()).describe('Solid density of the grains the source model uses.'),
+  bulkDensity: quantity('density', z.number().positive()).describe('Bulk density the source model uses.').optional(),
   referenceTemperature: quantity('absoluteTemperature', z.number().positive()).describe(
     'Propellant temperature the source model values hold at.',
   ),
-  quality: z
-    .number()
-    .min(0)
-    .max(1)
-    .describe('Quality of the fit as the source rates it, from 0 to 1; 0: not rated.'),
+  quality: z.number().min(0).max(1).describe('Quality of the fit as the source rates it, from 0 to 1; 0: not rated.'),
 })
 
 /** The uses a maker states for a powder. */
-export const powderScopes: z.ZodEnum<{ rifle: 'rifle'; handgun: 'handgun'; shotgun: 'shotgun' }> =
-  z.enum(['rifle', 'handgun', 'shotgun'])
+export const powderScopes: z.ZodEnum<{ rifle: 'rifle'; handgun: 'handgun'; shotgun: 'shotgun' }> = z.enum([
+  'rifle',
+  'handgun',
+  'shotgun',
+])
 
 /** A powder whose maker states shotgun use only: the web app's metallic-cartridge runs leave it out. */
 export const shotgunOnly = (p: { scope?: readonly string[] | undefined }): boolean =>
@@ -140,17 +132,10 @@ const powderBurnRateCharts = z
       chart: z
         .object({
           manufacturer: recordId.describe("Id of the manufacturer record of the chart's maker."),
-          edition: z
-            .string()
-            .min(1)
-            .describe("The chart's edition as printed, or its publication date (ISO 8601)."),
+          edition: z.string().min(1).describe("The chart's edition as printed, or its publication date (ISO 8601)."),
         })
         .describe('The burn-rate chart: its maker and edition.'),
-      position: z
-        .number()
-        .int()
-        .positive()
-        .describe("Place of the powder in the chart's printed order, from 1."),
+      position: z.number().int().positive().describe("Place of the powder in the chart's printed order, from 1."),
       relative: z
         .number()
         .positive()
@@ -160,17 +145,12 @@ const powderBurnRateCharts = z
   )
   .min(1)
   .refine(
-    (entries) =>
-      new Set(entries.map((e) => `${e.chart.manufacturer} ${e.chart.edition}`)).size ===
-      entries.length,
+    (entries) => new Set(entries.map((e) => `${e.chart.manufacturer} ${e.chart.edition}`)).size === entries.length,
     { message: 'a chart is listed twice' },
   )
-  .describe(
-    "The powder's place in burn-rate charts as their makers publish them, one entry per chart.",
-  )
+  .describe("The powder's place in burn-rate charts as their makers publish them, one entry per chart.")
 
-const kernelLength = (description: string) =>
-  quantity('length', z.number().positive()).describe(description).optional()
+const kernelLength = (description: string) => quantity('length', z.number().positive()).describe(description).optional()
 
 const powderGrainDimensions = z
   .object({
@@ -209,10 +189,8 @@ const powderTransport = z
   .describe('Transport classification from the safety data sheet, one entry per UN or NA number.')
 
 /** Whether a source of the provenance passes `test`, given the source's own kind or the record's; none without provenance. */
-const anySource = (
-  p: Provenance | undefined,
-  test: (s: Source, kind: Provenance['kind']) => boolean,
-): boolean => p?.sources.some((s) => test(s, s.kind ?? p.kind)) ?? false
+const anySource = (p: Provenance | undefined, test: (s: Source, kind: Provenance['kind']) => boolean): boolean =>
+  p?.sources.some((s) => test(s, s.kind ?? p.kind)) ?? false
 
 const powderParser = z
   .object({
@@ -257,16 +235,10 @@ const powderParser = z
     needsProvenance('powder', p, ctx)
     if (
       p.interior &&
-      !anySource(
-        p.provenance,
-        (s, kind) => kind === 'fitted' && (!s.fields || s.fields.includes('interior')),
-      )
+      !anySource(p.provenance, (s, kind) => kind === 'fitted' && (!s.fields || s.fields.includes('interior')))
     )
       ctx.addIssue({ code: 'custom', path: ['interior'], message: 'needs a fitted source' })
-    if (
-      p.listedCartridges &&
-      !anySource(p.provenance, (s) => s.fields?.includes('listedCartridges') === true)
-    )
+    if (p.listedCartridges && !anySource(p.provenance, (s) => s.fields?.includes('listedCartridges') === true))
       ctx.addIssue({
         code: 'custom',
         path: ['listedCartridges'],
@@ -329,9 +301,7 @@ export const powder: z.ZodObject<{
       }>
     >
   >
-  transport: z.ZodOptional<
-    z.ZodArray<z.ZodObject<{ unNumber: z.ZodString; hazardClass: z.ZodString }>>
-  >
+  transport: z.ZodOptional<z.ZodArray<z.ZodObject<{ unNumber: z.ZodString; hazardClass: z.ZodString }>>>
   thermochemistry: z.ZodOptional<
     z.ZodObject<{
       loadingDensity: QuantitySchema
@@ -374,9 +344,7 @@ export const powder: z.ZodObject<{
        * stress on the bullet side area, oversize coefficient per percent, engraving fraction of
        * the start pressure. The record's energy and vivacity hold only with this law applied.
        */
-      resistance: z.ZodOptional<
-        z.ZodObject<{ stress: QuantitySchema; oversize: z.ZodNumber; engraving: z.ZodNumber }>
-      >
+      resistance: z.ZodOptional<z.ZodObject<{ stress: QuantitySchema; oversize: z.ZodNumber; engraving: z.ZodNumber }>>
       /** Training rows and cartridges of the fit; absent without a load-table fit. */
       trainingRows: z.ZodOptional<z.ZodNumber>
       trainingCartridges: z.ZodOptional<z.ZodNumber>

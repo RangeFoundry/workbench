@@ -101,10 +101,7 @@ export function FieldStrip({
                 notes={rowNotes(i.row, i18n)}
                 unit={{ now: now.unit, also: also.map((p) => p.unit) }}
               >
-                <Sized
-                  now={<span className="fact-number">{now.number}</span>}
-                  also={also.map((p) => p.number)}
-                />
+                <Sized now={<span className="fact-number">{now.number}</span>} also={also.map((p) => p.number)} />
               </Fact>
             )
           })}
@@ -114,9 +111,7 @@ export function FieldStrip({
         <FactCard icon={Globe}>
           <Fact
             label={i18n._({ id: 'fieldStrip.country', message: 'Country' })}
-            notes={[
-              i18n._({ id: 'fieldStrip.countryNote', message: 'Country of the manufacturer' }),
-            ]}
+            notes={[i18n._({ id: 'fieldStrip.countryNote', message: 'Country of the manufacturer' })]}
           >
             <Countries items={[country]} as="span" />
           </Fact>

@@ -90,15 +90,7 @@ function NoteEntry({ note }: { note: ResultNote }) {
 }
 
 /** The line's text: the first warning's sentence, said when a run brings it, else the counts. */
-function LineText({
-  notes,
-  counts,
-  announce,
-}: {
-  notes: ResultNote[]
-  counts: string[]
-  announce: boolean
-}) {
+function LineText({ notes, counts, announce }: { notes: ResultNote[]; counts: string[]; announce: boolean }) {
   const { t, tn } = useTranslation()
   const first = notes[0]
   // a warning is said by its visible line
@@ -120,9 +112,7 @@ function LineText({
         {first &&
           `${tn(notes.length, '{count} result note', '{count} result notes')}: ${t(noteLooks[first.kind].word)}: ${first.line}`}
       </p>
-      <span className="result-notes-counts">
-        {first ? counts.join(', ') : t('No notes for this result.')}
-      </span>
+      <span className="result-notes-counts">{first ? counts.join(', ') : t('No notes for this result.')}</span>
     </>
   )
 }
@@ -135,9 +125,7 @@ export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
   const id = useId()
   const first = notes[0]
   const warning = first?.kind === 'warning' ? first : undefined
-  const [warnings, messages, plain] = noteKinds.map(
-    (kind) => notes.filter((n) => n.kind === kind).length,
-  )
+  const [warnings, messages, plain] = noteKinds.map((kind) => notes.filter((n) => n.kind === kind).length)
   const counts = [
     warnings ? tn(warnings, '{count} warning', '{count} warnings') : '',
     messages ? tn(messages, '{count} message', '{count} messages') : '',
@@ -166,11 +154,7 @@ export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
             aria-controls={id}
             onClick={() => setOpen((v) => !v)}
           >
-            {open
-              ? t('Hide')
-              : warning
-                ? t('Show all ({count})', { count: notes.length })
-                : t('Show')}
+            {open ? t('Hide') : warning ? t('Show all ({count})', { count: notes.length }) : t('Show')}
           </Button>
         ) : (
           // without a note there is no list for the guide to end: the link stands in the line
@@ -181,12 +165,7 @@ export function ResultNotes({ ok }: { ok: Extract<Outcome, { kind: 'ok' }> }) {
           )
         )}
       </div>
-      <ul
-        id={id}
-        className="result-notes-list screen-only"
-        aria-label={t('Result notes')}
-        hidden={!open || !first}
-      >
+      <ul id={id} className="result-notes-list screen-only" aria-label={t('Result notes')} hidden={!open || !first}>
         {notes.map((n) => (
           <NoteEntry key={`${n.kind}:${n.line}`} note={n} />
         ))}

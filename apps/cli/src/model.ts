@@ -37,9 +37,7 @@ function closure(file: string, root: string, prefix: string) {
 
 /** The built files the record to load step, the water density, the unit conversion, the input checks and the seating read, which every model version shares. */
 function sharedFiles() {
-  const drawing = dirname(
-    dirname(fileURLToPath(import.meta.resolve('@rangefoundry/svg-drawings/seating'))),
-  )
+  const drawing = dirname(dirname(fileURLToPath(import.meta.resolve('@rangefoundry/svg-drawings/seating'))))
   const schema = dirname(fileURLToPath(import.meta.resolve('@rangefoundry/schema')))
   const units = dirname(fileURLToPath(import.meta.resolve('@rangefoundry/units')))
   const statistics = dirname(fileURLToPath(import.meta.resolve('@rangefoundry/statistics')))
@@ -92,8 +90,7 @@ export async function loadModel(spec: string): Promise<Model> {
   ]
   if (spec === builtInName) return { name: spec, interior, files: coreModel }
   const path = resolve(spec)
-  if (!existsSync(path))
-    throw new NoInputError(`the model ${spec} is neither "${builtInName}" nor a file`)
+  if (!existsSync(path)) throw new NoInputError(`the model ${spec} is neither "${builtInName}" nor a file`)
   let loaded: { interior?: unknown }
   try {
     loaded = await import(pathToFileURL(path).href)

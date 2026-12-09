@@ -26,11 +26,7 @@ export function labelText(
     return `${greek[d.symbol] ?? d.symbol} ${angleText(d.value)}`
   }
   const value =
-    d.symbol === 'Rt/R'
-      ? String(d.value)
-      : fixed && unit === 'mm'
-        ? fixedMm(d.value)
-        : lengthText(d.value, unit)
+    d.symbol === 'Rt/R' ? String(d.value) : fixed && unit === 'mm' ? fixedMm(d.value) : lengthText(d.value, unit)
   const text = `${d.kind === 'diameter' ? face.diameterSign : ''}${d.symbol} ${value}`
   return d.derived ? `(${text})` : text
 }

@@ -19,9 +19,7 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { powderDesignNote } from '../lib/powder-designs.ts'
 import { typedSpec } from '../lib/record-specs.ts'
 import { formatQuantity, msText, withUnit } from '../lib/units.ts'
-import englishMessages from '../locales/en/components/charge-target-dialog.json' with {
-  type: 'json',
-}
+import englishMessages from '../locales/en/components/charge-target-dialog.json' with { type: 'json' }
 import { AppModal } from './app-modal.tsx'
 import { useLoad } from './workbench-context.ts'
 import { notReached } from './workbench-outcome.ts'
@@ -114,8 +112,7 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
       if (controller.signal.aborted) return
       setAnswer({ request, ...answerOf(res, json, kind, system, asPercent) })
     } catch {
-      if (!controller.signal.aborted)
-        setAnswer({ request, kind: 'failed', text: (t) => t(notReached) })
+      if (!controller.signal.aborted) setAnswer({ request, kind: 'failed', text: (t) => t(notReached) })
     } finally {
       if (running.current === controller) setPending(false)
     }

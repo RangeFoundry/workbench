@@ -43,8 +43,7 @@ const powderMatch = z.object({
 function renameReason(kind: KeyKind, retired: unknown, added: unknown): string | undefined {
   if (kind === 'powders') {
     const [a, b] = [powderMatch.parse(retired), powderMatch.parse(added)]
-    const same =
-      a.manufacturer === b.manufacturer && a.sourceModel.burnRate === b.sourceModel.burnRate
+    const same = a.manufacturer === b.manufacturer && a.sourceModel.burnRate === b.sourceModel.burnRate
     return same ? 'same maker and Ba' : undefined
   }
   const [a, b] = [bulletMatch.parse(retired), bulletMatch.parse(added)]

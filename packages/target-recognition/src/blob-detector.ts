@@ -55,9 +55,7 @@ const sigmaOf = (r: number) => Math.sqrt(((2 * r + 1) ** 2 - 1) / 4)
 
 /** The box radii of the scales `factors` times D, without repeats, smallest first. */
 export const radiiOf = (D: number, factors: number[]): number[] => [
-  ...new Set(
-    factors.map((f) => Math.max(1, Math.round((Math.sqrt(4 * (f * D) ** 2 + 1) - 1) / 2))),
-  ),
+  ...new Set(factors.map((f) => Math.max(1, Math.round((Math.sqrt(4 * (f * D) ** 2 + 1) - 1) / 2)))),
 ]
 
 /** sigma² times the smaller-magnitude eigenvalue where both are negative (a bright blob), so a ring line, with one eigenvalue near 0, gives none. */
@@ -78,8 +76,7 @@ function response(P: Float32Array, w: number, h: number, r: number): Float32Arra
       // the larger eigenvalue; both are negative when it is
       const mid = (lxx + lyy) / 2
       if (mid >= 0) continue
-      const lxy =
-        (f32(B, i + w + 1) - f32(B, i + w - 1) - f32(B, i - w + 1) + f32(B, i - w - 1)) / 4
+      const lxy = (f32(B, i + w + 1) - f32(B, i + w - 1) - f32(B, i - w + 1) + f32(B, i - w - 1)) / 4
       const dd = (lxx - lyy) / 2
       const larger = mid + Math.sqrt(dd * dd + lxy * lxy)
       if (larger < 0) R[i] = -k * larger
@@ -109,18 +106,12 @@ export function sigmaAt(sp: Space, i: number, count: number = sp.radii.length): 
   if (!(den < 0)) return sigma
   const t = clamp((0.5 * (y0 - y2)) / den, -0.5, 0.5)
   return Math.exp(
-    Math.log(sigma) +
-      (t * (Math.log(sigmaOf(nth(radii, a + 1))) - Math.log(sigmaOf(nth(radii, a - 1))))) / 2,
+    Math.log(sigma) + (t * (Math.log(sigmaOf(nth(radii, a + 1))) - Math.log(sigmaOf(nth(radii, a - 1))))) / 2,
   )
 }
 
 /** Strongest first; maxima over space and the first `count` scales, one peak within 0.8 D. */
-export function peaksOf(
-  sp: Space,
-  inside: Uint8Array,
-  D: number,
-  count: number = sp.radii.length,
-): Peak[] {
+export function peaksOf(sp: Space, inside: Uint8Array, D: number, count: number = sp.radii.length): Peak[] {
   const { w, h, Rs } = sp
   const M = new Float32Array(w * h)
   for (let a = 0; a < count; a++) {
@@ -147,12 +138,7 @@ export function peaksOf(
 }
 
 /** The pixels inside the mask whose positive response no neighbor beats (ties go to the lower index). */
-function localMaxima(
-  M: Float32Array,
-  inside: Uint8Array,
-  w: number,
-  h: number,
-): Array<{ i: number; v: number }> {
+function localMaxima(M: Float32Array, inside: Uint8Array, w: number, h: number): Array<{ i: number; v: number }> {
   const cand: Array<{ i: number; v: number }> = []
   for (let y = 1; y < h - 1; y++)
     for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) {

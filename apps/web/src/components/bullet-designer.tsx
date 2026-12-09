@@ -158,13 +158,9 @@ const StartSearch = memo(function StartSearch({
       <RecordSearch<BulletSummary>
         kind="bullets"
         label={i18n._({ id: 'bulletDesigner.startFromRecord', message: 'Start from a record' })}
-        chosen={
-          chosen ?? i18n._({ id: 'bulletDesigner.startFromRecord', message: 'Start from a record' })
-        }
+        chosen={chosen ?? i18n._({ id: 'bulletDesigner.startFromRecord', message: 'Start from a record' })}
         picked={chosen !== undefined}
-        describe={(b) =>
-          `${productLabel(b, names)}, ${withUnit('mass', system, toSi('mass', b.mass))}`
-        }
+        describe={(b) => `${productLabel(b, names)}, ${withUnit('mass', system, toSi('mass', b.mass))}`}
         onSelect={(b) => start(b.id)}
         noneText={i18n._({ id: 'bulletDesigner.noBulletFound', message: 'No bullet found' })}
         unreachableText={i18n._({
@@ -267,11 +263,7 @@ const changedText = (changed: DesignerSpec, design: Design, i18n: I18n) => {
 }
 
 /** The polite line: the refusal, else the last change and that the drawing updated. */
-const announcement = (
-  refusal: { reason: string } | undefined,
-  change: string | undefined,
-  i18n: I18n,
-) =>
+const announcement = (refusal: { reason: string } | undefined, change: string | undefined, i18n: I18n) =>
   refusal
     ? i18n._({
         id: 'bulletDesigner.drawingNotUpdated',
@@ -357,9 +349,7 @@ const printRows = (design: Design, manufacturer: string | undefined, i18n: I18n)
       [/*i18n*/ { id: 'bulletDesigner.manufacturer', message: 'Manufacturer' }, manufacturer],
       [/*i18n*/ { id: 'bulletDesigner.name', message: 'Name' }, design.name],
     ] as const
-  ).flatMap(([label, text]): FieldRow[] =>
-    text ? [{ label: verbatim(i18n._(label)), text }] : [],
-  ),
+  ).flatMap(([label, text]): FieldRow[] => (text ? [{ label: verbatim(i18n._(label)), text }] : [])),
   ...(Object.keys(choiceLabels) as ChoiceKey[]).flatMap((k): FieldRow[] =>
     design.choices[k]
       ? [
@@ -372,9 +362,7 @@ const printRows = (design: Design, manufacturer: string | undefined, i18n: I18n)
   ),
   ...designerSpecs.flatMap((s): FieldRow[] => {
     const si = design.fields[s.key]?.si
-    return si === undefined
-      ? []
-      : [{ label: verbatim(i18n._(s.label)), value: { quantity: s.quantity, si } }]
+    return si === undefined ? [] : [{ label: verbatim(i18n._(s.label)), value: { quantity: s.quantity, si } }]
   }),
 ]
 
@@ -384,8 +372,7 @@ export function BulletDesigner() {
   const { i18n } = useLingui()
   const manufacturers = useManufacturers()
   const reloadManufacturers = manufacturers.reload
-  const labelOf = (d: Design) =>
-    productLabel({ name: d.name, manufacturerName: manufacturers.nameOf(d.manufacturer) })
+  const labelOf = (d: Design) => productLabel({ name: d.name, manufacturerName: manufacturers.nameOf(d.manufacturer) })
   const {
     system,
     history,
@@ -422,10 +409,7 @@ export function BulletDesigner() {
 
   const [photoOpen, setPhotoOpen] = useState(false)
   const photoButton = useRef<HTMLButtonElement>(null)
-  const e = useMemo(
-    () => evaluate(design, system, history.last, t, i18n),
-    [design, system, history.last, t, i18n],
-  )
+  const e = useMemo(() => evaluate(design, system, history.last, t, i18n), [design, system, history.last, t, i18n])
   const lastGood = useRef<Drawing | undefined>(undefined)
   if (e.drawing) lastGood.current = e.drawing
   const drawing = e.drawing ?? lastGood.current
@@ -439,12 +423,8 @@ export function BulletDesigner() {
   const revertTo = revertOf(design, dispatch)
 
   const errorOf = (key: string) =>
-    fieldError(
-      designerSpecs.find((s) => s.key === key) as DesignerSpec,
-      design.fields[key],
-      system,
-      i18n,
-    ) ?? (e.refusal?.field === key ? e.refusal.reason : undefined)
+    fieldError(designerSpecs.find((s) => s.key === key) as DesignerSpec, design.fields[key], system, i18n) ??
+    (e.refusal?.field === key ? e.refusal.reason : undefined)
 
   const groupFields = (g: Group) => (
     <div className="prop-grid designer-grid">
@@ -491,8 +471,7 @@ export function BulletDesigner() {
     id: 'bulletDesigner.outline',
     message: 'Outline, {name}',
     values: {
-      name:
-        labelOf(design) || i18n._({ id: 'bulletDesigner.newBulletName', message: 'new bullet' }),
+      name: labelOf(design) || i18n._({ id: 'bulletDesigner.newBulletName', message: 'new bullet' }),
     },
   })
   const { assumed, notes: drawn } = drawingNotes(drawing, i18n)
@@ -612,9 +591,7 @@ export function BulletDesigner() {
           id: 'bulletDesigner.computedDesign',
           message: 'Computed from the design: {values}.',
           values: {
-            values: e.computed
-              .map((r) => `${rowLabel(r, system, i18n)} ${rowValue(r, system, i18n)}`)
-              .join(', '),
+            values: e.computed.map((r) => `${rowLabel(r, system, i18n)} ${rowValue(r, system, i18n)}`).join(', '),
           },
         })
       : ''
@@ -663,21 +640,14 @@ export function BulletDesigner() {
             model={drawing.screen}
             linked
           />
-          {printed && (
-            <PrintDrawing
-              profile={printed.profile}
-              title={title}
-              unit={drawingLengthUnit(system)}
-            />
-          )}
+          {printed && <PrintDrawing profile={printed.profile} title={title} unit={drawingLengthUnit(system)} />}
           {/* on screen the legend line and the notes behind a button, in print every note */}
           <figcaption>
             <span className="screen-only designer-legend">
               {assumed
                 ? i18n._({
                     id: 'bulletDesigner.dashedDrawnAssumedShape',
-                    message:
-                      'Dashed: drawn from an assumed shape. Derived and assumed values are not dimensioned.',
+                    message: 'Dashed: drawn from an assumed shape. Derived and assumed values are not dimensioned.',
                   })
                 : i18n._({
                     id: 'bulletDesigner.derivedAssumedNotDimensioned',
@@ -686,21 +656,13 @@ export function BulletDesigner() {
             </span>
             <DrawingNotes notes={notes} />
             <span className="print-only">
-              {i18n._({ id: 'bulletDesigner.drawingDesign', message: 'Drawing of the design.' })}{' '}
-              {notes.join(' ')}
+              {i18n._({ id: 'bulletDesigner.drawingDesign', message: 'Drawing of the design.' })} {notes.join(' ')}
             </span>
           </figcaption>
         </figure>
       )}
       {/* two reserved lines, so the drawing keeps its height; all of it in the title */}
-      <Text
-        component="p"
-        inherit
-        fz="sm"
-        m="0.25rem 0 0"
-        className="derived-line"
-        title={computed || undefined}
-      >
+      <Text component="p" inherit fz="sm" m="0.25rem 0 0" className="derived-line" title={computed || undefined}>
         {computed}
       </Text>
       <div className="print-only">
@@ -726,10 +688,7 @@ export function BulletDesigner() {
         onFocus={(ev) => mark(ev.target)}
         onBlur={() => mark(null)}
         onPointerOver={(ev) =>
-          mark(
-            (ev.target as Element).closest('.designer-field[data-symbol]') ??
-              document.activeElement,
-          )
+          mark((ev.target as Element).closest('.designer-field[data-symbol]') ?? document.activeElement)
         }
         onPointerLeave={() => mark(document.activeElement)}
       >

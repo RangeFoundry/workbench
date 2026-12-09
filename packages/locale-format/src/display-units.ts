@@ -1,10 +1,4 @@
-import {
-  conversions,
-  fromSi,
-  type QuantityKind,
-  toSi,
-  waterDensityGramsPerCm3,
-} from '@rangefoundry/units'
+import { conversions, fromSi, type QuantityKind, toSi, waterDensityGramsPerCm3 } from '@rangefoundry/units'
 
 /** Every value is held in SI; a unit converts to and from SI and has a fixed number of decimals, the customary factors those of `conversions` in `@rangefoundry/units`. */
 export interface Unit {
@@ -227,8 +221,7 @@ const isQuantity = (q: string): q is Quantity => Object.hasOwn(unitsOf, q)
 
 const quantities = Object.keys(unitsOf).filter(isQuantity)
 
-const isUnitOf = <U extends string>(table: { readonly [K in U]: Unit }, id: string): id is U =>
-  Object.hasOwn(table, id)
+const isUnitOf = <U extends string>(table: { readonly [K in U]: Unit }, id: string): id is U => Object.hasOwn(table, id)
 
 /** The unit `id` of `q`, the preset's unit `fallback` for an id that `q` has not. */
 function unitOf<Q extends Quantity>(q: Q, id: string, fallback: UnitIds[Q]): Unit {
@@ -241,10 +234,7 @@ export function resolveUnits({ preset, overrides }: UnitChoice): UnitSystem {
   const ids = presetUnitIds[preset]
   const chosen = (q: Quantity) => overrides[q] ?? ids[q]
   const system = Object.fromEntries(
-    quantities.map((q) => [
-      q,
-      unitOf(q, chosen(q === 'temperatureDifference' ? 'temperature' : q), ids[q]),
-    ]),
+    quantities.map((q) => [q, unitOf(q, chosen(q === 'temperatureDifference' ? 'temperature' : q), ids[q])]),
   )
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fromEntries drops the keys: `quantities` holds every one
   return system as UnitSystem
@@ -262,12 +252,7 @@ function keptOverrides(preset: PresetId, value: unknown): UnitChoice['overrides'
   const kept: UnitChoice['overrides'] = {}
   if (typeof value !== 'object' || value === null) return kept
   for (const [q, id] of Object.entries(value))
-    if (
-      isQuantity(q) &&
-      typeof id === 'string' &&
-      Object.hasOwn(unitsOf[q], id) &&
-      presetUnitIds[preset][q] !== id
-    )
+    if (isQuantity(q) && typeof id === 'string' && Object.hasOwn(unitsOf[q], id) && presetUnitIds[preset][q] !== id)
       kept[q] = id
   return kept
 }

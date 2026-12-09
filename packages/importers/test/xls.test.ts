@@ -152,9 +152,7 @@ describe('readWorkbook on .xls: short sectors, empty texts and cell records', ()
   it('reads empty texts written as LabelSst cells', async () => {
     const book = await readWorkbook(xls(sheets, { empty: true }))
     const twin = await readWorkbook(xlsx(sheets))
-    expect(book.worksheets[0]?.rows.flat().length).toBeGreaterThan(
-      defined(twin.worksheets[0]).rows.flat().length,
-    )
+    expect(book.worksheets[0]?.rows.flat().length).toBeGreaterThan(defined(twin.worksheets[0]).rows.flat().length)
     expect(parseShotViewWorkbook(book)).toEqual(parseShotViewWorkbook(twin))
   })
 
@@ -181,10 +179,7 @@ describe('readWorkbook on .xls: strings across Continue records', () => {
     const r = await readWorkbook(new Uint8Array(compoundFile([{ name: 'Workbook', data: stream }])))
     expect(r.worksheets[0]?.rows).toEqual([['x'.repeat(18), long, 'rich', 'phon', 'both', 'tail']])
     expect(sst(strings, 24).length).toBeGreaterThan(sst(strings).length)
-    const continued = [
-      formula(0, 0, formulaOther(0)),
-      stringRecord(0x0207, Buffer.alloc(0), 'continued string', 8),
-    ]
+    const continued = [formula(0, 0, formulaOther(0)), stringRecord(0x0207, Buffer.alloc(0), 'continued string', 8)]
     const s = await readWorkbook(xls([{ name: 'S', records: continued }]))
     expect(s.worksheets[0]?.rows).toEqual([['continued string']])
   })
@@ -201,13 +196,7 @@ describe('readWorkbook on .xls: strings across Continue records', () => {
 
 describe('readWorkbook on .xls: charts and hidden worksheets', () => {
   it('leaves out embedded charts and chart sheets and reads hidden worksheets', async () => {
-    const chart = [
-      record(0x005d, Buffer.alloc(4)),
-      bof(0x0020),
-      numberCell(5, 0, 1),
-      record(EOF),
-      numberCell(1, 0, 7),
-    ]
+    const chart = [record(0x005d, Buffer.alloc(4)), bof(0x0020), numberCell(5, 0, 1), record(EOF), numberCell(1, 0, 7)]
     const r = await readWorkbook(
       xls([
         { name: 'S', records: chart },
@@ -231,11 +220,9 @@ const patched = (patch: (file: Buffer, layout: Layout) => void) => xls(one, { pa
 /** The first sector of the Workbook stream. */
 const start = (l: Layout) => l.starts[0] as number
 /** A file whose Workbook stream lies in the mini stream, with `patch` applied to its bytes. */
-const miniPatched = (patch: (file: Buffer, layout: Layout) => void) =>
-  xls([{ name: 'S', rows }], { patch })
+const miniPatched = (patch: (file: Buffer, layout: Layout) => void) => xls([{ name: 'S', rows }], { patch })
 /** A file of one worksheet with `records`, read. */
-const readCells = (records: Buffer[], strings?: string[]) =>
-  fail(xls([{ name: 'S', records }], { strings }))
+const readCells = (records: Buffer[], strings?: string[]) => fail(xls([{ name: 'S', records }], { strings }))
 
 describe('readWorkbook .xls refusals: compound files', () => {
   it('refuses malformed compound files', async () => {
@@ -249,21 +236,22 @@ describe('readWorkbook .xls refusals: compound files', () => {
       code: 'cfbVersion',
       params: { version: 3, shift: 12 },
     })
-    expect(
-      await rejection(fail(patched((f, l) => f.writeUInt32LE(start(l), l.fatEntry(start(l)))))),
-    ).toMatchObject({ code: 'cfbChainLoops' })
-    expect(
-      await rejection(fail(patched((f, l) => f.writeUInt32LE(0xfffffffe, l.fatEntry(start(l)))))),
-    ).toEqual({ code: 'cfbChainEnds', params: {} })
-    expect(
-      await rejection(fail(patched((f, l) => f.writeUInt32LE(100000, l.fatEntry(start(l)))))),
-    ).toEqual({ code: 'cfbSectorOutside', params: { sector: 100000 } })
-    expect(await rejection(fail(patched((f, l) => f.writeUInt32LE(1, l.entry(1) + 0x48))))).toEqual(
-      { code: 'cfbEntryRepeated', params: { entry: 1 } },
-    )
-    expect(
-      await rejection(fail(patched((f, l) => f.writeUInt32LE(9437184, l.entry(1) + 0x78)))),
-    ).toEqual({
+    expect(await rejection(fail(patched((f, l) => f.writeUInt32LE(start(l), l.fatEntry(start(l))))))).toMatchObject({
+      code: 'cfbChainLoops',
+    })
+    expect(await rejection(fail(patched((f, l) => f.writeUInt32LE(0xfffffffe, l.fatEntry(start(l))))))).toEqual({
+      code: 'cfbChainEnds',
+      params: {},
+    })
+    expect(await rejection(fail(patched((f, l) => f.writeUInt32LE(100000, l.fatEntry(start(l))))))).toEqual({
+      code: 'cfbSectorOutside',
+      params: { sector: 100000 },
+    })
+    expect(await rejection(fail(patched((f, l) => f.writeUInt32LE(1, l.entry(1) + 0x48))))).toEqual({
+      code: 'cfbEntryRepeated',
+      params: { entry: 1 },
+    })
+    expect(await rejection(fail(patched((f, l) => f.writeUInt32LE(9437184, l.entry(1) + 0x78))))).toEqual({
       code: 'cfbStreamTooLarge',
       params: { stream: 'Workbook', declared: 9437184, limit: 8388608 },
     })
@@ -322,9 +310,9 @@ describe('readWorkbook .xls refusals: the root entry and the mini stream', () =>
       code: 'cfbNoMiniStream',
       params: {},
     })
-    expect(
-      await rejection(fail(miniPatched((f, l) => f.writeUInt32LE(64, l.entry(0) + 0x78)))),
-    ).toMatchObject({ code: 'cfbMiniSectorOutside' })
+    expect(await rejection(fail(miniPatched((f, l) => f.writeUInt32LE(64, l.entry(0) + 0x78))))).toMatchObject({
+      code: 'cfbMiniSectorOutside',
+    })
   })
 })
 
@@ -400,17 +388,16 @@ describe('readWorkbook .xls refusals: BIFF8 records', () => {
     })
     const cut = workbookStream([{ name: 'S', rows }])
     expect(
-      await rejection(
-        fail(compoundFile([{ name: 'Workbook', data: cut.subarray(0, cut.length - 2) }])),
-      ),
+      await rejection(fail(compoundFile([{ name: 'Workbook', data: cut.subarray(0, cut.length - 2) }]))),
     ).toMatchObject({ code: 'xlsRecordPastEnd' })
     expect(await rejection(fail(xls([{ name: 'S', rows }], { noSheetEof: true })))).toEqual({
       code: 'xlsWorksheetNoEof',
       params: { sheet: 1 },
     })
-    expect(
-      await rejection(fail(xls([{ name: 'S', rows }], { positions: (p) => p.map((x) => x + 4) }))),
-    ).toEqual({ code: 'xlsWorksheetNoBof', params: { sheet: 1 } })
+    expect(await rejection(fail(xls([{ name: 'S', rows }], { positions: (p) => p.map((x) => x + 4) })))).toEqual({
+      code: 'xlsWorksheetNoBof',
+      params: { sheet: 1 },
+    })
     expect(
       await rejection(
         fail(
@@ -486,9 +473,10 @@ describe('readWorkbook .xls refusals: bad cells', () => {
       code: 'xlsNumberNotFinite',
       params: { cell: 'A1', worksheet: 1 },
     })
-    expect(
-      await rejection(readCells([formula(0, 0, formulaOther(0)), numberCell(0, 1, 1)])),
-    ).toEqual({ code: 'xlsFormulaNoString', params: { cell: 'A1', worksheet: 1 } })
+    expect(await rejection(readCells([formula(0, 0, formulaOther(0)), numberCell(0, 1, 1)]))).toEqual({
+      code: 'xlsFormulaNoString',
+      params: { cell: 'A1', worksheet: 1 },
+    })
     const wrong = mulRk(0, 0, [rkInt(1), rkInt(2)])
     wrong.writeUInt16LE(5, wrong.length - 2)
     expect(await rejection(readCells([wrong]))).toMatchObject({ code: 'xlsCellsMismatch' })

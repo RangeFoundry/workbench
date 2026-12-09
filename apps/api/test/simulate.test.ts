@@ -213,9 +213,7 @@ describe('POST /interior/load-file', () => {
   })
 
   it('applies the bore resistance of the powder record and gives the load ratio', async () => {
-    const sim = await simulate(
-      file({ siValues, cartridge: 'beta-pistol', bullet: longBullet.id, powder: fitted.id }),
-    )
+    const sim = await simulate(file({ siValues, cartridge: 'beta-pistol', bullet: longBullet.id, powder: fitted.id }))
     const load = interiorLoad(withPowder(fitted))
     const { resistance } = recordResistance(fitted, {
       boreDiameter: load.chamber.boreDiameter,
@@ -315,9 +313,7 @@ describe('POST /interior/load-file', () => {
 
   it('takes the engraving pressure and length as inputs: a ramp from the pressure to 0 over the length', async () => {
     const [engravingPressure, engravingLength] = [4e7, 0.01]
-    const sim = await simulate(
-      file({ siValues: { ...siValues, engravingPressure, engravingLength } }),
-    )
+    const sim = await simulate(file({ siValues: { ...siValues, engravingPressure, engravingLength } }))
     const int = await interior({
       model: 'm3',
       load: {
@@ -332,9 +328,7 @@ describe('POST /interior/load-file', () => {
     })
     expect(sim.body.summary.muzzleVelocity).toBe(int.body.result.muzzleVelocity)
     // the ramp holds the bullet while the pressure builds: another peak and velocity
-    expect(sim.body.summary.muzzleVelocity).not.toBe(
-      (await simulate(file({ siValues }))).body.summary.muzzleVelocity,
-    )
+    expect(sim.body.summary.muzzleVelocity).not.toBe((await simulate(file({ siValues }))).body.summary.muzzleVelocity)
   })
 
   it('names the engraving value that has no record to complete it, at its key in the file', async () => {
@@ -348,14 +342,7 @@ describe('POST /interior/load-file', () => {
         payload: file({ siValues: { ...siValues, ...given } }),
       })
       expect(res.statusCode).toBe(400)
-      expect(res.json().issues[0].path).toEqual([
-        'records',
-        0,
-        'data',
-        'analysis',
-        'overrides',
-        missing,
-      ])
+      expect(res.json().issues[0].path).toEqual(['records', 0, 'data', 'analysis', 'overrides', missing])
     }
     // a record whose law has friction only has no ramp either
     const data = { cartridge: 'beta-pistol', bullet: longBullet.id, powder: fitted.id }
@@ -365,14 +352,7 @@ describe('POST /interior/load-file', () => {
       payload: file({ ...data, siValues: { ...siValues, engravingLength: 0.01 } }),
     })
     expect(res.statusCode).toBe(400)
-    expect(res.json().issues[0].path).toEqual([
-      'records',
-      0,
-      'data',
-      'analysis',
-      'overrides',
-      'engravingPressure',
-    ])
+    expect(res.json().issues[0].path).toEqual(['records', 0, 'data', 'analysis', 'overrides', 'engravingPressure'])
   })
 
   describe('with a record ramp', () => {
@@ -400,10 +380,7 @@ describe('POST /interior/load-file', () => {
       ])
     })
 
-    for (const values of [{ engravingPressure: 4e6 }, { engravingLength: 0.01 }] as Record<
-      string,
-      number
-    >[]) {
+    for (const values of [{ engravingPressure: 4e6 }, { engravingLength: 0.01 }] as Record<string, number>[]) {
       it(`completes the record ramp with ${Object.keys(values)[0]} alone`, async () => {
         const sim = await simulate(file({ ...data, siValues: { ...siValues, ...values } }))
         expect(sim.status).toBe(200)
@@ -440,14 +417,7 @@ describe('POST /interior/load-file', () => {
           payload: file({ siValues: { ...siValues, ...other, [key]: value } }),
         })
         expect(res.statusCode).toBe(400)
-        expect(res.json().issues[0].path).toEqual([
-          'records',
-          0,
-          'data',
-          'analysis',
-          'overrides',
-          key,
-        ])
+        expect(res.json().issues[0].path).toEqual(['records', 0, 'data', 'analysis', 'overrides', key])
       })
 
     it('names the key before any record is read', async () => {
@@ -457,26 +427,12 @@ describe('POST /interior/load-file', () => {
         payload: file({ powder: 'unknown', siValues: { ...siValues, boreFriction: -1 } }),
       })
       expect(res.statusCode).toBe(400)
-      expect(res.json().issues[0].path).toEqual([
-        'records',
-        0,
-        'data',
-        'analysis',
-        'overrides',
-        'boreFriction',
-      ])
+      expect(res.json().issues[0].path).toEqual(['records', 0, 'data', 'analysis', 'overrides', 'boreFriction'])
     })
 
     it('takes 0 for a leak area, a bore friction and an engraving pressure', async () => {
-      for (const extra of [
-        { leakArea: 0 },
-        { boreFriction: 0 },
-        { engravingPressure: 0, engravingLength: 0.01 },
-      ])
-        expect(
-          (await simulate(file({ siValues: { ...siValues, ...extra } }))).status,
-          JSON.stringify(extra),
-        ).toBe(200)
+      for (const extra of [{ leakArea: 0 }, { boreFriction: 0 }, { engravingPressure: 0, engravingLength: 0.01 }])
+        expect((await simulate(file({ siValues: { ...siValues, ...extra } }))).status, JSON.stringify(extra)).toBe(200)
     })
   })
 
@@ -509,24 +465,20 @@ describe('POST /interior/load-file', () => {
     const ladder = { stepCount: 3, chargeStep: 0.0001, direction: 'around' }
     const { status, body } = await simulate(file({ siValues, ladder }))
     expect(status).toBe(200)
-    expect(body.ladderSteps.map((s: { charge: number }) => s.charge)).toEqual([
-      0.0027, 0.0028, 0.0029,
-    ])
+    expect(body.ladderSteps.map((s: { charge: number }) => s.charge)).toEqual([0.0027, 0.0028, 0.0029])
     expect(body.shown).toBe(1)
     expect(body.summary).toEqual(body.ladderSteps[1].summary)
     const down = await simulate(file({ siValues, ladder: { ...ladder, direction: 'down' } }))
     expect(down.body.shown).toBe(0)
     expect(down.body.summary.peakPressure).toBe(body.ladderSteps[1].summary.peakPressure)
     // a ladder without a step size runs the charge alone
-    expect(
-      (await simulate(file({ siValues, ladder: { stepCount: 3, direction: 'up' } }))).body,
-    ).not.toHaveProperty('ladderSteps')
+    expect((await simulate(file({ siValues, ladder: { stepCount: 3, direction: 'up' } }))).body).not.toHaveProperty(
+      'ladderSteps',
+    )
   })
 
   it('states the ladder limits in the grams of the file', async () => {
-    const big = await simulate(
-      file({ siValues, ladder: { stepCount: 3, chargeStep: 0.011, direction: 'up' } }),
-    )
+    const big = await simulate(file({ siValues, ladder: { stepCount: 3, chargeStep: 0.011, direction: 'up' } }))
     expect(big.status).toBe(400)
     expect(big.body.issues).toMatchObject([
       {
@@ -535,9 +487,7 @@ describe('POST /interior/load-file', () => {
       },
     ])
     // 2.8 g down four steps of 1 g
-    const below = await simulate(
-      file({ siValues, ladder: { stepCount: 5, chargeStep: 0.001, direction: 'down' } }),
-    )
+    const below = await simulate(file({ siValues, ladder: { stepCount: 5, chargeStep: 0.001, direction: 'down' } }))
     expect(below.status).toBe(422)
     expect(below.body).toMatchObject({
       code: 'ladderChargeNotAboveZero',
@@ -627,9 +577,7 @@ describe('POST /interior/load-file', () => {
     const keep = ['volume', 'boreDiameter', 'boreArea', 'travel', 'twist', 'propellantTemperature']
     const typed = Object.fromEntries(keep.map((k) => [k, siValues[k as keyof typeof siValues]]))
     const data = { cartridge: 'beta-pistol', bullet: longBullet.id, powder: fitted.id }
-    const sparse = await simulate(
-      file({ ...data, siValues: { charge: siValues.charge, ...typed } }),
-    )
+    const sparse = await simulate(file({ ...data, siValues: { charge: siValues.charge, ...typed } }))
     expect(sparse.status).toBe(200)
     const powderValues = powderModelValues(fitted as never) as Record<string, number>
     const full = await simulate(
@@ -644,9 +592,7 @@ describe('POST /interior/load-file', () => {
     )
     expect(sparse.body.summary).toEqual(full.body.summary)
     // a typed value wins over the record's
-    const typedGamma = await simulate(
-      file({ ...data, siValues: { charge: siValues.charge, ...typed, gamma: 1.3 } }),
-    )
+    const typedGamma = await simulate(file({ ...data, siValues: { charge: siValues.charge, ...typed, gamma: 1.3 } }))
     expect(typedGamma.body.summary.peakPressure).not.toBe(sparse.body.summary.peakPressure)
   })
 
@@ -716,9 +662,7 @@ describe('POST /interior/load-file', () => {
     const { status, body } = await simulate(file({ siValues, cartridge: '' }))
     expect(status).toBe(422)
     expect(body.field).toBe('records.0.data.cartridge')
-    expect(body.message).toBe(
-      'The load has no cartridge: choose a cartridge record to simulate it.',
-    )
+    expect(body.message).toBe('The load has no cartridge: choose a cartridge record to simulate it.')
     // before the solver values: filling in those would only lead to this refusal
     const empty = await simulate(file({ cartridge: '' }))
     expect(empty.status).toBe(422)
@@ -740,9 +684,7 @@ describe('POST /interior/load-file, references', () => {
     for (const k of ['cartridge', 'bullet', 'powder']) {
       const res = await simulate(file({ siValues, [k]: user }))
       expect(res.status).toBe(400)
-      expect(res.body.issues.map((i: { path: unknown[] }) => i.path)).toEqual([
-        ['records', 0, 'data', k],
-      ])
+      expect(res.body.issues.map((i: { path: unknown[] }) => i.path)).toEqual([['records', 0, 'data', k]])
     }
   })
 
@@ -801,11 +743,7 @@ describe('POST /interior/load-file, 400 with the field path', () => {
       'extra',
     ])
     const record = { ...file({ siValues }).records[0], extra: 1 }
-    expect(await paths({ ...file({ siValues }), records: [record] })).toContainEqual([
-      'records',
-      0,
-      'extra',
-    ])
+    expect(await paths({ ...file({ siValues }), records: [record] })).toContainEqual(['records', 0, 'extra'])
     expect(await paths(file({ siValues }), '?extra=1')).toContainEqual(['extra'])
     expect(await paths(file({ siValues }), '?curves=yes')).toContainEqual(['curves'])
   })

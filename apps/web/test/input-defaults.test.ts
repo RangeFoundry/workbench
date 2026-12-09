@@ -29,9 +29,7 @@ describe('the default of each field', () => {
 
   it('takes the case volume from the cartridge record only', () => {
     expect(suggest({ cartridge }).volume).toEqual(capacity)
-    expect(suggest({ cartridge, firearm: gun, bullet, settingsBarrelLength: 0.4 }).volume).toEqual(
-      capacity,
-    )
+    expect(suggest({ cartridge, firearm: gun, bullet, settingsBarrelLength: 0.4 }).volume).toEqual(capacity)
     expect(suggest({ cartridge: { ...cartridge, capacity: undefined } }).volume).toBeUndefined()
     expect(suggest({ firearm: gun, bullet }).volume).toBeUndefined()
   })
@@ -58,12 +56,8 @@ describe('the default of each field', () => {
   it("drops the record's Q for a firearm with a measured bore or groove diameter", () => {
     const withQ = { ...cartridge, boreArea: 47.51e-6 }
     expect(suggest({ cartridge: withQ, firearm: gun }).boreArea?.si).toBe(47.51e-6)
-    expect(
-      suggest({ cartridge: withQ, firearm: { ...gun, grooveDiameter: 0.00785 } }).boreArea,
-    ).toBeUndefined()
-    expect(
-      suggest({ cartridge: withQ, firearm: { ...gun, boreDiameter: 0.00765 } }).boreArea,
-    ).toBeUndefined()
+    expect(suggest({ cartridge: withQ, firearm: { ...gun, grooveDiameter: 0.00785 } }).boreArea).toBeUndefined()
+    expect(suggest({ cartridge: withQ, firearm: { ...gun, boreDiameter: 0.00765 } }).boreArea).toBeUndefined()
   })
 
   it('takes the bore diameter from the record land diameter F, else from the bullet diameter', () => {
@@ -71,13 +65,9 @@ describe('the default of each field', () => {
       si: 0.00762,
       source: 'CIP land diameter F of 308 Win.',
     })
-    expect(
-      suggest({ cartridge: { ...cartridge, boreDiameter: undefined }, bullet }).boreDiameter?.si,
-    ).toBe(0.00782)
+    expect(suggest({ cartridge: { ...cartridge, boreDiameter: undefined }, bullet }).boreDiameter?.si).toBe(0.00782)
     expect(suggest({ bullet }).boreDiameter?.si).toBe(0.00782)
-    expect(
-      suggest({ cartridge: { ...cartridge, boreDiameter: undefined } }).boreDiameter,
-    ).toBeUndefined()
+    expect(suggest({ cartridge: { ...cartridge, boreDiameter: undefined } }).boreDiameter).toBeUndefined()
   })
 
   it('takes the twist from the gun, else from the record u, never from a class', () => {
@@ -107,13 +97,9 @@ describe('the default of each field', () => {
     expect([settings?.si, settings?.assumed]).toEqual([0.4, true])
     const byClass = suggest({ cartridge }).barrelLength
     expect([byClass?.si, byClass?.assumed]).toEqual([barrelLengthByClass.rifle, true])
-    expect(suggest({ cartridge: { ...cartridge, class: 'pistol' } }).barrelLength?.si).toBe(
-      barrelLengthByClass.pistol,
-    )
+    expect(suggest({ cartridge: { ...cartridge, class: 'pistol' } }).barrelLength?.si).toBe(barrelLengthByClass.pistol)
     // a gun without a barrel length falls through
-    expect(suggest({ cartridge, firearm: { name: 'Bare' } }).barrelLength?.si).toBe(
-      barrelLengthByClass.rifle,
-    )
+    expect(suggest({ cartridge, firearm: { name: 'Bare' } }).barrelLength?.si).toBe(barrelLengthByClass.rifle)
     // no cartridge, no class: only the gun or Settings give one
     expect(suggest({}).barrelLength).toBeUndefined()
     expect(suggest({ settingsBarrelLength: 0.4 }).barrelLength?.si).toBe(0.4)
@@ -155,9 +141,7 @@ describe('the chamber volume note', () => {
         derived: [volume],
       }),
     })
-    expect(
-      volumeNoteText(run(fromMeasured.volume?.si ?? 0, measuredCapacity), english.t),
-    ).toBeUndefined()
+    expect(volumeNoteText(run(fromMeasured.volume?.si ?? 0, measuredCapacity), english.t)).toBeUndefined()
     expect(volumeNoteText(run(fromRecord.volume?.si ?? 0, undefined), english.t)).toMatch(
       /^Chamber volume not measured: .*measured case capacity/,
     )
@@ -165,23 +149,15 @@ describe('the chamber volume note', () => {
 
   it('counts a record, a chosen capacity record and a typed volume as estimates', () => {
     // a record's capacity: no measured one entered
-    expect(volumeMeasured({ measuredCapacity: undefined, volume: 3.9e-6, derived: [3.9e-6] })).toBe(
-      false,
-    )
+    expect(volumeMeasured({ measuredCapacity: undefined, volume: 3.9e-6, derived: [3.9e-6] })).toBe(false)
     // typed over a measured capacity
-    expect(
-      volumeMeasured({ measuredCapacity, volume: 3.7e-6, derived: [measuredCapacity, 3.5e-6] }),
-    ).toBe(false)
+    expect(volumeMeasured({ measuredCapacity, volume: 3.7e-6, derived: [measuredCapacity, 3.5e-6] })).toBe(false)
     // no volume yet
-    expect(
-      volumeMeasured({ measuredCapacity, volume: undefined, derived: [measuredCapacity] }),
-    ).toBe(false)
+    expect(volumeMeasured({ measuredCapacity, volume: undefined, derived: [measuredCapacity] })).toBe(false)
   })
 
   it("counts the seated bullet's volume of a measured capacity as measured", () => {
-    expect(
-      volumeMeasured({ measuredCapacity, volume: 3.2e-6, derived: [measuredCapacity, 3.2e-6] }),
-    ).toBe(true)
+    expect(volumeMeasured({ measuredCapacity, volume: 3.2e-6, derived: [measuredCapacity, 3.2e-6] })).toBe(true)
   })
 
   it('says nothing without a result', () => {

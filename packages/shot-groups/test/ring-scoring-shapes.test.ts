@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  faceAlignment,
-  type ScoringFace,
-  scoreGroupOnFace,
-  scoreShot,
-} from '../src/ring-scoring.ts'
+import { faceAlignment, type ScoringFace, scoreGroupOnFace, scoreShot } from '../src/ring-scoring.ts'
 import { defined } from './defined.ts'
 
 const mmq = (value: number) => ({ value })

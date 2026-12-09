@@ -15,7 +15,5 @@ it('is not due in a Home Screen or Dock app, nor in a browser without navigator.
 })
 
 it('is not due once dismissed', () => {
-  expect(installNoticeDue({ standalone: false }, stored({ installNotice: 'dismissed' }))).toBe(
-    false,
-  )
+  expect(installNoticeDue({ standalone: false }, stored({ installNotice: 'dismissed' }))).toBe(false)
 })

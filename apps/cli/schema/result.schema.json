@@ -1206,14 +1206,7 @@
               "type": "object",
               "propertyNames": {
                 "type": "string",
-                "enum": [
-                  "unresolved",
-                  "invalid",
-                  "not-converged",
-                  "ill-conditioned",
-                  "underdetermined",
-                  "noUsableRow"
-                ]
+                "enum": ["unresolved", "invalid", "not-converged", "ill-conditioned", "underdetermined", "noUsableRow"]
               },
               "additionalProperties": {
                 "type": "integer",
@@ -3632,14 +3625,7 @@
                   "description": "Powders left out, one at a time, each without a value."
                 }
               },
-              "required": [
-                "rows",
-                "velocity",
-                "pressure",
-                "pressureByBasis",
-                "interval",
-                "powders"
-              ],
+              "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval", "powders"],
               "additionalProperties": false
             },
             "fit": {
@@ -4958,14 +4944,7 @@
                   "description": "Powders left out, one at a time, each without a value."
                 }
               },
-              "required": [
-                "rows",
-                "velocity",
-                "pressure",
-                "pressureByBasis",
-                "interval",
-                "powders"
-              ],
+              "required": ["rows", "velocity", "pressure", "pressureByBasis", "interval", "powders"],
               "additionalProperties": false
             },
             "fit": {
@@ -5846,14 +5825,7 @@
                 "additionalProperties": false
               }
             },
-            "required": [
-              "vivacity",
-              "factor",
-              "rows",
-              "cartridges",
-              "chiSquarePerDegree",
-              "iterations"
-            ],
+            "required": ["vivacity", "factor", "rows", "cartridges", "chiSquarePerDegree", "iterations"],
             "additionalProperties": false
           },
           "description": "By powder id: each powder fitted on its own."
@@ -5865,14 +5837,7 @@
           },
           "additionalProperties": {
             "type": "string",
-            "enum": [
-              "unresolved",
-              "invalid",
-              "not-converged",
-              "ill-conditioned",
-              "underdetermined",
-              "noUsableRow"
-            ]
+            "enum": ["unresolved", "invalid", "not-converged", "ill-conditioned", "underdetermined", "noUsableRow"]
           },
           "description": "By powder id, why a powder with interior parameters that the rows name got no value: the reason of the fit (with `--exponent family`, of the fit at the exponent of its family), or `noUsableRow` without a used training row."
         },

@@ -73,8 +73,7 @@ it('lists a discipline with its federation, distance in m, category, caliber cla
 })
 
 const facets = disciplineFacets(rows, new Map())
-const shownBy = (selected: Record<string, string[]>) =>
-  facetRows(rows, facets, selected).map((r) => r.id)
+const shownBy = (selected: Record<string, string[]>) => facetRows(rows, facets, selected).map((r) => r.id)
 
 it('shows the distance in the unit of the rule book and filters by either unit of a record that states both', () => {
   const both = { distance: 25, unit: 'm/yd' as const }
@@ -95,8 +94,7 @@ it('shows the distance in the unit of the rule book and filters by either unit o
   expect(shownBy({ dist: ['25yd'] })).toEqual(bdmp25)
   expect(shownBy({ dist: ['25m'] })).toEqual(expect.arrayContaining(bdmp25))
   expect(
-    disciplineStrip(defined(records.find((d) => d.id === bothIds[0])), linguiOf('en'), 'BDMP')[1]
-      ?.row,
+    disciplineStrip(defined(records.find((d) => d.id === bothIds[0])), linguiOf('en'), 'BDMP')[1]?.row,
   ).toMatchObject({
     text: expect.stringMatching(/^\d+ m \/ \d+ yd$/),
   })
@@ -145,9 +143,7 @@ it('gives the strip, the number, section, page and caliber classes, and the rule
     'Caliber classes',
     'Caliber classes from',
   ])
-  expect(defined(rowsOf[3]).text).toBe(
-    '9 mm pistol, .357 and .38 revolver, .44 revolver, .45 ACP pistol',
-  )
+  expect(defined(rowsOf[3]).text).toBe('9 mm pistol, .357 and .38 revolver, .44 revolver, .45 ACP pistol')
   expect(disciplineRuleBook(pistol)).toMatchObject({
     title: 'Sportordnung des Deutschen Schützenbundes, Stand 01.01.2027',
     section: '2.21',
@@ -187,9 +183,7 @@ it('counts per federation its disciplines and renders the list with the tabs and
   expect(out).toMatch(/role="tablist"[^>]*aria-label="Database"/)
   expect(out).toMatch(/aria-selected="true"[^>]*>(?:<[^>]+>)*Federations/)
   // the homepage link: the host as its name, no new window, no referrer
-  expect(out).toMatch(
-    /<a href="https:\/\/www\.dsb\.de\/"[^>]*rel="noopener noreferrer"[^>]*>dsb\.de<\/a>/,
-  )
+  expect(out).toMatch(/<a href="https:\/\/www\.dsb\.de\/"[^>]*rel="noopener noreferrer"[^>]*>dsb\.de<\/a>/)
 })
 
 it('names a homepage by its host without www', () => {
@@ -200,9 +194,7 @@ it('names a homepage by its host without www', () => {
 it('shows the rule facts a record states, converted where the unit differs, and nothing where it states none', () => {
   expect(ruleRows(undefined)).toEqual([])
   expect(
-    disciplineGroups(pistol, classes, linguiOf('en')).filter(
-      (g) => g.title && labelOf(g.title) === 'Rules',
-    ),
+    disciplineGroups(pistol, classes, linguiOf('en')).filter((g) => g.title && labelOf(g.title) === 'Rules'),
   ).toHaveLength(pistol.rules ? 1 : 0)
   const rows = ruleRows({
     firearm: 'long-gun',

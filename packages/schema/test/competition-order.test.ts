@@ -9,18 +9,20 @@ import {
   type DisciplineKey,
 } from '../src/index.ts'
 
-const d = (
-  federation: string,
-  number: string | undefined,
-  name = 'x',
-  distanceMm = 25000,
-): DisciplineKey => ({ federation, number, name, distanceMm })
+const d = (federation: string, number: string | undefined, name = 'x', distanceMm = 25000): DisciplineKey => ({
+  federation,
+  number,
+  name,
+  distanceMm,
+})
 /** An ISSF discipline: without a number, by category. */
-const issf = (
-  name: string,
-  distanceMm: number,
-  category?: DisciplineKey['category'],
-): DisciplineKey => ({ federation: 'issf', number: undefined, name, distanceMm, category })
+const issf = (name: string, distanceMm: number, category?: DisciplineKey['category']): DisciplineKey => ({
+  federation: 'issf',
+  number: undefined,
+  name,
+  distanceMm,
+  category,
+})
 const numbers = (items: DisciplineKey[]) => items.toSorted(compareDisciplines).map((x) => x.number)
 
 describe('compareNames, compareFederations and compareEvents', () => {
@@ -33,19 +35,16 @@ describe('compareNames, compareFederations and compareEvents', () => {
   })
 
   it('orders federations by abbreviation and events by distance, then name', () => {
-    expect([{ abbreviation: 'DSB' }, { abbreviation: 'BDS' }].toSorted(compareFederations)).toEqual(
-      [{ abbreviation: 'BDS' }, { abbreviation: 'DSB' }],
-    )
+    expect([{ abbreviation: 'DSB' }, { abbreviation: 'BDS' }].toSorted(compareFederations)).toEqual([
+      { abbreviation: 'BDS' },
+      { abbreviation: 'DSB' },
+    ])
     const events = [
       { distance: 100, name: 'B' },
       { distance: 25, name: 'Z' },
       { distance: 100, name: 'A' },
     ]
-    expect(events.toSorted(compareEvents).map((e) => `${e.distance} ${e.name}`)).toEqual([
-      '25 Z',
-      '100 A',
-      '100 B',
-    ])
+    expect(events.toSorted(compareEvents).map((e) => `${e.distance} ${e.name}`)).toEqual(['25 Z', '100 A', '100 B'])
   })
 })
 
@@ -97,14 +96,12 @@ describe('compareDisciplines with a prefix', () => {
   })
 
   it('VdRBw: a code with a dot or a tail keeps its prefix', () => {
-    expect(
-      numbers([
-        d('vdrbw', 'G-H 6'),
-        d('vdrbw', 'G-EK 1'),
-        d('vdrbw', 'G-.30 M1'),
-        d('vdrbw', 'G-H 10'),
-      ]),
-    ).toEqual(['G-.30 M1', 'G-EK 1', 'G-H 6', 'G-H 10'])
+    expect(numbers([d('vdrbw', 'G-H 6'), d('vdrbw', 'G-EK 1'), d('vdrbw', 'G-.30 M1'), d('vdrbw', 'G-H 10')])).toEqual([
+      'G-.30 M1',
+      'G-EK 1',
+      'G-H 6',
+      'G-H 10',
+    ])
   })
 
   it('ISSF: without a number by category, distance, then name', () => {
@@ -146,10 +143,7 @@ describe('compareDisciplines numbered and unnumbered', () => {
   })
 
   it('puts an unnumbered discipline without a category after those with one', () => {
-    const sorted = [
-      issf('Running Target', 10000),
-      issf('50m Rifle Prone', 50000, 'rifle'),
-    ].toSorted(compareDisciplines)
+    const sorted = [issf('Running Target', 10000), issf('50m Rifle Prone', 50000, 'rifle')].toSorted(compareDisciplines)
     expect(sorted.map((x) => x.name)).toEqual(['50m Rifle Prone', 'Running Target'])
   })
 })
@@ -185,11 +179,7 @@ describe('compareTargetFaces', () => {
 
   it('puts a face without a federation first and orders faces without a code by name', () => {
     const faces = [{ name: 'b' }, { federation: 'BDS', name: 'a' }, { name: 'a' }]
-    expect(faces.toSorted(compareTargetFaces)).toEqual([
-      { name: 'a' },
-      { name: 'b' },
-      { federation: 'BDS', name: 'a' },
-    ])
+    expect(faces.toSorted(compareTargetFaces)).toEqual([{ name: 'a' }, { name: 'b' }, { federation: 'BDS', name: 'a' }])
     expect(compareTargetFaces({ name: 'x' }, { name: 'x' })).toBe(0)
   })
 })

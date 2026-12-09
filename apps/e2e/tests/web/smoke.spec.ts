@@ -55,8 +55,7 @@ test('the exported data files are what the API answers', async ({ request }) => 
 test('a record page opens another without a page load, back and forward too', async ({ page }) => {
   const failed: string[] = []
   page.on('response', (r) => {
-    if (new URL(r.url()).pathname.endsWith('.txt') && r.status() >= 400)
-      failed.push(`${r.status()} ${r.url()}`)
+    if (new URL(r.url()).pathname.endsWith('.txt') && r.status() >= 400) failed.push(`${r.status()} ${r.url()}`)
   })
   // the only record this discipline links is in the sample: a link to a page the sample leaves out would log a 404
   await gotoHydrated(page, './disciplines/dsb-25m-pistole-revolver')
@@ -74,10 +73,7 @@ test('a record page opens another without a page load, back and forward too', as
   expect(failed).toEqual([])
 })
 
-test('the workbench runs a saved load in the browser as the API runs its file', async ({
-  page,
-  request,
-}) => {
+test('the workbench runs a saved load in the browser as the API runs its file', async ({ page, request }) => {
   await storeUnits(page)
   // the file of Save options > Download for the API goes to a file in the browser's own storage
   await page.addInitScript(() => {

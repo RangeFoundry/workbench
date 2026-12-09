@@ -26,9 +26,7 @@ export function LadderChrono({
       {ladder.map((g) => {
         const link = linkedString(g.shots)
         const at = link
-          ? choices.findIndex(
-              (c) => sessionRef(c.session.id) === link.session && c.string === link.string,
-            )
+          ? choices.findIndex((c) => sessionRef(c.session.id) === link.session && c.string === link.string)
           : -1
         return (
           <NativeSelect
@@ -43,9 +41,7 @@ export function LadderChrono({
             data={[
               { value: '', label: t('None') },
               ...choices.map((c, i) => ({ value: String(i), label: choiceLabel(c, t) })),
-              ...(link && at < 0
-                ? [{ value: 'gone', label: t('Session not in this browser'), disabled: true }]
-                : []),
+              ...(link && at < 0 ? [{ value: 'gone', label: t('Session not in this browser'), disabled: true }] : []),
             ]}
             value={link ? (at < 0 ? 'gone' : String(at)) : ''}
             onChange={(e) => {

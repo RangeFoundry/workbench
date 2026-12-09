@@ -55,10 +55,10 @@ export function solidFillWarning(
     code: 'solidFill',
     text:
       ratio === undefined || max === undefined
-        ? t(
-            'Simulation: solid fill {fill} is above {limit}; the model is outside the range it was built for.',
-            { fill: formatNumber(fill, 2), limit },
-          )
+        ? t('Simulation: solid fill {fill} is above {limit}; the model is outside the range it was built for.', {
+            fill: formatNumber(fill, 2),
+            limit,
+          })
         : t(
             'Simulation: load ratio {ratio} is above {max}, solid fill {limit} for this powder; the model is outside the range it was built for.',
             { ratio: formatNumber(ratio, 2), max, limit },
@@ -80,8 +80,7 @@ export function solidFillWarning(
 export const stepLabel = (i: number) => String(i + 1)
 
 /** The index of the step that runs the load as entered: the first up or down, the middle one around. */
-export const mainStep = (steps: number, direction: LadderDirection) =>
-  direction === 'around' ? (steps - 1) / 2 : 0
+export const mainStep = (steps: number, direction: LadderDirection) => (direction === 'around' ? (steps - 1) / 2 : 0)
 
 /** `widths` and `room` in px; the rest go into More; a row not yet measured (0) keeps them all. */
 export function resultTabsFit(widths: number[], room: number) {
@@ -98,12 +97,7 @@ export function resultTabsFit(widths: number[], room: number) {
 export type Status = string | { say: LinguiSay } | { prefix: string | LinguiSay }
 
 /** The status text; `line` is the shown result's line in the units shown now, undefined without a result. */
-export const statusText = (
-  status: Status,
-  line: string | undefined,
-  t: Translator['t'],
-  i18n: I18n,
-) => {
+export const statusText = (status: Status, line: string | undefined, t: Translator['t'], i18n: I18n) => {
   const text = (x: string | LinguiSay) => (typeof x === 'string' ? x : x(t, i18n))
   if (typeof status === 'string') return status
   if ('say' in status) return status.say(t, i18n)
@@ -133,9 +127,7 @@ const ruleLine = (code: string, t: Translator['t']) => {
 /** A limit as shown with `d` decimals: in bar the record's value while it needs no more. */
 function limitNumber(pa: number, system: UnitSystem, d: number) {
   const u = system.pressure
-  return u.symbol === 'bar' && d === u.decimals
-    ? +fromSi('pressure', pa).toPrecision(12)
-    : +u.fromSi(pa).toFixed(d)
+  return u.symbol === 'bar' && d === u.decimals ? +fromSi('pressure', pa).toPrecision(12) : +u.fromSi(pa).toFixed(d)
 }
 
 /** More decimals while rounding would put a pressure on or across the limit (the API's rule in bar). */
@@ -155,8 +147,7 @@ function convertBarMessage(message: string, system: UnitSystem) {
     ? message
     : message.replace(
         /(?<!\d)(\d+(?:\.\d+)?) bar\b/g,
-        (_, v: string) =>
-          `${formatNumber(u.fromSi(toSi('pressure', Number(v))), u.decimals)} ${u.symbol}`,
+        (_, v: string) => `${formatNumber(u.fromSi(toSi('pressure', Number(v))), u.decimals)} ${u.symbol}`,
       )
 }
 
@@ -194,10 +185,7 @@ function limitExceededText(
           'Simulated peak pressure {nominal} {unit} (range {low} to {high} {unit}) is above {name} {limit} {unit}, source CIP ({revised}, {method}).',
           shown,
         ),
-        line: t(
-          'Peak pressure {nominal} {unit} is above the CIP limit{variant} of {limit} {unit}.',
-          shown,
-        ),
+        line: t('Peak pressure {nominal} {unit} is above the CIP limit{variant} of {limit} {unit}.', shown),
         code: 'limitExceeded',
       }
     : {
@@ -205,10 +193,7 @@ function limitExceededText(
           'The upper end of the simulated peak pressure range, {high} {unit}, is above {name} {limit} {unit}, source CIP ({revised}, {method}); the nominal value is {nominal} {unit}.',
           shown,
         ),
-        line: t(
-          'The pressure range reaches {high} {unit}, above the CIP limit{variant} of {limit} {unit}.',
-          shown,
-        ),
+        line: t('The pressure range reaches {high} {unit}, above the CIP limit{variant} of {limit} {unit}.', shown),
         code: 'limitExceeded',
       }
 }
@@ -233,10 +218,7 @@ function typedLimitExceededText(
           'The upper end of the simulated peak pressure range, {high} {unit}, is above your Pmax {limit} {unit}; the nominal value is {nominal} {unit}.',
           shown,
         ),
-        line: t(
-          'The pressure range reaches {high} {unit}, above your Pmax of {limit} {unit}.',
-          shown,
-        ),
+        line: t('The pressure range reaches {high} {unit}, above your Pmax of {limit} {unit}.', shown),
         code: 'limitExceeded',
       }
 }
@@ -246,8 +228,7 @@ const warnedLimit = (x: Limit, w: InteriorResponse['warnings'][number]) =>
   x.exceeded &&
   (x.typed
     ? w.spec === undefined
-    : x.cartridge !== undefined &&
-      sheetId({ id: x.cartridge, published: x.revised ?? '' }) === w.spec) &&
+    : x.cartridge !== undefined && sheetId({ id: x.cartridge, published: x.revised ?? '' }) === w.spec) &&
   x.symbol === w.symbol &&
   x.variant === w.variant &&
   x.method === w.method
@@ -272,12 +253,7 @@ export function shownWarnings(
 }
 
 /** A missing bullet record at once; other reasons only after the Trajectory result has stayed away, never during the wait. */
-export const rangeCardNote = (
-  ran: boolean,
-  bullet: string | undefined,
-  waited: boolean,
-  t: Translator['t'],
-) =>
+export const rangeCardNote = (ran: boolean, bullet: string | undefined, waited: boolean, t: Translator['t']) =>
   !ran
     ? ''
     : !bullet
@@ -300,10 +276,7 @@ export function resultBand(body: InteriorResponse, cornerOnly = false) {
 }
 
 /** What the sampled band of a result says: its reach, or why the corner-case range stands in (shown instead); undefined without one. */
-export function bandNotice(
-  sampled: InteriorResponse['sampled'],
-  t: Translator['t'],
-): string | undefined {
+export function bandNotice(sampled: InteriorResponse['sampled'], t: Translator['t']): string | undefined {
   if (sampled === undefined) return
   if (sampled.status === 'sampled') return t('input tolerances only')
   return t(
@@ -316,11 +289,7 @@ export function bandNotice(
 }
 
 /** Undefined without a sampling answer. */
-export function bandLine(
-  body: InteriorResponse,
-  system: UnitSystem,
-  t: Translator['t'],
-): string | undefined {
+export function bandLine(body: InteriorResponse, system: UnitSystem, t: Translator['t']): string | undefined {
   const notice = bandNotice(body.sampled, t)
   if (notice === undefined) return
   const { velocity } = resultBand(body)

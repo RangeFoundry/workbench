@@ -58,10 +58,7 @@ export interface PhotoRow {
 }
 
 /** `record`: the catalogue record's SI values; `differs` beyond three standard uncertainties and 2 %, so a manufacturing spread is no flag; the record is never changed. */
-export function photoRows(
-  m: BulletMeasurement,
-  record: Record<string, number | undefined> | undefined,
-): PhotoRow[] {
+export function photoRows(m: BulletMeasurement, record: Record<string, number | undefined> | undefined): PhotoRow[] {
   return designerSpecs.flatMap((spec): PhotoRow[] => {
     const value = m.values[spec.key as PhotoField]
     if (!value) return []
@@ -73,8 +70,7 @@ export function photoRows(
         spec,
         value,
         ...(stored !== undefined && { record: stored }),
-        differs:
-          stored !== undefined && away > 3 * value.uncertainty && away > 0.02 * Math.abs(stored),
+        differs: stored !== undefined && away > 3 * value.uncertainty && away > 0.02 * Math.abs(stored),
       },
     ]
   })
@@ -90,10 +86,7 @@ export interface MeasuredInputs {
 
 /** Whether a measurement made from `made` still answers the inputs `now`: the same cut-out, scale and caliper size objects and axis. */
 export const measuredFor = (made: MeasuredInputs, now: MeasuredInputs): boolean =>
-  made.cut === now.cut &&
-  made.scale === now.scale &&
-  made.known === now.known &&
-  made.axis === now.axis
+  made.cut === now.cut && made.scale === now.scale && made.known === now.known && made.axis === now.axis
 
 /** What the design keeps of the photograph: its size and scale, never its file. */
 export interface PhotoFacts {
@@ -103,25 +96,18 @@ export interface PhotoFacts {
 }
 
 /** The stored measurement in the language and units shown: size and scale of the photograph, what the scale rests on, each value with its standard uncertainty. */
-export function photoText(
-  photo: NonNullable<Design['photo']>,
-  system: UnitSystem,
-  i18n: I18n,
-): string[] {
+export function photoText(photo: NonNullable<Design['photo']>, system: UnitSystem, i18n: I18n): string[] {
   const basis = basisNote(photo.scaleBasis)
   const values = designerSpecs.flatMap((s) => {
     const v = photo.values[s.key as PhotoField]
     return v
-      ? [
-          `${i18n._(s.label)} ${valueText(s, system, { value: v.value, uncertainty: v.standardUncertainty })}`,
-        ]
+      ? [`${i18n._(s.label)} ${valueText(s, system, { value: v.value, uncertainty: v.standardUncertainty })}`]
       : []
   })
   return [
     i18n._({
       id: 'bulletPhoto.measuredFrom',
-      message:
-        'Measured from a photograph ({width} × {height} px, {scale} px/mm ± {uncertainty} %, no image stored).',
+      message: 'Measured from a photograph ({width} × {height} px, {scale} px/mm ± {uncertainty} %, no image stored).',
       values: {
         width: photo.width,
         height: photo.height,
@@ -161,10 +147,7 @@ export function photoDesign(m: BulletMeasurement, facts: PhotoFacts, system: Uni
       relativeStandardUncertainty: facts.scale.relUncertainty,
       ...(m.scaleBasis && { scaleBasis: m.scaleBasis }),
       values: Object.fromEntries(
-        Object.entries(m.values).map(([k, v]) => [
-          k,
-          { value: v.value, standardUncertainty: v.uncertainty },
-        ]),
+        Object.entries(m.values).map(([k, v]) => [k, { value: v.value, standardUncertainty: v.uncertainty }]),
       ),
     },
   }

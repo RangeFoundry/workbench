@@ -46,14 +46,10 @@ export function usePhotoPointer({ size, tool, brush, points, setPoints, stamp }:
 
   /** Moves the point within reach of `p`, else adds one; the fifth takes the nearest of the four. Returns its index. */
   const place = (p: Point, reach: number) => {
-    const near = points
-      .map((q, i) => ({ i, d: Math.hypot(q.x - p.x, q.y - p.y) }))
-      .sort((a, b) => a.d - b.d)[0]
+    const near = points.map((q, i) => ({ i, d: Math.hypot(q.x - p.x, q.y - p.y) })).sort((a, b) => a.d - b.d)[0]
     const i = near && (near.d <= reach || points.length >= 4) ? near.i : points.length
     setPoints((all) => (i < all.length ? all.map((q, k) => (k === i ? p : q)) : [...all, p]))
-    setHeard(
-      () => (t: Translator['t']) => t('Point {point} placed.', { point: pointLabels[i] ?? '' }),
-    )
+    setHeard(() => (t: Translator['t']) => t('Point {point} placed.', { point: pointLabels[i] ?? '' }))
     return i
   }
   const paint = (p: Point) => stamp(p, tool === 'add' ? 255 : 0, brush)
@@ -86,10 +82,7 @@ export function usePhotoPointer({ size, tool, brush, points, setPoints, stamp }:
   const act = (here: Point) => {
     if (tool === 'scale') return void place(here, 24)
     paint(here)
-    setHeard(
-      () => (t: Translator['t']) =>
-        tool === 'add' ? t('Added to the bullet.') : t('Erased from the bullet.'),
-    )
+    setHeard(() => (t: Translator['t']) => (tool === 'add' ? t('Added to the bullet.') : t('Erased from the bullet.')))
   }
   const keys = (e: KeyboardEvent<HTMLCanvasElement>) => {
     if (!size) return

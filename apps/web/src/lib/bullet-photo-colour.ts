@@ -1,14 +1,7 @@
 /** Cuts by color distance where luma barely separates bullet and background (`apps/docs/docs/models/bullet-photo.md`); pure, so it runs in a worker. */
 
 import type { MessageDescriptor } from '@lingui/core'
-import {
-  type Gray,
-  grayOf,
-  lowContrast,
-  morphN,
-  type Segmentation,
-  segment,
-} from './bullet-photo.ts'
+import { type Gray, grayOf, lowContrast, morphN, type Segmentation, segment } from './bullet-photo.ts'
 import type { RgbaImage } from './image.ts'
 import type { Point } from './target-geometry.ts'
 
@@ -151,9 +144,7 @@ function lineBackground(
     })
     n++
   }
-  return n >= 8
-    ? scratch.map((v) => medianOf(v.subarray(0, n)))
-    : [lumaOf(border), ...chromaOf(border)]
+  return n >= 8 ? scratch.map((v) => medianOf(v.subarray(0, n))) : [lumaOf(border), ...chromaOf(border)]
 }
 
 /** The largest share of a line the bullet may take for the median of the line to be the background's. */
@@ -250,11 +241,7 @@ const rough = (s: Segmentation) => raggedness(s) > ragged
 const area = (s: Segmentation) => s.alpha.reduce((n, v) => n + (v >= 128 ? 1 : 0), 0)
 
 /** A way to cut the bullet out: `known` is a cut-out already found, which the cut by deviation reads the background around. */
-type Cut = (
-  img: RgbaImage,
-  exclude: readonly Point[],
-  known: Uint8Array,
-) => Segmentation | undefined
+type Cut = (img: RgbaImage, exclude: readonly Point[], known: Uint8Array) => Segmentation | undefined
 
 const byLuma: Cut = (img, exclude) => segment(grayOf(img), exclude)
 
@@ -282,10 +269,9 @@ function pickCut(img: RgbaImage, exclude: readonly Point[]): Pick {
   const useColour = colour && luma.contrast < lowContrast && colour.contrast > 1.5 * luma.contrast
   const [first, firstCut] = useColour ? [colour, byColour] : [luma, byLuma]
   const both = byDeviation(img, exclude, first.alpha) as Segmentation
-  const wide = [
-    { seg: both, cut: byDeviation, known: first.alpha },
-    colour && { seg: colour, cut: byColour },
-  ].find((c) => c && c.seg !== first && takesIn(c.seg, first))
+  const wide = [{ seg: both, cut: byDeviation, known: first.alpha }, colour && { seg: colour, cut: byColour }].find(
+    (c) => c && c.seg !== first && takesIn(c.seg, first),
+  )
   const picked: Pick = wide ?? { seg: first, cut: firstCut }
   if (area(picked.seg) === 0 || !rough(picked.seg)) return picked
   const plainKnown = new Uint8Array(img.width * img.height)
@@ -297,9 +283,7 @@ function pickCut(img: RgbaImage, exclude: readonly Point[]): Pick {
     ...(colour ? [{ seg: colour, cut: byColour }] : []),
     { seg: plain, cut: byDeviation, known: plainKnown },
   ]
-  const smooth = options
-    .filter((o) => area(o.seg) > 0 && !rough(o.seg))
-    .sort((a, b) => area(b.seg) - area(a.seg))[0]
+  const smooth = options.filter((o) => area(o.seg) > 0 && !rough(o.seg)).sort((a, b) => area(b.seg) - area(a.seg))[0]
   return smooth ?? { ...picked, notes: [raggedNote] }
 }
 
@@ -318,8 +302,7 @@ function blockMean(img: RgbaImage, k: number, x: number, y: number, c: number): 
 function reduced(img: RgbaImage, k: number): RgbaImage {
   const [w, h] = [Math.floor(img.width / k), Math.floor(img.height / k)]
   const data = new Uint8ClampedArray(4 * w * h)
-  for (let i = 0; i < data.length; i++)
-    data[i] = blockMean(img, k, (i >> 2) % w, Math.floor(i / 4 / w), i & 3)
+  for (let i = 0; i < data.length; i++) data[i] = blockMean(img, k, (i >> 2) % w, Math.floor(i / 4 / w), i & 3)
   return { width: w, height: h, data }
 }
 
@@ -328,8 +311,7 @@ function enlarged(small: Uint8Array, k: number, sw: number, [w, h]: [number, num
   const out = new Uint8Array(w * h)
   for (let i = 0; i < out.length; i++) {
     const [x, y] = [Math.floor((i % w) / k), Math.floor(i / w / k)]
-    out[i] =
-      (small[Math.min(y, Math.floor(h / k) - 1) * sw + Math.min(x, sw - 1)] ?? 0) >= 128 ? 1 : 0
+    out[i] = (small[Math.min(y, Math.floor(h / k) - 1) * sw + Math.min(x, sw - 1)] ?? 0) >= 128 ? 1 : 0
   }
   return out
 }
@@ -345,8 +327,6 @@ export function segmentPhoto(img: RgbaImage, exclude: readonly Point[] = []): Se
   const known = picked.known && enlarged(picked.known, k, small.width, [img.width, img.height])
   // a cut that finds nothing at full size (its color is judged on a sample) falls back to luma, of the photograph's size
   const seg =
-    k === 1
-      ? picked.seg
-      : (picked.cut(img, exclude, known ?? new Uint8Array(0)) ?? segment(grayOf(img), exclude))
+    k === 1 ? picked.seg : (picked.cut(img, exclude, known ?? new Uint8Array(0)) ?? segment(grayOf(img), exclude))
   return picked.notes ? { ...seg, warnings: [...seg.warnings, ...picked.notes] } : seg
 }

@@ -1,13 +1,7 @@
 import type { BulletDimensions } from '@rangefoundry/svg-drawings/seating'
 import { chamberOf, jumpNote, seat } from '@rangefoundry/svg-drawings/seating'
 import { describe, expect, it } from 'vitest'
-import {
-  type Action,
-  fromRecord,
-  type History,
-  historyOf,
-  reduce,
-} from '../src/lib/cartridge-designer.ts'
+import { type Action, fromRecord, type History, historyOf, reduce } from '../src/lib/cartridge-designer.ts'
 import { draftSpec, fieldSpecs } from '../src/lib/cartridge-draft.ts'
 import { cavityVolumeFraction } from '../src/lib/cavity-range.ts'
 import { fieldValueFromText } from '../src/lib/field-spec.ts'
@@ -86,10 +80,7 @@ describe('seating from design values', () => {
 
   it('gives no travel without a barrel length', () => {
     expect(seatIn(designValues(), 71).travel).toBeUndefined()
-    expect(seatIn(designValues(), 71, { barrelLength: 610 }).travel?.value).toBeCloseTo(
-      610 - (71 - example.length),
-      9,
-    )
+    expect(seatIn(designValues(), 71, { barrelLength: 610 }).travel?.value).toBeCloseTo(610 - (71 - example.length), 9)
   })
 
   it('names what a design lacks for the jump and gives none', () => {
@@ -113,8 +104,9 @@ describe('seating from design values', () => {
     const range = hollow.cavityRange
     const v = cm3(hollow.volumeBehindBullet?.value as number)
     const move = (2 * Math.PI * 2 ** 3) / 3 / 1000
-    expect(
-      cavityVolumeFraction(range && { low: cm3(range.low), high: cm3(range.high) }, v),
-    ).toBeCloseTo(0.01 + cm3(move) / v, 9)
+    expect(cavityVolumeFraction(range && { low: cm3(range.low), high: cm3(range.high) }, v)).toBeCloseTo(
+      0.01 + cm3(move) / v,
+      9,
+    )
   })
 })

@@ -19,11 +19,7 @@ import { pageAt } from '../routes/-pages.tsx'
 import { focusBack } from './focus-back.ts'
 
 /** The record, list, session or groups page that an app link of the workbench opens beside it, drawn in place: `onClickCapture` goes on the element whose links open it, `pane` after it. */
-export function useSidePane(
-  onUse: (kind: UsedKind, id: string) => void,
-  enabled: boolean,
-  rangeTarget?: RangeTarget,
-) {
+export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled: boolean, rangeTarget?: RangeTarget) {
   const router = useRouter()
   const [href, setHref] = useState<string>()
   const opener = useRef<HTMLElement | null>(null)
@@ -72,14 +68,7 @@ export function useSidePane(
     [enabled],
   )
   const pane = href && (
-    <SidePane
-      href={href}
-      navigate={navigate}
-      close={close}
-      failed={leave}
-      onUse={onUse}
-      rangeTarget={rangeTarget}
-    />
+    <SidePane href={href} navigate={navigate} close={close} failed={leave} onUse={onUse} rangeTarget={rangeTarget} />
   )
   return { pane, onClickCapture }
 }
@@ -129,10 +118,7 @@ function SidePane({
   useEffect(() => {
     if (shown) ref.current?.focus()
   }, [shown])
-  const host = useMemo(
-    () => ({ href, navigate, onUse, rangeTarget }),
-    [href, navigate, onUse, rangeTarget],
-  )
+  const host = useMemo(() => ({ href, navigate, onUse, rangeTarget }), [href, navigate, onUse, rangeTarget])
   // also with the focus lost to the body, as when an action the focus was on goes away
   useEffect(() => {
     const escape = (event: globalThis.KeyboardEvent) => {

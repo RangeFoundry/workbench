@@ -56,9 +56,7 @@ test('fields are 44 px high on a phone', async ({ page }) => {
   expect(box?.height).toBeGreaterThanOrEqual(44)
 })
 
-test('from 48em to 75em Open, Save and Units stay in the bar, Undo, Redo and New fold', async ({
-  page,
-}) => {
+test('from 48em to 75em Open, Save and Units stay in the bar, Undo, Redo and New fold', async ({ page }) => {
   await storeUnits(page)
   await page.setViewportSize({ width: 1024, height: 700 })
   await gotoHydrated(page, '/bullets/designer')
@@ -100,9 +98,7 @@ test('a cartridge design takes a name, seats a bullet before the CIP groups and 
   const name = page.getByRole('textbox', { name: 'Name', exact: true })
   await expect(name).toHaveAttribute('placeholder', 'CIP 308 Win.')
   await name.fill('Wildcat A')
-  await expect(page.locator('.designer-drawing svg.screen-only > title')).toHaveText(
-    'Outline, Wildcat A',
-  )
+  await expect(page.locator('.designer-drawing svg.screen-only > title')).toHaveText('Outline, Wildcat A')
   const seat = await page.getByRole('heading', { name: 'Seat a bullet' }).boundingBox()
   const head = await page.getByRole('heading', { name: 'Head, rim and groove' }).boundingBox()
   if (!(seat && head)) throw new Error('no boxes')
@@ -153,9 +149,7 @@ test('a changed field goes back to the record value by its own button, and the r
   await expect(diameter).toBeFocused()
   await expect(back).toHaveCount(0)
   // the whole-record reset stays in the toolbar
-  await expect(
-    page.locator('.page-bar').getByRole('button', { name: 'Reset to record' }),
-  ).toBeAttached()
+  await expect(page.locator('.page-bar').getByRole('button', { name: 'Reset to record' })).toBeAttached()
   const inputs = page.locator('.workspace-inputs')
   await inputs.evaluate((e) => e.scrollTo(0, e.scrollHeight))
   const search = await page.getByRole('combobox', { name: 'Start from a record' }).boundingBox()
@@ -212,9 +206,7 @@ for (const [d, from] of [
     }
     expect(at.onSearch).toBe(true)
     // down through every field: the browser scrolls each focused one into view from below
-    const first = page
-      .locator('.prop-form > :not(.designer-start) :is(input, select, textarea):visible')
-      .first()
+    const first = page.locator('.prop-form > :not(.designer-start) :is(input, select, textarea):visible').first()
     await first.focus()
     await expect(first).toBeFocused()
     at = await where()

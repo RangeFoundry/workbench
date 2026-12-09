@@ -1,15 +1,6 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  Button,
-  FileButton,
-  Flex,
-  NumberInput,
-  SegmentedControl,
-  Slider,
-  Table,
-  Text,
-} from '@mantine/core'
+import { Button, FileButton, Flex, NumberInput, SegmentedControl, Slider, Table, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { fromSi, toSi } from '@rangefoundry/schema'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -50,20 +41,15 @@ function stateMessages(p: PhotoState, i18n: I18n): MessageEntry[] {
     // a failure is a message of the tool, else the browser's own text, which shows as written
     ...(p.failure ? [{ severity: 'error', text: sayLingui(i18n, p.failure) } as const] : []),
     ...p.warnings.map((w) => ({ severity: 'warning', text: sayLingui(i18n, w) }) as const),
-    ...(p.found?.unusable
-      ? [{ severity: 'error', text: sayLingui(i18n, p.found.unusable) } as const]
-      : []),
-    ...(p.found?.hints ?? []).map(
-      (w) => ({ severity: 'warning', text: sayLingui(i18n, w) }) as const,
-    ),
+    ...(p.found?.unusable ? [{ severity: 'error', text: sayLingui(i18n, p.found.unusable) } as const] : []),
+    ...(p.found?.hints ?? []).map((w) => ({ severity: 'warning', text: sayLingui(i18n, w) }) as const),
     ...(empty
       ? [
           {
             severity: 'warning',
             text: i18n._({
               id: 'bulletPhoto.noOutline',
-              message:
-                'No bullet is outlined: brush the bullet in, or place the scale points on the ruler.',
+              message: 'No bullet is outlined: brush the bullet in, or place the scale points on the ruler.',
             }),
           } as const,
         ]
@@ -100,9 +86,7 @@ function valueMessages(p: PhotoState, record: Design['origin'], i18n: I18n): Mes
   const differing = p.rows.filter((r) => r.differs).map((r) => i18n._(r.spec.label).toLowerCase())
   const values = differing.join(', ')
   return [
-    ...(p.found?.measurement?.notes ?? []).map(
-      (w) => ({ severity: 'info', text: i18n._(w) }) as const,
-    ),
+    ...(p.found?.measurement?.notes ?? []).map((w) => ({ severity: 'info', text: i18n._(w) }) as const),
     ...(differing.length > 0
       ? [
           {
@@ -153,10 +137,8 @@ export function DistanceField({
 
 /** The scale controls: the two distances on the ruler and the sizes read off a caliper. */
 function ScaleControls({ system, p }: { system: UnitSystem; p: PhotoState }) {
-  const set = (i: 0 | 1) => (v: FieldValue) =>
-    p.setDistances(([a, b]) => (i === 0 ? [v, b] : [a, v]))
-  const setKnown = (i: 0 | 1) => (v: FieldValue) =>
-    p.setKnown(([a, b]) => (i === 0 ? [v, b] : [a, v]))
+  const set = (i: 0 | 1) => (v: FieldValue) => p.setDistances(([a, b]) => (i === 0 ? [v, b] : [a, v]))
+  const setKnown = (i: 0 | 1) => (v: FieldValue) => p.setKnown(([a, b]) => (i === 0 ? [v, b] : [a, v]))
   const { i18n } = useLingui()
   return (
     <>
@@ -226,15 +208,7 @@ function ScaleControls({ system, p }: { system: UnitSystem; p: PhotoState }) {
 }
 
 /** The values table: each value with its standard uncertainty and, with a record chosen, the record's value. */
-function ValuesTable({
-  rows,
-  system,
-  record,
-}: {
-  rows: PhotoRow[]
-  system: UnitSystem
-  record: Design['origin']
-}) {
+function ValuesTable({ rows, system, record }: { rows: PhotoRow[]; system: UnitSystem; record: Design['origin'] }) {
   const { i18n } = useLingui()
   return (
     <Table
@@ -315,10 +289,7 @@ function PhotoTool({
     paintPhoto(g, p.photo.current, p.tint.current, {
       hasCut: p.cut !== undefined,
       outline: found?.outline,
-      drawing:
-        drawing && scale
-          ? { points: drawing.profile.outline.points, pxPerMm: scale.pxPerMm }
-          : undefined,
+      drawing: drawing && scale ? { points: drawing.profile.outline.points, pxPerMm: scale.pxPerMm } : undefined,
       opacity,
       points,
       cursor,
@@ -370,8 +341,7 @@ function PhotoTool({
           <Text c="dimmed" fz="sm">
             {i18n._({
               id: 'bulletPhoto.chooseHelp',
-              message:
-                'Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded.',
+              message: 'Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded.',
             })}
           </Text>
         )}
@@ -452,11 +422,7 @@ function PhotoTool({
               >
                 {i18n._({ id: 'bulletPhoto.flipNose', message: 'Flip nose' })}
               </Button>
-              <Button
-                variant="default"
-                disabled={p.axis === undefined}
-                onClick={() => p.setAxis(undefined)}
-              >
+              <Button variant="default" disabled={p.axis === undefined} onClick={() => p.setAxis(undefined)}>
                 {i18n._({ id: 'bulletPhoto.findAxisAgain', message: 'Find the axis again' })}
               </Button>
             </Flex>
@@ -506,10 +472,7 @@ function PhotoTool({
         />
         {p.rows.length > 0 && <ValuesTable rows={p.rows} system={system} record={record} />}
         <Flex gap="xs" mt="sm" align="center" wrap="wrap">
-          <Button
-            disabled={!(p.ready && p.design && drawing)}
-            onClick={() => p.design && void onOpen(p.design)}
-          >
+          <Button disabled={!(p.ready && p.design && drawing)} onClick={() => p.design && void onOpen(p.design)}>
             {i18n._({ id: 'bulletPhoto.openDesigner', message: 'Open in designer' })}
           </Button>
           <Text fz="sm" c="dimmed">

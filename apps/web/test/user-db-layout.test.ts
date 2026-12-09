@@ -41,9 +41,7 @@ it('keeps records and photos in rangefoundry-user-data at version 1 with three s
     },
   ])
   await putPhoto('p1', new Blob(['photo'], { type: 'image/png' }))
-  await expect(indexedDB.databases()).resolves.toEqual([
-    { name: 'rangefoundry-user-data', version: 1 },
-  ])
+  await expect(indexedDB.databases()).resolves.toEqual([{ name: 'rangefoundry-user-data', version: 1 }])
   await expect(layout()).resolves.toEqual([
     { name: 'files', keyPath: null, autoIncrement: false, indexes: [] },
     { name: 'handles', keyPath: null, autoIncrement: false, indexes: [] },

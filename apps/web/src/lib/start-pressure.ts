@@ -77,19 +77,15 @@ export function startPressureDefault(a: {
           ? t('{source}; barrel length assumed: a rifle cartridge takes the rifle barrel value', {
               source: chosen.source,
             })
-          : t(
-              '{source}; barrel length assumed: a pistol cartridge takes the handgun barrel value',
-              {
-                source: chosen.source,
-              },
-            ),
+          : t('{source}; barrel length assumed: a pistol cartridge takes the handgun barrel value', {
+              source: chosen.source,
+            }),
     }
   return {
     ...chosen,
-    source: t(
-      '{source}; barrel length assumed: the higher of the handgun and rifle start pressure',
-      { source: chosen.source },
-    ),
+    source: t('{source}; barrel length assumed: the higher of the handgun and rifle start pressure', {
+      source: chosen.source,
+    }),
   }
 }
 
@@ -105,9 +101,7 @@ export function formerStartPressure(a: {
   if (current !== citedDefaults.startPressure.si) return current
   const construction = structureOf(a.construction?.structure)?.construction ?? 'monolithic'
   const handgun = defaultStartPressure(barrelLengthByClass.pistol, construction).value
-  const rifle = a.fittedPowder
-    ? current
-    : defaultStartPressure(barrelLengthByClass.rifle, construction).value
+  const rifle = a.fittedPowder ? current : defaultStartPressure(barrelLengthByClass.rifle, construction).value
   const barrel = !a.barrelAssumed && a.barrel !== undefined && a.barrel > 0 ? a.barrel : undefined
   if (barrel === undefined) return Math.max(handgun, rifle)
   return barrel < handgunBarrelLengthLimit ? handgun : rifle

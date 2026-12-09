@@ -21,9 +21,7 @@ function checkHeader(what: string, file: Partial<CatalogueHeader>) {
   if (file.format !== catalogueFormat)
     throw new Error(`catalogue ${what} format ${file.format} is not ${catalogueFormat}: rebuild it`)
   if (file.derive !== deriveVersion)
-    throw new Error(
-      `catalogue ${what} derive version ${file.derive} is not ${deriveVersion}: rebuild it`,
-    )
+    throw new Error(`catalogue ${what} derive version ${file.derive} is not ${deriveVersion}: rebuild it`)
 }
 
 /** The bullet list: a `cartridge` filter keeps the diameters of its bullet window (`bulletWindow`). */
@@ -34,8 +32,7 @@ function bulletList(index: CatalogueIndex): Catalogue['bullets'] {
     if (cartridge) {
       const c = cartridgeItems.get(cartridge)
       const { maxBulletDiameter: g1, boreDiameter: land, grooveDiameter: groove } = c ?? {}
-      if (g1 === undefined || land === undefined || groove === undefined)
-        return { total: 0, items: [] }
+      if (g1 === undefined || land === undefined || groove === undefined) return { total: 0, items: [] }
       window = bulletWindow({ g1, land, groove })
     }
     return select(
@@ -43,8 +40,7 @@ function bulletList(index: CatalogueIndex): Catalogue['bullets'] {
       paging,
       (b) =>
         (!manufacturer || b.manufacturer === manufacturer) &&
-        (window === undefined ||
-          (b.diameter !== null && b.diameter > window.above && b.diameter <= window.upTo)),
+        (window === undefined || (b.diameter !== null && b.diameter > window.above && b.diameter <= window.upTo)),
     )
   }
 }
@@ -54,8 +50,7 @@ function componentLists(
   index: CatalogueIndex,
 ): Pick<Catalogue, 'cartridges' | 'manufacturers' | 'powders' | 'primers' | 'bullets' | 'cases'> {
   return {
-    cartridges: ({ table, ...paging } = {}) =>
-      select(index.cartridges, paging, (c) => !table || c.table === table),
+    cartridges: ({ table, ...paging } = {}) => select(index.cartridges, paging, (c) => !table || c.table === table),
     manufacturers: () => select(index.manufacturers, {}),
     powders: ({ manufacturer, ...paging } = {}) =>
       select(index.powders, paging, (p) => !manufacturer || p.manufacturer === manufacturer),
@@ -73,9 +68,7 @@ function componentLists(
       select(
         index.cases,
         paging,
-        (c) =>
-          (!manufacturer || c.manufacturer === manufacturer) &&
-          (!cartridge || c.cartridge === cartridge),
+        (c) => (!manufacturer || c.manufacturer === manufacturer) && (!cartridge || c.cartridge === cartridge),
       ),
   }
 }
@@ -83,10 +76,7 @@ function componentLists(
 /** The lists of the competition records, with their filters. */
 function competitionLists(
   index: CatalogueIndex,
-): Pick<
-  Catalogue,
-  'targetFaces' | 'federations' | 'disciplines' | 'targetMappings' | 'caliberClasses' | 'eventTypes'
-> {
+): Pick<Catalogue, 'targetFaces' | 'federations' | 'disciplines' | 'targetMappings' | 'caliberClasses' | 'eventTypes'> {
   return {
     targetFaces: () => select(index.targetFaces, {}),
     federations: () => select(index.federations, {}),
@@ -161,17 +151,14 @@ export function openCatalogue({ index: own, records, sets = [] }: CatalogueData)
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a stored record of `kind` with the fields every answer adds
     return { ...record, kind, origin: 'catalogue', revision: revisionOf(record) } as Catalogued<K>
   }
-  const hashed = () =>
-    sets.length === 0 ? { records: load() } : { records: load(), sets: setFiles.map((f) => f()) }
+  const hashed = () => (sets.length === 0 ? { records: load() } : { records: load(), sets: setFiles.map((f) => f()) })
   let dataHash: Promise<string> | undefined
   return {
     ...componentLists(index),
     ...competitionLists(index),
     get,
     capacities: (cartridge) => {
-      const ids = Object.hasOwn(index.capacities, cartridge)
-        ? index.capacities[cartridge]
-        : undefined
+      const ids = Object.hasOwn(index.capacities, cartridge) ? index.capacities[cartridge] : undefined
       return (ids ?? []).flatMap((id) => get('caseCapacity', id) ?? [])
     },
     dataHash: () =>

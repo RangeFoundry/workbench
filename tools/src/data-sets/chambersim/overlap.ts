@@ -32,9 +32,7 @@ const powder = z.looseObject({
   scope: z.array(z.string()).optional(),
   bulkDensity: measure,
   note: z.string().optional(),
-  interior: z
-    .looseObject({ gamma: z.number().optional(), density: measure, vivacity: measure })
-    .optional(),
+  interior: z.looseObject({ gamma: z.number().optional(), density: measure, vivacity: measure }).optional(),
   sourceModel: z
     .looseObject({
       burnRate: z.number(),
@@ -67,16 +65,13 @@ const words = (text: string) =>
 /** Whether the source bullet `s` names the catalog bullet `c`: one maker, and the catalog's product number as whole words of the source name or the same name. */
 const sameBullet = (s: Bullet, c: Bullet) =>
   s.manufacturer === c.manufacturer &&
-  ((!!c.productNumber && words(s.name).includes(words(c.productNumber))) ||
-    plain(s.name) === plain(c.name))
+  ((!!c.productNumber && words(s.name).includes(words(c.productNumber))) || plain(s.name) === plain(c.name))
 
 /** Whether the source bullet `s` names the catalog bullet `c` with one letter B, C or T after the product number, the suffixes of other box sizes. */
 const suffixedBullet = (s: Bullet, c: Bullet) =>
   s.manufacturer === c.manufacturer &&
   !!c.productNumber &&
-  ['b', 'c', 't'].some((x) =>
-    words(s.name).includes(`${words(c.productNumber ?? '').trimEnd()}${x} `),
-  )
+  ['b', 'c', 't'].some((x) => words(s.name).includes(`${words(c.productNumber ?? '').trimEnd()}${x} `))
 
 /** Whether the source powder `s` names the catalog powder `c`: one maker, and the same name with the source's lot left out. */
 const samePowder = (s: Powder, c: Powder) =>
@@ -148,9 +143,7 @@ const bulletFields: Field<Bullet>[] = [
 
 /** The source's list of the values it chose, not took from a publication, `''` without one. */
 const chosen = (p: Powder) =>
-  /Not published and therefore only typical (?:or chosen )?values: ([^.]*)/.exec(
-    p.note ?? '',
-  )?.[1] ?? ''
+  /Not published and therefore only typical (?:or chosen )?values: ([^.]*)/.exec(p.note ?? '')?.[1] ?? ''
 
 const powderFields: Field<Powder>[] = [
   {
@@ -201,8 +194,7 @@ function compare<T extends { id: string }>(pairs: [T, T][], fields: Field<T>[]) 
   })
 }
 
-const percent = (part: number, whole: number) =>
-  whole === 0 ? '-' : `${((100 * part) / whole).toFixed(1)} %`
+const percent = (part: number, whole: number) => (whole === 0 ? '-' : `${((100 * part) / whole).toFixed(1)} %`)
 
 /** Spearman's rank correlation of the pairs `xy`, ties at their mean rank. */
 function rankCorrelation(xy: [number, number][]) {
@@ -241,19 +233,12 @@ function overlap() {
   const setPowders = readFolder(join(setDir, 'powders'), powder)
   const bullets = pair(setBullets, catalogBullets, sameBullet)
   const unmatched = setBullets.filter((s) => !bullets.pairs.some(([m]) => m === s))
-  const { pairs: suffixed, ambiguous: suffixedAmbiguous } = pair(
-    unmatched,
-    catalogBullets,
-    suffixedBullet,
-  )
+  const { pairs: suffixed, ambiguous: suffixedAmbiguous } = pair(unmatched, catalogBullets, suffixedBullet)
   const powders = pair(setPowders, catalogPowders, samePowder)
   const makers = new Set(catalogBullets.map((b) => b.manufacturer))
   const sharedMakers = setBullets.filter((b) => makers.has(b.manufacturer))
   const loads = (list: Powder[]) =>
-    list.reduce(
-      (n, p) => n + Number(/fitted to ([\d,]+) /.exec(p.note ?? '')?.[1]?.replace(/,/g, '') ?? 0),
-      0,
-    )
+    list.reduce((n, p) => n + Number(/fitted to ([\d,]+) /.exec(p.note ?? '')?.[1]?.replace(/,/g, '') ?? 0), 0)
   const shotshell = setPowders.filter(shotgunOnly)
   const fitted = powders.pairs.flatMap(([s, c]): [number, number][] =>
     s.sourceModel && c.interior?.vivacity && !shotgunOnly(s)

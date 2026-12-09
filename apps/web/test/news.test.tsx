@@ -29,9 +29,7 @@ afterEach(() => {
 
 describe('news', () => {
   it('lists the newest five, newest first', () => {
-    const files = Object.fromEntries(
-      [3, 1, 6, 2, 5, 4].map((d) => [`2026-10-0${d}-item-${d}.md`, item(`Item ${d}`)]),
-    )
+    const files = Object.fromEntries([3, 1, 6, 2, 5, 4].map((d) => [`2026-10-0${d}-item-${d}.md`, item(`Item ${d}`)]))
     const items = newestNews(5, folder(files))
     expect(items.map((n) => n.title)).toEqual(['Item 6', 'Item 5', 'Item 4', 'Item 3', 'Item 2'])
     expect(items[0]).toEqual({
@@ -75,10 +73,7 @@ describe('news', () => {
   })
 
   it('renders the items in their order under the translated heading', () => {
-    const items = newestNews(
-      5,
-      folder({ '2026-10-01-a.md': item('A'), '2026-10-02-b.md': item('B') }),
-    )
+    const items = newestNews(5, folder({ '2026-10-01-a.md': item('A'), '2026-10-02-b.md': item('B') }))
     const render = (language: Translator) => {
       shown.t = language
       return renderToStaticMarkup(

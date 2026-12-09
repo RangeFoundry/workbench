@@ -19,8 +19,7 @@ export function write({ store, reset }: UserStoreImplementation) {
 
   const id = '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b'
   /** A record as the store holds it; only the id, name and `saved` matter here. */
-  const sheet = (name: string, saved: string) =>
-    ({ kind: 'target', id, name, saved }) as never as UserRecord
+  const sheet = (name: string, saved: string) => ({ kind: 'target', id, name, saved }) as never as UserRecord
 
   const earlier = '2026-10-15T10:00:01.000Z'
   const stored = '2026-10-15T10:00:02.000Z'
@@ -59,13 +58,7 @@ export function write({ store, reset }: UserStoreImplementation) {
 
   it('stores invalid entries by text id where the id is free, and counts each outcome', async () => {
     await putRecords([sheet('valid', stored)])
-    const n = await putInvalid([
-      { id: other, kind: 'target' },
-      { id: third },
-      { id },
-      { id: 5 },
-      null,
-    ])
+    const n = await putInvalid([{ id: other, kind: 'target' }, { id: third }, { id }, { id: 5 }, null])
     expect(n).toEqual({ added: 2, kept: 1, unstorable: 2 })
     expect(await storedRecord(other)).toEqual({ id: other, kind: 'target' })
     expect(await storedRecord(id)).toMatchObject({ name: 'valid', saved: stored })

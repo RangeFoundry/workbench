@@ -8,8 +8,8 @@ const extension = process.platform === 'win32' ? '.exe' : ''
 function searchDirectories(): string[] {
   const path = (process.env.PATH ?? '').split(delimiter)
   const pnpm = process.env.npm_execpath === undefined ? [] : [dirname(process.env.npm_execpath)]
-  return [dirname(process.execPath), '/usr/local/bin', '/usr/bin', '/bin', ...pnpm, ...path].filter(
-    (dir) => isAbsolute(dir),
+  return [dirname(process.execPath), '/usr/local/bin', '/usr/bin', '/bin', ...pnpm, ...path].filter((dir) =>
+    isAbsolute(dir),
   )
 }
 
@@ -27,7 +27,6 @@ export function executable(name: string): string {
   const found = searchDirectories()
     .map((dir) => join(dir, name + extension))
     .find(runnable)
-  if (found === undefined)
-    throw new Error(`${name} not found next to Node, in the system directories or in PATH`)
+  if (found === undefined) throw new Error(`${name} not found next to Node, in the system directories or in PATH`)
   return found
 }

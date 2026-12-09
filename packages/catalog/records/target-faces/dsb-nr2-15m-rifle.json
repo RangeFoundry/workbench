@@ -88,14 +88,7 @@
     "sources": [
       {
         "source": "dsb-sportordnung-2027",
-        "fields": [
-          "name",
-          "rings",
-          "blackDiameter",
-          "events.name",
-          "events.distance",
-          "events.section"
-        ],
+        "fields": ["name", "rings", "blackDiameter", "events.name", "events.distance", "events.section"],
         "page": "0.20 Scheibe Nr. 2, Teil 0 Seite 64 (PDF p. 82); table row Teil 0 Seite 62 (PDF p. 80)"
       },
       {

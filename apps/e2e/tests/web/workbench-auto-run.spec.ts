@@ -22,9 +22,7 @@ test('a charge change updates the result without Run', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await runSavedLoad(page)
   // the safety wording on every view of a result
-  await expect(
-    page.getByText('Simulation, not load data', { exact: true }).filter({ visible: true }),
-  ).toBeVisible()
+  await expect(page.getByText('Simulation, not load data', { exact: true }).filter({ visible: true })).toBeVisible()
   const before = await resultLine(page).textContent()
   await lowerCharge(page)
   await expect(stale(page)).toBeAttached()
@@ -71,9 +69,7 @@ test('with Run automatically off, only Run runs', async ({ page }) => {
   await expect(resultLine(page)).not.toHaveText(before ?? '', { timeout: 15_000 })
 })
 
-test("clearing a revolver's firearm drops its cylinder gap leak and reruns the load", async ({
-  page,
-}) => {
+test("clearing a revolver's firearm drops its cylinder gap leak and reruns the load", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   // barrel length from the breech face: clearing the firearm keeps volume, travel and barrel length, only the leak goes
   const revolver = {

@@ -31,9 +31,9 @@ const fetchLarge = (limits: typeof roomy, headers: HeadersInit = {}) =>
 
 describe('fetchSource', () => {
   it('refuses a download whose declared length passes the cap', async () => {
-    await expect(
-      fetchLarge({ ...roomy, download: 1000 }, { 'content-length': '2000000' }),
-    ).rejects.toThrow(`${url}: 2000000 bytes, more than 1000`)
+    await expect(fetchLarge({ ...roomy, download: 1000 }, { 'content-length': '2000000' })).rejects.toThrow(
+      `${url}: 2000000 bytes, more than 1000`,
+    )
   })
 
   it('refuses a download whose read bytes pass the cap', async () => {

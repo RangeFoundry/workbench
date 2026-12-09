@@ -15,9 +15,7 @@ export type PrintSection = (typeof printSections)[number]['key']
 /** Which sections print; every one by default, as the report printed before the choice. */
 export type PrintChoice = Readonly<Record<PrintSection, boolean>>
 
-export const allSections: PrintChoice = Object.fromEntries(
-  printSections.map((s) => [s.key, true]),
-) as PrintChoice
+export const allSections: PrintChoice = Object.fromEntries(printSections.map((s) => [s.key, true])) as PrintChoice
 
 /** The browser storage key of the choice. */
 export const printSectionsKey = 'workbench-print-sections'
@@ -29,9 +27,7 @@ export function parsePrintChoice(text: string | null | undefined): PrintChoice {
     const stored: unknown = JSON.parse(text)
     if (typeof stored !== 'object' || stored === null) return allSections
     const off = stored as Record<string, unknown>
-    return Object.fromEntries(
-      printSections.map((s) => [s.key, off[s.key] !== false]),
-    ) as PrintChoice
+    return Object.fromEntries(printSections.map((s) => [s.key, off[s.key] !== false])) as PrintChoice
   } catch {
     return allSections
   }

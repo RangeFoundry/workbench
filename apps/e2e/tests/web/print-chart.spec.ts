@@ -7,9 +7,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 
 /** The width the result chart is drawn at, px: its SVG's, not its box's, which keeps the panel width. */
 const drawn = (page: Page) =>
-  page
-    .locator('.plain-chart .echart [role="img"] svg')
-    .evaluate((svg) => Number(svg.getAttribute('width')))
+  page.locator('.plain-chart .echart [role="img"] svg').evaluate((svg) => Number(svg.getAttribute('width')))
 
 test('the result chart returns to the panel width after printing', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 })

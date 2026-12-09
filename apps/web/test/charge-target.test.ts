@@ -103,23 +103,12 @@ describe('refusalText', () => {
   })
 
   it('words the other reasons and falls back to the message', () => {
-    expect(
-      refusalText(
-        { statusCode: 422, reason: 'notMonotone' },
-        'barrelTime',
-        si,
-        false,
-        english.t,
-        en,
-      ),
-    ).toMatch(/more than one charge/)
-    expect(
-      refusalText({ statusCode: 500, message: 'boom' }, 'barrelTime', si, false, english.t, en),
-    ).toBe('boom')
-    const several = { statusCode: 422, reason: 'severalLimits' }
-    expect(refusalText(several, 'peakPressure', si, true, english.t, en)).toMatch(
-      /limit per variant/,
+    expect(refusalText({ statusCode: 422, reason: 'notMonotone' }, 'barrelTime', si, false, english.t, en)).toMatch(
+      /more than one charge/,
     )
+    expect(refusalText({ statusCode: 500, message: 'boom' }, 'barrelTime', si, false, english.t, en)).toBe('boom')
+    const several = { statusCode: 422, reason: 'severalLimits' }
+    expect(refusalText(several, 'peakPressure', si, true, english.t, en)).toMatch(/limit per variant/)
   })
 
   it('names the failing run of the load for noValidRun, not the target', () => {
@@ -135,28 +124,17 @@ describe('refusalText', () => {
       english.t,
       en,
     )
-    expect(text).toBe(
-      'The simulation gives no valid run for this load. Reason: input; field: Ignition pressure.',
-    )
+    expect(text).toBe('The simulation gives no valid run for this load. Reason: input; field: Ignition pressure.')
     const refusal = (field: string) => ({
       statusCode: 422,
       reason: 'noValidRun',
       failure: { reason: 'input', field },
     })
     // a field without a workbench label keeps the model's name
-    expect(refusalText(refusal('heat'), 'peakPressure', si, false, english.t, en)).toContain(
-      'field: heat.',
+    expect(refusalText(refusal('heat'), 'peakPressure', si, false, english.t, en)).toContain('field: heat.')
+    expect(refusalText({ statusCode: 422, reason: 'noValidRun' }, 'barrelTime', si, false, english.t, en)).toMatch(
+      /No charge in the range/,
     )
-    expect(
-      refusalText(
-        { statusCode: 422, reason: 'noValidRun' },
-        'barrelTime',
-        si,
-        false,
-        english.t,
-        en,
-      ),
-    ).toMatch(/No charge in the range/)
   })
 })
 
@@ -175,8 +153,7 @@ describe('targetNumber', () => {
 
 describe('the answer kept for a language change', () => {
   const refusal = { reason: 'toleranceNotReached', message: 'x', error: 'unreachable' }
-  const refused = () =>
-    answerOf(new Response(null, { status: 422 }), refusal, 'peakPressure', si, false)
+  const refused = () => answerOf(new Response(null, { status: 422 }), refusal, 'peakPressure', si, false)
 
   it('writes a refusal in the language it is shown in, not the one it came in', () => {
     const out = refused()
@@ -192,12 +169,7 @@ describe('the answer kept for a language change', () => {
   })
 
   it('writes a value error under the language shown, from the stored value', () => {
-    const checked = checkedRequest(
-      0,
-      targetUnit('loadRatio', si),
-      'loadRatio',
-      () => ({}) as { bulkDensity?: number },
-    )
+    const checked = checkedRequest(0, targetUnit('loadRatio', si), 'loadRatio', () => ({}) as { bulkDensity?: number })
     if (!('text' in checked)) throw new Error('expected an error')
     expect(checked.text(english.t, en)).toBe('Enter a target above 0.')
   })

@@ -8,13 +8,8 @@ import { noQuery } from './schemas.ts'
  * The charge solver of the M3 model. Registered without
  * fastify-plugin, so its error handler applies to this route only; every answer carries the notice.
  */
-export const chargeTargetRoutes: FastifyPluginAsync<OperationContext> = async (
-  app,
-  { catalogue, compute },
-) => {
-  app.setErrorHandler<FastifyError>(
-    computeErrorHandler({ withNotice: () => true, truingDetails: false }),
-  )
+export const chargeTargetRoutes: FastifyPluginAsync<OperationContext> = async (app, { catalogue, compute }) => {
+  app.setErrorHandler<FastifyError>(computeErrorHandler({ withNotice: () => true, truingDetails: false }))
   describeAnswers(app, catalogue)
 
   const { body, response, example, summary, description, run } = chargeTarget

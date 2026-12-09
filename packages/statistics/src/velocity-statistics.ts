@@ -84,12 +84,7 @@ export function velocityStatistics(
 }
 
 /** The smallest shot count from `fewest` for which `narrow`, which holds from some count on, holds: doubling, then bisection. */
-function firstNarrow(
-  relativeHalfWidth: number,
-  level: number,
-  fewest: number,
-  narrow: (n: number) => boolean,
-): number {
+function firstNarrow(relativeHalfWidth: number, level: number, fewest: number, narrow: (n: number) => boolean): number {
   need(level > 0 && level < 1, { code: 'confidenceLevelOutsideUnit', params: {} })
   need(relativeHalfWidth >= 0.01, { code: 'relativeHalfWidthBelowMinimum', params: {} })
   let hi = fewest

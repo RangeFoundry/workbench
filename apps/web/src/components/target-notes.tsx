@@ -15,12 +15,7 @@ import type { UnitSystem } from '../lib/units.ts'
 import { arrows, viewPoint } from './svg-point.ts'
 
 /** The shown text of each note, statistics computed once per group. */
-function shownTexts(
-  notes: SheetNote[],
-  groups: ShotGroup[],
-  system: UnitSystem,
-  t: Translator['t'],
-) {
+function shownTexts(notes: SheetNote[], groups: ShotGroup[], system: UnitSystem, t: Translator['t']) {
   const stats = new Map<string, GroupStatistics>()
   return notes.map((n) => {
     const g = groups.find((x) => x.id === n.group)
@@ -150,13 +145,7 @@ export function NotesLayer({
 }
 
 /** The value picker: one row per value, a button per unit; a click inserts the token. */
-function PlaceholderPicker({
-  system,
-  onPick,
-}: {
-  system: UnitSystem
-  onPick: (token: string) => void
-}) {
+function PlaceholderPicker({ system, onPick }: { system: UnitSystem; onPick: (token: string) => void }) {
   const { t } = useTranslation()
   const [opened, setOpened] = useState(false)
   return (
@@ -255,9 +244,7 @@ export function NotesPanel({
         leftSection={<Plus size={12} aria-hidden="true" />}
         disabled={!canAdd || notes.length >= 50}
         title={
-          canAdd
-            ? t('Values inserted from the picker follow the shots.')
-            : t('Mark a reference first (Calibrate).')
+          canAdd ? t('Values inserted from the picker follow the shots.') : t('Mark a reference first (Calibrate).')
         }
         onClick={onAdd}
       >
@@ -284,10 +271,7 @@ export function NotesPanel({
               size={controlSize.row.input}
               aria-label={t('Group of note {n}', { n: i + 1 })}
               title={t('The group whose values the note shows')}
-              data={[
-                { value: '', label: t('No group') },
-                ...groups.map((g) => ({ value: g.id, label: g.name })),
-              ]}
+              data={[{ value: '', label: t('No group') }, ...groups.map((g) => ({ value: g.id, label: g.name }))]}
               value={groups.some((g) => g.id === n.group) ? n.group : ''}
               onChange={(e) => onChange(n.id, { group: e.currentTarget.value || undefined })}
             />

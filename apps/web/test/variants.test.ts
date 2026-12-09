@@ -215,9 +215,7 @@ it('forgets a base the catalogue no longer has', async () => {
   stubApi({})
   expect(await userBullets([good])).toEqual([])
   stubApi({}, true)
-  expect((await resolveBullet(bulletData(`catalogue:${matchBullet.id}`))).base.status).toBe(
-    'unreachable',
-  )
+  expect((await resolveBullet(bulletData(`catalogue:${matchBullet.id}`))).base.status).toBe('unreachable')
 })
 
 it('treats a kept base of another shape as none kept, and forgets it', async () => {

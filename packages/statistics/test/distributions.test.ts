@@ -19,9 +19,7 @@ const evenChiSquareCdf = (x: number, df: number) => {
 describe('chi-square distribution', () => {
   it('2 degrees of freedom: 1 - exp(-x/2)', () => {
     for (const p of [0.025, 0.5, 0.95, 0.975])
-      expect(chiSquareQuantile(p, 2)).toEqual(
-        near(-2 * Math.log(1 - p), { relative: 1e-12, absolute: 1e-18 }),
-      )
+      expect(chiSquareQuantile(p, 2)).toEqual(near(-2 * Math.log(1 - p), { relative: 1e-12, absolute: 1e-18 }))
   })
 
   it('even degrees of freedom: finite sum (DLMF 8.4.10)', () => {
@@ -33,9 +31,7 @@ describe('chi-square distribution', () => {
 
   it('1 degree of freedom: square of the normal quantile', () => {
     // z at 0.975 = 1.959963984540054
-    expect(chiSquareQuantile(0.95, 1)).toEqual(
-      near(1.959963984540054 ** 2, { relative: 1e-12, absolute: 1e-18 }),
-    )
+    expect(chiSquareQuantile(0.95, 1)).toEqual(near(1.959963984540054 ** 2, { relative: 1e-12, absolute: 1e-18 }))
   })
 
   it('odd degrees of freedom: integral of the density', () => {
@@ -57,18 +53,14 @@ describe('chi-square distribution', () => {
     expect(q).toBeGreaterThan(df - 1)
     expect(q).toBeLessThan(df)
     expect(chiSquareCdf(q, df)).toEqual(near(0.5, { relative: 1e-10, absolute: 1e-18 }))
-    expect(chiSquareCdf(chiSquareQuantile(0.975, df), df)).toEqual(
-      near(0.975, { relative: 1e-10, absolute: 1e-18 }),
-    )
+    expect(chiSquareCdf(chiSquareQuantile(0.975, df), df)).toEqual(near(0.975, { relative: 1e-10, absolute: 1e-18 }))
   })
 })
 
 describe('F distribution with 2 and m degrees of freedom', () => {
   it('2 and 2: the distribution function is x / (1 + x)', () => {
     for (const p of [0.05, 0.5, 0.9, 0.99])
-      expect(fQuantileTwoNumeratorDegrees(p, 2)).toEqual(
-        near(p / (1 - p), { relative: 1e-12, absolute: 1e-18 }),
-      )
+      expect(fQuantileTwoNumeratorDegrees(p, 2)).toEqual(near(p / (1 - p), { relative: 1e-12, absolute: 1e-18 }))
   })
 
   it('upper critical values of NIST/SEMATECH 1.3.6.7.3', () => {
@@ -87,9 +79,7 @@ describe('F distribution with 2 and m degrees of freedom', () => {
   })
 
   it('large m: chi-square with 2 degrees of freedom over 2', () => {
-    expect(fQuantileTwoNumeratorDegrees(0.95, 1e7)).toEqual(
-      near(-Math.log(0.05), { relative: 1e-6, absolute: 1e-18 }),
-    )
+    expect(fQuantileTwoNumeratorDegrees(0.95, 1e7)).toEqual(near(-Math.log(0.05), { relative: 1e-6, absolute: 1e-18 }))
   })
 
   it('rejects invalid input', () => {
@@ -102,27 +92,17 @@ describe('chi-square survival function', () => {
   it('keeps the upper tail where 1 minus the distribution function is 0', () => {
     // two degrees of freedom: exp(-x / 2); four: exp(-x / 2) (1 + x / 2); the true tail is 1e-85
     expect(1 - chiSquareCdf(400, 4)).toBe(0)
-    expect(chiSquareSurvival(100, 2)).toEqual(
-      near(Math.exp(-50), { relative: 1e-12, absolute: 1e-18 }),
-    )
-    expect(chiSquareSurvival(60, 4)).toEqual(
-      near(Math.exp(-30) * 31, { relative: 1e-12, absolute: 1e-18 }),
-    )
-    expect(chiSquareSurvival(400, 4)).toEqual(
-      near(Math.exp(-200) * 201, { relative: 1e-12, absolute: 1e-18 }),
-    )
+    expect(chiSquareSurvival(100, 2)).toEqual(near(Math.exp(-50), { relative: 1e-12, absolute: 1e-18 }))
+    expect(chiSquareSurvival(60, 4)).toEqual(near(Math.exp(-30) * 31, { relative: 1e-12, absolute: 1e-18 }))
+    expect(chiSquareSurvival(400, 4)).toEqual(near(Math.exp(-200) * 201, { relative: 1e-12, absolute: 1e-18 }))
   })
 
   it('adds up with the distribution function on both sides of the switch', () => {
     for (const df of [1, 2, 3, 7, 30])
       for (const x of [0.5, 1, df - 0.5, df, df + 2 * Math.sqrt(df), 3 * df, 80]) {
-        expect(chiSquareSurvival(x, df) + chiSquareCdf(x, df)).toEqual(
-          near(1, { relative: 1e-13, absolute: 1e-18 }),
-        )
+        expect(chiSquareSurvival(x, df) + chiSquareCdf(x, df)).toEqual(near(1, { relative: 1e-13, absolute: 1e-18 }))
       }
-    expect(chiSquareSurvival(1, 1)).toEqual(
-      near(0.31731050786291415, { relative: 1e-12, absolute: 1e-18 }),
-    )
+    expect(chiSquareSurvival(1, 1)).toEqual(near(0.31731050786291415, { relative: 1e-12, absolute: 1e-18 }))
     expect(chiSquareSurvival(0, 3)).toBe(1)
     expect(chiSquareSurvival(Number.POSITIVE_INFINITY, 3)).toBe(0)
     expect(chiSquareCdf(Number.POSITIVE_INFINITY, 2)).toBe(1)
@@ -180,19 +160,14 @@ describe('Student t two-sided quantile', () => {
       [1 - 1e-15, 30, 15.319947332312712],
       [1 - 1e-15, 1000, 8.160102707885518],
     ]
-    for (const [level, df, t] of table)
-      expect(studentTwoSidedQuantile(level, df)).toEqual(near(t, { relative: 1e-12 }))
+    for (const [level, df, t] of table) expect(studentTwoSidedQuantile(level, df)).toEqual(near(t, { relative: 1e-12 }))
   })
 })
 
 describe('Student t two-sided quantile at the lowest stated level', () => {
   it('keeps its digits at 1e-40', () => {
     // closed forms: df 1 t = tan(pi level / 2), df 2 t = level sqrt(2 / (1 - level^2))
-    expect(studentTwoSidedQuantile(1e-40, 1)).toEqual(
-      near(1.5707963267948964e-40, { relative: 1e-12 }),
-    )
-    expect(studentTwoSidedQuantile(1e-40, 2)).toEqual(
-      near(1.4142135623730951e-40, { relative: 1e-12 }),
-    )
+    expect(studentTwoSidedQuantile(1e-40, 1)).toEqual(near(1.5707963267948964e-40, { relative: 1e-12 }))
+    expect(studentTwoSidedQuantile(1e-40, 2)).toEqual(near(1.4142135623730951e-40, { relative: 1e-12 }))
   })
 })

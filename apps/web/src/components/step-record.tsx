@@ -33,13 +33,7 @@ import {
 import { parseVelocity, parseWeather, type WeatherText, weatherText } from '../lib/range-entry.ts'
 import { stringStats } from '../lib/string-stats.ts'
 import { controlSize } from '../lib/theme.ts'
-import {
-  fixedFieldText,
-  formatQuantity,
-  type Quantity,
-  type UnitSystem,
-  withUnit,
-} from '../lib/units.ts'
+import { fixedFieldText, formatQuantity, type Quantity, type UnitSystem, withUnit } from '../lib/units.ts'
 import { signedDelta } from './run-delta.ts'
 import { SimulationNotice } from './simulation-notice.tsx'
 import { type OtherLoad, useResult } from './workbench-context.ts'
@@ -52,8 +46,7 @@ type Sign = NonNullable<LadderRecord['pressureSigns']>[number]
 export function stepKeyAt(ok: Ok, i: number): StepKey | undefined {
   const s = ok.steps[i]
   const kind = ok.ladder.kind
-  const si =
-    kind === 'seating' ? s?.seating?.value : kind === 'temperature' ? s?.temperature : s?.charge
+  const si = kind === 'seating' ? s?.seating?.value : kind === 'temperature' ? s?.temperature : s?.charge
   return si === undefined ? undefined : stepKey(kind, si)
 }
 
@@ -87,8 +80,7 @@ export const signs: Sign[] = [
 
 /** The measured cells of a step's grid row: shots, mean, SD and ES, group, signs. */
 export function measuredCells(m: Measured | undefined, system: UnitSystem, t: Translator['t']) {
-  const v = (ms: number | undefined) =>
-    ms === undefined ? '' : formatQuantity('velocity', system, ms)
+  const v = (ms: number | undefined) => (ms === undefined ? '' : formatQuantity('velocity', system, ms))
   const n = m?.signs.length ?? 0
   return [
     m?.shots ? plainNumber(m.shots) : '',
@@ -126,11 +118,7 @@ export function StepRecordControls() {
       <Button
         variant="default"
         size={controlSize.row.button}
-        aria-label={
-          steps.length > 1
-            ? t('Range record, step {label}', { label: shown?.label ?? '' })
-            : undefined
-        }
+        aria-label={steps.length > 1 ? t('Range record, step {label}', { label: shown?.label ?? '' }) : undefined}
         onClick={() => setPanel('record')}
         disabled={!shown || !shown.body}
       >
@@ -198,11 +186,7 @@ export function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose
 export type Change = (f: (r: LadderRecord) => LadderRecord) => void
 
 /** `r` without `field`, or with it set to `value`. */
-export function setField<K extends keyof LadderRecord>(
-  r: LadderRecord,
-  field: K,
-  value: LadderRecord[K],
-) {
+export function setField<K extends keyof LadderRecord>(r: LadderRecord, field: K, value: LadderRecord[K]) {
   const { [field]: _, ...rest } = r
   return (value === undefined ? rest : { ...rest, [field]: value }) as LadderRecord
 }
@@ -231,9 +215,7 @@ function StepForm({ record, change }: { record: LadderRecord | undefined; change
         )}
         value={record?.pressureSigns ?? []}
         onChange={(v) =>
-          change((r) =>
-            setField(r, 'pressureSigns', v.length ? signs.filter((s) => v.includes(s)) : undefined),
-          )
+          change((r) => setField(r, 'pressureSigns', v.length ? signs.filter((s) => v.includes(s)) : undefined))
         }
       >
         <Stack gap="xs" mt="xs">
@@ -269,24 +251,14 @@ function withShot(strings: StringList, si: number, k: number, shot: Shot | undef
         ? s
         : {
             ...s,
-            shots: shot
-              ? s.shots.map((x, j) => (j === k ? shot : x))
-              : s.shots.filter((_, j) => j !== k),
+            shots: shot ? s.shots.map((x, j) => (j === k ? shot : x)) : s.shots.filter((_, j) => j !== k),
           },
     )
     .filter((s) => s.shots.length > 0)
   return next.length ? next : undefined
 }
 
-function Strings({
-  record,
-  change,
-  system,
-}: {
-  record: LadderRecord | undefined
-  change: Change
-  system: UnitSystem
-}) {
+function Strings({ record, change, system }: { record: LadderRecord | undefined; change: Change; system: UnitSystem }) {
   const { t, tn } = useTranslation()
   const { i18n } = useLingui()
   const strings = record?.strings ?? []
@@ -336,9 +308,7 @@ function Strings({
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>{t('Shot')}</Table.Th>
-                    <Table.Th className="num">
-                      {t('Velocity ({unit})', { unit: unit.symbol })}
-                    </Table.Th>
+                    <Table.Th className="num">{t('Velocity ({unit})', { unit: unit.symbol })}</Table.Th>
                     <Table.Th>{t('Cold bore')}</Table.Th>
                     <Table.Th>{t('Fouling')}</Table.Th>
                     <Table.Th>{t('Left out')}</Table.Th>
@@ -359,11 +329,7 @@ function Strings({
                       <Table.Tr key={k}>
                         <Table.Td>{plainNumber(n)}</Table.Td>
                         <Table.Td className="num">
-                          {formatQuantity(
-                            'velocity',
-                            system,
-                            toSi('velocity', shot.velocity.value),
-                          )}
+                          {formatQuantity('velocity', system, toSi('velocity', shot.velocity.value))}
                         </Table.Td>
                         <Table.Td>
                           <Checkbox
@@ -385,11 +351,7 @@ function Strings({
                             checked={!!shot.excluded}
                             onChange={(e) => {
                               const { excluded: _, ...rest } = shot
-                              setShot(
-                                si,
-                                k,
-                                e.currentTarget.checked ? { ...rest, excluded: true } : rest,
-                              )
+                              setShot(si, k, e.currentTarget.checked ? { ...rest, excluded: true } : rest)
                             }}
                           />
                         </Table.Td>
@@ -548,11 +510,7 @@ function GroupFields({
       {shots > 0 && (
         <Group justify="space-between" mt="xs">
           <Text size="sm">
-            {tn(
-              shots,
-              '{count} shot on the target, from Shot groups',
-              '{count} shots on the target, from Shot groups',
-            )}
+            {tn(shots, '{count} shot on the target, from Shot groups', '{count} shots on the target, from Shot groups')}
           </Text>
           <Button
             variant="default"
@@ -673,8 +631,7 @@ function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClose: () =
   const next = steps.find((s) => s.body && s.n - 1 !== ok.selected)
   const a = sideOf(picked.a, sideId('this', ok.selected)) ?? sideOf(choices[0]?.id, '')
   const b =
-    sideOf(picked.b, next ? sideId('this', next.n - 1) : '') ??
-    sideOf(choices.find((c) => c.id !== a?.id)?.id, '')
+    sideOf(picked.b, next ? sideId('this', next.n - 1) : '') ?? sideOf(choices.find((c) => c.id !== a?.id)?.id, '')
   return (
     <Drawer.Root opened={opened} onClose={onClose} position="right" size="lg">
       <Drawer.Overlay />
@@ -698,9 +655,7 @@ function StepCompareDrawer({ opened, onClose }: { opened: boolean; onClose: () =
             </SimpleGrid>
             {choices.length < 2 ? (
               <Text size="sm">
-                {t(
-                  'A compare needs two steps with a result: a ladder, or a second load open in a tab.',
-                )}
+                {t('A compare needs two steps with a result: a ladder, or a second load open in a tab.')}
               </Text>
             ) : (
               a && b && <CompareTable a={a} b={b} />
@@ -766,12 +721,7 @@ function quantityRow(
 }
 
 /** Each side's group at its distance; the change only between groups shot at the same distance. */
-function groupRow(
-  ma: Measured | undefined,
-  mb: Measured | undefined,
-  system: UnitSystem,
-  t: Translator['t'],
-): Row {
+function groupRow(ma: Measured | undefined, mb: Measured | undefined, system: UnitSystem, t: Translator['t']): Row {
   const text = (m: Measured | undefined) =>
     m?.group === undefined || m.groupDistance === undefined
       ? ''
@@ -807,12 +757,7 @@ function simulatedRows(a: Side, b: Side, system: UnitSystem, tr: Translator): Ro
       low: formatQuantity('pressure', system, r.lowPressure),
       high: withUnit('pressure', system, r.highPressure),
     })
-  const top = signedDelta(
-    'pressure',
-    bb.pressureRange.highPressure,
-    ab.pressureRange.highPressure,
-    system,
-  )
+  const top = signedDelta('pressure', bb.pressureRange.highPressure, ab.pressureRange.highPressure, system)
   const [pa, pb] = [a.step.d?.ofMax?.percent, b.step.d?.ofMax?.percent]
   const fill = (s: Side) => (s.step.d?.ratio === undefined ? undefined : s.step.d.ratio * 100)
   return [
@@ -830,20 +775,8 @@ function simulatedRows(a: Side, b: Side, system: UnitSystem, tr: Translator): Ro
       delta: top && t('{delta} at the top', { delta: top }),
     },
     { label: t('% of Pmax'), a: percent(pa, t), b: percent(pb, t), delta: points(pa, pb, tn) },
-    quantityRow(
-      t('Muzzle velocity'),
-      'velocity',
-      ab.result.muzzleVelocity,
-      bb.result.muzzleVelocity,
-      system,
-    ),
-    quantityRow(
-      t('Muzzle energy'),
-      'energy',
-      ab.result.muzzleEnergy,
-      bb.result.muzzleEnergy,
-      system,
-    ),
+    quantityRow(t('Muzzle velocity'), 'velocity', ab.result.muzzleVelocity, bb.result.muzzleVelocity, system),
+    quantityRow(t('Muzzle energy'), 'energy', ab.result.muzzleEnergy, bb.result.muzzleEnergy, system),
     {
       label: t('Case fill'),
       a: a.step.at && loadRatioText(a.step.at, a.step.d?.ratio, t),
@@ -862,8 +795,7 @@ function simulatedRows(a: Side, b: Side, system: UnitSystem, tr: Translator): Ro
 function measuredRows(a: Side, b: Side, system: UnitSystem, t: Translator['t']): Row[] {
   const [ma, mb] = [a.measured, b.measured]
   if (!ma && !mb) return []
-  const v = (k: 'mean' | 'standardDeviation' | 'extremeSpread') =>
-    [ma?.velocity?.[k], mb?.velocity?.[k]] as const
+  const v = (k: 'mean' | 'standardDeviation' | 'extremeSpread') => [ma?.velocity?.[k], mb?.velocity?.[k]] as const
   const signsText = (m: Measured | undefined) =>
     m && (m.signs.length ? m.signs.map((s) => signName(s, t)).join(', ') : t('none seen'))
   return [

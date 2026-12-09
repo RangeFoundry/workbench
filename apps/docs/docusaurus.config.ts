@@ -32,9 +32,7 @@ const config = async (): Promise<Config> => ({
   // the search box of src/theme/SearchBar.tsx: it reads the index next to this script
   scripts: [{ src: `${baseUrl}pagefind/pagefind-component-ui.js`, defer: true }],
   // the pieces of the classic preset the site uses, without its SVG-as-component and search plugins
-  themes: [
-    ['@docusaurus/theme-classic', { customCss: './src/css/custom.css' } satisfies ThemeOptions],
-  ],
+  themes: [['@docusaurus/theme-classic', { customCss: './src/css/custom.css' } satisfies ThemeOptions]],
   plugins: [
     [
       '@docusaurus/plugin-content-docs',
@@ -75,9 +73,7 @@ const config = async (): Promise<Config> => ({
         // static sites outside the docs routes: TypeDoc (static/library/, typedoc.config.mjs) and the REST page (static/rest/, scripts/openapi.mts)
         { to: 'pathname:///library/', label: 'Library', position: 'left', target: '_self' },
         { to: 'pathname:///rest/', label: 'REST API', position: 'left', target: '_self' },
-        ...(appUrl
-          ? [{ href: appUrl, label: 'Web app', position: 'right' as const, target: '_self' }]
-          : []),
+        ...(appUrl ? [{ href: appUrl, label: 'Web app', position: 'right' as const, target: '_self' }] : []),
         { type: 'custom-repo', repo, facts: await repoFacts(repo), position: 'right' },
         { type: 'search', position: 'right' },
       ],

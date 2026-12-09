@@ -1,9 +1,5 @@
 import type { TargetFace } from '@rangefoundry/schema'
-import {
-  type FaceEllipse,
-  type FaceShape,
-  targetFaceFigure,
-} from '@rangefoundry/svg-drawings/target'
+import { type FaceEllipse, type FaceShape, targetFaceFigure } from '@rangefoundry/svg-drawings/target'
 import { useTranslation } from '../i18n/language.ts'
 
 type Paint = {
@@ -15,14 +11,7 @@ type Paint = {
 // a square ring is a rectangle, a stadium a rectangle with half circle ends, any other an ellipse
 const Outline = ({ e, ...paint }: { e: FaceEllipse } & Paint) =>
   e.square || e.stadium ? (
-    <rect
-      x={-e.rx}
-      y={-e.ry}
-      width={2 * e.rx}
-      height={2 * e.ry}
-      {...(e.stadium && { rx: e.rx })}
-      {...paint}
-    />
+    <rect x={-e.rx} y={-e.ry} width={2 * e.rx} height={2 * e.ry} {...(e.stadium && { rx: e.rx })} {...paint} />
   ) : (
     <ellipse rx={e.rx} ry={e.ry} {...paint} />
   )
@@ -37,15 +26,7 @@ export function TargetFaceFigure({ shape, label }: { shape: FaceShape; label: st
       role="img"
       aria-label={label}
     >
-      {paper && (
-        <rect
-          {...paper}
-          fill="white"
-          stroke="black"
-          strokeWidth={1}
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
+      {paper && <rect {...paper} fill="white" stroke="black" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
       {bulls.map((b) => (
         <g key={`${b.x} ${b.y}`} transform={`translate(${b.x} ${b.y})`}>
           {zones.map((z, i) => (

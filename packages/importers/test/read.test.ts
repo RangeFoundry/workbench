@@ -33,12 +33,8 @@ describe('decodeText', () => {
     expect(refusal(() => decodeText(new Uint8Array([0xfe, 0xff, 0x00])))).toEqual(odd)
     expect(refusal(() => decodeText(new Uint8Array([0x41, 0xe9, 0x42])))).toEqual(notUnicode)
     // a lone high surrogate, D800, in UTF-16 LE and BE
-    expect(refusal(() => decodeText(new Uint8Array([0xff, 0xfe, 0x00, 0xd8, 0x41, 0x00])))).toEqual(
-      notUnicode,
-    )
-    expect(refusal(() => decodeText(new Uint8Array([0xfe, 0xff, 0xd8, 0x00, 0x00, 0x41])))).toEqual(
-      notUnicode,
-    )
+    expect(refusal(() => decodeText(new Uint8Array([0xff, 0xfe, 0x00, 0xd8, 0x41, 0x00])))).toEqual(notUnicode)
+    expect(refusal(() => decodeText(new Uint8Array([0xfe, 0xff, 0xd8, 0x00, 0x00, 0x41])))).toEqual(notUnicode)
   })
 })
 
@@ -54,10 +50,7 @@ describe('parseChrono', () => {
       // a UTF-8 byte order mark, which decodeText keeps, does not hide the format
       expect(parseChrono(`\ufeff${text}`, options)?.format).toBe(r?.format)
     }
-    expect(cases.map(([text]) => parseChrono(text, options)?.format)).toEqual([
-      'shotview-csv',
-      'rangefoundry-csv',
-    ])
+    expect(cases.map(([text]) => parseChrono(text, options)?.format)).toEqual(['shotview-csv', 'rangefoundry-csv'])
   })
 
   it('dispatches each detected workbook format to its parser', () => {

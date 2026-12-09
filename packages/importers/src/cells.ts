@@ -34,11 +34,7 @@ export interface PlacedCell {
 }
 
 /** After the row's cells, gaps as empty text, counting the budgets; refuses a column beyond IV or not after the previous cell. */
-export function placeCell(
-  cells: string[],
-  { column, text, at }: PlacedCell,
-  remaining: CellBudget,
-): void {
+export function placeCell(cells: string[], { column, text, at }: PlacedCell, remaining: CellBudget): void {
   if (column > maxColumn) refuseFile('cellBeyondColumnIV', at())
   if (column <= cells.length) refuseFile('cellOutOfOrder', at())
   remaining.cells -= column - cells.length

@@ -30,8 +30,7 @@ export function figureViewBuilder(
     annotation: d.p.annotation,
   })
   const fixed: Partial<Record<FigureView, ViewModel>> = {}
-  if (preview && views.includes('combined'))
-    fixed.combined = figureModel(preview, medium, em, 0, [], false, unit)
+  if (preview && views.includes('combined')) fixed.combined = figureModel(preview, medium, em, 0, [], false, unit)
   const sides = (record ?? []).filter((d) => views.includes(d.side))
   for (const d of sides) if (d.side !== 'cartridge') fixed[d.side] = lay(d)
   const cartridge = sides.find((d) => d.side === 'cartridge')

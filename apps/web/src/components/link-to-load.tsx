@@ -19,11 +19,7 @@ type Target = { id: string; name: string; steps: { key: StepKey; label: string }
 /** The value of a stored step in the units shown. */
 function stepText(key: StepKey, system: UnitSystem) {
   const si = toSi(ladderStepKinds[key.kind], key.value)
-  return withUnit(
-    key.kind === 'charge' ? 'charge' : key.kind === 'seating' ? 'length' : 'temperature',
-    system,
-    si,
-  )
+  return withUnit(key.kind === 'charge' ? 'charge' : key.kind === 'seating' ? 'length' : 'temperature', system, si)
 }
 
 /** The id of the load the host has open in the choice. */
@@ -69,8 +65,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
         // a load or a step gone since the last link starts over at the first
         const id = all.some((x) => x.id === loadId) ? loadId : all[0]?.id
         setLoadId(id)
-        if (id !== loadId || Number(step) >= (all.find((x) => x.id === id)?.steps.length ?? 0))
-          setStep('0')
+        if (id !== loadId || Number(step) >= (all.find((x) => x.id === id)?.steps.length ?? 0)) setStep('0')
       },
       (e: unknown) => {
         setTargets([])
@@ -89,8 +84,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
       else
         await updateRecord(target.id, (raw) => {
           const found = userRecord.safeParse(raw)
-          if (!found.success)
-            throw new WordedError((tr) => tr('The stored load is not a valid load.'))
+          if (!found.success) throw new WordedError((tr) => tr('The stored load is not a valid load.'))
           return userRecord.parse(attachToStored(found.data, at.key, attach, new Date()))
         })
       setOutcome({
@@ -111,12 +105,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
 
   return (
     <>
-      <Button
-        variant="default"
-        size={controlSize.row.button}
-        className="link-to-load"
-        onClick={open}
-      >
+      <Button variant="default" size={controlSize.row.button} className="link-to-load" onClick={open}>
         {t('Link to load')}
       </Button>
       <AppModal
@@ -132,9 +121,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
             )}
           </Text>
           {targets?.length === 0 && !outcome && (
-            <Text size="sm">
-              {t('No load is saved in this browser yet. Save one on the workbench first.')}
-            </Text>
+            <Text size="sm">{t('No load is saved in this browser yet. Save one on the workbench first.')}</Text>
           )}
           {targets && targets.length > 0 && (
             <>
@@ -154,9 +141,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
               />
               {target && target.steps.length === 0 ? (
                 <Text size="sm">
-                  {t(
-                    'This load has no step to link to. Open it on the workbench and enter its charge first.',
-                  )}
+                  {t('This load has no step to link to. Open it on the workbench and enter its charge first.')}
                 </Text>
               ) : (
                 <NativeSelect
@@ -170,11 +155,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
                   }}
                 />
               )}
-              <Button
-                onClick={() => void link()}
-                loading={busy}
-                disabled={!at || outcome?.ok === true}
-              >
+              <Button onClick={() => void link()} loading={busy} disabled={!at || outcome?.ok === true}>
                 {t('Link')}
               </Button>
             </>

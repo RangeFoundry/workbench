@@ -2,11 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { startBundleApi, writeStaticApi } from '@rangefoundry/api/static'
 import type { Bundle } from '@rangefoundry/catalog'
-import {
-  type CatalogueData,
-  type CatalogueKind,
-  openCatalogue,
-} from '@rangefoundry/use-cases/catalog'
+import { type CatalogueData, type CatalogueKind, openCatalogue } from '@rangefoundry/use-cases/catalog'
 import { exportIds } from '../src/lib/prerender-sample.ts'
 import { dataSets } from './data-sets.ts'
 
@@ -31,10 +27,7 @@ function listFiles(data: CatalogueData) {
     return found
   }
   const disciplines = c.disciplines().items.map(({ id }) => {
-    const { name, number, federation, distance, category, caliberClasses } = record(
-      'discipline',
-      id,
-    )
+    const { name, number, federation, distance, category, caliberClasses } = record('discipline', id)
     return { id, name, number, federation, distance, category, caliberClasses }
   })
   const faces = c.targetFaces().items.map(({ id }) => {
@@ -83,10 +76,7 @@ if (import.meta.main) {
   const bundle = JSON.parse(
     readFileSync(fileURLToPath(import.meta.resolve('@rangefoundry/catalog/bundle.json')), 'utf8'),
   ) as Bundle
-  const sets = dataSets(
-    [at('../../packages/catalog/sets'), ...(extra ? [at(`../../${extra}`)] : [])],
-    bundle,
-  )
+  const sets = dataSets([at('../../packages/catalog/sets'), ...(extra ? [at(`../../${extra}`)] : [])], bundle)
   const api = await startBundleApi()
   try {
     rmSync(at('public/api'), { recursive: true, force: true })
@@ -94,10 +84,7 @@ if (import.meta.main) {
     const paths = recordPaths(api.data.index, process.env)
     // the home page's record count per list, so it fetches no whole index
     const counts = recordRoutes.map(([route, list]) => [`/${route}`, api.data.index[list].length])
-    writeFileSync(
-      at('public/api/catalogue/counts.json'),
-      JSON.stringify(Object.fromEntries(counts)),
-    )
+    writeFileSync(at('public/api/catalogue/counts.json'), JSON.stringify(Object.fromEntries(counts)))
     mkdirSync(at('public/api/catalogue/lists'), { recursive: true })
     for (const [list, file] of Object.entries(listFiles(api.data)))
       writeFileSync(at(`public/api/catalogue/lists/${list}.json`), JSON.stringify(file))

@@ -25,9 +25,7 @@ describe('rowId', () => {
 describe('notDrawn', () => {
   it('lists the 308 Win. values the figure does not dimension', () => {
     const r = record('cip-308-win-2008-09-23')
-    const list = [...undimensionedValues(r.values, recordFigures(r))].map(
-      (v) => `${v.side} ${v.symbol}`,
-    )
+    const list = [...undimensionedValues(r.values, recordFigures(r))].map((v) => `${v.side} ${v.symbol}`)
     expect(list).toEqual([
       'cartridge L3+G',
       'cartridge Fe',

@@ -50,9 +50,7 @@ function bodies(text: string): Map<string, string> {
 /** Findings on one entry: a missing or empty section, a fixed answer not given, a named file that does not exist. */
 export function entryErrors(text: string, root: string): string[] {
   const body = bodies(text)
-  const errors = sections.flatMap((s) =>
-    body.get(s) ? [] : [`section "${s}" is missing or empty`],
-  )
+  const errors = sections.flatMap((s) => (body.get(s) ? [] : [`section "${s}" is missing or empty`]))
   for (const [s, list] of Object.entries(answers)) {
     const start = (body.get(s) ?? '').toLowerCase()
     if (start && !list.some((a) => start.startsWith(a) && !/\w/.test(start[a.length] ?? '')))
@@ -63,8 +61,7 @@ export function entryErrors(text: string, root: string): string[] {
   for (const [, f] of where.matchAll(
     /`([\w.-]+\/[\w./[\]-]+|[\w.-]+\.(?:md|mdx|mts|ts|tsx|js|mjs|cjs|json|jsonc|ya?ml))`/g,
   ))
-    if (!statSync(join(root, f ?? ''), { throwIfNoEntry: false })?.isFile())
-      errors.push(`no file ${f}`)
+    if (!statSync(join(root, f ?? ''), { throwIfNoEntry: false })?.isFile()) errors.push(`no file ${f}`)
   return errors
 }
 

@@ -44,8 +44,7 @@ export const edgeUncertainty = 0.3
 const sharpSpread = 3
 
 /** The standard uncertainty of an edge position where the edge is spread over `spread` px: one px more for each px beyond a sharp edge's spread, in quadrature (the edge of a soft shadow can lie anywhere within its spread). */
-const edgeUncertaintyOf = (spread: number) =>
-  Math.hypot(edgeUncertainty, Math.max(0, spread - sharpSpread))
+const edgeUncertaintyOf = (spread: number) => Math.hypot(edgeUncertainty, Math.max(0, spread - sharpSpread))
 
 interface Frame {
   ox: number
@@ -68,8 +67,7 @@ function coverage(seg: Cutout, x: number, y: number): number {
   const [fx, fy] = [x - 0.5, y - 0.5]
   const [i, j] = [Math.floor(fx), Math.floor(fy)]
   const [a, b] = [fx - i, fy - j]
-  const px = (u: number, v: number) =>
-    u < 0 || v < 0 || u >= w || v >= h ? 0 : at(alpha, v * w + u)
+  const px = (u: number, v: number) => (u < 0 || v < 0 || u >= w || v >= h ? 0 : at(alpha, v * w + u))
   return (
     ((1 - a) * (1 - b) * px(i, j) +
       a * (1 - b) * px(i + 1, j) +
@@ -80,12 +78,7 @@ function coverage(seg: Cutout, x: number, y: number): number {
 }
 
 /** Where `value` first crosses one half going from `t0` towards `t1`, interpolated between samples `step` apart; undefined when it does not. */
-function crossing(
-  value: (t: number) => number,
-  t0: number,
-  t1: number,
-  step: number,
-): number | undefined {
+function crossing(value: (t: number) => number, t0: number, t1: number, step: number): number | undefined {
   const dir = Math.sign(t1 - t0)
   let prev = value(t0)
   for (let t = t0 + dir * step; dir * (t1 - t) >= 0; t += dir * step) {
@@ -129,8 +122,7 @@ function extents(seg: Cutout, f: Frame): Extent {
 function columns(seg: Cutout, f: Frame, sLo: number, sHi: number, e: Extent): Column[] {
   const out: Column[] = []
   for (let s = sLo; s <= sHi; s++) {
-    const across = (t: number) =>
-      coverage(seg, f.ox + f.ux * s - f.uy * t, f.oy + f.uy * s + f.ux * t)
+    const across = (t: number) => coverage(seg, f.ox + f.ux * s - f.uy * t, f.oy + f.uy * s + f.ux * t)
     const top = crossing(across, e.tLo - 1.5, e.tHi + 1.5, 0.5)
     const bottom = crossing(across, e.tHi + 1.5, e.tLo - 1.5, 0.5)
     if (top !== undefined && bottom !== undefined && bottom > top) out.push({ s, top, bottom })
@@ -139,8 +131,7 @@ function columns(seg: Cutout, f: Frame, sLo: number, sHi: number, e: Extent): Co
 }
 
 /** The columns between the ends of the extent, 2 px in from each. */
-const columnsOf = (seg: Cutout, f: Frame, e: Extent) =>
-  columns(seg, f, Math.ceil(e.sLo) + 2, Math.floor(e.sHi) - 2, e)
+const columnsOf = (seg: Cutout, f: Frame, e: Extent) => columns(seg, f, Math.ceil(e.sLo) + 2, Math.floor(e.sHi) - 2, e)
 
 /** The centroid and the long axis (image moments, Hu 1962) of the pixels of at least half coverage. */
 function momentsOf(seg: Cutout): { x: number; y: number; theta: number } | undefined {
@@ -198,10 +189,7 @@ function settleAxis(seg: Cutout, start: Axis, fixed: boolean): Axis | undefined 
 function tapers(cols: readonly Column[]): [number, number] {
   const widths = cols.map((c) => c.bottom - c.top)
   const full = 0.9 * Math.max(...widths)
-  return [
-    widths.findIndex((v) => v >= full),
-    widths.length - 1 - widths.findLastIndex((v) => v >= full),
-  ]
+  return [widths.findIndex((v) => v >= full), widths.length - 1 - widths.findLastIndex((v) => v >= full)]
 }
 
 /** The axis turned so the nose, the end with the longer taper, is at the tip; whether the two tapers are within 15 %. */
@@ -306,15 +294,12 @@ export function sideTapers(o: Outline) {
   if (!sides || !lines) return
   const { left: lineL, right: lineR, slopeError } = lines
   const reached = o.z.findIndex(
-    (_, i) =>
-      at(sides.left, i) >= 0.5 * levelAt(o, lineL, i) &&
-      at(sides.right, i) >= 0.5 * levelAt(o, lineR, i),
+    (_, i) => at(sides.left, i) >= 0.5 * levelAt(o, lineL, i) && at(sides.right, i) >= 0.5 * levelAt(o, lineR, i),
   )
   if (reached < 0) return
   // past the corner, where neither side moves by a px from one sample to the next
   const settled = (i: number) =>
-    Math.abs(at(sides.left, i + 1) - at(sides.left, i)) < 1 &&
-    Math.abs(at(sides.right, i + 1) - at(sides.right, i)) < 1
+    Math.abs(at(sides.left, i + 1) - at(sides.left, i)) < 1 && Math.abs(at(sides.right, i + 1) - at(sides.right, i)) < 1
   // the base lies in the outline's first half: a flat base's shank starts right after its corner
   const limit = Math.floor(o.r.length / 2) - baseCount - 1
   let start = reached
@@ -345,21 +330,16 @@ function withoutOverhang(o: Outline): Outline {
   const [iL, iR] = [reach(sides.left, lines.left, 0.5), reach(sides.right, lines.right, 0.5)]
   if (iL < 0 || iR < 0 || Math.abs(iL - iR) < 3) return o
   const [late, line, early, side] =
-    iL > iR
-      ? [sides.left, lines.left, iR, 'right' as const]
-      : [sides.right, lines.right, iL, 'left' as const]
+    iL > iR ? [sides.left, lines.left, iR, 'right' as const] : [sides.right, lines.right, iL, 'left' as const]
   const lateAt = Math.max(iL, iR)
   const cut = late.findIndex((v, i) => i >= lateAt && v >= 0.9 * levelAt(o, line, i))
   // a turned axis's corner ramps on past half its line as far again; the bullet's own base face, blurred, is crossed in a few samples
   if (cut < 0 || cut > o.r.length / 4 || cut - lateAt > 0.2 * (lateAt - early)) {
-    const [sharp, sharpLine] =
-      side === 'right' ? [sides.right, lines.right] : [sides.left, lines.left]
+    const [sharp, sharpLine] = side === 'right' ? [sides.right, lines.right] : [sides.left, lines.left]
     const sharpAt = reach(sharp, sharpLine, 0.9)
     // a side that never reaches its line is no straight face
     const face =
-      cut >= 0 &&
-      sharpAt >= 0 &&
-      straightFace(sharpAt - early, lateAt - reach(late, line, 0.1), cut - lateAt)
+      cut >= 0 && sharpAt >= 0 && straightFace(sharpAt - early, lateAt - reach(late, line, 0.1), cut - lateAt)
     return face ? o : { ...o, shadow: { side, removed: false } }
   }
   const zb = at(o.z, cut) - 1
@@ -457,8 +437,7 @@ export function fitOutline(seg: Cutout, opt: OutlineOptions = {}): Outline | und
   const axis = settleAxis(seg, { o: { x: m.x, y: m.y }, theta: opt.angle ?? m.theta }, fixed)
   if (!axis) return
   const turned = fixed ? { ...axis, ambiguous: false } : orient(seg, axis)
-  const o =
-    turned && profileOf(seg, turned, turned.ambiguous, edgeUncertaintyOf(opt.edgeSpread ?? 0))
+  const o = turned && profileOf(seg, turned, turned.ambiguous, edgeUncertaintyOf(opt.edgeSpread ?? 0))
   // an axis the user fixed is not the symmetry line, so the two sides need not agree
   if (!o) return
   if (fixed) return typedAxisOff(o)

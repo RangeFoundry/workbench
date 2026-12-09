@@ -25,8 +25,7 @@ function utf16Order(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | undefined {
 }
 
 /** True for a character skipped before a cell: a space, or a tab unless tabs delimit. */
-const skippedBefore = (c: string | undefined, delimiter: string) =>
-  c === ' ' || (c === '\t' && delimiter !== '\t')
+const skippedBefore = (c: string | undefined, delimiter: string) => c === ' ' || (c === '\t' && delimiter !== '\t')
 
 /** The text of a quoted cell from `from`, after its opening quote, and the position after its closing quote. */
 function readQuoted(line: string, from: number): { cell: string; next: number } {
@@ -78,10 +77,7 @@ function endsInQuote(line: string, delimiter: string, open: boolean): boolean {
 }
 
 /** Joined where a quoted cell holds a line break, each with the index of its first line, so `splitDelimited` reads the joined text as one row; a quote that never closes joins nothing. */
-export function joinQuotedLines(
-  lines: string[],
-  delimiter: ',' | ';' | '\t',
-): { text: string; index: number }[] {
+export function joinQuotedLines(lines: string[], delimiter: ',' | ';' | '\t'): { text: string; index: number }[] {
   const joined: { text: string; index: number }[] = []
   let start = 0
   let open = false

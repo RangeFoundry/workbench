@@ -1,9 +1,4 @@
-import {
-  compareDisciplines,
-  compareFederations,
-  compareTargetFaces,
-  type DisciplineKey,
-} from '@rangefoundry/schema'
+import { compareDisciplines, compareFederations, compareTargetFaces, type DisciplineKey } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
 import { loadBundle } from '../src/bundle.ts'
 import { API_PREFIX } from '../src/version.ts'

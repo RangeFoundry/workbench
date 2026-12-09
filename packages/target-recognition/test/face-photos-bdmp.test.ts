@@ -1,13 +1,5 @@
 import { afterAll, describe, it } from 'vitest'
-import {
-  expectFace,
-  expectHoles,
-  firstChoices,
-  measure,
-  type PhotoKind,
-  photoKinds,
-  type Row,
-} from './face-photos.ts'
+import { expectFace, expectHoles, firstChoices, measure, type PhotoKind, photoKinds, type Row } from './face-photos.ts'
 
 // Its rings stand in the ratios of three other faces, so it is always offered with them. Per photo the holes found of six and the proposals that are no hole.
 const holes: Record<PhotoKind, [number, number]> = {

@@ -72,12 +72,7 @@ export function spinDrift(sg: number, time: number, hand: 'right' | 'left'): num
 }
 
 /** Litz's aerodynamic-jump fit (B. Litz, Applied Ballistics for Long Range Shooting, 3rd edition, Applied Ballistics, LLC, 2015), rad, positive up; `crosswind` m/s positive when blowing to the right, which lowers a right-hand-twist bullet (McCoy, BRL-MR-3877 eq. (12), as `linearJump`). */
-export function aerodynamicJump(
-  sg: number,
-  lengthCalibres: number,
-  crosswind: number,
-  hand: 'right' | 'left',
-): number {
+export function aerodynamicJump(sg: number, lengthCalibres: number, crosswind: number, hand: 'right' | 'left'): number {
   const perMph = 0.01 * sg - 0.0024 * lengthCalibres + 0.032
   const jump = perMph * radPerMoa * (crosswind / mph)
   return hand === 'right' ? -jump : jump

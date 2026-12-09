@@ -20,11 +20,7 @@ export class AxeBuilder extends Base {
       const name = (a: Animation) => {
         const el = a.effect instanceof KeyframeEffect ? a.effect.target : null
         const what =
-          a instanceof CSSTransition
-            ? a.transitionProperty
-            : a instanceof CSSAnimation
-              ? a.animationName
-              : 'animation'
+          a instanceof CSSTransition ? a.transitionProperty : a instanceof CSSAnimation ? a.animationName : 'animation'
         return `${what} on ${el ? [el.localName, ...el.classList].join('.') : 'no element'}`
       }
       const deadline = performance.now() + wait
@@ -33,9 +29,7 @@ export class AxeBuilder extends Base {
         await new Promise((done) => requestAnimationFrame(done))
         const moving = document
           .getAnimations()
-          .filter(
-            (a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity,
-          )
+          .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
         if (moving.length === 0) return
         if (performance.now() > deadline)
           throw new Error(
@@ -100,10 +94,7 @@ export async function problems(page: Page, where: string, include?: string) {
   const scopes: Record<string, string> = await page.evaluate(
     (ts) =>
       Object.fromEntries(
-        ts.map((t) => [
-          t,
-          document.querySelector(t)?.closest('[data-testid]')?.getAttribute('data-testid') ?? '',
-        ]),
+        ts.map((t) => [t, document.querySelector(t)?.closest('[data-testid]')?.getAttribute('data-testid') ?? '']),
       ),
     targets,
   )

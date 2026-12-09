@@ -36,9 +36,7 @@ const input = (label: string | undefined, describedBy: string | null) =>
   }) as unknown as Element
 
 it('reads the help of a field as a screen reader gets it: label, then its descriptions', () => {
-  expect(helpOf(input('Diameter', 'd1 d2'))).toBe(
-    'Diameter: Measured at the base. From the record.',
-  )
+  expect(helpOf(input('Diameter', 'd1 d2'))).toBe('Diameter: Measured at the base. From the record.')
   // an id without an element and a double space add nothing
   expect(helpOf(input('Diameter', 'd1  gone'))).toBe('Diameter: Measured at the base.')
   expect(helpOf(input(undefined, 'd1'))).toBeUndefined()
@@ -103,9 +101,9 @@ it('heads the sections one level below the panel title, and folds them on a phon
   expect(headings({})).toEqual(['h2', 'h2'])
   expect(headings({ title: 'Bullet' })).toEqual(['h3', 'h3'])
   media.phone = true
-  const accordion = kids(grid({ title: 'Bullet' }).root().props.children).find(
-    (k) => k.type === Accordion,
-  ) as ReactElement<{ order: number; defaultValue: string[] }> | undefined
+  const accordion = kids(grid({ title: 'Bullet' }).root().props.children).find((k) => k.type === Accordion) as
+    | ReactElement<{ order: number; defaultValue: string[] }>
+    | undefined
   expect(accordion?.props.order).toBe(3)
   expect(accordion?.props.defaultValue).toEqual(['size', 'form'])
 })

@@ -65,9 +65,7 @@ it('the strip has the manufacturer, material, mass and water capacity, nothing t
     ['mass', 'Mass'],
     ['capacity', 'Water capacity'],
   ])
-  expect(
-    caseStrip({ ...record, mass: undefined, waterCapacity: undefined }).map((i) => i.label),
-  ).toEqual(['Material'])
+  expect(caseStrip({ ...record, mass: undefined, waterCapacity: undefined }).map((i) => i.label)).toEqual(['Material'])
   const capacity = defined(caseStrip(record).find((i) => i.icon === 'capacity')).row
   // 3.6 g of water at the density the seating uses
   expect(capacity.value?.quantity).toBe('capacity')
@@ -76,9 +74,7 @@ it('the strip has the manufacturer, material, mass and water capacity, nothing t
 
 it('the table has the product number, headstamp, primer pocket, flash hole and annealed, as text', () => {
   const [group] = caseRowGroups(record)
-  expect(
-    defined(group).rows.map((r) => [sayLingui(linguiOf('en'), r.label), r.text ?? r.value?.si]),
-  ).toEqual([
+  expect(defined(group).rows.map((r) => [sayLingui(linguiOf('en'), r.label), r.text ?? r.value?.si])).toEqual([
     ['Product number', 'C308'],
     ['Headstamp', 'DEMO 308 WIN'],
     ['Primer pocket', 'Boxer, large rifle'],
@@ -86,8 +82,8 @@ it('the table has the product number, headstamp, primer pocket, flash hole and a
     ['Annealed', 'No'],
   ])
   expect(
-    defined(caseRowGroups({ ...record, headstamp: undefined, annealed: undefined })[0]).rows.map(
-      (r) => sayLingui(linguiOf('en'), r.label),
+    defined(caseRowGroups({ ...record, headstamp: undefined, annealed: undefined })[0]).rows.map((r) =>
+      sayLingui(linguiOf('en'), r.label),
     ),
   ).toEqual(['Product number', 'Primer pocket', 'Flash hole diameter'])
 })

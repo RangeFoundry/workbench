@@ -24,12 +24,9 @@ async function seed(page: Page, names: string[]) {
   )
 }
 
-const databaseNames = (page: Page) =>
-  page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).sort())
+const databaseNames = (page: Page) => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).sort())
 
-test("the main worker and the cleanup worker at next/ delete none of the other's caches", async ({
-  page,
-}) => {
+test("the main worker and the cleanup worker at next/ delete none of the other's caches", async ({ page }) => {
   const scope = (path: string) => new URL(based(path), test.info().project.use.baseURL).href
   const nextPrecache = `rangefoundry-workbench-precache-v2-${scope('/next/')}`
   const kept = ['other-site-cache', nextPrecache, 'rangefoundry-workbench-records']
@@ -38,9 +35,7 @@ test("the main worker and the cleanup worker at next/ delete none of the other's
   await gotoHydrated(page, '/')
   await untilControlled(page)
   const precache = `rangefoundry-workbench-precache-v2-${scope('/')}`
-  expect(await cacheNames(page)).toEqual(
-    expect.arrayContaining([precache, 'next:rangefoundry-shell', ...kept]),
-  )
+  expect(await cacheNames(page)).toEqual(expect.arrayContaining([precache, 'next:rangefoundry-shell', ...kept]))
 
   // a device still registered for next/ fetches this worker there on its next visit
   await page.evaluate(async (url) => {

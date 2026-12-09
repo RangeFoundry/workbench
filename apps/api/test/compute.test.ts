@@ -89,16 +89,8 @@ const p0 = (interior(m3Load, m3Config) as { peakBreechPressure: number }).peakBr
 const high = interiorPressureRange(m3Load, p0, pressureToleranceDefaults, m3Config).highPressure
 const midway = (p0 + high) / 2 / 1e5
 const seeded = [
-  limitCartridge(
-    'delta-rifle',
-    [{ symbol: 'Pmax', quantity: 'pressure', value: midway }],
-    'transducer',
-  ),
-  limitCartridge(
-    'epsilon-rifle',
-    [{ symbol: 'Pmax', quantity: 'pressure', value: 3000 }],
-    'crusher',
-  ),
+  limitCartridge('delta-rifle', [{ symbol: 'Pmax', quantity: 'pressure', value: midway }], 'transducer'),
+  limitCartridge('epsilon-rifle', [{ symbol: 'Pmax', quantity: 'pressure', value: 3000 }], 'crusher'),
 ]
 const api = withApi({
   seed: {
@@ -162,9 +154,7 @@ describe('POST /exterior/trajectory', () => {
       suppliedFields: ['mass', 'diameter', 'length', 'ballisticCoefficients'],
       provenance: banded.provenance,
     })
-    expect(body.result).toEqual(
-      json(trajectory({ ...shot, projectile: want }, ranges, { maxSteps: 5000 })),
-    )
+    expect(body.result).toEqual(json(trajectory({ ...shot, projectile: want }, ranges, { maxSteps: 5000 })))
   })
 
   it('omits spin drift and jump for a record without length', async () => {
@@ -174,16 +164,11 @@ describe('POST /exterior/trajectory', () => {
     })
     expect(status).toBe(200)
     expect(body.result.omitted).toEqual(expect.arrayContaining(['spinDrift', 'jump']))
-    expect(body.resolved.bullet.suppliedFields).toEqual([
-      'mass',
-      'diameter',
-      'ballisticCoefficients',
-    ])
+    expect(body.resolved.bullet.suppliedFields).toEqual(['mass', 'diameter', 'ballisticCoefficients'])
   })
 
   it('answers 404, 400 and 422 for bad bullet references', async () => {
-    const send = (p: object) =>
-      post(`${API_PREFIX}/exterior/trajectory`, { shot: { ...shot, projectile: p }, ranges })
+    const send = (p: object) => post(`${API_PREFIX}/exterior/trajectory`, { shot: { ...shot, projectile: p }, ranges })
     expect((await send({ bullet: 'unknown', dragModel: 'G7' })).status).toBe(404)
     expect((await send({ bullet: 'example-a-1' })).status).toBe(400)
     const noG7 = await send({ bullet: 'example-a-1', dragModel: 'G7' })
@@ -270,9 +255,7 @@ describe('POST /exterior/trajectory', () => {
       ...shot,
       projectile: { ...projectile, drag: { ...projectile.drag, interpolation: 'spline' } },
     }
-    expect((await post(`${API_PREFIX}/exterior/trajectory`, { shot: bad, ranges })).status).toBe(
-      400,
-    )
+    expect((await post(`${API_PREFIX}/exterior/trajectory`, { shot: bad, ranges })).status).toBe(400)
   })
 
   it('rejects inputs outside the caps with issues', async () => {
@@ -299,10 +282,7 @@ describe('POST /exterior/trajectory', () => {
     const invalid = await postRaw(`${API_PREFIX}/exterior/trajectory`, '{"shot":')
     expect(invalid.status).toBe(400)
     expect(invalid.body.issues).toBeUndefined()
-    const big = await postRaw(
-      `${API_PREFIX}/exterior/trajectory`,
-      JSON.stringify({ pad: 'x'.repeat(300000) }),
-    )
+    const big = await postRaw(`${API_PREFIX}/exterior/trajectory`, JSON.stringify({ pad: 'x'.repeat(300000) }))
     expect(big.status).toBe(413)
   })
 
@@ -325,9 +305,7 @@ describe('POST /exterior/trajectory', () => {
       options,
     })
     expect(status).toBe(200)
-    expect(body.result).toEqual(
-      json(trajectory(steep, [3000, 3700], { maxSteps: 5000, ...options })),
-    )
+    expect(body.result).toEqual(json(trajectory(steep, [3000, 3700], { maxSteps: 5000, ...options })))
     expect(body.result.points[0].spinDrift).toBeTypeOf('number')
     expect(body.result.points[1].spinDrift).toBeNull()
   })
@@ -388,9 +366,7 @@ describe('POST /exterior/truing', () => {
       options,
     })
     expect(status).toBe(200)
-    expect(body.result).toEqual(
-      json(trueMuzzleVelocity(shot, observations, { ...defaults, ...options })),
-    )
+    expect(body.result).toEqual(json(trueMuzzleVelocity(shot, observations, { ...defaults, ...options })))
   })
 
   it('returns the core drag truing with and without knots', async () => {
@@ -447,9 +423,7 @@ describe('POST /interior', () => {
       options,
     })
     expect(status).toBe(200)
-    expect(body.result).toEqual(
-      json(interior(m3Load, { maxTime: 0.04, maxSteps: 50000, ...options })),
-    )
+    expect(body.result).toEqual(json(interior(m3Load, { maxTime: 0.04, maxSteps: 50000, ...options })))
   })
 
   it('accepts M3 leakage and heat with only the flame temperature', async () => {
@@ -536,9 +510,7 @@ describe('POST /interior pressure range and limits', () => {
     expect(status).toBe(200)
     const r = interior(m3Load, m3Config) as { peakBreechPressure: number }
     expect(body.pressureRange).toEqual(
-      json(
-        interiorPressureRange(m3Load, r.peakBreechPressure, pressureToleranceDefaults, m3Config),
-      ),
+      json(interiorPressureRange(m3Load, r.peakBreechPressure, pressureToleranceDefaults, m3Config)),
     )
     expect(body.pressureRange.tolerances).toEqual(pressureToleranceDefaults)
     expect(body.warnings.map((w: { code: string }) => w.code)).toEqual(['noCartridge'])
@@ -565,9 +537,9 @@ describe('POST /interior pressure range and limits', () => {
       maximumPressure: highPressure * 1.1,
       ladder: { chargeStep: 0.0001, stepCount: 2 },
     })
-    expect(
-      ladder.body.ladderSteps.map((s: { maximumCheck: { class: string } }) => s.maximumCheck.class),
-    ).toHaveLength(2)
+    expect(ladder.body.ladderSteps.map((s: { maximumCheck: { class: string } }) => s.maximumCheck.class)).toHaveLength(
+      2,
+    )
     expect((await run({ maximumPressure: 0 })).status).toBe(400)
   })
 
@@ -589,10 +561,7 @@ describe('POST /interior pressure range and limits', () => {
     expect(await codes({ ...m3Load, charge: 0.0002 })).toEqual(['noCartridge', 'chargeTooSmall'])
     // a 30 bar start pressure: 2.77 times at 0.0005 kg, 1.64 times at 0.0003 kg
     expect(await codes({ ...m3Load, charge: 0.0005, startPressure: 3e6 })).toEqual(['noCartridge'])
-    expect(await codes({ ...m3Load, charge: 0.0003, startPressure: 3e6 })).toEqual([
-      'noCartridge',
-      'chargeTooSmall',
-    ])
+    expect(await codes({ ...m3Load, charge: 0.0003, startPressure: 3e6 })).toEqual(['noCartridge', 'chargeTooSmall'])
   })
 
   it('compares the CIP Pmax of a database cartridge', async () => {
@@ -632,13 +601,11 @@ describe('POST /interior pressure range and limits', () => {
     expect(m3.status).toBe(200)
     // the M3 test load stays below the limit: no warning at all
     expect(
-      m3.body.limits.map(
-        (l: { compared: boolean; exceeded?: boolean; nominalExceeded?: boolean }) => [
-          l.compared,
-          l.exceeded,
-          l.nominalExceeded,
-        ],
-      ),
+      m3.body.limits.map((l: { compared: boolean; exceeded?: boolean; nominalExceeded?: boolean }) => [
+        l.compared,
+        l.exceeded,
+        l.nominalExceeded,
+      ]),
     ).toEqual([[true, false, false]])
     expect(m3.body.pressureRange.highPressure).toBeLessThan(4e8)
     expect(m3.body.warnings).toEqual([])
@@ -728,12 +695,10 @@ describe('POST /interior pressure range and limits', () => {
     expect(none.body.limits).toEqual([])
     expect(none.body.warnings.map((w: { code: string }) => w.code)).toEqual(['noComparableLimit'])
     const crusher = await run({ cartridge: 'epsilon-rifle' })
-    expect(
-      crusher.body.limits.map((l: { compared: boolean; reason: string }) => [l.compared, l.reason]),
-    ).toEqual([[false, 'crusher']])
-    expect(crusher.body.warnings.map((w: { code: string }) => w.code)).toEqual([
-      'noComparableLimit',
+    expect(crusher.body.limits.map((l: { compared: boolean; reason: string }) => [l.compared, l.reason])).toEqual([
+      [false, 'crusher'],
     ])
+    expect(crusher.body.warnings.map((w: { code: string }) => w.code)).toEqual(['noComparableLimit'])
   })
 
   it('validates the cartridge id and the tolerances', async () => {
@@ -741,11 +706,7 @@ describe('POST /interior pressure range and limits', () => {
     const noCharge = await run({ tolerances: { chargeFraction: 0 } })
     expect(noCharge.status).toBe(200)
     expect(noCharge.body.pressureRange.tolerances.chargeFraction).toBe(0)
-    expect(
-      noCharge.body.pressureRange.cases.some(
-        (c: { input: string }) => c.input === 'chargeFraction',
-      ),
-    ).toBe(false)
+    expect(noCharge.body.pressureRange.cases.some((c: { input: string }) => c.input === 'chargeFraction')).toBe(false)
     const zeros = {
       chargeFraction: 0,
       volumeFraction: 0,
@@ -763,8 +724,7 @@ describe('POST /interior pressure range and limits', () => {
 })
 
 describe('POST /interior sampled band', () => {
-  const run = (extra: object) =>
-    post(`${API_PREFIX}/interior`, { model: 'm3', load: m3Load, ...extra })
+  const run = (extra: object) => post(`${API_PREFIX}/interior`, { model: 'm3', load: m3Load, ...extra })
 
   it('returns the percentiles of the core sampler for the seed, and none without sampling', async () => {
     const { status, body } = await run({ sampling: { samples: 20, seed: 3 } })
@@ -808,20 +768,17 @@ describe('POST /interior charge ladder', () => {
   it.each([
     ['m3', m3Load, 'up'],
     ['m3', m3Load, 'down'],
-  ] as const)(
-    'gives each %s step the single answer at its charge',
-    async (model, load, direction) => {
-      const body = { model, load, cartridge: 'alpha-rifle' }
-      const ladder = { chargeStep: 0.0001, stepCount: 3, direction }
-      const { status, body: answer } = await post(`${API_PREFIX}/interior`, { ...body, ladder })
-      expect(status).toBe(200)
-      expect(answer).toMatchObject({ notice: 'simulation, not load data', model })
-      expect(answer.result).toBeUndefined()
-      expect(answer.resolved.cartridge.id).toBe('alpha-rifle')
-      const charges = chargeLadder(load.charge, ladder.chargeStep, ladder.stepCount, direction)
-      expect(answer.ladderSteps).toEqual(await Promise.all(charges.map((c) => single(body, c))))
-    },
-  )
+  ] as const)('gives each %s step the single answer at its charge', async (model, load, direction) => {
+    const body = { model, load, cartridge: 'alpha-rifle' }
+    const ladder = { chargeStep: 0.0001, stepCount: 3, direction }
+    const { status, body: answer } = await post(`${API_PREFIX}/interior`, { ...body, ladder })
+    expect(status).toBe(200)
+    expect(answer).toMatchObject({ notice: 'simulation, not load data', model })
+    expect(answer.result).toBeUndefined()
+    expect(answer.resolved.cartridge.id).toBe('alpha-rifle')
+    const charges = chargeLadder(load.charge, ladder.chargeStep, ladder.stepCount, direction)
+    expect(answer.ladderSteps).toEqual(await Promise.all(charges.map((c) => single(body, c))))
+  })
 
   it('keeps the valid steps when a step does not fit the chamber', async () => {
     // solid volume 5.8 g / 1600 kg/m3 is above the 3.4 cm3 chamber
@@ -943,9 +900,7 @@ describe('GET /exterior/stability', () => {
       'bullet=example-a-2&twist=0.254&muzzleVelocity=800&temperature=0',
       'bullet=example-a-2&twist=-0.254&muzzleVelocity=800',
     ])
-      expect(
-        (await api.app.inject({ url: `${API_PREFIX}/exterior/stability?${query}` })).statusCode,
-      ).toBe(400)
+      expect((await api.app.inject({ url: `${API_PREFIX}/exterior/stability?${query}` })).statusCode).toBe(400)
   })
 
   it('reads a query number written with or without digits around the point', async () => {
@@ -961,8 +916,7 @@ describe('GET /exterior/stability', () => {
     }
     expect(new Set(results).size).toBe(1)
     expect((await get('1.')).statusCode).toBe(200)
-    for (const twist of ['.', '1.2.3', 'e5', '1e', '1,5'])
-      expect((await get(twist)).statusCode).toBe(400)
+    for (const twist of ['.', '1.2.3', 'e5', '1e', '1,5']) expect((await get(twist)).statusCode).toBe(400)
   })
 
   it('bounds the query values and record values', async () => {
@@ -971,16 +925,10 @@ describe('GET /exterior/stability', () => {
       api.app.inject({
         url: `${API_PREFIX}/exterior/stability?${new URLSearchParams(q as Record<string, string>)}`,
       })
-    for (const q of [
-      { mass: '1e308' },
-      { twist: '1e-200' },
-      { muzzleVelocity: '3001' },
-      { diameter: '0.0009' },
-    ])
+    for (const q of [{ mass: '1e308' }, { twist: '1e-200' }, { muzzleVelocity: '3001' }, { diameter: '0.0009' }])
       expect((await get({ ...base, ...q })).statusCode).toBe(400)
     for (const [key, [lo, hi]] of Object.entries(stabilityBounds))
-      for (const value of [lo, hi])
-        expect((await get({ ...base, [key]: value })).statusCode).toBe(200)
+      for (const value of [lo, hi]) expect((await get({ ...base, [key]: value })).statusCode).toBe(200)
     const heavy = await api.app.inject({
       url: `${API_PREFIX}/exterior/stability?bullet=example-a-4&twist=0.254&muzzleVelocity=800`,
     })

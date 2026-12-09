@@ -38,11 +38,7 @@ export function bulletListData(
     const fit = fitOf(summaryFitSource(x))
     return fit ? [{ id: x.id, name: x.name, fit }] : []
   })
-  const rows = withManufacturerName(
-    bullets,
-    manufacturerNames(manufacturers),
-    manufacturerAliases(manufacturers),
-  )
+  const rows = withManufacturerName(bullets, manufacturerNames(manufacturers), manufacturerAliases(manufacturers))
   return { packed: packBullets(rows), cartridges: fits }
 }
 
@@ -58,12 +54,7 @@ export function caseListData(
 ) {
   const cartridgeNames = new Map(cartridges.map((c) => [c.id, c.name]))
   return {
-    rows: caseRows(
-      cases,
-      manufacturerNames(manufacturers),
-      manufacturerAliases(manufacturers),
-      cartridgeNames,
-    ),
+    rows: caseRows(cases, manufacturerNames(manufacturers), manufacturerAliases(manufacturers), cartridgeNames),
     cartridgeNames: Object.fromEntries(cartridgeNames),
   }
 }
@@ -80,21 +71,14 @@ export const disciplineListData = (
   faces: faces.map(({ id, name }) => ({ id, name })),
 })
 
-export const federationListData = (
-  federations: FederationListItem[],
-  disciplines: DisciplineSummary[],
-) => ({ items: federations.map((f) => federationRow(f, disciplines)) })
+export const federationListData = (federations: FederationListItem[], disciplines: DisciplineSummary[]) => ({
+  items: federations.map((f) => federationRow(f, disciplines)),
+})
 
 // ordered on the server: the page passes row values, not the burn laws
 export const powderListData = (powders: PowderSummary[], manufacturers: ManufacturerSummary[]) => ({
   packed: packPowders(
-    orderPowders(
-      withManufacturerName(
-        powders,
-        manufacturerNames(manufacturers),
-        manufacturerAliases(manufacturers),
-      ),
-    ),
+    orderPowders(withManufacturerName(powders, manufacturerNames(manufacturers), manufacturerAliases(manufacturers))),
   ),
 })
 

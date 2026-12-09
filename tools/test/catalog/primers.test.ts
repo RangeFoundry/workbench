@@ -55,10 +55,7 @@ describe('primer records', () => {
   it('reports a load that names a primer that is no record', () => {
     const point = (primer: string) => (root: string) => {
       const path = join(root, 'loads', 'test-load.json')
-      writeFileSync(
-        path,
-        JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), primer: { record: primer } }),
-      )
+      writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), primer: { record: primer } }))
     }
     expect(readAfter(point('catalogue:missing-primer')).errors).toEqual([
       'loads/test-load.json: unknown primer "catalogue:missing-primer"',

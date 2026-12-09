@@ -20,12 +20,7 @@ function run(load: InteriorLoad) {
 }
 
 /** Sensitivities, reference and energy coefficient put on a load. */
-const withTemperature = (
-  load: InteriorLoad,
-  burn: number,
-  energy: number,
-  temperature: number,
-): InteriorLoad => ({
+const withTemperature = (load: InteriorLoad, burn: number, energy: number, temperature: number): InteriorLoad => ({
   ...load,
   propellant: {
     ...load.propellant,
@@ -140,15 +135,11 @@ function study1() {
     '| --- | --- | --- | --- | --- | --- | --- |',
   ]
   for (const [name, load] of loads) {
-    const at = (burn: number, energy: number, t: number) =>
-      run(withTemperature(load, burn, energy, t))
+    const at = (burn: number, energy: number, t: number) => run(withTemperature(load, burn, energy, t))
     const base = at(0, 0, reference)
     const change = (burn: number, energy: number) => {
       const r = at(burn, energy, reference + step)
-      return [
-        pct(r.muzzleVelocity, base.muzzleVelocity),
-        pct(r.peakBreechPressure, base.peakBreechPressure),
-      ] as const
+      return [pct(r.muzzleVelocity, base.muzzleVelocity), pct(r.peakBreechPressure, base.peakBreechPressure)] as const
     }
     const b = change(burnSensitivity, 0)
     const e = change(0, energyCoefficient)
@@ -238,12 +229,7 @@ function ladderOf(
 }
 
 /** Pooled RMS over the replicates of one arm, span and model. */
-function evaluate(
-  truthEnergy: number,
-  fitEnergy: number,
-  span: (typeof spans)[number],
-  withPressure: boolean,
-): Rms {
+function evaluate(truthEnergy: number, fitEnergy: number, span: (typeof spans)[number], withPressure: boolean): Rms {
   const sum = { v: 0, p: 0, vm: 0, pm: 0 }
   let n = 0
   let failed = 0
@@ -341,9 +327,7 @@ function study2() {
   for (const r of rows) {
     const c = change(r)
     const met = r.wrong ? c.v <= 5 && c.p <= 5 : c.v <= -15 && c.p <= -15
-    verdict.push(
-      `| ${r.arm} | ${r.span} | ${c.v.toFixed(1)} | ${c.p.toFixed(1)} | ${met ? 'yes' : 'no'} |`,
-    )
+    verdict.push(`| ${r.arm} | ${r.span} | ${c.v.toFixed(1)} | ${c.p.toFixed(1)} | ${met ? 'yes' : 'no'} |`)
   }
   const supported = rows.every((r) => {
     const c = change(r)

@@ -11,5 +11,4 @@ export class WordedError extends Error {
 }
 
 /** How to word a thrown value where it shows: a `WordedError`'s own wording, else its message as it is. */
-export const sayError = (e: unknown): LinguiSay =>
-  e instanceof WordedError ? e.say : () => errorText(e)
+export const sayError = (e: unknown): LinguiSay => (e instanceof WordedError ? e.say : () => errorText(e))

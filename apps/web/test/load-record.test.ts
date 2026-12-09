@@ -1,12 +1,5 @@
 import { lbPerSqInToKgPerSqM, workbenchValueKeys } from '@rangefoundry/ballistics'
-import {
-  checkUserRefs,
-  ladderStepKinds,
-  load as loadSchema,
-  parseRef,
-  userId,
-  userRecord,
-} from '@rangefoundry/schema'
+import { checkUserRefs, ladderStepKinds, load as loadSchema, parseRef, userId, userRecord } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
 import { bulletFields, interiorFields, specFields } from '../src/lib/interior-input.ts'
 import {
@@ -84,9 +77,7 @@ describe('the keys of a load', () => {
     const specKeys: string[] = specFields.map((f) => f.key)
     expect(interiorFields.map((f) => f.key).filter((k) => k !== 'charge')).toEqual(
       expect.arrayContaining(
-        overrideKeys.filter(
-          (k) => k !== 'firearmMass' && !bulletKeys.includes(k) && !specKeys.includes(k),
-        ),
+        overrideKeys.filter((k) => k !== 'firearmMass' && !bulletKeys.includes(k) && !specKeys.includes(k)),
       ),
     )
     // the keys no interior field has: the typed bullet values, in their own fields
@@ -167,22 +158,16 @@ describe('toLoad', () => {
   })
 
   it('stores the ladder step in the unit of its kind and leaves the charge kind out', () => {
-    const charge = toLoad(
-      parts({ ladder: { kind: 'charge', stepCount: 5, step: 1.3e-5, direction: 'down' } }),
-    )
+    const charge = toLoad(parts({ ladder: { kind: 'charge', stepCount: 5, step: 1.3e-5, direction: 'down' } }))
     expect(charge.analysis?.ladder).toEqual({ stepCount: 5, step: 0.013, direction: 'down' })
-    const seating = toLoad(
-      parts({ ladder: { kind: 'seating', stepCount: 3, step: 0.0005, direction: 'around' } }),
-    )
+    const seating = toLoad(parts({ ladder: { kind: 'seating', stepCount: 3, step: 0.0005, direction: 'around' } }))
     expect(seating.analysis?.ladder).toEqual({
       kind: 'seating',
       stepCount: 3,
       step: 0.5,
       direction: 'around',
     })
-    const temperature = toLoad(
-      parts({ ladder: { kind: 'temperature', stepCount: 4, step: 10, direction: 'up' } }),
-    )
+    const temperature = toLoad(parts({ ladder: { kind: 'temperature', stepCount: 4, step: 10, direction: 'up' } }))
     expect(temperature.analysis?.ladder?.step).toBe(10)
     expect(ladderStepKinds.temperature).toBe('absoluteTemperature')
   })
@@ -207,10 +192,7 @@ describe('givenKeys', () => {
     expect([...givenKeys(v, { ...none, bullet: { bulletMass: 0.0108 } })]).toEqual([])
     const typed = { ...v, bulletDiameter: 0.00782, bulletLength: 0.0312, bulletBcG7: 150 }
     const record = { bulletMass: 0.010886, bulletDiameter: 0.00782, bulletLength: 0.03 }
-    expect([...givenKeys(typed, { ...none, bullet: record })].sort()).toEqual([
-      'bulletDiameter',
-      'bulletMass',
-    ])
+    expect([...givenKeys(typed, { ...none, bullet: record })].sort()).toEqual(['bulletDiameter', 'bulletMass'])
   })
 
   it('knows a Settings default while the field holds it', () => {
@@ -239,9 +221,7 @@ describe('givenKeys', () => {
   })
 
   it('knows the gun weight of a firearm the load names, and a typed one', () => {
-    expect([...givenKeys({ firearmMass: 3.7 }, { ...none, gunMass: true })]).toEqual([
-      'firearmMass',
-    ])
+    expect([...givenKeys({ firearmMass: 3.7 }, { ...none, gunMass: true })]).toEqual(['firearmMass'])
     expect([...givenKeys({ firearmMass: 3.7 }, none)]).toEqual([])
   })
 
@@ -383,9 +363,7 @@ describe('the measured case capacity of a load', () => {
   })
 
   it('is a user capacity record named by the load', () => {
-    const l = toLoad(
-      parts({ capacity: measuredCapacityRef(cartridge, m3), cartridge: 'catalogue:308-win' }),
-    )
+    const l = toLoad(parts({ capacity: measuredCapacityRef(cartridge, m3), cartridge: 'catalogue:308-win' }))
     expect(loadSchema.safeParse(l).success).toBe(true)
     expect(l.capacity).toBe(`user:${measuredCapacityId(cartridge, m3)}`)
     expect(l.case).toBeUndefined()
@@ -407,9 +385,7 @@ describe('the measured case capacity of a load', () => {
   })
 
   it('keeps the range records of the ladder steps in the file and leaves them out of the API file', () => {
-    const records = [
-      { kind: 'charge' as const, value: 2.9, pressureSigns: ['ejectorMark' as const] },
-    ]
+    const records = [{ kind: 'charge' as const, value: 2.9, pressureSigns: ['ejectorMark' as const] }]
     const base = parts({ ladderRecords: records })
     expect(toLoad(base).ladderRecords).toEqual(records)
     expect(toApiLoad(base, {}).ladderRecords).toBeUndefined()
@@ -426,16 +402,12 @@ describe('the measured case capacity of a load', () => {
     expect(l.primer).toEqual({ record: 'catalogue:example-primer-lr', lot: 'R1' })
     const reopened = loadSchema.parse(JSON.parse(JSON.stringify(l)))
     expect(reopened.primer).toEqual(l.primer)
-    expect(
-      toLoad(parts({ lots: { powder: '', primer: 'R1', case: '', bullet: '' } })).primer,
-    ).toEqual({
+    expect(toLoad(parts({ lots: { powder: '', primer: 'R1', case: '', bullet: '' } })).primer).toEqual({
       lot: 'R1',
     })
     expect(toLoad(parts({})).primer).toBeUndefined()
     expect(toApiLoad(base, { cartridge: 'catalogue:308-win' }).primer).toBeUndefined()
-    expect(
-      loadSchema.safeParse({ ...l, primer: { manufacturer: 'catalogue:m', model: 'LR' } }).success,
-    ).toBe(false)
+    expect(loadSchema.safeParse({ ...l, primer: { manufacturer: 'catalogue:m', model: 'LR' } }).success).toBe(false)
   })
 
   it('has an id of one measurement: same value, same record, another value another one', () => {
@@ -452,9 +424,7 @@ describe('the measured case capacity of a load', () => {
     const r = capacityRecord(cartridge, m3, new Date('2026-10-25T10:00:00Z'))
     const parsed = userRecord.parse(r)
     expect(parsed.kind === 'caseCapacity' && parsed.data.waterCapacity.value).toBe(3.6)
-    expect(
-      parsed.kind === 'caseCapacity' && waterVolume(parsed.data.waterCapacity.value),
-    ).toBeCloseTo(m3, 15)
+    expect(parsed.kind === 'caseCapacity' && waterVolume(parsed.data.waterCapacity.value)).toBeCloseTo(m3, 15)
     expect(parseRef(measuredCapacityRef(cartridge, m3))?.id).toBe(r.id)
   })
 

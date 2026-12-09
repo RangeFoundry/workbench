@@ -1,8 +1,4 @@
-import {
-  type Diagnostic,
-  need as needAny,
-  InputError as StatisticsInputError,
-} from '@rangefoundry/statistics'
+import { type Diagnostic, need as needAny, InputError as StatisticsInputError } from '@rangefoundry/statistics'
 import type { ResistanceGap } from './interior/bore-resistance.ts'
 import type { PressureBasis } from './interior/fit.ts'
 
@@ -109,10 +105,7 @@ export type ExteriorIssue =
   | Diagnostic<'observationKindUnknown', { kind: string }>
   | Diagnostic<'noObservation'>
   | Diagnostic<'maxTotalStepsNotPositive'>
-  | Diagnostic<
-      'airDensityOutsideRange',
-      { pressure: number; temperature: number; density: number; max: number }
-    >
+  | Diagnostic<'airDensityOutsideRange', { pressure: number; temperature: number; density: number; max: number }>
   | Diagnostic<'groupSharesShots', { group: string }>
   | Diagnostic<'rangeGroupSharesShots', { range: number }>
   /** A trajectory of a truing fit that ends before a range of the rows. */

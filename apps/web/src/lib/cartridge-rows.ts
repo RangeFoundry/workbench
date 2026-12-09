@@ -25,11 +25,8 @@ export const cartridgeSearchText = (c: CartridgeRow) =>
   ].join(' ')
 
 /** Whether a cartridge matches the search `query`; `text` precomputed for speed. */
-export const cartridgeMatches = (
-  c: CartridgeRow,
-  query: string,
-  text: string = cartridgeSearchText(c),
-) => matchesQuery([text], query)
+export const cartridgeMatches = (c: CartridgeRow, query: string, text: string = cartridgeSearchText(c)) =>
+  matchesQuery([text], query)
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
 const leadingNumber = /^\s*(\d+(?:[.,]\d+)?)/
@@ -70,10 +67,7 @@ export function cartridgeCells(c: CartridgeRow, system: UnitSystem) {
     mm === undefined
       ? ''
       : inchText(
-          formatNumber(
-            system.length.fromSi(toSi('length', mm)),
-            system.length.symbol === 'in' ? 3 : 2,
-          ),
+          formatNumber(system.length.fromSi(toSi('length', mm)), system.length.symbol === 'in' ? 3 : 2),
           system.length.symbol,
         )
   return {
@@ -121,11 +115,9 @@ export const packCartridges = (rows: readonly CartridgeRow[]): PackedCartridge[]
   ])
 
 export const unpackCartridges = (rows: readonly PackedCartridge[]): CartridgeRow[] =>
-  rows.map(
-    ([id, name, aliases, maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType]) => ({
-      id,
-      name,
-      aliases,
-      ...present({ maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType }),
-    }),
-  )
+  rows.map(([id, name, aliases, maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType]) => ({
+    id,
+    name,
+    aliases,
+    ...present({ maxBulletDiameter, caseLength, cartridgeLength, pmax, caseType }),
+  }))

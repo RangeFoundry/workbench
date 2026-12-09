@@ -112,11 +112,7 @@ describe('Load overrides and catalogue fields', () => {
 
   it('rejects a key under overrides that is no workbench value', () => {
     for (const key of ['charge', 'siValues', 'extra'])
-      expectIssueAt(
-        load,
-        { ...userLoad, analysis: { overrides: { [key]: 1 } } },
-        'analysis.overrides',
-      )
+      expectIssueAt(load, { ...userLoad, analysis: { overrides: { [key]: 1 } } }, 'analysis.overrides')
     expectIssueAt(load, { ...userLoad, analysis: { overrides: { twist: '305' } } }, 'analysis')
   })
 
@@ -151,11 +147,7 @@ describe('Load references to records', () => {
   })
 
   it('names a component maker by a reference, a catalogue load by a catalogue one', () => {
-    expectIssueAt(
-      load,
-      { ...catalogueLoad, case: { manufacturer: `user:${uuid}` } },
-      'case.manufacturer',
-    )
+    expectIssueAt(load, { ...catalogueLoad, case: { manufacturer: `user:${uuid}` } }, 'case.manufacturer')
     const measured = { provenance: { kind: 'measured', sources: [{ title: 'Own measurement' }] } }
     const legacy = { manufacturer: 'catalogue:maker', manufacturerName: 'Maker' }
     expectIssueAt(
@@ -167,11 +159,7 @@ describe('Load references to records', () => {
       },
       'bullet',
     )
-    expectIssueAt(
-      load,
-      { ...catalogueLoad, ...measured, powder: { ...legacy, name: 'Fast' } },
-      'powder',
-    )
+    expectIssueAt(load, { ...catalogueLoad, ...measured, powder: { ...legacy, name: 'Fast' } }, 'powder')
   })
 
   it('names the primer by a catalogue record and refuses the older maker and model text', () => {
@@ -206,11 +194,7 @@ describe('Load lots, snapshots and ladder', () => {
       snapshots: [snapshot],
     }
     expect(load.parse(withLots)).toEqual(withLots)
-    expectIssueAt(
-      load,
-      { ...withLots, snapshots: [{ ...snapshot, session: `user:${uuid}` }] },
-      'snapshots',
-    )
+    expectIssueAt(load, { ...withLots, snapshots: [{ ...snapshot, session: `user:${uuid}` }] }, 'snapshots')
     expectIssueAt(load, { ...withLots, snapshots: [snapshot, snapshot] }, 'snapshots')
     expectIssueAt(load, { ...withLots, snapshots: [{ ...snapshot, roundCount: -1 }] }, 'snapshots')
     expectIssueAt(load, { ...withLots, snapshots: [{ ...snapshot, bullet: 'x' }] }, 'snapshots')
@@ -314,9 +298,7 @@ describe('Load quantities, capacity, case and sessions', () => {
   })
 
   it('names the capacity of a catalogue load by a catalogue reference', () => {
-    expect(
-      load.safeParse({ ...catalogueLoad, capacity: 'catalogue:example-capacity' }).success,
-    ).toBe(true)
+    expect(load.safeParse({ ...catalogueLoad, capacity: 'catalogue:example-capacity' }).success).toBe(true)
     expectIssueAt(load, { ...catalogueLoad, capacity: `user:${uuid}` }, 'capacity')
   })
 
@@ -338,10 +320,9 @@ describe('Load quantities, capacity, case and sessions', () => {
 })
 
 const records = (data: Partial<Load>) =>
-  [
-    wrap({ ...userLoad, ...data }),
-    { ...wrap({ origin: 'user' }, 'firearm'), id: uuid },
-  ] as unknown as Parameters<typeof checkUserRefs>[0]
+  [wrap({ ...userLoad, ...data }), { ...wrap({ origin: 'user' }, 'firearm'), id: uuid }] as unknown as Parameters<
+    typeof checkUserRefs
+  >[0]
 
 describe('checkUserRefs of a load', () => {
   it('reports a user reference no record answers, and none for a catalogue reference or a firearm that exists', () => {
@@ -353,16 +334,11 @@ describe('checkUserRefs of a load', () => {
   it('reports a user capacity no record answers', () => {
     const capacityId = crypto.randomUUID()
     const capacity = {
-      ...wrap(
-        { origin: 'user', cartridge: 'catalogue:308-win', waterCapacity: { value: 3.5 } },
-        'caseCapacity',
-      ),
+      ...wrap({ origin: 'user', cartridge: 'catalogue:308-win', waterCapacity: { value: 3.5 } }, 'caseCapacity'),
       id: capacityId,
     }
     const own = (id: string) =>
-      [wrap({ ...userLoad, capacity: `user:${id}` }), capacity] as unknown as Parameters<
-        typeof checkUserRefs
-      >[0]
+      [wrap({ ...userLoad, capacity: `user:${id}` }), capacity] as unknown as Parameters<typeof checkUserRefs>[0]
     const missing = (id: string) => checkUserRefs(own(id)).filter((d) => d.field === 'capacity')
     expect(missing(capacityId)).toEqual([])
     expect(missing(crypto.randomUUID())).toHaveLength(1)

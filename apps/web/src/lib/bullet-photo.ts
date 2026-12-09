@@ -19,10 +19,7 @@ export interface Gray {
 export function grayOf(img: RgbaImage): Gray {
   const data = new Float32Array(img.width * img.height)
   for (let i = 0; i < data.length; i++)
-    data[i] =
-      0.299 * at(img.data, 4 * i) +
-      0.587 * at(img.data, 4 * i + 1) +
-      0.114 * at(img.data, 4 * i + 2)
+    data[i] = 0.299 * at(img.data, 4 * i) + 0.587 * at(img.data, 4 * i + 1) + 0.114 * at(img.data, 4 * i + 2)
   return { width: img.width, height: img.height, data }
 }
 
@@ -211,13 +208,7 @@ function levels(flat: Float32Array, w: number, h: number): [number, number] | un
 }
 
 /** The components of `inside` the points `exclude` (the ruler) are on or within `reach` px of, by index. */
-function touched(
-  parts: number[][],
-  w: number,
-  h: number,
-  exclude: readonly Point[],
-  reach: number,
-) {
+function touched(parts: number[][], w: number, h: number, exclude: readonly Point[], reach: number) {
   const labelOf = new Int32Array(w * h).fill(-1)
   parts.forEach((p, k) => {
     for (const i of p) labelOf[i] = k
@@ -319,8 +310,7 @@ function edgeSpreadOf(
   contrast: (i: number) => number,
 ): number {
   const edge = morphN(mask, w, box, true, 1)
-  const slope = (i: number) =>
-    Math.hypot(at(flat, i + 1) - at(flat, i - 1), at(flat, i + w) - at(flat, i - w)) / 2
+  const slope = (i: number) => Math.hypot(at(flat, i + 1) - at(flat, i - 1), at(flat, i + w) - at(flat, i - w)) / 2
   const spreads: number[] = []
   for (let y = Math.max(box.y0, 2); y <= Math.min(box.y1, flat.length / w - 3); y++)
     for (let x = Math.max(box.x0, 2); x <= Math.min(box.x1, w - 3); x++) {
@@ -358,9 +348,7 @@ function bestPart(inside: Uint8Array, w: number, h: number, exclude: readonly Po
   return (
     chosen && {
       ...chosen,
-      rivals: candidates.filter(
-        (p) => p !== chosen && p.pixels.length >= rivalShare * chosen.pixels.length,
-      ).length,
+      rivals: candidates.filter((p) => p !== chosen && p.pixels.length >= rivalShare * chosen.pixels.length).length,
     }
   )
 }
@@ -397,8 +385,7 @@ function coverOf(
   exclude: readonly Point[],
 ): Cover | undefined {
   const first = new Uint8Array(w * h)
-  for (let i = 0; i < first.length; i++)
-    first[i] = clamp((at(flat, i) - bg) / (fg - bg), 0, 1) >= generous ? 1 : 0
+  for (let i = 0; i < first.length; i++) first[i] = clamp((at(flat, i) - bg) / (fg - bg), 0, 1) >= generous ? 1 : 0
   clearBars(first, w, h)
   const rough = bestPart(first, w, h, exclude)
   if (!rough) return
@@ -409,13 +396,11 @@ function coverOf(
   const thickness = rough.pixels.length / Math.max(rough.x1 - rough.x0, rough.y1 - rough.y0, 1)
   const level = localLevels(flat, w, roughBox, rim, Math.max(4, Math.round(0.3 * thickness)), fg)
   const bw = roughBox.x1 - roughBox.x0 + 1
-  const levelAt = (i: number) =>
-    at(level, (Math.floor(i / w) - roughBox.y0) * bw + (i % w) - roughBox.x0)
+  const levelAt = (i: number) => at(level, (Math.floor(i / w) - roughBox.y0) * bw + (i % w) - roughBox.x0)
   const soft = (i: number) => clamp((at(flat, i) - bg) / (levelAt(i) - bg), 0, 1)
   const inside = new Uint8Array(w * h)
   for (let y = roughBox.y0; y <= roughBox.y1; y++)
-    for (let x = roughBox.x0; x <= roughBox.x1; x++)
-      inside[y * w + x] = soft(y * w + x) >= 0.5 ? 1 : 0
+    for (let x = roughBox.x0; x <= roughBox.x1; x++) inside[y * w + x] = soft(y * w + x) >= 0.5 ? 1 : 0
   const best = bestPart(inside, w, h, exclude)
   return (
     best && {
@@ -448,10 +433,7 @@ export function segment(g: Gray, exclude: readonly Point[] = []): Segmentation {
   const backgroundHigh = borderLevel(g) > t0
   const flat = flatten(g, (v) => v > t0 === backgroundHigh)
   const grey = levels(flat, w, h)
-  if (!grey)
-    return none(
-      /*i18n*/ { id: 'bulletPhoto.oneGrey', message: 'The photograph has one grey only.' },
-    )
+  if (!grey) return none(/*i18n*/ { id: 'bulletPhoto.oneGrey', message: 'The photograph has one grey only.' })
   const gap = Math.abs(grey[1] - grey[0])
   if (gap < minContrast)
     return none(
@@ -475,16 +457,14 @@ export function segment(g: Gray, exclude: readonly Point[] = []): Segmentation {
   const eroded = morphN(mask, w, box, true, 2)
   const dilated = morphN(mask, w, box, false, 2)
   const alpha = new Uint8Array(w * h)
-  for (let i = 0; i < alpha.length; i++)
-    alpha[i] = at(eroded, i) ? 255 : at(dilated, i) ? Math.round(255 * soft(i)) : 0
+  for (let i = 0; i < alpha.length; i++) alpha[i] = at(eroded, i) ? 255 : at(dilated, i) ? Math.round(255 * soft(i)) : 0
   const edgeSpread = edgeSpreadOf(flat, mask, w, box, contrast)
   const warnings: LinguiWording[] = [
     ...(best.edge
       ? [
           /*i18n*/ {
             id: 'bulletPhoto.touchesEdge',
-            message:
-              'The cut-out touches the edge of the photograph: the whole bullet may not be in it.',
+            message: 'The cut-out touches the edge of the photograph: the whole bullet may not be in it.',
           },
         ]
       : []),

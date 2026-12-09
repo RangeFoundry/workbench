@@ -87,13 +87,7 @@
       {
         "source": "vdrbw-schiesssportordnung-2023",
         "page": "9.9.1, 9.9.2, 9.9.7, 9.9.8, Seite 74, PDF p. 74",
-        "fields": [
-          "rules.actions",
-          "rules.positions",
-          "rules.supports",
-          "rules.sights",
-          "rules.minTriggerWeight"
-        ],
+        "fields": ["rules.actions", "rules.positions", "rules.supports", "rules.sights", "rules.minTriggerWeight"],
         "note": "Prone on a rest at the fore-end; a bipod at the fore-end is allowed. Any telescopic sight."
       },
       {

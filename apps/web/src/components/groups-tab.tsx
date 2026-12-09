@@ -39,8 +39,7 @@ export function GroupsTab({
     if (expanded) return
     if (!framed || !box) return setHeight(undefined)
     let column: HTMLElement | null = box.parentElement
-    while (column && !/auto|scroll/.test(getComputedStyle(column).overflowY))
-      column = column.parentElement
+    while (column && !/auto|scroll/.test(getComputedStyle(column).overflowY)) column = column.parentElement
     if (!column) return
     const scroller = column
     const fit = () => {
@@ -74,13 +73,7 @@ export function GroupsTab({
       style={height && !expanded ? { height } : undefined}
       onKeyDown={(e) => {
         // not when the editor used the key, nor from a popover outside the box
-        if (
-          expanded &&
-          e.key === 'Escape' &&
-          !e.defaultPrevented &&
-          e.currentTarget.contains(e.target as Node)
-        )
-          close()
+        if (expanded && e.key === 'Escape' && !e.defaultPrevented && e.currentTarget.contains(e.target as Node)) close()
       }}
     >
       <TargetEditor

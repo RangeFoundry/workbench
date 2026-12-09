@@ -83,9 +83,7 @@ test('a changed powder lot between two sessions is a note on the load and its se
   await notes.getByRole('button', { name: /^Dismiss the note on day2\.csv/ }).click()
   await expect(notes.getByText(note)).toHaveCount(0)
   await (await barButton(page, 'Save')).click()
-  await expect
-    .poll(async () => (await storedLoads(page))[0]?.data.snapshots?.[1]?.dismissed)
-    .toEqual(['powderLot'])
+  await expect.poll(async () => (await storedLoads(page))[0]?.data.snapshots?.[1]?.dismissed).toEqual(['powderLot'])
 
   // reopened, the lots and the dismissal are back
   await page.goto('./workbench')

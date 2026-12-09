@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { type AdvisoryId, interior, interiorAdvisories } from '../src/index.ts'
 import { m3Load } from './fixtures.ts'
 
-const fired = (load: Parameters<typeof interiorAdvisories>[0]) =>
-  interiorAdvisories(load).map((a) => a.id)
+const fired = (load: Parameters<typeof interiorAdvisories>[0]) => interiorAdvisories(load).map((a) => a.id)
 const withLoad = (over: Partial<typeof m3Load>) => ({ ...m3Load, ...over })
 const ramp = (pressure: number) => ({ engraving: [{ travel: 0, pressure }] })
 
@@ -33,9 +32,7 @@ describe('gyration radius at zero twist', () => {
     expect(fired(withLoad({ bullet: radius }))).toContain(id)
   })
   it('does not fire with a twist, or without a radius', () => {
-    expect(
-      fired(withLoad({ bullet: radius, barrel: { length: 0.6, twist: 0.254 } })),
-    ).not.toContain(id)
+    expect(fired(withLoad({ bullet: radius, barrel: { length: 0.6, twist: 0.254 } }))).not.toContain(id)
     expect(fired(m3Load)).not.toContain(id)
   })
 })
@@ -44,9 +41,7 @@ describe('start pressure held once and resisted again', () => {
   const id: AdvisoryId = 'startPressureHeldOnce'
   it('fires above the floor with an engraving pressure at travel 0', () => {
     expect(fired(withLoad({ resistance: ramp(2e6), startPressure: 3e6 }))).toContain(id)
-    expect(
-      fired(withLoad({ resistance: { friction: 1e6, ...ramp(2e6) }, startPressure: 3e6 + 1 })),
-    ).toContain(id)
+    expect(fired(withLoad({ resistance: { friction: 1e6, ...ramp(2e6) }, startPressure: 3e6 + 1 }))).toContain(id)
   })
   it('fires for a profile that rises after travel 0', () => {
     const resistance = {
@@ -72,15 +67,9 @@ describe('start pressure held once and resisted again', () => {
   })
   it('does not fire when the ignition pressure reaches the start pressure', () => {
     const resistance = ramp(2e6)
-    expect(fired(withLoad({ resistance, startPressure: 3e6, ignitionPressure: 2.9e6 }))).toContain(
-      id,
-    )
-    expect(
-      fired(withLoad({ resistance, startPressure: 3e6, ignitionPressure: 3e6 })),
-    ).not.toContain(id)
-    expect(
-      fired(withLoad({ resistance, startPressure: 3e6, ignitionPressure: 4e6 })),
-    ).not.toContain(id)
+    expect(fired(withLoad({ resistance, startPressure: 3e6, ignitionPressure: 2.9e6 }))).toContain(id)
+    expect(fired(withLoad({ resistance, startPressure: 3e6, ignitionPressure: 3e6 }))).not.toContain(id)
+    expect(fired(withLoad({ resistance, startPressure: 3e6, ignitionPressure: 4e6 }))).not.toContain(id)
   })
 })
 

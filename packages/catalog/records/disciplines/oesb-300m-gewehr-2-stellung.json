@@ -30,16 +30,7 @@
       {
         "source": "oesb-schiessordnung-2025",
         "page": "7.1.1, Seite 10, PDF p. 10; 7.1.6.2, Seite 14, PDF p. 14",
-        "fields": [
-          "federation",
-          "name",
-          "section",
-          "page",
-          "distance",
-          "category",
-          "rules.firearm",
-          "rules.positions"
-        ],
+        "fields": ["federation", "name", "section", "page", "distance", "category", "rules.firearm", "rules.positions"],
         "note": "The rifle list marks the course as national; the time table gives its positions, classes and shots."
       },
       {

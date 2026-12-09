@@ -192,7 +192,5 @@ export function energySplit(energy: PlaybackResult['energy']) {
 
 /** A 1e-12 s tolerance keeps an event at `t` from being chosen again. */
 export function eventStep(events: readonly PlaybackEvent[], t: number, direction: 1 | -1) {
-  return direction > 0
-    ? events.find((e) => e.time > t + 1e-12)
-    : events.findLast((e) => e.time < t - 1e-12)
+  return direction > 0 ? events.find((e) => e.time > t + 1e-12) : events.findLast((e) => e.time < t - 1e-12)
 }

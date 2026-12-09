@@ -16,10 +16,7 @@ test('a bullet record lists the cartridges it fits, linked', async ({ page }) =>
   await expect(page.getByRole('table', { name: 'Ballistic coefficients' })).toContainText('G7')
   // the symbol keys move over the rows the group filter shows only
   const data = page.getByRole('table', { name: 'Bullet data' })
-  await page
-    .getByRole('radiogroup', { name: 'Bullet data: group' })
-    .getByText('Size', { exact: true })
-    .click()
+  await page.getByRole('radiogroup', { name: 'Bullet data: group' }).getByText('Size', { exact: true }).click()
   await expect(data.locator('tr:not([data-off]) [tabindex]')).toHaveCount(2)
   await data.locator('[tabindex="0"]').focus()
   await page.keyboard.press('End')
@@ -39,9 +36,7 @@ test('a cartridge record links the bullet list of the bullets that fit it, the r
   await expect(page).toHaveURL(/\/bullets\/\?fits=308-win$/)
   await expect(page.getByRole('table', { name: 'Bullets, fitting 308 Win.' })).toBeVisible()
   // "n of m bullets", or "n bullets" where every bullet fits
-  await expect(page.locator('.page-bar-status [role="status"]')).toHaveText(
-    new RegExp(`^${count}( of \\d+)? bullets$`),
-  )
+  await expect(page.locator('.page-bar-status [role="status"]')).toHaveText(new RegExp(`^${count}( of \\d+)? bullets$`))
   await page.getByRole('searchbox', { name: 'Search' }).fill('fixture')
   await expect(page.getByRole('link', { name: '30 Cal 168 gr HPBT Fixture' })).toBeVisible()
   // no bullet record of the catalogue has a diameter this cartridge takes

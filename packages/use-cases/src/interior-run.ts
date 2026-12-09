@@ -76,8 +76,7 @@ type RunSetup = {
 /** The runs of an M3 body by charge. */
 function m3Runner(body: InteriorBody, { compute, cartridge, tolerances, resolved }: RunSetup) {
   const options = m3Options(caps.interiorSteps, body.options)
-  const sampling =
-    body.sampling && overlay<Omit<SamplingOptions, 'now'>>(samplingDefaults, body.sampling)
+  const sampling = body.sampling && overlay<Omit<SamplingOptions, 'now'>>(samplingDefaults, body.sampling)
   return async (charge: number): Promise<Run> => {
     const load = { ...body.load, charge }
     const { result, range, sampled } = await compute.run({
@@ -95,12 +94,7 @@ function m3Runner(body: InteriorBody, { compute, cartridge, tolerances, resolved
           field: result.field,
         },
       }
-    const { resolvedCartridge, ...checked } = checkPressureRange(
-      range,
-      cartridge,
-      { result, load },
-      body.pressureLimit,
-    )
+    const { resolvedCartridge, ...checked } = checkPressureRange(range, cartridge, { result, load }, body.pressureLimit)
     resolved.cartridge = resolvedCartridge
     return {
       result,
@@ -131,9 +125,7 @@ async function runLadder(run: (charge: number) => Promise<Run>, charges: number[
       throw new ComputeTimeout(`ladder would pass ${ladderBudgetMs} ms`)
     steps.push(
       ...(await Promise.all(
-        charges
-          .slice(i, i + ladderBatch)
-          .map(async (charge) => ({ charge, ...(await run(charge)) })),
+        charges.slice(i, i + ladderBatch).map(async (charge) => ({ charge, ...(await run(charge)) })),
       )),
     )
   }
@@ -168,8 +160,7 @@ async function interiorAnswer(
   const one = steps ? undefined : await run(body.load.charge)
   // a ladder without one valid step is refused as a failed single run, with its first step's reason
   const failed = one ?? (steps?.every((s) => 'error' in s) ? steps[0] : undefined)
-  if (failed && 'error' in failed)
-    return { status: 422, payload: { ...unprocessable, ...failed.error, notice } }
+  if (failed && 'error' in failed) return { status: 422, payload: { ...unprocessable, ...failed.error, notice } }
   const { cartridge } = resolved
   return {
     status: 200,
@@ -189,14 +180,11 @@ export async function runInterior(
   body: InteriorBody,
   known?: CartridgeWithSpecs,
 ): Promise<{ status: 200 | 422; payload: Record<string, unknown> }> {
-  const cartridge =
-    known ??
-    (body.cartridge === undefined ? undefined : await context.findCartridge(body.cartridge))
+  const cartridge = known ?? (body.cartridge === undefined ? undefined : await context.findCartridge(body.cartridge))
   const tolerances = overlay(pressureToleranceDefaults, body.tolerances)
   const { ladder } = body
   const charges =
-    ladder &&
-    chargeLadder(body.load.charge, ladder.chargeStep, ladder.stepCount, ladder.direction ?? 'up')
+    ladder && chargeLadder(body.load.charge, ladder.chargeStep, ladder.stepCount, ladder.direction ?? 'up')
   const setup: RunSetup = { compute: context.compute, cartridge, tolerances, resolved: {} }
   const run = m3Runner(body, setup)
   const steps = charges && (await runLadder(run, charges))

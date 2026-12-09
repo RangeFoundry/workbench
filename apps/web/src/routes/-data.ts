@@ -24,8 +24,7 @@ export const readData = createIsomorphicFn()
 
 /** The record `<list>/<id>` through `readData`, a bullet or powder of a data set from the set's folder (`readRecordIn`); undefined when there is none. */
 export function readRecord(list: string, id: string): Promise<unknown> {
-  const listed = async () =>
-    ((await readData('catalogue/sets/index')) as { sets: ListedSet[] } | undefined)?.sets ?? []
+  const listed = async () => ((await readData('catalogue/sets/index')) as { sets: ListedSet[] } | undefined)?.sets ?? []
   return readRecordIn(readData, listed, list, id)
 }
 

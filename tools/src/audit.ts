@@ -27,15 +27,12 @@ type Advisory = AuditReport['advisories'][string]
 function problemOf(a: Advisory, allow: Record<string, string>) {
   const id = a.github_advisory_id
   if (!(id in allow)) return `${id} (${a.severity}, ${a.module_name}): ${a.title}`
-  if (a.patched_versions)
-    return `${id} (${a.module_name}): a fix is available, update and remove it from the allowlist`
+  if (a.patched_versions) return `${id} (${a.module_name}): a fix is available, update and remove it from the allowlist`
 }
 
 /** One line per advisory that fails the check, empty when it passes. */
 export function problems(report: AuditReport, allow: Record<string, string> = allowed) {
-  const found = Object.values(report.advisories).filter(
-    (a) => a.severity === 'high' || a.severity === 'critical',
-  )
+  const found = Object.values(report.advisories).filter((a) => a.severity === 'high' || a.severity === 'critical')
   const seen = new Set(found.map((a) => a.github_advisory_id))
   const stale = Object.keys(allow)
     .filter((id) => !seen.has(id))
@@ -58,7 +55,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const found = problems(report)
   for (const line of found) console.error(line)
   if (found.length) process.exit(1)
-  console.log(
-    `pnpm audit: no high or critical advisory outside the allowlist (${Object.keys(allowed).join(', ')})`,
-  )
+  console.log(`pnpm audit: no high or critical advisory outside the allowlist (${Object.keys(allowed).join(', ')})`)
 }

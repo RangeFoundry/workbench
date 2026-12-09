@@ -20,8 +20,7 @@ export const jsonSchema = (schema: z.ZodType, io: 'input' | 'output' = 'input'):
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the output of a pipe to a number is a zod number
       const number = z.toJSONSchema(def.out as z.ZodType)
       delete number.$schema
-      for (const key of Object.keys(node))
-        if (key !== 'description' && key !== 'examples') delete node[key]
+      for (const key of Object.keys(node)) if (key !== 'description' && key !== 'examples') delete node[key]
       Object.assign(node, number)
     },
   })

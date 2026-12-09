@@ -28,15 +28,7 @@
       {
         "source": "dsu-sporthandbuch-2018",
         "page": "Kapitel 5, Seiten 3 bis 4, PDF pp. 147 to 148",
-        "fields": [
-          "federation",
-          "section",
-          "page",
-          "distance",
-          "category",
-          "caliberClasses",
-          "number"
-        ],
+        "fields": ["federation", "section", "page", "distance", "category", "caliberClasses", "number"],
         "note": "The page prints the code DKP 1 under the title \"Druckluftwaffenübung LP 1\". The book prints a calibre of 4.5 mm."
       },
       {
@@ -48,13 +40,7 @@
       {
         "source": "dsu-sporthandbuch-2018",
         "page": "Kapitel 5, Seiten 3 bis 4, PDF pp. 147 to 148",
-        "fields": [
-          "rules.firearm",
-          "rules.positions",
-          "rules.supports",
-          "rules.sights",
-          "rules.seriesShots"
-        ]
+        "fields": ["rules.firearm", "rules.positions", "rules.supports", "rules.sights", "rules.seriesShots"]
       }
     ]
   }

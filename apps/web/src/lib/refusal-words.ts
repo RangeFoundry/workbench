@@ -393,8 +393,7 @@ const exteriorWords = {
   },
   groupSharesShots: /*i18n*/ {
     id: 'refusal.groupSharesShots',
-    message:
-      'group {group}: an impact and a dial entry share their shots, keep one or name two groups',
+    message: 'group {group}: an impact and a dial entry share their shots, keep one or name two groups',
   },
   rangeNotReached: /*i18n*/ {
     id: 'refusal.rangeNotReached',
@@ -402,8 +401,7 @@ const exteriorWords = {
   },
   rangeGroupSharesShots: /*i18n*/ {
     id: 'refusal.rangeGroupSharesShots',
-    message:
-      'group {range} m: an impact and a dial entry share their shots, keep one or name two groups',
+    message: 'group {range} m: an impact and a dial entry share their shots, keep one or name two groups',
   },
 } satisfies Record<ExteriorIssue['code'], Described>
 
@@ -494,8 +492,7 @@ const interiorWords = {
   },
   traceInvalid: /*i18n*/ {
     id: 'refusal.traceInvalid',
-    message:
-      'trace: equal numbers of finite, strictly increasing times and finite pressures, at least 2',
+    message: 'trace: equal numbers of finite, strictly increasing times and finite pressures, at least 2',
   },
   traceNeverFalls: /*i18n*/ {
     id: 'refusal.traceNeverFalls',
@@ -750,10 +747,7 @@ const interiorWords = {
     id: 'refusal.pressureBasesMixed',
     message: 'pressure rows use more than one basis: {rows}',
   },
-} satisfies Record<
-  Exclude<InteriorIssue['code'], ExteriorIssue['code'] | StatisticsIssue['code']>,
-  Described
->
+} satisfies Record<Exclude<InteriorIssue['code'], ExteriorIssue['code'] | StatisticsIssue['code']>, Described>
 
 const loadFileWords = {
   valueMissing: /*i18n*/ { id: 'refusal.valueMissing', message: 'Enter a number for {field}.' },
@@ -802,8 +796,7 @@ const useCaseWords = {
   },
   bulletCoefficientsWithoutBands: /*i18n*/ {
     id: 'refusal.bulletCoefficientsWithoutBands',
-    message:
-      'bullet {bullet} has {count} {model} values without distinct velocity bands; send drag explicitly',
+    message: 'bullet {bullet} has {count} {model} values without distinct velocity bands; send drag explicitly',
   },
   ladderChargeNotAboveZero: /*i18n*/ {
     id: 'refusal.ladderChargeNotAboveZero',
@@ -813,18 +806,15 @@ const useCaseWords = {
 } satisfies Record<(UseCaseIssue | RecordNotFoundIssue)['code'], Described>
 
 /** Joins two packages' words; a code both use fails `tsc`, since a refusal carries no package. */
-const disjoint = <L extends object, R extends object>(
-  l: L,
-  r: R & { [K in keyof L & keyof R]: never },
-) => ({ ...l, ...r })
+const disjoint = <L extends object, R extends object>(l: L, r: R & { [K in keyof L & keyof R]: never }) => ({
+  ...l,
+  ...r,
+})
 
 /** The words of every code. */
 export const refusalWords: Readonly<Record<string, Described>> = disjoint(
   disjoint(
-    disjoint(
-      disjoint(disjoint(statisticsWords, groupStatisticsWords), exteriorWords),
-      interiorWords,
-    ),
+    disjoint(disjoint(disjoint(statisticsWords, groupStatisticsWords), exteriorWords), interiorWords),
     loadFileWords,
   ),
   useCaseWords,
@@ -832,9 +822,7 @@ export const refusalWords: Readonly<Record<string, Described>> = disjoint(
 
 /** An item of a list param: a resistance gap in its words, anything else as it is. */
 const item = (x: unknown) =>
-  typeof x === 'string' && Object.hasOwn(gapWords, x)
-    ? gapWords[x as keyof typeof gapWords]
-    : String(x)
+  typeof x === 'string' && Object.hasOwn(gapWords, x) ? gapWords[x as keyof typeof gapWords] : String(x)
 
 /** A list joined by commas, the pressure rows counted per basis, a number as JavaScript writes it; a load file field arrives labeled (`interior-input.ts`). */
 function shown(name: string, v: unknown): string {

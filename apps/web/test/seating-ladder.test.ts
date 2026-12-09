@@ -35,9 +35,7 @@ describe('temperatureLadderBlockReason', () => {
   })
 
   it('says that no powder is chosen, and still gives a reason, without a powder', () => {
-    expect(temperatureLadderBlockReason(undefined, false)?.(english.t)).toContain(
-      'No powder chosen:',
-    )
+    expect(temperatureLadderBlockReason(undefined, false)?.(english.t)).toContain('No powder chosen:')
     expect(temperatureLadderBlockReason('', false)?.(english.t)).toBe(
       temperatureLadderBlockReason(undefined, false)?.(english.t),
     )
@@ -45,8 +43,7 @@ describe('temperatureLadderBlockReason', () => {
 })
 
 /** A planner's result with its error worded in English. */
-const worded = (r: { steps: unknown } | { error: Say }) =>
-  'error' in r ? { error: r.error(english.t) } : r
+const worded = (r: { steps: unknown } | { error: Say }) => ('error' in r ? { error: r.error(english.t) } : r)
 
 describe('temperatureLadder', () => {
   const show = (k: number) => `${k} K`
@@ -93,9 +90,7 @@ describe('seatingLadder', () => {
   it('gives the volume and travel at each length, around the start', () => {
     const r = seatingLadder(seat(), 0.071, 0.0005, 3, 'around', show)
     if (!('steps' in r)) throw new Error(r.error(english.t))
-    expect(r.steps.map((s) => s.value)).toEqual(
-      [0.0705, 0.071, 0.0715].map((v) => expect.closeTo(v, 12)),
-    )
+    expect(r.steps.map((s) => s.value)).toEqual([0.0705, 0.071, 0.0715].map((v) => expect.closeTo(v, 12)))
     expect(r.steps[0]?.volume).toBeCloseTo(3.5e-6 - 15e-9, 15)
     expect(r.steps[2]?.travel).toBeCloseTo(0.5285, 12)
   })
@@ -117,17 +112,15 @@ describe('seatingLadder', () => {
     })
     const r = seatingLadder(hollow, 0.071, 0.0005, 2, 'up', show)
     if (!('steps' in r)) throw new Error(r.error(english.t))
-    expect(r.steps.map((s) => s.cavityRange?.low)).toEqual(
-      [0.071e-5, 0.0715e-5].map((v) => expect.closeTo(v, 15)),
-    )
+    expect(r.steps.map((s) => s.cavityRange?.low)).toEqual([0.071e-5, 0.0715e-5].map((v) => expect.closeTo(v, 15)))
     const plain = seatingLadder(seat(), 0.071, 0.0005, 1, 'up', show)
     expect('steps' in plain && plain.steps[0]).not.toHaveProperty('cavityRange')
   })
 
   it('names the empty length it starts from, CBTO for a bullet seated by its ogive', () => {
-    expect(
-      worded(seatingLadder(seat({ lengthKind: 'baseToOgive' }), undefined, 0.0005, 3, 'up', show)),
-    ).toEqual({ error: 'CBTO is empty: the seating ladder starts from it.' })
+    expect(worded(seatingLadder(seat({ lengthKind: 'baseToOgive' }), undefined, 0.0005, 3, 'up', show))).toEqual({
+      error: 'CBTO is empty: the seating ladder starts from it.',
+    })
   })
 
   it('takes a step on either end of the range, and refuses one past it in the unit shown', () => {

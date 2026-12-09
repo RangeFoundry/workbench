@@ -10,16 +10,11 @@ export type LoadUse = { firearm?: string | undefined; sessions: number; last?: s
 export type FirearmUse = { loads: number; last?: string | undefined }
 
 /** The later of two YYYY-MM-DD days, which compare as text. */
-const later = (a: string | undefined, b: string | undefined) =>
-  a === undefined || (b !== undefined && b > a) ? b : a
+const later = (a: string | undefined, b: string | undefined) => (a === undefined || (b !== undefined && b > a) ? b : a)
 
 /** Derived, never stored; sessions without a date count but give no day. */
 export function loadUse(records: readonly UserRecord[]) {
-  const days = new Map(
-    records.flatMap((r) =>
-      r.kind === 'session' ? [[sessionRef(r.id), r.data.date] as const] : [],
-    ),
-  )
+  const days = new Map(records.flatMap((r) => (r.kind === 'session' ? [[sessionRef(r.id), r.data.date] as const] : [])))
   const loads = new Map<string, LoadUse>()
   const firearms = new Map<string, FirearmUse>()
   for (const r of records) {

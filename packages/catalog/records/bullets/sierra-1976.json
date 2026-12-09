@@ -41,14 +41,7 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/7mm-175-gr-hpbt-matchking-x-mkx/",
         "retrieved": "2026-10-08",
-        "fields": [
-          "diameter",
-          "mass",
-          "base.type",
-          "tip.type",
-          "construction.raw",
-          "ballisticCoefficients"
-        ]
+        "fields": ["diameter", "mass", "base.type", "tip.type", "construction.raw", "ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

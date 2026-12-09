@@ -7,9 +7,7 @@ import { unseenPowder } from '../src/unseen.ts'
 import { recordRoots, records, rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const powder = (id: string) => records.powders.get(`fixture-powder-${id}`) as Powder

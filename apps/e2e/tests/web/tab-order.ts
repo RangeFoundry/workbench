@@ -27,11 +27,7 @@ export async function tabStops(form: Locator) {
     const stop = await form.evaluate((f): Stop | null => {
       const e = document.activeElement as HTMLElement | null
       if (!e || !f.contains(e)) return null
-      const blocks = [
-        f.querySelector('.load-defaults'),
-        f.querySelector('.panels'),
-        f.querySelector('.run-bar'),
-      ]
+      const blocks = [f.querySelector('.load-defaults'), f.querySelector('.panels'), f.querySelector('.run-bar')]
       const block = blocks.findIndex((b) => b?.contains(e))
       if (block < 0) throw new Error(`${e.outerHTML.slice(0, 80)} is in no block of the form`)
       const r = e.getBoundingClientRect()

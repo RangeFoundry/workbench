@@ -43,8 +43,7 @@ const browser = await chromium.launch()
 const page = await browser.newPage({
   viewport: { width: columns * (2 * tile + 16) + 8, height: 600 },
 })
-const image = (file: string) =>
-  `<img src="data:image/png;base64,${readFileSync(file).toString('base64')}">`
+const image = (file: string) => `<img src="data:image/png;base64,${readFileSync(file).toString('base64')}">`
 let made = 0
 for (const [group, pairs] of groups) {
   const total = Math.ceil(pairs.length / (columns * rows))

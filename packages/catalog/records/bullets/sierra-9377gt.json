@@ -41,14 +41,7 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/22-cal-77-gr-hpbt-matchking-smk-cannelure/",
         "retrieved": "2026-10-08",
-        "fields": [
-          "diameter",
-          "mass",
-          "base.type",
-          "tip.type",
-          "construction.raw",
-          "ballisticCoefficients"
-        ]
+        "fields": ["diameter", "mass", "base.type", "tip.type", "construction.raw", "ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-contact-page",

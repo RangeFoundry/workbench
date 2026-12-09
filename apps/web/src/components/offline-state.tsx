@@ -34,9 +34,7 @@ export function OfflineState() {
   )
   const { i18n } = useLingui()
   const retry = (
-    <Button onClick={() => window.location.reload()}>
-      {i18n._({ id: 'states.retry', message: 'Retry' })}
-    </Button>
+    <Button onClick={() => window.location.reload()}>{i18n._({ id: 'states.retry', message: 'Retry' })}</Button>
   )
   const linksLabel = i18n._({ id: 'offline.links', message: 'Pages kept on this device' })
   if (address.split('?')[0]?.replace(/\/$/, '') === basePath + offlinePage)

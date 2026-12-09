@@ -83,14 +83,7 @@ describe('readCsrLoad: the load, its components and its series', () => {
   it('reads the load, its components and its measurement series, each a valid user record', () => {
     const { records, warnings } = read(csrFile())
     for (const r of records) expect(userRecord.safeParse(r).success, r.kind).toBe(true)
-    expect(records.map((r) => r.kind)).toEqual([
-      'cartridge',
-      'manufacturer',
-      'bullet',
-      'powder',
-      'load',
-      'session',
-    ])
+    expect(records.map((r) => r.kind)).toEqual(['cartridge', 'manufacturer', 'bullet', 'powder', 'load', 'session'])
     const load = ofKind(records, 'load')
     expect(load.name).toBe('Testcal ladder')
     expect(load.data.charge).toEqual({ value: 2.15 })
@@ -201,9 +194,7 @@ describe('readCsrLoad: limits and refused files', () => {
       { length: 502 },
       (_, i) => `<charge name="C${i}" value="0.002">${shots(i === 0 ? 5003 : 2)}</charge>`,
     ).join('')
-    const { records, warnings } = read(
-      csrFile({ appendix: `<Measurement>${charges}</Measurement>` }),
-    )
+    const { records, warnings } = read(csrFile({ appendix: `<Measurement>${charges}</Measurement>` }))
     const strings = ofKind(records, 'session').data.strings
     expect(strings).toHaveLength(500)
     expect(strings[0]?.shots).toHaveLength(5000)

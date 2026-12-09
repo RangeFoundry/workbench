@@ -58,12 +58,10 @@ describe('compute pool through the API', () => {
       ).toBe(200)
       const run = vi.spyOn(compute, 'run')
       let done = false
-      const running = app
-        .inject({ method: 'POST', url: `${API_PREFIX}/interior`, payload: slow })
-        .then((r) => {
-          done = true
-          return r
-        })
+      const running = app.inject({ method: 'POST', url: `${API_PREFIX}/interior`, payload: slow }).then((r) => {
+        done = true
+        return r
+      })
       // the pool hands the task to the worker within `run`
       await vi.waitFor(() => expect(run).toHaveBeenCalled())
       const root = await app.inject({ url: '/' })

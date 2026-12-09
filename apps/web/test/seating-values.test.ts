@@ -120,9 +120,7 @@ describe('seatingValueRows', () => {
       'Loading density',
     ])
     if ('missing' in fill) throw new Error('no fill')
-    expect(rows.find((r) => r.name === 'Case fill')?.value).toBe(
-      String(Math.round(fill.ratio * 100)),
-    )
+    expect(rows.find((r) => r.name === 'Case fill')?.value).toBe(String(Math.round(fill.ratio * 100)))
     expect(rows.find((r) => r.name === 'Charge')).toEqual({
       name: 'Charge',
       value: '2.70',
@@ -132,10 +130,7 @@ describe('seatingValueRows', () => {
 
   it('leaves out the charge rows while an input of the fill is missing', () => {
     const missing = chargeFill({ charge: undefined, bulkDensity: bulk, volume: cm3(3.5), base: 41 })
-    const rows = seatingValueRows(
-      { annotation: undefined, seating, fill: missing, system },
-      english.t,
-    )
+    const rows = seatingValueRows({ annotation: undefined, seating, fill: missing, system }, english.t)
     expect(rows.map((r) => r.name)).not.toContain('Charge')
   })
 })

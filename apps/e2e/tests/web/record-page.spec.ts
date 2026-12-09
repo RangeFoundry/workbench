@@ -55,8 +55,7 @@ const records: {
     id: 'dsb-25m-pistole-revolver',
     name: '25 m Pistole/Revolver',
     title: '25 m Pistole/Revolver',
-    description:
-      'Distance, caliber classes and the targets of 25 m Pistole/Revolver, with its rule book.',
+    description: 'Distance, caliber classes and the targets of 25 m Pistole/Revolver, with its rule book.',
     drawn: 'main svg.target-face-drawing',
   },
   {
@@ -65,8 +64,7 @@ const records: {
     id: 'dsb',
     name: 'Deutscher Schützenbund e.V.',
     title: 'Deutscher Schützenbund e.V.',
-    description:
-      'The rule books of Deutscher Schützenbund e.V., its disciplines and the targets they use.',
+    description: 'The rule books of Deutscher Schützenbund e.V., its disciplines and the targets they use.',
     drawn: 'main svg.target-face-drawing',
   },
 ]
@@ -86,9 +84,7 @@ for (const r of records) {
   const file = `/api/${r.data}/${r.id}.json`
 
   test.describe(r.route, () => {
-    test("the exported file carries the record's own head tags and nothing of its content", async ({
-      request,
-    }) => {
+    test("the exported file carries the record's own head tags and nothing of its content", async ({ request }) => {
       const html = await (await request.get(`.${path}`)).text()
       const head = html.slice(0, html.indexOf('</head>'))
       expect(head).toContain(`<title>${r.title}`)
@@ -114,10 +110,7 @@ for (const r of records) {
 
     test.describe('offline', () => {
       test.use({ serviceWorkers: 'allow' })
-      test('a visited record opens again offline, drawn from its stored data files', async ({
-        page,
-        context,
-      }) => {
+      test('a visited record opens again offline, drawn from its stored data files', async ({ page, context }) => {
         // every data file the page reads besides the catalogue index, which the worker precaches
         const read = new Set<string>()
         let reading = 0
@@ -156,9 +149,7 @@ for (const r of records) {
             const found = await Promise.all(urls.map((u) => caches.match(u)))
             return urls.filter((_, i) => !found[i])
           }, files)
-        await expect
-          .poll(async () => (quiet() ? missing([...read]) : ['still reading']))
-          .toEqual([])
+        await expect.poll(async () => (quiet() ? missing([...read]) : ['still reading'])).toEqual([])
         await context.setOffline(true)
         await page.reload()
         await expectLoaded(page, r)

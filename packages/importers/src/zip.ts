@@ -9,10 +9,7 @@ type Refuse = (code: FileDiagnostic['code'], params?: FileDiagnostic['params']) 
  * Raw DEFLATE data (RFC 1951) to bytes. It may stop once the output exceeds `size`; the reader
  * refuses any output whose length is not `size`, and treats a rejection as corrupt data.
  */
-export type Inflate = (
-  data: Uint8Array<ArrayBuffer>,
-  size: number,
-) => Promise<Uint8Array<ArrayBuffer>>
+export type Inflate = (data: Uint8Array<ArrayBuffer>, size: number) => Promise<Uint8Array<ArrayBuffer>>
 
 export interface ZipEntry {
   name: string
@@ -42,10 +39,7 @@ function crc32(bytes: Uint8Array): number {
 
 /** Inflates with the platform's `DecompressionStream('deflate-raw')`, stopping past `size`. */
 export const inflateRaw: Inflate = async (data, size) => {
-  const reader = new Blob([data])
-    .stream()
-    .pipeThrough(new DecompressionStream('deflate-raw'))
-    .getReader()
+  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
   const chunks: Uint8Array[] = []
   let length = 0
   for (;;) {
@@ -71,10 +65,7 @@ export const inflateRaw: Inflate = async (data, size) => {
 function findEnd(bytes: Uint8Array, view: DataView): number {
   // 22 bytes plus a comment of up to 65535 bytes
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 0xffff); i--) {
-    if (
-      view.getUint32(i, true) === 0x06054b50 &&
-      i + 22 + view.getUint16(i + 20, true) === bytes.length
-    ) {
+    if (view.getUint32(i, true) === 0x06054b50 && i + 22 + view.getUint16(i + 20, true) === bytes.length) {
       return i
     }
   }
@@ -82,12 +73,7 @@ function findEnd(bytes: Uint8Array, view: DataView): number {
 }
 
 /** The entry of the central directory header at `p` and the position of the next header. */
-function readHeader(
-  bytes: Uint8Array,
-  view: DataView,
-  p: number,
-  end: number,
-): { entry: ZipEntry; next: number } {
+function readHeader(bytes: Uint8Array, view: DataView, p: number, end: number): { entry: ZipEntry; next: number } {
   if (p + 46 > end || view.getUint32(p, true) !== 0x02014b50) refuseFile('zipDirectoryMalformed')
   const nameLength = view.getUint16(p + 28, true)
   const next = p + 46 + nameLength + view.getUint16(p + 30, true) + view.getUint16(p + 32, true)
@@ -108,11 +94,7 @@ function readHeader(
 
 /** Adds a file entry under its lower-case name; ZIP64 sizes and repeated names are refused. */
 function addEntry(entries: Map<string, ZipEntry>, entry: ZipEntry): void {
-  if (
-    entry.compressedSize === 0xffffffff ||
-    entry.size === 0xffffffff ||
-    entry.offset === 0xffffffff
-  ) {
+  if (entry.compressedSize === 0xffffffff || entry.size === 0xffffffff || entry.offset === 0xffffffff) {
     refuseFile('zip64')
   }
   const key = entry.name.toLowerCase()
@@ -155,12 +137,7 @@ function centralDirectory(view: DataView, end: number): { total: number; directo
 }
 
 /** Checks the declared sizes of an entry against `limit` and the shared budget, and spends them. */
-function spendDeclared(
-  entry: ZipEntry,
-  budget: { left: number },
-  limit: number,
-  part: Refuse,
-): void {
+function spendDeclared(entry: ZipEntry, budget: { left: number }, limit: number, part: Refuse): void {
   if (entry.flags & 1) part('partEncrypted')
   if (entry.method !== 0 && entry.method !== 8) part('partMethod', { method: entry.method })
   if (entry.size > limit) part('partTooLarge', { size: entry.size, limit })
@@ -202,8 +179,7 @@ export async function readEntry(
   const data = entryData(bytes, entry, part)
   let out: Uint8Array<ArrayBuffer>
   if (entry.method === 0) {
-    if (entry.compressedSize !== entry.size)
-      part('partStoredSize', { stored: entry.compressedSize, size: entry.size })
+    if (entry.compressedSize !== entry.size) part('partStoredSize', { stored: entry.compressedSize, size: entry.size })
     out = data
   } else {
     try {

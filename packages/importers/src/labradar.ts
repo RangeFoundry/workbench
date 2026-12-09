@@ -61,9 +61,7 @@ export function parseLabRadar(text: string, options: ChronoParserOptions = {}): 
   const unitText = unitRow?.[1] || undefined
   const warnings: ChronoDiagnostic[] = []
   const unit = resolveUnit(unitText, options, warnings)
-  const rows = lines
-    .slice(h.index + 1)
-    .map((l, i) => ({ cells: splitDelimited(l, h.delimiter), row: h.index + 2 + i }))
+  const rows = lines.slice(h.index + 1).map((l, i) => ({ cells: splitDelimited(l, h.delimiter), row: h.index + 2 + i }))
   const shots = readShots(rows, h.column, { unitText, unit }, warnings)
   return buildChronoImport(
     'labradar-csv',

@@ -9,13 +9,7 @@ import {
   primerSizes,
   recordId,
 } from '@rangefoundry/schema'
-import type {
-  BulletQuery,
-  CaseQuery,
-  Catalogue,
-  Catalogued,
-  PrimerQuery,
-} from '@rangefoundry/use-cases/catalog'
+import type { BulletQuery, CaseQuery, Catalogue, Catalogued, PrimerQuery } from '@rangefoundry/use-cases/catalog'
 import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { missing, originated, revised, stored } from './record-answers.ts'
@@ -38,8 +32,7 @@ const bulletQuery = {
       type: 'string',
       pattern: recordIdPattern,
       maxLength: 100,
-      description:
-        'Cartridge id: only bullets that fit its CIP bullet diameter G1, bore F and groove Z.',
+      description: 'Cartridge id: only bullets that fit its CIP bullet diameter G1, bore F and groove Z.',
     },
   },
 } as const
@@ -116,9 +109,7 @@ const bulletList = page(
     country: bullet.shape.country,
     tipType: bullet.shape.tip.unwrap().shape.type.optional(),
     baseType: bullet.shape.base.unwrap().shape.type.optional(),
-    construction: z
-      .union([structure.unwrap(), z.templateLiteral([core.unwrap().shape.material, '-core'])])
-      .optional(),
+    construction: z.union([structure.unwrap(), z.templateLiteral([core.unwrap().shape.material, '-core'])]).optional(),
     // derived from the construction (`leadFree` of the schema); absent where it does not settle it
     leadFree: z.boolean().optional(),
     nameOnly: bullet.shape.nameOnly,
@@ -161,10 +152,7 @@ const manufacturerList = page(
 )
 
 /** `GET` of `/manufacturers`, `/powders`, `/primers`, `/bullets` and `/cases`, and their `/:id` routes. */
-export const componentRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = async (
-  app,
-  { catalogue },
-) => {
+export const componentRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = async (app, { catalogue }) => {
   app.get(
     '/manufacturers',
     {
@@ -172,8 +160,7 @@ export const componentRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = asy
       config: {
         response: manufacturerList,
         summary: 'List manufacturers',
-        description:
-          'Every manufacturer with aliases and website, ordered by name, digit runs in numeric order.',
+        description: 'Every manufacturer with aliases and website, ordered by name, digit runs in numeric order.',
       },
     },
     (_request, reply) => reply.send(catalogue.manufacturers()),
@@ -224,9 +211,7 @@ export const componentRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = asy
         },
       },
       (request, reply) =>
-        reply.send(
-          noun === 'powder' ? catalogue.powders(request.query) : catalogue.bullets(request.query),
-        ),
+        reply.send(noun === 'powder' ? catalogue.powders(request.query) : catalogue.bullets(request.query)),
     )
     app.get<{ Params: { id: string } }>(
       `${path}/:id`,
@@ -242,9 +227,7 @@ export const componentRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = asy
       (request, reply) => {
         const found = catalogue.get(noun, request.params.id)
         if (!found) return missing(reply, noun, request.params.id)
-        return reply.send(
-          noun === 'bullet' ? revised(found as Catalogued<'bullet'>) : stored(found),
-        )
+        return reply.send(noun === 'bullet' ? revised(found as Catalogued<'bullet'>) : stored(found))
       },
     )
   }

@@ -60,12 +60,8 @@ export function yearSummary(
   records: readonly UserRecord[],
   year: string,
 ): YearSummary {
-  const loads = new Map(
-    records.filter((r): r is LoadRecord => r.kind === 'load').map((r) => [r.id, r]),
-  )
-  const firearms = new Map(
-    records.filter((r): r is FirearmRecord => r.kind === 'firearm').map((r) => [r.id, r]),
-  )
+  const loads = new Map(records.filter((r): r is LoadRecord => r.kind === 'load').map((r) => [r.id, r]))
+  const firearms = new Map(records.filter((r): r is FirearmRecord => r.kind === 'firearm').map((r) => [r.id, r]))
   const firearmRows = new Map<string, SummaryRow>()
   const cartridgeRows = new Map<string, SummaryRow>()
   const months = Array.from({ length: 12 }, () => 0)
@@ -99,13 +95,8 @@ export function yearSummary(
 }
 
 /** The years with entries or competition events, latest first: the years the summary offers. */
-export const summaryYears = (
-  entries: readonly ShootingLogRecord[],
-  events: readonly EventRecord[],
-) =>
-  [...new Set([...entries, ...events].map((r) => entryYear(r.data)))].sort((a, b) =>
-    b.localeCompare(a),
-  )
+export const summaryYears = (entries: readonly ShootingLogRecord[], events: readonly EventRecord[]) =>
+  [...new Set([...entries, ...events].map((r) => entryYear(r.data)))].sort((a, b) => b.localeCompare(a))
 
 /** The names the summary shows for its references. */
 export interface SummaryNames {
@@ -114,8 +105,7 @@ export interface SummaryNames {
 }
 
 /** The month `index` (0 for January) of `year` as `YYYY-MM`, the CSV's month name. */
-export const monthKey = (year: string, index: number) =>
-  `${year}-${String(index + 1).padStart(2, '0')}`
+export const monthKey = (year: string, index: number) => `${year}-${String(index + 1).padStart(2, '0')}`
 
 /** The CSV the shooting log guide documents. */
 export function summaryRows(s: YearSummary, names: SummaryNames): (string | number)[][] {
@@ -137,8 +127,7 @@ export function summaryRows(s: YearSummary, names: SummaryNames): (string | numb
 }
 
 /** CSV text of the summary, with a byte order mark so spreadsheets read UTF-8. */
-export const summaryCsv = (s: YearSummary, names: SummaryNames) =>
-  `\ufeff${toCsv(summaryRows(s, names))}\n`
+export const summaryCsv = (s: YearSummary, names: SummaryNames) => `\ufeff${toCsv(summaryRows(s, names))}\n`
 
 /** The file name of the summary CSV: `rangefoundry-shooting-log-<year>-summary.csv`. */
 export const summaryFileName = (year: string) => `rangefoundry-shooting-log-${year}-summary.csv`

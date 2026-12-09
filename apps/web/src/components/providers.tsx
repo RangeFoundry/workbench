@@ -11,10 +11,9 @@ import { SettingsDialog, type SettingsTab } from './settings-dialog.ts'
 import { Loading } from './states.tsx'
 
 // the forms load when the dialog first opens, so pages ship without them
-const SettingsSections = dynamic(
-  () => import('./settings-sections.tsx').then((m) => m.SettingsSections),
-  { loading: () => <Loading what="the settings" /> },
-)
+const SettingsSections = dynamic(() => import('./settings-sections.tsx').then((m) => m.SettingsSections), {
+  loading: () => <Loading what="the settings" />,
+})
 
 loadEnglish(englishMessages)
 

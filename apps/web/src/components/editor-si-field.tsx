@@ -12,13 +12,7 @@ function Tip({ help, children }: { help?: SpecText | undefined; children: ReactE
   const { i18n } = useLingui()
   if (!help) return children
   return (
-    <Tooltip
-      label={specText(help, i18n)}
-      events={tipEvents}
-      multiline
-      maw={280}
-      position="top-start"
-    >
+    <Tooltip label={specText(help, i18n)} events={tipEvents} multiline maw={280} position="top-start">
       <div>{children}</div>
     </Tooltip>
   )
@@ -49,10 +43,7 @@ export function EditorSiField({
   const [left, setLeft] = useState(false)
   let { value } = state
   // the stored value comes back through a unit round trip: equal within its noise
-  if (
-    state.system !== system ||
-    (value.si !== si && !(value.si !== undefined && close(value.si, si)))
-  ) {
+  if (state.system !== system || (value.si !== si && !(value.si !== undefined && close(value.si, si)))) {
     value = shown(si)
     setState({ value, system })
   }

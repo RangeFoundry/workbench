@@ -32,17 +32,10 @@ export interface FoundWorksheet {
 
 /** The distinct dates of the worksheets, ascending. */
 const datesOf = (list: FoundWorksheet[]) =>
-  [...new Set(list.flatMap((f) => (f.date ? [f.date] : [])))].toSorted((a, b) =>
-    a.localeCompare(b, 'en'),
-  )
+  [...new Set(list.flatMap((f) => (f.date ? [f.date] : [])))].toSorted((a, b) => a.localeCompare(b, 'en'))
 
 /** Warns about the date of a kept worksheet: a date taken from the option, or its own date warning once. */
-function warnDate(
-  f: FoundWorksheet,
-  options: WorkbookOptions,
-  fill: boolean,
-  warnings: ChronoDiagnostic[],
-): void {
+function warnDate(f: FoundWorksheet, options: WorkbookOptions, fill: boolean, warnings: ChronoDiagnostic[]): void {
   if (options.date && !fill && !f.date) {
     warnings.push({ code: 'dateFromOption', params: { worksheet: f.position, date: options.date } })
   } else if (!fill && f.dateWarning && !warnings.includes(f.dateWarning)) {
@@ -82,8 +75,7 @@ export function collectWorksheetStrings(
 /** Refuses a `date` option that no worksheet has while some worksheet has a date (`fill` unset). */
 function checkDateOption(found: FoundWorksheet[], date: string | undefined, fill: boolean): void {
   // `fill` is unset, so some worksheet has a date and the list is never empty
-  if (date && !fill && !found.some((f) => f.date === date))
-    refuse('noStringOnDate', { date, dates: datesOf(found) })
+  if (date && !fill && !found.some((f) => f.date === date)) refuse('noStringOnDate', { date, dates: datesOf(found) })
 }
 
 /** The `date` option, else the one date every read worksheet has; warns when the read worksheets have several. */
@@ -94,7 +86,5 @@ function commonDate(
 ): string | undefined {
   const dates = datesOf(read)
   if (dates.length > 1) warnings.push({ code: 'severalDays', params: { dates } })
-  return (
-    option || (dates.length === 1 && read.every((f) => f.date === dates[0]) ? dates[0] : undefined)
-  )
+  return option || (dates.length === 1 && read.every((f) => f.date === dates[0]) ? dates[0] : undefined)
 }

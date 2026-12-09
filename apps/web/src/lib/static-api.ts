@@ -74,10 +74,7 @@ let opened: { index: CatalogueIndex; sets: string; catalogue: Catalogue } | unde
 
 /** shortcut: lists only, a record is read from its own data file; extend `records` when a caller needs `get`. The rows of the data sets switched on join the lists. */
 export async function catalogue(): Promise<Catalogue> {
-  const [index, sets] = await Promise.all([
-    dataFile<CatalogueIndex>('catalogue/index'),
-    setIndexes(readOnSets()),
-  ])
+  const [index, sets] = await Promise.all([dataFile<CatalogueIndex>('catalogue/index'), setIndexes(readOnSets())])
   if (!index) throw new Error('catalogue/index.json answered 404')
   // the sets read, not the ones switched on: a set whose index failed joins on a later call
   const key = sets.map((s) => s.set).join(',')
@@ -105,9 +102,7 @@ export async function catalogue(): Promise<Catalogue> {
 function withOrigins(c: Catalogue, sets: readonly SetIndex[]): Catalogue {
   if (sets.length === 0) return c
   const origins = new Map(
-    sets.flatMap((s) =>
-      [...s.manufacturers, ...s.powders, ...s.bullets].map((r) => [r.item.id, r.origin ?? s.set]),
-    ),
+    sets.flatMap((s) => [...s.manufacturers, ...s.powders, ...s.bullets].map((r) => [r.item.id, r.origin ?? s.set])),
   )
   const mark = <T extends { id: string }>(page: { total: number; items: T[] }) => ({
     ...page,
@@ -138,14 +133,12 @@ type ListQuery = NonNullable<ReturnType<typeof listQuery>>
 const text = (v: string | undefined, max: number) =>
   v === undefined || (v.length >= 1 && v.length <= max && !v.includes('\0'))
 /** A record id filter, or none. */
-const id = (v: string | undefined) =>
-  v === undefined || (v.length <= maxRecordIdLength && recordIdRegex.test(v))
+const id = (v: string | undefined) => v === undefined || (v.length <= maxRecordIdLength && recordIdRegex.test(v))
 
 /** The query of a list of `kind`; undefined where the API's query schema refuses it. */
 function listQuery(kind: string, query: URLSearchParams) {
   const paged = searchKinds.has(kind)
-  const own = (name: string) =>
-    filters[kind]?.includes(name) ? (query.get(name) ?? undefined) : undefined
+  const own = (name: string) => (filters[kind]?.includes(name) ? (query.get(name) ?? undefined) : undefined)
   const limit = paged ? integer(query.get('limit'), 50, 1, 200) : 0
   const offset = paged ? integer(query.get('offset'), 0, 0, Number.MAX_SAFE_INTEGER) : 0
   const q = paged ? (query.get('q') ?? undefined) : undefined
@@ -200,10 +193,7 @@ function listAnswer(c: Catalogue, kind: string, p: ListQuery) {
     case 'powders':
       return answer(200, c.powders({ q, manufacturer, ...paging }))
     case 'primers':
-      return answer(
-        200,
-        c.primers({ q, manufacturer, size: p.size, compound: p.compound, ...paging }),
-      )
+      return answer(200, c.primers({ q, manufacturer, size: p.size, compound: p.compound, ...paging }))
     case 'cases':
       return answer(200, c.cases({ q, manufacturer, cartridge, ...paging }))
     case 'manufacturers':
@@ -230,8 +220,7 @@ async function get(path: string) {
   if (kind === undefined || recordKind === undefined || rest.length > 0)
     return refusal(404, 'Not Found', `${path} not found`)
   if (id === undefined || id === '') return list(kind, url.searchParams)
-  if (!recordIdRegex.test(id))
-    return refusal(400, 'Bad Request', 'params/id must match the record id')
+  if (!recordIdRegex.test(id)) return refusal(400, 'Bad Request', 'params/id must match the record id')
   const record = await recordData(kind, id)
   if (record !== undefined) return answer(200, record)
   const { status, body } = notFoundAnswer(new RecordNotFound(recordKind, id))
@@ -292,8 +281,7 @@ function workerRunner(signal: AbortSignal | undefined): ComputeRunner {
 }
 
 async function post(path: string, init: RequestInit | undefined) {
-  if (path !== 'interior' && path !== 'interior/charge-target')
-    return refusal(404, 'Not Found', `${path} not found`)
+  if (path !== 'interior' && path !== 'interior/charge-target') return refusal(404, 'Not Found', `${path} not found`)
   const text = typeof init?.body === 'string' ? init.body : ''
   if (new TextEncoder().encode(text).length > maxBody)
     return refusal(413, 'Payload Too Large', 'request body above 64 KiB')

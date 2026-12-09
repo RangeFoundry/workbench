@@ -1,13 +1,5 @@
 import { afterAll, describe, it } from 'vitest'
-import {
-  expectFace,
-  expectHoles,
-  firstChoices,
-  measure,
-  type PhotoKind,
-  photoKinds,
-  type Row,
-} from './face-photos.ts'
+import { expectFace, expectHoles, firstChoices, measure, type PhotoKind, photoKinds, type Row } from './face-photos.ts'
 
 // No other face shares its rings, so every photo is sure; the skewed photo's light ring lines read as holes. Per photo the holes found of six and the proposals that are no hole.
 const holes: Record<PhotoKind, [number, number]> = {

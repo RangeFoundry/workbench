@@ -1,13 +1,7 @@
 import { compareKeys } from '@rangefoundry/schema'
 import { nth, seededUniforms, percentile as sortedPercentile } from '@rangefoundry/statistics'
 import type { Outcome } from './evaluate.ts'
-import {
-  type BarrelClass,
-  barrelClassOf,
-  isUsed,
-  signedPressureError,
-  signedVelocityError,
-} from './metrics.ts'
+import { type BarrelClass, barrelClassOf, isUsed, signedPressureError, signedVelocityError } from './metrics.ts'
 
 /** What a model gave on one row it ran: signed relative errors, (model - printed) / printed. */
 export interface RowError {
@@ -73,10 +67,7 @@ const ordered = <C>(byCartridge: ReadonlyMap<string, C>) =>
   [...byCartridge].toSorted(([a], [b]) => compareKeys(a, b)).map(([, cluster]) => cluster)
 
 /** The standard deviation of the median and the P90 of `statOf` over {@link bootstrap} draws of whole clusters with replacement. */
-function bootstrapErrors<C>(
-  clusters: readonly C[],
-  statOf: (drawn: readonly C[]) => { median: number; p90: number },
-) {
+function bootstrapErrors<C>(clusters: readonly C[], statOf: (drawn: readonly C[]) => { median: number; p90: number }) {
   const uniform = seededUniforms(bootstrap.seed)
   const draws = { median: [] as number[], p90: [] as number[] }
   for (let d = 0; d < bootstrap.draws; d++) {
@@ -130,9 +121,7 @@ export function pairedChange(baseline: readonly RowError[], candidate: readonly 
   const byRow = (errors: readonly RowError[]) =>
     new Map(errors.flatMap((e) => (e.capacity === 'estimated' ? [] : [[e.row, e] as const])))
   const [b, c] = [byRow(baseline), byRow(candidate)]
-  const both = (
-    rows: (errors: ReadonlyMap<number, RowError>) => ReadonlyMap<number, RowError>,
-  ) => ({
+  const both = (rows: (errors: ReadonlyMap<number, RowError>) => ReadonlyMap<number, RowError>) => ({
     velocity: quantityChange(rows(b), rows(c), 'velocity'),
     pressure: quantityChange(rows(b), rows(c), 'pressure'),
   })

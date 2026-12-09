@@ -47,8 +47,7 @@ const renderRecord = (provenance: Provenance) =>
 
 const leadLine =
   'Facts as Example Powders publishes them. Example Powders has not reviewed this record; its terms apply.'
-const workedLine =
-  'Values of kind derived, computed or fitted are worked out by this project from the cited source'
+const workedLine = 'Values of kind derived, computed or fitted are worked out by this project from the cited source'
 const powderSheet: Source = {
   title: 'Powder sheet',
   publisher: 'Example Powders',
@@ -102,9 +101,7 @@ it('names each publisher and links its terms, without a Kind column or the secon
 })
 
 it('shows 12 digits of the hash, copies the full hash and keeps the rest in the text for print', () => {
-  expect(render(sheet)).toContain(
-    `<code>0123456789ab<span class="hash-rest">${hash.slice(12)}</span></code>`,
-  )
+  expect(render(sheet)).toContain(`<code>0123456789ab<span class="hash-rest">${hash.slice(12)}</span></code>`)
   expect(render(sheet)).toContain(`aria-label="Copy hash ${hash.slice(0, 12)}"`)
 })
 
@@ -147,9 +144,7 @@ it('is a table of source, retrieval day, license and the fields it covers, a col
   expect(render(sheet)).not.toContain('Covers')
   const both = renderToStaticMarkup(
     <Providers>
-      <Sources
-        provenance={{ kind: 'published', sources: [sheet, { title: 'Manual', fields: ['mass'] }] }}
-      />
+      <Sources provenance={{ kind: 'published', sources: [sheet, { title: 'Manual', fields: ['mass'] }] }} />
     </Providers>,
   )
   expect(both).toContain('>Covers</th>')
@@ -167,22 +162,14 @@ it("names the fields a source covers by the record kind's field labels, a key wi
           sources: [
             {
               title: 'Fit',
-              fields: [
-                'name',
-                'grainForm',
-                'listedCartridges',
-                'interior',
-                'temperatureSensitivity',
-              ],
+              fields: ['name', 'grainForm', 'listedCartridges', 'interior', 'temperatureSensitivity'],
             },
           ],
         }}
       />
     </Providers>,
   )
-  expect(html).toContain(
-    'Name, Form, Listed by the manufacturer for, Model parameters, Temperature sensitivity',
-  )
+  expect(html).toContain('Name, Form, Listed by the manufacturer for, Model parameters, Temperature sensitivity')
 })
 
 // below 48em the cells are blocks: WebKit keeps the table semantics only with explicit roles
@@ -217,9 +204,7 @@ it('groups the sources of one document: title, publisher, edition and hash once,
   // the head row spans the columns (source, retrieved, license, covers, note)
   expect(html).toMatch(/<td(?=[^>]*colSpan="5")(?=[^>]*source-document)/)
   // the pages in the order cited, each with its own values; the document's first place kept
-  expect(html).toMatch(
-    /Page p\. 39<\/th>[\s\S]*Page p\. 342<\/th>[\s\S]*No page stated<\/th>[\s\S]*Manual/,
-  )
+  expect(html).toMatch(/Page p\. 39<\/th>[\s\S]*Page p\. 342<\/th>[\s\S]*No page stated<\/th>[\s\S]*Manual/)
   expect(html).toContain('Stated for the section.')
   expect(html.match(/<tbody/g)).toHaveLength(2)
 })

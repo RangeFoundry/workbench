@@ -6,8 +6,7 @@ import { ErrorView } from '../src/components/workbench-readouts.tsx'
 import { linguiOf } from '../src/i18n/lingui.ts'
 
 /** Rendered under the English Lingui instance the components read. */
-const markup = (node: ReactNode) =>
-  renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
+const markup = (node: ReactNode) => renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
 
 const notice = 'simulation, not load data'
 

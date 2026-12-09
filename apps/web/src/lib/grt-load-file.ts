@@ -32,5 +32,4 @@ function parseWith(read: typeof readGrtLoad, format: string, text: string): Pars
 export const parseGrtLoad = (text: string) => parseWith(readGrtLoad, 'GRT load file', text)
 
 /** A ChamberSim Reloaded load file's records, each checked with the user record schema. */
-export const parseCsrLoad = (text: string) =>
-  parseWith(readCsrLoad, 'ChamberSim Reloaded load file', text)
+export const parseCsrLoad = (text: string) => parseWith(readCsrLoad, 'ChamberSim Reloaded load file', text)

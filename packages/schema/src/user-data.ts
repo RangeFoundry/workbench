@@ -30,18 +30,11 @@ const basedOnRevision = z
   .string()
   .min(1)
   .max(64)
-  .describe(
-    'The `revision` of the base record when saved. A different revision on opening means the base changed.',
-  )
+  .describe('The `revision` of the base record when saved. A different revision on opening means the base changed.')
 
 const photoValue = z.strictObject({
-  value: z
-    .number()
-    .describe('Value in the stored unit of its field: mm, degrees, 1 for `ogive.radiusRatio`.'),
-  standardUncertainty: z
-    .number()
-    .min(0)
-    .describe('Standard uncertainty, in the unit of the value.'),
+  value: z.number().describe('Value in the stored unit of its field: mm, degrees, 1 for `ogive.radiusRatio`.'),
+  standardUncertainty: z.number().min(0).describe('Standard uncertainty, in the unit of the value.'),
 })
 
 const userBulletParser = z.strictObject({
@@ -88,9 +81,7 @@ const userBulletParser = z.strictObject({
           ]),
           photoValue,
         )
-        .describe(
-          'The values measured, by the path of the bullet field, each with its standard uncertainty.',
-        ),
+        .describe('The values measured, by the path of the bullet field, each with its standard uncertainty.'),
     })
     .describe(
       'Measured from a photograph: its size, its scale and the values with their standard uncertainties. No image is stored. Absent: not measured from one.',
@@ -117,9 +108,7 @@ export const userBullet: z.ZodObject<
           height: z.ZodInt
           pxPerMm: z.ZodNumber
           relativeStandardUncertainty: z.ZodNumber
-          scaleBasis: z.ZodOptional<
-            z.ZodEnum<z.core.util.ToEnum<'ruler' | 'diameter' | 'length' | 'diameter+length'>>
-          >
+          scaleBasis: z.ZodOptional<z.ZodEnum<z.core.util.ToEnum<'ruler' | 'diameter' | 'length' | 'diameter+length'>>>
           values: z.ZodRecord<
             z.ZodEnum<
               z.core.util.ToEnum<
@@ -179,25 +168,15 @@ const userRef = (kind: string) =>
     .describe(`Reference \`user:<UUID>\` to a ${kind} of the user.`)
 
 /** The parameters a powder fit can free, as the fit of the interior model names them. */
-const fitParameter = z.enum([
-  'burnRate',
-  'startPressure',
-  'volumeFactor',
-  'energy',
-  'temperatureFactor',
-])
+const fitParameter = z.enum(['burnRate', 'startPressure', 'volumeFactor', 'energy', 'temperatureFactor'])
 
 const fitPoint = z.strictObject({
   charge: quantity('mass', z.number().positive()).describe('Powder charge, g.'),
-  muzzleVelocity: quantity('velocity', z.number().positive()).describe(
-    'Mean muzzle velocity of the string, m/s.',
-  ),
+  muzzleVelocity: quantity('velocity', z.number().positive()).describe('Mean muzzle velocity of the string, m/s.'),
   shots: z.int().positive().describe('Number of shots of the string.'),
   barrelLength: quantity('length', z.number().positive()).describe('Barrel length, mm.'),
   temperature: quantity('temperature').describe('Powder temperature, degC.'),
-  caseCapacity: quantity('volume', z.number().positive()).describe(
-    'Water capacity of the case, cm3.',
-  ),
+  caseCapacity: quantity('volume', z.number().positive()).describe('Water capacity of the case, cm3.'),
   bulletMass: quantity('mass', z.number().positive()).describe('Bullet mass, g.'),
 })
 
@@ -252,9 +231,7 @@ const userPowderFitParser = z.strictObject({
     .array(userRef('session'))
     .max(50)
     .describe('The sessions the points came from, for information only: never resolved.'),
-  previous: userRef('powder')
-    .describe('The powder record this one refits. Never resolved.')
-    .optional(),
+  previous: userRef('powder').describe('The powder record this one refits. Never resolved.').optional(),
 })
 
 /**
@@ -279,20 +256,14 @@ export const userPowderFit: z.ZodObject<
       >
     >
     parameters: z.ZodArray<
-      z.ZodEnum<
-        z.core.util.ToEnum<
-          'burnRate' | 'startPressure' | 'volumeFactor' | 'energy' | 'temperatureFactor'
-        >
-      >
+      z.ZodEnum<z.core.util.ToEnum<'burnRate' | 'startPressure' | 'volumeFactor' | 'energy' | 'temperatureFactor'>>
     >
     options: z.ZodObject<
       {
         prior: z.ZodOptional<
           z.ZodRecord<
             z.ZodEnum<
-              z.core.util.ToEnum<
-                'burnRate' | 'startPressure' | 'volumeFactor' | 'energy' | 'temperatureFactor'
-              >
+              z.core.util.ToEnum<'burnRate' | 'startPressure' | 'volumeFactor' | 'energy' | 'temperatureFactor'>
             > &
               z.core.$partial,
             z.ZodObject<{ value: z.ZodNumber; sigma: z.ZodNumber }, z.core.$strict>
@@ -327,9 +298,7 @@ const userPowderParser = z.object({
     )
     .optional(),
   draft: powderDraft.describe('The powder fields entered so far, in stored units.').optional(),
-  fit: userPowderFit
-    .describe('What a fitted powder was fitted to and how, kept with the powder.')
-    .optional(),
+  fit: userPowderFit.describe('What a fitted powder was fitted to and how, kept with the powder.').optional(),
 })
 
 /**
@@ -354,8 +323,10 @@ const userManufacturerParser = z.object({
  * the record's `name`; bullets and firearms of the user name it by `user:<id>`.
  * Inferred type: {@link UserManufacturer}.
  */
-export const userManufacturer: z.ZodObject<{ origin: z.ZodLiteral<'user'> }> =
-  userManufacturerParser satisfies Exact<typeof userManufacturer, typeof userManufacturerParser>
+export const userManufacturer: z.ZodObject<{ origin: z.ZodLiteral<'user'> }> = userManufacturerParser satisfies Exact<
+  typeof userManufacturer,
+  typeof userManufacturerParser
+>
 
 const designLength = z.number().positive()
 
@@ -376,10 +347,7 @@ const targetFaceDesignParser = z.object({
     .object({
       diameter: designLength.optional().describe('Width of the inner ten, mm.'),
       height: designLength.optional().describe('Height of an oval inner ten, mm.'),
-      rule: z
-        .enum(['touch', 'cover'])
-        .optional()
-        .describe('Whether a touch or only a cover counts.'),
+      rule: z.enum(['touch', 'cover']).optional().describe('Whether a touch or only a cover counts.'),
     })
     .describe('The inner ten.')
     .optional(),
@@ -455,12 +423,7 @@ const inTenths = (v: number) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6
 /** The ring value of each shot (whole rings or tenths), or its total, or both when they agree, and the target sheet it was scored on. */
 const ringSeries = z
   .strictObject({
-    shots: z
-      .array(z.number().nonnegative().max(10.9))
-      .min(1)
-      .max(100)
-      .describe('Ring value per shot.')
-      .optional(),
+    shots: z.array(z.number().nonnegative().max(10.9)).min(1).max(100).describe('Ring value per shot.').optional(),
     total: z.number().nonnegative().max(1090).describe('Series total.').optional(),
     targetSheet: userRef('target sheet').optional(),
   })
@@ -486,12 +449,7 @@ const competitionEventParser = z.strictObject({
   division: z.string().min(1).max(200).describe("One of the event type's divisions.").optional(),
   firearm: userRef('firearm').optional(),
   load: userRef('load').optional(),
-  rounds: z
-    .int()
-    .nonnegative()
-    .max(100000)
-    .describe('Rounds fired, for the round count.')
-    .optional(),
+  rounds: z.int().nonnegative().max(100000).describe('Rounds fired, for the round count.').optional(),
   notes: text(10000).describe('Notes, plain text.').optional(),
   state: z
     .enum(['completed', 'did-not-finish', 'disqualified'])
@@ -608,10 +566,7 @@ const shootingLogEntryParser = z
       .describe('Who confirmed the entry and when, as the person typed it.')
       .optional(),
   })
-  .refine(
-    (e) => e.load === undefined || e.ammunition === undefined,
-    'Give a load or factory ammunition, not both.',
-  )
+  .refine((e) => e.load === undefined || e.ammunition === undefined, 'Give a load or factory ammunition, not both.')
   .meta({ not: { required: ['load', 'ammunition'] } })
 
 /**
@@ -631,31 +586,21 @@ export const shootingLogEntry: z.ZodObject<
     result: z.ZodOptional<z.ZodString>
     event: z.ZodOptional<z.ZodString>
     notes: z.ZodOptional<z.ZodString>
-    confirmation: z.ZodOptional<
-      z.ZodObject<{ by: z.ZodString; date: z.ZodOptional<z.ZodISODate> }, z.core.$strict>
-    >
+    confirmation: z.ZodOptional<z.ZodObject<{ by: z.ZodString; date: z.ZodOptional<z.ZodISODate> }, z.core.$strict>>
   },
   z.core.$strict
 > = shootingLogEntryParser satisfies Exact<typeof shootingLogEntry, typeof shootingLogEntryParser>
 
 /** Why a user record id that is no UUID is refused: other records refer to it by `user:<UUID>`. */
-export const userIdProblem: string =
-  'The id of a user record must be a UUID, so that other records can refer to it.'
+export const userIdProblem: string = 'The id of a user record must be a UUID, so that other records can refer to it.'
 
 const base = {
-  id: z
-    .string()
-    .regex(userIdRegex, userIdProblem)
-    .describe('Id of the record in the browser library: a UUID.'),
+  id: z.string().regex(userIdRegex, userIdProblem).describe('Id of the record in the browser library: a UUID.'),
   name: z.string().min(1).max(200).describe('Name of the record. Save names the file after it.'),
   saved: z.iso.datetime().describe('Time of the last save, ISO 8601 in UTC.'),
   imported: z
     .object({
-      source: z
-        .string()
-        .min(1)
-        .max(500)
-        .describe('Where the imported values come from, as the user named it.'),
+      source: z.string().min(1).max(500).describe('Where the imported values come from, as the user named it.'),
       file: z.string().max(200).describe('Name of the file the record was imported from.'),
       day: z.iso.date().describe('Day of the import, ISO 8601.'),
     })
@@ -667,9 +612,7 @@ const base = {
 export type UserRecordSchema<K extends string, D extends z.ZodType> = z.ZodObject<{
   name: z.ZodString
   saved: z.ZodISODateTime
-  imported: z.ZodOptional<
-    z.ZodObject<{ source: z.ZodString; file: z.ZodString; day: z.ZodISODate }>
-  >
+  imported: z.ZodOptional<z.ZodObject<{ source: z.ZodString; file: z.ZodString; day: z.ZodISODate }>>
   kind: z.ZodLiteral<K>
   id: z.ZodString
   data: D
@@ -695,11 +638,7 @@ const userRecordParser = z.discriminatedUnion('kind', [
   record('targetFaceDesign', 'A target face of the face designer.', targetFaceDesign),
   record('case', 'A group of cases of the user with their measured values.', cartridgeCase),
   record('event', 'A competition event; never an official result.', competitionEvent),
-  record(
-    'shootingLogEntry',
-    "An entry of the shooting log, the person's own record.",
-    shootingLogEntry,
-  ),
+  record('shootingLogEntry', "An entry of the shooting log, the person's own record.", shootingLogEntry),
 ])
 
 /**
@@ -851,8 +790,7 @@ export function checkUserRefs(records: UserRecords): DanglingRef[] {
     for (const [field, target, kind, userOnly] of userRefsOf(r)) {
       if (target === undefined) continue
       const id = userRecordId(target, userOnly)
-      if (id !== undefined && kindOf.get(id) !== kind)
-        dangling.push({ record: r.id, kind: r.kind, field, target })
+      if (id !== undefined && kindOf.get(id) !== kind) dangling.push({ record: r.id, kind: r.kind, field, target })
     }
   }
   return dangling
@@ -945,12 +883,7 @@ function targetSheetRefs(t: z.infer<typeof targetSheet>): UserRef[] {
     ['load', t.load, 'load', false],
     ...t.groups.flatMap((g, gi) =>
       g.shots.map(
-        (shot, si): UserRef => [
-          `groups.${gi}.shots.${si}.chrono.session`,
-          shot.chrono?.session,
-          'session',
-          true,
-        ],
+        (shot, si): UserRef => [`groups.${gi}.shots.${si}.chrono.session`, shot.chrono?.session, 'session', true],
       ),
     ),
   ]

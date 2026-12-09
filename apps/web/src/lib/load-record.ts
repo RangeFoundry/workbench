@@ -89,8 +89,7 @@ export function measuredCapacityId(cartridge: string, m3: number): string {
 }
 
 /** The reference a load keeps for the measured capacity `m3` of `cartridge`. */
-export const measuredCapacityRef = (cartridge: string, m3: number) =>
-  `user:${measuredCapacityId(cartridge, m3)}`
+export const measuredCapacityRef = (cartridge: string, m3: number) => `user:${measuredCapacityId(cartridge, m3)}`
 
 /** Water capacity in g; a record of another cartridge is no capacity of this load. */
 export function capacityOfRecord(raw: unknown, cartridge: string): number | undefined {
@@ -174,9 +173,7 @@ function analysisOf(
 ) {
   const { ladder, bulletBase, powders } = p
   const barrelLength =
-    p.barrelLength !== undefined && p.barrelLength > 0
-      ? storedOf('length', p.barrelLength).value
-      : undefined
+    p.barrelLength !== undefined && p.barrelLength > 0 ? storedOf('length', p.barrelLength).value : undefined
   const typed = Object.keys(overrides).length > 0
   if (!typed && !ladder && !bulletBase && barrelLength === undefined && !powders) return
   // written, also empty, wherever a key could be marked: a load without it predates the mark
@@ -320,8 +317,7 @@ export function fromLoad(load: Load): OpenedLoad {
   if (ladder) {
     const kind = ladder.kind ?? 'charge'
     query.set('ladderSteps', String(ladder.stepCount))
-    if (ladder.step !== undefined)
-      query.set('ladderStep', String(toSi(ladderStepKinds[kind], ladder.step)))
+    if (ladder.step !== undefined) query.set('ladderStep', String(toSi(ladderStepKinds[kind], ladder.step)))
     query.set('ladderDirection', ladder.direction)
     if (ladder.kind) query.set('ladderKind', ladder.kind)
   }

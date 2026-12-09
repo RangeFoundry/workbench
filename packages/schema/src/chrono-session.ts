@@ -59,25 +59,15 @@ const shotStringParser = z.object({
     )
     .optional(),
   label: text(200).describe('Name of the string in the file.').optional(),
-  variation: stringVariation
-    .describe('What the string varies against its load. Absent: the load as it is.')
-    .optional(),
-  propellantTemperature: quantity('temperature')
-    .describe('Temperature of the powder in this string.')
-    .optional(),
+  variation: stringVariation.describe('What the string varies against its load. Absent: the load as it is.').optional(),
+  propellantTemperature: quantity('temperature').describe('Temperature of the powder in this string.').optional(),
   conditions: z
     .object({
       airTemperature: quantity('temperature').describe('Air temperature at the string.').optional(),
-      stationPressure: quantity('pressure')
-        .describe('Absolute air pressure at the string.')
-        .optional(),
-      windSpeed: quantity('velocity', z.number().nonnegative())
-        .describe('Wind speed at the string.')
-        .optional(),
+      stationPressure: quantity('pressure').describe('Absolute air pressure at the string.').optional(),
+      windSpeed: quantity('velocity', z.number().nonnegative()).describe('Wind speed at the string.').optional(),
     })
-    .describe(
-      'The weather at this string, where it differs from the session or was entered by hand.',
-    )
+    .describe('The weather at this string, where it differs from the session or was entered by hand.')
     .optional(),
   note: text(2000).describe('Note on the string, plain text.').optional(),
   shots: z.array(chronoShot).min(1).max(5000).describe('Shots of the string in file order.'),
@@ -109,9 +99,7 @@ const chronoSessionParser = z
     date: z.iso.date().describe('Day of the session, ISO 8601.').optional(),
     device: z
       .object({
-        kind: z
-          .enum(['doppler-radar', 'optical', 'magnetic', 'other'])
-          .describe('How the device measures.'),
+        kind: z.enum(['doppler-radar', 'optical', 'magnetic', 'other']).describe('How the device measures.'),
         manufacturer: ref('manufacturer').optional(),
         model: z.string().min(1).describe('Model name of the device.').optional(),
         firmware: z.string().min(1).describe('Firmware version of the device.').optional(),
@@ -123,9 +111,7 @@ const chronoSessionParser = z
     conditions: z
       .object({
         airTemperature: quantity('temperature').describe('Air temperature.').optional(),
-        stationPressure: quantity('pressure')
-          .describe('Absolute air pressure at the site.')
-          .optional(),
+        stationPressure: quantity('pressure').describe('Absolute air pressure at the site.').optional(),
         relativeHumidity: quantity('relativeHumidity').describe('Relative humidity.').optional(),
       })
       .describe('The weather of the session.')
@@ -139,12 +125,10 @@ const chronoSessionParser = z
   })
   .superRefine((s, ctx) => {
     if (s.origin !== 'catalogue') return
-    const issue = (path: PropertyKey[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message })
+    const issue = (path: PropertyKey[], message: string) => ctx.addIssue({ code: 'custom', path, message })
     if (s.id === undefined) issue(['id'], 'A catalogue session needs an id')
     if (s.date === undefined) issue(['date'], 'A catalogue session needs a date')
-    if (s.device.model === undefined)
-      issue(['device', 'model'], 'A catalogue session needs a model')
+    if (s.device.model === undefined) issue(['device', 'model'], 'A catalogue session needs a model')
     if (s.device.manufacturer === undefined)
       issue(['device', 'manufacturer'], 'A catalogue session needs a device manufacturer')
     else if (!s.device.manufacturer.startsWith('catalogue:'))
@@ -152,8 +136,7 @@ const chronoSessionParser = z
     if (s.conditions?.airTemperature === undefined)
       issue(['conditions', 'airTemperature'], 'A catalogue session needs an air temperature')
     s.strings.forEach((string, i) => {
-      if (string.load === undefined)
-        issue(['strings', i, 'load'], 'A catalogue session names the load of every string')
+      if (string.load === undefined) issue(['strings', i, 'load'], 'A catalogue session names the load of every string')
       else if (!string.load.startsWith('catalogue:'))
         issue(['strings', i, 'load'], 'A catalogue session names catalogue records only')
     })

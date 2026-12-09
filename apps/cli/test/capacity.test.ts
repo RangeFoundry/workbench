@@ -4,12 +4,7 @@ import { join } from 'node:path'
 import { isEstimatedCapacity } from '@rangefoundry/schema'
 import { waterDensityGramsPerCm3 } from '@rangefoundry/units'
 import { describe, expect, it } from 'vitest'
-import {
-  estimateCapacities,
-  fillFactor,
-  outlineVolume,
-  writeEstimatedCapacities,
-} from '../src/capacity.ts'
+import { estimateCapacities, fillFactor, outlineVolume, writeEstimatedCapacities } from '../src/capacity.ts'
 import { DataError, Refusal } from '../src/errors.ts'
 import { loadRecords } from '../src/records.ts'
 import { recordRoots, records } from './fixture.ts'
@@ -23,11 +18,7 @@ const value = (side: 'cartridge' | 'chamber', symbol: string, v: number) => ({
 
 describe('outlineVolume', () => {
   it('is the cylinder of a straight case', () => {
-    const values = [
-      value('cartridge', 'P1', 10),
-      value('cartridge', 'L3', 20),
-      value('cartridge', 'H1', 10),
-    ]
+    const values = [value('cartridge', 'P1', 10), value('cartridge', 'L3', 20), value('cartridge', 'H1', 10)]
     expect(outlineVolume({ values })).toBeCloseTo(Math.PI * 25 * 20, 9)
   })
 
@@ -40,16 +31,11 @@ describe('outlineVolume', () => {
       value('cartridge', 'H1', 8),
     ]
     // cone 0 to 10 from radius 5 to 4, then a cylinder of radius 4 to 20
-    expect(outlineVolume({ values })).toBeCloseTo(
-      ((Math.PI * 10) / 3) * (25 + 20 + 16) + Math.PI * 16 * 10,
-      9,
-    )
+    expect(outlineVolume({ values })).toBeCloseTo(((Math.PI * 10) / 3) * (25 + 20 + 16) + Math.PI * 16 * 10, 9)
   })
 
   it('is undefined without a case length', () => {
-    expect(
-      outlineVolume({ values: [value('cartridge', 'P1', 10), value('cartridge', 'H1', 10)] }),
-    ).toBeUndefined()
+    expect(outlineVolume({ values: [value('cartridge', 'P1', 10), value('cartridge', 'H1', 10)] })).toBeUndefined()
   })
 })
 
@@ -79,10 +65,7 @@ describe('estimateCapacities', () => {
   it('estimates a cartridge with an outline and no capacity, flagged derived', () => {
     const estimate = byCartridge.get('7-62-x-54-r')
     const outline = outlineVolume(records.cartridges.get('7-62-x-54-r') as never) as number
-    expect(estimate?.waterCapacity.value).toBeCloseTo(
-      (fill.factor * outline * waterDensityGramsPerCm3) / 1000,
-      3,
-    )
+    expect(estimate?.waterCapacity.value).toBeCloseTo((fill.factor * outline * waterDensityGramsPerCm3) / 1000, 3)
     expect(estimate && isEstimatedCapacity(estimate)).toBe(true)
   })
 

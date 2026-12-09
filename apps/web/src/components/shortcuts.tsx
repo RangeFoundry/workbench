@@ -32,8 +32,7 @@ const singleKeys = storedChoice(singleKeysKey, parseSingleKeys, (on) => (on ? nu
 export const setSingleKeys = singleKeys.set
 
 /** Whether the single-key shortcuts are on (the Settings choice). */
-export const useSingleKeys = () =>
-  useSyncExternalStore(singleKeys.subscribe, singleKeys.read, () => true)
+export const useSingleKeys = () => useSyncExternalStore(singleKeys.subscribe, singleKeys.read, () => true)
 
 const inField = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
@@ -73,11 +72,7 @@ function keptFromPage(id: ShortcutId, e: KeyboardEvent, modal: boolean) {
 }
 
 /** Runs the first mounted shortcut that matches `e`, with the modal and text field rules of `useShortcuts`. */
-function runShortcut(
-  list: ShortcutId[],
-  bound: Partial<Record<ShortcutId, (() => void) | null>>,
-  e: KeyboardEvent,
-) {
+function runShortcut(list: ShortcutId[], bound: Partial<Record<ShortcutId, (() => void) | null>>, e: KeyboardEvent) {
   if (e.isComposing) return
   for (const id of list) {
     const run = bound[id]
@@ -156,9 +151,7 @@ export function ShortcutsHelp() {
         </p>
       )}
       {active.includes('redo') && (
-        <p className="note">
-          {i18n._({ id: 'shortcuts.macCmd', message: 'On macOS, Cmd for Ctrl, except Ctrl+Y.' })}
-        </p>
+        <p className="note">{i18n._({ id: 'shortcuts.macCmd', message: 'On macOS, Cmd for Ctrl, except Ctrl+Y.' })}</p>
       )}
     </AppModal>
   )

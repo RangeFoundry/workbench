@@ -62,10 +62,7 @@ function ladderSegment(a: LadderStep, b: LadderStep, level: number): LadderSegme
   const df =
     va + vb === 0
       ? a.count + b.count - 2
-      : Math.max(
-          1,
-          Math.floor((va + vb) ** 2 / (va ** 2 / (a.count - 1) + vb ** 2 / (b.count - 1))),
-        )
+      : Math.max(1, Math.floor((va + vb) ** 2 / (va ** 2 / (a.count - 1) + vb ** 2 / (b.count - 1))))
   const dc = b.charge - a.charge
   const slope = (b.mean - a.mean) / dc
   const halfWidth = (studentTwoSidedQuantile(level, df) * Math.sqrt(va + vb)) / dc

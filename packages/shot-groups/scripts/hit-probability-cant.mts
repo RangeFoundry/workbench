@@ -28,9 +28,7 @@ for (const c of cases) {
   )
 }
 
-console.log(
-  'seeded simulation, normally distributed cant: horizontal SD against drop x SD x pi/180',
-)
+console.log('seeded simulation, normally distributed cant: horizontal SD against drop x SD x pi/180')
 const draw = normalsFrom(seededUniforms(369))
 let worst = 0
 for (const c of cases) {

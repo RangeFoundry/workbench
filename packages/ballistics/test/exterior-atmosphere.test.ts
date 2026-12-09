@@ -132,13 +132,10 @@ describe('checkAir on any numbers', () => {
   it('returns the air or throws an InputError', () => {
     const value = fc.oneof(fc.double(), fc.double({ min: -1000, max: 120000, noNaN: true }))
     fc.assert(
-      fc.property(
-        fc.record({ altitude: value, pressure: value, temperature: value, humidity: value }),
-        (air) => {
-          const outcome = outcomeOf(() => checkAir(air))
-          expect(outcome === air || outcome instanceof InputError).toBe(true)
-        },
-      ),
+      fc.property(fc.record({ altitude: value, pressure: value, temperature: value, humidity: value }), (air) => {
+        const outcome = outcomeOf(() => checkAir(air))
+        expect(outcome === air || outcome instanceof InputError).toBe(true)
+      }),
       { seed: 20261022, numRuns: 500 },
     )
   })
@@ -149,9 +146,7 @@ describe('checkAir density', () => {
     const air = { altitude: 0, pressure: 2.5e-13, temperature: 5e-324, humidity: 0 }
     expect(() => checkAir(air)).toThrow(InputError)
     expect(() => checkAir({ ...air, humidity: 0.5 })).toThrow(InputError)
-    expect(() => checkAir({ ...air, pressure: 1e-320, temperature: 1e10 })).toThrow(
-      'airDensityOutsideRange',
-    )
+    expect(() => checkAir({ ...air, pressure: 1e-320, temperature: 1e10 })).toThrow('airDensityOutsideRange')
     expect(checkAir({ ...air, pressure: 101325, temperature: 288.15 }).pressure).toBe(101325)
   })
 })
@@ -159,8 +154,7 @@ describe('checkAir density', () => {
 describe('density altitude', () => {
   it('is 0 in the standard atmosphere at sea level and the altitude elsewhere in it', () => {
     expect(densityAltitude(standardAtmosphere(0))).toBeCloseTo(0, 6)
-    for (const h of [-2000, 1500, 4000, 11000])
-      expect(densityAltitude(standardAtmosphere(h))).toBeCloseTo(h, 6)
+    for (const h of [-2000, 1500, 4000, 11000]) expect(densityAltitude(standardAtmosphere(h))).toBeCloseTo(h, 6)
   })
 
   it('rises with temperature and with humidity at one pressure', () => {

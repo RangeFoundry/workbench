@@ -4,9 +4,7 @@ vi.mock('react', async (original) => ({
   ...(await original<typeof import('react')>()),
   ...(await import('./fake-hooks.ts')).fakeHooks,
 }))
-const reads = vi.hoisted(
-  () => [] as { resolve: (v: unknown) => void; reject: (e: unknown) => void }[],
-)
+const reads = vi.hoisted(() => [] as { resolve: (v: unknown) => void; reject: (e: unknown) => void }[])
 vi.mock('../src/platform/user-store.ts', () => ({
   storedRecords: () =>
     new Promise((resolve, reject) => {

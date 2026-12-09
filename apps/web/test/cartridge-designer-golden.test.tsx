@@ -16,8 +16,7 @@ const { TechnicalDrawing } = await import('../src/components/technical-drawing.t
 const { CartridgeDrawing } = await import('../src/components/cartridge-drawing.tsx')
 
 const metric = presetUnits('metric-grams')
-const golden = (name: string) =>
-  readFileSync(new URL(`golden/${name}.svg`, import.meta.url), 'utf8')
+const golden = (name: string) => readFileSync(new URL(`golden/${name}.svg`, import.meta.url), 'utf8')
 
 // read only: the golden files belong to drawing-markup.test.tsx and are never rewritten here
 describe('cartridge designer, unchanged verified records', () => {
@@ -37,8 +36,6 @@ describe('cartridge designer, unchanged verified records', () => {
             </MantineProvider>
           </I18nProvider>,
         )
-      expect(page({ ...drawable(record), table: spec.table, values: spec.values })).toBe(
-        page(drawable(record)),
-      )
+      expect(page({ ...drawable(record), table: spec.table, values: spec.values })).toBe(page(drawable(record)))
     })
 })

@@ -1,12 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { delimiter } from 'node:path'
-import {
-  Command,
-  CommanderError,
-  Help,
-  InvalidArgumentError,
-  Option,
-} from '@commander-js/extra-typings'
+import { Command, CommanderError, Help, InvalidArgumentError, Option } from '@commander-js/extra-typings'
 import type { Options } from './commands.ts'
 import { ExpectedError, internalCode, UsageError } from './errors.ts'
 import type { PressureKey } from './fit.ts'
@@ -80,15 +74,9 @@ function sourceOptions() {
       '--model <m3|module>',
       'm3 (default), the model of the installed @rangefoundry/ballistics, or a module that exports interior(load, options?)',
     ),
-    json: new Option(
-      '--json',
-      'output format JSON (default: JSON unless stdout is a terminal)',
-    ).conflicts('table'),
+    json: new Option('--json', 'output format JSON (default: JSON unless stdout is a terminal)').conflicts('table'),
     table: new Option('--table', 'output format a table (default on a terminal)'),
-    groupBy: new Option(
-      '--group-by <key>',
-      'also group by powder, family, cartridge, bullet or construction',
-    ),
+    groupBy: new Option('--group-by <key>', 'also group by powder, family, cartridge, bullet or construction'),
   }
 }
 
@@ -168,8 +156,7 @@ function checkFitOptions(command: RowsCommand, values: Values) {
     ['energy', values.energy],
     ['family', values.family],
   ] as const)
-    if (value !== undefined)
-      throw new UsageError(`--${option} is for fit, --params fit-on-training and --folds`)
+    if (value !== undefined) throw new UsageError(`--${option} is for fit, --params fit-on-training and --folds`)
 }
 
 /** The rows path, from the option or the environment; refuses options that exclude each other. */
@@ -238,8 +225,7 @@ async function execute(command: RowsCommand, values: Values, env: NodeJS.Process
     const result = await verify(options, values.model)
     return json ? JSON.stringify(result, null, 2) : verifyTable(result)
   }
-  if (!values.baseline || !values.candidate)
-    throw new UsageError('compare needs --baseline and --candidate')
+  if (!values.baseline || !values.candidate) throw new UsageError('compare needs --baseline and --candidate')
   const result = await compare(options, values.baseline, values.candidate)
   return json ? JSON.stringify(result, null, 2) : compareTable(result)
 }
@@ -394,10 +380,7 @@ function addEstimate(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io)
     .usage('--out <dir> [--records <dir>]')
     .option('--out <dir>', 'the folder to write capacities/ into')
     .addOption(o.records)
-    .addHelpText(
-      'after',
-      '\nexample:\n  node apps/cli/dist/bin.js estimate-capacities --out /tmp/estimates',
-    )
+    .addHelpText('after', '\nexample:\n  node apps/cli/dist/bin.js estimate-capacities --out /tmp/estimates')
     .action(async (values) => {
       // checked here, not as a required option, so that an unknown option is named first
       const out = values.out ?? command.error("error: required option '--out <dir>' not specified")
@@ -474,15 +457,12 @@ function isOptionLike(word: string | undefined) {
 function checkOptionLikeValues(root: ReturnType<typeof program>, argv: string[]) {
   const command = root.commands.find((c) => c.name() === argv[0])
   if (command === undefined) return argv
-  const takesValue = new Set(
-    command.options.filter((o) => o.required || o.optional).map((o) => o.long),
-  )
+  const takesValue = new Set(command.options.filter((o) => o.required || o.optional).map((o) => o.long))
   for (const [i, word] of argv.entries()) {
     if (word === '--') break
     const value = argv[i + 1]
     if (!takesValue.has(word) || !isOptionLike(value)) continue
-    if (value === '--help' || value === '-h' || value === '--version')
-      return argv.filter((_, j) => j !== i)
+    if (value === '--help' || value === '-h' || value === '--version') return argv.filter((_, j) => j !== i)
     throw new UsageError(
       `Option '${word}' argument is ambiguous.\nDid you forget to specify the option argument for '${word}'?\nTo specify an option argument starting with a dash use '${word}=-XYZ'.\n\n${command.helpInformation().trimEnd()}`,
     )

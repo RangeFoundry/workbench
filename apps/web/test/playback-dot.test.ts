@@ -1,13 +1,7 @@
 import { interior } from '@rangefoundry/ballistics'
 import { describe, expect, it } from 'vitest'
 import { english } from '../src/i18n/translate.ts'
-import {
-  type ChartQuantity,
-  type ChartX,
-  chartSeries,
-  chartX,
-  chartY,
-} from '../src/lib/interior-chart.ts'
+import { type ChartQuantity, type ChartX, chartSeries, chartX, chartY } from '../src/lib/interior-chart.ts'
 import { interiorBody } from '../src/lib/interior-input.ts'
 import {
   advance,
@@ -23,9 +17,7 @@ import { presetUnits } from '../src/lib/units.ts'
 import { defined, missing } from './defined.ts'
 import { fixtureInterior } from './fixtures/load.ts'
 
-const run = (
-  change: Partial<Record<keyof typeof fixtureInterior, number>> = {},
-): PlaybackResult => {
+const run = (change: Partial<Record<keyof typeof fixtureInterior, number>> = {}): PlaybackResult => {
   const result = interior(interiorBody({ ...fixtureInterior, ...change }).load)
   if (!result.valid) throw new Error(`example invalid: ${result.reason}`)
   return result
@@ -81,8 +73,7 @@ describe('advance', () => {
         const times = visit(lo, hi, seed)
         for (const e of events) expect(times).toContain(e.time)
         // never backwards, ends at the muzzle
-        for (let k = 1; k < times.length; k++)
-          expect(times[k]).toBeGreaterThanOrEqual(defined(times[k - 1]))
+        for (let k = 1; k < times.length; k++) expect(times[k]).toBeGreaterThanOrEqual(defined(times[k - 1]))
         expect(times.at(-1)).toBe(r.muzzleTime)
       }
     })
@@ -146,10 +137,7 @@ describe('the slider scales', () => {
   const system = presetUnits('us')
   const sampled = sampler(r.points)
   const xs = (x: ChartX) => r.points.map((p) => chartX(p, x, system))
-  const [scaleOf, name] = [
-    { travel: travelScrub(r.points), time: timeScrub(r.muzzleTime) },
-    'is linear in the chart x',
-  ]
+  const [scaleOf, name] = [{ travel: travelScrub(r.points), time: timeScrub(r.muzzleTime) }, 'is linear in the chart x']
 
   for (const x of ['travel', 'time'] as const)
     it(`${name}: the thumb is under the marker at every time and the event ticks under the event lines (${x} axis)`, () => {

@@ -101,11 +101,7 @@ export function FaceEvents({
             <td>{d.federation}</td>
             <td>{d.number}</td>
             <th scope="row">
-              {d.disciplineId ? (
-                <Link href={`/disciplines/${d.disciplineId}`}>{d.discipline}</Link>
-              ) : (
-                d.discipline
-              )}
+              {d.disciplineId ? <Link href={`/disciplines/${d.disciplineId}`}>{d.discipline}</Link> : d.discipline}
             </th>
             <td>{d.stage}</td>
             <td className="nowrap">{d.distance.raw ?? `${plainNumber(d.distance.metres)} m`}</td>
@@ -113,13 +109,7 @@ export function FaceEvents({
             <td className="num">{d.shotCount}</td>
             {categories && <td>{d.category && kebabValue(i18n, d.category)}</td>}
             {scoring && (
-              <td>
-                {i18n._(
-                  d.scoring
-                    ? scoredBy[d.scoring]
-                    : { id: 'faceRecord.notStated', message: 'Not stated' },
-                )}
-              </td>
+              <td>{i18n._(d.scoring ? scoredBy[d.scoring] : { id: 'faceRecord.notStated', message: 'Not stated' })}</td>
             )}
             <td>{d.section}</td>
           </tr>

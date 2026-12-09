@@ -3,14 +3,7 @@
 import { useLingui } from '@lingui/react'
 import { AppShell, Burger, Drawer, Group } from '@mantine/core'
 import { useDisclosure, useMediaQuery } from '@mantine/hooks'
-import {
-  type MouseEvent,
-  type ReactElement,
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useRef,
-} from 'react'
+import { type MouseEvent, type ReactElement, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 
 /** The props of `AppFrame`. */
 export interface AppFrameProps {
@@ -152,11 +145,7 @@ function TopBar({
 }
 
 // the focus moves as Mantine's return moves it, only when lost or still in the drawer: with motion the exit ends after a user may have moved it on
-function afterExit(
-  menuButton: HTMLElement | null,
-  content: HTMLElement | null,
-  onClosed: () => void,
-) {
+function afterExit(menuButton: HTMLElement | null, content: HTMLElement | null, onClosed: () => void) {
   const active = document.activeElement
   if (!active || active === document.body || content?.contains(active)) menuButton?.focus()
   onClosed()
@@ -180,8 +169,7 @@ function NavDrawer({
 }): ReactElement {
   // a followed link in the drawer (the brand's too) closes it, also when a router changes the page without a reload, and so does a control opening a dialog
   const closeOnLink = (event: MouseEvent) => {
-    if (event.target instanceof Element && event.target.closest('a, [aria-haspopup="dialog"]'))
-      close()
+    if (event.target instanceof Element && event.target.closest('a, [aria-haspopup="dialog"]')) close()
   }
   const content = useRef<HTMLDivElement>(null)
   return (
@@ -202,11 +190,7 @@ function NavDrawer({
         {/* a div: a second <header> outside the top bar would be another banner landmark */}
         <Drawer.Header component="div">
           {brand}
-          <Drawer.CloseButton
-            className="ui-frame-button"
-            aria-label={labels.close}
-            data-autofocus
-          />
+          <Drawer.CloseButton className="ui-frame-button" aria-label={labels.close} data-autofocus />
         </Drawer.Header>
         <Drawer.Body component="nav" aria-label={labels.navigation}>
           {navigation}

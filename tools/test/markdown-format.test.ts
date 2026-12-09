@@ -64,7 +64,5 @@ it('keeps the front matter of every page one key per line, which Biome leaves as
     .split('\n')
     .filter(Boolean)
   expect(pages.length).toBeGreaterThan(100)
-  expect(
-    pages.filter((page) => indentedFrontMatter(readFileSync(`${root}${page}`, 'utf8'))),
-  ).toEqual([])
+  expect(pages.filter((page) => indentedFrontMatter(readFileSync(`${root}${page}`, 'utf8')))).toEqual([])
 })

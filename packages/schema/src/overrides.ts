@@ -64,17 +64,14 @@ export function applyOverrides<T extends object>(base: T, overrides: object | nu
   const values: unknown = Reflect.get(base, 'values')
   const over: unknown = Reflect.get(overrides, 'values')
   if (Array.isArray(over))
-    merged['values'] = Array.isArray(values)
-      ? mergeValues(values, over)
-      : over.filter((v: Keyed) => !removes(v))
+    merged['values'] = Array.isArray(values) ? mergeValues(values, over) : over.filter((v: Keyed) => !removes(v))
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- overrides are a partial of T, so the merge has its fields
   return merged as T
 }
 
 /** The description of a field, also when it was given before the field was made optional. */
 const descriptionOf = (v: z.ZodType) =>
-  v.description ??
-  (v instanceof z.ZodOptional ? z.globalRegistry.get(v.unwrap())?.description : undefined)
+  v.description ?? (v instanceof z.ZodOptional ? z.globalRegistry.get(v.unwrap())?.description : undefined)
 
 const describeAt = (own: string | undefined, record: string, at: string[]) =>
   own ?? `The \`${at.join('.')}\` of the ${record} record. \`null\` removes it.`
@@ -88,21 +85,14 @@ function describedFields(schema: z.ZodObject, record: string, path: string[]): z
     Object.fromEntries(
       Object.entries(schema.shape as Record<string, z.ZodType>).map(([k, v]) => [
         k,
-        descriptionOf(v) === undefined
-          ? v.describe(describeAt(undefined, record, [...path, k]))
-          : v,
+        descriptionOf(v) === undefined ? v.describe(describeAt(undefined, record, [...path, k])) : v,
       ]),
     ),
   )
 }
 
 /** Every field optional and nullable, nested objects likewise; rules across fields (`superRefine`) are dropped, as an override is a part of a record; a field without a description gets one from its path; with `bare` a number has no bounds (the draft of a record in the making). */
-function overridesOf(
-  schema: z.ZodType,
-  record: string,
-  path: string[] = [],
-  bare = false,
-): z.ZodType {
+function overridesOf(schema: z.ZodType, record: string, path: string[] = [], bare = false): z.ZodType {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every schema here is built with the classic API
   const inner = schema instanceof z.ZodOptional ? (schema.unwrap() as z.ZodType) : schema
   // a draft holds what was typed, so a number loses the bounds the finished record has
@@ -158,15 +148,11 @@ const {
 
 /** `A` when `A` and `B` are the same type, optional keys included (which mutual assignability misses), else `never`. */
 /* oxlint-disable typescript/no-unnecessary-type-parameters -- the identity test compares two generic signatures, so each G appears once */
-type Identical<A, B> =
-  (<G>() => G extends A ? 1 : 2) extends <G>() => G extends B ? 1 : 2 ? A : never
+type Identical<A, B> = (<G>() => G extends A ? 1 : 2) extends <G>() => G extends B ? 1 : 2 ? A : never
 /* oxlint-enable typescript/no-unnecessary-type-parameters */
 
 const compositionDraftParser = z.object({
-  name: z
-    .string()
-    .describe('Name of the ingredient as the safety data sheet prints it.')
-    .optional(),
+  name: z.string().describe('Name of the ingredient as the safety data sheet prints it.').optional(),
   cas: z.string().describe('CAS registry number of the ingredient.').optional(),
   min: z.number().describe('Lower end of the mass percent range.').optional(),
   max: z.number().describe('Upper end of the mass percent range.').optional(),
@@ -221,9 +207,7 @@ const cartridgeValueOverrideParser = z
     value: z
       .number()
       .nullable()
-      .describe(
-        'In the stored unit of `quantity`. `null` removes the value of this side, symbol and variant.',
-      )
+      .describe('In the stored unit of `quantity`. `null` removes the value of this side, symbol and variant.')
       .optional(),
   })
   .refine((v) => v.value !== undefined || v.raw !== undefined, {
@@ -239,10 +223,7 @@ export const cartridgeValueOverride: z.ZodObject<
   Omit<(typeof specValue)['shape'], 'value'> & {
     value: z.ZodOptional<z.ZodNullable<z.ZodNumber>>
   }
-> = cartridgeValueOverrideParser satisfies Exact<
-  typeof cartridgeValueOverride,
-  typeof cartridgeValueOverrideParser
->
+> = cartridgeValueOverrideParser satisfies Exact<typeof cartridgeValueOverride, typeof cartridgeValueOverrideParser>
 
 /**
  * The overrides of a cartridge record: any of its fields but `id`, `provenance` and `defaults`, in

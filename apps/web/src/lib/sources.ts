@@ -27,14 +27,10 @@ export const originName = (i18n: I18n, origin: Origin, sets: readonly ListedSet[
     : (sets.find((s) => s.id === origin)?.title ?? origin)
 
 /** A row without `origin` is a catalogue row. */
-export const originOf = (row: { origin?: Origin | undefined }): Origin =>
-  row.origin ?? 'rangefoundry'
+export const originOf = (row: { origin?: Origin | undefined }): Origin => row.origin ?? 'rangefoundry'
 
 /** All of them when it is empty or names none of them. */
-export function readOrigins(
-  param: string | undefined,
-  available: readonly Origin[] = origins,
-): Origin[] {
+export function readOrigins(param: string | undefined, available: readonly Origin[] = origins): Origin[] {
   const names = (param ?? '').split(',')
   const on = available.filter((o) => names.includes(o))
   return on.length > 0 ? on : [...available]
@@ -45,11 +41,7 @@ export const writeOrigins = (on: readonly Origin[], available: readonly Origin[]
   on.length === available.length ? '' : on.join(',')
 
 /** `src` with `origin` switched; the last source on stays on. */
-export function toggleOrigin(
-  src: string | undefined,
-  origin: Origin,
-  available: readonly Origin[] = origins,
-): string {
+export function toggleOrigin(src: string | undefined, origin: Origin, available: readonly Origin[] = origins): string {
   const on = readOrigins(src, available)
   if (!on.includes(origin))
     return writeOrigins(
@@ -95,14 +87,11 @@ export function countOrigins(
 const prefix = 'user:'
 export const userRowId = (recordId: string) => `${prefix}${recordId}`
 /** The browser record of a user row's id; undefined for a catalogue id. */
-export const userRecordId = (rowId: string) =>
-  rowId.startsWith(prefix) ? rowId.slice(prefix.length) : undefined
+export const userRecordId = (rowId: string) => (rowId.startsWith(prefix) ? rowId.slice(prefix.length) : undefined)
 
 /** The designer that opens a user row's record (`?record=`). */
-export const designerHref = (
-  kind: 'bullets' | 'cartridges' | 'powders' | 'targets',
-  rowId: string,
-) => `/${kind}/designer?record=${encodeURIComponent(userRecordId(rowId) ?? rowId)}`
+export const designerHref = (kind: 'bullets' | 'cartridges' | 'powders' | 'targets', rowId: string) =>
+  `/${kind}/designer?record=${encodeURIComponent(userRecordId(rowId) ?? rowId)}`
 
 /** User bullets with a diameter as list rows: lengths in mm, mass in g; absent values stay absent. */
 export function userBulletRows(

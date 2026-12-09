@@ -11,17 +11,13 @@ test.beforeEach(async ({ page }) => {
   await storeUnits(page)
 })
 
-const fellBack = (page: Page) =>
-  page.getByText('The hole model did not load; the classical detector ran instead.')
+const fellBack = (page: Page) => page.getByText('The hole model did not load; the classical detector ran instead.')
 
 /** Test budget of a detection test: up to two 30 s detection waits after the photo is drawn and loaded. */
 const detectionBudget = 90_000
 
 /** The synthetic photos of the target recognition's tests. */
-const targetPhotos = path.join(
-  __dirname,
-  '../../../../packages/target-recognition/test/fixtures/target-photos',
-)
+const targetPhotos = path.join(__dirname, '../../../../packages/target-recognition/test/fixtures/target-photos')
 
 const PX_PER_MM = 7.5
 /** Photo px of the face center. */
@@ -70,9 +66,7 @@ async function facePng(page: Page, id: string, holes: Hole[], rings = true, shad
         g.fillStyle = 'rgba(0, 0, 0, 0.5)'
         g.fillRect(0, 0, 700, 1300)
       }
-      const bytes = new Uint8Array(
-        await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer(),
-      )
+      const bytes = new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer())
       let s = ''
       for (const x of bytes) s += String.fromCharCode(x)
       return btoa(s)
@@ -84,8 +78,7 @@ async function facePng(page: Page, id: string, holes: Hole[], rings = true, shad
 
 const field = (page: Page, label: string, unit = 'mm') =>
   page.getByRole('textbox', { name: `${label} (${unit})`, exact: true })
-const faceSelect = (page: Page) =>
-  page.getByRole('combobox', { name: 'Target on the photo', exact: true })
+const faceSelect = (page: Page) => page.getByRole('combobox', { name: 'Target on the photo', exact: true })
 const scoreFace = (page: Page) => page.getByRole('combobox', { name: 'Target', exact: true })
 const status = (page: Page) => page.locator('.target-status')
 /** A chip of the result above the photo, by its label: Target, Caliber, Distance or Shots. */
@@ -94,8 +87,7 @@ const chip = (page: Page, label: string) =>
 /** The open change menu of a chip. */
 const menu = (page: Page) => page.locator('.detect-menu')
 const shotField = (page: Page) => page.getByRole('spinbutton', { name: /^Shot \d+ x$/ })
-const unsureMark = (page: Page) =>
-  page.getByRole('button', { name: /^Unsure hole \d+ of \d+, confidence \d+ %$/ })
+const unsureMark = (page: Page) => page.getByRole('button', { name: /^Unsure hole \d+ of \d+, confidence \d+ %$/ })
 
 /** The marker diameter of the sheet, which gives the hole size when no bullet does. */
 async function setMarker(page: Page, mm: string) {
@@ -107,8 +99,7 @@ async function setMarker(page: Page, mm: string) {
 
 /** Opens a chip's change menu unless it is open. */
 async function openChip(page: Page, label: string) {
-  if ((await chip(page, label).getAttribute('aria-expanded')) !== 'true')
-    await chip(page, label).click()
+  if ((await chip(page, label).getAttribute('aria-expanded')) !== 'true') await chip(page, label).click()
   await expect(menu(page)).toBeVisible()
 }
 
@@ -279,9 +270,7 @@ test('a known hole size: choosing the photo is the one action, and the holes fou
   await expect(side.getByRole('rowheader', { name: 'Width', exact: true })).toBeVisible()
 })
 
-test('an unsure hole is amber: a tap removes its shot, a second tap or Enter counts it again', async ({
-  page,
-}) => {
+test('an unsure hole is amber: a tap removes its shot, a second tap or Enter counts it again', async ({ page }) => {
   test.setTimeout(detectionBudget)
   // a faint hole: the model finds it below the sure tier
   const png = await facePng(page, 'issf-10m-air-pistol', [...sixHoles, [40.5, -55.2, '#cbc8c0']])
@@ -324,9 +313,7 @@ test('an unsure hole is amber: a tap removes its shot, a second tap or Enter cou
 test.describe('on a phone', () => {
   test.use({ hasTouch: true })
 
-  test('at 390 px the photo is the one action and a tap on the amber hole the one correction', async ({
-    page,
-  }) => {
+  test('at 390 px the photo is the one action and a tap on the amber hole the one correction', async ({ page }) => {
     test.setTimeout(detectionBudget)
     const png = await facePng(page, 'issf-10m-air-pistol', [...sixHoles, [40.5, -55.2, '#cbc8c0']])
     await field(page, 'Distance', 'm').fill('10')
@@ -339,8 +326,7 @@ test.describe('on a phone', () => {
     await expect(shots).toHaveCount(7, { timeout: 30_000 })
     await expect(chip(page, 'Target')).toHaveText('Target 10m Air Pistol Target · detected')
     await expect(chip(page, 'Caliber')).toHaveText('Caliber 4.5 mm (.177) air · discipline')
-    for (const label of ['Target', 'Caliber', 'Distance', 'Shots'])
-      await expect(chip(page, label)).toBeInViewport()
+    for (const label of ['Target', 'Caliber', 'Distance', 'Shots']) await expect(chip(page, label)).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await act(() => unsureMark(page).tap())
     await expect(shots).toHaveCount(6)
@@ -351,9 +337,7 @@ test.describe('on a phone', () => {
   })
 })
 
-test('the target names the caliber when it has one size, and the shots sit on the holes', async ({
-  page,
-}) => {
+test('the target names the caliber when it has one size, and the shots sit on the holes', async ({ page }) => {
   test.setTimeout(detectionBudget)
   const png = await facePng(page, 'issf-10m-air-pistol', sixHoles)
   // the face's event shot at the group's distance becomes the discipline
@@ -368,9 +352,7 @@ test('the target names the caliber when it has one size, and the shots sit on th
   await expect(chip(page, 'Target')).toHaveText('Target 10m Air Pistol Target · detected')
   await expect(scoreFace(page)).toHaveValue('issf-10m-air-pistol')
   // the recognized face and event are the same entry of the discipline list
-  await expect(page.getByRole('combobox', { name: 'Discipline', exact: true })).toHaveValue(
-    'ISSF 10m Air Pistol',
-  )
+  await expect(page.getByRole('combobox', { name: 'Discipline', exact: true })).toHaveValue('ISSF 10m Air Pistol')
   await expect(page.getByRole('combobox', { name: 'Federation', exact: true })).toHaveValue('issf')
   expect(count.n).toBe(1)
   // the shots sit where the holes were drawn: target mm, y up, the face center at 0
@@ -399,17 +381,13 @@ test('the target names the caliber when it has one size, and the shots sit on th
     await expect(page.locator('.shots-scroll')).toBeVisible()
     await expect
       .poll(() =>
-        page
-          .locator('.shots-scroll')
-          .evaluateAll((e) => e.filter((x) => x.scrollWidth > x.clientWidth).length),
+        page.locator('.shots-scroll').evaluateAll((e) => e.filter((x) => x.scrollWidth > x.clientWidth).length),
       )
       .toBe(0)
   }
 })
 
-test('each chip opens its change menu, and Escape gives the focus back to the chip', async ({
-  page,
-}) => {
+test('each chip opens its change menu, and Escape gives the focus back to the chip', async ({ page }) => {
   test.setTimeout(detectionBudget)
   const png = await facePng(page, 'issf-10m-air-pistol', sixHoles)
   await setMarker(page, '4.5')
@@ -421,14 +399,8 @@ test('each chip opens its change menu, and Escape gives the focus back to the ch
   expect(canvas?.y).toBeGreaterThanOrEqual((chips?.y ?? 0) + (chips?.height ?? 0) - 1)
   const editors: [string, (p: Page) => Promise<void>][] = [
     ['Target', (p) => expect(faceSelect(p)).toHaveValue('issf-10m-air-pistol|10m-air-pistol')],
-    [
-      'Caliber',
-      (p) => expect(menu(p).getByRole('textbox', { name: 'Hole size (mm)' })).toBeVisible(),
-    ],
-    [
-      'Distance',
-      (p) => expect(menu(p).getByRole('textbox', { name: 'Distance (m)' })).toBeVisible(),
-    ],
+    ['Caliber', (p) => expect(menu(p).getByRole('textbox', { name: 'Hole size (mm)' })).toBeVisible()],
+    ['Distance', (p) => expect(menu(p).getByRole('textbox', { name: 'Distance (m)' })).toBeVisible()],
     ['Shots', (p) => expect(menu(p).getByRole('button', { name: 'Detect again' })).toBeVisible()],
   ]
   for (const [label, editor] of editors) {
@@ -443,9 +415,7 @@ test('each chip opens its change menu, and Escape gives the focus back to the ch
   await expect(shotField(page)).toHaveCount(6)
 })
 
-test('a photo below the minimum quality names the problem in the Shots menu, and the run goes on', async ({
-  page,
-}) => {
+test('a photo below the minimum quality names the problem in the Shots menu, and the run goes on', async ({ page }) => {
   test.setTimeout(detectionBudget)
   const holes: [number, number][] = [
     [61.78, 22.49],
@@ -467,9 +437,7 @@ test('a photo below the minimum quality names the problem in the Shots menu, and
   expect(violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
 })
 
-test('a face chosen for scoring on a sheet calibrated by a line does not move the detection', async ({
-  page,
-}) => {
+test('a face chosen for scoring on a sheet calibrated by a line does not move the detection', async ({ page }) => {
   test.setTimeout(detectionBudget)
   const holes: [number, number][] = [
     [61.78, 22.49],
@@ -499,9 +467,7 @@ test('a face chosen for scoring on a sheet calibrated by a line does not move th
   await expect(shotField(page)).toHaveCount(3, { timeout: 30_000 })
 })
 
-test('no target fits: the target is a guess, and a typed black diameter sets the scale', async ({
-  page,
-}) => {
+test('no target fits: the target is a guess, and a typed black diameter sets the scale', async ({ page }) => {
   test.setTimeout(detectionBudget)
   // a black area without ring lines
   const png = await facePng(page, 'issf-10m-air-pistol', [], false)
@@ -535,9 +501,7 @@ test('a photo without any face: the paper gives the scale, taken as A4', async (
   await expect(chip(page, 'Shots')).toHaveText(/^Shots 0\b/)
 })
 
-test('a target search on a sheet calibrated by a line keeps the line when no target fits', async ({
-  page,
-}) => {
+test('a target search on a sheet calibrated by a line keeps the line when no target fits', async ({ page }) => {
   test.setTimeout(detectionBudget)
   // the face search on the photo added is held and cancelled, so the line sets the scale
   const { release } = await holdFaceSearch(page)
@@ -586,9 +550,7 @@ async function blankPng(page: Page) {
     const g = cv.getContext('2d') as OffscreenCanvasRenderingContext2D
     g.fillStyle = '#efece3'
     g.fillRect(0, 0, 800, 600)
-    const bytes = new Uint8Array(
-      await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer(),
-    )
+    const bytes = new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer())
     let s = ''
     for (const x of bytes) s += String.fromCharCode(x)
     return btoa(s)
@@ -596,9 +558,7 @@ async function blankPng(page: Page) {
   return Buffer.from(blank, 'base64')
 }
 
-test('a photo whose target search was cancelled has no scale: the run waits for a click', async ({
-  page,
-}) => {
+test('a photo whose target search was cancelled has no scale: the run waits for a click', async ({ page }) => {
   test.setTimeout(detectionBudget)
   const { release } = await holdFaceSearch(page)
   await load(page, await blankPng(page))
@@ -653,18 +613,11 @@ async function layoutWithoutScale(page: Page) {
   await page.keyboard.press('Escape')
 }
 
-test('the sheet pans by arrow keys and zooms in at a double click, no drag needed', async ({
-  page,
-}) => {
+test('the sheet pans by arrow keys and zooms in at a double click, no drag needed', async ({ page }) => {
   await gotoHydrated(page, '/groups')
   const sheet = page.getByRole('application', { name: 'Target sheet' })
   const view = async () =>
-    ((await sheet.getAttribute('viewBox')) ?? '').split(' ').map(Number) as [
-      number,
-      number,
-      number,
-      number,
-    ]
+    ((await sheet.getAttribute('viewBox')) ?? '').split(' ').map(Number) as [number, number, number, number]
   const [, , w0] = await view()
   await page.getByRole('button', { name: 'Zoom in' }).click()
   const [x1, y1, w1] = await view()

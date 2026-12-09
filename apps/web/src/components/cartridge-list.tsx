@@ -57,22 +57,16 @@ export function CartridgeList({ packed }: { packed: PackedCartridge[] }) {
   const filters = useDeferredValue(state)
   const texts = useMemo(() => items.map(cartridgeSearchText), [items])
   const shown = useMemo(() => {
-    const found = items.filter(
-      (c, i) => inOrigins(c, filters.sources) && cartridgeMatches(c, filters.query, texts[i]),
-    )
+    const found = items.filter((c, i) => inOrigins(c, filters.sources) && cartridgeMatches(c, filters.query, texts[i]))
     // a search ranks the typed name first; a header sort replaces that order
     return filters.query.trim() === '' || filters.sort
       ? found
       : found.toSorted(
           (a, b) =>
-            cartridgeRank(b, filters.query) - cartridgeRank(a, filters.query) ||
-            compareCartridgeNames(a.name, b.name),
+            cartridgeRank(b, filters.query) - cartridgeRank(a, filters.query) || compareCartridgeNames(a.name, b.name),
         )
   }, [items, texts, filters])
-  const cells = useMemo(
-    () => new Map(items.map((c) => [c.id, cartridgeCells(c, system)])),
-    [items, system],
-  )
+  const cells = useMemo(() => new Map(items.map((c) => [c.id, cartridgeCells(c, system)])), [items, system])
   const cell = (c: CartridgeRow) => cells.get(c.id) ?? cartridgeCells(c, system)
 
   const on = readOrigins(state.sources)
@@ -193,11 +187,7 @@ export function CartridgeList({ packed }: { packed: PackedCartridge[] }) {
       total={items.length}
       actions={
         <>
-          <Button
-            component={Link}
-            href="/cartridges/designer"
-            leftSection={<Plus aria-hidden="true" />}
-          >
+          <Button component={Link} href="/cartridges/designer" leftSection={<Plus aria-hidden="true" />}>
             {i18n._({ id: 'cartridges.new', message: 'New cartridge' })}
           </Button>
           <UnitsIconButton />
@@ -216,14 +206,10 @@ export function CartridgeList({ packed }: { packed: PackedCartridge[] }) {
           rows={shown}
           columns={columns}
           link="name"
-          href={(c) =>
-            c.origin === 'user' ? designerHref('cartridges', c.id) : `/cartridges/${c.id}`
-          }
+          href={(c) => (c.origin === 'user' ? designerHref('cartridges', c.id) : `/cartridges/${c.id}`)}
           facts={facts}
           phoneAction={(c, tabIndex) =>
-            c.origin === 'user' ? (
-              <DeleteRow row={c} name={c.name} onDelete={removeRow} tabIndex={tabIndex} />
-            ) : null
+            c.origin === 'user' ? <DeleteRow row={c} name={c.name} onDelete={removeRow} tabIndex={tabIndex} /> : null
           }
           breakBefore={state.sort ? undefined : (c, previous) => c.origin !== previous.origin}
           label={(c) => c.name}

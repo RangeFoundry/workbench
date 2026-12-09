@@ -122,9 +122,7 @@ describe('published load files', () => {
 
   it('reports a schema break with the file path', () => {
     const errors = errorsOf(file(undefined, { producedBy: 'nobody' }))
-    expect(
-      errors.some((e) => e.startsWith('loads/test-cartridge/test-manufacturer.json: producedBy')),
-    ).toBe(true)
+    expect(errors.some((e) => e.startsWith('loads/test-cartridge/test-manufacturer.json: producedBy'))).toBe(true)
   })
 
   it('needs the folder to be the cartridge and the cartridge to exist', () => {
@@ -132,28 +130,19 @@ describe('published load files', () => {
       'loads/test-cartridge/test-manufacturer.json: cartridge "catalogue:other" is not the folder "test-cartridge"',
     )
     expect(
-      errorsOf(
-        file(undefined, { cartridge: 'catalogue:missing' }),
-        'loads/missing/test-manufacturer.json',
-      ),
+      errorsOf(file(undefined, { cartridge: 'catalogue:missing' }), 'loads/missing/test-manufacturer.json'),
     ).toContain('loads/missing/test-manufacturer.json: unknown cartridge "catalogue:missing"')
   })
 
   it('needs a maker record and a file named for the maker, or for its customers', () => {
-    expect(
-      errorsOf(
-        file(undefined, { maker: 'nobody', id: 'nobody' }),
-        'loads/test-cartridge/nobody.json',
-      ),
-    ).toContain('loads/test-cartridge/nobody.json: unknown maker "nobody"')
+    expect(errorsOf(file(undefined, { maker: 'nobody', id: 'nobody' }), 'loads/test-cartridge/nobody.json')).toContain(
+      'loads/test-cartridge/nobody.json: unknown maker "nobody"',
+    )
     expect(errorsOf(file(undefined, { id: 'other' }), 'loads/test-cartridge/other.json')).toContain(
       'loads/test-cartridge/other.json: a table produced by the maker is named "test-manufacturer"',
     )
     expect(
-      errorsOf(
-        file(undefined, { producedBy: 'customer' }),
-        'loads/test-cartridge/test-manufacturer.json',
-      ),
+      errorsOf(file(undefined, { producedBy: 'customer' }), 'loads/test-cartridge/test-manufacturer.json'),
     ).toContain(
       'loads/test-cartridge/test-manufacturer.json: a table produced by the customer is named "test-manufacturer-customer"',
     )
@@ -167,9 +156,7 @@ describe('published load files', () => {
 
   it('keeps the loads unique and sorted by id', () => {
     const where = 'loads/test-cartridge/test-manufacturer.json'
-    expect(errorsOf(file([load('b'), load('a')]))).toContain(
-      `${where}: load "a" is not in id order`,
-    )
+    expect(errorsOf(file([load('b'), load('a')]))).toContain(`${where}: load "a" is not in id order`)
     expect(errorsOf(file([load('a'), load('a')]))).toContain(`${where}: duplicate load id "a"`)
   })
 
@@ -181,9 +168,7 @@ describe('published load files', () => {
       record: 'catalogue:missing-bullet',
     }
     const errors = errorsOf(
-      file([
-        load('a', { bullet, primer: { printed: 'x', records: ['catalogue:missing-primer'] } }),
-      ]),
+      file([load('a', { bullet, primer: { printed: 'x', records: ['catalogue:missing-primer'] } })]),
     )
     expect(errors).toContain(`${where}: unknown bullet "catalogue:missing-bullet"`)
     expect(errors).toContain(`${where}: unknown primer "catalogue:missing-primer"`)
@@ -220,9 +205,7 @@ describe('published load files', () => {
         ]),
       )
     })
-    expect(errors).toContain(
-      `${where}: primer size small-rifle differs from stated-primer (large-rifle)`,
-    )
+    expect(errors).toContain(`${where}: primer size small-rifle differs from stated-primer (large-rifle)`)
     expect(errors).toContain(`${where}: primer magnum differs from stated-primer`)
   })
 
@@ -243,9 +226,7 @@ describe('published load files', () => {
     expect(errors).toContain(`${where}: barrel.length: value 600 does not follow "24""`)
     expect(errors).toContain(`${where}: charges.0.charge: value 3.24 does not follow "50.0 gr"`)
     expect(errors).toContain(`${where}: charges.0.velocity: value 801.6 does not follow "2630 fps"`)
-    expect(errors).toContain(
-      `${where}: charges.0.pressure.peak: value 938 does not follow "13,600 PSI"`,
-    )
+    expect(errors).toContain(`${where}: charges.0.pressure.peak: value 938 does not follow "13,600 PSI"`)
   })
 
   it('reads the printed text of a pair, a decimal comma, a unit-less figure, a twist and a distance', () => {
@@ -365,28 +346,19 @@ describe('published load files', () => {
         productNumber: '1',
       })
     })
-    expect(errors).toContain(
-      'bullets/full-bullet.json: productNumber: a full record needs a product number',
-    )
+    expect(errors).toContain('bullets/full-bullet.json: productNumber: a full record needs a product number')
     expect(errors).toContain('bullets/full-bullet.json: diameter: a full record needs a diameter')
-    expect(errors).toContain(
-      'bullets/named-bullet.json: productNumber: a name-only record has no product number',
-    )
+    expect(errors).toContain('bullets/named-bullet.json: productNumber: a name-only record has no product number')
   })
 })
 
 describe('plausibility warnings of published loads', () => {
   const where = 'loads/test-cartridge/test-manufacturer.json: loads a'
-  const testCartridge = JSON.parse(
-    readFileSync(join(fixtures, 'cartridges', 'test-cartridge.json'), 'utf8'),
-  )
+  const testCartridge = JSON.parse(readFileSync(join(fixtures, 'cartridges', 'test-cartridge.json'), 'utf8'))
   /** The test cartridge with a maximum cartridge length L6 of 60 mm. */
   const withL6 = {
     ...testCartridge,
-    values: [
-      ...testCartridge.values,
-      { side: 'cartridge', symbol: 'L6', quantity: 'length', value: 60 },
-    ],
+    values: [...testCartridge.values, { side: 'cartridge', symbol: 'L6', quantity: 'length', value: 60 }],
   }
   const bar = (value: number, method = 'transducer') => ({
     unit: 'bar',
@@ -425,16 +397,11 @@ describe('plausibility warnings of published loads', () => {
       charges: [charge('start', 3), charge('max', 2.8)],
     })
     expect(errors).toEqual([])
-    expect(warnings).toEqual([
-      `${where}: start-above-max: the start charge 3 g is above the max charge 2.8 g`,
-    ])
+    expect(warnings).toEqual([`${where}: start-above-max: the start charge 3 g is above the max charge 2.8 g`])
   })
 
   it('warns of a max charge velocity below the start charge at the same point only', () => {
-    const slow = [
-      charge('start', 2.5, { velocity: velocity(760) }),
-      charge('max', 2.8, { velocity: velocity(750) }),
-    ]
+    const slow = [charge('start', 2.5, { velocity: velocity(760) }), charge('max', 2.8, { velocity: velocity(750) })]
     const { errors, warnings } = readWith({ charges: slow })
     expect(errors).toEqual([])
     expect(warnings).toEqual([
@@ -467,10 +434,7 @@ describe('plausibility warnings of published loads', () => {
   })
 
   it('warns of a max charge pressure below the start charge on the same unit and method only', () => {
-    const low = [
-      charge('start', 2.5, { pressure: bar(3500) }),
-      charge('max', 2.8, { pressure: bar(3000) }),
-    ]
+    const low = [charge('start', 2.5, { pressure: bar(3500) }), charge('max', 2.8, { pressure: bar(3000) })]
     const { errors, warnings } = readWith({ charges: low })
     expect(errors).toEqual([])
     expect(warnings).toEqual([
@@ -496,36 +460,26 @@ describe('plausibility warnings of published loads', () => {
       method: 'crusher',
       methodBasis: 'from-unit',
     }
-    for (const pressure of [
-      bar(4100, 'case-contact'),
-      cup,
-      { unit: 'bar', peak: { value: 4100, raw: '4100 bar' } },
-    ])
+    for (const pressure of [bar(4100, 'case-contact'), cup, { unit: 'bar', peak: { value: 4100, raw: '4100 bar' } }])
       expect(readWith({ charges: [charge('max', 2.8, { pressure })] }).warnings).toEqual([])
     const { pressureMethod: _, ...noMethod } = withL6
     expect(readWith({ charges: high }, noMethod).warnings).toEqual([])
     // a case-contact pressure is not compared with Pmax, even on a case-contact record
     const caseContact = [charge('max', 2.8, { pressure: bar(4100, 'case-contact') })]
-    expect(
-      readWith({ charges: caseContact }, { ...withL6, pressureMethod: 'case-contact' }).warnings,
-    ).toEqual([])
+    expect(readWith({ charges: caseContact }, { ...withL6, pressureMethod: 'case-contact' }).warnings).toEqual([])
   })
 
   it('warns of a COAL above L6', () => {
     const { errors, warnings } = readWith({ coal: { value: 61, raw: '61 mm' } })
     expect(errors).toEqual([])
-    expect(warnings).toEqual([
-      `${where}: coal-above-cartridge-max: COAL 61 mm is above L6 60 mm of test-cartridge`,
-    ])
+    expect(warnings).toEqual([`${where}: coal-above-cartridge-max: COAL 61 mm is above L6 60 mm of test-cartridge`])
     // without an L6 the COAL is not compared
     expect(readWith({ coal: { value: 61, raw: '61 mm' } }, testCartridge).warnings).toEqual([])
   })
 
   it('checks only the order without a cartridge record', () => {
     const findings = checkPublishedLoadPlausibility(
-      file([
-        load('a', { charges: [charge('start', 3), charge('max', 2.8)] }),
-      ]) as unknown as PublishedLoads,
+      file([load('a', { charges: [charge('start', 3), charge('max', 2.8)] })]) as unknown as PublishedLoads,
       undefined,
     )
     expect(findings.map((f) => [f.load, f.finding])).toEqual([['a', 'start-above-max']])
@@ -544,16 +498,10 @@ describe('plausibility warnings of published loads', () => {
     const table = rows.map(([id, mass, start, v1, max, v2]) =>
       load(id, {
         bullet: { printed: 'FMJ', mass: { value: mass, raw: `${mass} g` } },
-        charges: [
-          charge('start', start, { velocity: velocity(v1) }),
-          charge('max', max, { velocity: velocity(v2) }),
-        ],
+        charges: [charge('start', start, { velocity: velocity(v1) }), charge('max', max, { velocity: velocity(v2) })],
       }),
     )
-    const findings = checkPublishedLoadPlausibility(
-      file(table) as unknown as PublishedLoads,
-      undefined,
-    )
+    const findings = checkPublishedLoadPlausibility(file(table) as unknown as PublishedLoads, undefined)
     expect(findings.map((f) => [f.load, f.finding])).toEqual([['d', 'table-inconsistent']])
     // the max row, about 980 / 829 - 1 = +18.2 % off
     const residual = /max velocity is ([+-][\d.]+) %/.exec(findings[0]?.message ?? '')?.[1]

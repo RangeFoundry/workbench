@@ -47,9 +47,7 @@ describe('dynamic vivacity', () => {
   })
 
   it('names the field it rejects and accepts the ends 0 and 1', () => {
-    expect(() => dynamicVivacity({ ...burn(0), exponent: 1.1 }, 0.5)).toThrow(
-      'dynamicVivacityExponentNotOne',
-    )
+    expect(() => dynamicVivacity({ ...burn(0), exponent: 1.1 }, 0.5)).toThrow('dynamicVivacityExponentNotOne')
     for (const [from, to] of [
       [0.5, 0.5],
       [0.5, 0.4],

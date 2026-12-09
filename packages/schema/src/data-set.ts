@@ -16,8 +16,10 @@ const retirementParser = z.object({
  * published and still resolves by id, but lists and searches leave it out.
  * Inferred type: {@link Retirement}.
  */
-export const retirement: z.ZodObject<{ commit: z.ZodString; date: z.ZodISODate }> =
-  retirementParser satisfies Exact<typeof retirement, typeof retirementParser>
+export const retirement: z.ZodObject<{ commit: z.ZodString; date: z.ZodISODate }> = retirementParser satisfies Exact<
+  typeof retirement,
+  typeof retirementParser
+>
 
 const count = z.number().int().nonnegative()
 
@@ -26,19 +28,13 @@ const dataSetParser = z
     id: recordId.describe('Id of the set, also the name of its folder.'),
     title: z.string().min(1).describe('Full name of the source the set credits.'),
     label: z.string().min(1).describe("Short label that marks the set's records in lists."),
-    idPrefix: recordId.describe(
-      "Prefix of the ids of the set's bullets and powders: each starts with `<idPrefix>-`.",
-    ),
-    source: recordId.describe(
-      "Id of the source record in the set's `sources/` that every record of the set cites.",
-    ),
+    idPrefix: recordId.describe("Prefix of the ids of the set's bullets and powders: each starts with `<idPrefix>-`."),
+    source: recordId.describe("Id of the source record in the set's `sources/` that every record of the set cites."),
     license: source.shape.license.unwrap().describe("SPDX id of the license of the set's records."),
     attribution: z
       .string()
       .min(1)
-      .describe(
-        "Credit, license and changes made in the conversion, shown with the set's records.",
-      ),
+      .describe("Credit, license and changes made in the conversion, shown with the set's records."),
     url: source.shape.url.unwrap().describe('URL of the source data at `commit`.'),
     removalContact: source.shape.url.unwrap().describe('URL to ask for removal of set records.'),
     commit: commitId.describe('Commit of the source the records were converted from.'),

@@ -12,8 +12,7 @@ const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const sheet = 'xl/worksheets/sheet1.xml'
 /** Tests that read parts near the size limit: a few seconds on a desktop, over 5 s in CI's coverage run. */
 const slow = { timeout: 30_000 }
-const ws = (data: string, root = 'worksheet') =>
-  `<${root} xmlns="${main}"><sheetData>${data}</sheetData></${root}>`
+const ws = (data: string, root = 'worksheet') => `<${root} xmlns="${main}"><sheetData>${data}</sheetData></${root}>`
 
 /** A one-sheet workbook whose parts are replaced by name. */
 function book(replace: Record<string, string | Uint8Array | null>, extra: Part[] = []) {
@@ -57,9 +56,7 @@ describe('readWorkbook cells: references, cell types and prefixes', () => {
       '<si><t> Speed (FPS)\uFEFF </t></si><si><r><t>Test </t></r><r><rPr/><t>load</t></r><rPh><t>xx</t></rPh></si>',
     )
     const r = await readWorkbook(book({ [sheet]: xml, 'xl/sharedStrings.xml': strings }))
-    expect(r.worksheets[0]?.rows).toEqual([
-      ['Speed (FPS)', 'Time', '2800.5', 'ok', '1', '', 'Test load', ''],
-    ])
+    expect(r.worksheets[0]?.rows).toEqual([['Speed (FPS)', 'Time', '2800.5', 'ok', '1', '', 'Test load', '']])
   })
 
   it('reads prefixed element names', async () => {
@@ -84,12 +81,14 @@ describe('readWorkbook cells: refused cells', () => {
       code: 'sharedStringOutOfRange',
       params: { cell: 'A1', index: '5', count: 3, part: sheet },
     })
-    expect(
-      await rejection(readWorkbook(book({ [sheet]: ws('<row><c r="IW1"><v>1</v></c></row>') }))),
-    ).toEqual({ code: 'cellBeyondColumnIV', params: { cell: 'IW1', part: sheet } })
-    expect(
-      await rejection(readWorkbook(book({ [sheet]: ws('<row><c r="B1"/><c r="A1"/></row>') }))),
-    ).toEqual({ code: 'cellOutOfOrder', params: { cell: 'A1', part: sheet } })
+    expect(await rejection(readWorkbook(book({ [sheet]: ws('<row><c r="IW1"><v>1</v></c></row>') })))).toEqual({
+      code: 'cellBeyondColumnIV',
+      params: { cell: 'IW1', part: sheet },
+    })
+    expect(await rejection(readWorkbook(book({ [sheet]: ws('<row><c r="B1"/><c r="A1"/></row>') })))).toEqual({
+      code: 'cellOutOfOrder',
+      params: { cell: 'A1', part: sheet },
+    })
     expect(await rejection(readWorkbook(book({ [sheet]: ws('<row><c r="a1"/></row>') })))).toEqual({
       code: 'cellRefMalformed',
       params: { ref: 'a1', part: sheet },
@@ -97,9 +96,10 @@ describe('readWorkbook cells: refused cells', () => {
   })
 
   it('names a cell without reference by its column in a refusal', async () => {
-    expect(
-      await rejection(readWorkbook(book({ [sheet]: ws(`<row>${'<c/>'.repeat(257)}</row>`) }))),
-    ).toEqual({ code: 'cellBeyondColumnIV', params: { column: 257, part: sheet } })
+    expect(await rejection(readWorkbook(book({ [sheet]: ws(`<row>${'<c/>'.repeat(257)}</row>`) })))).toEqual({
+      code: 'cellBeyondColumnIV',
+      params: { column: 257, part: sheet },
+    })
     expect(
       await rejection(
         readWorkbook(
@@ -150,17 +150,11 @@ describe('readWorkbook parts: inline strings and relationships', () => {
 describe('readWorkbook parts: refused parts', () => {
   it('refuses a missing worksheet part and a target outside the package', async () => {
     expect(
-      await rejection(
-        readWorkbook(
-          book({ 'xl/_rels/workbook.xml.rels': worksheetRels('worksheets/sheet2.xml') }),
-        ),
-      ),
+      await rejection(readWorkbook(book({ 'xl/_rels/workbook.xml.rels': worksheetRels('worksheets/sheet2.xml') }))),
     ).toEqual({ code: 'partMissing', params: { name: 'xl/worksheets/sheet2.xml' } })
-    expect(
-      await rejection(
-        readWorkbook(book({ 'xl/_rels/workbook.xml.rels': worksheetRels('../../x.xml') })),
-      ),
-    ).toEqual({ code: 'relationshipLeaves', params: { target: '../../x.xml' } })
+    expect(await rejection(readWorkbook(book({ 'xl/_rels/workbook.xml.rels': worksheetRels('../../x.xml') })))).toEqual(
+      { code: 'relationshipLeaves', params: { target: '../../x.xml' } },
+    )
   })
 
   it('refuses invalid UTF-8, a document type declaration and an unclosed row, naming the part', async () => {
@@ -170,18 +164,16 @@ describe('readWorkbook parts: refused parts', () => {
       params: { part: sheet },
     })
     expect(
-      await rejection(
-        readWorkbook(
-          book({ 'xl/sharedStrings.xml': `<!DOCTYPE sst [<!ENTITY a "aaaa">]>${sst('')}` }),
-        ),
-      ),
+      await rejection(readWorkbook(book({ 'xl/sharedStrings.xml': `<!DOCTYPE sst [<!ENTITY a "aaaa">]>${sst('')}` }))),
     ).toEqual({ code: 'doctype', params: { part: 'xl/sharedStrings.xml' } })
-    expect(
-      await rejection(readWorkbook(book({ 'xl/sharedStrings.xml': sst('<si><t>&ext;</t></si>') }))),
-    ).toEqual({ code: 'unknownEntity', params: { name: 'ext', part: 'xl/sharedStrings.xml' } })
-    expect(await rejection(readWorkbook(book({ [sheet]: `<worksheet><sheetData><row>` })))).toEqual(
-      { code: 'unclosedElement', params: { tag: 'row', part: sheet } },
-    )
+    expect(await rejection(readWorkbook(book({ 'xl/sharedStrings.xml': sst('<si><t>&ext;</t></si>') })))).toEqual({
+      code: 'unknownEntity',
+      params: { name: 'ext', part: 'xl/sharedStrings.xml' },
+    })
+    expect(await rejection(readWorkbook(book({ [sheet]: `<worksheet><sheetData><row>` })))).toEqual({
+      code: 'unclosedElement',
+      params: { tag: 'row', part: sheet },
+    })
   })
 })
 
@@ -202,9 +194,10 @@ describe('readWorkbook limits', slow, () => {
     const strings = sst(`<si><t>${'a'.repeat(1024 * 1024)}</t></si>`)
     const cells = maxCellCharacters / (1024 * 1024) + 1
     const xml = ws(`<row>${'<c t="s"><v>0</v></c>'.repeat(cells)}</row>`)
-    expect(
-      await rejection(readWorkbook(book({ [sheet]: xml, 'xl/sharedStrings.xml': strings }))),
-    ).toEqual({ code: 'tooMuchCellText', params: { max: maxCellCharacters, part: sheet } })
+    expect(await rejection(readWorkbook(book({ [sheet]: xml, 'xl/sharedStrings.xml': strings })))).toEqual({
+      code: 'tooMuchCellText',
+      params: { max: maxCellCharacters, part: sheet },
+    })
   })
 
   it('counts the elements of all XML parts and stops at the limit', async () => {
@@ -212,9 +205,10 @@ describe('readWorkbook limits', slow, () => {
     const strings = filler('sst')
     const xml = filler('worksheet')
     expect(2 * ((maxPartSize - 100) / 4)).toBeGreaterThan(maxElements)
-    expect(
-      await rejection(readWorkbook(book({ [sheet]: xml, 'xl/sharedStrings.xml': strings }))),
-    ).toEqual({ code: 'xmlElementsExceeded', params: { max: maxElements, part: sheet } })
+    expect(await rejection(readWorkbook(book({ [sheet]: xml, 'xl/sharedStrings.xml': strings })))).toEqual({
+      code: 'xmlElementsExceeded',
+      params: { max: maxElements, part: sheet },
+    })
   })
 
   it('refuses a repeated relationship id and a worksheet named twice', async () => {
@@ -237,18 +231,7 @@ function pieces(random: () => number, p: string) {
   const space = () => pick(['', '', ' ', '\n  ', '<!-- c -->', '<?p q?>'])
   const text = () =>
     Array.from({ length: Math.floor(random() * 4) }, () =>
-      pick([
-        'a',
-        ' b ',
-        '&amp;',
-        '&#x41;',
-        '&#66;',
-        '\uFEFF',
-        '\u00fc',
-        '1',
-        '<![CDATA[<c>]]>',
-        ' ',
-      ]),
+      pick(['a', ' b ', '&amp;', '&#x41;', '&#66;', '\uFEFF', '\u00fc', '1', '<![CDATA[<c>]]>', ' ']),
     ).join('')
   const t = () =>
     pick([
@@ -300,8 +283,7 @@ function generatedRows(
       const withRef = random() < 0.6
       column += withRef ? 1 + Math.floor(random() * 3) : 1
       cells.push(cell(withRef ? `${letters(column)}${k + 1}` : ''))
-      if (random() < 0.1)
-        cells.push(`<${p}extLst><${p}c><${p}v>nested</${p}v></${p}c></${p}extLst>`)
+      if (random() < 0.1) cells.push(`<${p}extLst><${p}c><${p}v>nested</${p}v></${p}c></${p}extLst>`)
       cells.push(space())
     }
     return `<${p}row r="${k + 1}">${space()}${cells.join('')}</${p}row>`
@@ -317,12 +299,9 @@ function generated(random: () => number) {
   const si = Array.from({ length: count }, () => `<${p}si>${g.rich()}</${p}si>`)
   const sstXml = `<${p}sst ${ns}>${g.space()}${si.join(g.space())}<${p}t>stray</${p}t><${p}x><${p}si><${p}t>deep</${p}t></${p}si></${p}x></${p}sst>`
   const rows = generatedRows(random, p, count, g)
-  const extra =
-    random() < 0.3 ? `<${p}g><${p}row><${p}c><${p}v>deep</${p}v></${p}c></${p}row></${p}g>` : ''
+  const extra = random() < 0.3 ? `<${p}g><${p}row><${p}c><${p}v>deep</${p}v></${p}c></${p}row></${p}g>` : ''
   const second =
-    random() < 0.3
-      ? `<${p}sheetData><${p}row><${p}c><${p}v>2nd</${p}v></${p}c></${p}row></${p}sheetData>`
-      : ''
+    random() < 0.3 ? `<${p}sheetData><${p}row><${p}c><${p}v>2nd</${p}v></${p}c></${p}row></${p}sheetData>` : ''
   const sheetXml = `<?xml version="1.0" encoding="UTF-8"?>\n<${p}worksheet ${ns}>${g.space()}<${p}dimension ref="A1"/><${p}sheetData>${extra}${rows.join(g.space())}</${p}sheetData>${second}${g.space()}</${p}worksheet>`
   return { sheetXml, sst: sstXml }
 }
@@ -348,9 +327,7 @@ describe('readWorkbook in one pass', slow, () => {
       '<row><c><v>1</v><v>2</v></c><c><v>1<x>9</x>2</v></c>' +
         '<c t="inlineStr"><is><t>a</t><r><t>b</t></r><rPh><t>z</t></rPh></is><is><t>q</t></is></c></row>',
     ).replace('</worksheet>', '<sheetData><row><c><v>3</v></c></row></sheetData></worksheet>')
-    expect((await readWorkbook(book({ [sheet]: xml }))).worksheets[0]?.rows).toEqual([
-      ['1', '12', 'ab'],
-    ])
+    expect((await readWorkbook(book({ [sheet]: xml }))).worksheets[0]?.rows).toEqual([['1', '12', 'ab']])
   })
 
   it('reports a cell error before a later markup error', async () => {

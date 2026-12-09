@@ -1,25 +1,13 @@
 /** A flat list: Mantine's group headings are no listbox children, which axe reports (aria-required-children). */
-import {
-  type Discipline,
-  type Federation,
-  type GroupFace,
-  type TargetMapping,
-  toSi,
-} from '@rangefoundry/schema'
+import { type Discipline, type Federation, type GroupFace, type TargetMapping, toSi } from '@rangefoundry/schema'
 import { compareDisciplines, compareFederations, compareNames } from './face-order.ts'
 import type { Face } from './face-organization.ts'
 
 export type FederationSummary = Pick<Federation, 'id' | 'name' | 'abbreviation'>
-export type DisciplineSummary = Pick<
-  Discipline,
-  'id' | 'federation' | 'name' | 'number' | 'category'
-> & {
+export type DisciplineSummary = Pick<Discipline, 'id' | 'federation' | 'name' | 'number' | 'category'> & {
   distanceMm: number
 }
-export type MappingSummary = Pick<
-  TargetMapping,
-  'id' | 'discipline' | 'face' | 'event' | 'stage'
-> & {
+export type MappingSummary = Pick<TargetMapping, 'id' | 'discipline' | 'face' | 'event' | 'stage'> & {
   gaugeMm?: number | undefined
 }
 
@@ -31,16 +19,11 @@ export type FederationData = {
 }
 
 /** The mapping that scores a group's face and event. */
-export const mappingOf = (
-  mappings: MappingSummary[],
-  face: Pick<GroupFace, 'id' | 'event'> | undefined,
-) => (face?.event ? mappings.find((m) => m.face === face.id && m.event === face.event) : undefined)
+export const mappingOf = (mappings: MappingSummary[], face: Pick<GroupFace, 'id' | 'event'> | undefined) =>
+  face?.event ? mappings.find((m) => m.face === face.id && m.event === face.event) : undefined
 
 /** The discipline id of a mapped face event, else the face id and the event; null without one. */
-export function disciplineValue(
-  face: Pick<GroupFace, 'id' | 'event'> | undefined,
-  mappings: MappingSummary[] = [],
-) {
+export function disciplineValue(face: Pick<GroupFace, 'id' | 'event'> | undefined, mappings: MappingSummary[] = []) {
   if (!face?.event) return null
   return mappingOf(mappings, face)?.discipline ?? `${face.id}|${face.event}`
 }
@@ -54,8 +37,7 @@ export function disciplineChoice(value: string, mappings: MappingSummary[] = [])
 }
 
 /** True when a target mapping uses the face `id`, so the face is not offered as its own event entry. */
-export const mappedFace = (mappings: MappingSummary[], id: string) =>
-  mappings.some((m) => m.face === id)
+export const mappedFace = (mappings: MappingSummary[], id: string) => mappings.some((m) => m.face === id)
 
 /** Face events no mapping names follow, by organization. */
 export function disciplineOptions(faces: Face[], data?: FederationData, federation?: string) {
@@ -92,25 +74,19 @@ function unmappedFaceEntries(faces: Face[], mappings: MappingSummary[]) {
   )
   // an event a rule book allows on two faces names the face
   const twice = new Set(
-    entries
-      .filter((e, i) => entries.findIndex((x) => x.label === e.label) !== i)
-      .map((e) => e.label),
+    entries.filter((e, i) => entries.findIndex((x) => x.label === e.label) !== i).map((e) => e.label),
   )
   for (const e of entries) if (twice.has(e.label)) e.label = `${e.label} (${e.face})`
-  return [...new Set(entries.map((e) => e.organization))]
-    .toSorted(compareNames)
-    .flatMap((organization) =>
-      entries
-        .filter((e) => e.organization === organization)
-        .toSorted((a, b) => compareNames(a.label, b.label))
-        .map(({ value, label }) => ({ value, label })),
-    )
+  return [...new Set(entries.map((e) => e.organization))].toSorted(compareNames).flatMap((organization) =>
+    entries
+      .filter((e) => e.organization === organization)
+      .toSorted((a, b) => compareNames(a.label, b.label))
+      .map(({ value, label }) => ({ value, label })),
+  )
 }
 
 /** The faces of a discipline's mappings, each with its stage, in mapping order. */
 export function disciplineFaces(mappings: MappingSummary[], discipline: string) {
   const seen = new Set<string>()
-  return mappings.filter(
-    (m) => m.discipline === discipline && !seen.has(m.face) && seen.add(m.face),
-  )
+  return mappings.filter((m) => m.discipline === discipline && !seen.has(m.face) && seen.add(m.face))
 }

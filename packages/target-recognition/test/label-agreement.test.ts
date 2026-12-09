@@ -23,11 +23,7 @@ const set = (photos: LabeledPhoto[], prefix: string): LabelSet => ({
 
 // radius 3 for a, 7 for b, 5 for their mean: the 4 px apart pair matches only on the mean or on b's
 const a = set(
-  [
-    photo(1, { visibleDiameterPx: 6, holes: [{ x: 100, y: 100, uncertain: false }] }),
-    photo(2),
-    photo(3),
-  ],
+  [photo(1, { visibleDiameterPx: 6, holes: [{ x: 100, y: 100, uncertain: false }] }), photo(2), photo(3)],
   'a',
 )
 const b = set(
@@ -58,9 +54,7 @@ describe('label agreement', () => {
   })
 
   it('refuses sets of different photos', () => {
-    expect(() => agreement(a, set([photo(1), photo(2), photo(4)], 'b'))).toThrow(
-      'the two sets hold different photos',
-    )
+    expect(() => agreement(a, set([photo(1), photo(2), photo(4)], 'b'))).toThrow('the two sets hold different photos')
   })
 
   it('gives the 90th percentile from 20 compared photos on', () => {

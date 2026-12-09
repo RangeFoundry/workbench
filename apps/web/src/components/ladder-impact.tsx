@@ -18,8 +18,7 @@ export function LadderImpactNote({ impact, system }: { impact: LadderImpact; sys
             'The point of impact per charge needs three charges with {groups} groups of {shots} shots, each shot with a chronograph velocity and each group a point of aim.',
             { groups: plainNumber(minGroups), shots: plainNumber(minShots) },
           )}
-        {impact.status === 'distance' &&
-          t('The point of impact per charge needs all ladder groups at one distance.')}
+        {impact.status === 'distance' && t('The point of impact per charge needs all ladder groups at one distance.')}
         {impact.status === 'slope' &&
           t(
             'The point of impact per charge needs the simulated drop slope: a bullet with one usable ballistic coefficient, the sight height and the zero range. Several coefficients without velocity bands give no slope.',

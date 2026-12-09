@@ -30,14 +30,9 @@ const toMps: Record<VelocityUnit, number> = {
 const roundToMillionths = (x: number) => Math.round(x * 1e6) / 1e6
 
 /** Throws when the caller names a unit other than the recognized `unit` the file names as `text`. */
-function checkCallerUnit(
-  text: string,
-  unit: VelocityUnit,
-  options: { velocityUnit?: VelocityUnit | undefined },
-): void {
+function checkCallerUnit(text: string, unit: VelocityUnit, options: { velocityUnit?: VelocityUnit | undefined }): void {
   const caller = options.velocityUnit
-  if (caller && caller !== unit)
-    refuse('unitDiffersFromCaller', { text: text.trim(), unit, caller })
+  if (caller && caller !== unit) refuse('unitDiffersFromCaller', { text: text.trim(), unit, caller })
 }
 
 /** The file's unit, else the caller's; throws when neither is known or they differ. */
@@ -50,23 +45,17 @@ export function resolveUnit(
   if (text && unit) checkCallerUnit(text, unit, options)
   if (unit) return unit
   const shown = text?.trim()
-  if (!options.velocityUnit)
-    refuse(shown ? 'unknownUnit' : 'missingUnit', shown ? { text: shown } : {})
+  if (!options.velocityUnit) refuse(shown ? 'unknownUnit' : 'missingUnit', shown ? { text: shown } : {})
   const warning: ChronoDiagnostic = shown
     ? { code: 'unknownUnitNamedByCaller', params: { text: shown, unit: options.velocityUnit } }
     : { code: 'missingUnitNamedByCaller', params: { unit: options.velocityUnit } }
-  const same = (w: ChronoDiagnostic) =>
-    w.code === warning.code && w.params['text'] === warning.params['text']
+  const same = (w: ChronoDiagnostic) => w.code === warning.code && w.params['text'] === warning.params['text']
   if (!warnings.some(same)) warnings.push(warning)
   return options.velocityUnit
 }
 
 /** A velocity in m/s; `raw` keeps the cell and the unit as written in the file. */
-export function parseVelocity(
-  cell: string,
-  unitText: string | undefined,
-  unit: VelocityUnit,
-): QuantityValue {
+export function parseVelocity(cell: string, unitText: string | undefined, unit: VelocityUnit): QuantityValue {
   const n = parseNumber(cell)
   if (Number.isNaN(n)) refuse('velocityNotNumber', { cell: cell.trim() })
   if (n <= 0) refuse('velocityNotPositive', { cell: cell.trim() })

@@ -94,11 +94,7 @@ describe('the description of a flagged field', () => {
   }
 
   it('says an error first, so the two-line help line cannot hide it', () => {
-    expect(described({ kind: 'exceeded', text: 'Above the limit.' })).toBe(
-      'Above the limit. A long help.',
-    )
-    expect(described({ kind: 'record', text: 'From the record.' })).toBe(
-      'A long help. From the record.',
-    )
+    expect(described({ kind: 'exceeded', text: 'Above the limit.' })).toBe('Above the limit. A long help.')
+    expect(described({ kind: 'record', text: 'From the record.' })).toBe('A long help. From the record.')
   })
 })

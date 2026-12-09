@@ -56,13 +56,7 @@ export function sheetInk(svg: string): (x: number, y: number) => number {
     const [, kind, tag = '', content = ''] = m
     const a = attrs(tag)
     if (kind === 'rect') {
-      const [x, y, w, h, v] = [
-        num(a, 'x'),
-        num(a, 'y'),
-        num(a, 'width'),
-        num(a, 'height'),
-        lum(a.fill ?? ''),
-      ]
+      const [x, y, w, h, v] = [num(a, 'x'), num(a, 'y'), num(a, 'width'), num(a, 'height'), lum(a.fill ?? '')]
       inks.push((px, py) => (px >= x && px <= x + w && py >= y && py <= y + h ? v : undefined))
     } else if (kind === 'line') {
       const [x1, y1, x2, y2] = [num(a, 'x1'), num(a, 'y1'), num(a, 'x2'), num(a, 'y2')]
@@ -74,12 +68,7 @@ export function sheetInk(svg: string): (x: number, y: number) => number {
         return Math.hypot(px - x1 - t * (x2 - x1), py - y1 - t * (y2 - y1)) <= half ? v : undefined
       })
     } else if (kind === 'circle') {
-      const [cx, cy, r, half] = [
-        num(a, 'cx'),
-        num(a, 'cy'),
-        num(a, 'r'),
-        num(a, 'stroke-width') / 2,
-      ]
+      const [cx, cy, r, half] = [num(a, 'cx'), num(a, 'cy'), num(a, 'r'), num(a, 'stroke-width') / 2]
       inks.push((px, py) => (Math.abs(Math.hypot(px - cx, py - cy) - r) <= half ? 35 : undefined))
     } else inks.push(textInk(a, content))
   }

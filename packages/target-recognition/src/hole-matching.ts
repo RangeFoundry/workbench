@@ -5,11 +5,7 @@ import { percentile } from '@rangefoundry/statistics'
 export type HoleMatch = { matched: number; false: number; missed: number }
 
 /** Pairs marks with reference holes one to one, nearest pairs first, when they lie within half of `diameter` (px). */
-export function matchHoles(
-  marks: readonly Point[],
-  holes: readonly Point[],
-  diameter: number,
-): HoleMatch {
+export function matchHoles(marks: readonly Point[], holes: readonly Point[], diameter: number): HoleMatch {
   const pairs = holes
     .flatMap((h, i) => marks.map((m, j) => ({ i, j, d: Math.hypot(m.x - h.x, m.y - h.y) })))
     .filter((q) => q.d <= diameter / 2)

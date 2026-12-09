@@ -18,9 +18,7 @@ const specValueParser = z
   .object({
     side: z
       .enum(['cartridge', 'chamber'])
-      .describe(
-        'Column the value is printed in. Absent for pressures, energies and measuring positions.',
-      )
+      .describe('Column the value is printed in. Absent for pressures, energies and measuring positions.')
       .optional(),
     symbol: z.string().min(1).describe("The standard's symbol, for example `L3` or `P1`."),
     quantity: quantityKind.describe('Quantity of the value. `value` is in its stored unit.'),
@@ -31,9 +29,7 @@ const specValueParser = z
     raw: z
       .string()
       .min(1)
-      .describe(
-        'The value as written when it differs from `value`, for example `1°30\'0"` or `25/30`.',
-      )
+      .describe('The value as written when it differs from `value`, for example `1°30\'0"` or `25/30`.')
       .optional(),
     limit: z
       .enum(['max', 'min'])
@@ -46,9 +42,7 @@ const specValueParser = z
         lower: z.number().max(0).describe('Lower deviation, 0 or below.').optional(),
         upper: z.number().min(0).describe('Upper deviation, 0 or above.').optional(),
       })
-      .describe(
-        'Signed deviations from `value` as printed, in its unit, for example `{ lower: -0.2 }`.',
-      )
+      .describe('Signed deviations from `value` as printed, in its unit, for example `{ lower: -0.2 }`.')
       .optional(),
     variant: z
       .string()
@@ -56,11 +50,7 @@ const specValueParser = z
       .describe('Sub-case the standard distinguishes, such as a chamber length marking (`12/70`).')
       .optional(),
     basic: z.boolean().describe('Printed as a basic dimension.').optional(),
-    footnotes: z
-      .array(z.string().min(1))
-      .min(1)
-      .describe('Footnote numbers printed next to the symbol.')
-      .optional(),
+    footnotes: z.array(z.string().min(1)).min(1).describe('Footnote numbers printed next to the symbol.').optional(),
   })
   .refine((v) => v.value !== undefined || v.raw !== undefined, {
     message: 'a value needs value or raw',
@@ -79,9 +69,7 @@ export const specValue: z.ZodObject<{
   value: z.ZodOptional<z.ZodNumber>
   raw: z.ZodOptional<z.ZodString>
   limit: z.ZodOptional<z.ZodEnum<z.core.util.ToEnum<'max' | 'min'>>>
-  tolerance: z.ZodOptional<
-    z.ZodObject<{ lower: z.ZodOptional<z.ZodNumber>; upper: z.ZodOptional<z.ZodNumber> }>
-  >
+  tolerance: z.ZodOptional<z.ZodObject<{ lower: z.ZodOptional<z.ZodNumber>; upper: z.ZodOptional<z.ZodNumber> }>>
   variant: z.ZodOptional<z.ZodString>
   basic: z.ZodOptional<z.ZodBoolean>
   footnotes: z.ZodOptional<z.ZodArray<z.ZodString>>
@@ -94,10 +82,7 @@ const plausibilityExceptionParser = z.object({
 
 /** A plausibility finding that was reviewed and kept, with the reason. */
 export const plausibilityException: z.ZodObject<{ finding: z.ZodString; note: z.ZodString }> =
-  plausibilityExceptionParser satisfies Exact<
-    typeof plausibilityException,
-    typeof plausibilityExceptionParser
-  >
+  plausibilityExceptionParser satisfies Exact<typeof plausibilityException, typeof plausibilityExceptionParser>
 
 /** One printed standard value. */
 export interface SpecValue extends z.infer<typeof specValue> {}

@@ -28,15 +28,7 @@ describe('Case', () => {
   })
 
   it('needs each required field of a catalogue record', () => {
-    for (const key of [
-      'id',
-      'origin',
-      'name',
-      'manufacturer',
-      'cartridge',
-      'productNumber',
-      'material',
-    ]) {
+    for (const key of ['id', 'origin', 'name', 'manufacturer', 'cartridge', 'productNumber', 'material']) {
       const { [key]: _gone, ...rest } = record as Record<string, unknown>
       expectIssueAt(catalogueCase, rest, key)
     }
@@ -53,14 +45,8 @@ describe('Case', () => {
 
 describe('Case: pockets, values and references', () => {
   it('knows Boxer and Berdan pockets only', () => {
-    expect(cartridgeCase.safeParse({ ...record, primerPocket: { type: 'berdan' } }).success).toBe(
-      true,
-    )
-    expectIssueAt(
-      cartridgeCase,
-      { ...record, primerPocket: { type: 'crimped' } },
-      'primerPocket.type',
-    )
+    expect(cartridgeCase.safeParse({ ...record, primerPocket: { type: 'berdan' } }).success).toBe(true)
+    expectIssueAt(cartridgeCase, { ...record, primerPocket: { type: 'crimped' } }, 'primerPocket.type')
   })
 
   it('refuses non-positive values and a field it does not define', () => {
@@ -71,11 +57,7 @@ describe('Case: pockets, values and references', () => {
   })
 
   it('names catalogue records only, by reference', () => {
-    expectIssueAt(
-      cartridgeCase,
-      { ...record, cartridge: 'user:3f1c2b4e-9a7d-4c1e-8b25-6d0f4a9e7c13' },
-      'cartridge',
-    )
+    expectIssueAt(cartridgeCase, { ...record, cartridge: 'user:3f1c2b4e-9a7d-4c1e-8b25-6d0f4a9e7c13' }, 'cartridge')
     expectIssueAt(cartridgeCase, { ...record, manufacturer: 'example-cases' }, 'manufacturer')
   })
 
@@ -115,11 +97,7 @@ describe('Case groups', () => {
     })
 
     it('bases a group on a catalogue product only', () => {
-      expectIssueAt(
-        cartridgeCase,
-        { ...own, basedOn: 'user:7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57' },
-        'basedOn',
-      )
+      expectIssueAt(cartridgeCase, { ...own, basedOn: 'user:7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57' }, 'basedOn')
     })
 
     it('is no catalogue record, and a catalogue record names a catalogue capacity only', () => {

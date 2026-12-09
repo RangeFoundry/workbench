@@ -152,9 +152,7 @@ export function powderModelValues(
     exponent: i.pressureExponent,
     referencePressure: i.referencePressure.value * 1e5,
     ignitionPressure: i.ignitionPressure.value * 1e5,
-    startPressure: i.startPressure
-      ? i.startPressure.value * 1e5
-      : startPressureOf(barrel, bullet).value,
+    startPressure: i.startPressure ? i.startPressure.value * 1e5 : startPressureOf(barrel, bullet).value,
     formA: i.burnForm.a.value,
     formM: i.burnForm.m,
     formQ: i.burnForm.q,

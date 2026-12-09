@@ -1,13 +1,6 @@
 import { expect, it } from 'vitest'
 import { linguiOf } from '../src/i18n/lingui.ts'
-import {
-  countText,
-  filterText,
-  matchesQuery,
-  matchingText,
-  sortRows,
-  widestCount,
-} from '../src/lib/lists.ts'
+import { countText, filterText, matchesQuery, matchingText, sortRows, widestCount } from '../src/lib/lists.ts'
 
 const english = linguiOf('en')
 
@@ -27,12 +20,7 @@ it('matches the words in any order and a number in any of its writings', () => {
 
 it('sorts by text or number, missing values last in both orders', () => {
   const rows = [{ v: 'b' }, { v: undefined }, { v: '10 a' }, { v: '9 a' }]
-  expect(sortRows(rows, (r) => r.v, 'ascending').map((r) => r.v)).toEqual([
-    '9 a',
-    '10 a',
-    'b',
-    undefined,
-  ])
+  expect(sortRows(rows, (r) => r.v, 'ascending').map((r) => r.v)).toEqual(['9 a', '10 a', 'b', undefined])
   const nums = [{ v: 2 }, { v: undefined }, { v: 1 }]
   expect(sortRows(nums, (r) => r.v, 'descending').map((r) => r.v)).toEqual([2, 1, undefined])
   // a copy: the input keeps its order

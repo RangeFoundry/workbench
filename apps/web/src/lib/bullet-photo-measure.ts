@@ -49,8 +49,7 @@ function propagate(f: (p: number[]) => number, p: number[], cov: Cov): number {
     return (f(up) - f(dn)) / (2 * h)
   })
   let s = 0
-  for (let i = 0; i < cov.n; i++)
-    for (let j = 0; j < cov.n; j++) s += at(g, i) * at(g, j) * at(cov.c, i * cov.n + j)
+  for (let i = 0; i < cov.n; i++) for (let j = 0; j < cov.n; j++) s += at(g, i) * at(g, j) * at(cov.c, i * cov.n + j)
   return Math.sqrt(Math.max(s, 0))
 }
 
@@ -60,8 +59,7 @@ function blocks(parts: Cov[]): Cov {
   const c = new Array<number>(n * n).fill(0)
   let off = 0
   for (const p of parts) {
-    for (let i = 0; i < p.n; i++)
-      for (let j = 0; j < p.n; j++) c[(off + i) * n + off + j] = at(p.c, i * p.n + j)
+    for (let i = 0; i < p.n; i++) for (let j = 0; j < p.n; j++) c[(off + i) * n + off + j] = at(p.c, i * p.n + j)
     off += p.n
   }
   return { c, n }
@@ -93,11 +91,7 @@ interface Lsq {
 }
 
 /** Levenberg-Marquardt; covariance sigma^2 (J'J)^-1 with sigma the residual rms, not below the edge uncertainty. */
-function lsq(
-  p0: number[],
-  n: number,
-  row: (p: number[], i: number) => [number, number[]],
-): Lsq | undefined {
+function lsq(p0: number[], n: number, row: (p: number[], i: number) => [number, number[]]): Lsq | undefined {
   const m = p0.length
   const pass = (p: number[]) => {
     const jtj = new Array<number>(m * m).fill(0)
@@ -145,10 +139,7 @@ function lsq(
 
 /** The line y = a + b x through the points, with its covariance. */
 function line(xs: number[], ys: number[]): Lsq | undefined {
-  return lsq([0, 0], xs.length, (p, i) => [
-    at(p, 0) + at(p, 1) * at(xs, i) - at(ys, i),
-    [1, at(xs, i)],
-  ])
+  return lsq([0, 0], xs.length, (p, i) => [at(p, 0) + at(p, 1) * at(xs, i) - at(ys, i), [1, at(xs, i)]])
 }
 
 /** The points (z, r) the circle fits are the nose's: a circle in the (r, z) plane, center (rc, zc). */
@@ -201,11 +192,7 @@ function noseOf(p: number[], tangent: boolean, zRough: number) {
     ? [at(p, 2) - at(p, 1), at(p, 0), at(p, 1), at(p, 2), at(p, 3)]
     : [at(p, 0), at(p, 1), at(p, 2), at(p, 3), at(p, 4)]
   const dz = Math.sqrt(Math.max(rho * rho - (a - rc) ** 2, 0))
-  const zj = tangent
-    ? zc
-    : Math.abs(zc - dz - zRough) < Math.abs(zc + dz - zRough)
-      ? zc - dz
-      : zc + dz
+  const zj = tangent ? zc : Math.abs(zc - dz - zRough) < Math.abs(zc + dz - zRough) ? zc - dz : zc + dz
   const m = Math.max(0, rc + Math.sqrt(Math.max(rho * rho - (zt - zc) ** 2, 0)))
   const [n, k] = [zt - zj, a - m]
   return { rc, zc, rho, zj, m, n, k, ratio: (n * n + k * k) / (2 * k * rho) }
@@ -214,9 +201,7 @@ function noseOf(p: number[], tangent: boolean, zRough: number) {
 /** Secant only when it beats tangent by more than edge noise explains (likelihood ratio above 9, three standard deviations). */
 function chooseNose(free: Lsq, tang: Lsq, count: number) {
   const sigma2 = Math.max(free.rss / Math.max(count - 3, 1), edgeUncertainty ** 2)
-  return (tang.rss - free.rss) / sigma2 > 9
-    ? { fit: free, tangent: false }
-    : { fit: tang, tangent: true }
+  return (tang.rss - free.rss) / sigma2 > 9 ? { fit: free, tangent: false } : { fit: tang, tangent: true }
 }
 
 /** The shank: its radius, the scatter of its edges and the first and last sample near the full width. */
@@ -304,15 +289,13 @@ function noseFit(o: Outline, s: Shank, put: Put, m: BulletMeasurement) {
   const rc = tangent ? s.rRef - rho : at(fit.p, 0)
   // a pointed tip is thinner than a pixel at its end: the circle's end on the axis is the better tip
   const atAxis = zc + Math.sqrt(Math.max(rho * rho - rc * rc, 0))
-  const sharp =
-    median1(o.r.slice(-3)) < 1.5 && rho >= Math.abs(rc) && Math.abs(atAxis - o.length) <= 4
+  const sharp = median1(o.r.slice(-3)) < 1.5 && rho >= Math.abs(rc) && Math.abs(atAxis - o.length) <= 4
   const tip = sharp ? atAxis : o.length
   const tipU = sharp ? tipUncertainty : edgeUncertainty
   const p = [...fit.p, s.rRef, tip]
   const cov = blocks([fit.cov, variance(s.u), variance(tipU)])
   const geometry = (q: number[]) => noseOf(q, tangent, zRough)
-  const of = (pick: (g: ReturnType<typeof noseOf>) => number) =>
-    propagate((q) => pick(geometry(q)), p, cov)
+  const of = (pick: (g: ReturnType<typeof noseOf>) => number) => propagate((q) => pick(geometry(q)), p, cov)
   const now = geometry(p)
   if (!(now.n > 0 && now.k > 0)) return
   put(
@@ -361,11 +344,7 @@ function cannelureOf(o: Outline, s: Shank, put: Put) {
   const edge = Math.hypot(edgeUncertainty, 0.5)
   put('cannelure.start', at(o.z, a) - 0.5, edge)
   put('cannelure.width', at(o.z, b) - at(o.z, a) + 1, edge)
-  put(
-    'cannelure.depth',
-    s.rRef - median1(o.r.slice(a, b + 1)),
-    Math.hypot(edgeUncertainty, s.sigma),
-  )
+  put('cannelure.depth', s.rRef - median1(o.r.slice(a, b + 1)), Math.hypot(edgeUncertainty, s.sigma))
 }
 
 /** A value that cannot be told is left out with a note; uncertainties join edge and fit first-order, then the scale's. */
@@ -387,10 +366,7 @@ export function measureOutline(o: Outline, scale: Scale): BulletMeasurement {
     const widths = key === 'diameter' || key === 'meplatDiameter' || key === 'base.diameter'
     m.values[key] = {
       value,
-      uncertainty: Math.hypot(
-        Math.hypot(uPx, (widths ? 2 : 1) * extra) / scale.pxPerMm,
-        value * scale.relUncertainty,
-      ),
+      uncertainty: Math.hypot(Math.hypot(uPx, (widths ? 2 : 1) * extra) / scale.pxPerMm, value * scale.relUncertainty),
     }
   }
   const s = shankOf(o)

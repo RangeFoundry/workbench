@@ -63,11 +63,7 @@ export function designReduce<D extends { fields: Fields; origin?: O | undefined 
 ): History<D> {
   switch (a.type) {
     case 'field':
-      return editHistory(
-        h,
-        { ...h.present, fields: { ...h.present.fields, [a.key]: a.value } },
-        a.key,
-      )
+      return editHistory(h, { ...h.present, fields: { ...h.present.fields, [a.key]: a.value } }, a.key)
     case 'start':
       // a new record: undo never crosses into the record before
       return historyOf(a.design)

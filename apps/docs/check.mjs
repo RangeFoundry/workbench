@@ -1,13 +1,7 @@
 // Runs TypeDoc on every package without writing output, after the packages are built (they import each other's dist/): an undocumented export, a TypeDoc warning or an exported variable or function whose rendered type is too long (`scripts/type-length.mts`) fails the run.
 import { globSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import {
-  Application,
-  PackageJsonReader,
-  ReflectionKind,
-  TSConfigReader,
-  TypeDocReader,
-} from 'typedoc'
+import { Application, PackageJsonReader, ReflectionKind, TSConfigReader, TypeDocReader } from 'typedoc'
 import { tooLong } from './scripts/type-length.mts'
 
 const root = join(import.meta.dirname, '..', '..')
@@ -41,10 +35,11 @@ for (const name of packages) {
   console.log(`typedoc ${name}`)
   process.chdir(dir)
   // the check writes nothing, so no source links: a clone without a git remote passes too
-  const app = await Application.bootstrapWithPlugins(
-    { options: join(dir, 'typedoc.json'), disableSources: true },
-    [new TypeDocReader(), new PackageJsonReader(), new TSConfigReader()],
-  )
+  const app = await Application.bootstrapWithPlugins({ options: join(dir, 'typedoc.json'), disableSources: true }, [
+    new TypeDocReader(),
+    new PackageJsonReader(),
+    new TSConfigReader(),
+  ])
   const project = await app.convert()
   if (project) app.validate(project)
   // treatWarningsAsErrors in typedoc.json: TypeDoc's CLI fails on any warning, and so does this

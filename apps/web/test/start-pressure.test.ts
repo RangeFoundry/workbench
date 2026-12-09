@@ -64,9 +64,7 @@ it('gives a rifle cartridge at its assumed barrel the rifle value', () => {
 
 it('lets a Settings barrel follow the cartridge class, not its length', () => {
   // 250 mm of Settings on a rifle cartridge: the rifle values, not handgun 30.8 or 50 MPa
-  expect([assumed(0.25, undefined, 'rifle').si, assumed(0.25, 'monolithic', 'rifle').si]).toEqual([
-    29.2e6, 35.3e6,
-  ])
+  expect([assumed(0.25, undefined, 'rifle').si, assumed(0.25, 'monolithic', 'rifle').si]).toEqual([29.2e6, 35.3e6])
   // 610 mm of Settings on a pistol cartridge: handgun cast, not rifle 30 MPa
   expect(assumed(0.61, 'cast', 'pistol').si).toBe(24.3e6)
   // a firearm's 250 mm barrel still decides by its length
@@ -79,10 +77,7 @@ it('lets a known barrel under 300 mm pick the handgun value, also for a rifle ca
 
 it('counts a bullet whose construction is not stated as jacketed', () => {
   expect([of(rifle).si, of(rifle, 'frangible').si, of(pistol).si]).toEqual([29.2e6, 29.2e6, 30.8e6])
-  expect(
-    startPressureDefault({ barrel: rifle, construction: {}, current: cited, show, t: english.t })
-      .si,
-  ).toBe(29.2e6)
+  expect(startPressureDefault({ barrel: rifle, construction: {}, current: cited, show, t: english.t }).si).toBe(29.2e6)
 })
 
 it('takes monolithic only from a stated structure', () => {
@@ -134,17 +129,13 @@ const earlier = (barrel: number | undefined, structure?: string, fittedPowder = 
 
 it('gives the by-construction value a load saved before the current rule holds', () => {
   // a handgun bullet without a construction counted as jacketed; a stated one kept its value
-  expect([earlier(pistol), earlier(pistol, 'cast'), earlier(rifle, 'monolithic')]).toEqual([
-    30.8e6, 24.3e6, 35.3e6,
-  ])
+  expect([earlier(pistol), earlier(pistol, 'cast'), earlier(rifle, 'monolithic')]).toEqual([30.8e6, 24.3e6, 35.3e6])
 })
 
 it('gives no earlier value where the earlier rule saved none: the rifle assumption, a fitted powder at a rifle barrel, a tuned default', () => {
   expect(earlier(rifle)).toBeUndefined()
   expect(earlier(rifle, 'cup-and-core', true)).toBeUndefined()
-  expect(
-    earlierStartPressure({ barrel: pistol, construction: undefined, current: 20e6 }),
-  ).toBeUndefined()
+  expect(earlierStartPressure({ barrel: pistol, construction: undefined, current: 20e6 })).toBeUndefined()
 })
 
 it('tells a kept start pressure equal to the current or the earlier default from any other', () => {

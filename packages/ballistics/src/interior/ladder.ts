@@ -13,9 +13,7 @@ export function chargeLadder(
   need(Number.isInteger(steps) && steps >= 1, { code: 'ladderStepCountInvalid', params: {} })
   need(direction !== 'around' || steps % 2 === 1, { code: 'ladderAroundNeedsOddCount', params: {} })
   const charges = Array.from({ length: steps }, (_, i) =>
-    direction === 'around'
-      ? start + (i - (steps - 1) / 2) * step
-      : start + (direction === 'up' ? 1 : -1) * i * step,
+    direction === 'around' ? start + (i - (steps - 1) / 2) * step : start + (direction === 'up' ? 1 : -1) * i * step,
   )
   const lowest = Math.min(nth(charges, 0), nth(charges, steps - 1))
   need(lowest > 0, { code: 'ladderLowestChargeNotPositive', params: { charge: lowest } })
