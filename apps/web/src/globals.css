@@ -10601,9 +10601,6 @@ main .page-bar h1 {
 
 .page-bar-status:has(> .bar-count):has(> .file-status) > .file-status {
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .page-bar-status:has(> .bar-count) > .file-status:has(> :not(:empty)) {

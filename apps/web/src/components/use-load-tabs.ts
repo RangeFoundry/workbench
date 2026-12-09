@@ -210,10 +210,11 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     if (back) {
       switchTo(key)
       await afterCommit()
-      while (live.current.load.recordsPending) await nextCommit()
-      // the user may have moved on while the records loaded: Save would write that load
-      if (live.current.active !== key) return { saved: false }
     }
+    // a record still loading has not yet cleared what it replaces (a picked bullet's typed BC)
+    while (live.current.load.recordsPending) await nextCommit()
+    // the user may have moved on while the records loaded: Save would write that load
+    if (live.current.active !== key) return { saved: false }
     let ended = () => {}
     saving.current = new Promise<void>((done) => {
       ended = done
@@ -233,6 +234,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
 
   /** Closes tab `key`, after Save or a yes to dropping its unsaved changes; Undo opens it again in its place. */
   async function close(key: string) {
+    // a close during a save would install another tab before the save ends
+    if (saving.current) return
     const { tabs, active, unsaved } = live.current
     const tab = tabs.find((tb) => tb.key === key)
     if (!tab || tabs.length < 2) return
@@ -246,7 +249,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
         confirmLabel: t('Save and close'),
         alternativeLabel: t('Close without saving'),
       })
-      if (!choice) return
+      if (!choice || saving.current) return
       if (choice === 'confirm') {
         const done = await saveTab(key)
         if (!done.saved) return
