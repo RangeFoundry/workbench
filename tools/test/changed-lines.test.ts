@@ -18,6 +18,11 @@ it('reads the added lines of each changed file, without deleted files or header-
     '@@ -20 +20 @@',
     '-x',
     '+y',
+    'diff --git a/apps/web/src/d e.ts b/apps/web/src/d e.ts',
+    '--- a/apps/web/src/d e.ts\t',
+    '+++ b/apps/web/src/d e.ts\t',
+    '@@ -0,0 +1 @@',
+    '+d',
     'diff --git a/tools/src/c.ts b/tools/src/c.ts',
     'deleted file mode 100644',
     '--- a/tools/src/c.ts',
@@ -26,7 +31,10 @@ it('reads the added lines of each changed file, without deleted files or header-
     '-c',
     '',
   ].join('\n')
-  expect([...addedLines(diff)]).toEqual([['apps/web/src/a.ts', [3, 4, 20]]])
+  expect([...addedLines(diff)]).toEqual([
+    ['apps/web/src/a.ts', [3, 4, 20]],
+    ['apps/web/src/d e.ts', [1]],
+  ])
 })
 
 it('maps the lines of an lcov report to repository paths with their hits', () => {

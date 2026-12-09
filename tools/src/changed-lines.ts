@@ -19,7 +19,7 @@ export function addedLines(diff: string): Map<string, number[]> {
       header = true
       lines = []
     }
-    const file = header ? /^\+\+\+ (?:b\/(.*)|\/dev\/null)$/.exec(line) : null
+    const file = header ? /^\+\+\+ (?:b\/(.*?)\t?|\/dev\/null)$/.exec(line) : null
     if (file?.[1] !== undefined) added.set(file[1], lines)
     const hunk = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(line)
     if (hunk === null) continue
@@ -52,14 +52,19 @@ if (import.meta.main) {
   if (process.argv.length < 3) throw new Error('changed-lines: name the workspaces as pnpm filters')
   const git = (...args: string[]) => run('git', '-c', 'core.quotePath=false', ...args)
   const base = process.env.BASE_SHA || git('merge-base', 'origin/main', 'HEAD').trim()
-  const added = addedLines(git('diff', '--unified=0', '--no-color', '--find-renames', base))
-  for (const file of git('ls-files', '--others', '--exclude-standard').split('\n').filter(Boolean))
-    added.set(
-      file,
-      readFileSync(path.join(root, file), 'utf8')
-        .split('\n')
-        .map((_, i) => i + 1),
-    )
+  const added = addedLines(
+    git(
+      'diff',
+      '--unified=0',
+      '--no-color',
+      '--no-ext-diff',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
+      '--find-renames',
+      base,
+    ),
+  )
+  const untracked = new Set(git('ls-files', '--others', '--exclude-standard').split('\n'))
   const workspaces = JSON.parse(
     run('pnpm', ...process.argv.slice(2), 'ls', '--depth', '-1', '--json'),
   ) as { path: string }[]
@@ -75,7 +80,7 @@ if (import.meta.main) {
     if (!existsSync(report))
       throw new Error(`changed-lines: ${report} is missing; run the tests first`)
     for (const [file, lines] of lineHits(readFileSync(report, 'utf8'), dir))
-      for (const line of added.get(file) ?? []) {
+      for (const line of untracked.has(file) ? lines.keys() : (added.get(file) ?? [])) {
         const count = lines.get(line)
         if (count === undefined) continue
         measured++
