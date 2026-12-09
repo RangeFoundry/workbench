@@ -3,7 +3,7 @@
   "initializeCommand": [
     "sh",
     "-c",
-    "printf 'WORKSPACE=%s\\nGIT_COMMON=%s\\nPROJECT=rangefoundry-%s\\n' \"$PWD\" \"$(cd \"$(git rev-parse --git-common-dir)\" && pwd)\" \"$(basename \"$PWD\" | tr A-Z a-z | tr -c 'a-z0-9\\n' -)\" > .devcontainer/.env"
+    "printf 'WORKSPACE=%s\\nGIT_COMMON=%s\\nPROJECT=rangefoundry-%s-%s\\n' \"$PWD\" \"$(cd \"$(git rev-parse --git-common-dir)\" && pwd)\" \"$(basename \"$PWD\" | tr A-Z a-z | tr -c 'a-z0-9\\n' -)\" \"$(printf %s \"$PWD\" | git hash-object --stdin | cut -c1-12)\" > .devcontainer/.env"
   ],
   "dockerComposeFile": "compose.yaml",
   "service": "app",
