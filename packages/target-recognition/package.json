@@ -31,7 +31,8 @@
     "build": "tsc -b tsconfig.build.json && api-extractor run",
     "typecheck": "tsc --noEmit && tsc -p test",
     "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
-    "test": "vitest run --coverage && publint --strict && attw --pack . --profile esm-only"
+    "test": "vitest run && publint --strict && attw --pack . --profile esm-only",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@rangefoundry/shot-groups": "workspace:*",
