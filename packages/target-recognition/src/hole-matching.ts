@@ -6,6 +6,12 @@ export type HoleMatch = { matched: number; false: number; missed: number }
 
 /** Pairs marks with reference holes one to one, nearest pairs first, when they lie within half of `diameter` (px). */
 export function matchHoles(marks: readonly Point[], holes: readonly Point[], diameter: number): HoleMatch {
+  const matched = pairedHoles(marks, holes, diameter).filter(Boolean).length
+  return { matched, false: marks.length - matched, missed: holes.length - matched }
+}
+
+/** Per reference hole, whether `matchHoles` pairs a mark with it. */
+export function pairedHoles(marks: readonly Point[], holes: readonly Point[], diameter: number): boolean[] {
   const pairs = holes
     .flatMap((h, i) => marks.map((m, j) => ({ i, j, d: Math.hypot(m.x - h.x, m.y - h.y) })))
     .filter((q) => q.d <= diameter / 2)
@@ -16,11 +22,7 @@ export function matchHoles(marks: readonly Point[], holes: readonly Point[], dia
     paired.add(q.i)
     used.add(q.j)
   }
-  return {
-    matched: paired.size,
-    false: marks.length - paired.size,
-    missed: holes.length - paired.size,
-  }
+  return holes.map((_, i) => paired.has(i))
 }
 
 /** The adds, moves and deletes that turn the marks into the holes; a false mark paired with a missed hole is one move. */

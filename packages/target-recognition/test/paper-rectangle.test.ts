@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { paperRectangle } from '../src/lib/paper-rectangle.ts'
+import { paperRectangle } from '../src/target-paper.ts'
 
 /** The corners of a w x h sheet about (500, 400), turned by `deg`. */
 const sheet = (w: number, h: number, deg: number) => {

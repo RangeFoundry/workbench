@@ -6,6 +6,7 @@ import {
   existsSync,
   ftruncateSync,
   openSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
   writeSync,
@@ -16,10 +17,17 @@ import { nth } from '@rangefoundry/statistics'
 import * as ort from 'onnxruntime-web'
 import sharp from 'sharp'
 import { z } from 'zod'
+import { pairedHoles } from '../src/hole-matching.ts'
 import {
+  bestTarget,
   type CorrectionStats,
   correctionStats,
   corrections,
+  FACE_LONG,
+  type FaceLabel,
+  faceLabel,
+  fallbackHole,
+  type HoleProposal,
   holeDetector,
   type InferencePort,
   type LabeledPhoto,
@@ -28,34 +36,56 @@ import {
   MAYBE_BELOW,
   matchHoles,
   modelManifest,
+  onPhoto,
+  PAPER_LONG,
+  type PrintedFace,
+  paperOutline,
   type RgbaImage,
   type RunModel,
+  referenceObjectOnPhoto,
+  searchFaceAndObject,
+  type TargetSource,
 } from '../src/index.ts'
 
 /** The photo folder, the labeler's label set file and the freeze file. */
 export type GatePaths = { photos: string; labels: string; freeze: string }
 
-/** One detector's corrections over the scored photos, overall and per kind, and whether they meet the default bar. */
+/** A hole by the distance from its center to the nearest other one: under one hole diameter, under two, or farther. */
+export type Spacing = 'touching' | 'close' | 'isolated'
+
+/** One detector's corrections over the scored photos, overall and per kind, whether they meet the default bar, and its sure marks' precision and recall, overall and per spacing (null without marks or holes). */
 export type DetectorScores = {
   overall: CorrectionStats | null
   kinds: Record<string, CorrectionStats | { photos: number }>
   meetsBar: boolean | null
+  precision: number | null
+  recall: number | null
+  spacing: Record<Spacing, number | null>
 }
 
-/** The printed result: the look number, the photo counts and each detector's scores; no file name, hash or per-photo figure. */
+/** Where the automatic path's first chip takes the scale from; `none` when it ends without one. */
+export type GateSource = TargetSource | 'none'
+
+/** The printed result: the look number, the photo counts, the automatic path's share of photos per source and applied, and each detector's scores on the label-size run and on the automatic run (`refused`: runs the detector rejected); no file name, hash or per-photo figure. */
 export type GateResult = {
   look: number
   photos: number
   unusable: number
   incomplete: number
   bar: { median: number; p90: number }
-  detectors: Record<string, DetectorScores>
+  sources: Record<GateSource, number | null>
+  applied: number | null
+  label: Record<string, DetectorScores>
+  auto: Record<string, DetectorScores & { refused: number }>
 }
 
 const BAR = { median: 1, p90: 3 }
 const LOOKS = '.gate-looks'
 // the docs' minimum for a 90th percentile; a smaller kind's figures would show single photos
 const KIND_MIN = 20
+
+/** True when the app applies the target without a warning on its chip: one sure face fit or a sure reference object. */
+export const applied = (source: GateSource): boolean => source === 'detected' || source === 'object'
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 const hash = z.string().regex(/^[0-9a-f]{64}$/)
@@ -136,9 +166,13 @@ function nextLook(photos: string): number {
   }
 }
 
-/** The photo as an RGBA buffer, EXIF rotation applied as a label tool shows it. */
-async function decode(bytes: Buffer): Promise<RgbaImage> {
-  const { data, info } = await sharp(bytes).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+/** The photo as an RGBA buffer, EXIF rotation applied as a label tool shows it, resized to `size` when given. */
+async function decode(bytes: Buffer, size?: [number, number]): Promise<RgbaImage> {
+  const turned = sharp(bytes).rotate()
+  const { data, info } = await (size ? turned.resize(size[0], size[1], { fit: 'fill' }) : turned)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
   return {
     width: info.width,
     height: info.height,
@@ -146,45 +180,143 @@ async function decode(bytes: Buffer): Promise<RgbaImage> {
   }
 }
 
-/** Checks the freeze, counts the look, then scores each detector on the usable, complete photos at their labeled hole size. */
-export async function gate(paths: GatePaths, detectors: Record<string, InferencePort>): Promise<GateResult> {
+type AutoPath = { source: GateSource; pxPerM?: number; face?: FaceLabel }
+
+/** The source, scale and face of the app's automatic path on a new sheet: no known scale, no catalogue cartridge, `fallbackHole` as the hole size. */
+async function autoPath(image: RgbaImage, bytes: Buffer, faces: readonly PrintedFace[]): Promise<AutoPath> {
+  const fk = Math.min(1, FACE_LONG / Math.max(image.width, image.height))
+  const shot = fk < 1 ? await decode(bytes, [Math.round(image.width * fk), Math.round(image.height * fk)]) : image
+  const paper = paperOutline(shot)
+  const holeMm = fallbackHole * 1000
+  const { found, foundObject } = searchFaceAndObject(shot, paper, { faces, holeMm })
+  const best = bestTarget(
+    onPhoto(found, fk, 0, 0),
+    paper.map((q) => ({ x: q.x / fk, y: q.y / fk })),
+    foundObject && referenceObjectOnPhoto(foundObject, fk, 0, 0),
+    { calibrated: false },
+  )
+  if (!best) return { source: 'none' }
+  if (best.source === 'paper') return { source: best.source, pxPerM: (1000 * best.long) / PAPER_LONG }
+  if ('object' in best) return { source: best.source, pxPerM: 1000 * best.object.pxPerMm }
+  const { fit } = best
+  const geometry = {
+    toFace: fit.toFace,
+    outer: fit.outer,
+    black: fit.face.blackDiameter.value / 2,
+    rings: fit.face.rings.map((r) => r.diameter.value / 2),
+  }
+  return { source: best.source, pxPerM: 1000 * fit.pxPerMm, face: faceLabel(geometry, holeMm) }
+}
+
+/** Each hole's spacing by its nearest other hole, `diameter` px across. */
+function spacings(holes: readonly { x: number; y: number }[], diameter: number): Spacing[] {
+  return holes.map((h, i) => {
+    const near = Math.min(...holes.filter((_, j) => j !== i).map((o) => Math.hypot(o.x - h.x, o.y - h.y)))
+    if (near < diameter) return 'touching'
+    return near < 2 * diameter ? 'close' : 'isolated'
+  })
+}
+
+/** A run's sure marks against the photo's holes. */
+type Scored = { kind: string; count: number; marks: number; holes: { spacing: Spacing; paired: boolean }[] }
+
+function scored(proposals: readonly HoleProposal[], p: LabeledPhoto, spacing: readonly Spacing[]): Scored {
+  // the sure tier is what Accept sure takes over
+  const marks = proposals.filter((q) => q.confidence >= MAYBE_BELOW)
+  return {
+    kind: p.kind,
+    count: corrections(matchHoles(marks, p.holes, p.visibleDiameterPx)),
+    marks: marks.length,
+    holes: pairedHoles(marks, p.holes, p.visibleDiameterPx).map((paired, i) => ({ spacing: nth(spacing, i), paired })),
+  }
+}
+
+/** The port's rejection of invalid input (its `RangeError` or `Error`), as the app shows it for a run on a scale it found. */
+const refusal = (error: unknown) =>
+  error instanceof RangeError || (error instanceof Error && error.constructor === Error)
+
+/** The detector's label-size run and its automatic run on the photo; `refused` when it rejects the automatic one. */
+async function runs(
+  port: InferencePort,
+  { image, p, spacing }: { image: RgbaImage; p: LabeledPhoto; spacing: Spacing[] },
+  path: AutoPath,
+) {
+  const label = await port.propose({ image, pxPerM: 1, expectedHoleDiameter: p.visibleDiameterPx, auto: true })
+  const { pxPerM, face } = path
+  let refused = false
+  const found = pxPerM
+    ? await port
+        .propose({ image, pxPerM, expectedHoleDiameter: fallbackHole, auto: true, face })
+        .catch((error: unknown) => {
+          if (!refusal(error)) throw error
+          refused = true
+          return null
+        })
+    : null
+  return { label: scored(label.proposals, p, spacing), auto: scored(found?.proposals ?? [], p, spacing), refused }
+}
+
+/** Checks the freeze, counts the look, then scores each detector on the usable, complete photos at their labeled hole size and on the automatic path with `faces`. */
+export async function gate(
+  paths: GatePaths,
+  detectors: Record<string, InferencePort>,
+  faces: readonly PrintedFace[],
+): Promise<GateResult> {
   const all = frozenSet(paths)
   const look = nextLook(paths.photos)
   const ports = Object.entries(detectors)
-  const rows: { kind: string; counts: number[] }[] = []
+  const label = ports.map((): Scored[] => [])
+  const auto = ports.map(() => ({ rows: [] as Scored[], refused: 0 }))
+  const sources: GateSource[] = []
   for (const { photo: p, bytes } of all.filter(({ photo }) => photo.usable && photo.complete)) {
     const image = await decode(bytes)
     if (image.width !== p.size[0] || image.height !== p.size[1]) throw new Error('A photo size differs from its label')
-    const counts: number[] = []
-    for (const [, port] of ports) {
-      const { proposals } = await port.propose({
-        image,
-        pxPerM: 1,
-        expectedHoleDiameter: p.visibleDiameterPx,
-        auto: true,
-      })
-      // the sure tier is what Accept sure takes over
-      const marks = proposals.filter((q) => q.confidence >= MAYBE_BELOW)
-      counts.push(corrections(matchHoles(marks, p.holes, p.visibleDiameterPx)))
+    const path = await autoPath(image, bytes, faces)
+    sources.push(path.source)
+    const photo = { image, p, spacing: spacings(p.holes, p.visibleDiameterPx) }
+    for (const [i, [, port]] of ports.entries()) {
+      const run = await runs(port, photo, path)
+      nth(label, i).push(run.label)
+      const a = nth(auto, i)
+      a.rows.push(run.auto)
+      if (run.refused) a.refused++
     }
-    rows.push({ kind: p.kind, counts })
   }
+  const share = (n: number) => (sources.length > 0 ? n / sources.length : null)
+  const of = (k: GateSource) => share(sources.filter((s) => s === k).length)
   return {
     look,
     photos: all.length,
     unusable: all.filter(({ photo }) => !photo.usable).length,
     incomplete: all.filter(({ photo }) => photo.usable && !photo.complete).length,
     bar: BAR,
-    detectors: Object.fromEntries(
-      ports.map(([d], i) => [d, scoresOf(rows.map((r) => ({ kind: r.kind, count: nth(r.counts, i) })))]),
+    sources: {
+      detected: of('detected'),
+      guessed: of('guessed'),
+      object: of('object'),
+      'object-guessed': of('object-guessed'),
+      paper: of('paper'),
+      none: of('none'),
+    },
+    applied: share(sources.filter(applied).length),
+    label: Object.fromEntries(ports.map(([d], i) => [d, scoresOf(nth(label, i))])),
+    auto: Object.fromEntries(
+      ports.map(([d], i) => [d, { ...scoresOf(nth(auto, i).rows), refused: nth(auto, i).refused }]),
     ),
   }
 }
 
-/** The corrections overall and per kind, kinds in name order; a kind below `KIND_MIN` photos gives only its count. */
-function scoresOf(rows: { kind: string; count: number }[]): DetectorScores {
+/** The corrections overall and per kind, kinds in name order, a kind below `KIND_MIN` photos giving only its count; precision over all sure marks, recall over all holes and per spacing. */
+function scoresOf(rows: readonly Scored[]): DetectorScores {
   const overall = rows.length > 0 ? correctionStats(rows.map((r) => r.count)) : null
   const kinds = [...new Set(rows.map((r) => r.kind))].toSorted()
+  const holes = rows.flatMap((r) => r.holes)
+  const hits = holes.filter((h) => h.paired).length
+  const marks = rows.reduce((n, r) => n + r.marks, 0)
+  const recall = (s?: Spacing) => {
+    const of = s ? holes.filter((h) => h.spacing === s) : holes
+    return of.length > 0 ? of.filter((h) => h.paired).length / of.length : null
+  }
   return {
     overall,
     kinds: Object.fromEntries(
@@ -194,7 +326,30 @@ function scoresOf(rows: { kind: string; count: number }[]): DetectorScores {
       }),
     ),
     meetsBar: overall && overall.median <= BAR.median && (overall.p90 ?? overall.max) <= BAR.p90,
+    precision: marks > 0 ? hits / marks : null,
+    recall: recall(),
+    spacing: { touching: recall('touching'), close: recall('close'), isolated: recall('isolated') },
   }
+}
+
+const faceLength = z.object({ value: z.number().positive() })
+// the fields the face search reads: a record cites its sources by id, which only the catalog build resolves
+const printedFace: z.ZodType<PrintedFace> = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  rings: z.array(z.object({ value: z.number(), diameter: faceLength })).min(1),
+  innerTen: z.object({ diameter: faceLength }).optional(),
+  blackDiameter: faceLength,
+  photoSearch: z.boolean().optional(),
+})
+
+/** The target face records of the catalog, as the app's face search gets them. */
+export function targetFaces(): PrintedFace[] {
+  const dir = new URL('../../catalog/records/target-faces/', import.meta.url)
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .toSorted()
+    .map((f) => parsed(printedFace, readFileSync(new URL(f, dir), 'utf8'), `target face record ${f}`))
 }
 
 /** A run function on onnxruntime-web, single-threaded in Node. */
@@ -228,7 +383,7 @@ if (import.meta.main) {
     const bytes = readFileSync(model)
     if (sha256(bytes) !== m.file.sha256) throw new Error('The model file differs from its manifest')
     const learned = learnedDetector(m, await onnxRun(bytes))
-    const result = await gate(paths, { classical: holeDetector, learned })
+    const result = await gate(paths, { classical: holeDetector, learned }, targetFaces())
     console.log(JSON.stringify(result, null, 2))
   } else {
     console.error(
