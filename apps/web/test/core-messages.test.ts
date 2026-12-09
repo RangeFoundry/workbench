@@ -474,6 +474,8 @@ const dynamicArguments: { file: string; arg: string; reason: string }[] = [
 const compound: { file: string; text: string }[] = [
   { file: 'use-cases/src/limits.ts', text: 'the simulated peak mean pressure' },
   { file: 'use-cases/src/simulate.ts', text: 'the model is outside the range it was built for' },
+  // no warning carries this rule text: simulate.ts words the solid fill warning with its values
+  { file: 'use-cases/src/advisory-text.ts', text: 'The solid fill is above the limit of the model' },
   { file: 'use-cases/src/load-file.ts', text: 'The load file lacks' },
 ]
 
