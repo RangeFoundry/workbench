@@ -506,7 +506,7 @@ export const verifyResult = z.object({
     })
     .optional()
     .describe(
-      'On `--split validation` only (without `--folds` or `--fit`): the one-sided 90 % split conformal bound of the signed relative peak pressure residual, printed over model minus 1, grouped by source, of all validation rows and per source class present; no source name or row is printed.',
+      'On `--split validation` with `--params fit-on-training` only (without `--folds` or `--fit`): the one-sided 90 % split conformal bound of the signed relative peak pressure residual, printed over model minus 1, grouped by source, of all validation rows and per source class present; no source name or row is printed.',
     ),
   rows: z
     .array(

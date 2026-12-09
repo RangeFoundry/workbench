@@ -2286,7 +2286,7 @@
           "additionalProperties": false
         },
         "pressureBound": {
-          "description": "On `--split validation` only (without `--folds` or `--fit`): the one-sided 90 % split conformal bound of the signed relative peak pressure residual, printed over model minus 1, grouped by source, of all validation rows and per source class present; no source name or row is printed.",
+          "description": "On `--split validation` with `--params fit-on-training` only (without `--folds` or `--fit`): the one-sided 90 % split conformal bound of the signed relative peak pressure residual, printed over model minus 1, grouped by source, of all validation rows and per source class present; no source name or row is printed.",
           "type": "object",
           "properties": {
             "overall": {

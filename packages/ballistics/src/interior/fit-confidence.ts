@@ -624,10 +624,12 @@ function labelOf(w: number, rules: PowderConfidenceRules): PowderFitLabel {
 
 const labelOrder: readonly PowderFitLabel[] = ['tight', 'moderate', 'loose']
 
-/** The looser of `label` and the label of the held-out pressure error, so a label stored before the error counted reads no narrower. */
+/** The looser of `label` and the label of the held-out pressure error, so a label stored before the error counted reads no narrower; an unknown label reads `loose`. */
 export function withModelError(label: PowderFitLabel): PowderFitLabel {
   const floor = labelOf(powderConfidenceRules.pressureModelError, powderConfidenceRules)
-  return labelOrder.indexOf(label) < labelOrder.indexOf(floor) ? floor : label
+  const index = labelOrder.indexOf(label)
+  if (index < 0) return 'loose'
+  return index < labelOrder.indexOf(floor) ? floor : label
 }
 
 /** Label of a fit's pressure range by the larger of its relative half-width and the held-out pressure error, with the reasons that apply (`apps/docs/docs/models/interior-powder-fit.md`, "Confidence label"); it describes the simulation's uncertainty, not a load. */

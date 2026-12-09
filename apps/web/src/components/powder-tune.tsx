@@ -660,7 +660,7 @@ function FitResult({
           {i18n._({
             id: 'powderTune.modelError',
             message:
-              "The label includes the model's own pressure error: on cartridges it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one. For your rifle and powder lot it may be larger.",
+              "The label includes the model's own pressure error: on cartridges it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one. It can be larger, above all for your own firearm and powder lot.",
             values: { error: formatNumber(range.confidence.modelError * 100, 0) },
           })}
         </p>

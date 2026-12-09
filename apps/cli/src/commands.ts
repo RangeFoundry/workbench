@@ -574,7 +574,7 @@ function subsetScorerFor(run: {
   })
 }
 
-/** Leave-one-source-out, blocked extrapolation splits and the conformal pressure bound for a `--split validation` run; empty otherwise. */
+/** Leave-one-source-out, blocked extrapolation splits and, under `--params fit-on-training`, the conformal pressure bound for a `--split validation` run; empty otherwise. */
 function validationSplitsOf(
   include: boolean,
   run: {
@@ -591,7 +591,10 @@ function validationSplitsOf(
   return {
     leaveOneSourceOut: leaveOneSourceOut(run.training, run.validation, scorer),
     extrapolation: extrapolationSplits(run.training, run.validation, run.data.records, scorer),
-    pressureBound: pressureBoundsOf(run.validation),
+    // under --params records the records were fitted on rows of validation cartridges
+    ...(run.options.params === 'fit-on-training' && {
+      pressureBound: pressureBoundsOf(run.validation),
+    }),
   }
 }
 
