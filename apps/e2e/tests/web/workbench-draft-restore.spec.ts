@@ -17,7 +17,7 @@ const loadTabs = (page: Page) => page.locator('.load-tabs .load-tab-name')
 /** Edits the stored fixture load into a draft of this tab. */
 async function keepDraft(page: Page) {
   await charge(page).fill('2.45')
-  await expect(page.locator('.file-state-brief')).toHaveText('Draft in this browser')
+  await expect(page.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
 }
 
 const secondLoad = {
