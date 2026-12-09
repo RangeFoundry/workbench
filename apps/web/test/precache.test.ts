@@ -162,7 +162,7 @@ const earlierCaches = [
   'rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/next/',
 ]
 
-/** The worker of `buildWorker`, run at the Pages scope over the caches `names`: its install, activate and fetch listeners, the precache it opens, the caches it deletes and whether it skips waiting. */
+/** The worker of `buildWorker`, run at the Pages scope over the caches `names` while a tab of the earlier worker stays open: its listeners, the precache it opens, the caches it deletes, and its lifecycle `state`, which turns activated once it is installed and skips waiting. */
 async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
   const dir = mkdtempSync(path.join(tmpdir(), 'sw-'))
   dirs.push(dir)
@@ -172,14 +172,30 @@ async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
     install: [],
     activate: [],
     fetch: [],
+    message: [],
   }
   const opened: string[] = []
   const deleted: string[] = []
-  const skipped: boolean[] = []
+  const pending: Promise<unknown>[] = []
+  const worker = { state: 'installing', skips: false }
+  const dispatch = async (type: string, event: object = {}) => {
+    const waits: Promise<unknown>[] = []
+    for (const listener of listeners[type] ?? [])
+      listener({ ...event, waitUntil: (p: Promise<unknown>) => waits.push(p) })
+    await Promise.all(waits)
+    await Promise.all(pending.splice(0))
+  }
+  const activate = async () => {
+    if (worker.state !== 'installed' || !worker.skips) return
+    worker.state = 'activating'
+    await dispatch('activate')
+    worker.state = 'activated'
+  }
   const cache = {
     keys: async () => [],
     delete: async () => true,
     match: async (key: string) => key,
+    put: async () => {},
   }
   const caches = {
     open: async (name: string) => {
@@ -187,6 +203,7 @@ async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
       return cache
     },
     keys: async () => names,
+    match: async () => undefined,
     delete: async (name: string) => {
       deleted.push(name)
       return true
@@ -198,7 +215,8 @@ async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
     registration,
     location: new URL(`${scope}sw.js`),
     skipWaiting: async () => {
-      skipped.push(true)
+      worker.skips = true
+      pending.push(activate())
     },
     addEventListener: (type: string, listener: (event: unknown) => void) => {
       listeners[type]?.push(listener)
@@ -208,16 +226,29 @@ async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
       { url: '_shell.html', revision: '2' },
     ],
   }
-  runInNewContext(source, { self, registration, location: self.location, caches, Request, URL })
-  return { listeners, opened, deleted, skipped }
+  const fetch = async () => new Response('')
+  runInNewContext(source, {
+    self,
+    registration,
+    location: self.location,
+    caches,
+    fetch,
+    FetchEvent: class {},
+    Request,
+    Response,
+    URL,
+  })
+  const install = async () => {
+    await dispatch('install')
+    worker.state = 'installed'
+    await activate()
+  }
+  return { listeners, opened, deleted, worker, install, dispatch }
 }
 
 it('the built worker keeps its precache in rangefoundry-workbench-precache-v2-<scope> and deletes the outdated and legacy caches on activate', async () => {
-  const { listeners, opened, deleted } = await runWorker()
-  const waits: Promise<unknown>[] = []
-  for (const listener of listeners.activate ?? [])
-    listener({ waitUntil: (p: Promise<unknown>) => waits.push(p) })
-  await Promise.all(waits)
+  const { dispatch, opened, deleted } = await runWorker()
+  await dispatch('activate')
   expect(opened).toEqual([
     'rangefoundry-workbench-precache-v2-https://rangefoundry.github.io/workbench/',
   ])
@@ -244,16 +275,17 @@ it('the built worker answers a navigation of the app with the precached shell an
   )
 })
 
-it('the built worker skips waiting at install over a legacy cache and waits without one', async () => {
-  const install = async (names: string[]) => {
-    const { listeners, skipped } = await runWorker(names)
-    const waits: Promise<unknown>[] = []
-    for (const listener of listeners.install ?? [])
-      listener({ waitUntil: (p: Promise<unknown>) => waits.push(p) })
-    // the precache step fails here without fetch; only the skip is under test
-    await Promise.allSettled(waits)
-    return skipped.length > 0
-  }
-  expect(await install([...earlierCaches, 'rangefoundry-shell-abc'])).toBe(true)
-  expect(await install(earlierCaches)).toBe(false)
+it('the built worker activates over a legacy cache with a tab still open and removes the legacy cache', async () => {
+  const { worker, install, deleted } = await runWorker([...earlierCaches, 'rangefoundry-shell-abc'])
+  await install()
+  expect(worker.state).toBe('activated')
+  expect(deleted).toContain('rangefoundry-shell-abc')
+})
+
+it('the built worker waits without a legacy cache until the New version dialog sends SKIP_WAITING', async () => {
+  const { worker, install, dispatch } = await runWorker(earlierCaches)
+  await install()
+  expect(worker.state).toBe('installed')
+  await dispatch('message', { data: { type: 'SKIP_WAITING' } })
+  expect(worker.state).toBe('activated')
 })
