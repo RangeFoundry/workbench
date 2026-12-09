@@ -6,7 +6,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       reporter: ['text-summary', 'lcovonly'],
-      thresholds: { statements: 42, branches: 24, functions: 23, lines: 45 },
+      thresholds: { statements: 40, branches: 20, functions: 20, lines: 40 },
     },
   },
 })

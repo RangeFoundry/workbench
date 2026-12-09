@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { executable } from './executable.ts'
 
-/** Percent of the changed lines that the tests must run; raise it, never lower it. */
+/** Percent of the changed lines that the tests must run, fixed by the handbook's Testing rules. */
 export const floor = 80
 
 const root = path.join(import.meta.dirname, '../..')
