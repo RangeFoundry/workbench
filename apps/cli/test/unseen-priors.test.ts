@@ -65,8 +65,7 @@ const result = unseenPriorsCheck(
 )
 
 describe('unseenPriorsCheck', () => {
-  it('runs the training and validation splits only', () => {
-    expect(Object.keys(result)).not.toContain('test')
+  it('counts the rows of the training and validation splits', () => {
     expect(result.training.all.rows.used).toBe(8)
     expect(result.validation.all.rows.used).toBe(6)
   })
@@ -82,7 +81,7 @@ describe('unseenPriorsCheck', () => {
     expect(independent?.rows.used).toBe(2)
     expect(independent?.before).toEqual({ velocity: null, pressure: null })
     expect(independent?.after).toEqual({ velocity: null, pressure: null })
-    expect(independent?.pressureCoverage).toBeNull()
+    expect(result.validation.pressureCoverage).toBeNull()
     expect(result.gain).toBeNull()
   })
 

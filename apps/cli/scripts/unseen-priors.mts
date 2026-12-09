@@ -1,13 +1,12 @@
 // The measurement of apps/docs/docs/research/interior-family-priors-unseen-powder.md: family priors against the family median for a powder without a fit; it prints aggregates only
 import { parseArgs } from 'node:util'
 import { fromSi, type Powder } from '@rangefoundry/schema'
-import { fit } from '../src/commands.ts'
 import { type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
 import { familyPriorPowder, widenedRange } from '../src/family-priors.ts'
-import { withFit } from '../src/fit.ts'
+import { fitPowders, withFit } from '../src/fit.ts'
 import { isUsed, metricsOf } from '../src/metrics.ts'
 import { builtInName, loadModel } from '../src/model.ts'
-import { loadRecords, type Records } from '../src/records.ts'
+import { loadRecords, type Records, withoutEstimates } from '../src/records.ts'
 import { type Row, readRows, type SourceClass, sourceClasses, sourceClassOf } from '../src/rows.ts'
 import type { Split } from '../src/split.ts'
 import { unseenPowder } from '../src/unseen.ts'
@@ -53,8 +52,15 @@ function pairedOutcomes(
     // a row one estimator alone refuses is counted, so that dropping it for both hides no refusal
     const alone = refusedAlone(b, a)
     return refused
-      ? [{ before: notUsed(b, refused.prediction), after: notUsed(a, refused.prediction), alone }]
-      : [{ before: b, after: a, alone }]
+      ? [
+          {
+            before: notUsed(b, refused.prediction),
+            after: notUsed(a, refused.prediction),
+            alone,
+            own: a,
+          },
+        ]
+      : [{ before: b, after: a, alone, own: a }]
   })
 }
 
@@ -80,7 +86,7 @@ function coverageOf(after: readonly Outcome[], widening: number | null) {
 }
 
 /** The rows, the before and after errors and the coverage of the widened range of `paired`. */
-function groupOf(paired: readonly Paired[], widening: number | null) {
+function groupOf(paired: readonly Paired[]) {
   const before = metricsOf(
     paired.map((p) => p.before),
     null,
@@ -97,27 +103,23 @@ function groupOf(paired: readonly Paired[], widening: number | null) {
     },
     before: shown(before),
     after: shown(after),
-    pressureCoverage: coverageOf(
-      paired.map((p) => p.after),
-      widening,
-    ),
   }
 }
 
 /** All rows and those of each source class present, each as {@link groupOf}. */
-function groupsOf(paired: readonly Paired[], widening: number | null) {
+function groupsOf(paired: readonly Paired[]) {
   return {
-    all: groupOf(paired, widening),
+    all: groupOf(paired),
     bySourceClass: Object.fromEntries(
       sourceClasses.flatMap((c) => {
         const list = paired.filter((p) => sourceClassOf(p.after.row) === c)
-        return list.length > 0 ? [[c, groupOf(list, widening)]] : []
+        return list.length > 0 ? [[c, groupOf(list)]] : []
       }),
     ) as Partial<Record<SourceClass, ReturnType<typeof groupOf>>>,
   }
 }
 
-/** The aggregates of the leave-one-powder-out check: each powder of `records` with interior parameters and rows of a split, predicted from the other powders of `fitted` by today's family median (`before`) and the family priors (`after`); the pressure widening is the after P90 pressure error of the training split; nothing of a single row or powder is in it. */
+/** The aggregates of the leave-one-powder-out check: each powder of `records` with interior parameters and rows of a split, predicted from the other powders of `fitted` by today's family median (`before`) and the family priors (`after`); the pressure widening is the after P90 pressure error of the training split; no statistic stands on fewer than 5 rows. */
 export function unseenPriorsCheck(
   rows: readonly Row[],
   records: Records,
@@ -139,14 +141,20 @@ export function unseenPriorsCheck(
     )
   const training = heldOut('training')
   const validation = heldOut('validation')
+  // the after rows as the priors alone give them, the rows the family median refuses included
   const errors = metricsOf(
-    training.map((p) => p.after),
+    training.map((p) => p.own),
     null,
   ).pressure
   const widening = errors && errors.rows >= fewestRows ? errors.p90 : null
   const groups = (list: readonly Paired[]) => ({
     powders: new Set(list.map((p) => p.after.row.powder)).size,
-    ...groupsOf(list, widening),
+    // once per split: a coverage per class would give that of a class too small to show by subtraction
+    pressureCoverage: coverageOf(
+      list.map((p) => p.own),
+      widening,
+    ),
+    ...groupsOf(list),
   })
   const validationGroups = groups(validation)
   return {
@@ -181,9 +189,15 @@ if (import.meta.main) {
     console.error('usage: unseen-priors.mts --rows <rows.csv|folder> [--records <dir>]...')
     process.exit(2)
   }
-  const roots = values.records ?? []
-  const fitted = await fit({ rows: values.rows, records: roots })
+  const { rows } = readRows(values.rows)
+  const records = loadRecords(values.records ?? [])
+  if (records.issues > 0)
+    process.stderr.write(
+      `${records.issues} problem(s) in the records; check them before relying on the result\n`,
+    )
   const { interior } = await loadModel(builtInName)
-  const result = unseenPriorsCheck(readRows(values.rows).rows, loadRecords(roots), fitted, interior)
+  // as `fit` with its defaults: velocity sigma 0.03, each powder fitted on its own training rows
+  const fitted = fitPowders(rows, withoutEstimates(records), interior, { velocitySigma: 0.03 })
+  const result = unseenPriorsCheck(rows, records, fitted, interior)
   console.log(JSON.stringify(result, null, 2))
 }

@@ -57,68 +57,101 @@ const priorFamily = (powder: Powder) =>
 const chartKey = (chart: { manufacturer: string; edition: string }) =>
   JSON.stringify([chart.manufacturer, chart.edition])
 
-type Neighbour = { position: number; residual: number }
+type Point = { id: string; position: number; value: number }
 
-/** The residual at chart position `at`: the median of the neighbours at `at`, else interpolated linearly between the medians at the nearest positions below and above it, else the median at the one side; `list` holds one at least. */
-function chartResidual(list: readonly Neighbour[], at: number) {
-  const residualAt = (position: number) =>
-    median(list.filter((n) => n.position === position).map((n) => n.residual))
-  const positions = list.map((n) => n.position)
+/** The value at chart position `at`: the median of the points at `at`, else interpolated linearly between the medians at the nearest positions below and above it, else the median at the one side; `points` holds one at least. */
+function valueAt(points: readonly Point[], at: number) {
+  const medianAt = (position: number) =>
+    median(points.filter((n) => n.position === position).map((n) => n.value))
+  const positions = points.map((n) => n.position)
   const low = Math.max(...positions.filter((x) => x <= at))
   const high = Math.min(...positions.filter((x) => x >= at))
-  if (!Number.isFinite(low)) return residualAt(high)
-  if (!Number.isFinite(high) || low === high) return residualAt(low)
-  const [l, h] = [residualAt(low), residualAt(high)]
+  if (!Number.isFinite(low)) return medianAt(high)
+  if (!Number.isFinite(high) || low === high) return medianAt(low)
+  const [l, h] = [medianAt(low), medianAt(high)]
   return l + ((h - l) * (at - low)) / (high - low)
 }
 
 /** Families that name no base and no grain form pool nothing of their own. */
 const unnamed = new Set([familyOf({}), familyOf(undefined)])
 
-/** Each field its fit moved (`interior.fitted`) estimated from `others` with interior parameters: the median of its family pulled toward the median of all by {@link pooling} powders, plus the median over the burn-rate charts it is on of its chart neighbours' residuals from their own family's center, interpolated by position; its fixed inputs stay its own; undefined without `interior` or without another powder that has one. */
+/** The median of `members` pulled toward `all` by {@link pooling} powders; `all` without a member. */
+const pooled = (members: readonly number[], all: number) =>
+  members.length === 0
+    ? all
+    : (members.length * median(members) + pooling * all) / (members.length + pooling)
+
+type Member = { id: string; powder: Powder; interior: Interior; family: string }
+
+/** The estimate of the field `of` of `powder` from `pool`, as {@link familyPriorPowder} describes it. */
+function fieldEstimate(powder: Powder, pool: readonly Member[], of: (i: Interior) => number) {
+  const family = priorFamily(powder)
+  const ofFamily = <T extends { family: string }>(list: readonly T[]) =>
+    unnamed.has(family) ? [] : list.filter((m) => m.family === family)
+  const charts = new Map<string, Point[]>()
+  for (const m of pool)
+    for (const e of m.powder.burnRateCharts ?? []) {
+      const key = chartKey(e.chart)
+      charts.set(key, [
+        ...(charts.get(key) ?? []),
+        { id: m.id, position: e.position, value: of(m.interior) },
+      ])
+    }
+  // the median over its charts of the values of the pool without `id`, undefined without one
+  const chartValue = (p: Powder, id?: string) => {
+    const values = (p.burnRateCharts ?? []).flatMap((e) => {
+      const points = (charts.get(chartKey(e.chart)) ?? []).filter((n) => n.id !== id)
+      return points.length === 0 ? [] : [valueAt(points, e.position)]
+    })
+    return values.length === 0 ? undefined : median(values)
+  }
+  const chart = chartValue(powder)
+  if (chart === undefined) {
+    const values = pool.map((m) => ({ family: m.family, value: of(m.interior) }))
+    return pooled(
+      ofFamily(values).map((v) => v.value),
+      median(values.map((v) => v.value)),
+    )
+  }
+  // what grain form and base add at one place on the charts, which order powders of all families together
+  const offsets = pool.flatMap((m) => {
+    const value = chartValue(m.powder, m.id)
+    return value === undefined ? [] : [{ family: m.family, value: of(m.interior) - value }]
+  })
+  if (offsets.length === 0) return chart
+  return (
+    chart +
+    pooled(
+      ofFamily(offsets).map((o) => o.value),
+      median(offsets.map((o) => o.value)),
+    )
+  )
+}
+
+/** Each field its fit moved (`interior.fitted`) estimated from `others` with interior parameters: on the burn-rate charts it is on, the median of the other powders' values interpolated to its position, plus its family's offset from such chart values (the median offset of its family's powders pulled toward that of all by {@link pooling} powders); without a chart neighbour, the median of its family pulled toward the median of all; its fixed inputs stay its own; undefined without `interior` or without another powder that has one. */
 export function familyPriorPowder(powder: Powder, others: readonly Powder[]): Powder | undefined {
   const own = powder.interior
-  const pool = others.flatMap((p) =>
+  const pool = others.flatMap((p): Member[] =>
     p.interior && p.id !== powder.id
-      ? [{ powder: p, interior: p.interior, family: priorFamily(p) }]
+      ? [{ id: p.id, powder: p, interior: p.interior, family: priorFamily(p) }]
       : [],
   )
   if (!own || pool.length === 0) return undefined
   let interior = own
   for (const field of own.fitted) {
     const { of, set } = scales[field]
-    const all = median(pool.map((p) => of(p.interior)))
-    const centers = new Map<string, number>()
-    const centerOf = (family: string) => {
-      const known = centers.get(family)
-      if (known !== undefined) return known
-      const members = unnamed.has(family)
-        ? []
-        : pool.filter((p) => p.family === family).map((p) => of(p.interior))
-      const center =
-        members.length === 0
-          ? all
-          : (members.length * median(members) + pooling * all) / (members.length + pooling)
-      centers.set(family, center)
-      return center
-    }
-    const offsets = (powder.burnRateCharts ?? []).flatMap((entry) => {
-      const key = chartKey(entry.chart)
-      const list = pool.flatMap((p) => {
-        const at = p.powder.burnRateCharts?.find((e) => chartKey(e.chart) === key)
-        return at ? [{ position: at.position, residual: of(p.interior) - centerOf(p.family) }] : []
-      })
-      return list.length === 0 ? [] : [chartResidual(list, entry.position)]
-    })
-    const offset = offsets.length === 0 ? 0 : median(offsets)
-    interior = set(interior, centerOf(priorFamily(powder)) + offset)
+    interior = set(interior, fieldEstimate(powder, pool, of))
   }
   return { ...powder, interior }
 }
 
-/** The pressure range of a powder without a fit: `range` widened by `error`, the measured relative pressure error |model - printed| / printed of such powders, so it never narrows; its high end unbounded from an error of 1. */
+/** The pressure range of a powder without a fit: `range` (Pa or bar, 0 <= low <= high) widened by `error`, the measured relative pressure error |model - printed| / printed of such powders, so it never narrows; its high end unbounded from an error of 1. */
 export function widenedRange(range: { low: number; high: number }, error: number) {
   if (!(Number.isFinite(error) && error >= 0))
     throw new RangeError(`the widening error must be finite and at least 0, not ${error}`)
+  if (!(range.low >= 0 && range.high >= range.low))
+    throw new RangeError(
+      `a pressure range needs 0 <= low <= high, not ${range.low} to ${range.high}`,
+    )
   return { low: range.low / (1 + error), high: error < 1 ? range.high / (1 - error) : Infinity }
 }
