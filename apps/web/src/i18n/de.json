@@ -2430,5 +2430,5 @@
   "the trace has no pressure above 0; check the sign and the column of the pressure": "der Druckverlauf hat keinen Druck über 0; prüfen Sie das Vorzeichen und die Spalte des Drucks",
   "the time and the pressure must be two different columns": "Zeit und Druck müssen zwei verschiedene Spalten sein",
   "the trace has fewer than {min} samples": "der Druckverlauf hat weniger als {min} Messpunkte",
-  "Trace": "Messkurve"
+  "Open a measured trace": "Gemessenen Druckverlauf öffnen"
 }

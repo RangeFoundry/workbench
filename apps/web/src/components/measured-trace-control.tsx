@@ -1,12 +1,12 @@
 import { useLingui } from '@lingui/react'
-import { Button, CloseButton, FileButton, NativeSelect, Text } from '@mantine/core'
+import { Button, CloseButton, FileButton, Group, NativeSelect, Text } from '@mantine/core'
 import type { PressureSensor } from '@rangefoundry/ballistics'
 import { useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { controlSize } from '../lib/theme.ts'
 import { type MeasuredTrace, sensorNames, traceAccept } from '../lib/trace-sensors.ts'
 
-/** The interior chart's measured trace: a file read in this browser, its sensor position, its removal. */
+/** The chart data dialog's row for the measured trace: a file read in this browser, its sensor position, its removal. */
 export function MeasuredTraceControl({
   trace,
   onTrace,
@@ -39,17 +39,16 @@ export function MeasuredTraceControl({
     }
   }
   return (
-    <>
+    <Group gap="xs">
       <FileButton onChange={(f) => void read(f)} accept={traceAccept} resetRef={reset}>
         {(props) => (
           <Button
             {...props}
             size={controlSize.row.button}
-            px={8}
             variant="default"
             title={t('A pressure-time file of your own, read in this browser and sent nowhere')}
           >
-            {t('Trace')}
+            {t('Open a measured trace')}
           </Button>
         )}
       </FileButton>
@@ -73,6 +72,6 @@ export function MeasuredTraceControl({
           {error}
         </Text>
       )}
-    </>
+    </Group>
   )
 }

@@ -222,17 +222,19 @@ const ResultChart = memo(function ResultChart() {
               onChange={(e) => setLotShown(e.currentTarget.checked)}
             />
           )}
-          <MeasuredTraceControl trace={trace} onTrace={setTrace} />
           <StepRecordControls />
         </>
       }
-      downloads={
-        <RunDownloads
-          body={ok.body}
-          charge={ok.load.charge}
-          mass={ok.load.bullet.mass}
-          system={system}
-        />
+      dataControls={
+        <>
+          <RunDownloads
+            body={ok.body}
+            charge={ok.load.charge}
+            mass={ok.load.bullet.mass}
+            system={system}
+          />
+          <MeasuredTraceControl trace={trace} onTrace={setTrace} />
+        </>
       }
     />
   )

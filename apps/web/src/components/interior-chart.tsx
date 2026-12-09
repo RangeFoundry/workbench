@@ -154,7 +154,7 @@ export function InteriorChart({
   strip,
   playKey,
   z1,
-  downloads,
+  dataControls,
   axisKey,
   lot,
   measured,
@@ -183,8 +183,8 @@ export function InteriorChart({
   playKey?: string
   /** The run's burn form z1 (the two-stage form), for its event line. */
   z1?: number | undefined
-  /** What the data dialog offers to download, above its tables. */
-  downloads?: ReactNode
+  /** What the data dialog offers above its tables: the downloads and the measured trace. */
+  dataControls?: ReactNode
   /** One load: while it stands and no run is higher than the pressure axis, the axis keeps its scale. */
   axisKey: string
   /** The selected step at the lot's burn rates, drawn dotted. */
@@ -446,7 +446,7 @@ export function InteriorChart({
         title={t('Chart data')}
         size="auto"
       >
-        {downloads}
+        {dataControls}
         <PanelTable
           label={t('Events')}
           className="limits"
