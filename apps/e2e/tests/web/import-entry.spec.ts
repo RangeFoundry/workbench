@@ -45,6 +45,8 @@ test('one clean table imports in two clicks and a typed source, and a second imp
 test('the import worker writes the records into the browser store the page reads', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   const entry = await pick(page, 'bullets.csv', csv(rows))
+  // the dialog's focus trap moves the focus to Close after it opens, before the read ends: a fill before it loses its text
+  await expect(entry.getByTestId('import-counts')).toContainText('3 accepted')
   await entry.getByRole('textbox', { name: 'Source' }).fill('Invented catalogue')
   await entry.getByRole('button', { name: 'Import 3 valid rows' }).click()
   await expect(entry.locator('.import-foot').getByRole('status')).toHaveText('Imported 3 records.')
