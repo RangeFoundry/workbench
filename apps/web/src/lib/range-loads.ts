@@ -74,7 +74,7 @@ export function rangeDays(loads: readonly RangeLoad[]) {
 }
 
 /** Chronograph shots of the step records fired on `date`, excluded and fouling shots too: each was a round fired. */
-export const dayShots = (records: readonly LadderRecord[] | undefined, date: string) =>
+const dayShots = (records: readonly LadderRecord[] | undefined, date: string) =>
   (records ?? []).reduce(
     (n, r) => (r.date === date ? n + (r.strings ?? []).reduce((m, s) => m + s.shots.length, 0) : n),
     0,
