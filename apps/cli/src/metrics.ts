@@ -241,6 +241,37 @@ export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metr
   }
 }
 
+/** One-sided 90 % split conformal bound of printed over model peak pressure, minus 1, over sources (`table`, one `unstated` source for rows without one): each source scores the largest value of its rows, and the bound is the ceil((n + 1) 0.9)-th smallest of the n scores, null with fewer than 9 sources; only rows that print a pressure in bar with a model peak above 0 count, null without one. */
+function pressureBoundOf(items: readonly Outcome[]) {
+  const scores = new Map<string, number>()
+  let rows = 0
+  for (const o of items.filter(isUsed)) {
+    if (o.row.pressure === undefined || !(o.prediction.pressure > 0)) continue
+    const r = o.row.pressure / fromSi('pressure', o.prediction.pressure) - 1
+    const source = o.row.table ?? 'unstated'
+    scores.set(source, Math.max(scores.get(source) ?? r, r))
+    rows++
+  }
+  if (rows === 0) return null
+  const sorted = [...scores.values()].toSorted((a, b) => a - b)
+  // integer arithmetic, so a whole (n + 1) 0.9 is not rounded up by the float
+  const rank = Math.ceil(((sorted.length + 1) * 9) / 10)
+  return { upper: sorted[rank - 1] ?? null, rank, rows, sources: sorted.length }
+}
+
+/** {@link pressureBoundOf} of `items`, all together and per source class present. */
+export function pressureBoundsOf(items: readonly Outcome[]) {
+  return {
+    overall: pressureBoundOf(items),
+    bySourceClass: Object.fromEntries(
+      sourceClasses.flatMap((cls) => {
+        const list = items.filter((o) => sourceClassOf(o.row) === cls)
+        return list.length > 0 ? [[cls, pressureBoundOf(list)] as const] : []
+      }),
+    ),
+  }
+}
+
 /** The groups of `items` by `key`, each with its metrics. */
 function grouped(items: readonly Outcome[], key: (o: Outcome) => string, halfWidth: HalfWidth) {
   const groups = new Map<string, Outcome[]>()

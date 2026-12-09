@@ -15,6 +15,7 @@ import {
   halfWidthOf,
   isUsed,
   metricsOf,
+  pressureBoundsOf,
   widthByBarrel,
 } from './metrics.ts'
 import { builtInName, fitFiles, loadModel, type Model } from './model.ts'
@@ -366,6 +367,7 @@ type Evaluated = Evaluation & {
   rows?: RowError[] | undefined
   leaveOneSourceOut?: VerifyResult['leaveOneSourceOut']
   extrapolation?: VerifyResult['extrapolation']
+  pressureBound?: VerifyResult['pressureBound']
 }
 
 /** The values of the saved fit of `--fit` for an evaluation of `model`, which carries the fit's version and the version a fit of this build with the fit's options has; a `Refusal` for a fit of another model. */
@@ -589,6 +591,7 @@ function validationSplitsOf(
   return {
     leaveOneSourceOut: leaveOneSourceOut(run.training, run.validation, scorer),
     extrapolation: extrapolationSplits(run.training, run.validation, run.data.records, scorer),
+    pressureBound: pressureBoundsOf(run.validation),
   }
 }
 
@@ -877,6 +880,7 @@ async function baselineOf(spec: string, options: Options, data: Prepared): Promi
     folds,
     leaveOneSourceOut: _loso,
     extrapolation: _extrap,
+    pressureBound: _bound,
     ...evaluation
   } = savedResult(spec, 'baseline')
   // its rows were scored by five fits, the candidate's by one

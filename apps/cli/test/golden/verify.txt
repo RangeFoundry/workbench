@@ -745,6 +745,22 @@ exit 0
       "bottom": null,
       "top": null
     }
+  },
+  "pressureBound": {
+    "overall": {
+      "upper": null,
+      "rank": 2,
+      "rows": 2,
+      "sources": 1
+    },
+    "bySourceClass": {
+      "other": {
+        "upper": null,
+        "rank": 2,
+        "rows": 2,
+        "sources": 1
+      }
+    }
   }
 }
 --- stderr

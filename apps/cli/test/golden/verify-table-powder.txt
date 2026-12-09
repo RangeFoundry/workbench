@@ -29,4 +29,6 @@ barrel length top 10 % (no data)        -        -        -        -        -   
 bore diameter bottom 10 % (no data)     -        -        -        -        -        -
 bore diameter top 10 % (no data)        -        -        -        -        -        -
   charge ratio bottom 10 % PIT (deciles %): 50.0 0.0 0.0 0.0 0.0 0.0 0.0 50.0 0.0 0.0
+pressure bound, printed over model - 1, one-sided 90 % by source: all none: 1 source, 9 needed, 2 rows
+  class other none: 1 source, 9 needed, 2 rows
 --- stderr

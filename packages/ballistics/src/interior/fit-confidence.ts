@@ -487,7 +487,7 @@ export function similarPowdersPrior(
   }
 }
 
-/** Confidence label of the fit's range: the relative half-width of the peak-pressure range is up to 10 %, up to 25 %, or above. */
+/** Confidence label of the fit's range: the larger of the relative half-width of the peak-pressure range and the held-out pressure error of the model is up to 10 %, up to 25 %, or above. */
 export type PowderFitLabel = 'tight' | 'moderate' | 'loose'
 
 /** Why the label is not better, or what the fit rests on. */
@@ -504,9 +504,9 @@ export type PowderConfidenceReason =
 
 /** Thresholds of the label and of the reasons. */
 export interface PowderConfidenceRules {
-  /** Largest relative half-width of a `tight` range. */
+  /** Largest value of the larger of the relative half-width and `pressureModelError` that reads `tight`. */
   readonly tight: number
-  /** Largest relative half-width of a `moderate` range. */
+  /** Largest value of the larger of the relative half-width and `pressureModelError` that reads `moderate`. */
   readonly moderate: number
   /** `narrow-ladder` below this ratio of the largest to the smallest ladder charge. */
   readonly narrowRatio: number
@@ -516,9 +516,11 @@ export interface PowderConfidenceRules {
   readonly trendRows: number
   /** `outside-similar-powders` beyond this many standard deviations of the prior. */
   readonly priorSpread: number
+  /** Held-out pressure error of the model, a fraction; no label reads narrower. */
+  readonly pressureModelError: number
 }
 
-/** The thresholds in use. Assumptions, to be tuned against real sessions. */
+/** The thresholds in use: assumptions, to be tuned against real sessions, except `pressureModelError`, the held-out P90 pressure error against the printed pressure (`apps/docs/docs/models/validation.md`, "Source, extrapolation and PIT baseline"), until a calibrated bound replaces it. */
 export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
   tight: 0.1,
   moderate: 0.25,
@@ -526,18 +528,21 @@ export const powderConfidenceRules: PowderConfidenceRules = Object.freeze({
   correlation: 0.9,
   trendRows: 5,
   priorSpread: 2,
+  pressureModelError: 0.839,
 })
 
 /** Label and reasons of a powder fit. */
 export interface PowderConfidence {
-  /** Width class of the range: `tight`, `moderate` or `loose`. */
+  /** Class of the larger of the range's relative half-width and the held-out pressure error: `tight`, `moderate` or `loose`. */
   label: PowderFitLabel
   /** Every reason that applies, in a fixed order; they do not change the label. */
   reasons: PowderConfidenceReason[]
   /** What the fit started from. */
   basis: PowderFit['basis']
-  /** The relative half-width the label is set from. */
+  /** The relative half-width of the range, from the fixed inputs and the fit. */
   relativeHalfWidth: number
+  /** The held-out pressure error the label includes, `powderConfidenceRules.pressureModelError`. */
+  modelError: number
 }
 
 /** Option of `powderConfidence`. */
@@ -617,7 +622,15 @@ function labelOf(w: number, rules: PowderConfidenceRules): PowderFitLabel {
   return w <= rules.moderate ? 'moderate' : 'loose'
 }
 
-/** Label of a fit's pressure range by its relative half-width, with the reasons that apply (`apps/docs/docs/models/interior-powder-fit.md`, "Confidence label"); it describes the simulation's uncertainty, not a load. */
+const labelOrder: readonly PowderFitLabel[] = ['tight', 'moderate', 'loose']
+
+/** The looser of `label` and the label of the held-out pressure error, so a label stored before the error counted reads no narrower. */
+export function withModelError(label: PowderFitLabel): PowderFitLabel {
+  const floor = labelOf(powderConfidenceRules.pressureModelError, powderConfidenceRules)
+  return labelOrder.indexOf(label) < labelOrder.indexOf(floor) ? floor : label
+}
+
+/** Label of a fit's pressure range by the larger of its relative half-width and the held-out pressure error, with the reasons that apply (`apps/docs/docs/models/interior-powder-fit.md`, "Confidence label"); it describes the simulation's uncertainty, not a load. */
 export function powderConfidence(
   fit: PowderFit,
   range: PowderPressureRange,
@@ -628,9 +641,10 @@ export function powderConfidence(
   need(Number.isFinite(w), { code: 'rangeWithoutWidth', params: {} })
   const reasons = [...ladderReasons(fit, range), ...rangeReasons(fit, range, options.similar)]
   return {
-    label: labelOf(w, rules),
+    label: withModelError(labelOf(w, rules)),
     reasons,
     basis: fit.basis,
     relativeHalfWidth: w,
+    modelError: rules.pressureModelError,
   }
 }
