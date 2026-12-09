@@ -137,11 +137,11 @@ def draw(photo: Image.Image, row: MarkRow) -> Image.Image:
     return img
 
 
-def item(n: int, row: MarkRow, post_text: str) -> dict[str, object]:
+def item(row: MarkRow, post_text: str) -> dict[str, object]:
     """What the page shows of one photo; the shot-count hint is advisory, as a post may describe several groups."""
     stated = stated_counts(post_text)
+    usual = ", ".join(map(str, USUAL_COUNTS[:-1])) + f" or {USUAL_COUNTS[-1]}"
     return {
-        "n": n,
         "id": row["id"],
         "marks": marks_digest(row),
         "split": row["split"],
@@ -152,7 +152,7 @@ def item(n: int, row: MarkRow, post_text: str) -> dict[str, object]:
         "postText": post_text,
         "stated": stated,
         "countCheck": count_check(len(row["holes"]), stated),
-        "usualCount": len(row["holes"]) in USUAL_COUNTS,
+        "countHint": "" if len(row["holes"]) in USUAL_COUNTS else f"not {usual}",
     }
 
 
@@ -166,17 +166,15 @@ def build(rows: list[MarkRow], photos: Path, out: Path, post_texts: dict[str, st
     for old in (out / "photos").glob("*.jpg"):
         if old.stem not in {r["id"] for r in rows}:
             old.unlink()
-    texts = {r["id"]: post_texts.get(r["original_sha256"], "") for r in rows}
-    stated = {r["id"]: stated_counts(texts[r["id"]]) for r in rows}
-    hints = {r["id"]: count_check(len(r["holes"]), stated[r["id"]]) for r in rows}
+    shown = {r["id"]: item(r, post_texts.get(r["original_sha256"], "")) for r in rows}
     items: list[dict[str, object]] = []
-    for n, row in enumerate(sorted(rows, key=lambda r: (not hints[r["id"]], r["id"])), 1):
+    for n, row in enumerate(sorted(rows, key=lambda r: (not shown[r["id"]]["countCheck"], r["id"])), 1):
         img = draw(upright(photos / row["image"], row["width"], row["height"]), row)
         img.save(out / "photos" / f"{row['id']}.jpg", quality=QUALITY, optimize=True)
-        items.append(item(n, row, texts[row["id"]]))
+        items.append({"n": n, **shown[row["id"]]})
         print(f"{n}/{len(rows)} {row['id']}", end="\r", file=sys.stderr)
-    with_count = sum(map(bool, stated.values()))
-    print(f"{sum(hints.values())} photos flagged for a count check, {with_count} with a stated count")
+    flagged = sum(bool(i["countCheck"]) for i in items)
+    print(f"{flagged} photos flagged for a count check, {sum(bool(i['stated']) for i in items)} with a stated count")
     data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
     page = PAGE.read_text(encoding="utf-8").replace("/*ITEMS*/[]", data)
     _ = (out / "index.html").write_text(page, encoding="utf-8")
