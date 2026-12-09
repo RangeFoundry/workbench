@@ -181,7 +181,7 @@ async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
   const dispatch = async (type: string, event: object = {}) => {
     const waits: Promise<unknown>[] = []
     for (const listener of listeners[type] ?? [])
-      listener({ ...event, waitUntil: (p: Promise<unknown>) => waits.push(p) })
+      listener({ type, ...event, waitUntil: (p: Promise<unknown>) => waits.push(p) })
     await Promise.all(waits)
     await Promise.all(pending.splice(0))
   }
@@ -234,6 +234,7 @@ async function runWorker(names = [...earlierCaches, 'rangefoundry-shell-abc']) {
     caches,
     fetch,
     FetchEvent: class {},
+    setTimeout,
     Request,
     Response,
     URL,
