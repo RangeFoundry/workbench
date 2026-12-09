@@ -256,14 +256,14 @@ def handler(review: Review, token: str) -> type[BaseHTTPRequestHandler]:
 
 
 class Args(argparse.Namespace):
-    """The parsed arguments; argparse sets each one."""
+    """The parsed arguments; the values here are the defaults of the options, which argparse keeps when not given."""
 
     photos: Path = Path()
     marks: Path = Path()
     holdout: Sequence[Path] = ()
-    out: Path = Path()
-    size: int = 0
-    seed: int = 0
+    out: Path = PROJECT / "runs" / "mark-review.json"
+    size: int = 30
+    seed: int = 57
     port: int = 0
     no_open: bool = False
 
@@ -277,10 +277,10 @@ def main(argv: list[str] | None = None) -> None:
     _ = p.add_argument(
         "--holdout", type=Path, nargs="+", required=True, help="holdout folders: their photos are left out"
     )
-    _ = p.add_argument("--out", type=Path, default=PROJECT / "runs" / "mark-review.json", help="verdict file")
-    _ = p.add_argument("--size", type=int, default=30, help="photos in the sample")
-    _ = p.add_argument("--seed", type=int, default=57)
-    _ = p.add_argument("--port", type=int, default=0, help="default: a free port")
+    _ = p.add_argument("--out", type=Path, help="verdict file")
+    _ = p.add_argument("--size", type=int, help="photos in the sample")
+    _ = p.add_argument("--seed", type=int)
+    _ = p.add_argument("--port", type=int, help="default: a free port")
     _ = p.add_argument("--no-open", action="store_true", help="print the address without opening a browser")
     a = p.parse_args(argv, Args())
     if not a.marks.is_file():
