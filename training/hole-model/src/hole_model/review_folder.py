@@ -101,8 +101,8 @@ def stated_counts(text: str) -> list[int]:
 
 
 def count_check(holes: int, stated: list[int]) -> bool:
-    """Whether the mark count is not one the post states or, without a stated count, not a usual group size."""
-    return holes not in (stated or USUAL_COUNTS)
+    """Whether the post states a count and the mark count is none of them."""
+    return bool(stated) and holes not in stated
 
 
 def upright(path: Path, width: int, height: int) -> Image.Image:
@@ -152,6 +152,7 @@ def item(n: int, row: MarkRow, post_text: str) -> dict[str, object]:
         "postText": post_text,
         "stated": stated,
         "countCheck": count_check(len(row["holes"]), stated),
+        "usualCount": len(row["holes"]) in USUAL_COUNTS,
     }
 
 
@@ -166,13 +167,16 @@ def build(rows: list[MarkRow], photos: Path, out: Path, post_texts: dict[str, st
         if old.stem not in {r["id"] for r in rows}:
             old.unlink()
     texts = {r["id"]: post_texts.get(r["original_sha256"], "") for r in rows}
-    hints = {r["id"]: count_check(len(r["holes"]), stated_counts(texts[r["id"]])) for r in rows}
+    stated = {r["id"]: stated_counts(texts[r["id"]]) for r in rows}
+    hints = {r["id"]: count_check(len(r["holes"]), stated[r["id"]]) for r in rows}
     items: list[dict[str, object]] = []
     for n, row in enumerate(sorted(rows, key=lambda r: (not hints[r["id"]], r["id"])), 1):
         img = draw(upright(photos / row["image"], row["width"], row["height"]), row)
         img.save(out / "photos" / f"{row['id']}.jpg", quality=QUALITY, optimize=True)
         items.append(item(n, row, texts[row["id"]]))
         print(f"{n}/{len(rows)} {row['id']}", end="\r", file=sys.stderr)
+    with_count = sum(map(bool, stated.values()))
+    print(f"{sum(hints.values())} photos flagged for a count check, {with_count} with a stated count")
     data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
     page = PAGE.read_text(encoding="utf-8").replace("/*ITEMS*/[]", data)
     _ = (out / "index.html").write_text(page, encoding="utf-8")

@@ -69,6 +69,6 @@ def test_post_texts_state_shot_counts_in_digits_and_number_words() -> None:
     assert stated_counts("Gruppe auf 100 m") == []
 
 
-def test_a_count_check_flags_marks_off_the_stated_count_or_off_the_usual_group_sizes() -> None:
+def test_a_count_check_flags_only_marks_off_every_stated_count() -> None:
     assert [count_check(9, [10]), count_check(10, [10]), count_check(5, [10, 5])] == [True, False, False]
-    assert [count_check(7, []), count_check(20, [])] == [True, False]
+    assert [count_check(7, []), count_check(20, [])] == [False, False]
