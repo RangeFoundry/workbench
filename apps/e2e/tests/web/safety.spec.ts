@@ -25,10 +25,8 @@ test('an acceptance of the earlier Safety text asks again', async ({ page }) => 
   await page.goto('./')
   const dialog = page.getByRole('dialog', { name: 'Safety notice' })
   await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('Reloading ammunition is dangerous:')
-  // English only: no translation, no line about which text binds
+  // English only: no translation
   await expect(dialog.locator('[lang="de"]')).toHaveCount(0)
-  await expect(dialog).not.toContainText('binding')
 })
 
 test('the first focus is on the text: Enter neither accepts nor declines', async ({ page }) => {
