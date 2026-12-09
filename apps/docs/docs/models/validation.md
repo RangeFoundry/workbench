@@ -31,6 +31,24 @@ On `--split validation` only (never on the training split or the sealed test spl
 - **Leave-one-source-out**: each distinct source table (`table` label) present in the validation split is held out in turn. Its validation rows are scored against training rows of other stated sources only (and refitted on those training rows under `--params fit-on-training`), then pooled across sources without printing any source name.
 - **Blocked extrapolation splits**: for each of three axes, the 10th and 90th percentiles are taken over the used training and validation rows (never the test split). The three axes are charge ratio ($m_c / m_p$, charge mass over bullet mass), barrel length (mm) and bore diameter (chamber land diameter $F$, mm). Each tail holds out the bottom 10 % or top 10 % from the training rows (both interval calibration and `--params fit-on-training` refitting) and scores the validation rows in that tail.
 
+### Velocity residual check
+
+The check asks whether part of the velocity error is predictable from inputs the model already has. Its settings are fixed before any run on measured rows.
+
+- Target: $\ln(v_\text{printed} / v_\text{model})$ of each used row, with the burn coefficients fitted to the training rows as `--params fit-on-training` fits them (velocity sigma 0.03).
+- Covariates: charge ratio ($m_c / m_p$), loading density (charge mass over the volume behind the seated bullet, kg/m³), expansion ratio (that volume plus bore area times bullet travel, over that volume), barrel length (mm), sectional density (bullet mass over the square of the bore diameter, kg/m²) and the powder family.
+- Learner: gradient boosting of regression trees on the squared error, 200 rounds, depth 3, learning rate 0.05, at least 20 rows per leaf, 32 quantile bins per covariate.
+- Held out: leave-one-source-out as above, with the learner fitted on the training rows of the other stated sources; and cartridges held out, with the learner fitted on all training rows and scored on the validation rows, whose cartridges are never in the training split.
+- Result: per held-out scheme, overall and per source class, the median and P90 of the velocity error of the model and of the corrected model $v_\text{model} \exp(\hat g)$, and whether the corrected model beats the model by the adoption rule of [Decisions](#decisions) (median at least 0.1 percentage points lower, P90 not higher). A group with fewer than 5 rows is not printed. The output names no row, source or cartridge.
+- Pressure: the check reads velocity only and corrects no pressure.
+
+```sh
+pnpm run build
+node apps/cli/scripts/velocity-residual.mts --rows <rows> --records <records>
+```
+
+The learner sees training rows whose burn coefficients were fitted on those same rows, so their residual is smaller than that of the validation rows. Leave-one-source-out does not refit the burn coefficients per source, unlike `verify`.
+
 ### Metrics
 
 All errors are absolute relative errors. For the muzzle velocity the error of a row is $|v_\text{model} - v_\text{printed}| / v_\text{printed}$, and the same for the peak pressure of rows that carry one.
