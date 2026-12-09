@@ -3,15 +3,15 @@
 import { fromSi } from '@rangefoundry/schema'
 import {
   clamp,
+  FACE_LONG,
   faceLabel,
-  findFace,
-  findReferenceObject,
   type HoleDetectionInput,
   onPhoto,
   type ProposalRequest,
   type Proposals,
   paperOutline,
   referenceObjectOnPhoto,
+  searchFaceAndObject,
   WORK_DIAMETER,
 } from '@rangefoundry/target-recognition'
 import { errorText } from './error-text.ts'
@@ -20,9 +20,6 @@ import { MODEL_LOAD_MS, servedDetector } from './hole-model.ts'
 import { openOnnxModel } from './onnx-model.ts'
 import { layoutOf, photoQuality } from './photo-quality.ts'
 import { mul3, type Point, turnedBox } from './target-geometry.ts'
-
-/** The face search looks at the photo resized to this many px on its longer side. */
-const FACE_LONG = 2000
 
 const post = (m: WorkerReply) => self.postMessage(m)
 
@@ -85,32 +82,6 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   }
 }
 
-/** Runs face search, reference-object scale detection, and finally hole-size disambiguation in fallback order. */
-function searchFaceAndObject(
-  shotImage: { width: number; height: number; data: Uint8ClampedArray },
-  paperShot: Point[],
-  r: Extract<WorkerRequest, { kind: 'face' }>,
-  fk: number,
-) {
-  const holeMm = r.holeDiameter ? fromSi('length', r.holeDiameter) : undefined
-  const scale = r.pxPerMm ? r.pxPerMm * fk : undefined
-  // First search target faces without hole-size fallback so a reference object takes precedence over hole size.
-  let found = findFace(shotImage, r.faces, scale)
-  const needObject = !found.fits.length || (!r.pxPerMm && found.alike.length >= 2)
-  const foundObject = needObject
-    ? findReferenceObject(shotImage, { cartridges: r.cartridges, paper: paperShot })
-    : undefined
-  if (foundObject?.sure && !r.pxPerMm && found.alike.length >= 2) {
-    const disambiguated = findFace(shotImage, r.faces, foundObject.pxPerMm)
-    if (disambiguated.fits.length) found = disambiguated
-  }
-  // Hole-size disambiguation runs last if ratio twins remain unresolved.
-  if (!r.pxPerMm && holeMm && found.alike.length >= 2) {
-    found = findFace(shotImage, r.faces, undefined, holeMm)
-  }
-  return { found, foundObject, holeMm }
-}
-
 /** The face search and the quality check over the whole turned photo, resized to `FACE_LONG` px on its longer side. */
 async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<WorkerReply> {
   const t = turnedBox(r.width, r.height, r.photoRotation)
@@ -121,7 +92,13 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
   post({ kind: 'progress', done: 0.3 })
   const shotImage = { width: shot.width, height: shot.height, data: shot.data }
   const paperShot = paperOutline(shotImage)
-  const { found, foundObject, holeMm } = searchFaceAndObject(shotImage, paperShot, r, fk)
+  const holeMm = r.holeDiameter ? fromSi('length', r.holeDiameter) : undefined
+  const { found, foundObject } = searchFaceAndObject(shotImage, paperShot, {
+    faces: r.faces,
+    cartridges: r.cartridges,
+    pxPerMm: r.pxPerMm ? r.pxPerMm * fk : undefined,
+    holeMm,
+  })
   // the hole on the resized photo, from the scale of the best fit or the reference object
   const [fit] = found.fits
   const pxPerMm = fit?.pxPerMm ?? foundObject?.pxPerMm

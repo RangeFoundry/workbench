@@ -64,3 +64,13 @@ export {
   type Ring,
 } from './target-face.ts'
 export { otsu, paperOutline } from './target-paper.ts'
+export {
+  type BestTarget,
+  bestTarget,
+  FACE_LONG,
+  fallbackHole,
+  PAPER_LONG,
+  searchFaceAndObject,
+  type TargetSearchOptions,
+  type TargetSource,
+} from './target-source.ts'

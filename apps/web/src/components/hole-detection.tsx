@@ -3,17 +3,21 @@ import { useLingui } from '@lingui/react'
 import { ActionIcon, Anchor, Button, NativeSelect, Popover } from '@mantine/core'
 import { fromSi, type ShotGroup, type TargetFace, type TargetSheet, toSi } from '@rangefoundry/schema'
 import {
+  bestTarget,
   type FaceFit,
   type FacePlane,
   type FaceSearch,
   type FlaggedRegion,
   faceLabel,
+  fallbackHole,
   fitDiameter,
   fitPicked,
   type HoleProposal,
+  PAPER_LONG,
   type ReferenceCalibration,
   type ReferenceObjectChoice,
   type ReferenceObjectFit,
+  type TargetSource,
 } from '@rangefoundry/target-recognition'
 import { ChevronDown, RotateCcw, RotateCw, X } from 'lucide-react'
 import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useRef, useState } from 'react'
@@ -38,7 +42,6 @@ import {
   rectangleFromDiagonal,
 } from '../lib/hole-proposals.ts'
 import { modelRoot } from '../lib/model-root.ts'
-import { paperRectangle } from '../lib/paper-rectangle.ts'
 import { guideRule, layoutOf, type QualityIssue } from '../lib/photo-quality.ts'
 import { referenceCartridgesFor } from '../lib/reference-cartridges.ts'
 import { type Frame, targetToView } from '../lib/target-editor.ts'
@@ -67,10 +70,6 @@ const rgbOf = (h: string): Rgb => ({
 
 type Menu = 'target' | 'caliber' | 'distance' | 'shots'
 
-/** A .30 hole at 0.7 of its size, m: a size guessed too small loses fewer holes than one too large. */
-const fallbackHole = toSi('length', 0.7 * 7.62)
-/** The longer side of A4, mm: the paper's size when no target gives the scale. */
-const paperLong = 297
 const lastCaliberKey = 'last-caliber'
 
 /** The hole size the user chose last in this browser, m. */
@@ -500,9 +499,9 @@ export function useHoleDetection({
     )
   }
 
-  function applyObject(object: ReferenceObjectFit, thenDetect: boolean) {
+  function applyObject(object: ReferenceObjectFit, source: 'object' | 'object-guessed', thenDetect: boolean) {
     setScaleObject(object)
-    setTargetSource(object.sure ? 'object' : 'object-guessed')
+    setTargetSource(source)
     onObject(object)
     awaiting.current = thenDetect
     say((_, i18n) =>
@@ -550,18 +549,9 @@ export function useHoleDetection({
     thenDetect: boolean,
     replacePaper = false,
   ) {
-    // only a face that fits is guessed: a ranked face with fewer matched rings sizes a black edge of another face, so its scale is off by any factor
-    const [fit] = search.fits
-    if (fit) {
-      setScaleObject(undefined)
-      const sure = search.fits.length === 1 && search.sure && search.alike.length < 2
-      setTargetSource(sure ? 'detected' : 'guessed')
-      return applyFit(fit, thenDetect)
-    }
-    // a reference object sets the scale when the sheet is uncalibrated or only on the A4 paper guess
-    if (referenceObject && (!frame?.calibration || replacePaper)) return applyObject(referenceObject, thenDetect)
+    const best = bestTarget(search, paper, referenceObject, { calibrated: !!frame?.calibration, replacePaper })
     // a sheet calibrated already keeps its scale, rotation and origin
-    if (frame?.calibration) {
+    if (!best) {
       say((_, i18n) =>
         i18n._({
           id: 'holeDetection.noTargetKeepScale',
@@ -571,10 +561,12 @@ export function useHoleDetection({
       if (thenDetect) run().catch(failed)
       return
     }
-    const { centre: c, long } = paperRectangle(paper)
-    const half = long / 2
+    if ('object' in best) return applyObject(best.object, best.source, thenDetect)
     setScaleObject(undefined)
-    setTargetSource('paper')
+    setTargetSource(best.source)
+    if (best.source !== 'paper') return applyFit(best.fit, thenDetect)
+    const { centre: c, long } = best
+    const half = long / 2
     // the square about the paper's longer side, as a face plane: the scale without a target
     onFace({
       centre: c,
@@ -584,7 +576,7 @@ export function useHoleDetection({
         { x: c.x + half, y: c.y + half },
         { x: c.x - half, y: c.y + half },
       ],
-      outer: paperLong / 2,
+      outer: PAPER_LONG / 2,
     })
     awaiting.current = thenDetect
     say((_, i18n) =>
@@ -1108,9 +1100,6 @@ function caliberChoice(
   return { candidates, caliber }
 }
 
-/** Where the target or scale of the first chip came from. */
-type TargetSource = 'detected' | 'guessed' | 'object' | 'object-guessed' | 'paper'
-
 /** True when a caliber change should re-search for a catalogue cartridge on the sheet. */
 function shouldRetryReference(
   refs: TargetSheet['references'],
@@ -1155,7 +1144,7 @@ function matchesObjectCalibration(refs: TargetSheet['references'], cal: Referenc
 function isPaperCalibration(refs: TargetSheet['references']): boolean {
   if (refs.length !== 1) return false
   const [ref] = refs
-  const side = toSi('length', paperLong)
+  const side = toSi('length', PAPER_LONG)
   return ref?.kind === 'rectangle' && Math.abs(ref.width - side) <= 1e-9 && Math.abs(ref.height - side) <= 1e-9
 }
 

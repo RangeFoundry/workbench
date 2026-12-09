@@ -11,6 +11,25 @@ import { Point } from '@rangefoundry/shot-groups';
 import { z } from 'zod';
 
 // @public
+export type BestTarget<F extends PrintedFace> = {
+    source: 'detected' | 'guessed';
+    fit: FaceFit<F>;
+} | {
+    source: 'object' | 'object-guessed';
+    object: ReferenceObjectFit;
+} | {
+    source: 'paper';
+    centre: Point;
+    long: number;
+};
+
+// @public
+export function bestTarget<F extends PrintedFace>(search: FaceSearch<F>, paper: readonly Point[], referenceObject: ReferenceObjectFit | undefined, input: {
+    calibrated: boolean;
+    replacePaper?: boolean | undefined;
+}): BestTarget<F> | undefined;
+
+// @public
 export const clamp: (v: number, lo: number, hi: number) => number;
 
 // @public
@@ -46,6 +65,9 @@ export type EuroCoinSpec = {
     readonly diameterMm: number;
     readonly look: EuroCoinLook;
 };
+
+// @public
+export const FACE_LONG: number;
 
 // @public
 export type FaceFit<F extends PrintedFace = PrintedFace> = FacePlane & {
@@ -105,6 +127,9 @@ export type FaceSearch<F extends PrintedFace = PrintedFace> = {
     alike: FaceFit<F>[];
     sure: boolean;
 };
+
+// @public
+export const fallbackHole: number;
 
 // @public
 export function findFace<F extends PrintedFace = PrintedFace>(image: RgbaImage, faces: readonly F[], scale?: number, hole?: number): FaceSearch<F>;
@@ -331,6 +356,9 @@ export function onPhoto<F extends PrintedFace = PrintedFace>(search: FaceSearch<
 export function otsu(hist: Float64Array, n: number): number;
 
 // @public
+export const PAPER_LONG: number;
+
+// @public
 export function paperOutline(image: RgbaImage): Point[];
 
 // @public
@@ -451,7 +479,24 @@ export type Ring = {
 export type RunModel = (input: ModelTensor) => Promise<ModelTensor>;
 
 // @public
+export function searchFaceAndObject<F extends PrintedFace>(image: RgbaImage, paper: readonly Point[], input: TargetSearchOptions<F>): {
+    found: FaceSearch<F>;
+    foundObject: ReferenceObjectFit | undefined;
+};
+
+// @public
 export function shareInside(e: Ellipse, w: number, h: number): number;
+
+// @public
+export type TargetSearchOptions<F extends PrintedFace> = {
+    faces: readonly F[];
+    cartridges?: readonly ReferenceCartridge[] | undefined;
+    pxPerMm?: number | undefined;
+    holeMm?: number | undefined;
+};
+
+// @public
+export type TargetSource = 'detected' | 'guessed' | 'object' | 'object-guessed' | 'paper';
 
 // @public
 export class UntrainedScaleError extends RangeError {
