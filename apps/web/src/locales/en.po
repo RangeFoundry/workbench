@@ -716,7 +716,7 @@ msgid "powderTune.addString"
 msgstr "Add a string"
 
 msgid "powderTune.emptyPrompt"
-msgstr "Add a string, or open this page from the Measurements tab of a load with chronograph strings mapped to charges."
+msgstr "Add a string, or open this page from the Chrono tab of a load with chronograph strings mapped to charges."
 
 msgid "powderDesigner.addOneIngredient"
 msgstr "Add at least one ingredient."
@@ -1288,26 +1288,14 @@ msgstr "Bullets ({count})"
 msgid "bullets.filtered"
 msgstr "Bullets, {filters}"
 
-msgid "interiorInput.formA"
-msgstr "Burn form a"
-
 msgid "recordFields.burnFormA"
 msgstr "Burn form a"
-
-msgid "interiorInput.formM"
-msgstr "Burn form m"
 
 msgid "recordFields.burnFormM"
 msgstr "Burn form m"
 
-msgid "interiorInput.formQ"
-msgstr "Burn form q"
-
 msgid "recordFields.burnFormQ"
 msgstr "Burn form q"
-
-msgid "interiorInput.formZ1"
-msgstr "Burn form z1"
 
 msgid "recordFields.burnFormZ1"
 msgstr "Burn form z1"
@@ -1739,7 +1727,7 @@ msgid "caseEditor.cartridgeFirst"
 msgstr "Choose a cartridge first"
 
 msgid "powderTune.chooseLoad"
-msgstr "Choose a load; it opens in the workbench, where its Measurements link fits the powder."
+msgstr "Choose a load; it opens in the workbench, where the link in its Chrono tab fits the powder."
 
 msgid "bulletPhoto.chooseHelp"
 msgstr "Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded."
@@ -1773,6 +1761,9 @@ msgstr "Chrome, Edge: Install in the address bar or the browser menu."
 
 msgid "sessionSummary.chronoFile"
 msgstr "Chronograph file"
+
+msgid "standardBadge.cip"
+msgstr "CIP: the permanent international commission for the proof of small arms"
 
 msgid "targetEditor.circularEstimateAssumesCircular"
 msgstr "Circular estimate {value} {unit}, {interval}; assumes circular spread."
@@ -2822,6 +2813,9 @@ msgstr "Extreme spread ({unit})"
 msgid "values.extruded"
 msgstr "extruded"
 
+msgid "interiorInput.formA"
+msgstr "Factor a"
+
 msgid "log.factoryAmmunition"
 msgstr "Factory ammunition"
 
@@ -2941,6 +2935,9 @@ msgstr "Firearms, {filters}"
 
 msgid "caseGroup.timesFiredHelp"
 msgstr "Firings of these cases so far."
+
+msgid "interiorInput.formM"
+msgstr "First exponent m"
 
 msgid "powderDesigner.fitPowderChronographStrings"
 msgstr "Fit a powder from chronograph strings"
@@ -4641,7 +4638,7 @@ msgid "states.noMatch.firearms"
 msgstr "No firearms match these filters."
 
 msgid "powderTune.noFit"
-msgstr "No fit: open this page from a saved load's Measurements tab."
+msgstr "No fit: open this page from a saved load's Chrono tab."
 
 msgid "powderCompare.noModel"
 msgstr "No fitted model parameters"
@@ -5037,10 +5034,10 @@ msgid "home.open.groups"
 msgstr "Open shot groups"
 
 msgid "powderTune.openMeasurements"
-msgstr "Open the Measurements tab"
+msgstr "Open the Chrono tab"
 
 msgid "powderTune.openLoadInWorkbench"
-msgstr "Open this load in the workbench and follow its Measurements link to fit a powder."
+msgstr "Open this load in the workbench and follow the link in its Chrono tab to fit a powder."
 
 msgid "values.openMeplat"
 msgstr "open-meplat"
@@ -5605,15 +5602,6 @@ msgstr "Published"
 
 msgid "targetEditor.purple"
 msgstr "Purple"
-
-msgid "recordActions.intoBullet"
-msgstr "Put this bullet into ‘{name}’"
-
-msgid "recordActions.intoCartridge"
-msgstr "Put this cartridge into ‘{name}’"
-
-msgid "recordActions.intoPowder"
-msgstr "Put this powder into ‘{name}’"
 
 msgid "bulletCompare.quantity"
 msgstr "Quantity"
@@ -6269,6 +6257,12 @@ msgstr "Sébert factor"
 msgid "values.secant"
 msgstr "secant"
 
+msgid "interiorInput.formQ"
+msgstr "Second exponent q"
+
+msgid "interiorInput.formZ1"
+msgstr "Second stage from z1"
+
 msgid "disciplines.row.section"
 msgstr "Section"
 
@@ -6680,8 +6674,14 @@ msgstr "Start"
 msgid "continueStrip.start"
 msgstr "Start a load"
 
+msgid "bulletCompare.newLoad"
+msgstr "Start a new load"
+
 msgid "recordActions.newLoad"
 msgstr "Start a new load"
+
+msgid "bulletCompare.newLoadFor"
+msgstr "Start a new load with {name}"
 
 msgid "caseEditor.product"
 msgstr "Start from a case product"
@@ -7675,10 +7675,13 @@ msgstr "Usable in the workbench as {name} (your design)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
 
-msgid "bulletCompare.useInWorkbench"
-msgstr "Use in workbench"
+msgid "bulletCompare.useInThisLoadFor"
+msgstr "Use {name} in this load ‘{load}’"
 
-msgid "bulletRecord.useInWorkbench"
+msgid "recordActions.useInThisLoad"
+msgstr "Use in this load"
+
+msgid "bulletCompare.useInWorkbench"
 msgstr "Use in workbench"
 
 msgid "recordActions.useInWorkbench"

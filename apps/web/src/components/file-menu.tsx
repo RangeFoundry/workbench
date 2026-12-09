@@ -137,6 +137,9 @@ const plain =
 /** Shown when a manufacturer that came with a record could not be kept in the browser. */
 const noMaker = msg('Its manufacturer could not be kept in this browser; Save still writes it into the file.')
 
+/** Set once this browser has shown `noStorage`. */
+const storageNotedKey = 'storageNoted'
+
 /** Said once the browser refuses persistent storage. */
 const noStorage = msg(
   'The browser did not grant persistent storage and may clear its records; Export all keeps a copy.',
@@ -172,8 +175,8 @@ export interface FileMenuHandle {
   open(record: UserRecord): Promise<boolean>
   /** The id of the record shown, undefined until it is saved or opened. */
   id(): string | undefined
-  /** Saves the record as the menu's Save does. */
-  save(): void
+  /** Saves the record as the menu's Save does; true once it is saved. */
+  save(): Promise<boolean>
   /** Opens a file as the menu's "Open file" does. */
   openFile(): void
   /** The state of the record shown. */
@@ -246,6 +249,7 @@ function draftText(
   args: Parameters<typeof stateText>[0],
   known: string | undefined,
   { t, language }: Translator,
+  changedAt: string,
 ): StateText {
   const { saved, dirty, unsaved } = args
   if (saved && !dirty) {
@@ -256,10 +260,10 @@ function draftText(
     }
   }
   if (!unsaved) return stateText(args, t)
+  const draft = t('Draft, autosaved {time}', { time: clockTime(changedAt, language) ?? '' })
   return {
-    text: saved ? t('Draft in this browser, changed since {file}', { file: saved.file }) : t('Draft in this browser'),
-    brief: t('Draft in this browser'),
-    word: t('Draft'),
+    text: saved ? t('{draft}, changed since {file}', { draft, file: saved.file }) : draft,
+    brief: draft,
   }
 }
 
@@ -724,9 +728,10 @@ function ImportReport({ report, onClose, onReplace }: { report: Report; onClose:
   const { i18n } = useLingui()
   const { t } = tr
   const said = report.said(tr)
+  const nothing = report.added + report.equal === 0 && !said.invalid && !said.conflicts
   return (
     <>
-      <p>{said.summary}</p>
+      <p>{nothing ? t('Nothing was imported.') : said.summary}</p>
       {said.invalid && <p>{said.invalid}</p>}
       {said.held && <p>{said.held}</p>}
       {report.skipped.length > 0 && (
@@ -737,6 +742,13 @@ function ImportReport({ report, onClose, onReplace }: { report: Report; onClose:
             </li>
           ))}
         </ul>
+      )}
+      {report.skipped.length > 0 && (
+        <p>
+          {t(
+            'Open or paste what Save or Copy JSON wrote. Import takes what Export all wrote. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
+          )}
+        </p>
       )}
       {report.notes.length > 0 && (
         <ul className="file-skipped">
@@ -942,6 +954,8 @@ function FileMenuOf<K extends UserRecordKind>({
   const handle = useRef<FileSystemFileHandle | undefined>(undefined)
   /** The record's saved time as this tab last opened or saved it. */
   const known = useRef<string | undefined>(undefined)
+  /** Counts the records shown in turn: a browser save that ends after another is shown leaves that one's state alone. */
+  const shown = useRef(0)
   const [saved, setSaved] = useState<{ file: string; json: string }>()
   const tr = useTranslation()
   const host = usePageHost()
@@ -990,7 +1004,7 @@ function FileMenuOf<K extends UserRecordKind>({
   const { dirty, unsaved } = unsavedState(saved, now, autosaved, kept, initial.current)
   // Save and Open file of the menu, for a page's own commands (the workbench search)
   const commands = {
-    save: () => act(msg('Save failed: {error}'), () => save(false))(),
+    save: () => run(msg('Save failed: {error}'), () => save(false)),
     openFile: () => act(msg('Open failed: {error}'), open)(),
   }
   useShortcuts({
@@ -999,6 +1013,9 @@ function FileMenuOf<K extends UserRecordKind>({
     open: commands.openFile,
   })
   const keyNow = (d: unknown) => keyOf(d, nameKey ?? '')
+  // the draft is written on every change and again when it is restored (use-load-tabs.ts): that is its autosave time
+  const [changedAt, setChangedAt] = useState(() => new Date().toISOString())
+  useEffect(() => setChangedAt(new Date().toISOString()), [now])
   const latest = useRef({ unsaved, now, saved, use, openShared, keyNow, t, ...commands })
   latest.current = { unsaved, now, saved, use, openShared, keyNow, t, ...commands }
   const unsavedCallback = useRef(onUnsaved)
@@ -1056,6 +1073,7 @@ function FileMenuOf<K extends UserRecordKind>({
     () => ({
       startNew(next?: unknown, then?: () => unknown) {
         const start = () => {
+          shown.current++
           id.current = undefined
           handle.current = undefined
           known.current = undefined
@@ -1084,6 +1102,8 @@ function FileMenuOf<K extends UserRecordKind>({
         unsaved: latest.current.unsaved,
       }),
       restore(state) {
+        shown.current++
+        setChangedAt(new Date().toISOString())
         id.current = state.id
         handle.current = state.handle
         known.current = state.known
@@ -1103,7 +1123,7 @@ function FileMenuOf<K extends UserRecordKind>({
   )
 
   const args = { saved, dirty, autosaved, kept, keptFailure, unsaved }
-  const state = drafted ? draftText(args, known.current, tr) : stateText(args, t)
+  const state = drafted ? draftText(args, known.current, tr, changedAt) : stateText(args, t)
   const ready = allowedFolder(folder)
   // in a page bar the state and messages are its status line: one line, the whole text in its tooltip
   const bar = useContext(BarStatus)
@@ -1124,13 +1144,21 @@ function FileMenuOf<K extends UserRecordKind>({
     />
   )
 
-  /** Runs a file action; a failure is shown (`failed` is its message with `{error}`), not thrown. */
-  const act = (failed: Message, f: () => Promise<void>) => () => {
+  /** Runs a file action, true when it returned true; a failure is shown (`failed` is its message with `{error}`), not thrown. */
+  const run = (failed: Message, f: () => Promise<unknown>) => {
     setMessage()
     setFailure()
+    setStorageNote(false)
     problemSaid.current = false
-    f().catch((e: unknown) => setFailure(({ t }) => t(failed, { error: storeErrorText(e, t) })))
+    return f().then(
+      (done) => done === true,
+      (e: unknown) => {
+        setFailure(({ t }) => t(failed, { error: storeErrorText(e, t) }))
+        return false
+      },
+    )
   }
+  const act = (failed: Message, f: () => Promise<unknown>) => () => void run(failed, f)
 
   /** The record to write and its checked file text; undefined after showing why not. */
   async function prepareSave(as: boolean) {
@@ -1194,15 +1222,18 @@ function FileMenuOf<K extends UserRecordKind>({
     setSaved({ file: written.name, json: keyOf(data, nameKey ?? '') })
     // the copy is what the page shows now
     if (autosaved && as) onOpen(data, name, record)
+    return true
   }
 
   /** The browser record, no file; a refusal is shown with Export as the way out. */
   async function saveInBrowser() {
+    const at = shown.current
     const prepared = await prepareSave(false)
     if (!prepared) return
     const { record } = prepared
     const stored = await storedRecord(record.id).catch(() => undefined)
     if (!(await newerGuard(() => known.current, t)(stored?.saved))) return keptNewer()
+    if (shown.current !== at) return
     // a store that wrote the load and then failed: a retry writes the same record, not a second one
     id.current = record.id
     try {
@@ -1215,10 +1246,12 @@ function FileMenuOf<K extends UserRecordKind>({
         }),
       )
     }
+    if (shown.current !== at) return
     known.current = record.saved
     setSaved({ file: `${name} (browser)`, json: keyOf(data, nameKey ?? '') })
     void noteStorage()
     noteInstall()
+    return true
   }
 
   /** The record's file with its id; nothing else changes, and a cancelled dialog writes nothing. */
@@ -1264,6 +1297,7 @@ function FileMenuOf<K extends UserRecordKind>({
       onStored?.()
     }
     onOpen(record.data as Of<K>['data'], record.name, record)
+    shown.current++
     id.current = undefined
     handle.current = undefined
     known.current = undefined
@@ -1284,10 +1318,15 @@ function FileMenuOf<K extends UserRecordKind>({
     } catch {}
   }
 
-  /** States once when the browser refuses persistent storage after a write. */
+  /** States once in this browser, until the next action, when it refuses persistent storage after a write; Saved loads keeps saying it. */
   const noteStorage = () =>
     requestPersistentStorage().then((ok) => {
-      if (!ok) setStorageNote(true)
+      if (ok) return
+      try {
+        if (localStorage.getItem(storageNotedKey)) return
+        localStorage.setItem(storageNotedKey, '1')
+      } catch {}
+      setStorageNote(true)
     })
 
   async function copy(text: string, what: Message) {
@@ -1411,6 +1450,7 @@ function FileMenuOf<K extends UserRecordKind>({
     await keepLinked(record, carried)
     carriedMakers.current = makerRecordsOf(record, carried)
     onOpen(record.data as Of<K>['data'], record.name, record)
+    shown.current++
     id.current = record.id
     handle.current = opened
     known.current = record.saved

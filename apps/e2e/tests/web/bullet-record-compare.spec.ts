@@ -56,7 +56,7 @@ test('on a phone the bullet record keeps Use in workbench in view and the full n
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/bullets/fixture-bullet-168')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fixture Bullets 30 Cal 168 gr HPBT Fixture')
-  const workbench = page.locator('main .phone-action')
+  const workbench = page.locator('main .record-phone-action a')
   await expect(workbench).toBeVisible()
   await expect(workbench).toHaveAttribute('href', based('/workbench/?bullet=fixture-bullet-168'))
   // the drawing and the data follow it

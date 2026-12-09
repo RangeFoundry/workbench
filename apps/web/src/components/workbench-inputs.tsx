@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { basePath } from '@/platform/build-env.ts'
 import dynamic from '@/platform/dynamic.tsx'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
@@ -93,6 +94,7 @@ import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts
 import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
 import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
+import { refusalOf } from './workbench-readouts.tsx'
 
 loadEnglish(englishMessages)
 
@@ -880,7 +882,7 @@ function fieldPlaceholder(
           grooveDiameter: bore.grooveDiameter,
         }),
       )
-  if (key === 'sebert') return 'Lagrange'
+  if (key === 'sebert') return t('not set')
   if (key.startsWith('form')) return t('constant')
   if (fromRecord !== undefined) return (s: UnitSystem) => formatQuantity(quantity, s, fromRecord)
   return t('not set')
@@ -1101,6 +1103,12 @@ function seatingAction(
   }
 }
 
+/** The sentence of a run the model refused, at the field it names; an edit since (`changed`) leaves it to the next run. */
+function refusedAt(outcome: Outcome | undefined, changed: boolean, key: string, t: Translator['t'], i18n: I18n) {
+  const refused = changed ? undefined : refusalOf(outcome, t, i18n)
+  return refused?.field === key ? refused.line : undefined
+}
+
 /** The notes of the shown result about one input, as its hint. */
 function useFieldHint(field: string): FieldHint | undefined {
   const notes = useResult().resultNotes?.filter((n) => n.field === field) ?? []
@@ -1159,6 +1167,7 @@ function LoadField({ name: key }: { name: string }) {
     firearmList,
     firearm,
     outcome,
+    changed,
     refusals,
     untyped,
     ladder,
@@ -1180,6 +1189,7 @@ function LoadField({ name: key }: { name: string }) {
   const fromRecord = recordBore?.[key as keyof typeof recordBore]
   const flag = seatingFlag(key, seated, previewed, fields, seatedSources, t)
   const toDefault = resetsToDefault(key, suggestions, origin)
+  const refused = refusedAt(outcome, changed, key, t, i18n)
   return (
     <NumberField
       spec={spec}
@@ -1236,7 +1246,7 @@ function LoadField({ name: key }: { name: string }) {
       }
       // in the units the field shows, so a unit switch rewrites a shown message
       error={
-        props.error &&
+        [props.error, refused].some(Boolean) &&
         ((s) =>
           (key === 'travel'
             ? travelCause({ travel: fields.travel?.si, seated: seated.travel, barrel: seated.barrelField }, s, t)
@@ -1246,7 +1256,8 @@ function LoadField({ name: key }: { name: string }) {
           // a message a run set, as the engraving values needing each other
           (typeof props.error === 'string'
             ? translateMessage(heldRefusalText(props.error, refusals[key]), i18n)
-            : undefined))
+            : undefined) ??
+          refused)
       }
       flag={flag}
       hint={hint}
@@ -1922,6 +1933,15 @@ function GunPicker() {
           },
         }}
         clear={{ label: t('Clear the firearm'), onClear: () => pickFirearm(null) }}
+        // an empty library: the list offers the way to fill it, in a new tab beside the load
+        {...(firearms.length === 0 && {
+          extra: [{ id: 'add', label: t('Add a firearm (opens a new tab)') }],
+          onExtra: () => {
+            window.open(`${basePath}/firearms/`, '_blank', 'noopener')
+            // back in this tab, the library holds the firearm added there
+            window.addEventListener('focus', () => void readDesigns(), { once: true })
+          },
+        })}
       />
       <FirearmChooser
         opened={dialog.opened}
@@ -2017,7 +2037,8 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
   return (
     <Button
       className={panel ? 'card-reset' : undefined}
-      size="compact-xs"
+      // the page's Reset all at the row height, past the 24 px target size (WCAG 2.5.8)
+      size={panel ? 'compact-xs' : controlSize.row.button}
       variant="default"
       disabled={count === 0}
       // a card's reset names its card, as its More does

@@ -68,6 +68,8 @@ export interface DirectoryColumn<T> {
   wide?: boolean
   /** At the header's end, after its label: a scale's ticks. */
   head?: ReactNode
+  /** Before the facts line of a phone row, where the column is hidden: the source's mark. */
+  phone?: (row: T) => ReactNode
 }
 
 /** In the order ticked, at most `max`; a row `can` refuses gets no box, and a shift click ticks the rows from the box clicked before. */
@@ -670,7 +672,10 @@ function DirectoryRow<T extends { id: string }>({
             >
               {c.cell(row, -1)}
             </Link>
-            <span className="facts">{facts(row)}</span>
+            <span className="facts">
+              {columns.map((x) => x.phone && <span key={x.key}>{x.phone(row)} </span>)}
+              {facts(row)}
+            </span>
             {action && (
               <span className="phone-action" data-col="action">
                 {action}

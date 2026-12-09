@@ -79,7 +79,7 @@ test("clearing a revolver's firearm drops its cylinder gap leak and reruns the l
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page, 'en', revolver)
   await charge(page).press('Control+Enter')
-  await expect(page.getByText(/^Run \d/)).toBeAttached({ timeout: 15_000 })
+  await expect(page.getByText(/^Result of \d/)).toBeAttached({ timeout: 15_000 })
   await runSettled(page)
   const before = await resultLine(page).textContent()
   await loadForm(page).getByRole('button', { name: 'Clear the firearm' }).click()

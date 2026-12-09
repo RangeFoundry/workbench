@@ -17,7 +17,7 @@ const loadTabs = (page: Page) => page.locator('.load-tabs .load-tab-name')
 /** Edits the stored fixture load into a draft of this tab. */
 async function keepDraft(page: Page) {
   await charge(page).fill('2.45')
-  await expect(page.locator('.file-state-brief')).toHaveText('Draft in this browser')
+  await expect(page.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
 }
 
 const secondLoad = {
@@ -55,7 +55,7 @@ for (const [name, open] of firsts)
     await open(page, link)
     await expect(loadTabs(page)).toHaveCount(2)
     await expect(charge(page)).not.toHaveValue('2.45')
-    await page.locator('.load-tabs .load-tab-name:not([aria-current])').click()
+    await page.locator('.load-tabs .load-tab-name[aria-selected="false"]').click()
     await expect(charge(page)).toHaveValue('2.45')
   })
 
@@ -106,6 +106,6 @@ test('a new load is what a reload shows, the earlier draft staying behind it', a
   await page.reload()
   await expect(loadTabs(page)).toHaveCount(2)
   await expect(start).toBeVisible()
-  await page.locator('.load-tabs .load-tab-name:not([aria-current])').click()
+  await page.locator('.load-tabs .load-tab-name[aria-selected="false"]').click()
   await expect(charge(page)).toHaveValue('2.45')
 })

@@ -73,8 +73,8 @@ test.describe('on a 360 px touch screen', () => {
     await fitsTheScreen(page)
     await page.getByRole('tab', { name: 'Chart and ladder', exact: true }).click()
     await fitsTheScreen(page)
-    // Play and the speed end the results, which round their last half pixel away
-    const playback = page.locator('.play-controls').getByRole('button')
+    // Play and the speed under the chart, which round their last half pixel away
+    const playback = page.locator('.interior-chart').getByRole('button', { name: /^(Play|Playback speed)/ })
     await expect(playback).toHaveCount(2)
     for (const control of await playback.all()) await expect(control).toBeInViewport({ ratio: 0.9 })
     await page.getByRole('tab', { name: 'Range', exact: true }).click()

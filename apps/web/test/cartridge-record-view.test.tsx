@@ -75,7 +75,10 @@ describe('the cartridge list row', () => {
     caseType: 'rimless' as const,
   }
   const facts = (preset: PresetId) =>
-    html(preset, <CartridgeList packed={packCartridges([row])} />).match(/<span class="facts">(.*?)<\/span>/)?.[1]
+    html(preset, <CartridgeList packed={packCartridges([row])} />).match(
+      // after the source mark, which leads the line where the Source column is hidden
+      /<span class="facts">.*?>([^<>]*·[^<>]*)</,
+    )?.[1]
 
   it('puts the facts line under the name in the preset units', () => {
     expect(facts('metric-grams')).toBe('.308 · L3 51.18 mm · L6 71.12 mm · 4150 bar · rimless')
@@ -89,7 +92,7 @@ describe('a cartridge record without values', () => {
 
   it('is marked as a gap: badge, one line, no unit switch or designer link', () => {
     const page = html('metric-grams', <Cartridge c={gap} />)
-    expect(text(page)).toMatch(/^308 Win\. CIP Gap /)
+    expect(text(page)).toMatch(/^308 Win\. CIP .*? Gap 308 Winchester/)
     expect(text(page)).toContain('No dimensions or pressures in this record')
     expect(page).not.toContain('role="radiogroup"')
     expect(page).not.toContain('/cartridges/designer')

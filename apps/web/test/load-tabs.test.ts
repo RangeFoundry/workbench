@@ -3,12 +3,12 @@ import { expect, it, vi } from 'vitest'
 import { english } from '../src/i18n/translate.ts'
 import {
   duplicateStored,
+  fullName,
   generatedName,
   type LoadRecord,
   loadGroups,
   loadName,
   renameStored,
-  shortName,
   tabAfterClose,
   tabTitles,
 } from '../src/lib/load-tabs.ts'
@@ -130,21 +130,19 @@ it('titles a group by the cartridge lookup, not by the record names', () => {
   ])
 })
 
-it('generates a name from the cartridge, bullet, powder and charge, else "New load"', () => {
+it('generates the short name "cartridge · powder charge", else the bullet, else "New load"; the long name lists every record', () => {
+  const parts = {
+    cartridge: '308 Win.',
+    bullet: 'Bravo Ridge',
+    powder: 'Delta Powder Co. Fast',
+    powderName: 'Fast',
+    charge: '43.5 gr',
+  }
+  expect(generatedName(parts, english.t)).toBe('308 Win. · Fast 43.5 gr')
+  expect(fullName(parts, english.t)).toBe('308 Win., Bravo Ridge, Delta Powder Co. Fast 43.5 gr')
   expect(generatedName({}, english.t)).toBe('New load')
-  expect(
-    generatedName(
-      {
-        cartridge: '308 Win.',
-        bullet: 'Bravo Ridge',
-        powder: 'Delta Fast',
-        charge: '43.5 gr',
-      },
-      english.t,
-    ),
-  ).toBe('308 Win., Bravo Ridge, Delta Fast 43.5 gr')
   expect(generatedName({ cartridge: '308 Win.' }, english.t)).toBe('308 Win.')
-  expect(generatedName({ bullet: 'Bravo Ridge', charge: '43.5 gr' }, english.t)).toBe('Bravo Ridge, 43.5 gr')
+  expect(generatedName({ bullet: 'Bravo Ridge' }, english.t)).toBe('Bravo Ridge')
 })
 
 it('uses the typed name; an empty or blank one falls back to the generated name', () => {
@@ -165,14 +163,6 @@ it('keys a saved load by name and data; a rename of the saved key changes only t
   expect(namedKey(data, 'A')).not.toBe(namedKey(data, 'B'))
   expect(namedKey(data, 'A')).toBe(namedKey({ origin: 'user', charge: { value: 3 } }, 'A'))
   expect(renamedKey(namedKey(data, 'A'), 'B')).toBe(namedKey(data, 'B'))
-})
-
-it('names the switcher by the typed name, else cartridge and powder, else the generated name', () => {
-  const generated = '308 Win., Demo 168, FP40 37 gr'
-  expect(shortName({ cartridge: '308 Win.', powder: 'FP40', generated })).toBe('308 Win. · FP40')
-  expect(shortName({ custom: 'Ladder', cartridge: '308 Win.', generated })).toBe('Ladder')
-  expect(shortName({ custom: ' ', cartridge: '308 Win.', generated })).toBe('308 Win.')
-  expect(shortName({ generated: 'New load' })).toBe('New load')
 })
 
 it('renames and copies the stored load, not the older copy of the list', async () => {

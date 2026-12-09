@@ -16,7 +16,6 @@ import {
   percentOfPressureLimit,
   rangeCardNote,
   resultBand,
-  resultTabsFit,
   shownWarnings,
   solidFillWarning,
   statusText,
@@ -251,20 +250,6 @@ describe('mainStep', () => {
     expect(mainStep(3, 'down')).toBe(0)
     expect(mainStep(5, 'around')).toBe(2)
     expect(mainStep(1, 'around')).toBe(0)
-  })
-})
-
-describe('tabsThatFit', () => {
-  // the result tabs that fit their row; the rest go into the More menu
-  it('keeps every tab that fits', () => {
-    expect(resultTabsFit([50, 60, 70], 180)).toBe(3)
-  })
-  it('stops at the first tab past the room', () => {
-    expect(resultTabsFit([50, 60, 70], 179)).toBe(2)
-    expect(resultTabsFit([50, 60, 70], 49)).toBe(0)
-  })
-  it('keeps every tab before the row is measured', () => {
-    expect(resultTabsFit([50, 60], 0)).toBe(2)
   })
 })
 

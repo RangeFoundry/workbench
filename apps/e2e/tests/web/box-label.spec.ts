@@ -11,8 +11,8 @@ test.use({ deviceScaleFactor: 3 })
 
 /** The label in each language: German row names are longer, the label must still hold them. */
 const languages = [
-  { name: 'English', button: /^Print a box label of /, lot: 'Bullet G-0815' },
-  { name: 'German', button: /^Schachtel-Etikett von .* drucken$/, lot: 'Geschoss G-0815' },
+  { name: 'English', button: /^Box label of /, lot: 'Bullet G-0815' },
+  { name: 'German', button: /^Etikett von /, lot: 'Geschoss G-0815' },
 ]
 
 for (const language of languages)
@@ -123,7 +123,7 @@ test.describe('a printed box label opens its load', () => {
     await (await barButton(page, 'Save')).click()
     await expect(page.locator('.file-state')).toContainText('Saved')
     await openSaved(page)
-    await page.getByRole('button', { name: /^Print a box label of / }).click()
+    await page.getByRole('button', { name: /^Box label of / }).click()
     await page.emulateMedia({ media: 'print' })
     printed = {
       image: await page.locator('.box-labels .box-label-code').screenshot(),

@@ -226,16 +226,11 @@ html {
 }
 
 .brand .alpha-badge {
-  position: absolute;
-  bottom: -0.25rem;
-  left: 1.125rem;
-  /* an absolute box shrinks to the room right of `left`, which cut the label */
-  width: max-content;
-  max-width: none;
-  padding-inline: 3px;
-  letter-spacing: 0;
-  transform: translateX(-50%);
-  pointer-events: none;
+  margin-inline-start: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* element defaults: in the base layer, below Mantine's (layers.css), so a Mantine component's
@@ -746,6 +741,86 @@ td.nowrap {
   align-items: center;
 }
 
+/* a switch with its name before it; the row wraps a switch whole to the next line, and a long German switch under its name */
+.chart-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.chart-switch > span {
+  white-space: nowrap;
+}
+
+.chart-controls .mantine-SegmentedControl-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-control-row);
+}
+
+/* columns of one width, so another step's event text never changes the number of rows */
+.chart-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  align-items: center;
+  gap: var(--space-2xs) var(--space-sm);
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.chart-key[hidden] {
+  display: none;
+}
+
+/* a print shows the key a low window folds */
+@media print {
+  .chart-key[hidden] {
+    display: grid;
+  }
+}
+
+/* Data at the first row's end, beside the slow-down, so a phone's key ends on text */
+.chart-key .chart-data {
+  grid-row: 1;
+  grid-column: -2 / -1;
+  justify-self: end;
+}
+
+.chart-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.chart-key li:empty {
+  display: none;
+}
+
+.event-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+
+.limit-key {
+  flex: none;
+  width: 1.125rem;
+  border-top: 2px dashed var(--error-text);
+}
+
 .chart-tooltip dl {
   display: grid;
   grid-template-columns: auto auto;
@@ -1156,6 +1231,11 @@ td.nowrap {
   .workbench .bar-state .bar-result[data-stale],
   .workbench .bar-state .bar-warning {
     color: var(--warn-text);
+  }
+
+  /* a line that jumps to its field reads as a link */
+  .workbench button.bar-state .bar-warning {
+    text-decoration: underline;
   }
 
   /* the result footer: the label, then the values, then the state or the first warning */
@@ -1772,6 +1852,13 @@ td.nowrap {
   margin-bottom: var(--space-2xs);
 }
 
+/* the designer's "Started from" line: in the flow, so it covers no field */
+.grid-message {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
 /* a record search's list of matches over the page: its own edge and a shadow */
 .record-search-list {
   border: 1px solid var(--line);
@@ -1829,7 +1916,7 @@ td.nowrap {
 /* the cartridge designer: Symbol | Cartridge | Chamber, the unit once in the column header */
 .side-row {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(6rem, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 var(--space-xs);
   align-items: center;
   min-height: 1.75rem;
@@ -1842,8 +1929,17 @@ td.nowrap {
   font-weight: 600;
 }
 
+/* the CIP symbol, then its plain name */
 .side-row > .prop-label {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.25;
+}
+
+.side-symbol {
+  color: var(--ink);
   font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
 }
 
 /* the target face designer: a ring is its numbers, then its two colors; the column header names
@@ -2802,15 +2898,35 @@ td.nowrap {
   position: relative;
 }
 
-/* from 48em each open load is a tab of the strip: its name over its charge, peak and velocity */
+/* from 48em each open load is a tab, its name over its values; the row scrolls and fades at a hiding end */
+.load-tabs-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.load-tabs-scroll[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, black var(--space-lg));
+}
+
+.load-tabs-scroll[data-fade-end] {
+  mask-image: linear-gradient(to left, transparent, black var(--space-lg));
+}
+
+.load-tabs-scroll[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--space-lg),
+    black calc(100% - var(--space-lg)),
+    transparent
+  );
+}
+
 .load-tabs {
   display: flex;
   gap: var(--space-2xs);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
+  width: max-content;
 }
 
 .load-tab {
@@ -2819,7 +2935,7 @@ td.nowrap {
   display: flex;
   flex: none;
   align-items: center;
-  max-width: 15rem;
+  max-width: 8.5rem;
   min-height: 2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-default);
@@ -2853,15 +2969,22 @@ td.nowrap {
   align-items: center;
   gap: var(--space-2xs);
   max-width: 100%;
-  overflow: hidden;
   font-weight: 600;
+}
+
+.load-tab-label {
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .load-tab-values {
+  max-width: 100%;
+  overflow: hidden;
   color: var(--muted);
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .load-tab .load-close {
@@ -2871,14 +2994,9 @@ td.nowrap {
   justify-content: center;
 }
 
-/* beside the tabs the switcher is its chevron: the name field reaches over the tabs */
-.load-tabs ~ .load-switch-wrap .load-switch {
+/* beside the tabs the switcher is "All n" */
+.load-tabs-scroll ~ .load-switch-wrap .load-switch {
   width: auto;
-}
-
-.load-tabs ~ .load-switch-wrap .load-edit {
-  left: auto;
-  width: 14rem;
 }
 
 .load-switch {
@@ -2906,10 +3024,35 @@ td.nowrap {
   box-shadow: inset 0 0 0 1px var(--link);
 }
 
-/* the shown load's name edited in place: the field covers the switcher, which keeps its width */
-.load-edit {
+/* the rename field covers the start of the strip, which keeps its width; its hint hangs under it */
+.load-strip {
+  position: relative;
+}
+
+.load-edit-wrap {
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2xs);
+  width: min(20rem, 100%);
+}
+
+.load-edit-hint {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  margin-top: var(--space-2xs);
+  padding: 0 var(--space-2xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  background: var(--surface);
+  border-radius: var(--radius-default);
+}
+
+.load-edit {
+  flex: 1;
   min-width: 0;
   padding: 0 var(--space-xs);
   color: inherit;
@@ -2977,12 +3120,6 @@ td.nowrap {
       line-height: 1.0625rem;
     }
 
-    .page-bar:has(.load-strip) .page-bar-status > * {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     .page-bar:has(.load-strip) .page-bar-status .file-status {
       margin-inline-start: 0;
       font-size: var(--mantine-font-size-xs);
@@ -3000,8 +3137,8 @@ td.nowrap {
 }
 
 /* with the open loads as tabs the title block takes the room left, and the tabs scroll inside it: Run and the actions stay in view */
-.page-bar:has(.load-tabs) .page-bar-title,
-.page-bar:has(.load-tabs) .load-strip {
+.page-bar:has(.load-tabs-scroll) .page-bar-title,
+.page-bar:has(.load-tabs-scroll) .load-strip {
   flex: 0 1 auto;
   min-width: 0;
 }
@@ -3133,7 +3270,23 @@ td.nowrap {
 .saved-loads .saved-open {
   flex: 1 1 100%;
   min-width: 0;
+  height: auto;
+  min-height: var(--size-target);
   justify-content: flex-start;
+  text-align: start;
+}
+
+/* a long name wraps, never cut */
+.saved-loads .saved-open .mantine-Button-label {
+  white-space: normal;
+}
+
+.saved-actions {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-block: var(--space-2xs);
 }
 
 .saved-loads .saved-rename {
@@ -4089,30 +4242,16 @@ main .library-head.page-panel-head > .page-panel-title {
   column-gap: var(--space-sm-md);
 }
 
-/* one row of result tabs: the tabs that do not fit go into the More menu beside it */
+/* every result tab in the row: a narrow row wraps to a second line, so no tab hides */
 .workbench .result-tablist {
   flex: 1 1 0;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   min-width: 0;
-  overflow: hidden;
-}
-
-.workbench .result-tablist [data-moved] {
-  display: none;
 }
 
 .result-tabbar {
   display: flex;
   align-items: center;
-}
-
-.tabs-more[data-unused] {
-  visibility: hidden;
-}
-
-.tabs-more[data-active] {
-  text-decoration: underline 2px;
-  text-underline-offset: 0.25rem;
 }
 
 /* from 62em the readouts are a two-column label and value list, not tiles */
@@ -4336,6 +4475,13 @@ main .library-head.page-panel-head > .page-panel-title {
     height: auto;
     min-height: 160px;
     contain: size;
+  }
+
+  /* shortcut: a low window folds the chart key into a second control row, so the chart gives it 34 px; back to 160 px when the ladder grid leaves the results column */
+  @media (height < 56em) {
+    .workbench .plain-chart .echart > [role="img"] {
+      min-height: 126px;
+    }
   }
 }
 
@@ -5116,11 +5262,6 @@ main .library-head.page-panel-head > .page-panel-title {
   gap: var(--space-xs);
 }
 
-/* and an empty tab bar keeps its box, so the first result moves nothing (apart: no :has(), no rule) */
-.result[data-empty] .result-tabbar:not(:has([data-before-run])) {
-  visibility: hidden;
-}
-
 .next-steps h2 {
   margin: 0;
   font-size: var(--mantine-font-size-md);
@@ -5290,7 +5431,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .playback {
   --play-w: 76px;
   position: relative;
-  height: 28px;
+  height: var(--size-control-row);
   min-width: 0;
   margin: 4px 0 0;
   padding: 0;
@@ -5300,28 +5441,15 @@ main .library-head.page-panel-head > .page-panel-title {
 .play-controls {
   position: absolute;
   top: 0;
-  right: 0;
+  /* clear of the scroll edge, where an overlay scrollbar paints */
+  right: var(--space-xs);
   display: flex;
-  gap: 2px;
-  width: 64px;
 }
 
-.play-controls :is(.play-button, .play-speed) {
+.play-controls .play-button {
   flex: none;
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
-}
-
-.play-controls .play-speed {
-  width: 34px;
-}
-
-/* the 44 px touch width of the controls would push the speed past the screen's edge; outranks that rule in theme.css */
-@media (pointer: coarse) {
-  .playback .play-controls .play-button {
-    min-width: 28px;
-  }
+  width: var(--size-control-row);
+  height: var(--size-control-row);
 }
 
 /* the playback is for the screen: its display would otherwise win over .screen-only */
@@ -6739,7 +6867,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   /* the result tabs as one card: the tab bar on the surface color, the shown panel under it */
   .workbench .result-tabbar {
-    height: 2.125rem;
+    min-height: 2.125rem;
     padding: 0 var(--space-2xs);
     border: 1px solid var(--line);
     background: var(--surface);
@@ -9655,12 +9783,6 @@ main .session-shots th:nth-child(-n + 2) {
   font-weight: 400;
 }
 
-.side-row > .prop-label[title] {
-  cursor: help;
-  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
-  text-underline-offset: 0.2em;
-}
-
 .prop-grid .ref-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -10479,9 +10601,6 @@ main .page-bar h1 {
 
 .page-bar-status:has(> .bar-count):has(> .file-status) > .file-status {
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .page-bar-status:has(> .bar-count) > .file-status:has(> :not(:empty)) {
@@ -10542,6 +10661,26 @@ main .page-bar h1 {
 
 .safety-light:hover {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* a 320 px top bar has no room for the word beside the wordmark: the icon stays, the word names it for screen readers */
+@media (width < 22.5em) {
+  .top-end .safety-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .top-end .safety-light {
+    padding-inline: var(--space-xs);
+  }
+
+  .top-end .safety-light .mantine-Button-section {
+    margin: 0;
+  }
 }
 
 /* below 75em the bar is the first row of the page, so a title with the 1.4.12 text spacing or a
@@ -11271,13 +11410,24 @@ main .page-bar h1 {
   container: directory / inline-size;
 }
 
+/* the bullet list's maker in the name cell, only where its own column is hidden on a tablet */
+.name-maker {
+  display: none;
+  color: var(--muted);
+}
+
 /* a tablet's list box: the columns of a wide box and the burn rate's scale give their room to the
    name, which a 768 px window left none, and the Sort shows to sort by the hidden columns; a print
    keeps every column */
+
 @media screen {
   @container directory (width < 64rem) {
     .directory-table .wide-only {
       display: none;
+    }
+
+    .directory-table .name-maker {
+      display: inline;
     }
 
     .directory:has(.wide-only) > .directory-filters > .sort-select {
@@ -11499,6 +11649,11 @@ main .page-bar h1 {
        at most */
     .directory-table tr[data-row] {
       height: 4rem;
+    }
+
+    /* a phone row names the maker in its facts line */
+    .directory-table .name-maker {
+      display: none;
     }
 
     .directory-table td.name-cell > * {
@@ -11901,18 +12056,52 @@ main .page-panel-head > .page-panel-title {
 }
 
 /* the record's primary action on a phone and tablet, where the bar keeps it behind Page actions */
-.phone-action {
+.record-phone-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
   margin: 0 0 var(--space-xs);
 }
 
-@media (width >= 75em) {
-  .phone-action {
+/* a designer's "Use in this load": in the drawing's head, over the drawing on a phone */
+.designer-head-action,
+.designer-phone-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.designer-head-action {
+  margin-inline-start: auto;
+}
+
+.designer-phone-action {
+  margin: 0 0 var(--space-xs);
+}
+
+@container page (width < 48em) {
+  .designer-head-action {
+    display: none;
+  }
+}
+
+@container page (width >= 48em) {
+  .designer-phone-action {
+    display: none;
+  }
+}
+
+/* the page's width, as the page bar's: a record in the narrow side pane keeps it too */
+@container page (width >= 75em) {
+  .record-phone-action {
     display: none;
   }
 }
 
 @media print {
-  .phone-action {
+  .record-phone-action,
+  .designer-head-action,
+  .designer-phone-action {
     display: none;
   }
 }
@@ -12782,9 +12971,29 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   margin-block-end: var(--space-2xs);
 }
 
-/* "Put this bullet into '<load>'": a long load name ends in an ellipsis, the accessible name stays whole */
+/* "Use in this load" over the load's name: a long name ends in an ellipsis, the accessible name stays whole */
 .use-into {
-  max-inline-size: 24rem;
+  max-inline-size: min(24rem, 100%);
+  height: auto;
+  min-height: var(--button-height);
+  padding-block: var(--space-2xs);
+}
+
+.use-into-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  line-height: 1.2;
+}
+
+.use-into-load {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* from 75em the bar's actions give way with that button, so the title keeps its room */
@@ -12984,4 +13193,23 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
     width: 2.75rem;
     height: 2.75rem;
   }
+}
+
+/* the workbench's status line: the result and the file state in one size and weight, the color telling their state */
+.page-bar-status :is(.bar-result, .file-state) {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* a page's status words are short: they wrap rather than cut, so no Tab stop and tooltip must reveal them */
+:is(.page-bar-status, .page-bar-status > *) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* the page's "..." toggle at the top of its two rows, level with the load picker */
+.page-bar:has(.load-strip) .page-bar-toggle {
+  align-self: start;
 }

@@ -951,9 +951,9 @@ msgstr "Fügen Sie eine Quelle hinzu, die das Land angibt."
 msgid "powderTune.addString"
 msgstr "Schussreihe hinzufügen"
 
-# en: "Add a string, or open this page from the Measurements tab of a load with chronograph strings mapped to charges."
+# en: "Add a string, or open this page from the Chrono tab of a load with chronograph strings mapped to charges."
 msgid "powderTune.emptyPrompt"
-msgstr "Fügen Sie eine Schussreihe hinzu oder öffnen Sie diese Seite über den Tab Messungen einer Laborierung mit Chronographen-Schussreihen, die Treibladungen zugeordnet sind."
+msgstr "Fügen Sie eine Schussreihe hinzu oder öffnen Sie diese Seite über den Tab Chrono einer Laborierung mit Chronographen-Schussreihen, die Treibladungen zugeordnet sind."
 
 # en: "Add at least one ingredient."
 msgid "powderDesigner.addOneIngredient"
@@ -1716,32 +1716,16 @@ msgid "bullets.filtered"
 msgstr "Geschosse, {filters}"
 
 # en: "Burn form a"
-msgid "interiorInput.formA"
-msgstr "Abbrandform a"
-
-# en: "Burn form a"
 msgid "recordFields.burnFormA"
 msgstr "Abbrandform a"
-
-# en: "Burn form m"
-msgid "interiorInput.formM"
-msgstr "Abbrandform m"
 
 # en: "Burn form m"
 msgid "recordFields.burnFormM"
 msgstr "Abbrandform m"
 
 # en: "Burn form q"
-msgid "interiorInput.formQ"
-msgstr "Abbrandform q"
-
-# en: "Burn form q"
 msgid "recordFields.burnFormQ"
 msgstr "Abbrandform q"
-
-# en: "Burn form z1"
-msgid "interiorInput.formZ1"
-msgstr "Abbrandform z1"
 
 # en: "Burn form z1"
 msgid "recordFields.burnFormZ1"
@@ -2315,9 +2299,9 @@ msgstr "Wählen"
 msgid "caseEditor.cartridgeFirst"
 msgstr "Zuerst eine Patrone wählen"
 
-# en: "Choose a load; it opens in the workbench, where its Measurements link fits the powder."
+# en: "Choose a load; it opens in the workbench, where the link in its Chrono tab fits the powder."
 msgid "powderTune.chooseLoad"
-msgstr "Wählen Sie eine Laborierung; sie öffnet sich in der Werkbank, wo ihr Link in den Messungen das Treibladungspulver anpasst."
+msgstr "Wählen Sie eine Laborierung; sie öffnet sich in der Werkbank, wo der Link in ihrem Tab Chrono das Treibladungspulver anpasst."
 
 # en: "Choose a photograph of the bullet beside a ruler, or try the sample. It is never uploaded."
 msgid "bulletPhoto.chooseHelp"
@@ -2362,6 +2346,10 @@ msgstr "Chrome, Edge: Installieren in der Adressleiste oder im Browsermenü."
 # en: "Chronograph file"
 msgid "sessionSummary.chronoFile"
 msgstr "Chronograph-Datei"
+
+# en: "CIP: the permanent international commission for the proof of small arms"
+msgid "standardBadge.cip"
+msgstr "C.I.P.: Ständige Internationale Kommission für die Prüfung von Handfeuerwaffen"
 
 # en: "Circular estimate {value} {unit}, {interval}; assumes circular spread."
 msgid "targetEditor.circularEstimateAssumesCircular"
@@ -3760,6 +3748,10 @@ msgstr "Größter Schussabstand ({unit})"
 msgid "values.extruded"
 msgstr "Röhrchenpulver"
 
+# en: "Factor a"
+msgid "interiorInput.formA"
+msgstr "Faktor a"
+
 # en: "Factory ammunition"
 msgid "log.factoryAmmunition"
 msgstr "Fabrikmunition"
@@ -3919,6 +3911,10 @@ msgstr "Schusswaffen, {filters}"
 # en: "Firings of these cases so far."
 msgid "caseGroup.timesFiredHelp"
 msgstr "Bisherige Abschüsse dieser Hülsen."
+
+# en: "First exponent m"
+msgid "interiorInput.formM"
+msgstr "Erster Exponent m"
 
 # en: "Fit a powder from chronograph strings"
 msgid "powderDesigner.fitPowderChronographStrings"
@@ -6184,9 +6180,9 @@ msgstr "Noch keine Schusswaffe in diesem Browser gespeichert"
 msgid "states.noMatch.firearms"
 msgstr "Keine Schusswaffen entsprechen diesen Filtern."
 
-# en: "No fit: open this page from a saved load's Measurements tab."
+# en: "No fit: open this page from a saved load's Chrono tab."
 msgid "powderTune.noFit"
-msgstr "Keine Anpassung: Öffnen Sie diese Seite aus den Messungen einer gespeicherten Laborierung."
+msgstr "Keine Anpassung: Öffnen Sie diese Seite aus dem Tab Chrono einer gespeicherten Laborierung."
 
 # en: "No fitted model parameters"
 msgid "powderCompare.noModel"
@@ -6712,13 +6708,13 @@ msgstr "Sitzungsübersicht öffnen"
 msgid "home.open.groups"
 msgstr "Schussbilder öffnen"
 
-# en: "Open the Measurements tab"
+# en: "Open the Chrono tab"
 msgid "powderTune.openMeasurements"
-msgstr "Reiter Messungen öffnen"
+msgstr "Tab Chrono öffnen"
 
-# en: "Open this load in the workbench and follow its Measurements link to fit a powder."
+# en: "Open this load in the workbench and follow the link in its Chrono tab to fit a powder."
 msgid "powderTune.openLoadInWorkbench"
-msgstr "Öffnen Sie diese Laborierung in der Werkbank und folgen Sie dem Link in ihren Messungen, um ein Treibladungspulver anzupassen."
+msgstr "Öffnen Sie diese Laborierung in der Werkbank und folgen Sie dem Link in ihrem Tab Chrono, um ein Treibladungspulver anzupassen."
 
 # en: "open-meplat"
 msgid "values.openMeplat"
@@ -7471,18 +7467,6 @@ msgstr "Veröffentlicht"
 # en: "Purple"
 msgid "targetEditor.purple"
 msgstr "Violett"
-
-# en: "Put this bullet into ‘{name}’"
-msgid "recordActions.intoBullet"
-msgstr "Dieses Geschoss in „{name}“ übernehmen"
-
-# en: "Put this cartridge into ‘{name}’"
-msgid "recordActions.intoCartridge"
-msgstr "Diese Patrone in „{name}“ übernehmen"
-
-# en: "Put this powder into ‘{name}’"
-msgid "recordActions.intoPowder"
-msgstr "Dieses Treibladungspulver in „{name}“ übernehmen"
 
 # en: "Quantity"
 msgid "bulletCompare.quantity"
@@ -8356,6 +8340,14 @@ msgstr "Sébert-Faktor"
 msgid "values.secant"
 msgstr "sekantial"
 
+# en: "Second exponent q"
+msgid "interiorInput.formQ"
+msgstr "Zweiter Exponent q"
+
+# en: "Second stage from z1"
+msgid "interiorInput.formZ1"
+msgstr "Zweite Stufe ab z1"
+
 # en: "Section"
 msgid "disciplines.row.section"
 msgstr "Abschnitt"
@@ -8905,8 +8897,16 @@ msgid "continueStrip.start"
 msgstr "Laborierung beginnen"
 
 # en: "Start a new load"
+msgid "bulletCompare.newLoad"
+msgstr "Neue Laborierung beginnen"
+
+# en: "Start a new load"
 msgid "recordActions.newLoad"
 msgstr "Neue Laborierung beginnen"
+
+# en: "Start a new load with {name}"
+msgid "bulletCompare.newLoadFor"
+msgstr "Neue Laborierung mit {name} beginnen"
 
 # en: "Start from a case product"
 msgid "caseEditor.product"
@@ -10230,12 +10230,16 @@ msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf). Ohne Parameter des Abbrandgesetzes füllt es keine Modellwerte."
 
-# en: "Use in workbench"
-msgid "bulletCompare.useInWorkbench"
-msgstr "In der Werkbank verwenden"
+# en: "Use {name} in this load ‘{load}’"
+msgid "bulletCompare.useInThisLoadFor"
+msgstr "{name} in dieser Laborierung „{load}“ verwenden"
+
+# en: "Use in this load"
+msgid "recordActions.useInThisLoad"
+msgstr "In dieser Laborierung verwenden"
 
 # en: "Use in workbench"
-msgid "bulletRecord.useInWorkbench"
+msgid "bulletCompare.useInWorkbench"
 msgstr "In der Werkbank verwenden"
 
 # en: "Use in workbench"

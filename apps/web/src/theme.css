@@ -580,13 +580,8 @@
   }
 }
 
-/* before the first run only what has content: the figure's Cartridge tab of a low window */
-.result[data-empty]
-  :is(
-    .ladder-strip,
-    .result-tablist [role="tab"]:not([data-before-run], [data-before-run] *),
-    .mantine-Tabs-panel:not([data-before-run], [data-before-run] *)
-  ) {
+/* before the first run the ladder strip has no steps to show */
+.result[data-empty] .ladder-strip {
   display: none;
 }
 
@@ -899,7 +894,7 @@
 
   /* the selected tab changes color and underline only: a bolder label would widen the tab */
   .workbench .result-tablist .mantine-Tabs-tab {
-    height: 100%;
+    min-height: 2rem;
     padding: 0 var(--space-sm);
     border-bottom-width: 2px;
     color: var(--muted);
@@ -1171,6 +1166,13 @@
     min-height: 2.75rem;
   }
 
+  /* the taller label keeps its text in the middle */
+  .workbench .mantine-SegmentedControl-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .workbench .mantine-Input-wrapper {
     --input-height-xs: 2.75rem;
     --input-height-sm: 2.75rem;
@@ -1269,8 +1271,8 @@
 }
 @media screen {
   @container page (width < 75em) {
-    /* the title takes the narrow room: a record's badges are in the facts line below the bar */
-    .page-bar-title > .mantine-Badge-root {
+    /* the title takes the narrow room: a record's badges, but its source mark, are in the facts line */
+    .page-bar-title > .mantine-Badge-root:not(.source-badge) {
       display: none;
     }
 
@@ -1510,12 +1512,6 @@
 
 .use-into .mantine-Button-label {
   overflow: hidden;
-}
-
-.use-into .mantine-Button-label > span {
-  overflow: hidden;
-  line-height: normal;
-  text-overflow: ellipsis;
 }
 
 /* What the app sets beyond the theme of @rangefoundry/ui; `html` outranks the variables MantineProvider writes after the head */

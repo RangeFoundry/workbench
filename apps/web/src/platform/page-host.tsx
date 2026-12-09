@@ -13,8 +13,6 @@ export interface PageHost {
   navigate: (href: string, replace: boolean) => void
   /** "Use in this load": puts the record into the load the host has open. */
   onUse?: (kind: UsedKind, id: string) => void
-  /** Link to load: the load the host has open takes a string or a group at one of its steps. */
-  rangeTarget?: RangeTarget | undefined
 }
 
 /** The open load as Link to load offers it: its name, its steps and how a step takes what is linked. */
@@ -23,6 +21,9 @@ export interface RangeTarget {
   steps: { key: StepKey; label: string }[]
   attach: (key: StepKey, a: Attach) => void
 }
+
+/** Link to load: the load the workbench has open, for its side pane and its own Groups tab. */
+export const OpenRangeTarget = createContext<RangeTarget | undefined>(undefined)
 
 const PageHostContext = createContext<PageHost | undefined>(undefined)
 

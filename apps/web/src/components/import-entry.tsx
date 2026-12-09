@@ -387,7 +387,7 @@ export function FileCard({ e, shared, actions }: { e: Entry; shared: string; act
         {c && !('header' in c) && <ReadNote c={c} />}
         {table?.noKind && !e.kind && (
           <Text size="sm" c="var(--error-text)">
-            {kindRefusalText(table.noKind, t)}
+            {kindRefusalText(t)}
           </Text>
         )}
         {table && e.mapping && <Text size="sm">{t('Read with the saved mapping {name}.', { name: e.mapping })}</Text>}

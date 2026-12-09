@@ -61,7 +61,7 @@ test('the load sheet breaks no header word on A4 and Letter, and the report and 
   await page.evaluate(() => {
     delete document.documentElement.dataset.print
   })
-  await expect(page.getByRole('tab', { name: 'Ladeleiter-Tabelle', exact: true })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Leiter', exact: true })).toBeVisible()
   await page.emulateMedia({ media: 'print' })
 
   // the report on A4 portrait (96 dpi)

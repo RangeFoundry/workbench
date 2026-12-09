@@ -47,7 +47,7 @@ test('a chronograph file on the Measurements tab is a stored session that the sa
   await page.goto('./workbench')
   await openSavedLoad(page)
   await runLine(page)
-  await openResultTab(page, 'Measurements')
+  await openResultTab(page, 'Chrono')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
@@ -81,7 +81,7 @@ test('a chronograph file on the Measurements tab is a stored session that the sa
   // the name shows before the records fill the fields: a run started earlier finds them empty
   await expect.poll(() => formValues(page)).toEqual(values)
   await runLine(page)
-  await openResultTab(page, 'Measurements')
+  await openResultTab(page, 'Chrono')
   await expect(page.getByLabel(/^String 1: A/)).toBeAttached()
   await expect(page.locator('legend.series-name').filter({ hasText: 'day1.csv' })).toBeVisible()
   // the strings come back with their mapping: string 1 on a step, string 2 not used

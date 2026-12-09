@@ -111,7 +111,7 @@ test('the workbench in German after the fixture load run has no axe finding', as
   await page.setViewportSize({ width: 1280, height })
   await runSavedLoad(page)
   await showGerman(page)
-  await expect(page.getByRole('tab', { name: 'Ladeleiter-Tabelle', exact: true })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Leiter', exact: true })).toBeVisible()
   // the sampled band's note follows the result
   await expect(page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ })).toBeAttached({
     timeout: 10_000,
@@ -398,7 +398,7 @@ test('a box label being printed follows a language switch', async ({ page }) => 
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page
     .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name: 'Print a box label of Label load' })
+    .getByRole('button', { name: 'Box label of Label load' })
     .click()
   const label = page.locator('.box-labels .box-label')
   await expect(label.locator('th', { hasText: /^Powder$/ })).toBeAttached()

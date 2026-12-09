@@ -10,6 +10,7 @@ import type { Origin } from '../lib/sources.ts'
 import englishMessages from '../locales/en/components/primer-list.json' with { type: 'json' }
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
+import { sourceColumn } from './list-sources.tsx'
 import { EmptyList } from './states.tsx'
 
 loadEnglish(englishMessages)
@@ -26,18 +27,18 @@ export function PrimerList({ rows }: { rows: PrimerRow[] }) {
   const named = [matchingText(i18n, state.query)].filter(Boolean)
   const columns: DirectoryColumn<PrimerRow>[] = [
     {
+      key: 'name',
+      label: /*i18n*/ { id: 'primers.column.name', message: 'Name' },
+      value: (r) => r.name,
+      cell: (r) => r.name,
+    },
+    {
       key: 'manufacturer',
       label: /*i18n*/ { id: 'primers.column.manufacturer', message: 'Manufacturer' },
       width: '10.5rem',
       dim: true,
       value: (r) => r.manufacturerName,
       cell: (r) => r.manufacturerName,
-    },
-    {
-      key: 'name',
-      label: /*i18n*/ { id: 'primers.column.name', message: 'Name' },
-      value: (r) => r.name,
-      cell: (r) => r.name,
     },
     {
       key: 'number',
@@ -74,6 +75,7 @@ export function PrimerList({ rows }: { rows: PrimerRow[] }) {
       value: (r) => r.compound,
       cell: (r) => (r.compound ? kebabValue(i18n, r.compound) : ''),
     },
+    sourceColumn<PrimerRow>((r) => r.name),
   ]
   const facts = (r: PrimerRow) =>
     [r.manufacturerName, kebabValue(i18n, r.size), r.compound && kebabValue(i18n, r.compound)]

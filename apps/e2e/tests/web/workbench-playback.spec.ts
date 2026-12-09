@@ -34,7 +34,7 @@ test('on Play the bullet flies out of the chart box past the muzzle; the slider 
   let at = await edges(page)
   expect(at.bullet).toBeLessThan(at.box)
 
-  await page.getByRole('button', { name: /^Slow-down factor/ }).click()
+  await page.getByRole('button', { name: /^Playback speed/ }).click()
   await page.getByRole('menuitem', { name: '1000×' }).click()
   await play.click()
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()

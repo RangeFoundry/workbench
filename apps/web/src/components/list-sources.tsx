@@ -176,7 +176,13 @@ export function SourceFilter({
                   disabled={last}
                   label={
                     <Group component="span" justify="space-between" gap="md" wrap="nowrap">
-                      <span>{originName(i18n, o, sets)}</span>
+                      {/* the filter is the legend of the row marks: each mark beside its name */}
+                      <Group component="span" gap={6} wrap="nowrap">
+                        <span aria-hidden="true">
+                          <SourceMark origin={o} sets={sets} />
+                        </span>
+                        <span>{originName(i18n, o, sets)}</span>
+                      </Group>
                       <span className="source-count">{counts[o] ?? 0}</span>
                     </Group>
                   }
@@ -191,10 +197,10 @@ export function SourceFilter({
   )
 }
 
-/** Every row carries its source's mark (`SourceMark`): RF, Mine with its Delete, or a data set's short name. */
+/** Every row carries its source's mark (`SourceMark`): RF, Mine with its Delete (where the list deletes), or a data set's short name; a phone shows the mark in the row's facts. */
 export function sourceColumn<T extends { id: string; origin?: Origin | undefined }>(
   name: (row: T) => string,
-  onDelete: (rowId: string, name: string) => void,
+  onDelete?: (rowId: string, name: string) => void,
   sets: readonly ListedSet[] = [],
 ): DirectoryColumn<T> {
   return {
@@ -208,7 +214,7 @@ export function sourceColumn<T extends { id: string; origin?: Origin | undefined
     width: '6.5rem',
     value: (r) => originOf(r),
     cell: (r, tabIndex) =>
-      r.origin === 'user' ? (
+      r.origin === 'user' && onDelete ? (
         <Group component="span" display="inline-flex" gap={4} wrap="nowrap">
           <SourceMark origin="user" sets={sets} />
           <DeleteRow row={r} name={name(r)} onDelete={onDelete} tabIndex={tabIndex} />
@@ -216,6 +222,7 @@ export function sourceColumn<T extends { id: string; origin?: Origin | undefined
       ) : (
         <SourceMark origin={originOf(r)} sets={sets} />
       ),
+    phone: (r) => <SourceMark origin={originOf(r)} sets={sets} />,
   }
 }
 

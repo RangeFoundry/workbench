@@ -163,8 +163,8 @@ export function CartridgeList({ packed }: { packed: PackedCartridge[] }) {
       value: (c) => c.pmax,
       cell: (c) => cell(c).pmax,
     },
-    // the column of the browser's own rows, while there are any
-    ...(counts.user > 0 ? [sourceColumn((c: CartridgeRow) => c.name, removeRow)] : []),
+    // on screen only: printed on A4 the name keeps its two lines
+    { ...sourceColumn((c: CartridgeRow) => c.name, removeRow), screenOnly: true },
   ]
   const facts = (c: CartridgeRow) => {
     const v = cell(c)

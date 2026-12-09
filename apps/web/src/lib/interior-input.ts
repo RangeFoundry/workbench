@@ -216,7 +216,7 @@ export const interiorFields = [
   },
   {
     key: 'formA',
-    label: /*i18n*/ { id: 'interiorInput.formA', message: 'Burn form a' },
+    label: /*i18n*/ { id: 'interiorInput.formA', message: 'Factor a' },
     help: /*i18n*/ {
       id: 'interiorInput.formAHelp',
       message: 'Two-stage form; a, m, q and z1 all empty: constant form.',
@@ -225,7 +225,7 @@ export const interiorFields = [
   },
   {
     key: 'formM',
-    label: /*i18n*/ { id: 'interiorInput.formM', message: 'Burn form m' },
+    label: /*i18n*/ { id: 'interiorInput.formM', message: 'First exponent m' },
     help: /*i18n*/ {
       id: 'interiorInput.formMHelp',
       message: 'Exponent of the first stage of the two-stage form, (1 + a z) to the power m, without a unit.',
@@ -234,7 +234,7 @@ export const interiorFields = [
   },
   {
     key: 'formQ',
-    label: /*i18n*/ { id: 'interiorInput.formQ', message: 'Burn form q' },
+    label: /*i18n*/ { id: 'interiorInput.formQ', message: 'Second exponent q' },
     help: /*i18n*/ {
       id: 'interiorInput.formQHelp',
       message:
@@ -245,7 +245,7 @@ export const interiorFields = [
   },
   {
     key: 'formZ1',
-    label: /*i18n*/ { id: 'interiorInput.formZ1', message: 'Burn form z1' },
+    label: /*i18n*/ { id: 'interiorInput.formZ1', message: 'Second stage from z1' },
     help: /*i18n*/ {
       id: 'interiorInput.formZ1Help',
       message:

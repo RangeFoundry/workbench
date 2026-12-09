@@ -180,6 +180,7 @@ export function ChartPlayback({
   chart,
   stage,
   rail,
+  speedSlot,
   plot,
   travelX,
   redraw,
@@ -195,6 +196,8 @@ export function ChartPlayback({
   stage: HTMLElement | null
   /** The slot of the strip and the time slider: before the chart in the box, so its place never depends on mount order. */
   rail: HTMLElement | null
+  /** The slot of the slow-down menu, in the key under the chart: its words do not fit beside Play. */
+  speedSlot: HTMLElement | null
   /** The plot's left and right edges in the chart box, px: the strip spans the plot. */
   plot: readonly [number, number]
   /** Display x of a bullet travel (m), on the travel axis only, where the strip lies on the chart's x scale; on the time axis it spans the plot. */
@@ -429,41 +432,39 @@ export function ChartPlayback({
               </div>
             </div>
             {/* right of the strip, in the gutter the plot's right edge leaves (plotEdges) */}
-            <div className="play-controls">
-              {playButton}
-              <Menu position="top-start" withinPortal shadow="sm">
-                <Menu.Target>
-                  {/* thousands as k, so the widest factor fits the gutter */}
-                  <Button
-                    variant="default"
-                    size={controlSize.row.button}
-                    px={0}
-                    className="play-speed"
-                    aria-label={t('Slow-down factor: {factor}k×', { factor: factor / 1000 })}
-                    title={t('Slowed down {factor} times', { factor })}
-                  >
-                    {factor / 1000}k×
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  {slowFactors.map((f) => (
-                    <Menu.Item
-                      key={f}
-                      aria-current={f === factor || undefined}
-                      onClick={() => {
-                        setFactor(f)
-                        if (c) c.factor = f
-                      }}
-                    >
-                      {t('{factor}× slower', { factor: f })}
-                    </Menu.Item>
-                  ))}
-                </Menu.Dropdown>
-              </Menu>
-            </div>
+            <div className="play-controls">{playButton}</div>
             <p role="status" className="visually-hidden" ref={put('status')} />
           </fieldset>,
           rail,
+        )}
+      {speedSlot &&
+        createPortal(
+          <Menu position="top-start" withinPortal shadow="sm">
+            <Menu.Target>
+              <Button
+                variant="default"
+                size={controlSize.row.button}
+                aria-label={t('Playback speed: {factor}× slower', { factor })}
+              >
+                {t('{factor}× slower', { factor })}
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {slowFactors.map((f) => (
+                <Menu.Item
+                  key={f}
+                  aria-current={f === factor || undefined}
+                  onClick={() => {
+                    setFactor(f)
+                    if (c) c.factor = f
+                  }}
+                >
+                  {t('{factor}× slower', { factor: f })}
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>,
+          speedSlot,
         )}
       {stage &&
         createPortal(

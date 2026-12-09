@@ -23,11 +23,13 @@ import { caliberLabel, caliberUnit } from '../lib/caliber.ts'
 import { compareHref, maxComparedBullets } from '../lib/compare-ids.ts'
 import { productLabel } from '../lib/manufacturers.ts'
 import { nth } from '../lib/nth.ts'
+import { intoParam } from '../lib/open-loads.ts'
 import { workbenchHref } from '../lib/query.ts'
 import { controlSize } from '../lib/theme.ts'
 import { sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/bullet-compare.json' with { type: 'json' }
 import { Panel } from './panel.tsx'
+import { IntoLabel, useShownLoad } from './record-actions.tsx'
 import { ScrollRegion } from './scroll-region.tsx'
 import { RecordSourceMark } from './source-mark.tsx'
 import { useUnits } from './units-settings.tsx'
@@ -90,6 +92,7 @@ export function BulletCompare({
 }) {
   const { system } = useUnits()
   const { i18n } = useLingui()
+  const shown = useShownLoad()
   const ids = bullets.map((b) => b.id)
   const style = { '--n': bullets.length } as CSSProperties
   return (
@@ -122,20 +125,44 @@ export function BulletCompare({
                             {caliberLabel(b.diameter.value, caliberUnit(system))}
                           </Text>
                         )}
+                        {shown && (
+                          <Link
+                            href={`${workbenchHref('bullet', b.id)}&${intoParam}=open`}
+                            className="compare-workbench screen-only"
+                            aria-label={i18n._({
+                              id: 'bulletCompare.useInThisLoadFor',
+                              message: 'Use {name} in this load ‘{load}’',
+                              values: { name: productLabel(b), load: shown },
+                            })}
+                          >
+                            <FlaskConical aria-hidden="true" />
+                            <IntoLabel shown={shown} />
+                          </Link>
+                        )}
                         <Link
                           href={workbenchHref('bullet', b.id)}
                           className="compare-workbench screen-only"
-                          aria-label={i18n._({
-                            id: 'bulletCompare.useInWorkbenchFor',
-                            message: 'Use in workbench: {name}',
-                            values: { name: productLabel(b) },
-                          })}
+                          aria-label={
+                            shown
+                              ? i18n._({
+                                  id: 'bulletCompare.newLoadFor',
+                                  message: 'Start a new load with {name}',
+                                  values: { name: productLabel(b) },
+                                })
+                              : i18n._({
+                                  id: 'bulletCompare.useInWorkbenchFor',
+                                  message: 'Use in workbench: {name}',
+                                  values: { name: productLabel(b) },
+                                })
+                          }
                         >
-                          <FlaskConical aria-hidden="true" />
-                          {i18n._({
-                            id: 'bulletCompare.useInWorkbench',
-                            message: 'Use in workbench',
-                          })}
+                          {!shown && <FlaskConical aria-hidden="true" />}
+                          {shown
+                            ? i18n._({ id: 'bulletCompare.newLoad', message: 'Start a new load' })
+                            : i18n._({
+                                id: 'bulletCompare.useInWorkbench',
+                                message: 'Use in workbench',
+                              })}
                         </Link>
                       </span>
                       {bullets.length > 1 && (

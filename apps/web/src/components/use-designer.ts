@@ -175,6 +175,8 @@ export function useDesigner<D, A extends { type: string }, K extends UserRecord[
     opened,
     recordId,
     kept: key === draft.key ? kept : ('failed' as const),
+    /** Writes the pending draft now: a handoff link reads it. */
+    flush,
     toolbarDispatch,
   }
 }

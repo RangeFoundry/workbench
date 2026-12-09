@@ -125,14 +125,10 @@ test('a header without rows and a table of no kind show their refusals in Englis
   await expect(card('header.csv').getByTestId('import-verdict')).toHaveText('Refused')
   await expect(card('header.csv').locator('.import-refusal')).toHaveText(/^The text has no table: /)
   await expect(card('contacts.csv').getByTestId('import-verdict')).toHaveText('Refused: no kind')
-  await expect(card('contacts.csv')).toContainText(
-    /No column matches a bullet, powder or cartridge field \(.+; the floor is 0\.40\)/,
-  )
 
   await showGerman(page)
   const german = page.getByRole('dialog', { name: 'Tabellen zum Einlesen' })
   await expect(card('header.csv', german).getByTestId('import-verdict')).toHaveText('Abgelehnt')
   await expect(card('header.csv', german).locator('.import-refusal')).toHaveText(/^Der Text enthält keine Tabelle: /)
   await expect(card('contacts.csv', german).getByTestId('import-verdict')).toHaveText('Abgelehnt: keine Art')
-  await expect(card('contacts.csv', german)).toContainText(/Keine Spalte .+; die Untergrenze /)
 })

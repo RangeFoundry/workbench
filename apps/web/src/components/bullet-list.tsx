@@ -122,28 +122,32 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
   const lengthUnit = system.length.symbol
   const columns: DirectoryColumn<BulletRow>[] = [
     {
-      key: 'manufacturer',
-      label: /*i18n*/ { id: 'bullets.column.manufacturer', message: 'Manufacturer' },
-      width: '9rem',
-      dim: true,
-      value: (b) => b.manufacturerName,
-      cell: (b) => b.manufacturerName,
-    },
-    {
       key: 'name',
       label: /*i18n*/ { id: 'bullets.column.name', message: 'Name' },
       value: (b) => b.name,
       cell: (b) => (
         <>
+          {/* the maker before the name where its column is hidden (globals.css) */}
+          <span className="name-maker">{b.manufacturerName} </span>
           {b.name}
           {bulletIncomplete(b) && <MissingMark />}
         </>
       ),
     },
     {
+      key: 'manufacturer',
+      label: /*i18n*/ { id: 'bullets.column.manufacturer', message: 'Manufacturer' },
+      width: '9rem',
+      wide: true,
+      dim: true,
+      value: (b) => b.manufacturerName,
+      cell: (b) => b.manufacturerName,
+    },
+    {
       key: 'cal',
       label: /*i18n*/ { id: 'bullets.column.cal', message: 'Caliber' },
       width: '4.5rem',
+      wide: true,
       // no sort of its own: Diameter sorts by the same value
       cell: (b) => cell(b).caliber,
     },
@@ -218,8 +222,8 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
     {
       key: 'type',
       label: /*i18n*/ { id: 'bullets.column.type', message: 'Type' },
-      // fits the longest catalogue values whole: "Teilmantelgeschoss, flach" and "Full metal jacket, boat tail"
-      width: '12.5rem',
+      // narrower than the name, which is the widest column; a longer type ends in an ellipsis
+      width: '9rem',
       wide: true,
       value: (b) => typeOf(b) || undefined,
       cell: typeOf,

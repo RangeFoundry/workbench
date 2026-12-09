@@ -12,6 +12,7 @@ import { verbatim } from '../lib/wording.ts'
 import { FederationData, FederationDisciplines, FederationFaces, FederationRuleBooks } from './federation-record.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
+import { RecordSourceMark } from './source-mark.tsx'
 import { TargetFaceDrawing } from './target-face-drawing.tsx'
 
 /** What the page reads besides the record: the disciplines, federations and target mappings, and the faces its disciplines are shot on. */
@@ -32,6 +33,7 @@ function FederationRecordView({ f, disciplines, federations, mappings, faces }: 
       title={f.name}
       badges={[verbatim(f.abbreviation)]}
       className="federation-record"
+      mark={<RecordSourceMark list="federations" id={f.id} />}
       provenance={f.provenance}
       figure={<FederationRuleBooks books={f.ruleBooks} />}
       values={

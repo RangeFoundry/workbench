@@ -44,7 +44,7 @@ export async function openLadderGroups(page: Page) {
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
   await runLine(page)
-  await openResultTab(page, 'Measurements')
+  await openResultTab(page, 'Chrono')
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
@@ -91,7 +91,10 @@ export async function openLadderGroups(page: Page) {
     if (await strip.count()) {
       // the strip toggles the sheet: a retry after a click that opened it must not close it
       if ((await strip.getAttribute('aria-expanded')) !== 'true') await strip.click({ timeout: 2000 })
-      await page.getByRole('tab', { name: 'Ladder', exact: true }).click({ timeout: 2000 })
+      await page
+        .getByRole('region', { name: 'Group panels' })
+        .getByRole('tab', { name: 'Ladder', exact: true })
+        .click({ timeout: 2000 })
     }
     await expect(ladder).toBeVisible({ timeout: 2000 })
   }).toPass()

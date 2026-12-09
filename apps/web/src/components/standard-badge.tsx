@@ -1,15 +1,24 @@
 import { useLingui } from '@lingui/react'
-import { Badge } from '@mantine/core'
+import { Badge, Tooltip } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
+import { tipEvents } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/standard-badge.json' with { type: 'json' }
 
 loadEnglish(englishMessages)
 
-/** The standard as text in an outlined badge; the color (`--standard-cip`) only repeats it. */
+/** The standard as text in an outlined badge, its plain name on hover and for screen readers; the color (`--standard-cip`) only repeats it. */
 export function StandardBadge({ label }: { label: string }) {
+  const { i18n } = useLingui()
   const tone = label === 'CIP' ? 'cip' : 'other'
-  return (
+  const name =
+    label === 'CIP'
+      ? i18n._({
+          id: 'standardBadge.cip',
+          message: 'CIP: the permanent international commission for the proof of small arms',
+        })
+      : undefined
+  const badge = (
     <Badge
       component="span"
       variant="outline"
@@ -17,8 +26,16 @@ export function StandardBadge({ label }: { label: string }) {
       color={`var(--standard-${tone}, var(--ink))`}
       className="standard-badge"
     >
-      {label}
+      <span aria-hidden={name ? true : undefined}>{label}</span>
+      {name && <span className="visually-hidden">{name}</span>}
     </Badge>
+  )
+  return name ? (
+    <Tooltip label={name} events={tipEvents}>
+      {badge}
+    </Tooltip>
+  ) : (
+    badge
   )
 }
 

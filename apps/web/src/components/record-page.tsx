@@ -12,7 +12,7 @@ import englishMessages from '../locales/en/components/record-page.json' with { t
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
 import { PageBar } from './page-bar.tsx'
 import { Panel } from './panel.tsx'
-import { RecordActions } from './record-actions.tsx'
+import { RecordActions, ShotGroupsButton, UseInWorkbench } from './record-actions.tsx'
 import { provenanceKinds, Sources } from './sources.tsx'
 import { MutedBadge } from './standard-badge.tsx'
 import { routeOf } from './use-route.ts'
@@ -141,6 +141,13 @@ export function RecordPage({
             <span key={i}>{i < facts.length - 1 ? `${b} · ` : b}</span>
           ))}
         </p>
+      )}
+      {/* below 75em the bar keeps its actions behind Page actions: the primary one stays in view */}
+      {(workbench || groups) && (
+        <div className="record-phone-action">
+          {workbench && <UseInWorkbench href={workbench} />}
+          {groups && <ShotGroupsButton href={groups} />}
+        </div>
       )}
       {credit}
       {strip}

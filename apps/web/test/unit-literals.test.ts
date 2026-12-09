@@ -16,7 +16,6 @@ const other: [file: string, text: string][] = [
   ['apps/api/src/compute/pool.ts', 'timeoutMs / 1000'],
   ['apps/web/src/lib/charge-target.ts', "symbol: 'ms'"],
   ['apps/web/src/components/chart-playback.tsx', '/ 1000 / c.factor'],
-  ['apps/web/src/components/chart-playback.tsx', 'factor / 1000'],
   ['apps/web/src/components/workbench-readouts.tsx', 'msUnit'],
   ['apps/web/src/components/workbench-readouts.tsx', 'krpm'],
   ['apps/web/src/components/lot-chart.tsx', '* 1e3'],

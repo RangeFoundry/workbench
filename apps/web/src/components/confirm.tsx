@@ -17,9 +17,13 @@ type Ask = {
   /** The label of the button that goes ahead, a verb: Delete, Replace, Leave. */
   confirmLabel: string
   cancelLabel?: string
+  /** A second way ahead, between Cancel and the confirm button. */
+  alternativeLabel?: string
   danger?: boolean
 }
-type Pending = Ask & { resolve: (ok: boolean) => void }
+/** The button pressed; undefined for Cancel, Escape or a click outside. */
+type Answer = 'confirm' | 'alternative' | undefined
+type Pending = Ask & { resolve: (answer: Answer) => void }
 type Offer = { text: LinguiSay; undo: () => unknown; n: number; scope?: string | undefined }
 
 let queue: Pending[] = []
@@ -36,13 +40,16 @@ const subscribe = (l: () => void) => {
   }
 }
 
-/** True on confirm, false on Cancel, Escape or a click outside; questions asked together are shown one after another. */
-export function confirmDialog(ask: Ask): Promise<boolean> {
+/** The button pressed; questions asked together are shown one after another. */
+export function choiceDialog(ask: Ask): Promise<Answer> {
   return new Promise((resolve) => {
     queue = [...queue, { ...ask, resolve }]
     emit()
   })
 }
+
+/** True on confirm, false on Cancel, Escape or a click outside. */
+export const confirmDialog = (ask: Ask) => choiceDialog(ask).then((a) => a === 'confirm')
 
 /** A notice with Undo after a delete that can be taken back; a later one replaces it, and `withdrawUndo(scope)` ends one of `scope`. Its number. */
 export function offerUndo(text: LinguiSay, undo: () => unknown, scope?: string) {
@@ -65,11 +72,11 @@ export const offered = (k: number) => offer?.n === k
 const shownMs = 10_000
 
 /** Answers `q`; a question answered already (a second click while it fades) is left alone. */
-const answer = (q: Pending | undefined, ok: boolean) => {
+const answer = (q: Pending | undefined, a: Answer) => {
   if (!q || !queue.includes(q)) return
   queue = queue.filter((x) => x !== q)
   emit()
-  q.resolve(ok)
+  q.resolve(a)
 }
 
 const close = (o: Offer) => {
@@ -105,7 +112,7 @@ export function ConfirmHost() {
       if (e.key !== 'Escape' || e.isComposing || !queue.length) return
       e.stopImmediatePropagation()
       e.preventDefault()
-      answer(showing.current, false)
+      answer(showing.current, undefined)
     }
     window.addEventListener('keydown', onEscape, { capture: true })
     return () => window.removeEventListener('keydown', onEscape, { capture: true })
@@ -126,14 +133,14 @@ export function ConfirmHost() {
     queue = []
     offer = undefined
     emit()
-    for (const q of asked) q.resolve(false)
+    for (const q of asked) q.resolve(undefined)
   }, [route])
 
   return (
     <>
       <AppModal
         opened={open}
-        onClose={() => answer(shown, false)}
+        onClose={() => answer(shown, undefined)}
         onExitTransitionEnd={() => setShown(undefined)}
         closeOnEscape={false}
         zIndex={400}
@@ -148,10 +155,15 @@ export function ConfirmHost() {
         )}
         <Group justify="flex-end" gap="xs">
           {/* the safe answer has the focus: Enter keeps what is there */}
-          <Button variant="default" data-autofocus onClick={() => answer(shown, false)}>
+          <Button variant="default" data-autofocus onClick={() => answer(shown, undefined)}>
             {shown?.cancelLabel ?? i18n._({ id: 'confirm.cancel', message: 'Cancel' })}
           </Button>
-          <Button {...(shown?.danger && { color: 'red' })} onClick={() => answer(shown, true)}>
+          {shown?.alternativeLabel && (
+            <Button variant="default" onClick={() => answer(shown, 'alternative')}>
+              {shown.alternativeLabel}
+            </Button>
+          )}
+          <Button {...(shown?.danger && { color: 'red' })} onClick={() => answer(shown, 'confirm')}>
             {shown?.confirmLabel}
           </Button>
         </Group>

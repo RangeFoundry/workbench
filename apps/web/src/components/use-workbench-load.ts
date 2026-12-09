@@ -95,7 +95,7 @@ import {
   toApiLoad,
   toLoad,
 } from '../lib/load-record.ts'
-import { generatedName, loadName } from '../lib/load-tabs.ts'
+import { fullName, generatedName, loadName } from '../lib/load-tabs.ts'
 import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { attachLoad, sessionRef } from '../lib/measurements.ts'
 import { nth } from '../lib/nth.ts'
@@ -1561,12 +1561,14 @@ const nameParts = (o: {
   cartridgeDesign: { name: string } | undefined
   bulletLabel: string | undefined
   bulletDesign: { name: string } | undefined
+  powder: { name: string } | undefined
   powderLabel: string | undefined
   charge: string | undefined
 }) => ({
   cartridge: o.cartridge?.name ?? o.cartridgeDesign?.name,
   bullet: o.bulletLabel ?? o.bulletDesign?.name,
   powder: o.powderLabel,
+  powderName: o.powder?.name ?? o.powderLabel,
   charge: o.charge,
 })
 
@@ -1591,7 +1593,7 @@ const statusLineOf = (
   i18n: I18n,
 ) => statusText(status, outcome && resultLineOf(outcome, system, t), t, i18n)
 
-/** The note on the bullet: a record a cartridge change cleared, else one below the firearm's groove. */
+/** The note on the bullet: a record a cartridge change cleared, a bullet that does not fit the cartridge, else one below the firearm's groove. */
 function bulletNoteOf(
   cleared: ClearedBullet | undefined,
   diameter: number | undefined,
@@ -1600,18 +1602,34 @@ function bulletNoteOf(
     system: UnitSystem
     siLength: (si: number | undefined) => string | undefined
     t: Translator['t']
+    cartridge: CartridgeChoice | undefined
   },
 ) {
-  const { system, t } = o
-  if (!cleared) return undersizeNote(diameter, gun?.grooveDiameter, o.siLength, t)
+  const { system, t, cartridge } = o
+  const fit = fitOf(cartridge)
+  const mm = diameter === undefined ? undefined : fromSi('length', diameter)
+  // a diameter typed since the record was cleared gets its own fit check
+  const kept = cleared && (mm === undefined || mm === cleared.diameter) ? cleared : undefined
+  // read at render, not when a record arrives: a handoff's records come in any order
+  if (!kept && cartridge && fit && mm !== undefined && !bulletFits(mm, fit))
+    return t(
+      'The bullet diameter {diameter} does not fit {cartridge} (over {above}, up to G1 {g1}). Check the bullet or the cartridge before you run.',
+      {
+        diameter: mmLength(system, mm),
+        cartridge: cartridge.name,
+        above: mmLength(system, bulletWindow(fit).above),
+        g1: mmLength(system, fit.g1),
+      },
+    )
+  if (!kept) return undersizeNote(diameter, gun?.grooveDiameter, o.siLength, t)
   return t(
     'Bullet record {record} cleared: its diameter {diameter} does not fit {cartridge} (over {above}, up to G1 {g1}); the bullet mass stays as typed.',
     {
-      record: cleared.record,
-      diameter: mmLength(system, cleared.diameter),
-      cartridge: cleared.cartridge,
-      above: mmLength(system, cleared.above),
-      g1: mmLength(system, cleared.g1),
+      record: kept.record,
+      diameter: mmLength(system, kept.diameter),
+      cartridge: kept.cartridge,
+      above: mmLength(system, kept.above),
+      g1: mmLength(system, kept.g1),
     },
   )
 }
@@ -1897,16 +1915,16 @@ export function useWorkbenchState() {
   // stable while nothing it reads changes, so the memoized result side keeps it
   const opened = useCallback((v: ResultTab) => printing || printMedia || seen.has(v), [printing, printMedia, seen])
   /** The report's copy of the chart: taken after each draw, also in a hidden tab; a new run or step clears it. */
-  const reportCopy = useRef<SVGSVGElement | undefined>(undefined)
+  const reportCopy = useRef<Element[] | undefined>(undefined)
   const reportChart = useRef<HTMLDivElement | null>(null)
-  const showChart = useCallback((copy: SVGSVGElement | undefined) => {
+  const showChart = useCallback((copy: Element[] | undefined) => {
     reportCopy.current = copy
-    reportChart.current?.replaceChildren(...(copy ? [copy] : []))
+    reportChart.current?.replaceChildren(...(copy ?? []))
   }, [])
   // the report mounts after the chart may have drawn: its slot takes the last copy
   const chartSlot = useCallback((slot: HTMLDivElement | null) => {
     reportChart.current = slot
-    if (slot && reportCopy.current) slot.replaceChildren(reportCopy.current)
+    if (slot && reportCopy.current) slot.replaceChildren(...reportCopy.current)
   }, [])
   const [notes, setNotes] = useState('')
   /** Stored as they change; the load keeps their references (`sessionRefs`, in order, also those the store did not answer), links do not carry them. */
@@ -2008,7 +2026,7 @@ export function useWorkbenchState() {
   const gunWeightUsed = usableWeight(gunWeight)
   const [ladderError, setLadderError] = useState<string | undefined>()
   const [direction, setDirection] = useState<LadderDirection>('up')
-  const [chartView, setChartView] = useState<ChartView>({ x: 'travel', quantity: 'all' })
+  const [chartView, setChartView] = useState<ChartView>({ x: 'travel', quantity: 'velocity' })
   const framed = useMediaQuery('screen and (width >= 62em)')
   const running = useRef<AbortController | null>(null)
   // the sampled band request of the shown result: an edit leaves it running, a new run ends it
@@ -2424,7 +2442,7 @@ export function useWorkbenchState() {
     const signal = pick('powders')
     want('powder', ref)
     const id = parseRef(ref)?.id ?? ''
-    storedRecord(id)
+    return storedRecord(id)
       .then((raw) => {
         const r = userRecord.safeParse(raw)
         const built = r.success && r.data.kind === 'powder' && powderOf(r.data.data, r.data.name, id)
@@ -3075,10 +3093,12 @@ export function useWorkbenchState() {
   function putLinked(link: LinkedRecords) {
     // a result being restored predates these records
     if (restoring.current) restoring.current.changed = true
+    const design = (ref: string | undefined) => ref?.startsWith('user:')
     return Promise.all([
-      link.cartridge && loadCartridge(link.cartridge),
-      link.bullet && chooseBullet(link.bullet),
-      link.powder && choosePowder(link.powder),
+      link.cartridge &&
+        (design(link.cartridge) ? openCartridgeDesign(link.cartridge, true) : loadCartridge(link.cartridge)),
+      link.bullet && (design(link.bullet) ? openBulletDesign(link.bullet, true, false) : chooseBullet(link.bullet)),
+      link.powder && (design(link.powder) ? openPowderDesign(link.powder, new Set()) : choosePowder(link.powder)),
     ])
   }
 
@@ -3170,19 +3190,19 @@ export function useWorkbenchState() {
       })
   }
 
-  /** The cartridge design `ref` (`user:<id>`) of an opened file; kept in the load, as asked, when it does not resolve. */
-  function openCartridgeDesign(ref: string) {
+  /** The cartridge design `ref` (`user:<id>`) of an opened file, or of a designer's handoff (`fill`); kept in the load, as asked, when it does not resolve. */
+  function openCartridgeDesign(ref: string, fill = false) {
     const signal = pick('cartridges')
     want('cartridge', ref)
     const id = parseRef(ref)?.id ?? ''
-    storedRecord(id)
+    return storedRecord(id)
       .then(async (raw) => {
         const r = userRecord.safeParse(raw)
         const resolved = r.success && r.data.kind === 'cartridge' && (await resolveCartridge(r.data.data, signal))
         if (signal.aborted) return
         if (!r.success || r.data.kind !== 'cartridge' || !resolved) return lost('cartridge', ref)
         const d = { id, name: r.data.name, data: r.data.data, resolved }
-        if (workbenchDesign(d.data, resolved, d.name, unitsNow.current)) takeCartridgeDesign(d, false)
+        if (workbenchDesign(d.data, resolved, d.name, unitsNow.current)) takeCartridgeDesign(d, fill)
         else lost('cartridge', ref)
       })
       .catch(() => {
@@ -3190,19 +3210,19 @@ export function useWorkbenchState() {
       })
   }
 
-  /** The bullet design `ref` (`user:<id>`) of an opened load; `fill` writes its mass into the Bullet mass field. */
-  function openBulletDesign(ref: string, fill: boolean) {
+  /** The bullet design `ref` (`user:<id>`) of an opened load, or of a designer's handoff (`keepTyped` false); `fill` writes its mass into the Bullet mass field. */
+  function openBulletDesign(ref: string, fill: boolean, keepTyped = true) {
     const signal = pick('bullets')
     want('bullet', ref)
     const id = parseRef(ref)?.id ?? ''
-    storedRecord(id)
+    return storedRecord(id)
       .then(async (raw) => {
         const r = userRecord.safeParse(raw)
         const resolved = r.success && r.data.kind === 'bullet' && (await resolveBullet(r.data.data, signal))
         if (signal.aborted) return
         if (!r.success || r.data.kind !== 'bullet' || !resolved || resolved.problem) return lost('bullet', ref)
         const mass = resolved.record.mass && toSi('mass', resolved.record.mass.value)
-        takeBulletDesign({ id, name: r.data.name, si: { mass }, resolved }, fill, true)
+        takeBulletDesign({ id, name: r.data.name, si: { mass }, resolved }, fill, keepTyped)
       })
       .catch(() => {
         if (!signal.aborted) lost('bullet', ref)
@@ -3437,23 +3457,25 @@ export function useWorkbenchState() {
     return q === 'length' ? shownLength('travel', system, si) : withUnit(q, system, si)
   }
 
+  // the charge formatted when the name shows, so a tab behind the shown one follows the language
+  const parts = () =>
+    nameParts({
+      cartridge,
+      cartridgeDesign,
+      bulletLabel,
+      bulletDesign,
+      powder,
+      powderLabel,
+      charge: shown('charge', 'mass'),
+    })
   /** The generated name worded when it shows, its charge included: a tab behind the shown one keeps it. */
-  const generatedSay: Say = (t) =>
-    generatedName(
-      nameParts({
-        cartridge,
-        cartridgeDesign,
-        bulletLabel,
-        bulletDesign,
-        powderLabel,
-        charge: shown('charge', 'mass'),
-      }),
-      t,
-    )
+  const generatedSay: Say = (t) => generatedName(parts(), t)
   const generated = generatedSay(t)
   /** The load's name: the typed one, else the generated one; Save names the record and the file by it. */
   const name = loadName(customName, generated)
   const nameSay: Say = (t) => loadName(customName, generatedSay(t))
+  /** The long name of the tooltip and the printed sheet: what the load holds, whatever its name. */
+  const fullNameSay: Say = (t) => fullName(parts(), t)
 
   const { bulletFit, bulletParams } = bulletFilter(allDiameters, cartridge)
   const describeBullet = (b: BulletSummary) =>
@@ -3880,6 +3902,7 @@ export function useWorkbenchState() {
     system,
     siLength,
     t,
+    cartridge,
   })
 
   const recordLink = recordLinkOf({
@@ -3976,6 +3999,10 @@ export function useWorkbenchState() {
     customName,
     name,
     nameSay,
+    fullName: fullNameSay(t),
+    fullNameSay,
+    /** Records of an opened load still on their way: the generated name reads them. */
+    recordsPending: Object.values(asked).some((r) => r && !r.failed),
     setCustomName,
     firearm,
     firearmGone,

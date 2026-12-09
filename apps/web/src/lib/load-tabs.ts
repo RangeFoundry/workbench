@@ -24,29 +24,26 @@ export function tabAfterClose(keys: string[], key: string): string | undefined {
   return keys[i + 1] ?? keys[i - 1]
 }
 
-/** The name of a load nobody named: cartridge, bullet, and powder with the charge; "New load" when none is set. */
-export function generatedName(
-  p: {
-    cartridge?: string | undefined
-    bullet?: string | undefined
-    powder?: string | undefined
-    charge?: string | undefined
-  },
-  t: Translator['t'],
-): string {
-  const parts = [p.cartridge, p.bullet, [p.powder, p.charge].filter(Boolean).join(' ')]
-  return parts.filter(Boolean).join(', ') || t('New load')
+type NameParts = {
+  cartridge?: string | undefined
+  bullet?: string | undefined
+  /** The powder with its maker, for the long name. */
+  powder?: string | undefined
+  /** The powder's own name without the maker, for the short one. */
+  powderName?: string | undefined
+  charge?: string | undefined
 }
 
-/** Typed, else "cartridge · powder" without the powder's maker, else the generated name. */
-export function shortName(p: {
-  custom?: string | undefined
-  cartridge?: string | undefined
-  powder?: string | undefined
-  generated: string
-}): string {
-  if (p.custom?.trim()) return p.custom
-  return [p.cartridge, p.powder].filter(Boolean).join(' · ') || p.generated
+/** The name of a load nobody named, "cartridge · powder charge", else the bullet; "New load" when none is set. */
+export function generatedName(p: NameParts, t: Translator['t']): string {
+  const powder = [p.powderName ?? p.powder, p.charge].filter(Boolean).join(' ')
+  return [p.cartridge, powder].filter(Boolean).join(' · ') || p.bullet || t('New load')
+}
+
+/** The long name of the tooltip and the printed sheet: cartridge, bullet, and powder with the charge. */
+export function fullName(p: NameParts, t: Translator['t']): string {
+  const parts = [p.cartridge, p.bullet, [p.powder, p.charge].filter(Boolean).join(' ')]
+  return parts.filter(Boolean).join(', ') || t('New load')
 }
 
 /** The load's name: the one typed, else the generated one (an empty name falls back to it). */

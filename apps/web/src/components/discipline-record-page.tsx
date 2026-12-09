@@ -17,6 +17,7 @@ import { MatchRounds } from './match-rounds.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
 import { sourceTitle } from './source-link.tsx'
+import { RecordSourceMark } from './source-mark.tsx'
 import { TargetFaceDrawing } from './target-face-drawing.tsx'
 
 /** What the page reads besides the record: the stages with their faces, the other disciplines and federations, the caliber classes. */
@@ -61,6 +62,7 @@ function DisciplineRecordView({
       title={d.name}
       badges={[]}
       className="discipline-record"
+      mark={<RecordSourceMark list="disciplines" id={d.id} />}
       groups={first && groupsHref(first)}
       provenance={d.provenance}
       strip={

@@ -2603,6 +2603,7 @@ function KeySide({ ed }: { ed: Ed }) {
       {group?.shots.length ? (
         <>
           {stats && <StatsPanel ed={ed} />}
+          <LinkToLoad attach={groupAttach(group)} what={group.name} />
           <ShotsPanel ed={ed} />
         </>
       ) : (
@@ -2679,6 +2680,7 @@ function StatsSide({ ed }: { ed: Ed }) {
       <div id={`${uid}-shots`} className="shots-body" hidden={!shotsOpen}>
         {shotsOpen && group && <ShotsPanel ed={ed} />}
       </div>
+      {group && group.shots.length > 0 && <LinkToLoad attach={groupAttach(group)} what={group.name} />}
       <h2 className="prop-head">{i18n._({ id: 'targetEditor.notes', message: 'Notes' })}</h2>
       {notesPanel}
       {charges && (

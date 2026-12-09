@@ -8,7 +8,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 /** Runs the fixture load and opens the Ladder table tab with its lot rows computed. */
 async function openLotRows(page: import('@playwright/test').Page) {
   await runSavedLoad(page)
-  await page.getByRole('tab', { name: 'Ladder table', exact: true }).click()
+  await page.getByRole('tab', { name: 'Ladder', exact: true }).click()
   await expect(page.locator('.lot-rows .lot-chart svg path').first()).toBeAttached({
     timeout: 15_000,
   })
