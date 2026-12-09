@@ -241,14 +241,14 @@ export function metricsOf(items: readonly Outcome[], halfWidth: HalfWidth): Metr
   }
 }
 
-/** One-sided 90 % split conformal bound of printed over model peak pressure, minus 1, over sources (`table`, one `unstated` source for rows without one): each source scores the largest value of its rows, and the bound is the ceil((n + 1) 0.9)-th smallest of the n scores, null with fewer than 9 sources; only rows that print a pressure in bar with a model peak above 0 count, null without one. */
+/** One-sided 90 % split conformal bound of printed over model peak pressure, minus 1, over sources (each `table` label, and one source for all rows without one): each source scores the largest value of its rows, and the bound is the ceil((n + 1) 0.9)-th smallest of the n scores, null with fewer than 9 sources; only rows that print a pressure in bar with a model peak above 0 count, null without one. */
 function pressureBoundOf(items: readonly Outcome[]) {
-  const scores = new Map<string, number>()
+  const scores = new Map<string | undefined, number>()
   let rows = 0
   for (const o of items.filter(isUsed)) {
     if (o.row.pressure === undefined || !(o.prediction.pressure > 0)) continue
     const r = o.row.pressure / fromSi('pressure', o.prediction.pressure) - 1
-    const source = o.row.table ?? 'unstated'
+    const source = o.row.table
     scores.set(source, Math.max(scores.get(source) ?? r, r))
     rows++
   }
