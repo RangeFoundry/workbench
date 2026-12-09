@@ -47,6 +47,9 @@ ARG E2E_RECORDS=""
 RUN pnpm --filter "@rangefoundry/api..." run build
 
 FROM docker.io/library/node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
+# the Debian security fixes released after the pinned digest, which the image scan reports otherwise
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production
 # a container listens on every interface of its own network namespace; the published port decides who reaches it
 ENV HOST=0.0.0.0
