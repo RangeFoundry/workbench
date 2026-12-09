@@ -220,7 +220,7 @@ jobs:
       - run: uv run license-check
       - run: uv run ruff format --check .
       - run: uv run ruff check .
-      - run: uv run mypy
+      - run: uv run basedpyright
       - run: uv run pytest
 
   # The spelling of the tracked text files (typos, which skips `_typos.toml` itself) on every run, in parallel with the

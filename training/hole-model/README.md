@@ -17,7 +17,7 @@ The trained weights are to be published as CC-BY-SA-4.0, so nothing in this proj
 ```sh
 cd training/hole-model
 uv sync --locked
-uv run license-check && uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run pytest
+uv run license-check && uv run ruff format --check . && uv run ruff check . && uv run basedpyright && uv run pytest
 ```
 
 `onnxruntime` is pinned to the `onnxruntime-web` version of the model manifest, so the parity check runs on the app's runtime version.
