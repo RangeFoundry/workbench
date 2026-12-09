@@ -152,6 +152,8 @@ export interface LoadParts {
     | undefined
   /** The base form typed over the bullet record's. */
   bulletBase?: BaseType | undefined
+  /** The barrel length typed for this load, m: neither the firearm's nor a default. */
+  barrelLength?: number | undefined
   /** The Powders tab's charge mode and filters, stored units; none while they are the defaults. */
   powders?: Analysis['powders']
   /** The chronograph sessions of the Measurements tab, as references. */
@@ -168,12 +170,15 @@ type Analysis = NonNullable<Load['analysis']>
 function analysisOf(
   overrides: Record<string, number>,
   fromDefault: ReadonlySet<string> | undefined,
-  ladder: LoadParts['ladder'],
-  bulletBase: BaseType | undefined,
-  powders?: Analysis['powders'],
+  p: Pick<LoadParts, 'ladder' | 'bulletBase' | 'barrelLength' | 'powders'>,
 ) {
+  const { ladder, bulletBase, powders } = p
+  const barrelLength =
+    p.barrelLength !== undefined && p.barrelLength > 0
+      ? storedOf('length', p.barrelLength).value
+      : undefined
   const typed = Object.keys(overrides).length > 0
-  if (!typed && !ladder && !bulletBase && !powders) return
+  if (!typed && !ladder && !bulletBase && barrelLength === undefined && !powders) return
   // written, also empty, wherever a key could be marked: a load without it predates the mark
   const marks =
     fromDefault && fromDefaultKeys.some((k) => k in overrides)
@@ -183,6 +188,7 @@ function analysisOf(
     ...(typed && { overrides }),
     ...(marks && { fromDefault: marks }),
     ...(bulletBase && { bulletBase }),
+    ...(barrelLength !== undefined && { barrelLength }),
     ...(powders && { powders }),
     ...(ladder && {
       ladder: {
@@ -209,7 +215,6 @@ export function toLoad(p: LoadParts): Load {
       overrides[key] = storedOf(analysisKinds[key], si).value
   }
   const charge = p.values.charge
-  const ladder = p.ladder
   return {
     origin: 'user',
     cartridge: p.cartridge,
@@ -221,7 +226,7 @@ export function toLoad(p: LoadParts): Load {
     capacity: p.capacity,
     seating: p.seating && { by: p.seating.by, value: storedOf('length', p.seating.value) },
     note: p.notes || undefined,
-    analysis: analysisOf(overrides, p.fromDefault, ladder, p.bulletBase, p.powders),
+    analysis: analysisOf(overrides, p.fromDefault, p),
     sessions: p.sessions.length > 0 ? [...p.sessions] : undefined,
     powderLot: p.lots?.powder.trim() || undefined,
     bulletLot: p.lots?.bullet.trim() || undefined,
@@ -268,6 +273,7 @@ export function toApiLoad(
     caseRecord: undefined,
     primerRecord: undefined,
     ladder: charge ? p.ladder : undefined,
+    barrelLength: undefined,
     sessions: [],
     lots: undefined,
     snapshots: undefined,
@@ -320,6 +326,8 @@ export function fromLoad(load: Load): OpenedLoad {
     if (ladder.kind) query.set('ladderKind', ladder.kind)
   }
   if (load.seating) query.set(load.seating.by, String(toSi('length', load.seating.value.value)))
+  const barrel = load.analysis?.barrelLength
+  if (barrel !== undefined) query.set('barrel', String(toSi('length', barrel)))
   const marks = load.analysis?.fromDefault
   const fromDefault = marks && new Set(marks.filter((k) => typed.has(k)))
   return { query, typed, fromDefault, sessions: load.sessions ?? [] }
