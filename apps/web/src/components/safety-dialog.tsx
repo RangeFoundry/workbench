@@ -13,7 +13,7 @@ loadEnglish(englishMessages)
 
 /** Browser storage key of the acceptance; a new value asks again after the text changes. */
 const ackKey = 'safety-ack'
-const ackValue = '4'
+const ackValue = '5'
 /** Where Decline leads: away from the site to the browser's empty page, naming no other site. */
 const declineUrl = 'about:blank'
 const openEvent = 'safety-open'
