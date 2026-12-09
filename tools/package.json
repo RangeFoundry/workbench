@@ -15,6 +15,7 @@
     "catalog:validate": "node src/catalog/validate.ts",
     "loads:merge": "node src/catalog/merge-loads.ts",
     "data-set:chambersim": "node src/data-sets/chambersim/run.ts",
+    "data-set:chambersim:overlap": "node src/data-sets/chambersim/overlap.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include='src/**/*.ts' --coverage.reporter=text-summary --coverage.reporter=lcov"
   },
