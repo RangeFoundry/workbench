@@ -81,6 +81,8 @@ extend-ignore-re = [
   "caliber, calibre, cal, kaliber",
   # a message placeholder and CSS classes that keep their UK spelling
   "\\{colours?\\}|burn-neighbours|face-colours|workbench-centre|colour-row|ov-centre",
+  # the bin names of pnpm that the dev container links
+  "pnpm pn pnpx pnx",
 ]
 
 # Code names keep their UK spelling (record fields, enum values, the public API, the CLI and API output). In TypeScript
