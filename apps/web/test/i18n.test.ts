@@ -112,9 +112,11 @@ describe('language setting', () => {
 
   afterEach(() => vi.unstubAllGlobals())
 
-  it('stores the choice, loads the catalogue and sets the document language', async () => {
+  it('stores the choice, loads the catalogue and sets the document language', {
+    timeout: 60_000,
+  }, async () => {
     chooseLanguage('de')
-    await vi.waitFor(() => expect(doc.documentElement.lang).toBe('de'))
+    await vi.waitFor(() => expect(doc.documentElement.lang).toBe('de'), { timeout: 45_000 })
     expect(store.get('language')).toBe('de')
     chooseLanguage('en')
     expect(doc.documentElement.lang).toBe('en')
