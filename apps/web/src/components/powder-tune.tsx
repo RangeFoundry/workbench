@@ -1020,7 +1020,7 @@ export function TuneNotes({
       )}
       {loadId && !interior && (
         <p className="note">
-          <Link href="/workbench" onClick={() => openOnWorkbench(loadId)}>
+          <Link href="/workbench" onClick={(e) => openOnWorkbench(loadId, e)}>
             {i18n._({
               id: 'powderTune.openLoadInWorkbench',
               message:
@@ -1191,7 +1191,7 @@ function PowderChoice({
             <ul>
               {choices.map((l) => (
                 <li key={l.id}>
-                  <Link href="/workbench" onClick={() => openOnWorkbench(l.id)}>
+                  <Link href="/workbench" onClick={(e) => openOnWorkbench(l.id, e)}>
                     {l.name}
                   </Link>
                 </li>
