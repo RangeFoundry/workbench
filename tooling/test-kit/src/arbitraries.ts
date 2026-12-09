@@ -5,8 +5,7 @@ export const probability = (): Arbitrary<number> =>
   double({ min: 0, max: 1, minExcluded: true, maxExcluded: true, noNaN: true })
 
 /** A finite number in (0, `max`]. */
-export const positive = (max: number): Arbitrary<number> =>
-  double({ min: 0, max, minExcluded: true, noNaN: true })
+export const positive = (max: number): Arbitrary<number> => double({ min: 0, max, minExcluded: true, noNaN: true })
 
 /** Degrees of freedom of a distribution: a whole number from 1 to `max`. */
 export const degreesOfFreedom = (max: number): Arbitrary<number> => integer({ min: 1, max })

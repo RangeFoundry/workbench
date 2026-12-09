@@ -8,8 +8,7 @@ const base = {
   provenance: { kind: 'published', sources: [{ title: 'Product page', fields: ['name'] }] },
 } as const
 
-const paths = (record: object) =>
-  powder.safeParse(record).error?.issues.map((i) => i.path.join('.'))
+const paths = (record: object) => powder.safeParse(record).error?.issues.map((i) => i.path.join('.'))
 
 describe('powder', () => {
   it('accepts a record without the identity fields', () => {
@@ -50,25 +49,16 @@ describe('powder burn-rate charts and scope', () => {
   })
 
   it('rejects a chart listed twice, a position below 1 or not whole, and an empty edition', () => {
-    expect(paths({ ...base, burnRateCharts: [chart, { ...chart, position: 13 }] })).toEqual([
-      'burnRateCharts',
+    expect(paths({ ...base, burnRateCharts: [chart, { ...chart, position: 13 }] })).toEqual(['burnRateCharts'])
+    expect(paths({ ...base, burnRateCharts: [{ ...chart, position: 0 }] })).toEqual(['burnRateCharts.0.position'])
+    expect(paths({ ...base, burnRateCharts: [{ ...chart, position: 1.5 }] })).toEqual(['burnRateCharts.0.position'])
+    expect(paths({ ...base, burnRateCharts: [{ ...chart, chart: { ...chart.chart, edition: '' } }] })).toEqual([
+      'burnRateCharts.0.chart.edition',
     ])
-    expect(paths({ ...base, burnRateCharts: [{ ...chart, position: 0 }] })).toEqual([
-      'burnRateCharts.0.position',
-    ])
-    expect(paths({ ...base, burnRateCharts: [{ ...chart, position: 1.5 }] })).toEqual([
-      'burnRateCharts.0.position',
-    ])
-    expect(
-      paths({ ...base, burnRateCharts: [{ ...chart, chart: { ...chart.chart, edition: '' } }] }),
-    ).toEqual(['burnRateCharts.0.chart.edition'])
   })
 
   it('accepts a set of the stated uses and rejects a repeated or unknown use', () => {
-    expect(powder.parse({ ...base, scope: ['rifle', 'shotgun'] }).scope).toEqual([
-      'rifle',
-      'shotgun',
-    ])
+    expect(powder.parse({ ...base, scope: ['rifle', 'shotgun'] }).scope).toEqual(['rifle', 'shotgun'])
     expect(paths({ ...base, scope: ['rifle', 'rifle'] })).toEqual(['scope'])
     expect(paths({ ...base, scope: ['airgun'] })).toEqual(['scope.0'])
     expect(paths({ ...base, scope: [] })).toEqual(['scope'])
@@ -105,16 +95,12 @@ describe('powder country and listed cartridges', () => {
       fields: ['listedCartridges'],
     }
     const provenance = { kind: 'published', sources: [...base.provenance.sources, listed] }
-    expect(
-      powder.parse({ ...base, listedCartridges: ['308-win'], provenance }).listedCartridges,
-    ).toEqual(['308-win'])
+    expect(powder.parse({ ...base, listedCartridges: ['308-win'], provenance }).listedCartridges).toEqual(['308-win'])
     expect(powder.parse(base).listedCartridges).toBeUndefined()
     // a source without `fields` does not name the list
     expect(paths({ ...base, listedCartridges: ['308-win'] })).toEqual(['listedCartridges'])
     expect(paths({ ...base, listedCartridges: [], provenance })).toEqual(['listedCartridges'])
-    expect(paths({ ...base, listedCartridges: ['308 Win'], provenance })).toEqual([
-      'listedCartridges.0',
-    ])
+    expect(paths({ ...base, listedCartridges: ['308 Win'], provenance })).toEqual(['listedCartridges.0'])
   })
 })
 
@@ -155,9 +141,7 @@ describe('powder kernel and safety data sheet fields', () => {
 
   it('rejects a compatibility group on a class other than 1 or without a division', () => {
     for (const hazardClass of ['4.1C', '1C'])
-      expect(paths({ ...base, transport: [{ unNumber: 'UN3178', hazardClass }] })).toEqual([
-        'transport.0.hazardClass',
-      ])
+      expect(paths({ ...base, transport: [{ unNumber: 'UN3178', hazardClass }] })).toEqual(['transport.0.hazardClass'])
   })
 })
 
@@ -189,8 +173,6 @@ describe('powder values of a data set', () => {
       'sourceModel.gamma',
       'sourceModel.quality',
     ])
-    expect(paths({ ...base, retired: { ...retired, commit: '0123456' } })).toEqual([
-      'retired.commit',
-    ])
+    expect(paths({ ...base, retired: { ...retired, commit: '0123456' } })).toEqual(['retired.commit'])
   })
 })

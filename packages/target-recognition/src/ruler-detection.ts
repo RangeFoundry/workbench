@@ -1,13 +1,7 @@
 /** Metric mm ruler/tape detector: finds straight graduation edges and verifies the 1 / 5 / 10 mm tick hierarchy. */
 import { type Point, solveLinear } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
-import {
-  type ColorGrid,
-  colorGridToImage,
-  type ForegroundPart,
-  foregroundParts,
-  sampleRgb,
-} from './foreground-grid.ts'
+import { type ColorGrid, colorGridToImage, type ForegroundPart, foregroundParts, sampleRgb } from './foreground-grid.ts'
 import type { RgbaImage } from './image.ts'
 import { clamp, components, median1 } from './raster-ops.ts'
 import type { ReferenceObjectChoice, ReferenceObjectFit } from './reference-types.ts'
@@ -79,9 +73,7 @@ function stripEdgesOf(p: ForegroundPart, grid: ColorGrid, minLen: number): EdgeC
   const cImg = toImg(0, 0)
   // Fit each long side separately so perspective convergence does not drift the scan off the graduation edge.
   return ([v0, v1] as const).flatMap((bound) => {
-    const side = pts.filter(
-      (q) => Math.abs(q.v - bound) <= band && q.u >= u0 + 0.08 * len && q.u <= u1 - 0.08 * len,
-    )
+    const side = pts.filter((q) => Math.abs(q.v - bound) <= band && q.u >= u0 + 0.08 * len && q.u <= u1 - 0.08 * len)
     const fitted = fitLinearVU(side)
     const pA = toImg(u0, fitted ? fitted.a + fitted.b * u0 : bound)
     const pB = toImg(u1, fitted ? fitted.a + fitted.b * u1 : bound)
@@ -112,9 +104,7 @@ function uvBounds(pts: readonly { u: number; v: number }[]): [number, number, nu
 }
 
 /** Ordinary least squares v(u) = a + b * u for one long edge of a ruler strip. */
-function fitLinearVU(
-  pts: readonly { u: number; v: number }[],
-): { a: number; b: number } | undefined {
+function fitLinearVU(pts: readonly { u: number; v: number }[]): { a: number; b: number } | undefined {
   if (pts.length < 4) return undefined
   const n = pts.length
   let [su, sv, suu, suv] = [0, 0, 0, 0]
@@ -147,19 +137,14 @@ function gradientMask(image: RgbaImage) {
   for (let y = 1; y < h - 1; y++)
     for (let x = 1; x < w - 1; x++) {
       const j = y * w + x
-      grad[j] =
-        Math.abs(f32(grey, j + 1) - f32(grey, j - 1)) +
-        Math.abs(f32(grey, j + w) - f32(grey, j - w))
+      grad[j] = Math.abs(f32(grey, j + 1) - f32(grey, j - 1)) + Math.abs(f32(grey, j + w) - f32(grey, j - w))
     }
   const smooth = boxSmooth(grad, w, h, 3)
   const sample: number[] = []
   const stride = Math.max(1, Math.floor((w * h) / 10000))
   for (let i = 0; i < w * h; i += stride) sample.push(f32(smooth, i))
   const sorted = sample.toSorted((a, b) => a - b)
-  const thresh = Math.max(
-    16,
-    nth(sorted, Math.min(sorted.length - 1, Math.floor(0.92 * sorted.length))),
-  )
+  const thresh = Math.max(16, nth(sorted, Math.min(sorted.length - 1, Math.floor(0.92 * sorted.length))))
   const mask = new Uint8Array(w * h)
   for (let i = 0; i < w * h; i++) mask[i] = f32(smooth, i) >= thresh ? 1 : 0
   return { w, h, s, mask }
@@ -275,11 +260,7 @@ function analyzeRulerEdge(image: RgbaImage, edge: EdgeCandidate): ReferenceObjec
   for (let d = 0; d < nD; d++)
     for (let i = 0; i < nS; i++) {
       const s = i * stepS
-      const [rv, gv, bv] = sampleRgb(
-        image,
-        edge.a.x + ux * s + edge.nx * d,
-        edge.a.y + uy * s + edge.ny * d,
-      )
+      const [rv, gv, bv] = sampleRgb(image, edge.a.x + ux * s + edge.nx * d, edge.a.y + uy * s + edge.ny * d)
       luma[d * nS + i] = 0.299 * rv + 0.587 * gv + 0.114 * bv
     }
   const scan: StripScan = { edge, ux, uy, luma, nS, nD, stepS }
@@ -354,8 +335,7 @@ function fillRowContrast(o: {
 /** Picks the shallowest depth band with strong 1 mm periodicity, avoiding deeper 5 mm-only bands. */
 function selectShallowTickBand(rowScore: Float32Array, rowPeriod: Float32Array, nD: number) {
   let [bestD, bestScore] = [-1, 0.24]
-  for (let d = 1; d < nD - 3; d++)
-    if (f32(rowScore, d) > bestScore) [bestScore, bestD] = [f32(rowScore, d), d]
+  for (let d = 1; d < nD - 3; d++) if (f32(rowScore, d) > bestScore) [bestScore, bestD] = [f32(rowScore, d), d]
   if (bestD < 0) return { tickStart: -1, bestScore: 0, bestPeriod: 0 }
   let [tickStart, bestPeriod] = [bestD, f32(rowPeriod, bestD)]
   for (let d = 1; d < bestD; d++)
@@ -377,10 +357,7 @@ function smoothedBand(contrast: Float32Array, nS: number, nD: number, d0: number
   }
   const sig = new Float32Array(nS)
   for (let i = 0; i < nS; i++)
-    sig[i] =
-      0.25 * f32(raw, Math.max(0, i - 1)) +
-      0.5 * f32(raw, i) +
-      0.25 * f32(raw, Math.min(nS - 1, i + 1))
+    sig[i] = 0.25 * f32(raw, Math.max(0, i - 1)) + 0.5 * f32(raw, i) + 0.25 * f32(raw, Math.min(nS - 1, i + 1))
   return sig
 }
 
@@ -422,11 +399,7 @@ function buildRulerFit(o: {
     id: 'ruler-mm',
     name: 'mm',
     sure: true,
-    score: clamp(
-      0.92 * Math.min(1, bestScore / 0.55) * strength * Math.exp(-fit.residualRel / 0.05),
-      0,
-      1,
-    ),
+    score: clamp(0.92 * Math.min(1, bestScore / 0.55) * strength * Math.exp(-fit.residualRel / 0.05), 0, 1),
     pxPerMm: fit.pxPerMm,
     centre: atS(nth(tracked, midIdx) * scan.stepS),
     calibration,
@@ -477,8 +450,7 @@ function normalizedAutocorrelation(
   for (let lag = 1; lag <= maxLag; lag++) {
     let s = 0
     const n = len - lag
-    for (let i = 0; i < n; i++)
-      s += (f32(buf, offset + i) - mean) * (f32(buf, offset + i + lag) - mean)
+    for (let i = 0; i < n; i++) s += (f32(buf, offset + i) - mean) * (f32(buf, offset + i + lag) - mean)
     ac[lag] = s / (var0 * (n / len))
   }
   return ac
@@ -563,8 +535,7 @@ function tickExtent(
   const { nS, nD, sIdx, d0, maxShift } = o
   let s = clamp(sIdx, 2, nS - 3)
   let peak = 0
-  for (let d = d0; d <= Math.min(nD - 1, d0 + 3); d++)
-    peak = Math.max(peak, maxAround(contrast, d * nS, s))
+  for (let d = d0; d <= Math.min(nD - 1, d0 + 3); d++) peak = Math.max(peak, maxAround(contrast, d * nS, s))
   if (peak < 10) return 0
   const cutoff = 0.35 * peak
   let [end, gaps] = [d0, 0]
@@ -599,8 +570,7 @@ function verifyMetricCadence(lengths: readonly number[]): { strength: number } |
   const metric = bestMetricPhase(lengths)
   if (!metric || metric.diff < 1.4 || metric.ratio < 1.18) return undefined
   // Reject imperial rulers (1/8" or 1/16") whose tall ticks repeat every 4 or 8 ticks.
-  for (const impPeriod of [4, 8])
-    if (bestPeriodDiff(lengths, impPeriod) >= metric.diff * 1.05) return undefined
+  for (const impPeriod of [4, 8]) if (bestPeriodDiff(lengths, impPeriod) >= metric.diff * 1.05) return undefined
   return { strength: clamp((metric.ratio - 1) / 0.5, 0.5, 1) }
 }
 

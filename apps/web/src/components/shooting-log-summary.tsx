@@ -17,9 +17,7 @@ import {
   yearSummary,
 } from '../lib/shooting-log-summary.ts'
 import { controlSize } from '../lib/theme.ts'
-import englishMessages from '../locales/en/components/shooting-log-summary.json' with {
-  type: 'json',
-}
+import englishMessages from '../locales/en/components/shooting-log-summary.json' with { type: 'json' }
 import { printAlone } from './print.ts'
 
 loadEnglish(englishMessages)
@@ -45,15 +43,7 @@ function useCartridgeNames(refs: string[], records: readonly UserRecord[]) {
 }
 
 /** One table of totals: name, rounds and entries per row. */
-function TotalsTable({
-  caption,
-  rows,
-  name,
-}: {
-  caption: string
-  rows: SummaryRow[]
-  name: (ref: string) => string
-}) {
+function TotalsTable({ caption, rows, name }: { caption: string; rows: SummaryRow[]; name: (ref: string) => string }) {
   const { i18n } = useLingui()
   return (
     <Table className="log-summary-table" withTableBorder>
@@ -61,12 +51,8 @@ function TotalsTable({
       <Table.Thead>
         <Table.Tr>
           <Table.Th>{i18n._({ id: 'logSummary.name', message: 'Name' })}</Table.Th>
-          <Table.Th className="num">
-            {i18n._({ id: 'logSummary.rounds', message: 'Rounds' })}
-          </Table.Th>
-          <Table.Th className="num">
-            {i18n._({ id: 'logSummary.entries', message: 'Entries' })}
-          </Table.Th>
+          <Table.Th className="num">{i18n._({ id: 'logSummary.rounds', message: 'Rounds' })}</Table.Th>
+          <Table.Th className="num">{i18n._({ id: 'logSummary.entries', message: 'Entries' })}</Table.Th>
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
@@ -137,15 +123,11 @@ function SummaryTables({ s, names }: { s: YearSummary; names: SummaryNames }) {
           )}
         </div>
         <Table className="log-summary-table" withTableBorder>
-          <caption>
-            {i18n._({ id: 'logSummary.rangeDaysPerMonth', message: 'Range days per month' })}
-          </caption>
+          <caption>{i18n._({ id: 'logSummary.rangeDaysPerMonth', message: 'Range days per month' })}</caption>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{i18n._({ id: 'logSummary.month', message: 'Month' })}</Table.Th>
-              <Table.Th className="num">
-                {i18n._({ id: 'logSummary.entries', message: 'Entries' })}
-              </Table.Th>
+              <Table.Th className="num">{i18n._({ id: 'logSummary.entries', message: 'Entries' })}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -219,22 +201,13 @@ export function LogSummary({
   const [picked, setPicked] = useState<{ year: string; under: string | null }>()
   const chosen = picked?.under === asked ? picked.year : null
   const year = (chosen && years.includes(chosen) ? chosen : null) ?? asked ?? years[0]
-  const s = useMemo(
-    () => (year ? yearSummary(entries, records, year) : undefined),
-    [entries, records, year],
-  )
-  const cartridge = useCartridgeNames(
-    s?.cartridges.map((r) => r.ref).filter(Boolean) ?? [],
-    records,
-  )
+  const s = useMemo(() => (year ? yearSummary(entries, records, year) : undefined), [entries, records, year])
+  const cartridge = useCartridgeNames(s?.cartridges.map((r) => r.ref).filter(Boolean) ?? [], records)
   if (!s) return null
   const names: SummaryNames = {
-    firearm: (ref) =>
-      ref ? firearmName(ref) : i18n._({ id: 'logSummary.noFirearm', message: 'No firearm' }),
+    firearm: (ref) => (ref ? firearmName(ref) : i18n._({ id: 'logSummary.noFirearm', message: 'No firearm' })),
     cartridge: (ref) =>
-      ref
-        ? cartridge(ref)
-        : i18n._({ id: 'logSummary.cartridgeUnknown', message: 'Cartridge not known' }),
+      ref ? cartridge(ref) : i18n._({ id: 'logSummary.cartridgeUnknown', message: 'Cartridge not known' }),
   }
   // the CSV leaves a name it does not know empty, in any language
   const csvNames: SummaryNames = {
@@ -257,11 +230,7 @@ export function LogSummary({
               allowDeselect={false}
               onChange={(v) => v !== null && setPicked({ year: String(v), under: asked })}
             />
-            <Button
-              variant="default"
-              size={controlSize.row.button}
-              onClick={() => printAlone('log-summary')}
-            >
+            <Button variant="default" size={controlSize.row.button} onClick={() => printAlone('log-summary')}>
               {i18n._({ id: 'logSummary.printSummary', message: 'Print summary' })}
             </Button>
             <Button

@@ -34,12 +34,9 @@ it('leaves out the shots where a stage states no count and names unlimited sight
     sighters: 0,
     openSighters: 'not-stated',
   })
-  expect(
-    matchCourse(
-      [{ stage: 'a', sighters: 'unlimited' }, { stage: 'b', sighters: 4 }, { stage: 'c' }],
-      {},
-    ),
-  ).toEqual({ shots: undefined, sighters: 4, openSighters: 'unlimited' })
+  expect(matchCourse([{ stage: 'a', sighters: 'unlimited' }, { stage: 'b', sighters: 4 }, { stage: 'c' }], {})).toEqual(
+    { shots: undefined, sighters: 4, openSighters: 'unlimited' },
+  )
   expect(matchCourse([], { sighters: 5 }).shots).toBeUndefined()
 })
 
@@ -82,8 +79,7 @@ it('renders the derived shots with the result, or the typed field where no targe
   expect(typed).toContain('The targets of this discipline state no shot count.')
   expect(typed).toMatch(/role="status"[^>]*><\/div>/)
   expect([...typed.matchAll(/<label[^>]*>([^<]+)</g)].map((m) => m[1])[0]).toBe('Shots per event')
-  for (const out of [counted, typed])
-    expect(out).not.toMatch(/\b(safe|enough|ready|recommended)\b/i)
+  for (const out of [counted, typed]) expect(out).not.toMatch(/\b(safe|enough|ready|recommended)\b/i)
 })
 
 it('reads out the rounds needed and, with rounds on hand, the rounds short or left over', () => {
@@ -96,9 +92,7 @@ it('reads out the rounds needed and, with rounds on hand, the rounds short or le
   expect(readout({ needed: 66 })).toBe(
     '<div role="status"><dl class="readouts match-readouts"><div><dt>Rounds needed</dt><dd>66</dd></div></dl></div>',
   )
-  expect(readout({ needed: 202, difference: -112 })).toContain(
-    '<dt>Rounds short</dt><dd class="exceeded">112</dd>',
-  )
+  expect(readout({ needed: 202, difference: -112 })).toContain('<dt>Rounds short</dt><dd class="exceeded">112</dd>')
   expect(readout({ needed: 60, difference: 10 })).toContain('<dt>Rounds left over</dt><dd>10</dd>')
   expect(readout({ needed: 60, difference: 0 })).toContain('<dt>Rounds left over</dt><dd>0</dd>')
   expect(readout(undefined)).toBe('<div role="status"></div>')

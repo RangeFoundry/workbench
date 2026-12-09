@@ -24,9 +24,7 @@ it('labels every limit cell with its column header, for the phone card layout', 
       <LimitsView body={body} />
     </Providers>,
   )
-  const headers = [...html.matchAll(/<th scope="col" role="columnheader">([^<]*)<\/th>/g)].map(
-    (m) => m[1],
-  )
+  const headers = [...html.matchAll(/<th scope="col" role="columnheader">([^<]*)<\/th>/g)].map((m) => m[1])
   const labels = [...html.matchAll(/<td data-label="([^"]*)"/g)].map((m) => m[1])
   expect(headers).toHaveLength(7)
   expect(labels).toEqual(headers)

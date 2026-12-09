@@ -44,10 +44,7 @@ export function LotChart({
     ].map((s) => s * 1e3)
     if (all.length === 0) return
     const xs = times.map((row) => charge.fromSi(row.charge))
-    const [xt, yt] = [
-      niceTicks(Math.min(...xs), Math.max(...xs)),
-      niceTicks(Math.min(...all), Math.max(...all)),
-    ]
+    const [xt, yt] = [niceTicks(Math.min(...xs), Math.max(...xs)), niceTicks(Math.min(...all), Math.max(...all))]
     const axis = (name: string, gap: number) => ({
       name,
       nameLocation: 'middle' as const,

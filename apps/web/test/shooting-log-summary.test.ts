@@ -125,9 +125,7 @@ describe('yearSummary', () => {
       ['Club match', [entries[3]?.id]],
       ['Open day', []],
     ])
-    expect(yearSummary(entries, records, '2025').events.map((e) => e.event.name)).toEqual([
-      'Winter cup',
-    ])
+    expect(yearSummary(entries, records, '2025').events.map((e) => e.event.name)).toEqual(['Winter cup'])
     // an entry of another year that links the event is not counted under it
     const late = entry(8, { date: '2027-01-02', rounds: 7, event: `user:${match}` })
     expect(yearSummary([...entries, late], records, '2026').events[0]?.entries).toHaveLength(1)

@@ -30,11 +30,7 @@ function varianceRatio(between: number, pooled: number): number {
 }
 
 /** Removes `slope` (m per m/s, from two flown trajectories) times each shot's velocity less the ladder's mean, then tests heterogeneity across charges at `level` (default 0.99), approximate with few degrees of freedom (the false-alarm rate is about the level at 5 shots per charge and 9 charges, model page, Limits); needs three or more charges with at least two shots each. */
-export function ladderImpactResiduals(
-  charges: readonly ImpactStep[],
-  slope: number,
-  level = 0.99,
-): LadderImpact {
+export function ladderImpactResiduals(charges: readonly ImpactStep[], slope: number, level = 0.99): LadderImpact {
   need(charges.length >= 3, { code: 'ladderTooFewCharges', params: {} })
   need(Number.isFinite(slope), { code: 'slopeNotFinite', params: {} })
   need(level > 0 && level < 1, { code: 'levelOutsideUnit', params: {} })

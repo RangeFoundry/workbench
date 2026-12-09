@@ -4,13 +4,7 @@ import { recordFigures } from '../src/cartridge/figures.ts'
 import { cipProfile, type Profile } from '../src/cartridge/profile.ts'
 import { annotate } from '../src/core/annotate.ts'
 import * as face from '../src/core/face.ts'
-import {
-  arrowheadCorners,
-  boxesOverlap,
-  labelCorners,
-  polygonsOverlap,
-  segsCross,
-} from '../src/core/geometry.ts'
+import { arrowheadCorners, boxesOverlap, labelCorners, polygonsOverlap, segsCross } from '../src/core/geometry.ts'
 import { edgeLines, fullSection, steelBand } from '../src/core/section.ts'
 import type { Annotation, Layout } from '../src/core/types.ts'
 import { defined } from './defined.ts'
@@ -26,16 +20,12 @@ const side = (file: string, s: 'cartridge' | 'chamber') => {
 const lay = (p: Profile, outer?: number, em = face.minEm) =>
   annotate({ points: p.points, annotation: p.annotation, outer }, em, [0, 1], [-1, 80])
 const label = (l: Layout, owner: string) => l.labels.find((x) => x.owner === owner)
-const rule = (l: Layout, owner: string) =>
-  l.segs.filter((s) => s.owner === owner && s.kind === 'rule')
+const rule = (l: Layout, owner: string) => l.segs.filter((s) => s.owner === owner && s.kind === 'rule')
 const expectTipsOffOtherTexts = (l: Layout) => {
   for (const t of l.arrowheads)
     for (const m of l.labels)
       if (m.owner !== t.owner)
-        expect(
-          polygonsOverlap(arrowheadCorners(t), labelCorners(m)),
-          `${t.owner} on ${m.owner}`,
-        ).toBe(false)
+        expect(polygonsOverlap(arrowheadCorners(t), labelCorners(m)), `${t.owner} on ${m.owner}`).toBe(false)
 }
 
 describe('annotate', () => {
@@ -67,8 +57,7 @@ describe('annotate', () => {
   })
 
   it('keeps the 308 Win. arrowheads apart and off the texts of other dimensions', () => {
-    const tips = (owner: string) =>
-      l.arrowheads.filter((t) => t.owner === owner).map(arrowheadCorners)
+    const tips = (owner: string) => l.arrowheads.filter((t) => t.owner === owner).map(arrowheadCorners)
     for (const [r, d] of [
       ['r1', 'P2'],
       ['r2', 'H1'],
@@ -85,8 +74,7 @@ describe('annotate', () => {
 
   it('projects the 378 Weath. Mag. belt R3 from the belt, R1 from the chamfer top', () => {
     const belted = lay(side('cip-378-weath-mag-2002-05-15', 'cartridge'))
-    const starts = (owner: string) =>
-      belted.segs.filter((s) => s.owner === owner && s.kind === 'thin').map((s) => s.a)
+    const starts = (owner: string) => belted.segs.filter((s) => s.owner === owner && s.kind === 'thin').map((s) => s.a)
     // the belt reaches R3 15.33 at z 4.22, the rim R1 14.71 at f 0.3 behind the chamfer
     expect(starts('R3')).toEqual([
       [4.22 - face.extensionGap, 7.665],
@@ -131,8 +119,7 @@ describe('annotate', () => {
     expect(length).toBeLessThanOrEqual((3 * face.radiusLeaderLength * face.printEm) / face.baseEm)
     expect(leader.a[1] * leader.b[1]).toBeGreaterThan(0)
     const crossed = chamber.segs.filter(
-      (s) =>
-        ['L1', 'L2', 'L3', 'datum'].includes(s.owner) && segsCross(leader.a, leader.b, s.a, s.b),
+      (s) => ['L1', 'L2', 'L3', 'datum'].includes(s.owner) && segsCross(leader.a, leader.b, s.a, s.b),
     )
     expect(crossed).toEqual([])
   })
@@ -152,21 +139,13 @@ describe('screenEm', () => {
   const brute = (drawn: Parameters<typeof screenWidth>[0][]) => {
     for (let em = face.minEm; em < 6; em = Math.round(em * 1000 + 5) / 1000)
       if (
-        em *
-          Math.min(
-            face.pxPerMm,
-            face.phoneColumn / Math.max(...drawn.map((d) => screenWidth(d, em))),
-          ) >=
+        em * Math.min(face.pxPerMm, face.phoneColumn / Math.max(...drawn.map((d) => screenWidth(d, em)))) >=
         face.minTextPx
       )
         return em
     return Number.NaN
   }
-  for (const file of [
-    'cip-308-win-2008-09-23',
-    'cip-22-long-rifle-2024-05-14',
-    'cip-8-x-51-r-lebel-2015-05-19',
-  ])
+  for (const file of ['cip-308-win-2008-09-23', 'cip-22-long-rifle-2024-05-14', 'cip-8-x-51-r-lebel-2015-05-19'])
     it(`gives ${file} 11 px text at 358 px, at most 3 % above the smallest size that does`, () => {
       const drawn = recordFigures(record(file))
         .filter((f) => f.drawn.length)

@@ -81,13 +81,8 @@ function findNewer(files: string[]): string[] {
 
 it('finds a newer built-in, not one in a comment', () => {
   const dir = mkdtempSync(join(tmpdir(), 'builtins-'))
-  writeFileSync(
-    join(dir, 'a.ts'),
-    '// URL.canParse is newer\nexport const ok = (s: string) => URL.canParse(s)\n',
-  )
-  expect(findNewer(sources(dir)).map((f) => f.replace(/^.*a\.ts/, 'a.ts'))).toEqual([
-    'a.ts:2 URL.canParse',
-  ])
+  writeFileSync(join(dir, 'a.ts'), '// URL.canParse is newer\nexport const ok = (s: string) => URL.canParse(s)\n')
+  expect(findNewer(sources(dir)).map((f) => f.replace(/^.*a\.ts/, 'a.ts'))).toEqual(['a.ts:2 URL.canParse'])
 })
 
 it('the browser code calls no built-in newer than the supported browsers', () => {

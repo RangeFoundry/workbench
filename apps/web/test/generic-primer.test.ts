@@ -10,15 +10,17 @@ describe('the generic primer of a cartridge', () => {
   })
 
   it('is a magnum primer where the source calls for one', () => {
-    expect(
-      genericPrimer({ defaults: { primerSize: 'large-rifle', primerMagnum: true } }),
-    ).toMatchObject({ size: 'large-rifle', magnum: true })
+    expect(genericPrimer({ defaults: { primerSize: 'large-rifle', primerMagnum: true } })).toMatchObject({
+      size: 'large-rifle',
+      magnum: true,
+    })
   })
 
   it('stays standard for a size without a magnum primer', () => {
-    expect(
-      genericPrimer({ defaults: { primerSize: 'shotshell', primerMagnum: true } }),
-    ).toMatchObject({ size: 'shotshell', magnum: false })
+    expect(genericPrimer({ defaults: { primerSize: 'shotshell', primerMagnum: true } })).toMatchObject({
+      size: 'shotshell',
+      magnum: false,
+    })
   })
 
   it('is none without a sourced primer size', () => {

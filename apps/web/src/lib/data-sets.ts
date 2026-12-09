@@ -34,9 +34,7 @@ export async function setIndexes(ids: readonly string[]): Promise<SetIndex[]> {
       .map((s) => dataFile<SetIndex>(`catalogue/sets/${s.id}/index`).catch(() => undefined)),
   )
   // the records cache outlives a build: an older index of another format or derivation would make `openCatalogue` refuse every list
-  return read.filter(
-    (i): i is SetIndex => i?.format === catalogueFormat && i.derive === deriveVersion,
-  )
+  return read.filter((i): i is SetIndex => i?.format === catalogueFormat && i.derive === deriveVersion)
 }
 
 /** Whether a record of `list` can lie in a data set: only a bullet or powder can. */
@@ -65,8 +63,7 @@ export async function readRecordIn<T>(
 }
 
 /** The record `<list>/<id>` from its data file (`readRecordIn`), whether its set is on or off; a failed read of the set listing fails a bullet or powder. */
-export const recordData = <T>(list: string, id: string) =>
-  readRecordIn(dataFile<T>, listedSets, list, id)
+export const recordData = <T>(list: string, id: string) => readRecordIn(dataFile<T>, listedSets, list, id)
 
 /** `read` once per page load and per data sets read, again after a failure: a set whose index failed is read again on the next call. */
 export function perSetsRead<T>(read: () => Promise<T>): () => Promise<T> {
@@ -85,11 +82,7 @@ export function perSetsRead<T>(read: () => Promise<T>): () => Promise<T> {
 }
 
 /** The listed sets that `src` names and that are off: a shared link that asks for them. */
-export const linkedOffSets = (
-  src: string | undefined,
-  listed: readonly ListedSet[],
-  on: readonly string[],
-) => {
+export const linkedOffSets = (src: string | undefined, listed: readonly ListedSet[], on: readonly string[]) => {
   const named = (src ?? '').split(',')
   return listed.filter((s) => named.includes(s.id) && !on.includes(s.id))
 }

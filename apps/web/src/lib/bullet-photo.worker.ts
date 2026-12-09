@@ -21,8 +21,7 @@ function measure(q: MeasureRequest): WorkerReply {
   const outline = fitOutline(seg, { angle: q.angle, edgeSpread: q.edgeSpread })
   const { hints, unusable } = outline ? outlineHints(outline) : { hints: [] }
   // at 1 px per mm the values are px, which the caliper sizes turn into a scale when there is no ruler
-  const unit =
-    outline && !unusable ? measureOutline(outline, { pxPerMm: 1, relUncertainty: 0 }) : undefined
+  const unit = outline && !unusable ? measureOutline(outline, { pxPerMm: 1, relUncertainty: 0 }) : undefined
   const { scale, notes, basis } = unit
     ? resolveScale(unit, q.scale, q.known ?? {})
     : { scale: q.scale, notes: [], basis: undefined }
@@ -33,8 +32,7 @@ function measure(q: MeasureRequest): WorkerReply {
     ...(unusable && { unusable }),
     ...(outline && { outline }),
     ...(scale && { scale }),
-    ...(outline &&
-      unit && { measurement: scale ? withBasis(measureOutline(outline, scale), basis) : unit }),
+    ...(outline && unit && { measurement: scale ? withBasis(measureOutline(outline, scale), basis) : unit }),
   }
 }
 

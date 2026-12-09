@@ -8,7 +8,7 @@ import onnxruntime as ort
 from PIL import Image
 
 from hole_model.metric import HoleMatch, Point, correction_stats, corrections, match_holes
-from hole_model.net import HOLE_PX, input_array, peaks
+from hole_model.net import HOLE_PX, float32_rows, input_array, peaks
 from hole_model.splits import Photo, SplitError, read_photo
 
 THRESHOLDS = (0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6)
@@ -19,7 +19,7 @@ Heat = Callable[[npt.NDArray[np.float32]], npt.NDArray[np.float32]]
 
 def onnx_heat(session: ort.InferenceSession) -> Heat:
     """The heatmap of one 1 x 3 x H x W input through an ONNX Runtime session."""
-    return lambda x: np.asarray(session.run(None, {"image": x})[0][0, 0], np.float32)
+    return lambda x: np.asarray(np.squeeze(session.run(None, {"image": x})[0], (0, 1)), np.float32)
 
 
 def single_thread_session(path: str) -> ort.InferenceSession:
@@ -40,9 +40,8 @@ def find(heat: Heat, rgb: npt.NDArray[np.uint8], diameter: float, threshold: flo
 
 def outside(points: Sequence[Point], masked: npt.NDArray[np.float32]) -> list[Point]:
     """The points outside every masked x, y, width, height box, whose holes are unknown."""
-    return [
-        (x, y) for x, y in points if not any(bx <= x <= bx + bw and by <= y <= by + bh for bx, by, bw, bh in masked)
-    ]
+    boxes = float32_rows(masked)
+    return [(x, y) for x, y in points if not any(bx <= x <= bx + bw and by <= y <= by + bh for bx, by, bw, bh in boxes)]
 
 
 def score(
@@ -55,26 +54,28 @@ def score(
     scored = [p for p in photos if p.scored]
     if not scored:
         raise SplitError("no photo to score: scoring needs at least one photo marked usable and complete")
-    totals = [np.zeros(3, int) for _ in thresholds]
-    per_photo: list[list[int]] = [[] for _ in thresholds]
+    matches: list[list[HoleMatch]] = [[] for _ in thresholds]
     for p in scored:
         rgb = read_photo(p)
-        truth = outside([(float(x), float(y)) for x, y in p.holes], p.masked)
+        truth = outside([(float(x), float(y)) for x, y in float32_rows(p.holes)], p.masked)
         for k, threshold in enumerate(thresholds):
             marks = outside(find(heat, rgb, p.diameter * believed, threshold), p.masked)
-            m: HoleMatch = match_holes(marks, truth, p.diameter)
-            totals[k] += (m.matched, m.false, m.missed)
-            per_photo[k].append(corrections(m))
-    return [
-        {
-            "threshold": threshold,
-            "holes": int(t[0] + t[2]),
-            "recall": round(float(t[0] / max(1, t[0] + t[2])), 4),
-            "precision": round(float(t[0] / max(1, t[0] + t[1])), 4),
-            **{f"corrections{k.capitalize()}": v for k, v in correction_stats(c).items()},
-        }
-        for threshold, t, c in zip(thresholds, totals, per_photo, strict=True)
-    ]
+            matches[k].append(match_holes(marks, truth, p.diameter))
+    return [_result(threshold, m) for threshold, m in zip(thresholds, matches, strict=True)]
+
+
+def _result(threshold: float, matches: Sequence[HoleMatch]) -> dict[str, float]:
+    matched = sum(m.matched for m in matches)
+    false = sum(m.false for m in matches)
+    missed = sum(m.missed for m in matches)
+    stats = correction_stats([corrections(m) for m in matches])
+    return {
+        "threshold": threshold,
+        "holes": matched + missed,
+        "recall": round(matched / max(1, matched + missed), 4),
+        "precision": round(matched / max(1, matched + false), 4),
+        **{f"corrections{k.capitalize()}": v for k, v in stats.items()},
+    }
 
 
 def best(results: Sequence[dict[str, float]]) -> dict[str, float]:

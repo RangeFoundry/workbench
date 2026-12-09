@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { test } from 'vitest'
 import { entryErrors, entryFiles, sections } from './research-log.mts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -18,8 +18,7 @@ const entry = (skip = '') =>
 
 test('an entry with every section passes and one without a section fails', () => {
   assert.deepEqual(entryErrors(entry(), root), [])
-  for (const s of sections)
-    assert.deepEqual(entryErrors(entry(s), root), [`section "${s}" is missing or empty`])
+  for (const s of sections) assert.deepEqual(entryErrors(entry(s), root), [`section "${s}" is missing or empty`])
 })
 
 test('a fixed answer and the named files are checked', () => {
@@ -47,19 +46,12 @@ test('a comment-only section, a longer word as answer and a missing extensionles
 test('a commented-out section heading and a missing root-level file fail', () => {
   const hidden = `${entry('Numbers')}\n<!--\n## Numbers\nPlaceholder\n-->\n`
   assert.deepEqual(entryErrors(hidden, root), ['section "Numbers" is missing or empty'])
+  assert.deepEqual(entryErrors(entry().replaceAll('apps/docs/scripts/research-log.mts', 'README.typo.md'), root), [
+    'no file README.typo.md',
+  ])
+  assert.deepEqual(entryErrors(entry().replaceAll('apps/docs/scripts/research-log.mts', 'README.md'), root), [])
   assert.deepEqual(
-    entryErrors(entry().replaceAll('apps/docs/scripts/research-log.mts', 'README.typo.md'), root),
-    ['no file README.typo.md'],
-  )
-  assert.deepEqual(
-    entryErrors(entry().replaceAll('apps/docs/scripts/research-log.mts', 'README.md'), root),
-    [],
-  )
-  assert.deepEqual(
-    entryErrors(
-      entry().replaceAll('apps/docs/scripts/research-log.mts', 'ellipseProbability'),
-      root,
-    ),
+    entryErrors(entry().replaceAll('apps/docs/scripts/research-log.mts', 'ellipseProbability'), root),
     [],
   )
 })
@@ -68,9 +60,7 @@ test('a heading inside a fenced block, a directory and a missing ./ root file fa
   const fenced = `${entry('Numbers')}\n\`\`\`md\n## Numbers\n\nPlaceholder\n\`\`\`\n`
   assert.deepEqual(entryErrors(fenced, root), ['section "Numbers" is missing or empty'])
   const path = 'apps/docs/scripts/research-log.mts'
-  assert.deepEqual(entryErrors(entry().replaceAll(path, 'apps/docs/scripts'), root), [
-    'no file apps/docs/scripts',
-  ])
+  assert.deepEqual(entryErrors(entry().replaceAll(path, 'apps/docs/scripts'), root), ['no file apps/docs/scripts'])
   assert.deepEqual(entryErrors(entry().replaceAll(path, './LICENSE'), root), [])
   assert.deepEqual(entryErrors(entry().replaceAll(path, './LICENCE'), root), ['no file ./LICENCE'])
 })
@@ -78,8 +68,6 @@ test('a heading inside a fenced block, a directory and a missing ./ root file fa
 test('every research log entry has all fields', () => {
   const files = entryFiles(dir)
   assert.ok(files.length > 0)
-  const errors = files.flatMap((f) =>
-    entryErrors(readFileSync(dir + f, 'utf8'), root).map((e) => `${f}: ${e}`),
-  )
+  const errors = files.flatMap((f) => entryErrors(readFileSync(dir + f, 'utf8'), root).map((e) => `${f}: ${e}`))
   assert.deepEqual(errors, [])
 })

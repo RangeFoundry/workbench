@@ -6,9 +6,7 @@ import { loadForm, openSavedLoad } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-test('under German the workbench writes and takes a decimal comma and its results show it', async ({
-  page,
-}) => {
+test('under German the workbench writes and takes a decimal comma and its results show it', async ({ page }) => {
   test.setTimeout(60_000)
   await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
   await gotoHydrated(page, '/workbench')
@@ -43,9 +41,7 @@ test('under German the workbench writes and takes a decimal comma and its result
   expect(violations.map((v) => v.id)).toEqual([])
 })
 
-test('under English a pasted text goes in at the caret, as a native paste does', async ({
-  page,
-}) => {
+test('under English a pasted text goes in at the caret, as a native paste does', async ({ page }) => {
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
   const charge = loadForm(page).getByLabel(/^Charge mass/)
@@ -55,9 +51,7 @@ test('under English a pasted text goes in at the caret, as a native paste does',
     el.setSelectionRange(el.value.length, el.value.length)
     const clipboardData = new DataTransfer()
     clipboardData.setData('text', '1')
-    el.dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }),
-    )
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
   })
   await expect(charge).toHaveValue('2.401')
 })

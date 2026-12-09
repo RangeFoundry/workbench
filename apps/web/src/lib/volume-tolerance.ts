@@ -52,8 +52,7 @@ export function volumeFraction(a: {
   volume: number
   bullet?: number | undefined
 }): number | undefined {
-  const fromCapacity =
-    a.capacity && a.caseVolume !== undefined ? (a.capacity.fraction * a.caseVolume) / a.volume : 0
+  const fromCapacity = a.capacity && a.caseVolume !== undefined ? (a.capacity.fraction * a.caseVolume) / a.volume : 0
   const sum = fromCapacity + (a.bullet ?? 0)
   return sum > 0 ? Math.min(sum, maxVolumeFraction) : undefined
 }

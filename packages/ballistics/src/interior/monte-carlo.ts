@@ -87,8 +87,7 @@ function drawnLoad<L>(
   let moved: L | string = load
   for (const input of pressureInputs) {
     const side = normal() / toleranceSigmas
-    if (tolerances[input] !== 0 && typeof moved !== 'string')
-      moved = apply[input](moved, side, tolerances[input])
+    if (tolerances[input] !== 0 && typeof moved !== 'string') moved = apply[input](moved, side, tolerances[input])
   }
   return moved
 }
@@ -105,8 +104,7 @@ export function sampledBand<L>(
   const pressure: number[] = []
   const velocity: number[] = []
   for (let i = 0; i < samples; i++) {
-    if (now() - started > budgetMs)
-      return { status: 'overBudget', samples, seed, failed: 0, budgetMs }
+    if (now() - started > budgetMs) return { status: 'overBudget', samples, seed, failed: 0, budgetMs }
     const moved = drawnLoad(load, apply, tolerances, normal)
     const r = typeof moved === 'string' ? moved : run(moved)
     if (typeof r !== 'string' && Number.isFinite(r.pressure) && Number.isFinite(r.velocity)) {

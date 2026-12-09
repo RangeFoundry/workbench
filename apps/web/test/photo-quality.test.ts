@@ -4,20 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { photoScene } from '../../../packages/target-recognition/test/face-photos.ts'
 import { render, type Scene } from '../../../packages/target-recognition/test/face-render.ts'
 import type { RgbaImage } from '../src/lib/image.ts'
-import {
-  belowMinimum,
-  layoutOf,
-  photoQuality,
-  type QualityIssue,
-  type TargetLayout,
-} from '../src/lib/photo-quality.ts'
+import { belowMinimum, layoutOf, photoQuality, type QualityIssue, type TargetLayout } from '../src/lib/photo-quality.ts'
 import { faceById, faces } from './catalog-faces.ts'
 
 // Photo quality on drawn photos: a clean photo of a face has no problem, and each degradation (blur, low light, a reflection, a shadow, a slant, a small target, a cut black area) is named.
 
 const pistol = 'issf-25m-precision-50m-pistol'
-const base = (id = pistol, kind: 'whole' | 'insert' = 'whole', bullet = 9) =>
-  photoScene(faceById(id), kind, bullet)
+const base = (id = pistol, kind: 'whole' | 'insert' = 'whole', bullet = 9) => photoScene(faceById(id), kind, bullet)
 
 /** The face search as the editor runs it, then the quality check at the scale of the drawn photo. */
 function check(scene: Scene, bullet = 9, scale = 1): QualityIssue[] {
@@ -33,8 +26,7 @@ function check(scene: Scene, bullet = 9, scale = 1): QualityIssue[] {
 }
 
 const problems = (issues: readonly QualityIssue[]) => issues.map((i) => i.problem)
-const level = (issues: readonly QualityIssue[], problem: string) =>
-  issues.find((i) => i.problem === problem)?.level
+const level = (issues: readonly QualityIssue[], problem: string) => issues.find((i) => i.problem === problem)?.level
 
 describe('a clean photo', () => {
   for (const [id, bullet] of [
@@ -75,9 +67,7 @@ describe('a degraded photo', () => {
   })
 
   it('with a shadow over one side has uneven light', () => {
-    expect(level(check({ ...base(), light: (x: number) => (x < 600 ? 0.45 : 1) }), 'shadow')).toBe(
-      'bad',
-    )
+    expect(level(check({ ...base(), light: (x: number) => (x < 600 ? 0.45 : 1) }), 'shadow')).toBe('bad')
   })
 
   it('taken at a steep slant is tilted', () => {
@@ -129,8 +119,7 @@ describe('a photo without a black area', () => {
 
   it('is judged on glare over the whole photo', () => {
     const image = flat(900, 700, 200)
-    for (let y = 0; y < 700; y++)
-      for (let x = 0; x < 180; x++) image.data.set([255, 255, 255, 255], (y * 900 + x) * 4)
+    for (let y = 0; y < 700; y++) for (let x = 0; x < 180; x++) image.data.set([255, 255, 255, 255], (y * 900 + x) * 4)
     expect(level(photoQuality({ image, scale: 1 }), 'glare')).toBe('bad')
   })
 
@@ -141,8 +130,7 @@ describe('a photo without a black area', () => {
 
   it('shows no framing, tilt or uneven light', () => {
     const issues = photoQuality({ image: flat(1600, 1200, 128), scale: 1 })
-    for (const problem of ['framing', 'tilt', 'shadow'])
-      expect(problems(issues)).not.toContain(problem)
+    for (const problem of ['framing', 'tilt', 'shadow']) expect(problems(issues)).not.toContain(problem)
   })
 })
 
@@ -269,11 +257,7 @@ describe('a target of any pattern', () => {
       dark: true,
     },
   } satisfies Record<string, Target>
-  const view = (
-    p: Target,
-    image: RgbaImage,
-    layout?: TargetLayout,
-  ): Parameters<typeof photoQuality>[0] => ({
+  const view = (p: Target, image: RgbaImage, layout?: TargetLayout): Parameters<typeof photoQuality>[0] => ({
     image,
     scale: 1,
     holePx: 18,
@@ -322,9 +306,7 @@ describe('a target of any pattern', () => {
     expect(level(photoQuality(view0), 'exposure')).toBe('fair')
     expect(photoQuality({ ...view0, layout: { dark: true } })).toEqual([])
     const washed = draw({ ...p, zones: [{ r: 3000, grey: 165 }], lines: [] })
-    expect(
-      level(photoQuality({ ...view0, image: washed, layout: { dark: true } }), 'contrast'),
-    ).toBe('bad')
+    expect(level(photoQuality({ ...view0, image: washed, layout: { dark: true } }), 'contrast')).toBe('bad')
   })
 
   describe('with a selected target of unknown extent', () => {
@@ -355,9 +337,7 @@ describe('a target of any pattern', () => {
       }
       expect(photoQuality(crop)).toEqual([])
       const white = patterns['a white target with thin rings']
-      expect(
-        photoQuality(view(white, draw(white, { at: { x: 1000, y: 700 } }), { dark: false })),
-      ).toEqual([])
+      expect(photoQuality(view(white, draw(white, { at: { x: 1000, y: 700 } }), { dark: false }))).toEqual([])
       expect(photoQuality(view(rimmed, drawn(mix), layout))).toEqual([])
     })
 

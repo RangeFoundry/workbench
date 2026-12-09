@@ -1,13 +1,7 @@
 /** ISO/IEC 7810 ID-1 bank/ID card (85.60 x 53.98 mm) detector with subpixel 4-edge corner refinement and perspective aspect verification. */
 import { type Point, rectangleCorners, solveHomography, toMatrix } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
-import {
-  type ColorGrid,
-  colorGridToImage,
-  type ForegroundPart,
-  foregroundParts,
-  sampleRgb,
-} from './foreground-grid.ts'
+import { type ColorGrid, colorGridToImage, type ForegroundPart, foregroundParts, sampleRgb } from './foreground-grid.ts'
 import type { RgbaImage } from './image.ts'
 import { clamp, upperMedian } from './raster-ops.ts'
 import {
@@ -24,11 +18,7 @@ type Line2 = { a: number; b: number; c: number }
 type Quad = [Point, Point, Point, Point]
 
 /** Finds the best ISO/IEC 7810 ID-1 card on the target plane; undefined when no card-proportioned rectangle is found. */
-export function findCard(
-  image: RgbaImage,
-  grid: ColorGrid,
-  paper?: readonly Point[],
-): ReferenceObjectFit | undefined {
+export function findCard(image: RgbaImage, grid: ColorGrid, paper?: readonly Point[]): ReferenceObjectFit | undefined {
   const area = grid.width * grid.height
   const paperArea = paper && paper.length >= 3 ? polygonArea(paper) : image.width * image.height
   const parts = foregroundParts(grid, {
@@ -79,11 +69,7 @@ function coarseQuadFromPart(
   if (fill < 0.8 || fill > 1.06) return undefined
   const imgCorners = orderCornersClockwise(quad.map((pt) => colorGridToImage(grid, pt)))
   // Reject the target paper itself when it appears as a foreground component.
-  if (
-    !imgCorners ||
-    polygonArea(imgCorners) > 0.65 * paperArea ||
-    !plausibleCardQuad(imgCorners, 0.35)
-  )
+  if (!imgCorners || polygonArea(imgCorners) > 0.65 * paperArea || !plausibleCardQuad(imgCorners, 0.35))
     return undefined
   return { corners: imgCorners, score: fill * Math.min(1, p.area / hArea) }
 }
@@ -141,9 +127,7 @@ function maxAreaQuad(hull: readonly Point[]): [number, number, number, number] |
   if (n < 4) return undefined
   // Sample at most 36 evenly spaced hull vertices so O(m^2) diagonal search stays under 1 ms.
   const idx =
-    n <= 36
-      ? Array.from({ length: n }, (_, i) => i)
-      : Array.from({ length: 36 }, (_, k) => Math.floor((k * n) / 36))
+    n <= 36 ? Array.from({ length: n }, (_, i) => i) : Array.from({ length: 36 }, (_, k) => Math.floor((k * n) / 36))
   let best = 0
   let out: [number, number, number, number] | undefined
   for (let a = 0; a < idx.length; a++) {
@@ -153,12 +137,7 @@ function maxAreaQuad(hull: readonly Point[]): [number, number, number, number] |
   return out
 }
 
-function advanceCorner(
-  cur: number,
-  stop: number,
-  m: number,
-  score: (pos: number) => number,
-): number {
+function advanceCorner(cur: number, stop: number, m: number, score: (pos: number) => number): number {
   let pos = cur
   while ((pos + 1) % m !== stop && score((pos + 1) % m) >= score(pos)) pos = (pos + 1) % m
   return pos
@@ -189,10 +168,7 @@ function bestQuadFromA(
 }
 
 /** Refines all 4 card edges at full resolution (skipping rounded corners) and intersects them for subpixel corners. */
-function refineQuad(
-  image: RgbaImage,
-  corners: Quad,
-): { corners: Quad; support: number; relRms: number } | undefined {
+function refineQuad(image: RgbaImage, corners: Quad): { corners: Quad; support: number; relRms: number } | undefined {
   const centre = quadCentre(corners)
   const lines: Line2[] = []
   let [supportSum, rmsSum] = [0, 0]
@@ -224,35 +200,23 @@ function refineEdgeSide(
   if (len < 30) return undefined
   const [ux, uy] = [(b.x - a.x) / len, (b.y - a.y) / len]
   let [nx, ny] = [uy, -ux]
-  if (((a.x + b.x) / 2 - centre.x) * nx + ((a.y + b.y) / 2 - centre.y) * ny < 0)
-    [nx, ny] = [-nx, -ny]
+  if (((a.x + b.x) / 2 - centre.x) * nx + ((a.y + b.y) / 2 - centre.y) * ny < 0) [nx, ny] = [-nx, -ny]
   const span = clamp(0.1 * len, 6, 28)
   const rays = 40
   const pts: Point[] = []
   for (let k = 0; k < rays; k++) {
     const f = 0.15 + (0.7 * k) / (rays - 1)
-    const p = edgeCrossing(
-      image,
-      { x: a.x + f * (b.x - a.x), y: a.y + f * (b.y - a.y) },
-      [nx, ny],
-      span,
-    )
+    const p = edgeCrossing(image, { x: a.x + f * (b.x - a.x), y: a.y + f * (b.y - a.y) }, [nx, ny], span)
     if (p) pts.push(p)
   }
   if (pts.length < 0.6 * rays) return undefined
   const robust = fitLineRobust(pts, Math.max(1, 0.008 * len))
-  if (!robust || robust.inliers.length < 0.65 * rays || robust.rms > Math.max(1.8, 0.01 * len))
-    return undefined
+  if (!robust || robust.inliers.length < 0.65 * rays || robust.rms > Math.max(1.8, 0.01 * len)) return undefined
   return { line: robust.line, support: robust.inliers.length / rays, rms: robust.rms }
 }
 
 /** Subpixel half-contrast color crossing along normal `dir` from interior (`-span`) to exterior (`+span`). */
-function edgeCrossing(
-  image: RgbaImage,
-  origin: Point,
-  dir: [number, number],
-  span: number,
-): Point | undefined {
+function edgeCrossing(image: RgbaImage, origin: Point, dir: [number, number], span: number): Point | undefined {
   const bg = sampleOutside(image, origin, dir, span)
   if (!bg) return undefined
   const distAt = (o: number) => {
@@ -260,9 +224,7 @@ function edgeCrossing(
     return Math.hypot(rv - bg[0], gv - bg[1], bv - bg[2])
   }
   const found = halfContrastDrop(distAt, span)
-  return found === undefined
-    ? undefined
-    : { x: origin.x + dir[0] * found, y: origin.y + dir[1] * found }
+  return found === undefined ? undefined : { x: origin.x + dir[0] * found, y: origin.y + dir[1] * found }
 }
 
 function sampleOutside(
@@ -386,8 +348,7 @@ function recoveredAspectRatio(
   const maxSide = Math.max(width, height)
   const wScale = Math.max(1e-9, Math.abs(h[8]))
   // Both edge pairs nearly parallel in the image (dimensionless perspective ratio per unit side): fronto-parallel view.
-  if (Math.abs(w1) / wScale < 0.003 && Math.abs(w2) / wScale < 0.003)
-    return { ratio: ratio2d, mode: 'fronto' }
+  if (Math.abs(w1) / wScale < 0.003 && Math.abs(w2) / wScale < 0.003) return { ratio: ratio2d, mode: 'fronto' }
   const denom = w1 * w2
   if (Math.abs(denom) > 1e-10) {
     const f2 = -(u1 * u2 + v1 * v2) / denom
@@ -403,11 +364,7 @@ function recoveredAspectRatio(
 /** Checks convexity, internal angles, and opposite-edge agreement of a candidate card quad. */
 function plausibleCardQuad(corners: Quad, aspectTol: number): boolean {
   for (let i = 0; i < 4; i++) {
-    const [prev, cur, next] = [
-      nth(corners, (i + 3) % 4),
-      nth(corners, i),
-      nth(corners, (i + 1) % 4),
-    ]
+    const [prev, cur, next] = [nth(corners, (i + 3) % 4), nth(corners, i), nth(corners, (i + 1) % 4)]
     const [ax, ay, bx, by] = [prev.x - cur.x, prev.y - cur.y, next.x - cur.x, next.y - cur.y]
     // Clockwise on screen (y down): prev -> cur -> next turns right, so (prev-cur) x (next-cur) < 0.
     if (ax * by - ay * bx >= 0) return false
@@ -418,8 +375,7 @@ function plausibleCardQuad(corners: Quad, aspectTol: number): boolean {
   const s1 = Math.hypot(corners[2].x - corners[1].x, corners[2].y - corners[1].y)
   const s2 = Math.hypot(corners[3].x - corners[2].x, corners[3].y - corners[2].y)
   const s3 = Math.hypot(corners[0].x - corners[3].x, corners[0].y - corners[3].y)
-  if (Math.min(s0, s2) / Math.max(s0, s2) < 0.62 || Math.min(s1, s3) / Math.max(s1, s3) < 0.62)
-    return false
+  if (Math.min(s0, s2) / Math.max(s0, s2) < 0.62 || Math.min(s1, s3) / Math.max(s1, s3) < 0.62) return false
   const r = Math.max((s0 + s2) / Math.max(1e-6, s1 + s3), (s1 + s3) / Math.max(1e-6, s0 + s2))
   return r >= ID1_ASPECT * (1 - aspectTol) && r <= ID1_ASPECT * (1 + aspectTol)
 }
@@ -428,20 +384,13 @@ function plausibleCardQuad(corners: Quad, aspectTol: number): boolean {
 function orderCornersClockwise(pts: readonly Point[]): Quad | undefined {
   if (pts.length !== 4) return undefined
   const c = quadCentre(pts)
-  const sorted = pts.toSorted(
-    (a, b) => Math.atan2(a.y - c.y, a.x - c.x) - Math.atan2(b.y - c.y, b.x - c.x),
-  )
+  const sorted = pts.toSorted((a, b) => Math.atan2(a.y - c.y, a.x - c.x) - Math.atan2(b.y - c.y, b.x - c.x))
   let [tl, best] = [0, Number.POSITIVE_INFINITY]
   for (let i = 0; i < 4; i++) {
     const p = nth(sorted, i)
     if (p.x + p.y < best) [best, tl] = [p.x + p.y, i]
   }
-  return [
-    nth(sorted, tl),
-    nth(sorted, (tl + 1) % 4),
-    nth(sorted, (tl + 2) % 4),
-    nth(sorted, (tl + 3) % 4),
-  ]
+  return [nth(sorted, tl), nth(sorted, (tl + 1) % 4), nth(sorted, (tl + 2) % 4), nth(sorted, (tl + 3) % 4)]
 }
 
 function quadCentre(pts: readonly Point[]): Point {
@@ -495,15 +444,11 @@ function fitLineRobust(
     }
   const line = bestInliers.length >= 4 ? fitLine(bestInliers) : undefined
   if (!line) return undefined
-  const finalInliers = pts.filter(
-    (pt) => Math.abs(line.a * pt.x + line.b * pt.y + line.c) <= tolerance,
-  )
+  const finalInliers = pts.filter((pt) => Math.abs(line.a * pt.x + line.b * pt.y + line.c) <= tolerance)
   const finalLine = fitLine(finalInliers) ?? line
   const rms = Math.sqrt(
-    finalInliers.reduce(
-      (s, pt) => s + (finalLine.a * pt.x + finalLine.b * pt.y + finalLine.c) ** 2,
-      0,
-    ) / Math.max(1, finalInliers.length),
+    finalInliers.reduce((s, pt) => s + (finalLine.a * pt.x + finalLine.b * pt.y + finalLine.c) ** 2, 0) /
+      Math.max(1, finalInliers.length),
   )
   return { line: finalLine, inliers: finalInliers, rms }
 }

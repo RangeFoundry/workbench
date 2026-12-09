@@ -12,8 +12,7 @@ describe('chargeLadder', () => {
 
   it('steps down from the start charge', () => {
     const c = chargeLadder(0.0029, 0.0001, 3, 'down')
-    for (const [i, v] of [0.0029, 0.0028, 0.0027].entries())
-      expect(Math.abs(nth(c, i) - v) / v).toBeLessThan(1e-15)
+    for (const [i, v] of [0.0029, 0.0028, 0.0027].entries()) expect(Math.abs(nth(c, i) - v) / v).toBeLessThan(1e-15)
   })
 
   it('multiplies the step, so the last charge is start plus (n - 1) steps', () => {

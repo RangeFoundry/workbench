@@ -32,15 +32,13 @@ describe('score', () => {
   it('finds the same rows for every order of the words', () => {
     expect(find('win 308').toSorted()).toEqual(find('308 win').toSorted())
     expect(find('308 win').toSorted()).toEqual(['308-win'])
-    for (const q of ['win 300 mag', 'mag win 300', '300 mag win'])
-      expect(find(q)).toEqual(['300-win-mag'])
+    for (const q of ['win 300 mag', 'mag win 300', '300 mag win']) expect(find(q)).toEqual(['300-win-mag'])
   })
 
   it('matches a number with or without its point, comma, spaces and hyphens', () => {
     expect(find('.308')).toContain('308-win')
     expect(find('308')).toContain('308-win')
-    for (const q of ['7,62x51', '7.62x51', '7.62 x 51', '7,62 x 51', 'x 7.62 51'])
-      expect(find(q)).toEqual(['7-62x51'])
+    for (const q of ['7,62x51', '7.62x51', '7.62 x 51', '7,62 x 51', 'x 7.62 51']) expect(find(q)).toEqual(['7-62x51'])
     for (const q of ['30-06', '30 06', '3006']) expect(find(q)).toEqual(['30-06'])
     expect(find('9x19')).toEqual(['9x19'])
     expect(find('9mm')).toEqual(['9x19'])
@@ -91,7 +89,6 @@ describe('score case, ranking and permutations', () => {
   it('gives every permutation of the words of a query the same score', () => {
     const rowKey = searchKey(['Maker', '168 HPBT Match'])
     const base = score(rowKey, 'maker 168 match')
-    for (const q of ['168 maker match', 'match 168 maker', 'match maker 168'])
-      expect(score(rowKey, q)).toBe(base)
+    for (const q of ['168 maker match', 'match 168 maker', 'match maker 168']) expect(score(rowKey, q)).toBe(base)
   })
 })

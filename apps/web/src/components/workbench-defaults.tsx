@@ -4,13 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { fieldError } from '../lib/field-error.ts'
-import {
-  type FieldSpec,
-  type Fields,
-  type FieldValue,
-  initialFields,
-  specText,
-} from '../lib/field-spec.ts'
+import { type FieldSpec, type Fields, type FieldValue, initialFields, specText } from '../lib/field-spec.ts'
 import { barrelLengthByClass } from '../lib/input-defaults.ts'
 import { interiorFields } from '../lib/interior-input.ts'
 import { nth } from '../lib/nth.ts'
@@ -43,9 +37,7 @@ const barrelSpec = {
 } as const satisfies FieldSpec
 
 const specs: readonly FieldSpec[] = [
-  ...defaultKeys.map(
-    (k) => interiorFields.find((s) => s.key === k) as (typeof interiorFields)[number],
-  ),
+  ...defaultKeys.map((k) => interiorFields.find((s) => s.key === k) as (typeof interiorFields)[number]),
   barrelSpec,
 ]
 const keys = [...defaultKeys, 'barrelLength'] as const
@@ -84,8 +76,7 @@ export function WorkbenchDefaultsForm() {
       pistol: withUnit('barrelLength', shown, barrelLengthByClass.pistol),
     })
 
-  const aboveZero = (spec: FieldSpec) =>
-    t('{label} must be above 0.', { label: specText(spec.label, i18n) })
+  const aboveZero = (spec: FieldSpec) => t('{label} must be above 0.', { label: specText(spec.label, i18n) })
 
   /** The message of a default field in the units `shown` by the field; none for an empty barrel length (by cartridge class). */
   function errorOf(key: (typeof keys)[number], value: FieldValue, shown: UnitSystem) {
@@ -93,12 +84,8 @@ export function WorkbenchDefaultsForm() {
     if (key === 'barrelLength')
       return value.text.trim() === ''
         ? undefined
-        : (fieldError(spec, value, shown, i18n) ??
-            ((value.si ?? 0) > 0 ? undefined : aboveZero(spec)))
-    return (
-      fieldError(spec, value, shown, i18n) ??
-      (validDefault(key, value.si) ? undefined : aboveZero(spec))
-    )
+        : (fieldError(spec, value, shown, i18n) ?? ((value.si ?? 0) > 0 ? undefined : aboveZero(spec)))
+    return fieldError(spec, value, shown, i18n) ?? (validDefault(key, value.si) ? undefined : aboveZero(spec))
   }
 
   function change(key: (typeof keys)[number], value: FieldValue) {
@@ -110,9 +97,7 @@ export function WorkbenchDefaultsForm() {
     if (key === 'barrelLength') {
       // empty: by cartridge class
       const { barrelLength: _, ...rest } = stored
-      next = (
-        value.si === undefined ? rest : { ...rest, barrelLength: value.si }
-      ) as WorkbenchDefaults
+      next = (value.si === undefined ? rest : { ...rest, barrelLength: value.si }) as WorkbenchDefaults
     } else {
       if (value.si === undefined) return
       next = { ...stored, [key]: value.si }
@@ -122,9 +107,7 @@ export function WorkbenchDefaultsForm() {
   }
 
   function reset() {
-    const cited = Object.fromEntries(
-      defaultKeys.map((k) => [k, citedDefaults[k].si]),
-    ) as WorkbenchDefaults
+    const cited = Object.fromEntries(defaultKeys.map((k) => [k, citedDefaults[k].si])) as WorkbenchDefaults
     storeDefaults(cited)
     setStored(cited)
     setErrors({})

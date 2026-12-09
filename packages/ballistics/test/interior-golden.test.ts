@@ -117,15 +117,8 @@ function runs() {
 /** Paths of every difference between the stored and the computed value, with the relative error of a number. */
 function differences(stored: unknown, actual: unknown, path = ''): string[] {
   if (typeof stored === 'number' && typeof actual === 'number')
-    return Math.abs(actual - stored) <= tolerance * Math.abs(stored)
-      ? []
-      : [`${path}: ${actual} against ${stored}`]
-  if (
-    stored === null ||
-    actual === null ||
-    typeof stored !== 'object' ||
-    typeof actual !== 'object'
-  )
+    return Math.abs(actual - stored) <= tolerance * Math.abs(stored) ? [] : [`${path}: ${actual} against ${stored}`]
+  if (stored === null || actual === null || typeof stored !== 'object' || typeof actual !== 'object')
     return stored === actual ? [] : [`${path}: ${String(actual)} against ${String(stored)}`]
   const a = actual as Record<string, unknown>
   const s = stored as Record<string, unknown>
@@ -134,8 +127,7 @@ function differences(stored: unknown, actual: unknown, path = ''): string[] {
 }
 
 describe('interior model golden numbers', () => {
-  if (process.env['UPDATE_GOLDEN'] === '1')
-    writeFileSync(goldenUrl, `${JSON.stringify(runs(), null, 2)}\n`)
+  if (process.env['UPDATE_GOLDEN'] === '1') writeFileSync(goldenUrl, `${JSON.stringify(runs(), null, 2)}\n`)
   const golden = JSON.parse(readFileSync(goldenUrl, 'utf8')) as Record<string, unknown>
   const computed = runs()
 

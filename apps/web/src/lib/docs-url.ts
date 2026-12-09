@@ -1,11 +1,7 @@
 import { basePath, docsAddress, noDocs } from '@/platform/build-env.ts'
 
 /** `NEXT_PUBLIC_DOCS_URL`, else the site's `docs/` folder; `without` (builds with no docs site) gives no link. */
-export function docsUrl(
-  value: string | undefined,
-  base = basePath,
-  without?: string | undefined,
-): string | undefined {
+export function docsUrl(value: string | undefined, base = basePath, without?: string | undefined): string | undefined {
   return value?.trim() || (without ? undefined : `${base}/docs/`)
 }
 

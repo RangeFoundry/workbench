@@ -56,12 +56,7 @@ const stored = <S extends string[]>(v: (symbol: string) => number | undefined, .
  * The value of a symbol on a side as drawn: with a value, of `variant` when given and stored,
  * else without a variant.
  */
-export const storedValue = (
-  values: SpecValue[],
-  side: string,
-  symbol: string,
-  variant?: string | undefined,
-) => {
+export const storedValue = (values: SpecValue[], side: string, symbol: string, variant?: string | undefined) => {
   const of = (want?: string) =>
     values.find(
       (v) =>
@@ -74,23 +69,16 @@ export const storedValue = (
 }
 
 /** A stored cone angle more than 1 degree off the angle the drawn lengths give. */
-const angleOff = (angle: number | undefined, drawn: number) =>
-  angle !== undefined && Math.abs(drawn - angle) > 1
+const angleOff = (angle: number | undefined, drawn: number) => angle !== undefined && Math.abs(drawn - angle) > 1
 
 /**
  * Names a cartridge whose L3 lies over 0.3 mm past chamber L3 + h, or whose L6 is below its own
  * L3: its front is closed or crimped (blanks, shot), so the cartridge side is not drawn.
  */
 export function closedFront(values: SpecValue[]): Note | undefined {
-  const [L3, chamberL3] = [
-    storedValue(values, 'cartridge', 'L3')?.value,
-    storedValue(values, 'chamber', 'L3')?.value,
-  ]
+  const [L3, chamberL3] = [storedValue(values, 'cartridge', 'L3')?.value, storedValue(values, 'chamber', 'L3')?.value]
   if (L3 === undefined) return undefined
-  const front =
-    chamberL3 === undefined
-      ? undefined
-      : chamberL3 + (storedValue(values, 'chamber', 'h')?.value ?? 0)
+  const front = chamberL3 === undefined ? undefined : chamberL3 + (storedValue(values, 'chamber', 'h')?.value ?? 0)
   if (front !== undefined && L3 > front + 0.3)
     return {
       code: 'closedFront',
@@ -216,22 +204,18 @@ function headProfile(d: Draft, R: number) {
   const [R1, P1] = stored(v, 'R1', 'P1')
   const E = v('E')
   if (side === 'chamber' && E === undefined && v('R') === undefined)
-    note(
-      'cartridgeR',
-      ['R'],
-      `The chamber has no E or R: its recess is drawn to the cartridge R ${R} mm.`,
-      [Math.max(R1, v('R3') ?? 0, P1) / 2, R],
-    )
+    note('cartridgeR', ['R'], `The chamber has no E or R: its recess is drawn to the cartridge R ${R} mm.`, [
+      Math.max(R1, v('R3') ?? 0, P1) / 2,
+      R,
+    ])
   const R3 = v('R3')
   // a table III chamber recess takes the belt; a case body cannot pass a recess narrower than P1
   const head = side === 'chamber' ? Math.max(R1, R3 ?? 0, P1) : R1
   if (side === 'chamber' && Math.max(R1, R3 ?? 0) < P1)
-    note(
-      'headBelowP1',
-      ['R1', 'P1'],
-      `Chamber R1 ${R1} mm is below P1 ${P1} mm: the head is drawn at P1.`,
-      [head / 2, 0],
-    )
+    note('headBelowP1', ['R1', 'P1'], `Chamber R1 ${R1} mm is below P1 ${P1} mm: the head is drawn at P1.`, [
+      head / 2,
+      0,
+    ])
   points.push([0, 0], ...rimCorner(d, head, R), [head / 2, R])
   marks.diameter('R1', 0, { behindHeadFace: true })
   if (side === 'chamber') {
@@ -297,13 +281,10 @@ function grooveAndBelt(d: Draft, R: number, { e, derivedE }: GrooveDepth, table?
   const R1 = v('R1') as number
   const [E, E1, delta, R3] = [v('E'), v('E1'), v('delta'), v('R3')]
   const validDelta = delta !== undefined && delta > 0 && delta < 90
-  const groove =
-    side === 'cartridge' && E !== undefined && E1 !== undefined && e !== undefined && R + e < E
+  const groove = side === 'cartridge' && E !== undefined && E1 !== undefined && e !== undefined && R + e < E
   // the belt front is the only length drawn from an angle: delta, from the axis, up to R3
   const zBelt =
-    groove && R3 !== undefined && R3 > E1 && validDelta
-      ? R + e + (R3 - E1) / 2 / Math.tan(delta * deg)
-      : undefined
+    groove && R3 !== undefined && R3 > E1 && validDelta ? R + e + (R3 - E1) / 2 / Math.tan(delta * deg) : undefined
   const belt = zBelt !== undefined && zBelt <= (E as number)
   // in table III, E ends the belt, so without the belt the groove has no end
   if (side === 'cartridge' && table === 'III' && !belt)
@@ -432,8 +413,7 @@ function neckProfile(d: Draft, shoulder: boolean) {
     marks.length('L6', 0)
     marks.diameter('G1', L3, { front: true })
     // L2 = L3: a shoulder with no neck
-    if (shoulder && L3 - (L2 as number) > 1e-6)
-      marks.chain('L3−L2', L3 - (L2 as number), L2 as number, L3)
+    if (shoulder && L3 - (L2 as number) > 1e-6) marks.chain('L3−L2', L3 - (L2 as number), L2 as number, L3)
   }
 }
 
@@ -503,8 +483,7 @@ function chamberThroat(d: Draft, zG1: number) {
   }
   // h, s and G share chamber L3 as datum; the stored L3+G mostly adds G to the cartridge L3
   const [sum, cartridgeL3] = [find('L3+G', 'cartridge')?.value, find('L3', 'cartridge')?.value]
-  const off = (base: number | undefined) =>
-    base === undefined || Math.abs((sum as number) - base - G) > 0.015
+  const off = (base: number | undefined) => base === undefined || Math.abs((sum as number) - base - G) > 0.015
   if (sum !== undefined && off(L3) && off(cartridgeL3))
     note(
       'throatDatum',
@@ -528,12 +507,10 @@ function leadeProfile(d: Draft, zG1: number, zEnd: number): number {
   const [L3, G1, G, F] = stored(v, 'L3', 'G1', 'G', 'F')
   const [i, s] = [v('i'), v('s')]
   if (G1 <= F) {
-    note(
-      'noLeade',
-      ['G1', 'F'],
-      `Chamber G1 ${G1} mm is not above F ${F} mm: no leade, a step at L3 + G.`,
-      [G1 / 2, zEnd],
-    )
+    note('noLeade', ['G1', 'F'], `Chamber G1 ${G1} mm is not above F ${F} mm: no leade, a step at L3 + G.`, [
+      G1 / 2,
+      zEnd,
+    ])
     points.push([G1 / 2, zEnd])
     return zEnd
   }
@@ -715,9 +692,7 @@ function annotationBuilder(find: (symbol: string) => SpecValue | undefined) {
 /** The stations past the head where the outline turns or steps, or a radius rounds a corner, rising. */
 function edgeStations(points: SectionPoint[], stations: number[], radii: RadiusMark[]): number[] {
   const corners = new Set(radii.map((c) => c.corner[1]))
-  return [...new Set(stations)]
-    .filter((z) => z > 0 && (corners.has(z) || turns(points, z)))
-    .sort((a, b) => a - b)
+  return [...new Set(stations)].filter((z) => z > 0 && (corners.has(z) || turns(points, z))).sort((a, b) => a - b)
 }
 
 /** Whether the outline changes direction or steps at the station z. */
@@ -738,9 +713,7 @@ function turns(points: SectionPoint[], z: number): boolean {
 
 /** Variants of the cartridge l of a table VII record, or [undefined] when l has none. */
 export function shotshellVariants(values: SpecValue[]): (string | undefined)[] {
-  const variants = values.flatMap((v) =>
-    v.side === 'cartridge' && v.symbol === 'l' && v.variant ? [v.variant] : [],
-  )
+  const variants = values.flatMap((v) => (v.side === 'cartridge' && v.symbol === 'l' && v.variant ? [v.variant] : []))
   return variants.length ? [...new Set(variants)] : [undefined]
 }
 
@@ -760,9 +733,7 @@ export function shotshellProfile(
   const names = chamber ? shotshellNames.chamber : shotshellNames.cartridge
   const [gS, tS, dS, hS, lS] = names
   // only the case and chamber lengths are published per variant
-  const outline = draft(side, (symbol) =>
-    storedValue(values, side, symbol, symbol === lS ? variant : undefined),
-  )
+  const outline = draft(side, (symbol) => storedValue(values, side, symbol, symbol === lS ? variant : undefined))
   const { v, points, marks } = outline
   const missing = [gS, tS, dS, hS, lS, ...(chamber ? ['B'] : [])].filter((s) => v(s) === undefined)
   if (missing.length) return { missing }
@@ -780,18 +751,7 @@ export function shotshellProfile(
   return { points, notes: outline.notes, annotation: marks.done(points) }
 }
 
-type ShotshellNames = [
-  string,
-  string,
-  string,
-  string,
-  string,
-  string,
-  string,
-  string,
-  string,
-  string,
-]
+type ShotshellNames = [string, string, string, string, string, string, string, string, string, string]
 
 /** In the order rim, rim length, body start, body end, length, cone start, cone end, cone start length, cone end length, cone angle. */
 const shotshellNames: Record<Side, ShotshellNames> = {
@@ -810,13 +770,7 @@ function shotshellCone(o: Draft, names: ShotshellNames): boolean {
   const set = [chamber ? startS : endS, l1S, l2S]
   const cone = set.filter((s) => v(s) !== undefined)
   const drawCone =
-    start !== undefined &&
-    end !== undefined &&
-    l1 !== undefined &&
-    l2 !== undefined &&
-    t < l1 &&
-    l1 < l2 &&
-    l2 < l
+    start !== undefined && end !== undefined && l1 !== undefined && l2 !== undefined && t < l1 && l1 < l2 && l2 < l
   if (drawCone) {
     points.push([start / 2, l1], [end / 2, l2])
     marks.length(l1S, 0)

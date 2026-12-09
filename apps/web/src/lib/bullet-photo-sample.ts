@@ -136,9 +136,7 @@ const box = (x0: number, y0: number, x1: number, y1: number): Point[] => [
 function blurred(src: Float32Array, w: number, h: number, sigma: number): Float32Array {
   if (sigma <= 0) return src
   const radius = Math.ceil(3 * sigma)
-  const kernel = Array.from({ length: 2 * radius + 1 }, (_, i) =>
-    Math.exp(-((i - radius) ** 2) / (2 * sigma ** 2)),
-  )
+  const kernel = Array.from({ length: 2 * radius + 1 }, (_, i) => Math.exp(-((i - radius) ** 2) / (2 * sigma ** 2)))
   const sum = kernel.reduce((a, v) => a + v, 0)
   const pass = (from: Float32Array, horizontal: boolean) => {
     const out = new Float32Array(w * h)
@@ -211,8 +209,7 @@ function composite(
     const side = (dx * vx + dy * vy) / rMax
     const z = (dx * ux + dy * uy) / spec.pxPerMm
     const lit = spec.tip && z > spec.tip.from ? spec.tip.grey : spec.bullet
-    const glare =
-      spec.glare && z > spec.glare.from && Math.abs(dx * vx + dy * vy) < spec.glare.widthPx / 2
+    const glare = spec.glare && z > spec.glare.from && Math.abs(dx * vx + dy * vy) < spec.glare.widthPx / 2
     const fg = glare ? spec.paper - 4 : lit + spec.shading * clamp(side, -1, 1)
     grey[i] = withTicks + (fg - withTicks) * clamp(nth(bullet, i), 0, 1)
     if (spec.bars && (x < spec.bars || x > w - spec.bars)) grey[i] = 0

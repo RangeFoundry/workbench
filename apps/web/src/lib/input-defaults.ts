@@ -23,8 +23,7 @@ export type Suggestion = {
 /** The form fields that follow a default until typed; the barrel length is the seating's own field. */
 export const followKeys = ['volume', 'boreDiameter', 'boreArea', 'twist', 'startPressure'] as const
 export type FollowKey = (typeof followKeys)[number]
-export const isFollowKey = (key: string): key is FollowKey =>
-  (followKeys as readonly string[]).includes(key)
+export const isFollowKey = (key: string): key is FollowKey => (followKeys as readonly string[]).includes(key)
 export type Suggestions = Partial<Record<FollowKey | 'barrelLength', Suggestion>>
 
 type CartridgeClass = 'rifle' | 'pistol'
@@ -125,11 +124,7 @@ export function suggestDefaults(
   const bore = boreDiameterDefault(gun, cartridge, bullet, t)
   if (bore) out.boreDiameter = bore
   // Q is the area of the record's bore: a measured bore or groove gives the circle of their mean instead
-  if (
-    positive(cartridge?.boreArea) &&
-    !positive(gun?.boreDiameter) &&
-    !positive(gun?.grooveDiameter)
-  )
+  if (positive(cartridge?.boreArea) && !positive(gun?.boreDiameter) && !positive(gun?.grooveDiameter))
     out.boreArea = {
       si: cartridge.boreArea,
       source: t('CIP bore area Q of {name}', { name: cartridge.name }),

@@ -6,12 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { type CardActions, FileCard } from '../src/components/import-entry.tsx'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { type ImportReply, type ImportRequest, importWorker } from '../src/lib/import-entry.ts'
-import {
-  type LoadFileFormat,
-  loadFileFormats,
-  parseFiles,
-  readLoadFile,
-} from '../src/lib/load-file-formats.ts'
+import { type LoadFileFormat, loadFileFormats, parseFiles, readLoadFile } from '../src/lib/load-file-formats.ts'
 import { linkedRecordsOf, userDataText } from '../src/lib/user-data.ts'
 
 /** An invented GRT load file: one load of an invented cartridge, bullet and powder. */
@@ -116,13 +111,7 @@ describe('GRT load files', () => {
   it('open to a valid load that names its cartridge, bullet and powder, which an Open stores with it', async () => {
     const read = await readLoadFile(bytes(grtText()))
     if (!read.ok) throw new Error(read.reason)
-    expect(read.records.map((r) => r.kind)).toEqual([
-      'cartridge',
-      'manufacturer',
-      'bullet',
-      'powder',
-      'load',
-    ])
+    expect(read.records.map((r) => r.kind)).toEqual(['cartridge', 'manufacturer', 'bullet', 'powder', 'load'])
     expect(read.unmapped).toEqual(['caliber.casevol'])
     const opened = read.records.find((r) => r.kind === 'load')
     if (!opened) throw new Error('no load')
@@ -134,9 +123,7 @@ describe('GRT load files', () => {
   })
 
   it('a broken file is skipped with its reason', async () => {
-    const { skipped } = await parseFiles([
-      { name: 'broken.grtload', bytes: bytes(grtText().replace('</title>', '')) },
-    ])
+    const { skipped } = await parseFiles([{ name: 'broken.grtload', bytes: bytes(grtText().replace('</title>', '')) }])
     expect(skipped).toEqual([
       {
         name: 'broken.grtload',
@@ -228,8 +215,7 @@ it('reads ten load files with one plan each, skips a broken one and imports the 
   // the components the files share are planned in each file, written once
   expect(entries[0]?.build).toMatchObject({ added: 4, equal: 0 })
   const imported = { source: 'GRT load file', file: '0.grtload', day: '2026-10-30' }
-  for (const e of entries.slice(0, 9))
-    await h.ask({ type: 'commit', id: e.id, imported, replace: false })
+  for (const e of entries.slice(0, 9)) await h.ask({ type: 'commit', id: e.id, imported, replace: false })
   // 9 loads, one each of cartridge, maker, bullet and powder
   expect(h.stored()).toHaveLength(13)
   expect(h.stored().every((r) => r.imported?.source === 'GRT load file')).toBe(true)

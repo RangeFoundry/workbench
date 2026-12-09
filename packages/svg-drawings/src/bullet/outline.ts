@@ -10,12 +10,7 @@ import { closedEdges, pairs } from '../core/vector.ts'
 export type Tag = 'sourced' | 'entered' | 'derived' | 'approximate'
 
 /** The base types: a hollow base has a cone or a hemisphere cut into its base face. */
-export type BaseType =
-  | 'flat'
-  | 'boat-tail'
-  | 'rebated-boat-tail'
-  | 'conical-hollow-base'
-  | 'rounded-hollow-base'
+export type BaseType = 'flat' | 'boat-tail' | 'rebated-boat-tail' | 'conical-hollow-base' | 'rounded-hollow-base'
 
 /** Bullet dimensions, mm and degrees: the record fields of the same names, plain numbers. */
 export interface BulletDimensions {
@@ -44,13 +39,9 @@ export interface BulletDimensions {
    * `form`: `tangent`, `secant`, `hybrid`, or for designer input `round-nose` and `flat-nose`.
    * `radius` is the ogive radius R; `radiusRatio` is Rt/R (1 tangent, 0 a cone).
    */
-  ogive?:
-    | { form?: string | undefined; radius?: number | undefined; radiusRatio?: number | undefined }
-    | undefined
+  ogive?: { form?: string | undefined; radius?: number | undefined; radiusRatio?: number | undefined } | undefined
   /** `length`: polymer tip forward of the jacket opening; `mouthDiameter`: hollow-point opening. */
-  tip?:
-    | { type: string; length?: number | undefined; mouthDiameter?: number | undefined }
-    | undefined
+  tip?: { type: string; length?: number | undefined; mouthDiameter?: number | undefined } | undefined
   /**
    * `start` is the z of the groove's rear edge from the base, `width` its axial width, `depth`
    * its radial depth.
@@ -115,8 +106,7 @@ export interface Outline {
 /** Assumed boat-tail half angle, degrees, when the bullet gives only the tail length. */
 export const assumedBoatTailAngle = 8
 
-const isHollow = (type: string | undefined) =>
-  type === 'conical-hollow-base' || type === 'rounded-hollow-base'
+const isHollow = (type: string | undefined) => type === 'conical-hollow-base' || type === 'rounded-hollow-base'
 
 const flatTips = new Set(['hollow-point', 'open-meplat', 'soft-point'])
 const forms = new Set(['tangent', 'secant', 'hybrid', 'round-nose', 'flat-nose'])
@@ -128,16 +118,11 @@ const angleTolerance = 0.5
 const ratioTolerance = 0.01
 
 const worst = (...tags: Tag[]): Tag =>
-  tags.includes('approximate')
-    ? 'approximate'
-    : tags.includes('derived')
-      ? 'derived'
-      : (tags[0] ?? 'derived')
+  tags.includes('approximate') ? 'approximate' : tags.includes('derived') ? 'derived' : (tags[0] ?? 'derived')
 
 const mm: LengthText = (x) => `${+x.toFixed(3)} mm`
 /** A length in mm written in `unit`: mm to 3 decimals, inches as the figure labels write them. */
-const inUnit = (unit: LengthUnit): LengthText =>
-  unit === 'mm' ? mm : (x) => `${lengthText(x, 'in')} in`
+const inUnit = (unit: LengthUnit): LengthText => (unit === 'mm' ? mm : (x) => `${lengthText(x, 'in')} in`)
 
 /** Twice the signed area of the triangle p, q, s. */
 export const triangleArea2 = (p: SectionPoint, q: SectionPoint, s: SectionPoint) =>
@@ -157,10 +142,7 @@ function meet(p1: SectionPoint, p2: SectionPoint, p3: SectionPoint, p4: SectionP
     triangleArea2(p1, p2, p3),
     triangleArea2(p1, p2, p4),
   ]
-  if (
-    ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) &&
-    ((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps))
-  )
+  if (((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) && ((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps)))
     return true
   return (
     (Math.abs(d1) <= eps && within(p3, p4, p1)) ||
@@ -197,11 +179,7 @@ export function bulletOutline(
 }
 
 /** The outline of `bulletOutline` with its notes in `length`, or a refusal not yet written in a length unit. */
-function outlineOf(
-  b: BulletDimensions,
-  given: 'sourced' | 'entered',
-  length: LengthText,
-): Outline | Refused {
+function outlineOf(b: BulletDimensions, given: 'sourced' | 'entered', length: LengthText): Outline | Refused {
   const { diameter: d, length: L } = b
   if (!(d > 0) || !(L > 0))
     return fail(
@@ -256,8 +234,7 @@ function noseFront(b: BulletDimensions, given: 'sourced' | 'entered', notes: Not
   if ('reason' in nose) return nose
   const { n, nTag } = nose
   const form = b.ogive?.form
-  if (form !== undefined && !forms.has(form))
-    return fail(`Unknown nose form ${form}.`, 'ogive.form')
+  if (form !== undefined && !forms.has(form)) return fail(`Unknown nose form ${form}.`, 'ogive.form')
   const meplat = meplatRadius(b, given, notes)
   if ('reason' in meplat) return meplat
   const { m, mTag } = meplat
@@ -268,14 +245,9 @@ function noseFront(b: BulletDimensions, given: 'sourced' | 'entered', notes: Not
 }
 
 /** The nose sample z values with their tags: the curve's, its extra ones and the tip start. */
-function noseSamples(
-  curve: NoseCurve,
-  noseTag: Tag,
-  tip: { tipStart: number; tag: Tag } | undefined,
-) {
+function noseSamples(curve: NoseCurve, noseTag: Tag, tip: { tipStart: number; tag: Tag } | undefined) {
   const samples = new Map<number, Tag>(curve.zs.map((z) => [z, noseTag]))
-  for (const [z, tag] of [...curve.extra, ...(tip ? [[tip.tipStart, tip.tag] as const] : [])])
-    samples.set(z, tag)
+  for (const [z, tag] of [...curve.extra, ...(tip ? [[tip.tipStart, tip.tag] as const] : [])]) samples.set(z, tag)
   return samples
 }
 
@@ -391,11 +363,7 @@ function tailFromLengthDiameter({ ga, ac, given, start }: TailInput, gl: number,
 function tailFromLengthAngle({ ac, start }: TailInput, gl: number, ga: number) {
   const rb = ac - gl * tan(ga)
   if (!(rb > 0))
-    return fail(
-      (l) => `The base length ${l(gl)} at ${ga} degrees leaves no base.`,
-      'base.length',
-      'base.angle',
-    )
+    return fail((l) => `The base length ${l(gl)} at ${ga} degrees leaves no base.`, 'base.length', 'base.angle')
   return { ...start, t: gl, rb, rbTag: 'derived' as const }
 }
 
@@ -413,9 +381,7 @@ function tailFromLength({ ac, start }: TailInput, gl: number, a: number, notes: 
 function tailFromDiameter({ ac, given, start }: TailInput, gd: number, notes: Note[]) {
   const rb = gd / 2
   if (!(rb < ac)) return noBoatTail(gd)
-  notes.push(
-    `The boat tail length is drawn from the base diameter at an assumed ${assumedBoatTailAngle} degree angle.`,
-  )
+  notes.push(`The boat tail length is drawn from the base diameter at an assumed ${assumedBoatTailAngle} degree angle.`)
   return {
     ...start,
     rb,
@@ -447,8 +413,7 @@ function baseInputRefusal(d: number, gl?: number, gd?: number, ga?: number) {
     )
   if (ga !== undefined && !(ga > 0 && ga < 90))
     return fail(`The boat-tail angle ${ga} degrees is not between 0 and 90.`, 'base.angle')
-  if (gl !== undefined && !(gl >= 0))
-    return fail('The base length must not be negative.', 'base.length')
+  if (gl !== undefined && !(gl >= 0)) return fail('The base length must not be negative.', 'base.length')
 }
 
 /** A boat tail or a flat face: a hollow base takes the boat-tail dimensions where it gives any. */
@@ -462,12 +427,7 @@ function baseKinds(type: string | undefined, gl?: number, gd?: number, ga?: numb
 }
 
 /** The boat tail of a base type with one, with a rebate's depth where the type has it. */
-function shapedTail(
-  b: BulletDimensions,
-  given: 'sourced' | 'entered',
-  start: Tail,
-  notes: Note[],
-): Tail | Refused {
+function shapedTail(b: BulletDimensions, given: 'sourced' | 'entered', start: Tail, notes: Note[]): Tail | Refused {
   let s = 0
   if (b.base?.type === 'rebated-boat-tail') {
     s = 0.015 * b.diameter
@@ -486,18 +446,13 @@ function unshapedTail(start: Tail, flatFaced: boolean, gl: number | undefined, n
     notes.push(
       gl === undefined
         ? 'The record has no base type: the base is drawn flat.'
-        : (l) =>
-            `The record gives a base length of ${l(gl)} without a base type: the base is drawn flat.`,
+        : (l) => `The record gives a base length of ${l(gl)} without a base type: the base is drawn flat.`,
     )
   return start
 }
 
 /** The base from the base type, length, diameter and angle; assumed values are named in `notes`. */
-function baseGeometry(
-  b: BulletDimensions,
-  given: 'sourced' | 'entered',
-  notes: Note[],
-): BaseGeometry | Refused {
+function baseGeometry(b: BulletDimensions, given: 'sourced' | 'entered', notes: Note[]): BaseGeometry | Refused {
   const { diameter: d, length: L } = b
   const a = d / 2
   // base: tail length t, base edge radius rb, cone top radius ac (below a for a rebate)
@@ -509,17 +464,11 @@ function baseGeometry(
   const refusal = baseInputRefusal(d, gl, gd, ga)
   if (refusal) return refusal
   const start: Tail = { t: 0, rb: a, s: 0, tTag: given, rbTag: flatFaced ? given : 'approximate' }
-  const tail = tailType
-    ? shapedTail(b, given, start, notes)
-    : unshapedTail(start, flatFaced, gl, notes)
+  const tail = tailType ? shapedTail(b, given, start, notes) : unshapedTail(start, flatFaced, gl, notes)
   if ('reason' in tail) return tail
   const { t, rb, s, tTag, rbTag } = tail
   if (!(t < L))
-    return fail(
-      (l) => `The boat tail ${l(t)} is not shorter than the length ${l(L)}.`,
-      'base.length',
-      'length',
-    )
+    return fail((l) => `The boat tail ${l(t)} is not shorter than the length ${l(L)}.`, 'base.length', 'length')
   const tailKnown = flatFaced || (tailType && t > 0 && tTag !== 'approximate')
   const baseKnown = tailKnown && rbTag !== 'approximate' && s === 0
   return { t, rb, s, tTag, rbTag, tailKnown, baseKnown }
@@ -540,11 +489,7 @@ interface Cavity {
 export const cavityDepthBracket = Object.freeze({ low: 0.5, high: 3 })
 
 /** The cavity of a hollow base type with a cavity diameter; none otherwise. */
-function cavityGeometry(
-  b: BulletDimensions,
-  rb: number,
-  notes: Note[],
-): Cavity | Refused | undefined {
+function cavityGeometry(b: BulletDimensions, rb: number, notes: Note[]): Cavity | Refused | undefined {
   const type = b.base?.type
   if (!isHollow(type)) return
   const cd = b.base?.cavityDiameter
@@ -561,8 +506,7 @@ function cavityGeometry(
       'diameter',
     )
   const typed = b.base?.cavityDepth
-  if (typed !== undefined && !(typed > 0))
-    return fail('The cavity depth must be positive.', 'base.cavityDepth')
+  if (typed !== undefined && !(typed > 0)) return fail('The cavity depth must be positive.', 'base.cavityDepth')
   const h = typed ?? r
   if (!(h < b.length))
     return fail(
@@ -583,9 +527,7 @@ function cavityGeometry(
         [r, 0],
       ]
     : Array.from({ length: steps + 1 }, (_, j) =>
-        j === steps
-          ? [r, 0]
-          : [r * Math.sin(((j / steps) * Math.PI) / 2), h * Math.cos(((j / steps) * Math.PI) / 2)],
+        j === steps ? [r, 0] : [r * Math.sin(((j / steps) * Math.PI) / 2), h * Math.cos(((j / steps) * Math.PI) / 2)],
       )
   return { radius: r, depth: h, typed: typed !== undefined, points }
 }
@@ -610,8 +552,7 @@ function noseLengthOf(
       )
     if (bearing !== undefined && tailKnown && Math.abs(t + bearing + n - L) > lengthTolerance)
       return fail(
-        (l) =>
-          `Boat tail ${l(t)}, bearing ${l(bearing)} and nose ${l(n)} do not add up to the length ${l(L)}.`,
+        (l) => `Boat tail ${l(t)}, bearing ${l(bearing)} and nose ${l(n)} do not add up to the length ${l(L)}.`,
         'noseLength',
         'bearingLength',
         'length',
@@ -631,10 +572,7 @@ function noseLengthOf(
     return { n, nTag: 'derived' }
   }
   const n = Math.min(Math.min(2 * d, 0.6 * L), L - t)
-  notes.push(
-    (l) =>
-      `The record has no nose length: an assumed nose of ${l(n)} is drawn and no jump is given.`,
-  )
+  notes.push((l) => `The record has no nose length: an assumed nose of ${l(n)} is drawn and no jump is given.`)
   return { n, nTag: 'approximate' }
 }
 
@@ -671,23 +609,13 @@ interface NoseCurve {
 }
 
 /** Refusal of an ogive radius or Rt/R that is out of range or disagrees with the other. */
-function ogiveInputRefusal(
-  radius: number | undefined,
-  ratio: number | undefined,
-  fromRadius: number | undefined,
-) {
-  if (radius !== undefined && !(radius > 0))
-    return fail('The ogive radius must be positive.', 'ogive.radius')
+function ogiveInputRefusal(radius: number | undefined, ratio: number | undefined, fromRadius: number | undefined) {
+  if (radius !== undefined && !(radius > 0)) return fail('The ogive radius must be positive.', 'ogive.radius')
   if (ratio !== undefined && !(ratio >= 0 && ratio <= 1))
     return fail(`Rt/R ${ratio} is not between 0 and 1.`, 'ogive.radiusRatio')
-  if (
-    ratio !== undefined &&
-    fromRadius !== undefined &&
-    Math.abs(ratio - fromRadius) > ratioTolerance
-  )
+  if (ratio !== undefined && fromRadius !== undefined && Math.abs(ratio - fromRadius) > ratioTolerance)
     return fail(
-      (l) =>
-        `The ogive radius ${l(radius as number)} gives Rt/R ${fromRadius.toFixed(3)}, not the given ${ratio}.`,
+      (l) => `The ogive radius ${l(radius as number)} gives Rt/R ${fromRadius.toFixed(3)}, not the given ${ratio}.`,
       'ogive.radiusRatio',
       'ogive.radius',
     )
@@ -704,19 +632,13 @@ function ogiveRatio(
   let formTag: Tag = 'derived'
   if (q !== undefined && q > 1 + ratioTolerance)
     return fail(
-      (l) =>
-        `The ogive radius is below the tangent radius ${l(rt)}: the nose would rise above the shank.`,
+      (l) => `The ogive radius is below the tangent radius ${l(rt)}: the nose would rise above the shank.`,
       'ogive.radius',
       'ogive.radiusRatio',
       'noseLength',
     )
   if (form === 'tangent' && q !== undefined && Math.abs(q - 1) > ratioTolerance)
-    return fail(
-      `A tangent ogive has Rt/R 1, not ${q.toFixed(3)}.`,
-      'ogive.radiusRatio',
-      'ogive.radius',
-      'ogive.form',
-    )
+    return fail(`A tangent ogive has Rt/R 1, not ${q.toFixed(3)}.`, 'ogive.radiusRatio', 'ogive.radius', 'ogive.form')
   if (form === undefined && q === undefined) {
     formTag = 'approximate'
     notes.push('The nose is drawn as an assumed tangent ogive.')
@@ -729,8 +651,7 @@ function ogiveRatio(
   q = Math.min(q ?? 1, 1)
   if (q > 0 && n < k - 1e-9)
     return fail(
-      (l) =>
-        `The nose length ${l(n)} is below its radial drop ${l(k)}: no ogive reaches the meplat.`,
+      (l) => `The nose length ${l(n)} is below its radial drop ${l(k)}: no ogive reaches the meplat.`,
       'noseLength',
       'meplatDiameter',
     )
@@ -738,8 +659,7 @@ function ogiveRatio(
 }
 
 /** The circle arc through `o` of radius `r` as r(z). */
-const arcAt = (o: SectionPoint, r: number) => (z: number) =>
-  o[0] + Math.sqrt(Math.max(r ** 2 - (z - o[1]) ** 2, 0))
+const arcAt = (o: SectionPoint, r: number) => (z: number) => o[0] + Math.sqrt(Math.max(r ** 2 - (z - o[1]) ** 2, 0))
 
 /** What a hybrid nose reads: the length, shank radius, shank end z0, meplat radius m, tangent radius rt, ogive radius R. */
 interface NoseFrame {
@@ -803,10 +723,7 @@ function noseCurve(b: BulletDimensions, n: number, m: number, notes: Note[]): No
     if (q !== undefined) notes.push(`A ${form} reads no ogive radius or Rt/R.`)
     return {
       rAt: (z) => m + k * Math.sqrt(Math.max(1 - ((z - z0) / n) ** 2, 0)),
-      zs: Array.from(
-        { length: steps },
-        (_, j) => z0 + n * Math.sin(((j + 1) * Math.PI) / 2 / steps),
-      ),
+      zs: Array.from({ length: steps }, (_, j) => z0 + n * Math.sin(((j + 1) * Math.PI) / 2 / steps)),
       extra: [],
       formTag: 'derived',
     }
@@ -880,12 +797,7 @@ interface Groove {
 }
 
 /** The cannelure, which must lie on the shank between t and z0; none without one. */
-function cannelureGeometry(
-  b: BulletDimensions,
-  t: number,
-  z0: number,
-  notes: Note[],
-): Groove | Refused | undefined {
+function cannelureGeometry(b: BulletDimensions, t: number, z0: number, notes: Note[]): Groove | Refused | undefined {
   const cn = b.cannelure
   if (!cn) return
   const groove = {
@@ -978,8 +890,7 @@ function addNose({ L, z0, noseTag, samples, rAt, m, mTag }: Parts, add: AddPoint
 
 /** The hollow-point mouth and the meplat's center on the meplat line. */
 function addMeplat({ L, given, m, mTag, mouth, mouthTag }: Parts, add: AddPoint) {
-  if (mouth > 0 && mouth < m)
-    add([mouth, L], mouthTag, mTag === 'approximate' || mouthTag === 'approximate')
+  if (mouth > 0 && mouth < m) add([mouth, L], mouthTag, mTag === 'approximate' || mouthTag === 'approximate')
   if (m > 0) add([0, L], given, mTag === 'approximate')
 }
 
@@ -1013,8 +924,7 @@ function assemblePoints(parts: Parts) {
   addTail(parts, add)
   addGroove(parts, add)
   const tip = points[points.length - 1]
-  if (tip && (tip[1] < z0 || tip[0] < a))
-    add([a, z0], nTag === 'approximate' ? 'approximate' : 'derived', false)
+  if (tip && (tip[1] < z0 || tip[0] < a)) add([a, z0], nTag === 'approximate' ? 'approximate' : 'derived', false)
   addNose(parts, add)
   addMeplat(parts, add)
 
@@ -1067,10 +977,7 @@ export function revolutionVolume(points: SectionPoint[], cut: number): number {
  * through the wall (a boat tail, a short shank) is made shallower, to the deepest depth whose
  * outline holds (bisection down to the assumed depth).
  */
-export function cavityVolumeBracket(
-  b: BulletDimensions,
-  cut: number,
-): { low: number; high: number } | undefined {
+export function cavityVolumeBracket(b: BulletDimensions, cut: number): { low: number; high: number } | undefined {
   const o = bulletOutline(b)
   if ('reason' in o || !o.cavity || o.cavity.typed || !(cut > 0)) return
   const r = o.cavity.radius
@@ -1095,5 +1002,4 @@ export function cavityVolumeBracket(
 
 /** Whether the bullet below `cut` mm rests on an assumed shape: an assumed range or a cavity of assumed depth. */
 export const assumedBelow = (o: Outline, cut: number): boolean =>
-  (o.cavity !== undefined && !o.cavity.typed && cut > 0) ||
-  o.approximate.some(([z0, z1]) => z1 > z0 && z0 < cut)
+  (o.cavity !== undefined && !o.cavity.typed && cut > 0) || o.approximate.some(([z0, z1]) => z1 > z0 && z0 < cut)

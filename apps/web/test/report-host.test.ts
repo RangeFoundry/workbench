@@ -14,9 +14,7 @@ vi.mock('../src/lib/face-records.ts', () => ({
 }))
 
 const { renderHook } = await import('./fake-hooks.ts')
-const { reportHost, useReportOptions, useSheetReport } = await import(
-  '../src/components/report-host.ts'
-)
+const { reportHost, useReportOptions, useSheetReport } = await import('../src/components/report-host.ts')
 
 afterEach(() => {
   reportHost.options = undefined

@@ -98,22 +98,14 @@ export function SelectionSummary({
           leftSection={<X size={12} aria-hidden="true" />}
           onClick={clear}
         >
-          <span className="clear-picks-text">
-            {i18n._({ id: 'comparePicks.clear', message: 'Clear' })}
-          </span>
+          <span className="clear-picks-text">{i18n._({ id: 'comparePicks.clear', message: 'Clear' })}</span>
         </Button>
       )}
     </span>
   )
 }
 
-function HiddenPicks({
-  hidden,
-  onUntick,
-}: {
-  hidden: readonly HiddenPick[]
-  onUntick: (id: string) => void
-}) {
+function HiddenPicks({ hidden, onUntick }: { hidden: readonly HiddenPick[]; onUntick: (id: string) => void }) {
   const { i18n } = useLingui()
   const title = useId()
   const list = useRef<HTMLUListElement>(null)
@@ -204,10 +196,7 @@ export function CompareButton({
   const { i18n } = useLingui()
   const compareCount = (n: number) =>
     i18n._({ id: 'comparePicks.compareCount', message: 'Compare {count}', values: { count: n } })
-  const text =
-    count > 0
-      ? compareCount(count)
-      : (idle ?? i18n._({ id: 'comparePicks.compare', message: 'Compare' }))
+  const text = count > 0 ? compareCount(count) : (idle ?? i18n._({ id: 'comparePicks.compare', message: 'Compare' }))
   // the widest label under the shown one, unseen: the slot's width
   const label =
     max === undefined ? (

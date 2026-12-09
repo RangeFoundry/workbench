@@ -57,9 +57,7 @@ export function readDirectory(search: string, facetKeys: readonly string[] = [])
   return {
     query: p.get('q') ?? '',
     // the keys of one list only where the URL has them
-    ...Object.fromEntries(
-      urlKeys.slice(1).flatMap(([field, key]) => (p.has(key) ? [[field, p.get(key)]] : [])),
-    ),
+    ...Object.fromEntries(urlKeys.slice(1).flatMap(([field, key]) => (p.has(key) ? [[field, p.get(key)]] : []))),
     ...(Object.keys(facets).length > 0 && { facets }),
     sort: sort
       ? sort.startsWith('-')
@@ -70,20 +68,10 @@ export function readDirectory(search: string, facetKeys: readonly string[] = [])
 }
 
 /** Other parameters (such as `units`) stay. */
-export function writeDirectory(
-  state: DirectoryState,
-  search: string,
-  facetKeys: readonly string[] = [],
-): string {
+export function writeDirectory(state: DirectoryState, search: string, facetKeys: readonly string[] = []): string {
   const p = new URLSearchParams(search)
   const facets = Object.entries(state.facets ?? {})
-  for (const k of [
-    ...urlKeys.map(([, key]) => key),
-    'sort',
-    ...facetKeys,
-    ...facets.map(([k]) => k),
-  ])
-    p.delete(k)
+  for (const k of [...urlKeys.map(([, key]) => key), 'sort', ...facetKeys, ...facets.map(([k]) => k)]) p.delete(k)
   for (const [field, key] of urlKeys) {
     const v = state[field]
     if (v?.trim()) p.set(key, v)

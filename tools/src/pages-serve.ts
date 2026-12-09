@@ -52,36 +52,33 @@ function statOf(file: string) {
 }
 
 /** 400 for a request target that is no path, the file, else `404.html` with status 404, 500 where a found file cannot be read. */
-export const serve =
-  (root: string, base: string) => (req: IncomingMessage, res: ServerResponse) => {
-    const url = URL.parse(req.url ?? '/', 'http://localhost')
-    if (!url) {
-      res.writeHead(400)
-      return res.end()
-    }
-    const { pathname } = url
-    const found = find(pathname, root, base)
-    // a directory without its slash moves to it, as GitHub Pages does
-    if (found?.directory && !pathname.endsWith('/')) {
-      res.writeHead(301, { location: `${pathname}/${url.search}` })
-      return res.end()
-    }
-    const file = found?.file
-    const sent = file ?? path.join(root, '404.html')
-    const stream = createReadStream(sent)
-    stream.on('open', () => {
-      res.writeHead(file ? 200 : 404, {
-        'content-type': types[path.extname(sent)] ?? 'application/octet-stream',
-      })
-      stream.pipe(res)
-    })
-    stream.on('error', () => {
-      if (res.headersSent) res.destroy()
-      else res.writeHead(file ? 500 : 404).end()
-    })
+export const serve = (root: string, base: string) => (req: IncomingMessage, res: ServerResponse) => {
+  const url = URL.parse(req.url ?? '/', 'http://localhost')
+  if (!url) {
+    res.writeHead(400)
+    return res.end()
   }
+  const { pathname } = url
+  const found = find(pathname, root, base)
+  // a directory without its slash moves to it, as GitHub Pages does
+  if (found?.directory && !pathname.endsWith('/')) {
+    res.writeHead(301, { location: `${pathname}/${url.search}` })
+    return res.end()
+  }
+  const file = found?.file
+  const sent = file ?? path.join(root, '404.html')
+  const stream = createReadStream(sent)
+  stream.on('open', () => {
+    res.writeHead(file ? 200 : 404, {
+      'content-type': types[path.extname(sent)] ?? 'application/octet-stream',
+    })
+    stream.pipe(res)
+  })
+  stream.on('error', () => {
+    if (res.headersSent) res.destroy()
+    else res.writeHead(file ? 500 : 404).end()
+  })
+}
 
 if (import.meta.main)
-  createServer(serve(root, base)).listen(port, () =>
-    console.log(`pages/ on http://localhost:${port}${base}/`),
-  )
+  createServer(serve(root, base)).listen(port, () => console.log(`pages/ on http://localhost:${port}${base}/`))

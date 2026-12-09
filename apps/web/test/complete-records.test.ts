@@ -1,26 +1,11 @@
 import { expect, it } from 'vitest'
-import {
-  bulletIncomplete,
-  completeFirst,
-  powderIncomplete,
-  powderRowIncomplete,
-} from '../src/lib/complete-records.ts'
+import { bulletIncomplete, completeFirst, powderIncomplete, powderRowIncomplete } from '../src/lib/complete-records.ts'
 
-const rows = [
-  { id: 'a', nameOnly: true as const },
-  { id: 'b' },
-  { id: 'c', nameOnly: true as const },
-  { id: 'd' },
-]
+const rows = [{ id: 'a', nameOnly: true as const }, { id: 'b' }, { id: 'c', nameOnly: true as const }, { id: 'd' }]
 
 it('hides the incomplete records with the filter on, else lists them after the complete ones', () => {
   expect(completeFirst(rows, bulletIncomplete, true).map((r) => r.id)).toEqual(['b', 'd'])
-  expect(completeFirst(rows, bulletIncomplete, false).map((r) => r.id)).toEqual([
-    'b',
-    'd',
-    'a',
-    'c',
-  ])
+  expect(completeFirst(rows, bulletIncomplete, false).map((r) => r.id)).toEqual(['b', 'd', 'a', 'c'])
 })
 
 it('counts a name-only bullet and a powder without burn values as incomplete', () => {

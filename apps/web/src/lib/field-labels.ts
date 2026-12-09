@@ -30,12 +30,7 @@ const humanised = (key: string) => {
 }
 
 /** The label of the record field at the dot path `key` for a record of `kind`, in the language of `t`: the table words the labels of the importers and the schema, the catalogue the others. */
-export function fieldLabel(
-  key: string,
-  kind: string | undefined,
-  t: Translator['t'],
-  i18n: I18n,
-): string {
+export function fieldLabel(key: string, kind: string | undefined, t: Translator['t'], i18n: I18n): string {
   const map = kind && Object.hasOwn(labels, kind) ? labels[kind] : undefined
   // own keys only: a source's field `constructor` reads as its words, not as Object's
   const own = map && Object.hasOwn(map, key) ? map[key] : undefined

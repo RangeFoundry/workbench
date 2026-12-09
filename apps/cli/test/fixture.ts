@@ -11,11 +11,7 @@ export const fixtureRoot = join(import.meta.dirname, '../../../tooling/test-kit/
 /** This package's synthetic root: case capacities and more powders of the fixture maker. */
 export const cliRoot = join(import.meta.dirname, 'fixtures/records')
 /** The records of the data package, then the two test roots. */
-export const recordRoots = [
-  join(import.meta.dirname, '../../../packages/catalog/records'),
-  fixtureRoot,
-  cliRoot,
-]
+export const recordRoots = [join(import.meta.dirname, '../../../packages/catalog/records'), fixtureRoot, cliRoot]
 
 export const records = loadRecords(recordRoots)
 
@@ -56,8 +52,7 @@ export interface Spec {
   sourceClass?: SourceClass
 }
 
-const columns =
-  'cartridge,bullet,powder,charge_g,velocity_ms,pressure_bar,pressure_basis,barrel_mm,table'
+const columns = 'cartridge,bullet,powder,charge_g,velocity_ms,pressure_bar,pressure_basis,barrel_mm,table'
 
 /** The row of `s` before printing: a 600 mm barrel unless `s` gives one, none for null. */
 function rowOf(s: Spec): Row {
@@ -74,11 +69,7 @@ function rowOf(s: Spec): Row {
 }
 
 /** The CSV text of `specs`, printed by `model` from `truth`; a row the model refuses prints 800 m/s. */
-export function rowsCsv(
-  specs: readonly Spec[],
-  truth: Records = records,
-  model: InteriorModel = interior,
-): string {
+export function rowsCsv(specs: readonly Spec[], truth: Records = records, model: InteriorModel = interior): string {
   const withClass = specs.some((s) => s.sourceClass !== undefined)
   const header = withClass ? `${columns},source_class` : columns
   const lines = specs.map((s) => {

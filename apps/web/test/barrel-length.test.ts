@@ -91,13 +91,7 @@ describe('barrelRows', () => {
 
   it('interpolates linearly at off-point lengths, by hand', () => {
     // three points at travel 0, 0.1 and 0.3 m
-    const point = (
-      travel: number,
-      time: number,
-      velocity: number,
-      pressure: number,
-      burnt: number,
-    ) =>
+    const point = (travel: number, time: number, velocity: number, pressure: number, burnt: number) =>
       ({
         travel,
         time,
@@ -143,9 +137,7 @@ describe('barrelRows', () => {
       expect(Math.abs(at.velocity - p.velocity) / result.muzzleVelocity).toBeLessThan(1e-5)
       expect(Math.abs(at.breechPressure - p.breechPressure) / peak).toBeLessThan(1e-5)
       expect(Math.abs(at.burntFraction - p.burntFraction)).toBeLessThan(1e-5)
-      expect(
-        Math.abs(at.barrelTime - (p.time - result.shotStartTime)) / result.barrelTime,
-      ).toBeLessThan(1e-5)
+      expect(Math.abs(at.barrelTime - (p.time - result.shotStartTime)) / result.barrelTime).toBeLessThan(1e-5)
     }
   })
 
@@ -168,13 +160,13 @@ describe('barrelRows', () => {
 
   it('gives no values for a longer barrel without a longer run, or past it', () => {
     const lengths = [current + 0.1, current + 0.5]
+    expect(barrelRows({ result, mass, baseFromHead: base, lengths }).map((r) => r.values === undefined)).toEqual([
+      false,
+      true,
+      true,
+    ])
     expect(
-      barrelRows({ result, mass, baseFromHead: base, lengths }).map((r) => r.values === undefined),
-    ).toEqual([false, true, true])
-    expect(
-      barrelRows({ result, longer, mass, baseFromHead: base, lengths }).map(
-        (r) => r.values === undefined,
-      ),
+      barrelRows({ result, longer, mass, baseFromHead: base, lengths }).map((r) => r.values === undefined),
     ).toEqual([false, false, true])
   })
 
@@ -201,12 +193,8 @@ describe('barrelRows', () => {
 })
 
 const inMm = (m: number) => `${m * 1000} mm`
-const lengthsOf = (
-  from: number | undefined,
-  to: number | undefined,
-  step: number | undefined,
-  shown = inMm,
-) => rangeLengths(from, to, step, shown, english.t)
+const lengthsOf = (from: number | undefined, to: number | undefined, step: number | undefined, shown = inMm) =>
+  rangeLengths(from, to, step, shown, english.t)
 
 describe('rangeLengths', () => {
   it('counts from, to and step without accumulated rounding', () => {
@@ -295,15 +283,13 @@ describe('longerTravel and longerBody', () => {
       chamber: { ...load.chamber, boreDiameter: 0.00762 },
       barrel: { ...load.barrel, length: 0.012 },
     }
-    expect(longerBody(short, [3e-3], 'up', 0.2, { gap: 0.0001, exit: 0.016 }).load.leakage).toEqual(
-      {
-        area: [
-          { travel: 0.016, area: 0 },
-          { travel: expect.closeTo(0.0161, 12), area: expect.closeTo(2.39389e-6, 10) },
-          { travel: 0.2, area: expect.closeTo(2.39389e-6, 10) },
-        ],
-        discharge: 0.7,
-      },
-    )
+    expect(longerBody(short, [3e-3], 'up', 0.2, { gap: 0.0001, exit: 0.016 }).load.leakage).toEqual({
+      area: [
+        { travel: 0.016, area: 0 },
+        { travel: expect.closeTo(0.0161, 12), area: expect.closeTo(2.39389e-6, 10) },
+        { travel: 0.2, area: expect.closeTo(2.39389e-6, 10) },
+      ],
+      discharge: 0.7,
+    })
   })
 })

@@ -317,8 +317,7 @@ const cases = {
 const names = Object.keys(cases) as (keyof typeof cases)[]
 
 /** Keys sorted at every depth, indented two spaces, one trailing newline: what a golden file holds. */
-const fileText = (value: unknown) =>
-  `${JSON.stringify(JSON.parse(canonicalJson(value)), null, 2)}\n`
+const fileText = (value: unknown) => `${JSON.stringify(JSON.parse(canonicalJson(value)), null, 2)}\n`
 
 const golden = (dir: string, name: string, extension: string) =>
   readFileSync(new URL(`golden/${dir}/${name}.${extension}`, import.meta.url), 'utf8')
@@ -328,9 +327,7 @@ const fragment = (link: string | undefined) => link?.slice(page.length)
 
 /** A payload as `shareLinkOf` packs it, for any text. */
 async function packed(text: string) {
-  const stream = new Blob([new TextEncoder().encode(text)])
-    .stream()
-    .pipeThrough(new CompressionStream('deflate-raw'))
+  const stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream('deflate-raw'))
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
   const b64 = btoa(String.fromCharCode(...bytes))
   return `#record=${b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')}`
@@ -360,9 +357,7 @@ describe('user data file goldens', () => {
 
   it('holds one record of every kind the schema has', () => {
     const read = readUserDataFile(golden('user-data', 'v1-every-kind', 'json'))
-    expect(read.ok && read.records.map((r) => r.kind)).toEqual(
-      userRecord.options.map((o) => o.shape.kind.value),
-    )
+    expect(read.ok && read.records.map((r) => r.kind)).toEqual(userRecord.options.map((o) => o.shape.kind.value))
   })
 
   it.each(names)('%s of version 2 is refused as a whole', (name) => {

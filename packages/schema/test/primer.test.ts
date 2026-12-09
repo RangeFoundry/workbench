@@ -46,7 +46,6 @@ describe('Primer', () => {
     expectIssueAt(primer, { ...record, cup: { thickness: { value: 0 } } }, 'cup.thickness.value')
     expectIssueAt(primer, { ...record, performance: [] }, 'performance')
     expect(primer.safeParse({ ...record, burnRate: 1 }).success).toBe(false)
-    for (const size of primerSizes.options)
-      expect(primer.safeParse({ ...record, size }).success).toBe(true)
+    for (const size of primerSizes.options) expect(primer.safeParse({ ...record, size }).success).toBe(true)
   })
 })

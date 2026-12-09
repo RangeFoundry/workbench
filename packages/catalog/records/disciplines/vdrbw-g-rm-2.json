@@ -68,13 +68,7 @@
       {
         "source": "vdrbw-schiesssportordnung-2023",
         "page": "9.3.1, 9.3.2, 9.3.7, 9.3.8, Seite 62, PDF p. 62",
-        "fields": [
-          "rules.actions",
-          "rules.positions",
-          "rules.supports",
-          "rules.sights",
-          "rules.minTriggerWeight"
-        ]
+        "fields": ["rules.actions", "rules.positions", "rules.supports", "rules.sights", "rules.minTriggerWeight"]
       },
       {
         "source": "vdrbw-schiesssportordnung-2023",

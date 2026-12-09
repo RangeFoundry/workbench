@@ -13,21 +13,11 @@ import {
   solidFillLimit,
   solveCharge,
 } from '../src/index.ts'
-import {
-  chargeSolverMaxRuns,
-  chargeSolverTolerance,
-  chargeTargetValue,
-} from '../src/interior/charge-solver.ts'
+import { chargeSolverMaxRuns, chargeSolverTolerance, chargeTargetValue } from '../src/interior/charge-solver.ts'
 import { m3Load as base } from './fixtures.ts'
 
 const bulkDensity = 900
-const kinds: ChargeTargetKind[] = [
-  'peakPressure',
-  'muzzleVelocity',
-  'loadRatio',
-  'barrelTime',
-  'bulletLeadTime',
-]
+const kinds: ChargeTargetKind[] = ['peakPressure', 'muzzleVelocity', 'loadRatio', 'barrelTime', 'bulletLeadTime']
 
 /** `interior` of `base` at a charge, computed once: the refusal tests scan the same 32 charges. */
 const scanRuns = new Map<number, InteriorResult>()
@@ -56,9 +46,7 @@ describe('solveCharge', () => {
     const s = solveCharge(base, { kind, value: target }, { bulkDensity })
     if (!s.reached) throw new Error(s.reason)
     expect(s.run).toEqual(interior({ ...base, charge: s.charge }))
-    expect(Math.abs(valueAt(kind, s.charge) - target)).toBeLessThanOrEqual(
-      chargeSolverTolerance * target,
-    )
+    expect(Math.abs(valueAt(kind, s.charge) - target)).toBeLessThanOrEqual(chargeSolverTolerance * target)
     expect(s.tolerance).toBe(chargeSolverTolerance)
     expect(Math.abs(s.charge - charge) / charge).toBeLessThan(1e-3)
     // few runs: the scan and a short root find
@@ -106,21 +94,15 @@ describe('solveCharge at the bounds of the model', () => {
 
   it('caps the charge at the solid fill limit and below the chamber volume', () => {
     const { chamber, propellant } = base
-    expect(chargeUpperBound(base)).toBeCloseTo(
-      solidFillLimit * propellant.density * chamber.volume,
-      12,
-    )
+    expect(chargeUpperBound(base)).toBeCloseTo(solidFillLimit * propellant.density * chamber.volume, 12)
     // a covolume above the solid volume per kg: the chamber volume caps first
     const gas = { ...base, propellant: { ...propellant, covolume: 2 / propellant.density } }
-    expect(chargeUpperBound(gas)).toBeCloseTo(
-      (0.999 * chamber.volume) / (2 / propellant.density),
-      12,
-    )
+    expect(chargeUpperBound(gas)).toBeCloseTo((0.999 * chamber.volume) / (2 / propellant.density), 12)
     const s = solveCharge(base, { kind: 'peakPressure', value: 1e12 }, { run: scanRun })
     if (s.reached || !s.reachable) throw new Error('range expected')
-    expect(
-      solidFill(s.reachable.maxValue.charge, propellant.density, chamber.volume),
-    ).toBeLessThanOrEqual(solidFillLimit)
+    expect(solidFill(s.reachable.maxValue.charge, propellant.density, chamber.volume)).toBeLessThanOrEqual(
+      solidFillLimit,
+    )
   })
 })
 
@@ -138,9 +120,7 @@ describe('solveCharge refusals', () => {
   it('throws an InputError for a target that is not above 0 or a load ratio without bulk density', () => {
     expect(() => solveCharge(base, { kind: 'peakPressure', value: 0 })).toThrow(InputError)
     expect(() => solveCharge(base, { kind: 'loadRatio', value: 0.8 })).toThrow(InputError)
-    expect(() =>
-      solveCharge(base, { kind: 'peakPressure', value: 1e8 }, { bulkDensity: -1 }),
-    ).toThrow(InputError)
+    expect(() => solveCharge(base, { kind: 'peakPressure', value: 1e8 }, { bulkDensity: -1 })).toThrow(InputError)
   })
 })
 
@@ -270,9 +250,7 @@ describe('limitingCharge', () => {
   it('takes the reached charge where a rising quantity lies above its range', () => {
     const solved = [velocity(refused('aboveRange')), velocity(reached(0.003))]
     expect(limitingCharge(solved)).toEqual({ solution: reached(0.003), limiting: 1 })
-    expect(
-      limitingCharge([velocity(refused('aboveRange')), velocity(refused('aboveRange'))]).limiting,
-    ).toBe(0)
+    expect(limitingCharge([velocity(refused('aboveRange')), velocity(refused('aboveRange'))]).limiting).toBe(0)
   })
 
   it('answers the first other refusal', () => {
@@ -281,8 +259,6 @@ describe('limitingCharge', () => {
       solution: below,
       limiting: 1,
     })
-    expect(limitingCharge([barrel(refused('aboveRange')), velocity(reached(0.001))]).limiting).toBe(
-      0,
-    )
+    expect(limitingCharge([barrel(refused('aboveRange')), velocity(reached(0.001))]).limiting).toBe(0)
   })
 })

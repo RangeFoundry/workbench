@@ -23,13 +23,7 @@ import {
   shownQuantities,
 } from '../lib/interior-chart.ts'
 import { nth } from '../lib/nth.ts'
-import {
-  energySplit,
-  type PlaybackResult,
-  playbackEvents,
-  powderSplit,
-  sampler,
-} from '../lib/playback.ts'
+import { energySplit, type PlaybackResult, playbackEvents, powderSplit, sampler } from '../lib/playback.ts'
 import { controlSize } from '../lib/theme.ts'
 import { type MeasuredTrace, sensorNames } from '../lib/trace-sensors.ts'
 import {
@@ -112,15 +106,7 @@ function useTraceOnClock(trace: MeasuredTrace | undefined, points: PlaybackResul
 const traceSignature = (trace?: MeasuredTrace) => (trace ? `${trace.key}:${trace.sensor}` : '')
 
 /** What the dotted trace is: one rifle and one sensor, and its shift; or why it is not drawn. */
-function TraceNote({
-  trace,
-  drawn,
-  step,
-}: {
-  trace: MeasuredTrace & { shift: number }
-  drawn: boolean
-  step: string
-}) {
+function TraceNote({ trace, drawn, step }: { trace: MeasuredTrace & { shift: number }; drawn: boolean; step: string }) {
   const { t } = useTranslation()
   return (
     <p className="note">
@@ -134,9 +120,7 @@ function TraceNote({
               step,
             },
           )
-        : t(
-            'The measured trace is not drawn: it shows against time with pressure, within the simulated shot.',
-          )}
+        : t('The measured trace is not drawn: it shows against time with pressure, within the simulated shot.')}
     </p>
   )
 }
@@ -224,10 +208,7 @@ export function InteriorChart({
       t('Breech pressure ({unit})', { unit: system.pressure.symbol }),
       formatQuantity('pressure', system, s.breechPressure),
     ],
-    [
-      t('Velocity ({unit})', { unit: system.velocity.symbol }),
-      formatQuantity('velocity', system, s.velocity),
-    ],
+    [t('Velocity ({unit})', { unit: system.velocity.symbol }), formatQuantity('velocity', system, s.velocity)],
     [
       t('Energy ({unit})', { unit: system.energy.symbol }),
       formatQuantity('energy', system, 0.5 * mass * s.velocity ** 2),
@@ -241,9 +222,7 @@ export function InteriorChart({
     ...(z1Event ? [{ ...z1Event, label: t('z1: the second burn stage starts') }] : []),
   ].sort((a, b) => a.time - b.time)
   const onClock = useTraceOnClock(measured, r.points)
-  const stepName = ladder
-    ? (step.value ?? t('Step {step}', { step: step.label ?? step.n }))
-    : t('Nominal load')
+  const stepName = ladder ? (step.value ?? t('Step {step}', { step: step.label ?? step.n })) : t('Nominal load')
   const readout = (s: ReturnType<typeof at>) =>
     t('{step}: {values}', {
       step: stepName,
@@ -361,9 +340,7 @@ export function InteriorChart({
         })
       : t('Lines mark {events}.', { events: marked }),
     lot?.length ? t("Dotted: the selected step at the lot's slower and faster burn rate.") : '',
-    ladder
-      ? t('The Ladder table gives the values.')
-      : t('The Data button opens the values as a table.'),
+    ladder ? t('The Ladder table gives the values.') : t('The Data button opens the values as a table.'),
   ]
     .filter(Boolean)
     .join(' ')
@@ -431,21 +408,12 @@ export function InteriorChart({
         <div className="chart-rail" ref={setRailHost} />
       </div>
       {onClock && (
-        <TraceNote
-          trace={onClock}
-          drawn={option.series.some((s) => s.name === 'Measured pressure')}
-          step={stepName}
-        />
+        <TraceNote trace={onClock} drawn={option.series.some((s) => s.name === 'Measured pressure')} step={stepName} />
       )}
       {withPressure && !lines && (
         <p className="note">{t('No compared pressure limit for this result: no limit lines.')}</p>
       )}
-      <AppModal
-        opened={dataOpen}
-        onClose={() => setDataOpen(false)}
-        title={t('Chart data')}
-        size="auto"
-      >
+      <AppModal opened={dataOpen} onClose={() => setDataOpen(false)} title={t('Chart data')} size="auto">
         {dataControls}
         <PanelTable
           label={t('Events')}
@@ -484,12 +452,8 @@ export function InteriorChart({
         </PanelTable>
         <h3>{t('Powder at the muzzle')}</h3>
         <ul>
-          <li>
-            {t('Burnt before the bullet moves: {share}', { share: percentText(split.before) })}
-          </li>
-          <li>
-            {t('Burnt while the bullet travels: {share}', { share: percentText(split.travel) })}
-          </li>
+          <li>{t('Burnt before the bullet moves: {share}', { share: percentText(split.before) })}</li>
+          <li>{t('Burnt while the bullet travels: {share}', { share: percentText(split.travel) })}</li>
           <li>{t('Unburnt at the muzzle: {share}', { share: percentText(split.unburnt) })}</li>
         </ul>
         <PanelTable

@@ -50,8 +50,7 @@ function holeSize(image: RgbaImage, black: Ellipse, lo: number, hi: number): num
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const p = gridToImage(grid, { x, y })
-      if (A * p.x * p.x + B * p.x * p.y + C * p.y * p.y + D * p.x + E * p.y + F < 0)
-        inside[y * w + x] = 1
+      if (A * p.x * p.x + B * p.x * p.y + C * p.y * p.y + D * p.x + E * p.y + F < 0) inside[y * w + x] = 1
     }
   // a hole in paper shows smaller than its bullet: diameters from 0.6 lo to 1.2 hi, grid px
   const [d0, d1] = [(0.6 * lo) / k, (1.2 * hi) / k]

@@ -1,11 +1,4 @@
-import {
-  applyOverrides,
-  type Bullet,
-  bullet,
-  fromSi,
-  toSi,
-  type UserBullet,
-} from '@rangefoundry/schema'
+import { applyOverrides, type Bullet, bullet, fromSi, toSi, type UserBullet } from '@rangefoundry/schema'
 import { seededUniforms } from '@rangefoundry/statistics'
 import { face } from '@rangefoundry/svg-drawings'
 import { bulletFigureModel, bulletOutline } from '@rangefoundry/svg-drawings/bullet'
@@ -69,8 +62,7 @@ const type = (key: string, text: string): Action => {
   const q = designerSpecs.find((s) => s.key === key)?.quantity ?? 'length'
   return { type: 'field', key, value: fieldValueFromText(q, metric, text) }
 }
-const run = (start: Design, ...actions: Action[]) =>
-  actions.reduce<History>(reduce, historyOf(start))
+const run = (start: Design, ...actions: Action[]) => actions.reduce<History>(reduce, historyOf(start))
 
 describe('start', () => {
   it('a new bullet starts at .308 in exactly', () => {
@@ -106,9 +98,7 @@ describe('start', () => {
     for (const k of ['diameter', 'mass', 'length', 'noseLength', 'bearingLength', 'baseToOgive'])
       expect(e.states[k]).toEqual({ kind: 'record' })
     // stored values come back in the drawing's fixed 2 mm decimals, not with the noise of the SI round trip
-    expect(e.drawing?.screen.layers.bullet.labels.find((l) => l.owner === 'd')?.text).toBe(
-      '∅d 7.82',
-    )
+    expect(e.drawing?.screen.layers.bullet.labels.find((l) => l.owner === 'd')?.text).toBe('∅d 7.82')
     // the computed values of the bullet page
     const r = targetBullet
     expect(e.computed).toEqual(computedBulletRows(r))
@@ -122,9 +112,7 @@ describe('start', () => {
     // a catalogue value cleared keeps its field on screen
     const cleared = reduce(historyOf(d), type('base.length', '')).present
     expect(fieldInUse('base.length', cleared)).toBe(true)
-    expect(
-      fieldInUse('tip.length', { ...d, choices: { ...d.choices, 'tip.type': 'polymer-tip' } }),
-    ).toBe(true)
+    expect(fieldInUse('tip.length', { ...d, choices: { ...d.choices, 'tip.type': 'polymer-tip' } })).toBe(true)
   })
 })
 
@@ -180,10 +168,7 @@ describe('field states', () => {
     const h = run(newDesign(metric), type('length', '31'), type('noseLength', '18'))
     const e = evaluate(h.present, metric)
     const k = (0.308 * 25.4) / 2
-    expect((e.states['ogive.radius'] as { si: number }).si).toBeCloseTo(
-      ((18 ** 2 + k ** 2) / (2 * k)) * 1e-3,
-      9,
-    )
+    expect((e.states['ogive.radius'] as { si: number }).si).toBeCloseTo(((18 ** 2 + k ** 2) / (2 * k)) * 1e-3, 9)
   })
 })
 
@@ -207,9 +192,7 @@ describe('refusals', () => {
       reason: expect.stringContaining('nose length .6299 in is above the length'),
       field: 'noseLength',
     })
-    expect(evaluate(e.present, metric, 'noseLength').refusal?.reason).toContain(
-      'nose length 16 mm is above the length',
-    )
+    expect(evaluate(e.present, metric, 'noseLength').refusal?.reason).toContain('nose length 16 mm is above the length')
   })
 
   it('shows invalid text at its field and gives no drawing', () => {
@@ -232,10 +215,7 @@ describe('refusals', () => {
     }
     const mass = defined(designerSpecs.find((s) => s.key === 'mass'))
     for (const text of ['0', '-5'])
-      expect(
-        fieldError(mass, fieldValueFromText('mass', metric, text), metric, en),
-        text,
-      ).toBeDefined()
+      expect(fieldError(mass, fieldValueFromText('mass', metric, text), metric, en), text).toBeDefined()
   })
 
   it('asks for the other cannelure value', () => {
@@ -316,8 +296,7 @@ describe('history', () => {
     expect(defined(u.present.fields.mass).text).toBe('168')
     // the same outline, its labels and the lengths of its notes in inches
     const [inch, mm] = [evaluate(u.present, us).drawing, evaluate(h.present, metric).drawing]
-    const shape = (p: typeof inch) =>
-      p && { ...p.profile, outline: { ...p.profile.outline, notes: [] } }
+    const shape = (p: typeof inch) => p && { ...p.profile, outline: { ...p.profile.outline, notes: [] } }
     expect(shape(inch)).toEqual(shape(mm))
     expect(inch?.profile.outline.notes.join(' ')).toMatch(/assumed nose of \.6160 in is drawn/)
     expect(mm?.profile.outline.notes.join(' ')).toMatch(/assumed nose of 15\.646 mm is drawn/)
@@ -409,12 +388,9 @@ function randomAction(rnd: () => number, h: History, choices: Choices): Action {
   const spec = defined(designerSpecs[Math.floor(rnd() * designerSpecs.length)])
   const key = spec.key
   // parts along the axis up to the current length, as a user would set them
-  const length =
-    defined(h.present.fields.length).si ?? 4 * (defined(h.present.fields.diameter).si ?? 0)
+  const length = defined(h.present.fields.length).si ?? 4 * (defined(h.present.fields.diameter).si ?? 0)
   const axial = spec.quantity === 'length' && !['length', 'diameter', 'ogive.radius'].includes(key)
-  const max = metric[spec.quantity].fromSi(
-    axial ? Math.min(editMax(key, h.present), length) : editMax(key, h.present),
-  )
+  const max = metric[spec.quantity].fromSi(axial ? Math.min(editMax(key, h.present), length) : editMax(key, h.present))
   // clearing a field often, so the sequence leaves refused states again; the required diameter stays a number here, its empty and invalid text tested above
   const pick = key === 'diameter' ? 1 : rnd()
   const text = pick < 0.35 ? '' : pick < 0.38 ? 'x' : String(+(rnd() * max).toFixed(3))
@@ -474,9 +450,7 @@ describe('drafts', () => {
     expect(fileData(opened)).toEqual(data)
     const reset = reduce(historyOf(opened), { type: 'reset', system: metric }).present
     expect(reset.basedOn).toBe(data.basedOn)
-    expect(
-      fileData(reduce(historyOf(start), { type: 'new', system: metric }).present).basedOn,
-    ).toBeUndefined()
+    expect(fileData(reduce(historyOf(start), { type: 'new', system: metric }).present).basedOn).toBeUndefined()
   })
 
   it('saves the revision of the base and shows a base that changed since', () => {
@@ -485,9 +459,7 @@ describe('drafts', () => {
     expect(start.origin?.revision).toBe('bbb')
     const data = fileData(start)
     expect(data.basedOnRevision).toBe('bbb')
-    expect(fromUser(data, { ...resolvedOf(data, base), changed: false }, metric).baseChanged).toBe(
-      undefined,
-    )
+    expect(fromUser(data, { ...resolvedOf(data, base), changed: false }, metric).baseChanged).toBe(undefined)
     const later = { ...base, revision: 'ccc' }
     const seen = fromUser(data, { ...resolvedOf(data, later), changed: true }, metric)
     expect(seen.baseChanged).toBe(true)
@@ -583,8 +555,7 @@ describe('drafts', () => {
 
   it('keeps 100 undo steps', () => {
     let h = historyOf(newDesign(metric))
-    for (let i = 0; i < 120; i++)
-      h = reduce(h, { type: 'choice', key: 'tip.type', value: String(i) })
+    for (let i = 0; i < 120; i++) h = reduce(h, { type: 'choice', key: 'tip.type', value: String(i) })
     expect(h.past.length).toBe(100)
   })
 
@@ -676,11 +647,7 @@ describe('hollow base', () => {
 
   it('refuses a cavity as wide as the base at the cavity field', () => {
     const d = hollow()
-    const e = evaluate(
-      reduce(historyOf(d), type('base.cavityDiameter', '9')).present,
-      metric,
-      'base.cavityDiameter',
-    )
+    const e = evaluate(reduce(historyOf(d), type('base.cavityDiameter', '9')).present, metric, 'base.cavityDiameter')
     expect(e.drawing).toBeUndefined()
     expect(e.refusal?.field).toBe('base.cavityDiameter')
   })

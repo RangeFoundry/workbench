@@ -83,8 +83,7 @@ const labels: Record<string, MessageDescriptor> = Object.fromEntries(
 /** With the field label, in the language of `i18n`; undefined when valid; an empty `name` is refused. */
 export function caseGroupProblem(name: string, c: Case, i18n: I18n): string | undefined {
   if (!name) return i18n._({ id: 'caseGroup.enterName', message: 'Enter a name.' })
-  if (!c.cartridge)
-    return i18n._({ id: 'caseGroup.chooseCartridge', message: 'Choose the cartridge.' })
+  if (!c.cartridge) return i18n._({ id: 'caseGroup.chooseCartridge', message: 'Choose the cartridge.' })
   const [issue] = cartridgeCase.safeParse(c).error?.issues ?? []
   if (!issue) return
   // a stored quantity is `{ value }`: the field is the key above it

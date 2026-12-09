@@ -91,8 +91,7 @@ function readoutValue(
   system: UnitSystem,
   t: Translator['t'],
 ): string {
-  if (!readoutKeys.has(key) || !(unit === 'length' || unit === 'moa' || unit === 'mrad'))
-    return token
+  if (!readoutKeys.has(key) || !(unit === 'length' || unit === 'moa' || unit === 'mrad')) return token
   const r = rows.find((x) => x.key === key)
   if (!r) return t('n/a')
   if (unit === 'length') return withUnit('length', system, r.value)

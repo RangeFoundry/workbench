@@ -43,22 +43,18 @@ describe('parsePressureHistory: units from the header or the caller', () => {
 
 describe('parsePressureHistory: refused units and long cells', () => {
   it('rejects a missing unit with a message that names the column', () => {
-    expect(
-      refusal(() =>
-        parsePressureHistory('time (ms);pressure\n0;1\n1;2\n2;3\n', { sensor: 'breech' }),
-      ),
-    ).toEqual({ code: 'columnUnitMissing', params: { column: 'pressure' } })
-    expect(
-      refusal(() =>
-        parsePressureHistory('0;1\n1;2\n2;3\n', { sensor: 'breech', pressureUnit: 'bar' }),
-      ),
-    ).toEqual({ code: 'columnUnitMissing', params: { column: 'time' } })
+    expect(refusal(() => parsePressureHistory('time (ms);pressure\n0;1\n1;2\n2;3\n', { sensor: 'breech' }))).toEqual({
+      code: 'columnUnitMissing',
+      params: { column: 'pressure' },
+    })
+    expect(refusal(() => parsePressureHistory('0;1\n1;2\n2;3\n', { sensor: 'breech', pressureUnit: 'bar' }))).toEqual({
+      code: 'columnUnitMissing',
+      params: { column: 'time' },
+    })
   })
 
   it('rejects a unit that differs from the one the caller names', () => {
-    expect(
-      refusal(() => parsePressureHistory(mpa, { sensor: 'breech', pressureUnit: 'bar' })),
-    ).toEqual({
+    expect(refusal(() => parsePressureHistory(mpa, { sensor: 'breech', pressureUnit: 'bar' }))).toEqual({
       code: 'columnUnitDiffersFromCaller',
       params: { column: 'pressure', text: 'MPa', caller: 'bar' },
     })
@@ -88,16 +84,12 @@ describe('parsePressureHistory: the sensor, the shape of the trace and its colum
       params: { min: 3 },
     })
     const notDistinct = { code: 'columnsNotDistinct', params: {} }
-    expect(
-      refusal(() =>
-        parsePressureHistory('0;1\n1;2\n2;3\n', { ...o, columns: { time: 1, pressure: 1 } }),
-      ),
-    ).toEqual(notDistinct)
-    expect(
-      refusal(() =>
-        parsePressureHistory('0;1\n1;2\n2;3\n', { ...o, columns: { time: 0, pressure: 2 } }),
-      ),
-    ).toEqual(notDistinct)
+    expect(refusal(() => parsePressureHistory('0;1\n1;2\n2;3\n', { ...o, columns: { time: 1, pressure: 1 } }))).toEqual(
+      notDistinct,
+    )
+    expect(refusal(() => parsePressureHistory('0;1\n1;2\n2;3\n', { ...o, columns: { time: 0, pressure: 2 } }))).toEqual(
+      notDistinct,
+    )
   })
 
   it('reads other columns', () => {
@@ -114,8 +106,7 @@ describe('parsePressureHistory: the zero-phase low-pass', () => {
   it('applies a zero-phase low-pass: smooths a spike, keeps a constant and the time of the peak', () => {
     const o = { sensor: 'breech', timeUnit: 's', pressureUnit: 'bar' } as const
     const n = 41
-    const rows = (f: (i: number) => number) =>
-      Array.from({ length: n }, (_, i) => `${i * 1e-5};${f(i)}`).join('\n')
+    const rows = (f: (i: number) => number) => Array.from({ length: n }, (_, i) => `${i * 1e-5};${f(i)}`).join('\n')
     const flat = parsePressureHistory(
       rows(() => 500),
       { ...o, lowPass: { cutoff: 1e4 } },
@@ -228,8 +219,8 @@ describe('parsePressureHistory: the filter peak and readings that are not finite
     const notFinite = { code: 'readingNotFinite', params: { line: 2 } }
     expect(refusal(() => parsePressureHistory('0;1\n1;1e309\n2;3\n', o))).toEqual(notFinite)
     expect(refusal(() => parsePressureHistory('0;1\n1e309;2\n2;3\n', o))).toEqual(notFinite)
-    expect(
-      refusal(() => parsePressureHistory('0;1\n1;1.7e308\n2;3\n', { ...o, pressureUnit: 'MPa' })),
-    ).toEqual(notFinite)
+    expect(refusal(() => parsePressureHistory('0;1\n1;1.7e308\n2;3\n', { ...o, pressureUnit: 'MPa' }))).toEqual(
+      notFinite,
+    )
   })
 })

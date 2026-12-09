@@ -26,8 +26,7 @@ export function ResultsSkipLink() {
       href="#results"
       onClick={(e) => {
         // unhandled until `Workspace` hydrates (after the layout): then the link goes to #results and `Workspace` shows the results on mount
-        if (!window.dispatchEvent(new Event('show-results', { cancelable: true })))
-          e.preventDefault()
+        if (!window.dispatchEvent(new Event('show-results', { cancelable: true }))) e.preventDefault()
       }}
     >
       {i18n._({ id: 'skipLink.results', message: 'Skip to results' })}

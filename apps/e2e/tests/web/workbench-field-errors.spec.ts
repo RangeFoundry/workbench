@@ -23,14 +23,10 @@ test('a barrel length of 0 is wrong on its own field: Run refuses and focuses it
   await expect(barrel).toBeFocused()
   await expect(barrel).toHaveAttribute('aria-invalid', 'true')
   // the travel that follows the seated bullet names its cause
-  await expect(
-    loadForm(page).getByRole('textbox', { name: /^Bullet travel/ }),
-  ).toHaveAccessibleDescription(/barrel/)
+  await expect(loadForm(page).getByRole('textbox', { name: /^Bullet travel/ })).toHaveAccessibleDescription(/barrel/)
 })
 
-test('under German a barrel length that is no number blocks Run, which focuses it', async ({
-  page,
-}) => {
+test('under German a barrel length that is no number blocks Run, which focuses it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
   await gotoHydrated(page, '/workbench')
@@ -43,9 +39,7 @@ test('under German a barrel length that is no number blocks Run, which focuses i
   await expect(barrel).toHaveAttribute('aria-invalid', 'true')
 })
 
-test('ladder steps out of 1 to 21 stay as typed with their message and block Run', async ({
-  page,
-}) => {
+test('ladder steps out of 1 to 21 stay as typed with their message and block Run', async ({ page }) => {
   await open(page)
   const steps = loadForm(page).getByRole('textbox', { name: /^Ladder steps/ })
   await steps.fill('0')
@@ -56,9 +50,7 @@ test('ladder steps out of 1 to 21 stay as typed with their message and block Run
   await expect(steps).toBeFocused()
 })
 
-test('a powder temperature of 999 °C is wrong on its field and Run focuses it', async ({
-  page,
-}) => {
+test('a powder temperature of 999 °C is wrong on its field and Run focuses it', async ({ page }) => {
   await open(page)
   const temperature = loadForm(page).getByRole('textbox', { name: /^Powder temperature/ })
   await temperature.fill('999')

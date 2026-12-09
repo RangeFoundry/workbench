@@ -33,11 +33,7 @@ export function YourDataForm({ onNavigate }: { onNavigate: () => void }) {
       <Text size="sm" c="dimmed">
         {t('Your records in this browser. A row opens its list.')}
       </Text>
-      {failure && (
-        <ErrorNote>
-          {t("The browser's records could not be read: {reason}", { reason: failure })}
-        </ErrorNote>
-      )}
+      {failure && <ErrorNote>{t("The browser's records could not be read: {reason}", { reason: failure })}</ErrorNote>}
       {rows === undefined ? (
         <Loading what="your data" rows={2} />
       ) : (

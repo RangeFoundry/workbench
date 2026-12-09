@@ -1,20 +1,10 @@
 import { I18nProvider } from '@lingui/react'
 import { MantineProvider } from '@mantine/core'
-import {
-  type ChronographString,
-  interior,
-  type PowderPrediction,
-  predictPowder,
-} from '@rangefoundry/ballistics'
+import { type ChronographString, interior, type PowderPrediction, predictPowder } from '@rangefoundry/ballistics'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { load } from '../../../packages/ballistics/test/powder-load.ts'
-import {
-  reasonTexts,
-  refusalTexts,
-  TuneNotes,
-  TuneStrings,
-} from '../src/components/powder-tune.tsx'
+import { reasonTexts, refusalTexts, TuneNotes, TuneStrings } from '../src/components/powder-tune.tsx'
 import { TuneChart } from '../src/components/powder-tune-chart.tsx'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { formatNumber } from '../src/i18n/number.ts'
@@ -176,22 +166,17 @@ describe('hand tuning', () => {
     expect(html).toContain('aria-valuenow="0"')
     // the distance from the fit, and a tick with its label at the fitted value
     expect(html).toContain('at the fit')
-    expect(html).toMatch(
-      /class="hand-range"[^>]*><span>[^<]+<\/span><span style="inset-inline-start:50%">Fitted</,
-    )
+    expect(html).toMatch(/class="hand-range"[^>]*><span>[^<]+<\/span><span style="inset-inline-start:50%">Fitted</)
     expect(html).not.toContain('Hand-tuned')
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*Back to the fit/)
   })
 })
 
 describe('refusals and rules on the screen', () => {
-  it.each(Object.keys(refusalTexts) as (keyof typeof refusalTexts)[])(
-    'says what to change for %s',
-    (reason) => {
-      const html = text({ failure: { kind: 'refused', id: 1, reason }, running: false })
-      expect(html).toContain(refusalTexts[reason].message)
-    },
-  )
+  it.each(Object.keys(refusalTexts) as (keyof typeof refusalTexts)[])('says what to change for %s', (reason) => {
+    const html = text({ failure: { kind: 'refused', id: 1, reason }, running: false })
+    expect(html).toContain(refusalTexts[reason].message)
+  })
 
   it('offers the other values on a thin ladder', () => {
     const html = text({ fit: { ...fitted, rule: 'thin' }, running: false })
@@ -213,9 +198,7 @@ describe('refusals and rules on the screen', () => {
 
   it('says why held values stay at their start values', () => {
     const html = text({ fit: { ...fitted, rule: 'held' }, running: false })
-    expect(html).toContain(
-      'only the burn coefficient is fitted and the others keep their start values',
-    )
+    expect(html).toContain('only the burn coefficient is fitted and the others keep their start values')
     expect(html).not.toContain('Try the other values anyway')
   })
 
@@ -248,18 +231,11 @@ describe('the strings table', () => {
     shots: s.velocities.map((value) => ({ velocity: { value } })),
     ...(i === 3 && { temperature: 263.15 }),
   }))
-  const heads = (html: string) =>
-    [...html.matchAll(/<th scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1])
+  const heads = (html: string) => [...html.matchAll(/<th scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1])
 
   it('has one row per string with its temperature, and no fit columns before a fit', () => {
     const html = table({ strings: tuned })
-    expect(heads(html)).toEqual([
-      'Charge (gr)',
-      'Temperature (°C)',
-      'Shots',
-      'Mean (m/s)',
-      'SD (m/s)',
-    ])
+    expect(heads(html)).toEqual(['Charge (gr)', 'Temperature (°C)', 'Shots', 'Mean (m/s)', 'SD (m/s)'])
     expect(html.match(/<tr role="row">/g)).toHaveLength(1 + tuned.length)
     expect(html).toMatch(/<td[^>]*>-10\.0<\/td>/)
   })
@@ -269,9 +245,7 @@ describe('the strings table', () => {
     expect(heads(html).slice(5)).toEqual(['Simulated (m/s)', 'Residual (m/s)'])
     const v = (ms: number) => formatNumber(ms, 1)
     for (const r of fitted.fit.residuals)
-      expect(html).toMatch(
-        new RegExp(`<td[^>]*>${v(r.predicted)}</td><td[^>]*>${v(r.residual)}</td>`),
-      )
+      expect(html).toMatch(new RegExp(`<td[^>]*>${v(r.predicted)}</td><td[^>]*>${v(r.residual)}</td>`))
   })
 
   it('leaves out residuals of other strings, such as those of a fit before a string was added', () => {

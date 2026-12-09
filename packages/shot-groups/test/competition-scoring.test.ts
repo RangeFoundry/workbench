@@ -15,9 +15,7 @@ import { issueOf } from './issue.ts'
 
 /** The scoring of an event type record of the data package, as the event user record names it. */
 const rulesOf = (id: string): HitFactorRules =>
-  JSON.parse(
-    readFileSync(new URL(`../../catalog/records/event-types/${id}.json`, import.meta.url), 'utf8'),
-  ).scoring
+  JSON.parse(readFileSync(new URL(`../../catalog/records/event-types/${id}.json`, import.meta.url), 'utf8')).scoring
 
 const ipsc = rulesOf('ipsc-handgun')
 const uspsa = rulesOf('uspsa-handgun')
@@ -129,17 +127,16 @@ describe('input checks', () => {
       code: 'stage-points',
       params: {},
     })
-    expect(
-      issueOf(() => stagePoints({ ...typedStage, stagePoints: Number.POSITIVE_INFINITY }, ipsc)),
-    ).toEqual({ code: 'stage-points', params: {} })
+    expect(issueOf(() => stagePoints({ ...typedStage, stagePoints: Number.POSITIVE_INFINITY }, ipsc))).toEqual({
+      code: 'stage-points',
+      params: {},
+    })
   })
 })
 
 /** An event type record of the data package. */
 const eventType = (id: string) =>
-  JSON.parse(
-    readFileSync(new URL(`../../catalog/records/event-types/${id}.json`, import.meta.url), 'utf8'),
-  )
+  JSON.parse(readFileSync(new URL(`../../catalog/records/event-types/${id}.json`, import.meta.url), 'utf8'))
 const practical = (powerFactor: 'major' | 'minor') => ({
   method: 'hit-factor' as const,
   stages: [{ powerFactor }],
@@ -158,20 +155,14 @@ describe('eventMismatches', () => {
     expect(eventMismatches({ level: 'Nationals', results: practical('minor') }, ipscType)).toEqual([
       { problem: 'level', level: 'Nationals' },
     ])
+    expect(eventMismatches({ level: 'Level I', results: { method: 'rings' as const } }, ipscType)).toEqual([
+      { problem: 'method', method: 'rings' },
+    ])
+    expect(eventMismatches({ level: 'Level I', division: 'Limited', results: practical('minor') }, ipscType)).toEqual([
+      { problem: 'division', division: 'Limited' },
+    ])
     expect(
-      eventMismatches({ level: 'Level I', results: { method: 'rings' as const } }, ipscType),
-    ).toEqual([{ problem: 'method', method: 'rings' }])
-    expect(
-      eventMismatches(
-        { level: 'Level I', division: 'Limited', results: practical('minor') },
-        ipscType,
-      ),
-    ).toEqual([{ problem: 'division', division: 'Limited' }])
-    expect(
-      eventMismatches(
-        { level: 'Level I', division: 'Production', results: practical('major') },
-        ipscType,
-      ),
+      eventMismatches({ level: 'Level I', division: 'Production', results: practical('major') }, ipscType),
     ).toEqual([{ problem: 'major', division: 'Production', stage: 0 }])
   })
 })

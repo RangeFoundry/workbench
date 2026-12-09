@@ -7,10 +7,12 @@ import math
 import platform
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass
 from fractions import Fraction
 from importlib.metadata import version
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import numpy.typing as npt
@@ -19,7 +21,18 @@ from PIL import Image
 
 from hole_model.dhash import hash_holdout
 from hole_model.export import OPSET, export
-from hole_model.net import BASE_WIDTHS, HOLE_PX, STRIDE, HoleNet, focal_loss, input_array, loss_mask, target
+from hole_model.net import (
+    BASE_WIDTHS,
+    HOLE_PX,
+    STRIDE,
+    HoleNet,
+    focal_loss,
+    height_width,
+    input_array,
+    loss_mask,
+    run,
+    target,
+)
 from hole_model.real_photos import write
 from hole_model.scoring import THRESHOLDS, Heat, best, onnx_heat, score, single_thread_session, sweep
 from hole_model.splits import (
@@ -37,9 +50,39 @@ PRODUCER = "RangeFoundry/workbench training/hole-model"
 PROJECT = Path(__file__).parents[2]
 MAX_PARITY = 1e-5
 MAX_ONNX_BYTES = 1 << 20
+# the chance of each flip of a training batch
+FLIP = 0.5
+LOG_EVERY = 100
 
 
 Sample = tuple[npt.NDArray[np.uint8], npt.NDArray[np.float32], npt.NDArray[np.float32]]
+
+
+class Args(argparse.Namespace):
+    """The parsed arguments of every subcommand; argparse sets those of the one that runs."""
+
+    command: str = ""
+    inputs: Path = Path()
+    out: Path = Path()
+    check: bool = False
+    seed: int = 0
+    steps: int = 0
+    batch: int = 0
+    crop: int = 0
+    lr: float = 0.0
+    widths: tuple[int, ...] = BASE_WIDTHS
+    sweep_photos: int = 0
+    real_share: float = 0.0
+    real_scale_jitter: bool = False
+    eval_every: int = 0
+    patience: int = 0
+    labels: Path = Path()
+    posts: Path = Path()
+    holdout: Sequence[Path] = ()
+    validation_share: float = 0.0
+    model: Path = Path()
+    threshold: float = 0.0
+    believed: float = 1.0
 
 
 def training_sample(p: Photo, rgb: npt.NDArray[np.uint8], crop: int, hole_px: float = HOLE_PX) -> Sample:
@@ -50,11 +93,12 @@ def training_sample(p: Photo, rgb: npt.NDArray[np.uint8], crop: int, hole_px: fl
         im = Image.fromarray(rgb)
         rgb = np.asarray(im.resize((round(im.width * f), round(im.height * f)), Image.Resampling.LANCZOS))
         holes, masked = (holes + 0.5) * f - 0.5, masked * f
-    h, w = rgb.shape[:2]
+    h, w = height_width(rgb)
     # a photo smaller than the crop is edge-padded, and the padding is masked out of the loss
     rgb = np.pad(rgb, ((0, max(0, crop - h)), (0, max(0, crop - w)), (0, 0)), mode="edge")
-    heat = target(holes, hole_px if p.data != SYNTHETIC else p.diameter, *rgb.shape[:2])
-    mask = loss_mask(masked, *rgb.shape[:2])
+    padded = height_width(rgb)
+    heat = target(holes, hole_px if p.data != SYNTHETIC else p.diameter, *padded)
+    mask = loss_mask(masked, *padded)
     mask[(h + 1) // STRIDE :] = 0
     mask[:, (w + 1) // STRIDE :] = 0
     return rgb, heat, mask
@@ -63,7 +107,7 @@ def training_sample(p: Photo, rgb: npt.NDArray[np.uint8], crop: int, hole_px: fl
 def torch_heat(net: HoleNet) -> Heat:
     def heat(x: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
         with torch.no_grad():
-            return np.asarray(net(torch.from_numpy(x))[0, 0].numpy(), np.float32)
+            return np.asarray(run(net, torch.as_tensor(x))[0, 0].numpy(), np.float32)
 
     return heat
 
@@ -83,88 +127,143 @@ def real_counts(batch: int, share: float) -> Iterator[int]:
         drawn = total
 
 
-def train_net(photos: list[Photo], validation: list[Photo], args: argparse.Namespace) -> tuple[HoleNet, dict[str, int]]:
-    """The net of the best validation F1 score, checked every `eval_every` steps, and the steps it ran and kept."""
-    samples = [training_sample(p, read_photo(p), args.crop) for p in photos]
-    synthetic = [i for i, p in enumerate(photos) if p.data == SYNTHETIC]
+@dataclass(frozen=True)
+class TrainingSet:
+    """The training photos, their prepared samples and which of them are synthetic or real."""
+
+    photos: list[Photo]
+    samples: list[Sample]
+    # with a jittered scale, the photo of each real sample, scaled anew at every draw
+    real_rgb: dict[int, npt.NDArray[np.uint8]]
+    synthetic: list[int]
+    real: list[int]
+
+    def picks(self, size: int, n_real: int, rng: np.random.Generator) -> list[int]:
+        """`size - n_real` synthetic and `n_real` real photos, drawn with replacement."""
+        picks = _draw(self.synthetic, size - n_real, rng) if n_real < size else []
+        if n_real:
+            picks += _draw(self.real, n_real, rng)
+        return picks
+
+    def sample(self, i: int, crop: int, rng: np.random.Generator) -> Sample:
+        """Sample `i` cut to a random `crop` px square."""
+        if i in self.real_rgb:
+            # the synthetic photos' hole sizes: half to twice the working size, uniformly
+            hole_px = HOLE_PX * rng.uniform(0.5, 2.0)
+            image, heat, mask = training_sample(self.photos[i], self.real_rgb[i], crop, hole_px)
+        else:
+            image, heat, mask = self.samples[i]
+        h, w = height_width(image)
+        # even offsets keep the crop on the stride-2 grid of the target
+        y, x = (int(rng.integers(0, (n - crop) // STRIDE + 1)) * STRIDE for n in (h, w))
+        c = crop // STRIDE
+        return (
+            image[y : y + crop, x : x + crop],
+            heat[y // STRIDE : y // STRIDE + c, x // STRIDE : x // STRIDE + c],
+            mask[y // STRIDE : y // STRIDE + c, x // STRIDE : x // STRIDE + c],
+        )
+
+
+def _draw(indices: list[int], count: int, rng: np.random.Generator) -> list[int]:
+    return [indices[i] for i in cast("list[int]", rng.integers(0, len(indices), count).tolist())]
+
+
+def training_set(photos: list[Photo], args: Args) -> TrainingSet:
     real = [i for i, p in enumerate(photos) if p.data != SYNTHETIC]
-    real_rgb = {i: read_photo(photos[i]) for i in real} if args.real_scale_jitter else {}
+    return TrainingSet(
+        photos,
+        [training_sample(p, read_photo(p), args.crop) for p in photos],
+        {i: read_photo(photos[i]) for i in real} if args.real_scale_jitter else {},
+        [i for i, p in enumerate(photos) if p.data == SYNTHETIC],
+        real,
+    )
+
+
+def tensors(samples: list[Sample], rng: np.random.Generator) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Images, targets and loss masks of a batch, flipped and transposed at random."""
+    xb = torch.as_tensor(np.stack([s[0] for s in samples])).permute(0, 3, 1, 2).float() / 255
+    tb = torch.as_tensor(np.stack([s[1] for s in samples]))[:, None]
+    mb = torch.as_tensor(np.stack([s[2] for s in samples]))[:, None]
+    if rng.random() < FLIP:
+        xb, tb, mb = xb.flip(3), tb.flip(3), mb.flip(3)
+    if rng.random() < FLIP:
+        xb, tb, mb = xb.transpose(2, 3), tb.transpose(2, 3), mb.transpose(2, 3)
+    return xb, tb, mb
+
+
+@dataclass
+class BestNet:
+    """The net state of the best validation F1 score so far, its step and the checks since."""
+
+    state: dict[str, torch.Tensor]
+    step: int
+    f1: float = -1.0
+    waited: int = 0
+
+    def check(self, net: HoleNet, validation: list[Photo], step: int) -> None:
+        _ = net.eval()
+        current = f1(best(score(torch_heat(net), validation, THRESHOLDS)))
+        _ = net.train()
+        print(f"step {step} validation F1 {current:.4f}", flush=True)
+        if current > self.f1:
+            self.f1, self.state, self.waited, self.step = current, copy.deepcopy(net.state_dict()), 0, step
+        else:
+            self.waited += 1
+
+
+def train_net(photos: list[Photo], validation: list[Photo], args: Args) -> tuple[HoleNet, dict[str, int]]:
+    """The net of the best validation F1 score, checked every `eval_every` steps, and the steps it ran and kept."""
+    data = training_set(photos, args)
     quota = real_counts(args.batch, args.real_share)
     net = HoleNet(args.widths)
     opt = torch.optim.AdamW(net.parameters(), args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, args.lr, total_steps=args.steps, pct_start=0.1)
     rng = np.random.default_rng(args.seed)
-    net.train()
+    _ = net.train()
     running = 0.0
-    kept = {"steps": args.steps, "bestStep": args.steps}
-    best_f1, best_state, waited = -1.0, copy.deepcopy(net.state_dict()), 0
+    kept = BestNet(copy.deepcopy(net.state_dict()), args.steps)
+    steps = args.steps
     for step in range(1, args.steps + 1):
-        xs, ts, ms = [], [], []
-        n_real = args.batch if not synthetic else next(quota) if real else 0
-        picks = (
-            [synthetic[i] for i in rng.integers(0, len(synthetic), args.batch - n_real)] if n_real < args.batch else []
-        )
-        if n_real:
-            picks += [real[i] for i in rng.integers(0, len(real), n_real)]
-        for i in picks:
-            if i in real_rgb:
-                # the synthetic photos' hole sizes: half to twice the working size, uniformly
-                hole_px = HOLE_PX * rng.uniform(0.5, 2.0)
-                image, heat, mask = training_sample(photos[i], real_rgb[i], args.crop, hole_px)
-            else:
-                image, heat, mask = samples[i]
-            h, w = image.shape[:2]
-            # even offsets keep the crop on the stride-2 grid of the target
-            y, x = (int(rng.integers(0, (n - args.crop) // STRIDE + 1)) * STRIDE for n in (h, w))
-            xs.append(image[y : y + args.crop, x : x + args.crop])
-            c = args.crop // STRIDE
-            ts.append(heat[y // STRIDE : y // STRIDE + c, x // STRIDE : x // STRIDE + c])
-            ms.append(mask[y // STRIDE : y // STRIDE + c, x // STRIDE : x // STRIDE + c])
-        xb = torch.from_numpy(np.stack(xs)).permute(0, 3, 1, 2).float() / 255
-        tb = torch.from_numpy(np.stack(ts))[:, None]
-        mb = torch.from_numpy(np.stack(ms))[:, None]
-        if rng.random() < 0.5:
-            xb, tb, mb = xb.flip(3), tb.flip(3), mb.flip(3)
-        if rng.random() < 0.5:
-            xb, tb, mb = xb.transpose(2, 3), tb.transpose(2, 3), mb.transpose(2, 3)
-        loss = focal_loss(net(xb), tb, mb)
+        n_real = args.batch if not data.synthetic else next(quota) if data.real else 0
+        samples = [data.sample(i, args.crop, rng) for i in data.picks(args.batch, n_real, rng)]
+        xb, tb, mb = tensors(samples, rng)
+        loss = focal_loss(run(net, xb), tb, mb)
         opt.zero_grad()
-        loss.backward()  # type: ignore[no-untyped-call]
-        opt.step()
+        # torch leaves the types of these two signatures partly open
+        loss.backward()  # pyright: ignore[reportUnknownMemberType, reportUnusedCallResult]
+        opt.step()  # pyright: ignore[reportUnknownMemberType, reportUnusedCallResult]
         sched.step()
         running += loss.item()
-        if step % 100 == 0:
-            print(f"step {step} loss {running / 100:.4f}", flush=True)
+        if step % LOG_EVERY == 0:
+            print(f"step {step} loss {running / LOG_EVERY:.4f}", flush=True)
             running = 0.0
         if args.eval_every and (step % args.eval_every == 0 or step == args.steps):
-            net.eval()
-            current = f1(best(score(torch_heat(net), validation, THRESHOLDS)))
-            net.train()
-            print(f"step {step} validation F1 {current:.4f}", flush=True)
-            if current > best_f1:
-                best_f1, best_state, waited, kept["bestStep"] = current, copy.deepcopy(net.state_dict()), 0, step
-            else:
-                waited += 1
-            if waited >= args.patience:
-                kept["steps"] = step
+            kept.check(net, validation, step)
+            if kept.waited >= args.patience:
+                steps = step
                 break
     if args.eval_every:
-        net.load_state_dict(best_state)
-    return net, kept
+        _ = net.load_state_dict(kept.state)
+    return net, {"steps": steps, "bestStep": kept.step}
 
 
 def git_commit(project: Path) -> str:
     """The commit of the project, with "-dirty" when anything in its folder (lockfile and inputs too) is uncommitted."""
-    run = subprocess.run(["git", "rev-parse", "HEAD"], cwd=project, capture_output=True, text=True, check=True)
+    # git from PATH, as the developer who trains runs it
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=project, capture_output=True, text=True, check=True)  # noqa: S607
     dirty = subprocess.run(
-        ["git", "status", "--porcelain", "--", "."], cwd=project, capture_output=True, text=True, check=True
+        ["git", "status", "--porcelain", "--", "."],  # noqa: S607
+        cwd=project,
+        capture_output=True,
+        text=True,
+        check=True,
     )
-    return run.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")
+    return head.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")
 
 
 def limit_failures(parity: float, onnx_bytes: int) -> list[str]:
     """The acceptance limits the exported model misses."""
-    failures = []
+    failures: list[str] = []
     if not math.isfinite(parity) or parity > MAX_PARITY:
         failures.append(f"ONNX Runtime differs from PyTorch by {parity:.1e}, more than {MAX_PARITY:.0e}")
     if onnx_bytes > MAX_ONNX_BYTES:
@@ -172,10 +271,10 @@ def limit_failures(parity: float, onnx_bytes: int) -> list[str]:
     return failures
 
 
-def train(args: argparse.Namespace) -> None:
+def train(args: Args) -> None:
     torch.set_num_threads(1)
-    torch.use_deterministic_algorithms(True)
-    torch.manual_seed(args.seed)
+    torch.use_deterministic_algorithms(mode=True)
+    _ = torch.manual_seed(args.seed)  # pyright: ignore[reportUnknownMemberType]
     if not 0 <= args.real_share <= 1:
         raise SplitError("--real-share is a fraction from 0 to 1")
     splits, label_sets = read_input_list(args.inputs)
@@ -238,7 +337,7 @@ def train(args: argparse.Namespace) -> None:
             "rows": sweep(heat, (test or validation)[: args.sweep_photos], chosen["threshold"]),
         },
     }
-    (args.out / "scores.json").write_text(json.dumps(scores, indent=2, allow_nan=False) + "\n")
+    _ = (args.out / "scores.json").write_text(json.dumps(scores, indent=2, allow_nan=False) + "\n")
     print(json.dumps(scores, indent=2))
     failures = limit_failures(parity, onnx_path.stat().st_size)
     for f in failures:
@@ -247,61 +346,77 @@ def train(args: argparse.Namespace) -> None:
         sys.exit(1)
 
 
-def convert(args: argparse.Namespace) -> None:
+def convert(args: Args) -> None:
     print(json.dumps(write(args.labels, args.posts, args.holdout, args.out, args.validation_share), indent=2))
 
 
-def holdout_dhash(args: argparse.Namespace) -> None:
+def holdout_dhash(args: Args) -> None:
     print(json.dumps(hash_holdout(args.holdout), indent=2))
 
 
-def score_set(args: argparse.Namespace) -> None:
+def score_set(args: Args) -> None:
     heat = onnx_heat(single_thread_session(str(args.model)))
     print(json.dumps(score(heat, read_label_set(args.labels), [args.threshold], args.believed)[0], indent=2))
 
 
+def _widths(text: str) -> tuple[int, ...]:
+    return tuple(int(w) for w in text.split(","))
+
+
+COMMANDS: dict[str, Callable[[Args], None]] = {
+    "train": train,
+    "convert": convert,
+    "holdout-dhash": holdout_dhash,
+    "score": score_set,
+}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="hole-model")
-    sub = parser.add_subparsers(required=True)
+    sub = parser.add_subparsers(dest="command", required=True)
     t = sub.add_parser("train", help="train from scratch, export ONNX, write scores.json next to it")
-    t.add_argument("--inputs", type=Path, required=True, help="input list: label set paths per split")
-    t.add_argument("--out", type=Path, default=Path("runs/base"))
-    t.add_argument("--check", action="store_true", help="check the input list and exit")
-    t.add_argument("--seed", type=int, default=1)
-    t.add_argument("--steps", type=int, default=3000)
-    t.add_argument("--batch", type=int, default=32)
-    t.add_argument("--crop", type=int, default=128)
-    t.add_argument("--lr", type=float, default=3e-3)
-    t.add_argument("--widths", type=lambda s: tuple(int(w) for w in s.split(",")), default=BASE_WIDTHS)
-    t.add_argument("--sweep-photos", type=int, default=100)
-    t.add_argument("--real-share", type=float, default=0.5, help="share of real photos in each batch")
-    t.add_argument(
+    _ = t.add_argument("--inputs", type=Path, required=True, help="input list: label set paths per split")
+    _ = t.add_argument("--out", type=Path, default=Path("runs/base"))
+    _ = t.add_argument("--check", action="store_true", help="check the input list and exit")
+    _ = t.add_argument("--seed", type=int, default=1)
+    _ = t.add_argument("--steps", type=int, default=3000)
+    _ = t.add_argument("--batch", type=int, default=32)
+    _ = t.add_argument("--crop", type=int, default=128)
+    _ = t.add_argument("--lr", type=float, default=3e-3)
+    _ = t.add_argument("--widths", type=_widths, default=BASE_WIDTHS)
+    _ = t.add_argument("--sweep-photos", type=int, default=100)
+    _ = t.add_argument("--real-share", type=float, default=0.5, help="share of real photos in each batch")
+    _ = t.add_argument(
         "--real-scale-jitter",
         action="store_true",
         help="show the hole of each real photo drawn at a random 8 to 32 px, as the synthetic photos do",
     )
-    t.add_argument("--eval-every", type=int, default=500, help="steps between validation checks; 0 keeps the last net")
-    t.add_argument("--patience", type=int, default=3, help="validation checks without a better F1 score before a stop")
-    t.set_defaults(run=train)
+    _ = t.add_argument(
+        "--eval-every", type=int, default=500, help="steps between validation checks; 0 keeps the last net"
+    )
+    _ = t.add_argument(
+        "--patience", type=int, default=3, help="validation checks without a better F1 score before a stop"
+    )
     c = sub.add_parser("convert", help="real photos: train and validation label sets from merged hole marks")
-    c.add_argument("--labels", type=Path, required=True, help="merged hole marks, one JSON row per photo")
-    c.add_argument("--posts", type=Path, required=True, help="corpus images.jsonl with the source post per photo")
-    c.add_argument("--holdout", type=Path, nargs="+", required=True, help="holdout folders: their photos are dropped")
-    c.add_argument("--out", type=Path, required=True)
-    c.add_argument("--validation-share", type=float, default=0.2, help="share of source posts in the validation split")
-    c.set_defaults(run=convert)
+    _ = c.add_argument("--labels", type=Path, required=True, help="merged hole marks, one JSON row per photo")
+    _ = c.add_argument("--posts", type=Path, required=True, help="corpus images.jsonl with the source post per photo")
+    _ = c.add_argument(
+        "--holdout", type=Path, nargs="+", required=True, help="holdout folders: their photos are dropped"
+    )
+    _ = c.add_argument("--out", type=Path, required=True)
+    _ = c.add_argument(
+        "--validation-share", type=float, default=0.2, help="share of source posts in the validation split"
+    )
     h = sub.add_parser("holdout-dhash", help="holdout side: store the dHash of each photo in its manifest.json")
-    h.add_argument("--holdout", type=Path, nargs="+", required=True, help="holdout folders")
-    h.set_defaults(run=holdout_dhash)
+    _ = h.add_argument("--holdout", type=Path, nargs="+", required=True, help="holdout folders")
     s = sub.add_parser("score", help="score a label set with an exported net")
-    s.add_argument("--model", type=Path, required=True)
-    s.add_argument("--labels", type=Path, required=True)
-    s.add_argument("--threshold", type=float, required=True)
-    s.add_argument("--believed", type=float, default=1.0, help="expected over true hole size")
-    s.set_defaults(run=score_set)
-    args = parser.parse_args()
+    _ = s.add_argument("--model", type=Path, required=True)
+    _ = s.add_argument("--labels", type=Path, required=True)
+    _ = s.add_argument("--threshold", type=float, required=True)
+    _ = s.add_argument("--believed", type=float, default=1.0, help="expected over true hole size")
+    args = parser.parse_args(namespace=Args())
     try:
-        args.run(args)
+        COMMANDS[args.command](args)
     except SplitError as e:
         print(f"hole-model: {e}", file=sys.stderr)
         sys.exit(2)

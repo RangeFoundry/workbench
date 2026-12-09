@@ -5,9 +5,7 @@ import { add } from './vector.ts'
 
 /** Is the segment clear of the box's bounding circle's square (the box grown by `pad`)? */
 function clearOfReach(a: PartPoint, b: PartPoint, l: Label, reach: number) {
-  return ([0, 1] as const).some(
-    (k) => Math.max(a[k], b[k]) < l.c[k] - reach || Math.min(a[k], b[k]) > l.c[k] + reach,
-  )
+  return ([0, 1] as const).some((k) => Math.max(a[k], b[k]) < l.c[k] - reach || Math.min(a[k], b[k]) > l.c[k] + reach)
 }
 
 /** Clips the parameter range `t` against dd * t + ss <= lim; false when the segment is parallel and outside. */

@@ -133,14 +133,11 @@ const bulletOf = (b: ReturnType<typeof buildRecords>, i = 0) => {
 }
 
 const pmaxOf = (header: string, cells: string[]) => {
-  const t = tableOf(
-    csv([['Name', 'Case length', header], ...cells.map((c, i) => [`C${i}`, '51', c])]),
-  )
+  const t = tableOf(csv([['Name', 'Case length', header], ...cells.map((c, i) => [`C${i}`, '51', c])]))
   const map = autoMap(t, 'cartridge')
   const built = buildRecords(t, 'cartridge', map)
   const r = built.entries[0]?.candidate
-  const pmax =
-    r?.kind === 'cartridge' ? r.data.overrides?.values?.find((v) => v.symbol === 'Pmax') : undefined
+  const pmax = r?.kind === 'cartridge' ? r.data.overrides?.values?.find((v) => v.symbol === 'Pmax') : undefined
   return { map: map[2], built, value: pmax?.value }
 }
 
@@ -246,9 +243,7 @@ describe('units and decimal marks: units the header names', () => {
         ['C', '51', '4000'],
       ]),
     )
-    const map = autoMap(t, 'cartridge').map((m, i) =>
-      i === 2 ? { ...m, unit: 'bar', unitFrom: undefined } : m,
-    )
+    const map = autoMap(t, 'cartridge').map((m, i) => (i === 2 ? { ...m, unit: 'bar', unitFrom: undefined } : m))
     expect(buildRecords(t, 'cartridge', map).entries).toHaveLength(1)
   })
 })
@@ -326,9 +321,7 @@ describe('buildRecords: a table with failing rows', () => {
         },
       },
     ])
-    expect(bulletOf(bulletBuilt).overrides.ballisticCoefficients).toEqual([
-      { dragModel: 'G1', value: 0.45 },
-    ])
+    expect(bulletOf(bulletBuilt).overrides.ballisticCoefficients).toEqual([{ dragModel: 'G1', value: 0.45 }])
   })
 })
 
@@ -349,16 +342,12 @@ describe('buildRecords: valid records, makers and ids', () => {
 
   it('gives the same keys to the same input read twice, and to a changed value under the same key', () => {
     const again = buildRecords(tableOf(csv(bulletRows)), 'bullet', bulletMap)
-    expect(again.entries.map((e) => e.candidate.key)).toEqual(
-      bulletBuilt.entries.map((e) => e.candidate.key),
-    )
+    expect(again.entries.map((e) => e.candidate.key)).toEqual(bulletBuilt.entries.map((e) => e.candidate.key))
     const changed = bulletRows.map((r) => (r[0] === 'Good' ? [...r.slice(0, 4), '0.5'] : r))
     const c = buildRecords(tableOf(csv(changed)), 'bullet', bulletMap)
     expect(c.entries[0]?.candidate.key).toBe(bulletBuilt.entries[0]?.candidate.key)
     expect(bulletOf(c).overrides.ballisticCoefficients).toEqual([{ dragModel: 'G1', value: 0.5 }])
-    const otherMass = bulletRows.map((r) =>
-      r[0] === 'Good' ? [r[0], r[1] ?? '', '7.82', '11'] : r,
-    )
+    const otherMass = bulletRows.map((r) => (r[0] === 'Good' ? [r[0], r[1] ?? '', '7.82', '11'] : r))
     const o = buildRecords(tableOf(csv(otherMass)), 'bullet', bulletMap)
     expect(o.entries[0]?.candidate.key).not.toBe(bulletBuilt.entries[0]?.candidate.key)
     expect(idOfKey(defined(bulletBuilt.entries[0]).candidate.key)).toMatch(
@@ -423,10 +412,7 @@ describe('buildRecords: numbers and powder choices', () => {
     const b = buildRecords(t, 'bullet', autoMap(t, 'bullet'))
     expect(b.counts).toEqual({ accepted: 1, warned: 0, rejected: 3 })
     expect(b.rejected.map((r) => [r.cell, r.reason])).toEqual(
-      cells.map((c) => [
-        c,
-        { code: 'notNumber', params: { field: 'diameter', cell: c, mark: '.' } },
-      ]),
+      cells.map((c) => [c, { code: 'notNumber', params: { field: 'diameter', cell: c, mark: '.' } }]),
     )
   })
 
@@ -537,11 +523,7 @@ describe('readTable: JSON lists and tables without a header', () => {
 
   it('names columns by letter without a header and refuses rows of one column or a header alone', () => {
     const many = tableOfRows([Array.from({ length: 28 }, (_, i) => String(i))])
-    expect('table' in many && many.table.header.slice(25)).toEqual([
-      'Column Z',
-      'Column AA',
-      'Column AB',
-    ])
+    expect('table' in many && many.table.header.slice(25)).toEqual(['Column Z', 'Column AA', 'Column AB'])
     expect(tableOfRows([['a'], ['b']])).toEqual({ refusal: { code: 'noTwoColumns', params: {} } })
     expect(tableOfRows([['Name', ''], ['A']])).toMatchObject({
       table: { header: ['Name', 'Column B'], rows: [['A', '']] },

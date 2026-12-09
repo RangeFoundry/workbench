@@ -21,12 +21,7 @@ import {
   mappedFace,
   mappingOf,
 } from '../lib/face-disciplines.ts'
-import {
-  compareEvents,
-  compareTargetFaces,
-  federationFaceIds,
-  federationsWithDisciplines,
-} from '../lib/face-order.ts'
+import { compareEvents, compareTargetFaces, federationFaceIds, federationsWithDisciplines } from '../lib/face-order.ts'
 import type { Face } from '../lib/face-organization.ts'
 import {
   type FaceSummary,
@@ -70,9 +65,7 @@ const disciplineHelp = msg(
 const eventHelp = msg(
   "A target no discipline names: the event's gauge is the scored hole, as the rule book says; a black-powder event scores the hole center. Bullet: the bullet diameter of the load, else Marker.",
 )
-const ringHelp = msg(
-  'The ring the next marks lie on; mark the outer edge of its line. Fit needs 4 marks on 2 rings.',
-)
+const ringHelp = msg('The ring the next marks lie on; mark the outer edge of its line. Fit needs 4 marks on 2 rings.')
 const ownRuleNote = msg(
   'Tenths in the 10 zone of this target: own rule. The 10 zone is wider than one ring and the rule book does not divide it; tenths of the ring width are counted inward from the touching edge, 10.9 for the rest of the center.',
 )
@@ -117,8 +110,7 @@ function scoreGroups(
   t: Translator['t'],
 ) {
   const out = new Map<string, Scoring | 'loading' | 'error'>()
-  for (const g of groups)
-    if (g.face) out.set(g.id, scoreOne(g, g.face, faces[g.face.id], data, bullet, t))
+  for (const g of groups) if (g.face) out.set(g.id, scoreOne(g, g.face, faces[g.face.id], data, bullet, t))
   return out
 }
 
@@ -240,10 +232,7 @@ function EventSelect({
   const options = [
     ...record.events
       .toSorted((a, b) =>
-        compareEvents(
-          { distance: a.distance.value, name: a.name },
-          { distance: b.distance.value, name: b.name },
-        ),
+        compareEvents({ distance: a.distance.value, name: a.name }, { distance: b.distance.value, name: b.name }),
       )
       .map((e) => ({
         value: e.id,
@@ -267,13 +256,7 @@ function EventSelect({
 }
 
 /** In view units, outward from the group center, clear of the shot marks, their numbers and each other (`placeLabel`). */
-function shotLabels(
-  frame: Frame,
-  markerDiameter: number | undefined,
-  g: ShotGroup,
-  r: ScoredGroup,
-  k: number,
-) {
+function shotLabels(frame: Frame, markerDiameter: number | undefined, g: ShotGroup, r: ScoredGroup, k: number) {
   const font = 11 * k
   const scene: LabelScene = {
     circles: [],
@@ -349,9 +332,7 @@ function GroupRings({
       {f.rings.map((x) => (
         <path key={x.value} d={path(ringPath(a, x.diameter.value))} />
       ))}
-      {f.innerTen && (
-        <path className="face-inner" d={path(ringPath(a, f.innerTen.diameter.value))} />
-      )}
+      {f.innerTen && <path className="face-inner" d={path(ringPath(a, f.innerTen.diameter.value))} />}
       {shotLabels(frame, sheet.markerDiameter, g, r, k).map((b, i) => (
         <text
           // oxlint-disable-next-line react/no-array-index-key -- shots keep their order
@@ -399,9 +380,7 @@ function FaceLayer({
         const r = scored(g.id)
         const f = g.face && faces[g.face.id]
         if (!r || !f || f === 'error') return null
-        return (
-          <GroupRings key={g.id} group={g} scored={r} face={f} frame={frame} sheet={sheet} k={k} />
-        )
+        return <GroupRings key={g.id} group={g} scored={r} face={f} frame={frame} sheet={sheet} k={k} />
       })}
       {!still && <RingMarks marks={marks} frame={frame} k={k} />}
     </g>
@@ -472,9 +451,7 @@ function referenceOf(
 ): CalibrationReference | undefined {
   if (!frame || !record || !choice?.marks || !result) return undefined
   const values = new Set(choice.marks.map((m) => m.ring))
-  const d = Math.max(
-    ...record.rings.filter((r) => values.has(r.value)).map((r) => r.diameter.value),
-  )
+  const d = Math.max(...record.rings.filter((r) => values.has(r.value)).map((r) => r.diameter.value))
   const a = result.alignment
   return {
     kind: 'ringCentre',
@@ -492,12 +469,7 @@ function ringHint(ringValue: number | undefined, marks: number, rings: number, t
 }
 
 /** The faces of the federation picked in Federation when no discipline is, else undefined. */
-function federationOf(
-  all: Face[],
-  data: FederationData | undefined,
-  fed: string,
-  discipline: string | undefined,
-) {
+function federationOf(all: Face[], data: FederationData | undefined, fed: string, discipline: string | undefined) {
   return fed && !discipline && data ? federationFaceIds(all, data, fed) : undefined
 }
 
@@ -623,10 +595,7 @@ function FaceSelects(p: PanelProps) {
         labelProps={{ title: t(federationHelp) }}
         title={federation ? `${federation.abbreviation}: ${federation.name}` : t('All')}
         disabled={!federations.length}
-        data={[
-          { value: '', label: t('All') },
-          ...federations.map((f) => ({ value: f.id, label: f.abbreviation })),
-        ]}
+        data={[{ value: '', label: t('All') }, ...federations.map((f) => ({ value: f.id, label: f.abbreviation }))]}
         value={p.fed}
         onChange={(e) => p.onFederation(e.currentTarget.value)}
       />
@@ -671,10 +640,7 @@ function ScorePanel(p: PanelProps) {
             event={choice?.event}
             system={system}
             onEvent={(event) =>
-              p.onFaceEdit(
-                (x) =>
-                  x && (event ? { ...x, event } : { id: x.id, ...(x.marks && { marks: x.marks }) }),
-              )
+              p.onFaceEdit((x) => x && (event ? { ...x, event } : { id: x.id, ...(x.marks && { marks: x.marks }) }))
             }
           />
         )}
@@ -712,10 +678,7 @@ function ScorePanel(p: PanelProps) {
             </Button>
           </span>
         </div>
-        <p
-          className="score-status wide"
-          title={result?.usesOwnTenthRule ? `${status} ${t(ownRuleNote)}` : status}
-        >
+        <p className="score-status wide" title={result?.usesOwnTenthRule ? `${status} ${t(ownRuleNote)}` : status}>
           {status}
         </p>
       </div>

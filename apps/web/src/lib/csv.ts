@@ -1,6 +1,5 @@
 /** Text a spreadsheet would read as a formula gets a leading apostrophe; numbers stay numbers. */
-const plain = (text: string) =>
-  /^[=+\-@\t\r]/.test(text) && !Number.isFinite(Number(text)) ? `'${text}` : text
+const plain = (text: string) => (/^[=+\-@\t\r]/.test(text) && !Number.isFinite(Number(text)) ? `'${text}` : text)
 const cell = (raw: string) => {
   const text = plain(raw)
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text

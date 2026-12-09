@@ -1518,13 +1518,7 @@
       },
       {
         "source": "dsu-sporthandbuch-2018",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.scoring"
-        ],
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.scoring"],
         "page": "Kapitel 1, DSU-Scheibe UIT Präzision (Seite 17, PDF p. 19); Kapitel 1, Auswertung der Scheiben (Seite 27, PDF p. 29); Kapitel 3 (PDF p. 60); Kapitel 4 (PDF p. 124); Besondere Auswertungsregeln (PDF p. 126); Kapitel 9 (PDF p. 233)"
       },
       {
@@ -1675,13 +1669,7 @@
       },
       {
         "source": "dsu-sporthandbuch-2018",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.scoring"
-        ],
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.scoring"],
         "page": "Kapitel 4: SVPP Seite 6 (PDF p. 128), SVPR 1 Seite 7 (PDF p. 129), SVPR 2 Seite 8 (PDF p. 130), SVSP Seite 9 (PDF p. 131), SHKE 1 Seite 19 (PDF p. 141); Besondere Auswertungsregeln (PDF p. 126); Kapitel 9 (PDF p. 233)"
       },
       {
@@ -1702,13 +1690,7 @@
       {
         "source": "dsb-sportordnung-2027",
         "page": "0.21, Teil 0 Seite 78, PDF p. 96 (rows 1.56 to 1.58); 1.7.4, Teil 1 Seite 15, PDF p. 127",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.category"
-        ]
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.category"]
       },
       {
         "source": "dsb-sportordnung-2027",
@@ -1723,13 +1705,7 @@
       {
         "source": "dsb-sportordnung-2027",
         "page": "0.20 Scheibe Nr. 4, Teil 0 Seite 65 (PDF p. 83); 0.11.3.2, Teil 0 Seite 40 (PDF p. 58)",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.gauge"
-        ]
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.gauge"]
       },
       {
         "source": "dsb-sportordnung-2027",

@@ -21,10 +21,7 @@ const decimalArgument = /\{(\w+), decimal\}/g
 
 /** `text` with each `{name}` that `english` writes `{name, decimal}` in that form: `de.json` keys write every number `{name}`. */
 const withDecimals = (text: string, english: string) =>
-  [...english.matchAll(decimalArgument)].reduce(
-    (s, [argument, name]) => s.replaceAll(`{${name}}`, argument),
-    text,
-  )
+  [...english.matchAll(decimalArgument)].reduce((s, [argument, name]) => s.replaceAll(`{${name}}`, argument), text)
 
 /** `de` with the German of `german` for every id whose English (from `en`) it holds; an id with other German keeps it. */
 export function convert(en: PoCatalog, de: PoCatalog, german: Catalogue) {

@@ -31,9 +31,7 @@ vi.mock('@/platform/navigation.ts', () => ({
   useRouter: () => ({ push: () => {} }),
 }))
 
-const mappings = readdirSync(
-  new URL('../../../packages/catalog/records/target-mappings/', import.meta.url),
-)
+const mappings = readdirSync(new URL('../../../packages/catalog/records/target-mappings/', import.meta.url))
   .sort()
   .map((f) => readRecord<TargetMapping>(`target-mappings/${f}`))
 const rows = faces.map((f) => targetFaceRow(f, mappings))
@@ -51,8 +49,7 @@ it('lists every face with its distances, outer diameter, rings and the disciplin
 
 it('filters by federation, discipline, event distance and ring count, each count over the others', () => {
   const facets = faceFacets(new Map([['dsb-25m-pistole-revolver', 'DSB 25 m Pistole/Revolver']]))
-  const ids = (selected: Record<string, string[]>) =>
-    facetRows(rows, facets, selected).map((r) => r.id)
+  const ids = (selected: Record<string, string[]>) => facetRows(rows, facets, selected).map((r) => r.id)
   expect(ids({ org: ['ISSF'], rings: ['10'] })).toContain(precision.id)
   expect(ids({ discipline: ['dsb-25m-pistole-revolver'] })).toContain(precision.id)
   expect(ids({ dist: ['25'] })).toContain(precision.id)
@@ -66,17 +63,13 @@ it('filters by federation, discipline, event distance and ring count, each count
   // the federation's own count ignores its choice; the distances count within ISSF
   const issf = rows.filter((r) => r.organization === 'ISSF')
   expect(defined(options.get('org')).find((o) => o.value === 'ISSF')?.count).toBe(issf.length)
-  expect(dist.find((o) => o.value === '25')?.count).toBe(
-    issf.filter((r) => r.distances.includes(25)).length,
-  )
+  expect(dist.find((o) => o.value === '25')?.count).toBe(issf.filter((r) => r.distances.includes(25)).length)
 })
 
 it('searches names, federations and event names', () => {
   const ids = (query: string) => rows.filter((r) => targetFaceMatches(r, query)).map((r) => r.id)
   // a federation's name also matches the faces whose events name its disciplines
-  expect(ids('DSB')).toEqual(
-    expect.arrayContaining(faces.filter((f) => f.organization === 'DSB').map((f) => f.id)),
-  )
+  expect(ids('DSB')).toEqual(expect.arrayContaining(faces.filter((f) => f.organization === 'DSB').map((f) => f.id)))
   expect(ids('Pistole/Revolver')).toEqual([precision.id, 'issf-25m-rapid-fire-pistol'])
   expect(ids('')).toHaveLength(faces.length)
 })
@@ -118,10 +111,7 @@ it('gives the strip, then the scoring values and the ring diameters outer to inn
       .rows.filter((r) => stated.includes(say(r.label)))
       .map((r) => r.text),
   ).toEqual(['Not stated', 'Not stated', 'Not stated'])
-  expect(rings.rows.map((r) => say(r.label))).toEqual([
-    ...precision.rings.map((r) => `Ring ${r.value}`),
-    'Inner ten',
-  ])
+  expect(rings.rows.map((r) => say(r.label))).toEqual([...precision.rings.map((r) => `Ring ${r.value}`), 'Inner ten'])
   expect(defined(rings.rows[0]).value).toEqual({ quantity: 'length', si: 0.5 })
 })
 
@@ -163,9 +153,7 @@ it('gives one row per face event: its discipline where a mapping names it, else 
   expect(rows.find((r) => r.id === 'issf-50m-pistol-issf-25m-precision-50m-pistol')?.section).toBe(
     'Rule 3.3.1, p. 39 (PDF p. 39), rule 6.3.4.5, p. 199 (PDF p. 199)',
   )
-  expect(rows.find((r) => r.discipline === 'BDMP PFG 1 Perkussions-Freigewehr 1')?.scoring).toBe(
-    'centre',
-  )
+  expect(rows.find((r) => r.discipline === 'BDMP PFG 1 Perkussions-Freigewehr 1')?.scoring).toBe('centre')
 })
 
 it('keeps an event without a mapping and one row per mapping of an event mapped twice', () => {
@@ -195,8 +183,7 @@ it('draws recorded zone colors: a white ten inside a black ring, its lines white
   const out = renderToStaticMarkup(<TargetFaceDrawing face={faceById('vdrbw-bw-nr2')} />)
   expect(out).toContain('<ellipse rx="50" ry="50" fill="white"')
   expect(out).toContain('<ellipse rx="100" ry="100" fill="black"')
-  const stroke = (rx: number) =>
-    out.match(new RegExp(`<ellipse rx="${rx}"[^>]*stroke="(\\w+)"`))?.[1]
+  const stroke = (rx: number) => out.match(new RegExp(`<ellipse rx="${rx}"[^>]*stroke="(\\w+)"`))?.[1]
   expect([stroke(150), stroke(100), stroke(50)]).toEqual(['black', 'white', 'white'])
 })
 

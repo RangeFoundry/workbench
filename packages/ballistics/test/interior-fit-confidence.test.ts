@@ -81,13 +81,7 @@ describe('powder pressure range', () => {
 describe('powder pressure range of the fixed inputs', () => {
   it('adds each fixed input in quadrature, skips fitted and absent ones', () => {
     const used = velocityRange.contributions.map((c) => c.input)
-    expect(used).toEqual([
-      'caseCapacity',
-      'propellantEnergy',
-      'startPressure',
-      'boreFriction',
-      'propellantTemperature',
-    ])
+    expect(used).toEqual(['caseCapacity', 'propellantEnergy', 'startPressure', 'boreFriction', 'propellantTemperature'])
     const p = nth(velocityRange.points, 2)
     const effects = velocityRange.contributions.map((c) => nth(c.effects, 2))
     expect(p.standardUncertainty).toBeCloseTo(Math.hypot(p.fitUncertainty, ...effects), 3)
@@ -229,9 +223,7 @@ describe('prior from similar powders in a fit', () => {
     const prior = { value: 0.6, sigma: 0.1 }
     const refined = fitPowder(load(0.4), short, { priors: { burnRate: prior } })
     expect(refined.basis).toBe('refined')
-    expect(Math.abs(Math.log(burnValue(refined) / 0.6))).toBeLessThan(
-      Math.abs(Math.log(burnValue(plain) / 0.6)),
-    )
+    expect(Math.abs(Math.log(burnValue(refined) / 0.6))).toBeLessThan(Math.abs(Math.log(burnValue(plain) / 0.6)))
     // a prior on the start pressure alone does not make the fit refined
     const start = fitPowder(load(0.4), withPressure, {
       parameters: ['burnRate', 'startPressure'],
@@ -358,8 +350,6 @@ describe('confidence label flags of priors and refits', () => {
       })),
     }
     expect(powderConfidence(velocityFit, failed).reasons).toContain('input-refit-failed')
-    expect(() => powderConfidence(velocityFit, withWidth(velocityRange, Number.NaN))).toThrow(
-      InputError,
-    )
+    expect(() => powderConfidence(velocityFit, withWidth(velocityRange, Number.NaN))).toThrow(InputError)
   })
 })

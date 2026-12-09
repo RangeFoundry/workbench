@@ -34,21 +34,16 @@ for (const d of offsets) {
 }
 console.log(`largest difference ${worst.toFixed(3)} percentage points`)
 
-console.log(
-  'probability against sigma/R for a zone of radius R, offset d (d > R rises, then falls)',
-)
+console.log('probability against sigma/R for a zone of radius R, offset d (d > R rises, then falls)')
 for (const dOverR of [0.5, 1, 1.5, 2, 3]) {
   let best = { s: 0, p: 0 }
   const row: string[] = []
   for (let s = 0.05; s <= 5.001; s += 0.05) {
     const p = ellipseProbability(1, 1, { horizontal: s, vertical: s }, { dx: dOverR, dy: 0 })
     if (p > best.p) best = { s, p }
-    if ([0.1, 0.25, 0.5, 1, 2, 4].some((q) => Math.abs(q - s) < 1e-9))
-      row.push(`${s.toFixed(2)}:${p.toFixed(4)}`)
+    if ([0.1, 0.25, 0.5, 1, 2, 4].some((q) => Math.abs(q - s) < 1e-9)) row.push(`${s.toFixed(2)}:${p.toFixed(4)}`)
   }
-  console.log(
-    `d/R ${dOverR}: maximum ${best.p.toFixed(4)} at sigma/R ${best.s.toFixed(2)}; ${row.join(' ')}`,
-  )
+  console.log(`d/R ${dOverR}: maximum ${best.p.toFixed(4)} at sigma/R ${best.s.toFixed(2)}; ${row.join(' ')}`)
 }
 
 console.log('size of the centered assumption: probability with the offset over the centered one')

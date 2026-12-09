@@ -1,12 +1,7 @@
 import type { ComputeRunner } from '@rangefoundry/use-cases'
 import type { Catalogue } from '@rangefoundry/use-cases/catalog'
 import apiReference from '@scalar/fastify-api-reference'
-import Fastify, {
-  type FastifyError,
-  type FastifyInstance,
-  type FastifyServerOptions,
-  type RouteOptions,
-} from 'fastify'
+import Fastify, { type FastifyError, type FastifyInstance, type FastifyServerOptions, type RouteOptions } from 'fastify'
 import { createComputeRunner, poolDefaults } from './compute/pool.ts'
 import type { OpenApiDocument } from './openapi-document.ts'
 import { cartridgeRoutes } from './routes/cartridges.ts'
@@ -32,13 +27,7 @@ type AppOptions = FastifyServerOptions & {
  * `/reference/`, and connection-close handling on shutdown. Does not listen; the caller does
  * (`server.ts`) or injects requests (tests).
  */
-export function buildApp({
-  catalogue,
-  compute,
-  onRoute,
-  openApi,
-  ...options
-}: AppOptions): FastifyInstance {
+export function buildApp({ catalogue, compute, onRoute, openApi, ...options }: AppOptions): FastifyInstance {
   // a client that sends its request slower than this gets a 408 and its socket closed
   const app = Fastify({
     requestTimeout: 30_000,

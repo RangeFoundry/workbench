@@ -140,13 +140,9 @@ export function DisciplineRecordPage({ id, name }: { id: string; name: string })
         ])
         // the list leaves out the shot count, and the stages draw their faces
         const [mappings, faces] = await Promise.all([
+          Promise.all(listed.map((m) => readRecord<TargetMapping>('target-mappings', m.id, signal))),
           Promise.all(
-            listed.map((m) => readRecord<TargetMapping>('target-mappings', m.id, signal)),
-          ),
-          Promise.all(
-            [...new Set(listed.map((m) => m.face))].map((f) =>
-              readRecord<TargetFace>('target-faces', f, signal),
-            ),
+            [...new Set(listed.map((m) => m.face))].map((f) => readRecord<TargetFace>('target-faces', f, signal)),
           ),
         ])
         return { mappings, faces, disciplines, federations, classes }

@@ -45,17 +45,7 @@ export type Calibration = {
 /** The matrix of 9 row-major entries; throws for any other count. */
 export function toMatrix(v: readonly number[]): Mat3 {
   if (v.length !== 9) throw new InputError({ code: 'matrix-size', params: { entries: v.length } })
-  return [
-    nth(v, 0),
-    nth(v, 1),
-    nth(v, 2),
-    nth(v, 3),
-    nth(v, 4),
-    nth(v, 5),
-    nth(v, 6),
-    nth(v, 7),
-    nth(v, 8),
-  ]
+  return [nth(v, 0), nth(v, 1), nth(v, 2), nth(v, 3), nth(v, 4), nth(v, 5), nth(v, 6), nth(v, 7), nth(v, 8)]
 }
 
 /** `a b` (row-major). */
@@ -107,11 +97,7 @@ export const apply3 = (m: Matrix, v: Readonly<Vector3>): Vector3 => {
 /** The determinant of `m`. */
 export const det3 = (m: Matrix): number => {
   const k = nine(m)
-  return (
-    k[0] * (k[4] * k[8] - k[5] * k[7]) -
-    k[1] * (k[3] * k[8] - k[5] * k[6]) +
-    k[2] * (k[3] * k[7] - k[4] * k[6])
-  )
+  return k[0] * (k[4] * k[8] - k[5] * k[7]) - k[1] * (k[3] * k[8] - k[5] * k[6]) + k[2] * (k[3] * k[7] - k[4] * k[6])
 }
 
 /** Inverse of `m` by its adjugate; undefined when `m` is singular or not finite. */
@@ -197,8 +183,7 @@ function backSubstitute(a: number[][], b: number[]): number[] {
 
 /** The direct linear transformation with the last entry fixed at 1, on normalized points (Hartley 2004, chapter 4); throws when three points of either set lie on one line. */
 export function solveHomography(from: readonly Point[], to: readonly Point[]): Matrix {
-  if (from.length !== 4 || to.length !== 4)
-    throw new InputError({ code: 'four-point-pairs', params: {} })
+  if (from.length !== 4 || to.length !== 4) throw new InputError({ code: 'four-point-pairs', params: {} })
   const t1 = normalizing(from)
   const t2 = normalizing(to)
   const ps = from.map((p) => applyMatrix(t1, p))
@@ -273,18 +258,12 @@ function factor(r: Reference, base: Matrix): number {
 }
 
 /** Image pixels to target mm: with a rectangle (at most one) the photo is rectified onto it first, and the mean of the references' scale factors scales the result; `origin` (image pixels) maps to (0, 0), `rotation` (rad, counter-clockwise) is the angle of the target's x axis on the photo, so target coordinates turn by minus that angle. */
-export function calibrate(
-  references: readonly Reference[],
-  rotation: number,
-  origin: Point,
-): Calibration {
+export function calibrate(references: readonly Reference[], rotation: number, origin: Point): Calibration {
   if (!references.length) throw new InputError({ code: 'reference-needed', params: {} })
   const rects = references.filter((r) => r.kind === 'rectangle')
   if (rects.length > 1) throw new InputError({ code: 'one-rectangle', params: {} })
   const rect = rects[0]
-  const base = rect
-    ? solveHomography(rect.corners, rectangleCorners(rect.width, rect.height))
-    : flipY
+  const base = rect ? solveHomography(rect.corners, rectangleCorners(rect.width, rect.height)) : flipY
   const factors = references.map((r) => factor(r, base))
   const scale = factors.reduce((s, f) => s + f, 0) / factors.length
   const spread = (Math.max(...factors) - Math.min(...factors)) / scale

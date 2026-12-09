@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  aerodynamicJump,
-  dynamicStabilityFactor,
-  isStable,
-  spinDrift,
-} from '../src/exterior/stability.ts'
+import { aerodynamicJump, dynamicStabilityFactor, isStable, spinDrift } from '../src/exterior/stability.ts'
 import { millerStability, radPerMoa } from '../src/index.ts'
 
 const inch = 0.0254

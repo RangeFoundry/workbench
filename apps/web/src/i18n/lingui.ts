@@ -7,9 +7,7 @@ const compiled = (catalog: { messages: object }) => catalog.messages as Messages
 
 /** `{x, decimal}`: a number with the language's decimal mark, ungrouped and unrounded, as `t` writes one. */
 const decimal: Formatter = (value, { locale }) =>
-  new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 }).format(
-    value as number,
-  )
+  new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 }).format(value as number)
 
 const instance = (locale: Language, messages: Messages) =>
   setupI18n({

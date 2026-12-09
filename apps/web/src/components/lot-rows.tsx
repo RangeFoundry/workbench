@@ -32,8 +32,7 @@ export const fractionSpec: FieldSpec = {
   label: /*i18n*/ { id: 'lotRows.fraction', message: 'Lot burn rate change' },
   help: /*i18n*/ {
     id: 'lotRows.fractionHelp',
-    message:
-      'The two extra rows of each charge burn this much faster and slower than the powder record.',
+    message: 'The two extra rows of each charge burn this much faster and slower than the powder record.',
   },
   quantity: 'percent',
   required: true,
@@ -63,12 +62,7 @@ export function LotChartBlock({
   if (!lot.rows) return null
   return (
     <>
-      <LotChart
-        times={lot.rows.times}
-        fraction={lot.rows.fraction}
-        target={lot.targetSeconds}
-        system={system}
-      />
+      <LotChart times={lot.rows.times} fraction={lot.rows.fraction} target={lot.targetSeconds} system={system} />
       {note && <p className="note lot-note">{t(lotNote)}</p>}
     </>
   )
@@ -79,8 +73,7 @@ export function LotPanel({ lot, system }: { lot: LotRows; system: UnitSystem }) 
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const first = lot.error
-  const failed =
-    lot.message && t('Lot rows failed: {message}', { message: translateMessage(lot.message, i18n) })
+  const failed = lot.message && t('Lot rows failed: {message}', { message: translateMessage(lot.message, i18n) })
   const text = first ?? (lot.pending ? t('Lot rows pending') : failed)
   return (
     <section className="lot-rows" aria-labelledby="lot-rows-title">

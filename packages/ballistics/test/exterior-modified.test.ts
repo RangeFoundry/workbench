@@ -203,8 +203,7 @@ describe('modified point mass spin and yaw', () => {
     const d = 0.00782
     const rho = airDensity(air)
     for (const q of r.points) {
-      const expected =
-        p0 * Math.exp((rho * (Math.PI / 4) * d ** 2 * d ** 2 * clp * q.range) / (2 * ix))
+      const expected = p0 * Math.exp((rho * (Math.PI / 4) * d ** 2 * d ** 2 * clp * q.range) / (2 * ix))
       expect(Math.abs((q.spin ?? 0) / expected - 1)).toBeLessThan(1e-8)
     }
   })
@@ -252,10 +251,7 @@ describe('modified point mass spin drift in vacuum', () => {
       // spin from the arc length of the air-relative path, p0 exp(c s)
       const c = (rho * area * d ** 2 * clp) / (2 * ix)
       const spin = (t: number) =>
-        p0 *
-        Math.exp(
-          c * ((t * Math.hypot(u, g * t)) / 2 + (u ** 2 / (2 * g)) * Math.asinh((g * t) / u)),
-        )
+        p0 * Math.exp(c * ((t * Math.hypot(u, g * t)) / 2 + (u ** 2 / (2 * g)) * Math.asinh((g * t) / u)))
       // lift along the yaw of repose of the vacuum parabola, written out
       const az = (t: number) => {
         const v2 = u ** 2 + (g * t) ** 2
@@ -314,9 +310,7 @@ describe('modified point mass drift and Magnus force', () => {
       const dh = nth(one.points, k).height - nth(without.points, k).height
       expect(dh).toBeLessThan(0)
       expect(nth(one.points, k).windage).toBe(0)
-      expect(
-        Math.abs((nth(two.points, k).height - nth(without.points, k).height) / (2 * dh) - 1),
-      ).toBeLessThan(1e-3)
+      expect(Math.abs((nth(two.points, k).height - nth(without.points, k).height) / (2 * dh) - 1)).toBeLessThan(1e-3)
     }
   })
 })
@@ -414,12 +408,7 @@ describe('modified point mass coefficients at the local Mach number', () => {
     ] as const
     for (const [key, c, lo, measure] of cases) {
       const run = (k: CoefficientOverMach) =>
-        measure(
-          nth(
-            trajectory(withAero(base, { [key]: k }), [1000], { coriolis: false, ...mpm }).points,
-            0,
-          ),
-        )
+        measure(nth(trajectory(withAero(base, { [key]: k }), [1000], { coriolis: false, ...mpm }).points, 0))
       const a = run(c)
       const x =
         (run([
@@ -613,12 +602,7 @@ describe('BRL-MR-3877 jump', () => {
     for (const hand of [1, -1])
       for (const w of [c.w, -c.w, 2 * c.w]) {
         const jump = jumpOf(hand, w)
-        const eq12 =
-          -(c.ix / (c.m * c.d ** 2)) *
-          (c.cla / c.cma) *
-          ((2 * Math.PI) / (hand * n)) *
-          (w / c.v0) *
-          c.range
+        const eq12 = -(c.ix / (c.m * c.d ** 2)) * (c.cla / c.cma) * ((2 * Math.PI) / (hand * n)) * (w / c.v0) * c.range
         expect(Math.abs((c.range * jump) / eq12 - 1)).toBeLessThan(1e-12)
       }
     // a right-hand twist in a wind from the left jumps down
@@ -639,8 +623,7 @@ describe('BRL-MR-3877 stability', () => {
     }
     const p = (i.axialInertia / i.transverseInertia) * ((i.spin * i.diameter) / i.speed)
     const m =
-      (i.density * (Math.PI / 4) * i.diameter ** 2 * i.diameter ** 3 * i.momentSlope) /
-      (2 * i.transverseInertia)
+      (i.density * (Math.PI / 4) * i.diameter ** 2 * i.diameter ** 3 * i.momentSlope) / (2 * i.transverseInertia)
     expect(Math.abs(gyroscopicStability(i) / (p ** 2 / (4 * m)) - 1)).toBeLessThan(1e-12)
   })
 })

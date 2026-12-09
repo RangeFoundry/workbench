@@ -1,11 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  buildCatalogue,
-  type Catalogue,
-  type CatalogueSource,
-  openCatalogue,
-} from '@rangefoundry/use-cases/catalog'
+import { buildCatalogue, type Catalogue, type CatalogueSource, openCatalogue } from '@rangefoundry/use-cases/catalog'
 import { loadBundle } from '../bundle.ts'
 
 /** The files the build writes: the index and the record file. */

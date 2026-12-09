@@ -4,8 +4,7 @@ import path from 'node:path'
 import { executable } from './executable.ts'
 
 const root = path.join(import.meta.dirname, '../..')
-const git = (...args: string[]) =>
-  execFileSync(executable('git'), args, { cwd: root, encoding: 'utf8' }).trim()
+const git = (...args: string[]) => execFileSync(executable('git'), args, { cwd: root, encoding: 'utf8' }).trim()
 
 const env: NodeJS.ProcessEnv = {
   ...process.env,
@@ -28,16 +27,15 @@ const planned = execFileSync(
 const tests = /^tests=(.*)$/m.exec(planned)?.[1]
 if (tests === undefined) throw new Error('ci-plan.mts printed no tests= line')
 const jobs = JSON.parse(tests) as { filter: string; e2eUnit: boolean }[]
-const pnpm = (...args: string[]) =>
-  execFileSync(executable('pnpm'), args, { cwd: root, stdio: 'inherit' })
+const pnpm = (...args: string[]) => execFileSync(executable('pnpm'), args, { cwd: root, stdio: 'inherit' })
 for (const { filter, e2eUnit } of jobs) {
   if (filter !== '') {
     pnpm('--workspace-concurrency=1', ...filter.split(' '), 'run', 'test')
-    execFileSync(
-      process.execPath,
-      [path.join(import.meta.dirname, 'changed-lines.ts'), ...filter.split(' ')],
-      { cwd: root, env, stdio: 'inherit' },
-    )
+    execFileSync(process.execPath, [path.join(import.meta.dirname, 'changed-lines.ts'), ...filter.split(' ')], {
+      cwd: root,
+      env,
+      stdio: 'inherit',
+    })
   }
   if (e2eUnit) pnpm('--filter', '@rangefoundry/e2e', 'run', 'test:unit')
 }

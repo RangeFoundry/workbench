@@ -23,9 +23,7 @@ export default function SearchBar(): ReactNode {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     // the indexes sit next to the script under the site's base URL; Pagefind falls back to /pagefind/
-    const script = document.querySelector<HTMLScriptElement>(
-      'script[src$="pagefind-component-ui.js"]',
-    )
+    const script = document.querySelector<HTMLScriptElement>('script[src$="pagefind-component-ui.js"]')
     const base = script?.src.replace(/pagefind\/[^/]+$/, '')
     const pagefind = (window as { PagefindComponents?: Pagefind }).PagefindComponents
     if (base && pagefind && !pagefind.getInstanceManager().hasInstance('default'))
@@ -36,8 +34,7 @@ export default function SearchBar(): ReactNode {
       })
     // phone width (the navbar's breakpoint): the icon only, so the site title fits
     const compact = matchMedia('(width <= 996px)').matches ? ' compact hide-shortcut' : ''
-    if (box.current)
-      box.current.innerHTML = `<pagefind-modal-trigger${compact}></pagefind-modal-trigger>${modal}`
+    if (box.current) box.current.innerHTML = `<pagefind-modal-trigger${compact}></pagefind-modal-trigger>${modal}`
   }, [])
   return <div ref={box} />
 }

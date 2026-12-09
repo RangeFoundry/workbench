@@ -2,10 +2,7 @@
   "id": "test-face",
   "name": "Test face",
   "federation": "test-federation",
-  "rings": [
-    { "value": 9, "diameter": { "value": 20 } },
-    { "value": 10, "diameter": { "value": 10 } }
-  ],
+  "rings": [{ "value": 9, "diameter": { "value": 20 } }, { "value": 10, "diameter": { "value": 10 } }],
   "blackDiameter": { "value": 20 },
   "decimal": false,
   "events": [{ "id": "test-event", "name": "Test event", "distance": { "value": 10000 } }],

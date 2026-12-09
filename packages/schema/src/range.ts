@@ -23,19 +23,13 @@ const rangeFiringsParser = z
     note: z.string().min(1).optional(),
     // One report per record: its rounds are numbered within that report.
     provenance: provenance
-      .refine(
-        (p) =>
-          p.kind === 'measured' &&
-          p.sources.length === 1 &&
-          !!p.sources[0]?.url &&
-          !!p.sources[0]?.sha256,
-        { message: 'range firings are measured, from one report with its URL and sha256' },
-      )
+      .refine((p) => p.kind === 'measured' && p.sources.length === 1 && !!p.sources[0]?.url && !!p.sources[0]?.sha256, {
+        message: 'range firings are measured, from one report with its URL and sha256',
+      })
       .optional(),
   })
   .superRefine((r, ctx) => {
-    const issue = (path: (string | number)[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message })
+    const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message })
     if (r.bulletDiameter.value <= 0) issue(['bulletDiameter'], 'must be positive')
     if (r.bulletMass.value <= 0) issue(['bulletMass'], 'must be positive')
     const seen = new Set<string>()
@@ -43,8 +37,7 @@ const rangeFiringsParser = z
       if (seen.has(round.label)) issue(['rounds', k, 'label'], 'listed twice')
       seen.add(round.label)
       if (round.mach.value <= 0) issue(['rounds', k, 'mach'], 'must be positive')
-      if (round.dragCoefficient.value <= 0)
-        issue(['rounds', k, 'dragCoefficient'], 'must be positive')
+      if (round.dragCoefficient.value <= 0) issue(['rounds', k, 'dragCoefficient'], 'must be positive')
       if (round.totalYaw.value < 0) issue(['rounds', k, 'totalYaw'], 'must not be negative')
     })
   })

@@ -27,10 +27,8 @@ export const afterExport = (now: Date): ExportReminder => ({
 export function parseReminder(text: string | null): ExportReminder {
   try {
     const j = JSON.parse(text ?? 'null') as Partial<ExportReminder> | null
-    const date = (x: unknown) =>
-      typeof x === 'string' && !Number.isNaN(Date.parse(x)) ? x : undefined
-    const changes =
-      Number.isInteger(j?.changes) && (j?.changes as number) > 0 ? (j?.changes as number) : 0
+    const date = (x: unknown) => (typeof x === 'string' && !Number.isNaN(Date.parse(x)) ? x : undefined)
+    const changes = Number.isInteger(j?.changes) && (j?.changes as number) > 0 ? (j?.changes as number) : 0
     return { exportedAt: date(j?.exportedAt), firstChangeAt: date(j?.firstChangeAt), changes }
   } catch {
     return { changes: 0 }

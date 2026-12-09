@@ -39,12 +39,10 @@ const stored = (page: Page, kind: string) =>
         r.onsuccess = () => ok(r.result)
         r.onerror = () => no(r.error)
       })
-      const all: { kind: string; id: string; data: Record<string, unknown> }[] = await new Promise(
-        (ok) => {
-          const r = db.transaction('records').objectStore('records').getAll()
-          r.onsuccess = () => ok(r.result)
-        },
-      )
+      const all: { kind: string; id: string; data: Record<string, unknown> }[] = await new Promise((ok) => {
+        const r = db.transaction('records').objectStore('records').getAll()
+        r.onsuccess = () => ok(r.result)
+      })
       db.close()
       return all.filter((r) => r.kind === kind).sort((a, b) => a.id.localeCompare(b.id))
     },
@@ -82,35 +80,19 @@ test('the shooting log adds entries, counts rounds only after the confirm, print
   await page.reload()
   await expect(page.locator('.page-bar-status .bar-count')).toHaveText('0 entries')
   await expect(
-    page
-      .locator('.log-own-record')
-      .getByText('Your own record; a club or authority decides whether to accept it.'),
+    page.locator('.log-own-record').getByText('Your own record; a club or authority decides whether to accept it.'),
   ).toBeVisible()
 
-  await addEntry(
-    page,
-    { date: '2026-03-14', firearm: 'Bench rifle', ammunition: 'Maker 308', rounds: 30 },
-    'Add',
-  )
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Round count of Bench rifle: 130.' }),
-  ).toBeVisible()
+  await addEntry(page, { date: '2026-03-14', firearm: 'Bench rifle', ammunition: 'Maker 308', rounds: 30 }, 'Add')
+  await expect(page.getByRole('status').filter({ hasText: 'Round count of Bench rifle: 130.' })).toBeVisible()
   expect(await roundCount(page, rifle)).toBe(130)
 
   // declining leaves the count as it was
-  await addEntry(
-    page,
-    { date: '2026-04-02', firearm: 'Club pistol', ammunition: 'Maker 9 mm', rounds: 50 },
-    'Cancel',
-  )
+  await addEntry(page, { date: '2026-04-02', firearm: 'Club pistol', ammunition: 'Maker 9 mm', rounds: 50 }, 'Cancel')
   await expect(page.getByText('The round count of Club pistol is unchanged.')).toBeVisible()
   expect(await roundCount(page, pistol)).toBe(50)
 
-  await addEntry(
-    page,
-    { date: '2026-05-20', firearm: 'Bench rifle', ammunition: 'Maker 308', rounds: 20 },
-    'Add',
-  )
+  await addEntry(page, { date: '2026-05-20', firearm: 'Bench rifle', ammunition: 'Maker 308', rounds: 20 }, 'Add')
   await expect(page.getByText('Round count of Bench rifle: 150.')).toBeVisible()
   await expect(page.locator('.page-bar-status .bar-count')).toHaveText('3 entries')
 
@@ -141,10 +123,7 @@ test('the shooting log adds entries, counts rounds only after the confirm, print
   await expect(sheet).toContainText('2 entries, 80 rounds')
   await page.emulateMedia({ media: 'screen' })
 
-  const [csv] = await Promise.all([
-    page.waitForEvent('download'),
-    (await barButton(page, 'Export CSV')).click(),
-  ])
+  const [csv] = await Promise.all([page.waitForEvent('download'), (await barButton(page, 'Export CSV')).click()])
   expect(csv.suggestedFilename()).toMatch(/^rangefoundry-shooting-log-\d{4}-\d{2}-\d{2}\.csv$/)
   const lines = (await readFile(await csv.path(), 'utf8')).replace(/^﻿/, '').trim().split('\n')
   expect(lines[0]).toBe(
@@ -158,10 +137,7 @@ test('the shooting log adds entries, counts rounds only after the confirm, print
   // the whole log as JSON, imported again into an empty log
   await filter.getByRole('textbox', { name: 'From', exact: true }).fill('')
   await filter.getByRole('textbox', { name: 'To', exact: true }).fill('')
-  const [json] = await Promise.all([
-    page.waitForEvent('download'),
-    (await barButton(page, 'Export JSON')).click(),
-  ])
+  const [json] = await Promise.all([page.waitForEvent('download'), (await barButton(page, 'Export JSON')).click()])
   const path = await json.path()
   const before = await stored(page, 'shootingLogEntry')
   expect(before).toHaveLength(3)
@@ -184,18 +160,14 @@ test('the shooting log adds entries, counts rounds only after the confirm, print
   await page.reload()
   await expect(page.locator('.page-bar-status .bar-count')).toHaveText('0 entries')
   await page.locator('input[type="file"]').setInputFiles(path)
-  await expect(
-    page.getByText('3 entries added, 0 already in this browser, 0 replaced.'),
-  ).toBeVisible()
+  await expect(page.getByText('3 entries added, 0 already in this browser, 0 replaced.')).toBeVisible()
   await expect(page.locator('.page-bar-status .bar-count')).toHaveText('3 entries')
   expect(await stored(page, 'shootingLogEntry')).toEqual(before)
   // the import changes no round count
   expect(await roundCount(page, rifle)).toBe(150)
 })
 
-test('the yearly summary shows only the entries of its year, the same numbers in print and CSV', async ({
-  page,
-}) => {
+test('the yearly summary shows only the entries of its year, the same numbers in print and CSV', async ({ page }) => {
   await page.goto('./firearms/log')
   await seed(page)
   const entry = (n: number, date: string, firearm: string, rounds: number) => ({
@@ -218,9 +190,7 @@ test('the yearly summary shows only the entries of its year, the same numbers in
   const firearms = summary.locator('table', { hasText: 'Rounds per firearm' })
   await expect(firearms.locator('tbody tr')).toHaveText(['Bench rifle502', 'Club pistol251'])
   // factory ammunition: under the firearm only
-  await expect(summary).toContainText(
-    '75 rounds of entries without a saved load are under their firearms only.',
-  )
+  await expect(summary).toContainText('75 rounds of entries without a saved load are under their firearms only.')
   const months = summary.locator('table', { hasText: 'Range days per month' })
   await expect(months.locator('tbody tr').nth(2)).toHaveText('March2')
   await expect(months.locator('tbody tr').nth(6)).toHaveText('July1')
@@ -250,11 +220,7 @@ test('the yearly summary shows only the entries of its year, the same numbers in
   ])
   expect(csv.suggestedFilename()).toBe('rangefoundry-shooting-log-2025-summary.csv')
   const lines = (await readFile(await csv.path(), 'utf8')).replace(/^﻿/, '').trim().split('\n')
-  expect(lines.slice(0, 3)).toEqual([
-    'Year,2025',
-    'Section,Name,Rounds,Entries',
-    'Firearm,Club pistol,50,1',
-  ])
+  expect(lines.slice(0, 3)).toEqual(['Year,2025', 'Section,Name,Rounds,Entries', 'Firearm,Club pistol,50,1'])
   expect(lines).toContain('Without a load,,50,')
   expect(lines).toContain('Month,2025-06,,1')
   expect(lines.at(-1)).toBe('Total,,50,1')
@@ -307,9 +273,7 @@ test('an entry linked to a competition event shows the event, and the summary of
 
   const summary = page.locator('section.log-summary')
   await expect(summary.locator('.log-summary-events li')).toHaveCount(1)
-  await expect(summary.locator('.log-summary-events li')).toContainText(
-    'LM Luftpistole · 192 · 2 entries',
-  )
+  await expect(summary.locator('.log-summary-events li')).toContainText('LM Luftpistole · 192 · 2 entries')
 })
 
 test('a shown import failure follows a language switch', async ({ page }) => {

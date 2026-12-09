@@ -32,10 +32,7 @@ const tight = { relativeTolerance: 1e-10, absoluteTolerance: 1e-9, zeroTolerance
 
 describe('exterior response schemas', () => {
   it('match the trajectory answers', async () => {
-    checkBody(
-      trajectoryResponse,
-      await post('/exterior/trajectory', { shot, ranges: [0, 100, 300] }),
-    )
+    checkBody(trajectoryResponse, await post('/exterior/trajectory', { shot, ranges: [0, 100, 300] }))
     const byId = await post('/exterior/trajectory', {
       shot: { ...shot, projectile: { bullet: 'example-a-1', dragModel: 'G1' } },
       ranges: [0, 100, 300],
@@ -135,9 +132,7 @@ describe('exterior response schemas', () => {
 
   it('matches the stability answers with and without a bullet id', async () => {
     const query = 'twist=0.254&muzzleVelocity=800'
-    const explicit = await get(
-      `/exterior/stability?mass=0.01134&diameter=0.00782&length=0.0312&${query}`,
-    )
+    const explicit = await get(`/exterior/stability?mass=0.01134&diameter=0.00782&length=0.0312&${query}`)
     expect(explicit.resolved).toBeUndefined()
     checkBody(stabilityResponse, explicit)
     const byId = await get(`/exterior/stability?bullet=example-a-1&length=0.0312&${query}`)

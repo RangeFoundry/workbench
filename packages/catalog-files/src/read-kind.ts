@@ -12,11 +12,7 @@ type ReadContext<T = unknown> = {
 }
 
 /** Parses the JSON file at `path`, or adds an `invalid JSON` error under `where`. */
-export function readJsonFile(
-  path: string,
-  where: string,
-  errors: string[],
-): { json: unknown } | undefined {
+export function readJsonFile(path: string, where: string, errors: string[]): { json: unknown } | undefined {
   try {
     return { json: JSON.parse(readFileSync(path, 'utf8')) }
   } catch (e) {
@@ -51,8 +47,7 @@ function readRecordFile<T>(
 
 /** Adds each issue of a failed parse to `errors` as `where: path: message`. */
 export function addIssues(where: string, error: z.ZodError, errors: string[]) {
-  for (const issue of error.issues)
-    errors.push(`${where}: ${issue.path.join('.') || '(root)'}: ${issue.message}`)
+  for (const issue of error.issues) errors.push(`${where}: ${issue.path.join('.') || '(root)'}: ${issue.message}`)
 }
 
 /** The records of directory `dir` of every root, validated against `schema`. */

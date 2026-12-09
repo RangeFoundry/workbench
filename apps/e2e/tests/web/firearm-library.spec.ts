@@ -38,10 +38,7 @@ const status = (page: Page) => page.locator('.page-bar-status .bar-count')
 test('the firearm library searches its table, counts its firearms and offers to clear a search without a match', async ({
   page,
 }) => {
-  await page.addInitScript(([store, value]) => localStorage.setItem(store, value), [
-    'safety-ack',
-    safetyAck,
-  ] as const)
+  await page.addInitScript(([store, value]) => localStorage.setItem(store, value), ['safety-ack', safetyAck] as const)
   await page.goto('./firearms')
   await seed(page, ['Bench rifle', 'Hunting rifle'])
   await page.reload()
@@ -80,10 +77,7 @@ test('the firearm table fits a 1280 px window with its row menu, one save status
   await expect(page.locator('tbody tr[data-row]')).toHaveCount(0)
   await expect.poll(stripTop).toBe(56)
   // no firearm: Export CSV has nothing to export; nothing open, nothing to print
-  await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  )
+  await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveAttribute('aria-disabled', 'true')
   await expect(page.getByRole('button', { name: 'Print' })).toHaveAccessibleDescription(
     'Open a firearm to print its data card.',
   )
@@ -98,9 +92,7 @@ test('the firearm table fits a 1280 px window with its row menu, one save status
   const row = page.locator('tbody tr[data-row]').first()
   await expect(row.locator('td[data-col="twist"]')).toHaveText(/^1:254 R$/)
   await expect(row.getByRole('button', { name: 'Actions for Bench rifle' })).toBeInViewport()
-  await expect(page.getByRole('button', { name: 'Export CSV' })).not.toHaveAttribute(
-    'aria-disabled',
-  )
+  await expect(page.getByRole('button', { name: 'Export CSV' })).not.toHaveAttribute('aria-disabled')
   // a narrower window scrolls the table sideways, the row menu held at the box's edge
   await page.setViewportSize({ width: 800, height: 650 })
   expect(await box.evaluate((b) => b.scrollWidth > b.clientWidth)).toBe(true)
@@ -140,14 +132,10 @@ test('a record link does not put its loading status in the alert line', async ({
   await seed(page, ['Bench rifle'])
   await page.goto(`./firearms?record=${firearmId(0)}`)
   await expect(page.getByRole('textbox', { name: 'Name' }).first()).toHaveValue('Bench rifle')
-  expect(
-    await page.evaluate(() => (window as unknown as { seen: { loading: boolean } }).seen.loading),
-  ).toBe(false)
+  expect(await page.evaluate(() => (window as unknown as { seen: { loading: boolean } }).seen.loading)).toBe(false)
 })
 
-test('a saved load whose firearm is not in this browser says so on the Gun card', async ({
-  page,
-}) => {
+test('a saved load whose firearm is not in this browser says so on the Gun card', async ({ page }) => {
   await storeUnits(page)
   await page.goto('./workbench')
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
@@ -167,10 +155,7 @@ test('the zero air and drag factor of a mount fill the trajectory form with the 
 }) => {
   test.setTimeout(90_000)
   await storeUnits(page)
-  await page.addInitScript(([store, value]) => localStorage.setItem(store, value), [
-    'safety-ack',
-    safetyAck,
-  ] as const)
+  await page.addInitScript(([store, value]) => localStorage.setItem(store, value), ['safety-ack', safetyAck] as const)
   await page.goto('./firearms')
   await seed(page, ['Truing rifle'], {
     optics: [{ id: 'o1', kind: 'scope', name: 'Scope' }],
@@ -213,8 +198,7 @@ test('the zero air and drag factor of a mount fill the trajectory form with the 
   await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
   await expect(page.getByRole('table', { name: /^Trajectory: / })).toBeVisible()
   // the load's firearm fills the trajectory form's sight, zero air and drag factor anchored, and a field's unit switch is named after it too
-  const field = (name: string) =>
-    page.getByLabel(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
+  const field = (name: string) => page.getByLabel(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
   const gun = page.getByRole('combobox', { name: 'Firearm from your library' })
   await gun.click()
   await page.getByRole('option', { name: 'Truing rifle' }).click()
@@ -225,9 +209,7 @@ test('the zero air and drag factor of a mount fill the trajectory form with the 
   await expect(page.getByText('Drag factor source: Truing session of 2026-09-14')).toBeVisible()
   // the result names what it applied, on screen and on the printed range card
   await expect(page.getByText(/^Drag factor applied: 103.4 %, Truing session/)).toBeVisible()
-  await expect(
-    page.getByText(/^Zero air: 35 °C, station pressure 950 hPa, humidity 40 %/),
-  ).toBeVisible()
+  await expect(page.getByText(/^Zero air: 35 °C, station pressure 950 hPa, humidity 40 %/)).toBeVisible()
   await expect(page.locator('.range-card')).toContainText('103.4 %, Truing session of 2026-09-14')
   // an edited factor is no longer the one the source names
   await field('Drag factor').fill('105')

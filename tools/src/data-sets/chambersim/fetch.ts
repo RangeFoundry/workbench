@@ -23,8 +23,7 @@ const field = (block: Uint8Array, start: number, length: number) => {
 }
 
 /** The `path` of a pax extended header, the only key the archive's entry names need. */
-const paxPath = (data: Uint8Array) =>
-  /(?:^|\n)\d+ path=([^\n]*)\n/.exec(new TextDecoder().decode(data))?.[1]
+const paxPath = (data: Uint8Array) => /(?:^|\n)\d+ path=([^\n]*)\n/.exec(new TextDecoder().decode(data))?.[1]
 
 /** `<top>/data/projectiles/<file>.json`, `<top>/data/propellants/<file>.json`; GitHub's archives hold one top folder. */
 const dataFile = /^[^/]+\/data\/(projectiles|propellants)\/([^/]+\.json)$/
@@ -82,8 +81,7 @@ function readArchive(archive: Uint8Array, limits: ArchiveLimits): SourceFiles {
       return new TextDecoder('utf-8', { fatal: true }).decode(data)
     }
     const match = dataFile.exec(path)
-    if (match?.[1] === 'projectiles' || match?.[1] === 'propellants')
-      files[match[1]].set(match[2] ?? '', text())
+    if (match?.[1] === 'projectiles' || match?.[1] === 'propellants') files[match[1]].set(match[2] ?? '', text())
     else if (licenseFile.test(path)) license = text()
   }
   if (license === undefined) throw new Error('the archive holds no data/LICENSE.md')
@@ -108,10 +106,7 @@ const commitResponse = z.object({
 
 /** The full id of `commit` and the date (UTC, ISO 8601) its committer gave it, from the GitHub API. */
 export async function commitInfo(commit: string, fetcher: typeof fetch = fetch) {
-  const response = await get(
-    `https://api.github.com/repos/${repository}/commits/${commit}`,
-    fetcher,
-  )
+  const response = await get(`https://api.github.com/repos/${repository}/commits/${commit}`, fetcher)
   const { sha, commit: c } = commitResponse.parse(await response.json())
   return { commit: sha, committed: c.committer.date.slice(0, 10) }
 }

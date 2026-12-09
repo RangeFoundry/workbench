@@ -105,9 +105,7 @@ it('writes the context always and a block only when ticked', () => {
   })
   expect(withRecord.what).toBe('A chart')
   expect(withRecord.context).toContain('- Record: cartridge `308-win`, 308 Win.')
-  expect(withRecord.data).toBe(
-    '#### Current load\n\nhttps://x/workbench#a=1\n\n#### Sheet settings\n\nGroups: 1',
-  )
+  expect(withRecord.data).toBe('#### Current load\n\nhttps://x/workbench#a=1\n\n#### Sheet settings\n\nGroups: 1')
 })
 
 it('fills the issue form by field id, without labels', () => {
@@ -125,9 +123,7 @@ it('fills the issue form by field id, without labels', () => {
   expect(p.get('data')).toBe('')
   expect(p.has('body')).toBe(false)
   expect(p.has('labels')).toBe(false)
-  expect(reportSent(url)).toMatch(
-    /^### What happened\n\nPräzision & #1 = 50%\?\n\n### Context\n\n- Type/,
-  )
+  expect(reportSent(url)).toMatch(/^### What happened\n\nPräzision & #1 = 50%\?\n\n### Context\n\n- Type/)
   expect(reportSent(url)).not.toContain('### Data')
 })
 
@@ -140,27 +136,20 @@ it('keeps the link under the limit: leaves out the last ticked block, then cuts 
   expect(url.length).toBeLessThanOrEqual(maxReportChars)
   const p = params(url)
   expect(p.get('data')).toBe('#### Sheet settings\n\nGroups: 1')
-  expect(p.get('context')).toContain(
-    'Current load left out: the link would be longer than 7000 characters.',
-  )
+  expect(p.get('context')).toContain('Current load left out: the link would be longer than 7000 characters.')
 
   const long = reportUrl(repo, { ...report, what: 'ü'.repeat(5000), blocks })
   expect(long.length).toBeLessThanOrEqual(maxReportChars)
   expect(long.length).toBeGreaterThan(maxReportChars - 20)
   const cut = params(long)
   expect(cut.get('what')).toMatch(/^ü+$/)
-  expect(cut.get('context')).toContain(
-    'The text was cut: the link would be longer than 7000 characters.',
-  )
+  expect(cut.get('context')).toContain('The text was cut: the link would be longer than 7000 characters.')
   expect(cut.get('context')).toContain('Sheet settings left out')
   expect(cut.get('context')).toContain('- Units: Metric (SI)')
 })
 
 it('matches the issue form: its dropdown options and field ids', () => {
-  const form = readFileSync(
-    new URL(`../../../.github/ISSUE_TEMPLATE/${reportTemplate}`, import.meta.url),
-    'utf8',
-  )
+  const form = readFileSync(new URL(`../../../.github/ISSUE_TEMPLATE/${reportTemplate}`, import.meta.url), 'utf8')
   const options = (id: string) =>
     defined(
       form
@@ -237,12 +226,6 @@ it('gives the sheet settings without shot coordinates, the positions only on the
   )
   expect(sheetSettings(sheet)).not.toContain('discipline')
   expect(shotPositions(sheet)).toBe(
-    [
-      '```',
-      'group\tshot\tx mm\ty mm',
-      'Group 1\t1\t1.2\t-3.4',
-      'Group 1\t2\t0.0\t10.0\texcluded',
-      '```',
-    ].join('\n'),
+    ['```', 'group\tshot\tx mm\ty mm', 'Group 1\t1\t1.2\t-3.4', 'Group 1\t2\t0.0\t10.0\texcluded', '```'].join('\n'),
   )
 })

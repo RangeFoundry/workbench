@@ -58,8 +58,7 @@ export function ChronoFileInput({
         ]}
       />
       <p className="note chrono-formats">
-        {t('Reads {formats}.', { formats })}{' '}
-        <TemplateLinks json={t('Download JSON template')} between=" · " />
+        {t('Reads {formats}.', { formats })} <TemplateLinks json={t('Download JSON template')} between=" · " />
       </p>
     </div>
   )

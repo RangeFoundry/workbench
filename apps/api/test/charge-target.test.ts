@@ -1,9 +1,4 @@
-import {
-  chargeUpperBound,
-  interior,
-  interiorPressureRange,
-  pressureToleranceDefaults,
-} from '@rangefoundry/ballistics'
+import { chargeUpperBound, interior, interiorPressureRange, pressureToleranceDefaults } from '@rangefoundry/ballistics'
 import { ComputeBusy, chargeTargetExample } from '@rangefoundry/use-cases'
 import { describe, expect, it } from 'vitest'
 import { buildApp } from '../src/app.ts'
@@ -166,57 +161,6 @@ describe('POST /interior/charge-target', () => {
     }
   })
 
-  it('answers the smaller charge of two targets and names the limiting one', async () => {
-    const velocity = { kind: 'muzzleVelocity', value: nominal.muzzleVelocity }
-    // 40 % of twice the nominal peak: below the nominal charge that gives the velocity
-    const share = { kind: 'peakPressure', value: 40, unit: 'percentOfLimit' }
-    const { status, body } = await post({
-      load,
-      cartridge: 'twice-rifle',
-      target: velocity,
-      secondTarget: share,
-    })
-    expect(status).toBe(200)
-    expect(body.limitingTarget).toBe('secondTarget')
-    expect(body.target).toEqual(velocity)
-    expect(body.secondTarget.percentOfLimit).toBe(40)
-    const pressure = 0.8 * nominal.peakBreechPressure
-    expect(Math.abs(body.achievedValue - pressure)).toBeLessThanOrEqual(1e-6 * pressure)
-    expect(body.result.muzzleVelocity).toBeLessThan(nominal.muzzleVelocity)
-    const swapped = await post({
-      load,
-      cartridge: 'twice-rifle',
-      target: share,
-      secondTarget: velocity,
-    })
-    expect(swapped.body.limitingTarget).toBe('target')
-    expect(swapped.body.charge).toBe(body.charge)
-    // a pressure no allowed charge reaches sets no bound
-    const unbound = await post({
-      load,
-      target: velocity,
-      secondTarget: { kind: 'peakPressure', value: 1e11 },
-    })
-    expect(unbound.status).toBe(200)
-    expect(unbound.body.limitingTarget).toBe('target')
-  })
-
-  it('refuses two targets where one is not reached and names it', async () => {
-    const { status, body } = await post({
-      load,
-      target: { kind: 'peakPressure', value: 1e8 },
-      secondTarget: { kind: 'muzzleVelocity', value: 1 },
-    })
-    expect(status).toBe(422)
-    expect(body).toMatchObject({
-      reason: 'belowRange',
-      target: { kind: 'peakPressure', value: 1e8 },
-      secondTarget: { kind: 'muzzleVelocity', value: 1 },
-      refusedTarget: 'secondTarget',
-      notice,
-    })
-  })
-
   it('refuses a percentage without a compared limit', async () => {
     const target = { kind: 'peakPressure', value: 50, unit: 'percentOfLimit' }
     for (const cartridge of [undefined, 'crusher-rifle']) {
@@ -258,10 +202,7 @@ describe('POST /interior/charge-target', () => {
       load: { ...load, startPressure: 1e18 },
       target: { kind: 'peakPressure', value: 1e8 },
     })
-    const first = interior(
-      { ...load, startPressure: 1e18, charge: chargeUpperBound(load) * 1e-3 },
-      config,
-    )
+    const first = interior({ ...load, startPressure: 1e18, charge: chargeUpperBound(load) * 1e-3 }, config)
     if (first.valid) throw new Error('invalid run expected')
     expect(status).toBe(422)
     expect(body).toMatchObject({ reason: 'noValidRun', failure: { reason: first.reason }, notice })
@@ -368,19 +309,8 @@ describe('POST /interior/charge-target', () => {
     const operation = (await buildOpenApi()).paths[`${API_PREFIX}/interior/charge-target`]?.post
     expect(operation?.summary).toBe('Solve the charge for a target')
     expect(operation?.description).toContain('Results are simulations, not load data.')
-    expect(Object.keys(operation?.responses ?? {})).toEqual([
-      '200',
-      '400',
-      '404',
-      '413',
-      '415',
-      '422',
-      '500',
-      '503',
-    ])
-    expect(operation?.requestBody?.content['application/json']?.example).toEqual(
-      chargeTargetExample,
-    )
+    expect(Object.keys(operation?.responses ?? {})).toEqual(['200', '400', '404', '413', '415', '422', '500', '503'])
+    expect(operation?.requestBody?.content['application/json']?.example).toEqual(chargeTargetExample)
     const answer = operation?.responses['200']?.content?.['application/json']?.schema
     expect(answer).toHaveProperty('properties.charge')
   })

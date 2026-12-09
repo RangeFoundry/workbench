@@ -13,14 +13,11 @@ import { type Region, type RegionName, regionText } from './regions.ts'
  * drawn shoulder split in quarters).
  */
 export function regionStations({ points, annotation }: Profile): Record<RegionName, number> {
-  const at = (symbol: string) =>
-    annotation.dimensions.find((d) => d.kind === 'diameter' && d.symbol === symbol)?.from
+  const at = (symbol: string) => annotation.dimensions.find((d) => d.kind === 'diameter' && d.symbol === symbol)?.from
   const zMax = Math.max(...points.map(([, z]) => z))
   // the rim length R, not a point index: a chamfer or r0 adds points before the rim top
-  const rim =
-    annotation.dimensions.find((d) => d.kind === 'length' && d.symbol === 'R')?.to ?? points[2]?.[1]
-  if (rim === undefined)
-    throw new Error('The rim length R is not dimensioned and the outline has no rim point.')
+  const rim = annotation.dimensions.find((d) => d.kind === 'length' && d.symbol === 'R')?.to ?? points[2]?.[1]
+  if (rim === undefined) throw new Error('The rim length R is not dimensioned and the outline has no rim point.')
   const start = at('P1') ?? rim
   const end = at('H2') ?? zMax
   const [p2, h1] = [at('P2'), at('H1')]
@@ -96,15 +93,12 @@ function fittingSpan(
     ([a, b]) =>
       (!within || (a >= box[0] && b <= box[2])) &&
       free(sign * (n + 1), [a, b]) &&
-      Array.from({ length: n }, (_, m) => sign * (m + 1)).every((lane) =>
-        free(lane, [z - gap, z + gap]),
-      ),
+      Array.from({ length: n }, (_, m) => sign * (m + 1)).every((lane) => free(lane, [z - gap, z + gap])),
   )
 }
 
 /** Does a text of height em centered at radius r reach past the box's top or bottom? */
-const outsideBox = (r: number, em: number, box: Lanes['box']) =>
-  r + em / 2 > box[3] || r - em / 2 < box[1]
+const outsideBox = (r: number, em: number, box: Lanes['box']) => r + em / 2 > box[3] || r - em / 2 < box[1]
 
 /** The innermost lane that fits a callout, inside the box first, +r before -r; undefined when none does. */
 function searchLanes(
@@ -128,8 +122,7 @@ function searchLanes(
 function placeInLanes(order: Region[], before: boolean, lanes: Lanes) {
   const { stations, gap, em, unit } = lanes
   const taken = new Map<number, Span[]>()
-  const free = (lane: number, [a, b]: Span) =>
-    (taken.get(lane) ?? []).every(([c, d]) => b + gap <= c || d + gap <= a)
+  const free = (lane: number, [a, b]: Span) => (taken.get(lane) ?? []).every(([c, d]) => b + gap <= c || d + gap <= a)
   const take = (lane: number, span: Span) => taken.set(lane, [...(taken.get(lane) ?? []), span])
   const placed: Placed[] = []
   let outside = 0
@@ -155,9 +148,7 @@ function placeInLanes(order: Region[], before: boolean, lanes: Lanes) {
 function bestPlacement(list: Region[], lanes: Lanes): Placed[] {
   // a text covering another station must lie outside that callout's lane: try every order
   const orders = (list: Region[]): Region[][] =>
-    list.length < 2
-      ? [list]
-      : list.flatMap((x, k) => orders(list.filter((_, j) => j !== k)).map((o) => [x, ...o]))
+    list.length < 2 ? [list] : list.flatMap((x, k) => orders(list.filter((_, j) => j !== k)).map((o) => [x, ...o]))
   const byStation = [...list].sort((a, b) => lanes.stations[a.name] - lanes.stations[b.name])
   let best = placeInLanes(byStation, false, lanes)
   for (const before of [false, true])

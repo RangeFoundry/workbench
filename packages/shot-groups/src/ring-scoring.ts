@@ -90,8 +90,7 @@ type Shape = Pick<FaceRing, 'diameter' | 'height' | 'shape'>
 /** Distance in m from a point to the filled ellipse of semi-axes `a` and `b`, 0 inside: bisection on the root of the closest-point condition (Eberly 2013, "Distance from a point to an ellipse"). */
 function ellipseGap(a: number, b: number, x: number, y: number): number {
   // the longer axis along the first coordinate
-  const [e0, e1, y0, y1] =
-    a >= b ? [a, b, Math.abs(x), Math.abs(y)] : [b, a, Math.abs(y), Math.abs(x)]
+  const [e0, e1, y0, y1] = a >= b ? [a, b, Math.abs(x), Math.abs(y)] : [b, a, Math.abs(y), Math.abs(x)]
   const [z0, z1] = [y0 / e0, y1 / e1]
   if (z0 * z0 + z1 * z1 <= 1) return 0
   if (y1 === 0) return y0 - e0
@@ -144,12 +143,7 @@ function nearestBull(face: ScoringFace, shot: Point): BullOfShot {
 }
 
 /** A hole of diameter `hole` (m) at `shot` (m from the face center): the nearest bull, then the highest ring whose outer edge the hole touches (`outward`: the highest circular ring the whole hole lies inside, short of the line's outer edge), tenths counted inward from the touching position, and the inner ten by the face's rule. */
-export function scoreShot(
-  face: ScoringFace,
-  shot: Point,
-  hole: number,
-  outward = false,
-): RingScore {
+export function scoreShot(face: ScoringFace, shot: Point, hole: number, outward = false): RingScore {
   const { centre, zone, bull } = nearestBull(face, shot)
   const score = scoreOnBull(face, { x: shot.x - centre.x, y: shot.y - centre.y }, hole, outward)
   return { ...score, ...(zone ? { zone } : {}), ...(bull === undefined ? {} : { bull }) }
@@ -160,9 +154,7 @@ function scoreOnBull(face: ScoringFace, shot: Point, hole: number, outward: bool
   const d = Math.hypot(shot.x, shot.y)
   const g = hole / 2
   const rings = face.rings
-  const i = rings.findLastIndex((r) =>
-    outward ? d + g < radius(r.diameter) - touch : touches(r, shot, g),
-  )
+  const i = rings.findLastIndex((r) => (outward ? d + g < radius(r.diameter) - touch : touches(r, shot, g)))
   if (i < 0) return { value: 0, ...(face.decimal && { decimal: 0 }), innerTen: false }
   const ring = nth(rings, i)
   const value = ring.value
@@ -172,9 +164,7 @@ function scoreOnBull(face: ScoringFace, shot: Point, hole: number, outward: bool
   const x =
     i === rings.length - 1 &&
     !!inner &&
-    (inner.rule === 'cover'
-      ? d + radius(inner.diameter) <= g + touch
-      : touches({ ...inner, shape: stadium }, shot, g))
+    (inner.rule === 'cover' ? d + radius(inner.diameter) <= g + touch : touches({ ...inner, shape: stadium }, shot, g))
   if (!face.decimal) return { value, innerTen: x }
   // ring width: to the next ring inward, for the innermost ring to the next ring outward
   const [a, b] = i < rings.length - 1 ? [ring, nth(rings, i + 1)] : [nth(rings, i - 1), ring]
@@ -185,12 +175,7 @@ function scoreOnBull(face: ScoringFace, shot: Point, hole: number, outward: bool
 }
 
 /** Scores, total, tenth-ring total and inner-ten count of a group's shots. */
-export function scoreGroup(
-  face: ScoringFace,
-  shots: readonly Point[],
-  hole: number,
-  outward = false,
-): GroupScore {
+export function scoreGroup(face: ScoringFace, shots: readonly Point[], hole: number, outward = false): GroupScore {
   return groupOf(
     face,
     shots.map((s) => scoreShot(face, s, hole, outward)),
@@ -223,10 +208,7 @@ export function fitRings(marks: readonly RingMarks[]): RingFit | { issue: RingFi
   const fit = norm.sp > 0 && norm.sr > 0 ? solveCircleFit(all, norm) : undefined
   if (!fit) return { issue: { code: 'degenerate-points', params: {} } }
   const { centre, scale } = fit
-  const misfit = all.reduce(
-    (s, { p, r }) => s + (Math.hypot(p.x - centre.x, p.y - centre.y) - scale * r) ** 2,
-    0,
-  )
+  const misfit = all.reduce((s, { p, r }) => s + (Math.hypot(p.x - centre.x, p.y - centre.y) - scale * r) ** 2, 0)
   return { centre, scale, rmsMisfit: Math.sqrt(misfit / all.length) }
 }
 
@@ -314,8 +296,7 @@ function placeFace(
   aim: Point | undefined,
 ): FaceAlignment | { issue: RingFitIssue } {
   if (!marks?.length) return { centre: aim ?? { x: 0, y: 0 }, scale: 1 }
-  if (face.rings.some((r) => r.height || r.shape === 'square'))
-    return { issue: { code: 'circular-rings', params: {} } }
+  if (face.rings.some((r) => r.height || r.shape === 'square')) return { issue: { code: 'circular-rings', params: {} } }
   const byRing = marksByRing(face, marks)
   if ('issue' in byRing) return byRing
   const fit = fitRings(byRing)
@@ -324,10 +305,7 @@ function placeFace(
 }
 
 /** The marks per ring with the ring's diameter (mm); an issue for a ring value the face does not have. */
-function marksByRing(
-  face: ScoringFace,
-  marks: readonly FaceMark[],
-): RingMarks[] | { issue: RingFitIssue } {
+function marksByRing(face: ScoringFace, marks: readonly FaceMark[]): RingMarks[] | { issue: RingFitIssue } {
   const rings = new Map<number, Point[]>()
   for (const m of marks) rings.set(m.ring, [...(rings.get(m.ring) ?? []), m])
   const byRing: RingMarks[] = []
@@ -351,9 +329,7 @@ export function ringPath(a: FaceAlignment, diameter: number): Point[] {
 /** The 10 zone (innermost ring touched) is wider than one ring width, so its tenths are the project's own rule, not the rule book's (`apps/docs/docs/models/ring-scoring.md`, "Tenth-ring value"). */
 export function usesOwnTenthRule(face: ScoringFace, hole: number): boolean {
   // a face of one ring has no inner ring: both sides are NaN and the answer false
-  const [outer = Number.NaN, inner = Number.NaN] = face.rings
-    .slice(-2)
-    .map((r) => radius(r.diameter))
+  const [outer = Number.NaN, inner = Number.NaN] = face.rings.slice(-2).map((r) => radius(r.diameter))
   return inner + hole / 2 > outer - inner + touch
 }
 
@@ -402,11 +378,9 @@ export function scoreGroupOnFace(
 ): FaceGroupScore | { issue: GroupIssue } {
   const event = face.events.find((e) => e.id === choice.event)
   const hole = scoredHoleDiameter(event, bullet, choice.gauge)
-  if (hole === undefined || (!hole && event?.scoring !== 'centre'))
-    return { issue: { code: 'hole-size', params: {} } }
+  if (hole === undefined || (!hole && event?.scoring !== 'centre')) return { issue: { code: 'hole-size', params: {} } }
   const alignment = faceAlignment(face, choice.marks, group.aim)
-  if ('issue' in alignment)
-    return { issue: { code: 'ring-marks', params: { fit: alignment.issue } } }
+  if ('issue' in alignment) return { issue: { code: 'ring-marks', params: { fit: alignment.issue } } }
   const outward = event?.scoring === 'outward'
   const score = scoreOnAlignment(face, alignment, hole, outward)
   const shots = group.shots.map((s) => score(s))

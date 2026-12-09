@@ -1,38 +1,17 @@
 // XLSX workbooks (ECMA-376 Part 1 SpreadsheetML, Part 2 Open Packaging Conventions; https://ecma-international.org/publications-and-standards/standards/ecma-376/) read into rows of cell text, no styles, number formats or formulas applied
-import {
-  type CellBudget,
-  type CellPlace,
-  clean,
-  placeCell,
-  type Workbook,
-  type Worksheet,
-} from './cells.ts'
+import { type CellBudget, type CellPlace, clean, placeCell, type Workbook, type Worksheet } from './cells.ts'
 import { type FileDiagnostic, locatedError, ReaderError, refuseFile } from './diagnostics.ts'
-import {
-  maxCellCharacters,
-  maxCells,
-  maxElements,
-  maxTotalSize,
-  maxXmlCharacters,
-} from './limits.ts'
+import { maxCellCharacters, maxCells, maxElements, maxTotalSize, maxXmlCharacters } from './limits.ts'
 import { readXls } from './xls.ts'
 import { parseXml, scanXml, type XmlBudget, type XmlElement } from './xml.ts'
-import {
-  type Archive,
-  type Inflate,
-  inflateRaw,
-  readEntry,
-  type ZipEntry,
-  zipEntries,
-} from './zip.ts'
+import { type Archive, type Inflate, inflateRaw, readEntry, type ZipEntry, zipEntries } from './zip.ts'
 
 // assumed bound, not a cited one, for the relationships and workbook parts read into an element tree
 const maxTreePartSize = 1024 * 1024
 
 const zipSignature = [0x50, 0x4b, 0x03, 0x04]
 const legacySignature = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
-const startsWith = (bytes: Uint8Array, signature: number[]) =>
-  signature.every((b, i) => bytes[i] === b)
+const startsWith = (bytes: Uint8Array, signature: number[]) => signature.every((b, i) => bytes[i] === b)
 
 /** True for bytes starting with a ZIP local header or the legacy Excel (OLE2) signature. */
 export function isWorkbook(bytes: Uint8Array): boolean {
@@ -59,8 +38,7 @@ function resolveTarget(source: string, target: string): string {
 }
 
 /** Column number of the letters of a cell reference, bijective base 26 (`A` 1, `IV` 256). */
-const columnOf = (letters: string) =>
-  Array.from(letters).reduce((col, l) => col * 26 + l.charCodeAt(0) - 64, 0)
+const columnOf = (letters: string) => Array.from(letters).reduce((col, l) => col * 26 + l.charCodeAt(0) - 64, 0)
 
 /** The shared string a cell's `v` text indexes; refused when the index is not in the table. */
 function sharedString(text: string, strings: string[], at: () => CellPlace): string {
@@ -127,12 +105,7 @@ function countCellChild(cell: CellState, name: string): void {
 }
 
 /** Places a closed cell in its row by its reference, or after the cells so far without one. */
-function closeCell(
-  cell: CellState,
-  cells: string[],
-  strings: string[],
-  remaining: CellBudget,
-): void {
+function closeCell(cell: CellState, cells: string[], strings: string[], remaining: CellBudget): void {
   const ref = cell.r
   let column = cells.length + 1
   if (ref !== undefined) {
@@ -148,12 +121,7 @@ function closeCell(
 const sheetPath = ['sheetData', 'row', 'c']
 
 /** One pass over the `row` children of the root's first `sheetData` and their `c` children; `remaining` counts down the cells (gaps included) and characters every worksheet may still produce, a shared string at each cell that refers to it; each cell is placed when its element closes. */
-function sheetRows(
-  text: string,
-  strings: string[],
-  remaining: CellBudget,
-  xmlRemaining: XmlBudget,
-): string[][] {
+function sheetRows(text: string, strings: string[], remaining: CellBudget, xmlRemaining: XmlBudget): string[][] {
   const rows: string[][] = []
   let sheetData: 'before' | 'open' | 'after' = 'before'
   let cells: string[] | undefined
@@ -203,10 +171,8 @@ type ReadPart = <T>(name: string, read: (text: string) => T, limit?: number) => 
 
 /** The refusal of the XML limit a shared budget ran out of, or undefined while it holds. */
 function exhausted(xmlRemaining: XmlBudget, part: string): FileDiagnostic | undefined {
-  if (xmlRemaining.elements < 0)
-    return { code: 'xmlElementsExceeded', params: { max: maxElements, part } }
-  if (xmlRemaining.characters < 0)
-    return { code: 'xmlCharactersExceeded', params: { max: maxXmlCharacters, part } }
+  if (xmlRemaining.elements < 0) return { code: 'xmlElementsExceeded', params: { max: maxElements, part } }
+  if (xmlRemaining.characters < 0) return { code: 'xmlCharactersExceeded', params: { max: maxXmlCharacters, part } }
   return undefined
 }
 
@@ -240,10 +206,7 @@ interface Relationship {
 }
 
 /** Of the part `source` (`''` for the package), targets resolved, read as an element tree by `tree`; a repeated relationship id is refused. */
-async function readRelationships(
-  tree: (name: string) => Promise<XmlElement>,
-  source: string,
-): Promise<Relationship[]> {
+async function readRelationships(tree: (name: string) => Promise<XmlElement>, source: string): Promise<Relationship[]> {
   const slash = source.lastIndexOf('/')
   const path = `${source.slice(0, slash + 1)}_rels/${source.slice(slash + 1)}.rels`
   const all = elements(await tree(path), 'Relationship').map((r) => r.attributes)
@@ -300,13 +263,9 @@ async function readWorksheets(
  * worksheets in workbook order with their names and cell text. Only the relationships, workbook,
  * shared strings and worksheet parts of an XLSX archive are read.
  */
-export async function readWorkbook(
-  bytes: Uint8Array,
-  options: { inflate?: Inflate } = {},
-): Promise<Workbook> {
+export async function readWorkbook(bytes: Uint8Array, options: { inflate?: Inflate } = {}): Promise<Workbook> {
   if (startsWith(bytes, legacySignature)) return readXls(bytes)
-  if (!options.inflate && typeof DecompressionStream === 'undefined')
-    refuseFile('noDecompressionStream')
+  if (!options.inflate && typeof DecompressionStream === 'undefined') refuseFile('noDecompressionStream')
   const inflate = options.inflate ?? inflateRaw
   const entries = zipEntries(bytes)
   const budget = { left: maxTotalSize }
@@ -316,9 +275,7 @@ export async function readWorkbook(
   const office = (await readRelationships(tree, '')).find((r) => r.type.endsWith('/officeDocument'))
   if (!office) refuseFile('noWorkbookPart', { part: '_rels/.rels' })
   // only the sheet attributes are kept, so the workbook tree can be collected
-  const sheetList = elements(elements(await tree(office.target), 'sheets')[0], 'sheet').map(
-    (s) => s.attributes,
-  )
+  const sheetList = elements(elements(await tree(office.target), 'sheets')[0], 'sheet').map((s) => s.attributes)
   const rels = await readRelationships(tree, office.target)
   const shared = rels.find((r) => r.type.endsWith('/sharedStrings'))
   const declared = [shared, ...rels.filter((r) => r.type.endsWith('/worksheet'))].reduce(
@@ -326,14 +283,7 @@ export async function readWorkbook(
     0,
   )
   if (declared > budget.left) refuseFile('partsTooLarge', { max: maxTotalSize })
-  const strings = shared
-    ? await part(shared.target, (text) => sharedStrings(text, xmlRemaining))
-    : []
-  const worksheets = await readWorksheets(
-    part,
-    { office: office.target, sheetList, rels },
-    strings,
-    xmlRemaining,
-  )
+  const strings = shared ? await part(shared.target, (text) => sharedStrings(text, xmlRemaining)) : []
+  const worksheets = await readWorksheets(part, { office: office.target, sheetList, rels }, strings, xmlRemaining)
   return { worksheets }
 }

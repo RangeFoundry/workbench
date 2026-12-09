@@ -26,19 +26,8 @@ import { checkEventTypes } from './event-types.ts'
 import { checkFederations } from './federations.ts'
 import { checkFittedSources } from './load-tables.ts'
 import { checkNames, type LocatedFinding } from './names.ts'
-import {
-  checkBullet,
-  checkCapacity,
-  checkCase,
-  checkChronoSession,
-  checkPowder,
-  checkSpec,
-} from './plausibility.ts'
-import {
-  checkPublishedLoadPlausibility,
-  checkPublishedLoads,
-  type LocatedPublishedLoads,
-} from './published-loads.ts'
+import { checkBullet, checkCapacity, checkCase, checkChronoSession, checkPowder, checkSpec } from './plausibility.ts'
+import { checkPublishedLoadPlausibility, checkPublishedLoads, type LocatedPublishedLoads } from './published-loads.ts'
 import {
   checkCartridgeReferences,
   checkDefaultCapacityReferences,
@@ -109,8 +98,7 @@ type Sourced = { id: string; provenance?: Provenance | undefined }
 function checkSourceCoverage(bundle: Bundle, errors: string[]) {
   const check = (dir: string, records: readonly Sourced[], kind?: FieldClassKind) => {
     for (const record of records) {
-      for (const error of checkCoverage(record, kind))
-        errors.push(`${dir}/${record.id}.json: ${error}`)
+      for (const error of checkCoverage(record, kind)) errors.push(`${dir}/${record.id}.json: ${error}`)
     }
   }
   check('manufacturers', bundle.manufacturers, 'manufacturer')
@@ -136,8 +124,7 @@ function checkSourceCoverage(bundle: Bundle, errors: string[]) {
     ['range', bundle.rangeFirings],
     ['target-faces', bundle.targetFaces],
   ] as const) {
-    for (const record of records)
-      if (!record.provenance) errors.push(`${dir}/${record.id}.json: needs provenance`)
+    for (const record of records) if (!record.provenance) errors.push(`${dir}/${record.id}.json: needs provenance`)
   }
 }
 
@@ -166,18 +153,13 @@ const located = (dir: string, id: string, findings: { finding: string; message: 
 const findingLine = (f: LocatedFinding) => `${f.file}: ${f.finding}: ${f.message}`
 
 /** The plausibility findings of the powders. */
-const powderFindings = (bundle: Bundle) =>
-  bundle.powders.flatMap((p) => located('powders', p.id, checkPowder(p)))
+const powderFindings = (bundle: Bundle) => bundle.powders.flatMap((p) => located('powders', p.id, checkPowder(p)))
 
 /** The plausibility findings of the bullets. */
-const bulletFindings = (bundle: Bundle) =>
-  bundle.bullets.flatMap((b) => located('bullets', b.id, checkBullet(b)))
+const bulletFindings = (bundle: Bundle) => bundle.bullets.flatMap((b) => located('bullets', b.id, checkBullet(b)))
 
 /** The plausibility findings of the published loads, each with its load id. */
-const publishedWarnings = (
-  published: LocatedPublishedLoads[],
-  cartridges: Map<string, Cartridge>,
-) =>
+const publishedWarnings = (published: LocatedPublishedLoads[], cartridges: Map<string, Cartridge>) =>
   published.flatMap(({ folder, file }) =>
     checkPublishedLoadPlausibility(file, cartridges.get(folder)).map(
       (f) => `loads/${folder}/${file.id}.json: loads ${f.load}: ${f.finding}: ${f.message}`,
@@ -185,17 +167,11 @@ const publishedWarnings = (
   )
 
 /** The findings of duplicate names, cases, capacities, powders and sessions; each is an error. With `dataSet`, names and powders are left out. */
-function collectFindings(
-  bundle: Bundle,
-  cartridges: Map<string, Cartridge>,
-  dataSet: boolean,
-): LocatedFinding[] {
+function collectFindings(bundle: Bundle, cartridges: Map<string, Cartridge>, dataSet: boolean): LocatedFinding[] {
   const cartridgeOf = (ref: string) => cartridges.get(parseRef(ref)?.id ?? ref)
   return [
     ...(dataSet ? [] : checkNames(bundle)),
-    ...bundle.capacities.flatMap((c) =>
-      located('capacities', c.id, checkCapacity(c, cartridgeOf(c.cartridge))),
-    ),
+    ...bundle.capacities.flatMap((c) => located('capacities', c.id, checkCapacity(c, cartridgeOf(c.cartridge)))),
     ...bundle.cases.flatMap((c) => located('cases', c.id, checkCase(c, cartridgeOf(c.cartridge)))),
     ...(dataSet ? [] : powderFindings(bundle)),
     ...bundle.chronoSessions.flatMap((s) => located('chrono', s.id, checkChronoSession(s))),
@@ -236,13 +212,7 @@ export type RecordsRead = {
  * Cross-checks records read from a records root. Valid data has no errors; the warnings are
  * plausibility findings that do not fail validation, as a published load stays as printed.
  */
-export function checkRecords({
-  bundle,
-  published,
-  loadTables,
-  singleRoot,
-  dataSet = false,
-}: RecordsRead): {
+export function checkRecords({ bundle, published, loadTables, singleRoot, dataSet = false }: RecordsRead): {
   errors: string[]
   warnings: string[]
 } {
@@ -262,8 +232,7 @@ export function checkRecords({
   errors.push(...checkEventTypes(bundle))
   errors.push(...checkCaliberClasses(bundle))
   for (const p of bundle.powders) {
-    for (const error of checkFittedSources(p, loadTables))
-      errors.push(`powders/${p.id}.json: ${error}`)
+    for (const error of checkFittedSources(p, loadTables)) errors.push(`powders/${p.id}.json: ${error}`)
   }
   plausibility.push(...bulletFindings(bundle).map(findingLine))
   checkReferences(bundle, ids, loadTables, errors)

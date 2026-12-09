@@ -82,11 +82,7 @@ const focusable = 'a[href], input:not(:disabled), [tabindex]'
 
 /** The first focusable element of `scope` that is rendered (not under `display: none`). */
 const focusableIn = (scope: ParentNode | null) =>
-  scope
-    ? [...scope.querySelectorAll<HTMLElement>(focusable)].find(
-        (el) => el.getClientRects().length > 0,
-      )
-    : undefined
+  scope ? [...scope.querySelectorAll<HTMLElement>(focusable)].find((el) => el.getClientRects().length > 0) : undefined
 
 /** Up and down keep the column (the name's link where that cell holds nothing to focus); a cell is a `td[data-col]` or a phone row's action, hidden ones skipped; `reveal` renders a row outside the window. */
 function moveFocus(
@@ -98,8 +94,7 @@ function moveFocus(
   const row = cell?.closest<HTMLElement>('tr[data-row]')
   if (!cell || !row || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
   let next: HTMLElement | null | undefined
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp')
-    next = verticalTarget(e, row, cell, rows, reveal)
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') next = verticalTarget(e, row, cell, rows, reveal)
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') next = sideTarget(e.key, row, cell)
   else return
   if (!next) return
@@ -116,13 +111,11 @@ function verticalTarget(
   reveal: (id: string, col: string) => void,
 ) {
   // aria-rowindex is the index in `rows` plus 2 (the head row is 1)
-  const id =
-    rows[Number(row.getAttribute('aria-rowindex')) - 2 + (e.key === 'ArrowDown' ? 1 : -1)]?.id
+  const id = rows[Number(row.getAttribute('aria-rowindex')) - 2 + (e.key === 'ArrowDown' ? 1 : -1)]?.id
   if (!id) return
   // the focused row can leave the DOM with the reveal, so look in the tbody
   const body = e.currentTarget
-  const find = () =>
-    [...body.querySelectorAll<HTMLElement>('tr[data-row]')].find((r) => r.dataset.id === id)
+  const find = () => [...body.querySelectorAll<HTMLElement>('tr[data-row]')].find((r) => r.dataset.id === id)
   let target = find()
   if (!target) {
     flushSync(() => reveal(id, cell.dataset.col ?? ''))
@@ -173,10 +166,7 @@ export function useListState(facetKeys: readonly string[] = noFacetKeys) {
     if (next !== search) address.replaceSearch(next)
     keepListSearch(route, next)
   }, [state, facetKeys, route, address])
-  const set = useCallback(
-    (next: Partial<DirectoryState>) => setState((s) => ({ ...s, ...next })),
-    [],
-  )
+  const set = useCallback((next: Partial<DirectoryState>) => setState((s) => ({ ...s, ...next })), [])
   const clear = useCallback(() => set({ ...noFilters, sort: state.sort }), [set, state.sort])
   return [state, set, clear] as const
 }
@@ -262,13 +252,8 @@ function useWindowedRows(count: number) {
       const height = row?.getBoundingClientRect().height || range.height || 32
       const top = tbody.getBoundingClientRect().top
       const start = Math.max(0, Math.min(count, Math.floor(-top / height) - overscan))
-      const end = Math.max(
-        start,
-        Math.min(count, Math.ceil((innerHeight - top) / height) + overscan),
-      )
-      setRange((r) =>
-        r.start === start && r.end === end && r.height === height ? r : { start, end, height },
-      )
+      const end = Math.max(start, Math.min(count, Math.ceil((innerHeight - top) / height) + overscan))
+      setRange((r) => (r.start === start && r.end === end && r.height === height ? r : { start, end, height }))
     }
     update()
     document.addEventListener('scroll', update, { capture: true, passive: true })
@@ -285,8 +270,7 @@ function useWindowedRows(count: number) {
 function sortedRows<T>(rows: readonly T[], columns: DirectoryColumn<T>[], sort: DirectorySort) {
   const by = columns.find((c) => c.key === sort?.column)
   const { compare } = by ?? {}
-  if (sort && compare)
-    return rows.toSorted((a, b) => (sort.dir === 'ascending' ? 1 : -1) * compare(a, b))
+  if (sort && compare) return rows.toSorted((a, b) => (sort.dir === 'ascending' ? 1 : -1) * compare(a, b))
   return sort && by?.value ? sortRows(rows, (r) => by.value?.(r) ?? undefined, sort.dir) : rows
 }
 
@@ -301,15 +285,12 @@ function keepStop(
   body: HTMLElement | null,
   stopId: string | undefined,
   link: string,
-  setNav: (
-    update: (n: { id: string; col: string } | null) => { id: string; col: string } | null,
-  ) => void,
+  setNav: (update: (n: { id: string; col: string } | null) => { id: string; col: string } | null) => void,
 ) {
   const ensureStop = () => {
     const stops = body?.querySelectorAll<HTMLInputElement>('[tabindex="0"]') ?? []
     const live = [...stops].some((el) => !el.disabled && el.getClientRects().length > 0)
-    if (!live && stopId)
-      setNav((n) => (n?.id === stopId && n.col === link ? n : { id: stopId, col: link }))
+    if (!live && stopId) setNav((n) => (n?.id === stopId && n.col === link ? n : { id: stopId, col: link }))
   }
   ensureStop()
   window.addEventListener('resize', ensureStop)
@@ -325,9 +306,7 @@ function cellAt(target: EventTarget) {
 
 /** True when a blur leaves the table body; a window or tab switch blurs with no `relatedTarget` but keeps the element active. */
 const focusLeft = (e: FocusEvent<HTMLElement>) =>
-  !e.currentTarget.contains(e.relatedTarget) &&
-  document.activeElement !== e.target &&
-  document.hasFocus()
+  !e.currentTarget.contains(e.relatedTarget) && document.activeElement !== e.target && document.hasFocus()
 
 /** The indexes of the rows to render: the window and the row that holds focus, kept outside it. */
 function visibleIndexes(pinned: number, from: number, to: number, count: number) {
@@ -355,9 +334,7 @@ function scrollToTop(el: HTMLElement | null) {
 const filledColumns = <T,>(columns: DirectoryColumn<T>[], rows: readonly T[], link: string) =>
   rows.length === 0
     ? columns
-    : columns.filter(
-        (c) => c.key === link || !c.value || rows.some((r) => (c.value?.(r) ?? '') !== ''),
-      )
+    : columns.filter((c) => c.key === link || !c.value || rows.some((r) => (c.value?.(r) ?? '') !== ''))
 
 /** From 62em the table is the page's scroll box; rows are windowed (the DOM holds the rows in view), headers sort ascending, descending, then in list order; print shows the first `printCap` rows and says so. */
 export function DirectoryTable<T extends { id: string }>({
@@ -422,14 +399,7 @@ export function DirectoryTable<T extends { id: string }>({
   const pick = (row: T, range: boolean) => {
     if (!selection) return
     selection.onChange(
-      pickRange(
-        shown,
-        selection.ids,
-        range ? anchor.current : undefined,
-        row.id,
-        selection.max,
-        selection.can,
-      ),
+      pickRange(shown, selection.ids, range ? anchor.current : undefined, row.id, selection.max, selection.can),
     )
     anchor.current = row.id
   }
@@ -476,9 +446,7 @@ export function DirectoryTable<T extends { id: string }>({
               className={
                 c.key === link
                   ? 'name-cell'
-                  : [c.screenOnly && 'screen-only', c.wide && 'wide-only']
-                      .filter(Boolean)
-                      .join(' ') || undefined
+                  : [c.screenOnly && 'screen-only', c.wide && 'wide-only'].filter(Boolean).join(' ') || undefined
               }
               data-sorted={sort?.column === c.key || undefined}
               style={c.width ? ({ '--w': c.width } as CSSProperties) : undefined}
@@ -490,9 +458,7 @@ export function DirectoryTable<T extends { id: string }>({
           <tr aria-rowindex={1}>
             {selection && (
               <th scope="col" className="select-cell">
-                <span className="visually-hidden">
-                  {i18n._({ id: 'directoryTable.select', message: 'Select' })}
-                </span>
+                <span className="visually-hidden">{i18n._({ id: 'directoryTable.select', message: 'Select' })}</span>
               </th>
             )}
             {columns.map((c) => (
@@ -579,10 +545,7 @@ export function DirectoryTable<T extends { id: string }>({
 }
 
 /** A column's help in the shown language, its messages joined with a space. */
-export const helpText = (
-  help: MessageDescriptor | readonly MessageDescriptor[] | string,
-  i18n: I18n,
-) =>
+export const helpText = (help: MessageDescriptor | readonly MessageDescriptor[] | string, i18n: I18n) =>
   typeof help === 'string' ? help : ('id' in help ? [help] : help).map((m) => i18n._(m)).join(' ')
 
 const nextSort = (key: string, dir: 'ascending' | 'descending' | undefined): DirectorySort => {
@@ -614,12 +577,7 @@ function HeadCell<T>({
   const { i18n } = useLingui()
   const dir = sort?.column === c.key ? sort.dir : undefined
   return (
-    <th
-      scope="col"
-      aria-sort={dir}
-      className={cellClass(c, link)}
-      data-help={c.help ? '' : undefined}
-    >
+    <th scope="col" aria-sort={dir} className={cellClass(c, link)} data-help={c.help ? '' : undefined}>
       {c.head && <span className="th-end">{c.head}</span>}
       {c.value ? (
         <Tooltip
@@ -700,12 +658,7 @@ function DirectoryRow<T extends { id: string }>({
       )}
       {columns.map((c) =>
         c.key === link ? (
-          <td
-            key={c.key}
-            data-col={c.key}
-            className="name-cell"
-            data-action={action ? '' : undefined}
-          >
+          <td key={c.key} data-col={c.key} className="name-cell" data-action={action ? '' : undefined}>
             {/* no prefetch: a long list of links; a click fetches the page */}
             <Link
               href={href(row)}
@@ -728,11 +681,7 @@ function DirectoryRow<T extends { id: string }>({
           <td
             key={c.key}
             data-col={c.key}
-            className={cellClass(
-              c,
-              link,
-              Boolean(c.dim && previous && c.value?.(previous) === c.value?.(row)),
-            )}
+            className={cellClass(c, link, Boolean(c.dim && previous && c.value?.(previous) === c.value?.(row)))}
           >
             <Cell>{c.cell(row, tabIndexOf(row, c.key))}</Cell>
           </td>
@@ -756,9 +705,7 @@ function Cell({ children }: { children: ReactNode }) {
   return children === '' || children == null ? (
     <span className="missing">
       <span aria-hidden="true">-</span>
-      <span className="visually-hidden">
-        {i18n._({ id: 'directoryTable.missing', message: 'n/a' })}
-      </span>
+      <span className="visually-hidden">{i18n._({ id: 'directoryTable.missing', message: 'n/a' })}</span>
     </span>
   ) : (
     children
@@ -891,17 +838,14 @@ function SortSelect({
       value={sort ? `${sort.column} ${sort.dir}` : null}
       onChange={(v) => {
         const [column, dir] = v?.split(' ') ?? []
-        onSort(
-          column && (dir === 'ascending' || dir === 'descending') ? { column, dir } : undefined,
-        )
+        onSort(column && (dir === 'ascending' || dir === 'descending') ? { column, dir } : undefined)
       }}
     />
   )
 }
 
 /** Moves the focus to the search box: where it goes when the control that held it is removed. */
-export const focusSearch = () =>
-  document.querySelector<HTMLInputElement>('.directory-search input')?.focus()
+export const focusSearch = () => document.querySelector<HTMLInputElement>('.directory-search input')?.focus()
 
 /** A scope the page was opened with (a cartridge's fit, a federation): named, with a button that lifts it. */
 export type Scope = { label: string; onRemove: () => void }

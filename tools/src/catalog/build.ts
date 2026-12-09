@@ -13,8 +13,7 @@ if (errors.length > 0) {
   for (const error of errors) console.error(error)
   process.exit(1)
 }
-if (extra)
-  console.warn(`catalog bundle with the records of ${extra}: an e2e build, never one to ship`)
+if (extra) console.warn(`catalog bundle with the records of ${extra}: an e2e build, never one to ship`)
 // the catalog package ships the bundle as `@rangefoundry/catalog/bundle.json`
 const dist = join(repository, 'packages', 'catalog', 'dist')
 writeFileSync(join(dist, 'bundle.json'), `${JSON.stringify(bundle)}\n`)

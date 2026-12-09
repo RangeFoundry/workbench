@@ -11,12 +11,7 @@ loadEnglish(englishMessages)
 /** A field's number, `undefined` while empty. */
 const typed = (v: number | string) => (typeof v === 'number' ? v : undefined)
 
-const below: ('label' | 'input' | 'description' | 'error')[] = [
-  'label',
-  'input',
-  'description',
-  'error',
-]
+const below: ('label' | 'input' | 'description' | 'error')[] = ['label', 'input', 'description', 'error']
 
 // the match sense of Events, not the competition events: a context the runtime type lacks
 const eventsLabel = /*i18n*/ { id: 'matchRounds.events', context: 'match', message: 'Events' }
@@ -39,10 +34,7 @@ export function MatchRounds({ course }: { course: MatchCourse }) {
   const whole = { min: 0, allowDecimal: false, allowNegative: false, hideControls: true }
   // a field's description under it: the fields of the row stay level
   return (
-    <Panel
-      id="match-rounds"
-      title={i18n._({ id: 'matchRounds.title', message: 'Rounds for a match' })}
-    >
+    <Panel id="match-rounds" title={i18n._({ id: 'matchRounds.title', message: 'Rounds for a match' })}>
       {course.shots !== undefined && (
         <p className="record-note">
           {i18n._({

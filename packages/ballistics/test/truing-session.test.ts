@@ -60,9 +60,7 @@ function intervalWidth(p: RangeStringParameter): number {
 const oneImpact = (y: number) => ({
   shot: nominal,
   clickValue: click,
-  entries: [
-    { kind: 'impact' as const, range: 100, value: y, shotCount: 4, standardDeviation: 0.016 },
-  ],
+  entries: [{ kind: 'impact' as const, range: 100, value: y, shotCount: 4, standardDeviation: 0.016 }],
 })
 
 /** The fit of `oneImpact(y)` with the zero offset and a prior of sigma `s` on it. */
@@ -120,10 +118,7 @@ describe('zero offset', () => {
 
 describe('zero offset without information', () => {
   it('reports the offset as weak when a single distance cannot separate it from the velocity', () => {
-    const plan = planTruingStrings(
-      { ...planOf([300], []), chronograph: undefined },
-      { fitZeroOffset: true },
-    )
+    const plan = planTruingStrings({ ...planOf([300], []), chronograph: undefined }, { fitZeroOffset: true })
     expect(find(plan, 'zeroOffset').status).toBe('weak')
     expect(find(plan, 'muzzleVelocity').status).toBe('weak')
     expect(plan.confounded).toContain('zeroOffset')
@@ -150,10 +145,7 @@ describe('zero offset maxZeroSigma', () => {
   const sigma = 8e-5
 
   it('names an offset above the limit weak and imprecise', () => {
-    const plan = planTruingStrings(
-      { ...zeroPlan, entries },
-      { ...offsetOptions, maxZeroSigma: 7.9e-5 },
-    )
+    const plan = planTruingStrings({ ...zeroPlan, entries }, { ...offsetOptions, maxZeroSigma: 7.9e-5 })
     const p = find(plan, 'zeroOffset')
     expect(p.standardUncertainty).toBeCloseTo(sigma, 9)
     expect(p.status).toBe('weak')
@@ -167,9 +159,7 @@ describe('zero offset maxZeroSigma', () => {
     const fit = fitTruingStrings(
       {
         ...data,
-        entries: [
-          { kind: 'impact', range: 100, value: 0.02, shotCount: 4, standardDeviation: 0.016 },
-        ],
+        entries: [{ kind: 'impact', range: 100, value: 0.02, shotCount: 4, standardDeviation: 0.016 }],
       },
       { ...offsetOptions, maxZeroSigma: 7.9e-5 },
     )
@@ -179,18 +169,15 @@ describe('zero offset maxZeroSigma', () => {
   })
 
   it('names an offset just below the limit identified', () => {
-    const plan = planTruingStrings(
-      { ...zeroPlan, entries },
-      { ...offsetOptions, maxZeroSigma: 8.1e-5 },
-    )
+    const plan = planTruingStrings({ ...zeroPlan, entries }, { ...offsetOptions, maxZeroSigma: 8.1e-5 })
     expect(find(plan, 'zeroOffset').status).toBe('identified')
     expect(find(plan, 'zeroOffset').reasons).toEqual([])
   })
 
   it('rejects a limit that is not positive', () => {
-    expect(() =>
-      planTruingStrings({ ...zeroPlan, entries }, { ...offsetOptions, maxZeroSigma: 0 }),
-    ).toThrow('maxZeroSigmaNotPositive')
+    expect(() => planTruingStrings({ ...zeroPlan, entries }, { ...offsetOptions, maxZeroSigma: 0 })).toThrow(
+      'maxZeroSigmaNotPositive',
+    )
   })
 })
 
@@ -246,9 +233,7 @@ describe('priors and the statuses', () => {
       { priors: { muzzleVelocity: 0.01, dragFactor: 0.05 } },
     )
     expect(plan.parameters.map((p) => p.status)).toEqual(
-      planTruingStrings({ ...planOf([300], []), chronograph: undefined }).parameters.map(
-        (p) => p.status,
-      ),
+      planTruingStrings({ ...planOf([300], []), chronograph: undefined }).parameters.map((p) => p.status),
     )
   })
 
@@ -259,9 +244,7 @@ describe('priors and the statuses', () => {
         issue: { code: 'priorNotPositive', params: { name: 'dragFactor' } },
       }),
     )
-    expect(() => fitTruingStrings(data, { priors: { zeroOffset: 1e-4 } })).toThrow(
-      'zeroOffsetPriorWithoutFit',
-    )
+    expect(() => fitTruingStrings(data, { priors: { zeroOffset: 1e-4 } })).toThrow('zeroOffsetPriorWithoutFit')
   })
 })
 
@@ -283,12 +266,7 @@ describe('priors coverage', () => {
         priorOptions,
         seeds,
       )
-      expect(Object.keys(covered)).toEqual([
-        'muzzleVelocity',
-        'dragFactor',
-        'clickValue',
-        'zeroOffset',
-      ])
+      expect(Object.keys(covered)).toEqual(['muzzleVelocity', 'dragFactor', 'clickValue', 'zeroOffset'])
       for (const c of Object.values(covered)) {
         expect(c / seeds).toBeGreaterThan(0.95 - tolerance(seeds))
         expect(c / seeds).toBeLessThan(0.95 + tolerance(seeds))

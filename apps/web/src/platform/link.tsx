@@ -17,10 +17,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 const served = (path: string) => base + path.replace(/\/?(?=[?#]|$)/, '/')
 
 /** A left click without a modifier on a link that opens in this tab, which the link handles itself. */
-const inApp = (
-  event: MouseEvent<HTMLAnchorElement>,
-  anchor: AnchorHTMLAttributes<HTMLAnchorElement>,
-) =>
+const inApp = (event: MouseEvent<HTMLAnchorElement>, anchor: AnchorHTMLAttributes<HTMLAnchorElement>) =>
   event.button === 0 &&
   !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) &&
   (!anchor.target || anchor.target === '_self') &&

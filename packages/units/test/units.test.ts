@@ -1,28 +1,16 @@
 import * as fc from 'fast-check'
 import { expect, expectTypeOf, it } from 'vitest'
-import {
-  fromSi,
-  type QuantityKind,
-  type Si,
-  type Stored,
-  siMaps,
-  toSi,
-  units,
-} from '../src/index.ts'
+import { fromSi, type QuantityKind, type Si, type Stored, siMaps, toSi, units } from '../src/index.ts'
 
 const kinds = Object.keys(units) as QuantityKind[]
 
 it('round-trips every quantity kind between stored unit and SI', () => {
   fc.assert(
-    fc.property(
-      fc.constantFrom(...kinds),
-      fc.double({ min: -1e9, max: 1e9, noNaN: true }),
-      (kind, x) => {
-        const back = fromSi(kind, toSi(kind, x))
-        const scale = Math.max(1, Math.abs(x), siMaps[kind].offset / siMaps[kind].factor)
-        expect(Math.abs(back - x)).toBeLessThanOrEqual(1e-12 * scale)
-      },
-    ),
+    fc.property(fc.constantFrom(...kinds), fc.double({ min: -1e9, max: 1e9, noNaN: true }), (kind, x) => {
+      const back = fromSi(kind, toSi(kind, x))
+      const scale = Math.max(1, Math.abs(x), siMaps[kind].offset / siMaps[kind].factor)
+      expect(Math.abs(back - x)).toBeLessThanOrEqual(1e-12 * scale)
+    }),
   )
 })
 

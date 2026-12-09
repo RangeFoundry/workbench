@@ -25,11 +25,7 @@ export const notJsonMessage = 'The file is not JSON.'
 export const notDataFileMessage = 'The file is not a RangeFoundry data file.'
 
 /** Invalid records ride along under `invalid`, outside the format the schema reads. */
-export const userDataText = (
-  records: UserRecord[],
-  files?: EmbeddedFile[] | undefined,
-  invalid?: InvalidRecord[],
-) =>
+export const userDataText = (records: UserRecord[], files?: EmbeddedFile[] | undefined, invalid?: InvalidRecord[]) =>
   userDataFileText(
     records,
     files,
@@ -209,11 +205,7 @@ export function makersToCarry(
 const content = (r: UserRecord) => canonicalJson({ kind: r.kind, name: r.name, data: r.data })
 
 /** `blocked` by an invalid stored record of the id, which nothing may overwrite. */
-export function planImport(
-  incoming: UserRecord[],
-  stored: UserRecord[],
-  invalid: readonly InvalidRecord[] = [],
-) {
+export function planImport(incoming: UserRecord[], stored: UserRecord[], invalid: readonly InvalidRecord[] = []) {
   const byId = new Map(stored.map((r) => [r.id, r]))
   const held = new Set(invalid.map((i) => i.id))
   const added: UserRecord[] = []

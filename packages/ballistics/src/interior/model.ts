@@ -3,13 +3,7 @@
 import { bisect, InputError, kineticEnergy, nth } from '@rangefoundry/statistics'
 
 import { icao } from '../exterior/atmosphere.ts'
-import {
-  type Rhs,
-  type Rk45Event,
-  type Rk45Options,
-  type Rk45Problem,
-  rk45,
-} from '../exterior/rk45.ts'
+import { type Rhs, type Rk45Event, type Rk45Options, type Rk45Problem, rk45 } from '../exterior/rk45.ts'
 import { overlay, type Settings } from '../settings.ts'
 import { type Burn, burnError, burnForm } from './form.ts'
 import { wornVolume } from './throat-wear.ts'
@@ -115,8 +109,7 @@ export const convectiveDefaults = { wallTemperature: 300, viscosity: 6e-5, prand
 export function leakFlowFactor(gamma: number, ratio: number): number {
   const k = gamma
   if (!(ratio < 1)) return 0
-  if (ratio <= (2 / (k + 1)) ** (k / (k - 1)))
-    return Math.sqrt(k) * (2 / (k + 1)) ** ((k + 1) / (2 * (k - 1)))
+  if (ratio <= (2 / (k + 1)) ** (k / (k - 1))) return Math.sqrt(k) * (2 / (k + 1)) ** ((k + 1) / (2 * (k - 1)))
   return Math.sqrt(((2 * k) / (k - 1)) * (ratio ** (2 / k) - ratio ** ((k + 1) / k)))
 }
 
@@ -187,13 +180,7 @@ export interface InteriorEnergy {
 }
 
 /** `input` (see `field`), solid volume or gas covolume not below the chamber volume, burnout before the projectile moves, projectile velocity back to 0, integrator failure (step size or `maxSteps`), or `maxTime` reached before the muzzle (`apps/docs/docs/models/interior-m3.md`, "Limits"). */
-export type InteriorReason =
-  | 'input'
-  | 'chamberVolume'
-  | 'noShotStart'
-  | 'stuck'
-  | 'integration'
-  | 'maxTime'
+export type InteriorReason = 'input' | 'chamberVolume' | 'noShotStart' | 'stuck' | 'integration' | 'maxTime'
 
 /** An invalid run; `field` names the first invalid input field with reason `input`. */
 export type InteriorInvalid = { valid: false; reason: InteriorReason; field?: string }
@@ -309,10 +296,7 @@ function bodyChecks(load: InteriorLoad): Check[] {
 
 /** Whether an engraving profile has travels and pressures of at least 0, with rising travels. */
 const engravingValid = (profile: readonly { travel: number; pressure: number }[]) =>
-  profile.every(
-    (p, i) =>
-      nonNeg(p.travel) && nonNeg(p.pressure) && (i === 0 || p.travel > nth(profile, i - 1).travel),
-  )
+  profile.every((p, i) => nonNeg(p.travel) && nonNeg(p.pressure) && (i === 0 || p.travel > nth(profile, i - 1).travel))
 
 /** None, or a positive flame temperature with positive wall temperature, viscosity and Prandtl number where given and a factor of at least 0. */
 function heatValid(heat: InteriorLoad['heat']): boolean {
@@ -330,16 +314,11 @@ function resistanceChecks(load: InteriorLoad): Check[] {
   return [
     ['resistance.friction', resistance?.friction === undefined || nonNeg(resistance.friction)],
     ['resistance.engraving', engravingValid(resistance?.engraving ?? [])],
-    [
-      'chamber.area',
-      chamber.area === undefined ||
-        (Number.isFinite(chamber.area) && chamber.area >= chamber.boreArea),
-    ],
+    ['chamber.area', chamber.area === undefined || (Number.isFinite(chamber.area) && chamber.area >= chamber.boreArea)],
     // the chambrage form exists for the Lagrange coefficients only
     [
       'gradient',
-      gradient === undefined ||
-        (chamber.area === undefined && nonNeg(gradient.energy) && nonNeg(gradient.breech)),
+      gradient === undefined || (chamber.area === undefined && nonNeg(gradient.energy) && nonNeg(gradient.breech)),
     ],
     ['heat', heatValid(heat)],
   ]
@@ -353,10 +332,7 @@ function leakageChecks({ leakage }: InteriorLoad): Check[] {
       'leakage.area',
       leakage === undefined ||
         (leak.length > 0 &&
-          leak.every(
-            (p, i) =>
-              nonNeg(p.travel) && nonNeg(p.area) && (i === 0 || p.travel > nth(leak, i - 1).travel),
-          )),
+          leak.every((p, i) => nonNeg(p.travel) && nonNeg(p.area) && (i === 0 || p.travel > nth(leak, i - 1).travel))),
     ],
     ['leakage.backPressure', leakage?.backPressure === undefined || nonNeg(leakage.backPressure)],
     ['leakage.discharge', leakage?.discharge === undefined || nonNeg(leakage.discharge)],
@@ -482,11 +458,7 @@ interface Phase {
 }
 
 /** Linear interpolation over travel, 0 before the first and after the last point. */
-const profileAt = <T extends { travel: number }>(
-  pts: readonly T[],
-  value: (pt: T) => number,
-  x: number,
-) => {
+const profileAt = <T extends { travel: number }>(pts: readonly T[], value: (pt: T) => number, x: number) => {
   const i = pts.findIndex((pt) => pt.travel >= x)
   if (i < 0 || x < nth(pts, 0).travel) return 0
   if (i === 0) return value(nth(pts, 0))
@@ -523,17 +495,14 @@ const kinksBefore = (points: readonly { travel: number }[], xe: number) =>
 /** The gas constant of a convective heat loss, 0 for none. */
 function gasConstantOf(load: InteriorLoad, k: number) {
   const heat = load.heat ?? { model: 'none' }
-  return heat.model === 'convective'
-    ? ((k - 1) * load.propellant.specificEnergy) / heat.flameTemperature
-    : 0
+  return heat.model === 'convective' ? ((k - 1) * load.propellant.specificEnergy) / heat.flameTemperature : 0
 }
 
 /** The free volume behind the bullet, the mean pressure and the gas temperature of a scaled state. */
 function gasOf(s: Scaling, { leak, lostMass }: Leakage, gasR: number) {
   const { vc, area, xe, mc, k, eta, solid, e0, form, vr, chambrage } = s
   // the leak terms are separate summands, exactly 0 without leakage, so those results stay bit-identical
-  const freeVolume = (z: number, x: number, lost: number) =>
-    vc + area * x - solid * (1 - z) - eta * mc * z + eta * lost
+  const freeVolume = (z: number, x: number, lost: number) => vc + area * x - solid * (1 - z) - eta * mc * z + eta * lost
   const pressure = (y: Float64Array) => {
     const z = form.z(el(y, 0))
     const v = el(y, 2) * vr
@@ -556,12 +525,7 @@ function gasOf(s: Scaling, { leak, lostMass }: Leakage, gasR: number) {
 type FreeVolume = (z: number, x: number, lost: number) => number
 
 /** The convective heat flux to the barrel wall at a scaled state and mean pressure, 0 without convective heat loss. */
-function heatFluxOf(
-  load: InteriorLoad,
-  s: Scaling,
-  lostMass: Leakage['lostMass'],
-  freeVolume: FreeVolume,
-) {
+function heatFluxOf(load: InteriorLoad, s: Scaling, lostMass: Leakage['lostMass'], freeVolume: FreeVolume) {
   const { vc, area, d, xe, mc, k, solid, form, vr } = s
   const heat = load.heat ?? { model: 'none' }
   const gasR = gasConstantOf(load, k)
@@ -605,9 +569,7 @@ function leakRatesOf(s: Scaling, leakage: Leakage, freeVolume: FreeVolume, phase
     if (!phase.leaking || !(gas > 0) || !(p > 0) || !(pb > pa)) return
     const x = el(y, 1) * xe
     const rt = (p * freeVolume(z, x, lost)) / gas
-    const flow =
-      (cd * profileAt(leakPoints, (pt) => pt.area, x) * pb * leakFlowFactor(k, pa / pb)) /
-      Math.sqrt(rt)
+    const flow = (cd * profileAt(leakPoints, (pt) => pt.area, x) * pb * leakFlowFactor(k, pa / pb)) / Math.sqrt(rt)
     dy[5] = (flow * ts) / mc
     dy[6] = (flow * ((k * rt) / (k - 1) + eta * p) * ts) / e0
   }
@@ -706,12 +668,7 @@ interface RunModel {
   rhs: Rhs
 }
 
-type AddEvent = (
-  kind: EventKind,
-  eventFunction: Rk45Event['eventFunction'],
-  direction: -1 | 1,
-  index?: number,
-) => void
+type AddEvent = (kind: EventKind, eventFunction: Rk45Event['eventFunction'], direction: -1 | 1, index?: number) => void
 
 /** Central difference in tau; rk45 calls the three peak events with the same state, so the rates are kept for the last state, and a new list is made at each restart, when `moving` or `burning` may change. */
 function peakSlopes({ gas, rhs }: RunModel, size: number) {
@@ -776,12 +733,8 @@ function interiorEvents(m: RunModel, size: number, closed: boolean) {
   const slopes = peakSlopes(m, size)
   return (y: Float64Array) => {
     const list: { kind: EventKind; index: number; ev: Rk45Event }[] = []
-    const add = (
-      kind: EventKind,
-      eventFunction: Rk45Event['eventFunction'],
-      direction: -1 | 1,
-      index = 0,
-    ) => list.push({ kind, index, ev: { eventFunction, direction, terminal: kind !== 'peak' } })
+    const add = (kind: EventKind, eventFunction: Rk45Event['eventFunction'], direction: -1 | 1, index = 0) =>
+      list.push({ kind, index, ev: { eventFunction, direction, terminal: kind !== 'peak' } })
     if (!phase.moving && !closed) add('start', (_t, state) => startG(state), 1)
     if (phase.burning) addBurningEvents(m, add, y)
     if (phase.moving) addMovingEvents(m, add, y, slopes)
@@ -810,11 +763,7 @@ function energyBalance(s: Scaling, gas: Gas, y: Float64Array): InteriorEnergy {
 }
 
 /** Moves the phase past the event, a burnout also setting the burnt state at the end of the form function; true for a burnout. */
-function applyEvent(
-  { s, phase }: RunModel,
-  { kind, index }: { kind: EventKind; index: number },
-  y: Float64Array,
-) {
+function applyEvent({ s, phase }: RunModel, { kind, index }: { kind: EventKind; index: number }, y: Float64Array) {
   if (kind === 'start') phase.moving = true
   else if (kind === 'break') phase.breakIndex = index + 1
   else if (kind === 'profile') phase.profileIndex = index + 1
@@ -827,11 +776,7 @@ function applyEvent(
 }
 
 /** The state at ignition: the burnt fraction that gives the ignition pressure in the closed chamber. */
-function ignitionState(
-  load: InteriorLoad,
-  s: Scaling,
-  leak: boolean,
-): Float64Array | InteriorInvalid {
+function ignitionState(load: InteriorLoad, s: Scaling, leak: boolean): Float64Array | InteriorInvalid {
   const { vc, mc, k, eta, solid, e0, form } = s
   const pi = load.ignitionPressure
   const z0 = (pi * (vc - solid)) / ((k - 1) * e0 - pi * mc * (1 / load.propellant.density - eta))
@@ -894,8 +839,7 @@ function handleEvent(
   if (kind === 'stall') return { valid: false, reason: 'stuck' }
   if (kind === 'start') st.shotStartTime = tau * ts
   if (kind === 'burnout') st.burnout = { time: tau * ts, travel: el(y, 1) * xe }
-  if (applyEvent(d, { kind, index }, y) && !d.phase.moving && !d.closed)
-    return { valid: false, reason: 'noShotStart' }
+  if (applyEvent(d, { kind, index }, y) && !d.phase.moving && !d.closed) return { valid: false, reason: 'noShotStart' }
   st.points.push(d.point(tau, y))
   return kind === 'muzzle' || (d.closed && kind === 'burnout') ? 'done' : 'continue'
 }
@@ -906,11 +850,11 @@ function advance(d: Driver, st: RunState): InteriorInvalid | 'continue' | 'done'
   // flow at or above p_a at the start or after a restart, where the rising onset event cannot fire
   if (leak && !d.phase.leaking && pressures(st.y)[1] >= pa) d.phase.leaking = true
   const list = d.events(st.y)
-  const r = integrate(
-    { f: d.rhs, t0: st.tau, y0: st.y, events: list.map((e) => e.ev) },
-    d.options,
-    { stepsBefore: st.steps, maxTime: Math.min(st.next, d.tauMax), initialStep: st.h },
-  )
+  const r = integrate({ f: d.rhs, t0: st.tau, y0: st.y, events: list.map((e) => e.ev) }, d.options, {
+    stepsBefore: st.steps,
+    maxTime: Math.min(st.next, d.tauMax),
+    initialStep: st.h,
+  })
   if ('valid' in r) return r
   st.steps += r.steps
   st.h = r.h
@@ -957,12 +901,7 @@ function pointOf(s: Scaling, gas: Gas) {
 }
 
 /** From ignition in chunks of `outputStep`, restarted at every terminal event, until the muzzle (closed vessel: burnout). */
-function runInterior(
-  load: InteriorLoad,
-  options: InteriorOptions,
-  closed: boolean,
-  s: Scaling,
-): Run | InteriorInvalid {
+function runInterior(load: InteriorLoad, options: InteriorOptions, closed: boolean, s: Scaling): Run | InteriorInvalid {
   const { ts } = s
   const phase: Phase = {
     moving: false,
@@ -1008,11 +947,7 @@ function runInterior(
 
 const isOptionKey = (key: string): key is keyof InteriorOptions => key in interiorDefaults
 
-function simulate(
-  load: InteriorLoad,
-  options: Settings<InteriorOptions>,
-  closed: boolean,
-): Run | InteriorInvalid {
+function simulate(load: InteriorLoad, options: Settings<InteriorOptions>, closed: boolean): Run | InteriorInvalid {
   const merged = overlay(interiorDefaults, options)
   // an output step of 0 never advances the run
   const option = Object.keys(interiorDefaults)
@@ -1033,19 +968,12 @@ const peak = (points: InteriorPoint[], key: 'meanPressure' | 'basePressure' | 'b
 export const chargeTooSmallRatio = 2.2
 
 /** The peak mean pressure below `chargeTooSmallRatio` times the larger of the start and the ignition pressure, Pa (`apps/docs/docs/models/interior-m3.md`, "Limits"). */
-export function chargeTooSmall(
-  peakMeanPressure: number,
-  startPressure: number,
-  ignitionPressure: number,
-): boolean {
+export function chargeTooSmall(peakMeanPressure: number, startPressure: number, ignitionPressure: number): boolean {
   return !(peakMeanPressure >= chargeTooSmallRatio * Math.max(startPressure, ignitionPressure))
 }
 
 /** Runs the interior model on one load until muzzle exit. */
-export function interior(
-  load: InteriorLoad,
-  options: Settings<InteriorOptions> = {},
-): InteriorResult {
+export function interior(load: InteriorLoad, options: Settings<InteriorOptions> = {}): InteriorResult {
   const run = simulate(load, options, false)
   if ('valid' in run) return run
   const { points } = run
@@ -1060,8 +988,7 @@ export function interior(
     const a = nth(points, j)
     const b = nth(points, j + 1)
     tenPercentPressureTime =
-      a.time +
-      ((threshold - a.breechPressure) * (b.time - a.time)) / (b.breechPressure - a.breechPressure)
+      a.time + ((threshold - a.breechPressure) * (b.time - a.time)) / (b.breechPressure - a.breechPressure)
   }
   const muzzleEnergy = kineticEnergy(load.bullet.mass, last.velocity)
   return {
@@ -1090,10 +1017,7 @@ export function interior(
 }
 
 /** Burns the charge in the closed chamber (projectile held) until burnout. */
-export function closedVessel(
-  load: InteriorLoad,
-  options: Settings<InteriorOptions> = {},
-): ClosedVesselResult {
+export function closedVessel(load: InteriorLoad, options: Settings<InteriorOptions> = {}): ClosedVesselResult {
   const run = simulate(load, options, true)
   if ('valid' in run) return run
   const last = nth(run.points, run.points.length - 1)

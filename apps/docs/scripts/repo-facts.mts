@@ -33,10 +33,7 @@ export async function repoFacts(
       return (await get('/tags'))[0]?.name
     }
   }
-  const [info, tag] = await Promise.all([
-    get('').catch(() => undefined),
-    latestTag().catch(() => undefined),
-  ])
+  const [info, tag] = await Promise.all([get('').catch(() => undefined), latestTag().catch(() => undefined)])
   const facts: RepoFacts = {}
   if (typeof tag === 'string') facts.tag = tag
   if (typeof info?.stargazers_count === 'number') facts.stars = info.stargazers_count

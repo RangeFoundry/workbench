@@ -7,9 +7,7 @@ import { parseVelocities, sessionStrings, type TuneString } from './powder-tune.
 
 /** The choices of the tuning route opened without a powder. */
 export function powdersWithStrings(records: readonly UserRecord[]) {
-  const sessions = new Map(
-    records.flatMap((r) => (r.kind === 'session' ? [[sessionRef(r.id), r] as const] : [])),
-  )
+  const sessions = new Map(records.flatMap((r) => (r.kind === 'session' ? [[sessionRef(r.id), r] as const] : [])))
   const powders = records.flatMap((r) => {
     // a powder typed by name, no record, has no reference to choose
     if (r.kind !== 'load' || typeof r.data.powder !== 'string') return []

@@ -33,20 +33,16 @@ export function args(argv: string[]): string[] {
   })
   const pages = tokens.flatMap((token) => {
     if (token.kind === 'positional') {
-      if (!token.value.startsWith('/'))
-        throw new Error(`page path ${token.value} does not start with /`)
+      if (!token.value.startsWith('/')) throw new Error(`page path ${token.value} does not start with /`)
       return [token.value]
     }
     if (token.kind !== 'option') return []
     const name = token.value ?? ''
     if (!Object.hasOwn(presets, name))
-      throw new Error(
-        `unknown preset ${token.value}; known presets: ${Object.keys(presets).join(', ')}`,
-      )
+      throw new Error(`unknown preset ${token.value}; known presets: ${Object.keys(presets).join(', ')}`)
     return presets[name as keyof typeof presets]
   })
-  if (!pages.length)
-    throw new Error('no pages: give --preset drawing|calculators or page paths such as /workbench')
+  if (!pages.length) throw new Error('no pages: give --preset drawing|calculators or page paths such as /workbench')
   return [...new Set(pages)]
 }
 
@@ -54,9 +50,7 @@ export function args(argv: string[]): string[] {
 async function designerReady(page: Page, url: string) {
   // a new cartridge has no drawing until its base values are entered
   if (url.startsWith('/bullets/') || url.includes('from=')) {
-    await page
-      .locator('svg[aria-labelledby="designer-drawing-title"]')
-      .waitFor({ state: 'attached' })
+    await page.locator('svg[aria-labelledby="designer-drawing-title"]').waitFor({ state: 'attached' })
     if (url.includes('from=')) await page.getByText(/^Started from /).waitFor()
   }
   await page.locator('.designer').waitFor()
@@ -64,9 +58,7 @@ async function designerReady(page: Page, url: string) {
 
 const language = process.env.VISUAL_LANGUAGE
 const catalogue: Record<string, unknown> = language
-  ? JSON.parse(
-      readFileSync(new URL(`../../web/src/i18n/${language}.json`, import.meta.url), 'utf8'),
-    )
+  ? JSON.parse(readFileSync(new URL(`../../web/src/i18n/${language}.json`, import.meta.url), 'utf8'))
   : {}
 
 /** The text of the web app's page bar in the language shown; a text the catalogue lacks is English. */
@@ -94,8 +86,7 @@ async function withoutDefaults(page: Page) {
   // Copy link writes the link into the address bar
   await (await bar(page, 'Copy link')).click()
   const link = new URL(page.url())
-  for (const key of ['propellantTemperature', 'ignitionPressure', 'startPressure'])
-    link.searchParams.delete(key)
+  for (const key of ['propellantTemperature', 'ignitionPressure', 'startPressure']) link.searchParams.delete(key)
   await page.goto(link.href)
   const powder = page.getByRole('button', { name: /^Powder/ })
   if ((await powder.getAttribute('aria-expanded')) !== 'true') await powder.click()
@@ -144,11 +135,9 @@ async function workbenchReady(page: Page) {
   // the chart code loads apart from the route; the interior chart is drawn with ECharts
   await page.locator('.echart svg').first().waitFor()
   // filling a field scrolls the inputs region: show each region from its top
-  await page
-    .locator('.workspace-inputs, .workbench-centre, .workbench-aside')
-    .evaluateAll((regions) => {
-      for (const r of regions) r.scrollTop = 0
-    })
+  await page.locator('.workspace-inputs, .workbench-centre, .workbench-aside').evaluateAll((regions) => {
+    for (const r of regions) r.scrollTop = 0
+  })
 }
 
 /** Waits until the page shows what a person checks: the drawing, or the fixture load's result. */
@@ -166,11 +155,7 @@ async function ready(page: Page, url: string) {
   }
   // the burn-rate chart code loads apart from the route; a powder without fitted parameters and an overlay without picks have none
   if (url.startsWith('/powders/') && (await page.getByText(inLanguage(fittedCaption)).count()))
-    await page
-      .locator('.echart svg')
-      .or(page.getByText('No powder in the overlay.'))
-      .first()
-      .waitFor()
+    await page.locator('.echart svg').or(page.getByText('No powder in the overlay.')).first().waitFor()
   // the waits below name English texts
   if (language) {
     await page.waitForLoadState('networkidle')
@@ -240,9 +225,7 @@ if (import.meta.main) {
     console.error(`visual-check: ${(error as Error).message}`)
     process.exit(2)
   }
-  const root = path.resolve(
-    process.env.VISUAL_OUT ?? fileURLToPath(new URL('../visual-check-out/', import.meta.url)),
-  )
+  const root = path.resolve(process.env.VISUAL_OUT ?? fileURLToPath(new URL('../visual-check-out/', import.meta.url)))
   const shots = path.join(root, 'shots')
   rmSync(root, { recursive: true, force: true })
   mkdirSync(shots, { recursive: true })
@@ -256,8 +239,7 @@ if (import.meta.main) {
     await page.addInitScript((value) => {
       localStorage.setItem('safety-ack', value)
     }, safetyAck)
-    if (language)
-      await page.addInitScript((code) => localStorage.setItem('language', code), language)
+    if (language) await page.addInitScript((code) => localStorage.setItem('language', code), language)
     const tiles: { file: string; caption: string }[] = []
     for (const url of pages)
       for (const width of widths)
@@ -267,10 +249,7 @@ if (import.meta.main) {
           await page.goto(url)
           if (language) await page.locator(`html[lang="${language}"]`).waitFor()
           await ready(page, url)
-          const file = path.join(
-            shots,
-            `${url.slice(1).replaceAll('/', '_') || 'home'}__${theme}__${width}.png`,
-          )
+          const file = path.join(shots, `${url.slice(1).replaceAll('/', '_') || 'home'}__${theme}__${width}.png`)
           await page.screenshot({ path: file, fullPage: true, ...(await clip(page, url)) })
           tiles.push({ file, caption: `${url}<br>${theme}, ${width} px` })
           console.log(file)
@@ -288,14 +267,7 @@ if (import.meta.main) {
           }
         }
     const file = path.join(root, 'sheet.png')
-    await sheet(
-      page,
-      `${base}: ${pages.length} pages, ${tiles.length} screenshots`,
-      4,
-      312,
-      tiles,
-      file,
-    )
+    await sheet(page, `${base}: ${pages.length} pages, ${tiles.length} screenshots`, 4, 312, tiles, file)
     console.log(`${tiles.length} screenshots of ${pages.length} pages and 1 contact sheet: ${file}`)
   } finally {
     await browser.close()

@@ -75,16 +75,16 @@ describe('energy temperature', () => {
 
   it('refuses a value without a reference temperature or that is not finite', () => {
     const { temperatureSensitivity: _, ...noSensitivity } = base.propellant
-    expect(
-      interior({ ...base, propellant: { ...noSensitivity, energyTemperature: 3e-4 } }),
-    ).toMatchObject({ valid: false, reason: 'input', field: 'propellant.energyTemperature' })
+    expect(interior({ ...base, propellant: { ...noSensitivity, energyTemperature: 3e-4 } })).toMatchObject({
+      valid: false,
+      reason: 'input',
+      field: 'propellant.energyTemperature',
+    })
     expect(interior(withEnergy(Number.NaN))).toMatchObject({
       valid: false,
       reason: 'input',
       field: 'propellant.energyTemperature',
     })
-    expect(
-      interior({ ...base, propellant: { ...noSensitivity, energyTemperature: 0 } }).valid,
-    ).toBe(true)
+    expect(interior({ ...base, propellant: { ...noSensitivity, energyTemperature: 0 } }).valid).toBe(true)
   })
 })

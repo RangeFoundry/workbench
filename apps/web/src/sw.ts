@@ -37,7 +37,7 @@ const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   // its filter matches the scope as a substring: outdatedPrecaches below keeps a nested edition's precache
   precacheOptions: { cleanupOutdatedCaches: false },
-  // a new version waits until every tab is closed or the New version dialog sends SKIP_WAITING
+  // a new version waits until every tab is closed or the New version dialog sends SKIP_WAITING; the install listener below skips it over a legacy cache
   skipWaiting: false,
   clientsClaim: false,
   runtimeCaching: [
@@ -75,6 +75,15 @@ const serwist = new Serwist({
       }),
     },
   ],
+})
+
+// the earlier edition's pages have no New version dialog to end the wait
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      if ((await caches.keys()).some(isLegacyCache)) await self.skipWaiting()
+    })(),
+  )
 })
 
 self.addEventListener('activate', (event) => {

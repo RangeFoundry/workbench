@@ -1,10 +1,4 @@
-import {
-  type ChronographString,
-  fitPowder,
-  interior,
-  predictPowder,
-  stringLadder,
-} from '@rangefoundry/ballistics'
+import { type ChronographString, fitPowder, interior, predictPowder, stringLadder } from '@rangefoundry/ballistics'
 import { describe, expect, it } from 'vitest'
 import { load } from '../../../packages/ballistics/test/powder-load.ts'
 import { nth } from '../src/lib/nth.ts'
@@ -97,10 +91,8 @@ function fakeWorkers() {
 }
 
 describe('powder fit runner', () => {
-  const fitReply = (id: number) =>
-    ({ kind: 'fit', id, fit: {}, band: [] }) as unknown as PowderFitReply
-  const rangeReply = (id: number) =>
-    ({ kind: 'range', id, range: {}, confidence: {} }) as unknown as PowderFitReply
+  const fitReply = (id: number) => ({ kind: 'fit', id, fit: {}, band: [] }) as unknown as PowderFitReply
+  const rangeReply = (id: number) => ({ kind: 'range', id, range: {}, confidence: {} }) as unknown as PowderFitReply
 
   it('shows only the answer to the second of two quick edits', () => {
     const { made, create } = fakeWorkers()

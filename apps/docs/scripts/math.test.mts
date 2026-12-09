@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
 import rehypeKatex from 'rehype-katex'
 import { VFile } from 'vfile'
+import { test } from 'vitest'
 import { failOnMathErrors, katexOptions } from './math.mts'
 
 /** Runs the docs' rehype math plugins over one inline formula on line 3, in the shape remark-math hands it on. */

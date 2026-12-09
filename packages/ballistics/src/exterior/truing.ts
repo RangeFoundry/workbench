@@ -227,12 +227,7 @@ function predictSessions(
   o: Settings<TrajectoryOptions>,
   budget: StepBudget,
 ): Predictor {
-  const predictRun = (
-    u: Run,
-    trial: number[],
-    current: number[],
-    strict: boolean,
-  ): Prediction | null => {
+  const predictRun = (u: Run, trial: number[], current: number[], strict: boolean): Prediction | null => {
     predictor.trajectories++
     let t: ReturnType<typeof trajectory>
     try {
@@ -244,8 +239,7 @@ function predictSessions(
     } catch (e) {
       if (!(e instanceof InputError)) throw e
       // estimate of the current iterate, not of the candidate
-      if (budget.used >= budget.max)
-        throw new TruingError('step-budget', { estimate: estimate(current) })
+      if (budget.used >= budget.max) throw new TruingError('step-budget', { estimate: estimate(current) })
       if (strict) throw e
       return null
     }
@@ -282,9 +276,7 @@ function truingResult(
       return {
         ...s,
         value,
-        ...(fit.standardUncertainty
-          ? { standardUncertainty: value * nth(fit.standardUncertainty, k) }
-          : {}),
+        ...(fit.standardUncertainty ? { standardUncertainty: value * nth(fit.standardUncertainty, k) } : {}),
       }
     }),
     ...(fit.correlation ? { correlation: fit.correlation } : {}),
@@ -318,10 +310,7 @@ function observationScale(x: Observation): number {
 }
 
 /** The trajectory options of a fit: tight tolerances unless given, and the shared step budget. */
-function fitTrajectoryOptions(
-  rest: Settings<TrajectoryOptions>,
-  budget: StepBudget,
-): Settings<TrajectoryOptions> {
+function fitTrajectoryOptions(rest: Settings<TrajectoryOptions>, budget: StepBudget): Settings<TrajectoryOptions> {
   return {
     ...overlay<Settings<TrajectoryOptions>>(
       { relativeTolerance: 1e-10, absoluteTolerance: 1e-9, zeroTolerance: 1e-9 },
@@ -332,14 +321,9 @@ function fitTrajectoryOptions(
 }
 
 /** The predictions the solver asks for: one session's, or all of them, which `full` keeps by their values. */
-function solverPredict(
-  predictor: Predictor,
-  runs: readonly Run[],
-  full: WeakMap<readonly number[], Prediction>,
-) {
+function solverPredict(predictor: Predictor, runs: readonly Run[], full: WeakMap<readonly number[], Prediction>) {
   return (trial: number[], current: number[], run?: number): number[] | null => {
-    if (run !== undefined)
-      return predictor.predictRun(nth(runs, run), trial, current, false)?.values ?? null
+    if (run !== undefined) return predictor.predictRun(nth(runs, run), trial, current, false)?.values ?? null
     const p = predictor.predict(trial, current)
     if (p) full.set(p.values, p)
     return p?.values ?? null
@@ -347,11 +331,7 @@ function solverPredict(
 }
 
 /** On the log parameters over the stacked runs (`apps/docs/docs/models/least-squares.md`, "Levenberg-Marquardt step"; `apps/docs/docs/models/exterior-truing.md`, "Observations and cost"). */
-function leastSquares(
-  runs: readonly Run[],
-  specs: Spec[],
-  options: TruingOptions = {},
-): SessionsTruingResult {
+function leastSquares(runs: readonly Run[], specs: Spec[], options: TruingOptions = {}): SessionsTruingResult {
   const observations = runs.flatMap((u) => u.observations)
   const { maxIterations = 30, maxCondition = 1e3, maxTotalSteps = Infinity, ...rest } = options
   const np = specs.length
@@ -412,11 +392,10 @@ function checkObservations(observations: readonly Observation[]): void {
       code: 'observationRangeInvalid',
       params: { range: x.range },
     })
-    need(
-      x.standardUncertainty === undefined ||
-        (x.standardUncertainty > 0 && Number.isFinite(x.standardUncertainty)),
-      { code: 'standardUncertaintyNotPositive', params: {} },
-    )
+    need(x.standardUncertainty === undefined || (x.standardUncertainty > 0 && Number.isFinite(x.standardUncertainty)), {
+      code: 'standardUncertaintyNotPositive',
+      params: {},
+    })
   }
   const withSigma = observations.filter((x) => x.standardUncertainty !== undefined).length
   need(withSigma === 0 || withSigma === observations.length, {
@@ -451,10 +430,7 @@ const single = ({ shots, ...rest }: SessionsTruingResult): TruingResult => ({
 })
 
 /** One constant factor without knots, else one factor per knot as a custom curve (`apps/docs/docs/models/exterior-truing.md`, "Mach-dependent drag factor"); validates the knots. */
-export function dragCorrection(
-  p: Projectile,
-  knots?: readonly number[],
-): (f: number[]) => DragInput {
+export function dragCorrection(p: Projectile, knots?: readonly number[]): (f: number[]) => DragInput {
   const drag = p.drag
   if (knots === undefined)
     return (f) => {
@@ -492,9 +468,7 @@ export function dragCorrection(
         (nth(drag.bands, 0).ballisticCoefficient * p.diameter ** 2)
   // a knot replaces a base node within 1e-9 relative: a closer pair makes the cubic's node slopes rounding noise
   const near = (m: number) => knots.some((k) => Math.abs(m - k) <= 1e-9 * k)
-  const nodes = [...base.map((x) => x[0]).filter((m) => !near(m)), ...knots].toSorted(
-    (a, b) => a - b,
-  )
+  const nodes = [...base.map((x) => x[0]).filter((m) => !near(m)), ...knots].toSorted((a, b) => a - b)
   return (f) => {
     const factor: DragTable = knots.map((m, k) => [m, nth(f, k)] as const)
     return {
@@ -519,14 +493,7 @@ export function trueDrag(
 ): TruingResult {
   const { knots, fitMuzzleVelocity = false } = spec
   // the whole shot as the session shot keeps the key order of the trued shot
-  return single(
-    fitDrag(
-      shot.projectile,
-      [{ shot, observations, fitMuzzleVelocity }],
-      { knots, tag: false },
-      options,
-    ),
-  )
+  return single(fitDrag(shot.projectile, [{ shot, observations, fitMuzzleVelocity }], { knots, tag: false }, options))
 }
 
 /** One observation's predictions under the two fits of `compareTruingFits`. */
@@ -570,9 +537,7 @@ export function compareTruingFits(
       standardized: difference / (x.standardUncertainty ?? 1),
     }
   })
-  const divergence = Math.sqrt(
-    differences.reduce((s, d) => s + d.standardized ** 2, 0) / differences.length,
-  )
+  const divergence = Math.sqrt(differences.reduce((s, d) => s + d.standardized ** 2, 0) / differences.length)
   return { velocityFit, dragFit, differences, divergence }
 }
 
@@ -600,8 +565,7 @@ function fitDrag(
 ): SessionsTruingResult {
   need(sessions.length > 0, { code: 'noSession', params: {} })
   checkObservations(sessions.flatMap((x) => x.observations))
-  for (const x of sessions)
-    need(x.observations.length > 0, { code: 'sessionWithoutObservation', params: {} })
+  for (const x of sessions) need(x.observations.length > 0, { code: 'sessionWithoutObservation', params: {} })
   const drag = dragCorrection(projectile, knots)
   const specs: Spec[] = sessions.flatMap((x, k) =>
     x.fitMuzzleVelocity

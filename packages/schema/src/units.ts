@@ -1,9 +1,4 @@
-import {
-  fromSi as brandedFromSi,
-  toSi as brandedToSi,
-  type QuantityKind,
-  units,
-} from '@rangefoundry/units'
+import { fromSi as brandedFromSi, toSi as brandedToSi, type QuantityKind, units } from '@rangefoundry/units'
 import { z } from 'zod'
 import type { Exact } from './exact.ts'
 
@@ -27,8 +22,10 @@ export const fromSi: (kind: QuantityKind, si: number) => number = brandedFromSi
 const quantityKindParser = z.enum(Object.keys(units) as [QuantityKind, ...QuantityKind[]])
 
 /** Schema of a `QuantityKind`: one of the keys of `units`, such as `length` or `pressure`. */
-export const quantityKind: z.ZodEnum<z.core.util.ToEnum<QuantityKind>> =
-  quantityKindParser satisfies Exact<typeof quantityKind, typeof quantityKindParser>
+export const quantityKind: z.ZodEnum<z.core.util.ToEnum<QuantityKind>> = quantityKindParser satisfies Exact<
+  typeof quantityKind,
+  typeof quantityKindParser
+>
 
 /** The schema {@link quantity} returns. */
 export type QuantitySchema = z.ZodObject<{ value: z.ZodNumber; raw: z.ZodOptional<z.ZodString> }>
@@ -41,11 +38,7 @@ export function quantity(kind: QuantityKind, value: z.ZodNumber = z.number()): Q
   const schema = z
     .object({
       value: value.describe(`In ${units[kind]}.`),
-      raw: z
-        .string()
-        .min(1)
-        .describe('The value as written in the source, when it differed.')
-        .optional(),
+      raw: z.string().min(1).describe('The value as written in the source, when it differed.').optional(),
     })
     .meta({ unit: units[kind] })
   return schema satisfies Exact<QuantitySchema, typeof schema>

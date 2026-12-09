@@ -29,17 +29,11 @@ function arcTextFailures(layout: Layout, a: Layout['arcs'][number], what: (x: st
   const failures: string[] = []
   const l = layout.labels.find((x) => x.owner === a.owner) as Label
   const own = [...arcLines(a, 24), ...layout.segs.filter((s) => s.owner === a.owner && !s.leader)]
-  if (own.some((s) => segHitsBox(s, l)))
-    failures.push(what(`${a.owner} arc or flank through its text`))
-  if (
-    layout.arrowheads.some(
-      (t) => t.owner === a.owner && polygonsOverlap(arrowheadCorners(t), labelCorners(l)),
-    )
-  )
+  if (own.some((s) => segHitsBox(s, l))) failures.push(what(`${a.owner} arc or flank through its text`))
+  if (layout.arrowheads.some((t) => t.owner === a.owner && polygonsOverlap(arrowheadCorners(t), labelCorners(l))))
     failures.push(what(`${a.owner} arrowhead on its text`))
   for (const b of layout.arcs)
-    if (b.owner > a.owner && arcsCross(a, b))
-      failures.push(what(`${a.owner} arc crosses ${b.owner} arc`))
+    if (b.owner > a.owner && arcsCross(a, b)) failures.push(what(`${a.owner} arc crosses ${b.owner} arc`))
   return failures
 }
 

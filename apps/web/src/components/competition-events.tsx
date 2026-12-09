@@ -13,23 +13,12 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import {
-  type CompetitionEvent,
-  type EventType,
-  type UserRecord,
-  userRecord,
-} from '@rangefoundry/schema'
+import { type CompetitionEvent, type EventType, type UserRecord, userRecord } from '@rangefoundry/schema'
 import type { EventTotals, StageScore } from '@rangefoundry/shot-groups'
 import { Plus, Trash } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useAddress } from '@/platform/page-host.tsx'
-import {
-  deleteRecord,
-  putRecords,
-  storedRecord,
-  storedRecords,
-  updateRecord,
-} from '@/platform/user-store.ts'
+import { deleteRecord, putRecords, storedRecord, storedRecords, updateRecord } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { plainNumber } from '../i18n/number.ts'
@@ -89,9 +78,7 @@ type Stages = Extract<Results, { method: 'hit-factor' }>
 type Stage = Stages['stages'][number]
 
 /** On screen, in print and in the docs: the score is the person's, not an official result. */
-const ownRecordLine = msg(
-  'Your own record, not an official result. The organizer publishes the official one.',
-)
+const ownRecordLine = msg('Your own record, not an official result. The organizer publishes the official one.')
 
 /** What the browser holds for the events: the events and the records they can link. */
 interface EventsData {
@@ -141,19 +128,12 @@ function useEventsData() {
 }
 
 /** The names of an event's references, from this browser's records and the event types. */
-function namesOf(
-  data: EventsData | undefined,
-  types: readonly EventType[],
-  i18n: I18n,
-): EventNames {
-  const own = new Map(
-    [...(data?.firearms ?? []), ...(data?.loads ?? [])].map((r) => [r.id, r.name]),
-  )
+function namesOf(data: EventsData | undefined, types: readonly EventType[], i18n: I18n): EventNames {
+  const own = new Map([...(data?.firearms ?? []), ...(data?.loads ?? [])].map((r) => [r.id, r.name]))
   const named = (ref: string | undefined) =>
     ref === undefined
       ? ''
-      : (own.get(userIdOf(ref) ?? '') ??
-        i18n._({ id: 'events.notInBrowser', message: 'Not in this browser' }))
+      : (own.get(userIdOf(ref) ?? '') ?? i18n._({ id: 'events.notInBrowser', message: 'Not in this browser' }))
   return {
     type: (e) => typeOf(e, types)?.name ?? e.eventType.slice(10),
     firearm: named,
@@ -199,8 +179,7 @@ function ShotsInput({
   const [text, setText] = useState(shots?.join(' ') ?? '')
   // the text of another series (a series above was removed): show this one's shots
   const typed = parseShots(text)
-  if (typed && (typed.length ? typed.join(' ') : undefined) !== shots?.join(' '))
-    setText(shots?.join(' ') ?? '')
+  if (typed && (typed.length ? typed.join(' ') : undefined) !== shots?.join(' ')) setText(shots?.join(' ') ?? '')
   return (
     <TextInput
       label={label}
@@ -236,9 +215,7 @@ function SeriesEditor({
   const set = (i: number, s: Rings['series'][number] | undefined) =>
     onChange({
       ...results,
-      series: s
-        ? results.series.map((x, k) => (k === i ? s : x))
-        : results.series.filter((_, k) => k !== i),
+      series: s ? results.series.map((x, k) => (k === i ? s : x)) : results.series.filter((_, k) => k !== i),
     })
   return (
     <div className="event-parts">
@@ -247,9 +224,7 @@ function SeriesEditor({
         return (
           // oxlint-disable-next-line react/no-array-index-key -- series have no id; their order is their name
           <fieldset key={i} className="event-part">
-            <legend>
-              {i18n._({ id: 'events.seriesNumber', message: 'Series {n}', values: { n } })}
-            </legend>
+            <legend>{i18n._({ id: 'events.seriesNumber', message: 'Series {n}', values: { n } })}</legend>
             <Group gap="xs" align="end" wrap="wrap">
               <ShotsInput
                 label={i18n._({ id: 'events.shots', message: 'Shots' })}
@@ -341,16 +316,13 @@ function StagesEditor({
   const set = (i: number, s: Stage | undefined) =>
     onChange({
       ...results,
-      stages: s
-        ? results.stages.map((x, k) => (k === i ? s : x))
-        : results.stages.filter((_, k) => k !== i),
+      stages: s ? results.stages.map((x, k) => (k === i ? s : x)) : results.stages.filter((_, k) => k !== i),
     })
   return (
     <div className="event-parts">
       {results.stages.map((s, i) => {
         const patch = (p: Partial<Stage>) => set(i, { ...s, ...p })
-        const hits = (zone: keyof Stage['hits']) => (n: number) =>
-          patch({ hits: { ...s.hits, [zone]: n } })
+        const hits = (zone: keyof Stage['hits']) => (n: number) => patch({ hits: { ...s.hits, [zone]: n } })
         const score = scores?.[i]
         return (
           // oxlint-disable-next-line react/no-array-index-key -- stages are edited in place by their order
@@ -500,8 +472,7 @@ function totalLine(
       values: { total: scoreText(totals.total) },
     })
   // without its type (not in the catalogue) the event cannot be scored here
-  if (!type)
-    return i18n._({ id: 'events.total', message: 'Event total: {total}', values: { total: '–' } })
+  if (!type) return i18n._({ id: 'events.total', message: 'Event total: {total}', values: { total: '–' } })
   const parts = e.results.method === 'rings' ? e.results.series : e.results.stages
   // no totals for results that exist: a value the scoring refuses, such as a stage time of 0
   if (!totals && parts.length)
@@ -585,8 +556,7 @@ function EventForm({
   const disciplines = useDisciplines()
   const e = editing.event
   const type = typeOf(e, types)
-  const patch = (p: Partial<CompetitionEvent>) =>
-    setEditing((s) => ({ ...s, event: { ...s.event, ...p } }))
+  const patch = (p: Partial<CompetitionEvent>) => setEditing((s) => ({ ...s, event: { ...s.event, ...p } }))
   const optional = <K extends keyof CompetitionEvent>(k: K, v: CompetitionEvent[K] | null) =>
     setEditing((s) => {
       const { [k]: _, ...rest } = s.event
@@ -724,12 +694,7 @@ function EventForm({
           onChange={(ev) => optional('notes', ev.currentTarget.value)}
         />
       </SimpleGrid>
-      <ResultsEditor
-        e={e}
-        type={type}
-        sheets={data?.sheets ?? []}
-        onChange={(results) => patch({ results })}
-      />
+      <ResultsEditor e={e} type={type} sheets={data?.sheets ?? []} onChange={(results) => patch({ results })} />
       {problem && (
         <ErrorNote>
           {i18n._({
@@ -740,9 +705,7 @@ function EventForm({
         </ErrorNote>
       )}
       <Group gap="xs" mt="md">
-        <Button onClick={onSave}>
-          {i18n._({ id: 'events.saveEvent', message: 'Save event' })}
-        </Button>
+        <Button onClick={onSave}>{i18n._({ id: 'events.saveEvent', message: 'Save event' })}</Button>
         <Button variant="default" onClick={onCancel}>
           {i18n._({ id: 'events.cancel', message: 'Cancel' })}
         </Button>
@@ -794,9 +757,7 @@ function EventSheet({
             <Table.Tr>
               <Table.Th>{i18n._({ id: 'events.seriesHeading', message: 'Series' })}</Table.Th>
               <Table.Th>{i18n._({ id: 'events.shots', message: 'Shots' })}</Table.Th>
-              <Table.Th className="num">
-                {i18n._({ id: 'events.totalHeading', message: 'Total' })}
-              </Table.Th>
+              <Table.Th className="num">{i18n._({ id: 'events.totalHeading', message: 'Total' })}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -805,9 +766,7 @@ function EventSheet({
               <Table.Tr key={i}>
                 <Table.Td>{i + 1}</Table.Td>
                 <Table.Td>{s.shots?.join(' ')}</Table.Td>
-                <Table.Td className="num">
-                  {scoreText(totals?.parts[i] as number | undefined)}
-                </Table.Td>
+                <Table.Td className="num">{scoreText(totals?.parts[i] as number | undefined)}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -817,24 +776,12 @@ function EventSheet({
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{i18n._({ id: 'events.stageName', message: 'Stage name' })}</Table.Th>
-              <Table.Th className="num">
-                A/C/D/{i18n._({ id: 'events.metal', message: 'Metal' })}
-              </Table.Th>
-              <Table.Th className="num">
-                {i18n._({ id: 'events.penalties', message: 'Penalties' })}
-              </Table.Th>
-              <Table.Th className="num">
-                {i18n._({ id: 'events.time', message: 'Time (s)' })}
-              </Table.Th>
-              <Table.Th className="num">
-                {i18n._({ id: 'events.points', message: 'Points' })}
-              </Table.Th>
-              <Table.Th className="num">
-                {i18n._({ id: 'events.hitFactor', message: 'Hit factor' })}
-              </Table.Th>
-              <Table.Th className="num">
-                {i18n._({ id: 'events.stagePoints', message: 'Stage points' })}
-              </Table.Th>
+              <Table.Th className="num">A/C/D/{i18n._({ id: 'events.metal', message: 'Metal' })}</Table.Th>
+              <Table.Th className="num">{i18n._({ id: 'events.penalties', message: 'Penalties' })}</Table.Th>
+              <Table.Th className="num">{i18n._({ id: 'events.time', message: 'Time (s)' })}</Table.Th>
+              <Table.Th className="num">{i18n._({ id: 'events.points', message: 'Points' })}</Table.Th>
+              <Table.Th className="num">{i18n._({ id: 'events.hitFactor', message: 'Hit factor' })}</Table.Th>
+              <Table.Th className="num">{i18n._({ id: 'events.stagePoints', message: 'Stage points' })}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -844,18 +791,12 @@ function EventSheet({
                 // oxlint-disable-next-line react/no-array-index-key -- stages by their order
                 <Table.Tr key={i}>
                   <Table.Td>{s.name}</Table.Td>
-                  <Table.Td className="num">
-                    {[s.hits.A, s.hits.C, s.hits.D, s.hits.metal ?? 0].join('/')}
-                  </Table.Td>
-                  <Table.Td className="num">
-                    {[s.misses, s.noShoots, s.procedurals].join('/')}
-                  </Table.Td>
+                  <Table.Td className="num">{[s.hits.A, s.hits.C, s.hits.D, s.hits.metal ?? 0].join('/')}</Table.Td>
+                  <Table.Td className="num">{[s.misses, s.noShoots, s.procedurals].join('/')}</Table.Td>
                   <Table.Td className="num">{plainNumber(s.time)}</Table.Td>
                   <Table.Td className="num">{score && scoreText(score.points)}</Table.Td>
                   <Table.Td className="num">{score && hitFactorText(score.hitFactor)}</Table.Td>
-                  <Table.Td className="num">
-                    {s.stagePoints !== undefined && plainNumber(s.stagePoints)}
-                  </Table.Td>
+                  <Table.Td className="num">{s.stagePoints !== undefined && plainNumber(s.stagePoints)}</Table.Td>
                 </Table.Tr>
               )
             })}
@@ -869,11 +810,7 @@ function EventSheet({
 }
 
 /** One confirm (#633), and only a yes changes the firearm; the line to show after it, empty when nothing was asked. */
-async function offerRounds(
-  id: string,
-  e: CompetitionEvent,
-  i18n: I18n,
-): Promise<Worded | undefined> {
+async function offerRounds(id: string, e: CompetitionEvent, i18n: I18n): Promise<Worded | undefined> {
   const firearmId = userIdOf(e.firearm)
   const rounds = eventRounds(e)
   if (!firearmId || !rounds) return
@@ -918,9 +855,7 @@ async function offerRounds(
       })
   const written = await updateRecord(firearmId, (raw) => {
     const stored = userRecord.safeParse(raw)
-    return stored.success
-      ? withEventRounds(stored.data, ref, rounds, due, new Date(), entries)
-      : undefined
+    return stored.success ? withEventRounds(stored.data, ref, rounds, due, new Date(), entries) : undefined
   })
   const count = written?.kind === 'firearm' ? written.data.roundCount : undefined
   return count !== undefined
@@ -1040,12 +975,7 @@ function eventColumns(
   t: Translator['t'],
   actions: (r: EventRecord, tabIndex?: number) => ReactNode,
 ): DirectoryColumn<EventRecord>[] {
-  const text = (
-    key: string,
-    label: MessageDescriptor,
-    width: string,
-    of: (r: EventRecord) => string,
-  ) => ({
+  const text = (key: string, label: MessageDescriptor, width: string, of: (r: EventRecord) => string) => ({
     key,
     label,
     width,
@@ -1061,15 +991,8 @@ function eventColumns(
       cell: (r) => dayText(r.data.date),
     },
     text('name', /*i18n*/ { id: 'events.column.name', message: 'Name' }, '14rem', (r) => r.name),
-    text('type', /*i18n*/ { id: 'events.column.type', message: 'Event type' }, '10rem', (r) =>
-      names.type(r.data),
-    ),
-    text(
-      'level',
-      /*i18n*/ { id: 'events.column.level', message: 'Level' },
-      '9rem',
-      (r) => r.data.level,
-    ),
+    text('type', /*i18n*/ { id: 'events.column.type', message: 'Event type' }, '10rem', (r) => names.type(r.data)),
+    text('level', /*i18n*/ { id: 'events.column.level', message: 'Level' }, '9rem', (r) => r.data.level),
     {
       key: 'total',
       label: /*i18n*/ { id: 'events.column.total', message: 'Total' },
@@ -1195,10 +1118,7 @@ export function CompetitionEvents({ types }: { types: EventType[] }) {
   const [tried, setTried] = useState(false)
   const [list, setList] = useListState([])
   const file = useRef<HTMLInputElement>(null)
-  const open = useCallback(
-    (r: EventRecord) => setEditing({ id: r.id, name: r.name, event: r.data, isNew: false }),
-    [],
-  )
+  const open = useCallback((r: EventRecord) => setEditing({ id: r.id, name: r.name, event: r.data, isNew: false }), [])
   useEventLink(data, open)
   const names = namesOf(data, types, i18n)
   const all = data?.events ?? []
@@ -1235,9 +1155,7 @@ export function CompetitionEvents({ types }: { types: EventType[] }) {
     setEditing(undefined)
     setTried(false)
     refresh()
-    const said = await offerRounds(record.id, record.data, i18n).catch(
-      (e: unknown) => () => errorText(e),
-    )
+    const said = await offerRounds(record.id, record.data, i18n).catch((e: unknown) => () => errorText(e))
     setNote(() => said)
   }
 
@@ -1313,8 +1231,7 @@ export function CompetitionEvents({ types }: { types: EventType[] }) {
     download(new Blob([text], { type }), eventsFileName(ext))
   }
   const nothing =
-    exported.length === 0 &&
-    i18n._({ id: 'events.nothingToExport', message: 'No saved event to export.' })
+    exported.length === 0 && i18n._({ id: 'events.nothingToExport', message: 'No saved event to export.' })
   const actions = (r: EventRecord, tabIndex?: number) => (
     <RowActions record={r} tabIndex={tabIndex} onDelete={() => remove(r)} />
   )
@@ -1415,12 +1332,7 @@ export function CompetitionEvents({ types }: { types: EventType[] }) {
         </section>
       </div>
       {editing && (
-        <EventSheet
-          name={eventName(editing.name, editing.event, type)}
-          e={editing.event}
-          type={type}
-          names={names}
-        />
+        <EventSheet name={eventName(editing.name, editing.event, type)} e={editing.event} type={type} names={names} />
       )}
     </>
   )

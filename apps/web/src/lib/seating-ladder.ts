@@ -42,26 +42,18 @@ export function temperatureLadderBlockReason(
   if (hasSensitivity) return
   return (t) =>
     powderLabel
-      ? t(
-          '{label} has no temperature sensitivity, so the model cannot vary its burn rate with temperature.',
-          { label: powderLabel },
-        )
+      ? t('{label} has no temperature sensitivity, so the model cannot vary its burn rate with temperature.', {
+          label: powderLabel,
+        })
       : t(
           "No powder chosen: the model varies the burn rate with temperature only through the powder record's temperature sensitivity.",
         )
 }
 
 /** The values of a ladder: `start + i * step` up or down, or an odd count centered on `start`, lowest first. */
-export function ladderValues(
-  start: number,
-  step: number,
-  steps: number,
-  direction: LadderDirection,
-) {
+export function ladderValues(start: number, step: number, steps: number, direction: LadderDirection) {
   return Array.from({ length: steps }, (_, i) =>
-    direction === 'around'
-      ? start + (i - (steps - 1) / 2) * step
-      : start + (direction === 'up' ? 1 : -1) * i * step,
+    direction === 'around' ? start + (i - (steps - 1) / 2) * step : start + (direction === 'up' ? 1 : -1) * i * step,
   )
 }
 
@@ -146,8 +138,7 @@ export function seatingLadder(
   show: (m: number) => string,
 ): { steps: SeatingStep[] } | { error: Say } {
   const name = seatingLengthName[seat.lengthKind]
-  if (start === undefined)
-    return { error: (t) => t('{name} is empty: the seating ladder starts from it.', { name }) }
+  if (start === undefined) return { error: (t) => t('{name} is empty: the seating ladder starts from it.', { name }) }
   const lengths = ladderValues(start, step, steps, direction)
   const [lo, hi] = [Math.min(...lengths), Math.max(...lengths)]
   const [from, to] = seat.range
@@ -155,10 +146,13 @@ export function seatingLadder(
   if (lo < from - 1e-9 || hi > to + 1e-9)
     return {
       error: (t) =>
-        t(
-          '{name} {lo} to {hi} is outside the seating range {from} to {to} of this cartridge and bullet.',
-          { name, lo: show(lo), hi: show(hi), from: show(from), to: show(to) },
-        ),
+        t('{name} {lo} to {hi} is outside the seating range {from} to {to} of this cartridge and bullet.', {
+          name,
+          lo: show(lo),
+          hi: show(hi),
+          from: show(from),
+          to: show(to),
+        }),
     }
   const out: SeatingStep[] = []
   for (const value of lengths) {

@@ -3,9 +3,7 @@ import type { EmbeddedFile, UserRecord } from '@rangefoundry/schema'
 
 /** Ids of the photos the target sheets among `records` point at. */
 export const photoIds = (records: UserRecord[]) => [
-  ...new Set(
-    records.flatMap((r) => (r.kind === 'targetSheet' && r.data.photo ? [r.data.photo] : [])),
-  ),
+  ...new Set(records.flatMap((r) => (r.kind === 'targetSheet' && r.data.photo ? [r.data.photo] : []))),
 ]
 
 /** Blobs as file entries, base64 in chunks: one spread over megabytes overflows the stack. */
@@ -14,8 +12,7 @@ export function embedFiles(blobs: { id: string; blob: Blob }[]): Promise<Embedde
     blobs.map(async ({ id, blob }) => {
       const bytes = new Uint8Array(await blob.arrayBuffer())
       let s = ''
-      for (let i = 0; i < bytes.length; i += 0x8000)
-        s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
       // another type fails the check of the written file (Save parses it first)
       return { id, type: (blob.type || 'image/jpeg') as EmbeddedFile['type'], data: btoa(s) }
     }),

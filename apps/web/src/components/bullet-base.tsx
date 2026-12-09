@@ -5,13 +5,7 @@ import { baseTypes } from '@rangefoundry/schema'
 import { RotateCcw } from 'lucide-react'
 import { useTranslation } from '../i18n/language.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
-import {
-  type BaseType,
-  baseDimensionKeys,
-  baseTypeKey,
-  boatTailed,
-  hollowBased,
-} from '../lib/bullet.ts'
+import { type BaseType, baseDimensionKeys, baseTypeKey, boatTailed, hollowBased } from '../lib/bullet.ts'
 import { rawWording } from '../lib/record-values.ts'
 import { controlSize } from '../lib/theme.ts'
 import { sayLingui } from '../lib/wording.ts'
@@ -34,16 +28,13 @@ function label(type: string, t: Translator['t'], i18n: I18n) {
 /** The typed base dimensions a base form cannot have. */
 function foreignKeys(type: BaseType | undefined) {
   return baseDimensionKeys.filter((key) =>
-    key === 'bulletCavityDiameter' || key === 'bulletCavityDepth'
-      ? !hollowBased(type)
-      : !boatTailed(type),
+    key === 'bulletCavityDiameter' || key === 'bulletCavityDepth' ? !hollowBased(type) : !boatTailed(type),
   )
 }
 
 /** A new form drops the typed dimensions it cannot have; the record's own form drops the typed form. */
 export function BaseFormField() {
-  const { bulletRecord, bulletBaseType, baseChanged, setTypedBullet, markChanged, resetKeys } =
-    useLoad()
+  const { bulletRecord, bulletBaseType, baseChanged, setTypedBullet, markChanged, resetKeys } = useLoad()
   const { t } = useTranslation()
   const { i18n } = useLingui()
   if (!bulletRecord) return null
@@ -87,12 +78,8 @@ export function BaseFormField() {
         const foreign = foreignKeys(type)
         markChanged()
         setTypedBullet((f) => {
-          const kept = Object.fromEntries(
-            Object.entries(f).filter(([k]) => k !== baseTypeKey && !foreign.includes(k)),
-          )
-          return type && type !== recorded
-            ? { ...kept, [baseTypeKey]: { text: type, si: undefined } }
-            : kept
+          const kept = Object.fromEntries(Object.entries(f).filter(([k]) => k !== baseTypeKey && !foreign.includes(k)))
+          return type && type !== recorded ? { ...kept, [baseTypeKey]: { text: type, si: undefined } } : kept
         })
       }}
     />

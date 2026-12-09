@@ -128,15 +128,10 @@ export const powderKind: ChooserKind<PowderRow> = {
     [msg('Form'), row.grainForm && grainFormText(t, row.grainForm)],
     [msg('Base'), row.propellantBase && baseText(t, row.propellantBase)],
     [msg('Stated use'), row.scope?.map((s) => scopeText(t, s)).join(', ')],
-    [
-      msg('Burn-rate order'),
-      row.burnRateOrder === undefined ? undefined : String(row.burnRateOrder),
-    ],
+    [msg('Burn-rate order'), row.burnRateOrder === undefined ? undefined : String(row.burnRateOrder)],
     [
       msg('Mean vivacity'),
-      row.meanVivacity === undefined
-        ? undefined
-        : `${formatNumber(row.meanVivacity, 2)} ${vivacityUnit}`,
+      row.meanVivacity === undefined ? undefined : `${formatNumber(row.meanVivacity, 2)} ${vivacityUnit}`,
     ],
   ],
   href: (row) => `/powders/${row.id}`,
@@ -196,13 +191,7 @@ export const cartridgeKind: ChooserKind<CartridgeRow> = {
     { value: 'caliber', label: msg('Largest caliber first') },
   ],
   search: (rows, query, sort) =>
-    rankRecords(
-      rows,
-      query,
-      cartridgeKeys,
-      sort,
-      sort === 'caliber' ? (r) => r.maxBulletDiameter : undefined,
-    ),
+    rankRecords(rows, query, cartridgeKeys, sort, sort === 'caliber' ? (r) => r.maxBulletDiameter : undefined),
   columns: [
     {
       label: msg('Caliber'),
@@ -218,9 +207,7 @@ export const cartridgeKind: ChooserKind<CartridgeRow> = {
       label: msg('Pmax'),
       width: '6rem',
       cell: (r, system, t) =>
-        r.pmax === undefined
-          ? t('n/a')
-          : `${cartridgeCells(r, system).pmax} ${system.pressure.symbol}`,
+        r.pmax === undefined ? t('n/a') : `${cartridgeCells(r, system).pmax} ${system.pressure.symbol}`,
     },
   ],
   facts: (row, system, t, i18n) => {
@@ -332,8 +319,7 @@ export const caseKind: ChooserKind<CaseRow> = {
   href: (row) => (row.id.startsWith('user:') ? undefined : `/cases/${row.id}`),
 }
 
-const yesNo = (v: boolean | undefined, t: Translator['t']) =>
-  v === undefined ? undefined : v ? t('Yes') : t('No')
+const yesNo = (v: boolean | undefined, t: Translator['t']) => (v === undefined ? undefined : v ? t('Yes') : t('No'))
 
 /** The primers as a kind of the record chooser. */
 export const primerKind: ChooserKind<PrimerRow> = {
@@ -350,9 +336,7 @@ export const primerKind: ChooserKind<PrimerRow> = {
     some: msg('{found} of {total} primers'),
     cut: msg('{found} of {total} primers, first {shown} shown'),
     errorTitle: msg('The primers could not be read.'),
-    errorText: msg(
-      'The primer data could not be loaded. Check the connection and retry. The workbench still works.',
-    ),
+    errorText: msg('The primer data could not be loaded. Check the connection and retry. The workbench still works.'),
     empty: msg('No primer matches'),
   },
   load: fetchPrimerCatalogue,
@@ -391,16 +375,10 @@ export const primerKind: ChooserKind<PrimerRow> = {
 
 export { BulletSearchDialog } from './bullet-search-dialog.tsx'
 
-type ChooserProps<R extends ChooserRow> = Omit<
-  ComponentProps<typeof RecordChooser<R>>,
-  'kind' | 'designs'
->
+type ChooserProps<R extends ChooserRow> = Omit<ComponentProps<typeof RecordChooser<R>>, 'kind' | 'designs'>
 
 /** The Powder card's chooser dialog, the browser's powder designs listed with the catalogue. */
-export function PowderChooser({
-  designs,
-  ...props
-}: ChooserProps<PowderRow> & { designs: readonly PowderDesign[] }) {
+export function PowderChooser({ designs, ...props }: ChooserProps<PowderRow> & { designs: readonly PowderDesign[] }) {
   const rows = useMemo(
     () =>
       designs.map(

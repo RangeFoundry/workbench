@@ -1,13 +1,7 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { ActionIcon, Anchor, Button, NativeSelect, Popover } from '@mantine/core'
-import {
-  fromSi,
-  type ShotGroup,
-  type TargetFace,
-  type TargetSheet,
-  toSi,
-} from '@rangefoundry/schema'
+import { fromSi, type ShotGroup, type TargetFace, type TargetSheet, toSi } from '@rangefoundry/schema'
 import {
   type FaceFit,
   type FacePlane,
@@ -22,24 +16,12 @@ import {
   type ReferenceObjectFit,
 } from '@rangefoundry/target-recognition'
 import { ChevronDown, RotateCcw, RotateCw, X } from 'lucide-react'
-import {
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useRef, useState } from 'react'
 import { storedPhoto } from '@/platform/user-store.ts'
 import { linguiOf, loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import type { LinguiSay } from '../i18n/translate.ts'
 import { commonCaliber } from '../lib/caliber.ts'
-import {
-  type CandidateClass,
-  caliberCandidates,
-  caliberClassesOf,
-  ownCartridges,
-} from '../lib/caliber-candidates.ts'
+import { type CandidateClass, caliberCandidates, caliberClassesOf, ownCartridges } from '../lib/caliber-candidates.ts'
 import { photoGuide } from '../lib/docs-url.ts'
 import { errorText } from '../lib/error-text.ts'
 import { fetchAllFaces, fetchFace } from '../lib/face-records.ts'
@@ -141,9 +123,7 @@ function detectionInputs(o: {
   const turn = sheet.photoRotation ?? 0
   const choices: Choices = group?.detection ?? {}
   const last = lastCaliber()
-  const guess: HoleSize = last
-    ? { diameter: last, source: 'last' }
-    : { diameter: fallbackHole, source: 'guess' }
+  const guess: HoleSize = last ? { diameter: last, source: 'last' } : { diameter: fallbackHole, source: 'guess' }
   const sizeOf = (confirmedDiameters: readonly number[]): HoleSize | undefined => {
     if (!group) return undefined
     const known = expectedHoleSize({
@@ -152,9 +132,7 @@ function detectionInputs(o: {
       bulletDiameter: bullet,
       markerDiameter: sheet.markerDiameter,
     })
-    return classSize && known?.source !== 'typed'
-      ? { diameter: classSize, source: 'discipline' }
-      : (known ?? guess)
+    return classSize && known?.source !== 'typed' ? { diameter: classSize, source: 'discipline' } : (known ?? guess)
   }
   const size = group && sizeOf(confirmedHoleDiameters(group))
   /** The size without the one learned from the shots: only a change of it repeats a run, not an edit of the shots a run made. */
@@ -581,8 +559,7 @@ export function useHoleDetection({
       return applyFit(fit, thenDetect)
     }
     // a reference object sets the scale when the sheet is uncalibrated or only on the A4 paper guess
-    if (referenceObject && (!frame?.calibration || replacePaper))
-      return applyObject(referenceObject, thenDetect)
+    if (referenceObject && (!frame?.calibration || replacePaper)) return applyObject(referenceObject, thenDetect)
     // a sheet calibrated already keeps its scale, rotation and origin
     if (frame?.calibration) {
       say((_, i18n) =>
@@ -718,9 +695,7 @@ export function useHoleDetection({
 
   function cancel() {
     stop()
-    say((_, i18n) =>
-      i18n._({ id: 'holeDetection.detectionCancelled', message: 'Detection cancelled.' }),
-    )
+    say((_, i18n) => i18n._({ id: 'holeDetection.detectionCancelled', message: 'Detection cancelled.' }))
   }
 
   /** The example's hole size, contrast, polarity and color become the choices (`detectFromExample`), and its proposals show. */
@@ -808,8 +783,7 @@ export function useHoleDetection({
           message: 'A group holds at most 1000 shots.',
         }),
       )
-    if (at < 0)
-      onGroup((g) => acceptProposals(g, [p], frame, runScale.current, runMeasured.current).group)
+    if (at < 0) onGroup((g) => acceptProposals(g, [p], frame, runScale.current, runMeasured.current).group)
     else onGroup((g) => ({ ...g, shots: g.shots.filter((_, i) => i !== at) }))
     say((_, i18n) =>
       at < 0
@@ -873,13 +847,7 @@ export function useHoleDetection({
     </Message>
   )
   const runButton = (
-    <RunButton
-      progress={progress}
-      photo={photo !== undefined}
-      again={result}
-      onCancel={cancel}
-      onStart={start}
-    />
+    <RunButton progress={progress} photo={photo !== undefined} again={result} onCancel={cancel} onStart={start} />
   )
 
   const regionRow = (
@@ -934,8 +902,7 @@ export function useHoleDetection({
     if (!group || !sheet.photo) return
     const { candidates, caliber } = caliberChoice(classes, picked, size)
     const words = chipWords({ size, caliber, targetSource, system, i18n })
-    const toCheck =
-      proposals.filter((p) => shotOn(p) >= 0).length + flagged.length + (quality?.length ?? 0)
+    const toCheck = proposals.filter((p) => shotOn(p) >= 0).length + flagged.length + (quality?.length ?? 0)
     const chip = { menu, setMenu }
     const first = targetChipSummary({
       calibrated,
@@ -949,14 +916,7 @@ export function useHoleDetection({
     })
     return (
       <div className="detect-chips" data-detect-result={result ? '' : undefined}>
-        <Chip
-          {...chip}
-          id="target"
-          label={first.label}
-          value={first.value}
-          note={first.note}
-          warn={first.warn}
-        >
+        <Chip {...chip} id="target" label={first.label} value={first.value} note={first.note} warn={first.warn}>
           {first.object && first.object.choices.length > 1 && (
             <ReferenceObjectChoices object={first.object} onPick={pickObjectChoice} />
           )}
@@ -970,9 +930,7 @@ export function useHoleDetection({
             diameter={diameter0}
             onPickFace={pickFace}
             onDiameter={commitDiameter}
-            onFind={() =>
-              recognise(false, targetSource === 'paper' && isPaperCalibration(sheet.references))
-            }
+            onFind={() => recognise(false, targetSource === 'paper' && isPaperCalibration(sheet.references))}
             onCalibrate={() => {
               setMenu(undefined)
               openCalibrate()
@@ -1037,8 +995,7 @@ export function useHoleDetection({
                 label: /*i18n*/ { id: 'holeDetection.distance', message: 'Distance' },
                 help: /*i18n*/ {
                   id: 'holeDetection.distanceHelp',
-                  message:
-                    'Muzzle to target. The angles (MOA, mrad) use it; the shots stay where they are.',
+                  message: 'Muzzle to target. The angles (MOA, mrad) use it; the shots stay where they are.',
                 },
                 quantity: 'range',
                 min: 0,
@@ -1046,9 +1003,7 @@ export function useHoleDetection({
                 required: true,
               }}
               si={group.distance}
-              onCommit={(si) =>
-                si && onGroup((g) => ({ ...g, distance: si }), `distance ${group.id}`)
-              }
+              onCommit={(si) => si && onGroup((g) => ({ ...g, distance: si }), `distance ${group.id}`)}
             />
           </div>
         </Chip>
@@ -1089,12 +1044,7 @@ export function useHoleDetection({
                     },
                   )}
                 </p>
-                <Button
-                  size={controlSize.row.button}
-                  variant="default"
-                  className="wide"
-                  onClick={keepAll}
-                >
+                <Button size={controlSize.row.button} variant="default" className="wide" onClick={keepAll}>
                   {i18n._({
                     id: 'holeDetection.clearAmberMarks',
                     message: 'Checked: clear the amber marks',
@@ -1102,9 +1052,7 @@ export function useHoleDetection({
                 </Button>
               </>
             )}
-            {flagged.length > 0 && (
-              <p className="detect-note wide">{flaggedNote(flagged, i18n).trim()}</p>
-            )}
+            {flagged.length > 0 && <p className="detect-note wide">{flaggedNote(flagged, i18n).trim()}</p>}
             {runButton}
             {fellBackNote}
           </div>
@@ -1156,9 +1104,7 @@ function caliberChoice(
 ) {
   const { candidates } = caliberCandidates(classes?.list ?? [], size, classes?.mine ?? new Set())
   const caliber =
-    picked && picked.diameter === size?.diameter
-      ? picked
-      : candidates.find((c) => c.diameter === size?.diameter)
+    picked && picked.diameter === size?.diameter ? picked : candidates.find((c) => c.diameter === size?.diameter)
   return { candidates, caliber }
 }
 
@@ -1174,16 +1120,11 @@ function shouldRetryReference(
 ): boolean {
   if (face) return false
   if (targetSource === 'paper' && isPaperCalibration(refs)) return true
-  return (
-    scaleObject?.kind === 'cartridge' && matchesObjectCalibration(refs, scaleObject.calibration)
-  )
+  return scaleObject?.kind === 'cartridge' && matchesObjectCalibration(refs, scaleObject.calibration)
 }
 
 /** True when `refs` is the single reference created from `cal` (false after manual edits or undo). */
-function matchesObjectCalibration(
-  refs: TargetSheet['references'],
-  cal: ReferenceCalibration,
-): boolean {
+function matchesObjectCalibration(refs: TargetSheet['references'], cal: ReferenceCalibration): boolean {
   if (refs.length !== 1) return false
   const [ref] = refs
   if (!ref) return false
@@ -1215,11 +1156,7 @@ function isPaperCalibration(refs: TargetSheet['references']): boolean {
   if (refs.length !== 1) return false
   const [ref] = refs
   const side = toSi('length', paperLong)
-  return (
-    ref?.kind === 'rectangle' &&
-    Math.abs(ref.width - side) <= 1e-9 &&
-    Math.abs(ref.height - side) <= 1e-9
-  )
+  return ref?.kind === 'rectangle' && Math.abs(ref.width - side) <= 1e-9 && Math.abs(ref.height - side) <= 1e-9
 }
 
 /** Display fields for the first chip: either a target face or a detected reference-object scale. */
@@ -1253,8 +1190,7 @@ function targetChipSummary(o: {
     }
   }
   const activePaper = targetSource === 'paper' && isPaperCalibration(references)
-  const effectiveSource =
-    isObject || (targetSource === 'paper' && !activePaper) ? undefined : targetSource
+  const effectiveSource = isObject || (targetSource === 'paper' && !activePaper) ? undefined : targetSource
   const faceName = record?.id === group.face?.id ? record?.name : '…'
   return {
     label: i18n._({ id: 'holeDetection.target', message: 'Target' }),
@@ -1267,10 +1203,7 @@ function targetChipSummary(o: {
 }
 
 /** Short user-facing label for a detected reference object or one of its choices. */
-function referenceObjectLabel(
-  object: Pick<ReferenceObjectChoice, 'kind' | 'name' | 'isCase'>,
-  i18n: I18n,
-): string {
+function referenceObjectLabel(object: Pick<ReferenceObjectChoice, 'kind' | 'name' | 'isCase'>, i18n: I18n): string {
   if (object.kind === 'coin')
     return i18n._({
       id: 'holeDetection.scaleCoin',
@@ -1278,8 +1211,7 @@ function referenceObjectLabel(
       values: { coin: object.name },
     })
   if (object.kind === 'card') return i18n._({ id: 'holeDetection.scaleCard', message: 'bank card' })
-  if (object.kind === 'ruler')
-    return i18n._({ id: 'holeDetection.scaleRuler', message: 'mm ruler' })
+  if (object.kind === 'ruler') return i18n._({ id: 'holeDetection.scaleRuler', message: 'mm ruler' })
   return object.isCase
     ? i18n._({
         id: 'holeDetection.scaleCase',
@@ -1377,8 +1309,7 @@ function searchRegion(
   turn: number,
 ) {
   if (marked) return marked
-  const outline =
-    geometry && size ? faceLabel(geometry, fromSi('length', size.diameter)).outline : undefined
+  const outline = geometry && size ? faceLabel(geometry, fromSi('length', size.diameter)).outline : undefined
   if (outline) return outline
   if (!photo) return
   const b = turnedBox(photo.width, photo.height, turn)
@@ -1405,11 +1336,7 @@ function regionClick(
   const near = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y) <= reach
   const [head] = pending
   const tail = pending[pending.length - 1]
-  const closes =
-    pending.length >= 3 &&
-    head !== undefined &&
-    tail !== undefined &&
-    (near(p, head) || near(p, tail))
+  const closes = pending.length >= 3 && head !== undefined && tail !== undefined && (near(p, head) || near(p, tail))
   if (!closes && pts.length < 64) return { pending: pts }
   return { region: closes ? pending : pts }
 }
@@ -1456,14 +1383,9 @@ const sourceNames = {
 type FaceChoice = { value: string; label: string }
 
 /** Fitting faces (several are ratio twins) each with its outer diameter, events and distance, so size, event or distance tells them apart; same-ring matches first, smallest first; without a fit the faces' ranking. */
-function faceChoices(
-  found: FaceSearch<TargetFace> | undefined,
-  system: UnitSystem,
-  i18n: I18n,
-): FaceChoice[] {
+function faceChoices(found: FaceSearch<TargetFace> | undefined, system: UnitSystem, i18n: I18n): FaceChoice[] {
   if (!found) return []
-  if (!found.fits.length)
-    return found.ranked.slice(0, 4).map((r) => ({ value: r.id, label: r.name }))
+  if (!found.fits.length) return found.ranked.slice(0, 4).map((r) => ({ value: r.id, label: r.name }))
   const alike = found.alike.length > 1 ? found.alike : []
   const fits = [...alike, ...found.fits.filter((f) => !alike.some((a) => a.face.id === f.face.id))]
   return fits.flatMap((f) =>
@@ -1502,11 +1424,7 @@ function QualityNotes({ issues }: { issues: readonly QualityIssue[] }) {
           {photoGuide && (
             <>
               {' '}
-              <Anchor
-                href={`${photoGuide}#${guideRule[i.problem].anchor}`}
-                target="_blank"
-                rel="noopener"
-              >
+              <Anchor href={`${photoGuide}#${guideRule[i.problem].anchor}`} target="_blank" rel="noopener">
                 {i18n._({
                   id: 'holeDetection.photoGuide',
                   message: 'Photo guide: {rule}',
@@ -1538,13 +1456,7 @@ function RunButton({
   const { i18n } = useLingui()
   if (progress !== undefined)
     return (
-      <Button
-        size={controlSize.row.button}
-        variant="default"
-        className="wide"
-        data-detect-run
-        onClick={onCancel}
-      >
+      <Button size={controlSize.row.button} variant="default" className="wide" data-detect-run onClick={onCancel}>
         {i18n._({
           id: 'holeDetection.cancelPercent',
           message: 'Cancel ({pct, decimal} %)',
@@ -1563,13 +1475,11 @@ function RunButton({
         again
           ? i18n._({
               id: 'holeDetection.detectAgainReplaces',
-              message:
-                'Find the holes again: the shots found before are replaced, the ones placed by hand stay.',
+              message: 'Find the holes again: the shots found before are replaced, the ones placed by hand stay.',
             })
           : i18n._({
               id: 'holeDetection.findHolesTargetRegion',
-              message:
-                'Find the holes on the target or in the region; the photo stays in this browser.',
+              message: 'Find the holes on the target or in the region; the photo stays in this browser.',
             })
       }
       onClick={onStart}
@@ -1596,9 +1506,7 @@ function RotateStep({
   return (
     <div className="prop-grid">
       <div className="prop-row">
-        <span className="prop-label">
-          {i18n._({ id: 'holeDetection.quarterTurn', message: 'Quarter turn' })}
-        </span>
+        <span className="prop-label">{i18n._({ id: 'holeDetection.quarterTurn', message: 'Quarter turn' })}</span>
         <span className="prop-value row-buttons">
           <ActionIcon
             variant="default"
@@ -1700,8 +1608,7 @@ function ScaleStep({
           className="prop-label"
           title={i18n._({
             id: 'holeDetection.knownDistanceTargetSize',
-            message:
-              'A known distance on the target or the size of a target ring, marked on the photo in Calibrate.',
+            message: 'A known distance on the target or the size of a target ring, marked on the photo in Calibrate.',
           })}
         >
           {i18n._({ id: 'holeDetection.scale', message: 'Scale' })}
@@ -1757,12 +1664,7 @@ function ScaleStep({
         onCommit={onDiameter}
       />
       <span className="row-buttons wide">
-        <Button
-          size={controlSize.row.button}
-          variant="default"
-          disabled={!canFind || running}
-          onClick={onFind}
-        >
+        <Button size={controlSize.row.button} variant="default" disabled={!canFind || running} onClick={onFind}>
           {i18n._({ id: 'holeDetection.findTarget', message: 'Find target' })}
         </Button>
         <Button size={controlSize.row.button} variant="default" onClick={onCalibrate}>
@@ -1813,9 +1715,7 @@ function ExampleStep({
         }}
         si={holeDiameter}
         placeholder={
-          derived
-            ? i18n._(sourceNames[derived.source])
-            : i18n._({ id: 'holeDetection.size', message: 'size' })
+          derived ? i18n._(sourceNames[derived.source]) : i18n._({ id: 'holeDetection.size', message: 'size' })
         }
         shown={derived?.diameter}
         onCommit={onHoleSize}
@@ -2061,9 +1961,7 @@ function ProposalLayer({
                     })}
               </title>
             </circle>
-            {!p.counted && (
-              <line className="unsure-strike" x1={p.x - d} y1={p.y + d} x2={p.x + d} y2={p.y - d} />
-            )}
+            {!p.counted && <line className="unsure-strike" x1={p.x - d} y1={p.y + d} x2={p.x + d} y2={p.y - d} />}
           </g>
         )
       })}

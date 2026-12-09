@@ -8,9 +8,7 @@ const isSet = (cell = '') => !['', '0', 'no', 'false', 'n'].includes(cell.trim()
 
 /** The bore flags set in a shot row, `clean bore and cold bore`, or empty text. */
 function boreFlagText(cells: string[]): string {
-  return [isSet(cells[6]) ? 'clean bore' : '', isSet(cells[7]) ? 'cold bore' : '']
-    .filter(Boolean)
-    .join(' and ')
+  return [isSet(cells[6]) ? 'clean bore' : '', isSet(cells[7]) ? 'cold bore' : ''].filter(Boolean).join(' and ')
 }
 
 /** Until the first row for which `footerStarts` holds, that row and the non-empty rows after it being the footer; velocity in column 2, CLEAN BORE and COLD BORE by position (columns 7 and 8), read by `isSet`. */

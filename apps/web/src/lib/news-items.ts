@@ -23,9 +23,7 @@ function newsContent(file: string): [title: string, link: string, text: string] 
   const [title, link, close] = [next(), next(), next()]
   const t = /^title: *(\S.*)$/.exec(title ?? '')?.[1]?.trimEnd()
   const l = /^link: *(\S+)\s*$/.exec(link ?? '')?.[1]
-  return lines[0] === '---' && close === '---' && t && l
-    ? [t, l, lines.slice(i).join('\n')]
-    : undefined
+  return lines[0] === '---' && close === '---' && t && l ? [t, l, lines.slice(i).join('\n')] : undefined
 }
 
 /** The newest `count` of `files`, the text of each file of `apps/web/news/` by its name: a malformed file throws, so the build fails. */

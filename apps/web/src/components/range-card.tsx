@@ -37,14 +37,7 @@ export function RangeCard({
   if (!body) return null
   const extras = { click: result.click?.value, wind: result.windPerUnit }
   const columns = rangeCardColumns(system, extras, t)
-  const facts = rangeCardFacts(
-    result.si,
-    result.zeroRange,
-    system,
-    result.manual,
-    result.dragSource,
-    t,
-  )
+  const facts = rangeCardFacts(result.si, result.zeroRange, system, result.manual, result.dragSource, t)
   if (result.click)
     facts.push([
       t('Click value'),

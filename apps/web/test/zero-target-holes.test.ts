@@ -1,16 +1,11 @@
 import { seededUniforms } from '@rangefoundry/statistics'
-import {
-  type HoleDetectionInput,
-  holeDetector,
-  type RgbaImage,
-} from '@rangefoundry/target-recognition'
+import { type HoleDetectionInput, holeDetector, type RgbaImage } from '@rangefoundry/target-recognition'
 import { describe, expect, it } from 'vitest'
 import type { Point } from '../src/lib/target-geometry.ts'
 import { defined } from './defined.ts'
 import { sheetInk, sheetSvg } from './zero-target-render.ts'
 
-const detectHoles = async (input: HoleDetectionInput) =>
-  (await holeDetector.propose(input)).proposals
+const detectHoles = async (input: HoleDetectionInput) => (await holeDetector.propose(input)).proposals
 
 // A synthetic photo of the sheet at 8 px/mm with 7.62 mm bullets, a hole about 61 px across.
 const pxPerMm = 8
@@ -98,8 +93,7 @@ describe('the printed zero target', () => {
       })),
     ]
     const near = (p: Point) => truth.some((t) => Math.hypot(p.x - t.x, p.y - t.y) < 0.5 * D)
-    for (const t of truth)
-      expect(found.some((p) => Math.hypot(p.x - t.x, p.y - t.y) < 0.2 * D)).toBe(true)
+    for (const t of truth) expect(found.some((p) => Math.hypot(p.x - t.x, p.y - t.y) < 0.2 * D)).toBe(true)
     // no proposal on the print: the dark run reads the black square with the two light holes in it as print, and the marks, digits, cross and bar give none
     expect(found.filter((p) => !near(p))).toEqual([])
   })

@@ -9,10 +9,9 @@ import type { SeatingPreview as Preview } from './seating-preview.tsx'
 import { Loading } from './states.tsx'
 import { useLoad } from './workbench-context.ts'
 
-const SeatingPreview = dynamic(
-  () => import('./seating-preview.tsx').then((m) => m.SeatingPreview),
-  { loading: () => <Loading what="the preview" inline /> },
-)
+const SeatingPreview = dynamic(() => import('./seating-preview.tsx').then((m) => m.SeatingPreview), {
+  loading: () => <Loading what="the preview" inline />,
+})
 
 /** The cartridge with the bullet seated live; edits redraw it, no simulation runs. */
 export function CartridgeFigure({

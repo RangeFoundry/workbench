@@ -14,9 +14,7 @@ const charge = (i: number) => Number((2.4 - i * 0.012959782).toPrecision(12))
 const fired = {
   kind: 'charge',
   value: charge(2),
-  strings: [
-    { shots: [{ velocity: { value: 790 }, coldBore: true }, { velocity: { value: 796 } }] },
-  ],
+  strings: [{ shots: [{ velocity: { value: 790 }, coldBore: true }, { velocity: { value: 796 } }] }],
   pressureSigns: ['ejectorMark'],
 }
 
@@ -50,9 +48,7 @@ const storedRecords = async (page: Page) =>
     .map((r) => r.data.ladderRecords)
 
 for (const steps of [9, 21])
-  test(`a ${steps}-step ladder shows measured columns only once a step has shots`, async ({
-    page,
-  }) => {
+  test(`a ${steps}-step ladder shows measured columns only once a step has shots`, async ({ page }) => {
     test.setTimeout(60_000)
     await page.setViewportSize({ width: 1280, height: 900 })
     let grid = await openLadder(page, steps)
@@ -66,9 +62,7 @@ for (const steps of [9, 21])
     await expect(grid.locator('tbody > tr[data-step="1"] td.measured-start')).toHaveText('')
   })
 
-test('the range record of a step saves its shots, marks and signs with the load', async ({
-  page,
-}) => {
+test('the range record of a step saves its shots, marks and signs with the load', async ({ page }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1280, height: 900 })
   const grid = await openLadder(page, 9)
@@ -89,19 +83,13 @@ test('the range record of a step saves its shots, marks and signs with the load'
   await expect.poll(() => storedRecords(page)).toEqual([[fired]])
 })
 
-test('Link to load puts a string of Session summary into a step of a saved load', async ({
-  page,
-}) => {
+test('Link to load puts a string of Session summary into a step of a saved load', async ({ page }) => {
   await gotoHydrated(page, '/session')
   await putRecords(page, [fixtureRifle, fixtureLoad])
   await page.getByLabel('Chronograph file').setInputFiles({
     name: 'session.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from(
-      ['string,velocity,velocityUnit,coldBore,excluded', 'A,780,m/s,yes,', 'A,786,m/s,,'].join(
-        '\n',
-      ),
-    ),
+    buffer: Buffer.from(['string,velocity,velocityUnit,coldBore,excluded', 'A,780,m/s,yes,', 'A,786,m/s,,'].join('\n')),
   })
   await page.getByRole('button', { name: 'Link to load' }).click()
   const dialog = page.getByRole('dialog', { name: /^Link .* to a load$/ })

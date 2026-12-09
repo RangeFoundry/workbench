@@ -44,12 +44,7 @@ export const qrModules = (text: string) => encode(text, { ecc: 'M', border: 4 })
 export type BoxLabel = { title: string; rows: [string, string][]; payload: string }
 
 /** From the stored record alone, so the same record gives the same label; a row without a value is left out. */
-export function boxLabel(
-  r: LoadRecord,
-  nameOf: NameOf,
-  system: UnitSystem,
-  t: Translator['t'],
-): BoxLabel {
+export function boxLabel(r: LoadRecord, nameOf: NameOf, system: UnitSystem, t: Translator['t']): BoxLabel {
   const d = r.data
   const powder = typeof d.powder === 'object' ? d.powder.name : nameOf('powders', d.powder)
   const charge = d.charge && withUnit('charge', system, toSi('mass', d.charge.value))

@@ -42,15 +42,7 @@
       {
         "source": "knsa-schiet-en-wedstrijdreglement-2026",
         "page": "Deel IV, artikel 6.1.2 f, pagina 11, PDF p. 82",
-        "fields": [
-          "federation",
-          "name",
-          "section",
-          "page",
-          "distance",
-          "category",
-          "rules.positions"
-        ],
+        "fields": ["federation", "name", "section", "page", "distance", "category", "rules.positions"],
         "note": "The list of national courses under KNSA rules names the rifle, the distance, the prone position and 30 shots."
       },
       {
@@ -62,13 +54,7 @@
       {
         "source": "knsa-schiet-en-wedstrijdreglement-2026",
         "page": "Deel IV, artikel 2.3.1 c.1 and c.2, pagina 3 to 5, PDF pp. 74 to 76",
-        "fields": [
-          "category",
-          "rules.actions",
-          "rules.supports",
-          "rules.minTriggerWeight",
-          "rules.maxFirearmMass"
-        ],
+        "fields": ["category", "rules.actions", "rules.supports", "rules.minTriggerWeight", "rules.maxFirearmMass"],
         "note": "The military rifle rules with changes: semi-automatic rifles only, 8.5 kg with scope, mount and bipod, shot rested on a bipod, sling or support. The rules state no sight, so the record states none."
       },
       {

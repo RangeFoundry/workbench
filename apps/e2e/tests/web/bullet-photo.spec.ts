@@ -22,9 +22,7 @@ test('the sample photograph is measured, its canvas takes keys and the brush, an
   const table = dialog.getByRole('table', { name: 'Values measured from the photograph' })
   const length = table.getByRole('row', { name: /^Length/ })
   await expect(length).toContainText(/31\.\d+ ± 0\.0\d+ mm/, { timeout: 30_000 })
-  await expect(table.getByRole('row', { name: /^Diameter/ })).toContainText(
-    /7\.[78]\d* ± 0\.0\d+ mm/,
-  )
+  await expect(table.getByRole('row', { name: /^Diameter/ })).toContainText(/7\.[78]\d* ± 0\.0\d+ mm/)
   await expect(dialog.getByText(/^Scale \d+\.\d+ px\/mm, uncertainty/)).toBeVisible()
 
   await canvas.focus()
@@ -37,9 +35,7 @@ test('the sample photograph is measured, its canvas takes keys and the brush, an
   const before = await length.textContent()
   await dialog.getByText('Brush: add').click()
   await canvas.press('Enter')
-  await expect(
-    dialog.getByRole('status').filter({ hasText: 'Added to the bullet.' }),
-  ).toBeAttached()
+  await expect(dialog.getByRole('status').filter({ hasText: 'Added to the bullet.' })).toBeAttached()
   await expect(length).toHaveText(before ?? '')
 
   await dialog.getByRole('button', { name: 'Open in designer' }).click()
@@ -47,9 +43,7 @@ test('the sample photograph is measured, its canvas takes keys and the brush, an
   await expect(page.getByRole('textbox', { name: /^L Length \(mm\)$/ })).toHaveValue(/^31\.[45]/)
 })
 
-test('the diameter and the overall length from a caliper give the scale without a ruler', async ({
-  page,
-}) => {
+test('the diameter and the overall length from a caliper give the scale without a ruler', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   await page.getByRole('button', { name: 'From a photo' }).click()
   const dialog = page.getByRole('dialog', { name: 'Bullet from a photograph' })
@@ -69,9 +63,7 @@ test('the diameter and the overall length from a caliper give the scale without 
   await expect(dialog.getByText(/Scale from the diameter and overall length entered/)).toBeVisible()
 })
 
-test('a saved design shows its scale note without a request after the designer has loaded', async ({
-  page,
-}) => {
+test('a saved design shows its scale note without a request after the designer has loaded', async ({ page }) => {
   test.setTimeout(60_000)
   await gotoHydrated(page, '/bullets/designer')
   await page.getByRole('button', { name: 'From a photo' }).click()

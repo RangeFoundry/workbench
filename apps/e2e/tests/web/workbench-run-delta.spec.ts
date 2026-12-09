@@ -2,9 +2,7 @@ import { expect, test } from '@playwright/test'
 import { loadForm } from './workbench.ts'
 import { runSavedLoad, runSettled } from './workbench-run.ts'
 
-test('the key readouts change against the baseline: the first run, else the run kept', async ({
-  page,
-}) => {
+test('the key readouts change against the baseline: the first run, else the run kept', async ({ page }) => {
   await runSavedLoad(page)
   const change = page.locator('.result .readout-keys .readout-delta > span')
   const keep = page.locator('.result').getByRole('button', { name: 'Keep as baseline' })

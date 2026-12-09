@@ -9,21 +9,14 @@ test('names the powder alone on a phone, with its manufacturer from 48em', async
   await gotoHydrated(page, path)
   await expect(page.getByRole('heading', { level: 1, name: 'FP40', exact: true })).toBeVisible()
   await page.setViewportSize({ width: 1280, height: 650 })
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Fixture Powder Co. FP40', exact: true }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Fixture Powder Co. FP40', exact: true })).toBeVisible()
 })
 
 test('links the listed cartridges and names the fields a source covers', async ({ page }) => {
   await gotoHydrated(page, path)
   const properties = page.getByRole('region', { name: 'Properties' })
-  await expect(properties.getByRole('link', { name: '308 Win.' })).toHaveAttribute(
-    'href',
-    /\/cartridges\/308-win\/?$/,
-  )
-  const covers = page
-    .getByRole('region', { name: /^Sources/ })
-    .getByRole('button', { name: '5 fields' })
+  await expect(properties.getByRole('link', { name: '308 Win.' })).toHaveAttribute('href', /\/cartridges\/308-win\/?$/)
+  const covers = page.getByRole('region', { name: /^Sources/ }).getByRole('button', { name: '5 fields' })
   await covers.focus()
   await expect(page.getByRole('tooltip')).toHaveText(
     'Name, Form, Base, Listed by the manufacturer for, Model parameters',

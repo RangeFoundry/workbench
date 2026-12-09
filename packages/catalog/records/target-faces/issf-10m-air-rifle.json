@@ -134,14 +134,7 @@
     "sources": [
       {
         "source": "issf-rules-2025-third-print",
-        "fields": [
-          "name",
-          "rings",
-          "innerTen.diameter",
-          "blackDiameter",
-          "numerals",
-          "innerTen.rule"
-        ],
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter", "numerals", "innerTen.rule"],
         "page": "Rule 6.3.4.3, p. 197 (PDF p. 197)"
       },
       {
@@ -163,13 +156,7 @@
       },
       {
         "source": "dsb-sportordnung-2027",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.gauge"
-        ],
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.gauge"],
         "page": "0.20 Scheibe Nr. 1, Teil 0 Seite 63 (PDF p. 81); 0.11.3.2 and 0.11.3.3, Teil 0 Seite 40 (PDF p. 58)",
         "note": "The air rifle outer gauge (measuring ring 5.50 mm) is read two lines out (0.11.3.3)."
       },
@@ -191,13 +178,7 @@
       {
         "source": "dsb-sportordnung-2027",
         "page": "10.12, Teil 10 Seite 15, PDF p. 435 (row 1.18)",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.category"
-        ]
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.category"]
       }
     ]
   }

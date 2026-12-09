@@ -1,14 +1,7 @@
 /** The rules and thresholds of `apps/docs/docs/models/load-notes.md`: a note says what differs between two sessions and where the values come from; it is no verdict about a load and recommends no charge. */
 
 /** The rule behind a note: a lot, the seating, the mean velocity or the firearm's round count. */
-export type LoadNoteRule =
-  | 'powderLot'
-  | 'primerLot'
-  | 'caseLot'
-  | 'bulletLot'
-  | 'seating'
-  | 'velocity'
-  | 'roundCount'
+export type LoadNoteRule = 'powderLot' | 'primerLot' | 'caseLot' | 'bulletLot' | 'seating' | 'velocity' | 'roundCount'
 
 /** The seating length of a session: the length it is measured by, and that length in mm. */
 export interface SeatingReading {
@@ -96,9 +89,7 @@ const lotOf = (s: SessionReading, rule: (typeof lots)[number]) => s[rule]?.trim(
 /** Every session dated: by date, ties and the rest in the order given. */
 function inOrder(sessions: readonly SessionReading[]) {
   const dated = sessions.every((s) => s.date !== undefined)
-  return dated
-    ? sessions.toSorted((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
-    : [...sessions]
+  return dated ? sessions.toSorted((a, b) => (a.date ?? '').localeCompare(b.date ?? '')) : [...sessions]
 }
 
 const lotNotes = (s: SessionReading, prev: SessionReading | undefined): LotNote[] =>
@@ -107,8 +98,7 @@ const lotNotes = (s: SessionReading, prev: SessionReading | undefined): LotNote[
     const before = prev && lotOf(prev, rule)
     const base = { rule, session: s.id, earlier: prev?.id, now, before }
     // the bullet lot came later than the others: sessions saved without it are not missing it
-    if (now === undefined)
-      return rule === 'bulletLot' && before === undefined ? [] : [{ ...base, change: 'missing' }]
+    if (now === undefined) return rule === 'bulletLot' && before === undefined ? [] : [{ ...base, change: 'missing' }]
     return before !== undefined && before !== now ? [{ ...base, change: 'changed' }] : []
   })
 
@@ -145,11 +135,7 @@ function velocityNotes(s: SessionReading, prev: SessionReading): VelocityNote[] 
   ]
 }
 
-function roundCountNotes(
-  s: SessionReading,
-  prev: SessionReading,
-  threshold: number | undefined,
-): RoundCountNote[] {
+function roundCountNotes(s: SessionReading, prev: SessionReading, threshold: number | undefined): RoundCountNote[] {
   const [now, before] = [s.roundCount, prev.roundCount]
   if (threshold === undefined || now === undefined || before === undefined) return []
   if (before >= threshold || now < threshold) return []
@@ -157,29 +143,16 @@ function roundCountNotes(
 }
 
 /** The notes of `s` against the one before it, without the ones it dismissed. */
-function sessionNotes(
-  s: SessionReading,
-  prev: SessionReading | undefined,
-  threshold: number | undefined,
-): LoadNote[] {
+function sessionNotes(s: SessionReading, prev: SessionReading | undefined, threshold: number | undefined): LoadNote[] {
   const notes: LoadNote[] = [
     ...lotNotes(s, prev),
-    ...(prev
-      ? [
-          ...seatingNotes(s, prev),
-          ...velocityNotes(s, prev),
-          ...roundCountNotes(s, prev, threshold),
-        ]
-      : []),
+    ...(prev ? [...seatingNotes(s, prev), ...velocityNotes(s, prev), ...roundCountNotes(s, prev, threshold)] : []),
   ]
   return notes.filter((n) => !s.dismissed?.includes(n.rule))
 }
 
 /** Each session against the one before it, by date when all have one, else as given; without `roundCountThreshold` (the count the user set on the firearm) no round count note. */
-export function loadNotes(
-  sessions: readonly SessionReading[],
-  roundCountThreshold?: number,
-): LoadNote[] {
+export function loadNotes(sessions: readonly SessionReading[], roundCountThreshold?: number): LoadNote[] {
   const ordered = inOrder(sessions)
   return ordered.flatMap((s, i) => sessionNotes(s, ordered[i - 1], roundCountThreshold))
 }

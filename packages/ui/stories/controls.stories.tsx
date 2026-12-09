@@ -60,9 +60,7 @@ export const Choices: Story = {
     </Stack>
   ),
   play: async ({ canvasElement }) => {
-    const boxes = canvasElement.querySelectorAll<HTMLInputElement>(
-      '.mantine-Checkbox-input, .mantine-Radio-radio',
-    )
+    const boxes = canvasElement.querySelectorAll<HTMLInputElement>('.mantine-Checkbox-input, .mantine-Radio-radio')
     await expect(boxes).toHaveLength(4)
     if (matchMedia('(forced-colors: active)').matches) return
     const page = getComputedStyle(canvasElement.ownerDocument.body).backgroundColor
@@ -74,9 +72,7 @@ export const Choices: Story = {
       }
       const mark = box.parentElement?.querySelector('.mantine-Checkbox-icon, .mantine-Radio-icon')
       if (!mark) throw new Error(`a checked ${box.className} shows no mark`)
-      await expect(contrast(getComputedStyle(mark).color, backgroundColor)).toBeGreaterThanOrEqual(
-        3,
-      )
+      await expect(contrast(getComputedStyle(mark).color, backgroundColor)).toBeGreaterThanOrEqual(3)
       await expect(contrast(backgroundColor, page)).toBeGreaterThanOrEqual(3)
     }
   },

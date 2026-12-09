@@ -13,15 +13,7 @@ import {
 } from '@mantine/core'
 import type { SpecValue } from '@rangefoundry/schema'
 import { Crosshair, Cylinder, Gauge, Ruler } from 'lucide-react'
-import {
-  type CSSProperties,
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { type CSSProperties, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { loadEnglish } from '../i18n/lingui.ts'
 import {
   type CombinedRow,
@@ -52,8 +44,7 @@ import { LengthOverride, useUnits } from './units-settings.tsx'
 loadEnglish(englishMessages)
 
 /** The unit after a number; lengths carry theirs in the column head. */
-const unitAfter = (q: string, system: UnitSystem) =>
-  converted(q) && q !== 'length' ? ` ${system[q].symbol}` : ''
+const unitAfter = (q: string, system: UnitSystem) => (converted(q) && q !== 'length' ? ` ${system[q].symbol}` : '')
 
 /** A value, then its tolerance and limit, muted (or the text as printed where nothing is stored); the unit is in its row's label. */
 function Value({ v, system }: { v: SpecValue; system: UnitSystem }) {
@@ -104,20 +95,14 @@ function SlotCells({
   system: UnitSystem
 }) {
   const text = (u: UnitSystem) =>
-    v?.value === undefined
-      ? ''
-      : `${specValueText(v.quantity, v.value, u)}${unitAfter(v.quantity, u)}`
+    v?.value === undefined ? '' : `${specValueText(v.quantity, v.value, u)}${unitAfter(v.quantity, u)}`
   const [tolerance, gap] = v?.value === undefined ? [] : slotNotes(v, clearance, system)
   return (
     <>
       <TableTd className="num">
         {v && (
           <span className="dim-value">
-            {v.value === undefined ? (
-              v.raw
-            ) : (
-              <Sized now={text(system)} also={slotUnits.map(text)} />
-            )}
+            {v.value === undefined ? v.raw : <Sized now={text(system)} also={slotUnits.map(text)} />}
           </span>
         )}
       </TableTd>
@@ -202,8 +187,7 @@ export function RecordScope({
   const mark = (link: Link | undefined) => markLink(root.current, link)
   const pin = (link: Link | undefined) => {
     pinned.current = pinnedAfter(pinned.current, link)
-    for (const el of root.current?.querySelectorAll('tr.is-pin') ?? [])
-      el.classList.remove('is-pin')
+    for (const el of root.current?.querySelectorAll('tr.is-pin') ?? []) el.classList.remove('is-pin')
     pinRows(pinned.current)
     mark(pinned.current)
   }
@@ -231,8 +215,7 @@ export function RecordScope({
           }}
           onClick={(e) => {
             const link = linkAt(e.target)
-            if (!link || (touch.current && e.target instanceof Element && e.target.closest('tr')))
-              return
+            if (!link || (touch.current && e.target instanceof Element && e.target.closest('tr'))) return
             pin(link)
           }}
           // in the capture phase: a tooltip open on the focused symbol takes Escape for itself
@@ -313,11 +296,7 @@ export function CartridgeSides({
           rows={rows.filter((r) => r[side])}
           table={table}
           figures={pairs.map((p, i) => (
-            <div
-              key={p.variant ?? i}
-              className="figure-variant"
-              data-shown={i === variant || undefined}
-            >
+            <div key={p.variant ?? i} className="figure-variant" data-shown={i === variant || undefined}>
               {p[side]}
             </div>
           ))}
@@ -418,20 +397,10 @@ function SidePanel({
             {groups.map((group) => (
               <TableTbody
                 key={group[0]?.group}
-                aria-label={groupLabel(
-                  rowGroups.find(([g]) => g === group[0]?.group)?.[1] ?? '',
-                  i18n,
-                )}
+                aria-label={groupLabel(rowGroups.find(([g]) => g === group[0]?.group)?.[1] ?? '', i18n)}
               >
                 {group.map((r) => (
-                  <SideRow
-                    key={r.key}
-                    row={r}
-                    side={side}
-                    table={table}
-                    tabbable={r.key === active}
-                    system={system}
-                  />
+                  <SideRow key={r.key} row={r} side={side} table={table} tabbable={r.key === active} system={system} />
                 ))}
               </TableTbody>
             ))}
@@ -470,11 +439,7 @@ function SideRow({
         )}
       </TableTh>
       <TableTd className="dim-name">{r.description}</TableTd>
-      <SlotCells
-        v={value}
-        clearance={side === 'chamber' ? r.clearance : undefined}
-        system={system}
-      />
+      <SlotCells v={value} clearance={side === 'chamber' ? r.clearance : undefined} system={system} />
     </TableTr>
   )
 }
@@ -501,15 +466,11 @@ export function VariantMatrix({
   const { system } = useUnits()
   const { variant } = useContext(RecordView)
   return (
-    <ScrollRegion
-      label={i18n._({ id: 'cartridgeRecord.variantsTable', message: 'Variants table' })}
-    >
+    <ScrollRegion label={i18n._({ id: 'cartridgeRecord.variantsTable', message: 'Variants table' })}>
       <Table className="cartridge-values variant-matrix" aria-labelledby={labelledBy}>
         <TableThead>
           <TableTr>
-            <TableTh scope="col">
-              {i18n._({ id: 'cartridgeRecord.value', message: 'Value' })}
-            </TableTh>
+            <TableTh scope="col">{i18n._({ id: 'cartridgeRecord.value', message: 'Value' })}</TableTh>
             {variants.map((v, i) => (
               <TableTh key={v} scope="col" className="num" data-shown={i === variant || undefined}>
                 {v}
@@ -528,12 +489,7 @@ export function VariantMatrix({
               </TableTh>
               {r.cells.map((c, i) => (
                 <TableTd key={variants[i]} className="num" data-shown={i === variant || undefined}>
-                  {c && (
-                    <Sized
-                      now={<Value v={c} system={system} />}
-                      also={slotUnits.map((u) => matrixText(c, u))}
-                    />
-                  )}
+                  {c && <Sized now={<Value v={c} system={system} />} also={slotUnits.map((u) => matrixText(c, u))} />}
                 </TableTd>
               ))}
             </TableTr>
@@ -624,17 +580,12 @@ export function RecordFacts({
   }
   return (
     <FactCards>
-      {pressures.length > 0 && (
-        <FactCard icon={Gauge}>{pressures.map((p, i) => fact(p, i === 0))}</FactCard>
-      )}
+      {pressures.length > 0 && <FactCard icon={Gauge}>{pressures.map((p, i) => fact(p, i === 0))}</FactCard>}
       {test.length > 0 && <FactCard icon={Crosshair}>{test.map((t) => fact(t))}</FactCard>}
       {sized.length > 0 && <FactCard icon={Ruler}>{sized.map((d) => fact(d))}</FactCard>}
       {caseType && (
         <FactCard icon={Cylinder}>
-          <Fact
-            label={i18n._({ id: 'cartridgeRecord.case', message: 'Case' })}
-            notes={[i18n._(factMeanings.case)]}
-          >
+          <Fact label={i18n._({ id: 'cartridgeRecord.case', message: 'Case' })} notes={[i18n._(factMeanings.case)]}>
             {caseTypeText(i18n, caseType)}
           </Fact>
         </FactCard>

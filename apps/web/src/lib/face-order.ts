@@ -20,9 +20,7 @@ export function federationFaceIds(
   },
   federation: string,
 ): Set<string> {
-  const disciplines = new Set(
-    data.disciplines.filter((d) => d.federation === federation).map((d) => d.id),
-  )
+  const disciplines = new Set(data.disciplines.filter((d) => d.federation === federation).map((d) => d.id))
   return new Set([
     ...data.mappings.filter((m) => disciplines.has(m.discipline)).map((m) => m.face),
     ...faces.filter((f) => f.federation === federation).map((f) => f.id),

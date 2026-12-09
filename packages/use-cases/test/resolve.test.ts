@@ -4,13 +4,7 @@ import { InputError } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
 import { bundle } from '../../catalog/test/bundle.ts'
 import { defined } from '../../catalog/test/defined.ts'
-import {
-  bulletProjectile,
-  bulletSi,
-  findBullet,
-  findCartridge,
-  findPowder,
-} from '../src/resolve.ts'
+import { bulletProjectile, bulletSi, findBullet, findCartridge, findPowder } from '../src/resolve.ts'
 import { testCatalogue } from './catalogue.ts'
 
 const g7: Bullet = {
@@ -110,9 +104,9 @@ describe('bullet record refused as a projectile', () => {
         issue: { code: 'bulletWithoutCoefficient', params: { bullet: 'example-a-1', model: 'G7' } },
       }),
     )
-    expect(() =>
-      bulletProjectile({ ...plain, ballisticCoefficients: undefined }, { dragModel: 'G1' }),
-    ).toThrow(InputError)
+    expect(() => bulletProjectile({ ...plain, ballisticCoefficients: undefined }, { dragModel: 'G1' })).toThrow(
+      InputError,
+    )
     const twice = {
       ...plain,
       ballisticCoefficients: [

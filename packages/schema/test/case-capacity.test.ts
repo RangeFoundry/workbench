@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  caseCapacity,
-  catalogueCaseCapacity,
-  defaultCapacity,
-  loadWaterCapacity,
-  userRecord,
-} from '../src/index.ts'
+import { caseCapacity, catalogueCaseCapacity, defaultCapacity, loadWaterCapacity, userRecord } from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
 const provenance = { kind: 'published', sources: [{ title: 'Example manual' }] }
@@ -44,25 +38,17 @@ describe('CaseCapacity', () => {
     expect(caseCapacity.parse(user).fillLevel).toBeUndefined()
     for (const primerState of ['primed-spent', 'unprimed'])
       expect(caseCapacity.parse({ ...user, primerState }).primerState).toBe(primerState)
-    expect(catalogueCaseCapacity.parse({ ...catalogue, fillLevel: 'mouth' }).fillLevel).toBe(
-      'mouth',
-    )
+    expect(catalogueCaseCapacity.parse({ ...catalogue, fillLevel: 'mouth' }).fillLevel).toBe('mouth')
     expectIssueAt(caseCapacity, { ...user, primerState: 'primed' }, 'primerState')
     expectIssueAt(caseCapacity, { ...user, fillLevel: 'shoulder' }, 'fillLevel')
-    expect(catalogueCaseCapacity.parse({ ...catalogue, primerState: 'unprimed' }).primerState).toBe(
-      'unprimed',
-    )
+    expect(catalogueCaseCapacity.parse({ ...catalogue, primerState: 'unprimed' }).primerState).toBe('unprimed')
   })
 
   it('needs an id in a catalogue record, which names catalogue records only', () => {
     const { id: _id, provenance: _p, ...bare } = catalogue
     expectIssueAt(caseCapacity, bare, 'id')
     expectIssueAt(caseCapacity, { ...catalogue, cartridge: user.cartridge }, 'cartridge')
-    expectIssueAt(
-      caseCapacity,
-      { ...catalogue, caseManufacturer: `user:${crypto.randomUUID()}` },
-      'caseManufacturer',
-    )
+    expectIssueAt(caseCapacity, { ...catalogue, caseManufacturer: `user:${crypto.randomUUID()}` }, 'caseManufacturer')
   })
 })
 
@@ -87,8 +73,7 @@ describe('CaseCapacity rules of each origin', () => {
   })
 
   it('takes each origin and case condition and a note that is not empty', () => {
-    for (const origin of ['user', 'shared'])
-      expect(caseCapacity.safeParse({ ...user, origin }).success).toBe(true)
+    for (const origin of ['user', 'shared']) expect(caseCapacity.safeParse({ ...user, origin }).success).toBe(true)
     for (const caseCondition of ['new', 'fired', 'sized'])
       expect(caseCapacity.safeParse({ ...user, caseCondition }).success).toBe(true)
     expectIssueAt(caseCapacity, { ...user, caseCondition: 'annealed' }, 'caseCondition')

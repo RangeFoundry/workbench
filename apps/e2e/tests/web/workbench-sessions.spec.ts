@@ -33,12 +33,9 @@ const stored = (page: Page, kind: string) =>
     [kind, 'rangefoundry-user-data'] as const,
   )
 
-const file = [
-  'string,velocity,velocityUnit,coldBore,excluded',
-  'A,2795,fps,yes,',
-  'A,2810,fps,,',
-  'B,2831,fps,,',
-].join('\n')
+const file = ['string,velocity,velocityUnit,coldBore,excluded', 'A,2795,fps,yes,', 'A,2810,fps,,', 'B,2831,fps,,'].join(
+  '\n',
+)
 
 test('a chronograph file on the Measurements tab is a stored session that the saved load names and reopens', async ({
   page,
@@ -54,17 +51,13 @@ test('a chronograph file on the Measurements tab is a stored session that the sa
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'day1.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Read day1.csv, 2 strings' }),
-  ).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Read day1.csv, 2 strings' })).toBeVisible()
   // the session is a record of its own as soon as it is read, with no string mapped yet
   await expect.poll(async () => (await stored(page, 'session')).length).toBe(1)
   // string k takes step k of the run; the second string is set to not used
   await page.getByLabel(/^String 2: B/).selectOption({ label: 'Not used' })
   await expect
-    .poll(async () =>
-      (await stored(page, 'session'))[0]?.data.strings.map((s) => s.variation?.kind),
-    )
+    .poll(async () => (await stored(page, 'session'))[0]?.data.strings.map((s) => s.variation?.kind))
     .toEqual(['charge', undefined])
 
   await (await barButton(page, 'Save')).click()
@@ -83,10 +76,7 @@ test('a chronograph file on the Measurements tab is a stored session that the sa
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name: load.name, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name: load.name, exact: true }).click()
   await expect(page.locator('.file-state')).toContainText('Saved')
   // the name shows before the records fill the fields: a run started earlier finds them empty
   await expect.poll(() => formValues(page)).toEqual(values)

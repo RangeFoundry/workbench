@@ -30,27 +30,17 @@ describe('note placeholders', () => {
     const es = Math.hypot(0.02, 0.002)
     const moa = (subtendedAngle(es, 100) * 180 * 60) / Math.PI
     expect(before).toMatch(/^ES 10\.00 mm, /)
-    expect(after).toBe(
-      `ES 20.10 mm, ${moa.toFixed(2)} MOA, ${(subtendedAngle(es, 100) * 1000).toFixed(2)} mrad`,
-    )
+    expect(after).toBe(`ES 20.10 mm, ${moa.toFixed(2)} MOA, ${(subtendedAngle(es, 100) * 1000).toFixed(2)} mrad`)
   })
 
   it('name the group, its counts and distance; unknown tokens stay; missing values read n/a', () => {
     expect(
-      resolveNote(
-        '{name}: {shots} shots + {excluded} at {distance}',
-        group(0.004),
-        metric,
-        undefined,
-        english.t,
-      ),
+      resolveNote('{name}: {shots} shots + {excluded} at {distance}', group(0.004), metric, undefined, english.t),
     ).toBe('Step 2: 3 shots + 1 at 100 m')
-    expect(
-      resolveNote('{nope} {extremeSpread.km} {name', group(0.004), metric, undefined, english.t),
-    ).toBe('{nope} {extremeSpread.km} {name')
-    expect(resolveNote('{name} {meanRadius.length}', undefined, metric, undefined, english.t)).toBe(
-      'n/a n/a',
+    expect(resolveNote('{nope} {extremeSpread.km} {name', group(0.004), metric, undefined, english.t)).toBe(
+      '{nope} {extremeSpread.km} {name',
     )
+    expect(resolveNote('{name} {meanRadius.length}', undefined, metric, undefined, english.t)).toBe('n/a n/a')
     const one = { ...group(0), shots: [defined(group(0).shots[0])] }
     expect(resolveNote('{extremeSpread.moa}', one, metric, undefined, english.t)).toBe('n/a')
   })
@@ -78,12 +68,8 @@ describe('note values of two shots 10 mm apart at 100 m', () => {
   const grams = presetUnits('metric-grams')
 
   it('the width in MOA follows the moved shot', () => {
-    expect(resolveNote('Width {width.moa}', two(0.01), grams, undefined, english.t)).toBe(
-      'Width 0.34 MOA',
-    )
-    expect(resolveNote('Width {width.moa}', two(0.02), grams, undefined, english.t)).toBe(
-      'Width 0.69 MOA',
-    )
+    expect(resolveNote('Width {width.moa}', two(0.01), grams, undefined, english.t)).toBe('Width 0.34 MOA')
+    expect(resolveNote('Width {width.moa}', two(0.02), grams, undefined, english.t)).toBe('Width 0.69 MOA')
   })
 })
 

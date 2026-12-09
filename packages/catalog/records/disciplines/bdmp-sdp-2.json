@@ -42,13 +42,7 @@
       {
         "source": "bdmp-sportordnung-2026-register-10",
         "page": "E.13.1, E.13.4, E.13.6, Teil E, Seite 35 von 42, PDF p. 35",
-        "fields": [
-          "rules.firearm",
-          "rules.sights",
-          "rules.positions",
-          "rules.supports",
-          "rules.timeLimits"
-        ]
+        "fields": ["rules.firearm", "rules.sights", "rules.positions", "rules.supports", "rules.timeLimits"]
       }
     ],
     "note": "The firearm kind follows from the flintlock pistols admitted."

@@ -24,8 +24,7 @@ const raggedPx = 1.5
 const raggedShare = 0.02
 
 /** The width of the bullet in px: twice the half width that 95 % of the samples stay within. */
-const widthOf = (o: Outline) =>
-  2 * ([...o.r].sort((a, b) => a - b)[Math.floor(0.95 * (o.r.length - 1))] ?? 0)
+const widthOf = (o: Outline) => 2 * ([...o.r].sort((a, b) => a - b)[Math.floor(0.95 * (o.r.length - 1))] ?? 0)
 
 /** A value to one decimal, for a sentence. */
 const tenths = (x: number) => Math.round(10 * x) / 10

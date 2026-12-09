@@ -23,13 +23,7 @@ export function StandardBadge({ label }: { label: string }) {
 }
 
 /** A record fact as a quiet badge: line, caliber, product number, the gap mark. */
-export function MutedBadge({
-  className,
-  children,
-}: {
-  className?: string | undefined
-  children: ReactNode
-}) {
+export function MutedBadge({ className, children }: { className?: string | undefined; children: ReactNode }) {
   return (
     <Badge component="span" variant="light" size="sm" color="gray" tt="none" className={className}>
       {children}
@@ -40,9 +34,5 @@ export function MutedBadge({
 /** The mark of a cartridge record without values (no dimensions, no pressures), as the record pages' badges. */
 export function GapBadge() {
   const { i18n } = useLingui()
-  return (
-    <MutedBadge className="gap-badge">
-      {i18n._({ id: 'standardBadge.gap', message: 'Gap' })}
-    </MutedBadge>
-  )
+  return <MutedBadge className="gap-badge">{i18n._({ id: 'standardBadge.gap', message: 'Gap' })}</MutedBadge>
 }

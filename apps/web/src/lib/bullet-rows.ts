@@ -29,9 +29,7 @@ export function bulletSearchText(b: BulletRow): string {
     commonCaliber(b.diameter),
     caliberLabel(b.diameter, 'mm'),
     caliberLabel(b.diameter, 'in'),
-    ...(gr === undefined || b.mass === null
-      ? []
-      : [formatNumber(gr, 1), formatNumber(gr, 0), formatNumber(b.mass, 2)]),
+    ...(gr === undefined || b.mass === null ? [] : [formatNumber(gr, 1), formatNumber(gr, 0), formatNumber(b.mass, 2)]),
   ].join(' ')
 }
 
@@ -85,10 +83,7 @@ export function bulletCells(b: BulletRow, system: UnitSystem) {
       b.diameter === null
         ? ''
         : `${inchText(formatNumber(system.length.fromSi(toSi('length', b.diameter)), lengthIn ? 4 : 3), system.length.symbol)} ${system.length.symbol}`,
-    mass:
-      b.mass === null
-        ? ''
-        : formatNumber(system.mass.fromSi(toSi('mass', b.mass)), system.mass.decimals),
+    mass: b.mass === null ? '' : formatNumber(system.mass.fromSi(toSi('mass', b.mass)), system.mass.decimals),
     length:
       b.length === null
         ? ''
@@ -114,5 +109,4 @@ export function bulletBallisticCoefficient(
 }
 
 /** A BC as the list shows it: "0.264 G7". */
-export const ballisticCoefficientText = (bc: BallisticCoefficient) =>
-  `${formatNumber(bc.value, 3)} ${bc.model}`
+export const ballisticCoefficientText = (bc: BallisticCoefficient) => `${formatNumber(bc.value, 3)} ${bc.model}`

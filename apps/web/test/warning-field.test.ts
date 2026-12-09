@@ -33,10 +33,12 @@ describe('warningField', () => {
   })
 
   it('leaves a note about the whole run without a field', () => {
-    expect(
-      ['rangeIncomplete', 'noCartridge', 'noComparableLimit', 'toString', undefined].map(
-        warningField,
-      ),
-    ).toEqual([undefined, undefined, undefined, undefined, undefined])
+    expect(['rangeIncomplete', 'noCartridge', 'noComparableLimit', 'toString', undefined].map(warningField)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
   })
 })

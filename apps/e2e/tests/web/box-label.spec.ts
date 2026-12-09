@@ -66,11 +66,7 @@ for (const language of languages)
     // 90 x 60 mm, 96 px per inch
     expect(box?.width).toBeCloseTo((90 / 25.4) * 96, 0)
     expect(box?.height).toBeCloseTo((60 / 25.4) * 96, 0)
-    expect(
-      await label.evaluate(
-        (el) => el.scrollWidth - el.clientWidth + el.scrollHeight - el.clientHeight,
-      ),
-    ).toBe(0)
+    expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth + el.scrollHeight - el.clientHeight)).toBe(0)
   })
 
 test.describe('a printed box label opens its load', () => {
@@ -142,9 +138,7 @@ test.describe('a printed box label opens its load', () => {
     await openSaved(page)
     await page.getByRole('button', { name: 'Scan box label' }).click()
     await expect(scan(page)).toBeVisible()
-    expect(
-      await page.evaluate(() => (window as unknown as Record<string, unknown>).cameraCalls),
-    ).toBe(0)
+    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).cameraCalls)).toBe(0)
     await scan(page)
       .locator('input[type="file"]')
       .setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: printed.image })

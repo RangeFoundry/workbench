@@ -1,11 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo } from 'react'
-import {
-  BurnRateCompare,
-  BurnRatesLead,
-  NoCurve,
-  PowdersByBurnRate,
-} from '../../components/burn-rate-compare.tsx'
+import { BurnRateCompare, BurnRatesLead, NoCurve, PowdersByBurnRate } from '../../components/burn-rate-compare.tsx'
 import { PageBar } from '../../components/page-bar.tsx'
 import { useSetRows } from '../../components/use-set-rows.ts'
 import { loadEnglish } from '../../i18n/lingui.ts'

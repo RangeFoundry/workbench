@@ -23,8 +23,7 @@ const render = (powders: FittedPowder[]) =>
       <CurveTable powders={powders} caption="Dynamic vivacity" />
     </MantineProvider>,
   )
-const heads = (html: string) =>
-  [...html.matchAll(/<th[^>]*scope="col"[^>]*>([^<]*)</g)].map((m) => m[1])
+const heads = (html: string) => [...html.matchAll(/<th[^>]*scope="col"[^>]*>([^<]*)</g)].map((m) => m[1])
 /** The cells of the row of burnt fraction `z`. */
 const row = (html: string, z: string) => {
   const tr = html.split('<tr').find((r) => r.includes(`scope="row"`) && r.includes(`>${z}<`))
@@ -34,12 +33,7 @@ const two = (x: number) => x.toFixed(2)
 
 it('gives one powder its value, low and high columns at burnt fractions 0 to 1', () => {
   const html = render([a])
-  expect(heads(html)).toEqual([
-    'Burnt fraction z',
-    'Value, 1/(MPa·s)',
-    'Low, 1/(MPa·s)',
-    'High, 1/(MPa·s)',
-  ])
+  expect(heads(html)).toEqual(['Burnt fraction z', 'Value, 1/(MPa·s)', 'Low, 1/(MPa·s)', 'High, 1/(MPa·s)'])
   expect(html.match(/scope="row"/g)).toHaveLength(11)
   const v = curveAt(a, 0.5).value
   expect(row(html, '0.5')).toEqual([two(v), two(v * 0.9), two(v * 1.1)])

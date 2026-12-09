@@ -27,16 +27,11 @@ export function tokensWithoutDark(css: string): string[] {
   const dark = declarations(plain, darkSelector)
   // a token that points at another follows that token's scheme
   const literal = [...light].filter(([, value]) => !value.startsWith('var(')).map(([name]) => name)
-  return [
-    ...literal.filter((name) => !dark.has(name)),
-    ...[...dark.keys()].filter((name) => !light.has(name)),
-  ]
+  return [...literal.filter((name) => !dark.has(name)), ...[...dark.keys()].filter((name) => !light.has(name))]
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const missing = tokensWithoutDark(
-    readFileSync(new URL('../src/globals.css', import.meta.url), 'utf8'),
-  )
+  const missing = tokensWithoutDark(readFileSync(new URL('../src/globals.css', import.meta.url), 'utf8'))
   if (missing.length > 0) {
     console.error(`globals.css: no value in both schemes for ${missing.join(', ')}`)
     process.exit(1)

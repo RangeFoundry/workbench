@@ -110,11 +110,7 @@ export const ladderStepKinds: {
 
 const overrideValue = ([key, kind]: [string, QuantityKind]) => [
   key,
-  z
-    .number()
-    .meta({ unit: units[kind] })
-    .describe(`The value of \`${key}\` in ${units[kind]}.`)
-    .optional(),
+  z.number().meta({ unit: units[kind] }).describe(`The value of \`${key}\` in ${units[kind]}.`).optional(),
 ]
 
 const analysisOverridesParser = z.strictObject(
@@ -133,16 +129,11 @@ const analysisOverridesParser = z.strictObject(
 export const analysisOverrides: z.ZodObject<
   Record<AnalysisKey, z.ZodOptional<z.ZodNumber>>,
   z.core.$strict
-> = analysisOverridesParser satisfies Exact<
-  typeof analysisOverrides,
-  typeof analysisOverridesParser
->
+> = analysisOverridesParser satisfies Exact<typeof analysisOverrides, typeof analysisOverridesParser>
 
 const ladderKind = z
   .enum(['charge', 'seating', 'temperature'])
-  .describe(
-    'What the ladder varies; `seating` varies the length set by `seating.by`. Absent: the charge.',
-  )
+  .describe('What the ladder varies; `seating` varies the length set by `seating.by`. Absent: the charge.')
   .optional()
 const ladderStep = z
   .number()
@@ -165,9 +156,7 @@ const loadAnalysisParser = z.object({
     )
     .optional(),
   bulletBase: baseTypes
-    .describe(
-      'The base form the user chose for the bullet instead of the one of its record (`base.type`).',
-    )
+    .describe('The base form the user chose for the bullet instead of the one of its record (`base.type`).')
     .optional(),
   barrelLength: z
     .number()
@@ -182,9 +171,7 @@ const loadAnalysisParser = z.object({
         kind: ladderKind,
         stepCount: z.int().min(2).max(21).describe('Number of ladder steps.'),
         step: ladderStep,
-        direction: z
-          .enum(['up', 'down'])
-          .describe('Steps from the charge (or seating length) up or down.'),
+        direction: z.enum(['up', 'down']).describe('Steps from the charge (or seating length) up or down.'),
       }),
       z.object({
         kind: ladderKind,
@@ -192,9 +179,7 @@ const loadAnalysisParser = z.object({
           .literal([3, 5, 7, 9, 11, 13, 15, 17, 19, 21])
           .describe('Number of ladder steps, odd so the steps center on the charge.'),
         step: ladderStep,
-        direction: z
-          .literal('around')
-          .describe('Steps centered on the charge (or seating length).'),
+        direction: z.literal('around').describe('Steps centered on the charge (or seating length).'),
       }),
     ])
     .describe('The ladder of the load: step count, step size and direction.')
@@ -285,11 +270,7 @@ const sessionSnapshotParser = z.strictObject({
     })
     .describe('The seating of the load at the session.')
     .optional(),
-  roundCount: z
-    .int()
-    .nonnegative()
-    .describe('Rounds fired through the firearm at the session.')
-    .optional(),
+  roundCount: z.int().nonnegative().describe('Rounds fired through the firearm at the session.').optional(),
   dismissed: z
     .array(z.string().min(1).max(40))
     .max(10)
@@ -395,12 +376,8 @@ const ladderRecordParser = z.object({
   conditions: z
     .object({
       airTemperature: quantity('temperature').describe('Air temperature.').optional(),
-      propellantTemperature: quantity('temperature')
-        .describe('Temperature of the powder.')
-        .optional(),
-      stationPressure: quantity('pressure')
-        .describe('Absolute air pressure at the site.')
-        .optional(),
+      propellantTemperature: quantity('temperature').describe('Temperature of the powder.').optional(),
+      stationPressure: quantity('pressure').describe('Absolute air pressure at the site.').optional(),
       relativeHumidity: quantity('relativeHumidity').describe('Relative humidity.').optional(),
       windSpeed: quantity('velocity', z.number().nonnegative()).describe('Wind speed.').optional(),
     })
@@ -452,12 +429,7 @@ export const ladderRecord: z.ZodObject<{
     z.ZodArray<
       z.ZodEnum<
         z.core.util.ToEnum<
-          | 'flattenedPrimer'
-          | 'crateredPrimer'
-          | 'piercedPrimer'
-          | 'ejectorMark'
-          | 'hardBoltLift'
-          | 'caseHeadExpansion'
+          'flattenedPrimer' | 'crateredPrimer' | 'piercedPrimer' | 'ejectorMark' | 'hardBoltLift' | 'caseHeadExpansion'
         >
       >
     >
@@ -482,10 +454,7 @@ const loadShape = z.object({
   origin: z
     .enum(['catalogue', 'user', 'shared'])
     .describe('Where the record lives: the git catalogue, this browser, or a received file.'),
-  name: text(200)
-    .min(1)
-    .describe('Name of a catalogue load. A user load is named by its record.')
-    .optional(),
+  name: text(200).min(1).describe('Name of a catalogue load. A user load is named by its record.').optional(),
   cartridge: ref('cartridge').optional(),
   firearm: ref('firearm').optional(),
   bullet: z
@@ -498,12 +467,8 @@ const loadShape = z.object({
       'The powder: a reference, or a description in a measured catalogue load. A catalogue load names a catalogue powder.',
     )
     .optional(),
-  powderLot: component.lot
-    .describe('Lot number of the powder, as printed on the package.')
-    .optional(),
-  bulletLot: component.lot
-    .describe('Lot number of the bullet, as printed on the package.')
-    .optional(),
+  powderLot: component.lot.describe('Lot number of the powder, as printed on the package.').optional(),
+  bulletLot: component.lot.describe('Lot number of the bullet, as printed on the package.').optional(),
   charge: quantity('mass', z.number().positive()).describe('Powder mass of one round.').optional(),
   capacity: ref('case capacity')
     .describe('The water capacity of the case: a catalogue capacity, or one the user measured.')
@@ -538,15 +503,11 @@ const loadShape = z.object({
     .describe('The length the bullet is seated by. The other one is derived.')
     .optional(),
   note: text(10000).describe('Notes of the load, plain text.').optional(),
-  analysis: loadAnalysis
-    .describe('The typed solver values and the ladder the load is analyzed with.')
-    .optional(),
+  analysis: loadAnalysis.describe('The typed solver values and the ladder the load is analyzed with.').optional(),
   sessions: z
     .array(ref('session'))
     .max(50)
-    .describe(
-      "Chronograph sessions read on the Measurements tab. Each names its strings' load and what they vary.",
-    )
+    .describe("Chronograph sessions read on the Measurements tab. Each names its strings' load and what they vary.")
     .optional(),
   snapshots: z
     .array(sessionSnapshot)
@@ -560,9 +521,7 @@ const loadShape = z.object({
       'What was measured at the range per ladder step, at most one record per step (`kind` and `value`). A record stays when the ladder changes.',
     )
     .optional(),
-  provenance: provenance
-    .describe('Where the values come from, wherever the record has a source.')
-    .optional(),
+  provenance: provenance.describe('Where the values come from, wherever the record has a source.').optional(),
 })
 
 type LoadIssue = (path: PropertyKey[], message: string) => void
@@ -573,8 +532,7 @@ const checkCatalogueFields = (l: LoadFields, issue: LoadIssue) => {
   if (l.name === undefined) issue(['name'], 'A catalogue load needs a name')
   for (const k of ['cartridge', 'bullet', 'powder', 'charge'] as const)
     if (l[k] === undefined) issue([k], `A catalogue load needs a ${k}`)
-  if (l.ladderRecords !== undefined)
-    issue(['ladderRecords'], 'A catalogue load carries no range records')
+  if (l.ladderRecords !== undefined) issue(['ladderRecords'], 'A catalogue load carries no range records')
   checkCatalogOnly(
     [
       [['capacity'], l.capacity],
@@ -594,14 +552,8 @@ const checkCatalogOnly = (refs: [PropertyKey[], string | undefined][], issue: Lo
 const checkComponentMakers = (l: LoadFields, issue: LoadIssue) =>
   checkCatalogOnly(
     [
-      [
-        ['bullet', 'manufacturer'],
-        typeof l.bullet === 'object' ? l.bullet.manufacturer : undefined,
-      ],
-      [
-        ['powder', 'manufacturer'],
-        typeof l.powder === 'object' ? l.powder.manufacturer : undefined,
-      ],
+      [['bullet', 'manufacturer'], typeof l.bullet === 'object' ? l.bullet.manufacturer : undefined],
+      [['powder', 'manufacturer'], typeof l.powder === 'object' ? l.powder.manufacturer : undefined],
       [['case', 'manufacturer'], l.case?.manufacturer],
     ],
     issue,
@@ -631,8 +583,7 @@ const loadParser = loadShape.superRefine((l, ctx) => {
   })
   checkRecordReferences(l, issue)
   l.snapshots?.forEach((snapshot, i) => {
-    if (!l.sessions?.includes(snapshot.session))
-      issue(['snapshots', i, 'session'], 'Not a session of this load')
+    if (!l.sessions?.includes(snapshot.session)) issue(['snapshots', i, 'session'], 'Not a session of this load')
     else if (l.snapshots?.findIndex((x) => x.session === snapshot.session) !== i)
       issue(['snapshots', i, 'session'], 'A second snapshot of one session')
   })
@@ -679,10 +630,7 @@ export const load: z.ZodObject<{
     z.ZodUnion<
       readonly [
         z.ZodString,
-        z.ZodObject<
-          { manufacturer: z.ZodString; lot: z.ZodOptional<z.ZodString>; name: z.ZodString },
-          z.core.$strict
-        >,
+        z.ZodObject<{ manufacturer: z.ZodString; lot: z.ZodOptional<z.ZodString>; name: z.ZodString }, z.core.$strict>,
       ]
     >
   >
@@ -691,10 +639,7 @@ export const load: z.ZodObject<{
   charge: z.ZodOptional<QuantitySchema>
   capacity: z.ZodOptional<z.ZodString>
   primer: z.ZodOptional<
-    z.ZodObject<
-      { lot: z.ZodOptional<z.ZodString>; record: z.ZodOptional<z.ZodString> },
-      z.core.$strict
-    >
+    z.ZodObject<{ lot: z.ZodOptional<z.ZodString>; record: z.ZodOptional<z.ZodString> }, z.core.$strict>
   >
   case: z.ZodOptional<
     z.ZodObject<
@@ -734,13 +679,10 @@ export const catalogueLoad: z.ZodType<CatalogueLoad> = load.refine(
  * A load the app saves: {@link load} with its cartridge. A stored or shared load without one still
  * parses as {@link load}, so it opens and asks for the cartridge.
  */
-export const savedLoad: z.ZodType<SavedLoad> = load.refine(
-  (l): l is SavedLoad => l.cartridge !== undefined,
-  {
-    message: 'A load names its cartridge',
-    path: ['cartridge'],
-  },
-)
+export const savedLoad: z.ZodType<SavedLoad> = load.refine((l): l is SavedLoad => l.cartridge !== undefined, {
+  message: 'A load names its cartridge',
+  path: ['cartridge'],
+})
 
 /** The solver values a load overrides, in stored units. */
 export interface AnalysisOverrides extends z.infer<typeof analysisOverrides> {}

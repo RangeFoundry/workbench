@@ -47,13 +47,7 @@ it('repositoryUrl drops an unset or empty value', () => {
 
 it('sourceUrl names the commit of the build, else its release tag, in the given repository or this one', () => {
   const sha = 'abcdef0123456789abcdef0123456789abcdef01'
-  expect(sourceUrl('https://example.org/fork', sha, '0.0.7')).toBe(
-    `https://example.org/fork/tree/${sha}`,
-  )
-  expect(sourceUrl(undefined, sha, '0.0.7')).toBe(
-    `https://github.com/RangeFoundry/workbench/tree/${sha}`,
-  )
-  expect(sourceUrl(' ', '', '0.0.7')).toBe(
-    'https://github.com/RangeFoundry/workbench/tree/web-v0.0.7',
-  )
+  expect(sourceUrl('https://example.org/fork', sha, '0.0.7')).toBe(`https://example.org/fork/tree/${sha}`)
+  expect(sourceUrl(undefined, sha, '0.0.7')).toBe(`https://github.com/RangeFoundry/workbench/tree/${sha}`)
+  expect(sourceUrl(' ', '', '0.0.7')).toBe('https://github.com/RangeFoundry/workbench/tree/web-v0.0.7')
 })

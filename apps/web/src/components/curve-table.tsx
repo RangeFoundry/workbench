@@ -1,12 +1,4 @@
-import {
-  Table,
-  TableCaption,
-  TableTbody,
-  TableTd,
-  TableTh,
-  TableThead,
-  TableTr,
-} from '@mantine/core'
+import { Table, TableCaption, TableTbody, TableTd, TableTh, TableThead, TableTr } from '@mantine/core'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber } from '../i18n/number.ts'
 import { curveAt, type FittedPowder, tableBurntFractions, vivacityUnit } from '../lib/burn-rate.ts'

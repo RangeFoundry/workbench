@@ -39,12 +39,7 @@ const coefficientUnits = [unit('lb/in2', 1), unit('kg/m2', inch ** 2 / pound)]
 const densityUnits = [unit('g/cm3', 1)]
 export const psi: number = conversions.psi.factor / conversions.bar.factor
 // the values of MPa and kpsi fall in the usual bar range too, so only a header names them
-const pressureUnits = [
-  unit('bar', 1),
-  unit('psi', psi),
-  unit('MPa', 10, true),
-  unit('kpsi', psi * 1000, true),
-]
+const pressureUnits = [unit('bar', 1), unit('psi', psi), unit('MPa', 10, true), unit('kpsi', psi * 1000, true)]
 
 /** One mappable field of a kind. `range` is the usual span in the stored unit: outside it is a warning. */
 export interface FieldSpec {
@@ -67,16 +62,7 @@ export interface FieldSpec {
 const name: FieldSpec = {
   key: 'name',
   label: 'Name',
-  aliases: [
-    'name',
-    'bullet',
-    'powder',
-    'cartridge',
-    'description',
-    'product',
-    'item',
-    'bezeichnung',
-  ],
+  aliases: ['name', 'bullet', 'powder', 'cartridge', 'description', 'product', 'item', 'bezeichnung'],
   weight: 0.2,
   required: true,
 }

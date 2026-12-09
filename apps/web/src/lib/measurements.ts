@@ -18,9 +18,7 @@ export const stringCharge = (s: SessionString) =>
 /** `s` mapped to the charge `kg` as the session keeps it (g), or not used without one. */
 export function withCharge(s: SessionString, kg: number | undefined): SessionString {
   const { variation: _, ...rest } = s
-  return kg === undefined
-    ? rest
-    : { ...rest, variation: { kind: 'charge', value: { value: storedMass(kg) } } }
+  return kg === undefined ? rest : { ...rest, variation: { kind: 'charge', value: { value: storedMass(kg) } } }
 }
 
 /** `charges[i]` in kg; texts are cut to the schema's caps. */
@@ -119,13 +117,10 @@ export function chargeRows(strings: MappedString[], steps: SimulatedStep[]): Cha
       return {
         charge,
         velocityStats: stats,
-        excludedShots: shots.flatMap((s) =>
-          s.excluded ? [{ velocity: s.velocity.value, reason: s.excluded }] : [],
-        ),
+        excludedShots: shots.flatMap((s) => (s.excluded ? [{ velocity: s.velocity.value, reason: s.excluded }] : [])),
         simulatedVelocity: simulated,
         velocityDifference: difference,
-        differencePercent:
-          difference !== undefined && simulated ? (100 * difference) / simulated : undefined,
+        differencePercent: difference !== undefined && simulated ? (100 * difference) / simulated : undefined,
       }
     })
 }

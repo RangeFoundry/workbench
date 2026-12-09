@@ -11,12 +11,7 @@ import { runLine } from './workbench-run.ts'
 // The powder tuning route lists the open load's chronograph strings per charge and takes more typed in; the Measurements tab and the powder designer link to it, in Metric (SI): g, m/s
 test.beforeEach(({ page }) => storeUnits(page))
 
-const file = [
-  'string,velocity,velocityUnit,coldBore,excluded',
-  'A,850,m/s,,',
-  'A,854,m/s,,',
-  'A,852,m/s,,',
-].join('\n')
+const file = ['string,velocity,velocityUnit,coldBore,excluded', 'A,850,m/s,,', 'A,854,m/s,,', 'A,852,m/s,,'].join('\n')
 
 const table = (page: Page) => page.getByRole('table', { name: 'Strings', exact: true })
 
@@ -77,9 +72,7 @@ test('the Measurements tab opens the route with the load strings, and an added s
   await expect(rows).toHaveCount(1)
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(rows).toHaveCount(2)
-  await expect(
-    page.getByText('All values on this screen are simulations, not load data.'),
-  ).toBeVisible()
+  await expect(page.getByText('All values on this screen are simulations, not load data.')).toBeVisible()
 
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 })
@@ -110,9 +103,7 @@ for (const answer of ['loads', 'fails'] as const)
       await held
       await (answer === 'loads' ? route.continue() : route.fulfill({ status: 404 }))
     })
-    await loadForm(page)
-      .getByRole('combobox', { name: 'Search cartridges by name' })
-      .fill('300 Win')
+    await loadForm(page).getByRole('combobox', { name: 'Search cartridges by name' }).fill('300 Win')
     await page
       .getByRole('option', { name: /^300 Win\. Mag\./ })
       .first()
@@ -193,9 +184,7 @@ test('the powder designer links to the tuning route, where strings typed without
   await page.getByRole('textbox', { name: /^Shot velocities/ }).fill('800 804')
   await page.getByRole('button', { name: 'Add a string' }).click()
   await expect(table(page).locator('tbody tr')).toHaveCount(1)
-  await expect(
-    page.getByText("No fit: open this page from a saved load's Measurements tab."),
-  ).toBeVisible()
+  await expect(page.getByText("No fit: open this page from a saved load's Measurements tab.")).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open the Measurements tab' })).toBeVisible()
 })
 
@@ -232,9 +221,7 @@ const savedLadder = [
   },
 ]
 
-test('the route opens every session the address names, and a reload keeps them all', async ({
-  page,
-}) => {
+test('the route opens every session the address names, and a reload keeps them all', async ({ page }) => {
   const ladder = defined(savedLadder[0])
   const secondId = '5e3f6a0b-1c8d-4f4e-a03b-9c522d7b9c40'
   const second = {

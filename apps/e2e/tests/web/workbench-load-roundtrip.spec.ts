@@ -51,9 +51,7 @@ test('a saved load reopens with every field as it was and nothing unsaved', asyn
   const values = () =>
     form
       .getByRole('textbox')
-      .evaluateAll((els) =>
-        els.map((e) => [e.getAttribute('aria-label') ?? '', (e as HTMLInputElement).value]),
-      )
+      .evaluateAll((els) => els.map((e) => [e.getAttribute('aria-label') ?? '', (e as HTMLInputElement).value]))
   const before = await values()
   await (await barButton(page, 'Save')).click()
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
@@ -73,10 +71,7 @@ test('a saved load reopens with every field as it was and nothing unsaved', asyn
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect.poll(values).toEqual(before)
   // the generic brass case gives the capacity again
   await expect(capacity).toHaveAttribute('placeholder', /^3\.6/)
@@ -122,8 +117,7 @@ test('a diameter and length typed over the bullet record are saved as typed valu
       return first === (await volume.inputValue())
     })
     .toBe(true)
-  const values = () =>
-    form.getByRole('textbox').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
+  const values = () => form.getByRole('textbox').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
   const before = await values()
   await (await barButton(page, 'Save')).click()
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
@@ -137,10 +131,7 @@ test('a diameter and length typed over the bullet record are saved as typed valu
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect.poll(values).toEqual(before)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   // an emptied field follows the record again once it is left
@@ -157,17 +148,14 @@ test('a load of records keeps the charge, the travel and the start pressure of a
     ;(window as unknown as Record<string, unknown>).showSaveFilePicker = async () =>
       (await navigator.storage.getDirectory()).getFileHandle('export.json', { create: true })
   })
-  await page.goto(
-    './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
-  )
+  await page.goto('./workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   const form = loadForm(page)
   // the cartridge's capacity record seats the volume beside the travel
   await expect(form.locator('.field-flag-seating')).toHaveCount(2)
   await form.getByRole('textbox', { name: /^Charge mass/ }).fill('2.40')
   await openMore(page, 'firearm')
   await form.getByRole('textbox', { name: /^Bullet travel/ }).fill('533.40')
-  const values = () =>
-    form.getByRole('textbox').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
+  const values = () => form.getByRole('textbox').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
   const before = await values()
   expect(before).toContain('10.89')
   await (await barButton(page, 'Save')).click()
@@ -183,10 +171,7 @@ test('a load of records keeps the charge, the travel and the start pressure of a
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect.poll(values).toEqual(before)
   await expect(page.locator('.file-state')).toContainText('Saved')
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)

@@ -14,8 +14,7 @@ import { storedChoice } from '../lib/stored-choice.ts'
 
 const printChoice = storedChoice(printSectionsKey, parsePrintChoice, (c) => JSON.stringify(c))
 
-const setSection = (key: PrintSection, on: boolean) =>
-  printChoice.set({ ...printChoice.read(), [key]: on })
+const setSection = (key: PrintSection, on: boolean) => printChoice.set({ ...printChoice.read(), [key]: on })
 
 /** Remembered in this browser; while mounted, `<html data-report-omit>` names those left out for the print rules (the chart copy). */
 export function usePrintChoice(): PrintChoice {
@@ -41,11 +40,7 @@ export function PrintSectionItems() {
       <Menu.Divider />
       <Menu.Label>{t('Report sections')}</Menu.Label>
       {printSections.map((s) => (
-        <Menu.CheckboxItem
-          key={s.key}
-          checked={choice[s.key]}
-          onChange={(on) => setSection(s.key, on)}
-        >
+        <Menu.CheckboxItem key={s.key} checked={choice[s.key]} onChange={(on) => setSection(s.key, on)}>
           {t(s.label)}
         </Menu.CheckboxItem>
       ))}

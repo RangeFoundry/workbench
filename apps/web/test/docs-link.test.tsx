@@ -41,22 +41,15 @@ it('docsUrl: the set value, else the docs folder of the site, else none', () => 
 
 it('docsPage: the page under the docs site with or without its closing slash, none without a site', () => {
   expect(docsPage('/docs/', 'photo-guide/')).toBe('/docs/photo-guide/')
-  expect(docsPage('https://example.org/docs', 'photo-guide/')).toBe(
-    'https://example.org/docs/photo-guide/',
-  )
+  expect(docsPage('https://example.org/docs', 'photo-guide/')).toBe('https://example.org/docs/photo-guide/')
   expect(docsPage(undefined, 'photo-guide/')).toBeUndefined()
 })
 
 it('the result notes link the page on how close a result is, under the docs site in use', () => {
   expect(howCloseGuide).toBe(
-    docsPage(
-      docsUrl(process.env.NEXT_PUBLIC_DOCS_URL, undefined, process.env.NEXT_PUBLIC_NO_DOCS),
-      'how-close/',
-    ),
+    docsPage(docsUrl(process.env.NEXT_PUBLIC_DOCS_URL, undefined, process.env.NEXT_PUBLIC_NO_DOCS), 'how-close/'),
   )
-  expect(docsPage('https://example.org/docs/', 'how-close/')).toBe(
-    'https://example.org/docs/how-close/',
-  )
+  expect(docsPage('https://example.org/docs/', 'how-close/')).toBe('https://example.org/docs/how-close/')
   // no docs site: no link
   expect(docsPage(docsUrl(undefined, undefined, '1'), 'how-close/')).toBeUndefined()
 })

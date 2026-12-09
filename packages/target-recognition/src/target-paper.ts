@@ -52,15 +52,13 @@ function rowEnds(paper: readonly number[], w: number, s: number): Point[] {
   return pts
 }
 
-const cross = (o: Point, a: Point, b: Point) =>
-  (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+const cross = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
 
 /** One chain of the hull of the sorted `list`, without its last point. */
 function half(list: Point[]): Point[] {
   const out: Point[] = []
   for (const q of list) {
-    while (out.length >= 2 && cross(nth(out, out.length - 2), nth(out, out.length - 1), q) <= 0)
-      out.pop()
+    while (out.length >= 2 && cross(nth(out, out.length - 2), nth(out, out.length - 1), q) <= 0) out.pop()
     out.push(q)
   }
   out.pop()
@@ -103,9 +101,7 @@ function luminance(
     for (let x = x0; x < x1; x++) {
       const i = (y * img.width + x) * 4
       const j = row + Math.floor((x - x0) / s)
-      sum[j] =
-        f32(sum, j) +
-        (0.299 * u8(img.data, i) + 0.587 * u8(img.data, i + 1) + 0.114 * u8(img.data, i + 2))
+      sum[j] = f32(sum, j) + (0.299 * u8(img.data, i) + 0.587 * u8(img.data, i + 1) + 0.114 * u8(img.data, i + 2))
       count[j] = f32(count, j) + 1
     }
   }

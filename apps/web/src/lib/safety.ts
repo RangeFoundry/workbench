@@ -37,8 +37,7 @@ export const safety = {
     },
     /*i18n*/ {
       id: 'safety.item.records',
-      message:
-        'Measurements, statistics, group sizes, scores and records shown here can contain errors.',
+      message: 'Measurements, statistics, group sizes, scores and records shown here can contain errors.',
     },
     /*i18n*/ {
       id: 'safety.item.workUp',

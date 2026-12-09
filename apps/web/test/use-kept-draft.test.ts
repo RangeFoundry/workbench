@@ -53,9 +53,7 @@ const data = { name: 'x' } as never
 /** The hook over a draft whose name, key and record id the test changes. */
 function draft(init: { key: string; name?: string; id?: string }) {
   const now = { name: 'My powder', id: 'r1', ...init }
-  const view = renderHook(() =>
-    useKeptDraft('powder', 'Untitled powder', 'blank', now.id, now.name, data, now.key),
-  )
+  const view = renderHook(() => useKeptDraft('powder', 'Untitled powder', 'blank', now.id, now.name, data, now.key))
   return {
     now,
     view,
@@ -104,22 +102,19 @@ it('says failed when the browser refuses the write', async () => {
   expect(d.kept()).toBe('failed')
 })
 
-it.each([false, true])(
-  'ignores the answer of a write for a record no longer shown (refused: %s)',
-  async (fail) => {
-    store.fail = fail
-    const d = draft({ key: 'a' })
-    // the write is under way when another record is opened
-    listeners.get('pagehide')?.()
-    d.now.id = 'r2'
-    d.now.key = 'blank'
-    d.view.rerender()
-    await settle()
-    expect(store.written).toHaveLength(fail ? 0 : 1)
-    expect(d.kept()).toBe('blank')
-    expect(store.persist).toBe(0)
-  },
-)
+it.each([false, true])('ignores the answer of a write for a record no longer shown (refused: %s)', async (fail) => {
+  store.fail = fail
+  const d = draft({ key: 'a' })
+  // the write is under way when another record is opened
+  listeners.get('pagehide')?.()
+  d.now.id = 'r2'
+  d.now.key = 'blank'
+  d.view.rerender()
+  await settle()
+  expect(store.written).toHaveLength(fail ? 0 : 1)
+  expect(d.kept()).toBe('blank')
+  expect(store.persist).toBe(0)
+})
 
 it('writes at once when the page is hidden or goes, and when it unmounts', async () => {
   const d = draft({ key: 'a' })

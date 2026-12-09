@@ -42,8 +42,7 @@ export interface PowderSessionsFit extends PowderFit {
 /** The entry of `open` that carries the most weight of `direction`. */
 function heaviest(open: readonly number[], direction: readonly number[]): number | undefined {
   return open.reduce<number | undefined>(
-    (best, k) =>
-      best === undefined || Math.abs(nth(direction, k)) > Math.abs(nth(direction, best)) ? k : best,
+    (best, k) => (best === undefined || Math.abs(nth(direction, k)) > Math.abs(nth(direction, best)) ? k : best),
     undefined,
   )
 }
@@ -60,16 +59,11 @@ const isHeldReason = (reason: PowderFitReason): reason is HeldPowderParameter['r
   reason === 'underdetermined' || reason === 'unresolved' || reason === 'ill-conditioned'
 
 /** The parameter to give up after `error`, never the burn coefficient, with the failure's reason; undefined where none is left. */
-function giveUp(
-  error: PowderFitError,
-  parameters: readonly PowderParameter[],
-): HeldPowderParameter | undefined {
+function giveUp(error: PowderFitError, parameters: readonly PowderParameter[]): HeldPowderParameter | undefined {
   const open = parameters.flatMap((name, k) => (name === 'burnRate' ? [] : [k]))
   const named = namedIndex(error, open)
   const reason = error.reason
-  return named === undefined || !isHeldReason(reason)
-    ? undefined
-    : { name: nth(parameters, named), reason }
+  return named === undefined || !isHeldReason(reason) ? undefined : { name: nth(parameters, named), reason }
 }
 
 /** Shared parameters over ladders at several barrel lengths and temperatures (`apps/docs/docs/models/interior-powder-fit.md`, "Several barrel lengths and temperatures"); a requested parameter the sessions do not resolve, other than the burn coefficient, is dropped one at a time into `held` and the fit run again; the burn coefficient must be among `options.parameters` (default only it), and failures naming no other parameter are thrown as `fitPowder` throws them. */
@@ -84,9 +78,7 @@ export function fitPowderSessions(
       (x): LadderPoint => ({
         ...x,
         // a condition a point states itself is kept
-        ...(x.barrelLength !== undefined || s.barrelLength === undefined
-          ? {}
-          : { barrelLength: s.barrelLength }),
+        ...(x.barrelLength !== undefined || s.barrelLength === undefined ? {} : { barrelLength: s.barrelLength }),
         ...(x.propellantTemperature !== undefined || s.propellantTemperature === undefined
           ? {}
           : { propellantTemperature: s.propellantTemperature }),
@@ -106,9 +98,7 @@ export function fitPowderSessions(
   for (;;) {
     try {
       const priors = Object.fromEntries(
-        Object.entries(options.priors ?? {}).filter(([name]) =>
-          (parameters as readonly string[]).includes(name),
-        ),
+        Object.entries(options.priors ?? {}).filter(([name]) => (parameters as readonly string[]).includes(name)),
       )
       return {
         ...fitPowder(load, ladder, { ...options, parameters, priors }),

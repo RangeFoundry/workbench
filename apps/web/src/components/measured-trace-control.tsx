@@ -61,10 +61,7 @@ export function MeasuredTraceControl({
             value={trace.sensor}
             onChange={(e) => show({ ...trace, sensor: e.currentTarget.value as PressureSensor })}
           />
-          <CloseButton
-            aria-label={t('Remove the measured trace')}
-            onClick={() => show(undefined)}
-          />
+          <CloseButton aria-label={t('Remove the measured trace')} onClick={() => show(undefined)} />
         </>
       )}
       {error && (

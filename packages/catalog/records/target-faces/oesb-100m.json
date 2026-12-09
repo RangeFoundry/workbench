@@ -130,13 +130,7 @@
       {
         "source": "oesb-schiessordnung-2025",
         "page": "7.1.1 and 7.1.6.2, Seiten 10 and 14, PDF pp. 10 and 14",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.federation",
-          "events.section",
-          "events.category"
-        ],
+        "fields": ["events.name", "events.distance", "events.federation", "events.section", "events.category"],
         "note": "The 100 m rifle courses are the only courses at that distance, and 7.1.7.3 gives the face for 100 m."
       },
       {

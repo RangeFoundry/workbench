@@ -13,22 +13,11 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import {
-  type ShootingLogEntry,
-  type ShootingLogRecord,
-  type UserRecord,
-  userRecord,
-} from '@rangefoundry/schema'
+import { type ShootingLogEntry, type ShootingLogRecord, type UserRecord, userRecord } from '@rangefoundry/schema'
 import { EllipsisVertical, Plus } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useAddress } from '@/platform/page-host.tsx'
-import {
-  deleteRecord,
-  putRecords,
-  storedRecord,
-  storedRecords,
-  updateRecord,
-} from '@/platform/user-store.ts'
+import { deleteRecord, putRecords, storedRecord, storedRecords, updateRecord } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { type EventRecord, eventRecords, resultText } from '../lib/competition-events.ts'
@@ -98,23 +87,13 @@ interface LogData {
 }
 
 /** The names of an entry's references, from this browser's records and the catalogue. */
-function namesOf(
-  data: LogData | undefined,
-  disciplines: ReadonlyMap<string, string>,
-  i18n: I18n,
-): LogNames {
+function namesOf(data: LogData | undefined, disciplines: ReadonlyMap<string, string>, i18n: I18n): LogNames {
   const own = new Map(
-    [...(data?.firearms ?? []), ...(data?.loads ?? []), ...(data?.events ?? [])].map((r) => [
-      r.id,
-      r.name,
-    ]),
+    [...(data?.firearms ?? []), ...(data?.loads ?? []), ...(data?.events ?? [])].map((r) => [r.id, r.name]),
   )
   const named = (ref: string | undefined) => {
     if (ref === undefined) return ''
-    return (
-      own.get(userIdOf(ref) ?? '') ??
-      i18n._({ id: 'log.notInBrowser', message: 'Not in this browser' })
-    )
+    return own.get(userIdOf(ref) ?? '') ?? i18n._({ id: 'log.notInBrowser', message: 'Not in this browser' })
   }
   return {
     firearm: named,
@@ -137,12 +116,8 @@ function periodText(i18n: I18n, f: LogFilter, firearm?: string) {
           },
         })
       : ''
-  const year = f.years?.[0]
-    ? i18n._({ id: 'log.yearOf', message: 'Year {year}', values: { year: f.years[0] } })
-    : ''
-  const period =
-    [year, range].filter(Boolean).join(', ') ||
-    i18n._({ id: 'log.allEntries', message: 'All entries' })
+  const year = f.years?.[0] ? i18n._({ id: 'log.yearOf', message: 'Year {year}', values: { year: f.years[0] } }) : ''
+  const period = [year, range].filter(Boolean).join(', ') || i18n._({ id: 'log.allEntries', message: 'All entries' })
   return firearm ? `${firearm}, ${period}` : period
 }
 
@@ -359,15 +334,7 @@ function EntryForm({
 }
 
 /** The printed log: one line per entry with a blank column for the club's signature. */
-function LogSheet({
-  entries,
-  names,
-  period,
-}: {
-  entries: ShootingLogRecord[]
-  names: LogNames
-  period: string
-}) {
+function LogSheet({ entries, names, period }: { entries: ShootingLogRecord[]; names: LogNames; period: string }) {
   const { i18n } = useLingui()
   const total = entries.reduce((n, r) => n + r.data.rounds, 0)
   return (
@@ -385,9 +352,7 @@ function LogSheet({
             <th>{i18n._({ id: 'log.rounds', message: 'Rounds' })}</th>
             <th>{i18n._({ id: 'log.result', message: 'Result' })}</th>
             <th>{i18n._({ id: 'log.confirmedBy', message: 'Confirmed by' })}</th>
-            <th className="log-signature">
-              {i18n._({ id: 'log.signature', message: 'Signature' })}
-            </th>
+            <th className="log-signature">{i18n._({ id: 'log.signature', message: 'Signature' })}</th>
           </tr>
         </thead>
         <tbody>
@@ -401,9 +366,7 @@ function LogSheet({
               <td className="num">{e.rounds}</td>
               <td>{e.result}</td>
               <td>
-                {[e.confirmation?.by, e.confirmation?.date && dayText(e.confirmation.date)]
-                  .filter(Boolean)
-                  .join(', ')}
+                {[e.confirmation?.by, e.confirmation?.date && dayText(e.confirmation.date)].filter(Boolean).join(', ')}
               </td>
               <td className="log-signature" />
             </tr>
@@ -436,9 +399,7 @@ async function readLog(): Promise<LogData> {
     firearms: records
       .filter((r): r is FirearmRecord => r.kind === 'firearm')
       .sort((a, b) => a.name.localeCompare(b.name)),
-    loads: records
-      .filter((r): r is LoadRecord => r.kind === 'load')
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    loads: records.filter((r): r is LoadRecord => r.kind === 'load').sort((a, b) => a.name.localeCompare(b.name)),
     events: eventRecords(records),
   }
 }
@@ -484,11 +445,7 @@ function RowActions({
 }
 
 /** One confirm (#633), and only a yes changes the firearm; the line to show after it, undefined when nothing was asked. */
-async function offerRounds(
-  id: string,
-  entry: ShootingLogEntry,
-  i18n: I18n,
-): Promise<Worded | undefined> {
+async function offerRounds(id: string, entry: ShootingLogEntry, i18n: I18n): Promise<Worded | undefined> {
   const firearmId = userIdOf(entry.firearm)
   if (!firearmId || entry.rounds < 1) return
   const found = userRecord.safeParse(await storedRecord(firearmId))
@@ -506,10 +463,7 @@ async function offerRounds(
   // the other entries of the same match on this firearm: they share the event's rounds (#961)
   const siblings = entry.event
     ? (await storedRecords()).records.flatMap((r) =>
-        r.kind === 'shootingLogEntry' &&
-        r.id !== id &&
-        r.data.event === entry.event &&
-        r.data.firearm === entry.firearm
+        r.kind === 'shootingLogEntry' && r.id !== id && r.data.event === entry.event && r.data.firearm === entry.firearm
           ? [{ id: r.id, rounds: r.data.rounds }]
           : [],
       )
@@ -647,12 +601,7 @@ function logColumns(
   names: LogNames,
   actions: (r: ShootingLogRecord, tabIndex?: number) => ReactNode,
 ): DirectoryColumn<ShootingLogRecord>[] {
-  const text = (
-    key: string,
-    label: MessageDescriptor,
-    width: string,
-    of: (r: ShootingLogRecord) => string,
-  ) => ({
+  const text = (key: string, label: MessageDescriptor, width: string, of: (r: ShootingLogRecord) => string) => ({
     key,
     label,
     width,
@@ -667,26 +616,15 @@ function logColumns(
       value: (r) => r.data.date,
       cell: (r) => dayText(r.data.date),
     },
-    text(
-      'place',
-      /*i18n*/ { id: 'log.column.place', message: 'Place' },
-      '9rem',
-      (r) => r.data.place ?? '',
-    ),
-    text(
-      'discipline',
-      /*i18n*/ { id: 'log.column.discipline', message: 'Discipline' },
-      '10rem',
-      (r) => names.discipline(r.data.discipline),
+    text('place', /*i18n*/ { id: 'log.column.place', message: 'Place' }, '9rem', (r) => r.data.place ?? ''),
+    text('discipline', /*i18n*/ { id: 'log.column.discipline', message: 'Discipline' }, '10rem', (r) =>
+      names.discipline(r.data.discipline),
     ),
     text('firearm', /*i18n*/ { id: 'log.column.firearm', message: 'Firearm' }, '10rem', (r) =>
       names.firearm(r.data.firearm),
     ),
-    text(
-      'ammunition',
-      /*i18n*/ { id: 'log.column.ammunition', message: 'Load or ammunition' },
-      '10rem',
-      (r) => ammunitionText(r.data, names),
+    text('ammunition', /*i18n*/ { id: 'log.column.ammunition', message: 'Load or ammunition' }, '10rem', (r) =>
+      ammunitionText(r.data, names),
     ),
     {
       key: 'rounds',
@@ -696,12 +634,7 @@ function logColumns(
       value: (r) => r.data.rounds,
       cell: (r) => r.data.rounds,
     },
-    text(
-      'result',
-      /*i18n*/ { id: 'log.column.result', message: 'Result' },
-      '8rem',
-      (r) => r.data.result ?? '',
-    ),
+    text('result', /*i18n*/ { id: 'log.column.result', message: 'Result' }, '8rem', (r) => r.data.result ?? ''),
     text('event', /*i18n*/ { id: 'log.column.event', message: 'Competition event' }, '10rem', (r) =>
       names.event(r.data.event),
     ),
@@ -798,8 +731,7 @@ function useLogFilter(data: LogData | undefined, i18n: I18n) {
   }
   const firearmName = data?.firearms.find((f) => f.id === firearm)?.name ?? firearm ?? ''
   const named = [
-    !!firearm &&
-      i18n._({ id: 'log.filterFirearm', message: 'firearm {name}', values: { name: firearmName } }),
+    !!firearm && i18n._({ id: 'log.filterFirearm', message: 'firearm {name}', values: { name: firearmName } }),
     !!year && i18n._({ id: 'log.filterYear', message: 'year {year}', values: { year } }),
     !!(from || to) && periodText(i18n, { from, to }),
   ].filter((n): n is string => !!n)
@@ -975,10 +907,7 @@ export function ShootingLog() {
   const [tried, setTried] = useState(false)
   const disciplines = useDisciplines()
   const file = useRef<HTMLInputElement>(null)
-  const open = useCallback(
-    (r: ShootingLogRecord) => setEditing({ id: r.id, entry: r.data, isNew: false }),
-    [],
-  )
+  const open = useCallback((r: ShootingLogRecord) => setEditing({ id: r.id, entry: r.data, isNew: false }), [])
   useEntryLink(data, open)
   const names = namesOf(data, disciplines.names, i18n)
   const lf = useLogFilter(data, i18n)
@@ -1010,9 +939,7 @@ export function ShootingLog() {
     setEditing(undefined)
     setTried(false)
     refresh()
-    const said = await offerRounds(record.id, record.data, i18n).catch(
-      (e: unknown) => () => errorText(e),
-    )
+    const said = await offerRounds(record.id, record.data, i18n).catch((e: unknown) => () => errorText(e))
     setNote(() => said)
   }
 
@@ -1087,8 +1014,7 @@ export function ShootingLog() {
     download(new Blob([text], { type }), logFileName(ext))
   }
   const nothing =
-    shown.length === 0 &&
-    i18n._({ id: 'log.nothingShown', message: 'No entry shown to export or print.' })
+    shown.length === 0 && i18n._({ id: 'log.nothingShown', message: 'No entry shown to export or print.' })
 
   return (
     <>
@@ -1196,11 +1122,7 @@ export function ShootingLog() {
           firearmName={names.firearm}
         />
       )}
-      <LogSheet
-        entries={shown}
-        names={names}
-        period={periodText(i18n, lf.filter, lf.firearmName)}
-      />
+      <LogSheet entries={shown} names={names} period={periodText(i18n, lf.filter, lf.firearmName)} />
     </>
   )
 }

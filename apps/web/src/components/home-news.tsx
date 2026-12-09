@@ -9,11 +9,7 @@ loadEnglish(englishMessages)
 /** The home page's What's new list: a client component, so the browser has the English of its title. */
 export function HomeNews({ items }: { items: NewsItem[] }) {
   return (
-    <Panel
-      id="home-news"
-      title={/*i18n*/ { id: 'homeNews.title', message: "What's new" }}
-      translated
-    >
+    <Panel id="home-news" title={/*i18n*/ { id: 'homeNews.title', message: "What's new" }} translated>
       <ul className="home-news">
         {items.map((n) => (
           <li key={`${n.date}-${n.slug}`}>

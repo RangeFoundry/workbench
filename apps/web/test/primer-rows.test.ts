@@ -32,14 +32,7 @@ it('puts the manufacturer name on each row, empty while it is unknown', () => {
 
 it('searches manufacturer, its aliases, name, product number, size and compound, every word', () => {
   const row = defined(rows[0])
-  for (const q of [
-    'example primers',
-    'old example',
-    'dp-lr',
-    'large rifle',
-    'lead free',
-    'primers lead',
-  ])
+  for (const q of ['example primers', 'old example', 'dp-lr', 'large rifle', 'lead free', 'primers lead'])
     expect(primerMatches(row, q), q).toBe(true)
   expect(primerMatches(row, 'pistol')).toBe(false)
   expect(primerMatches(row, 'dp-lr magnum')).toBe(false)
@@ -70,17 +63,8 @@ it('the strip has the manufacturer, size and compound, nothing the record lacks'
 })
 
 it('the properties hold the number, flag, cup, use and published figures', () => {
-  const labels = primerRowGroups(record).flatMap((g) =>
-    g.rows.map((r) => sayLingui(linguiOf('en'), r.label)),
-  )
-  expect(labels).toEqual([
-    'Product number',
-    'Magnum',
-    'Cup material',
-    'Cup thickness',
-    'Intended use',
-    'Drop height',
-  ])
+  const labels = primerRowGroups(record).flatMap((g) => g.rows.map((r) => sayLingui(linguiOf('en'), r.label)))
+  expect(labels).toEqual(['Product number', 'Magnum', 'Cup material', 'Cup thickness', 'Intended use', 'Drop height'])
   const { productNumber, magnum, cup, intendedUse, performance, ...least } = record
   expect(primerRowGroups(least).flatMap((g) => g.rows)).toEqual([])
 })

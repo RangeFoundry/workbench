@@ -179,20 +179,15 @@ describe('rk45 limits', () => {
         { f: oscillator, t0: 0, y0: Float64Array.of(0, 1), events: [] },
         { ...options, maxSteps: 10, stepsBefore: 10 },
       ),
-    ).toThrow(
-      expect.objectContaining({ issue: { code: 'integrationStepsExceeded', params: { max: 10 } } }),
-    )
+    ).toThrow(expect.objectContaining({ issue: { code: 'integrationStepsExceeded', params: { max: 10 } } }))
   })
 
   it('fails instead of looping', () => {
     expect(() =>
-      rk45(
-        { f: oscillator, t0: 0, y0: Float64Array.of(0, 1), events: [] },
-        { ...options, maxSteps: 3 },
-      ),
+      rk45({ f: oscillator, t0: 0, y0: Float64Array.of(0, 1), events: [] }, { ...options, maxSteps: 3 }),
     ).toThrow(RangeError)
-    expect(() =>
-      rk45({ f: blowUp, t0: 0, y0: Float64Array.of(1), events: [] }, { ...options, maxTime: 2 }),
-    ).toThrow(RangeError)
+    expect(() => rk45({ f: blowUp, t0: 0, y0: Float64Array.of(1), events: [] }, { ...options, maxTime: 2 })).toThrow(
+      RangeError,
+    )
   })
 })

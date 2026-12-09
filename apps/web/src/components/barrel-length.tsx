@@ -56,8 +56,7 @@ const columns = [
 
 /** Why a row has no values: the model's reason, or one of the study's own. */
 function reasonText(reason: string, t: Translator['t'], i18n: I18n) {
-  if (reason === 'the longer run ends before this length')
-    return t('the longer run ends before this length')
+  if (reason === 'the longer run ends before this length') return t('the longer run ends before this length')
   if (reason === 'invalid') return t('invalid')
   return translateMessage(reason, i18n)
 }
@@ -83,12 +82,7 @@ export function BarrelTable({ study, system }: { study: BarrelStudy; system: Uni
         <tr key={r.length} aria-current={r.current ? 'true' : undefined}>
           <td data-label={t('Barrel length')} className="num">
             {formatQuantity('barrelLength', system, r.length)} {system.barrelLength.symbol}
-            {r.current && (
-              <span className="barrel-current">
-                {' '}
-                {study.atSeating ? t('current') : t('run travel')}
-              </span>
-            )}
+            {r.current && <span className="barrel-current"> {study.atSeating ? t('current') : t('run travel')}</span>}
           </td>
           {r.values ? (
             <>
@@ -99,8 +93,7 @@ export function BarrelTable({ study, system }: { study: BarrelStudy; system: Uni
                 {formatQuantity('energy', system, r.values.energy)} {system.energy.symbol}
               </td>
               <td data-label={t('Muzzle pressure')} className="num">
-                {formatQuantity('pressure', system, r.values.breechPressure)}{' '}
-                {system.pressure.symbol}
+                {formatQuantity('pressure', system, r.values.breechPressure)} {system.pressure.symbol}
               </td>
               <td data-label={t('Burnt at muzzle')} className="num">
                 {formatNumber(r.values.burntFraction * 100, 0)} %
@@ -114,11 +107,7 @@ export function BarrelTable({ study, system }: { study: BarrelStudy; system: Uni
               {study.pending
                 ? t('Longer run pending')
                 : t('Not computed: {reason}', {
-                    reason: reasonText(
-                      r.reason ?? study.message ?? 'longer run not requested',
-                      t,
-                      i18n,
-                    ),
+                    reason: reasonText(r.reason ?? study.message ?? 'longer run not requested', t, i18n),
                   })}
             </td>
           )}
@@ -137,16 +126,12 @@ export function BarrelLength({ study, system }: { study: BarrelStudy; system: Un
   // every invalid field gives its reason: the field holds its own, spoken as its description
   const reasons = rangeSpecs.flatMap((s) => study.errors?.[s.key] ?? [])
   const first = reasons.length > 0 ? reasons.join(' ') : undefined
-  const failed =
-    study.message &&
-    t('Longer run failed: {message}', { message: translateMessage(study.message, i18n) })
+  const failed = study.message && t('Longer run failed: {message}', { message: translateMessage(study.message, i18n) })
   const text = first ?? (study.pending ? t('Longer run pending') : failed)
   if (study.base === undefined)
     return (
       <p className="prompt empty-state">
-        {t(
-          'Seat a bullet in the cartridge figure: the barrel length is the seated base plus the travel.',
-        )}
+        {t('Seat a bullet in the cartridge figure: the barrel length is the seated base plus the travel.')}
       </p>
     )
   return (

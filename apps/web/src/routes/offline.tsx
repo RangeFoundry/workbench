@@ -4,10 +4,7 @@ import { titleTemplate } from '../lib/title-template.ts'
 
 export const Route = createFileRoute('/offline')({
   head: () => ({
-    meta: [
-      { title: titleTemplate.replace('%s', 'Offline') },
-      { name: 'robots', content: 'noindex' },
-    ],
+    meta: [{ title: titleTemplate.replace('%s', 'Offline') }, { name: 'robots', content: 'noindex' }],
   }),
   component: OfflineState,
 })

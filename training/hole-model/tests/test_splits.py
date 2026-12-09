@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from PIL import Image
@@ -29,7 +30,7 @@ def photo_set(folder: Path, name: str, session: str, sha: str | None = None) -> 
         "visibleDiameterPx": 16,
         "holes": [{"x": 64, "y": 64, "uncertain": False}],
     }
-    (folder / "holes.json").write_text(json.dumps({"photos": {name: entry}}))
+    _ = (folder / "holes.json").write_text(json.dumps({"photos": {name: entry}}))
     return f"{folder.name}/holes.json"
 
 
@@ -44,7 +45,7 @@ def train(
     }
     if test:
         inputs["test"] = [test]
-    (tmp_path / "inputs.json").write_text(json.dumps(inputs))
+    _ = (tmp_path / "inputs.json").write_text(json.dumps(inputs))
     command = [sys.executable, "-c", code, "train", "--inputs", "inputs.json"]
     return subprocess.run([*command, *extra], cwd=tmp_path, capture_output=True, text=True, check=False)
 
@@ -56,8 +57,8 @@ def test_trains_without_opening_the_missing_holdout_photo(tmp_path: Path) -> Non
 
 
 def test_refuses_a_training_photo_in_the_holdout(tmp_path: Path) -> None:
-    photo_set(tmp_path / "probe", "a.png", "day 1")
-    sha = json.loads((tmp_path / "probe" / "holes.json").read_text())["photos"]["a.png"]["sha256"]
+    _ = photo_set(tmp_path / "probe", "a.png", "day 1")
+    sha = cast("str", json.loads((tmp_path / "probe" / "holes.json").read_text())["photos"]["a.png"]["sha256"])
     run = train(tmp_path, sha, "day 3", "--check")
     assert run.returncode == 2
     assert run.stderr.endswith(f"hole-model: photo {sha} is in train and holdout\n")
@@ -71,9 +72,9 @@ def test_refuses_a_session_in_two_splits(tmp_path: Path) -> None:
 
 def test_a_run_that_fails_after_the_export_leaves_no_scores_of_an_earlier_model(tmp_path: Path) -> None:
     (tmp_path / "out").mkdir()
-    (tmp_path / "out" / "scores.json").write_text("{}")
+    _ = (tmp_path / "out" / "scores.json").write_text("{}")
     test = photo_set(tmp_path / "test", "d.png", "day 4", "d" * 64)
-    (tmp_path / "test" / "d.png").write_bytes(b"not the labeled photo")
+    _ = (tmp_path / "test" / "d.png").write_bytes(b"not the labeled photo")
     run = train(tmp_path, HOLDOUT_SHA, "day 3", *FAST, test=test)
     assert run.returncode == 2, run.stderr
     assert run.stderr.endswith("d.png: the bytes do not match the label set's sha256\n")
@@ -90,13 +91,16 @@ def test_a_non_finite_parity_fails_and_is_written_as_null(tmp_path: Path) -> Non
     def reject(literal: str) -> None:
         raise ValueError(f"not JSON: {literal}")
 
-    scores = json.loads((tmp_path / "out" / "scores.json").read_text(), parse_constant=reject)
+    scores = cast(
+        "dict[str, dict[str, object]]",
+        json.loads((tmp_path / "out" / "scores.json").read_text(), parse_constant=reject),
+    )
     assert scores["parity"]["maxAbsDifference"] is None
 
 
 def test_the_label_set_digests_are_of_the_bytes_that_were_parsed(tmp_path: Path) -> None:
-    (tmp_path / "holes.json").write_bytes(b'{"photos": {}}')
-    (tmp_path / "inputs.json").write_text('{"train": ["holes.json"]}')
+    _ = (tmp_path / "holes.json").write_bytes(b'{"photos": {}}')
+    _ = (tmp_path / "inputs.json").write_text('{"train": ["holes.json"]}')
     _, digests = read_input_list(tmp_path / "inputs.json")
-    (tmp_path / "holes.json").write_bytes(b'{"photos": {"changed.png": {}}}')
+    _ = (tmp_path / "holes.json").write_bytes(b'{"photos": {"changed.png": {}}}')
     assert digests == {"train": ["a67665246f7fb4e6d78a6a3e8ede9817ee391a59b28fab9c450148728f8c2469"]}

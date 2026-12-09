@@ -1,21 +1,10 @@
 import { linguiOf } from '../src/i18n/lingui.ts'
 import 'fake-indexeddb/auto'
-import {
-  type Case,
-  checkUserRefs,
-  load as loadSchema,
-  type UserRecord,
-  userRecord,
-} from '@rangefoundry/schema'
+import { type Case, checkUserRefs, load as loadSchema, type UserRecord, userRecord } from '@rangefoundry/schema'
 import { expect, it } from 'vitest'
 import { blankCaseGroup, groupCapacity, ownCases, withCapacity } from '../src/lib/case-group.ts'
 import { caseGroupProblem } from '../src/lib/case-group-fields.ts'
-import {
-  capacityRecord,
-  measuredCapacityId,
-  measuredCapacityRef,
-  toLoad,
-} from '../src/lib/load-record.ts'
+import { capacityRecord, measuredCapacityId, measuredCapacityRef, toLoad } from '../src/lib/load-record.ts'
 import { waterVolume } from '../src/lib/units.ts'
 import { exportAllText, parseUserDataFile, planImport } from '../src/lib/user-data.ts'
 import { putRecords, storedRecords } from '../src/platform/user-store.ts'
@@ -39,16 +28,10 @@ const caseRecord = (data: Case): UserRecord =>
 
 it('asks for a name and a cartridge, then names the field the schema refuses', () => {
   expect(caseGroupProblem('', group, linguiOf('en'))).toBe('Enter a name.')
-  expect(caseGroupProblem('x', { ...group, cartridge: '' }, linguiOf('en'))).toBe(
-    'Choose the cartridge.',
-  )
+  expect(caseGroupProblem('x', { ...group, cartridge: '' }, linguiOf('en'))).toBe('Choose the cartridge.')
   expect(caseGroupProblem('x', group, linguiOf('en'))).toBeUndefined()
-  expect(caseGroupProblem('x', { ...group, casesMeasured: 0 }, linguiOf('en'))).toBe(
-    'Cases measured: not valid.',
-  )
-  expect(caseGroupProblem('x', { ...group, neckWall: { value: -1 } }, linguiOf('en'))).toBe(
-    'Neck wall: not valid.',
-  )
+  expect(caseGroupProblem('x', { ...group, casesMeasured: 0 }, linguiOf('en'))).toBe('Cases measured: not valid.')
+  expect(caseGroupProblem('x', { ...group, neckWall: { value: -1 } }, linguiOf('en'))).toBe('Neck wall: not valid.')
 })
 
 it('names the capacity record of the workbench for the same cartridge and value, so a capacity is stored once', () => {

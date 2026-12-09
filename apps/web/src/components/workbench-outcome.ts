@@ -37,8 +37,7 @@ import type { Seated } from './seating-preview.tsx'
 /** Interior fields that follow the seated bullet. */
 export const previewKeys = ['volume', 'travel'] as const
 export type PreviewKey = (typeof previewKeys)[number]
-export const isPreviewKey = (key: string): key is PreviewKey =>
-  (previewKeys as readonly string[]).includes(key)
+export const isPreviewKey = (key: string): key is PreviewKey => (previewKeys as readonly string[]).includes(key)
 
 /** A ladder step of a run: its answer, or the error of a result the model reports as invalid. */
 export type Step = {
@@ -187,9 +186,7 @@ const volumeNote = {
 export const volumeNoteText = (ok: { volumeMeasured: boolean } | undefined, t: Translator['t']) =>
   ok && !ok.volumeMeasured ? `${t(volumeNote.title)}: ${t(volumeNote.text)}` : undefined
 
-export const notReached = msg(
-  'A data file did not load or the computation failed. Check the connection and retry.',
-)
+export const notReached = msg('A data file did not load or the computation failed. Check the connection and retry.')
 export const needsNetwork = msg(
   'Simulations run in this browser. Offline use requires the needed records to be cached.',
 )
@@ -211,8 +208,7 @@ export function gapLeakOf(ok: Extract<Outcome, { kind: 'ok' }>): CylinderGap | u
 export function stripFigureOf(ok: Extract<Outcome, { kind: 'ok' }>) {
   const { figure, barrel } = ok.printed.seated
   const travel = ok.load.barrel.length
-  if (ok.ladder.kind !== 'seating' || !figure || barrel === undefined || travel === undefined)
-    return figure
+  if (ok.ladder.kind !== 'seating' || !figure || barrel === undefined || travel === undefined) return figure
   return { ...figure, base: fromSi('length', barrel + cylinderRunOf(ok) - travel) }
 }
 
@@ -281,12 +277,7 @@ export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator
   [...derived(ok, t).warnings, ...(ok.unlisted ? [ok.unlisted] : [])].join('\n')
 
 /** The warnings of the shown step as the page shows them: in its pressure unit, each with its one sentence. */
-export function warningLines(
-  ok: Extract<Outcome, { kind: 'ok' }>,
-  system: UnitSystem,
-  t: Translator['t'],
-  i18n: I18n,
-) {
+export function warningLines(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t'], i18n: I18n) {
   return [...shownWarnings(ok.body, system, t, i18n), ...derived(ok, t).own]
 }
 
@@ -295,9 +286,7 @@ export const unlistedCartridge = (
   powder: { listedCartridges?: string[] | undefined } | undefined,
   cartridge: { id: string; name: string } | undefined,
 ) =>
-  cartridge && powder?.listedCartridges && !powder.listedCartridges.includes(cartridge.id)
-    ? cartridge.name
-    : undefined
+  cartridge && powder?.listedCartridges && !powder.listedCartridges.includes(cartridge.id) ? cartridge.name : undefined
 
 /** The kinds of a result note in their order: limits and model flags, what is missing, how a value is meant. */
 export const noteKinds = ['warning', 'message', 'note'] as const
@@ -316,9 +305,7 @@ const noRampNote = msg('The seated jump has no effect without an engraving ramp.
 
 /** The note of a run with a seated jump and no engraving ramp, or none. */
 const noRampNotes = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t']): ResultNote[] =>
-  ok.jump !== undefined && !ok.load.resistance?.engraving
-    ? [{ kind: 'note', line: t(noRampNote) }]
-    : []
+  ok.jump !== undefined && !ok.load.resistance?.engraving ? [{ kind: 'note', line: t(noRampNote) }] : []
 
 /** What clears a missing case fill, by the reason `loadRatioText` gives. */
 const fillActions = {
@@ -390,12 +377,9 @@ export function resultNotes(
       ? [
           {
             kind: 'warning' as const,
-            line: t(
-              '{cartridge} is not among the cartridges the manufacturer lists this powder for.',
-              {
-                cartridge: ok.unlisted,
-              },
-            ),
+            line: t('{cartridge} is not among the cartridges the manufacturer lists this powder for.', {
+              cartridge: ok.unlisted,
+            }),
           },
         ]
       : []),
@@ -426,12 +410,9 @@ export function resultNotes(
       ? [
           {
             kind: 'note' as const,
-            line: t(
-              'Default temperature coefficient of {form} powder: the powder record gives none.',
-              {
-                form: sayLingui(i18n, rawWording(ok.sensitivityDefault.form)),
-              },
-            ),
+            line: t('Default temperature coefficient of {form} powder: the powder record gives none.', {
+              form: sayLingui(i18n, rawWording(ok.sensitivityDefault.form)),
+            }),
             text: t(
               'A coefficient of the grain form, not of this powder, with a wide interval: results away from the reference temperature are approximate.',
             ),
@@ -440,13 +421,10 @@ export function resultNotes(
             ? [
                 {
                   kind: 'note' as const,
-                  line: t(
-                    'Cold side: peak pressure {low} to {high} with the default coefficient.',
-                    {
-                      low: formatQuantity('pressure', system, ok.sensitivityDefault.coldPeak[0]),
-                      high: withUnit('pressure', system, ok.sensitivityDefault.coldPeak[1]),
-                    },
-                  ),
+                  line: t('Cold side: peak pressure {low} to {high} with the default coefficient.', {
+                    low: formatQuantity('pressure', system, ok.sensitivityDefault.coldPeak[0]),
+                    high: withUnit('pressure', system, ok.sensitivityDefault.coldPeak[1]),
+                  }),
                   text: t(
                     'Below the reference the default gives the peak over a cold coefficient of 0 to 0.0030 per K, not one value.',
                   ),
@@ -459,12 +437,9 @@ export function resultNotes(
       ? [
           {
             kind: 'note' as const,
-            line: t(
-              'The barrel has fired {count} rounds: the velocity may be lower than simulated.',
-              {
-                count: formatNumber(ok.roundCount, 0),
-              },
-            ),
+            line: t('The barrel has fired {count} rounds: the velocity may be lower than simulated.', {
+              count: formatNumber(ok.roundCount, 0),
+            }),
             text: t(
               'A worn throat adds volume. One 5.56x45 mm barrel lost 0.29 % of its velocity per 1000 rounds to 8000 and 0.54 % from 8000 to 16000 (Vuong et al. 2026). Enter a measured Throat wear under More of the Gun card.',
             ),
@@ -477,11 +452,7 @@ export function resultNotes(
 }
 
 /** Peak, percent of its limit and muzzle velocity, as the status says them after a run and a step change. */
-export function resultLine(
-  ok: Extract<Outcome, { kind: 'ok' }>,
-  system: UnitSystem,
-  t: Translator['t'],
-) {
+export function resultLine(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t']) {
   const p = (pa: number) => withUnit('pressure', system, pa)
   const { ofMax } = derived(ok, t)
   const single = ok.steps.length < 2
@@ -521,17 +492,14 @@ export function stepFlag(ok: Shown, t: Translator['t']) {
   const peak = limits?.find((l) => l.nominalExceeded)
   if (peak) return peak.typed ? t('above your Pmax') : t('above {name}', { name: name(peak) })
   const range = limits?.find((l) => l.exceeded)
-  if (range)
-    return range.typed ? t('range above your Pmax') : t('range above {name}', { name: name(range) })
-  if (warnings.some((w) => modelCodes.includes(w.code)) || derived(ok, t).fill)
-    return t('model flag')
+  if (range) return range.typed ? t('range above your Pmax') : t('range above {name}', { name: name(range) })
+  if (warnings.some((w) => modelCodes.includes(w.code)) || derived(ok, t).fill) return t('model flag')
   return
 }
 
 /** A default sensitivity without its cold-side interval, which belongs to one step and is fetched for it. */
-export const withoutColdPeak = (
-  d: { form: string; coldInterval: readonly [number, number] } | undefined,
-) => d && { form: d.form, coldInterval: d.coldInterval }
+export const withoutColdPeak = (d: { form: string; coldInterval: readonly [number, number] } | undefined) =>
+  d && { form: d.form, coldInterval: d.coldInterval }
 
 /** The outcome showing step `i`; the cold-side interval of a default sensitivity is fetched for the step. */
 export function atStep(ok: Extract<Outcome, { kind: 'ok' }>, i: number) {
@@ -550,9 +518,7 @@ export function stepsOf(json: InteriorResponse | InteriorLadderResponse, charge:
   if (!('ladderSteps' in json)) return [{ charge, body: json }]
   const { ladderSteps, ...shared } = json
   return ladderSteps.map((s) =>
-    'error' in s
-      ? { charge: s.charge, error: s.error }
-      : { charge: s.charge, body: { ...shared, ...s } },
+    'error' in s ? { charge: s.charge, error: s.error } : { charge: s.charge, body: { ...shared, ...s } },
   )
 }
 

@@ -18,15 +18,7 @@ import {
   ransacEllipse,
 } from '@rangefoundry/shot-groups'
 import { nth, seededUniforms } from '@rangefoundry/statistics'
-import {
-  blackAreas,
-  type Grid,
-  grayGrid,
-  gridToImage,
-  imageToGrid,
-  refineEdge,
-  ridges,
-} from './face-image.ts'
+import { blackAreas, type Grid, grayGrid, gridToImage, imageToGrid, refineEdge, ridges } from './face-image.ts'
 import type { FaceLabel } from './hole-detection.ts'
 import type { RgbaImage } from './image.ts'
 
@@ -121,12 +113,7 @@ function ringLines(image: RgbaImage, black: Ellipse): { black: Ellipse; rings: R
   const blackFine = refineBlackEdge(fine, black)
   const uOf = normalizedRadius(conicOf(blackFine))
   const rb = meanRadius(blackFine)
-  const { components } = ridges(
-    fine,
-    ringBandMask(fine, uOf),
-    [1.2, 2],
-    Math.max(12, Math.round(0.08 * rb)),
-  )
+  const { components } = ridges(fine, ringBandMask(fine, uOf), [1.2, 2], Math.max(12, Math.round(0.08 * rb)))
   const first = fitRingGroups(fine, groupFragments(components, uOf), rb)
   // Under steep perspective outer rings drift off the black edge's ellipse, so regroup on the face plane; near square-on one ring's pencil is noisier.
   const tilted = blackFine.semiMinor / blackFine.semiMajor < 0.9
@@ -170,16 +157,7 @@ const normalizedRadius =
   (conic: Conic): RadiusOf =>
   (x, y) =>
     Math.sqrt(
-      Math.max(
-        0,
-        conic[0] * x * x +
-          conic[1] * x * y +
-          conic[2] * y * y +
-          conic[3] * x +
-          conic[4] * y +
-          conic[5] +
-          1,
-      ),
+      Math.max(0, conic[0] * x * x + conic[1] * x * y + conic[2] * y * y + conic[3] * x + conic[4] * y + conic[5] + 1),
     )
 
 /** The black edge refined on the crop's grid, else the one found on the coarse grid; grid px. */
@@ -233,16 +211,14 @@ function fitRingGroups(fine: Grid, groups: Point[][], rb: number): Ring[] {
         tolerance: 1,
         minPoints: Math.max(30, Math.round(0.4 * pts.length)),
         rounds: 80,
-        accept: (e) =>
-          e.semiMinor / e.semiMajor > 0.3 && meanRadius(e) < 4 * rb && meanRadius(e) > 0.1 * rb,
+        accept: (e) => e.semiMinor / e.semiMajor > 0.3 && meanRadius(e) < 4 * rb && meanRadius(e) > 0.1 * rb,
       },
       rnd,
     )
     if (!fit) continue
     const inl = fit.inliers.map((i) => nth(pts, i))
     const arc = 1 - largestGap(inl, fit.ellipse.centreX, fit.ellipse.centreY) / (2 * Math.PI)
-    if (arc >= 0.3 && fit.rms < 0.8)
-      rings.push({ ellipse: toImageEllipse(fine, fit.ellipse), arc, points: inl.length })
+    if (arc >= 0.3 && fit.rms < 0.8) rings.push({ ellipse: toImageEllipse(fine, fit.ellipse), arc, points: inl.length })
   }
   return rings
 }
@@ -255,11 +231,7 @@ function concentric(black: Ellipse, rings: readonly Ring[]): Ring[] {
   for (const r of rings.toSorted((x, y) => y.points - x.points)) {
     const radius = meanRadius(r.ellipse)
     if (Math.abs(radius / rho - 1) < 0.025) continue
-    if (
-      Math.hypot(r.ellipse.centreX - black.centreX, r.ellipse.centreY - black.centreY) >
-      0.18 * rho
-    )
-      continue
+    if (Math.hypot(r.ellipse.centreX - black.centreX, r.ellipse.centreY - black.centreY) > 0.18 * rho) continue
     if (Math.abs(r.ellipse.semiMinor / r.ellipse.semiMajor - aspect) > 0.15) continue
     if (out.some((o) => Math.abs(meanRadius(o.ellipse) / radius - 1) < 0.025)) continue
     out.push(r)
@@ -305,11 +277,7 @@ export function matchFaces<F extends PrintedFace = PrintedFace>(
   for (const face of faces) {
     if (face.photoSearch === false) continue
     const s = rho / (face.blackDiameter.value / 2)
-    if (
-      scale &&
-      Math.abs(black.semiMajor / (face.blackDiameter.value / 2) / scale - 1) > SCALE_TOLERANCE
-    )
-      continue
+    if (scale && Math.abs(black.semiMajor / (face.blackDiameter.value / 2) / scale - 1) > SCALE_TOLERANCE) continue
     const list = faceRings(face)
     const matched = matchGreedily(pairCandidates(found, list, s), list)
     const expected = list.filter(
@@ -418,11 +386,7 @@ type Member = { ellipse: Ellipse; radius: number; arc: number }
 /** A plane map (image px to unit circle) turned and mirrored so the face has x right and y up, scaled to mm. */
 function oriented(toPlane: Matrix, radius: number, centre: Point): Matrix {
   const at = (p: Point) => applyMatrix(toPlane, p)
-  const [c, ex, ey] = [
-    at(centre),
-    at({ x: centre.x + 1, y: centre.y }),
-    at({ x: centre.x, y: centre.y + 1 }),
-  ]
+  const [c, ex, ey] = [at(centre), at({ x: centre.x + 1, y: centre.y }), at({ x: centre.x, y: centre.y + 1 })]
   const [jx, jy] = [
     { x: ex.x - c.x, y: ex.y - c.y },
     { x: ey.x - c.x, y: ey.y - c.y },
@@ -456,10 +420,7 @@ function planeOf(
     centre: centreImg,
     toFace,
     pxPerMm: Math.sqrt(
-      Math.abs(
-        (east.x - centreImg.x) * (north.y - centreImg.y) -
-          (east.y - centreImg.y) * (north.x - centreImg.x),
-      ),
+      Math.abs((east.x - centreImg.x) * (north.y - centreImg.y) - (east.y - centreImg.y) * (north.x - centreImg.x)),
     ),
     rms: planeMisfit(members, toFace),
     outer,
@@ -523,12 +484,7 @@ function planeFromEllipses(members: Member[], outer: number, black: number): Fac
 }
 
 /** Without perspective the center is biased under tilt (3.7 to 15.7 mm measured on tilted photos). */
-function planeFromOne(
-  e: Ellipse,
-  radius: number,
-  outer: number,
-  black: number,
-): FacePlane | undefined {
+function planeFromOne(e: Ellipse, radius: number, outer: number, black: number): FacePlane | undefined {
   const [c, s] = [Math.cos(e.angle), Math.sin(e.angle)]
   const toPlane: Matrix = [
     c / e.semiMajor,
@@ -550,10 +506,7 @@ function planeFromOne(
 }
 
 /** Undefined when the ellipses do not rectify to the face's circles (rms above 1.5 % of the black radius). */
-function fitFace<F extends PrintedFace = PrintedFace>(
-  black: Ellipse,
-  match: FaceMatch<F>,
-): FaceFit<F> | undefined {
+function fitFace<F extends PrintedFace = PrintedFace>(black: Ellipse, match: FaceMatch<F>): FaceFit<F> | undefined {
   const face = match.face
   const blackRadius = face.blackDiameter.value / 2
   const outer = nth(face.rings, 0).diameter.value / 2
@@ -698,25 +651,16 @@ function unfitted<F extends PrintedFace = PrintedFace>(
 }
 
 /** Whether the best match is applied without a question when its face is the only fit. */
-const isSure = (top: FaceMatch): boolean =>
-  top.matched.length >= SURE_RINGS && top.score >= SURE_SCORE
+const isSure = (top: FaceMatch): boolean => top.matched.length >= SURE_RINGS && top.score >= SURE_SCORE
 
 /** With `MIN_RINGS` matched rings the pencil gives the plane, else the black edge alone (approximate). */
-export function fitPicked<F extends PrintedFace = PrintedFace>(
-  search: FaceSearch<F>,
-  face: F,
-): FaceFit<F> | undefined {
+export function fitPicked<F extends PrintedFace = PrintedFace>(search: FaceSearch<F>, face: F): FaceFit<F> | undefined {
   if (!search.black) return undefined
   const match = nth(matchFaces(search.black, search.rings, [face]), 0)
   const full = match.matched.length >= MIN_RINGS ? fitFace(search.black, match) : undefined
   if (full) return full
   const blackRadius = face.blackDiameter.value / 2
-  const plane = planeFromOne(
-    search.black,
-    blackRadius,
-    nth(face.rings, 0).diameter.value / 2,
-    blackRadius,
-  )
+  const plane = planeFromOne(search.black, blackRadius, nth(face.rings, 0).diameter.value / 2, blackRadius)
   return plane && { ...plane, face }
 }
 

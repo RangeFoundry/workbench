@@ -17,9 +17,7 @@ const units = z
 const table = (description: string) => z.array(z.array(z.number()).length(2)).describe(description)
 const coefficient = (description: string) =>
   z.union([z.number(), table('Nodes of Mach and value')]).describe(description)
-const interpolation = z
-  .enum(['linear', 'monotone-cubic'])
-  .describe('How the table is read between nodes')
+const interpolation = z.enum(['linear', 'monotone-cubic']).describe('How the table is read between nodes')
 
 const drag = z
   .discriminatedUnion('kind', [
@@ -34,10 +32,7 @@ const drag = z
           }),
         )
         .describe('Velocity bands of the ballistic coefficient'),
-      reference: z
-        .enum(['icao', 'metro'])
-        .optional()
-        .describe('Reference atmosphere the maker states, stored only'),
+      reference: z.enum(['icao', 'metro']).optional().describe('Reference atmosphere the maker states, stored only'),
       interpolation: interpolation.optional(),
     }),
     z.looseObject({
@@ -55,9 +50,7 @@ const aerodynamics = z
     magnusForceSlope: coefficient('Magnus-force slope, 1/rad').optional(),
     spinDamping: coefficient('Spin-damping coefficient, 1').optional(),
     axialInertia: num('Axial moment of inertia, kg m2').optional(),
-    transverseInertia: num(
-      'Transverse moment of inertia about the center of mass, kg m2',
-    ).optional(),
+    transverseInertia: num('Transverse moment of inertia about the center of mass, kg m2').optional(),
   })
   .describe('Coefficients of the modified point mass')
 
@@ -176,9 +169,7 @@ const trajectoryPoint = z.looseObject({
   subsonic: z.boolean().describe('True when the Mach number is below 1'),
   dragClamped: z.boolean().describe('True when a coefficient was held at a table end'),
   yaw: num('Modified point mass only: yaw of repose, rad').optional(),
-  spin: num(
-    'Modified point mass only: axial spin rate, rad/s, positive for right-hand twist',
-  ).optional(),
+  spin: num('Modified point mass only: axial spin rate, rad/s, positive for right-hand twist').optional(),
 })
 
 // the answer schemas are read as JSON Schema and to check answers, so their zod types stay unnamed
@@ -222,9 +213,7 @@ export const truingResponse: z.ZodType = z.looseObject({
       parameters: z
         .array(
           z.looseObject({
-            name: z
-              .enum(['muzzleVelocity', 'dragFactor'])
-              .describe('Muzzle velocity m/s, or drag factor 1'),
+            name: z.enum(['muzzleVelocity', 'dragFactor']).describe('Muzzle velocity m/s, or drag factor 1'),
             mach: num('Knot Mach number of a Mach-dependent drag factor').optional(),
             session: int('Session index of a per-session muzzle velocity').optional(),
             initial: num('Value before the fit, unit of the parameter'),
@@ -238,9 +227,7 @@ export const truingResponse: z.ZodType = z.looseObject({
       correlation: z
         .array(z.array(z.number().nullable()))
         .optional()
-        .describe(
-          'Correlation matrix of the parameters, 1. Null entries for an exact unweighted fit',
-        ),
+        .describe('Correlation matrix of the parameters, 1. Null entries for an exact unweighted fit'),
       residuals: z
         .array(
           z.looseObject({
@@ -276,9 +263,7 @@ const stringParameter = z.looseObject({
   reasons: z
     .array(z.enum(['no-information', 'collinear', 'imprecise', 'fit-failed']))
     .describe('Why the parameter is not identified, empty when it is'),
-  relativeStandardUncertainty: nullNum(
-    'Standard error of ln q from the data alone, 1. Null when infinite',
-  ).optional(),
+  relativeStandardUncertainty: nullNum('Standard error of ln q from the data alone, 1. Null when infinite').optional(),
   varianceInflation: nullNum('Variance inflation factor, 1. Null when infinite').optional(),
   standardUncertainty: nullNum(
     'Standard error at the nominal or fitted value, unit of the parameter. Null when infinite',
@@ -317,9 +302,7 @@ const identification = {
   conditionNumber: nullNum(
     'Condition number of the column-scaled information of the resolved parameters, 1. Null when singular',
   ),
-  confounded: z
-    .array(parameterName)
-    .describe('Parameters in the direction of the smallest eigenvalue'),
+  confounded: z.array(parameterName).describe('Parameters in the direction of the smallest eigenvalue'),
   correlation: z
     .record(z.string(), z.number())
     .describe('Correlation of each pair of resolved parameters, keyed first:second, 1'),
@@ -341,9 +324,7 @@ export const rangeStringsPlanResponse: z.ZodType = z.looseObject({
             refusals: z
               .array(
                 z.looseObject({
-                  id: z
-                    .enum(['single-range', 'velocity-only'])
-                    .describe('Fixed identifier of the refusal'),
+                  id: z.enum(['single-range', 'velocity-only']).describe('Fixed identifier of the refusal'),
                   advice: z.string().describe('What to add to the planned string'),
                 }),
               )
@@ -367,9 +348,7 @@ export const rangeStringsFitResponse: z.ZodType = z.looseObject({
       residuals: z
         .array(
           z.looseObject({
-            kind: z
-              .enum(['impact', 'dial', 'velocity'])
-              .describe('Row kind: impact m, dial clicks or velocity m/s'),
+            kind: z.enum(['impact', 'dial', 'velocity']).describe('Row kind: impact m, dial clicks or velocity m/s'),
             range: num('Slant range, m, the instrument distance for velocity'),
             observed: num('Observed value, unit of kind'),
             predicted: num('Predicted value, unit of kind'),
@@ -381,10 +360,7 @@ export const rangeStringsFitResponse: z.ZodType = z.looseObject({
       chiSquare: num('Chi-square of the reported model, 1'),
       degreesOfFreedom: int('Rows minus the parameters fitted'),
       pValue: num('Probability of a chi-square at least this large, 1').optional(),
-      consistent: z
-        .boolean()
-        .optional()
-        .describe('Whether the residuals agree with the stated uncertainties'),
+      consistent: z.boolean().optional().describe('Whether the residuals agree with the stated uncertainties'),
       intervalsTrusted: z.boolean().describe('False when the intervals are not to be relied on'),
       intervalScale: num('Factor on the standard errors in the intervals, 1'),
       failures: z

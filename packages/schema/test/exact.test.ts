@@ -5,10 +5,7 @@ import type { Exact } from '../src/exact.ts'
 // `tsc -p test` (the package's typecheck) fails when a `@ts-expect-error` below has no error to expect
 
 const pair = z.object({ a: z.string(), b: z.number() })
-const exact: z.ZodObject<{ a: z.ZodString; b: z.ZodNumber }> = pair satisfies Exact<
-  typeof exact,
-  typeof pair
->
+const exact: z.ZodObject<{ a: z.ZodString; b: z.ZodNumber }> = pair satisfies Exact<typeof exact, typeof pair>
 const missingKey: z.ZodObject<{ a: z.ZodString }> =
   // @ts-expect-error -- the annotation lacks the key `b` of the parser
   pair satisfies Exact<typeof missingKey, typeof pair>

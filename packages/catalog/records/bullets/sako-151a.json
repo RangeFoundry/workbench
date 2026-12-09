@@ -34,14 +34,7 @@
         "url": "https://media.sako.global/image/upload/v1716205194/Sako-RELO-kaikki-kaliiperit-checked_kqmd86.pdf",
         "retrieved": "2026-10-08",
         "page": "5, 13, 18",
-        "fields": [
-          "diameter",
-          "mass",
-          "base.type",
-          "tip.type",
-          "construction.raw",
-          "ballisticCoefficients"
-        ]
+        "fields": ["diameter", "mass", "base.type", "tip.type", "construction.raw", "ballisticCoefficients"]
       },
       {
         "source": "mapping-of-the-maker-wording-tools-src-bullets",

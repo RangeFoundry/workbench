@@ -17,9 +17,7 @@ describe('figures', () => {
 
   it('names each Cal. 12 figure by the index of its variant', () => {
     const list = recordFigures(record('cip-12-2018-10-17'))
-    expect(list.map((f) => f.id)).toEqual(
-      Array.from({ length: 9 }, (_, k) => `cip-12-2018-10-17-drawing-${k}`),
-    )
+    expect(list.map((f) => f.id)).toEqual(Array.from({ length: 9 }, (_, k) => `cip-12-2018-10-17-drawing-${k}`))
     expect(defined(list[5]).variant).toBe('12/70')
   })
 
@@ -32,9 +30,7 @@ describe('figures', () => {
 
   it('gives a record without dimensions no drawn figure', () => {
     const values = [{ symbol: 'Pmax', quantity: 'pressure', value: 4150 }]
-    expect(
-      recordFigures({ id: 'x', standard: 'CIP', values }).filter((f) => f.drawn.length),
-    ).toEqual([])
+    expect(recordFigures({ id: 'x', standard: 'CIP', values }).filter((f) => f.drawn.length)).toEqual([])
   })
 
   it('flags each side drawn alone with the numbers of the caption (32-40 Win.)', () => {

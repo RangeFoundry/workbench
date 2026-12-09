@@ -94,16 +94,8 @@ function discAndRing(
   const reach = RING[1] * holeDiameter
   const inRing = (r: number, i: number) =>
     r >= RING[0] * holeDiameter && r <= reach && (kind === undefined || blackMask?.[i] === kind)
-  for (
-    let y = Math.max(0, Math.floor(cy - reach));
-    y <= Math.min(h - 1, Math.ceil(cy + reach));
-    y++
-  )
-    for (
-      let x = Math.max(0, Math.floor(cx - reach));
-      x <= Math.min(w - 1, Math.ceil(cx + reach));
-      x++
-    ) {
+  for (let y = Math.max(0, Math.floor(cy - reach)); y <= Math.min(h - 1, Math.ceil(cy + reach)); y++)
+    for (let x = Math.max(0, Math.floor(cx - reach)); x <= Math.min(w - 1, Math.ceil(cx + reach)); x++) {
       const r = Math.hypot(x - cx, y - cy)
       const i = y * w + x
       if (r <= disc) {
@@ -124,11 +116,7 @@ function covariance3(ring: Channels): Covariance {
   const cov: Six = [0, 0, 0, 0, 0, 0] // xx yy zz xy xz yz
   const m = ring[0].length
   for (let i = 0; i < m; i++) {
-    const d: LogRgb = [
-      nth(ring[0], i) - mean[0],
-      nth(ring[1], i) - mean[1],
-      nth(ring[2], i) - mean[2],
-    ]
+    const d: LogRgb = [nth(ring[0], i) - mean[0], nth(ring[1], i) - mean[1], nth(ring[2], i) - mean[2]]
     cov[0] += d[0] * d[0]
     cov[1] += d[1] * d[1]
     cov[2] += d[2] * d[2]
@@ -143,12 +131,7 @@ type Six = [number, number, number, number, number, number]
 type Covariance = { cov: Six; m: number }
 
 /** Regularized ring covariance; undefined when the separation is under `minSep`. */
-function fisherAxis(
-  mu: LogRgb,
-  rm: LogRgb,
-  { cov, m }: Covariance,
-  minSep: number,
-): Axis | undefined {
+function fisherAxis(mu: LogRgb, rm: LogRgb, { cov, m }: Covariance, minSep: number): Axis | undefined {
   const eps = (0.02 * (cov[0] + cov[1] + cov[2])) / (3 * m) + 1e-5
   const reg = (v: number, i: number) => v / m + (i < 3 ? eps : 0)
   const [a, b, c, d, e, f] = [
@@ -186,10 +169,7 @@ export function logLuma(ctx: WorkImage): Float32Array {
   const n = ctx.w * ctx.h
   return Float32Array.from(
     { length: n },
-    (_, i) =>
-      0.299 * f32(ctx.logRgb, i) +
-      0.587 * f32(ctx.logRgb, n + i) +
-      0.114 * f32(ctx.logRgb, 2 * n + i),
+    (_, i) => 0.299 * f32(ctx.logRgb, i) + 0.587 * f32(ctx.logRgb, n + i) + 0.114 * f32(ctx.logRgb, 2 * n + i),
   )
 }
 
@@ -210,10 +190,7 @@ export function project(
       P[y * win.w + x] = clamp(
         64 +
           (128 *
-            (wv[0] * f32(ctx.logRgb, i) +
-              wv[1] * f32(ctx.logRgb, n + i) +
-              wv[2] * f32(ctx.logRgb, 2 * n + i) -
-              base)) /
+            (wv[0] * f32(ctx.logRgb, i) + wv[1] * f32(ctx.logRgb, n + i) + wv[2] * f32(ctx.logRgb, 2 * n + i) - base)) /
             sep,
         0,
         255,
@@ -230,10 +207,7 @@ export function rescale(P: Float32Array, inside: Uint8Array): Float32Array {
   if (sample.length < 16) for (let i = 0; i < P.length; i += step) sample.push(f32(P, i))
   const sorted = Float32Array.from(sample).toSorted()
   const lo = f32(sorted, Math.floor(0.005 * sorted.length))
-  const span = Math.max(
-    1e-6,
-    f32(sorted, Math.min(sorted.length - 1, Math.floor(0.998 * sorted.length))) - lo,
-  )
+  const span = Math.max(1e-6, f32(sorted, Math.min(sorted.length - 1, Math.floor(0.998 * sorted.length))) - lo)
   for (let i = 0; i < P.length; i++) P[i] = clamp((255 * (f32(P, i) - lo)) / span, 0, 255)
   return P
 }

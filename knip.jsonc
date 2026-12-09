@@ -70,12 +70,7 @@
       "entry": ["src/bin.ts", "scripts/*.mts"]
     },
     "apps/api": {
-      "entry": [
-        "src/openapi.ts",
-        "src/static.ts",
-        "src/compute/worker.ts",
-        "src/catalogue/write.ts"
-      ]
+      "entry": ["src/openapi.ts", "src/static.ts", "src/compute/worker.ts", "src/catalogue/write.ts"]
     },
     "apps/docs": {
       // Docusaurus loads these without an import: the sidebars config and the swizzled theme files
@@ -116,11 +111,7 @@
     },
     "tools": {
       // their sources and exports are read by path in the tests, declared so the CI plan tests tools when they change
-      "ignoreDependencies": [
-        "@rangefoundry/svg-drawings",
-        "@rangefoundry/importers",
-        "@rangefoundry/web"
-      ],
+      "ignoreDependencies": ["@rangefoundry/svg-drawings", "@rangefoundry/importers", "@rangefoundry/web"],
       "ignoreBinaries": [
         // installed in the dev container and the CI image, not from npm
         "oasdiff",

@@ -1,11 +1,5 @@
 import { fromSi } from '@rangefoundry/schema'
-import {
-  fullSection,
-  type SectionPoint,
-  type SpecValue,
-  steelBand,
-  svgPath,
-} from '@rangefoundry/svg-drawings'
+import { fullSection, type SectionPoint, type SpecValue, steelBand, svgPath } from '@rangefoundry/svg-drawings'
 import { previewDrawn } from '@rangefoundry/svg-drawings/seating'
 import { nth } from './nth.ts'
 

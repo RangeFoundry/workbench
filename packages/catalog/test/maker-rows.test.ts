@@ -32,8 +32,7 @@ const coversFinding = (path: string) =>
 
 const solver = 'rangefoundry-constant-volume-equilibrium-solver'
 const wording = 'mapping-of-the-maker-wording-tools-src-bullets'
-const refused = (id: string, field: string) =>
-  `listed source "${id}" names ${field}, which it may not supply`
+const refused = (id: string, field: string) => `listed source "${id}" names ${field}, which it may not supply`
 
 describe('makerRows of bullets and powders by source id', () => {
   it("counts a source as a maker's unless its id is listed, also an embedded one", () => {
@@ -429,9 +428,7 @@ describe('makerRows of loads and other kinds', () => {
     ])
     expect(found).toEqual({
       loads: [{ id: 'l1', findings: ['cites source "book", which counts as a maker\'s'] }],
-      publishedLoads: [
-        { id: '308-win/file', findings: ["cites an embedded source, which counts as a maker's"] },
-      ],
+      publishedLoads: [{ id: '308-win/file', findings: ["cites an embedded source, which counts as a maker's"] }],
     })
   })
 

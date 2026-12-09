@@ -24,9 +24,7 @@ it('writes the unit system, the choices and the SI value of each non-empty field
     ...initialFields(shotFields, us),
     muzzleVelocity: fieldValueFromText('velocity', us, '2600'),
   }
-  const query = new URLSearchParams(
-    inputsQuery('us', fields, { bullet: 'alpha-30425', hand: undefined }),
-  )
+  const query = new URLSearchParams(inputsQuery('us', fields, { bullet: 'alpha-30425', hand: undefined }))
   expect(query.get('units')).toBe('us')
   expect(query.get('bullet')).toBe('alpha-30425')
   expect(query.has('hand')).toBe(false)
@@ -45,11 +43,7 @@ it('reads the fields back in the given units; unknown keys and bad numbers are l
 })
 
 it('carries a result tab and its inputs under tab. and reads them back', () => {
-  const link = withTab(
-    'units=us&temperature=300',
-    'trajectory',
-    'units=us&temperature=290&hand=left',
-  )
+  const link = withTab('units=us&temperature=300', 'trajectory', 'units=us&temperature=290&hand=left')
   const query = new URLSearchParams(link)
   expect(query.get('temperature')).toBe('300')
   expect(query.get('tab.temperature')).toBe('290')
@@ -131,13 +125,7 @@ it('carries the records a run reads, so the link gives the same bore resistance 
   const link = withRecordValues('units=metric-grams&bullet=b&powder=p', values)
   const back = recordValues(new URLSearchParams(link))
   expect(back).toEqual(values)
-  const {
-    name: _,
-    bulkDensity: __,
-    grainForm: ___,
-    sensitivityReference: ____,
-    ...terms
-  } = back.powder ?? {}
+  const { name: _, bulkDensity: __, grainForm: ___, sensitivityReference: ____, ...terms } = back.powder ?? {}
   expect(overrideResistance(undefined, terms)).toEqual(resistance)
   // the grain form and the reference of a default temperature coefficient travel; an unknown form does not
   const sensitive = { powder: { grainForm: 'ball' as const, sensitivityReference: 294.15 } }
@@ -145,18 +133,12 @@ it('carries the records a run reads, so the link gives the same bore resistance 
   expect(recordValues(new URLSearchParams('record.grainForm=granular')).powder).toBeUndefined()
   // nothing carried: no values; one engraving term alone is no ramp
   expect(recordValues(new URLSearchParams('units=metric-grams'))).toEqual({})
-  expect(
-    recordValues(new URLSearchParams('record.engravingPressure=1e6&record.bulkDensity=x')),
-  ).toEqual({})
-  expect(
-    recordValues(new URLSearchParams(`record.bullet=${'a'.repeat(300)}`)).bullet?.name,
-  ).toHaveLength(200)
+  expect(recordValues(new URLSearchParams('record.engravingPressure=1e6&record.bulkDensity=x'))).toEqual({})
+  expect(recordValues(new URLSearchParams(`record.bullet=${'a'.repeat(300)}`)).bullet?.name).toHaveLength(200)
 })
 
 it('reads a copied load from the fragment, an older link or a record link from the query', () => {
   expect(linkParams({ search: '', hash: '#units=us&charge=0.0024' }).get('charge')).toBe('0.0024')
   expect(linkParams({ search: '?units=us&charge=0.0025', hash: '' }).get('charge')).toBe('0.0025')
-  expect(linkParams({ search: '?cartridge=308-win', hash: '#record=abc' }).get('cartridge')).toBe(
-    '308-win',
-  )
+  expect(linkParams({ search: '?cartridge=308-win', hash: '#record=abc' }).get('cartridge')).toBe('308-win')
 })

@@ -48,11 +48,7 @@ type Box = { x0: number; y0: number; x1: number; y1: number }
 type Size = { w: number; h: number; pw: number; ph: number }
 
 /** A plain run on the region (else the face outline, else the paper's outline); `at` and `auto` change nothing, as the scale comes from the expected hole diameter. */
-async function propose(
-  r: ProposalRequest,
-  { input, output }: ModelManifest,
-  run: RunModel,
-): Promise<Proposals> {
+async function propose(r: ProposalRequest, { input, output }: ModelManifest, run: RunModel): Promise<Proposals> {
   const { holePx, poly, box } = areaOf(r)
   const [cw, ch] = [box.x1 - box.x0, box.y1 - box.y0]
   if (cw < 1 || ch < 1) return { proposals: [], flagged: [] }
@@ -62,9 +58,7 @@ async function propose(
   const [gw, gh] = [size.pw / output.stride, size.ph / output.stride]
   const want = [1, 1, gh, gw]
   if (heat.dims.join() !== want.join() || heat.data.length !== gw * gh)
-    throw new ModelContractError(
-      `The model returned ${heat.dims.join(' x ')} for ${want.join(' x ')}`,
-    )
+    throw new ModelContractError(`The model returned ${heat.dims.join(' x ')} for ${want.join(' x ')}`)
   const t = output.stride
   const found = peaks(heat.data, gw, gh, output.threshold)
     // a peak whose cell center lies in the padding has no photo px
@@ -140,11 +134,7 @@ function resample(image: RgbaImage, { x0, y0, x1, y1 }: Box, { w, h }: Size): Fl
     for (let v = 0; v < h; v++) {
       const { first, shares } = nth(rows, v)
       for (const [k, share] of shares.entries())
-        addRow(
-          out.subarray((c * h + v) * w, (c * h + v + 1) * w),
-          wide.subarray((c * ch + first + k) * w),
-          share,
-        )
+        addRow(out.subarray((c * h + v) * w, (c * h + v + 1) * w), wide.subarray((c * ch + first + k) * w), share)
     }
   return out
 }
@@ -224,9 +214,7 @@ function* closePairs(points: Point[], holePx: number): Generator<[number, number
   }
   for (const [i, a] of points.entries()) {
     const [cx, cy] = cell(a)
-    const nearby = NEIGHBOR_BUCKETS.flatMap(
-      ([dx, dy]) => buckets.get(`${cx + dx},${cy + dy}`) ?? [],
-    )
+    const nearby = NEIGHBOR_BUCKETS.flatMap(([dx, dy]) => buckets.get(`${cx + dx},${cy + dy}`) ?? [])
     for (const j of nearby) {
       const b = nth(points, j)
       if (j > i && Math.hypot(a.x - b.x, a.y - b.y) < holePx) yield [i, j]

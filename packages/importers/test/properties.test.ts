@@ -1,13 +1,6 @@
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import {
-  type ChronoFormatId,
-  chronoFormats,
-  decodeText,
-  parseChrono,
-  ReaderError,
-  readWorkbook,
-} from '../src/index.ts'
+import { type ChronoFormatId, chronoFormats, decodeText, parseChrono, ReaderError, readWorkbook } from '../src/index.ts'
 
 // fixed seed: the same inputs on every run
 const runs = { seed: 20261022, numRuns: 200 }
@@ -51,9 +44,7 @@ const fileLike = fc
   .chain((rows) =>
     fc
       .constantFrom(',', ';', '\t')
-      .chain((d) =>
-        fc.constantFrom('\n', '\r\n', '\r').map((eol) => rows.map((r) => r.join(d)).join(eol)),
-      ),
+      .chain((d) => fc.constantFrom('\n', '\r\n', '\r').map((eol) => rows.map((r) => r.join(d)).join(eol))),
   )
 const text = fc.oneof(fc.string({ unit: 'binary' }), fileLike)
 
@@ -91,11 +82,7 @@ describe('the importers on any input', () => {
 
   it('reads any workbook bytes or refuses them with an Error', async () => {
     // the ZIP and the legacy compound file signatures, so the readers get past detection
-    const start = fc.constantFrom(
-      [],
-      [0x50, 0x4b, 0x03, 0x04],
-      [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1],
-    )
+    const start = fc.constantFrom([], [0x50, 0x4b, 0x03, 0x04], [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
     await fc.assert(
       fc.asyncProperty(start, fc.uint8Array({ maxLength: 600 }), async (s, rest) => {
         const read = () => readWorkbook(Uint8Array.from([...s, ...rest]))

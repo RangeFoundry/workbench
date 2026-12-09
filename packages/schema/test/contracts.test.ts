@@ -14,15 +14,11 @@ describe('JSON Schema baseline', () => {
   })
 
   it.each(names)('%s equals the baseline', async (name) => {
-    await expect(readFileSync(new URL(name, built), 'utf8')).toMatchFileSnapshot(
-      `golden/json-schema/${name}`,
-    )
+    await expect(readFileSync(new URL(name, built), 'utf8')).toMatchFileSnapshot(`golden/json-schema/${name}`)
   })
 
   it('reaches a file through the export of the package name', () => {
-    const path = createRequire(import.meta.url).resolve(
-      '@rangefoundry/schema/json-schema/bullet.schema.json',
-    )
+    const path = createRequire(import.meta.url).resolve('@rangefoundry/schema/json-schema/bullet.schema.json')
     expect(path).toBe(fileURLToPath(new URL('bullet.schema.json', built)))
   })
 })

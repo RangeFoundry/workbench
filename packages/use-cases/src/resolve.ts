@@ -75,8 +75,7 @@ export function bulletProjectile(
       params: { bullet: record.id, count: bands.length, model: ref.dragModel },
     })
   const si = bulletSi(record)
-  if (si.diameter === undefined)
-    throw new InputError({ code: 'bulletWithoutDiameter', params: { bullet: record.id } })
+  if (si.diameter === undefined) throw new InputError({ code: 'bulletWithoutDiameter', params: { bullet: record.id } })
   const length = ref.length ?? si.length
   const projectile: Projectile = {
     mass: si.mass,

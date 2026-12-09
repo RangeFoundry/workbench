@@ -27,9 +27,7 @@ function english(node: ReactNode) {
   const html = renderToStaticMarkup(
     <I18nProvider i18n={linguiOf('en')}>
       {/* a dialog renders in place: the server render has no portal */}
-      <MantineProvider
-        theme={{ components: { ModalRoot: { defaultProps: { withinPortal: false } } } }}
-      >
+      <MantineProvider theme={{ components: { ModalRoot: { defaultProps: { withinPortal: false } } } }}>
         {node}
       </MantineProvider>
     </I18nProvider>,

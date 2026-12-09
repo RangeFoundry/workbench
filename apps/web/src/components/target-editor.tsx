@@ -128,12 +128,7 @@ import { groupStatisticsOf } from '../lib/target-groups.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import { formatQuantity, unitsOf, withUnit } from '../lib/units.ts'
 import { canonicalJson, validRecords } from '../lib/user-data.ts'
-import {
-  keptCopy,
-  keptNote,
-  mergeWaitingCopies,
-  withoutWaitingCopy,
-} from '../lib/waiting-copies.ts'
+import { keptCopy, keptNote, mergeWaitingCopies, withoutWaitingCopy } from '../lib/waiting-copies.ts'
 import englishMessages from '../locales/en/components/target-editor.json' with { type: 'json' }
 import { confirmDialog, offered, offerUndo } from './confirm.tsx'
 import { FileMenu, FileMenuPlaceholder } from './file-menu.tsx'
@@ -185,9 +180,7 @@ function storedCopies(): WaitingRecord[] {
   try {
     const list: unknown = JSON.parse(localStorage.getItem(waitingCopy) ?? '[]')
     // validated when restored; here only what the merge reads
-    return Array.isArray(list)
-      ? list.filter((r) => typeof r?.id === 'string' && typeof r?.saved === 'string')
-      : []
+    return Array.isArray(list) ? list.filter((r) => typeof r?.id === 'string' && typeof r?.saved === 'string') : []
   } catch {
     return []
   }
@@ -301,10 +294,7 @@ function readOverlays(): Record<Overlay, boolean> {
     const stored: unknown = JSON.parse(localStorage.getItem(overlayKey) ?? '{}')
     const flags = stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {}
     return Object.fromEntries(
-      Object.entries(defaultOverlays).map(([k, v]) => [
-        k,
-        typeof flags[k] === 'boolean' ? flags[k] : v,
-      ]),
+      Object.entries(defaultOverlays).map(([k, v]) => [k, typeof flags[k] === 'boolean' ? flags[k] : v]),
     ) as Record<Overlay, boolean>
   } catch {
     return defaultOverlays
@@ -343,16 +333,13 @@ async function restoreCopy(t: Translator['t']) {
       // the schema drops `base`: read next to the record
       const [copy] = validRecords([item]).records
       const base = (item as { base?: unknown | undefined } | null)?.base
-      return copy?.kind === 'targetSheet'
-        ? [{ copy, ...(typeof base === 'string' && { base }) }]
-        : []
+      return copy?.kind === 'targetSheet' ? [{ copy, ...(typeof base === 'string' && { base }) }] : []
     })
   } catch {}
   for (const { copy, base } of copies) {
     const stored = await storedRecord(copy.id).catch(() => undefined)
     // its save landed while the page went
-    const landed =
-      stored?.name === copy.name && canonicalJson(stored.data) === canonicalJson(copy.data)
+    const landed = stored?.name === copy.name && canonicalJson(stored.data) === canonicalJson(copy.data)
     if (!landed && !(await putRecordIf(copy, base))) {
       const own = keptCopy(copy, newId(), t)
       await putRecords([own])
@@ -479,17 +466,11 @@ function Row({
 }
 
 /** The rows of a long shot table in view, at a fixed row height. */
-function shotWindowOf(
-  shotCount: number,
-  coarse: boolean | undefined,
-  shotScroll: { top: number; height: number },
-) {
+function shotWindowOf(shotCount: number, coarse: boolean | undefined, shotScroll: { top: number; height: number }) {
   const rowHeight = coarse ? 44 : 24
   const windowed = shotCount > windowFrom
   const inView = Math.ceil(shotScroll.height / rowHeight)
-  const firstRow = windowed
-    ? Math.max(0, Math.min(Math.floor(shotScroll.top / rowHeight), shotCount - inView) - 10)
-    : 0
+  const firstRow = windowed ? Math.max(0, Math.min(Math.floor(shotScroll.top / rowHeight), shotCount - inView) - 10) : 0
   const lastRow = windowed ? Math.min(shotCount, firstRow + inView + 20) : shotCount
   return { rowHeight, windowed, firstRow, lastRow, shotCount }
 }
@@ -535,11 +516,7 @@ type Ed = {
   refKind: RefKind
   setRefKind: (k: RefKind) => void
   known: { length?: number | undefined; width?: number | undefined; height?: number | undefined }
-  setKnown: (k: {
-    length?: number | undefined
-    width?: number | undefined
-    height?: number | undefined
-  }) => void
+  setKnown: (k: { length?: number | undefined; width?: number | undefined; height?: number | undefined }) => void
   calTool: (which: string, t: Tool) => void
   newDistance: { current: number }
   setActive: (id: string | undefined) => void
@@ -785,9 +762,7 @@ function ReferenceRow({ ed, r, i }: { ed: Ed; r: TargetSheet['references'][numbe
               })
             : undefined
         }
-        onClick={() =>
-          applyCal((s) => ({ ...s, references: s.references.filter((_, j) => j !== i) }))
-        }
+        onClick={() => applyCal((s) => ({ ...s, references: s.references.filter((_, j) => j !== i) }))}
       >
         <Trash size={14} aria-hidden="true" />
       </ActionIcon>
@@ -893,8 +868,7 @@ function ScalePanel({ ed }: { ed: Ed }) {
           label: /*i18n*/ { id: 'targetEditor.targetAxisAngle', message: 'Target axis angle' },
           help: /*i18n*/ {
             id: 'targetEditor.targetAxisAngleHelp',
-            message:
-              "Angle of the target's x axis on the photo, counter-clockwise. Shots stay on their holes.",
+            message: "Angle of the target's x axis on the photo, counter-clockwise. Shots stay on their holes.",
           },
           quantity: 'angle',
         }}
@@ -1026,9 +1000,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
                 <span className="group-name">{g.name}</span>
                 <span className="group-count">
                   {plainNumber(g.shots.filter((s) => !s.excluded).length)}
-                  {g.shots.some((s) => s.excluded)
-                    ? `+${plainNumber(g.shots.filter((s) => s.excluded).length)}`
-                    : ''}
+                  {g.shots.some((s) => s.excluded) ? `+${plainNumber(g.shots.filter((s) => s.excluded).length)}` : ''}
                 </span>
               </Radio.Card>
             ))}
@@ -1043,11 +1015,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
             size={controlSize.row.input}
             value={group.name}
             maxLength={200}
-            error={
-              group.name
-                ? undefined
-                : i18n._({ id: 'targetEditor.enterName', message: 'Enter a name.' })
-            }
+            error={group.name ? undefined : i18n._({ id: 'targetEditor.enterName', message: 'Enter a name.' })}
             onChange={(e) => {
               const name = e.currentTarget.value
               onGroup((g) => ({ ...g, name }), `name ${group.id}`)
@@ -1072,9 +1040,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
                   withBorder={false}
                 >
                   <ColorSwatch component="span" color={c.value} size={16}>
-                    {c.value === group.colour && (
-                      <Check size={10} color="#fff" aria-hidden="true" />
-                    )}
+                    {c.value === group.colour && <Check size={10} color="#fff" aria-hidden="true" />}
                   </ColorSwatch>
                 </Radio.Card>
               ))}
@@ -1094,9 +1060,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
               required: true,
             }}
             si={group.distance}
-            onCommit={(si) =>
-              si && onGroup((g) => ({ ...g, distance: si }), `distance ${group.id}`)
-            }
+            onCommit={(si) => si && onGroup((g) => ({ ...g, distance: si }), `distance ${group.id}`)}
           />
           {charges && (
             <NativeSelect
@@ -1119,9 +1083,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
               value={group.ladderStep === undefined ? '' : String(group.ladderStep)}
               onChange={(e) => {
                 const v = e.currentTarget.value
-                onGroup(({ ladderStep: _, ...g }) =>
-                  v === '' ? g : { ...g, ladderStep: Number(v) },
-                )
+                onGroup(({ ladderStep: _, ...g }) => (v === '' ? g : { ...g, ladderStep: Number(v) }))
               }}
             />
           )}
@@ -1153,10 +1115,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
                     si={group.aim?.[axis]}
                     disabled={!frame}
                     onCommit={(v) =>
-                      onGroup(
-                        (g) => ({ ...g, aim: { x: 0, y: 0, ...g.aim, [axis]: v } }),
-                        `aim ${group.id}:${axis}`,
-                      )
+                      onGroup((g) => ({ ...g, aim: { x: 0, y: 0, ...g.aim, [axis]: v } }), `aim ${group.id}:${axis}`)
                     }
                   />
                 </span>
@@ -1211,16 +1170,13 @@ function AddShotButton({ ed, addShot }: { ed: Ed; addShot: (q: Point) => void })
         addShot(group.aim ?? { x: 0, y: 0 })
         // the new shot takes the focus, so Alt and the arrow keys move it at once
         const at = `${group.id} ${group.shots.length}`
-        requestAnimationFrame(() =>
-          root.current?.querySelector<SVGElement>(`[data-shot="${CSS.escape(at)}"]`)?.focus(),
-        )
+        requestAnimationFrame(() => root.current?.querySelector<SVGElement>(`[data-shot="${CSS.escape(at)}"]`)?.focus())
       }}
       title={
         frame
           ? i18n._({
               id: 'targetEditor.shotPointAimOrigin',
-              message:
-                'A shot at the point of aim (or the origin); move it with Alt and the arrow keys or the fields.',
+              message: 'A shot at the point of aim (or the origin); move it with Alt and the arrow keys or the fields.',
             })
           : i18n._(noReference)
       }
@@ -1256,8 +1212,7 @@ function ShotsPanel({ ed }: { ed: Ed }) {
         className="scroll shots-scroll"
         {...scrollFocus}
         onScroll={(e) =>
-          windowed &&
-          setShotScroll({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight })
+          windowed && setShotScroll({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight })
         }
       >
         {/* the rows out of view of a long group are room only */}
@@ -1271,13 +1226,7 @@ function ShotsPanel({ ed }: { ed: Ed }) {
               : undefined
           }
         >
-          <Table
-            className="shot-table"
-            withRowBorders
-            horizontalSpacing={4}
-            verticalSpacing={0}
-            stickyHeader
-          >
+          <Table className="shot-table" withRowBorders horizontalSpacing={4} verticalSpacing={0} stickyHeader>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th scope="col">#</Table.Th>
@@ -1302,9 +1251,7 @@ function ShotsPanel({ ed }: { ed: Ed }) {
                 </Table.Th>
                 {!compact && (
                   <Table.Th scope="col">
-                    <span className="visually-hidden">
-                      {i18n._({ id: 'targetEditor.delete', message: 'Delete' })}
-                    </span>
+                    <span className="visually-hidden">{i18n._({ id: 'targetEditor.delete', message: 'Delete' })}</span>
                   </Table.Th>
                 )}
               </Table.Tr>
@@ -1321,26 +1268,15 @@ function ShotsPanel({ ed }: { ed: Ed }) {
                       values: { n: i + 1, axis },
                     })}
                     si={s[axis]}
-                    onCommit={(v) =>
-                      shotAt(sel, (x) => ({ ...x, [axis]: v }), `${group.id}:${axis}:${i}`)
-                    }
+                    onCommit={(v) => shotAt(sel, (x) => ({ ...x, [axis]: v }), `${group.id}:${axis}:${i}`)}
                   />
                 )
                 return (
-                  <Table.Tr
-                    key={i}
-                    data-selected={
-                      (selected?.group === group.id && selected.index === i) || undefined
-                    }
-                  >
+                  <Table.Tr key={i} data-selected={(selected?.group === group.id && selected.index === i) || undefined}>
                     <Table.Th scope="row">{plainNumber(i + 1)}</Table.Th>
                     <Table.Td>{coord('x')}</Table.Td>
                     <Table.Td>{coord('y')}</Table.Td>
-                    {group.face && (
-                      <Table.Td>
-                        {groupScore ? shotText(nth(groupScore.score.shots, i)) : '…'}
-                      </Table.Td>
-                    )}
+                    {group.face && <Table.Td>{groupScore ? shotText(nth(groupScore.score.shots, i)) : '…'}</Table.Td>}
                     <Table.Td>
                       <Checkbox
                         size="xs"
@@ -1382,19 +1318,7 @@ function ShotsPanel({ ed }: { ed: Ed }) {
 
 /** The statistics of the active group: score, key values, offset and the clicks to the point of aim. */
 function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
-  const {
-    group,
-    stats,
-    system,
-    groupScore,
-    score,
-    keyValues,
-    optic,
-    options,
-    opticChoice,
-    setOpticChoice,
-    click,
-  } = ed
+  const { group, stats, system, groupScore, score, keyValues, optic, options, opticChoice, setOpticChoice, click } = ed
   const { t } = useTranslation()
   const { i18n } = useLingui()
   if (!group || !stats) return null
@@ -1402,10 +1326,7 @@ function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
   const offset = stats.aimOffset
   const moa = unitsOf.correction.MOA
   const mrad = unitsOf.correction.mrad
-  const angles = (a: number) => [
-    formatNumber(moa.fromSi(a), moa.decimals),
-    formatNumber(mrad.fromSi(a), mrad.decimals),
-  ]
+  const angles = (a: number) => [formatNumber(moa.fromSi(a), moa.decimals), formatNumber(mrad.fromSi(a), mrad.decimals)]
   return (
     <div className="stats-panel">
       <Table className="readout-table" withRowBorders horizontalSpacing={4} verticalSpacing={0}>
@@ -1419,9 +1340,7 @@ function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
         <Table.Thead>
           <Table.Tr>
             <Table.Th scope="col">
-              <span className="visually-hidden">
-                {i18n._({ id: 'targetEditor.value', message: 'Value' })}
-              </span>
+              <span className="visually-hidden">{i18n._({ id: 'targetEditor.value', message: 'Value' })}</span>
             </Table.Th>
             <Table.Th scope="col">{len.symbol}</Table.Th>
             <Table.Th scope="col">MOA</Table.Th>
@@ -1434,8 +1353,7 @@ function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
               scope="row"
               title={i18n._({
                 id: 'targetEditor.shotsStatisticsExcludedShots',
-                message:
-                  'Shots in the statistics; excluded shots are shown and counted, not measured.',
+                message: 'Shots in the statistics; excluded shots are shown and counted, not measured.',
               })}
             >
               {i18n._({ id: 'targetEditor.shots', message: 'Shots' })}
@@ -1493,8 +1411,7 @@ function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
               const range = (iv: Interval) =>
                 i18n._({
                   id: 'targetEditor.intervalDegreesFreedom',
-                  message:
-                    '{level, decimal} % interval {lower} to {upper} {unit} ({df, decimal} degrees of freedom)',
+                  message: '{level, decimal} % interval {lower} to {upper} {unit} ({df, decimal} degrees of freedom)',
                   values: {
                     level: Math.round(iv.level * 100),
                     lower: formatQuantity('length', system, iv.lower),
@@ -1526,8 +1443,7 @@ function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
                     c.interval
                       ? i18n._({
                           id: 'targetEditor.circularEstimateAssumesCircular',
-                          message:
-                            'Circular estimate {value} {unit}, {interval}; assumes circular spread.',
+                          message: 'Circular estimate {value} {unit}, {interval}; assumes circular spread.',
                           values: {
                             value: estimate ?? '',
                             unit: len.symbol,
@@ -1629,8 +1545,7 @@ function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
                       }
                       return i18n._({
                         id: 'targetEditor.clicksBoth',
-                        message:
-                          '{horizontal, decimal} {horizontalDirection}, {vertical, decimal} {verticalDirection}',
+                        message: '{horizontal, decimal} {horizontalDirection}, {vertical, decimal} {verticalDirection}',
                         values: {
                           horizontal: c.horizontal.clicks,
                           horizontalDirection: direction[c.horizontal.direction],
@@ -1749,9 +1664,7 @@ function LadderPanel({ ed }: { ed: Ed }) {
           <Table.Tr>
             <Table.Th scope="col">{i18n._({ id: 'targetEditor.step', message: 'Step' })}</Table.Th>
             <Table.Th scope="col">{system.charge.symbol}</Table.Th>
-            <Table.Th scope="col">
-              {i18n._({ id: 'targetEditor.groups', message: 'Groups' })}
-            </Table.Th>
+            <Table.Th scope="col">{i18n._({ id: 'targetEditor.groups', message: 'Groups' })}</Table.Th>
             <Table.Th scope="col">
               {i18n._({
                 id: 'targetEditor.esUnit',
@@ -1777,9 +1690,7 @@ function LadderPanel({ ed }: { ed: Ed }) {
               <Table.Td>{formatQuantity('charge', system, r.charge)}</Table.Td>
               <Table.Td>{plainNumber(r.groups)}</Table.Td>
               <Table.Td>{formatQuantity('correction', system, r.angle)}</Table.Td>
-              {r.length !== undefined && (
-                <Table.Td>{formatQuantity('length', system, r.length)}</Table.Td>
-              )}
+              {r.length !== undefined && <Table.Td>{formatQuantity('length', system, r.length)}</Table.Td>}
             </Table.Tr>
           ))}
         </Table.Tbody>
@@ -1878,12 +1789,7 @@ function ToolPopover({
     </Popover>
   )
   return (
-    <Tooltip
-      label={tip}
-      events={tipEvents}
-      {...(wideTip && { multiline: true, maw: 260 })}
-      disabled={pop === p}
-    >
+    <Tooltip label={tip} events={tipEvents} {...(wideTip && { multiline: true, maw: 260 })} disabled={pop === p}>
       {frame ? frame(popover) : <span className="tool-indicator">{popover}</span>}
     </Tooltip>
   )
@@ -1916,9 +1822,7 @@ function SheetName({ ed }: { ed: Ed }) {
             name: i18n._({ id: 'targetEditor.targetSheet', message: 'Target sheet' }),
           }))
         setRenaming(false)
-        requestAnimationFrame(() =>
-          root.current?.querySelector<HTMLElement>('[data-rename]')?.focus(),
-        )
+        requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[data-rename]')?.focus())
       }}
     />
   )
@@ -1961,10 +1865,7 @@ function SheetButtons({ ed }: { ed: Ed }) {
       >
         <Pencil />
       </IconButton>
-      <IconButton
-        label={i18n._({ id: 'targetEditor.newSheet', message: 'New sheet' })}
-        onClick={create}
-      >
+      <IconButton label={i18n._({ id: 'targetEditor.newSheet', message: 'New sheet' })} onClick={create}>
         <FilePlus />
       </IconButton>
       <IconButton
@@ -1993,8 +1894,7 @@ function PhotoPanel({ ed }: { ed: Ed }) {
             })
           : i18n._({
               id: 'targetEditor.chooseDropPastePhoto',
-              message:
-                'Choose, drop or paste a photo; it stays in this browser and is never uploaded.',
+              message: 'Choose, drop or paste a photo; it stays in this browser and is never uploaded.',
             })}
         {photoGuide && (
           <>
@@ -2062,8 +1962,7 @@ function PhotoTool({ ed }: { ed: Ed }) {
       <IconButton
         label={i18n._({
           id: 'targetEditor.photoChooseDropPaste',
-          message:
-            'Photo: choose, drop or paste one; it stays in this browser and is never uploaded',
+          message: 'Photo: choose, drop or paste one; it stays in this browser and is never uploaded',
         })}
         onClick={() => fileInput.current?.click()}
       >
@@ -2158,9 +2057,7 @@ function CalibrateTool({ ed }: { ed: Ed }) {
       wideTip
       name={i18n._({ id: 'targetEditor.calibrate', message: 'Calibrate' })}
       description={
-        unscaled
-          ? i18n._({ id: 'targetEditor.photoHasScaleYet', message: 'The photo has no scale yet.' })
-          : undefined
+        unscaled ? i18n._({ id: 'targetEditor.photoHasScaleYet', message: 'The photo has no scale yet.' }) : undefined
       }
       icon={
         <span className="icon-slot" aria-hidden="true">
@@ -2181,9 +2078,7 @@ function CalibrateTool({ ed }: { ed: Ed }) {
         </Indicator>
       )}
     >
-      <h2 className="prop-head">
-        {i18n._({ id: 'targetEditor.calibrate', message: 'Calibrate' })}
-      </h2>
+      <h2 className="prop-head">{i18n._({ id: 'targetEditor.calibrate', message: 'Calibrate' })}</h2>
       <ScalePanel ed={ed} />
     </ToolPopover>
   )
@@ -2211,14 +2106,11 @@ function ToolSwitch({ ed }: { ed: Ed }) {
               wrap="nowrap"
               title={i18n._({
                 id: 'targetEditor.selectDragShotsPoints',
-                message:
-                  'Select: drag shots, points of aim and reference points; drag the background to pan',
+                message: 'Select: drag shots, points of aim and reference points; drag the background to pan',
               })}
             >
               <MousePointer size={14} aria-hidden="true" />
-              <span className="seg-text">
-                {i18n._({ id: 'targetEditor.select', message: 'Select' })}
-              </span>
+              <span className="seg-text">{i18n._({ id: 'targetEditor.select', message: 'Select' })}</span>
             </Group>
           ),
         },
@@ -2236,9 +2128,7 @@ function ToolSwitch({ ed }: { ed: Ed }) {
               })}
             >
               <Target size={14} aria-hidden="true" />
-              <span className="seg-text">
-                {i18n._({ id: 'targetEditor.shot', message: 'Shot' })}
-              </span>
+              <span className="seg-text">{i18n._({ id: 'targetEditor.shot', message: 'Shot' })}</span>
             </Group>
           ),
         },
@@ -2315,9 +2205,7 @@ function OverlaysTool({ ed }: { ed: Ed }) {
       )}
     >
       <fieldset className="overlay-list">
-        <legend className="overlay-legend">
-          {i18n._({ id: 'targetEditor.overlays', message: 'Overlays' })}
-        </legend>
+        <legend className="overlay-legend">{i18n._({ id: 'targetEditor.overlays', message: 'Overlays' })}</legend>
         {(Object.keys(overlayNames) as Overlay[]).map((o) => {
           const help = overlayHelp[o]
           const title = help && t(help)
@@ -2389,10 +2277,7 @@ function Toolbar({ ed }: { ed: Ed }) {
 }
 
 /** The reference with its points replaced; none when the points are fewer than its kind needs. */
-function withPoints(
-  r: CalibrationReference,
-  [p0, p1, p2, p3]: Point[],
-): CalibrationReference | undefined {
+function withPoints(r: CalibrationReference, [p0, p1, p2, p3]: Point[]): CalibrationReference | undefined {
   if (r.kind === 'line') return p0 && p1 && { ...r, a: p0, b: p1 }
   if (r.kind === 'ringCentre') return p0 && p1 && { ...r, centre: p0, edge: p1 }
   if (r.kind === 'ringEdge') return p0 && p1 && p2 && { ...r, points: [p0, p1, p2] }
@@ -2450,9 +2335,7 @@ function Canvas({ ed }: { ed: Ed }) {
   const { i18n } = useLingui()
   const statsBox = group && stats && <StatsBoxContent ed={ed} />
   const photoBox =
-    photo && photo !== 'missing'
-      ? turnedBox(photo.width, photo.height, sheet.photoRotation ?? 0)
-      : undefined
+    photo && photo !== 'missing' ? turnedBox(photo.width, photo.height, sheet.photoRotation ?? 0) : undefined
   return (
     <div
       className="target-stage"
@@ -2498,11 +2381,7 @@ function Canvas({ ed }: { ed: Ed }) {
         onToggle={toggle}
         onDelete={remove}
         onNudge={(sel, dx, dy) =>
-          shotAt(
-            sel,
-            (s) => ({ ...s, x: s.x + dx, y: s.y + dy }),
-            `nudge:${sel.group}:${sel.index}`,
-          )
+          shotAt(sel, (s) => ({ ...s, x: s.x + dx, y: s.y + dy }), `nudge:${sel.group}:${sel.index}`)
         }
         onPoint={onPoint}
         view={view}
@@ -2572,11 +2451,7 @@ function ShotsHead({ ed }: { ed: Ed }) {
           aria-controls={`${uid}-shots`}
           onClick={() => setShotsOpen((o) => !o)}
         >
-          {shotsOpen ? (
-            <ChevronDown size={12} aria-hidden="true" />
-          ) : (
-            <ChevronUp size={12} aria-hidden="true" />
-          )}
+          {shotsOpen ? <ChevronDown size={12} aria-hidden="true" /> : <ChevronUp size={12} aria-hidden="true" />}
           {i18n._({
             id: 'targetEditor.shotsCount',
             message: 'Shots ({count, decimal})',
@@ -2615,9 +2490,7 @@ function SidePanel({ ed, v }: { ed: Ed; v: string }) {
       <>
         <Headline ed={ed} />
         {group && stats && <StatsPanel ed={ed} />}
-        {group && group.shots.length > 0 && (
-          <LinkToLoad attach={groupAttach(group)} what={group.name} />
-        )}
+        {group && group.shots.length > 0 && <LinkToLoad attach={groupAttach(group)} what={group.name} />}
       </>
     )
   if (v === 'notes') return notesPanel
@@ -2634,22 +2507,12 @@ function SideTabs({ ed }: { ed: Ed }) {
     ['stats', /*i18n*/ { id: 'targetEditor.stats', message: 'Stats' }],
     ['notes', /*i18n*/ { id: 'targetEditor.notes', message: 'Notes' }],
     ...(charges
-      ? [
-          ['ladder', /*i18n*/ { id: 'targetEditor.ladder', message: 'Ladder' }] as [
-            string,
-            MessageDescriptor,
-          ],
-        ]
+      ? [['ladder', /*i18n*/ { id: 'targetEditor.ladder', message: 'Ladder' }] as [string, MessageDescriptor]]
       : []),
   ]
   return (
     <Tabs value={side} onChange={setSide} className={`target-tabs${panel}`}>
-      {panel && (
-        <SideHead
-          ed={ed}
-          title={group?.name ?? i18n._({ id: 'targetEditor.groups', message: 'Groups' })}
-        />
-      )}
+      {panel && <SideHead ed={ed} title={group?.name ?? i18n._({ id: 'targetEditor.groups', message: 'Groups' })} />}
       <Tabs.List>
         {tabs.map(([v, label]) => (
           <Tabs.Tab key={v} value={v}>
@@ -2665,9 +2528,7 @@ function SideTabs({ ed }: { ed: Ed }) {
       {/* the group's key values under every other tab, at the panel's foot */}
       {panel && side !== 'stats' && group && stats && (
         <div className="target-summary">
-          <h3 className="prop-head">
-            {i18n._({ id: 'targetEditor.summary', message: 'Summary' })}
-          </h3>
+          <h3 className="prop-head">{i18n._({ id: 'targetEditor.summary', message: 'Summary' })}</h3>
           <Headline ed={ed} />
         </div>
       )}
@@ -2711,15 +2572,9 @@ function BottomSheet({ ed }: { ed: Ed }) {
         aria-controls={`${uid}-sheet`}
         onClick={() => setSheetOpen((o) => !o)}
       >
-        {group && (
-          <span className="swatch" style={{ background: group.colour }} aria-hidden="true" />
-        )}
+        {group && <span className="swatch" style={{ background: group.colour }} aria-hidden="true" />}
         <span className="strip-text">{summaryLine}</span>
-        {sheetOpen ? (
-          <ChevronDown size={16} aria-hidden="true" />
-        ) : (
-          <ChevronUp size={16} aria-hidden="true" />
-        )}
+        {sheetOpen ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
         <span className="visually-hidden">
           {sheetOpen
             ? i18n._({ id: 'targetEditor.hidePanels', message: 'Hide panels' })
@@ -2765,14 +2620,12 @@ function startNote(photo: boolean, scaled: boolean, coarse: boolean, i18n: I18n)
   if (!photo && coarse)
     return i18n._({
       id: 'targetEditor.drawnTargetTapShots2',
-      message:
-        'A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target.',
+      message: 'A drawn target. Place shots, then tap where each shot hit. Or add a photo of the target.',
     })
   if (!photo)
     return i18n._({
       id: 'targetEditor.drawnTargetPlaceShots2',
-      message:
-        'A drawn target. Place shots, then click where each shot hit. Or add a photo of the target.',
+      message: 'A drawn target. Place shots, then click where each shot hit. Or add a photo of the target.',
     })
   if (scaled && coarse)
     return i18n._({
@@ -2802,10 +2655,7 @@ function StatsSide({ ed }: { ed: Ed }) {
       className={`target-side stats-side${panel}`}
       aria-label={i18n._({ id: 'targetEditor.statisticsShots', message: 'Statistics and shots' })}
     >
-      <SideHead
-        ed={ed}
-        title={i18n._({ id: 'targetEditor.statisticsTitle', message: 'Statistics' })}
-      />
+      <SideHead ed={ed} title={i18n._({ id: 'targetEditor.statisticsTitle', message: 'Statistics' })} />
       <Headline ed={ed} />
       {group && stats && !more && <StatsPanel ed={ed} />}
       {group && stats && more && (
@@ -2820,11 +2670,7 @@ function StatsSide({ ed }: { ed: Ed }) {
             aria-controls={`${uid}-stats`}
             onClick={() => setAllStats((o) => !o)}
           >
-            {allStats ? (
-              <ChevronUp size={12} aria-hidden="true" />
-            ) : (
-              <ChevronDown size={12} aria-hidden="true" />
-            )}
+            {allStats ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
             {i18n._({ id: 'targetEditor.allStatistics', message: 'All statistics' })}
           </button>
         </>
@@ -2909,9 +2755,7 @@ function SheetPageBar({ ed }: { ed: Ed }) {
           {meta.id ? (
             <FileMenu
               kind="targetSheet"
-              name={
-                meta.name || i18n._({ id: 'targetEditor.targetSheet', message: 'Target sheet' })
-              }
+              name={meta.name || i18n._({ id: 'targetEditor.targetSheet', message: 'Target sheet' })}
               data={fileData}
               autosaved={meta.id}
               // the save effect brings the two together again
@@ -2933,9 +2777,7 @@ function SheetPageBar({ ed }: { ed: Ed }) {
             <Button
               variant="default"
               // a plain import() on first use keeps it out of the route's first load
-              onClick={() =>
-                import('./zero-target.tsx').then((m) => setZero(() => m.ZeroTargetMenu))
-              }
+              onClick={() => import('./zero-target.tsx').then((m) => setZero(() => m.ZeroTargetMenu))}
             >
               {i18n._({ id: 'targetEditor.zeroTarget', message: 'Zero target' })}
             </Button>
@@ -2945,8 +2787,7 @@ function SheetPageBar({ ed }: { ed: Ed }) {
             onClick={printSheet}
             hint={i18n._({
               id: 'targetEditor.printWhatFitShows',
-              message:
-                'Print: what Fit shows at a stated scale with a ruler, and the statistics (also {shortcut})',
+              message: 'Print: what Fit shows at a stated scale with a ruler, and the statistics (also {shortcut})',
               values: { shortcut: shortcutLabel('print') },
             })}
           />
@@ -2992,8 +2833,7 @@ type Status = { text?: LinguiSay | undefined; alert: boolean; lead?: boolean }
 type SayStatus = (text?: LinguiSay, alert?: boolean, lead?: boolean) => void
 
 /** The workbench tab before Expand: the target and the key readouts only. */
-const isCompact = (expand: { expanded: boolean } | undefined) =>
-  expand !== undefined && !expand.expanded
+const isCompact = (expand: { expanded: boolean } | undefined) => expand !== undefined && !expand.expanded
 
 /** Phones: the target fills the screen; a bottom sheet holds the panels. */
 const isPhone = (compact: boolean, width: number) => !compact && width > 0 && width < 600
@@ -3035,11 +2875,7 @@ async function dropUnusedPhoto(old: string | undefined, now: string | undefined)
 }
 
 /** Deletes the replaced photos of sheet `sheetId` that its saved sheet no longer shows. */
-async function dropOrphans(
-  orphans: { current: Orphan[] },
-  sheetId: string,
-  shown: string | undefined,
-) {
+async function dropOrphans(orphans: { current: Orphan[] }, sheetId: string, shown: string | undefined) {
   const gone = orphans.current.filter((o) => o.sheet === sheetId && o.photo !== shown)
   orphans.current = orphans.current.filter((o) => !gone.includes(o))
   // a copy made with Save as may point at the photo too
@@ -3048,11 +2884,7 @@ async function dropOrphans(
 }
 
 /** A sheet another tab saved since the delete stays, and this one comes back as a copy (`put` false). */
-async function putBack(
-  r: TargetSheetRecord,
-  files: { id: string; blob: Blob | undefined }[],
-  t: Translator['t'],
-) {
+async function putBack(r: TargetSheetRecord, files: { id: string; blob: Blob | undefined }[], t: Translator['t']) {
   for (const f of files) if (f.blob) await putPhoto(f.id, f.blob)
   const back = { ...r, saved: new Date().toISOString() }
   const put = await putRecordIf(back, undefined)
@@ -3068,9 +2900,7 @@ function activeGroupOf(sheet: TargetSheet, active: string | undefined) {
 
 /** The overlay switches of the sheet, else the browser's last choice. */
 function overlaysOf(sheet: TargetSheet, browser: Record<Overlay, boolean>) {
-  return sheet.overlays
-    ? overlay<Record<Overlay, boolean>>(defaultOverlays, sheet.overlays)
-    : browser
+  return sheet.overlays ? overlay<Record<Overlay, boolean>>(defaultOverlays, sheet.overlays) : browser
 }
 
 /** The class of the side panels: the page template's panels on /groups only. */
@@ -3198,9 +3028,7 @@ export function TargetEditor({
       values: { n: 1 },
     }),
   })
-  const [h, setH] = useState(() =>
-    historyOf(blank(load, bulletDiameter, newDistance.current, i18n)),
-  )
+  const [h, setH] = useState(() => historyOf(blank(load, bulletDiameter, newDistance.current, i18n)))
   const sheet = h.present
   // the Report issue boxes of /groups, not of the workbench tab
   useSheetReport(heading === undefined ? undefined : sheet)
@@ -3254,10 +3082,7 @@ export function TargetEditor({
   const [filter, setFilter] = useState({ contrast: 1, darken: 0 })
   /** The last message; an alert (a failure or a limit) shows over a tool's hint. */
   const [status, setStatus] = useState<Status>({ alert: false })
-  const say: SayStatus = useCallback(
-    (text, alert = false, lead = false) => setStatus({ text, alert, lead }),
-    [],
-  )
+  const say: SayStatus = useCallback((text, alert = false, lead = false) => setStatus({ text, alert, lead }), [])
   // a routine message goes after a while: it sits over the target; an alert stays until the next
   useEffect(() => {
     if (!status.text || status.alert) return
@@ -3343,8 +3168,7 @@ export function TargetEditor({
       return key ? editHistory(x, next, key) : pushHistory(x, next)
     })
   /** A calibration edit: shots and points of aim stay on their photo points. */
-  const applyCal = (f: (s: TargetSheet) => TargetSheet, key?: string) =>
-    apply((s) => rebase(s, f(s)), key)
+  const applyCal = (f: (s: TargetSheet) => TargetSheet, key?: string) => apply((s) => rebase(s, f(s)), key)
   const onGroup = (f: (g: ShotGroup) => ShotGroup, key?: string) =>
     group && apply((s) => withGroup(s, group.id, f), key)
   /** A switch kept with the sheet and as the browser's choice for sheets without their own. */
@@ -3507,10 +3331,7 @@ export function TargetEditor({
   /** The sheets of this browser (of the load in the workbench), the newest first. */
   const sheetsOf = (records: UserRecord[]) =>
     records
-      .filter(
-        (r): r is TargetSheetRecord =>
-          r.kind === 'targetSheet' && (load === undefined || r.data.load === load),
-      )
+      .filter((r): r is TargetSheetRecord => r.kind === 'targetSheet' && (load === undefined || r.data.load === load))
       .sort((a, b) => (a.saved < b.saved ? 1 : -1))
 
   /** The sheet list again after the File menu wrote records (Open, Import). */
@@ -3721,9 +3542,7 @@ export function TargetEditor({
           setSaveFailed(false)
           // on /groups the page bar's File state says it
           if (heading === undefined)
-            say((_, i18n) =>
-              i18n._({ id: 'targetEditor.savedBrowser', message: 'Saved in this browser.' }),
-            )
+            say((_, i18n) => i18n._({ id: 'targetEditor.savedBrowser', message: 'Saved in this browser.' }))
           rememberSheet(record.id)
         })
         .catch((error) => {
@@ -3985,10 +3804,7 @@ export function TargetEditor({
   function pushReference(ref: CalibrationReference) {
     const next = {
       ...sheet,
-      references: [
-        ...sheet.references.filter((x) => ref.kind !== 'rectangle' || x.kind !== 'rectangle'),
-        ref,
-      ],
+      references: [...sheet.references.filter((x) => ref.kind !== 'rectangle' || x.kind !== 'rectangle'), ref],
     }
     if (next.references.length > 20)
       return say(
@@ -4193,10 +4009,7 @@ export function TargetEditor({
   }, [windowed, group?.id])
   // groups per ladder step of this load, every sheet, the open one as edited
   const ladderGroups = useMemo(
-    () =>
-      [sheet, ...sheets.filter((r) => r.id !== meta.id).map((r) => r.data)].flatMap(
-        (s) => s.groups,
-      ),
+    () => [sheet, ...sheets.filter((r) => r.id !== meta.id).map((r) => r.data)].flatMap((s) => s.groups),
     [sheet, sheets, meta.id],
   )
   const ladderRows = useMemo(
@@ -4205,9 +4018,7 @@ export function TargetEditor({
   )
   const impact = useMemo(
     () =>
-      charges && slopeAt
-        ? ladderImpact(ladderGroups, charges, sessions ?? [], slopeAt)
-        : ({ status: 'none' } as const),
+      charges && slopeAt ? ladderImpact(ladderGroups, charges, sessions ?? [], slopeAt) : ({ status: 'none' } as const),
     [charges, ladderGroups, sessions, slopeAt],
   )
 
@@ -4274,9 +4085,7 @@ export function TargetEditor({
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
     const t = e.target as HTMLElement
     if (t.closest('input, select, textarea, [role="radiogroup"], .mantine-Popover-dropdown')) return
-    const items = [
-      ...e.currentTarget.querySelectorAll<HTMLElement>('button, select, input[type="radio"]'),
-    ].filter(
+    const items = [...e.currentTarget.querySelectorAll<HTMLElement>('button, select, input[type="radio"]')].filter(
       (el) =>
         !el.closest('.mantine-Popover-dropdown') &&
         !(el as HTMLButtonElement).disabled &&
@@ -4473,11 +4282,7 @@ export function TargetEditor({
     sheetOpen,
     setSheetOpen,
     fileData,
-    kept: keptOf(
-      saveFailed,
-      sheet !== opened.current.data || meta.name !== opened.current.name,
-      stored,
-    ),
+    kept: keptOf(saveFailed, sheet !== opened.current.data || meta.name !== opened.current.name, stored),
     storeFromMenu,
     reloadStored,
     printSheet,

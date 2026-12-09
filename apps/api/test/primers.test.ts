@@ -40,9 +40,7 @@ describe('the catalogue of primers', () => {
   })
 
   it('filters by manufacturer, size and compound, and searches name, maker, alias and product number', () => {
-    expect(ids(catalogue.primers({ manufacturer: 'example-b' }))).toEqual([
-      'example-b-large-rifle-magnum',
-    ])
+    expect(ids(catalogue.primers({ manufacturer: 'example-b' }))).toEqual(['example-b-large-rifle-magnum'])
     expect(ids(catalogue.primers({ size: 'large-rifle' }))).toEqual([
       'example-a-large-rifle',
       'example-b-large-rifle-magnum',
@@ -75,12 +73,8 @@ describe('GET /primers', () => {
     const all = await get(`${API_PREFIX}/primers`)
     expect(all.status).toBe(200)
     expect(all.body.total).toBe(3)
-    expect(ids((await get(`${API_PREFIX}/primers?size=small-pistol`)).body)).toEqual([
-      'example-a-small-pistol',
-    ])
-    expect(ids((await get(`${API_PREFIX}/primers?compound=lead-free`)).body)).toEqual([
-      'example-a-small-pistol',
-    ])
+    expect(ids((await get(`${API_PREFIX}/primers?size=small-pistol`)).body)).toEqual(['example-a-small-pistol'])
+    expect(ids((await get(`${API_PREFIX}/primers?compound=lead-free`)).body)).toEqual(['example-a-small-pistol'])
     expect((await get(`${API_PREFIX}/primers?manufacturer=example-b`)).body.total).toBe(1)
     expect((await get(`${API_PREFIX}/primers?q=magnum`)).body.total).toBe(1)
     expect((await get(`${API_PREFIX}/primers?size=medium`)).status).toBe(400)

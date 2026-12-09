@@ -45,10 +45,7 @@ export function BulletCartridges({ fits }: { fits: { id: string; name: string }[
         <ul ref={list} aria-labelledby="record-cartridges">
           {fits.map((c, i) => (
             // left out by the filter or Show all on screen, printed
-            <li
-              key={c.id}
-              data-off={shown.includes(c) && !(cut && i >= firstShown) ? undefined : true}
-            >
+            <li key={c.id} data-off={shown.includes(c) && !(cut && i >= firstShown) ? undefined : true}>
               <Link href={`/cartridges/${encodeURIComponent(c.id)}`}>{c.name}</Link>
             </li>
           ))}

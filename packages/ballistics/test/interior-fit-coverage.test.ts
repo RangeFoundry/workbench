@@ -31,8 +31,7 @@ describe('powder fit prediction bands', () => {
       const fit = fitPowder(load(0.43), noisy, { options: coarse })
       held.forEach((t, i) => {
         const p = predictPowder(fit, t.charge, { options: coarse })
-        if (p.velocity.lower <= t.muzzleVelocity && t.muzzleVelocity <= p.velocity.upper)
-          nth(covered, i).velocity++
+        if (p.velocity.lower <= t.muzzleVelocity && t.muzzleVelocity <= p.velocity.upper) nth(covered, i).velocity++
         if (p.pressure.lower <= t.peakBreechPressure && t.peakBreechPressure <= p.pressure.upper)
           nth(covered, i).pressure++
       })

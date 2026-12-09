@@ -12,9 +12,7 @@ import {
   type WorkbenchDefaults,
 } from '../src/lib/workbench-defaults.ts'
 
-const cited = Object.fromEntries(
-  defaultKeys.map((k) => [k, citedDefaults[k].si]),
-) as WorkbenchDefaults
+const cited = Object.fromEntries(defaultKeys.map((k) => [k, citedDefaults[k].si])) as WorkbenchDefaults
 
 describe('workbench defaults', () => {
   it('covers the ambient and secondary inputs only, each an interior field with a source', () => {
@@ -31,13 +29,9 @@ describe('workbench defaults', () => {
     expect(citedDefaults.startPressure.si).toBe(defaultStartPressure(0.3).value)
     expect(citedDefaults.startPressure.si).toBe(30e6)
     // the field descriptions name these sources: "Default: <source>."
-    expect(citedDefaults.propellantTemperature.source).toBe(
-      'CIP test conditions at 21 °C, CIP Decision XXXVI-15',
-    )
+    expect(citedDefaults.propellantTemperature.source).toBe('CIP test conditions at 21 °C, CIP Decision XXXVI-15')
     expect(citedDefaults.ignitionPressure.source).toBe('assumption, no source')
-    expect(citedDefaults.startPressure.source).toBe(
-      'approximate model default for barrels of 300 mm and longer',
-    )
+    expect(citedDefaults.startPressure.source).toBe('approximate model default for barrels of 300 mm and longer')
   })
 
   it('accepts finite values in the field bounds only', () => {
@@ -51,8 +45,7 @@ describe('workbench defaults', () => {
   })
 
   it('reads the cited values from nothing, unreadable text or a non-object', () => {
-    for (const text of [null, '', 'not json', '[1]', '42', 'null'])
-      expect(parseDefaults(text)).toEqual(cited)
+    for (const text of [null, '', 'not json', '[1]', '42', 'null']) expect(parseDefaults(text)).toEqual(cited)
   })
 
   it('takes each valid stored value and ignores invalid ones and unknown keys', () => {

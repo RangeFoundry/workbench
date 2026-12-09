@@ -1,12 +1,4 @@
-import type {
-  Bullet,
-  Cartridge,
-  Manufacturer,
-  Powder,
-  Primer,
-  RangeFirings,
-  TargetFace,
-} from '@rangefoundry/schema'
+import type { Bullet, Cartridge, Manufacturer, Powder, Primer, RangeFirings, TargetFace } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
 import { checkNames, normaliseName } from '../src/names.ts'
 
@@ -63,19 +55,12 @@ const bullet = (id: string, manufacturer: string, name: string): Bullet => ({
   mass: { value: 10 },
   provenance,
 })
-const range = (
-  id: string,
-  projectile: string,
-  sha256?: string,
-  url = 'https://example.org',
-): RangeFirings => ({
+const range = (id: string, projectile: string, sha256?: string, url = 'https://example.org'): RangeFirings => ({
   id,
   projectile,
   bulletDiameter: { value: 7.8 },
   bulletMass: { value: 10 },
-  rounds: [
-    { label: '1', mach: { value: 2 }, totalYaw: { value: 1 }, dragCoefficient: { value: 0.3 } },
-  ],
+  rounds: [{ label: '1', mach: { value: 2 }, totalYaw: { value: 1 }, dragCoefficient: { value: 0.3 } }],
   provenance: { kind: 'measured', sources: [{ title: 'R', url, sha256 }] },
 })
 
@@ -111,18 +96,16 @@ const face = (id: string, federation: string): TargetFace => ({
 describe('checkNames', () => {
   it('reports cartridge names and aliases shared by two records, the later file only', () => {
     expect(lines({ cartridges: [cartridge('a', 'A'), cartridge('b', 'B', ['C'])] })).toEqual([])
-    expect(lines({ cartridges: [cartridge('a', 'A', ['X']), cartridge('b', 'B', ['X'])] })).toEqual(
-      ['cartridges/b.json: duplicate-name:X'],
-    )
+    expect(lines({ cartridges: [cartridge('a', 'A', ['X']), cartridge('b', 'B', ['X'])] })).toEqual([
+      'cartridges/b.json: duplicate-name:X',
+    ])
     expect(lines({ cartridges: [cartridge('b', 'B'), cartridge('a', 'A', ['b.'])] })).toEqual([
       'cartridges/b.json: duplicate-normalised-name:b',
     ])
   })
 
   it('skips the normalized comparison for names without ASCII letters or digits', () => {
-    expect(lines({ cartridges: [cartridge('a', 'Винтовка'), cartridge('b', 'Патрон')] })).toEqual(
-      [],
-    )
+    expect(lines({ cartridges: [cartridge('a', 'Винтовка'), cartridge('b', 'Патрон')] })).toEqual([])
   })
 
   it('reports every later record of three sharing one name, each with the first file', () => {
@@ -144,39 +127,30 @@ describe('checkNames', () => {
 
 describe('checkNames per manufacturer', () => {
   it('compares powder names per manufacturer and aliases across manufacturers', () => {
-    expect(
-      lines({ powders: [powder('a', 'M', 'P140', ['O 1']), powder('b', 'O', 'P140', ['M P140'])] }),
-    ).toEqual([])
+    expect(lines({ powders: [powder('a', 'M', 'P140', ['O 1']), powder('b', 'O', 'P140', ['M P140'])] })).toEqual([])
     expect(lines({ powders: [powder('a', 'M', 'P-140'), powder('b', 'M', 'P140')] })).toEqual([
       'powders/b.json: duplicate-normalised-name:p140',
     ])
-    expect(
-      lines({ powders: [powder('a', 'M', 'A', ['O 1']), powder('b', 'N', 'B', ['O 1'])] }),
-    ).toEqual(['powders/b.json: duplicate-name:O 1'])
-    expect(
-      lines({ powders: [powder('a', 'M', 'A', ['O-1']), powder('b', 'N', 'B', ['o 1'])] }),
-    ).toEqual(['powders/b.json: duplicate-normalised-name:o1'])
+    expect(lines({ powders: [powder('a', 'M', 'A', ['O 1']), powder('b', 'N', 'B', ['O 1'])] })).toEqual([
+      'powders/b.json: duplicate-name:O 1',
+    ])
+    expect(lines({ powders: [powder('a', 'M', 'A', ['O-1']), powder('b', 'N', 'B', ['o 1'])] })).toEqual([
+      'powders/b.json: duplicate-normalised-name:o1',
+    ])
   })
 
   it('compares primer names within a manufacturer', () => {
-    expect(
-      lines({ primers: [primer('a', 'M', 'Large Rifle'), primer('b', 'N', 'Large Rifle')] }),
-    ).toEqual([])
-    expect(
-      lines({ primers: [primer('a', 'M', 'Large Rifle'), primer('b', 'M', 'Large Rifle')] }),
-    ).toEqual(['primers/b.json: duplicate-name:Large Rifle'])
+    expect(lines({ primers: [primer('a', 'M', 'Large Rifle'), primer('b', 'N', 'Large Rifle')] })).toEqual([])
+    expect(lines({ primers: [primer('a', 'M', 'Large Rifle'), primer('b', 'M', 'Large Rifle')] })).toEqual([
+      'primers/b.json: duplicate-name:Large Rifle',
+    ])
   })
 
   it('compares manufacturer names and aliases across manufacturers', () => {
-    expect(
-      lines({ manufacturers: [manufacturerRecord('a', 'A Co.'), manufacturerRecord('b', 'B')] }),
-    ).toEqual([])
+    expect(lines({ manufacturers: [manufacturerRecord('a', 'A Co.'), manufacturerRecord('b', 'B')] })).toEqual([])
     expect(
       lines({
-        manufacturers: [
-          manufacturerRecord('a', 'A Co.', ['Old A']),
-          manufacturerRecord('b', 'Old A'),
-        ],
+        manufacturers: [manufacturerRecord('a', 'A Co.', ['Old A']), manufacturerRecord('b', 'Old A')],
       }),
     ).toEqual(['manufacturers/b.json: duplicate-name:Old A'])
   })
@@ -206,8 +180,8 @@ describe('checkNames per report and federation', () => {
   })
 
   it('reports target faces of one federation sharing a name', () => {
-    expect(
-      lines({ targetFaces: [face('a', 'issf'), face('b', 'issf'), face('c', 'other')] }),
-    ).toEqual(['target-faces/b.json: duplicate-name:10m Air Rifle Target'])
+    expect(lines({ targetFaces: [face('a', 'issf'), face('b', 'issf'), face('c', 'other')] })).toEqual([
+      'target-faces/b.json: duplicate-name:10m Air Rifle Target',
+    ])
   })
 })

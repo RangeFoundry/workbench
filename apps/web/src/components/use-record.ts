@@ -15,8 +15,7 @@ export function useRecord<T>(kind: string, id: string) {
   useEffect(() => {
     let current = true
     recordData<T>(kind, id).then(
-      (data) =>
-        current && setState(data === undefined ? { status: 'notFound' } : { status: 'ok', data }),
+      (data) => current && setState(data === undefined ? { status: 'notFound' } : { status: 'ok', data }),
       () => current && setState({ status: 'error' }),
     )
     return () => {

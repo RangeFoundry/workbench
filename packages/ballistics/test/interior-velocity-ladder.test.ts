@@ -18,9 +18,7 @@ describe('ladderFlatSpots', () => {
     expect(nth(r.flatSpots, 0).from).toBeCloseTo(0.0022, 12)
     expect(nth(r.flatSpots, 0).to).toBeCloseTo(0.0025, 12)
     expect(nth(r.flatSpots, 0).counts).toEqual([5, 5, 5, 5])
-    expect(ladderFlatSpots([700, 720, 740, 760, 780].map((m, k) => step(k, m))).flatSpots).toEqual(
-      [],
-    )
+    expect(ladderFlatSpots([700, 720, 740, 760, 780].map((m, k) => step(k, m))).flatSpots).toEqual([])
   })
 
   it('widens the bands for small string counts', () => {
@@ -75,8 +73,7 @@ describe('ladderFlatSpots flat runs and checks', () => {
     expect(() => ladderFlatSpots([step(0, Number.NaN), ok])).toThrow('meanNotFinite')
     for (const sd of [-1, Number.NaN, Number.POSITIVE_INFINITY])
       expect(() => ladderFlatSpots([step(0, 700, 5, sd), ok])).toThrow('standardDeviationNegative')
-    for (const count of [1, 2.5])
-      expect(() => ladderFlatSpots([step(0, 700, count), ok])).toThrow('stringTooFewShots')
+    for (const count of [1, 2.5]) expect(() => ladderFlatSpots([step(0, 700, count), ok])).toThrow('stringTooFewShots')
     expect(() => ladderFlatSpots([step(1, 700), ok])).toThrow('chargesEqual')
   })
 })

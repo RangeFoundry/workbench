@@ -45,8 +45,7 @@ interface TargetUnit {
 
 /** `percent`: the peak pressure as a percentage of the cartridge's compared CIP limit. */
 export function targetUnit(kind: TargetKind, system: UnitSystem, percent = false): TargetUnit {
-  if (kind === 'peakPressure')
-    return percent ? { symbol: '% of Pmax', ...same, decimals: 1 } : system.pressure
+  if (kind === 'peakPressure') return percent ? { symbol: '% of Pmax', ...same, decimals: 1 } : system.pressure
   if (kind === 'muzzleVelocity') return system.velocity
   if (kind === 'loadRatio') return { symbol: '', ...same, decimals: 3 }
   return { symbol: 'ms', toSi: (x) => x * 1e-3, fromSi: (si) => si * 1e3, decimals: 3 }
@@ -88,11 +87,7 @@ export function targetNumber(typed: string | number): number {
 const targetMax = 1e12
 
 /** Not above 0 or above what the API accepts, in the unit shown. */
-export function targetError(
-  typed: string | number,
-  unit: TargetUnit,
-  i18n: I18n,
-): string | undefined {
+export function targetError(typed: string | number, unit: TargetUnit, i18n: I18n): string | undefined {
   const x = targetNumber(typed)
   const symbol = unit.symbol ? ` ${unit.symbol}` : ''
   if (!(x > 0))
@@ -125,10 +120,7 @@ export function chargeTargetBody(
   const { model: _model, load, ...rest } = base
   return {
     ...rest,
-    load:
-      bulkDensity === undefined
-        ? load
-        : { ...load, propellant: { ...load.propellant, bulkDensity } },
+    load: bulkDensity === undefined ? load : { ...load, propellant: { ...load.propellant, bulkDensity } },
     target: {
       kind: target.kind,
       value: target.value,
@@ -201,14 +193,12 @@ export function refusalText(
     return reason === 'aboveRange'
       ? i18n._({
           id: 'chargeTarget.aboveRange',
-          message:
-            'The simulation does not reach this high a value; over the charges tried it spans {low} to {high}.',
+          message: 'The simulation does not reach this high a value; over the charges tried it spans {low} to {high}.',
           values: range,
         })
       : i18n._({
           id: 'chargeTarget.belowRange',
-          message:
-            'The simulation does not reach this low a value; over the charges tried it spans {low} to {high}.',
+          message: 'The simulation does not reach this low a value; over the charges tried it spans {low} to {high}.',
           values: range,
         })
   }
@@ -218,8 +208,7 @@ export function refusalText(
     return failure.field
       ? i18n._({
           id: 'chargeTarget.noValidRunField',
-          message:
-            'The simulation gives no valid run for this load. Reason: {reason}; field: {field}.',
+          message: 'The simulation gives no valid run for this load. Reason: {reason}; field: {field}.',
           values: {
             reason: why,
             field: fieldLabel(failure.field, i18n),
@@ -275,8 +264,7 @@ export function checkedRequest<R extends { bulkDensity?: number | undefined }>(
   kind: TargetKind,
   loadRequest: () => R,
 ): { req: R } | { text: LinguiSay } {
-  if (targetError(value, unit, linguiOf('en')))
-    return { text: (_, i18n) => targetError(value, unit, i18n) ?? '' }
+  if (targetError(value, unit, linguiOf('en'))) return { text: (_, i18n) => targetError(value, unit, i18n) ?? '' }
   let req: R
   try {
     req = loadRequest()

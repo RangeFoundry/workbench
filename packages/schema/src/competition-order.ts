@@ -1,10 +1,5 @@
 /** The default order of federations, disciplines, target faces, face events and target mappings in every list; a discipline's key reads its code the way its federation prints it, as federations number their disciplines their own way. */
-import {
-  type Discipline,
-  disciplineCategory,
-  type Federation,
-  type TargetMapping,
-} from './federation.ts'
+import { type Discipline, disciplineCategory, type Federation, type TargetMapping } from './federation.ts'
 import type { TargetFace } from './target-face.ts'
 
 const collator = new Intl.Collator('en', { numeric: true })
@@ -13,16 +8,12 @@ const collator = new Intl.Collator('en', { numeric: true })
 export const compareNames = (a: string, b: string): number => collator.compare(a, b)
 
 /** Federations by abbreviation. */
-export const compareFederations = (
-  a: Pick<Federation, 'abbreviation'>,
-  b: Pick<Federation, 'abbreviation'>,
-): number => compareNames(a.abbreviation, b.abbreviation)
+export const compareFederations = (a: Pick<Federation, 'abbreviation'>, b: Pick<Federation, 'abbreviation'>): number =>
+  compareNames(a.abbreviation, b.abbreviation)
 
 /** Face events by distance ascending (m), then name. */
-export const compareEvents = (
-  a: { distance: number; name: string },
-  b: { distance: number; name: string },
-): number => a.distance - b.distance || compareNames(a.name, b.name)
+export const compareEvents = (a: { distance: number; name: string }, b: { distance: number; name: string }): number =>
+  a.distance - b.distance || compareNames(a.name, b.name)
 
 /** What the discipline order reads: the federation (id or abbreviation), the code and the name. */
 export type DisciplineKey = Pick<Discipline, 'federation' | 'name' | 'number' | 'category'> & {
@@ -74,9 +65,7 @@ export function compareDisciplines(a: DisciplineKey, b: DisciplineKey): number {
   if (byFederation) return byFederation
   if (!a.number !== !b.number) return a.number ? -1 : 1
   const byCodeOrCategory =
-    a.number && b.number
-      ? compareCodes(a.number, b.number)
-      : categoryRank(a.category) - categoryRank(b.category)
+    a.number && b.number ? compareCodes(a.number, b.number) : categoryRank(a.category) - categoryRank(b.category)
   return byCodeOrCategory || a.distanceMm - b.distanceMm || compareNames(a.name, b.name)
 }
 
@@ -84,11 +73,7 @@ export function compareDisciplines(a: DisciplineKey, b: DisciplineKey): number {
 function compareCodes(a: string, b: string): number {
   const x = codeParts(a)
   const y = codeParts(b)
-  return (
-    compareNames(x.prefix, y.prefix) ||
-    compareSegments(x.segments, y.segments) ||
-    compareNames(x.rest, y.rest)
-  )
+  return compareNames(x.prefix, y.prefix) || compareSegments(x.segments, y.segments) || compareNames(x.rest, y.rest)
 }
 
 /** The code a BDS face name ends with (`(Z18)`). */
@@ -104,11 +89,7 @@ export function compareTargetFaces(
 ): number {
   const x = faceCode(a.name)
   const y = faceCode(b.name)
-  return (
-    compareNames(a.federation ?? '', b.federation ?? '') ||
-    compareFaceCodes(x, y) ||
-    compareNames(a.name, b.name)
-  )
+  return compareNames(a.federation ?? '', b.federation ?? '') || compareFaceCodes(x, y) || compareNames(a.name, b.name)
 }
 
 /** Faces with a code before faces without, codes in numeric order. */
@@ -123,6 +104,4 @@ export type MappingKey = Pick<TargetMapping, 'id' | 'face'> & { discipline: Disc
 
 /** Target mappings by their discipline's order, then face id, then id. */
 export const compareMappings = (a: MappingKey, b: MappingKey): number =>
-  compareDisciplines(a.discipline, b.discipline) ||
-  compareNames(a.face, b.face) ||
-  compareNames(a.id, b.id)
+  compareDisciplines(a.discipline, b.discipline) || compareNames(a.face, b.face) || compareNames(a.id, b.id)

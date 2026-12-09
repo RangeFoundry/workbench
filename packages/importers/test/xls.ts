@@ -35,30 +35,22 @@ const chars = (codes: number[], high: boolean) => {
 }
 
 /** BOF record data: version, substream type ([MS-XLS] 2.4.21). */
-export const bof = (dt: number, vers = 0x0600) =>
-  record(BOF, Buffer.concat([u16(vers), u16(dt), Buffer.alloc(12)]))
+export const bof = (dt: number, vers = 0x0600) => record(BOF, Buffer.concat([u16(vers), u16(dt), Buffer.alloc(12)]))
 
 /** Cell header: row, column, format index. */
 const cell = (row: number, col: number) => Buffer.concat([u16(row), u16(col), u16(0)])
 
-export const labelSst = (row: number, col: number, k: number) =>
-  record(0x00fd, Buffer.concat([cell(row, col), u32(k)]))
+export const labelSst = (row: number, col: number, k: number) => record(0x00fd, Buffer.concat([cell(row, col), u32(k)]))
 export const numberCell = (row: number, col: number, x: number) => {
   const b = Buffer.alloc(8)
   b.writeDoubleLE(x)
   return record(0x0203, Buffer.concat([cell(row, col), b]))
 }
-export const rkCell = (row: number, col: number, rk: number) =>
-  record(0x027e, Buffer.concat([cell(row, col), u32(rk)]))
+export const rkCell = (row: number, col: number, rk: number) => record(0x027e, Buffer.concat([cell(row, col), u32(rk)]))
 export const mulRk = (row: number, first: number, rks: number[]) =>
   record(
     0x00bd,
-    Buffer.concat([
-      u16(row),
-      u16(first),
-      ...rks.flatMap((rk) => [u16(0), u32(rk)]),
-      u16(first + rks.length - 1),
-    ]),
+    Buffer.concat([u16(row), u16(first), ...rks.flatMap((rk) => [u16(0), u32(rk)]), u16(first + rks.length - 1)]),
   )
 export const boolErr = (row: number, col: number, value: number, error: boolean) =>
   record(0x0205, Buffer.concat([cell(row, col), Buffer.from([value, error ? 1 : 0])]))
@@ -66,12 +58,7 @@ export const blank = (row: number, col: number) => record(0x0201, cell(row, col)
 export const mulBlank = (row: number, first: number, count: number) =>
   record(
     0x00be,
-    Buffer.concat([
-      u16(row),
-      u16(first),
-      ...Array.from({ length: count }, () => u16(0)),
-      u16(first + count - 1),
-    ]),
+    Buffer.concat([u16(row), u16(first), ...Array.from({ length: count }, () => u16(0)), u16(first + count - 1)]),
   )
 /** Formula with a cached value: 8 bytes of FormulaValue, then flags, chn and an empty formula. */
 export const formula = (row: number, col: number, value: Buffer) =>
@@ -82,8 +69,7 @@ export const formulaNumber = (x: number) => {
   return b
 }
 /** FormulaValue of a non-number result: type 0 string, 1 boolean, 2 error, 3 empty. */
-export const formulaOther = (type: number, value = 0) =>
-  Buffer.from([type, 0, value, 0, 0, 0, 0xff, 0xff])
+export const formulaOther = (type: number, value = 0) => Buffer.from([type, 0, value, 0, 0, 0, 0xff, 0xff])
 
 /** RK value of an integer (fInt), optionally with fX100. */
 export const rkInt = (n: number, x100 = false) => ((n << 2) | 2 | (x100 ? 1 : 0)) >>> 0
@@ -189,8 +175,7 @@ export function stringRecord(type: number, before: Buffer, text: string, chunk =
   r.string(Buffer.concat([u16(text.length), Buffer.from([0])]), 2, units(text))
   return r.done()
 }
-export const label = (row: number, col: number, text: string) =>
-  stringRecord(0x0204, cell(row, col), text)
+export const label = (row: number, col: number, text: string) => stringRecord(0x0204, cell(row, col), text)
 
 interface XlsSheet {
   name: string
@@ -371,8 +356,7 @@ function planCompound(streams: CompoundStream[], options: CompoundOptions): Comp
   let next = 0
   const run = (count: number, mark?: number) => {
     const start = next
-    for (let k = 0; k < count; k++)
-      table[next + k] = mark ?? (k === count - 1 ? ENDOFCHAIN : next + k + 1)
+    for (let k = 0; k < count; k++) table[next + k] = mark ?? (k === count - 1 ? ENDOFCHAIN : next + k + 1)
     next += count
     return count ? start : ENDOFCHAIN
   }
@@ -406,11 +390,7 @@ function planCompound(streams: CompoundStream[], options: CompoundOptions): Comp
 }
 
 /** The header ([MS-CFB] 2.2), the DIFAT sectors and the FAT sectors. */
-function writeCompoundTables(
-  file: Buffer,
-  plan: CompoundPlan,
-  offset: (n: number) => number,
-): void {
+function writeCompoundTables(file: Buffer, plan: CompoundPlan, offset: (n: number) => number): void {
   const { version, sectorSize: S, per, fat, difat, difatStart, fatStart, table } = plan
   Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]).copy(file, 0)
   file.writeUInt16LE(0x003e, 0x18)
@@ -515,8 +495,7 @@ export function compoundFile(streams: CompoundStream[], options: CompoundOptions
   const { sectorSize: S, per, dirStart, fatStart } = plan
   const file = Buffer.alloc(S + plan.total * S)
   const offset = (n: number) => (n + 1) * S
-  const entry = (id: number) =>
-    offset(dirStart + Math.floor(id / (S / 128))) + (id % (S / 128)) * 128
+  const entry = (id: number) => offset(dirStart + Math.floor(id / (S / 128))) + (id % (S / 128)) * 128
   writeCompoundTables(file, plan, offset)
   writeCompoundDirectory(file, plan, streams, entry)
   writeCompoundData(file, plan, streams, offset)
@@ -531,11 +510,6 @@ export function compoundFile(streams: CompoundStream[], options: CompoundOptions
 }
 
 /** An .xls file: the Workbook stream of the sheets in a compound file. */
-export function xls(
-  sheets: XlsSheet[],
-  options: WorkbookStreamOptions & CompoundOptions = {},
-): Uint8Array {
-  return new Uint8Array(
-    compoundFile([{ name: 'Workbook', data: workbookStream(sheets, options) }], options),
-  )
+export function xls(sheets: XlsSheet[], options: WorkbookStreamOptions & CompoundOptions = {}): Uint8Array {
+  return new Uint8Array(compoundFile([{ name: 'Workbook', data: workbookStream(sheets, options) }], options))
 }

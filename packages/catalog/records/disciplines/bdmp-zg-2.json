@@ -86,13 +86,7 @@
       {
         "source": "bdmp-sportordnung-2026-register-9",
         "page": "D.12.4, D.12.5, D.12.7, Teil D, Seite 72 von 294, PDF p. 72",
-        "fields": [
-          "rules.sights",
-          "rules.maxMagnification",
-          "rules.ammunition",
-          "rules.positions",
-          "rules.supports"
-        ]
+        "fields": ["rules.sights", "rules.maxMagnification", "rules.ammunition", "rules.positions", "rules.supports"]
       },
       {
         "source": "bdmp-sportordnung-2026-register-9",

@@ -3,9 +3,7 @@ import { showGerman } from './german.ts'
 import { gotoHydrated } from './nav.ts'
 
 // The bullet list's filters by construction, tip and base, kept in the URL, and its picks for Compare; the filter values, counts and the leaving out of a one-value filter are Vitest tests (`apps/web/test/directory.test.ts`).
-test('a bullet list filtered by tip and base narrows the list, survives a reload and clears', async ({
-  page,
-}) => {
+test('a bullet list filtered by tip and base narrows the list, survives a reload and clears', async ({ page }) => {
   // the catalogue alone: the rows of a data set on by default arrive later and change the count
   await page.addInitScript(() => localStorage.setItem('dataSets', '[]'))
   await gotoHydrated(page, '/bullets')
@@ -41,16 +39,12 @@ test('a bullet list filtered by tip and base narrows the list, survives a reload
   await expect(count).toHaveText(total ?? '')
 })
 
-test('picking bullets keeps the page bar and Compare in place and names the count only', async ({
-  page,
-}) => {
+test('picking bullets keeps the page bar and Compare in place and names the count only', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/bullets?q=fixture')
   const bar = page.locator('.page-bar')
   // a button below two picks, a link from two
-  const compare = bar
-    .getByRole('button', { name: /^Compare/ })
-    .or(bar.getByRole('link', { name: /^Compare/ }))
+  const compare = bar.getByRole('button', { name: /^Compare/ }).or(bar.getByRole('link', { name: /^Compare/ }))
   const place = async () => {
     const [b, c] = await Promise.all([bar.boundingBox(), compare.boundingBox()])
     return [b?.height, c?.x, c?.width]
@@ -123,9 +117,7 @@ for (const { list, width, query, pick, shownLabel, hiddenLabels } of [
     const status = bar.locator('.page-bar-status')
     await expect(status.getByText('3 selected (max', { exact: false })).toBeVisible()
     const hidden = status.getByRole('button', { name: '2 hidden' })
-    expect(
-      await clipped(status, hidden, status.getByRole('button', { name: 'Clear selection' })),
-    ).toEqual([])
+    expect(await clipped(status, hidden, status.getByRole('button', { name: 'Clear selection' }))).toEqual([])
     await hidden.click()
     const dialog = page.getByRole('dialog', { name: 'Hidden by the search or a filter' })
     await expect(dialog.getByRole('listitem')).toHaveText(hiddenLabels)
@@ -145,21 +137,14 @@ for (const { list, width, query, pick, shownLabel, hiddenLabels } of [
   })
 }
 
-test('at 320 px in German, Clear stays whole in the status line beside the hidden picks (#866)', async ({
-  page,
-}) => {
+test('at 320 px in German, Clear stays whole in the status line beside the hidden picks (#866)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
-  await gotoHydrated(
-    page,
-    '/bullets?q=168&pick=fixture-bullet-224-55,fixture-bullet-150,fixture-bullet-168',
-  )
+  await gotoHydrated(page, '/bullets?q=168&pick=fixture-bullet-224-55,fixture-bullet-150,fixture-bullet-168')
   await showGerman(page)
   const status = page.locator('.page-bar .page-bar-status')
   const clear = status.getByRole('button', { name: 'Auswahl aufheben' })
   await expect(clear).toBeVisible()
-  expect(
-    await clipped(status, status.getByRole('button', { name: '2 ausgeblendet' }), clear),
-  ).toEqual([])
+  expect(await clipped(status, status.getByRole('button', { name: '2 ausgeblendet' }), clear)).toEqual([])
 })
 
 /** The buttons whose right edge the status line, which clips what does not fit, cuts off. */

@@ -226,13 +226,7 @@
       },
       {
         "source": "dsb-sportordnung-2027",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.gauge"
-        ],
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.gauge"],
         "page": "0.20 Scheibe Nr. 3, Teil 0 Seite 64 (PDF p. 82); 0.11.3.2, Teil 0 Seite 40 (PDF p. 58)"
       },
       {
@@ -264,13 +258,7 @@
       {
         "source": "dsb-sportordnung-2027",
         "page": "0.20 Scheibe Nr. 3, Teil 0 Seite 64 (PDF p. 82); 0.11.3.2, Teil 0 Seite 40 (PDF p. 58)",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.gauge"
-        ]
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.gauge"]
       },
       {
         "source": "dsb-sportordnung-2027",

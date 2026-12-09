@@ -29,9 +29,7 @@ const burn = z
       kind: z
         .literal('geometric')
         .describe('Burn law: a surface regression rate r = coefficient p^exponent on the grain.'),
-      coefficient: z
-        .number()
-        .describe('Burn-rate coefficient of r = coefficient p^exponent, m/s per Pa^exponent.'),
+      coefficient: z.number().describe('Burn-rate coefficient of r = coefficient p^exponent, m/s per Pa^exponent.'),
       exponent: burnExponent,
       grain: z
         .discriminatedUnion('shape', [
@@ -50,9 +48,7 @@ const burn = z
         .describe('Propellant grain by shape, dimensions in m.'),
     }),
     z.strictObject({
-      kind: z
-        .literal('vivacity')
-        .describe('Burn law: dz/dt = vivacity phi(z) (p / referencePressure)^exponent.'),
+      kind: z.literal('vivacity').describe('Burn law: dz/dt = vivacity phi(z) (p / referencePressure)^exponent.'),
       vivacity: z.number().describe('Vivacity, 1/s.'),
       exponent: burnExponent,
       referencePressure: z.number().describe('Reference pressure of the vivacity, Pa.'),
@@ -60,15 +56,11 @@ const burn = z
         .discriminatedUnion('kind', [
           z.strictObject({ kind: z.literal('constant').describe('Form function phi = 1.') }),
           z.strictObject({
-            kind: z
-              .literal('twoStage')
-              .describe('Form function (1 + a z)^m up to z1, then falling as (1 - z)^q.'),
+            kind: z.literal('twoStage').describe('Form function (1 + a z)^m up to z1, then falling as (1 - z)^q.'),
             ...stages,
           }),
           z.strictObject({
-            kind: z
-              .literal('threeStage')
-              .describe('Form function as twoStage up to z2, then falling as (1 - z)^r.'),
+            kind: z.literal('threeStage').describe('Form function as twoStage up to z2, then falling as (1 - z)^r.'),
             ...stages,
             z2: dimensionless('Burnt fraction at the end of the second stage'),
             r: dimensionless('Exponent r of the third stage, falling as (1 - z)^r'),
@@ -77,9 +69,7 @@ const burn = z
         .describe('Form function phi(z): the burning surface over the initial one.'),
     }),
   ])
-  .describe(
-    'Burn law of the propellant: geometric (grain and burn rate) or vivacity (form function).',
-  )
+  .describe('Burn law of the propellant: geometric (grain and burn rate) or vivacity (form function).')
 
 /** Interior defaults of the API: `maxTime` 0.04 s, `outputStep` as core (2e-6 s). */
 const interiorApiDefaults = { maxTime: 0.04, outputStep: 2e-6 } as const
@@ -95,8 +85,7 @@ export const m3Options = (
 /** Output points of one interior run at most (about 5 MB of JSON). */
 export const maxPoints = 20000
 
-const within = (min: number, max: number, text: string) =>
-  z.number().min(min).max(max).describe(text).optional()
+const within = (min: number, max: number, text: string) => z.number().min(min).max(max).describe(text).optional()
 const tol = pressureToleranceDefaults
 const fraction = (of: string, max: number, value: number) =>
   within(0, max, `Tolerance of ${of} as a fraction of it, dimensionless. Default ${value}.`)
@@ -117,9 +106,7 @@ const tolerances = z
   .refine((t) => Object.values(overlay(pressureToleranceDefaults, t)).some((v) => v > 0), {
     message: 'at least one tolerance must be above 0',
   })
-  .describe(
-    'Input tolerances of the peak-pressure range. Absent keys take their defaults, one must be above 0.',
-  )
+  .describe('Input tolerances of the peak-pressure range. Absent keys take their defaults, one must be above 0.')
 /** Defaults of `sampling`: the draws, the seed and the time budget in ms. */
 export const samplingDefaults = { samples: 300, seed: 1, budgetMs: 3000 } as const
 /** Draws of the sampled band: each is one model run. */
@@ -136,9 +123,7 @@ const sampling = z
       .min(0)
       .max(2 ** 32 - 1)
       .optional()
-      .describe(
-        `Seed of the generator: the same seed gives the same band. Default ${samplingDefaults.seed}.`,
-      ),
+      .describe(`Seed of the generator: the same seed gives the same band. Default ${samplingDefaults.seed}.`),
     budgetMs: z
       .int()
       .min(1)
@@ -154,11 +139,7 @@ const sampling = z
 /** A charge ladder from `load.charge`: `stepCount` charges `chargeStep` kg apart. */
 const ladder = z
   .strictObject({
-    chargeStep: z
-      .number()
-      .positive()
-      .max(0.01)
-      .describe('Charge difference between neighboring steps, kg.'),
+    chargeStep: z.number().positive().max(0.01).describe('Charge difference between neighboring steps, kg.'),
     stepCount: z
       .number()
       .int()
@@ -167,9 +148,7 @@ const ladder = z
       .describe('Number of charges of the ladder, odd for direction around.'),
     direction: z
       .enum(['up', 'down', 'around'])
-      .describe(
-        'Steps up or down from load.charge, or around it with load.charge in the middle. Default up.',
-      )
+      .describe('Steps up or down from load.charge, or around it with load.charge in the middle. Default up.')
       .optional(),
   })
   .refine((l) => l.direction !== 'around' || l.stepCount % 2 === 1, {
@@ -182,9 +161,7 @@ const ladder = z
 /** Cartridge id for the limit check, range tolerances and a charge ladder. */
 const interiorSharedFields = {
   cartridge: recordId
-    .describe(
-      'Cartridge record id. Adds the comparison of the peak pressure with its CIP Pmax under limits.',
-    )
+    .describe('Cartridge record id. Adds the comparison of the peak pressure with its CIP Pmax under limits.')
     .optional(),
   pressureLimit: z
     .number()
@@ -214,9 +191,7 @@ const m3Load = z
         boreArea: z.number().describe('Bore cross-section area, m2.'),
         boreDiameter: z
           .number()
-          .describe(
-            'Bore diameter, m. Sets the heat-loss area and the default radius of gyration.',
-          ),
+          .describe('Bore diameter, m. Sets the heat-loss area and the default radius of gyration.'),
         throatWear: z
           .number()
           .min(0)
@@ -244,9 +219,7 @@ const m3Load = z
         mass: z.number().describe('Bullet mass, kg.'),
         gyrationRadius: z
           .number()
-          .describe(
-            'Axial radius of gyration, m. Default boreDiameter / (2 sqrt 2), that of a solid cylinder.',
-          )
+          .describe('Axial radius of gyration, m. Default boreDiameter / (2 sqrt 2), that of a solid cylinder.')
           .optional(),
       })
       .describe('Bullet.'),
@@ -255,9 +228,7 @@ const m3Load = z
       .strictObject({
         specificEnergy: z
           .number()
-          .describe(
-            'Specific energy at constant volume, J/kg. The force constant is (gamma - 1) times it.',
-          ),
+          .describe('Specific energy at constant volume, J/kg. The force constant is (gamma - 1) times it.'),
         gamma: dimensionless('Ratio of specific heats of the gas'),
         density: z.number().describe('Solid density of the propellant, kg/m3.'),
         covolume: z.number().describe('Covolume of the gas, m3/kg.'),
@@ -265,12 +236,8 @@ const m3Load = z
         temperatureSensitivity: z
           .strictObject({
             reference: z.number().describe('Reference temperature, K.'),
-            cold: z
-              .number()
-              .describe('Burn-rate sensitivity below the reference temperature, 1/K.'),
-            hot: z
-              .number()
-              .describe('Burn-rate sensitivity at and above the reference temperature, 1/K.'),
+            cold: z.number().describe('Burn-rate sensitivity below the reference temperature, 1/K.'),
+            hot: z.number().describe('Burn-rate sensitivity at and above the reference temperature, 1/K.'),
           })
           .describe(
             'Burn-rate factor exp(sensitivity (propellantTemperature - reference)). Without it the burn rate does not depend on propellantTemperature.',
@@ -306,40 +273,26 @@ const m3Load = z
           ),
         breech: z
           .number()
-          .describe(
-            'Coefficient epsilon, dimensionless: breech pressure = base pressure + epsilon m_c a / A.',
-          ),
+          .describe('Coefficient epsilon, dimensionless: breech pressure = base pressure + epsilon m_c a / A.'),
       })
-      .describe(
-        'Pressure-gradient coefficients. Default the Lagrange values, energy 1/3 and breech 1/2.',
-      )
+      .describe('Pressure-gradient coefficients. Default the Lagrange values, energy 1/3 and breech 1/2.')
       .optional(),
     heat: z
       .discriminatedUnion('model', [
         z.strictObject({ model: z.literal('none').describe('Heat model: no heat loss.') }),
         z.strictObject({
-          model: z
-            .literal('convective')
-            .describe('Heat model: convective heat loss to the bore wall.'),
+          model: z.literal('convective').describe('Heat model: convective heat loss to the bore wall.'),
           flameTemperature: z.number().describe('Flame temperature of the propellant, K.'),
           wallTemperature: z
             .number()
             .describe(`Bore wall temperature, K. Default ${convectiveDefaults.wallTemperature}.`)
             .optional(),
-          viscosity: z
-            .number()
-            .describe(`Gas viscosity, Pa s. Default ${convectiveDefaults.viscosity}.`)
-            .optional(),
+          viscosity: z.number().describe(`Gas viscosity, Pa s. Default ${convectiveDefaults.viscosity}.`).optional(),
           prandtl: z
             .number()
-            .describe(
-              `Prandtl number of the gas, dimensionless. Default ${convectiveDefaults.prandtl}.`,
-            )
+            .describe(`Prandtl number of the gas, dimensionless. Default ${convectiveDefaults.prandtl}.`)
             .optional(),
-          factor: z
-            .number()
-            .describe('Factor on the heat flux, dimensionless. Default 1.')
-            .optional(),
+          factor: z.number().describe('Factor on the heat flux, dimensionless. Default 1.').optional(),
         }),
       ])
       .describe('Heat loss to the bore. Default none.')
@@ -347,9 +300,7 @@ const m3Load = z
     leakage: z
       .strictObject({
         area: z
-          .array(
-            z.strictObject({ travel, area: z.number().describe('Leak area at this travel, m2.') }),
-          )
+          .array(z.strictObject({ travel, area: z.number().describe('Leak area at this travel, m2.') }))
           .min(1)
           .max(100)
           .describe(
@@ -357,14 +308,9 @@ const m3Load = z
           ),
         backPressure: z
           .number()
-          .describe(
-            `Pressure ahead of the bullet, Pa. Default the ICAO sea-level pressure, ${icao.pressure} Pa.`,
-          )
+          .describe(`Pressure ahead of the bullet, Pa. Default the ICAO sea-level pressure, ${icao.pressure} Pa.`)
           .optional(),
-        discharge: z
-          .number()
-          .describe('Discharge coefficient on the leak area, dimensionless. Default 1.')
-          .optional(),
+        discharge: z.number().describe('Discharge coefficient on the leak area, dimensionless. Default 1.').optional(),
       })
       .describe('Gas leakage past the bullet. Default none.')
       .optional(),
@@ -464,10 +410,7 @@ export type M3LoadShape = {
     z.core.$strict
   >
   barrel: z.ZodObject<{ length: z.ZodNumber; twist: z.ZodNumber }, z.core.$strict>
-  bullet: z.ZodObject<
-    { mass: z.ZodNumber; gyrationRadius: z.ZodOptional<z.ZodNumber> },
-    z.core.$strict
-  >
+  bullet: z.ZodObject<{ mass: z.ZodNumber; gyrationRadius: z.ZodOptional<z.ZodNumber> }, z.core.$strict>
   charge: z.ZodNumber
   propellant: z.ZodObject<
     {
@@ -607,8 +550,7 @@ const interiorBaseParser = z
       })
       .refine(
         (c) =>
-          (c.maxTime ?? interiorApiDefaults.maxTime) /
-            (c.outputStep ?? interiorApiDefaults.outputStep) <=
+          (c.maxTime ?? interiorApiDefaults.maxTime) / (c.outputStep ?? interiorApiDefaults.outputStep) <=
           maxPoints * (1 + 1e-9),
         { message: `maxTime / outputStep must be at most ${maxPoints}` },
       )
@@ -621,8 +563,10 @@ const interiorBaseParser = z
   )
 
 /** The M3 interior body and the charge-target body (`apps/docs/docs/models/interior-m3.md`): SI, `load.propellantTemperature` in K; `interiorBody` adds the sampling field. */
-export const interiorBase: z.ZodObject<InteriorBaseShape, z.core.$strict> =
-  interiorBaseParser satisfies Exact<typeof interiorBase, typeof interiorBaseParser>
+export const interiorBase: z.ZodObject<InteriorBaseShape, z.core.$strict> = interiorBaseParser satisfies Exact<
+  typeof interiorBase,
+  typeof interiorBaseParser
+>
 
 const interiorBodyParser = interiorBase
   .extend({ sampling: sampling.optional() })

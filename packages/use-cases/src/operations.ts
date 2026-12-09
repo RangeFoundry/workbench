@@ -160,10 +160,7 @@ export const operations: readonly Operation[] = [
     example: interiorExample,
     errors: { withNotice: true, truingDetails: true },
     run: ({ catalogue, compute }, body) =>
-      runInterior(
-        { compute, findCartridge: (id) => findCartridge(catalogue, id) },
-        interiorBody.parse(body),
-      ),
+      runInterior({ compute, findCartridge: (id) => findCartridge(catalogue, id) }, interiorBody.parse(body)),
   },
   {
     name: 'interior/load-file',
@@ -180,5 +177,4 @@ export const operations: readonly Operation[] = [
   chargeTarget,
 ]
 /** The operation `name`; undefined for an unknown name. */
-export const operation = (name: string): Operation | undefined =>
-  operations.find((o) => o.name === name)
+export const operation = (name: string): Operation | undefined => operations.find((o) => o.name === name)

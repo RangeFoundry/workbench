@@ -44,9 +44,7 @@ export const fetchPowderCatalogue = perSetsRead(async () =>
 )
 
 /** Every catalogue primer. */
-export const fetchPrimerCatalogue = perSetsRead(
-  (): Promise<PrimerRow[]> => listWithMakers<PrimerSummary>('primers'),
-)
+export const fetchPrimerCatalogue = perSetsRead((): Promise<PrimerRow[]> => listWithMakers<PrimerSummary>('primers'))
 
 /** A group of the user's cases has a `user:` id; `waterCapacity` is the stated or measured water, g. */
 export interface CaseRow {

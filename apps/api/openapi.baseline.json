@@ -139,13 +139,7 @@
                           },
                           "tipType": {
                             "type": "string",
-                            "enum": [
-                              "hollow-point",
-                              "polymer-tip",
-                              "soft-point",
-                              "full-metal-jacket",
-                              "open-meplat"
-                            ]
+                            "enum": ["hollow-point", "polymer-tip", "soft-point", "full-metal-jacket", "open-meplat"]
                           },
                           "baseType": {
                             "type": "string",
@@ -565,13 +559,7 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "hollow-point",
-                            "polymer-tip",
-                            "soft-point",
-                            "full-metal-jacket",
-                            "open-meplat"
-                          ]
+                          "enum": ["hollow-point", "polymer-tip", "soft-point", "full-metal-jacket", "open-meplat"]
                         },
                         "length": {
                           "type": "object",
@@ -745,13 +733,7 @@
                           "properties": {
                             "material": {
                               "type": "string",
-                              "enum": [
-                                "copper",
-                                "gilding-metal",
-                                "copper-clad-steel",
-                                "copper-plated-steel",
-                                "steel"
-                              ]
+                              "enum": ["copper", "gilding-metal", "copper-clad-steel", "copper-plated-steel", "steel"]
                             },
                             "thickness": {
                               "type": "object",
@@ -1763,13 +1745,7 @@
                         },
                         "primerSize": {
                           "type": "string",
-                          "enum": [
-                            "small-rifle",
-                            "large-rifle",
-                            "small-pistol",
-                            "large-pistol",
-                            "shotshell"
-                          ],
+                          "enum": ["small-rifle", "large-rifle", "small-pistol", "large-pistol", "shotshell"],
                           "description": "The primer size of a load that names no primer record."
                         },
                         "primerMagnum": {
@@ -2041,13 +2017,7 @@
                                     },
                                     "kind": {
                                       "type": "string",
-                                      "enum": [
-                                        "published",
-                                        "measured",
-                                        "derived",
-                                        "fitted",
-                                        "computed"
-                                      ],
+                                      "enum": ["published", "measured", "derived", "fitted", "computed"],
                                       "description": "Kind of this source values when it differs from the provenance kind of the record."
                                     },
                                     "license": {
@@ -2298,14 +2268,7 @@
                             "type": "number"
                           }
                         },
-                        "required": [
-                          "id",
-                          "manufacturer",
-                          "cartridge",
-                          "name",
-                          "productNumber",
-                          "material"
-                        ],
+                        "required": ["id", "manufacturer", "cartridge", "name", "productNumber", "material"],
                         "additionalProperties": false
                       }
                     }
@@ -2414,13 +2377,7 @@
                     },
                     "material": {
                       "type": "string",
-                      "enum": [
-                        "brass",
-                        "nickel-plated-brass",
-                        "lacquered-steel",
-                        "polymer-coated-steel",
-                        "aluminium"
-                      ],
+                      "enum": ["brass", "nickel-plated-brass", "lacquered-steel", "polymer-coated-steel", "aluminium"],
                       "description": "Wall material of the case."
                     },
                     "primerPocket": {
@@ -2994,13 +2951,7 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": [
-                              "single-shot",
-                              "repeater",
-                              "semi-automatic",
-                              "revolver",
-                              "lever-action"
-                            ]
+                            "enum": ["single-shot", "repeater", "semi-automatic", "revolver", "lever-action"]
                           }
                         },
                         "positions": {
@@ -3164,13 +3115,7 @@
                               "type": "array",
                               "items": {
                                 "type": "string",
-                                "enum": [
-                                  "lead",
-                                  "jacketed",
-                                  "full-metal-jacket",
-                                  "hollow-point",
-                                  "wadcutter"
-                                ]
+                                "enum": ["lead", "jacketed", "full-metal-jacket", "hollow-point", "wadcutter"]
                               }
                             }
                           },
@@ -3997,12 +3942,7 @@
                             "properties": {
                               "name": {
                                 "type": "string",
-                                "enum": [
-                                  "muzzleVelocity",
-                                  "dragFactor",
-                                  "clickValue",
-                                  "zeroOffset"
-                                ],
+                                "enum": ["muzzleVelocity", "dragFactor", "clickValue", "zeroOffset"],
                                 "description": "Muzzle velocity m/s, drag factor 1, click value rad per click or zero offset rad"
                               },
                               "nominal": {
@@ -4087,12 +4027,7 @@
                                 "type": "array",
                                 "items": {
                                   "type": "string",
-                                  "enum": [
-                                    "muzzleVelocity",
-                                    "dragFactor",
-                                    "clickValue",
-                                    "zeroOffset"
-                                  ],
+                                  "enum": ["muzzleVelocity", "dragFactor", "clickValue", "zeroOffset"],
                                   "description": "Muzzle velocity m/s, drag factor 1, click value rad per click or zero offset rad"
                                 }
                               }
@@ -4165,14 +4100,7 @@
                                 "description": "Residual over the standard uncertainty of the row, 1"
                               }
                             },
-                            "required": [
-                              "kind",
-                              "range",
-                              "observed",
-                              "predicted",
-                              "residual",
-                              "standardized"
-                            ],
+                            "required": ["kind", "range", "observed", "predicted", "residual", "standardized"],
                             "additionalProperties": {}
                           },
                           "description": "One row per entry in input order, then the chronograph"
@@ -4210,24 +4138,14 @@
                             "properties": {
                               "reason": {
                                 "type": "string",
-                                "enum": [
-                                  "unresolved",
-                                  "ill-conditioned",
-                                  "unreachable",
-                                  "not-converged"
-                                ],
+                                "enum": ["unresolved", "ill-conditioned", "unreachable", "not-converged"],
                                 "description": "Why the iteration failed"
                               },
                               "parameters": {
                                 "type": "array",
                                 "items": {
                                   "type": "string",
-                                  "enum": [
-                                    "muzzleVelocity",
-                                    "dragFactor",
-                                    "clickValue",
-                                    "zeroOffset"
-                                  ],
+                                  "enum": ["muzzleVelocity", "dragFactor", "clickValue", "zeroOffset"],
                                   "description": "Muzzle velocity m/s, drag factor 1, click value rad per click or zero offset rad"
                                 },
                                 "description": "Parameters left out of the fit"
@@ -4575,12 +4493,7 @@
                                           "description": "Relative humidity, fraction 0 to 1"
                                         }
                                       },
-                                      "required": [
-                                        "altitude",
-                                        "pressure",
-                                        "temperature",
-                                        "humidity"
-                                      ],
+                                      "required": ["altitude", "pressure", "temperature", "humidity"],
                                       "additionalProperties": {},
                                       "description": "Station air"
                                     },
@@ -4689,13 +4602,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -4756,13 +4663,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -6107,12 +6008,7 @@
                                   "properties": {
                                     "name": {
                                       "type": "string",
-                                      "enum": [
-                                        "muzzleVelocity",
-                                        "dragFactor",
-                                        "clickValue",
-                                        "zeroOffset"
-                                      ],
+                                      "enum": ["muzzleVelocity", "dragFactor", "clickValue", "zeroOffset"],
                                       "description": "Muzzle velocity m/s, drag factor 1, click value rad per click or zero offset rad"
                                     },
                                     "nominal": {
@@ -6128,12 +6024,7 @@
                                       "type": "array",
                                       "items": {
                                         "type": "string",
-                                        "enum": [
-                                          "no-information",
-                                          "collinear",
-                                          "imprecise",
-                                          "fit-failed"
-                                        ]
+                                        "enum": ["no-information", "collinear", "imprecise", "fit-failed"]
                                       },
                                       "description": "Why the parameter is not identified, empty when it is"
                                     },
@@ -6202,12 +6093,7 @@
                                       "type": "array",
                                       "items": {
                                         "type": "string",
-                                        "enum": [
-                                          "muzzleVelocity",
-                                          "dragFactor",
-                                          "clickValue",
-                                          "zeroOffset"
-                                        ],
+                                        "enum": ["muzzleVelocity", "dragFactor", "clickValue", "zeroOffset"],
                                         "description": "Muzzle velocity m/s, drag factor 1, click value rad per click or zero offset rad"
                                       }
                                     }
@@ -6225,12 +6111,7 @@
                                 "type": "array",
                                 "items": {
                                   "type": "string",
-                                  "enum": [
-                                    "muzzleVelocity",
-                                    "dragFactor",
-                                    "clickValue",
-                                    "zeroOffset"
-                                  ],
+                                  "enum": ["muzzleVelocity", "dragFactor", "clickValue", "zeroOffset"],
                                   "description": "Muzzle velocity m/s, drag factor 1, click value rad per click or zero offset rad"
                                 },
                                 "description": "Parameters in the direction of the smallest eigenvalue"
@@ -6321,13 +6202,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -6388,13 +6263,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -7864,13 +7733,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -7931,13 +7794,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -8233,14 +8090,7 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": [
-                              "coriolis",
-                              "coriolisVertical",
-                              "spinDrift",
-                              "jump",
-                              "spinDecay",
-                              "magnus"
-                            ]
+                            "enum": ["coriolis", "coriolisVertical", "spinDrift", "jump", "spinDecay", "magnus"]
                           },
                           "description": "Effects left out of this run"
                         },
@@ -8300,13 +8150,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -8367,13 +8211,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -9822,12 +9660,7 @@
                                           "description": "Relative humidity, fraction 0 to 1"
                                         }
                                       },
-                                      "required": [
-                                        "altitude",
-                                        "pressure",
-                                        "temperature",
-                                        "humidity"
-                                      ],
+                                      "required": ["altitude", "pressure", "temperature", "humidity"],
                                       "additionalProperties": {},
                                       "description": "Station air"
                                     },
@@ -9970,14 +9803,7 @@
                                 "description": "Session index of the observation"
                               }
                             },
-                            "required": [
-                              "kind",
-                              "range",
-                              "observed",
-                              "predicted",
-                              "residual",
-                              "mach"
-                            ],
+                            "required": ["kind", "range", "observed", "predicted", "residual", "mach"],
                             "additionalProperties": {}
                           },
                           "description": "One row per observation, in input order"
@@ -10061,13 +9887,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -10128,13 +9948,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -12395,13 +12209,7 @@
                                   "properties": {
                                     "kind": {
                                       "type": "string",
-                                      "enum": [
-                                        "published",
-                                        "measured",
-                                        "derived",
-                                        "fitted",
-                                        "computed"
-                                      ],
+                                      "enum": ["published", "measured", "derived", "fitted", "computed"],
                                       "description": "How the values came about."
                                     },
                                     "sources": {
@@ -12462,13 +12270,7 @@
                                           },
                                           "kind": {
                                             "type": "string",
-                                            "enum": [
-                                              "published",
-                                              "measured",
-                                              "derived",
-                                              "fitted",
-                                              "computed"
-                                            ],
+                                            "enum": ["published", "measured", "derived", "fitted", "computed"],
                                             "description": "Kind of this source values when it differs from the provenance kind of the record."
                                           },
                                           "license": {
@@ -13234,11 +13036,7 @@
                                       },
                                       "class": {
                                         "type": "string",
-                                        "enum": [
-                                          "inputPlausible",
-                                          "modelDiscrepancy",
-                                          "aboveRange"
-                                        ],
+                                        "enum": ["inputPlausible", "modelDiscrepancy", "aboveRange"],
                                         "description": "inputPlausible: the maximum is inside the pressure range, ends included. modelDiscrepancy: below its low end. aboveRange: above its high end."
                                       },
                                       "dominantInput": {
@@ -13328,13 +13126,7 @@
                                   "properties": {
                                     "kind": {
                                       "type": "string",
-                                      "enum": [
-                                        "published",
-                                        "measured",
-                                        "derived",
-                                        "fitted",
-                                        "computed"
-                                      ],
+                                      "enum": ["published", "measured", "derived", "fitted", "computed"],
                                       "description": "How the values came about."
                                     },
                                     "sources": {
@@ -13395,13 +13187,7 @@
                                           },
                                           "kind": {
                                             "type": "string",
-                                            "enum": [
-                                              "published",
-                                              "measured",
-                                              "derived",
-                                              "fitted",
-                                              "computed"
-                                            ],
+                                            "enum": ["published", "measured", "derived", "fitted", "computed"],
                                             "description": "Kind of this source values when it differs from the provenance kind of the record."
                                           },
                                           "license": {
@@ -13473,15 +13259,7 @@
                           "additionalProperties": {}
                         }
                       },
-                      "required": [
-                        "inputHash",
-                        "apiVersion",
-                        "dataHash",
-                        "notice",
-                        "model",
-                        "units",
-                        "ladderSteps"
-                      ],
+                      "required": ["inputHash", "apiVersion", "dataHash", "notice", "model", "units", "ladderSteps"],
                       "additionalProperties": {}
                     }
                   ]
@@ -13737,12 +13515,7 @@
                                             "description": "Grain length, m."
                                           }
                                         },
-                                        "required": [
-                                          "shape",
-                                          "diameter",
-                                          "perforationDiameter",
-                                          "length"
-                                        ],
+                                        "required": ["shape", "diameter", "perforationDiameter", "length"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -13766,12 +13539,7 @@
                                             "description": "Grain length, m."
                                           }
                                         },
-                                        "required": [
-                                          "shape",
-                                          "diameter",
-                                          "perforationDiameter",
-                                          "length"
-                                        ],
+                                        "required": ["shape", "diameter", "perforationDiameter", "length"],
                                         "additionalProperties": false
                                       }
                                     ],
@@ -13883,13 +13651,7 @@
                                     "description": "Form function phi(z): the burning surface over the initial one."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "vivacity",
-                                  "exponent",
-                                  "referencePressure",
-                                  "form"
-                                ],
+                                "required": ["kind", "vivacity", "exponent", "referencePressure", "form"],
                                 "additionalProperties": false
                               }
                             ],
@@ -14367,13 +14129,7 @@
                       "properties": {
                         "kind": {
                           "type": "string",
-                          "enum": [
-                            "peakPressure",
-                            "muzzleVelocity",
-                            "loadRatio",
-                            "barrelTime",
-                            "bulletLeadTime"
-                          ],
+                          "enum": ["peakPressure", "muzzleVelocity", "loadRatio", "barrelTime", "bulletLeadTime"],
                           "description": "Quantity to reach"
                         },
                         "value": {
@@ -14428,13 +14184,7 @@
                       "properties": {
                         "kind": {
                           "type": "string",
-                          "enum": [
-                            "peakPressure",
-                            "muzzleVelocity",
-                            "loadRatio",
-                            "barrelTime",
-                            "bulletLeadTime"
-                          ],
+                          "enum": ["peakPressure", "muzzleVelocity", "loadRatio", "barrelTime", "bulletLeadTime"],
                           "description": "Quantity to reach"
                         },
                         "value": {
@@ -14672,15 +14422,7 @@
                               "description": "Enthalpy carried out by leaking gas, J, 0 without leakage"
                             }
                           },
-                          "required": [
-                            "gas",
-                            "translation",
-                            "rotation",
-                            "gasKinetic",
-                            "resistance",
-                            "heat",
-                            "leakage"
-                          ],
+                          "required": ["gas", "translation", "rotation", "gasKinetic", "resistance", "heat", "leakage"],
                           "additionalProperties": {},
                           "description": "Energy split at the muzzle, J"
                         },
@@ -15104,13 +14846,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -15171,13 +14907,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -15262,13 +14992,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -15329,13 +15053,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -15673,12 +15391,7 @@
                                             "description": "Grain length, m."
                                           }
                                         },
-                                        "required": [
-                                          "shape",
-                                          "diameter",
-                                          "perforationDiameter",
-                                          "length"
-                                        ],
+                                        "required": ["shape", "diameter", "perforationDiameter", "length"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -15702,12 +15415,7 @@
                                             "description": "Grain length, m."
                                           }
                                         },
-                                        "required": [
-                                          "shape",
-                                          "diameter",
-                                          "perforationDiameter",
-                                          "length"
-                                        ],
+                                        "required": ["shape", "diameter", "perforationDiameter", "length"],
                                         "additionalProperties": false
                                       }
                                     ],
@@ -15819,13 +15527,7 @@
                                     "description": "Form function phi(z): the burning surface over the initial one."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "vivacity",
-                                  "exponent",
-                                  "referencePressure",
-                                  "form"
-                                ],
+                                "required": ["kind", "vivacity", "exponent", "referencePressure", "form"],
                                 "additionalProperties": false
                               }
                             ],
@@ -16117,13 +15819,7 @@
                     "properties": {
                       "kind": {
                         "type": "string",
-                        "enum": [
-                          "peakPressure",
-                          "muzzleVelocity",
-                          "loadRatio",
-                          "barrelTime",
-                          "bulletLeadTime"
-                        ],
+                        "enum": ["peakPressure", "muzzleVelocity", "loadRatio", "barrelTime", "bulletLeadTime"],
                         "description": "Quantity to reach: peakPressure (Pa), muzzleVelocity (m/s), loadRatio (charge over bulk density times chamber volume, dimensionless), barrelTime from shot start to muzzle (s) or bulletLeadTime, muzzle time less the time of 10 % of the peak breech pressure (s)."
                       },
                       "value": {
@@ -16148,13 +15844,7 @@
                     "properties": {
                       "kind": {
                         "type": "string",
-                        "enum": [
-                          "peakPressure",
-                          "muzzleVelocity",
-                          "loadRatio",
-                          "barrelTime",
-                          "bulletLeadTime"
-                        ],
+                        "enum": ["peakPressure", "muzzleVelocity", "loadRatio", "barrelTime", "bulletLeadTime"],
                         "description": "Quantity to reach: peakPressure (Pa), muzzleVelocity (m/s), loadRatio (charge over bulk density times chamber volume, dimensionless), barrelTime from shot start to muzzle (s) or bulletLeadTime, muzzle time less the time of 10 % of the peak breech pressure (s)."
                       },
                       "value": {
@@ -17296,13 +16986,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -17363,13 +17047,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -17465,13 +17143,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -17532,13 +17204,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -17634,13 +17300,7 @@
                               "properties": {
                                 "kind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about."
                                 },
                                 "sources": {
@@ -17701,13 +17361,7 @@
                                       },
                                       "kind": {
                                         "type": "string",
-                                        "enum": [
-                                          "published",
-                                          "measured",
-                                          "derived",
-                                          "fitted",
-                                          "computed"
-                                        ],
+                                        "enum": ["published", "measured", "derived", "fitted", "computed"],
                                         "description": "Kind of this source values when it differs from the provenance kind of the record."
                                       },
                                       "license": {
@@ -18448,13 +18102,7 @@
                                               "anyOf": [
                                                 {
                                                   "type": "string",
-                                                  "enum": [
-                                                    "tangent",
-                                                    "secant",
-                                                    "hybrid",
-                                                    "round-nose",
-                                                    "flat-nose"
-                                                  ]
+                                                  "enum": ["tangent", "secant", "hybrid", "round-nose", "flat-nose"]
                                                 },
                                                 {
                                                   "type": "null"
@@ -19407,13 +19055,7 @@
                                       "description": "The values measured, by the path of the bullet field, each with its standard uncertainty."
                                     }
                                   },
-                                  "required": [
-                                    "width",
-                                    "height",
-                                    "pxPerMm",
-                                    "relativeStandardUncertainty",
-                                    "values"
-                                  ],
+                                  "required": ["width", "height", "pxPerMm", "relativeStandardUncertainty", "values"],
                                   "additionalProperties": false,
                                   "description": "Measured from a photograph: its size, its scale and the values with their standard uncertainties. No image is stored. Absent: not measured from one."
                                 }
@@ -19586,13 +19228,7 @@
                                       "anyOf": [
                                         {
                                           "type": "string",
-                                          "enum": [
-                                            "transducer",
-                                            "piezo",
-                                            "case-contact",
-                                            "crusher",
-                                            "energy"
-                                          ]
+                                          "enum": ["transducer", "piezo", "case-contact", "crusher", "energy"]
                                         },
                                         {
                                           "type": "null"
@@ -19818,13 +19454,7 @@
                                 },
                                 "provenanceKind": {
                                   "type": "string",
-                                  "enum": [
-                                    "published",
-                                    "measured",
-                                    "derived",
-                                    "fitted",
-                                    "computed"
-                                  ],
+                                  "enum": ["published", "measured", "derived", "fitted", "computed"],
                                   "description": "How the values came about: the kind of the provenance the designer builds. Burn-law parameters need `fitted`."
                                 },
                                 "draft": {
@@ -21232,13 +20862,7 @@
                                   "properties": {
                                     "kind": {
                                       "type": "string",
-                                      "enum": [
-                                        "published",
-                                        "measured",
-                                        "derived",
-                                        "fitted",
-                                        "computed"
-                                      ],
+                                      "enum": ["published", "measured", "derived", "fitted", "computed"],
                                       "description": "How the values came about."
                                     },
                                     "sources": {
@@ -21299,13 +20923,7 @@
                                           },
                                           "kind": {
                                             "type": "string",
-                                            "enum": [
-                                              "published",
-                                              "measured",
-                                              "derived",
-                                              "fitted",
-                                              "computed"
-                                            ],
+                                            "enum": ["published", "measured", "derived", "fitted", "computed"],
                                             "description": "Kind of this source values when it differs from the provenance kind of the record."
                                           },
                                           "license": {
@@ -22384,13 +22002,7 @@
                                   "properties": {
                                     "kind": {
                                       "type": "string",
-                                      "enum": [
-                                        "published",
-                                        "measured",
-                                        "derived",
-                                        "fitted",
-                                        "computed"
-                                      ],
+                                      "enum": ["published", "measured", "derived", "fitted", "computed"],
                                       "description": "How the values came about."
                                     },
                                     "sources": {
@@ -22451,13 +22063,7 @@
                                           },
                                           "kind": {
                                             "type": "string",
-                                            "enum": [
-                                              "published",
-                                              "measured",
-                                              "derived",
-                                              "fitted",
-                                              "computed"
-                                            ],
+                                            "enum": ["published", "measured", "derived", "fitted", "computed"],
                                             "description": "Kind of this source values when it differs from the provenance kind of the record."
                                           },
                                           "license": {
@@ -23311,13 +22917,7 @@
                                                         "description": "Standard deviation of one shot."
                                                       }
                                                     },
-                                                    "required": [
-                                                      "kind",
-                                                      "range",
-                                                      "shots",
-                                                      "mean",
-                                                      "deviation"
-                                                    ]
+                                                    "required": ["kind", "range", "shots", "mean", "deviation"]
                                                   },
                                                   {
                                                     "type": "object",
@@ -23363,13 +22963,7 @@
                                                         "description": "Standard deviation of one shot, clicks."
                                                       }
                                                     },
-                                                    "required": [
-                                                      "kind",
-                                                      "range",
-                                                      "shots",
-                                                      "mean",
-                                                      "deviation"
-                                                    ]
+                                                    "required": ["kind", "range", "shots", "mean", "deviation"]
                                                   }
                                                 ]
                                               },
@@ -23439,11 +23033,7 @@
                                                       },
                                                       "status": {
                                                         "type": "string",
-                                                        "enum": [
-                                                          "identified",
-                                                          "weak",
-                                                          "unresolved"
-                                                        ],
+                                                        "enum": ["identified", "weak", "unresolved"],
                                                         "description": "Whether the strings identify the parameter."
                                                       },
                                                       "reasons": {
@@ -23531,11 +23121,7 @@
                                                       },
                                                       "status": {
                                                         "type": "string",
-                                                        "enum": [
-                                                          "identified",
-                                                          "weak",
-                                                          "unresolved"
-                                                        ],
+                                                        "enum": ["identified", "weak", "unresolved"],
                                                         "description": "Whether the strings identify the parameter."
                                                       },
                                                       "reasons": {
@@ -23587,11 +23173,7 @@
                                                       },
                                                       "status": {
                                                         "type": "string",
-                                                        "enum": [
-                                                          "identified",
-                                                          "weak",
-                                                          "unresolved"
-                                                        ],
+                                                        "enum": ["identified", "weak", "unresolved"],
                                                         "description": "Whether the strings identify the parameter."
                                                       },
                                                       "reasons": {
@@ -23679,11 +23261,7 @@
                                                       },
                                                       "status": {
                                                         "type": "string",
-                                                        "enum": [
-                                                          "identified",
-                                                          "weak",
-                                                          "unresolved"
-                                                        ],
+                                                        "enum": ["identified", "weak", "unresolved"],
                                                         "description": "Whether the strings identify the parameter."
                                                       },
                                                       "reasons": {
@@ -23803,13 +23381,7 @@
                                   "description": "Id of the configuration on the firearm now."
                                 }
                               },
-                              "required": [
-                                "origin",
-                                "name",
-                                "twistHand",
-                                "optics",
-                                "configurations"
-                              ],
+                              "required": ["origin", "name", "twistHand", "optics", "configurations"],
                               "additionalProperties": false,
                               "description": "A firearm of the library, in stored units."
                             }
@@ -24206,13 +23778,7 @@
                                   "properties": {
                                     "kind": {
                                       "type": "string",
-                                      "enum": [
-                                        "published",
-                                        "measured",
-                                        "derived",
-                                        "fitted",
-                                        "computed"
-                                      ],
+                                      "enum": ["published", "measured", "derived", "fitted", "computed"],
                                       "description": "How the values came about."
                                     },
                                     "sources": {
@@ -24273,13 +23839,7 @@
                                           },
                                           "kind": {
                                             "type": "string",
-                                            "enum": [
-                                              "published",
-                                              "measured",
-                                              "derived",
-                                              "fitted",
-                                              "computed"
-                                            ],
+                                            "enum": ["published", "measured", "derived", "fitted", "computed"],
                                             "description": "Kind of this source values when it differs from the provenance kind of the record."
                                           },
                                           "license": {
@@ -25479,13 +25039,7 @@
                                   "properties": {
                                     "kind": {
                                       "type": "string",
-                                      "enum": [
-                                        "published",
-                                        "measured",
-                                        "derived",
-                                        "fitted",
-                                        "computed"
-                                      ],
+                                      "enum": ["published", "measured", "derived", "fitted", "computed"],
                                       "description": "How the values came about."
                                     },
                                     "sources": {
@@ -25546,13 +25100,7 @@
                                           },
                                           "kind": {
                                             "type": "string",
-                                            "enum": [
-                                              "published",
-                                              "measured",
-                                              "derived",
-                                              "fitted",
-                                              "computed"
-                                            ],
+                                            "enum": ["published", "measured", "derived", "fitted", "computed"],
                                             "description": "Kind of this source values when it differs from the provenance kind of the record."
                                           },
                                           "license": {
@@ -26696,12 +26244,7 @@
                                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                               }
                             },
-                            "required": [
-                              "vivacity",
-                              "pressureExponent",
-                              "referencePressure",
-                              "burnForm"
-                            ],
+                            "required": ["vivacity", "pressureExponent", "referencePressure", "burnForm"],
                             "additionalProperties": false
                           }
                         },
@@ -27097,14 +26640,7 @@
                           "unit": "m3/kg"
                         }
                       },
-                      "required": [
-                        "loadingDensity",
-                        "flameTemperature",
-                        "impetus",
-                        "gamma",
-                        "molarMass",
-                        "covolume"
-                      ],
+                      "required": ["loadingDensity", "flameTemperature", "impetus", "gamma", "molarMass", "covolume"],
                       "additionalProperties": false
                     },
                     "interior": {
@@ -27929,13 +27465,7 @@
                           },
                           "size": {
                             "type": "string",
-                            "enum": [
-                              "small-rifle",
-                              "large-rifle",
-                              "small-pistol",
-                              "large-pistol",
-                              "shotshell"
-                            ],
+                            "enum": ["small-rifle", "large-rifle", "small-pistol", "large-pistol", "shotshell"],
                             "description": "Size class of the primer."
                           },
                           "magnum": {
@@ -28028,13 +27558,7 @@
                     },
                     "size": {
                       "type": "string",
-                      "enum": [
-                        "small-rifle",
-                        "large-rifle",
-                        "small-pistol",
-                        "large-pistol",
-                        "shotshell"
-                      ],
+                      "enum": ["small-rifle", "large-rifle", "small-pistol", "large-pistol", "shotshell"],
                       "description": "Size class of the primer."
                     },
                     "magnum": {
@@ -28479,31 +28003,11 @@
                           },
                           "fill": {
                             "type": "string",
-                            "enum": [
-                              "black",
-                              "white",
-                              "grey",
-                              "red",
-                              "orange",
-                              "yellow",
-                              "green",
-                              "blue",
-                              "brown"
-                            ]
+                            "enum": ["black", "white", "grey", "red", "orange", "yellow", "green", "blue", "brown"]
                           },
                           "line": {
                             "type": "string",
-                            "enum": [
-                              "black",
-                              "white",
-                              "grey",
-                              "red",
-                              "orange",
-                              "yellow",
-                              "green",
-                              "blue",
-                              "brown"
-                            ]
+                            "enum": ["black", "white", "grey", "red", "orange", "yellow", "green", "blue", "brown"]
                           }
                         },
                         "required": ["value", "diameter"],

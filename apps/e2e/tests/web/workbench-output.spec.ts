@@ -23,12 +23,8 @@ test('the report prints the range with its unit, the inputs with their digits an
   await page.setViewportSize({ width: 1280, height: 650 })
   await runSavedLoad(page)
   await page.emulateMedia({ media: 'print' })
-  await expect(
-    report(page).getByText(/^Corner-case range, input tolerances: \d+ to \d+ psi$/),
-  ).toBeVisible()
-  await expect(
-    report(page).getByRole('heading', { name: /^Result, charge as entered: 37\.0 gr$/ }),
-  ).toBeVisible()
+  await expect(report(page).getByText(/^Corner-case range, input tolerances: \d+ to \d+ psi$/)).toBeVisible()
+  await expect(report(page).getByRole('heading', { name: /^Result, charge as entered: 37\.0 gr$/ })).toBeVisible()
   const row = (name: string) => report(page).getByRole('row', { name: new RegExp(`^${name} `) })
   await expect(row('Bore diameter')).toContainText('.3000 in')
   await expect(row('COAL')).toContainText('2.8000 in')
@@ -37,21 +33,13 @@ test('the report prints the range with its unit, the inputs with their digits an
   await expect(report(page)).toContainText('Barrel length study, step 1 (simulation)')
 })
 
-test('the Print menu leaves out the sections unticked, also on the next visit', async ({
-  page,
-}) => {
+test('the Print menu leaves out the sections unticked, also on the next visit', async ({ page }) => {
   await runSavedLoad(page)
   const menu = await printMenu(page)
   for (const name of ['Chart', 'Notes', 'Ladder', 'Barrel length study'])
     await menu.getByRole('menuitemcheckbox', { name }).click()
-  await expect(menu.getByRole('menuitemcheckbox', { name: 'Chart' })).toHaveAttribute(
-    'aria-checked',
-    'false',
-  )
-  await expect(menu.getByRole('menuitemcheckbox', { name: 'Inputs' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  )
+  await expect(menu.getByRole('menuitemcheckbox', { name: 'Chart' })).toHaveAttribute('aria-checked', 'false')
+  await expect(menu.getByRole('menuitemcheckbox', { name: 'Inputs' })).toHaveAttribute('aria-checked', 'true')
   await page.keyboard.press('Escape')
   await page.emulateMedia({ media: 'print' })
   await expect(report(page).locator('.report-chart')).toBeHidden()
@@ -63,10 +51,7 @@ test('the Print menu leaves out the sections unticked, also on the next visit', 
   await page.emulateMedia({ media: 'screen' })
   await runSavedLoad(page)
   const again = await printMenu(page)
-  await expect(again.getByRole('menuitemcheckbox', { name: 'Chart' })).toHaveAttribute(
-    'aria-checked',
-    'false',
-  )
+  await expect(again.getByRole('menuitemcheckbox', { name: 'Chart' })).toHaveAttribute('aria-checked', 'false')
   // ticked again, the chart prints as before
   await again.getByRole('menuitemcheckbox', { name: 'Chart' }).click()
   await page.keyboard.press('Escape')
@@ -103,16 +88,10 @@ test('the chart data dialog downloads the curves and the results as CSV, and the
     dialog.getByRole('button', { name: 'Curves (CSV)' }).click(),
   ])
   const lines = (await readFile(await curves.path(), 'utf8')).split('\n')
-  expect(lines[0]).toBe(
-    'Time (ms),Travel (in),Breech pressure (psi),Velocity (ft/s),Energy (ft·lbf),Burnt (%)',
-  )
+  expect(lines[0]).toBe('Time (ms),Travel (in),Breech pressure (psi),Velocity (ft/s),Energy (ft·lbf),Burnt (%)')
   expect(lines.length).toBeGreaterThan(20)
   // the last time step is the muzzle: the velocity of the readouts
-  const muzzle = await page
-    .locator('.results-head .readout-keys')
-    .getByText(/^\d+$/)
-    .nth(1)
-    .textContent()
+  const muzzle = await page.locator('.results-head .readout-keys').getByText(/^\d+$/).nth(1).textContent()
   expect(lines.at(-1)?.split(',')[3]).toBe(muzzle)
   const [results] = await Promise.all([
     page.waitForEvent('download'),
@@ -130,9 +109,7 @@ test('every interior field says what it is', async ({ page }) => {
   await openMore(page, 'cartridge')
   await expect(form.getByLabel(/^Bore diameter/)).toHaveAccessibleDescription(/across the lands/)
   await expect(form.getByLabel(/^Bullet mass/)).toHaveAccessibleDescription(/Mass of one bullet/)
-  await expect(form.getByLabel(/^Charge mass/)).toHaveAccessibleDescription(
-    /Powder mass of one round/,
-  )
+  await expect(form.getByLabel(/^Charge mass/)).toHaveAccessibleDescription(/Powder mass of one round/)
 })
 
 test('in German the pressure range keeps its gap and the Powder card its lot', async ({ page }) => {
@@ -150,9 +127,7 @@ test('in German the pressure range keeps its gap and the Powder card its lot', a
     const unit = textBox(tile.querySelector('.readout-big .readout-unit'))
     const note = textBox(tile.querySelector('.readout-note'))
     // on one line only: a range under the value has no gap to keep
-    return Math.abs(note.top - unit.top) > unit.height
-      ? Number.POSITIVE_INFINITY
-      : note.left - unit.right
+    return Math.abs(note.top - unit.top) > unit.height ? Number.POSITIVE_INFINITY : note.left - unit.right
   })
   // the 0.5 rem column gap, less a pixel or two of the glyphs' side bearing and rounding
   expect(gap).toBeGreaterThanOrEqual(6)
@@ -163,9 +138,7 @@ test('in German the pressure range keeps its gap and the Powder card its lot', a
   if (!box || !lot) throw new Error('no powder card')
   expect(lot.x + lot.width).toBeLessThanOrEqual(box.x + box.width)
   await openMore(page, 'cartridge', 'Laborierung')
-  await expect(
-    loadForm(page, 'Laborierung').getByRole('combobox', { name: 'Zündhütchen', exact: true }),
-  ).toBeVisible()
+  await expect(loadForm(page, 'Laborierung').getByRole('combobox', { name: 'Zündhütchen', exact: true })).toBeVisible()
 })
 
 /** Save writes its file to the origin's private storage instead of asking where. */
@@ -196,9 +169,7 @@ const storedLoad = (page: Page) =>
     return all.find((r) => r.kind === 'load')
   }, 'rangefoundry-user-data')
 
-test('the Powders tab keeps a typed target the same pressure when the units change', async ({
-  page,
-}) => {
+test('the Powders tab keeps a typed target the same pressure when the units change', async ({ page }) => {
   await stubSavePicker(page)
   await runSavedLoad(page)
   const tab = await openResultTab(page, 'Powders')
@@ -219,9 +190,7 @@ test('the Powders tab keeps a typed target the same pressure when the units chan
   await expect(target).toHaveValue('50000 psi')
 })
 
-test('the Powders tab copies its table as CSV and keeps its mode and filters with the saved load', async ({
-  page,
-}) => {
+test('the Powders tab copies its table as CSV and keeps its mode and filters with the saved load', async ({ page }) => {
   test.setTimeout(240_000)
   await stubSavePicker(page)
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -265,10 +234,7 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name: saved, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name: saved, exact: true }).click()
   await loadForm(page)
     .getByLabel(/^Charge mass/)
     .press('Control+Enter')

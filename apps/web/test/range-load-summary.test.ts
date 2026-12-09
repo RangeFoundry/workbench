@@ -25,10 +25,7 @@ const full: Partial<Load> = {
 }
 
 it('names the cartridge and bullet, then the powder with its charge, the primer and the COAL', () => {
-  expect(summary(full)).toEqual([
-    '308 Win., Demo 168 gr HPBT',
-    'FP40 2.90 g, Large Rifle Example, COAL 71.12 mm',
-  ])
+  expect(summary(full)).toEqual(['308 Win., Demo 168 gr HPBT', 'FP40 2.90 g, Large Rifle Example, COAL 71.12 mm'])
 })
 
 it('leaves out the primer the load does not have, and names a seating by base to ogive CBTO', () => {

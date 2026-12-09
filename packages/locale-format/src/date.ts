@@ -36,5 +36,4 @@ export const dateTimeText = (d: Date, language: string): string =>
   d.toLocaleString(language === 'en' ? undefined : language)
 
 /** A time of day in `language` (English 24 hours). */
-export const timeText = (d: Date, language: string): string =>
-  d.toLocaleTimeString(localeOf(language))
+export const timeText = (d: Date, language: string): string => d.toLocaleTimeString(localeOf(language))

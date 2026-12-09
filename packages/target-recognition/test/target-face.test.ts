@@ -13,15 +13,7 @@ import {
 } from '../src/target-face.ts'
 import { defined, missing } from './defined.ts'
 import { photoScene } from './face-photos.ts'
-import {
-  faceById,
-  faces,
-  type Homography,
-  invert,
-  project,
-  render,
-  type Scene,
-} from './face-render.ts'
+import { faceById, faces, type Homography, invert, project, render, type Scene } from './face-render.ts'
 
 // Face recognition on photos drawn from packages/catalog/records/target-faces: the face on a 1200 x 900 px photo, its rings 2.2 px wide, seen by a pinhole camera at three views, with noise; the truth is the camera's homography.
 const W = 1200
@@ -49,10 +41,7 @@ const alsoOffered: Record<string, string[]> = {
   'bds-z19-300m-pg': ['dsb-nr6-musket-50m'],
 }
 /** The ids the editor may offer for a face: its twins, and what `alsoOffered` adds. */
-const offered = (id: string) => [
-  ...(twinGroups.find((g) => g.includes(id)) ?? [id]),
-  ...(alsoOffered[id] ?? []),
-]
+const offered = (id: string) => [...(twinGroups.find((g) => g.includes(id)) ?? [id]), ...(alsoOffered[id] ?? [])]
 
 function scene(face: PrintedFace, v: (typeof views)[number], extra: Partial<Scene> = {}): Scene {
   const outer = defined(face.rings[0]).diameter.value / 2
@@ -214,10 +203,7 @@ describe('findFace on drawn faces with holes, a dark patch or a twin', () => {
     const found = findFace(drawn(base.id, 0).image, [base, twin])
     // twins are a question for the user
     expect(found.sure).toBe(false)
-    expect(found.fits.map((f) => f.face.id).toSorted()).toEqual([
-      'issf-25m-precision-50m-pistol',
-      'twin',
-    ])
+    expect(found.fits.map((f) => f.face.id).toSorted()).toEqual(['issf-25m-precision-50m-pistol', 'twin'])
     // the rings cannot tell them apart; each fit has its own scale, 1.6 % apart
     const [x = missing(), y = missing()] = found.fits.map((f) => f.pxPerMm)
     expect(Math.max(x, y) / Math.min(x, y)).toBeCloseTo(1.016, 3)
@@ -281,9 +267,7 @@ describe('findFace with a known scale', () => {
     ]
     const { image: shot } = render({ ...sc, holes, holeGrey: 150 })
     expect(ids(findFace(shot, [base, large]))).toEqual(['issf-25m-precision-50m-pistol', 'large'])
-    expect(ids(findFace(shot, [base, large], undefined, 9))).toEqual([
-      'issf-25m-precision-50m-pistol',
-    ])
+    expect(ids(findFace(shot, [base, large], undefined, 9))).toEqual(['issf-25m-precision-50m-pistol'])
     // the same holes from a bullet three times as wide: the face three times as large
     expect(ids(findFace(shot, [base, large], undefined, 27))).toEqual(['large'])
   })
@@ -300,9 +284,7 @@ describe('findFace with a known scale on a tilted photo and beside a face with m
     ]
     const tilted = { ...sc.camera, tilt: 50, yaw: 0, roll: 20 }
     const { image: shot } = render({ ...sc, camera: tilted, holes, holeGrey: 150 })
-    expect(ids(findFace(shot, [base, large], undefined, 9))).toEqual([
-      'issf-25m-precision-50m-pistol',
-    ])
+    expect(ids(findFace(shot, [base, large], undefined, 9))).toEqual(['issf-25m-precision-50m-pistol'])
     expect(ids(findFace(shot, [base, large], undefined, 27))).toEqual(['large'])
   })
 
@@ -356,9 +338,7 @@ describe('findFace without a face', () => {
     const pxPerMm = (0.42 * Math.min(W, H)) / 250
     expect(Math.abs(plane.pxPerMm / pxPerMm - 1)).toBeLessThan(0.01)
     expect(fitDiameter(found, 0)).toBeUndefined()
-    expect(
-      fitDiameter({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, 200),
-    ).toBeUndefined()
+    expect(fitDiameter({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, 200)).toBeUndefined()
   })
 })
 
@@ -385,8 +365,7 @@ describe('findFace on rings of no record, a dark bar and a colored band', () => 
   it('does not take a dark bar for the black area', () => {
     const data = new Uint8ClampedArray(W * H * 4).fill(232)
     // a 600 x 10 px bar: an ellipse in the fit, a face in no photo
-    for (let y = 440; y < 450; y++)
-      for (let x = 300; x < 900; x++) data.fill(34, (y * W + x) * 4, (y * W + x) * 4 + 3)
+    for (let y = 440; y < 450; y++) for (let x = 300; x < 900; x++) data.fill(34, (y * W + x) * 4, (y * W + x) * 4 + 3)
     const found = findFace({ width: W, height: H, data }, faces)
     expect(found.black).toBeUndefined()
     expect(found.fits).toEqual([])
@@ -397,8 +376,7 @@ describe('findFace on rings of no record, a dark bar and a colored band', () => 
     const image = { ...photo, data: photo.data.slice() }
     // the black area becomes red
     for (let i = 0; i < image.data.length; i += 4)
-      if (defined(image.data[i]) < 80)
-        [image.data[i], image.data[i + 1], image.data[i + 2]] = [200, 20, 40]
+      if (defined(image.data[i]) < 80) [image.data[i], image.data[i + 1], image.data[i + 2]] = [200, 20, 40]
     const found = findFace(image, faces)
     expect(found.fits).toEqual([])
   })
@@ -422,9 +400,7 @@ describe('a face the user picks', () => {
     const other = fitPicked(found, faceById('issf-10m-air-pistol'))
     // the air pistol face does not match these rings: its black radius (29.75 mm) is the scale
     expect(other?.approximate).toBe(true)
-    expect(
-      fitPicked({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, face),
-    ).toBeUndefined()
+    expect(fitPicked({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, face)).toBeUndefined()
     if (!own) return
     expect(error(own, h, 250).centre).toBeLessThan(2)
   })
@@ -459,28 +435,21 @@ describe('a face the user picks', () => {
 
 describe('the ranking of a face and its ratio twins', () => {
   // a face without ratio twins ranks first alone
-  it.each(['issf-50m-rifle', 'issf-300m-rifle'])(
-    'ranks %s and its ratio twins first, all others well below',
-    (id) => {
-      const face = faceById(id)
-      const group = twinGroups.find((g) => g.includes(id)) ?? [id]
-      const { found } = searched(id, 0)
-      expect(
-        found.ranked
-          .slice(0, group.length)
-          .map((r) => r.id)
-          .toSorted(),
-      ).toEqual(group.toSorted())
-      expect(defined(found.ranked[0]).score).toBeGreaterThan(
-        defined(found.ranked[group.length]).score + 1,
-      )
-      const own = found.ranked.find((r) => r.id === id)
-      if (!found.black) return
-      expect(defined(matchFaces(found.black, found.rings, [face])[0]).matched.length).toBe(
-        own?.matched,
-      )
-    },
-  )
+  it.each(['issf-50m-rifle', 'issf-300m-rifle'])('ranks %s and its ratio twins first, all others well below', (id) => {
+    const face = faceById(id)
+    const group = twinGroups.find((g) => g.includes(id)) ?? [id]
+    const { found } = searched(id, 0)
+    expect(
+      found.ranked
+        .slice(0, group.length)
+        .map((r) => r.id)
+        .toSorted(),
+    ).toEqual(group.toSorted())
+    expect(defined(found.ranked[0]).score).toBeGreaterThan(defined(found.ranked[group.length]).score + 1)
+    const own = found.ranked.find((r) => r.id === id)
+    if (!found.black) return
+    expect(defined(matchFaces(found.black, found.rings, [face])[0]).matched.length).toBe(own?.matched)
+  })
 
   it('lists as twins only faces whose ring ratios agree', () => {
     for (const group of twinGroups) {
@@ -518,8 +487,7 @@ describe('on the photo and as a label', () => {
     expect(b[1] / b[2]).toBeCloseTo(a[1] / a[2], 6)
     expect(photo.black && meanRadius(photo.black)).toBeCloseTo(meanRadius(found.black) * 2, 6)
     expect(
-      onPhoto({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, 1, 0, 0)
-        .black,
+      onPhoto({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, 1, 0, 0).black,
     ).toBeUndefined()
   })
 
@@ -550,10 +518,7 @@ describe('the ring numerals of a face label', () => {
   it('marks where the ring numerals stand: on an axis, between two ring lines, inside the outer ring', () => {
     const face = faceById('issf-25m-precision-50m-pistol')
     const radii = face.rings.map((r) => r.diameter.value / 2)
-    const { numeral } = faceLabel(
-      { toFace: [1, 0, 0, 0, 1, 0, 0, 0, 1], outer: 250, black: 100, rings: radii },
-      6,
-    )
+    const { numeral } = faceLabel({ toFace: [1, 0, 0, 0, 1, 0, 0, 0, 1], outer: 250, black: 100, rings: radii }, 6)
     expect(numeral).toBeDefined()
     if (!numeral) return
     const at = (x: number, y: number) => numeral({ x, y })
@@ -568,9 +533,7 @@ describe('the ring numerals of a face label', () => {
     expect(at(10, 0)).toBe(false)
     expect(at(260, 0)).toBe(false)
     // without the rings there is no zone
-    expect(
-      faceLabel({ toFace: [1, 0, 0, 0, 1, 0, 0, 0, 1], outer: 250, black: 100 }, 6).numeral,
-    ).toBeUndefined()
+    expect(faceLabel({ toFace: [1, 0, 0, 0, 1, 0, 0, 0, 1], outer: 250, black: 100 }, 6).numeral).toBeUndefined()
   })
 })
 
@@ -578,10 +541,7 @@ describe('the quarter marks of a face label', () => {
   it('marks where the quarter marks of the black area stand: on an axis, near its edge', () => {
     const face = faceById('issf-25m-precision-50m-pistol')
     const radii = face.rings.map((r) => r.diameter.value / 2)
-    const { quarter } = faceLabel(
-      { toFace: [1, 0, 0, 0, 1, 0, 0, 0, 1], outer: 250, black: 100, rings: radii },
-      6,
-    )
+    const { quarter } = faceLabel({ toFace: [1, 0, 0, 0, 1, 0, 0, 0, 1], outer: 250, black: 100, rings: radii }, 6)
     expect(quarter).toBeDefined()
     if (!quarter) return
     const at = (x: number, y: number, roll?: number) => quarter({ x, y }, roll)

@@ -46,8 +46,7 @@ export const advisoryText: Readonly<Record<AdvisoryId, AdvisoryText>> = {
   },
   loadRatioHigh: {
     name: 'solid fill high',
-    message:
-      'The solid fill is above the limit of the model; the model is outside the range it was built for.',
+    message: 'The solid fill is above the limit of the model; the model is outside the range it was built for.',
     fix: 'Change the charge or the chamber volume.',
   },
   startPressureBelowResistance: {
@@ -58,8 +57,7 @@ export const advisoryText: Readonly<Record<AdvisoryId, AdvisoryText>> = {
   },
   gyrationRadiusWithoutTwist: {
     name: 'gyration radius ignored',
-    message:
-      'The twist is 0, so the bullet has no rotational energy and the radius of gyration is ignored.',
+    message: 'The twist is 0, so the bullet has no rotational energy and the radius of gyration is ignored.',
     fix: 'Give a twist above 0, or remove the radius of gyration.',
   },
   startPressureHeldOnce: {

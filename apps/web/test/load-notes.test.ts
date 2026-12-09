@@ -82,21 +82,14 @@ describe('notesOf', () => {
     record(idA, 'First', '2026-05-01', [800, 805, 795]),
     record(idB, 'Second', '2026-06-01', [830, 835, 825]),
   ]
-  const snaps = [
-    { ...snapshotOf(a, now) },
-    { ...snapshotOf(b, { ...now, lots: { ...now.lots, powder: 'P2' } }) },
-  ]
+  const snaps = [{ ...snapshotOf(a, now) }, { ...snapshotOf(b, { ...now, lots: { ...now.lots, powder: 'P2' } }) }]
 
   it('reads the velocity of the strings mapped to the load charge only', () => {
     const notes = notesOf([a, b], snaps, records, 2.8 * gram, undefined)
     expect(notes.map((n) => n.rule)).toEqual(['powderLot', 'velocity'])
     expect(notes[1]).toMatchObject({ before: 800, now: 830, spread: 5 })
-    expect(notesOf([a, b], snaps, records, 2.9 * gram, undefined).map((n) => n.rule)).toEqual([
-      'powderLot',
-    ])
-    expect(notesOf([a, b], snaps, records, undefined, undefined).map((n) => n.rule)).toEqual([
-      'powderLot',
-    ])
+    expect(notesOf([a, b], snaps, records, 2.9 * gram, undefined).map((n) => n.rule)).toEqual(['powderLot'])
+    expect(notesOf([a, b], snaps, records, undefined, undefined).map((n) => n.rule)).toEqual(['powderLot'])
   })
 
   it('compares sessions this browser has no record of by their snapshots alone', () => {
@@ -106,19 +99,12 @@ describe('notesOf', () => {
 
   it('words a note with its values, units and sessions, and no verdict', () => {
     const name = (ref: string) => (ref === a ? 'First' : 'Second')
-    const text = notesOf([a, b], snaps, records, 2.8 * gram, undefined).map((n) =>
-      noteText(n, name, metric, english.t),
-    )
+    const text = notesOf([a, b], snaps, records, 2.8 * gram, undefined).map((n) => noteText(n, name, metric, english.t))
     expect(text[0]).toBe('Powder lot is P2 in Second and was P1 in First.')
-    expect(text[1]).toMatch(
-      /^Mean velocity is 830\.?\d* m\/s in Second and was 800\.?\d* m\/s in First/,
-    )
+    expect(text[1]).toMatch(/^Mean velocity is 830\.?\d* m\/s in Second and was 800\.?\d* m\/s in First/)
     const seat = notesOf(
       [a, b],
-      [
-        snaps[0] ?? snapshotOf(a, now),
-        snapshotOf(b, { ...now, seating: { by: 'overallLength', value: 71.3 } }),
-      ],
+      [snaps[0] ?? snapshotOf(a, now), snapshotOf(b, { ...now, seating: { by: 'overallLength', value: 71.3 } })],
       [],
       undefined,
       undefined,
@@ -132,12 +118,7 @@ describe('notesOf', () => {
         metric,
         english.t,
       ),
-      noteText(
-        { rule: 'caseLot', session: b, earlier: a, change: 'missing', before: 'C1' },
-        name,
-        metric,
-        english.t,
-      ),
+      noteText({ rule: 'caseLot', session: b, earlier: a, change: 'missing', before: 'C1' }, name, metric, english.t),
     ].join(' ')
     expect(text2).toContain('you set a note at 500 rounds')
     expect(text2).toContain('Case lot is not recorded for Second. First has C1.')

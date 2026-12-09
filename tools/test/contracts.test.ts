@@ -30,8 +30,7 @@ function exportedNames(file: URL, seen = new Set<string>()): string[] {
   for (const [, from] of text.matchAll(/^export \* from '(\.[^']+)\.ts'/gm))
     names.push(...exportedNames(new URL(`${from}.d.ts`, file), seen))
   for (const [, pkg] of text.matchAll(/^export \* from '@rangefoundry\/([\w-]+)'/gm))
-    for (const [path, entry] of entries(pkg as string))
-      if (path === '.') names.push(...exportedNames(entry, seen))
+    for (const [path, entry] of entries(pkg as string)) if (path === '.') names.push(...exportedNames(entry, seen))
   return names
 }
 
@@ -74,16 +73,7 @@ describe('export lists of the published packages', () => {
     )
     const names = exportedNames(pathToFileURL(join(dir, 'index.d.ts')))
     rmSync(dir, { recursive: true })
-    expect([...new Set(names)].sort()).toEqual([
-      'Alias',
-      'Kind',
-      'Shape',
-      'Visible',
-      'deep',
-      'make',
-      'ns',
-      'value',
-    ])
+    expect([...new Set(names)].sort()).toEqual(['Alias', 'Kind', 'Shape', 'Visible', 'deep', 'make', 'ns', 'value'])
   })
 
   it('follows `export *` of a workspace package into its declarations', () => {

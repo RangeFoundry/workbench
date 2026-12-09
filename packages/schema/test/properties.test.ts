@@ -66,9 +66,7 @@ it('orders sort keys totally, with digit runs in numeric order', () => {
   fc.assert(
     fc.property(fc.array(fc.string(), { minLength: 3, maxLength: 3 }), (names) => {
       const [x = '', y = '', z = ''] = names.map((n) => sortKey(n)).toSorted(compareKeys)
-      expect([compareKeys(x, y), compareKeys(y, z), compareKeys(x, z)].every((c) => c <= 0)).toBe(
-        true,
-      )
+      expect([compareKeys(x, y), compareKeys(y, z), compareKeys(x, z)].every((c) => c <= 0)).toBe(true)
     }),
   )
   fc.assert(
@@ -120,11 +118,8 @@ it('drops the records of unknown kinds only, in order, and counts each such kind
     fc.property(records, (rs) => {
       const { json, skipped } = withoutUnknownKinds({ records: rs })
       const counts: Record<string, number> = {}
-      for (const { kind: k } of rs)
-        if (unknownKinds.includes(k)) counts[String(k)] = (counts[String(k)] ?? 0) + 1
-      expect((json as { records: unknown[] }).records).toEqual(
-        rs.filter((r) => !unknownKinds.includes(r.kind)),
-      )
+      for (const { kind: k } of rs) if (unknownKinds.includes(k)) counts[String(k)] = (counts[String(k)] ?? 0) + 1
+      expect((json as { records: unknown[] }).records).toEqual(rs.filter((r) => !unknownKinds.includes(r.kind)))
       expect(Object.fromEntries(skipped.map((s) => [s.kind, s.count]))).toEqual(counts)
     }),
   )

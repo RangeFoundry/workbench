@@ -48,9 +48,7 @@ it('puts the text as printed and the method behind a button that keeps them as i
       ],
     },
   ])
-  const described = [
-    ...out.matchAll(/<button[^>]*aria-describedby="([^"]+)"[^>]*>([^<]*)<\/button>/g),
-  ]
+  const described = [...out.matchAll(/<button[^>]*aria-describedby="([^"]+)"[^>]*>([^<]*)<\/button>/g)]
   expect(described.map((m) => m[2])).toEqual(['7.82 mm', '0.253 lb/in²'])
   for (const [, id] of described) expect(out).toContain(`id="${id}"`)
   expect(out).toContain('As printed: .308&quot;')
@@ -114,9 +112,7 @@ it('searches labels and symbols, ignoring case, and drops the groups left empty'
     },
   ]
   expect(searchGroups(groups, ' NOSE ').map((g) => g.title)).toEqual([verbatim('Shape')])
-  expect(searchGroups(groups, 'd').flatMap((g) => g.rows.map((r) => r.label))).toEqual([
-    verbatim('Diameter'),
-  ])
+  expect(searchGroups(groups, 'd').flatMap((g) => g.rows.map((r) => r.label))).toEqual([verbatim('Diameter')])
   expect(searchGroups(groups, '')).toBe(groups)
 })
 

@@ -180,12 +180,8 @@ export function sortRows<T>(
   })
   return keyed
     .sort((a, b) => {
-      if (a.v === undefined || b.v === undefined)
-        return a.v === b.v ? 0 : a.v === undefined ? 1 : -1
-      return (
-        sign *
-        (typeof a.v === 'number' && typeof b.v === 'number' ? a.v - b.v : compareKeys(a.key, b.key))
-      )
+      if (a.v === undefined || b.v === undefined) return a.v === b.v ? 0 : a.v === undefined ? 1 : -1
+      return sign * (typeof a.v === 'number' && typeof b.v === 'number' ? a.v - b.v : compareKeys(a.key, b.key))
     })
     .map((r) => r.row)
 }

@@ -6,8 +6,7 @@ import { type LinguiWording, verbatim } from './wording.ts'
 loadEnglish(englishMessages)
 
 /** A record value as a name: "hollow-point" as "Hollow point". */
-export const titleFromKebab = (value: string) =>
-  (value.charAt(0).toUpperCase() + value.slice(1)).replaceAll('-', ' ')
+export const titleFromKebab = (value: string) => (value.charAt(0).toUpperCase() + value.slice(1)).replaceAll('-', ' ')
 
 /** A core of a material, the material's word filled in: "lead core". */
 export const materialCore = /*i18n*/ { id: 'values.materialCore', message: '{material} core' }
@@ -114,12 +113,10 @@ const title: Readonly<Record<string, MessageDescriptor>> = {
 export const rawWording = (value: string): LinguiWording => raw[value] ?? verbatim(value)
 
 /** A value with its hyphens as spaces ("gilding metal"). */
-export const spacedWording = (value: string): LinguiWording =>
-  spaced[value] ?? verbatim(value.replaceAll('-', ' '))
+export const spacedWording = (value: string): LinguiWording => spaced[value] ?? verbatim(value.replaceAll('-', ' '))
 
 /** A value capitalized, hyphens as spaces ("Nickel plated brass"). */
-export const titleWording = (value: string): LinguiWording =>
-  title[value] ?? verbatim(titleFromKebab(value))
+export const titleWording = (value: string): LinguiWording => title[value] ?? verbatim(titleFromKebab(value))
 
 /** A primer cup's material: as `titleWording`, but a cup is no case, so brass stays as published. */
 export const cupWording = (value: string): LinguiWording =>

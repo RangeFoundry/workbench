@@ -28,8 +28,7 @@ export function insidePolygon(p: Point, poly: readonly Point[]): boolean {
   if (!b) return inside
   // each vertex against the one before it, the first against the last
   for (const a of poly) {
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
-      inside = !inside
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside
     b = a
   }
   return inside
@@ -39,9 +38,7 @@ export function insidePolygon(p: Point, poly: readonly Point[]): boolean {
 export function median1(v: readonly number[]): number {
   const s = v.toSorted((a, b) => a - b)
   if (!s.length) return 0
-  return s.length % 2
-    ? nth(s, s.length >> 1)
-    : (nth(s, s.length / 2 - 1) + nth(s, s.length / 2)) / 2
+  return s.length % 2 ? nth(s, s.length >> 1) : (nth(s, s.length / 2 - 1) + nth(s, s.length / 2)) / 2
 }
 
 /** The upper middle value of `v`; throws for an empty `v`. */
@@ -68,8 +65,7 @@ type Walk = { len: number; lines: number; step: number; stride: number }
 
 /** The running extreme from the start of each block of `size` pixels in `g`, to its end in `f`. */
 function blockExtremes({ line, size, pick, g, f }: Lines, len: number) {
-  for (let i = 0; i < len; i++)
-    g[i] = i % size === 0 ? f32(line, i) : pick(f32(g, i - 1), f32(line, i))
+  for (let i = 0; i < len; i++) g[i] = i % size === 0 ? f32(line, i) : pick(f32(g, i - 1), f32(line, i))
   for (let i = len - 1; i >= 0; i--)
     f[i] = i === len - 1 || (i + 1) % size === 0 ? f32(line, i) : pick(f32(f, i + 1), f32(line, i))
 }
@@ -91,12 +87,7 @@ function minMax(src: Float32Array, { w, h }: Size, k: number, max: boolean): Flo
   const rows = new Float32Array(w * h)
   const out = new Float32Array(w * h)
   const n = Math.max(w, h)
-  const [g, f, line, res] = [
-    new Float32Array(n),
-    new Float32Array(n),
-    new Float32Array(n),
-    new Float32Array(n),
-  ]
+  const [g, f, line, res] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)]
   const scratch: Lines = { line, g, f, res, k, size: 2 * k + 1, pick }
   const pass = (from: Float32Array, to: Float32Array, { len, lines, step, stride }: Walk) => {
     for (let l = 0; l < lines; l++) {
@@ -116,8 +107,7 @@ function morph(src: Float32Array, { w, h }: Size, k: number, closing: boolean) {
   const [pw, ph] = [w + 2 * k, h + 2 * k]
   const padded = new Float32Array(pw * ph)
   for (let y = 0; y < ph; y++)
-    for (let x = 0; x < pw; x++)
-      padded[y * pw + x] = f32(src, clamp(y - k, 0, h - 1) * w + clamp(x - k, 0, w - 1))
+    for (let x = 0; x < pw; x++) padded[y * pw + x] = f32(src, clamp(y - k, 0, h - 1) * w + clamp(x - k, 0, w - 1))
   const size = { w: pw, h: ph }
   const out = minMax(minMax(padded, size, k, closing), size, k, !closing)
   const res = new Float32Array(w * h)
@@ -125,12 +115,10 @@ function morph(src: Float32Array, { w, h }: Size, k: number, closing: boolean) {
   return res
 }
 
-export const open = (src: Float32Array, w: number, h: number, k: number): Float32Array =>
-  morph(src, { w, h }, k, false)
+export const open = (src: Float32Array, w: number, h: number, k: number): Float32Array => morph(src, { w, h }, k, false)
 
 /** Where the parabola rooted at `q` overtakes the one rooted at `p`. */
-const crossing = (f: Float64Array, q: number, p: number) =>
-  (f64(f, q) + q * q - (f64(f, p) + p * p)) / (2 * q - 2 * p)
+const crossing = (f: Float64Array, q: number, p: number) => (f64(f, q) + q * q - (f64(f, p) + p * p)) / (2 * q - 2 * p)
 
 /** The parabolas of the lower envelope of the samples `f`: roots in `v`, the bounds between them in `z`. */
 function lowerEnvelope(f: Float64Array, len: number, v: Int32Array, z: Float64Array) {
@@ -151,12 +139,7 @@ function lowerEnvelope(f: Float64Array, len: number, v: Int32Array, z: Float64Ar
   }
 }
 
-function readEnvelope(
-  f: Float64Array,
-  len: number,
-  { v, z }: { v: Int32Array; z: Float64Array },
-  out: Float64Array,
-) {
+function readEnvelope(f: Float64Array, len: number, { v, z }: { v: Int32Array; z: Float64Array }, out: Float64Array) {
   let j = 0
   for (let q = 0; q < len; q++) {
     while (f64(z, j + 1) < q) j++
@@ -165,22 +148,12 @@ function readEnvelope(
 }
 
 /** Squared distance in px from each pixel to the nearest pixel whose mask value is `target`; lower envelope of parabolas, rows then columns (Felzenszwalb and Huttenlocher). */
-export function distanceSquared(
-  mask: Uint8Array,
-  w: number,
-  h: number,
-  target: number,
-): Float64Array {
+export function distanceSquared(mask: Uint8Array, w: number, h: number, target: number): Float64Array {
   const INF = 1e20
   const d = new Float64Array(w * h)
   for (let i = 0; i < w * h; i++) d[i] = mask[i] === target ? 0 : INF
   const n = Math.max(w, h)
-  const [f, out, v, z] = [
-    new Float64Array(n),
-    new Float64Array(n),
-    new Int32Array(n),
-    new Float64Array(n + 1),
-  ]
+  const [f, out, v, z] = [new Float64Array(n), new Float64Array(n), new Int32Array(n), new Float64Array(n + 1)]
   const envelope = { v, z }
   const pass = (len: number, lines: number, step: number, stride: number) => {
     for (let l = 0; l < lines; l++) {

@@ -35,8 +35,7 @@ import { defined } from './defined.ts'
 const en = linguiOf('en')
 
 const csv = (rows: string[]) =>
-  new TextEncoder().encode(['Name,Maker,Diameter (mm),Weight (gr),BC G1', ...rows].join('\n'))
-    .buffer as ArrayBuffer
+  new TextEncoder().encode(['Name,Maker,Diameter (mm),Weight (gr),BC G1', ...rows].join('\n')).buffer as ArrayBuffer
 
 const bullets = [
   'Alpha 150,Invented Arms,7.82,150,0.40',
@@ -154,9 +153,7 @@ it('keeps the Import button disabled while a file that writes rows has no source
   expect(importCount([{ build, source: 'Own notes' }], '', false).missingSource).toBe(false)
   expect(importCount([{ build, source: '' }], 'Catalogue', false).missingSource).toBe(false)
   // a file that writes nothing needs no source
-  expect(
-    importCount([{ build: { added: 0, changed: 0 } as BuildView, source: '' }], '', false),
-  ).toEqual({
+  expect(importCount([{ build: { added: 0, changed: 0 } as BuildView, source: '' }], '', false)).toEqual({
     total: 0,
     missingSource: false,
   })
@@ -315,9 +312,7 @@ it('says how many files are read and the reason of each refused one', () => {
     { ...entry, id: 3, name: 'odd.csv', kind: undefined },
     { id: 4, name: 'later.csv', source: '', touched: false, busy: true },
   ]
-  expect(readStatus(files, t, en)).toBe(
-    '3 of 4 files read. notes.txt: no table odd.csv: Refused: no kind',
-  )
+  expect(readStatus(files, t, en)).toBe('3 of 4 files read. notes.txt: no table odd.csv: Refused: no kind')
 })
 
 it('disables the Import button until the import has a source', () => {
@@ -440,8 +435,7 @@ it('gives a workbook, a semicolon CSV, a JSON list, a data file and a file over 
     detail: expect.stringMatching(/.+/),
   })
   expect(await read(new Uint8Array([0xff, 0xfe, 0x41]))).toEqual({
-    refusal:
-      'UTF-16 text with an odd number of bytes; save it as UTF-8 (CSV UTF-8) and import again.',
+    refusal: 'UTF-16 text with an odd number of bytes; save it as UTF-8 (CSV UTF-8) and import again.',
   })
 })
 

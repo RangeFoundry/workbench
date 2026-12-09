@@ -40,14 +40,10 @@ const outlierFit = (extra: Partial<Parameters<typeof logLeastSquares>[0]> = {}) 
   })
 
 /** Two observations that depend on theta_0 - theta_1 only. */
-const differenceModel = (t: number[]) => [
-  Math.exp(nth(t, 0) - nth(t, 1)),
-  2 * Math.exp(nth(t, 0) - nth(t, 1)),
-]
+const differenceModel = (t: number[]) => [Math.exp(nth(t, 0) - nth(t, 1)), 2 * Math.exp(nth(t, 0) - nth(t, 1))]
 
 /** Run 0: y = exp(t0 + t1); run 1: y = exp(t1). */
-const twoRuns = (t: number[], k: number) =>
-  k === 0 ? [Math.exp(nth(t, 0) + nth(t, 1))] : [Math.exp(nth(t, 1))]
+const twoRuns = (t: number[], k: number) => (k === 0 ? [Math.exp(nth(t, 0) + nth(t, 1))] : [Math.exp(nth(t, 1))])
 
 // two unit-variance columns with correlation rho of the information
 const correlatedColumns = (rho: number) => [
@@ -71,8 +67,7 @@ describe('shared least-squares loop: rejected candidates and the tolerance', () 
         const current = nth(accepted, 0)
         const ok = trial <= 1.5
         // Jacobian calls sit one central-difference step (1e-3) from the accepted iterate
-        if (Math.abs(Math.abs(trial - current) - 1e-3) > 1e-12)
-          candidates.push({ trial, current, ok })
+        if (Math.abs(Math.abs(trial - current) - 1e-3) > 1e-12) candidates.push({ trial, current, ok })
         return ok ? [Math.exp(trial)] : null
       },
       maxIterations: 50,
@@ -211,8 +206,7 @@ describe('shared least-squares loop: the solution', () => {
   it('reuses the accepted prediction and Jacobian at the solution', () => {
     // y_i = 2 e^t0 exp(-0.3 e^t1 x_i) with fixed noise; the loop ends on a step below 1e-8
     const xs = [0, 1, 2, 3, 4, 5]
-    const model = (t: number[]) =>
-      xs.map((x) => 2 * Math.exp(nth(t, 0) - 0.3 * Math.exp(nth(t, 1)) * x))
+    const model = (t: number[]) => xs.map((x) => 2 * Math.exp(nth(t, 0) - 0.3 * Math.exp(nth(t, 1)) * x))
     const noise = [1, -1, 0.5, -1.5, 0.8, 0.3]
     const observed = model([0.4, -0.2]).map((v, i) => v + 0.01 * nth(noise, i))
     const returned: (readonly number[])[] = []

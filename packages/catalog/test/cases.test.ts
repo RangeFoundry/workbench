@@ -10,24 +10,14 @@ describe('checkCase', () => {
   }
 
   it('accepts values in range, a capacity inside the case cylinder included', () => {
-    expect(
-      checkCase(
-        { flashHole: { value: 2 }, mass: { value: 11.4 }, waterCapacity: { value: 3.6 } },
-        sheet,
-      ),
-    ).toEqual([])
+    expect(checkCase({ flashHole: { value: 2 }, mass: { value: 11.4 }, waterCapacity: { value: 3.6 } }, sheet)).toEqual(
+      [],
+    )
     expect(checkCase({}, undefined)).toEqual([])
   })
 
   it('reports a flash hole or mass outside the range, and a capacity above the cylinder', () => {
-    const findings = checkCase(
-      { flashHole: { value: 20 }, mass: { value: 0.01 }, waterCapacity: { value: 9 } },
-      sheet,
-    )
-    expect(findings.map((f) => f.finding)).toEqual([
-      'flashHole-range',
-      'mass-range',
-      'capacity-range',
-    ])
+    const findings = checkCase({ flashHole: { value: 20 }, mass: { value: 0.01 }, waterCapacity: { value: 9 } }, sheet)
+    expect(findings.map((f) => f.finding)).toEqual(['flashHole-range', 'mass-range', 'capacity-range'])
   })
 })

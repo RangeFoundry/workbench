@@ -86,12 +86,8 @@ describe('a validation message of a field with its own unit', () => {
 
   it('names the unit the field shows, not the page unit', () => {
     const toG = pickedSystem('mass', us, pickUnit('mass', us, 'g'))
-    expect(fieldError(mass, pickedTyped('mass', us, toG, '0').value, toG, en)).toBe(
-      'Mass must be greater than 0 g.',
-    )
-    expect(fieldError(mass, pickedTyped('mass', us, toG, '0').value, us, en)).toBe(
-      'Mass must be greater than 0 gr.',
-    )
+    expect(fieldError(mass, pickedTyped('mass', us, toG, '0').value, toG, en)).toBe('Mass must be greater than 0 g.')
+    expect(fieldError(mass, pickedTyped('mass', us, toG, '0').value, us, en)).toBe('Mass must be greater than 0 gr.')
     const toGr = pickedSystem('mass', metric, pickUnit('mass', metric, 'gr'))
     expect(fieldError(mass, pickedTyped('mass', metric, toGr, '0').value, toGr, en)).toBe(
       'Mass must be greater than 0 gr.',

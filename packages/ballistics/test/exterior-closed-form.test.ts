@@ -3,12 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { airDensity } from '../src/exterior/atmosphere.ts'
 import { gyroscopicStability } from '../src/exterior/modified.ts'
 import { dynamicStabilityFactor, isStable } from '../src/exterior/stability.ts'
-import {
-  lbPerSqInToKgPerSqM,
-  standardAtmosphere,
-  type TrajectoryInput,
-  trajectory,
-} from '../src/index.ts'
+import { lbPerSqInToKgPerSqM, standardAtmosphere, type TrajectoryInput, trajectory } from '../src/index.ts'
 
 const g = 9.80665
 const deg = Math.PI / 180
@@ -32,9 +27,7 @@ describe('flat-fire drop with a constant drag coefficient', () => {
 
   it('relates the decay constant to a G1 ballistic coefficient in lb/in2', () => {
     // K = 0.00068422 c_d / BC at 1.225 kg/m3, the form factor taken as 1
-    expect(Math.abs((1.225 * Math.PI) / (8 * lbPerSqInToKgPerSqM) / 0.00068422 - 1)).toBeLessThan(
-      1e-5,
-    )
+    expect(Math.abs((1.225 * Math.PI) / (8 * lbPerSqInToKgPerSqM) / 0.00068422 - 1)).toBeLessThan(1e-5)
   })
 
   for (const angle of [0, 0.3]) {
@@ -53,8 +46,7 @@ describe('flat-fire drop with a constant drag coefficient', () => {
       for (const q of points) {
         const x = q.range
         const y =
-          x * Math.tan(th) -
-          (g * (Math.exp(2 * k * x) - 2 * k * x - 1)) / (4 * v0 ** 2 * Math.cos(th) ** 2 * k ** 2)
+          x * Math.tan(th) - (g * (Math.exp(2 * k * x) - 2 * k * x - 1)) / (4 * v0 ** 2 * Math.cos(th) ** 2 * k ** 2)
         expect(Math.abs(q.height / y - 1)).toBeLessThan(1e-3)
         // the form takes all drag along the line of fire; at 1000 m the path is 2 deg steep and the speed differs by 1.04e-3
         expect(Math.abs(q.velocity / (v0 * Math.exp(-k * x)) - 1)).toBeLessThan(1.5e-3)
@@ -172,8 +164,7 @@ describe('flat-fire spin drift of the modified point mass', () => {
     return (kk * (Math.exp(a * x) - a * x - 1)) / (a ** 2 * v0 ** 3)
   }
   it('matches the closed form with constant spin', () => {
-    for (const q of spinCaseDrift(0))
-      expect(Math.abs(q.windage / closed(q.range, 0) - 1)).toBeLessThan(1e-3)
+    for (const q of spinCaseDrift(0)) expect(Math.abs(q.windage / closed(q.range, 0) - 1)).toBeLessThan(1e-3)
   })
 
   it('matches the closed form with spin decaying as the speed', () => {
@@ -294,8 +285,7 @@ describe('linear-theory stability: yaw modes of the rifle-scale case', () => {
   }
   // turning rates in rad per caliber of travel
   const pp = (i.axialInertia / i.transverseInertia) * ((i.spin * d) / v)
-  const m =
-    (i.density * (Math.PI / 4) * d ** 2 * d ** 3 * i.momentSlope) / (2 * i.transverseInertia)
+  const m = (i.density * (Math.PI / 4) * d ** 2 * d ** 3 * i.momentSlope) / (2 * i.transverseInertia)
   const root = Math.sqrt(pp ** 2 - 4 * m)
   const fast = (pp + root) / 2
   const slow = (pp - root) / 2

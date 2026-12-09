@@ -12,10 +12,7 @@ const GROUPS = 3
 const file = [
   'string,velocity,velocityUnit',
   ...Array.from({ length: STEPS * GROUPS }, (_, k) =>
-    Array.from(
-      { length: 5 },
-      (_, i) => `S${k + 1},${2700 + 25 * Math.floor(k / GROUPS) + 3 * i},fps`,
-    ).join('\n'),
+    Array.from({ length: 5 }, (_, i) => `S${k + 1},${2700 + 25 * Math.floor(k / GROUPS) + 3 * i},fps`).join('\n'),
   ),
 ].join('\n')
 
@@ -93,8 +90,7 @@ export async function openLadderGroups(page: Page) {
     await expect(ladder.or(strip).first()).toBeVisible()
     if (await strip.count()) {
       // the strip toggles the sheet: a retry after a click that opened it must not close it
-      if ((await strip.getAttribute('aria-expanded')) !== 'true')
-        await strip.click({ timeout: 2000 })
+      if ((await strip.getAttribute('aria-expanded')) !== 'true') await strip.click({ timeout: 2000 })
       await page.getByRole('tab', { name: 'Ladder', exact: true }).click({ timeout: 2000 })
     }
     await expect(ladder).toBeVisible({ timeout: 2000 })

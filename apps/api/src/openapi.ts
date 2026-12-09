@@ -35,36 +35,25 @@ const segments = (url: string) => url.split('/').filter((s) => s && !/^v\d+$/.te
 const operationId = (method: string, url: string) =>
   method +
   segments(url)
-    .map((s) =>
-      s.startsWith('{') ? `By${capital(s.slice(1, -1))}` : s.split('-').map(capital).join(''),
-    )
+    .map((s) => (s.startsWith('{') ? `By${capital(s.slice(1, -1))}` : s.split('-').map(capital).join('')))
     .join('')
 
 /** The groups of the reference, by the first path segment of a route. */
 const tags = [
   {
     name: 'Records',
-    description:
-      'Cartridges with their C.I.P. sheet values, manufacturers, powders, primers, bullets and cases.',
+    description: 'Cartridges with their C.I.P. sheet values, manufacturers, powders, primers, bullets and cases.',
     segments: ['cartridges', 'manufacturers', 'powders', 'primers', 'bullets', 'cases'],
   },
   {
     name: 'Competition',
     description:
       'Federations, disciplines, target faces and their mapping, caliber classes and event types with their scoring.',
-    segments: [
-      'federations',
-      'disciplines',
-      'target-faces',
-      'target-mappings',
-      'caliber-classes',
-      'event-types',
-    ],
+    segments: ['federations', 'disciplines', 'target-faces', 'target-mappings', 'caliber-classes', 'event-types'],
   },
   {
     name: 'Exterior',
-    description:
-      'Trajectories, truing to observed drops or velocities, range strings and gyroscopic stability.',
+    description: 'Trajectories, truing to observed drops or velocities, range strings and gyroscopic stability.',
     segments: ['exterior'],
   },
   {
@@ -97,8 +86,7 @@ const errorBody: JsonSchema = {
     },
     detail: {
       type: 'object',
-      description:
-        'A truing answer: the refusal of the trajectory that stopped the fit, its `code` and `params`.',
+      description: 'A truing answer: the refusal of the trajectory that stopped the fit, its `code` and `params`.',
     },
     issues: {
       type: 'array',

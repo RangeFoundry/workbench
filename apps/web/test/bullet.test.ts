@@ -142,9 +142,7 @@ it("puts typed values into the record and leaves the record's own values alone",
   expect(typed.mass.value).toBeCloseTo(9.5, 9)
   expect(typed.diameter?.value).toBeCloseTo(7.85, 9)
   expect(typed.length?.value).toBeCloseTo(30, 9)
-  const bcs = Object.fromEntries(
-    (typed.ballisticCoefficients ?? []).map((c) => [c.dragModel, c.value]),
-  )
+  const bcs = Object.fromEntries((typed.ballisticCoefficients ?? []).map((c) => [c.dragModel, c.value]))
   expect(bcs.G7).toBeCloseTo(0.3, 9)
   expect(bcs.G1).toBeCloseTo(0.55, 9)
   expect(typed.name).toBe(r.name)
@@ -219,9 +217,7 @@ it('keeps of a typed base form only what that form has', () => {
   expect(hollow.base?.cavityDiameter?.value).toBeCloseTo(3, 9)
   expect(hollow.base?.diameter).toEqual({ value: 5.8 })
   // a cavity typed for a form without one is dropped
-  expect(typedBullet(r, { bulletCavityDiameter: 3e-3 }, 'boat-tail').base?.cavityDiameter).toBe(
-    undefined,
-  )
+  expect(typedBullet(r, { bulletCavityDiameter: 3e-3 }, 'boat-tail').base?.cavityDiameter).toBe(undefined)
   // the record's own form typed again: the record
   expect(typedBullet(r, {}, 'boat-tail')).toEqual(r)
 })
@@ -240,18 +236,10 @@ it('draws the bullet with the typed base form and its dimensions', () => {
     return outline.volume
   }
   const flat = volume(targetBullet)
-  const tailed = typedBullet(
-    targetBullet,
-    { bulletBaseLength: 6e-3, bulletBaseDiameter: 6.2e-3 },
-    'boat-tail',
-  )
+  const tailed = typedBullet(targetBullet, { bulletBaseLength: 6e-3, bulletBaseDiameter: 6.2e-3 }, 'boat-tail')
   expect(tailed.base).toMatchObject({ type: 'boat-tail' })
   // a boat tail takes volume off the base: the bullet seats with more volume behind it
   expect(volume(tailed)).toBeLessThan(flat)
-  const longer = typedBullet(
-    tailed,
-    { bulletBaseLength: 7e-3, bulletBaseDiameter: 6.2e-3 },
-    'boat-tail',
-  )
+  const longer = typedBullet(tailed, { bulletBaseLength: 7e-3, bulletBaseDiameter: 6.2e-3 }, 'boat-tail')
   expect(volume(longer)).toBeLessThan(volume(tailed))
 })

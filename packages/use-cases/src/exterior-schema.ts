@@ -43,15 +43,11 @@ const drag = z
         )
         .min(1)
         .max(10)
-        .describe(
-          'Velocity bands of the ballistic coefficient. A single coefficient is one band with minVelocity 0.',
-        ),
+        .describe('Velocity bands of the ballistic coefficient. A single coefficient is one band with minVelocity 0.'),
       reference: z
         .enum(['icao', 'metro'])
         .optional()
-        .describe(
-          'Reference atmosphere the published coefficient states. Stored only, it does not scale the drag.',
-        ),
+        .describe('Reference atmosphere the published coefficient states. Stored only, it does not scale the drag.'),
       interpolation: interpolation.optional().describe(interpolationText),
     }),
     z.strictObject({
@@ -73,14 +69,10 @@ const aerodynamics = z
       .describe(
         `Overturning-moment slope, 1/rad, positive, estimated from the stability factor when absent. ${overMach}`,
       ),
-    magnusForceSlope: coefficient
-      .optional()
-      .describe(`Magnus-force slope, 1/rad, default 0. ${overMach}`),
+    magnusForceSlope: coefficient.optional().describe(`Magnus-force slope, 1/rad, default 0. ${overMach}`),
     spinDamping: coefficient
       .optional()
-      .describe(
-        `Spin-damping coefficient, dimensionless and negative, constant spin when absent. ${overMach}`,
-      ),
+      .describe(`Spin-damping coefficient, dimensionless and negative, constant spin when absent. ${overMach}`),
     axialInertia: z
       .number()
       .optional()
@@ -88,25 +80,17 @@ const aerodynamics = z
     transverseInertia: z
       .number()
       .optional()
-      .describe(
-        'Transverse moment of inertia about the center of mass, kg m2, estimated when absent.',
-      ),
+      .describe('Transverse moment of inertia about the center of mass, kg m2, estimated when absent.'),
   })
   .describe('Aerodynamic coefficients of the modified point mass, ignored by the point mass model.')
 
 const projectile = z.strictObject({
-  mass: z
-    .number()
-    .max(stabilityBounds.mass[1])
-    .describe(`Projectile mass, kg, at most ${stabilityBounds.mass[1]}.`),
+  mass: z.number().max(stabilityBounds.mass[1]).describe(`Projectile mass, kg, at most ${stabilityBounds.mass[1]}.`),
   diameter: z
     .number()
     .max(stabilityBounds.diameter[1])
     .describe(`Reference diameter, m, at most ${stabilityBounds.diameter[1]}.`),
-  length: z
-    .number()
-    .optional()
-    .describe('Projectile length, m. Stability, spin drift and jump need it.'),
+  length: z.number().optional().describe('Projectile length, m. Stability, spin drift and jump need it.'),
   drag,
   aerodynamics: aerodynamics.optional(),
 })
@@ -126,19 +110,14 @@ const wind = z
     z.strictObject({
       endDistance: z
         .number()
-        .describe(
-          'Horizontal distance where the segment ends, m. The last segment extends to infinity.',
-        ),
+        .describe('Horizontal distance where the segment ends, m. The last segment extends to infinity.'),
       speed: z.number().describe('Horizontal wind speed, m/s.'),
       fromDirection: z
         .number()
         .describe(
           'Direction the wind blows from, rad clockwise from the line of fire: 0 headwind, pi/2 from the right.',
         ),
-      vertical: z
-        .number()
-        .optional()
-        .describe('Vertical wind component, m/s, positive up, default 0.'),
+      vertical: z.number().optional().describe('Vertical wind component, m/s, positive up, default 0.'),
     }),
   )
   .max(20)
@@ -178,9 +157,7 @@ export type AerodynamicsSchema = z.ZodObject<
   z.core.$strict
 >
 /** The zod type of how a drag table or curve is read between nodes. */
-export type InterpolationSchema = z.ZodOptional<
-  z.ZodEnum<{ linear: 'linear'; 'monotone-cubic': 'monotone-cubic' }>
->
+export type InterpolationSchema = z.ZodOptional<z.ZodEnum<{ linear: 'linear'; 'monotone-cubic': 'monotone-cubic' }>>
 
 /** The zod shape of `shot`, the muzzle state of one trajectory. */
 export type ShotShape = {
@@ -198,10 +175,7 @@ export type ShotShape = {
                   kind: z.ZodLiteral<'bc'>
                   model: z.ZodEnum<{ [K in DragModel]: K }>
                   bands: z.ZodArray<
-                    z.ZodObject<
-                      { ballisticCoefficient: z.ZodNumber; minVelocity: z.ZodNumber },
-                      z.core.$strict
-                    >
+                    z.ZodObject<{ ballisticCoefficient: z.ZodNumber; minVelocity: z.ZodNumber }, z.core.$strict>
                   >
                   reference: z.ZodOptional<z.ZodEnum<{ icao: 'icao'; metro: 'metro' }>>
                   interpolation: InterpolationSchema
@@ -248,10 +222,7 @@ export type ShotShape = {
   lookAngle: z.ZodOptional<z.ZodNumber>
   wind: z.ZodOptional<WindSchema>
   site: z.ZodOptional<
-    z.ZodObject<
-      { latitude: z.ZodOptional<z.ZodNumber>; azimuth: z.ZodOptional<z.ZodNumber> },
-      z.core.$strict
-    >
+    z.ZodObject<{ latitude: z.ZodOptional<z.ZodNumber>; azimuth: z.ZodOptional<z.ZodNumber> }, z.core.$strict>
   >
   zero: z.ZodUnion<
     readonly [
@@ -279,9 +250,7 @@ export type ExteriorOptionsShape = {
   spinDrift: z.ZodOptional<z.ZodBoolean>
   jump: z.ZodOptional<z.ZodBoolean>
   zeroTolerance: z.ZodOptional<z.ZodNumber>
-  model: z.ZodOptional<
-    z.ZodEnum<{ 'point-mass': 'point-mass'; 'modified-point-mass': 'modified-point-mass' }>
-  >
+  model: z.ZodOptional<z.ZodEnum<{ 'point-mass': 'point-mass'; 'modified-point-mass': 'modified-point-mass' }>>
   maxYaw: z.ZodOptional<z.ZodNumber>
 }
 
@@ -302,13 +271,8 @@ const shotParser = z
       ),
     firearm: z
       .strictObject({
-        sightHeight: z
-          .number()
-          .describe('Height of the line of sight above the bore axis at the muzzle, m.'),
-        sightOffset: z
-          .number()
-          .optional()
-          .describe('Sight to the right of the bore, m, default 0.'),
+        sightHeight: z.number().describe('Height of the line of sight above the bore axis at the muzzle, m.'),
+        sightOffset: z.number().optional().describe('Sight to the right of the bore, m, default 0.'),
         twist: z.number().optional().describe('Twist length per turn, m.'),
         twistHand: z
           .enum(['right', 'left'])
@@ -317,16 +281,11 @@ const shotParser = z
       })
       .describe('Sight position, twist and twist direction of the firearm.'),
     air: air.describe('Station air at the firing point.'),
-    lookAngle: angle()
-      .optional()
-      .describe('Angle of the line of sight above the horizontal, rad, default 0.'),
+    lookAngle: angle().optional().describe('Angle of the line of sight above the horizontal, rad, default 0.'),
     wind: wind.optional().describe('Wind by horizontal distance segment, default none.'),
     site: z
       .strictObject({
-        latitude: z
-          .number()
-          .optional()
-          .describe('Latitude, rad, positive north. Coriolis is applied only with it.'),
+        latitude: z.number().optional().describe('Latitude, rad, positive north. Coriolis is applied only with it.'),
         azimuth: z
           .number()
           .optional()
@@ -346,9 +305,7 @@ const shotParser = z
         }),
         z.strictObject({
           elevationAngle: angle().describe('Angle of the bore above the line of sight, rad.'),
-          windageAngle: angle().describe(
-            'Angle of the bore to the right of the line of sight, rad.',
-          ),
+          windageAngle: angle().describe('Angle of the bore to the right of the line of sight, rad.'),
         }),
       ])
       .describe('Zero conditions, from which the bore angles are searched, or the bore angles.'),
@@ -356,10 +313,7 @@ const shotParser = z
   .describe('Projectile, muzzle velocity, firearm, air, wind, site and zero of the shot.')
 
 /** The muzzle state of one trajectory: projectile, muzzle velocity, firearm, air, wind, site and zero. */
-export const shot: z.ZodObject<ShotShape, z.core.$strict> = shotParser satisfies Exact<
-  typeof shot,
-  typeof shotParser
->
+export const shot: z.ZodObject<ShotShape, z.core.$strict> = shotParser satisfies Exact<typeof shot, typeof shotParser>
 
 const exteriorOptionsParser = z.strictObject({
   relativeTolerance: z
@@ -378,30 +332,11 @@ const exteriorOptionsParser = z.strictObject({
     .describe(
       'Absolute error tolerance of the integrator, m for positions and m/s for velocities. Default 1e-6 for a trajectory, 1e-9 for truing and range strings.',
     ),
-  maxTime: z
-    .number()
-    .positive()
-    .max(120)
-    .optional()
-    .describe('Time of flight at which the run stops, s, default 120.'),
-  gravity: z
-    .number()
-    .positive()
-    .max(20)
-    .optional()
-    .describe('Constant gravity, m/s2, default 9.80665.'),
-  coriolis: z
-    .boolean()
-    .optional()
-    .describe('Apply the Coriolis acceleration, default true. It needs a site latitude.'),
-  spinDrift: z
-    .boolean()
-    .optional()
-    .describe('Add spin drift, default true. It needs length, twist and twist hand.'),
-  jump: z
-    .boolean()
-    .optional()
-    .describe('Add aerodynamic jump, default true. It needs length, twist and twist hand.'),
+  maxTime: z.number().positive().max(120).optional().describe('Time of flight at which the run stops, s, default 120.'),
+  gravity: z.number().positive().max(20).optional().describe('Constant gravity, m/s2, default 9.80665.'),
+  coriolis: z.boolean().optional().describe('Apply the Coriolis acceleration, default true. It needs a site latitude.'),
+  spinDrift: z.boolean().optional().describe('Add spin drift, default true. It needs length, twist and twist hand.'),
+  jump: z.boolean().optional().describe('Add aerodynamic jump, default true. It needs length, twist and twist hand.'),
   zeroTolerance: z
     .number()
     .min(1e-10)
@@ -410,10 +345,7 @@ const exteriorOptionsParser = z.strictObject({
     .describe(
       'Largest miss of the zero search in height and windage, m. Default 1e-6 for a trajectory, 1e-9 for truing and range strings.',
     ),
-  model: z
-    .enum(['point-mass', 'modified-point-mass'])
-    .optional()
-    .describe('Trajectory model, default point-mass.'),
+  model: z.enum(['point-mass', 'modified-point-mass']).optional().describe('Trajectory model, default point-mass.'),
   maxYaw: z
     .number()
     .positive()
@@ -422,8 +354,10 @@ const exteriorOptionsParser = z.strictObject({
     .describe('Largest yaw of repose before a modified point mass run stops, rad, default 0.1.'),
 })
 /** Integrator and model options of every exterior request. */
-export const exteriorOptions: z.ZodObject<ExteriorOptionsShape, z.core.$strict> =
-  exteriorOptionsParser satisfies Exact<typeof exteriorOptions, typeof exteriorOptionsParser>
+export const exteriorOptions: z.ZodObject<ExteriorOptionsShape, z.core.$strict> = exteriorOptionsParser satisfies Exact<
+  typeof exteriorOptions,
+  typeof exteriorOptionsParser
+>
 
 const trajectoryBodyParser = z
   .strictObject({
@@ -463,9 +397,7 @@ const truingBodyParser = z
         z.strictObject({
           kind: z
             .enum(['height', 'elevationHold', 'velocity'])
-            .describe(
-              'Observed quantity: height above the line of sight, elevation hold or speed.',
-            ),
+            .describe('Observed quantity: height above the line of sight, elevation hold or speed.'),
           range: z.number().min(0).max(1e5).describe('Slant range of the observation, m.'),
           value: z
             .number()
@@ -475,9 +407,7 @@ const truingBodyParser = z
           standardUncertainty: z
             .number()
             .optional()
-            .describe(
-              'One standard deviation in the unit of value. Give it for all observations or none.',
-            ),
+            .describe('One standard deviation in the unit of value. Give it for all observations or none.'),
         }),
       )
       .min(1)
@@ -489,9 +419,7 @@ const truingBodyParser = z
           kind: z.literal('muzzleVelocity').describe('Fit the muzzle velocity.'),
         }),
         z.strictObject({
-          kind: z
-            .literal('drag')
-            .describe('Fit a drag factor that multiplies the drag coefficient.'),
+          kind: z.literal('drag').describe('Fit a drag factor that multiplies the drag coefficient.'),
           knots: z
             .array(z.number().positive().max(10))
             .min(2)
@@ -519,9 +447,7 @@ const truingBodyParser = z
           .min(1)
           .max(1e6)
           .optional()
-          .describe(
-            'Largest condition number of the column-scaled Jacobian, dimensionless, default 1e3.',
-          ),
+          .describe('Largest condition number of the column-scaled Jacobian, dimensionless, default 1e3.'),
       })
       .optional()
       .describe('Trajectory options of every evaluation and the limits of the fit.'),

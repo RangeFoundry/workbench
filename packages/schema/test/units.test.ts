@@ -27,8 +27,7 @@ describe('unit table', () => {
   })
 
   it.each(kinds)('round-trips %s', (kind) => {
-    for (const x of [-12.5, 0, 0.001, 1, 7.823, 3450.5])
-      expect(fromSi(kind, toSi(kind, x))).toBeCloseTo(x, 9)
+    for (const x of [-12.5, 0, 0.001, 1, 7.823, 3450.5]) expect(fromSi(kind, toSi(kind, x))).toBeCloseTo(x, 9)
   })
 
   it('keeps the quantities that are stored in their SI unit unchanged', () => {

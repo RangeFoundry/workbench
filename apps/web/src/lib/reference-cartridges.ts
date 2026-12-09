@@ -26,8 +26,7 @@ export type ReferenceCartridgeInput = {
 export function cartridgeDimensions(
   c: Pick<CartridgeDetail, 'id' | 'name' | 'values'>,
 ): ReferenceCartridge | undefined {
-  const get = (symbol: string) =>
-    c.values.find((v) => v.side === 'cartridge' && v.symbol === symbol)?.value
+  const get = (symbol: string) => c.values.find((v) => v.side === 'cartridge' && v.symbol === symbol)?.value
   const caseLengthMm = get('L3')
   const rimDiameterMm = get('R1')
   const baseDiameterMm = get('P1')
@@ -44,9 +43,7 @@ export function cartridgeDimensions(
 }
 
 /** Resolves candidate catalogue cartridges matching the active caliber chip, load or user's own cartridges. */
-export async function referenceCartridgesFor(
-  input: ReferenceCartridgeInput,
-): Promise<ReferenceCartridge[]> {
+export async function referenceCartridgesFor(input: ReferenceCartridgeInput): Promise<ReferenceCartridge[]> {
   const [loadCartridge, mine] = await Promise.all([
     loadCartridgeId(input.loadId),
     ownCartridges().catch(() => new Set<string>()),
@@ -54,9 +51,7 @@ export async function referenceCartridgesFor(
   const ids = await candidateIds(input, loadCartridge, mine)
   if (!ids.length) return []
   const records = await Promise.all(
-    ids
-      .slice(0, MAX_CARTRIDGES)
-      .map((id) => fetchRecord<CartridgeDetail>('cartridges', id).catch(() => undefined)),
+    ids.slice(0, MAX_CARTRIDGES).map((id) => fetchRecord<CartridgeDetail>('cartridges', id).catch(() => undefined)),
   )
   return records.flatMap((r) => {
     const dims = r ? cartridgeDimensions(r) : undefined

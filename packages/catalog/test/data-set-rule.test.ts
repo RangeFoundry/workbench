@@ -59,9 +59,7 @@ describe('dataSetRule', () => {
       'sources/test-set-source.json: license is missing, set.json says CC-BY-SA-4.0',
       `sources/test-set-source.json: url is https://example.org/elsewhere, set.json says ${url}`,
     ])
-    expect(dataSetRule(set, undefined, [], new Map())).toEqual([
-      'sources/test-set-source.json: missing',
-    ])
+    expect(dataSetRule(set, undefined, [], new Map())).toEqual(['sources/test-set-source.json: missing'])
   })
 
   it('refuses a record that cites another source beside the set source', () => {

@@ -33,15 +33,7 @@ function isSafetyAccepted() {
 export const openSafety = () => window.dispatchEvent(new Event(openEvent))
 
 /** The notice in the language of `say` (English from its catalog for English), with the line that English binds when `bound`. */
-function SafetyText({
-  say,
-  lang,
-  bound,
-}: {
-  say: (text: MessageDescriptor) => string
-  lang: string
-  bound: boolean
-}) {
+function SafetyText({ say, lang, bound }: { say: (text: MessageDescriptor) => string; lang: string; bound: boolean }) {
   return (
     <div lang={lang}>
       {bound && <p className="safety-binding">{say(safety.binding)}</p>}
@@ -154,12 +146,7 @@ export function SafetyDialog() {
       // the first focus is on the text, not on a button that Enter would press, and focusable so the keys scroll it
       bodyProps={{ tabIndex: 0, 'data-autofocus': true, className: 'safety-text' }}
       footer={
-        <SafetyActions
-          required={required}
-          onAccept={accept}
-          onDecline={decline}
-          onClose={() => setOpened(false)}
-        />
+        <SafetyActions required={required} onAccept={accept} onDecline={decline} onClose={() => setOpened(false)} />
       }
     >
       <div className="safety-columns">
@@ -171,13 +158,7 @@ export function SafetyDialog() {
 }
 
 /** An amber outline and icon with ink text (`.safety-light` in globals.css); labeled from 75em, icon only in the phone top bar, screen only. */
-export function SafetyBarButton({
-  iconOnly = false,
-  className,
-}: {
-  iconOnly?: boolean
-  className?: string
-}) {
+export function SafetyBarButton({ iconOnly = false, className }: { iconOnly?: boolean; className?: string }) {
   const icon = <NavIcon name="safety" />
   const { i18n } = useLingui()
   return iconOnly ? (

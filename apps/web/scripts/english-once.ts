@@ -33,12 +33,8 @@ function moduleGraph(src: string) {
     const run = (spec: string | undefined) => {
       if (!spec || !/^(\.|@\/)/.test(spec)) return
       const bare = spec.split('?')[0] as string
-      const base = bare.startsWith('@/')
-        ? path.join(src, bare.slice(2))
-        : path.resolve(f.parentPath, bare)
-      const target = [base, `${base}.ts`, `${base}.tsx`].find(
-        (c) => /\.tsx?$/.test(c) && existsSync(c),
-      )
+      const base = bare.startsWith('@/') ? path.join(src, bare.slice(2)) : path.resolve(f.parentPath, bare)
+      const target = [base, `${base}.ts`, `${base}.tsx`].find((c) => /\.tsx?$/.test(c) && existsSync(c))
       if (target) importers.set(target, (importers.get(target) ?? new Set()).add(file))
     }
     const catalogs = new Map<string, string>()
@@ -47,18 +43,14 @@ function moduleGraph(src: string) {
         if (node.importKind === 'type') return
         run(node.source.value)
         const [first] = node.specifiers
-        if (
-          first?.type === 'ImportDefaultSpecifier' &&
-          /^\..*\/locales\/en\/.+\.json$/.test(node.source.value)
-        )
+        if (first?.type === 'ImportDefaultSpecifier' && /^\..*\/locales\/en\/.+\.json$/.test(node.source.value))
           catalogs.set(first.local.name, path.resolve(f.parentPath, node.source.value))
       },
       ExportNamedDeclaration: (node) => run(node.source?.value),
       ExportAllDeclaration: (node) => run(node.source.value),
       ImportExpression: (node) => run(literal(node.source)),
       NewExpression: (node) => {
-        if (node.callee.type === 'Identifier' && node.callee.name === 'URL')
-          run(literal(node.arguments[0]))
+        if (node.callee.type === 'Identifier' && node.callee.name === 'URL') run(literal(node.arguments[0]))
       },
     }).visit(program)
     // top level only: a call inside a function may run after the module's texts render, or never
@@ -83,8 +75,7 @@ function moduleGraph(src: string) {
   return covered
 }
 
-const idsOf = (catalog: string) =>
-  new Set(Object.keys(JSON.parse(readFileSync(catalog, 'utf8')).messages))
+const idsOf = (catalog: string) => new Set(Object.keys(JSON.parse(readFileSync(catalog, 'utf8')).messages))
 
 /** The ids `file` may drop the English of: a module of a `preloaded` package, that package's catalog; a module of `src`, its own catalog (`scripts/english-catalogs.mts`) when that is loaded wherever the module runs. */
 const graphs = new Map<string, ReturnType<typeof moduleGraph>>()
@@ -92,11 +83,7 @@ const idsFor = (src: string, preloaded: Preloaded[], file: string) => {
   const pkg = preloaded.find((p) => file.startsWith(`${p.dir}${path.sep}`))
   if (pkg) return idsOf(pkg.catalog)
   if (!/\.tsx?$/.test(file) || !file.startsWith(src)) return null
-  const catalog = path.join(
-    src,
-    'locales/en',
-    `${path.relative(src, file).replace(/\.tsx?$/, '')}.json`,
-  )
+  const catalog = path.join(src, 'locales/en', `${path.relative(src, file).replace(/\.tsx?$/, '')}.json`)
   const covered = graphs.get(src) ?? moduleGraph(src)
   graphs.set(src, covered)
   return existsSync(catalog) && covered(file, catalog) ? idsOf(catalog) : null
@@ -116,12 +103,7 @@ export const englishOnce = (src: string, preloaded: Preloaded[] = []): Plugin =>
     const drop = (properties: Property[], descriptorId: string | undefined) => {
       const i = properties.findIndex((p) => named(p, 'message'))
       const p = properties[i]
-      if (
-        !p ||
-        descriptorId === undefined ||
-        !ids.has(descriptorId) ||
-        value(properties, 'message') === undefined
-      )
+      if (!p || descriptorId === undefined || !ids.has(descriptorId) || value(properties, 'message') === undefined)
         return
       const before = properties[i - 1]
       const after = properties[i + 1]
@@ -147,8 +129,7 @@ export const englishOnce = (src: string, preloaded: Preloaded[] = []): Plugin =>
     let out = code
     for (const [start, end] of cuts.sort((a, b) => b[0] - a[0])) {
       // a cut must hold the property it drops: offsets that are not the code's would corrupt the module
-      if (!/^[\s,]*message\s*:/.test(out.slice(start, end)))
-        this.error(`${file}: no message at ${start}`)
+      if (!/^[\s,]*message\s*:/.test(out.slice(start, end))) this.error(`${file}: no message at ${start}`)
       out = out.slice(0, start) + out.slice(end)
     }
     return { code: out, map: null }

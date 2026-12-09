@@ -72,9 +72,7 @@ function follows(
     known = true
     if (
       // group 1 always takes part in a match
-      readings(number ?? '').some(
-        (n) => Math.abs(n * factor - figure.value) <= tolerance * Math.abs(figure.value),
-      )
+      readings(number ?? '').some((n) => Math.abs(n * factor - figure.value) <= tolerance * Math.abs(figure.value))
     )
       return true
   }
@@ -95,10 +93,7 @@ const figureAt = (
   kind: Printed,
   figure: { value?: number | undefined; raw: string; assumedUnit?: string | undefined },
   twist = false,
-): Figure[] =>
-  figure.value === undefined
-    ? []
-    : [{ path, kind, twist, figure: { ...figure, value: figure.value } }]
+): Figure[] => (figure.value === undefined ? [] : [{ path, kind, twist, figure: { ...figure, value: figure.value } }])
 
 /** The printed figures of charge `i` of a load. */
 function chargeFigures(c: PublishedLoad['charges'][number], i: number): Figure[] {
@@ -136,9 +131,7 @@ function checkPressureUnits(l: PublishedLoad, where: string, errors: string[]) {
   for (const [i, c] of l.charges.entries()) {
     const p = c.pressure
     if (p && /[a-z]/i.test(p.peak.raw) && !p.peak.raw.toLowerCase().includes(p.unit.toLowerCase()))
-      errors.push(
-        `${where}: loads ${l.id}: charges.${i}.pressure.unit ${p.unit} is not in "${p.peak.raw}"`,
-      )
+      errors.push(`${where}: loads ${l.id}: charges.${i}.pressure.unit ${p.unit} is not in "${p.peak.raw}"`)
   }
 }
 
@@ -146,9 +139,7 @@ function checkPressureUnits(l: PublishedLoad, where: string, errors: string[]) {
 function checkPrintedFigures(l: PublishedLoad, where: string, errors: string[]) {
   for (const { path, kind, twist, figure } of figures(l))
     if (!follows(kind, figure, twist))
-      errors.push(
-        `${where}: loads ${l.id}: ${path}: value ${figure.value} does not follow "${figure.raw}"`,
-      )
+      errors.push(`${where}: loads ${l.id}: ${path}: value ${figure.value} does not follow "${figure.raw}"`)
 }
 
 /** The record id a reference names, or the reference as it is. */
@@ -175,21 +166,16 @@ function checkLoadPrimers(l: PublishedLoad, where: string, known: Known, errors:
   const { records = [], size, magnum } = l.primer ?? {}
   for (const ref of records) {
     const record = known.primers.get(refId(ref))
-    const messages = record
-      ? primerDifferences(record, { size, magnum })
-      : [`unknown primer "${ref}"`]
+    const messages = record ? primerDifferences(record, { size, magnum }) : [`unknown primer "${ref}"`]
     for (const message of messages) errors.push(`${where}: loads ${l.id}: ${message}`)
   }
 }
 
 /** The references of one load: bullet, powder and primers exist, and a printed size agrees with them. */
 function checkLoadReferences(l: PublishedLoad, where: string, known: Known, errors: string[]) {
-  const unknown = (field: string, ref: string) =>
-    errors.push(`${where}: loads ${l.id}: unknown ${field} "${ref}"`)
-  if (l.bullet.record !== undefined && !known.bullets.has(refId(l.bullet.record)))
-    unknown('bullet', l.bullet.record)
-  if (l.powder.record !== undefined && !known.powders.has(refId(l.powder.record)))
-    unknown('powder', l.powder.record)
+  const unknown = (field: string, ref: string) => errors.push(`${where}: loads ${l.id}: unknown ${field} "${ref}"`)
+  if (l.bullet.record !== undefined && !known.bullets.has(refId(l.bullet.record))) unknown('bullet', l.bullet.record)
+  if (l.powder.record !== undefined && !known.powders.has(refId(l.powder.record))) unknown('powder', l.powder.record)
   checkLoadPrimers(l, where, known, errors)
 }
 
@@ -199,8 +185,7 @@ function checkLoadOrder(file: PublishedLoads, where: string, errors: string[]) {
   let previous: string | undefined
   for (const [i, id] of ids.entries()) {
     if (ids.indexOf(id) !== i) errors.push(`${where}: duplicate load id "${id}"`)
-    else if (previous !== undefined && previous > id)
-      errors.push(`${where}: load "${id}" is not in id order`)
+    else if (previous !== undefined && previous > id) errors.push(`${where}: load "${id}" is not in id order`)
     previous = id
   }
 }
@@ -230,14 +215,11 @@ export function checkPublishedLoads(
   for (const { folder, file } of files) {
     const where = `loads/${folder}/${file.id}.json`
     const cartridge = parseRef(file.cartridge)?.id ?? file.cartridge
-    if (cartridge !== folder)
-      errors.push(`${where}: cartridge "${file.cartridge}" is not the folder "${folder}"`)
-    else if (!known.cartridges.has(cartridge))
-      errors.push(`${where}: unknown cartridge "${file.cartridge}"`)
+    if (cartridge !== folder) errors.push(`${where}: cartridge "${file.cartridge}" is not the folder "${folder}"`)
+    else if (!known.cartridges.has(cartridge)) errors.push(`${where}: unknown cartridge "${file.cartridge}"`)
     if (!known.manufacturers.has(file.maker)) errors.push(`${where}: unknown maker "${file.maker}"`)
     const name = file.producedBy === 'customer' ? `${file.maker}-customer` : file.maker
-    if (file.id !== name)
-      errors.push(`${where}: a table produced by the ${file.producedBy} is named "${name}"`)
+    if (file.id !== name) errors.push(`${where}: a table produced by the ${file.producedBy} is named "${name}"`)
     checkLoadOrder(file, where, errors)
     for (const l of file.loads) {
       checkLoadReferences(l, where, known, errors)
@@ -268,8 +250,7 @@ function largest(cartridge: Pick<Cartridge, 'values'>, symbol: string, side?: st
 }
 
 /** Two printed distances agree where both are printed. */
-const sameDistance = (d: number | undefined, e: number | undefined) =>
-  d === undefined || e === undefined || d === e
+const sameDistance = (d: number | undefined, e: number | undefined) => d === undefined || e === undefined || d === e
 
 type Velocity = NonNullable<Charge['velocity']>
 
@@ -408,19 +389,15 @@ const determinant = (m: number[][]): number =>
   m.length === 0
     ? 1
     : (m[0] ?? []).reduce(
-        (s, v, j) =>
-          s + (-1) ** j * v * determinant(m.slice(1).map((row) => row.filter((_x, k) => k !== j))),
+        (s, v, j) => s + (-1) ** j * v * determinant(m.slice(1).map((row) => row.filter((_x, k) => k !== j))),
         0,
       )
 
 /** The solution of the symmetric system `a` x = `b` by Cramer's rule, none where `a` is singular (its determinant below 1e-12 of its diagonal product). */
 function solve(a: number[][], b: number[]): number[] | undefined {
   const d = determinant(a)
-  if (!(Math.abs(d) > 1e-12 * a.reduce((s, row, i) => s * Math.abs(row[i] ?? 0), 1)))
-    return undefined
-  return a.map(
-    (_row, j) => determinant(a.map((row, i) => row.map((v, k) => (k === j ? (b[i] ?? 0) : v)))) / d,
-  )
+  if (!(Math.abs(d) > 1e-12 * a.reduce((s, row, i) => s * Math.abs(row[i] ?? 0), 1))) return undefined
+  return a.map((_row, j) => determinant(a.map((row, i) => row.map((v, k) => (k === j ? (b[i] ?? 0) : v)))) / d)
 }
 
 /** Residual in ln velocity beyond which a row counts linearly (Huber loss): 1.5 %. */
@@ -433,8 +410,7 @@ function tableFit(rows: TableRow[]): number[] | undefined {
   for (const k of [0, 1]) {
     const c = rows.map((r) => r.covariates[k] ?? 0)
     const centre = mean(c)
-    if (Math.max(...c) - Math.min(...c) > 1e-9)
-      for (const [i, row] of x.entries()) row.push((c[i] ?? 0) - centre)
+    if (Math.max(...c) - Math.min(...c) > 1e-9) for (const [i, row] of x.entries()) row.push((c[i] ?? 0) - centre)
   }
   const p = x[0]?.length ?? 0
   let weights = rows.map(() => 1)

@@ -31,11 +31,7 @@ export function holdsSkipped(text: string | undefined) {
 }
 
 /** The first of `name`, `<stem>-2.json`, ... that `read` finds absent or holding only record `id`. */
-export async function folderFileName(
-  name: string,
-  id: string,
-  read: (name: string) => Promise<string | undefined>,
-) {
+export async function folderFileName(name: string, id: string, read: (name: string) => Promise<string | undefined>) {
   const stem = name.replace(/\.json$/, '')
   for (let i = 1; ; i++) {
     const candidate = i === 1 ? name : `${stem}-${i}.json`

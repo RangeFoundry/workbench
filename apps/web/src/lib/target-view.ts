@@ -25,9 +25,7 @@ export function exportSize(photo: { width: number } | undefined, box: ViewBox) {
 
 /** 1, 2, 5 times powers of ten, largest first. */
 const round = (lo: number, hi: number) =>
-  Array.from({ length: hi - lo + 1 }, (_, i) => hi - i).flatMap((e) =>
-    [5, 2, 1].map((m) => m * 10 ** e),
-  )
+  Array.from({ length: hi - lo + 1 }, (_, i) => hi - i).flatMap((e) => [5, 2, 1].map((m) => m * 10 ** e))
 
 /** The printed target's largest size on the sheet, mm. */
 export const printArea = { width: 170, height: 140 }

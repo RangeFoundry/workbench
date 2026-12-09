@@ -58,8 +58,7 @@ beforeAll(() => {
 
 afterAll(() => rmSync(mirror, { recursive: true, force: true }))
 
-const lint = (...args: string[]) =>
-  spawnSync(oxlint, args, { cwd: mirror, encoding: 'utf8', maxBuffer: 64 << 20 })
+const lint = (...args: string[]) => spawnSync(oxlint, args, { cwd: mirror, encoding: 'utf8', maxBuffer: 64 << 20 })
 
 /** The boundary rule a diagnostic names: the `name:` its message starts with, the cycle rule or the type-import rule. */
 const ruleOf = (d: { code: string; message: string; help?: string }) =>
@@ -74,17 +73,13 @@ it('names the rule each forbidden import or global breaks and passes the allowed
   const report = JSON.parse(lint('--format', 'json').stdout) as {
     diagnostics: { filename: string; code: string; message: string; help?: string }[]
   }
-  const found: Record<string, Set<string>> = Object.fromEntries(
-    Object.keys(fixture).map((f) => [f, new Set<string>()]),
-  )
+  const found: Record<string, Set<string>> = Object.fromEntries(Object.keys(fixture).map((f) => [f, new Set<string>()]))
   for (const d of report.diagnostics) {
     const rule = ruleOf(d)
     if (rule) found[d.filename]?.add(rule)
   }
   const expected = Object.fromEntries(Object.entries(fixture).map(([f, { rules }]) => [f, rules]))
-  expect(Object.fromEntries(Object.entries(found).map(([f, r]) => [f, [...r].sort()]))).toEqual(
-    expected,
-  )
+  expect(Object.fromEntries(Object.entries(found).map(([f, r]) => [f, [...r].sort()]))).toEqual(expected)
 })
 
 /** A package that renders React at run time, which the UI base lints with the React and jsx-a11y rules. */
@@ -126,9 +121,7 @@ it('leaves every package with its own config out of the root Oxlint, in the lint
     .map((file) => dirname(file))
     .toSorted()
   const lint: string = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts.lint
-  const ignored = [...lint.matchAll(/--ignore-pattern "(packages\/[^/"]+)\/\*\*"/g)].map(
-    (m) => m[1],
-  )
+  const ignored = [...lint.matchAll(/--ignore-pattern "(packages\/[^/"]+)\/\*\*"/g)].map((m) => m[1])
   const hook = readFileSync(join(root, 'hooks/pre-commit'), 'utf8')
   const skipped = [...hook.matchAll(/':!(packages\/[^/']+)\/'/g)].map((m) => m[1])
   expect(ignored.toSorted()).toEqual(own)

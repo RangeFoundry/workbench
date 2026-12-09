@@ -51,18 +51,14 @@ for (const language of ['en', 'de'] as const)
       expect(response?.status()).toBe(p.prerendered ? 200 : 404)
       // the static fallback of 404.html has the same heading: only the booted app sets the marker
       await expect(page.locator('html[data-hydrated]')).toBeAttached()
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        typeof p.h1 === 'string' ? p.h1 : p.h1[language],
-      )
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(typeof p.h1 === 'string' ? p.h1 : p.h1[language])
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       // the navigation of every page, in the stored language
       const workbench = { en: 'Load workbench', de: 'Werkbank für Laborierungen' }[language]
       // by its name: the not-found page lists the same page
       const navigation = { en: 'Main', de: 'Haupt' }[language]
       await expect(
-        page
-          .getByRole('navigation', { name: navigation, exact: true })
-          .getByRole('link', { name: workbench }),
+        page.getByRole('navigation', { name: navigation, exact: true }).getByRole('link', { name: workbench }),
       ).toBeVisible()
       await page.waitForLoadState('networkidle')
       // the fallback's title is "Page not found"; the app's titles end in its name

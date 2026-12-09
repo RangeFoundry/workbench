@@ -16,14 +16,7 @@ import englishMessages from '../locales/en/lib/cartridge-draft.json' with { type
 import type { CartridgeDetail } from './api-types.ts'
 import { type SymbolSpec, symbolSpecs } from './cartridge-symbols.ts'
 import { fieldError } from './field-error.ts'
-import {
-  close,
-  type FieldSpec,
-  type Fields,
-  fieldOf,
-  siToStored,
-  storedToSi,
-} from './field-spec.ts'
+import { close, type FieldSpec, type Fields, fieldOf, siToStored, storedToSi } from './field-spec.ts'
 import { nth } from './nth.ts'
 import type { UnitSystem } from './units.ts'
 import { type ResolvedCartridge, revisionOf } from './variants.ts'
@@ -82,8 +75,7 @@ function siOf(values: readonly SpecValue[]): Origin['si'] {
   for (const v of values) {
     const key = keyOf(v)
     const s = key && specOf.get(key)
-    if (s && v.value !== undefined)
-      si[s.key] = storedToSi(s.quantity as 'length' | 'angle', v.value)
+    if (s && v.value !== undefined) si[s.key] = storedToSi(s.quantity as 'length' | 'angle', v.value)
   }
   return si
 }
@@ -152,12 +144,7 @@ const enteredValue = (s: CartridgeFieldSpec, si: number): SpecValue => ({
 })
 
 /** The record's value `v` as the design keeps it: itself, the entered value, or nothing once cleared. */
-function keptValue(
-  v: SpecValue,
-  s: CartridgeFieldSpec,
-  si: number | undefined,
-  was: number | undefined,
-) {
+function keptValue(v: SpecValue, s: CartridgeFieldSpec, si: number | undefined, was: number | undefined) {
   if (si === undefined) return was === undefined ? v : undefined
   return close(si, was) ? v : enteredValue(s, si)
 }
@@ -189,16 +176,8 @@ export function layOut(spec: DraftSpec): { list: Figure[]; shown: Figure[] } | u
       const em = screenEm(shown.map((f) => f.drawn))
       const across = Math.max(...shown.map((f) => screenWidth(f.drawn, em)))
       for (const f of shown) {
-        const m = figureModel(
-          f.drawn,
-          'screen',
-          em,
-          across,
-          f.drawn.length === 2 ? regions(spec.values) : [],
-        )
-        const finite = [...m.frame, ...f.drawn.flatMap(({ p }) => p.points.flat())].every(
-          Number.isFinite,
-        )
+        const m = figureModel(f.drawn, 'screen', em, across, f.drawn.length === 2 ? regions(spec.values) : [])
+        const finite = [...m.frame, ...f.drawn.flatMap(({ p }) => p.points.flat())].every(Number.isFinite)
         if (!finite) throw new Error('not finite')
       }
     }
@@ -233,22 +212,12 @@ export function caseVolume(figure: Figure, values: SpecValue[]) {
 }
 
 /** SI, from the resolved values; undefined where the design does not draw, is a shotshell (table VII) or lacks the L3 the seating needs. */
-export function workbenchDesign(
-  d: UserCartridge,
-  resolved: ResolvedCartridge,
-  name: string,
-  system: UnitSystem,
-) {
+export function workbenchDesign(d: UserCartridge, resolved: ResolvedCartridge, name: string, system: UnitSystem) {
   if (resolved.problem) return
   const design = fromUser(d, resolved, system)
   const { fields } = design
   // the designer refuses to draw an invalid or too large field
-  if (
-    fieldSpecs.some(
-      (s) =>
-        fieldError(s, fields[s.key], system, linguiOf('en')) !== undefined || tooLarge(s, fields),
-    )
-  )
+  if (fieldSpecs.some((s) => fieldError(s, fields[s.key], system, linguiOf('en')) !== undefined || tooLarge(s, fields)))
     return
   const spec = draftSpec(design)
   const shown = layOut(spec)?.shown

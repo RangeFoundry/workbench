@@ -68,9 +68,7 @@ export function DataCard({
     const m = [o.minMagnification, o.maxMagnification].filter((x) => x !== undefined)
     const [low, high] = m
     if (low === undefined) return t('n/a')
-    return high === undefined
-      ? t('{magnification}x', { magnification: low })
-      : t('{low} to {high}x', { low, high })
+    return high === undefined ? t('{magnification}x', { magnification: low }) : t('{low} to {high}x', { low, high })
   }
   return (
     <section className="firearm-card" aria-label={t('Data card')}>
@@ -107,10 +105,7 @@ export function DataCard({
                   <Table.Td>{opticName(o.id)}</Table.Td>
                   <Table.Td>{kindLabel(o.kind)}</Table.Td>
                   <Table.Td>
-                    {clickText(
-                      { clickValue: siOf('angle', o.clickValue), clickUnit: o.clickUnit },
-                      system,
-                    ) ?? t('n/a')}
+                    {clickText({ clickValue: siOf('angle', o.clickValue), clickUnit: o.clickUnit }, system) ?? t('n/a')}
                   </Table.Td>
                   <Table.Td>{opt(siOf('angle', o.travel), 'correction')}</Table.Td>
                   <Table.Td>{magnification(o)}</Table.Td>
@@ -147,12 +142,8 @@ export function DataCard({
                 const si = zeroFill(m)
                 const zero = zeroConditions(si, system, m.dragFactorSource, t)
                 const air = [
-                  si.zeroTemperature === undefined
-                    ? ''
-                    : withUnit('temperature', system, si.zeroTemperature),
-                  si.zeroPressure === undefined
-                    ? ''
-                    : withUnit('airPressure', system, si.zeroPressure),
+                  si.zeroTemperature === undefined ? '' : withUnit('temperature', system, si.zeroTemperature),
+                  si.zeroPressure === undefined ? '' : withUnit('airPressure', system, si.zeroPressure),
                   si.zeroHumidity === undefined ? '' : withUnit('percent', system, si.zeroHumidity),
                 ]
                   .filter(Boolean)

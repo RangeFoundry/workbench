@@ -1,12 +1,7 @@
 /** Reads a measured pressure-time trace in the browser, and words why one was refused; loaded on a pick. */
 import type { I18n } from '@lingui/core'
 import type { PressureSensor } from '@rangefoundry/ballistics'
-import {
-  decodeText,
-  type PressureDiagnostic,
-  parsePressureHistory,
-  ReaderError,
-} from '@rangefoundry/importers'
+import { decodeText, type PressureDiagnostic, parsePressureHistory, ReaderError } from '@rangefoundry/importers'
 import { toSi } from '@rangefoundry/units'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import { translateMessage } from './core-messages.ts'
@@ -31,9 +26,7 @@ export async function readTrace(file: File, sensor: PressureSensor): Promise<Mea
   }
 }
 
-const noPositivePressure = msg(
-  'the trace has no pressure above 0; check the sign and the column of the pressure',
-)
+const noPositivePressure = msg('the trace has no pressure above 0; check the sign and the column of the pressure')
 
 const columnNames: Record<'time' | 'pressure', Message> = {
   time: msg('time'),
@@ -55,8 +48,7 @@ const traceMessages: Record<PressureDiagnostic['code'], Message> = {
   tooFewSamples: msg('the trace has fewer than {min} samples'),
 }
 
-const isTraceDiagnostic = (d: { code: string }): d is PressureDiagnostic =>
-  Object.hasOwn(traceMessages, d.code)
+const isTraceDiagnostic = (d: { code: string }): d is PressureDiagnostic => Object.hasOwn(traceMessages, d.code)
 
 /** Why a trace file was not read, in the language of `t`. */
 export function traceErrorText(error: unknown, t: Translator['t'], i18n: I18n): string {

@@ -90,8 +90,7 @@ export async function recordNames(records: readonly UserRecord[]): Promise<NameO
         const name =
           target?.scope === 'user'
             ? own.get(target.id)
-            : target &&
-              (await fetchRecord<{ name?: string }>(kind, target.id).catch(() => undefined))?.name
+            : target && (await fetchRecord<{ name?: string }>(kind, target.id).catch(() => undefined))?.name
         return [key, name ?? ref] as const
       }),
     ),
@@ -113,5 +112,4 @@ export async function saveLoadsCsv() {
 }
 
 /** Saves the firearm list as CSV. */
-export const saveFirearmsCsv = (...args: Parameters<typeof firearmRows>) =>
-  save(firearmRows(...args), 'firearms')
+export const saveFirearmsCsv = (...args: Parameters<typeof firearmRows>) => save(firearmRows(...args), 'firearms')

@@ -108,15 +108,14 @@ export function TargetPrint({
       {layout ? (
         <>
           <p className="print-ruler">
-            <span className="print-ruler-bar" style={{ width: `${layout.ruler.mm}mm` }} />{' '}
-            {layout.ruler.length} {len.symbol}
+            <span className="print-ruler-bar" style={{ width: `${layout.ruler.mm}mm` }} /> {layout.ruler.length}{' '}
+            {len.symbol}
           </p>
           <p className="print-scale">
             {t('Scale {scale}: print at 100 %, not fitted to the page.', {
               scale: scaleText(layout.scale),
             })}
-            {perspective &&
-              ` ${t('The photo keeps its perspective: the scale holds at the center of the view.')}`}
+            {perspective && ` ${t('The photo keeps its perspective: the scale holds at the center of the view.')}`}
           </p>
         </>
       ) : (

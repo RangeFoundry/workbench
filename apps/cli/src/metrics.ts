@@ -13,14 +13,12 @@ type Used = Outcome & { prediction: { velocity: number; pressure: number } }
 export const isUsed = (o: Outcome): o is Used => 'velocity' in o.prediction
 
 /** Relative error of the model's velocity against the printed one, signed: (model - printed) / printed. */
-export const signedVelocityError = (o: Used) =>
-  (o.prediction.velocity - o.row.velocity) / o.row.velocity
+export const signedVelocityError = (o: Used) => (o.prediction.velocity - o.row.velocity) / o.row.velocity
 
 const velocityError = (o: Used) => Math.abs(signedVelocityError(o))
 
 /** Distance of the printed velocity from the model's, as a share of the model's: inside the band model * (1 +/- h) when at most h. */
-const bandDistance = (o: Used) =>
-  Math.abs(o.prediction.velocity - o.row.velocity) / o.prediction.velocity
+const bandDistance = (o: Used) => Math.abs(o.prediction.velocity - o.row.velocity) / o.prediction.velocity
 
 /** Relative error of the model's peak pressure against the printed one in bar, signed as the velocity's; undefined without a printed one. */
 export const signedPressureError = (o: Used) =>
@@ -128,9 +126,7 @@ function quantityElasticity(
   for (const rows of groups) {
     const points = rows.flatMap((o) => {
       const v = values(o)
-      return v
-        ? [{ x: Math.log(o.row.charge), model: Math.log(v[0]), printed: Math.log(v[1]) }]
-        : []
+      return v ? [{ x: Math.log(o.row.charge), model: Math.log(v[0]), printed: Math.log(v[1]) }] : []
     })
     if (new Set(points.map((p) => p.x)).size < 3) continue
     model.push(slopeOf(points.map((p) => [p.x, p.model])))
@@ -162,9 +158,7 @@ function elasticityOf(used: readonly Used[]) {
   return {
     velocity: quantityElasticity(list, (o) => [o.prediction.velocity, o.row.velocity]),
     pressure: quantityElasticity(list, (o) =>
-      o.row.pressure !== undefined && o.prediction.pressure > 0
-        ? [o.prediction.pressure, o.row.pressure]
-        : undefined,
+      o.row.pressure !== undefined && o.prediction.pressure > 0 ? [o.prediction.pressure, o.row.pressure] : undefined,
     ),
   }
 }
@@ -274,9 +268,7 @@ function grouped(items: readonly Outcome[], key: (o: Outcome) => string, halfWid
     groups.set(key(o), list)
   }
   return Object.fromEntries(
-    [...groups]
-      .toSorted(([a], [b]) => compareKeys(a, b))
-      .map(([name, list]) => [name, metricsOf(list, halfWidth)]),
+    [...groups].toSorted(([a], [b]) => compareKeys(a, b)).map(([name, list]) => [name, metricsOf(list, halfWidth)]),
   )
 }
 
@@ -335,8 +327,7 @@ export function evaluate(
   }
 }
 
-const difference = (a: number | undefined, b: number | undefined) =>
-  a === undefined || b === undefined ? null : b - a
+const difference = (a: number | undefined, b: number | undefined) => (a === undefined || b === undefined ? null : b - a)
 
 /** The change of every metric from `baseline` to `candidate`. */
 export function changeOf(baseline: Metrics | undefined, candidate: Metrics | undefined): Change {

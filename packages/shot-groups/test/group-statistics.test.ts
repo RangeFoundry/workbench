@@ -13,12 +13,9 @@ const mm = 1e-3
 /** Asserts that `actual` is defined and within `rel` of `expected`. */
 const expectClose = (actual: number | undefined, expected: number, rel = 1e-12) => {
   expect(actual).toBeDefined()
-  expect(Math.abs((actual as number) - expected)).toBeLessThanOrEqual(
-    rel * Math.abs(expected) + 1e-18,
-  )
+  expect(Math.abs((actual as number) - expected)).toBeLessThanOrEqual(rel * Math.abs(expected) + 1e-18)
 }
-const shots = (points: [number, number][]): GroupShot[] =>
-  points.map(([x, y]) => ({ x: x * mm, y: y * mm }))
+const shots = (points: [number, number][]): GroupShot[] => points.map(([x, y]) => ({ x: x * mm, y: y * mm }))
 
 // Five shots, mm: center (2, 2); deviations (-2,-2) (0,-1) (2,2) (-1,1) (1,0); Sxx = 10, Syy = 10, Sxy = 7; radii sqrt8, 1, sqrt8, sqrt2, 1 (sum of squares 20).
 const five = shots([
@@ -31,8 +28,7 @@ const five = shots([
 
 /** The aim offset's compass point of one shot at (dx, dy) from the aim. */
 const aimCompass = (dx: number, dy: number) =>
-  groupStatistics({ shots: [{ x: dx, y: dy }], distance: 100, aim: { x: 0, y: 0 } }).aimOffset
-    ?.compass
+  groupStatistics({ shots: [{ x: dx, y: dy }], distance: 100, aim: { x: 0, y: 0 } }).aimOffset?.compass
 
 // bivariate normal: axis SDs 10 mm and 4 mm, major axis at 30 degrees, center (5, -3) mm (Box-Muller)
 const drawShots = (random: () => number, count: number): GroupShot[] => {
@@ -196,11 +192,7 @@ describe('groupStatistics: hand calculation, pairs and confidence', () => {
 describe('groupStatistics: excluded shots and aim', () => {
   it('keeps excluded shots out and reports their offset', () => {
     const s = groupStatistics({
-      shots: [
-        ...five,
-        { x: 10 * mm, y: 10 * mm, excluded: true },
-        { x: 12 * mm, y: 6 * mm, excluded: true },
-      ],
+      shots: [...five, { x: 10 * mm, y: 10 * mm, excluded: true }, { x: 12 * mm, y: 6 * mm, excluded: true }],
       distance: 100,
       aim: { x: 0, y: 0 },
     })
@@ -365,18 +357,14 @@ describe('groupStatistics: boundary cases, axes and input', () => {
 
   it('rejects invalid input', () => {
     expect(() => groupStatistics({ shots: five, distance: 0 })).toThrow(InputError)
-    expect(() => groupStatistics({ shots: [{ x: Number.NaN, y: 0 }], distance: 100 })).toThrow(
-      InputError,
-    )
+    expect(() => groupStatistics({ shots: [{ x: Number.NaN, y: 0 }], distance: 100 })).toThrow(InputError)
     expect(() =>
       groupStatistics({
         shots: [{ x: 0, y: 0, velocity: Number.POSITIVE_INFINITY }],
         distance: 100,
       }),
     ).toThrow(InputError)
-    expect(() => groupStatistics({ shots: five, distance: 100, confidenceLevel: 1 })).toThrow(
-      InputError,
-    )
+    expect(() => groupStatistics({ shots: five, distance: 100, confidenceLevel: 1 })).toThrow(InputError)
     const s = groupStatistics({ shots: five, distance: 100 })
     expect(() => dispersionEllipse(s, 0)).toThrow(InputError)
     expect(() => dispersionEllipse(s, 1)).toThrow(InputError)
@@ -450,10 +438,7 @@ describe('pooling', () => {
     expectClose(pooled.angular?.standardDeviationX, (one.standardDeviationX as number) / 100)
     expectClose(pooled.angular?.cep, (one.cep as number) / 100)
     expectClose(pooled.angular?.meanExtremeSpread, (one.extremeSpread as number) / 100)
-    expectClose(
-      pooled.angular?.confidence.sigma.upper,
-      (pooled.confidence?.sigma.upper as number) / 100,
-    )
+    expectClose(pooled.angular?.confidence.sigma.upper, (pooled.confidence?.sigma.upper as number) / 100)
   })
 
   it('weights groups by degrees of freedom', () => {
@@ -497,10 +482,7 @@ describe('pooling: empty and mixed distances', () => {
     expect(pooled.meanExtremeSpread).toBeUndefined()
     expect(pooled.confidence).toBeUndefined()
     expectClose(pooled.angular?.standardDeviationX, (one.standardDeviationX as number) / 100)
-    expectClose(
-      pooled.angular?.radialStandardDeviation,
-      (one.radialStandardDeviation as number) / 100,
-    )
+    expectClose(pooled.angular?.radialStandardDeviation, (one.radialStandardDeviation as number) / 100)
     expectClose(pooled.angular?.meanExtremeSpread, (one.extremeSpread as number) / 100)
     expect(pooled.angular?.confidence.circularDegreesOfFreedom).toBe(16)
     // (0,0) (2,0) mm at 50 m: Sxx/D^2 = 2e-6 / 2500; five at 100 m: 10e-6 / 1e4; df 1 + 4
@@ -559,11 +541,8 @@ describe('ellipse and CEP coverage (seeded simulation)', () => {
   it('the elliptical CEP holds half of further shots, the circular one more', () => {
     if (!s.centre) throw new Error('no center')
     const { x: cx, y: cy } = s.centre
-    const share = (r: number) =>
-      fresh.filter(({ x, y }) => Math.hypot(x - cx, y - cy) <= r).length / count
-    expect(Math.abs(share(s.cepElliptical as number) - 0.5)).toBeLessThan(
-      4 * Math.sqrt(0.25 / count),
-    )
+    const share = (r: number) => fresh.filter(({ x, y }) => Math.hypot(x - cx, y - cy) <= r).length / count
+    expect(Math.abs(share(s.cepElliptical as number) - 0.5)).toBeLessThan(4 * Math.sqrt(0.25 / count))
     expect(share(s.cep as number)).toBeGreaterThan(0.55)
   })
 
@@ -611,15 +590,13 @@ describe('groupStatistics: inputs, signs and limits', () => {
       expect(() => groupStatistics({ shots: five, distance: 100, confidenceLevel })).toThrow(level)
     expect(() => pooledGroupStatistics([{ shots: five, distance: 100 }], 1)).toThrow(level)
     expect(() => groupStatistics({ shots: five, distance: 0 })).toThrow(/^distance$/)
-    expect(() =>
-      pooledGroupStatistics([{ shots: [{ x: 0, y: Number.NaN }], distance: 100 }]),
-    ).toThrow('shot-coordinates')
-    expect(() =>
-      groupStatistics({ shots: [{ x: 0, y: 0, velocity: Number.NaN }], distance: 100 }),
-    ).toThrow('shot-velocity')
-    expect(() =>
-      groupStatistics({ shots: five, distance: 100, aim: { x: 0, y: Number.NaN } }),
-    ).toThrow(/^aim$/)
+    expect(() => pooledGroupStatistics([{ shots: [{ x: 0, y: Number.NaN }], distance: 100 }])).toThrow(
+      'shot-coordinates',
+    )
+    expect(() => groupStatistics({ shots: [{ x: 0, y: 0, velocity: Number.NaN }], distance: 100 })).toThrow(
+      'shot-velocity',
+    )
+    expect(() => groupStatistics({ shots: five, distance: 100, aim: { x: 0, y: Number.NaN } })).toThrow(/^aim$/)
     const s = groupStatistics({ shots: five, distance: 100 })
     for (const coverage of [0, 1]) {
       expect(() => dispersionEllipse(s, coverage)).toThrow(/^coverage$/)

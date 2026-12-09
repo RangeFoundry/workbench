@@ -13,9 +13,9 @@ describe('the committed C.I.P. cartridge records', () => {
 
   it('keep one record for a cartridge C.I.P. renamed, the new name as its alias', () => {
     for (const name of ['243 Win. SS Mag.', '243 Win. Super Short Mag.'])
-      expect(
-        cartridges.filter((c) => c.name === name || c.aliases?.includes(name)).map((c) => c.id),
-      ).toEqual(['243-win-super-short-mag'])
+      expect(cartridges.filter((c) => c.name === name || c.aliases?.includes(name)).map((c) => c.id)).toEqual([
+        '243-win-super-short-mag',
+      ])
     expect(byId('243-win-super-short-mag')?.table).toBe('I')
   })
 

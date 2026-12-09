@@ -77,13 +77,7 @@
       {
         "source": "bds-sporthandbuch-langwaffen-2026",
         "page": "L 12.01, Seite L-66, PDF p. 66",
-        "fields": [
-          "rules.actions",
-          "rules.supports",
-          "rules.sights",
-          "rules.minTriggerWeight",
-          "rules.maxFirearmMass"
-        ],
+        "fields": ["rules.actions", "rules.supports", "rules.sights", "rules.minTriggerWeight", "rules.maxFirearmMass"],
         "note": "The 1.5 kg limit applies to the pistol alone."
       },
       {
