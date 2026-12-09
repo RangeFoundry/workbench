@@ -13,7 +13,8 @@ export default defineConfig({
         'src/catalogue/write.ts',
         'src/compute/worker.ts',
       ],
-      reporter: ['text-summary'],
+      reporter: ['text-summary', 'lcovonly'],
+      thresholds: { statements: 97, branches: 93, functions: 100, lines: 98 },
     },
   },
 })

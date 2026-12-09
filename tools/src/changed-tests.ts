@@ -1,4 +1,4 @@
-/** The test jobs CI's plan (apps/web/scripts/ci-plan.mts) gives a pull request based on the merge base with `origin/main`, uncommitted and untracked files counted as changed: the workspaces a change reaches, every group for a change outside them (the lockfile, a root config), none for prose only. */
+/** The test jobs CI's plan (apps/web/scripts/ci-plan.mts) gives a pull request based on the merge base with `origin/main`, uncommitted and untracked files counted as changed: the workspaces a change reaches, every group for a change outside them (the lockfile, a root config), none for prose only; each group then checks the coverage of its changed lines (changed-lines.ts). */
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { executable } from './executable.ts'
@@ -31,6 +31,13 @@ const jobs = JSON.parse(tests) as { filter: string; e2eUnit: boolean }[]
 const pnpm = (...args: string[]) =>
   execFileSync(executable('pnpm'), args, { cwd: root, stdio: 'inherit' })
 for (const { filter, e2eUnit } of jobs) {
-  if (filter !== '') pnpm('--workspace-concurrency=1', ...filter.split(' '), 'run', 'test')
+  if (filter !== '') {
+    pnpm('--workspace-concurrency=1', ...filter.split(' '), 'run', 'test')
+    execFileSync(
+      process.execPath,
+      [path.join(import.meta.dirname, 'changed-lines.ts'), ...filter.split(' ')],
+      { cwd: root, stdio: 'inherit' },
+    )
+  }
   if (e2eUnit) pnpm('--filter', '@rangefoundry/e2e', 'run', 'test:unit')
 }

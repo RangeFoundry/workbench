@@ -21,7 +21,7 @@ Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace
 
 ## Code
 
-- Reuse before reimplementing: before you write new logic, look for code that already does it, and extend or generalize that instead of building a parallel version.
+- Reuse before reimplementing: before you write new logic, look for code that already does it, and extend that instead of building a parallel version. Generalize code at its second caller, not its first.
 - Don't reinvent the wheel: when a well-maintained open-source package solves the problem (recent releases, a license in `allow-licenses` of [`.github/dependency-review-config.yml`](.github/dependency-review-config.yml), a small size), use it instead of writing our own, and name it and the reason in the pull request. A few lines of our own still beat a new dependency.
 - Comments only where the code cannot say it: one line, the why, not the how. `pnpm run check:changed` and CI fail a new multi-line comment outside the doc comments of the published API, and a reworded comment that drops a link, issue or decision reference ([`tools/src/comment-lines.ts`](tools/src/comment-lines.ts)).
 - Names: never call a file, folder or module `utils`, `helpers`, `common`, `misc` or `shared`. Name it after what it contains. A file that wants such a name has more than one job: split it.
@@ -32,7 +32,8 @@ Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace
 
 - Do not add tests by default. Add one only when it fails if your change is reverted, hardcodes its expected values (never computed by production code, locale files or mocks), and runs at the single layer that owns the behavior.
 - Never test copy or translations, CSS classes, constants, third-party libraries, private state, timing or call counts. When you touch such a test, delete it instead of updating it.
-- There are no coverage thresholds.
+- Coverage has floors, and `pnpm test`, `pnpm run check:changed` and CI fail below them: per package whose `test` script runs `--coverage`, in `coverage.thresholds` of its `vitest.config.ts`, and for the lines a pull request changes in `floor` of [`changed-lines.ts`](tools/src/changed-lines.ts). Raise a floor when coverage rises; never lower one.
+- A test written only to reach a floor breaks the rules above.
 
 ## Every change considers
 

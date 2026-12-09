@@ -16,7 +16,8 @@ export default defineConfig({
         // worker entries run in a Worker, which is not instrumented
         'src/**/*.worker.ts',
       ],
-      reporter: ['text-summary'],
+      reporter: ['text-summary', 'lcovonly'],
+      thresholds: { statements: 48, branches: 44, functions: 43, lines: 49 },
     },
   },
 })
