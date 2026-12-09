@@ -5,30 +5,27 @@ import { compareKeys } from '@rangefoundry/schema'
 import { nth } from '@rangefoundry/statistics'
 import { loadOf, type Outcome, outcomes } from '../src/evaluate.ts'
 import { fitPowders, withFit } from '../src/fit.ts'
-import { isUsed } from '../src/metrics.ts'
+import { foldCount, foldsOf } from '../src/folds.ts'
+import { groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
 import { loadRecords, type Records, withoutEstimates } from '../src/records.ts'
-import { readRows, type SourceClass, sourceClasses, sourceClassOf } from '../src/rows.ts'
-import type { Split } from '../src/split.ts'
-import { percentile } from '../src/stats.ts'
+import type { Metrics } from '../src/result.ts'
+import { type Row, readRows, sourceClasses } from '../src/rows.ts'
+import { splitOf } from '../src/split.ts'
+import { cachedScorer, leaveOneSourceOut, type SubsetScorer } from '../src/validation-splits.ts'
 
 /** Fixed before any run on measured rows: no tuning on the validation split. */
 export const boostSettings = { rounds: 200, depth: 3, learningRate: 0.05, minLeaf: 20, bins: 32 }
 
-/** A group with fewer used rows is not printed, as in the published tables of validation.md. */
+/** A group with fewer used rows is not printed; the owner checks the rest before publishing. */
 const minPrinted = 5
 
-/** A used row of the physics model with the covariates the model already has. */
-export interface Sample {
-  split: Split
-  table: string | undefined
-  sourceClass: SourceClass
-  family: string
-  /** Charge ratio, loading density (kg/m3), expansion ratio, barrel length (mm), sectional density (kg/m2). */
-  covariates: readonly number[]
-  /** Model and printed muzzle velocity, m/s. */
-  model: number
-  printed: number
-}
+/** The velocity sigma of `verify --params fit-on-training` by default. */
+const velocitySigma = 0.03
+
+type Used = Outcome & { prediction: { velocity: number; pressure: number } }
+
+/** Charge ratio, loading density (kg/m3), expansion ratio, barrel length (mm), sectional density (kg/m2) of each used outcome. */
+export type Covariates = ReadonlyMap<Outcome, readonly number[]>
 
 type Tree = { value: number } | { feature: number; threshold: number; left: Tree; right: Tree }
 
@@ -136,111 +133,179 @@ export function boost(x: readonly (readonly number[])[], y: readonly number[]) {
     trees.reduce((total, tree) => total + learningRate * valueOf(tree, r), base)
 }
 
-/** The samples of the used training and validation outcomes; a row whose load cannot be built again is left out. */
-export function samplesOf(run: readonly Outcome[], records: Records): Sample[] {
-  return run.flatMap((o) => {
-    if (!isUsed(o) || o.estimatedCapacity || o.split === 'test' || o.row.barrel === undefined)
-      return []
-    const load = loadOf(o.row, records)
-    if (typeof load === 'string') return []
+/** The covariates of each used outcome of `run`; an estimated capacity counts as not used, as in `verify`. */
+export function withCovariates(run: readonly Outcome[], records: Records) {
+  const covariates = new Map<Outcome, readonly number[]>()
+  const scored = run.map((o): Outcome => {
+    if (o.estimatedCapacity) return { ...o, prediction: { reason: 'estimatedCapacity' } }
+    const load = isUsed(o) && o.row.barrel !== undefined ? loadOf(o.row, records) : undefined
+    if (load === undefined || typeof load === 'string') return o
     const { chamber, barrel, bullet, charge } = load
-    return [
-      {
-        split: o.split,
-        table: o.row.table,
-        sourceClass: sourceClassOf(o.row),
-        family: o.family,
-        covariates: [
-          charge / bullet.mass,
-          charge / chamber.volume,
-          (chamber.volume + chamber.boreArea * barrel.length) / chamber.volume,
-          o.row.barrel,
-          bullet.mass / chamber.boreDiameter ** 2,
-        ],
-        model: o.prediction.velocity,
-        printed: o.row.velocity,
-      },
-    ]
+    covariates.set(o, [
+      charge / bullet.mass,
+      charge / chamber.volume,
+      (chamber.volume + chamber.boreArea * barrel.length) / chamber.volume,
+      o.row.barrel ?? 0,
+      bullet.mass / chamber.boreDiameter ** 2,
+    ])
+    return o
   })
+  return { scored, covariates }
 }
 
-/** A held-out sample with the corrected model velocity. */
-interface Scored {
-  sample: Sample
-  corrected: number
-}
-
-/** Median and P90 of the absolute relative errors against the printed velocity. */
-function errors(scored: readonly Scored[], velocity: (s: Scored) => number) {
-  const e = scored.map((s) => Math.abs(velocity(s) - s.sample.printed) / s.sample.printed)
-  return { median: percentile(e, 0.5) ?? 0, p90: percentile(e, 0.9) ?? 0 }
-}
-
-/** Physics and corrected errors of `scored`; `beats` by the adoption rule of validation.md: the median at least 0.1 points lower and the P90 not higher. */
-function compared(scored: readonly Scored[]) {
-  if (scored.length < minPrinted) return null
-  const physics = errors(scored, (s) => s.sample.model)
-  const corrected = errors(scored, (s) => s.corrected)
-  return {
-    rows: scored.length,
-    physics,
-    corrected,
-    beats: corrected.median <= physics.median - 0.001 && corrected.p90 <= physics.p90,
+/** A scorer that corrects each held-out velocity by exp of what `learn` fits to the log ratios of the used `kept` outcomes. */
+function correcting(
+  covariates: Covariates,
+  learn: (kept: readonly Used[]) => (o: Used) => number,
+): SubsetScorer {
+  return (kept, held) => {
+    const usable = kept.filter((o): o is Used => isUsed(o) && covariates.has(o))
+    if (usable.length === 0 || held.length === 0) return null
+    const g = learn(usable)
+    const scored = held.map((o): Outcome => {
+      if (!isUsed(o) || !covariates.has(o)) return o
+      return {
+        ...o,
+        prediction: { ...o.prediction, velocity: o.prediction.velocity * Math.exp(g(o)) },
+      }
+    })
+    return { interval: { basis: 'training', ...halfWidthOf(kept) }, scored }
   }
 }
 
-/** Overall and per source class; a class with fewer than {@link minPrinted} rows is left out. */
-function report(scored: readonly Scored[]) {
+const logRatio = (o: Used) => Math.log(o.row.velocity / o.prediction.velocity)
+
+/** Whether `candidate` moves the velocity charge elasticity ratio no more than 0.05 further from 1 than `base`, true where either has none. */
+function keepsElasticity(base: Metrics, candidate: Metrics) {
+  const rb = base.elasticity?.velocity?.ratio
+  const rc = candidate.elasticity?.velocity?.ratio
+  return rb == null || rc == null || Math.abs(rc - 1) - Math.abs(rb - 1) <= 0.05
+}
+
+/** By the adoption rule of validation.md: the median at least 0.1 points lower, the P90 not higher and {@link keepsElasticity}. */
+function beats(base: Metrics, candidate: Metrics) {
+  const [b, c] = [base.velocity, candidate.velocity]
+  if (!b || !c) return null
+  return c.median <= b.median - 0.001 && c.p90 <= b.p90 && keepsElasticity(base, candidate)
+}
+
+const summaryOf = (m: Metrics) => ({
+  median: m.velocity?.median ?? null,
+  p90: m.velocity?.p90 ?? null,
+  elasticityRatio: m.elasticity?.velocity?.ratio ?? null,
+})
+
+/** The three models on one group, or null below {@link minPrinted} used rows. */
+function line(
+  physics: Metrics | undefined,
+  constant: Metrics | undefined,
+  boosted: Metrics | undefined,
+) {
+  if (!physics || !constant || !boosted || physics.rows.used < minPrinted) return null
+  return {
+    rows: physics.rows.used,
+    physics: summaryOf(physics),
+    constant: summaryOf(constant),
+    boosted: summaryOf(boosted),
+    beatsPhysics: beats(physics, boosted),
+    beatsConstant: beats(constant, boosted),
+  }
+}
+
+type Grouped = {
+  overall: Metrics
+  bySourceClass?: ReturnType<typeof groupBySourceClass> | undefined
+} | null
+
+/** The lines of one held-out scheme run with each scorer. */
+function compared(physics: Grouped, constant: Grouped, boosted: Grouped) {
+  if (!physics || !constant || !boosted) return null
   const bySourceClass = Object.fromEntries(
     sourceClasses.flatMap((c) => {
-      const line = compared(scored.filter((s) => s.sample.sourceClass === c))
-      return line ? [[c, line]] : []
+      const l = line(
+        physics.bySourceClass?.[c],
+        constant.bySourceClass?.[c],
+        boosted.bySourceClass?.[c],
+      )
+      return l ? [[c, l]] : []
     }),
   )
-  return { overall: compared(scored), bySourceClass }
+  return { overall: line(physics.overall, constant.overall, boosted.overall), bySourceClass }
 }
 
-/** Whether the log ratio of printed over model velocity is predictable from the covariates on rows the boosting did not see; aggregates only, no row, source or cartridge. */
-export function residualCheck(samples: readonly Sample[]) {
-  const families = [...new Set(samples.map((s) => s.family))].toSorted(compareKeys)
-  const features = (s: Sample) => [
-    ...s.covariates,
-    ...families.map((f) => (f === s.family ? 1 : 0)),
+/** Whether the log ratio of printed over model velocity is predictable from the covariates on rows the learner did not see, against the model and against a constant correction; aggregates only, no row, source or cartridge. */
+export function residualCheck(
+  training: readonly Outcome[],
+  validation: readonly Outcome[],
+  covariates: Covariates,
+) {
+  const families = [...new Set([...covariates.keys()].map((o) => o.family))].toSorted(compareKeys)
+  const features = (o: Outcome) => [
+    ...(covariates.get(o) ?? []),
+    ...families.map((f) => (f === o.family ? 1 : 0)),
   ]
-  const corrected = (kept: readonly Sample[], held: readonly Sample[]): Scored[] => {
-    const g = boost(
-      kept.map(features),
-      kept.map((s) => Math.log(s.printed / s.model)),
-    )
-    return held.map((sample) => ({
-      sample,
-      corrected: sample.model * Math.exp(g(features(sample))),
-    }))
-  }
-  const training = samples.filter((s) => s.split === 'training')
-  const validation = samples.filter((s) => s.split === 'validation')
-  const attributed = training.filter((s) => s.table !== undefined)
-  const sources = [
-    ...new Set(validation.flatMap((s) => (s.table === undefined ? [] : [s.table]))),
-  ].toSorted(compareKeys)
-  let omitted = 0
-  const bySource = sources.flatMap((source) => {
-    const kept = attributed.filter((s) => s.table !== source)
-    if (kept.length === 0) {
-      omitted += 1
-      return []
-    }
-    return corrected(
-      kept,
-      validation.filter((s) => s.table === source),
+  const constant = correcting(covariates, (kept) => {
+    const mean = kept.reduce((sum, o) => sum + logRatio(o), 0) / kept.length
+    return () => mean
+  })
+  const boosted = correcting(covariates, (kept) => {
+    const g = boost(kept.map(features), kept.map(logRatio))
+    return (o) => g(features(o))
+  })
+  const sources = [cachedScorer, constant, boosted].map((score) =>
+    leaveOneSourceOut(training, validation, score),
+  )
+  const held = [cachedScorer, constant, boosted].map((score) => {
+    const r = score(training, validation)
+    return (
+      r && { overall: metricsOf(r.scored, null), bySourceClass: groupBySourceClass(r.scored, null) }
     )
   })
+  const [s0, s1, s2] = sources
+  const [h0, h1, h2] = held
   return {
     notice: 'simulation, not load data',
-    rows: { training: training.length, validation: validation.length },
+    rows: {
+      training: training.filter((o) => covariates.has(o)).length,
+      validation: validation.filter((o) => covariates.has(o)).length,
+    },
     settings: boostSettings,
-    leaveOneSourceOut: { sources: sources.length - omitted, omitted, ...report(bySource) },
-    cartridgesHeldOut: training.length === 0 ? null : report(corrected(training, validation)),
+    leaveOneSourceOut: s0 && {
+      sources: s0.sources,
+      omitted: s0.omitted ?? null,
+      ...compared(s0, s1 ?? null, s2 ?? null),
+    },
+    cartridgesHeldOut: compared(h0 ?? null, h1 ?? null, h2 ?? null),
+  }
+}
+
+/** `records` with the burn coefficients fitted to the training rows of `rows`; a powder `held` names that the fit has no value for counts as not fitted, so record values never stand in. */
+function fittedOn(rows: readonly Row[], records: Records, held: readonly Row[] = []) {
+  const fit = fitPowders(rows, withoutEstimates(records), interior, { velocitySigma })
+  const unnamed = held.flatMap((r) => (Object.hasOwn(fit.powders, r.powder) ? [] : [r.powder]))
+  const notFitted = {
+    ...Object.fromEntries(unnamed.map((id) => [id, 'noUsableRow' as const])),
+    ...fit.notFitted,
+  }
+  return withFit(records, { powders: fit.powders, notFitted })
+}
+
+/** The training outcomes, each predicted by a fit on the other folds of training cartridges, so the learner sees residuals of rows the physics fit did not see as on the validation rows; and the validation outcomes under the fit on all training rows, as `verify --params fit-on-training`. */
+export function physicsRun(rows: readonly Row[], records: Records) {
+  const trainingRows = rows.filter((r) => splitOf(r.cartridge) === 'training')
+  const foldOf = foldsOf(trainingRows.map((r) => r.cartridge))
+  const training = Array.from({ length: foldCount }, (_, fold) => {
+    const kept = trainingRows.filter((r) => foldOf.get(r.cartridge) !== fold)
+    const held = trainingRows.filter((r) => foldOf.get(r.cartridge) === fold)
+    const fitted = fittedOn(kept, records, held)
+    return withCovariates(outcomes(held, fitted, interior, ['training']), fitted)
+  })
+  const fitted = fittedOn(rows, records)
+  const validation = withCovariates(outcomes(rows, fitted, interior, ['validation']), fitted)
+  return {
+    training: training.flatMap((t) => t.scored),
+    validation: validation.scored,
+    covariates: new Map([...training.flatMap((t) => [...t.covariates]), ...validation.covariates]),
   }
 }
 
@@ -252,13 +317,6 @@ if (import.meta.main) {
     console.error('usage: velocity-residual.mts --rows <rows.csv|folder> [--records <dir>]...')
     process.exit(2)
   }
-  const rows = readRows(values.rows).rows
-  const records = loadRecords(values.records ?? [])
-  // as verify --params fit-on-training with its default velocity sigma, the only held-out physics run under the salted split
-  const fitted = withFit(
-    records,
-    fitPowders(rows, withoutEstimates(records), interior, { velocitySigma: 0.03 }),
-  )
-  const run = outcomes(rows, fitted, interior, ['training', 'validation'])
-  console.log(JSON.stringify(residualCheck(samplesOf(run, fitted)), null, 2))
+  const run = physicsRun(readRows(values.rows).rows, loadRecords(values.records ?? []))
+  console.log(JSON.stringify(residualCheck(run.training, run.validation, run.covariates), null, 2))
 }

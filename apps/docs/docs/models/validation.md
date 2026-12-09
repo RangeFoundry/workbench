@@ -35,11 +35,12 @@ On `--split validation` only (never on the training split or the sealed test spl
 
 The check asks whether part of the velocity error is predictable from inputs the model already has. Its settings are fixed before any run on measured rows.
 
-- Target: $\ln(v_\text{printed} / v_\text{model})$ of each used row, with the burn coefficients fitted to the training rows as `--params fit-on-training` fits them (velocity sigma 0.03).
+- Target: $\ln(v_\text{printed} / v_\text{model})$ of each used row. A validation row takes the burn coefficients fitted to all training rows, as `--params fit-on-training` fits them (velocity sigma 0.03). A training row takes those fitted to the training rows of the other four of five cartridge folds, dealt by the rule of `--folds` over the training cartridges only, so the learner sees residuals of rows the physics fit did not see, as on the validation rows.
 - Covariates: charge ratio ($m_c / m_p$), loading density (charge mass over the volume behind the seated bullet, kg/m³), expansion ratio (that volume plus bore area times bullet travel, over that volume), barrel length (mm), sectional density (bullet mass over the square of the bore diameter, kg/m²) and the powder family.
-- Learner: gradient boosting of regression trees on the squared error, 200 rounds, depth 3, learning rate 0.05, at least 20 rows per leaf, 32 quantile bins per covariate.
-- Held out: leave-one-source-out as above, with the learner fitted on the training rows of the other stated sources; and cartridges held out, with the learner fitted on all training rows and scored on the validation rows, whose cartridges are never in the training split.
-- Result: per held-out scheme, overall and per source class, the median and P90 of the velocity error of the model and of the corrected model $v_\text{model} \exp(\hat g)$, and whether the corrected model beats the model by the adoption rule of [Decisions](#decisions) (median at least 0.1 percentage points lower, P90 not higher). A group with fewer than 5 rows is not printed. The output names no row, source or cartridge.
+- Learner: gradient boosting of regression trees on the squared error, 200 rounds, depth 3, learning rate 0.05, at least 20 rows per leaf, 32 quantile bins per covariate. Control: a constant, the mean target of the same training rows.
+- Leave-one-source-out of the correction: the folds of the leave-one-source-out above, with the learner and the control fitted on the training rows of the other stated sources. The burn coefficients are not refitted per source, so the model's errors differ from the leave-one-source-out line of `verify`.
+- Cartridges held out: the learner and the control fitted on all training rows and scored on the validation rows, whose cartridges are never in the training split.
+- Result: per held-out scheme, overall and per source class, the median, the P90 and the velocity charge elasticity ratio of the model, of the control and of the boosted correction $v_\text{model} \exp(\hat g)$. `beatsPhysics` and `beatsConstant` tell whether the boosted correction meets the adoption rule of [Decisions](#decisions) against the model and against the control: median at least 0.1 percentage points lower, P90 not higher, elasticity ratio not more than 0.05 further from 1 (not applied where either has no ratio). A residual counts as predictable from the covariates only where `beatsConstant` holds on `maker-tested` and `independent`. A group with fewer than 5 used rows is not printed. The output names no row, source or cartridge, but the row count of a group left out can be derived from the others, so its composition is reviewed before publishing ([Decisions](#decisions)).
 - Pressure: the check reads velocity only and corrects no pressure.
 
 ```sh
@@ -47,7 +48,7 @@ pnpm run build
 node apps/cli/scripts/velocity-residual.mts --rows <rows> --records <records>
 ```
 
-The learner sees training rows whose burn coefficients were fitted on those same rows, so their residual is smaller than that of the validation rows. Leave-one-source-out does not refit the burn coefficients per source, unlike `verify`.
+The run fits the burn coefficients six times (five training folds and all training rows).
 
 ### Metrics
 
