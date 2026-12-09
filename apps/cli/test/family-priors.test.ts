@@ -56,7 +56,7 @@ describe('familyPriorPowder', () => {
     expect(familyPriorPowder(target, others)?.interior?.gamma).toBe(fixed.gamma)
   })
 
-  it('interpolates the values of its burn-rate chart neighbours by position', () => {
+  it('interpolates the values of its burn-rate chart neighbors by position', () => {
     const others = [
       powder('a', 1, doubleExtruded, [4]),
       powder('b', 4, doubleExtruded, [8]),

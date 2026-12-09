@@ -136,7 +136,7 @@ function fieldEstimate(
   )
 }
 
-/** Each field its fit moved (`interior.fitted`) estimated from `others` with interior parameters: its vivacity on the burn-rate charts it is on, the median of the other powders' values interpolated to its position, plus its family's offset from such chart values (the median offset of its family's powders pulled toward that of all by {@link pooling} powders); its other fields and a vivacity without a chart neighbour, the median of its family pulled toward the median of all; its fixed inputs stay its own; undefined without `interior` or without another powder that has one. */
+/** Each field its fit moved (`interior.fitted`) estimated from `others` with interior parameters: its vivacity on the burn-rate charts it is on, the median of the other powders' values interpolated to its position, plus its family's offset from such chart values (the median offset of its family's powders pulled toward that of all by {@link pooling} powders); its other fields and a vivacity without a chart neighbor, the median of its family pulled toward the median of all; its fixed inputs stay its own; undefined without `interior` or without another powder that has one. */
 export function familyPriorPowder(powder: Powder, others: readonly Powder[]): Powder | undefined {
   const own = powder.interior
   const pool = others.flatMap((p): Member[] =>
