@@ -140,6 +140,52 @@ test('the Manufacturers section of General deletes a user manufacturer that no r
   await expect(panel).toContainText('Kept used by 1')
 })
 
+test.describe('on a touch phone', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  for (const width of [320, 390])
+    test(`at ${width} px the settings tabs are one row of 44 px targets with the selected tab in view, in English and German`, async ({
+      page,
+    }) => {
+      // the tab is chosen in the vertical list: only the hook brings it into view in the row
+      await page.setViewportSize({ width: 1280, height: 740 })
+      await gotoHydrated(page, '/powders')
+      await showGerman(page)
+      await settingsEntry(page).click()
+      const tabs = page.getByRole('dialog').getByRole('tablist')
+      await tabs.getByRole('tab').last().click()
+      // a focused tab may be scrolled into view by the browser itself
+      await tabs.getByRole('tab').last().blur()
+      await page.setViewportSize({ width, height: 740 })
+      const check = async () => {
+        const row = await tabs.evaluate((list) => {
+          const box = list.getBoundingClientRect()
+          const all = [...list.querySelectorAll('[role="tab"]')].map((t) =>
+            t.getBoundingClientRect(),
+          )
+          const selected = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect()
+          return {
+            rows: new Set(all.map((r) => r.top)).size,
+            smallest: Math.min(...all.flatMap((r) => [r.width, r.height])),
+            inView:
+              !!selected && selected.left >= box.left - 0.5 && selected.right <= box.right + 0.5,
+          }
+        })
+        expect(row).toEqual({ rows: 1, smallest: expect.any(Number), inView: true })
+        expect(row.smallest).toBeGreaterThanOrEqual(44)
+      }
+      // the German row is wider than the dialog: unscrolled, its last tab is cut off
+      await expect.poll(() => tabs.evaluate((l) => l.scrollWidth > l.clientWidth)).toBe(true)
+      await expect(check).toPass()
+      await page.evaluate((store) => {
+        localStorage.setItem(store, 'en')
+        window.dispatchEvent(new StorageEvent('storage', { key: store, newValue: 'en' }))
+      }, 'language')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+      await expect(check).toPass()
+    })
+})
+
 test('each settings tab is reached by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./powders')
