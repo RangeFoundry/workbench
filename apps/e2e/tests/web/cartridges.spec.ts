@@ -658,6 +658,8 @@ test.describe('on a touch screen', () => {
   test('a tap on a symbol shows its notes', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await gotoHydrated(page, '/cartridges/308-win')
+    // the bullet count loads after the page and moves the tables down: a tap before it lands on another symbol
+    await expect(page.getByRole('link', { name: /^Bullets \(\d+\)$/ })).toBeVisible()
     await symbolRow(page, 'Cartridge', 'α').locator('[tabindex]').tap()
     await expect(page.getByRole('tooltip')).toContainText('alpha: included shoulder angle')
   })
