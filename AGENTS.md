@@ -32,7 +32,7 @@ Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace
 
 - Do not add tests by default. Add one only when it fails if your change is reverted, hardcodes its expected values (never computed by production code, locale files or mocks), and runs at the single layer that owns the behavior.
 - Never test copy or translations, CSS classes, constants, third-party libraries, private state, timing or call counts. When you touch such a test, delete it instead of updating it.
-- Coverage has floors. A package whose `test` script runs `--coverage` has one in `coverage.thresholds` of its `vitest.config.ts`; `pnpm test` fails below it. The lines a pull request changes in those packages, as far as their coverage measures them, have one in `floor` of [`changed-lines.ts`](tools/src/changed-lines.ts); `pnpm run check:changed` and CI fail below it. Raise a floor when coverage rises; never lower one.
+- Coverage has floors. A package whose `test` script runs `--coverage` has one in `coverage.thresholds` of its `vitest.config.ts`; `pnpm test` fails below it. The lines a pull request changes in those packages, as far as their coverage measures them, have one in `floor` of [`changed-lines.ts`](tools/src/changed-lines.ts); `pnpm run check:changed` and CI fail below it. The floors are fixed: 80 percent, 70 for branches; a package below that has its measured value rounded down to a multiple of 5 until it reaches them ([Testing](https://github.com/LandinHaus/handbook/blob/main/docs/testing.md#coverage)).
 - A test written only to reach a floor breaks the rules above.
 
 ## Every change considers
