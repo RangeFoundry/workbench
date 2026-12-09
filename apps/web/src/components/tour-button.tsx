@@ -1,9 +1,10 @@
-import { Button, Indicator } from '@mantine/core'
+import { Button, Indicator, Tooltip } from '@mantine/core'
 import type { Config, Driver } from 'driver.js'
 import { Signpost } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import type { Translator } from '../i18n/translate.ts'
+import { tipEvents } from '../lib/theme.ts'
 import { markTourSeen, type TourPage, tourSeen, tours } from '../lib/tours.ts'
 import { focusBack } from './focus-back.ts'
 
@@ -80,16 +81,17 @@ export function TourButton({ page }: { page: TourPage }) {
   const { seen, start, button } = useTour(page)
   return (
     <Indicator disabled={seen} size={8} offset={4}>
-      <Button
-        ref={button}
-        variant="default"
-        className="bar-icon"
-        leftSection={<Signpost size={18} aria-hidden="true" />}
-        title={t('Tour of this page')}
-        onClick={start}
-      >
-        {t('Tour')}
-      </Button>
+      <Tooltip label={t('Tour of this page')} events={tipEvents}>
+        <Button
+          ref={button}
+          variant="default"
+          className="bar-icon"
+          leftSection={<Signpost size={18} aria-hidden="true" />}
+          onClick={start}
+        >
+          {t('Tour')}
+        </Button>
+      </Tooltip>
     </Indicator>
   )
 }

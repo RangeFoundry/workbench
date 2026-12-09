@@ -84,6 +84,7 @@ async function cartridgeNamesOf(ids: string[], signal: AbortSignal) {
 
 function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extras) {
   const { i18n } = useLingui()
+  const tune = i18n._({ id: 'powderRecord.tuneFromStrings', message: 'Tune from strings' })
   const manufacturerName = names.get(p.manufacturer)
   const curve = classifyPowder(p, names)
   const ratio = fittedEnergyRatio(p)
@@ -118,8 +119,10 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
         <LinkButton
           href={tunePowderHref(`catalogue:${p.id}`)}
           icon={<ChartColumn aria-hidden="true" />}
+          className="bar-icon"
+          tip={tune}
         >
-          {i18n._({ id: 'powderRecord.tuneFromStrings', message: 'Tune from strings' })}
+          {tune}
         </LinkButton>
       }
       provenance={p.provenance}
