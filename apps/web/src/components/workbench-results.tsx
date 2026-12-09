@@ -1,6 +1,6 @@
 import { Button, Switch, Tabs, Textarea } from '@mantine/core'
 import { useClipboard, useMediaQuery } from '@mantine/hooks'
-import { memo, useEffect, useMemo } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import dynamic from '@/platform/dynamic.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { canonicalNumberText } from '../i18n/number.ts'
@@ -9,6 +9,7 @@ import { vivacityUnit } from '../lib/burn-rate.ts'
 import { toCsv } from '../lib/csv.ts'
 import { defaultLotFraction } from '../lib/lot-rows.ts'
 import { controlSize } from '../lib/theme.ts'
+import type { MeasuredTrace } from '../lib/trace-sensors.ts'
 import { percentText, type UnitSystem } from '../lib/units.ts'
 import { BarrelLength } from './barrel-length.tsx'
 import { LadderGrid } from './ladder-grid.tsx'
@@ -16,6 +17,7 @@ import { LadderTarget } from './ladder-target.tsx'
 import { LazyInteriorChart } from './lazy-chart.tsx'
 import { LoadLots, SessionNotes } from './load-notes.tsx'
 import { LotPanel } from './lot-rows.tsx'
+import { MeasuredTraceControl } from './measured-trace-control.tsx'
 import { chartCopy } from './print-report.tsx'
 import { ResultNotes } from './result-notes.tsx'
 import { RunDownloads } from './run-downloads.tsx'
@@ -124,7 +126,13 @@ export function InspectorBurnFigure() {
 }
 
 /** The interior chart of the shown run; its report copy is taken after each draw. */
-const ResultChart = memo(function ResultChart() {
+const ResultChart = memo(function ResultChart({
+  trace,
+  setTrace,
+}: {
+  trace: MeasuredTrace | undefined
+  setTrace: (trace: MeasuredTrace | undefined) => void
+}) {
   const { ok, steps, system, stepValue, chartView, setChartView, showChart, lot, lotShown, setLotShown } = useResult()
   const { t } = useTranslation()
   const valid = useMemo(
@@ -165,6 +173,7 @@ const ResultChart = memo(function ResultChart() {
       axisKey={Object.values(ok.identity).join()}
       z1={z1}
       lot={lotRuns}
+      measured={trace}
       controls={
         <>
           {lot.applies && (
@@ -180,7 +189,12 @@ const ResultChart = memo(function ResultChart() {
           <StepRecordControls />
         </>
       }
-      downloads={<RunDownloads body={ok.body} charge={ok.load.charge} mass={ok.load.bullet.mass} system={system} />}
+      dataControls={
+        <>
+          <RunDownloads body={ok.body} charge={ok.load.charge} mass={ok.load.bullet.mass} system={system} />
+          <MeasuredTraceControl trace={trace} onTrace={setTrace} />
+        </>
+      }
     />
   )
 })
@@ -409,6 +423,8 @@ function PowdersPanel({ system }: { system: UnitSystem }) {
 function ResultPanels({ figureTab }: { figureTab: boolean }) {
   const { t } = useTranslation()
   const { ok, stale, steps, opened, notes, setNotes, chronoSessions, setChronoSessions, barrel, system } = useResult()
+  // held here, above the chart a new load unmounts, for this page's life: the file is read in the browser and stored nowhere
+  const [trace, setTrace] = useState<MeasuredTrace>()
   return (
     <>
       <Tabs.Panel value="results" className="results-panel" data-stale={stale || undefined}>
@@ -417,7 +433,7 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
           // from 62em the chart's height is the room the column leaves (globals.css)
           <>
             <div className="plain-chart">
-              <ResultChart />
+              <ResultChart trace={trace} setTrace={setTrace} />
             </div>
             {steps.length > 1 && <LadderGrid />}
           </>
