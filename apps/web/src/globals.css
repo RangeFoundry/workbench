@@ -4514,7 +4514,8 @@ main .library-head.page-panel-head > .page-panel-title {
 .workbench .keeping-slot {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: subgrid;
+  /* the one track of .keeping-fields, written out: Chrome before 117 has no subgrid */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2xs);
 }
 
