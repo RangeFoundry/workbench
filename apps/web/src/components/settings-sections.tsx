@@ -173,7 +173,7 @@ export function SettingsSections({
   // a build that lists no data set has no such tab
   const { listed } = useDataSets()
   const list = useRef<HTMLDivElement>(null)
-  useTabInView(list, tab)
+  useTabInView(list, tab, phone)
   return (
     <Tabs
       value={tab}

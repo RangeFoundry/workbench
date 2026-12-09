@@ -147,13 +147,16 @@ test.describe('on a touch phone', () => {
     test(`at ${width} px the settings tabs are one row of 44 px targets with the selected tab in view, in English and German`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width, height: 740 })
-      await page.goto('./powders')
-      await page.getByRole('button', { name: 'Navigation', exact: true }).click()
-      await page.getByRole('dialog').getByRole('button', { name: 'Settings', exact: true }).click()
+      // the tab is chosen in the vertical list: only the hook brings it into view in the row
+      await page.setViewportSize({ width: 1280, height: 740 })
+      await gotoHydrated(page, '/powders')
+      await showGerman(page)
+      await settingsEntry(page).click()
       const tabs = page.getByRole('dialog').getByRole('tablist')
-      await expect(tabs).toHaveAttribute('aria-orientation', 'horizontal')
       await tabs.getByRole('tab').last().click()
+      // a focused tab may be scrolled into view by the browser itself
+      await tabs.getByRole('tab').last().blur()
+      await page.setViewportSize({ width, height: 740 })
       const check = async () => {
         const row = await tabs.evaluate((list) => {
           const box = list.getBoundingClientRect()
@@ -163,15 +166,22 @@ test.describe('on a touch phone', () => {
           const selected = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect()
           return {
             rows: new Set(all.map((r) => r.top)).size,
-            lowest: Math.min(...all.map((r) => r.height)),
-            inView: !!selected && selected.left >= box.left && selected.right <= box.right + 0.5,
+            smallest: Math.min(...all.flatMap((r) => [r.width, r.height])),
+            inView:
+              !!selected && selected.left >= box.left - 0.5 && selected.right <= box.right + 0.5,
           }
         })
-        expect(row).toEqual({ rows: 1, lowest: expect.any(Number), inView: true })
-        expect(row.lowest).toBeGreaterThanOrEqual(44)
+        expect(row).toEqual({ rows: 1, smallest: expect.any(Number), inView: true })
+        expect(row.smallest).toBeGreaterThanOrEqual(44)
       }
+      // the German row is wider than the dialog: unscrolled, its last tab is cut off
+      await expect.poll(() => tabs.evaluate((l) => l.scrollWidth > l.clientWidth)).toBe(true)
       await expect(check).toPass()
-      await showGerman(page)
+      await page.evaluate((store) => {
+        localStorage.setItem(store, 'en')
+        window.dispatchEvent(new StorageEvent('storage', { key: store, newValue: 'en' }))
+      }, 'language')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
       await expect(check).toPass()
     })
 })

@@ -85,6 +85,8 @@
   > .mantine-Tabs-tab {
   flex: none;
   padding-inline: var(--space-xs);
+  /* the scrolling list clips what is drawn outside a tab: the focus ring goes inside */
+  outline-offset: -3px;
 }
 
 /* Mantine 9.7.2 widens a clearable Select's right section for the clear button, but its rule for
@@ -992,10 +994,8 @@
   font-weight: 600;
 }
 
-@media (pointer: coarse) {
-  .settings-dialog .mantine-Tabs-tab {
-    min-height: 2.75rem;
-  }
+.settings-dialog .mantine-Tabs-tab {
+  min-height: var(--size-target);
 }
 
 /* the header and the footer stay in view, only the tab area scrolls (as the safety dialog) */
