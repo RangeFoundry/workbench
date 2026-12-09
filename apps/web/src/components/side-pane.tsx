@@ -86,6 +86,13 @@ export function useSidePane(
 
 const pathOf = (href: string) => href.replace(/[?#].*/, '')
 
+// an open dialog or tour takes Escape for itself, also with the focus lost to the body
+const closesPane = (event: globalThis.KeyboardEvent) =>
+  event.key === 'Escape' &&
+  !event.defaultPrevented &&
+  !event.isComposing &&
+  !document.querySelector('[aria-modal="true"]')
+
 function SidePane({
   href,
   navigate,
@@ -130,19 +137,18 @@ function SidePane({
   useEffect(() => {
     const escape = (event: globalThis.KeyboardEvent) => {
       const at = document.activeElement
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
-      if (at && at !== document.body) return
+      if (!closesPane(event) || (at && at !== document.body)) return
       event.preventDefault()
       close()
     }
     document.addEventListener('keydown', escape)
     return () => document.removeEventListener('keydown', escape)
   }, [close])
-  // not an Escape a control took (an open list still shows `aria-expanded` here), nor one from a dialog or menu in a portal
+  // not an Escape a control took (an open list keeps Mantine's own marker until it renders), nor one from a dialog or menu in a portal
   const escape = (event: KeyboardEvent) => {
     const at = event.target as Element
-    if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return
-    if (!ref.current?.contains(at) || at.getAttribute('aria-expanded') === 'true') return
+    if (!closesPane(event.nativeEvent) || !ref.current?.contains(at)) return
+    if (at.getAttribute('data-mantine-stop-propagation') === 'true') return
     event.preventDefault()
     close()
   }
