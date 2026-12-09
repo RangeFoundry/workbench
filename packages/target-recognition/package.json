@@ -43,7 +43,6 @@
     "@arethetypeswrong/cli": "catalog:",
     "@microsoft/api-extractor": "catalog:",
     "@rangefoundry/catalog": "workspace:*",
-    "@rangefoundry/schema": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "onnxruntime-web": "1.31.1",

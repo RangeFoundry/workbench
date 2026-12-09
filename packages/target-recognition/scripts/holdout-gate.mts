@@ -13,7 +13,6 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { targetFace } from '@rangefoundry/schema'
 import { nth } from '@rangefoundry/statistics'
 import * as ort from 'onnxruntime-web'
 import sharp from 'sharp'
@@ -333,12 +332,24 @@ function scoresOf(rows: readonly Scored[]): DetectorScores {
   }
 }
 
+const faceLength = z.object({ value: z.number().positive() })
+// the fields the face search reads: a record cites its sources by id, which only the catalog build resolves
+const printedFace: z.ZodType<PrintedFace> = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  rings: z.array(z.object({ value: z.number(), diameter: faceLength })).min(1),
+  innerTen: z.object({ diameter: faceLength }).optional(),
+  blackDiameter: faceLength,
+  photoSearch: z.boolean().optional(),
+})
+
 /** The target face records of the catalog, as the app's face search gets them. */
-function targetFaces(): PrintedFace[] {
+export function targetFaces(): PrintedFace[] {
   const dir = new URL('../../catalog/records/target-faces/', import.meta.url)
   return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
     .toSorted()
-    .map((f) => targetFace.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))))
+    .map((f) => parsed(printedFace, readFileSync(new URL(f, dir), 'utf8'), `target face record ${f}`))
 }
 
 /** A run function on onnxruntime-web, single-threaded in Node. */

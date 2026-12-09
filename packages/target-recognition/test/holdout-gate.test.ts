@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { applied, freeze, type GatePaths, gate as gateWith } from '../scripts/holdout-gate.mts'
+import { applied, freeze, type GatePaths, gate as gateWith, targetFaces } from '../scripts/holdout-gate.mts'
 import type { InferencePort } from '../src/inference-port.ts'
 import { type LabeledPhoto, labelSet } from '../src/label-set.ts'
 import { writePhotos } from './fixtures/target-photos/make-synthetic.mts'
@@ -207,6 +207,12 @@ it('counts a target as applied only from a sure face fit or a sure reference obj
   expect(applied('object-guessed')).toBe(false)
   expect(applied('paper')).toBe(false)
   expect(applied('none')).toBe(false)
+})
+
+it('reads every target face record of the catalog', () => {
+  expect(targetFaces().map((f) => `${f.id}.json`)).toEqual(
+    readdirSync(new URL('../../catalog/records/target-faces/', import.meta.url)).toSorted(),
+  )
 })
 
 describe('holdout gate freeze file', () => {
