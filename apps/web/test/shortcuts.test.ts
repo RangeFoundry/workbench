@@ -11,8 +11,7 @@ import {
 
 const ids = Object.keys(shortcuts) as ShortcutId[]
 /** Every combination a key string stands for: `mod` is Ctrl or Cmd. */
-const expand = (k: string) =>
-  k.includes('mod+') ? [k.replace('mod+', 'ctrl+'), k.replace('mod+', 'meta+')] : [k]
+const expand = (k: string) => (k.includes('mod+') ? [k.replace('mod+', 'ctrl+'), k.replace('mod+', 'meta+')] : [k])
 const combos = (id: ShortcutId) => shortcuts[id].keys.flatMap(expand).map((k) => k.toLowerCase())
 
 const key = (key: string, mods: Partial<KeyboardEvent> = {}) =>
@@ -33,8 +32,7 @@ describe('shortcuts', () => {
       ...['n', 't', 'w', 'l', 'r', 'y', 'q', 'h', 'm'].map((k) => `meta+${k}`),
       'f5',
     ]
-    for (const id of ids)
-      for (const c of combos(id)) expect(reserved, `${id}: ${c}`).not.toContain(c)
+    for (const id of ids) for (const c of combos(id)) expect(reserved, `${id}: ${c}`).not.toContain(c)
   })
 
   it('gives every combination one action', () => {
@@ -43,8 +41,7 @@ describe('shortcuts', () => {
   })
 
   it('fires a single key only outside text fields', () => {
-    for (const id of ids)
-      if (shortcuts[id].keys.some((k) => !k.includes('+'))) expect(shortcuts[id].fields).toBeFalsy()
+    for (const id of ids) if (shortcuts[id].keys.some((k) => !k.includes('+'))) expect(shortcuts[id].fields).toBeFalsy()
   })
 
   it('names the single-key shortcuts Settings can turn off, and reads the stored choice', () => {

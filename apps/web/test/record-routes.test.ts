@@ -19,9 +19,9 @@ it('takes the path of every record kind the prerender list writes', () => {
 })
 
 it('fails a record path that no record route takes', () => {
-  expect(() =>
-    checkRecordPaths(['/bullets/a/', '/bullet/a/', '/target-faces/h/', '/bullets/compare/x/']),
-  ).toThrow('No record route for /bullet/a/, /target-faces/h/, /bullets/compare/x/')
+  expect(() => checkRecordPaths(['/bullets/a/', '/bullet/a/', '/target-faces/h/', '/bullets/compare/x/'])).toThrow(
+    'No record route for /bullet/a/, /target-faces/h/, /bullets/compare/x/',
+  )
 })
 
 it('fails a record path that is also a static path', () => {

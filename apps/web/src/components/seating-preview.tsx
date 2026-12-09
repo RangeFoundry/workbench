@@ -60,12 +60,7 @@ import { productLabel, refName } from '../lib/manufacturers.ts'
 import { nth } from '../lib/nth.ts'
 import type { CaseRow } from '../lib/record-choosers.ts'
 import { type CavityRange, type SeatingLengths, seatingLengthName } from '../lib/seating-ladder.ts'
-import {
-  type ChargeFill,
-  fillPercent,
-  seatedFill,
-  seatingValueRows,
-} from '../lib/seating-values.ts'
+import { type ChargeFill, fillPercent, seatedFill, seatingValueRows } from '../lib/seating-values.ts'
 import { controlSize } from '../lib/theme.ts'
 import { trailing } from '../lib/trailing.ts'
 import {
@@ -95,11 +90,7 @@ import { notReached } from './workbench-outcome.ts'
 
 loadEnglish(englishMessages)
 
-type Load<T> =
-  | { status: 'none' }
-  | { status: 'loading' }
-  | { status: 'ok'; value: T }
-  | { status: 'error' }
+type Load<T> = { status: 'none' } | { status: 'loading' } | { status: 'ok'; value: T } | { status: 'error' }
 
 type Mode = 'overallLength' | 'baseToOgive'
 
@@ -293,27 +284,10 @@ function SeatedBullet({
 }
 
 /** The powder charge in the case, in the part frame (mm): from the head to its level, tinted and hatched; a compressed one in the flag color. */
-function ChargeLevel({
-  id,
-  level,
-  compressed,
-}: {
-  id: string
-  level: number
-  compressed: boolean
-}) {
+function ChargeLevel({ id, level, compressed }: { id: string; level: number; compressed: boolean }) {
   return (
-    <g
-      className={compressed ? 'seating-charge compressed' : 'seating-charge'}
-      clipPath={`url(#${id}-cartridge)`}
-    >
-      <pattern
-        id={`${id}-hatch`}
-        width="1"
-        height="1"
-        patternUnits="userSpaceOnUse"
-        patternTransform="rotate(45)"
-      >
+    <g className={compressed ? 'seating-charge compressed' : 'seating-charge'} clipPath={`url(#${id}-cartridge)`}>
+      <pattern id={`${id}-hatch`} width="1" height="1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <path d="M0 0V1" />
       </pattern>
       <rect className="tint" x={0} y={-50} width={level} height={100} />
@@ -329,9 +303,7 @@ type PreviewProps = {
   draft?: DraftCartridge | undefined
   system: UnitSystem
   /** The seating and the typed barrel length of a link or an opened load (m). */
-  initial?:
-    | { seating?: { by: Mode; value: number } | undefined; barrel?: number | undefined }
-    | undefined
+  initial?: { seating?: { by: Mode; value: number } | undefined; barrel?: number | undefined } | undefined
   /** The chosen firearm's barrel length, m: a new one replaces the field's value, the seating stays. */
   barrelLength?: number | undefined
   /** The barrel length used until one is typed or a gun gives one, m, with where it comes from. */
@@ -398,9 +370,7 @@ type PreviewProps = {
   /** The figure's full view: the same drawing in a modal at the window's height. */
   fullView?: { opened: boolean; onClose: () => void }
   /** Charge (kg), bulk density (kg/m³) and the run's usable case volume (m³, none: the seated one) for the powder fill; a page without a charge shows no fill. */
-  powder?:
-    | { charge: number | undefined; bulkDensity: number | undefined; volume?: number | undefined }
-    | undefined
+  powder?: { charge: number | undefined; bulkDensity: number | undefined; volume?: number | undefined } | undefined
 }
 
 /** The lands contact in mm, as `seat` takes it. */
@@ -431,9 +401,7 @@ const detailUrl = (cartridge: PreviewProps['cartridge'], draft: DraftCartridge |
   cartridge && !draft ? `cartridges/${encodeURIComponent(cartridge.id)}` : undefined
 
 const casesUrl = (cartridge: PreviewProps['cartridge'], draft: DraftCartridge | undefined) =>
-  cartridge && !draft
-    ? `cases?${new URLSearchParams({ cartridge: cartridge.id, limit: '200' })}`
-    : undefined
+  cartridge && !draft ? `cases?${new URLSearchParams({ cartridge: cartridge.id, limit: '200' })}` : undefined
 
 const bulletUrl = (id: string | undefined) => (id ? `bullets/${encodeURIComponent(id)}` : undefined)
 
@@ -544,20 +512,12 @@ function useUnitRewrite(
 /** The record when its table draws, or the design's own. */
 function specOf(draftSpec: DraftCartridge['spec'] | undefined, detail: Load<CartridgeDetail>) {
   if (draftSpec) return draftSpec
-  return detail.status === 'ok' && drawnTables.has(detail.value.table)
-    ? drawable(detail.value)
-    : undefined
+  return detail.status === 'ok' && drawnTables.has(detail.value.table) ? drawable(detail.value) : undefined
 }
 
 /** The bullet's shape in mm whatever the units: a unit switch must not move the bullet. */
-function shapeOf(
-  design: UserBulletView | undefined,
-  bulletRecord: Bullet | undefined,
-  units: UnitSystem,
-) {
-  return design
-    ? designShape(design.resolved, units)
-    : bulletRecord && bulletDimensions(bulletRecord)
+function shapeOf(design: UserBulletView | undefined, bulletRecord: Bullet | undefined, units: UnitSystem) {
+  return design ? designShape(design.resolved, units) : bulletRecord && bulletDimensions(bulletRecord)
 }
 
 /** Why a record whose dimensions cannot form an outline is not seated. */
@@ -577,9 +537,7 @@ function fixedOf(
   const contact = leadeContact(chamber, shape.diameter)
   const outline = bulletOutline(shape)
   const chamberCoal =
-    'z' in contact && 'noseLength' in outline && !outline.noseAssumed
-      ? contact.z + outline.noseLength
-      : undefined
+    'z' in contact && 'noseLength' in outline && !outline.noseAssumed ? contact.z + outline.noseLength : undefined
   const contactCoal = landsContactCoal(shape, lands) ?? chamberCoal
   const range = coalRange(chamber, shape, contactCoal)
   const drawn = previewDrawn(spec.values, spec.table, range[1] + 2)
@@ -603,19 +561,7 @@ function useGeometry(o: {
   /** The page's length unit, for the lengths in a refusal's reason. */
   unit: ReturnType<typeof drawingLengthUnit>
 }) {
-  const {
-    draft,
-    detail,
-    record,
-    design: chosen,
-    values,
-    baseType,
-    caseLength,
-    shown,
-    lands,
-    freebore,
-    unit,
-  } = o
+  const { draft, detail, record, design: chosen, values, baseType, caseLength, shown, lands, freebore, unit } = o
   const draftSpec = draft?.spec
   // the record's own spec, apart from a typed L3: the seating starts again only when it changes
   const own = useMemo(() => specOf(draftSpec, detail), [draftSpec, detail])
@@ -651,10 +597,7 @@ function useGeometry(o: {
         : undefined,
     [record, chosen, values, baseType],
   )
-  const shaped = useMemo(
-    () => shapeOf(design, bulletRecord, shown.current),
-    [design, bulletRecord, shown],
-  )
+  const shaped = useMemo(() => shapeOf(design, bulletRecord, shown.current), [design, bulletRecord, shown])
   // a record whose dimensions cannot form an outline is not seated; its reason is shown
   const refused = useMemo(() => refusalOf(shaped, unit), [shaped, unit])
   const shape = refused ? undefined : shaped
@@ -714,20 +657,7 @@ function useStart(o: {
     setMode(start.mode)
     setPos({ text: fixedFieldText('length', shown.current, start.si), si: start.si })
     setStarted(start)
-  }, [
-    range,
-    chamber,
-    startFor,
-    shape,
-    designed,
-    initialBy,
-    initialValue,
-    canCbto,
-    shown,
-    setMode,
-    setPos,
-    setStarted,
-  ])
+  }, [range, chamber, startFor, shape, designed, initialBy, initialValue, canCbto, shown, setMode, setPos, setStarted])
   // a bullet without a base-to-ogive cannot keep a CBTO entered for the one before
   useEffect(() => {
     if (!designed || !shape || canCbto || mode !== 'baseToOgive') return
@@ -781,9 +711,7 @@ function ladderSeating(
   mode: Mode,
   seating: Seating | undefined,
 ) {
-  return seatBy && ladder.by === mode && ladder.value !== undefined
-    ? seatBy(fromSi('length', ladder.value))
-    : seating
+  return seatBy && ladder.by === mode && ladder.value !== undefined ? seatBy(fromSi('length', ladder.value)) : seating
 }
 
 type Seated3 = { coal: number; cbto: number | undefined } | undefined
@@ -811,9 +739,7 @@ function levelViewsOf(
   drawn: Parameters<typeof figureViewBuilder>[1],
   unit: Parameters<typeof figureViewBuilder>[2],
 ): ViewsAt {
-  return spec && drawIt
-    ? figureViewBuilder(spec, drawn, unit, 'print', designer ? ['combined'] : undefined)
-    : noViews
+  return spec && drawIt ? figureViewBuilder(spec, drawn, unit, 'print', designer ? ['combined'] : undefined) : noViews
 }
 
 /** The seating mode's length minus COAL: the slider and the ladder show the mode's length. */
@@ -871,8 +797,7 @@ function capacityOf(
 ) {
   if (!water) return
   const group = own?.find((c) => c.id === ownId)
-  const theirs =
-    group?.grams !== undefined && Math.abs(group.grams - water.grams) <= 1e-9 * water.grams
+  const theirs = group?.grams !== undefined && Math.abs(group.grams - water.grams) <= 1e-9 * water.grams
   return capacityFraction({ ...water, spread: theirs ? group.spread : undefined, records })
 }
 
@@ -946,17 +871,10 @@ function seatedReport(o: {
 const slideWait = 150
 
 /** The page recomputes from the report, so it goes in a transition behind the next slider move; while sliding only the last report goes, after `slideWait` ms or at once on release. */
-function useReportSeated(
-  onSeated: (values: Seated) => void,
-  o: Parameters<typeof seatedReport>[0],
-  sliding: boolean,
-) {
+function useReportSeated(onSeated: (values: Seated) => void, o: Parameters<typeof seatedReport>[0], sliding: boolean) {
   const seated = useRef(onSeated)
   seated.current = onSeated
-  const send = useMemo(
-    () => trailing<Seated>((values) => startTransition(() => seated.current(values)), slideWait),
-    [],
-  )
+  const send = useMemo(() => trailing<Seated>((values) => startTransition(() => seated.current(values)), slideWait), [])
   useEffect(() => () => send.cancel(), [send])
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity, noCapacity } = o
   const { barrelByUser, barrelInvalid } = o
@@ -1058,8 +976,7 @@ function useUnseated(a: UnseatedArgs): BelowMouth | undefined {
   // the COAL entered or loaded, when the seating is by COAL
   const coal =
     seatMode === 'overallLength'
-      ? (seatValue ??
-        (initialSeat?.by === 'overallLength' ? fromSi('length', initialSeat.value) : undefined))
+      ? (seatValue ?? (initialSeat?.by === 'overallLength' ? fromSi('length', initialSeat.value) : undefined))
       : undefined
   return useMemo(
     () =>
@@ -1073,18 +990,7 @@ function useUnseated(a: UnseatedArgs): BelowMouth | undefined {
             because: unseatedBecause({ shaped, refused, chamber: !!chamber, cbto: cbtoMissing }),
           })
         : undefined,
-    [
-      chosenBullet,
-      seating,
-      cartridgeRead,
-      shape,
-      groove,
-      chamber,
-      coal,
-      shaped,
-      refused,
-      cbtoMissing,
-    ],
+    [chosenBullet, seating, cartridgeRead, shape, groove, chamber, coal, shaped, refused, cbtoMissing],
   )
 }
 
@@ -1099,18 +1005,13 @@ function useCylinder(c: PreviewProps['cylinder']) {
   const [gap, fromForcingCone] = [c?.gap, c?.fromForcingCone]
   return useMemo(
     () =>
-      gap === undefined || fromForcingCone === undefined
-        ? undefined
-        : { gap: fromSi('length', gap), fromForcingCone },
+      gap === undefined || fromForcingCone === undefined ? undefined : { gap: fromSi('length', gap), fromForcingCone },
     [gap, fromForcingCone],
   )
 }
 
 /** A choice the page holds where it passes its setter, else the preview's own. */
-function useChoice(
-  lifted: string | undefined,
-  onLifted: ((id: string | undefined) => void) | undefined,
-) {
+function useChoice(lifted: string | undefined, onLifted: ((id: string | undefined) => void) | undefined) {
   const [own, setOwn] = useState<string | undefined>(undefined)
   return [onLifted ? lifted : own, onLifted ?? setOwn] as const
 }
@@ -1180,16 +1081,15 @@ function useSeatingModel(p: PreviewProps) {
   const caseList = useRecord<{ items: CaseSummary[] }>(casesUrl(cartridge, draft))
   const [caseId, setCaseId] = useChoice(p.caseId, p.onCaseId)
   const shown = useRef(system)
-  const { barrel, setBarrel, barrelTyped, setBarrelTyped, barrelByUser, setBarrelByUser } =
-    useBarrel({
-      barrelLength: p.barrelLength,
-      initial: p.initial,
-      barrelDefault: p.barrelDefault,
-      resets: p.barrelResets,
-      fromForcingCone: p.cylinder?.fromForcingCone ?? false,
-      system,
-      shown,
-    })
+  const { barrel, setBarrel, barrelTyped, setBarrelTyped, barrelByUser, setBarrelByUser } = useBarrel({
+    barrelLength: p.barrelLength,
+    initial: p.initial,
+    barrelDefault: p.barrelDefault,
+    resets: p.barrelResets,
+    fromForcingCone: p.cylinder?.fromForcingCone ?? false,
+    system,
+    shown,
+  })
   const [mode, setMode] = useState<Mode>('overallLength')
   const [pos, setPos] = useState<FieldValue>(emptyValue)
   /** The position and mode the preview last started at by itself. */
@@ -1208,8 +1108,7 @@ function useSeatingModel(p: PreviewProps) {
     freebore: p.freebore === undefined ? undefined : fromSi('length', p.freebore),
     unit: drawingLengthUnit(system),
   })
-  const chosenCase =
-    caseList.status === 'ok' ? caseList.value.items.find((c) => c.id === caseId) : undefined
+  const chosenCase = caseList.status === 'ok' ? caseList.value.items.find((c) => c.id === caseId) : undefined
   // a case record is chosen but not read (loading, failed or no longer listed): no other record stands in
   const pendingCase = caseId !== undefined && chosenCase === undefined
   // apart from `fixed`: a unit switch relabels the drawing and keeps the seating position
@@ -1232,9 +1131,7 @@ function useSeatingModel(p: PreviewProps) {
   })
 
   // the slider and field follow the pointer; what the position computes renders after them and gives way to the next move, the mode in step so a seating never mixes the two
-  const { pos: seatPos, mode: seatMode } = useDeferredValue(
-    useMemo(() => ({ pos, mode }), [pos, mode]),
-  )
+  const { pos: seatPos, mode: seatMode } = useDeferredValue(useMemo(() => ({ pos, mode }), [pos, mode]))
   const value = lengthMm(pos)
   const seatValue = lengthMm(seatPos)
   const measured = positive(measuredWaterCapacity.si)
@@ -1242,8 +1139,7 @@ function useSeatingModel(p: PreviewProps) {
     measured,
     capacities,
     capacityId,
-    cartridgeDefault:
-      detail.status === 'ok' ? defaultCapacity(detail.value, capacities) : undefined,
+    cartridgeDefault: detail.status === 'ok' ? defaultCapacity(detail.value, capacities) : undefined,
     stated: chosenCase?.waterCapacity,
     pendingCase,
   })
@@ -1273,10 +1169,7 @@ function useSeatingModel(p: PreviewProps) {
   // Combined without dimensions, each side's figure with them, as on the cartridge page; one frame reaching the longest COAL keeps the tip in view and the outline put; in the card the Cartridge view's L6 is the seated COAL, plus CBTO
   const inCard = isCard(slots, designer)
   const drawn = fixed?.drawn
-  const cardViews = useMemo(
-    () => cardViewsOf(spec, designer, drawn, unit),
-    [spec, designer, drawn, unit],
-  )
+  const cardViews = useMemo(() => cardViewsOf(spec, designer, drawn, unit), [spec, designer, drawn, unit])
   const levelViews = useMemo(
     () => levelViewsOf(spec, inCard || designer, designer, drawn, unit),
     [spec, inCard, designer, drawn, unit],
@@ -1287,17 +1180,11 @@ function useSeatingModel(p: PreviewProps) {
     () => cardViews(inCard ? coalOf(shownCoal, shownCbto) : undefined),
     [cardViews, inCard, shownCoal, shownCbto],
   )
-  const levelModels = useMemo(
-    () => levelViews(coalOf(shownCoal, shownCbto)),
-    [levelViews, shownCoal, shownCbto],
-  )
+  const levelModels = useMemo(() => levelViews(coalOf(shownCoal, shownCbto)), [levelViews, shownCoal, shownCbto])
   // the slider's range in the mode's length, for the seating ladder
   const ladderShift = ladderShiftOf(shape, mode)
   const seatShift = ladderShiftOf(shape, seatMode)
-  const seatAt = useMemo(
-    () => seatAtOf(seatBy, range, seatMode, seatShift),
-    [seatBy, range, seatMode, seatShift],
-  )
+  const seatAt = useMemo(() => seatAtOf(seatBy, range, seatMode, seatShift), [seatBy, range, seatMode, seatShift])
   const onSeatAt = useRef(onSeatLadder)
   onSeatAt.current = onSeatLadder
   useEffect(() => {
@@ -1338,8 +1225,7 @@ function useSeatingModel(p: PreviewProps) {
       water,
       barrelByUser,
       barrelInvalid:
-        barrel.text.trim() !== '' &&
-        fieldError(barrelLengthSpec, barrel, system, linguiOf('en')) !== undefined,
+        barrel.text.trim() !== '' && fieldError(barrelLengthSpec, barrel, system, linguiOf('en')) !== undefined,
     },
     sliding,
   )
@@ -1573,14 +1459,8 @@ function BarrelField({ m }: { m: Model }) {
       // shown once left, so "0." on the way to "0.5" is no error; Run refuses it regardless
       error={left ? (s) => fieldError(barrelLengthSpec, barrel, s, i18n) : undefined}
       muted={!barrelTyped && barrel.si !== undefined}
-      defaulted={
-        (!barrelTyped && barrel.si !== undefined && !barrelDefault?.fromFirearm) || undefined
-      }
-      mark={
-        !barrelTyped && barrelDefault
-          ? t('Default: {source}.', { source: barrelDefault.source })
-          : undefined
-      }
+      defaulted={(!barrelTyped && barrel.si !== undefined && !barrelDefault?.fromFirearm) || undefined}
+      mark={!barrelTyped && barrelDefault ? t('Default: {source}.', { source: barrelDefault.source }) : undefined}
       action={
         reset && m.barrelByUser && barrelDefault
           ? {
@@ -1657,9 +1537,7 @@ function BulletStatus({ m }: { m: Model }) {
       {!design && record.status === 'loading' && <Loading what="the bullet record" inline />}
       {!design && record.status === 'error' && <p>{t(notReached)}</p>}
       {design && (
-        <p className="record">
-          {t('Bullet: {name} (user design, not a catalogue record)', { name: design.name })}
-        </p>
+        <p className="record">{t('Bullet: {name} (user design, not a catalogue record)', { name: design.name })}</p>
       )}
       {design && !shaped && <p>{t('This bullet design has no length or does not draw.')}</p>}
       {bulletRecord && (
@@ -1674,11 +1552,7 @@ function BulletStatus({ m }: { m: Model }) {
         </p>
       )}
       {bulletRecord && !shaped && (
-        <p>
-          {bulletRecord.length
-            ? t('This bullet record has no diameter.')
-            : t('This bullet record has no length.')}
-        </p>
+        <p>{bulletRecord.length ? t('This bullet record has no diameter.') : t('This bullet record has no length.')}</p>
       )}
       {unseated?.kind === 'refused' && (
         <p>
@@ -1732,8 +1606,7 @@ function CaseChoice({ m }: { m: Model }) {
     [rows],
   )
   // a catalogue cartridge always has its generic brass case, so the choice shows even with no case product
-  const generic =
-    m.detail.status === 'ok' && !m.designed ? genericCase(m.name, m.detail.value) : undefined
+  const generic = m.detail.status === 'ok' && !m.designed ? genericCase(m.name, m.detail.value) : undefined
   if (rows.length === 0 && !ownId && !generic) return null
   const ownCase = own?.find((c) => c.id === ownId)
   const choose = (id: string) => {
@@ -1788,16 +1661,12 @@ function CaseChoice({ m }: { m: Model }) {
 
 /** A group of the user's cases: its name and its measured water, which the workbench takes as measured. */
 const ownCaseText = (c: OwnCase, t: T) =>
-  c.grams === undefined
-    ? c.name
-    : t('{name}: {grams} g water, measured', { name: c.name, grams: c.grams })
+  c.grams === undefined ? c.name : t('{name}: {grams} g water, measured', { name: c.name, grams: c.grams })
 
 /** The case record's description: its product, and its stated water when it has one. */
 function caseText(c: CaseSummary, names: Model['names'], t: T) {
   const product = productLabel({ name: c.name, manufacturer: c.manufacturer }, names)
-  return c.waterCapacity === undefined
-    ? product
-    : t('{product}: {grams} g water', { product, grams: c.waterCapacity })
+  return c.waterCapacity === undefined ? product : t('{product}: {grams} g water', { product, grams: c.waterCapacity })
 }
 
 function CapacityChoice({ m }: { m: Model }) {
@@ -1812,9 +1681,7 @@ function CapacityChoice({ m }: { m: Model }) {
         value={capacity?.id ?? ''}
         onChange={(e) => m.setCapacityId(e.currentTarget.value || undefined)}
         data={[
-          ...(m.chosenCase?.waterCapacity === undefined
-            ? []
-            : [{ value: '', label: t('From the brass record') }]),
+          ...(m.chosenCase?.waterCapacity === undefined ? [] : [{ value: '', label: t('From the brass record') }]),
           ...capacities.map((c) => ({ value: c.id, label: capacityText(c, names, t) })),
         ]}
       />
@@ -1857,9 +1724,7 @@ function MeasuredCapacity({ m }: { m: Model }) {
         onChange={(v) => m.p.onMeasuredWaterCapacity?.(v)}
         error={m.p.capacityError}
         // the record's capacity in the field while none is typed
-        placeholder={
-          stock ? (s) => formatQuantity('capacity', s, waterVolume(stock.grams)) : undefined
-        }
+        placeholder={stock ? (s) => formatQuantity('capacity', s, waterVolume(stock.grams)) : undefined}
         flag={
           stock && measuredWaterCapacity.si === undefined
             ? {
@@ -1888,16 +1753,10 @@ function MeasuredCapacity({ m }: { m: Model }) {
 }
 
 /** The slider's value after a move: within half a step of the start it is the start. */
-function slidTo(
-  raw: number,
-  m: Pick<Model, 'length' | 'started' | 'mode' | 'system'>,
-  step: number | undefined,
-) {
+function slidTo(raw: number, m: Pick<Model, 'length' | 'started' | 'mode' | 'system'>, step: number | undefined) {
   const slid = m.length.toSi(raw)
   const si =
-    m.started?.mode === m.mode && Math.abs(slid - m.started.si) <= m.length.toSi(step ?? 0) / 2
-      ? m.started.si
-      : slid
+    m.started?.mode === m.mode && Math.abs(slid - m.started.si) <= m.length.toSi(step ?? 0) / 2 ? m.started.si : slid
   // the display decimals; the exact value stays
   return { text: fixedFieldText('length', m.system, si), si }
 }
@@ -1910,9 +1769,7 @@ function SeatSlider({ m, range }: { m: Model; range: readonly [number, number] }
   const release = () => m.setSliding(false)
   return (
     <div className="field seating-slider">
-      <label htmlFor={`${id}-slider`}>
-        {t('Slide to change {name}', { name: seatingLengthName[mode] })}
-      </label>
+      <label htmlFor={`${id}-slider`}>{t('Slide to change {name}', { name: seatingLengthName[mode] })}</label>
       <input
         id={`${id}-slider`}
         type="range"
@@ -1921,9 +1778,7 @@ function SeatSlider({ m, range }: { m: Model; range: readonly [number, number] }
         step={step}
         value={pos.si === undefined ? toShown(range[0]) : length.fromSi(pos.si)}
         aria-valuetext={
-          pos.si === undefined
-            ? undefined
-            : `${formatQuantity('length', system, pos.si)} ${length.symbol}`
+          pos.si === undefined ? undefined : `${formatQuantity('length', system, pos.si)} ${length.symbol}`
         }
         onChange={(e) => {
           m.setSliding(true)
@@ -1965,9 +1820,7 @@ function SeatFields({ m, range }: { m: Model; range: readonly [number, number] }
           value: s,
           label: seatingLengthName[s],
           reason:
-            s === 'baseToOgive' && !canCbto
-              ? t('This bullet record has no base-to-ogive length for CBTO.')
-              : undefined,
+            s === 'baseToOgive' && !canCbto ? t('This bullet record has no base-to-ogive length for CBTO.') : undefined,
         }))}
         onChange={m.changeMode}
       />
@@ -1984,9 +1837,7 @@ function SeatFields({ m, range }: { m: Model; range: readonly [number, number] }
         onBlur={() => setTyping(false)}
         stepper
         // in the workbench card the field carries the L6 and leade warnings: no rows of their own
-        flag={
-          card && warnings.length > 0 ? { kind: 'exceeded', text: warnings.join('. ') } : undefined
-        }
+        flag={card && warnings.length > 0 ? { kind: 'exceeded', text: warnings.join('. ') } : undefined}
       />
       <SeatSlider m={m} range={range} />
     </>
@@ -2070,10 +1921,7 @@ function fillText(fill: ChargeFill, system: UnitSystem, t: T) {
     })
   const values = { charge: withUnit('charge', system, fill.charge), fill: fillPercent(fill.ratio) }
   return fill.compressed
-    ? t(
-        'Hatched: the charge of {charge} at a case fill of {fill} %, compressed by the bullet.',
-        values,
-      )
+    ? t('Hatched: the charge of {charge} at a case fill of {fill} %, compressed by the bullet.', values)
     : t('Hatched: the charge of {charge} at a case fill of {fill} %.', values)
 }
 
@@ -2089,10 +1937,7 @@ function FillLabel({ fill, system }: { fill: ChargeFill; system: UnitSystem }) {
   return (
     <p className="seating-fill" data-compressed={fill.compressed || undefined}>
       {fill.compressed
-        ? t(
-            'Compressed load at {charge}: case fill {fill} % of the usable case volume, {volume}',
-            values,
-          )
+        ? t('Compressed load at {charge}: case fill {fill} % of the usable case volume, {volume}', values)
         : t('Case fill at {charge}: {fill} % of the usable case volume, {volume}', values)}
     </p>
   )
@@ -2129,24 +1974,12 @@ function DrawnFigure({
 }) {
   const id = `${m.id}-${name}`
   return (
-    <TechnicalDrawing
-      id={id}
-      title={text.caption}
-      desc={text.desc}
-      model={shown}
-      level={shown.medium === 'print'}
-    >
+    <TechnicalDrawing id={id} title={text.caption} desc={text.desc} model={shown} level={shown.medium === 'print'}>
       {seating && m.fill && 'level' in m.fill && shown.cartridge && (
         <ChargeLevel id={id} level={m.fill.level} compressed={m.fill.compressed} />
       )}
       {seating && (
-        <SeatedBullet
-          id={id}
-          s={seating}
-          caseLength={chamber.caseLength}
-          leade={seating.leade}
-          g1={chamber.G1}
-        />
+        <SeatedBullet id={id} s={seating} caseLength={chamber.caseLength} leade={seating.leade} g1={chamber.G1} />
       )}
     </TechnicalDrawing>
   )
@@ -2161,14 +1994,7 @@ function SeatingFigure({ m, spec, chamber }: { m: Model; spec: Spec; chamber: Ch
   const drawnSeating = view === 'chamber' ? undefined : m.figureSeating
   const text = figureText(m, spec, drawnSeating, t, i18n)
   const draw = (name: string, shown: FigureModel) => (
-    <DrawnFigure
-      m={m}
-      name={name}
-      shown={shown}
-      text={text}
-      seating={drawnSeating}
-      chamber={chamber}
-    />
+    <DrawnFigure m={m} name={name} shown={shown} text={text} seating={drawnSeating} chamber={chamber} />
   )
   return (
     <div className="seating-figure">
@@ -2181,9 +2007,7 @@ function SeatingFigure({ m, spec, chamber }: { m: Model; spec: Spec; chamber: Ch
       )}
       {view !== 'combined' && !model && (
         <p>
-          {view === 'cartridge'
-            ? t('No cartridge drawing for this record.')
-            : t('No chamber drawing for this record.')}
+          {view === 'cartridge' ? t('No cartridge drawing for this record.') : t('No chamber drawing for this record.')}
         </p>
       )}
       {model && draw('drawing', model)}
@@ -2209,9 +2033,7 @@ function SeatingFigure({ m, spec, chamber }: { m: Model; spec: Spec; chamber: Ch
       )}
       {/* with slots the drawing fills its card: the workbench shows the values under it (`FigureMore`) */}
       {drawnSeating && !m.slots && <FigureValues m={m} seating={drawnSeating} />}
-      {!shape && view === 'combined' && !designer && (
-        <p>{t('Choose a bullet with a length to seat it.')}</p>
-      )}
+      {!shape && view === 'combined' && !designer && <p>{t('Choose a bullet with a length to seat it.')}</p>}
     </div>
   )
 }
@@ -2276,20 +2098,14 @@ function FigureMore({ m, seating, chamber }: RowsProps) {
   return (
     <details>
       <summary>{t('Values of the drawing')}</summary>
-      {m.view !== 'chamber' && m.figureSeating && (
-        <FigureValues m={m} seating={m.figureSeating} open />
-      )}
+      {m.view !== 'chamber' && m.figureSeating && <FigureValues m={m} seating={m.figureSeating} open />}
       <dl className="seating-more">
         <CaseVolumeRow {...rows} />
         <TravelRow {...rows} />
         <LeadeRow {...rows} />
         <JumpRow {...rows} />
       </dl>
-      <SeatingNotes
-        seating={seating}
-        landsOther={m.p.landsOther}
-        freebore={m.p.freebore !== undefined}
-      />
+      <SeatingNotes seating={seating} landsOther={m.p.landsOther} freebore={m.p.freebore !== undefined} />
     </details>
   )
 }
@@ -2309,9 +2125,7 @@ function SeatingNotes({
     <>
       <p className="note">
         {seating.jump.source === 'lands'
-          ? t(
-              'The jump is your measured lands contact less the seated length, not a seating recommendation.',
-            )
+          ? t('The jump is your measured lands contact less the seated length, not a seating recommendation.')
           : t('The jump is not a measured jump and not a seating recommendation.')}{' '}
         {t(
           'Staying at or below L6 says nothing about pressure, magazine fit or safety; seating depth changes pressure.',
@@ -2319,16 +2133,12 @@ function SeatingNotes({
       </p>
       {freebore && seating.jump.source === 'chamber' && (
         <p className="note">
-          {t(
-            "The leade starts at your firearm's measured freebore past the chamber L3, not at the CIP s.",
-          )}
+          {t("The leade starts at your firearm's measured freebore past the chamber L3, not at the CIP s.")}
         </p>
       )}
       {landsOther && (
         <p className="note">
-          {t(
-            "The firearm's lands contact was measured with another bullet and is not used for this jump.",
-          )}
+          {t("The firearm's lands contact was measured with another bullet and is not used for this jump.")}
         </p>
       )}
       {seating.notes.length > 0 && (
@@ -2356,27 +2166,12 @@ function CoalRow({ m, seating, chamber }: RowsProps) {
           : t('above CIP maximum L6 ({length})', { length: mm(chamber.cartridgeL6) })}
       </strong>
     ) : undefined
-  return (
-    <Row
-      term="COAL"
-      value={len(seating.coal.value)}
-      unit={length.symbol}
-      tag={seating.coal.tag}
-      note={above}
-    />
-  )
+  return <Row term="COAL" value={len(seating.coal.value)} unit={length.symbol} tag={seating.coal.tag} note={above} />
 }
 
 function CbtoRow({ m, seating }: RowsProps) {
   if (seating.cbto)
-    return (
-      <Row
-        term="CBTO"
-        value={m.len(seating.cbto.value)}
-        unit={m.length.symbol}
-        tag={seating.cbto.tag}
-      />
-    )
+    return <Row term="CBTO" value={m.len(seating.cbto.value)} unit={m.length.symbol} tag={seating.cbto.tag} />
   return m.designed ? <NotGiven term="CBTO" why={msg('the bullet base-to-ogive')} /> : null
 }
 
@@ -2384,9 +2179,7 @@ function CaseVolumeRow({ m, seating }: RowsProps) {
   const { t } = useTranslation()
   const { stock, chosenCase, measuredWaterCapacity, vol } = m
   if (!seating.caseVolume)
-    return m.designed ? (
-      <NotGiven term={t('Case volume to the mouth')} why={msg('a measured case capacity')} />
-    ) : null
+    return m.designed ? <NotGiven term={t('Case volume to the mouth')} why={msg('a measured case capacity')} /> : null
   return (
     <Row
       term={t('Case volume to the mouth')}
@@ -2415,9 +2208,7 @@ function VolumeRow({ m, seating }: RowsProps) {
         tag={seating.volumeBehindBullet.tag}
       />
     )
-  return m.designed ? (
-    <NotGiven term={t('Volume behind the bullet')} why={msg('a measured case capacity')} />
-  ) : null
+  return m.designed ? <NotGiven term={t('Volume behind the bullet')} why={msg('a measured case capacity')} /> : null
 }
 
 /** The cylinder run a revolver barrel from the forcing cone adds to the travel. */
@@ -2441,9 +2232,7 @@ function TravelRow({ m, seating }: RowsProps) {
         note={cylinderRunNote(m, seating, t)}
       />
     )
-  return m.designed ? (
-    <NotGiven term={t('Travel to the muzzle')} why={msg('the barrel length')} />
-  ) : null
+  return m.designed ? <NotGiven term={t('Travel to the muzzle')} why={msg('the barrel length')} /> : null
 }
 
 function LeadeRow({ m, seating }: RowsProps) {
@@ -2462,10 +2251,7 @@ function LeadeRow({ m, seating }: RowsProps) {
       />
     )
   return m.designed ? (
-    <NotGiven
-      term={t('Leade contact from the head')}
-      why={msg('the chamber L3, G1, F, i, and s or G')}
-    />
+    <NotGiven term={t('Leade contact from the head')} why={msg('the chamber L3, G1, F, i, and s or G')} />
   ) : null
 }
 
@@ -2508,9 +2294,7 @@ function SeatingValues({ m, seating, chamber }: RowsProps) {
     <div className="seating-values">
       {/* a linked figure sits on a page that states this in its own notice */}
       {!m.p.linked && (
-        <p className="note screen-only">
-          {t('Results from this software are simulations, not load data.')}
-        </p>
+        <p className="note screen-only">{t('Results from this software are simulations, not load data.')}</p>
       )}
       {design && (
         <p className="note user-design">
@@ -2536,13 +2320,7 @@ function SeatingValues({ m, seating, chamber }: RowsProps) {
         {here && <JumpRow {...rows} />}
       </dl>
       {contact && !card && <ErrorNote color="orange">{contact}</ErrorNote>}
-      {!card && (
-        <SeatingNotes
-          seating={seating}
-          landsOther={m.p.landsOther}
-          freebore={m.p.freebore !== undefined}
-        />
-      )}
+      {!card && <SeatingNotes seating={seating} landsOther={m.p.landsOther} freebore={m.p.freebore !== undefined} />}
     </div>
   )
 }
@@ -2555,14 +2333,9 @@ function PreviewBody({ m, spec, chamber }: { m: Model; spec: Spec; chamber: Cham
       {put(slots, <SeatingControls m={m} />, slots?.cartridge)}
       <SeatingFigure m={m} spec={spec} chamber={chamber} />
       {/* the card's drawing fills it and its legend goes to More: the case fill stays in view under it */}
-      {card && m.view !== 'chamber' && m.figureSeating && m.fill && (
-        <FillLabel fill={m.fill} system={m.system} />
-      )}
-      {seating &&
-        put(slots, <SeatingValues m={m} seating={seating} chamber={chamber} />, slots?.cartridge)}
-      {slots?.values &&
-        seating &&
-        createPortal(<FigureMore m={m} seating={seating} chamber={chamber} />, slots.values)}
+      {card && m.view !== 'chamber' && m.figureSeating && m.fill && <FillLabel fill={m.fill} system={m.system} />}
+      {seating && put(slots, <SeatingValues m={m} seating={seating} chamber={chamber} />, slots?.cartridge)}
+      {slots?.values && seating && createPortal(<FigureMore m={m} seating={seating} chamber={chamber} />, slots.values)}
       <p className="seating-live" aria-live="polite">
         {live}
       </p>

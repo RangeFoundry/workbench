@@ -36,13 +36,9 @@ const magnumNames: Readonly<Partial<Record<PrimerSize, MessageDescriptor>>> = {
 }
 
 /** The generic primer of `cartridge`; none where the cartridge has no sourced primer size. */
-export function genericPrimer(
-  cartridge: Pick<Cartridge, 'defaults'> | undefined,
-): GenericPrimer | undefined {
+export function genericPrimer(cartridge: Pick<Cartridge, 'defaults'> | undefined): GenericPrimer | undefined {
   const size = cartridge?.defaults?.primerSize
   if (size === undefined) return undefined
   const magnumName = cartridge?.defaults?.primerMagnum ? magnumNames[size] : undefined
-  return magnumName
-    ? { size, magnum: true, name: magnumName }
-    : { size, magnum: false, name: standardNames[size] }
+  return magnumName ? { size, magnum: true, name: magnumName } : { size, magnum: false, name: standardNames[size] }
 }

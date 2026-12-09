@@ -1,13 +1,7 @@
 import { type UserRecord, userRecord } from '@rangefoundry/schema'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { blankFirearm } from '../src/lib/firearm.ts'
-import {
-  addShot,
-  localDate,
-  rangeSessionId,
-  rangeSteps,
-  withSession,
-} from '../src/lib/range-entry.ts'
+import { addShot, localDate, rangeSessionId, rangeSteps, withSession } from '../src/lib/range-entry.ts'
 import { presetUnits } from '../src/lib/units.ts'
 import { defined } from './defined.ts'
 

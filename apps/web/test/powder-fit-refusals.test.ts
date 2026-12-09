@@ -1,9 +1,4 @@
-import {
-  type ChronographString,
-  interior,
-  type PowderFitOptions,
-  type PowderParameter,
-} from '@rangefoundry/ballistics'
+import { type ChronographString, interior, type PowderFitOptions, type PowderParameter } from '@rangefoundry/ballistics'
 import { normalsFrom, seededUniforms } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
 import { load } from '../../../packages/ballistics/test/powder-load.ts'
@@ -18,10 +13,7 @@ function ladder(grams: number[], seed: number): ChronographString[] {
     if (!r.valid) throw new Error(r.reason)
     return {
       charge: g / 1000,
-      velocities: Array.from(
-        { length: 5 },
-        () => Math.round((r.muzzleVelocity + 4 * n()) * 10) / 10,
-      ),
+      velocities: Array.from({ length: 5 }, () => Math.round((r.muzzleVelocity + 4 * n()) * 10) / 10),
     }
   })
 }

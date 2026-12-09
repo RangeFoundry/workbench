@@ -83,14 +83,10 @@ describe('start pressure of a barrel and a bullet record', () => {
   })
 
   it('gives the rifle values by construction from 300 mm, not the rifle assumption', () => {
-    expect([rifleStart('monolithic').value, rifleStart('cup-and-core').value]).toEqual([
-      35.3e6, 29.2e6,
-    ])
+    expect([rifleStart('monolithic').value, rifleStart('cup-and-core').value]).toEqual([35.3e6, 29.2e6])
     expect(rifleStart('cast').interval).toEqual([24.5e6, 40.3e6])
     // the intervals of rifle monolithic and jacketed do not overlap
-    expect(rifleStart('monolithic').interval?.[0]).toBeGreaterThan(
-      rifleStart('cup-and-core').interval?.[1] ?? 0,
-    )
+    expect(rifleStart('monolithic').interval?.[0]).toBeGreaterThan(rifleStart('cup-and-core').interval?.[1] ?? 0)
     expect(rifleStart('plated').interval).toBeUndefined()
   })
 

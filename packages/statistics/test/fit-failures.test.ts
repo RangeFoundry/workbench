@@ -34,8 +34,7 @@ const lineFit = (change: Partial<LogFitInput>): LogFitInput => ({
 
 /** Three observations of y = e^(t0 + x t1) at x = 0, 1 and 2, off the line. */
 const threeObserved = [Math.E, Math.exp(1.5), Math.exp(2.1)]
-const threePoints = (theta: number[]) =>
-  [0, 1, 2].map((x) => Math.exp(nth(theta, 0) + x * nth(theta, 1)))
+const threePoints = (theta: number[]) => [0, 1, 2].map((x) => Math.exp(nth(theta, 0) + x * nth(theta, 1)))
 
 /** The fit of `threePoints` to `threeObserved`, with or without their standard uncertainties. */
 const threePointFit = (weighted: boolean) =>

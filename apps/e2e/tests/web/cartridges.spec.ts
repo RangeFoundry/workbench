@@ -30,11 +30,8 @@ test('the list searches names and aliases and keeps the search in the URL', asyn
   await expect(status(page)).toHaveText(/^\d+ of \d+ cartridges$/)
   await expect(page.getByRole('table', { name: 'Cartridges, matching "lapua"' })).toBeVisible()
   // the rows follow the caption once the deferred search applies
-  await expect
-    .poll(async () => (await rows(page).getByRole('link').allTextContents()).length)
-    .toBeGreaterThan(0)
-  for (const name of await rows(page).getByRole('link').allTextContents())
-    expect(name).toMatch(/lapua/i)
+  await expect.poll(async () => (await rows(page).getByRole('link').allTextContents()).length).toBeGreaterThan(0)
+  for (const name of await rows(page).getByRole('link').allTextContents()) expect(name).toMatch(/lapua/i)
   await expect(page).toHaveURL(/[?&]q=lapua/)
   // aliases are part of the name cell, muted
   await page.goto('./cartridges?q=308+winchester')
@@ -46,9 +43,7 @@ test('the list searches names and aliases and keeps the search in the URL', asyn
   await expect(page).toHaveURL(/\/cartridges\/$/)
 })
 
-test('the source filter names the sources shown, keeps them in the URL and one stays on', async ({
-  page,
-}) => {
+test('the source filter names the sources shown, keeps them in the URL and one stays on', async ({ page }) => {
   await gotoHydrated(page, '/cartridges')
   const n = await total(page)
   const filter = page.getByRole('button', { name: /^Source: / })
@@ -95,9 +90,7 @@ test('the rows ticked for Compare stay in the URL and come back on reload', asyn
   await expect(page).not.toHaveURL(/pick=/)
 })
 
-test('a shift click ticks the rows between two boxes and Clear selection unticks them', async ({
-  page,
-}) => {
+test('a shift click ticks the rows between two boxes and Clear selection unticks them', async ({ page }) => {
   await gotoHydrated(page, '/bullets?q=fixture')
   const boxes = page.getByRole('checkbox', { name: /^Select Fixture Bullets / })
   await expect(boxes).toHaveCount(2)
@@ -193,9 +186,7 @@ test('printed on A4, a name with its aliases takes at most two lines', async ({ 
   const name = await page.getByRole('columnheader', { name: /^Name/ }).boundingBox()
   expect(name?.width).toBeGreaterThanOrEqual(128)
   // one line is the lowest row; "17 WSM 17 Winchester Super Magnum, 17 Win. Super Mag." fits two
-  const heights = await rows(page).evaluateAll((trs) =>
-    trs.map((tr) => tr.getBoundingClientRect().height),
-  )
+  const heights = await rows(page).evaluateAll((trs) => trs.map((tr) => tr.getBoundingClientRect().height))
   expect(Math.max(...heights)).toBeLessThanOrEqual(2 * Math.min(...heights))
 })
 
@@ -206,8 +197,7 @@ type Side = 'Cartridge' | 'Chamber'
 const panel = (page: Page, side: Side) => page.getByRole('region', { name: side, exact: true })
 /** The figure of a side. */
 const figureOf = (page: Page, side: Side) => panel(page, side).locator('svg.drawing.screen-only')
-const dimensions = (page: Page, side: Side) =>
-  page.getByRole('table', { name: `${side} dimensions` })
+const dimensions = (page: Page, side: Side) => page.getByRole('table', { name: `${side} dimensions` })
 const symbolRow = (page: Page, side: Side, symbol: string) =>
   dimensions(page, side)
     .getByRole('row')
@@ -215,8 +205,7 @@ const symbolRow = (page: Page, side: Side, symbol: string) =>
 /** The cards of the facts, without the record's controls. */
 const facts = (page: Page) => page.locator('.fact-cards .fact-card')
 /** The facts as shown, without the hidden note descriptions. */
-const stripText = async (page: Page) =>
-  (await facts(page).allInnerTexts()).join(' ').replace(/\s+/g, ' ').trim()
+const stripText = async (page: Page) => (await facts(page).allInnerTexts()).join(' ').replace(/\s+/g, ' ').trim()
 
 test('the record bar holds the badges and actions, the fact cards the pressures in the preset units', async ({
   page,
@@ -235,16 +224,12 @@ test('the record bar holds the badges and actions, the fact cards the pressures 
     'href',
     based('/workbench/?cartridge=308-win'),
   )
-  await expect(bar.getByRole('link', { name: 'Use in workbench' })).toHaveAttribute(
-    'data-variant',
-    'filled',
-  )
+  await expect(bar.getByRole('link', { name: 'Use in workbench' })).toHaveAttribute('data-variant', 'filled')
   await expect(bar.getByRole('link', { name: 'Open in designer' })).toHaveAttribute(
     'href',
     based('/cartridges/designer/?from=308-win'),
   )
-  for (const name of ['Copy link', 'Print'])
-    await expect(bar.getByRole('button', { name })).toBeVisible()
+  for (const name of ['Copy link', 'Print']) await expect(bar.getByRole('button', { name })).toBeVisible()
   await expect(bar.getByRole('button', { name: /^Units: / })).toBeVisible()
   // the aliases in full
   await bar.locator('.record-aliases').focus()
@@ -272,14 +257,9 @@ test('the strip and table follow the US preset: psi and inches', async ({ page }
   // the case length is a fit: its clearance is the note after the chamber value
   await expect(symbolRow(page, 'Cartridge', 'L3').getByRole('cell')).toHaveText(['2.0150', ''])
   await expect(symbolRow(page, 'Chamber', 'L3').getByRole('cell')).toHaveText(['2.0252', '+.0102'])
-  await expect(
-    symbolRow(page, 'Chamber', 'R1').getByRole('note', { name: 'Clearance +.0008' }),
-  ).toHaveText('+.0008')
+  await expect(symbolRow(page, 'Chamber', 'R1').getByRole('note', { name: 'Clearance +.0008' })).toHaveText('+.0008')
   // the tolerance in its slot, minus as U+2212
-  await expect(symbolRow(page, 'Cartridge', 'L1').getByRole('cell')).toHaveText([
-    '1.5598',
-    '−.0079',
-  ])
+  await expect(symbolRow(page, 'Cartridge', 'L1').getByRole('cell')).toHaveText(['1.5598', '−.0079'])
 })
 
 test('the clearance note keeps its slot when the length unit switches', async ({ page }) => {
@@ -289,10 +269,7 @@ test('the clearance note keeps its slot when the length unit switches', async ({
   const slot = async () => (await cell.locator('.dim-slot').boundingBox())?.width
   const metric = await slot()
   expect(metric).toBeGreaterThan(0)
-  await page
-    .getByRole('radiogroup', { name: 'Cartridge length unit' })
-    .getByText('in', { exact: true })
-    .click()
+  await page.getByRole('radiogroup', { name: 'Cartridge length unit' }).getByText('in', { exact: true }).click()
   await expect(cell).toHaveText(['.4736', '+.0008'])
   expect(await slot()).toBe(metric)
 })
@@ -302,9 +279,11 @@ test('two tables: symbol and value, the chamber with its clearance as a note whe
 }) => {
   await storeUnits(page, 'metric-grams', {})
   await page.goto('./cartridges/308-win')
-  await expect(dimensions(page, 'Cartridge').locator('thead').getByRole('columnheader')).toHaveText(
-    ['Symbol', 'Max (mm)', 'Tolerance'],
-  )
+  await expect(dimensions(page, 'Cartridge').locator('thead').getByRole('columnheader')).toHaveText([
+    'Symbol',
+    'Max (mm)',
+    'Tolerance',
+  ])
   await expect(dimensions(page, 'Chamber').locator('thead').getByRole('columnheader')).toHaveText([
     'Symbol',
     'Min (mm)',
@@ -317,13 +296,7 @@ test('two tables: symbol and value, the chamber with its clearance as a note whe
     dimensions(page, side)
       .locator('tbody')
       .evaluateAll((bodies) => bodies.map((b) => b.getAttribute('aria-label')))
-  expect(await groups('Cartridge')).toEqual([
-    'Neck and length',
-    'Shoulder',
-    'Body',
-    'Head, rim and groove',
-    'Other',
-  ])
+  expect(await groups('Cartridge')).toEqual(['Neck and length', 'Shoulder', 'Body', 'Head, rim and groove', 'Other'])
   expect(await groups('Chamber')).toEqual([
     'Neck and length',
     'Shoulder',
@@ -332,10 +305,7 @@ test('two tables: symbol and value, the chamber with its clearance as a note whe
     'Throat and leade',
   ])
   for (const side of ['Cartridge', 'Chamber'] as const)
-    await expect(dimensions(page, side).locator('tbody tr[data-symbol]').first()).toHaveAttribute(
-      'data-symbol',
-      'L3',
-    )
+    await expect(dimensions(page, side).locator('tbody tr[data-symbol]').first()).toHaveAttribute('data-symbol', 'L3')
   await expect(symbolRow(page, 'Cartridge', 'L1').getByRole('cell')).toHaveText(['39.62', '−0.2'])
   await expect(symbolRow(page, 'Chamber', 'L1').getByRole('cell')).toHaveText(['39.48', ''])
   await expect(symbolRow(page, 'Chamber', 'R1').getByRole('cell')).toHaveText(['12.03', '+0.02'])
@@ -350,31 +320,23 @@ test('two tables: symbol and value, the chamber with its clearance as a note whe
   // the clearance note: its meaning on hover, "Clearance" for a screen reader, in the chamber table only
   await symbolRow(page, 'Chamber', 'R1').getByRole('note').hover()
   await expect(
-    page
-      .getByRole('tooltip')
-      .filter({ hasText: 'Clearance: chamber minimum minus cartridge maximum' }),
+    page.getByRole('tooltip').filter({ hasText: 'Clearance: chamber minimum minus cartridge maximum' }),
   ).toBeVisible()
   await expect(dimensions(page, 'Cartridge').getByRole('note')).toHaveCount(0)
   // what a symbol stands for is its hover, not a column
-  await expect(
-    page.getByRole('columnheader', { name: /^(Description|Limit|Notes|Imperial)$/ }),
-  ).toHaveCount(0)
+  await expect(page.getByRole('columnheader', { name: /^(Description|Limit|Notes|Imperial)$/ })).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: /search/i })).toHaveCount(0)
   await expect(page.getByRole('radiogroup', { name: 'Group' })).toHaveCount(0)
 })
 
-test('9 mm Luger: a zero clearance carries its sign, alpha1 stays as the sheet prints it', async ({
-  page,
-}) => {
+test('9 mm Luger: a zero clearance carries its sign, alpha1 stays as the sheet prints it', async ({ page }) => {
   await storeUnits(page, 'us', {})
   await page.goto('./cartridges/9-mm-luger')
   await expect(symbolRow(page, 'Chamber', 'L3').getByRole('cell')).toHaveText(['.7539', '±.0000'])
   await expect(symbolRow(page, 'Chamber', 'α1').getByRole('cell')).toHaveText(['180°', ''])
   // 1°57'57": 2 decimals, the text as printed in the hover
   await expect(symbolRow(page, 'Chamber', 'i').getByRole('cell')).toHaveText(['1.97°', ''])
-  await expect(symbolRow(page, 'Chamber', 'i').locator('[tabindex]')).toHaveAccessibleDescription(
-    /Printed as 1°57'57"/,
-  )
+  await expect(symbolRow(page, 'Chamber', 'i').locator('[tabindex]')).toHaveAccessibleDescription(/Printed as 1°57'57"/)
 })
 
 test('the symbol notes show on keyboard focus; a table is one tab stop, the arrow keys move between its symbols', async ({
@@ -459,9 +421,7 @@ for (const [width, height] of [
       await expect(panel(page, side)).toBeInViewport({ ratio: 1 })
     }
     // the cards on one row
-    const tops = await Promise.all(
-      (await facts(page).all()).map(async (l) => (await l.boundingBox())?.y),
-    )
+    const tops = await Promise.all((await facts(page).all()).map(async (l) => (await l.boundingBox())?.y))
     expect(new Set(tops).size).toBe(1)
     expect((await facts(page).first().boundingBox())?.height).toBeLessThan(70)
   })
@@ -483,21 +443,15 @@ test('at 390 px the facts, the cartridge table and drawing, the chamber table an
     ].map(async (l) => (await l.boundingBox())?.y ?? Number.NaN),
   )
   expect(tops).toEqual([...tops].sort((a, b) => a - b))
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-  ).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   // the tables fit the width: no sideways scroll box
   for (const side of ['Cartridge', 'Chamber'] as const)
     expect(
-      await dimensions(page, side).evaluate(
-        (t) => t.parentElement?.scrollWidth === t.parentElement?.clientWidth,
-      ),
+      await dimensions(page, side).evaluate((t) => t.parentElement?.scrollWidth === t.parentElement?.clientWidth),
     ).toBe(true)
 })
 
-test('the record shows the case type without a hover note: 220 Swift is semi-rimmed', async ({
-  page,
-}) => {
+test('the record shows the case type without a hover note: 220 Swift is semi-rimmed', async ({ page }) => {
   await page.goto('./cartridges/220-swift')
   await expect(facts(page).getByText('semi-rimmed', { exact: true })).toBeVisible()
   await expect(facts(page).locator('.field-note', { hasText: 'semi-rimmed' })).toHaveCount(0)
@@ -518,17 +472,13 @@ test('printed, the standard shows once: the badge, not the facts line', async ({
   expect(await page.locator('.record-facts').innerText()).toBe('308 Winchester · 7,62 x 51')
 })
 
-test('printed, a one-figure record ends within one A4 page in a taller window', async ({
-  page,
-}) => {
+test('printed, a one-figure record ends within one A4 page in a taller window', async ({ page }) => {
   // A4 less 15 mm margins at 96 px per inch: 180 by 267 mm; the window is taller than the page
   await page.setViewportSize({ width: 680, height: 1400 })
   for (const id of ['308-win', '9-mm-luger']) {
     await page.goto(`./cartridges/${id}`)
     await page.emulateMedia({ media: 'print' })
-    const bottom = await page
-      .locator('.page-shell')
-      .evaluate((e) => e.getBoundingClientRect().bottom)
+    const bottom = await page.locator('.page-shell').evaluate((e) => e.getBoundingClientRect().bottom)
     expect(bottom).toBeLessThan(1009)
     await expect(facts(page).first()).toBeVisible()
     await expect(dimensions(page, 'Cartridge')).toBeVisible()
@@ -537,17 +487,13 @@ test('printed, a one-figure record ends within one A4 page in a taller window', 
   }
 })
 
-test('printed, the outline is to its stated scale with its stroke inside the case', async ({
-  page,
-}) => {
+test('printed, the outline is to its stated scale with its stroke inside the case', async ({ page }) => {
   // A4 less 10 mm margins, a dark system setting: print stays light
   await page.setViewportSize({ width: 718, height: 1000 })
   await page.goto('./cartridges/308-win')
   await page.emulateMedia({ media: 'print', colorScheme: 'dark' })
   const printed = (name: 'Cartridge' | 'Chamber') =>
-    page
-      .getByRole('region', { name, exact: true })
-      .getByRole('img', { name: 'Outline, CIP 308 Win.' })
+    page.getByRole('region', { name, exact: true }).getByRole('img', { name: 'Outline, CIP 308 Win.' })
   const drawing = printed('Cartridge')
   await expect(drawing).toHaveCount(1)
   await expect(drawing).toHaveClass(/print-only/)
@@ -559,9 +505,7 @@ test('printed, the outline is to its stated scale with its stroke inside the cas
   const k = 0.8
   expect(Math.abs(mm(box.height) - 51.18 * k)).toBeLessThan(0.1)
   expect(Math.abs(mm(box.width) - 12.01 * k)).toBeLessThan(0.1)
-  expect(
-    mm((await drawing.evaluate((e) => e.getBoundingClientRect().width)) as number),
-  ).toBeLessThanOrEqual(190)
+  expect(mm((await drawing.evaluate((e) => e.getBoundingClientRect().width)) as number)).toBeLessThanOrEqual(190)
   await expect(outline).toHaveAttribute('clip-path', /^url\(#.+-print-cartridge\)$/)
   // printed in dark ink, the same with dark stored
   const ink = await outline.evaluate((e) => getComputedStyle(e).stroke)
@@ -622,8 +566,7 @@ test('a table row and its drawn dimension mark each other on hover and focus, wi
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await gotoHydrated(page, '/cartridges/308-win')
-  const drawn = (side: Side, symbol: string) =>
-    figureOf(page, side).locator(`text[data-symbol="${symbol}"]`)
+  const drawn = (side: Side, symbol: string) => figureOf(page, side).locator(`text[data-symbol="${symbol}"]`)
   // what a person sees of a mark: the color of a drawn symbol, the background of a row's cells
   const look = (l: Locator) =>
     l.evaluate((e) => {
@@ -694,26 +637,19 @@ test('a table row and its drawn dimension mark each other on hover and focus, wi
   expect(await look(cartridgeP2)).toBe(printed)
 })
 
-test("the record's unit switch changes the drawings, the facts and the tables, not Settings", async ({
-  page,
-}) => {
+test("the record's unit switch changes the drawings, the facts and the tables, not Settings", async ({ page }) => {
   await storeUnits(page, 'metric-grams', {})
   await gotoHydrated(page, '/cartridges/308-win')
   await expect(figureOf(page, 'Cartridge').getByText('Dimensions in mm')).toHaveCount(1)
-  await page
-    .getByRole('radiogroup', { name: 'Cartridge length unit' })
-    .getByText('in', { exact: true })
-    .click()
+  await page.getByRole('radiogroup', { name: 'Cartridge length unit' }).getByText('in', { exact: true }).click()
   await expect(figureOf(page, 'Cartridge').getByText('Dimensions in inches')).toHaveCount(1)
-  await expect(dimensions(page, 'Cartridge').getByRole('columnheader').nth(1)).toHaveText(
-    'Max (in)',
-  )
+  await expect(dimensions(page, 'Cartridge').getByRole('columnheader').nth(1)).toHaveText('Max (in)')
   await expect.poll(() => stripText(page)).toMatch(/ Measuring position in \.9843 /)
   // pressures stay in the preset; the Settings preset is unchanged
   await expect.poll(() => stripText(page)).toMatch(/^Max\. mean pressure bar 4150 /)
-  await expect(
-    page.locator('.page-bar').getByRole('button', { name: /^Units: / }),
-  ).toHaveAccessibleName('Units: Metric (SI)')
+  await expect(page.locator('.page-bar').getByRole('button', { name: /^Units: / })).toHaveAccessibleName(
+    'Units: Metric (SI)',
+  )
 })
 
 test.describe('on a touch screen', () => {

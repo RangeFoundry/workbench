@@ -120,9 +120,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   /** A Save of Save and close is under way, settled when it ends: the File menu writes its result into the load shown, so no other load is shown meanwhile. */
   const saving = useRef<Promise<void>>(undefined)
 
-  const titles = tabTitles(
-    tabs.map((tb) => (tb.key === active ? load.name : (tb.title?.(t) ?? t('New load')))),
-  )
+  const titles = tabTitles(tabs.map((tb) => (tb.key === active ? load.name : (tb.title?.(t) ?? t('New load')))))
   /** Waiters for the next committed render, so the File menu and `live` hold what the last update set. */
   const committed = useRef<(() => void)[]>([])
   const [, rerender] = useReducer((n: number) => n + 1, 0)
@@ -164,8 +162,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     else load.reset()
     // the tab's data holds its edits, not what the store held; a tab without edits holds what it held
     if (tab.data)
-      load.ladderOpened.current =
-        tab.ladderOpened ?? (tab.unsaved ? undefined : (tab.data.ladderRecords ?? []))
+      load.ladderOpened.current = tab.ladderOpened ?? (tab.unsaved ? undefined : (tab.data.ladderRecords ?? []))
     load.fileMenu.current?.restore(tab.file ?? { unsaved: false })
     load.restoreResult(tab.outcome, tab.changed, tab.baseline)
     setActive(tab.key)
@@ -188,9 +185,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     const { load, unsaved, active } = live.current
     const current = snapshot()
     const empty = load.fresh && !unsaved && !current.recordId
-    setTabs((ts) =>
-      (empty ? ts.filter((tb) => tb.key !== active) : replace(ts, current)).concat(tab),
-    )
+    setTabs((ts) => (empty ? ts.filter((tb) => tb.key !== active) : replace(ts, current)).concat(tab))
     install(tab)
   }
 
@@ -199,9 +194,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   /** The open tab that holds saved load `id`. */
   function holding(id: string) {
     const { tabs, active, load } = live.current
-    return tabs.find((tb) =>
-      tb.key === active ? load.fileMenu.current?.id() === id : tb.recordId === id,
-    )
+    return tabs.find((tb) => (tb.key === active ? load.fileMenu.current?.id() === id : tb.recordId === id))
   }
 
   /** A saved load: its own tab, or that tab when it is open. */
@@ -289,14 +282,10 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     const open = tab.recordId ? holding(tab.recordId) : undefined
     if (open && !tab.unsaved) return switchTo(open.key)
     const edited = open !== undefined && (open.key === active ? unsaved : open.unsaved)
-    const back: Tab = edited
-      ? { ...tab, recordId: undefined, file: { initial: '', unsaved: true } }
-      : tab
+    const back: Tab = edited ? { ...tab, recordId: undefined, file: { initial: '', unsaved: true } } : tab
     const current = snapshot()
     setTabs((ts) => {
-      const rest = replace(ts, current).filter(
-        (tb) => tb.key !== tab.key && (edited || tb.key !== open?.key),
-      )
+      const rest = replace(ts, current).filter((tb) => tb.key !== tab.key && (edited || tb.key !== open?.key))
       return [...rest.slice(0, at), back, ...rest.slice(at)]
     })
     install(back)
@@ -468,8 +457,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
         const savedLoad = (id?: string) => (id ? saved.find((tb) => tb.recordId === id) : undefined)
         const shownNow = savedLoad(chosen) ?? draftShown ?? savedLoad(stored.active)
         const { load, unsaved, tabs } = live.current
-        const untouched =
-          load.fresh && !unsaved && tabs.length === 1 && !load.fileMenu.current?.id()
+        const untouched = load.fresh && !unsaved && tabs.length === 1 && !load.fileMenu.current?.id()
         if (saved.length > 0) {
           if (shownNow && untouched && !asks) {
             setTabs(saved)

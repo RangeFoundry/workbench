@@ -3,15 +3,10 @@ import type { FieldSpec, Fields } from './field-spec.ts'
 import { exactFieldText, type PresetId, type UnitSystem } from './units.ts'
 
 /** Query string of a calculator's inputs: unit preset, `extra` choices and every field's SI value. */
-export function inputsQuery(
-  preset: PresetId,
-  fields: Fields,
-  extra: Record<string, string | undefined>,
-): string {
+export function inputsQuery(preset: PresetId, fields: Fields, extra: Record<string, string | undefined>): string {
   const query = new URLSearchParams({ units: preset })
   for (const [key, value] of Object.entries(extra)) if (value) query.set(key, value)
-  for (const [key, f] of Object.entries(fields))
-    if (f.si !== undefined) query.set(key, String(f.si))
+  for (const [key, f] of Object.entries(fields)) if (f.si !== undefined) query.set(key, String(f.si))
   return query.toString()
 }
 
@@ -29,9 +24,7 @@ export function queryFields(
       const si = Number(raw)
       return [
         s.key,
-        raw && Number.isFinite(si)
-          ? { text: text(s.quantity, system, si), si }
-          : { text: '', si: undefined },
+        raw && Number.isFinite(si) ? { text: text(s.quantity, system, si), si } : { text: '', si: undefined },
       ]
     }),
   )
@@ -41,8 +34,7 @@ export function queryFields(
 export function withTab(query: string, tab: string, inputs: string): string {
   const out = new URLSearchParams(query)
   out.set('tab', tab)
-  for (const [key, value] of new URLSearchParams(inputs))
-    if (key !== 'units') out.set(`tab.${key}`, value)
+  for (const [key, value] of new URLSearchParams(inputs)) if (key !== 'units') out.set(`tab.${key}`, value)
   return out.toString()
 }
 
@@ -57,8 +49,7 @@ export function tabQuery(search: string, tab: string): URLSearchParams | undefin
 }
 
 /** A record id a link may name: the schema's form, at most 64 characters (a load file's limit). */
-export const linkedId = (raw: string | null) =>
-  raw && raw.length <= 64 && recordIdRegex.test(raw) ? raw : undefined
+export const linkedId = (raw: string | null) => (raw && raw.length <= 64 && recordIdRegex.test(raw) ? raw : undefined)
 
 /** A catalogue record id, or a design of this browser as `user:<id>` (a designer's handoff). */
 const linkedRecord = (raw: string | null) =>
@@ -173,9 +164,7 @@ export function recordValues(query: URLSearchParams): RecordValues {
     boreFriction: linkedNumber(query.get(k.powder.boreFriction)),
     grainForm: linkedGrainForm(query.get(k.powder.grainForm)),
     sensitivityReference: linkedNumber(query.get(k.powder.sensitivityReference)),
-    ...(pressure !== undefined && length !== undefined
-      ? { engravingPressure: pressure, engravingLength: length }
-      : {}),
+    ...(pressure !== undefined && length !== undefined ? { engravingPressure: pressure, engravingLength: length } : {}),
   }
   const some = (o: object) => Object.values(o).some((v) => v !== undefined)
   return { ...(some(bullet) && { bullet }), ...(some(powder) && { powder }) }

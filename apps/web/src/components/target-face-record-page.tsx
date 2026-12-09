@@ -6,9 +6,7 @@ import type { DisciplineSummary, MappingSummary } from '../lib/face-disciplines.
 import { withOrganization } from '../lib/face-organization.ts'
 import { readItems, readRecord } from '../lib/record-reads.ts'
 import { faceEventRows } from '../lib/target-faces.ts'
-import englishMessages from '../locales/en/components/target-face-record-page.json' with {
-  type: 'json',
-}
+import englishMessages from '../locales/en/components/target-face-record-page.json' with { type: 'json' }
 import { FaceEvents, FaceStrip, FaceValuesPanel } from './face-record.tsx'
 import { Panel } from './panel.tsx'
 import { RecordPage } from './record-page.tsx'
@@ -25,12 +23,7 @@ interface Extras {
   federations: FederationListItem[]
 }
 
-function TargetFaceRecord({
-  face,
-  mappings,
-  disciplines,
-  federations,
-}: { face: TargetFace } & Extras) {
+function TargetFaceRecord({ face, mappings, disciplines, federations }: { face: TargetFace } & Extras) {
   const f = withOrganization(face, federations)
   const rows = faceEventRows(f, mappings, disciplines, federations)
   // the sources are the page's own panel
@@ -45,11 +38,7 @@ function TargetFaceRecord({
       provenance={f.provenance}
       strip={<FaceStrip face={values} />}
       figure={
-        <Panel
-          id="face-drawing"
-          title={/*i18n*/ { id: 'faceRecord.drawing', message: 'Target' }}
-          translated
-        >
+        <Panel id="face-drawing" title={/*i18n*/ { id: 'faceRecord.drawing', message: 'Target' }} translated>
           <TargetFaceDrawing face={f} />
         </Panel>
       }

@@ -1,10 +1,5 @@
 import { LineChart as Lines } from 'echarts/charts'
-import {
-  GridComponent,
-  MarkLineComponent,
-  MarkPointComponent,
-  TooltipComponent,
-} from 'echarts/components'
+import { GridComponent, MarkLineComponent, MarkPointComponent, TooltipComponent } from 'echarts/components'
 import { type ECharts, type EChartsCoreOption, init, use as register } from 'echarts/core'
 import { LabelLayout } from 'echarts/features'
 import { SVGRenderer } from 'echarts/renderers'
@@ -12,25 +7,14 @@ import { type KeyboardEvent, useEffect, useId, useRef } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 
 // only the parts the charts use, so the chunk stays small (tree-shaken imports)
-register([
-  Lines,
-  GridComponent,
-  MarkLineComponent,
-  MarkPointComponent,
-  TooltipComponent,
-  LabelLayout,
-  SVGRenderer,
-])
+register([Lines, GridComponent, MarkLineComponent, MarkPointComponent, TooltipComponent, LabelLayout, SVGRenderer])
 
 /** The distance between the first two ticks; NaN when there are fewer than two. */
 export const tickStep = (ticks: number[]) => (ticks[1] ?? Number.NaN) - (ticks[0] ?? Number.NaN)
 
 /** The custom properties `names` as colors the SVG and the tooltip resolve themselves, so a chart follows the scheme and prints light with no redraw; a series with such a color sets `emphasis` (`hovered`, or disabled). */
 export const chartColors = <K extends string>(names: Record<K, string>) =>
-  Object.fromEntries(Object.entries<string>(names).map(([k, n]) => [k, `var(${n})`])) as Record<
-    K,
-    string
-  >
+  Object.fromEntries(Object.entries<string>(names).map(([k, n]) => [k, `var(${n})`])) as Record<K, string>
 
 /** A hovered line, point or area a tenth lighter: ECharts lightens it itself, which it cannot do to a `var()` color (it would vanish). */
 export const hovered = (color: string) => {
@@ -178,8 +162,7 @@ export function EChart({
 
   useEffect(() => {
     const node = box.current
-    if (node && node.clientWidth > 0 && height !== undefined)
-      chart.current?.resize({ width: node.clientWidth, height })
+    if (node && node.clientWidth > 0 && height !== undefined) chart.current?.resize({ width: node.clientWidth, height })
   }, [height])
 
   // the labels and tooltips are written by the option's formatters: a change of language draws them again
@@ -197,8 +180,7 @@ export function EChart({
   useEffect(() => {
     if (valueIn.current === language) return
     valueIn.current = language
-    if (index.current >= 0)
-      keys.current?.setAttribute('aria-valuetext', readout?.(index.current) ?? '')
+    if (index.current >= 0) keys.current?.setAttribute('aria-valuetext', readout?.(index.current) ?? '')
   }, [language, readout])
 
   /** Shows the tooltip and the slider's value text at data index `to`. */
@@ -212,9 +194,7 @@ export function EChart({
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     const c = chart.current
-    const series = (c?.getOption().series as { data?: unknown[] | undefined }[] | undefined)?.[
-      focus
-    ]
+    const series = (c?.getOption().series as { data?: unknown[] | undefined }[] | undefined)?.[focus]
     const n = series?.data?.length ?? 0
     if (!c || n === 0) return
     const step = Math.max(1, Math.round(n / 50))
@@ -230,17 +210,10 @@ export function EChart({
     moveTo(target)
   }
 
-  const points =
-    (option.series as { data?: unknown[] | undefined }[] | undefined)?.[focus]?.data?.length ?? 0
+  const points = (option.series as { data?: unknown[] | undefined }[] | undefined)?.[focus]?.data?.length ?? 0
   return (
     <div className="echart">
-      <div
-        ref={box}
-        role="img"
-        aria-label={title}
-        aria-describedby={`${id}-d`}
-        style={{ height }}
-      />
+      <div ref={box} role="img" aria-label={title} aria-describedby={`${id}-d`} style={{ height }} />
       {/* the keyboard's hold on the chart: a slider over the data points, hidden, its focus drawn on the chart */}
       <input
         ref={keys}

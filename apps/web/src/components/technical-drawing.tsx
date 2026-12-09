@@ -34,27 +34,14 @@ const arcPath = ({ c, r, from, to }: Arc) => {
 /** The text's rotation in the part frame so it reads left to right or bottom to top on the medium. */
 function rotation({ dir: [ux, uy] }: Label, turn: number) {
   const t = toSi('angle', turn)
-  let a = fromSi(
-    'angle',
-    Math.atan2(ux * Math.sin(t) + uy * Math.cos(t), ux * Math.cos(t) - uy * Math.sin(t)),
-  )
+  let a = fromSi('angle', Math.atan2(ux * Math.sin(t) + uy * Math.cos(t), ux * Math.cos(t) - uy * Math.sin(t)))
   if (a >= 90 - 1e-9) a -= 180
   if (a < -90 - 1e-9) a += 180
   return n(a - turn)
 }
 
 /** A label's text; a flag in its ring. */
-function Text({
-  l,
-  turn,
-  em,
-  symbol,
-}: {
-  l: Label
-  turn: number
-  em: number
-  symbol?: string | undefined
-}) {
+function Text({ l, turn, em, symbol }: { l: Label; turn: number; em: number; symbol?: string | undefined }) {
   const text = (
     <text
       data-symbol={symbol}
@@ -139,15 +126,7 @@ function Dimensions({
 }
 
 function Axis({ at }: { at?: [number, number] | undefined }) {
-  return (
-    at && (
-      <path
-        className="axis"
-        d={`M${n(at[0])} 0H${n(at[1])}`}
-        strokeDasharray={face.axisDash.join(' ')}
-      />
-    )
-  )
+  return at && <path className="axis" d={`M${n(at[0])} 0H${n(at[1])}`} strokeDasharray={face.axisDash.join(' ')} />
 }
 
 /** The screen width at which a figure's text, at its drawn size `n(em)`, renders 11 px (whole px: layout rounds down). */
@@ -329,18 +308,7 @@ export function TechnicalDrawing({
           <DrawingParts id={id} model={model} />
           {(['cartridge', 'chamber', 'combined', 'bullet'] as const).map((side) => {
             const layout = layers[side]
-            return (
-              layout && (
-                <Dimensions
-                  key={side}
-                  side={side}
-                  layout={layout}
-                  turn={turn}
-                  em={em}
-                  linked={linked}
-                />
-              )
-            )
+            return layout && <Dimensions key={side} side={side} layout={layout} turn={turn} em={em} linked={linked} />
           })}
           {children}
         </g>

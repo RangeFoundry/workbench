@@ -13,5 +13,4 @@ export function overlay<T extends object>(base: T, settings: Settings<T> | undef
 }
 
 /** Whether an optional input is absent or a finite number above zero. */
-export const positive = (v: number | undefined): boolean =>
-  v === undefined || (Number.isFinite(v) && v > 0)
+export const positive = (v: number | undefined): boolean => v === undefined || (Number.isFinite(v) && v > 0)

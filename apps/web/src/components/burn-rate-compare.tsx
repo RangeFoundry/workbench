@@ -144,17 +144,15 @@ export function BurnRateCompare({ options }: { options: { value: string; label: 
   const mine = useMemo(
     () =>
       new Map(
-        [...(designs ?? new Map<string, FittedPowder>())].map(
-          ([recordId, p]): [string, FittedPowder] => {
-            const id = userRowId(recordId)
-            const label = i18n._({
-              id: 'burnRateCompare.userDesign',
-              message: '{name} (user design)',
-              values: { name: p.label },
-            })
-            return [id, { ...p, id, label }]
-          },
-        ),
+        [...(designs ?? new Map<string, FittedPowder>())].map(([recordId, p]): [string, FittedPowder] => {
+          const id = userRowId(recordId)
+          const label = i18n._({
+            id: 'burnRateCompare.userDesign',
+            message: '{name} (user design)',
+            values: { name: p.label },
+          })
+          return [id, { ...p, id, label }]
+        }),
       ),
     [designs, i18n],
   )
@@ -269,9 +267,7 @@ export function BurnRateCompare({ options }: { options: { value: string; label: 
           onRetry={() => {
             for (const p of failed) requested.current.delete(p.id)
             const retried = new Set(failed.map((p) => p.id))
-            setRecords((l) =>
-              Object.fromEntries(Object.entries(l).filter(([id]) => !retried.has(id))),
-            )
+            setRecords((l) => Object.fromEntries(Object.entries(l).filter(([id]) => !retried.has(id))))
           }}
         >
           {failed.map((p) => choices.find((o) => o.value === p.id)?.label ?? p.id).join(', ')}

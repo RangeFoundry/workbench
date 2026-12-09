@@ -81,9 +81,7 @@ describe('combinedRows', () => {
 
   it('marks a negative clearance as a data conflict', () => {
     const spec = record('cip-308-win-2008-09-23')
-    const values = spec.values.map((v) =>
-      v.side === 'chamber' && v.symbol === 'P1' ? { ...v, value: 11.9 } : v,
-    )
+    const values = spec.values.map((v) => (v.side === 'chamber' && v.symbol === 'P1' ? { ...v, value: 11.9 } : v))
     const p1 = row(combinedRows({ ...spec, values }, recordFigures(drawable(spec))), 'P1')
     expect(p1?.clearance).toBe(-0.06)
     expect(p1?.notes.at(-1)).toMatch(/^Clearance: data conflict/)
@@ -106,22 +104,8 @@ describe('row groups and drawing link', () => {
 
   it('puts each row in the designer group of its symbol, the rest under Other, in group order', () => {
     expect(
-      ['R1', 'e', 'P1', 'L1', 'alpha', 'L3', 'L6', 'L3+G', 'F', 'Z', 'Fe'].map(
-        (k) => row(rows, k)?.group,
-      ),
-    ).toEqual([
-      'head',
-      'head',
-      'body',
-      'shoulder',
-      'shoulder',
-      'neck',
-      'neck',
-      'neck',
-      'throat',
-      'throat',
-      'other',
-    ])
+      ['R1', 'e', 'P1', 'L1', 'alpha', 'L3', 'L6', 'L3+G', 'F', 'Z', 'Fe'].map((k) => row(rows, k)?.group),
+    ).toEqual(['head', 'head', 'body', 'shoulder', 'shoulder', 'neck', 'neck', 'neck', 'throat', 'throat', 'other'])
     // G1: the cartridge's bullet diameter is in Neck and length
     expect(row(rows, 'G1')?.group).toBe('neck')
     const ranks = rows.map((r) => order.indexOf(r.group))
@@ -173,10 +157,7 @@ describe('reading order and the hover of a side', () => {
       'Basic',
       'Clearance: chamber minimum minus cartridge maximum',
     ])
-    expect(sideHint(row(rows, 'alpha') as Row, 'chamber')).toEqual([
-      'alpha: included shoulder angle',
-      'Basic',
-    ])
+    expect(sideHint(row(rows, 'alpha') as Row, 'chamber')).toEqual(['alpha: included shoulder angle', 'Basic'])
     const alpha1 = row(rows, 'alpha1') as Row
     expect(sideHint(alpha1, 'chamber')).toEqual([
       'alpha1: included angle of the h cone',
@@ -186,18 +167,14 @@ describe('reading order and the hover of a side', () => {
     // a side without the symbol has none; a symbol without a meaning has no line
     expect(sideHint(alpha1, 'cartridge')).toEqual([])
     expect(sideHint(row(rows, 'Fe') as Row, 'cartridge')).toEqual([])
-    expect(sideHint(row(rows, 'L1') as Row, 'cartridge')).toEqual([
-      'L1: head to the shoulder start (P2)',
-    ])
+    expect(sideHint(row(rows, 'L1') as Row, 'cartridge')).toEqual(['L1: head to the shoulder start (P2)'])
   })
 
   it('names a derived cartridge e and a clearance that is a data conflict', () => {
     const e = row(rowsOf('cip-454-casull-2015-05-19'), 'e') as Row
     expect(sideHint(e, 'cartridge')).toContain('Derived, not dimensioned')
     const spec = record('cip-308-win-2008-09-23')
-    const values = spec.values.map((v) =>
-      v.side === 'chamber' && v.symbol === 'P1' ? { ...v, value: 11.9 } : v,
-    )
+    const values = spec.values.map((v) => (v.side === 'chamber' && v.symbol === 'P1' ? { ...v, value: 11.9 } : v))
     const p1 = row(combinedRows({ ...spec, values }, recordFigures(drawable(spec))), 'P1') as Row
     expect(sideHint(p1, 'chamber', spec.table).at(-1)).toMatch(/^Clearance: data conflict/)
     expect(sideHint(p1, 'cartridge', spec.table).join(' ')).not.toMatch(/Clearance/)
@@ -211,9 +188,7 @@ describe('toleranceText', () => {
 
   it('writes the tolerance with the minus sign U+2212 and no gap, in the preset unit', () => {
     expect(l1 && toleranceText(l1, resolveUnits({ preset: 'us', overrides: {} }))).toBe('−.0079')
-    expect(l1 && toleranceText(l1, resolveUnits({ preset: 'metric-grains', overrides: {} }))).toBe(
-      '−0.2',
-    )
+    expect(l1 && toleranceText(l1, resolveUnits({ preset: 'metric-grains', overrides: {} }))).toBe('−0.2')
     expect(r1 && toleranceText(r1, resolveUnits({ preset: 'us', overrides: {} }))).toBe('min')
   })
 })

@@ -112,8 +112,7 @@ describe('the static site answers reads as the API', () => {
     const { items } = (await both('cartridges?limit=200')).live.body as {
       items: { name: string; aliases: string[] }[]
     }
-    for (const c of items.slice(0, 40))
-      queries.cartridges.push(c.name.slice(1, 5), ...c.aliases.slice(0, 1))
+    for (const c of items.slice(0, 40)) queries.cartridges.push(c.name.slice(1, 5), ...c.aliases.slice(0, 1))
     for (const [kind, qs] of Object.entries(queries))
       for (const q of qs) {
         const { live, file } = await both(`${kind}?q=${encodeURIComponent(q)}&limit=200`)
@@ -163,9 +162,7 @@ describe('the static site answers reads as the API', () => {
 
   it('filters cartridges by table, disciplines by federation and target mappings by discipline and face', async () => {
     const tables = new Set(
-      ((await both('cartridges?limit=200')).live.body.items as { table: string }[]).map(
-        (c) => c.table,
-      ),
+      ((await both('cartridges?limit=200')).live.body.items as { table: string }[]).map((c) => c.table),
     )
     for (const table of [...tables, 'XX']) {
       const { live, file } = await both(`cartridges?table=${table}&limit=200`)
@@ -207,14 +204,8 @@ describe('the static site answers reads as the API', () => {
   })
 
   it('keeps the primers of one size and compound as the API does', async () => {
-    for (const query of [
-      'size=small-pistol',
-      'compound=lead-free',
-      'size=large-rifle&compound=lead-free',
-    ])
-      expect((await both(`primers?${query}`)).file, query).toEqual(
-        (await both(`primers?${query}`)).live,
-      )
+    for (const query of ['size=small-pistol', 'compound=lead-free', 'size=large-rifle&compound=lead-free'])
+      expect((await both(`primers?${query}`)).file, query).toEqual((await both(`primers?${query}`)).live)
   })
 
   it('answers a record, an unknown id with 404 and a malformed one with 400', async () => {

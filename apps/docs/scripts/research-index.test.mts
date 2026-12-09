@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { test } from 'vitest'
 import {
   entries,
   frontMatter,
@@ -43,21 +43,15 @@ test('a complete note passes and one without a required field fails', () => {
 
 test('a verified source without a doi, a wrong answer and an unknown model page fail', () => {
   const sources = [{ year: 2001, claim: 'A claim.', verified: true }]
-  assert.deepEqual(noteErrors({ ...fm(), sources, status: 'verified' }, pages), [
-    'source 1 is verified without a doi',
-  ])
+  assert.deepEqual(noteErrors({ ...fm(), sources, status: 'verified' }, pages), ['source 1 is verified without a doi'])
   assert.deepEqual(noteErrors({ ...fm(), status: 'verified' }, pages), [
     '"status" is verified but its sources give partly_verified',
   ])
   assert.deepEqual(noteErrors({ ...fm(), status: 'sure' }, pages), [
     '"status" must be one of verified, partly_verified, unverified',
   ])
-  assert.deepEqual(noteErrors({ ...fm(), model_pages: ['interior-nope'] }, pages), [
-    'no model page interior-nope',
-  ])
-  assert.deepEqual(noteErrors({ ...fm(), retrieved: 'October' }, pages), [
-    '"retrieved" must be a date YYYY-MM-DD',
-  ])
+  assert.deepEqual(noteErrors({ ...fm(), model_pages: ['interior-nope'] }, pages), ['no model page interior-nope'])
+  assert.deepEqual(noteErrors({ ...fm(), retrieved: 'October' }, pages), ['"retrieved" must be a date YYYY-MM-DD'])
 })
 
 test('the literature pages that are no note are not checked as notes', () => {

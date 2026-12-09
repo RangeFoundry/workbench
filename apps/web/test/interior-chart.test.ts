@@ -36,14 +36,9 @@ describe('series', () => {
       const e = chartSeries(r.points, 'travel', 'energy', mass, system)
       expect(v.y.at(-1)).toBeCloseTo(system.velocity.fromSi(r.muzzleVelocity), 9)
       expect(e.y.at(-1)).toBeCloseTo(system.energy.fromSi(r.muzzleEnergy), 9)
-      const shown = (q: 'velocity' | 'energy', y: number) =>
-        formatQuantity(q, system, system[q].toSi(y))
-      expect(shown('velocity', v.y.at(-1) ?? 0)).toBe(
-        formatQuantity('velocity', system, r.muzzleVelocity),
-      )
-      expect(shown('energy', e.y.at(-1) ?? 0)).toBe(
-        formatQuantity('energy', system, r.muzzleEnergy),
-      )
+      const shown = (q: 'velocity' | 'energy', y: number) => formatQuantity(q, system, system[q].toSi(y))
+      expect(shown('velocity', v.y.at(-1) ?? 0)).toBe(formatQuantity('velocity', system, r.muzzleVelocity))
+      expect(shown('energy', e.y.at(-1) ?? 0)).toBe(formatQuantity('energy', system, r.muzzleEnergy))
     })
 
   it('puts time in ms and travel and pressure in the display units', () => {
@@ -77,10 +72,7 @@ describe('chartEvents', () => {
   })
 
   // points of (time s, burnt fraction): 0 at 0, 0.5 at 1, 0.9 at 2, 1 at 4
-  const synthetic = (
-    burnt: [number, number][],
-    over: Partial<PlaybackResult> = {},
-  ): PlaybackResult =>
+  const synthetic = (burnt: [number, number][], over: Partial<PlaybackResult> = {}): PlaybackResult =>
     ({
       ...r,
       points: burnt.map(([time, burntFraction]) => ({ time, burntFraction })),
@@ -104,12 +96,7 @@ describe('chartEvents', () => {
     // 0.7: 1 + (0.7 - 0.5) / (0.9 - 0.5) * 1 = 1.5; 0.95: 2 + (0.95 - 0.9) / (1 - 0.9) * 2 = 3
     const events = chartEvents(synthetic(ramp), 0.7, english.t)
     expect(events.map((e) => e.key)).toEqual(['z1', 'peak', 'burnt', 'muzzle'])
-    expect(events.map((e) => e.time)).toEqual([
-      expect.closeTo(1.5, 12),
-      2,
-      expect.closeTo(3, 12),
-      5,
-    ])
+    expect(events.map((e) => e.time)).toEqual([expect.closeTo(1.5, 12), 2, expect.closeTo(3, 12), 5])
   })
 
   it('puts a crossing at the first point at that point, kept only from the shot start', () => {
@@ -154,9 +141,7 @@ describe('chartEvents', () => {
   it('leaves out z1 and 95 % that the bullet has not reached at the muzzle', () => {
     const short = run({ travel: 0.05 })
     expect(short.muzzleBurntFraction).toBeLessThan(z1)
-    expect(chartEvents(short, z1, english.t).map((e) => e.key)).toEqual(
-      expect.not.arrayContaining(['z1', 'burnt']),
-    )
+    expect(chartEvents(short, z1, english.t).map((e) => e.key)).toEqual(expect.not.arrayContaining(['z1', 'burnt']))
   })
 
   it('leaves out a 10 % time of 0, a missing burnout and 95 % burnt before the shot start', () => {
@@ -181,10 +166,7 @@ describe('sampleAtX', () => {
     const byTravel = sampleAtX(r.points, 'travel', system.length.fromSi(p.travel), system)
     expect(byTravel.travel).toBeCloseTo(p.travel, 9)
     expect(byTravel.velocity).toBeCloseTo(p.velocity, 6)
-    expect(sampleAtX(r.points, 'time', p.time * 1e3, system).breechPressure).toBeCloseTo(
-      p.breechPressure,
-      0,
-    )
+    expect(sampleAtX(r.points, 'time', p.time * 1e3, system).breechPressure).toBeCloseTo(p.breechPressure, 0)
   })
 
   it('takes the last point at travel 0, the shot start', () => {
@@ -218,14 +200,8 @@ describe('limitLines', () => {
   const system = presetUnits('metric-grains')
   it('draws the compared limit and its reference lines', () => {
     const lines = limitLines([{ ...cip, compared: false }, cip], system, english.t)
-    expect(lines?.map((l) => l.label)).toEqual([
-      'CIP Pmax 4150 bar',
-      '85 % of CIP Pmax',
-      '75 % of CIP Pmax',
-    ])
-    expect(lines?.map((l) => l.y)).toEqual(
-      [4150, 4150 * 0.85, 4150 * 0.75].map((y) => expect.closeTo(y, 9)),
-    )
+    expect(lines?.map((l) => l.label)).toEqual(['CIP Pmax 4150 bar', '85 % of CIP Pmax', '75 % of CIP Pmax'])
+    expect(lines?.map((l) => l.y)).toEqual([4150, 4150 * 0.85, 4150 * 0.75].map((y) => expect.closeTo(y, 9)))
     expect(lines?.some((l) => /safe/i.test(l.label))).toBe(false)
   })
 
@@ -238,11 +214,7 @@ describe('limitLines', () => {
       pressure: 3.8e8,
     }
     const lines = limitLines([typed], system, english.t)
-    expect(lines?.map((l) => l.label)).toEqual([
-      'Your Pmax 3800 bar',
-      '85 % of your Pmax',
-      '75 % of your Pmax',
-    ])
+    expect(lines?.map((l) => l.label)).toEqual(['Your Pmax 3800 bar', '85 % of your Pmax', '75 % of your Pmax'])
   })
 
   it('leaves out the source without a number and gives undefined without a compared limit', () => {
@@ -273,11 +245,7 @@ describe('interiorOption', () => {
     { n: 1, result: slower },
     { n: 2, result: r },
   ]
-  const lines = limitLines(
-    [{ compared: true, pressure: 4150e5, symbol: 'Pmax' } as never],
-    system,
-    english.t,
-  )
+  const lines = limitLines([{ compared: true, pressure: 4150e5, symbol: 'Pmax' } as never], system, english.t)
   const option = (show: 'velocity' | 'energy', x: 'travel' | 'time' = 'travel') =>
     interiorOption({
       steps,
@@ -338,10 +306,7 @@ describe('interiorOption', () => {
     const last = Math.max(...steps.map((s) => (s.result.points.at(-1)?.time ?? 0) * 1e3))
     expect(o.xAxis.max).toBeCloseTo(last + (last - o.xAxis.min) * 5e-3, 9)
     const travel = system.length.fromSi(r.points.at(-1)?.travel ?? 0)
-    expect(option('energy').xAxis.max).toBeCloseTo(
-      travel + (travel - option('energy').xAxis.min) * 5e-3,
-      9,
-    )
+    expect(option('energy').xAxis.max).toBeCloseTo(travel + (travel - option('energy').xAxis.min) * 5e-3, 9)
   })
 
   it('takes a ladder of 300000 points', () => {
@@ -386,9 +351,7 @@ describe('interiorOption', () => {
   })
 
   it('stretches the pressure axis to the limit line', () => {
-    expect(defined(option('velocity').yAxis[0]).max).toBeGreaterThanOrEqual(
-      Math.max(...(lines ?? []).map((l) => l.y)),
-    )
+    expect(defined(option('velocity').yAxis[0]).max).toBeGreaterThanOrEqual(Math.max(...(lines ?? []).map((l) => l.y)))
   })
 
   it('keeps the pressure axis the load already drew while no run is higher than it', () => {
@@ -443,10 +406,7 @@ describe('interiorOption', () => {
     const marks = o.series.flatMap((s) => s.markPoint?.data ?? [])
     // the velocity curve ends in its own marker
     expect(marks.map((m) => m.name)).toEqual(['Step 1 peak', 'Step 1 end', 'Step 1 end'])
-    expect(defined(marks[0]).coord[1]).toBeCloseTo(
-      system.pressure.fromSi(close.peakBreechPressure),
-      6,
-    )
+    expect(defined(marks[0]).coord[1]).toBeCloseTo(system.pressure.fromSi(close.peakBreechPressure), 6)
     expect(defined(marks[0]).label?.show).toBe(false)
   })
 
@@ -491,10 +451,7 @@ describe('eventLabelRows', () => {
   const ev = (key: Key, x: number) => ({ key, x })
 
   it('puts well separated circles in the top row', () => {
-    const rows = eventLabelRows(
-      [ev('peak', 0.2), ev('burnt', 0.4), ev('burnout', 0.6), ev('muzzle', 0.8)],
-      1,
-    )
+    const rows = eventLabelRows([ev('peak', 0.2), ev('burnt', 0.4), ev('burnout', 0.6), ev('muzzle', 0.8)], 1)
     expect([...rows.values()]).toEqual([0, 0, 0, 0])
   })
 

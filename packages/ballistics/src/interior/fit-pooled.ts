@@ -1,11 +1,6 @@
 /** A burn coefficient (and on request a temperature factor) per powder, a velocity offset per rifle and a burn offset per lot, fitted to many sessions at once with prediction intervals that hold a model-error term (`apps/docs/docs/models/interior-powder-fit.md`, "Pooled fit over rifles, powders and lots"); velocities and, where a point carries one, peak pressures; SI in and out. */
 
-import {
-  chiSquareQuantile,
-  type LogFitResult,
-  logLeastSquares,
-  nth,
-} from '@rangefoundry/statistics'
+import { chiSquareQuantile, type LogFitResult, logLeastSquares, nth } from '@rangefoundry/statistics'
 import { InputError, need } from '../issue.ts'
 import { positive, type Settings } from '../settings.ts'
 import { checkSolverOptions, type LadderPoint, PowderFitError, type PowderPrior } from './fit.ts'
@@ -36,9 +31,7 @@ export type PooledTarget = Omit<PooledSession, 'ladder'>
 export type PooledRequest = 'burnRate' | 'temperatureFactor' | 'energy'
 
 /** Gaussian priors of the per-powder parameters, by powder name, in the form of `PowderPrior`. */
-export type PooledPriors = Readonly<
-  Record<string, Partial<Record<PooledRequest, PowderPrior | undefined>> | undefined>
->
+export type PooledPriors = Readonly<Record<string, Partial<Record<PooledRequest, PowderPrior | undefined>> | undefined>>
 
 /** Options of `fitPowderPooled`. */
 export interface PooledFitOptions {
@@ -143,8 +136,7 @@ function withBurn(load: InteriorLoad, value: number): InteriorLoad {
     ...load,
     propellant: {
       ...load.propellant,
-      burn:
-        burn.kind === 'vivacity' ? { ...burn, vivacity: value } : { ...burn, coefficient: value },
+      burn: burn.kind === 'vivacity' ? { ...burn, vivacity: value } : { ...burn, coefficient: value },
     },
   }
 }
@@ -162,19 +154,13 @@ function targetLoad(
 ) {
   const burned = withBurn(target.load, burn)
   const load =
-    energy === undefined
-      ? burned
-      : { ...burned, propellant: { ...burned.propellant, specificEnergy: energy } }
+    energy === undefined ? burned : { ...burned, propellant: { ...burned.propellant, specificEnergy: energy } }
   const t = load.propellant.temperatureSensitivity
   return {
     ...load,
     charge,
-    ...(target.barrelLength === undefined
-      ? {}
-      : { barrel: { ...load.barrel, length: target.barrelLength } }),
-    ...(target.propellantTemperature === undefined
-      ? {}
-      : { propellantTemperature: target.propellantTemperature }),
+    ...(target.barrelLength === undefined ? {} : { barrel: { ...load.barrel, length: target.barrelLength } }),
+    ...(target.propellantTemperature === undefined ? {} : { propellantTemperature: target.propellantTemperature }),
     ...(t === undefined || factor === 1
       ? {}
       : {
@@ -274,19 +260,13 @@ function checkSessions(sessions: readonly PooledSession[]) {
 
 /** Whether the sessions of one powder span two or more temperatures and carry a sensitivity. */
 function resolvesTemperature(sessions: readonly PooledSession[]) {
-  const temperatures = new Set(
-    sessions.map((s) => s.propellantTemperature ?? s.load.propellantTemperature),
-  )
+  const temperatures = new Set(sessions.map((s) => s.propellantTemperature ?? s.load.propellantTemperature))
   const t = nth(sessions, 0).load.propellant.temperatureSensitivity
   return temperatures.size > 1 && t !== undefined && (t.cold !== 0 || t.hot !== 0)
 }
 
 /** The parameters of `powder` from its `sessions`: its burn coefficient and the requested energy and temperature factor, and a temperature factor they do not resolve as held. */
-function powderParameters(
-  powder: string,
-  sessions: readonly PooledSession[],
-  requested: readonly PooledRequest[],
-) {
+function powderParameters(powder: string, sessions: readonly PooledSession[], requested: readonly PooledRequest[]) {
   const load = nth(sessions, 0).load
   const parameters: Omit<PooledPowderParameter, 'value' | 'standardUncertainty'>[] = [
     { kind: 'burnRate', group: powder, initial: burnOf(load) },
@@ -295,8 +275,7 @@ function powderParameters(
   if (requested.includes('energy'))
     parameters.push({ kind: 'energy', group: powder, initial: load.propellant.specificEnergy })
   if (requested.includes('temperatureFactor')) {
-    if (resolvesTemperature(sessions))
-      parameters.push({ kind: 'temperatureFactor', group: powder, initial: 1 })
+    if (resolvesTemperature(sessions)) parameters.push({ kind: 'temperatureFactor', group: powder, initial: 1 })
     else held.push({ powder, name: 'temperatureFactor' })
   }
   return { parameters, held }
@@ -329,15 +308,12 @@ function pooledParameters(
     held.push(...own.held)
   }
   // one level of a random effect is absorbed by the burn coefficients, so it gets no parameter
-  if (rifles.length > 1)
-    for (const rifle of rifles) parameters.push({ kind: 'rifle', group: rifle, initial: 1 })
+  if (rifles.length > 1) for (const rifle of rifles) parameters.push({ kind: 'rifle', group: rifle, initial: 1 })
   for (const powder of powders) {
     const lots = new Set(of(powder).map((s) => s.lot))
     const named = [...lots].filter((lot) => lot !== undefined)
     if (lots.size > 1)
-      parameters.push(
-        ...named.map((lot) => ({ kind: 'lot' as const, group: powder, lot, initial: 1 })),
-      )
+      parameters.push(...named.map((lot) => ({ kind: 'lot' as const, group: powder, lot, initial: 1 })))
   }
   for (const powder of powders) {
     const charges = new Set(of(powder).flatMap((s) => s.ladder.map((x) => x.charge)))
@@ -361,13 +337,10 @@ function priorRowsOf(
     if (p.kind === 'lot') return [{ k, centre: 0, sigma: lotSigma }]
     const prior = priors[p.group]?.[p.kind]
     if (prior === undefined) return []
-    need(
-      Number.isFinite(prior.value) &&
-        prior.value > 0 &&
-        Number.isFinite(prior.sigma) &&
-        prior.sigma > 0,
-      { code: 'groupPriorNotPositive', params: { kind: p.kind, group: p.group } },
-    )
+    need(Number.isFinite(prior.value) && prior.value > 0 && Number.isFinite(prior.sigma) && prior.sigma > 0, {
+      code: 'groupPriorNotPositive',
+      params: { kind: p.kind, group: p.group },
+    })
     return [{ k, centre: Math.log(prior.value / p.initial), sigma: prior.sigma }]
   })
 }
@@ -412,25 +385,17 @@ interface PooledProblem {
 }
 
 /** Velocity or pressure of `row` at `theta`, or null when its run is invalid. */
-function pooledValue(
-  problem: PooledProblem,
-  row: PooledRow,
-  theta: readonly number[],
-): number | null {
+function pooledValue(problem: PooledProblem, row: PooledRow, theta: readonly number[]): number | null {
   const { burn, temperature, energy, rifle, lot } = row.indices
   const s = nth(problem.sessions, row.session)
   const b = nth(problem.parameters, burn).initial * Math.exp(at(theta, burn) + at(theta, lot))
   const factor = Math.exp(at(theta, temperature))
-  const e =
-    energy < 0 ? undefined : nth(problem.parameters, energy).initial * Math.exp(at(theta, energy))
+  const e = energy < 0 ? undefined : nth(problem.parameters, energy).initial * Math.exp(at(theta, energy))
   const key = `${row.session} ${row.x.charge}`
   let hit = problem.cache.get(key)
   if (hit?.burn !== b || hit.factor !== factor || hit.energy !== e) {
     problem.runCount++
-    const r = problem.interior(
-      targetLoad(s, row.x.charge, { burn: b, factor, energy: e }),
-      problem.options,
-    )
+    const r = problem.interior(targetLoad(s, row.x.charge, { burn: b, factor, energy: e }), problem.options)
     if (!r.valid) return null
     hit = { burn: b, factor, energy: e, velocity: r.muzzleVelocity, pressure: r.peakBreechPressure }
     problem.cache.set(key, hit)
@@ -439,11 +404,7 @@ function pooledValue(
 }
 
 /** Prediction of row `run` at `theta`, or of its prior pseudo-row after the rows. */
-function predictPooledRun(
-  problem: PooledProblem,
-  theta: readonly number[],
-  run: number,
-): number | null {
+function predictPooledRun(problem: PooledProblem, theta: readonly number[], run: number): number | null {
   const row = problem.rows[run]
   return row === undefined
     ? nth(theta, nth(problem.priorRows, run - problem.rows.length).k)
@@ -451,15 +412,9 @@ function predictPooledRun(
 }
 
 /** Predictions of every row and pseudo-row, or of `run` alone; null when a run is invalid. */
-function predictPooledRows(
-  problem: PooledProblem,
-  theta: readonly number[],
-  run?: number,
-): number[] | null {
+function predictPooledRows(problem: PooledProblem, theta: readonly number[], run?: number): number[] | null {
   const runs =
-    run === undefined
-      ? Array.from({ length: problem.rows.length + problem.priorRows.length }, (_, k) => k)
-      : [run]
+    run === undefined ? Array.from({ length: problem.rows.length + problem.priorRows.length }, (_, k) => k) : [run]
   const out: number[] = []
   for (const k of runs) {
     const v = predictPooledRun(problem, theta, k)
@@ -496,9 +451,7 @@ function solvePooled(
     predict: (theta, _current, run) => predictPooledRows(problem, theta, run),
     runs: [...rows, ...priorRows].map(() => 1),
     moves: (j, run) => pooledMoves(problem, j, run),
-    ...(limits.huberThreshold === undefined
-      ? {}
-      : { huber: { threshold: limits.huberThreshold, count: rows.length } }),
+    ...(limits.huberThreshold === undefined ? {} : { huber: { threshold: limits.huberThreshold, count: rows.length } }),
     maxIterations: limits.maxIterations,
     maxCondition: limits.maxCondition,
     fail: (reason, _theta, extra = {}) => {
@@ -590,10 +543,7 @@ function pooledFitResult(
     correlation,
     conditionNumber: fit.conditionNumber,
     chiSquare: fit.chiSquare,
-    dataChiSquare: residuals.reduce(
-      (sum, r, i) => sum + (r.residual / nth(problem.rows, i).sigma) ** 2,
-      0,
-    ),
+    dataChiSquare: residuals.reduce((sum, r, i) => sum + (r.residual / nth(problem.rows, i).sigma) ** 2, 0),
     degreesOfFreedom: problem.rows.length - problem.parameters.length,
     residuals,
     modelError: 0,
@@ -606,10 +556,7 @@ function pooledFitResult(
 }
 
 /** Rifle and lot factors are random effects (Gaussian priors on their logs, centered on 0 with `rifleSigma` and `lotSigma`), fitted only where the sessions hold two or more rifles, or lots of a powder; throws a `PowderFitError` as `fitPowder` does, and `unresolved` for a powder with a single charge (`apps/docs/docs/models/interior-powder-fit.md`, "Pooled fit over rifles, powders and lots"). */
-export function fitPowderPooled(
-  sessions: readonly PooledSession[],
-  options: PooledFitOptions = {},
-): PooledPowderFit {
+export function fitPowderPooled(sessions: readonly PooledSession[], options: PooledFitOptions = {}): PooledPowderFit {
   const {
     parameters: requested = ['burnRate'],
     priors = {},
@@ -627,12 +574,7 @@ export function fitPowderPooled(
     huberThreshold,
   })
   const { parameters, held } = pooledParameters(sessions, requested, priors)
-  const problem = pooledProblem(
-    sessions,
-    parameters,
-    priorRowsOf(parameters, priors, rifleSigma, lotSigma),
-    options,
-  )
+  const problem = pooledProblem(sessions, parameters, priorRowsOf(parameters, priors, rifleSigma, lotSigma), options)
   const fit = solvePooled(problem, { maxIterations, maxCondition, huberThreshold })
   return pooledFitResult(problem, fit, { held, rifleSigma, lotSigma })
 }
@@ -699,13 +641,10 @@ function pooledVariance(
 ): number {
   let variance = gradient.reduce(
     (sum, gj, j) =>
-      gj === 0
-        ? sum
-        : sum + gj * gradient.reduce((s, gk, k) => s + nth(nth(fit.covariance, j), k) * gk, 0),
+      gj === 0 ? sum : sum + gj * gradient.reduce((s, gk, k) => s + nth(nth(fit.covariance, j), k) * gk, 0),
     0,
   )
-  const seen = (pick: (s: PooledPowderFit['sessions'][number]) => boolean) =>
-    fit.sessions.some(pick)
+  const seen = (pick: (s: PooledPowderFit['sessions'][number]) => boolean) => fit.sessions.some(pick)
   if (!seen((s) => s.rifle === target.rifle)) variance += (fit.rifleSigma * v) ** 2
   if (!seen((s) => s.powder === target.powder && s.lot === target.lot))
     variance += (fit.lotSigma * nth(gradient, burn)) ** 2

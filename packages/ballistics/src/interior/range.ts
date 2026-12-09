@@ -120,12 +120,7 @@ function risingSide(
 }
 
 /** Runs each input at both ends of its tolerance: the cases and the rising side of each input. */
-function singleInputCases<L>(
-  load: L,
-  { apply, peak }: RangeModel<L>,
-  tolerances: PressureTolerances,
-  nominal: number,
-) {
+function singleInputCases<L>(load: L, { apply, peak }: RangeModel<L>, tolerances: PressureTolerances, nominal: number) {
   const sides = noSides()
   const cases: PressureCase[] = []
   for (const input of pressureInputs) {
@@ -207,8 +202,7 @@ function maximumClass(range: PressureRange, maximum: number): MaximumClass {
 /** `maximum` (Pa) against `range` with no new run: below `lowPressure` `modelDiscrepancy`, above `highPressure` `aboveRange`, else `inputPlausible`; the dominant input from the single-input cases, an end not computed counted as the nominal pressure. */
 export function placeMaximum(range: PressureRange, maximum: number): MaximumPlacement {
   const end = (input: PressureInput, side: 1 | -1) =>
-    range.cases.find((c) => c.input === input && c.side === side)?.maxPressure ??
-    range.nominalPressure
+    range.cases.find((c) => c.input === input && c.side === side)?.maxPressure ?? range.nominalPressure
   let dominantInput: PressureInput | null = null
   let widest = 0
   for (const input of pressureInputs) {

@@ -2,20 +2,9 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { resolveRecord, type SourceIndex, sourceIndex } from '@rangefoundry/catalog'
-import {
-  compareKeys,
-  type PublishedLoads,
-  parseRef,
-  publishedLoads,
-  sourceRecord,
-} from '@rangefoundry/schema'
+import { compareKeys, type PublishedLoads, parseRef, publishedLoads, sourceRecord } from '@rangefoundry/schema'
 import { addIssues, readJsonFile, readKind } from '../../../packages/catalog-files/src/read-kind.ts'
-import {
-  type IncomingLoads,
-  type MergeReport,
-  mergePublishedLoads,
-  withLoadIds,
-} from './published-load-merge.ts'
+import { type IncomingLoads, type MergeReport, mergePublishedLoads, withLoadIds } from './published-load-merge.ts'
 
 const repository = join(import.meta.dirname, '..', '..', '..')
 
@@ -37,9 +26,7 @@ export function parseMergeArgs(
 ): MergeOptions | { error: string } {
   const usage = 'usage: loads:merge <incoming folder> [--accept <id>... | --accept-all] [--dry-run]'
   const option = (a: string) => a.startsWith('--')
-  const unknown = args.find(
-    (a) => option(a) && !['--accept', '--accept-all', '--dry-run'].includes(a),
-  )
+  const unknown = args.find((a) => option(a) && !['--accept', '--accept-all', '--dry-run'].includes(a))
   if (unknown !== undefined) return { error: `unknown option ${unknown}\n${usage}` }
   // the ids follow each --accept up to the next option
   const ids: string[] = []
@@ -51,10 +38,8 @@ export function parseMergeArgs(
   }
   const all = args.includes('--accept-all')
   if (folders.length !== 1) return { error: `one incoming folder, before the options\n${usage}` }
-  if (args.includes('--accept') && ids.length === 0)
-    return { error: `--accept needs the ids of the loads\n${usage}` }
-  if (all && ids.length > 0)
-    return { error: `--accept and --accept-all exclude each other\n${usage}` }
+  if (args.includes('--accept') && ids.length === 0) return { error: `--accept needs the ids of the loads\n${usage}` }
+  if (all && ids.length > 0) return { error: `--accept and --accept-all exclude each other\n${usage}` }
   return {
     incoming: resolve(cwd, folders[0] as string),
     records,
@@ -115,11 +100,9 @@ function placement(path: string, file: PublishedLoads) {
   const folder = basename(dirname(path))
   if ((parseRef(file.cartridge)?.id ?? file.cartridge) !== folder)
     found.push(`${path}: cartridge "${file.cartridge}" is not the folder "${folder}"`)
-  if (file.id !== basename(path, '.json'))
-    found.push(`${path}: id "${file.id}" does not match the file name`)
+  if (file.id !== basename(path, '.json')) found.push(`${path}: id "${file.id}" does not match the file name`)
   const name = file.producedBy === 'customer' ? `${file.maker}-customer` : file.maker
-  if (file.id !== name)
-    found.push(`${path}: a table produced by the ${file.producedBy} is named "${name}"`)
+  if (file.id !== name) found.push(`${path}: a table produced by the ${file.producedBy} is named "${name}"`)
   return found
 }
 
@@ -166,22 +149,18 @@ function readStored(path: string): PublishedLoads | undefined {
 /** Into the records' `loads/` folder ({@link mergePublishedLoads}); a file whose cartridge folder is no cartridge record is reported as waiting, not written, and with `dryRun`, when a file fails the schema or when a table in the records has no provenance nothing is written. */
 export function mergeLoadFolder(options: MergeOptions): MergeRun {
   const errors: string[] = []
-  const sources = sourceIndex(
-    readKind([options.records], 'sources', sourceRecord, { errors, optional: true }),
-  )
+  const sources = sourceIndex(readKind([options.records], 'sources', sourceRecord, { errors, optional: true }))
   const read = readIncoming(options, sources, errors)
   if (errors.length > 0) return { files: [], errors }
   const stored = read.map(({ path }) => readStored(join(options.records, path)))
   // a stored load without `source` cites the first source, which would become the incoming one
   read.forEach(({ path }, i) => {
-    if (stored[i] && !stored[i].provenance)
-      errors.push(`${path}: the table in the records needs provenance`)
+    if (stored[i] && !stored[i].provenance) errors.push(`${path}: the table in the records needs provenance`)
   })
   if (errors.length > 0) return { files: [], errors }
   const files: FileOutcome[] = read.map(({ path, file }, i) => {
     const cartridge = basename(dirname(path))
-    if (!existsSync(join(options.records, 'cartridges', `${cartridge}.json`)))
-      return { path, status: 'waiting' }
+    if (!existsSync(join(options.records, 'cartridges', `${cartridge}.json`))) return { path, status: 'waiting' }
     const target = join(options.records, path)
     const existing = stored[i]
     const merged = mergePublishedLoads(existing, file, options.accept, resolving(sources))
@@ -218,17 +197,14 @@ const countLine = (c: Counts) =>
 function fileLines(path: string, report: MergeReport, state: string) {
   return [
     `${path}: ${countLine(counts(report))}; ${state}`,
-    ...report.changed.map(
-      (c) => `  changed ${c.id}${c.accepted ? '' : ' (not accepted)'}: ${c.fields.join(', ')}`,
-    ),
+    ...report.changed.map((c) => `  changed ${c.id}${c.accepted ? '' : ' (not accepted)'}: ${c.fields.join(', ')}`),
     ...report.absent.map((id) => `  absent ${id}: kept`),
   ]
 }
 
 /** The report of a run: per file and in total, as printed lines. */
 export function reportLines(run: MergeRun, dryRun: boolean) {
-  if (run.errors.length > 0)
-    return [...run.errors, `${run.errors.length} errors in the incoming files, nothing merged`]
+  if (run.errors.length > 0) return [...run.errors, `${run.errors.length} errors in the incoming files, nothing merged`]
   const total: Counts = { created: 0, changed: 0, refused: 0, unchanged: 0, absent: 0 }
   const lines: string[] = []
   const waiting: string[] = []
@@ -242,11 +218,8 @@ export function reportLines(run: MergeRun, dryRun: boolean) {
     const state = f.written ? (dryRun ? 'would be written' : 'written') : 'not changed'
     lines.push(...fileLines(f.path, f.report, state))
   }
-  if (waiting.length > 0)
-    lines.push('waiting for a cartridge record (not written):', ...waiting.map((p) => `  ${p}`))
-  lines.push(
-    `total: ${countLine(total)}, ${waiting.length} waiting${dryRun ? ' (dry run, nothing written)' : ''}`,
-  )
+  if (waiting.length > 0) lines.push('waiting for a cartridge record (not written):', ...waiting.map((p) => `  ${p}`))
+  lines.push(`total: ${countLine(total)}, ${waiting.length} waiting${dryRun ? ' (dry run, nothing written)' : ''}`)
   return lines
 }
 

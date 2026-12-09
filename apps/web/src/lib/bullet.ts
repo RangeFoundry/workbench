@@ -99,15 +99,10 @@ export const diameterMm = (values: BulletValues) =>
   values.bulletDiameter === undefined ? undefined : fromSi('length', values.bulletDiameter)
 
 /** Whether two SI values are one number but for a unit round trip. */
-const sameValue = (a: number, b: number | undefined) =>
-  b !== undefined && Math.abs(a - b) <= 1e-9 * Math.abs(b)
+const sameValue = (a: number, b: number | undefined) => b !== undefined && Math.abs(a - b) <= 1e-9 * Math.abs(b)
 
 /** The one place a record meets typed values; a typed BC replaces all bands of its model with one from 0 m/s, a typed boat tail drops the bearing length. */
-export function typedBullet<B extends Partial<Bullet>>(
-  record: B,
-  typed: BulletValues,
-  baseType?: BaseType,
-): B {
+export function typedBullet<B extends Partial<Bullet>>(record: B, typed: BulletValues, baseType?: BaseType): B {
   const own = recordBulletValues(record)
   const out: Partial<Bullet> = { ...record }
   // a value equal to the record's stays the record's: no round trip through SI
@@ -115,11 +110,7 @@ export function typedBullet<B extends Partial<Bullet>>(
     const si = typed[key]
     return si !== undefined && !sameValue(si, own[key]) ? si : undefined
   }
-  const [mass, diameter, length] = [
-    changed('bulletMass'),
-    changed('bulletDiameter'),
-    changed('bulletLength'),
-  ]
+  const [mass, diameter, length] = [changed('bulletMass'), changed('bulletDiameter'), changed('bulletLength')]
   if (mass !== undefined) out.mass = { value: fromSi('mass', mass) }
   if (diameter !== undefined) out.diameter = { value: fromSi('length', diameter) }
   if (length !== undefined) out.length = { value: fromSi('length', length) }
@@ -139,11 +130,7 @@ export function typedBullet<B extends Partial<Bullet>>(
 }
 
 /** A form keeps only what it can have (`bulletBase`); a typed length or diameter drops the record's angle, which the outline derives. */
-function typedBase(
-  own: Bullet['base'],
-  typed: BulletValues,
-  type: BaseType | undefined,
-): Bullet['base'] {
+function typedBase(own: Bullet['base'], typed: BulletValues, type: BaseType | undefined): Bullet['base'] {
   const ownValues = recordBulletValues({ base: own })
   const base: NonNullable<Bullet['base']> = { ...own }
   let changed = false
@@ -202,9 +189,7 @@ export function bulletDrag(record: Bullet, model: 'G1' | 'G7', choice?: number):
           note: c.note,
         })),
       }
-    bands = [
-      { ballisticCoefficient: toSi('ballisticCoefficient', bcs[choice].value), minVelocity: 0 },
-    ]
+    bands = [{ ballisticCoefficient: toSi('ballisticCoefficient', bcs[choice].value), minVelocity: 0 }]
   }
   return {
     kind: 'bands',

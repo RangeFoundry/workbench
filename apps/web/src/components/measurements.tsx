@@ -66,17 +66,7 @@ const chartName = msg('Measured mean velocity and simulated muzzle velocity agai
 const shapes = ['circle', 'square', 'triangle', 'diamond'] as const
 type Shape = (typeof shapes)[number]
 
-function Marker({
-  shape,
-  x,
-  y,
-  r = 5,
-}: {
-  shape: Shape
-  x: number
-  y: number
-  r?: number | undefined
-}) {
+function Marker({ shape, x, y, r = 5 }: { shape: Shape; x: number; y: number; r?: number | undefined }) {
   if (shape === 'circle') return <circle cx={x} cy={y} r={r} />
   if (shape === 'square') return <rect x={x - r} y={y - r} width={2 * r} height={2 * r} />
   const points =
@@ -125,12 +115,7 @@ function Marks({ series, system }: { series: Plotted[]; system: UnitSystem }) {
             <g key={`${k} ${r.charge}`} data-shape={shape} style={{ color: colour(k) }}>
               {st?.standardDeviation !== undefined && (
                 <g className="error-bar">
-                  <line
-                    x1={x}
-                    x2={x}
-                    y1={py(st.mean - st.standardDeviation)}
-                    y2={py(st.mean + st.standardDeviation)}
-                  />
+                  <line x1={x} x2={x} y1={py(st.mean - st.standardDeviation)} y2={py(st.mean + st.standardDeviation)} />
                   <line
                     x1={x - 4}
                     x2={x + 4}
@@ -266,11 +251,7 @@ function TuneLink({ sessions }: { sessions: SessionRecord[] }) {
   const { t } = useTranslation()
   const { handOffTune, tuneHeld } = useResult()
   if (tuneHeld)
-    return (
-      <p className="note">
-        {t('Fit a powder from these strings: once the records of this load have loaded.')}
-      </p>
-    )
+    return <p className="note">{t('Fit a powder from these strings: once the records of this load have loaded.')}</p>
   return (
     <p>
       <Link href={tuneHref(sessions.map((s) => s.id))} onClick={handOffTune}>
@@ -397,13 +378,10 @@ export function Measurements({
   }))
   const device = (s: SessionRecord) =>
     [manufacturerName(s.data.device.manufacturer), s.data.device.model].filter(Boolean).join(' ')
-  const seriesName = (s: SessionRecord) =>
-    [s.name, s.data.date, device(s)].filter(Boolean).join(', ')
+  const seriesName = (s: SessionRecord) => [s.name, s.data.date, device(s)].filter(Boolean).join(', ')
   const distances = sessions.flatMap((s) => {
     const d = s.data.muzzleDistance
-    return d !== undefined
-      ? [`${withUnit('length', system, toSi('length', d.value))} (${s.name})`]
-      : []
+    return d !== undefined ? [`${withUnit('length', system, toSi('length', d.value))} (${s.name})`] : []
   })
 
   function mapString(id: string, i: number, value: string) {
@@ -418,10 +396,9 @@ export function Measurements({
     )
   }
 
-  const [before = '', after = ''] = t(
-    'Velocities shot without a network are entered on the {page} page.',
-    { page: '{page}' },
-  ).split('{page}')
+  const [before = '', after = ''] = t('Velocities shot without a network are entered on the {page} page.', {
+    page: '{page}',
+  }).split('{page}')
   let table: ReactNode = null
   if (plotted.some((p) => p.rows.length > 0))
     table = (
@@ -483,15 +460,13 @@ export function Measurements({
   return (
     <div className="measurements">
       <p className="note">
-        {t('Sessions stay in this browser; a load file or copied link does not carry their shots.')}{' '}
-        {before}
+        {t('Sessions stay in this browser; a load file or copied link does not carry their shots.')} {before}
         <Link href="/range">{t('Range mode')}</Link>
         {after}{' '}
         {distances.length > 0
-          ? t(
-              'Chronograph velocities are not corrected to the muzzle; measured at {distances} from the muzzle.',
-              { distances: distances.join(', ') },
-            )
+          ? t('Chronograph velocities are not corrected to the muzzle; measured at {distances} from the muzzle.', {
+              distances: distances.join(', '),
+            })
           : t('Chronograph velocities are not corrected to the muzzle.')}
         {chronographGuide && (
           <>
@@ -531,9 +506,7 @@ export function Measurements({
       )}
       {sessions.length === 0 && (
         <p className="prompt empty-state">
-          {t(
-            'Read a chronograph file to compare its strings with the simulated velocity per charge.',
-          )}
+          {t('Read a chronograph file to compare its strings with the simulated velocity per charge.')}
         </p>
       )}
       {sessions.length > 0 && !steps && (
@@ -568,8 +541,7 @@ export function Measurements({
               </li>
               {drawn.map(({ s, shape }, k) => (
                 <li key={s.id}>
-                  <LegendShape shape={shape} k={k} />{' '}
-                  {t('{name}: measured mean, bar one SD', { name: s.name })}
+                  <LegendShape shape={shape} k={k} /> {t('{name}: measured mean, bar one SD', { name: s.name })}
                 </li>
               ))}
               {excluded.length > 0 && (
@@ -583,10 +555,7 @@ export function Measurements({
             </ul>
           </figure>
         ))}
-      <LadderFlatSpots
-        series={plotted.map(({ s, rows }) => ({ id: s.id, name: s.name, rows }))}
-        system={system}
-      />
+      <LadderFlatSpots series={plotted.map(({ s, rows }) => ({ id: s.id, name: s.name, rows }))} system={system} />
       {excluded.length > 0 && (
         <>
           <h3>{t('Excluded shots')}</h3>
@@ -606,12 +575,9 @@ export function Measurements({
           </legend>
           {s.data.strings.map((str, i) => {
             const label = str.label
-            const name = label
-              ? t('String {n}: {label}', { n: i + 1, label })
-              : t('String {n}', { n: i + 1 })
+            const name = label ? t('String {n}: {label}', { n: i + 1, label }) : t('String {n}', { n: i + 1 })
             const at = stringCharge(str)
-            const step =
-              at === undefined ? undefined : runSteps.find((st) => Math.abs(st.charge - at) < 1e-7)
+            const step = at === undefined ? undefined : runSteps.find((st) => Math.abs(st.charge - at) < 1e-7)
             return (
               // oxlint-disable-next-line react/no-array-index-key -- strings keep the file order and have no id
               <div key={i} className="field">
@@ -636,16 +602,12 @@ export function Measurements({
                     </option>
                   ))}
                   {at !== undefined && !step && (
-                    <option value={String(at)}>
-                      {t('{charge} (not in this run)', { charge: charge(at) })}
-                    </option>
+                    <option value={String(at)}>{t('{charge} (not in this run)', { charge: charge(at) })}</option>
                   )}
                 </select>
                 {(str.conditions || str.note) && (
                   <p className="note">
-                    {[conditionsText(str.conditions, system, t), str.note]
-                      .filter((x) => x)
-                      .join('. ')}
+                    {[conditionsText(str.conditions, system, t), str.note].filter((x) => x).join('. ')}
                   </p>
                 )}
               </div>

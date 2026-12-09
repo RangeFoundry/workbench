@@ -80,8 +80,7 @@ function Keyboard() {
       label={i18n._({ id: 'settingsSections.singleKeys', message: 'Single-key shortcuts' })}
       description={i18n._({
         id: 'settingsSections.singleKeysHelp',
-        message:
-          '? opens the shortcut list, / searches the list on a page. Shortcuts with Ctrl or Cmd always work.',
+        message: '? opens the shortcut list, / searches the list on a page. Shortcuts with Ctrl or Cmd always work.',
       })}
     />
   )
@@ -117,9 +116,7 @@ function Offline() {
         })}
       </Text>
       {install ? (
-        <Button onClick={install}>
-          {i18n._({ id: 'settingsSections.install', message: 'Install as an app' })}
-        </Button>
+        <Button onClick={install}>{i18n._({ id: 'settingsSections.install', message: 'Install as an app' })}</Button>
       ) : (
         <Box component="ul" m={0} pis="1.25rem" fz="sm">
           <li>
@@ -186,19 +183,10 @@ export function SettingsSections({
           : { panel: { paddingInlineStart: '1rem' }, tabLabel: { textAlign: 'left' } }
       }
     >
-      <Tabs.List
-        ref={list}
-        aria-label={i18n._({ id: 'settingsSections.settings', message: 'Settings' })}
-      >
-        <Tabs.Tab value="general">
-          {i18n._({ id: 'settingsSections.general', message: 'General' })}
-        </Tabs.Tab>
-        <Tabs.Tab value="units">
-          {i18n._({ id: 'settingsSections.units', message: 'Units' })}
-        </Tabs.Tab>
-        <Tabs.Tab value="workbench">
-          {i18n._({ id: 'settingsSections.workbench', message: 'Workbench' })}
-        </Tabs.Tab>
+      <Tabs.List ref={list} aria-label={i18n._({ id: 'settingsSections.settings', message: 'Settings' })}>
+        <Tabs.Tab value="general">{i18n._({ id: 'settingsSections.general', message: 'General' })}</Tabs.Tab>
+        <Tabs.Tab value="units">{i18n._({ id: 'settingsSections.units', message: 'Units' })}</Tabs.Tab>
+        <Tabs.Tab value="workbench">{i18n._({ id: 'settingsSections.workbench', message: 'Workbench' })}</Tabs.Tab>
         {listed.length > 0 && (
           <Tabs.Tab value="data-sources">
             {i18n._({ id: 'settingsSections.dataSources', message: 'Data sources' })}
@@ -213,28 +201,16 @@ export function SettingsSections({
           >
             <Appearance />
           </Section>
-          <Section
-            id="settings-language"
-            title={i18n._({ id: 'settingsSections.language', message: 'Language' })}
-          >
+          <Section id="settings-language" title={i18n._({ id: 'settingsSections.language', message: 'Language' })}>
             <LanguageChoice />
           </Section>
-          <Section
-            id="settings-keyboard"
-            title={i18n._({ id: 'settingsSections.keyboard', message: 'Keyboard' })}
-          >
+          <Section id="settings-keyboard" title={i18n._({ id: 'settingsSections.keyboard', message: 'Keyboard' })}>
             <Keyboard />
           </Section>
-          <Section
-            id="settings-your-data"
-            title={i18n._({ id: 'settingsSections.yourData', message: 'Your data' })}
-          >
+          <Section id="settings-your-data" title={i18n._({ id: 'settingsSections.yourData', message: 'Your data' })}>
             <YourDataForm onNavigate={onClose} />
           </Section>
-          <Section
-            id="settings-offline"
-            title={i18n._({ id: 'settingsSections.offline', message: 'Offline' })}
-          >
+          <Section id="settings-offline" title={i18n._({ id: 'settingsSections.offline', message: 'Offline' })}>
             <Offline />
           </Section>
           {/* temporary home: moves with the page for the browser's own records */}
@@ -247,10 +223,7 @@ export function SettingsSections({
           >
             <ManufacturersForm />
           </Section>
-          <Section
-            id="settings-about"
-            title={i18n._({ id: 'settingsSections.about', message: 'About' })}
-          >
+          <Section id="settings-about" title={i18n._({ id: 'settingsSections.about', message: 'About' })}>
             <Text size="sm">{buildLine}</Text>
             <RepositoryLink url={sourceAddress} />
           </Section>

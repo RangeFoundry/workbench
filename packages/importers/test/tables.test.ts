@@ -10,9 +10,7 @@ const wordsReference = (header: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
 const unitReference = (header: string) =>
-  (
-    /[([{]\s*([^)\]}]+?)\s*[)\]}]/.exec(header)?.[1] ?? /[_/ ]([a-z]{1,6})$/i.exec(header)?.[1]
-  )?.toLowerCase()
+  (/[([{]\s*([^)\]}]+?)\s*[)\]}]/.exec(header)?.[1] ?? /[_/ ]([a-z]{1,6})$/i.exec(header)?.[1])?.toLowerCase()
 
 describe('header scans', () => {
   it('match the bracket expressions on any header', () => {

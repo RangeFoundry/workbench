@@ -47,8 +47,7 @@ export function fullName(p: NameParts, t: Translator['t']): string {
 }
 
 /** The load's name: the one typed, else the generated one (an empty name falls back to it). */
-export const loadName = (custom: string | undefined, generated: string) =>
-  custom?.trim() ? custom : generated
+export const loadName = (custom: string | undefined, generated: string) => (custom?.trim() ? custom : generated)
 
 /** Renames the stored copy of load `id`, which another tab may have saved since the list was read. */
 export async function renameStored(id: string, name: string) {
@@ -78,8 +77,7 @@ export function loadGroups(
   for (const r of records) {
     const { powderLot, bulletLot, primer, case: brass, snapshots = [] } = r.data
     const lots = snapshots.flatMap((s) => [s.powderLot, s.primerLot, s.caseLot, s.bulletLot])
-    if (!matchesQuery([r.name, powderLot, primer?.lot, brass?.lot, bulletLot, ...lots], query))
-      continue
+    if (!matchesQuery([r.name, powderLot, primer?.lot, brass?.lot, bulletLot, ...lots], query)) continue
     const key = cartridgeGroup(r.data.cartridge)
     const group = groups.get(key) ?? {
       key,
@@ -92,8 +90,6 @@ export function loadGroups(
   return [...groups.values()]
     .map((g) => ({ ...g, records: g.records.sort((a, b) => (a.saved < b.saved ? 1 : -1)) }))
     .sort((a, b) =>
-      !a.key || !b.key
-        ? Number(!a.key) - Number(!b.key)
-        : a.title.localeCompare(b.title, 'en', { numeric: true }),
+      !a.key || !b.key ? Number(!a.key) - Number(!b.key) : a.title.localeCompare(b.title, 'en', { numeric: true }),
     )
 }

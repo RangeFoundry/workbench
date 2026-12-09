@@ -4,13 +4,7 @@ import { recordId } from './ids.ts'
 import { provenance } from './provenance.ts'
 import { type QuantitySchema, quantity } from './units.ts'
 
-const primerSizesParser = z.enum([
-  'small-rifle',
-  'large-rifle',
-  'small-pistol',
-  'large-pistol',
-  'shotshell',
-])
+const primerSizesParser = z.enum(['small-rifle', 'large-rifle', 'small-pistol', 'large-pistol', 'shotshell'])
 
 /**
  * Sizes of a primer.
@@ -26,12 +20,8 @@ export type PrimerSize = z.infer<typeof primerSizes>
 const primerCupMaterialsParser = z.enum(['brass', 'nickel-plated-brass', 'copper', 'steel'])
 
 /** Cup metals of a primer. */
-export const primerCupMaterials: z.ZodEnum<
-  z.core.util.ToEnum<'brass' | 'nickel-plated-brass' | 'copper' | 'steel'>
-> = primerCupMaterialsParser satisfies Exact<
-  typeof primerCupMaterials,
-  typeof primerCupMaterialsParser
->
+export const primerCupMaterials: z.ZodEnum<z.core.util.ToEnum<'brass' | 'nickel-plated-brass' | 'copper' | 'steel'>> =
+  primerCupMaterialsParser satisfies Exact<typeof primerCupMaterials, typeof primerCupMaterialsParser>
 
 const primerCompoundsParser = z.enum(['lead-styphnate', 'lead-free'])
 
@@ -45,17 +35,12 @@ export type PrimerCompound = z.infer<typeof primerCompounds>
 /** The cup of a primer: its metal and wall thickness, where the source gives them. */
 const primerCup = z.strictObject({
   material: primerCupMaterials.describe('Metal of the cup.').optional(),
-  thickness: quantity('length', z.number().positive())
-    .describe('Wall thickness of the cup.')
-    .optional(),
+  thickness: quantity('length', z.number().positive()).describe('Wall thickness of the cup.').optional(),
 })
 
 /** One figure of output or sensitivity a source publishes, kept as the source states it. */
 const primerFigure = z.strictObject({
-  property: z
-    .string()
-    .min(1)
-    .describe('What the figure describes, as the source names it, for example a drop height.'),
+  property: z.string().min(1).describe('What the figure describes, as the source names it, for example a drop height.'),
   value: z.string().min(1).describe('The figure as the source prints it, with its unit.'),
 })
 
@@ -65,10 +50,7 @@ const primerParser = z.strictObject({
   name: z.string().min(1).describe('Name of the product as the manufacturer prints it.'),
   productNumber: z.string().min(1).describe('Product number.').optional(),
   size: primerSizes.describe('Size class of the primer.'),
-  magnum: z
-    .boolean()
-    .describe('Whether the manufacturer sells the primer as a magnum primer.')
-    .optional(),
+  magnum: z.boolean().describe('Whether the manufacturer sells the primer as a magnum primer.').optional(),
   cup: primerCup.describe('The cup of the primer.').optional(),
   compound: primerCompounds.describe('The priming compound.').optional(),
   intendedUse: z
@@ -76,11 +58,7 @@ const primerParser = z.strictObject({
     .min(1)
     .describe('What the manufacturer sells the primer for, in the words of this record.')
     .optional(),
-  performance: z
-    .array(primerFigure)
-    .min(1)
-    .describe('Output or sensitivity figures the source publishes.')
-    .optional(),
+  performance: z.array(primerFigure).min(1).describe('Output or sensitivity figures the source publishes.').optional(),
   note: z.string().min(1).describe('Notes on the product.').optional(),
   provenance: provenance.optional(),
 })
@@ -109,9 +87,7 @@ export const primer: z.ZodObject<
     >
     compound: z.ZodOptional<typeof primerCompounds>
     intendedUse: z.ZodOptional<z.ZodString>
-    performance: z.ZodOptional<
-      z.ZodArray<z.ZodObject<{ property: z.ZodString; value: z.ZodString }, z.core.$strict>>
-    >
+    performance: z.ZodOptional<z.ZodArray<z.ZodObject<{ property: z.ZodString; value: z.ZodString }, z.core.$strict>>>
     note: z.ZodOptional<z.ZodString>
     /** Where the values of the record come from, wherever the record has a source: a kind and at least one source. */
     provenance: z.ZodOptional<typeof provenance>

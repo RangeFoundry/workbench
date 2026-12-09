@@ -27,9 +27,7 @@ function checkFederationReferences(federations: Federation[], lookup: Lookup, er
   for (const f of federations) {
     const where = `federations/${f.id}.json`
     if (f.internationalFederation && !lookup.worldBody(f.internationalFederation))
-      errors.push(
-        `${where}: internationalFederation "${f.internationalFederation}" is no international federation`,
-      )
+      errors.push(`${where}: internationalFederation "${f.internationalFederation}" is no international federation`)
   }
 }
 
@@ -37,16 +35,12 @@ function checkFederationReferences(federations: Federation[], lookup: Lookup, er
 function checkDisciplineReferences(disciplines: Discipline[], lookup: Lookup, errors: string[]) {
   for (const d of disciplines) {
     const where = `disciplines/${d.id}.json`
-    if (!lookup.federations.has(d.federation))
-      errors.push(`${where}: unknown federation "${d.federation}"`)
+    if (!lookup.federations.has(d.federation)) errors.push(`${where}: unknown federation "${d.federation}"`)
     if (d.internationalDiscipline) {
       const other = lookup.disciplines.get(d.internationalDiscipline)
-      if (!other)
-        errors.push(`${where}: unknown international discipline "${d.internationalDiscipline}"`)
+      if (!other) errors.push(`${where}: unknown international discipline "${d.internationalDiscipline}"`)
       else if (!lookup.worldBody(other.federation))
-        errors.push(
-          `${where}: internationalDiscipline "${d.internationalDiscipline}" is no international discipline`,
-        )
+        errors.push(`${where}: internationalDiscipline "${d.internationalDiscipline}" is no international discipline`)
     }
   }
 }
@@ -56,8 +50,7 @@ function checkFaceFederations(faces: TargetFace[], lookup: Lookup, errors: strin
   for (const f of faces) {
     const where = `target-faces/${f.id}.json`
     if (!f.federation) errors.push(`${where}: needs a federation`)
-    else if (!lookup.federations.has(f.federation))
-      errors.push(`${where}: unknown federation "${f.federation}"`)
+    else if (!lookup.federations.has(f.federation)) errors.push(`${where}: unknown federation "${f.federation}"`)
     for (const e of f.events)
       if (e.federation && !lookup.federations.has(e.federation))
         errors.push(`${where}: event "${e.id}": unknown federation "${e.federation}"`)
@@ -74,11 +67,7 @@ type MappedEvent = {
 }
 
 /** At most one mapping (`mapped`: face event to mapping id), listed by the discipline's federation, with the mapping's gauge. */
-function checkMappedEvent(
-  m: Mapping,
-  { face, event, d }: MappedEvent,
-  mapped: Map<string, string>,
-): string[] {
+function checkMappedEvent(m: Mapping, { face, event, d }: MappedEvent, mapped: Map<string, string>): string[] {
   const where = `target-mappings/${m.id}.json`
   const errors: string[] = []
   const key = `${face.id} ${m.event}`
@@ -88,9 +77,7 @@ function checkMappedEvent(
   if (d && listedBy && listedBy !== d.federation)
     errors.push(`${where}: event "${m.event}" is not one of federation "${d.federation}"`)
   if (m.gauge && event.gauge && m.gauge.value !== event.gauge.value)
-    errors.push(
-      `${where}: gauge ${m.gauge.value} mm differs from the event's ${event.gauge.value} mm`,
-    )
+    errors.push(`${where}: gauge ${m.gauge.value} mm differs from the event's ${event.gauge.value} mm`)
   return errors
 }
 

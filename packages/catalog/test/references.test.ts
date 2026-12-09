@@ -126,9 +126,7 @@ describe('load component references', () => {
         { id: 'l4', primer: {} },
       ],
     })
-    expect(errorsOf((e) => checkLoadPrimerReferences(b, e))).toEqual([
-      'loads/l3.json: unknown primer "catalogue:pr9"',
-    ])
+    expect(errorsOf((e) => checkLoadPrimerReferences(b, e))).toEqual(['loads/l3.json: unknown primer "catalogue:pr9"'])
   })
 })
 
@@ -142,9 +140,7 @@ describe('load capacity and case references', () => {
         { id: 'l4' },
       ],
     })
-    expect(errorsOf((e) => checkLoadCapacityReferences(b, e))).toEqual([
-      'loads/l2.json: unknown capacity "cap9"',
-    ])
+    expect(errorsOf((e) => checkLoadCapacityReferences(b, e))).toEqual(['loads/l2.json: unknown capacity "cap9"'])
   })
 
   it('names a case that is unknown or of another cartridge', () => {
@@ -186,9 +182,7 @@ describe('load session references', () => {
       chronoSessions: [{ id: 's1', strings: [] }],
       loads: [{ id: 'l1', sessions: ['catalogue:s1', 's1', 's9'] }, { id: 'l2' }],
     })
-    expect(errorsOf((e) => checkLoadSessionReferences(b, e))).toEqual([
-      'loads/l1.json: unknown session "s9"',
-    ])
+    expect(errorsOf((e) => checkLoadSessionReferences(b, e))).toEqual(['loads/l1.json: unknown session "s9"'])
   })
 
   it('names the load of a shot string that is no record', () => {
@@ -196,9 +190,7 @@ describe('load session references', () => {
       loads: [{ id: 'l1' }],
       chronoSessions: [{ id: 's1', strings: [{ load: 'catalogue:l1' }, { load: 'l9' }] }],
     })
-    expect(errorsOf((e) => checkLoadReferences(b, recordIds(b), e))).toEqual([
-      'chrono/s1.json: unknown load "l9"',
-    ])
+    expect(errorsOf((e) => checkLoadReferences(b, recordIds(b), e))).toEqual(['chrono/s1.json: unknown load "l9"'])
   })
 })
 
@@ -270,11 +262,7 @@ describe('checkManufacturerReferences', () => {
 
   it('names the unknown maker of every kind, by file and field', () => {
     const tables = { 'a.pdf': { manufacturer: 'm1' }, 'b.pdf': { manufacturer: 'm10' } }
-    expect(
-      errorsOf((e) =>
-        checkManufacturerReferences(everyKind, tables as never, recordIds(everyKind), e),
-      ),
-    ).toEqual([
+    expect(errorsOf((e) => checkManufacturerReferences(everyKind, tables as never, recordIds(everyKind), e))).toEqual([
       'powders/p2.json: unknown manufacturer "m2"',
       'primers/pr2.json: unknown manufacturer "m3"',
       'bullets/b2.json: unknown manufacturer "m4"',

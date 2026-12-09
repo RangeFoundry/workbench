@@ -49,11 +49,7 @@ const count = (n: number) => {
 export function stageRawPoints(stage: PracticalStage, rules: HitFactorRules): number {
   const z = rules.points[stage.powerFactor]
   const { hits } = stage
-  const scored =
-    count(hits.A) * z.A +
-    count(hits.C) * z.C +
-    count(hits.D) * z.D +
-    count(hits.metal ?? 0) * z.metal
+  const scored = count(hits.A) * z.A + count(hits.C) * z.C + count(hits.D) * z.D + count(hits.metal ?? 0) * z.metal
   const penalties =
     count(stage.misses) * rules.penalties.miss +
     count(stage.noShoots) * rules.penalties.noShoot +
@@ -63,8 +59,7 @@ export function stageRawPoints(stage: PracticalStage, rules: HitFactorRules): nu
 
 /** Points over time: the hit factor, 1/s. The time must be positive. */
 export function hitFactor(points: number, time: number): number {
-  if (!(time > 0) || !Number.isFinite(time))
-    throw new InputError({ code: 'stage-time', params: {} })
+  if (!(time > 0) || !Number.isFinite(time)) throw new InputError({ code: 'stage-time', params: {} })
   return points / time
 }
 
@@ -96,8 +91,7 @@ export function ringTotal(series: RingSeries): number {
     return series.shots.reduce((sum, s) => sum + Math.round(s * 10), 0) / 10
   }
   if (series.total === undefined) throw new InputError({ code: 'series-total', params: {} })
-  if (!(series.total >= 0) || !Number.isFinite(series.total))
-    throw new InputError({ code: 'ring-value', params: {} })
+  if (!(series.total >= 0) || !Number.isFinite(series.total)) throw new InputError({ code: 'ring-value', params: {} })
   return series.total
 }
 
@@ -126,8 +120,7 @@ export function practicalEventTotals(
 ): EventTotals {
   const parts = stages.map((s) => stagePoints(s, rules))
   const typed = parts.flatMap((p) => p.stagePoints ?? [])
-  if (state === 'disqualified' || typed.length < parts.length || parts.length === 0)
-    return { parts }
+  if (state === 'disqualified' || typed.length < parts.length || parts.length === 0) return { parts }
   return { total: typed.reduce((sum, p) => sum + p, 0), parts }
 }
 
@@ -146,9 +139,7 @@ export interface EventTypeOffer {
 export interface EventClaims {
   level: string
   division?: string | undefined
-  results:
-    | { method: 'rings' }
-    | { method: 'hit-factor'; stages: readonly Pick<PracticalStage, 'powerFactor'>[] }
+  results: { method: 'rings' } | { method: 'hit-factor'; stages: readonly Pick<PracticalStage, 'powerFactor'>[] }
 }
 
 /** A way an event does not fit its type. */

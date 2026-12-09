@@ -11,8 +11,7 @@ it('lets the API Extractor config of a package only extend the shared base', () 
   expect(files.length).toBeGreaterThan(0)
   for (const file of files) {
     expect(JSON.parse(readFileSync(join(root, file), 'utf8')), file).toEqual({
-      $schema:
-        'https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json',
+      $schema: 'https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json',
       extends: '../api-extractor.base.json',
     })
   }

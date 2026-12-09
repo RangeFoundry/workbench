@@ -1,9 +1,4 @@
-import {
-  comparePlanCandidates,
-  fitTruingStrings,
-  trajectory,
-  trueMuzzleVelocity,
-} from '@rangefoundry/ballistics'
+import { comparePlanCandidates, fitTruingStrings, trajectory, trueMuzzleVelocity } from '@rangefoundry/ballistics'
 import { InputError } from '@rangefoundry/statistics'
 import { ComputeBusy, caps, inlineRunner } from '@rangefoundry/use-cases'
 import { describe, expect, it, vi } from 'vitest'
@@ -22,8 +17,7 @@ vi.mock('@rangefoundry/ballistics', async (importOriginal) => {
       if (input.velocity === 1) throw new RangeError('Invalid array length')
       if (input.velocity === 2) throw new InputError('velocity 2')
       if (input.velocity === 3) return Number.NaN
-      if (input.velocity === 4)
-        throw new InputError({ code: 'matrix-size', params: { entries: 8 } })
+      if (input.velocity === 4) throw new InputError({ code: 'matrix-size', params: { entries: 8 } })
       return ballistics.millerStability(input)
     },
     trajectory: vi.fn(ballistics.trajectory),
@@ -136,9 +130,7 @@ describe('NaN result fields', () => {
     vi.mocked(trueMuzzleVelocity).mockImplementationOnce(
       () =>
         ({
-          parameters: [
-            { name: 'muzzleVelocity', initial: 800, value: 800, standardUncertainty: Number.NaN },
-          ],
+          parameters: [{ name: 'muzzleVelocity', initial: 800, value: 800, standardUncertainty: Number.NaN }],
           correlation: [[Number.NaN]],
           chiSquare: 0,
         }) as never,
@@ -217,9 +209,7 @@ describe('non-finite fields of the range strings routes', () => {
     const planned = await post(`${API_PREFIX}/exterior/range-strings/plan`, planBody)
     expect(planned.status).toBe(422)
     expect(planned.body.params).toEqual(at('result.0.plan.parameters.0.interval.upper'))
-    vi.mocked(comparePlanCandidates).mockImplementationOnce(() =>
-      planResult({}, { correlation: { 'a:b': Infinity } }),
-    )
+    vi.mocked(comparePlanCandidates).mockImplementationOnce(() => planResult({}, { correlation: { 'a:b': Infinity } }))
     const correlated = await post(`${API_PREFIX}/exterior/range-strings/plan`, planBody)
     expect(correlated.status).toBe(422)
     expect(correlated.body.params).toEqual(at('result.0.plan.correlation.a:b'))
@@ -302,8 +292,7 @@ describe('charge ladder bounds', () => {
           calls += 1
           const result = (await inlineRunner.run(task)) as { result?: { points: unknown[] } }
           // each step as long as 30000 points
-          if (result.result)
-            result.result.points = Array.from({ length: 30000 }, () => result.result?.points[0])
+          if (result.result) result.result.points = Array.from({ length: 30000 }, () => result.result?.points[0])
           return result as never
         },
         close: async () => {},

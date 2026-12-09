@@ -24,12 +24,7 @@ import {
 } from '../src/lib/target-editor.ts'
 import { type Point, turnPoint } from '../src/lib/target-geometry.ts'
 import { groupStatisticsOf } from '../src/lib/target-groups.ts'
-import {
-  keptCopy,
-  keptNote,
-  mergeWaitingCopies,
-  withoutWaitingCopy,
-} from '../src/lib/waiting-copies.ts'
+import { keptCopy, keptNote, mergeWaitingCopies, withoutWaitingCopy } from '../src/lib/waiting-copies.ts'
 import { defined, missing } from './defined.ts'
 
 const group: ShotGroup = {
@@ -252,8 +247,7 @@ describe('overlays', () => {
     expect(ellipsePoints(s, undefined)).toBeUndefined()
   })
 
-  const overlap = (a: LabelBox, b: LabelBox) =>
-    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+  const overlap = (a: LabelBox, b: LabelBox) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
   /** The label is farther than `r` from every shot, overlaps no other box, and lies inside the view. */
   const expectClear = (b: LabelBox, shots: Point[], boxes: LabelScene['boxes'], r: number) => {
@@ -313,8 +307,7 @@ describe('overlays', () => {
     )
     const ends = axisEnds(s)?.map(v) ?? []
     const ex = v({ x: s.centre.x + s.excludedOffset.x, y: s.centre.y + s.excludedOffset.y })
-    for (const o of outlines)
-      for (const [i, p] of o.entries()) scene.segments.push([p, defined(o[(i + 1) % o.length])])
+    for (const o of outlines) for (const [i, p] of o.entries()) scene.segments.push([p, defined(o[(i + 1) % o.length])])
     scene.segments.push([defined(ends[0]), defined(ends[1])], [c, ex])
     const extremes = (pts: Point[]) => [
       pts.reduce((a, b) => (b.y < a.y ? b : a)),
@@ -329,10 +322,7 @@ describe('overlays', () => {
     for (const b of placed) expectClear(b, shots, scene.boxes, r)
     // the excluded label sits next to the excluded shot, not on it
     const e = defined(placed[0])
-    const near = Math.hypot(
-      Math.max(e.x - ex.x, 0, ex.x - e.x - e.w),
-      Math.max(e.y - ex.y, 0, ex.y - e.y - e.h),
-    )
+    const near = Math.hypot(Math.max(e.x - ex.x, 0, ex.x - e.x - e.w), Math.max(e.y - ex.y, 0, ex.y - e.y - e.h))
     expect(near).toBeGreaterThan(r)
     expect(near).toBeLessThan(3 * e.h)
   })
@@ -372,9 +362,7 @@ describe('readouts', () => {
   })
 
   it('leaves out every size with one shot', () => {
-    expect(readouts(groupStatisticsOf({ ...group, shots: group.shots.slice(0, 1) }), 100)).toEqual(
-      [],
-    )
+    expect(readouts(groupStatisticsOf({ ...group, shots: group.shots.slice(0, 1) }), 100)).toEqual([])
   })
 })
 
@@ -447,10 +435,7 @@ describe('ladderSpreads', () => {
       [0, 2],
       [1, 1],
     ])
-    expect(defined(rows[0]).angle).toBeCloseTo(
-      (subtendedAngle(0.02, 100) + subtendedAngle(0.02, 200)) / 2,
-      15,
-    )
+    expect(defined(rows[0]).angle).toBeCloseTo((subtendedAngle(0.02, 100) + subtendedAngle(0.02, 200)) / 2, 15)
     expect(defined(rows[1]).angle).toBeCloseTo(subtendedAngle(0.04, 100), 15)
     expect(rows.every((r) => r.length === undefined)).toBe(true)
   })
@@ -493,9 +478,7 @@ describe('close-the-page copies', () => {
     const edit = { ...at('a', '3'), name: 'Sheet' }
     const own = keptCopy(edit, 'b', english.t)
     expect(own).toEqual({ ...edit, id: 'b', name: 'Sheet (copy)' })
-    expect(keptNote(own.name, english.t)).toBe(
-      'Changed in another tab: your edits are kept as Sheet (copy).',
-    )
+    expect(keptNote(own.name, english.t)).toBe('Changed in another tab: your edits are kept as Sheet (copy).')
     // within the 200 characters of a record name
     expect(keptCopy({ ...edit, name: 'x'.repeat(200) }, 'b', english.t).name).toHaveLength(200)
   })

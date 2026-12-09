@@ -80,9 +80,7 @@ export async function pickFiles(
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = formats
-      .flatMap((f) => Object.entries(f.accept).flatMap(([type, ext]) => [...ext, type]))
-      .join(',')
+    input.accept = formats.flatMap((f) => Object.entries(f.accept).flatMap(([type, ext]) => [...ext, type])).join(',')
     input.multiple = multiple
     input.onchange = () => resolve([...(input.files ?? [])].map((file) => ({ file })))
     input.oncancel = () => resolve([])

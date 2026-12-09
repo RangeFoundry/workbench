@@ -404,13 +404,7 @@
       },
       {
         "source": "dsb-sportordnung-2027",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.gauge"
-        ],
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.gauge"],
         "page": "0.20 Scheibe Nr. 5, Teil 0 Seite 65 (PDF p. 83); 0.11.3.2, Teil 0 Seite 40 (PDF p. 58)"
       },
       {

@@ -12,9 +12,7 @@ const rail = ['Home', 'Workbench', 'Range', 'Session', 'Groups', 'Database']
 // the value the web app was built with: set, the shell shows Report an issue
 const repository = process.env.NEXT_PUBLIC_REPOSITORY_URL?.trim()
 
-test('at 1280 px a tool page and a data page are one sidebar click from a record page', async ({
-  page,
-}) => {
+test('at 1280 px a tool page and a data page are one sidebar click from a record page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./cartridges/308-win')
   expect(visited).toHaveLength(2)
@@ -58,15 +56,11 @@ test('at 1280 px Search and Settings in the sidebar show their names, as a label
     const button = nav.getByRole('button', { name, exact: true })
     await button.focus()
     // the rail names each icon by the label under it
-    await expect(
-      button.getByText(name, { exact: true }).or(page.getByRole('tooltip', { name })),
-    ).toBeVisible()
+    await expect(button.getByText(name, { exact: true }).or(page.getByRole('tooltip', { name }))).toBeVisible()
   }
 })
 
-test('at 390 px a bar at the foot holds the five places, 44 px high, the workbench too', async ({
-  page,
-}) => {
+test('at 390 px a bar at the foot holds the five places, 44 px high, the workbench too', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/bullets')
   const bar = page.getByRole('navigation', { name: 'Sections' })
@@ -79,10 +73,7 @@ test('at 390 px a bar at the foot holds the five places, 44 px high, the workben
   await expect(page).toHaveURL(exported('/workbench'))
   await expect(bar.locator('[aria-current="page"]')).toHaveText('Workbench')
   // the workbench's Run bar sits above it
-  const [run, foot] = [
-    await page.locator('.workbench > .workspace-bar').boundingBox(),
-    await bar.boundingBox(),
-  ]
+  const [run, foot] = [await page.locator('.workbench > .workspace-bar').boundingBox(), await bar.boundingBox()]
   expect((run?.y ?? 0) + (run?.height ?? 0)).toBeLessThanOrEqual((foot?.y ?? 0) + 1)
 })
 
@@ -111,38 +102,25 @@ test('at 390 px the drawer lists the rail, and two pages are two clicks away', a
   }
 })
 
-test('the home page lists the tools and the library with its counts, and opens the tools', async ({
-  page,
-}) => {
+test('the home page lists the tools and the library with its counts, and opens the tools', async ({ page }) => {
   await gotoHydrated(page, '/')
   const [tools, library] = sections
   const toolPanel = page.getByRole('region', { name: tools.title.message, exact: true })
-  await expect(toolPanel.getByRole('heading', { level: 3 })).toHaveText(
-    tools.pages.map((p) => p.label.message),
-  )
+  await expect(toolPanel.getByRole('heading', { level: 3 })).toHaveText(tools.pages.map((p) => p.label.message))
   const libraryPanel = page.getByRole('region', { name: library.title.message, exact: true })
-  await expect(libraryPanel.getByRole('heading', { level: 3 })).toHaveText(
-    library.pages.map((p) => p.label.message),
-  )
+  await expect(libraryPanel.getByRole('heading', { level: 3 })).toHaveText(library.pages.map((p) => p.label.message))
   // the record counts are the API's, at build time
   for (const label of ['Cartridges', 'Bullets', 'Powders', 'Targets', 'Disciplines'])
     await expect(
-      libraryPanel
-        .locator('.home-tabs > li')
-        .filter({ has: page.getByRole('link', { name: label }) }),
+      libraryPanel.locator('.home-tabs > li').filter({ has: page.getByRole('link', { name: label }) }),
     ).toContainText(/\b[1-9]\d* records?$/)
   await toolPanel.getByRole('link', { name: 'Open load workbench' }).click()
   await expect(page).toHaveURL(exported('/workbench'))
 })
 
-test('a cartridge, after a search, and a report are two clicks from the home page', async ({
-  page,
-}) => {
+test('a cartridge, after a search, and a report are two clicks from the home page', async ({ page }) => {
   await gotoHydrated(page, '/')
-  await page
-    .getByRole('region', { name: 'Library', exact: true })
-    .getByRole('link', { name: 'Cartridges' })
-    .click()
+  await page.getByRole('region', { name: 'Library', exact: true }).getByRole('link', { name: 'Cartridges' }).click()
   await expect(page).toHaveURL(exported('/cartridges'))
   // the directory shows the rows in view: a search finds the record
   const link = page.locator(`a[href="${exported('/cartridges/308-win')}"]`)
@@ -185,27 +163,21 @@ test('the Database tabs follow the tabs pattern, open on Cartridges, group My Lo
   await expect(page).toHaveURL(exported('/bullets?q=win'))
   await expect(page.getByRole('tab', { selected: true })).toHaveText('Bullets')
   // the sidebar names the Database as the current page on every tab
-  await expect(
-    page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]'),
-  ).toHaveAccessibleName('Database')
+  await expect(page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]')).toHaveAccessibleName(
+    'Database',
+  )
 })
 
-test('Report an issue opens a dialog whose link is a new issue of the repository', async ({
-  page,
-}) => {
+test('Report an issue opens a dialog whose link is a new issue of the repository', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await gotoHydrated(page, '/cartridges/308-win')
   const button = page.getByRole('button', { name: 'Report an issue' })
   if (!repository) return expect(button).toHaveCount(0)
   await button.click()
-  const link = page
-    .getByRole('dialog', { name: 'Report an issue' })
-    .getByRole('link', { name: 'Open on GitHub' })
+  const link = page.getByRole('dialog', { name: 'Report an issue' }).getByRole('link', { name: 'Open on GitHub' })
   await expect(link).toHaveAttribute('target', '_blank')
   const href = await link.getAttribute('href')
-  expect(
-    href?.startsWith(`${repository.replace(/\/+$/, '')}/issues/new?template=user-report.yml&`),
-  ).toBe(true)
+  expect(href?.startsWith(`${repository.replace(/\/+$/, '')}/issues/new?template=user-report.yml&`)).toBe(true)
   const query = new URL(href ?? '').searchParams
   expect(query.get('title')).toMatch(/^Report: Cartridges: Bug: \S/)
   expect(query.get('context')).toContain('- Record: cartridge `308-win`')
@@ -218,10 +190,7 @@ test('an unknown path answers 404 with the section links', async ({ page }) => {
   await expect(page.getByText('This page could not be found.')).toBeVisible()
   const main = page.getByRole('main')
   for (const { href, label } of pages)
-    await expect(main.getByRole('link', { name: label, exact: true })).toHaveAttribute(
-      'href',
-      exported(href),
-    )
+    await expect(main.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', exported(href))
 })
 
 test('a record id the catalogue does not hold, as after its removal, answers 404 with the not-found page', async ({
@@ -253,11 +222,9 @@ test('a Tab during the drawer exit keeps the focus where it went', async ({ page
   await expect(drawer).toBeVisible()
   await page.keyboard.press('Escape')
   // Tab once Mantine has given the focus back to the menu button, well before the exit ends
-  await page.waitForFunction(
-    () => document.activeElement?.getAttribute('aria-label') === 'Navigation',
-    undefined,
-    { polling: 'raf' },
-  )
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Navigation', undefined, {
+    polling: 'raf',
+  })
   await page.keyboard.press('Tab')
   const brand = page.locator('.mantine-AppShell-header .brand')
   await expect(brand).toBeFocused()
@@ -265,9 +232,7 @@ test('a Tab during the drawer exit keeps the focus where it went', async ({ page
   await expect(brand).toBeFocused()
 })
 
-test('the Alpha badge gives its note by pointer and keyboard, and the open note moves nothing', async ({
-  page,
-}) => {
+test('the Alpha badge gives its note by pointer and keyboard, and the open note moves nothing', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   // a hover before the header is hydrated is lost (tooltip-hover.spec.ts)
   await gotoHydrated(page, '/session')
@@ -275,9 +240,7 @@ test('the Alpha badge gives its note by pointer and keyboard, and the open note 
   const note = page.getByRole('tooltip', {
     name: 'Alpha version: breaking changes are to be expected.',
   })
-  await expect(brand).toHaveAccessibleDescription(
-    'Alpha version: breaking changes are to be expected.',
-  )
+  await expect(brand).toHaveAccessibleDescription('Alpha version: breaking changes are to be expected.')
   const badge = await brand.locator('.alpha-badge').boundingBox()
   const main = await page.locator('#main').boundingBox()
   await brand.hover()
@@ -293,9 +256,7 @@ test('the Alpha badge gives its note by pointer and keyboard, and the open note 
   await expect(note).toBeVisible()
 })
 
-test('from 75em the top bar buttons follow the page actions in the keyboard order, as on screen', async ({
-  page,
-}) => {
+test('from 75em the top bar buttons follow the page actions in the keyboard order, as on screen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/cartridges/308-win')
   const safety = page.locator('.page-bar').getByRole('button', { name: 'Safety', exact: true })
@@ -320,7 +281,5 @@ test('from 75em the top bar buttons follow the page actions in the keyboard orde
   expect((b?.x ?? 0) - ((a?.x ?? 0) + (a?.width ?? 0))).toBeLessThanOrEqual(9)
   // below 75em they stay in the top bar, before the page bar's row
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(
-    page.locator('header .top-end').getByRole('button', { name: 'Dark theme' }),
-  ).toBeVisible()
+  await expect(page.locator('header .top-end').getByRole('button', { name: 'Dark theme' })).toBeVisible()
 })

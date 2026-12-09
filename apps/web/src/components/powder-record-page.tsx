@@ -6,14 +6,7 @@ import { loadEnglish } from '../i18n/lingui.ts'
 import { fetchPowderList } from '../lib/api-client.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import type { PowderSummary } from '../lib/api-types.ts'
-import {
-  classifyPowder,
-  isFitted,
-  neighbours,
-  orderPowders,
-  rateDomain,
-  uncertaintyFactor,
-} from '../lib/burn-rate.ts'
+import { classifyPowder, isFitted, neighbours, orderPowders, rateDomain, uncertaintyFactor } from '../lib/burn-rate.ts'
 import { powderIncomplete } from '../lib/complete-records.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
@@ -43,11 +36,7 @@ import { VivacityPanel } from './vivacity-panel.tsx'
 loadEnglish(englishMessages)
 
 /** The powder's burn-rate order among all fitted powders and its neighbors; undefined without one. */
-function place(
-  list: PowderSummary[],
-  names: ManufacturerNames,
-  p: Powder,
-): BurnRatePlace | undefined {
+function place(list: PowderSummary[], names: ManufacturerNames, p: Powder): BurnRatePlace | undefined {
   const rows = orderPowders(withManufacturerName(list, names))
   const n = neighbours(rows, p.id)
   if (!n) return undefined
@@ -88,11 +77,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
   const manufacturerName = names.get(p.manufacturer)
   const curve = classifyPowder(p, names)
   const ratio = fittedEnergyRatio(p)
-  const parameters = powderParameterGroups(
-    p,
-    uncertaintyFactor,
-    ratio === undefined ? undefined : { value: ratio },
-  )
+  const parameters = powderParameterGroups(p, uncertaintyFactor, ratio === undefined ? undefined : { value: ratio })
   const data = powderRowGroups(p, cartridgeNames).filter((g) => g.rows.length > 0)
   const properties = /*i18n*/ { id: 'powderRecord.data', message: 'Properties' }
   const { origin, set, listed } = useRecordSource('powders', p.id)
@@ -155,9 +140,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
           {/* a record with no values beyond the strip (only a name and its sources) gets no empty table */}
           {(data.length > 0 || p.note) && (
             <Panel id="record-data" title={properties} translated>
-              {data.length > 0 && (
-                <FieldTable caption={properties} labelledBy="record-data" groups={data} />
-              )}
+              {data.length > 0 && <FieldTable caption={properties} labelledBy="record-data" groups={data} />}
               {p.note && <p className="record-note">{p.note}</p>}
             </Panel>
           )}
@@ -178,9 +161,7 @@ export function PowderRecordPage({ id, name }: { id: string; name: string }) {
       what="Powder"
       extras={async (p, signal) => {
         const names = await fetchManufacturerNames()
-        const placed = isFitted(classifyPowder(p, names))
-          ? place(await fetchPowderList(signal), names, p)
-          : undefined
+        const placed = isFitted(classifyPowder(p, names)) ? place(await fetchPowderList(signal), names, p) : undefined
         const cartridgeNames = await cartridgeNamesOf(p.listedCartridges ?? [], signal)
         return { names, placed, cartridgeNames }
       }}

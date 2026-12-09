@@ -47,22 +47,13 @@ export const hitFactorScoring: z.ZodObject<
     /** Points of one hit per zone, for each power factor. */
     points: z.ZodObject<
       {
-        major: z.ZodObject<
-          { A: z.ZodInt; C: z.ZodInt; D: z.ZodInt; metal: z.ZodInt },
-          z.core.$strict
-        >
-        minor: z.ZodObject<
-          { A: z.ZodInt; C: z.ZodInt; D: z.ZodInt; metal: z.ZodInt },
-          z.core.$strict
-        >
+        major: z.ZodObject<{ A: z.ZodInt; C: z.ZodInt; D: z.ZodInt; metal: z.ZodInt }, z.core.$strict>
+        minor: z.ZodObject<{ A: z.ZodInt; C: z.ZodInt; D: z.ZodInt; metal: z.ZodInt }, z.core.$strict>
       },
       z.core.$strict
     >
     /** Points deducted for each penalty. */
-    penalties: z.ZodObject<
-      { miss: z.ZodInt; noShoot: z.ZodInt; procedural: z.ZodInt },
-      z.core.$strict
-    >
+    penalties: z.ZodObject<{ miss: z.ZodInt; noShoot: z.ZodInt; procedural: z.ZodInt }, z.core.$strict>
     /** Most hits on one no-shoot that are penalized; absent: the rule book sets no limit. */
     noShootMaxHits: z.ZodOptional<z.ZodInt>
     /** Power factor floors per division. */
@@ -105,10 +96,8 @@ export const ringScoring: z.ZodObject<
 const eventScoringParser = z.discriminatedUnion('method', [hitFactorScoring, ringScoring])
 
 /** How an event type scores: `hit-factor` or `rings`. */
-export const eventScoring: z.ZodDiscriminatedUnion<
-  [typeof hitFactorScoring, typeof ringScoring],
-  'method'
-> = eventScoringParser satisfies Exact<typeof eventScoring, typeof eventScoringParser>
+export const eventScoring: z.ZodDiscriminatedUnion<[typeof hitFactorScoring, typeof ringScoring], 'method'> =
+  eventScoringParser satisfies Exact<typeof eventScoring, typeof eventScoringParser>
 
 /** The most rounds in a magazine (from the start signal on, as the rule book times it: IPSC at the signal, USPSA after it), the greatest magazine length, or both; with `powerFactor` it applies to that power factor only. */
 const magazineLimit = z

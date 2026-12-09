@@ -112,8 +112,7 @@ export function detailedFields(kind: 'bullet' | 'powder', record: object): strin
       const path = prefix + key
       if (v === undefined || path === 'provenance') continue
       const isBasic = basic.includes(path) || (inherited && !detailed.includes(path))
-      if (isPlainObject(v) && listed.some((p) => p.startsWith(`${path}.`)))
-        walk(v, `${path}.`, isBasic)
+      if (isPlainObject(v) && listed.some((p) => p.startsWith(`${path}.`))) walk(v, `${path}.`, isBasic)
       else if (!isBasic) found.push(path)
     }
   }

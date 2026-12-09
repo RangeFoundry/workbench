@@ -36,7 +36,6 @@ export function checkDataSet(
       errors.push(`set.json: counts.${kind} is ${set.counts[kind]}, the set holds ${current}`)
   }
   const others = { cartridges: [], primers: [], cases: [], rangeFirings: [], targetFaces: [] }
-  for (const f of checkNames({ ...others, ...records }))
-    errors.push(`${f.file}: ${f.finding}: ${f.message}`)
+  for (const f of checkNames({ ...others, ...records })) errors.push(`${f.file}: ${f.finding}: ${f.message}`)
   return errors
 }

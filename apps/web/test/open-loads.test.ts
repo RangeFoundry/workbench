@@ -1,12 +1,6 @@
 import 'fake-indexeddb/auto'
 import { expect, it } from 'vitest'
-import {
-  newestLoads,
-  openLoadsText,
-  parseOpenLoads,
-  recentLoads,
-  withOpened,
-} from '../src/lib/open-loads.ts'
+import { newestLoads, openLoadsText, parseOpenLoads, recentLoads, withOpened } from '../src/lib/open-loads.ts'
 import { putRecords } from '../src/platform/user-store.ts'
 
 it('reads the open set back and ignores anything damaged', () => {
@@ -39,9 +33,7 @@ it('lists the newest loads first and skips other records and damaged values', ()
     load('d', '2026-09-30T10:00:00.000Z'),
   ]
   expect(newestLoads(values, 3).map((r) => r.id)).toEqual(['b', 'c', 'a'])
-  expect(newestLoads(values, 1)).toEqual([
-    { id: 'b', name: 'Load b', saved: '2026-10-03T10:00:00.000Z' },
-  ])
+  expect(newestLoads(values, 1)).toEqual([{ id: 'b', name: 'Load b', saved: '2026-10-03T10:00:00.000Z' }])
 })
 
 it('reads the three newest loads of the browser store', async () => {

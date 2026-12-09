@@ -63,9 +63,10 @@ describe('expectedHoleSize', () => {
   const sizes = { bulletDiameter: 0.0078, markerDiameter: 0.006 }
 
   it('takes the typed size before every other', () => {
-    expect(
-      expectedHoleSize({ typedDiameter: 0.009, confirmedDiameters: [1, 2, 3], ...sizes }),
-    ).toEqual({ diameter: 0.009, source: 'typed' })
+    expect(expectedHoleSize({ typedDiameter: 0.009, confirmedDiameters: [1, 2, 3], ...sizes })).toEqual({
+      diameter: 0.009,
+      source: 'typed',
+    })
   })
 
   it('learns the median of three or more measured holes, sorted by size', () => {
@@ -73,9 +74,10 @@ describe('expectedHoleSize', () => {
       diameter: 0.008,
       source: 'learned',
     })
-    expect(expectedHoleSize({ confirmedDiameters: [0.01, 0.007, 0.009, 0.008], ...sizes })).toEqual(
-      { diameter: expect.closeTo(0.0085, 12), source: 'learned' },
-    )
+    expect(expectedHoleSize({ confirmedDiameters: [0.01, 0.007, 0.009, 0.008], ...sizes })).toEqual({
+      diameter: expect.closeTo(0.0085, 12),
+      source: 'learned',
+    })
   })
 
   it('falls back to the bullet, then the marker, then none below three holes', () => {
@@ -181,12 +183,7 @@ describe('acceptProposals', () => {
       ...group,
       shots: Array.from({ length: 999 }, () => ({ x: 0, y: 0, placement: 'placed' as const })),
     }
-    const { group: next, added } = acceptProposals(
-      full,
-      [proposal(1, 800, 500), proposal(2, 900, 500)],
-      frame,
-      10_000,
-    )
+    const { group: next, added } = acceptProposals(full, [proposal(1, 800, 500), proposal(2, 900, 500)], frame, 10_000)
     expect(added).toBe(1)
     expect(next.shots).toHaveLength(1000)
   })

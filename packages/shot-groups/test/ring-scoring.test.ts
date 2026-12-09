@@ -23,9 +23,7 @@ function ok<R extends object>(r: R): Exclude<R, { issue: unknown }> {
 
 /** A target face record of the data package, read from its file. */
 const face = (id: string): ScoringFace & { id: string } =>
-  JSON.parse(
-    readFileSync(new URL(`../../catalog/records/target-faces/${id}.json`, import.meta.url), 'utf8'),
-  )
+  JSON.parse(readFileSync(new URL(`../../catalog/records/target-faces/${id}.json`, import.meta.url), 'utf8'))
 
 const airRifle = face('issf-10m-air-rifle')
 const airPistol = face('issf-10m-air-pistol')
@@ -128,11 +126,7 @@ describe('scoreGroup', () => {
     const before = scoreGroup(airRifle, shots, 4.5 * mm)
     expect(before.shots.map((s) => s.value)).toEqual([10, 9, 1])
     expect(before).toMatchObject({ total: 20, decimalTotal: 22.1, innerTenCount: 1 })
-    const moved = scoreGroup(
-      airRifle,
-      [defined(shots[0]), at(1.0, 90), defined(shots[2])],
-      4.5 * mm,
-    )
+    const moved = scoreGroup(airRifle, [defined(shots[0]), at(1.0, 90), defined(shots[2])], 4.5 * mm)
     expect(moved.shots.map((s) => s.value)).toEqual([10, 10, 1])
     expect(moved).toMatchObject({ total: 21, decimalTotal: 22.9, innerTenCount: 2 })
   })
@@ -170,14 +164,9 @@ describe('fitRings', () => {
   it('stays within the mark noise', () => {
     const noise = 0.05e-3
     const fit = ok(
-      fitRings([
-        ringMarks(15.5, [0, 72, 144, 216, 288], noise),
-        ringMarks(35.5, [36, 108, 180, 252, 324], noise),
-      ]),
+      fitRings([ringMarks(15.5, [0, 72, 144, 216, 288], noise), ringMarks(35.5, [36, 108, 180, 252, 324], noise)]),
     )
-    expect(Math.hypot(fit.centre.x - markedCentre.x, fit.centre.y - markedCentre.y)).toBeLessThan(
-      noise,
-    )
+    expect(Math.hypot(fit.centre.x - markedCentre.x, fit.centre.y - markedCentre.y)).toBeLessThan(noise)
     expect(Math.abs(fit.scale / markedScale - 1)).toBeLessThan(0.01)
     expect(fit.rmsMisfit).toBeLessThan(2 * noise)
   })
@@ -322,12 +311,7 @@ describe('scoreGroupOnFace', () => {
   }
 
   it('scores every shot with the event gauge; the totals leave excluded shots out', () => {
-    const s = scoreGroupOnFace(
-      rifle50,
-      { id: rifle50.id, event: '50m-rifle-prone' },
-      group,
-      undefined,
-    )
+    const s = scoreGroupOnFace(rifle50, { id: rifle50.id, event: '50m-rifle-prone' }, group, undefined)
     if ('issue' in s) throw new Error(s.issue.code)
     expect(s.hole).toBeCloseTo(5.6e-3, 15)
     expect(s.score.shots.map((x) => x.value)).toEqual([10, 9, 10])

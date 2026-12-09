@@ -71,10 +71,7 @@ test('where the browser refuses the draft, leaving asks again', async ({ page })
   await expect(page.getByRole('dialog', { name: /^Leave this page\?/ })).toBeVisible()
 })
 
-test("two tabs keep a draft each: one tab's changes leave the other's draft as it was", async ({
-  page,
-  context,
-}) => {
+test("two tabs keep a draft each: one tab's changes leave the other's draft as it was", async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./workbench')
   await openSavedLoad(page)
@@ -92,9 +89,7 @@ test("two tabs keep a draft each: one tab's changes leave the other's draft as i
   await expect(page.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
 })
 
-test('the range records of a saved load stay through a draft, a reload and a save', async ({
-  page,
-}) => {
+test('the range records of a saved load stay through a draft, a reload and a save', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   // a native picker cannot be driven: a save goes to the browser's records, as the app's own
   await page.addInitScript(() => {
@@ -105,19 +100,14 @@ test('the range records of a saved load stay through a draft, a reload and a sav
     {
       kind: 'charge',
       value: 2.4,
-      strings: [
-        { shots: [{ velocity: { value: 801 }, coldBore: true }, { velocity: { value: 806 } }] },
-      ],
+      strings: [{ shots: [{ velocity: { value: 801 }, coldBore: true }, { velocity: { value: 806 } }] }],
       pressureSigns: ['ejectorMark'],
       conditions: { airTemperature: { value: 8 } },
     },
   ]
   await page.goto('./workbench')
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
-  await putRecords(page, [
-    fixtureRifle,
-    { ...fixtureLoad, data: { ...fixtureLoad.data, ladderRecords } },
-  ])
+  await putRecords(page, [fixtureRifle, { ...fixtureLoad, data: { ...fixtureLoad.data, ladderRecords } }])
   await page.reload()
   await chooseSavedLoad(page)
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
@@ -156,9 +146,7 @@ test("an open tab's draft stays its own, and opens in the next tab once that tab
   await expect(next.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
 })
 
-test('a draft kept by an earlier version opens, and moves to the draft of this tab', async ({
-  page,
-}) => {
+test('a draft kept by an earlier version opens, and moves to the draft of this tab', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./workbench')
   const { firearm: _, ...data } = fixtureLoad.data

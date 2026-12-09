@@ -22,11 +22,9 @@ export function scaleLength(room: number, unit: LengthUnit = 'mm') {
   const k = perUnit[unit]
   const e0 = unit === 'mm' ? 0 : -1
   let best = 10 ** e0
-  for (let e = e0; e <= 3; e++)
-    for (const s of [1, 2, 5]) if (s * 10 ** e * k <= room * 0.5) best = s * 10 ** e
+  for (let e = e0; e <= 3; e++) for (const s of [1, 2, 5]) if (s * 10 ** e * k <= room * 0.5) best = s * 10 ** e
   return Number(best.toPrecision(1))
 }
 
 /** The note that names the unit of a figure's length texts, "Dimensions in mm" or "inches". */
-export const unitNote = (unit: LengthUnit = 'mm') =>
-  `Dimensions in ${unit === 'mm' ? 'mm' : 'inches'}`
+export const unitNote = (unit: LengthUnit = 'mm') => `Dimensions in ${unit === 'mm' ? 'mm' : 'inches'}`

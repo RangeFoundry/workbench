@@ -1,41 +1,50 @@
 import json
 from pathlib import Path
-from typing import Any
+from typing import cast
 
 import numpy as np
 import pytest
 from PIL import Image
 
-from hole_model.dhash import dhash, hash_holdout
+from hole_model.dhash import ManifestRow, dhash, hash_holdout
 from hole_model.net import loss_mask
-from hole_model.real_photos import Holdout, convert, marks_digest, read_holdout, write
+from hole_model.real_photos import Holdout, LabelEntry, MarkRow, convert, marks_digest, read_holdout, write
 from hole_model.splits import SplitError
 
 NO_HOLDOUT = Holdout(frozenset(), frozenset(), frozenset())
 
 
-def no_dhash(row: dict[str, Any]) -> int:
+def no_dhash(_row: MarkRow) -> int:
     """A dHash far from the holdout dHash values of the tests, 0 and the 16 low bits."""
     return 0xFFFF_FFFF_FFFF_0000
 
 
-def row(name: str, verdict: str = "unchecked", status: str = "partial", **extra: Any) -> dict[str, Any]:
+def row(
+    name: str, verdict: str = "unchecked", status: str = "partial", *, image: str = "", owner_verdict: str = ""
+) -> MarkRow:
     """A merged row of one photo with one hole and one masked region; the sha256 values derive from `name`."""
-    return {
-        "image": f"/photos/{name}.jpg",
+    merged: MarkRow = {
+        "id": name,
+        "image": image or f"/photos/{name}.jpg",
         "width": 400,
         "height": 300,
         "original_sha256": name[0] * 64,
         "image_sha256": name[-1] * 64,
+        "split": "train",
         "verdict": verdict,
         "positions_status": status,
-        "holes": [{"x_px": 100.0, "y_px": 50.0, "diameter_px": 24}, {"x_px": 200.0, "y_px": 80.0, "diameter_px": 20}],
+        "holes": [
+            {"x_px": 100.0, "y_px": 50.0, "diameter_px": 24, "source": "model"},
+            {"x_px": 200.0, "y_px": 80.0, "diameter_px": 20, "source": "model"},
+        ],
         "masked_regions": [{"box_px": [10.0, 20.0, 30.0, 40.0]}],
-        **extra,
     }
+    if owner_verdict:
+        merged["owner_verdict"] = owner_verdict
+    return merged
 
 
-def train_set(rows: list[dict[str, Any]], posts: dict[str, str], holdout: Holdout = NO_HOLDOUT) -> dict[str, Any]:
+def train_set(rows: list[MarkRow], posts: dict[str, str], holdout: Holdout = NO_HOLDOUT) -> dict[str, LabelEntry]:
     sets, _ = convert(rows, posts, holdout, 0, no_dhash)
     return sets["train"]
 
@@ -94,9 +103,9 @@ def test_photos_matching_a_holdout_photo_by_sha256_or_source_post_are_dropped(tm
     for name, sha, post in (("v1", "a" * 64, "post 1"), ("v2", "f" * 64, "post 2")):
         (tmp_path / name).mkdir()
         manifest = [{"sha256": sha, "source_group": post, "dhash": "0" * 16}]
-        (tmp_path / name / "manifest.json").write_text(json.dumps(manifest))
+        _ = (tmp_path / name / "manifest.json").write_text(json.dumps(manifest))
         lines = [{"image": {"source_group": "post 3"}}, {"image": {"source_group": "post 4", **images[name]}}]
-        (tmp_path / name / "images.jsonl").write_text("".join(json.dumps(r) + "\n" for r in lines))
+        _ = (tmp_path / name / "images.jsonl").write_text("".join(json.dumps(r) + "\n" for r in lines))
     holdout = read_holdout([tmp_path / "v1", tmp_path / "v2"])
     rows = [row("a1"), row("bf"), row("c3"), row("d4"), row("e5"), row("g6"), row("h7")]
     posts = {"1" * 64: "x", "f" * 64: "y", "3" * 64: "post 2", "4" * 64: "post 3", "5" * 64: "z"}
@@ -106,8 +115,8 @@ def test_photos_matching_a_holdout_photo_by_sha256_or_source_post_are_dropped(tm
     assert dropped == {"holdout sha256": 4, "holdout post": 2}
 
 
-def pattern(flip: bool = False) -> Image.Image:
-    y, x = np.mgrid[0:150, 0:200]
+def pattern(*, flip: bool = False) -> Image.Image:
+    y, x = np.arange(150).reshape(150, 1), np.arange(200).reshape(1, 200)
     gray = (127 + 120 * np.sin(x / 23.0) * np.cos(y / 17.0)).astype(np.uint8)
     return Image.fromarray(gray[:, ::-1] if flip else gray).convert("RGB")
 
@@ -124,28 +133,31 @@ def test_a_resized_re_encoded_copy_of_a_holdout_photo_is_dropped_by_its_stored_d
     (holdout / "raw").mkdir(parents=True)
     pattern().save(holdout / "raw" / "h.png")
     rows = [{"sha256": "a" * 64, "source_group": "post h", "file": "raw/h.png"}]
-    (holdout / "manifest.json").write_text(json.dumps(rows))
-    (holdout / "images.jsonl").write_text("")
+    _ = (holdout / "manifest.json").write_text(json.dumps(rows))
+    _ = (holdout / "images.jsonl").write_text("")
     with pytest.raises(SplitError, match="holdout-dhash"):
-        read_holdout([holdout])
+        _ = read_holdout([holdout])
     assert hash_holdout([holdout]) == {str(holdout): 1}
-    assert json.loads((holdout / "manifest.json").read_text())[0]["dhash"] == "f10e0e0ef1f1710e"
+    assert cast("list[ManifestRow]", json.loads((holdout / "manifest.json").read_text()))[0].get("dhash") == (
+        "f10e0e0ef1f1710e"
+    )
     pattern().resize((120, 90)).save(tmp_path / "c3.jpg", quality=60)
     pattern(flip=True).save(tmp_path / "o4.jpg")
     # o4 by a path relative to the corpus folder of images.jsonl
     marks = [row("c3", image=str(tmp_path / "c3.jpg")), row("o4", image="o4.jpg")]
-    (tmp_path / "labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in marks))
+    _ = (tmp_path / "labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in marks))
     posts = [{"image": {"sha256": c * 64, "original_sha256": o * 64, "source_group": c}} for o, c in ("c3", "o4")]
-    (tmp_path / "images.jsonl").write_text("".join(json.dumps(r) + "\n" for r in posts))
+    _ = (tmp_path / "images.jsonl").write_text("".join(json.dumps(r) + "\n" for r in posts))
     counts = write(tmp_path / "labels.jsonl", tmp_path / "images.jsonl", [holdout], tmp_path / "out", 0.01)
     assert counts["dropped"] == {"holdout dhash": 1}
-    assert list(json.loads((tmp_path / "out" / "train.json").read_text())["photos"]) == [str(tmp_path / "o4.jpg")]
+    train = cast("dict[str, dict[str, object]]", json.loads((tmp_path / "out" / "train.json").read_text()))
+    assert list(train["photos"]) == [str(tmp_path / "o4.jpg")]
 
 
 @pytest.mark.parametrize("share", [0, 1, 1.5])
 def test_a_validation_share_outside_zero_to_one_is_refused(tmp_path: Path, share: float) -> None:
     with pytest.raises(SplitError, match="--validation-share"):
-        write(tmp_path / "labels.jsonl", tmp_path / "images.jsonl", [], tmp_path / "out", share)
+        _ = write(tmp_path / "labels.jsonl", tmp_path / "images.jsonl", [], tmp_path / "out", share)
 
 
 def test_every_photo_of_a_source_post_sits_in_one_split() -> None:

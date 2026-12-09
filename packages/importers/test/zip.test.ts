@@ -28,9 +28,7 @@ describe('ZIP container: archives, comments and inflate functions', () => {
   })
 
   it('takes an inflate function', async () => {
-    expect((await readWorkbook(xlsx([{ name: 'S1', rows }]), { inflate })).worksheets).toHaveLength(
-      1,
-    )
+    expect((await readWorkbook(xlsx([{ name: 'S1', rows }]), { inflate })).worksheets).toHaveLength(1)
   })
 
   it('never inflates parts it does not need', async () => {
@@ -39,9 +37,10 @@ describe('ZIP container: archives, comments and inflate functions', () => {
   })
 
   it('refuses bytes that are not an archive', async () => {
-    expect(
-      await rejection(readWorkbook(new TextEncoder().encode('#,Speed (FPS)\n1,2800\n'))),
-    ).toEqual({ code: 'zipNoEnd', params: {} })
+    expect(await rejection(readWorkbook(new TextEncoder().encode('#,Speed (FPS)\n1,2800\n')))).toEqual({
+      code: 'zipNoEnd',
+      params: {},
+    })
   })
 
   it('refuses split and ZIP64 archives', async () => {
@@ -151,10 +150,8 @@ describe('ZIP size limits', () => {
   it('refuses truncated deflate data', async () => {
     const data = parts.find((p) => p.name === sheet)?.data as string
     const deflated = deflateRawSync(Buffer.from(data))
-    expect(
-      await rejection(
-        readWorkbook(withSheet({ compressed: deflated.subarray(0, deflated.length - 4) })),
-      ),
-    ).toEqual({ code: 'partCorrupt', params: { part: sheet } })
+    expect(await rejection(readWorkbook(withSheet({ compressed: deflated.subarray(0, deflated.length - 4) })))).toEqual(
+      { code: 'partCorrupt', params: { part: sheet } },
+    )
   })
 })

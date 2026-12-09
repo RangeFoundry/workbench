@@ -3,11 +3,7 @@ import { canonicalNumberText, formatNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
 import { toCsv } from '../lib/csv.ts'
 import { productLabel } from '../lib/manufacturers.ts'
-import {
-  type CompareMode,
-  caseFillPercentRange,
-  type PowderFilters,
-} from '../lib/powder-compare.ts'
+import { type CompareMode, caseFillPercentRange, type PowderFilters } from '../lib/powder-compare.ts'
 import { lengthText, type UnitSystem } from '../lib/units.ts'
 import type { CompareRow } from './use-powder-compare.ts'
 import type { SavedPowderTab } from './use-powder-tab.ts'
@@ -46,8 +42,7 @@ export function powderTableCsv(
     head(t('Burnout'), system.length.symbol),
   ]
   const body = rows.map((r) => {
-    const charge =
-      r.charge === undefined ? '' : plain(system.charge.fromSi(r.charge), system.charge.decimals)
+    const charge = r.charge === undefined ? '' : plain(system.charge.fromSi(r.charge), system.charge.decimals)
     const v = r.values
     // the reason in the Flags column, the other cells empty: every row has the header's cells
     if (!v)
@@ -66,9 +61,7 @@ export function powderTableCsv(
       plain(system.velocity.fromSi(v.velocity), system.velocity.decimals),
       r.ratio === undefined ? '' : plain(r.ratio * 100, 0),
       plain(v.burnt * 100, 0),
-      v.burnout === undefined
-        ? t('none')
-        : canonicalNumberText(lengthText('travel', system, v.burnout)),
+      v.burnout === undefined ? t('none') : canonicalNumberText(lengthText('travel', system, v.burnout)),
     ]
   })
   return toCsv([header, ...body]).replaceAll('\u00AD', '')
@@ -99,8 +92,7 @@ export const initialPowderTab: PowderTabState = {
   filters: noFilters,
 }
 
-const validNumber = (x: number | string) =>
-  typeof x === 'number' ? x : x.trim() === '' ? Number.NaN : Number(x)
+const validNumber = (x: number | string) => (typeof x === 'number' ? x : x.trim() === '' ? Number.NaN : Number(x))
 
 type TargetState = Pick<PowderTabState, 'targetText' | 'targetKept' | 'percent'>
 
@@ -122,8 +114,7 @@ export function switchedTarget(
   to: UnitSystem,
 ): Pick<PowderTabState, 'targetText' | 'targetKept'> {
   const si = targetPressure(s, from)
-  if (si === undefined || from.pressure === to.pressure)
-    return { targetText: s.targetText, targetKept: s.targetKept }
+  if (si === undefined || from.pressure === to.pressure) return { targetText: s.targetText, targetKept: s.targetKept }
   const targetText = shownPressure(si, to)
   return { targetText, targetKept: { text: targetText, si } }
 }
@@ -167,8 +158,7 @@ export function restoredPowderTab(
     kind: saved.mode,
     fill: saved.fill ?? caseFillPercentRange.initial,
     targetText,
-    targetKept:
-      saved.targetPercent === undefined && si !== undefined ? { text: targetText, si } : undefined,
+    targetKept: saved.targetPercent === undefined && si !== undefined ? { text: targetText, si } : undefined,
     percent: saved.targetPercent !== undefined,
     filters: {
       manufacturerName: (maker && names.get(maker)) ?? '',

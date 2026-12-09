@@ -1,13 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
-import {
-  closeSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  openSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs'
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Ajv2020 } from 'ajv/dist/2020.js'
@@ -19,21 +11,14 @@ import { rowsPath } from './data.ts'
 import { recordRoots, rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const schemaPath = join(import.meta.dirname, '../schema/result.schema.json')
 const worse = new URL('./fixtures/worse-model.mjs', import.meta.url).pathname
 
 /** Runs the command line and returns the exit code and what it wrote. */
-async function cli(
-  args: string[],
-  env: NodeJS.ProcessEnv = {},
-  tty = false,
-  write = (_text: string) => {},
-) {
+async function cli(args: string[], env: NodeJS.ProcessEnv = {}, tty = false, write = (_text: string) => {}) {
   let stdout = ''
   let stderr = ''
   const code = await run(args, env, {
@@ -179,20 +164,9 @@ describe('exit codes', () => {
     expect(sealed.code).toBe(1)
     expect(sealed.stdout).toBe('')
     expect(sealed.stderr).toContain('sealed')
-    expect(
-      (await cli(['compare', ...data, '--split', 'test', '--baseline', 'm3', '--candidate', 'm3']))
-        .code,
-    ).toBe(1)
+    expect((await cli(['compare', ...data, '--split', 'test', '--baseline', 'm3', '--candidate', 'm3'])).code).toBe(1)
     const only = writeRows(rowsCsv([{ cartridge: '308-match', charge: 2.0, velocity: 0.01 }]))
-    const none = await cli([
-      'verify',
-      '--rows',
-      only,
-      ...data.slice(2),
-      '--split',
-      'test',
-      '--final',
-    ])
+    const none = await cli(['verify', '--rows', only, ...data.slice(2), '--split', 'test', '--final'])
     expect(none.code).toBe(1)
     expect(none.stderr).toContain('no row of the test split could be evaluated')
   })
@@ -249,9 +223,7 @@ describe('exit codes of help, version and usage', () => {
   )
 
   it('is 0 for --version, with the package version on stdout', async () => {
-    const { version } = JSON.parse(
-      readFileSync(join(import.meta.dirname, '../package.json'), 'utf8'),
-    )
+    const { version } = JSON.parse(readFileSync(join(import.meta.dirname, '../package.json'), 'utf8'))
     const r = await cli(['--version'])
     expect(r).toEqual({ code: 0, stdout: `rangefoundry ${version}\n`, stderr: '' })
   })
@@ -272,9 +244,7 @@ describe('exit codes of help, version and usage', () => {
     const { code, stdout, stderr } = await cli(['verify', ...data, '--per-rows'], {}, true)
     expect(code).toBe(64)
     expect(stdout).toBe('')
-    expect(stderr).toMatch(
-      /^Unknown option '--per-rows'\n\(Did you mean --per-row\?\)\n\nusage: rangefoundry verify /,
-    )
+    expect(stderr).toMatch(/^Unknown option '--per-rows'\n\(Did you mean --per-row\?\)\n\nusage: rangefoundry verify /)
   })
 })
 
@@ -291,13 +261,7 @@ describe('exit codes of option values', () => {
 
   it('is 0 with the help for --help where an option value belongs', async () => {
     const missing = join(tmpdir(), 'ballistics-no-records')
-    const { code, stdout } = await cli([
-      'estimate-capacities',
-      '--records',
-      missing,
-      '--out',
-      '--help',
-    ])
+    const { code, stdout } = await cli(['estimate-capacities', '--records', missing, '--out', '--help'])
     expect(code).toBe(0)
     expect(stdout).toMatch(/^usage: rangefoundry estimate-capacities /)
   })
@@ -307,11 +271,7 @@ describe('exit codes of unknown options, refusals and bad data', () => {
   it.each([
     ['run', ['run', 'interior', '--input', 'x.json', '--table'], /usage: rangefoundry run </],
     ['operations', ['operations', '--table'], /usage: rangefoundry operations\n/],
-    [
-      'estimate-capacities',
-      ['estimate-capacities', '--table'],
-      /usage: rangefoundry estimate-capacities /,
-    ],
+    ['estimate-capacities', ['estimate-capacities', '--table'], /usage: rangefoundry estimate-capacities /],
   ])('is 64 with the help of %s for an unknown option of it', async (_, args, help) => {
     const { code, stderr } = await cli(args, {}, true)
     expect(code).toBe(64)
@@ -321,9 +281,7 @@ describe('exit codes of unknown options, refusals and bad data', () => {
   })
 
   it('is 1 for a refused run, naming the invalid field on a terminal', async () => {
-    const body = JSON.parse(
-      readFileSync(join(import.meta.dirname, '../examples/interior.json'), 'utf8'),
-    )
+    const body = JSON.parse(readFileSync(join(import.meta.dirname, '../examples/interior.json'), 'utf8'))
     body.load.propellant.gamma = 1
     const dir = mkdtempSync(join(tmpdir(), 'cli-refused-'))
     const input = join(dir, 'body.json')
@@ -335,12 +293,7 @@ describe('exit codes of unknown options, refusals and bad data', () => {
 
   it('is 65 for a rows file with a bad value, naming line and column', async () => {
     const bad = writeRows('cartridge,bullet,powder,charge_g,velocity_ms\n308-match,b,p,x,800\n')
-    const { code, stderr } = await cli([
-      'verify',
-      '--rows',
-      bad,
-      ...recordRoots.flatMap((r) => ['--records', r]),
-    ])
+    const { code, stderr } = await cli(['verify', '--rows', bad, ...recordRoots.flatMap((r) => ['--records', r])])
     expect(code).toBe(65)
     expect(stderr).toContain(':2: charge_g is not a number')
   })
@@ -375,9 +328,7 @@ describe('a candidate with a velocity that is not a number', () => {
     expect(Number.isFinite(json.interval.byBarrel.rifle.halfWidth)).toBe(true)
     expect(result.safeParse(json).success).toBe(true)
     const baseline = writeRows(r.stdout, 'baseline.json')
-    expect(
-      (await cli(['compare', ...data, '--baseline', baseline, '--candidate', 'm3'])).code,
-    ).toBe(0)
+    expect((await cli(['compare', ...data, '--baseline', baseline, '--candidate', 'm3'])).code).toBe(0)
   })
 })
 
@@ -395,9 +346,7 @@ describe('an unexpected error', () => {
     expect(stdout).toBe('')
     expect(stderr).toMatch(/^[^\n]+\n$/)
     expect(stderr).not.toContain('    at ')
-    expect(JSON.parse((await cli(['verify', ...data, '--model', model])).stderr).error.kind).toBe(
-      'data',
-    )
+    expect(JSON.parse((await cli(['verify', ...data, '--model', model])).stderr).error.kind).toBe('data')
   })
 })
 
@@ -457,22 +406,19 @@ describe('the process', () => {
     expect(code).toBe(0)
   })
 
-  it.runIf(existsSync('/dev/full'))(
-    'reports a failed stdout write as the JSON error and ends with 70',
-    () => {
-      // every write to /dev/full fails with ENOSPC
-      const full = openSync('/dev/full', 'w')
-      const r = spawnSync(process.execPath, [bin, 'operations'], {
-        stdio: ['ignore', full, 'pipe'],
-        encoding: 'utf8',
-      })
-      closeSync(full)
-      expect(JSON.parse(r.stderr)).toEqual({
-        error: { kind: 'internal', message: expect.stringContaining('ENOSPC') },
-      })
-      expect(r.status).toBe(70)
-    },
-  )
+  it.runIf(existsSync('/dev/full'))('reports a failed stdout write as the JSON error and ends with 70', () => {
+    // every write to /dev/full fails with ENOSPC
+    const full = openSync('/dev/full', 'w')
+    const r = spawnSync(process.execPath, [bin, 'operations'], {
+      stdio: ['ignore', full, 'pipe'],
+      encoding: 'utf8',
+    })
+    closeSync(full)
+    expect(JSON.parse(r.stderr)).toEqual({
+      error: { kind: 'internal', message: expect.stringContaining('ENOSPC') },
+    })
+    expect(r.status).toBe(70)
+  })
 
   it('reads the rows from standard input for --rows -', () => {
     const r = spawnSync(process.execPath, [bin, 'verify', '--rows', '-', ...data.slice(2)], {
@@ -500,9 +446,7 @@ describe('defaults', () => {
     expect(table.stdout).toContain('not used:')
     expect(table.stdout).not.toMatch(/table(One|Two)/)
     expect(() => JSON.parse(table.stdout)).toThrow(SyntaxError)
-    expect(JSON.parse((await cli(['verify', ...data, '--json'], {}, true)).stdout).command).toBe(
-      'verify',
-    )
+    expect(JSON.parse((await cli(['verify', ...data, '--json'], {}, true)).stdout).command).toBe('verify')
     expect((await cli(['verify', ...data, '--table'], {}, false)).stdout).toContain('group')
   })
 
@@ -511,9 +455,7 @@ describe('defaults', () => {
     expect(stdout).toContain('cartridge 308-match')
     expect(stdout).not.toContain('powder not in the fitted set')
     const unseen = await cli(['verify', ...data, '--leave-one-powder-out'], {}, true)
-    expect(unseen.stdout).toContain(
-      'powder not in the fitted set: no data (2 powders without a value)',
-    )
+    expect(unseen.stdout).toContain('powder not in the fitted set: no data (2 powders without a value)')
     const compared = await cli(
       ['compare', ...data, '--group-by', 'cartridge', '--baseline', 'm3', '--candidate', worse],
       {},
@@ -523,11 +465,7 @@ describe('defaults', () => {
   })
 
   it('prints the change of a comparison with its sign', async () => {
-    const { stdout } = await cli(
-      ['compare', ...data, '--baseline', 'm3', '--candidate', worse],
-      {},
-      true,
-    )
+    const { stdout } = await cli(['compare', ...data, '--baseline', 'm3', '--candidate', worse], {}, true)
     expect(stdout).toMatch(/^baseline m3 {2}version [0-9a-f]{64}$/m)
     expect(stdout).toMatch(/^all +\+?\d+ +\+8\.10/m)
   })

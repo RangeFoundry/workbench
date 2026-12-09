@@ -6,11 +6,7 @@ import { putRecords } from './user-store.ts'
 export const loadForm = (page: Page, name = 'Load') => page.getByRole('form', { name })
 
 /** Opens a card's "More (n)", its rarely needed rows: the Cartridge card's hold the primer and its lot, the brass record, the case capacity record and the case lot. */
-export async function openMore(
-  page: Page,
-  card: 'cartridge' | 'firearm' | 'bullet' | 'powder',
-  form = 'Load',
-) {
+export async function openMore(page: Page, card: 'cartridge' | 'firearm' | 'bullet' | 'powder', form = 'Load') {
   // the button answers once the page is hydrated
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
   const more = loadForm(page, form).locator(`section[data-panel="${card}"] .more-toggle`)
@@ -25,9 +21,7 @@ export const openDrawingValues = (page: Page) => page.locator('.figure-more summ
 export const formValues = (page: Page) =>
   loadForm(page)
     .getByRole('textbox')
-    .evaluateAll((els) =>
-      els.map((e) => [e.getAttribute('aria-label') ?? '', (e as HTMLInputElement).value]),
-    )
+    .evaluateAll((els) => els.map((e) => [e.getAttribute('aria-label') ?? '', (e as HTMLInputElement).value]))
 
 /** A rifle of the browser store with one scope, as the firearm library saves it. */
 export const fixtureRifle = {
@@ -96,8 +90,7 @@ export async function chooseSavedLoad(page: Page, language: 'en' | 'de' = 'en') 
   // retried: the menu can close again before the item's click while the page still hydrates; an open drawer's overlay blocks the menu, so then only its list is awaited
   await expect(async () => {
     if (!(await drawer.isVisible())) {
-      if (!(await item.isVisible()))
-        await (await barButton(page, de ? 'Öffnen' : 'Open')).click({ timeout: 1000 })
+      if (!(await item.isVisible())) await (await barButton(page, de ? 'Öffnen' : 'Open')).click({ timeout: 1000 })
       await item.click({ timeout: 1000 })
     }
     await name.waitFor({ timeout: 2000 })
@@ -121,9 +114,9 @@ export async function openSavedLoad(
   await page.evaluate(() => document.fonts.ready)
   await chooseSavedLoad(page, language)
   // complete once its bullet is seated: volume and travel follow the seating, which takes over the default 5 s under parallel workers
-  await expect(
-    loadForm(page, de ? 'Laborierung' : 'Load').locator('.field-flag-seating'),
-  ).toHaveCount(2, { timeout: 15_000 })
+  await expect(loadForm(page, de ? 'Laborierung' : 'Load').locator('.field-flag-seating')).toHaveCount(2, {
+    timeout: 15_000,
+  })
 }
 
 /** Opens a result tab and returns its panel: on the phone behind the Chart and ladder tab. */

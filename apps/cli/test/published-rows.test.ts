@@ -1,12 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  interior,
-  lbPerSqInToKgPerSqM,
-  standardAtmosphere,
-  trajectory,
-} from '@rangefoundry/ballistics'
+import { interior, lbPerSqInToKgPerSqM, standardAtmosphere, trajectory } from '@rangefoundry/ballistics'
 import type { PublishedLoads } from '@rangefoundry/schema'
 import { describe, expect, it, vi } from 'vitest'
 import { compare, verify } from '../src/commands.ts'
@@ -20,9 +15,7 @@ import type { Row } from '../src/rows.ts'
 import { recordRoots, records } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 // Test data, not maker data: the printed figures of these tables are the model's own results for the fixture records, moved by known errors, as the synthetic rows of `data.ts`.
@@ -398,11 +391,9 @@ describe('verify on published loads', () => {
     const corrected = atMuzzle({ ...row, muzzleDistance: 5 }, own)
     expect('velocity' in corrected && corrected.velocity).toBeGreaterThan(800)
     expect('velocity' in corrected && corrected.printedVelocity).toBe(800)
-    expect(atMuzzle({ ...row, bullet: 'fixture-bullet-150-none', muzzleDistance: 5 }, own)).toEqual(
-      {
-        reason: 'noBulletDrag',
-      },
-    )
+    expect(atMuzzle({ ...row, bullet: 'fixture-bullet-150-none', muzzleDistance: 5 }, own)).toEqual({
+      reason: 'noBulletDrag',
+    })
     expect(atMuzzle({ ...row, velocity: 1, muzzleDistance: 5000 }, own)).toEqual({
       reason: 'distanceNotReached',
     })
@@ -412,9 +403,9 @@ describe('verify on published loads', () => {
 describe('verify on published loads: splits, refusals and the catalogue', () => {
   it('keeps the test split sealed and the split of each cartridge', async () => {
     const folder = writeLoads([validation(), training()])
-    await expect(
-      verify({ rows: folder, records: recordRoots, split: 'test', final: false }),
-    ).rejects.toBeInstanceOf(Refusal)
+    await expect(verify({ rows: folder, records: recordRoots, split: 'test', final: false })).rejects.toBeInstanceOf(
+      Refusal,
+    )
     const t = await verify({ rows: folder, records: recordRoots, split: 'training', final: false })
     expect(t.overall.rows.inSplit).toBe(3)
     expect(Object.keys(t.byPowder)).toEqual(['fixture-powder-fp40'])
@@ -430,12 +421,10 @@ describe('verify on published loads: splits, refusals and the catalogue', () => 
         final: false,
       }),
     ).rejects.toBeInstanceOf(UsageError)
-    const empty = writeLoads([
-      { ...validation(), producedBy: 'customer', id: 'fixture-powder-customer' },
-    ])
-    await expect(
-      verify({ rows: empty, records: recordRoots, split: 'validation', final: false }),
-    ).rejects.toThrow('the published loads give no row')
+    const empty = writeLoads([{ ...validation(), producedBy: 'customer', id: 'fixture-powder-customer' }])
+    await expect(verify({ rows: empty, records: recordRoots, split: 'validation', final: false })).rejects.toThrow(
+      'the published loads give no row',
+    )
   })
 
   it('reads the catalogue of the records for --rows catalogue', async () => {
@@ -484,9 +473,7 @@ describe('verify on --rows catalogue', () => {
     out.stdout = ''
     expect(await run([...args, '--table'], {}, io)).toBe(0)
     expect(out.stdout).toContain('published loads: 2 files, 6 rows')
-    expect(out.stdout).toContain(
-      'pressure by basis, median / P90: case-contact 20.0 / 20.0 % (1 rows)',
-    )
+    expect(out.stdout).toContain('pressure by basis, median / P90: case-contact 20.0 / 20.0 % (1 rows)')
   })
 })
 
@@ -589,10 +576,7 @@ describe('published rows from a folder', () => {
     const catalogue = writeLoads([validation(), training()])
     const root = join(catalogue, '..')
     mkdirSync(join(root, 'sources'), { recursive: true })
-    writeFileSync(
-      join(root, 'sources', 'synthetic-table.json'),
-      JSON.stringify({ id: 'synthetic-table', ...source }),
-    )
+    writeFileSync(join(root, 'sources', 'synthetic-table.json'), JSON.stringify({ id: 'synthetic-table', ...source }))
     const cited = {
       ...validation(),
       provenance: { kind: 'published', sources: [{ source: 'synthetic-table' }] },

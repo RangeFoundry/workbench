@@ -46,9 +46,7 @@ test('a photo over the storage quota names the full store, keeps the stored reco
 }) => {
   await storeUnits(page)
   // no picker: Export all downloads the file, which the origin's quota does not cover
-  await page.addInitScript(() =>
-    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined }),
-  )
+  await page.addInitScript(() => Object.defineProperty(window, 'showSaveFilePicker', { value: undefined }))
   await page.goto('./')
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Storage.overrideQuotaForOrigin', {
@@ -64,9 +62,7 @@ test('a photo over the storage quota names the full store, keeps the stored reco
   await page
     .locator('.target-toolbar input[type=file]:not([capture])')
     .setInputFiles({ name: 'sheet.png', mimeType: 'image/png', buffer: png })
-  await expect(page.locator('.target-status')).toContainText(
-    'The browser storage for this page is full',
-  )
+  await expect(page.locator('.target-status')).toContainText('The browser storage for this page is full')
   expect((await storedContent(page)).records).toContainEqual(maker)
 
   await gotoHydrated(page, '/bullets/designer')

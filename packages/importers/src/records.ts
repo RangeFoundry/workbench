@@ -2,13 +2,7 @@
 import type { UserRecord } from '@rangefoundry/schema'
 import type { Diagnostic } from '@rangefoundry/statistics'
 import type { Candidate, ReaderDiagnostic } from './diagnostics.ts'
-import {
-  type ColumnUnit,
-  type FieldSpec,
-  fieldSpecs,
-  type TableKind,
-  tableKinds,
-} from './record-fields.ts'
+import { type ColumnUnit, type FieldSpec, fieldSpecs, type TableKind, tableKinds } from './record-fields.ts'
 import { idOfKey } from './record-ids.ts'
 import { guessDecimal, headerUnit, headerWords, readNumber, type Table } from './tables.ts'
 
@@ -43,10 +37,7 @@ export interface KindScore {
 }
 
 /** No kind reaches `floor`, the lowest score that suggests one: the scores of every kind, best first. The app words it. */
-export type KindDiagnostic = Diagnostic<
-  'noKind',
-  { readonly scores: readonly KindScore[]; readonly floor: number }
->
+export type KindDiagnostic = Diagnostic<'noKind', { readonly scores: readonly KindScore[]; readonly floor: number }>
 
 /** The kind scores of a table, best first, and the suggested kind with its tier, or the refusal when none reaches the floor. */
 export interface KindSuggestion {
@@ -71,10 +62,7 @@ const plain = (s: string) =>
     .replace(/[^a-z0-9]/g, '')
 
 /** The unit the header names, `unknown` for a unit in brackets or after a slash or underscore the field does not take. */
-const unitFromHeader = (
-  header: string,
-  units: ColumnUnit[],
-): ColumnUnit | 'unknown' | undefined => {
+const unitFromHeader = (header: string, units: ColumnUnit[]): ColumnUnit | 'unknown' | undefined => {
   const raw = headerUnit(header)
   if (!raw) return undefined
   const key = raw.replace(/inch(es)?|"/g, 'in').replace(/grains?/g, 'gr')
@@ -84,12 +72,7 @@ const unitFromHeader = (
 }
 
 /** Share of `cells` read as numbers in `unit` that fall in `range` of the stored unit. */
-const inRange = (
-  cells: string[],
-  decimal: '.' | ',',
-  unit: ColumnUnit,
-  range: [number, number],
-) => {
+const inRange = (cells: string[], decimal: '.' | ',', unit: ColumnUnit, range: [number, number]) => {
   let n = 0
   for (const c of cells) {
     const x = readNumber(c, decimal)
@@ -154,17 +137,13 @@ function valueScore(field: FieldSpec, cells: string[]): number {
   if (cells.length === 0) return 0
   const { decimal } = guessDecimal(cells)
   const { choices, units, range } = field
-  if (choices)
-    return cells.filter((c) => Object.hasOwn(choices, c.trim().toLowerCase())).length / cells.length
+  if (choices) return cells.filter((c) => Object.hasOwn(choices, c.trim().toLowerCase())).length / cells.length
   if (units && range) {
     const typical = field.typical ?? range
     return Math.max(
       ...units
         .filter((u) => !u.named)
-        .map(
-          (u) =>
-            inRange(cells, decimal, u, typical) * 0.5 + inRange(cells, decimal, u, range) * 0.5,
-        ),
+        .map((u) => inRange(cells, decimal, u, typical) * 0.5 + inRange(cells, decimal, u, range) * 0.5),
     )
   }
   return cells.filter((c) => readNumber(c, decimal) === undefined).length / cells.length
@@ -299,10 +278,7 @@ const stored = (map: TableColumnMap, field: FieldSpec) =>
   field.units?.find((u) => u.symbol === map.unit) ?? field.units?.[0]
 
 /** The unit the cells of a column are read in, or why the column has none. */
-function columnUnit(
-  map: TableColumnMap,
-  field: FieldSpec,
-): ColumnUnit | { problem: TableDiagnostic } {
+function columnUnit(map: TableColumnMap, field: FieldSpec): ColumnUnit | { problem: TableDiagnostic } {
   if (map.unitFrom === 'unknown' && map.unit === undefined) {
     const symbols = field.units?.map((u) => u.symbol) ?? []
     return { problem: { code: 'unitOther', params: { field: field.key, symbols } } }
@@ -311,12 +287,7 @@ function columnUnit(
 }
 
 /** The warning for a value in the stored unit outside the field's usual range. */
-function rangeWarning(
-  field: FieldSpec,
-  cell: string,
-  unit: ColumnUnit,
-  value: number,
-): TableDiagnostic | undefined {
+function rangeWarning(field: FieldSpec, cell: string, unit: ColumnUnit, value: number): TableDiagnostic | undefined {
   const range = field.range
   if (!range || (value >= range[0] && value <= range[1])) return undefined
   return {
@@ -359,9 +330,7 @@ function numberCell(
 type Cells = Record<string, { value: number; raw?: string } | string>
 
 const quantityOf = (c: Cells[string] | undefined) =>
-  c !== undefined && typeof c !== 'string'
-    ? { value: c.value, ...(c.raw && { raw: c.raw }) }
-    : undefined
+  c !== undefined && typeof c !== 'string' ? { value: c.value, ...(c.raw && { raw: c.raw }) } : undefined
 
 /** The data of a record of `kind`. */
 type DataOf<K extends TableKind> = Extract<UserRecord, { kind: K }>['data']
@@ -424,16 +393,9 @@ function powderData(c: Cells): DataOf<'powder'> {
 
 /** The data of a cartridge row: its name and the case length, overall length, bullet diameter and Pmax it gives. */
 function cartridgeData(name: string, c: Cells): DataOf<'cartridge'> {
-  const spec = (
-    symbol: string,
-    key: string,
-    quantity: 'length' | 'pressure',
-    side?: 'cartridge',
-  ) => {
+  const spec = (symbol: string, key: string, quantity: 'length' | 'pressure', side?: 'cartridge') => {
     const q = quantityOf(c[key])
-    return q
-      ? [{ ...(side && { side }), symbol, quantity, value: q.value, ...(q.raw && { raw: q.raw }) }]
-      : []
+    return q ? [{ ...(side && { side }), symbol, quantity, value: q.value, ...(q.raw && { raw: q.raw }) }] : []
   }
   const values = [
     ...spec('L3', 'caseLength', 'length', 'cartridge'),
@@ -484,8 +446,7 @@ function readCell(
     cell,
     reason,
   })
-  if (cell === '')
-    return f.required ? issue({ code: 'emptyCell', params: { field: f.key } }) : undefined
+  if (cell === '') return f.required ? issue({ code: 'emptyCell', params: { field: f.key } }) : undefined
   if (f.choices) {
     const key = cell.toLowerCase()
     const v = Object.hasOwn(f.choices, key) ? f.choices[key] : undefined

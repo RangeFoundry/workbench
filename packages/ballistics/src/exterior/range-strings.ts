@@ -15,22 +15,12 @@ import {
 } from '@rangefoundry/statistics'
 import { need } from '../issue.ts'
 import { overlay, type Settings } from '../settings.ts'
-import {
-  type TrajectoryInput,
-  type TrajectoryOptions,
-  type TrajectoryPoint,
-  trajectory,
-} from './trajectory.ts'
+import { type TrajectoryInput, type TrajectoryOptions, type TrajectoryPoint, trajectory } from './trajectory.ts'
 import { dragCorrection, TruingError } from './truing.ts'
 
 /** Muzzle velocity (m/s), drag factor (multiplies C_D), click value (rad per click) and, with `RangeStringOptions.fitZeroOffset`, the zero offset (rad: the angle by which the impacts at the zero setting lie above the nominal zero). */
 export type RangeStringParameterName = 'muzzleVelocity' | 'dragFactor' | 'clickValue' | 'zeroOffset'
-const names: readonly RangeStringParameterName[] = [
-  'muzzleVelocity',
-  'dragFactor',
-  'clickValue',
-  'zeroOffset',
-]
+const names: readonly RangeStringParameterName[] = ['muzzleVelocity', 'dragFactor', 'clickValue', 'zeroOffset']
 
 /** One distance of a range string. */
 export interface RangeStringEntry {
@@ -198,9 +188,7 @@ export interface TruingPlanInput {
   /** Planned distances; at least one entry or a chronograph. */
   entries: readonly PlanEntry[]
   /** Planned muzzle velocity readings. */
-  chronograph?:
-    | Pick<Chronograph, 'instrumentDistance' | 'shotCount' | 'standardDeviation' | 'rounding'>
-    | undefined
+  chronograph?: Pick<Chronograph, 'instrumentDistance' | 'shotCount' | 'standardDeviation' | 'rounding'> | undefined
 }
 
 /** Whatever the numbers: `single-range` (impacts or dials at one distance, no chronograph) and `velocity-only` (a chronograph, no impact or dial). */
@@ -230,14 +218,10 @@ export interface TruingPlan extends Identification {
 }
 
 /** The refusals a planned string earns (`apps/docs/docs/models/exterior-truing-strings.md`, "Refusals of a plan"). */
-function planRefusals(
-  entries: readonly PlanEntry[],
-  chronograph: TruingPlanInput['chronograph'],
-): PlanRefusal[] {
+function planRefusals(entries: readonly PlanEntry[], chronograph: TruingPlanInput['chronograph']): PlanRefusal[] {
   const ids: PlanRefusalId[] = []
   if (entries.length === 0) ids.push('velocity-only')
-  else if (chronograph === undefined && new Set(entries.map((e) => e.range)).size === 1)
-    ids.push('single-range')
+  else if (chronograph === undefined && new Set(entries.map((e) => e.range)).size === 1) ids.push('single-range')
   return ids.map((id) => ({ id, advice: refusalAdvice[id] }))
 }
 
@@ -255,20 +239,11 @@ const rowSigma = (kind: Row['kind'], spread: number, shots: number, rounding?: n
   Math.hypot(spread / Math.sqrt(shots), (rounding ?? defaultRounding[kind]) / Math.sqrt(12))
 
 /** The row of the chronograph readings with the given value and noise scale. */
-function chronographRow(
-  chronograph: NonNullable<TruingPlanInput['chronograph']>,
-  value: number,
-  scale: number,
-): Row {
+function chronographRow(chronograph: NonNullable<TruingPlanInput['chronograph']>, value: number, scale: number): Row {
   return {
     kind: 'velocity' as const,
     range: chronograph.instrumentDistance ?? 0,
-    sigma: rowSigma(
-      'velocity',
-      chronograph.standardDeviation,
-      chronograph.shotCount,
-      chronograph.rounding,
-    ),
+    sigma: rowSigma('velocity', chronograph.standardDeviation, chronograph.shotCount, chronograph.rounding),
     value,
     scale,
   }
@@ -293,10 +268,7 @@ function plannedRows(input: TruingPlanInput): Row[] {
 }
 
 /** Rows of a fit: the measured values with their stated uncertainties. */
-function measuredRows(
-  entries: readonly RangeStringEntry[],
-  chronograph: Chronograph | undefined,
-): Row[] {
+function measuredRows(entries: readonly RangeStringEntry[], chronograph: Chronograph | undefined): Row[] {
   return [
     ...entries.map(
       (e): Row => ({
@@ -323,8 +295,7 @@ function checkCommon(shot: TrajectoryInput, clickValue: number, options: RangeSt
   checkSolverLimits(options)
 }
 
-const isParameterName = (name: string): name is RangeStringParameterName =>
-  (names as readonly string[]).includes(name)
+const isParameterName = (name: string): name is RangeStringParameterName => (names as readonly string[]).includes(name)
 
 function checkPriors(
   priors: NonNullable<RangeStringOptions['priors']>,
@@ -346,29 +317,21 @@ function checkPriors(
 /** Checks the confidence levels of the intervals and of the residual check. */
 function checkConfidenceLevels(options: RangeStringOptions): void {
   const d = rangeStringDefaults
-  const {
-    confidenceLevel: level = d.confidenceLevel,
-    residualConfidenceLevel = d.residualConfidenceLevel,
-  } = options
+  const { confidenceLevel: level = d.confidenceLevel, residualConfidenceLevel = d.residualConfidenceLevel } = options
   need(Number.isFinite(level) && level > 0 && level < 1, {
     code: 'confidenceLevelOptionOutsideUnit',
     params: {},
   })
-  need(
-    Number.isFinite(residualConfidenceLevel) &&
-      residualConfidenceLevel > 0 &&
-      residualConfidenceLevel < 1,
-    { code: 'residualConfidenceLevelOutsideUnit', params: {} },
-  )
+  need(Number.isFinite(residualConfidenceLevel) && residualConfidenceLevel > 0 && residualConfidenceLevel < 1, {
+    code: 'residualConfidenceLevelOutsideUnit',
+    params: {},
+  })
 }
 
 /** Checks the limits of identification and of the solver. */
 function checkFitLimits(options: RangeStringOptions): void {
   const d = rangeStringDefaults
-  const {
-    maxInflation = d.maxInflation,
-    maxRelativeStandardUncertainty = d.maxRelativeStandardUncertainty,
-  } = options
+  const { maxInflation = d.maxInflation, maxRelativeStandardUncertainty = d.maxRelativeStandardUncertainty } = options
   const { maxCondition = d.maxCondition, maxIterations = d.maxIterations } = options
   need(maxInflation > 1, { code: 'maxInflationNotAboveOne', params: {} })
   need(maxRelativeStandardUncertainty > 0, {
@@ -384,9 +347,7 @@ function checkSolverLimits(options: RangeStringOptions): void {
 }
 
 /** An impact and a dial entry of one group count the same shots twice. */
-function checkGroups(
-  entries: readonly { kind: string; range: number; group?: string | undefined }[],
-): void {
+function checkGroups(entries: readonly { kind: string; range: number; group?: string | undefined }[]): void {
   const kinds = new Map<string, Set<string>>()
   for (const e of entries) {
     const key = e.group ?? `${e.range} m`
@@ -427,10 +388,7 @@ function checkRow(kind: string, { range, shots, spread, rounding = 0 }: RowSpec)
 }
 
 /** Checks the chronograph row of a plan or, with `measured`, of a fit, which adds its mean. */
-function checkChronograph(
-  chronograph: TruingPlanInput['chronograph'] & { mean?: number },
-  measured: boolean,
-): void {
+function checkChronograph(chronograph: TruingPlanInput['chronograph'] & { mean?: number }, measured: boolean): void {
   if (measured)
     need((chronograph.mean ?? 0) > 0 && Number.isFinite(chronograph.mean), {
       code: 'chronographMeanInvalid',
@@ -493,12 +451,7 @@ interface Prior {
 }
 
 /** The predicted value of a row at its trajectory point: impact height plus the zero offset, velocity, or the dial in clicks. */
-function rowPrediction(
-  x: Row,
-  p: TrajectoryPoint,
-  theta: readonly number[],
-  clickValue: number,
-): number {
+function rowPrediction(x: Row, p: TrajectoryPoint, theta: readonly number[], clickValue: number): number {
   const offset = theta[3] ?? 0
   if (x.kind === 'impact') return p.height + offset * x.range
   if (x.kind === 'velocity') return p.velocity
@@ -522,12 +475,7 @@ class Model {
   readonly priors: readonly Prior[]
   /** Why the last prediction that returned null failed. */
   failure: Diagnostic<string, object> | undefined
-  constructor(
-    shot: TrajectoryInput,
-    clickValue: number,
-    rows: readonly Row[],
-    options: RangeStringOptions,
-  ) {
+  constructor(shot: TrajectoryInput, clickValue: number, rows: readonly Row[], options: RangeStringOptions) {
     this.shot = shot
     this.clickValue = clickValue
     this.rows = rows
@@ -637,13 +585,11 @@ function weakReasons(
   fitted: StatusInput['fitted'],
 ): WeakReason[] {
   const { maxInflation = rangeStringDefaults.maxInflation } = options
-  const { maxRelativeStandardUncertainty = rangeStringDefaults.maxRelativeStandardUncertainty } =
-    options
+  const { maxRelativeStandardUncertainty = rangeStringDefaults.maxRelativeStandardUncertainty } = options
   const { maxZeroSigma = rangeStringDefaults.maxZeroSigma } = options
   const reasons: WeakReason[] = []
   if (!(inflation <= maxInflation)) reasons.push('collinear')
-  if (!(dataSigma <= (j === 3 ? maxZeroSigma : maxRelativeStandardUncertainty)))
-    reasons.push('imprecise')
+  if (!(dataSigma <= (j === 3 ? maxZeroSigma : maxRelativeStandardUncertainty))) reasons.push('imprecise')
   // a parameter outside the fitted set has no fitted value, whatever its numbers say
   if (fitted && !fitted.kept.includes(j) && reasons.length === 0) reasons.push('collinear')
   return reasons
@@ -703,18 +649,12 @@ function confoundedParameters(
 ): RangeStringParameterName[] {
   const collinear = info?.varianceInflation.some((v) => v > maxInflation) ?? false
   return info !== null && collinear
-    ? live
-        .filter((_, k) => Math.abs(nth(info.direction, k)) > confoundedComponent)
-        .map((j) => nth(names, j))
+    ? live.filter((_, k) => Math.abs(nth(info.direction, k)) > confoundedComponent).map((j) => nth(names, j))
     : []
 }
 
 /** The data rows `full` plus one pseudo-row 1 / sigma per prior of a live parameter, null without such a prior; statuses stay with the data alone, a prior identifies nothing. */
-function posterior(
-  model: Model,
-  full: number[][],
-  live: readonly number[],
-): Identifiability | null {
+function posterior(model: Model, full: number[][], live: readonly number[]): Identifiability | null {
   const priors = model.priors.filter((p) => live.includes(p.j))
   return priors.length > 0
     ? identifiability([
@@ -725,16 +665,12 @@ function posterior(
 }
 
 /** The correlation of each pair of resolved parameters, keyed `a:b` by their names. */
-function correlations(
-  info: Identifiability | null,
-  live: readonly number[],
-): Record<string, number> {
+function correlations(info: Identifiability | null, live: readonly number[]): Record<string, number> {
   const correlation: Record<string, number> = {}
   if (!info) return correlation
   for (const [ia, a] of live.entries())
     for (const [ib, b] of live.entries())
-      if (a < b)
-        correlation[`${nth(names, a)}:${nth(names, b)}`] = nth(nth(info.correlation, ia), ib)
+      if (a < b) correlation[`${nth(names, a)}:${nth(names, b)}`] = nth(nth(info.correlation, ia), ib)
   return correlation
 }
 
@@ -751,8 +687,7 @@ function analyse(
   if (!full) throw new TruingError('unreachable', { detail: model.failure })
   const dead = unresolved(model, full, all)
   const live = all.filter((j) => !dead.includes(j))
-  const info =
-    live.length > 0 ? identifiability(full.map((row) => live.map((j) => nth(row, j)))) : null
+  const info = live.length > 0 ? identifiability(full.map((row) => live.map((j) => nth(row, j)))) : null
   const post = info && posterior(model, full, live)
   const parameters = parameterStatuses({ model, theta, options, fitted, live, info, post })
   return {
@@ -781,10 +716,7 @@ const unitSigma = (p: RangeStringParameter): number =>
   Number.NaN
 
 /** At the nominal parameters, for the distances and shot counts of a planned session; nothing is fitted, the standard errors are those the fit would report for noise-free data. */
-export function planTruingStrings(
-  input: TruingPlanInput,
-  options: RangeStringOptions = {},
-): TruingPlan {
+export function planTruingStrings(input: TruingPlanInput, options: RangeStringOptions = {}): TruingPlan {
   const { shot, clickValue, dispersion, entries, chronograph } = input
   checkCommon(shot, clickValue, options)
   need(dispersion > 0 && Number.isFinite(dispersion), { code: 'dispersionNotPositive', params: {} })
@@ -798,9 +730,7 @@ export function planTruingStrings(
   return {
     ...a,
     parameters: a.parameters.map((p) =>
-      p.status === 'identified'
-        ? { ...p, interval: intervalAround(p, p.nominal, z * unitSigma(p), level) }
-        : p,
+      p.status === 'identified' ? { ...p, interval: intervalAround(p, p.nominal, z * unitSigma(p), level) } : p,
     ),
     observationCount: rows.length,
     refusals: planRefusals(entries, chronograph),
@@ -918,10 +848,7 @@ function screenParameters(model: Model, maxCondition: number): number[] {
   while (kept.length > 0) {
     const info = identifiability(j0.map((row) => kept.map((j) => nth(row, j))))
     if (kept.length <= model.rows.length && info.conditionNumber <= maxCondition) break
-    const worst = info.varianceInflation.reduce(
-      (m, v, k) => (v >= nth(info.varianceInflation, m) ? k : m),
-      0,
-    )
+    const worst = info.varianceInflation.reduce((m, v, k) => (v >= nth(info.varianceInflation, m) ? k : m), 0)
     kept.splice(worst, 1)
   }
   return kept
@@ -1038,12 +965,7 @@ function refitUntilIdentified(
 }
 
 /** The residuals of the reported model and its chi-square check with `dof` degrees of freedom. */
-function residualCheck(
-  model: Model,
-  predicted: readonly number[],
-  dof: number,
-  options: RangeStringOptions,
-) {
+function residualCheck(model: Model, predicted: readonly number[], dof: number, options: RangeStringOptions) {
   const residuals = model.rows.map((x, i): RangeStringResidual => {
     const value = nth(predicted, i)
     return {
@@ -1057,8 +979,7 @@ function residualCheck(
   })
   const chiSquare = residuals.reduce((s, r) => s + r.standardized ** 2, 0)
   const { residualConfidenceLevel = rangeStringDefaults.residualConfidenceLevel } = options
-  const consistent =
-    dof > 0 ? chiSquare <= chiSquareQuantile(residualConfidenceLevel, dof) : undefined
+  const consistent = dof > 0 ? chiSquare <= chiSquareQuantile(residualConfidenceLevel, dof) : undefined
   return { residuals, chiSquare, consistent }
 }
 
@@ -1066,9 +987,7 @@ function residualCheck(
 function intervalWidth(options: RangeStringOptions, chiSquare: number, dof: number, level: number) {
   const scaled = options.scaleByResidual === true && dof > 0
   const intervalScale = scaled ? Math.max(Math.sqrt(chiSquare / dof), minIntervalScale) : 1
-  const quantile = scaled
-    ? studentTwoSidedQuantile(level, dof)
-    : Math.sqrt(chiSquareQuantile(level, 1))
+  const quantile = scaled ? studentTwoSidedQuantile(level, dof) : Math.sqrt(chiSquareQuantile(level, 1))
   return { intervalScale, quantile }
 }
 
@@ -1095,8 +1014,7 @@ function stringsFitResult(model: Model, options: RangeStringOptions, refit: Refi
       const { value: _v, standardUncertainty: _s, ...rest } = p
       return { ...rest, status: 'unresolved', reasons: ['fit-failed'], intervalsTrusted: trusted }
     }
-    if (p.status !== 'identified' || p.value === undefined)
-      return { ...p, intervalsTrusted: trusted }
+    if (p.status !== 'identified' || p.value === undefined) return { ...p, intervalsTrusted: trusted }
     const half = quantile * intervalScale * unitSigma(p)
     return {
       ...p,
@@ -1124,10 +1042,7 @@ function stringsFitResult(model: Model, options: RangeStringOptions, refit: Refi
 }
 
 /** Weighted by the stated uncertainties; a parameter the data cannot separate is named weakly identified and has no value, and the values, `chiSquare`, `degreesOfFreedom` and `shot` are of one model with the weak and failed ones held at nominal (`apps/docs/docs/models/exterior-truing-strings.md`, "Fit sequence"). */
-export function fitTruingStrings(
-  input: TruingStringsInput,
-  options: RangeStringOptions = {},
-): RangeStringFit {
+export function fitTruingStrings(input: TruingStringsInput, options: RangeStringOptions = {}): RangeStringFit {
   const { shot, clickValue, entries, chronograph } = input
   checkCommon(shot, clickValue, options)
   checkEntries(entries, chronograph, true)

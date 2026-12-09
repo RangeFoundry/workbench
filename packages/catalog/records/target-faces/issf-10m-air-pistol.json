@@ -168,13 +168,7 @@
       {
         "source": "dsb-sportordnung-2027",
         "page": "10.4.1, Teil 10 Seite 4, PDF p. 424; 10.12, Teil 10 Seite 15, PDF p. 435",
-        "fields": [
-          "events.name",
-          "events.distance",
-          "events.organization",
-          "events.section",
-          "events.category"
-        ]
+        "fields": ["events.name", "events.distance", "events.organization", "events.section", "events.category"]
       },
       {
         "source": "dsb-sportordnung-2027",

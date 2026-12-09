@@ -19,13 +19,7 @@ import {
 } from '../lib/export-reminder.ts'
 import { saveAs } from '../lib/file-access.ts'
 import { loadGapNote, loadGaps } from '../lib/load-gaps.ts'
-import {
-  cartridgeGroup,
-  duplicateStored,
-  type LoadRecord,
-  loadGroups,
-  renameStored,
-} from '../lib/load-tabs.ts'
+import { cartridgeGroup, duplicateStored, type LoadRecord, loadGroups, renameStored } from '../lib/load-tabs.ts'
 import { type LoadUse, loadUse, loadUseText } from '../lib/load-use.ts'
 import { newId } from '../lib/new-id.ts'
 import { shortcutLabel } from '../lib/shortcuts.ts'
@@ -67,9 +61,7 @@ export function useExportReminder() {
 
 /** Whether the browser keeps the records, and how much storage they use. */
 function useStorage(opened: boolean) {
-  const [info, setInfo] = useState<{ persisted?: boolean | undefined; used?: number | undefined }>(
-    {},
-  )
+  const [info, setInfo] = useState<{ persisted?: boolean | undefined; used?: number | undefined }>({})
   useEffect(() => {
     if (!opened) return
     const s = navigator.storage
@@ -99,9 +91,7 @@ function useCartridgeNames(ids: string[]) {
         const own = parseRef(id)?.scope === 'user' ? parseRef(id)?.id : undefined
         const record = own
           ? await storedRecord(own).catch(() => undefined)
-          : await fetchRecord<{ name?: string | undefined }>('cartridges', id).catch(
-              () => undefined,
-            )
+          : await fetchRecord<{ name?: string | undefined }>('cartridges', id).catch(() => undefined)
         const name = record?.name
         if (name) cartridgeNames.set(id, name)
       }),
@@ -114,9 +104,7 @@ function useCartridgeNames(ids: string[]) {
 }
 
 const megabytes = (bytes: number) =>
-  bytes < 1e5
-    ? `${fixedNumber(Math.max(1, Math.round(bytes / 1e3)), 0)} kB`
-    : `${fixedNumber(bytes / 1e6, 1)} MB`
+  bytes < 1e5 ? `${fixedNumber(Math.max(1, Math.round(bytes / 1e3)), 0)} kB` : `${fixedNumber(bytes / 1e6, 1)} MB`
 
 /** The field that replaces the button that was pressed takes the focus the button had. */
 const focusField = (field: HTMLInputElement | null) => field?.focus()
@@ -181,23 +169,18 @@ export function SavedLoads({
         setRead(true)
         setUse({
           loads: loadUse(records).loads,
-          firearms: new Map(
-            records.flatMap((r) => (r.kind === 'firearm' ? [[r.id, r.name] as const] : [])),
-          ),
+          firearms: new Map(records.flatMap((r) => (r.kind === 'firearm' ? [[r.id, r.name] as const] : []))),
           gaps: loadGaps(records).loads,
         })
       })
-      .catch(() =>
-        setShown({ say: (t) => t('The saved loads could not be read from this browser.') }),
-      )
+      .catch(() => setShown({ say: (t) => t('The saved loads could not be read from this browser.') }))
   }, [opened, tick])
 
   async function exportOne(r: LoadRecord) {
     setMessage()
     try {
       const done = await saveAs(userDataText([r]), recordFileName(r.name))
-      if (done)
-        setMessage((t) => t('Exported {name} to {file}.', { name: r.name, file: done.name }))
+      if (done) setMessage((t) => t('Exported {name} to {file}.', { name: r.name, file: done.name }))
     } catch (e) {
       setMessage((t) => t('Export failed: {error}', { error: errorText(e) }))
     }
@@ -328,9 +311,7 @@ export function SavedLoads({
                             size={controlSize.row.button}
                             className="saved-open"
                             aria-current={openIds.includes(r.id) || undefined}
-                            leftSection={
-                              openIds.includes(r.id) && <Check size={14} aria-hidden="true" />
-                            }
+                            leftSection={openIds.includes(r.id) && <Check size={14} aria-hidden="true" />}
                             title={openIds.includes(r.id) ? t('Open in a tab') : undefined}
                             onClick={() => {
                               onOpen(r)
@@ -381,11 +362,7 @@ export function SavedLoads({
                               // a plain import(): the label and its QR code stay out of the workbench's weight
                               import('./box-label.tsx')
                                 .then((m) => m.printBoxLabel(r, system, setLabel))
-                                .catch((e) =>
-                                  setMessage((t) =>
-                                    t('Print failed: {error}', { error: errorText(e) }),
-                                  ),
-                                )
+                                .catch((e) => setMessage((t) => t('Print failed: {error}', { error: errorText(e) })))
                             }
                           >
                             {t('Box label')}
@@ -424,9 +401,7 @@ export function SavedLoads({
                 // a plain import(): the CSV code stays out of the workbench's weight
                 import('../lib/records-csv.ts')
                   .then((m) => m.saveLoadsCsv())
-                  .catch((e) =>
-                    setMessage((t) => t('Export failed: {error}', { error: errorText(e) })),
-                  )
+                  .catch((e) => setMessage((t) => t('Export failed: {error}', { error: errorText(e) })))
               }
             >
               {t('Export CSV')}
@@ -444,14 +419,8 @@ export function SavedLoads({
                     : t('Persistent storage: not granted, the browser may clear the saved loads.')}
                 </p>
               )}
-              {storage.used !== undefined && (
-                <p>{t('Storage used: {size}.', { size: megabytes(storage.used) })}</p>
-              )}
-              {reminder && (
-                <p data-due>
-                  {t('{reminder} Export all (Save options) keeps a copy.', { reminder })}
-                </p>
-              )}
+              {storage.used !== undefined && <p>{t('Storage used: {size}.', { size: megabytes(storage.used) })}</p>}
+              {reminder && <p data-due>{t('{reminder} Export all (Save options) keeps a copy.', { reminder })}</p>}
             </div>
           </Drawer.Body>
         </Drawer.Content>

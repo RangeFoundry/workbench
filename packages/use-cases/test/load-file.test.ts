@@ -29,12 +29,7 @@ describe('the file path of a load field', () => {
 
   it('maps the ladder fields to the file ladder and keeps other paths', () => {
     expect(filePath(['ladder', 'chargeStep'], at)).toEqual([...at, 'analysis', 'ladder', 'step'])
-    expect(filePath(['ladder', 'stepCount'], at)).toEqual([
-      ...at,
-      'analysis',
-      'ladder',
-      'stepCount',
-    ])
+    expect(filePath(['ladder', 'stepCount'], at)).toEqual([...at, 'analysis', 'ladder', 'stepCount'])
     expect(filePath(['load', 'unknown'], at)).toEqual(['load', 'unknown'])
     expect(filePath(['curves'], at)).toEqual(['curves'])
   })

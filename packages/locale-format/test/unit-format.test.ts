@@ -32,17 +32,10 @@ describe('formatQuantity', () => {
     expect(formatQuantity('lineOfSightOffset', us, -1e-7, 'en')).toBe('0')
     expect(formatQuantity('lineOfSightOffset', us, 0, 'en')).toBe('0')
     expect(formatQuantity('length', metric, 0.5e-3, 'en')).toBe('0.50')
-    expect(formatQuantity('correction', us, 0.5 * unitsOf.correction.MOA.toSi(1), 'en')).toBe(
-      '0.50',
+    expect(formatQuantity('correction', us, 0.5 * unitsOf.correction.MOA.toSi(1), 'en')).toBe('0.50')
+    expect(formatQuantity('ballisticCoefficient', us, unitsOf.ballisticCoefficient['lb/in2'].toSi(0.264), 'en')).toBe(
+      '0.264',
     )
-    expect(
-      formatQuantity(
-        'ballisticCoefficient',
-        us,
-        unitsOf.ballisticCoefficient['lb/in2'].toSi(0.264),
-        'en',
-      ),
-    ).toBe('0.264')
     expect(formatQuantity('area', us, 0.5 * inch ** 2, 'en')).toBe('0.50000')
     expect(formatQuantity('barrelLength', grains, 0.6096, 'en')).toBe('24.00')
     expect(formatQuantity('barrelLength', metric, 0.6096, 'en')).toBe('610')

@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import {
-  canonicalNumberText,
-  decimalMark,
-  localizeDecimals,
-  localizeNumber,
-  plainNumber,
-} from '../src/i18n/number.ts'
+import { canonicalNumberText, decimalMark, localizeDecimals, localizeNumber, plainNumber } from '../src/i18n/number.ts'
 import { setShownLanguage } from '../src/i18n/shown.ts'
 import { readChrono, sessionCsv, sessionCsvBlob, sessionJsonBlob } from '../src/lib/chrono.ts'
 import { countryName } from '../src/lib/countries.ts'
@@ -61,8 +55,7 @@ describe('the language shown never changes what is exported', () => {
 
   it('copies a table of the screen as CSV with points', async () => {
     const cells = ['Charge', '2,40', '-0,5', '1,5 gr', '1,234 ms', '3185', '']
-    const csv = (language: string) =>
-      under(language, () => toCsv([cells.map((c) => canonicalNumberText(c))]))
+    const csv = (language: string) => under(language, () => toCsv([cells.map((c) => canonicalNumberText(c))]))
     expect(await csv('de')).toBe('Charge,2.40,-0.5,1.5 gr,1.234 ms,3185,')
   })
 

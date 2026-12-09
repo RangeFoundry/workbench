@@ -5,12 +5,7 @@ import { loadEnglish } from '../i18n/lingui.ts'
 import { type Design, evaluate } from '../lib/bullet-designer.ts'
 import { paintDisc, type Scale, type ScaleSpan, scaleOf } from '../lib/bullet-photo.ts'
 import { tintBox, tintOf } from '../lib/bullet-photo-canvas.ts'
-import {
-  type MeasuredInputs,
-  measuredFor,
-  photoDesign,
-  photoRows,
-} from '../lib/bullet-photo-design.ts'
+import { type MeasuredInputs, measuredFor, photoDesign, photoRows } from '../lib/bullet-photo-design.ts'
 import type { BulletMeasurement } from '../lib/bullet-photo-measure.ts'
 import type { Outline } from '../lib/bullet-photo-outline.ts'
 import type { WorkerReply, WorkerRequest } from '../lib/bullet-photo-protocol.ts'
@@ -23,21 +18,11 @@ import type { UnitSystem } from '../lib/units.ts'
 import { type LinguiWording, verbatim } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/use-bullet-photo.json' with { type: 'json' }
 import englishBulletPhoto from '../locales/en/lib/bullet-photo.json' with { type: 'json' }
-import englishBulletPhotoWorker from '../locales/en/lib/bullet-photo.worker.json' with {
-  type: 'json',
-}
-import englishBulletPhotoColour from '../locales/en/lib/bullet-photo-colour.json' with {
-  type: 'json',
-}
-import englishBulletPhotoMeasure from '../locales/en/lib/bullet-photo-measure.json' with {
-  type: 'json',
-}
-import englishBulletPhotoQuality from '../locales/en/lib/bullet-photo-quality.json' with {
-  type: 'json',
-}
-import englishBulletPhotoScale from '../locales/en/lib/bullet-photo-scale.json' with {
-  type: 'json',
-}
+import englishBulletPhotoWorker from '../locales/en/lib/bullet-photo.worker.json' with { type: 'json' }
+import englishBulletPhotoColour from '../locales/en/lib/bullet-photo-colour.json' with { type: 'json' }
+import englishBulletPhotoMeasure from '../locales/en/lib/bullet-photo-measure.json' with { type: 'json' }
+import englishBulletPhotoQuality from '../locales/en/lib/bullet-photo-quality.json' with { type: 'json' }
+import englishBulletPhotoScale from '../locales/en/lib/bullet-photo-scale.json' with { type: 'json' }
 import englishPhotoQuality from '../locales/en/lib/photo-quality.json' with { type: 'json' }
 
 // the worker's modules leave their English to the module that shows it
@@ -176,8 +161,7 @@ export function useBulletPhoto(system: UnitSystem, record: Design['origin']) {
 
   // sizes read off a caliper, mm: they give a scale without a ruler and check it with one
   const knownMm = useMemo((): Known => {
-    const mm = (v: FieldValue | undefined) =>
-      v?.si !== undefined && v.si > 0 ? fromSi('length', v.si) : undefined
+    const mm = (v: FieldValue | undefined) => (v?.si !== undefined && v.si > 0 ? fromSi('length', v.si) : undefined)
     return { diameter: mm(known[0]), length: mm(known[1]) }
   }, [known])
 
@@ -244,15 +228,10 @@ export function useBulletPhoto(system: UnitSystem, record: Design['origin']) {
 
   /** Takes a canvas as the working photograph: its pixels go to the worker, the state starts over. */
   const adopt = async (canvas: HTMLCanvasElement, span?: ScaleSpan) => {
-    const data = canvas
-      .getContext('2d', { willReadFrequently: true })
-      ?.getImageData(0, 0, canvas.width, canvas.height)
+    const data = canvas.getContext('2d', { willReadFrequently: true })?.getImageData(0, 0, canvas.width, canvas.height)
     if (!data) return setFailure(texts.unreadable)
     const buffer = data.data.buffer as ArrayBuffer
-    const r = await ask(
-      { kind: 'load', width: canvas.width, height: canvas.height, data: buffer },
-      [buffer],
-    )
+    const r = await ask({ kind: 'load', width: canvas.width, height: canvas.height, data: buffer }, [buffer])
     if (r.kind === 'error') return setFailure(r.message)
     photo.current = canvas
     tint.current = document.createElement('canvas')
@@ -304,9 +283,7 @@ export function useBulletPhoto(system: UnitSystem, record: Design['origin']) {
       const canvas = document.createElement('canvas')
       canvas.width = image.width
       canvas.height = image.height
-      canvas
-        .getContext('2d')
-        ?.putImageData(new ImageData(image.data.slice(), image.width, image.height), 0, 0)
+      canvas.getContext('2d')?.putImageData(new ImageData(image.data.slice(), image.width, image.height), 0, 0)
       if (span) await adopt(canvas, span)
     })
 
@@ -334,10 +311,7 @@ export function useBulletPhoto(system: UnitSystem, record: Design['origin']) {
     () => (found?.measurement && facts ? photoDesign(found.measurement, facts, system) : undefined),
     [found, facts, system],
   )
-  const drawing = useMemo(
-    () => (design ? evaluate(design, system).drawing : undefined),
-    [design, system],
-  )
+  const drawing = useMemo(() => (design ? evaluate(design, system).drawing : undefined), [design, system])
   const ready =
     found !== undefined &&
     design !== undefined &&

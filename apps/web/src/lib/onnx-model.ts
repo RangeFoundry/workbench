@@ -13,8 +13,7 @@ export async function openOnnxModel(model: ArrayBuffer, wasmPaths: string): Prom
   })
   const [input] = session.inputNames
   const [output] = session.outputNames
-  if (input === undefined || output === undefined)
-    throw new ModelContractError('The model has no input or no output')
+  if (input === undefined || output === undefined) throw new ModelContractError('The model has no input or no output')
   return async ({ data, dims }) => {
     const heat = (await session.run({ [input]: new ort.Tensor('float32', data, dims) }))[output]
     if (!(heat?.data instanceof Float32Array))

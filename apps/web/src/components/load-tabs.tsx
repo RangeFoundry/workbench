@@ -25,14 +25,8 @@ function tabValues(outcome: LoadTabItem['outcome'], system: UnitSystem) {
   if (outcome?.kind !== 'ok') return
   return [
     [formatQuantity('charge', system, outcome.load.charge), system.charge.symbol],
-    [
-      formatQuantity('pressure', system, outcome.body.pressureRange.nominalPressure),
-      system.pressure.symbol,
-    ],
-    [
-      formatQuantity('velocity', system, outcome.body.result.muzzleVelocity),
-      system.velocity.symbol,
-    ],
+    [formatQuantity('pressure', system, outcome.body.pressureRange.nominalPressure), system.pressure.symbol],
+    [formatQuantity('velocity', system, outcome.body.result.muzzleVelocity), system.velocity.symbol],
   ].map((v) => v.join('\u00a0'))
 }
 
@@ -165,8 +159,7 @@ function TabRow({
               }}
               onDrop={(e) => {
                 e.preventDefault()
-                if (dragged.current !== undefined && dragged.current !== tb.key)
-                  onMove(dragged.current, i)
+                if (dragged.current !== undefined && dragged.current !== tb.key) onMove(dragged.current, i)
                 dragged.current = undefined
               }}
               onDragEnd={() => {
@@ -480,15 +473,7 @@ export function LoadTabs({
   }, [shown?.key])
   return (
     <div ref={strip} className="load-strip">
-      {!phone && (
-        <TabRow
-          items={items}
-          onSwitch={onSwitch}
-          onClose={onClose}
-          onMove={onMove}
-          onRename={rename}
-        />
-      )}
+      {!phone && <TabRow items={items} onSwitch={onSwitch} onClose={onClose} onMove={onMove} onRename={rename} />}
       <div className="load-switch-wrap">
         {phone ? (
           <>
@@ -517,23 +502,10 @@ export function LoadTabs({
         {/* the whole name on paper */}
         <span className="print-only">{shown?.full ?? shown?.title}</span>
       </div>
-      <ActionIcon
-        variant="default"
-        aria-label={t('New load')}
-        title={t('New load')}
-        onClick={startNew}
-      >
+      <ActionIcon variant="default" aria-label={t('New load')} title={t('New load')} onClick={startNew}>
         <Plus size={18} aria-hidden="true" />
       </ActionIcon>
-      {editing && (
-        <RenameField
-          generated={generated}
-          initial={name}
-          phone={phone}
-          onChange={onRename}
-          onEnd={finish}
-        />
-      )}
+      {editing && <RenameField generated={generated} initial={name} phone={phone} onChange={onRename} onEnd={finish} />}
       <span className="visually-hidden" role="status">
         {said}
       </span>

@@ -132,9 +132,7 @@ describe('learnedDetector clusters and tiers', () => {
       [5, 15, 0.9],
       [14, 15, 0.9],
     ])
-    expect(
-      found.map(({ x, y, clusterId, clusterSize }) => ({ x, y, clusterId, clusterSize })),
-    ).toEqual([
+    expect(found.map(({ x, y, clusterId, clusterSize }) => ({ x, y, clusterId, clusterSize }))).toEqual([
       { x: 21.5, y: 21.5, clusterId: 0, clusterSize: 2 },
       { x: 49.5, y: 21.5, clusterId: 0, clusterSize: 2 },
       { x: 21.5, y: 61.5, clusterId: 1, clusterSize: 1 },
@@ -225,9 +223,7 @@ describe('learnedDetector region and contract', () => {
   })
 
   it('rejects a heatmap of another size than the manifest gives', async () => {
-    await expect(learnedDetector(manifest, halfSize).propose(request)).rejects.toThrow(
-      ModelContractError,
-    )
+    await expect(learnedDetector(manifest, halfSize).propose(request)).rejects.toThrow(ModelContractError)
   })
 
   it('coarsens a whole 4032 x 3024 photo of 30 px holes to the 2 million px cap', async () => {
@@ -248,9 +244,7 @@ describe('learnedDetector region and contract', () => {
   it('rejects a whole 4032 x 3024 photo of 16 px holes, which the 2 million px cap leaves under the trained 8 working px', async () => {
     const photo = { image: bigImage(4032, 3024), ...bigRequest }
     await expect(learnedDetector(manifest, bigStub([])).propose(photo)).rejects.toThrow(
-      new UntrainedScaleError(
-        "The holes come out at 6.4 working px, under the model's smallest trained hole of 8 px",
-      ),
+      new UntrainedScaleError("The holes come out at 6.4 working px, under the model's smallest trained hole of 8 px"),
     )
   })
 })
@@ -282,10 +276,7 @@ describe('learnedDetector on the fixture photos', () => {
 
   for (const [file, f] of fixtures)
     it(`finds each hole of ${file} once at the sure tier, with no false proposal`, async () => {
-      const { data, info } = await sharp(join(dir, file))
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true })
+      const { data, info } = await sharp(join(dir, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
       const photo = {
         width: info.width,
         height: info.height,

@@ -5,13 +5,7 @@ import type { PublishedLoads } from '@rangefoundry/schema'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defined } from '../../../packages/catalog/test/defined.ts'
 import { readRecords } from '../../src/catalog/catalog-records.ts'
-import {
-  formatRecord,
-  main,
-  mergeLoadFolder,
-  parseMergeArgs,
-  reportLines,
-} from '../../src/catalog/merge-loads.ts'
+import { formatRecord, main, mergeLoadFolder, parseMergeArgs, reportLines } from '../../src/catalog/merge-loads.ts'
 import {
   type IncomingLoad,
   type IncomingLoads,
@@ -32,12 +26,7 @@ const edition = (year: number) => ({
 })
 
 /** A made-up load: `bullet` text, `powder` text and a max charge `grains` with its printed text. */
-const load = (
-  bullet: string,
-  powder: string,
-  grains: string,
-  extra: Partial<IncomingLoad> = {},
-): IncomingLoad => ({
+const load = (bullet: string, powder: string, grains: string, extra: Partial<IncomingLoad> = {}): IncomingLoad => ({
   bullet: { printed: bullet, mass: { value: 7.970266, raw: '123 gr' } },
   powder: { printed: powder },
   charges: [
@@ -133,11 +122,7 @@ describe('mergePublishedLoads', () => {
 
   it('refuses a changed load without accept and names its field paths', () => {
     const changed = load('FMJ', 'Powder A', '31.0', { page: '9' })
-    const { file, report, written } = mergePublishedLoads(
-      first,
-      table([changed, b], 2026),
-      new Set(),
-    )
+    const { file, report, written } = mergePublishedLoads(first, table([changed, b], 2026), new Set())
     const id = loadId(first, a)
     expect(report.changed).toEqual([
       { id, fields: ['charges.0.charge.raw', 'charges.0.charge.value'], accepted: false },
@@ -149,11 +134,7 @@ describe('mergePublishedLoads', () => {
   it('writes an accepted change citing the new edition, appended to the sources', () => {
     const changed = load('FMJ', 'Powder A', '31.0', { page: '9' })
     const id = loadId(first, a)
-    const { file, report, written } = mergePublishedLoads(
-      first,
-      table([changed, b], 2026),
-      new Set([id]),
-    )
+    const { file, report, written } = mergePublishedLoads(first, table([changed, b], 2026), new Set([id]))
     expect(written).toBe(true)
     expect(report.changed[0]?.accepted).toBe(true)
     expect(file.provenance?.sources).toEqual([edition(2025), edition(2026)])
@@ -162,9 +143,7 @@ describe('mergePublishedLoads', () => {
     expect(merged.page).toBe('9')
     expect(Object.keys(merged).slice(-2)).toEqual(['source', 'page'])
     // the unchanged load keeps citing the first edition
-    expect(file.loads.find((l) => l.id === loadId(first, b))).toBe(
-      first.loads.find((l) => l.id === loadId(first, b)),
-    )
+    expect(file.loads.find((l) => l.id === loadId(first, b))).toBe(first.loads.find((l) => l.id === loadId(first, b)))
     expect(mergePublishedLoads(first, table([changed, b], 2026), 'all').file).toEqual(file)
   })
 
@@ -173,9 +152,7 @@ describe('mergePublishedLoads', () => {
     const { file, report } = mergePublishedLoads(first, table([a, c], 2026), new Set())
     expect(report.absent).toEqual([loadId(first, b)])
     expect(report.created).toEqual([loadId(first, c)])
-    expect(file.loads.map((l) => l.id)).toEqual(
-      [loadId(first, a), loadId(first, b), loadId(first, c)].sort(),
-    )
+    expect(file.loads.map((l) => l.id)).toEqual([loadId(first, a), loadId(first, b), loadId(first, c)].sort())
     expect(defined(file.loads.find((l) => l.id === loadId(first, c))).source).toBe(1)
   })
 
@@ -264,12 +241,7 @@ describe('mergePublishedLoads', () => {
     it('does not carry the primer links over to another printed primer', () => {
       const other = load('FMJ', 'Powder A', '30.0', { primer: { printed: 'Other primer' } })
       const { file, report } = mergePublishedLoads(linked, table([other], 2026), 'all')
-      expect(report.changed[0]?.fields).toEqual([
-        'primer.magnum',
-        'primer.printed',
-        'primer.records',
-        'primer.size',
-      ])
+      expect(report.changed[0]?.fields).toEqual(['primer.magnum', 'primer.printed', 'primer.records', 'primer.size'])
       expect(defined(file.loads[0]).primer).toEqual({ printed: 'Other primer' })
     })
   })
@@ -308,9 +280,7 @@ describe('pnpm run loads:merge', () => {
       dryRun: true,
     })
     expect(parseMergeArgs(['/in', '--accept-all'], '/w', '/r')).toMatchObject({ accept: 'all' })
-    expect(
-      parseMergeArgs(['in', '--accept', 'x', '--dry-run', '--accept', 'y'], '/w', '/r'),
-    ).toMatchObject({
+    expect(parseMergeArgs(['in', '--accept', 'x', '--dry-run', '--accept', 'y'], '/w', '/r')).toMatchObject({
       accept: new Set(['x', 'y']),
     })
     for (const args of [
@@ -341,9 +311,7 @@ describe('pnpm run loads:merge', () => {
     const again = mergeLoadFolder(options)
     expect(readFileSync(join(records, target), 'utf8')).toBe(written)
     const lines = reportLines(again, false)
-    expect(lines.at(-1)).toBe(
-      'total: 0 created, 0 changed (0 not accepted), 2 unchanged, 0 absent, 0 waiting',
-    )
+    expect(lines.at(-1)).toBe('total: 0 created, 0 changed (0 not accepted), 2 unchanged, 0 absent, 0 waiting')
     expect(lines[0]).toContain('not changed')
   })
 
@@ -375,9 +343,7 @@ describe('pnpm run loads:merge', () => {
     const incoming = temp()
     write(incoming, target, table([a]))
     mkdirSync(join(records, target), { recursive: true })
-    expect(() => mergeLoadFolder({ incoming, records, accept: 'all', dryRun: false })).toThrow(
-      /EISDIR/,
-    )
+    expect(() => mergeLoadFolder({ incoming, records, accept: 'all', dryRun: false })).toThrow(/EISDIR/)
   })
 
   it('lists an absent load as kept', () => {
@@ -398,9 +364,7 @@ describe('pnpm run loads:merge', () => {
       cartridge: 'catalogue:no-cartridge',
     })
     const run = mergeLoadFolder({ incoming, records, accept: 'all', dryRun: false })
-    expect(run.files).toEqual([
-      { path: 'loads/no-cartridge/test-manufacturer.json', status: 'waiting' },
-    ])
+    expect(run.files).toEqual([{ path: 'loads/no-cartridge/test-manufacturer.json', status: 'waiting' }])
     expect(reportLines(run, false)).toContain('waiting for a cartridge record (not written):')
     expect(() => readFileSync(join(records, 'loads/no-cartridge/test-manufacturer.json'))).toThrow()
   })
@@ -415,21 +379,11 @@ describe('pnpm run loads:merge', () => {
     writeFileSync(join(incoming, 'loads/test-cartridge/bad.json'), '{')
     const run = mergeLoadFolder({ incoming, records, accept: 'all', dryRun: false })
     expect(run.files).toEqual([])
-    expect(run.errors).toContain(
-      `${target}: producedBy: Invalid option: expected one of "maker"|"customer"`,
-    )
-    expect(run.errors).toContain(
-      'loads/test-cartridge/other.json: id "test-manufacturer" does not match the file name',
-    )
-    expect(
-      run.errors.some((e) => e.startsWith('loads/test-cartridge/bad.json: invalid JSON')),
-    ).toBe(true)
-    expect(
-      run.errors.some((e) => e.startsWith('loads/test-cartridge/broken-load.json: loads.0')),
-    ).toBe(true)
-    expect(reportLines(run, false).at(-1)).toMatch(
-      /^\d+ errors in the incoming files, nothing merged$/,
-    )
+    expect(run.errors).toContain(`${target}: producedBy: Invalid option: expected one of "maker"|"customer"`)
+    expect(run.errors).toContain('loads/test-cartridge/other.json: id "test-manufacturer" does not match the file name')
+    expect(run.errors.some((e) => e.startsWith('loads/test-cartridge/bad.json: invalid JSON'))).toBe(true)
+    expect(run.errors.some((e) => e.startsWith('loads/test-cartridge/broken-load.json: loads.0'))).toBe(true)
+    expect(reportLines(run, false).at(-1)).toMatch(/^\d+ errors in the incoming files, nothing merged$/)
   })
 
   it('resolves a source reference of an incoming file from the records', () => {
@@ -496,9 +450,7 @@ describe('pnpm run loads:merge', () => {
     expect(main([], '/', records)).toBe(2)
     expect(error).toHaveBeenCalled()
     const empty = temp()
-    expect(
-      mergeLoadFolder({ incoming: empty, records: empty, accept: 'all', dryRun: false }),
-    ).toEqual({
+    expect(mergeLoadFolder({ incoming: empty, records: empty, accept: 'all', dryRun: false })).toEqual({
       files: [],
       errors: [],
     })

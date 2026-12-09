@@ -15,11 +15,7 @@ vi.mock('@/platform/navigation.ts', () => ({
 // the list sorted by its Training rows column, as `?sort=-rows` sets it after hydration
 vi.mock('../src/components/directory-table.tsx', async (original) => ({
   ...(await original<typeof import('../src/components/directory-table.tsx')>()),
-  useListState: () => [
-    { query: '', sort: { column: 'rows', dir: 'descending' } },
-    () => {},
-    () => {},
-  ],
+  useListState: () => [{ query: '', sort: { column: 'rows', dir: 'descending' } }, () => {}, () => {}],
 }))
 
 const { PowderList } = await import('../src/components/powder-list.tsx')
@@ -35,10 +31,7 @@ const html = (node: ReactNode) =>
   )
 
 /** A synthetic catalogue powder with a curve and, when given, the training rows of its fit. */
-const summary = (
-  id: string,
-  trainingRows?: number,
-): PowderSummary & { manufacturerName: string } => ({
+const summary = (id: string, trainingRows?: number): PowderSummary & { manufacturerName: string } => ({
   id,
   manufacturer: 'example',
   manufacturerName: 'Example',
@@ -53,12 +46,8 @@ const summary = (
 })
 
 it('sorts the powder list by training rows, most first and the powders without a fit last', () => {
-  const packed = packPowders(
-    orderPowders([summary('few', 5), summary('none'), summary('many', 20)]),
-  )
-  const ids = [...html(<PowderList packed={packed} />).matchAll(/<tr[^>]*data-id="([^"]+)"/g)].map(
-    (m) => m[1],
-  )
+  const packed = packPowders(orderPowders([summary('few', 5), summary('none'), summary('many', 20)]))
+  const ids = [...html(<PowderList packed={packed} />).matchAll(/<tr[^>]*data-id="([^"]+)"/g)].map((m) => m[1])
   expect(ids).toEqual(['many', 'few', 'none'])
 })
 
@@ -72,13 +61,10 @@ it('marks a shotgun-only powder on the list as not a metallic-cartridge powder, 
   })
   const page = html(
     <PowderList
-      packed={packPowders(
-        orderPowders([unfitted('shot', ['shotgun']), unfitted('both', ['rifle', 'shotgun'])]),
-      )}
+      packed={packPowders(orderPowders([unfitted('shot', ['shotgun']), unfitted('both', ['rifle', 'shotgun'])]))}
     />,
   )
-  const row = (id: string) =>
-    defined(page.match(new RegExp(`<tr[^>]*data-id="${id}".*?</tr>`))?.[0])
+  const row = (id: string) => defined(page.match(new RegExp(`<tr[^>]*data-id="${id}".*?</tr>`))?.[0])
   expect(row('shot')).toContain('Not a metallic-cartridge powder')
   expect(row('shot')).not.toContain('No burn model')
   expect(row('both')).toContain('No burn model')
@@ -100,14 +86,9 @@ it('lists the load tables of a fit with their rows on the record page, and nothi
       interior: summary('p').interior,
       provenance: { kind: 'published', sources },
     }) as unknown as Powder
-  const table = html(
-    <PowderFit powder={powder([fitted('12 training rows of this table.'), fitted()])} />,
-  )
+  const table = html(<PowderFit powder={powder([fitted('12 training rows of this table.'), fitted()])} />)
   expect(
-    [...table.matchAll(/<th[^>]*scope="row"[^>]*>([^<]+)<\/th><td[^>]*>([^<]+)</g)].map((m) => [
-      m[1],
-      m[2],
-    ]),
+    [...table.matchAll(/<th[^>]*scope="row"[^>]*>([^<]+)<\/th><td[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]]),
   ).toEqual([
     ['Table A', '12'],
     ['Table B', 'n/a'],

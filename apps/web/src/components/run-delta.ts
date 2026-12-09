@@ -17,9 +17,7 @@ const keyValue: Record<KeyQuantity, (ok: Ok) => number> = {
 export function baselineStep(baseline: Ok | undefined, ok: Ok) {
   if (!baseline) return
   const at =
-    baseline.steps.length === ok.steps.length
-      ? ok.selected
-      : mainStep(baseline.steps.length, baseline.direction)
+    baseline.steps.length === ok.steps.length ? ok.selected : mainStep(baseline.steps.length, baseline.direction)
   return baseline.steps[at]?.body ? atStep(baseline, at) : undefined
 }
 

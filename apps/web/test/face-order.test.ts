@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type {
-  DisciplineSummary,
-  FederationSummary,
-  MappingSummary,
-} from '../src/lib/face-disciplines.ts'
+import type { DisciplineSummary, FederationSummary, MappingSummary } from '../src/lib/face-disciplines.ts'
 import { disciplineOptions } from '../src/lib/face-disciplines.ts'
 import { federationFaceIds, federationsWithDisciplines } from '../src/lib/face-order.ts'
 

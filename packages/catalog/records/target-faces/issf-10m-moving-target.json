@@ -138,15 +138,7 @@
       {
         "source": "issf-rules-2025-third-print",
         "page": "Rule 6.3.4.8, pp. 202 to 203 (PDF pp. 202 to 203)",
-        "fields": [
-          "name",
-          "rings",
-          "innerTen.diameter",
-          "blackDiameter",
-          "numerals",
-          "bulls",
-          "paper"
-        ]
+        "fields": ["name", "rings", "innerTen.diameter", "blackDiameter", "numerals", "bulls", "paper"]
       },
       {
         "source": "issf-rules-2025-third-print",

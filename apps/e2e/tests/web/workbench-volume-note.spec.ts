@@ -42,16 +42,11 @@ test('a record capacity and a volume typed over the measured capacity show the n
   await expect(reason).toBeHidden()
   await message.getByRole('button', { name: 'Reason', exact: true }).click()
   await expect(reason).toBeVisible()
-  await expect(reason).toContainText(
-    'To use a measured case capacity, enter it in the Cartridge card',
-  )
+  await expect(reason).toContainText('To use a measured case capacity, enter it in the Cartridge card')
   // its field button puts the cursor in the input it concerns
   await message.getByRole('button', { name: /go to the field$/ }).click()
   await expect(volume).toBeFocused()
-  const open = await new AxeBuilder({ page })
-    .include('.result-notes')
-    .include('.result-notes-list')
-    .analyze()
+  const open = await new AxeBuilder({ page }).include('.result-notes').include('.result-notes-list').analyze()
   expect(open.violations.map((v) => v.id)).toEqual([])
   await line.getByRole('button', { name: 'Hide', exact: true }).click()
   await expect(message).toBeHidden()

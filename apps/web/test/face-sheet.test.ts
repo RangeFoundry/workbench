@@ -1,16 +1,8 @@
 import type { TargetSheet } from '@rangefoundry/schema'
 import { type FaceFit, findFace } from '@rangefoundry/target-recognition'
 import { describe, expect, it } from 'vitest'
-import {
-  type Homography,
-  project,
-  render,
-} from '../../../packages/target-recognition/test/face-render.ts'
-import {
-  calibrateSheetOnFace,
-  calibrateSheetOnObject,
-  faceGeometry,
-} from '../src/lib/face-sheet.ts'
+import { type Homography, project, render } from '../../../packages/target-recognition/test/face-render.ts'
+import { calibrateSheetOnFace, calibrateSheetOnObject, faceGeometry } from '../src/lib/face-sheet.ts'
 import { frameOf, viewToTarget } from '../src/lib/target-editor.ts'
 import { apply3 } from '../src/lib/target-geometry.ts'
 import { faceById, faces } from './catalog-faces.ts'
@@ -121,23 +113,14 @@ describe('faceSheet', () => {
         { x: 700, y: 0 },
         { x: 700, y: 800 },
         { x: 100, y: 800 },
-      ] as [
-        { x: number; y: number },
-        { x: number; y: number },
-        { x: number; y: number },
-        { x: number; y: number },
-      ],
+      ] as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }],
       outer: 250,
     }
     const own = { id: found.id, event: '50m Pistol' }
     const kept = calibrateSheetOnFace(sheet([group('g1', own), group('g2')]), 'g1', found)
     expect(defined(kept.groups[0]).face).toEqual(own)
     expect(defined(kept.groups[1]).face).toBeUndefined()
-    const other = calibrateSheetOnFace(
-      sheet([group('g1', { id: 'issf-300m-rifle', event: 'x' })]),
-      'g1',
-      found,
-    )
+    const other = calibrateSheetOnFace(sheet([group('g1', { id: 'issf-300m-rifle', event: 'x' })]), 'g1', found)
     expect(defined(other.groups[0]).face).toEqual({ id: found.id })
     // a plane from a typed diameter has no face: the groups keep theirs
     const { id: _, ...plane } = found
@@ -150,9 +133,9 @@ describe('faceSheet', () => {
       b: { x: 10, y: 0 },
       length: 0.1,
     }
-    expect(
-      calibrateSheetOnFace({ ...sheet([group('g1')]), references: [line] }, 'g1', found).references,
-    ).toHaveLength(1)
+    expect(calibrateSheetOnFace({ ...sheet([group('g1')]), references: [line] }, 'g1', found).references).toHaveLength(
+      1,
+    )
   })
 
   it('calibrates the sheet on a detected reference object (rectangle or line) without changing group faces', () => {
@@ -166,12 +149,7 @@ describe('faceSheet', () => {
           { x: 714, y: 265 },
           { x: 714, y: 534.9 },
           { x: 286, y: 534.9 },
-        ] as [
-          { x: number; y: number },
-          { x: number; y: number },
-          { x: number; y: number },
-          { x: number; y: number },
-        ],
+        ] as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }],
         widthMm: 85.6,
         heightMm: 53.98,
       },
@@ -212,12 +190,7 @@ describe('faceSheet', () => {
           rotCorner(214, -134.95),
           rotCorner(214, 134.95),
           rotCorner(-214, 134.95),
-        ] as [
-          { x: number; y: number },
-          { x: number; y: number },
-          { x: number; y: number },
-          { x: number; y: number },
-        ],
+        ] as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }],
         widthMm: 85.6,
         heightMm: 53.98,
       },
@@ -268,14 +241,10 @@ describe('faceGeometry', () => {
       references: [line],
       groups: [group('g1', { id: face.id })],
     }
-    expect(
-      faceGeometry({ sheet, group: sheet.groups[0], record: face, toTarget: to(sheet) }),
-    ).toBeUndefined()
+    expect(faceGeometry({ sheet, group: sheet.groups[0], record: face, toTarget: to(sheet) })).toBeUndefined()
     // a record of another face is none either
     const other = faceById('issf-300m-rifle')
-    expect(
-      faceGeometry({ sheet, group: sheet.groups[0], record: other, toTarget: to(sheet) }),
-    ).toBeUndefined()
+    expect(faceGeometry({ sheet, group: sheet.groups[0], record: other, toTarget: to(sheet) })).toBeUndefined()
   })
 
   it('centers the face on the point of aim the user set', () => {
@@ -390,12 +359,7 @@ describe('faceSheet events', () => {
       { x: 2, y: 0 },
       { x: 2, y: 2 },
       { x: 0, y: 2 },
-    ] as [
-      { x: number; y: number },
-      { x: number; y: number },
-      { x: number; y: number },
-      { x: number; y: number },
-    ],
+    ] as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }],
     outer: 250,
     events: [
       { id: '50m', distance: 50 },
@@ -410,9 +374,7 @@ describe('faceSheet events', () => {
       event: '25m',
     })
     expect(defined(calibrateSheetOnFace(s(100), 'g1', found).groups[0]).face).toEqual({ id: 'f' })
-    expect(
-      defined(calibrateSheetOnFace(s(25), 'g1', { ...found, event: '50m' }).groups[0]).face,
-    ).toEqual({
+    expect(defined(calibrateSheetOnFace(s(25), 'g1', { ...found, event: '50m' }).groups[0]).face).toEqual({
       id: 'f',
       event: '50m',
     })
@@ -450,14 +412,13 @@ describe('faceSheet events', () => {
     expect(defined(calibrateSheetOnFace(at(100), 'g1', pistol, { data }).groups[0]).face).toEqual({
       id: face.id,
     })
-    expect(
-      defined(calibrateSheetOnFace(at(100), 'g1', pistol, { federation: 'dsb', data }).groups[0])
-        .face,
-    ).toEqual({ id: face.id, event: 'dsb-gewehr-100-m' })
-    expect(
-      defined(calibrateSheetOnFace(at(100), 'g1', pistol, { federation: 'issf', data }).groups[0])
-        .face,
-    ).toEqual({ id: face.id })
+    expect(defined(calibrateSheetOnFace(at(100), 'g1', pistol, { federation: 'dsb', data }).groups[0]).face).toEqual({
+      id: face.id,
+      event: 'dsb-gewehr-100-m',
+    })
+    expect(defined(calibrateSheetOnFace(at(100), 'g1', pistol, { federation: 'issf', data }).groups[0]).face).toEqual({
+      id: face.id,
+    })
     // the face's own organization at its distance
     expect(defined(calibrateSheetOnFace(at(25), 'g1', pistol, { data }).groups[0]).face).toEqual({
       id: face.id,
@@ -466,9 +427,7 @@ describe('faceSheet events', () => {
     // the group's discipline scores on this face too
     const before = { face: { id: 'issf-10m-air-pistol', event: '10m-air-pistol' } }
     expect(
-      defined(
-        calibrateSheetOnFace(at(100, before), 'g1', pistol, { federation: 'dsb', data }).groups[0],
-      ).face,
+      defined(calibrateSheetOnFace(at(100, before), 'g1', pistol, { federation: 'dsb', data }).groups[0]).face,
     ).toEqual({ id: face.id, event: 'dsb-25-m-standardpistole' })
     // one other organization shoots the face at the distance
     const one = {

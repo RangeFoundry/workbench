@@ -46,12 +46,8 @@ describe('readRecords', () => {
     expect(errors).toContain('chrono/test-session.json: unknown load "catalogue:missing-load"')
     expect(errors).toContain('firings/test-firing.json: unknown cartridge "missing-cartridge"')
     expect(errors).toContain('range/test-range-b.json: round 1(b)* is also in test-range-a')
-    expect(errors).toContain(
-      'disciplines/test-discipline.json: unknown federation "missing-federation"',
-    )
-    expect(errors).toContain(
-      'target-mappings/test-mapping.json: unknown discipline "missing-discipline"',
-    )
+    expect(errors).toContain('disciplines/test-discipline.json: unknown federation "missing-federation"')
+    expect(errors).toContain('target-mappings/test-mapping.json: unknown discipline "missing-discipline"')
     expect(errors).toContain('target-mappings/test-mapping.json: unknown face "missing-face"')
     expect(errors).toContain('disciplines/test-discipline.json: no target mapping names it')
     expect(errors.some((e) => e.startsWith('federations/insecure-site.json: website'))).toBe(true)
@@ -65,9 +61,7 @@ describe('readRecords', () => {
     const where = 'cartridges/broken-cartridge.json'
     const spec = invalid.filter((e) => e.startsWith(where))
     expect(spec).toContain(`${where}: duplicate value cartridge P1 -`)
-    expect(spec).toContain(
-      `${where}: diameter-fit:P1: cartridge P1 = 12.1 mm exceeds chamber P1 = 12 mm`,
-    )
+    expect(spec).toContain(`${where}: diameter-fit:P1: cartridge P1 = 12.1 mm exceeds chamber P1 = 12 mm`)
     expect(spec).toContain(`${where}: exception "pk-ratio" no longer applies; remove it`)
   })
 
@@ -93,9 +87,7 @@ describe('readRecords', () => {
     })
     expect(errors).toContain('loads/by-reference.json: unknown bullet "catalogue:missing-bullet"')
     expect(errors).toContain('loads/by-reference.json: unknown powder "catalogue:missing-powder"')
-    expect(errors).toContain(
-      'loads/by-user.json: cartridge: A catalogue load names catalogue records only',
-    )
+    expect(errors).toContain('loads/by-user.json: cartridge: A catalogue load names catalogue records only')
   })
 
   it('refuses a record of a kind without source coverage when it has no provenance', () => {
@@ -113,9 +105,7 @@ describe('readRecords', () => {
         write(path, rest)
       }
       // without provenance a load names its bullet and powder by reference, not by description
-      const { provenance: _p, ...load } = JSON.parse(
-        readFileSync(join(root, 'loads/test-load.json'), 'utf8'),
-      )
+      const { provenance: _p, ...load } = JSON.parse(readFileSync(join(root, 'loads/test-load.json'), 'utf8'))
       write('loads/test-load.json', {
         ...load,
         bullet: 'catalogue:test-bullet',
@@ -139,9 +129,7 @@ describe('readRecords', () => {
         provenance: { kind: 'published', sources: [{ title: 'Test' }] },
       })
     })
-    expect(errors).toContain(
-      'loads/with-capacity.json: unknown capacity "catalogue:missing-capacity"',
-    )
+    expect(errors).toContain('loads/with-capacity.json: unknown capacity "catalogue:missing-capacity"')
   })
 
   it('accepts the committed records', () => {
@@ -173,15 +161,9 @@ describe('readRecords', () => {
         },
       })
     })
-    expect(errors).toContain(
-      'powders/test-powder.json: unknown manufacturer "missing-manufacturer"',
-    )
-    expect(errors).toContain(
-      'capacities/test-capacity.json: unknown caseManufacturer "missing-case-manufacturer"',
-    )
-    expect(errors).toContain(
-      'load-tables.json: test.csv: unknown manufacturer "missing-table-manufacturer"',
-    )
+    expect(errors).toContain('powders/test-powder.json: unknown manufacturer "missing-manufacturer"')
+    expect(errors).toContain('capacities/test-capacity.json: unknown caseManufacturer "missing-case-manufacturer"')
+    expect(errors).toContain('load-tables.json: test.csv: unknown manufacturer "missing-table-manufacturer"')
   })
 
   it('reports a chronograph device whose manufacturer is no record', () => {
@@ -191,23 +173,18 @@ describe('readRecords', () => {
       session.device.manufacturer = 'catalogue:missing-device-maker'
       writeFileSync(path, JSON.stringify(session))
     })
-    expect(errors).toContain(
-      'chrono/test-session.json: unknown device.manufacturer "missing-device-maker"',
-    )
+    expect(errors).toContain('chrono/test-session.json: unknown device.manufacturer "missing-device-maker"')
   })
 
   it('reports a load whose bullet, powder or case maker is no record', () => {
     const errors = errorsAfter((root) => {
       const path = join(root, 'loads', 'test-load.json')
       const l = JSON.parse(readFileSync(path, 'utf8'))
-      for (const k of ['bullet', 'powder', 'case'])
-        l[k].manufacturer = `catalogue:missing-${k}-maker`
+      for (const k of ['bullet', 'powder', 'case']) l[k].manufacturer = `catalogue:missing-${k}-maker`
       writeFileSync(path, JSON.stringify(l))
     })
     for (const k of ['bullet', 'powder', 'case'])
-      expect(errors).toContain(
-        `loads/test-load.json: unknown ${k}.manufacturer "missing-${k}-maker"`,
-      )
+      expect(errors).toContain(`loads/test-load.json: unknown ${k}.manufacturer "missing-${k}-maker"`)
   })
 
   it('resolves source references with the parts of the record', () => {
@@ -229,26 +206,17 @@ describe('readRecords', () => {
     const errors = errorsAfter((root, write) => {
       const path = join(root, 'chrono', 'test-session.json')
       const session = JSON.parse(readFileSync(path, 'utf8'))
-      session.provenance.sources = [
-        { source: 'missing-source' },
-        { source: 'test-fixture', title: 'X' },
-      ]
+      session.provenance.sources = [{ source: 'missing-source' }, { source: 'test-fixture', title: 'X' }]
       writeFileSync(path, JSON.stringify(session))
       write('sources/uncited.json', { id: 'uncited', title: 'Uncited' })
       const provenance = { kind: 'published', sources: [{ title: 'Shared' }] }
       write('manufacturers/a.json', { id: 'a', name: 'A', provenance })
       write('manufacturers/b.json', { id: 'b', name: 'B', provenance })
     })
-    expect(errors).toContain(
-      'chrono/test-session.json: provenance.sources.0: unknown source "missing-source"',
-    )
-    expect(errors).toContain(
-      'chrono/test-session.json: provenance.sources.1: Unrecognized key: "title"',
-    )
+    expect(errors).toContain('chrono/test-session.json: provenance.sources.0: unknown source "missing-source"')
+    expect(errors).toContain('chrono/test-session.json: provenance.sources.1: Unrecognized key: "title"')
     expect(errors).toContain('sources/uncited.json: no record cites it')
-    expect(errors).toContain(
-      'manufacturers/a.json: source also in manufacturers/b.json, make it a source record',
-    )
+    expect(errors).toContain('manufacturers/a.json: source also in manufacturers/b.json, make it a source record')
   })
 
   it('reports a finding of a non-spec record with file and rule', () => {
@@ -258,9 +226,7 @@ describe('readRecords', () => {
       session.conditions.relativeHumidity = { value: 120 }
       writeFileSync(path, JSON.stringify(session))
     })
-    expect(errors).toEqual([
-      'chrono/test-session.json: humidity-range: relative humidity 120 % is outside 0 to 100 %',
-    ])
+    expect(errors).toEqual(['chrono/test-session.json: humidity-range: relative humidity 120 % is outside 0 to 100 %'])
   })
 })
 
@@ -273,10 +239,7 @@ describe('readRecords with several roots', () => {
       retrieved: '2026-01-01',
     }
     try {
-      writeFileSync(
-        join(second, 'load-tables.json'),
-        JSON.stringify({ 'second.csv': table, 'first.csv': table }),
-      )
+      writeFileSync(join(second, 'load-tables.json'), JSON.stringify({ 'second.csv': table, 'first.csv': table }))
       const first = mkdtempSync(join(tmpdir(), 'records-first-'))
       cpSync(join(fixtures, 'valid'), first, { recursive: true })
       try {
@@ -284,9 +247,7 @@ describe('readRecords with several roots', () => {
         const { errors } = readRecords([first, second])
         expect(errors).toContain('load-tables.json: first.csv is listed by more than one root')
         for (const file of ['first.csv', 'second.csv'])
-          expect(errors).toContain(
-            `load-tables.json: ${file}: unknown manufacturer "missing-table-manufacturer"`,
-          )
+          expect(errors).toContain(`load-tables.json: ${file}: unknown manufacturer "missing-table-manufacturer"`)
       } finally {
         rmSync(first, { recursive: true })
       }
@@ -308,27 +269,21 @@ describe('readRecords default capacity', () => {
   }
 
   it('asks a cartridge with a capacity record in a single root for its default', () => {
-    expect(errorsAfter((_root, write) => write('capacities/test-capacity.json', capacity))).toEqual(
-      [missingDefault],
-    )
+    expect(errorsAfter((_root, write) => write('capacities/test-capacity.json', capacity))).toEqual([missingDefault])
   })
 
   it('asks a cartridge whose only capacity record is computed for its default', () => {
     const provenance = { kind: 'computed', sources: [{ title: 'Model' }] }
-    expect(
-      errorsAfter((_root, write) =>
-        write('capacities/test-capacity.json', { ...capacity, provenance }),
-      ),
-    ).toEqual([missingDefault])
+    expect(errorsAfter((_root, write) => write('capacities/test-capacity.json', { ...capacity, provenance }))).toEqual([
+      missingDefault,
+    ])
   })
 
   it('asks for no default of a cartridge whose capacity record is an estimate', () => {
     const provenance = { kind: 'derived', sources: [{ title: 'Outline estimate' }] }
-    expect(
-      errorsAfter((_root, write) =>
-        write('capacities/test-capacity.json', { ...capacity, provenance }),
-      ),
-    ).toEqual([])
+    expect(errorsAfter((_root, write) => write('capacities/test-capacity.json', { ...capacity, provenance }))).toEqual(
+      [],
+    )
   })
 
   it('asks for no default when the capacity records may come from a further root', () => {

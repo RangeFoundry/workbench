@@ -26,9 +26,7 @@ export function boreArea(b: {
   boreDiameter: number
   grooveDiameter?: number | undefined
 }): number {
-  return (
-    b.area ?? (Math.PI / 4) * ((b.boreDiameter + (b.grooveDiameter ?? b.boreDiameter)) / 2) ** 2
-  )
+  return b.area ?? (Math.PI / 4) * ((b.boreDiameter + (b.grooveDiameter ?? b.boreDiameter)) / 2) ** 2
 }
 
 /** Q describes the record's land diameter `land`, so a `boreDiameter` typed different from it leaves no record area; without a land diameter or a bore diameter yet Q stays; `land` and `boreDiameter` in one unit. */
@@ -61,8 +59,7 @@ export function boreResistance(
   startPressure: number,
 ): InteriorLoad['resistance'] {
   const friction =
-    ((t.stress * Math.PI * c.bulletDiameterMm * bearing) / c.boreAreaMm2) *
-    (1 + t.oversize * (oversizePercent(c) ?? 0))
+    ((t.stress * Math.PI * c.bulletDiameterMm * bearing) / c.boreAreaMm2) * (1 + t.oversize * (oversizePercent(c) ?? 0))
   if (!(friction > 0) && !(t.engraving > 0)) return undefined
   return {
     ...(friction > 0 ? { friction } : {}),

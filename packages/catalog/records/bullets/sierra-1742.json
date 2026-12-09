@@ -65,14 +65,7 @@
         "source": "sierra-bullets",
         "url": "https://sierrabullets.com/6-5mm-142-gr-hpbt-cn-matchking-smk/",
         "retrieved": "2026-10-08",
-        "fields": [
-          "diameter",
-          "mass",
-          "base.type",
-          "tip.type",
-          "construction.raw",
-          "ballisticCoefficients"
-        ]
+        "fields": ["diameter", "mass", "base.type", "tip.type", "construction.raw", "ballisticCoefficients"]
       },
       {
         "source": "sierra-bullets-ballistic-coefficients-rifle",

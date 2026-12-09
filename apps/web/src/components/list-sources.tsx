@@ -8,15 +8,7 @@ import { loadEnglish } from '../i18n/lingui.ts'
 import { switchSet } from '../lib/data-set-choice.ts'
 import { type ListedSet, linkedOffSets } from '../lib/data-sets.ts'
 import { errorText } from '../lib/error-text.ts'
-import {
-  type Origin,
-  originName,
-  originOf,
-  origins,
-  readOrigins,
-  toggleOrigin,
-  userRecordId,
-} from '../lib/sources.ts'
+import { type Origin, originName, originOf, origins, readOrigins, toggleOrigin, userRecordId } from '../lib/sources.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/list-sources.json' with { type: 'json' }
 import { AppPopover } from './app-popover.tsx'
@@ -108,10 +100,7 @@ export function UserRecordsFailed({ error, onRetry }: { error: string; onRetry: 
 }
 
 /** The user variants resolved against the catalogue after mounting, none until then. */
-export function useResolved<V>(
-  records: readonly UserRecord[],
-  read: (records: readonly UserRecord[]) => Promise<V[]>,
-) {
+export function useResolved<V>(records: readonly UserRecord[], read: (records: readonly UserRecord[]) => Promise<V[]>) {
   const [views, setViews] = useState<V[]>([])
   useEffect(() => {
     let live = true
@@ -266,11 +255,7 @@ export function SetLinkAlert({
                 values: { name: set.title },
               })}
             </span>
-            <Button
-              size={controlSize.bar.button}
-              variant="light"
-              onClick={() => switchSet(set.id, true)}
-            >
+            <Button size={controlSize.bar.button} variant="light" onClick={() => switchSet(set.id, true)}>
               {i18n._({ id: 'listSources.setTurnOn', message: 'Turn it on' })}
             </Button>
           </Group>
@@ -287,8 +272,7 @@ export function SetsUnread() {
     <Alert color="gray" variant="light">
       {i18n._({
         id: 'listSources.setsUnread',
-        message:
-          'The data sets could not be loaded, so their records are missing. They load once you are online.',
+        message: 'The data sets could not be loaded, so their records are missing. They load once you are online.',
       })}
     </Alert>
   )

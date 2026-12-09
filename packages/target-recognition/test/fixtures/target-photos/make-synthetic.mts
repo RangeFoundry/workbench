@@ -49,12 +49,7 @@ export async function writePhotos(
 }
 
 /** Writes the photos and then `holes.json` to `dir`; returns the file names in that order. */
-async function writeInto(
-  dir: string,
-  seed: number,
-  count: number,
-  options: SynthOptions,
-): Promise<string[]> {
+async function writeInto(dir: string, seed: number, count: number, options: SynthOptions): Promise<string[]> {
   const photos: Record<string, LabeledPhoto> = {}
   for (let index = 0; index < count; index++) {
     const p = synthesize(seed, index, options)

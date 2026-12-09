@@ -7,8 +7,7 @@ import { fixtureLoad, loadForm, openSavedLoad } from './workbench.ts'
 test.beforeEach(({ page }) => storeUnits(page))
 
 const charge = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Charge mass/ })
-const bulletPicker = (page: Page) =>
-  loadForm(page).getByRole('combobox', { name: /^Search bullets/ })
+const bulletPicker = (page: Page) => loadForm(page).getByRole('combobox', { name: /^Search bullets/ })
 
 /** The fixture load open and changed, its draft kept, before the page is left. */
 async function openChangedLoad(page: Page) {

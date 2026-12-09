@@ -28,10 +28,8 @@ const input = {
 }
 
 /** Fails the first iteration with the reason and what the check found, then runs the real one. */
-const failOnce = (
-  reason: Parameters<LogFitInput['fail']>[0],
-  extra: Parameters<LogFitInput['fail']>[2],
-) => vi.mocked(logLeastSquares).mockImplementationOnce((fit) => fit.fail(reason, [0, 0, 0], extra))
+const failOnce = (reason: Parameters<LogFitInput['fail']>[0], extra: Parameters<LogFitInput['fail']>[2]) =>
+  vi.mocked(logLeastSquares).mockImplementationOnce((fit) => fit.fail(reason, [0, 0, 0], extra))
 
 describe('failures of the iteration', () => {
   it('drops the columns the check found without information and fits the rest', () => {
@@ -56,9 +54,7 @@ describe('failures of the iteration', () => {
   it('drops the parameters in the direction of the smallest eigenvalue when ill-conditioned', () => {
     failOnce('ill-conditioned', { conditionNumber: 5e3, direction: [0.7, 0.7, 0.1] })
     const r = fitTruingStrings(input)
-    expect(r.failures).toEqual([
-      { reason: 'ill-conditioned', parameters: ['muzzleVelocity', 'dragFactor'] },
-    ])
+    expect(r.failures).toEqual([{ reason: 'ill-conditioned', parameters: ['muzzleVelocity', 'dragFactor'] }])
     for (const p of r.parameters.slice(0, 2)) {
       expect(p.status).toBe('unresolved')
       expect(p.reasons).toEqual(['fit-failed'])

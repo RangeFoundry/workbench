@@ -8,12 +8,7 @@ import {
   ValueError,
 } from '@rangefoundry/ballistics'
 import type { Bullet, Cartridge } from '@rangefoundry/schema'
-import {
-  bulletListFields,
-  isEstimatedCapacity,
-  loadWaterCapacity,
-  toSi,
-} from '@rangefoundry/schema'
+import { bulletListFields, isEstimatedCapacity, loadWaterCapacity, toSi } from '@rangefoundry/schema'
 import { InputError } from '@rangefoundry/statistics'
 import { bulletDimensions } from '@rangefoundry/svg-drawings/bullet'
 import { chamberOf, seat } from '@rangefoundry/svg-drawings/seating'
@@ -214,17 +209,10 @@ function projectileOf(bullet: Bullet | undefined): Projectile | undefined {
 const seaLevel = standardAtmosphere(0)
 
 /** Codes of `muzzleVelocityFromDownrange` for a drag it flies but no muzzle velocity it finds. */
-const unsolved = [
-  'distanceNotReached',
-  'measuredSpeedTooLow',
-  'muzzleVelocityNotConverged',
-] as const
+const unsolved = ['distanceNotReached', 'measuredSpeedTooLow', 'muzzleVelocityNotConverged'] as const
 
 /** A velocity printed at a distance (`muzzleDistance` above 0) corrected with core's `muzzleVelocityFromDownrange` over the bullet record's drag in the standard atmosphere at sea level, `noBulletDrag` without a drag to fly, the solver's code when it finds no muzzle velocity; a row without a distance is a muzzle value and stays as it is. */
-export function atMuzzle(
-  row: Row,
-  records: Records,
-): Row | { reason: 'noBulletDrag' | (typeof unsolved)[number] } {
+export function atMuzzle(row: Row, records: Records): Row | { reason: 'noBulletDrag' | (typeof unsolved)[number] } {
   if (row.muzzleDistance === undefined || row.muzzleDistance === 0) return row
   const projectile = projectileOf(records.bullets.get(row.bullet))
   if (!projectile) return { reason: 'noBulletDrag' }
@@ -258,13 +246,11 @@ export function outcomes(
     const prediction = predict(row, records, model)
     const capacity = records.capacities.get(row.cartridge)
     // a row refused for a reason checked before the capacity keeps that reason
-    const estimated =
-      capacity && isEstimatedCapacity(capacity) && loadOf(row, measured) === 'noCaseCapacity'
+    const estimated = capacity && isEstimatedCapacity(capacity) && loadOf(row, measured) === 'noCaseCapacity'
     const flag = estimated ? { estimatedCapacity: true as const } : {}
     // the correction applies to a row the model gave a result for, so the other reasons come first
     const corrected = 'velocity' in prediction ? atMuzzle(row, records) : row
-    if ('reason' in corrected)
-      return [{ index, row, split, family, construction, prediction: corrected, ...flag }]
+    if ('reason' in corrected) return [{ index, row, split, family, construction, prediction: corrected, ...flag }]
     return [{ index, row: corrected, split, family, construction, prediction, ...flag }]
   })
 }

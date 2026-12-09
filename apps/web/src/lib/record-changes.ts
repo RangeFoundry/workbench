@@ -22,11 +22,7 @@ export function changedFromRecord(
 }
 
 /** Whether the value a reset gives `key` is a default (followed, of Settings or cited), not a record's. */
-export const resetsToDefault = (
-  key: string,
-  suggestions: Suggestions,
-  origin: Record<string, number> | undefined,
-) =>
+export const resetsToDefault = (key: string, suggestions: Suggestions, origin: Record<string, number> | undefined) =>
   isFollowKey(key)
     ? !suggestions[key]?.fromFirearm
     : (defaultKeys as readonly string[]).includes(key) && origin?.[key] === undefined
@@ -48,8 +44,7 @@ export function recordValuesOf(a: {
     ...a.bullet,
     ...a.specs,
   }
-  for (const key of followKeys)
-    if (key !== 'volume' || !a.seatingOwnsVolume) out[key] = a.suggestions[key]?.si
+  for (const key of followKeys) if (key !== 'volume' || !a.seatingOwnsVolume) out[key] = a.suggestions[key]?.si
   out.firearmMass = a.firearmMass
   return out
 }

@@ -47,29 +47,16 @@ const specs = [
 ] as const satisfies readonly FieldSpec[]
 
 /** From the trajectory's time of flight (`apps/docs/docs/models/exterior-moving-target.md`). */
-export function MovingTarget({
-  points,
-  system,
-}: {
-  points: readonly TrajectoryPoint[]
-  system: UnitSystem
-}) {
+export function MovingTarget({ points, system }: { points: readonly TrajectoryPoint[]; system: UnitSystem }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const [fields, setFields] = useState<Fields>(() => initialFields(specs, system))
   useFieldUnits(specs, system, (update) => setFields((f) => update(f)))
-  const errors = Object.fromEntries(
-    specs.map((s) => [s.key, fieldError(s, fields[s.key], system, i18n)]),
-  )
+  const errors = Object.fromEntries(specs.map((s) => [s.key, fieldError(s, fields[s.key], system, i18n)]))
   const { speed, heading, length } = {
     ...Object.fromEntries(specs.map((s) => [s.key, fields[s.key]?.si])),
   }
-  const ready =
-    !errors.speed &&
-    !errors.heading &&
-    !errors.length &&
-    speed !== undefined &&
-    heading !== undefined
+  const ready = !errors.speed && !errors.heading && !errors.length && speed !== undefined && heading !== undefined
   const rows = ready ? movingTargetRows(points, speed, heading, length) : []
   const lengths = rows.some((r) => r.lengths !== undefined)
   const u = (q: 'range' | 'lineOfSightOffset' | 'correction') => system[q].symbol
@@ -91,9 +78,7 @@ export function MovingTarget({
       {rows.length > 0 && (
         <PanelTable
           label={t('Moving target lead')}
-          caption={t(
-            "Lead for the target's motion during the time of flight to each range (simulation)",
-          )}
+          caption={t("Lead for the target's motion during the time of flight to each range (simulation)")}
           columns={[
             t('Range ({unit})', { unit: u('range') }),
             t('Time (s)'),
@@ -109,9 +94,7 @@ export function MovingTarget({
               <td className="num">{formatNumber(r.time, 3)}</td>
               <td className="num">{formatQuantity('lineOfSightOffset', system, r.lateral)}</td>
               <td className="num">{formatQuantity('correction', system, r.angle)}</td>
-              {lengths && (
-                <td className="num">{r.lengths === undefined ? '' : formatNumber(r.lengths, 1)}</td>
-              )}
+              {lengths && <td className="num">{r.lengths === undefined ? '' : formatNumber(r.lengths, 1)}</td>}
             </tr>
           ))}
         </PanelTable>

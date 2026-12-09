@@ -11,9 +11,7 @@ const projectBase = () => defined(test.info().project.use.baseURL)
 export async function gotoHydrated(page: Page, path: string) {
   // a leading slash would leave the project's base path
   const response = await page.goto(path.replace(/^\//, './'))
-  await page
-    .locator('html[data-hydrated]:not(:has(main h1:not([data-hydrated])))')
-    .waitFor({ state: 'attached' })
+  await page.locator('html[data-hydrated]:not(:has(main h1:not([data-hydrated])))').waitFor({ state: 'attached' })
   return response
 }
 
@@ -25,7 +23,4 @@ export const exported = (path: string) => based(path.replace(/\/?(?=[?#]|$)/, '/
 
 /** Follows a page link of the sidebar from 75em. */
 export const followNav = (page: Page, label: string) =>
-  page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: label, exact: true })
-    .click()
+  page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label, exact: true }).click()

@@ -1,21 +1,13 @@
 import { expect, it } from 'vitest'
 import { withCaseLength } from '../src/lib/cartridge-sheet.ts'
-import {
-  effectiveSpecValues,
-  pmaxBar,
-  recordSpecValues,
-  typedCaseLength,
-  typedSpec,
-} from '../src/lib/record-specs.ts'
+import { effectiveSpecValues, pmaxBar, recordSpecValues, typedCaseLength, typedSpec } from '../src/lib/record-specs.ts'
 
 it('gives the record values in SI and none for a value the record lacks', () => {
   const v = recordSpecValues({ pmax: 3800, caseLength: 51, bulkDensity: 900 })
   expect(v.pmax).toBeCloseTo(3.8e8, 3)
   expect(v.caseLength).toBeCloseTo(0.051, 9)
   expect(v.bulkDensity).toBe(900)
-  expect(
-    recordSpecValues({ pmax: undefined, caseLength: undefined, bulkDensity: undefined }).pmax,
-  ).toBeUndefined()
+  expect(recordSpecValues({ pmax: undefined, caseLength: undefined, bulkDensity: undefined }).pmax).toBeUndefined()
 })
 
 it('lets a typed value above 0 replace the record value, and nothing else', () => {

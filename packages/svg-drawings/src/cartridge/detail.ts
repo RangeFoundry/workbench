@@ -22,8 +22,7 @@ const detailWindowCap = { along: 32, across: 20 }
 /** Room around the region at the detail scale, mm. */
 export const detailMargin = 3
 
-const symbolsOf = ({ annotation: a }: Profile) =>
-  new Set([...a.dimensions, ...a.angles].map((d) => d.symbol))
+const symbolsOf = ({ annotation: a }: Profile) => new Set([...a.dimensions, ...a.angles].map((d) => d.symbol))
 
 /**
  * The details of a side, each only where the side stores its values: A where E, e, R, E1 or delta
@@ -32,20 +31,13 @@ const symbolsOf = ({ annotation: a }: Profile) =>
 export function detailSpecs(side: Side, p: Profile): DetailSpec[] {
   const has = symbolsOf(p)
   const at = (symbol: string) => p.annotation.dimensions.find((d) => d.symbol === symbol)
-  return [headDetail(side, p, has, at), throatDetail(side, p, has, at)].filter(
-    (d): d is DetailSpec => d !== undefined,
-  )
+  return [headDetail(side, p, has, at), throatDetail(side, p, has, at)].filter((d): d is DetailSpec => d !== undefined)
 }
 
 type DimensionOf = (symbol: string) => Dimension | undefined
 
 /** Detail A, the head, where E, e, R, E1 or delta is dimensioned. */
-function headDetail(
-  side: Side,
-  p: Profile,
-  has: Set<string>,
-  at: DimensionOf,
-): DetailSpec | undefined {
+function headDetail(side: Side, p: Profile, has: Set<string>, at: DimensionOf): DetailSpec | undefined {
   const zP1 = at('P1')?.from
   if (!['E', 'e', 'R', 'E1', 'delta'].some((s) => has.has(s)) || zP1 === undefined) return
   const head = p.points.slice(1).filter(([, z]) => z <= zP1 + 1e-9)
@@ -60,8 +52,7 @@ function headDetail(
       px: 6,
     })
     const belt = head.find(([pr]) => R3 !== undefined && Math.abs(pr - R3) < 1e-9)
-    if (belt && P1 !== undefined)
-      sizes.push({ mm: Math.min((R3 as number) - P1, (E as number) - belt[1]), px: 6 })
+    if (belt && P1 !== undefined) sizes.push({ mm: Math.min((R3 as number) - P1, (E as number) - belt[1]), px: 6 })
   }
   // the chamber recess step to P1 at its depth, else the head corner
   const step = side === 'chamber' ? head.findLast(([, z]) => z > 0) : undefined
@@ -71,12 +62,7 @@ function headDetail(
 }
 
 /** Detail B, the chamber throat, where G1 is dimensioned with F and i or with h or s. */
-function throatDetail(
-  side: Side,
-  p: Profile,
-  has: Set<string>,
-  at: DimensionOf,
-): DetailSpec | undefined {
+function throatDetail(side: Side, p: Profile, has: Set<string>, at: DimensionOf): DetailSpec | undefined {
   const { angles, conventions } = p.annotation
   const throat = has.has('F') && has.has('i')
   if (side !== 'chamber' || !at('G1') || !(throat || has.has('h') || has.has('s'))) return
@@ -116,12 +102,10 @@ const segments = (points: SectionPoint[]) =>
 export function detailWindow(spec: DetailSpec, pxPerMm: number, across = detailWindowCap.across) {
   const [r0, z0, r1, z1] = spec.region
   const fits = (k: number) =>
-    (z1 - z0) * k + 2 * detailMargin <= detailWindowCap.along &&
-    (r1 - r0) * k + 2 * detailMargin <= across
+    (z1 - z0) * k + 2 * detailMargin <= detailWindowCap.along && (r1 - r0) * k + 2 * detailMargin <= across
   const kFit = detailScales.findLast(fits) ?? Math.min(...detailScales)
   const kNeed =
-    detailScales.find((k) => spec.sizes.every(({ mm, px }) => mm * k * pxPerMm >= px)) ??
-    Math.max(...detailScales)
+    detailScales.find((k) => spec.sizes.every(({ mm, px }) => mm * k * pxPerMm >= px)) ?? Math.max(...detailScales)
   const k = Math.max(kFit, kNeed)
   const cut = (lo: number, hi: number, at: number, room: number): [number, number] => {
     const [a, b] = [lo * k - detailMargin, hi * k + detailMargin]

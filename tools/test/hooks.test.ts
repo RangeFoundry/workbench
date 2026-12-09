@@ -21,8 +21,7 @@ const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTE
 let repo: string
 const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim()
 
-const git = (cwd: string, ...args: string[]) =>
-  execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
+const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
 
 const install = (cwd = repo, extra: Record<string, string> = {}) =>
   spawnSync(process.execPath, [join(hooks, 'install.mjs')], {
@@ -120,10 +119,7 @@ it('reports a hooks folder it cannot write instead of failing', () => {
 it('finds git on PATH wherever it is installed', () => {
   const bin = join(repo, 'bin')
   mkdirSync(bin)
-  writeFileSync(
-    join(bin, 'git'),
-    `#!/bin/sh\necho used >> "${repo}/git.log"\nexec "${realGit}" "$@"\n`,
-  )
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\necho used >> "${repo}/git.log"\nexec "${realGit}" "$@"\n`)
   chmodSync(join(bin, 'git'), 0o755)
   expect(install(repo, { PATH: bin }).status).toBe(0)
   expect(existsSync(join(repo, 'git.log'))).toBe(true)
@@ -135,9 +131,7 @@ it('does not write an identical stub again and leaves no temporary file', () => 
   const file = join(repo, '.git/hooks/pre-commit')
   chmodSync(file, 0o444)
   expect(install().stdout).toBe('')
-  expect(readdirSync(join(repo, '.git/hooks')).filter((name) => !name.endsWith('.sample'))).toEqual(
-    ['pre-commit'],
-  )
+  expect(readdirSync(join(repo, '.git/hooks')).filter((name) => !name.endsWith('.sample'))).toEqual(['pre-commit'])
 })
 
 it('installs nothing in CI', () => {

@@ -26,23 +26,14 @@ test.describe('with the worker', () => {
       [next, based('/')] as const,
     )
     await expect
-      .poll(() =>
-        page.evaluate(
-          async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state,
-        ),
-      )
+      .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state))
       .toBe('installed')
 
     // the event Vite dispatches when a lazy script fails to load
     await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')))
     const reloaded = page.waitForEvent('load')
-    await page
-      .getByRole('dialog', { name: 'New version' })
-      .getByRole('button', { name: 'Reload' })
-      .click()
+    await page.getByRole('dialog', { name: 'New version' }).getByRole('button', { name: 'Reload' }).click()
     await reloaded
-    expect(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toMatch(
-      /\/sw\.js\?next$/,
-    )
+    expect(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toMatch(/\/sw\.js\?next$/)
   })
 })

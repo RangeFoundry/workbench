@@ -46,8 +46,7 @@ function photoOf({ data, annotations: [{ result: results }] }: z.infer<typeof ta
   }
   const flag = (name: string) => {
     const picked = choice(name)
-    if (picked !== 'yes' && picked !== 'no')
-      throw new Error(`${file}: ${name} is ${picked}, not yes or no`)
+    if (picked !== 'yes' && picked !== 'no') throw new Error(`${file}: ${name} is ${picked}, not yes or no`)
     return picked === 'yes'
   }
   const uncertain = new Set(
@@ -55,8 +54,7 @@ function photoOf({ data, annotations: [{ result: results }] }: z.infer<typeof ta
       .filter((c) => c.from_name === 'uncertain')
       .map((c) => {
         const [picked] = c.value.choices
-        if (picked !== 'uncertain')
-          throw new Error(`${file}: uncertain is ${picked}, not uncertain`)
+        if (picked !== 'uncertain') throw new Error(`${file}: uncertain is ${picked}, not uncertain`)
         return c.id
       }),
   )
@@ -71,9 +69,7 @@ function photoOf({ data, annotations: [{ result: results }] }: z.infer<typeof ta
       .filter((r) => r.type === 'keypointlabels')
       .map((k) => {
         if (k.original_width !== width || k.original_height !== height)
-          throw new Error(
-            `${file}: Label Studio shows it as ${k.original_width} x ${k.original_height} px`,
-          )
+          throw new Error(`${file}: Label Studio shows it as ${k.original_width} x ${k.original_height} px`)
         return {
           x: (k.value.x / 100) * width,
           y: (k.value.y / 100) * height,

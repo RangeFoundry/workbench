@@ -19,8 +19,7 @@ import { defined } from './defined.ts'
 import { fixtureInterior, fixtureLadder, fixtureRecords } from './fixtures/load.ts'
 
 /** Rendered under the English Lingui instance the components read. */
-const markup = (node: ReactNode) =>
-  renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
+const markup = (node: ReactNode) => renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
 
 const system = presetUnits('us')
 const { load } = interiorBody(
@@ -61,9 +60,7 @@ const table = (withLot: boolean, failed?: number) => {
       {
         ...ok,
         steps: charges.map((c, i) =>
-          i === failed
-            ? { charge: c, error: { message: 'no valid run' } }
-            : stepAt(lotLoad(load, lot, 0.03), c),
+          i === failed ? { charge: c, error: { message: 'no valid run' } } : stepAt(lotLoad(load, lot, 0.03), c),
         ),
       },
       english.t,
@@ -76,11 +73,7 @@ const table = (withLot: boolean, failed?: number) => {
         system={system}
         value={(s) => String(s.charge)}
         velocity={(r) => `${r.muzzleVelocity}`}
-        lot={
-          withLot
-            ? { fraction: 0.03, steps: { low: lotSteps('low'), high: lotSteps('high') } }
-            : undefined
-        }
+        lot={withLot ? { fraction: 0.03, steps: { low: lotSteps('low'), high: lotSteps('high') } } : undefined}
       />
     </MantineProvider>,
   )

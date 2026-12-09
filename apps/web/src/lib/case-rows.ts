@@ -32,10 +32,7 @@ export const caseRows = (
   })
 
 /** No maker or product number; the cartridge named by the catalogue or the user's own record. */
-export function userCaseRows(
-  records: readonly UserRecord[],
-  cartridges: ReadonlyMap<string, string>,
-): CaseRow[] {
+export function userCaseRows(records: readonly UserRecord[], cartridges: ReadonlyMap<string, string>): CaseRow[] {
   return records.flatMap((r) => {
     if (r.kind !== 'case') return []
     const ref = parseRef(r.data.cartridge)
@@ -63,13 +60,4 @@ export function userCaseRows(
 
 /** Whether a case row matches the search `query`: manufacturer, name, product number or cartridge. */
 export const caseMatches = (r: CaseRow, query: string) =>
-  matchesQuery(
-    [
-      r.manufacturerName,
-      ...(r.manufacturerAliases ?? []),
-      r.name,
-      r.productNumber,
-      r.cartridgeName,
-    ],
-    query,
-  )
+  matchesQuery([r.manufacturerName, ...(r.manufacturerAliases ?? []), r.name, r.productNumber, r.cartridgeName], query)

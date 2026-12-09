@@ -144,9 +144,7 @@ describe('powderValues', () => {
     expect(powderValues(withStart, { id: 'p1' }, { powder: own }).startPressure).toBe(25e6)
     expect(powderValues(withStart, { id: 'p1' }, { powder: without }).startPressure).toBe(24.3e6)
     // the default of the field, not the start pressure the current powder wrote
-    expect(powderValues(withStart, { id: 'p1' }, { powder: without }, 29.2e6).startPressure).toBe(
-      29.2e6,
-    )
+    expect(powderValues(withStart, { id: 'p1' }, { powder: without }, 29.2e6).startPressure).toBe(29.2e6)
     expect(powderValues(withStart, { id: 'p1' }, { powder: own }, 29.2e6).startPressure).toBe(25e6)
   })
 
@@ -178,13 +176,7 @@ describe('compareKey', () => {
       expect(owner[k], k).toBeTypeOf('number')
       owner[k] = defined(owner[k]) * 1.1
     }
-    for (const k of [
-      'specificEnergy',
-      'vivacity',
-      'exponent',
-      'startPressure',
-      'ignitionPressure',
-    ] as const) {
+    for (const k of ['specificEnergy', 'vivacity', 'exponent', 'startPressure', 'ignitionPressure'] as const) {
       const other = structuredClone(body)
       scale(other, k)
       expect(compareKey(other, { kind: 'typed' }, inputs), k).not.toBe(key)
@@ -281,10 +273,7 @@ describe('postJson', () => {
   })
 
   it('gives no refusal for a deadline, another status or a lost connection', async () => {
-    vi.stubGlobal(
-      'fetch',
-      async () => new Response(JSON.stringify({ message: 'no' }), { status: 404 }),
-    )
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ message: 'no' }), { status: 404 }))
     expect(await postJson('/api/x', {}, new AbortController().signal)).toEqual({ reason: 'no' })
     vi.stubGlobal('fetch', async () => new Response('x', { status: 500 }))
     expect(await postJson('/api/x', {}, new AbortController().signal)).toEqual({
@@ -297,9 +286,7 @@ describe('fetchPowder', () => {
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
   it('gives the record, and undefined for a record the API does not know', async () => {
-    vi.stubGlobal('fetch', async (url: string) =>
-      url.endsWith('/known') ? json({ id: 'known' }) : json({}, 404),
-    )
+    vi.stubGlobal('fetch', async (url: string) => (url.endsWith('/known') ? json({ id: 'known' }) : json({}, 404)))
     const signal = new AbortController().signal
     expect(await fetchPowder('known', signal)).toEqual({ id: 'known' })
     expect(await fetchPowder('gone', signal)).toBeUndefined()
@@ -324,26 +311,19 @@ describe('filters and sort', () => {
   })
 
   it('keeps the rows that match every chosen filter', () => {
-    expect(
-      filterPowderRows(rows, { manufacturerName: 'Bravo', base: '', form: 'ball' }).map(
-        (r) => r.id,
-      ),
-    ).toEqual(['b', 'c'])
-    expect(
-      filterPowderRows(rows, { manufacturerName: 'Bravo', base: 'single', form: '' }).map(
-        (r) => r.id,
-      ),
-    ).toEqual(['b'])
+    expect(filterPowderRows(rows, { manufacturerName: 'Bravo', base: '', form: 'ball' }).map((r) => r.id)).toEqual([
+      'b',
+      'c',
+    ])
+    expect(filterPowderRows(rows, { manufacturerName: 'Bravo', base: 'single', form: '' }).map((r) => r.id)).toEqual([
+      'b',
+    ])
   })
 
   it('sorts by a column with the rows without a value last, in both directions', () => {
     const value = () => (r: (typeof rows)[number]) => r.v
-    expect(sortPowderRows(rows, { column: 'v', dir: 'ascending' }, value).map((r) => r.id)).toEqual(
-      ['c', 'a', 'b'],
-    )
-    expect(
-      sortPowderRows(rows, { column: 'v', dir: 'descending' }, value).map((r) => r.id),
-    ).toEqual(['a', 'c', 'b'])
+    expect(sortPowderRows(rows, { column: 'v', dir: 'ascending' }, value).map((r) => r.id)).toEqual(['c', 'a', 'b'])
+    expect(sortPowderRows(rows, { column: 'v', dir: 'descending' }, value).map((r) => r.id)).toEqual(['a', 'c', 'b'])
     expect(sortPowderRows(rows, undefined, value).map((r) => r.id)).toEqual(['a', 'b', 'c'])
   })
 })
@@ -427,9 +407,7 @@ describe('targetError', () => {
   it('refuses a target above what the API accepts, in the unit shown', () => {
     expect(targetError(3e6 + 1, mpa, en)).toBe('Enter a target of at most 1000000 MPa.')
     expect(targetError(1e12, percent, en)).toBeUndefined()
-    expect(targetError(1e12 + 1, percent, en)).toBe(
-      'Enter a target of at most 1000000000000 % of Pmax.',
-    )
+    expect(targetError(1e12 + 1, percent, en)).toBe('Enter a target of at most 1000000000000 % of Pmax.')
     expect(targetError(Number.POSITIVE_INFINITY, percent, en)).toMatch(/at most/)
   })
 
@@ -493,9 +471,7 @@ describe('computeRows in the target mode', () => {
       if (url.startsWith('/api/powders?'))
         return json({
           total: n,
-          items: Array.from({ length: n }, (_, i) =>
-            summary(i, i > 0, i === shotgunAt ? ['shotgun'] : undefined),
-          ),
+          items: Array.from({ length: n }, (_, i) => summary(i, i > 0, i === shotgunAt ? ['shotgun'] : undefined)),
         })
       if (url.startsWith('/api/powders/')) {
         const id = decodeURIComponent(url.slice('/api/powders/'.length))
@@ -518,40 +494,27 @@ describe('computeRows in the target mode', () => {
     // a load ratio of 1 at 0.9 g/cm3
     const charge = 900 * body.load.chamber.volume
     api(2, async () => json({ ...found, charge }), 0.9)
-    const done = await computeRows(
-      loadRequest as never,
-      loadRequest() as never,
-      target,
-      new AbortController().signal,
-      {
-        start: () => {},
-        done: () => {},
-      },
-    )
+    const done = await computeRows(loadRequest as never, loadRequest() as never, target, new AbortController().signal, {
+      start: () => {},
+      done: () => {},
+    })
     expect(defined(done?.rows[1]).flag).toBeUndefined()
   })
 
   it('computes no shotgun-only powder and says why', async () => {
     const charge = 900 * body.load.chamber.volume
     const requests = api(3, async () => json({ ...found, charge }), 0.9, 1)
-    const done = await computeRows(
-      loadRequest as never,
-      loadRequest() as never,
-      target,
-      new AbortController().signal,
-      { start: () => {}, done: () => {} },
-    )
+    const done = await computeRows(loadRequest as never, loadRequest() as never, target, new AbortController().signal, {
+      start: () => {},
+      done: () => {},
+    })
     expect(requests).toHaveLength(1)
     expect(defined(done?.rows[1]).reason).toBe('Not a metallic-cartridge powder')
     expect(defined(done?.rows[2]).values).toBeDefined()
   })
 
   it('stops after the first answer that the cartridge has no comparable limit', async () => {
-    const requests = api(
-      40,
-      async () => json({ reason: 'noComparableLimit', message: 'x has no CIP Pmax' }, 422),
-      0.9,
-    )
+    const requests = api(40, async () => json({ reason: 'noComparableLimit', message: 'x has no CIP Pmax' }, 422), 0.9)
     const done = await computeRows(
       loadRequest as never,
       loadRequest() as never,
@@ -584,22 +547,14 @@ describe('computeRows in the target mode', () => {
       0.9,
     )
     const rows: number[] = []
-    const done = await computeRows(
-      loadRequest as never,
-      loadRequest() as never,
-      target,
-      abort.signal,
-      {
-        start: () => {},
-        done: (_n, _total, now) => rows.push(now().length),
-      },
-    )
+    const done = await computeRows(loadRequest as never, loadRequest() as never, target, abort.signal, {
+      start: () => {},
+      done: (_n, _total, now) => rows.push(now().length),
+    })
     expect(done?.noLimit).toBeUndefined()
     expect(requests.length).toBeLessThanOrEqual(3 + 3)
     // every row computed before the cancel is a value row, none a "not computed" row of the cut answer
-    expect(done?.rows.every((r) => r.values || r.reason === 'No fitted model parameters')).toBe(
-      true,
-    )
+    expect(done?.rows.every((r) => r.values || r.reason === 'No fitted model parameters')).toBe(true)
     expect(rows.at(-1)).toBeLessThan(30)
   })
 })

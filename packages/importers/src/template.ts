@@ -1,12 +1,6 @@
 // The RangeFoundry CSV template: delimited text whose first row names the columns.
 import { refuse } from './diagnostics.ts'
-import {
-  type ColumnMap,
-  type Delimiter,
-  detectDelimiter,
-  parseDelimitedRows,
-  splitCells,
-} from './generic.ts'
+import { type ColumnMap, type Delimiter, detectDelimiter, parseDelimitedRows, splitCells } from './generic.ts'
 import type { ChronoImport, ChronoParserOptions, SessionCandidate } from './result.ts'
 import { splitLines } from './text.ts'
 
@@ -18,9 +12,7 @@ export interface TemplateOptions extends ChronoParserOptions {
 
 const templateNames = ['string', 'velocity', 'velocityUnit', 'coldBore', 'excluded'] as const
 
-function templateHeader(
-  text: string,
-): { names: (typeof templateNames)[number][]; delimiter: Delimiter } | undefined {
+function templateHeader(text: string): { names: (typeof templateNames)[number][]; delimiter: Delimiter } | undefined {
   const first = splitLines(text).find((l) => l.trim())
   if (first === undefined) return undefined
   const delimiter = detectDelimiter([first])
@@ -46,10 +38,5 @@ export function parseRangeFoundryCsv(text: string, options: TemplateOptions = {}
   if (!h) refuse('notTemplate', { columns: templateNames })
   const columns: ColumnMap = { velocity: 'velocity' }
   for (const n of h.names) columns[n] = n
-  return parseDelimitedRows(
-    'rangefoundry-csv',
-    text,
-    { ...options, columns, delimiter: h.delimiter },
-    true,
-  )
+  return parseDelimitedRows('rangefoundry-csv', text, { ...options, columns, delimiter: h.delimiter }, true)
 }

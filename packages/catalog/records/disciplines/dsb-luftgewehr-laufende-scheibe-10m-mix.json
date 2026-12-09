@@ -46,27 +46,12 @@
       {
         "source": "dsb-sportordnung-2027",
         "page": "0.21, Teil 0 Seite 84, PDF p. 102 (row 4.15)",
-        "fields": [
-          "name",
-          "number",
-          "federation",
-          "section",
-          "page",
-          "distance",
-          "category",
-          "caliberClasses"
-        ]
+        "fields": ["name", "number", "federation", "section", "page", "distance", "category", "caliberClasses"]
       },
       {
         "source": "dsb-sportordnung-2027",
         "page": "0.21, Teil 0 Seite 84, PDF p. 102 (row 4.15)",
-        "fields": [
-          "rules.firearm",
-          "rules.actions",
-          "rules.positions",
-          "rules.sights",
-          "rules.timeLimits"
-        ],
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.sights", "rules.timeLimits"],
         "note": "Open sights, telescopic sight allowed. The equipment table lists any sight."
       },
       {

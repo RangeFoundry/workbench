@@ -5,9 +5,7 @@ import { safetyAck } from './nav.ts'
 // a first visit: nothing accepted yet
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test('the Safety notice must be accepted on the first visit and stays accepted', async ({
-  page,
-}) => {
+test('the Safety notice must be accepted on the first visit and stays accepted', async ({ page }) => {
   await page.goto('./workbench')
   const dialog = page.getByRole('dialog', { name: 'Safety notice' })
   await expect(dialog).toBeVisible()
@@ -55,13 +53,8 @@ test('Decline leaves the site for the empty page, naming no other site', async (
   expect(away).toEqual([])
 })
 
-test('the yellow Safety button of the top bar opens the Safety notice; print hides it', async ({
-  page,
-}) => {
-  await page.addInitScript(([value, store]) => localStorage.setItem(store, value), [
-    safetyAck,
-    'safety-ack',
-  ] as const)
+test('the yellow Safety button of the top bar opens the Safety notice; print hides it', async ({ page }) => {
+  await page.addInitScript(([value, store]) => localStorage.setItem(store, value), [safetyAck, 'safety-ack'] as const)
   const dialog = page.getByRole('dialog', { name: 'Safety notice' })
   // the page bar from 75em, the phone top bar below, both named by their text
   for (const [width, bar, name, label] of [
@@ -70,10 +63,7 @@ test('the yellow Safety button of the top bar opens the Safety notice; print hid
   ] as const) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('./cartridges')
-    const button = page
-      .locator(bar)
-      .getByRole('button', { name, exact: true })
-      .locator('visible=true')
+    const button = page.locator(bar).getByRole('button', { name, exact: true }).locator('visible=true')
     await expect(button).toHaveText(label)
     await page.emulateMedia({ media: 'print' })
     await expect(button).toHaveCount(0)
@@ -95,9 +85,7 @@ test('at 390 x 640 I accept and Decline are in view without scrolling', async ({
     await expect(dialog.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
 })
 
-test('the buttons of the Safety notice pass the axe contrast check in light and dark', async ({
-  page,
-}) => {
+test('the buttons of the Safety notice pass the axe contrast check in light and dark', async ({ page }) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     await page.goto('./powders')
@@ -115,13 +103,8 @@ test('the buttons of the Safety notice pass the axe contrast check in light and 
   }
 })
 
-test('the Safety buttons pass the axe contrast check in light and dark at 1280 and 390 px', async ({
-  page,
-}) => {
-  await page.addInitScript(([value, store]) => localStorage.setItem(store, value), [
-    safetyAck,
-    'safety-ack',
-  ] as const)
+test('the Safety buttons pass the axe contrast check in light and dark at 1280 and 390 px', async ({ page }) => {
+  await page.addInitScript(([value, store]) => localStorage.setItem(store, value), [safetyAck, 'safety-ack'] as const)
   for (const colorScheme of ['light', 'dark'] as const)
     for (const width of [1280, 390]) {
       await page.emulateMedia({ colorScheme })

@@ -61,15 +61,12 @@ export function ScanLabelDialog({
     const stored = await storedRecords().catch(() => undefined)
     // closed while the store was read: no load opens
     if (!isOpen.current) return
-    if (!stored)
-      return show('error', (t) => t('The saved loads could not be read from this browser.'))
+    if (!stored) return show('error', (t) => t('The saved loads could not be read from this browser.'))
     const found = labelledLoad(id, stored)
     if (found === 'invalid') show('error', (t) => t('This load is saved here but cannot be read.'))
     else if (found === 'missing')
       show('warning', (t) =>
-        t(
-          'This load is not saved in this browser: export it where it was saved and import the file here.',
-        ),
+        t('This load is not saved in this browser: export it where it was saved and import the file here.'),
       )
     else {
       show()
@@ -86,9 +83,7 @@ export function ScanLabelDialog({
     show()
     setBusy(true)
     try {
-      await openText(await readPhoto(file), (t) =>
-        t('No box label code found in this photo. Hold the camera closer.'),
-      )
+      await openText(await readPhoto(file), (t) => t('No box label code found in this photo. Hold the camera closer.'))
     } catch (e) {
       show('error', (t) => t('The photo could not be read: {error}', { error: errorText(e) }))
     } finally {
@@ -108,9 +103,7 @@ export function ScanLabelDialog({
       // closed, gone or replaced by a photo while the browser asked for the camera
       if (s) setCamera(s)
     } catch {
-      show('warning', (t) =>
-        t('The camera could not be started. Take a photo or type the label text instead.'),
-      )
+      show('warning', (t) => t('The camera could not be started. Take a photo or type the label text instead.'))
     }
   }
 
@@ -172,9 +165,7 @@ export function ScanLabelDialog({
           onSubmit={(e) => {
             e.preventDefault()
             void openText(text, (t) =>
-              t(
-                "No box label code found in this text. Type the line printed under the code, or the load's id.",
-              ),
+              t("No box label code found in this text. Type the line printed under the code, or the load's id."),
             )
           }}
         >

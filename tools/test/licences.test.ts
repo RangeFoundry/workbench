@@ -81,9 +81,7 @@ it('fails on a license outside the list and on no license, not on an excepted pa
     { name: 'odd', version: '1.0.0', license: 'MIT AND' },
     { name: '@s/data', version: '1.0.0', license: 'CC-BY-4.0' },
   ]
-  const policy = readPolicy(
-    'allow-licenses: [MIT]\nallow-dependencies-licenses:\n  - pkg:npm/%40s/data # data only\n',
-  )
+  const policy = readPolicy('allow-licenses: [MIT]\nallow-dependencies-licenses:\n  - pkg:npm/%40s/data # data only\n')
   expect(problems(packages, policy)).toEqual([
     'gpl@1.0.0: GPL-3.0-only is not in allow-licenses',
     'none@1.0.0: no license declared',
@@ -121,22 +119,17 @@ it('writes the NOTICE block with one line per package', () => {
 
 it('names an unbalanced bracket and an operator or bracket where a license belongs', () => {
   expect(() => satisfies('(MIT', allowed)).toThrow('unbalanced brackets in "(MIT"')
-  expect(() => satisfies('MIT MIT', allowed)).toThrow(
-    'cannot read the license expression "MIT MIT"',
-  )
+  expect(() => satisfies('MIT MIT', allowed)).toThrow('cannot read the license expression "MIT MIT"')
   for (const bad of ['AND MIT', 'MIT OR AND', 'MIT OR OR', 'MIT AND WITH', ')', 'MIT OR )'])
-    expect(() => satisfies(bad, allowed), bad).toThrow(
-      `cannot read the license expression "${bad}"`,
-    )
+    expect(() => satisfies(bad, allowed), bad).toThrow(`cannot read the license expression "${bad}"`)
 })
 
-const ids = (found: { name: string; version: string }[]) =>
-  found.map((p) => `${p.name}@${p.version}`)
+const ids = (found: { name: string; version: string }[]) => found.map((p) => `${p.name}@${p.version}`)
 
 it('fails on a platform package that notShipped does not name', () => {
-  expect(() =>
-    shippedPackages(lock, licenses('a@1.0.0'), ['apps/web'], (name) => name === 'sharp'),
-  ).toThrow('bin-linux@1.0.0 is a platform package in a shipped closure')
+  expect(() => shippedPackages(lock, licenses('a@1.0.0'), ['apps/web'], (name) => name === 'sharp')).toThrow(
+    'bin-linux@1.0.0 is a platform package in a shipped closure',
+  )
 })
 
 it('leaves out sharp and the @img scope by default and starts from the API and the web app', () => {
@@ -186,18 +179,12 @@ it('follows a version with resolved peers to its snapshot and lists it once, pas
 
 it('refuses a policy whose lists are no lists of text or name no npm package', () => {
   expect(readPolicy('allow-licenses: [MIT]\n').excepted).toEqual(new Set())
-  expect(() => readPolicy('allow-licenses: MIT\n')).toThrow(
-    'allow-licenses must be a list of strings',
+  expect(() => readPolicy('allow-licenses: MIT\n')).toThrow('allow-licenses must be a list of strings')
+  expect(() => readPolicy('allow-licenses: [MIT, 3]\n')).toThrow('allow-licenses must be a list of strings')
+  expect(() => readPolicy('allow-licenses: [MIT]\nallow-dependencies-licenses: [pkg:maven/a]\n')).toThrow(
+    'pkg:maven/a: only pkg:npm/ and pkg:pypi/ entries',
   )
-  expect(() => readPolicy('allow-licenses: [MIT, 3]\n')).toThrow(
-    'allow-licenses must be a list of strings',
-  )
-  expect(() =>
-    readPolicy('allow-licenses: [MIT]\nallow-dependencies-licenses: [pkg:maven/a]\n'),
-  ).toThrow('pkg:maven/a: only pkg:npm/ and pkg:pypi/ entries')
-  expect(
-    readPolicy('allow-licenses: [MIT]\nallow-dependencies-licenses: [pkg:pypi/a]\n').excepted,
-  ).toEqual(new Set())
+  expect(readPolicy('allow-licenses: [MIT]\nallow-dependencies-licenses: [pkg:pypi/a]\n').excepted).toEqual(new Set())
 })
 
 it('takes a reason comment without a space after the hash, and reads no comment line as an entry', () => {

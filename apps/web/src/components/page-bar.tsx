@@ -3,15 +3,7 @@ import { useLingui } from '@lingui/react'
 import { ActionIcon, Tooltip } from '@mantine/core'
 import { useMediaQuery, useMounted } from '@mantine/hooks'
 import { Ellipsis } from 'lucide-react'
-import {
-  type CSSProperties,
-  createContext,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { type CSSProperties, createContext, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { usePageHost } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { tipEvents } from '../lib/theme.ts'
@@ -26,13 +18,7 @@ loadEnglish(englishMessages)
 export const BarStatus = createContext<HTMLElement | null | undefined>(undefined)
 
 /** A status only once mounted, as a streamed copy React has not swapped in yet (a hidden `S:` segment) holds no second status; `widest` sets its width from 48em, so what follows never moves. */
-export function BarCount({
-  children,
-  widest,
-}: {
-  children: ReactNode
-  widest?: string | undefined
-}) {
+export function BarCount({ children, widest }: { children: ReactNode; widest?: string | undefined }) {
   return (
     <span
       role={useMounted() ? 'status' : undefined}
@@ -97,11 +83,7 @@ function PageTitle({
   hydrated: boolean
 }) {
   return (
-    <h1
-      title={title}
-      className={hidden ? 'visually-hidden' : undefined}
-      data-hydrated={hydrated || undefined}
-    >
+    <h1 title={title} className={hidden ? 'visually-hidden' : undefined} data-hydrated={hydrated || undefined}>
       {short && short !== title ? (
         <>
           <span className="page-title-long">{title}</span>
@@ -222,12 +204,7 @@ export function PageBar({
       </div>
       {/* the line wraps; a shortened part's whole text on hover and tap and in the name, as its words are no Tab stop */}
       <Tooltip label={full} events={tipEvents} multiline maw={320} disabled={!full}>
-        <div
-          className="page-bar-status"
-          ref={setStatusLine}
-          role="note"
-          aria-label={full || undefined}
-        >
+        <div className="page-bar-status" ref={setStatusLine} role="note" aria-label={full || undefined}>
           {/* the File menu's state text sets the line height of a final status: the same class here */}
           {status ?? (reserve ? <span className="file-state">{'\u00a0'}</span> : undefined)}
         </div>
@@ -257,15 +234,9 @@ export function PageBar({
             className="page-bar-actions"
             // a chosen action closes it, a menu item in its portal too (React events bubble through portals), not a button that opens a menu or a dialog, which returns to it
             onClick={(e) => {
-              const t =
-                e.target instanceof Element ? e.target.closest('button, [role="menuitem"]') : null
+              const t = e.target instanceof Element ? e.target.closest('button, [role="menuitem"]') : null
               // an aria-disabled action does nothing: the panel stays, its tooltip says why
-              if (
-                open &&
-                t &&
-                !t.hasAttribute('aria-haspopup') &&
-                t.getAttribute('aria-disabled') !== 'true'
-              )
+              if (open && t && !t.hasAttribute('aria-haspopup') && t.getAttribute('aria-disabled') !== 'true')
                 setOpen(false)
             }}
           >
@@ -273,13 +244,7 @@ export function PageBar({
           </div>
         </>
       )}
-      {reserve && (
-        <ActionIcon
-          className="page-bar-toggle"
-          variant="default"
-          style={{ visibility: 'hidden' }}
-        />
-      )}
+      {reserve && <ActionIcon className="page-bar-toggle" variant="default" style={{ visibility: 'hidden' }} />}
       {/* on every page from 75em; below it the top bar's icon button (site-header.tsx) */}
       <SafetyBarButton className="page-bar-safety" />
       {/* from 75em the top bar's Report, repository and theme buttons, after the actions as shown */}

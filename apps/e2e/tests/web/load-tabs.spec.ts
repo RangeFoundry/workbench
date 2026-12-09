@@ -17,9 +17,7 @@ const secondLoad = {
 const charge = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Charge mass/ })
 const tabs = (page: Page) => page.getByRole('tablist', { name: 'All open loads' }).getByRole('tab')
 const tab = (page: Page, name: string) =>
-  page
-    .getByRole('tablist', { name: 'All open loads' })
-    .getByRole('tab', { name: new RegExp(`^${name}`) })
+  page.getByRole('tablist', { name: 'All open loads' }).getByRole('tab', { name: new RegExp(`^${name}`) })
 const draftState = (page: Page) =>
   expect(page.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
 
@@ -56,10 +54,7 @@ const storedCharges = (page: Page) =>
 async function openStored(page: Page, name: string) {
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect(tab(page, name)).toHaveAttribute('aria-selected', 'true')
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2, { timeout: 15_000 })
 }
@@ -93,9 +88,7 @@ test('Save and close keeps the load in this browser', async ({ page }) => {
     .toEqual({ [fixtureLoad.name]: { value: 2.45 }, [secondLoad.name]: fixtureLoad.data.charge })
 })
 
-test('Undo brings a closed tab back with its draft, and a reload restores every tab', async ({
-  page,
-}) => {
+test('Undo brings a closed tab back with its draft, and a reload restores every tab', async ({ page }) => {
   await twoDrafts(page)
   await page.locator('.load-tab').first().locator('.load-close').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Close without saving' }).click()
@@ -132,9 +125,7 @@ for (const [width, height] of [
   [390, 844],
   [1280, 900],
 ] as const) {
-  test(`every result tab is in its row at ${width} px, before and after the first run`, async ({
-    page,
-  }) => {
+  test(`every result tab is in its row at ${width} px, before and after the first run`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./workbench')
     await openSavedLoad(page)

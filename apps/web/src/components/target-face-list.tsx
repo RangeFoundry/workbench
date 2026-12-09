@@ -9,21 +9,8 @@ import { plainNumber } from '../i18n/number.ts'
 import { facetNames } from '../lib/facets.ts'
 import { listTitles } from '../lib/list-titles.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
-import {
-  countOrigins,
-  designerHref,
-  inOrigins,
-  onlyText,
-  originNames,
-  readOrigins,
-} from '../lib/sources.ts'
-import {
-  faceFacetKeys,
-  faceFacets,
-  type TargetFaceRow,
-  targetFaceMatches,
-  userFaceRows,
-} from '../lib/target-faces.ts'
+import { countOrigins, designerHref, inOrigins, onlyText, originNames, readOrigins } from '../lib/sources.ts'
+import { faceFacetKeys, faceFacets, type TargetFaceRow, targetFaceMatches, userFaceRows } from '../lib/target-faces.ts'
 import { formatQuantity } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/target-face-list.json' with { type: 'json' }
 import { DirectoryPage } from './directory-page.tsx'
@@ -53,16 +40,9 @@ export function TargetFaceList({
   const [state, set, clear] = useListState(faceFacetKeys)
   const filters = useDeferredValue(state)
   // to 2 decimals: 50 yd is 45.72 m
-  const distance = useCallback(
-    (m: number) => plainNumber(Number(system.range.fromSi(m).toFixed(2))),
-    [system],
-  )
+  const distance = useCallback((m: number) => plainNumber(Number(system.range.fromSi(m).toFixed(2))), [system])
   const facets = useMemo(
-    () =>
-      faceFacets(
-        new Map(disciplines.map((d) => [d.id, d.name])),
-        (m) => `${distance(m)} ${system.range.symbol}`,
-      ),
+    () => faceFacets(new Map(disciplines.map((d) => [d.id, d.name])), (m) => `${distance(m)} ${system.range.symbol}`),
     [disciplines, distance, system],
   )
   const searched = useMemo(
@@ -149,11 +129,7 @@ export function TargetFaceList({
       total={items.length}
       actions={
         <>
-          <Button
-            component={Link}
-            href="/targets/designer"
-            leftSection={<Plus aria-hidden="true" />}
-          >
+          <Button component={Link} href="/targets/designer" leftSection={<Plus aria-hidden="true" />}>
             {i18n._({ id: 'targets.new', message: 'New target' })}
           </Button>
           <UnitsIconButton />
@@ -194,9 +170,7 @@ export function TargetFaceList({
           sort={state.sort}
           onSort={(sort) => set({ sort })}
           phoneAction={(r, tabIndex) =>
-            r.origin === 'user' ? (
-              <DeleteRow row={r} name={r.name} onDelete={removeRow} tabIndex={tabIndex} />
-            ) : null
+            r.origin === 'user' ? <DeleteRow row={r} name={r.name} onDelete={removeRow} tabIndex={tabIndex} /> : null
           }
           breakBefore={state.sort ? undefined : (r, previous) => r.origin !== previous.origin}
           empty={<EmptyList noun="target faces" filters={filterText(named)} onClear={clear} />}

@@ -20,14 +20,10 @@ export interface PublishedRows {
 const id = (ref: string) => parseRef(ref)?.id ?? ref
 
 /** The id of the stand-in bullet of a cartridge and a printed bullet mass (g). */
-export const standInId = (cartridge: string, mass: number) =>
-  `stand-in-${cartridge}-${Math.round(mass * 1000)}mg`
+export const standInId = (cartridge: string, mass: number) => `stand-in-${cartridge}-${Math.round(mass * 1000)}mg`
 
 /** Maker tables only, never one customers sent (`producedBy: customer`), and no row for a load without a powder record or a cartridge outside `cartridges`: `charge`, `velocity` (as printed, at the printed point) and `coal` from their `value`, `pressure` only with a value in bar (a crusher figure keeps its velocity only) and `pressureBasis` from its `method` (`unstated` without), `muzzleDistance` (m) from `velocity.point.distance`, `barrel` and `bullet` (else {@link standInId} with the printed mass as `bulletMass`), `printedBullet` the bullet as printed, `table` the file id, `line` the charge's position in its file. */
-export function rowsFromPublished(
-  files: readonly PublishedLoads[],
-  cartridges?: ReadonlySet<string>,
-): PublishedRows {
+export function rowsFromPublished(files: readonly PublishedLoads[], cartridges?: ReadonlySet<string>): PublishedRows {
   const rows: Row[] = []
   const skipped: Partial<Record<SkipReason, number>> = {}
   const skip = (reason: SkipReason, n = 1) => {
@@ -89,11 +85,7 @@ function rowOf(
 }
 
 /** The rows of one maker table. */
-function fileRows(
-  file: PublishedLoads,
-  cartridge: string,
-  skip: (reason: SkipReason) => void,
-): Row[] {
+function fileRows(file: PublishedLoads, cartridge: string, skip: (reason: SkipReason) => void): Row[] {
   const rows: Row[] = []
   let line = 0
   for (const load of file.loads)
@@ -119,9 +111,7 @@ const det = ([a0, a1, a2]: Vector, [b0, b1, b2]: Vector, [c0, c1, c2]: Vector) =
   a0 * (b1 * c2 - b2 * c1) - b0 * (a1 * c2 - a2 * c1) + c0 * (a1 * b2 - a2 * b1)
 
 /** The bullet length (mm) for a mass (g) and diameter (mm): the log-linear least-squares fit ln L = a + b ln m + c ln d over every bullet record with a length, from the normal equations; undefined with fewer than 3 such records or a singular system. */
-export function lengthModel(
-  bullets: Iterable<Bullet>,
-): ((mass: number, diameter: number) => number) | undefined {
+export function lengthModel(bullets: Iterable<Bullet>): ((mass: number, diameter: number) => number) | undefined {
   const points = [...bullets].flatMap((b) =>
     b.length && b.diameter
       ? [
@@ -147,8 +137,7 @@ export function lengthModel(
   const a = det(rhs, c1, c2) / d
   const b = det(c0, rhs, c2) / d
   const c = det(c0, c1, rhs) / d
-  return (mass: number, diameter: number) =>
-    Math.exp(a + b * Math.log(mass) + c * Math.log(diameter))
+  return (mass: number, diameter: number) => Math.exp(a + b * Math.log(mass) + c * Math.log(diameter))
 }
 
 /** As `apps/docs/docs/models/validation.md` takes them: a stand-in bullet per cartridge and printed mass ({@link standInId}: the cartridge's smallest G1, the printed mass and the length of {@link lengthModel}; no construction or drag, so a stand-in row printed at a distance stays uncorrected), and a row without a barrel length the median printed barrel of its cartridge, else 610 mm for a case (L3) longer than 33 mm and 120 mm for a shorter one; adds the stand-ins to `records.bullets`. */
@@ -180,8 +169,7 @@ function caseBarrel(caseLength: number | undefined): number | undefined {
 function withBarrels(rows: readonly Row[], records: Records): Row[] {
   const barrels = new Map<string, number[]>()
   for (const r of rows)
-    if (r.barrel !== undefined)
-      barrels.set(r.cartridge, [...(barrels.get(r.cartridge) ?? []), r.barrel])
+    if (r.barrel !== undefined) barrels.set(r.cartridge, [...(barrels.get(r.cartridge) ?? []), r.barrel])
   return rows.map((r) => {
     if (r.barrel !== undefined) return r
     const median = percentile(barrels.get(r.cartridge) ?? [], 0.5)
@@ -202,9 +190,7 @@ function standIn(bulletId: string, mass: number, diameter: number, length: numbe
     length: { value: length },
     provenance: {
       kind: 'derived',
-      sources: [
-        { title: 'Stand-in of the command line: cartridge G1, printed mass, modeled length' },
-      ],
+      sources: [{ title: 'Stand-in of the command line: cartridge G1, printed mass, modeled length' }],
     },
   }
 }

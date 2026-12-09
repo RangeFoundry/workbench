@@ -2,11 +2,7 @@ import type { CatalogueCase } from '@rangefoundry/schema'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import type { CartridgeDetail } from '../lib/api-types.ts'
-import {
-  fetchManufacturerNames,
-  type ManufacturerNames,
-  productLabel,
-} from '../lib/manufacturers.ts'
+import { fetchManufacturerNames, type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { caseRowGroups, caseStrip } from '../lib/record-fields.ts'
 import { refId } from '../lib/record-metadata.ts'
 import englishMessages from '../locales/en/components/case-record-page.json' with { type: 'json' }

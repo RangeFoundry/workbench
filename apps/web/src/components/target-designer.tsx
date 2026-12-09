@@ -63,8 +63,7 @@ const notHeldText = /*i18n*/ {
 }
 
 /** The catalogue faces that match `text`, best first: `GET /target-faces` takes no query. */
-const findFaces = async (text: string, limit: number) =>
-  listMatches(await catalogueSummaries(), text, limit, faceKeys)
+const findFaces = async (text: string, limit: number) => listMatches(await catalogueSummaries(), text, limit, faceKeys)
 
 const ruleOptions: { value: InnerRule; label: MessageDescriptor }[] = [
   { value: '', label: /*i18n*/ { id: 'targetDesigner.notStated', message: 'Not stated' } },
@@ -115,9 +114,7 @@ export function TargetDesigner() {
   const [recordId, setRecordId] = useState(newId)
   const menu = useRef<FileMenuHandle>(null)
   const [linkFailure, setLinkFailure] = useState<MessageDescriptor>()
-  useRecordLink('targetFaceDesign', menu, (m) =>
-    setLinkFailure(m === recordLoadingText ? undefined : m),
-  )
+  useRecordLink('targetFaceDesign', menu, (m) => setLinkFailure(m === recordLoadingText ? undefined : m))
   const data = useMemo(() => fileData(design), [design])
   const key = namedKey(data, design.name)
   const edited = key !== blankKey
@@ -289,9 +286,7 @@ export function TargetDesigner() {
             }
             data={colourOptions(part, i18n)}
             value={r[part]}
-            onChange={(e) =>
-              dispatch({ type: 'colour', id: r.id, part, value: e.currentTarget.value })
-            }
+            onChange={(e) => dispatch({ type: 'colour', id: r.id, part, value: e.currentTarget.value })}
           />
         ))}
       </div>

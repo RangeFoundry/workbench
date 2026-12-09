@@ -28,9 +28,7 @@ describe('translator', () => {
 
   it('shows a text the catalogue lacks as written, never a key or a blank', () => {
     expect(german.t('A text no catalogue has')).toBe('A text no catalogue has')
-    expect(german.t('A {thing} no catalogue has', { thing: 'text' })).toBe(
-      'A text no catalogue has',
-    )
+    expect(german.t('A {thing} no catalogue has', { thing: 'text' })).toBe('A text no catalogue has')
     expect(german.tn(1, 'One {count} thing', 'Many {count} things')).toBe('One 1 thing')
     expect(german.tn(2, 'One {count} thing', 'Many {count} things')).toBe('Many 2 things')
   })
@@ -48,16 +46,8 @@ describe('translator', () => {
   })
 
   it('picks the plural form of the language shown', () => {
-    expect([0, 1, 2].map((n) => german.tn(n, ...count))).toEqual([
-      '0 Datensätze',
-      '1 Datensatz',
-      '2 Datensätze',
-    ])
-    expect([0, 1, 2].map((n) => english.tn(n, ...count))).toEqual([
-      '0 records',
-      '1 record',
-      '2 records',
-    ])
+    expect([0, 1, 2].map((n) => german.tn(n, ...count))).toEqual(['0 Datensätze', '1 Datensatz', '2 Datensätze'])
+    expect([0, 1, 2].map((n) => english.tn(n, ...count))).toEqual(['0 records', '1 record', '2 records'])
   })
 
   it('falls back to the other form when the entry lacks the category', () => {

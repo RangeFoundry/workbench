@@ -43,9 +43,7 @@ const validRange = ({ start, count }: DataQuery['range']) =>
 
 /** The rows that pass `filters`, sorted by `sorting`; equal rows keep their order. */
 function matching<Row>(rows: readonly Row[], columns: ArrayColumns<Row>, query: DataQuery): Row[] {
-  const found = rows.filter((row) =>
-    query.filters.every(({ id, value }) => columns.matches(row, id, value)),
-  )
+  const found = rows.filter((row) => query.filters.every(({ id, value }) => columns.matches(row, id, value)))
   if (query.sorting.length === 0) return found
   // each row's keys once, then a stable sort of them
   const keyed = found.map((row) => ({
@@ -63,13 +61,8 @@ function matching<Row>(rows: readonly Row[], columns: ArrayColumns<Row>, query: 
 }
 
 /** For small tables and as the reference of the contract; the rows that pass the filters, sorted, are kept for the next query with the same filter and sort arrays, which a scrolling table asks. */
-export function arraySource<Row>(
-  rows: readonly Row[],
-  columns: ArrayColumns<Row>,
-): DataSource<Row> {
-  let last:
-    | { filters: DataQuery['filters']; sorting: DataQuery['sorting']; rows: Row[] }
-    | undefined
+export function arraySource<Row>(rows: readonly Row[], columns: ArrayColumns<Row>): DataSource<Row> {
+  let last: { filters: DataQuery['filters']; sorting: DataQuery['sorting']; rows: Row[] } | undefined
   return {
     query: (query, signal) => {
       if (signal?.aborted) return Promise.reject(signal.reason)

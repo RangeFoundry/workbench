@@ -33,12 +33,7 @@ const arcSegs = (c: Arc, n = 12): LineSegment[] =>
  * leaves a conflict, the layout without the corner rooms of the radii is taken if it has fewer.
  * `horizontal` is the part-frame direction that reads level on the medium (angle labels).
  */
-export function annotate(
-  part: Part,
-  em: number,
-  horizontal: PartPoint,
-  axis: [number, number],
-): Layout {
+export function annotate(part: Part, em: number, horizontal: PartPoint, axis: [number, number]): Layout {
   const best = (frontOnAxis: boolean) => {
     const kept = layOut(part, em, horizontal, axis, true, frontOnAxis)
     if (kept.residual < 1) return kept
@@ -51,22 +46,17 @@ export function annotate(
     return angled.residual < better.residual ? angled : better
   }
   const radii = new Set(part.annotation.radii.map((r) => r.symbol))
-  const leaders = ({ layout }: { layout: Layout }) =>
-    layout.segs.filter((s) => s.leader && radii.has(s.owner))
+  const leaders = ({ layout }: { layout: Layout }) => layout.segs.filter((s) => s.leader && radii.has(s.owner))
   const crossing = (l: { layout: Layout }) => leaders(l).filter((s) => s.a[1] * s.b[1] < 0).length
   const long = (l: { layout: Layout }) =>
     leaders(l).filter(
-      (s) =>
-        Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) >
-        (3 * face.radiusLeaderLength * em) / face.baseEm,
+      (s) => Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) > (3 * face.radiusLeaderLength * em) / face.baseEm,
     ).length
   const first = best(false)
   if (!crossing(first) || !part.annotation.dimensions.some((d) => d.front)) return first.layout
   // a G1 text beside the mouth can leave a radius only the mirrored corner; on the axis past S it does not
   const onAxis = best(true)
-  return crossing(onAxis) < crossing(first) &&
-    long(onAxis) <= long(first) &&
-    onAxis.residual <= first.residual
+  return crossing(onAxis) < crossing(first) && long(onAxis) <= long(first) && onAxis.residual <= first.residual
     ? onAxis.layout
     : first.layout
 }
@@ -103,8 +93,7 @@ function layOut(
   const { labels, segs, arcs, tips, across, spans, commit, pick, place } = placer
   layoutDiameters(placer, layoutLanes(placer, frontOnAxis))
   // angles first where radii first left a text in a conflict (`annotate`)
-  for (const pass of anglesFirst ? [layoutAngles, layoutRadii] : [layoutRadii, layoutAngles])
-    pass(placer)
+  for (const pass of anglesFirst ? [layoutAngles, layoutRadii] : [layoutRadii, layoutAngles]) pass(placer)
 
   // note flags and detail letters: on a leader from the feature, the shortest clear one first
   for (const c of part.callouts ?? []) if (!c.letter) place(calloutCandidates(placer, c))
@@ -132,9 +121,7 @@ function splitDimensions(dims: Dimension[], zBreak: number) {
   const stack = dims
     .filter((d) => d.kind !== 'diameter' && !d.behindHeadFace && !d.far)
     .sort((a, b) => span(a) - span(b))
-  const heads = dims
-    .filter((d) => d.kind !== 'diameter' && d.behindHeadFace)
-    .sort((a, b) => span(a) - span(b))
+  const heads = dims.filter((d) => d.kind !== 'diameter' && d.behindHeadFace).sort((a, b) => span(a) - span(b))
   const far = dims.filter((d) => d.kind !== 'diameter' && d.far)
   const acrossDims = dims
     .filter((d) => d.kind === 'diameter' && !d.behindHeadFace && !d.front)
@@ -147,10 +134,7 @@ function splitDimensions(dims: Dimension[], zBreak: number) {
 }
 
 /** Shortest first, each in the innermost lane where its span and its label (outside when it does not fit between the arrows) clear the others in that lane. */
-function stackLanes(
-  { lengthUnit, fixedDecimals, em, arrowLen, tailLen, zBreak, gap }: Placer,
-  stack: Dimension[],
-) {
+function stackLanes({ lengthUnit, fixedDecimals, em, arrowLen, tailLen, zBreak, gap }: Placer, stack: Dimension[]) {
   const lanes: [number, number][][] = []
   const laneOf = new Map<Dimension, number>()
   for (const d of stack) {
@@ -184,19 +168,13 @@ function layoutLanes(placer: Placer, frontOnAxis: boolean) {
   const { lanes, laneOf } = stackLanes(placer, stack)
   const stackBase = rMax + lane0
   const stackOuter = stackBase + Math.max(lanes.length - 1, 0) * pitch
-  const diameterW = Math.max(
-    0,
-    ...acrossDims.map((d) => textWidth(labelText(d, lengthUnit, fixedDecimals), em)),
-  )
-  const farBase =
-    rMax + lane0 + Math.max(heads.length * pitch, acrossDims.length ? diameterW + lane0 : 0)
+  const diameterW = Math.max(0, ...acrossDims.map((d) => textWidth(labelText(d, lengthUnit, fixedDecimals), em)))
+  const farBase = rMax + lane0 + Math.max(heads.length * pitch, acrossDims.length ? diameterW + lane0 : 0)
   const farOuter = farBase + Math.max(far.length - 1, 0) * pitch
 
   const pending: (() => void)[] = []
   // the length stack on +r, its labels inside the part side of the rules, at one row where they fit
-  const band =
-    0.7 *
-    Math.min(...stack.filter((d) => d.from === 0).map((d) => Math.min(d.to, zBreak)), Infinity)
+  const band = 0.7 * Math.min(...stack.filter((d) => d.from === 0).map((d) => Math.min(d.to, zBreak)), Infinity)
   for (const d of stack)
     laneLength(
       placer,
@@ -214,10 +192,7 @@ function layoutLanes(placer: Placer, frontOnAxis: boolean) {
   headDiameters(placer, pending, below)
   frontDiameters(placer, pending, front, frontOnAxis)
   // the datum along the head face over every lane
-  const lanesOut = Math.max(
-    heads.length ? rMax + lane0 + (heads.length - 1) * pitch : 0,
-    far.length ? farOuter : 0,
-  )
+  const lanesOut = Math.max(heads.length ? rMax + lane0 + (heads.length - 1) * pitch : 0, far.length ? farOuter : 0)
   if (dims.length)
     segs.push({
       a: [0, -(Math.max(rMax, lanesOut) + face.overrun)],
@@ -261,8 +236,7 @@ function laneLength(
   const outside = !isBroken && to - from < face.shortSpan * arrowLen
   spans.push({ owner, length: to - from, outside, broken: isBroken })
   for (const z of isBroken ? [from] : [from, to])
-    if (z > 1e-9)
-      segs.push({ a: [z, sign * start(z)], b: [z, y + sign * face.overrun], kind: 'thin', owner })
+    if (z > 1e-9) segs.push({ a: [z, sign * start(z)], b: [z, y + sign * face.overrun], kind: 'thin', owner })
   if (isBroken) broken([from, y], [to, y], owner)
   else rule([from, y], [to, y], owner, outside)
   pending.push(() => {
@@ -276,9 +250,7 @@ function laneLength(
       ...(inside
         ? [
             band !== undefined && within(band) ? band : (from + to) / 2,
-            ...Array.from({ length: 9 }, (_, n) => from + ((to - from) * (n + 1)) / 10).filter(
-              within,
-            ),
+            ...Array.from({ length: 9 }, (_, n) => from + ((to - from) * (n + 1)) / 10).filter(within),
           ]
         : []),
       to + ends + gap + w / 2,
@@ -373,9 +345,9 @@ function headDiameters(placer: Placer, pending: (() => void)[], below: Dimension
       const outer = Math.max(...below.map((b) => b.radius as number)) + tailLen + gap
       place(
         [z - 0.5 * em - gap, z + 0.5 * em + gap].flatMap((lz) =>
-          [0, outer + w / 2, -(outer + w / 2), rMax + lane0 + w / 2, -(rMax + lane0 + w / 2)].map(
-            (y) => ({ l: label(text, [lz, y], [0, 1], owner) }),
-          ),
+          [0, outer + w / 2, -(outer + w / 2), rMax + lane0 + w / 2, -(rMax + lane0 + w / 2)].map((y) => ({
+            l: label(text, [lz, y], [0, 1], owner),
+          })),
         ),
       )
     })
@@ -383,28 +355,9 @@ function headDiameters(placer: Placer, pending: (() => void)[], below: Dimension
 }
 
 /** A diameter past the mouth (the cartridge G1), extension lines from the mouth face. */
-function frontDiameters(
-  placer: Placer,
-  pending: (() => void)[],
-  front: Dimension[],
-  frontOnAxis: boolean,
-) {
-  const {
-    lengthUnit,
-    fixedDecimals,
-    em,
-    lane0,
-    pitch,
-    arrowLen,
-    tailLen,
-    rMax,
-    zMax,
-    gap,
-    segs,
-    label,
-    place,
-    rule,
-  } = placer
+function frontDiameters(placer: Placer, pending: (() => void)[], front: Dimension[], frontOnAxis: boolean) {
+  const { lengthUnit, fixedDecimals, em, lane0, pitch, arrowLen, tailLen, rMax, zMax, gap, segs, label, place, rule } =
+    placer
   front.forEach((d, n) => {
     const owner = d.symbol
     const r = d.radius as number
@@ -421,18 +374,13 @@ function frontDiameters(
       const text = labelText(d, lengthUnit, fixedDecimals)
       const w = textWidth(text, em)
       const beside = r + tailLen + gap + w / 2
-      const places = [z + 0.5 * em + gap, z - 0.5 * em - gap, z + pitch, z + 2 * pitch].flatMap(
-        (lz) =>
-          [0, beside, -beside, rMax + lane0 + w / 2, -(rMax + lane0 + w / 2)].map((y) => ({
-            l: label(text, [lz, y], [0, 1], owner),
-          })),
+      const places = [z + 0.5 * em + gap, z - 0.5 * em - gap, z + pitch, z + 2 * pitch].flatMap((lz) =>
+        [0, beside, -beside, rMax + lane0 + w / 2, -(rMax + lane0 + w / 2)].map((y) => ({
+          l: label(text, [lz, y], [0, 1], owner),
+        })),
       )
       // frontOnAxis: every place on the axis before the places beside it
-      place(
-        frontOnAxis
-          ? places.sort((p, q) => Number(p.l.c[1] !== 0) - Number(q.l.c[1] !== 0))
-          : places,
-      )
+      place(frontOnAxis ? places.sort((p, q) => Number(p.l.c[1] !== 0) - Number(q.l.c[1] !== 0)) : places)
     })
   })
 }
@@ -440,14 +388,9 @@ function frontDiameters(
 /** Diameters across the part, arrows touching the outline, the text at one end. */
 function layoutDiameters(
   placer: Placer,
-  {
-    acrossDims,
-    stackOuter,
-    farOuter,
-  }: { acrossDims: Dimension[]; stackOuter: number; farOuter: number },
+  { acrossDims, stackOuter, farOuter }: { acrossDims: Dimension[]; stackOuter: number; farOuter: number },
 ) {
-  const { points, annotation, lengthUnit, fixedDecimals, em, lane0, arrowLen, rMax, gap, place } =
-    placer
+  const { points, annotation, lengthUnit, fixedDecimals, em, lane0, arrowLen, rMax, gap, place } = placer
   for (const d of acrossDims) {
     const text = labelText(d, lengthUnit, fixedDecimals)
     const w = textWidth(text, em)
@@ -466,11 +409,7 @@ function layoutDiameters(
     place(
       columns.flatMap(([side, at]) =>
         shifts.flatMap((shift) =>
-          zs.flatMap((z) =>
-            ways.map((inward) =>
-              acrossCandidate(placer, d, { text, w, side, at, shift, z, inward }),
-            ),
-          ),
+          zs.flatMap((z) => ways.map((inward) => acrossCandidate(placer, d, { text, w, side, at, shift, z, inward }))),
         ),
       ),
     )
@@ -567,11 +506,7 @@ function layoutRadii(placer: Placer) {
   for (const c of annotation.radii) {
     const owner = c.symbol
     const corner: PartPoint = [c.corner[1], c.corner[0]]
-    const text = labelText(
-      { kind: 'radius', symbol: c.symbol, value: c.value },
-      lengthUnit,
-      fixedDecimals,
-    )
+    const text = labelText({ kind: 'radius', symbol: c.symbol, value: c.value }, lengthUnit, fixedDecimals)
     const w = textWidth(text, em)
     const options: [number, number][] = [
       [-1, -1],
@@ -617,9 +552,7 @@ function layoutRadii(placer: Placer) {
     const leaders = (scale: number) =>
       (['along', 'level', 'beside'] as const).flatMap((how) =>
         options.flatMap(([sz, sr]) =>
-          [1, -1].map((side) =>
-            radiusLeader(placer, { corner, text, w, owner, how, sz, sr, side, scale }),
-          ),
+          [1, -1].map((side) => radiusLeader(placer, { corner, text, w, owner, how, sz, sr, side, scale })),
         ),
       )
     // the face's leader, the steel band beside the corner, a shorter leader, then longer ones
@@ -683,12 +616,8 @@ function angleShapes(
   const owner = a.symbol
   if (a.symbol === 'alpha' && onAxis) {
     // the shoulder: an arc behind L1 at 1.6 times the vertex distance, at most so far that its flanks end before the texts of lane 0 and its middle stays 0.35 zMax off the head; the flanks run from the corners at L1 to just past the arc
-    const reachOut =
-      (rMax + lane0 - em - 2 * gap) / Math.max(Math.abs(Math.sin(t0)), 1e-6) - 0.5 * k
-    const radius = Math.max(
-      Math.min(face.alphaArc * (v[0] - f0[0]), v[0] - 0.35 * zMax, reachOut),
-      2 * k,
-    )
+    const reachOut = (rMax + lane0 - em - 2 * gap) / Math.max(Math.abs(Math.sin(t0)), 1e-6) - 0.5 * k
+    const radius = Math.max(Math.min(face.alphaArc * (v[0] - f0[0]), v[0] - 0.35 * zMax, reachOut), 2 * k)
     const corner = Math.hypot(f0[0] - v[0], f0[1] - v[1])
     return [
       {
@@ -747,12 +676,7 @@ function angleVariant(
 }
 
 /** The arcs of an angle on one side of the axis. */
-function angleVariants(
-  placer: Placer,
-  a: Annotation['angles'][number],
-  onAxis: boolean,
-  side: number,
-) {
+function angleVariants(placer: Placer, a: Annotation['angles'][number], onAxis: boolean, side: number) {
   const v: PartPoint = [a.vertex[1], side * a.vertex[0]]
   const flank = ([r, z]: SectionPoint): PartPoint => [z, side * r]
   const [f0, f1] = [flank(a.flanks[0]), flank(a.flanks[1])]
@@ -761,32 +685,24 @@ function angleVariants(
   if (t1 - t0 > Math.PI) t1 -= 2 * Math.PI
   if (t0 - t1 > Math.PI) t0 -= 2 * Math.PI
   const frame: AngleFrame = { v, f0, t0, t1 }
-  return angleShapes(placer, a, onAxis, frame).map((shape) =>
-    angleVariant(placer, a.symbol, frame, shape),
-  )
+  return angleShapes(placer, a, onAxis, frame).map((shape) => angleVariant(placer, a.symbol, frame, shape))
 }
 
 /** Angles about their vertex: an arc between the flanks, the text near it or on a leader. */
 function layoutAngles(placer: Placer) {
   const { annotation, em, horizontal, rMax, gap, label, place } = placer
   // alpha1 first: fewer places are free near its arc in the narrow mouth than near the shoulder's
-  const angles = [...annotation.angles].sort(
-    (p, q) => Number(q.symbol === 'alpha1') - Number(p.symbol === 'alpha1'),
-  )
+  const angles = [...annotation.angles].sort((p, q) => Number(q.symbol === 'alpha1') - Number(p.symbol === 'alpha1'))
   for (const a of angles) {
     const owner = a.symbol
     const onAxis = Math.abs(a.vertex[0]) < 1e-9
     const text = labelText(a)
     const w = textWidth(text, em)
     // an angle at the outline (delta, i) may go on either side; one on the axis is symmetric
-    const variants = (onAxis ? [1] : [1, -1]).flatMap((side) =>
-      angleVariants(placer, a, onAxis, side),
-    )
+    const variants = (onAxis ? [1] : [1, -1]).flatMap((side) => angleVariants(placer, a, onAxis, side))
     const candidates = variants.flatMap(({ v, t0, t1, sweep, radius, arc, lines, arcTips }) => {
       const mid = (t0 + t1) / 2
-      const ring = Array.from({ length: 25 }, (_, n) =>
-        polar(v, radius, arc.from + ((arc.to - arc.from) * n) / 24),
-      )
+      const ring = Array.from({ length: 25 }, (_, n) => polar(v, radius, arc.from + ((arc.to - arc.from) * n) / 24))
       const direct = [
         radius - 1.1 * em - w / 2,
         radius + 0.9 * em + w / 2,
@@ -852,17 +768,13 @@ function layoutAngles(placer: Placer) {
         if (reach > rMax) return 1e6 + reach
         return Math.min(...ring.map(([x, y]) => Math.hypot(x - l.c[0], y - l.c[1])))
       }
-      const near = ({ l }: { l: Label }) =>
-        Math.min(...ring.map((q) => boxDistance(l, q))) <= face.nearArc * em
+      const near = ({ l }: { l: Label }) => Math.min(...ring.map((q) => boxDistance(l, q))) <= face.nearArc * em
       // the keys once per candidate, not per comparison; the stable sort keeps the order
       const keyed = [...direct.slice(2).filter(near), ...around.filter(near), ...led].map((c) => ({
         c,
         key: out(c),
       }))
-      return [
-        ...direct.slice(0, 2).filter(near),
-        ...keyed.sort((p, q) => p.key - q.key).map(({ c }) => c),
-      ]
+      return [...direct.slice(0, 2).filter(near), ...keyed.sort((p, q) => p.key - q.key).map(({ c }) => c)]
     })
     place(candidates)
   }
@@ -940,10 +852,7 @@ function layoutBox(placer: Placer): [number, number, number, number] {
   for (const l of labels) {
     const [ux, uy] = l.dir
     for (const [s, t] of signs)
-      grow([
-        l.c[0] + (s * l.w * ux) / 2 - (t * l.h * uy) / 2,
-        l.c[1] + (s * l.w * uy) / 2 + (t * l.h * ux) / 2,
-      ])
+      grow([l.c[0] + (s * l.w * ux) / 2 - (t * l.h * uy) / 2, l.c[1] + (s * l.w * uy) / 2 + (t * l.h * ux) / 2])
   }
   for (const [r, z] of points) {
     grow([z, rMax])
@@ -957,8 +866,7 @@ function layoutBox(placer: Placer): [number, number, number, number] {
 function stations(points: SectionPoint[], d: Dimension, annotation: Annotation) {
   const [z, r, s] = [d.from, d.radius as number, d.toward]
   const zEnd = Math.max(...points.map(([, pz]) => pz))
-  const onConvention = (q: number) =>
-    annotation.conventions.some((c) => q > c.from - 1e-9 && q <= c.to)
+  const onConvention = (q: number) => annotation.conventions.some((c) => q > c.from - 1e-9 && q <= c.to)
   const found = [z]
   if (s === undefined) return found
   for (const step of [0.3, 0.6, 1, 1.5, 2, 3]) {

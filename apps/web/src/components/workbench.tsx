@@ -77,13 +77,7 @@ import {
   type ResultState,
   useResult,
 } from './workbench-context.ts'
-import {
-  emptyStep,
-  InputCards,
-  modelFields,
-  powderMoreFields,
-  StartCard,
-} from './workbench-inputs.tsx'
+import { emptyStep, InputCards, modelFields, powderMoreFields, StartCard } from './workbench-inputs.tsx'
 import {
   derived,
   type Outcome,
@@ -133,14 +127,10 @@ function seatingRow(
     ]
   const v = runSeated?.[k]
   // a seated bullet without a base-to-ogive prints why CBTO is missing
-  if (v === undefined)
-    return [name, runSeated?.mode ? t('needs the bullet base-to-ogive') : undefined]
+  if (v === undefined) return [name, runSeated?.mode ? t('needs the bullet base-to-ogive') : undefined]
   const value = printedValue('length', system, v)
   if (!runSeated?.mode) return [name, value]
-  return [
-    name,
-    runSeated.mode === k ? t('{value}, set', { value }) : t('{value}, derived', { value }),
-  ]
+  return [name, runSeated.mode === k ? t('{value}, set', { value }) : t('{value}, derived', { value })]
 }
 
 const seatingRowsOf = (ok: OkOutcome | undefined, system: UnitSystem, t: Translate) =>
@@ -149,28 +139,15 @@ const seatingRowsOf = (ok: OkOutcome | undefined, system: UnitSystem, t: Transla
 /** A field as the print shows it: its label and its value with the unit; none while empty. */
 function printRow(load: Load, key: string, t: Translate, i18n: I18n): [string, string | undefined] {
   const spec = interiorFields.find((f) => f.key === key)
-  return [
-    spec ? specText(spec.label, i18n) : key,
-    spec && printedField(spec.quantity, load.system, load.fields[key]),
-  ]
+  return [spec ? specText(spec.label, i18n) : key, spec && printedField(spec.quantity, load.system, load.fields[key])]
 }
 
-function cartridgePrintRows(
-  load: Load,
-  ok: OkOutcome | undefined,
-  seatingRows: PrintRows,
-  t: Translate,
-  i18n: I18n,
-) {
+function cartridgePrintRows(load: Load, ok: OkOutcome | undefined, seatingRows: PrintRows, t: Translate, i18n: I18n) {
   const { system, cartridge, cartridgeDesign, pmax, siLength, specs } = load
   const { measuredFor, measured, typedSpecFields } = load
   const depth = ok?.printed.seated?.depth
   return [
-    [
-      t('Cartridge'),
-      cartridge?.name ??
-        (cartridgeDesign && t('{name} (user design)', { name: cartridgeDesign.name })),
-    ],
+    [t('Cartridge'), cartridge?.name ?? (cartridgeDesign && t('{name} (user design)', { name: cartridgeDesign.name }))],
     [
       typedSpecFields.pmax?.si ? t('Pmax, typed') : t('CIP Pmax'),
       pmax === undefined ? undefined : withUnit('pressure', system, toSi('pressure', pmax)),
@@ -200,9 +177,7 @@ function bulletPrintRows(load: Load, t: Translate, i18n: I18n): PrintRows {
     const si = bulletValues[key]
     if (si === undefined) return
     const typed = typedBulletFields[key]
-    return typed?.si === si
-      ? printedField('length', system, typed)
-      : printedValue('length', system, si)
+    return typed?.si === si ? printedField('length', system, typed) : printedValue('length', system, si)
   }
   return [
     [t('Bullet'), bulletLabel ?? bulletDesign?.name],
@@ -241,17 +216,11 @@ function ladderPrintText(load: Load, t: Translate) {
       ...values,
       name: seatAt ? seatingLengthName[seatAt.lengthKind] : t('seating'),
     })
-  if (ladderKind === 'temperature')
-    return t('{count} powder temperatures, {direction}, {step} {unit} apart', values)
+  if (ladderKind === 'temperature') return t('{count} powder temperatures, {direction}, {step} {unit} apart', values)
   return t('{count} charges, {direction}, {step} {unit} apart', values)
 }
 
-function powderPrintRows(
-  load: Load,
-  runTemperature: string | undefined,
-  t: Translate,
-  i18n: I18n,
-): PrintRows {
+function powderPrintRows(load: Load, runTemperature: string | undefined, t: Translate, i18n: I18n): PrintRows {
   const { powderDesign, origin, fields, system } = load
   const mark = loadFitMark(powderDesign, origin, siValues(fields), system, (day) => day, i18n)
   const name = load.powderLabel ?? ''
@@ -277,17 +246,12 @@ function gunPrintRows(load: Load, ok: OkOutcome | undefined, t: Translate, i18n:
   const barrel = ok?.printed.seated?.barrel
   return [
     [t('Firearm'), ok?.printed.firearm],
-    [
-      t('Barrel length'),
-      barrel === undefined ? undefined : withUnit('barrelLength', system, barrel),
-    ],
+    [t('Barrel length'), barrel === undefined ? undefined : withUnit('barrelLength', system, barrel)],
     printRow(load, 'travel', t, i18n),
     printRow(load, 'twist', t, i18n),
     [
       t('Gun weight'),
-      gunWeightUsed.si === undefined
-        ? undefined
-        : `${localizeNumber(gunWeightUsed.text)} ${system.firearmMass.symbol}`,
+      gunWeightUsed.si === undefined ? undefined : `${localizeNumber(gunWeightUsed.text)} ${system.firearmMass.symbol}`,
     ],
   ]
 }
@@ -335,18 +299,7 @@ type ReportProps = {
 }
 
 /** What follows the report's readouts: the ladder, the barrel length study, the limits and the notes. */
-function ReportAfter({
-  ok,
-  steps,
-  ladderTable,
-  lot,
-  barrel,
-  barrelError,
-  notes,
-  system,
-  sections,
-  t,
-}: ReportProps) {
+function ReportAfter({ ok, steps, ladderTable, lot, barrel, barrelError, notes, system, sections, t }: ReportProps) {
   const { i18n } = useLingui()
   const study =
     barrel.base === undefined ? (
@@ -362,11 +315,7 @@ function ReportAfter({
         <>
           <h2>{ladderName(ok, t)}</h2>
           {ladderTable}
-          {lot.message && (
-            <p>
-              {t('Lot rows failed: {message}', { message: translateMessage(lot.message, i18n) })}
-            </p>
-          )}
+          {lot.message && <p>{t('Lot rows failed: {message}', { message: translateMessage(lot.message, i18n) })}</p>}
           <LotChartBlock lot={lot} system={system} note={false} />
         </>
       )}
@@ -393,9 +342,7 @@ function mainChargeText(load: Load, ok: OkOutcome | undefined) {
   // the title is the main step's only: then the shown run is the main charge's
   const main = ok?.load.charge
   if (typed?.si === undefined || main === undefined) return
-  return Math.abs(typed.si - main) <= 1e-9 * main
-    ? printedField('charge', load.system, typed)
-    : undefined
+  return Math.abs(typed.si - main) <= 1e-9 * main ? printedField('charge', load.system, typed) : undefined
 }
 
 /** The print's result title of the main step: its charge, or the seating or temperature a ladder of those varies. */
@@ -406,8 +353,7 @@ const mainResultTitle = (ok: OkOutcome, value: string, t: Translate) =>
 
 /** The workbench's print view: the load, its inputs, the result, the warnings and what follows. */
 function Report(props: ReportProps) {
-  const { ok, chartSlot, steps, loadTitle, stale, fromDesign, approximate, untyped, printGroups } =
-    props
+  const { ok, chartSlot, steps, loadTitle, stale, fromDesign, approximate, untyped, printGroups } = props
   const { stepValue, warnings, system, sections, t } = props
   const shownStep = steps.find((s) => s.n - 1 === ok.selected) ?? steps[0]
   return (
@@ -415,8 +361,7 @@ function Report(props: ReportProps) {
       <h1>{loadTitle}</h1>
       <p className="report-sub">
         {t('Printed {date}', { date: localDay(new Date()) })}
-        <span className="report-build"> · {buildTag}</span>.
-        {stale && ` ${t('Inputs changed since this result.')}`}
+        <span className="report-build"> · {buildTag}</span>.{stale && ` ${t('Inputs changed since this result.')}`}
         {fromDesign && ` ${fromDesign}`}
         {approximate && ` ${approximate}`}
       </p>
@@ -561,8 +506,7 @@ function workbenchLinkQuery(load: Load) {
       ladderDirection: ladderSteps > 1 ? direction : undefined,
       ladderKind: ladderSteps > 1 && ladderKind !== 'charge' ? ladderKind : undefined,
       firearm,
-      measuredWaterCapacity:
-        measuredWaterCapacity === undefined ? undefined : String(measuredWaterCapacity),
+      measuredWaterCapacity: measuredWaterCapacity === undefined ? undefined : String(measuredWaterCapacity),
       ...(seating && { [seating.by]: String(seating.value) }),
     },
   )
@@ -660,16 +604,7 @@ function usePrintWhenReady({
       cancelAnimationFrame(frame)
       setPrinting(false)
     }
-  }, [
-    printAsked,
-    barrel.key,
-    barrel.pending,
-    lot.key,
-    lot.pending,
-    edits,
-    setPrinting,
-    setPrintAsked,
-  ])
+  }, [printAsked, barrel.key, barrel.pending, lot.key, lot.pending, edits, setPrinting, setPrintAsked])
 }
 
 /** The result's state for a bar: not run, refused, stale or its time; the phone bar words it shorter. */
@@ -683,8 +618,7 @@ function resultStatus(
   if (refused) return refused.line
   const ok = outcome?.kind === 'ok' ? outcome : undefined
   if (!ok) return t('Not run')
-  if (stale)
-    return phone ? t('Inputs changed, result is old') : t('Inputs changed since this result')
+  if (stale) return phone ? t('Inputs changed, result is old') : t('Inputs changed since this result')
   return t('Result of {time}', { time: ok.at })
 }
 
@@ -699,12 +633,9 @@ function resultBrief(outcome: Outcome | undefined, stale: boolean, t: Translator
 /** The length of the longest text `resultBrief` gives: its span keeps that width, so the file status after it never moves. */
 const briefLength = (ok: OkOutcome | undefined, t: Translator['t']) =>
   Math.max(
-    ...[
-      t('Not run'),
-      t('Run refused'),
-      t('Inputs changed'),
-      t('Result of {time}', { time: ok?.at ?? '00:00:00' }),
-    ].map((text) => text.length),
+    ...[t('Not run'), t('Run refused'), t('Inputs changed'), t('Result of {time}', { time: ok?.at ?? '00:00:00' })].map(
+      (text) => text.length,
+    ),
   )
 
 /** Ctrl+Enter, or Enter in a field of the inputs, from any control of the bar and the workspace runs. */
@@ -736,12 +667,9 @@ function fileNote(
   return (
     [
       !drafted &&
-        t(
-          'This browser did not keep the draft. Save keeps the load in this browser; Export to a file… writes it out.',
-        ),
+        t('This browser did not keep the draft. Save keeps the load in this browser; Export to a file… writes it out.'),
       cartridgeNote,
-      unresolved.length &&
-        t('Not loaded, kept in the file: {list}.', { list: unresolved.join(', ') }),
+      unresolved.length && t('Not loaded, kept in the file: {list}.', { list: unresolved.join(', ') }),
       dropped.length && t('Not a record id, left out: {list}.', { list: dropped.join(', ') }),
       replacedNote,
     ]
@@ -778,10 +706,7 @@ function PageMore({ onSearch }: { onSearch: () => void }) {
           >
             {t('Search')}
           </Menu.Item>
-          <Menu.Item
-            leftSection={<Signpost size={16} aria-hidden="true" />}
-            onClick={() => void start()}
-          >
+          <Menu.Item leftSection={<Signpost size={16} aria-hidden="true" />} onClick={() => void start()}>
             {t('Tour of this page')}
           </Menu.Item>
         </Menu.Dropdown>
@@ -853,8 +778,7 @@ function PhoneBar({
         <span className="bar-values">
           {[
             withUnit('pressure', system, ok.body.pressureRange.nominalPressure),
-            ofMax?.limit.pressure &&
-              t('{percent} % of Pmax', { percent: formatNumber(ofMax.percent, 0) }),
+            ofMax?.limit.pressure && t('{percent} % of Pmax', { percent: formatNumber(ofMax.percent, 0) }),
             withUnit('velocity', system, ok.body.result.muzzleVelocity),
           ]
             .filter(Boolean)
@@ -876,11 +800,7 @@ function PhoneBar({
   return (
     <>
       {field ? (
-        <UnstyledButton
-          className="bar-state"
-          title={t('Go to the field')}
-          onClick={() => focusField(field)}
-        >
+        <UnstyledButton className="bar-state" title={t('Go to the field')} onClick={() => focusField(field)}>
           {state}
           <span className="visually-hidden">{t('Go to the field')}</span>
         </UnstyledButton>
@@ -956,11 +876,7 @@ function searchCommands(a: CommandArgs) {
 }
 
 /** A bullet chosen in the search: a design of this browser or a record. */
-function chooseSearchedBullet(
-  id: string,
-  pickDesign: Load['pickDesign'],
-  pickBullet: Load['pickBullet'],
-) {
+function chooseSearchedBullet(id: string, pickDesign: Load['pickDesign'], pickBullet: Load['pickBullet']) {
   const design = userRecordId(id)
   if (design) pickDesign(design)
   else void pickBullet(id)
@@ -1037,16 +953,7 @@ type PrintViewsProps = {
 }
 
 /** The report and the load sheets of the last run: print only, not on screen. */
-function PrintViews({
-  load,
-  ok,
-  stale,
-  stepValue,
-  velocity,
-  charge,
-  lot,
-  barrel,
-}: PrintViewsProps) {
+function PrintViews({ load, ok, stale, stepValue, velocity, charge, lot, barrel }: PrintViewsProps) {
   const { system, chartSlot, notes } = load
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -1055,9 +962,7 @@ function PrintViews({
   const warnings = useMemo(() => ok && warningLines(ok, system, t, i18n), [ok, system, t, i18n])
   const barrelError = barrel.errors && Object.values(barrel.errors).join(' ')
   /** The report's and the load sheets' title: cartridge, bullet and powder of the run. */
-  const loadTitle = ok
-    ? [ok.identity.cartridge, ok.identity.bullet, ok.identity.powder].filter(Boolean).join(', ')
-    : ''
+  const loadTitle = ok ? [ok.identity.cartridge, ok.identity.bullet, ok.identity.powder].filter(Boolean).join(', ') : ''
   const seatingRows = seatingRowsOf(ok, system, t)
   const runTemperature = ok && withUnit('temperature', system, ok.load.propellantTemperature)
   const approximate = volumeNoteText(ok, t)
@@ -1080,14 +985,7 @@ function PrintViews({
       .join(' ') || undefined
   const printGroups = printGroupsOf(load, ok, seatingRows, runTemperature, t, i18n)
   const ladderTable = (
-    <LadderTable
-      ok={ok}
-      steps={steps}
-      system={system}
-      value={stepValue}
-      velocity={velocity}
-      lot={lot.rows}
-    />
+    <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
   )
   /** The workbench's print view: what Ctrl+P prints, no controls. */
   const report = ok && (
@@ -1118,15 +1016,7 @@ function PrintViews({
   const sheets = ok && (
     <LoadSheets
       title={loadTitle}
-      components={sheetComponents(
-        ok,
-        system,
-        seatingRows,
-        runTemperature,
-        charge,
-        lotsLine(load.loadNotes.lots, t),
-        t,
-      )}
+      components={sheetComponents(ok, system, seatingRows, runTemperature, charge, lotsLine(load.loadNotes.lots, t), t)}
       note={[stale && t('Inputs changed since this result.'), fromDesign, approximate, untypedNote]
         .filter(Boolean)
         .join(' ')}
@@ -1143,9 +1033,7 @@ function PrintViews({
 }
 
 /** The charge ladder the Groups tab follows; none for a seating ladder or one step. */
-function useGroupsLadder(
-  load: Pick<Load, 'fields' | 'ladder' | 'ladderKind' | 'ladderSteps' | 'direction'>,
-) {
+function useGroupsLadder(load: Pick<Load, 'fields' | 'ladder' | 'ladderKind' | 'ladderSteps' | 'direction'>) {
   const { fields, ladder, ladderKind, ladderSteps, direction } = load
   const [chargeSi, stepSi] = [fields.charge?.si, ladder.ladderStep?.si]
   return useMemo(
@@ -1163,11 +1051,7 @@ function useTrajectoryLoad(
   load: Pick<Load, 'bullet' | 'bulletValues' | 'fields' | 'sight'>,
 ) {
   const { bullet, bulletValues, fields, sight } = load
-  const [muzzleVelocity, bulletId, twistSi] = [
-    ok?.body.result.muzzleVelocity,
-    bullet?.id,
-    fields.twist?.si,
-  ]
+  const [muzzleVelocity, bulletId, twistSi] = [ok?.body.result.muzzleVelocity, bullet?.id, fields.twist?.si]
   const [sightHeight, zeroRange] = [sight?.sightHeight, sight?.zeroRange]
   const [zeroTemperature, zeroPressure, zeroHumidity, dragFactor, dragFactorSource] = [
     sight?.zeroTemperature,
@@ -1208,15 +1092,8 @@ function useTrajectoryLoad(
 }
 
 /** The charge the inputs echo: the run's, else the typed one, else none. */
-function chargeTextOf(
-  ok: OkOutcome | undefined,
-  shown: Load['shown'],
-  system: UnitSystem,
-  t: Translate,
-) {
-  return ok
-    ? withUnit('charge', system, ok.load.charge)
-    : (shown('charge', 'charge') ?? t('no charge'))
+function chargeTextOf(ok: OkOutcome | undefined, shown: Load['shown'], system: UnitSystem, t: Translate) {
+  return ok ? withUnit('charge', system, ok.load.charge) : (shown('charge', 'charge') ?? t('no charge'))
 }
 
 /** The load's name as far as Save counts it: the typed name, empty for a generated one. */
@@ -1376,10 +1253,7 @@ export function Workbench() {
   const runMarks = useMemo(() => runMarksOf(runResult, t), [runResult, t])
   const todoKey = JSON.stringify(todo)
   const shownTodo = useMemo(() => JSON.parse(todoKey) as typeof todo, [todoKey])
-  const optic = useMemo(
-    () => activeClick(firearms.find((r) => r.id === firearm)),
-    [firearms, firearm],
-  )
+  const optic = useMemo(() => activeClick(firearms.find((r) => r.id === firearm)), [firearms, firearm])
   const { bulletDiameter } = bulletValues
   // the File menu's id: set by Save and Open, which re-render the page
   const fileId = fileMenu.current?.id()
@@ -1503,10 +1377,7 @@ export function Workbench() {
   )
   const groupsLadder = useGroupsLadder(load)
   const trajectoryLoad = useTrajectoryLoad(ok, load)
-  const echo = useMemo(
-    () => ({ chargeText, groupsLadder, trajectoryLoad }),
-    [chargeText, groupsLadder, trajectoryLoad],
-  )
+  const echo = useMemo(() => ({ chargeText, groupsLadder, trajectoryLoad }), [chargeText, groupsLadder, trajectoryLoad])
 
   const linkQuery = () => workbenchLinkQuery(load)
   // the page bar's Copy link and the search's command share one copy and its "Link copied"
@@ -1522,10 +1393,7 @@ export function Workbench() {
   useShortcuts({ run: null, print: ok ? printReport : null })
   const phone = useMediaQuery('(width < 48em)')
   const { putLinked } = load
-  const putRecord = useCallback(
-    (kind: UsedKind, id: string) => void putLinked({ [kind]: id }),
-    [putLinked],
-  )
+  const putRecord = useCallback((kind: UsedKind, id: string) => void putLinked({ [kind]: id }), [putLinked])
   const shownTab = tabs.items.find((x) => x.active)
   const loadTitle = shownTab?.title ?? ''
   const rangeTarget = useMemo(
@@ -1534,13 +1402,10 @@ export function Workbench() {
         name: loadTitle,
         steps: steps.flatMap((s, i) => {
           const key = stepKeyAt(ok, i)
-          return key
-            ? [{ key, label: t('Step {label}, {value}', { label: s.label, value: stepValue(s) }) }]
-            : []
+          return key ? [{ key, label: t('Step {label}, {value}', { label: s.label, value: stepValue(s) }) }] : []
         }),
         // throws here, not in a state update, so Link to load reports a limit
-        attach: (key: StepKey, a: Attach) =>
-          setLadderRecords(withRecord(ladderRecords, key, (r) => attached(r, a))),
+        attach: (key: StepKey, a: Attach) => setLadderRecords(withRecord(ladderRecords, key, (r) => attached(r, a))),
       },
     [ok, steps, stepValue, ladderRecords, setLadderRecords, loadTitle, t],
   )
@@ -1646,11 +1511,7 @@ export function Workbench() {
                         name={load.name}
                         nameKey={customNameKey(load.customName)}
                         data={fileData}
-                        problem={
-                          savedLoad.safeParse(fileData).success
-                            ? undefined
-                            : t('Choose the cartridge.')
-                        }
+                        problem={savedLoad.safeParse(fileData).success ? undefined : t('Choose the cartridge.')}
                         apiData={apiData}
                         apiRecords={apiRecords}
                         store={storeLoad}
@@ -1702,11 +1563,7 @@ export function Workbench() {
                 ref={workspace}
                 className="workbench"
                 // from 48em the load tabs name it; a phone lists the loads in a sheet
-                panel={
-                  phone || !shownTab
-                    ? undefined
-                    : { id: loadPanelId, labelledBy: loadTabId(shownTab.key) }
-                }
+                panel={phone || !shownTab ? undefined : { id: loadPanelId, labelledBy: loadTabId(shownTab.key) }}
                 inputsLabel={t('Setup')}
                 resultsLabel={t('Chart and ladder')}
                 inputs={
@@ -1755,15 +1612,9 @@ export function Workbench() {
                   openScan()
                 }}
               />
-              {TargetDialog && (
-                <TargetDialog opened={targetOpen} onClose={() => setTargetOpen(false)} />
-              )}
+              {TargetDialog && <TargetDialog opened={targetOpen} onClose={() => setTargetOpen(false)} />}
               {ScanDialog && (
-                <ScanDialog
-                  opened={scanOpen}
-                  onClose={() => setScanOpen(false)}
-                  onOpen={tabs.openRecord}
-                />
+                <ScanDialog opened={scanOpen} onClose={() => setScanOpen(false)} onOpen={tabs.openRecord} />
               )}
               <WorkbenchSearch
                 onRun={() => run()}

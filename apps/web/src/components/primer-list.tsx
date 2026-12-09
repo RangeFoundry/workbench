@@ -23,10 +23,7 @@ export function PrimerList({ rows }: { rows: PrimerRow[] }) {
   const { i18n } = useLingui()
   const [state, set, clear] = useListState()
   const filters = useDeferredValue(state)
-  const shown = useMemo(
-    () => rows.filter((r) => primerMatches(r, filters.query, i18n)),
-    [rows, filters, i18n],
-  )
+  const shown = useMemo(() => rows.filter((r) => primerMatches(r, filters.query, i18n)), [rows, filters, i18n])
   const named = [matchingText(i18n, state.query)].filter(Boolean)
   const columns: DirectoryColumn<PrimerRow>[] = [
     {

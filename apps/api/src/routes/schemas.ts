@@ -64,5 +64,4 @@ export function listQuery(filters: Record<string, object>): ObjectSchema {
 }
 
 /** Response schema of a list: `total` and the `items` of the page. */
-export const page = <T extends z.ZodType>(item: T) =>
-  z.object({ total: z.number(), items: z.array(item) })
+export const page = <T extends z.ZodType>(item: T) => z.object({ total: z.number(), items: z.array(item) })

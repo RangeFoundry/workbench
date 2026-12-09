@@ -26,13 +26,10 @@ describe('exterior request schemas', () => {
     expect(() => body.parse(example)).not.toThrow()
   })
 
-  it.each(Object.entries(bodies))(
-    'every property of the %s schema has a description',
-    (_, [schema]) => {
-      const json = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
-      expect(undescribed(json)).toEqual([])
-    },
-  )
+  it.each(Object.entries(bodies))('every property of the %s schema has a description', (_, [schema]) => {
+    const json = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
+    expect(undescribed(json)).toEqual([])
+  })
 
   // one value outside and one inside each bound; a unit slip (degrees, grams as kg) is refused
   const shot = trajectoryExample.shot
@@ -45,11 +42,7 @@ describe('exterior request schemas', () => {
     ['zero.elevationAngle', { zero: zero(45) }, { zero: zero(0.01) }],
     ['zero.windageAngle', { zero: zero(0, -Math.PI / 2) }, { zero: zero(0, -1.5) }],
     ['lookAngle', { lookAngle: Math.PI / 2 }, { lookAngle: 1.5 }],
-    [
-      'zero.lookAngle',
-      { zero: { range: 100, lookAngle: 30 } },
-      { zero: { range: 100, lookAngle: 0.5 } },
-    ],
+    ['zero.lookAngle', { zero: { range: 100, lookAngle: 30 } }, { zero: { range: 100, lookAngle: 0.5 } }],
   ] as const
 
   it.each(Object.entries(bodies))(
@@ -61,9 +54,7 @@ describe('exterior request schemas', () => {
           parsed.error?.issues.map((i) => i.path.join('.')),
           path,
         ).toEqual([`shot.${path}`])
-        expect(body.safeParse({ ...example, shot: { ...shot, ...inside } }).success, path).toBe(
-          true,
-        )
+        expect(body.safeParse({ ...example, shot: { ...shot, ...inside } }).success, path).toBe(true)
       }
     },
   )

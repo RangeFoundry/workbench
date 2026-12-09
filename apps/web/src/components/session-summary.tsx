@@ -131,11 +131,7 @@ export function SessionSummary() {
               variant="default"
               disabled={!read}
               onClick={() =>
-                read &&
-                download(
-                  sessionJsonBlob(read.data),
-                  `rangefoundry-session-${localDay(new Date())}.json`,
-                )
+                read && download(sessionJsonBlob(read.data), `rangefoundry-session-${localDay(new Date())}.json`)
               }
             >
               {i18n._({ id: 'sessionSummary.exportJson', message: 'Export JSON' })}
@@ -144,11 +140,7 @@ export function SessionSummary() {
               variant="default"
               disabled={!read}
               onClick={() =>
-                read &&
-                download(
-                  sessionCsvBlob(read.data, v),
-                  `rangefoundry-session-${localDay(new Date())}.csv`,
-                )
+                read && download(sessionCsvBlob(read.data, v), `rangefoundry-session-${localDay(new Date())}.csv`)
               }
             >
               {i18n._({ id: 'sessionSummary.exportCsv', message: 'Export CSV' })}
@@ -204,19 +196,13 @@ export function SessionSummary() {
               title={i18n._({ id: 'sessionSummary.noFile', message: 'No file read yet.' })}
               description={i18n._({
                 id: 'sessionSummary.noFileHelp',
-                message:
-                  'Choose or drop a chronograph file, or load the example: three strings of ten made-up shots.',
+                message: 'Choose or drop a chronograph file, or load the example: three strings of ten made-up shots.',
               })}
               action={
                 <Button
                   variant="default"
                   size={controlSize.row.button}
-                  onClick={() =>
-                    readFile(
-                      new File([exampleCsv], exampleSessionFileName, { type: 'text/csv' }),
-                      unit,
-                    )
-                  }
+                  onClick={() => readFile(new File([exampleCsv], exampleSessionFileName, { type: 'text/csv' }), unit)}
                 >
                   {i18n._({ id: 'sessionSummary.loadExample', message: 'Load example' })}
                 </Button>
@@ -244,14 +230,7 @@ function Headline({
   const { i18n } = useLingui()
   const interval = st.standardDeviationInterval
   return (
-    <Flex
-      component="dl"
-      className="session-headline"
-      wrap="wrap"
-      rowGap="0.25rem"
-      columnGap="1.5rem"
-      m={0}
-    >
+    <Flex component="dl" className="session-headline" wrap="wrap" rowGap="0.25rem" columnGap="1.5rem" m={0}>
       <div>
         <dt>
           {i18n._({
@@ -265,9 +244,7 @@ function Headline({
         </dd>
       </div>
       <div>
-        <dt>
-          {i18n._({ id: 'sessionSummary.sdN', message: 'SD, n = {n}', values: { n: st.count } })}
-        </dt>
+        <dt>{i18n._({ id: 'sessionSummary.sdN', message: 'SD, n = {n}', values: { n: st.count } })}</dt>
         <dd>
           {st.standardDeviation !== undefined
             ? `${speed(st.standardDeviation)} ${symbol}`
@@ -297,9 +274,7 @@ function Headline({
         </div>
       )}
       <div>
-        <dt>
-          {i18n._({ id: 'sessionSummary.esN', message: 'ES, n = {n}', values: { n: st.count } })}
-        </dt>
+        <dt>{i18n._({ id: 'sessionSummary.esN', message: 'ES, n = {n}', values: { n: st.count } })}</dt>
         <dd>
           {speed(st.extremeSpread)} {symbol}
         </dd>
@@ -373,9 +348,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
   const { session, stringLabels, warnings, velocityUnits, format: kind } = read.data
   const v = system.velocity
   const speed = (ms: number) => formatNumber(v.fromSi(ms), 1)
-  const device = [session.device.kind, session.device.manufacturerName, session.device.model]
-    .filter(Boolean)
-    .join(', ')
+  const device = [session.device.kind, session.device.manufacturerName, session.device.model].filter(Boolean).join(', ')
   const badges = [
     i18n._({ id: 'sessionSummary.file', message: 'File: {name}', values: { name: read.fileName } }),
     i18n._({
@@ -469,10 +442,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
         ))}
       </Group>
       {warnings.length > 0 && (
-        <Message
-          severity="warning"
-          title={i18n._({ id: 'sessionSummary.importNotes', message: 'Import notes' })}
-        >
+        <Message severity="warning" title={i18n._({ id: 'sessionSummary.importNotes', message: 'Import notes' })}>
           <ul>
             {warnings.map((w, k) => (
               // oxlint-disable-next-line react/no-array-index-key -- warnings keep the importer order and may repeat
@@ -553,9 +523,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
             {session.strings.map((s, k) => {
               const name = stringName(stringLabels, k, t)
               const st = stats[k]
-              const kept = s.shots.flatMap((shot, n) =>
-                shot.excluded ? [] : ([[n + 1, shot]] as const),
-              )
+              const kept = s.shots.flatMap((shot, n) => (shot.excluded ? [] : ([[n + 1, shot]] as const)))
               return (
                 // oxlint-disable-next-line react/no-array-index-key -- strings keep the file order and have no id
                 <Tabs.Panel key={k} value={String(k)} className="session-string">
@@ -644,9 +612,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                         values: { unit: v.symbol },
                       }),
                       i18n._({ id: 'sessionSummary.coldBore', message: 'Cold bore' }),
-                      ...(anyExcluded
-                        ? [i18n._({ id: 'sessionSummary.excluded', message: 'Excluded' })]
-                        : []),
+                      ...(anyExcluded ? [i18n._({ id: 'sessionSummary.excluded', message: 'Excluded' })] : []),
                     ]}
                   >
                     {s.shots.map((shot, n) => (
@@ -654,11 +620,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                       <tr key={n}>
                         <td className="num">{n + 1}</td>
                         <td className="num">{speed(shot.velocity.value)}</td>
-                        <td>
-                          {shot.coldBore
-                            ? i18n._({ id: 'sessionSummary.yes', message: 'yes' })
-                            : ''}
-                        </td>
+                        <td>{shot.coldBore ? i18n._({ id: 'sessionSummary.yes', message: 'yes' }) : ''}</td>
                         {anyExcluded && (
                           <td>
                             {shot.excluded === true

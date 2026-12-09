@@ -131,15 +131,11 @@ describe('totals', () => {
     setShownLanguage('de')
     try {
       expect(totalText(ringEvent, dsb)).toBe('124,5')
-      const rows = eventRows(
-        [record('00000000-0000-4000-8000-000000000001', 'LM', ringEvent)],
-        types,
-        {
-          type: () => '',
-          firearm: () => '',
-          load: () => '',
-        },
-      )
+      const rows = eventRows([record('00000000-0000-4000-8000-000000000001', 'LM', ringEvent)], types, {
+        type: () => '',
+        firearm: () => '',
+        load: () => '',
+      })
       expect(rows[1]?.[(rows[0] ?? []).indexOf('Event total')]).toBe('124.5')
     } finally {
       setShownLanguage('en')

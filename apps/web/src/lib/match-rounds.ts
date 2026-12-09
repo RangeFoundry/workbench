@@ -63,12 +63,9 @@ export interface MatchRounds {
 export function matchRounds(input: MatchInput): MatchRounds | undefined {
   const { shots, sighters, events, reserve, onHand } = input
   if (shots === undefined || sighters === undefined || events === undefined) return undefined
-  if (reserve === undefined || shots < 0 || sighters < 0 || reserve < 0 || events <= 0)
-    return undefined
+  if (reserve === undefined || shots < 0 || sighters < 0 || reserve < 0 || events <= 0) return undefined
   if (shots + sighters === 0) return undefined
   // toPrecision drops the float noise that would round 66.00000000000001 up to 67
-  const needed = Math.ceil(
-    Number((((shots + sighters) * events * (100 + reserve)) / 100).toPrecision(12)),
-  )
+  const needed = Math.ceil(Number((((shots + sighters) * events * (100 + reserve)) / 100).toPrecision(12)))
   return onHand === undefined || onHand < 0 ? { needed } : { needed, difference: onHand - needed }
 }

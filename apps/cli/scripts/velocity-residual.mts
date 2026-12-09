@@ -36,9 +36,7 @@ function edgesOf(values: readonly number[], bins: number) {
   const edges =
     distinct.length <= bins
       ? distinct
-      : Array.from({ length: bins - 1 }, (_, k) =>
-          nth(sorted, Math.floor(((k + 1) * sorted.length) / bins)),
-        )
+      : Array.from({ length: bins - 1 }, (_, k) => nth(sorted, Math.floor(((k + 1) * sorted.length) / bins)))
   const largest = nth(sorted, sorted.length - 1)
   return [...new Set(edges)].filter((edge) => edge < largest)
 }
@@ -109,9 +107,7 @@ function grow(grid: Grid, index: readonly number[], depth: number): Tree {
 }
 
 const valueOf = (tree: Tree, x: readonly number[]): number =>
-  'value' in tree
-    ? tree.value
-    : valueOf(nth(x, tree.feature) <= tree.threshold ? tree.left : tree.right, x)
+  'value' in tree ? tree.value : valueOf(nth(x, tree.feature) <= tree.threshold ? tree.left : tree.right, x)
 
 /** Gradient boosting of regression trees on the squared error of `y` over the rows `x`, with {@link boostSettings}; at least one row. */
 export function boost(x: readonly (readonly number[])[], y: readonly number[]) {
@@ -131,11 +127,9 @@ export function boost(x: readonly (readonly number[])[], y: readonly number[]) {
   for (let k = 0; k < rounds; k++) {
     const tree = grow({ bins, edges, target: residual }, index, depth)
     trees.push(tree)
-    for (const [i, r] of x.entries())
-      residual[i] = nth(residual, i) - learningRate * valueOf(tree, r)
+    for (const [i, r] of x.entries()) residual[i] = nth(residual, i) - learningRate * valueOf(tree, r)
   }
-  return (r: readonly number[]) =>
-    trees.reduce((total, tree) => total + learningRate * valueOf(tree, r), base)
+  return (r: readonly number[]) => trees.reduce((total, tree) => total + learningRate * valueOf(tree, r), base)
 }
 
 /** The covariates of each used outcome of `run`; an estimated capacity counts as not used, as in `verify`. */
@@ -159,10 +153,7 @@ export function withCovariates(run: readonly Outcome[], records: Records) {
 }
 
 /** A scorer that corrects each held-out velocity by exp of what `learn` fits to the log ratios of the used `kept` outcomes. */
-function correcting(
-  covariates: Covariates,
-  learn: (kept: readonly Used[]) => (o: Used) => number,
-): SubsetScorer {
+function correcting(covariates: Covariates, learn: (kept: readonly Used[]) => (o: Used) => number): SubsetScorer {
   return (kept, held) => {
     const usable = kept.filter((o): o is Used => isUsed(o) && covariates.has(o))
     if (usable.length === 0 || held.length === 0) return null
@@ -201,11 +192,7 @@ const summaryOf = (m: Metrics) => ({
 })
 
 /** The three models on one group, or null below {@link minPrinted} used rows. */
-function line(
-  physics: Metrics | undefined,
-  constant: Metrics | undefined,
-  boosted: Metrics | undefined,
-) {
+function line(physics: Metrics | undefined, constant: Metrics | undefined, boosted: Metrics | undefined) {
   if (!physics || !constant || !boosted || physics.rows.used < minPrinted) return null
   return {
     rows: physics.rows.used,
@@ -227,11 +214,7 @@ function compared(physics: Grouped, constant: Grouped, boosted: Grouped) {
   if (!physics || !constant || !boosted) return null
   const bySourceClass = Object.fromEntries(
     sourceClasses.flatMap((c) => {
-      const l = line(
-        physics.bySourceClass?.[c],
-        constant.bySourceClass?.[c],
-        boosted.bySourceClass?.[c],
-      )
+      const l = line(physics.bySourceClass?.[c], constant.bySourceClass?.[c], boosted.bySourceClass?.[c])
       return l ? [[c, l]] : []
     }),
   )
@@ -239,16 +222,9 @@ function compared(physics: Grouped, constant: Grouped, boosted: Grouped) {
 }
 
 /** Whether the log ratio of printed over model velocity is predictable from the covariates on rows the learner did not see, against the model and against a constant correction; aggregates only, no row, source or cartridge. */
-export function residualCheck(
-  training: readonly Outcome[],
-  validation: readonly Outcome[],
-  covariates: Covariates,
-) {
+export function residualCheck(training: readonly Outcome[], validation: readonly Outcome[], covariates: Covariates) {
   const families = [...new Set([...covariates.keys()].map((o) => o.family))].toSorted(compareKeys)
-  const features = (o: Outcome) => [
-    ...(covariates.get(o) ?? []),
-    ...families.map((f) => (f === o.family ? 1 : 0)),
-  ]
+  const features = (o: Outcome) => [...(covariates.get(o) ?? []), ...families.map((f) => (f === o.family ? 1 : 0))]
   const constant = correcting(covariates, (kept) => {
     const mean = kept.reduce((sum, o) => sum + logRatio(o), 0) / kept.length
     return () => mean
@@ -257,14 +233,10 @@ export function residualCheck(
     const g = boost(kept.map(features), kept.map(logRatio))
     return (o) => g(features(o))
   })
-  const sources = [cachedScorer, constant, boosted].map((score) =>
-    leaveOneSourceOut(training, validation, score),
-  )
+  const sources = [cachedScorer, constant, boosted].map((score) => leaveOneSourceOut(training, validation, score))
   const held = [cachedScorer, constant, boosted].map((score) => {
     const r = score(training, validation)
-    return (
-      r && { overall: metricsOf(r.scored, null), bySourceClass: groupBySourceClass(r.scored, null) }
-    )
+    return r && { overall: metricsOf(r.scored, null), bySourceClass: groupBySourceClass(r.scored, null) }
   })
   const [s0, s1, s2] = sources
   const [h0, h1, h2] = held

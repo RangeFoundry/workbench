@@ -114,8 +114,7 @@ export function logRows(entries: readonly ShootingLogRecord[], names: LogNames) 
 }
 
 /** CSV text of the entries, with a byte order mark so spreadsheets read UTF-8. */
-export const logCsv = (entries: readonly ShootingLogRecord[], names: LogNames) =>
-  `﻿${toCsv(logRows(entries, names))}\n`
+export const logCsv = (entries: readonly ShootingLogRecord[], names: LogNames) => `﻿${toCsv(logRows(entries, names))}\n`
 
 /** A user data file of the entries, which Import of the File menu reads back. */
 export const logJson = (entries: readonly ShootingLogRecord[]) => userDataText([...entries])
@@ -126,8 +125,7 @@ export const logFileName = (ext: 'csv' | 'json', now = new Date()) =>
 
 /** Empty optional texts are left out before the check, as Save writes them. */
 export function entryProblem(e: ShootingLogEntry): MessageDescriptor | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date))
-    return /*i18n*/ { id: 'log.enterDate', message: 'Enter the date.' }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return /*i18n*/ { id: 'log.enterDate', message: 'Enter the date.' }
   if (e.confirmation?.date && !e.confirmation.by?.trim())
     return /*i18n*/ {
       id: 'log.enterConfirmedBy',

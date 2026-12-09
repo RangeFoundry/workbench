@@ -71,16 +71,7 @@ describe('the catalogue lint', () => {
     const english = ['Wind', 'Open', '{a}: {b}', '"{a}"', '{count} file|{count} files']
     expect(
       problems(
-        [
-          'Value {n}',
-          'Missing',
-          'Listed',
-          'New',
-          '{count} row|{count} rows',
-          'Busy',
-          'Done',
-          ...english,
-        ],
+        ['Value {n}', 'Missing', 'Listed', 'New', '{count} row|{count} rows', 'Busy', 'Done', ...english],
         catalogue,
         'de',
         ['Busy', 'Missing'],
@@ -149,11 +140,9 @@ describe('the catalogue lint', () => {
       ),
     ).toEqual(['Case length: Hülse', 'Event date: Disziplin, a rejected candidate of Wettbewerb'])
     expect(
-      safeWordingProblems(
-        ['A safe load', 'Handle it safely', 'Safety notice'],
-        { 'Safety notice': 'Hinweis' },
-        ['Safety notice'],
-      ),
+      safeWordingProblems(['A safe load', 'Handle it safely', 'Safety notice'], { 'Safety notice': 'Hinweis' }, [
+        'Safety notice',
+      ]),
     ).toEqual([
       'says safe without approval: A safe load',
       'says safe without approval: Handle it safely',
@@ -198,9 +187,7 @@ describe('the catalogue lint', () => {
         },
       ],
     }
-    expect(german.flatMap((g) => termUseProblems(g, table, {}, []))).toEqual([
-      'Bullet mass: Geschoss',
-    ])
+    expect(german.flatMap((g) => termUseProblems(g, table, {}, []))).toEqual(['Bullet mass: Geschoss'])
   })
 
   it('names a target record whose English says target without Scheibe in its German', () => {
@@ -226,10 +213,7 @@ describe('the catalogue lint', () => {
         ],
         'Scheibe',
       ),
-    ).toEqual([
-      'All targets: Scheibe',
-      '{shown} of {count} target|{shown} of {count} targets: Scheibe',
-    ])
+    ).toEqual(['All targets: Scheibe', '{shown} of {count} target|{shown} of {count} targets: Scheibe'])
   })
 
   it('keys a Lingui count plural as de.json does, with its German forms', () => {
@@ -238,9 +222,7 @@ describe('the catalogue lint', () => {
         { 'lists.faces': { translation: '{count, plural, one {# target} other {# targets}}' } },
         { 'lists.faces': { translation: '{count, plural, one {# Ziel} other {# Scheiben}}' } },
       ),
-    ).toEqual([
-      { '{count} target|{count} targets': { one: '{count} Ziel', other: '{count} Scheiben' } },
-    ])
+    ).toEqual([{ '{count} target|{count} targets': { one: '{count} Ziel', other: '{count} Scheiben' } }])
   })
 
   it('requires German for each line of the Safety notice', () => {

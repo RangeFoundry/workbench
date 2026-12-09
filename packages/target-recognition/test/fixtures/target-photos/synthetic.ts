@@ -174,11 +174,7 @@ class Raster {
     }
   }
   /** Calls `f` for every pixel of the square of half side `r` about `c`, clipped to the photo. */
-  each(
-    f: (x: number, y: number, i: number) => void,
-    c: Point = { x: 0, y: 0 },
-    r = Infinity,
-  ): void {
+  each(f: (x: number, y: number, i: number) => void, c: Point = { x: 0, y: 0 }, r = Infinity): void {
     const [x0, y0] = [Math.max(0, Math.floor(c.x - r)), Math.max(0, Math.floor(c.y - r))]
     const [x1, y1] = [Math.min(this.size - 1, c.x + r), Math.min(this.size - 1, c.y + r)]
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) f(x, y, y * this.size + x)
@@ -214,18 +210,7 @@ const SEGMENTS: Record<string, [number, number, number, number]> = {
   f: [-0.25, 0.5, -0.25, 0],
   g: [-0.25, 0, 0.25, 0],
 }
-const DIGITS = [
-  'abcdef',
-  'bc',
-  'abdeg',
-  'abcdg',
-  'bcfg',
-  'acdfg',
-  'acdefg',
-  'abc',
-  'abcdefg',
-  'abcdfg',
-]
+const DIGITS = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg']
 
 /** Distance from (x, y), y up, to the strokes of the digits `text` in seven segments of height 1 centered on the origin. */
 function textDistance(text: string, x: number, y: number): number {
@@ -251,11 +236,7 @@ function drawText(img: Raster, label: Label, local: (p: Point) => Point): void {
   img.each(
     (x, y, i) => {
       const q = local({ x, y })
-      img.paint(
-        i,
-        cover(height * (textDistance(text, q.x / height, q.y / height) - 0.07)),
-        label.color,
-      )
+      img.paint(i, cover(height * (textDistance(text, q.x / height, q.y / height) - 0.07)), label.color)
     },
     label.c,
     height * (0.6 + 0.4 * text.length),
@@ -325,18 +306,12 @@ function shaders({ rnd, img, v }: Scene, l: Look): Record<Kind, () => Shader> {
     },
     grid: () => {
       const [step, color] = [l.outer * rnd.u(0.04, 0.2), rnd.chance(0.6) ? l.ink : l.accent]
-      return (i, p) =>
-        img.paint(i, cover((Math.min(fold(p.x, step), fold(p.y, step)) - l.halfLine) * v.s), color)
+      return (i, p) => img.paint(i, cover((Math.min(fold(p.x, step), fold(p.y, step)) - l.halfLine) * v.s), color)
     },
     region: () => {
       const [a, radius, half] = [rnd.angle(), l.outer * rnd.u(0.2, 1), rnd.chance(0.5)]
       const color = rnd.color([...BLACKS, ...COLORS, ...TABLES], 12)
-      return (i, p, r) =>
-        img.paint(
-          i,
-          disc(half ? Math.cos(a) * p.x + Math.sin(a) * p.y : r, half ? 0 : radius),
-          color,
-        )
+      return (i, p, r) => img.paint(i, disc(half ? Math.cos(a) * p.x + Math.sin(a) * p.y : r, half ? 0 : radius), color)
     },
     blank: () => () => undefined,
   }
@@ -380,11 +355,7 @@ function drawNumerals({ img, v }: Scene, l: Look, dark: number): void {
         return { x: (f.x - at.x) * v.s, y: (f.y - at.y) * v.s }
       }
       const color = mid < dark ? l.pale : l.ink
-      drawText(
-        img,
-        { text: String(ring.value), c: v.toPhoto(at), height: 0.4 * gap * v.s, color },
-        local,
-      )
+      drawText(img, { text: String(ring.value), c: v.toPhoto(at), height: 0.4 * gap * v.s, color }, local)
     }
   }
 }
@@ -414,8 +385,7 @@ function drawMarks(scene: Scene, darkFace: boolean): void {
       ],
       15,
     )
-    const blob = (x: number, y: number) =>
-      Math.exp(-((x - c.x) ** 2 + (y - c.y) ** 2) / (2 * sigma ** 2))
+    const blob = (x: number, y: number) => Math.exp(-((x - c.x) ** 2 + (y - c.y) ** 2) / (2 * sigma ** 2))
     img.each((x, y, i) => img.paint(i, alpha * blob(x, y), color), c, 3 * sigma)
   }
   for (let n = rnd.pick([0, 0, 0, 1, 2]); n > 0; n--) {
@@ -443,20 +413,12 @@ function drawPatches(scene: Scene): void {
     const [c, a, half] = [spot(scene), rnd.u(0, Math.PI), rnd.u(0.6, 1) * D]
     const color = rnd.color([paper, [28, 28, 30], [205, 180, 140], [240, 240, 236]], 8)
     const box = (q: Point) => Math.max(Math.abs(q.x), Math.abs(q.y))
-    img.each(
-      (x, y, i) => img.paint(i, cover(box(turn({ x, y }, c, a)) - half), color),
-      c,
-      1.5 * half,
-    )
+    img.each((x, y, i) => img.paint(i, cover(box(turn({ x, y }, c, a)) - half), color), c, 1.5 * half)
   }
   for (let n = rnd.pick([0, 0, 0, 1, 3]); n > 0; n--) {
     const [c, radius] = [spot(scene), D * (rnd.chance(0.6) ? rnd.u(0.08, 0.22) : rnd.u(1.2, 2.2))]
     const color = rnd.color([...BLACKS, ...COLORS], 8)
-    img.each(
-      (x, y, i) => img.paint(i, cover(Math.hypot(x - c.x, y - c.y) - radius), color),
-      c,
-      radius + 1,
-    )
+    img.each((x, y, i) => img.paint(i, cover(Math.hypot(x - c.x, y - c.y) - radius), color), c, radius + 1)
   }
 }
 
@@ -488,12 +450,7 @@ function holeStyle({ rnd, paper }: Scene, kind: Kind): HoleStyle {
     burnt: rnd.color([[46, 34, 26]], 6),
   }
   const rim = rims[rnd.weighted({ none: 0.3, wipe: 0.35, fiber: 0.25, burnt: 0.1 })]
-  const [haloR, rimWidth, rimAlpha, depth] = [
-    rnd.u(1.5, 3),
-    rnd.u(0.08, 0.28),
-    rnd.u(0.4, 1),
-    rnd.u(0, 0.3),
-  ]
+  const [haloR, rimWidth, rimAlpha, depth] = [rnd.u(1.5, 3), rnd.u(0.08, 0.28), rnd.u(0.4, 1), rnd.u(0, 0.3)]
   return { backing, halo, haloR, rim, rimWidth, rimAlpha, depth, flap: rnd.pick([0, 0.15, 0.4]) }
 }
 
@@ -548,8 +505,7 @@ function holePainter(scene: Scene, c: Point, rv: number, style: HoleStyle) {
   const around = (x: number, y: number, i: number) => {
     const { d, a, e } = at(x, y)
     if (halo) img.paint(i, cover((d - halo.r * halo.shape(a)) * v.s), halo.color)
-    if (style.rim)
-      img.paint(i, cover((d - e - style.rimWidth * rv) * v.s) * style.rimAlpha, style.rim)
+    if (style.rim) img.paint(i, cover((d - e - style.rimWidth * rv) * v.s) * style.rimAlpha, style.rim)
   }
   const inside = (x: number, y: number, i: number) => {
     const { dx, dy, d, e } = at(x, y)
@@ -676,8 +632,7 @@ function sheetEdge({ rnd, img, D }: Scene): (p: Point) => boolean {
 /** A light gradient, sometimes a shadow edge, exposure, a color cast, a tone curve and sensor noise. */
 function lighting({ rnd, img }: Scene): void {
   const half = img.size / 2
-  const along = (a: number, x: number, y: number) =>
-    ((x - half) * Math.cos(a) + (y - half) * Math.sin(a)) / img.size
+  const along = (a: number, x: number, y: number) => ((x - half) * Math.cos(a) + (y - half) * Math.sin(a)) / img.size
   const [ga, fall] = [rnd.angle(), rnd.u(0, 0.4)]
   const shadow = rnd.chance(0.2)
     ? {
@@ -692,8 +647,7 @@ function lighting({ rnd, img }: Scene): void {
   const [gamma, noise] = [rnd.u(0.75, 1.35), rnd.u(1, 8)]
   img.each((x, y, i) => {
     let f = (1 - fall * (along(ga, x, y) + 0.5)) * exposure
-    if (shadow)
-      f *= 1 - shadow.dim * clamp((along(shadow.a, x, y) - shadow.at) / shadow.soft + 0.5, 0, 1)
+    if (shadow) f *= 1 - shadow.dim * clamp((along(shadow.a, x, y) - shadow.at) / shadow.soft + 0.5, 0, 1)
     for (let k = 0; k < 3; k++) {
       const lit = clamp((defined(img.px[3 * i + k]) * f * defined(cast[k])) / 255, 0, 1)
       img.px[3 * i + k] = 255 * lit ** gamma + noise * rnd.normal()

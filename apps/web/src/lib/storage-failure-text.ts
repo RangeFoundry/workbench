@@ -7,9 +7,7 @@ const messages: Record<StorageFailure, Message> = {
   quota: msg(
     'The browser storage for this page is full, so this was not saved. Export all keeps a copy in a file; then delete records or photos you no longer need.',
   ),
-  refused: msg(
-    'The browser store holds data of another version of this app, so this was not saved. Reload the page.',
-  ),
+  refused: msg('The browser store holds data of another version of this app, so this was not saved. Reload the page.'),
   unavailable: msg(
     'This browser keeps no data for this page (a private window or blocked site data), so this was not saved. Open the page in a normal window with site data allowed.',
   ),

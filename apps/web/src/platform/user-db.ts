@@ -21,10 +21,7 @@ function guardedFactory() {
     open(name: string, version?: number) {
       // Dexie reopens without a version after a VersionError and patches a differing schema at version + 1
       if (name !== databaseName || version !== nativeVersion)
-        throw new DOMException(
-          `Only ${databaseName} at version ${nativeVersion} opens.`,
-          'VersionError',
-        )
+        throw new DOMException(`Only ${databaseName} at version ${nativeVersion} opens.`, 'VersionError')
       const n = native()
       // a browser without IndexedDB (or a private window that hides it) keeps no store: say so by name
       if (!n) throw new Dexie.MissingAPIError('IndexedDB is missing in this browser.')

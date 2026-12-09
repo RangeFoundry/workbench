@@ -62,8 +62,7 @@ function leakAndWear(
     throw new ValueError('leakArea', { code: 'valueNegative', params: { field: 'leakArea' } })
   // a worn throat adds its length times the bore area behind the bullet (`apps/docs/docs/models/interior-m3.md`, "Throat wear")
   const wear = values['throatWear'] === undefined ? 0 : v('throatWear')
-  if (wear < 0)
-    throw new ValueError('throatWear', { code: 'valueNegative', params: { field: 'throatWear' } })
+  if (wear < 0) throw new ValueError('throatWear', { code: 'valueNegative', params: { field: 'throatWear' } })
   return { leakArea, wear }
 }
 
@@ -122,10 +121,7 @@ function optionalTerms(
 }
 
 /** An empty bore area is the circle of the mean of the bore diameter and `grooveDiameter` (m), else of the bore diameter (`boreArea`; a rifled bore is larger, so the field exists); throws `ValueError` for a missing required value or a partly filled burn form. */
-export function interiorLoad(
-  values: Record<string, number | undefined>,
-  grooveDiameter?: number,
-): InteriorLoad {
+export function interiorLoad(values: Record<string, number | undefined>, grooveDiameter?: number): InteriorLoad {
   const v = fieldReader(values)
   const boreDiameter = v('boreDiameter')
   const { leakArea, wear } = leakAndWear(values, v)
@@ -200,11 +196,7 @@ export function overrideResistance(
 }
 
 /** Charge bulk volume over the free volume behind the seated bullet; charge kg, bulk density kg/m³, volume m³. */
-export function loadRatio(
-  charge: number,
-  bulkDensity: number | undefined,
-  volume: number,
-): number | undefined {
+export function loadRatio(charge: number, bulkDensity: number | undefined, volume: number): number | undefined {
   return !bulkDensity || !(volume > 0) ? undefined : charge / bulkDensity / volume
 }
 
@@ -212,8 +204,7 @@ export function loadRatio(
 export const solidFillLimit = 0.64
 
 /** Charge solid volume over the chamber volume; charge kg, solid density kg/m³, volume m³. */
-export const solidFill = (charge: number, density: number, volume: number): number =>
-  charge / (density * volume)
+export const solidFill = (charge: number, density: number, volume: number): number => charge / (density * volume)
 
 /** The load ratio at `solidFillLimit`; solid and bulk density kg/m³. */
 export const fillLoadRatioLimit = (density: number, bulkDensity: number): number =>

@@ -76,11 +76,7 @@ function bar(pa: number, limit: number) {
   return `${p.toFixed(d)} bar`
 }
 
-function sheetLimit(
-  c: CartridgeWithSpecs,
-  v: CartridgeWithSpecs['values'][number],
-  range: PressureRange,
-): Limit {
+function sheetLimit(c: CartridgeWithSpecs, v: CartridgeWithSpecs['values'][number], range: PressureRange): Limit {
   const method = c.pressureMethod ?? null
   const base = {
     cartridge: c.id,
@@ -206,11 +202,8 @@ function cartridgeLimits(
     warnings.push(warning(advisoryRule.noCartridge, advisoryText.noCartridge.message))
     return { limits: undefined, warnings, resolved: undefined }
   }
-  const limits = cartridge.values
-    .filter((v) => v.symbol === 'Pmax')
-    .map((v) => sheetLimit(cartridge, v, range))
-  for (const l of limits)
-    if (l.exceeded) warnings.push(exceededWarning(l, range, sheetId(cartridge)))
+  const limits = cartridge.values.filter((v) => v.symbol === 'Pmax').map((v) => sheetLimit(cartridge, v, range))
+  for (const l of limits) if (l.exceeded) warnings.push(exceededWarning(l, range, sheetId(cartridge)))
   if (!limits.some((l) => l.compared))
     warnings.push(
       warning(
@@ -271,9 +264,6 @@ export function limitCheck(
       ignitionPressure: run.load.ignitionPressure,
     })
   if (small) warnings.push(small)
-  if (run)
-    warnings.push(
-      ...interiorAdvisories(run.load).map((a) => warning(a, advisoryText[a.id].message)),
-    )
+  if (run) warnings.push(...interiorAdvisories(run.load).map((a) => warning(a, advisoryText[a.id].message)))
   return { limits, warnings, cartridge: resolved }
 }

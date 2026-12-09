@@ -20,12 +20,7 @@ import { resolvedBullet, resolvedCartridge } from './resolved.ts'
 
 const quantityOf = (kind: 'length' | 'mass', si: number) => ({ value: fromSi(kind, si) })
 /** A bullet view with the SI values given as overrides of no base. */
-const bullet = (
-  id: string,
-  si: Record<string, number>,
-  manufacturerName = 'Me',
-  name = 'Draft',
-) => {
+const bullet = (id: string, si: Record<string, number>, manufacturerName = 'Me', name = 'Draft') => {
   const data: UserBullet = {
     origin: 'user',
     overrides: {
@@ -111,9 +106,7 @@ it('counts and filters the rows of a data set under its id', () => {
 })
 
 it('lists bullet designs as rows in mm and g', () => {
-  const rows = userBulletRows([
-    bullet('a1', { diameter: 0.007823, mass: 0.010886, length: 0.0315 }, 'Me', 'Test 168'),
-  ])
+  const rows = userBulletRows([bullet('a1', { diameter: 0.007823, mass: 0.010886, length: 0.0315 }, 'Me', 'Test 168')])
   expect(rows).toHaveLength(1)
   const [r = missing()] = rows
   expect(r).toMatchObject({

@@ -18,8 +18,7 @@ const richText = (e: XmlElement) => e.children.flatMap(textElements).map(textOf)
 
 const clean = (text: string) => text.replaceAll('﻿', '').trim()
 
-const columnOf = (letters: string) =>
-  Array.from(letters).reduce((col, l) => col * 26 + l.charCodeAt(0) - 64, 0)
+const columnOf = (letters: string) => Array.from(letters).reduce((col, l) => col * 26 + l.charCodeAt(0) - 64, 0)
 
 function cellText(c: XmlElement, strings: string[]): string {
   let text: string
@@ -29,8 +28,7 @@ function cellText(c: XmlElement, strings: string[]): string {
   } else {
     const v = elements(c, 'v')[0]
     text = v ? textOf(v) : ''
-    if (c.attributes['t'] === 's' && text !== '')
-      return defined(strings[Number(text)], 'shared string')
+    if (c.attributes['t'] === 's' && text !== '') return defined(strings[Number(text)], 'shared string')
     if (c.attributes['t'] === 'b' && text.trim() === '0') return ''
   }
   return clean(text)
@@ -47,10 +45,7 @@ export function treeRows(xml: string, strings: string[]): string[][] {
   for (const row of elements(elements(parseXml(xml), 'sheetData')[0], 'row')) {
     const cells: string[] = []
     for (const c of elements(row, 'c')) {
-      const letters =
-        c.attributes['r'] === undefined
-          ? undefined
-          : /^([A-Z]{1,3})[0-9]+$/.exec(c.attributes['r'])?.[1]
+      const letters = c.attributes['r'] === undefined ? undefined : /^([A-Z]{1,3})[0-9]+$/.exec(c.attributes['r'])?.[1]
       const column = letters === undefined ? cells.length + 1 : columnOf(letters)
       while (cells.length < column - 1) cells.push('')
       cells.push(cellText(c, strings))

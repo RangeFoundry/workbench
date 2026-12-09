@@ -16,14 +16,7 @@ import { Search as SearchIcon } from 'lucide-react'
 import { Fragment, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
-import {
-  type FieldGroup,
-  type FieldRow,
-  rowLabel,
-  rowNotes,
-  rowParts,
-  rowValue,
-} from '../lib/record-fields.ts'
+import { type FieldGroup, type FieldRow, rowLabel, rowNotes, rowParts, rowValue } from '../lib/record-fields.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { type LinguiWording, sayLingui } from '../lib/wording.ts'
@@ -68,18 +61,8 @@ export function Noted({
   const id = useId()
   return (
     <>
-      <Tooltip
-        label={notes.map((n) => <div key={n}>{n}</div>)}
-        events={tipEvents}
-        multiline
-        maw={320}
-      >
-        <button
-          type="button"
-          className={className}
-          aria-describedby={id}
-          tabIndex={inline ? tabIndex : undefined}
-        >
+      <Tooltip label={notes.map((n) => <div key={n}>{n}</div>)} events={tipEvents} multiline maw={320}>
+        <button type="button" className={className} aria-describedby={id} tabIndex={inline ? tabIndex : undefined}>
           {value}
         </button>
       </Tooltip>
@@ -111,9 +94,7 @@ const thousands = new Intl.NumberFormat('en')
 /** A number of five or more integer digits in groups of three with a thin space (SI Brochure 5.4.4); a name or a text value stays as written. */
 const grouped = (row: FieldRow, text: string) =>
   row.value || row.numeric
-    ? text.replace(/(?<![.,\d])\d{5,}/g, (d) =>
-        thousands.format(BigInt(d)).replaceAll(',', '\u2009'),
-      )
+    ? text.replace(/(?<![.,\d])\d{5,}/g, (d) => thousands.format(BigInt(d)).replaceAll(',', '\u2009'))
     : text
 
 /** A row's links, as the listed cartridges of a powder: separated as the plain text is, free to wrap. */
@@ -142,9 +123,7 @@ function Row({ row, system }: { row: FieldRow; system: UnitSystem }) {
   return (
     <TableTr>
       <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
-      <TableTd className="nowrap num">
-        {notes.length > 0 ? <Noted value={value} notes={notes} /> : value}
-      </TableTd>
+      <TableTd className="nowrap num">{notes.length > 0 ? <Noted value={value} notes={notes} /> : value}</TableTd>
     </TableTr>
   )
 }
@@ -187,9 +166,7 @@ function SymbolRow({
         </TableTd>
       )}
       <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
-      <TableTd className="nowrap num">
-        {notes.length > 0 ? <Noted value={number} notes={notes} /> : number}
-      </TableTd>
+      <TableTd className="nowrap num">{notes.length > 0 ? <Noted value={number} notes={notes} /> : number}</TableTd>
       <TableTd className="field-unit-cell">
         <Sized now={unit} also={slotUnits.map((u) => rowParts(row, u, i18n).unit)} />
       </TableTd>
@@ -211,9 +188,7 @@ function SymbolTable({
 }) {
   const { i18n } = useLingui()
   const { system } = useUnits()
-  const symbols = groups.flatMap((g) =>
-    g.rows.flatMap((r) => (r.symbol && on.has(r) ? [r.symbol] : [])),
-  )
+  const symbols = groups.flatMap((g) => g.rows.flatMap((r) => (r.symbol && on.has(r) ? [r.symbol] : [])))
   const [active, setActive] = useState<string>()
   const stop = symbols.includes(active ?? '') ? active : symbols[0]
   return (
@@ -223,9 +198,7 @@ function SymbolTable({
         aria-label={label}
         stickyHeader
         onFocus={(e) => {
-          const symbol = (e.target as Element)
-            .closest('tr[data-symbol]')
-            ?.getAttribute('data-symbol')
+          const symbol = (e.target as Element).closest('tr[data-symbol]')?.getAttribute('data-symbol')
           if (symbol) setActive(symbol)
         }}
         // only the rows shown: the filter and the search hide the others
@@ -238,9 +211,7 @@ function SymbolTable({
                 {i18n._({ id: 'fieldTable.column.symbol', message: 'Symbol' })}
               </TableTh>
             )}
-            <TableTh scope="col">
-              {i18n._({ id: 'fieldTable.column.quantity', message: 'Quantity' })}
-            </TableTh>
+            <TableTh scope="col">{i18n._({ id: 'fieldTable.column.quantity', message: 'Quantity' })}</TableTh>
             <TableTh scope="col" className="num">
               {i18n._({ id: 'fieldTable.column.value', message: 'Value' })}
             </TableTh>
@@ -278,19 +249,13 @@ function SymbolTable({
 }
 
 /** Rows whose label (in the language of `i18n`) or symbol holds `q`, ignoring case; groups left without rows drop out. */
-export function searchGroups(
-  groups: FieldGroup[],
-  q: string,
-  i18n: I18n = linguiOf('en'),
-): FieldGroup[] {
+export function searchGroups(groups: FieldGroup[], q: string, i18n: I18n = linguiOf('en')): FieldGroup[] {
   const needle = q.trim().toLowerCase()
   if (!needle) return groups
   return groups
     .map((g) => ({
       ...g,
-      rows: g.rows.filter((r) =>
-        [sayLingui(i18n, r.label), r.symbol].some((x) => x?.toLowerCase().includes(needle)),
-      ),
+      rows: g.rows.filter((r) => [sayLingui(i18n, r.label), r.symbol].some((x) => x?.toLowerCase().includes(needle))),
     }))
     .filter((g) => g.rows.length > 0)
 }
@@ -318,9 +283,7 @@ export function FieldPanel({
   const key = (w: LinguiWording) => sayLingui(linguiOf('en'), w)
   const [group, setGroup] = useState('All')
   const [q, setQ] = useState('')
-  const filters = [
-    ...new Map(groups.flatMap((g) => g.filter ?? g.title ?? []).map((w) => [key(w), w])).entries(),
-  ]
+  const filters = [...new Map(groups.flatMap((g) => g.filter ?? g.title ?? []).map((w) => [key(w), w])).entries()]
   // a search looks through every group: the filter shows All while it has text
   const scope = q.trim() ? 'All' : group
   const shown = searchGroups(
@@ -387,12 +350,7 @@ export function FieldPanel({
         />
       )}
       {/* every row stays in the table: print has them all */}
-      <SymbolTable
-        label={name}
-        groups={groups}
-        on={new Set(shown.flatMap((g) => g.rows))}
-        symbolColumn={symbols}
-      />
+      <SymbolTable label={name} groups={groups} on={new Set(shown.flatMap((g) => g.rows))} symbolColumn={symbols} />
       {shown.length === 0 && (
         <p className="record-note">
           {i18n._({
@@ -423,15 +381,11 @@ export function CoefficientTable({ label, rows }: { label: LinguiWording; rows: 
       <Table className="field-table coefficient-table" aria-label={name}>
         <TableThead>
           <TableTr>
-            <TableTh scope="col">
-              {i18n._({ id: 'fieldTable.column.dragModel', message: 'Drag model' })}
-            </TableTh>
+            <TableTh scope="col">{i18n._({ id: 'fieldTable.column.dragModel', message: 'Drag model' })}</TableTh>
             <TableTh scope="col" className="num">
               <Sized now={unit(system)} also={slotUnits.map(unit)} />
             </TableTh>
-            <TableTh scope="col">
-              {i18n._({ id: 'fieldTable.column.note', message: 'Note' })}
-            </TableTh>
+            <TableTh scope="col">{i18n._({ id: 'fieldTable.column.note', message: 'Note' })}</TableTh>
           </TableTr>
         </TableThead>
         <TableTbody>
@@ -440,9 +394,7 @@ export function CoefficientTable({ label, rows }: { label: LinguiWording; rows: 
             <TableTr key={k}>
               <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
               <TableTd className="nowrap num">{rowParts(row, system, i18n).number}</TableTd>
-              <TableTd className="field-note-cell">
-                {row.method && sayLingui(i18n, row.method)}
-              </TableTd>
+              <TableTd className="field-note-cell">{row.method && sayLingui(i18n, row.method)}</TableTd>
             </TableTr>
           ))}
         </TableTbody>

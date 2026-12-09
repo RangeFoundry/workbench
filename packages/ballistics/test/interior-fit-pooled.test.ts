@@ -67,8 +67,7 @@ const setups: Setup[] = Object.keys(powders).flatMap((powder) =>
 
 /** True mean velocity of a setup at a charge. */
 const truth = (s: Setup, charge: number) => {
-  const vivacity =
-    powders[s.powder as keyof typeof powders] * (s.lot === undefined ? 1 : (lots[s.lot] ?? 1))
+  const vivacity = powders[s.powder as keyof typeof powders] * (s.lot === undefined ? 1 : (lots[s.lot] ?? 1))
   const r = interior({ ...load(vivacity, s.load.barrel.length), charge })
   if (!r.valid) throw new Error(r.reason)
   return r.muzzleVelocity * rifles[s.rifle as keyof typeof rifles].factor
@@ -291,9 +290,7 @@ describe('fitPowderPooled robust loss', () => {
     i === 0
       ? {
           ...s,
-          ladder: s.ladder.map((x, j) =>
-            j === 0 ? { ...x, muzzleVelocity: x.muzzleVelocity + 60 } : x,
-          ),
+          ladder: s.ladder.map((x, j) => (j === 0 ? { ...x, muzzleVelocity: x.muzzleVelocity + 60 } : x)),
         }
       : s,
   )
@@ -351,17 +348,13 @@ describe('fitPowderPooled pressure rows', () => {
 
 describe('fitPowderPooled refusals', () => {
   it.each(['exponent', 'form'])('refuses the %s from velocities', (name) => {
-    const error = failure(() =>
-      fitPowderPooled(data, { parameters: ['burnRate', name as PooledRequest] }),
-    )
+    const error = failure(() => fitPowderPooled(data, { parameters: ['burnRate', name as PooledRequest] }))
     expect(error).toBeInstanceOf(PowderFitError)
     expect((error as PowderFitError).reason).toBe('unresolved')
   })
 
   it('refuses a powder with a single charge level', () => {
-    const one = data.map((s) =>
-      s.powder === 'C' ? { ...s, ladder: s.ladder.filter((x) => x.charge === 2.9e-3) } : s,
-    )
+    const one = data.map((s) => (s.powder === 'C' ? { ...s, ladder: s.ladder.filter((x) => x.charge === 2.9e-3) } : s))
     const error = failure(() => fitPowderPooled(one))
     expect(error).toBeInstanceOf(PowderFitError)
     expect((error as PowderFitError).reason).toBe('unresolved')
@@ -372,9 +365,7 @@ describe('fitPowderPooled refusals', () => {
     const close = data
       .filter((s) => s.powder === 'B')
       .map((s, k) => ({ ...s, propellantTemperature: k === 0 ? 300 : 300.01 }))
-    const error = failure(() =>
-      fitPowderPooled(close, { parameters: ['burnRate', 'temperatureFactor'] }),
-    )
+    const error = failure(() => fitPowderPooled(close, { parameters: ['burnRate', 'temperatureFactor'] }))
     expect(error).toBeInstanceOf(PowderFitError)
     expect((error as PowderFitError).reason).toBe('ill-conditioned')
   })
@@ -390,9 +381,9 @@ describe('fitPowderPooled refusals', () => {
           issue: { code: 'groupPriorNotPositive', params: { kind: 'burnRate', group: 'B' } },
         }),
       )
-    expect(() =>
-      fitPowderPooled(data, { priors: { D: { burnRate: { value: 0.5, sigma: 0.05 } } } }),
-    ).toThrow(InputError)
+    expect(() => fitPowderPooled(data, { priors: { D: { burnRate: { value: 0.5, sigma: 0.05 } } } })).toThrow(
+      InputError,
+    )
   })
 })
 

@@ -91,9 +91,7 @@ export const shortcutAriaKeys = (id: ShortcutId) =>
       const named = parts(k)
         .map((p) => (p === 'ctrl' ? 'Control' : cap(p)))
         .join('+')
-      return k.includes('mod+')
-        ? [named.replace('Mod', 'Control'), named.replace('Mod', 'Meta')]
-        : [named]
+      return k.includes('mod+') ? [named.replace('Mod', 'Control'), named.replace('Mod', 'Meta')] : [named]
     })
     .join(' ')
 
@@ -106,6 +104,4 @@ const hits = (k: string, e: KeyboardEvent) => {
 
 /** A single-character key matches only without Ctrl, Meta or Alt. */
 export const shortcutMatches = (id: ShortcutId, e: KeyboardEvent) =>
-  keysOf(id).some((k) =>
-    k.length === 1 ? e.key === k && !e.ctrlKey && !e.metaKey && !e.altKey : hits(k, e),
-  )
+  keysOf(id).some((k) => (k.length === 1 ? e.key === k && !e.ctrlKey && !e.metaKey && !e.altKey : hits(k, e)))

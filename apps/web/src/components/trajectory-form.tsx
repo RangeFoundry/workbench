@@ -1,34 +1,12 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  Accordion,
-  ActionIcon,
-  Button,
-  Menu,
-  NativeSelect,
-  Radio,
-  SegmentedControl,
-  Stack,
-} from '@mantine/core'
+import { Accordion, ActionIcon, Button, Menu, NativeSelect, Radio, SegmentedControl, Stack } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
-import {
-  type DragModel,
-  dragModels,
-  type OmittedEffect,
-  type Trajectory,
-} from '@rangefoundry/ballistics'
+import { type DragModel, dragModels, type OmittedEffect, type Trajectory } from '@rangefoundry/ballistics'
 import { type Bullet, toSi, type UserRecord } from '@rangefoundry/schema'
 import { Printer } from 'lucide-react'
-import {
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import dynamic from '@/platform/dynamic.tsx'
 import { storedRecords } from '@/platform/user-store.ts'
@@ -41,13 +19,7 @@ import type { BulletSummary } from '../lib/api-types.ts'
 import { type BulletValues, bulletDrag, typedBullet } from '../lib/bullet.ts'
 import { refusalText, translateMessage } from '../lib/core-messages.ts'
 import { fieldError } from '../lib/field-error.ts'
-import {
-  type FieldSpec,
-  type Fields,
-  type SpecText,
-  siValues,
-  specText,
-} from '../lib/field-spec.ts'
+import { type FieldSpec, type Fields, type SpecText, siValues, specText } from '../lib/field-spec.ts'
 import { sightPicker } from '../lib/firearm.ts'
 import { type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { inputsQuery, linkParams, queryFields, tabQuery } from '../lib/query.ts'
@@ -141,11 +113,7 @@ type Result = TrajectoryResult & {
   target?: TruingNominal['target']
 }
 
-type RecordState =
-  | { status: 'none' }
-  | { status: 'loading' }
-  | { status: 'ok'; record: Bullet }
-  | { status: 'error' }
+type RecordState = { status: 'none' } | { status: 'loading' } | { status: 'ok'; record: Bullet } | { status: 'error' }
 
 /** Everything a computation reads; debounced as one value. */
 type Inputs = {
@@ -179,10 +147,10 @@ function angle(system: UnitSystem, rad: number) {
 }
 
 function noBcText(model: string, t: T) {
-  return t(
-    'This bullet has no {model} BC in the database. Choose {other} or enter the drag manually.',
-    { model, other: model === 'G7' ? 'G1' : 'G7' },
-  )
+  return t('This bullet has no {model} BC in the database. Choose {other} or enter the drag manually.', {
+    model,
+    other: model === 'G7' ? 'G1' : 'G7',
+  })
 }
 
 /** The errors of the edited fields, the first edited field with one, and the first empty one's error. */
@@ -206,9 +174,7 @@ function checkFields(i: Inputs, t: T, i18n: I18n) {
   return { errors, invalid, empty, emptyKey }
 }
 
-type Drawn =
-  | { projectile: ReturnType<typeof manualProjectile>; bullet: (t: T) => string }
-  | { prompt: string }
+type Drawn = { projectile: ReturnType<typeof manualProjectile>; bullet: (t: T) => string } | { prompt: string }
 
 /** The projectile of the manual fields, or the prompt for the field still empty. */
 function manualDrawn(i: Inputs, si: ReturnType<typeof siValues>, empty: string | undefined): Drawn {
@@ -255,11 +221,7 @@ function resultExtras(i: Inputs) {
 }
 
 /** Field errors of the edited fields and the outcome of one computation, texts in the language of `t`. */
-function evaluate(
-  i: Inputs,
-  t: T,
-  i18n: I18n,
-): { errors: Record<string, string>; attempt: Attempt } {
+function evaluate(i: Inputs, t: T, i18n: I18n): { errors: Record<string, string>; attempt: Attempt } {
   const { errors, invalid, empty, emptyKey } = checkFields(i, t, i18n)
   if (invalid) return { errors, attempt: { kind: 'invalid', label: invalid } }
   // a prompt for an empty field names it, so the empty frame can lead to it
@@ -296,15 +258,7 @@ function evaluate(
   }
 }
 
-function RecordDetails({
-  record,
-  names,
-  system,
-}: {
-  record: Bullet
-  names: ManufacturerNames
-  system: UnitSystem
-}) {
+function RecordDetails({ record, names, system }: { record: Bullet; names: ManufacturerNames; system: UnitSystem }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const mm = (x: number) => withUnit('length', system, toSi('length', x))
@@ -417,9 +371,7 @@ function ResultNotes({ result, system }: { result: Result; system: UnitSystem })
         })}
       </li>
       {zero.zeroAir && <li>{t('Zero air: {air}', { air: zero.zeroAir })}</li>}
-      {zero.dragFactor && (
-        <li>{t('Drag factor applied: {factor}', { factor: zero.dragFactor })}</li>
-      )}
+      {zero.dragFactor && <li>{t('Drag factor applied: {factor}', { factor: zero.dragFactor })}</li>}
       {flight.stability !== undefined && (
         <li>
           {t('Gyroscopic stability (Miller): {value}', {
@@ -427,11 +379,7 @@ function ResultNotes({ result, system }: { result: Result; system: UnitSystem })
           })}
         </li>
       )}
-      {transonic && (
-        <li>
-          {t('Transonic from {range}', { range: withUnit('range', system, transonic.range) })}
-        </li>
-      )}
+      {transonic && <li>{t('Transonic from {range}', { range: withUnit('range', system, transonic.range) })}</li>}
       {flight.omitted.length > 0 && (
         <li>
           {t('Effects left out: {list}', {
@@ -486,11 +434,7 @@ function ResultTable({ result, system }: { result: Result; system: UnitSystem })
             <td className="num">{formatQuantity('correction', system, p.windageHold)}</td>
             <td className="num">{formatQuantity('velocity', system, p.velocity)}</td>
             <td className="num">
-              {p.subsonic
-                ? t('{mach} subsonic', { mach })
-                : p.transonic
-                  ? t('{mach} transonic', { mach })
-                  : mach}
+              {p.subsonic ? t('{mach} subsonic', { mach }) : p.transonic ? t('{mach} transonic', { mach }) : mach}
             </td>
             <td className="num">{formatQuantity('energy', system, p.energy)}</td>
             <td className="num">{formatNumber(p.time, 3)}</td>
@@ -592,9 +536,7 @@ function readLink(system: UnitSystem) {
   const bullet = query.get('bullet')
   return {
     fields,
-    touched: Object.fromEntries(
-      allFields.filter((s) => fields[s.key]?.text).map((s) => [s.key, true]),
-    ),
+    touched: Object.fromEntries(allFields.filter((s) => fields[s.key]?.text).map((s) => [s.key, true])),
     showZero: zeroKeys.some((k) => fields[k]?.text),
     model: query.get('drag') as DragModel | null,
     bullet,
@@ -662,8 +604,7 @@ function recordBcs(
   const drag = record.status === 'ok' ? bulletDrag(record.record, model, choice) : undefined
   // without `choice`, so the BC list stays while one value is chosen
   const bcOptions = record.status === 'ok' ? bulletDrag(record.record, model) : undefined
-  const chosen =
-    bcOptions?.kind === 'choose' && choice !== undefined ? bcOptions.values[choice] : undefined
+  const chosen = bcOptions?.kind === 'choose' && choice !== undefined ? bcOptions.values[choice] : undefined
   return { drag, bcOptions, chosen }
 }
 
@@ -692,9 +633,7 @@ function DatabaseBullet({
             kind="bullets"
             label={t('Search bullets by manufacturer or name')}
             // the chosen record in the field, as in the workbench's pickers
-            chosen={
-              record.status === 'ok' ? productLabel(record.record, names) : t('Search bullets')
-            }
+            chosen={record.status === 'ok' ? productLabel(record.record, names) : t('Search bullets')}
             describe={(b) =>
               `${productLabel(b, names)}, ${formatQuantity('mass', system, toSi('mass', b.mass))} ${u('mass')}`
             }
@@ -715,19 +654,13 @@ function DatabaseBullet({
       />
       <div className="wide">
         {record.status === 'loading' && <Loading what="the bullet record" inline />}
-        {record.status === 'error' && (
-          <p>{t('The database is unreachable; manual input still works.')}</p>
-        )}
+        {record.status === 'error' && <p>{t('The database is unreachable; manual input still works.')}</p>}
         {/* the Bullet card shows the load's record */}
-        {record.status === 'ok' && own && (
-          <RecordDetails record={record.record} names={names} system={system} />
-        )}
+        {record.status === 'ok' && own && <RecordDetails record={record.record} names={names} system={system} />}
         {record.status === 'ok' && record.record.id === loadBullet && (
           <p className="note from-load">
             {replaced
-              ? t(
-                  'From the load: the bullet of the Bullet panel, in place of the one entered here.',
-                )
+              ? t('From the load: the bullet of the Bullet panel, in place of the one entered here.')
               : t('From the load: the bullet of the Bullet panel.')}
           </p>
         )}
@@ -869,10 +802,7 @@ function RifleFields({
           value={sight}
           onFocus={readSights}
           onChange={(e) => chooseSight(e.currentTarget.value)}
-          data={[
-            { value: '', label: sights.none },
-            ...sights.options.map(({ value, label }) => ({ value, label })),
-          ]}
+          data={[{ value: '', label: sights.none }, ...sights.options.map(({ value, label }) => ({ value, label }))]}
         />
       )}
       {group(['sightHeight', 'twist'])}
@@ -924,11 +854,7 @@ function summaryOf(attempt: Attempt, stale: boolean, system: UnitSystem, t: T, i
 }
 
 /** The fields a computation still needs before its first result. */
-function neededOf(
-  source: 'database' | 'manual',
-  record: RecordState,
-  fields: Fields,
-): readonly SpecText[] {
+function neededOf(source: 'database' | 'manual', record: RecordState, fields: Fields): readonly SpecText[] {
   return [
     ...(source === 'database' && record.status !== 'ok'
       ? [/*i18n*/ { id: 'trajectoryForm.bullet', message: 'Bullet' }]
@@ -945,9 +871,7 @@ function PromptFrame({ text, field }: { text: string; field?: string | undefined
   const { i18n } = useLingui()
   const spec = (allFields as readonly FieldSpec[]).find((f) => f.key === field)
   const goTo = () => {
-    const input = document.querySelector<HTMLInputElement>(
-      `.trajectory-view [data-field="${field}"]`,
-    )
+    const input = document.querySelector<HTMLInputElement>(`.trajectory-view [data-field="${field}"]`)
     const item = input?.closest('.mantine-Accordion-item')
     // a closed panel opens first; its input takes the focus once the panel shows it
     if (item && !item.hasAttribute('data-active'))
@@ -1060,11 +984,7 @@ function TrajectoryTop({
 }) {
   const { t } = useTranslation()
   return (
-    <section
-      aria-labelledby="trajectory-result"
-      className="result trajectory-top"
-      data-stale={stale || undefined}
-    >
+    <section aria-labelledby="trajectory-result" className="result trajectory-top" data-stale={stale || undefined}>
       <h2 id="trajectory-result" className="visually-hidden">
         {t('Trajectory result')}
       </h2>
@@ -1092,12 +1012,7 @@ function TrajectoryDetail({
 }) {
   return (
     <div className="trajectory-detail" data-stale={stale || undefined}>
-      <ResultDetail
-        result={result}
-        system={system}
-        chartHeight={wide ? undefined : 200}
-        staleLine={staleLine}
-      />
+      <ResultDetail result={result} system={system} chartHeight={wide ? undefined : 200} staleLine={staleLine} />
       <RangeCard result={result} system={system} paper={paper} />
     </div>
   )
@@ -1274,11 +1189,7 @@ export function TrajectoryForm({
         // an edited factor is no longer the one the source names
         if (spec.key === 'dragFactor') setDragFrom(undefined)
       }}
-      error={
-        errors[spec.key]
-          ? (s) => fieldError(spec, fields[spec.key], s, i18n) ?? errors[spec.key]
-          : undefined
-      }
+      error={errors[spec.key] ? (s) => fieldError(spec, fields[spec.key], s, i18n) ?? errors[spec.key] : undefined}
     />
   )
   const group = (keys: string[]) => allFields.filter((s) => keys.includes(s.key)).map(field)
@@ -1290,9 +1201,7 @@ export function TrajectoryForm({
       const q = (allFields as readonly FieldSpec[]).find((f) => f.key === key)?.quantity
       form.setFieldValue(
         key,
-        si === undefined || !q
-          ? { text: '', si: undefined }
-          : { text: roundedFieldText(q, system, si), si },
+        si === undefined || !q ? { text: '', si: undefined } : { text: roundedFieldText(q, system, si), si },
       )
     }
     if (zeroKeys.some((k) => get(k) !== undefined)) showZero()
@@ -1317,9 +1226,7 @@ export function TrajectoryForm({
       const si = d.si[s.key as keyof UserBulletView['si']]
       form.setFieldValue(
         s.key,
-        si === undefined
-          ? { text: '', si }
-          : { text: roundedFieldText(s.quantity, system, si), si },
+        si === undefined ? { text: '', si } : { text: roundedFieldText(s.quantity, system, si), si },
       )
     }
   }
@@ -1487,9 +1394,7 @@ export function TrajectoryForm({
       <Accordion multiple value={openPanels} onChange={setOpenPanels} order={2} className="panels">
         <Accordion.Item value="bullet">
           {/* the Bullet card of the workbench is a region "Bullet" too: one name per landmark */}
-          <Accordion.Control aria-label={t('Bullet of the trajectory')}>
-            {t('Bullet')}
-          </Accordion.Control>
+          <Accordion.Control aria-label={t('Bullet of the trajectory')}>{t('Bullet')}</Accordion.Control>
           <Accordion.Panel>
             <div className="panel-fields">
               <BulletFields
@@ -1523,9 +1428,7 @@ export function TrajectoryForm({
             <div className="panel-fields">
               {group(['muzzleVelocity'])}
               {loadVelocity !== undefined && fields.muzzleVelocity?.si === loadVelocity && (
-                <p className="note from-load">
-                  {t('From the load: muzzle velocity of the last run.')}
-                </p>
+                <p className="note from-load">{t('From the load: muzzle velocity of the last run.')}</p>
               )}
             </div>
           </Accordion.Panel>
@@ -1555,9 +1458,7 @@ export function TrajectoryForm({
             <div className="panel-fields">
               {group(['zeroTemperature', 'zeroPressure', 'zeroHumidity', 'dragFactor'])}
               {inputs.dragSource && (
-                <p className="note from-load">
-                  {t('Drag factor source: {source}', { source: inputs.dragSource })}
-                </p>
+                <p className="note from-load">{t('Drag factor source: {source}', { source: inputs.dragSource })}</p>
               )}
             </div>
           </Accordion.Panel>
@@ -1590,9 +1491,7 @@ export function TrajectoryForm({
       {status}
     </p>
   )
-  const formNotes = (
-    <FormNotes alert={alert} attempt={attempt} emptyState={emptyState} needed={needed} />
-  )
+  const formNotes = <FormNotes alert={alert} attempt={attempt} emptyState={emptyState} needed={needed} />
   const staleLine = stale && <p className="stale-line">{staleText}</p>
   const printButton = <RangeCardMenu setPaper={setPaper} />
 
@@ -1600,9 +1499,7 @@ export function TrajectoryForm({
   return (
     <div className="embedded-calculator trajectory-view">
       {statusLine}
-      {result && (
-        <TrajectoryTop result={result} system={system} stale={stale} printButton={printButton} />
-      )}
+      {result && <TrajectoryTop result={result} system={system} stale={stale} printButton={printButton} />}
       {inputsPanel}
       {formNotes}
       {result && (

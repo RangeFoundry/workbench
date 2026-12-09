@@ -52,9 +52,7 @@ test('an invalid stored record is listed, downloadable and in Export all', async
   expect(JSON.parse(text).invalid).toEqual([old])
 })
 
-test('an invalid record is deleted after a confirmation and Import restores it', async ({
-  page,
-}) => {
+test('an invalid record is deleted after a confirmation and Import restores it', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   await (await barButton(page, 'Save options')).click()
   await page.getByRole('menuitem', { name: 'Export all…' }).click()

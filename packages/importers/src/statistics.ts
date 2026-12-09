@@ -11,9 +11,7 @@ function shotStatistics(values: number[]): {
   extremeSpread: number
 } {
   const mean = values.reduce((a, b) => a + b, 0) / values.length
-  const standardDeviation = Math.sqrt(
-    values.reduce((a, v) => a + (v - mean) ** 2, 0) / values.length,
-  )
+  const standardDeviation = Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / values.length)
   const extremeSpread =
     values.reduce((a, b) => Math.max(a, b), Number.NEGATIVE_INFINITY) -
     values.reduce((a, b) => Math.min(a, b), Number.POSITIVE_INFINITY)

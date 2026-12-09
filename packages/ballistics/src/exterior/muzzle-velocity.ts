@@ -3,12 +3,7 @@ import { nth } from '@rangefoundry/statistics'
 import { InputError, need } from '../issue.ts'
 import { overlay, type Settings } from '../settings.ts'
 import type { Air } from './atmosphere.ts'
-import {
-  type Projectile,
-  type TrajectoryInput,
-  type TrajectoryOptions,
-  trajectory,
-} from './trajectory.ts'
+import { type Projectile, type TrajectoryInput, type TrajectoryOptions, trajectory } from './trajectory.ts'
 
 /** A speed read at a measuring point downrange of the muzzle, with the bullet that flew and the air it flew in. */
 export interface DownrangeReading {
@@ -26,10 +21,7 @@ export interface DownrangeReading {
 const convergence = 1e-6
 
 /** Over the bullet's own drag law in `trajectory` (horizontal bore, point mass, no wind, Earth rotation, spin drift or jump); the first pass moves the guess by the miss, each later pass by a secant step through the last two guesses, so a large speed loss converges too. */
-export function muzzleVelocityFromDownrange(
-  reading: DownrangeReading,
-  options?: Settings<TrajectoryOptions>,
-): number {
+export function muzzleVelocityFromDownrange(reading: DownrangeReading, options?: Settings<TrajectoryOptions>): number {
   const { projectile, air, distance, velocity } = reading
   need(distance >= 0 && Number.isFinite(distance), { code: 'distanceNegative', params: {} })
   need(velocity > 0 && Number.isFinite(velocity), { code: 'velocityNotPositive', params: {} })
@@ -49,8 +41,7 @@ export function muzzleVelocityFromDownrange(
       zero: { elevationAngle: 0, windageAngle: 0 },
     }
     const t = trajectory(shot, [distance], o)
-    if (t.points.length === 0)
-      throw new InputError({ code: 'distanceNotReached', params: { distance, stop: t.stop } })
+    if (t.points.length === 0) throw new InputError({ code: 'distanceNotReached', params: { distance, stop: t.stop } })
     return nth(t.points, 0).velocity
   }
   let v0 = velocity

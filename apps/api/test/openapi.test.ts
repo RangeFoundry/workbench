@@ -57,23 +57,13 @@ describe('buildOpenApi', () => {
   })
 
   it('documents the statuses each route answers, errors with the shared body', () => {
-    const statuses = (path: string, method: string) =>
-      Object.keys(d.paths[path]?.[method]?.responses ?? {})
+    const statuses = (path: string, method: string) => Object.keys(d.paths[path]?.[method]?.responses ?? {})
     expect(statuses('/v1/target-faces', 'get')).toEqual(['200', '400', '500'])
     expect(statuses('/v1/cartridges', 'get')).toEqual(['200', '400', '500'])
     expect(statuses('/v1/bullets/{id}', 'get')).toEqual(['200', '400', '404', '414', '500'])
     expect(statuses('/v1/exterior/stability', 'get')).toEqual(['200', '400', '404', '422', '500'])
     for (const path of ['/v1/interior', '/v1/interior/load-file', '/v1/interior/charge-target'])
-      expect(statuses(path, 'post')).toEqual([
-        '200',
-        '400',
-        '404',
-        '413',
-        '415',
-        '422',
-        '500',
-        '503',
-      ])
+      expect(statuses(path, 'post')).toEqual(['200', '400', '404', '413', '415', '422', '500', '503'])
     const ops = Object.values(d.paths).flatMap((m) => Object.values(m))
     for (const op of ops)
       for (const [status, r] of Object.entries(op.responses)) {
@@ -131,9 +121,7 @@ describe('the description of every route', () => {
         expect(p.description, p.name).toBeTruthy()
         if (p.schema.type === 'string') expect(p.schema.pattern ?? '', p.name).not.toMatch(/\\d/)
       }
-    const twist = d.paths['/v1/exterior/stability']?.get?.parameters?.find(
-      (p) => p.name === 'twist',
-    )
+    const twist = d.paths['/v1/exterior/stability']?.get?.parameters?.find((p) => p.name === 'twist')
     expect(twist?.schema).toMatchObject({ type: 'number', minimum: 0.01, maximum: 10 })
   })
 
@@ -145,7 +133,6 @@ describe('the description of every route', () => {
   it('carries an example of every request body', () => {
     for (const [path, methods] of Object.entries(d.paths))
       for (const op of Object.values(methods))
-        if (op.requestBody)
-          expect(op.requestBody.content['application/json'].example, path).toBeDefined()
+        if (op.requestBody) expect(op.requestBody.content['application/json'].example, path).toBeDefined()
   })
 })

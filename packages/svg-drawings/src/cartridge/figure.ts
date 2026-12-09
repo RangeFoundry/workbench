@@ -11,14 +11,7 @@ import {
   readingDirection,
   type ScaleBar,
 } from '../core/layout.ts'
-import {
-  edgeLines,
-  fullSection,
-  headFace,
-  steelBand,
-  steelRadius,
-  svgPath,
-} from '../core/section.ts'
+import { edgeLines, fullSection, headFace, steelBand, steelRadius, svgPath } from '../core/section.ts'
 import type { Callout, Layout, Part } from '../core/types.ts'
 import type { LengthUnit } from '../core/units.ts'
 import { regionCallouts } from './callouts.ts'
@@ -94,13 +87,7 @@ const layouts = layoutCache((drawn: Drawn, medium: Medium, em: number, unit: Len
 })
 
 /** A side as `annotate()` takes it: its note flags, and the letters of `details`, as callouts. */
-const partOf = (
-  drawn: Drawn,
-  side: Side,
-  p: Profile,
-  unit: LengthUnit,
-  details: DetailSpec[] = [],
-): Part => ({
+const partOf = (drawn: Drawn, side: Side, p: Profile, unit: LengthUnit, details: DetailSpec[] = []): Part => ({
   points: p.points,
   annotation: p.annotation,
   unit,
@@ -109,19 +96,13 @@ const partOf = (
     ...flagged(drawn).flatMap(({ side: s, note, n }): Callout[] =>
       s === side && note.at ? [{ owner: `flag ${n}`, text: String(n), at: note.at }] : [],
     ),
-    ...details.map(
-      (d): Callout => ({ owner: `detail ${d.letter}`, text: d.letter, at: d.anchor, letter: true }),
-    ),
+    ...details.map((d): Callout => ({ owner: `detail ${d.letter}`, text: d.letter, at: d.anchor, letter: true })),
   ],
 })
 
 /** The smallest text size of at least 1.8 mm that renders 11 CSS px when the widest figure fills the 358 px phone column (`fitEm`). */
 export const screenEm = (figures: Drawn[], unit: LengthUnit = 'mm') =>
-  fitEm((em) =>
-    Math.max(
-      ...figures.map((d) => frameWidth(layouts(d, 'screen', em, unit).box, 'screen', em, unit)),
-    ),
-  )
+  fitEm((em) => Math.max(...figures.map((d) => frameWidth(layouts(d, 'screen', em, unit).box, 'screen', em, unit))))
 
 /**
  * The model of one SVG: the sides laid out at em, in a frame of at least `across` mm across the
@@ -141,13 +122,9 @@ export function figureModel(
 ): FigureModel {
   const laid = layouts(drawn, medium, em, unit)
   const { axis } = laid
-  const [cartridge, chamber] = (['cartridge', 'chamber'] as const).map(
-    (side) => drawn.find((d) => d.side === side)?.p,
-  )
+  const [cartridge, chamber] = (['cartridge', 'chamber'] as const).map((side) => drawn.find((d) => d.side === side)?.p)
   const combined =
-    cartridge && chamber && regions.length
-      ? regionCallouts(cartridge, chamber, regions, em, laid.box, unit)
-      : undefined
+    cartridge && chamber && regions.length ? regionCallouts(cartridge, chamber, regions, em, laid.box, unit) : undefined
   const layers: FigureModel['layers'] = { ...laid.layers, ...(combined ? { combined } : {}) }
   const box = combined ? combined.box : laid.box
   const turned = medium === 'screen'
@@ -167,12 +144,7 @@ function addDetails(model: FigureModel, drawn: Drawn, unit: LengthUnit) {
     const specs = detailSpecs(side, p)
     const layer = layers[side]
     if (!specs.length || !layer) continue
-    const lettered = annotate(
-      partOf(drawn, side, p, unit, specs),
-      em,
-      readingDirection(medium),
-      axis[side] ?? [0, 0],
-    )
+    const lettered = annotate(partOf(drawn, side, p, unit, specs), em, readingDirection(medium), axis[side] ?? [0, 0])
     const letter = (x: { owner: string }) => x.owner.startsWith('detail ')
     layers[side] = {
       ...layer,
@@ -181,8 +153,7 @@ function addDetails(model: FigureModel, drawn: Drawn, unit: LengthUnit) {
     }
     // the scale at the main view's px per mm on the 390 px page
     const pxPerMm = Math.min(face.pxPerMm, face.phoneColumn / model.frame[2])
-    for (const spec of specs)
-      model.details.push({ side, letter: spec.letter, ...detailWindow(spec, pxPerMm) })
+    for (const spec of specs) model.details.push({ side, letter: spec.letter, ...detailWindow(spec, pxPerMm) })
   }
 }
 

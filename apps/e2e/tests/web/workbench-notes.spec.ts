@@ -69,9 +69,7 @@ test('the line counts the notes, Show opens every one in the page with no box th
   expect(before.every((top) => typeof top === 'number')).toBe(true)
 
   // another step has no band: its note goes, nothing moves
-  const shown = await steps.evaluateAll((rows) =>
-    rows.findIndex((r) => r.getAttribute('aria-selected') === 'true'),
-  )
+  const shown = await steps.evaluateAll((rows) => rows.findIndex((r) => r.getAttribute('aria-selected') === 'true'))
   await steps.nth(shown === 0 ? 1 : 0).click()
   await expect(band(page)).toHaveCount(0)
   expect(await below(page)).toEqual(before)

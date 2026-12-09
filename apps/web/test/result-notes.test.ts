@@ -97,14 +97,11 @@ describe('resultNotes', () => {
   })
 
   it('names what clears a missing case fill', () => {
-    const fill = (o: Ok) =>
-      resultNotes(o, [], units, english.t).find((n) => n.line.startsWith('Case fill'))
-    expect(fill(ok({ powderChosen: false }))?.text).toBe(
-      'Choose a powder record in the Powder card.',
-    )
-    expect(
-      fill(ok({ bulkDensity: 900, load: { ...ok().load, chamber: { volume: 0 } } as Ok['load'] })),
-    ).toMatchObject({ line: 'Case fill: needs a chamber volume' })
+    const fill = (o: Ok) => resultNotes(o, [], units, english.t).find((n) => n.line.startsWith('Case fill'))
+    expect(fill(ok({ powderChosen: false }))?.text).toBe('Choose a powder record in the Powder card.')
+    expect(fill(ok({ bulkDensity: 900, load: { ...ok().load, chamber: { volume: 0 } } as Ok['load'] }))).toMatchObject({
+      line: 'Case fill: needs a chamber volume',
+    })
   })
 
   it('is empty for a measured run without designs, warnings or band', () => {
@@ -164,9 +161,9 @@ describe('resultNotes', () => {
   it('marks a run on the default temperature coefficient, and gives the cold side as an interval', () => {
     const plain = { volumeMeasured: true, bulkDensity: 900, cartridgeDesign: undefined }
     const lines = (o: Ok) => resultNotes(o, [], units, english.t).map((n) => n.line)
-    expect(
-      lines(ok({ ...plain, sensitivityDefault: { form: 'ball', coldInterval: [0, 0.003] } })),
-    ).toContain('Default temperature coefficient of ball powder: the powder record gives none.')
+    expect(lines(ok({ ...plain, sensitivityDefault: { form: 'ball', coldInterval: [0, 0.003] } }))).toContain(
+      'Default temperature coefficient of ball powder: the powder record gives none.',
+    )
     const cold = lines(
       ok({
         ...plain,
@@ -177,11 +174,7 @@ describe('resultNotes', () => {
         },
       }),
     )
-    expect(
-      cold.some((l) =>
-        /^Cold side: peak pressure .+ to .+ with the default coefficient\.$/.test(l),
-      ),
-    ).toBe(true)
+    expect(cold.some((l) => /^Cold side: peak pressure .+ to .+ with the default coefficient\.$/.test(l))).toBe(true)
     expect(lines(ok(plain)).some((l) => l.startsWith('Default temperature'))).toBe(false)
   })
 
@@ -222,9 +215,7 @@ describe('resultNotes', () => {
 describe('temperature of a powder without a temperature coefficient', () => {
   /** The shown step at 273.15 K for a powder whose record was fitted at 294.15 K, the run's own message among the notes. */
   const note = (extra: Partial<Ok>) =>
-    resultNotes(ok(extra), [], units, english.t).filter(
-      (n) => n.line === 'No temperature coefficient',
-    )
+    resultNotes(ok(extra), [], units, english.t).filter((n) => n.line === 'No temperature coefficient')
 
   it('says that the run ignores a powder temperature other than the fit temperature', () => {
     const load = { ...ok().load, propellantTemperature: 273.15 }

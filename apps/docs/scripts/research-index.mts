@@ -16,14 +16,7 @@ const answers: Record<string, string[]> = {
 }
 
 /** The required fields of a literature note. */
-export const required = [
-  'id',
-  'question',
-  'model_pages',
-  'retrieved',
-  'sources',
-  ...Object.keys(answers),
-]
+export const required = ['id', 'question', 'model_pages', 'retrieved', 'sources', ...Object.keys(answers)]
 
 /** The front matter of a page, `{}` without one. */
 export function frontMatter(text: string): Record<string, unknown> {
@@ -55,21 +48,14 @@ export function noteErrors(fm: Record<string, unknown>, pages: Set<string>): str
     fm[k] === undefined || fm[k] === null || fm[k] === '' ? [`"${k}" is missing`] : [],
   )
   for (const [k, list] of Object.entries(answers))
-    if (fm[k] !== undefined && !list.includes(String(fm[k])))
-      errors.push(`"${k}" must be one of ${list.join(', ')}`)
+    if (fm[k] !== undefined && !list.includes(String(fm[k]))) errors.push(`"${k}" must be one of ${list.join(', ')}`)
   if (fm.retrieved !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(fm.retrieved)))
     errors.push('"retrieved" must be a date YYYY-MM-DD')
-  for (const p of listOf(fm, 'model_pages', errors))
-    if (!pages.has(String(p))) errors.push(`no model page ${p}`)
+  for (const p of listOf(fm, 'model_pages', errors)) if (!pages.has(String(p))) errors.push(`no model page ${p}`)
   const sources = listOf(fm, 'sources', errors)
-  for (const [i, s] of sources.entries())
-    errors.push(...sourceErrors(s as Record<string, unknown> | null, i + 1))
+  for (const [i, s] of sources.entries()) errors.push(...sourceErrors(s as Record<string, unknown> | null, i + 1))
   const checked = sources.filter((s) => (s as Record<string, unknown> | null)?.verified === true)
-  const expected = !checked.length
-    ? 'unverified'
-    : checked.length < sources.length
-      ? 'partly_verified'
-      : 'verified'
+  const expected = !checked.length ? 'unverified' : checked.length < sources.length ? 'partly_verified' : 'verified'
   // a note without sources (a search that found nothing) has no status to check
   if (sources.length && answers.status.includes(String(fm.status)) && fm.status !== expected)
     errors.push(`"status" is ${fm.status} but its sources give ${expected}`)
@@ -92,9 +78,7 @@ function pages(dir: URL, below = ''): { path: string; text: string }[] {
   return readdirSync(new URL(below, dir), { withFileTypes: true }).flatMap((f) => {
     if (f.isDirectory()) return pages(dir, `${below}${f.name}/`)
     if (!f.name.endsWith('.md') || `${below}${f.name}` === 'index.md') return []
-    return [
-      { path: `${below}${f.name}`, text: readFileSync(new URL(`${below}${f.name}`, dir), 'utf8') },
-    ]
+    return [{ path: `${below}${f.name}`, text: readFileSync(new URL(`${below}${f.name}`, dir), 'utf8') }]
   })
 }
 
@@ -103,8 +87,7 @@ export const isNote = (path: string) =>
   path.startsWith('literature/') && !notNotes.has(path.slice('literature/'.length))
 
 /** The model page names, `docs/models/<name>.md`. */
-export const modelPages = () =>
-  new Set(readdirSync(models).flatMap((f) => (f.endsWith('.md') ? [f.slice(0, -3)] : [])))
+export const modelPages = () => new Set(readdirSync(models).flatMap((f) => (f.endsWith('.md') ? [f.slice(0, -3)] : [])))
 
 /** The literature notes of `dir` with their findings, by path. */
 export function notesErrors(dir = research): string[] {

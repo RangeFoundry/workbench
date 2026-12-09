@@ -23,9 +23,7 @@ for (const path of ['/powders', '/cartridges/308-win'])
     const pages = sections.flatMap((s): readonly { label: { message: string } }[] => s.pages)
     expect(pages.length).toBeGreaterThan(0)
     for (const { label } of pages)
-      await expect(
-        search(page).getByRole('button', { name: label.message, exact: true }),
-      ).toBeVisible()
+      await expect(search(page).getByRole('button', { name: label.message, exact: true })).toBeVisible()
     for (const name of ['Settings', 'Safety notice', 'Theme: dark'])
       await expect(search(page).getByRole('button', { name, exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
@@ -67,9 +65,7 @@ test('a record found by Ctrl+K opens its page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('308 Win.')
 })
 
-test('a bullet design of this browser is found by Ctrl+K and opens in its designer', async ({
-  page,
-}) => {
+test('a bullet design of this browser is found by Ctrl+K and opens in its designer', async ({ page }) => {
   await gotoHydrated(page, '/powders')
   const id = '6f0f4d3e-0a43-4a43-9a3d-3a2f2e1f0c33'
   await putRecords(page, [
@@ -106,19 +102,13 @@ test('commands found by Ctrl+K open the settings and set the theme', async ({ pa
   await field(page).fill('workbench set')
   await search(page).getByRole('button', { name: 'Workbench settings', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
-  await expect(dialog.getByRole('tab', { name: 'Workbench' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  await expect(dialog.getByRole('tab', { name: 'Workbench' })).toHaveAttribute('aria-selected', 'true')
 })
 
 test('the sidebar Search opens the search; at 390 px the drawer has it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await gotoHydrated(page, '/powders')
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('button', { name: 'Search', exact: true })
-    .click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Search', exact: true }).click()
   await expect(field(page)).toBeFocused()
   await page.keyboard.press('Escape')
   await page.setViewportSize({ width: 390, height: 844 })
@@ -127,9 +117,7 @@ test('the sidebar Search opens the search; at 390 px the drawer has it', async (
   await expect(field(page)).toBeFocused()
 })
 
-test('on the workbench Ctrl+K and the sidebar Search open one search, with the pages', async ({
-  page,
-}) => {
+test('on the workbench Ctrl+K and the sidebar Search open one search, with the pages', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await gotoHydrated(page, '/workbench')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -138,19 +126,14 @@ test('on the workbench Ctrl+K and the sidebar Search open one search, with the p
   await expect(search(page).getByRole('button', { name: 'Powders', exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(field(page)).toBeHidden()
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('button', { name: 'Search', exact: true })
-    .click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Search', exact: true }).click()
   await expect(field(page)).toBeFocused()
   await expect(field(page)).toHaveCount(1)
   await field(page).fill('powders')
   await search(page).getByRole('button', { name: 'Powders', exact: true }).click()
   await expect(page).toHaveURL(exported('/powders'))
   // the URL changes before the route's loader settles: until the list replaces the workbench, Ctrl+K opens the workbench's search, which goes with it
-  await expect(page.getByRole('heading', { level: 1, name: 'Powders' })).toHaveAttribute(
-    'data-hydrated',
-  )
+  await expect(page.getByRole('heading', { level: 1, name: 'Powders' })).toHaveAttribute('data-hydrated')
   // the site search after the workbench: still one
   await open(page)
   await expect(field(page)).toHaveCount(1)

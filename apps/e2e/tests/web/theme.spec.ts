@@ -6,13 +6,10 @@ import { gotoHydrated } from './nav.ts'
 const recordFirstPaint = (page: Page) =>
   page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
-      ;(window as unknown as { firstBg: string }).firstBg = getComputedStyle(
-        document.body,
-      ).backgroundColor
+      ;(window as unknown as { firstBg: string }).firstBg = getComputedStyle(document.body).backgroundColor
     })
   })
-const firstBg = (page: Page) =>
-  page.evaluate(() => (window as unknown as { firstBg: string }).firstBg)
+const firstBg = (page: Page) => page.evaluate(() => (window as unknown as { firstBg: string }).firstBg)
 const bg = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 const storeDark = (page: Page) =>
   page.addInitScript((store) => {
@@ -33,9 +30,7 @@ test('with nothing stored the system setting decides', async ({ page }) => {
   await expect(themeSwitch(page)).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('the switch overrides the system setting and the choice survives a reload', async ({
-  page,
-}) => {
+test('the switch overrides the system setting and the choice survives a reload', async ({ page }) => {
   await recordFirstPaint(page)
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('./')
@@ -43,9 +38,7 @@ test('the switch overrides the system setting and the choice survives a reload',
   await themeSwitch(page).click()
   await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'light')
   expect(isDark(await bg(page))).toBe(false)
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
-    'light',
-  )
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'light')
   expect(isDark(await firstBg(page))).toBe(false)
@@ -78,9 +71,7 @@ test('print with dark stored is light', async ({ page }) => {
   // a light page with dark text, whatever the theme
   expect(isDark(await bg(page))).toBe(false)
   expect(isDark(await page.evaluate(() => getComputedStyle(document.body).color))).toBe(true)
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
-    'light',
-  )
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light')
 })
 
 test("print with dark stored: Mantine's own dark colors are light too", async ({ page }) => {
@@ -99,9 +90,7 @@ test("print with dark stored: Mantine's own dark colors are light too", async ({
   expect(isDark(await shown('.mantine-Accordion-control', 'color'))).toBe(true)
 })
 
-test('the switch is reachable by keyboard and exposes its name and pressed state', async ({
-  page,
-}) => {
+test('the switch is reachable by keyboard and exposes its name and pressed state', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('./')
   // pressed only once hydrated: the server renders it not pressed
@@ -122,10 +111,7 @@ test('the switch is reachable by keyboard and exposes its name and pressed state
 
 for (const scheme of ['light', 'dark'] as const)
   test(`the header shows the ${scheme} wordmark as the home link`, async ({ page }) => {
-    await page.addInitScript(([s, store]) => localStorage.setItem(store, s), [
-      scheme,
-      'theme',
-    ] as const)
+    await page.addInitScript(([s, store]) => localStorage.setItem(store, s), [scheme, 'theme'] as const)
     await page.goto('./cartridges/308-win')
     const logo = page
       .getByRole('banner')
@@ -135,9 +121,7 @@ for (const scheme of ['light', 'dark'] as const)
     await expect(logo).toHaveCount(1)
     await expect(logo).toBeVisible()
     await expect(logo).toHaveAttribute('src', new RegExp(`ballistics-${scheme}`))
-    expect(
-      await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth),
-    ).toBeGreaterThan(0)
+    expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   })
 
 test('icons are served as PNG, no social image without the origin', async ({ page, request }) => {

@@ -6,31 +6,18 @@ import { recordId } from './ids.ts'
 import { provenance } from './provenance.ts'
 import { type QuantitySchema, quantity } from './units.ts'
 
-const faceColourParser = z.enum([
-  'black',
-  'white',
-  'grey',
-  'red',
-  'orange',
-  'yellow',
-  'green',
-  'blue',
-  'brown',
-])
+const faceColourParser = z.enum(['black', 'white', 'grey', 'red', 'orange', 'yellow', 'green', 'blue', 'brown'])
 
 /** Printed color of a ring zone or ring line. */
 export const faceColour: z.ZodEnum<
-  z.core.util.ToEnum<
-    'black' | 'white' | 'grey' | 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'brown'
-  >
+  z.core.util.ToEnum<'black' | 'white' | 'grey' | 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'brown'>
 > = faceColourParser satisfies Exact<typeof faceColour, typeof faceColourParser>
 
 const paperFormatParser = z.enum(['A2', 'A3', 'A4', 'A5', 'A6', 'other'])
 
 /** Paper formats the sheet size can name; `other` for a sheet of no ISO A size. */
-export const paperFormat: z.ZodEnum<
-  z.core.util.ToEnum<'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'other'>
-> = paperFormatParser satisfies Exact<typeof paperFormat, typeof paperFormatParser>
+export const paperFormat: z.ZodEnum<z.core.util.ToEnum<'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'other'>> =
+  paperFormatParser satisfies Exact<typeof paperFormat, typeof paperFormatParser>
 
 const isoA: Record<string, [number, number]> = {
   A2: [420, 594],
@@ -123,10 +110,8 @@ function checkNesting(f: FaceFields, issue: Issue) {
   f.rings.forEach((r, i) => {
     const outer = f.rings[i - 1]
     if (!outer) return
-    if (r.value !== outer.value + 1)
-      issue(['rings', i, 'value'], 'must be one above the ring outside it')
-    if (r.diameter.value >= outer.diameter.value)
-      issue(['rings', i, 'diameter'], 'must be below the ring outside it')
+    if (r.value !== outer.value + 1) issue(['rings', i, 'value'], 'must be one above the ring outside it')
+    if (r.diameter.value >= outer.diameter.value) issue(['rings', i, 'diameter'], 'must be below the ring outside it')
   })
   const inner = f.rings.at(-1)
   if (f.innerTen && inner && f.innerTen.diameter.value > inner.diameter.value)
@@ -143,12 +128,9 @@ function checkOvalRings(f: FaceFields, oval: number, issue: Issue) {
 
 /** Tenth values and a covering inner ten need circular rings; a height needs oval rings. */
 function checkCircularRules(f: FaceFields, oval: number, issue: Issue) {
-  if (f.decimal && !circularRings(f, oval))
-    issue(['decimal'], 'tenth-ring values need circular rings')
-  if (f.innerTen?.height && f.innerTen.rule === 'cover')
-    issue(['innerTen', 'rule'], 'cover needs a circular inner ten')
-  if (oval === 0 && (f.blackHeight || f.innerTen?.height))
-    issue(['rings'], 'a height needs oval rings')
+  if (f.decimal && !circularRings(f, oval)) issue(['decimal'], 'tenth-ring values need circular rings')
+  if (f.innerTen?.height && f.innerTen.rule === 'cover') issue(['innerTen', 'rule'], 'cover needs a circular inner ten')
+  if (oval === 0 && (f.blackHeight || f.innerTen?.height)) issue(['rings'], 'a height needs oval rings')
 }
 
 /** Whether every ring is a circle: no oval and no square. */
@@ -177,8 +159,7 @@ function checkStadium(f: FaceFields, issue: Issue) {
       issue(['rings', i, 'height'], 'a stadium is at least as high as it is wide')
   })
   const { innerTen } = f
-  if (innerTen && !innerTen.height)
-    issue(['innerTen', 'height'], 'a stadium inner ten needs a height')
+  if (innerTen && !innerTen.height) issue(['innerTen', 'height'], 'a stadium inner ten needs a height')
   else if (innerTen?.height && innerTen.height.value < innerTen.diameter.value)
     issue(['innerTen', 'height'], 'a stadium is at least as high as it is wide')
   if (f.blackHeight && f.blackHeight.value < f.blackDiameter.value)
@@ -203,8 +184,7 @@ function checkBlack(f: z.infer<typeof targetFaceFields>, issue: Issue) {
   const fills = f.rings.map((r, i) => ({ r, i })).filter(({ r }) => r.fill === 'black')
   const outermost = fills[0]
   if (!outermost) return
-  if (fills.some(({ i }, k) => i !== outermost.i + k))
-    issue(['rings'], 'black zones must be adjacent rings')
+  if (fills.some(({ i }, k) => i !== outermost.i + k)) issue(['rings'], 'black zones must be adjacent rings')
   if (outermost.r.diameter.value !== f.blackDiameter.value)
     issue(['blackDiameter'], 'must equal the diameter of the outermost black ring')
 }
@@ -350,9 +330,7 @@ export const targetFace: z.ZodObject<{
    * a `zone` label each. Absent: one bull.
    */
   bulls: z.ZodOptional<
-    z.ZodArray<
-      z.ZodObject<{ x: QuantitySchema; y: QuantitySchema; zone: z.ZodOptional<z.ZodString> }>
-    >
+    z.ZodArray<z.ZodObject<{ x: QuantitySchema; y: QuantitySchema; zone: z.ZodOptional<z.ZodString> }>>
   >
   /** The ring values are printed on the face. */
   numerals: z.ZodOptional<z.ZodBoolean>

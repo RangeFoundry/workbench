@@ -22,9 +22,7 @@ describe('point dispersion with a muzzle speed spread', () => {
   })
 
   it('exceeds the linear scaling of the whole group at a distance where the speed part grows faster', () => {
-    expect(pointDispersion({ ...base, velocity }).vertical).toBeGreaterThan(
-      pointDispersion(base).vertical,
-    )
+    expect(pointDispersion({ ...base, velocity }).vertical).toBeGreaterThan(pointDispersion(base).vertical)
   })
 
   it('leaves the result as it was for no spread, a zero spread and no input', () => {
@@ -44,9 +42,7 @@ describe('point dispersion with a muzzle speed spread', () => {
 
   it('refuses a speed part at the reference distance that the group cannot hold, and a negative spread', () => {
     expect(
-      issueOf(() =>
-        pointDispersion({ ...base, velocity: { ...velocity, referenceVerticalPerSpeed: 0.001 } }),
-      ),
+      issueOf(() => pointDispersion({ ...base, velocity: { ...velocity, referenceVerticalPerSpeed: 0.001 } })),
     ).toEqual({ code: 'speed-height', params: {} })
     expect(issueOf(() => pointDispersion({ ...base, velocity: { ...velocity, sd: -1 } }))).toEqual({
       code: 'speed-spread',

@@ -41,12 +41,7 @@ export function zeroTargetShapes(): { lines: Line[]; rings: Ring[]; rects: Rect[
   const lines: Line[] = []
   const rings: Ring[] = []
   // the grid stops one pitch inside the marks, so the marks stand clear
-  const [x0, x1, y0, y1] = [
-    left + gridPitch,
-    right - gridPitch,
-    top + gridPitch,
-    bottom - gridPitch,
-  ]
+  const [x0, x1, y0, y1] = [left + gridPitch, right - gridPitch, top + gridPitch, bottom - gridPitch]
   for (let x = x0; x <= x1 + 1e-9; x += gridPitch)
     lines.push({ x1: x, y1: y0, x2: x, y2: y1, width: 0.15, colour: grey })
   for (let y = y0; y <= y1 + 1e-9; y += gridPitch)
@@ -130,9 +125,7 @@ export function zeroTargetSvg(text: ZeroTargetText): string {
       `<line x1="${n(l.x1)}" y1="${n(l.y1)}" x2="${n(l.x2)}" y2="${n(l.y2)}" stroke="${l.colour}" stroke-width="${l.width}"/>`,
     )
   for (const r of rects)
-    out.push(
-      `<rect x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" fill="${r.colour}"/>`,
-    )
+    out.push(`<rect x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" fill="${r.colour}"/>`)
   for (const r of rings)
     out.push(
       `<circle cx="${n(r.cx)}" cy="${n(r.cy)}" r="${r.r}" fill="none" stroke="${black}" stroke-width="${r.width}"/>`,
@@ -148,9 +141,7 @@ export function zeroTargetSvg(text: ZeroTargetText): string {
     const x = 15 + i * width
     label(x, 9.5, 2.5, text.labels[k], ` fill="${grey}"`)
     label(x, 16.5, 3.5, text.values[k])
-    out.push(
-      `<line x1="${n(x)}" y1="18" x2="${n(x + width - 3)}" y2="18" stroke="${black}" stroke-width="0.25"/>`,
-    )
+    out.push(`<line x1="${n(x)}" y1="18" x2="${n(x + width - 3)}" y2="18" stroke="${black}" stroke-width="0.25"/>`)
   })
   label(centre.x, 278, 2.5, `${barLength} mm`, middle)
   label(centre.x, 285, 2.8, text.check, middle)

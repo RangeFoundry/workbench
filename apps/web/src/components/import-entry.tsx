@@ -13,12 +13,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import {
-  fieldSpecs,
-  type TableColumnMap,
-  type TableKind,
-  tableKinds,
-} from '@rangefoundry/importers'
+import { fieldSpecs, type TableColumnMap, type TableKind, tableKinds } from '@rangefoundry/importers'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
@@ -26,12 +21,7 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { localDay } from '../lib/dates.ts'
 import { errorText } from '../lib/error-text.ts'
 import { pickFiles, tableFormats } from '../lib/file-access.ts'
-import {
-  kindLabels,
-  kindRefusalText,
-  tableReadText,
-  tableReasonText,
-} from '../lib/import-diagnostics.ts'
+import { kindLabels, kindRefusalText, tableReadText, tableReasonText } from '../lib/import-diagnostics.ts'
 import {
   type BuildView,
   type CardView,
@@ -78,8 +68,7 @@ function verdict(e: Entry, t: Translator['t']): { text: string; color: string } 
   const c = e.card
   if (!c) return { text: t('Reading…'), color: 'gray' }
   if ('refusal' in c) return { text: t('Refused'), color: 'red' }
-  if ('records' in c)
-    return { text: t('Load file, read by {format}', { format: c.format }), color: 'teal' }
+  if ('records' in c) return { text: t('Load file, read by {format}', { format: c.format }), color: 'teal' }
   if (!e.kind) return { text: t('Refused: no kind'), color: 'red' }
   const kind = t(kindLabels[e.kind])
   const tier = !e.touched && !e.mapping && e.kind === c.kind ? c.tier : undefined
@@ -112,10 +101,7 @@ export function readStatus(files: Entry[], t: Translator['t'], i18n: I18n) {
           : undefined
     return reason ? [t('{name}: {reason}', { name: e.name, reason })] : []
   })
-  return [
-    t('{read} of {count} files read.', { read: read.length, count: files.length }),
-    ...refused,
-  ].join(' ')
+  return [t('{read} of {count} files read.', { read: read.length, count: files.length }), ...refused].join(' ')
 }
 
 export interface CardActions {
@@ -178,9 +164,7 @@ function ColumnRow({
             aria-label={t('Unit of column {header}', { header })}
             data={spec.units.map((u) => u.symbol)}
             value={m.unit ?? spec.units[0]?.symbol ?? ''}
-            onChange={(ev) =>
-              actions.setColumn(e.id, i, { unit: ev.currentTarget.value, unitFrom: undefined })
-            }
+            onChange={(ev) => actions.setColumn(e.id, i, { unit: ev.currentTarget.value, unitFrom: undefined })}
           />
           <NativeSelect
             size="xs"
@@ -366,15 +350,7 @@ function tableFields(o: {
 }
 
 /** One file card: the verdict, Remove, the kind and the mapping (folded on a high-tier card), the counts. */
-export function FileCard({
-  e,
-  shared,
-  actions,
-}: {
-  e: Entry
-  shared: string
-  actions: CardActions
-}) {
+export function FileCard({ e, shared, actions }: { e: Entry; shared: string; actions: CardActions }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const [name, setName] = useState('')
@@ -387,13 +363,7 @@ export function FileCard({
       <Stack gap="xs">
         <Group justify="space-between" wrap="wrap">
           <Group gap="xs" wrap="wrap">
-            <Text
-              component="h3"
-              fw={600}
-              className="import-file-name"
-              id={`import-file-${e.id}`}
-              tabIndex={-1}
-            >
+            <Text component="h3" fw={600} className="import-file-name" id={`import-file-${e.id}`} tabIndex={-1}>
               {e.name}
             </Text>
             <Badge color={v.color} variant="light" data-testid="import-verdict">
@@ -420,9 +390,7 @@ export function FileCard({
             {kindRefusalText(t)}
           </Text>
         )}
-        {table && e.mapping && (
-          <Text size="sm">{t('Read with the saved mapping {name}.', { name: e.mapping })}</Text>
-        )}
+        {table && e.mapping && <Text size="sm">{t('Read with the saved mapping {name}.', { name: e.mapping })}</Text>}
         {e.build && <Report b={e.build} />}
         {table && fold && (
           <Group>
@@ -512,15 +480,7 @@ interface ImportEntryIo {
 }
 
 /** One card per table file, read and built in a worker, with one report and one Import at the foot; `files` are the tables of the pick that opened it. */
-export function ImportEntry({
-  files: picked,
-  io,
-  onClose,
-}: {
-  files: File[]
-  io: ImportEntryIo
-  onClose: () => void
-}) {
+export function ImportEntry({ files: picked, io, onClose }: { files: File[]; io: ImportEntryIo; onClose: () => void }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const worker = useRef<Worker | undefined>(undefined)
@@ -537,8 +497,7 @@ export function ImportEntry({
   const waiting = useRef(new Map<number, (r: ImportReply) => void>())
 
   const patch = useCallback(
-    (id: number, p: Partial<Entry>) =>
-      setFiles((fs) => fs.map((f) => (f.id === id ? { ...f, ...p } : f))),
+    (id: number, p: Partial<Entry>) => setFiles((fs) => fs.map((f) => (f.id === id ? { ...f, ...p } : f))),
     [],
   )
 
@@ -588,9 +547,7 @@ export function ImportEntry({
       const added = list.map((file) => ({ id: nextId.current++, file }))
       setFiles((fs) => [
         ...fs,
-        ...added.map(
-          (a): Entry => ({ id: a.id, name: a.file.name, source: '', touched: false, busy: true }),
-        ),
+        ...added.map((a): Entry => ({ id: a.id, name: a.file.name, source: '', touched: false, busy: true })),
       ])
       const buildFirst = async (id: number, card: CardView) => {
         try {
@@ -606,8 +563,7 @@ export function ImportEntry({
           const bytes = await pickedBytes(file)
           if (!(bytes instanceof ArrayBuffer)) return patch(id, { busy: false, card: bytes })
           const r = await call({ type: 'read', id, bytes }, [bytes])
-          if (r.type !== 'read')
-            return patch(id, { busy: false, failure: r.type === 'failed' ? r.message : undefined })
+          if (r.type !== 'read') return patch(id, { busy: false, failure: r.type === 'failed' ? r.message : undefined })
           // a load file is planned on reading; its format is the source its records carry
           if (r.build && 'records' in r.card)
             return patch(id, { busy: false, card: r.card, build: r.build, source: r.card.format })
@@ -782,10 +738,7 @@ export async function splitImport<F extends { file: Blob }>(picked: F[]) {
   const data: F[] = []
   const tables: F[] = []
   for (const p of picked) {
-    const format =
-      p.file.size > maxFileBytes
-        ? undefined
-        : loadFormatOf(new Uint8Array(await p.file.arrayBuffer()))
+    const format = p.file.size > maxFileBytes ? undefined : loadFormatOf(new Uint8Array(await p.file.arrayBuffer()))
     ;(format !== undefined && format === loadFileFormats[0] ? data : tables).push(p)
   }
   return { data, tables }

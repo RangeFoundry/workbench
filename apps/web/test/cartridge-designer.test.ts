@@ -28,16 +28,14 @@ const record308 = () => sheetRecord('cip-308-win-2008-09-23')
 const win308 = () => fromRecord(record308(), metric)
 
 /** What `resolveCartridge` gives for the 308 Winchester record as the base, or none. */
-const resolvedOf = (data: UserCartridge, withBase = true) =>
-  resolvedCartridge(data, withBase ? record308() : undefined)
+const resolvedOf = (data: UserCartridge, withBase = true) => resolvedCartridge(data, withBase ? record308() : undefined)
 
 /** Types `text` in the field `key` in metric units (mm, degrees). */
 const type = (key: string, text: string): Action => {
   const q = fieldSpecs.find((s) => s.key === key)?.quantity ?? 'length'
   return { type: 'field', key, value: fieldValueFromText(q, metric, text) }
 }
-const run = (start: Design, ...actions: Action[]) =>
-  actions.reduce<History>(reduce, historyOf(start))
+const run = (start: Design, ...actions: Action[]) => actions.reduce<History>(reduce, historyOf(start))
 
 describe('start', () => {
   it('a record start fills the fields from the record, each from the record', () => {
@@ -142,22 +140,16 @@ describe('checks', () => {
     const h = run(win308(), type('cartridge.P1', '12.5'))
     const e = evaluate(h.present, metric, h.last)
     expect(e.spec).toBeDefined()
-    expect(e.checks['cartridge.P1']).toContain(
-      'cartridge P1 = 12.5 mm exceeds chamber P1 = 11.99 mm',
-    )
+    expect(e.checks['cartridge.P1']).toContain('cartridge P1 = 12.5 mm exceeds chamber P1 = 11.99 mm')
     expect(e.checks['chamber.P1']).toEqual(e.checks['cartridge.P1'])
   })
 
   it('shows the length order at the cartridge lengths and the case fit at both L3', () => {
     const e = evaluate(run(win308(), type('cartridge.L3', '52.5')).present, metric)
-    expect(e.checks['cartridge.L3']).toContain(
-      'cartridge L3 = 52.5 mm exceeds chamber L3 = 51.44 mm',
-    )
+    expect(e.checks['cartridge.L3']).toContain('cartridge L3 = 52.5 mm exceeds chamber L3 = 51.44 mm')
     expect(e.checks['chamber.L3']).toContain(defined(e.checks['cartridge.L3'])[0])
     const order = evaluate(run(win308(), type('cartridge.L2', '38')).present, metric)
-    expect(order.checks['cartridge.L1']).toContain(
-      'cartridge L1 = 39.62 mm is not below L2 = 38 mm',
-    )
+    expect(order.checks['cartridge.L1']).toContain('cartridge L1 = 39.62 mm is not below L2 = 38 mm')
     expect(order.checks['cartridge.L2']).toEqual(order.checks['cartridge.L1'])
   })
 
@@ -280,10 +272,7 @@ describe('history', () => {
     expect(named.past).toHaveLength(1)
     expect(named.last).toBe('cartridge.L3')
     expect(reduce(named, { type: 'undo' }).present.name).toBe('Wildcat A')
-    const reset = [type('cartridge.L3', '52'), { type: 'reset', system: metric } as Action].reduce(
-      reduce,
-      named,
-    )
+    const reset = [type('cartridge.L3', '52'), { type: 'reset', system: metric } as Action].reduce(reduce, named)
     expect(reset.present.name).toBe('Wildcat A')
     expect(defined(reset.present.fields['cartridge.L3']).text).toBe('51.18')
     expect(reduce(named, { type: 'new' }).present.name).toBeUndefined()
@@ -428,12 +417,7 @@ describe('drafts', () => {
       basedOn: 'catalogue:308-win',
       overrides: {
         country: 'Home',
-        values: [
-          variant,
-          pressure,
-          unknownSymbol,
-          { side: 'cartridge', symbol: 'L3', quantity: 'length', value: 52 },
-        ],
+        values: [variant, pressure, unknownSymbol, { side: 'cartridge', symbol: 'L3', quantity: 'length', value: 52 }],
       },
     }
     const opened = fromUser(stored, resolvedOf(stored), metric)

@@ -85,8 +85,7 @@ function parseFolder<T>(
     }
     const parsed = z.array(schema).safeParse(json)
     if (!parsed.success) {
-      for (const issue of parsed.error.issues)
-        errors.push(`${file}: ${issue.path.join('.')}: ${issue.message}`)
+      for (const issue of parsed.error.issues) errors.push(`${file}: ${issue.path.join('.')}: ${issue.message}`)
       continue
     }
     parsed.data.forEach((record, index) => {
@@ -104,8 +103,7 @@ function parseFolder<T>(
 /** Parses the source files; an unknown column, a wrong type, a repeated key (maker, name and, for propellants, lot) or a license other than CC BY-SA 4.0 throws with every error found. */
 export function parseSource(files: SourceFiles): SourceData {
   const errors: string[] = []
-  if (!files.license.includes(licenseUrl))
-    errors.push(`data/LICENSE.md: does not name the license ${licenseUrl}`)
+  if (!files.license.includes(licenseUrl)) errors.push(`data/LICENSE.md: does not name the license ${licenseUrl}`)
   const projectiles = parseFolder(
     'projectiles',
     files.projectiles,
@@ -120,7 +118,6 @@ export function parseSource(files: SourceFiles): SourceData {
     (r) => JSON.stringify([r.mname, r.pname, r.lotid]),
     errors,
   )
-  if (errors.length > 0)
-    throw new Error(`the source data is not as expected:\n${errors.join('\n')}`)
+  if (errors.length > 0) throw new Error(`the source data is not as expected:\n${errors.join('\n')}`)
   return { projectiles, propellants }
 }

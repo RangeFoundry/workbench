@@ -58,24 +58,19 @@ describe('source', () => {
       terms: 'https://example.com/terms',
     }
     expect(source.safeParse({ ...terms, license: 'CC-BY-4.0' }).success).toBe(true)
-    expect(source.safeParse({ ...terms, license: 'LicenseRef-manufacturer-data' }).success).toBe(
-      true,
-    )
+    expect(source.safeParse({ ...terms, license: 'LicenseRef-manufacturer-data' }).success).toBe(true)
     expectIssueAt(source, { ...terms, license: 'any use allowed' }, 'license')
   })
 
   it('takes only http and https links in url and terms', () => {
-    expect(
-      acceptsSource({ url: 'https://example.com/sheet.pdf', terms: 'http://example.com/terms' }),
-    ).toBe(true)
+    expect(acceptsSource({ url: 'https://example.com/sheet.pdf', terms: 'http://example.com/terms' })).toBe(true)
     expect(acceptsSource({ terms: 'Written permission on file' })).toBe(true)
     for (const link of ['javascript:alert(1)', 'data:text/html,x', 'ftp://example.com/x'])
       expect(acceptsSource({ url: link })).toBe(false)
     // terms: a link only from http:// or https://, any other text a note shown as text
     for (const note of ['Permission: granted by mail, 2026-11-02', 'javascript:alert(1)'])
       expect(acceptsSource({ terms: note })).toBe(true)
-    for (const link of ['http://', 'https://a b'])
-      expect(acceptsSource({ terms: link })).toBe(false)
+    for (const link of ['http://', 'https://a b']) expect(acceptsSource({ terms: link })).toBe(false)
   })
 
   it('needs a title or the place in the app where the user entered the values', () => {
@@ -208,11 +203,7 @@ describe('rangeFirings', () => {
     const [round] = firings.rounds
     expectIssueAt(rangeFirings, { ...firings, bulletMass: { value: 0 } }, 'bulletMass')
     for (const field of ['mach', 'dragCoefficient'])
-      expectIssueAt(
-        rangeFirings,
-        { ...firings, rounds: [{ ...round, [field]: { value: 0 } }] },
-        `rounds.0.${field}`,
-      )
+      expectIssueAt(rangeFirings, { ...firings, rounds: [{ ...round, [field]: { value: 0 } }] }, `rounds.0.${field}`)
   })
 })
 
@@ -227,9 +218,7 @@ const of = (fields: Omit<ConstructionFields, 'raw'>) => leadFree({ raw: 'x', ...
 describe('leadFree', () => {
   it('is false for a lead core, with or without a jacket', () => {
     expect(of({ core: { material: 'lead' } })).toBe(false)
-    expect(of({ core: { material: 'lead-alloy' }, jacket: { material: 'gilding-metal' } })).toBe(
-      false,
-    )
+    expect(of({ core: { material: 'lead-alloy' }, jacket: { material: 'gilding-metal' } })).toBe(false)
   })
 
   it('is true for a core without lead under a jacket, and for the other named materials', () => {
@@ -256,8 +245,7 @@ describe('leadFree', () => {
 type JsonNode = { properties?: Record<string, JsonNode> }
 
 /** The node at `path` of a JSON Schema, through `properties`. */
-const nodeAt = (node: JsonNode | undefined, path: string[]) =>
-  path.reduce((n, key) => n?.properties?.[key], node)
+const nodeAt = (node: JsonNode | undefined, path: string[]) => path.reduce((n, key) => n?.properties?.[key], node)
 
 const polymer = (value: number) => ({ type: 'polymer-tip', length: { value } })
 
@@ -298,10 +286,7 @@ const validBullet = {
   mass: { value: 10.886 },
   provenance: {
     kind: 'published',
-    sources: [
-      { title: 'Data sheet' },
-      { title: 'Photograph', kind: 'measured', fields: ['meplatDiameter'] },
-    ],
+    sources: [{ title: 'Data sheet' }, { title: 'Photograph', kind: 'measured', fields: ['meplatDiameter'] }],
   },
 } as const
 
@@ -346,13 +331,10 @@ describe('bullet', () => {
       cannelure: { start: { value: 9 }, width: { value: 1.2 }, depth: { value: 0.2 } },
     }
     expect(bullet.parse(deep)).toEqual(deep)
-    expect(bullet.safeParse({ ...validBullet, cannelure: { start: { value: 9 } } }).success).toBe(
+    expect(bullet.safeParse({ ...validBullet, cannelure: { start: { value: 9 } } }).success).toBe(false)
+    expect(bullet.safeParse({ ...validBullet, cannelure: { start: { value: 9 }, width: { value: 0 } } }).success).toBe(
       false,
     )
-    expect(
-      bullet.safeParse({ ...validBullet, cannelure: { start: { value: 9 }, width: { value: 0 } } })
-        .success,
-    ).toBe(false)
   })
 })
 
@@ -368,23 +350,17 @@ describe('bullet cannelure and units', () => {
     expect(issues({ ...shaped, cannelure: groove(17, 1.2) })).toEqual(['cannelure.width'])
     // without a nose length only the length bounds the groove
     expect(issues({ length: { value: 30 }, cannelure: groove(28.8, 1.2) })).toEqual([])
-    expect(issues({ length: { value: 30 }, cannelure: groove(29, 1.2) })).toEqual([
-      'cannelure.width',
-    ])
+    expect(issues({ length: { value: 30 }, cannelure: groove(29, 1.2) })).toEqual(['cannelure.width'])
     // behind a boat tail the shank begins where the tail ends
     const tailed = { base: { type: 'boat-tail', length: { value: 4 } } }
     expect(issues({ ...shaped, ...tailed, cannelure: groove(4, 1.2) })).toEqual([])
-    expect(issues({ ...shaped, ...tailed, cannelure: groove(3.5, 1.2) })).toEqual([
-      'cannelure.start',
-    ])
+    expect(issues({ ...shaped, ...tailed, cannelure: groove(3.5, 1.2) })).toEqual(['cannelure.start'])
     // a flat base has no tail: a stated base length does not move the rear bound
     const flat = { base: { type: 'flat', length: { value: 4 } } }
     expect(issues({ ...shaped, ...flat, cannelure: groove(1, 1.2) })).toEqual([])
     // the depth stays below the radius (3.9115 mm)
     expect(issues({ cannelure: groove(9, 1.2, 3.9) })).toEqual([])
-    expect(issues({ cannelure: groove(9, 1.2, validBullet.diameter.value / 2) })).toEqual([
-      'cannelure.depth',
-    ])
+    expect(issues({ cannelure: groove(9, 1.2, validBullet.diameter.value / 2) })).toEqual(['cannelure.depth'])
     expect(issues({ cannelure: groove(9, 1.2, 3.92) })).toEqual(['cannelure.depth'])
   })
 
@@ -418,10 +394,7 @@ describe('bullet construction', () => {
     accepts({ construction: { raw: 'Copper', unmapped: true } })
     rejectsAt({ construction: 'Jacketed Lead' }, 'construction')
     rejectsAt({ construction: { raw: 'x', structure: 'solid' } }, 'construction.structure')
-    rejectsAt(
-      { construction: { raw: 'x', core: { material: 'bismuth' } } },
-      'construction.core.material',
-    )
+    rejectsAt({ construction: { raw: 'x', core: { material: 'bismuth' } } }, 'construction.core.material')
     rejectsAt({ construction: { raw: 'x', surface: [] } }, 'construction.surface')
     rejectsAt({ construction: { raw: 'x', unmapped: true, structure: 'bonded' } }, 'construction')
   })
@@ -504,24 +477,12 @@ describe('bullet construction rules and country', () => {
   it('takes a gas check only for a cast bullet and driving bands only for a monolithic one', () => {
     accepts({ construction: { raw: 'x', structure: 'cast', gasCheck: true } })
     accepts({ construction: { raw: 'x', structure: 'cast', gasCheck: false } })
-    rejectsAt(
-      { construction: { raw: 'x', structure: 'swaged', gasCheck: true } },
-      'construction.gasCheck',
-    )
+    rejectsAt({ construction: { raw: 'x', structure: 'swaged', gasCheck: true } }, 'construction.gasCheck')
     rejectsAt({ construction: { raw: 'x', gasCheck: false } }, 'construction.gasCheck')
     accepts({ construction: { raw: 'x', structure: 'monolithic', drivingBands: 2 } })
-    rejectsAt(
-      { construction: { raw: 'x', structure: 'cast', drivingBands: 2 } },
-      'construction.drivingBands',
-    )
-    rejectsAt(
-      { construction: { raw: 'x', structure: 'monolithic', drivingBands: 0 } },
-      'construction.drivingBands',
-    )
-    rejectsAt(
-      { construction: { raw: 'x', structure: 'monolithic', drivingBands: 1.5 } },
-      'construction.drivingBands',
-    )
+    rejectsAt({ construction: { raw: 'x', structure: 'cast', drivingBands: 2 } }, 'construction.drivingBands')
+    rejectsAt({ construction: { raw: 'x', structure: 'monolithic', drivingBands: 0 } }, 'construction.drivingBands')
+    rejectsAt({ construction: { raw: 'x', structure: 'monolithic', drivingBands: 1.5 } }, 'construction.drivingBands')
   })
 
   it('refuses unmapped wording together with any new structured field', () => {
@@ -543,12 +504,8 @@ describe('bullet construction rules and country', () => {
     })
     expect(bullet.parse({ ...validBullet, country: 'US', ...sources(named) }).country).toBe('US')
     rejectsAt({ country: 'US' }, 'country')
-    rejectsAt(
-      { country: 'US', provenance: { kind: 'published', sources: [{ title: 'Sheet' }] } },
-      'country',
-    )
-    for (const country of ['us', 'USA', 'United States'])
-      rejectsAt({ country, ...sources(named) }, 'country')
+    rejectsAt({ country: 'US', provenance: { kind: 'published', sources: [{ title: 'Sheet' }] } }, 'country')
+    for (const country of ['us', 'USA', 'United States']) rejectsAt({ country, ...sources(named) }, 'country')
   })
 })
 
@@ -586,10 +543,7 @@ describe('bullet ogive, tip and base', () => {
 
   it('keeps the cavity inside the base face and the tail inside the bullet', () => {
     rejectsAt(conicalHollow({ cavityDiameter: { value: 7.823 } }), 'base.cavityDiameter')
-    rejectsAt(
-      conicalHollow({ cavityDiameter: { value: 6.6 }, diameter: { value: 6.6 } }),
-      'base.cavityDiameter',
-    )
+    rejectsAt(conicalHollow({ cavityDiameter: { value: 6.6 }, diameter: { value: 6.6 } }), 'base.cavityDiameter')
     accepts(conicalHollow({ cavityDiameter: { value: 6 }, diameter: { value: 6.6 } }))
     rejectsAt(
       {
@@ -624,10 +578,7 @@ describe('bullet ranges', () => {
   })
 
   it('keeps the mouth inside the diameter and the tip shorter than the bullet and its nose', () => {
-    rejectsAt(
-      { tip: { type: 'hollow-point', mouthDiameter: { value: 7.823 } } },
-      'tip.mouthDiameter',
-    )
+    rejectsAt({ tip: { type: 'hollow-point', mouthDiameter: { value: 7.823 } } }, 'tip.mouthDiameter')
     rejectsAt({ length: { value: 30 }, tip: polymer(30) }, 'tip.length')
     rejectsAt({ length: { value: 30 }, noseLength: { value: 18 }, tip: polymer(18) }, 'tip.length')
     accepts({ length: { value: 30 }, noseLength: { value: 18 }, tip: polymer(5) })
@@ -706,9 +657,7 @@ describe('cartridge', () => {
 
 describe('standards', () => {
   it('rejects CUP as a quantity', () => {
-    expect(specValue.safeParse({ symbol: 'MAP', quantity: 'cup', value: 52000 }).success).toBe(
-      false,
-    )
+    expect(specValue.safeParse({ symbol: 'MAP', quantity: 'cup', value: 52000 }).success).toBe(false)
   })
 })
 
@@ -834,8 +783,7 @@ describe('powder interior parameters', () => {
     const provenance = { ...measured, sources: [...measured.sources, fittedSource] }
     const resistance = { stress: { value: 4.2 }, oversize: 1.3, engraving: 0.85 }
     const ok = (r: object) =>
-      powder.safeParse({ ...validPowder, interior: { ...interior, resistance: r }, provenance })
-        .success
+      powder.safeParse({ ...validPowder, interior: { ...interior, resistance: r }, provenance }).success
     expect(ok(resistance)).toBe(true)
     expect(ok({ ...resistance, stress: { value: -1 } })).toBe(false)
   })
@@ -843,9 +791,7 @@ describe('powder interior parameters', () => {
   it('rejects a form with 1 + a z1 not above 0', () => {
     const provenance = { ...measured, sources: [...measured.sources, fittedSource] }
     const burnForm = { ...interior.burnForm, a: { value: -1.25 } }
-    expect(
-      powder.safeParse({ ...validPowder, interior: { ...interior, burnForm }, provenance }).success,
-    ).toBe(false)
+    expect(powder.safeParse({ ...validPowder, interior: { ...interior, burnForm }, provenance }).success).toBe(false)
   })
 
   it('carries the units of the thermochemistry fields in the JSON Schema', () => {

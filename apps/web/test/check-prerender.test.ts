@@ -35,11 +35,7 @@ const names = new Map([[maker.id, maker.name]])
 
 /** The head tags of a record page as the prerender writes them for the fixture record `id` of `kind`. */
 const headOf = (kind: RecordKind, id: string) => {
-  const { title, description } = recordHeadText(
-    kind,
-    { id, name: nameOf(id), manufacturer: maker.id },
-    names,
-  )
+  const { title, description } = recordHeadText(kind, { id, name: nameOf(id), manufacturer: maker.id }, names)
   const t = escapeHtml(title)
   const pageTitle = escapeHtml(titleTemplate.replace('%s', title))
   const d = escapeHtml(description)
@@ -58,10 +54,7 @@ function site(pages: (route: string) => boolean = () => true) {
   put(path.join(dir, 'api', 'manufacturers', `${maker.id}.json`), JSON.stringify(maker))
   for (const [data, what] of kinds)
     for (const id of [first(what), 'x-1']) {
-      put(
-        path.join(dir, 'api', data, `${id}.json`),
-        JSON.stringify({ name: nameOf(id), manufacturer: maker.id }),
-      )
+      put(path.join(dir, 'api', data, `${id}.json`), JSON.stringify({ name: nameOf(id), manufacturer: maker.id }))
       for (const route of [routeOf(data), `${routeOf(data)}/${id}`])
         if (pages(route)) put(path.join(dir, route, 'index.html'), headOf(data, id))
     }
@@ -125,9 +118,7 @@ it('names a page whose tags are empty, belong to another record or lack the layo
 it('leads a bullet, powder, case or primer title with the manufacturer name', () => {
   const dir = site()
   expect(checkPages(dir, { PRERENDER: 'full' }).noHead).toEqual([])
-  expect(recordHeadText('bullets', { id: 'x-1', name: 'B', manufacturer: 'mk' }, names).title).toBe(
-    'Maker & Sons B',
-  )
+  expect(recordHeadText('bullets', { id: 'x-1', name: 'B', manufacturer: 'mk' }, names).title).toBe('Maker & Sons B')
   // a head written without the name is not the record's own
   rmSync(path.join(dir, 'api/manufacturers'), { recursive: true })
   const { noHead } = checkPages(dir, { PRERENDER: 'full' })

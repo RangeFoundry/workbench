@@ -116,30 +116,22 @@ export function parseDelimited(text: string, options: DelimitedOptions): ChronoI
 
 /** Throws on a column number below 1, empty header text, or a `skipRows` that is not a whole number or comes with a header-text column. */
 function validateColumns(options: DelimitedOptions): MappedColumn[] {
-  const columns = Object.entries(options.columns).filter(
-    (column): column is MappedColumn => column[1] !== undefined,
-  )
+  const columns = Object.entries(options.columns).filter((column): column is MappedColumn => column[1] !== undefined)
   for (const column of columns) checkColumn(column)
   const { skipRows } = options
-  if (skipRows !== undefined && !(Number.isInteger(skipRows) && skipRows >= 0))
-    refuse('skipRowsNotWhole')
-  if (skipRows !== undefined && columns.some(([, c]) => typeof c === 'string'))
-    refuse('skipRowsWithHeaderText')
+  if (skipRows !== undefined && !(Number.isInteger(skipRows) && skipRows >= 0)) refuse('skipRowsNotWhole')
+  if (skipRows !== undefined && columns.some(([, c]) => typeof c === 'string')) refuse('skipRowsWithHeaderText')
   return columns
 }
 
 /** Throws on a column number below 1 or empty header text. */
 function checkColumn([key, c]: MappedColumn): void {
-  if (typeof c === 'number' && !(Number.isInteger(c) && c >= 1))
-    refuse('columnBelowOne', { column: key, number: c })
+  if (typeof c === 'number' && !(Number.isInteger(c) && c >= 1)) refuse('columnBelowOne', { column: key, number: c })
   if (typeof c === 'string' && !c.trim()) refuse('emptyHeaderText', { column: key })
 }
 
 /** The cell index of each mapped column: its number, or the place of its header text. */
-function columnIndex(
-  columns: MappedColumn[],
-  header: string[] | undefined,
-): Partial<Record<keyof ColumnMap, number>> {
+function columnIndex(columns: MappedColumn[], header: string[] | undefined): Partial<Record<keyof ColumnMap, number>> {
   const index: Partial<Record<keyof ColumnMap, number>> = {}
   for (const [key, c] of columns) {
     index[key] = typeof c === 'number' ? c - 1 : (header ?? []).indexOf(c.trim().toLowerCase())
@@ -148,12 +140,7 @@ function columnIndex(
 }
 
 /** The user's, else with header-text columns the first under which the header row is found and splits into cells, else one detected from the lines after the header row or the skipped rows. */
-function chooseDelimiter(
-  lines: string[],
-  named: Delimiter | undefined,
-  names: string[],
-  skip: number,
-): Delimiter {
+function chooseDelimiter(lines: string[], named: Delimiter | undefined, names: string[], skip: number): Delimiter {
   let delimiter = named
   if (delimiter === undefined && names.length > 0) {
     delimiter = candidates.find((d) => {
@@ -186,10 +173,7 @@ function findHeader(
   const row = rows[h]
   if (row === undefined) refuse('noHeaderRow', { names })
   const header = row.cells.map((c) => c.toLowerCase())
-  const headerText =
-    typeof velocity === 'string'
-      ? row.cells[header.indexOf(velocity.trim().toLowerCase())]
-      : undefined
+  const headerText = typeof velocity === 'string' ? row.cells[header.indexOf(velocity.trim().toLowerCase())] : undefined
   return { header, headerText, data: rows.slice(h + 1) }
 }
 
@@ -229,8 +213,7 @@ function checkRow(
   { mayCut, remedy, pair }: CommaCheck & { pair: [string, string] | undefined },
 ): void {
   checkOverflow(r, header, mayCut, remedy)
-  if (pair && !header)
-    refuse('commaMayCutVelocity', { row: r.lineNumber, cells: pair.join(','), remedy })
+  if (pair && !header) refuse('commaMayCutVelocity', { row: r.lineNumber, cells: pair.join(','), remedy })
   if (!header && firstRow && r.cells.length !== firstRow.cells.length) {
     refuse('cellCountDiffers', {
       row: r.lineNumber,
@@ -242,12 +225,7 @@ function checkRow(
 }
 
 /** Throws when a row has more cells than the header. */
-function checkOverflow(
-  r: Row,
-  header: string[] | undefined,
-  commaMayCut: boolean,
-  remedy: CommaCheck['remedy'],
-): void {
+function checkOverflow(r: Row, header: string[] | undefined, commaMayCut: boolean, remedy: CommaCheck['remedy']): void {
   if (!header || r.cells.length <= header.length) return
   const params = { row: r.lineNumber, cells: r.cells.length, header: header.length }
   if (commaMayCut) refuse('moreCellsThanHeaderComma', { ...params, remedy })
@@ -263,8 +241,7 @@ function commaPair(
 ): [string, string] | undefined {
   const at = (k: number) => r.cells[k] ?? ''
   const [before, v, after] = [at(vi - 1), at(vi), at(vi + 1)]
-  if (header)
-    return !nextMapped && /^\d+$/.test(v) && /^\d{1,3}$/.test(after) ? [v, after] : undefined
+  if (header) return !nextMapped && /^\d+$/.test(v) && /^\d{1,3}$/.test(after) ? [v, after] : undefined
   if (/^\d+$/.test(v) && /^\d+(\.\d+)?$/.test(after)) return [v, after]
   if (/^\d{1,3}$/.test(before) && /^\d{3}(\.\d+)?$/.test(v)) return [before, v]
   return undefined
@@ -304,11 +281,7 @@ function readRowShot(
 ): ChronoShot {
   const unitText = velocityUnitText(cell('velocityUnit'), token, headerText)
   const shot: ChronoShot = {
-    velocity: parseVelocity(
-      cell('velocity') ?? '',
-      unitText,
-      resolveUnit(unitText, options, warnings),
-    ),
+    velocity: parseVelocity(cell('velocity') ?? '', unitText, resolveUnit(unitText, options, warnings)),
   }
   if (isColdBore(cell('coldBore'))) shot.coldBore = true
   const excluded = cell('excluded')
@@ -336,9 +309,7 @@ function filledRows(lines: string[], delimiter: Delimiter, skip: number): Row[] 
   // joined from `skip` on, so a quote in a skipped line cannot swallow data rows
   const kept = lines.slice(skip)
   const joined =
-    delimiter === 'none'
-      ? kept.map((line, index) => ({ text: line, index }))
-      : joinQuotedLines(kept, delimiter)
+    delimiter === 'none' ? kept.map((line, index) => ({ text: line, index })) : joinQuotedLines(kept, delimiter)
   return joined
     .map(({ text, index }) => ({
       lineNumber: skip + index + 1,

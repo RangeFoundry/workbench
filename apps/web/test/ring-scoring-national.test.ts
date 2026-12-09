@@ -1,12 +1,7 @@
 import type { TargetFace } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
 import { english } from '../src/i18n/translate.ts'
-import {
-  scoredHoleDiameter,
-  scoreGroupOnFace,
-  scoreShot,
-  usesOwnTenthRule,
-} from '../src/lib/ring-scoring.ts'
+import { scoredHoleDiameter, scoreGroupOnFace, scoreShot, usesOwnTenthRule } from '../src/lib/ring-scoring.ts'
 import { defined } from './defined.ts'
 import { catalogBundle } from './records.ts'
 
@@ -33,11 +28,7 @@ function boundaries(id: string, printed: number[], hole: number) {
 
 describe('DSB Sportordnung 01.01.2026, 0.20 Scheibe Nr. 2 and Nr. 8', () => {
   it('scores the 15 m rifle face by its printed ring diameters (Teil 0 Seite 64)', () => {
-    boundaries(
-      'dsb-nr2-15m-rifle',
-      [4.5, 13.5, 22.5, 31.5, 40.5, 49.5, 58.5, 67.5, 76.5, 85.5],
-      4.65,
-    )
+    boundaries('dsb-nr2-15m-rifle', [4.5, 13.5, 22.5, 31.5, 40.5, 49.5, 58.5, 67.5, 76.5, 85.5], 4.65)
   })
 
   it('scores the 10 m rapid-fire part from the 5 ring and counts the 11.0 mm inner ten (Seite 67)', () => {
@@ -144,21 +135,13 @@ describe('DSU Sporthandbuch 2018, DSU-Scheibe 200 Meter Präzision (Seite 19, PD
     expect(scoreShot(f, at(400), hole).value).toBe(1)
     expect(scoreShot(f, at(400 + off), hole).value).toBe(0)
     // no bullet size needed: the hole size does not enter
-    const scored = scoreGroupOnFace(
-      f,
-      { id: f.id, event: event?.id },
-      { shots: [at(47.5)] },
-      undefined,
-      english.t,
-    )
+    const scored = scoreGroupOnFace(f, { id: f.id, event: event?.id }, { shots: [at(47.5)] }, undefined, english.t)
     expect('error' in scored).toBe(false)
     if (!('error' in scored)) expect(scored.score.total).toBe(9)
   })
 
   it('stores the center rule on every DSU, BDMP and DSB black-powder event and the DSB Ordonnanzgewehr, and on no other', () => {
-    const names = faces.flatMap((f) =>
-      f.events.filter((e) => e.scoring === 'centre').map((e) => e.name),
-    )
+    const names = faces.flatMap((f) => f.events.filter((e) => e.scoring === 'centre').map((e) => e.name))
     expect(names.sort()).toEqual([
       'BDMP LRSPFG LR Schwarzpulverfreigewehr, 100 m',
       'BDMP LRSPFG LR Schwarzpulverfreigewehr, 300 m',
@@ -219,11 +202,7 @@ describe('DSU Sporthandbuch 2018, DSU-Scheibe 200 Meter Präzision (Seite 19, PD
 
 describe('VdRBw Schießsportordnung, 10.3 Pistolen- und Gewehrscheibe (Seite 98, PDF p. 98)', () => {
   it('scores a VdRBw event on the ISSF 25 m face: ten 5 cm, spacing 2.5 cm, outer circle 50 cm', () => {
-    boundaries(
-      'issf-25m-precision-50m-pistol',
-      [50, 100, 150, 200, 250, 300, 350, 400, 450, 500],
-      9,
-    )
+    boundaries('issf-25m-precision-50m-pistol', [50, 100, 150, 200, 250, 300, 350, 400, 450, 500], 9)
     const event = face('issf-25m-precision-50m-pistol').events.find(
       (e) => e.name === 'VdRBw P-D 1 Halbautomatische Dienstpistole Präzision',
     )
@@ -235,36 +214,27 @@ describe('VdRBw Schießsportordnung, 10.3 Pistolen- und Gewehrscheibe (Seite 98,
 describe('NSRA Rules and Regulations 2024, outward gauging (Rule 5.1.7, Appendix A PDF pp. 29 to 30)', () => {
   // ring 10 first; the 5.6 mm gauge of Appendix B
   const printed: Record<string, number[]> = {
-    'nsra-1989-short-range-25-yd': [
-      12.92, 20.23, 27.55, 34.86, 42.18, 49.49, 56.81, 64.12, 71.44, 78.75,
-    ],
-    'nsra-1989-short-range-20-yd': [
-      11.45, 17.3, 23.16, 29.01, 34.86, 40.71, 46.56, 52.42, 58.27, 64.12,
-    ],
-    'nsra-1989-short-range-15-yd': [
-      9.99, 14.38, 18.77, 23.16, 27.55, 31.93, 36.32, 40.71, 45.1, 49.49,
-    ],
+    'nsra-1989-short-range-25-yd': [12.92, 20.23, 27.55, 34.86, 42.18, 49.49, 56.81, 64.12, 71.44, 78.75],
+    'nsra-1989-short-range-20-yd': [11.45, 17.3, 23.16, 29.01, 34.86, 40.71, 46.56, 52.42, 58.27, 64.12],
+    'nsra-1989-short-range-15-yd': [9.99, 14.38, 18.77, 23.16, 27.55, 31.93, 36.32, 40.71, 45.1, 49.49],
     'nsra-air-11-10m': [8.8, 12, 15.2, 18.4, 21.6, 24.8, 28, 31.2, 34.4, 37.6],
   }
   const g = 5.6 / 2
 
-  it.each(Object.keys(printed))(
-    'scores %s by the far hole edge: on the outer edge of a line the lower value',
-    (id) => {
-      const f = face(id)
-      const rings = defined(printed[id])
-      expect(f.rings.map((r) => r.diameter.value)).toEqual(rings.toReversed())
-      expect(f.events.every((e) => e.scoring === 'outward' && e.gauge?.value === 5.6)).toBe(true)
-      rings.forEach((diameter, i) => {
-        const value = 10 - i
-        const edge = diameter / 2 - g
-        expect(scoreShot(f, at(edge - off), 5.6 * mm, true).value).toBe(value)
-        // on the line within the 1e-9 mm tolerance, and outside the lowest ring: 0
-        expect(scoreShot(f, at(edge), 5.6 * mm, true).value).toBe(value - 1)
-        expect(scoreShot(f, at(edge - 0.5e-9), 5.6 * mm, true).value).toBe(value - 1)
-      })
-    },
-  )
+  it.each(Object.keys(printed))('scores %s by the far hole edge: on the outer edge of a line the lower value', (id) => {
+    const f = face(id)
+    const rings = defined(printed[id])
+    expect(f.rings.map((r) => r.diameter.value)).toEqual(rings.toReversed())
+    expect(f.events.every((e) => e.scoring === 'outward' && e.gauge?.value === 5.6)).toBe(true)
+    rings.forEach((diameter, i) => {
+      const value = 10 - i
+      const edge = diameter / 2 - g
+      expect(scoreShot(f, at(edge - off), 5.6 * mm, true).value).toBe(value)
+      // on the line within the 1e-9 mm tolerance, and outside the lowest ring: 0
+      expect(scoreShot(f, at(edge), 5.6 * mm, true).value).toBe(value - 1)
+      expect(scoreShot(f, at(edge - 0.5e-9), 5.6 * mm, true).value).toBe(value - 1)
+    })
+  })
 
   it('scores the same hole by its near edge without the outward rule', () => {
     const f = face('nsra-1989-short-range-25-yd')
@@ -296,8 +266,7 @@ describe('national events', () => {
   it('put the events that name only the VdRBw face 10.1 on its own faces (black rings 8 and 9, no mouche)', () => {
     for (const f of faces)
       for (const e of f.events)
-        if (e.section?.includes('Scheibe 10.1') && !e.section.includes('10.3'))
-          expect(f.id).toMatch(/^vdrbw-bw-nr2/)
+        if (e.section?.includes('Scheibe 10.1') && !e.section.includes('10.3')) expect(f.id).toMatch(/^vdrbw-bw-nr2/)
   })
 
   it('have names and ids unique within a face, and one of another federation carries its abbreviation', () => {
@@ -357,9 +326,7 @@ describe('DSU Sporthandbuch 2018, oval-ring faces b2 to b5 Präzision (Kapitel 1
         // 45 degrees on the end half circle about (0, h - w)
         const k = w * Math.SQRT1_2
         expect(scoreShot(f, { x: k * mm, y: (h - w + k) * mm }, 0).value).toBe(inside)
-        expect(scoreShot(f, { x: (k + off) * mm, y: (h - w + k + off) * mm }, 0).value).toBe(
-          outside,
-        )
+        expect(scoreShot(f, { x: (k + off) * mm, y: (h - w + k + off) * mm }, 0).value).toBe(outside)
       }
     })
   }

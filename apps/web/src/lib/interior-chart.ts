@@ -28,13 +28,7 @@ export function chartY(s: PlaybackSample, q: ChartQuantity, mass: number, system
 }
 
 /** A curve of the points in display units; the last point is the muzzle. */
-export function chartSeries(
-  points: readonly Point[],
-  x: ChartX,
-  q: ChartQuantity,
-  mass: number,
-  system: UnitSystem,
-) {
+export function chartSeries(points: readonly Point[], x: ChartX, q: ChartQuantity, mass: number, system: UnitSystem) {
   return {
     x: points.map((p) => chartX(p, x, system)),
     y: points.map((p) => chartY(p, q, mass, system)),
@@ -60,18 +54,12 @@ function burntTime(points: readonly Point[], f: number) {
 }
 
 /** z1 and 95 % only while the bullet is in the barrel: a line at the muzzle would lie on the muzzle line. */
-export function chartEvents(
-  r: PlaybackResult,
-  z1: number | undefined,
-  t: Translator['t'],
-): ChartEvent[] {
+export function chartEvents(r: PlaybackResult, z1: number | undefined, t: Translator['t']): ChartEvent[] {
   const events: ChartEvent[] = []
-  if (r.tenPercentPressureTime > 0)
-    events.push({ key: 'tenPercent', label: '10 %', time: r.tenPercentPressureTime })
+  if (r.tenPercentPressureTime > 0) events.push({ key: 'tenPercent', label: '10 %', time: r.tenPercentPressureTime })
   const inBarrel = (key: 'z1' | 'burnt', label: string, f: number) => {
     const time = burntTime(r.points, f)
-    if (time !== undefined && time >= r.shotStartTime && time < r.muzzleTime)
-      events.push({ key, label, time })
+    if (time !== undefined && time >= r.shotStartTime && time < r.muzzleTime) events.push({ key, label, time })
   }
   if (z1 !== undefined && z1 < 1) inBarrel('z1', 'z1', z1)
   events.push({ key: 'peak', label: t('Peak'), time: r.maxPressureTime })
@@ -88,14 +76,7 @@ export const numberedEvents = (events: readonly ChartEvent[]) =>
 /** Rows of numbered circles above the plot; the plot's top margin (`plotTop`) holds them. */
 const labelRowCount = 2
 /** Kept first when circles collide: the dropped ones stay in the key, the tooltip and the data table. */
-const labelPriority: readonly ChartEvent['key'][] = [
-  'muzzle',
-  'peak',
-  'burnout',
-  'burnt',
-  'z1',
-  'tenPercent',
-]
+const labelPriority: readonly ChartEvent['key'][] = ['muzzle', 'peak', 'burnout', 'burnt', 'z1', 'tenPercent']
 /** Width of a numbered circle and its gap as a fraction of the x axis: 20 px of a 400 px plot, of a 170 px one on a phone. */
 const circleWidth = (compact: boolean) => (compact ? 0.12 : 0.05)
 
@@ -107,9 +88,7 @@ export function eventLabelRows(
 ): Map<ChartEvent['key'], number> {
   const rows = new Map<ChartEvent['key'], number>()
   const taken: [number, number][][] = Array.from({ length: labelRowCount }, () => [])
-  const byPriority = [...events].sort(
-    (a, b) => labelPriority.indexOf(a.key) - labelPriority.indexOf(b.key),
-  )
+  const byPriority = [...events].sort((a, b) => labelPriority.indexOf(a.key) - labelPriority.indexOf(b.key))
   for (const e of byPriority) {
     const w = circleWidth(compact) * range
     const from = e.x - w / 2
@@ -189,14 +168,7 @@ export const plotEdges = (compact = false): readonly [number, number] => [64, co
 
 /** Colors of the chart, the page's tokens so light and dark match the app. */
 export type ChartTheme = Record<
-  | ChartQuantity
-  | `${ChartQuantity}Text`
-  | 'foreground'
-  | 'muted'
-  | 'border'
-  | 'grid'
-  | 'warning'
-  | 'background',
+  ChartQuantity | `${ChartQuantity}Text` | 'foreground' | 'muted' | 'border' | 'grid' | 'warning' | 'background',
   string
 >
 
@@ -255,8 +227,7 @@ function eventMarkLines(
 /** Mark line data of the limit (first, dashed, named in the key under the chart, so its label never crosses a curve) and reference lines (dotted, labels at the right end on the page color, the lower of two below its line). */
 function limitMarkLines(pressureLines: LimitLine[], theme: ChartTheme) {
   // of two reference lines the lower one's label goes below it: in a short plot the lines lie close
-  const low =
-    pressureLines.length > 2 ? Math.min(...pressureLines.slice(1).map((l) => l.y)) : Number.NaN
+  const low = pressureLines.length > 2 ? Math.min(...pressureLines.slice(1).map((l) => l.y)) : Number.NaN
   const margin = (l: LimitLine) => (l.y === low ? 'insideEndBottom' : 'insideEndTop')
   return pressureLines.map((l, k) => ({
     name: `limit ${k}`,
@@ -320,9 +291,7 @@ type CurveSeriesInput = {
 
 /** The selected step solid and on top with its key, the others dashed. */
 function curveSeries(o: CurveSeriesInput) {
-  return o.quantities.flatMap((q, axis) =>
-    o.steps.map((s, i) => stepCurve(o, { q, axis, s, own: i === o.selected })),
-  )
+  return o.quantities.flatMap((q, axis) => o.steps.map((s, i) => stepCurve(o, { q, axis, s, own: i === o.selected })))
 }
 
 /** The line of step `s` for quantity `q` on y axis `axis`; `own`: the selected step. */
@@ -515,14 +484,9 @@ export function interiorOption({
       q === 'pressure' ? limitTop * 1.1 : 0,
     ),
   )
-  const kept =
-    pressureAxis && shown[0] === 'pressure' && nth(maxima, 0) <= pressureAxis.max
-      ? pressureAxis
-      : undefined
+  const kept = pressureAxis && shown[0] === 'pressure' && nth(maxima, 0) <= pressureAxis.max ? pressureAxis : undefined
   // the kept axis and its interval count, which the other axes take
-  const axes = kept
-    ? alignedAxes(maxima.with(0, kept.max), Math.round(kept.max / kept.interval))
-    : alignedAxes(maxima)
+  const axes = kept ? alignedAxes(maxima.with(0, kept.max), Math.round(kept.max / kept.interval)) : alignedAxes(maxima)
   const curves = curveSeries({
     steps,
     selected,

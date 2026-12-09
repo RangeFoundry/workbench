@@ -3,12 +3,22 @@
 import json
 from collections.abc import Iterable
 from pathlib import Path
+from typing import NotRequired, TypedDict, cast
 
 import numpy as np
 from PIL import Image, ImageOps
 
 # a photo within this many bits of a holdout photo counts as a copy of it, as the holdout builds count it
 MAX_DISTANCE = 6
+
+
+class ManifestRow(TypedDict):
+    """One row of a holdout manifest.json."""
+
+    sha256: str
+    source_group: str
+    file: str
+    dhash: NotRequired[str]
 
 
 def dhash(path: Path) -> int:
@@ -24,12 +34,12 @@ def distance(a: int, b: int) -> int:
 
 def hash_holdout(folders: Iterable[Path]) -> dict[str, int]:
     """Writes the dHash of each `file` of a holdout `manifest.json` next to its sha256; returns photos per folder."""
-    counts = {}
+    counts: dict[str, int] = {}
     for folder in folders:
         manifest = folder / "manifest.json"
-        rows = json.loads(manifest.read_text())
+        rows = cast("list[ManifestRow]", json.loads(manifest.read_text()))
         for row in rows:
             row["dhash"] = f"{dhash(folder / row['file']):016x}"
-        manifest.write_text(json.dumps(rows, ensure_ascii=False, indent=0))
+        _ = manifest.write_text(json.dumps(rows, ensure_ascii=False, indent=0))
         counts[str(folder)] = len(rows)
     return counts

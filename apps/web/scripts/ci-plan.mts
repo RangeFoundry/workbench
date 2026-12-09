@@ -88,9 +88,7 @@ const scope = /^@rangefoundry\//
 /** The package name of each workspace of pnpm-workspace.yaml, by its name without the scope. */
 export function workspaceNames(root = repoRoot) {
   const dirs = [
-    ...['packages', 'apps', 'tooling'].flatMap((d) =>
-      readdirSync(path.join(root, d)).map((n) => `${d}/${n}`),
-    ),
+    ...['packages', 'apps', 'tooling'].flatMap((d) => readdirSync(path.join(root, d)).map((n) => `${d}/${n}`)),
     'tools',
   ]
   return new Map(
@@ -106,8 +104,7 @@ const importRe = /(?:\bfrom|\bimport)\s*(?:\(\s*)?['"]([^'"]+)['"]/g
 const extensions = ['', '.ts', '.tsx', '.mts', '.js', '.css']
 
 /** The module specifiers of a source file: `from '...'`, `import '...'` and `import('...')`. */
-export const importSpecifiers = (source: string) =>
-  [...source.matchAll(importRe)].map(([, spec = '']) => spec)
+export const importSpecifiers = (source: string) => [...source.matchAll(importRe)].map(([, spec = '']) => spec)
 
 /** The repo-relative file a relative or `@/` specifier of `file` names, null for any other specifier. */
 function resolveImport(root: string, file: string, spec: string) {
@@ -260,10 +257,7 @@ export function plan(all: string[], closure = recordClosure(), affected?: string
   }
   const packageInputs = [...closure.packages].map((p) => new RegExp(`^packages/${p}/`))
   const record = changed.find(
-    (f) =>
-      closure.files.has(f) ||
-      recordInputs.some((re) => re.test(f)) ||
-      packageInputs.some((re) => re.test(f)),
+    (f) => closure.files.has(f) || recordInputs.some((re) => re.test(f)) || packageInputs.some((re) => re.test(f)),
   )
   return record
     ? { ...everything(`${record} feeds the record pages`), docs, tests }
@@ -281,9 +275,7 @@ export function selected(filter: string): string[] | undefined {
       }),
     ) as { name: string; path: string }[]
     // the root project: plan reads the files outside the workspaces itself
-    return listed
-      .filter((p) => path.resolve(p.path) !== path.resolve(repoRoot))
-      .map((p) => p.name.replace(scope, ''))
+    return listed.filter((p) => path.resolve(p.path) !== path.resolve(repoRoot)).map((p) => p.name.replace(scope, ''))
   } catch {
     return
   }
@@ -326,8 +318,7 @@ const nothingChanged: Plan = {
 function settle(p: Plan, stamped: boolean, built: string): Plan {
   if (argument('--require') === 'full' && p.prerender === 'sample') p.prerender = 'full'
   // an earlier sample build does not stand in for a full one
-  if (stamped && p.prerender === 'full' && built !== 'full')
-    return everything('the earlier build is a sample')
+  if (stamped && p.prerender === 'full' && built !== 'full') return everything('the earlier build is a sample')
   return p
 }
 
@@ -351,11 +342,7 @@ function decide(): Plan {
     const p: Plan =
       stampFile !== undefined && changed.length === 0
         ? { ...nothingChanged }
-        : plan(
-            changed,
-            recordClosure(),
-            stampFile === undefined ? selected(`...[${base}]`) : undefined,
-          )
+        : plan(changed, recordClosure(), stampFile === undefined ? selected(`...[${base}]`) : undefined)
     return settle(p, stampFile !== undefined, built)
   } catch (e) {
     return full(`plan failed: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`)

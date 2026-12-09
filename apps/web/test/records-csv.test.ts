@@ -32,8 +32,7 @@ const names: Record<string, string> = {
   [`firearms user:${rifle}`]: 'Bench rifle',
   'bullets catalogue:smk-175': 'Test bullet 175',
 }
-const nameOf = (kind: string, ref: string | undefined) =>
-  ref === undefined ? '' : (names[`${kind} ${ref}`] ?? ref)
+const nameOf = (kind: string, ref: string | undefined) => (ref === undefined ? '' : (names[`${kind} ${ref}`] ?? ref))
 
 const records: UserRecord[] = [
   {
@@ -134,13 +133,7 @@ describe('firearm list CSV', () => {
   it('gives one row per firearm with its round count, loads and last session day', () => {
     const uses = new Map([[rifle, { loads: 2, last: '2026-04-12' }]])
     const cartridgeName = (ref: string | undefined) => nameOf('cartridges', ref)
-    expect(
-      firearmRows(
-        [firearm(rifle, 'Bench rifle', 1200), firearm('x', 'Spare')],
-        uses,
-        cartridgeName,
-      ),
-    ).toEqual([
+    expect(firearmRows([firearm(rifle, 'Bench rifle', 1200), firearm('x', 'Spare')], uses, cartridgeName)).toEqual([
       ['Name', 'Cartridge', 'Round count', 'Loads', 'Last session'],
       ['Bench rifle', '.308 Winchester', 1200, 2, '2026-04-12'],
       ['Spare', '.308 Winchester', '', 0, ''],
@@ -226,8 +219,6 @@ describe('saving the CSV files', () => {
     saveFirearmsCsv([bare], new Map(), () => undefined)
     const file = await lastSaved()
     expect(file.name).toBe('rangefoundry-firearms-2026-10-30.csv')
-    expect(file.text.replace('\ufeff', '')).toBe(
-      'Name,Cartridge,Round count,Loads,Last session\nSpare,,,0,\n',
-    )
+    expect(file.text.replace('\ufeff', '')).toBe('Name,Cartridge,Round count,Loads,Last session\nSpare,,,0,\n')
   })
 })

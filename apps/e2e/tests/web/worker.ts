@@ -7,9 +7,7 @@ export async function untilControlled(page: Page) {
   })
   await page.reload()
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' })
-  await expect
-    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
-    .toBe(true)
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
 }
 
 /** The names in this origin's Cache Storage. */

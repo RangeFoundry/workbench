@@ -2,14 +2,7 @@ import { localStorageColorSchemeManager, mantineHtmlProps } from '@mantine/core'
 import { colors } from '@rangefoundry/design-tokens'
 import { UiProvider } from '@rangefoundry/ui'
 import uiCss from '@rangefoundry/ui/ui.css?url'
-import {
-  createRootRoute,
-  HeadContent,
-  Outlet,
-  Scripts,
-  useRouter,
-  useRouterState,
-} from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouter, useRouterState } from '@tanstack/react-router'
 import { LucideProvider } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { ConfirmHost } from '../components/confirm.tsx'
@@ -137,7 +130,5 @@ function RouteBar() {
     const timer = setTimeout(() => setShown(true), 300)
     return () => clearTimeout(timer)
   }, [pending])
-  return shown ? (
-    <div className="route-bar" role="progressbar" aria-label={t('Loading the page')} />
-  ) : null
+  return shown ? <div className="route-bar" role="progressbar" aria-label={t('Loading the page')} /> : null
 }

@@ -29,8 +29,7 @@ const reason = (b: BulletDimensions) => {
 }
 
 /** Points of the nose: after the shank end, before the tip on the axis. */
-const nose = (o: Outline) =>
-  o.points.filter(([r, z]) => z > (o.points.at(-1)?.[1] ?? 0) - o.noseLength && r > 0)
+const nose = (o: Outline) => o.points.filter(([r, z]) => z > (o.points.at(-1)?.[1] ?? 0) - o.noseLength && r > 0)
 
 /** Center and radius of the circle through three points, [r, z]. */
 function circle([p, q, s]: [SectionPoint, SectionPoint, SectionPoint]): {
@@ -39,16 +38,8 @@ function circle([p, q, s]: [SectionPoint, SectionPoint, SectionPoint]): {
 } {
   const [ax, ay, bx, by, cx, cy] = [...p, ...q, ...s]
   const k = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
-  const ux =
-    ((ax ** 2 + ay ** 2) * (by - cy) +
-      (bx ** 2 + by ** 2) * (cy - ay) +
-      (cx ** 2 + cy ** 2) * (ay - by)) /
-    k
-  const uy =
-    ((ax ** 2 + ay ** 2) * (cx - bx) +
-      (bx ** 2 + by ** 2) * (ax - cx) +
-      (cx ** 2 + cy ** 2) * (bx - ax)) /
-    k
+  const ux = ((ax ** 2 + ay ** 2) * (by - cy) + (bx ** 2 + by ** 2) * (cy - ay) + (cx ** 2 + cy ** 2) * (ay - by)) / k
+  const uy = ((ax ** 2 + ay ** 2) * (cx - bx) + (bx ** 2 + by ** 2) * (ax - cx) + (cx ** 2 + cy ** 2) * (bx - ax)) / k
   return { c: [ux, uy], r: Math.hypot(ax - ux, ay - uy) }
 }
 
@@ -139,10 +130,7 @@ describe('nose forms', () => {
     for (const [r, z] of nose(o)) expect(r).toBeCloseTo(a * (1 - (z - s) / n), 9)
     expect(o.volume).toBeCloseTo((Math.PI * d ** 2 * s) / 4 + (Math.PI * d ** 2 * n) / 12, 6)
     expect(o.area).toBeCloseTo(d * s + (d * n) / 2, 9)
-    expect(o.areaCentreZ).toBeCloseTo(
-      ((d * s ** 2) / 2 + ((d * n) / 2) * (s + n / 3)) / (d * s + (d * n) / 2),
-      9,
-    )
+    expect(o.areaCentreZ).toBeCloseTo(((d * s ** 2) / 2 + ((d * n) / 2) * (s + n / 3)) / (d * s + (d * n) / 2), 9)
   })
 
   it('hybrid: a blend arc tangent to the shank joins a secant arc of radius R internally tangent', () => {
@@ -218,9 +206,7 @@ describe('base', () => {
   })
 
   it('refuses a length, diameter and angle that disagree', () => {
-    expect(
-      reason({ ...base, base: { type: 'boat-tail', length: 5, diameter: 6.5, angle: 3 } }),
-    ).toMatch(/disagree/)
+    expect(reason({ ...base, base: { type: 'boat-tail', length: 5, diameter: 6.5, angle: 3 } })).toMatch(/disagree/)
     const implied = Math.atan((a - 3.25) / 5) / deg
     expect(
       reason({
@@ -270,8 +256,7 @@ describe('hollow base', () => {
   it('rounded cavity: a hemisphere of the opening radius, within the sampling error of its volume', () => {
     const o = drawn(hollow('rounded-hollow-base'), 'entered')
     expect(o.cavity).toEqual({ radius: 2.5, depth: 2.5, typed: false })
-    for (const [r, z] of o.points.slice(0, o.baseEdge - 1))
-      expect(Math.hypot(r, z)).toBeCloseTo(2.5, 12)
+    for (const [r, z] of o.points.slice(0, o.baseEdge - 1)) expect(Math.hypot(r, z)).toBeCloseTo(2.5, 12)
     const hemisphere = (2 / 3) * Math.PI * 2.5 ** 3
     const cut = solid.volume - o.volume
     expect(cut).toBeLessThan(hemisphere)
@@ -312,9 +297,9 @@ describe('hollow base', () => {
   })
 
   it('refuses a typed cavity depth that is not positive or not below the length', () => {
-    expect(
-      reason({ ...body, base: { type: 'conical-hollow-base', cavityDiameter: 5, cavityDepth: 0 } }),
-    ).toMatch(/must be positive/)
+    expect(reason({ ...body, base: { type: 'conical-hollow-base', cavityDiameter: 5, cavityDepth: 0 } })).toMatch(
+      /must be positive/,
+    )
     expect(
       reason({
         ...body,
@@ -354,9 +339,7 @@ describe('hollow base', () => {
         base: { type: 'conical-hollow-base', length: 3, diameter: 5, cavityDiameter: 5 },
       }),
     ).toMatch(/cavity diameter/)
-    expect(
-      reason({ ...hollow('rounded-hollow-base', 5), length: 2.5, noseLength: 1 }),
-    ).toBeDefined()
+    expect(reason({ ...hollow('rounded-hollow-base', 5), length: 2.5, noseLength: 1 })).toBeDefined()
   })
 })
 
@@ -432,27 +415,11 @@ describe('refused input', () => {
       { ...base, base: { type: 'boat-tail', length: 5, diameter: d } },
       /base diameter/,
     ],
-    [
-      'tangent form with Rt/R 0.5',
-      { ...base, ogive: { form: 'tangent', radiusRatio: 0.5 } },
-      /tangent ogive/,
-    ],
-    [
-      'radius below the tangent radius',
-      { ...base, ogive: { form: 'secant', radius: 10 } },
-      /below the tangent radius/,
-    ],
-    [
-      'nose shorter than its drop',
-      { ...base, noseLength: 2, ogive: { form: 'tangent' } },
-      /radial drop/,
-    ],
+    ['tangent form with Rt/R 0.5', { ...base, ogive: { form: 'tangent', radiusRatio: 0.5 } }, /tangent ogive/],
+    ['radius below the tangent radius', { ...base, ogive: { form: 'secant', radius: 10 } }, /below the tangent radius/],
+    ['nose shorter than its drop', { ...base, noseLength: 2, ogive: { form: 'tangent' } }, /radial drop/],
     ['unknown form', { ...base, ogive: { form: 'spire' } }, /Unknown nose form/],
-    [
-      'polymer tip as long as the nose',
-      { ...base, tip: { type: 'polymer-tip', length: 20.193 } },
-      /polymer tip/,
-    ],
+    ['polymer tip as long as the nose', { ...base, tip: { type: 'polymer-tip', length: 20.193 } }, /polymer tip/],
     [
       'mouth wider than the meplat',
       { ...base, meplatDiameter: 1, tip: { type: 'hollow-point', mouthDiameter: 2 } },
@@ -479,9 +446,7 @@ describe('refused input', () => {
   })
 
   it('names the nose, the length and the boat tail for a nose above the length less the tail', () => {
-    expect(
-      bulletOutline({ ...base, noseLength: 30, base: { type: 'boat-tail', length: 5 } }),
-    ).toEqual({
+    expect(bulletOutline({ ...base, noseLength: 30, base: { type: 'boat-tail', length: 5 } })).toEqual({
       reason: expect.stringContaining('less the boat tail'),
       fields: ['noseLength', 'length', 'base.length'],
     })
@@ -584,8 +549,7 @@ interface BulletJson {
 function shapeOf(r: BulletJson): BulletDimensions | undefined {
   if (!r.length) return
   const v = (q?: { value: number }) => q?.value
-  const pick = <T extends object>(o: T) =>
-    Object.fromEntries(Object.entries(o).filter(([, x]) => x !== undefined)) as T
+  const pick = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== undefined)) as T
   return pick({
     diameter: r.diameter.value,
     length: r.length.value,
@@ -601,12 +565,8 @@ function shapeOf(r: BulletJson): BulletDimensions | undefined {
         diameter: v(r.base.diameter),
         angle: v(r.base.angle),
       }),
-    ogive:
-      r.ogive &&
-      pick({ form: r.ogive.form, radius: v(r.ogive.radius), radiusRatio: v(r.ogive.radiusRatio) }),
-    tip:
-      r.tip &&
-      pick({ type: r.tip.type, length: v(r.tip.length), mouthDiameter: v(r.tip.mouthDiameter) }),
+    ogive: r.ogive && pick({ form: r.ogive.form, radius: v(r.ogive.radius), radiusRatio: v(r.ogive.radiusRatio) }),
+    tip: r.tip && pick({ type: r.tip.type, length: v(r.tip.length), mouthDiameter: v(r.tip.mouthDiameter) }),
   })
 }
 
@@ -671,11 +631,7 @@ describe('random input', () => {
     if (form === 'flat-nose') return 0.6
     return tipType === 'hollow-point' || tipType === 'soft-point' ? 0.15 : 0
   }
-  const validBase = (
-    type: NonNullable<BulletDimensions['base']>['type'],
-    tail: number,
-    dia: number,
-  ) => ({
+  const validBase = (type: NonNullable<BulletDimensions['base']>['type'], tail: number, dia: number) => ({
     type,
     ...(tail > 0 && { length: tail }),
     ...(tail > 0 && rnd() < 0.5 && { diameter: dia * (0.75 + 0.2 * rnd()) }),
@@ -709,13 +665,7 @@ describe('random input', () => {
     const type = pick(['flat', 'boat-tail', 'rebated-boat-tail', undefined] as const)
     const tail = type && type !== 'flat' ? len * 0.2 * rnd() : 0
     const form = pick(['tangent', 'secant', 'hybrid', 'round-nose', 'flat-nose', undefined])
-    const tipType = pick([
-      'hollow-point',
-      'polymer-tip',
-      'soft-point',
-      'full-metal-jacket',
-      undefined,
-    ])
+    const tipType = pick(['hollow-point', 'polymer-tip', 'soft-point', 'full-metal-jacket', undefined])
     const meplat = maybe(dia * 0.4 * rnd())
     const share = meplatShare(form, tipType)
     const drop = r - (meplat ?? share * dia) / 2
@@ -723,10 +673,7 @@ describe('random input', () => {
     // ogive forms need a nose at least as long as the radial drop
     const n = Math.min(room, Math.max(drop * 1.01, room * (0.2 + 0.8 * rnd())))
     if (n < drop * 1.01 && form !== 'round-nose' && form !== 'flat-nose') return valid()
-    const groove =
-      rnd() < 0.3 && room - n > 1
-        ? { start: tail + 0.2 * (room - n), width: 0.3 * (room - n) }
-        : undefined
+    const groove = rnd() < 0.3 && room - n > 1 ? { start: tail + 0.2 * (room - n), width: 0.3 * (room - n) } : undefined
     return {
       diameter: dia,
       length: len,

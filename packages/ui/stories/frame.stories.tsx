@@ -69,8 +69,7 @@ export const Frame: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(menu).toHaveFocus())
     // the drawer leaves after its transition; reopened before that, the old one would still be found
-    const closed = () =>
-      waitFor(() => expect(page.queryByRole('dialog')).toBeNull(), { timeout: 3000 })
+    const closed = () => waitFor(() => expect(page.queryByRole('dialog')).toBeNull(), { timeout: 3000 })
     await closed()
     await userEvent.click(menu)
     await userEvent.click(await page.findByRole('link', { name: 'Groups' }))

@@ -130,14 +130,7 @@ export function RecordPage({
           </>
         }
         actions={
-          <RecordActions
-            compare={compare}
-            workbench={workbench}
-            groups={groups}
-            design={design}
-            more={more}
-            tour
-          />
+          <RecordActions compare={compare} workbench={workbench} groups={groups} design={design} more={more} tour />
         }
       />
       {/* below 75em the bar has no room beside the title: the same facts as a line under it */}
@@ -171,8 +164,7 @@ export function RecordPage({
             <p>
               {i18n._({
                 id: 'recordPage.warningsLead',
-                message:
-                  'Values of the source that look implausible, kept as the source gives them:',
+                message: 'Values of the source that look implausible, kept as the source gives them:',
               })}
             </p>
             <ul>

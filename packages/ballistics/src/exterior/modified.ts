@@ -48,11 +48,7 @@ export function yawOfRepose(
 }
 
 /** Moments of inertia of a uniform solid cylinder, kg m2 (Kneubuehl 2018, Eq. 2.2:24). */
-export function cylinderInertia(
-  mass: number,
-  diameter: number,
-  length: number,
-): { axial: number; transverse: number } {
+export function cylinderInertia(mass: number, diameter: number, length: number): { axial: number; transverse: number } {
   return {
     axial: (mass * diameter ** 2) / 8,
     transverse: mass * (diameter ** 2 / 16 + length ** 2 / 12),

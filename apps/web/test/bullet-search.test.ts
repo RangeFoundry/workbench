@@ -1,11 +1,6 @@
 import { expect, it } from 'vitest'
 import type { BulletRow } from '../src/lib/bullet-rows.ts'
-import {
-  type BulletFilters,
-  bulletRelevance,
-  findBullets,
-  searchBullets,
-} from '../src/lib/bullet-search.ts'
+import { type BulletFilters, bulletRelevance, findBullets, searchBullets } from '../src/lib/bullet-search.ts'
 import { defined, missing } from './defined.ts'
 
 // invented bullets: mass in g (168 gr = 10.886 g), diameter in mm
@@ -90,9 +85,7 @@ it('matches words in any order and by the manufacturer alias', () => {
 it('ranks an exact word and the product name above a word start and the manufacturer', () => {
   const [match = missing(), matchline = missing()] = [rows[0], rows[3]]
   expect(bulletRelevance(match, 'match')).toBeGreaterThan(bulletRelevance(matchline, 'match'))
-  expect(bulletRelevance(defined(rows[3]), 'beta')).toBeLessThan(
-    bulletRelevance(defined(rows[3]), 'matchline'),
-  )
+  expect(bulletRelevance(defined(rows[3]), 'beta')).toBeLessThan(bulletRelevance(defined(rows[3]), 'matchline'))
   expect(bulletRelevance(match, '')).toBe(0)
 })
 
@@ -115,13 +108,7 @@ it('applies the filters before ordering, and the fit and origin filters', () => 
 it('sorts by mass or coefficient, rows without a value last', () => {
   expect(ids('', none, 'mass').slice(0, 2)).toEqual(['a-175-match', 'a-168-match'])
   expect(ids('', none, 'ballisticCoefficient').slice(0, 2)).toEqual(['b-140-match', 'a-168-tipped'])
-  expect(ids('', none, 'name')).toEqual([
-    'a-168-match',
-    'a-168-tipped',
-    'a-175-match',
-    'b-140-match',
-    'own-1',
-  ])
+  expect(ids('', none, 'name')).toEqual(['a-168-match', 'a-168-tipped', 'a-175-match', 'b-140-match', 'own-1'])
 })
 
 it('lists the designs for a first key without reading the catalogue', async () => {

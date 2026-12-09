@@ -6,8 +6,6 @@
   "velocity": { "point": "at the muzzle", "mean": { "value": 800 } },
   "provenance": {
     "kind": "measured",
-    "sources": [
-      { "title": "Test fixture", "url": "https://example.org/paper", "license": "CC-BY-4.0" }
-    ]
+    "sources": [{ "title": "Test fixture", "url": "https://example.org/paper", "license": "CC-BY-4.0" }]
   }
 }

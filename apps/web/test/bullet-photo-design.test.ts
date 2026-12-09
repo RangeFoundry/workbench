@@ -3,13 +3,7 @@ import type { BulletDimensions } from '@rangefoundry/svg-drawings/bullet'
 import { describe, expect, it } from 'vitest'
 import { designerSpecs, evaluate, fileData, fromUser } from '../src/lib/bullet-designer.ts'
 import { grayOf, scaleOf, segment } from '../src/lib/bullet-photo.ts'
-import {
-  measuredFor,
-  photoDesign,
-  photoRows,
-  storedText,
-  valueText,
-} from '../src/lib/bullet-photo-design.ts'
+import { measuredFor, photoDesign, photoRows, storedText, valueText } from '../src/lib/bullet-photo-design.ts'
 import { type BulletMeasurement, measureOutline } from '../src/lib/bullet-photo-measure.ts'
 import { fitOutline } from '../src/lib/bullet-photo-outline.ts'
 import { renderPhoto, sampleShape } from '../src/lib/bullet-photo-sample.ts'

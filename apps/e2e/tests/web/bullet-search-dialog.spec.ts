@@ -53,10 +53,7 @@ test('the keyboard finds, highlights and chooses a bullet', async ({ page }) => 
   await expect(options.first()).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('ArrowDown')
   await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true')
-  await expect(box(page)).toHaveAttribute(
-    'aria-activedescendant',
-    (await options.nth(1).getAttribute('id')) ?? '',
-  )
+  await expect(box(page)).toHaveAttribute('aria-activedescendant', (await options.nth(1).getAttribute('id')) ?? '')
   await expect(dialog(page).getByLabel('Highlighted bullet')).toContainText('168 gr HPBT')
 
   // Escape leaves the choice as it was and the focus on the button
@@ -108,9 +105,7 @@ test("the card's own field finds a bullet by the same words as the dialog", asyn
   }
 })
 
-test('keys pressed right after typing act on the list of the typed text (#884)', async ({
-  page,
-}) => {
+test('keys pressed right after typing act on the list of the typed text (#884)', async ({ page }) => {
   await gotoHydrated(page, '/workbench?cartridge=308-win')
   await browse(page).click()
   const options = dialog(page).getByRole('option')
@@ -142,7 +137,5 @@ test('the reopened dialog never shows the rows of the previous search (#884)', a
   await browse(page).click()
   // the card's field is empty: every bullet, never the one row of `fixture 168`
   await expect.poll(() => options.count()).toBeGreaterThan(2)
-  expect(
-    await page.evaluate(() => (window as unknown as { listCounts: number[] }).listCounts),
-  ).not.toContain(1)
+  expect(await page.evaluate(() => (window as unknown as { listCounts: number[] }).listCounts)).not.toContain(1)
 })

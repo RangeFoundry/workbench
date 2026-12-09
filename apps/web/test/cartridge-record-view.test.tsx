@@ -5,12 +5,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { CartridgeList } from '../src/components/cartridge-list.tsx'
-import {
-  CartridgeSides,
-  RecordFacts,
-  StandardFacts,
-  VariantMatrix,
-} from '../src/components/cartridge-record.tsx'
+import { CartridgeSides, RecordFacts, StandardFacts, VariantMatrix } from '../src/components/cartridge-record.tsx'
 import { Cartridge } from '../src/components/cartridge-record-page.tsx'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import {
@@ -102,9 +97,9 @@ describe('a cartridge record without values', () => {
     expect(page).not.toContain('role="radiogroup"')
     expect(page).not.toContain('/cartridges/designer')
     expect(text(page)).toContain('Use in workbench')
-    expect(
-      text(html('metric-grams', <Cartridge c={sheetRecord('cip-308-win-2008-09-23')} />)),
-    ).not.toMatch(/^308 Win\. CIP Gap /)
+    expect(text(html('metric-grams', <Cartridge c={sheetRecord('cip-308-win-2008-09-23')} />))).not.toMatch(
+      /^308 Win\. CIP Gap /,
+    )
   })
 
   it('is marked in the list too', () => {
@@ -121,11 +116,7 @@ describe('the cartridge record', () => {
     return html(
       preset,
       // the API derives the case type from R1, P1 and R3
-      <RecordFacts
-        values={facts}
-        notes={facts.map((v) => pressureStripNote(v, c.table))}
-        caseType="rimless"
-      >
+      <RecordFacts values={facts} notes={facts.map((v) => pressureStripNote(v, c.table))} caseType="rimless">
         <a href="/bullets/?fits=308-win">Bullets (2)</a>
       </RecordFacts>,
     )
@@ -185,9 +176,7 @@ describe('the cartridge record', () => {
           drawn={['cartridge', 'chamber']}
         />,
       )
-      return [...sides.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, h = missing()]) =>
-        text(h),
-      )
+      return [...sides.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, h = missing()]) => text(h))
     }
     // the tolerance (and in the chamber the clearance) has a column and a title of its own
     expect(heads('metric-grams')).toEqual([
@@ -216,14 +205,9 @@ describe('the cartridge record', () => {
 describe('the Cal. 12 variants matrix', () => {
   const spec = sheetRecord('cip-12-2018-10-17')
   const { variants, rows } = variantMatrix(spec)
-  const table = html(
-    'metric-grams',
-    <VariantMatrix variants={variants} rows={rows} labelledBy="record-variants" />,
-  )
+  const table = html('metric-grams', <VariantMatrix variants={variants} rows={rows} labelledBy="record-variants" />)
   const cells = (tag: 'th' | 'td', body: string) =>
-    [...body.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map(
-      ([, t = missing()]) => text(t),
-    )
+    [...body.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map(([, t = missing()]) => text(t))
   const bodyRows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].slice(1).map(([, r]) => r)
 
   it('has a column per variant and a row per value, labeled with its unit', () => {

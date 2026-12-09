@@ -13,10 +13,7 @@ writeFileSync(new URL('openapi.json', out), `${JSON.stringify(await buildOpenApi
 // the package exports no path to its browser build: it sits next to its entry, dist/index.js
 const scalar = new URL('browser/standalone.js', import.meta.resolve('@scalar/api-reference'))
 copyFileSync(scalar, new URL('scalar.js', out))
-copyFileSync(
-  new URL(import.meta.resolve('@rangefoundry/design-tokens/tokens.css')),
-  new URL('tokens.css', out),
-)
+copyFileSync(new URL(import.meta.resolve('@rangefoundry/design-tokens/tokens.css')), new URL('tokens.css', out))
 
 /** The viewer reads the document only: no requests, no fonts, chat or telemetry from other origins. */
 const configuration = {

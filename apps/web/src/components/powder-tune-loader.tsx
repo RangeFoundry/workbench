@@ -7,9 +7,7 @@ loadEnglish(englishMessages)
 
 /** The powder tuning screen, loaded in the browser only, apart from the route; its bar is prerendered. */
 const Screen = dynamic(() => import('./powder-tune.tsx').then((m) => m.PowderTune), {
-  loading: () => (
-    <DesignerLoading title={/*i18n*/ { id: 'page.powdersTune', message: 'Tune a powder' }} />
-  ),
+  loading: () => <DesignerLoading title={/*i18n*/ { id: 'page.powdersTune', message: 'Tune a powder' }} />,
 })
 
 export const PowderTuneLoader = () => <Screen />

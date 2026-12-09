@@ -16,17 +16,7 @@ export const faceById = (id: string): PrintedFace => {
 }
 
 /** Face mm (x right, y up) to image px, a 3 x 3 matrix. */
-export type Homography = readonly [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-]
+export type Homography = readonly [number, number, number, number, number, number, number, number, number]
 
 export type Camera = {
   width: number
@@ -161,8 +151,7 @@ export function render(scene: Scene): { image: RgbaImage; h: Homography } {
   }
   const grey = new Float32Array(width * height)
   const draw: Draw = { scene, look, inv }
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) grey[y * width + x] = pixelGrey(draw, x, y)
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) grey[y * width + x] = pixelGrey(draw, x, y)
   if (scene.blur) boxBlur(grey, width, height, scene.blur)
   if (scene.noise) addNoise(grey, scene.noise)
   const data = new Uint8ClampedArray(width * height * 4)
@@ -188,8 +177,7 @@ function pixelGrey(draw: Draw, x: number, y: number): number {
 /** `v` at image pixel (x, y), or the grey of the last patch that covers it. */
 function patchGrey(patches: Scene['patches'], x: number, y: number, v: number): number {
   let out = v
-  for (const p of patches ?? [])
-    if (x >= p.box[0] && x < p.box[2] && y >= p.box[1] && y < p.box[3]) out = p.grey
+  for (const p of patches ?? []) if (x >= p.box[0] && x < p.box[2] && y >= p.box[1] && y < p.box[3]) out = p.grey
   return out
 }
 
@@ -225,8 +213,7 @@ function printGrey({ scene, look: { paper } }: Draw, X: number, Y: number, v: nu
 
 /** `v` at radius `r`, or the ring line's grey where a ring line passes. */
 function ringGrey({ radii, blackR, line, paper, black }: Look, r: number, v: number): number {
-  for (const rr of radii)
-    if (Math.abs(r - rr) <= line / 2) return r <= blackR + line / 2 ? paper - 30 : black
+  for (const rr of radii) if (Math.abs(r - rr) <= line / 2) return r <= blackR + line / 2 ? paper - 30 : black
   return v
 }
 

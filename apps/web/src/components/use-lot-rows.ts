@@ -50,12 +50,7 @@ export type LotRows = {
 }
 
 /** One after the other, none after a failed one: a ladder asks for several pool tasks at once, so two ladders at once fill the queue of a small pool and the API answers busy. */
-async function askLots(
-  ok: Extract<Outcome, { kind: 'ok' }>,
-  charges: number[],
-  fraction: number,
-  signal: AbortSignal,
-) {
+async function askLots(ok: Extract<Outcome, { kind: 'ok' }>, charges: number[], fraction: number, signal: AbortSignal) {
   const answers = []
   for (const lot of lots) {
     const res = await apiFetch('interior', {

@@ -8,6 +8,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from typing import TypedDict, cast
 
 # Ultralytics' license covers models trained from scratch (https://www.ultralytics.com/license); the others ship weights
 BANNED_PACKAGES = {"ultralytics", "torchvision", "timm", "huggingface-hub", "safetensors"}
@@ -33,7 +34,26 @@ WEIGHT_SUFFIXES = {
 }
 # untracked project folders (see .gitignore); a folder of the same name elsewhere is still checked
 SKIPPED_ROOT_DIRS = {".venv", "runs", "data"}
-CACHE_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+CACHE_DIRS = {"__pycache__", ".pytest_cache", ".ruff_cache"}
+
+
+ProjectTable = TypedDict(
+    "ProjectTable", {"dependencies": list[str], "optional-dependencies": dict[str, list[str]]}, total=False
+)
+# a dependency group may also include another group as a table, which the check skips
+Pyproject = TypedDict("Pyproject", {"project": ProjectTable, "dependency-groups": dict[str, list[object]]}, total=False)
+
+
+class LockPackage(TypedDict, total=False):
+    name: str
+
+
+class Lock(TypedDict, total=False):
+    package: list[LockPackage]
+
+
+def _toml(path: Path) -> object:
+    return tomllib.loads(path.read_text())
 
 
 def _package_name(requirement: str) -> str:
@@ -44,19 +64,21 @@ def _package_name(requirement: str) -> str:
 
 def manifest_findings(root: Path) -> list[str]:
     """Banned packages named in pyproject.toml or uv.lock."""
-    found = []
+    found: list[str] = []
     pyproject = root / "pyproject.toml"
     if pyproject.exists():
-        project = tomllib.loads(pyproject.read_text())
-        requirements = [*project.get("project", {}).get("dependencies", [])]
-        for group in project.get("dependency-groups", {}).values():
+        document = cast("Pyproject", _toml(pyproject))
+        project = document.get("project", {})
+        requirements = [*project.get("dependencies", [])]
+        for group in document.get("dependency-groups", {}).values():
             requirements += [r for r in group if isinstance(r, str)]
-        for extra in project.get("project", {}).get("optional-dependencies", {}).values():
+        for extra in project.get("optional-dependencies", {}).values():
             requirements += extra
         found += [f"pyproject.toml: {r}" for r in requirements if _package_name(r) in BANNED_PACKAGES]
     lock = root / "uv.lock"
     if lock.exists():
-        names = {_package_name(p.get("name", "")) for p in tomllib.loads(lock.read_text()).get("package", [])}
+        packages = cast("Lock", _toml(lock)).get("package", [])
+        names = {_package_name(p.get("name", "")) for p in packages}
         found += [f"uv.lock: {n}" for n in sorted(names & BANNED_PACKAGES)]
     return found
 

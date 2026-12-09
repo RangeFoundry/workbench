@@ -115,8 +115,7 @@ interface Cited {
 type Ids = readonly (string | undefined)[] | undefined
 
 // own keys only, so an id such as `constructor` stays a maker's
-const isMakerId = (id: string | undefined) =>
-  id === undefined || !Object.hasOwn(nonMakerSources, id)
+const isMakerId = (id: string | undefined) => id === undefined || !Object.hasOwn(nonMakerSources, id)
 
 /** The sources of `record` that count as a maker's: an embedded one, or one whose id `ids` gives outside {@link nonMakerSources}. */
 const makerSources = (record: Cited, ids: Ids) =>
@@ -127,9 +126,7 @@ const overlaps = (path: string, field: string) =>
 
 /** True when `source` states the community origin and names only the bullet `length`: a basic field the public catalog holds without a source, so trusting the stated origin admits nothing it would refuse. */
 const isCommunityLengthList = (kind: 'bullet' | 'powder', source: CitedSource) =>
-  kind === 'bullet' &&
-  source.origin === 'community' &&
-  source.fields?.every((f) => f === 'length') === true
+  kind === 'bullet' && source.origin === 'community' && source.fields?.every((f) => f === 'length') === true
 
 /** True when the maker source `source` has no terms URL and is not a {@link isCommunityLengthList}. */
 const lacksTermsUrl = (kind: 'bullet' | 'powder', source: CitedSource) =>
@@ -183,8 +180,7 @@ function listedSourceFindings(kind: 'bullet' | 'powder', record: Cited, ids: Ids
   return (record.provenance?.sources ?? []).flatMap((source, i) => {
     const id = ids?.[i]
     if (id === undefined || isMakerId(id)) return []
-    if (!source.fields)
-      return id === 'synthetic-test-data' ? [] : [`listed source "${id}" names no fields`]
+    if (!source.fields) return id === 'synthetic-test-data' ? [] : [`listed source "${id}" names no fields`]
     return source.fields
       .filter((f) => !listedMayName(id, kind, f))
       .map((f) => `listed source "${id}" names ${f}, which it may not supply`)
@@ -195,17 +191,13 @@ function listedSourceFindings(kind: 'bullet' | 'powder', record: Cited, ids: Ids
 const loadFindings = (id: string | undefined) => {
   if (id === undefined) return ["cites an embedded source, which counts as a maker's"]
   if (isMakerId(id)) return [`cites source "${id}", which counts as a maker's`]
-  return nonMakerSources[id]?.load
-    ? []
-    : [`cites listed source "${id}", which supplies no load field`]
+  return nonMakerSources[id]?.load ? [] : [`cites listed source "${id}", which supplies no load field`]
 }
 
 /** True when `record` cites a manufacturer-origin source, or a fitted source that does not say whose data it was fitted to. */
 const mayHoldMakerData = (record: Cited) =>
   (record.provenance?.sources ?? []).some(
-    (s) =>
-      s.origin === 'manufacturer' ||
-      (s.origin === undefined && (s.kind ?? record.provenance?.kind) === 'fitted'),
+    (s) => s.origin === 'manufacturer' || (s.origin === undefined && (s.kind ?? record.provenance?.kind) === 'fitted'),
   )
 
 /** The findings of one record of `kind`, its file's source ids `ids`. */
@@ -217,11 +209,8 @@ function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
       ...makerSources(record, ids).flatMap((s) => makerSourceFindings(fieldKind, record, s)),
     ]
   }
-  if (kind === 'loads')
-    return (record.provenance?.sources ?? []).flatMap((_, i) => loadFindings(ids?.[i]))
-  return mayHoldMakerData(record)
-    ? ['cites a manufacturer-origin source or a fitted source without an origin']
-    : []
+  if (kind === 'loads') return (record.provenance?.sources ?? []).flatMap((_, i) => loadFindings(ids?.[i]))
+  return mayHoldMakerData(record) ? ['cites a manufacturer-origin source or a fitted source without an origin'] : []
 }
 
 /**
@@ -234,10 +223,7 @@ function findingsOf(kind: string, record: Cited, ids: Ids): string[] {
  * record of another kind no manufacturer-origin source or fitted source without an origin.
  * Manufacturer records are identity records and may cite their maker.
  */
-export function makerRows(
-  bundle: Bundle,
-  citations: SourceIndex['citations'],
-): Record<string, MakerRow[]> {
+export function makerRows(bundle: Bundle, citations: SourceIndex['citations']): Record<string, MakerRow[]> {
   const out: Record<string, MakerRow[]> = {}
   const add = (kind: string, id: string, findings: string[]) => {
     if (findings.length > 0) (out[kind] ??= []).push({ id, findings })

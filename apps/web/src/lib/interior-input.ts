@@ -125,8 +125,7 @@ export const interiorFields = [
     label: /*i18n*/ { id: 'interiorInput.covolume', message: 'Covolume' },
     help: /*i18n*/ {
       id: 'interiorInput.covolumeHelp',
-      message:
-        'Volume per mass of the powder gas that its molecules take up (Noble-Abel gas), in cm³/g.',
+      message: 'Volume per mass of the powder gas that its molecules take up (Noble-Abel gas), in cm³/g.',
     },
     quantity: interiorQuantities.covolume,
     required: true,
@@ -229,8 +228,7 @@ export const interiorFields = [
     label: /*i18n*/ { id: 'interiorInput.formM', message: 'First exponent m' },
     help: /*i18n*/ {
       id: 'interiorInput.formMHelp',
-      message:
-        'Exponent of the first stage of the two-stage form, (1 + a z) to the power m, without a unit.',
+      message: 'Exponent of the first stage of the two-stage form, (1 + a z) to the power m, without a unit.',
     },
     quantity: interiorQuantities.formM,
   },
@@ -273,8 +271,7 @@ export const interiorFields = [
     label: /*i18n*/ { id: 'interiorInput.throatWear', message: 'Throat wear' },
     help: /*i18n*/ {
       id: 'interiorInput.throatWearHelp',
-      message:
-        'Optional. Extra length behind the bullet; times the bore area it adds to the volume. Empty: none.',
+      message: 'Optional. Extra length behind the bullet; times the bore area it adds to the volume. Empty: none.',
     },
     quantity: interiorQuantities.throatWear,
     min: 0,
@@ -284,8 +281,7 @@ export const interiorFields = [
     label: /*i18n*/ { id: 'interiorInput.boreFriction', message: 'Bore friction' },
     help: /*i18n*/ {
       id: 'interiorInput.boreFrictionHelp',
-      message:
-        "Optional. Friction pressure along the bore. Empty: the powder record's value, else none.",
+      message: "Optional. Friction pressure along the bore. Empty: the powder record's value, else none.",
     },
     quantity: interiorQuantities.boreFriction,
     min: 0,
@@ -306,8 +302,7 @@ export const interiorFields = [
     label: /*i18n*/ { id: 'interiorInput.engravingLength', message: 'Engraving length' },
     help: /*i18n*/ {
       id: 'interiorInput.engravingLengthHelp',
-      message:
-        "Optional. Travel over which the engraving ramp falls to 0. Empty: the powder record's ramp, else none.",
+      message: "Optional. Travel over which the engraving ramp falls to 0. Empty: the powder record's ramp, else none.",
     },
     quantity: interiorQuantities.engravingLength,
     min: 0,
@@ -386,8 +381,7 @@ export const bulletFields = [
     label: /*i18n*/ { id: 'interiorInput.bulletCavityDiameter', message: 'Cavity diameter' },
     help: /*i18n*/ {
       id: 'interiorInput.bulletCavityDiameterHelp',
-      message:
-        'Opening of the hollow base. Its depth follows from it unless Cavity depth is given.',
+      message: 'Opening of the hollow base. Its depth follows from it unless Cavity depth is given.',
     },
     quantity: 'length',
     min: 0,
@@ -435,8 +429,7 @@ export function cartridgeNeededKey(a: {
   resistanceLaw: boolean
 }) {
   if (a.chosen === 'design' && a.resistanceLaw) return 'cartridge' as const
-  if (a.chosen === 'record' && a.noCapacity && a.volume === undefined)
-    return 'measuredWaterCapacity' as const
+  if (a.chosen === 'record' && a.noCapacity && a.volume === undefined) return 'measuredWaterCapacity' as const
   return
 }
 
@@ -478,11 +471,7 @@ export const specFields = [
 ] as const satisfies readonly FieldSpec[]
 
 /** A partly filled burn form's error on the empty field `key`; undefined otherwise. */
-export function burnFormError(
-  values: Record<string, number | undefined>,
-  key: string,
-  t: Translator['t'],
-) {
+export function burnFormError(values: Record<string, number | undefined>, key: string, t: Translator['t']) {
   if (!(key in burnFormKeys) || values[key] !== undefined) return
   return Object.keys(burnFormKeys).some((k) => values[k] !== undefined)
     ? t('Needed with the other burn form values, or leave all four empty.')

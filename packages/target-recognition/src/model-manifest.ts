@@ -75,9 +75,7 @@ const shape = z.strictObject({
   input: z.strictObject({
     holePx: z.number().positive(),
     channels: z.enum(['rgb', 'bgr']),
-    range: z
-      .tuple([z.number(), z.number()])
-      .refine(([min, max]) => min < max, 'range minimum not below its maximum'),
+    range: z.tuple([z.number(), z.number()]).refine(([min, max]) => min < max, 'range minimum not below its maximum'),
     sizeMultiple: positiveInt,
   }),
   output: z

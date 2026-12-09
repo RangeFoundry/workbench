@@ -36,9 +36,7 @@ const defaultErrors = (capacity: string, capacities = bundle.capacities) =>
   checkRecords({
     bundle: {
       ...bundle,
-      cartridges: bundle.cartridges.map((c) =>
-        c.id === 'alpha-rifle' ? { ...c, defaults: { capacity } } : c,
-      ),
+      cartridges: bundle.cartridges.map((c) => (c.id === 'alpha-rifle' ? { ...c, defaults: { capacity } } : c)),
       capacities,
     },
     published: [],
@@ -65,9 +63,7 @@ describe('checkRecords default capacity', () => {
       'cartridges/alpha-rifle.json: unknown default capacity "catalogue:missing"',
     ])
     expect(
-      defaultErrors('catalogue:alpha-rifle-test', [
-        { ...alphaCapacity, cartridge: 'catalogue:beta-pistol' },
-      ]),
+      defaultErrors('catalogue:alpha-rifle-test', [{ ...alphaCapacity, cartridge: 'catalogue:beta-pistol' }]),
     ).toContain(
       'cartridges/alpha-rifle.json: default capacity "catalogue:alpha-rifle-test" is a capacity of another cartridge',
     )

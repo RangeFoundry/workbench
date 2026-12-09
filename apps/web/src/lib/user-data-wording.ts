@@ -21,8 +21,7 @@ export function reasonText(reason: string, { i18n }: Wording) {
       message: 'The file is larger than {size} MB.',
       values: { size: maxFileBytes / 1e6 },
     })
-  if (reason === notJsonMessage)
-    return i18n._({ id: 'userData.notJson', message: 'The file is not JSON.' })
+  if (reason === notJsonMessage) return i18n._({ id: 'userData.notJson', message: 'The file is not JSON.' })
   if (reason === notDataFileMessage)
     return i18n._({
       id: 'userData.notDataFile',
@@ -34,13 +33,11 @@ export function reasonText(reason: string, { i18n }: Wording) {
   return reason
     .replace(
       /^(\w+: )?✖ (.+)$/gm,
-      (_, kind: string | undefined, message: string) =>
-        `${kind ?? ''}✖ ${translateMessage(message, i18n)}`,
+      (_, kind: string | undefined, message: string) => `${kind ?? ''}✖ ${translateMessage(message, i18n)}`,
     )
     .replace(
       /^ {2}→ at (.+)$/gm,
-      (_, path: string) =>
-        `  ${i18n._({ id: 'userData.at', message: '→ at {path}', values: { path } })}`,
+      (_, path: string) => `  ${i18n._({ id: 'userData.at', message: '→ at {path}', values: { path } })}`,
     )
     .replace(
       /\nand (\d+) more problems?$/,

@@ -23,9 +23,7 @@ const advances = await page.evaluate(
     const ctx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D
     ctx.font = '1000px Drawing'
     ctx.fontKerning = 'none'
-    return Object.fromEntries(
-      characters.map((c) => [c, Math.round(ctx.measureText(c).width * 10) / 10000]),
-    )
+    return Object.fromEntries(characters.map((c) => [c, Math.round(ctx.measureText(c).width * 10) / 10000]))
   },
   { bytes: [...readFileSync(font)], characters },
 )

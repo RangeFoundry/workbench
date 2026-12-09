@@ -1,15 +1,7 @@
 /** Hole proposals from one example hole (`apps/docs/docs/models/hole-detection.md`); pure, so it runs in a worker. */
 import type { Point } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
-import {
-  boxBlur,
-  type Peak,
-  peaksOf,
-  radiiOf,
-  type Space,
-  sigmaAt,
-  space,
-} from './blob-detector.ts'
+import { boxBlur, type Peak, peaksOf, radiiOf, type Space, sigmaAt, space } from './blob-detector.ts'
 import {
   axisOf,
   DISC,
@@ -22,15 +14,7 @@ import {
   type WorkImage,
 } from './color-axis.ts'
 import type { RgbaImage } from './image.ts'
-import {
-  clamp,
-  components,
-  distanceSquared,
-  insidePolygon,
-  median1,
-  open,
-  rectangle,
-} from './raster-ops.ts'
+import { clamp, components, distanceSquared, insidePolygon, median1, open, rectangle } from './raster-ops.ts'
 import { paperOutline } from './target-paper.ts'
 
 // Unchecked pixel-buffer reads inside loops whose bounds keep the index in range; module-local so the calls inline.
@@ -113,17 +97,8 @@ export const MAX_WORK_PIXELS = 2_000_000
 const MIN_WORK_DIAMETER = 4
 
 /** A RangeError when the cap leaves a hole fewer than 4 working px. */
-export function workBlockSize(
-  holePx: number,
-  width: number,
-  height: number,
-  work: number = WORK_DIAMETER,
-): number {
-  const s = Math.max(
-    1,
-    Math.round(holePx / work),
-    Math.ceil(Math.sqrt((width * height) / MAX_WORK_PIXELS)),
-  )
+export function workBlockSize(holePx: number, width: number, height: number, work: number = WORK_DIAMETER): number {
+  const s = Math.max(1, Math.round(holePx / work), Math.ceil(Math.sqrt((width * height) / MAX_WORK_PIXELS)))
   if (holePx / s < MIN_WORK_DIAMETER)
     throw new RangeError('The region is too large for holes this small; mark a smaller region')
   return s
@@ -284,23 +259,19 @@ function dropNumeralMarks(runs: SeedRun[], prior: number): boolean {
     for (const z of r.run.zone ?? [])
       if (!spots.some((q) => Math.hypot(q.x - z.x, q.y - z.y) <= 0.5 * prior)) spots.push(z)
   const printed = spots.length >= NUMERALS_MIN
-  if (printed)
-    for (const r of runs)
-      r.run = { ...r.run, shots: r.run.shots.filter((q) => !r.run.zone?.includes(q)) }
+  if (printed) for (const r of runs) r.run = { ...r.run, shots: r.run.shots.filter((q) => !r.run.zone?.includes(q)) }
   return printed
 }
 
 /** The run whose shots most other runs find again: print and stains differ from seed to seed. */
 function chooseAgreeingRun(runs: SeedRun[], ctx: Ctx): (SeedRun & { score: number }) | undefined {
   const agree = (a: Run, b: Run) =>
-    a.shots.filter((p) => b.shots.some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= 0.5 * ctx.prior))
-      .length
+    a.shots.filter((p) => b.shots.some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= 0.5 * ctx.prior)).length
   let best: (SeedRun & { score: number }) | undefined
   for (const r of runs) {
     const score = runs.reduce((sum, o) => (o === r ? sum : sum + agree(r.run, o.run)), 0)
     // with a face the numerals no longer pad the runs, so equal agreement is common: more shots
-    const tie =
-      ctx.face && best && score === best.score && r.run.shots.length > best.run.shots.length
+    const tie = ctx.face && best && score === best.score && r.run.shots.length > best.run.shots.length
     if (score > 0 && (!best || score > best.score || tie)) best = { ...r, score }
   }
   return best
@@ -356,9 +327,7 @@ function solved(
   if (!sized) return undefined
   const { holeDiameter } = sized
   // A seed on a filled area's light holes may find only the area at the seeds' scale, so the seed runs keep it.
-  const run = last
-    ? { ...sized.run, shots: sized.run.shots.filter((q) => !sized.run.filled?.includes(q)) }
-    : sized.run
+  const run = last ? { ...sized.run, shots: sized.run.shots.filter((q) => !sized.run.filled?.includes(q)) } : sized.run
   const { marks, zone } = dropPrintMarks(ctx, run, printed)
   const found = foundOf(ctx, input, marks, holeDiameter)
   if (last) ctx.progress(1)
@@ -367,9 +336,7 @@ function solved(
 
 /** The pick, or the backing color in log RGB without a pick. */
 function seedOf(at: Point | undefined, backing: HoleDetectionInput['backing']): Seed {
-  return at || !backing
-    ? { at }
-    : { mu: [Math.log(backing.r + 8), Math.log(backing.g + 8), Math.log(backing.b + 8)] }
+  return at || !backing ? { at } : { mu: [Math.log(backing.r + 8), Math.log(backing.g + 8), Math.log(backing.b + 8)] }
 }
 
 /** The run's marks as proposals in image px, and its hole diameter in m. */
@@ -388,11 +355,7 @@ function foundOf(
 }
 
 /** `holeDiameter` in work px, clamped to `SIZE_MIN` to `SIZE_MAX` of the prior, then once by the run's strongest peaks. */
-function estimateHoleSize(
-  ctx: Ctx,
-  seed: Seed,
-  refine: boolean,
-): { run: Run; holeDiameter: number } | undefined {
+function estimateHoleSize(ctx: Ctx, seed: Seed, refine: boolean): { run: Run; holeDiameter: number } | undefined {
   const lo = SIZE_MIN * ctx.prior
   const hi = SIZE_MAX * ctx.prior
   let holeDiameter = ctx.prior
@@ -419,8 +382,7 @@ function resized(
   const second = pipeline(ctx, refined, seed)
   const again = second && clamp(second.size, lo, hi)
   // With a face, when the new size's peaks show the old size again, the estimate moves with D and the first run stays.
-  if (ctx.face && again && Math.abs(again - first.holeDiameter) < Math.abs(again - refined))
-    return first
+  if (ctx.face && again && Math.abs(again - first.holeDiameter) < Math.abs(again - refined)) return first
   return { run: second ?? first.run, holeDiameter: refined }
 }
 
@@ -471,9 +433,7 @@ function numeralRoll(face: FaceLabel | undefined, marks: readonly { c: Point }[]
   // the axes repeat every quarter turn
   const offset = (a: number) => a - Math.round(a / q) * q
   const apart = (a: number, b: number) => Math.abs(offset(a - b))
-  const turned = marks
-    .map(({ c }) => ({ c, ...polar(c) }))
-    .map((m) => ({ ...m, a: offset(m.angle) }))
+  const turned = marks.map(({ c }) => ({ c, ...polar(c) })).map((m) => ({ ...m, a: offset(m.angle) }))
   const rollOf = (zone: (p: Point, roll: number) => boolean): number | undefined => {
     const cands = turned.filter((m) => zone(m.c, m.a))
     const paired = (group: typeof cands) =>
@@ -504,8 +464,7 @@ function toProposals(
 ): HoleProposal[] {
   const out: HoleProposal[] = []
   for (const { shot, c } of marks)
-    if (insidePolygon(c, ctx.poly))
-      out.push({ ...shot, ...c, diameter: shot.diameter * ctx.blockSize })
+    if (insidePolygon(c, ctx.poly)) out.push({ ...shot, ...c, diameter: shot.diameter * ctx.blockSize })
   out.sort((a, b) => b.confidence - a.confidence)
   return fliers ? out : dropStrays(out, holeDiameter * ctx.blockSize)
 }
@@ -625,8 +584,7 @@ function blockAverageLogRgb(
 function offSheet(ctx: Ctx, image: RgbaImage) {
   const sheet = paperOutline(image)
   const { w, h, inside, blackMask } = ctx
-  const onSheet = (j: number) =>
-    insidePolygon(toImage(ctx, { x: j % w, y: Math.floor(j / w) }), sheet)
+  const onSheet = (j: number) => insidePolygon(toImage(ctx, { x: j % w, y: Math.floor(j / w) }), sheet)
   if (leavesBlackOut(ctx, onSheet)) return
   for (let j = 0; j < w * h; j++) if (inside[j] && !blackMask?.[j] && !onSheet(j)) inside[j] = 0
 }
@@ -634,8 +592,7 @@ function offSheet(ctx: Ctx, image: RgbaImage) {
 /** More than 5 % of the black area off the sheet. */
 function leavesBlackOut({ w, h, blackMask }: Ctx, onSheet: (j: number) => boolean): boolean {
   let [black, out] = [0, 0]
-  for (let j = 0; j < w * h; j++)
-    if (blackMask?.[j]) [black, out] = [black + 1, out + (onSheet(j) ? 0 : 1)]
+  for (let j = 0; j < w * h; j++) if (blackMask?.[j]) [black, out] = [black + 1, out + (onSheet(j) ? 0 : 1)]
   return out > 0.05 * black
 }
 
@@ -647,10 +604,7 @@ function insideMask(
   const n = w * h
   const inside = new Uint8Array(n)
   for (let j = 0; j < n; j++)
-    inside[j] = insidePolygon(
-      { x: x0 + (j % w) * s + (s - 1) / 2, y: y0 + Math.floor(j / w) * s + (s - 1) / 2 },
-      poly,
-    )
+    inside[j] = insidePolygon({ x: x0 + (j % w) * s + (s - 1) / 2, y: y0 + Math.floor(j / w) * s + (s - 1) / 2 }, poly)
       ? 1
       : 0
   return inside
@@ -660,8 +614,7 @@ function insideMask(
 function faceClassMask(ctx: Ctx, face: FaceLabel): Uint8Array {
   const { w, h } = ctx
   const mask = new Uint8Array(w * h)
-  for (let j = 0; j < w * h; j++)
-    mask[j] = face.black(toImage(ctx, { x: j % w, y: Math.floor(j / w) })) ? 1 : 0
+  for (let j = 0; j < w * h; j++) mask[j] = face.black(toImage(ctx, { x: j % w, y: Math.floor(j / w) })) ? 1 : 0
   return mask
 }
 
@@ -718,9 +671,7 @@ function pipeline(ctx: Ctx, holeDiameter: number, seed: Seed): Run | undefined {
   const standsOut = (p: Peak) => contrast(p) >= FLOOR
   const scales = space(P, w, h, radiiOf(holeDiameter, WIDE))
   // the first scales of the set, `SIGMAS`, find the peaks; all of them size the holes
-  const peaks = peaksOf(scales, inside, holeDiameter, radiiOf(holeDiameter, SIGMAS).length).filter(
-    standsOut,
-  )
+  const peaks = peaksOf(scales, inside, holeDiameter, radiiOf(holeDiameter, SIGMAS).length).filter(standsOut)
   if (!peaks.length) return run
   ctx.progress(0.6)
   const top = peaks.slice(0, 5)
@@ -750,21 +701,13 @@ function topHat(P: Float32Array, w: number, h: number, holeDiameter: number): Fl
   const [w2, h2] = [Math.ceil(w / f), Math.ceil(h / f)]
   const small = new Float32Array(w2 * h2)
   const cells = { w, h, f }
-  for (let y = 0; y < h2; y++)
-    for (let x = 0; x < w2; x++) small[y * w2 + x] = cellMean(smooth, cells, x, y)
+  for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) small[y * w2 + x] = cellMean(smooth, cells, x, y)
   const opened = open(small, w2, h2, Math.max(1, Math.round(holeDiameter / f)))
-  return smooth.map(
-    (v, i) => v - f32(opened, Math.floor(Math.floor(i / w) / f) * w2 + Math.floor((i % w) / f)),
-  )
+  return smooth.map((v, i) => v - f32(opened, Math.floor(Math.floor(i / w) / f) * w2 + Math.floor((i % w) / f)))
 }
 
 /** The mean of the `f` x `f` cell (x, y) of a `w` x `h` image, cut at its edge. */
-function cellMean(
-  src: Float32Array,
-  { w, h, f }: { w: number; h: number; f: number },
-  x: number,
-  y: number,
-): number {
+function cellMean(src: Float32Array, { w, h, f }: { w: number; h: number; f: number }, x: number, y: number): number {
   let [sum, n] = [0, 0]
   for (let v = y * f; v < Math.min(h, (y + 1) * f); v++)
     for (let u = x * f; u < Math.min(w, (x + 1) * f); u++) {
@@ -828,9 +771,7 @@ function shotsFromParts(
     const diameter = Math.sqrt((4 * part.length) / (Math.PI * list.length))
     // print: a part with far more area than its peaks have holes
     if (diameter > MAX_PART * holeDiameter) continue
-    const print =
-      part.some((i) => f64(depth, i) > (THICK * holeDiameter) ** 2) &&
-      enclosesHoles(part, w, holeDiameter)
+    const print = part.some((i) => f64(depth, i) > (THICK * holeDiameter) ** 2) && enclosesHoles(part, w, holeDiameter)
     for (const p of list) {
       const shot = {
         x: p.x,
@@ -896,9 +837,7 @@ function fillFromEdges(box: Uint8Array, bw: number, bh: number): void {
 /** Own rule: farther than 4 median nearest distances plus 2 hole diameters is print, a stain or background, not a flier or a second group. */
 function dropStrays(list: HoleProposal[], holePx: number): HoleProposal[] {
   if (list.length < 4) return list
-  const nearest = list.map((p) =>
-    Math.min(...list.filter((q) => q !== p).map((q) => Math.hypot(q.x - p.x, q.y - p.y))),
-  )
+  const nearest = list.map((p) => Math.min(...list.filter((q) => q !== p).map((q) => Math.hypot(q.x - p.x, q.y - p.y))))
   const m = nth(
     nearest.toSorted((a, b) => a - b),
     nearest.length >> 1,

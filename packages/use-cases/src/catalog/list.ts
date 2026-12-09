@@ -21,8 +21,6 @@ export function select<T>(
   }
   return {
     total: found.length,
-    items: found
-      .slice(offset, limit === undefined ? undefined : offset + limit)
-      .map((f) => f.r.item),
+    items: found.slice(offset, limit === undefined ? undefined : offset + limit).map((f) => f.r.item),
   }
 }

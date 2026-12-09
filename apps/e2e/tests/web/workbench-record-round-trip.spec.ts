@@ -7,8 +7,7 @@ import { loadForm, openSavedLoad } from './workbench.ts'
 test.beforeEach(({ page }) => storeUnits(page))
 
 const charge = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Charge mass/ })
-const bulletPicker = (page: Page) =>
-  loadForm(page).getByRole('combobox', { name: /^Search bullets/ })
+const bulletPicker = (page: Page) => loadForm(page).getByRole('combobox', { name: /^Search bullets/ })
 
 const pane = (page: Page) => page.getByRole('complementary', { name: 'Side pane' })
 
@@ -29,9 +28,7 @@ test('the bullet card opens its record beside the load, where another bullet goe
     .first()
     .click()
   // until the record loads the pane still shows the list, whose controls would take the click
-  await expect(
-    pane(page).getByRole('heading', { level: 1, name: /150 gr Flat Base Fixture/ }),
-  ).toBeVisible()
+  await expect(pane(page).getByRole('heading', { level: 1, name: /150 gr Flat Base Fixture/ })).toBeVisible()
   // the pane is as narrow as a phone: the primary action stays in view, the others behind Page actions
   await pane(page).getByRole('button', { name: 'Use in this load Club load 308' }).click()
   await expect(bulletPicker(page)).toHaveAttribute('placeholder', /150 gr Flat Base Fixture/)
@@ -54,19 +51,14 @@ test('below 95em the pane lies over the load, from 95em beside it', async ({ pag
     await expect(pane(page).getByRole('heading', { level: 1 })).toBeVisible()
     const mainEnd = await page
       .locator('main')
-      .evaluate(
-        (el) =>
-          el.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(el).paddingRight),
-      )
+      .evaluate((el) => el.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(el).paddingRight))
     const paneStart = await pane(page).evaluate((el) => el.getBoundingClientRect().left)
     expect(mainEnd <= paneStart, `${width} px`).toBe(beside)
     await page.keyboard.press('Escape')
   }
 })
 
-test('on a phone the bullet card opens the record page, and Back returns to the load', async ({
-  page,
-}) => {
+test('on a phone the bullet card opens the record page, and Back returns to the load', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./workbench')
   await openSavedLoad(page)
@@ -100,9 +92,7 @@ test('at 820 px Back to load returns from a record page to the same load', async
   await expect(charge(page)).toHaveValue('2.45')
 })
 
-test('closing the pane asks before it drops the unsaved changes of the page in it', async ({
-  page,
-}) => {
+test('closing the pane asks before it drops the unsaved changes of the page in it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./')
   await page.goto('./workbench')

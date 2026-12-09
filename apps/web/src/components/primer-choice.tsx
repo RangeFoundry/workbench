@@ -55,8 +55,7 @@ export function PrimerChoice({
   )
   const listed = items ?? []
   if (listed.length === 0 && !id && !generic) return null
-  const describe = (p: PrimerRow) =>
-    `${productLabel(p, names)}, ${titleFromKebab(p.size).toLowerCase()}`
+  const describe = (p: PrimerRow) => `${productLabel(p, names)}, ${titleFromKebab(p.size).toLowerCase()}`
   const chosen = listed.find((p) => p.id === id)
   const unlisted = items === undefined ? t('Loading') : t('A primer not in the catalogue')
   return (

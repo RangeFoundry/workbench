@@ -11,19 +11,11 @@ type List = (c: Catalogue) => CataloguePage<{ id: string }>
 
 /** A list query of the fixture bundle, the ids it answers in order, and its total before paging. */
 const lists: [string, List, string[], number?][] = [
-  [
-    'cartridges by name',
-    (c) => c.cartridges(),
-    ['alpha-rifle', 'beta-pistol', 'gamma-100-percent'],
-  ],
+  ['cartridges by name', (c) => c.cartridges(), ['alpha-rifle', 'beta-pistol', 'gamma-100-percent']],
   ['cartridges of a C.I.P. table', (c) => c.cartridges({ table: 'IV' }), ['beta-pistol']],
   ['a page of cartridges', (c) => c.cartridges({ limit: 1, offset: 1 }), ['beta-pistol'], 3],
   ['cartridges found by a query', (c) => c.cartridges({ q: 'beta' }), ['beta-pistol']],
-  [
-    'manufacturers by name',
-    (c) => c.manufacturers(),
-    ['example-a', 'example-b', 'example-c', 'example-f'],
-  ],
+  ['manufacturers by name', (c) => c.manufacturers(), ['example-a', 'example-b', 'example-c', 'example-f']],
   ['powders by maker and name', (c) => c.powders(), ['example-a-fast', 'example-b-slow']],
   ['powders of a maker', (c) => c.powders({ manufacturer: 'example-b' }), ['example-b-slow']],
   [
@@ -36,30 +28,14 @@ const lists: [string, List, string[], number?][] = [
     (c) => c.primers({ size: 'large-rifle' }),
     ['example-a-large-rifle', 'example-b-large-rifle-magnum'],
   ],
-  [
-    'primers of a compound',
-    (c) => c.primers({ compound: 'lead-free' }),
-    ['example-a-small-pistol'],
-  ],
+  ['primers of a compound', (c) => c.primers({ compound: 'lead-free' }), ['example-a-small-pistol']],
   ['bullets by maker and name', (c) => c.bullets(), ['example-a-1']],
-  [
-    'no bullets for a cartridge without G1, F or Z',
-    (c) => c.bullets({ cartridge: 'alpha-rifle' }),
-    [],
-  ],
+  ['no bullets for a cartridge without G1, F or Z', (c) => c.bullets({ cartridge: 'alpha-rifle' }), []],
   ['cases by maker and name', (c) => c.cases(), ['alpha-brass', 'beta-brass', 'alpha-steel']],
-  [
-    'cases of a cartridge',
-    (c) => c.cases({ cartridge: 'alpha-rifle' }),
-    ['alpha-brass', 'alpha-steel'],
-  ],
+  ['cases of a cartridge', (c) => c.cases({ cartridge: 'alpha-rifle' }), ['alpha-brass', 'alpha-steel']],
   ['target faces', (c) => c.targetFaces(), ['test-face']],
   ['federations', (c) => c.federations(), ['test-federation']],
-  [
-    'disciplines of a federation',
-    (c) => c.disciplines({ federation: 'test-federation' }),
-    ['test-discipline'],
-  ],
+  ['disciplines of a federation', (c) => c.disciplines({ federation: 'test-federation' }), ['test-discipline']],
   ['no disciplines of an unknown federation', (c) => c.disciplines({ federation: 'none' }), []],
   [
     'target mappings of a discipline and a face',

@@ -27,9 +27,7 @@ export function AppError({ error }: ErrorComponentProps) {
     <main style={{ margin: '2rem' }}>
       <title>{`${title} · RangeFoundry Workbench`}</title>
       <h1>{title}</h1>
-      <p role="alert">
-        {i18n._({ id: 'appError.notShown', message: 'RangeFoundry Workbench could not be shown.' })}
-      </p>
+      <p role="alert">{i18n._({ id: 'appError.notShown', message: 'RangeFoundry Workbench could not be shown.' })}</p>
       <p>
         {i18n._({
           id: 'pageError.kept',

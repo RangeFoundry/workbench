@@ -2,7 +2,7 @@
 
 Figure models of cartridge drawings, bullet outlines, the seating of a bullet in its chamber and target faces: lines, arcs, dimensions and labels that a renderer turns into SVG or canvas. No DOM, React or I/O; lengths in mm, angles in degrees.
 
-With Node 22 or later:
+With Node 26 or later:
 
 ```sh
 npm install @rangefoundry/svg-drawings

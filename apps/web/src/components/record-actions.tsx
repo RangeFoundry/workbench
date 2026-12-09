@@ -1,13 +1,5 @@
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Button,
-  type ButtonProps,
-  CopyButton,
-  Popover,
-  Tooltip,
-  UnstyledButton,
-} from '@mantine/core'
+import { ActionIcon, Button, type ButtonProps, CopyButton, Popover, Tooltip, UnstyledButton } from '@mantine/core'
 import { useClipboard } from '@mantine/hooks'
 import {
   ArrowLeftRight,
@@ -136,13 +128,7 @@ export function UseInWorkbench({
     )
   if (!shown)
     return (
-      <Button
-        component={Link}
-        href={href}
-        variant="filled"
-        leftSection={icon}
-        {...(onClick && { onClick })}
-      >
+      <Button component={Link} href={href} variant="filled" leftSection={icon} {...(onClick && { onClick })}>
         {useHere}
       </Button>
     )
@@ -214,9 +200,7 @@ export function DesignHandoff({
       link.click()
     })
   }
-  const button = (
-    <UseInWorkbench href={href} onClick={follow} disabled={design.locked !== undefined} />
-  )
+  const button = <UseInWorkbench href={href} onClick={follow} disabled={design.locked !== undefined} />
   return <div className={phone ? 'designer-phone-action' : 'designer-head-action'}>{button}</div>
 }
 
@@ -258,22 +242,12 @@ export function RecordActions({
       {workbench && <UseInWorkbench href={workbench} />}
       {groups && <ShotGroupsButton href={groups} />}
       {design && (
-        <LinkButton
-          href={design}
-          icon={<Pencil aria-hidden="true" />}
-          className="bar-icon"
-          tip={openInDesigner}
-        >
+        <LinkButton href={design} icon={<Pencil aria-hidden="true" />} className="bar-icon" tip={openInDesigner}>
           {openInDesigner}
         </LinkButton>
       )}
       {compare && (
-        <LinkButton
-          href={compare}
-          icon={<ArrowLeftRight aria-hidden="true" />}
-          className="bar-icon"
-          tip={compareThem}
-        >
+        <LinkButton href={compare} icon={<ArrowLeftRight aria-hidden="true" />} className="bar-icon" tip={compareThem}>
           {compareThem}
         </LinkButton>
       )}

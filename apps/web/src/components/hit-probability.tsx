@@ -86,10 +86,7 @@ const fieldSpecs = (hole: number) =>
     },
   ] as const satisfies readonly FieldSpec[]
 
-type Load =
-  | { status: 'idle' | 'loading' }
-  | { status: 'ok'; face: TargetFace }
-  | { status: 'error'; message: string }
+type Load = { status: 'idle' | 'loading' } | { status: 'ok'; face: TargetFace } | { status: 'error'; message: string }
 
 /** From the group's dispersion with the wind and range uncertainty added (`apps/docs/docs/models/hit-probability.md`). */
 export function HitProbability({
@@ -118,8 +115,7 @@ export function HitProbability({
   const candidates = points.map((p, i) => ({ p, i })).filter(({ p }) => p.range > 0)
   const [at, setAt] = useState(() => {
     const best = candidates.reduce<number | undefined>(
-      (b, { p, i }) =>
-        b === undefined || Math.abs(p.range - 100) < Math.abs(nth(points, b).range - 100) ? i : b,
+      (b, { p, i }) => (b === undefined || Math.abs(p.range - 100) < Math.abs(nth(points, b).range - 100) ? i : b),
       undefined,
     )
     return best ?? 0
@@ -140,16 +136,12 @@ export function HitProbability({
     }
   }, [faceId])
 
-  const errors = Object.fromEntries(
-    specs.map((s) => [s.key, fieldError(s, fields[s.key], system, i18n)]),
-  )
+  const errors = Object.fromEntries(specs.map((s) => [s.key, fieldError(s, fields[s.key], system, i18n)]))
   const v = (key: string) => fields[key]?.si
   const point = points[at]
   const sensitivity = point && impactSensitivity(points, windPerUnit, at)
   const ready = specs.every((s) => !errors[s.key] && v(s.key) !== undefined)
-  let outcome:
-    | { result: HitResult; sx: number; sy: number; wind: number; range: number }
-    | undefined
+  let outcome: { result: HitResult; sx: number; sy: number; wind: number; range: number } | undefined
   let failure = ''
   if (ready && sensitivity && point && load.status === 'ok')
     try {
@@ -272,9 +264,7 @@ export function HitProbability({
         </>
       )}
       {!outcome && load.status !== 'error' && !failure && (
-        <p className="note">
-          {faceId ? t('Fill every field for a result.') : t('Choose a target for a result.')}
-        </p>
+        <p className="note">{faceId ? t('Fill every field for a result.') : t('Choose a target for a result.')}</p>
       )}
     </section>
   )

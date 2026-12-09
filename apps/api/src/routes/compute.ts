@@ -22,10 +22,7 @@ import { noQuery } from './schemas.ts'
  * Registered without fastify-plugin, so the error handler applies to these routes only. Solver
  * calls run on `compute` (a worker pool), stability here (closed form).
  */
-export const computeRoutes: FastifyPluginAsync<OperationContext> = async (
-  app,
-  { catalogue, compute },
-) => {
+export const computeRoutes: FastifyPluginAsync<OperationContext> = async (app, { catalogue, compute }) => {
   const interiorUrls = [`${API_PREFIX}/interior`, `${API_PREFIX}/interior/load-file`]
   app.setErrorHandler<FastifyError>(
     computeErrorHandler({

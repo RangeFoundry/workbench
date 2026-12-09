@@ -2,13 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
-import {
-  chartBurntFractions,
-  curveAt,
-  dashes,
-  type FittedPowder,
-  vivacityUnit,
-} from '../lib/burn-rate.ts'
+import { chartBurntFractions, curveAt, dashes, type FittedPowder, vivacityUnit } from '../lib/burn-rate.ts'
 import { niceTicks, tickDecimals } from '../lib/ticks.ts'
 import { axisText, chartColors, chartTooltip, EChart, hovered, tickStep } from './echart.tsx'
 
@@ -96,9 +90,7 @@ function vivacityOption(
 ) {
   const band = series.length === 1
   const top = Math.max(
-    ...series.flatMap(({ powder: p }) =>
-      chartBurntFractions.map((z) => curveAt(p, z).high ?? curveAt(p, z).value),
-    ),
+    ...series.flatMap(({ powder: p }) => chartBurntFractions.map((z) => curveAt(p, z).high ?? curveAt(p, z).value)),
   )
   const yt = niceTicks(0, top)
   const dy = tickDecimals(yt)
@@ -175,10 +167,7 @@ export function VivacityChart({
   marks?: Mark[] | undefined
 }) {
   const { t } = useTranslation()
-  const option = useMemo(
-    () => vivacityOption(tokens, series, height, marks, t),
-    [series, height, marks, t],
-  )
+  const option = useMemo(() => vivacityOption(tokens, series, height, marks, t), [series, height, marks, t])
   return (
     <div className="chart vivacity-chart">
       <EChart

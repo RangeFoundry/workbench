@@ -38,12 +38,7 @@ import {
   reduce,
   tables,
 } from '../lib/cartridge-designer.ts'
-import {
-  type CartridgeFieldSpec,
-  type Design,
-  fieldSpecs,
-  fromUser,
-} from '../lib/cartridge-draft.ts'
+import { type CartridgeFieldSpec, type Design, fieldSpecs, fromUser } from '../lib/cartridge-draft.ts'
 import { groupLabel, meaningText, symbolText } from '../lib/cartridge-record.ts'
 import { type Group, groups } from '../lib/cartridge-symbols.ts'
 import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
@@ -71,10 +66,9 @@ import { Workspace } from './workspace.tsx'
 
 loadEnglish(englishMessages)
 
-const SeatingPreview = dynamic(
-  () => import('./seating-preview.tsx').then((m) => m.SeatingPreview),
-  { loading: () => <Loading what="the preview" inline /> },
-)
+const SeatingPreview = dynamic(() => import('./seating-preview.tsx').then((m) => m.SeatingPreview), {
+  loading: () => <Loading what="the preview" inline />,
+})
 
 type Translate = Translator['t']
 
@@ -89,13 +83,7 @@ const valueText = (q: Derived['quantity'], system: UnitSystem, si: number) => {
 }
 
 /** The field's help: the symbol's meaning, where its value comes from, then its outline notes. */
-function helpText(
-  s: CartridgeFieldSpec,
-  state: FieldState,
-  system: UnitSystem,
-  notes: string[],
-  i18n: I18n,
-) {
+function helpText(s: CartridgeFieldSpec, state: FieldState, system: UnitSystem, notes: string[], i18n: I18n) {
   const value = (si: number) => valueText(s.quantity as Derived['quantity'], system, si)
   const from = (() => {
     switch (state.kind) {
@@ -174,10 +162,7 @@ const StartSearch = memo(function StartSearch({
     <RecordSearch<CartridgeSummary>
       kind="cartridges"
       label={i18n._({ id: 'cartridgeDesigner.startFromRecord', message: 'Start from a record' })}
-      chosen={
-        chosen ??
-        i18n._({ id: 'cartridgeDesigner.startFromRecord', message: 'Start from a record' })
-      }
+      chosen={chosen ?? i18n._({ id: 'cartridgeDesigner.startFromRecord', message: 'Start from a record' })}
       picked={chosen !== undefined}
       describe={(c) =>
         i18n._({
@@ -219,13 +204,7 @@ const NameField = memo(function NameField({
   )
 })
 
-const TableSelect = memo(function TableSelect({
-  value,
-  dispatch,
-}: {
-  value: string
-  dispatch: (a: Action) => void
-}) {
+const TableSelect = memo(function TableSelect({ value, dispatch }: { value: string; dispatch: (a: Action) => void }) {
   // a table VII record keeps its own table: its shotshell symbols are not edited here
   const shotshell = value === 'VII'
   const { i18n } = useLingui()
@@ -259,13 +238,7 @@ function DerivedTable({ rows, system }: { rows: Derived[]; system: UnitSystem })
   const { i18n } = useLingui()
   if (rows.length === 0) return null
   return (
-    <Table
-      className="derived-table"
-      fz="sm"
-      verticalSpacing={2}
-      horizontalSpacing="xs"
-      withRowBorders={false}
-    >
+    <Table className="derived-table" fz="sm" verticalSpacing={2} horizontalSpacing="xs" withRowBorders={false}>
       <Table.Caption>
         {i18n._({ id: 'cartridgeDesigner.derivedDesign', message: 'Derived from the design' })}
       </Table.Caption>
@@ -286,8 +259,7 @@ const labelOf = (key: string, i18n: I18n) => {
   return s ? fieldLabel(s, i18n) : key
 }
 
-const isChanged = (state: FieldState) =>
-  state.kind === 'cleared' || (state.kind === 'entered' && state.changed)
+const isChanged = (state: FieldState) => state.kind === 'cleared' || (state.kind === 'entered' && state.changed)
 
 const seatMissing = (drawn: boolean, i18n: I18n) =>
   drawn
@@ -492,8 +464,7 @@ function ParameterHead({
         <NameField
           value={design.name ?? ''}
           placeholder={
-            design.origin?.title ??
-            i18n._({ id: 'cartridgeDesigner.cartridgeDesign', message: 'Cartridge design' })
+            design.origin?.title ?? i18n._({ id: 'cartridgeDesigner.cartridgeDesign', message: 'Cartridge design' })
           }
           dispatch={dispatch}
         />
@@ -503,27 +474,20 @@ function ParameterHead({
         <p className="note">
           {i18n._({
             id: 'cartridgeDesigner.shotshellDimensionsCipTable',
-            message:
-              'Shotshell dimensions (CIP table VII) are read only; the drawing shows the record.',
+            message: 'Shotshell dimensions (CIP table VII) are read only; the drawing shows the record.',
           })}
         </p>
       ) : (
         <>
           <div className="designer-seat">
-            <h3 className="prop-head">
-              {i18n._({ id: 'cartridgeDesigner.seatBullet', message: 'Seat a bullet' })}
-            </h3>
+            <h3 className="prop-head">{i18n._({ id: 'cartridgeDesigner.seatBullet', message: 'Seat a bullet' })}</h3>
             {seat}
           </div>
           {/* the unit once per column; screen readers have it in each field's name */}
           <div
             className="side-row side-head"
             aria-hidden="true"
-            style={
-              startHeight
-                ? ({ '--start-search-height': `${startHeight}px` } as CSSProperties)
-                : undefined
-            }
+            style={startHeight ? ({ '--start-search-height': `${startHeight}px` } as CSSProperties) : undefined}
           >
             <span>{i18n._({ id: 'cartridgeDesigner.symbol', message: 'Symbol' })}</span>
             <span>
@@ -597,10 +561,7 @@ export function CartridgeDesigner() {
     },
   })
 
-  const e = useMemo(
-    () => evaluate(design, system, history.last, t, i18n),
-    [design, system, history.last, t, i18n],
-  )
+  const e = useMemo(() => evaluate(design, system, history.last, t, i18n), [design, system, history.last, t, i18n])
   const lastGood = useRef<Evaluation | undefined>(undefined)
   if (e.spec) lastGood.current = e
   // the drawing lays out after the fields have taken the input
@@ -629,9 +590,7 @@ export function CartridgeDesigner() {
 
   // one polite line 500 ms after the last change, with the derived values
   const changed = history.last && fieldSpecs.find((s) => s.key === history.last)
-  const derivedText = e.derived
-    .map((d) => `${d.label} ${valueText(d.quantity, system, d.si)}`)
-    .join(', ')
+  const derivedText = e.derived.map((d) => `${d.label} ${valueText(d.quantity, system, d.si)}`).join(', ')
   // nothing to announce before the first change or start
   const message = history.past.length ? announcement(e, changed, design, derivedText, i18n) : ''
   const [announced] = useDebouncedValue(message, 500)
@@ -668,8 +627,7 @@ export function CartridgeDesigner() {
       {rowsOf(g).map((r) => (
         <div key={r.symbol} className="side-row">
           <span className="prop-label">
-            <span className="side-symbol">{symbolText(r.symbol)}</span>{' '}
-            {meaningText(r.meaning, i18n)}
+            <span className="side-symbol">{symbolText(r.symbol)}</span> {meaningText(r.meaning, i18n)}
           </span>
           {(['cartridge', 'chamber'] as const).map((side) => {
             const s = r.sides[side]
@@ -770,9 +728,7 @@ export function CartridgeDesigner() {
   // print: the drawing and the values, not the form
   const values = fieldSpecs.flatMap((s): FieldRow[] => {
     const si = design.fields[s.key]?.si
-    return si === undefined
-      ? []
-      : [{ label: verbatim(fieldLabel(s, i18n)), value: { quantity: s.quantity, si } }]
+    return si === undefined ? [] : [{ label: verbatim(fieldLabel(s, i18n)), value: { quantity: s.quantity, si } }]
   })
 
   const results = (

@@ -12,8 +12,7 @@ const seedForeign = (page: Page) =>
     const put = (name: string, store: string, value: object, key?: string) =>
       new Promise<void>((ok, no) => {
         const r = indexedDB.open(name)
-        r.onupgradeneeded = () =>
-          r.result.createObjectStore(store, key ? undefined : { keyPath: 'id' })
+        r.onupgradeneeded = () => r.result.createObjectStore(store, key ? undefined : { keyPath: 'id' })
         r.onerror = () => no(r.error)
         r.onsuccess = () => {
           const tx = r.result.transaction(store, 'readwrite')
@@ -71,10 +70,7 @@ const originStorage = (page: Page) =>
     for (const name of await caches.keys()) {
       const cache = await caches.open(name)
       cached[name] = await Promise.all(
-        (await cache.keys()).map(async (q) => [
-          new URL(q.url).pathname,
-          await (await cache.match(q))?.text(),
-        ]),
+        (await cache.keys()).map(async (q) => [new URL(q.url).pathname, await (await cache.match(q))?.text()]),
       )
     }
     return { databases, caches: cached }

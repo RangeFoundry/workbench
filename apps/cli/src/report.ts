@@ -5,19 +5,14 @@ import { sourceClasses } from './rows.ts'
 /** A fraction as percent with one decimal, `-` for none. */
 const pct = (x: number | null | undefined) => (x == null ? '-' : (100 * x).toFixed(1))
 /** A change in percentage points with its sign, `-` for none. */
-const signed = (x: number | null | undefined) =>
-  x == null ? '-' : `${x > 0 ? '+' : ''}${(100 * x).toFixed(2)}`
+const signed = (x: number | null | undefined) => (x == null ? '-' : `${x > 0 ? '+' : ''}${(100 * x).toFixed(2)}`)
 
 /** The half width and training rows of each barrel class that has one. */
 const widthsLine = (interval: VerifyResult['interval']) =>
   barrelClasses
     .flatMap((c) => {
       const w = interval.byBarrel?.[c]
-      return w
-        ? [
-            `${c} ${pct(w.halfWidth)} % (${w.trainingRows} ${w.trainingRows === 1 ? 'row' : 'rows'})`,
-          ]
-        : []
+      return w ? [`${c} ${pct(w.halfWidth)} % (${w.trainingRows} ${w.trainingRows === 1 ? 'row' : 'rows'})`] : []
     })
     .join(', ') || 'none'
 
@@ -26,9 +21,7 @@ function table(head: string[], body: string[][]): string {
   const all = [head, ...body]
   const widths = head.map((_, i) => Math.max(...all.map((r) => (r[i] ?? '').length)))
   return all
-    .map((r) =>
-      r.map((c, i) => (i === 0 ? c.padEnd(widths[i] ?? 0) : c.padStart(widths[i] ?? 0))).join('  '),
-    )
+    .map((r) => r.map((c, i) => (i === 0 ? c.padEnd(widths[i] ?? 0) : c.padStart(widths[i] ?? 0))).join('  '))
     .join('\n')
 }
 
@@ -56,9 +49,7 @@ function publishedLines(p: VerifyResult['published']) {
 /** The line that marks a screen of `--fit`, with the version of the build that evaluated it, none for a run that fitted. */
 function screenLines(name: string, s: VerifyResult['screen']) {
   if (!s) return []
-  return [
-    `${name}screen: the values of a saved fit, not fitted in this run; evaluated at version ${s.version}`,
-  ]
+  return [`${name}screen: the values of a saved fit, not fitted in this run; evaluated at version ${s.version}`]
 }
 
 /** A standard error in percent with two decimals. */
@@ -98,9 +89,7 @@ function elasticityLines(e: Metrics['elasticity']) {
 
 /** The PIT decile histogram of `interval`, plus per source class when more than one class has a PIT (or when overall has none). */
 function pitLines(interval: Metrics['interval'], bySourceClass?: VerifyResult['bySourceClass']) {
-  const lines = interval?.pit
-    ? [`interval PIT (deciles %): ${interval.pit.map((x) => pct(x)).join(' ')}`]
-    : []
+  const lines = interval?.pit ? [`interval PIT (deciles %): ${interval.pit.map((x) => pct(x)).join(' ')}`] : []
   const classPits = sourceClasses.flatMap((cls) => {
     const pit = bySourceClass?.[cls]?.interval?.pit
     return pit ? [[cls, pit] as const] : []
@@ -156,9 +145,7 @@ function extrapolationRows(extrapolation: NonNullable<VerifyResult['extrapolatio
         ...splitClassRows(tail.bySourceClass),
       )
       if (tail.overall.interval?.pit)
-        pits.push(
-          `  ${label} ${side} 10 % PIT (deciles %): ${tail.overall.interval.pit.map(pct).join(' ')}`,
-        )
+        pits.push(`  ${label} ${side} 10 % PIT (deciles %): ${tail.overall.interval.pit.map(pct).join(' ')}`)
     }
   return { body, pits }
 }
@@ -207,8 +194,7 @@ function validationSplitLines(r: VerifyResult) {
 function boundText(b: NonNullable<VerifyResult['pressureBound']>['overall']) {
   if (!b) return 'no pressure row'
   const rows = `${b.rows} ${b.rows === 1 ? 'row' : 'rows'}`
-  if (b.upper === null)
-    return `none: ${b.sources} ${b.sources === 1 ? 'source' : 'sources'}, 9 needed, ${rows}`
+  if (b.upper === null) return `none: ${b.sources} ${b.sources === 1 ? 'source' : 'sources'}, 9 needed, ${rows}`
   return `${b.upper > 0 ? '+' : ''}${pct(b.upper)} %, score ${b.rank} of ${b.sources} sources, ${rows}`
 }
 
@@ -299,12 +285,8 @@ export function compareTable(r: CompareResult): string {
       return c ? [changeRow(`source class ${cls}`, c)] : []
     }),
     ...Object.entries(r.change.byFamily).map(([k, c]) => changeRow(`family ${k}`, c)),
-    ...Object.entries(r.change.grouped ?? {}).map(([k, c]) =>
-      changeRow(`${r.candidate.grouped?.by} ${k}`, c),
-    ),
-    ...(r.change.estimatedCapacity
-      ? [changeRow('estimated capacity', r.change.estimatedCapacity)]
-      : []),
+    ...Object.entries(r.change.grouped ?? {}).map(([k, c]) => changeRow(`${r.candidate.grouped?.by} ${k}`, c)),
+    ...(r.change.estimatedCapacity ? [changeRow('estimated capacity', r.change.estimatedCapacity)] : []),
   ]
   return [
     `baseline ${r.baseline.model}  version ${r.baseline.modelVersion}`,
@@ -326,9 +308,7 @@ function pressureLines(p: FitResult['pressure']) {
   if (!p) return []
   return [
     `pressure: sigma ${p.sigma}, one factor per ${p.by}`,
-    ...Object.entries(p.factors).map(
-      ([k, f]) => `  ${k} factor ${f.factor.toFixed(3)} (${f.rows} rows)`,
-    ),
+    ...Object.entries(p.factors).map(([k, f]) => `  ${k} factor ${f.factor.toFixed(3)} (${f.rows} rows)`),
   ]
 }
 
@@ -363,15 +343,7 @@ export function fitTable(r: FitResult): string {
         ]
       : []),
     table(
-      [
-        'powder',
-        'rows',
-        'cartridges',
-        'vivacity',
-        'u',
-        'chi2/dof',
-        ...(r.exponent ? ['exponent'] : []),
-      ],
+      ['powder', 'rows', 'cartridges', 'vivacity', 'u', 'chi2/dof', ...(r.exponent ? ['exponent'] : [])],
       Object.entries(r.powders).map(([k, p]) => [
         k,
         `${p.rows}`,

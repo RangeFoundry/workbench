@@ -5,9 +5,7 @@ type Named = { symbol: string; typed?: boolean | undefined }
 
 /** The limit with its value: "CIP Pmax 3500 bar" or "your Pmax 3500 bar". */
 export const limitWithValue = (l: Named, limit: string, t: Translator['t']) =>
-  l.typed
-    ? t('Your Pmax {limit}', { limit })
-    : t('CIP {symbol} {limit}', { symbol: l.symbol, limit })
+  l.typed ? t('Your Pmax {limit}', { limit }) : t('CIP {symbol} {limit}', { symbol: l.symbol, limit })
 
 /** The share of the limit, with its value when `limit` is given. */
 export function limitShare(l: Named, percent: string | number, t: Translator['t'], limit?: string) {

@@ -79,9 +79,7 @@ test('an entry of the Continue line opens its load in the workbench', async ({ p
 })
 
 for (const [width, height] of sizes)
-  test(`at ${width} x ${height} the keyboard order of the home page equals its visual order`, async ({
-    page,
-  }) => {
+  test(`at ${width} x ${height} the keyboard order of the home page equals its visual order`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openHome(page, [load(1), load(2), load(3)])
     const main = page.locator('main')
@@ -97,8 +95,7 @@ for (const [width, height] of sizes)
         // the blocks: the Continue line and each card, read card by card; a stop counts the blocks it is in or after
         const block = [...m.querySelectorAll('.home-continue, .home-cards > li')].filter(
           (c) =>
-            c.compareDocumentPosition(e) &
-            (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY),
+            c.compareDocumentPosition(e) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY),
         ).length
         const r = e.getBoundingClientRect()
         const y = r.top + window.scrollY + r.height / 2

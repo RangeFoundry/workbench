@@ -1,9 +1,5 @@
 import { expect, it } from 'vitest'
-import {
-  type CartridgeRow,
-  cartridgeRank,
-  compareCartridgeNames,
-} from '../src/lib/cartridge-rows.ts'
+import { type CartridgeRow, cartridgeRank, compareCartridgeNames } from '../src/lib/cartridge-rows.ts'
 
 const row = (name: string, aliases: string[] = []) => ({ name, aliases }) as CartridgeRow
 

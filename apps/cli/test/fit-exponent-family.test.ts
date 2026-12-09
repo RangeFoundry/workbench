@@ -4,9 +4,7 @@ import { fp40, options } from './fit-rows.ts'
 import { records, rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 /** The fixture records with the pressure exponent and the burn coefficient of each powder of `truth` replaced. */
@@ -149,15 +147,9 @@ describe('fit --exponent family and a saved fit', { timeout: 300_000 }, () => {
     it('fits at the exponent the saved fit names', async () => {
       const cold = await familyFit()
       const families = Object.fromEntries(
-        Object.keys(cold.exponent?.families ?? {}).map((name) => [
-          name,
-          { exponent: 1.2, powders: 1 },
-        ]),
+        Object.keys(cold.exponent?.families ?? {}).map((name) => [name, { exponent: 1.2, powders: 1 }]),
       )
-      const saved = writeRows(
-        JSON.stringify({ ...cold, exponent: { ...cold.exponent, families } }),
-        'family.json',
-      )
+      const saved = writeRows(JSON.stringify({ ...cold, exponent: { ...cold.exponent, families } }), 'family.json')
       const r = await fit({ ...family, family: saved })
       expect(r.powders[fp40]?.pressureExponent).toBe(1.2)
       expect(r.exponent?.families).toEqual(families)

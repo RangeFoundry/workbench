@@ -75,8 +75,7 @@ export function studentTwoSidedQuantile(level: number, df: number): number {
   need(Number.isInteger(df) && df > 0, { code: 'degreesOfFreedomNotPositiveWhole', params: {} })
   // from 0.5 up 1 - level is exact, while 1 - centralMass loses the tail's digits near level 1
   const alpha = 1 - level
-  const below =
-    level < 0.5 ? (t: number) => centralMass(t, df) < level : (t: number) => tailMass(t, df) > alpha
+  const below = level < 0.5 ? (t: number) => centralMass(t, df) < level : (t: number) => tailMass(t, df) > alpha
   let hi = 2
   while (below(hi)) hi *= 2
   return bisect(below, [0, hi], 200, true)

@@ -18,7 +18,7 @@ hole-model = "hole_model.cli:main"
 license-check = "hole_model.license_check:main"
 
 [dependency-groups]
-dev = ["mypy==2.4.1", "pytest==9.2.0", "ruff==0.17.6"]
+dev = ["basedpyright==1.40.2", "pytest==9.2.0", "ruff==0.17.6"]
 
 [build-system]
 requires = ["uv_build>=0.9,<0.14"]
@@ -36,15 +36,61 @@ torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+select = ["ALL"]
+# preview rules join only by exact code
+preview = true
+explicit-preview-rules = true
+extend-select = ["PLR0917"]
+ignore = [
+  # conflicts with the formatter
+  "COM812",
+  # the license stands in pyproject.toml and the repository's LICENSE, not in each file
+  "CPY001",
+  # a name and its types say what it is; a docstring only where they cannot
+  "D1",
+  # D211 puts no blank line before a class docstring
+  "D203",
+  # D212 starts a multi-line docstring on its first line
+  "D213",
+  # docstrings describe what a function returns, as the TypeScript doc comments do
+  "D401",
+  # the error message stays at the raise, where a reader looks for it
+  "EM101",
+  # the error message stays at the raise, where a reader looks for it
+  "EM102",
+  # the errors are ValueError subclasses whose message names the bad input
+  "TRY003",
+]
 
-[tool.mypy]
-strict = true
-files = ["src", "tests"]
+[tool.ruff.lint.per-file-ignores]
+# the command lines write their results and progress to stdout and stderr
+"src/hole_model/{apply_verdicts,cli,license_check,review_folder,review_marks}.py" = ["T201"]
+"tests/**" = [
+  # pytest collects the tests folder without an __init__.py
+  "INP001",
+  # pytest checks with assert
+  "S101",
+  # the expected values are literals of the requirement
+  "PLR2004",
+  # the tests run git and the CLI with fixed arguments
+  "S603",
+  # the tests run git from PATH, as a developer does
+  "S607",
+]
 
-[[tool.mypy.overrides]]
-module = ["onnxruntime"]
-ignore_missing_imports = true
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-returns = 6
+max-branches = 12
+max-args = 5
+max-statements = 50
+max-positional-args = 5
+
+[tool.basedpyright]
+typeCheckingMode = "recommended"
+include = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

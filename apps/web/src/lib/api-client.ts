@@ -36,11 +36,7 @@ export async function fetchPowderList(signal: AbortSignal): Promise<PowderSummar
 type Posted<T> = { answer: T } | { reason: string; refusal?: ErrorBody | undefined } | undefined
 
 /** Any refusal ends the powder's row. Undefined once `signal` aborted. */
-export async function postJson<T>(
-  path: string,
-  body: object,
-  signal: AbortSignal,
-): Promise<Posted<T>> {
+export async function postJson<T>(path: string, body: object, signal: AbortSignal): Promise<Posted<T>> {
   try {
     const res = await apiFetch(path, {
       method: 'POST',
@@ -52,8 +48,7 @@ export async function postJson<T>(
     // a body cut by the abort is no answer
     if (signal.aborted) return undefined
     if (res.ok && json) return { answer: json }
-    if (res.status === 503 && json?.reason === 'timeout')
-      return { reason: 'The run passed the time limit.' }
+    if (res.status === 503 && json?.reason === 'timeout') return { reason: 'The run passed the time limit.' }
     return {
       reason: json?.message ?? `Error ${res.status}.`,
       ...(res.status === 422 && json && { refusal: json }),
@@ -70,11 +65,7 @@ export async function postJson<T>(
 export async function postInteriorRun(
   body: object,
   signal: AbortSignal,
-): Promise<
-  { answer: InteriorResponse } | { reason: string; refusal?: ErrorBody | undefined } | undefined
-> {
+): Promise<{ answer: InteriorResponse } | { reason: string; refusal?: ErrorBody | undefined } | undefined> {
   const run = await postJson<InteriorResponse>('interior', body, signal)
-  return run && 'answer' in run
-    ? { answer: { ...run.answer, result: { ...run.answer.result, points: [] } } }
-    : run
+  return run && 'answer' in run ? { answer: { ...run.answer, result: { ...run.answer.result, points: [] } } } : run
 }

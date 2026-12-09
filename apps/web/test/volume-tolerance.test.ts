@@ -8,9 +8,10 @@ const maker = (value: number, caseManufacturer?: string) => ({
 
 describe('capacityFraction', () => {
   it('takes the spread of measured cases over their capacity, 0.5 % without one', () => {
-    expect(
-      capacityFraction({ source: 'measured', grams: 49.14, spread: 0.13, records: [] }),
-    ).toEqual({ fraction: 0.13 / 49.14, rule: 'spread' })
+    expect(capacityFraction({ source: 'measured', grams: 49.14, spread: 0.13, records: [] })).toEqual({
+      fraction: 0.13 / 49.14,
+      rule: 'spread',
+    })
     expect(capacityFraction({ source: 'measured', grams: 49.14, records: [] })).toEqual({
       fraction: capacityTolerance.measured,
       rule: 'measured',
@@ -30,9 +31,7 @@ describe('capacityFraction', () => {
     })
     // makers whose records agree exactly give no spread: the default stays
     const same = [maker(54, 'catalogue:a'), maker(54, 'catalogue:b')]
-    expect(capacityFraction({ source: 'capacity', grams: 54, records: same }).rule).toBe(
-      'catalogue',
-    )
+    expect(capacityFraction({ source: 'capacity', grams: 54, records: same }).rule).toBe('catalogue')
   })
 })
 
@@ -52,10 +51,7 @@ describe('volumeFraction', () => {
   })
 
   it("adds an estimated bullet volume's interval and stops at the API's limit", () => {
-    expect(volumeFraction({ capacity: catalogue, ...rifle, bullet: 0.05 })).toBeCloseTo(
-      (0.02 * 3.6) / 3.1 + 0.05,
-      12,
-    )
+    expect(volumeFraction({ capacity: catalogue, ...rifle, bullet: 0.05 })).toBeCloseTo((0.02 * 3.6) / 3.1 + 0.05, 12)
     expect(volumeFraction({ capacity: catalogue, ...handgun, bullet: 0.5 })).toBe(0.2)
     expect(volumeFraction({ capacity: undefined, ...rifle })).toBeUndefined()
   })

@@ -7,10 +7,7 @@ import { packProblems, publishedProblems } from '../src/pack-check.ts'
 /** A package in a fresh temporary folder with a README, with `files` written relative to it (`undefined` leaves one out). */
 function pkg(manifest: object, files: Record<string, string | undefined>) {
   const dir = mkdtempSync(join(tmpdir(), 'pack-check-'))
-  writeFileSync(
-    join(dir, 'package.json'),
-    JSON.stringify({ name: 'p', version: '1.0.0', ...manifest }),
-  )
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'p', version: '1.0.0', ...manifest }))
   for (const [path, text] of Object.entries({ 'README.md': '# p', ...files })) {
     if (text === undefined) continue
     mkdirSync(dirname(join(dir, path)), { recursive: true })
@@ -50,10 +47,7 @@ it('fails on an entry point of exports that is missing', () => {
 })
 
 it('fails on a bin target that is missing', () => {
-  const dir = pkg(
-    { ...manifest, bin: { p: 'dist/bin.js' } },
-    { 'dist/index.js': '', 'dist/index.d.ts': '' },
-  )
+  const dir = pkg({ ...manifest, bin: { p: 'dist/bin.js' } }, { 'dist/index.js': '', 'dist/index.d.ts': '' })
   expect(packProblems(dir)).toEqual(['entry point dist/bin.js is not in the tarball'])
 })
 
@@ -91,17 +85,12 @@ it('fails on a source map without its source', () => {
       'dist/index.js.map': JSON.stringify({ sources: ['../src/index.ts'] }),
     },
   )
-  expect(packProblems(dir)).toEqual([
-    'source map dist/index.js.map ships without its source src/index.ts',
-  ])
+  expect(packProblems(dir)).toEqual(['source map dist/index.js.map ships without its source src/index.ts'])
 })
 
 it('fails on a file outside the files field', () => {
   // `main` is packed whatever `files` says, so a main outside it shows up.
-  const dir = pkg(
-    { ...manifest, main: 'index.js' },
-    { 'index.js': '', 'dist/index.js': '', 'dist/index.d.ts': '' },
-  )
+  const dir = pkg({ ...manifest, main: 'index.js' }, { 'index.js': '', 'dist/index.js': '', 'dist/index.d.ts': '' })
   expect(packProblems(dir)).toEqual(['index.js is outside the files field'])
 })
 
@@ -198,18 +187,13 @@ it('finds the sources of a source map under its source root', () => {
       'src/index.ts': '',
     },
   )
-  expect(packProblems(dir)).toEqual([
-    'source map dist/index.js.map ships without its source src/gone.ts',
-  ])
+  expect(packProblems(dir)).toEqual(['source map dist/index.js.map ships without its source src/gone.ts'])
 })
 
 it('counts only whole names as always packed', () => {
   // `main` is packed whatever `files` says; neither name is a license
   for (const main of ['licenses.js', 'docs/old-readme.md']) {
-    const dir = pkg(
-      { ...manifest, main },
-      { [main]: '', 'dist/index.js': '', 'dist/index.d.ts': '' },
-    )
+    const dir = pkg({ ...manifest, main }, { [main]: '', 'dist/index.js': '', 'dist/index.d.ts': '' })
     expect(packProblems(dir)).toEqual([`${main} is outside the files field`])
   }
 })
@@ -241,10 +225,7 @@ it('finds a test folder at the root and an .mjs test file, not a data file named
     },
   )
   expect(new Set(packProblems(dir))).toEqual(
-    new Set([
-      'test file dist/run.test.mjs is in the tarball',
-      'test file test/a.js is in the tarball',
-    ]),
+    new Set(['test file dist/run.test.mjs is in the tarball', 'test file test/a.js is in the tarball']),
   )
 })
 

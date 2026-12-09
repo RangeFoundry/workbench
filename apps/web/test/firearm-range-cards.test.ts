@@ -21,16 +21,12 @@ const firearm = (id: string, mounted: boolean): UserRecord => ({
     name: id,
     twist: { value: 254 },
     twistHand: 'right',
-    optics: [
-      { id: 'o1', kind: 'scope', name: 'Scope', clickValue: { value: 0.1 }, clickUnit: 'mrad' },
-    ],
+    optics: [{ id: 'o1', kind: 'scope', name: 'Scope', clickValue: { value: 0.1 }, clickUnit: 'mrad' }],
     configurations: [
       {
         id: 'c1',
         name: 'Main',
-        mounts: mounted
-          ? [{ optic: 'o1', sightHeight: { value: 50 }, zeroRange: { value: 100000 } }]
-          : [],
+        mounts: mounted ? [{ optic: 'o1', sightHeight: { value: 50 }, zeroRange: { value: 100000 } }] : [],
       },
     ],
     active: 'c1',
@@ -60,12 +56,7 @@ const session = (id: string, date: string | undefined, shots: number[], charge?:
     },
   }) as UserRecord
 
-const load = (
-  name: string,
-  firearmId: string,
-  sessions: string[],
-  bullet?: string,
-): UserRecord => ({
+const load = (name: string, firearmId: string, sessions: string[], bullet?: string): UserRecord => ({
   kind: 'load',
   id: name,
   name,
@@ -154,9 +145,7 @@ describe('range cards of a firearm', () => {
     const g1 = { ...bullet, ballisticCoefficients: [{ dragModel: 'G1' as const, value: 0.5 }] }
     const card = cardResult(plan, g1, noManufacturerNames, metric)
     expect('bulletText' in card && card.bulletText).toMatch(/, G1$/)
-    expect(
-      cardResult(plan, { ...bullet, ballisticCoefficients: [] }, noManufacturerNames, metric),
-    ).toEqual({
+    expect(cardResult(plan, { ...bullet, ballisticCoefficients: [] }, noManufacturerNames, metric)).toEqual({
       reason: 'The bullet has no BC in the database.',
     })
   })

@@ -80,12 +80,7 @@ function nodeSlope(table: DragTable, j: number): number {
 }
 
 /** Interpolant of segment k at a Mach number, extended past the segment's nodes. */
-function onSegment(
-  table: DragTable,
-  k: number,
-  mach: number,
-  interpolation: DragInterpolation,
-): number {
+function onSegment(table: DragTable, k: number, mach: number, interpolation: DragInterpolation): number {
   const [m0, c0] = entry(table, k)
   const [m1, c1] = entry(table, k + 1)
   if (interpolation !== 'monotone-cubic') return c0 + ((c1 - c0) * (mach - m0)) / (m1 - m0)
@@ -103,11 +98,7 @@ function onSegment(
 }
 
 /** Drag coefficient at a Mach number between the nodes, held at the end values outside. */
-export function dragCoefficient(
-  table: DragTable,
-  mach: number,
-  interpolation: DragInterpolation = 'linear',
-): number {
+export function dragCoefficient(table: DragTable, mach: number, interpolation: DragInterpolation = 'linear'): number {
   if (mach <= entry(table, 0)[0]) return entry(table, 0)[1]
   const last = entry(table, table.length - 1)
   if (mach >= last[0]) return last[1]
@@ -148,19 +139,12 @@ export interface SegmentReading {
 }
 
 /** On segment k (`dragSegment`), extended past its nodes as the same line or cubic, or held at the node values when the reading holds it; the end value outside the table; the integrator holds k fixed within a step. */
-export function segmentCoefficient(
-  table: DragTable,
-  k: number,
-  mach: number,
-  reading: SegmentReading = {},
-): number {
+export function segmentCoefficient(table: DragTable, k: number, mach: number, reading: SegmentReading = {}): number {
   const { interpolation = 'linear', held } = reading
   if (k < 0) return entry(table, 0)[1]
   if (k >= table.length - 1) return entry(table, table.length - 1)[1]
   const m =
-    (held ?? heldSegment(table, k))
-      ? Math.min(entry(table, k + 1)[0], Math.max(entry(table, k)[0], mach))
-      : mach
+    (held ?? heldSegment(table, k)) ? Math.min(entry(table, k + 1)[0], Math.max(entry(table, k)[0], mach)) : mach
   return onSegment(table, k, m, interpolation)
 }
 

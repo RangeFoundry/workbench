@@ -7,9 +7,7 @@ import { fp40, options, planted, sp20, sp21, specs } from './fit-rows.ts'
 import { recordRoots, rootWithEstimate, rowsCsv, type Spec, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 describe('fit', () => {
@@ -109,9 +107,7 @@ describe('verify with --fit', () => {
     const saved = writeRows(JSON.stringify(other), 'fit.json')
     const r = await verify({ ...options, fit: saved })
     expect(r.modelVersion).toBe('another build')
-    expect(r.screen?.version).toBe(
-      (await verify({ ...options, params: 'fit-on-training' })).modelVersion,
-    )
+    expect(r.screen?.version).toBe((await verify({ ...options, params: 'fit-on-training' })).modelVersion)
   })
 
   it('refuses a fit of other rows', async () => {
@@ -259,9 +255,7 @@ describe('the pressure factor per cartridge and in the evaluation', () => {
   })
 
   it('reports the factors in the evaluation and compares the held-out pressures with the model peak as it is', async () => {
-    const withValidation = writeRows(
-      rowsCsv([...pressureTraining, ...printed(['308-match', '308-match'])]),
-    )
+    const withValidation = writeRows(rowsCsv([...pressureTraining, ...printed(['308-match', '308-match'])]))
     const r = await verify({
       ...options,
       rows: withValidation,

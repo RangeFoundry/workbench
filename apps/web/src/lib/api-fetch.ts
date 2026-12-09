@@ -28,11 +28,7 @@ async function worded(res: Response): Promise<Response> {
 }
 
 /** Undefined when the API knows no such id (404, or 400 for an id it cannot be); a throw for any other refusal. */
-export async function fetchRecord<T>(
-  kind: string,
-  id: string,
-  signal?: AbortSignal,
-): Promise<T | undefined> {
+export async function fetchRecord<T>(kind: string, id: string, signal?: AbortSignal): Promise<T | undefined> {
   const res = await apiFetch(`${kind}/${encodeURIComponent(id)}`, { ...(signal && { signal }) })
   if (res.status === 404 || res.status === 400) return undefined
   if (!res.ok) throw new Error(`Error ${res.status}.`)

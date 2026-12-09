@@ -28,8 +28,7 @@ function standalone(svg: SVGSVGElement, k: number, size: { w: number; h: number 
     const fixed = cs.getPropertyValue('vector-effect') === 'non-scaling-stroke'
     const decl = styleProps.map((p) => {
       const v = cs.getPropertyValue(p)
-      if (!fixed || (p !== 'stroke-width' && p !== 'stroke-dasharray') || v === 'none')
-        return `${p}:${v}`
+      if (!fixed || (p !== 'stroke-width' && p !== 'stroke-dasharray') || v === 'none') return `${p}:${v}`
       return `${p}:${v.replace(/[\d.]+(px)?/g, (n) => String(Number.parseFloat(n) * k))}`
     })
     b.setAttribute('style', decl.join(';'))
@@ -86,13 +85,7 @@ export async function renderCanvas({ photo, box, size, turn, k }: RenderJob) {
     // turned about its middle as on screen
     g.translate((photo.width / 2 - box.x) * f, (photo.height / 2 - box.y) * f)
     g.rotate(-turn)
-    g.drawImage(
-      img,
-      (-photo.width / 2) * f,
-      (-photo.height / 2) * f,
-      photo.width * f,
-      photo.height * f,
-    )
+    g.drawImage(img, (-photo.width / 2) * f, (-photo.height / 2) * f, photo.width * f, photo.height * f)
     g.setTransform(1, 0, 0, 1, 0, 0)
   }
   const markup = standalone(svg, k, size)

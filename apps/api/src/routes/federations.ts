@@ -34,10 +34,7 @@ const targetFaceList = page(
   z.object({
     id: targetFace.shape.id,
     federation: targetFace.shape.federation,
-    organization: z
-      .string()
-      .optional()
-      .describe("Abbreviation of the face's federation, as the rule books print it."),
+    organization: z.string().optional().describe("Abbreviation of the face's federation, as the rule books print it."),
     name: targetFace.shape.name,
     caliberClasses: z.array(recordId),
     categories: z.array(disciplineCategory),
@@ -58,9 +55,7 @@ const disciplineList = page(
     distanceMm: z.number(),
   }),
 )
-const caliberClassList = page(
-  caliberClass.pick({ id: true, name: true }).extend({ diameterMm: z.number() }),
-)
+const caliberClassList = page(caliberClass.pick({ id: true, name: true }).extend({ diameterMm: z.number() }))
 const eventTypeList = page(
   eventType
     .pick({ id: true, name: true, federation: true })
@@ -73,10 +68,7 @@ const mappingList = page(
 )
 
 /** `GET` of `/target-faces`, `/federations`, `/disciplines`, `/target-mappings`, `/caliber-classes` and `/event-types`, and their `/:id` routes. */
-export const federationRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = async (
-  app,
-  { catalogue },
-) => {
+export const federationRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = async (app, { catalogue }) => {
   app.get(
     '/target-faces',
     {
@@ -172,8 +164,7 @@ export const federationRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = as
       config: {
         response: eventTypeList,
         summary: 'List event types',
-        description:
-          'Event types with federation and scoring method (hit factor or rings), ordered by name.',
+        description: 'Event types with federation and scoring method (hit factor or rings), ordered by name.',
       },
     },
     (_request, reply) => reply.send(catalogue.eventTypes()),

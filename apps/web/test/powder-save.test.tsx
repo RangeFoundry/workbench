@@ -21,8 +21,7 @@ import type { TuneString } from '../src/lib/powder-tune.ts'
 import { presetUnits } from '../src/lib/units.ts'
 
 /** Rendered under the English Lingui instance the components read. */
-const markup = (node: ReactNode) =>
-  renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
+const markup = (node: ReactNode) => renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
 
 const strings: TuneString[] = [2.6e-3, 2.65e-3, 2.7e-3, 2.8e-3, 2.9e-3].map((charge, i) => {
   const r = interior({ ...load(), charge })
@@ -64,9 +63,7 @@ describe('saving a fit as a user powder', () => {
     expect(userRecord.parse(record)).toEqual(record)
     const fit = record.data.fit
     expect(record.data.provenanceKind).toBe('fitted')
-    expect(fit?.input.map((p) => p.charge.value)).toEqual(
-      strings.map((s) => fromSi('mass', s.charge)),
-    )
+    expect(fit?.input.map((p) => p.charge.value)).toEqual(strings.map((s) => fromSi('mass', s.charge)))
     expect(fit?.input.map((p) => p.shots)).toEqual([3, 3, 3, 3, 3])
     expect(fit?.input.map((p) => p.muzzleVelocity.value)).toEqual(
       chrono.map((s) => s.velocities.reduce((a, x) => a + x, 0) / s.velocities.length),
@@ -155,9 +152,7 @@ describe('a refit of a fitted user powder', () => {
       locale: 'de',
       messages: { de: { 'powderSave.nameFit': [['name'], ' (Fit ', ['n'], ')'] } as Messages },
     })
-    expect(refitOf({ ...base, name: 'FP40 (Fit 3)' }, old.data.fit, german)?.name).toBe(
-      'FP40 (Fit 4)',
-    )
+    expect(refitOf({ ...base, name: 'FP40 (Fit 3)' }, old.data.fit, german)?.name).toBe('FP40 (Fit 4)')
   })
 
   it('has every English text of a refit without the tuning screen', () => {
@@ -208,11 +203,7 @@ describe("the newer fit of a load's powder", () => {
   it('takes the later of two refits of one record', () => {
     // a <- b and a <- c, c the later
     const branch = designs.flatMap((x) =>
-      x.id === d
-        ? []
-        : x.id === c && x.fit
-          ? [{ ...x, fit: { ...x.fit, previous: `user:${a}` } }]
-          : [x],
+      x.id === d ? [] : x.id === c && x.fit ? [{ ...x, fit: { ...x.fit, previous: `user:${a}` } }] : [x],
     )
     expect(newerFit(branch, a)?.id).toBe(c)
     expect(newerFit(branch, b)).toBeUndefined()
@@ -233,14 +224,11 @@ describe('the fit mark', () => {
     const origin = design && powderModelValues(design.powder)
     if (!design || !origin) throw new Error('no design')
     const system = presetUnits('metric-grains')
-    const mark = (values: Record<string, number>) =>
-      loadFitMark(design, origin, values, system, (d) => d)
+    const mark = (values: Record<string, number>) => loadFitMark(design, origin, values, system, (d) => d)
     // a value typed as the field shows it is no move
     const typed = Number(origin.vivacity?.toPrecision(3))
     expect(mark({ ...origin, vivacity: typed })).toContain('fitted to 5 strings')
-    expect(mark({ ...origin, vivacity: (origin.vivacity ?? 0) * 1.05 })).toBe(
-      'simulation parameters, hand-tuned',
-    )
+    expect(mark({ ...origin, vivacity: (origin.vivacity ?? 0) * 1.05 })).toBe('simulation parameters, hand-tuned')
     // an input of the fit is no fitted parameter
     expect(mark({ ...origin, gamma: 1.3 })).toContain('fitted to 5 strings')
     expect(loadFitMark({ powder: design.powder }, origin, origin, system, dayText)).toBe(undefined)
@@ -260,10 +248,7 @@ describe('a fit of more strings than a record holds', () => {
     })
 
   it('merges the strings of one charge and temperature and keeps 50 sessions', () => {
-    const ids = Array.from(
-      { length: 60 },
-      (_, i) => `1c2d3e4f-5a6b-4c7d-8e9f-${String(i).padStart(12, '0')}`,
-    )
+    const ids = Array.from({ length: 60 }, (_, i) => `1c2d3e4f-5a6b-4c7d-8e9f-${String(i).padStart(12, '0')}`)
     const record = many(Array.from({ length: 10 }, () => strings).flat(), ids)
     expect(userRecord.safeParse(record).success).toBe(true)
     const fit = record?.data.fit

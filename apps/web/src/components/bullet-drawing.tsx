@@ -24,16 +24,14 @@ const nameOf = (symbol: string) => bulletSymbols.find((s) => s.symbol === symbol
 export function description(p: BulletProfile, unit: LengthUnit, i18n: I18n) {
   const { dimensions, radii } = p.annotation
   const values = [...dimensions, ...radii].map(
-    (d) =>
-      `${nameOf(d.symbol)} ${d.symbol} ${d.symbol === 'Rt/R' ? d.value : `${lengthText(d.value, unit)} ${unit}`}`,
+    (d) => `${nameOf(d.symbol)} ${d.symbol} ${d.symbol === 'Rt/R' ? d.value : `${lengthText(d.value, unit)} ${unit}`}`,
   )
   const assumed = p.outline.segments.some((s) => s.approximate)
     ? ` ${i18n._({ id: 'bulletDrawing.assumed', message: 'Parts drawn dashed are assumed, not from the record.' })}`
     : ''
   return `${i18n._({
     id: 'bulletDrawing.description',
-    message:
-      'Technical drawing of the bullet, full section about the axis, base at the bottom: {values}.',
+    message: 'Technical drawing of the bullet, full section about the axis, base at the bottom: {values}.',
     values: { values: values.join(', ') },
   })}${assumed}`
 }
@@ -77,15 +75,13 @@ export function BulletDrawing({
   const notes = [
     i18n._({
       id: 'bulletDrawing.simplified',
-      message:
-        'Simplified drawing from the record; only values with a source are dimensioned. The table is the data.',
+      message: 'Simplified drawing from the record; only values with a source are dimensioned. The table is the data.',
     }),
     ...(assumed
       ? [
           i18n._({
             id: 'bulletDrawing.dashed',
-            message:
-              'Dashed in the flag color: parts the record does not give, drawn from an assumed shape.',
+            message: 'Dashed in the flag color: parts the record does not give, drawn from an assumed shape.',
           }),
         ]
       : []),
@@ -102,13 +98,7 @@ export function BulletDrawing({
   ]
   return (
     <figure className="drawing-figure">
-      <TechnicalDrawing
-        id={id}
-        title={title}
-        desc={description(p, unit, i18n)}
-        model={model}
-        linked
-      />
+      <TechnicalDrawing id={id} title={title} desc={description(p, unit, i18n)} model={model} linked />
       {/* the print drawing shares the screen drawing's description */}
       <TechnicalDrawing
         id={`${id}-print`}

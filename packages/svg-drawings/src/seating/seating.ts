@@ -52,8 +52,7 @@ export function leadeContact(
   const t = Math.tan(angle * deg)
   // a length as the notes write it: as given in mm, as the figure labels write it in inches
   const l = (x: number) => (unit === 'mm' ? `${x} mm` : `${lengthText(x, 'in')} in`)
-  if (d <= f)
-    return { none: `The bullet diameter ${l(d)} is not above F ${l(f)}: no land contact.` }
+  if (d <= f) return { none: `The bullet diameter ${l(d)} is not above F ${l(f)}: no land contact.` }
   const start = l3 + (s ?? (G as number) - (g1 - f) / 2 / t)
   if (d >= g1)
     return {
@@ -283,27 +282,19 @@ export function landsContactCoal(bullet: BulletDimensions, lands: LandsContact |
 /** The bullet base position from the head, COAL and CBTO for the length entered, mm. */
 function seatLengths(bullet: BulletDimensions, by: SeatInput['by']) {
   const bto = bullet.baseToOgive
-  if (by.kind === 'baseToOgive' && bto === undefined)
-    throw new RangeError('CBTO needs the bullet base-to-ogive')
+  if (by.kind === 'baseToOgive' && bto === undefined) throw new RangeError('CBTO needs the bullet base-to-ogive')
   const base = by.kind === 'overallLength' ? by.value - bullet.length : by.value - (bto as number)
   const coal: Tagged = {
     value: base + bullet.length,
     tag: by.kind === 'overallLength' ? 'entered' : 'derived',
   }
   const cbto: Tagged | undefined =
-    bto === undefined
-      ? undefined
-      : { value: base + bto, tag: by.kind === 'baseToOgive' ? 'entered' : 'derived' }
+    bto === undefined ? undefined : { value: base + bto, tag: by.kind === 'baseToOgive' ? 'entered' : 'derived' }
   return { base, coal, cbto }
 }
 
 /** Case volume and volume behind the bullet, cm³, with the bullet `cut` mm below the mouth; none without a water capacity. */
-function seatVolumes(
-  outline: Outline,
-  cut: number,
-  water: number | undefined,
-  waterDensity: number,
-) {
+function seatVolumes(outline: Outline, cut: number, water: number | undefined, waterDensity: number) {
   const caseVolume: Tagged | undefined =
     water === undefined ? undefined : { value: water / waterDensity, tag: 'derived' }
   const volume: Tagged | undefined = caseVolume && {
@@ -320,9 +311,7 @@ function volumeBehind(volume: Tagged | undefined, behindHead: boolean, notes: st
       'The bullet base is behind the case head: the seating depth is above the case length. No volume behind the bullet is given.',
     )
   else if (volume && volume.value <= 0)
-    notes.push(
-      'The bullet below the mouth takes the whole case volume: no volume behind the bullet is given.',
-    )
+    notes.push('The bullet below the mouth takes the whole case volume: no volume behind the bullet is given.')
   return volume && !behindHead && volume.value > 0 ? volume : undefined
 }
 
@@ -343,10 +332,7 @@ function landContact(
   const missing =
     byCbto || 'none' in contactAt
       ? []
-      : [
-          'a measured CBTO',
-          ...(bullet.baseToOgive === undefined ? ['the bullet base-to-ogive'] : []),
-        ]
+      : ['a measured CBTO', ...(bullet.baseToOgive === undefined ? ['the bullet base-to-ogive'] : [])]
   if (outline.noseAssumed && !('none' in contactAt)) missing.push('the bullet nose length')
   if ('missing' in contactAt) missing.push(`chamber ${contactAt.missing.join(', ')}`)
   return { leade, missing, notes }
@@ -387,13 +373,7 @@ interface Intrusion {
  * the mouth"): base = COAL - length, so at fixed COAL a length error dL moves the depth by dL and
  * the volume by at most pi d^2 / 4 dL, which gives the bounds (the lower one clamped at 0).
  */
-export function intrusion({
-  bullet,
-  caseLength,
-  coal,
-  lengthSource,
-  unit = 'mm',
-}: IntrusionInput): Intrusion {
+export function intrusion({ bullet, caseLength, coal, lengthSource, unit = 'mm' }: IntrusionInput): Intrusion {
   const outline = bulletOutline(bullet, 'sourced', unit)
   if ('reason' in outline) throw new RangeError(outline.reason)
   const notes = [...outline.notes]
@@ -405,9 +385,7 @@ export function intrusion({
   if (estimated) notes.push('The bullet length is estimated: measure it for the volume.')
   const assumed = assumedBelow(outline, cut)
   const value = revolutionVolume(outline.points, cut) / 1000
-  const dL = estimated
-    ? bulletLengthTolerance.estimated * bullet.length
-    : bulletLengthTolerance.measured
+  const dL = estimated ? bulletLengthTolerance.estimated * bullet.length : bulletLengthTolerance.measured
   const band = ((Math.PI / 4) * bullet.diameter ** 2 * dL) / 1000
   return {
     depth,
@@ -461,13 +439,8 @@ interface IntrusionEstimate {
 export function estimateIntrusion(i: EstimateInput): IntrusionEstimate {
   const { diameter, mass, density, caseLength, coal } = i
   const length = ((mass / density.value) * 1000) / ((Math.PI / 4) * diameter ** 2)
-  const at = (l: number) =>
-    intrusion({ bullet: { diameter, length: l }, caseLength, coal, lengthSource: 'estimated' })
-  const [mid, short, long] = [
-    at(length),
-    at(length / (1 + density.error)),
-    at(length / (1 - density.error)),
-  ]
+  const at = (l: number) => intrusion({ bullet: { diameter, length: l }, caseLength, coal, lengthSource: 'estimated' })
+  const [mid, short, long] = [at(length), at(length / (1 + density.error)), at(length / (1 - density.error))]
   return {
     length,
     volume: { value: mid.volume.value, tag: 'approximate' },
@@ -483,8 +456,7 @@ export function jumpNote(jump: Seating['jump']): string {
     return jump.missing.length
       ? `not given: missing ${jump.missing.join(', ')}`
       : 'not given: the bullet does not reach the lands (see the notes)'
-  if (jump.source === 'lands')
-    return 'derived: from the measured lands contact of the firearm and the entered length'
+  if (jump.source === 'lands') return 'derived: from the measured lands contact of the firearm and the entered length'
   return jump.tag === 'derived'
     ? 'derived: from the entered CBTO and the bullet base-to-ogive against the CIP minimum chamber, assuming the same comparator'
     : `approximate: from COAL and the bullet length; missing: ${jump.missing.join(', ')}`
@@ -494,11 +466,7 @@ export function jumpNote(jump: Seating['jump']): string {
  * Slider range of COAL, mm: from a quarter of the bullet out of the case to a tenth of the bullet
  * length past the larger of L6 and the COAL of leade contact (mouth plus bullet length without L6).
  */
-export function coalRange(
-  chamber: SeatingValues,
-  bullet: BulletDimensions,
-  contactCoal?: number,
-): [number, number] {
+export function coalRange(chamber: SeatingValues, bullet: BulletDimensions, contactCoal?: number): [number, number] {
   const lo = chamber.caseLength + 0.25 * bullet.length
   const top = Math.max(chamber.cartridgeL6 ?? chamber.caseLength + bullet.length, contactCoal ?? 0)
   return [Math.floor(lo * 10) / 10, Math.ceil((top + 0.1 * bullet.length) * 10) / 10]

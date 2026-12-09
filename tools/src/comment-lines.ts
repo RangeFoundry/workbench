@@ -44,11 +44,7 @@ const literals = new Set<SyntaxKind>([
   SyntaxKind.RegularExpressionLiteral,
   SyntaxKind.JsxText,
 ])
-const bodies = new Set<SyntaxKind>([
-  SyntaxKind.Block,
-  SyntaxKind.ArrowFunction,
-  SyntaxKind.FunctionExpression,
-])
+const bodies = new Set<SyntaxKind>([SyntaxKind.Block, SyntaxKind.ArrowFunction, SyntaxKind.FunctionExpression])
 const directive = /^\/[/*]+\s*(<reference|oxlint-|biome-ignore|@ts-|eslint-|@?vitest-environment)/
 const references =
   /https?:\/\/[^\s)>\]'"`]*[^\s)>\]'"`.,;:]|\b10\.\d{4,9}\/[^\s)>\]'"`]*[^\s)>\]'"`.,;:]|#[1-9]\d*\b|\bD\d+\b/g
@@ -64,8 +60,7 @@ function read(source: SourceFile, published: boolean): Scan {
   // shortcut: a doc comment counts as published API when it sits on an `export`-modified declaration or inside one (not in a function body), not what TypeDoc reaches from its entry points; ask TypeDoc when an `export { }` list or a re-export must count
   const visit = (node: Node, outer: boolean): undefined => {
     const exported =
-      outer ||
-      node.forEachChild((child) => child.kind === SyntaxKind.ExportKeyword || undefined) === true
+      outer || node.forEachChild((child) => child.kind === SyntaxKind.ExportKeyword || undefined) === true
     if (exported) for (const doc of node.jsDoc ?? []) docs.add(doc.end)
     if (literals.has(node.kind)) spans.push([node.getStart(source), node.end])
     node.forEachChild((child) => visit(child, exported && !bodies.has(node.kind)))
@@ -120,13 +115,10 @@ function parse(changes: Change[]): [Scan, Scan][] {
     fs: createVirtualFileSystem({ ...files, '/v/tsconfig.json': config }),
   })
   try {
-    const project = api
-      .updateSnapshot({ openProject: '/v/tsconfig.json' })
-      .getProject('/v/tsconfig.json')
+    const project = api.updateSnapshot({ openProject: '/v/tsconfig.json' }).getProject('/v/tsconfig.json')
     return changes.map(({ file }, i) => {
       const workspace = /^[^/]+\/[^/]+(?=\/src\/)/.exec(file)?.[0]
-      const published =
-        workspace !== undefined && existsSync(path.join(root, workspace, 'typedoc.json'))
+      const published = workspace !== undefined && existsSync(path.join(root, workspace, 'typedoc.json'))
       const scan = (side: string) => {
         const source = project?.program.getSourceFile(`/v/${i}/${side}/${path.basename(file)}`)
         if (source === undefined) throw new Error(`TypeScript parsed no ${side} version of ${file}`)
@@ -146,8 +138,7 @@ function multiLine(comments: Comment[]) {
   for (const comment of comments.filter(({ text }) => !directive.test(text))) {
     const run = runs.at(-1)
     const last = run?.at(-1)
-    if (run && last && ownLine(last) && ownLine(comment) && comment.line === last.line + 1)
-      run.push(comment)
+    if (run && last && ownLine(last) && ownLine(comment) && comment.line === last.line + 1) run.push(comment)
     else runs.push([comment])
   }
   const found: { comment: Comment; key: string }[] = []
@@ -164,8 +155,7 @@ function multiLine(comments: Comment[]) {
 }
 
 function kept(was: Comment[], now: Comment[]): Finding[] {
-  const refs = (comments: Comment[]) =>
-    new Set(comments.flatMap(({ text }) => flat(text).match(references) ?? []))
+  const refs = (comments: Comment[]) => new Set(comments.flatMap(({ text }) => flat(text).match(references) ?? []))
   const left = refs(now)
   // a changed link or a deleted comment is a decision to read, a reworded comment that loses one is a slip
   const replaced = [...left].some((reference) => !refs(was).has(reference))
@@ -207,8 +197,7 @@ function check(changes: Change[]): Finding[][] {
   })
 }
 
-export const commentFindings = (file: string, base: string, head: string) =>
-  check([{ file, base, head }])[0] ?? []
+export const commentFindings = (file: string, base: string, head: string) => check([{ file, base, head }])[0] ?? []
 
 if (import.meta.main) {
   const git = (...args: string[]) =>

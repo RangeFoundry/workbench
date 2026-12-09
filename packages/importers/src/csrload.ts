@@ -2,15 +2,7 @@
 
 import type { SessionRecord } from '@rangefoundry/schema'
 import { type Candidate, refuseFile } from './diagnostics.ts'
-import {
-  clip,
-  elements,
-  type GrtLoadRead,
-  type LoadDiagnostic,
-  named,
-  readLoadInput,
-  unescaped,
-} from './grtload.ts'
+import { clip, elements, type GrtLoadRead, type LoadDiagnostic, named, readLoadInput, unescaped } from './grtload.ts'
 import { idOfKey } from './record-ids.ts'
 import { readDecimal } from './text.ts'
 import { parseXml, type XmlElement } from './xml.ts'
@@ -39,8 +31,7 @@ type ShotString = SessionRecord['data']['strings'][number]
 /** The attributes of `e` that hold a value and are not read, as `at.name`, into `unmapped`. */
 function unreadAttributes(e: XmlElement, at: string, unmapped: Set<string>) {
   for (const [name, value] of Object.entries(e.attributes))
-    if (!readAttributes[e.name]?.includes(name) && !holdsNothing(name, value.trim()))
-      unmapped.add(`${at}.${name}`)
+    if (!readAttributes[e.name]?.includes(name) && !holdsNothing(name, value.trim())) unmapped.add(`${at}.${name}`)
 }
 
 /** The shots of a charge with a velocity above 0, in m/s; each other shot gives a warning. */
@@ -86,8 +77,7 @@ function stringOf(
       code: 'shotsBeyondLimit',
       params: { at, count: shots.length - maxShots, label: labelText, max: maxShots },
     })
-  if (grams === undefined)
-    warnings.push({ code: 'chargeWithoutMass', params: { at, label: labelText } })
+  if (grams === undefined) warnings.push({ code: 'chargeWithoutMass', params: { at, label: labelText } })
   else string.variation = { kind: 'charge', value: { value: grams } }
   return string
 }
@@ -129,9 +119,7 @@ function sessionsOf(
     const data = {
       origin: 'user' as const,
       device: { kind: 'other' as const },
-      strings: strings
-        .slice(0, maxStrings)
-        .map((s) => ({ load: `user:${idOfKey(load.key)}` as const, ...s })),
+      strings: strings.slice(0, maxStrings).map((s) => ({ load: `user:${idOfKey(load.key)}` as const, ...s })),
       provenance: {
         kind: 'measured' as const,
         sources: [{ title: 'Measurements of a ChamberSim Reloaded load file' }],

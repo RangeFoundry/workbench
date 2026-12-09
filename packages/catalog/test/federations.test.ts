@@ -10,12 +10,7 @@ const document = {
   url: 'https://example.org/r.pdf',
   sha256: '0'.repeat(64),
 }
-const fed = (
-  id: string,
-  abbreviation: string,
-  country: string,
-  internationalFederation?: string,
-): Federation => ({
+const fed = (id: string, abbreviation: string, country: string, internationalFederation?: string): Federation => ({
   id,
   name: id,
   abbreviation,
@@ -68,10 +63,7 @@ const disciplines = [disc('world-d', 'world'), disc('nation-d', 'nation', 'world
 const valid = {
   federations,
   disciplines,
-  targetMappings: [
-    map('m1', 'world-d', 'world-event', 5.6),
-    map('m2', 'nation-d', 'national-event'),
-  ],
+  targetMappings: [map('m1', 'world-d', 'world-event', 5.6), map('m2', 'nation-d', 'national-event')],
   targetFaces: [face],
 }
 
@@ -106,11 +98,7 @@ describe('checkFederations across federations', () => {
       checkFederations({
         ...valid,
         federations: [defined(federations[0]), fed('nation', 'N', 'DE', 'nation')],
-        disciplines: [
-          disc('world-d', 'world'),
-          disc('nation-d', 'nation', 'nation-d'),
-          disc('x', 'nation', 'gone'),
-        ],
+        disciplines: [disc('world-d', 'world'), disc('nation-d', 'nation', 'nation-d'), disc('x', 'nation', 'gone')],
       }),
     ).toEqual([
       'federations/nation.json: internationalFederation "nation" is no international federation',

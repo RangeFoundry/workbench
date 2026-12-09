@@ -21,10 +21,7 @@ export interface PowderFitRequest {
 }
 
 /** `sensitivity` in 1/K below and above the load's propellant temperature; `load` itself without a value above 0. */
-export const withSensitivity = (
-  load: InteriorLoad,
-  sensitivity: number | undefined,
-): InteriorLoad =>
+export const withSensitivity = (load: InteriorLoad, sensitivity: number | undefined): InteriorLoad =>
   sensitivity && sensitivity > 0
     ? {
         ...load,
@@ -41,9 +38,7 @@ export const withSensitivity = (
 
 /** `one`: one powder temperature; `sensitivity`: two or more but no sensitivity on the load. */
 export function temperatureFit(load: InteriorLoad, strings: readonly ChronographString[]) {
-  const temperatures = new Set(
-    strings.map((s) => s.propellantTemperature ?? load.propellantTemperature),
-  )
+  const temperatures = new Set(strings.map((s) => s.propellantTemperature ?? load.propellantTemperature))
   const t = load.propellant.temperatureSensitivity
   if (temperatures.size < 2) return 'one'
   return t && (t.cold !== 0 || t.hot !== 0) ? 'fit' : 'sensitivity'
@@ -139,10 +134,7 @@ export function powderFitRunner(create: () => Worker, show: (s: PowderFitState) 
 }
 
 /** One at a time, only the last request waiting; a failed worker is replaced. */
-export function handCurveRunner(
-  create: () => Worker,
-  show: (curve: HandPoint[] | undefined) => void,
-) {
+export function handCurveRunner(create: () => Worker, show: (curve: HandPoint[] | undefined) => void) {
   let worker: Worker | undefined
   let id = 0
   // replies to requests up to this id are dropped: the values went back to the fit after them

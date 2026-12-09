@@ -11,10 +11,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 
 /** A cartridge design in the browser store, as the designer saves it (no base record, so every value is an override): a record's side values without the chamber's bore diameter F, bore area Q and twist u. */
 async function seedDesign(page: Page) {
-  const record = await page.evaluate(
-    async (file) => (await fetch(file)).json(),
-    based('/api/cartridges/308-win.json'),
-  )
+  const record = await page.evaluate(async (file) => (await fetch(file)).json(), based('/api/cartridges/308-win.json'))
   const lacking = ['F', 'Q', 'u']
   const values = record.values.filter(
     (v: { side?: string; symbol: string; variant?: string }) =>
@@ -119,9 +116,7 @@ test('a cartridge design fills the fields it covers, draws the figure and is nam
   await expect(page.locator('.report-inputs')).toContainText('Mine 7.8 (user design)')
 })
 
-test('a load saved on a design keeps the design by reference and reopens with it', async ({
-  page,
-}) => {
+test('a load saved on a design keeps the design by reference and reopens with it', async ({ page }) => {
   // a native picker cannot be driven: the file goes to the origin private file system
   await page.addInitScript(() => {
     ;(window as unknown as Record<string, unknown>).showSaveFilePicker = async () =>
@@ -143,29 +138,22 @@ test('a load saved on a design keeps the design by reference and reopens with it
         r.onsuccess = () => ok(r.result)
         r.onerror = () => no(r.error)
       })
-      const all: { kind: string; name: string; data: { cartridge?: string } }[] = await new Promise(
-        (ok, no) => {
-          const r = db.transaction('records').objectStore('records').getAll()
-          r.onsuccess = () => ok(r.result)
-          r.onerror = () => no(r.error)
-        },
-      )
+      const all: { kind: string; name: string; data: { cartridge?: string } }[] = await new Promise((ok, no) => {
+        const r = db.transaction('records').objectStore('records').getAll()
+        r.onsuccess = () => ok(r.result)
+        r.onerror = () => no(r.error)
+      })
       db.close()
       return all.filter((r) => r.kind === 'load')
     }, 'rangefoundry-user-data')
-  await expect
-    .poll(async () => (await stored())[0]?.data.cartridge)
-    .toBe('user:6f0f4d3e-0a43-4a43-9a3d-3a2f2e1f0c21')
+  await expect.poll(async () => (await stored())[0]?.data.cartridge).toBe('user:6f0f4d3e-0a43-4a43-9a3d-3a2f2e1f0c21')
   const { name } = defined((await stored())[0])
 
   // another load, then the saved one: the design is back, from the design's own values
   await page.goto('./workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   const field = (label: RegExp) => form.getByRole('textbox', { name: label })
   await expect(
     page.locator('.seating-figure svg[aria-labelledby]').filter({ visible: true }).first(),

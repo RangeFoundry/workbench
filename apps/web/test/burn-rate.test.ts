@@ -16,10 +16,7 @@ import {
   vivacityWindow,
 } from '../src/lib/burn-rate.ts'
 
-const record = (
-  vivacity: { value: number; standardUncertainty?: number },
-  exponent = 1,
-): Powder => ({
+const record = (vivacity: { value: number; standardUncertainty?: number }, exponent = 1): Powder => ({
   id: 'p',
   manufacturer: 'm',
   name: 'N',
@@ -68,10 +65,7 @@ describe('burn-rate rows', () => {
       kind: 'shotgun',
       reason: 'Not a metallic-cartridge powder',
     })
-    expect(classifyPowder({ ...unfitted, scope: ['rifle', 'shotgun'] })).toHaveProperty(
-      'kind',
-      'none',
-    )
+    expect(classifyPowder({ ...unfitted, scope: ['rifle', 'shotgun'] })).toHaveProperty('kind', 'none')
   })
 })
 
@@ -90,8 +84,7 @@ describe('typed model parameters', () => {
       formZ1: 0.8,
     })
     if (!isFitted(fromRecord) || !typed || !isFitted(typed)) throw new Error('no curve')
-    for (const z of [0, 0.3, 0.9])
-      expect(curveAt(typed, z).value).toBeCloseTo(curveAt(fromRecord, z).value, 12)
+    for (const z of [0, 0.3, 0.9]) expect(curveAt(typed, z).value).toBeCloseTo(curveAt(fromRecord, z).value, 12)
     expect(curveAt(typed, 0.5).low).toBeUndefined()
   })
 
@@ -121,9 +114,7 @@ describe('the log scale of the burn rates', () => {
     // one value: one step on
     expect(rateDomain([row(2)])).toEqual([2, 5])
     // rows without a rate
-    expect(rateDomain([{ id: 'x', manufacturer: 'm', manufacturerName: 'M', name: 'N' }])).toEqual([
-      1, 10,
-    ])
+    expect(rateDomain([{ id: 'x', manufacturer: 'm', manufacturerName: 'M', name: 'N' }])).toEqual([1, 10])
   })
 
   it('ticks every step from end to end', () => {

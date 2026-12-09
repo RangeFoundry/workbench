@@ -64,17 +64,13 @@ describe('the reasons of a table import in words', () => {
     expect(await first(['Foo,Bar', 'A,10'], 'bullet', 'rejected')).toBe(
       'No column is mapped to Name, Diameter, Mass. Map a column to each or read the file as another kind.',
     )
-    expect(
-      await first(['Name,Case length,Max pressure (atm)', 'C0,51,4000'], 'cartridge', 'rejected'),
-    ).toBe(
+    expect(await first(['Name,Case length,Max pressure (atm)', 'C0,51,4000'], 'cartridge', 'rejected')).toBe(
       'Max pressure: the header names a unit other than bar, psi, MPa, kpsi. Choose the unit of the column.',
     )
     expect(await first(['Name,Grain form', 'P2,pellet'], 'powder', 'warning')).toBe(
       'Grain form "pellet" is not one of ball, extruded, flake, other. The value is left out; change the cell to keep it.',
     )
-    expect(
-      await first([header, 'B1,M1,7.82,175,0.5', 'B1,M1,7.82,175,0.6'], 'bullet', 'warning'),
-    ).toBe(
+    expect(await first([header, 'B1,M1,7.82,175,0.5', 'B1,M1,7.82,175,0.6'], 'bullet', 'warning')).toBe(
       'Rows 2 and 3 give the same name, maker, diameter and mass, so one id: only row 2 is imported. Change the name, maker, diameter or mass of row 3 to import it as a record of its own.',
     )
   })

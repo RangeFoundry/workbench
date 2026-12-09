@@ -10,9 +10,7 @@ import { fp40, options, sp20 } from './fit-rows.ts'
 import { cliRoot, fixtureRoot, recordRoots, records, rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 // the priors are medians over every powder with a thermochemistry, so the catalogue copy keeps none: only the fixture powders count
@@ -24,9 +22,7 @@ cpSync(recordRoots[0] as string, catalog, {
 const demo = { ...options, records: [catalog, fixtureRoot, cliRoot] }
 const sp30 = 'fixture-powder-sp30'
 /** The fixture records with each powder's energy, burn coefficient and, where given, pressure exponent set as given. */
-const plant = (
-  values: Record<string, [energy: number, vivacity: number, pressureExponent?: number]>,
-) => {
+const plant = (values: Record<string, [energy: number, vivacity: number, pressureExponent?: number]>) => {
   const powders = new Map(records.powders)
   for (const [id, [energy, vivacity, exponent]] of Object.entries(values)) {
     const p = records.powders.get(id)
@@ -80,10 +76,7 @@ describe('--energy prior', { timeout: 120_000 }, () => {
 
   it('screens a fit with --energy prior under the version of a full run with it', async () => {
     const rows = writeRows(rowsCsv(training(sp30), truth))
-    const saved = writeRows(
-      JSON.stringify(await fit({ ...demo, rows, energy: 'prior' })),
-      'fit.json',
-    )
+    const saved = writeRows(JSON.stringify(await fit({ ...demo, rows, energy: 'prior' })), 'fit.json')
     const on = { ...demo, rows, split: 'training' } as const
     const full = await verify({ ...on, params: 'fit-on-training', energy: 'prior' })
     expect((await verify({ ...on, fit: saved })).screen?.version).toBe(full.modelVersion)
@@ -188,9 +181,7 @@ describe('--energy prior on bad input and the model version', { timeout: 120_000
 
   it('is bad input without a powder record with a thermochemistry', async () => {
     const rows = writeRows(rowsCsv(training(fp40), truth))
-    await expect(fit({ ...demo, rows, records: [catalog], energy: 'prior' })).rejects.toThrow(
-      DataError,
-    )
+    await expect(fit({ ...demo, rows, records: [catalog], energy: 'prior' })).rejects.toThrow(DataError)
   })
 
   it('has another model version when a prior from a powder the rows do not name changes', async () => {
@@ -255,9 +246,7 @@ function withEnergies(energies: Record<string, number>): string {
 }
 
 /** The single/ball family of five reference powders. */
-function expectSingleBall(
-  family: NonNullable<FitResult['energyFamily']>['families'][string] | undefined,
-) {
+function expectSingleBall(family: NonNullable<FitResult['energyFamily']>['families'][string] | undefined) {
   expect(family?.powders).toBe(5)
   expect(family?.impetus).toBeCloseTo(860000, 0)
   // 1.4826 times the median of |ln(impetus / 860,000)|, 0.025318
@@ -289,10 +278,7 @@ describe('--energy family with five reference powders', { timeout: 120_000 }, ()
     // impetus (gamma - 1) E of single/ball: 817,000 838,500 860,000 870,000 900,000 J/kg; fp40 (double/extruded, 849,250) joins only the pooled center
     const energies = { sp21: 3.8e6, sp22: 3.9e6, sp25: 4.0e6, sp30: 3.48e6, sp31: 3.6e6 }
     const roots = [recordRoots[0] as string, fixtureRoot, withEnergies(energies)]
-    const reference = [
-      fp40,
-      ...Object.keys(energies).map((name) => `fixture-powder-${name}`),
-    ].flatMap((powder) =>
+    const reference = [fp40, ...Object.keys(energies).map((name) => `fixture-powder-${name}`)].flatMap((powder) =>
       referenceLoads.flatMap(([cartridge, bullet]) =>
         // repeated charges reuse the model runs of the fit, which keeps the test near 5 s
         [2.0, 2.0, 2.0, 2.4, 2.4].map((charge) => ({

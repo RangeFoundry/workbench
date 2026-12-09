@@ -32,10 +32,7 @@ async function stored(id: string | undefined) {
 }
 
 /** A record not found leaves its field blank. */
-async function sourceOf(
-  sheet: TargetSheet,
-  group: ShotGroup | undefined,
-): Promise<ZeroTargetSource> {
+async function sourceOf(sheet: TargetSheet, group: ShotGroup | undefined): Promise<ZeroTargetSource> {
   const load = await stored(sheet.load)
   const data = load?.kind === 'load' ? load.data : undefined
   const cartridgeRef = data?.cartridge
@@ -44,9 +41,7 @@ async function sourceOf(
     own(cartridgeRef)
       ? stored(own(cartridgeRef))
       : cartridgeRef
-        ? fetchRecord<{ name?: string | undefined }>('cartridges', cartridgeRef).catch(
-            () => undefined,
-          )
+        ? fetchRecord<{ name?: string | undefined }>('cartridges', cartridgeRef).catch(() => undefined)
         : undefined,
     stored(own(sessionRefOf(group))),
   ])
@@ -112,10 +107,7 @@ export function ZeroTargetMenu({
 
   async function save(blank: boolean) {
     const s = markup(await sourceFor(blank))
-    download(
-      new Blob([s], { type: 'image/svg+xml' }),
-      blank ? 'zero-target-blank.svg' : 'zero-target.svg',
-    )
+    download(new Blob([s], { type: 'image/svg+xml' }), blank ? 'zero-target-blank.svg' : 'zero-target.svg')
   }
 
   return (
@@ -128,9 +120,7 @@ export function ZeroTargetMenu({
         <Menu.Dropdown>
           <Menu.Item
             onClick={() => printTarget(false)}
-            title={t(
-              "A4 grid target with corner marks for the photo, the fields from this sheet's load and group",
-            )}
+            title={t("A4 grid target with corner marks for the photo, the fields from this sheet's load and group")}
           >
             {t('Print zero target')}
           </Menu.Item>

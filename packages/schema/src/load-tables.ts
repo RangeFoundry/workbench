@@ -35,8 +35,10 @@ const loadTablesParser = z.record(z.string().min(1), loadTable)
  * `load-tables.json`: the listed load tables by the name of their row file.
  * Inferred type: {@link LoadTables}.
  */
-export const loadTables: z.ZodRecord<z.ZodString, typeof loadTable> =
-  loadTablesParser satisfies Exact<typeof loadTables, typeof loadTablesParser>
+export const loadTables: z.ZodRecord<z.ZodString, typeof loadTable> = loadTablesParser satisfies Exact<
+  typeof loadTables,
+  typeof loadTablesParser
+>
 
 /** The listed load tables by row file. */
 export type LoadTables = z.infer<typeof loadTables>

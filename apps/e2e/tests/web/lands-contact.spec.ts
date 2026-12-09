@@ -34,17 +34,11 @@ async function chooseFirearm(page: Page, name: string) {
   await page.getByRole('option', { name }).click()
 }
 
-test("a firearm's lands contact gives the jump of the bullet it was measured with only", async ({
-  page,
-}) => {
+test("a firearm's lands contact gives the jump of the bullet it was measured with only", async ({ page }) => {
   await gotoHydrated(page, '/firearms')
   await putRecords(page, [
     firearm(landsRifle, 'Lands rifle', 'catalogue:fixture-bullet-168'),
-    firearm(
-      '00000000-0000-4000-8000-00000000000b',
-      'Other bullet rifle',
-      'catalogue:fixture-bullet-150',
-    ),
+    firearm('00000000-0000-4000-8000-00000000000b', 'Other bullet rifle', 'catalogue:fixture-bullet-150'),
   ])
   // the editor shows the contact's lengths and the bullet it names
   await gotoHydrated(page, `/firearms?record=${landsRifle}`)

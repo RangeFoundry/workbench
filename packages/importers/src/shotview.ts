@@ -71,14 +71,10 @@ export function parseShotView(text: string, options: ChronoParserOptions = {}): 
   const unit = resolveUnit(unitText, options, warnings)
 
   const nameLine = lines.slice(0, h).find((l) => l.trim()) ?? ''
-  const name = nameLine.trim().startsWith('"')
-    ? splitDelimited(nameLine)[0]
-    : withoutTrailingCommas(nameLine).trim()
+  const name = nameLine.trim().startsWith('"') ? splitDelimited(nameLine)[0] : withoutTrailingCommas(nameLine).trim()
 
   // only rows after the header can hold quoted line breaks; blank lines become empty rows
-  const rows = joinQuotedLines(lines.slice(h + 1), ',').map(({ text: row }) =>
-    row.trim() ? splitDelimited(row) : [],
-  )
+  const rows = joinQuotedLines(lines.slice(h + 1), ',').map(({ text: row }) => (row.trim() ? splitDelimited(row) : []))
   // the first `-` row ends the shots
   const { shots, values, flags, footer } = readShotRows(rows, unitText, unit, (c) => c[0] === '-')
 

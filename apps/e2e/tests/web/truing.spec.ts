@@ -11,9 +11,7 @@ const trajectoryHeights = (page: Page) =>
     .getByRole('table', { name: /^Trajectory: / })
     .locator('tbody tr')
     .evaluateAll((rows: HTMLTableRowElement[]) =>
-      Object.fromEntries(
-        rows.map((r) => [r.cells[0]?.textContent ?? '', Number(r.cells[1]?.textContent)]),
-      ),
+      Object.fromEntries(rows.map((r) => [r.cells[0]?.textContent ?? '', Number(r.cells[1]?.textContent)])),
     )
 
 test('a truing session: plan, entry and result, axe clean in light and dark', async ({ page }) => {
@@ -49,9 +47,7 @@ test('a truing session: plan, entry and result, axe clean in light and dark', as
   // entry: the nominal heights with their deviation, the chronograph at the nominal speed
   for (const [i, range] of distances.entries()) {
     await session.getByLabel(`Mean, row ${i + 1} (cm)`).fill(String(heights[range]))
-    await session
-      .getByLabel(`Deviation of one shot, row ${i + 1} (cm)`)
-      .fill(String(Number(range) * 0.02))
+    await session.getByLabel(`Deviation of one shot, row ${i + 1} (cm)`).fill(String(Number(range) * 0.02))
   }
   await session.getByLabel(/^Chronograph mean/).fill(String(velocity))
 

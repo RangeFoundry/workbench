@@ -13,9 +13,7 @@ type RecordIds = {
 }
 
 /** The ids of the referenced kinds in `bundle`. */
-export function recordIds(
-  bundle: Pick<Bundle, 'cartridges' | 'cases' | 'loads' | 'manufacturers'>,
-): RecordIds {
+export function recordIds(bundle: Pick<Bundle, 'cartridges' | 'cases' | 'loads' | 'manufacturers'>): RecordIds {
   return {
     cartridges: new Set(bundle.cartridges.map((c) => c.id)),
     cases: new Set(bundle.cases.map((c) => c.id)),
@@ -31,14 +29,12 @@ export function checkCartridgeReferences(
   errors: string[],
 ): void {
   const unknown = (dir: string, id: string, cartridge: string, found: string | undefined) => {
-    if (!ids.cartridges.has(found ?? cartridge))
-      errors.push(`${dir}/${id}.json: unknown cartridge "${cartridge}"`)
+    if (!ids.cartridges.has(found ?? cartridge)) errors.push(`${dir}/${id}.json: unknown cartridge "${cartridge}"`)
   }
   for (const r of bundle.firings) unknown('firings', r.id, r.cartridge, undefined)
   // a case, a capacity and a load name their cartridge by reference
   for (const c of bundle.cases) unknown('cases', c.id, c.cartridge, parseRef(c.cartridge)?.id)
-  for (const c of bundle.capacities)
-    unknown('capacities', c.id, c.cartridge, parseRef(c.cartridge)?.id)
+  for (const c of bundle.capacities) unknown('capacities', c.id, c.cartridge, parseRef(c.cartridge)?.id)
   for (const l of bundle.loads) unknown('loads', l.id, l.cartridge, parseRef(l.cartridge)?.id)
   checkListedCartridges(bundle.powders, ids, errors)
 }
@@ -47,8 +43,7 @@ export function checkCartridgeReferences(
 function checkListedCartridges(powders: Bundle['powders'], ids: RecordIds, errors: string[]) {
   for (const p of powders)
     for (const c of p.listedCartridges ?? [])
-      if (!ids.cartridges.has(c))
-        errors.push(`powders/${p.id}.json: unknown listed cartridge "${c}"`)
+      if (!ids.cartridges.has(c)) errors.push(`powders/${p.id}.json: unknown listed cartridge "${c}"`)
 }
 
 /** The bullet and powder of every load that names a record. */
@@ -69,10 +64,7 @@ export function checkLoadComponentReferences(
 }
 
 /** The primer of every load that names one. */
-export function checkLoadPrimerReferences(
-  bundle: Pick<Bundle, 'loads' | 'primers'>,
-  errors: string[],
-): void {
+export function checkLoadPrimerReferences(bundle: Pick<Bundle, 'loads' | 'primers'>, errors: string[]): void {
   const known = new Set(bundle.primers.map((p) => p.id))
   for (const l of bundle.loads) {
     const record = l.primer?.record
@@ -82,10 +74,7 @@ export function checkLoadPrimerReferences(
 }
 
 /** The capacity of every load that names one. */
-export function checkLoadCapacityReferences(
-  bundle: Pick<Bundle, 'loads' | 'capacities'>,
-  errors: string[],
-): void {
+export function checkLoadCapacityReferences(bundle: Pick<Bundle, 'loads' | 'capacities'>, errors: string[]): void {
   const known = new Set(bundle.capacities.map((c) => c.id))
   for (const l of bundle.loads)
     if (l.capacity !== undefined && !known.has(parseRef(l.capacity)?.id ?? l.capacity))
@@ -106,9 +95,7 @@ export function checkDefaultCapacityReferences(
     const named = c.defaults?.capacity
     if (named !== undefined) checkNamedDefault(c.id, named, known, errors)
     else if (singleRoot && withCapacity.has(c.id))
-      errors.push(
-        `cartridges/${c.id}.json: has a capacity that is no estimate and names no default capacity`,
-      )
+      errors.push(`cartridges/${c.id}.json: has a capacity that is no estimate and names no default capacity`)
   }
 }
 
@@ -138,9 +125,7 @@ export function checkLoadCaseReferences(
   ids: RecordIds,
   errors: string[],
 ): void {
-  const cartridgeOfCase = new Map(
-    bundle.cases.map((c) => [c.id, parseRef(c.cartridge)?.id ?? c.cartridge]),
-  )
+  const cartridgeOfCase = new Map(bundle.cases.map((c) => [c.id, parseRef(c.cartridge)?.id ?? c.cartridge]))
   for (const l of bundle.loads) {
     const record = l.case?.record
     if (record === undefined) continue
@@ -152,23 +137,15 @@ export function checkLoadCaseReferences(
 }
 
 /** The session of every load that names one. */
-export function checkLoadSessionReferences(
-  bundle: Pick<Bundle, 'loads' | 'chronoSessions'>,
-  errors: string[],
-): void {
+export function checkLoadSessionReferences(bundle: Pick<Bundle, 'loads' | 'chronoSessions'>, errors: string[]): void {
   const known = new Set(bundle.chronoSessions.map((s) => s.id))
   for (const l of bundle.loads)
     for (const ref of l.sessions ?? [])
-      if (!known.has(parseRef(ref)?.id ?? ref))
-        errors.push(`loads/${l.id}.json: unknown session "${ref}"`)
+      if (!known.has(parseRef(ref)?.id ?? ref)) errors.push(`loads/${l.id}.json: unknown session "${ref}"`)
 }
 
 /** The load of every shot string of a chronograph session. */
-export function checkLoadReferences(
-  bundle: Pick<Bundle, 'chronoSessions'>,
-  ids: RecordIds,
-  errors: string[],
-): void {
+export function checkLoadReferences(bundle: Pick<Bundle, 'chronoSessions'>, ids: RecordIds, errors: string[]): void {
   for (const session of bundle.chronoSessions) {
     for (const string of session.strings) {
       if (!ids.loads.has(parseRef(string.load)?.id ?? string.load)) {
@@ -182,17 +159,13 @@ export function checkLoadReferences(
 type MakerCheck = (where: string, field: string, id: string | undefined) => void
 
 /** The manufacturers a load names: a described bullet or powder and the case. */
-function checkLoadMakers(
-  l: Pick<Bundle['loads'][number], 'id' | 'bullet' | 'powder' | 'case'>,
-  check: MakerCheck,
-) {
+function checkLoadMakers(l: Pick<Bundle['loads'][number], 'id' | 'bullet' | 'powder' | 'case'>, check: MakerCheck) {
   const named = [
     ['bullet.manufacturer', typeof l.bullet === 'object' ? l.bullet.manufacturer : undefined],
     ['powder.manufacturer', typeof l.powder === 'object' ? l.powder.manufacturer : undefined],
     ['case.manufacturer', l.case?.manufacturer],
   ] as const
-  for (const [field, maker] of named)
-    check(`loads/${l.id}.json`, field, maker && parseRef(maker)?.id)
+  for (const [field, maker] of named) check(`loads/${l.id}.json`, field, maker && parseRef(maker)?.id)
 }
 
 /** The manufacturer of every powder, primer, bullet and case, and the case manufacturer of a capacity. */
@@ -203,8 +176,7 @@ function checkComponentMakers(
   for (const p of bundle.powders) check(`powders/${p.id}.json`, 'manufacturer', p.manufacturer)
   for (const p of bundle.primers) check(`primers/${p.id}.json`, 'manufacturer', p.manufacturer)
   for (const b of bundle.bullets) check(`bullets/${b.id}.json`, 'manufacturer', b.manufacturer)
-  for (const c of bundle.cases)
-    check(`cases/${c.id}.json`, 'manufacturer', parseRef(c.manufacturer)?.id)
+  for (const c of bundle.cases) check(`cases/${c.id}.json`, 'manufacturer', parseRef(c.manufacturer)?.id)
   for (const c of bundle.capacities)
     check(
       `capacities/${c.id}.json`,
@@ -215,17 +187,13 @@ function checkComponentMakers(
 
 /** Of every powder (and of its burn-rate charts), primer, bullet, case and listed load table, the case manufacturer of a capacity, the device manufacturer of a chronograph session and the manufacturers a load names (a described bullet or powder and the case). */
 export function checkManufacturerReferences(
-  bundle: Pick<
-    Bundle,
-    'powders' | 'primers' | 'bullets' | 'cases' | 'capacities' | 'chronoSessions' | 'loads'
-  >,
+  bundle: Pick<Bundle, 'powders' | 'primers' | 'bullets' | 'cases' | 'capacities' | 'chronoSessions' | 'loads'>,
   loadTables: LoadTables | undefined,
   ids: RecordIds,
   errors: string[],
 ): void {
   const check: MakerCheck = (where, field, id) => {
-    if (id !== undefined && !ids.manufacturers.has(id))
-      errors.push(`${where}: unknown ${field} "${id}"`)
+    if (id !== undefined && !ids.manufacturers.has(id)) errors.push(`${where}: unknown ${field} "${id}"`)
   }
   checkComponentMakers(bundle, check)
   for (const p of bundle.powders)

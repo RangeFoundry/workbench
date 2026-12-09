@@ -3,8 +3,7 @@ import type { Settings } from '../settings.ts'
 import { type InteriorLoad, type InteriorOptions, type InteriorResult, interior } from './model.ts'
 
 /** SI units: the `InteriorLoad` fields except chamber, barrel, bullet and start pressure. */
-export interface ShotshellLoad
-  extends Omit<InteriorLoad, 'chamber' | 'barrel' | 'bullet' | 'startPressure'> {
+export interface ShotshellLoad extends Omit<InteriorLoad, 'chamber' | 'barrel' | 'bullet' | 'startPressure'> {
   chamber: {
     /** Powder space: hull volume behind the seated wad, m3. */
     volume: number
@@ -40,10 +39,7 @@ const pos = (v: number) => Number.isFinite(v) && v > 0
 const nonNeg = (v: number) => Number.isFinite(v) && v >= 0
 
 /** Runs `interior` on the mapped load; every result is labeled experimental. */
-export function shotshellInterior(
-  load: ShotshellLoad,
-  options: Settings<InteriorOptions> = {},
-): ShotshellResult {
+export function shotshellInterior(load: ShotshellLoad, options: Settings<InteriorOptions> = {}): ShotshellResult {
   const checks: [string, boolean][] = [
     ['chamber.boreDiameter', pos(load.chamber.boreDiameter)],
     ['wadTravel', pos(load.wadTravel)],

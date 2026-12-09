@@ -95,9 +95,7 @@ export function densityAltitude(air: Air): number {
 /** Density of moist air as an ideal mixture of dry air and water vapor, kg/m3. */
 export function airDensity(air: Air): number {
   const e = air.humidity * saturationVapourPressure(air.temperature)
-  return (
-    (air.pressure - e) / (icao.gasConstant * air.temperature) + e / (vapourGas * air.temperature)
-  )
+  return (air.pressure - e) / (icao.gasConstant * air.temperature) + e / (vapourGas * air.temperature)
 }
 
 /** Speed of sound in moist air as an ideal mixture of rigid ideal gases, m/s (`apps/docs/docs/models/exterior-atmosphere.md`, "Speed of sound in moist air"). */
@@ -119,8 +117,7 @@ function checkAirValues(air: Air): void {
     })
   if (!(temperature > 0 && Number.isFinite(temperature)))
     throw new InputError({ code: 'temperatureInvalid', params: { temperature } })
-  if (!(humidity >= 0 && humidity <= 1))
-    throw new InputError({ code: 'humidityOutsideUnit', params: { humidity } })
+  if (!(humidity >= 0 && humidity <= 1)) throw new InputError({ code: 'humidityOutsideUnit', params: { humidity } })
   if (!(pressure > humidity * saturationVapourPressure(temperature) && Number.isFinite(pressure)))
     throw new InputError({ code: 'pressureInvalid', params: { pressure } })
 }

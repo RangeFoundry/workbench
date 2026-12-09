@@ -73,9 +73,9 @@ function percentTarget(
   | { refusal: ReturnType<typeof unprocessableAnswer> } {
   const target: ChargeTarget = { kind: requested.kind, value: requested.value }
   if (requested.unit !== 'percentOfLimit') return { target }
-  const compared = (
-    limitCheck(emptyPressureRange, cartridge, undefined, body.pressureLimit).limits ?? []
-  ).filter((l) => l.compared && l.pressure !== undefined)
+  const compared = (limitCheck(emptyPressureRange, cartridge, undefined, body.pressureLimit).limits ?? []).filter(
+    (l) => l.compared && l.pressure !== undefined,
+  )
   const [found] = compared
   if (found?.pressure === undefined)
     return {
@@ -101,10 +101,7 @@ function percentTarget(
 }
 
 /** The 422 body of a target the solver did not reach, with the requested targets and the reachable values. */
-function unreachedAnswer(
-  solution: Extract<Results['chargeSolve'], { reached: false }>,
-  targets: object,
-) {
+function unreachedAnswer(solution: Extract<Results['chargeSolve'], { reached: false }>, targets: object) {
   const { failure } = solution
   return unprocessableAnswer(
     solution.reason,
@@ -226,14 +223,10 @@ export async function runChargeTarget(
   context: ChargeContext,
   body: ChargeBody,
 ): Promise<{ status: 200 | 422; payload: Record<string, unknown> }> {
-  const cartridge =
-    body.cartridge === undefined ? undefined : await context.findCartridge(body.cartridge)
+  const cartridge = body.cartridge === undefined ? undefined : await context.findCartridge(body.cartridge)
   const { bulkDensity: stated, ...propellant } = body.load.propellant
   const { bulkDensity, powder } = await resolvePowder(context.findPowder, body.powder, stated)
-  if (
-    [body.target, body.secondTarget].some((t) => t?.kind === 'loadRatio') &&
-    bulkDensity === undefined
-  )
+  if ([body.target, body.secondTarget].some((t) => t?.kind === 'loadRatio') && bulkDensity === undefined)
     throw new InputError({
       code: 'powderWithoutBulkDensity',
       params: { powder: String(body.powder) },
@@ -243,14 +236,11 @@ export async function runChargeTarget(
   if ('refusal' in targets) return { status: 422, payload: targets.refusal }
   const { chosen } = targets
   const options = m3Options(caps.chargeSteps, body.options)
-  const { solution, targets: named } = await solveTargets(
-    context.compute,
-    { ...body.load, propellant },
-    chosen,
-    { bulkDensity, options },
-  )
-  if (!solution.reached)
-    return { status: 422, payload: unreachedAnswer(solution, named('refusedTarget')) }
+  const { solution, targets: named } = await solveTargets(context.compute, { ...body.load, propellant }, chosen, {
+    bulkDensity,
+    options,
+  })
+  if (!solution.reached) return { status: 422, payload: unreachedAnswer(solution, named('refusedTarget')) }
   // the pressure range, limits and warnings at the solved charge, as `POST /interior` gives them
   const load = { ...body.load, propellant, charge: solution.charge }
   const { result, range } = await context.compute.run({

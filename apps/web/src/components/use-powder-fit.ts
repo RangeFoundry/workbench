@@ -10,15 +10,10 @@ import {
 } from '../lib/powder-fit.ts'
 import { fitStrings, type TuneString } from '../lib/powder-tune.ts'
 
-const fitWorker = () =>
-  new Worker(new URL('../lib/powder-fit.worker.ts', import.meta.url), { type: 'module' })
+const fitWorker = () => new Worker(new URL('../lib/powder-fit.worker.ts', import.meta.url), { type: 'module' })
 
 /** `anyway` lifts the thin and held rules; strings at two or more temperatures fit the temperature factor where the load has a sensitivity; every change drops the running answer. */
-export function usePowderFit(
-  load: InteriorLoad | undefined,
-  strings: readonly TuneString[],
-  anyway = false,
-) {
+export function usePowderFit(load: InteriorLoad | undefined, strings: readonly TuneString[], anyway = false) {
   const [state, setState] = useState<PowderFitState>({ running: false })
   const runner = useRef<ReturnType<typeof powderFitRunner> | undefined>(undefined)
   useEffect(() => {

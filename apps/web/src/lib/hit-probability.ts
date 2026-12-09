@@ -12,9 +12,7 @@ const hitWords = {
   distances: msg('distances must be positive'),
   'group-dispersion': msg('the group dispersion must be positive'),
   'speed-spread': msg('the speed spread must not be negative'),
-  'speed-height': msg(
-    'the height spread from the muzzle speed exceeds the vertical spread of the group',
-  ),
+  'speed-height': msg('the height spread from the muzzle speed exceeds the vertical spread of the group'),
   wind: msg('wind inputs must not be negative'),
   'range-uncertainty': msg('the range uncertainty must not be negative'),
   'semi-axes': msg('the semi-axes must be positive'),
@@ -29,8 +27,7 @@ const isHitCode = (code: string): code is HitIssue['code'] => Object.hasOwn(hitW
 
 /** Why the hit probability failed, in the language shown: its refusal, else the error's text. */
 export function hitFailureText(e: unknown, t: Translator['t'], i18n: I18n): string {
-  if (e instanceof InputError && e.issue && isHitCode(e.issue.code))
-    return t(hitWords[e.issue.code])
+  if (e instanceof InputError && e.issue && isHitCode(e.issue.code)) return t(hitWords[e.issue.code])
   return translateMessage(refusalText(e), i18n)
 }
 

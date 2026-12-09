@@ -25,9 +25,7 @@ async function nothingCut(page: Page) {
 }
 
 for (const width of [1280, 390])
-  test(`at ${width} px the workbench after the fixture load run cuts nothing with the spacing`, async ({
-    page,
-  }) => {
+  test(`at ${width} px the workbench after the fixture load run cuts nothing with the spacing`, async ({ page }) => {
     test.setTimeout(60_000)
     await page.setViewportSize({ width, height: 800 })
     await runSavedLoad(page)
@@ -44,8 +42,7 @@ for (const language of ['en', 'de'] as const)
     page,
   }) => {
     test.setTimeout(60_000)
-    if (language === 'de')
-      await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
+    if (language === 'de') await page.addInitScript((store) => localStorage.setItem(store, 'de'), 'language')
     await page.setViewportSize({ width: 1280, height: 650 })
     await gotoHydrated(page, '/workbench')
     await openSavedLoad(page, language)
@@ -81,8 +78,7 @@ for (const width of [1280, 390])
     await page.setViewportSize({ width, height: 800 })
     await gotoHydrated(page, '/groups')
     // below 48em the group's fields are behind a tab
-    if (width === 1280)
-      for (const axis of ['x', 'y']) await page.getByLabel(`Point of aim ${axis}`).fill('-12.5')
+    if (width === 1280) for (const axis of ['x', 'y']) await page.getByLabel(`Point of aim ${axis}`).fill('-12.5')
     await nothingCut(page)
   })
 
@@ -124,9 +120,7 @@ test('at 320 px the German designers cut nothing with the spacing', async ({ pag
 // a cartridge with a long name and one with many aliases
 for (const id of ['6mm-me-flobert-court', '22-long-rifle'])
   for (const width of [1280, 320])
-    test(`at ${width} px the record page of ${id} cuts nothing with the spacing`, async ({
-      page,
-    }) => {
+    test(`at ${width} px the record page of ${id} cuts nothing with the spacing`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       await gotoHydrated(page, `/cartridges/${id}`)
       await nothingCut(page)

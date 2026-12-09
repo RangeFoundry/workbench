@@ -8,13 +8,7 @@ import {
   moveHighlight,
   searchKey,
 } from '../src/components/record-chooser.tsx'
-import {
-  cartridgeKind,
-  caseKind,
-  firearmKind,
-  powderKind,
-  primerKind,
-} from '../src/components/record-choosers.tsx'
+import { cartridgeKind, caseKind, firearmKind, powderKind, primerKind } from '../src/components/record-choosers.tsx'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { setShownLanguage } from '../src/i18n/shown.ts'
 import { english } from '../src/i18n/translate.ts'
@@ -125,18 +119,14 @@ it('the powder chooser filters by stated use, a powder under each of its uses, a
     { value: 'shotgun', label: 'Shotgun (1)' },
   ])
   expect(rows.filter((r) => use.keep(r, 'rifle')).map((r) => r.id)).toEqual(['r', 'rh'])
-  expect(rows.map((r) => powderKind.unavailable?.(r) !== undefined)).toEqual([
-    false,
-    false,
-    true,
-    false,
-  ])
+  expect(rows.map((r) => powderKind.unavailable?.(r) !== undefined)).toEqual([false, false, true, false])
 })
 
 // invented cartridges, lengths in mm and Pmax in bar
-const cartridge = (
-  over: Partial<CartridgeRow> & Pick<CartridgeRow, 'id' | 'name'>,
-): CartridgeRow => ({ aliases: [], ...over })
+const cartridge = (over: Partial<CartridgeRow> & Pick<CartridgeRow, 'id' | 'name'>): CartridgeRow => ({
+  aliases: [],
+  ...over,
+})
 
 it('the cartridge chooser shows caliber, case type and Pmax, ranks as the API and says when nothing matches', () => {
   const rows = [

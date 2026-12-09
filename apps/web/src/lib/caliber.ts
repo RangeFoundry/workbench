@@ -42,8 +42,7 @@ export function caliberLabel(mm: number | null, unit: 'in' | 'mm'): string {
 }
 
 /** The preset's caliber unit: inches when lengths show in inches. */
-export const caliberUnit = (system: UnitSystem): 'in' | 'mm' =>
-  system.length.symbol === 'in' ? 'in' : 'mm'
+export const caliberUnit = (system: UnitSystem): 'in' | 'mm' => (system.length.symbol === 'in' ? 'in' : 'mm')
 
 /** A diameter (mm) in inches, 3 decimals: ".350", "1.000". */
 function inchLabel(mm: number) {

@@ -3,12 +3,7 @@ import { bulletDimensions, bulletOutline } from '@rangefoundry/svg-drawings/bull
 import { chamberOf } from '@rangefoundry/svg-drawings/seating'
 import { expect, it } from 'vitest'
 import { english } from '../src/i18n/translate.ts'
-import {
-  type BelowMouth,
-  belowMouth,
-  lessBullet,
-  unseatedBecause,
-} from '../src/lib/bullet-below-mouth.ts'
+import { type BelowMouth, belowMouth, lessBullet, unseatedBecause } from '../src/lib/bullet-below-mouth.ts'
 import { designShape } from '../src/lib/bullet-designer.ts'
 import { presetUnits } from '../src/lib/units.ts'
 import { defined } from './defined.ts'
@@ -38,9 +33,7 @@ const typedLength = { ...nameOnly, length: { value: 31 } }
 it('gives no volume for a bullet without a length, and names the length', () => {
   const unseated = estimate(nameOnly, 'dimensions')
   expect(unseated).toEqual({ kind: 'refused', missing: ['bullet length'], because: 'dimensions' })
-  expect(
-    lessBullet({ si: capacity, source: 'capacity' }, unseated, show, english.t),
-  ).toBeUndefined()
+  expect(lessBullet({ si: capacity, source: 'capacity' }, unseated, show, english.t)).toBeUndefined()
 })
 
 it('takes the diameter of the record before the groove diameter', () => {
@@ -62,9 +55,7 @@ it('refuses and names what is missing', () => {
   } as const
   expect(missing(belowMouth({ ...base, groove: undefined }))).toEqual(['bullet diameter'])
   expect(missing(belowMouth({ ...base, chamber: undefined }))).toEqual(['case length L3'])
-  expect(missing(belowMouth({ ...base, chamber: { caseLength: 51.18 } }))).toEqual([
-    'overall length COAL or L6',
-  ])
+  expect(missing(belowMouth({ ...base, chamber: { caseLength: 51.18 } }))).toEqual(['overall length COAL or L6'])
   expect(
     missing(
       belowMouth({
@@ -84,12 +75,7 @@ it('refuses and names what is missing', () => {
 it('subtracts the estimate from the capacity as an approximate default with its interval', () => {
   const unseated = estimate(typedLength, 'dimensions')
   const given = defined(
-    lessBullet(
-      { si: capacity, source: 'case capacity record of X, without the bullet' },
-      unseated,
-      show,
-      english.t,
-    ),
+    lessBullet({ si: capacity, source: 'case capacity record of X, without the bullet' }, unseated, show, english.t),
   )
   if (unseated.kind !== 'estimate') throw new Error('estimate expected')
   expect(given.si).toBeCloseTo(capacity - unseated.volume, 12)
@@ -143,9 +129,7 @@ it('takes the length of a record without a diameter at the groove diameter, not 
 
 it('refuses a length or a diameter that is not positive instead of throwing', () => {
   const missing = (r: BelowMouth) => (r.kind === 'refused' ? r.missing : undefined)
-  expect(missing(estimate({ ...nameOnly, length: { value: 0 } }, 'dimensions'))).toEqual([
-    'bullet length',
-  ])
+  expect(missing(estimate({ ...nameOnly, length: { value: 0 } }, 'dimensions'))).toEqual(['bullet length'])
   expect(
     missing(
       belowMouth({
@@ -235,8 +219,7 @@ const paths = {
       chamber: true,
       cbto: false,
     }),
-  'the seat position is empty': () =>
-    unseatedBecause({ shaped: true, refused: false, chamber: true, cbto: false }),
+  'the seat position is empty': () => unseatedBecause({ shaped: true, refused: false, chamber: true, cbto: false }),
 } as const
 
 it.each(Object.entries(paths))('never leaves the case capacity whole when %s', (name, because) => {

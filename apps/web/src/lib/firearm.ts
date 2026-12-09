@@ -24,9 +24,7 @@ const schemaMessages: Record<string, Message> = {
   'Below the lowest magnification': msg('Below the lowest magnification'),
   'Before the mount date': msg('Before the mount date'),
   'Duplicate id': msg('Duplicate id'),
-  'Name the bullet the lands contact was measured with': msg(
-    'Name the bullet the lands contact was measured with',
-  ),
+  'Name the bullet the lands contact was measured with': msg('Name the bullet the lands contact was measured with'),
   'Not an optic of this firearm': msg('Not an optic of this firearm'),
   'Not a configuration of this firearm': msg('Not a configuration of this firearm'),
   'Only a revolver has this value': msg('Only a revolver has this value'),
@@ -84,12 +82,8 @@ export interface LandsContact {
 
 /** The lands contact of a firearm; undefined without a measured length and the bullet it names. */
 export function landsOf(f: Firearm): LandsContact | undefined {
-  const [baseToOgive, overallLength] = [
-    siOf('length', f.baseToOgiveAtLands),
-    siOf('length', f.overallLengthAtLands),
-  ]
-  if (f.landsBullet === undefined || (baseToOgive === undefined && overallLength === undefined))
-    return undefined
+  const [baseToOgive, overallLength] = [siOf('length', f.baseToOgiveAtLands), siOf('length', f.overallLengthAtLands)]
+  if (f.landsBullet === undefined || (baseToOgive === undefined && overallLength === undefined)) return undefined
   return { bullet: f.landsBullet, baseToOgive, overallLength }
 }
 
@@ -142,10 +136,7 @@ const firearmRow = (id: string, name: string, f: Firearm): FirearmRow => ({
   twist: siOf('length', f.twist),
 })
 
-export const gunPicker = (
-  stored: readonly { id: string; name: string; data: Firearm }[],
-  t: Translator['t'],
-) => ({
+export const gunPicker = (stored: readonly { id: string; name: string; data: Firearm }[], t: Translator['t']) => ({
   rows: stored.map((f) => firearmRow(f.id, f.name, f.data)),
   placeholder: stored.length ? t('Choose a firearm') : t('No firearm in your library yet'),
 })
@@ -208,10 +199,9 @@ export function withCountedRounds(
   if (f.roundCount === undefined) return undefined
   const entries = f.countedSessions ?? []
   const counted = entries.find((c) => c.session === key)?.rounds ?? 0
-  const countedSessions = [
-    ...entries.filter((c) => c.session !== key),
-    { session: key, rounds: counted + n },
-  ].slice(-maxCountedSessions)
+  const countedSessions = [...entries.filter((c) => c.session !== key), { session: key, rounds: counted + n }].slice(
+    -maxCountedSessions,
+  )
   return userRecord.parse({
     ...record,
     saved: now.toISOString(),
@@ -236,12 +226,7 @@ export const countedFor = (f: Firearm, keys: readonly string[]) =>
   (f.countedSessions ?? []).reduce((n, c) => (keys.includes(c.session) ? n + c.rounds : n), 0)
 
 /** Less what log entries of the same match counted (#919); events share `countedSessions` with sessions, so each counts once (#633). */
-export function eventRoundsDue(
-  f: Firearm,
-  event: string,
-  rounds: number,
-  entries: readonly string[] = [],
-) {
+export function eventRoundsDue(f: Firearm, event: string, rounds: number, entries: readonly string[] = []) {
   if (f.roundCount === undefined) return 0
   return Math.max(0, rounds - countedFor(f, [event, ...entries]))
 }
@@ -307,9 +292,7 @@ function* mountedOptics(records: UserRecord[]) {
   for (const r of records) {
     if (r.kind !== 'firearm') continue
     const f = r.data
-    const configs = [...f.configurations].sort(
-      (a, b) => Number(b.id === f.active) - Number(a.id === f.active),
-    )
+    const configs = [...f.configurations].sort((a, b) => Number(b.id === f.active) - Number(a.id === f.active))
     for (const c of configs) for (const [i, m] of c.mounts.entries()) yield { r, f, c, m, i }
   }
 }
@@ -364,9 +347,7 @@ export function clickOptions(records: UserRecord[], t: Translator['t'] = untrans
   return [...mountedOptics(records)].flatMap((x) => {
     const o = x.f.optics.find((y) => y.id === x.m.optic)
     if (!o?.clickValue) return []
-    return [
-      { ...mountOption(x, o.name, t), click: toSi('angle', o.clickValue.value), unit: o.clickUnit },
-    ]
+    return [{ ...mountOption(x, o.name, t), click: toSi('angle', o.clickValue.value), unit: o.clickUnit }]
   })
 }
 
@@ -444,9 +425,7 @@ export function cardFacts(f: Firearm, system: UnitSystem, t: Translator['t']) {
 export function firearmCells(f: Firearm, system: UnitSystem, t: Translator['t']) {
   const { i, config, mount, optic } = firstMount(f)
   return {
-    barrel: f.barrelLength?.value
-      ? formatQuantity('barrelLength', system, toSi('length', f.barrelLength.value))
-      : '',
+    barrel: f.barrelLength?.value ? formatQuantity('barrelLength', system, toSi('length', f.barrelLength.value)) : '',
     twist: f.twist?.value ? formatQuantity('twist', system, toSi('length', f.twist.value)) : '',
     hand: f.twist?.value ? f.twistHand : '',
     optic: mount ? optic?.name || t('Optic') : '',

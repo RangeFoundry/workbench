@@ -90,9 +90,7 @@ describe('POST /exterior/range-strings/plan', () => {
       { shot, clickValue, dispersion, ...defined(candidates[1]) },
       { ...defaults, ...options },
     )
-    expect(body.result[0].plan.parameters.map((p: { name: string }) => p.name)).toContain(
-      'zeroOffset',
-    )
+    expect(body.result[0].plan.parameters.map((p: { name: string }) => p.name)).toContain('zeroOffset')
     expect(body.result[0].plan).toEqual(json(want))
   })
 
@@ -126,8 +124,7 @@ describe('POST /exterior/range-strings/plan', () => {
       options,
     })
     expect(status).toBe(200)
-    const byName = (name: string) =>
-      body.result[0].plan.parameters.find((p: { name: string }) => p.name === name)
+    const byName = (name: string) => body.result[0].plan.parameters.find((p: { name: string }) => p.name === name)
     expect(byName('muzzleVelocity').posteriorSigma).toBeGreaterThan(0)
     expect(byName('dragFactor')).toMatchObject({
       posteriorSigma: null,
@@ -187,10 +184,7 @@ describe('POST /exterior/range-strings/fit', () => {
       options,
     })
     expect(status).toBe(200)
-    const want = fitTruingStrings(
-      { shot, clickValue, entries, chronograph },
-      { ...defaults, ...options },
-    )
+    const want = fitTruingStrings({ shot, clickValue, entries, chronograph }, { ...defaults, ...options })
     expect(body.result).toEqual(json(want))
     const offset = body.result.parameters.find((p: { name: string }) => p.name === 'zeroOffset')
     expect(offset.status).toBe('identified')

@@ -1,11 +1,6 @@
 import type { UserRecord } from '@rangefoundry/schema'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  putRecords,
-  requestPersistentStorage,
-  type StorageFailure,
-  storageFailure,
-} from '@/platform/user-store.ts'
+import { putRecords, requestPersistentStorage, type StorageFailure, storageFailure } from '@/platform/user-store.ts'
 
 /** What the browser holds of the draft shown: nothing yet, a write under way, done or refused. */
 export type Kept = 'blank' | 'saving' | 'saved' | 'failed'
@@ -39,8 +34,7 @@ export function useKeptDraft<K extends UserRecord['kind']>(
     const p = pending.current
     pending.current = undefined
     // another record's refused write is not this one's
-    if (!p)
-      return writing.current.id === current.current ? writing.current.done : Promise.resolve(true)
+    if (!p) return writing.current.id === current.current ? writing.current.done : Promise.resolve(true)
     const done = putRecords([p.record]).then(
       () => {
         if (current.current !== p.record.id) return true

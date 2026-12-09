@@ -101,9 +101,7 @@ describe('recordSensitivity', () => {
     expect(fit?.form).toBe('ball')
     expect(fit?.sensitivity.reference).toBeCloseTo(288.15, 9)
     expect(fit?.sensitivity).toMatchObject({ cold: 0.0012, hot: 0.0027 })
-    expect(recordSensitivity({ grainForm: 'flake' })?.sensitivity.reference).toBe(
-      sensitivityReferenceDefault,
-    )
+    expect(recordSensitivity({ grainForm: 'flake' })?.sensitivity.reference).toBe(sensitivityReferenceDefault)
     expect(recordSensitivity({ grainForm: 'other' })).toBeUndefined()
     expect(recordSensitivity({})).toBeUndefined()
   })

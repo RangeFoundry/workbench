@@ -1,9 +1,4 @@
-import {
-  type InteriorLoad,
-  lbPerSqInToKgPerSqM,
-  type Projectile,
-  type TrajectoryInput,
-} from '@rangefoundry/ballistics'
+import { type InteriorLoad, lbPerSqInToKgPerSqM, type Projectile, type TrajectoryInput } from '@rangefoundry/ballistics'
 import {
   type AnalysisKey,
   analysisKinds,
@@ -74,8 +69,7 @@ export const siValues = {
 }
 
 /** A reference by a plain catalogue id or as given. */
-const reference = (id: unknown) =>
-  typeof id === 'string' && !id.includes(':') ? `catalogue:${id}` : id
+const reference = (id: unknown) => (typeof id === 'string' && !id.includes(':') ? `catalogue:${id}` : id)
 
 /** The data of a user load as the load file holds it, from SI values and plain catalogue ids: the charge as a stored quantity, every other key under `analysis.overrides` in its stored unit (an unknown key as given), the ladder step in its kind's stored unit; other fields pass through. */
 export function loadData(data: {
@@ -92,22 +86,12 @@ export function loadData(data: {
   [key: string]: unknown
 }) {
   // a cartridge without values: a run needs one, and it adds no limit or bore value
-  const {
-    siValues: si = {},
-    cartridge = 'gamma-100-percent',
-    bullet,
-    powder,
-    ladder,
-    ...rest
-  } = data
+  const { siValues: si = {}, cartridge = 'gamma-100-percent', bullet, powder, ladder, ...rest } = data
   const { charge, ...typed } = si
   const overrides = Object.fromEntries(
     Object.entries(typed)
       .filter((e): e is [string, number] => e[1] !== undefined)
-      .map(([k, v]) => [
-        k,
-        Object.hasOwn(analysisKinds, k) ? fromSi(analysisKinds[k as AnalysisKey], v) : v,
-      ]),
+      .map(([k, v]) => [k, Object.hasOwn(analysisKinds, k) ? fromSi(analysisKinds[k as AnalysisKey], v) : v]),
   )
   const { chargeStep, ...shape } = ladder ?? {}
   const step = chargeStep && fromSi(ladderStepKinds[shape.kind ?? 'charge'], chargeStep)

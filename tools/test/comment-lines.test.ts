@@ -5,9 +5,7 @@ const lines = (file: string, base: string, head: string) =>
   commentFindings(file, base, head).map(({ line, error }) => [line, error])
 
 it('fails a new run of two comment lines', () => {
-  expect(lines('apps/web/src/a.ts', 'const a = 1\n', '// one\n// two\nconst a = 1\n')).toEqual([
-    [1, true],
-  ])
+  expect(lines('apps/web/src/a.ts', 'const a = 1\n', '// one\n// two\nconst a = 1\n')).toEqual([[1, true]])
 })
 
 it('does not count a directive line into a run', () => {
@@ -31,8 +29,7 @@ it('passes a multi-line doc comment of the published API only', () => {
 })
 
 it('fails a new multi-line JSX comment and skips JSX text', () => {
-  const head =
-    "export const X = () => (\n  <p>\n    {/* one\n        two */}\n    // Don't\n    // read\n  </p>\n)\n"
+  const head = "export const X = () => (\n  <p>\n    {/* one\n        two */}\n    // Don't\n    // read\n  </p>\n)\n"
   expect(lines('apps/web/src/x.tsx', '', head)).toEqual([[3, true]])
 })
 

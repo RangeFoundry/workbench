@@ -31,8 +31,7 @@ const us = presetUnits('us')
 const si = presetUnits('metric-grams')
 
 /** Label and shown value of each row in a preset. */
-const shown = (rows: FieldRow[], system = grains) =>
-  rows.map((r) => [rowLabel(r, system), rowValue(r, system)])
+const shown = (rows: FieldRow[], system = grains) => rows.map((r) => [rowLabel(r, system), rowValue(r, system)])
 
 const target = targetBullet
 
@@ -58,8 +57,7 @@ it('lists the cavity diameter and a measured cavity depth of a hollow base', () 
 
 it('splits the build into structure, jacket, core and surface, the manufacturer wording as printed on the first', () => {
   const row = (construction: Bullet['construction']) => shown(buildRows(construction))
-  const notes = (construction: Bullet['construction']) =>
-    buildRows(construction).map((r) => rowNotes(r))
+  const notes = (construction: Bullet['construction']) => buildRows(construction).map((r) => rowNotes(r))
   const mapped = { raw: 'Jacketed Lead', core: { material: 'lead' }, jacket: {} } as const
   expect(row(mapped)).toEqual([
     ['Jacket', 'yes'],
@@ -126,10 +124,8 @@ it('shows the jacket wall, core hardness, gas check, driving bands and the deriv
 
 it('names the added construction values in one line', () => {
   expect(
-    constructionRows(
-      { raw: 'x', structure: 'cast', core: { material: 'lead' }, gasCheck: true },
-      linguiOf('en'),
-    )[0]?.text,
+    constructionRows({ raw: 'x', structure: 'cast', core: { material: 'lead' }, gasCheck: true }, linguiOf('en'))[0]
+      ?.text,
   ).toBe('Cast, lead core, gas check')
   expect(
     constructionRows(
@@ -280,9 +276,7 @@ it('names the cartridges the manufacturer lists, by record id where no name is k
     },
     new Map([['308-win', '308 Win.']]),
   )
-  expect(shown(identity.rows)).toEqual([
-    ['Listed by the manufacturer for', '308 Win.; 6-5-creedmoor'],
-  ])
+  expect(shown(identity.rows)).toEqual([['Listed by the manufacturer for', '308 Win.; 6-5-creedmoor']])
   // each a link to its cartridge page
   expect(identity.rows[0]?.links).toEqual([
     { href: '/cartridges/308-win', text: '308 Win.' },
@@ -326,9 +320,7 @@ it('gives the aliases, the composition and the computed thermochemistry with its
     ['Molar mass', '23.7 kg/kmol'],
     ['Covolume', '0.001 m³/kg'],
   ])
-  expect(rowNotes(defined(thermo.rows[2]))).toEqual([
-    'Over the composition ranges: 900000 to 1100000.',
-  ])
+  expect(rowNotes(defined(thermo.rows[2]))).toEqual(['Over the composition ranges: 900000 to 1100000.'])
 })
 
 it('rounds a value row to significant digits when asked', () => {
@@ -339,10 +331,7 @@ it('rounds a value row to significant digits when asked', () => {
   expect(rowValue(row, grains)).toBe('0.981 bar')
   expect(rowValue(row, us)).toBe('14.2 psi')
   expect(
-    rowValue(
-      { label: verbatim('Stress'), value: { quantity: 'pressure', si: 0, significantDigits: 3 } },
-      grains,
-    ),
+    rowValue({ label: verbatim('Stress'), value: { quantity: 'pressure', si: 0, significantDigits: 3 } }, grains),
   ).toBe('0 bar')
 })
 
@@ -354,10 +343,7 @@ it('rounds a fitted value to its interval: two significant digits, the percent w
   expect(plain(intervalText(0.61237, 0.03))).toBe('0.612 ± 0.030 (± 4.9 %)')
   expect(intervalText(0.5, undefined)).toBe('0.5')
   // one breaking space: before the percent
-  expect(intervalText(0.61237, 0.03).split(' ')).toEqual([
-    '0.612\u00a0±\u00a00.030',
-    '(±\u00a04.9\u00a0%)',
-  ])
+  expect(intervalText(0.61237, 0.03).split(' ')).toEqual(['0.612\u00a0±\u00a00.030', '(±\u00a04.9\u00a0%)'])
 })
 
 it('gives the fitted values with intervals, the fixed inputs from their stored units and the burn form by symbol', () => {
@@ -404,9 +390,7 @@ it('gives the fitted values with intervals, the fixed inputs from their stored u
     ['Pressure exponent', '1'],
     ['Bore resistance', '4.20 bar'],
   ])
-  expect(
-    burnFormRows(p).map((r) => [r.symbol, sayLingui(linguiOf('en'), r.label), r.text]),
-  ).toEqual([
+  expect(burnFormRows(p).map((r) => [r.symbol, sayLingui(linguiOf('en'), r.label), r.text])).toEqual([
     ['a', 'Burn form a', '0'],
     ['m', 'Burn form m', '0.5'],
     ['q', 'Burn form q', '0.5'],
@@ -437,37 +421,18 @@ it('gives the fitted values with intervals, the fixed inputs from their stored u
 
 it('the bullet strip has diameter, mass, length, the G1 and G7 BCs, the sectional density and the type, nothing the record lacks', () => {
   const strip = bulletStrip(target)
-  expect(strip.map((i) => i.label)).toEqual([
-    'Diameter',
-    'Mass',
-    'Length',
-    'BC G1',
-    'BC G7',
-    'Sectional density',
-  ])
-  expect(strip.slice(0, 3).map((i) => rowValue(i.row, us))).toEqual([
-    '.3080 in',
-    '168.0 gr',
-    '1.2598 in',
-  ])
+  expect(strip.map((i) => i.label)).toEqual(['Diameter', 'Mass', 'Length', 'BC G1', 'BC G7', 'Sectional density'])
+  expect(strip.slice(0, 3).map((i) => rowValue(i.row, us))).toEqual(['.3080 in', '168.0 gr', '1.2598 in'])
   // one icon: the strip draws both in one card
-  expect(strip.slice(3, 5).map((i) => i.icon)).toEqual([
-    'ballisticCoefficient',
-    'ballisticCoefficient',
-  ])
-  expect(strip.slice(3, 5).map((i) => rowValue(i.row, us))).toEqual([
-    '0.500 lb/in²',
-    '0.250 lb/in²',
-  ])
+  expect(strip.slice(3, 5).map((i) => i.icon)).toEqual(['ballisticCoefficient', 'ballisticCoefficient'])
+  expect(strip.slice(3, 5).map((i) => rowValue(i.row, us))).toEqual(['0.500 lb/in²', '0.250 lb/in²'])
   const bare = { ...target, length: undefined, ballisticCoefficients: undefined }
   expect(bulletStrip(bare).map((i) => i.label)).toEqual(['Diameter', 'Mass', 'Sectional density'])
   // the type: tip and base, what the record gives
   const typed = { ...target, tip: { type: 'hollow-point' }, base: { type: 'boat-tail' } } as Bullet
   const type = bulletStrip(typed).at(-1)
   expect([type?.label, type && rowValue(type.row, us)]).toEqual(['Type', 'hollow-point, boat-tail'])
-  expect(bulletStrip({ ...target, tip: { type: 'soft-point' } } as Bullet).at(-1)?.label).toBe(
-    'Type',
-  )
+  expect(bulletStrip({ ...target, tip: { type: 'soft-point' } } as Bullet).at(-1)?.label).toBe('Type')
 })
 
 it('the powder strip has manufacturer, form, base, the burn-rate position, the solid and the bulk density where known', () => {
@@ -478,22 +443,17 @@ it('the powder strip has manufacturer, form, base, the burn-rate position, the s
     interior: { density: { value: 1.6 } },
     bulkDensity: { value: 0.93 },
   } as Powder
-  expect(
-    powderStrip(p, { order: 40, total: 220 }, 'Example A').map((i) => [
-      i.label,
-      rowValue(i.row, grains),
-    ]),
-  ).toEqual([
-    ['Manufacturer', 'Example A'],
-    ['Form', 'extruded'],
-    ['Base', 'double'],
-    ['Burn rate', '40 of 220 1 = fastest'],
-    ['Solid density', '1.60 g/cm³'],
-    ['Bulk density', '0.93 g/cm³'],
-  ])
-  expect(powderStrip({ manufacturer: 'x' } as Powder, undefined, 'X').map((i) => i.label)).toEqual([
-    'Manufacturer',
-  ])
+  expect(powderStrip(p, { order: 40, total: 220 }, 'Example A').map((i) => [i.label, rowValue(i.row, grains)])).toEqual(
+    [
+      ['Manufacturer', 'Example A'],
+      ['Form', 'extruded'],
+      ['Base', 'double'],
+      ['Burn rate', '40 of 220 1 = fastest'],
+      ['Solid density', '1.60 g/cm³'],
+      ['Bulk density', '0.93 g/cm³'],
+    ],
+  )
+  expect(powderStrip({ manufacturer: 'x' } as Powder, undefined, 'X').map((i) => i.label)).toEqual(['Manufacturer'])
 })
 
 it('splits a value from its unit for the unit column, a text row with its own unit too', () => {

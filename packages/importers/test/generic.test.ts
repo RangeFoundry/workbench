@@ -25,9 +25,7 @@ describe('splitDelimited', () => {
   it('keeps text after a closing quote', () => {
     expect(splitDelimited('"a" x,b')).toEqual(['a x', 'b'])
     expect(
-      refusal(() =>
-        parseDelimited('v,n\n"812" 5,a', { columns: { velocity: 'v' }, velocityUnit: 'm/s' }),
-      ),
+      refusal(() => parseDelimited('v,n\n"812" 5,a', { columns: { velocity: 'v' }, velocityUnit: 'm/s' })),
     ).toEqual({ code: 'velocityNotNumber', params: { cell: '812 5', row: 2 } })
   })
 })
@@ -78,13 +76,7 @@ describe('parseDelimited: one column, decimal commas and tabs', () => {
 
 describe('parseDelimited: the header row, skipped rows and string labels', () => {
   it('finds the header row by column names and reads quoted cells', () => {
-    const text = [
-      'Exported by a phone',
-      '',
-      'No,Speed,Units',
-      '1,"2800",fps',
-      '2,"857,5",m/s',
-    ].join('\n')
+    const text = ['Exported by a phone', '', 'No,Speed,Units', '1,"2800",fps', '2,"857,5",m/s'].join('\n')
     const r = parseDelimited(text, { columns: { velocity: 'speed', velocityUnit: 'UNITS' } })
     expect(r.session.strings[0]?.shots.map((s) => s.velocity)).toEqual([
       { value: 853.44, raw: '2800 fps' },
@@ -115,34 +107,14 @@ describe('parseDelimited: the header row, skipped rows and string labels', () =>
 
 describe('parseDelimited: cold bore and excluded shots', () => {
   it('reads coldBore and excluded values', () => {
-    const rows = ['1', 'x', 'YES', 'true', '', '0', 'no', 'False'].map(
-      (c, i) => `${800 + i},${c},${c}`,
-    )
+    const rows = ['1', 'x', 'YES', 'true', '', '0', 'no', 'False'].map((c, i) => `${800 + i},${c},${c}`)
     const r = parseDelimited(['v,cold,ex', ...rows].join('\n'), {
       columns: { velocity: 'v', coldBore: 'cold', excluded: 'ex' },
       velocityUnit: 'm/s',
     })
     const shots = r.session.strings[0]?.shots
-    expect(shots?.map((s) => s.coldBore ?? false)).toEqual([
-      true,
-      true,
-      true,
-      true,
-      false,
-      false,
-      false,
-      false,
-    ])
-    expect(shots?.map((s) => s.excluded)).toEqual([
-      '1',
-      'x',
-      'YES',
-      'true',
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ])
+    expect(shots?.map((s) => s.coldBore ?? false)).toEqual([true, true, true, true, false, false, false, false])
+    expect(shots?.map((s) => s.excluded)).toEqual(['1', 'x', 'YES', 'true', undefined, undefined, undefined, undefined])
     expect(
       refusal(() =>
         parseDelimited('v,cold\n800,maybe', {
@@ -170,24 +142,22 @@ describe('parseDelimited: rows it skips or refuses', () => {
     })
     expect(values(r)).toEqual([[800, 801]])
     expect(r.warnings).toContainEqual({ code: 'noVelocity', params: { row: 2 } })
-    expect(
-      refusal(() => parseDelimited('800\nfast', { columns: { velocity: 1 }, velocityUnit: 'm/s' })),
-    ).toEqual({ code: 'velocityNotNumber', params: { cell: 'fast', row: 2 } })
-    expect(
-      refusal(() => parseDelimited('800\n-1', { columns: { velocity: 1 }, velocityUnit: 'm/s' })),
-    ).toEqual({ code: 'velocityNotPositive', params: { cell: '-1', row: 2 } })
+    expect(refusal(() => parseDelimited('800\nfast', { columns: { velocity: 1 }, velocityUnit: 'm/s' }))).toEqual({
+      code: 'velocityNotNumber',
+      params: { cell: 'fast', row: 2 },
+    })
+    expect(refusal(() => parseDelimited('800\n-1', { columns: { velocity: 1 }, velocityUnit: 'm/s' }))).toEqual({
+      code: 'velocityNotPositive',
+      params: { cell: '-1', row: 2 },
+    })
   })
 
-  it.each(['1e999', '-1e999', '9'.repeat(400)])(
-    'throws on a velocity that is not a finite number: %s',
-    (cell) => {
-      expect(
-        refusal(() =>
-          parseDelimited(`800\n${cell}`, { columns: { velocity: 1 }, velocityUnit: 'm/s' }),
-        ),
-      ).toEqual({ code: 'velocityNotNumber', params: { cell, row: 2 } })
-    },
-  )
+  it.each(['1e999', '-1e999', '9'.repeat(400)])('throws on a velocity that is not a finite number: %s', (cell) => {
+    expect(refusal(() => parseDelimited(`800\n${cell}`, { columns: { velocity: 1 }, velocityUnit: 'm/s' }))).toEqual({
+      code: 'velocityNotNumber',
+      params: { cell, row: 2 },
+    })
+  })
 })
 
 describe('parseDelimited: ambiguous commas and uneven rows', () => {
@@ -195,24 +165,23 @@ describe('parseDelimited: ambiguous commas and uneven rows', () => {
     const opts = { columns: { velocity: 1 }, velocityUnit: 'm/s' } as const
     const cut = { remedy: 'nameDelimiter' }
     expect(refusal(() => parseDelimited('812,5\n813,0', opts))).toEqual(commaCut(1, '812,5'))
-    expect(
-      refusal(() => parseDelimited('v\n812,5\n813,0', { ...opts, columns: { velocity: 'v' } })),
-    ).toEqual({ code: 'moreCellsThanHeaderComma', params: { row: 2, cells: 2, header: 1, ...cut } })
-    expect(
-      refusal(() => parseDelimited('v\nA,B\n813', { ...opts, columns: { velocity: 'v' } })),
-    ).toEqual({ code: 'moreCellsThanHeaderComma', params: { row: 2, cells: 2, header: 1, ...cut } })
-    expect(
-      refusal(() => parseDelimited('v\nA;B\n813', { ...opts, columns: { velocity: 'v' } })),
-    ).toEqual({ code: 'moreCellsThanHeader', params: { row: 2, cells: 2, header: 1 } })
-    expect(
-      refusal(() => parseDelimited('A,2800\n2810', { ...opts, columns: { velocity: 2 } })),
-    ).toEqual({
+    expect(refusal(() => parseDelimited('v\n812,5\n813,0', { ...opts, columns: { velocity: 'v' } }))).toEqual({
+      code: 'moreCellsThanHeaderComma',
+      params: { row: 2, cells: 2, header: 1, ...cut },
+    })
+    expect(refusal(() => parseDelimited('v\nA,B\n813', { ...opts, columns: { velocity: 'v' } }))).toEqual({
+      code: 'moreCellsThanHeaderComma',
+      params: { row: 2, cells: 2, header: 1, ...cut },
+    })
+    expect(refusal(() => parseDelimited('v\nA;B\n813', { ...opts, columns: { velocity: 'v' } }))).toEqual({
+      code: 'moreCellsThanHeader',
+      params: { row: 2, cells: 2, header: 1 },
+    })
+    expect(refusal(() => parseDelimited('A,2800\n2810', { ...opts, columns: { velocity: 2 } }))).toEqual({
       code: 'cellCountDiffers',
       params: { row: 2, cells: 1, firstRow: 1, firstCells: 2 },
     })
-    expect(values(parseDelimited('812,5\n813,0', { ...opts, delimiter: 'none' }))).toEqual([
-      [812.5, 813],
-    ])
+    expect(values(parseDelimited('812,5\n813,0', { ...opts, delimiter: 'none' }))).toEqual([[812.5, 813]])
     // a one-column paste with some decimal commas names the remedy, not the cell count
     expect(refusal(() => parseDelimited('810\n812,5\n809,8', opts))).toEqual(commaCut(2, '812,5'))
   })
@@ -221,22 +190,14 @@ describe('parseDelimited: ambiguous commas and uneven rows', () => {
 describe('parseDelimited: a detected comma that may cut a velocity without a header', () => {
   it('refuses a detected comma that may cut a velocity with decimals or thousands', () => {
     const fps = { columns: { velocity: 1 }, velocityUnit: 'ft/s' } as const
-    expect(refusal(() => parseDelimited('2,800.0\n2,810.5\n2,795.0\n', fps))).toEqual(
-      commaCut(1, '2,800.0'),
-    )
-    expect(refusal(() => parseDelimited('2,800\n2,810\n2,805.5', fps))).toEqual(
+    expect(refusal(() => parseDelimited('2,800.0\n2,810.5\n2,795.0\n', fps))).toEqual(commaCut(1, '2,800.0'))
+    expect(refusal(() => parseDelimited('2,800\n2,810\n2,805.5', fps))).toEqual(commaCut(1, '2,800'))
+    expect(refusal(() => parseDelimited('A,2,800\nA,2,810', { ...fps, columns: { string: 1, velocity: 2 } }))).toEqual(
       commaCut(1, '2,800'),
     )
-    expect(
-      refusal(() =>
-        parseDelimited('A,2,800\nA,2,810', { ...fps, columns: { string: 1, velocity: 2 } }),
-      ),
-    ).toEqual(commaCut(1, '2,800'))
-    expect(
-      refusal(() =>
-        parseDelimited('A,812,5\nA,813,0', { ...fps, columns: { string: 1, velocity: 2 } }),
-      ),
-    ).toEqual(commaCut(1, '812,5'))
+    expect(refusal(() => parseDelimited('A,812,5\nA,813,0', { ...fps, columns: { string: 1, velocity: 2 } }))).toEqual(
+      commaCut(1, '812,5'),
+    )
     const r = parseDelimited('A,2795\nA,2801', { ...fps, columns: { string: 1, velocity: 2 } })
     expect(values(r)).toEqual([[851.916, 853.7448]])
   })
@@ -253,26 +214,20 @@ describe('parseDelimited: a detected comma that may cut a velocity after a heade
         params: { rows: ['2', '3'], cells: '812,5', remedy: 'nameDelimiter' },
       },
     ])
-    expect(values(parseDelimited('velocity,note\n812,5', { ...ms, delimiter: ',' }))).toEqual([
-      [812],
-    ])
+    expect(values(parseDelimited('velocity,note\n812,5', { ...ms, delimiter: ',' }))).toEqual([[812]])
     // a shot number before the velocity and a mapped column after it are read without a warning
     const r = parseDelimited('shot,v,cold\n1,812,1', {
       ...ms,
       columns: { velocity: 'v', coldBore: 'cold' },
     })
-    expect(r.session.strings[0]?.shots).toEqual([
-      { velocity: { value: 812, raw: '812' }, coldBore: true },
-    ])
+    expect(r.session.strings[0]?.shots).toEqual([{ velocity: { value: 812, raw: '812' }, coldBore: true }])
     expect(r.warnings.some(isCommaSplit)).toBe(false)
     const fps = { columns: { velocity: 'velocity' }, velocityUnit: 'ft/s' } as const
     const w = (t: string) => parseDelimited(t, fps).warnings.find(isCommaSplit)?.params
     expect(w('velocity,note\n2,800')).toMatchObject({ rows: ['2'], cells: '2,800' })
     // limits: a thousands group after the velocity and a cut before it are not flagged; the plausibility check reports the first (2 ft/s)
     expect(w('velocity,note\n2,800.0')).toBeUndefined()
-    expect(
-      parseDelimited('velocity,note\n2,800.0', fps).warnings.some((x) => x.code === 'outsideRange'),
-    ).toBe(true)
+    expect(parseDelimited('velocity,note\n2,800.0', fps).warnings.some((x) => x.code === 'outsideRange')).toBe(true)
     expect(w('Energy,Velocity,Note\n2,600,2800')).toBeUndefined()
     // an unmapped number of 4 or more digits after an integer velocity is a cell
     const e = parseDelimited('Shot,Velocity,Energy\n1,2800,2600\n2,2810,2620', {
@@ -284,9 +239,7 @@ describe('parseDelimited: a detected comma that may cut a velocity after a heade
     const shots = 'Velocity,Shot\n2800,1\n2810,2'
     expect(values(parseDelimited(shots, fps))).toEqual([[853.44, 856.488]])
     expect(w(shots)).toMatchObject({ rows: ['2', '3'], cells: '2800,1' })
-    expect(parseDelimited(shots, { ...fps, delimiter: ',' }).warnings.some(isCommaSplit)).toBe(
-      false,
-    )
+    expect(parseDelimited(shots, { ...fps, delimiter: ',' }).warnings.some(isCommaSplit)).toBe(false)
     expect(values(parseDelimited('Shot,Velocity,Energy\n1,1150,450', fps))).toEqual([[350.52]])
   })
 })
@@ -379,9 +332,10 @@ describe('parseDelimited: the velocity unit of a header', () => {
     })
     expect(r.session.strings[0]?.shots[0]?.velocity).toEqual({ value: 812, raw: '812' })
     expect(r.velocityUnits).toEqual([{ unit: 'm/s', source: 'caller' }])
-    expect(
-      refusal(() => parseDelimited('Velocity\n812', { columns: { velocity: 'velocity' } })),
-    ).toEqual({ code: 'missingUnit', params: { row: 2 } })
+    expect(refusal(() => parseDelimited('Velocity\n812', { columns: { velocity: 'velocity' } }))).toEqual({
+      code: 'missingUnit',
+      params: { row: 2 },
+    })
   })
 })
 
@@ -400,14 +354,14 @@ describe('parseDelimited: unit cells and refused columns', () => {
   })
 
   it('throws on an unknown header name, a bad column number or a missing unit', () => {
-    expect(
-      refusal(() =>
-        parseDelimited('a,b\n1,2', { columns: { velocity: 'speed' }, velocityUnit: 'm/s' }),
-      ),
-    ).toEqual({ code: 'noHeaderRow', params: { names: ['speed'] } })
-    expect(
-      refusal(() => parseDelimited('800', { columns: { velocity: 0 }, velocityUnit: 'm/s' })),
-    ).toEqual({ code: 'columnBelowOne', params: { column: 'velocity', number: 0 } })
+    expect(refusal(() => parseDelimited('a,b\n1,2', { columns: { velocity: 'speed' }, velocityUnit: 'm/s' }))).toEqual({
+      code: 'noHeaderRow',
+      params: { names: ['speed'] },
+    })
+    expect(refusal(() => parseDelimited('800', { columns: { velocity: 0 }, velocityUnit: 'm/s' }))).toEqual({
+      code: 'columnBelowOne',
+      params: { column: 'velocity', number: 0 },
+    })
     expect(refusal(() => parseDelimited('800', { columns: { velocity: 1 } }))).toEqual({
       code: 'missingUnit',
       params: { row: 1 },
@@ -417,9 +371,7 @@ describe('parseDelimited: unit cells and refused columns', () => {
 
 describe('parseRangeFoundryCsv', () => {
   it('names the template remedy when a comma splits a cell', () => {
-    expect(
-      refusal(() => parseRangeFoundryCsv('velocity,coldBore\n812,5,1', { velocityUnit: 'm/s' })),
-    ).toEqual({
+    expect(refusal(() => parseRangeFoundryCsv('velocity,coldBore\n812,5,1', { velocityUnit: 'm/s' }))).toEqual({
       code: 'moreCellsThanHeaderComma',
       params: { row: 2, cells: 3, header: 2, remedy: 'quoteOrSemicolon' },
     })
@@ -444,9 +396,7 @@ describe('parseRangeFoundryCsv', () => {
 
   it('reads names in any case and ignores a trailing delimiter in the header', () => {
     const r = parseRangeFoundryCsv('String,Velocity,VelocityUnit,ColdBore,\nA,2795,fps,yes,\n')
-    expect(r.session.strings[0]?.shots).toEqual([
-      { velocity: { value: 851.916, raw: '2795 fps' }, coldBore: true },
-    ])
+    expect(r.session.strings[0]?.shots).toEqual([{ velocity: { value: 851.916, raw: '2795 fps' }, coldBore: true }])
   })
 
   it('throws when the first row is not the template header', () => {
@@ -462,9 +412,10 @@ describe('caller unit against the file unit', () => {
 
   it('refuses a caller unit that differs from the header token or the template unit cell', () => {
     const differs = { text: 'fps', unit: 'ft/s', caller: 'm/s' }
-    expect(
-      refusal(() => parseDelimited('Speed (fps)\n1000', { ...header, velocityUnit: 'm/s' })),
-    ).toEqual({ code: 'unitDiffersFromCaller', params: { ...differs, row: 2 } })
+    expect(refusal(() => parseDelimited('Speed (fps)\n1000', { ...header, velocityUnit: 'm/s' }))).toEqual({
+      code: 'unitDiffersFromCaller',
+      params: { ...differs, row: 2 },
+    })
     expect(refusal(() => parseRangeFoundryCsv(template, { velocityUnit: 'm/s' }))).toMatchObject({
       code: 'unitDiffersFromCaller',
       params: differs,

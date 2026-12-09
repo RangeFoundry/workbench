@@ -46,10 +46,14 @@ def percentile(ordered: Sequence[float], q: float) -> float:
     return low + (rank - i) * (high - low)
 
 
+# the 90th percentile of fewer photos is little more than their maximum
+P90_PHOTOS = 20
+
+
 def correction_stats(per_photo: Sequence[int]) -> dict[str, float]:
     """Median, 90th percentile (only from 20 photos on) and maximum of the corrections per photo."""
     ordered = sorted(per_photo)
     stats = {"photos": len(ordered), "median": percentile(ordered, 0.5), "max": percentile(ordered, 1)}
-    if len(ordered) >= 20:
+    if len(ordered) >= P90_PHOTOS:
         stats["p90"] = percentile(ordered, 0.9)
     return stats

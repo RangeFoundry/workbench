@@ -79,12 +79,7 @@
       {
         "source": "bdmp-sportordnung-2026-register-9",
         "page": "D.3.1, D.3.2, D.3.3, Teil D, Seite 14 von 294, PDF p. 14",
-        "fields": [
-          "rules.actions",
-          "rules.minTriggerWeight",
-          "rules.maxBarrelLength",
-          "rules.maxFirearmMass"
-        ]
+        "fields": ["rules.actions", "rules.minTriggerWeight", "rules.maxBarrelLength", "rules.maxFirearmMass"]
       },
       {
         "source": "bdmp-sportordnung-2026-register-9",

@@ -25,8 +25,7 @@ export function SourceLink({ source }: { source: Source }) {
   return (
     <>
       {source.url ? <a href={source.url}>{title}</a> : title}
-      {source.page &&
-        i18n._({ id: 'sourceLink.page', message: ', page {page}', values: { page: source.page } })}
+      {source.page && i18n._({ id: 'sourceLink.page', message: ', page {page}', values: { page: source.page } })}
     </>
   )
 }

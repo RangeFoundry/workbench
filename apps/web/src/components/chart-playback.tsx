@@ -2,16 +2,7 @@ import { ActionIcon, Button, Menu } from '@mantine/core'
 import { useReducedMotion } from '@mantine/hooks'
 import { toSi } from '@rangefoundry/schema'
 import type { ECharts } from 'echarts/core'
-import {
-  type CSSProperties,
-  type RefObject,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type CSSProperties, type RefObject, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from '../i18n/language.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
@@ -45,10 +36,7 @@ const readouts = [
 type Texts = Record<(typeof readouts)[number][0], string>
 /** The readouts as one sentence, for the slider value text and the event status. */
 const sentence = (x: Texts, t: Translator['t']) =>
-  t(
-    '{time}: travel {travel}, velocity {velocity}, breech pressure {pressure}, powder burnt {burnt}',
-    x,
-  )
+  t('{time}: travel {travel}, velocity {velocity}, breech pressure {pressure}, powder burnt {burnt}', x)
 
 /** Outside React, so a frame writes the page without a render; a frame lands on each of `stops`, `reduce` shows the muzzle at once, Play runs `flight()` s past the muzzle time `end`. */
 function controller(
@@ -111,8 +99,7 @@ function drawStrip(
   maxMean: number,
 ) {
   if (!strip) return
-  const set = (key: string, name: string, value: string) =>
-    nodes.get(key)?.setAttribute(name, value)
+  const set = (key: string, name: string, value: string) => nodes.get(key)?.setAttribute(name, value)
   const z = baseAt(strip, s.travel)
   // past the muzzle time only the bullet moves on; the values stay at the muzzle
   const flown = t > end ? flightAt(strip, s, t - end) : z
@@ -158,8 +145,7 @@ function placeTrack(
   if (!c || !el || !first || !last) return
   const px = (v: number) => c.convertToPixel({ xAxisIndex: 0 }, v)
   const [t0, t1] = [px(x(first)), px(x(last))]
-  const set = (name: string, v: number) =>
-    Number.isFinite(v) && el.style.setProperty(name, `${v.toFixed(2)}px`)
+  const set = (name: string, v: number) => Number.isFinite(v) && el.style.setProperty(name, `${v.toFixed(2)}px`)
   set('--track-x', t0)
   set('--track-w', t1 - t0)
   if (strip && travelX) {
@@ -175,21 +161,13 @@ function placeTrack(
 }
 
 /** Seconds after muzzle exit until the bullet base is past the right edge of the chart box. */
-function flightOut(
-  svg: Element | undefined,
-  points: PlaybackResult['points'],
-  strip: StripModel | undefined,
-) {
+function flightOut(svg: Element | undefined, points: PlaybackResult['points'], strip: StripModel | undefined) {
   const box = svg?.closest('.rail-strip')?.getBoundingClientRect()
   const a = svg?.getBoundingClientRect()
   const muzzle = points[points.length - 1]
   if (!strip || !box || !a || !muzzle || a.width <= 0) return 0
   // 1 px past the edge: the outline's stroke reaches behind the base
-  return flightTime(
-    strip,
-    muzzle,
-    strip.view[0] + ((box.right + 1 - a.left) * strip.view[2]) / a.width,
-  )
+  return flightTime(strip, muzzle, strip.view[0] + ((box.right + 1 - a.left) * strip.view[2]) / a.width)
 }
 
 /** Playback writes the page through refs, not React state; the strip is to scale along the axis and stretched across to the row, the marker shown once played or scrubbed. */
@@ -245,10 +223,7 @@ export function ChartPlayback({
   const segment = useMemo(() => segmentAt(r.points), [r])
   // the slider follows the chart's x axis (travel or time), so its thumb stays under the marker
   const byTravel = travelX !== undefined
-  const scale = useMemo(
-    () => (byTravel ? travelScrub(r.points) : timeScrub(end)),
-    [r, byTravel, end],
-  )
+  const scale = useMemo(() => (byTravel ? travelScrub(r.points) : timeScrub(end)), [r, byTravel, end])
   const events = useMemo(() => playbackEvents(r, t), [r, t])
   const maxMean = useMemo(() => Math.max(...r.points.map((p) => p.meanPressure)), [r])
   const text = (s: PlaybackSample): Texts => ({
@@ -275,8 +250,7 @@ export function ChartPlayback({
       scrub.current.parentElement?.style.setProperty('--played', String(played))
       scrub.current.setAttribute('aria-valuetext', sentence(shown, t))
     }
-    for (const e of events)
-      nodes.current.get(`event-${e.key}`)?.toggleAttribute('data-passed', e.time <= time)
+    for (const e of events) nodes.current.get(`event-${e.key}`)?.toggleAttribute('data-passed', e.time <= time)
     placeMarker(chart.current, marker.current, segment, time, x, y)
   }
   /** After each chart draw, from its own scales: on the travel axis the chamber lies behind travel 0, left of the plot, and the bullet under the marker. */
@@ -300,8 +274,7 @@ export function ChartPlayback({
   )
 
   /** The status of event `e` in the language and units shown. */
-  const said = (e: PlaybackEvent) =>
-    t('{event} at {values}', { event: e.label, values: sentence(text(at(e.time)), t) })
+  const said = (e: PlaybackEvent) => t('{event} at {values}', { event: e.label, values: sentence(text(at(e.time)), t) })
   /** The event the status announces and its text as written. */
   const announced = useRef<{ key: PlaybackEvent['key']; said: string }>(undefined)
   /** Writes the status of event `e`; aria-live reads it once. */
@@ -366,9 +339,7 @@ export function ChartPlayback({
             className="playback screen-only"
             aria-label={t('Playback')}
             data-playing={playing || undefined}
-            style={
-              { '--plot-left': `${plot[0]}px`, '--plot-right': `${plot[1]}px` } as CSSProperties
-            }
+            style={{ '--plot-left': `${plot[0]}px`, '--plot-right': `${plot[1]}px` } as CSSProperties}
           >
             {/* the strip and the slider on the chart's x scale: the thumb is under the marker */}
             <div className="rail-strip">
@@ -389,14 +360,7 @@ export function ChartPlayback({
                     <path className="strip-steel" d={strip.steel} />
                     <path className="strip-line" d={strip.outline} />
                     <g clipPath={`url(#${id}-bore)`}>
-                      <rect
-                        ref={put('gas')}
-                        className="strip-gas"
-                        x={0}
-                        y={-50}
-                        height={100}
-                        width={0}
-                      />
+                      <rect ref={put('gas')} className="strip-gas" x={0} y={-50} height={100} width={0} />
                       <rect
                         ref={put('powder')}
                         className="strip-powder"
@@ -450,9 +414,7 @@ export function ChartPlayback({
                     const t = scale.time(v)
                     // within 1 % of the track of an event mark takes the event's time; position 0 is ignition, not the shot start at the same position
                     const near =
-                      pointer.current &&
-                      v > 0 &&
-                      events.find((ev) => Math.abs(scale.pos(ev.time) - v) < 0.01)
+                      pointer.current && v > 0 && events.find((ev) => Math.abs(scale.pos(ev.time) - v) < 0.01)
                     if (near) goTo(near)
                     else c?.seek(t)
                   }}

@@ -25,32 +25,20 @@ import { StepRecordControls } from './step-record.tsx'
 import { useInputEcho, useLoad, useResult } from './workbench-context.ts'
 import { FigureTab } from './workbench-figure.tsx'
 import { Checklist, inspectorFrame, shortFrame } from './workbench-inputs.tsx'
-import {
-  type Outcome,
-  resultLine,
-  type ShownStep,
-  singleCharge,
-  stripFigureOf,
-} from './workbench-outcome.ts'
+import { type Outcome, resultLine, type ShownStep, singleCharge, stripFigureOf } from './workbench-outcome.ts'
 import { BurnRate, ErrorView, LadderStrip, LadderTable, Readouts } from './workbench-readouts.tsx'
 
-export const Measurements = dynamic(
-  () => import('./measurements.tsx').then((m) => m.Measurements),
-  {
-    loading: () => <Loading what="the measurements" tab />,
-  },
-)
+export const Measurements = dynamic(() => import('./measurements.tsx').then((m) => m.Measurements), {
+  loading: () => <Loading what="the measurements" tab />,
+})
 
 const PowderCompare = dynamic(() => import('./powder-compare.tsx').then((m) => m.PowderCompare), {
   loading: () => <Loading what="the powder comparison" tab />,
 })
 
-const TrajectoryForm = dynamic(
-  () => import('./trajectory-form.tsx').then((m) => m.TrajectoryForm),
-  {
-    loading: () => <Loading what="the trajectory" tab />,
-  },
-)
+const TrajectoryForm = dynamic(() => import('./trajectory-form.tsx').then((m) => m.TrajectoryForm), {
+  loading: () => <Loading what="the trajectory" tab />,
+})
 
 const GroupsTab = dynamic(() => import('./groups-tab.tsx').then((m) => m.GroupsTab), {
   loading: () => <Loading what="the shot groups" tab />,
@@ -73,9 +61,7 @@ export type ResultTab = (typeof resultTabs)[number][0]
 /** The tabs with nothing to show before the first result. */
 const needsResult: ReadonlySet<ResultTab> = new Set(['results', 'ladder', 'barrel', 'powders'])
 
-const notRun = (text: Message, t: Translator['t']) => (
-  <p className="prompt empty-state">{t(text)}</p>
-)
+const notRun = (text: Message, t: Translator['t']) => <p className="prompt empty-state">{t(text)}</p>
 const heading = (v: ResultTab, t: Translator['t']) => {
   const tab = resultTabs.find(([k]) => k === v)
   const label = tab && (tab[2] ?? tab[1])
@@ -100,9 +86,7 @@ function BurnFigure() {
           {t('Burn rate, {unit}', { unit: vivacityUnit })}
           <span className="visually-hidden">
             {' '}
-            {powderLabel
-              ? t('of {label}', { label: powderLabel })
-              : t('of the typed model parameters')}
+            {powderLabel ? t('of {label}', { label: powderLabel }) : t('of the typed model parameters')}
           </span>
         </h3>
         <BurnRate p={burn} powderId={powder?.id} marks={runMarks} height={104} />
@@ -112,10 +96,7 @@ function BurnFigure() {
 }
 
 /** The steps as the Measurements tab maps strings to them; undefined before a run. */
-export const measuredSteps = (
-  steps: ShownStep[],
-  ok: Extract<Outcome, { kind: 'ok' }> | undefined,
-) =>
+export const measuredSteps = (steps: ShownStep[], ok: Extract<Outcome, { kind: 'ok' }> | undefined) =>
   // a seating ladder has one charge: the strings map to the shown step alone
   ok
     ? (singleCharge(ok) ? steps.filter((s) => s.n - 1 === ok.selected) : steps).map((s) => ({
@@ -131,16 +112,7 @@ function ShownStrip() {
   const { ok, steps, stale, stepValue, select } = useResult()
   const { chargeText } = useInputEcho()
   return useMemo(
-    () => (
-      <LadderStrip
-        ok={ok}
-        steps={steps}
-        stale={stale}
-        chargeText={chargeText}
-        value={stepValue}
-        select={select}
-      />
-    ),
+    () => <LadderStrip ok={ok} steps={steps} stale={stale} chargeText={chargeText} value={stepValue} select={select} />,
     [ok, steps, stale, chargeText, stepValue, select],
   )
 }
@@ -153,33 +125,18 @@ export function InspectorBurnFigure() {
 
 /** The interior chart of the shown run; its report copy is taken after each draw. */
 const ResultChart = memo(function ResultChart() {
-  const {
-    ok,
-    steps,
-    system,
-    stepValue,
-    chartView,
-    setChartView,
-    showChart,
-    lot,
-    lotShown,
-    setLotShown,
-  } = useResult()
+  const { ok, steps, system, stepValue, chartView, setChartView, showChart, lot, lotShown, setLotShown } = useResult()
   const { t } = useTranslation()
   const valid = useMemo(
     () =>
-      steps.flatMap((s) =>
-        s.body ? [{ n: s.n, label: s.label, value: stepValue(s), result: s.body.result }] : [],
-      ),
+      steps.flatMap((s) => (s.body ? [{ n: s.n, label: s.label, value: stepValue(s), result: s.body.result }] : [])),
     [steps, stepValue],
   )
   const strip = useMemo(() => ok && stripFigureOf(ok), [ok])
   const lotRuns = useMemo(
     () =>
       lotShown && ok && lot.rows
-        ? Object.values(lot.rows.steps).flatMap(
-            (l) => l.find((s) => s.n - 1 === ok.selected)?.body?.result ?? [],
-          )
+        ? Object.values(lot.rows.steps).flatMap((l) => l.find((s) => s.n - 1 === ok.selected)?.body?.result ?? [])
         : undefined,
     [lotShown, ok, lot.rows],
   )
@@ -201,8 +158,7 @@ const ResultChart = memo(function ResultChart() {
       onRender={(c) => {
         const dom = c.getDom()
         const svg = dom.querySelector('svg')
-        if (svg)
-          showChart(chartCopy(svg, dom.closest('.interior-chart')?.querySelector('.chart-key')))
+        if (svg) showChart(chartCopy(svg, dom.closest('.interior-chart')?.querySelector('.chart-key')))
       }}
       strip={strip}
       playKey={`${ok.id} ${ok.selected}`}
@@ -224,31 +180,14 @@ const ResultChart = memo(function ResultChart() {
           <StepRecordControls />
         </>
       }
-      downloads={
-        <RunDownloads
-          body={ok.body}
-          charge={ok.load.charge}
-          mass={ok.load.bullet.mass}
-          system={system}
-        />
-      }
+      downloads={<RunDownloads body={ok.body} charge={ok.load.charge} mass={ok.load.bullet.mass} system={system} />}
     />
   )
 })
 
 /** The Groups tab: the sheets of the saved load, with its ladder and simulated velocities. */
 function GroupsPanel() {
-  const {
-    ok,
-    identity,
-    steps,
-    velocity,
-    fileId,
-    storedTick,
-    bulletDiameter,
-    optic,
-    chronoSessions,
-  } = useResult()
+  const { ok, identity, steps, velocity, fileId, storedTick, bulletDiameter, optic, chronoSessions } = useResult()
   const { groupsLadder, trajectoryLoad } = useInputEcho()
   // a seating ladder has one charge: the sheets see the shown step alone, as a run without a ladder
   const single = singleCharge(ok)
@@ -295,10 +234,7 @@ function GroupsPanel() {
 function TrajectoryPanel() {
   const { trajectory } = useResult()
   const { trajectoryLoad } = useInputEcho()
-  return useMemo(
-    () => <TrajectoryForm ref={trajectory} load={trajectoryLoad} />,
-    [trajectory, trajectoryLoad],
-  )
+  return useMemo(() => <TrajectoryForm ref={trajectory} load={trajectoryLoad} />, [trajectory, trajectoryLoad])
 }
 
 type ChecklistItems = ReturnType<typeof useResult>['todo']
@@ -384,11 +320,7 @@ function RunLine({
         </p>
       )}
       {/* the result's own line repeats the readouts: for screen readers only; an error shows */}
-      <p
-        role="status"
-        className={echoed ? 'status visually-hidden' : 'status'}
-        title={status || undefined}
-      >
+      <p role="status" className={echoed ? 'status visually-hidden' : 'status'} title={status || undefined}>
         {status}
       </p>
       {/* the printed report is its own sheet */}
@@ -401,10 +333,7 @@ function RunLine({
 function useShownTabs(tab: ResultTab, setTab: (tab: ResultTab) => void) {
   // the desktop shows the cartridge figure in its own tab
   const figureTab = useMediaQuery(inspectorFrame, false) ?? false
-  const shownTabs = useMemo(
-    () => resultTabs.filter(([v]) => figureTab || v !== 'cartridge'),
-    [figureTab],
-  )
+  const shownTabs = useMemo(() => resultTabs.filter(([v]) => figureTab || v !== 'cartridge'), [figureTab])
   // a window narrowed to the phone frame has no Cartridge tab
   useEffect(() => {
     if (!figureTab && tab === 'cartridge') setTab('results')
@@ -462,19 +391,10 @@ function LadderBody() {
           <CopyCsvButton />
           {lot.applies && <LotPanel lot={lot} system={system} />}
           <LadderTarget labels={steps.map(stepValue)} system={system} />
-          <LadderTable
-            ok={ok}
-            steps={steps}
-            system={system}
-            value={stepValue}
-            velocity={velocity}
-            lot={lot.rows}
-          />
+          <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
         </>
       ) : (
-        <p className="prompt empty-state">
-          {t('Set Ladder steps in the Powder card for a table of steps.')}
-        </p>
+        <p className="prompt empty-state">{t('Set Ladder steps in the Powder card for a table of steps.')}</p>
       )}
     </>
   )
@@ -488,18 +408,7 @@ function PowdersPanel({ system }: { system: UnitSystem }) {
 
 function ResultPanels({ figureTab }: { figureTab: boolean }) {
   const { t } = useTranslation()
-  const {
-    ok,
-    stale,
-    steps,
-    opened,
-    notes,
-    setNotes,
-    chronoSessions,
-    setChronoSessions,
-    barrel,
-    system,
-  } = useResult()
+  const { ok, stale, steps, opened, notes, setNotes, chronoSessions, setChronoSessions, barrel, system } = useResult()
   return (
     <>
       <Tabs.Panel value="results" className="results-panel" data-stale={stale || undefined}>
@@ -575,13 +484,10 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
 
 /** It reads the result context only, so a keystroke in the inputs does not render it again. */
 export const ResultsArea = memo(function ResultsArea() {
-  const { ok, outcome, identity, stale, system, todo, tab, setTab, setSeen, status, pending } =
-    useResult()
+  const { ok, outcome, identity, stale, system, todo, tab, setTab, setSeen, status, pending } = useResult()
   const { t } = useTranslation()
   const next = todo.findIndex((s) => !s.done)
-  const echoed =
-    ok !== undefined &&
-    (status.startsWith(t('Simulation done. ')) || status === resultLine(ok, system, t))
+  const echoed = ok !== undefined && (status.startsWith(t('Simulation done. ')) || status === resultLine(ok, system, t))
   const choose = (v: ResultTab) => {
     setTab(v)
     setSeen((s) => (s.has(v) ? s : new Set([...s, v])))
@@ -613,14 +519,7 @@ export const ResultsArea = memo(function ResultsArea() {
           <ResultTabBar shownTabs={shownTabs} ok={ok !== undefined} />
           {/* one line: the load and the notice; the run's time and the stale mark are in the page bar's status, and the status, which the readouts repeat, is for screen readers */}
           <RunLine ok={ok} identity={identity} status={status} echoed={echoed} />
-          <ResultsHead
-            outcome={outcome}
-            ok={ok}
-            system={system}
-            stale={stale}
-            todo={todo}
-            next={next}
-          />
+          <ResultsHead outcome={outcome} ok={ok} system={system} stale={stale} todo={todo} next={next} />
           {ok && <ResultNotes ok={ok} />}
           {/* the ladder bar drives every tab; where the Results tab shows the grid, the grid stands for it (globals.css) */}
           <ShownStrip />

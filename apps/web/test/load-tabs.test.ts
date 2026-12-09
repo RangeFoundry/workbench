@@ -79,9 +79,7 @@ it('filters the list by the words of the query in the name', () => {
     load('a', '308 Win. load', '2026-10-01T10:00:00.000Z', 'catalogue:308-win'),
     load('b', '6.5 Creedmoor load', '2026-10-02T10:00:00.000Z', 'catalogue:65-creedmoor'),
   ]
-  expect(
-    loadGroups(records, 'creed', {}, english.t).flatMap((g) => g.records.map((r) => r.id)),
-  ).toEqual(['b'])
+  expect(loadGroups(records, 'creed', {}, english.t).flatMap((g) => g.records.map((r) => r.id))).toEqual(['b'])
   expect(loadGroups(records, 'zzz', {}, english.t)).toEqual([])
 })
 
@@ -106,18 +104,8 @@ it('finds a load by a lot of the load or of one of its session snapshots', () =>
     },
   } as LoadRecord
   const records = [lots, load('b', 'No lots', '2026-10-02T10:00:00.000Z')]
-  const found = (query: string) =>
-    loadGroups(records, query, {}, english.t).flatMap((g) => g.records.map((r) => r.id))
-  for (const lot of [
-    'P-1001',
-    'pr-2002',
-    'C-3003',
-    'B-5005',
-    'P-0900',
-    'PR-1900',
-    'C-2900',
-    'B-4900',
-  ])
+  const found = (query: string) => loadGroups(records, query, {}, english.t).flatMap((g) => g.records.map((r) => r.id))
+  for (const lot of ['P-1001', 'pr-2002', 'C-3003', 'B-5005', 'P-0900', 'PR-1900', 'C-2900', 'B-4900'])
     expect(found(lot)).toEqual(['a'])
   expect(found('X-4004')).toEqual([])
 })
@@ -136,12 +124,10 @@ it('titles a group by the cartridge lookup, not by the record names', () => {
     load('c', 'Unknown', '2026-10-03T10:00:00.000Z', 'not-listed'),
   ]
   // a cartridge the lookup lacks (offline, deleted) is titled by its id
-  expect(loadGroups(records, '', names, english.t).map((g) => [g.title, g.records.length])).toEqual(
-    [
-      ['308 Win.', 2],
-      ['not-listed', 1],
-    ],
-  )
+  expect(loadGroups(records, '', names, english.t).map((g) => [g.title, g.records.length])).toEqual([
+    ['308 Win.', 2],
+    ['not-listed', 1],
+  ])
 })
 
 it('generates the short name "cartridge · powder charge", else the bullet, else "New load"; the long name lists every record', () => {

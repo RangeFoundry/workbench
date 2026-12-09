@@ -1,19 +1,7 @@
 import { expect, it } from 'vitest'
-import {
-  type Drawn,
-  type FigureModel,
-  figureModel,
-  screenEm,
-  screenWidth,
-} from '../src/cartridge/figure.ts'
+import { type Drawn, type FigureModel, figureModel, screenEm, screenWidth } from '../src/cartridge/figure.ts'
 import { recordFigures } from '../src/cartridge/figures.ts'
-import {
-  cipProfile,
-  closedFront,
-  drawnTables,
-  type Profile,
-  storedValue,
-} from '../src/cartridge/profile.ts'
+import { cipProfile, closedFront, drawnTables, type Profile, storedValue } from '../src/cartridge/profile.ts'
 import { type Region, regions, regionText } from '../src/cartridge/regions.ts'
 import * as face from '../src/core/face.ts'
 import {
@@ -25,14 +13,7 @@ import {
   segHitsBox,
 } from '../src/core/geometry.ts'
 import { headFace, type PartPoint, radiusAt, steelBand } from '../src/core/section.ts'
-import type {
-  Dimension,
-  Label,
-  Layout,
-  LineSegment,
-  SectionPoint,
-  SpecValue,
-} from '../src/core/types.ts'
+import type { Dimension, Label, Layout, LineSegment, SectionPoint, SpecValue } from '../src/core/types.ts'
 import { pairs } from '../src/core/vector.ts'
 import { defined } from './defined.ts'
 import { arcLines, gapFailures } from './gaps.ts'
@@ -50,21 +31,14 @@ function pointFailures(points: SectionPoint[]) {
   const first = defined(points[0])
   if (first[0] !== 0 || first[1] !== 0) failures.push(`starts at ${first}`)
   for (const [k, [r, z]] of points.entries()) {
-    if (!Number.isFinite(r) || !Number.isFinite(z) || r < 0)
-      failures.push(`point ${k} at ${r}, ${z}`)
+    if (!Number.isFinite(r) || !Number.isFinite(z) || r < 0) failures.push(`point ${k} at ${r}, ${z}`)
     if (k && z < defined(points[k - 1])[1]) failures.push(`z falls at point ${k}`)
   }
   return failures
 }
 
 /** Profiles one side; pushes each broken invariant to failures and returns its codes. */
-function sweepSide(
-  id: string,
-  values: SpecValue[],
-  failures: string[],
-  side: Side,
-  table?: string | undefined,
-) {
+function sweepSide(id: string, values: SpecValue[], failures: string[], side: Side, table?: string | undefined) {
   const p = cipProfile(values, side, table)
   const fail = (what: string) => failures.push(`${id} ${side} ${what}`)
   const closed = side === 'cartridge' && closedFront(values) ? ['closedFront'] : []
@@ -74,8 +48,7 @@ function sweepSide(
   }
   for (const what of pointFailures(p.points)) fail(what)
   const P1 = find(values, side, 'P1') as number
-  if (side === 'chamber' && defined(p.points[1])[0] < P1 / 2)
-    fail(`head ${defined(p.points[1])[0]} below P1`)
+  if (side === 'chamber' && defined(p.points[1])[0] < P1 / 2) fail(`head ${defined(p.points[1])[0]} below P1`)
   const codes = p.notes.map((n) => n.code)
   if (table === 'III' && codes.includes('grooveAngle')) fail('grooveAngle on table III')
   for (const what of annotationFailures(p, values, side, table)) fail(what)
@@ -83,20 +56,11 @@ function sweepSide(
 }
 
 /** Pushes each broken invariant to failures and returns the codes per side, closedFront last on the cartridge side. */
-function sweep(
-  id: string,
-  values: SpecValue[],
-  failures: string[],
-  table?: string | undefined,
-): [string[], string[]] {
-  return [
-    sweepSide(id, values, failures, 'cartridge', table),
-    sweepSide(id, values, failures, 'chamber', table),
-  ]
+function sweep(id: string, values: SpecValue[], failures: string[], table?: string | undefined): [string[], string[]] {
+  return [sweepSide(id, values, failures, 'cartridge', table), sweepSide(id, values, failures, 'chamber', table)]
 }
 
-const find = (values: SpecValue[], side: Side, symbol: string) =>
-  storedValue(values, side, symbol)?.value
+const find = (values: SpecValue[], side: Side, symbol: string) => storedValue(values, side, symbol)?.value
 
 const near = (a: number, b: number, tol = 0.01) => Math.abs(a - b) <= tol
 
@@ -104,11 +68,7 @@ const near = (a: number, b: number, tol = 0.01) => Math.abs(a - b) <= tol
 function derivedFailures(d: Dimension, name: string, values: SpecValue[], side: Side) {
   // a derived L3-L2 sits on a sheet that lists both L2 and L3; a missing one fails the arithmetic below
   const [L2, L3] = [find(values, side, 'L2'), find(values, side, 'L3')] as [number, number]
-  if (
-    d.symbol !== 'L3\u2212L2' ||
-    !near(d.value, L3 - L2, 5e-4) ||
-    !near(d.to - d.from, L3 - L2, 1e-9)
-  )
+  if (d.symbol !== 'L3\u2212L2' || !near(d.value, L3 - L2, 5e-4) || !near(d.to - d.from, L3 - L2, 1e-9))
     return [`${name} is not L3 - L2`]
   return d.to - d.from > 0 ? [] : [`${name} spans ${d.to - d.from}`]
 }
@@ -163,25 +123,17 @@ function vertexOnFlank(vertex: SectionPoint, f: SectionPoint, sharp: SectionPoin
   const k = line.findIndex(([r, z]) => near(r, f[0], 1e-9) && near(z, f[1], 1e-9))
   return (
     k >= 0 &&
-    [line[k - 1], line[k + 1]].some(
-      (g) => g && Math.hypot(g[0] - f[0], g[1] - f[1]) > 1e-9 && onLine(vertex, f, g),
-    )
+    [line[k - 1], line[k + 1]].some((g) => g && Math.hypot(g[0] - f[0], g[1] - f[1]) > 1e-9 && onLine(vertex, f, g))
   )
 }
 
 /** What breaks the rules of the angles: stored values, vertices on both drawn flanks. */
-function angleFailures(
-  angles: Profile['annotation']['angles'],
-  values: SpecValue[],
-  sharp: SectionPoint[],
-) {
+function angleFailures(angles: Profile['annotation']['angles'], values: SpecValue[], sharp: SectionPoint[]) {
   const out: string[] = []
   for (const a of angles) {
-    if (!values.includes(a.stored) || a.stored.value !== a.value)
-      out.push(`angle ${a.symbol} not stored`)
+    if (!values.includes(a.stored) || a.stored.value !== a.value) out.push(`angle ${a.symbol} not stored`)
     for (const f of a.flanks)
-      if (!vertexOnFlank(a.vertex, f, sharp))
-        out.push(`angle ${a.symbol} vertex off its flank at ${f}`)
+      if (!vertexOnFlank(a.vertex, f, sharp)) out.push(`angle ${a.symbol} vertex off its flank at ${f}`)
   }
   return out
 }
@@ -382,9 +334,7 @@ it('keeps the invariants with each symbol dropped', () => {
   const failures: string[] = []
   for (const record of records)
     for (const side of sides)
-      for (const symbol of new Set(
-        record.values.filter((v) => v.side === side).map((v) => v.symbol),
-      ))
+      for (const symbol of new Set(record.values.filter((v) => v.side === side).map((v) => v.symbol)))
         failures.push(...droppedFailures(record, side, symbol))
   expect(failures).toEqual([])
 })
@@ -398,14 +348,12 @@ it('names invalid i, G1 and s', () => {
       if (!codes.includes(code)) failures.push(`${label}: ${codes} without ${code}`)
     }
     const [G1, G, F, i] = ['G1', 'G', 'F', 'i'].map((s) => find(values, 'chamber', s))
-    if (G === undefined || F === undefined || 'missing' in cipProfile(values, 'chamber', table))
-      continue
+    if (G === undefined || F === undefined || 'missing' in cipProfile(values, 'chamber', table)) continue
     expectCode(`${id} without G1`, without(values, 'chamber', 'G1'), 'noG1')
     expectCode(`${id} G1 = F`, withValue(values, 'G1', F), 'noLeade')
     if (G1 === undefined || G1 <= F) continue
     expectCode(`${id} without i`, without(values, 'chamber', 'i'), 'iInvalid')
-    for (const bad of [0, -1, 90, Number.NaN])
-      expectCode(`${id} i = ${bad}`, withValue(values, 'i', bad), 'iInvalid')
+    for (const bad of [0, -1, 90, Number.NaN]) expectCode(`${id} i = ${bad}`, withValue(values, 'i', bad), 'iInvalid')
     if (i === undefined || !(i > 0 && i < 90)) continue
     leades++
     expectCode(`${id} s = -1`, withValue(values, 's', -1), 'leadeStartBelowH')
@@ -413,8 +361,7 @@ it('names invalid i, G1 and s', () => {
     expectCode(`${id} s = G + 1`, past, 'leadeStartPastG')
     const { points } = cipProfile(past, 'chamber', table) as Profile
     // the leade start is clamped to the leade end, a step from G1 to F
-    if (points.at(-3)?.[1] !== points.at(-2)?.[1])
-      failures.push(`${id} s = G + 1: start not clamped`)
+    if (points.at(-3)?.[1] !== points.at(-2)?.[1]) failures.push(`${id} s = G + 1: start not clamped`)
   }
   expect(failures).toEqual([])
   expect(leades).toBeGreaterThan(300)
@@ -494,11 +441,7 @@ it('draws the rim chamfer where f and beta are stored, beta from the head face l
     counts.drawn++
     // the arc vertex is the chamfer foot on the head face
     expect(mark.vertex).toEqual(p.points[1])
-    if (
-      Math.abs(
-        defined(p.points[2])[0] - defined(p.points[1])[0] - f * Math.tan((beta * Math.PI) / 180),
-      ) > 0.001
-    )
+    if (Math.abs(defined(p.points[2])[0] - defined(p.points[1])[0] - f * Math.tan((beta * Math.PI) / 180)) > 0.001)
       counts.notTimesTan++
   }
   expect(counts).toEqual({
@@ -511,9 +454,7 @@ it('draws the rim chamfer where f and beta are stored, beta from the head face l
 })
 
 it('rounds the 8 x 51 R Lebel rim corner with r0', () => {
-  const { values, table } = records.find(
-    (r) => r.id === 'cip-8-x-51-r-lebel-2015-05-19',
-  ) as SpecRecord
+  const { values, table } = records.find((r) => r.id === 'cip-8-x-51-r-lebel-2015-05-19') as SpecRecord
   const p = cipProfile(values, 'cartridge', table) as Profile
   expect(p.annotation.radii.find((r) => r.symbol === 'r0')).toMatchObject({
     value: 1.4,
@@ -551,9 +492,7 @@ it('keeps the chamber body around the cartridge body', () => {
     checked++
     const end = Math.min(bodyEnd(c, values, 'cartridge'), bodyEnd(ch, values, 'chamber'))
     // both outlines are straight between their points, so the gap is smallest next to a point
-    const zs = [...c.points, ...ch.points]
-      .flatMap(([, z]) => [z - 1e-6, z + 1e-6])
-      .filter((z) => z > 0 && z < end)
+    const zs = [...c.points, ...ch.points].flatMap(([, z]) => [z - 1e-6, z + 1e-6]).filter((z) => z > 0 && z < end)
     const gap = Math.min(...zs.map((z) => rAt(ch.points, z) - rAt(c.points, z)))
     if (!(gap >= -0.01)) gaps.push([id, Number(gap.toFixed(3))])
   }
@@ -616,8 +555,7 @@ function shotshellFailures(
     for (const what of pointFailures(p.points)) failures.push(`${name} ${side} ${what}`)
     const symbols = p.annotation.dimensions.map((d) => d.symbol)
     if (new Set(symbols).size !== symbols.length) failures.push(`${name} ${side} dimension twice`)
-    for (const what of annotationFailures(p, values, side, 'VII', variant))
-      failures.push(`${name} ${side} ${what}`)
+    for (const what of annotationFailures(p, values, side, 'VII', variant)) failures.push(`${name} ${side} ${what}`)
   }
   const pointsOf = (side: Side) => drawn.find((d) => d.side === side)?.p.points ?? []
   const [cartridge, chamber] = [pointsOf('cartridge'), pointsOf('chamber')]
@@ -707,8 +645,7 @@ const models = new Map(
   ]),
 )
 /** Screen px per mm with the page column `column` px wide. */
-const pxPerMm = ({ frame }: FigureModel, column: number) =>
-  Math.min(face.pxPerMm, column / frame[2])
+const pxPerMm = ({ frame }: FigureModel, column: number) => Math.min(face.pxPerMm, column / frame[2])
 
 /** What the layout test collects: broken rules, and the reviewed counts and lists. */
 interface Tally {
@@ -768,10 +705,8 @@ function labelChecks(
   for (const m of layout.labels.slice(k + 1))
     if (boxesOverlap(l, m)) failures.push(what(`${l.owner} text overlaps ${m.owner}`))
   for (const s of lines)
-    if (s.owner !== l.owner && segHitsBox(s, l))
-      failures.push(what(`${s.owner} line crosses ${l.owner} text`))
-  for (const s of edgeLines)
-    if (segHitsBox(s, l)) failures.push(what(`${s.owner} crosses ${l.owner} text`))
+    if (s.owner !== l.owner && segHitsBox(s, l)) failures.push(what(`${s.owner} line crosses ${l.owner} text`))
+  for (const s of edgeLines) if (segHitsBox(s, l)) failures.push(what(`${s.owner} crosses ${l.owner} text`))
   for (const t of tips)
     if (t.owner !== l.owner && polygonsOverlap(t.corners, corners))
       failures.push(what(`${t.owner} arrowhead on ${l.owner} text`))
@@ -789,9 +724,7 @@ function tipChecks({ what, inside, tally }: LayerCtx, tips: Tip[]) {
 
 /** An angle text on a leader starts at its end, and the leader runs off the axis. */
 function angleLeaderChecks({ layout, what, model, tally }: LayerCtx) {
-  for (const s of layout.segs.filter(
-    (x) => x.leader && layout.arcs.some((a) => a.owner === x.owner),
-  )) {
+  for (const s of layout.segs.filter((x) => x.leader && layout.arcs.some((a) => a.owner === x.owner))) {
     const l = layout.labels.find((x) => x.owner === s.owner) as Label
     const [dx, dy] = [s.b[0] - l.c[0], s.b[1] - l.c[1]]
     const [u, v] = [dx * l.dir[0] + dy * l.dir[1], -dx * l.dir[1] + dy * l.dir[0]]
@@ -804,12 +737,8 @@ function angleLeaderChecks({ layout, what, model, tally }: LayerCtx) {
 
 /** A radius leader within 3 times the face's leader, on its own side of the axis, else listed. */
 function radiusLeaderChecks({ layout, p, what, model, tally }: LayerCtx) {
-  for (const s of layout.segs.filter(
-    (x) => x.leader && p.annotation.radii.some((r) => r.symbol === x.owner),
-  )) {
-    const times =
-      Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) /
-      ((face.radiusLeaderLength * model.em) / face.baseEm)
+  for (const s of layout.segs.filter((x) => x.leader && p.annotation.radii.some((r) => r.symbol === x.owner))) {
+    const times = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / ((face.radiusLeaderLength * model.em) / face.baseEm)
     if (times > 3 + 1e-9) tally.longLeaders.push(`${what(s.owner)} ${times.toFixed(2)}`)
     if (s.a[1] * s.b[1] < 0) tally.acrossAxis.push(what(s.owner))
   }
@@ -841,9 +770,7 @@ function diameterTipChecks({ layout, p, what, tally }: LayerCtx) {
       const off = distance([Math.abs(r), z], p.points)
       // a fillet rounds the corner where P2 and H1 are stored by up to 0.04 mm
       if (off > 0.01 || Math.abs(Math.abs(r) - (d.radius as number)) > 0.05)
-        tally.failures.push(
-          what(`${owner} tip ${off} mm off the outline, at r ${r}, stored ${d.radius}`),
-        )
+        tally.failures.push(what(`${owner} tip ${off} mm off the outline, at r ${r}, stored ${d.radius}`))
     }
   }
   for (const { owner, length, outside, broken } of layout.spans)
@@ -855,13 +782,8 @@ function diameterTipChecks({ layout, p, what, tally }: LayerCtx) {
 function chamberHeadChecks({ layout, p, medium, what, model, tally }: LayerCtx) {
   const head = headFace(p.points, p.annotation)
   if (!head !== !model.chamber?.face) tally.failures.push(what('head face not as laid out'))
-  const strokes = [
-    ...steelBand(p.points, model.em).sides.map((s) => s.stroke),
-    ...(head ? [head] : []),
-  ]
-  const checked = layout.segs.filter(
-    (x) => x.kind === 'thin' && Math.abs(x.a[0] + face.extensionGap) < 1e-9,
-  )
+  const strokes = [...steelBand(p.points, model.em).sides.map((s) => s.stroke), ...(head ? [head] : [])]
+  const checked = layout.segs.filter((x) => x.kind === 'thin' && Math.abs(x.a[0] + face.extensionGap) < 1e-9)
   // the two R1 lines of a headBelowP1 chamber are among the checked ones
   if (p.notes.some((n) => n.code === 'headBelowP1')) {
     if (checked.filter((x) => x.owner === 'R1').length !== 2)
@@ -870,9 +792,7 @@ function chamberHeadChecks({ layout, p, medium, what, model, tally }: LayerCtx) 
   }
   for (const s of checked) {
     const end: PartPoint = [0, s.a[1]]
-    const off = Math.min(
-      ...strokes.flatMap((st) => pairs(st).map(([a, b]) => segDistance(end, a, b))),
-    )
+    const off = Math.min(...strokes.flatMap((st) => pairs(st).map(([a, b]) => segDistance(end, a, b))))
     if (off > 0.01) tally.failures.push(what(`${s.owner} extension line ${off} mm off the head`))
   }
 }
@@ -880,17 +800,14 @@ function chamberHeadChecks({ layout, p, medium, what, model, tally }: LayerCtx) 
 /** The extension lines of a cartridge head diameter end, past their gap, on the outline. */
 function cartridgeHeadChecks({ layout, p, medium, what, tally }: LayerCtx) {
   const below = new Set(
-    p.annotation.dimensions
-      .filter((d) => d.kind === 'diameter' && d.behindHeadFace)
-      .map((d) => d.symbol),
+    p.annotation.dimensions.filter((d) => d.kind === 'diameter' && d.behindHeadFace).map((d) => d.symbol),
   )
   for (const s of layout.segs) {
     if (s.kind !== 'thin' || !below.has(s.owner) || s.a[1] !== s.b[1]) continue
     const off = distance([Math.abs(s.a[1]), s.a[0] + face.extensionGap], p.points)
     if (off > 0.01) tally.failures.push(what(`${s.owner} extension line ${off} mm off the outline`))
     // a belt wider than the rim: its lines start past the head face
-    if (s.owner === 'R3' && s.a[0] > 0 && s.a[1] > 0 && medium === 'screen')
-      tally.beltWiderThanRim++
+    if (s.owner === 'R3' && s.a[0] > 0 && s.a[1] > 0 && medium === 'screen') tally.beltWiderThanRim++
   }
 }
 
@@ -905,8 +822,7 @@ function layerChecks(ctx: LayerCtx) {
   angleLeaderChecks(ctx)
   radiusLeaderChecks(ctx)
   arcTextChecks(ctx)
-  for (const s of lines)
-    if (!inside(s.a) || !inside(s.b)) tally.failures.push(what(`${s.owner} line outside`))
+  for (const s of lines) if (!inside(s.a) || !inside(s.b)) tally.failures.push(what(`${s.owner} line outside`))
   diameterTipChecks(ctx)
   if (side === 'chamber') chamberHeadChecks(ctx)
   if (side === 'cartridge') cartridgeHeadChecks(ctx)
@@ -930,16 +846,14 @@ function calloutChecks(c: CombinedCtx, l: Label, k: number) {
   for (const m of combined.labels.slice(k + 1))
     if (boxesOverlap(l, m, 0.12 * em)) failures.push(what(`${l.owner} text overlaps ${m.owner}`))
   for (const s of combined.segs)
-    if (s.owner !== l.owner && segHitsBox(s, l))
-      failures.push(what(`${s.owner} leader crosses ${l.owner} text`))
+    if (s.owner !== l.owner && segHitsBox(s, l)) failures.push(what(`${s.owner} leader crosses ${l.owner} text`))
   for (const t of tips)
     if (t.owner !== l.owner && polygonsOverlap(t.corners, labelCorners(l)))
       failures.push(what(`${t.owner} arrowhead on ${l.owner} text`))
   // past the steel band
   const outer =
     // the points of a drawn part are [r, z] pairs, so the radii are all numbers
-    Math.max(...(defined(figure.drawn[1]).p.points.map(([r]) => r) as number[])) +
-    face.steelBandWidth
+    Math.max(...(defined(figure.drawn[1]).p.points.map(([r]) => r) as number[])) + face.steelBandWidth
   if (Math.abs(l.c[1]) - l.h / 2 < outer) failures.push(what(`${l.owner} text on the part`))
 }
 
@@ -964,8 +878,7 @@ function combinedChecks(
   if (texts.join('|') !== regionTexts) failures.push(what(`callouts ${texts.join('|')}`))
   const c = { combined, tips: tipsOf(combined), figure, em: model.em, what, inside, failures }
   for (const [k, l] of combined.labels.entries()) calloutChecks(c, l, k)
-  for (const s of combined.segs)
-    if (!inside(s.a) || !inside(s.b)) failures.push(what(`${s.owner} leader outside`))
+  for (const s of combined.segs) if (!inside(s.a) || !inside(s.b)) failures.push(what(`${s.owner} leader outside`))
 }
 
 /** Whether a part-frame point lies in the model's frame; the screen turns the part frame. */
@@ -987,10 +900,8 @@ function figureChecks(figure: Figure, referencePx: number, tally: Tally) {
   for (const column of [358, 1120])
     if (em * pxPerMm(both.screen, column) < face.minTextPx - 1e-9)
       failures.push(`${name} text ${em * pxPerMm(both.screen, column)} px at ${column}`)
-  if (pxPerMm(both.screen, 358) > 3 * referencePx)
-    failures.push(`${name} ${pxPerMm(both.screen, 358)} px per mm`)
-  if (both.print.frame[2] > face.printWidth)
-    failures.push(`${name} print ${both.print.frame[2]} mm wide`)
+  if (pxPerMm(both.screen, 358) > 3 * referencePx) failures.push(`${name} ${pxPerMm(both.screen, 358)} px per mm`)
+  if (both.print.frame[2] > face.printWidth) failures.push(`${name} print ${both.print.frame[2]} mm wide`)
   for (const [medium, model] of Object.entries(both)) {
     const inside = insideFrame(medium, model)
     for (const { side, p } of drawn) {
@@ -1041,11 +952,7 @@ it.each(Object.keys(layoutsDrawn) as (keyof typeof layoutsDrawn)[])(
       const model = layoutsDrawn[medium](figure)
       for (const { side } of drawn)
         failures.push(
-          ...gapFailures(
-            model.layers[side] as Layout,
-            model.em,
-            (x) => `${name} ${side} ${medium} mm ${x}`,
-          ),
+          ...gapFailures(model.layers[side] as Layout, model.em, (x) => `${name} ${side} ${medium} mm ${x}`),
         )
     }
     expect(failures).toEqual([])
@@ -1081,8 +988,7 @@ it('flags every note and dimensions the head marks in the main view', () => {
   const failures: string[] = []
   for (const figure of allFigures) {
     const both = models.get(figure) as { screen: FigureModel; print: FigureModel }
-    for (const [medium, model] of Object.entries(both))
-      failures.push(...flagFailures(figure, medium, model))
+    for (const [medium, model] of Object.entries(both)) failures.push(...flagFailures(figure, medium, model))
   }
   expect(failures).toEqual([])
 })
@@ -1217,8 +1123,7 @@ function markSide(
 function markedSymbols() {
   const dimensioned = new Set<string>()
   const without = new Map<string, string[]>()
-  for (const figure of allFigures)
-    for (const drawn of figure.drawn) markSide(figure, drawn, dimensioned, without)
+  for (const figure of allFigures) for (const drawn of figure.drawn) markSide(figure, drawn, dimensioned, without)
   return { dimensioned, without }
 }
 
@@ -1252,17 +1157,11 @@ it('dimensions every stored symbol or lists it as undimensioned', () => {
     never.set(kind, [...(never.get(kind) ?? []), symbol].sort())
   }
   // Reviewed: not dimensioned because no drawn feature carries them (such as L3+G, L4, L5, Q, Z) or because they are the bore (table VII chamber B where it equals H)
-  expect(
-    Object.fromEntries([...never].map(([kind, symbols]) => [kind, symbols.join(', ')])),
-  ).toMatchSnapshot()
+  expect(Object.fromEntries([...never].map(([kind, symbols]) => [kind, symbols.join(', ')]))).toMatchSnapshot()
   // the values tables mark exactly these stored values "not drawn": each is in the lists above
   expect(unlistedUndimensioned(without)).toEqual([])
   // dimensioned on other figures, not on these (such as L1 and L2 where no shoulder is drawn)
   expect(
-    Object.fromEntries(
-      [...without]
-        .filter(([key]) => dimensioned.has(key))
-        .map(([key, names]) => [key, names.length]),
-    ),
+    Object.fromEntries([...without].filter(([key]) => dimensioned.has(key)).map(([key, names]) => [key, names.length])),
   ).toMatchSnapshot()
 })

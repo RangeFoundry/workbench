@@ -9,9 +9,7 @@ it('names a source field by the record kind label or by its words', () => {
   expect(fieldLabel('grainForm', 'powders', english.t, en)).toBe('Form')
   expect(fieldLabel('waterCapacity', 'cases', english.t, en)).toBe('Water capacity')
   // a nested path the powder page names in its own words
-  expect(fieldLabel('thermochemistry.gamma', 'powders', english.t, en)).toBe(
-    'Ratio of specific heats',
-  )
+  expect(fieldLabel('thermochemistry.gamma', 'powders', english.t, en)).toBe('Ratio of specific heats')
 })
 
 it('reads an inherited property name as its words, not as an Object member', () => {

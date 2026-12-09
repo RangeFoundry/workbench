@@ -79,9 +79,7 @@ describe('zero target fields', () => {
   }
 
   it('fills the fields from the records; the shooter stays blank', () => {
-    expect(
-      zeroTargetValues({ group, firearm: 'My rifle', cartridge: '.308 Win', date: '2026-10-30' }),
-    ).toEqual({
+    expect(zeroTargetValues({ group, firearm: 'My rifle', cartridge: '.308 Win', date: '2026-10-30' })).toEqual({
       rifle: 'My rifle',
       date: '2026-10-30',
       caliber: '.308 Win',

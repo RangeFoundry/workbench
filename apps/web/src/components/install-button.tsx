@@ -47,8 +47,7 @@ export function useInstall() {
 }
 
 /** Safari on an iPhone or iPad in a tab, not opened from the Home Screen: `navigator.standalone` is false there (WebKit only), touch points tell it from a Mac. */
-const safariTab = () =>
-  'standalone' in navigator && navigator.standalone === false && navigator.maxTouchPoints > 0
+const safariTab = () => 'standalone' in navigator && navigator.standalone === false && navigator.maxTouchPoints > 0
 
 /** Install, labelled: while the browser offers its install prompt (Chromium) it opens that, in Safari on an iPhone or iPad a short Add to Home Screen hint; else nothing. In the rail its icon over its label, as Settings. */
 export function InstallButton({ rail = false }: { rail?: boolean }) {

@@ -19,20 +19,12 @@ const theme = chartColors({
 
 /** The rows with values: the points of a curve. */
 const drawn = (rows: BarrelRow[] | undefined) =>
-  (rows ?? []).filter((r): r is BarrelRow & { values: NonNullable<BarrelRow['values']> } =>
-    Boolean(r.values),
-  )
+  (rows ?? []).filter((r): r is BarrelRow & { values: NonNullable<BarrelRow['values']> } => Boolean(r.values))
 
 type Theme = typeof theme
 type DrawnRow = ReturnType<typeof drawn>[number]
 
-const valueAxis = (
-  theme: Theme,
-  name: string,
-  values: number[],
-  side: 'left' | 'right',
-  color: string,
-) => {
+const valueAxis = (theme: Theme, name: string, values: number[], side: 'left' | 'right', color: string) => {
   const t = niceTicks(Math.min(...values), Math.max(...values))
   return {
     type: 'value' as const,
@@ -108,12 +100,8 @@ const stepSeries = (c: SeriesContext, q: 'velocity' | 'energy', axisIndex: numbe
     itemStyle: { color: theme[q] },
     emphasis: { disabled: true },
     // a ladder names each step at the end of its velocity line
-    endLabel:
-      ladder && axisIndex === 0
-        ? { show: true, formatter: step.label, ...axisText(theme[q]) }
-        : undefined,
-    markLine:
-      own && axisIndex === 0 && c.current ? currentMark(theme, system, c.current, c.t) : undefined,
+    endLabel: ladder && axisIndex === 0 ? { show: true, formatter: step.label, ...axisText(theme[q]) } : undefined,
+    markLine: own && axisIndex === 0 && c.current ? currentMark(theme, system, c.current, c.t) : undefined,
   }
 }
 
@@ -131,13 +119,7 @@ const tooltipFormatter = (system: UnitSystem, t: Translator['t']) => (params: To
   return `${formatNumber(first.axisValue, length.decimals)} ${length.symbol}<br>${params.map(line).join('<br>')}`
 }
 
-function chartOption(
-  theme: Theme,
-  steps: BarrelStep[],
-  selected: number,
-  system: UnitSystem,
-  t: Translator['t'],
-) {
+function chartOption(theme: Theme, steps: BarrelStep[], selected: number, system: UnitSystem, t: Translator['t']) {
   const { barrelLength: length, velocity, energy } = system
   const ladder = steps.length > 1
   const curves = steps.map((step) => ({ step, curve: drawn(step.rows) }))
@@ -222,10 +204,7 @@ export function BarrelChart({
   const { t } = useTranslation()
   const { barrelLength: length, velocity, energy } = system
   const ladder = steps.length > 1
-  const option = useMemo(
-    () => chartOption(theme, steps, selected, system, t),
-    [steps, selected, system, t],
-  )
+  const option = useMemo(() => chartOption(theme, steps, selected, system, t), [steps, selected, system, t])
   const rows = drawn(steps[selected]?.rows)
   // the box stays while nothing is drawn (a longer run on its way): the chart area does not jump
   if (!option) return <div className="chart barrel-chart" style={{ height }} />
@@ -237,10 +216,10 @@ export function BarrelChart({
         title={t('Simulated muzzle velocity and energy against barrel length')}
         description={[
           ladder
-            ? t(
-                '{count} ladder steps, step {step} solid, the others dashed or dotted and named at their end.',
-                { count: steps.length, step: steps[selected]?.label ?? '' },
-              )
+            ? t('{count} ladder steps, step {step} solid, the others dashed or dotted and named at their end.', {
+                count: steps.length,
+                step: steps[selected]?.label ?? '',
+              })
             : '',
           t('The table gives the values.'),
         ]

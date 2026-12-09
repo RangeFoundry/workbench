@@ -70,8 +70,7 @@ function parsed<T>(schema: z.ZodType<T>, text: string, file: string): T {
     throw new Error(`The ${file} is not JSON`)
   }
   const result = schema.safeParse(json)
-  if (!result.success)
-    throw new Error(`The ${file} has ${result.error.issues.length} invalid fields`)
+  if (!result.success) throw new Error(`The ${file} has ${result.error.issues.length} invalid fields`)
   return result.data
 }
 
@@ -107,14 +106,10 @@ function frozenSet({ photos, labels, freeze: path }: GatePaths): {
   if (!existsSync(path)) throw new Error('No freeze file: write one before any model runs')
   const frozen = parsed(freezeFile, readFileSync(path, 'utf8'), 'freeze file')
   const labelBytes = readFileSync(labels)
-  if (sha256(labelBytes) !== frozen.labels)
-    throw new Error('The label set file differs from the freeze file')
+  if (sha256(labelBytes) !== frozen.labels) throw new Error('The label set file differs from the freeze file')
   const set = parsed(labelSet, labelBytes.toString('utf8'), 'label set file')
   const names = Object.keys(set.photos)
-  if (
-    names.length !== Object.keys(frozen.photos).length ||
-    names.some((n) => !(n in frozen.photos))
-  )
+  if (names.length !== Object.keys(frozen.photos).length || names.some((n) => !(n in frozen.photos)))
     throw new Error('The label set lists other photos than the freeze file')
   return Object.entries(set.photos).map(([name, photo], i) => {
     const bytes = readPhoto(photos, name, i + 1)
@@ -143,11 +138,7 @@ function nextLook(photos: string): number {
 
 /** The photo as an RGBA buffer, EXIF rotation applied as a label tool shows it. */
 async function decode(bytes: Buffer): Promise<RgbaImage> {
-  const { data, info } = await sharp(bytes)
-    .rotate()
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true })
+  const { data, info } = await sharp(bytes).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   return {
     width: info.width,
     height: info.height,
@@ -156,18 +147,14 @@ async function decode(bytes: Buffer): Promise<RgbaImage> {
 }
 
 /** Checks the freeze, counts the look, then scores each detector on the usable, complete photos at their labeled hole size. */
-export async function gate(
-  paths: GatePaths,
-  detectors: Record<string, InferencePort>,
-): Promise<GateResult> {
+export async function gate(paths: GatePaths, detectors: Record<string, InferencePort>): Promise<GateResult> {
   const all = frozenSet(paths)
   const look = nextLook(paths.photos)
   const ports = Object.entries(detectors)
   const rows: { kind: string; counts: number[] }[] = []
   for (const { photo: p, bytes } of all.filter(({ photo }) => photo.usable && photo.complete)) {
     const image = await decode(bytes)
-    if (image.width !== p.size[0] || image.height !== p.size[1])
-      throw new Error('A photo size differs from its label')
+    if (image.width !== p.size[0] || image.height !== p.size[1]) throw new Error('A photo size differs from its label')
     const counts: number[] = []
     for (const [, port] of ports) {
       const { proposals } = await port.propose({
@@ -189,10 +176,7 @@ export async function gate(
     incomplete: all.filter(({ photo }) => photo.usable && !photo.complete).length,
     bar: BAR,
     detectors: Object.fromEntries(
-      ports.map(([d], i) => [
-        d,
-        scoresOf(rows.map((r) => ({ kind: r.kind, count: nth(r.counts, i) }))),
-      ]),
+      ports.map(([d], i) => [d, scoresOf(rows.map((r) => ({ kind: r.kind, count: nth(r.counts, i) })))]),
     ),
   }
 }
@@ -219,8 +203,7 @@ export async function onnxRun(model: Uint8Array): Promise<RunModel> {
   const session = await ort.InferenceSession.create(model)
   return async ({ data, dims }) => {
     const { heat } = await session.run({ image: new ort.Tensor('float32', data, dims) })
-    if (!heat || !(heat.data instanceof Float32Array))
-      throw new Error('The model has no float32 output named heat')
+    if (!heat || !(heat.data instanceof Float32Array)) throw new Error('The model has no float32 output named heat')
     return { data: heat.data, dims: heat.dims }
   }
 }

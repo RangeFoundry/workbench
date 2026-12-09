@@ -67,9 +67,7 @@ export const DesignerField = memo(function DesignerField({
   const shownHelp = i18n._(helpSpec)
   const shownFlag = check ? 'exceeded' : flag
   // the label's title is the help, the flag's tooltip the error while it applies; screen readers hear both, each as its own sentence
-  const marker = error
-    ? { kind: 'exceeded' as const, text: error }
-    : shownFlag && { kind: shownFlag, text: shownHelp }
+  const marker = error ? { kind: 'exceeded' as const, text: error } : shownFlag && { kind: shownFlag, text: shownHelp }
   return (
     <div
       className="designer-field"

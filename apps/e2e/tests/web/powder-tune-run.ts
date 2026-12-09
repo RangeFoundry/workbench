@@ -7,9 +7,7 @@ import { runLine } from './workbench-run.ts'
 // one string per step of the fixture load's charge ladder, 5 steps
 const ladder = [
   'string,velocity,velocityUnit',
-  ...['A', 'B', 'C', 'D', 'E'].flatMap((name, i) =>
-    [0, 4, 2].map((d) => `${name},${880 - 8 * i + d},m/s`),
-  ),
+  ...['A', 'B', 'C', 'D', 'E'].flatMap((name, i) => [0, 4, 2].map((d) => `${name},${880 - 8 * i + d},m/s`)),
 ].join('\n')
 
 /** Saves the fixture load with a ladder of strings and opens the tuning route from its Measurements tab once the fit is shown, which may take up to 60 s after the run, the save and the navigation. */
@@ -30,8 +28,6 @@ export async function openFit(page: Page) {
   await expect(page.locator('.file-state')).toContainText('Saved')
   await page.getByRole('link', { name: 'Fit a powder from these strings' }).click()
   await expect(page).toHaveURL(/\/powders\/tune\/?\?session=/)
-  await expect(
-    page.getByRole('table', { name: 'Strings', exact: true }).locator('tbody tr'),
-  ).toHaveCount(5)
+  await expect(page.getByRole('table', { name: 'Strings', exact: true }).locator('tbody tr')).toHaveCount(5)
   await expect(page.getByRole('table', { name: 'Fitted values' })).toBeVisible({ timeout: 60_000 })
 }

@@ -18,13 +18,7 @@ import dynamic from '@/platform/dynamic.tsx'
 import Link from '@/platform/link.tsx'
 import { useRouter } from '@/platform/navigation.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
-import {
-  compareGroups,
-  differenceMarks,
-  differenceToFirst,
-  rowDiffers,
-  turnPrefixOf,
-} from '../lib/bullet-compare.ts'
+import { compareGroups, differenceMarks, differenceToFirst, rowDiffers, turnPrefixOf } from '../lib/bullet-compare.ts'
 import { caliberLabel, caliberUnit } from '../lib/caliber.ts'
 import { compareHref, maxComparedBullets } from '../lib/compare-ids.ts'
 import { productLabel } from '../lib/manufacturers.ts'
@@ -43,9 +37,7 @@ import { useUnits } from './units-settings.tsx'
 loadEnglish(englishMessages)
 
 /** The bullet search, a chunk of its own: the comparison loads it on the first Add bullet. */
-const CompareAddChooser = dynamic(() =>
-  import('./compare-add-chooser.tsx').then((m) => m.CompareAddChooser),
-)
+const CompareAddChooser = dynamic(() => import('./compare-add-chooser.tsx').then((m) => m.CompareAddChooser))
 
 const markText = {
   max: /*i18n*/ { id: 'bulletCompare.largest', message: 'largest' },
@@ -111,18 +103,14 @@ export function BulletCompare({
         translated
         controls={<AddBullet ids={ids} />}
       >
-        <ScrollRegion
-          label={i18n._({ id: 'bulletCompare.dataTable', message: 'Bullet data table' })}
-        >
+        <ScrollRegion label={i18n._({ id: 'bulletCompare.dataTable', message: 'Bullet data table' })}>
           <Table className="field-table symbol-table compare-table" aria-labelledby="compare-data">
             <TableThead>
               <TableTr>
                 <TableTh scope="col" className="field-symbol">
                   {i18n._({ id: 'bulletCompare.symbol', message: 'Symbol' })}
                 </TableTh>
-                <TableTh scope="col">
-                  {i18n._({ id: 'bulletCompare.quantity', message: 'Quantity' })}
-                </TableTh>
+                <TableTh scope="col">{i18n._({ id: 'bulletCompare.quantity', message: 'Quantity' })}</TableTh>
                 {bullets.map((b) => (
                   <TableTh key={b.id} scope="col">
                     <Flex align="flex-start" justify="space-between" gap={4}>
@@ -241,9 +229,7 @@ export function BulletCompare({
                             <span aria-hidden="true" className="diff-mark">
                               {mark === 'max' ? '▲' : mark === 'min' ? '▼' : ''}
                             </span>
-                            {mark && (
-                              <span className="visually-hidden"> ({i18n._(markText[mark])})</span>
-                            )}
+                            {mark && <span className="visually-hidden"> ({i18n._(markText[mark])})</span>}
                           </TableTd>
                         )
                       })}
@@ -264,11 +250,7 @@ export function BulletCompare({
           })}
         </p>
       </Panel>
-      <Panel
-        id="compare-drawings"
-        title={/*i18n*/ { id: 'bulletCompare.drawings', message: 'Drawings' }}
-        translated
-      >
+      <Panel id="compare-drawings" title={/*i18n*/ { id: 'bulletCompare.drawings', message: 'Drawings' }} translated>
         <ScrollRegion label={i18n._({ id: 'bulletCompare.drawingsRegion', message: 'Drawings' })}>
           <div className="compare-drawings">
             {drawings.map((d, i) => (

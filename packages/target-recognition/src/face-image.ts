@@ -1,12 +1,5 @@
 /** Image steps of the target face search; pure, no React, DOM or Next.js. */
-import {
-  conicOf,
-  type Ellipse,
-  ellipsePoint,
-  meanRadius,
-  type Point,
-  ransacEllipse,
-} from '@rangefoundry/shot-groups'
+import { conicOf, type Ellipse, ellipsePoint, meanRadius, type Point, ransacEllipse } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
 import type { RgbaImage } from './image.ts'
 import { clamp, upperMedian } from './raster-ops.ts'
@@ -46,11 +39,7 @@ export const imageToGrid = (grid: Grid, p: Point): Point => ({
 })
 
 /** The mean luma (BT.601) and chroma of `image` over blocks of `s` px, within `area` (image px, the whole image when absent). */
-export function grayGrid(
-  image: RgbaImage,
-  s: number,
-  area?: { x0: number; y0: number; x1: number; y1: number },
-): Grid {
+export function grayGrid(image: RgbaImage, s: number, area?: { x0: number; y0: number; x1: number; y1: number }): Grid {
   const box = area ?? { x0: 0, y0: 0, x1: image.width, y1: image.height }
   const x0 = Math.max(0, Math.floor(box.x0))
   const y0 = Math.max(0, Math.floor(box.y0))
@@ -131,11 +120,7 @@ function label(mask: Uint8Array, w: number, h: number): Labels {
 }
 
 /** Labels the component of `start` with `k` by a flood fill: its pixel count and bounding box. */
-function growComponent(
-  flood: Flood,
-  start: number,
-  k: number,
-): { n: number; box: Labels['box'][number] } {
+function growComponent(flood: Flood, start: number, k: number): { n: number; box: Labels['box'][number] } {
   const { lab, stack, w, h } = flood
   let top = 0
   stack[top++] = start
@@ -162,12 +147,7 @@ function pushUnlabelled(flood: Flood, i: number, k: number, top: number): number
   const x = i % w
   const y = Math.trunc(i / w)
   let next = top
-  const [u0, u1, v0, v1] = [
-    Math.max(0, x - 1),
-    Math.min(w - 1, x + 1),
-    Math.max(0, y - 1),
-    Math.min(h - 1, y + 1),
-  ]
+  const [u0, u1, v0, v1] = [Math.max(0, x - 1), Math.min(w - 1, x + 1), Math.max(0, y - 1), Math.min(h - 1, y + 1)]
   for (let v = v0; v <= v1; v++)
     for (let u = u0; u <= u1; u++) {
       const j = v * w + u
@@ -237,8 +217,7 @@ function fillComponent({ lab, k, box: b }: Component, w: number, h: number): Fil
   const [left, top] = [b.x0 - 1, b.y0 - 1]
   const outside = new Uint8Array(bw * bh)
   const stack: number[] = []
-  const inComponent = (gx: number, gy: number) =>
-    gx >= 0 && gy >= 0 && gx < w && gy < h && lab[gy * w + gx] === k
+  const inComponent = (gx: number, gy: number) => gx >= 0 && gy >= 0 && gx < w && gy < h && lab[gy * w + gx] === k
   const visit = (x: number, y: number) => {
     if (x < 0 || y < 0 || x >= bw || y >= bh || outside[y * bw + x]) return
     if (inComponent(x + left, y + top)) return
@@ -305,8 +284,7 @@ function isBlackArea(grid: Grid, { lab, k, box: b, area }: Component, m: Moments
   // black is not a color: a red or green band is no black area
   let chromaSum = 0
   for (let y = b.y0; y <= b.y1; y++)
-    for (let x = b.x0; x <= b.x1; x++)
-      if (lab[y * w + x] === k) chromaSum += f32(grid.chroma, y * w + x)
+    for (let x = b.x0; x <= b.x1; x++) if (lab[y * w + x] === k) chromaSum += f32(grid.chroma, y * w + x)
   if (chromaSum / area > MAX_CHROMA) return false
   if (!(m.l2 > 0)) return false
   if (m.fill < 0.7 || m.fill > 1.3) return false
@@ -317,8 +295,7 @@ function isBlackArea(grid: Grid, { lab, k, box: b, area }: Component, m: Moments
 /** A black area is dark to its edge, while a ring's closed line is not. */
 function rimDarkness(grid: Grid, t: number, f: Filled, e: Ellipse): number {
   const { width: w, height: h, grey: g } = grid
-  const darkAt = (px: number, py: number) =>
-    px >= 0 && py >= 0 && px < w && py < h && f32(g, py * w + px) < t
+  const darkAt = (px: number, py: number) => px >= 0 && py >= 0 && px < w && py < h && f32(g, py * w + px) < t
   const c = conicOf(e)
   let [total, darkRim] = [0, 0]
   for (let y = 0; y < f.height; y++)
@@ -337,11 +314,8 @@ function rimDarkness(grid: Grid, t: number, f: Filled, e: Ellipse): number {
 function blobOf(grid: Grid, t: number, f: Filled, m: Moments): Blob | undefined {
   const { width: w, height: h } = grid
   // the filled box has a margin of 1 px about the component
-  const cut =
-    f.left < 0 || f.top < 0 || f.left + f.width - 2 >= w - 1 || f.top + f.height - 2 >= h - 1
-  const outline = cut
-    ? m.outline.filter((p) => p.x > 0 && p.y > 0 && p.x < w - 1 && p.y < h - 1)
-    : m.outline
+  const cut = f.left < 0 || f.top < 0 || f.left + f.width - 2 >= w - 1 || f.top + f.height - 2 >= h - 1
+  const outline = cut ? m.outline.filter((p) => p.x > 0 && p.y > 0 && p.x < w - 1 && p.y < h - 1) : m.outline
   const candidate: Candidate = { grid, t, f, m, outline, cut }
   return fittedBlob(candidate) ?? (cut ? undefined : momentBlob(candidate))
 }
@@ -387,11 +361,7 @@ function fittedBlob({ grid, t, f, m: { n }, outline, cut }: Candidate): Blob | u
 
 /** Whether the ellipse's center and half its area lie in the grid of `w` by `h` px. */
 const centeredInside = (el: Ellipse, w: number, h: number): boolean =>
-  el.centreX >= 0 &&
-  el.centreY >= 0 &&
-  el.centreX < w &&
-  el.centreY < h &&
-  shareInside(el, w, h) >= 0.5
+  el.centreX >= 0 && el.centreY >= 0 && el.centreX < w && el.centreY < h && shareInside(el, w, h) >= 0.5
 
 /** No clean outline: the moment ellipse is a start for `refineEdge`. */
 function momentBlob({ grid, t, f, m, outline }: Candidate): Blob {
@@ -473,10 +443,7 @@ function refineRough(grid: Grid, all: readonly Blob[]): Blob[] {
 /** Two ellipses of one black area: centers within 8 % and mean radii within 12 % of each other. */
 function sameEllipse(a: Ellipse, b: Ellipse): boolean {
   const r = meanRadius(a)
-  return (
-    Math.hypot(a.centreX - b.centreX, a.centreY - b.centreY) < 0.08 * r &&
-    Math.abs(meanRadius(b) / r - 1) < 0.12
-  )
+  return Math.hypot(a.centreX - b.centreX, a.centreY - b.centreY) < 0.08 * r && Math.abs(meanRadius(b) / r - 1) < 0.12
 }
 
 /** The paper about a black area, not the black about a disc inside it. */
@@ -484,10 +451,7 @@ function paperAround(grid: Grid, e: Ellipse, t: number): number {
   let [light, total] = [0, 0]
   for (let k = 0; k < 72; k++)
     for (const u of [1.1, 1.2, 1.3]) {
-      const p = ellipsePoint(
-        { ...e, semiMajor: u * e.semiMajor, semiMinor: u * e.semiMinor },
-        (2 * Math.PI * k) / 72,
-      )
+      const p = ellipsePoint({ ...e, semiMajor: u * e.semiMajor, semiMinor: u * e.semiMinor }, (2 * Math.PI * k) / 72)
       const [x, y] = [Math.round(p.x), Math.round(p.y)]
       if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) continue
       total++
@@ -508,18 +472,11 @@ function rankDistinct(grid: Grid, all: readonly Blob[]): Array<Blob & { stable: 
         paperAround(grid, b.ellipse, b.threshold) >= 0.6,
     )
     .map((b) => {
-      const stable = new Set(
-        all.filter((o) => sameEllipse(b.ellipse, o.ellipse)).map((o) => o.threshold),
-      ).size
+      const stable = new Set(all.filter((o) => sameEllipse(b.ellipse, o.ellipse)).map((o) => o.threshold)).size
       return {
         ...b,
         stable,
-        key:
-          b.area *
-          b.rimDarkShare *
-          b.outlineInlierShare *
-          Math.exp(-b.relativeRms / 0.01) *
-          (1 + 0.1 * stable),
+        key: b.area * b.rimDarkShare * b.outlineInlierShare * Math.exp(-b.relativeRms / 0.01) * (1 + 0.1 * stable),
       }
     })
     .toSorted((a, b) => b.key - a.key)
@@ -569,11 +526,7 @@ function firstCrossing(at: (o: number) => number, span: number, mid: number): nu
     const v = at(o)
     if (prev < mid && v >= mid) {
       const cand = o - step + ((mid - prev) / (v - prev)) * step
-      if (
-        paperSideHolds(at, o, span, mid) &&
-        (found === undefined || Math.abs(cand) < Math.abs(found))
-      )
-        found = cand
+      if (paperSideHolds(at, o, span, mid) && (found === undefined || Math.abs(cand) < Math.abs(found))) found = cand
     }
     prev = v
   }
@@ -670,13 +623,10 @@ type RowKernel = { src: Float32Array; w: number; kx: Float32Array; px: 1 | -1; r
 function rowSum({ src, w, kx, px, rx }: RowKernel, row: number, x: number): number {
   let s = f32(kx, rx) * f32(src, row + x)
   if (x >= rx && x < w - rx)
-    for (let i = 1; i <= rx; i++)
-      s += f32(kx, rx + i) * (f32(src, row + x + i) + px * f32(src, row + x - i))
+    for (let i = 1; i <= rx; i++) s += f32(kx, rx + i) * (f32(src, row + x + i) + px * f32(src, row + x - i))
   else
     for (let i = 1; i <= rx; i++)
-      s +=
-        f32(kx, rx + i) *
-        (f32(src, row + clamp(x + i, 0, w - 1)) + px * f32(src, row + clamp(x - i, 0, w - 1)))
+      s += f32(kx, rx + i) * (f32(src, row + clamp(x + i, 0, w - 1)) + px * f32(src, row + clamp(x - i, 0, w - 1)))
   return s
 }
 
@@ -694,11 +644,7 @@ function convolveRows({ grey, width: w, height: h }: Grid, kx: Float32Array): Fl
 }
 
 /** The columns, a row at a time: the reads stay in order. */
-function convolveColumns(
-  tmp: Float32Array,
-  { width: w, height: h }: Grid,
-  ky: Float32Array,
-): Float32Array {
+function convolveColumns(tmp: Float32Array, { width: w, height: h }: Grid, ky: Float32Array): Float32Array {
   const py = parity(ky)
   const ry = (ky.length - 1) / 2
   const out = new Float32Array(w * h)
@@ -707,13 +653,8 @@ function convolveColumns(
     const mid = f32(ky, ry)
     for (let x = 0; x < w; x++) out[row + x] = mid * f32(tmp, row + x)
     for (let i = 1; i <= ry; i++) {
-      const [k, up, down] = [
-        f32(ky, ry + i),
-        clamp(y + i, 0, h - 1) * w,
-        clamp(y - i, 0, h - 1) * w,
-      ]
-      for (let x = 0; x < w; x++)
-        out[row + x] = f32(out, row + x) + k * (f32(tmp, up + x) + py * f32(tmp, down + x))
+      const [k, up, down] = [f32(ky, ry + i), clamp(y + i, 0, h - 1) * w, clamp(y - i, 0, h - 1) * w]
+      for (let x = 0; x < w; x++) out[row + x] = f32(out, row + x) + k * (f32(tmp, up + x) + py * f32(tmp, down + x))
     }
   }
   return out
@@ -725,12 +666,7 @@ type Ridges = {
 }
 
 /** `sigmas` in grid px, `minLength` in px; both sides of a line must differ from it, so a step edge gives none; hysteresis, then components of at least `minLength`. */
-export function ridges(
-  grid: Grid,
-  searchMask: Uint8Array,
-  sigmas: number[],
-  minLength: number,
-): Ridges {
+export function ridges(grid: Grid, searchMask: Uint8Array, sigmas: number[], minLength: number): Ridges {
   const hessian = hessianStrength(grid, searchMask, sigmas)
   const inside: number[] = []
   for (let i = 0; i < hessian.strength.length; i++) {
@@ -816,10 +752,7 @@ function isLine(grid: Grid, hessian: Hessian, x: number, y: number): boolean {
   const [nx, ny] = [f32(hessian.normalX, i), f32(hessian.normalY, i)]
   const sign = i8(hessian.sgn, i)
   const d = 2 * f32(hessian.sigmaAt, i)
-  const [a, b] = [
-    sampleBilinear(grid, x + nx * d, y + ny * d),
-    sampleBilinear(grid, x - nx * d, y - ny * d),
-  ]
+  const [a, b] = [sampleBilinear(grid, x + nx * d, y + ny * d), sampleBilinear(grid, x - nx * d, y - ny * d)]
   const diffA = sign * (f32(g, i) - a)
   const diffB = sign * (f32(g, i) - b)
   return !(Math.min(diffA, diffB) < 0.35 * Math.max(diffA, diffB) || !(diffA > 0 && diffB > 0))
@@ -832,12 +765,7 @@ function parabolaOffset(m1: number, v: number, p1: number): number {
 }
 
 /** Both sides at 2 sigma lower or higher, so not a step; `thin` 2 at `high`, 1 at `low`. */
-function thinRidges(
-  grid: Grid,
-  hessian: Hessian,
-  low: number,
-  high: number,
-): { thin: Uint8Array; sub: Float32Array } {
+function thinRidges(grid: Grid, hessian: Hessian, low: number, high: number): { thin: Uint8Array; sub: Float32Array } {
   const { width: w, height: h } = grid
   const { strength, normalX, normalY } = hessian
   const n = w * h

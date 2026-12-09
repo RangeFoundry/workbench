@@ -1,13 +1,7 @@
 /** Cartridge or empty brass case detector: matches an elongated metallic silhouette lying flat against catalogue dimensions. */
 import type { Point } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
-import {
-  type ColorGrid,
-  colorGridToImage,
-  type ForegroundPart,
-  foregroundParts,
-  sampleRgb,
-} from './foreground-grid.ts'
+import { type ColorGrid, colorGridToImage, type ForegroundPart, foregroundParts, sampleRgb } from './foreground-grid.ts'
 import type { RgbaImage } from './image.ts'
 import { clamp, median1, upperMedian } from './raster-ops.ts'
 import {
@@ -70,8 +64,7 @@ function coarseCartridges(parts: readonly ForegroundPart[], grid: ColorGrid): Co
     const cand = coarseBodyFromPart(p, grid)
     if (!cand) continue
     const existing = out.find(
-      (o) =>
-        Math.hypot(o.centre.x - cand.centre.x, o.centre.y - cand.centre.y) < 0.25 * cand.lengthPx,
+      (o) => Math.hypot(o.centre.x - cand.centre.x, o.centre.y - cand.centre.y) < 0.25 * cand.lengthPx,
     )
     if (!existing) out.push(cand)
     else if (cand.score > existing.score) Object.assign(existing, cand)
@@ -142,11 +135,7 @@ function profileMeasurements(
   const [sStart, sEnd] = ends
   const lengthPx = sEnd - sStart
   const step = Math.max(1, Math.floor(lengthPx / 120))
-  const cols = sampleColumns(
-    { ...axis, sStart, sEnd, step, maxHalfT: 0.85 * start.widthPx },
-    distAt,
-    thresh,
-  )
+  const cols = sampleColumns({ ...axis, sStart, sEnd, step, maxHalfT: 0.85 * start.widthPx }, distAt, thresh)
   if (cols.length < 12) return undefined
   const asym = profileAsymmetry(cols)
   // Reject asymmetric objects (pens with pocket clips, irregular tears, shadows).
@@ -173,9 +162,7 @@ function axisEnds(
   const halfSearch = 0.72 * start.lengthPx
   const sStart = crossingInward(alongDist, -halfSearch, 0, thresh)
   const sEnd = crossingInward(alongDist, halfSearch, 0, thresh)
-  return sStart !== undefined && sEnd !== undefined && sEnd - sStart >= 36
-    ? [sStart, sEnd]
-    : undefined
+  return sStart !== undefined && sEnd !== undefined && sEnd - sStart >= 36 ? [sStart, sEnd] : undefined
 }
 
 function sampleColumns(
@@ -201,10 +188,7 @@ function profileAsymmetry(cols: readonly ColumnWidth[]): number | undefined {
   const maxWidth = Math.max(...cols.map((c) => c.width))
   const midCols = cols.filter((c) => c.width >= 0.35 * maxWidth)
   if (midCols.length < 8) return undefined
-  return (
-    midCols.reduce((sum, c) => sum + Math.abs(c.left - c.right), 0) /
-    (midCols.length * Math.max(1, maxWidth))
-  )
+  return midCols.reduce((sum, c) => sum + Math.abs(c.left - c.right), 0) / (midCols.length * Math.max(1, maxWidth))
 }
 
 function finalizeBody(o: {
@@ -224,10 +208,7 @@ function finalizeBody(o: {
     .map((c) => c.width)
     .toSorted((a, b) => a - b)
   if (bodySlice.length < 4) return undefined
-  const bodyWidthPx = nth(
-    bodySlice,
-    Math.min(bodySlice.length - 1, Math.floor(0.8 * bodySlice.length)),
-  )
+  const bodyWidthPx = nth(bodySlice, Math.min(bodySlice.length - 1, Math.floor(0.8 * bodySlice.length)))
   if (bodyWidthPx < 9) return undefined
   const tipCols = oriented.filter((c) => c.s >= 0.88 * lengthPx)
   const tipMin = tipCols.length ? Math.min(...tipCols.map((c) => c.width)) : bodyWidthPx
@@ -254,9 +235,7 @@ function orientHeadFirst(cols: readonly ColumnWidth[], lengthPx: number): Column
   const last = cols.slice(Math.min(n - 2, Math.floor(0.75 * n)))
   const meanFirst = first.reduce((s, c) => s + c.width, 0) / first.length
   const meanLast = last.reduce((s, c) => s + c.width, 0) / last.length
-  return meanLast > meanFirst
-    ? cols.toReversed().map((c) => ({ ...c, s: lengthPx - c.s }))
-    : [...cols]
+  return meanLast > meanFirst ? cols.toReversed().map((c) => ({ ...c, s: lengthPx - c.s })) : [...cols]
 }
 
 /** Rejects bright blue, green, purple plastic pens and matte black ink bars; allows brass, copper, nickel, steel. */
@@ -306,11 +285,7 @@ function sampleInteriorColor(image: RgbaImage, c: CoarseBody): Rgb {
     const s = (k / 14) * c.lengthPx
     for (const dt of [-0.15, 0, 0.15]) {
       const t = dt * c.widthPx
-      const [rv, gv, bv] = sampleRgb(
-        image,
-        c.centre.x + ux * s + vx * t,
-        c.centre.y + uy * s + vy * t,
-      )
+      const [rv, gv, bv] = sampleRgb(image, c.centre.x + ux * s + vx * t, c.centre.y + uy * s + vy * t)
       rs.push(rv)
       gs.push(gv)
       bs.push(bv)
@@ -352,10 +327,7 @@ function axisCorrection(
   const samples = middleSamples(image, box, distAt, thresh)
   if (samples.length < 6) return undefined
   const n = samples.length
-  const [sumS, sumM] = [
-    samples.reduce((a, b) => a + b.s, 0),
-    samples.reduce((a, b) => a + b.mid, 0),
-  ]
+  const [sumS, sumM] = [samples.reduce((a, b) => a + b.s, 0), samples.reduce((a, b) => a + b.mid, 0)]
   const sumSS = samples.reduce((a, b) => a + b.s * b.s, 0)
   const sumSM = samples.reduce((a, b) => a + b.s * b.mid, 0)
   const det = n * sumSS - sumS * sumS
@@ -380,36 +352,26 @@ function middleSamples(
     const across = (t: number) => distAt(ox + vx * t, oy + vy * t)
     const lo = crossingInward(across, -maxHalfT, 0, thresh)
     const hi = crossingInward(across, maxHalfT, 0, thresh)
-    if (lo !== undefined && hi !== undefined && hi - lo > 0.35 * box.widthPx)
-      out.push({ s, mid: (lo + hi) / 2 })
+    if (lo !== undefined && hi !== undefined && hi - lo > 0.35 * box.widthPx) out.push({ s, mid: (lo + hi) / 2 })
   }
   return out
 }
 
 /** First subpixel crossing upward through `thresh` walking from `from` toward `to`. */
-function crossingInward(
-  at: (t: number) => number,
-  from: number,
-  to: number,
-  thresh: number,
-): number | undefined {
+function crossingInward(at: (t: number) => number, from: number, to: number, thresh: number): number | undefined {
   const dir = Math.sign(to - from)
   const step = 0.5
   let prev = at(from)
   for (let t = from + dir * step; dir * (to - t) >= 0; t += dir * step) {
     const cur = at(t)
-    if (prev < thresh && cur >= thresh)
-      return t - dir * step + (dir * step * (thresh - prev)) / (cur - prev)
+    if (prev < thresh && cur >= thresh) return t - dir * step + (dir * step * (thresh - prev)) / (cur - prev)
     prev = cur
   }
   return undefined
 }
 
 /** Matches a measured metallic body against the candidate cartridges (both empty case L3 and loaded L6). */
-function matchCartridges(
-  m: MeasuredBody,
-  cartridges: readonly ReferenceCartridge[],
-): ReferenceObjectFit | undefined {
+function matchCartridges(m: MeasuredBody, cartridges: readonly ReferenceCartridge[]): ReferenceObjectFit | undefined {
   const scored = cartridges
     .flatMap((c) => scoreCartridgeVariants(m, c))
     .toSorted((a, b) => a.err - a.shapeBonus - (b.err - b.shapeBonus))
@@ -418,8 +380,7 @@ function matchCartridges(
   const second = scored[1]
   // Sure only when a single cartridge/case hypothesis stands clearly ahead of the rest.
   const sure =
-    scored.length === 1 ||
-    (second !== undefined && second.err - second.shapeBonus - (top.err - top.shapeBonus) > 0.09)
+    scored.length === 1 || (second !== undefined && second.err - second.shapeBonus - (top.err - top.shapeBonus) > 0.09)
   return {
     kind: 'cartridge',
     id: top.choice.id,
@@ -440,9 +401,7 @@ function scoreCartridgeVariants(
 ): Array<{ choice: ReferenceObjectChoice; err: number; shapeBonus: number }> {
   const headMm = c.baseDiameterMm ?? c.rimDiameterMm
   if (!(headMm && headMm > 0) || !(c.caseLengthMm > 0)) return []
-  const variants: Array<{ isCase: boolean; lengthMm: number }> = [
-    { isCase: true, lengthMm: c.caseLengthMm },
-  ]
+  const variants: Array<{ isCase: boolean; lengthMm: number }> = [{ isCase: true, lengthMm: c.caseLengthMm }]
   if (c.cartridgeLengthMm && c.cartridgeLengthMm > c.caseLengthMm * 1.05)
     variants.push({ isCase: false, lengthMm: c.cartridgeLengthMm })
   const measuredAspect = m.lengthPx / m.bodyWidthPx
@@ -474,12 +433,7 @@ function cartridgeChoice(
   const upright = Math.abs(a) <= Math.PI / 4
   const corners = upright
     ? orientedBoxCorners(m.centre, a, m.lengthPx / 2, m.bodyWidthPx / 2)
-    : orientedBoxCorners(
-        m.centre,
-        a > 0 ? a - Math.PI / 2 : a + Math.PI / 2,
-        m.bodyWidthPx / 2,
-        m.lengthPx / 2,
-      )
+    : orientedBoxCorners(m.centre, a > 0 ? a - Math.PI / 2 : a + Math.PI / 2, m.bodyWidthPx / 2, m.lengthPx / 2)
   return {
     id: `${c.id}:${isCase ? 'case' : 'cartridge'}`,
     kind: 'cartridge',

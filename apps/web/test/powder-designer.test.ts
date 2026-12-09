@@ -149,9 +149,7 @@ describe('checkDesign', () => {
     )
     const built = checkDesign(d, id)
     if (!('problems' in built)) throw new Error('built a powder')
-    const required = built.problems
-      .filter((p) => p.message.startsWith('Enter a number for '))
-      .map((p) => p.key)
+    const required = built.problems.filter((p) => p.message.startsWith('Enter a number for ')).map((p) => p.key)
     expect(required).toContain('interior.vivacity.value')
     expect(required).toContain('interior.burnForm.a.value')
     expect(required).not.toContain('interior.gamma')
@@ -328,9 +326,7 @@ describe('the draft file', () => {
   it('is not done while a field holds text that reads as no number', () => {
     const d = typed(fromFile(sample, 'Sample powder', metric), 'bulkDensity.value', '1,4x')
     const checked = checkDesign(d, id)
-    expect('problems' in checked && checked.problems.map((p) => p.key)).toContain(
-      'bulkDensity.value',
-    )
+    expect('problems' in checked && checked.problems.map((p) => p.key)).toContain('bulkDensity.value')
   })
 
   it('builds the powder of a stored record', () => {
@@ -434,23 +430,15 @@ describe('issueText', () => {
   it('says to add an ingredient for an empty composition, and an entry for another empty list', () => {
     const empty = { code: 'too_small', origin: 'array', path: ['composition'], message: 'x' }
     expect(issueText(empty, 'Composition', i18n)).toBe('Add at least one ingredient.')
-    expect(issueText({ ...empty, path: ['aliases'] }, 'Aliases', i18n)).toBe(
-      'Aliases: add at least one entry.',
-    )
+    expect(issueText({ ...empty, path: ['aliases'] }, 'Aliases', i18n)).toBe('Aliases: add at least one entry.')
   })
 
   it('names no raw key for the source rules of the country and the listed cartridges', () => {
     // the raw key as the label, as labelOf falls back to it: the sentence leaves it out
     const text = (key: string) =>
-      issueText(
-        { code: 'custom', path: [key], message: `needs a source with fields ${key}` },
-        key,
-        i18n,
-      )
+      issueText({ code: 'custom', path: [key], message: `needs a source with fields ${key}` }, key, i18n)
     expect(text('country')).toBe('Add a source that gives the country.')
-    expect(text('listedCartridges')).toBe(
-      'Add a source that gives the cartridges the powder is listed for.',
-    )
+    expect(text('listedCartridges')).toBe('Add a source that gives the cartridges the powder is listed for.')
   })
 
   it('names the field of an issue without a sentence of its own', () => {
@@ -460,8 +448,6 @@ describe('issueText', () => {
       path: ['composition'],
       message: 'Invalid input',
     }
-    expect(issueText(issue, 'Composition', i18n)).toBe(
-      'Composition: not accepted by the powder record.',
-    )
+    expect(issueText(issue, 'Composition', i18n)).toBe('Composition: not accepted by the powder record.')
   })
 })

@@ -76,10 +76,7 @@ async function openSaved(page: Page, { name, values }: { name: string; values: s
   await gotoHydrated(page, '/workbench')
   await (await barButton(page, 'Open')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
-  await page
-    .getByRole('dialog', { name: 'Saved loads' })
-    .getByRole('button', { name, exact: true })
-    .click()
+  await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect(page.locator('.file-state')).toContainText('Saved')
   // the name shows before the records fill the fields: a run started earlier finds them empty
   await expect.poll(() => formValues(page)).toEqual(values)
@@ -132,13 +129,8 @@ test('a 10-shot string entered offline survives reloads and is on the Measuremen
 
   // excluding a shot removes it from the statistics and keeps it in the data
   await page.getByRole('button', { name: 'Exclude shot 5' }).click()
-  await expect(page.getByRole('button', { name: 'Exclude shot 5' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await expect(page.getByText('Shots counted').locator('xpath=following-sibling::dd')).toHaveText(
-    '9',
-  )
+  await expect(page.getByRole('button', { name: 'Exclude shot 5' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Shots counted').locator('xpath=following-sibling::dd')).toHaveText('9')
 
   // a temperature can be below 0: the iOS decimal keypad has no minus key
   await expect(page.getByLabel(/^Air temperature/)).not.toHaveAttribute('inputmode', 'decimal')
@@ -148,16 +140,11 @@ test('a 10-shot string entered offline survives reloads and is on the Measuremen
   await page.getByLabel(/^Air temperature/).fill('11.5')
   await page.getByRole('textbox', { name: 'Note', exact: true }).fill('light rain')
   // the write to the browser store runs after the input event: a reload before it commits drops it
-  await expect
-    .poll(async () => (await stored(page, 'session'))[0]?.data.strings[0]?.note)
-    .toBe('light rain')
+  await expect.poll(async () => (await stored(page, 'session'))[0]?.data.strings[0]?.note).toBe('light rain')
 
   await page.reload()
   await expect(shots).toHaveCount(10)
-  await expect(page.getByRole('button', { name: 'Exclude shot 5' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(page.getByRole('button', { name: 'Exclude shot 5' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByLabel(/^Air temperature/)).toHaveValue('11.5')
   await expect(page.getByRole('textbox', { name: 'Note', exact: true })).toHaveValue('light rain')
 
@@ -196,16 +183,11 @@ test('two tabs entering shots for one load lose none, and a Save of the load in 
   const b = await context.newPage()
   await Promise.all([openRange(a, saved.id), openRange(b, saved.id)])
   await Promise.all([shoot(a, 850), shoot(b, 851)])
-  await expect
-    .poll(async () => (await stored(page, 'session'))[0]?.data.strings[0]?.shots.length)
-    .toBe(2)
+  await expect.poll(async () => (await stored(page, 'session'))[0]?.data.strings[0]?.shots.length).toBe(2)
   expect(await stored(page, 'session')).toHaveLength(1)
   // the page opened first does not know the session: a change there and Save keep it
   await openResultTab(page, 'Notes')
-  await page
-    .getByRole('group', { name: 'Lots' })
-    .getByLabel('Powder lot', { exact: true })
-    .fill('LOT-1')
+  await page.getByRole('group', { name: 'Lots' }).getByLabel('Powder lot', { exact: true }).fill('LOT-1')
   await (await barButton(page, 'Save')).click()
   // the load changed in another tab: the workbench asks, and keeps the session when overwritten
   const ask = page.getByRole('dialog', { name: 'Overwrite the newer copy?' })
@@ -217,9 +199,7 @@ test('two tabs entering shots for one load lose none, and a Save of the load in 
   expect(after?.data.sessions).toEqual([`user:${session?.id}`])
 })
 
-test('every control fits a thumb at 390 px and the page has no axe violation with a load open', async ({
-  page,
-}) => {
+test('every control fits a thumb at 390 px and the page has no axe violation with a load open', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/range')
   await putRecords(page, [load])
@@ -320,12 +300,8 @@ test('Range mode lists the drafts of closed workbench tabs: Save and open makes 
   await ask.getByRole('button', { name: 'Delete' }).click()
   await expect(page.locator('[data-draft]')).toHaveCount(1)
   await page.getByRole('button', { name: 'Save and open' }).click()
-  await expect(
-    page.getByRole('combobox', { name: 'Saved load' }).locator('option:checked'),
-  ).toHaveText('Draft A')
+  await expect(page.getByRole('combobox', { name: 'Saved load' }).locator('option:checked')).toHaveText('Draft A')
   await expect(page.locator('[data-draft]')).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('loadDraft.closed'))).toBeNull()
-  expect((await stored(page, 'load')).map((r) => [r.name, r.data])).toEqual([
-    ['Draft A', tab('Draft A', 42.5).data],
-  ])
+  expect((await stored(page, 'load')).map((r) => [r.name, r.data])).toEqual([['Draft A', tab('Draft A', 42.5).data]])
 })

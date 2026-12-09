@@ -21,10 +21,7 @@ const fixtures = Object.entries(
 )
 
 async function load(file: string): Promise<RgbaImage> {
-  const { data, info } = await sharp(join(dir, file))
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true })
+  const { data, info } = await sharp(join(dir, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   return {
     width: info.width,
     height: info.height,
@@ -63,9 +60,7 @@ describe('hole detection on the fixture photos', () => {
           at,
         })
         expect(found.holeDiameter).toBeDefined()
-        expect(
-          Math.abs((found.holeDiameter ?? 0) / (f.visibleDiameterPx / pxPerM) - 1),
-        ).toBeLessThan(0.25)
+        expect(Math.abs((found.holeDiameter ?? 0) / (f.visibleDiameterPx / pxPerM) - 1)).toBeLessThan(0.25)
         const s = score(found.proposals, f)
         expect(s.recall).toBeGreaterThanOrEqual(0.8)
         // a black center of about 2.7 holes across reads as a cluster of holes (scan-light.jpg, phone-light.jpg)
@@ -88,9 +83,7 @@ describe('hole detection on the fixture photos', () => {
       expect(s.recall).toBeGreaterThanOrEqual(0.8)
       expect(s.false).toBeLessThanOrEqual(7)
       expectTierKeeps(found.proposals, f)
-      expect(
-        Math.abs((found.holeDiameter ?? 0) / (f.visibleDiameterPx / (f.pxPerMm * 1000)) - 1),
-      ).toBeLessThan(0.25)
+      expect(Math.abs((found.holeDiameter ?? 0) / (f.visibleDiameterPx / (f.pxPerMm * 1000)) - 1)).toBeLessThan(0.25)
     })
 })
 

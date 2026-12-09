@@ -11,13 +11,7 @@ const group = { shots: [{ x: 0, y: 0 }] }
 
 describe('scoreGroupOnFace in the language shown', () => {
   it('scores a group, or names a missing hole size and ring marks that do not fit', () => {
-    const scored = scoreGroupOnFace(
-      rifle50,
-      { id: rifle50.id, event: '50m-rifle-prone' },
-      group,
-      undefined,
-      english.t,
-    )
+    const scored = scoreGroupOnFace(rifle50, { id: rifle50.id, event: '50m-rifle-prone' }, group, undefined, english.t)
     expect('error' in scored ? scored.error : scored.score.total).toBe(10)
     expect(scoreGroupOnFace(rifle50, { id: rifle50.id }, group, undefined, english.t)).toEqual({
       error: 'No hole size: set Marker, or choose a discipline or event with a gauge.',
@@ -31,9 +25,7 @@ describe('scoreGroupOnFace in the language shown', () => {
 
 describe('faceAlignment in the language shown', () => {
   it('throws why ring marks do not fit, with the ring value', () => {
-    expect(() => faceAlignment(rifle50, [{ ring: 11, x: 0, y: 0 }], undefined)).toThrow(
-      'The target has no ring 11',
-    )
+    expect(() => faceAlignment(rifle50, [{ ring: 11, x: 0, y: 0 }], undefined)).toThrow('The target has no ring 11')
     expect(() => faceAlignment(rifle50, [{ ring: 9, x: 0, y: 0 }], undefined)).toThrow(
       'Marks on at least two rings are needed',
     )

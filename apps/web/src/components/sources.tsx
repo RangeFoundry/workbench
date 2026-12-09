@@ -90,9 +90,7 @@ const isPublished = (s: Source) =>
 /** Whose facts the record states and whose terms apply, and that the project works out the values the Kind column marks derived, computed or fitted. */
 function SourcesLead({ provenance }: { provenance: Provenance }) {
   const { i18n } = useLingui()
-  const publishers = [
-    ...new Set(provenance.sources.filter(isPublished).map((s) => s.publisher as string)),
-  ]
+  const publishers = [...new Set(provenance.sources.filter(isPublished).map((s) => s.publisher as string))]
   const worked = provenance.sources.some((s) => workedKinds.includes(s.kind ?? provenance.kind))
   if (publishers.length === 0 && !worked) return null
   const names = new Intl.ListFormat(i18n.locale, { type: 'conjunction' }).format(publishers)
@@ -126,11 +124,7 @@ function CoversCell({ fields, kind }: { fields: string[] | undefined; kind: stri
   if (!fields) return i18n._({ id: 'recordSources.wholeRecord', message: 'whole record' })
   return (
     <Noted
-      value={i18n._(
-        fieldCount.id,
-        { count: fields.length },
-        { message: fieldCount.message, formats: ungrouped },
-      )}
+      value={i18n._(fieldCount.id, { count: fields.length }, { message: fieldCount.message, formats: ungrouped })}
       notes={[fields.map((f) => fieldLabel(f, kind, t, i18n)).join(', ')]}
     />
   )
@@ -214,9 +208,7 @@ function SourceRow({
 
 /** The document a source cites: the sources of one document share these. */
 const documentKey = (s: Source) =>
-  [s.title, s.entry, s.url, s.publisher, s.edition, s.sha256, s.terms]
-    .map((v) => v ?? '')
-    .join('\u0000')
+  [s.title, s.entry, s.url, s.publisher, s.edition, s.sha256, s.terms].map((v) => v ?? '').join('\u0000')
 
 /** The sources in their order, those of one document together at the place of its first. */
 export function groupSources(list: readonly Source[]): Source[][] {
@@ -259,11 +251,7 @@ function SourceGroup({
       <TableTr role="row">
         <TableTd role="cell" colSpan={span} className="source-document">
           <span className="source-title">
-            {first.url ? (
-              <a href={first.url}>{sourceTitle(first, i18n)}</a>
-            ) : (
-              sourceTitle(first, i18n)
-            )}
+            {first.url ? <a href={first.url}>{sourceTitle(first, i18n)}</a> : sourceTitle(first, i18n)}
           </span>
           <SourceMeta source={first} />
         </TableTd>
@@ -287,9 +275,7 @@ export function Sources({
   const { i18n } = useLingui()
   const list = provenance.sources
   const has = (k: keyof Source) =>
-    k === 'kind'
-      ? list.some((s) => (s.kind ?? provenance.kind) !== 'published')
-      : list.some((s) => s[k] !== undefined)
+    k === 'kind' ? list.some((s) => (s.kind ?? provenance.kind) !== 'published') : list.some((s) => s[k] !== undefined)
   const span = 1 + columnKeys.filter(has).length
   const groups = groupSources(list)
   return (
@@ -312,12 +298,7 @@ export function Sources({
               />
             ) : (
               <TableTbody role="rowgroup" key={documentKey(group[0] as Source)}>
-                <SourceRow
-                  source={group[0] as Source}
-                  has={has}
-                  kind={kind}
-                  recordKind={provenance.kind}
-                />
+                <SourceRow source={group[0] as Source} has={has} kind={kind} recordKind={provenance.kind} />
               </TableTbody>
             ),
           )}
@@ -343,10 +324,7 @@ export function RecordSourcesLink({
   return (
     <Link href={`/${kind}/${encodeURIComponent(id)}#record-sources`} target="_blank" rel="noopener">
       {label ?? i18n._({ id: 'recordSources.link', message: 'Sources' })}
-      <span className="visually-hidden">
-        {' '}
-        {i18n._({ id: 'recordSources.newTab', message: 'in a new tab' })}
-      </span>
+      <span className="visually-hidden"> {i18n._({ id: 'recordSources.newTab', message: 'in a new tab' })}</span>
     </Link>
   )
 }

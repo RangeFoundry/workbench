@@ -38,8 +38,7 @@ const bounded = (key: keyof typeof stabilityBounds) =>
 const stabilityQueryParser = z
   .strictObject({
     bullet: recordId.optional().meta({
-      description:
-        'Id of the bullet record that supplies mass, diameter and length where they are absent.',
+      description: 'Id of the bullet record that supplies mass, diameter and length where they are absent.',
       examples: ['cutting-edge-mtac-308-168'],
     }),
     mass: bounded('mass')
@@ -57,8 +56,7 @@ const stabilityQueryParser = z
     length: bounded('length')
       .optional()
       .meta({
-        description:
-          "Bullet length, m. Required without bullet. With bullet it defaults to the record's length.",
+        description: "Bullet length, m. Required without bullet. With bullet it defaults to the record's length.",
         examples: [0.0305],
       }),
     twist: bounded('twist').meta({ description: 'Twist length per turn, m.', examples: [0.254] }),
@@ -80,18 +78,13 @@ const stabilityQueryParser = z
       }),
   })
   .refine(
-    (q) =>
-      q.bullet !== undefined ||
-      (q.mass !== undefined && q.diameter !== undefined && q.length !== undefined),
+    (q) => q.bullet !== undefined || (q.mass !== undefined && q.diameter !== undefined && q.length !== undefined),
     { message: 'mass, diameter and length are required without bullet' },
   )
   .describe('Projectile, twist, muzzle velocity and air of the stability factor. Units SI.')
 
 /** A decimal number read from a query string. */
-export type QueryNumberSchema = z.ZodPipe<
-  z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>,
-  z.ZodNumber
->
+export type QueryNumberSchema = z.ZodPipe<z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>, z.ZodNumber>
 
 /** Query of `GET /exterior/stability`: SI, bounds in `stabilityBounds`. */
 export const stabilityQuery: z.ZodObject<

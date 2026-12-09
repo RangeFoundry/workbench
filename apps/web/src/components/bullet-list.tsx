@@ -65,13 +65,7 @@ const rowCells = (b: BulletRow, system: UnitSystem) => ({
 })
 
 /** The bullet directory: page bar with the count, search row, windowed table. */
-export function BulletList({
-  packed,
-  cartridges = [],
-}: {
-  packed: PackedBullet[]
-  cartridges?: FitCartridge[]
-}) {
+export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]; cartridges?: FitCartridge[] }) {
   const { i18n } = useLingui()
   const [records, removeRow] = useUserRecords()
   const mine = useResolved(records, userBullets)
@@ -104,17 +98,11 @@ export function BulletList({
     [items, keys, filters, fit, sources],
   )
   const { shown, options } = useFacets(items, searched, facets, filters)
-  const cells = useMemo(
-    () => new Map(items.map((b) => [b.id, rowCells(b, system)])),
-    [items, system],
-  )
+  const cells = useMemo(() => new Map(items.map((b) => [b.id, rowCells(b, system)])), [items, system])
   const cell = (b: BulletRow) => cells.get(b.id) ?? rowCells(b, system)
   const ids = useMemo(() => new Set(items.map((b) => b.id)), [items])
   // the Type column's text, once per row and language: also its sort key
-  const types = useMemo(
-    () => new Map(items.map((b) => [b.id, bulletTypeText(i18n, b)])),
-    [items, i18n],
-  )
+  const types = useMemo(() => new Map(items.map((b) => [b.id, bulletTypeText(i18n, b)])), [items, i18n])
   const typeOf = (b: BulletRow) => types.get(b.id) ?? bulletTypeText(i18n, b)
   // the compare view's columns, in the order ticked; a bullet record's Compare (`compareFrom`) links with that bullet ticked
   const [picked, untick, replace] = usePicks(
@@ -126,8 +114,7 @@ export function BulletList({
 
   const on = readOrigins(state.sources, sources)
   const named = [
-    fits &&
-      i18n._({ id: 'bullets.fitting', message: 'fitting {name}', values: { name: fits.name } }),
+    fits && i18n._({ id: 'bullets.fitting', message: 'fitting {name}', values: { name: fits.name } }),
     onlyText(i18n, on, sources, onSets),
     ...facetNames(facets, state.facets ?? {}, i18n),
     matchingText(i18n, state.query),
@@ -285,11 +272,7 @@ export function BulletList({
               values: { max: maxComparedBullets },
             })}
           />
-          <Button
-            component={Link}
-            href="/bullets/designer"
-            leftSection={<Plus aria-hidden="true" />}
-          >
+          <Button component={Link} href="/bullets/designer" leftSection={<Plus aria-hidden="true" />}>
             {i18n._({ id: 'bullets.new', message: 'New bullet' })}
           </Button>
           <UnitsIconButton />

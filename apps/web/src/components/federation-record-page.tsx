@@ -9,12 +9,7 @@ import {
 import type { DisciplineSummary, MappingSummary } from '../lib/face-disciplines.ts'
 import { readItems, readRecord } from '../lib/record-reads.ts'
 import { verbatim } from '../lib/wording.ts'
-import {
-  FederationData,
-  FederationDisciplines,
-  FederationFaces,
-  FederationRuleBooks,
-} from './federation-record.tsx'
+import { FederationData, FederationDisciplines, FederationFaces, FederationRuleBooks } from './federation-record.tsx'
 import { RecordPage } from './record-page.tsx'
 import { RecordViewWith } from './record-view.tsx'
 import { RecordSourceMark } from './source-mark.tsx'
@@ -28,18 +23,11 @@ interface Extras {
   faces: TargetFace[]
 }
 
-function FederationRecordView({
-  f,
-  disciplines,
-  federations,
-  mappings,
-  faces,
-}: { f: FederationRecord } & Extras) {
+function FederationRecordView({ f, disciplines, federations, mappings, faces }: { f: FederationRecord } & Extras) {
   const international = federations.find((x) => x.id === f.internationalFederation)
   const own = federationScope(f.id, disciplines, mappings).disciplines.toSorted(compareDisciplines)
   const ordered = faces.toSorted(compareTargetFaces)
-  const usedBy = (face: string) =>
-    own.filter((d) => disciplineFaceIds(mappings, d.id).includes(face)).length
+  const usedBy = (face: string) => own.filter((d) => disciplineFaceIds(mappings, d.id).includes(face)).length
   return (
     <RecordPage
       title={f.name}

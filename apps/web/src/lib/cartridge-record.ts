@@ -270,9 +270,7 @@ function meaningOf(
   if (distinct.length > 1)
     return meant
       .map(({ s, m }) =>
-        s
-          ? i18n._({ ...sideMeaning[s], values: { meaning: meaningText(m, i18n) } })
-          : meaningText(m, i18n),
+        s ? i18n._({ ...sideMeaning[s], values: { meaning: meaningText(m, i18n) } }) : meaningText(m, i18n),
       )
       .join('; ')
   const only = distinct[0]
@@ -293,10 +291,7 @@ function nameLine(
 
 /** The row groups of the Dimensions table: the designer's field groups, then Other. */
 type RowGroup = Group | 'other'
-export const rowGroups = [...(Object.entries(groups) as [Group, string][]), ['other', 'Other']] as [
-  RowGroup,
-  string,
-][]
+export const rowGroups = [...(Object.entries(groups) as [Group, string][]), ['other', 'Other']] as [RowGroup, string][]
 
 /** Symbols outside the designer's fields, and the table VII ones, by group. */
 const extraGroups: Record<string, RowGroup> = {
@@ -359,8 +354,7 @@ export function specValueText(q: string, x: number, system: UnitSystem) {
 /** A value's tolerance and limit as the fixed slot after it shows them: signed, minus as U+2212, no gap. */
 export function toleranceText(v: SpecValue, system: UnitSystem) {
   const t = v.tolerance
-  const part = (x: number) =>
-    `${x < 0 ? '−' : '+'}${specValueText(v.quantity, Math.abs(x), system)}`
+  const part = (x: number) => `${x < 0 ? '−' : '+'}${specValueText(v.quantity, Math.abs(x), system)}`
   return [t?.lower !== undefined && part(t.lower), t?.upper !== undefined && part(t.upper), v.limit]
     .filter(Boolean)
     .join(' ')
@@ -410,9 +404,7 @@ const fitSymbols = ['R1', 'R3', 'P1', 'P2', 'H1', 'H2', 'G1', 'L3']
 
 /** The stored value when it is its side's limit: a cartridge maximum, a chamber minimum. */
 function limitOf(values: SpecValue[], side: 'cartridge' | 'chamber', symbol: string) {
-  const v = values.find(
-    (x) => x.side === side && x.symbol === symbol && !x.variant && x.value !== undefined,
-  )
+  const v = values.find((x) => x.side === side && x.symbol === symbol && !x.variant && x.value !== undefined)
   if (v?.value === undefined) return
   const beyond = side === 'cartridge' ? v.tolerance?.upper : v.tolerance?.lower
   return v.limit === (side === 'cartridge' ? 'min' : 'max') || beyond ? undefined : v.value
@@ -506,9 +498,7 @@ function withClearanceAndGroup(
   table: string | undefined,
   i18n: I18n,
 ): CombinedRow {
-  const sides = [row.cartridge?.side, row.chamber?.side].filter(
-    (s): s is 'cartridge' | 'chamber' => s !== undefined,
-  )
+  const sides = [row.cartridge?.side, row.chamber?.side].filter((s): s is 'cartridge' | 'chamber' => s !== undefined)
   const variant = row.cartridge?.variant ?? row.chamber?.variant
   const gap = variant ? undefined : clearance.get(row.key)
   const storedSymbol = row.cartridge?.symbol ?? row.chamber?.symbol ?? row.key
@@ -532,9 +522,7 @@ export function combinedRows(spec: Sheet, list: Figure[], i18n: I18n = english):
   const rows = rowsBySymbol(spec, i18n)
   addDerivedE(rows, list, i18n)
   const clearance = fits(spec.values)
-  const out = [...rows.values()].map((row) =>
-    withClearanceAndGroup(row, clearance, spec.table, i18n),
-  )
+  const out = [...rows.values()].map((row) => withClearanceAndGroup(row, clearance, spec.table, i18n))
   // grouped as the designer, record order within a group
   const rank = (r: CombinedRow) => rowGroups.findIndex(([g]) => g === r.group)
   return out.sort((a, b) => rank(a) - rank(b))
@@ -559,13 +547,9 @@ export function sideHint(
         ? r.storedSymbol
         : '',
     ...valueNotes(v).map((n) => noteLine(n, i18n)),
-    ...(derived
-      ? [i18n._({ id: 'cartridgeRecord.derived', message: 'Derived, not dimensioned' })]
-      : []),
+    ...(derived ? [i18n._({ id: 'cartridgeRecord.derived', message: 'Derived, not dimensioned' })] : []),
     // the note after the value is hover only; the symbol is the keyboard stop of the row
-    ...(side === 'chamber' && r.clearance !== undefined
-      ? [clearanceLine(i18n._(clearanceMeaning), i18n)]
-      : []),
+    ...(side === 'chamber' && r.clearance !== undefined ? [clearanceLine(i18n._(clearanceMeaning), i18n)] : []),
     ...(conflict ? [clearanceLine(conflictText(i18n), i18n)] : []),
   ].filter(Boolean)
 }
@@ -578,8 +562,7 @@ function variantColumns(spec: Sheet): string[] {
 
 /** A convenience default with no source: 76 mm for the 410 bore, 70 mm for other gauges, else the nearest length. */
 export function defaultVariantIndex(variants: string[]): number {
-  const length = (label: string) =>
-    Number.parseFloat(label.split('/').at(-1)?.replace(',', '.') ?? '')
+  const length = (label: string) => Number.parseFloat(label.split('/').at(-1)?.replace(',', '.') ?? '')
   const target = variants[0]?.split('/')[0] === '410' ? 76 : 70
   const away = variants.map((label) => Math.abs(length(label) - target))
   return Math.max(0, away.indexOf(Math.min(...away.filter((d) => !Number.isNaN(d)))))
@@ -595,10 +578,7 @@ export interface MatrixRow {
 }
 
 /** Rows Pmax, PK, PE, M, then the variant lengths and other values; columns the variants. */
-export function variantMatrix(
-  spec: Sheet,
-  i18n: I18n = english,
-): { variants: string[]; rows: MatrixRow[] } {
+export function variantMatrix(spec: Sheet, i18n: I18n = english): { variants: string[]; rows: MatrixRow[] } {
   const variants = variantColumns(spec)
   const keyOf = (v: SpecValue) => `${v.side ?? ''} ${v.symbol}`
   const keys: string[] = []
@@ -613,14 +593,10 @@ export function variantMatrix(
     variants,
     rows: keys.map((key) => {
       const [side, symbol] = key.split(' ') as ['' | 'cartridge' | 'chamber', string]
-      const cells = variants.map((variant) =>
-        spec.values.find((v) => keyOf(v) === key && v.variant === variant),
-      )
+      const cells = variants.map((variant) => spec.values.find((v) => keyOf(v) === key && v.variant === variant))
       return {
         key,
-        label: side
-          ? i18n._({ ...sideSymbol[side], values: { symbol: symbolText(symbol) } })
-          : symbolText(symbol),
+        label: side ? i18n._({ ...sideSymbol[side], values: { symbol: symbolText(symbol) } }) : symbolText(symbol),
         notes: nameLine(symbol, [side || undefined], spec.table, i18n),
         quantity: cells.find((c) => c)?.quantity ?? '',
         cells,
@@ -638,9 +614,7 @@ const stripDimensions = ['L3', 'L6', 'G1']
 /** The fact row's cartridge dimensions (L3, L6, G1) the record gives as a number, outside a shotshell variant. */
 export const dimensionStripValues = (spec: Sheet) =>
   stripDimensions.flatMap((symbol) =>
-    spec.values.filter(
-      (v) => v.side === 'cartridge' && v.symbol === symbol && !v.variant && v.value !== undefined,
-    ),
+    spec.values.filter((v) => v.side === 'cartridge' && v.symbol === symbol && !v.variant && v.value !== undefined),
   )
 
 /** Hover lines of a fact row value: symbol and meaning (on its side), or none when the symbol has neither. */

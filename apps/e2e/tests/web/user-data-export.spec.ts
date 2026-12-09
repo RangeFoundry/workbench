@@ -124,9 +124,7 @@ test('Export all writes the stored records and photo as the golden file, which I
   await gotoHydrated(fresh, '/bullets/designer')
   await fresh.evaluate(async (text) => {
     const dir = await navigator.storage.getDirectory()
-    const writable = await (
-      await dir.getFileHandle('export.json', { create: true })
-    ).createWritable()
+    const writable = await (await dir.getFileHandle('export.json', { create: true })).createWritable()
     await writable.write(text)
     await writable.close()
   }, text)

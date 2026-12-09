@@ -23,8 +23,7 @@ export const warningMessages = {
   limitExceeded: [
     /*i18n*/ {
       id: 'coreMessage.warning.limitExceeded',
-      message:
-        'Simulated peak pressure {nominal} (range {low} to {high}) is above {name} {limit} ({spec}; {method}).',
+      message: 'Simulated peak pressure {nominal} (range {low} to {high}) is above {name} {limit} ({spec}; {method}).',
     },
     /*i18n*/ {
       id: 'coreMessage.warning.limitExceededUpper',
@@ -33,8 +32,7 @@ export const warningMessages = {
     },
     /*i18n*/ {
       id: 'coreMessage.warning.typedLimitExceeded',
-      message:
-        'Simulated peak pressure {nominal} (range {low} to {high}) is above the typed {name} {limit}.',
+      message: 'Simulated peak pressure {nominal} (range {low} to {high}) is above the typed {name} {limit}.',
     },
     /*i18n*/ {
       id: 'coreMessage.warning.typedLimitExceededUpper',
@@ -84,8 +82,7 @@ export const warningMessages = {
   loadRatioHigh: [
     /*i18n*/ {
       id: 'coreMessage.warning.solidFillHigh',
-      message:
-        'Simulation: solid fill {fill} is above {limit}; the model is outside the range it was built for.',
+      message: 'Simulation: solid fill {fill} is above {limit}; the model is outside the range it was built for.',
     },
     /*i18n*/ {
       id: 'coreMessage.warning.loadRatioHigh',
@@ -103,8 +100,7 @@ export const warningMessages = {
   gyrationRadiusWithoutTwist: [
     /*i18n*/ {
       id: 'coreMessage.warning.gyrationRadiusWithoutTwist',
-      message:
-        'The twist is 0, so the bullet has no rotational energy and the radius of gyration is ignored.',
+      message: 'The twist is 0, so the bullet has no rotational energy and the radius of gyration is ignored.',
     },
   ],
   startPressureHeldOnce: [
@@ -201,8 +197,7 @@ const codes: readonly Described[] = [
   /*i18n*/ { id: 'coreMessage.label.maxPressure', message: 'Max pressure' },
   /*i18n*/ {
     id: 'coreMessage.import.noText',
-    message:
-      'The workbook has no cells with text. Open the right file or paste the table into a sheet.',
+    message: 'The workbook has no cells with text. Open the right file or paste the table into a sheet.',
   },
   /*i18n*/ {
     id: 'coreMessage.import.oddBytes',
@@ -214,8 +209,7 @@ const codes: readonly Described[] = [
   },
   /*i18n*/ {
     id: 'coreMessage.import.oddBytesSave',
-    message:
-      'UTF-16 text with an odd number of bytes; save it as UTF-8 (CSV UTF-8) and import again.',
+    message: 'UTF-16 text with an odd number of bytes; save it as UTF-8 (CSV UTF-8) and import again.',
   },
   /*i18n*/ {
     id: 'coreMessage.import.notUnicodeSentence',
@@ -299,8 +293,7 @@ const sentences: readonly Described[] = [
   /*i18n*/ { id: 'coreMessage.answer.powderFit', message: 'powder fit: {reason}' },
   /*i18n*/ {
     id: 'coreMessage.answer.ladderOutput',
-    message:
-      'ladder output of {n} points is above {max}: fewer steps or a larger options.outputStep',
+    message: 'ladder output of {n} points is above {max}: fewer steps or a larger options.outputStep',
   },
   /*i18n*/ {
     id: 'coreMessage.answer.noCartridge',
@@ -368,8 +361,7 @@ const sentences: readonly Described[] = [
   /*i18n*/ { id: 'coreMessage.curveFit.sameCharge', message: 'traces {list} have the same charge' },
   /*i18n*/ {
     id: 'coreMessage.curveFit.peakRatio',
-    message:
-      'the highest peak (trace {high}) is {ratio} times the lowest (trace {low}), below {limit}',
+    message: 'the highest peak (trace {high}) is {ratio} times the lowest (trace {low}), below {limit}',
   },
   /*i18n*/ { id: 'coreMessage.ladder.tooBig', message: 'Too big: expected number to be <={n}' },
   // zod's English messages (zod/v4/locales/en.js) of the checks the schema uses
@@ -439,8 +431,7 @@ const sentences: readonly Described[] = [
   },
   /*i18n*/ {
     id: 'coreMessage.import.noTable',
-    message:
-      'Sheet "{name}" has no table of two columns or more. Move the table to the first sheet.',
+    message: 'Sheet "{name}" has no table of two columns or more. Move the table to the first sheet.',
   },
   /*i18n*/ {
     id: 'coreMessage.import.unreadable',
@@ -457,8 +448,7 @@ const sentences: readonly Described[] = [
   },
   /*i18n*/ {
     id: 'coreMessage.seating.noVolume',
-    message:
-      'The bullet below the mouth takes the whole case volume: no volume behind the bullet is given.',
+    message: 'The bullet below the mouth takes the whole case volume: no volume behind the bullet is given.',
   },
   /*i18n*/ {
     id: 'coreMessage.schema.loadOrFactory',
@@ -572,8 +562,7 @@ const typeIds = new Map(zodTypes.map((c) => [c.message, c.id]))
 const typed = new Set(['expected', 'received'])
 
 /** A number with the unit symbols of the messages: its point is the language's decimal mark on screen. */
-const quantity =
-  /^[-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?(?: (?:bar|psi|MPa|kPa|Pa|mm|cm|m|kg\/m3|kg|g|gr|K|ms|s|rad))?$/
+const quantity = /^[-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?(?: (?:bar|psi|MPa|kPa|Pa|mm|cm|m|kg\/m3|kg|g|gr|K|ms|s|rad))?$/
 
 /** A text that `t` leaves as it is, where `{n}` is filled with a number: the decimal mark of its language. */
 const probe = '{n}' as Message

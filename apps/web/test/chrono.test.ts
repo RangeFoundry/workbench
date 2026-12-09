@@ -73,20 +73,15 @@ describe('readChrono', () => {
 
 describe('the file size limit of 32 MiB', () => {
   const limit = 32 * 1024 * 1024
-  const file = (size: number) =>
-    ({ size, arrayBuffer: async () => new ArrayBuffer(2) }) as unknown as Blob
+  const file = (size: number) => ({ size, arrayBuffer: async () => new ArrayBuffer(2) }) as unknown as Blob
 
   it('reads a chosen file up to the limit and refuses a larger one before reading it', async () => {
     expect(await chronoFileBytes(file(limit))).toEqual(new Uint8Array(2))
-    await expect(chronoFileBytes(file(limit + 1))).rejects.toThrow(
-      'The file is larger than 32 MiB.',
-    )
+    await expect(chronoFileBytes(file(limit + 1))).rejects.toThrow('The file is larger than 32 MiB.')
   })
 
   it('refuses text bytes over the limit, and reads text bytes at the limit', async () => {
-    await expect(readChrono(new Uint8Array(limit + 1), {})).rejects.toThrow(
-      'The file is larger than 32 MiB.',
-    )
+    await expect(readChrono(new Uint8Array(limit + 1), {})).rejects.toThrow('The file is larger than 32 MiB.')
     await expect(readChrono(new Uint8Array(limit), {})).rejects.toThrow(/not a recognized/)
   })
 })
@@ -275,12 +270,9 @@ describe('sessionCsv', () => {
 
 describe('sessionCsvBlob', () => {
   it('is UTF-8 CSV with a byte order mark, so spreadsheets read non-ASCII labels', async () => {
-    const r = await readChrono(
-      bytes('string,velocity,velocityUnit,coldBore,excluded\nÄ µ,2795,fps,,'),
-      {
-        fileName: 'a.csv',
-      },
-    )
+    const r = await readChrono(bytes('string,velocity,velocityUnit,coldBore,excluded\nÄ µ,2795,fps,,'), {
+      fileName: 'a.csv',
+    })
     const blob = sessionCsvBlob(r, unitsOf.velocity['ft/s'])
     expect(blob.type).toBe('text/csv;charset=utf-8')
     const b = new Uint8Array(await blob.arrayBuffer())

@@ -136,14 +136,7 @@ function otherNames(bundle: Pick<Bundle, 'cases' | 'rangeFirings' | 'targetFaces
 export function checkNames(
   bundle: Pick<
     Bundle,
-    | 'cartridges'
-    | 'manufacturers'
-    | 'powders'
-    | 'primers'
-    | 'bullets'
-    | 'cases'
-    | 'rangeFirings'
-    | 'targetFaces'
+    'cartridges' | 'manufacturers' | 'powders' | 'primers' | 'bullets' | 'cases' | 'rangeFirings' | 'targetFaces'
   >,
 ): LocatedFinding[] {
   return [...componentNames(bundle), ...otherNames(bundle)].flatMap((group) => duplicates(group))

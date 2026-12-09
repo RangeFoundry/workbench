@@ -35,10 +35,7 @@ const firsts: [string, (page: Page, link: string) => Promise<unknown>][] = [
       await gotoHydrated(page, '/')
       await putRecords(page, [secondLoad])
       await gotoHydrated(page, '/')
-      await page
-        .getByRole('navigation', { name: 'Continue' })
-        .getByRole('link', { name: secondLoad.name })
-        .click()
+      await page.getByRole('navigation', { name: 'Continue' }).getByRole('link', { name: secondLoad.name }).click()
       await expect(page.locator('.file-state')).toHaveAttribute('data-full', /Second load/)
     },
   ],
@@ -78,10 +75,7 @@ const lost: [string, Record<string, unknown>, string, (c: BrowserContext) => Pro
 ]
 
 for (const [name, data, missing, fail] of lost)
-  test(`the draft of ${name} names it as a saved load does, and the rest comes back`, async ({
-    page,
-    context,
-  }) => {
+  test(`the draft of ${name} names it as a saved load does, and the rest comes back`, async ({ page, context }) => {
     await gotoHydrated(page, './workbench')
     await putRecords(page, [fixtureRifle, { ...fixtureLoad, data }])
     await page.reload()
@@ -98,9 +92,7 @@ for (const [name, data, missing, fail] of lost)
     await saved.setViewportSize({ width: 1280, height: 900 })
     await gotoHydrated(saved, './workbench')
     await expect(charge(saved)).toHaveValue('2.40')
-    await expect(saved.locator('.file-message[role="status"]')).toHaveText(
-      (await note.textContent()) ?? '',
-    )
+    await expect(saved.locator('.file-message[role="status"]')).toHaveText((await note.textContent()) ?? '')
   })
 
 test('a new load is what a reload shows, the earlier draft staying behind it', async ({ page }) => {

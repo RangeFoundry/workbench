@@ -45,13 +45,11 @@ export async function paletteSearch(
 }
 
 /** The bullet fit as a key: a changed fit searches again. */
-const fitKeyOf = (fit: CartridgeDiameters | undefined) =>
-  fit && `${fit.g1} ${fit.land} ${fit.groove}`
+const fitKeyOf = (fit: CartridgeDiameters | undefined) => fit && `${fit.g1} ${fit.land} ${fit.groove}`
 
 /** Nothing matches the query: none of the `commands` (with the pages) and no record. */
 const noneFound = (commands: number, records: Found | undefined) =>
-  commands === 0 &&
-  (!records || records.cartridges.length + records.bullets.length + records.powders.length === 0)
+  commands === 0 && (!records || records.cartridges.length + records.bullets.length + records.powders.length === 0)
 
 /** Record search of the workbench (`@mantine/spotlight`); Ctrl+Enter in the search closes it and runs; the site search of every other page (`site-search.tsx`) is this one on a store of its own (`search`), opened by the shell, without `onRun`. */
 export function WorkbenchSearch({
@@ -233,9 +231,7 @@ export function WorkbenchSearch({
           </Spotlight.ActionsGroup>
         )}
         {records && records.powders.length > 0 && (
-          <Spotlight.ActionsGroup
-            label={t('Powders, by manufacturer and name (order by load tables)')}
-          >
+          <Spotlight.ActionsGroup label={t('Powders, by manufacturer and name (order by load tables)')}>
             {records.powders.map((p) => (
               <Spotlight.Action
                 key={p.id}
@@ -246,12 +242,8 @@ export function WorkbenchSearch({
             ))}
           </Spotlight.ActionsGroup>
         )}
-        {found === 'error' && (
-          <Spotlight.Empty>{t('The database is unreachable.')}</Spotlight.Empty>
-        )}
-        {found !== 'error' && none && text && (
-          <Spotlight.Empty>{t('Nothing found')}</Spotlight.Empty>
-        )}
+        {found === 'error' && <Spotlight.Empty>{t('The database is unreachable.')}</Spotlight.Empty>}
+        {found !== 'error' && none && text && <Spotlight.Empty>{t('Nothing found')}</Spotlight.Empty>}
       </Spotlight.ActionsList>
     </Spotlight.Root>
   )

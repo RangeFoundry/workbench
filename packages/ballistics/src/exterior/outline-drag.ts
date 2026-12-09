@@ -5,8 +5,7 @@ import { need } from '../issue.ts'
 
 /** Mach numbers of the report's output tables (Figures 26 to 28, p. 57 to 59). */
 export const outlineDragMach: readonly number[] = [
-  0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.925, 0.95, 0.975, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2,
-  2.2, 2.5, 3, 3.5, 4,
+  0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.925, 0.95, 0.975, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2, 2.2, 2.5, 3, 3.5, 4,
 ]
 
 /** Bullet outline for `estimateDragFromOutline`: lengths in m, shape factors dimensionless. */
@@ -151,9 +150,7 @@ function boatTail(m: number, p: Shape): number {
   const a2 = (5 * tau) / (6 * b) + (0.5 * tau) ** 2 - (0.7435 / m2) * (tau * m) ** 1.6
   const a1 = (1 - (0.6 * rtr) / m) * a2
   const a =
-    a1 * Math.exp((-1.1952 / m) * (lt - ln - lbt)) -
-    ((2.4 * m2 * m2 - 4 * b2) * tb * tb) / (2 * b2 * b2) +
-    (2 * tb) / b
+    a1 * Math.exp((-1.1952 / m) * (lt - ln - lbt)) - ((2.4 * m2 * m2 - 4 * b2) * tb * tb) / (2 * b2 * b2) + (2 * tb) / b
   const e = Math.exp(-k * lbt)
   return (4 * a * tb * (1 - e + 2 * tb * (e * (lbt + 1 / k) - 1 / k))) / k
 }
@@ -185,8 +182,7 @@ function skinFriction(m: number, p: Shape): number {
 /** Base pressure ratio, eq. 18 (p. 21), with the two fits of Figure 7 (listing p. 63). */
 function basePressure(m: number, p: Shape): number {
   const m2 = m * m
-  const pb2 =
-    m < 1 ? 1 / (1 + 0.1875 * m2 + 0.0531 * m2 * m2) : 1 / (1 + 0.2477 * m2 + 0.0345 * m2 * m2)
+  const pb2 = m < 1 ? 1 / (1 + 0.1875 * m2 + 0.0531 * m2 * m2) : 1 / (1 + 0.2477 * m2 + 0.0345 * m2 * m2)
   return pb2 * (1 + 0.09 * m2 * (1 - Math.exp(p.ln - p.lt))) * (1 + 0.25 * m2 * (1 - p.db))
 }
 
@@ -236,8 +232,7 @@ function outlineShape(input: OutlineDragInput) {
     lbt,
     db,
     tau: (1 - dM) / ln, // eq. 3
-    laminarNose:
-      (input.boundaryLayer ?? (dMm < 20 ? 'laminar-nose' : 'turbulent')) === 'laminar-nose',
+    laminarNose: (input.boundaryLayer ?? (dMm < 20 ? 'laminar-nose' : 'turbulent')) === 'laminar-nose',
     dMm,
   }
   return { shape, dM, dRB }
@@ -266,8 +261,7 @@ export function estimateDragFromOutline(input: OutlineDragInput): OutlineDragEst
   })
 
   const nodes = machs.map((m): OutlineDragNode => {
-    const head =
-      (m <= 1 ? headTransonic(m, shape.tau) : headSupersonic(m, shape.tau, rtr)) + meplat(m, dM)
+    const head = (m <= 1 ? headTransonic(m, shape.tau) : headSupersonic(m, shape.tau, rtr)) + meplat(m, dM)
     const basePressureRatio = basePressure(m, shape)
     const skin = skinFriction(m, shape)
     const bandDrag = band(m, dRB)

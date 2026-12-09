@@ -50,8 +50,7 @@ const areaRoutes: [string, ReportArea][] = [
 const under = (route: string, path: string) => route === path || route.startsWith(`${path}/`)
 
 /** The area of a route; Settings has no route (a dialog), so the dialog offers it. */
-export const reportArea = (route: string): ReportArea =>
-  areaRoutes.find(([path]) => under(route, path))?.[1] ?? 'Other'
+export const reportArea = (route: string): ReportArea => areaRoutes.find(([path]) => under(route, path))?.[1] ?? 'Other'
 
 const recordKinds: Record<string, string> = {
   cartridges: 'cartridge',
@@ -113,11 +112,7 @@ const contextLines = (r: Report) => {
     `- Type: ${r.type}`,
     `- Area: ${r.area}`,
     `- Page: ${c.path} (${c.title})`,
-    ...(c.record
-      ? [
-          `- Record: ${c.record.kind} \`${c.record.id}\`${c.record.name ? `, ${c.record.name}` : ''}`,
-        ]
-      : []),
+    ...(c.record ? [`- Record: ${c.record.kind} \`${c.record.id}\`${c.record.name ? `, ${c.record.name}` : ''}`] : []),
     `- Version: ${c.version}`,
     `- Browser: ${c.userAgent}`,
     `- Window: ${c.window}`,
@@ -170,17 +165,14 @@ export function reportUrl(repository: string, r: Report): string {
   let url = link(reportFields(r, notes))
   while (url.length > maxReportChars && blocks.length > 0) {
     const left = blocks.pop() as ReportBlock
-    notes.push(
-      `${left.heading} left out: the link would be longer than ${maxReportChars} characters.`,
-    )
+    notes.push(`${left.heading} left out: the link would be longer than ${maxReportChars} characters.`)
     url = link(reportFields({ ...r, blocks }, notes))
   }
   if (url.length <= maxReportChars) return url
   const cut = `The text was cut: the link would be longer than ${maxReportChars} characters.`
   // cut on code points, a cut inside a surrogate pair leaves half an emoji
   const what = Array.from(r.what)
-  const cutTo = (n: number) =>
-    link(reportFields({ ...r, what: what.slice(0, n).join(''), blocks }, [...notes, cut]))
+  const cutTo = (n: number) => link(reportFields({ ...r, what: what.slice(0, n).join(''), blocks }, [...notes, cut]))
   let lo = 0
   let hi = what.length
   while (lo < hi) {
@@ -226,9 +218,7 @@ export function sheetSettings(sheet: Pick<TargetSheet, 'groups'>, data?: Federat
 /** The shots of each group in target mm (x right, y up), as a fenced table. */
 export function shotPositions(sheet: Pick<TargetSheet, 'groups'>) {
   const rows = sheet.groups.flatMap((g) =>
-    g.shots.map(
-      (s, i) => `${g.name}\t${i + 1}\t${mm(s.x)}\t${mm(s.y)}${s.excluded ? '\texcluded' : ''}`,
-    ),
+    g.shots.map((s, i) => `${g.name}\t${i + 1}\t${mm(s.x)}\t${mm(s.y)}${s.excluded ? '\texcluded' : ''}`),
   )
   return ['```', 'group\tshot\tx mm\ty mm', ...rows, '```'].join('\n')
 }

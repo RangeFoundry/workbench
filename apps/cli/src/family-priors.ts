@@ -52,9 +52,7 @@ function compositionBase(powder: Powder) {
 const priorFamily = (powder: Powder) =>
   familyOf({
     propellantBase: powder.propellantBase ?? compositionBase(powder),
-    grainForm:
-      powder.grainForm ??
-      (powder.perforation && powder.perforation !== 'none' ? 'extruded' : undefined),
+    grainForm: powder.grainForm ?? (powder.perforation && powder.perforation !== 'none' ? 'extruded' : undefined),
   })
 
 /** The key of a burn-rate chart: its maker and edition. */
@@ -65,8 +63,7 @@ type Point = { id: string; position: number; value: number }
 
 /** The value at chart position `at`: the median of the points at `at`, else interpolated linearly between the medians at the nearest positions below and above it, else the median at the one side; `points` holds one at least. */
 function valueAt(points: readonly Point[], at: number) {
-  const medianAt = (position: number) =>
-    median(points.filter((n) => n.position === position).map((n) => n.value))
+  const medianAt = (position: number) => median(points.filter((n) => n.position === position).map((n) => n.value))
   const positions = points.map((n) => n.position)
   const low = Math.max(...positions.filter((x) => x <= at))
   const high = Math.min(...positions.filter((x) => x >= at))
@@ -81,18 +78,12 @@ const unnamed = new Set([familyOf({}), familyOf(undefined)])
 
 /** The median of `members` pulled toward `all` by {@link pooling} powders; `all` without a member. */
 const pooled = (members: readonly number[], all: number) =>
-  members.length === 0
-    ? all
-    : (members.length * median(members) + pooling * all) / (members.length + pooling)
+  members.length === 0 ? all : (members.length * median(members) + pooling * all) / (members.length + pooling)
 
 type Member = { id: string; powder: Powder; interior: Interior; family: string }
 
 /** The estimate of the field `of` of `powder` from `pool`, as {@link familyPriorPowder} describes it. */
-function fieldEstimate(
-  powder: Powder,
-  pool: readonly Member[],
-  { of, charted }: (typeof scales)[Field],
-) {
+function fieldEstimate(powder: Powder, pool: readonly Member[], { of, charted }: (typeof scales)[Field]) {
   const family = priorFamily(powder)
   const ofFamily = <T extends { family: string }>(list: readonly T[]) =>
     unnamed.has(family) ? [] : list.filter((m) => m.family === family)
@@ -100,10 +91,7 @@ function fieldEstimate(
   for (const m of pool)
     for (const e of m.powder.burnRateCharts ?? []) {
       const key = chartKey(e.chart)
-      charts.set(key, [
-        ...(charts.get(key) ?? []),
-        { id: m.id, position: e.position, value: of(m.interior) },
-      ])
+      charts.set(key, [...(charts.get(key) ?? []), { id: m.id, position: e.position, value: of(m.interior) }])
     }
   // the median over its charts of the values of the pool without `id`, undefined without one
   const chartValue = (p: Powder, id?: string) => {
@@ -140,9 +128,7 @@ function fieldEstimate(
 export function familyPriorPowder(powder: Powder, others: readonly Powder[]): Powder | undefined {
   const own = powder.interior
   const pool = others.flatMap((p): Member[] =>
-    p.interior && p.id !== powder.id
-      ? [{ id: p.id, powder: p, interior: p.interior, family: priorFamily(p) }]
-      : [],
+    p.interior && p.id !== powder.id ? [{ id: p.id, powder: p, interior: p.interior, family: priorFamily(p) }] : [],
   )
   if (!own || pool.length === 0) return undefined
   let interior = own
@@ -157,8 +143,6 @@ export function widenedRange(range: { low: number; high: number }, error: number
   if (!(Number.isFinite(error) && error >= 0))
     throw new RangeError(`the widening error must be finite and at least 0, not ${error}`)
   if (!(range.low >= 0 && range.high >= range.low))
-    throw new RangeError(
-      `a pressure range needs 0 <= low <= high, not ${range.low} to ${range.high}`,
-    )
+    throw new RangeError(`a pressure range needs 0 <= low <= high, not ${range.low} to ${range.high}`)
   return { low: range.low / (1 + error), high: error < 1 ? range.high / (1 - error) : Infinity }
 }

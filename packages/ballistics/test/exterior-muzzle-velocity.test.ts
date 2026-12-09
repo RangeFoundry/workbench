@@ -131,15 +131,11 @@ describe('muzzle velocity from downrange outside the model', () => {
       [3, 0],
       [3, Number.POSITIVE_INFINITY],
     ] as const)
-      expect(() => muzzleVelocityFromDownrange({ projectile, air, distance, velocity })).toThrow(
-        InputError,
-      )
+      expect(() => muzzleVelocityFromDownrange({ projectile, air, distance, velocity })).toThrow(InputError)
   })
 
   it('rejects a reading the bullet cannot reach over the distance', () => {
     const projectile: Projectile = { mass: 0.0113, diameter: 0.00782, drag: g7(0.27) }
-    expect(() =>
-      muzzleVelocityFromDownrange({ projectile, air, distance: 1e6, velocity: 5 }),
-    ).toThrow(InputError)
+    expect(() => muzzleVelocityFromDownrange({ projectile, air, distance: 1e6, velocity: 5 })).toThrow(InputError)
   })
 })

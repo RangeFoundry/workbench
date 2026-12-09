@@ -41,9 +41,7 @@ async function pixels(p: Photo, x0: number, y0: number, x1: number, y1: number, 
     }
     const whole = bitmap.width === p.width && bitmap.height === p.height
     if (!whole && bitmap.width !== width)
-      throw new Error(
-        'The photo decodes at another size than it is shown; detection is off for it.',
-      )
+      throw new Error('The photo decodes at another size than it is shown; detection is off for it.')
     const [w, h] = [Math.ceil((x1 - x0) * k), Math.ceil((y1 - y0) * k)]
     const canvas = new OffscreenCanvas(w, h)
     const g = canvas.getContext('2d', { willReadFrequently: true })
@@ -129,14 +127,11 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
   const pxPerMm = fit?.pxPerMm ?? foundObject?.pxPerMm
   const holePx = pxPerMm && holeMm ? pxPerMm * holeMm : undefined
   // the selected target's layout, else the one of a face found for sure; a weaker match is no hint
-  const layout =
-    r.layout ?? (found.sure && found.alike.length < 2 && fit ? layoutOf(fit.face) : undefined)
+  const layout = r.layout ?? (found.sure && found.alike.length < 2 && fit ? layoutOf(fit.face) : undefined)
   const quality = photoQuality({ image: shot, scale: fk, black: found.black, holePx, layout })
   const paper = paperShot.map((p) => ({ x: p.x / fk + fx0, y: p.y / fk + fy0 }))
   const referenceObject =
-    !found.fits.length && foundObject
-      ? referenceObjectOnPhoto(foundObject, fk, fx0, fy0)
-      : undefined
+    !found.fits.length && foundObject ? referenceObjectOnPhoto(foundObject, fk, fx0, fy0) : undefined
   return {
     kind: 'face',
     search: onPhoto(found, fk, fx0, fy0),
@@ -147,9 +142,7 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
 }
 
 /** A detection run on the region (or the face, or the whole turned photo) at the working size. */
-async function handleDetect(
-  r: Extract<WorkerRequest, { kind: 'detect' | 'example' }>,
-): Promise<WorkerReply> {
+async function handleDetect(r: Extract<WorkerRequest, { kind: 'detect' | 'example' }>): Promise<WorkerReply> {
   const t = turnedBox(r.width, r.height, r.photoRotation)
   const all = [
     { x: t.x, y: t.y },
@@ -194,8 +187,7 @@ async function handleDetect(
       fetch: (url, signal) => fetch(url, { signal }),
       open: openOnnxModel,
       signal: AbortSignal.timeout(MODEL_LOAD_MS),
-      report: (error) =>
-        console.error('The hole model did not load; the classical detector runs.', error),
+      report: (error) => console.error('The hole model did not load; the classical detector runs.', error),
     },
     request,
   )

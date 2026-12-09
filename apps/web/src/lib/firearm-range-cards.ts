@@ -1,10 +1,4 @@
-import {
-  type Bullet,
-  parseRef,
-  type SessionRecord,
-  toSi,
-  type UserRecord,
-} from '@rangefoundry/schema'
+import { type Bullet, parseRef, type SessionRecord, toSi, type UserRecord } from '@rangefoundry/schema'
 import { type Message, msg } from '../i18n/translate.ts'
 import { bulletDrag } from './bullet.ts'
 import { sightOptions } from './firearm.ts'
@@ -37,10 +31,7 @@ function measuredVelocity(
   for (const s of latest.reverse()) {
     const kept = s.data.strings
       .filter((x) => x.load === undefined || x.load === ref)
-      .filter(
-        (x) =>
-          !x.variation || (x.variation.kind === 'charge' && x.variation.value.value === charge),
-      )
+      .filter((x) => !x.variation || (x.variation.kind === 'charge' && x.variation.value.value === charge))
       .flatMap((x) => x.shots.filter((shot) => !shot.excluded))
     if (kept.length === 0) continue
     const sum = kept.reduce((total, shot) => total + toSi('velocity', shot.velocity.value), 0)
@@ -50,9 +41,7 @@ function measuredVelocity(
 
 /** By name, each with what its card needs or the reason it gets none. */
 export function firearmCardPlans(records: readonly UserRecord[], firearmId: string): CardPlan[] {
-  const sessions = new Map(
-    records.flatMap((r) => (r.kind === 'session' ? [[sessionRef(r.id), r] as const] : [])),
-  )
+  const sessions = new Map(records.flatMap((r) => (r.kind === 'session' ? [[sessionRef(r.id), r] as const] : [])))
   const firearm = records.filter((r) => r.kind === 'firearm' && r.id === firearmId)
   // the workbench's Trajectory tab takes the first mount of the active configuration
   const sight = sightOptions(firearm as UserRecord[])[0]?.fill
@@ -66,8 +55,7 @@ export function firearmCardPlans(records: readonly UserRecord[], firearmId: stri
     .map((r): CardPlan => {
       const base = { id: r.id, name: r.name }
       const bullet = typeof r.data.bullet === 'string' ? parseRef(r.data.bullet) : undefined
-      if (bullet?.scope !== 'catalogue')
-        return { ...base, reason: msg('The bullet is not from the database.') }
+      if (bullet?.scope !== 'catalogue') return { ...base, reason: msg('The bullet is not from the database.') }
       const velocity = measuredVelocity(r, sessions)
       if (!velocity) return { ...base, reason: msg('No chronograph session with shots.') }
       if (!sight) return { ...base, reason: msg('The firearm has no mounted optic.') }
@@ -80,10 +68,7 @@ function cardValues(velocity: number, sight: Sight, system: UnitSystem) {
   const values: Record<string, number | undefined> = Object.fromEntries(
     shotFields.map((s) => {
       const initial: number | undefined = 'initial' in s ? s.initial : undefined
-      return [
-        s.key,
-        initial !== undefined && s.quantity === 'range' ? system.range.toSi(initial) : initial,
-      ]
+      return [s.key, initial !== undefined && s.quantity === 'range' ? system.range.toSi(initial) : initial]
     }),
   )
   return {
@@ -119,8 +104,7 @@ export function cardResult(
   const model = g7.kind === 'none' ? 'G1' : 'G7'
   const drag = g7.kind === 'none' ? bulletDrag(record, 'G1') : g7
   if (drag.kind === 'none') return { reason: msg('The bullet has no BC in the database.') }
-  if (drag.kind === 'choose')
-    return { reason: msg('The bullet has several BC values; choose one in the workbench.') }
+  if (drag.kind === 'choose') return { reason: msg('The bullet has several BC values; choose one in the workbench.') }
   const { sight } = plan
   const si = cardValues(plan.velocity.value, sight, system)
   return {
@@ -128,8 +112,7 @@ export function cardResult(
     bulletText: `${productLabel(record, names)}, ${model}`,
     si,
     manual: false,
-    ...(sight.dragFactor !== undefined &&
-      sight.dragFactorSource && { dragSource: sight.dragFactorSource }),
+    ...(sight.dragFactor !== undefined && sight.dragFactorSource && { dragSource: sight.dragFactorSource }),
     ...(sight.click && { click: sight.click }),
   }
 }

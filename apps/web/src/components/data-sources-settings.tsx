@@ -6,9 +6,7 @@ import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import { dataFile } from '../lib/data-file.ts'
 import { defaultSets, switchSet, useOnSets } from '../lib/data-set-choice.ts'
 import type { ListedSet } from '../lib/data-sets.ts'
-import englishMessages from '../locales/en/components/data-sources-settings.json' with {
-  type: 'json',
-}
+import englishMessages from '../locales/en/components/data-sources-settings.json' with { type: 'json' }
 import { licenseUrl, SourceMark } from './source-mark.tsx'
 
 loadEnglish(englishMessages)
@@ -93,12 +91,7 @@ function DataSource({ set }: { set: ListedSet }) {
               <Anchor href={manifest.url} target="_blank" rel="noreferrer" size="sm">
                 {i18n._({ id: 'dataSources.source', message: 'The source' })}
               </Anchor>
-              <Anchor
-                href={licenseUrl(manifest.license)}
-                target="_blank"
-                rel="noreferrer"
-                size="sm"
-              >
+              <Anchor href={licenseUrl(manifest.license)} target="_blank" rel="noreferrer" size="sm">
                 {i18n._({
                   id: 'dataSources.licenseLink',
                   message: 'License {license}',

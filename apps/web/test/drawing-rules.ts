@@ -75,11 +75,7 @@ export function storedValues({ side, p, layout, values, variant, unit, fixedDeci
   for (const d of [...dimensions, ...angles, ...radii]) {
     if ('derived' in d && d.derived) continue
     const v = values.find(
-      (x) =>
-        x.side === side &&
-        x.symbol === d.symbol &&
-        x.value !== undefined &&
-        (!x.variant || x.variant === variant),
+      (x) => x.side === side && x.symbol === d.symbol && x.value !== undefined && (!x.variant || x.variant === variant),
     )
     const texts = layout.labels.filter((l) => l.owner === d.symbol).map((l) => l.text)
     const want = v && labelText({ ...d, value: v.value as number }, unit, fixedDecimals)
@@ -96,11 +92,7 @@ function strokes({ side, p, em, axis }: Laid): PartPoint[][] {
   const mirrored = [[...section, defined(section[0])], axis.map((z): PartPoint => [z, 0])]
   if (side === 'cartridge') return mirrored
   const head = headFace(p.points, p.annotation)
-  return [
-    ...mirrored,
-    ...steelBand(p.points, em).sides.map((s) => s.stroke),
-    ...(head ? [head] : []),
-  ]
+  return [...mirrored, ...steelBand(p.points, em).sides.map((s) => s.stroke), ...(head ? [head] : [])]
 }
 
 /** Each extension line of a length or diameter starts within its gap of a drawn stroke. */

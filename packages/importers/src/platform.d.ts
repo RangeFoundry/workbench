@@ -6,10 +6,7 @@ interface URL {}
 interface TextDecoder {
   decode(input: Uint8Array): string
 }
-declare var TextDecoder: new (
-  label: string,
-  options: { fatal: boolean; ignoreBOM: boolean },
-) => TextDecoder
+declare var TextDecoder: new (label: string, options: { fatal: boolean; ignoreBOM: boolean }) => TextDecoder
 
 // oxlint-disable-next-line typescript/no-empty-interface, no-redeclare -- an interface and a `var` of one name are one declaration
 interface DecompressionStream {}

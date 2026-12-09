@@ -73,9 +73,7 @@ it('interpolates linearly in time between neighboring points', () => {
   const s = at(a.time + 0.25 * (b.time - a.time))
   expect(s.travel).toBeCloseTo(a.travel + 0.25 * (b.travel - a.travel), 15)
   expect(s.velocity).toBeCloseTo(a.velocity + 0.25 * (b.velocity - a.velocity), 10)
-  expect(
-    s.breechPressure / (a.breechPressure + 0.25 * (b.breechPressure - a.breechPressure)),
-  ).toBeCloseTo(1, 12)
+  expect(s.breechPressure / (a.breechPressure + 0.25 * (b.breechPressure - a.breechPressure))).toBeCloseTo(1, 12)
   expect(at(a.time).velocity).toBe(a.velocity)
 })
 
@@ -89,27 +87,13 @@ it('lists shot start, peak, burnout and muzzle by time, each at its event point'
 })
 
 it('leaves out burnout when the powder burns past the muzzle and keeps tied events in order', () => {
-  expect(playbackEvents({ ...r, burnout: null }, english.t).map((e) => e.key)).toEqual([
-    'start',
-    'peak',
-    'muzzle',
-  ])
+  expect(playbackEvents({ ...r, burnout: null }, english.t).map((e) => e.key)).toEqual(['start', 'peak', 'muzzle'])
   const tied = { ...r, burnout: { time: r.maxPressureTime, travel: r.maxPressureTravel } }
-  expect(playbackEvents(tied, english.t).map((e) => e.key)).toEqual([
-    'start',
-    'peak',
-    'burnout',
-    'muzzle',
-  ])
+  expect(playbackEvents(tied, english.t).map((e) => e.key)).toEqual(['start', 'peak', 'burnout', 'muzzle'])
   // the peak before shot start, both before burnout
   const b = r.burnout?.time as number
   const early = { ...r, shotStartTime: 0.9 * b, maxPressureTime: 0.5 * b }
-  expect(playbackEvents(early, english.t).map((e) => e.key)).toEqual([
-    'peak',
-    'start',
-    'burnout',
-    'muzzle',
-  ])
+  expect(playbackEvents(early, english.t).map((e) => e.key)).toEqual(['peak', 'start', 'burnout', 'muzzle'])
 })
 
 it('splits the charge at shot start and at the muzzle', () => {
@@ -135,9 +119,7 @@ it('splits the charge at shot start and at the muzzle', () => {
 
 it('gives the muzzle energy terms as shares of the released energy, unsent terms of 0 apart', () => {
   const e = energySplit(r.energy)
-  expect(
-    e.total / (load.charge * load.propellant.specificEnergy * r.muzzleBurntFraction),
-  ).toBeCloseTo(1, 12)
+  expect(e.total / (load.charge * load.propellant.specificEnergy * r.muzzleBurntFraction)).toBeCloseTo(1, 12)
   expect(e.shown.map((t) => t.key)).toEqual(['translation', 'rotation', 'gasKinetic', 'gas'])
   expect(e.zero.map((t) => t.key)).toEqual(['resistance', 'heat', 'leakage'])
   expect(e.shown.reduce((sum, t) => sum + t.share, 0)).toBeCloseTo(1, 12)

@@ -74,10 +74,7 @@ export function useDesigner<D, A extends { type: string }, K extends UserRecord[
 
   const latest = useRef(setup)
   latest.current = setup
-  const keyOf = useCallback(
-    (d: D) => namedKey(fileData(d), latest.current.nameKey?.(d) ?? ''),
-    [fileData],
-  )
+  const keyOf = useCallback((d: D) => namedKey(fileData(d), latest.current.nameKey?.(d) ?? ''), [fileData])
   const design = history.present
   const data = useMemo(() => fileData(design), [fileData, design])
   const key = useMemo(() => keyOf(design), [keyOf, design])
@@ -125,16 +122,14 @@ export function useDesigner<D, A extends { type: string }, K extends UserRecord[
 
   /** Starts the designer on `design` as a new record, kept at once. */
   const begin = useCallback(
-    async (design: D) =>
-      startNew(design, blankKey, () => dispatch(asAction<D, A>({ type: 'start', design }))),
+    async (design: D) => startNew(design, blankKey, () => dispatch(asAction<D, A>({ type: 'start', design }))),
     [startNew, blankKey],
   )
   const { start } = useCatalogueStart<D>(
     { ...setup, load: (id) => setup.load(id, system) },
     setLoading,
     // a catalogue design is kept from its first edit: a reload of its link adds no record
-    (design) =>
-      startNew(design, keyOf(design), () => dispatch(asAction<D, A>({ type: 'start', design }))),
+    (design) => startNew(design, keyOf(design), () => dispatch(asAction<D, A>({ type: 'start', design }))),
   )
   // a record page's "Start a new ... from this one" link
   useEffect(() => {

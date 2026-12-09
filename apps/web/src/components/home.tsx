@@ -3,14 +3,7 @@ import { useLingui } from '@lingui/react'
 import { type ReactNode, Suspense } from 'react'
 import Link from '@/platform/link.tsx'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
-import {
-  moreTools,
-  moreToolsTitle,
-  myRecords,
-  myRecordsTitle,
-  type PageEntry,
-  sections,
-} from '../lib/sections.ts'
+import { moreTools, moreToolsTitle, myRecords, myRecordsTitle, type PageEntry, sections } from '../lib/sections.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/home.json' with { type: 'json' }
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
@@ -42,8 +35,7 @@ const abouts: Record<(typeof sections)[number]['pages'][number]['href'], Message
   },
   '/groups': /*i18n*/ {
     id: 'home.about.groups',
-    message:
-      'Group size and dispersion from a target photo or a drawn target; the photo stays in your browser.',
+    message: 'Group size and dispersion from a target photo or a drawn target; the photo stays in your browser.',
   },
   '/cartridges': /*i18n*/ {
     id: 'home.about.database',
@@ -136,15 +128,7 @@ export function Home({ counts }: { counts: Record<string, ReactNode> }) {
 }
 
 /** A titled list of page links, each with its icon. */
-function PageList({
-  id,
-  title,
-  pages,
-}: {
-  id: string
-  title: string
-  pages: readonly PageEntry[]
-}) {
+function PageList({ id, title, pages }: { id: string; title: string; pages: readonly PageEntry[] }) {
   const { i18n } = useLingui()
   return (
     <Panel id={id} title={title}>

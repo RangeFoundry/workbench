@@ -9,9 +9,7 @@ export const tours = {
     {
       target: '.load-strip',
       title: msg('Loads'),
-      text: msg(
-        'The load menu lists your open loads. Saved loads lists the loads kept in this browser.',
-      ),
+      text: msg('The load menu lists your open loads. Saved loads lists the loads kept in this browser.'),
     },
     {
       target: '.workspace-inputs',
@@ -36,9 +34,7 @@ export const tours = {
       // The menu has no box of its own: its Open button, or below 75em the Page actions toggle, since the closed panel hides the menu.
       target: '.file-menu button:not(:disabled), .page-bar-toggle',
       title: msg('File'),
-      text: msg(
-        'Save writes the load to a file and keeps a copy in this browser; Open reads a load file.',
-      ),
+      text: msg('Save writes the load to a file and keeps a copy in this browser; Open reads a load file.'),
     },
   ],
   session: [
@@ -52,9 +48,7 @@ export const tours = {
     {
       target: '.sheet',
       title: msg('Summary'),
-      text: msg(
-        'Mean, spread and other statistics of each string. Load example reads three made-up strings.',
-      ),
+      text: msg('Mean, spread and other statistics of each string. Load example reads three made-up strings.'),
     },
   ],
   // one tour for every record page: the parts a kind lacks are left out as not shown
@@ -108,9 +102,7 @@ export const tours = {
     {
       target: '.file-menu button:not(:disabled), .page-bar-toggle',
       title: msg('File'),
-      text: msg(
-        'The sheet is kept in this browser. Save writes it to a file; Open reads a sheet file.',
-      ),
+      text: msg('The sheet is kept in this browser. Save writes it to a file; Open reads a sheet file.'),
     },
   ],
 } as const satisfies Record<string, readonly TourStep[]>

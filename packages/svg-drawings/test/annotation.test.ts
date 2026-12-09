@@ -8,11 +8,8 @@ const record = sheet
 
 const annotation = (file: string, side: 'cartridge' | 'chamber', variant?: string) => {
   const { table, values } = record(file)
-  return (
-    (table === 'VII'
-      ? shotshellProfile(values, side, variant)
-      : cipProfile(values, side, table)) as Profile
-  ).annotation
+  return ((table === 'VII' ? shotshellProfile(values, side, variant) : cipProfile(values, side, table)) as Profile)
+    .annotation
 }
 
 /** `<kind> <symbol>` with the flags, in order. */
@@ -84,9 +81,7 @@ describe('annotation', () => {
 
   it('dimensions the 300 Win. Mag. belt below the head and delta up to R3', () => {
     const a = annotation('cip-300-win-mag-2002-05-15', 'cartridge')
-    expect(
-      kinds(a).filter((k) => k.startsWith('diameter') && k.includes('behindHeadFace')),
-    ).toEqual([
+    expect(kinds(a).filter((k) => k.startsWith('diameter') && k.includes('behindHeadFace'))).toEqual([
       'diameter R1 behindHeadFace',
       'diameter E1 behindHeadFace',
       'diameter R3 behindHeadFace',
@@ -97,9 +92,7 @@ describe('annotation', () => {
 
   it('dimensions P0 at L0 on the 8 x 51 R Lebel chamber', () => {
     const a = annotation('cip-8-x-51-r-lebel-2015-05-19', 'chamber')
-    expect(a.dimensions.filter((d) => ['P0', 'L0'].includes(d.symbol)).map((d) => d.to)).toEqual([
-      23.09, 23.09,
-    ])
+    expect(a.dimensions.filter((d) => ['P0', 'L0'].includes(d.symbol)).map((d) => d.to)).toEqual([23.09, 23.09])
   })
 
   it('dimensions the 284 Win. rebated rim and its stored e', () => {

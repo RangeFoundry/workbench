@@ -3,12 +3,7 @@ import type { EmbeddedFile, UserRecord } from '@rangefoundry/schema'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { english } from '../src/i18n/translate.ts'
-import {
-  exportNotes,
-  type ImportFile,
-  type ImportReport,
-  importTexts,
-} from '../src/lib/data-files.ts'
+import { exportNotes, type ImportFile, type ImportReport, importTexts } from '../src/lib/data-files.ts'
 import { exportAllText, validRecords } from '../src/lib/user-data.ts'
 import type { Worded } from '../src/lib/wording.ts'
 import { putRecords, storedPhoto, storedRecords } from '../src/platform/user-store.ts'
@@ -46,10 +41,7 @@ function file(name: string, records: UserRecord[], raw: unknown[] = []): ImportF
   return { name, read: async () => bytes }
 }
 
-function run(
-  files: ImportFile[],
-  refs = async (_: UserRecord[]): Promise<Worded | undefined> => undefined,
-) {
+function run(files: ImportFile[], refs = async (_: UserRecord[]): Promise<Worded | undefined> => undefined) {
   const io = {
     onStored: vi.fn(),
     noteStorage: vi.fn(),
@@ -83,9 +75,7 @@ it('a read failure on a later file refreshes the lists and states what was store
   await done
   expect(io.show).not.toHaveBeenCalled()
   expect(io.onStored).toHaveBeenCalledOnce()
-  expect(io.fail.mock.calls[0]?.[0](english)).toBe(
-    'Import stored 1 record, then failed on broken.json: disk gone',
-  )
+  expect(io.fail.mock.calls[0]?.[0](english)).toBe('Import stored 1 record, then failed on broken.json: disk gone')
 })
 
 it('says the conflicts and the invalid records left out in the plural', async () => {
@@ -106,8 +96,7 @@ it('says the conflicts and the invalid records left out in the plural', async ()
     invalid:
       '0 invalid records restored, 1 left out because a browser record has their id, 1 left out without a text id.',
     held: '',
-    conflicts:
-      '2 records have the id of a browser record with other content: A, B. Replace the browser copies?',
+    conflicts: '2 records have the id of a browser record with other content: A, B. Replace the browser copies?',
   })
 })
 
@@ -132,9 +121,7 @@ it('says a failure before any record without a count to refresh', async () => {
   const { io, done } = run([broken])
   await done
   expect(io.onStored).not.toHaveBeenCalled()
-  expect(io.fail.mock.calls[0]?.[0](english)).toBe(
-    'Import stored 0 records, then failed on x.json: gone',
-  )
+  expect(io.fail.mock.calls[0]?.[0](english)).toBe('Import stored 0 records, then failed on x.json: gone')
 })
 
 describe('a file with photos', () => {
@@ -164,8 +151,7 @@ describe('a file with photos', () => {
       this: IDBObjectStore,
       ...args: Parameters<IDBObjectStore['put']>
     ) {
-      if (this.name === 'files' && ++photos === 2)
-        throw new DOMException('The quota is used up.', 'QuotaExceededError')
+      if (this.name === 'files' && ++photos === 2) throw new DOMException('The quota is used up.', 'QuotaExceededError')
       return put.apply(this, args)
     })
   }
@@ -205,13 +191,7 @@ describe('exportNotes', () => {
   const sheet = (name: string, photo?: string) =>
     ({ kind: 'targetSheet', id: name, name, saved, data: { photo } }) as unknown as UserRecord
   const notes = (records: UserRecord[], invalid: number, left: string[]) =>
-    exportNotes(
-      records,
-      validRecords(Array(invalid).fill(bad)).invalid,
-      left,
-      english.t,
-      english.tn,
-    )
+    exportNotes(records, validRecords(Array(invalid).fill(bad)).invalid, left, english.t, english.tn)
 
   it('says nothing for a whole export', () => {
     expect(notes([sheet('S', 'p1'), a], 0, [])).toBe('')

@@ -25,22 +25,14 @@ const printedText = (kind: QuantityKind, value: z.ZodNumber = z.number()) =>
 /** Units a pressure is printed in. `CUP` and `LUP` are crusher units, not converted to bar. */
 const pressureUnits = z.enum(['bar', 'psi', 'CUP', 'LUP'])
 
-const publishedMarksParser = z.enum([
-  'compressed',
-  'do-not-reduce',
-  'subsonic',
-  'reduced-recoil',
-  'proof-tested',
-])
+const publishedMarksParser = z.enum(['compressed', 'do-not-reduce', 'subsonic', 'reduced-recoil', 'proof-tested'])
 
 /**
  * Marks a table prints with a stated meaning. `proof-tested`: tested by a proof house.
  * Inferred type: {@link PublishedMark}.
  */
 export const publishedMarks: z.ZodEnum<
-  z.core.util.ToEnum<
-    'compressed' | 'do-not-reduce' | 'subsonic' | 'reduced-recoil' | 'proof-tested'
-  >
+  z.core.util.ToEnum<'compressed' | 'do-not-reduce' | 'subsonic' | 'reduced-recoil' | 'proof-tested'>
 > = publishedMarksParser satisfies Exact<typeof publishedMarks, typeof publishedMarksParser>
 
 /** A mark of {@link publishedMarks}. */
@@ -59,8 +51,7 @@ const pressure = z
   })
   .superRefine((p, ctx) => {
     const converts = p.unit === 'bar' || p.unit === 'psi'
-    const issue = (path: string[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message })
+    const issue = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message })
     if (converts !== (p.peak.value !== undefined))
       issue(['peak', 'value'], 'a value in bar for bar and psi, none for CUP and LUP')
     if ((p.method === undefined) !== (p.methodBasis === undefined))
@@ -85,17 +76,11 @@ const velocity = z.strictObject({
 const publishedCharge = z.strictObject({
   kind: z
     .enum(['start', 'max', 'single', 'recommended'])
-    .describe(
-      'The lower and the upper figure of a table, a single load, a load of a reduced table.',
-    ),
+    .describe('The lower and the upper figure of a table, a single load, a load of a reduced table.'),
   charge: printedValue('mass', z.number().positive()),
   velocity: velocity.optional(),
   pressure: pressure.optional(),
-  marks: z
-    .array(publishedMarks)
-    .min(1)
-    .describe('Marks the table states a meaning for.')
-    .optional(),
+  marks: z.array(publishedMarks).min(1).describe('Marks the table states a meaning for.').optional(),
   printedMarks: z
     .array(z.string().min(1))
     .min(1)
@@ -165,9 +150,7 @@ const publishedLoadParser = z
     source: z
       .int()
       .min(0)
-      .describe(
-        'Position in `provenance.sources` of the source that printed this load. Absent: the first.',
-      )
+      .describe('Position in `provenance.sources` of the source that printed this load. Absent: the first.')
       .optional(),
     page: z.string().min(1).describe('Page, anchor or row of the source as printed or linked.'),
     url: z
@@ -199,19 +182,13 @@ export const publishedLoad: z.ZodObject<
           z.core.$strict
         >
         diameter: z.ZodOptional<
-          z.ZodObject<
-            { value: z.ZodNumber; raw: z.ZodString; assumedUnit: z.ZodOptional<z.ZodString> },
-            z.core.$strict
-          >
+          z.ZodObject<{ value: z.ZodNumber; raw: z.ZodString; assumedUnit: z.ZodOptional<z.ZodString> }, z.core.$strict>
         >
         record: z.ZodOptional<z.ZodString>
       },
       z.core.$strict
     >
-    powder: z.ZodObject<
-      { printed: z.ZodString; record: z.ZodOptional<z.ZodString> },
-      z.core.$strict
-    >
+    powder: z.ZodObject<{ printed: z.ZodString; record: z.ZodOptional<z.ZodString> }, z.core.$strict>
     primer: z.ZodOptional<typeof publishedPrimer>
     case: z.ZodOptional<z.ZodString>
     coal: z.ZodOptional<
@@ -323,8 +300,7 @@ const publishedLoadsParser = z
     loads: z.array(publishedLoad).min(1),
     provenance: provenance
       .superRefine((p, ctx) => {
-        const issue = (path: (string | number)[], message: string) =>
-          ctx.addIssue({ code: 'custom', path, message })
+        const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message })
         if (p.kind !== 'published') issue(['kind'], 'a table is published')
         p.sources.forEach((s, i) => {
           for (const k of ['publisher', 'url', 'retrieved', 'origin'] as const)

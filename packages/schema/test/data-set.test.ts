@@ -16,8 +16,7 @@ const manifest = {
   counts: { manufacturers: 1, bullets: 2, powders: 1 },
 }
 
-const paths = (json: object) =>
-  dataSet.safeParse(json).error?.issues.map((i) => i.path.join('.') || i.code)
+const paths = (json: object) => dataSet.safeParse(json).error?.issues.map((i) => i.path.join('.') || i.code)
 
 describe('dataSet', () => {
   it('accepts a manifest', () => {
@@ -27,9 +26,7 @@ describe('dataSet', () => {
   it('refuses a short commit, a license that is no SPDX id, a negative count and an unknown key', () => {
     expect(paths({ ...manifest, commit: '0123456' })).toEqual(['commit'])
     expect(paths({ ...manifest, license: 'CC BY-SA 4.0' })).toEqual(['license'])
-    expect(paths({ ...manifest, counts: { ...manifest.counts, bullets: -1 } })).toEqual([
-      'counts.bullets',
-    ])
+    expect(paths({ ...manifest, counts: { ...manifest.counts, bullets: -1 } })).toEqual(['counts.bullets'])
     expect(paths({ ...manifest, homepage: 'https://example.org/' })).toEqual(['unrecognized_keys'])
   })
 })

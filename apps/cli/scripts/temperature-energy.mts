@@ -1,12 +1,6 @@
 // The measured check of apps/docs/docs/research/propellant-temperature-energy.md, by the rule of #367; it prints aggregates only
 import { parseArgs } from 'node:util'
-import {
-  fitPowder,
-  type InteriorLoad,
-  interior,
-  type LadderPoint,
-  type PressureBasis,
-} from '@rangefoundry/ballistics'
+import { fitPowder, type InteriorLoad, interior, type LadderPoint, type PressureBasis } from '@rangefoundry/ballistics'
 import { toSi } from '@rangefoundry/schema'
 import { InputError } from '@rangefoundry/statistics'
 import { atMuzzle, loadOf } from '../src/evaluate.ts'
@@ -22,8 +16,7 @@ const velocitySigma = 3
 const pressureShare = 0.03
 const minSpan = 20
 const bases: readonly string[] = ['transducer', 'piezo', 'case-contact', 'energy']
-const isCompared = (b: string | undefined): b is PressureBasis =>
-  b !== undefined && bases.includes(b)
+const isCompared = (b: string | undefined): b is PressureBasis => b !== undefined && bases.includes(b)
 
 type Model = 'A' | 'B'
 type SpanName = 'interpolating' | 'extrapolating'
@@ -139,8 +132,7 @@ function startOf({ load, fitTemperature }: Entry, energy: number): InteriorLoad 
     ...load,
     propellant: {
       ...load.propellant,
-      specificEnergy:
-        load.propellant.specificEnergy * Math.exp(-energy * (fitTemperature - reference)),
+      specificEnergy: load.propellant.specificEnergy * Math.exp(-energy * (fitTemperature - reference)),
       energyTemperature: energy,
     },
   }
@@ -183,10 +175,7 @@ function predictAt(model: InteriorLoad, load: InteriorLoad) {
     propellantTemperature: load.propellantTemperature,
   })
   // as `predict` of the CLI: a value that is not finite would turn every statistic into NaN
-  return r.valid &&
-    Number.isFinite(r.muzzleVelocity) &&
-    r.muzzleVelocity > 0 &&
-    Number.isFinite(r.peakBreechPressure)
+  return r.valid && Number.isFinite(r.muzzleVelocity) && r.muzzleVelocity > 0 && Number.isFinite(r.peakBreechPressure)
     ? r
     : undefined
 }
@@ -233,11 +222,7 @@ const changeOf = (b: number | null, a: number | null) =>
 const zero = (): Sums => ({ velocity: 0, velocityRows: 0, pressure: 0, pressureRows: 0 })
 
 /** One span over every ladder: pooled RMS of both models on the same held-out rows. */
-function spanOver(
-  ladders: Entry[][],
-  name: SpanName,
-  skipped: Record<string, number>,
-): Aggregate['spans'][SpanName] {
+function spanOver(ladders: Entry[][], name: SpanName, skipped: Record<string, number>): Aggregate['spans'][SpanName] {
   const sums: Record<Model, Sums> = { A: zero(), B: zero() }
   let used = 0
   let failedFits = 0
@@ -283,8 +268,7 @@ export function temperatureEnergyCheck(rows: readonly Row[], records: Records): 
     extrapolating: spanOver(ladders, 'extrapolating', skipped),
   }
   const supported = Object.values(spans).every(
-    ({ change: c }) =>
-      c.velocity !== null && c.pressure !== null && c.velocity <= -15 && c.pressure <= -15,
+    ({ change: c }) => c.velocity !== null && c.pressure !== null && c.velocity <= -15 && c.pressure <= -15,
   )
   return {
     notice: 'simulation, not load data',
@@ -304,9 +288,6 @@ if (import.meta.main) {
     console.error('usage: temperature-energy.mts --rows <rows.csv|folder> [--records <dir>]...')
     process.exit(2)
   }
-  const result = temperatureEnergyCheck(
-    readRows(values.rows).rows,
-    loadRecords(values.records ?? []),
-  )
+  const result = temperatureEnergyCheck(readRows(values.rows).rows, loadRecords(values.records ?? []))
   console.log(JSON.stringify(result, null, 2))
 }

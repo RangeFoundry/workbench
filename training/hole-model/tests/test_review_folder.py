@@ -1,15 +1,14 @@
 from pathlib import Path
-from typing import Any
 
 import pytest
 from PIL import Image
 
 from hole_model.apply_verdicts import VerdictError, apply
-from hole_model.real_photos import Holdout, marks_digest
+from hole_model.real_photos import Holdout, MarkRow, marks_digest
 from hole_model.review_folder import build, count_check, reviewable, stated_counts
 
 
-def row(name: str, verdict: str = "correction") -> dict[str, Any]:
+def row(name: str, verdict: str = "correction") -> MarkRow:
     return {
         "id": name,
         "image": f"images/{name}.jpg",
@@ -19,7 +18,8 @@ def row(name: str, verdict: str = "correction") -> dict[str, Any]:
         "height": 30,
         "split": "train",
         "verdict": verdict,
-        "holes": [{"x_px": 10.0, "y_px": 10.0, "diameter_px": 6}],
+        "positions_status": "complete_visible",
+        "holes": [{"x_px": 10.0, "y_px": 10.0, "diameter_px": 6, "source": "confirmed"}],
         "masked_regions": [{"box_px": [20.0, 5.0, 10.0, 10.0]}],
     }
 
@@ -32,7 +32,7 @@ def test_the_folder_holds_checked_and_unusable_photos_but_no_holdout_match(tmp_p
     holdout = Holdout(frozenset({"3" * 64}), frozenset(), frozenset())
     kept = reviewable(rows, {"1" * 64: "p", "2" * 64: "q", "3" * 64: "r", "4" * 64: "s"}, holdout, tmp_path)
     (tmp_path / "out" / "photos").mkdir(parents=True)
-    (tmp_path / "out" / "photos" / "c3.jpg").write_bytes(b"from an earlier build")
+    _ = (tmp_path / "out" / "photos" / "c3.jpg").write_bytes(b"from an earlier build")
     assert build(kept, tmp_path, tmp_path / "out", {}) == 2
     assert sorted(p.name for p in (tmp_path / "out" / "photos").iterdir()) == ["a1.jpg", "b2.jpg"]
     assert '"id": "b2"' in (tmp_path / "out" / "index.html").read_text()
@@ -59,9 +59,9 @@ def test_verdicts_set_the_owner_fields_and_skip_photos_whose_marks_changed() -> 
     "verdicts",
     [{"x9": {"marks": "", "verdict": "correct", "note": ""}}, {"a1": {"marks": "", "verdict": "ok", "note": ""}}],
 )
-def test_verdicts_of_unknown_photos_or_kinds_are_refused(verdicts: dict[str, Any]) -> None:
+def test_verdicts_of_unknown_photos_or_kinds_are_refused(verdicts: dict[str, dict[str, str]]) -> None:
     with pytest.raises(VerdictError):
-        apply([row("a1")], {"verdicts": verdicts})
+        _ = apply([row("a1")], {"verdicts": verdicts})
 
 
 def test_post_texts_state_shot_counts_in_digits_and_number_words() -> None:

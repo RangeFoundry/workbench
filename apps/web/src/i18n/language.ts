@@ -20,8 +20,7 @@ const loaders: Record<Exclude<Language, 'en'>, () => Promise<{ default: Catalogu
 const loadMessages = () => import('../lib/core-message-table.ts')
 
 // a dynamic import keeps the English catalog out of the global error page, which reads this module only
-const loadLingui = (code: Exclude<Language, 'en'>) =>
-  import('./lingui.ts').then((m) => m.loadLingui(code))
+const loadLingui = (code: Exclude<Language, 'en'>) => import('./lingui.ts').then((m) => m.loadLingui(code))
 
 /** Loaded in every language once a page has started, so that no page carries them in its own JavaScript; the page renders again with them. */
 const loadRefusalWords = () =>
@@ -73,8 +72,7 @@ async function show(code: Language) {
   }
 }
 
-const parse = (value: string | null): Language =>
-  languages.find((l) => l.code === value)?.code ?? 'en'
+const parse = (value: string | null): Language => languages.find((l) => l.code === value)?.code ?? 'en'
 
 /** Stores the choice and shows it; other tabs follow through `startLanguage`. */
 export function chooseLanguage(code: Language) {

@@ -14,9 +14,7 @@ const desc = (page: Page) => page.locator('#designer-drawing-desc')
 const field = (page: Page, label: string, unit = 'mm') =>
   page.getByRole('textbox', { name: `${label} (${unit})`, exact: true })
 
-test('the cartridge list and page link to the designer, which starts from the record', async ({
-  page,
-}) => {
+test('the cartridge list and page link to the designer, which starts from the record', async ({ page }) => {
   await page.goto('./cartridges')
   await page.getByRole('link', { name: 'New cartridge' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cartridge designer')
@@ -34,9 +32,7 @@ test('the cartridge list and page link to the designer, which starts from the re
   await page.getByRole('link', { name: 'Open in designer' }).click()
   await expect(page).toHaveURL(/\/cartridges\/designer\/\?from=308-win$/)
   await expect(field(page, 'Cartridge L3')).toHaveValue('51.18')
-  await expect(field(page, 'Cartridge L3')).toHaveAccessibleDescription(
-    'Case length. From the record.',
-  )
+  await expect(field(page, 'Cartridge L3')).toHaveAccessibleDescription('Case length. From the record.')
   await expect(field(page, 'Chamber G1')).toHaveValue('7.87')
   await expect(page.getByText('Started from CIP 308 Win.')).toBeVisible()
   // the chosen record shows in the search field
@@ -75,16 +71,12 @@ test('a change redraws, is marked with the record value and undoes', async ({ pa
   await expect(desc(page)).toContainText('L1 39.62 mm')
 })
 
-test('a refused input shows its reason at the field and keeps the last drawing', async ({
-  page,
-}) => {
+test('a refused input shows its reason at the field and keeps the last drawing', async ({ page }) => {
   await page.goto('./cartridges/designer?from=308-win')
   await expect(desc(page)).toContainText('L1 39.62 mm')
   await field(page, 'Cartridge L1').fill('-1')
   await expect(field(page, 'Cartridge L1')).toHaveAttribute('aria-invalid', 'true')
-  await expect(field(page, 'Cartridge L1')).toHaveAccessibleDescription(
-    /Cartridge L1 must be at least 0 mm\./,
-  )
+  await expect(field(page, 'Cartridge L1')).toHaveAccessibleDescription(/Cartridge L1 must be at least 0 mm\./)
   await expect(page.getByText('Drawing for earlier inputs. Fix Cartridge L1:')).toBeVisible()
   await expect(drawing(page)).toBeVisible()
   await expect(desc(page)).toContainText('L1 39.62 mm')
@@ -93,9 +85,7 @@ test('a refused input shows its reason at the field and keeps the last drawing',
   await expect(desc(page)).toContainText('L1 39.5 mm')
 })
 
-test('a new cartridge without its base values gives a reason, not an empty page', async ({
-  page,
-}) => {
+test('a new cartridge without its base values gives a reason, not an empty page', async ({ page }) => {
   await page.goto('./cartridges/designer')
   // before an edit: no error styling, the instruction once, in the drawing pane
   await expect(field(page, 'Cartridge R1')).toBeVisible()
@@ -105,9 +95,7 @@ test('a new cartridge without its base values gives a reason, not an empty page'
   await expect(page.getByText('Drawing for earlier inputs')).toHaveCount(0)
   // the first edit shows the reason at the field
   await field(page, 'Cartridge R').fill('1.3')
-  await expect(
-    page.getByText(/Fix Cartridge R1: Cartridge not drawn: missing R1, P1, L3, H2/),
-  ).toBeVisible()
+  await expect(page.getByText(/Fix Cartridge R1: Cartridge not drawn: missing R1, P1, L3, H2/)).toBeVisible()
   await expect(field(page, 'Cartridge R1')).toHaveAttribute('aria-invalid', 'true')
   for (const [symbol, value] of [
     ['R1', '12'],
@@ -120,8 +108,7 @@ test('a new cartridge without its base values gives a reason, not an empty page'
   // without a record there is no chamber: Chamber and Combined disabled
   await expect(drawing(page)).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Cartridge' })).toBeChecked()
-  for (const view of ['Chamber', 'Combined'])
-    await expect(page.getByRole('radio', { name: view })).toBeDisabled()
+  for (const view of ['Chamber', 'Combined']) await expect(page.getByRole('radio', { name: view })).toBeDisabled()
   await expect(desc(page)).toContainText('L3 50 mm')
 })
 
@@ -168,9 +155,7 @@ test('keyboard: arrow keys step the field, no slider, changes are announced', as
   await field(page, 'Cartridge L1').press('ArrowUp')
   await expect(field(page, 'Cartridge L1')).toHaveValue('39.63')
   const status = page.getByRole('status').filter({ hasText: 'Drawing updated' })
-  await expect(status).toContainText(
-    /Cartridge L1 39\.63\. Drawing updated\. .*Cartridge neck length 7\.70 mm/,
-  )
+  await expect(status).toContainText(/Cartridge L1 39\.63\. Drawing updated\. .*Cartridge neck length 7\.70 mm/)
   // for screen readers only: not shown and not printed
   expect((await status.boundingBox())?.width).toBeLessThanOrEqual(1)
   // no unit menu in the grid: Tab goes to the changed field's way back to the record value (#796), then on to the chamber's L1 in the same row
@@ -188,9 +173,7 @@ test('print shows the life-size drawing and the values, not the form', async ({ 
   await expect(drawing(page)).toBeHidden()
   // the Combined view on screen: print still gives the cartridge and the chamber dimensioned
   for (const side of ['cartridge', 'chamber'])
-    await expect(
-      page.locator(`svg.drawing-print .dims-${side}`).locator('visible=true'),
-    ).toHaveCount(1)
+    await expect(page.locator(`svg.drawing-print .dims-${side}`).locator('visible=true')).toHaveCount(1)
   const values = page.getByRole('table', { name: 'Values of the design' })
   await expect(values).toBeVisible()
   await expect(values.getByRole('row', { name: /^Cartridge L3 51\.18 mm/ })).toBeVisible()
@@ -213,9 +196,7 @@ test('the designer has no axe violation in light and dark, and fits 390 px', asy
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()
-    expect(violations.map((v) => `${colorScheme} ${v.id} ${v.nodes.map((n) => n.target)}`)).toEqual(
-      [],
-    )
+    expect(violations.map((v) => `${colorScheme} ${v.id} ${v.nodes.map((n) => n.target)}`)).toEqual([])
   }
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./cartridges/designer?from=308-win')
@@ -237,9 +218,7 @@ test('the designer has no axe violation in light and dark, and fits 390 px', asy
   await expect(field(page, 'Chamber F')).toBeInViewport()
 })
 
-test('the designer shows no load-data notice; the caption says how changes are drawn', async ({
-  page,
-}) => {
+test('the designer shows no load-data notice; the caption says how changes are drawn', async ({ page }) => {
   await page.goto('./cartridges/designer?from=308-win')
   await expect(drawing(page)).toBeVisible()
   await expect(page.locator('main')).not.toContainText('not load data')
@@ -286,16 +265,12 @@ test('a chosen bullet seats at the entered COAL in the designed case, and the se
 }) => {
   await gotoHydrated(page, '/cartridges/designer?from=308-win')
   await expect(field(page, 'Cartridge L3')).toHaveValue('51.18')
-  const row = (term: string) =>
-    page.locator('.seating-row').filter({ has: page.getByText(term, { exact: true }) })
-  const number = async (term: string) =>
-    Number.parseFloat((await row(term).locator('.num').textContent()) ?? '')
+  const row = (term: string) => page.locator('.seating-row').filter({ has: page.getByText(term, { exact: true }) })
+  const number = async (term: string) => Number.parseFloat((await row(term).locator('.num').textContent()) ?? '')
   const seated = page.locator('.seating-figure svg')
   // no bullet and no length: nothing seated, no default filled in
   await expect(seated).toHaveCount(0)
-  await page
-    .getByRole('combobox', { name: 'Search bullets by manufacturer or name' })
-    .fill('fixture 168')
+  await page.getByRole('combobox', { name: 'Search bullets by manufacturer or name' }).fill('fixture 168')
   await page.getByRole('option', { name: /^Fixture Bullets 30 Cal 168 gr/ }).click()
   await expect(page.getByText('Bullet: Fixture Bullets 30 Cal 168 gr HPBT Fixture')).toBeVisible()
   await expect(seated).toHaveCount(0)

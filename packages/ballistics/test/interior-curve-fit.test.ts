@@ -47,12 +47,7 @@ const truthBurn: Burn = { vivacity: 8, exponent: 0.5, a: 0.8, z1: 0.3 }
 const truth = load(truthBurn)
 
 /** The model's pressure at `sensor` sampled every `step` s from 0.3 ms, plus Gaussian noise of `noise` of the peak. */
-function trace(
-  source: InteriorLoad,
-  noise: number,
-  sensor: PressureSensor = 'breech',
-  seed = 7,
-): PressureHistory {
+function trace(source: InteriorLoad, noise: number, sensor: PressureSensor = 'breech', seed = 7): PressureHistory {
   const run = interior(source)
   if (!run.valid) throw new Error(run.reason)
   const at = (p: (typeof run.points)[number]) => {
@@ -75,8 +70,7 @@ function trace(
 }
 
 /** The load with the burn coefficient given at the reference pressure of the fit, as the fit restates it. */
-const restated = (burn: Burn, pressure: number) =>
-  burn.vivacity * (pressure / 98066.5) ** burn.exponent
+const restated = (burn: Burn, pressure: number) => burn.vivacity * (pressure / 98066.5) ** burn.exponent
 
 const find = (parameters: CurveParameterReport[], name: CurveParameterReport['name']) => {
   const p = parameters.find((x) => x.name === name)
@@ -100,13 +94,7 @@ describe('curve fit of a synthetic trace', () => {
 
   it('recovers the form parameters, the exponent and the burn coefficient within their uncertainty', () => {
     const { parameters } = fit
-    expect(parameters.map((p) => p.name)).toEqual([
-      'burnRate',
-      'formSlope',
-      'transition',
-      'exponent',
-      'timeShift',
-    ])
+    expect(parameters.map((p) => p.name)).toEqual(['burnRate', 'formSlope', 'transition', 'exponent', 'timeShift'])
     expect(parameters.every((p) => p.status === 'identified')).toBe(true)
     const peak = Math.max(...noisy.pressure)
     expect(fit.referencePressure).toBe(peak)
@@ -149,11 +137,10 @@ describe('curve fit of a synthetic trace, its load and another start', () => {
   })
 
   it('reaches the same solution from another start', () => {
-    const other = fitPressureCurve(
-      load({ vivacity: 7.8, exponent: 0.48, a: 0.77, z1: 0.29 }),
-      noisy,
-      { ...base, maxInflation: 500 },
-    )
+    const other = fitPressureCurve(load({ vivacity: 7.8, exponent: 0.48, a: 0.77, z1: 0.29 }), noisy, {
+      ...base,
+      maxInflation: 500,
+    })
     for (const name of ['burnRate', 'formSlope', 'transition', 'exponent'] as const) {
       const [a, b] = [find(fit.parameters, name), find(other.parameters, name)]
       expect(Math.abs(a.value - b.value)).toBeLessThan((a.standardUncertainty ?? 0) / 4)
@@ -206,9 +193,7 @@ describe('curve fit identifiability', () => {
 
 describe('curve fit identifiability limits', () => {
   it('fails when even the burn coefficient and the shift are ill-conditioned', () => {
-    expect(() => fitPressureCurve(start(), noisy, { ...base, maxCondition: 1.0001 })).toThrow(
-      PowderFitError,
-    )
+    expect(() => fitPressureCurve(start(), noisy, { ...base, maxCondition: 1.0001 })).toThrow(PowderFitError)
   })
 
   it('fits the burn coefficient alone, with the noise estimated from the residuals', () => {
@@ -332,11 +317,7 @@ describe('joint curve fit consistency', () => {
   })
 
   it('does not see heat loss and bore friction the fitted model lacks', () => {
-    const fit = fitPressureCurves(
-      high,
-      [lossy(0.0024, 51), lossy(0.0027, 52), lossy(0.003, 53)],
-      base,
-    )
+    const fit = fitPressureCurves(high, [lossy(0.0024, 51), lossy(0.0027, 52), lossy(0.003, 53)], base)
     const exponent = find(fit.parameters, 'exponent')
     // the interval misses the true 0.5, while the residuals and the refits look like noise
     expect(exponent.interval?.high).toBeLessThan(0.5)
@@ -356,11 +337,7 @@ describe('joint curve fit of one trace and of close charges', () => {
   it('equals the fit of one trace with one trace', () => {
     const shot = nth(set, 2)
     const single = fitPressureCurve({ ...high, charge: shot.charge }, shot.trace, base)
-    const { traces, warnings, ...rest } = fitPressureCurves(
-      { ...high, charge: shot.charge },
-      [shot],
-      base,
-    )
+    const { traces, warnings, ...rest } = fitPressureCurves({ ...high, charge: shot.charge }, [shot], base)
     expect({ ...rest, ...nth(traces, 0) }).toEqual(single)
     expect(warnings).toEqual([])
   })
@@ -384,22 +361,17 @@ describe('joint curve fit of one trace and of close charges', () => {
     expect(() => fitPressureCurves(high, [])).toThrow('noTrace')
     expect(() => fitPressureCurves(high, [{ ...nth(set, 0), charge: 0 }])).toThrow(/charge/)
     const { sigma: _, ...bare } = nth(set, 1).trace
-    expect(() => fitPressureCurves(high, [nth(set, 0), { charge: 0.0027, trace: bare }])).toThrow(
-      'sigmaPartial',
-    )
+    expect(() => fitPressureCurves(high, [nth(set, 0), { charge: 0.0027, trace: bare }])).toThrow('sigmaPartial')
   })
 })
 
 describe('curve fit sensors', () => {
-  it.each(['mean', 'base'] as const)(
-    'compares a %s pressure trace with that pressure',
-    (sensor) => {
-      const t = trace(truth, 0.005, sensor)
-      const fit = fitPressureCurve(start(), t, { ...base, parameters: ['burnRate'] })
-      const peak = Math.max(...t.pressure)
-      expect(within(find(fit.parameters, 'burnRate'), restated(truthBurn, peak), 4)).toBe(true)
-    },
-  )
+  it.each(['mean', 'base'] as const)('compares a %s pressure trace with that pressure', (sensor) => {
+    const t = trace(truth, 0.005, sensor)
+    const fit = fitPressureCurve(start(), t, { ...base, parameters: ['burnRate'] })
+    const peak = Math.max(...t.pressure)
+    expect(within(find(fit.parameters, 'burnRate'), restated(truthBurn, peak), 4)).toBe(true)
+  })
 })
 
 /** Asserts that `f` throws a `kind` whose message matches `message`. */
@@ -423,27 +395,15 @@ describe('curve fit failures', () => {
 
   it('rejects a malformed trace', () => {
     rejectsWith(() => fitPressureCurve(start(), { ...t, time: t.time.slice(1) }), 'traceInvalid')
-    rejectsWith(
-      () => fitPressureCurve(start(), { ...t, time: t.time.toReversed() }),
-      'traceInvalid',
-    )
-    rejectsWith(
-      () => fitPressureCurve(start(), { ...t, pressure: t.pressure.map(() => Number.NaN) }),
-      'traceInvalid',
-    )
+    rejectsWith(() => fitPressureCurve(start(), { ...t, time: t.time.toReversed() }), 'traceInvalid')
+    rejectsWith(() => fitPressureCurve(start(), { ...t, pressure: t.pressure.map(() => Number.NaN) }), 'traceInvalid')
     rejectsWith(() => fitPressureCurve(start(), { ...t, sigma: 0 }), 'sigmaNotPositive')
-    rejectsWith(
-      () => fitPressureCurve(start(), { ...t, sensor: 'Breech' as PressureSensor }),
-      'traceSensorUnknown',
-    )
+    rejectsWith(() => fitPressureCurve(start(), { ...t, sensor: 'Breech' as PressureSensor }), 'traceSensorUnknown')
   })
 
   it('rejects a trace that does not rise and fall', () => {
     const flat = t.pressure.map((_, i) => i)
-    rejectsWith(
-      () => fitPressureCurve(start(), { ...t, pressure: flat.map((x) => -x) }),
-      'traceNoPositivePressure',
-    )
+    rejectsWith(() => fitPressureCurve(start(), { ...t, pressure: flat.map((x) => -x) }), 'traceNoPositivePressure')
     rejectsWith(() => fitPressureCurve(start(), { ...t, pressure: flat }), 'traceNeverFalls')
   })
 

@@ -48,12 +48,7 @@
       {
         "source": "bdmp-sportordnung-2026-register-8",
         "page": "C.21.F, Teil C, Seite 141 von 142, PDF p. 141",
-        "fields": [
-          "rules.actions",
-          "rules.minTriggerWeight",
-          "rules.maxBarrelLength",
-          "rules.ammunition"
-        ]
+        "fields": ["rules.actions", "rules.minTriggerWeight", "rules.maxBarrelLength", "rules.ammunition"]
       },
       {
         "source": "bdmp-sportordnung-2026-register-8",

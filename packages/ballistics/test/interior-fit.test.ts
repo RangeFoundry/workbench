@@ -77,9 +77,7 @@ describe('powder fit round trips', () => {
     // maxIterations counts steps: the fit's own count passes, one fewer does not
     const again = fitPowder(load(0.38), ladder(load(), 3, 0), { maxIterations: r.iterations })
     expect(again.parameters).toEqual(r.parameters)
-    const short = failure(() =>
-      fitPowder(load(0.38), ladder(load(), 3, 0), { maxIterations: r.iterations - 1 }),
-    )
+    const short = failure(() => fitPowder(load(0.38), ladder(load(), 3, 0), { maxIterations: r.iterations - 1 }))
     expect(short.reason).toBe('not-converged')
   })
 
@@ -111,10 +109,7 @@ describe('powder fit uncertainty', () => {
     expect(noisy.degreesOfFreedom).toBe(8)
     // apps/docs/docs/models/interior-powder-fit.md, "Identifiability": sigma(p_st) 6.15 MPa
     expect(rel(nth(noisy.parameters, 1).standardUncertainty ?? 0, 6.15e6)).toBeLessThan(0.01)
-    const chi = noisy.residuals.reduce(
-      (s, x) => s + (x.residual / (x.kind === 'velocity' ? 3 : 5e6)) ** 2,
-      0,
-    )
+    const chi = noisy.residuals.reduce((s, x) => s + (x.residual / (x.kind === 'velocity' ? 3 : 5e6)) ** 2, 0)
     expect(rel(chi, noisy.chiSquare)).toBeLessThan(1e-9)
   })
 
@@ -138,9 +133,7 @@ describe('powder fit uncertainty', () => {
 describe('powder fit uncertainty at the floor and without sigmas', () => {
   it('reports a start pressure driven to the floor as unresolved', () => {
     // from here the steps carry p_st into the flat region at the floor, where it has no effect
-    const e = failure(() =>
-      fitPowder(load(0.55, 45e6), ladder(load(), 3, 5e6), { parameters: both }),
-    )
+    const e = failure(() => fitPowder(load(0.55, 45e6), ladder(load(), 3, 5e6), { parameters: both }))
     expect(e.reason).toBe('unresolved')
     expect(e.unresolved).toEqual([1])
     expect(rel(e.estimate?.[1]?.value ?? 0, 5e6)).toBeLessThan(1e-3)
@@ -156,10 +149,7 @@ describe('powder fit uncertainty at the floor and without sigmas', () => {
     )
     const scale = Math.sqrt(u.chiSquare / u.degreesOfFreedom)
     expect(
-      rel(
-        nth(u.parameters, 0).standardUncertainty ?? 0,
-        (nth(w.parameters, 0).standardUncertainty ?? 0) * scale,
-      ),
+      rel(nth(u.parameters, 0).standardUncertainty ?? 0, (nth(w.parameters, 0).standardUncertainty ?? 0) * scale),
     ).toBeLessThan(1e-6)
   })
 
@@ -206,10 +196,7 @@ describe('powder fit pressure basis', () => {
     const { peakPressure, pressureSigma, ...velocityOnly } = first as LadderPoint
     expect(() => fitPowder(load(0.38), [velocityOnly, ...rest])).toThrow('pressureWithoutBasis')
     expect(() =>
-      fitPowder(load(0.38), [
-        { ...(first as LadderPoint), pressureBasis: 'gauge' as never },
-        ...rest,
-      ]),
+      fitPowder(load(0.38), [{ ...(first as LadderPoint), pressureBasis: 'gauge' as never }, ...rest]),
     ).toThrow('pressureBasisUnknown')
   })
 })
@@ -217,9 +204,8 @@ describe('powder fit pressure basis', () => {
 describe('powder fit result', () => {
   it('applies the values and lists residuals in ladder order', () => {
     // pressures on the second and fourth point only
-    const points = ladder(load(), 3, 10e6).map(
-      ({ peakPressure, pressureSigma, pressureBasis, ...x }, i) =>
-        i % 2 ? { ...x, peakPressure, pressureSigma, pressureBasis } : x,
+    const points = ladder(load(), 3, 10e6).map(({ peakPressure, pressureSigma, pressureBasis, ...x }, i) =>
+      i % 2 ? { ...x, peakPressure, pressureSigma, pressureBasis } : x,
     )
     const twin = { ...nth(points, 2), muzzleVelocity: nth(points, 2).muzzleVelocity + 2 }
     const r = fitPowder(load(0.38), [...points, twin])
@@ -266,10 +252,7 @@ describe('powder fit result without an accepted step', () => {
       const point = points.find((p) => p.charge === x.charge)
       return x.kind === 'velocity' ? point?.velocitySigma : point?.pressureSigma
     }
-    const chi = r.residuals.reduce(
-      (s, x) => s + ((x.predicted - x.observed) / (sigma(x) ?? Number.NaN)) ** 2,
-      0,
-    )
+    const chi = r.residuals.reduce((s, x) => s + ((x.predicted - x.observed) / (sigma(x) ?? Number.NaN)) ** 2, 0)
     expect(r.chiSquare / chi).toBeCloseTo(1, 12)
     expect(r.chiSquare).toBeGreaterThan(0)
   })
@@ -310,10 +293,7 @@ describe('powder fit failures', () => {
     const same = failure(() =>
       fitPowder(
         load(0.38, 20e6),
-        [
-          nth(exactPoints, 2),
-          { ...nth(exactPoints, 2), muzzleVelocity: nth(exactPoints, 2).muzzleVelocity + 3 },
-        ],
+        [nth(exactPoints, 2), { ...nth(exactPoints, 2), muzzleVelocity: nth(exactPoints, 2).muzzleVelocity + 3 }],
         {
           parameters: both,
         },
@@ -329,9 +309,7 @@ describe('powder fit failures', () => {
     expect(Math.abs(Math.abs(d0) - Math.SQRT1_2)).toBeLessThan(1e-6)
     expect(Math.abs(d0 + d1)).toBeLessThan(1e-6)
     expect(same.estimate).toHaveLength(2)
-    const tight = failure(() =>
-      fitPowder(load(0.38, 20e6), exactPoints, { parameters: both, maxCondition: 10 }),
-    )
+    const tight = failure(() => fitPowder(load(0.38, 20e6), exactPoints, { parameters: both, maxCondition: 10 }))
     expect(tight.reason).toBe('ill-conditioned')
   })
 
@@ -343,9 +321,7 @@ describe('powder fit failures', () => {
     expect(under).toBeInstanceOf(InputError)
 
     // covolume times 3.5 g exceeds the 3.4 cm3 chamber
-    const big = failure(() =>
-      fitPowder(load(0.38), [...exactPoints, { ...nth(exactPoints, 4), charge: 3.5e-3 }]),
-    )
+    const big = failure(() => fitPowder(load(0.38), [...exactPoints, { ...nth(exactPoints, 4), charge: 3.5e-3 }]))
     expect(big.reason).toBe('invalid')
     expect(big.charge).toBe(3.5e-3)
     expect(big.result?.reason).toBe('chamberVolume')
@@ -413,8 +389,7 @@ const narrowTruth = ladder(load(), 3, 0)
   })
 
 /** The log error of the fitted burn coefficient against the truth of 0.45. */
-const burnError = (r: { parameters: { value: number }[] }) =>
-  Math.abs(Math.log(nth(r.parameters, 0).value / 0.45))
+const burnError = (r: { parameters: { value: number }[] }) => Math.abs(Math.log(nth(r.parameters, 0).value / 0.45))
 
 describe('powder fit prior and robust loss', () => {
   const priors = {
@@ -442,9 +417,7 @@ describe('powder fit prior and robust loss', () => {
     })
     plain.parameters.forEach((p, k) => {
       expect(rel(nth(wide.parameters, k).value, p.value)).toBeLessThan(1e-6)
-      expect(
-        rel(nth(wide.parameters, k).standardUncertainty ?? 0, p.standardUncertainty ?? 1),
-      ).toBeLessThan(1e-6)
+      expect(rel(nth(wide.parameters, k).standardUncertainty ?? 0, p.standardUncertainty ?? 1)).toBeLessThan(1e-6)
     })
     expect(rel(wide.chiSquare, plain.chiSquare)).toBeLessThan(1e-6)
   })
@@ -465,9 +438,7 @@ describe('powder fit prior and robust loss', () => {
 })
 
 describe('powder fit prior and robust loss with a string 5 sigma off', () => {
-  const bad = ladder(load(), 3, 0).map((x, i) =>
-    i === 2 ? { ...x, muzzleVelocity: x.muzzleVelocity + 15 } : x,
-  )
+  const bad = ladder(load(), 3, 0).map((x, i) => (i === 2 ? { ...x, muzzleVelocity: x.muzzleVelocity + 15 } : x))
   const plain = fitPowder(load(0.38), bad)
   const robust = fitPowder(load(0.38), bad, { huberThreshold: 1.5 })
 
@@ -496,17 +467,13 @@ describe('powder fit prior refusals', () => {
     expect(() => fitPowder(load(), bare, { priors: prior })).toThrow(InputError)
     expect(() => fitPowder(load(), bare, { huberThreshold: 2 })).toThrow(InputError)
     expect(() => fitPowder(load(), points, { huberThreshold: 0 })).toThrow(InputError)
-    expect(() =>
-      fitPowder(load(), points, { priors: { burnRate: { value: -1, sigma: 1 } } }),
-    ).toThrow(InputError)
-    expect(() =>
-      fitPowder(load(), points, { priors: { burnRate: { value: 1, sigma: 0 } } }),
-    ).toThrow(InputError)
+    expect(() => fitPowder(load(), points, { priors: { burnRate: { value: -1, sigma: 1 } } })).toThrow(InputError)
+    expect(() => fitPowder(load(), points, { priors: { burnRate: { value: 1, sigma: 0 } } })).toThrow(InputError)
     expect(() => fitPowder(load(), points, { priors: { burnRate: undefined } })).not.toThrow()
     // the start pressure is not fitted
-    expect(() =>
-      fitPowder(load(), points, { priors: { startPressure: { value: 30e6, sigma: 1 } } }),
-    ).toThrow(InputError)
+    expect(() => fitPowder(load(), points, { priors: { startPressure: { value: 30e6, sigma: 1 } } })).toThrow(
+      InputError,
+    )
     expect(() =>
       fitPowder(load(0.38, 20e6), points, {
         parameters: both,
@@ -550,12 +517,8 @@ describe('powder fit prediction bands', () => {
     expect(below.extrapolation).toMatchObject({ charge: 'below' })
     expect(above.extrapolation).toMatchObject({ charge: 'above' })
     for (const outside of [below, above]) {
-      expect(outside.velocity.standardUncertainty).toBeGreaterThan(
-        centre.velocity.standardUncertainty,
-      )
-      expect(outside.pressure.standardUncertainty).toBeGreaterThan(
-        centre.pressure.standardUncertainty,
-      )
+      expect(outside.velocity.standardUncertainty).toBeGreaterThan(centre.velocity.standardUncertainty)
+      expect(outside.pressure.standardUncertainty).toBeGreaterThan(centre.pressure.standardUncertainty)
     }
     expect(predictPowder(bandFit, 3.3e-3).pressure.standardUncertainty).toBeGreaterThan(
       above.pressure.standardUncertainty,
@@ -568,9 +531,7 @@ describe('powder fit prediction bands', () => {
   it('refuses a fit that names a parameter it has no setter for', () => {
     const renamed = {
       ...bandFit,
-      parameters: bandFit.parameters.map((p, k) =>
-        k === 0 ? { ...p, name: 'toString' as PowderParameter } : p,
-      ),
+      parameters: bandFit.parameters.map((p, k) => (k === 0 ? { ...p, name: 'toString' as PowderParameter } : p)),
     }
     expect(() => predictPowder(renamed, 2.8e-3)).toThrow(InputError)
     expect(() => predictPowder(renamed, 2.8e-3)).toThrow('fitParametersInvalid')
@@ -684,14 +645,9 @@ describe('powder fit prediction intervals', () => {
     expect(p.velocity.value - p.velocity.lower).toBeCloseTo(p.velocity.upper - p.velocity.value, 9)
     expect(p.level).toBe(0.9)
     // 90 % of a normal: 1.645 standard uncertainties
-    expect((p.velocity.upper - p.velocity.value) / p.velocity.standardUncertainty).toBeCloseTo(
-      1.6449,
-      3,
-    )
+    expect((p.velocity.upper - p.velocity.value) / p.velocity.standardUncertainty).toBeCloseTo(1.6449, 3)
     const wide = predictPowder(bandFit, 2.85e-3, { level: 0.99 })
-    expect(wide.velocity.upper - wide.velocity.lower).toBeGreaterThan(
-      p.velocity.upper - p.velocity.lower,
-    )
+    expect(wide.velocity.upper - wide.velocity.lower).toBeGreaterThan(p.velocity.upper - p.velocity.lower)
     expect(wide.velocity.standardUncertainty).toBe(p.velocity.standardUncertainty)
   })
 
@@ -700,10 +656,7 @@ describe('powder fit prediction intervals', () => {
     expect(unweighted.weighted).toBe(false)
     const p = predictPowder(unweighted, 2.8e-3)
     // four degrees of freedom: the 90 % quantile is 2.132, above the normal 1.645
-    expect((p.velocity.upper - p.velocity.value) / p.velocity.standardUncertainty).toBeCloseTo(
-      2.1318,
-      3,
-    )
+    expect((p.velocity.upper - p.velocity.value) / p.velocity.standardUncertainty).toBeCloseTo(2.1318, 3)
   })
 
   it('refuses a fit without covariance, a bad charge or level, and an invalid run', () => {
@@ -749,9 +702,7 @@ describe('powder fit chamber volume factor', () => {
       ['burnRate', 0.38, 0.4489840240477193, 0.0031280266926949833],
       ['startPressure', 35000000, 30832506.56558821, 2731555.105128497],
     ])
-    expect([b.chiSquare, b.iterations, b.conditionNumber]).toEqual([
-      10.159271541075588, 7, 14.83493064862268,
-    ])
+    expect([b.chiSquare, b.iterations, b.conditionNumber]).toEqual([10.159271541075588, 7, 14.83493064862268])
     expect(b.load.chamber).toEqual(load().chamber)
   })
 
@@ -815,9 +766,7 @@ describe('powder fit chamber volume factor priors', () => {
         if (!r.valid) throw new Error(r.reason)
         return { ...x, muzzleVelocity: r.muzzleVelocity }
       })
-    expect(failure(() => fitPowder(load(0.4), points, { parameters: pair })).reason).not.toBe(
-      'invalid',
-    )
+    expect(failure(() => fitPowder(load(0.4), points, { parameters: pair })).reason).not.toBe('invalid')
     const r = fitPowder(load(0.4), points, {
       parameters: pair,
       priors: { volumeFactor: { value: 1, sigma: 0.1 } },

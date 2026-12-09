@@ -32,8 +32,7 @@ describe('stripModel', () => {
 
   it('draws the cavity, steel, outline, cartridge and bullet as paths', () => {
     const m = stripModel(figure, 0.6)
-    for (const key of ['cavity', 'steel', 'outline', 'cartridge', 'bullet'] as const)
-      expect(m?.[key]).toMatch(/^M/)
+    for (const key of ['cavity', 'steel', 'outline', 'cartridge', 'bullet'] as const) expect(m?.[key]).toMatch(/^M/)
   })
 
   it('draws the same case and chamber for another travel and moves only the muzzle and the width', () => {
