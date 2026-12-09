@@ -201,7 +201,6 @@ it('sends no bore resistance without a powder record or a link', () => {
   expect(r.bulkDensity).toBeUndefined()
   expect(r.body.load.resistance).toBeUndefined()
 })
-})
 
 it('simulates a load with a jump and the same load jammed into the lands differently, with a ramp', () => {
   const ramp = { ...values, engravingPressure: 6e7, engravingLength: 0.005 }

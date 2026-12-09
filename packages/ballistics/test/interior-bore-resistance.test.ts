@@ -148,3 +148,4 @@ it('moves an engraving ramp to the jump, to 0 for a bullet jammed into the lands
   expect(rampAtJump(rampAtJump(ramp, 0.001), 0.0002)?.engraving?.[1]?.travel).toBeCloseTo(0.0042, 12)
   expect(rampAtJump(ramp, undefined)).toBe(ramp)
   expect(rampAtJump({ friction: 5e6 }, 0.001)).toEqual({ friction: 5e6 })
+})
