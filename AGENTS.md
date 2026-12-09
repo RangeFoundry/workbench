@@ -4,7 +4,7 @@ Ballistics: a web app, a REST API, a CLI and libraries for handloading, whose re
 
 ## Commands
 
-Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace-folder . <command>`. Where the host has Podman with podman-compose and no `docker` command, add `--docker-path podman` to `devcontainer up` and `devcontainer exec` (without it `exec` exits 1 and prints nothing), and `--docker-compose-path podman-compose` to `up`. Each checkout gets its own Compose project, `rangefoundry-<folder name>-<first 12 digits of the git hash of its absolute path>` (`initializeCommand` writes it to `.devcontainer/.env`); a set `COMPOSE_PROJECT_NAME` overrides it.
+Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace-folder . <command>`. Where the host has Podman with podman-compose and no `docker` command, add `--docker-path podman` to `devcontainer up` and `devcontainer exec` (without it `exec` exits 1 and prints nothing), and `--docker-compose-path podman-compose` to `up`. Each checkout gets its own Compose project, `rangefoundry-<folder name>-<first 12 hex characters of git hash-object of its physical path>` (`initializeCommand` writes it to `.devcontainer/.env`); a set `COMPOSE_PROJECT_NAME` overrides it.
 
 - Install: `pnpm install` (also the pre-commit hook: Oxlint and Biome on the staged files).
 - Build: `pnpm run build`. The workspaces import each other's `dist/`, so build before a typecheck or a test.
