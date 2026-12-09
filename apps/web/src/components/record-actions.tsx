@@ -40,6 +40,7 @@ export function LinkButton({
   icon,
   primary,
   className,
+  title,
   children,
 }: {
   href: string
@@ -47,6 +48,8 @@ export function LinkButton({
   icon?: ReactNode
   primary?: boolean
   className?: string
+  /** Its name on hover, for the class `bar-icon`, which shows the icon alone where the page bar is full. */
+  title?: string
   children: ReactNode
 }) {
   return (
@@ -57,6 +60,7 @@ export function LinkButton({
       {...(size && { size })}
       leftSection={icon}
       className={className}
+      title={title}
     >
       {children}
     </Button>
@@ -102,9 +106,18 @@ function UseInWorkbench({ href }: { href: string }) {
     )
   return (
     <>
-      <LinkButton href={`${href}&${intoParam}=open`} icon={icon} primary className="use-into">
-        {into}
-      </LinkButton>
+      {/* a long load name ends in an ellipsis: the whole label on hover, focus and tap */}
+      <Tooltip label={into} events={tipEvents} multiline maw={320}>
+        <Button
+          component={Link}
+          href={`${href}&${intoParam}=open`}
+          variant="filled"
+          leftSection={icon}
+          className="use-into"
+        >
+          <span>{into}</span>
+        </Button>
+      </Tooltip>
       <LinkButton href={href}>
         {i18n._({ id: 'recordActions.newLoad', message: 'Start a new load' })}
       </LinkButton>
@@ -133,6 +146,8 @@ export function RecordActions({
   const { i18n } = useLingui()
   const clipboard = useClipboard({ timeout: 2000 })
   const address = useAddress()
+  const openInDesigner = i18n._({ id: 'recordActions.openInDesigner', message: 'Open in designer' })
+  const compareThem = i18n._({ id: 'recordActions.compare', message: 'Compare' })
   return (
     <>
       {workbench && <UseInWorkbench href={workbench} />}
@@ -142,13 +157,23 @@ export function RecordActions({
         </LinkButton>
       )}
       {design && (
-        <LinkButton href={design} icon={<Pencil aria-hidden="true" />}>
-          {i18n._({ id: 'recordActions.openInDesigner', message: 'Open in designer' })}
+        <LinkButton
+          href={design}
+          icon={<Pencil aria-hidden="true" />}
+          className="bar-icon"
+          title={openInDesigner}
+        >
+          {openInDesigner}
         </LinkButton>
       )}
       {compare && (
-        <LinkButton href={compare} icon={<ArrowLeftRight aria-hidden="true" />}>
-          {i18n._({ id: 'recordActions.compare', message: 'Compare' })}
+        <LinkButton
+          href={compare}
+          icon={<ArrowLeftRight aria-hidden="true" />}
+          className="bar-icon"
+          title={compareThem}
+        >
+          {compareThem}
         </LinkButton>
       )}
       {more}
