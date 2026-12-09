@@ -257,6 +257,12 @@ const interiorSpec = (key: string) =>
 
 type Seating = LoadParts['seating']
 
+/** The seating and the typed barrel length, m, of a link or an opened load. */
+type PreviewInitial = { seating?: Seating; barrel?: number }
+
+/** The preview's start without the opened load's typed barrel length. */
+const withoutBarrel = (p: PreviewInitial | undefined) => p && { seating: p.seating }
+
 /** What the note of a bullet record cleared by a cartridge change names: record, cartridge, mm values. */
 type ClearedBullet = {
   record: string
@@ -1081,6 +1087,8 @@ export function openedStartMove(a: {
   si: number | undefined
   current: number
   barrel: number | undefined
+  /** The barrel length is typed for this load: known, also where it equals an assumed default. */
+  barrelTyped?: boolean | undefined
   barrelDefault: Suggestion | undefined
   construction: Parameters<typeof startPressureDefault>[0]['construction']
   settings: number
@@ -1095,7 +1103,8 @@ export function openedStartMove(a: {
   if (!opened.held) {
     const former = formerStartPressure({
       barrel,
-      barrelAssumed: barrel === a.barrelDefault?.si && a.barrelDefault?.assumed === true,
+      barrelAssumed:
+        !a.barrelTyped && barrel === a.barrelDefault?.si && a.barrelDefault?.assumed === true,
       construction: a.construction,
       current: a.settings,
       fittedPowder: a.fittedPowder,
@@ -1122,11 +1131,12 @@ function movedLine(moved: { say: LinguiSay; si: number } | undefined, ran: numbe
   return ran === undefined || keptStartPressure(ran, moved.si, undefined) ? moved.say : undefined
 }
 
-/** `base` with the start pressure default: the barrel of the preview's field (typed, seated or not), else the start's own, and the bullet's construction; a barrel that still follows an assumed default counts as assumed. */
+/** `base` with the start pressure default: the barrel of the preview's field (typed, seated or not), else the start's own, and the bullet's construction; a barrel that still follows an assumed default counts as assumed, a typed one is known. */
 function withStartPressure(
   base: Suggestions,
   a: {
     barrel: number | undefined
+    barrelTyped: boolean | undefined
     construction: Parameters<typeof startPressureDefault>[0]['construction']
     current: number
     system: UnitSystem
@@ -1139,7 +1149,7 @@ function withStartPressure(
     unit: system.pressure.symbol,
   }
   const used = barrel ?? base.barrelLength?.si
-  const followsDefault = used === base.barrelLength?.si
+  const followsDefault = !a.barrelTyped && used === base.barrelLength?.si
   return {
     ...base,
     startPressure: startPressureDefault({
@@ -1847,8 +1857,10 @@ export function useWorkbenchState() {
   const [firearm, setFirearm] = useState<string>()
   /** An opened load's gun weight comes from its firearm, which is not read yet. */
   const gunPending = useRef(false)
-  /** An opened load's start pressure, while its records arrive; `marked`: the load saved it as a default, `undefined` for a load saved before the mark. */
-  const openedStart = useRef<{ held: boolean; marked: boolean | undefined }>(undefined)
+  /** An opened load's start pressure, while its records arrive; `marked`: the load saved it as a default, `undefined` for a load saved before the mark; `typedBarrel`: the load holds a typed barrel length. */
+  const openedStart = useRef<{ held: boolean; marked: boolean | undefined; typedBarrel: boolean }>(
+    undefined,
+  )
   /** The line that says an opened load's start pressure moved; the first run's status keeps it. */
   const startMoved = useRef<{ say: LinguiSay; si: number }>(undefined)
   /** Counts the opened loads: the same firearm chosen again is no change of `firearm`. */
@@ -1980,6 +1992,7 @@ export function useWorkbenchState() {
   function chooseFirearm(id: string | null) {
     const f = firearmList.find((r) => r.id === id)
     setFirearm(f?.id)
+    setPreviewInitial(withoutBarrel)
     if (!f) {
       // cleared: the weight the firearm gave goes with it
       if (gunFromFirearm.current) {
@@ -2017,7 +2030,9 @@ export function useWorkbenchState() {
   const [status, setStatus] = useState<Status>('')
   // remounts the cartridge search so it drops an earlier query when a preset chooses the cartridge
   const [searchKey, setSearchKey] = useState(0)
-  const [previewInitial, setPreviewInitial] = useState<{ seating?: Seating }>()
+  const [previewInitial, setPreviewInitial] = useState<PreviewInitial>()
+  /** The user typed or emptied the barrel length since the preview last reported. */
+  const barrelEdited = useRef(false)
   /** SI values the preview wrote into the fields. */
   const [previewed, setPreviewedState] = useState<Previewed>({})
   // the run reads the seating at once, as `seatedNow` (#938): a run pressed while a seating arrives plans the seating ladder from it, not from the render before
@@ -2239,6 +2254,12 @@ export function useWorkbenchState() {
     setEdits((n) => n + 1)
   }
 
+  /** The user typed or emptied the barrel length: the opened load's no longer stands. */
+  function editBarrel() {
+    barrelEdited.current = true
+    setPreviewInitial(withoutBarrel)
+  }
+
   /** Volume and travel follow while empty or still holding its last value (or already its new one, as an opened load's); a typed value stays. */
   function follow(values: Seated) {
     const before = seatedNow.current
@@ -2246,6 +2267,19 @@ export function useWorkbenchState() {
     // the first seating reported is the start, also without volume or travel; the preview reseating itself (a new bullet shape or range) starts again there
     const reported = seatingOf(values)
     if (reported) setSeatingStart((s) => (values.atStart ? reported : (s ?? reported)))
+    // a barrel length the user typed or emptied that moves the followed start pressure changes the result, seated or not
+    if (barrelEdited.current && followed.has('startPressure')) {
+      const start = withStartPressure(baseSuggestions, {
+        barrel: values.barrelField,
+        barrelTyped: values.barrelTyped,
+        construction: bulletRecord?.construction,
+        current: defaults.startPressure,
+        system,
+        t,
+      }).startPressure?.si
+      if (start !== suggestions.startPressure?.si) markChanged()
+    }
+    barrelEdited.current = false
     // no bullet seated for now (a record loading): what follows the seating keeps following it
     if (values.overallLength === undefined) return
     const now = form.getValues()
@@ -3340,7 +3374,13 @@ export function useWorkbenchState() {
       setMeasuredFor(linkedId(query.get('cartridge')))
     }
     const by = seatingKeyOf(query)
-    if (by) setPreviewInitial({ seating: { by, value: Number(query.get(by)) } })
+    const barrel = Number(query.get('barrel'))
+    const typedBarrel = Number.isFinite(barrel) && barrel > 0 ? barrel : undefined
+    if (by || typedBarrel !== undefined)
+      setPreviewInitial({
+        ...(by && { seating: { by, value: Number(query.get(by)) } }),
+        ...(typedBarrel !== undefined && { barrel: typedBarrel }),
+      })
   }
 
   /** Without their fills: the linked values stay, and what the link carried of the records stands in for one that is missing. */
@@ -3549,6 +3589,7 @@ export function useWorkbenchState() {
     openedStart.current = {
       held: typed.has('startPressure'),
       marked: fromDefault?.has('startPressure'),
+      typedBarrel: query.has('barrel'),
     }
     setOpenedUnmarked(typed.has('startPressure') && fromDefault === undefined)
     const cartridgeId = catalogueIdIn(d.cartridge)
@@ -3718,6 +3759,7 @@ export function useWorkbenchState() {
   )
   const suggestions = withStartPressure(baseSuggestions, {
     barrel: seated.barrelField,
+    barrelTyped: seated.barrelTyped,
     construction: bulletRecord?.construction,
     current: defaults.startPressure,
     system,
@@ -3794,7 +3836,10 @@ export function useWorkbenchState() {
       },
     })
     for (const k of off) takeSeated(k)
-    if (barrel) setBarrelResets((c) => c + 1)
+    if (barrel) {
+      setBarrelResets((c) => c + 1)
+      setPreviewInitial(withoutBarrel)
+    }
     const n =
       records +
       off.filter((k) => changes[k] === undefined).length +
@@ -3946,6 +3991,7 @@ export function useWorkbenchState() {
     seating,
     ladder: ladderPartOf(ladderSteps, ladderKind, activeStep.si, direction),
     bulletBase: savedBaseType,
+    barrelLength: seated.barrelTyped ? seated.barrelField : undefined,
     sessions: sessionRefs,
     powders: powderTab.saved,
     ladderRecords,
@@ -4009,7 +4055,8 @@ export function useWorkbenchState() {
       cartridge: cartridge?.id,
       read: [groove?.id, grooveFailed],
     })
-    if (pending) return
+    // the preview reports the load's typed barrel once it shows it
+    if (pending || (opened.typedBarrel && !seated.barrelTyped)) return
     openedStart.current = undefined
     const current = suggestions.startPressure
     if (!current || typed.has('startPressure')) return
@@ -4018,6 +4065,7 @@ export function useWorkbenchState() {
       si: fields.startPressure?.si,
       current: current.si,
       barrel: seated.barrelField ?? baseSuggestions.barrelLength?.si,
+      barrelTyped: seated.barrelTyped,
       barrelDefault: baseSuggestions.barrelLength,
       construction: bulletRecord?.construction,
       settings: defaults.startPressure,
@@ -4036,7 +4084,7 @@ export function useWorkbenchState() {
     startMoved.current = { say, si: current.si }
     setStatus({ say })
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per opened load, when its records, the firearm library and the cartridge record have arrived
-  }, [asked, firearm, firearmsRead, opens, groove, grooveFailed])
+  }, [asked, firearm, firearmsRead, opens, groove, grooveFailed, seated.barrelTyped])
   const [dragModel] = useDragModel()
   const bc = bcOf(bulletNow, dragModel)
   // the defaults line reads this render's values, as a run pressed now would
@@ -4255,6 +4303,7 @@ export function useWorkbenchState() {
     seated,
     offSeating,
     barrelResets,
+    editBarrel,
     seatedSources,
     seatAt,
     seating,

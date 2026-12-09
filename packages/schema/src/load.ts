@@ -169,6 +169,13 @@ const loadAnalysisParser = z.object({
       'The base form the user chose for the bullet instead of the one of its record (`base.type`).',
     )
     .optional(),
+  barrelLength: z
+    .number()
+    .positive()
+    .describe(
+      "Barrel length typed for this load, mm: the workbench seats with it and takes it as known for the start pressure, also where it equals an assumed length. Absent: the firearm's, else the assumed default.",
+    )
+    .optional(),
   ladder: z
     .union([
       z.object({
@@ -214,6 +221,7 @@ export const loadAnalysis: z.ZodObject<{
   overrides: z.ZodOptional<typeof analysisOverrides>
   fromDefault: z.ZodOptional<z.ZodArray<z.ZodString>>
   bulletBase: z.ZodOptional<typeof baseTypes>
+  barrelLength: z.ZodOptional<z.ZodNumber>
   ladder: z.ZodOptional<
     z.ZodUnion<
       readonly [

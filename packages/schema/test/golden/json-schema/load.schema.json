@@ -473,6 +473,11 @@
           ],
           "description": "The base form the user chose for the bullet instead of the one of its record (`base.type`)."
         },
+        "barrelLength": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Barrel length typed for this load, mm: the workbench seats with it and takes it as known for the start pressure, also where it equals an assumed length. Absent: the firearm's, else the assumed default."
+        },
         "ladder": {
           "anyOf": [
             {
