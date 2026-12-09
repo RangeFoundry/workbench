@@ -145,6 +145,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # the merge commit's first parent is the base of the changed lines
+          fetch-depth: 2
           persist-credentials: false
       - uses: ./.github/actions/pnpm
       - run: pnpm run build
@@ -153,6 +155,15 @@ jobs:
           # unquoted on purpose: the value is several `--filter name` words
           # shellcheck disable=SC2086
           pnpm --workspace-concurrency=1 $WORKSPACES run test
+        env:
+          WORKSPACES: ${{ matrix.filter }}
+      - if: github.event_name == 'pull_request' && matrix.filter != ''
+        name: Coverage of the changed lines
+        run: |
+          BASE_SHA=$(git rev-parse HEAD^1)
+          export BASE_SHA
+          # shellcheck disable=SC2086
+          node tools/src/changed-lines.ts $WORKSPACES
         env:
           WORKSPACES: ${{ matrix.filter }}
       # The stories of packages/ui as browser tests (axe included) and the Storybook build, in the Playwright image of
