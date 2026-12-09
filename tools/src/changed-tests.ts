@@ -36,7 +36,7 @@ for (const { filter, e2eUnit } of jobs) {
     execFileSync(
       process.execPath,
       [path.join(import.meta.dirname, 'changed-lines.ts'), ...filter.split(' ')],
-      { cwd: root, stdio: 'inherit' },
+      { cwd: root, env, stdio: 'inherit' },
     )
   }
   if (e2eUnit) pnpm('--filter', '@rangefoundry/e2e', 'run', 'test:unit')

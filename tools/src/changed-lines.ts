@@ -37,7 +37,10 @@ export function lineHits(lcov: string, dir: string): Map<string, Map<number, num
   for (const line of lcov.split('\n')) {
     if (line.startsWith('SF:')) {
       lines = new Map()
-      hits.set(path.relative(root, path.resolve(dir, line.slice(3))), lines)
+      hits.set(
+        path.relative(root, path.resolve(dir, line.slice(3))).replaceAll(path.sep, '/'),
+        lines,
+      )
     } else if (line.startsWith('DA:')) {
       const [number, count] = line.slice(3).split(',')
       lines.set(Number(number), Number(count))
@@ -68,6 +71,7 @@ if (import.meta.main) {
   const workspaces = JSON.parse(
     run('pnpm', ...process.argv.slice(2), 'ls', '--depth', '-1', '--json'),
   ) as { path: string }[]
+  if (workspaces.length === 0) throw new Error('changed-lines: the filters name no workspace')
   const uncovered: string[] = []
   let measured = 0
   for (const { path: dir } of workspaces) {

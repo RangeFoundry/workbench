@@ -160,8 +160,10 @@ jobs:
       - if: github.event_name == 'pull_request' && matrix.filter != ''
         name: Coverage of the changed lines
         run: |
+          BASE_SHA=$(git rev-parse HEAD^1)
+          export BASE_SHA
           # shellcheck disable=SC2086
-          BASE_SHA=$(git rev-parse HEAD^1) node tools/src/changed-lines.ts $WORKSPACES
+          node tools/src/changed-lines.ts $WORKSPACES
         env:
           WORKSPACES: ${{ matrix.filter }}
       # The stories of packages/ui as browser tests (axe included) and the Storybook build, in the Playwright image of
