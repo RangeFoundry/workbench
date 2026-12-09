@@ -1773,8 +1773,10 @@ function bulletNoteOf(
   const { system, t, cartridge } = o
   const fit = fitOf(cartridge)
   const mm = diameter === undefined ? undefined : fromSi('length', diameter)
+  // a diameter typed since the record was cleared gets its own fit check
+  const kept = cleared && (mm === undefined || mm === cleared.diameter) ? cleared : undefined
   // read at render, not when a record arrives: a handoff's records come in any order
-  if (!cleared && cartridge && fit && mm !== undefined && !bulletFits(mm, fit))
+  if (!kept && cartridge && fit && mm !== undefined && !bulletFits(mm, fit))
     return t(
       'The bullet diameter {diameter} does not fit {cartridge} (over {above}, up to G1 {g1}). Check the bullet or the cartridge before you run.',
       {
@@ -1784,15 +1786,15 @@ function bulletNoteOf(
         g1: mmLength(system, fit.g1),
       },
     )
-  if (!cleared) return undersizeNote(diameter, gun?.grooveDiameter, o.siLength, t)
+  if (!kept) return undersizeNote(diameter, gun?.grooveDiameter, o.siLength, t)
   return t(
     'Bullet record {record} cleared: its diameter {diameter} does not fit {cartridge} (over {above}, up to G1 {g1}); the bullet mass stays as typed.',
     {
-      record: cleared.record,
-      diameter: mmLength(system, cleared.diameter),
-      cartridge: cleared.cartridge,
-      above: mmLength(system, cleared.above),
-      g1: mmLength(system, cleared.g1),
+      record: kept.record,
+      diameter: mmLength(system, kept.diameter),
+      cartridge: kept.cartridge,
+      above: mmLength(system, kept.above),
+      g1: mmLength(system, kept.g1),
     },
   )
 }

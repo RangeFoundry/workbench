@@ -117,8 +117,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   const fileId = load.fileMenu.current?.id()
   const live = useRef({ load, tabs, active, unsaved })
   live.current = { load, tabs, active, unsaved }
-  /** A Save of Save and close is under way: the File menu writes its result into the load shown, so no other load is shown meanwhile. */
-  const saving = useRef(false)
+  /** A Save of Save and close is under way, settled when it ends: the File menu writes its result into the load shown, so no other load is shown meanwhile. */
+  const saving = useRef<Promise<void>>(undefined)
 
   const titles = tabTitles(
     tabs.map((tb) => (tb.key === active ? load.name : (tb.title?.(t) ?? t('New load')))),
@@ -221,14 +221,18 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       // the user may have moved on while the records loaded: Save would write that load
       if (live.current.active !== key) return { saved: false }
     }
-    saving.current = true
+    let ended = () => {}
+    saving.current = new Promise<void>((done) => {
+      ended = done
+    })
     let saved = false
     try {
       saved = (await live.current.load.fileMenu.current?.save()) === true
       // the snapshot for Undo must hold the saved state
       await afterCommit()
     } finally {
-      saving.current = false
+      saving.current = undefined
+      ended()
     }
     if (!saved && back) switchTo(back)
     return { saved, back }
@@ -276,7 +280,11 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
 
   /** A closed tab back at index `at`, shown. A tab that opened its saved load since: without edits it gives way to a closed draft; with edits the draft comes back as new unsaved work beside it; a closed tab without edits shows that tab instead. */
   function reopen(tab: Tab, at: number) {
-    if (saving.current) return
+    // Undo during a save waits for it to end, then for the close that follows it
+    if (saving.current) {
+      void saving.current.then(afterCommit).then(() => reopen(tab, at))
+      return
+    }
     const { active, unsaved } = live.current
     const open = tab.recordId ? holding(tab.recordId) : undefined
     if (open && !tab.unsaved) return switchTo(open.key)

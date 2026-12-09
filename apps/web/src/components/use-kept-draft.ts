@@ -32,14 +32,16 @@ export function useKeptDraft<K extends UserRecord['kind']>(
   }, [recordId])
   const pending = useRef<{ record: UserRecord; key: string }>(undefined)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const writing = useRef(Promise.resolve(true))
+  const writing = useRef({ id: recordId, done: Promise.resolve(true) })
   /** Writes the pending draft now; settles true once the last write is in the browser, false when it was refused. */
   const flush = useCallback(() => {
     clearTimeout(timer.current)
     const p = pending.current
     pending.current = undefined
-    if (!p) return writing.current
-    writing.current = putRecords([p.record]).then(
+    // another record's refused write is not this one's
+    if (!p)
+      return writing.current.id === current.current ? writing.current.done : Promise.resolve(true)
+    const done = putRecords([p.record]).then(
       () => {
         if (current.current !== p.record.id) return true
         stored.current = { key: p.key, written: true }
@@ -54,7 +56,8 @@ export function useKeptDraft<K extends UserRecord['kind']>(
         return false
       },
     )
-    return writing.current
+    writing.current = { id: p.record.id, done }
+    return done
   }, [])
   /** Forgets the unwritten draft: a record opened over it has the same id and is the one to keep. */
   const drop = useCallback(() => {
