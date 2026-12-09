@@ -1,5 +1,5 @@
 /** Copies the ONNX Runtime Web files of the installed `onnxruntime-web` into public/ at the served model manifest's `runtime.wasmPaths`, so every build and base path serves them beside the model; fails when the manifest names another runtime or version. */
-import { cpSync, mkdirSync, readFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { modelManifest } from '@rangefoundry/target-recognition'
 import { MODEL_MANIFEST } from '../src/lib/hole-model.ts'
 
@@ -13,6 +13,10 @@ if (`${runtime.package} ${runtime.version}` !== installed)
 // the files the `onnxruntime-web/wasm` build loads from `wasmPaths` on single-thread WebAssembly
 const files = ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']
 mkdirSync(at(`public/${runtime.wasmPaths}`), { recursive: true })
-for (const file of files)
-  cpSync(at(`node_modules/onnxruntime-web/dist/${file}`), at(`public/${runtime.wasmPaths}${file}`))
+for (const file of files) {
+  const target = at(`public/${runtime.wasmPaths}${file}`)
+  // cpSync onto the previous build's copy fails with EACCES on the dev container's Podman bind mount
+  rmSync(target, { force: true })
+  cpSync(at(`node_modules/onnxruntime-web/dist/${file}`), target)
+}
 console.log(`public/${runtime.wasmPaths}: ${files.join(', ')} of ${installed}`)
