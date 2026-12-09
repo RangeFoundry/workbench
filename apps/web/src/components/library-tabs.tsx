@@ -1,12 +1,13 @@
 import { useLingui } from '@lingui/react'
 import { Tabs } from '@mantine/core'
-import { Fragment, useEffect, useRef } from 'react'
+import { Fragment, useRef } from 'react'
 import { useRouter } from '@/platform/navigation.ts'
 import { useAddress } from '@/platform/page-host.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { libraryOf, lockerTitle } from '../lib/sections.ts'
 import sectionsEnglish from '../locales/en/lib/sections.json' with { type: 'json' }
 import { useRoute } from './use-route.ts'
+import { useTabInView } from './use-tab-in-view.ts'
 
 loadEnglish(sectionsEnglish)
 
@@ -18,13 +19,7 @@ export function LibraryTabs() {
   const { i18n } = useLingui()
   const page = libraryOf(route)
   const list = useRef<HTMLDivElement>(null)
-  // the strip scrolls where it is wider than the page: the current tab stays in view
-  useEffect(() => {
-    const box = list.current
-    const tab = box?.querySelector<HTMLElement>('[aria-selected="true"]')
-    if (box && tab) box.scrollLeft = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2
-    // the German labels load after the page and widen the tabs
-  }, [route, i18n.locale])
+  useTabInView(list, route)
   if (!page?.tabs) return null
   return (
     <Tabs

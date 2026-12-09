@@ -2330,6 +2330,7 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
     chooseOwnCase,
     setSeatAt,
     barrelResets,
+    editBarrel,
     resetKeys,
     suggestions,
     fields,
@@ -2417,6 +2418,7 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
         barrelDefault={suggestions.barrelLength}
         barrelResets={barrelResets}
         onResetBarrel={() => resetKeys(['barrel'])}
+        onBarrelEdit={editBarrel}
         linked={{
           bullet: bullet?.id,
           design: bulletDesign?.id,

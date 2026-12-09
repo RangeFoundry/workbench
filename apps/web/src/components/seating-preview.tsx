@@ -171,7 +171,7 @@ export type Seated = {
   noCapacity?: true
   /** Where `caseVolume` comes from, with the titles of a capacity record's sources. */
   water?: { from: UsedWater['source']; sources?: string[] }
-  /** The user typed the barrel length: neither the default nor the firearm's. */
+  /** The user typed the barrel length, seated or not, or an opened load holds one: neither the default nor the firearm's. */
   barrelTyped?: true
 }
 
@@ -328,8 +328,10 @@ type PreviewProps = {
   /** The cartridge design to seat in, instead of a record. */
   draft?: DraftCartridge | undefined
   system: UnitSystem
-  /** The seating of a link or an opened load (m). */
-  initial?: { seating?: { by: Mode; value: number } | undefined } | undefined
+  /** The seating and the typed barrel length of a link or an opened load (m). */
+  initial?:
+    | { seating?: { by: Mode; value: number } | undefined; barrel?: number | undefined }
+    | undefined
   /** The chosen firearm's barrel length, m: a new one replaces the field's value, the seating stays. */
   barrelLength?: number | undefined
   /** The barrel length used until one is typed or a gun gives one, m, with where it comes from. */
@@ -338,6 +340,8 @@ type PreviewProps = {
   barrelResets?: number | undefined
   /** Asks the page for that reset: with it a typed barrel length has the reset at its field. */
   onResetBarrel?: (() => void) | undefined
+  /** The user typed or emptied the barrel length. */
+  onBarrelEdit?: (() => void) | undefined
   /** The chosen revolver's cylinder, the gap in m: the travel adds the cylinder run to a barrel from the forcing cone. */
   cylinder?: Cylinder | undefined
   /** Volume (m³) and travel (m) of the seated bullet, on every change: the interior fields follow them. */
@@ -464,6 +468,8 @@ function useBulletChoice(linked: PreviewProps['linked']) {
 /** The barrel length field: the gun's or typed, else the default. */
 function useBarrel(o: {
   barrelLength: number | undefined
+  /** A link's or an opened load's start, with the barrel length it holds as typed, m. */
+  initial: PreviewProps['initial']
   barrelDefault: Suggestion | undefined
   resets: number | undefined
   /** The gun's barrel length is measured from a revolver's forcing cone, not the breech face. */
@@ -472,6 +478,7 @@ function useBarrel(o: {
   shown: RefObject<UnitSystem>
 }) {
   const { barrelLength, barrelDefault, resets, fromForcingCone, system, shown } = o
+  const initialBarrel = o.initial?.barrel
   const [barrel, setBarrel] = useState<FieldValue>(() => barrelFieldValue(system, barrelLength))
   /** The barrel length is the gun's or typed: no longer the default. */
   const [barrelTyped, setBarrelTyped] = useState(() => barrelLength !== undefined)
@@ -489,10 +496,10 @@ function useBarrel(o: {
   useEffect(() => {
     if (reference.current === fromForcingCone) return
     reference.current = fromForcingCone
-    if (barrelLength !== undefined) return
+    if (barrelLength !== undefined || initialBarrel !== undefined) return
     setBarrelTyped(false)
     setBarrelByUser(false)
-  }, [fromForcingCone, barrelLength])
+  }, [fromForcingCone, barrelLength, initialBarrel])
   const resetsSeen = useRef(resets)
   // a reset of the page takes a typed length back to the gun's, else to the default
   useEffect(() => {
@@ -507,6 +514,13 @@ function useBarrel(o: {
     if (barrelTyped) return
     setBarrel(barrelFieldValue(shown.current, defaultBarrel))
   }, [barrelTyped, defaultBarrel, shown])
+  // last: an opened load's typed length stays over the default and over its firearm's, read later
+  useEffect(() => {
+    if (initialBarrel === undefined) return
+    setBarrel(barrelFieldValue(shown.current, initialBarrel))
+    setBarrelTyped(true)
+    setBarrelByUser(true)
+  }, [initialBarrel, barrelLength, shown])
   return { barrel, setBarrel, barrelTyped, setBarrelTyped, barrelByUser, setBarrelByUser }
 }
 
@@ -920,7 +934,7 @@ function seatedReport(o: {
     ...(unseated && { unseated }),
     ...seatedValues(seating),
     ...(coal !== undefined && barrel !== undefined && { barrel }),
-    ...(coal !== undefined && barrel !== undefined && o.barrelByUser && { barrelTyped: true }),
+    ...(barrel !== undefined && o.barrelByUser && { barrelTyped: true }),
     ...(barrel !== undefined && { barrelField: barrel }),
     ...(o.barrelInvalid && { barrelInvalid: true }),
     ...(coal !== undefined && { mode, atStart }),
@@ -1169,6 +1183,7 @@ function useSeatingModel(p: PreviewProps) {
   const { barrel, setBarrel, barrelTyped, setBarrelTyped, barrelByUser, setBarrelByUser } =
     useBarrel({
       barrelLength: p.barrelLength,
+      initial: p.initial,
       barrelDefault: p.barrelDefault,
       resets: p.barrelResets,
       fromForcingCone: p.cylinder?.fromForcingCone ?? false,
@@ -1588,6 +1603,7 @@ function BarrelField({ m }: { m: Model }) {
         m.setBarrel(v)
         m.setBarrelTyped(true)
         m.setBarrelByUser(true)
+        m.p.onBarrelEdit?.()
       }}
       // an emptied field takes the default again
       onBlur={() => {
@@ -1595,6 +1611,7 @@ function BarrelField({ m }: { m: Model }) {
         if (barrel.text.trim() !== '') return
         m.setBarrelTyped(false)
         m.setBarrelByUser(false)
+        m.p.onBarrelEdit?.()
       }}
     />
   )

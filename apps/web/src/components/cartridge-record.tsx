@@ -237,7 +237,9 @@ export function RecordScope({
           }}
           // in the capture phase: a tooltip open on the focused symbol takes Escape for itself
           onKeyDownCapture={(e) => {
-            if (e.key === 'Escape' && pinned.current) pin(pinned.current)
+            if (e.key !== 'Escape' || !pinned.current) return
+            e.preventDefault()
+            pin(pinned.current)
           }}
           // Enter and Space on a symbol click it
           onKeyDown={() => {

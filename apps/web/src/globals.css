@@ -13048,6 +13048,20 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   white-space: nowrap;
 }
 
+/* from 75em the bar's actions give way with that button, so the title keeps its room */
+@media screen {
+  @container page (width >= 75em) {
+    .page-bar-actions:has(> .use-into) {
+      flex-shrink: 1;
+      min-inline-size: 0;
+    }
+
+    .page-bar-actions:has(> .use-into) > :not(.use-into) {
+      flex-shrink: 0;
+    }
+  }
+}
+
 /* a record of the workbench's search goes into the load: said beside it */
 .search-use {
   color: var(--muted);

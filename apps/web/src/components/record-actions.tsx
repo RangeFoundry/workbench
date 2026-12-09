@@ -17,6 +17,7 @@ import {
   Info,
   Link as LinkIcon,
   Pencil,
+  Plus,
   Printer,
   Target,
 } from 'lucide-react'
@@ -42,6 +43,8 @@ export function LinkButton({
   icon,
   primary,
   className,
+  tip,
+  onClick,
   children,
 }: {
   href: string
@@ -49,9 +52,12 @@ export function LinkButton({
   icon?: ReactNode
   primary?: boolean
   className?: string
+  /** Its name in a tooltip on hover and focus, for the class `bar-icon`, which shows the icon alone where the page bar is full. */
+  tip?: string
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void
   children: ReactNode
 }) {
-  return (
+  const button = (
     <Button
       component={Link}
       href={href}
@@ -59,9 +65,17 @@ export function LinkButton({
       {...(size && { size })}
       leftSection={icon}
       className={className}
+      {...(onClick && { onClick })}
     >
       {children}
     </Button>
+  )
+  return tip ? (
+    <Tooltip label={tip} events={tipEvents}>
+      {button}
+    </Tooltip>
+  ) : (
+    button
   )
 }
 
@@ -101,6 +115,7 @@ export function UseInWorkbench({
   const icon = <FlaskConical aria-hidden="true" />
   const [kind, id] = new URLSearchParams(href.split('?')[1]).entries().next().value ?? []
   const useHere = i18n._({ id: 'recordActions.useInWorkbench', message: 'Use in workbench' })
+  const newLoad = i18n._({ id: 'recordActions.newLoad', message: 'Start a new load' })
   if (onUse && id)
     return (
       <Button
@@ -143,9 +158,15 @@ export function UseInWorkbench({
       >
         <IntoLabel shown={shown} />
       </Button>
-      <Button component={Link} href={href} variant="default" {...(onClick && { onClick })}>
-        {i18n._({ id: 'recordActions.newLoad', message: 'Start a new load' })}
-      </Button>
+      <LinkButton
+        href={href}
+        icon={<Plus aria-hidden="true" />}
+        className="bar-icon"
+        tip={newLoad}
+        {...(onClick && { onClick })}
+      >
+        {newLoad}
+      </LinkButton>
     </>
   )
 }
@@ -230,18 +251,30 @@ export function RecordActions({
   const { i18n } = useLingui()
   const clipboard = useClipboard({ timeout: 2000 })
   const address = useAddress()
+  const openInDesigner = i18n._({ id: 'recordActions.openInDesigner', message: 'Open in designer' })
+  const compareThem = i18n._({ id: 'recordActions.compare', message: 'Compare' })
   return (
     <>
       {workbench && <UseInWorkbench href={workbench} />}
       {groups && <ShotGroupsButton href={groups} />}
       {design && (
-        <LinkButton href={design} icon={<Pencil aria-hidden="true" />}>
-          {i18n._({ id: 'recordActions.openInDesigner', message: 'Open in designer' })}
+        <LinkButton
+          href={design}
+          icon={<Pencil aria-hidden="true" />}
+          className="bar-icon"
+          tip={openInDesigner}
+        >
+          {openInDesigner}
         </LinkButton>
       )}
       {compare && (
-        <LinkButton href={compare} icon={<ArrowLeftRight aria-hidden="true" />}>
-          {i18n._({ id: 'recordActions.compare', message: 'Compare' })}
+        <LinkButton
+          href={compare}
+          icon={<ArrowLeftRight aria-hidden="true" />}
+          className="bar-icon"
+          tip={compareThem}
+        >
+          {compareThem}
         </LinkButton>
       )}
       {more}
