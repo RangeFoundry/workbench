@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Outcome, Prediction } from '../src/evaluate.ts'
-import { changeOf, evaluate, metricsOf } from '../src/metrics.ts'
+import { changeOf, evaluate, metricsOf, pressureBoundsOf } from '../src/metrics.ts'
 
 const outcome = (bullet: string, velocity: number, prediction: Prediction): Outcome => ({
   index: 0,
@@ -217,5 +217,49 @@ describe('changeOf', () => {
   it('takes a missing group as none', () => {
     expect(changeOf(undefined, some)).toMatchObject({ usedRows: 1, velocityMedian: null })
     expect(changeOf(some, undefined)).toMatchObject({ usedRows: -1, intervalCoverage: null })
+  })
+})
+
+/** A used row of source `table` whose printed peak pressure is `r` above the model's 3000 bar. */
+const fromSource = (table: string, r: number): Outcome => {
+  const o = used('b', 1000, 1000)
+  return { ...o, row: { ...o.row, table, pressure: 3000 * (1 + r) } }
+}
+
+/** `n` sources of one row each, source i printed i % above the model. */
+const sources = (n: number) =>
+  Array.from({ length: n }, (_, i) => fromSource(`s${i + 1}`, (i + 1) / 100))
+
+describe('the conformal pressure bound', () => {
+  it('takes the 19th of 20 source scores, each the largest signed printed over model of its rows', () => {
+    const rows = [
+      // largest of -0.3 and -0.1: a score by magnitude would be 0.3
+      fromSource('s1', -0.3),
+      fromSource('s1', -0.1),
+      ...sources(20).slice(1),
+      fromSource('s20', 0.05),
+      // no printed pressure, and a model peak of 0: not counted
+      { ...fromSource('s21', 0.5), row: { ...fromSource('s21', 0.5).row, pressure: undefined } },
+      { ...fromSource('s22', 0.5), prediction: { velocity: 1000, pressure: 0 } },
+    ]
+    const bound = pressureBoundsOf(rows)
+    expect(bound.overall).toEqual({
+      upper: expect.closeTo(0.19, 12),
+      rank: 19,
+      rows: 22,
+      sources: 20,
+    })
+    expect(bound.bySourceClass).toEqual({ other: bound.overall })
+  })
+
+  it('takes the largest of 9 sources, none of 8, and is null without a pressure row', () => {
+    expect(pressureBoundsOf(sources(9)).overall).toEqual({
+      upper: expect.closeTo(0.09, 12),
+      rank: 9,
+      rows: 9,
+      sources: 9,
+    })
+    expect(pressureBoundsOf(sources(8)).overall?.upper).toBeNull()
+    expect(pressureBoundsOf([used('b', 1000, 1000)]).overall).toBeNull()
   })
 })

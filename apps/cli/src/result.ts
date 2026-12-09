@@ -469,6 +469,24 @@ const leaveOneSourceOut = z
     'On `--split validation` only (without `--folds` or `--fit`): leave-one-source-out over distinct stated `table` labels; null when no validation source has training rows from another stated source. The test split is never read.',
   )
 
+const pressureBound = z
+  .object({
+    upper: fraction
+      .nullable()
+      .describe(
+        'printed / model - 1 of the peak pressure that every validation row of a further source, drawn like these, stays at or below with a probability of at least 90 %: each source scores its largest row, and the bound is the `rank`-th smallest of the scores; null with fewer than 9 sources. The split is by cartridge, so a source can have training rows the fit read: no bound for a source the fit never saw.',
+      ),
+    rank: count.describe(
+      'ceil((sources + 1) 0.9): with 9 to 18 sources the bound is the largest score.',
+    ),
+    rows: count.describe('Used rows that print a pressure in bar with a model peak above 0.'),
+    sources: count.describe(
+      'Distinct `table` labels of those rows; rows without one count as one source.',
+    ),
+  })
+  .nullable()
+  .describe('Null without such a row.')
+
 /** The result of `verify`. */
 export const verifyResult = z.object({
   ...common,
@@ -481,6 +499,15 @@ export const verifyResult = z.object({
   folds,
   leaveOneSourceOut,
   extrapolation,
+  pressureBound: z
+    .object({
+      overall: pressureBound,
+      bySourceClass: z.partialRecord(z.enum(sourceClasses), pressureBound),
+    })
+    .optional()
+    .describe(
+      'On `--split validation` with `--params fit-on-training` only (without `--folds` or `--fit`): the one-sided 90 % split conformal bound of the signed relative peak pressure residual, printed over model minus 1, grouped by source, of all validation rows and per source class present; no source name or row is printed.',
+    ),
   rows: z
     .array(
       z.object({

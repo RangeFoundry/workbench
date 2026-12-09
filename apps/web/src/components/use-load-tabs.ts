@@ -21,6 +21,7 @@ import {
   openLoadsKey,
   openLoadsText,
   parseOpenLoads,
+  takeChosenLoad,
 } from '../lib/open-loads.ts'
 import { type LinkedRecords, linkedLoad, linkParams } from '../lib/query.ts'
 import { namedKey, renamedKey } from '../lib/user-data.ts'
@@ -428,6 +429,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     try {
       stored = parseOpenLoads(localStorage.getItem(openLoadsKey))
     } catch {}
+    const chosen = takeChosenLoad()
     const restore = async () => {
       // the drafts open without the saved loads when the store does not answer
       const [key, { records }] = await Promise.all([
@@ -454,7 +456,9 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
           return r ? [drafts.find((d) => d.recordId === id) ?? savedTab(r)] : []
         })
         const saved = reopened.concat(drafts.filter((d) => !reopened.includes(d)))
-        const shownNow = draftShown ?? saved.find((tb) => tb.recordId === stored.active)
+        // an unsaved load has no id: no stored id stands for it
+        const savedLoad = (id?: string) => (id ? saved.find((tb) => tb.recordId === id) : undefined)
+        const shownNow = savedLoad(chosen) ?? draftShown ?? savedLoad(stored.active)
         const { load, unsaved, tabs } = live.current
         const untouched =
           load.fresh && !unsaved && tabs.length === 1 && !load.fileMenu.current?.id()

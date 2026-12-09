@@ -35,7 +35,7 @@ import { type ChargeRow, chargeRows } from '../lib/measurements.ts'
 import { newId } from '../lib/new-id.ts'
 import { openOnWorkbench } from '../lib/open-loads.ts'
 import { type PowderFitState, temperatureFit, withSensitivity } from '../lib/powder-fit.ts'
-import { fitMark } from '../lib/powder-record.ts'
+import { fitLabels, fitMark } from '../lib/powder-record.ts'
 import { fittedPowder, maxFitPoints, refitOf } from '../lib/powder-save.ts'
 import {
   fitStrings,
@@ -76,12 +76,6 @@ async function readSessions(ids: string[]) {
   return records.filter(
     (r): r is SessionRecord => r?.kind === 'session' && chronoSession.safeParse(r.data).success,
   )
-}
-
-const labels = {
-  tight: /*i18n*/ { id: 'powderTune.tight', message: 'tight' },
-  moderate: /*i18n*/ { id: 'powderTune.moderate', message: 'moderate' },
-  loose: /*i18n*/ { id: 'powderTune.loose', message: 'loose' },
 }
 
 /** The reasons of `powderConfidence` in plain words. */
@@ -635,9 +629,9 @@ function FitResult({
           <p className="fit-label">
             {i18n._({
               id: 'powderTune.pressureRange',
-              message: 'Pressure range: {label}, plus and minus {percent} %',
+              message: 'Pressure range: {label}, plus and minus {percent} % from the inputs',
               values: {
-                label: i18n._(labels[range.confidence.label]),
+                label: i18n._(fitLabels[range.confidence.label]),
                 percent: formatNumber(range.range.relativeHalfWidth * 100, 1),
               },
             })}
@@ -661,6 +655,16 @@ function FitResult({
           </Message>
         )}
       </div>
+      {range && (
+        <p className="note">
+          {i18n._({
+            id: 'powderTune.modelError',
+            message:
+              "The label includes the model's own pressure error: on cartridges it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one. It can be larger, above all for your own firearm and powder lot.",
+            values: { error: formatNumber(range.confidence.modelError * 100, 0) },
+          })}
+        </p>
+      )}
       {range && range.confidence.reasons.length > 0 && (
         <section className="fit-reasons" aria-labelledby="fit-because">
           <h2 id="fit-because">{i18n._({ id: 'powderTune.because', message: 'Because' })}</h2>
@@ -1020,7 +1024,7 @@ export function TuneNotes({
       )}
       {loadId && !interior && (
         <p className="note">
-          <Link href="/workbench" onClick={() => openOnWorkbench(loadId)}>
+          <Link href="/workbench" onClick={(e) => openOnWorkbench(loadId, e)}>
             {i18n._({
               id: 'powderTune.openLoadInWorkbench',
               message:
@@ -1191,7 +1195,7 @@ function PowderChoice({
             <ul>
               {choices.map((l) => (
                 <li key={l.id}>
-                  <Link href="/workbench" onClick={() => openOnWorkbench(l.id)}>
+                  <Link href="/workbench" onClick={(e) => openOnWorkbench(l.id, e)}>
                     {l.name}
                   </Link>
                 </li>

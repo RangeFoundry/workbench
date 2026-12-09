@@ -33,7 +33,7 @@ test('links the listed cartridges and names the fields a source covers', async (
 test('shows the burn-rate order once, in the strip', async ({ page }) => {
   await gotoHydrated(page, path)
   const panel = page.getByRole('region', { name: 'Burn rate (model output)' })
-  await expect(panel.getByText('Mean vivacity')).toBeVisible()
+  await expect(panel.getByRole('rowheader', { name: 'Mean vivacity' })).toBeVisible()
   await expect(panel.getByRole('rowheader', { name: 'Burn-rate order' })).toHaveCount(0)
   // the neighbor lists name the unit once, in their headings
   await expect(panel.getByRole('heading', { name: 'Faster (1/(MPa·s))' })).toBeVisible()

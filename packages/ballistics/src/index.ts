@@ -156,6 +156,7 @@ export {
   powderPressureRange,
   type SimilarPowdersPrior,
   type SkippedInput,
+  withModelError,
 } from './interior/fit-confidence.ts'
 export {
   fitPowderPooled,

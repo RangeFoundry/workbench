@@ -203,6 +203,27 @@ function validationSplitLines(r: VerifyResult) {
   ]
 }
 
+/** The bound of one group: printed over model minus 1, or none with fewer than 9 sources. */
+function boundText(b: NonNullable<VerifyResult['pressureBound']>['overall']) {
+  if (!b) return 'no pressure row'
+  const rows = `${b.rows} ${b.rows === 1 ? 'row' : 'rows'}`
+  if (b.upper === null)
+    return `none: ${b.sources} ${b.sources === 1 ? 'source' : 'sources'}, 9 needed, ${rows}`
+  return `${b.upper > 0 ? '+' : ''}${pct(b.upper)} %, score ${b.rank} of ${b.sources} sources, ${rows}`
+}
+
+/** The conformal pressure bound of a validation run, all and per source class; none on other runs. */
+function boundLines(bound: VerifyResult['pressureBound']) {
+  if (!bound) return []
+  return [
+    `pressure bound, printed over model - 1, one-sided 90 % by source: all ${boundText(bound.overall)}`,
+    ...sourceClasses.flatMap((cls) => {
+      const b = bound.bySourceClass[cls]
+      return b === undefined ? [] : [`  class ${cls} ${boundText(b)}`]
+    }),
+  ]
+}
+
 /** `verify` as text: the version, the screen line, the interval and one line per group. */
 export function verifyTable(r: VerifyResult): string {
   const groups = [
@@ -242,6 +263,7 @@ export function verifyTable(r: VerifyResult): string {
     ...(bases.length > 0 ? [`pressure by basis, median / P90: ${bases.join(', ')}`] : []),
     ...elasticityLines(r.overall.elasticity),
     ...validationSplitLines(r),
+    ...boundLines(r.pressureBound),
     ...foldLines(r.folds),
   ].join('\n')
 }

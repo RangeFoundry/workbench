@@ -511,6 +511,10 @@ msgstr "{low} bis {high} {unit}"
 msgid "powderTune.lowerToUpper"
 msgstr "{lower} bis {upper}"
 
+# en: "{mark}; pressure range {label}, the model's pressure error included"
+msgid "powderRecord.fitPressureLabel"
+msgstr "{mark}; Druckbereich {label}, der Fehler des Modells beim Gasdruck eingerechnet"
+
 # en: "{material} core"
 msgid "values.materialCore"
 msgstr "Kern aus {material}"
@@ -714,6 +718,10 @@ msgstr "← {list}"
 # en: "→ at {path}"
 msgid "userData.at"
 msgstr "→ bei {path}"
+
+# en: "±{w} %"
+msgid "powders.windowValue"
+msgstr "±{w} %"
 
 # en: "0.3 mm (assumed, no G1)"
 msgid "cartridgeDesigner.wallAssumed"
@@ -2098,6 +2106,10 @@ msgstr "Hülsen, aus denen die Kapazität und die übrigen gemessenen Werte stam
 # en: "cast"
 msgid "values.cast"
 msgstr "gegossen"
+
+# en: "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. Check the values that drive pressure against the maker's current publication."
+msgid "safety.item.data"
+msgstr "Katalogwerte für Geschosse, Treibladungspulver, Patronen und Hülsenvolumen stammen aus Veröffentlichungen der Hersteller und anderer Herausgeber. Sie wurden übertragen oder geschätzt und können falsch oder veraltet sein oder von Ihren Komponenten und Ihrem Los abweichen. Prüfen Sie die Werte, die den Gasdruck bestimmen, anhand der aktuellen Veröffentlichung des Herstellers."
 
 # en: "Category"
 msgid "disciplines.column.category"
@@ -5512,6 +5524,10 @@ msgstr "Mittlere Vivacity"
 msgid "powders.column.rate"
 msgstr "Mittlere Vivacity"
 
+# en: "mean vivacity ±{percent} % of {name}"
+msgid "powders.likeNamed"
+msgstr "mittlere Vivacity ±{percent} % von {name}"
+
 # en: "Mean, n = {n}"
 msgid "sessionSummary.meanN"
 msgstr "Mittelwert, n = {n}"
@@ -5540,9 +5556,9 @@ msgstr "Aus einem Foto gemessen ({width} × {height} px, {scale} px/mm ± {uncer
 msgid "firearmFields.overallLengthAtLandsHelp"
 msgstr "Gemessene Gesamtlänge der Patrone, wenn das Geschoss die Felder berührt."
 
-# en: "Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error. The absence of a warning does not mean a load is safe."
+# en: "Measured pressure and velocity can differ greatly from any simulation. The shown ranges do not include model error."
 msgid "safety.item.measured"
-msgstr "Gemessener Druck und gemessene Geschwindigkeit können stark von jeder Simulation abweichen. Die angezeigten Bereiche schließen den Modellfehler nicht ein. Das Fehlen einer Warnung bedeutet nicht, dass eine Laborierung sicher ist."
+msgstr "Gemessener Druck und gemessene Geschwindigkeit können stark von jeder Simulation abweichen. Die angezeigten Bereiche schließen den Modellfehler nicht ein."
 
 # en: "Measured, with standard uncertainty"
 msgid "bulletPhoto.measured"
@@ -5639,6 +5655,10 @@ msgstr "Tabelle der Modellanpassung"
 # en: "Model output from fitted M3 parameters, not manufacturer data."
 msgid "burnRate.modelCaption"
 msgstr "Modellergebnis aus angepassten M3-Parametern, keine Herstellerdaten."
+
+# en: "Model output: mean vivacity ±{percent} % of {name}"
+msgid "powders.like"
+msgstr "Modellergebnis: mittlere Vivacity ±{percent} % von {name}"
 
 # en: "Model parameters"
 msgid "powderRecord.modelParameters"
@@ -7172,6 +7192,10 @@ msgstr "Treibladungspulver für diese Laborierung (Simulation)"
 msgid "burnRateCompare.powders"
 msgstr "Treibladungspulver in der Überlagerung"
 
+# en: "Powders within ±{percent} % of this mean vivacity"
+msgid "powderRecord.like"
+msgstr "Treibladungspulver innerhalb von ±{percent} % dieser mittleren Vivacity"
+
 # en: "Powders, {filters}"
 msgid "powders.filtered"
 msgstr "Treibladungspulver, {filters}"
@@ -7240,9 +7264,9 @@ msgstr "Druckbereich"
 msgid "powderCompare.pressureRangeUnit"
 msgstr "Druckbereich, {unit}"
 
-# en: "Pressure range: {label}, plus and minus {percent} %"
+# en: "Pressure range: {label}, plus and minus {percent} % from the inputs"
 msgid "powderTune.pressureRange"
-msgstr "Druckbereich: {label}, plus und minus {percent} %"
+msgstr "Druckbereich: {label}, plus und minus {percent} % aus den Eingaben"
 
 # en: "Pressure the vivacity burn law refers to, in the pressure unit shown."
 msgid "interiorInput.referencePressureHelp"
@@ -8724,9 +8748,9 @@ msgstr "Langsamer ({unit})"
 msgid "recordFields.slowestTwist"
 msgstr "Langsamster Drall"
 
-# en: "Small input errors can change the predicted pressure a lot, and stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature."
+# en: "Small input errors can change the predicted pressure greatly. Stored values may not match your components. Measure what you can: case capacity, bullet dimensions, seating depth, bullet jump, barrel and chamber dimensions, temperature."
 msgid "safety.item.inputs"
-msgstr "Kleine Fehler in den Eingaben können den vorhergesagten Druck stark verändern, und gespeicherte Werte passen möglicherweise nicht zu Ihren Komponenten. Messen Sie, was Sie messen können: Hülsenvolumen, Geschossmaße, Setztiefe, Freiflug des Geschosses, Maße von Lauf und Patronenlager, Temperatur."
+msgstr "Kleine Fehler in den Eingaben können den vorhergesagten Druck stark verändern. Gespeicherte Werte passen möglicherweise nicht zu Ihren Komponenten. Messen Sie, was Sie messen können: Hülsenvolumen, Geschossmaße, Setztiefe, Freiflug des Geschosses, Maße von Lauf und Patronenlager, Temperatur."
 
 # en: "Small pistol"
 msgid "values.smallPistol"
@@ -9278,6 +9302,10 @@ msgstr "Dieser Datensatz ist kein Entwurf dieser Art."
 msgid "recordLink.notInBrowser"
 msgstr "Dieser Datensatz ist nicht in diesem Browser."
 
+# en: "The absence of a warning does not mean a load is safe."
+msgid "safety.item.noWarning"
+msgstr "Das Fehlen einer Warnung bedeutet nicht, dass eine Laborierung sicher ist."
+
 # en: "The base record {name} changed since this design was saved. Fields you did not change follow it; Save keeps the design against the new base."
 msgid "bulletDesigner.baseRecordChangedSince"
 msgstr "Der Basisdatensatz {name} hat sich geändert, seit dieser Entwurf gespeichert wurde. Felder, die Sie nicht geändert haben, folgen ihm; Speichern behält den Entwurf gegenüber der neuen Basis."
@@ -9493,6 +9521,10 @@ msgstr "Das Lochmodell wurde nicht geladen; stattdessen lief die klassische Erke
 # en: "The hole must be at least 4 px across"
 msgid "holeDetection.holeMustLeast4"
 msgstr "Das Schussloch muss mindestens 4 px breit sein"
+
+# en: "The label includes the model's own pressure error: on cartridges it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one. It can be larger, above all for your own firearm and powder lot."
+msgid "powderTune.modelError"
+msgstr "Die Einstufung enthält den eigenen Fehler des Modells beim Gasdruck: Bei Patronen, an die es nicht angepasst wurde, lag jeder zehnte simulierte Gasdruck mehr als {error} % neben dem gedruckten. Er kann größer sein, vor allem mit der eigenen Schusswaffe und dem eigenen Los des Treibladungspulvers."
 
 # en: "The largest range and the step must be above 0."
 msgid "trajectoryInput.stepsAboveZero"
@@ -10374,6 +10406,10 @@ msgstr "Vivacity {value, decimal} 1/s, plus und minus {factor} mal {sigma, decim
 msgid "powderTune.vivacityFarSimilarPowders"
 msgstr "Vivacity weit von den ähnlichen Treibladungspulvern entfernt"
 
+# en: "Vivacity window"
+msgid "powders.window"
+msgstr "Vivacity-Fenster"
+
 # en: "Volume per mass of the powder gas that its molecules take up (Noble-Abel gas), in cm³/g."
 msgid "interiorInput.covolumeHelp"
 msgstr "Volumen je Masse des Gases des Treibladungspulvers, das seine Moleküle selbst einnehmen (Noble-Abel-Gas), in cm³/g."
@@ -10482,9 +10518,9 @@ msgstr "Mit Zielfernrohr und Anbauteilen; nur für den freien Rückstoß."
 msgid "burnRateCompare.noCurve"
 msgstr "Ohne Kurve"
 
-# en: "Work up in small steps from the start charge published by the powder or bullet maker for your exact components, and check every step yourself. Never exceed the published maximum."
+# en: "Work up in small steps from the start charge published by the powder or bullet maker for your exact components. Check every step yourself. Never exceed the published maximum."
 msgid "safety.item.workUp"
-msgstr "Steigern Sie die Treibladung in kleinen Schritten, beginnend mit der Anfangsladung, die der Hersteller des Treibladungspulvers oder des Geschosses für Ihre genauen Komponenten veröffentlicht hat, und prüfen Sie jeden Schritt selbst. Überschreiten Sie niemals die veröffentlichte Maximalladung."
+msgstr "Steigern Sie die Treibladung in kleinen Schritten, beginnend mit der Anfangsladung, die der Hersteller des Treibladungspulvers oder des Geschosses für Ihre genauen Komponenten veröffentlicht hat. Prüfen Sie jeden Schritt selbst. Überschreiten Sie niemals die veröffentlichte Maximalladung."
 
 # en: "Workbench"
 msgid "nav.workbench"
