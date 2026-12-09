@@ -10,9 +10,9 @@
     "site:research": "node scripts/research-index.mts",
     "site:library": "typedoc",
     "site:openapi": "node scripts/openapi.mts",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/*.test.mts",
-    "test:site": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test site-tests/*.test.mts",
-    "test:coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout scripts/*.test.mts"
+    "test": "vitest run --dir scripts",
+    "test:site": "vitest run --dir site-tests",
+    "test:coverage": "vitest run --dir scripts --coverage --coverage.reporter=text --coverage.reporter=lcov"
   },
   "devDependencies": {
     "@docusaurus/theme-common": "3.10.2",
@@ -26,9 +26,11 @@
     "@rangefoundry/schema": "workspace:*",
     "@rangefoundry/tools": "workspace:*",
     "@rangefoundry/web": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
     "typedoc": "^0.28.20",
     "typescript": "~6.0.0",
-    "vfile": "6.0.3"
+    "vfile": "6.0.3",
+    "vitest": "catalog:"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

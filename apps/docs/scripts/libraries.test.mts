@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { test } from 'vitest'
 
 const docs = fileURLToPath(new URL('../', import.meta.url))
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -22,16 +22,10 @@ for (const { page: pageName, name } of libraries) {
     assert.match(pkg, new RegExp(`^@rangefoundry/${name}$`))
     assert.match(page, new RegExp(`\`\`\`sh\\nnpm install ${pkg}\\n\`\`\``))
     // a table cell, padded to its column's width
-    const cell = (path: string) =>
-      new RegExp(`\\| \`${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\` +\\|`)
+    const cell = (path: string) => new RegExp(`\\| \`${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\` +\\|`)
     for (const entry of Object.keys(manifest.exports))
       assert.match(page, cell(`${pkg}${entry.slice(1)}`), `entry point ${entry} not listed`)
-    assert.ok(
-      page.includes(`(pathname:///library/modules/_${pkg.slice(1).replace('/', '_')}.html)`),
-    )
-    assert.equal(
-      manifest.homepage,
-      `https://rangefoundry.github.io/workbench/docs/libraries/${pageName}/`,
-    )
+    assert.ok(page.includes(`(pathname:///library/modules/_${pkg.slice(1).replace('/', '_')}.html)`))
+    assert.equal(manifest.homepage, `https://rangefoundry.github.io/workbench/docs/libraries/${pageName}/`)
   })
 }
