@@ -9,7 +9,7 @@ import {
   powderConfidence,
   powderPressureRange,
 } from '../src/index.ts'
-import { similarPowdersPrior } from '../src/interior/fit-confidence.ts'
+import { similarPowdersPrior, withModelError } from '../src/interior/fit-confidence.ts'
 import { load as rifleLoad } from './powder-load.ts'
 
 /** The synthetic rifle load with a temperature sensitivity and bore friction. */
@@ -251,15 +251,9 @@ const withWidth = (range: typeof velocityRange, width: number) => ({
 const labelAt = (w: number) => powderConfidence(velocityFit, withWidth(velocityRange, w)).label
 
 describe('confidence label', () => {
-  it('sets the label from the relative half-width at 10 % and 25 %', () => {
-    expect([
-      labelAt(0.05),
-      labelAt(0.1),
-      labelAt(0.1001),
-      labelAt(0.25),
-      labelAt(0.2501),
-      labelAt(0.6),
-    ]).toEqual(['tight', 'tight', 'moderate', 'moderate', 'loose', 'loose'])
+  it('reads no narrower than the held-out pressure error of 83.9 %, a stored label neither', () => {
+    expect([labelAt(0.01), labelAt(0.2), labelAt(0.9)]).toEqual(['loose', 'loose', 'loose'])
+    expect(withModelError('tight')).toBe('loose')
   })
 
   it('states the basis and the reasons of a velocity-only fit with an estimated capacity', () => {
@@ -267,17 +261,6 @@ describe('confidence label', () => {
     expect(c.reasons).toEqual(['no-pressure', 'capacity-estimated'])
     expect(c.basis).toBe('from-scratch')
     expect(c.relativeHalfWidth).toBe(velocityRange.relativeHalfWidth)
-    expect(c.label).toBe('tight')
-    // looser energy and capacity uncertainties widen the range into the next classes
-    const label = (energy: number) =>
-      powderConfidence(
-        velocityFit,
-        powderPressureRange(velocityFit, velocityOnly, {
-          inputs: { propellantEnergy: { standardUncertainty: energy } },
-        }),
-      )
-    expect(label(0.05).label).toBe('moderate')
-    expect(label(0.1).label).toBe('loose')
   })
 
   it('drops no-pressure and tightens with a pressure row and a measured capacity', () => {
@@ -287,7 +270,6 @@ describe('confidence label', () => {
     })
     const c = powderConfidence(f, r)
     expect(c.reasons).toEqual([])
-    expect(c.label).toBe('tight')
     expect(c.relativeHalfWidth).toBeLessThan(velocityRange.relativeHalfWidth)
   })
 })

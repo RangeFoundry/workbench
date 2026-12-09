@@ -1,4 +1,5 @@
-import type { I18n } from '@lingui/core'
+import type { I18n, MessageDescriptor } from '@lingui/core'
+import { type PowderFitLabel, withModelError } from '@rangefoundry/ballistics'
 import type { Powder, UserPowderFit } from '@rangefoundry/schema'
 import { linguiOf, loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/powder-record.json' with { type: 'json' }
@@ -49,6 +50,13 @@ const handTuned = (
     )
   })
 
+/** The words of the pressure label of a fit. */
+export const fitLabels: Record<PowderFitLabel, MessageDescriptor> = {
+  tight: /*i18n*/ { id: 'powderTune.tight', message: 'tight' },
+  moderate: /*i18n*/ { id: 'powderTune.moderate', message: 'moderate' },
+  loose: /*i18n*/ { id: 'powderTune.loose', message: 'loose' },
+}
+
 /** Hand-tuned once a fitted value moved. */
 export const fitMark = (
   strings: number,
@@ -86,7 +94,13 @@ export function loadFitMark(
     return quantity ? fixedFieldText(quantity, s, si) : `${si}`
   }
   const tuned = handTuned(design.powder, origin, values, shown)
-  return fitMark(design.fit.input.length, design.fit.date, tuned, day, i18n)
+  const mark = fitMark(design.fit.input.length, design.fit.date, tuned, day, i18n)
+  if (tuned) return mark
+  return i18n._({
+    id: 'powderRecord.fitPressureLabel',
+    message: "{mark}; pressure range {label}, the model's pressure error included",
+    values: { mark, label: i18n._(fitLabels[withModelError(design.fit.confidence)]) },
+  })
 }
 
 /** Undefined for a field the record does not fill. */

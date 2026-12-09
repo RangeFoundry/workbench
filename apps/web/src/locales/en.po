@@ -385,6 +385,9 @@ msgstr "{low} to {high} {unit}"
 msgid "powderTune.lowerToUpper"
 msgstr "{lower} to {upper}"
 
+msgid "powderRecord.fitPressureLabel"
+msgstr "{mark}; pressure range {label}, the model's pressure error included"
+
 msgid "values.materialCore"
 msgstr "{material} core"
 
@@ -5451,7 +5454,7 @@ msgid "powderCompare.pressureRangeUnit"
 msgstr "Pressure range, {unit}"
 
 msgid "powderTune.pressureRange"
-msgstr "Pressure range: {label}, plus and minus {percent} %"
+msgstr "Pressure range: {label}, plus and minus {percent} % from the inputs"
 
 msgid "interiorInput.referencePressureHelp"
 msgstr "Pressure the vivacity burn law refers to, in the pressure unit shown."
@@ -7140,6 +7143,9 @@ msgstr "The hole model did not load; the classical detector ran instead."
 
 msgid "holeDetection.holeMustLeast4"
 msgstr "The hole must be at least 4 px across"
+
+msgid "powderTune.modelError"
+msgstr "The label includes the model's own pressure error: on cartridges it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one. It can be larger, above all for your own firearm and powder lot."
 
 msgid "trajectoryInput.stepsAboveZero"
 msgstr "The largest range and the step must be above 0."

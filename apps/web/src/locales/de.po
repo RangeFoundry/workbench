@@ -511,6 +511,10 @@ msgstr "{low} bis {high} {unit}"
 msgid "powderTune.lowerToUpper"
 msgstr "{lower} bis {upper}"
 
+# en: "{mark}; pressure range {label}, the model's pressure error included"
+msgid "powderRecord.fitPressureLabel"
+msgstr "{mark}; Druckbereich {label}, der Fehler des Modells beim Gasdruck eingerechnet"
+
 # en: "{material} core"
 msgid "values.materialCore"
 msgstr "Kern aus {material}"
@@ -7264,9 +7268,9 @@ msgstr "Druckbereich"
 msgid "powderCompare.pressureRangeUnit"
 msgstr "Druckbereich, {unit}"
 
-# en: "Pressure range: {label}, plus and minus {percent} %"
+# en: "Pressure range: {label}, plus and minus {percent} % from the inputs"
 msgid "powderTune.pressureRange"
-msgstr "Druckbereich: {label}, plus und minus {percent} %"
+msgstr "Druckbereich: {label}, plus und minus {percent} % aus den Eingaben"
 
 # en: "Pressure the vivacity burn law refers to, in the pressure unit shown."
 msgid "interiorInput.referencePressureHelp"
@@ -9517,6 +9521,10 @@ msgstr "Das Lochmodell wurde nicht geladen; stattdessen lief die klassische Erke
 # en: "The hole must be at least 4 px across"
 msgid "holeDetection.holeMustLeast4"
 msgstr "Das Schussloch muss mindestens 4 px breit sein"
+
+# en: "The label includes the model's own pressure error: on cartridges it was not fitted to, 1 in 10 simulated peak pressures was more than {error} % off the printed one. It can be larger, above all for your own firearm and powder lot."
+msgid "powderTune.modelError"
+msgstr "Die Einstufung enthält den eigenen Fehler des Modells beim Gasdruck: Bei Patronen, an die es nicht angepasst wurde, lag jeder zehnte simulierte Gasdruck mehr als {error} % neben dem gedruckten. Er kann größer sein, vor allem mit der eigenen Schusswaffe und dem eigenen Los des Treibladungspulvers."
 
 # en: "The largest range and the step must be above 0."
 msgid "trajectoryInput.stepsAboveZero"

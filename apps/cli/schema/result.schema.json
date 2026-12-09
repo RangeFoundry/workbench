@@ -2285,6 +2285,111 @@
           "required": ["chargeRatio", "barrelLength", "boreDiameter"],
           "additionalProperties": false
         },
+        "pressureBound": {
+          "description": "On `--split validation` with `--params fit-on-training` only (without `--folds` or `--fit`): the one-sided 90 % split conformal bound of the signed relative peak pressure residual, printed over model minus 1, grouped by source, of all validation rows and per source class present; no source name or row is printed.",
+          "type": "object",
+          "properties": {
+            "overall": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "upper": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "description": "A fraction: 0.034 is 3.4 %."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "printed / model - 1 of the peak pressure that every validation row of a further source, drawn like these, stays at or below with a probability of at least 90 %: each source scores its largest row, and the bound is the `rank`-th smallest of the scores; null with fewer than 9 sources. The split is by cartridge, so a source can have training rows the fit read: no bound for a source the fit never saw."
+                    },
+                    "rank": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "ceil((sources + 1) 0.9): with 9 to 18 sources the bound is the largest score."
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Used rows that print a pressure in bar with a model peak above 0."
+                    },
+                    "sources": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Distinct `table` labels of those rows; rows without one count as one source."
+                    }
+                  },
+                  "required": ["upper", "rank", "rows", "sources"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null without such a row."
+            },
+            "bySourceClass": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": ["maker-tested", "independent", "other"]
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "upper": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "description": "A fraction: 0.034 is 3.4 %."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "printed / model - 1 of the peak pressure that every validation row of a further source, drawn like these, stays at or below with a probability of at least 90 %: each source scores its largest row, and the bound is the `rank`-th smallest of the scores; null with fewer than 9 sources. The split is by cartridge, so a source can have training rows the fit read: no bound for a source the fit never saw."
+                      },
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "ceil((sources + 1) 0.9): with 9 to 18 sources the bound is the largest score."
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "Used rows that print a pressure in bar with a model peak above 0."
+                      },
+                      "sources": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "Distinct `table` labels of those rows; rows without one count as one source."
+                      }
+                    },
+                    "required": ["upper", "rank", "rows", "sources"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Null without such a row."
+              }
+            }
+          },
+          "required": ["overall", "bySourceClass"],
+          "additionalProperties": false
+        },
         "rows": {
           "description": "With `--per-row`: the error of each used row of the split, for the paired change of `compare`, the rows of `estimatedCapacity` among them; with `--folds`, each scored by the fit without its fold.",
           "type": "array",
