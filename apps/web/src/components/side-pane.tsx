@@ -1,6 +1,7 @@
 import { CloseButton } from '@mantine/core'
 import {
   Fragment,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   useCallback,
@@ -127,16 +128,24 @@ function SidePane({
   )
   // also with the focus lost to the body, as when an action the focus was on goes away
   useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
+    const escape = (event: globalThis.KeyboardEvent) => {
       const at = document.activeElement
-      if (event.key !== 'Escape' || event.defaultPrevented) return
-      if (at && at !== document.body && !ref.current?.contains(at)) return
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (at && at !== document.body) return
       event.preventDefault()
       close()
     }
     document.addEventListener('keydown', escape)
     return () => document.removeEventListener('keydown', escape)
   }, [close])
+  // not an Escape a control took (an open list still shows `aria-expanded` here), nor one from a dialog or menu in a portal
+  const escape = (event: KeyboardEvent) => {
+    const at = event.target as Element
+    if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return
+    if (!ref.current?.contains(at) || at.getAttribute('aria-expanded') === 'true') return
+    event.preventDefault()
+    close()
+  }
   return (
     <aside
       ref={ref}
@@ -144,6 +153,7 @@ function SidePane({
       aria-label={t('Side pane')}
       aria-busy={shown?.path !== path || undefined}
       tabIndex={-1}
+      onKeyDown={escape}
     >
       <div className="side-pane-head">
         <CloseButton aria-label={t('Close')} onClick={close} />

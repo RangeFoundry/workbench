@@ -1,6 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { type UserRecordKind, userRecord } from '@rangefoundry/schema'
 import { type RefObject, useEffect } from 'react'
+import { useAddress } from '@/platform/page-host.tsx'
 import { storedRecord } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/components/use-record-link.json' with { type: 'json' }
@@ -20,8 +21,9 @@ export function useRecordLink(
   menu: RefObject<FileMenuHandle | null>,
   say: (message: MessageDescriptor | undefined) => void,
 ) {
+  const address = useAddress()
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('record')
+    const id = new URLSearchParams(address.search()).get('record')
     if (!id) return
     say(recordLoadingText)
     storedRecord(id).then(
