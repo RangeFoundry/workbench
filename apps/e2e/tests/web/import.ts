@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { barButton } from './bar.ts'
 
 /** Lets the file input stand in for the native picker, which a test cannot drive. */
@@ -13,5 +13,8 @@ export async function pickFiles(page: Page, files: { name: string; buffer: Buffe
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('menuitem', { name: 'Import…' }).click()
   await (await chooser).setFiles(files.map((f) => ({ ...f, mimeType: 'text/csv' })))
-  return page.getByRole('dialog', { name: 'Tables to read' })
+  const entry = page.getByRole('dialog', { name: 'Tables to read' })
+  // the dialog's focus trap focuses Close after it opens: a fill before that loses its text
+  await expect(entry.getByRole('button', { name: 'Close' })).toBeFocused()
+  return entry
 }

@@ -15,6 +15,9 @@ test('a save through the page creates rangefoundry-user-data at version 1 with t
   await gotoHydrated(page, '/bullets/designer')
   await (await listed).finished()
   const field = page.getByRole('combobox', { name: 'Manufacturer' })
+  // focus renders the dropdown's options; in WebKit that render can wipe a fill's text before its input event
+  await field.focus()
+  await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible()
   await field.fill('Layout')
   // leaving the field keeps the typed name as a user manufacturer
   await field.blur()
