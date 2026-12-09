@@ -335,3 +335,26 @@ export function solveCharge(
   }
   return solveInRange(scan, valid, target.value, runs)
 }
+
+/** Quantities that rise with the charge: a target above every value they reach lies beyond the highest allowed charge. */
+const risesWithCharge: ReadonlySet<ChargeTargetKind> = new Set([
+  'peakPressure',
+  'muzzleVelocity',
+  'loadRatio',
+])
+
+/** Of the solutions for several targets of one load, in target order: the first refusal, else the one with the smallest charge, the first on a tie; a rising quantity's `aboveRange` counts as beyond every charge while another target is reached. `limiting` is its index. */
+export function limitingCharge(
+  solved: readonly { kind: ChargeTargetKind; solution: ChargeSolution }[],
+): { solution: ChargeSolution; limiting: number } {
+  const charges = solved.map(({ kind, solution: s }) => {
+    if (s.reached) return s.charge
+    return s.reason === 'aboveRange' && risesWithCharge.has(kind)
+      ? Number.POSITIVE_INFINITY
+      : Number.NaN
+  })
+  const refused = charges.findIndex(Number.isNaN)
+  // every target beyond: indexOf finds the first, a refusal
+  const limiting = refused >= 0 ? refused : charges.indexOf(Math.min(...charges))
+  return { solution: nth(solved, limiting).solution, limiting }
+}

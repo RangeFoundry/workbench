@@ -76,7 +76,7 @@ export const chargeTarget: Operation = {
   name: 'interior/charge-target',
   summary: 'Solve the charge for a target',
   description:
-    'Searches the charge at which an M3 run reaches a target peak pressure (Pa or a percentage of the cartridge CIP Pmax), muzzle velocity, load ratio, barrel time or bullet lead time. Answers the charge, the value reached, the run at that charge without curves, its pressure range, limits and warnings. A target outside the reachable values answers 422 with the reachable range. Results are simulations, not load data.',
+    'Searches the charge at which an M3 run reaches a target peak pressure (Pa or a percentage of the cartridge CIP Pmax), muzzle velocity, load ratio, barrel time or bullet lead time. With a second target it solves both and answers the smaller charge with the limiting target. Answers the charge, the value reached, the run at that charge without curves, its pressure range, limits and warnings. A target outside the reachable values answers 422 with the reachable range, naming the refused target where there are two. Results are simulations, not load data.',
   body: chargeBody,
   response: chargeTargetResponse,
   example: chargeTargetExample,

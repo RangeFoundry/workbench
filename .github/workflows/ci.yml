@@ -116,11 +116,10 @@ jobs:
       - run: pnpm run docs:check
       - run: pnpm run data:validate
       # `pnpm run api:check` in the dev container; the same oasdiff version as .devcontainer/Dockerfile
-      - run: node tools/src/openapi.ts
-        env:
-          TMPDIR: ${{ runner.temp }}
       - name: Breaking changes of the API document (oasdiff)
-        run: docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP:/doc:ro" -w /repo "$OASDIFF_IMAGE" breaking apps/api/openapi.baseline.json /doc/openapi.json --fail-on ERR
+        run: |
+          f=$(TMPDIR="$RUNNER_TEMP" node tools/src/openapi.ts)
+          docker run --rm -v "$PWD:/repo:ro" -v "$f:/doc/openapi.json:ro" -w /repo "$OASDIFF_IMAGE" breaking apps/api/openapi.baseline.json /doc/openapi.json --fail-on ERR
       - run: node tools/src/audit.ts
       # licenses of the production dependencies of the images and the generated list in NOTICE
       - run: node tools/src/licences.ts
@@ -369,8 +368,8 @@ jobs:
       # `pnpm run api:conformance` in the dev container; the same Schemathesis version and checks
       - name: API conformance to its document (Schemathesis)
         run: |
-          TMPDIR="$RUNNER_TEMP" node tools/src/openapi.ts
-          docker run --rm --network=host -v "$RUNNER_TEMP:/doc:ro" "$SCHEMATHESIS_IMAGE" \
+          f=$(TMPDIR="$RUNNER_TEMP" node tools/src/openapi.ts)
+          docker run --rm --network=host -v "$f:/doc/openapi.json:ro" "$SCHEMATHESIS_IMAGE" \
             run /doc/openapi.json --url http://localhost:3000 --checks not_a_server_error,status_code_conformance,content_type_conformance,response_schema_conformance
       # the docs site is no part of this job
       - name: Build the static site

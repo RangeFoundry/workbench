@@ -371,44 +371,55 @@ const extreme = (description: string) =>
     })
     .describe(description)
 
+const targetEcho = z.looseObject({
+  kind: z.enum(chargeTargetKinds).describe('Quantity to reach'),
+  value: num(
+    'Target value: Pa, m/s, 1, s or s for peakPressure, muzzleVelocity, loadRatio, barrelTime, bulletLeadTime',
+  ),
+  percentOfLimit: num(
+    'The requested percentage of the limit, present with a percentage target',
+  ).optional(),
+  limit: z
+    .looseObject({
+      cartridge: text('Id of the cartridge, absent for a typed limit').optional(),
+      revised: text('Date of the sheet revision, absent for a typed limit').optional(),
+      typed: z.literal(true).optional().describe('The caller typed the limit (pressureLimit)'),
+      symbol: text('Symbol of the limit'),
+      variant: text('Variant of that limit').optional(),
+      pressure: num('The limit, Pa'),
+    })
+    .optional()
+    .describe('The compared limit, present with a percentage target'),
+})
+
 /** 200 body of `POST /interior/charge-target`: the charge that reaches the target and its run without the curve. */
 export const chargeTargetResponse: z.ZodType = z.looseObject({
   ...identity,
   notice: noticeField,
   model: z.literal('m3').describe('The interior model'),
   units: m3Units,
-  target: z
-    .looseObject({
-      kind: z.enum(chargeTargetKinds).describe('Quantity to reach'),
-      value: num(
-        'Target value: Pa, m/s, 1, s or s for peakPressure, muzzleVelocity, loadRatio, barrelTime, bulletLeadTime',
-      ),
-      percentOfLimit: num(
-        'The requested percentage of the limit, present with a percentage target',
-      ).optional(),
-      limit: z
-        .looseObject({
-          cartridge: text('Id of the cartridge, absent for a typed limit').optional(),
-          revised: text('Date of the sheet revision, absent for a typed limit').optional(),
-          typed: z.literal(true).optional().describe('The caller typed the limit (pressureLimit)'),
-          symbol: text('Symbol of the limit'),
-          variant: text('Variant of that limit').optional(),
-          pressure: num('The limit, Pa'),
-        })
-        .optional()
-        .describe('The compared limit, present with a percentage target'),
-    })
-    .describe('The target the solver ran to'),
-  charge: num('Charge mass that reaches the target, kg'),
-  achievedValue: num('Target quantity of the run at the charge, unit of the target kind'),
+  target: targetEcho.describe('The target the solver ran to'),
+  secondTarget: targetEcho
+    .optional()
+    .describe('The second target the solver ran to, present when the request has one'),
+  limitingTarget: z
+    .enum(['target', 'secondTarget'])
+    .optional()
+    .describe('The target whose charge is the smaller, present with a second target'),
+  charge: num('Charge mass that reaches the target, the smaller one with a second target, kg'),
+  achievedValue: num(
+    'Target quantity of the run at the charge, of the limiting target with a second target, unit of its kind',
+  ),
   relativeTolerance: num('Relative tolerance on the target, 1'),
-  evaluationCount: int('Model runs made, scan included'),
+  evaluationCount: int('Model runs made, scan included, over both targets with a second target'),
   reachable: z
     .looseObject({
       minValue: extreme('Lowest target value over the valid scanned charges'),
       maxValue: extreme('Highest target value over the valid scanned charges'),
     })
-    .describe('Reachable values over the scanned charges'),
+    .describe(
+      'Reachable values over the scanned charges, of the limiting target with a second target',
+    ),
   burnoutInBarrel: z.boolean().describe('The charge burns out before muzzle exit'),
   result: z.looseObject(runFields).describe('The M3 run at the charge, without the curve'),
   ...checked,
