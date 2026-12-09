@@ -6,8 +6,7 @@ import { download } from '../lib/download.ts'
 import { controlSize } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 
-const saveCsv = (text: string, name: string) =>
-  download(new Blob([text], { type: 'text/csv;charset=utf-8' }), name)
+const saveCsv = (text: string, name: string) => download(new Blob([text], { type: 'text/csv;charset=utf-8' }), name)
 
 /** One row per time step, the units in the header; numbers only, no notice. */
 export function RunDownloads({

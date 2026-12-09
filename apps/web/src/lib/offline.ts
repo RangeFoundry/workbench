@@ -11,10 +11,7 @@ export const workbenchRecordsCache = `${workbenchCacheId}-records`
 /** The precaches of earlier builds at this scope; Serwist's own cleanup matches the scope as a substring, which also takes a nested edition's precache at `<scope>next/`. */
 export const outdatedPrecaches = (names: string[], scope: string, current: string) =>
   names.filter(
-    (name) =>
-      name.startsWith(`${workbenchCacheId}-precache-`) &&
-      name.endsWith(`-${scope}`) &&
-      name !== current,
+    (name) => name.startsWith(`${workbenchCacheId}-precache-`) && name.endsWith(`-${scope}`) && name !== current,
   )
 
 /** A cache of the worker an earlier edition registered at the site root, which this worker deletes on activate. */

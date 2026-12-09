@@ -7,14 +7,10 @@ export const recordIdRegex: RegExp = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 export const recordId: z.ZodString = z.string().regex(recordIdRegex)
 
 /** The pattern of {@link userId}: a lowercase UUID of version 1 to 8. */
-export const userIdRegex: RegExp =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+export const userIdRegex: RegExp = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 
 /** Id of a user record: a lowercase UUID, as `crypto.randomUUID()` returns it. */
-export const userId: z.ZodString = z
-  .string()
-  .regex(userIdRegex)
-  .describe('Id of a user record: a UUID.')
+export const userId: z.ZodString = z.string().regex(userIdRegex).describe('Id of a user record: a UUID.')
 
 /** Scope of a {@link Ref}: the git catalogue or the user's own records. */
 export type RefScope = 'catalogue' | 'user'
@@ -31,10 +27,7 @@ const refPattern = new RegExp(
  * carries no kind): `"catalogue:<record id>"` or `"user:<UUID>"`.
  */
 export const ref = (kind: string): z.ZodString =>
-  z
-    .string()
-    .regex(refPattern)
-    .describe(`Reference to a ${kind}: \`catalogue:<record id>\` or \`user:<UUID>\`.`)
+  z.string().regex(refPattern).describe(`Reference to a ${kind}: \`catalogue:<record id>\` or \`user:<UUID>\`.`)
 
 /** The scope and id of a reference text, or undefined when `text` is no reference. */
 export function parseRef(text: string): { scope: RefScope; id: string } | undefined {

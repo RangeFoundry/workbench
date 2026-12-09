@@ -78,10 +78,7 @@ describe('caliberCandidates', () => {
   })
 
   it("puts the user's class first without a hole size", () => {
-    expect(ids(caliberCandidates([nine, acp], undefined, new Set(['45-acp'])))).toEqual([
-      'pistol-45',
-      'pistol-9mm',
-    ])
+    expect(ids(caliberCandidates([nine, acp], undefined, new Set(['45-acp'])))).toEqual(['pistol-45', 'pistol-9mm'])
   })
 
   it('preselects nothing on a measured hole and puts the classes it fits first', () => {

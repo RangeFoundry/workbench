@@ -9,11 +9,7 @@ describe('drawing tokens', () => {
   const block = (prefix: string) => {
     const start = css.indexOf(`${prefix} {\n`)
     const body = css.slice(css.indexOf('{', start + prefix.length) + 1, css.indexOf('}', start))
-    return new Map(
-      [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(
-        ([, k, v = missing()]) => [k, v.trim()] as const,
-      ),
-    )
+    return new Map([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, k, v = missing()]) => [k, v.trim()] as const))
   }
   const luminance = (hex: string) => {
     const [r = missing(), g = missing(), b = missing()] = [1, 3, 5].map((k) => {
@@ -31,10 +27,7 @@ describe('drawing tokens', () => {
   const palette = (scheme: keyof typeof colors) =>
     Object.entries(colors[scheme]).map(([k, v]) => [`--${k}`, v as string] as const)
   const light = new Map([...palette('light'), ...block(':root')])
-  const dark = new Map([
-    ...palette('dark'),
-    ...block('@media screen {\n  :root[data-mantine-color-scheme="dark"]'),
-  ])
+  const dark = new Map([...palette('dark'), ...block('@media screen {\n  :root[data-mantine-color-scheme="dark"]')])
   for (const [theme, tokens] of [
     ['light', light],
     ['dark', dark],
@@ -54,10 +47,7 @@ describe('drawing tokens', () => {
     it(`gives every chart series 3:1 against the chart background (--page) in ${theme}`, () => {
       const bg = tokens.get('--page') as string
       for (let k = 1; k <= 6; k++)
-        expect(
-          ratio(tokens.get(`--series-${k}`) as string, bg),
-          `--series-${k}`,
-        ).toBeGreaterThanOrEqual(3)
+        expect(ratio(tokens.get(`--series-${k}`) as string, bg), `--series-${k}`).toBeGreaterThanOrEqual(3)
     })
   // Mantine's disabled fills: gray-2 in light, dark-6 in dark
   for (const [theme, tokens, fill] of [
@@ -85,10 +75,7 @@ describe('drawing tokens', () => {
     it(`gives each message variant 4.5:1 for its text on its fill in ${theme}`, () => {
       for (const variant of ['info', 'warn', 'error'])
         expect(
-          ratio(
-            tokens.get(`--${variant}-text`) as string,
-            tokens.get(`--${variant}-fill`) as string,
-          ),
+          ratio(tokens.get(`--${variant}-text`) as string, tokens.get(`--${variant}-fill`) as string),
           variant,
         ).toBeGreaterThanOrEqual(4.5)
     })
@@ -100,14 +87,7 @@ describe('drawing tokens', () => {
     for (const surface of ['--page', '--surface'])
       it(`gives text 4.5:1, the focus ring and the field border 3:1 on ${surface} in ${theme}`, () => {
         const ground = tokens.get(surface) as string
-        for (const text of [
-          '--ink',
-          '--muted',
-          '--link',
-          '--standard-cip',
-          '--error-text',
-          '--warn-text',
-        ])
+        for (const text of ['--ink', '--muted', '--link', '--standard-cip', '--error-text', '--warn-text'])
           expect(ratio(tokens.get(text) as string, ground), text).toBeGreaterThanOrEqual(4.5)
         for (const edge of ['--accent', '--control-line'])
           expect(ratio(tokens.get(edge) as string, ground), edge).toBeGreaterThanOrEqual(3)

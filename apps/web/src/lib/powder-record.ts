@@ -16,10 +16,7 @@ const matchesRecordValue = (from: number, si: number | undefined) =>
   si !== undefined && Math.abs(si - from) <= 1e-9 * Math.abs(from)
 
 /** Keys of the fields still holding the value a record filled (`origin`), not edited since. */
-export const unchangedFromRecord = (
-  origin: Record<string, number>,
-  values: Record<string, number | undefined>,
-) =>
+export const unchangedFromRecord = (origin: Record<string, number>, values: Record<string, number | undefined>) =>
   Object.entries(origin)
     .filter(([k, from]) => matchesRecordValue(from, values[k]))
     .map(([k]) => k)
@@ -171,10 +168,7 @@ interface FitTable {
 /** The fitted sources of a record with their training rows. */
 export function fitTables(p: Powder): FitTable[] {
   return (p.provenance?.sources ?? [])
-    .filter(
-      (s) =>
-        (s.kind ?? p.provenance?.kind) === 'fitted' && (!s.fields || s.fields.includes('interior')),
-    )
+    .filter((s) => (s.kind ?? p.provenance?.kind) === 'fitted' && (!s.fields || s.fields.includes('interior')))
     .map((s, _, all) => {
       const rows = /^(\d+) training rows/.exec(s.note ?? '')?.[1]
       // one table: the record's own count of the fit's rows and cartridges

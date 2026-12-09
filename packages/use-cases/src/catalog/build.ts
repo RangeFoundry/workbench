@@ -41,8 +41,7 @@ import {
   type SetSource,
 } from './types.ts'
 
-const byId = <T extends { id: string }>(list: readonly T[]) =>
-  Object.fromEntries(list.map((r) => [r.id, r]))
+const byId = <T extends { id: string }>(list: readonly T[]) => Object.fromEntries(list.map((r) => [r.id, r]))
 
 /** What the discipline order reads of a record. */
 const disciplineKey = (d: Discipline): DisciplineKey => ({ ...d, distanceMm: d.distance.value })
@@ -79,10 +78,7 @@ const mappingKey = (disciplines: Map<string, Discipline>, m: TargetMapping) => (
 /** The index lists of the competition records, each in its default order. */
 function competitionRows(
   source: CatalogueSource,
-): Pick<
-  CatalogueIndex,
-  'targetFaces' | 'federations' | 'disciplines' | 'targetMappings' | 'caliberClasses'
-> {
+): Pick<CatalogueIndex, 'targetFaces' | 'federations' | 'disciplines' | 'targetMappings' | 'caliberClasses'> {
   const federations = new Map(source.federations.map((f) => [f.id, f]))
   const mappedFaces = new Map<string, Discipline[]>()
   const disciplines = new Map(source.disciplines.map((d) => [d.id, d]))
@@ -94,12 +90,7 @@ function competitionRows(
   return {
     targetFaces: ordered(
       source.targetFaces,
-      (f) =>
-        targetFaceRow(
-          f,
-          mappedFaces.get(f.id) ?? [],
-          f.federation ? federations.get(f.federation) : undefined,
-        ),
+      (f) => targetFaceRow(f, mappedFaces.get(f.id) ?? [], f.federation ? federations.get(f.federation) : undefined),
       compareTargetFaces,
       (f) => f.id,
     ),
@@ -171,11 +162,7 @@ export function buildCatalogue(source: CatalogueSource): CatalogueData & { recor
       bullets: byKey(source.bullets.map((b) => bulletRow(b, maker(manufacturers, b)))),
       cases: byKey(
         source.cases.map((c) =>
-          caseRow(
-            c,
-            maker(manufacturers, { id: c.id, manufacturer: refId(c.manufacturer) }),
-            refId(c.cartridge),
-          ),
+          caseRow(c, maker(manufacturers, { id: c.id, manufacturer: refId(c.manufacturer) }), refId(c.cartridge)),
         ),
       ),
       ...competition,
@@ -197,8 +184,7 @@ function disciplineOf(disciplines: Map<string, Discipline>, m: { id: string; dis
 function relatedIn<T extends { id: string }>(base: readonly T[], keys: (record: T) => string[]) {
   const ids = new Map<string, string[]>()
   for (const r of base) for (const k of keys(r)) ids.set(k, [...(ids.get(k) ?? []), r.id])
-  return (record: T) =>
-    [...new Set(keys(record).flatMap((k) => ids.get(k) ?? []))].toSorted(compareKeys)
+  return (record: T) => [...new Set(keys(record).flatMap((k) => ids.get(k) ?? []))].toSorted(compareKeys)
 }
 
 /** The records that have not left their source. */
@@ -216,9 +202,7 @@ export function buildSetCatalogue(
   base: Pick<CatalogueSource, 'manufacturers' | 'powders' | 'bullets'>,
 ): SetData & { records: SetRecordFile } {
   const header: SetHeader = { format: catalogueFormat, derive: deriveVersion, set: source.set.id }
-  const manufacturers = new Map(
-    [...base.manufacturers, ...source.manufacturers].map((m) => [m.id, m]),
-  )
+  const manufacturers = new Map([...base.manufacturers, ...source.manufacturers].map((m) => [m.id, m]))
   const relatedBullets = relatedIn(base.bullets, bulletRelatedKeys)
   const relatedPowders = relatedIn(base.powders, powderRelatedKeys)
   const mark = <T>(row: IndexRow<T>, related: string[] = []): IndexRow<T> => ({
@@ -231,14 +215,10 @@ export function buildSetCatalogue(
       ...header,
       manufacturers: byKey(source.manufacturers.map((m) => mark(manufacturerRow(m)))),
       powders: byKey(
-        current(source.powders).map((p) =>
-          mark(powderRow(p, maker(manufacturers, p)), relatedPowders(p)),
-        ),
+        current(source.powders).map((p) => mark(powderRow(p, maker(manufacturers, p)), relatedPowders(p))),
       ),
       bullets: byKey(
-        current(source.bullets).map((b) =>
-          mark(bulletRow(b, maker(manufacturers, b)), relatedBullets(b)),
-        ),
+        current(source.bullets).map((b) => mark(bulletRow(b, maker(manufacturers, b)), relatedBullets(b))),
       ),
     },
     records: {

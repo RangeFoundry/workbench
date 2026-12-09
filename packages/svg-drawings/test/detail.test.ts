@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  type DetailSpec,
-  detailMargin,
-  detailSpecs,
-  detailWindow,
-} from '../src/cartridge/detail.ts'
+import { type DetailSpec, detailMargin, detailSpecs, detailWindow } from '../src/cartridge/detail.ts'
 import type { Profile } from '../src/cartridge/profile.ts'
 import { defined } from './defined.ts'
 

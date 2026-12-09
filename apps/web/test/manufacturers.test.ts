@@ -40,9 +40,7 @@ describe('user manufacturers', () => {
 
   it('finds a catalogue manufacturer before a user one of the same name', () => {
     const same = [newManufacturerRecord(uuid, 'Beta', new Date(0))]
-    expect(findManufacturer(knownManufacturers(catalogue, same), 'beta')?.ref).toBe(
-      'catalogue:beta',
-    )
+    expect(findManufacturer(knownManufacturers(catalogue, same), 'beta')?.ref).toBe('catalogue:beta')
   })
 
   it('leaves out a user manufacturer whose id is no UUID, which no reference can name', () => {
@@ -71,9 +69,9 @@ describe('user manufacturers', () => {
     const typed = (text: string) => referTo(known, text, () => uuid, new Date(0), false)
     expect(typed('Alpha Powder')).toBeUndefined()
     expect(typed('home loader')).toEqual({ ref: `user:${uuid}` })
-    expect(
-      referTo(knownManufacturers(catalogue, []), 'Alpha Powder', () => uuid, new Date(0), true),
-    ).toEqual({ ref: 'catalogue:alpha-powder' })
+    expect(referTo(knownManufacturers(catalogue, []), 'Alpha Powder', () => uuid, new Date(0), true)).toEqual({
+      ref: 'catalogue:alpha-powder',
+    })
   })
 
   it('names a reference of either scope', () => {

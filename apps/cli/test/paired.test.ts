@@ -9,9 +9,7 @@ const e = (row: number, cartridge: string, velocity: number, pressure?: number):
 })
 
 const rowsOf = (errors: number[]) =>
-  ['a', 'b', 'c'].flatMap((cartridge, k) =>
-    errors.map((error, i) => e(3 * k + i, cartridge, error)),
-  )
+  ['a', 'b', 'c'].flatMap((cartridge, k) => errors.map((error, i) => e(3 * k + i, cartridge, error)))
 
 describe('pairedChange', () => {
   it('compares the absolute errors of the rows both sides ran', () => {
@@ -55,9 +53,7 @@ describe('pairedChange', () => {
     const r = pairedChange([e(0, 'a', 0.03), e(1, 'b', 0.03)], [e(0, 'a', 0.01), e(1, 'b', 0.05)])
     expect(r.velocity?.median.change).toBeCloseTo(0, 12)
     // the standard deviation of that distribution is the root of 0.0002; 2,000 draws estimate it to about 2 %
-    expect(Math.abs((r.velocity?.median.standardError ?? 0) - Math.sqrt(0.0002))).toBeLessThan(
-      0.001,
-    )
+    expect(Math.abs((r.velocity?.median.standardError ?? 0) - Math.sqrt(0.0002))).toBeLessThan(0.001)
   })
 })
 
@@ -91,8 +87,7 @@ describe('pairedChange with estimated capacities', () => {
   })
 })
 
-const cartridgeRows = (name: string, first: number) =>
-  [0.01, -0.03, 0.05].map((error, i) => e(first + i, name, error))
+const cartridgeRows = (name: string, first: number) => [0.01, -0.03, 0.05].map((error, i) => e(first + i, name, error))
 
 describe('foldAggregate', () => {
   it('pools the absolute errors of every fold', () => {

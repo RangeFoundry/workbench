@@ -33,9 +33,7 @@ describe('range card', () => {
       'Time (s)',
       'Notes',
     ])
-    expect(rangeCardColumns(presetUnits('metric-grains'), {}, english.t)[2]).toBe(
-      'Elevation (mrad)',
-    )
+    expect(rangeCardColumns(presetUnits('metric-grains'), {}, english.t)[2]).toBe('Elevation (mrad)')
   })
 
   it('gives the holds in clicks and the wind brackets per 1 m/s and per 1 mph', () => {
@@ -82,9 +80,7 @@ describe('range card', () => {
       'Sight height': '40 mm',
       Wind: 'none',
     })
-    expect(defined(facts[3])[1]).toBe(
-      '15 °C, station pressure not given, altitude not given, humidity not given',
-    )
+    expect(defined(facts[3])[1]).toBe('15 °C, station pressure not given, altitude not given, humidity not given')
   })
 
   it('adds the zero air and the drag factor with its source, only when set', () => {
@@ -94,10 +90,7 @@ describe('range card', () => {
       Object.fromEntries(rangeCardFacts(si, 100, system, false, source, english.t))
     expect(names(shot)).not.toHaveProperty(['Zero air'])
     expect(names(shot)).not.toHaveProperty(['Drag factor'])
-    const set = names(
-      { ...shot, zeroTemperature: 308.15, dragFactor: 1.034 },
-      'Truing session of 2026-09-14',
-    )
+    const set = names({ ...shot, zeroTemperature: 308.15, dragFactor: 1.034 }, 'Truing session of 2026-09-14')
     // the zero air fields left empty show the shot's values
     expect(set['Zero air']).toBe('35 °C, station pressure 1013.3 hPa, humidity 50 %')
     expect(set['Drag factor']).toBe('103.4 %, Truing session of 2026-09-14')

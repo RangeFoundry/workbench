@@ -21,9 +21,7 @@ export const bulletKind: ChooserKind<BulletRow> = {
     title: msg('Choose a bullet'),
     close: msg('Close the bullet search'),
     search: msg('Search bullets'),
-    help: msg(
-      'Words of the manufacturer or name in any order, a caliber such as 308, a weight such as 168 or 10.9g',
-    ),
+    help: msg('Words of the manufacturer or name in any order, a caliber such as 308, a weight such as 168 or 10.9g'),
     column: msg('Bullet'),
     list: msg('Bullets'),
     preview: msg('Highlighted bullet'),
@@ -64,8 +62,7 @@ export const bulletKind: ChooserKind<BulletRow> = {
     {
       label: msg('Mass'),
       width: '5rem',
-      cell: (r, system, t) =>
-        r.mass === null ? t('n/a') : `${bulletCells(r, system).mass} ${system.mass.symbol}`,
+      cell: (r, system, t) => (r.mass === null ? t('n/a') : `${bulletCells(r, system).mass} ${system.mass.symbol}`),
     },
     {
       label: msg('BC'),
@@ -85,12 +82,7 @@ export const bulletKind: ChooserKind<BulletRow> = {
       [msg('Diameter'), cells.diameter],
       [msg('Mass'), row.mass === null ? undefined : `${cells.mass} ${system.mass.symbol}`],
       [msg('Length'), row.length === null ? undefined : `${cells.length} ${system.length.symbol}`],
-      [
-        msg('BC'),
-        bc
-          ? [bc, bc.other].flatMap((x) => (x ? [ballisticCoefficientText(x)] : [])).join(', ')
-          : undefined,
-      ],
+      [msg('BC'), bc ? [bc, bc.other].flatMap((x) => (x ? [ballisticCoefficientText(x)] : [])).join(', ') : undefined],
       [msg('Construction'), row.construction],
       [msg('Tip'), row.tipType],
       [msg('Country'), row.country],

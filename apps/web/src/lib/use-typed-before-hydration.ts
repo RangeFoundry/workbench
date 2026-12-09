@@ -5,9 +5,7 @@ export function useTypedBeforeHydration(setters: Record<string, (value: string) 
   const first = useRef(setters)
   useLayoutEffect(() => {
     for (const [name, set] of Object.entries(first.current)) {
-      const field = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-        `[name="${name}"]`,
-      )
+      const field = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`)
       if (field) set(field.value)
     }
   }, [])

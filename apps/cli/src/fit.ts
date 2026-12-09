@@ -1,9 +1,4 @@
-import {
-  fitPowderPooled,
-  type PooledSession,
-  PowderFitError,
-  type PowderFitReason,
-} from '@rangefoundry/ballistics'
+import { fitPowderPooled, type PooledSession, PowderFitError, type PowderFitReason } from '@rangefoundry/ballistics'
 import { compareKeys, fromSi, type Powder, toSi } from '@rangefoundry/schema'
 import { InputError, nth, percentile as sortedPercentile } from '@rangefoundry/statistics'
 import { DataError, Refusal } from './errors.ts'
@@ -82,9 +77,7 @@ interface PressureRun {
 function factorOf(pressure: PressureRun | undefined, row: Row) {
   const key = pressure && row.pressure !== undefined ? keyOf[pressure.by](row) : undefined
   // own keys only: a key named like an Object.prototype member has no factor
-  return pressure && key !== undefined && Object.hasOwn(pressure.factors, key)
-    ? pressure.factors[key]
-    : undefined
+  return pressure && key !== undefined && Object.hasOwn(pressure.factors, key) ? pressure.factors[key] : undefined
 }
 
 /** The median of `values`, at least one. */
@@ -176,12 +169,7 @@ const refusedAsInvalid =
 type Target = { id: string; record: number; start: number }
 
 /** The fit of one powder under `run` whose record burn coefficient is `target.record` and whose `records` start it at `target.start`, independent of the other powders, or why it failed. */
-function fitOne(
-  target: Target,
-  rows: readonly Row[],
-  records: Records,
-  run: FitRun,
-): Fitted | NotFitted {
+function fitOne(target: Target, rows: readonly Row[], records: Records, run: FitRun): Fitted | NotFitted {
   if (rows.length === 0) return 'noUsableRow'
   try {
     return fittedOf(target, rows, records, run)
@@ -214,18 +202,12 @@ function perDegreeOf(fit: ReturnType<typeof fitPowderPooled>) {
   // each rifle, lot or energy parameter has one prior row, so this is all rows, data and prior, over all rows minus all parameters
   const degrees =
     fit.degreesOfFreedom +
-    fit.parameters.filter((p) => p.kind === 'rifle' || p.kind === 'lot' || p.kind === 'energy')
-      .length
+    fit.parameters.filter((p) => p.kind === 'rifle' || p.kind === 'lot' || p.kind === 'energy').length
   return degrees > 0 ? fit.chiSquare / degrees : null
 }
 
 /** {@link fitOne} of a powder with rows, throwing a `PowderFitError` where its fit fails. */
-function fittedOf(
-  { id, record, start }: Target,
-  rows: readonly Row[],
-  records: Records,
-  run: FitRun,
-): Fitted {
+function fittedOf({ id, record, start }: Target, rows: readonly Row[], records: Records, run: FitRun): Fitted {
   const sessions = sessionsOf(id, rows, records, {
     velocity: run.velocitySigma,
     pressure: run.pressure,
@@ -322,9 +304,7 @@ function familyEnergyPriors(ids: readonly string[], used: readonly Used[], recor
   const families: Record<string, ReturnType<typeof centerOf>> = Object.fromEntries(
     [...new Set(reference.map(family))].toSorted(compareKeys).flatMap((name) => {
       const members = reference.filter((id) => family(id) === name)
-      return members.length >= familyMinimum
-        ? [[name, centerOf(members.map((id) => impetusOf(records, id)))]]
-        : []
+      return members.length >= familyMinimum ? [[name, centerOf(members.map((id) => impetusOf(records, id)))]] : []
     }),
   )
   const priors = new Map(
@@ -381,9 +361,7 @@ const best = (objective: readonly number[], pooled = 0) =>
   nth(
     objective
       .map((value, k) => ({ value, k }))
-      .toSorted(
-        (a, b) => a.value - b.value || Math.abs(a.k - pooled) - Math.abs(b.k - pooled) || a.k - b.k,
-      ),
+      .toSorted((a, b) => a.value - b.value || Math.abs(a.k - pooled) - Math.abs(b.k - pooled) || a.k - b.k),
     0,
   ).k
 
@@ -413,8 +391,7 @@ function familyExponents(
     throw new Refusal(
       'no powder was fitted at every exponent of the grid, so none can be chosen; fit without --exponent lists the powders not fitted at the record exponent',
     )
-  const sums = (of: readonly string[]) =>
-    fits.map((f) => of.reduce((s, id) => s + chiSquareOf(f, id), 0))
+  const sums = (of: readonly string[]) => fits.map((f) => of.reduce((s, id) => s + chiSquareOf(f, id), 0))
   const mean = sums(entered).map((s) => s / entered.length)
   const pooled = best(mean)
   const family = (id: string) => familyOf(records.powders.get(id))
@@ -428,19 +405,14 @@ function familyExponents(
   // every family of `ids` has a choice
   const k = (id: string) => entryOf(chosen, family(id)).k
   return {
-    fits: new Map(
-      ids.map((id): [string, Fitted | NotFitted] => [id, entryOf(nth(fits, k(id)), id)]),
-    ),
+    fits: new Map(ids.map((id): [string, Fitted | NotFitted] => [id, entryOf(nth(fits, k(id)), id)])),
     exponentOf: (id: string) => nth(exponentGrid, k(id)),
     summary: {
       grid: exponentGrid,
       shrinkage,
       pooled: nth(exponentGrid, pooled),
       families: Object.fromEntries(
-        [...chosen].map(([name, c]) => [
-          name,
-          { exponent: nth(exponentGrid, c.k), powders: c.powders },
-        ]),
+        [...chosen].map(([name, c]) => [name, { exponent: nth(exponentGrid, c.k), powders: c.powders }]),
       ),
     },
   }
@@ -602,12 +574,7 @@ function pressureFit(
 }
 
 /** The used rows of the `splits` with the peak pressure the model predicts at the record values, and the powders with interior parameters the rows name, sorted. */
-function usedAndIds(
-  rows: readonly Row[],
-  records: Records,
-  model: InteriorModel,
-  splits: readonly Split[],
-) {
+function usedAndIds(rows: readonly Row[], records: Records, model: InteriorModel, splits: readonly Split[]) {
   const used = outcomes(rows, records, model, splits).flatMap((o) =>
     'velocity' in o.prediction ? [{ row: o.row, pressure: o.prediction.pressure }] : [],
   )
@@ -627,8 +594,7 @@ function fitAtRecordEnergy(
   const { used, ids } = usedAndIds(rows, records, model, options.splits ?? ['training'])
   const energy = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
   const run = { model, velocitySigma: options.velocitySigma, energy: energy?.priors }
-  const fitAt = (more: Pick<FitRun, 'exponentOf' | 'pressure'> = {}) =>
-    fitEach(ids, used, records, { ...run, ...more })
+  const fitAt = (more: Pick<FitRun, 'exponentOf' | 'pressure'> = {}) => fitEach(ids, used, records, { ...run, ...more })
   // the family choice reads velocities only, so pressure rows move burn coefficients, not exponents
   const family =
     options.exponent === 'family'
@@ -659,8 +625,7 @@ function priorsOf(records: Records) {
     own.map((o) => o.impetus),
     0.5,
   )
-  if (pooled === undefined)
-    throw new DataError('--energy prior needs a powder record with a thermochemistry')
+  if (pooled === undefined) throw new DataError('--energy prior needs a powder record with a thermochemistry')
   return (powder: Powder): { value: number; prior: PriorKind } => {
     const impetus = powder.thermochemistry?.impetus.value
     if (impetus !== undefined) return { value: impetus, prior: 'own' }
@@ -685,8 +650,7 @@ function namedPriors(rows: readonly Row[], records: Records) {
 const priorLine = (n: Named) => `${n.powder.id}=${n.prior.value}`
 
 /** The `priorLines` a fit with `energy` `prior` of `rows` on `records` gives. */
-export const priorLines = (rows: readonly Row[], records: Records) =>
-  namedPriors(rows, records).map(priorLine)
+export const priorLines = (rows: readonly Row[], records: Records) => namedPriors(rows, records).map(priorLine)
 
 // the model's impetus is (gamma - 1) times its energy, so the prior fixes the impetus and the model's own gamma turns it into the energy
 const energyOf = (level: number, impetus: number, gamma: number) => (level * impetus) / (gamma - 1)
@@ -762,20 +726,14 @@ function objectiveOf(runs: readonly LevelRun[], pressured: readonly Row[]) {
     )
   const takesPart = runs.map((r) => Object.keys(r.fit.powders).length >= 0.9 * everFitted.size)
   if (!takesPart.includes(true))
-    throw new Refusal(
-      '--energy prior: no energy-level factor has 90 % of the powders fitted at any factor fitted',
-    )
+    throw new Refusal('--energy prior: no energy-level factor has 90 % of the powders fitted at any factor fitted')
   // the same rows at every factor, so a factor cannot win by losing the rows of a powder it fails to fit
   const common = pressured.flatMap((_, i) =>
     runs.every((r, k) => !takesPart[k] || r.logRatios[i] !== undefined) ? [i] : [],
   )
   if (common.length === 0)
-    throw new Refusal(
-      '--energy prior: no fitted powder has a training row with a pressure to compare',
-    )
-  const objective = runs.map((r, k) =>
-    takesPart[k] ? medianOf(common.flatMap((i) => r.logRatios[i] ?? [])) : null,
-  )
+    throw new Refusal('--energy prior: no fitted powder has a training row with a pressure to compare')
+  const objective = runs.map((r, k) => (takesPart[k] ? medianOf(common.flatMap((i) => r.logRatios[i] ?? [])) : null))
   return { objective, rows: common.length }
 }
 
@@ -814,11 +772,8 @@ function fitWithPrior(
   options: PowdersFitOptions,
 ): PowdersFit {
   const splits = options.splits ?? ['training']
-  const pressured = rows.filter(
-    (r) => r.pressure !== undefined && splits.includes(splitOf(r.cartridge)),
-  )
-  if (pressured.length === 0)
-    throw new DataError('--energy prior needs training rows that print a pressure in bar')
+  const pressured = rows.filter((r) => r.pressure !== undefined && splits.includes(splitOf(r.cartridge)))
+  if (pressured.length === 0) throw new DataError('--energy prior needs training rows that print a pressure in bar')
   const named = namedPriors(rows, records)
   const { velocitySigma, exponent } = options
   const at = {

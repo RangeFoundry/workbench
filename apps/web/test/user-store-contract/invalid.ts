@@ -13,9 +13,7 @@ export function invalidEntries({ store, reset }: UserStoreImplementation) {
     const { invalid } = validRecords([bad, badSheet])
     const exported = exportAllText([valid], [], invalid)
     if (!exported.ok) throw new Error(exported.reason)
-    const read = await parseFiles([
-      { name: 'all.json', bytes: new TextEncoder().encode(exported.text) },
-    ])
+    const read = await parseFiles([{ name: 'all.json', bytes: new TextEncoder().encode(exported.text) }])
     expect(read.records).toEqual([valid])
     expect(read.invalid).toEqual([bad, badSheet])
 

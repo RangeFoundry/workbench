@@ -19,8 +19,7 @@ function checkInteriorSource(
 ): string[] {
   const errors: string[] = []
   if (kind !== 'fitted') errors.push(`${at} supports interior but is not fitted`)
-  else if (!s.fields?.every(isInterior))
-    errors.push(`${at}: a fitted source supports only interior`)
+  else if (!s.fields?.every(isInterior)) errors.push(`${at}: a fitted source supports only interior`)
   else if (!powder.interior) errors.push(`${at}: fitted source without interior`)
   if (kind !== 'fitted') return errors
   if (!loadTables) return [...errors, ...publicFitFindings(s, at)]
@@ -63,9 +62,7 @@ export function checkFittedSources(powder: Powder, loadTables: LoadTables | unde
     }
     if (kind !== 'fitted' && !(covers && powder.interior)) return
     if (kind === 'fitted') fitted++
-    errors.push(
-      ...checkInteriorSource(s, `source ${i} ("${s.title}")`, kind, { powder, loadTables }),
-    )
+    errors.push(...checkInteriorSource(s, `source ${i} ("${s.title}")`, kind, { powder, loadTables }))
   })
   if (powder.interior && fitted === 0) errors.push('interior without a fitted source')
   return errors

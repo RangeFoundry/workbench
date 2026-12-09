@@ -109,10 +109,7 @@ function truingAnswer(error: TruingError): ErrorAnswer {
 /** `params` with a number JSON cannot hold (NaN, an infinity) written as JavaScript writes it. */
 const jsonParams = (params: object) =>
   Object.fromEntries(
-    Object.entries(params).map(([k, v]) => [
-      k,
-      typeof v === 'number' && !Number.isFinite(v) ? String(v) : v,
-    ]),
+    Object.entries(params).map(([k, v]) => [k, typeof v === 'number' && !Number.isFinite(v) ? String(v) : v]),
   )
 
 /** Whether the number `n` at `path` may stand: finite, or NaN (with `infinite` also infinite) at an `allowed` path. */
@@ -120,14 +117,8 @@ const numberAllowed = (n: number, path: string, allowed: RegExp | undefined, inf
   Number.isFinite(n) || ((infinite || Number.isNaN(n)) && allowed?.test(path) === true)
 
 /** The path of the first non-finite number in a result, undefined if none (null is allowed); `allowed` paths may hold NaN, and with `infinite` also an infinite number. */
-function nonFinite(
-  value: unknown,
-  path: string,
-  allowed?: RegExp,
-  infinite = false,
-): string | undefined {
-  if (typeof value === 'number')
-    return numberAllowed(value, path, allowed, infinite) ? undefined : path
+function nonFinite(value: unknown, path: string, allowed?: RegExp, infinite = false): string | undefined {
+  if (typeof value === 'number') return numberAllowed(value, path, allowed, infinite) ? undefined : path
   if (value === null || typeof value !== 'object') return undefined
   for (const [key, v] of Object.entries(value)) {
     const found = nonFinite(v, `${path}.${key}`, allowed, infinite)
@@ -140,7 +131,6 @@ function nonFinite(
 export function assertFinite<T>(response: T, allowed?: RegExp, infinite = false): T {
   const path = nonFinite(response, '', allowed, infinite)
   // extreme inputs inside the schema bounds can overflow, so this is answered as a client error
-  if (path !== undefined)
-    throw new UseCaseInputError({ code: 'resultNotFinite', params: { path: path.slice(1) } })
+  if (path !== undefined) throw new UseCaseInputError({ code: 'resultNotFinite', params: { path: path.slice(1) } })
   return response
 }

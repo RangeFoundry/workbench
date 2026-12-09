@@ -9,8 +9,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 
 const state = (page: Page) => page.locator('.file-state')
 const name = (page: Page) => page.getByRole('textbox', { name: 'Name', exact: true })
-const length = (page: Page, label: string) =>
-  page.getByRole('textbox', { name: `${label} (mm)`, exact: true })
+const length = (page: Page, label: string) => page.getByRole('textbox', { name: `${label} (mm)`, exact: true })
 
 /** Opens the record `title` from the Open menu's list of the browser's records of `kind`. */
 async function openKept(page: Page, kind: string, title: string) {
@@ -19,9 +18,7 @@ async function openKept(page: Page, kind: string, title: string) {
   await page.getByRole('button', { name: title, exact: true }).click()
 }
 
-test('the bullet designer keeps the draft through a reload, and New starts a blank one', async ({
-  page,
-}) => {
+test('the bullet designer keeps the draft through a reload, and New starts a blank one', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   await name(page).fill('Kept 168')
   const diameter = page.getByRole('textbox', { name: /Diameter \(mm\)$/ })
@@ -55,8 +52,7 @@ const records = (page: Page) =>
   )
 
 /** How many records of `kind` the browser holds. */
-const count = async (page: Page, kind: string) =>
-  (await records(page)).filter((r) => r.kind === kind).length
+const count = async (page: Page, kind: string) => (await records(page)).filter((r) => r.kind === kind).length
 
 test('a bullet started from a catalogue link is kept only from its first edit, also after a reload', async ({
   page,
@@ -95,9 +91,7 @@ const stored = async (page: Page) => {
   const all = await records(page)
   return {
     note: all.find((r) => r.id === caseId)?.data.note,
-    capacities: all
-      .filter((r) => r.kind === 'caseCapacity')
-      .map((r) => r.data.waterCapacity?.value),
+    capacities: all.filter((r) => r.kind === 'caseCapacity').map((r) => r.data.waterCapacity?.value),
   }
 }
 
@@ -119,9 +113,7 @@ async function openLot7(page: Page) {
   await expect(name(page)).toHaveValue('Lot 7')
 }
 
-test('the brass group editor keeps an edit of a stored group through a reload', async ({
-  page,
-}) => {
+test('the brass group editor keeps an edit of a stored group through a reload', async ({ page }) => {
   await openLot7(page)
   const notes = page.getByRole('textbox', { name: 'Notes' })
   const capacity = page.getByRole('textbox', { name: /^Water capacity/ })
@@ -136,9 +128,7 @@ test('the brass group editor keeps an edit of a stored group through a reload', 
   await expect(capacity).toHaveValue('3.55')
 })
 
-test('the brass group editor asks before New drops an edit the browser does not keep', async ({
-  page,
-}) => {
+test('the brass group editor asks before New drops an edit the browser does not keep', async ({ page }) => {
   await openLot7(page)
   const notes = page.getByRole('textbox', { name: 'Notes' })
   // a group without a name is not a record: the note is not kept
@@ -153,9 +143,7 @@ test('the brass group editor asks before New drops an edit the browser does not 
   await expect(notes).toHaveValue('Annealed')
 })
 
-test('the brass group editor asks before a new group without a cartridge is left', async ({
-  page,
-}) => {
+test('the brass group editor asks before a new group without a cartridge is left', async ({ page }) => {
   await gotoHydrated(page, '/cases/editor')
   await name(page).fill('Lot 8')
   await followNav(page, 'Database')

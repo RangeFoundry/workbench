@@ -54,8 +54,7 @@ const entries: [ShootingLogRecord, ShootingLogRecord, ShootingLogRecord] = [
 ]
 
 const names: LogNames = {
-  firearm: (ref) =>
-    ({ [`user:${rifle}`]: 'Bench rifle', [`user:${pistol}`]: 'Club pistol' })[ref ?? ''] ?? '',
+  firearm: (ref) => ({ [`user:${rifle}`]: 'Bench rifle', [`user:${pistol}`]: 'Club pistol' })[ref ?? ''] ?? '',
   load: (ref) => (ref === `user:${load}` ? 'Load A' : ''),
   discipline: (ref) => ref ?? '',
   event: () => '',
@@ -80,11 +79,7 @@ const firearm = (data: Record<string, unknown> = {}) =>
 describe('the log list', () => {
   it('sorts the entries by date and leaves out the other kinds', () => {
     const records: UserRecord[] = [entries[0], firearm(), entries[1], entries[2]]
-    expect(logEntries(records).map((r) => r.data.date)).toEqual([
-      '2025-11-02',
-      '2026-03-14',
-      '2026-07-01',
-    ])
+    expect(logEntries(records).map((r) => r.data.date)).toEqual(['2025-11-02', '2026-03-14', '2026-07-01'])
   })
 
   it('lists the years latest first', () => {
@@ -92,8 +87,7 @@ describe('the log list', () => {
   })
 
   it('filters by firearm, year and an inclusive day range', () => {
-    const kept = (f: Parameters<typeof inFilter>[1]) =>
-      entries.filter((r) => inFilter(r, f)).map((r) => r.data.date)
+    const kept = (f: Parameters<typeof inFilter>[1]) => entries.filter((r) => inFilter(r, f)).map((r) => r.data.date)
     expect(kept({ firearms: [pistol] })).toEqual(['2025-11-02', '2026-07-01'])
     expect(kept({ years: ['2026'] })).toEqual(['2026-03-14', '2026-07-01'])
     expect(kept({ from: '2026-03-14', to: '2026-07-01' })).toEqual(['2026-03-14', '2026-07-01'])
@@ -103,12 +97,8 @@ describe('the log list', () => {
   })
 
   it('names an entry after its day and firearm, else its place', () => {
-    expect(entryName({ date: '2026-03-14', rounds: 1 }, 'Bench rifle')).toBe(
-      '2026-03-14 Bench rifle',
-    )
-    expect(entryName({ date: '2026-03-14', rounds: 1, place: 'Club' }, undefined)).toBe(
-      '2026-03-14 Club',
-    )
+    expect(entryName({ date: '2026-03-14', rounds: 1 }, 'Bench rifle')).toBe('2026-03-14 Bench rifle')
+    expect(entryName({ date: '2026-03-14', rounds: 1, place: 'Club' }, undefined)).toBe('2026-03-14 Club')
     expect(entryName({ date: '2026-03-14', rounds: 1 }, undefined)).toBe('2026-03-14')
   })
 
@@ -134,9 +124,11 @@ describe('the entry form', () => {
         confirmation: { by: '  ', date: '2026-10-12' },
       }),
     ).toEqual({ date: '2026-10-12', rounds: 5 })
-    expect(
-      cleanEntry({ date: '2026-10-12', rounds: 5, confirmation: { by: ' Range officer ' } }),
-    ).toEqual({ date: '2026-10-12', rounds: 5, confirmation: { by: 'Range officer' } })
+    expect(cleanEntry({ date: '2026-10-12', rounds: 5, confirmation: { by: ' Range officer ' } })).toEqual({
+      date: '2026-10-12',
+      rounds: 5,
+      confirmation: { by: 'Range officer' },
+    })
   })
 
   it('says why an entry cannot be saved', () => {
@@ -153,9 +145,9 @@ describe('the entry form', () => {
     expect(entryProblem({ date: '2026-10-12', rounds: 100001 })).toMatchObject({
       id: 'log.outOfRange',
     })
-    expect(
-      entryProblem({ date: '2026-10-12', rounds: 5, load: `user:${load}`, ammunition: 'X' }),
-    ).toMatchObject({ id: 'log.loadOrAmmunition' })
+    expect(entryProblem({ date: '2026-10-12', rounds: 5, load: `user:${load}`, ammunition: 'X' })).toMatchObject({
+      id: 'log.loadOrAmmunition',
+    })
   })
 })
 
@@ -188,9 +180,7 @@ describe('export', () => {
   })
 
   it('names the files after the day', () => {
-    expect(logFileName('csv', new Date(2026, 9, 12, 12))).toBe(
-      'rangefoundry-shooting-log-2026-10-12.csv',
-    )
+    expect(logFileName('csv', new Date(2026, 9, 12, 12))).toBe('rangefoundry-shooting-log-2026-10-12.csv')
   })
 })
 
@@ -202,9 +192,7 @@ describe('the round count of an entry', () => {
     expect(entryRoundsDue(f, ids[0], 30)).toBe(30)
     const once = withEntryRounds(f, ids[0], 30, now)
     expect(once?.kind === 'firearm' && once.data.roundCount).toBe(1030)
-    expect(once?.kind === 'firearm' && once.data.countedSessions).toEqual([
-      { session: `user:${ids[0]}`, rounds: 30 },
-    ])
+    expect(once?.kind === 'firearm' && once.data.countedSessions).toEqual([{ session: `user:${ids[0]}`, rounds: 30 }])
     // saved again unchanged: nothing due, the record is left
     expect(once && entryRoundsDue(once, ids[0], 30)).toBe(0)
     expect(once && withEntryRounds(once, ids[0], 30, now)).toBeUndefined()
@@ -216,9 +204,7 @@ describe('the round count of an entry', () => {
   it('offers nothing again for an entry saved after 300 other entries were counted', () => {
     let f = defined(withEntryRounds(firearm({ roundCount: 1000 }), ids[0], 30, now))
     for (let i = 1; i <= 300; i++)
-      f = defined(
-        withEntryRounds(f, `00000000-0000-4000-9000-${String(i).padStart(12, '0')}`, 1, now),
-      )
+      f = defined(withEntryRounds(f, `00000000-0000-4000-9000-${String(i).padStart(12, '0')}`, 1, now))
     expect(f.kind === 'firearm' && f.data.roundCount).toBe(1330)
     expect(entryRoundsDue(f, ids[0], 30)).toBe(0)
     expect(withEntryRounds(f, ids[0], 30, now)).toBeUndefined()
@@ -234,12 +220,8 @@ describe('the round count of an entry', () => {
     expect(both.kind === 'firearm' && both.data.roundCount).toBe(1070)
     expect(both.kind === 'firearm' && eventRoundsDue(both.data, event, 60, entryRefs)).toBe(0)
     // the entry first: the event offers only the rounds beyond it
-    const afterEntry = defined(
-      withEntryRounds(firearm({ roundCount: 1000 }), ids[0], 50, now, event),
-    )
-    expect(
-      afterEntry.kind === 'firearm' && eventRoundsDue(afterEntry.data, event, 60, entryRefs),
-    ).toBe(10)
+    const afterEntry = defined(withEntryRounds(firearm({ roundCount: 1000 }), ids[0], 50, now, event))
+    expect(afterEntry.kind === 'firearm' && eventRoundsDue(afterEntry.data, event, 60, entryRefs)).toBe(10)
     const other = defined(withEventRounds(afterEntry, event, 60, 60, now, entryRefs))
     expect(other.kind === 'firearm' && other.data.roundCount).toBe(1060)
     expect(entryRoundsDue(other, ids[0], 50, event)).toBe(0)

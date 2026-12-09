@@ -20,14 +20,8 @@ describe('movingTargetLead', () => {
   })
 
   it('leads to the left for a target crossing to the left, and by the sine of other headings', () => {
-    expect(movingTargetLead({ speed: 2, heading: -Math.PI / 2 }, 400, 0.6).lateral).toBeCloseTo(
-      -1.2,
-      12,
-    )
-    expect(movingTargetLead({ speed: 2, heading: Math.PI / 6 }, 400, 0.6).lateral).toBeCloseTo(
-      0.6,
-      12,
-    )
+    expect(movingTargetLead({ speed: 2, heading: -Math.PI / 2 }, 400, 0.6).lateral).toBeCloseTo(-1.2, 12)
+    expect(movingTargetLead({ speed: 2, heading: Math.PI / 6 }, 400, 0.6).lateral).toBeCloseTo(0.6, 12)
   })
 
   it('refuses a negative speed, a range of 0 and a negative time of flight', () => {

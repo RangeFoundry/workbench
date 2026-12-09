@@ -12,10 +12,7 @@ const i18n = setupI18n({ locale: 'en', messages: uiMessages })
 export default function UiEmbed({ children }: { children: ReactNode }): ReactNode {
   const { colorMode } = useColorMode()
   // forceColorScheme writes the scheme to <html> and keeps it there; a layout cleanup runs before the next page's embed writes its own
-  useLayoutEffect(
-    () => () => document.documentElement.removeAttribute('data-mantine-color-scheme'),
-    [],
-  )
+  useLayoutEffect(() => () => document.documentElement.removeAttribute('data-mantine-color-scheme'), [])
   return (
     <div className="ui-embed">
       <UiProvider i18n={i18n} forceColorScheme={colorMode}>

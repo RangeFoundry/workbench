@@ -10,9 +10,7 @@ import { run } from '../src/main.ts'
 import { fixtureRoot } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const root = join(import.meta.dirname, '../../..')
@@ -86,18 +84,11 @@ describe('run offline', () => {
   })
 
   it('has a committed example equal to the route example', () => {
-    expect(JSON.parse(readFileSync(example, 'utf8'))).toEqual(
-      defined(operation('interior')).example,
-    )
+    expect(JSON.parse(readFileSync(example, 'utf8'))).toEqual(defined(operation('interior')).example)
   })
 
   it('refuses a body the schema rejects, with the issues', async () => {
-    const { code, stderr } = await cli([
-      'run',
-      'interior',
-      '--input',
-      bodyFile('bad', { model: 'm3' }),
-    ])
+    const { code, stderr } = await cli(['run', 'interior', '--input', bodyFile('bad', { model: 'm3' })])
     expect(code).toBe(65)
     const error = errorOf(stderr)
     expect(error.kind).toBe('data')
@@ -117,12 +108,7 @@ describe('run offline: refusals of the route and the run', () => {
       target: Record<string, unknown>
     }
     body.target = { kind: 'muzzleVelocity', value: 9000 }
-    const { code, stderr } = await cli([
-      'run',
-      'interior/charge-target',
-      '--input',
-      bodyFile('unreachable', body),
-    ])
+    const { code, stderr } = await cli(['run', 'interior/charge-target', '--input', bodyFile('unreachable', body)])
     expect(code).toBe(1)
     const error = errorOf(stderr)
     expect(error.kind).toBe('refused')
@@ -160,14 +146,7 @@ describe('run offline: the records', () => {
     const records = join(dir, 'records')
     mkdirSync(join(records, 'powders'), { recursive: true })
     writeFileSync(join(records, 'powders', 'broken.json'), '{}')
-    const { code, stderr } = await cli([
-      'run',
-      'interior',
-      '--input',
-      example,
-      '--records',
-      records,
-    ])
+    const { code, stderr } = await cli(['run', 'interior', '--input', example, '--records', records])
     expect(code).toBe(0)
     expect(stderr).toMatch(/^\d+ problem\(s\) in the records/)
   })
@@ -176,14 +155,7 @@ describe('run offline: the records', () => {
     const records = join(dir, 'unparsed')
     mkdirSync(join(records, 'powders'), { recursive: true })
     writeFileSync(join(records, 'powders', 'broken.json'), '{ not json')
-    const { code, stderr } = await cli([
-      'run',
-      'interior',
-      '--input',
-      example,
-      '--records',
-      records,
-    ])
+    const { code, stderr } = await cli(['run', 'interior', '--input', example, '--records', records])
     expect(code).toBe(65)
     expect(errorOf(stderr)).toMatchObject({ kind: 'data', files: ['powders/broken.json'] })
   })
@@ -202,24 +174,12 @@ describe('run offline: the records', () => {
 
 describe('run offline: bad input', () => {
   it.each([
-    [
-      ['run', 'nothing', '--input', example],
-      'unknown operation nothing: one of exterior/trajectory',
-      64,
-    ],
+    [['run', 'nothing', '--input', example], 'unknown operation nothing: one of exterior/trajectory', 64],
     [['run', 'interior'], 'usage: rangefoundry run', 64],
     [['run', 'interior', 'extra', '--input', example], 'usage: rangefoundry run', 64],
-    [
-      ['run', 'interior', '--input', join(dir, 'missing.json')],
-      'the --input cannot be read: ENOENT',
-      66,
-    ],
+    [['run', 'interior', '--input', join(dir, 'missing.json')], 'the --input cannot be read: ENOENT', 66],
     [['run', 'interior', '--input', bodyFile('text', 'not json')], 'the --input is not JSON', 65],
-    [
-      ['run', 'interior', '--input', example, '--records', join(dir, 'none')],
-      'the --records path',
-      66,
-    ],
+    [['run', 'interior', '--input', example, '--records', join(dir, 'none')], 'the --records path', 66],
     [['operations', '--input', example], "Unknown option '--input'", 64],
   ])('refuses %j as bad input', async (args, message, exit) => {
     const { code, stderr } = await cli(args)

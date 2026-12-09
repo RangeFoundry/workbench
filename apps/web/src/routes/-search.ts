@@ -14,8 +14,7 @@ export function parseSearch(search: string): Record<string, string | string[]> {
 export function stringifySearch(search: Record<string, unknown>): string {
   const p = new URLSearchParams()
   for (const [key, value] of Object.entries(search)) {
-    for (const v of Array.isArray(value) ? value : [value])
-      if (v !== undefined) p.append(key, String(v))
+    for (const v of Array.isArray(value) ? value : [value]) if (v !== undefined) p.append(key, String(v))
   }
   // encoded as `URLSearchParams` writes it: Start's server redirects a request whose query the router writes otherwise
   const written = p.toString()

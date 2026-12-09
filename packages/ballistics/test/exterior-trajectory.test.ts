@@ -4,12 +4,7 @@ import { dragTables } from '../src/drag-tables.ts'
 import { airAt, airDensity, speedOfSound } from '../src/exterior/atmosphere.ts'
 import { dragCoefficient } from '../src/exterior/drag.ts'
 import { aerodynamicJump } from '../src/exterior/stability.ts'
-import {
-  earthRotation,
-  earthRotationRate,
-  normalGravity,
-  radPerMrad,
-} from '../src/exterior/trajectory.ts'
+import { earthRotation, earthRotationRate, normalGravity, radPerMrad } from '../src/exterior/trajectory.ts'
 import {
   type BallisticCoefficientBand,
   type DragTable,
@@ -95,8 +90,7 @@ function parabola(th: number, range: number) {
 }
 
 /** The largest difference of two vectors. */
-const maxDifference = (a: number[], b: number[]) =>
-  Math.max(...a.map((x, i) => Math.abs(x - nth(b, i))))
+const maxDifference = (a: number[], b: number[]) => Math.max(...a.map((x, i) => Math.abs(x - nth(b, i))))
 
 /** The impact at 1000 m of the base shot fired at a site. */
 const siteImpact = (latitude?: number, azimuth?: number) =>
@@ -280,8 +274,7 @@ describe('drag only, one dimension, on table nodes', () => {
       [100, 400],
       { ...flat, relativeTolerance: 1e-10 },
     )
-    for (const q of r.points)
-      expect(Math.abs(q.velocity / (850 * Math.exp(-k * q.range)) - 1)).toBeLessThan(1e-8)
+    for (const q of r.points) expect(Math.abs(q.velocity / (850 * Math.exp(-k * q.range)) - 1)).toBeLessThan(1e-8)
   })
 })
 
@@ -436,10 +429,7 @@ describe('wind', () => {
       flat,
     )
     for (const q of r.points)
-      expect(q.mach).toBeCloseTo(
-        (q.velocity + 20) / speedOfSound(airAt(base.air, q.heightAboveFiringPoint)),
-        12,
-      )
+      expect(q.mach).toBeCloseTo((q.velocity + 20) / speedOfSound(airAt(base.air, q.heightAboveFiringPoint)), 12)
   })
 })
 
@@ -477,8 +467,7 @@ describe('wind from either side and calm segments', () => {
       expect(Math.abs(p.height - q.height)).toBeLessThan(1e-12)
       expect(p.windage).toBe(q.windage)
     }
-    for (const [p, q] of pairs.filter(([point]) => point.range > 500))
-      expect(p.windage).toBeLessThan(q.windage - 1e-3)
+    for (const [p, q] of pairs.filter(([point]) => point.range > 500)) expect(p.windage).toBeLessThan(q.windage - 1e-3)
   })
 })
 
@@ -517,10 +506,7 @@ describe('wind segments at a look angle', () => {
   it('keeps wind horizontal at any look angle', () => {
     const up = { ...stillShot, lookAngle: Math.PI / 2 }
     const calm = trajectory(up, [500])
-    const head = trajectory(
-      { ...up, wind: [{ endDistance: Infinity, speed: 10, fromDirection: 0 }] },
-      [500],
-    )
+    const head = trajectory({ ...up, wind: [{ endDistance: Infinity, speed: 10, fromDirection: 0 }] }, [500])
     expect(nth(head.points, 0).windage).toBe(0)
     expect(nth(head.points, 0).height - nth(calm.points, 0).height).toBeGreaterThan(0.01)
   })
@@ -531,12 +517,8 @@ describe('Earth rotation', () => {
     const c = Math.cos(45 * deg)
     const s = Math.sin(45 * deg)
     expect(maxDifference(earthRotation(45 * deg, 0), [omega * c, omega * s, 0])).toBeLessThan(1e-18)
-    expect(
-      maxDifference(earthRotation(45 * deg, 90 * deg), [0, omega * s, -omega * c]),
-    ).toBeLessThan(1e-18)
-    expect(
-      maxDifference(earthRotation(-45 * deg, 180 * deg), [-omega * c, -omega * s, 0]),
-    ).toBeLessThan(1e-18)
+    expect(maxDifference(earthRotation(45 * deg, 90 * deg), [0, omega * s, -omega * c])).toBeLessThan(1e-18)
+    expect(maxDifference(earthRotation(-45 * deg, 180 * deg), [-omega * c, -omega * s, 0])).toBeLessThan(1e-18)
   })
 
   it('matches the first-order perturbation of the vacuum parabola', () => {
@@ -606,12 +588,8 @@ describe('Earth rotation of a vertical shot and what it leaves out', () => {
     const none = trajectory(base, [500])
     expect(none.omitted).toContain('coriolis')
     expect(trajectory(base, [500], { coriolis: false }).points).toEqual(none.points)
-    expect(
-      trajectory({ ...base, site: { latitude: 0.8 } }, [500], { coriolis: false }).points,
-    ).toEqual(none.points)
-    expect(trajectory({ ...base, site: { latitude: 0.8 } }, [500]).omitted).toContain(
-      'coriolisVertical',
-    )
+    expect(trajectory({ ...base, site: { latitude: 0.8 } }, [500], { coriolis: false }).points).toEqual(none.points)
+    expect(trajectory({ ...base, site: { latitude: 0.8 } }, [500]).omitted).toContain('coriolisVertical')
     expect(earthRotation(0.8)).toEqual([0, earthRotationRate * Math.sin(0.8), 0])
   })
 
@@ -646,8 +624,7 @@ describe('Earth rotation with drag', () => {
       firearm: { sightHeight: 0 },
       site: { latitude: 45 * deg, azimuth: 60 * deg },
     }
-    for (const q of trajectory(shot, [300, 1000, 2000], { gravity: 0, relativeTolerance: 1e-10 })
-      .points) {
+    for (const q of trajectory(shot, [300, 1000, 2000], { gravity: 0, relativeTolerance: 1e-10 }).points) {
       const t = q.time
       const integral = ((1 + a * t) * Math.log(1 + a * t) - a * t) / (a * k)
       const lag = t * q.range - integral
@@ -671,9 +648,7 @@ describe('Earth rotation by hemisphere and azimuth', () => {
     expect(Math.abs(siteImpact(45 * deg, 180 * deg).height - off.height)).toBeLessThan(1e-4)
     // the azimuth enters the lateral deflection only through the horizontal rotation component
     for (const azimuth of [90, 180, 270])
-      expect(Math.abs(siteImpact(45 * deg, azimuth * deg).windage - north.windage)).toBeLessThan(
-        2e-3,
-      )
+      expect(Math.abs(siteImpact(45 * deg, azimuth * deg).windage - north.windage)).toBeLessThan(2e-3)
   })
 })
 
@@ -687,12 +662,7 @@ describe('convergence', () => {
     const f = (y: number[]) => {
       const air = airAt(base.air, nth(y, 1))
       const v = Math.hypot(nth(y, 3), nth(y, 4), nth(y, 5))
-      const k =
-        ((Math.PI / 8) *
-          airDensity(air) *
-          dragCoefficient(dragTables.G7, v / speedOfSound(air)) *
-          v) /
-        s
+      const k = ((Math.PI / 8) * airDensity(air) * dragCoefficient(dragTables.G7, v / speedOfSound(air)) * v) / s
       return [nth(y, 3), nth(y, 4), nth(y, 5), -k * nth(y, 3), -k * nth(y, 4) - g, -k * nth(y, 5)]
     }
     const hs = base.firearm.sightHeight
@@ -712,9 +682,7 @@ describe('convergence', () => {
       const k2 = f(axpy(y, k1, dt / 2))
       const k3 = f(axpy(y, k2, dt / 2))
       const k4 = f(axpy(y, k3, dt))
-      const next = y.map(
-        (yi, i) => yi + (dt / 6) * (nth(k1, i) + 2 * nth(k2, i) + 2 * nth(k3, i) + nth(k4, i)),
-      )
+      const next = y.map((yi, i) => yi + (dt / 6) * (nth(k1, i) + 2 * nth(k2, i) + 2 * nth(k3, i) + nth(k4, i)))
       while (j < ranges.length && nth(next, 0) >= nth(ranges, j)) {
         const w = (nth(ranges, j) - nth(y, 0)) / (nth(next, 0) - nth(y, 0))
         const height = nth(y, 1) + w * (nth(next, 1) - nth(y, 1))
@@ -940,9 +908,7 @@ describe('outputs along the drag table and stops', () => {
       lookAngle: -Math.PI / 2,
     }
     const q = nth(trajectory(shot, [1500], { coriolis: false }).points, 0)
-    const terminal = Math.sqrt(
-      (8 * mass * g) / (airDensity(base.air) * 0.3 * Math.PI * diameter ** 2),
-    )
+    const terminal = Math.sqrt((8 * mass * g) / (airDensity(base.air) * 0.3 * Math.PI * diameter ** 2))
     expect(q.mach).toBeGreaterThan(0.25)
     expect(q.velocity).toBeLessThan(terminal)
   })
@@ -951,15 +917,9 @@ describe('outputs along the drag table and stops', () => {
     const timed = trajectory(base, [1500], { maxTime: 0.5 })
     expect(timed.stop).toBe('maxTime')
     expect(timed.points).toEqual([])
-    const high = trajectory(
-      { ...base, air: standardAtmosphere(10900), lookAngle: 60 * deg },
-      [2000],
-    )
+    const high = trajectory({ ...base, air: standardAtmosphere(10900), lookAngle: 60 * deg }, [2000])
     expect(high.stop).toBe('atmosphere')
-    const low = trajectory(
-      { ...base, air: standardAtmosphere(-4900), lookAngle: -60 * deg },
-      [2000],
-    )
+    const low = trajectory({ ...base, air: standardAtmosphere(-4900), lookAngle: -60 * deg }, [2000])
     expect(low.stop).toBe('atmosphere')
   })
 })
@@ -1002,10 +962,7 @@ const steppedG1 = (k: number, w: number, f = 1.2): DragTable => [
 ]
 
 /** The shot of the case with `drag`, zeroed at 100 m unless `rest` says otherwise. */
-const g1Shot = (
-  drag: TrajectoryInput['projectile']['drag'],
-  rest: Partial<TrajectoryInput> = {},
-): TrajectoryInput => ({
+const g1Shot = (drag: TrajectoryInput['projectile']['drag'], rest: Partial<TrajectoryInput> = {}): TrajectoryInput => ({
   projectile: { mass: nearCase.mass, diameter: nearCase.diameter, drag },
   muzzleVelocity: 850,
   firearm: { sightHeight: 0.04 },
@@ -1033,12 +990,7 @@ const fallingRisingShot = (c: DragTable): TrajectoryInput => ({
 
 /** The velocity at 1000 m of the G1 shot with these BC bands. */
 const bandedVelocity = (bands: BallisticCoefficientBand[]) =>
-  at1000(
-    g1Shot(
-      { kind: 'bc', model: 'G1', bands },
-      { zero: { elevationAngle: 0.002, windageAngle: 0 } },
-    ),
-  ).velocity
+  at1000(g1Shot({ kind: 'bc', model: 'G1', bands }, { zero: { elevationAngle: 0.002, windageAngle: 0 } })).velocity
 
 /** The windage at 1000 m of the G1 shot in these wind segments. */
 const windageAt1000 = (wind: WindSegment[]) =>
@@ -1112,9 +1064,7 @@ describe('boundaries closer than the event resolution', () => {
     const k = ownG1.findIndex(([m]) => m === 2.15)
     expect(2.15 + 2 ** -51).toBe(nextDouble(2.15))
     const ref = at1000(g1Shot({ kind: 'curve', curve: ownG1 })).velocity
-    const v = at1000(
-      g1Shot({ kind: 'curve', curve: withExtraNode(ownG1, k, nextDouble(2.15)) }),
-    ).velocity
+    const v = at1000(g1Shot({ kind: 'curve', curve: withExtraNode(ownG1, k, nextDouble(2.15)) })).velocity
     expect(Math.abs(ref - 366.65)).toBeLessThan(0.01)
     expect(Math.abs(v / ref - 1)).toBeLessThan(1e-9)
   })
@@ -1126,9 +1076,7 @@ describe('boundaries closer than the event resolution', () => {
     ownG1.forEach(([m], k) => {
       if (m <= 1.1 || m >= 2.45) return
       for (const at of [nextDouble(m), nextDouble(nextDouble(m))]) {
-        const v = at1000(
-          g1Shot({ kind: 'curve', curve: withExtraNode(ownG1, k, at) }, bore),
-        ).velocity
+        const v = at1000(g1Shot({ kind: 'curve', curve: withExtraNode(ownG1, k, at) }, bore)).velocity
         worst = Math.max(worst, Math.abs(v / ref - 1))
       }
     })
@@ -1176,8 +1124,7 @@ describe('boundaries closer than the event resolution as the Mach number turns',
         ranges,
         nearCase.o,
       ).points
-      for (const [i, p] of t.entries())
-        expect(Math.abs(p.velocity - nth(ref, i).velocity)).toBeLessThan(1e-6)
+      for (const [i, p] of t.entries()) expect(Math.abs(p.velocity - nth(ref, i).velocity)).toBeLessThan(1e-6)
     }
   })
 })
@@ -1228,10 +1175,7 @@ describe('boundaries closer than the event resolution at a BC threshold', () => 
       if (m <= 1.1 || m >= 2.45) continue
       for (let j = -3; j <= 3; j++) {
         const s = m * a * (1 + j * 1e-12)
-        worst = Math.max(
-          worst,
-          Math.abs(thresholdVelocity(s) / thresholdVelocity(s * (1 + 1e-6)) - 1),
-        )
+        worst = Math.max(worst, Math.abs(thresholdVelocity(s) / thresholdVelocity(s * (1 + 1e-6)) - 1))
       }
     }
     expect(worst).toBeLessThan(1e-6)
@@ -1253,10 +1197,7 @@ describe('boundaries closer than the event resolution at a BC threshold', () => 
     const ref = windChangeFlight({
       kind: 'curve',
       curve: [
-        ...dragTables.G1.filter(([m]) => m < ms).map(([m]): [number, number] => [
-          m,
-          g1Cd(m, nearCase.bc),
-        ]),
+        ...dragTables.G1.filter(([m]) => m < ms).map(([m]): [number, number] => [m, g1Cd(m, nearCase.bc)]),
         [ms, g1Cd(ms, nearCase.bc)],
         [nextDouble(ms), g1Cd(nextDouble(ms), 2 * nearCase.bc)],
         ...dragTables.G1.filter(([m]) => m > nextDouble(ms)).map(([m]): [number, number] => [
@@ -1265,8 +1206,7 @@ describe('boundaries closer than the event resolution at a BC threshold', () => 
         ]),
       ],
     })
-    for (const [i, p] of banded.entries())
-      expect(Math.abs(p.velocity / nth(ref, i).velocity - 1)).toBeLessThan(1e-7)
+    for (const [i, p] of banded.entries()) expect(Math.abs(p.velocity / nth(ref, i).velocity - 1)).toBeLessThan(1e-7)
   })
 })
 
@@ -1342,8 +1282,7 @@ describe('steep narrow drag segments of a cubic', () => {
     const v = trajectory(shot, ranges, { ...nearCase.o, absoluteTolerance: 1e-10 }).points
     const ref = trajectory(shot, ranges, { ...nearCase.o, ...veryTight }).points
     expect(Math.min(...v.map((p) => p.mach))).toBeLessThan(0.05)
-    for (const [i, p] of v.entries())
-      expect(Math.abs(p.velocity - nth(ref, i).velocity)).toBeLessThan(1e-5)
+    for (const [i, p] of v.entries()) expect(Math.abs(p.velocity - nth(ref, i).velocity)).toBeLessThan(1e-5)
   })
 })
 

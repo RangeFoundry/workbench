@@ -14,11 +14,7 @@ const session = {
     strings: [
       { shots: [{ velocity: { value: 800 } }, { velocity: { value: 801 } }] },
       {
-        shots: [
-          { velocity: { value: 810 } },
-          { velocity: { value: 811 } },
-          { velocity: { value: 812 } },
-        ],
+        shots: [{ velocity: { value: 810 } }, { velocity: { value: 811 } }, { velocity: { value: 812 } }],
       },
     ],
     provenance: { kind: 'measured', sources: [{ title: 'file' }] },
@@ -48,9 +44,7 @@ describe('linkString', () => {
 
   it('replaces earlier links and removes every link without a choice', () => {
     const once = linkString([shot(0), shot(1)], second)
-    expect(linkString(once, nth(stringChoices([session]), 0)).map((s) => s.chrono?.string)).toEqual(
-      [0, 0],
-    )
+    expect(linkString(once, nth(stringChoices([session]), 0)).map((s) => s.chrono?.string)).toEqual([0, 0])
     expect(linkString(once).some((s) => s.chrono)).toBe(false)
   })
 

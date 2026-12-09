@@ -1,14 +1,7 @@
 import { globSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { routeOf } from '../src/components/use-route.ts'
-import {
-  databaseTabs,
-  isToolRoute,
-  libraryOf,
-  pageCoversRoute,
-  sections,
-  toolRoutes,
-} from '../src/lib/sections.ts'
+import { databaseTabs, isToolRoute, libraryOf, pageCoversRoute, sections, toolRoutes } from '../src/lib/sections.ts'
 
 const hrefs: string[] = sections.flatMap((s) => s.pages.map((p) => p.href))
 
@@ -70,14 +63,7 @@ it('shows a tab bar on the route of a tab only, not on a record or a designer un
   expect(libraryOf('/bullets')?.href).toBe('/cartridges')
   expect(libraryOf('/firearms')?.href).toBe('/cartridges')
   expect(libraryOf('/federations')?.href).toBe('/cartridges')
-  for (const r of [
-    '/cases/editor',
-    '/bullets/designer',
-    '/cartridges/308-win',
-    '/federations/dsb',
-    '/workbench',
-    '/',
-  ])
+  for (const r of ['/cases/editor', '/bullets/designer', '/cartridges/308-win', '/federations/dsb', '/workbench', '/'])
     expect(libraryOf(r), r).toBeUndefined()
 })
 

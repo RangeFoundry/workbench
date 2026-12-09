@@ -3,23 +3,8 @@ import { kineticEnergy, nth } from '@rangefoundry/statistics'
 import { type DragModel, type DragTable, dragTables } from '../drag-tables.ts'
 import { InputError, need } from '../issue.ts'
 import { overlay, type Settings } from '../settings.ts'
-import {
-  type Air,
-  airAt,
-  airDensity,
-  checkAir,
-  icao,
-  minAltitude,
-  speedOfSound,
-} from './atmosphere.ts'
-import {
-  type DragInput,
-  dragSegment,
-  dragTableOf,
-  heldSegment,
-  inDragTable,
-  segmentCoefficient,
-} from './drag.ts'
+import { type Air, airAt, airDensity, checkAir, icao, minAltitude, speedOfSound } from './atmosphere.ts'
+import { type DragInput, dragSegment, dragTableOf, heldSegment, inDragTable, segmentCoefficient } from './drag.ts'
 import {
   type Aerodynamics,
   type CoefficientOverMach,
@@ -208,13 +193,7 @@ export interface TrajectoryPoint {
 }
 
 /** Effects not applied in a run: switched off by an option or missing an input. */
-export type OmittedEffect =
-  | 'coriolis'
-  | 'coriolisVertical'
-  | 'spinDrift'
-  | 'jump'
-  | 'spinDecay'
-  | 'magnus'
+export type OmittedEffect = 'coriolis' | 'coriolisVertical' | 'spinDrift' | 'jump' | 'spinDecay' | 'magnus'
 
 /** Modified point-mass inputs that were estimated, not given (`apps/docs/docs/models/exterior-modified-point-mass.md`, "Gyroscopic stability and the overturning-moment estimate"). */
 export type EstimatedInput = 'axialInertia' | 'transverseInertia' | 'momentSlope'
@@ -354,9 +333,7 @@ function machGrid(table: DragTable, aero: Aero | undefined) {
   const grid: DragTable =
     tables.length === 1
       ? table
-      : [...new Set(tables.flatMap((k) => k.map((n) => n[0])))]
-          .toSorted((a, b) => a - b)
-          .map((m) => [m, 0] as const)
+      : [...new Set(tables.flatMap((k) => k.map((n) => n[0])))].toSorted((a, b) => a - b).map((m) => [m, 0] as const)
   const last = grid.length - 1
   const seg = tables.map((k) =>
     Array.from({ length: grid.length + 1 }, (_, i) => {
@@ -401,8 +378,7 @@ const airspeedOf = (c: FlightContext, y: Float64Array) => {
   const w = nth(c.wv, c.wi)
   return Math.sqrt((el(y, 3) - w[0]) ** 2 + (el(y, 4) - w[1]) ** 2 + (el(y, 5) - w[2]) ** 2)
 }
-const machOf = (c: FlightContext, y: Float64Array) =>
-  airspeedOf(c, y) / speedOfSound(airAt(c.air, el(y, 1)))
+const machOf = (c: FlightContext, y: Float64Array) => airspeedOf(c, y) / speedOfSound(airAt(c.air, el(y, 1)))
 
 /** Point-mass right-hand side: drag on the airspeed, gravity and Coriolis. */
 function pointMassRhs(c: FlightContext): Rhs {
@@ -421,12 +397,7 @@ function pointMassRhs(c: FlightContext): Rhs {
     const k =
       ((Math.PI / 8) *
         airDensity(local) *
-        segmentCoefficient(
-          table,
-          nth(seg0, c.mi + 1),
-          va / speedOfSound(local),
-          nth(readings, c.mi + 1),
-        ) *
+        segmentCoefficient(table, nth(seg0, c.mi + 1), va / speedOfSound(local), nth(readings, c.mi + 1)) *
         va) /
       nth(bands, c.bi).s
     dy[0] = el(y, 3)
@@ -443,14 +414,10 @@ function modifiedPointMassRhs(c: FlightContext, pointMass: Rhs) {
   const { air, p } = c
   const { seg, held, liftAt, momentAt, magnusAt, dampingAt } = c.mg
   // how each grid segment of each table reads it, built once for the integrator loop
-  const readings = held.map((row) =>
-    row.map((h) => ({ interpolation: 'linear' as const, held: h })),
-  )
+  const readings = held.map((row) => row.map((h) => ({ interpolation: 'linear' as const, held: h })))
   /** A coefficient on the current grid segment, extended linearly within the step. */
   const coefficient = (k: CoefficientOverMach, j: number, m: number) =>
-    typeof k === 'number'
-      ? k
-      : segmentCoefficient(k, nth(nth(seg, j), c.mi + 1), m, nth(nth(readings, j), c.mi + 1))
+    typeof k === 'number' ? k : segmentCoefficient(k, nth(nth(seg, j), c.mi + 1), m, nth(nth(readings, j), c.mi + 1))
   const area = (Math.PI / 4) * p.diameter ** 2
   return (y: Float64Array, dy: Float64Array, a: Aero) => {
     pointMass(0, y, dy)
@@ -469,10 +436,7 @@ function modifiedPointMassRhs(c: FlightContext, pointMass: Rhs) {
     })
     const kl = ((rho * area) / (2 * p.mass)) * coefficient(a.liftSlope, liftAt, m) * speed ** 2
     // Magnus force -(rho A d / 2m) p C_N-p-alpha (yaw x va), ČOS 109001 eqs. (10) and (27)
-    const km =
-      -((rho * area * p.diameter) / (2 * p.mass)) *
-      spinRate *
-      coefficient(a.magnusForceSlope, magnusAt, m)
+    const km = -((rho * area * p.diameter) / (2 * p.mass)) * spinRate * coefficient(a.magnusForceSlope, magnusAt, m)
     dy[3] = el(dy, 3) + (kl * yaw[0] + km * (yaw[1] * va[2] - yaw[2] * va[1]))
     dy[4] = el(dy, 4) + (kl * yaw[1] + km * (yaw[2] * va[0] - yaw[0] * va[2]))
     dy[5] = el(dy, 5) + (kl * yaw[2] + km * (yaw[0] * va[1] - yaw[1] * va[0]))
@@ -486,12 +450,7 @@ function modifiedPointMassRhs(c: FlightContext, pointMass: Rhs) {
 }
 
 /** The output point of state y at time t for the requested slant range. */
-function trajectoryPointAt(
-  c: FlightContext,
-  nx: number,
-  ny: number,
-  yawAt: (y: Float64Array) => number,
-) {
+function trajectoryPointAt(c: FlightContext, nx: number, ny: number, yawAt: (y: Float64Array) => number) {
   const { air, p, aero } = c
   const { tables } = c.mg
   return (t: number, y: Float64Array, range: number): Raw => {
@@ -531,28 +490,17 @@ interface Watch {
 type KindEvent = [Kind, Rk45Event]
 
 /** The pending ranges from index `next`; the last one ends the integration. */
-function rangeEvents(
-  ranges: readonly number[],
-  next: number,
-  slant: (y: Float64Array) => number,
-): KindEvent[] {
+function rangeEvents(ranges: readonly number[], next: number, slant: (y: Float64Array) => number): KindEvent[] {
   const out: KindEvent[] = []
   for (let j = next; j < ranges.length; j++) {
     const s = nth(ranges, j)
-    out.push([
-      'range',
-      { eventFunction: (_t, y) => slant(y) - s, direction: 1, terminal: j === ranges.length - 1 },
-    ])
+    out.push(['range', { eventFunction: (_t, y) => slant(y) - s, direction: 1, terminal: j === ranges.length - 1 }])
   }
   return out
 }
 
 /** A terminal event where `f` of the state crosses `edge` in `direction`. */
-const crossingOf = (
-  f: (y: Float64Array) => number,
-  edge: number,
-  direction: -1 | 1,
-): Rk45Event => ({
+const crossingOf = (f: (y: Float64Array) => number, edge: number, direction: -1 | 1): Rk45Event => ({
   eventFunction: (_t, y) => f(y) - edge,
   direction,
   terminal: true,
@@ -568,11 +516,9 @@ function boundaryEvents(c: FlightContext, winds: readonly WindSegment[]): KindEv
   const mach = (y: Float64Array) => machOf(c, y)
   const out: KindEvent[] = []
   if (wi > 0) out.push(['windDown', crossingOf(distance, nth(winds, wi - 1).endDistance, -1)])
-  if (wi < winds.length - 1)
-    out.push(['windUp', crossingOf(distance, nth(winds, wi).endDistance, 1)])
+  if (wi < winds.length - 1) out.push(['windUp', crossingOf(distance, nth(winds, wi).endDistance, 1)])
   if (bi > 0) out.push(['bandDown', crossingOf(airspeed, nth(bands, bi).minVelocity, -1)])
-  if (bi < bands.length - 1)
-    out.push(['bandUp', crossingOf(airspeed, nth(bands, bi + 1).minVelocity, 1)])
+  if (bi < bands.length - 1) out.push(['bandUp', crossingOf(airspeed, nth(bands, bi + 1).minVelocity, 1)])
   // table nodes are kinks in Cd(Mach): restart there so that no step crosses one
   if (mi >= 0) out.push(['machDown', crossingOf(mach, nth(grid, mi)[0], -1)])
   if (mi < last) out.push(['machUp', crossingOf(mach, nth(grid, mi + 1)[0], 1)])
@@ -584,13 +530,9 @@ function limitEvents(c: FlightContext, watch: Watch): KindEvent[] {
   const { ux, uy, yawAt, maxYaw } = watch
   const altitude = c.air.altitude
   const out: KindEvent[] = [
-    [
-      'apex',
-      { eventFunction: (_t, y) => el(y, 3) * ux + el(y, 4) * uy, direction: -1, terminal: true },
-    ],
+    ['apex', { eventFunction: (_t, y) => el(y, 3) * ux + el(y, 4) * uy, direction: -1, terminal: true }],
   ]
-  if (c.aero)
-    out.push(['yaw', { eventFunction: (_t, y) => yawAt(y) - maxYaw, direction: 1, terminal: true }])
+  if (c.aero) out.push(['yaw', { eventFunction: (_t, y) => yawAt(y) - maxYaw, direction: 1, terminal: true }])
   out.push(
     [
       'atmosphere',
@@ -619,11 +561,7 @@ function flightEvents(
   ranges: readonly number[],
   next: number,
 ): { kinds: Kind[]; events: Rk45Event[] } {
-  const all = [
-    ...rangeEvents(ranges, next, watch.slant),
-    ...boundaryEvents(c, watch.winds),
-    ...limitEvents(c, watch),
-  ]
+  const all = [...rangeEvents(ranges, next, watch.slant), ...boundaryEvents(c, watch.winds), ...limitEvents(c, watch)]
   return { kinds: all.map(([kind]) => kind), events: all.map(([, event]) => event) }
 }
 
@@ -654,12 +592,7 @@ function launchState(c: Conditions, bore: BoreAngles, ux: number, uy: number) {
 }
 
 /** Moves the segment indices of `fc` past the boundary a restart state at `y` lies beyond (the state lies on either side of the crossed boundary); wind first, because the airspeed depends on it. */
-function restartSegments(
-  fc: FlightContext,
-  winds: readonly WindSegment[],
-  kind: Kind,
-  y: Float64Array,
-) {
+function restartSegments(fc: FlightContext, winds: readonly WindSegment[], kind: Kind, y: Float64Array) {
   const d = kind.endsWith('Up') ? 1 : -1
   const along = (prefix: string) => (kind.startsWith(prefix) ? d : 0)
   fc.wi = settle(fc.wi, along('wind'), el(y, 0), {
@@ -740,13 +673,11 @@ function pointRecorder(
     next: () => next,
     /** Records pending ranges the state has reached (start, and rounding at restarts). */
     catchUp(t: number, y: Float64Array) {
-      while (next < ranges.length && nth(ranges, next) <= slant(y))
-        points.push(point(t, y, nth(ranges, next++)))
+      while (next < ranges.length && nth(ranges, next) <= slant(y)) points.push(point(t, y, nth(ranges, next++)))
     },
     /** Records the hits of the pending range events, in order, from the event index `first`. */
     recordHits(hits: readonly Rk45Hit[], first: number) {
-      for (const hit of hits)
-        if (first + hit.event === next) points.push(point(hit.t, hit.y, nth(ranges, next++)))
+      for (const hit of hits) if (first + hit.event === next) points.push(point(hit.t, hit.y, nth(ranges, next++)))
     },
     /** Records every pending range at the state of the last range. */
     recordRest(t: number, y: Float64Array) {
@@ -888,10 +819,10 @@ function checkDragInput(drag: DragInput): void {
     })
   }
   const interpolation = drag.interpolation
-  need(
-    interpolation === undefined || interpolation === 'linear' || interpolation === 'monotone-cubic',
-    { code: 'dragInterpolationUnknown', params: { interpolation: String(interpolation) } },
-  )
+  need(interpolation === undefined || interpolation === 'linear' || interpolation === 'monotone-cubic', {
+    code: 'dragInterpolationUnknown',
+    params: { interpolation: String(interpolation) },
+  })
 }
 
 /** Checks mass, diameter, length and drag input of the projectile. */
@@ -1005,8 +936,7 @@ function checkCoefficient(k: CoefficientOverMach | undefined, name: string): voi
 function checkAerodynamics(shot: TrajectoryInput): Aerodynamics {
   const { projectile: p, firearm } = shot
   const a = p.aerodynamics
-  if (a === undefined)
-    throw new InputError({ code: 'modifiedPointMassNeedsAerodynamics', params: {} })
+  if (a === undefined) throw new InputError({ code: 'modifiedPointMassNeedsAerodynamics', params: {} })
   need(firearm.twist !== undefined && firearm.twistHand !== undefined, {
     code: 'modifiedPointMassNeedsTwist',
     params: {},
@@ -1020,11 +950,7 @@ function checkAerodynamics(shot: TrajectoryInput): Aerodynamics {
 }
 
 /** Axial and transverse moments of inertia, the missing ones from a uniform cylinder; adds them to `estimated`. */
-function estimateInertias(
-  p: Projectile,
-  a: Aerodynamics,
-  estimated: EstimatedInput[],
-): { ix: number; iy: number } {
+function estimateInertias(p: Projectile, a: Aerodynamics, estimated: EstimatedInput[]): { ix: number; iy: number } {
   let { axialInertia: ix, transverseInertia: iy } = a
   if (ix === undefined || iy === undefined) {
     need(p.length !== undefined, { code: 'inertiaNeedsLength', params: {} })
@@ -1115,12 +1041,7 @@ function spin(shot: TrajectoryInput, air: Air) {
 }
 
 /** Adds spin drift and jump (`apps/docs/docs/models/exterior-stability.md`, "Spin drift" and "Aerodynamic jump") and the holds; in M2b the drift is integrated, `twin` maps range to the point-mass twin's windage, and the jump comes from linear theory (`apps/docs/docs/models/exterior-modified-point-mass.md`, "Spin drift column", "Aerodynamic jump"). */
-function correct(
-  c: Conditions,
-  raw: Raw[],
-  o: TrajectoryOptions,
-  twin?: Map<number, number>,
-): TrajectoryPoint[] {
+function correct(c: Conditions, raw: Raw[], o: TrajectoryOptions, twin?: Map<number, number>): TrajectoryPoint[] {
   const s = spin(c.shot, c.air)
   const hand = s?.hand
   const first = c.wind[0]
@@ -1140,8 +1061,7 @@ function correct(
       momentSlope: coefficientAt(a.momentSlope, m0),
       crosswind,
     })
-  } else if (!a && s && hand && o.jump)
-    jumpAngle = aerodynamicJump(s.sg, s.calibres, crosswind, hand)
+  } else if (!a && s && hand && o.jump) jumpAngle = aerodynamicJump(s.sg, s.calibres, crosswind, hand)
   return raw.map((q) => {
     const fit = !a && s && hand && o.spinDrift ? spinDrift(s.sg, q.time, hand) : 0
     const drift = a ? twinDrift(q, twin) : fit
@@ -1166,8 +1086,7 @@ function twinDrift(q: Raw, twin: Map<number, number> | undefined): number {
   return twin ? q.windage - (twin.get(q.range) ?? Number.NaN) : 0
 }
 
-const resolve = (options?: Settings<TrajectoryOptions>): TrajectoryOptions =>
-  overlay(trajectoryDefaults, options)
+const resolve = (options?: Settings<TrajectoryOptions>): TrajectoryOptions => overlay(trajectoryDefaults, options)
 
 const aeroFor = (shot: TrajectoryInput, o: TrajectoryOptions) =>
   o.model === 'modified-point-mass' ? resolveAero(shot) : undefined
@@ -1185,8 +1104,7 @@ function zeroWith(shot: TrajectoryInput, o: TrajectoryOptions, aero: Aero | unde
   const range = zero.range
   const miss = (bore: BoreAngles): [number, number] => {
     const f = fly(c, bore, [range], o)
-    if (f.points.length === 0)
-      throw new InputError({ code: 'zeroRangeNotReached', params: { range, stop: f.stop } })
+    if (f.points.length === 0) throw new InputError({ code: 'zeroRangeNotReached', params: { range, stop: f.stop } })
     const q = nth(correct(c, f.points, o), 0)
     return [q.height, q.windage]
   }
@@ -1194,9 +1112,7 @@ function zeroWith(shot: TrajectoryInput, o: TrajectoryOptions, aero: Aero | unde
   const v0 = shot.muzzleVelocity
   let bore = {
     elevationAngle: Math.atan(
-      (shot.firearm.sightHeight +
-        (o.gravity * range ** 2 * Math.cos(c.lookAngle)) / (2 * v0 ** 2)) /
-        range,
+      (shot.firearm.sightHeight + (o.gravity * range ** 2 * Math.cos(c.lookAngle)) / (2 * v0 ** 2)) / range,
     ),
     windageAngle: 0,
   }
@@ -1209,8 +1125,7 @@ function zeroWith(shot: TrajectoryInput, o: TrajectoryOptions, aero: Aero | unde
     const slope = (h - prev.height) / (bore.elevationAngle - prev.elevationAngle)
     prev = { elevationAngle: bore.elevationAngle, height: h }
     bore = {
-      elevationAngle:
-        bore.elevationAngle - h / (Number.isFinite(slope) && slope !== 0 ? slope : range),
+      elevationAngle: bore.elevationAngle - h / (Number.isFinite(slope) && slope !== 0 ? slope : range),
       windageAngle: bore.windageAngle - w / range,
     }
   }
@@ -1218,10 +1133,7 @@ function zeroWith(shot: TrajectoryInput, o: TrajectoryOptions, aero: Aero | unde
 }
 
 /** Bore angles that put the impact on the line of sight at the zero range (`apps/docs/docs/models/exterior-point-mass.md`, "Zeroing"). */
-export function zeroAngles(
-  shot: TrajectoryInput,
-  options?: Settings<TrajectoryOptions>,
-): BoreAngles {
+export function zeroAngles(shot: TrajectoryInput, options?: Settings<TrajectoryOptions>): BoreAngles {
   const o = resolve(options)
   checkShot(shot, o)
   return zeroWith(shot, o, aeroFor(shot, o))
@@ -1282,8 +1194,7 @@ export function trajectory(
 ): Trajectory {
   const o = resolve(options)
   checkShot(shot, o)
-  for (const s of ranges)
-    need(s >= 0 && Number.isFinite(s), { code: 'rangeInvalid', params: { range: s } })
+  for (const s of ranges) need(s >= 0 && Number.isFinite(s), { code: 'rangeInvalid', params: { range: s } })
   const aero = aeroFor(shot, o)
   const bore = zeroWith(shot, o, aero)
   const c: Conditions = {

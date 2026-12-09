@@ -662,10 +662,7 @@ export const embeddedFile: z.ZodObject<{
 }>;
 
 // @public
-export const eventScoring: z.ZodDiscriminatedUnion<[
-typeof hitFactorScoring,
-typeof ringScoring
-], 'method'>;
+export const eventScoring: z.ZodDiscriminatedUnion<[typeof hitFactorScoring, typeof ringScoring], 'method'>;
 
 // @public
 export interface EventType extends z.infer<typeof eventType> {

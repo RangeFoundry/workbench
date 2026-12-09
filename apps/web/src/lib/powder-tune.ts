@@ -1,11 +1,5 @@
 import type { ChronographString, InteriorLoad } from '@rangefoundry/ballistics'
-import {
-  type Firearm,
-  type Powder,
-  type SessionRecord,
-  toSi,
-  type UserRecord,
-} from '@rangefoundry/schema'
+import { type Firearm, type Powder, type SessionRecord, toSi, type UserRecord } from '@rangefoundry/schema'
 import { parseNumber } from '../i18n/number.ts'
 import type { Shot } from './chrono.ts'
 import { cartridgeClass } from './input-defaults.ts'
@@ -51,11 +45,7 @@ export const tuneHeld = (asked: Record<string, { id: string; failed?: true } | u
   Object.values(asked).some((a) => a !== undefined && !a.failed)
 
 /** Asked while the chosen cartridge is not the loaded one; `failed` once its request failed. */
-export const tuneDetail = (
-  cartridge: string | undefined,
-  loaded: string | undefined,
-  failedId: string | undefined,
-) =>
+export const tuneDetail = (cartridge: string | undefined, loaded: string | undefined, failedId: string | undefined) =>
   cartridge && loaded !== cartridge
     ? { id: cartridge, ...(failedId === cartridge && { failed: true as const }) }
     : undefined
@@ -97,9 +87,7 @@ export const tunePowder = (search: string) => new URLSearchParams(search).get('p
 
 /** The saved loads of `records` that use the powder `powder` (a reference) and have strings mapped to a charge, by name. */
 export function loadsWithPowder(records: readonly UserRecord[], powder: string) {
-  const sessions = new Map(
-    records.flatMap((r) => (r.kind === 'session' ? [[sessionRef(r.id), r] as const] : [])),
-  )
+  const sessions = new Map(records.flatMap((r) => (r.kind === 'session' ? [[sessionRef(r.id), r] as const] : [])))
   return records
     .flatMap((r) => {
       if (r.kind !== 'load' || r.data.powder !== powder) return []
@@ -130,8 +118,7 @@ export function loadStrings(sessions: readonly SessionRecord[]) {
     }),
   )
   const load = mapped[0]?.load
-  const pick = (same: boolean) =>
-    mapped.filter((m) => (m.load === load) === same).map((m) => m.string)
+  const pick = (same: boolean) => mapped.filter((m) => (m.load === load) === same).map((m) => m.string)
   return { load, strings: pick(true), left: pick(false) }
 }
 

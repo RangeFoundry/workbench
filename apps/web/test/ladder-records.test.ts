@@ -17,11 +17,7 @@ describe('withStoredRecords', () => {
   it("keeps a step another tab linked since the load opened, and this tab's own edit of a step", () => {
     const opened = [step(2.4, 'opened'), step(2.5, 'opened')]
     const own = loadRecord([step(2.4, 'edited here'), step(2.5, 'opened')])
-    const stored = loadRecord([
-      step(2.4, 'linked there'),
-      step(2.5, 'linked there'),
-      step(2.6, 'new'),
-    ])
+    const stored = loadRecord([step(2.4, 'linked there'), step(2.5, 'linked there'), step(2.6, 'new')])
     expect(recordsOf(withStoredRecords(own, stored, opened))).toEqual([
       step(2.4, 'edited here'),
       step(2.5, 'linked there'),
@@ -50,9 +46,7 @@ describe('withStoredRecords', () => {
 
   it('returns the record as it is when the store holds nothing new', () => {
     const own = loadRecord([step(2.4, 'edited here')])
-    expect(withStoredRecords(own, loadRecord([step(2.4, 'opened')]), [step(2.4, 'opened')])).toBe(
-      own,
-    )
+    expect(withStoredRecords(own, loadRecord([step(2.4, 'opened')]), [step(2.4, 'opened')])).toBe(own)
   })
 })
 

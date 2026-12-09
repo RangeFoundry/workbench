@@ -22,24 +22,10 @@ const chamber: Side[] = ['chamber']
 const symbols: [string, string, Side[], Group, number, 'length' | 'angle'][] = [
   ['R1', 'rim diameter at the head', both, 'head', 35, 'length'],
   ['R', 'rim thickness', both, 'head', 10, 'length'],
-  [
-    'E',
-    'head to the start of P1; in the chamber the depth of the rim recess',
-    both,
-    'head',
-    10,
-    'length',
-  ],
+  ['E', 'head to the start of P1; in the chamber the depth of the rim recess', both, 'head', 10, 'length'],
   ['E1', 'extractor groove diameter', cartridge, 'head', 35, 'length'],
   ['e', 'extractor groove width at E1', cartridge, 'head', 10, 'length'],
-  [
-    'delta',
-    'groove front cone angle from the axis (table III: belt cone)',
-    cartridge,
-    'head',
-    90,
-    'angle',
-  ],
+  ['delta', 'groove front cone angle from the axis (table III: belt cone)', cartridge, 'head', 90, 'angle'],
   ['R3', 'belt diameter (table III)', both, 'head', 35, 'length'],
   ['f', 'rim chamfer length along the axis', cartridge, 'head', 10, 'length'],
   ['beta', 'rim chamfer angle from the head face', cartridge, 'head', 90, 'angle'],
@@ -78,18 +64,15 @@ export interface SymbolSpec extends Omit<FieldSpec, 'label'> {
   limit?: number
 }
 
-export const symbolSpecs: SymbolSpec[] = symbols.flatMap(
-  ([symbol, meaning, sides, group, size, q]) =>
-    sides.map((side) => ({
-      key: `${side}.${symbol}`,
-      quantity: q,
-      min: 0,
-      ...(q === 'angle'
-        ? { max: 180 }
-        : { limit: size === 35 ? 50e-3 : storedToSi(q, 2.5 * size) }),
-      side,
-      symbol,
-      meaning,
-      group,
-    })),
+export const symbolSpecs: SymbolSpec[] = symbols.flatMap(([symbol, meaning, sides, group, size, q]) =>
+  sides.map((side) => ({
+    key: `${side}.${symbol}`,
+    quantity: q,
+    min: 0,
+    ...(q === 'angle' ? { max: 180 } : { limit: size === 35 ? 50e-3 : storedToSi(q, 2.5 * size) }),
+    side,
+    symbol,
+    meaning,
+    group,
+  })),
 )

@@ -76,9 +76,7 @@ describe('the load of the strings', () => {
   })
 
   it('fits the strings of the first load and leaves out those of another', () => {
-    const r = loadStrings([
-      session([at(2.5, 'user:a'), { shots }, at(2.6, 'user:b'), at(2.7, 'user:a')]),
-    ])
+    const r = loadStrings([session([at(2.5, 'user:a'), { shots }, at(2.6, 'user:b'), at(2.7, 'user:a')])])
     expect(r.load).toBe('user:a')
     expect(r.strings).toEqual(loadStrings([session([at(2.5), at(2.7)])]).strings)
     expect(r.left).toEqual(loadStrings([session([at(2.6)])]).strings)
@@ -161,11 +159,7 @@ describe('the residual of each string', () => {
 
   it('gives none for residuals of other strings', () => {
     expect(stringResiduals(strings, [r(2.6e-3)])).toEqual([undefined, undefined, undefined])
-    expect(stringResiduals(strings, [r(2.6e-3), r(2.9e-3)])).toEqual([
-      undefined,
-      undefined,
-      undefined,
-    ])
+    expect(stringResiduals(strings, [r(2.6e-3), r(2.9e-3)])).toEqual([undefined, undefined, undefined])
     expect(stringResiduals(strings, undefined)).toEqual([undefined, undefined, undefined])
   })
 })

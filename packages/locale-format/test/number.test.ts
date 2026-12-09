@@ -76,15 +76,12 @@ describe('format, then read', () => {
     )
   })
 
-  it.each(['en', 'de'])(
-    'reads the canonical text localized for the screen back in %s',
-    (language) => {
-      fc.assert(
-        fc.property(value, (x) => {
-          const canonical = String(Number(x.toPrecision(6)))
-          expect(read(localizeNumber(canonical, language), language)).toBe(Number(canonical))
-        }),
-      )
-    },
-  )
+  it.each(['en', 'de'])('reads the canonical text localized for the screen back in %s', (language) => {
+    fc.assert(
+      fc.property(value, (x) => {
+        const canonical = String(Number(x.toPrecision(6)))
+        expect(read(localizeNumber(canonical, language), language)).toBe(Number(canonical))
+      }),
+    )
+  })
 })

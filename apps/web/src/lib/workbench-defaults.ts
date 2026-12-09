@@ -32,12 +32,9 @@ export type WorkbenchDefaults = Record<DefaultKey, number> & { barrelLength?: nu
 
 /** Where a field's Settings or cited default comes from, as its mark names it. */
 export const defaultSource = (key: DefaultKey, defaults: WorkbenchDefaults, t: Translator['t']) =>
-  defaults[key] === citedDefaults[key].si
-    ? t(citedDefaults[key].source)
-    : t('your default from Settings')
+  defaults[key] === citedDefaults[key].si ? t(citedDefaults[key].source) : t('your default from Settings')
 
-const cited = () =>
-  Object.fromEntries(defaultKeys.map((k) => [k, citedDefaults[k].si])) as WorkbenchDefaults
+const cited = () => Object.fromEntries(defaultKeys.map((k) => [k, citedDefaults[k].si])) as WorkbenchDefaults
 
 /** A usable default: finite, within the field's bounds; temperature (K) and ignition pressure above 0. */
 export function validDefault(key: DefaultKey, si: unknown): si is number {
@@ -75,9 +72,7 @@ export function parseDefaults(text: string | null): WorkbenchDefaults {
 
 /** The stored text of `d`: the values that differ from the cited ones; undefined when none does. */
 export function defaultsText(d: WorkbenchDefaults): string | undefined {
-  const tuned: [string, number][] = defaultKeys
-    .filter((k) => d[k] !== citedDefaults[k].si)
-    .map((k) => [k, d[k]])
+  const tuned: [string, number][] = defaultKeys.filter((k) => d[k] !== citedDefaults[k].si).map((k) => [k, d[k]])
   if (d.barrelLength !== undefined) tuned.push(['barrelLength', d.barrelLength])
   return tuned.length ? JSON.stringify(Object.fromEntries(tuned)) : undefined
 }

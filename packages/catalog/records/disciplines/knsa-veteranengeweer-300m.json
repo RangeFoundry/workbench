@@ -42,15 +42,7 @@
       {
         "source": "knsa-schiet-en-wedstrijdreglement-2026",
         "page": "Deel IV, artikel 6.1.2 i, pagina 11, PDF p. 82",
-        "fields": [
-          "federation",
-          "name",
-          "section",
-          "page",
-          "distance",
-          "category",
-          "rules.positions"
-        ],
+        "fields": ["federation", "name", "section", "page", "distance", "category", "rules.positions"],
         "note": "The list of national courses under KNSA rules names the rifle, the distance, the prone position and 30 shots."
       },
       {
@@ -62,13 +54,7 @@
       {
         "source": "knsa-schiet-en-wedstrijdreglement-2026",
         "page": "Deel IV, artikel 2.3.1 d, pagina 5, PDF p. 76",
-        "fields": [
-          "category",
-          "rules.supports",
-          "rules.sights",
-          "rules.minTriggerWeight",
-          "rules.maxFirearmMass"
-        ],
+        "fields": ["category", "rules.supports", "rules.sights", "rules.minTriggerWeight", "rules.maxFirearmMass"],
         "note": "A military rifle of a type or model year before 1960, of at least 6.5 mm calibre, in its original form and sights, with the ammunition of its original calibre; a sling is allowed."
       },
       {

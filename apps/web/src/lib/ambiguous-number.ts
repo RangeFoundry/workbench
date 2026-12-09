@@ -11,7 +11,6 @@ export const ambiguousMessage = (p: Extract<ParsedNumber, { kind: 'ambiguous' }>
     'ambiguousNumber.message',
     { decimal: p.decimal, grouped: p.grouped },
     {
-      message:
-        'Ambiguous: write {decimal, decimal} for a decimal or {grouped, decimal} for a whole number.',
+      message: 'Ambiguous: write {decimal, decimal} for a decimal or {grouped, decimal} for a whole number.',
     },
   )

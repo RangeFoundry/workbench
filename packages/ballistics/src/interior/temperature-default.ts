@@ -86,9 +86,7 @@ function peakInterval(
 export interface SensitivityPowder {
   grainForm?: string | undefined
   /** Burn-rate sensitivity: `reference` in K, `cold` and `hot` in 1/K. */
-  temperatureSensitivity?:
-    | { reference: { value: number }; cold: { value: number }; hot: { value: number } }
-    | undefined
+  temperatureSensitivity?: { reference: { value: number }; cold: { value: number }; hot: { value: number } } | undefined
   /** The fitted model: its propellant temperature, degC. */
   interior?: { propellantTemperature: { value: number } } | undefined
 }
@@ -109,21 +107,13 @@ export function recordSensitivity(powder: SensitivityPowder): TakenSensitivity |
       sensitivity: { reference: own.reference.value, cold: own.cold.value, hot: own.hot.value },
     }
   const fallback = defaultSensitivity(powder.grainForm)
-  return fallback && powder.grainForm !== undefined
-    ? takenDefault(powder, powder.grainForm, fallback)
-    : undefined
+  return fallback && powder.grainForm !== undefined ? takenDefault(powder, powder.grainForm, fallback) : undefined
 }
 
 /** The default of grain form `form` with the reference of the powder's fit, else {@link sensitivityReferenceDefault}. */
-function takenDefault(
-  powder: SensitivityPowder,
-  form: string,
-  fallback: SensitivityDefault,
-): TakenSensitivity {
+function takenDefault(powder: SensitivityPowder, form: string, fallback: SensitivityDefault): TakenSensitivity {
   // the record stores degrees Celsius; inline, as this package cannot import the schema's units
-  const reference = powder.interior
-    ? powder.interior.propellantTemperature.value + 273.15
-    : sensitivityReferenceDefault
+  const reference = powder.interior ? powder.interior.propellantTemperature.value + 273.15 : sensitivityReferenceDefault
   return {
     sensitivity: { reference, cold: fallback.cold, hot: fallback.hot },
     form,

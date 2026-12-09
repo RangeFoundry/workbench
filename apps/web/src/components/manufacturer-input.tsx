@@ -72,9 +72,7 @@ export const ManufacturerInput = memo(function ManufacturerInput({
       value={typed ?? nameOf(value)}
       error={
         unchecked
-          ? t(
-              'The manufacturer list cannot be read, so this name is not kept. Try again when it loads.',
-            )
+          ? t('The manufacturer list cannot be read, so this name is not kept. Try again when it loads.')
           : undefined
       }
       data={[...new Set(known.map((m) => m.name))]}
@@ -94,8 +92,7 @@ export const ManufacturerInput = memo(function ManufacturerInput({
       }}
       // the save shortcut works inside fields: the record goes into the store before the save does
       onKeyDown={(e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && typed !== undefined)
-          void commit(typed)
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && typed !== undefined) void commit(typed)
       }}
       onBlur={() => typed !== undefined && commit(typed)}
     />

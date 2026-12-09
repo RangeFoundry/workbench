@@ -31,9 +31,7 @@ describe('parseShotViewWorkbook: worksheets like the CSV export', () => {
     const fromCsv = parseShotView(shotViewEnglish, options)
     expect(fromBook.session.note).toBe('ShotView bore flags: string 1 shot 1 cold bore')
     const note = fromBook.session.note?.replace('string 1 ', '')
-    expect({ ...fromBook, format: fromCsv.format, session: { ...fromBook.session, note } }).toEqual(
-      fromCsv,
-    )
+    expect({ ...fromBook, format: fromCsv.format, session: { ...fromBook.session, note } }).toEqual(fromCsv)
     const r = parseShotViewWorkbook(book(shotViewSheetEnglish), options)
     expect(r.format).toBe('shotview-xlsx')
     expect(r.session.note).toBeUndefined()
@@ -88,9 +86,7 @@ describe('parseShotViewWorkbook: the footer and worksheets without shots', () =>
     expect(parseShotViewWorkbook(book(odd)).warnings).toEqual([
       { code: 'footerDateUnknown', params: { worksheet: 1, text: 'QUARZ 2026' } },
     ])
-    const average = edit(shotViewSheetGerman, (c) => c[0] === 'AVERAGE SPEED', [
-      ['AVERAGE SPEED', '855.0'],
-    ])
+    const average = edit(shotViewSheetGerman, (c) => c[0] === 'AVERAGE SPEED', [['AVERAGE SPEED', '855.0']])
     const w = parseShotViewWorkbook(book(shotViewSheetEnglish, average)).warnings
     expect(w).toEqual([
       {
@@ -144,21 +140,18 @@ describe('parseShotViewWorkbook: footer labels, empty rows and the date option',
     const r = parseShotViewWorkbook(book(dated, noDate), { date: '2026-03-08' })
     expect(r.session.strings).toHaveLength(2)
     expect(r.session.date).toBe('2026-03-08')
-    expect(r.warnings).toEqual([
-      { code: 'dateFromOption', params: { worksheet: 2, date: '2026-03-08' } },
-    ])
-    expect(
-      refusal(() => parseShotViewWorkbook(book(dated, noDate), { date: '2026-03-09' })),
-    ).toEqual({ code: 'noStringOnDate', params: { date: '2026-03-09', dates: ['2026-03-08'] } })
+    expect(r.warnings).toEqual([{ code: 'dateFromOption', params: { worksheet: 2, date: '2026-03-08' } }])
+    expect(refusal(() => parseShotViewWorkbook(book(dated, noDate), { date: '2026-03-09' }))).toEqual({
+      code: 'noStringOnDate',
+      params: { date: '2026-03-09', dates: ['2026-03-08'] },
+    })
   })
 })
 
 describe('parseShotViewWorkbook: bore flags, one day and workbook bytes', () => {
   it('notes the bore flags of a shot with its string', () => {
     const flag = (text: string) =>
-      edit(shotViewSheetEnglish, (c) => c[0] === '1', [
-        ['1', '2800.0', '-2.0', '', '', '2:10 PM', text, text],
-      ])
+      edit(shotViewSheetEnglish, (c) => c[0] === '1', [['1', '2800.0', '-2.0', '', '', '2:10 PM', text, text]])
     const set = parseShotViewWorkbook(book(flag('yes')))
     expect(set.session.strings[0]?.shots[0]?.coldBore).toBe(true)
     expect(set.session.note).toBe('ShotView bore flags: string 1 shot 1 clean bore and cold bore')
@@ -175,15 +168,11 @@ describe('parseShotViewWorkbook: bore flags, one day and workbook bytes', () => 
     expect(all.session.strings).toHaveLength(2)
     expect(all.session.date).toBeUndefined()
     expect(all.missingPaths).toContain('date')
-    expect(all.warnings).toEqual([
-      { code: 'severalDays', params: { dates: ['2026-03-07', '2026-03-08'] } },
-    ])
+    expect(all.warnings).toEqual([{ code: 'severalDays', params: { dates: ['2026-03-07', '2026-03-08'] } }])
     const day = parseShotViewWorkbook(book(first, second), { date: '2026-03-08' })
     expect(day.stringLabels).toEqual(['Load B'])
     expect(day.session.date).toBe('2026-03-08')
-    expect(
-      refusal(() => parseShotViewWorkbook(book(first, second), { date: '2026-03-09' })),
-    ).toEqual({
+    expect(refusal(() => parseShotViewWorkbook(book(first, second), { date: '2026-03-09' }))).toEqual({
       code: 'noStringOnDate',
       params: { date: '2026-03-09', dates: ['2026-03-07', '2026-03-08'] },
     })
@@ -222,9 +211,7 @@ describe('detectWorkbookFormat', () => {
 
 describe('caller unit against the workbook header unit', () => {
   it('refuses a caller unit that differs from the header unit', () => {
-    expect(
-      refusal(() => parseShotViewWorkbook(book(shotViewSheetGerman), { velocityUnit: 'ft/s' })),
-    ).toEqual({
+    expect(refusal(() => parseShotViewWorkbook(book(shotViewSheetGerman), { velocityUnit: 'ft/s' }))).toEqual({
       code: 'unitDiffersFromCaller',
       params: { text: 'mps', unit: 'm/s', caller: 'ft/s' },
     })

@@ -12,8 +12,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 /** Every scroll container of the page that has more content than room, and the page itself. */
 const overflowing = (page: Page) =>
   page.evaluate(() => {
-    const scrolls = (s: CSSStyleDeclaration) =>
-      [s.overflowX, s.overflowY].some((o) => o === 'auto' || o === 'scroll')
+    const scrolls = (s: CSSStyleDeclaration) => [s.overflowX, s.overflowY].some((o) => o === 'auto' || o === 'scroll')
     const pageSize = (): string[] => {
       const root = document.scrollingElement as HTMLElement
       if (root.scrollHeight > innerHeight || root.scrollWidth > innerWidth)
@@ -33,15 +32,11 @@ const overflowing = (page: Page) =>
       if (tall || wide) return [`${e.tagName}.${e.className} ${directions(h, w)}`]
       return []
     }
-    return [
-      ...pageSize(),
-      ...[...document.querySelectorAll<HTMLElement>('main *')].flatMap(element),
-    ]
+    return [...pageSize(), ...[...document.querySelectorAll<HTMLElement>('main *')].flatMap(element)]
   })
 
 /** What scrolls besides the inspector, which scrolls down in place. */
-const besidesInspector = async (page: Page) =>
-  (await overflowing(page)).filter((e) => !/ workspace-inputs v$/.test(e))
+const besidesInspector = async (page: Page) => (await overflowing(page)).filter((e) => !/ workspace-inputs v$/.test(e))
 
 /** Runs the fixture load with a `steps`-step ladder of `kind`; its top steps carry the widest flags. */
 async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) {
@@ -74,17 +69,13 @@ for (const [width, height, shown] of [
   [1920, 1080, states.slice(0, 1)],
 ] as const)
   for (const [state, ladder] of shown)
-    test(`at ${width} x ${height} the workbench with ${state} scrolls and cuts nothing`, async ({
-      page,
-    }) => {
+    test(`at ${width} x ${height} the workbench with ${state} scrolls and cuts nothing`, async ({ page }) => {
       test.setTimeout(60_000)
       await page.setViewportSize({ width, height })
       await runSavedLoad(page)
       if (ladder) await runLadder(page, ladder[0], ladder[1])
       // the sampled band and its note follow the result
-      await expect(
-        page.locator('.result-notes-list li', { hasText: /(Velocity|Sampled)/ }),
-      ).toBeAttached({
+      await expect(page.locator('.result-notes-list li', { hasText: /(Velocity|Sampled)/ })).toBeAttached({
         timeout: 10_000,
       })
       await expect.poll(() => besidesInspector(page)).toEqual([])
@@ -93,33 +84,25 @@ for (const [width, height, shown] of [
 
 // the run is made in English, then the language changes: the same results in German words
 for (const [state, ladder] of [states[0], states[1]])
-  test(`at 1280 x 650 the workbench in German with ${state} scrolls and cuts nothing`, async ({
-    page,
-  }) => {
+  test(`at 1280 x 650 the workbench in German with ${state} scrolls and cuts nothing`, async ({ page }) => {
     test.setTimeout(60_000)
     await page.setViewportSize({ width: 1280, height: 650 })
     await runSavedLoad(page)
     if (ladder) await runLadder(page, ladder[0], ladder[1])
     await showGerman(page)
     await expect(page.locator('.readouts dt', { hasText: 'Ladedichte' }).first()).toBeVisible()
-    await expect(
-      page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ }),
-    ).toBeAttached({
+    await expect(page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ })).toBeAttached({
       timeout: 10_000,
     })
     await expect.poll(() => besidesInspector(page)).toEqual([])
     expect(await cut(page)).toEqual([])
   })
 
-test('at 1100 x 800 only the inputs column of the workbench scrolls, not the page', async ({
-  page,
-}) => {
+test('at 1100 x 800 only the inputs column of the workbench scrolls, not the page', async ({ page }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1100, height: 800 })
   await runSavedLoad(page)
-  await expect
-    .poll(() => overflowing(page))
-    .toEqual([expect.stringMatching(/ workspace-inputs v$/)])
+  await expect.poll(() => overflowing(page)).toEqual([expect.stringMatching(/ workspace-inputs v$/)])
   expect(await cut(page)).toEqual([])
 })
 
@@ -149,9 +132,7 @@ for (const [width, height, scrolls] of [
     await expect.poll(() => besidesInspector(page)).toEqual(scrolls)
   })
 
-test('the Trajectory tab keeps its inputs when another tab is opened and it is opened again', async ({
-  page,
-}) => {
+test('the Trajectory tab keeps its inputs when another tab is opened and it is opened again', async ({ page }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1366, height: 650 })
   await openTrajectory(page)
@@ -190,9 +171,7 @@ for (const [width, height] of [
   [1280, 650],
   [1920, 1080],
 ] as const)
-  test(`at ${width} x ${height} the workbench with a refused run scrolls and cuts nothing`, async ({
-    page,
-  }) => {
+  test(`at ${width} x ${height} the workbench with a refused run scrolls and cuts nothing`, async ({ page }) => {
     test.setTimeout(60_000)
     await page.setViewportSize({ width, height })
     await page.goto('./workbench')

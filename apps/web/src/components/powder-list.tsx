@@ -26,21 +26,8 @@ import { listTitles } from '../lib/list-titles.ts'
 import { baseLine, baseText, grainFormText } from '../lib/list-values.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
 import { productLabel } from '../lib/manufacturers.ts'
-import {
-  inOverlay,
-  type PackedPowder,
-  powderMatches,
-  unpackPowders,
-  userPowderRows,
-} from '../lib/powder-rows.ts'
-import {
-  countOrigins,
-  designerHref,
-  inOrigins,
-  onlyText,
-  originNames,
-  readOrigins,
-} from '../lib/sources.ts'
+import { inOverlay, type PackedPowder, powderMatches, unpackPowders, userPowderRows } from '../lib/powder-rows.ts'
+import { countOrigins, designerHref, inOrigins, onlyText, originNames, readOrigins } from '../lib/sources.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/powder-list.json' with { type: 'json' }
 import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compare-picks.tsx'
@@ -91,10 +78,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   const sources = useMemo(() => listOrigins(onSets), [onSets])
   // one burn-rate order over the catalogue and the sets that are on, as the record page counts it; copies, so the catalogue's own order stays
   const ranked = useMemo(
-    () =>
-      fromSets.length === 0
-        ? catalogue
-        : rankByRate([...catalogue, ...fromSets].map((r) => ({ ...r }))),
+    () => (fromSets.length === 0 ? catalogue : rankByRate([...catalogue, ...fromSets].map((r) => ({ ...r })))),
     [catalogue, fromSets],
   )
   // the browser's powders first: a few rows would sit unseen behind the catalogue's
@@ -115,9 +99,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
     () =>
       items.filter(
         (r) =>
-          inOrigins(r, filters.sources, sources) &&
-          powderMatches(r, filters.query) &&
-          (!inWindow || inWindow.has(r)),
+          inOrigins(r, filters.sources, sources) && powderMatches(r, filters.query) && (!inWindow || inWindow.has(r)),
       ),
     [items, filters, sources, inWindow],
   )
@@ -305,11 +287,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
             href={overlayHref(picked)}
             idle={i18n._({ id: 'powders.burnRates', message: 'Burn rates' })}
           />
-          <Button
-            component={Link}
-            href="/powders/designer"
-            leftSection={<Plus aria-hidden="true" />}
-          >
+          <Button component={Link} href="/powders/designer" leftSection={<Plus aria-hidden="true" />}>
             {i18n._({ id: 'powders.new', message: 'New powder' })}
           </Button>
         </>
@@ -381,12 +359,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
             }}
             phoneAction={(r, tabIndex) =>
               r.origin === 'user' ? (
-                <DeleteRow
-                  row={r}
-                  name={productLabel(r)}
-                  onDelete={removeRow}
-                  tabIndex={tabIndex}
-                />
+                <DeleteRow row={r} name={productLabel(r)} onDelete={removeRow} tabIndex={tabIndex} />
               ) : null
             }
             breakBefore={state.sort ? undefined : (r, previous) => r.origin !== previous.origin}

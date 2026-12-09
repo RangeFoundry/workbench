@@ -10,9 +10,7 @@ const federations = readdirSync(federationDir).map(
 )
 export const faces: Face[] = readdirSync(dir)
   .sort()
-  .map((f) =>
-    withOrganization(JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as TargetFace, federations),
-  )
+  .map((f) => withOrganization(JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as TargetFace, federations))
 export const faceById = (id: string) => {
   const f = faces.find((x) => x.id === id)
   if (!f) throw new Error(`No face ${id}`)

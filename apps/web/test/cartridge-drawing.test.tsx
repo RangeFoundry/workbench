@@ -74,9 +74,7 @@ describe('CartridgeDrawing', () => {
   it('prints both sides upright at one scale: 9 mm Luger life size, 308 Win. at 1:1.25', () => {
     const print = (file: string) => {
       const { html, captions } = render(file)
-      const sizes = [
-        ...html.matchAll(/drawing-print[^>]*style="width:([\d.]+)mm;height:([\d.]+)mm"/g),
-      ]
+      const sizes = [...html.matchAll(/drawing-print[^>]*style="width:([\d.]+)mm;height:([\d.]+)mm"/g)]
       return { sizes: sizes.map(([, w, h]) => [Number(w), Number(h)]), captions }
     }
     const luger = print('cip-9-mm-luger-2008-09-23')
@@ -101,8 +99,7 @@ describe('CartridgeDrawing', () => {
     expect(sized('cartridge')).toBeDefined()
     expect(sized('chamber')).toEqual(sized('cartridge'))
     // a unit switch, or the Settings unit read after hydration, keeps the scale
-    for (const side of ['cartridge', 'chamber'] as const)
-      expect(sized(side, 'in')).toEqual(sized('cartridge'))
+    for (const side of ['cartridge', 'chamber'] as const) expect(sized(side, 'in')).toEqual(sized('cartridge'))
   })
 
   it('keeps the text of a side figure 11 px at its least fitted width, within the phone column, in either length unit (12,7 x 108)', () => {
@@ -111,9 +108,7 @@ describe('CartridgeDrawing', () => {
         const svg = render('cip-12-7-x-108-2017-05-17', side, unit).html.match(
           /<svg[^>]*screen-only[^>]*viewBox="[\d.-]+ [\d.-]+ ([\d.]+) [\d.]+"[^>]*style="--full:[^;]+;--fit:max\(.*?, (\d+)px\)[^"]*"[\s\S]*?<g class="dims[^"]*" font-size="([\d.]+)"/,
         )
-        const [viewBox = missing(), readable = missing(), font = missing()] = (svg ?? missing())
-          .slice(1)
-          .map(Number)
+        const [viewBox = missing(), readable = missing(), font = missing()] = (svg ?? missing()).slice(1).map(Number)
         // the inch frame is the wider: its text size holds the mm figure too
         expect(readable).toBeLessThanOrEqual(face.phoneColumn)
         // the drawn font size (mm, 8 drawing units each) at the readable width
@@ -134,12 +129,7 @@ describe('CartridgeDrawing', () => {
     for (const side of ['cartridge', 'chamber'] as const) {
       const { html } = render('cip-32-40-win-2002-05-15', side)
       const caption = html.slice(html.indexOf('<figcaption'), html.indexOf('</figcaption>'))
-      expect([...caption.matchAll(/class="note-flag"[^>]*>(\d+)</g)].map(([, n]) => n)).toEqual([
-        '1',
-        '2',
-        '3',
-        '4',
-      ])
+      expect([...caption.matchAll(/class="note-flag"[^>]*>(\d+)</g)].map(([, n]) => n)).toEqual(['1', '2', '3', '4'])
     }
   })
 
@@ -172,9 +162,7 @@ describe('CartridgeDrawing', () => {
   it('names the derived e of 454 Casull in the description and draws no e dimension', () => {
     const { descs } = render('cip-454-casull-2015-05-19', 'cartridge')
     expect(descs[0]).toMatch(/e 0 mm \(derived, not dimensioned\)/)
-    expect(
-      texts('cip-454-casull-2015-05-19', 'cartridge').filter((t) => /^\(?e /.test(defined(t))),
-    ).toEqual([])
+    expect(texts('cip-454-casull-2015-05-19', 'cartridge').filter((t) => /^\(?e /.test(defined(t)))).toEqual([])
   })
 
   it('draws one 9 C.F. Mori hull with its cone diameter d2 8.4', () => {
@@ -225,24 +213,17 @@ describe('CartridgeDrawing', () => {
     // both sides drawn: Combined first
     expect(html).toContain('data-view="combined"')
     const radios = html.match(/<input[^>]*type="radio"[^>]*>/g) ?? []
-    expect(radios.map((r) => r.match(/value="(\w+)"/)?.[1])).toEqual([
-      'cartridge',
-      'chamber',
-      'combined',
-    ])
+    expect(radios.map((r) => r.match(/value="(\w+)"/)?.[1])).toEqual(['cartridge', 'chamber', 'combined'])
     expect(html.match(/<svg[^>]*screen-only/g)).toHaveLength(1)
     expect(html).toContain('dims-combined')
     expect(html).toContain('caption-combined')
-    expect(descs[0]).toMatch(
-      / Combined view: both outlines and the gap between them, no dimensions; .*R1 \+0\.02 mm/,
-    )
+    expect(descs[0]).toMatch(/ Combined view: both outlines and the gap between them, no dimensions; .*R1 \+0\.02 mm/)
     // the record page has no switch
     expect(render('cip-308-win-2008-09-23').html).not.toContain('type="radio"')
   })
 
   /** The screen figures of a rendering, each svg's markup. */
-  const screens = (html: string) =>
-    [...html.matchAll(/<svg[^>]*screen-only[^>]*>[\s\S]*?<\/svg>/g)].map(([s]) => s)
+  const screens = (html: string) => [...html.matchAll(/<svg[^>]*screen-only[^>]*>[\s\S]*?<\/svg>/g)].map(([s]) => s)
 
   it('links the table rows of a side to its drawn dimensions by the stored symbol (308 Win.)', () => {
     const file = 'cip-308-win-2008-09-23'
@@ -252,9 +233,7 @@ describe('CartridgeDrawing', () => {
     for (const side of ['cartridge', 'chamber'] as const) {
       const [svg = missing()] = screens(render(file, side).html)
       const drawn = (tag: string) =>
-        new Set(
-          [...svg.matchAll(new RegExp(`<${tag}[^>]*data-symbol="([^"]*)"`, 'g'))].map((m) => m[1]),
-        )
+        new Set([...svg.matchAll(new RegExp(`<${tag}[^>]*data-symbol="([^"]*)"`, 'g'))].map((m) => m[1]))
       const [marks, labels] = [drawn('g'), drawn('text')]
       const symbols = new Set(rows.filter((r) => r[side]).map((r) => r.storedSymbol))
       // a dimension the table has no row for would mark nothing

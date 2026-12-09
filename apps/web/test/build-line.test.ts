@@ -8,12 +8,8 @@ it('a Pages build names its version, commit and build day', () => {
 })
 
 it('a local build says so, and leaves out a missing commit', () => {
-  expect(buildLine({ ...build, development: true })).toBe(
-    'development, web 0.0.4, abc1234, 2026-10-30',
-  )
-  expect(buildLine({ ...build, development: true, commit: '' })).toBe(
-    'development, web 0.0.4, 2026-10-30',
-  )
+  expect(buildLine({ ...build, development: true })).toBe('development, web 0.0.4, abc1234, 2026-10-30')
+  expect(buildLine({ ...build, development: true, commit: '' })).toBe('development, web 0.0.4, 2026-10-30')
 })
 
 it('the printed tag names the version and the commit, and a local build as such', () => {

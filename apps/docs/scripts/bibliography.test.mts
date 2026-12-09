@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { test } from 'vitest'
 import { equationErrors, filesUnder, missingSources, recordSources } from './bibliography.mts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -14,8 +14,7 @@ const pages = readdirSync(`${docs}models`)
 const source = (title: string, url?: string) => ({ file: 'f', title, url })
 
 test('a source matches by URL, DOI, the C.I.P. entry or its title', () => {
-  const bib =
-    '- <a id="cip-tdcc"></a>**C.I.P.** https://www.Example.org/a/ and doi:10.1000/xyz.\n- Book Title.'
+  const bib = '- <a id="cip-tdcc"></a>**C.I.P.** https://www.Example.org/a/ and doi:10.1000/xyz.\n- Book Title.'
   const found = [
     source('A', 'https://example.org/a'),
     source('A2', 'http://example.org/a/.//'),
@@ -77,13 +76,7 @@ test('every source file of the model packages is named on a model page', () => {
     'settings.ts',
     'url.d.ts',
   ])
-  const unnamed = [
-    'units',
-    'statistics',
-    'ballistics',
-    'shot-groups',
-    'target-recognition',
-  ].flatMap((name) =>
+  const unnamed = ['units', 'statistics', 'ballistics', 'shot-groups', 'target-recognition'].flatMap((name) =>
     filesUnder(`${root}packages/${name}/src`).filter(
       (f) => !internal.has(f) && !text.includes(`packages/${name}/src/${f}`),
     ),

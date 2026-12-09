@@ -59,18 +59,13 @@ export function lensArea(r1: number, r2: number, d: number): number {
 
 /** The twelve slivers of a seven-perforated grain after the web phase, at perforation radius rho, outer radius r and spacing s, each area by inclusion and exclusion over the triangle or 60 degree wedge that holds one sliver (`apps/docs/docs/models/interior-burn-forms.md`, "Geometric grains"). */
 export function sliverArea(rho: number, r: number, s: number): { inner: number; outer: number } {
-  const halfLens =
-    rho * rho * Math.acos(s / (2 * rho)) - (s / 2) * Math.sqrt(rho * rho - (s * s) / 4)
+  const halfLens = rho * rho * Math.acos(s / (2 * rho)) - (s / 2) * Math.sqrt(rho * rho - (s * s) / 4)
   const triangle = (Math.sqrt(3) / 4) * s * s
   const inner = rho >= s / Math.sqrt(3) ? 0 : triangle - (Math.PI * rho * rho) / 2 + 3 * halfLens
   const outer =
     (Math.sqrt(3) / 2) * s + Math.sqrt(rho * rho - (s * s) / 4) >= r
       ? 0
-      : (Math.PI * r * r) / 6 -
-        triangle -
-        lensArea(r, rho, s) +
-        (Math.PI * rho * rho) / 3 +
-        halfLens
+      : (Math.PI * r * r) / 6 - triangle - lensArea(r, rho, s) + (Math.PI * rho * rho) / 3 + halfLens
   return { inner: Math.max(0, inner), outer: Math.max(0, outer) }
 }
 
@@ -147,16 +142,13 @@ const grainShapes: { [S in Grain['shape']]: FormEntry<Extract<Grain, { shape: S 
     },
     error: (g) => {
       if (!(g.perforationDiameter < g.diameter)) return 'propellant.burn.grain.perforationDiameter'
-      return g.length >= (g.diameter - g.perforationDiameter) / 2
-        ? undefined
-        : 'propellant.burn.grain.length'
+      return g.length >= (g.diameter - g.perforationDiameter) / 2 ? undefined : 'propellant.burn.grain.length'
     },
   },
   sevenPerf: {
     form: (grain) => sevenPerf(grain.diameter, grain.perforationDiameter, grain.length),
     error: (g) => {
-      if (!(3 * g.perforationDiameter < g.diameter))
-        return 'propellant.burn.grain.perforationDiameter'
+      if (!(3 * g.perforationDiameter < g.diameter)) return 'propellant.burn.grain.perforationDiameter'
       const form = sevenPerf(g.diameter, g.perforationDiameter, g.length)
       return g.length > 2 * form.halfWeb * form.end ? undefined : 'propellant.burn.grain.length'
     },
@@ -236,9 +228,7 @@ function grainEntry<K extends Grain['shape']>(shape: K): FormEntry<Extract<Grain
 }
 
 /** The entry of a vivacity form, typed per kind so that a form of that kind fits it. */
-function vivacityEntry<K extends VivacityForm['kind']>(
-  kind: K,
-): FormEntry<Extract<VivacityForm, { kind: K }>> {
+function vivacityEntry<K extends VivacityForm['kind']>(kind: K): FormEntry<Extract<VivacityForm, { kind: K }>> {
   return vivacityForms[kind]
 }
 
@@ -264,8 +254,7 @@ function geometricError(burn: Extract<Burn, { kind: 'geometric' }>): string | un
   if (!isPositive(burn.coefficient)) return 'propellant.burn.coefficient'
   const g = burn.grain
   const dims = Object.entries(g).filter(([k]) => k !== 'shape')
-  for (const [k, v] of dims)
-    if (!(typeof v === 'number' && isPositive(v))) return `propellant.burn.grain.${k}`
+  for (const [k, v] of dims) if (!(typeof v === 'number' && isPositive(v))) return `propellant.burn.grain.${k}`
   return grainEntry(g.shape)?.error?.(g)
 }
 

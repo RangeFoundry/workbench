@@ -18,8 +18,7 @@ import {
 const unitCircle: Conic = [1, 0, 1, 0, 0, -1]
 const circle = (centreX: number, centreY: number, r: number): Conic =>
   conicOf({ centreX, centreY, semiMajor: r, semiMinor: r, angle: 0 })
-const ring = (e: Ellipse, n: number) =>
-  Array.from({ length: n }, (_, k) => ellipsePoint(e, (2 * Math.PI * k) / n))
+const ring = (e: Ellipse, n: number) => Array.from({ length: n }, (_, k) => ellipsePoint(e, (2 * Math.PI * k) / n))
 
 describe('fitEllipse and ellipseOf on what is no ellipse', () => {
   it('fits nothing to one point repeated', () => {
@@ -68,11 +67,7 @@ describe('ransacEllipse at its limits', () => {
       y: p.y + (rnd() - 0.5),
     }))
     const repeated = [...noisy, ...Array.from({ length: 80 }, () => ({ x: 0, y: 0 }))]
-    const fit = ransacEllipse(
-      repeated,
-      { tolerance: 0.4, minPoints: 6, rounds: 40 },
-      seededUniforms(2),
-    )
+    const fit = ransacEllipse(repeated, { tolerance: 0.4, minPoints: 6, rounds: 40 }, seededUniforms(2))
     expect(fit?.inliers.length).toBeGreaterThan(40)
   })
 })

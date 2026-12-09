@@ -154,9 +154,7 @@ describe('the temperature factor from strings at several temperatures', () => {
     expect(temperatureFit(flat, fitStrings(strings))).toBe('sensitivity')
     const { propellant } = load(0.38)
     const { temperatureSensitivity: _, ...without } = propellant
-    expect(temperatureFit({ ...flat, propellant: without }, fitStrings(strings))).toBe(
-      'sensitivity',
-    )
+    expect(temperatureFit({ ...flat, propellant: without }, fitStrings(strings))).toBe('sensitivity')
     const { fitted } = fitOf(flat, strings)
     expect(fitted.fit.parameters.map((p) => p.name)).toEqual(['burnRate'])
     const html = notes(flat, strings)

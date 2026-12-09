@@ -19,12 +19,7 @@ export function TableCsv({
   const clipboard = useClipboard({ timeout: 2000 })
   return (
     <>
-      <Button
-        size={controlSize.row.button}
-        variant="default"
-        disabled={disabled}
-        onClick={() => clipboard.copy(csv())}
-      >
+      <Button size={controlSize.row.button} variant="default" disabled={disabled} onClick={() => clipboard.copy(csv())}>
         {clipboard.error ? t('Copy failed') : clipboard.copied ? t('Copied') : t('Copy as CSV')}
       </Button>
       <Button

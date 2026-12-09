@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { inspect, isDeepStrictEqual } from 'node:util'
 import { runInThisContext } from 'node:vm'
+import { test } from 'vitest'
 
 // the examples are type-checked by `tsc -p examples` (the typecheck script); this file runs them and checks that each is shown
 const docs = fileURLToPath(new URL('../', import.meta.url))
@@ -17,10 +17,7 @@ const pages = readdirSync(pagesDir)
   .filter((name) => /\.mdx?$/.test(name))
   .sort()
 const shownOn = new Map(
-  pages.map((page) => [
-    page,
-    [...readFileSync(`${pagesDir}${page}`, 'utf8').matchAll(shown)].map((match) => match[2]),
-  ]),
+  pages.map((page) => [page, [...readFileSync(`${pagesDir}${page}`, 'utf8').matchAll(shown)].map((match) => match[2])]),
 )
 const examples = readdirSync(examplesDir, { recursive: true, encoding: 'utf8' })
   .filter((name) => name.endsWith('.ts') && !name.endsWith('.d.ts'))
@@ -28,10 +25,7 @@ const examples = readdirSync(examplesDir, { recursive: true, encoding: 'utf8' })
 
 for (const page of pages) {
   test(`${page}: shows an example of examples/`, () => {
-    assert.ok(
-      (shownOn.get(page) ?? []).length > 0,
-      `${page}: shows no file of examples/ in a CodeBlock`,
-    )
+    assert.ok((shownOn.get(page) ?? []).length > 0, `${page}: shows no file of examples/ in a CodeBlock`)
   })
 }
 
@@ -53,10 +47,7 @@ for (const example of examples) {
         const comment = logged.exec(line)?.[1]
         return comment === undefined ? [] : [{ at: where(n), comment }]
       })
-    assert.ok(
-      expected.length > 0,
-      `${where(0)}: no console.log line with its output in a trailing comment`,
-    )
+    assert.ok(expected.length > 0, `${where(0)}: no console.log line with its output in a trailing comment`)
 
     const printed: unknown[] = []
     const log = console.log

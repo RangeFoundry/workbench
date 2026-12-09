@@ -10,14 +10,7 @@ import { listTitles } from '../lib/list-titles.ts'
 import { kebabValue } from '../lib/list-values.ts'
 import { filterText, matchingText } from '../lib/lists.ts'
 import { productLabel } from '../lib/manufacturers.ts'
-import {
-  countOrigins,
-  inOrigins,
-  onlyText,
-  originNames,
-  readOrigins,
-  userRecordId,
-} from '../lib/sources.ts'
+import { countOrigins, inOrigins, onlyText, originNames, readOrigins, userRecordId } from '../lib/sources.ts'
 import { controlSize } from '../lib/theme.ts'
 import { formatQuantity, waterVolume } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/case-list.json' with { type: 'json' }
@@ -92,8 +85,7 @@ export function CaseList({
       num: true,
       width: '6rem',
       value: (r) => r.mass,
-      cell: (r) =>
-        r.mass === undefined ? '' : formatQuantity('mass', system, toSi('mass', r.mass)),
+      cell: (r) => (r.mass === undefined ? '' : formatQuantity('mass', system, toSi('mass', r.mass))),
     },
     {
       key: 'capacity',
@@ -108,19 +100,12 @@ export function CaseList({
       width: '8rem',
       value: (r) => r.waterCapacity,
       cell: (r) =>
-        r.waterCapacity === undefined
-          ? ''
-          : formatQuantity('capacity', system, waterVolume(r.waterCapacity)),
+        r.waterCapacity === undefined ? '' : formatQuantity('capacity', system, waterVolume(r.waterCapacity)),
     },
     ...(counts.user > 0 ? [sourceColumn<CaseRow>(productLabel, removeRow)] : []),
   ]
   const facts = (r: CaseRow) =>
-    [
-      r.origin === 'user' && i18n._(originNames.user),
-      r.manufacturerName,
-      r.cartridgeName,
-      kebabValue(i18n, r.material),
-    ]
+    [r.origin === 'user' && i18n._(originNames.user), r.manufacturerName, r.cartridgeName, kebabValue(i18n, r.material)]
       .filter(Boolean)
       .join(' · ')
   return (
@@ -170,19 +155,12 @@ export function CaseList({
             onSort={(sort) => set({ sort })}
             phoneAction={(r, tabIndex) =>
               r.origin === 'user' ? (
-                <DeleteRow
-                  row={r}
-                  name={productLabel(r)}
-                  onDelete={removeRow}
-                  tabIndex={tabIndex}
-                />
+                <DeleteRow row={r} name={productLabel(r)} onDelete={removeRow} tabIndex={tabIndex} />
               ) : null
             }
             breakBefore={state.sort ? undefined : (r, previous) => r.origin !== previous.origin}
             empty={
-              read &&
-              counts.user === 0 &&
-              (named.length === 0 || (on.length === 1 && on[0] === 'user')) ? (
+              read && counts.user === 0 && (named.length === 0 || (on.length === 1 && on[0] === 'user')) ? (
                 <EmptyNote
                   icon={<Plus size={24} aria-hidden="true" />}
                   title={i18n._({
@@ -191,16 +169,10 @@ export function CaseList({
                   })}
                   description={i18n._({
                     id: 'cases.noneOwnHint',
-                    message:
-                      'A brass group keeps the cases you measured, with their water capacity, in this browser.',
+                    message: 'A brass group keeps the cases you measured, with their water capacity, in this browser.',
                   })}
                   action={
-                    <Button
-                      component={Link}
-                      href="/cases/editor"
-                      variant="default"
-                      size={controlSize.row.button}
-                    >
+                    <Button component={Link} href="/cases/editor" variant="default" size={controlSize.row.button}>
                       {i18n._({ id: 'cases.new', message: 'New brass group' })}
                     </Button>
                   }

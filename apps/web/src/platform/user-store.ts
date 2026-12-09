@@ -32,8 +32,7 @@ export async function putInvalid(raw: unknown[]) {
 }
 
 /** The stored record `id` as written, unvalidated; undefined when absent. */
-export const storedRecord = async (id: string) =>
-  (await (await database()).records.get(id)) as UserRecord | undefined
+export const storedRecord = async (id: string) => (await (await database()).records.get(id)) as UserRecord | undefined
 
 /** All or none: one transaction. */
 export async function putRecords(records: UserRecord[]) {
@@ -56,10 +55,7 @@ export async function putRecordIf(record: UserRecord, base: string | undefined) 
 }
 
 /** Read and written in one transaction, so two tabs changing one record never lose each other's change; resolves with the record written, undefined when `change` left it, and rejects with what `change` throws. */
-export async function updateRecord(
-  id: string,
-  change: (stored: unknown) => UserRecord | undefined,
-) {
+export async function updateRecord(id: string, change: (stored: unknown) => UserRecord | undefined) {
   const db = await database()
   let thrown: { error: unknown } | undefined
   return db
@@ -119,9 +115,7 @@ export async function deleteRecords(ids: string[]) {
   const db = await database()
   await db.transaction('rw', db.records, async () => {
     const raw = (await db.records.toArray()) as { id?: unknown; data?: { fit?: object } }[]
-    const gone = new Map(
-      raw.flatMap((r) => (typeof r.id === 'string' && ids.includes(r.id) ? [[r.id, r]] : [])),
-    )
+    const gone = new Map(raw.flatMap((r) => (typeof r.id === 'string' && ids.includes(r.id) ? [[r.id, r]] : [])))
     const relinkedRecords = raw.flatMap((r) => {
       const named = previousOf(r)
       const to = named && typeof r.id === 'string' && !gone.has(r.id) && relinked(named, gone)
@@ -140,11 +134,7 @@ export const putPhoto = async (id: string, file: Blob) => {
 }
 
 /** Puts `records` and the photos of `photoOwners` that `files` carries in one transaction: all or none, so a failed write leaves no photo without its record. */
-export async function putRecordsWithPhotos(
-  records: UserRecord[],
-  files: EmbeddedFile[],
-  photoOwners: UserRecord[],
-) {
+export async function putRecordsWithPhotos(records: UserRecord[], files: EmbeddedFile[], photoOwners: UserRecord[]) {
   const wanted = new Set(photoIds(photoOwners))
   const photos = files.filter((f) => wanted.has(f.id))
   // built before the transaction: Dexie commits it at an await of anything but its own calls

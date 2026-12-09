@@ -35,9 +35,7 @@ const noModelFiles: Plugin = {
   writeBundle({ dir }) {
     const served = (file: string) =>
       file.startsWith('models/') && existsSync(path.join(import.meta.dirname, 'public', file))
-    const found = dir
-      ? globSync('**/*', { cwd: dir }).filter((f) => isModelFile(f) && !served(f))
-      : []
+    const found = dir ? globSync('**/*', { cwd: dir }).filter((f) => isModelFile(f) && !served(f)) : []
     if (found.length) this.error(`the client output holds ${found.join(', ')}`)
   },
 }
@@ -59,9 +57,7 @@ export default defineConfig(({ command }) => {
   // written by scripts/prerender-list.mts; the dev server renders any path and needs no list
   const records: string[] =
     command === 'build'
-      ? checkRecordPaths(
-          JSON.parse(readFileSync(path.join(import.meta.dirname, 'dist/prerender.json'), 'utf8')),
-        )
+      ? checkRecordPaths(JSON.parse(readFileSync(path.join(import.meta.dirname, 'dist/prerender.json'), 'utf8')))
       : []
   const head = headCommit(path.join(import.meta.dirname, '../..'))
   const build: Build = {
@@ -79,11 +75,7 @@ export default defineConfig(({ command }) => {
     NEXT_PUBLIC_DOCS_URL: process.env.NEXT_PUBLIC_DOCS_URL,
     NEXT_PUBLIC_NO_DOCS: process.env.NEXT_PUBLIC_NO_DOCS,
     NEXT_PUBLIC_REPOSITORY_URL: process.env.NEXT_PUBLIC_REPOSITORY_URL,
-    NEXT_PUBLIC_SOURCE_URL: sourceUrl(
-      process.env.NEXT_PUBLIC_REPOSITORY_URL,
-      head,
-      packageJson.version,
-    ),
+    NEXT_PUBLIC_SOURCE_URL: sourceUrl(process.env.NEXT_PUBLIC_REPOSITORY_URL, head, packageJson.version),
     PAGES_URL: site,
   }
   return {

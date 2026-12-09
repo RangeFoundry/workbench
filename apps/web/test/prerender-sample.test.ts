@@ -28,8 +28,7 @@ it('cuts the cartridge, bullet and powder pages of the static site when sampling
   expect(exportIds('cartridge', all, env)).toEqual(['308-win'])
   expect(exportIds('bullet', all, env)).toEqual(['fixture-bullet-168'])
   expect(exportIds('powder', all, env)).toEqual(['fixture-powder-fp40'])
-  for (const what of ['target-face', 'case', 'primer'])
-    expect(exportIds(what, all, env)).toEqual(all)
+  for (const what of ['target-face', 'case', 'primer']) expect(exportIds(what, all, env)).toEqual(all)
   expect(exportIds('bullet', all, {})).toEqual(all)
 })
 

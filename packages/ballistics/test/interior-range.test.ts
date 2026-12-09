@@ -49,9 +49,7 @@ describe('toleranceRange', () => {
     const r = toleranceRange(toy, p0, { apply: toyApply, peak: closed }, toyTolerances)
     const { chargeFraction: q, volumeFraction: v, burnRateFraction: b } = toyTolerances
     expect(r.highPressure / (p0 * (((1 + q) ** 2 * (1 + b)) / (1 - v))) - 1).toBeLessThan(1e-14)
-    expect(Math.abs(r.lowPressure / (p0 * (((1 - q) ** 2 * (1 - b)) / (1 + v))) - 1)).toBeLessThan(
-      1e-14,
-    )
+    expect(Math.abs(r.lowPressure / (p0 * (((1 - q) ** 2 * (1 - b)) / (1 + v))) - 1)).toBeLessThan(1e-14)
     expect(r.cases).toHaveLength(2 * 3 + 2)
     expect(r.complete).toBe(true)
     expect(r.cases.at(-2)?.sides).toEqual({
@@ -70,9 +68,7 @@ describe('toleranceRange', () => {
       temperatureKelvin: 0,
       startPressureFraction: 0,
     })
-    expect(
-      r.cases.some((c) => c.input === 'temperatureKelvin' || c.input === 'startPressureFraction'),
-    ).toBe(false)
+    expect(r.cases.some((c) => c.input === 'temperatureKelvin' || c.input === 'startPressureFraction')).toBe(false)
   })
 
   it('turns a non-finite peak into a nonFinite case', () => {
@@ -117,8 +113,7 @@ describe('toleranceRange with failed cases', () => {
     const p0 = closed(toy)
     const capped = {
       ...toyApply,
-      chargeFraction: (l: Toy, s: number, t: number) =>
-        s === 1 ? 'outsideModel' : scale('q')(l, s, t),
+      chargeFraction: (l: Toy, s: number, t: number) => (s === 1 ? 'outsideModel' : scale('q')(l, s, t)),
     }
     const r = toleranceRange(toy, p0, { apply: capped, peak: closed }, toyTolerances)
     expect(r.cases[0]).toEqual({
@@ -131,9 +126,7 @@ describe('toleranceRange with failed cases', () => {
     expect(r.cases.at(-2)?.reason).toBe('outsideModel')
     expect(r.complete).toBe(false)
     // inputs after the one that left the model are not applied and report 0
-    const later = Object.entries(r.cases.at(-2)?.sides ?? {}).filter(
-      ([k]) => k !== 'chargeFraction',
-    )
+    const later = Object.entries(r.cases.at(-2)?.sides ?? {}).filter(([k]) => k !== 'chargeFraction')
     expect(later.length).toBeGreaterThan(0)
     expect(later.every(([, v]) => v === 0)).toBe(true)
     // the result holds a copy of the tolerances, and the defaults cannot change
@@ -298,8 +291,8 @@ describe('placeMaximum', () => {
         (failed.cases.find((c) => c.input === input && c.side === 1)?.maxPressure ?? p0) -
           (failed.cases.find((c) => c.input === input && c.side === -1)?.maxPressure ?? p0),
       )
-    const expected = (['chargeFraction', 'volumeFraction', 'burnRateFraction'] as const).reduce(
-      (a, b) => (spread(b) > spread(a) ? b : a),
+    const expected = (['chargeFraction', 'volumeFraction', 'burnRateFraction'] as const).reduce((a, b) =>
+      spread(b) > spread(a) ? b : a,
     )
     expect(placeMaximum(failed, p0).dominantInput).toBe(expected)
   })
@@ -340,8 +333,7 @@ describe('toleranceRange cases', () => {
     const p0 = closed(toy)
     const capped = {
       ...toyApply,
-      chargeFraction: (l: Toy, s: number, t: number) =>
-        s === -1 ? 'outsideModel' : scale('q')(l, s, t),
+      chargeFraction: (l: Toy, s: number, t: number) => (s === -1 ? 'outsideModel' : scale('q')(l, s, t)),
     }
     const r = toleranceRange(toy, p0, { apply: capped, peak: closed }, toyTolerances)
     expect(r.cases.at(-2)?.sides?.chargeFraction).toBe(1)

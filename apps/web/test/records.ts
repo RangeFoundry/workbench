@@ -18,9 +18,7 @@ export function sheetRecord(sheet: string) {
 
 /** The catalog records, as the build of `@rangefoundry/catalog` writes them to its `bundle.json`. */
 export const catalogBundle = (): Bundle =>
-  JSON.parse(
-    readFileSync(fileURLToPath(import.meta.resolve('@rangefoundry/catalog/bundle.json')), 'utf8'),
-  )
+  JSON.parse(readFileSync(fileURLToPath(import.meta.resolve('@rangefoundry/catalog/bundle.json')), 'utf8'))
 
 /** The invented test records of `@rangefoundry/test-kit`, the makers, bullets, powders and cartridge the tests name. */
 const fixtureRoot = fileURLToPath(new URL('../../../tooling/test-kit/records/', import.meta.url))

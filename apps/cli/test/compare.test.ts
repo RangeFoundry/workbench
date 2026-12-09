@@ -8,9 +8,7 @@ import { rowsPath } from './data.ts'
 import { recordRoots, rootWithEstimate, rowsCsv, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const options = { rows: rowsPath, records: recordRoots, split: 'validation', final: false } as const
@@ -33,12 +31,7 @@ describe('compare', () => {
     // a family without a printed pressure has none to compare
     for (const change of Object.values(r.change.byFamily))
       expect(Object.values(change).every((v) => v === 0 || v === null)).toBe(true)
-    expect(Object.values(r.change.byFamily).map((c) => c.velocityMedian)).toEqual([
-      0,
-      0,
-      null,
-      null,
-    ])
+    expect(Object.values(r.change.byFamily).map((c) => c.velocityMedian)).toEqual([0, 0, null, null])
     expect(r.baseline.modelVersion).toBe(r.candidate.modelVersion)
     // two live models pair on every used row
     expect(r.paired?.velocity).toMatchObject({
@@ -65,9 +58,7 @@ describe('compare per group and against saved baselines', () => {
     const r = await compare({ ...options, groupBy: 'cartridge' }, 'm3', worse)
     expect(r.change.grouped?.['30-30-win']?.velocityMedian).toBeGreaterThan(0)
     const saved = writeRows(JSON.stringify(await verify(options)), 'baseline.json')
-    expect(
-      (await compare({ ...options, groupBy: 'cartridge' }, saved, worse)).change.grouped,
-    ).toBeUndefined()
+    expect((await compare({ ...options, groupBy: 'cartridge' }, saved, worse)).change.grouped).toBeUndefined()
   })
 
   it('gives the change of the estimated capacity rows when either side has them', async () => {
@@ -88,11 +79,7 @@ describe('compare per group and against saved baselines', () => {
   it('gives no coverage change against a baseline saved with one half width for every row', async () => {
     const { interval: _, ...saved } = await verify(options)
     const interval = { basis: 'training', halfWidth: 0.091, trainingRows: 10 }
-    const r = await compare(
-      options,
-      writeRows(JSON.stringify({ ...saved, interval }), 'one.json'),
-      'm3',
-    )
+    const r = await compare(options, writeRows(JSON.stringify({ ...saved, interval }), 'one.json'), 'm3')
     expect(r.change.overall).toMatchObject({ velocityMedian: 0, intervalCoverage: null })
   })
 
@@ -126,10 +113,7 @@ describe('compare reading the baseline', () => {
   })
 
   it('gives the paired change against a baseline saved with --per-row', async () => {
-    const saved = writeRows(
-      JSON.stringify(await verify({ ...options, perRow: true })),
-      'per-row.json',
-    )
+    const saved = writeRows(JSON.stringify(await verify({ ...options, perRow: true })), 'per-row.json')
     const r = await compare(options, saved, worse)
     expect(r.baseline).not.toHaveProperty('rows')
     expect(r.paired?.velocity).toMatchObject({ rows: 5, cartridges: 2 })
@@ -158,11 +142,7 @@ describe('compare reading the baseline', () => {
 describe('compare reading a baseline without source classes', () => {
   it('omits bySourceClass change when the saved baseline has no bySourceClass', async () => {
     const { bySourceClass: _, ...beforeSourceClasses } = await verify(options)
-    const r = await compare(
-      options,
-      writeRows(JSON.stringify(beforeSourceClasses), 'before-classes.json'),
-      'm3',
-    )
+    const r = await compare(options, writeRows(JSON.stringify(beforeSourceClasses), 'before-classes.json'), 'm3')
     expect(r.change.bySourceClass).toBeUndefined()
     expect(compareTable(r)).not.toContain('source class ')
   })
@@ -170,13 +150,8 @@ describe('compare reading a baseline without source classes', () => {
 
 describe('compare refusals', () => {
   it('refuses a baseline of another split, other rows or no verify result', async () => {
-    const training = writeRows(
-      JSON.stringify(await verify({ ...options, split: 'training' })),
-      'b.json',
-    )
-    await expect(compare(options, training, 'm3')).rejects.toThrow(
-      /training result, this run is validation/,
-    )
+    const training = writeRows(JSON.stringify(await verify({ ...options, split: 'training' })), 'b.json')
+    await expect(compare(options, training, 'm3')).rejects.toThrow(/training result, this run is validation/)
     const saved = writeRows(JSON.stringify(await verify(options)), 'baseline.json')
     const otherRows = writeRows(
       rowsCsv([
@@ -211,12 +186,10 @@ describe('compare refusals', () => {
 
 describe('compare with a candidate module', () => {
   it('refuses a model module that is missing, has no interior or does not load', async () => {
-    await expect(compare(options, 'm3', '/nonexistent/m.mjs')).rejects.toThrow(
-      'neither "m3" nor a file',
+    await expect(compare(options, 'm3', '/nonexistent/m.mjs')).rejects.toThrow('neither "m3" nor a file')
+    await expect(compare(options, 'm3', new URL('./fixtures/no-model.mjs', import.meta.url).pathname)).rejects.toThrow(
+      'exports no function',
     )
-    await expect(
-      compare(options, 'm3', new URL('./fixtures/no-model.mjs', import.meta.url).pathname),
-    ).rejects.toThrow('exports no function')
     await expect(
       compare(options, 'm3', new URL('./fixtures/broken-model.mjs', import.meta.url).pathname),
     ).rejects.toThrow(/cannot be loaded: broken$/)
@@ -256,9 +229,7 @@ describe('compare with a candidate module', () => {
 describe('compare versions of the core model', () => {
   it('includes the water density and the unit and capacity code in every version', async () => {
     const labels = (await loadModel('m3')).files.map((f) => f.label)
-    expect(labels).toEqual(
-      expect.arrayContaining(['units/units.js', 'schema/units.js', 'schema/case-capacity.js']),
-    )
+    expect(labels).toEqual(expect.arrayContaining(['units/units.js', 'schema/units.js', 'schema/case-capacity.js']))
   })
 
   it('includes the input checks and the bisection the core model takes from statistics', async () => {

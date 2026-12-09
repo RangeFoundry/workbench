@@ -173,8 +173,7 @@ function readText(read: () => string): string {
   try {
     return read()
   } catch (e) {
-    if (e instanceof Short)
-      throw new ReaderError({ code: 'xlsStringMalformed', params: {} }, { cause: e })
+    if (e instanceof Short) throw new ReaderError({ code: 'xlsStringMalformed', params: {} }, { cause: e })
     throw e
   }
 }
@@ -277,11 +276,7 @@ function put(st: SheetState, row: number, col: number, text: string): void {
     cells = []
     st.rows.set(row, cells)
   }
-  placeCell(
-    cells,
-    { column: col + 1, text, at: () => ({ cell: `${letters(col + 1)}${row + 1}` }) },
-    st.remaining,
-  )
+  placeCell(cells, { column: col + 1, text, at: () => ({ cell: `${letters(col + 1)}${row + 1}` }) }, st.remaining)
 }
 
 /** Refuses a formula cell still waiting for its String record. */
@@ -341,8 +336,7 @@ function putCellRun(reader: RecordReader, c: CellRecord, st: SheetState): void {
   if (last < c.col || size % item !== 0 || last - c.col + 1 !== size / item)
     refuseFile('xlsCellsMismatch', { at: c.r.at })
   for (let k = 0; k <= last - c.col; k++) {
-    const t =
-      item === 6 ? numberText(c, rk(view.getUint32(c.o + 4 + 6 * k + 2, true)), c.col + k) : ''
+    const t = item === 6 ? numberText(c, rk(view.getUint32(c.o + 4 + 6 * k + 2, true)), c.col + k) : ''
     put(st, c.row, c.col + k, t)
   }
 }
@@ -517,10 +511,7 @@ function sharedStrings(c: Cursor): string[] {
       strings.push(clean(c.richString()))
     } catch (e) {
       if (e instanceof Short) {
-        throw new ReaderError(
-          { code: 'xlsSharedStringsEnd', params: { read: strings.length, unique } },
-          { cause: e },
-        )
+        throw new ReaderError({ code: 'xlsSharedStringsEnd', params: { read: strings.length, unique } }, { cause: e })
       }
       throw locatedError(e, { sharedString: strings.length })
     }

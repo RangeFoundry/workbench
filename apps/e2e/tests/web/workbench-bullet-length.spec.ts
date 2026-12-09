@@ -36,10 +36,7 @@ async function withoutLength(page: Page) {
 async function openLoad(page: Page) {
   const served = await withoutLength(page)
   await page.setViewportSize({ width: 1280, height: 900 })
-  await gotoHydrated(
-    page,
-    '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
-  )
+  await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   await expect(length(page)).toBeVisible()
   // the Bullet step is next: its card alone carries the mark
   await expect(loadForm(page).locator('section[data-panel="bullet"]')).toHaveAttribute('data-next')
@@ -56,9 +53,7 @@ async function lengthNeeded(page: Page) {
   await expect(result(page)).toHaveCount(0)
 }
 
-test('Run with a bullet without a length marks its Length field, and a typed length runs', async ({
-  page,
-}) => {
+test('Run with a bullet without a length marks its Length field, and a typed length runs', async ({ page }) => {
   await openLoad(page)
   await run(page).click()
   await lengthNeeded(page)

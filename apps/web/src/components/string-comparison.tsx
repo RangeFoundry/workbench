@@ -12,9 +12,7 @@ export interface ComparedString {
 export function StringComparison({ strings }: { strings: readonly ComparedString[] }) {
   const { t } = useTranslation()
   const kept = strings.flatMap((s) => (s.stats ? [{ name: s.name, stats: s.stats }] : []))
-  const pairs = kept.flatMap((a, i) =>
-    kept.slice(i + 1).map((b, j) => [a, b, `${i}/${i + 1 + j}`] as const),
-  )
+  const pairs = kept.flatMap((a, i) => kept.slice(i + 1).map((b, j) => [a, b, `${i}/${i + 1 + j}`] as const))
   if (pairs.length === 0) return null
   return (
     <ul className="session-compare" aria-label={t('Comparison of the SD of the strings')}>

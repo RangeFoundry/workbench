@@ -1,14 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  ActionIcon,
-  Button,
-  Checkbox,
-  NativeSelect,
-  Text,
-  Textarea,
-  TextInput,
-} from '@mantine/core'
+import { ActionIcon, Button, Checkbox, NativeSelect, Text, Textarea, TextInput } from '@mantine/core'
 import type { Powder } from '@rangefoundry/schema'
 import { FlaskConical, Plus, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from 'react'
@@ -94,10 +86,7 @@ const fittedText: Record<(typeof fittedKeys)[number], MessageDescriptor> = {
 
 /** The thermochemistry's ranges: the name in the record and the label of its row. */
 const ranges = [
-  [
-    'flameTemperature',
-    /*i18n*/ { id: 'powderDesigner.flameTemperature', message: 'Flame temperature' },
-  ],
+  ['flameTemperature', /*i18n*/ { id: 'powderDesigner.flameTemperature', message: 'Flame temperature' }],
   ['impetus', /*i18n*/ { id: 'powderDesigner.impetus', message: 'Impetus' }],
   ['gamma', /*i18n*/ { id: 'powderDesigner.gamma', message: 'Gamma' }],
   ['molarMass', /*i18n*/ { id: 'powderDesigner.molarMass', message: 'Molar mass' }],
@@ -155,9 +144,7 @@ function RecordPanel({
   // print: the values and the mark, not the form
   const values = powderSpecs.flatMap((s) => {
     const si = fieldAt(design, s.key).si
-    return si === undefined
-      ? []
-      : [{ label: verbatim(specText(s.label, i18n)), value: { quantity: s.quantity, si } }]
+    return si === undefined ? [] : [{ label: verbatim(specText(s.label, i18n)), value: { quantity: s.quantity, si } }]
   })
   const choices = [
     {
@@ -357,9 +344,7 @@ export function PowderDesigner() {
     action: (v: string) => Action,
     error?: string,
     text: (o: string) => string = (o) =>
-      o === ''
-        ? i18n._({ id: 'powderDesigner.notStated', message: 'Not stated' })
-        : sayLingui(i18n, rawWording(o)),
+      o === '' ? i18n._({ id: 'powderDesigner.notStated', message: 'Not stated' }) : sayLingui(i18n, rawWording(o)),
   ) => (
     <div className="designer-field" data-error={error ? true : undefined}>
       <NativeSelect
@@ -382,9 +367,7 @@ export function PowderDesigner() {
           {i18n._(label)}
           {system[unit.quantity].symbol ? `, ${system[unit.quantity].symbol}` : ''}
         </span>
-        {(['value', 'min', 'max'] as const).map((p) =>
-          field(specOf(`thermochemistry.${part}.${p}`), 'none'),
-        )}
+        {(['value', 'min', 'max'] as const).map((p) => field(specOf(`thermochemistry.${part}.${p}`), 'none'))}
       </div>
     )
   })
@@ -400,9 +383,7 @@ export function PowderDesigner() {
         })}
         placeholder={i18n._({ id: 'powderDesigner.ingredient', message: 'Ingredient' })}
         value={r.name}
-        onChange={(ev) =>
-          dispatch({ type: 'ingredient', id: r.id, part: 'name', value: ev.currentTarget.value })
-        }
+        onChange={(ev) => dispatch({ type: 'ingredient', id: r.id, part: 'name', value: ev.currentTarget.value })}
       />
       <TextInput
         size={controlSize.row.input}
@@ -413,9 +394,7 @@ export function PowderDesigner() {
         })}
         placeholder="CAS"
         value={r.cas}
-        onChange={(ev) =>
-          dispatch({ type: 'ingredient', id: r.id, part: 'cas', value: ev.currentTarget.value })
-        }
+        onChange={(ev) => dispatch({ type: 'ingredient', id: r.id, part: 'cas', value: ev.currentTarget.value })}
       />
       {(['min', 'max'] as const).map((p) => {
         const label =
@@ -473,9 +452,7 @@ export function PowderDesigner() {
             })}
             rows={2}
             value={design.aliases}
-            onChange={(ev) =>
-              dispatch({ type: 'text', key: 'aliases', value: ev.currentTarget.value })
-            }
+            onChange={(ev) => dispatch({ type: 'text', key: 'aliases', value: ev.currentTarget.value })}
           />
           {select(
             i18n._({ id: 'powderDesigner.grainForm', message: 'Grain form' }),
@@ -511,9 +488,7 @@ export function PowderDesigner() {
             label={i18n._({ id: 'powderDesigner.note', message: 'Note' })}
             rows={2}
             value={design.note}
-            onChange={(ev) =>
-              dispatch({ type: 'text', key: 'note', value: ev.currentTarget.value })
-            }
+            onChange={(ev) => dispatch({ type: 'text', key: 'note', value: ev.currentTarget.value })}
           />
         </div>
       ),
@@ -550,9 +525,7 @@ export function PowderDesigner() {
       title: i18n._({ id: 'powderDesigner.thermochemistry', message: 'Thermochemistry' }),
       content: (
         <>
-          <div className="prop-grid designer-grid">
-            {field(specOf('thermochemistry.loadingDensity.value'))}
-          </div>
+          <div className="prop-grid designer-grid">{field(specOf('thermochemistry.loadingDensity.value'))}</div>
           <div className="side-grid">
             {head([
               '',
@@ -594,9 +567,7 @@ export function PowderDesigner() {
                   key={k}
                   label={i18n._(fittedText[k])}
                   checked={design.fitted.includes(k)}
-                  onChange={(ev) =>
-                    dispatch({ type: 'fitted', key: k, value: ev.currentTarget.checked })
-                  }
+                  onChange={(ev) => dispatch({ type: 'fitted', key: k, value: ev.currentTarget.checked })}
                 />
               ))}
               {fittedError && (
@@ -642,14 +613,7 @@ export function PowderDesigner() {
   )
 
   const results = (
-    <RecordPanel
-      design={design}
-      built={built}
-      edited={edited}
-      name={name}
-      problems={problems}
-      keyed={keyed.size}
-    />
+    <RecordPanel design={design} built={built} edited={edited} name={name} problems={problems} keyed={keyed.size} />
   )
 
   return (

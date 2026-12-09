@@ -69,23 +69,16 @@ describe('parseRows on quotes and numbers', () => {
   })
 
   it.each(['0x1F', '0b11', '0o7', 'Infinity', '1e', '1,5'])('rejects %s as a number', (value) => {
-    expect(() => parseRows(`${head}\nc,b,p,"${value}",800\n`, 'f.csv')).toThrow(
-      'f.csv:2: charge_g is not a number',
-    )
+    expect(() => parseRows(`${head}\nc,b,p,"${value}",800\n`, 'f.csv')).toThrow('f.csv:2: charge_g is not a number')
   })
 
   it('rejects a long run of digits with a bad tail without stalling', () => {
-    expect(() => parseRows(`${head}\nc,b,p,"${'1'.repeat(1_000_000)}x",800\n`, 'f.csv')).toThrow(
-      'not a number',
-    )
+    expect(() => parseRows(`${head}\nc,b,p,"${'1'.repeat(1_000_000)}x",800\n`, 'f.csv')).toThrow('not a number')
   })
 
-  it.each(['2', '2.5', '.5', '.25', '5.', '+2', '2e-1', '2E0', '2e10'])(
-    'reads %s as a number',
-    (value) => {
-      expect(parseRows(`${head}\nc,b,p,${value},800\n`, 'f.csv')[0]?.charge).toBe(Number(value))
-    },
-  )
+  it.each(['2', '2.5', '.5', '.25', '5.', '+2', '2e-1', '2E0', '2e10'])('reads %s as a number', (value) => {
+    expect(parseRows(`${head}\nc,b,p,${value},800\n`, 'f.csv')[0]?.charge).toBe(Number(value))
+  })
 })
 
 describe('parseRows problems', () => {
@@ -108,12 +101,8 @@ describe('parseRows problems', () => {
   })
 
   it('stops listing after ten problems and counts the rest', () => {
-    expect(() => parseRows(`${head}\n${bad(13)}\n`, 'f.csv')).toThrow(
-      /^(f\.csv:\d+: [^\n]+\n){10}3 more$/,
-    )
-    expect(() => parseRows(`${head}\n${bad(10)}\n`, 'f.csv')).toThrow(
-      /^(f\.csv:\d+: [^\n]+\n){9}f\.csv:11: [^\n]+$/,
-    )
+    expect(() => parseRows(`${head}\n${bad(13)}\n`, 'f.csv')).toThrow(/^(f\.csv:\d+: [^\n]+\n){10}3 more$/)
+    expect(() => parseRows(`${head}\n${bad(10)}\n`, 'f.csv')).toThrow(/^(f\.csv:\d+: [^\n]+\n){9}f\.csv:11: [^\n]+$/)
   })
 })
 
@@ -133,9 +122,7 @@ describe('parseRows cells', () => {
 
   it('names an empty number column and a record of one field', () => {
     expect(() => parseRows(`${head}\nc,b,p,,800\n`, 'f.csv')).toThrow('f.csv:2: charge_g is empty')
-    expect(() => parseRows(`${head}\nc\n`, 'f.csv')).toThrow(
-      'f.csv:2: has 1 fields, the header has 5',
-    )
+    expect(() => parseRows(`${head}\nc\n`, 'f.csv')).toThrow('f.csv:2: has 1 fields, the header has 5')
   })
 
   it('accepts a temperature only above -273.15', () => {
@@ -175,11 +162,7 @@ describe('readRows', () => {
   it('reads a folder of .csv files of any case in name order with their bytes', () => {
     const { rows, files } = readRows(join(dir, 'tables'))
     expect(rows.map((r) => r.cartridge)).toEqual(['c3', 'c1', 'c2'])
-    expect(files.map((f) => f.toString().split('\n')[1])).toEqual([
-      'c3,b,p,1,2',
-      'c1,b,p,1,2',
-      'c2,b,p,1,2',
-    ])
+    expect(files.map((f) => f.toString().split('\n')[1])).toEqual(['c3,b,p,1,2', 'c1,b,p,1,2', 'c2,b,p,1,2'])
   })
 
   it('reads a single file and names only its base name in a problem', () => {
@@ -188,12 +171,8 @@ describe('readRows', () => {
   })
 
   it('refuses a missing path, an empty folder and a file without rows', () => {
-    expect(() => readRows(join(dir, 'missing'))).toThrow(
-      'the --rows path (or BALLISTICS_ROWS) does not exist',
-    )
-    expect(() => readRows(join(dir, 'empty'))).toThrow(
-      'the --rows folder (or BALLISTICS_ROWS) holds no .csv file',
-    )
+    expect(() => readRows(join(dir, 'missing'))).toThrow('the --rows path (or BALLISTICS_ROWS) does not exist')
+    expect(() => readRows(join(dir, 'empty'))).toThrow('the --rows folder (or BALLISTICS_ROWS) holds no .csv file')
     expect(() => readRows(join(dir, 'none.csv'))).toThrow('no row')
   })
 })

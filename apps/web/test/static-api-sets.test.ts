@@ -21,10 +21,7 @@ beforeAll(async () => {
   const base = JSON.parse(
     await readFile(fileURLToPath(import.meta.resolve('@rangefoundry/catalog/bundle.json')), 'utf8'),
   ) as Bundle
-  const read = readDataSets(
-    fileURLToPath(new URL('../../e2e/fixtures/data-sets', import.meta.url)),
-    base,
-  )
+  const read = readDataSets(fileURLToPath(new URL('../../e2e/fixtures/data-sets', import.meta.url)), base)
   await writeStaticApi(api.data, dir, {
     sets: read.sets.map((s) => ({
       ...s,
@@ -69,9 +66,7 @@ it('pages, filters and counts the rows of a set that is on, and drops them when 
   const second = await json('bullets?manufacturer=demo-maker&limit=1&offset=1')
   expect(second.total).toBe(2)
   expect(ids(second)).toEqual(['demo-demo-maker-flat-30-150-gr'])
-  expect(ids(await json('powders?manufacturer=demo-maker'))).toEqual([
-    'demo-demo-maker-demo-powder',
-  ])
+  expect(ids(await json('powders?manufacturer=demo-maker'))).toEqual(['demo-demo-maker-demo-powder'])
   expect(ids(await json('manufacturers'))).toContain('demo-maker')
 
   stored.set('dataSets', '[]')
@@ -96,9 +91,7 @@ async function reloaded() {
 }
 
 it('leaves out a set index of another derivation, as an older build left it in a cache, and keeps the lists', async () => {
-  served.set('catalogue/sets/demo/index.json', (text) =>
-    Response.json({ ...JSON.parse(text), derive: 0 }),
-  )
+  served.set('catalogue/sets/demo/index.json', (text) => Response.json({ ...JSON.parse(text), derive: 0 }))
   stored.set('dataSets', '["demo"]')
   const get = await reloaded()
   expect((await get('bullets?manufacturer=demo-maker')).total).toBe(0)

@@ -35,8 +35,7 @@ const entities: Record<string, string> = {
   '#x27': "'",
   '#39': "'",
 }
-const decodeEntities = (s: string) =>
-  s.replace(/&(amp|lt|gt|quot|#x27|#39);/g, (_, e: string) => entities[e] ?? _)
+const decodeEntities = (s: string) => s.replace(/&(amp|lt|gt|quot|#x27|#39);/g, (_, e: string) => entities[e] ?? _)
 
 /** The title and description of a record page, each as it stands in the title (with the layout's template), description, Open Graph and Twitter tags. */
 const headValues = (kind: RecordKind, record: HeadSource, names: ManufacturerNames) => {
@@ -61,17 +60,9 @@ function manufacturerNamesOf(site: string): ManufacturerNames {
 }
 
 /** Whether the page of record `id` at `route` has a head with the record's own values: an empty or another record's tag fails. */
-function hasOwnHead(
-  site: string,
-  route: string,
-  kind: RecordKind,
-  id: string,
-  names: ManufacturerNames,
-) {
+function hasOwnHead(site: string, route: string, kind: RecordKind, id: string, names: ManufacturerNames) {
   const html = readFileSync(path.join(site, route, id, 'index.html'), 'utf8')
-  const record = JSON.parse(
-    readFileSync(path.join(site, 'api', kind, `${id}.json`), 'utf8'),
-  ) as HeadSource
+  const record = JSON.parse(readFileSync(path.join(site, 'api', kind, `${id}.json`), 'utf8')) as HeadSource
   const expected = headValues(kind, { ...record, id }, names)
   return headTags.every((tag, i) => {
     const found = tag.exec(html)?.[1]
@@ -99,8 +90,7 @@ export function checkPages(site: string, env: Record<string, string | undefined>
           .map((f) => f.slice(0, -'.json'.length))
       : []
     // an empty folder would pass without checking a record, unless the catalogue lists none of the kind
-    if (ids.length === 0 && listedCount(site, dir) !== 0)
-      throw new Error(`no ${what} data files in ${site}/api/${dir}`)
+    if (ids.length === 0 && listedCount(site, dir) !== 0) throw new Error(`no ${what} data files in ${site}/api/${dir}`)
     const exported = exportIds(what, ids, env)
     expected.push(route, ...exported.map((id) => `${route}/${id}`))
     records.push(...exported.map((id) => ({ route, kind: dir, id })))
@@ -109,10 +99,7 @@ export function checkPages(site: string, env: Record<string, string | undefined>
   const missing = expected.filter((route) => !held(route))
   const names = manufacturerNamesOf(site)
   const noHead = records
-    .filter(
-      (r) =>
-        !missing.includes(`${r.route}/${r.id}`) && !hasOwnHead(site, r.route, r.kind, r.id, names),
-    )
+    .filter((r) => !missing.includes(`${r.route}/${r.id}`) && !hasOwnHead(site, r.route, r.kind, r.id, names))
     .map((r) => `${r.route}/${r.id}`)
   return { expected, missing, noHead }
 }

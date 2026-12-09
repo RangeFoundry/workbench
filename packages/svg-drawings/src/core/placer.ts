@@ -1,12 +1,5 @@
 import * as face from './face.ts'
-import {
-  arrowheadCorners,
-  boxesOverlap,
-  labelCorners,
-  polygonsOverlap,
-  segHitsBox,
-  segsCross,
-} from './geometry.ts'
+import { arrowheadCorners, boxesOverlap, labelCorners, polygonsOverlap, segHitsBox, segsCross } from './geometry.ts'
 import { headFace, type PartPoint, radiusAt, steelBand } from './section.ts'
 import { textWidth } from './text.ts'
 import type { Arc, Arrowhead, Label, Layout, LineSegment, Part } from './types.ts'
@@ -55,9 +48,7 @@ export function createPlacer(
 
   /** Where an extension line at z starts: the axis past the part, else the steel edge or the outline. */
   const start = (z: number) =>
-    z > zMax + 1e-9
-      ? face.extensionGap
-      : (part.outer ?? radiusAt(points, Math.max(z, 0)) ?? rPart) + face.extensionGap
+    z > zMax + 1e-9 ? face.extensionGap : (part.outer ?? radiusAt(points, Math.max(z, 0)) ?? rPart) + face.extensionGap
 
   const label = (text: string, c: PartPoint, dir: PartPoint, owner: string): Label => ({
     text,
@@ -105,9 +96,7 @@ export function createPlacer(
     ]),
   ]
   const angleSymbols = new Set(annotation.angles.map((a) => a.symbol))
-  const radiusSymbols = new Set(
-    part.outer === undefined ? [] : annotation.radii.map((r) => r.symbol),
-  )
+  const radiusSymbols = new Set(part.outer === undefined ? [] : annotation.radii.map((r) => r.symbol))
   /** In the material (the case, or the steel band; the chamber cavity is open), where only angle texts go. */
   const inside = ([x, y]: PartPoint) => {
     const r = radiusAt(points, x)
@@ -132,10 +121,7 @@ export function createPlacer(
   }
   /** A candidate's radius leaders, weighed below one text conflict. */
   const leaderCosts = (own: LineSegment[] = []) =>
-    own.reduce(
-      (sum, s) => sum + (s.leader && !angleSymbols.has(s.owner) ? leaderCost(s) / 100 : 0),
-      0,
-    )
+    own.reduce((sum, s) => sum + (s.leader && !angleSymbols.has(s.owner) ? leaderCost(s) / 100 : 0), 0)
   // the room a radius arrowhead needs at its corner, whichever way its leader runs
   const cornerRoom = annotation.radii.flatMap((c) =>
     [1, -1].map((side) => {
@@ -157,9 +143,7 @@ export function createPlacer(
       ? own.filter(
           (t) =>
             t.dir[1] * t.at[1] < 0 &&
-            cornerRoom.some(
-              (c) => c.owner !== t.owner && polygonsOverlap(corners(t), c.box, gap / 2),
-            ),
+            cornerRoom.some((c) => c.owner !== t.owner && polygonsOverlap(corners(t), c.box, gap / 2)),
         ).length / 100
       : 0
   const cornersOf = new WeakMap<Label | Arrowhead, PartPoint[]>()
@@ -170,8 +154,7 @@ export function createPlacer(
     cornersOf.set(x, c)
     return c
   }
-  const hitsOutline = (l: Label, hit: Hit) =>
-    outlineSegs.some((s) => segHitsBox(s, l, gap / 2) && hit())
+  const hitsOutline = (l: Label, hit: Hit) => outlineSegs.some((s) => segHitsBox(s, l, gap / 2) && hit())
   const hitsLabels = (l: Label, hit: Hit) => labels.some((m) => boxesOverlap(l, m, gap) && hit())
   const hitsLines = (l: Label, hit: Hit) =>
     segs.some(
@@ -189,20 +172,10 @@ export function createPlacer(
   const crossesOtherArc = (s: LineSegment, hit: Hit) =>
     segs.some(
       (o) =>
-        o.kind === 'rule' &&
-        o.owner !== s.owner &&
-        angleSymbols.has(o.owner) &&
-        segsCross(s.a, s.b, o.a, o.b) &&
-        hit(),
+        o.kind === 'rule' && o.owner !== s.owner && angleSymbols.has(o.owner) && segsCross(s.a, s.b, o.a, o.b) && hit(),
     )
   // an angle text keeps off its own arc, flank and arrowheads, its arc off another angle's
-  const hitsAngle = (
-    l: Label,
-    own: LineSegment[],
-    ownTips: Arrowhead[],
-    box: PartPoint[],
-    hit: Hit,
-  ) => {
+  const hitsAngle = (l: Label, own: LineSegment[], ownTips: Arrowhead[], box: PartPoint[], hit: Hit) => {
     for (const s of own) {
       if (s.leader) continue
       if (segHitsBox(s, l, gap / 2) && hit()) return true
@@ -215,19 +188,12 @@ export function createPlacer(
     ownTips.some((t) => {
       const tri = corners(t)
       return (
-        labels.some(
-          (m) => m.owner !== t.owner && polygonsOverlap(tri, corners(m), gap / 2) && hit(),
-        ) ||
-        tips.some(
-          (u) => u.owner !== t.owner && polygonsOverlap(tri, corners(u), gap / 2) && hit(0.5),
-        )
+        labels.some((m) => m.owner !== t.owner && polygonsOverlap(tri, corners(m), gap / 2) && hit()) ||
+        tips.some((u) => u.owner !== t.owner && polygonsOverlap(tri, corners(u), gap / 2) && hit(0.5))
       )
     })
   /** Counted up to `limit`, 0 clear; arrowheads count against texts, so no text hides under one, and against each other at half weight, so two dimensions' arrowheads do not merge into one shape where a text stays clear. */
-  const textConflicts = (
-    { l, segs: own = [], tips: ownTips = [] }: Candidate,
-    limit = Infinity,
-  ) => {
+  const textConflicts = ({ l, segs: own = [], tips: ownTips = [] }: Candidate, limit = Infinity) => {
     let n = angleSymbols.has(l.owner) || radiusSymbols.has(l.owner) || !inside(l.c) ? 0 : 10
     const hit: Hit = (weight = 1) => {
       n += weight

@@ -29,10 +29,7 @@ describe('loadNotes', () => {
   })
 
   it('notes a lot that is not recorded, also in the first session', () => {
-    expect(rules([s('a', { powderLot: undefined, primerLot: ' ' })])).toEqual([
-      'a:powderLot',
-      'a:primerLot',
-    ])
+    expect(rules([s('a', { powderLot: undefined, primerLot: ' ' })])).toEqual(['a:powderLot', 'a:primerLot'])
     const [note] = loadNotes([s('a'), s('b', { caseLot: undefined })])
     expect(note).toMatchObject({ rule: 'caseLot', change: 'missing', earlier: 'a', before: 'C1' })
   })
@@ -94,10 +91,7 @@ describe('loadNotes on seating, velocity and round count', () => {
 
 describe('loadNotes dismissed and in date order', () => {
   it('leaves out the notes a session dismissed', () => {
-    const sessions = [
-      s('a'),
-      s('b', { powderLot: 'P2', primerLot: 'R2', dismissed: ['powderLot'] }),
-    ]
+    const sessions = [s('a'), s('b', { powderLot: 'P2', primerLot: 'R2', dismissed: ['powderLot'] })]
     expect(rules(sessions)).toEqual(['b:primerLot'])
   })
 

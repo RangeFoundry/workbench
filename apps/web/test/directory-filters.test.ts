@@ -3,11 +3,7 @@ import { packBullets, unpackBullets } from '../src/lib/bullet-list-data.ts'
 import { type BulletItem, bulletSearchText } from '../src/lib/bullet-rows.ts'
 import { orderPowders } from '../src/lib/burn-rate.ts'
 import { emptyDirectory, readDirectory, writeDirectory } from '../src/lib/directory.ts'
-import {
-  manufacturerAliases,
-  manufacturerNames,
-  withManufacturerName,
-} from '../src/lib/manufacturers.ts'
+import { manufacturerAliases, manufacturerNames, withManufacturerName } from '../src/lib/manufacturers.ts'
 import { packPowders, powderMatches, unpackPowders } from '../src/lib/powder-rows.ts'
 
 const bullet = (over: Partial<BulletItem>): BulletItem => ({

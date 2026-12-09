@@ -43,8 +43,7 @@ export function LotField({ lot, head = false }: { lot: keyof Lots; head?: boolea
   const anchor = useRef<HTMLSpanElement>(null)
   const [headEl, setHeadEl] = useState<Element | null>(null)
   useLayoutEffect(() => {
-    if (head && hidden)
-      setHeadEl(anchor.current?.closest('.panel')?.querySelector('.panel-head') ?? null)
+    if (head && hidden) setHeadEl(anchor.current?.closest('.panel')?.querySelector('.panel-head') ?? null)
   }, [head, hidden])
   const add = () => {
     added.current = true

@@ -1,11 +1,5 @@
 import { face } from '@rangefoundry/svg-drawings'
-import {
-  figureModel,
-  recordFigures,
-  regions,
-  screenEm,
-  screenWidth,
-} from '@rangefoundry/svg-drawings/cartridge'
+import { figureModel, recordFigures, regions, screenEm, screenWidth } from '@rangefoundry/svg-drawings/cartridge'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { TechnicalDrawing } from '../src/components/technical-drawing.tsx'
 
@@ -24,9 +18,7 @@ export function figureSvgs(
         medium === 'screen'
           ? figureModel(drawn, medium, em, across, list)
           : figureModel(drawn, medium, face.printEm, 0, list)
-      const svg = renderToStaticMarkup(
-        <Drawing id={figure} title={spec.id} desc={spec.id} model={model} />,
-      )
+      const svg = renderToStaticMarkup(<Drawing id={figure} title={spec.id} desc={spec.id} model={model} />)
       // the first figure keeps the name it had before the variants of table VII were added
       return [
         `${spec.id}${k ? `-${k}` : ''}-${medium}`,

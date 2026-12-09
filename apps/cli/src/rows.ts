@@ -128,9 +128,7 @@ function valueProblem(kind: (typeof columns)[Column], value: string): string | u
   if (kind === 'text') return undefined
   if (kind === 'id') return value === '' ? 'is empty' : undefined
   if (kind === 'sourceClass')
-    return value === '' || isSourceClass(value)
-      ? undefined
-      : `must be one of ${sourceClasses.join(', ')}`
+    return value === '' || isSourceClass(value) ? undefined : `must be one of ${sourceClasses.join(', ')}`
   return value === '' ? undefined : numberProblem(kind, value)
 }
 
@@ -154,11 +152,7 @@ function cellProblems(fields: string[], header: Column[]): string[] {
 }
 
 /** `fields` as a row, or the problems of its cells. */
-function toRow(
-  fields: string[],
-  line: number,
-  header: Column[],
-): { row: Row } | { problems: string[] } {
+function toRow(fields: string[], line: number, header: Column[]): { row: Row } | { problems: string[] } {
   if (fields.length !== header.length)
     return { problems: [`has ${fields.length} fields, the header has ${header.length}`] }
   const problems = cellProblems(fields, header)
@@ -240,8 +234,7 @@ function filesOf(path: string): string[] {
   const names = readdirSync(path) // NOSONAR: as above
     .filter((n) => /\.csv$/i.test(n))
     .toSorted()
-  if (names.length === 0)
-    throw new NoInputError('the --rows folder (or BALLISTICS_ROWS) holds no .csv file')
+  if (names.length === 0) throw new NoInputError('the --rows folder (or BALLISTICS_ROWS) holds no .csv file')
   return names.map((n) => join(path, n))
 }
 
@@ -257,12 +250,8 @@ function read(file: string | 0) {
 /** Reads the rows of a file, of every `.csv` file of a folder, or of standard input for `-`. */
 export function readRows(path: string): RowFiles {
   const files =
-    path === '-'
-      ? [{ file: 'stdin', bytes: read(0) }]
-      : filesOf(path).map((file) => ({ file, bytes: read(file) }))
-  const rows = files.flatMap(({ file, bytes }) =>
-    parseRows(bytes.toString('utf8'), file.split('/').at(-1) ?? file),
-  )
+    path === '-' ? [{ file: 'stdin', bytes: read(0) }] : filesOf(path).map((file) => ({ file, bytes: read(file) }))
+  const rows = files.flatMap(({ file, bytes }) => parseRows(bytes.toString('utf8'), file.split('/').at(-1) ?? file))
   if (rows.length === 0) throw new DataError('the rows file holds no row')
   return { rows, files: files.map((f) => f.bytes) }
 }

@@ -25,9 +25,7 @@ const label = (photo: LabeledPhoto, facts: Partial<LabeledPhoto>): LabeledPhoto 
 })
 
 /** Three generated photos, a hand-written label set of them and its freeze file in a new folder. */
-async function frozenFolder(): Promise<
-  GatePaths & { names: [string, string, string]; hashes: string[] }
-> {
+async function frozenFolder(): Promise<GatePaths & { names: [string, string, string]; hashes: string[] }> {
   const dir = mkdtempSync(join(tmpdir(), 'holdout-gate-'))
   dirs.push(dir)
   const photos = join(dir, 'photos')
@@ -95,11 +93,7 @@ async function emptyFolder(kinds: string[]): Promise<GatePaths & { names: string
 
 /** A port that makes `counts[i]` sure proposals on call i; on a photo without holes each one is a correction. */
 const proposing = (counts: number[]) =>
-  scripted(
-    counts.map((n) =>
-      Array.from({ length: n }, (_, i): [number, number, number] => [2 + 3 * i, 2, 0.9]),
-    ),
-  )
+  scripted(counts.map((n) => Array.from({ length: n }, (_, i): [number, number, number] => [2 + 3 * i, 2, 0.9])))
 
 // near the first hole, a maybe on the second, one far off; none on the second photo: 1 and 1 corrections
 const near = () =>
@@ -198,9 +192,7 @@ describe('holdout gate freeze file', () => {
 
   it('refuses to score when the freeze file lists other photos', async () => {
     const folder = await emptyFolder(['grid'])
-    const frozen: { labels: string; photos: Record<string, string> } = JSON.parse(
-      readFileSync(folder.freeze, 'utf8'),
-    )
+    const frozen: { labels: string; photos: Record<string, string> } = JSON.parse(readFileSync(folder.freeze, 'utf8'))
     frozen.photos['extra.png'] = frozen.labels
     writeFileSync(folder.freeze, JSON.stringify(frozen))
     await expect(gate(folder, { d: proposing([]) })).rejects.toThrow(
@@ -211,9 +203,7 @@ describe('holdout gate freeze file', () => {
   it('refuses to score when a label set byte changed', async () => {
     const folder = await frozenFolder()
     appendFileSync(folder.labels, ' ')
-    await expect(gate(folder, { near: near() })).rejects.toThrow(
-      'The label set file differs from the freeze file',
-    )
+    await expect(gate(folder, { near: near() })).rejects.toThrow('The label set file differs from the freeze file')
   })
 })
 
@@ -225,9 +215,7 @@ describe('holdout gate photos', () => {
     const at = bytes.length - 3
     bytes.writeUInt8(bytes.readUInt8(at) ^ 1, at)
     writeFileSync(photo, bytes)
-    await expect(gate(folder, { near: near() })).rejects.toThrow(
-      'A photo differs from the freeze file',
-    )
+    await expect(gate(folder, { near: near() })).rejects.toThrow('A photo differs from the freeze file')
   })
 
   it('refuses to score when a photo differs from its label', async () => {
@@ -242,9 +230,7 @@ describe('holdout gate photos', () => {
     )
     rmSync(folder.freeze)
     freeze(folder)
-    await expect(gate(folder, { d: proposing([]) })).rejects.toThrow(
-      'A photo differs from its label',
-    )
+    await expect(gate(folder, { d: proposing([]) })).rejects.toThrow('A photo differs from its label')
   })
 
   it('names the position of a missing photo, not its name', async () => {

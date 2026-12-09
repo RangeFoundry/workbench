@@ -13,10 +13,7 @@ export function PageErrorState({ message, retry }: { message: string; retry: () 
   return (
     <>
       <PageBar title={/*i18n*/ { id: 'page.error', message: 'Something went wrong' }} translated />
-      <ErrorNote
-        title={i18n._({ id: 'pageError.title', message: 'This page could not be shown.' })}
-        onRetry={retry}
-      >
+      <ErrorNote title={i18n._({ id: 'pageError.title', message: 'This page could not be shown.' })} onRetry={retry}>
         {i18n._({
           id: 'pageError.kept',
           message:

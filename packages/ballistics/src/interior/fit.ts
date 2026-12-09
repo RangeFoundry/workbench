@@ -24,13 +24,7 @@ import {
 /** The `pressureMethod` vocabulary of the cartridge records; values on different bases are not converted into each other. */
 export type PressureBasis = 'transducer' | 'piezo' | 'case-contact' | 'crusher' | 'energy'
 
-const pressureBases: readonly string[] = [
-  'transducer',
-  'piezo',
-  'case-contact',
-  'crusher',
-  'energy',
-]
+const pressureBases: readonly string[] = ['transducer', 'piezo', 'case-contact', 'crusher', 'energy']
 
 /** One charge of a chronograph ladder: measured muzzle velocity and, optionally, peak pressure. */
 export interface LadderPoint {
@@ -65,12 +59,7 @@ const parameterNames: readonly PowderParameter[] = parameterList satisfies Compl
 >
 
 /** The burn coefficient (or vivacity, by the burn kind), the start pressure, Pa, a chamber volume factor (1 leaves it as given), the specific energy, J/kg, and a factor on both temperature sensitivities (1 leaves them; the load must carry them); energy and temperature factor need ladders at several barrel lengths or temperatures (`apps/docs/docs/models/interior-powder-fit.md`, "Several barrel lengths and temperatures"). */
-export type PowderParameter =
-  | 'burnRate'
-  | 'startPressure'
-  | 'volumeFactor'
-  | 'energy'
-  | 'temperatureFactor'
+export type PowderParameter = 'burnRate' | 'startPressure' | 'volumeFactor' | 'energy' | 'temperatureFactor'
 
 /** Gaussian prior of one fitted parameter in its log parameter (`apps/docs/docs/models/interior-powder-fit.md`, "Prior and robust loss"). */
 export interface PowderPrior {
@@ -148,10 +137,7 @@ const axes: readonly string[] = axisList satisfies Complete<PowderAxis, typeof a
 const isAxis = (key: string): key is PowderAxis => axes.includes(key)
 
 /** The axes of `values` that lie outside `domain`; an axis without a range or a value is not checked. */
-export function outsideDomain(
-  domain: PowderDomain,
-  values: Partial<Record<PowderAxis, number>>,
-): PowderExtrapolation {
+export function outsideDomain(domain: PowderDomain, values: Partial<Record<PowderAxis, number>>): PowderExtrapolation {
   const outside: PowderExtrapolation = {}
   for (const [axis, value] of Object.entries(values)) {
     if (!isAxis(axis) || value === undefined) continue
@@ -237,12 +223,7 @@ export interface PowderFit {
 export type PowderFitBasis = 'refined' | 'from-scratch'
 
 /** Why a fit failed, the `reason` of a `PowderFitError`; `invalid` is an invalid `interior` run. */
-export type PowderFitReason =
-  | 'underdetermined'
-  | 'unresolved'
-  | 'ill-conditioned'
-  | 'invalid'
-  | 'not-converged'
+export type PowderFitReason = 'underdetermined' | 'unresolved' | 'ill-conditioned' | 'invalid' | 'not-converged'
 
 /** `reason` is `underdetermined` (fewer ladder rows than parameters), `unresolved` or `ill-conditioned` (the ladder does not separate the parameters), `invalid` (an `interior` run at a ladder charge is not valid) or `not-converged` (`maxIterations`). */
 export class PowderFitError extends InputError {
@@ -348,9 +329,7 @@ function checkLadder(ladder: readonly LadderPoint[]): number {
 }
 
 /** Pressure rows per basis of a checked ladder; throws `MixedPressureBasisError` for more than one basis. */
-function pressureRowsPerBasis(
-  ladder: readonly LadderPoint[],
-): Partial<Record<PressureBasis, number>> {
+function pressureRowsPerBasis(ladder: readonly LadderPoint[]): Partial<Record<PressureBasis, number>> {
   const counts = new Map<PressureBasis, number>()
   for (const { pressureBasis } of ladder) {
     if (pressureBasis !== undefined) counts.set(pressureBasis, (counts.get(pressureBasis) ?? 0) + 1)
@@ -411,33 +390,21 @@ const withPropellant = (l: InteriorLoad, p: Partial<InteriorLoad['propellant']>)
 })
 
 /** `l` with parameter `name` at `v`; the factors scale the values of the fitted `load`. */
-function withParameter(
-  load: InteriorLoad,
-  l: InteriorLoad,
-  name: PowderParameter,
-  v: number,
-): InteriorLoad {
+function withParameter(load: InteriorLoad, l: InteriorLoad, name: PowderParameter, v: number): InteriorLoad {
   const burn = load.propellant.burn
   if (name === 'burnRate')
     return withPropellant(l, {
       burn: burn.kind === 'vivacity' ? { ...burn, vivacity: v } : { ...burn, coefficient: v },
     })
   if (name === 'startPressure') return { ...l, startPressure: v }
-  if (name === 'volumeFactor')
-    return { ...l, chamber: { ...l.chamber, volume: load.chamber.volume * v } }
+  if (name === 'volumeFactor') return { ...l, chamber: { ...l.chamber, volume: load.chamber.volume * v } }
   if (name === 'energy') return withPropellant(l, { specificEnergy: v })
   const t = load.propellant.temperatureSensitivity
-  return t === undefined
-    ? l
-    : withPropellant(l, { temperatureSensitivity: { ...t, cold: t.cold * v, hot: t.hot * v } })
+  return t === undefined ? l : withPropellant(l, { temperatureSensitivity: { ...t, cold: t.cold * v, hot: t.hot * v } })
 }
 
 /** Start values, the load at given values, and the values at log parameters theta. */
-function powderParameterMap(
-  load: InteriorLoad,
-  parameters: readonly PowderParameter[],
-  floor: number,
-) {
+function powderParameterMap(load: InteriorLoad, parameters: readonly PowderParameter[], floor: number) {
   const initial = parameters.map((p) => startValue(load, p))
   if (!parameters.every((p) => parameterNames.includes(p)))
     throw new InputError({
@@ -464,11 +431,7 @@ function powderParameterMap(
 type PowderParameterMap = ReturnType<typeof powderParameterMap>
 
 /** Checks the requested parameters against the load and the ladder; `energy` needs cut-down barrels. */
-function checkParameters(
-  load: InteriorLoad,
-  ladder: readonly LadderPoint[],
-  parameters: readonly PowderParameter[],
-) {
+function checkParameters(load: InteriorLoad, ladder: readonly LadderPoint[], parameters: readonly PowderParameter[]) {
   need(
     parameters.length > 0 &&
       new Set(parameters).size === parameters.length &&
@@ -520,8 +483,8 @@ function givenPriors(
   parameters: readonly PowderParameter[],
   withSigma: number,
 ): PowderFitSetup['priors'] {
-  const priors: PowderFitSetup['priors'] = Object.entries(options.priors ?? {}).flatMap(
-    ([name, prior]) => (prior === undefined ? [] : [{ name, prior }]),
+  const priors: PowderFitSetup['priors'] = Object.entries(options.priors ?? {}).flatMap(([name, prior]) =>
+    prior === undefined ? [] : [{ name, prior }],
   )
   need(
     priors.every(({ name }) => (parameters as readonly string[]).includes(name)),
@@ -535,11 +498,7 @@ function givenPriors(
 }
 
 /** Checks the options, the ladder and the priors of a powder fit. */
-function checkPowderFit(
-  load: InteriorLoad,
-  ladder: readonly LadderPoint[],
-  options: PowderFitOptions,
-): PowderFitSetup {
+function checkPowderFit(load: InteriorLoad, ladder: readonly LadderPoint[], options: PowderFitOptions): PowderFitSetup {
   const {
     parameters = ['burnRate'],
     maxIterations = 30,
@@ -585,10 +544,7 @@ function priorRows(setup: PowderFitSetup, map: PowderParameterMap): PriorRow[] {
     const k = (setup.parameters as readonly string[]).indexOf(name)
     const base = nth(map.offset, k)
     need(
-      Number.isFinite(prior.value) &&
-        prior.value > base &&
-        Number.isFinite(prior.sigma) &&
-        prior.sigma > 0,
+      Number.isFinite(prior.value) && prior.value > base && Number.isFinite(prior.sigma) && prior.sigma > 0,
       base === 0
         ? { code: 'priorValueOrSigmaNotPositive', params: { name } }
         : { code: 'priorValueBelowFloorOrSigmaNotPositive', params: { name } },
@@ -647,9 +603,7 @@ function evaluateLadder(problem: LadderProblem, values: number[]): number[] | nu
       {
         ...trial,
         charge,
-        ...(barrelLength === undefined
-          ? {}
-          : { barrel: { ...trial.barrel, length: barrelLength } }),
+        ...(barrelLength === undefined ? {} : { barrel: { ...trial.barrel, length: barrelLength } }),
         ...(temperature === undefined ? {} : { propellantTemperature: temperature }),
       },
       problem.options,
@@ -690,9 +644,7 @@ function solvePowder(
       const out = evaluateLadder(problem, map.q(trial))
       return out && [...out, ...priors.map((x) => nth(trial, x.k))]
     },
-    ...(huberThreshold === undefined
-      ? {}
-      : { huber: { threshold: huberThreshold, count: rows.length } }),
+    ...(huberThreshold === undefined ? {} : { huber: { threshold: huberThreshold, count: rows.length } }),
     maxIterations: setup.maxIterations,
     maxCondition: setup.maxCondition,
     fail: (reason, theta, extra = {}) => {
@@ -762,14 +714,8 @@ export function fitPowder(
     pressureRows: setup.pressureRows,
     residuals: ladderResiduals(rows, fit.predicted),
     chiSquare: fit.chiSquare,
-    dataChiSquare: rows.reduce(
-      (sum, o, i) => sum + ((nth(fit.predicted, i) - o.value) / o.sigma) ** 2,
-      0,
-    ),
-    priorChiSquare: priors.reduce(
-      (sum, x) => sum + ((nth(fit.theta, x.k) - x.centre) / x.sigma) ** 2,
-      0,
-    ),
+    dataChiSquare: rows.reduce((sum, o, i) => sum + ((nth(fit.predicted, i) - o.value) / o.sigma) ** 2, 0),
+    priorChiSquare: priors.reduce((sum, x) => sum + ((nth(fit.theta, x.k) - x.centre) / x.sigma) ** 2, 0),
     loss: fit.loss,
     degreesOfFreedom: rows.length - parameters.length,
     conditionNumber: fit.conditionNumber,
@@ -783,11 +729,7 @@ export function fitPowder(
 }
 
 /** The ranges of the ladder's charges, velocities, pressures and barrel lengths and of the load's bore, widened by `margin` (bore and barrel above by at least the tolerance). */
-function fitDomain(
-  load: InteriorLoad,
-  ladder: readonly LadderPoint[],
-  margin: number,
-): PowderDomain {
+function fitDomain(load: InteriorLoad, ladder: readonly LadderPoint[], margin: number): PowderDomain {
   const widen = (values: readonly number[], above = margin): PowderAxisRange => ({
     min: Math.min(...values) * (1 - margin),
     max: Math.max(...values) * (1 + above),
@@ -894,9 +836,7 @@ function predictionBand(
   { covariance, quantile }: { covariance: number[][]; quantile: number },
 ): PowderPredictionBand {
   const variance = gradient.reduce(
-    (sum, gj, j) =>
-      sum +
-      nth(gj, i) * gradient.reduce((s, gk, k) => s + nth(nth(covariance, j), k) * nth(gk, i), 0),
+    (sum, gj, j) => sum + nth(gj, i) * gradient.reduce((s, gk, k) => s + nth(nth(covariance, j), k) * nth(gk, i), 0),
     0,
   )
   const standardUncertainty = Math.sqrt(Math.max(variance, 0))
@@ -909,16 +849,11 @@ function predictionBand(
 }
 
 /** Muzzle velocity and peak breech pressure of a fitted powder at `charge`, with the standard uncertainty and interval the covariance of the fitted parameters gives (`apps/docs/docs/models/interior-powder-fit.md`, "Prediction at a charge"), which needs a ladder with more rows than parameters or with velocity sigmas. */
-export function predictPowder(
-  fit: PowderFit,
-  charge: number,
-  options: PowderPredictionOptions = {},
-): PowderPrediction {
+export function predictPowder(fit: PowderFit, charge: number, options: PowderPredictionOptions = {}): PowderPrediction {
   const { level = 0.9, barrelLength, boreDiameter } = options
   checkPrediction(charge, level, options)
   const { covariance } = fit
-  if (!covariance)
-    throw new InputError({ code: 'fitNoCovariance', params: {} } satisfies BallisticsIssue)
+  if (!covariance) throw new InputError({ code: 'fitNoCovariance', params: {} } satisfies BallisticsIssue)
   const names = fit.parameters.map((p) => p.name)
   const { apply, q } = powderParameterMap(fit.load, names, startPressureFloor(fit.load))
   let runCount = 0

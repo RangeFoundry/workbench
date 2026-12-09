@@ -46,12 +46,7 @@ const laid = layoutCache((p: BulletProfile, medium: Medium, em: number, unit: Le
     axis,
   )
   const b = layout.box
-  const box: Laid['box'] = [
-    Math.min(b[0], axis[0]),
-    Math.min(b[1], 0),
-    Math.max(b[2], axis[1]),
-    Math.max(b[3], 0),
-  ]
+  const box: Laid['box'] = [Math.min(b[0], axis[0]), Math.min(b[1], 0), Math.max(b[2], axis[1]), Math.max(b[3], 0)]
   return { layout, axis, box }
 })
 

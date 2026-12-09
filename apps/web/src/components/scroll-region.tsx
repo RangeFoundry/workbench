@@ -86,8 +86,7 @@ const tableRoles: Record<string, string> = {
 /** Through fragments, not into cells or components: WebKit drops the table semantics of an element whose CSS `display` changes, as the stacked phone tables do; a header cell is a row header with `scope="row"` or in the body. */
 export function withTableRoles(node: ReactNode, inBody = false): ReactNode {
   return Children.map(node, (c) => {
-    if (!isValidElement<{ children?: ReactNode | undefined; scope?: string | undefined }>(c))
-      return c
+    if (!isValidElement<{ children?: ReactNode | undefined; scope?: string | undefined }>(c)) return c
     const type = typeof c.type === 'string' ? c.type : undefined
     const role = cellRole(type, c.props.scope, inBody)
     if (role) return cloneElement(c, { role } as object)

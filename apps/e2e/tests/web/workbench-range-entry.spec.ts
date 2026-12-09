@@ -62,8 +62,7 @@ test.describe('offline', () => {
     await steps(page).nth(2).click()
     await expect(steps(page).nth(2)).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('button', { name: 'Cold bore', exact: true }).click()
-    for (const k of ['7', '9', '0'])
-      await page.getByRole('button', { name: k, exact: true }).click()
+    for (const k of ['7', '9', '0']) await page.getByRole('button', { name: k, exact: true }).click()
     await page.getByRole('button', { name: /^Add shot to / }).click()
     // the native field takes the decimal comma too
     await page.getByLabel('Velocity (m/s)', { exact: true }).fill('796,5')
@@ -95,9 +94,7 @@ test.describe('offline', () => {
   })
 })
 
-test('the conditions of the day go to each step fired today, and a step keeps its own', async ({
-  page,
-}) => {
+test('the conditions of the day go to each step fired today, and a step keeps its own', async ({ page }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/workbench')
@@ -174,9 +171,7 @@ test('on a phone a saved load opens on Powder and charge, and picking the last c
   const picker = loadForm(page).locator('[data-panel="powder"] > .panel-head input')
   await picker.fill('FP40')
   await page.getByRole('option', { name: /FP40/ }).first().click()
-  await expect(loadForm(page).locator('[data-panel="powder"] > .panel-head')).toHaveAttribute(
-    'data-chosen',
-  )
+  await expect(loadForm(page).locator('[data-panel="powder"] > .panel-head')).toHaveAttribute('data-chosen')
   await expect(first).toHaveAttribute('data-panel', 'cartridge')
   await openNineSteps(page)
   await page.getByRole('tab', { name: 'Setup', exact: true }).click()

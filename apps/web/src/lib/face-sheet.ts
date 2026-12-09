@@ -21,9 +21,7 @@ export type FoundFace = Pick<FacePlane, 'centre' | 'corners' | 'outer'> & {
   /** Id of the federation that publishes the face. */
   federation?: string | undefined
   /** The events of the face with their distances, m, and the federation of an event of another one. */
-  events?:
-    | ReadonlyArray<{ id: string; distance: number; federation?: string | undefined }>
-    | undefined
+  events?: ReadonlyArray<{ id: string; distance: number; federation?: string | undefined }> | undefined
 }
 
 /** The federation the user chose for the Discipline list, and the federations' disciplines and mappings. */
@@ -149,8 +147,7 @@ export function faceGeometry(o: {
   const outer = nth(record.rings, 0).diameter.value / 2
   const size = toSi('length', 2 * outer)
   const onFace = sheet.references.some(
-    (r) =>
-      r.kind === 'rectangle' && Math.abs(r.width - size) < 1e-9 && Math.abs(r.height - size) < 1e-9,
+    (r) => r.kind === 'rectangle' && Math.abs(r.width - size) < 1e-9 && Math.abs(r.height - size) < 1e-9,
   )
   if (!choice.marks && !onFace && !group.aim) return undefined
   try {

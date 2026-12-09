@@ -113,9 +113,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   const live = useRef({ load, tabs, active, unsaved })
   live.current = { load, tabs, active, unsaved }
 
-  const titles = tabTitles(
-    tabs.map((tb) => (tb.key === active ? load.name : (tb.title?.(t) ?? t('New load')))),
-  )
+  const titles = tabTitles(tabs.map((tb) => (tb.key === active ? load.name : (tb.title?.(t) ?? t('New load')))))
 
   function snapshot(): Tab {
     const { load, tabs, active, unsaved } = live.current
@@ -144,8 +142,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     else load.reset()
     // the tab's data holds its edits, not what the store held; a tab without edits holds what it held
     if (tab.data)
-      load.ladderOpened.current =
-        tab.ladderOpened ?? (tab.unsaved ? undefined : (tab.data.ladderRecords ?? []))
+      load.ladderOpened.current = tab.ladderOpened ?? (tab.unsaved ? undefined : (tab.data.ladderRecords ?? []))
     load.fileMenu.current?.restore(tab.file ?? { unsaved: false })
     load.restoreResult(tab.outcome, tab.changed, tab.baseline)
     setActive(tab.key)
@@ -167,9 +164,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     const { load, unsaved, active } = live.current
     const current = snapshot()
     const empty = load.fresh && !unsaved && !current.recordId
-    setTabs((ts) =>
-      (empty ? ts.filter((tb) => tb.key !== active) : replace(ts, current)).concat(tab),
-    )
+    setTabs((ts) => (empty ? ts.filter((tb) => tb.key !== active) : replace(ts, current)).concat(tab))
     install(tab)
   }
 
@@ -361,8 +356,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
         const savedLoad = (id?: string) => (id ? saved.find((tb) => tb.recordId === id) : undefined)
         const shownNow = savedLoad(chosen) ?? draftShown ?? savedLoad(stored.active)
         const { load, unsaved, tabs } = live.current
-        const untouched =
-          load.fresh && !unsaved && tabs.length === 1 && !load.fileMenu.current?.id()
+        const untouched = load.fresh && !unsaved && tabs.length === 1 && !load.fileMenu.current?.id()
         if (saved.length > 0) {
           if (shownNow && untouched && !asks) {
             setTabs(saved)

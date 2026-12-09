@@ -43,11 +43,7 @@ function laidOut(record: SpecRecord, unit: LengthUnit = 'mm') {
   }))
 }
 
-const sides = (
-  record: SpecRecord,
-  f: ReturnType<typeof laidOut>[number],
-  model: FigureModel,
-): Laid[] =>
+const sides = (record: SpecRecord, f: ReturnType<typeof laidOut>[number], model: FigureModel): Laid[] =>
   f.drawn.map(({ side, p }) => ({
     side,
     p,
@@ -77,18 +73,14 @@ describe('layout rules on a broken layout', () => {
 
   it('finds an extension line starting off the outline', () => {
     const laid = fresh() as Laid
-    const s = laid.layout.segs.find(
-      (x) => x.owner === 'L3' && x.kind === 'thin',
-    ) as Layout['segs'][number]
+    const s = laid.layout.segs.find((x) => x.owner === 'L3' && x.kind === 'thin') as Layout['segs'][number]
     s.a = [s.a[0], s.a[1] + 2]
     expect(extensionStarts(laid)).toEqual([expect.stringMatching(/^L3 extension line/)])
   })
 
   it('finds an extension line starting past the drawn axis', () => {
     const laid = fresh() as Laid
-    const s = laid.layout.segs.find(
-      (x) => x.owner === 'L3' && x.kind === 'thin',
-    ) as Layout['segs'][number]
+    const s = laid.layout.segs.find((x) => x.owner === 'L3' && x.kind === 'thin') as Layout['segs'][number]
     s.a = [laid.axis[1] + 2, face.extensionGap]
     expect(extensionStarts(laid)).toEqual([expect.stringMatching(/^L3 extension line/)])
   })
@@ -121,14 +113,10 @@ describe('layout rules on a broken layout', () => {
     expect(arrowheadsClear(laid)).toContainEqual(expect.stringMatching(/arrowhead on .* text/))
     const other = fresh() as Laid
     const a = defined(other.layout.arrowheads[0])
-    const b = other.layout.arrowheads.find(
-      (x) => x.owner !== a.owner,
-    ) as Layout['arrowheads'][number]
+    const b = other.layout.arrowheads.find((x) => x.owner !== a.owner) as Layout['arrowheads'][number]
     b.at = a.at
     b.dir = a.dir
-    expect(arrowheadsClear(other)).toContainEqual(
-      expect.stringMatching(/arrowhead on .* arrowhead/),
-    )
+    expect(arrowheadsClear(other)).toContainEqual(expect.stringMatching(/arrowhead on .* arrowhead/))
   })
 
   it('finds text under the minimum size', () => {
@@ -139,11 +127,7 @@ describe('layout rules on a broken layout', () => {
 const unitNote = (unit: LengthUnit) => (unit === 'mm' ? 'Dimensions in mm' : 'Dimensions in inches')
 
 /** The layout failures of one figure of `record` in both media, labels in `unit`. */
-function figureFailures(
-  record: SpecRecord,
-  f: ReturnType<typeof laidOut>[number],
-  unit: LengthUnit,
-): string[] {
+function figureFailures(record: SpecRecord, f: ReturnType<typeof laidOut>[number], unit: LengthUnit): string[] {
   const failures: string[] = []
   for (const medium of ['screen', 'print'] as const) {
     if (f[medium].scale.note !== unitNote(unit)) failures.push(`${f.id} ${medium} unit note`)
@@ -158,9 +142,7 @@ function figureFailures(
 
 /** The layout failures of every verified record at both widths, labels in `unit`. */
 function verifiedFailures(unit: LengthUnit): string[] {
-  return verified.flatMap((record) =>
-    laidOut(record, unit).flatMap((f) => figureFailures(record, f, unit)),
-  )
+  return verified.flatMap((record) => laidOut(record, unit).flatMap((f) => figureFailures(record, f, unit)))
 }
 
 describe('verified records', () => {

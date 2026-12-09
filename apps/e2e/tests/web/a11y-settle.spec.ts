@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { AxeBuilder } from './a11y.ts'
 
-test('axe scans the colors a color scheme switch ends on, past endless and paused animations', async ({
-  page,
-}) => {
+test('axe scans the colors a color scheme switch ends on, past endless and paused animations', async ({ page }) => {
   await page.setContent(`<!doctype html><html lang="en"><title>Settle</title><style>
     main { background: #000 }
     p { color: #000; transition: color 2s linear }
@@ -22,7 +20,5 @@ test('a page still moving after 5 s fails the scan, which names what runs', asyn
     p { animation: slide 60s linear }
     @keyframes slide { to { translate: 1em } }
   </style><main><p class="far">Text</p></main></html>`)
-  await expect(new AxeBuilder({ page }).analyze()).rejects.toThrow(
-    /still moves after 5000 ms.*: slide on p\.far\b/,
-  )
+  await expect(new AxeBuilder({ page }).analyze()).rejects.toThrow(/still moves after 5000 ms.*: slide on p\.far\b/)
 })

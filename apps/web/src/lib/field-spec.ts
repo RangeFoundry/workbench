@@ -3,14 +3,7 @@ import type { I18n, MessageDescriptor } from '@lingui/core'
 import { fromSi, type QuantityKind, toSi } from '@rangefoundry/schema'
 import { linguiOf } from '../i18n/lingui.ts'
 import { type NumberRange, parseNumber } from '../i18n/number.ts'
-import {
-  exactFieldText,
-  parseTwist,
-  type Quantity,
-  roundedFieldText,
-  typedTwist,
-  type UnitSystem,
-} from './units.ts'
+import { exactFieldText, parseTwist, type Quantity, roundedFieldText, typedTwist, type UnitSystem } from './units.ts'
 
 /** A form field: the text as typed or converted, and its SI value (undefined while empty or invalid). */
 export type FieldValue = { text: string; si: number | undefined }
@@ -50,18 +43,13 @@ const storedKind = {
 } as const satisfies Partial<Record<Quantity, QuantityKind>>
 
 /** A designer field value in its stored unit, in SI. */
-export const storedToSi = (q: keyof typeof storedKind, stored: number) =>
-  toSi(storedKind[q], stored)
+export const storedToSi = (q: keyof typeof storedKind, stored: number) => toSi(storedKind[q], stored)
 
 /** A designer field value in SI, in its stored unit. */
 export const siToStored = (q: keyof typeof storedKind, si: number) => fromSi(storedKind[q], si)
 
 /** A designer field of SI value `si`, its text rounded; empty without a value. */
-export const fieldOf = (
-  system: UnitSystem,
-  s: Pick<FieldSpec, 'quantity'>,
-  si: number | undefined,
-): FieldValue => ({
+export const fieldOf = (system: UnitSystem, s: Pick<FieldSpec, 'quantity'>, si: number | undefined): FieldValue => ({
   text: si === undefined ? '' : roundedFieldText(s.quantity, system, si),
   si,
 })
@@ -79,11 +67,8 @@ export const rangeOf = (spec: FieldSpec): NumberRange => ({
 
 /** The bounds a stepper keeps to, in the shown unit `fromSi`: the display bounds and the SI bounds, the narrower of each. */
 export function stepRange(spec: FieldSpec, fromSi: (si: number) => number): NumberRange {
-  const tighter = (
-    a: number | undefined,
-    b: number | undefined,
-    pick: (x: number, y: number) => number,
-  ) => (a === undefined ? b : b === undefined ? a : pick(a, b))
+  const tighter = (a: number | undefined, b: number | undefined, pick: (x: number, y: number) => number) =>
+    a === undefined ? b : b === undefined ? a : pick(a, b)
   return {
     ...rangeOf(spec),
     min: tighter(spec.min, spec.siMin === undefined ? undefined : fromSi(spec.siMin), Math.max),
@@ -103,8 +88,7 @@ export function steppedValue(
 ) {
   const size = Math.max(1, Math.round(Math.abs(by) / unitStep)) * unitStep
   const next = Number((x + dir * size).toFixed(decimalsOf(unitStep)))
-  const inside =
-    (range.min === undefined || next >= range.min) && (range.max === undefined || next <= range.max)
+  const inside = (range.min === undefined || next >= range.min) && (range.max === undefined || next <= range.max)
   return inside && dir * (next - x) > 0 ? next : undefined
 }
 
@@ -118,12 +102,7 @@ export function fieldValueFromText(q: Quantity, system: UnitSystem, text: string
 }
 
 /** Either decimal mark is read ({@link parseNumber}); text that is no number stays as typed, with no value. */
-export function typedFieldValue(
-  q: Quantity,
-  system: UnitSystem,
-  raw: string,
-  range: NumberRange = {},
-): FieldValue {
+export function typedFieldValue(q: Quantity, system: UnitSystem, raw: string, range: NumberRange = {}): FieldValue {
   if (q === 'twist') {
     const text = typedTwist(raw)
     return text === undefined ? { text: raw, si: undefined } : fieldValueFromText(q, system, text)

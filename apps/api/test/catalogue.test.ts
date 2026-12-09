@@ -47,10 +47,7 @@ describe('derive', () => {
     expect(contentHash('a')).not.toBe(contentHash('b'))
     // all 53 bits vary: the middle bits take many values over many texts
     const middle = new Set(
-      Array.from(
-        { length: 2000 },
-        (_, i) => (BigInt(`0x${contentHash(`text ${i}`)}`) >> 11n) & 1023n,
-      ),
+      Array.from({ length: 2000 }, (_, i) => (BigInt(`0x${contentHash(`text ${i}`)}`) >> 11n) & 1023n),
     )
     expect(middle.size).toBeGreaterThan(500)
     expect(revisionOf({ id: 'x', name: 'one' })).not.toBe(revisionOf({ id: 'x', name: 'two' }))
@@ -81,9 +78,9 @@ describe('open', () => {
       `index derive version ${deriveVersion + 1} is not ${deriveVersion}: rebuild it`,
     )
     const { format: _, derive: __, ...old } = built.index
-    expect(() =>
-      openCatalogue({ index: old as unknown as typeof built.index, records: built.records }),
-    ).toThrow('index format undefined')
+    expect(() => openCatalogue({ index: old as unknown as typeof built.index, records: built.records })).toThrow(
+      'index format undefined',
+    )
   })
 
   it('rejects a record file of another format or derivation on the first get', () => {
@@ -150,9 +147,7 @@ describe('open', () => {
       name: 'Name only',
       nameOnly: true as const,
     }
-    const listed = openCatalogue(
-      buildCatalogue({ ...bundle, bullets: [...bundle.bullets, nameOnly] }),
-    )
+    const listed = openCatalogue(buildCatalogue({ ...bundle, bullets: [...bundle.bullets, nameOnly] }))
     expect(listed.bullets({}).items.find((b) => b.id === nameOnly.id)).toEqual({
       id: 'example-a-name-only',
       manufacturer: 'example-a',
@@ -195,9 +190,7 @@ describe('open', () => {
   })
 
   it('filters the competition lists', () => {
-    expect(ids(catalogue.targetMappings({ face: 'test-face' }))).toEqual([
-      'test-discipline-test-face',
-    ])
+    expect(ids(catalogue.targetMappings({ face: 'test-face' }))).toEqual(['test-discipline-test-face'])
     expect(catalogue.targetFaces().items[0]).toEqual({
       id: 'test-face',
       federation: 'test-federation',
@@ -220,9 +213,7 @@ describe('open', () => {
     const mapping = defined(bundle.targetMappings[0])
     const stray = { ...mapping, id: 'stray', discipline: 'nobody' }
     for (const targetMappings of [[stray], [mapping, stray]])
-      expect(() => buildCatalogue({ ...bundle, targetMappings })).toThrow(
-        'stray: unknown discipline nobody',
-      )
+      expect(() => buildCatalogue({ ...bundle, targetMappings })).toThrow('stray: unknown discipline nobody')
   })
 })
 

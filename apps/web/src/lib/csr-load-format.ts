@@ -7,6 +7,5 @@ export const csrLoadFormat: LoadFileFormat = {
   accept: { 'application/xml': ['.csrload'] },
   detect: (bytes) => rootIs(new TextDecoder().decode(bytes), 'ChamberSimReloaded'),
   // a plain import(): the reader is part of the chunk of a read, not of every route
-  parse: async (bytes) =>
-    (await import('./grt-load-file.ts')).parseCsrLoad(new TextDecoder().decode(bytes)),
+  parse: async (bytes) => (await import('./grt-load-file.ts')).parseCsrLoad(new TextDecoder().decode(bytes)),
 }

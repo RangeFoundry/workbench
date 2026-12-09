@@ -43,9 +43,7 @@ export function DirectoryPage({
   counts: Record<Origin, number>
   sources?: readonly Origin[] | undefined
   /** The data sets this build lists and those switched on: the filter names them, a link to one that is off offers it. */
-  dataSets?:
-    | { listed: readonly ListedSet[]; on: readonly ListedSet[]; unread?: boolean | undefined }
-    | undefined
+  dataSets?: { listed: readonly ListedSet[]; on: readonly ListedSet[]; unread?: boolean | undefined } | undefined
   scope?: Scope | undefined
   /** After the source filter. */
   filters?: ReactNode
@@ -59,9 +57,7 @@ export function DirectoryPage({
         translated
         status={
           <>
-            <BarCount widest={widestCount(i18n, total, noun)}>
-              {countText(i18n, shown, total, noun)}
-            </BarCount>
+            <BarCount widest={widestCount(i18n, total, noun)}>{countText(i18n, shown, total, noun)}</BarCount>
             {status}
           </>
         }

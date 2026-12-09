@@ -115,12 +115,7 @@ export interface PointOffset {
 const normalCdf = (z: number) => 0.5 * (1 + Math.sign(z) * chiSquareCdf(z * z, 1))
 
 /** A bivariate normal with SDs `horizontal` and `vertical` and no correlation, centered on the aim point or on `offset` from it, inside the ellipse of semi-axes `a` (x) and `b` (y) about the aim point: with x = a sin t the integrand is smooth, truncated at 8 standard deviations of x about the center. */
-export function ellipseProbability(
-  a: number,
-  b: number,
-  d: PointDispersion,
-  offset?: PointOffset,
-): number {
+export function ellipseProbability(a: number, b: number, d: PointDispersion, offset?: PointOffset): number {
   need(a > 0 && b > 0, { code: 'semi-axes', params: {} })
   need(d.horizontal > 0 && d.vertical > 0, { code: 'standard-deviations', params: {} })
   const dx = offset?.dx ?? 0
@@ -135,8 +130,7 @@ export function ellipseProbability(
     Math.exp(-0.5 * ((x - dx) / d.horizontal) ** 2) / (d.horizontal * Math.sqrt(2 * Math.PI))
   // P(|y| < b cos t): the chi-square distribution of one degree of freedom at (b cos t / s)^2
   const centred = (c: number) => chiSquareCdf((c / d.vertical) ** 2, 1)
-  const shifted = (c: number) =>
-    normalCdf((c - dy) / d.vertical) - normalCdf((-c - dy) / d.vertical)
+  const shifted = (c: number) => normalCdf((c - dy) / d.vertical) - normalCdf((-c - dy) / d.vertical)
   const inside = dy === 0 ? centred : shifted
   const f = (t: number) => density(a * Math.sin(t)) * inside(b * Math.cos(t)) * a * Math.cos(t)
   return Math.min(1, simpson(f, t0, t1))
@@ -180,11 +174,7 @@ export interface HitResult {
 }
 
 /** On nested zones, outermost first, a shot inside a zone and outside the next scoring the value of the first; `offset` is the center of the point of impact against the aim point, absent on the aim point. */
-export function hitProbability(
-  zones: readonly ScoringZone[],
-  d: PointDispersion,
-  offset?: PointOffset,
-): HitResult {
+export function hitProbability(zones: readonly ScoringZone[], d: PointDispersion, offset?: PointOffset): HitResult {
   need(zones.length > 0, { code: 'zones', params: {} })
   const inside = zones.map((z) => ellipseProbability(z.halfWidth, z.halfHeight, d, offset))
   const parts = zones.map((z, k) => ({

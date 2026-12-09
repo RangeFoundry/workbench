@@ -30,9 +30,7 @@ export function registerServiceWorker(reload: () => void) {
 /** Reloads into the newest build: a reload alone stays on the active worker's build while the new worker waits (https://web.dev/articles/service-worker-lifecycle#waiting), so the new worker takes over first. */
 export async function reloadIntoNewest(reload: () => void) {
   const registration =
-    'serviceWorker' in navigator
-      ? await navigator.serviceWorker.getRegistration(`${basePath}/`)
-      : undefined
+    'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration(`${basePath}/`) : undefined
   // a failed update check still leaves a worker an earlier check installed, or the plain reload
   await registration?.update().catch(() => undefined)
   const next = registration?.waiting ?? registration?.installing

@@ -19,10 +19,7 @@ const flat = chargeRows(
   ],
   [],
 )
-const steep = chargeRows(
-  [string(40, [700, 701, 700]), string(41, [750, 751, 750]), string(42, [800, 801, 800])],
-  [],
-)
+const steep = chargeRows([string(40, [700, 701, 700]), string(41, [750, 751, 750]), string(42, [800, 801, 800])], [])
 const single = chargeRows([string(40, [700, 710, 705])], [])
 
 const render = (series: { id: string; name: string; rows: typeof flat }[], system: UnitSystem) =>
@@ -61,11 +58,8 @@ it('writes the slope in the velocity and charge units of the Settings', () => {
   const segment = defined(seriesFlatSpots(steep)?.segments[0])
   // m/s per kg to m/s per grain, and to ft/s per grain
   const perGrain = segment.slope * kilogramsPerGrain
-  const slope = (system: UnitSystem) =>
-    cells(render([{ id: 'b', name: 'B', rows: steep }], system), 'Slope')[0]
+  const slope = (system: UnitSystem) => cells(render([{ id: 'b', name: 'B', rows: steep }], system), 'Slope')[0]
   expect(slope(presetUnits('metric-grains'))).toBe(perGrain.toFixed(1))
   expect(slope(presetUnits('us'))).toBe((perGrain / metersPerFoot).toFixed(1))
-  expect(render([{ id: 'b', name: 'B', rows: steep }], presetUnits('us'))).toContain(
-    '(ft/s per gr)',
-  )
+  expect(render([{ id: 'b', name: 'B', rows: steep }], presetUnits('us'))).toContain('(ft/s per gr)')
 })

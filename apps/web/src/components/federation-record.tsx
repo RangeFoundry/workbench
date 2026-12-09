@@ -16,11 +16,7 @@ import { PanelTable } from './scroll-region.tsx'
 loadEnglish(englishMessages)
 
 /** The rule books a federation's records cite, each linked, with its edition. */
-export function FederationRuleBooks({
-  books,
-}: {
-  books: readonly { title: string; edition: string; url: string }[]
-}) {
+export function FederationRuleBooks({ books }: { books: readonly { title: string; edition: string; url: string }[] }) {
   const { i18n } = useLingui()
   return (
     <Panel
@@ -176,9 +172,7 @@ export function FederationDisciplines({
             </span>
           }
           columns={[
-            ...(numbered
-              ? [i18n._({ id: 'federationRecord.column.number', message: 'Number' })]
-              : []),
+            ...(numbered ? [i18n._({ id: 'federationRecord.column.number', message: 'Number' })] : []),
             i18n._({ id: 'federationRecord.column.discipline', message: 'Discipline' }),
             {
               label: i18n._({ id: 'federationRecord.column.distance', message: 'Distance' }),

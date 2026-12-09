@@ -14,9 +14,7 @@ test('a refusal writes its lengths in inches on an inch page', async ({ page }) 
   await expect(page.getByText(/nose length \.6300 in is above the length/).first()).toBeVisible()
 })
 
-test('a diameter far outside a bullet asks to check the unit on blur and still draws', async ({
-  page,
-}) => {
+test('a diameter far outside a bullet asks to check the unit on blur and still draws', async ({ page }) => {
   await storeUnits(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/bullets/designer?from=fixture-bullet-168')
@@ -45,9 +43,7 @@ test('a diameter far outside a bullet asks to check the unit on blur and still d
   expect(restoreBox.width).toBeGreaterThanOrEqual(24)
   expect(restoreBox.height).toBeGreaterThanOrEqual(24)
   expect(flagBox.x + flagBox.width).toBeLessThanOrEqual(restoreBox.x)
-  expect(
-    Math.abs(flagBox.y + flagBox.height / 2 - (restoreBox.y + restoreBox.height / 2)),
-  ).toBeLessThan(1)
+  expect(Math.abs(flagBox.y + flagBox.height / 2 - (restoreBox.y + restoreBox.height / 2))).toBeLessThan(1)
   expect(flagBox.x).toBeGreaterThanOrEqual(input.x)
   expect(restoreBox.x + restoreBox.width).toBeLessThanOrEqual(unitBox.x)
   expect(unitBox.x + unitBox.width).toBeLessThanOrEqual(input.x + input.width)
@@ -70,9 +66,7 @@ test('a hollow base offers the cavity depth, its radius assumed while empty', as
   await expect(depth).not.toHaveAccessibleDescription(/Assumed/)
 })
 
-test('the photograph dialog is about 34 rem wide until a photograph is loaded', async ({
-  page,
-}) => {
+test('the photograph dialog is about 34 rem wide until a photograph is loaded', async ({ page }) => {
   await storeUnits(page)
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/bullets/designer')

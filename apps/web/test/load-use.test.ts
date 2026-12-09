@@ -173,9 +173,7 @@ describe('load and firearm gaps', () => {
   })
 
   it('describes the records only', () => {
-    const text = [...[rifle, pistol, spare].flatMap(notes), ...'bcef'.split('').map(loadNote)].join(
-      ' ',
-    )
+    const text = [...[rifle, pistol, spare].flatMap(notes), ...'bcef'.split('').map(loadNote)].join(' ')
     expect(text).not.toMatch(/\b(safe|unsafe|enough|recommended)\b/i)
   })
 })

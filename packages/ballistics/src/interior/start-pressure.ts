@@ -59,10 +59,7 @@ const handguns: Record<BulletConstruction, StartPressureDefault> = {
 }
 
 /** Barrel length in m, a handgun under `handgunBarrelLengthLimit`; a handgun without a construction counts as jacketed, a rifle without one or with a plated bullet (no rifle rows) takes the rifle assumption; throws `InputError` for a barrel that is not a positive number and for an unknown construction. */
-export function defaultStartPressure(
-  barrel: number,
-  construction?: BulletConstruction,
-): StartPressureDefault {
+export function defaultStartPressure(barrel: number, construction?: BulletConstruction): StartPressureDefault {
   need(Number.isFinite(barrel) && barrel > 0, { code: 'barrelNotPositive', params: { barrel } })
   need(construction === undefined || Object.hasOwn(handguns, construction), {
     code: 'bulletConstructionUnknown',
@@ -100,9 +97,7 @@ export const bulletStructures: Readonly<Record<string, BulletStructure>> = {
 
 /** The entry of `bulletStructures` for a structure; undefined for none or one not listed. */
 export const structureOf = (structure: string | undefined): BulletStructure | undefined =>
-  structure !== undefined && Object.hasOwn(bulletStructures, structure)
-    ? bulletStructures[structure]
-    : undefined
+  structure !== undefined && Object.hasOwn(bulletStructures, structure) ? bulletStructures[structure] : undefined
 
 /** A frangible bullet and a construction without a structure count as jacketed, `assumed`; undefined where the record gives no construction at all. */
 export function constructionOf(
@@ -120,16 +115,11 @@ export interface StartPressureRule extends StartPressureDefault {
 }
 
 /** Barrel length in m; a handgun without a construction counts as jacketed (assumed, as in `defaultStartPressure`); without a barrel length, or for a rifle without a construction, the rifle assumption. */
-export function startPressureOf(
-  barrel: number | undefined,
-  fields: StructureFields | undefined,
-): StartPressureRule {
+export function startPressureOf(barrel: number | undefined, fields: StructureFields | undefined): StartPressureRule {
   if (barrel === undefined || !(barrel > 0)) return defaultStartPressure(handgunBarrelLengthLimit)
   const found =
     constructionOf(fields) ??
-    (barrel < handgunBarrelLengthLimit
-      ? { construction: 'jacketed' as const, assumed: true }
-      : undefined)
+    (barrel < handgunBarrelLengthLimit ? { construction: 'jacketed' as const, assumed: true } : undefined)
   if (!found) return defaultStartPressure(barrel)
   return {
     ...defaultStartPressure(barrel, found.construction),

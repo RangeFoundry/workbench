@@ -76,11 +76,7 @@ export type FieldGroup = {
 
 /** A row's unit: the symbol of its quantity, or the unit it names as text or words. */
 const unitOf = (row: FieldRow, system: UnitSystem, i18n: I18n) =>
-  row.value
-    ? system[row.value.quantity].symbol
-    : row.unitWords
-      ? sayLingui(i18n, row.unitWords)
-      : (row.unit ?? '')
+  row.value ? system[row.value.quantity].symbol : row.unitWords ? sayLingui(i18n, row.unitWords) : (row.unit ?? '')
 
 /** A row's text part in the language of `i18n`. */
 export const rowText = (row: FieldRow, i18n: I18n) =>
@@ -229,15 +225,7 @@ export function constructionRows(c: Bullet['construction'], i18n: I18n): FieldRo
 }
 
 const yesNoText = (value: boolean | undefined, capitalised = false) =>
-  value === undefined
-    ? undefined
-    : value
-      ? capitalised
-        ? 'Yes'
-        : 'yes'
-      : capitalised
-        ? 'No'
-        : 'no'
+  value === undefined ? undefined : value ? (capitalised ? 'Yes' : 'yes') : capitalised ? 'No' : 'no'
 
 const text = (label: LinguiWording, value: string | undefined): FieldRow[] =>
   value === undefined ? [] : [{ label, text: value }]
@@ -249,15 +237,11 @@ const word = (
   wording: (value: string) => LinguiWording,
   shownText = value,
 ): FieldRow[] =>
-  value === undefined || shownText === undefined
-    ? []
-    : [{ label, text: shownText, words: [wording(value)] }]
+  value === undefined || shownText === undefined ? [] : [{ label, text: shownText, words: [wording(value)] }]
 
 /** A yes or no row. */
 const flag = (label: LinguiWording, value: boolean | undefined, capitalised = false): FieldRow[] =>
-  value === undefined
-    ? []
-    : [{ label, text: yesNoText(value, capitalised) ?? '', words: [yesNo(value, capitalised)] }]
+  value === undefined ? [] : [{ label, text: yesNoText(value, capitalised) ?? '', words: [yesNo(value, capitalised)] }]
 
 /** A stored value in the record's unit of `q` (mm, g, deg, lb/in²) as a row in SI. */
 const stored =
@@ -293,12 +277,7 @@ export function buildRows(c: Bullet['construction']): FieldRow[] {
         : flag(bulletLabels.jacket, true)
       : []),
     ...length(bulletLabels.jacketThickness, jacket?.thickness),
-    ...word(
-      bulletLabels.core,
-      c.core?.material,
-      spacedWording,
-      c.core && material(c.core.material),
-    ),
+    ...word(bulletLabels.core, c.core?.material, spacedWording, c.core && material(c.core.material)),
     ...text(bulletLabels.coreHardness, c.core?.hardness?.value.toString()),
     ...(c.surface
       ? [
@@ -319,9 +298,7 @@ export function buildRows(c: Bullet['construction']): FieldRow[] {
 
 /** The source that marks the record's length as an estimate (kind computed), if one does. */
 const lengthEstimate = (b: Pick<Bullet, 'provenance'>) =>
-  b.provenance?.sources.find(
-    (s) => (s.kind ?? b.provenance?.kind) === 'computed' && s.fields?.includes('length'),
-  )
+  b.provenance?.sources.find((s) => (s.kind ?? b.provenance?.kind) === 'computed' && s.fields?.includes('length'))
 
 /** Record order; maker, product number, line and caliber are the page's title and badges. */
 export function bulletDataGroups(b: Bullet): FieldGroup[] {
@@ -333,8 +310,8 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
       rows: [
         ...length(bulletLabels.diameter, b.diameter, 'd'),
         ...stored('mass', 'g')(bulletLabels.mass, b.mass),
-        ...length(estimate ? bulletLabels.lengthEstimated : bulletLabels.length, b.length, 'L').map(
-          (row) => (estimate?.note ? { ...row, method: verbatim(estimate.note) } : row),
+        ...length(estimate ? bulletLabels.lengthEstimated : bulletLabels.length, b.length, 'L').map((row) =>
+          estimate?.note ? { ...row, method: verbatim(estimate.note) } : row,
         ),
       ],
     },
@@ -478,10 +455,7 @@ const computed = (label: MessageDescriptor, unit: string, r: ComputedRange): Fie
 })
 
 /** The cartridges the manufacturer lists a powder for, each a link to its record page. */
-function listedRows(
-  ids: readonly string[] | undefined,
-  names: ReadonlyMap<string, string>,
-): FieldRow[] {
+function listedRows(ids: readonly string[] | undefined, names: ReadonlyMap<string, string>): FieldRow[] {
   if (!ids?.length) return []
   const links = ids.map((id) => ({
     href: `/cartridges/${encodeURIComponent(id)}`,
@@ -497,17 +471,11 @@ function listedRows(
 }
 
 /** Maker, form, base, bulk density and country are the cards of `powderStrip`. */
-export function powderRowGroups(
-  p: Powder,
-  cartridgeNames: ReadonlyMap<string, string> = new Map(),
-): FieldGroup[] {
+export function powderRowGroups(p: Powder, cartridgeNames: ReadonlyMap<string, string> = new Map()): FieldGroup[] {
   const t = p.thermochemistry
   return [
     {
-      rows: [
-        ...text(recordLabels.aliases, p.aliases?.join('; ')),
-        ...listedRows(p.listedCartridges, cartridgeNames),
-      ],
+      rows: [...text(recordLabels.aliases, p.aliases?.join('; ')), ...listedRows(p.listedCartridges, cartridgeNames)],
     },
     {
       title: recordLabels.composition,
@@ -576,12 +544,7 @@ export function fittedParameterRows(
 ): FieldRow[] {
   const i = p.interior
   if (!i) return []
-  const row = (
-    label: MessageDescriptor,
-    value: number,
-    sigma: number | undefined,
-    unit: string,
-  ): FieldRow => ({
+  const row = (label: MessageDescriptor, value: number, sigma: number | undefined, unit: string): FieldRow => ({
     label,
     text: intervalText(value, sigma === undefined ? undefined : k * sigma),
     numeric: true,
@@ -607,12 +570,7 @@ export function fittedParameterRows(
     ...(i.fitted.includes('form.a')
       ? [
           {
-            ...row(
-              recordLabels.burnFormA,
-              i.burnForm.a.value,
-              i.burnForm.a.standardUncertainty,
-              '',
-            ),
+            ...row(recordLabels.burnFormA, i.burnForm.a.value, i.burnForm.a.standardUncertainty, ''),
             symbol: 'a',
           },
         ]
@@ -818,20 +776,14 @@ export function bulletStrip(b: Bullet): StripItem[] {
     ...item('mass', bulletLabels.mass, stored('mass', 'g')(bulletLabels.mass, b.mass)),
     ...item('length', bulletLabels.length, length(bulletLabels.length, b.length)),
     // the same icon: `FieldStrip` puts both in one card
-    ...shown.flatMap((bc) =>
-      bcItem(bc.dragModel, ballisticCoefficientRows({ ballisticCoefficients: [bc] })),
-    ),
+    ...shown.flatMap((bc) => bcItem(bc.dragModel, ballisticCoefficientRows({ ballisticCoefficients: [bc] }))),
     ...item('sectionalDensity', recordLabels.sectionalDensity, sd ? [sd] : []),
     ...item('form', recordLabels.type, bulletType(b)),
   ]
 }
 
 /** A strip card: a label, in English as the plain text and as the message the language shown translates, over a row's value. */
-const stripItem = (
-  icon: StripItem['icon'],
-  label: MessageDescriptor,
-  rows: FieldRow[],
-): StripItem[] =>
+const stripItem = (icon: StripItem['icon'], label: MessageDescriptor, rows: FieldRow[]): StripItem[] =>
   rows[0] ? [{ icon, label: englishLingui._(label), words: label, row: rows[0] }] : []
 
 /** The burn-rate position only when fitted. */
@@ -928,20 +880,11 @@ export function primerStrip(p: Primer, manufacturerName?: string): StripItem[] {
       recordLabels.manufacturer,
       text(recordLabels.manufacturer, manufacturerName || undefined),
     ),
-    ...stripItem(
-      'form',
-      bulletLabels.size,
-      word(bulletLabels.size, p.size, titleWording, titleFromKebab(p.size)),
-    ),
+    ...stripItem('form', bulletLabels.size, word(bulletLabels.size, p.size, titleWording, titleFromKebab(p.size))),
     ...stripItem(
       'material',
       recordLabels.primingCompound,
-      word(
-        recordLabels.primingCompound,
-        p.compound,
-        titleWording,
-        p.compound && titleFromKebab(p.compound),
-      ),
+      word(recordLabels.primingCompound, p.compound, titleWording, p.compound && titleFromKebab(p.compound)),
     ),
   ]
 }
@@ -974,8 +917,7 @@ const pocketWords = (p: NonNullable<Case['primerPocket']>) => [
 ]
 
 /** `Boxer, large rifle`: the primer pocket's type and size. */
-const pocketText = (p: NonNullable<Case['primerPocket']>) =>
-  [titleFromKebab(p.type), p.size].filter(Boolean).join(', ')
+const pocketText = (p: NonNullable<Case['primerPocket']>) => [titleFromKebab(p.type), p.size].filter(Boolean).join(', ')
 
 /** Maker, material, mass and capacity are the cards of `caseStrip`. */
 export function caseRowGroups(c: Case): FieldGroup[] {

@@ -32,9 +32,7 @@ const design = {
   },
 }
 
-test("adds the browser's own powder to the burn-rate overlay, marked as a user design", async ({
-  page,
-}) => {
+test("adds the browser's own powder to the burn-rate overlay, marked as a user design", async ({ page }) => {
   await gotoHydrated(page, '/powders')
   await putRecords(page, [design])
   await gotoHydrated(page, '/powders')
@@ -43,18 +41,12 @@ test("adds the browser's own powder to the burn-rate overlay, marked as a user d
   await page.getByRole('link', { name: 'Compare 1' }).click()
   await expect(page).toHaveURL(/add=user:6e5d4c3b/)
   await expect(page.getByText('Mine Fitted (user design)', { exact: true })).toBeVisible()
-  await expect(
-    page.getByRole('img', { name: /Dynamic vivacity of the chosen powders/ }),
-  ).toBeVisible()
+  await expect(page.getByRole('img', { name: /Dynamic vivacity of the chosen powders/ })).toBeVisible()
 })
 
-test('shows the simulation notice once on screen and above the table in print', async ({
-  page,
-}) => {
+test('shows the simulation notice once on screen and above the table in print', async ({ page }) => {
   await gotoHydrated(page, '/powders')
-  const notice = page
-    .getByText('Simulation, not load data', { exact: true })
-    .filter({ visible: true })
+  const notice = page.getByText('Simulation, not load data', { exact: true }).filter({ visible: true })
   await expect(notice).toHaveCount(1)
   await page.emulateMedia({ media: 'print' })
   await expect(notice).toHaveCount(1)

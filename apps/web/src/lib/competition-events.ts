@@ -1,11 +1,6 @@
 /** A self-recorded score is the person's own record, never an official result. */
 
-import {
-  type CompetitionEvent,
-  competitionEvent,
-  type EventType,
-  type UserRecord,
-} from '@rangefoundry/schema'
+import { type CompetitionEvent, competitionEvent, type EventType, type UserRecord } from '@rangefoundry/schema'
 import {
   type EventTotals,
   eventMismatches,
@@ -47,9 +42,7 @@ function ownTotal(e: CompetitionEvent): number | undefined {
 
 /** An event's result as text: its own total, and how it ended when it was not completed ("185, Did not finish"). */
 export const resultText = (e: CompetitionEvent, t: (m: Message) => string) =>
-  [scoreText(ownTotal(e)), e.state !== 'completed' && t(stateLabels[e.state])]
-    .filter(Boolean)
-    .join(', ')
+  [scoreText(ownTotal(e)), e.state !== 'completed' && t(stateLabels[e.state])].filter(Boolean).join(', ')
 
 /** Empty results of a scoring method. */
 const emptyResults = (method: EventType['scoring']['method']): Results =>
@@ -73,8 +66,7 @@ export function withEventType(e: CompetitionEvent, type: EventType): Competition
     eventType: `catalogue:${type.id}`,
     level: type.levels.includes(e.level) ? e.level : (type.levels[0] ?? ''),
     ...(division && divisions.includes(division) && { division }),
-    results:
-      e.results.method === type.scoring.method ? e.results : emptyResults(type.scoring.method),
+    results: e.results.method === type.scoring.method ? e.results : emptyResults(type.scoring.method),
   }
 }
 
@@ -108,8 +100,7 @@ export function eventTotals(e: CompetitionEvent, type: EventType | undefined) {
   if (!type || type.scoring.method !== e.results.method) return
   try {
     if (e.results.method === 'rings') return ringEventTotals(e.results.series, e.state)
-    if (type.scoring.method === 'hit-factor')
-      return practicalEventTotals(e.results.stages, type.scoring, e.state)
+    if (type.scoring.method === 'hit-factor') return practicalEventTotals(e.results.stages, type.scoring, e.state)
   } catch {
     return
   }
@@ -123,8 +114,7 @@ export const scoreText = (n: number | undefined, language?: string) =>
 export const hitFactorText = (hf: number, language?: string) => fixedNumber(hf, 4, language)
 
 /** The total of a stored event for the list, empty where it has none. */
-export const totalText = (e: CompetitionEvent, type: EventType | undefined) =>
-  scoreText(eventTotals(e, type)?.total)
+export const totalText = (e: CompetitionEvent, type: EventType | undefined) => scoreText(eventTotals(e, type)?.total)
 
 /** The events of `records`, by date and then save time, the latest first. */
 export const eventRecords = (records: readonly UserRecord[]) =>
@@ -144,15 +134,9 @@ export function cleanEvent(e: CompetitionEvent): CompetitionEvent {
 }
 
 /** Without `type` (catalogue unreachable) only the record's own checks run. */
-export function eventProblem(
-  e: CompetitionEvent,
-  type: EventType | undefined,
-): Message | undefined {
+export function eventProblem(e: CompetitionEvent, type: EventType | undefined): Message | undefined {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return msg('Enter the date.')
-  if (
-    e.results.method === 'rings' &&
-    e.results.series.some((s) => !s.shots?.length && s.total === undefined)
-  )
+  if (e.results.method === 'rings' && e.results.series.some((s) => !s.shots?.length && s.total === undefined))
     return msg('Give each series its shots or its total.')
   if (type) {
     const found = eventMismatches(e, type)
@@ -231,11 +215,7 @@ function partCells(e: CompetitionEvent, i: number, totals: EventTotals | undefin
 }
 
 /** Header and one row per series or stage of each event; an event without results has one row. */
-export function eventRows(
-  events: readonly EventRecord[],
-  types: readonly EventType[],
-  names: EventNames,
-) {
+export function eventRows(events: readonly EventRecord[], types: readonly EventType[], names: EventNames) {
   const rows: (string | number)[][] = [[...eventCsvHeader]]
   for (const r of events) {
     const e = r.data
@@ -260,18 +240,14 @@ export function eventRows(
 }
 
 /** CSV text of the events, with a byte order mark so spreadsheets read UTF-8. */
-export const eventsCsv = (
-  events: readonly EventRecord[],
-  types: readonly EventType[],
-  names: EventNames,
-) => `﻿${toCsv(eventRows(events, types, names))}\n`
+export const eventsCsv = (events: readonly EventRecord[], types: readonly EventType[], names: EventNames) =>
+  `﻿${toCsv(eventRows(events, types, names))}\n`
 
 /** A user data file of the events, which Import JSON and the File menu read back. */
 export const eventsJson = (events: readonly EventRecord[]) => userDataText([...events])
 
 /** The file name of an export: `rangefoundry-events-<day>.<ext>`. */
-export const eventsFileName = (ext: 'csv' | 'json', now = new Date()) =>
-  `rangefoundry-events-${localDay(now)}.${ext}`
+export const eventsFileName = (ext: 'csv' | 'json', now = new Date()) => `rangefoundry-events-${localDay(now)}.${ext}`
 
 /** The ring values typed in one field ("10 9 10.5" or "10;9"), undefined while one is no number. */
 export function parseShots(text: string): number[] | undefined {

@@ -38,8 +38,7 @@ const NIGHT_RIM: Rgb = [76, 74, 72]
 export const scenes: Scene[] = [
   {
     file: 'scan-light.jpg',
-    about:
-      'scan of a light face with black rings and a black center, dark backing, 0.8 of the bullet',
+    about: 'scan of a light face with black rings and a black center, dark backing, 0.8 of the bullet',
     width: 560,
     height: 560,
     pxPerMm: 8,
@@ -86,8 +85,7 @@ export const scenes: Scene[] = [
   },
   {
     file: 'phone-dark.jpg',
-    about:
-      'phone photo of a dark face: holes show the light board, as light as the paper, 0.7 of the bullet',
+    about: 'phone photo of a dark face: holes show the light board, as light as the paper, 0.7 of the bullet',
     width: 640,
     height: 640,
     pxPerMm: 6,
@@ -138,8 +136,7 @@ export const scenes: Scene[] = [
   },
   {
     file: 'scan-orange.jpg',
-    about:
-      'scan of an orange face on a black diamond: light holes with burnt dark rims, 0.8 of the bullet',
+    about: 'scan of an orange face on a black diamond: light holes with burnt dark rims, 0.8 of the bullet',
     width: 520,
     height: 520,
     pxPerMm: 8,
@@ -218,10 +215,7 @@ function sceneAt(s: Scene, x: number, y: number, phase: number[]): Rgb {
     if (d > 1.3 * rv) continue
     const a = Math.atan2(y - h.y, x - h.x)
     const edge =
-      rv *
-      (1 +
-        0.06 * Math.sin(5 * a + defined(phase[2 * i])) +
-        0.03 * Math.sin(11 * a + defined(phase[2 * i + 1])))
+      rv * (1 + 0.06 * Math.sin(5 * a + defined(phase[2 * i])) + 0.03 * Math.sin(11 * a + defined(phase[2 * i + 1])))
     const color = holeColorAt(s, d, edge, rv)
     if (color) return color
   }
@@ -229,11 +223,7 @@ function sceneAt(s: Scene, x: number, y: number, phase: number[]): Rgb {
 }
 
 /** Scene point to photo point: the tilt about the middle, counter-clockwise on screen. */
-export function tilted(
-  s: Scene,
-  p: { x: number; y: number },
-  inverse = false,
-): { x: number; y: number } {
+export function tilted(s: Scene, p: { x: number; y: number }, inverse = false): { x: number; y: number } {
   const a = ((inverse ? -1 : 1) * s.tilt * Math.PI) / 180
   const [cx, cy] = [s.width / 2, s.height / 2]
   const [dx, dy] = [p.x - cx, p.y - cy]
@@ -256,10 +246,7 @@ export function render(s: Scene): Uint8Array {
       for (let k = 0; k < 3; k++) {
         // Box-Muller noise
         const n = Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(2 * Math.PI * rnd())
-        out[(v * s.width + u) * 3 + k] = Math.max(
-          0,
-          Math.min(255, defined(c[k]) * light + s.noise * n),
-        )
+        out[(v * s.width + u) * 3 + k] = Math.max(0, Math.min(255, defined(c[k]) * light + s.noise * n))
       }
     }
   return out

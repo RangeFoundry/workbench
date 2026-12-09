@@ -58,13 +58,7 @@
       {
         "source": "vdrbw-schiesssportordnung-2023",
         "page": "9.5.1, 9.5.2, 9.5.7, 9.5.8, Seite 66, PDF p. 66",
-        "fields": [
-          "rules.actions",
-          "rules.positions",
-          "rules.supports",
-          "rules.sights",
-          "rules.minTriggerWeight"
-        ],
+        "fields": ["rules.actions", "rules.positions", "rules.supports", "rules.sights", "rules.minTriggerWeight"],
         "note": "The reflex sight has no magnification."
       },
       {

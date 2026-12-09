@@ -22,14 +22,8 @@ function tabValues(outcome: LoadTabItem['outcome'], system: UnitSystem) {
   if (outcome?.kind !== 'ok') return
   return [
     [formatQuantity('charge', system, outcome.load.charge), system.charge.symbol],
-    [
-      formatQuantity('pressure', system, outcome.body.pressureRange.nominalPressure),
-      system.pressure.symbol,
-    ],
-    [
-      formatQuantity('velocity', system, outcome.body.result.muzzleVelocity),
-      system.velocity.symbol,
-    ],
+    [formatQuantity('pressure', system, outcome.body.pressureRange.nominalPressure), system.pressure.symbol],
+    [formatQuantity('velocity', system, outcome.body.result.muzzleVelocity), system.velocity.symbol],
   ]
     .map((v) => v.join('\u00a0'))
     .join(' · ')
@@ -305,12 +299,7 @@ export function LoadTabs({
         {/* the whole name on paper */}
         <span className="print-only">{shown?.title}</span>
       </div>
-      <ActionIcon
-        variant="default"
-        aria-label={t('New load')}
-        title={t('New load')}
-        onClick={onNew}
-      >
+      <ActionIcon variant="default" aria-label={t('New load')} title={t('New load')} onClick={onNew}>
         <Plus size={18} aria-hidden="true" />
       </ActionIcon>
     </div>

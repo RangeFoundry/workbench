@@ -83,10 +83,7 @@ export function cartridgeAnswer(catalogue: Catalogue, id: string): CartridgeAnsw
 }
 
 /** `GET /cartridges` and `GET /cartridges/:id`. */
-export const cartridgeRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = async (
-  app,
-  { catalogue },
-) => {
+export const cartridgeRoutes: FastifyPluginAsync<{ catalogue: Catalogue }> = async (app, { catalogue }) => {
   app.get<{ Querystring: CartridgeQuery }>(
     '/cartridges',
     {

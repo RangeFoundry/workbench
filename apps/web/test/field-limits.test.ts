@@ -66,11 +66,7 @@ describe('the bullet travel that follows the seated bullet', () => {
   })
 
   it('says nothing for a typed travel or one of 0 or more', () => {
-    expect(
-      travelCause({ travel: -0.01, seated: 0.5, barrel: 0.6 }, metric, english.t),
-    ).toBeUndefined()
-    expect(
-      travelCause({ travel: 0.5, seated: 0.5, barrel: 0.6 }, metric, english.t),
-    ).toBeUndefined()
+    expect(travelCause({ travel: -0.01, seated: 0.5, barrel: 0.6 }, metric, english.t)).toBeUndefined()
+    expect(travelCause({ travel: 0.5, seated: 0.5, barrel: 0.6 }, metric, english.t)).toBeUndefined()
   })
 })

@@ -35,8 +35,7 @@ const names: Record<string, string> = {
   'powders catalogue:n150': 'Test powder',
   'primers catalogue:br2': 'Test primer',
 }
-const nameOf = (kind: string, ref: string | undefined) =>
-  ref === undefined ? '' : (names[`${kind} ${ref}`] ?? ref)
+const nameOf = (kind: string, ref: string | undefined) => (ref === undefined ? '' : (names[`${kind} ${ref}`] ?? ref))
 const metric = presetUnits('metric-grams')
 
 /** Decodes the matrix from an image of it at 4 px per module, as a scan would. */
@@ -60,12 +59,9 @@ describe('box label', () => {
   })
 
   it('gives the same label for the same load', () => {
-    const markup = () =>
-      renderToStaticMarkup(<BoxLabelSheet label={boxLabel(record(), nameOf, metric, english.t)} />)
+    const markup = () => renderToStaticMarkup(<BoxLabelSheet label={boxLabel(record(), nameOf, metric, english.t)} />)
     expect(markup()).toBe(markup())
-    expect(boxLabel(record(), nameOf, metric, english.t)).toEqual(
-      boxLabel(record(), nameOf, metric, english.t),
-    )
+    expect(boxLabel(record(), nameOf, metric, english.t)).toEqual(boxLabel(record(), nameOf, metric, english.t))
   })
 
   it('prints the values of the record and its save day', () => {
@@ -121,9 +117,7 @@ describe('box label reader', () => {
   it('looks the id up among the stored loads', () => {
     const r = record()
     expect(labelledLoad(id, { records: [r], invalid: [] })).toBe(r)
-    expect(labelledLoad(id, { records: [], invalid: [{ raw: {}, error: 'x', id }] })).toBe(
-      'invalid',
-    )
+    expect(labelledLoad(id, { records: [], invalid: [{ raw: {}, error: 'x', id }] })).toBe('invalid')
     expect(labelledLoad(id, { records: [], invalid: [] })).toBe('missing')
     expect(
       // a record of another kind under the id: the cast stands in for one
@@ -144,9 +138,7 @@ describe('box label reader', () => {
 
   /** The printed label's QR code as the label sheet renders it, rasterised at `px` per side. */
   function labelCode(px: number) {
-    const markup = renderToStaticMarkup(
-      <BoxLabelSheet label={boxLabel(record(), nameOf, metric, english.t)} />,
-    )
+    const markup = renderToStaticMarkup(<BoxLabelSheet label={boxLabel(record(), nameOf, metric, english.t)} />)
     const svg = /<svg[\s\S]*?<\/svg>/.exec(markup)?.[0] ?? ''
     // React leaves out the namespace a standalone SVG file needs
     return sharp(Buffer.from(svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')))
@@ -180,9 +172,7 @@ describe('box label reader', () => {
 
   it('opens the load of a label rendered by the label sheet', async () => {
     const text = await readAsDialog(await labelCode(400))
-    expect(
-      labelledLoad(defined(readLabel(defined(text))), { records: [record()], invalid: [] }),
-    ).toEqual(record())
+    expect(labelledLoad(defined(readLabel(defined(text))), { records: [record()], invalid: [] })).toEqual(record())
   })
 
   // shortcut: a phone photo simulated from the render (small in the frame, turned, blurred, grey paper, JPEG), not a photo of a printed label; replace it with one when a device is at hand

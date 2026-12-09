@@ -93,8 +93,7 @@ export async function writeStaticApi(
   }
   await write('catalogue/index', data.index)
   for (const [route, kind, list] of recordFiles)
-    for (const { item } of data.index[list])
-      await write(`${route}/${item.id}`, recordAnswer(catalogue, kind, item.id))
+    for (const { item } of data.index[list]) await write(`${route}/${item.id}`, recordAnswer(catalogue, kind, item.id))
   await write('catalogue/sets/index', {
     sets: dataSets.sets.map(({ set, excluded }) => ({
       id: set.id,

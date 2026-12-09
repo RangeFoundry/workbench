@@ -4,9 +4,7 @@ import { expect, it } from 'vitest'
 import { fromLabelStudio } from '../scripts/label-studio.mts'
 
 const exported = () =>
-  JSON.parse(
-    readFileSync(join(import.meta.dirname, 'fixtures', 'label-studio-export.json'), 'utf8'),
-  )
+  JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'label-studio-export.json'), 'utf8'))
 
 it('refuses an uncertain choice of another value', () => {
   const tasks = exported()

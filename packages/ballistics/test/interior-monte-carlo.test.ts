@@ -56,9 +56,7 @@ describe('sampledBand', () => {
     const t = { ...none, burnRateFraction: 0.05 }
     const a = sampledBand(toy, { apply: toyApply, run: closed }, t, sampling())
     expect(sampledBand(toy, { apply: toyApply, run: closed }, t, sampling())).toEqual(a)
-    expect(
-      sampledBand(toy, { apply: toyApply, run: closed }, t, sampling({ seed: 8 })),
-    ).not.toEqual(a)
+    expect(sampledBand(toy, { apply: toyApply, run: closed }, t, sampling({ seed: 8 }))).not.toEqual(a)
   })
 
   it('matches the corner cases of one varied input within the sampling error', () => {
@@ -71,12 +69,8 @@ describe('sampledBand', () => {
     const density = Math.exp(-(1.6448536269514722 ** 2) / 2) / Math.sqrt(2 * Math.PI)
     const error = (Math.sqrt((0.05 * 0.95) / samples) / density) * sigma * t.burnRateFraction
     expect(band.status).toBe('sampled')
-    expect(Math.abs((band.pressure?.p05 ?? 0) / p0 - (1 - t.burnRateFraction))).toBeLessThan(
-      4 * error,
-    )
-    expect(Math.abs((band.pressure?.p95 ?? 0) / p0 - (1 + t.burnRateFraction))).toBeLessThan(
-      4 * error,
-    )
+    expect(Math.abs((band.pressure?.p05 ?? 0) / p0 - (1 - t.burnRateFraction))).toBeLessThan(4 * error)
+    expect(Math.abs((band.pressure?.p95 ?? 0) / p0 - (1 + t.burnRateFraction))).toBeLessThan(4 * error)
     expect(Math.abs((band.pressure?.p50 ?? 0) / p0 - 1)).toBeLessThan(4 * error)
     expect(band.velocity?.p05).toBeLessThan(closed(toy).velocity)
     expect(band.failed).toBe(0)
@@ -122,18 +116,11 @@ describe('sampledBand budget and invalid runs', () => {
 
   it('counts draws that leave the model and reports an invalid run', () => {
     const t = { ...none, burnRateFraction: 0.05 }
-    const band = sampledBand(
-      toy,
-      { apply: toyApply, run: outsideAboveThree },
-      t,
-      sampling({ samples: 200 }),
-    )
+    const band = sampledBand(toy, { apply: toyApply, run: outsideAboveThree }, t, sampling({ samples: 200 }))
     expect(band.status).toBe('sampled')
     expect(band.failed).toBeGreaterThan(60)
     expect(band.failed).toBeLessThan(140)
-    expect(
-      sampledBand(toy, { apply: toyApply, run: () => 'outside' }, t, sampling({ samples: 5 })),
-    ).toEqual({
+    expect(sampledBand(toy, { apply: toyApply, run: () => 'outside' }, t, sampling({ samples: 5 }))).toEqual({
       status: 'invalid',
       samples: 5,
       seed: 7,

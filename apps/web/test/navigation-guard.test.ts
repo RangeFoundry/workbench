@@ -28,9 +28,7 @@ vi.stubGlobal('History', {
     replaceState: (state: unknown, _: string, url: string) => replaced.push([state, url]),
   },
 })
-const { backQuietly, guardNavigation, guardPop, whenAllowed } = await import(
-  '../src/lib/navigation-guard.ts'
-)
+const { backQuietly, guardNavigation, guardPop, whenAllowed } = await import('../src/lib/navigation-guard.ts')
 
 afterAll(() => {
   vi.unstubAllGlobals()

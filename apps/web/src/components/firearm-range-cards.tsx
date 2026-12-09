@@ -7,17 +7,8 @@ import { useTranslation } from '../i18n/language.ts'
 import type { LinguiSay } from '../i18n/translate.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import { refusalText, translateMessage } from '../lib/core-messages.ts'
-import {
-  cardResult,
-  firearmCardPlans,
-  type LoadCard,
-  type MeasuredVelocity,
-} from '../lib/firearm-range-cards.ts'
-import {
-  fetchManufacturerNames,
-  noManufacturerNames,
-  withUserManufacturers,
-} from '../lib/manufacturers.ts'
+import { cardResult, firearmCardPlans, type LoadCard, type MeasuredVelocity } from '../lib/firearm-range-cards.ts'
+import { fetchManufacturerNames, noManufacturerNames, withUserManufacturers } from '../lib/manufacturers.ts'
 import { TrajectoryInputError } from '../lib/trajectory-input.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { printAlone, usePortalBody } from './print.ts'
@@ -30,15 +21,9 @@ export type LoadRangeCard = { id: string; name: string } & (
 )
 
 /** The cards of the saved loads of the firearm `firearmId`, read from the store and computed. */
-export async function firearmCards(
-  firearmId: string,
-  system: UnitSystem,
-): Promise<LoadRangeCard[]> {
+export async function firearmCards(firearmId: string, system: UnitSystem): Promise<LoadRangeCard[]> {
   const { records } = await storedRecords()
-  const names = withUserManufacturers(
-    await fetchManufacturerNames().catch(() => noManufacturerNames),
-    records,
-  )
+  const names = withUserManufacturers(await fetchManufacturerNames().catch(() => noManufacturerNames), records)
   return Promise.all(
     firearmCardPlans(records, firearmId).map(async (plan): Promise<LoadRangeCard> => {
       const base = { id: plan.id, name: plan.name }
@@ -53,9 +38,7 @@ export async function firearmCards(
         return {
           ...base,
           reason: (_, i18n) =>
-            e instanceof TrajectoryInputError
-              ? e.text(i18n)
-              : translateMessage(refusalText(e), i18n),
+            e instanceof TrajectoryInputError ? e.text(i18n) : translateMessage(refusalText(e), i18n),
         }
       }
     }),
@@ -124,9 +107,7 @@ export function FirearmRangeCards({
             </p>
             <ul>
               {skipped.map((c) => (
-                <li key={c.id}>
-                  {t('{name}: {reason}', { name: c.name, reason: c.reason(t, i18n) })}
-                </li>
+                <li key={c.id}>{t('{name}: {reason}', { name: c.name, reason: c.reason(t, i18n) })}</li>
               ))}
             </ul>
           </div>,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { test } from 'node:test'
+import { test } from 'vitest'
 import { guideRule } from '../../web/src/lib/photo-quality.ts'
 
 test("the web app's photo checks name a heading of the photo guide and link its anchor", () => {

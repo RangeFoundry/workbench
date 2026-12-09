@@ -79,7 +79,5 @@ test('a folder whose reading crashed the last load is forgotten unread', async (
   await expect(state(page)).toBeEmpty()
   await (await barButton(page, 'Save options')).click()
   await expect(page.getByRole('menuitem', { name: 'Choose workspace folder…' })).toBeVisible()
-  expect(
-    await page.evaluate((store) => localStorage.getItem(store), 'user-data-folder-restoring'),
-  ).toBeNull()
+  expect(await page.evaluate((store) => localStorage.getItem(store), 'user-data-folder-restoring')).toBeNull()
 })

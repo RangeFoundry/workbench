@@ -29,8 +29,7 @@ export interface Records {
 const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((r) => [r.id, r]))
 
 /** The id of the cartridge a record names. */
-const cartridgeIdOf = (record: { cartridge: string }) =>
-  parseRef(record.cartridge)?.id ?? record.cartridge
+const cartridgeIdOf = (record: { cartridge: string }) => parseRef(record.cartridge)?.id ?? record.cartridge
 
 /** The first of `list` by id for each cartridge it names. */
 function firstPerCartridge<T extends { id: string; cartridge: string }>(list: T[]) {
@@ -50,18 +49,13 @@ export const withoutEstimates = (records: Records): Records => ({
 
 /** The bundle of the installed `@rangefoundry/catalog`, resolved from this module and never from the working directory. */
 const catalogBundle = (): Bundle =>
-  JSON.parse(
-    readFileSync(fileURLToPath(import.meta.resolve('@rangefoundry/catalog/bundle.json')), 'utf8'),
-  )
+  JSON.parse(readFileSync(fileURLToPath(import.meta.resolve('@rangefoundry/catalog/bundle.json')), 'utf8'))
 
 /** Whether the first of `roots` holds every kind directory, as the records folder of a repository clone: it then replaces the catalog bundle. */
-export const fullRoot = (roots: readonly string[]) =>
-  roots[0] !== undefined && holdsEveryKind(roots[0])
+export const fullRoot = (roots: readonly string[]) => roots[0] !== undefined && holdsEveryKind(roots[0])
 
 /** Reads the records of `roots` as one set: a first root with every kind directory replaces the catalog bundle, other roots add their records to it, and without roots the bundle alone; a `NoInputError` for a root that is not a folder, a `DataError` for a record file that is not JSON. */
-export function readBundle(
-  roots: readonly string[],
-): Pick<ReadRecordsResult, 'bundle' | 'errors' | 'publishedLoads'> {
+export function readBundle(roots: readonly string[]): Pick<ReadRecordsResult, 'bundle' | 'errors' | 'publishedLoads'> {
   for (const [i, root] of roots.entries())
     if (!statSync(root, { throwIfNoEntry: false })?.isDirectory())
       // NOSONAR: the path is the argument the user gave
@@ -92,9 +86,7 @@ export function loadRecords(roots: readonly string[]): Records {
     const capacity = defaultCapacity(cartridge, capacitiesOf.get(id) ?? [])
     if (capacity) capacities.set(id, capacity)
   }
-  const cases = firstPerCartridge(
-    bundle.cases.filter((c) => c.waterCapacity && !capacities.has(cartridgeIdOf(c))),
-  )
+  const cases = firstPerCartridge(bundle.cases.filter((c) => c.waterCapacity && !capacities.has(cartridgeIdOf(c))))
   const estimates = firstPerCartridge(bundle.capacities.filter(isEstimatedCapacity))
   for (const [cartridge, estimate] of estimates)
     if (!capacities.has(cartridge) && !cases.has(cartridge)) capacities.set(cartridge, estimate)

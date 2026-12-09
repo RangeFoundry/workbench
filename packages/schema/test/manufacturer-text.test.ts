@@ -40,10 +40,7 @@ const entities = {
   load,
 }
 
-type Node = { properties?: Record<string, Node>; type?: string; pattern?: string } & Record<
-  string,
-  unknown
->
+type Node = { properties?: Record<string, Node>; type?: string; pattern?: string } & Record<string, unknown>
 
 const hasPattern = (n: Node): boolean =>
   !!n.pattern || (Array.isArray(n['allOf']) && (n['allOf'] as Node[]).some(hasPattern))
@@ -60,15 +57,13 @@ function* properties(node: unknown, path = ''): Generator<[string, string, Node]
       yield [`${path}.${key}`, key, child]
       yield* properties(child, `${path}.${key}`)
     }
-    for (const [key, child] of Object.entries(n))
-      if (key !== 'properties') yield* properties(child, path)
+    for (const [key, child] of Object.entries(n)) if (key !== 'properties') yield* properties(child, path)
   }
 }
 
 describe('manufacturers in entity schemas', () => {
   const found = Object.entries(entities).map(
-    ([name, schema]) =>
-      [name, [...properties(z.toJSONSchema(schema, { unrepresentable: 'any' }))]] as const,
+    ([name, schema]) => [name, [...properties(z.toJSONSchema(schema, { unrepresentable: 'any' }))]] as const,
   )
 
   it('keep no manufacturer name text', () => {

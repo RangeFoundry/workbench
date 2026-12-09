@@ -47,8 +47,7 @@ export function useAddress() {
         ? {
             pathname: () => hostAddress(host).pathname,
             search: () => hostAddress(host).search,
-            replaceSearch: (search: string) =>
-              host.navigate(`${hostAddress(host).pathname}${search}`, true),
+            replaceSearch: (search: string) => host.navigate(`${hostAddress(host).pathname}${search}`, true),
             // the served form: the prerendered pages are folders
             url: () => {
               const { pathname, search } = hostAddress(host)

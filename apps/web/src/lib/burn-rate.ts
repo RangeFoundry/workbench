@@ -71,15 +71,11 @@ interface RateInterval {
 
 const noFitReason = /*i18n*/ {
   id: 'burnRate.noFit',
-  message:
-    'No fitted parameters: the load-table fit needs at least 10 training rows from at least 2 cartridges.',
+  message: 'No fitted parameters: the load-table fit needs at least 10 training rows from at least 2 cartridges.',
 }
 
 /** What `classifyPowder` reads: a powder record or a list summary, with its manufacturer's name where known. */
-type BurnSource = Pick<
-  Powder,
-  'id' | 'manufacturer' | 'name' | 'grainForm' | 'propellantBase' | 'scope'
-> & {
+type BurnSource = Pick<Powder, 'id' | 'manufacturer' | 'name' | 'grainForm' | 'propellantBase' | 'scope'> & {
   manufacturerName?: string
   interior?: PowderSummary['interior']
 }
@@ -131,17 +127,16 @@ function unfitReason(p: BurnSource, label: string): UnfittedPowder | undefined {
 }
 
 /** A vivacity burn law with pressure exponent 1, SI. */
-const burnLawOf = (
-  vivacity: number,
-  referencePressure: number,
-  form: VivacityBurn['form'],
-): VivacityBurn => ({ kind: 'vivacity', vivacity, exponent: 1, referencePressure, form })
+const burnLawOf = (vivacity: number, referencePressure: number, form: VivacityBurn['form']): VivacityBurn => ({
+  kind: 'vivacity',
+  vivacity,
+  exponent: 1,
+  referencePressure,
+  form,
+})
 
 /** The powder's burn law, or the reason it has no curve; labeled with the name from `names`. */
-export function classifyPowder(
-  p: BurnSource,
-  names?: ManufacturerNames,
-): FittedPowder | UnfittedPowder {
+export function classifyPowder(p: BurnSource, names?: ManufacturerNames): FittedPowder | UnfittedPowder {
   const label = productLabel(p, names)
   const unfitted = unfitReason(p, label)
   if (unfitted) return unfitted
@@ -273,8 +268,7 @@ export function describeCurve(p: FittedPowder, i18n: I18n): string {
 export const unfitTitles: Record<UnfitKind, MessageDescriptor> = {
   shotgun: /*i18n*/ {
     id: 'burnRate.unfit.shotgun',
-    message:
-      'Shotgun powders: the maker states shotgun use only, and the app computes metallic cartridges.',
+    message: 'Shotgun powders: the maker states shotgun use only, and the app computes metallic cartridges.',
   },
   none: noFitReason,
   exponent: /*i18n*/ {
@@ -396,11 +390,7 @@ export const windowPercent = (within: string | undefined) =>
   vivacityWindows.find((w) => String(w) === within) ?? defaultWindow
 
 /** The row `id` and a test for the rows whose mean vivacity lies within plus or minus `percent` of its, bounds included; undefined for a row without a mean. */
-export function vivacityWindow<T extends PowderRow>(
-  rows: readonly T[],
-  id: string,
-  percent: number,
-) {
+export function vivacityWindow<T extends PowderRow>(rows: readonly T[], id: string, percent: number) {
   const like = rows.find((r) => r.id === id && r.meanVivacity !== undefined)
   if (like?.meanVivacity === undefined) return
   const low = like.meanVivacity * (1 - percent / 100)
@@ -438,9 +428,7 @@ const near = 1 + 1e-9
 function step(v: number, dir: -1 | 1): number {
   const e = 10 ** Math.floor(Math.log10(v))
   const at = steps.map((s) => s * e)
-  return dir < 0
-    ? (at.findLast((s) => s <= v * near) ?? e)
-    : (at.find((s) => s * near >= v) ?? 10 * e)
+  return dir < 0 ? (at.findLast((s) => s <= v * near) ?? e) : (at.find((s) => s * near >= v) ?? 10 * e)
 }
 
 /** The scale over the lows and highs (else the means) of the fitted rows. */

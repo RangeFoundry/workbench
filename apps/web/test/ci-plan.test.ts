@@ -1,13 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
@@ -46,25 +38,13 @@ it('reads the specifiers of static, side-effect and dynamic imports', () => {
     "export * from '@/f.ts'",
     "const note = 'from nowhere'",
   ].join('\n')
-  expect(importSpecifiers(source)).toEqual([
-    './a.ts',
-    './b.ts',
-    './c.css',
-    './d.ts',
-    './e.ts',
-    '@/f.ts',
-  ])
+  expect(importSpecifiers(source)).toEqual(['./a.ts', './b.ts', './c.css', './d.ts', './e.ts', '@/f.ts'])
   expect(importSpecifiers(`import${' '.repeat(5000)}x`)).toEqual([])
 })
 
 it('builds nothing when no changed file feeds the web build', () => {
   const p = plan(
-    [
-      'apps/e2e/tests/web/groups.spec.ts',
-      'README.md',
-      'apps/web/CHANGELOG.md',
-      'apps/web/test/api.test.ts',
-    ],
+    ['apps/e2e/tests/web/groups.spec.ts', 'README.md', 'apps/web/CHANGELOG.md', 'apps/web/test/api.test.ts'],
     closure,
   )
   expect(p).toMatchObject({ check: true, e2e: true, prerender: 'sample' })
@@ -122,11 +102,7 @@ it('builds the docs image for the docs site, what its build imports and the comp
     '.github/workflows/ci.yml',
   ])
     expect(plan([f], closure).docs, f).toBe(true)
-  for (const f of [
-    'apps/web/src/components/workbench.tsx',
-    'tools/src/audit.ts',
-    'CONTRIBUTING.md',
-  ])
+  for (const f of ['apps/web/src/components/workbench.tsx', 'tools/src/audit.ts', 'CONTRIBUTING.md'])
     expect(plan([f], closure).docs, f).toBe(false)
 })
 
@@ -208,9 +184,7 @@ it('tests the workspaces a change reaches and leaves out the groups it does not'
     { name: 'packages', filter: reachedByUnits, e2eUnit: false },
     { name: 'cli', filter: '--filter @rangefoundry/cli', e2eUnit: false },
   ])
-  expect(
-    plan(['packages/svg-drawings/src/index.ts'], closure, ['svg-drawings', 'web', 'cli']).tests,
-  ).toEqual([
+  expect(plan(['packages/svg-drawings/src/index.ts'], closure, ['svg-drawings', 'web', 'cli']).tests).toEqual([
     { name: 'drawing', filter: '--filter @rangefoundry/svg-drawings', e2eUnit: false },
     { name: 'web', filter: '--filter @rangefoundry/web', e2eUnit: false },
     { name: 'cli', filter: '--filter @rangefoundry/cli', e2eUnit: false },
@@ -225,47 +199,35 @@ it('tests the workspaces a change reaches and leaves out the groups it does not'
 })
 
 it('tests every group for a change outside the workspaces, an unknown or empty selection, and none for prose', () => {
-  for (const f of [
-    'pnpm-lock.yaml',
-    'package.json',
-    '.github/workflows/ci.yml',
-    'tsconfig.base.json',
-  ])
-    expect(
-      plan(['packages/svg-drawings/src/index.ts', f], closure, ['svg-drawings']).tests,
-      f,
-    ).toEqual(testJobs())
+  for (const f of ['pnpm-lock.yaml', 'package.json', '.github/workflows/ci.yml', 'tsconfig.base.json'])
+    expect(plan(['packages/svg-drawings/src/index.ts', f], closure, ['svg-drawings']).tests, f).toEqual(testJobs())
   expect(plan(['packages/svg-drawings/src/index.ts'], closure).tests).toEqual(testJobs())
   // a folder of packages/ that is no workspace: pnpm selects nothing for it
   expect(plan(['packages/stray/src/index.ts'], closure, []).tests).toEqual(testJobs())
   // and it selects the workspaces beside it alone
   expect(
-    plan(['packages/stray/src/index.ts', 'packages/svg-drawings/src/index.ts'], closure, [
-      'svg-drawings',
-    ]).tests,
+    plan(['packages/stray/src/index.ts', 'packages/svg-drawings/src/index.ts'], closure, ['svg-drawings']).tests,
   ).toEqual(testJobs())
   // a workspace that no group lists (a new one)
   expect(testJobs(['svg-drawings', 'stray'])).toEqual(testJobs())
   // the catalog reader, which writes the bundle other workspaces' tests read
-  expect(plan(['tools/src/catalog/build.ts'], closure, ['tools', 'cli', 'docs']).tests).toEqual(
-    testJobs(),
-  )
+  expect(plan(['tools/src/catalog/build.ts'], closure, ['tools', 'cli', 'docs']).tests).toEqual(testJobs())
   // the program lookup this plan imports
   expect(plan(['tools/src/executable.ts'], closure, ['tools', 'docs']).tests).toEqual(testJobs())
-  expect(
-    plan(['packages/catalog-files/src/read-kind.ts'], closure, ['catalog-files', 'cli', 'tools']),
-  ).toMatchObject({ e2e: true, prerender: 'full', tests: testJobs() })
+  expect(plan(['packages/catalog-files/src/read-kind.ts'], closure, ['catalog-files', 'cli', 'tools'])).toMatchObject({
+    e2e: true,
+    prerender: 'full',
+    tests: testJobs(),
+  })
   // the test fixture records, which the web, CLI and e2e tests read by path
-  expect(
-    plan(['tooling/test-kit/records/bullets/fixture-bullet-168.json'], closure, ['test-kit']),
-  ).toMatchObject({ e2e: true, prerender: 'sample', tests: testJobs() })
-  expect(plan(['apps/docs/docs/research/index.md'], closure, ['docs']).tests).toEqual(
-    testJobs(['docs']),
-  )
+  expect(plan(['tooling/test-kit/records/bullets/fixture-bullet-168.json'], closure, ['test-kit'])).toMatchObject({
+    e2e: true,
+    prerender: 'sample',
+    tests: testJobs(),
+  })
+  expect(plan(['apps/docs/docs/research/index.md'], closure, ['docs']).tests).toEqual(testJobs(['docs']))
   // a Markdown fixture a test reads
-  expect(plan(['tools/test/fixtures/markdown-meaning.md'], closure, ['tools']).tests).toEqual(
-    testJobs(['tools']),
-  )
+  expect(plan(['tools/test/fixtures/markdown-meaning.md'], closure, ['tools']).tests).toEqual(testJobs(['tools']))
   expect(plan(['CONTRIBUTING.md'], closure, []).tests).toEqual([])
 })
 
@@ -289,9 +251,7 @@ it.each([
 it('tests every workspace that has tests, in exactly one group', () => {
   const members = Object.values(testGroups).flat()
   const dirs = [
-    ...['packages', 'apps', 'tooling'].flatMap((d) =>
-      readdirSync(`${root}${d}`).map((n) => `${d}/${n}`),
-    ),
+    ...['packages', 'apps', 'tooling'].flatMap((d) => readdirSync(`${root}${d}`).map((n) => `${d}/${n}`)),
     'tools',
   ]
   const withTests = dirs.flatMap((dir) => {
@@ -314,16 +274,7 @@ it('reads both scopes while the packages move to @rangefoundry', () => {
     mkdirSync(path.dirname(path.join(dir, name)), { recursive: true })
     writeFileSync(path.join(dir, name), content)
   }
-  for (const r of [
-    'cartridges',
-    'bullets',
-    'powders',
-    'cases',
-    'primers',
-    'targets',
-    'disciplines',
-    'federations',
-  ])
+  for (const r of ['cartridges', 'bullets', 'powders', 'cases', 'primers', 'targets', 'disciplines', 'federations'])
     put(`apps/web/src/routes/${r}/$id.tsx`, '')
   put(
     'apps/web/src/routes/bullets/$id.tsx',
@@ -353,9 +304,7 @@ it('leaves the root project out of the selection: plan reads its files itself', 
 })
 
 it('falls back in ci.yml to the test jobs of every group', () => {
-  expect(readFileSync(`${root}.github/workflows/ci.yml`, 'utf8')).toContain(
-    JSON.stringify(testJobs()),
-  )
+  expect(readFileSync(`${root}.github/workflows/ci.yml`, 'utf8')).toContain(JSON.stringify(testJobs()))
 })
 
 it('falls back to a full build when the change list is empty', () => {

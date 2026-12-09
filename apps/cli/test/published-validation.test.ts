@@ -7,10 +7,7 @@ import type { Metrics, VerifyResult } from '../src/result.ts'
 const rows = process.env.VALIDATION_ROWS
 const records = process.env.BALLISTICS_RECORDS?.split(':').filter(Boolean) ?? []
 
-const page = readFileSync(
-  new URL('../../../apps/docs/docs/models/validation.md', import.meta.url),
-  'utf8',
-)
+const page = readFileSync(new URL('../../../apps/docs/docs/models/validation.md', import.meta.url), 'utf8')
 
 /** The family key of each family line of the published table. */
 const familyKey: Record<string, string> = {
@@ -50,8 +47,7 @@ function matches(fraction: number | undefined, cell: string) {
 /** Compares one velocity line of the page (label, cartridges, rows, median, P90, coverage) with the run. */
 function expectVelocityLine(r: VerifyResult, cells: string[]) {
   const [label = '', , used = '', median = '', p90 = '', coverage = ''] = cells
-  const m: Metrics | undefined =
-    label === 'All' ? r.overall : r.byFamily[familyKey[label.replace('Family ', '')] ?? '']
+  const m: Metrics | undefined = label === 'All' ? r.overall : r.byFamily[familyKey[label.replace('Family ', '')] ?? '']
   expectMetrics(m, label, { used, median, p90, coverage })
 }
 
@@ -69,9 +65,7 @@ function expectMetrics(
 describe.skipIf(rows === undefined)('published validation results', () => {
   it('reproduces the velocity table and the pressure line of the validation page', async () => {
     const r = await verify({ rows: rows ?? '', records, split: 'validation', final: false })
-    const velocity = table('Median velocity error').filter(
-      ([label]) => label === 'All' || label?.startsWith('Family '),
-    )
+    const velocity = table('Median velocity error').filter(([label]) => label === 'All' || label?.startsWith('Family '))
     expect(velocity.length).toBeGreaterThan(0)
     for (const cells of velocity) expectVelocityLine(r, cells)
     const [, pressureRows = '', median = '', p90 = ''] =

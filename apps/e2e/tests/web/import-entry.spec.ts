@@ -17,9 +17,7 @@ test.beforeEach(({ page }) => withoutOpenPicker(page))
 
 const pick = (page: Page, name: string, buffer: Buffer) => pickFiles(page, [{ name, buffer }])
 
-test('one clean table imports in two clicks and a typed source, and a second import adds nothing', async ({
-  page,
-}) => {
+test('one clean table imports in two clicks and a typed source, and a second import adds nothing', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   const entry = await pick(page, 'bullets.csv', csv(rows))
   await expect(entry.getByTestId('import-verdict')).toHaveText('Table of bullets (high)')
@@ -44,9 +42,7 @@ test('one clean table imports in two clicks and a typed source, and a second imp
   await expect(changed.getByTestId('import-counts')).toContainText('New 0, already here 2')
 })
 
-test('the import worker writes the records into the browser store the page reads', async ({
-  page,
-}) => {
+test('the import worker writes the records into the browser store the page reads', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   const entry = await pick(page, 'bullets.csv', csv(rows))
   await entry.getByRole('textbox', { name: 'Source' }).fill('Invented catalogue')
@@ -91,26 +87,20 @@ for (const { kind, header: head, rows: lines } of others) {
     await expect(entry.getByTestId('import-counts')).toContainText('3 accepted')
     await entry.getByRole('textbox', { name: 'Source' }).fill('Invented catalogue')
     await entry.getByRole('button', { name: 'Import 3 valid rows' }).click()
-    await expect(entry.locator('.import-foot').getByRole('status')).toHaveText(
-      'Imported 3 records.',
-    )
+    await expect(entry.locator('.import-foot').getByRole('status')).toHaveText('Imported 3 records.')
     await expect(entry.getByTestId('import-counts')).toContainText('already here 3')
   })
 }
 
 // WCAG 4.1.3 and 2.4.3: each read is announced, and the focus stays on a control of the entry
-test('the entry announces each read and keeps the focus after Kind and columns and Remove', async ({
-  page,
-}) => {
+test('the entry announces each read and keeps the focus after Kind and columns and Remove', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   const entry = await pickFiles(page, [
     { name: 'a.csv', buffer: csv(rows) },
     { name: 'notes.txt', buffer: Buffer.from('Notes, from the range\nwindy day') },
     { name: 'b.csv', buffer: csv(rows) },
   ])
-  await expect(entry.locator('.import-entry > [role="status"]')).toContainText(
-    /^3 of 3 files read\. notes\.txt: .+/,
-  )
+  await expect(entry.locator('.import-entry > [role="status"]')).toContainText(/^3 of 3 files read\. notes\.txt: .+/)
   const card = (name: string) => entry.getByRole('region', { name })
   await card('a.csv').getByRole('button', { name: 'Kind and columns' }).click()
   await expect(card('a.csv').getByRole('radio', { name: 'bullets' })).toBeFocused()
@@ -122,9 +112,7 @@ test('the entry announces each read and keeps the focus after Kind and columns a
   await expect(entry.getByRole('button', { name: 'Choose files' })).toBeFocused()
 })
 
-test('a header without rows and a table of no kind show their refusals in English and German', async ({
-  page,
-}) => {
+test('a header without rows and a table of no kind show their refusals in English and German', async ({ page }) => {
   await gotoHydrated(page, '/bullets/designer')
   const entry = await pickFiles(page, [
     { name: 'header.csv', buffer: Buffer.from('Name,Diameter (mm),Weight (gr)\n') },
@@ -144,11 +132,7 @@ test('a header without rows and a table of no kind show their refusals in Englis
   await showGerman(page)
   const german = page.getByRole('dialog', { name: 'Tabellen zum Einlesen' })
   await expect(card('header.csv', german).getByTestId('import-verdict')).toHaveText('Abgelehnt')
-  await expect(card('header.csv', german).locator('.import-refusal')).toHaveText(
-    /^Der Text enthält keine Tabelle: /,
-  )
-  await expect(card('contacts.csv', german).getByTestId('import-verdict')).toHaveText(
-    'Abgelehnt: keine Art',
-  )
+  await expect(card('header.csv', german).locator('.import-refusal')).toHaveText(/^Der Text enthält keine Tabelle: /)
+  await expect(card('contacts.csv', german).getByTestId('import-verdict')).toHaveText('Abgelehnt: keine Art')
   await expect(card('contacts.csv', german)).toContainText(/Keine Spalte .+; die Untergrenze /)
 })

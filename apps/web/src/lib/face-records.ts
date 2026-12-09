@@ -31,10 +31,7 @@ async function designFaces(): Promise<Face[]> {
 }
 
 /** The catalogue's faces, else (the API unreachable) the designs alone; fails with neither. */
-async function withDesigns<T>(
-  catalogue: () => Promise<T[]>,
-  designs: (faces: Face[]) => T[],
-): Promise<T[]> {
+async function withDesigns<T>(catalogue: () => Promise<T[]>, designs: (faces: Face[]) => T[]): Promise<T[]> {
   const [mine, listed] = await Promise.all([
     designFaces().then(designs),
     catalogue().then(
@@ -61,9 +58,7 @@ export const catalogueSummaries = () => {
 }
 
 export const fetchFaceSummaries = () =>
-  withDesigns(catalogueSummaries, (faces) =>
-    faces.map(({ id, organization, name }) => ({ id, organization, name })),
-  )
+  withDesigns(catalogueSummaries, (faces) => faces.map(({ id, organization, name }) => ({ id, organization, name })))
 
 /** Whether a face record has `id`; false while the list cannot be fetched. */
 export const isFaceId = (id: string) =>
@@ -75,15 +70,13 @@ export const isFaceId = (id: string) =>
 export function fetchFace(id: string) {
   if (id.startsWith(faceIdPrefix))
     return designFaces().then(
-      (faces) =>
-        faces.find((f) => f.id === id) ?? Promise.reject(new Error('No such target design')),
+      (faces) => faces.find((f) => f.id === id) ?? Promise.reject(new Error('No such target design')),
     )
   let p = records.get(id)
   if (!p) {
-    p = Promise.all([
-      json<TargetFace>(`target-faces/${encodeURIComponent(id)}`),
-      fetchFederationData(),
-    ]).then(([face, data]) => withOrganization(face, data.federations))
+    p = Promise.all([json<TargetFace>(`target-faces/${encodeURIComponent(id)}`), fetchFederationData()]).then(
+      ([face, data]) => withOrganization(face, data.federations),
+    )
     p.catch(() => records.delete(id))
     records.set(id, p)
   }

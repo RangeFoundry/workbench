@@ -19,9 +19,7 @@ import {
 } from '../lib/manufacturers.ts'
 import { nth } from '../lib/nth.ts'
 import { controlSize } from '../lib/theme.ts'
-import englishMessages from '../locales/en/components/bullet-compare-view.json' with {
-  type: 'json',
-}
+import englishMessages from '../locales/en/components/bullet-compare-view.json' with { type: 'json' }
 import { BulletCompare } from './bullet-compare.tsx'
 import { description } from './bullet-drawing.tsx'
 import { ByLengthUnit } from './by-length-unit.tsx'
@@ -74,15 +72,10 @@ function Problem({
 }
 
 /** Every drawing at one text size and frame width, so at one scale; lengths in `unit`, a reason where one cannot draw. */
-function drawings(
-  records: (Bullet & { manufacturerName: string })[],
-  unit: LengthUnit,
-  i18n: I18n,
-) {
+function drawings(records: (Bullet & { manufacturerName: string })[], unit: LengthUnit, i18n: I18n) {
   const profiles = records.map((r) => recordProfile(r))
   const drawn = profiles.filter((p): p is BulletProfile => !('reason' in p))
-  const { models, tallest } =
-    drawn.length > 0 ? sharedScale(drawn, undefined, unit) : { models: [], tallest: 0 }
+  const { models, tallest } = drawn.length > 0 ? sharedScale(drawn, undefined, unit) : { models: [], tallest: 0 }
   return records.map((b, i) => {
     const p = nth(profiles, i)
     if ('reason' in p)
@@ -104,21 +97,9 @@ function drawings(
     })
     return (
       <Fragment key={b.id}>
-        <TechnicalDrawing
-          id={id}
-          title={title}
-          desc={description(p, unit, i18n)}
-          model={model}
-          tallest={tallest}
-        />
+        <TechnicalDrawing id={id} title={title} desc={description(p, unit, i18n)} model={model} tallest={tallest} />
         {/* on paper the same upright drawing at 1:1, as wide as the others */}
-        <TechnicalDrawing
-          id={`${id}-print`}
-          title={title}
-          describedBy={`${id}-desc`}
-          model={model}
-          printScale={1}
-        />
+        <TechnicalDrawing id={`${id}-print`} title={title} describedBy={`${id}-desc`} model={model} printScale={1} />
       </Fragment>
     )
   })
@@ -184,8 +165,7 @@ export function CompareView() {
       live = false
     }
   }, [wanted, attempt])
-  const done =
-    parsed.status === 'ok' && got.status === 'ok' && got.records.every((r) => r !== undefined)
+  const done = parsed.status === 'ok' && got.status === 'ok' && got.records.every((r) => r !== undefined)
   return (
     <RecordScope>
       {/* the length unit, Units, Copy link and Print only with bullets to show */}
@@ -255,8 +235,7 @@ function CompareBody({
         title={i18n._({ id: 'bulletCompare.notFound', message: 'Some bullets were not found.' })}
         text={i18n._({
           id: 'bulletCompare.notFoundIds',
-          message:
-            '{count, plural, one {No bullet with the id {ids}.} other {No bullets with the ids {ids}.}}',
+          message: '{count, plural, one {No bullet with the id {ids}.} other {No bullets with the ids {ids}.}}',
           values: { count: unknown.length, ids: unknown.join(', ') },
         })}
         rest={records.map((b) => b.id)}

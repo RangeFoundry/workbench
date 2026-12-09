@@ -31,9 +31,7 @@ for (const [width, height] of sizes)
   })
 
 for (const [width, height] of sizes)
-  test(`at ${width} x ${height} typing the charge shifts none of the workbench inputs`, async ({
-    page,
-  }) => {
+  test(`at ${width} x ${height} typing the charge shifts none of the workbench inputs`, async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as InputShifts
       w.inputShift = 0
@@ -45,9 +43,7 @@ for (const [width, height] of sizes)
         }[])
           if (
             e.sources.some((s) =>
-              (s.node instanceof Element ? s.node : s.node?.parentElement)?.closest(
-                '.workspace-inputs',
-              ),
+              (s.node instanceof Element ? s.node : s.node?.parentElement)?.closest('.workspace-inputs'),
             )
           )
             w.inputShift += e.value

@@ -43,28 +43,19 @@ describe('checkFittedSources', () => {
   })
 
   it('fails a non-fitted source for an interior sub-field', () => {
-    expect(
-      checkFittedSources(
-        powder(product, { title: 'Notes', fields: ['interior.vivacity'] }),
-        loadTables,
-      ),
-    ).toEqual([
+    expect(checkFittedSources(powder(product, { title: 'Notes', fields: ['interior.vivacity'] }), loadTables)).toEqual([
       'source 1 ("Notes") supports interior but is not fitted',
       'interior without a fitted source',
     ])
   })
 
   it('fails interior without any fitted source', () => {
-    expect(checkFittedSources(powder(product), loadTables)).toEqual([
-      'interior without a fitted source',
-    ])
+    expect(checkFittedSources(powder(product), loadTables)).toEqual(['interior without a fitted source'])
   })
 
   it('fails a fitted source on a record without interior', () => {
     const p = { ...powder(fitted), interior: undefined } as Powder
-    expect(checkFittedSources(p, loadTables)).toEqual([
-      `source 0 ("${table.title}"): fitted source without interior`,
-    ])
+    expect(checkFittedSources(p, loadTables)).toEqual([`source 0 ("${table.title}"): fitted source without interior`])
   })
 })
 
@@ -78,12 +69,8 @@ describe('checkFittedSources in a records root without load tables', () => {
 
   it('fails one without a retrieval date or model version, or with a fit report', () => {
     const at = `source 1 ("${table.title}")`
-    expect(publicFindings({ ...publicFit, retrieved: undefined })).toEqual([
-      `${at} names no retrieval date`,
-    ])
-    expect(publicFindings({ ...publicFit, run: undefined })).toEqual([
-      `${at} names no fit run (version)`,
-    ])
+    expect(publicFindings({ ...publicFit, retrieved: undefined })).toEqual([`${at} names no retrieval date`])
+    expect(publicFindings({ ...publicFit, run: undefined })).toEqual([`${at} names no fit run (version)`])
     expect(publicFindings(fitted)).toEqual([`${at} names a fit report, which stays private`])
   })
 })

@@ -20,18 +20,14 @@ const way = (page: Page, wide: number, name: string) =>
     })
     .locator('visible=true')
 
-test('choosing a cartridge on the start card leaves the focus in the load form', async ({
-  page,
-}) => {
+test('choosing a cartridge on the start card leaves the focus in the load form', async ({ page }) => {
   await gotoHydrated(page, '/workbench/')
   await page.getByRole('button', { name: '308 Win.' }).first().click()
   await expect(loadForm(page)).toBeVisible()
   await expect(loadForm(page).locator(':focus')).toHaveCount(1)
 })
 
-test('a saved load that opens by itself on arrival leaves the focus on the page', async ({
-  page,
-}) => {
+test('a saved load that opens by itself on arrival leaves the focus on the page', async ({ page }) => {
   // a native picker cannot be driven: the file goes to the origin private file system
   await page.addInitScript(() => {
     ;(window as unknown as Record<string, unknown>).showSaveFilePicker = async () =>
@@ -44,15 +40,11 @@ test('a saved load that opens by itself on arrival leaves the focus on the page'
   await page.reload()
   await expect(loadForm(page)).toBeVisible()
   // the focus moves in the frame after the cards replace the start card
-  await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-  )
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
 })
 
-test('Escape closes Saved loads opened from the load switcher and the focus goes back to it', async ({
-  page,
-}) => {
+test('Escape closes Saved loads opened from the load switcher and the focus goes back to it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await gotoHydrated(page, '/workbench/')
   const switcher = page.getByRole('button', { name: /switch load/ })
@@ -65,9 +57,7 @@ test('Escape closes Saved loads opened from the load switcher and the focus goes
 })
 
 for (const width of widths) {
-  test(`Escape closes Saved loads and the focus goes back to the page bar at ${width} px`, async ({
-    page,
-  }) => {
+  test(`Escape closes Saved loads and the focus goes back to the page bar at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await gotoHydrated(page, '/workbench/')
     await (await barButton(page, 'Open')).click()
@@ -78,9 +68,7 @@ for (const width of widths) {
     await expect(way(page, 1280, 'Open')).toBeFocused()
   })
 
-  test(`Escape closes the Import entry and the focus goes back to the page bar at ${width} px`, async ({
-    page,
-  }) => {
+  test(`Escape closes the Import entry and the focus goes back to the page bar at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await withoutOpenPicker(page)
     await gotoHydrated(page, '/bullets/designer')
@@ -91,9 +79,7 @@ for (const width of widths) {
     await expect(way(page, 1280, 'Open')).toBeFocused()
   })
 
-  test(`Escape closes the photo tool and the focus goes back to its opener at ${width} px`, async ({
-    page,
-  }) => {
+  test(`Escape closes the photo tool and the focus goes back to its opener at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await gotoHydrated(page, '/bullets/designer')
     // below 75em the designer's toolbar is in the Page actions panel
@@ -106,9 +92,7 @@ for (const width of widths) {
   })
 }
 
-test('in German, Escape closes Saved loads and the focus goes back to Page actions at 390 px', async ({
-  page,
-}) => {
+test('in German, Escape closes Saved loads and the focus goes back to Page actions at 390 px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 })
   await gotoHydrated(page, '/workbench/')
   await showGerman(page)
@@ -117,7 +101,5 @@ test('in German, Escape closes Saved loads and the focus goes back to Page actio
   await expect(page.getByRole('dialog', { name: 'Gespeicherte Laborierungen' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Gespeicherte Laborierungen' })).toBeHidden()
-  await expect(
-    page.getByRole('button', { name: 'Seitenaktionen', exact: true }).locator('visible=true'),
-  ).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Seitenaktionen', exact: true }).locator('visible=true')).toBeFocused()
 })

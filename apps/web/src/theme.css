@@ -1,7 +1,6 @@
 /* The app's overrides of Mantine's component classes, in their former cascade order; the ones of @rangefoundry/ui are in its ui.css */
 /* Mantine's field border is gray-4, about 1.5:1 on white; an error or success field keeps its state border */
-:root[data-mantine-color-scheme]
-  .mantine-Input-wrapper[data-variant="default"]:not([data-error]):not([data-success]) {
+:root[data-mantine-color-scheme] .mantine-Input-wrapper[data-variant="default"]:not([data-error]):not([data-success]) {
   --input-bd: var(--control-line);
 }
 
@@ -80,9 +79,7 @@
   overflow-x: auto;
 }
 
-:is(.library-tabs, .settings-dialog)
-  .mantine-Tabs-list[data-orientation="horizontal"]
-  > .mantine-Tabs-tab {
+:is(.library-tabs, .settings-dialog) .mantine-Tabs-list[data-orientation="horizontal"] > .mantine-Tabs-tab {
   flex: none;
   padding-inline: var(--space-xs);
   /* the scrolling list clips what is drawn outside a tab: the focus ring goes inside */
@@ -145,9 +142,7 @@
   font-weight: 400;
 }
 
-.designer-seat
-  .mantine-InputWrapper-root
-  > :is(.mantine-InputWrapper-description, .mantine-InputWrapper-error) {
+.designer-seat .mantine-InputWrapper-root > :is(.mantine-InputWrapper-description, .mantine-InputWrapper-error) {
   grid-row: 2;
   margin: 0;
 }
@@ -195,9 +190,7 @@
     break-inside: avoid;
   }
 }
-.side-grid
-  .mantine-InputWrapper-root
-  > :is(.mantine-InputWrapper-label, .mantine-InputWrapper-description),
+.side-grid .mantine-InputWrapper-root > :is(.mantine-InputWrapper-label, .mantine-InputWrapper-description),
 .library-editor .mantine-InputWrapper-root > .mantine-InputWrapper-description,
 .firearm-table .mantine-InputWrapper-root > .mantine-InputWrapper-label,
 .workbench .workspace-inputs :is(.mantine-InputWrapper-description, .seating-slider > label),
@@ -344,11 +337,7 @@
     grid-column: 2;
   }
 
-  .workbench
-    .workspace-inputs
-    .panel-fields
-    > .mantine-InputWrapper-root
-    > .mantine-InputWrapper-label {
+  .workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root > .mantine-InputWrapper-label {
     grid-column: 1;
     font-size: var(--mantine-font-size-sm);
     font-weight: 400;
@@ -374,12 +363,7 @@
   text-align: left;
 }
 
-.workbench
-  .workspace-inputs
-  .panel-fields
-  .lot-row
-  > .lot-field
-  .mantine-Input-input:not(:focus, [data-error]) {
+.workbench .workspace-inputs .panel-fields .lot-row > .lot-field .mantine-Input-input:not(:focus, [data-error]) {
   border-color: var(--line);
 }
 
@@ -463,11 +447,7 @@
 }
 
 /* the drag model choice in the BC row: at the end of the label's column, beside the value it names */
-.workbench
-  .workspace-inputs
-  .panel-fields
-  > .mantine-InputWrapper-root
-  > .mantine-SegmentedControl-root {
+.workbench .workspace-inputs .panel-fields > .mantine-InputWrapper-root > .mantine-SegmentedControl-root {
   grid-column: 1;
   justify-self: end;
   padding: 0;
@@ -546,10 +526,7 @@
 }
 /* a tablet's single column: a number field as wide as its number, not the card */
 @media screen and (48em <= width < 62em) {
-  .workbench
-    .workspace-inputs
-    .mantine-InputWrapper-root:has(input[inputmode="decimal"])
-    > .mantine-Input-wrapper {
+  .workbench .workspace-inputs .mantine-InputWrapper-root:has(input[inputmode="decimal"]) > .mantine-Input-wrapper {
     max-width: 12em;
   }
 }
@@ -587,18 +564,12 @@
 
   /* a value cell: Mantine's input with square corners and its whole border (--control-line), as
      table cells (no lone bottom rule) */
-  .workbench
-    .workspace-inputs
-    :is(.panel-fields, .seating-slot, .embedded-calculator)
-    .mantine-Input-input,
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot, .embedded-calculator) .mantine-Input-input,
   .workbench .embedded-calculator .mantine-Input-input {
     background: var(--page);
   }
 
-  .workbench
-    .workspace-inputs
-    :is(.panel-fields, .seating-slot)
-    .mantine-Input-input:where(:not([data-error])),
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:where(:not([data-error])),
   .workbench .embedded-calculator .mantine-Input-input:where(:not([data-error])) {
     border-color: var(--control-line);
   }
@@ -777,17 +748,11 @@
     text-align: right;
   }
 
-  .workbench
-    .workspace-inputs
-    :is(.panel-fields, .seating-slot)
-    .mantine-Input-input:where(:not([data-error])) {
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:where(:not([data-error])) {
     border-color: transparent;
   }
 
-  .workbench
-    .workspace-inputs
-    :is(.panel-fields, .seating-slot)
-    .mantine-Input-input:where(:not([data-error])):hover {
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) .mantine-Input-input:where(:not([data-error])):hover {
     border-color: var(--line);
   }
 
@@ -848,11 +813,7 @@
     padding-inline: var(--space-2xs);
   }
 
-  .workbench
-    .workspace-inputs
-    .pair-row
-    > .mantine-InputWrapper-root:last-child
-    .mantine-Input-input {
+  .workbench .workspace-inputs .pair-row > .mantine-InputWrapper-root:last-child .mantine-Input-input {
     width: calc(var(--value-col) - 2rem - var(--row-gap));
     padding-inline: var(--space-2xs);
   }
@@ -860,11 +821,7 @@
 @media screen and (width < 48em), screen and (width >= 62em) {
   /* the step size widens with its digits under a text-spacing override (WCAG 2.2 SC 1.4.12) */
   @supports (field-sizing: content) {
-    .workbench
-      .workspace-inputs
-      .pair-row
-      > .mantine-InputWrapper-root:last-child
-      .mantine-Input-input {
+    .workbench .workspace-inputs .pair-row > .mantine-InputWrapper-root:last-child .mantine-Input-input {
       field-sizing: content;
       width: auto;
       min-width: calc(var(--value-col) - 2rem - var(--row-gap));
@@ -1129,10 +1086,7 @@
   grid-template-columns: minmax(0, var(--label-column)) minmax(0, 1fr);
 }
 
-.prop-grid.designer-grid
-  > .designer-field
-  > .mantine-InputWrapper-root:not(:has(select))
-  > .mantine-Input-wrapper {
+.prop-grid.designer-grid > .designer-field > .mantine-InputWrapper-root:not(:has(select)) > .mantine-Input-wrapper {
   max-width: 10rem;
 }
 
@@ -1255,17 +1209,11 @@
       grid-template-columns: minmax(0, 1fr) auto calc(var(--value-col) + var(--unit-col)) auto;
     }
 
-    .workbench
-      .workspace-inputs
-      .mantine-InputWrapper-root:has(> .field-step)
-      > .mantine-InputWrapper-label {
+    .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) > .mantine-InputWrapper-label {
       grid-column: 1;
     }
 
-    .workbench
-      .workspace-inputs
-      .mantine-InputWrapper-root:has(> .field-step)
-      > .mantine-Input-wrapper {
+    .workbench .workspace-inputs .mantine-InputWrapper-root:has(> .field-step) > .mantine-Input-wrapper {
       grid-column: auto;
     }
   }
@@ -1362,10 +1310,7 @@
     }
 
     /* the Tour button fills its row, so the unseen dot sits on its corner */
-    .page-bar:not([data-single])
-      .page-bar-actions
-      > .mantine-Indicator-root
-      > .mantine-Button-root {
+    .page-bar:not([data-single]) .page-bar-actions > .mantine-Indicator-root > .mantine-Button-root {
       flex: 1;
     }
   }
@@ -1403,9 +1348,7 @@
     white-space: normal;
   }
 
-  .page-bar:not([data-single])
-    .page-bar-actions
-    :is(.mantine-Button-root, .mantine-ActionIcon-root) {
+  .page-bar:not([data-single]) .page-bar-actions :is(.mantine-Button-root, .mantine-ActionIcon-root) {
     height: auto;
     min-height: var(--button-height, 2.25rem);
   }
@@ -1614,11 +1557,7 @@ html:root {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: calc(
-      100dvh -
-      var(--app-shell-header-offset, 0rem) -
-      var(--app-shell-footer-offset, 0rem)
-    );
+    height: calc(100dvh - var(--app-shell-header-offset, 0rem) - var(--app-shell-footer-offset, 0rem));
   }
 
   .page-shell #main:has(.workbench > .workspace-bar) :is(.workspace, .workspace-tabs) {
@@ -1629,9 +1568,7 @@ html:root {
   }
 
   /* positioned: the hidden texts placed absolutely inside them would otherwise lengthen the page, which scrolled the page bar away */
-  .page-shell
-    #main:has(.workbench > .workspace-bar)
-    :is(.workspace-inputs, .workspace-results, .workspace-range) {
+  .page-shell #main:has(.workbench > .workspace-bar) :is(.workspace-inputs, .workspace-results, .workspace-range) {
     position: relative;
     flex: 1 1 0;
     min-height: 0;

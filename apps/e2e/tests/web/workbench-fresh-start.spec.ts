@@ -12,17 +12,12 @@ const twist = (page: Page) => loadForm(page).getByRole('textbox', { name: /^Twis
 const untyped = (page: Page) => loadForm(page).locator('.defaults-line')
 /** A default in use: its entry in the defaults line, or its shown field marked as one. */
 const row = (page: Page, key: string) =>
-  loadForm(page).locator(
-    `.defaults-line [data-default="${key}"], input[data-field="${key}"][data-defaulted]`,
-  )
+  loadForm(page).locator(`.defaults-line [data-default="${key}"], input[data-field="${key}"][data-defaulted]`)
 
 /** A fresh profile without a firearm: 308 Win with the fixture bullet and FP40, every value but the charge from records and defaults. */
 async function freshLoad(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 })
-  await gotoHydrated(
-    page,
-    '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
-  )
+  await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   // volume and travel follow the seated bullet once it is read
   await expect(loadForm(page).locator('.field-flag-seating')).toHaveCount(2)
 }
@@ -30,8 +25,7 @@ async function freshLoad(page: Page, width: number) {
 /** The line holds the seated volume, the assumed barrel length and the assumed start pressure. */
 async function listsDefaults(page: Page) {
   await expect(untyped(page)).toHaveCount(1)
-  for (const key of ['volume', 'barrel', 'startPressure', 'twist'])
-    await expect(row(page, key)).toHaveCount(1)
+  for (const key of ['volume', 'barrel', 'startPressure', 'twist']) await expect(row(page, key)).toHaveCount(1)
   await expect(row(page, 'charge')).toHaveCount(0)
 }
 

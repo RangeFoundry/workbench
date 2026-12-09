@@ -89,15 +89,10 @@ export interface GrtLoadRead {
 export const elements = (e: XmlElement): XmlElement[] =>
   e.children.filter((c): c is XmlElement => typeof c !== 'string')
 const textOf = (e: XmlElement) => e.children.filter((c) => typeof c === 'string').join('')
-export const clip = (s: string | undefined, max: number = 200): string | undefined =>
-  s ? s.slice(0, max) : undefined
+export const clip = (s: string | undefined, max: number = 200): string | undefined => (s ? s.slice(0, max) : undefined)
 
 /** Key, name and data of a candidate of `kind`, the key from its content: the same content gives the same id in every file. */
-export const named = <D>(
-  kind: string,
-  name: string,
-  data: D,
-): { key: string; name: string; data: D } => ({
+export const named = <D>(kind: string, name: string, data: D): { key: string; name: string; data: D } => ({
   key: `${kind}|${JSON.stringify([name, data])}`,
   name,
   data,
@@ -180,8 +175,7 @@ function readInput(input: XmlElement): Read {
     if (s === 'title') read.title = unescaped(textOf(section), s, read.warnings)
     else if (s === 'appendix') readAppendix(section, read)
     else if (['caliber', 'gun', 'projectile', 'propellant'].includes(s))
-      for (const f of elements(section))
-        readField(`${s}.${f.attributes['name'] ?? f.name}`, f, read)
+      for (const f of elements(section)) readField(`${s}.${f.attributes['name'] ?? f.name}`, f, read)
     else read.unmapped.add(section.attributes['name'] ? `${s}.${section.attributes['name']}` : s)
   }
   return read
@@ -190,12 +184,7 @@ function readInput(input: XmlElement): Read {
 const quantity = (v: number | undefined) => (v === undefined ? undefined : { value: v })
 
 function cartridgeOf(r: Read, name: string): Candidate {
-  const spec = (
-    symbol: string,
-    kind: 'length' | 'area' | 'pressure',
-    f: Field,
-    side?: 'cartridge' | 'chamber',
-  ) => {
+  const spec = (symbol: string, kind: 'length' | 'area' | 'pressure', f: Field, side?: 'cartridge' | 'chamber') => {
     const value = r.nums[f]
     return value === undefined ? [] : [{ ...(side && { side }), symbol, quantity: kind, value }]
   }
@@ -259,11 +248,7 @@ function componentRefs(refs: {
   bullet?: string | undefined
   powder?: string | undefined
 }) {
-  const [cartridge, bullet, powder] = [
-    userRef(refs.cartridge),
-    userRef(refs.bullet),
-    userRef(refs.powder),
-  ]
+  const [cartridge, bullet, powder] = [userRef(refs.cartridge), userRef(refs.bullet), userRef(refs.powder)]
   return { ...(cartridge && { cartridge }), ...(bullet && { bullet }), ...(powder && { powder }) }
 }
 
@@ -307,16 +292,11 @@ export function readLoadInput(input: XmlElement): GrtLoadRead {
   const r = readInput(input)
   const cartridgeName = clip(r.texts['caliber.CaliberName'])
   const bulletName = clip(r.texts['projectile.ProjectileName'] ?? r.texts['projectile.pname'])
-  const powderName = clip(
-    [r.texts['propellant.mname'], r.texts['propellant.pname']].filter(Boolean).join(' '),
-  )
+  const powderName = clip([r.texts['propellant.mname'], r.texts['propellant.pname']].filter(Boolean).join(' '))
   const cartridge = cartridgeName ? cartridgeOf(r, cartridgeName) : undefined
   const bullet = bulletName ? bulletOf(r, bulletName) : []
   const powder = powderName ? powderOf(r, powderName) : undefined
-  const loadName =
-    clip(r.title) ??
-    clip([cartridgeName, bulletName, powderName].filter(Boolean).join(', ')) ??
-    'Load'
+  const loadName = clip(r.title) ?? clip([cartridgeName, bulletName, powderName].filter(Boolean).join(', ')) ?? 'Load'
   const load = loadOf(r, loadName, {
     cartridge: idOf(cartridge),
     bullet: idOf(bullet.at(-1)),

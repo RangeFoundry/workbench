@@ -13,11 +13,7 @@ function script(stored: string | null | Error, systemDark: boolean) {
   const matchMedia = (q: string) => ({
     matches: systemDark && q === '(prefers-color-scheme: dark)',
   })
-  new Function('document', 'localStorage', 'matchMedia', colorSchemeScript)(
-    document,
-    localStorage,
-    matchMedia,
-  )
+  new Function('document', 'localStorage', 'matchMedia', colorSchemeScript)(document, localStorage, matchMedia)
   return attrs
 }
 

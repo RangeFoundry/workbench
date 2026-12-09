@@ -45,15 +45,10 @@ test("a switch to a cartridge without a capacity drops the earlier cartridge's s
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await gotoHydrated(
-    page,
-    '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
-  )
+  await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   const volume = loadForm(page).getByRole('textbox', { name: /^Usable case volume/ })
   await expect(volume).not.toHaveValue('')
-  await loadForm(page)
-    .getByRole('combobox', { name: 'Search cartridges by name' })
-    .fill('No Capacity')
+  await loadForm(page).getByRole('combobox', { name: 'Search cartridges by name' }).fill('No Capacity')
   await page.getByRole('option', { name: /^Fixture Rifle 30 No Capacity/ }).click()
   await expect(capacity(page)).toHaveValue('')
   await expect(volume).toHaveValue('')
@@ -73,9 +68,7 @@ test("a switch that drops the bullet empties the earlier cartridge's seated volu
   const volume = loadForm(page).getByRole('textbox', { name: /^Usable case volume/ })
   await expect(volume).not.toHaveValue('')
   // the .338 bullet does not fit the .30 cartridge: nothing seats after the switch
-  await loadForm(page)
-    .getByRole('combobox', { name: 'Search cartridges by name' })
-    .fill('No Capacity')
+  await loadForm(page).getByRole('combobox', { name: 'Search cartridges by name' }).fill('No Capacity')
   await page.getByRole('option', { name: /^Fixture Rifle 30 No Capacity/ }).click()
   await expect(volume).toHaveValue('')
   await charge(page).fill('2.4')

@@ -33,15 +33,7 @@
       {
         "source": "knsa-schiet-en-wedstrijdreglement-2026",
         "page": "Deel IV, artikel 6.1.2 b, pagina 11, PDF p. 82",
-        "fields": [
-          "federation",
-          "name",
-          "section",
-          "page",
-          "distance",
-          "category",
-          "rules.positions"
-        ],
+        "fields": ["federation", "name", "section", "page", "distance", "category", "rules.positions"],
         "note": "The list of national courses under KNSA rules names the rifle, the distance, the prone position and 30 shots."
       },
       {

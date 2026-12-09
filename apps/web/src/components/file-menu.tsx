@@ -1,12 +1,7 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Button, Group, Kbd, Menu, Textarea } from '@mantine/core'
-import {
-  type EmbeddedFile,
-  parseRef,
-  type UserRecord,
-  type UserRecordKind,
-} from '@rangefoundry/schema'
+import { type EmbeddedFile, parseRef, type UserRecord, type UserRecordKind } from '@rangefoundry/schema'
 import { ChevronDown, FolderOpen, Save as SaveIcon } from 'lucide-react'
 import {
   type Dispatch,
@@ -41,33 +36,13 @@ import type { ImportFile, ImportReport as Report } from '../lib/data-files.ts'
 import { dateTimeText, localDay } from '../lib/dates.ts'
 import { download } from '../lib/download.ts'
 import { errorText } from '../lib/error-text.ts'
-import {
-  pickFiles,
-  readHandleText,
-  saveAs,
-  saveToFolder,
-  tableFormats,
-  writeHandleText,
-} from '../lib/file-access.ts'
+import { pickFiles, readHandleText, saveAs, saveToFolder, tableFormats, writeHandleText } from '../lib/file-access.ts'
 import { installNoticeDue } from '../lib/install-notice.ts'
-import {
-  loadFileFormats,
-  type Noted,
-  notedOf,
-  readLoadFile,
-  readNote,
-} from '../lib/load-file-formats.ts'
+import { loadFileFormats, type Noted, notedOf, readLoadFile, readNote } from '../lib/load-file-formats.ts'
 import { shownManufacturerRefs } from '../lib/manufacturers.ts'
 import { backQuietly, guardNavigation, guardPop } from '../lib/navigation-guard.ts'
 import { newId } from '../lib/new-id.ts'
-import {
-  linkReasonText,
-  maxLinkChars,
-  readLink,
-  shareLink,
-  shareProblem,
-  tooLongText,
-} from '../lib/share-link.ts'
+import { linkReasonText, maxLinkChars, readLink, shareLink, shareProblem, tooLongText } from '../lib/share-link.ts'
 import { type ShortcutId, shortcutAriaKeys, shortcutLabel } from '../lib/shortcuts.ts'
 import { editFailureMessage, storeErrorText } from '../lib/storage-failure-text.ts'
 import { controlSize } from '../lib/theme.ts'
@@ -92,13 +67,7 @@ import { reasonText, refNote } from '../lib/user-data-wording.ts'
 import { holdsSkipped, ownsFile, recordFileName } from '../lib/user-file-names.ts'
 import { droppedPhotos, embedFiles, photoIds } from '../lib/user-photos.ts'
 import type { Worded } from '../lib/wording.ts'
-import {
-  canPickFolder,
-  chooseFolder,
-  folderAllowed,
-  forgetFolder,
-  restoreFolder,
-} from '../lib/workspace-folder.ts'
+import { canPickFolder, chooseFolder, folderAllowed, forgetFolder, restoreFolder } from '../lib/workspace-folder.ts'
 import { useAddress, usePageHost } from '../platform/page-host.tsx'
 import { AppModal } from './app-modal.tsx'
 import { confirmDialog } from './confirm.tsx'
@@ -115,8 +84,7 @@ const saveAsWords = (inBrowser: boolean | undefined) =>
     : { label: msg('Save as…'), failed: msg('Save as failed: {error}') }
 
 /** A question that drops what the page holds, answered in the app's confirm dialog. */
-const ask = (title: string, confirmLabel: string) =>
-  confirmDialog({ title, confirmLabel, danger: true })
+const ask = (title: string, confirmLabel: string) => confirmDialog({ title, confirmLabel, danger: true })
 
 type Of<K extends UserRecordKind> = Extract<UserRecord, { kind: K }>
 
@@ -156,8 +124,7 @@ type Said = (tr: Shown) => string
 type Shown = Translator & { i18n: I18n }
 
 /** The setter of a status line: a state setter would call a `Said` as an update, so it is wrapped. */
-const lineSetter = (set: Dispatch<SetStateAction<Said | undefined>>) => (said?: Said) =>
-  set(said && (() => said))
+const lineSetter = (set: Dispatch<SetStateAction<Said | undefined>>) => (said?: Said) => set(said && (() => said))
 
 const shownLine = (said: Said | undefined, tr: Shown) => (said ? said(tr) : '')
 
@@ -168,9 +135,7 @@ const plain =
     t(text)
 
 /** Shown when a manufacturer that came with a record could not be kept in the browser. */
-const noMaker = msg(
-  'Its manufacturer could not be kept in this browser; Save still writes it into the file.',
-)
+const noMaker = msg('Its manufacturer could not be kept in this browser; Save still writes it into the file.')
 
 /** Said once the browser refuses persistent storage. */
 const noStorage = msg(
@@ -185,8 +150,7 @@ const notInstalled = msg(
 /** Kinds a share link carries: the designs and the workbench load. */
 const shareable: UserRecordKind[] = ['bullet', 'cartridge', 'load']
 
-const basedOnOf = (r: UserRecord) =>
-  r.kind === 'bullet' || r.kind === 'cartridge' ? r.data.basedOn : undefined
+const basedOnOf = (r: UserRecord) => (r.kind === 'bullet' || r.kind === 'cartridge' ? r.data.basedOn : undefined)
 
 /** Kept per record, so a page with several open (the workbench tabs) puts it back when it shows that record again. */
 export interface FileState {
@@ -252,9 +216,7 @@ async function keepLinked(record: UserRecord, carried: UserRecord[]) {
 /** `refNote` of `opened` against the browser store, worded where it shows; none when it is empty or the store cannot be read. */
 async function refsOf(opened: UserRecord[], i18n: I18n): Promise<Worded | undefined> {
   const stored = await storedRecords().catch(() => undefined)
-  return stored && refNote(opened, stored.records, i18n)
-    ? (shown) => refNote(opened, stored.records, shown)
-    : undefined
+  return stored && refNote(opened, stored.records, i18n) ? (shown) => refNote(opened, stored.records, shown) : undefined
 }
 
 const notKept = msg('Not saved in this browser')
@@ -295,9 +257,7 @@ function draftText(
   }
   if (!unsaved) return stateText(args, t)
   return {
-    text: saved
-      ? t('Draft in this browser, changed since {file}', { file: saved.file })
-      : t('Draft in this browser'),
+    text: saved ? t('Draft in this browser, changed since {file}', { file: saved.file }) : t('Draft in this browser'),
     brief: t('Draft in this browser'),
     word: t('Draft'),
   }
@@ -324,9 +284,7 @@ function stateText(
 ): StateText {
   // an edit the browser does not hold outranks the file it changed
   if (autosaved && kept === 'failed')
-    return keptFailure
-      ? { text: t(editFailureMessage(keptFailure)), brief: t(notKept) }
-      : { text: t(notKept) }
+    return keptFailure ? { text: t(editFailureMessage(keptFailure)), brief: t(notKept) } : { text: t(notKept) }
   if (saved) {
     if (!dirty) return { text: t('Saved: {file}', { file: saved.file }) }
     return autosaved
@@ -348,13 +306,11 @@ function createLeave(language: () => Translator['t']) {
   const leave = () => {
     if (leaving) return Promise.resolve(true)
     const t = language()
-    asking ??= ask(t('Leave this page? Changes not saved to a file are lost.'), t('Leave')).then(
-      (go) => {
-        leaving = go
-        asking = undefined
-        return go
-      },
-    )
+    asking ??= ask(t('Leave this page? Changes not saved to a file are lost.'), t('Leave')).then((go) => {
+      leaving = go
+      asking = undefined
+      return go
+    })
     return asking
   }
   return { leave, leaving: () => leaving, asking: () => asking !== undefined }
@@ -364,12 +320,10 @@ function createLeave(language: () => Translator['t']) {
 function leavingLink(e: MouseEvent) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
   const a = e.target instanceof Element ? e.target.closest('a[href]') : null
-  if (!(a instanceof HTMLAnchorElement) || a.target === '_blank' || a.hasAttribute('download'))
-    return
+  if (!(a instanceof HTMLAnchorElement) || a.target === '_blank' || a.hasAttribute('download')) return
   const to = new URL(a.href)
   const here = window.location
-  if (to.origin !== here.origin || (to.pathname === here.pathname && to.search === here.search))
-    return
+  if (to.origin !== here.origin || (to.pathname === here.pathname && to.search === here.search)) return
   return a
 }
 
@@ -426,8 +380,7 @@ function guardLeaving(say: (said: Said) => void, language: () => Translator['t']
     document.removeEventListener('click', link, true)
     unpop()
     // saved again, or a side pane closed or moved on: the guard entry goes; a navigation away has moved past it already
-    if ((!leaving() || hosted) && window.history.state?.fileGuard === guard.fileGuard)
-      backQuietly(window.location.href)
+    if ((!leaving() || hosted) && window.history.state?.fileGuard === guard.fileGuard) backQuietly(window.location.href)
   }
 }
 
@@ -442,11 +395,7 @@ interface SharedLink<K extends UserRecordKind> {
 }
 
 /** A share link: the record in the fragment, validated, opened as unsaved work. */
-async function openSharedLink<K extends UserRecordKind>(
-  kind: K,
-  page: SharedLink<K>,
-  t: Translator['t'],
-) {
+async function openSharedLink<K extends UserRecordKind>(kind: K, page: SharedLink<K>, t: Translator['t']) {
   const p = await readLink(window.location.hash)
   if (!p) return
   window.history.replaceState(window.history.state, '', window.location.href.split('#')[0])
@@ -462,10 +411,7 @@ async function openSharedLink<K extends UserRecordKind>(
       [
         t('Shared link not opened: it holds {kinds}, no {kind}.', {
           kinds: [
-            ...new Set([
-              ...p.records.map((x) => t(kindNames[x.kind])),
-              ...(p.skipped ?? []).map((s) => s.kind),
-            ]),
+            ...new Set([...p.records.map((x) => t(kindNames[x.kind])), ...(p.skipped ?? []).map((s) => s.kind)]),
           ].join(', '),
           kind: t(kindNames[kind]),
         }),
@@ -474,11 +420,7 @@ async function openSharedLink<K extends UserRecordKind>(
         .filter(Boolean)
         .join(' '),
     )
-  if (
-    page.unsaved() &&
-    !(await ask(t('Replace the unsaved changes with the shared record?'), t('Replace')))
-  )
-    return
+  if (page.unsaved() && !(await ask(t('Replace the unsaved changes with the shared record?'), t('Replace')))) return
   const kept = await keepMakers(r, p.records)
   page.carry(r, p.records)
   if ((await page.open(r, notedOf(p))) && !kept) page.fail(plain(noMaker))
@@ -492,10 +434,10 @@ function newerGuard(known: () => string | undefined, t: Translator['t']) {
     if (agreed || !mine || !other || other <= mine) return true
     agreed = await confirmDialog({
       title: t('Overwrite the newer copy?'),
-      message: t(
-        'Another tab or window saved a newer copy at {other}; this tab has the copy saved at {mine}.',
-        { other: dateTimeText(new Date(other)), mine: dateTimeText(new Date(mine)) },
-      ),
+      message: t('Another tab or window saved a newer copy at {other}; this tab has the copy saved at {mine}.', {
+        other: dateTimeText(new Date(other)),
+        mine: dateTimeText(new Date(mine)),
+      }),
       confirmLabel: t('Overwrite'),
       danger: true,
     })
@@ -519,9 +461,7 @@ async function writeRecordFile(o: {
   recordId: string
   text: string
   allow: (other: string | undefined) => Promise<boolean>
-}): Promise<
-  'newer' | 'skipped' | { name: string; handle?: FileSystemFileHandle | undefined } | undefined
-> {
+}): Promise<'newer' | 'skipped' | { name: string; handle?: FileSystemFileHandle | undefined } | undefined> {
   const { handle, current, as, ready, name, recordId, text, allow } = o
   if (handle && ownsFile(current, recordId)) {
     if (!(await allow(savedIn(current, recordId)))) return 'newer'
@@ -529,9 +469,7 @@ async function writeRecordFile(o: {
     return { name: handle.name, handle }
   }
   if (!as && ready) {
-    const h = await saveToFolder(ready, recordFileName(name), recordId, text, (t) =>
-      allow(savedIn(t, recordId)),
-    )
+    const h = await saveToFolder(ready, recordFileName(name), recordId, text, (t) => allow(savedIn(t, recordId)))
     return h ? { name: h.name, handle: h } : 'newer'
   }
   // the picker would let the user pick the kept file and drop those records; Save as still may
@@ -543,9 +481,7 @@ async function writeRecordFile(o: {
 async function readOpened<K extends UserRecordKind>(file: File, kind: K) {
   const text = await read(file)
   const parsed: ParsedUserFile =
-    text === undefined
-      ? { ok: false, reason: tooLargeMessage }
-      : await readLoadFile(new TextEncoder().encode(text))
+    text === undefined ? { ok: false, reason: tooLargeMessage } : await readLoadFile(new TextEncoder().encode(text))
   if (!parsed.ok) {
     const { reason } = parsed
     const problem: Said = ({ t, ...tr }) =>
@@ -575,10 +511,7 @@ async function keepInBrowser(r: UserRecord, files: EmbeddedFile[], t: Translator
   if (
     stored &&
     canonicalJson(stored.data) !== canonicalJson(r.data) &&
-    !(await ask(
-      t('Replace the browser copy of {name} with the one in the file?', { name: stored.name }),
-      t('Replace'),
-    ))
+    !(await ask(t('Replace the browser copy of {name} with the one in the file?', { name: stored.name }), t('Replace')))
   )
     return false
   await putRecordsWithPhotos([r], files, [r])
@@ -600,8 +533,7 @@ function restoreFolderInto(
 ) {
   restoreFolder()
     .then(async (h) => {
-      if (h === 'lost')
-        say(plain(msg('The workspace folder could not be restored; choose it again.')))
+      if (h === 'lost') say(plain(msg('The workspace folder could not be restored; choose it again.')))
       else if (h) setFolder({ handle: h, allowed: await folderAllowed(h, false) })
     })
     .catch(() => {})
@@ -654,11 +586,7 @@ const inBar = (bar: HTMLElement | null | undefined, status: ReactNode) =>
   bar === undefined ? status : bar && createPortal(status, bar)
 
 /** The Report issue box that adds the record's share link, none without a label. */
-const reportOption = (
-  label: string | undefined,
-  problem: string | undefined,
-  records: () => Promise<UserRecord[]>,
-) =>
+const reportOption = (label: string | undefined, problem: string | undefined, records: () => Promise<UserRecord[]>) =>
   label === undefined
     ? undefined
     : [
@@ -668,10 +596,8 @@ const reportOption = (
           text: async () =>
             problem
               ? `No share link: ${problem}`
-              : ((await shareLink(
-                  await records(),
-                  window.location.origin + window.location.pathname,
-                )) ?? `No share link: longer than ${maxLinkChars} characters.`),
+              : ((await shareLink(await records(), window.location.origin + window.location.pathname)) ??
+                `No share link: longer than ${maxLinkChars} characters.`),
         },
       ]
 
@@ -681,15 +607,7 @@ function settled(filling: unknown, snapshot: () => void, say: (said: Said) => vo
   else snapshot()
 }
 
-function BrowserItems({
-  shown,
-  kind,
-  onList,
-}: {
-  shown: boolean
-  kind: Message
-  onList: () => void
-}) {
+function BrowserItems({ shown, kind, onList }: { shown: boolean; kind: Message; onList: () => void }) {
   const { t } = useTranslation()
   if (!shown) return null
   return (
@@ -727,13 +645,9 @@ function FolderItems({
       <Menu.Divider />
       <Menu.Label>{t('Workspace folder')}</Menu.Label>
       {folder && !folder.allowed && (
-        <Menu.Item onClick={onReconnect}>
-          {t('Reconnect folder {name}', { name: folder.handle.name })}
-        </Menu.Item>
+        <Menu.Item onClick={onReconnect}>{t('Reconnect folder {name}', { name: folder.handle.name })}</Menu.Item>
       )}
-      <Menu.Item onClick={onPick}>
-        {folder ? t('Change workspace folder…') : t('Choose workspace folder…')}
-      </Menu.Item>
+      <Menu.Item onClick={onPick}>{folder ? t('Change workspace folder…') : t('Choose workspace folder…')}</Menu.Item>
       {folder && <Menu.Item onClick={onForget}>{t('Forget workspace folder')}</Menu.Item>}
     </>
   )
@@ -805,15 +719,7 @@ function FileStatus({
   )
 }
 
-function ImportReport({
-  report,
-  onClose,
-  onReplace,
-}: {
-  report: Report
-  onClose: () => void
-  onReplace: () => void
-}) {
+function ImportReport({ report, onClose, onReplace }: { report: Report; onClose: () => void; onReplace: () => void }) {
   const tr = useTranslation()
   const { i18n } = useLingui()
   const { t } = tr
@@ -827,8 +733,7 @@ function ImportReport({
         <ul className="file-skipped">
           {report.skipped.map((s) => (
             <li key={s.name}>
-              <strong>{s.name}</strong>:{' '}
-              <span className="file-reason">{reasonText(s.reason, { ...tr, i18n })}</span>
+              <strong>{s.name}</strong>: <span className="file-reason">{reasonText(s.reason, { ...tr, i18n })}</span>
             </li>
           ))}
         </ul>
@@ -1164,9 +1069,7 @@ function FileMenuOf<K extends UserRecordKind>({
         }
         if (!latest.current.unsaved) return start()
         const { t } = latest.current
-        return ask(t('Discard the unsaved changes and start a new record?'), t('Discard')).then(
-          (yes) => yes && start(),
-        )
+        return ask(t('Discard the unsaved changes and start a new record?'), t('Discard')).then((yes) => yes && start())
       },
       open: (record) => latest.current.use(record as Of<K>, `${record.name} (browser)`),
       id: () => id.current,
@@ -1195,10 +1098,7 @@ function FileMenuOf<K extends UserRecordKind>({
   )
 
   useEffect(
-    () =>
-      unsaved && !drafted
-        ? guardLeaving(lineSetter(setLineSaid), () => latest.current.t, hosted)
-        : undefined,
+    () => (unsaved && !drafted ? guardLeaving(lineSetter(setLineSaid), () => latest.current.t, hosted) : undefined),
     [unsaved, drafted, hosted],
   )
 
@@ -1207,9 +1107,7 @@ function FileMenuOf<K extends UserRecordKind>({
   const ready = allowedFolder(folder)
   // in a page bar the state and messages are its status line: one line, the whole text in its tooltip
   const bar = useContext(BarStatus)
-  const lines = [message, note, storageNote && t(noStorage), installNote && t(notInstalled)]
-    .filter(Boolean)
-    .join(' ')
+  const lines = [message, note, storageNote && t(noStorage), installNote && t(notInstalled)].filter(Boolean).join(' ')
   const status = (
     <FileStatus
       idle={idle}
@@ -1247,9 +1145,7 @@ function FileMenuOf<K extends UserRecordKind>({
     const checked = checkedUserDataText(await withMakers(record), await photosOf([record]))
     if (!checked.ok) {
       const { reason } = checked
-      setFailure(({ t, ...tr }) =>
-        t('Not saved: {reason}', { reason: reasonText(reason, { t, ...tr }) }),
-      )
+      setFailure(({ t, ...tr }) => t('Not saved: {reason}', { reason: reasonText(reason, { t, ...tr }) }))
       return
     }
     return { recordId, record, text: checked.text }
@@ -1362,9 +1258,7 @@ function FileMenuOf<K extends UserRecordKind>({
       try {
         await putRecords([record])
       } catch (e) {
-        setFailure(({ t }) =>
-          t('Shared link not opened: {reason}', { reason: storeErrorText(e, t) }),
-        )
+        setFailure(({ t }) => t('Shared link not opened: {reason}', { reason: storeErrorText(e, t) }))
         return false
       }
       onStored?.()
@@ -1379,9 +1273,7 @@ function FileMenuOf<K extends UserRecordKind>({
     const opened = autosaved
       ? msg('Opened the shared {name}; this browser keeps it.')
       : msg('Opened the shared {name}; Save keeps it.')
-    setMessage(({ t }) =>
-      [t(opened, { name: record.name }), readNote(noted, t)].filter(Boolean).join(' '),
-    )
+    setMessage(({ t }) => [t(opened, { name: record.name }), readNote(noted, t)].filter(Boolean).join(' '))
     return true
   }
 
@@ -1402,20 +1294,14 @@ function FileMenuOf<K extends UserRecordKind>({
     try {
       await navigator.clipboard.writeText(text)
       setMessage(({ t, tn }) =>
-        tn(
-          text.length,
-          '{what} copied ({count} character).',
-          '{what} copied ({count} characters).',
-          { what: t(what) },
-        ),
+        tn(text.length, '{what} copied ({count} character).', '{what} copied ({count} characters).', { what: t(what) }),
       )
     } catch {
       setCopyText({ title: what, text })
     }
   }
 
-  const current = () =>
-    ({ kind, id: id.current ?? newId(), name, saved: new Date().toISOString(), data }) as Of<K>
+  const current = () => ({ kind, id: id.current ?? newId(), name, saved: new Date().toISOString(), data }) as Of<K>
   useReportOptions(reportOption(reportBox, problem, async () => withMakers(current())))
 
   async function share() {
@@ -1426,9 +1312,7 @@ function FileMenuOf<K extends UserRecordKind>({
     }
     const refused = shareProblem(current())
     if (refused)
-      return setFailure(({ t, ...tr }) =>
-        t('Not shared: {reason}', { reason: reasonText(refused, { t, ...tr }) }),
-      )
+      return setFailure(({ t, ...tr }) => t('Not shared: {reason}', { reason: reasonText(refused, { t, ...tr }) }))
     const page = address.url().replace(/[?#].*/, '')
     const link = await shareLink(await withMakers(current()), page)
     if (!link) return setFailure(({ t }) => tooLongText(kind, t))
@@ -1439,9 +1323,7 @@ function FileMenuOf<K extends UserRecordKind>({
   function apiText() {
     if (problem || !apiData) {
       setFailure(({ t }) =>
-        problem
-          ? t('Not written: {reason}', { reason: problem })
-          : t('Not written: nothing to write'),
+        problem ? t('Not written: {reason}', { reason: problem }) : t('Not written: nothing to write'),
       )
       problemSaid.current = Boolean(problem)
       return
@@ -1450,9 +1332,7 @@ function FileMenuOf<K extends UserRecordKind>({
     const checked = checkedUserDataText(apiRecords?.(record) ?? [record])
     if (checked.ok) return checked.text
     const { reason } = checked
-    setFailure(({ t, ...tr }) =>
-      t('Not written: {reason}', { reason: reasonText(reason, { t, ...tr }) }),
-    )
+    setFailure(({ t, ...tr }) => t('Not written: {reason}', { reason: reasonText(reason, { t, ...tr }) }))
   }
 
   async function remove(records: Of<K>[], question: string) {
@@ -1526,11 +1406,7 @@ function FileMenuOf<K extends UserRecordKind>({
     fileNote?: Said,
     carried: UserRecord[] = [],
   ) {
-    if (
-      unsaved &&
-      !(await ask(t('Replace the unsaved changes with the opened record?'), t('Replace')))
-    )
-      return false
+    if (unsaved && !(await ask(t('Replace the unsaved changes with the opened record?'), t('Replace')))) return false
     const kept = await keepMakers(record, carried)
     await keepLinked(record, carried)
     carriedMakers.current = makerRecordsOf(record, carried)
@@ -1542,9 +1418,7 @@ function FileMenuOf<K extends UserRecordKind>({
     const refs = await refsOf([record], i18n)
     const said: Said = (shown) => {
       const { t, i18n } = shown
-      const text = [fileNote?.(shown), kept ? '' : t(noMaker), refs?.(i18n)]
-        .filter(Boolean)
-        .join(' ')
+      const text = [fileNote?.(shown), kept ? '' : t(noMaker), refs?.(i18n)].filter(Boolean).join(' ')
       return text && t('{file} opened. {text}', { file, text })
     }
     if (said({ ...tr, i18n })) setMessage(said)
@@ -1583,9 +1457,7 @@ function FileMenuOf<K extends UserRecordKind>({
     const checked = exportAllText(records, await photosOf(records), invalid)
     if (!checked.ok) {
       const { reason } = checked
-      setFailure(({ t, ...tr }) =>
-        t('Not exported: {reason}', { reason: reasonText(reason, { t, ...tr }) }),
-      )
+      setFailure(({ t, ...tr }) => t('Not exported: {reason}', { reason: reasonText(reason, { t, ...tr }) }))
       return false
     }
     const day = localDay(new Date())
@@ -1620,8 +1492,7 @@ function FileMenuOf<K extends UserRecordKind>({
     importTexts(
       files.map((file) => ({
         name: file.name,
-        read: async () =>
-          file.size > maxFileBytes ? undefined : new Uint8Array(await file.arrayBuffer()),
+        read: async () => (file.size > maxFileBytes ? undefined : new Uint8Array(await file.arrayBuffer())),
       })),
     )
 
@@ -1720,8 +1591,7 @@ function FileMenuOf<K extends UserRecordKind>({
   }
 
   async function reconnect() {
-    if (folder)
-      setFolder({ handle: folder.handle, allowed: await folderAllowed(folder.handle, true) })
+    if (folder) setFolder({ handle: folder.handle, allowed: await folderAllowed(folder.handle, true) })
   }
 
   return (
@@ -1753,9 +1623,7 @@ function FileMenuOf<K extends UserRecordKind>({
           <Menu.Item onClick={act(msg('Open failed: {error}'), open)} {...keyed('open')}>
             {t('Open file…')}
           </Menu.Item>
-          <Menu.Item onClick={act(msg('Import failed: {error}'), importFiles)}>
-            {t('Import…')}
-          </Menu.Item>
+          <Menu.Item onClick={act(msg('Import failed: {error}'), importFiles)}>{t('Import…')}</Menu.Item>
           <Menu.Item onClick={() => setPasted('')}>{t('Paste JSON…')}</Menu.Item>
           <StartItems starts={starts} />
         </Menu.Dropdown>
@@ -1777,16 +1645,11 @@ function FileMenuOf<K extends UserRecordKind>({
             </Button>
           </Menu.Target>
           <Menu.Dropdown>
-            <Menu.Item
-              onClick={act(saveAsWords(savesInBrowser).failed, () => save(true))}
-              {...keyed('saveAs')}
-            >
+            <Menu.Item onClick={act(saveAsWords(savesInBrowser).failed, () => save(true))} {...keyed('saveAs')}>
               {t(saveAsWords(savesInBrowser).label)}
             </Menu.Item>
             {shareable.includes(kind) && (
-              <Menu.Item onClick={act(msg('Share failed: {error}'), share)}>
-                {t('Copy share link')}
-              </Menu.Item>
+              <Menu.Item onClick={act(msg('Share failed: {error}'), share)}>{t('Copy share link')}</Menu.Item>
             )}
             <Menu.Item
               onClick={act(msg('Copy failed: {error}'), async () =>
@@ -1834,11 +1697,7 @@ function FileMenuOf<K extends UserRecordKind>({
           focusBack(openButton.current, '.page-bar .page-bar-toggle')
         }}
       />
-      <AppModal
-        opened={report !== undefined}
-        onClose={() => setReport(undefined)}
-        title={t('Import')}
-      >
+      <AppModal opened={report !== undefined} onClose={() => setReport(undefined)} title={t('Import')}>
         {report && (
           <ImportReport
             report={report}
@@ -1860,10 +1719,7 @@ function FileMenuOf<K extends UserRecordKind>({
           }}
           onDelete={(r) =>
             act(msg('Delete failed: {error}'), () =>
-              remove(
-                [r],
-                t('Delete {name} from this browser? This cannot be undone.', { name: r.name }),
-              ),
+              remove([r], t('Delete {name} from this browser? This cannot be undone.', { name: r.name })),
             )()
           }
           onDeleteAll={act(msg('Delete all failed: {error}'), removeAll)}
@@ -1903,11 +1759,7 @@ function FileMenuOf<K extends UserRecordKind>({
           onFocus={(e) => e.currentTarget.select()}
         />
       </AppModal>
-      <AppModal
-        opened={pasted !== undefined}
-        onClose={() => setPasted(undefined)}
-        title={t('Paste JSON')}
-      >
+      <AppModal opened={pasted !== undefined} onClose={() => setPasted(undefined)} title={t('Paste JSON')}>
         <Textarea
           label={t('User data file text')}
           autosize
@@ -1922,9 +1774,7 @@ function FileMenuOf<K extends UserRecordKind>({
             onClick={act(msg('Paste failed: {error}'), async () => {
               const text = pasted ?? ''
               setPasted(undefined)
-              await importTexts([
-                { name: t('Pasted text'), read: async () => new TextEncoder().encode(text) },
-              ])
+              await importTexts([{ name: t('Pasted text'), read: async () => new TextEncoder().encode(text) }])
             })}
           >
             {t('Import')}

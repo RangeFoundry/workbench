@@ -271,12 +271,7 @@ it('uses a detected reference object before the paper fallback, marks guessed co
       { x: 600, y: 400 },
       { x: 600, y: 500 },
       { x: 500, y: 500 },
-    ] as [
-      { x: number; y: number },
-      { x: number; y: number },
-      { x: number; y: number },
-      { x: number; y: number },
-    ],
+    ] as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }],
     widthMm: sizeMm,
     heightMm: sizeMm,
   })
@@ -338,10 +333,7 @@ it('uses a detected reference object before the paper fallback, marks guessed co
   expect(scaleChip?.props.warn).toBe(true)
 
   // One tap picks the 20 c coin and updates the calibration and chip state.
-  const choicesEl = findElement(
-    scaleChip?.props.children as ReactNode,
-    (el) => typeof el.props.onPick === 'function',
-  )
+  const choicesEl = findElement(scaleChip?.props.children as ReactNode, (el) => typeof el.props.onPick === 'function')
   const onPick = defined(choicesEl).props.onPick as (c: ReferenceObjectChoice) => void
   onPick(defined(choices[1]))
   expect(onObject).toHaveBeenCalledTimes(2)

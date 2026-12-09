@@ -44,5 +44,4 @@ export const fitIterations: z.ZodOptional<z.ZodNumber> = z
   )
 
 /** An optional integer step count from 1 to `max`. */
-export const steps = (max: number): z.ZodOptional<z.ZodNumber> =>
-  z.number().int().min(1).max(max).optional()
+export const steps = (max: number): z.ZodOptional<z.ZodNumber> => z.number().int().min(1).max(max).optional()

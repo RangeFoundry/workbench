@@ -59,13 +59,7 @@
       {
         "source": "dsu-sporthandbuch-2018",
         "page": "Kapitel 3, Seite 13, PDF p. 71",
-        "fields": [
-          "rules.firearm",
-          "rules.actions",
-          "rules.positions",
-          "rules.seriesShots",
-          "rules.timeLimits"
-        ]
+        "fields": ["rules.firearm", "rules.actions", "rules.positions", "rules.seriesShots", "rules.timeLimits"]
       },
       {
         "source": "dsu-sporthandbuch-2018",

@@ -53,13 +53,7 @@ export function fieldError(
 }
 
 /** The message of an SI bound that the SI value `si` breaks, worded in the field's shown unit; a typed bound off by a rounding error holds. */
-function siRangeError(
-  spec: FieldSpec,
-  label: string,
-  si: number,
-  shown: UnitSystem,
-  i18n: I18n,
-): string | undefined {
+function siRangeError(spec: FieldSpec, label: string, si: number, shown: UnitSystem, i18n: I18n): string | undefined {
   const { fromSi, decimals, symbol } = shown[spec.quantity]
   const at = (bound: number) => Number(fromSi(bound).toFixed(decimals))
   const unit = symbol ? ` ${symbol}` : ''
@@ -70,18 +64,10 @@ function siRangeError(
 }
 
 /** The message of the first bound that the number `x` breaks, undefined when it holds them all. */
-function rangeError(
-  spec: FieldSpec,
-  label: string,
-  x: number,
-  unit: string,
-  i18n: I18n,
-): string | undefined {
+function rangeError(spec: FieldSpec, label: string, x: number, unit: string, i18n: I18n): string | undefined {
   if (spec.min !== undefined && x < spec.min)
     return i18n._({ ...texts.atLeast, values: { label, min: spec.min, unit } })
-  if (spec.max !== undefined && x > spec.max)
-    return i18n._({ ...texts.atMost, values: { label, max: spec.max, unit } })
+  if (spec.max !== undefined && x > spec.max) return i18n._({ ...texts.atMost, values: { label, max: spec.max, unit } })
   if (spec.positive && x <= 0) return i18n._({ ...texts.greaterThanZero, values: { label, unit } })
-  if (spec.integer && !Number.isInteger(x))
-    return i18n._({ ...texts.wholeNumber, values: { label } })
+  if (spec.integer && !Number.isInteger(x)) return i18n._({ ...texts.wholeNumber, values: { label } })
 }

@@ -58,13 +58,13 @@ describe('checkEventTypes', () => {
   })
 
   it('finds an unknown federation and a rule book the federation does not list', () => {
-    expect(
-      checkEventTypes({ ...bundle, eventTypes: [{ ...rings(), federation: 'nobody' }] }),
-    ).toEqual(['event-types/rings.json: unknown federation "nobody"'])
+    expect(checkEventTypes({ ...bundle, eventTypes: [{ ...rings(), federation: 'nobody' }] })).toEqual([
+      'event-types/rings.json: unknown federation "nobody"',
+    ])
     const otherBook = { ...book, sha256: '1'.repeat(64) }
-    expect(
-      checkEventTypes({ ...bundle, eventTypes: [{ ...rings(), ruleBook: otherBook }] }),
-    ).toEqual(['event-types/rings.json: rule book is not one of federation "national"'])
+    expect(checkEventTypes({ ...bundle, eventTypes: [{ ...rings(), ruleBook: otherBook }] })).toEqual([
+      'event-types/rings.json: rule book is not one of federation "national"',
+    ])
   })
 
   it('finds an unknown discipline and one of another federation', () => {

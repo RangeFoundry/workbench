@@ -9,8 +9,7 @@ import {
 const api = vi.hoisted(() => ({ records: new Map<string, unknown>(), status: 200 }))
 vi.mock('../src/lib/api-fetch.ts', () => ({
   fetchRecord: async (kind: string, id: string) => api.records.get(`${kind}/${id}`),
-  apiFetch: async () =>
-    Response.json({ items: [{ id: 'rifle-308' }, { id: 'gone' }] }, { status: api.status }),
+  apiFetch: async () => Response.json({ items: [{ id: 'rifle-308' }, { id: 'gone' }] }, { status: api.status }),
 }))
 
 const classes: ClassMembers[] = [

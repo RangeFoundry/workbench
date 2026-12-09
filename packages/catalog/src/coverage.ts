@@ -21,14 +21,12 @@ const identity = new Set([
 
 /** Quantity objects (`{ value, raw }`) and arrays count as one field. */
 function leaves(value: unknown, path: string, out: string[]) {
-  const isQuantity =
-    typeof value === 'object' && value !== null && !Array.isArray(value) && 'value' in value
+  const isQuantity = typeof value === 'object' && value !== null && !Array.isArray(value) && 'value' in value
   if (typeof value !== 'object' || value === null || Array.isArray(value) || isQuantity) {
     out.push(path)
     return
   }
-  for (const [key, child] of Object.entries(value))
-    leaves(child, path ? `${path}.${key}` : key, out)
+  for (const [key, child] of Object.entries(value)) leaves(child, path ? `${path}.${key}` : key, out)
 }
 
 const missing = Symbol('missing')
@@ -74,9 +72,7 @@ function missingFields(record: Sourced): string[] {
 function uncoveredFields(paths: string[], sources: Provenance['sources']): string[] {
   if (sources.some((s) => !s.fields)) return []
   const covered = sources.flatMap((s) => s.fields ?? [])
-  return paths
-    .filter((path) => !covered.some((f) => path === f || path.startsWith(`${f}.`)))
-    .map(noSource)
+  return paths.filter((path) => !covered.some((f) => path === f || path.startsWith(`${f}.`))).map(noSource)
 }
 
 /**
@@ -85,15 +81,9 @@ function uncoveredFields(paths: string[], sources: Provenance['sources']): strin
  * manufacturer none; of the other kinds every field outside the identity set does. A record without
  * provenance passes when none of its fields needs a source.
  */
-export function checkCoverage(
-  record: { provenance?: Provenance | undefined },
-  kind?: FieldClassKind,
-): string[] {
+export function checkCoverage(record: { provenance?: Provenance | undefined }, kind?: FieldClassKind): string[] {
   const paths = sourcedFields(record, kind)
   const { provenance } = record
   if (!provenance) return paths.map(noSource)
-  return [
-    ...missingFields({ ...record, provenance }),
-    ...uncoveredFields(paths, provenance.sources),
-  ]
+  return [...missingFields({ ...record, provenance }), ...uncoveredFields(paths, provenance.sources)]
 }

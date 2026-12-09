@@ -15,15 +15,10 @@ export const manufacturerNames = (items: readonly ManufacturerSummary[]): Manufa
 
 /** Empty for none or an unknown reference. */
 export const refName = (names: ManufacturerNames, ref: string | undefined) =>
-  (ref?.startsWith('catalogue:')
-    ? names.get(ref.slice('catalogue:'.length))
-    : ref && names.get(ref)) || ''
+  (ref?.startsWith('catalogue:') ? names.get(ref.slice('catalogue:'.length)) : ref && names.get(ref)) || ''
 
 /** The user manufacturers of `records` as `user:<id>` references with their names, added to `names`. */
-export const withUserManufacturers = (
-  names: ManufacturerNames,
-  records: readonly UserRecord[],
-): ManufacturerNames =>
+export const withUserManufacturers = (names: ManufacturerNames, records: readonly UserRecord[]): ManufacturerNames =>
   new Map([
     ...names,
     ...records.flatMap((r): [string, string][] =>
@@ -45,20 +40,15 @@ export const knownManufacturers = (
 ): KnownManufacturer[] => [
   ...catalogue.map((m) => ({ ref: `catalogue:${m.id}`, name: m.name, aliases: m.aliases ?? [] })),
   ...records.flatMap((r): KnownManufacturer[] =>
-    r.kind === 'manufacturer' && userIdRegex.test(r.id)
-      ? [{ ref: `user:${r.id}`, name: r.name, aliases: [] }]
-      : [],
+    r.kind === 'manufacturer' && userIdRegex.test(r.id) ? [{ ref: `user:${r.id}`, name: r.name, aliases: [] }] : [],
   ),
 ]
 
-const sameName = (a: string, b: string) =>
-  fold(a).replace(/[\s-]+/g, '') === fold(b).replace(/[\s-]+/g, '')
+const sameName = (a: string, b: string) => fold(a).replace(/[\s-]+/g, '') === fold(b).replace(/[\s-]+/g, '')
 
 /** Ignoring case, accents, spaces and hyphens; the first in `known` wins, so a catalogue maker beats a user one. */
 export const findManufacturer = (known: readonly KnownManufacturer[], typed: string) =>
-  typed.trim() === ''
-    ? undefined
-    : known.find((m) => [m.name, ...m.aliases].some((n) => sameName(n, typed)))
+  typed.trim() === '' ? undefined : known.find((m) => [m.name, ...m.aliases].some((n) => sameName(n, typed)))
 
 /** The user manufacturer record a new typed name creates, `id` a new UUID. */
 export const newManufacturerRecord = (id: string, typed: string, now: Date): UserRecord => ({

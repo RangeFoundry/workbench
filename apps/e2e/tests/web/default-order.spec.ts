@@ -5,9 +5,7 @@ import { based, gotoHydrated } from './nav.ts'
 const rows = (page: import('@playwright/test').Page, base: string) =>
   page.locator(`main a[href^="${based(base)}/"]:not([href$="/designer/"])`)
 
-test('the discipline directory lists ISSF by category, distance, then name, and a header sorts', async ({
-  page,
-}) => {
+test('the discipline directory lists ISSF by category, distance, then name, and a header sorts', async ({ page }) => {
   await gotoHydrated(page, '/disciplines?org=ISSF')
   const list = rows(page, '/disciplines')
   await expect(list.nth(0)).toHaveText('10m Air Rifle')

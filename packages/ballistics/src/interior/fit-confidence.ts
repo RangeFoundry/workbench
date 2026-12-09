@@ -43,14 +43,13 @@ interface InputDefault {
 }
 
 /** Where the caller states none, assumptions on the model page; inputs not listed (ignition pressure, gamma, covolume, bullet mass) count only with a stated uncertainty. */
-const powderInputDefaults: Readonly<Partial<Record<PowderInput, Readonly<InputDefault>>>> =
-  Object.freeze({
-    caseCapacity: Object.freeze({ unit: 'relative', measured: 0.005, estimated: 0.03 }),
-    propellantEnergy: Object.freeze({ unit: 'relative', estimated: 0.03 }),
-    startPressure: Object.freeze({ unit: 'relative', estimated: 0.25 }),
-    boreFriction: Object.freeze({ unit: 'relative', estimated: 0.3 }),
-    propellantTemperature: Object.freeze({ unit: 'K', measured: 3, estimated: 10 }),
-  })
+const powderInputDefaults: Readonly<Partial<Record<PowderInput, Readonly<InputDefault>>>> = Object.freeze({
+  caseCapacity: Object.freeze({ unit: 'relative', measured: 0.005, estimated: 0.03 }),
+  propellantEnergy: Object.freeze({ unit: 'relative', estimated: 0.03 }),
+  startPressure: Object.freeze({ unit: 'relative', estimated: 0.25 }),
+  boreFriction: Object.freeze({ unit: 'relative', estimated: 0.3 }),
+  propellantTemperature: Object.freeze({ unit: 'K', measured: 3, estimated: 10 }),
+})
 
 /** A point at which the range is evaluated: a charge, fired at the load's barrel and temperature unless stated. */
 export interface PowderRangePoint {
@@ -183,8 +182,7 @@ const shifts: Record<PowderInput, Shift> = {
     // the temperature acts through the burn-rate sensitivity only
     present: (l) =>
       l.propellant.temperatureSensitivity !== undefined &&
-      (l.propellant.temperatureSensitivity.cold !== 0 ||
-        l.propellant.temperatureSensitivity.hot !== 0),
+      (l.propellant.temperatureSensitivity.cold !== 0 || l.propellant.temperatureSensitivity.hot !== 0),
     apply: (l, d) => ({ ...l, propellantTemperature: l.propellantTemperature + d }),
   },
   ignitionPressure: {
@@ -221,10 +219,7 @@ const inputList = [
   'covolume',
   'bulletMass',
 ] as const satisfies readonly PowderInput[]
-const inputNames: readonly PowderInput[] = inputList satisfies Complete<
-  PowderInput,
-  typeof inputList
->
+const inputNames: readonly PowderInput[] = inputList satisfies Complete<PowderInput, typeof inputList>
 
 const pointKey = (p: PowderRangePoint) => `${p.charge} ${p.barrelLength} ${p.propellantTemperature}`
 
@@ -234,12 +229,8 @@ function peakAt(load: InteriorLoad, point: PowderRangePoint, fit: PowderFitOptio
     {
       ...load,
       charge: point.charge,
-      ...(point.barrelLength === undefined
-        ? {}
-        : { barrel: { ...load.barrel, length: point.barrelLength } }),
-      ...(point.propellantTemperature === undefined
-        ? {}
-        : { propellantTemperature: point.propellantTemperature }),
+      ...(point.barrelLength === undefined ? {} : { barrel: { ...load.barrel, length: point.barrelLength } }),
+      ...(point.propellantTemperature === undefined ? {} : { propellantTemperature: point.propellantTemperature }),
     },
     fit.options,
   )
@@ -308,9 +299,7 @@ function refitPeaks(refit: RangeRefit, shift: Shift, d: number): number[] {
       ? ladder
       : ladder.map((x) => ({
           ...x,
-          ...(x.propellantTemperature === undefined
-            ? {}
-            : { propellantTemperature: x.propellantTemperature + dT }),
+          ...(x.propellantTemperature === undefined ? {} : { propellantTemperature: x.propellantTemperature + dT }),
         })),
     fitOptions,
   )
@@ -329,13 +318,9 @@ function refitPeaks(refit: RangeRefit, shift: Shift, d: number): number[] {
 }
 
 /** What one input adds to the range: half the change of the peak between its two refits, or why it adds nothing. */
-function inputContribution(
-  refit: RangeRefit,
-  { input, basis, u, shift }: UsedInput,
-): PowderRangeContribution {
+function inputContribution(refit: RangeRefit, { input, basis, u, shift }: UsedInput): PowderRangeContribution {
   const out = { input, basis, standardUncertainty: u, unit: shift.unit, effects: [] }
-  if (shift.fitted !== undefined && refit.names.includes(shift.fitted))
-    return { ...out, skipped: 'fitted' }
+  if (shift.fitted !== undefined && refit.names.includes(shift.fitted)) return { ...out, skipped: 'fitted' }
   if (!shift.present(refit.fit.load)) return { ...out, skipped: 'absent' }
   try {
     const up = refitPeaks(refit, shift, u)
@@ -582,11 +567,7 @@ function ladderReasons(fit: PowderFit, range: PowderPressureRange): PowderConfid
   const rules = powderConfidenceRules
   const reasons: PowderConfidenceReason[] = []
   if (!fit.residuals.some((r) => r.kind === 'pressure')) reasons.push('no-pressure')
-  if (
-    range.contributions.some(
-      (c) => c.input === 'caseCapacity' && c.basis === 'estimated' && c.skipped === undefined,
-    )
-  )
+  if (range.contributions.some((c) => c.input === 'caseCapacity' && c.basis === 'estimated' && c.skipped === undefined))
     reasons.push('capacity-estimated')
   const { min, max } = fit.chargeRange
   if (max / min < rules.narrowRatio) reasons.push('narrow-ladder')
@@ -604,15 +585,11 @@ function rangeReasons(
   const names = fit.parameters.map((p) => p.name)
   const burn = names.indexOf('burnRate')
   const start = names.indexOf('startPressure')
-  if (
-    start >= 0 &&
-    Math.abs(fit.correlation?.[burn]?.[start] ?? 0) > powderConfidenceRules.correlation
-  )
+  if (start >= 0 && Math.abs(fit.correlation?.[burn]?.[start] ?? 0) > powderConfidenceRules.correlation)
     reasons.push('start-pressure-correlated')
   reasons.push(...priorReasons(fit, similar))
   if (range.extrapolated) reasons.push('extrapolated')
-  if (range.contributions.some((c) => c.skipped === 'refit-failed'))
-    reasons.push('input-refit-failed')
+  if (range.contributions.some((c) => c.skipped === 'refit-failed')) reasons.push('input-refit-failed')
   return reasons
 }
 

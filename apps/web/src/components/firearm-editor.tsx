@@ -15,13 +15,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import type {
-  Firearm,
-  Optic,
-  OpticConfiguration,
-  OpticMount,
-  QuantityValue,
-} from '@rangefoundry/schema'
+import type { Firearm, Optic, OpticConfiguration, OpticMount, QuantityValue } from '@rangefoundry/schema'
 import { Plus, Trash, X } from 'lucide-react'
 import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from '../i18n/language.ts'
@@ -30,13 +24,7 @@ import { msg } from '../i18n/translate.ts'
 import type { BulletSummary, CartridgeSummary } from '../lib/api-types.ts'
 import { dayText } from '../lib/dates.ts'
 import { fieldSi, fieldStored, freeId, storedOf } from '../lib/firearm.ts'
-import {
-  cylinderGapField,
-  firearmFields,
-  mountFields,
-  opticFields,
-  zeroFields,
-} from '../lib/firearm-fields.ts'
+import { cylinderGapField, firearmFields, mountFields, opticFields, zeroFields } from '../lib/firearm-fields.ts'
 import { controlSize } from '../lib/theme.ts'
 import { truingSummary } from '../lib/truing-session.ts'
 import type { UnitSystem } from '../lib/units.ts'
@@ -143,12 +131,7 @@ export function FirearmEditor({
         </Tabs.List>
 
         <Tabs.Panel value="firearm">
-          <SimpleGrid
-            className="firearm-grid"
-            cols={{ base: 1, sm: 2 }}
-            spacing="lg"
-            verticalSpacing="sm"
-          >
+          <SimpleGrid className="firearm-grid" cols={{ base: 1, sm: 2 }} spacing="lg" verticalSpacing="sm">
             <TextInput
               label={t('Name')}
               required
@@ -173,9 +156,7 @@ export function FirearmEditor({
                   patch({ cartridge: `catalogue:${c.id}` })
                 }}
                 noneText={t('No cartridge found')}
-                unreachableText={t(
-                  'The database is unreachable; the cartridge can be chosen later.',
-                )}
+                unreachableText={t('The database is unreachable; the cartridge can be chosen later.')}
               />
             </div>
             <ManufacturerInput
@@ -192,9 +173,7 @@ export function FirearmEditor({
             />
             <NativeSelect
               label={t('Kind of firearm')}
-              description={t(
-                'A revolver takes a cylinder gap and gets the cylinder gap note of the powder fit.',
-              )}
+              description={t('A revolver takes a cylinder gap and gets the cylinder gap note of the powder fit.')}
               data={[
                 { value: '', label: t('Not stated') },
                 { value: 'rifle', label: t('Rifle') },
@@ -226,8 +205,7 @@ export function FirearmEditor({
                   value={data.barrelLengthFrom ?? 'breechFace'}
                   onChange={(e) =>
                     patch({
-                      barrelLengthFrom:
-                        e.currentTarget.value === 'forcingCone' ? 'forcingCone' : undefined,
+                      barrelLengthFrom: e.currentTarget.value === 'forcingCone' ? 'forcingCone' : undefined,
                     })
                   }
                 />
@@ -235,9 +213,7 @@ export function FirearmEditor({
                   spec={cylinderGapField}
                   system={system}
                   si={fieldSi(cylinderGapField, data.cylinderGap)}
-                  onChange={(si) =>
-                    patch({ cylinderGap: si === undefined ? undefined : storedOf('length', si) })
-                  }
+                  onChange={(si) => patch({ cylinderGap: si === undefined ? undefined : storedOf('length', si) })}
                 />
               </>
             )}
@@ -323,9 +299,7 @@ export function FirearmEditor({
                           label={t('Kind, optic {n}', { n: i + 1 })}
                           data={opticKinds.map((k) => ({ value: k.value, label: t(k.label) }))}
                           value={o.kind}
-                          onChange={(e) =>
-                            setOptic(i, { kind: e.currentTarget.value as Optic['kind'] })
-                          }
+                          onChange={(e) => setOptic(i, { kind: e.currentTarget.value as Optic['kind'] })}
                         />
                       </Table.Td>
                       <Table.Td>
@@ -422,11 +396,7 @@ export function FirearmEditor({
         <Tabs.Panel value="configurations">
           {data.configurations.map((c, i) => {
             const title = c.name || t('Configuration {n}', { n: i + 1 })
-            const mountCells = (
-              specs: typeof mountFields | typeof zeroFields,
-              m: OpticMount,
-              k: number,
-            ) =>
+            const mountCells = (specs: typeof mountFields | typeof zeroFields, m: OpticMount, k: number) =>
               specs.map((spec: (typeof specs)[number]) => (
                 <Table.Td key={spec.key}>
                   <EditorSiField
@@ -464,12 +434,7 @@ export function FirearmEditor({
                     <Trash size={16} aria-hidden="true" />
                   </ActionIcon>
                 </Group>
-                <SimpleGrid
-                  className="firearm-grid"
-                  cols={{ base: 1, sm: 2 }}
-                  spacing="lg"
-                  verticalSpacing="sm"
-                >
+                <SimpleGrid className="firearm-grid" cols={{ base: 1, sm: 2 }} spacing="lg" verticalSpacing="sm">
                   <TextInput
                     label={t('Configuration name')}
                     maxLength={200}
@@ -549,9 +514,7 @@ export function FirearmEditor({
                               color="red"
                               disabled={c.mounts.length === 1}
                               aria-label={t('Remove {name} mount {n}', { name: title, n: k + 1 })}
-                              onClick={() =>
-                                setConfig(i, { mounts: c.mounts.filter((x) => x !== m) })
-                              }
+                              onClick={() => setConfig(i, { mounts: c.mounts.filter((x) => x !== m) })}
                             >
                               <Trash size={16} aria-hidden="true" />
                             </ActionIcon>
@@ -662,9 +625,7 @@ export function FirearmEditor({
                   disabled={c.mounts.length >= 4}
                   style={{ alignSelf: 'flex-start' }}
                   onClick={() => {
-                    const optic =
-                      data.optics.find((o) => !c.mounts.some((m) => m.optic === o.id)) ??
-                      data.optics[0]
+                    const optic = data.optics.find((o) => !c.mounts.some((m) => m.optic === o.id)) ?? data.optics[0]
                     if (!optic) return
                     setConfig(i, {
                       mounts: [

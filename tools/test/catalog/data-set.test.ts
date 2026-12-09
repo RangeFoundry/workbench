@@ -2,11 +2,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  checkSet,
-  readRecords as readOnBase,
-  validateSets,
-} from '../../../packages/catalog-files/src/records.ts'
+import { checkSet, readRecords as readOnBase, validateSets } from '../../../packages/catalog-files/src/records.ts'
 import { readRecords, validateRecords } from '../../src/catalog/catalog-records.ts'
 
 const fixture = join(import.meta.dirname, 'fixtures', 'test-set')
@@ -30,8 +26,7 @@ function checkAfter(change: Change) {
 
 const errorsAfter = (change: Change) => checkAfter(change).errors
 
-const json = (root: string, path: string): Record<string, unknown> =>
-  JSON.parse(readFileSync(join(root, path), 'utf8'))
+const json = (root: string, path: string): Record<string, unknown> => JSON.parse(readFileSync(join(root, path), 'utf8'))
 
 describe('checkSet', () => {
   it('reads a set of two bullets and a powder with the built-in catalog', () => {
@@ -42,9 +37,7 @@ describe('checkSet', () => {
       'tst-hornady-test-308-178-gr',
       'tst-test-set-maker-lead-25-85-gr',
     ])
-    expect(
-      bundle.powders.find((p) => p.id === 'tst-hodgdon-test-powder')?.sourceModel?.burnRate,
-    ).toBe(0.8429)
+    expect(bundle.powders.find((p) => p.id === 'tst-hodgdon-test-powder')?.sourceModel?.burnRate).toBe(0.8429)
   })
 
   it('is the only reader of a set root: readRecords refuses one', () => {
@@ -58,9 +51,7 @@ describe('checkSet', () => {
   })
 
   it('refuses a set.json whose id is not the folder name', () => {
-    const errors = errorsAfter((root, write) =>
-      write('set.json', { ...json(root, 'set.json'), id: 'other-set' }),
-    )
+    const errors = errorsAfter((root, write) => write('set.json', { ...json(root, 'set.json'), id: 'other-set' }))
     expect(errors).toEqual(['set.json: id "other-set" does not match the folder name'])
   })
 
@@ -104,20 +95,16 @@ describe('checkSet', () => {
     expect(errors).toContain(
       'bullets/missouri-bullet-259085m.json: id "missouri-bullet-259085m" is also in the base bundle',
     )
-    expect(errors).toContain(
-      `bullets/missouri-bullet-259085m.json: id does not start with the set's prefix "tst-"`,
-    )
+    expect(errors).toContain(`bullets/missouri-bullet-259085m.json: id does not start with the set's prefix "tst-"`)
     expect(errors).toContain('set.json: counts.bullets is 1, the set holds 2')
   })
 
   const bulletFile = 'bullets/tst-hornady-test-308-178-gr.json'
   it('takes a name the built-in catalog has, but refuses one another set record has', () => {
     const builtInName = '38 Cal. SWC, .358, 158 gr'
-    expect(
-      errorsAfter((root, write) =>
-        write(bulletFile, { ...json(root, bulletFile), name: builtInName }),
-      ),
-    ).toEqual([])
+    expect(errorsAfter((root, write) => write(bulletFile, { ...json(root, bulletFile), name: builtInName }))).toEqual(
+      [],
+    )
     const other = 'bullets/tst-test-set-maker-lead-25-85-gr.json'
     const errors = errorsAfter((root, write) =>
       write(other, { ...json(root, other), manufacturer: 'hornady', name: 'Test .308 178 gr' }),
@@ -135,9 +122,7 @@ describe('checkSet', () => {
       }),
     )
     expect(errors).toEqual([])
-    expect(warnings).toEqual([
-      `${bulletFile}: ballistic-coefficient-range:G1: G1 BC 0.03 is outside 0.05 to 1.2`,
-    ])
+    expect(warnings).toEqual([`${bulletFile}: ballistic-coefficient-range:G1: G1 BC 0.03 is outside 0.05 to 1.2`])
   })
 })
 
@@ -174,9 +159,7 @@ describe('validateSets', () => {
       const { [field]: _, ...rest } = json(dir, 'test-set/set.json')
       write('test-set/set.json', rest)
     })
-    expect(errors).toEqual([
-      `sets/test-set/set.json: ${field}: Invalid input: expected string, received undefined`,
-    ])
+    expect(errors).toEqual([`sets/test-set/set.json: ${field}: Invalid input: expected string, received undefined`])
   })
 
   it('refuses a folder the switch does not ship and a shipped set without a folder', () => {
@@ -191,12 +174,8 @@ describe('validateSets', () => {
   })
 
   it('refuses a shipped set that takes the id prefix of a removed set', () => {
-    const errors = setErrorsAfter((_, write) =>
-      write('sets.json', { shipped: ['test-set'], removed: [removed] }),
-    )
-    expect(errors).toEqual([
-      'sets/sets.json: set "test-set" takes the id prefix "tst" of the removed set "old-set"',
-    ])
+    const errors = setErrorsAfter((_, write) => write('sets.json', { shipped: ['test-set'], removed: [removed] }))
+    expect(errors).toEqual(['sets/sets.json: set "test-set" takes the id prefix "tst" of the removed set "old-set"'])
   })
 
   it('refuses two shipped sets that share an id prefix and a record id', () => {

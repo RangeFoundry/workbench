@@ -2,20 +2,12 @@ import { expect, test } from '@playwright/test'
 import { gotoHydrated } from './nav.ts'
 
 // The choice filters of the Database lists: kept in the URL, counted, cleared and opened by a link; the counting and the URL format are Vitest tests (`apps/web/test/facets.test.ts`).
-test('a discipline filtered by federation and a distance in yards survives a reload and clears', async ({
-  page,
-}) => {
+test('a discipline filtered by federation and a distance in yards survives a reload and clears', async ({ page }) => {
   await gotoHydrated(page, '/disciplines')
-  await page
-    .locator('.directory-filters')
-    .getByRole('button', { name: 'Federation', exact: true })
-    .click()
+  await page.locator('.directory-filters').getByRole('button', { name: 'Federation', exact: true }).click()
   await page.getByRole('checkbox', { name: /^BDMP/ }).check()
   await page.keyboard.press('Escape')
-  await page
-    .locator('.directory-filters')
-    .getByRole('button', { name: 'Distance', exact: true })
-    .click()
+  await page.locator('.directory-filters').getByRole('button', { name: 'Distance', exact: true }).click()
   // a rule book that states "25 Meter/Yards" is found by either unit
   const yards = page.getByRole('checkbox', { name: /^25 yd/ })
   await yards.check()
@@ -56,7 +48,8 @@ test('the federation list links each federation to its record', async ({ page })
 
 test('a discipline record links its federation', async ({ page }) => {
   await gotoHydrated(page, '/disciplines/dsb-25m-pistole-revolver')
-  await expect(
-    page.getByRole('main').getByRole('link', { name: 'Deutscher Schützenbund e.V.' }),
-  ).toHaveAttribute('href', /\/federations\/dsb\/?$/)
+  await expect(page.getByRole('main').getByRole('link', { name: 'Deutscher Schützenbund e.V.' })).toHaveAttribute(
+    'href',
+    /\/federations\/dsb\/?$/,
+  )
 })

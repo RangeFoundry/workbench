@@ -21,9 +21,5 @@
       "default": "fine"
     }
   },
-  "resolutionOrder": [
-    { "$ref": "#/sets/base" },
-    { "$ref": "#/modifiers/theme" },
-    { "$ref": "#/modifiers/density" }
-  ]
+  "resolutionOrder": [{ "$ref": "#/sets/base" }, { "$ref": "#/modifiers/theme" }, { "$ref": "#/modifiers/density" }]
 }

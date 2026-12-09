@@ -12,13 +12,7 @@ import {
 import { type BallisticsIssue, need } from '../issue.ts'
 import type { Settings } from '../settings.ts'
 import { PowderFitError } from './fit.ts'
-import {
-  type InteriorInvalid,
-  type InteriorLoad,
-  type InteriorOptions,
-  type InteriorPoint,
-  interior,
-} from './model.ts'
+import { type InteriorInvalid, type InteriorLoad, type InteriorOptions, type InteriorPoint, interior } from './model.ts'
 
 /** Where the sensor measured: the model's pressure at the breech, the space mean or the projectile base. */
 export type PressureSensor = 'breech' | 'mean' | 'base'
@@ -171,12 +165,7 @@ function traceWindow(trace: PressureHistory, peak: number, fall: number) {
   const top = pressure.indexOf(peak)
   const down = pressure.findIndex((v, i) => i > top && v <= fall * peak)
   need(down > 0, { code: 'traceNeverFalls', params: {} })
-  const [t0, t1, v0, v1] = [
-    nth(time, down - 1),
-    nth(time, down),
-    nth(pressure, down - 1),
-    nth(pressure, down),
-  ]
+  const [t0, t1, v0, v1] = [nth(time, down - 1), nth(time, down), nth(pressure, down - 1), nth(pressure, down)]
   const end = t0 + ((fall * peak - v0) / (v1 - v0)) * (t1 - t0)
   const rows = time.flatMap((t, i) => (t >= start && t <= end ? [i] : []))
   return { start, end, rows }
@@ -209,12 +198,10 @@ const isTwoStage = (burn: InteriorLoad['propellant']['burn']): burn is TwoStageB
 /** The parameters to fit, checked against the start values of `burn`. */
 function wantedParameters(burn: TwoStageBurn, options: CurveFitOptions) {
   const wanted = options.parameters ?? order
-  need(
-    wanted.length > 0 &&
-      new Set(wanted).size === wanted.length &&
-      wanted.every((p) => order.includes(p)),
-    { code: 'curveFitParametersInvalid', params: {} },
-  )
+  need(wanted.length > 0 && new Set(wanted).size === wanted.length && wanted.every((p) => order.includes(p)), {
+    code: 'curveFitParametersInvalid',
+    params: {},
+  })
   need(!wanted.includes('formSlope') || burn.form.a > 0, {
     code: 'formSlopeStartNotPositive',
     params: {},
@@ -234,10 +221,10 @@ function wantedParameters(burn: TwoStageBurn, options: CurveFitOptions) {
 function checkSolverOptions(options: CurveFitOptions) {
   const { maxIterations = 100, maxCondition = 1e3 } = options
   checkLogFitLimits(maxIterations, maxCondition)
-  need(
-    options.fallFraction === undefined || (options.fallFraction > 0 && options.fallFraction < 1),
-    { code: 'fallFractionOutsideUnit', params: {} },
-  )
+  need(options.fallFraction === undefined || (options.fallFraction > 0 && options.fallFraction < 1), {
+    code: 'fallFractionOutsideUnit',
+    params: {},
+  })
 }
 
 /** Checks the inputs; returns the load's two-stage vivacity law and the parameters to fit. */
@@ -265,9 +252,7 @@ interface Withheld {
 function heldReport(name: CurveParameter, cause: Withheld, start: number): CurveParameterReport {
   return {
     // the variance inflation shows why; no uncertainty of a parameter that is not fitted
-    ...(cause.from?.varianceInflation === undefined
-      ? {}
-      : { varianceInflation: cause.from.varianceInflation }),
+    ...(cause.from?.varianceInflation === undefined ? {} : { varianceInflation: cause.from.varianceInflation }),
     name,
     status: 'fixed',
     initial: start,
@@ -376,11 +361,7 @@ export function fitPressureCurve(
   trace: PressureHistory,
   options: CurveFitOptions = {},
 ): PressureCurveFit {
-  const {
-    traces,
-    warnings: _,
-    ...fit
-  } = fitPressureCurves(load, [{ charge: load.charge, trace }], options)
+  const { traces, warnings: _, ...fit } = fitPressureCurves(load, [{ charge: load.charge, trace }], options)
   const { window, residuals } = nth(traces, 0)
   return { ...fit, window, residuals }
 }
@@ -444,11 +425,7 @@ interface CurveProblem extends CurveLaw {
 const shiftScale = 1e-4
 
 /** Value of each parameter at the log parameters `theta` of the fitted ones, the start value for the others. */
-function curveValues(
-  base: CurveValues,
-  parameters: readonly CurveParameter[],
-  theta: readonly number[],
-): CurveValues {
+function curveValues(base: CurveValues, parameters: readonly CurveParameter[], theta: readonly number[]): CurveValues {
   const at = (k: number) => {
     const j = parameters.indexOf(nth(order, k))
     return nth(base, k) * (j < 0 ? 1 : Math.exp(nth(theta, j)))
@@ -488,11 +465,10 @@ function checkShots(shots: readonly ChargedTrace[]) {
     shots.every((s) => Number.isFinite(s.charge) && s.charge > 0),
     { code: 'chargeNotPositive', params: {} },
   )
-  need(
-    shots.every((s) => s.trace.sigma === undefined) ||
-      shots.every((s) => s.trace.sigma !== undefined),
-    { code: 'sigmaPartial', params: {} },
-  )
+  need(shots.every((s) => s.trace.sigma === undefined) || shots.every((s) => s.trace.sigma !== undefined), {
+    code: 'sigmaPartial',
+    params: {},
+  })
 }
 
 /** Each trace with its window from the start of the rise to `fallFraction` of the peak after it. */
@@ -515,15 +491,10 @@ function windowTraces(shots: readonly ChargedTrace[], fallFraction: number): Win
 
 /** Whether the traces lie at two or more charges with peaks that span enough to resolve the exponent. */
 const resolvesExponent = (traces: readonly WindowTrace[], warnings: readonly CurveWarning[]) =>
-  traces.some((t) => !sameCharge(t.charge, nth(traces, 0).charge)) &&
-  warnings.every((w) => w.reason !== 'narrowPeaks')
+  traces.some((t) => !sameCharge(t.charge, nth(traces, 0).charge)) && warnings.every((w) => w.reason !== 'narrowPeaks')
 
 /** Trace time at model time 0 at the start values, per trace: the model's rise meets the trace's. */
-function startShifts(
-  law: CurveLaw,
-  traces: readonly WindowTrace[],
-  options: CurveFitOptions,
-): number[] {
+function startShifts(law: CurveLaw, traces: readonly WindowTrace[], options: CurveFitOptions): number[] {
   return traces.map(({ charge, pick, window }) => {
     const start = interior(curveLoad(law, [], [], charge), options.options)
     if (!start.valid) throw new PowderFitError('invalid', { result: start })
@@ -540,11 +511,7 @@ function startShifts(
 }
 
 /** The checked inputs of a curve fit, its windows and its law restated at the traces' peak. */
-function curveProblem(
-  load: InteriorLoad,
-  shots: readonly ChargedTrace[],
-  options: CurveFitOptions,
-): CurveProblem {
+function curveProblem(load: InteriorLoad, shots: readonly ChargedTrace[], options: CurveFitOptions): CurveProblem {
   const { maxRelativeStandardUncertainty = 0.25 } = options
   const { maxIterations = 100, maxCondition = 1e3, fallFraction = 0.5 } = options
   const { burn, wanted } = nth(
@@ -592,12 +559,7 @@ function curveProblem(
 }
 
 /** `p` over the times `t` at `times` less `shift`, linear between the points; `times` rise. */
-function interpolated(
-  t: readonly number[],
-  p: readonly number[],
-  times: readonly number[],
-  shift: number,
-): number[] {
+function interpolated(t: readonly number[], p: readonly number[], times: readonly number[], shift: number): number[] {
   let i = 1
   return times.map((x) => {
     while (nth(t, i) < x - shift) i++
@@ -622,10 +584,7 @@ function evaluateTrace(
   }
   const t = run.points.map((p) => p.time)
   const shift = nth(problem.shift0, k) + shiftScale * nth(theta, parameters.length + k)
-  if (
-    nth(times, 0) - shift < 0 ||
-    (times.at(-1) ?? Number.NaN) - shift > (t.at(-1) ?? Number.NaN)
-  ) {
+  if (nth(times, 0) - shift < 0 || (times.at(-1) ?? Number.NaN) - shift > (t.at(-1) ?? Number.NaN)) {
     problem.rejected = 'window'
     return null
   }
@@ -659,17 +618,10 @@ const moves = (n: number, j: number, run: number) => j < n || j - n === run
 
 /** The failure of a candidate the fit cannot evaluate, with the last invalid run when that was the cause. */
 const unreachable = (problem: CurveProblem) =>
-  new PowderFitError(
-    'invalid',
-    problem.rejected && problem.rejected !== 'window' ? { result: problem.rejected } : {},
-  )
+  new PowderFitError('invalid', problem.rejected && problem.rejected !== 'window' ? { result: problem.rejected } : {})
 
 /** The least-squares fit of `parameters` and the time shifts from `zero`; throws when the start values are rejected. */
-function solveCurves(
-  problem: CurveProblem,
-  parameters: readonly CurveParameter[],
-  zero: number[],
-): LogFitResult {
+function solveCurves(problem: CurveProblem, parameters: readonly CurveParameter[], zero: number[]): LogFitResult {
   const n = parameters.length
   const first = evaluateCurves(problem, parameters, zero)
   if (!first) {
@@ -816,15 +768,13 @@ function fitHolding(problem: CurveProblem) {
       const done = attemptCurves(problem, current)
       const weak = done.reports.find((r) => r.name === 'exponent' && r.status === 'weak')
       // a lone exponent stays in the fit as `weak`: holding it would leave nothing to fit
-      if (weak && current.length > 1)
-        cause = { names: ['exponent'], reasons: weak.reasons, from: weak }
+      if (weak && current.length > 1) cause = { names: ['exponent'], reasons: weak.reasons, from: weak }
       else result = done
     } catch (e) {
       cause = withheld(e, current)
     }
     if (cause)
-      for (const name of cause.names)
-        held.set(name, heldReport(name, cause, nth(problem.base, order.indexOf(name))))
+      for (const name of cause.names) held.set(name, heldReport(name, cause, nth(problem.base, order.indexOf(name))))
     current = current.filter((p) => !held.has(p))
   }
   return { ...result, held }
@@ -907,11 +857,7 @@ function checkSpread(
 }
 
 /** The exponent fitted from `start` without each trace in turn, or undefined when a refit fails or holds the exponent. */
-function refits(
-  start: InteriorLoad,
-  shots: readonly ChargedTrace[],
-  options: CurveFitOptions,
-): number[] | undefined {
+function refits(start: InteriorLoad, shots: readonly ChargedTrace[], options: CurveFitOptions): number[] | undefined {
   const exponents: number[] = []
   for (let k = 0; k < shots.length; k++) {
     try {

@@ -22,27 +22,21 @@ const shape = /^([+-]?)([\d.,]+)(?:([eE])([+-]?\d{1,4}))?$/
 const grouped = (sep: string) => new RegExp(`^\\d{1,3}(?:\\${sep}\\d{3})+$`)
 
 const accepts = (x: number, { min, max, integer }: NumberRange) =>
-  (min === undefined || x >= min) &&
-  (max === undefined || x <= max) &&
-  (integer !== true || Number.isInteger(x))
+  (min === undefined || x >= min) && (max === undefined || x <= max) && (integer !== true || Number.isInteger(x))
 
 /** The canonical mantissa of digits with both marks: the last is the decimal mark, the other groups in threes. */
 function withBothMarks(body: string): string[] {
   const at = Math.max(body.lastIndexOf('.'), body.lastIndexOf(','))
   const group = body[at] === '.' ? ',' : '.'
   const [whole, fraction] = [body.slice(0, at), body.slice(at + 1)]
-  return grouped(group).test(whole) && /^\d*$/.test(fraction)
-    ? [`${whole.replaceAll(group, '')}.${fraction}`]
-    : []
+  return grouped(group).test(whole) && /^\d*$/.test(fraction) ? [`${whole.replaceAll(group, '')}.${fraction}`] : []
 }
 
 /** The readings of digits with one mark once: a decimal, and a group when the other mark stands before three digits. */
 function withOneMark(body: string, sep: string, own: DecimalMark): string[] {
   const [whole = '', fraction = ''] = body.split(sep)
   const decimal = `${whole}.${fraction}`
-  return sep !== own && fraction.length === 3 && /^[1-9]\d{0,2}$/.test(whole)
-    ? [decimal, whole + fraction]
-    : [decimal]
+  return sep !== own && fraction.length === 3 && /^[1-9]\d{0,2}$/.test(whole) ? [decimal, whole + fraction] : [decimal]
 }
 
 /** The canonical mantissas the digits and marks of `body` can be read as: none when they are no number, two (the decimal reading first) when a mark could be a decimal mark or a group. */
@@ -66,11 +60,7 @@ function settle(decimal: ParsedNumber, asGroup: ParsedNumber, range: NumberRange
 }
 
 /** Typed or pasted text with either mark, `own` the decimal mark of the language it was typed in: empty text is empty, anything that is no number (a unit, spaces) invalid, an exponent, a leading or trailing mark and a sign are read, with both marks the other must group digits in threes, and a repeated mark groups in threes, which the language's own decimal mark never does; every rule and the ambiguous `1,234` in `apps/docs/docs/translating.md`, "What a typed number means". */
-export function parseNumber(
-  input: string,
-  own: DecimalMark,
-  range: NumberRange = {},
-): ParsedNumber {
+export function parseNumber(input: string, own: DecimalMark, range: NumberRange = {}): ParsedNumber {
   const text = input.trim().replace('−', '-')
   if (text === '') return { kind: 'empty' }
   const [, sign = '', body = '', e = '', exp = ''] = shape.exec(text) ?? []

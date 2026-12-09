@@ -17,13 +17,7 @@ import {
   packCartridges,
   unpackCartridges,
 } from '../src/lib/cartridge-rows.ts'
-import {
-  inOverlay,
-  packPowders,
-  powderMatches,
-  unpackPowders,
-  userPowderRows,
-} from '../src/lib/powder-rows.ts'
+import { inOverlay, packPowders, powderMatches, unpackPowders, userPowderRows } from '../src/lib/powder-rows.ts'
 import { presetUnits } from '../src/lib/units.ts'
 import { defined } from './defined.ts'
 
@@ -43,8 +37,7 @@ it('searches the words of name, aliases and caliber', () => {
   expect(cartridgeMatches(c({}), '7,62 51')).toBe(true)
   expect(cartridgeMatches(c({}), 'lapua')).toBe(false)
   // the search finds the common caliber and the G1 in both units
-  for (const q of ['.308', '7.85', '.309', '6.5'])
-    expect(cartridgeMatches(c({}), q), q).toBe(q !== '6.5')
+  for (const q of ['.308', '7.85', '.309', '6.5']) expect(cartridgeMatches(c({}), q), q).toBe(q !== '6.5')
   expect(cartridgeMatches(c({ maxBulletDiameter: 6.72 }), '6.5 mm')).toBe(true)
 })
 
@@ -78,9 +71,7 @@ it('gives the cartridge cells in the preset units', () => {
 
 it('drops the leading zero of inch cells and prints a zero as 0', () => {
   const us = presetUnits('us')
-  expect(
-    cartridgeCells(c({ maxBulletDiameter: 0, caseLength: 12, cartridgeLength: 0.01 }), us),
-  ).toMatchObject({
+  expect(cartridgeCells(c({ maxBulletDiameter: 0, caseLength: 12, cartridgeLength: 0.01 }), us)).toMatchObject({
     maxBulletDiameter: '0',
     caseLength: '.472',
     cartridgeLength: '0',
@@ -101,8 +92,7 @@ it('packs cartridges without key names and back', () => {
   expect(unpackCartridges(packCartridges(rows))).toEqual(rows)
 })
 
-const fitted = (vivacity: number) =>
-  summary('x', vivacity).interior as NonNullable<PowderSummary['interior']>
+const fitted = (vivacity: number) => summary('x', vivacity).interior as NonNullable<PowderSummary['interior']>
 
 const summary = (
   id: string,
@@ -190,9 +180,7 @@ it('groups the powders without a curve by reason', () => {
   ])
   // the numbers stay with each powder, the sentence is the group's
   expect(defined(defined(groups[1]).powders[0]).detail).toBe('exponent 1.1')
-  expect(defined(defined(groups[2]).powders[0]).detail).toBe(
-    'vivacity 1 1/s, plus and minus 2 times 0.6',
-  )
+  expect(defined(defined(groups[2]).powders[0]).detail).toBe('vivacity 1 1/s, plus and minus 2 times 0.6')
 })
 
 it('builds the overlay from ?add= only: no preset, the ids in order, color slots by place', () => {
@@ -203,14 +191,7 @@ it('builds the overlay from ?add= only: no preset, the ids in order, color slots
     { id: 'b', slot: 1 },
     { id: 'c', slot: 2 },
   ])
-  expect(overlayFrom('?add=a,b,c,d,e,f,g', 6).map((p) => p.id)).toEqual([
-    'a',
-    'b',
-    'c',
-    'd',
-    'e',
-    'f',
-  ])
+  expect(overlayFrom('?add=a,b,c,d,e,f,g', 6).map((p) => p.id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
   // the list's Compare link round-trips
   expect(overlayHref([])).toBe('/powders/burn-rates')
   const href = overlayHref(['a', 'b'])

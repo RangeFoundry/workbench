@@ -1,13 +1,4 @@
-import {
-  Button,
-  Group,
-  NativeSelect,
-  SimpleGrid,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-} from '@mantine/core'
+import { Button, Group, NativeSelect, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { toSi } from '@rangefoundry/schema'
 import { Camera, Delete as DeleteIcon, Gauge, Trash } from 'lucide-react'
 import Link from '@/platform/link.tsx'
@@ -78,9 +69,7 @@ function RoundCount({ r }: { r: ReturnType<typeof useRangeMode> }) {
 
 /** A velocity with its unit, n/a without one. */
 const velocityText = (ms: number | undefined, system: UnitSystem, t: Translator['t']) =>
-  ms === undefined
-    ? t('n/a')
-    : `${formatNumber(system.velocity.fromSi(ms), 1)} ${system.velocity.symbol}`
+  ms === undefined ? t('n/a') : `${formatNumber(system.velocity.fromSi(ms), 1)} ${system.velocity.symbol}`
 
 /** The saved load to enter shots for, and what its name in the select may cut: its components. */
 function LoadChoice({ r }: { r: ReturnType<typeof useRangeMode> }) {
@@ -264,25 +253,12 @@ export function RangeMode() {
                     // the decimal key writes the mark of the language shown
                     const k = key === '.' ? decimalMark() : key
                     return (
-                      <Button
-                        key={key}
-                        type="button"
-                        variant="default"
-                        h={56}
-                        fz="xl"
-                        onClick={() => r.append(k)}
-                      >
+                      <Button key={key} type="button" variant="default" h={56} fz="xl" onClick={() => r.append(k)}>
                         {k}
                       </Button>
                     )
                   })}
-                  <Button
-                    type="button"
-                    variant="default"
-                    h={56}
-                    aria-label={t('Delete last digit')}
-                    onClick={r.erase}
-                  >
+                  <Button type="button" variant="default" h={56} aria-label={t('Delete last digit')} onClick={r.erase}>
                     <DeleteIcon size={24} aria-hidden="true" />
                   </Button>
                 </SimpleGrid>
@@ -308,9 +284,7 @@ export function RangeMode() {
                     <Group justify="space-between" wrap="nowrap">
                       <Text td={shot.excluded ? 'line-through' : undefined}>
                         {plainNumber(k + 1)}: {shown(shot.velocity.value)}
-                        {shot.excluded && (
-                          <span className="visually-hidden"> {t('(excluded)')}</span>
-                        )}
+                        {shot.excluded && <span className="visually-hidden"> {t('(excluded)')}</span>}
                       </Text>
                       <Button
                         variant={shot.excluded ? 'filled' : 'default'}
@@ -336,9 +310,7 @@ export function RangeMode() {
                   <Button
                     variant="default"
                     mih={target}
-                    onClick={() =>
-                      r.lastWeather && void r.keep({ weather: r.lastWeather, note: r.note })
-                    }
+                    onClick={() => r.lastWeather && void r.keep({ weather: r.lastWeather, note: r.note })}
                   >
                     {t('Copy the conditions of the last step')}
                   </Button>

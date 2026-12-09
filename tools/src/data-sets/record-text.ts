@@ -1,5 +1,5 @@
 /** Width at which the repository's Biome breaks a line. */
-const lineWidth = 100
+const lineWidth = 120
 
 /** `value` laid out from `head`, the text before it on its line, at the indentation `indent`. */
 function layout(value: unknown, indent: string, head: string): string {

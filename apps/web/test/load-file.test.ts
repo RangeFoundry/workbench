@@ -73,9 +73,7 @@ describe('load-file formats', () => {
       formats,
     )
     expect(records).toEqual([load, load])
-    expect(
-      notes.map((n) => ({ name: n.name(english.t), note: n.note(english.t, linguiOf('en')) })),
-    ).toEqual([
+    expect(notes.map((n) => ({ name: n.name(english.t), note: n.note(english.t, linguiOf('en')) }))).toEqual([
       {
         name: 'a.txt',
         note: 'The date is not in the file. Not read: primer, lot.',

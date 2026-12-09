@@ -47,15 +47,9 @@ function reportSaid(report: ImportReport, { t, tn }: Translator) {
     invalid:
       invalid.added + invalid.kept + invalid.unstorable > 0
         ? `${[
-            tn(
-              invalid.added,
-              '{count} invalid record restored',
-              '{count} invalid records restored',
-            ),
-            invalid.kept > 0 &&
-              t('{count} left out because a browser record has their id', { count: invalid.kept }),
-            invalid.unstorable > 0 &&
-              t('{count} left out without a text id', { count: invalid.unstorable }),
+            tn(invalid.added, '{count} invalid record restored', '{count} invalid records restored'),
+            invalid.kept > 0 && t('{count} left out because a browser record has their id', { count: invalid.kept }),
+            invalid.unstorable > 0 && t('{count} left out without a text id', { count: invalid.unstorable }),
           ]
             .filter(Boolean)
             .join(', ')}.`
@@ -158,17 +152,12 @@ export function exportNotes(
     s.kind === 'targetSheet' && left.includes(s.data.photo ?? '') ? [s.name] : [],
   )
   const photos = without.length
-    ? t(
-        'Left out for the file size limit: the photos of {names}. Save on a sheet keeps its photo.',
-        { names: without.join(', ') },
-      )
+    ? t('Left out for the file size limit: the photos of {names}. Save on a sheet keeps its photo.', {
+        names: without.join(', '),
+      })
     : ''
   const raw = invalid.length
-    ? tn(
-        invalid.length,
-        '{count} invalid record is in it as stored.',
-        '{count} invalid records are in it as stored.',
-      )
+    ? tn(invalid.length, '{count} invalid record is in it as stored.', '{count} invalid records are in it as stored.')
     : ''
   return [raw, photos].filter(Boolean).join(' ')
 }

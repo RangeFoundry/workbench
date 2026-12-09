@@ -191,35 +191,21 @@ function dormandPrinceStep(run: Integration, t: number, y: Float64Array, h: numb
   f(t + c2 * h, tmp, k2)
   for (let i = 0; i < n; i++) tmp[i] = el(y, i) + h * (a31 * el(k1, i) + a32 * el(k2, i))
   f(t + c3 * h, tmp, k3)
-  for (let i = 0; i < n; i++)
-    tmp[i] = el(y, i) + h * (a41 * el(k1, i) + a42 * el(k2, i) + a43 * el(k3, i))
+  for (let i = 0; i < n; i++) tmp[i] = el(y, i) + h * (a41 * el(k1, i) + a42 * el(k2, i) + a43 * el(k3, i))
   f(t + c4 * h, tmp, k4)
   for (let i = 0; i < n; i++)
     tmp[i] = el(y, i) + h * (a51 * el(k1, i) + a52 * el(k2, i) + a53 * el(k3, i) + a54 * el(k4, i))
   f(t + c5 * h, tmp, k5)
   for (let i = 0; i < n; i++)
-    tmp[i] =
-      el(y, i) +
-      h * (a61 * el(k1, i) + a62 * el(k2, i) + a63 * el(k3, i) + a64 * el(k4, i) + a65 * el(k5, i))
+    tmp[i] = el(y, i) + h * (a61 * el(k1, i) + a62 * el(k2, i) + a63 * el(k3, i) + a64 * el(k4, i) + a65 * el(k5, i))
   f(t + h, tmp, k6)
   for (let i = 0; i < n; i++)
-    out[i] =
-      el(y, i) +
-      h * (a71 * el(k1, i) + a73 * el(k3, i) + a74 * el(k4, i) + a75 * el(k5, i) + a76 * el(k6, i))
+    out[i] = el(y, i) + h * (a71 * el(k1, i) + a73 * el(k3, i) + a74 * el(k4, i) + a75 * el(k5, i) + a76 * el(k6, i))
   f(t + h, out, k7)
   return rms(n, (i) => {
     const err =
-      h *
-      (e1 * el(k1, i) +
-        e3 * el(k3, i) +
-        e4 * el(k4, i) +
-        e5 * el(k5, i) +
-        e6 * el(k6, i) +
-        e7 * el(k7, i))
-    return (
-      err /
-      (absoluteTolerance + relativeTolerance * Math.max(Math.abs(el(y, i)), Math.abs(el(out, i))))
-    )
+      h * (e1 * el(k1, i) + e3 * el(k3, i) + e4 * el(k4, i) + e5 * el(k5, i) + e6 * el(k6, i) + e7 * el(k7, i))
+    return err / (absoluteTolerance + relativeTolerance * Math.max(Math.abs(el(y, i)), Math.abs(el(out, i))))
   })
 }
 
@@ -240,31 +226,18 @@ function startingStep(run: Integration, t: number, y: Float64Array): number {
 }
 
 /** Dense output of the step of size h from y to ynew: the state at the step fraction s. */
-function denseOutput(
-  work: Work,
-  y: Float64Array,
-  ynew: Float64Array,
-  h: number,
-): (s: number) => Float64Array {
+function denseOutput(work: Work, y: Float64Array, ynew: Float64Array, h: number): (s: number) => Float64Array {
   const { n, k1, k3, k4, k5, k6, k7, r2, r3, r4, r5 } = work
   for (let i = 0; i < n; i++) {
     r2[i] = el(ynew, i) - el(y, i)
     r3[i] = h * el(k1, i) - el(r2, i)
     r4[i] = el(r2, i) - h * el(k7, i) - el(r3, i)
-    r5[i] =
-      h *
-      (d1 * el(k1, i) +
-        d3 * el(k3, i) +
-        d4 * el(k4, i) +
-        d5 * el(k5, i) +
-        d6 * el(k6, i) +
-        d7 * el(k7, i))
+    r5[i] = h * (d1 * el(k1, i) + d3 * el(k3, i) + d4 * el(k4, i) + d5 * el(k5, i) + d6 * el(k6, i) + d7 * el(k7, i))
   }
   return (s: number): Float64Array => {
     const out = new Float64Array(n)
     for (let i = 0; i < n; i++)
-      out[i] =
-        el(y, i) + s * (el(r2, i) + (1 - s) * (el(r3, i) + s * (el(r4, i) + (1 - s) * el(r5, i))))
+      out[i] = el(y, i) + s * (el(r2, i) + (1 - s) * (el(r3, i) + s * (el(r4, i) + (1 - s) * el(r5, i))))
     return out
   }
 }
@@ -338,8 +311,7 @@ function checkStepLimits(steps: number, options: Rk45Options) {
 /** The events whose function changed sign over the step, in the direction they watch. */
 function crossedEvents(events: readonly Rk45Event[], gPrev: number[], gNew: number[]) {
   const crossed: number[] = []
-  for (const [i, event] of events.entries())
-    if (crosses(nth(gPrev, i), nth(gNew, i), event.direction)) crossed.push(i)
+  for (const [i, event] of events.entries()) if (crosses(nth(gPrev, i), nth(gNew, i), event.direction)) crossed.push(i)
   return crossed
 }
 
@@ -365,8 +337,7 @@ function growFactor(err: number, rejected: boolean) {
 
 /** The step size `h`, or `InputError` when it is below `minStep`. */
 function checkMinStep(h: number) {
-  if (h < minStep)
-    throw new InputError({ code: 'stepSizeBelowMinimum', params: { step: h, min: minStep } })
+  if (h < minStep) throw new InputError({ code: 'stepSizeBelowMinimum', params: { step: h, min: minStep } })
   return h
 }
 

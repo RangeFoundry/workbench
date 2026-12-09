@@ -53,12 +53,7 @@ function Statuses({ lines, fit }: { lines: ParameterLine[]; fit: boolean }) {
       columns={
         fit
           ? [t('Parameter'), t('Status'), t('Value'), t('Interval'), t('Standard error')]
-          : [
-              t('Parameter'),
-              t('Status'),
-              t('Standard error'),
-              t('Interval around the nominal value'),
-            ]
+          : [t('Parameter'), t('Status'), t('Standard error'), t('Interval around the nominal value')]
       }
     >
       {lines.map((l) => (
@@ -94,11 +89,7 @@ function StoreFit({
   // a second click before the write ends would append the same result twice
   const [pending, setPending] = useState(false)
   if (!target)
-    return (
-      <p className="note">
-        {t('Choose a firearm and sight above to store the result with its strings.')}
-      </p>
-    )
+    return <p className="note">{t('Choose a firearm and sight above to store the result with its strings.')}</p>
   const store = () => {
     if (pending) return
     const end = (outcome: StoreOutcome) => {
@@ -125,10 +116,9 @@ function StoreFit({
   const done = stored?.fit === fit ? stored.outcome : undefined
   const text = (outcome: StoreOutcome) => {
     if (typeof outcome === 'object')
-      return t(
-        'Not stored: the browser store refused it. {reason} Free browser storage and try again.',
-        { reason: outcome.error },
-      )
+      return t('Not stored: the browser store refused it. {reason} Free browser storage and try again.', {
+        reason: outcome.error,
+      })
     switch (outcome) {
       case 'stored':
         return t('Stored with {configuration}, with its strings.', { configuration: target.label })
@@ -184,9 +174,7 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
   const [zeroOffset, setZeroOffset] = useState(false)
   const [plan, setPlan] = useState<Shown<TruingPlan>>()
   const [fit, setFit] = useState<Shown<RangeStringFit>>()
-  const click =
-    typedClick ??
-    (nominal.click === undefined ? '' : roundedFieldText('correction', system, nominal.click))
+  const click = typedClick ?? (nominal.click === undefined ? '' : roundedFieldText('correction', system, nominal.click))
   const inputs = { rows, chrono, click, dispersion, fitZeroOffset: zeroOffset, system }
   const symbol = system.correction.symbol
   const offset = system.lineOfSightOffset.symbol
@@ -197,24 +185,17 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
   }
   const setRow = (i: number, patch: Partial<TruingRow>) =>
     edit(() => setRows((all) => all.map((r, k) => (k === i ? { ...r, ...patch } : r))))
-  const setChronoField = (patch: Partial<TruingChrono>) =>
-    edit(() => setChrono((c) => ({ ...c, ...patch })))
+  const setChronoField = (patch: Partial<TruingChrono>) => edit(() => setChrono((c) => ({ ...c, ...patch })))
   const shown = <T,>(s: Shown<T> | undefined) =>
     s?.shot === nominal.shot && (s.t === t || 'answer' in s.attempt) ? s.attempt : undefined
   const planned = shown(plan)
   const fitted = shown(fit)
-  const planLines =
-    planned && 'answer' in planned
-      ? parameterLines(planned.answer.parameters, system, t)
-      : undefined
-  const fitLines =
-    fitted && 'answer' in fitted ? parameterLines(fitted.answer.parameters, system, t) : undefined
+  const planLines = planned && 'answer' in planned ? parameterLines(planned.answer.parameters, system, t) : undefined
+  const fitLines = fitted && 'answer' in fitted ? parameterLines(fitted.answer.parameters, system, t) : undefined
   const cell = (i: number, key: keyof TruingRow, name: string, unit: string) => (
     <TextInput
       aria-label={
-        unit
-          ? t('{name}, row {n} ({unit})', { name, n: i + 1, unit })
-          : t('{name}, row {n}', { name, n: i + 1 })
+        unit ? t('{name}, row {n} ({unit})', { name, n: i + 1, unit }) : t('{name}, row {n}', { name, n: i + 1 })
       }
       inputMode="decimal"
       value={rows[i]?.[key] ?? ''}
@@ -257,10 +238,9 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
         />
       </div>
       <p className="note">
-        {t(
-          'Mean and deviation of an impact are its height above the line of sight in {unit}, of a dial in clicks.',
-          { unit: offset },
-        )}
+        {t('Mean and deviation of an impact are its height above the line of sight in {unit}, of a dial in clicks.', {
+          unit: offset,
+        })}
       </p>
       <PanelTable
         label={t('Range string')}
@@ -285,14 +265,7 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
             <td>{cell(i, 'range', t('Distance'), system.range.symbol)}</td>
             <td>{cell(i, 'shots', t('Shots'), '')}</td>
             <td>{cell(i, 'mean', t('Mean'), r.kind === 'impact' ? offset : t('clicks'))}</td>
-            <td>
-              {cell(
-                i,
-                'deviation',
-                t('Deviation of one shot'),
-                r.kind === 'impact' ? offset : t('clicks'),
-              )}
-            </td>
+            <td>{cell(i, 'deviation', t('Deviation of one shot'), r.kind === 'impact' ? offset : t('clicks'))}</td>
           </tr>
         ))}
       </PanelTable>
@@ -300,11 +273,7 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
         {(
           [
             ['shots', t('Chronograph readings'), t('Chronograph readings')],
-            [
-              'mean',
-              t('Chronograph mean'),
-              t('Chronograph mean ({unit})', { unit: system.velocity.symbol }),
-            ],
+            ['mean', t('Chronograph mean'), t('Chronograph mean ({unit})', { unit: system.velocity.symbol })],
             [
               'deviation',
               t('Chronograph deviation'),
@@ -324,17 +293,11 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
       <div className="truing-actions">
         <Button
           variant="default"
-          onClick={() =>
-            setPlan({ shot: nominal.shot, t, attempt: planSession(nominal.shot, inputs, t) })
-          }
+          onClick={() => setPlan({ shot: nominal.shot, t, attempt: planSession(nominal.shot, inputs, t) })}
         >
           {t('Plan')}
         </Button>
-        <Button
-          onClick={() =>
-            setFit({ shot: nominal.shot, t, attempt: fitSession(nominal.shot, inputs, t) })
-          }
-        >
+        <Button onClick={() => setFit({ shot: nominal.shot, t, attempt: fitSession(nominal.shot, inputs, t) })}>
           {t('Fit')}
         </Button>
         <Button variant="subtle" onClick={() => edit(() => setRows((all) => [...all, blankRow()]))}>
@@ -349,8 +312,7 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
         </Button>
       </div>
       <p role="status" className="visually-hidden">
-        {planLines && countText(t('Plan'), planLines, t)}{' '}
-        {fitLines && countText(t('Fit'), fitLines, t)}
+        {planLines && countText(t('Plan'), planLines, t)} {fitLines && countText(t('Fit'), fitLines, t)}
       </p>
       {planned && 'problem' in planned && (
         <p role="alert" className="error-text">
@@ -374,14 +336,9 @@ export function TruingSession({ nominal, system }: { nominal: TruingNominal; sys
           ))}
           {fitted.answer.confounded.length > 0 && (
             <p className="note">
-              {t(
-                'Not separable from each other: {list}. Add distances, a dial row or a chronograph.',
-                {
-                  list: fitted.answer.confounded
-                    .map((n) => t(parameterLabels[n].inline))
-                    .join(', '),
-                },
-              )}
+              {t('Not separable from each other: {list}. Add distances, a dial row or a chronograph.', {
+                list: fitted.answer.confounded.map((n) => t(parameterLabels[n].inline)).join(', '),
+              })}
             </p>
           )}
           <StoreFit

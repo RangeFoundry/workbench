@@ -43,10 +43,7 @@ const powder = (id: string, manufacturer: string, name: string): Powder => ({
 
 const base = {
   ...bundle,
-  powders: [
-    ...bundle.powders,
-    { ...powder('example-c-n140', 'example-c', 'N140'), aliases: ['Old Forty'] },
-  ],
+  powders: [...bundle.powders, { ...powder('example-c-n140', 'example-c', 'N140'), aliases: ['Old Forty'] }],
 }
 
 const built = buildSetCatalogue(
@@ -102,10 +99,7 @@ describe('a catalogue opened with a data set', () => {
   })
 
   it('finds the built-in records a set row is a related entry of', () => {
-    const related = [...built.index.bullets, ...built.index.powders].map((r) => [
-      r.item.id,
-      r.related,
-    ])
+    const related = [...built.index.bullets, ...built.index.powders].map((r) => [r.item.id, r.related])
     expect(related).toEqual([
       ['tst-example-a-alpha', ['example-a-1']],
       ['tst-example-a-zulu', undefined],

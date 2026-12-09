@@ -129,18 +129,12 @@ describe('fieldError', () => {
     expect(fieldError(length, at(''), metric, en)).toBeUndefined()
     expect(fieldError(length, undefined, metric, en)).toBeUndefined()
     expect(fieldError(length, at('  '), metric, en)).toBeUndefined()
-    expect(fieldError({ ...length, required: true }, at(' '), metric, en)).toBe(
-      'Enter a number for Length.',
-    )
-    expect(fieldError({ ...length, required: true }, undefined, metric, en)).toBe(
-      'Enter a number for Length.',
-    )
+    expect(fieldError({ ...length, required: true }, at(' '), metric, en)).toBe('Enter a number for Length.')
+    expect(fieldError({ ...length, required: true }, undefined, metric, en)).toBe('Enter a number for Length.')
   })
 
   it('names text that is no number, and both readings of an ambiguous one', () => {
-    expect(fieldError(length, { text: 'abc', si: undefined }, metric, en)).toBe(
-      'Enter a number for Length.',
-    )
+    expect(fieldError(length, { text: 'abc', si: undefined }, metric, en)).toBe('Enter a number for Length.')
     expect(fieldError(open, { text: '1,234', si: undefined }, metric, en)).toBe(
       'Ambiguous: write 1.234 for a decimal or 1234 for a whole number.',
     )
@@ -163,13 +157,9 @@ describe('fieldError', () => {
       quantity: 'length',
       positive: true,
     }
-    expect(fieldError(positive, at('0', positive), metric, en)).toBe(
-      'Length must be greater than 0 mm.',
-    )
+    expect(fieldError(positive, at('0', positive), metric, en)).toBe('Length must be greater than 0 mm.')
     expect(fieldError(positive, at('0.001', positive), metric, en)).toBeUndefined()
-    expect(
-      fieldError({ ...positive, positive: false }, at('0', positive), metric, en),
-    ).toBeUndefined()
+    expect(fieldError({ ...positive, positive: false }, at('0', positive), metric, en)).toBeUndefined()
     const count: FieldSpec = {
       key: 'n',
       label: { id: 'test.shots', message: 'Shots' },

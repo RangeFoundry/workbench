@@ -3,14 +3,7 @@ import type { Powder } from '@rangefoundry/schema'
 import Link from '@/platform/link.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
-import {
-  classifyPowder,
-  defaultWindow,
-  isFitted,
-  meanRate,
-  type RateDomain,
-  vivacityUnit,
-} from '../lib/burn-rate.ts'
+import { classifyPowder, defaultWindow, isFitted, meanRate, type RateDomain, vivacityUnit } from '../lib/burn-rate.ts'
 import type { ManufacturerNames } from '../lib/manufacturers.ts'
 import type { FieldRow } from '../lib/record-fields.ts'
 import { verbatim } from '../lib/wording.ts'

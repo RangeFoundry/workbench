@@ -37,10 +37,7 @@ const text: Record<string, string> = {
 }
 
 const values = Object.fromEntries(
-  interiorFields.map((f) => [
-    f.key,
-    fieldValueFromText(f.quantity, presetUnits('metric-grams'), text[f.key] ?? '').si,
-  ]),
+  interiorFields.map((f) => [f.key, fieldValueFromText(f.quantity, presetUnits('metric-grams'), text[f.key] ?? '').si]),
 )
 
 it('converts the display units to SI', () => {
@@ -76,16 +73,12 @@ it('adds the cartridge only when one is chosen', () => {
 })
 
 it('names a missing field', () => {
-  expect(() => interiorBody({ ...values, charge: undefined })).toThrow(
-    expect.objectContaining({ field: 'charge' }),
-  )
+  expect(() => interiorBody({ ...values, charge: undefined })).toThrow(expect.objectContaining({ field: 'charge' }))
 })
 
 it('names a refused field by its label in the language of i18n', () => {
   const own = setupI18n({ locale: 'de', messages: { de: { 'interiorInput.charge': 'Qx' } } })
-  expect(() =>
-    interiorBody({ ...values, charge: undefined }, undefined, undefined, undefined, own),
-  ).toThrow(
+  expect(() => interiorBody({ ...values, charge: undefined }, undefined, undefined, undefined, own)).toThrow(
     expect.objectContaining({ issue: expect.objectContaining({ params: { field: 'Qx' } }) }),
   )
 })
@@ -96,18 +89,14 @@ it('sends the two-stage form when a, m, q and z1 are set, the constant form when
     form: { kind: 'twoStage', a: 0.8, m: 0.5, q: 0.5, z1: 0.8 },
   })
   expect(interiorBody(values).load.propellant.burn).toMatchObject({ form: { kind: 'constant' } })
-  expect(() => interiorBody({ ...values, formA: 0.8 })).toThrow(
-    expect.objectContaining({ field: 'formM' }),
-  )
+  expect(() => interiorBody({ ...values, formA: 0.8 })).toThrow(expect.objectContaining({ field: 'formM' }))
 })
 
 it('flags the empty burn form fields of a partly filled form', () => {
   expect(burnFormError({ formA: 0 }, 'formM', english.t)).toMatch(/burn form/)
   expect(burnFormError({ formA: 0 }, 'formA', english.t)).toBeUndefined()
   expect(burnFormError({}, 'formM', english.t)).toBeUndefined()
-  expect(
-    burnFormError({ formA: 0, formM: 1, formQ: 0, formZ1: 1 }, 'formM', english.t),
-  ).toBeUndefined()
+  expect(burnFormError({ formA: 0, formM: 1, formQ: 0, formZ1: 1 }, 'formM', english.t)).toBeUndefined()
 })
 
 it('has the fields core reads for a load file (POST /interior/load-file)', () => {
@@ -141,12 +130,8 @@ it('points a run at the Length field while the chosen bullet has no length', () 
 it('points a run at the capacity entry or the cartridge choice for what the cartridge lacks', () => {
   const run = { noCapacity: false, volume: undefined, resistanceLaw: true }
   // a record without a capacity: the capacity entry, until a volume is typed
-  expect(cartridgeNeededKey({ ...run, chosen: 'record', noCapacity: true })).toBe(
-    'measuredWaterCapacity',
-  )
-  expect(
-    cartridgeNeededKey({ ...run, chosen: 'record', noCapacity: true, volume: 3.2e-6 }),
-  ).toBeUndefined()
+  expect(cartridgeNeededKey({ ...run, chosen: 'record', noCapacity: true })).toBe('measuredWaterCapacity')
+  expect(cartridgeNeededKey({ ...run, chosen: 'record', noCapacity: true, volume: 3.2e-6 })).toBeUndefined()
   expect(cartridgeNeededKey({ ...run, chosen: 'record' })).toBeUndefined()
   // a design has no CIP record for the bore-resistance law: the cartridge choice
   expect(cartridgeNeededKey({ ...run, chosen: 'design' })).toBe('cartridge')

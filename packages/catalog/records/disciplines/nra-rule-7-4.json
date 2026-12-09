@@ -29,16 +29,7 @@
       {
         "source": "nra-high-power-rifle-rules-2026",
         "page": "Rule 7.4, p. 19 (PDF p. 23)",
-        "fields": [
-          "federation",
-          "name",
-          "section",
-          "page",
-          "distance",
-          "category",
-          "rules.firearm",
-          "rules.positions"
-        ],
+        "fields": ["federation", "name", "section", "page", "distance", "category", "rules.firearm", "rules.positions"],
         "note": "The rule book covers high power rifle matches; the row prints position, number of shots (10 or 20), type of fire, distance and target."
       },
       {

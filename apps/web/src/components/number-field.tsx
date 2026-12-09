@@ -14,13 +14,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
-import {
-  decimalMark,
-  localizeNumber,
-  type NumberRange,
-  type ParsedNumber,
-  parseNumber,
-} from '../i18n/number.ts'
+import { decimalMark, localizeNumber, type NumberRange, type ParsedNumber, parseNumber } from '../i18n/number.ts'
 import { ambiguousMessage } from '../lib/ambiguous-number.ts'
 import {
   type FieldSpec,
@@ -86,12 +80,7 @@ function UnitSwitch({
       next: next.symbol,
     })
     return (
-      <UnstyledButton
-        className="field-unit-switch"
-        aria-label={name}
-        title={name}
-        onClick={() => onPick(id)}
-      >
+      <UnstyledButton className="field-unit-switch" aria-label={name} title={name} onClick={() => onPick(id)}>
         {unit.symbol}
       </UnstyledButton>
     )
@@ -135,18 +124,9 @@ function FieldMarker({
   return (
     <>
       {flag && Icon && (
-        <Tooltip
-          label={flag.text}
-          multiline
-          maw={280}
-          events={{ hover: true, focus: false, touch: true }}
-        >
+        <Tooltip label={flag.text} multiline maw={280} events={{ hover: true, focus: false, touch: true }}>
           <span className={`field-flag field-flag-${flag.kind}`}>
-            <Icon
-              size={16}
-              fill={flag.kind === 'exceeded' ? 'currentColor' : 'none'}
-              aria-hidden="true"
-            />
+            <Icon size={16} fill={flag.kind === 'exceeded' ? 'currentColor' : 'none'} aria-hidden="true" />
           </span>
         </Tooltip>
       )}
@@ -346,10 +326,7 @@ function FieldInput({
       if (was.start !== null && el.selectionStart !== null) el.setSelectionRange(was.start, was.end)
     }
     return () => {
-      focused.current =
-        el === document.activeElement
-          ? { start: el.selectionStart, end: el.selectionEnd }
-          : undefined
+      focused.current = el === document.activeElement ? { start: el.selectionStart, end: el.selectionEnd } : undefined
     }
   }, [])
   if (quantity === 'twist' || comma || signed)
@@ -417,13 +394,7 @@ function nudgeOf(
 ) {
   const { step } = unit
   if (stepper === undefined || step === undefined || si === undefined) return
-  const next = steppedValue(
-    unit.fromSi(si),
-    stepper === true ? step : unit.fromSi(stepper),
-    step,
-    dir,
-    range,
-  )
+  const next = steppedValue(unit.fromSi(si), stepper === true ? step : unit.fromSi(stepper), step, dir, range)
   return next === undefined ? undefined : () => apply(next)
 }
 
@@ -549,16 +520,13 @@ export function NumberField({
   const range = rangeOf(spec)
   const label = shown[spec.quantity].symbol
   const symbol = unit === 'none' ? '' : label
-  const at = <T,>(v: OfShown<T>): T =>
-    typeof v === 'function' ? (v as (s: UnitSystem) => T)(shown) : v
+  const at = <T,>(v: OfShown<T>): T => (typeof v === 'function' ? (v as (s: UnitSystem) => T)(shown) : v)
   const helpText = help ? help(shown) : spec.help && specText(spec.help, i18n)
   const markText = at(mark)
   const actionText = action && at(action.text)
   const shownFlag = flagBeside(action, flag)
   const markers = (action ? 1 : 0) + (shownFlag ? 1 : 0)
-  const marker = markers ? (
-    <FieldMarker action={action} actionText={actionText} flag={shownFlag} />
-  ) : undefined
+  const marker = markers ? <FieldMarker action={action} actionText={actionText} flag={shownFlag} /> : undefined
   const describedBy = describedByOf(helpText, markText, flag, hint)
   const units = unitList(spec.quantity)
   const switchable = unit === 'switch' && units.length > 1
@@ -608,23 +576,16 @@ export function NumberField({
     ...containerProps(
       beside,
       stepper !== undefined &&
-        ((input: ReactNode) => (
-          <Stepper label={specLabel} down={nudge(-1)} up={nudge(1)} input={input} said={said} />
-        )),
+        ((input: ReactNode) => <Stepper label={specLabel} down={nudge(-1)} up={nudge(1)} input={input} said={said} />),
     ),
   }
   const change = (raw: string, typed: boolean) => {
-    const v = typed
-      ? typedFieldValue(spec.quantity, shown, raw, range)
-      : fieldValueFromText(spec.quantity, shown, raw)
+    const v = typed ? typedFieldValue(spec.quantity, shown, raw, range) : fieldValueFromText(spec.quantity, shown, raw)
     setRefused(undefined)
     if (typed) setSaid('')
     setDraft(typed && raw !== localizeNumber(v.text) ? { raw, text: v.text } : undefined)
     if (!own) return onChange(v)
-    const next =
-      v.si === undefined
-        ? { value: v, typed: undefined }
-        : pickedTyped(spec.quantity, system, shown, v.text)
+    const next = v.si === undefined ? { value: v, typed: undefined } : pickedTyped(spec.quantity, system, shown, v.text)
     setPick(pick && { ...pick, typed: next.typed })
     onChange(next.value)
   }

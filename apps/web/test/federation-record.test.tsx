@@ -10,9 +10,7 @@ const row = { id: 'issf-10m-air-rifle', name: '10m Air Rifle', distanceM: 10, fa
 it('leaves out the Number column where no discipline has a number', () => {
   const plain = render(<FederationDisciplines rows={[row]} listHref="/disciplines" />)
   expect(plain).not.toContain('>Number</th>')
-  const numbered = render(
-    <FederationDisciplines rows={[row, { ...row, id: 'b', number: '1.10' }]} listHref="/d" />,
-  )
+  const numbered = render(<FederationDisciplines rows={[row, { ...row, id: 'b', number: '1.10' }]} listHref="/d" />)
   expect(numbered).toContain('>Number</th>')
   expect(numbered.match(/<tr/g)).toHaveLength(3)
 })

@@ -220,19 +220,13 @@ describe('publishedLoads charges, sources and provenance', () => {
   })
 
   it('keeps a start charge above the maximum charge as printed (a data:validate warning)', () => {
-    expect(
-      publishedLoad.safeParse({ ...load, charges: [charge('start', 4), charge('max', 3)] }).success,
-    ).toBe(true)
+    expect(publishedLoad.safeParse({ ...load, charges: [charge('start', 4), charge('max', 3)] }).success).toBe(true)
   })
 
   it('names a source of the file that exists, and none in a file without provenance', () => {
     expectIssueAt(publishedLoads, { ...file, loads: [{ ...load, source: 2 }] }, 'loads.0.source')
     const { provenance: _p, ...unsourced } = file
-    expectIssueAt(
-      publishedLoads,
-      { ...unsourced, loads: [{ ...load, source: 0 }] },
-      'loads.0.source',
-    )
+    expectIssueAt(publishedLoads, { ...unsourced, loads: [{ ...load, source: 0 }] }, 'loads.0.source')
   })
 
   it('needs a cartridge reference, a maker and who produced the loads', () => {
@@ -240,19 +234,11 @@ describe('publishedLoads charges, sources and provenance', () => {
       const { [key]: _gone, ...rest } = file as Record<string, unknown>
       expectIssueAt(publishedLoads, rest, key)
     }
-    expectIssueAt(
-      publishedLoads,
-      { ...file, cartridge: 'user:0b0e1a5e-0f45-4f4e-8f4c-1d3a2b4c5d6e' },
-      'cartridge',
-    )
+    expectIssueAt(publishedLoads, { ...file, cartridge: 'user:0b0e1a5e-0f45-4f4e-8f4c-1d3a2b4c5d6e' }, 'cartridge')
   })
 
   it('needs published provenance with the maker as publisher, URL, retrieval date and origin', () => {
-    expectIssueAt(
-      publishedLoads,
-      { ...file, provenance: { kind: 'measured', sources: [source] } },
-      'provenance.kind',
-    )
+    expectIssueAt(publishedLoads, { ...file, provenance: { kind: 'measured', sources: [source] } }, 'provenance.kind')
     for (const key of ['publisher', 'url', 'retrieved', 'origin']) {
       const { [key]: _gone, ...rest } = source as Record<string, unknown>
       expectIssueAt(publishedLoads, withSources(rest), `provenance.sources.0.${key}`)
@@ -268,14 +254,8 @@ describe('publishedLoads terms and primers', () => {
       terms: 'https://example.org/terms',
     }
     expect(publishedLoads.safeParse(withSources(own)).success).toBe(true)
-    expect(
-      publishedLoads.safeParse(withSources({ ...source, terms: 'Free for private use.' })).success,
-    ).toBe(true)
-    expectIssueAt(
-      publishedLoads,
-      withSources({ ...source, license: 'CC-BY-4.0' }),
-      'provenance.sources.0.license',
-    )
+    expect(publishedLoads.safeParse(withSources({ ...source, terms: 'Free for private use.' })).success).toBe(true)
+    expectIssueAt(publishedLoads, withSources({ ...source, license: 'CC-BY-4.0' }), 'provenance.sources.0.license')
     expectIssueAt(
       publishedLoads,
       withSources({ ...source, license: 'LicenseRef-Example-Powder' }),
@@ -284,24 +264,14 @@ describe('publishedLoads terms and primers', () => {
   })
 
   it('keeps the primer as printed: size and records are optional, the text is not', () => {
-    expect(publishedLoad.safeParse({ ...load, primer: { printed: 'Large Rifle' } }).success).toBe(
-      true,
-    )
+    expect(publishedLoad.safeParse({ ...load, primer: { printed: 'Large Rifle' } }).success).toBe(true)
     expectIssueAt(publishedLoad, { ...load, primer: { size: 'large-rifle' } }, 'primer.printed')
-    expectIssueAt(
-      publishedLoad,
-      { ...load, primer: { printed: 'x', records: [] } },
-      'primer.records',
-    )
+    expectIssueAt(publishedLoad, { ...load, primer: { printed: 'x', records: [] } }, 'primer.records')
     expectIssueAt(
       publishedLoad,
       { ...load, primer: { printed: 'x', records: ['demo-primer-101'] } },
       'primer.records.0',
     )
-    expectIssueAt(
-      publishedLoad,
-      { ...load, primer: { printed: 'x', size: 'medium' } },
-      'primer.size',
-    )
+    expectIssueAt(publishedLoad, { ...load, primer: { printed: 'x', size: 'medium' } }, 'primer.size')
   })
 })

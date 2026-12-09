@@ -46,9 +46,7 @@ const faceDistances = (f: Pick<Face, 'events'>) =>
 
 /** The list row of a face; `mappings` of every face, counted by distinct discipline. */
 export function targetFaceRow(f: Face, mappings: readonly MappingSummary[]): TargetFaceRow {
-  const disciplineIds = [
-    ...new Set(mappings.filter((m) => m.face === f.id).map((m) => m.discipline)),
-  ]
+  const disciplineIds = [...new Set(mappings.filter((m) => m.face === f.id).map((m) => m.discipline))]
   return {
     id: f.id,
     name: f.name,
@@ -209,9 +207,7 @@ export function targetFaceStrip(f: Omit<Face, 'provenance'>, i18n: I18n): StripI
     ),
     ...item(
       'black',
-      oval
-        ? /*i18n*/ { id: 'targets.strip.blackAreaWidth', message: 'Black area width' }
-        : labels.blackArea,
+      oval ? /*i18n*/ { id: 'targets.strip.blackAreaWidth', message: 'Black area width' } : labels.blackArea,
       length(labels.blackArea, f.blackDiameter.value, f.blackDiameter.raw),
     ),
     ...item('rings', labels.rings, text(labels.rings, String(f.rings.length))),
@@ -310,10 +306,7 @@ export type FaceEventRow = {
   section?: string
 }
 
-type EventMapping = Pick<
-  TargetMapping,
-  'id' | 'discipline' | 'event' | 'stage' | 'gauge' | 'shotCount'
-> &
+type EventMapping = Pick<TargetMapping, 'id' | 'discipline' | 'event' | 'stage' | 'gauge' | 'shotCount'> &
   Partial<Pick<TargetMapping, 'provenance'>>
 
 function disciplineKeyOf(
@@ -390,9 +383,7 @@ export function faceEventRows(
         ...(e.category && { category: e.category }),
         ...(e.scoring && { scoring: e.scoring }),
       }
-      return (own.length > 0 ? own : [undefined]).map((m) =>
-        eventRow(f, e, m, byId, abbreviation, event),
-      )
+      return (own.length > 0 ? own : [undefined]).map((m) => eventRow(f, e, m, byId, abbreviation, event))
     })
     .sort((a, b) => compareDisciplines(a.key, b.key) || compareNames(a.stage ?? '', b.stage ?? ''))
     .map(({ key: _, ...row }) => row)

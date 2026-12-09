@@ -67,9 +67,7 @@ const chargeBodyParser = interiorBase
     target,
     secondTarget: target
       .optional()
-      .describe(
-        'A second target: the answer takes the smaller of the two charges and names the limiting target.',
-      ),
+      .describe('A second target: the answer takes the smaller of the two charges and names the limiting target.'),
     powder: interiorBase.shape.cartridge.describe(
       'Powder record id. Its bulk density applies when load.propellant.bulkDensity is absent.',
     ),

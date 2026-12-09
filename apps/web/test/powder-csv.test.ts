@@ -91,10 +91,7 @@ describe('the Powders tab kept with the load', () => {
   })
 
   it('keeps a target that is a share of Pmax as that percentage', () => {
-    const saved = savedPowderTab(
-      { ...initialPowderTab, kind: 'target', targetText: 85, percent: true },
-      us,
-    )
+    const saved = savedPowderTab({ ...initialPowderTab, kind: 'target', targetText: 85, percent: true }, us)
     expect(saved).toEqual({ mode: 'target', targetPercent: 85 })
     expect(restoredPowderTab(saved, metric)).toMatchObject({ targetText: 85, percent: true })
   })
@@ -107,10 +104,7 @@ describe('the Powders tab kept with the load', () => {
     expect(savedPowderTab({ ...inPsi, fill: 90 }, us)?.targetPressure).toBe(3500)
     expect(switchedTarget(inPsi, us, metric).targetText).toBe(3500)
     // a target typed after the switch is read in the new unit
-    expect(savedPowderTab({ ...inPsi, targetText: 50000 }, us)?.targetPressure).toBeCloseTo(
-      3447.38,
-      2,
-    )
+    expect(savedPowderTab({ ...inPsi, targetText: 50000 }, us)?.targetPressure).toBeCloseTo(3447.38, 2)
   })
 
   it('leaves a share of Pmax as it is when the unit system changes', () => {

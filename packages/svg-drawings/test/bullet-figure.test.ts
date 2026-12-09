@@ -26,9 +26,7 @@ const profile = (r: BulletValues) => {
 }
 
 const symbols = (p: BulletProfile) =>
-  [...p.annotation.dimensions, ...p.annotation.radii]
-    .map((d) => d.symbol)
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+  [...p.annotation.dimensions, ...p.annotation.radii].map((d) => d.symbol).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 
 describe('bullet record to shape', () => {
   it('maps the record fields to plain mm and degrees', () => {
@@ -132,8 +130,7 @@ describe('bullet dimensions follow the drawing', () => {
     expect(m.bullet.approximate).toBe('')
     // every station lies on the drawn outline
     for (const d of p.annotation.dimensions)
-      if (d.kind === 'diameter')
-        expect(radiusAt(p.points, d.from)).toBeGreaterThanOrEqual((d.radius as number) - 1e-9)
+      if (d.kind === 'diameter') expect(radiusAt(p.points, d.from)).toBeGreaterThanOrEqual((d.radius as number) - 1e-9)
     for (const r of p.annotation.radii)
       expect(p.points.some(([pr, pz]) => pr === r.corner[0] && pz === r.corner[1])).toBe(true)
   })

@@ -2,13 +2,7 @@ import { powderModelValues, recordResistance } from '@rangefoundry/ballistics'
 import type { Powder } from '@rangefoundry/schema'
 import { expect, it } from 'vitest'
 import { linguiOf } from '../src/i18n/lingui.ts'
-import {
-  fitMark,
-  fitTables,
-  fittedEnergyRatio,
-  recordMark,
-  unchangedFromRecord,
-} from '../src/lib/powder-record.ts'
+import { fitMark, fitTables, fittedEnergyRatio, recordMark, unchangedFromRecord } from '../src/lib/powder-record.ts'
 import { defined } from './defined.ts'
 
 /** A synthetic fitted record in stored units; the numbers are made up. */
@@ -73,23 +67,15 @@ it('gives the model fields in SI, the start pressure by the rule of the fit', ()
 it('marks a field from the record, fitted or a fixed input, and an edit after the fill', () => {
   const origin = powderModelValues(powder) ?? {}
   const shown = (si: number) => `${si} u`
-  expect(recordMark(powder, origin, 'vivacity', 0.5, shown, 'record')).toBe(
-    'From the record (fitted).',
-  )
-  expect(recordMark(powder, origin, 'gamma', 1.24, shown, 'record')).toBe(
-    'From the record (input of the fit).',
-  )
-  expect(recordMark(powder, origin, 'vivacity', 0.6, shown, 'record')).toBe(
-    'Changed from the record value 0.5 u.',
-  )
+  expect(recordMark(powder, origin, 'vivacity', 0.5, shown, 'record')).toBe('From the record (fitted).')
+  expect(recordMark(powder, origin, 'gamma', 1.24, shown, 'record')).toBe('From the record (input of the fit).')
+  expect(recordMark(powder, origin, 'vivacity', 0.6, shown, 'record')).toBe('Changed from the record value 0.5 u.')
   expect(recordMark(powder, origin, 'vivacity', undefined, shown, 'record')).toBe(
     'Changed from the record value 0.5 u.',
   )
   expect(recordMark(powder, origin, 'charge', 0.002, shown, 'record')).toBeUndefined()
   // the values of a user design say so
-  expect(recordMark(powder, origin, 'vivacity', 0.5, shown, 'user design')).toBe(
-    'From the user design (fitted).',
-  )
+  expect(recordMark(powder, origin, 'vivacity', 0.5, shown, 'user design')).toBe('From the user design (fitted).')
   expect(recordMark(powder, origin, 'vivacity', 0.6, shown, 'user design')).toBe(
     'Changed from the user design value 0.5 u.',
   )
@@ -123,10 +109,7 @@ it('applies the bore resistance of the record from the cartridge, bullet length 
   })
   const o = (100 * 0.03) / 7.82
   expect(r.missing).toEqual([])
-  expect(r.resistance?.friction).toBeCloseTo(
-    ((0.42e6 * Math.PI * 7.85 * 30) / 47.51) * (1 + 1.3 * o),
-    3,
-  )
+  expect(r.resistance?.friction).toBeCloseTo(((0.42e6 * Math.PI * 7.85 * 30) / 47.51) * (1 + 1.3 * o), 3)
   expect(defined(r.resistance?.engraving?.[0]).pressure).toBeCloseTo(0.89 * 30e6, 3)
   // no G1: the bore diameter, as the fit
   const noG1 = recordResistance(powder, { ...run, cartridge: {}, bulletLengthMm: 30 })
@@ -171,8 +154,6 @@ it('gives the fitted over the thermochemistry energy, none without thermochemist
 
 it('lists the fields still holding the previous record value, not the ones edited since', () => {
   const origin = { vivacity: 0.605, energy: 3.6e6, gamma: 1.24 }
-  expect(unchangedFromRecord(origin, { vivacity: 0.605, energy: 3.7e6, gamma: undefined })).toEqual(
-    ['vivacity'],
-  )
+  expect(unchangedFromRecord(origin, { vivacity: 0.605, energy: 3.7e6, gamma: undefined })).toEqual(['vivacity'])
   expect(unchangedFromRecord(origin, { ...origin })).toEqual(['vivacity', 'energy', 'gamma'])
 })

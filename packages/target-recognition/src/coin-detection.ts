@@ -1,11 +1,5 @@
 /** Euro coin detector: finds metallic elliptical coins on target paper and classifies them by color and bimetal ring. */
-import {
-  type Ellipse,
-  ellipsePoint,
-  meanRadius,
-  type Point,
-  ransacEllipse,
-} from '@rangefoundry/shot-groups'
+import { type Ellipse, ellipsePoint, meanRadius, type Point, ransacEllipse } from '@rangefoundry/shot-groups'
 import { nth, seededUniforms } from '@rangefoundry/statistics'
 import {
   type ColorGrid,
@@ -39,11 +33,7 @@ type ColorStats = {
 }
 
 /** Finds the best Euro coin candidate on the target plane; undefined when none stands out cleanly. */
-export function findCoin(
-  image: RgbaImage,
-  grid: ColorGrid,
-  paper?: readonly Point[],
-): ReferenceObjectFit | undefined {
+export function findCoin(image: RgbaImage, grid: ColorGrid, paper?: readonly Point[]): ReferenceObjectFit | undefined {
   const area = grid.width * grid.height
   const parts = foregroundParts(grid, {
     thresholds: [22, 34, 50, 72, 100],
@@ -119,10 +109,7 @@ function fitCoarseEllipse(
 
 function sameEllipse(a: Ellipse, b: Ellipse): boolean {
   const r = meanRadius(a)
-  return (
-    Math.hypot(a.centreX - b.centreX, a.centreY - b.centreY) < 0.18 * r &&
-    Math.abs(meanRadius(b) / r - 1) < 0.18
-  )
+  return Math.hypot(a.centreX - b.centreX, a.centreY - b.centreY) < 0.18 * r && Math.abs(meanRadius(b) / r - 1) < 0.18
 }
 
 /** Refines the coin boundary on full-resolution RGB rays by color distance from the local outer paper. */
@@ -158,12 +145,7 @@ function refineColorEllipse(
 }
 
 /** Subpixel crossing along one outward ellipse normal where RGB distance from local paper drops through half contrast. */
-function colorEdgeAlongRay(
-  image: RgbaImage,
-  start: Ellipse,
-  t: number,
-  span: number,
-): Point | undefined {
+function colorEdgeAlongRay(image: RgbaImage, start: Ellipse, t: number, span: number): Point | undefined {
   const [cs, sn] = [Math.cos(start.angle), Math.sin(start.angle)]
   const nx = (Math.cos(t) * cs) / start.semiMajor - (Math.sin(t) * sn) / start.semiMinor
   const ny = (Math.cos(t) * sn) / start.semiMajor + (Math.sin(t) * cs) / start.semiMinor
@@ -180,12 +162,7 @@ function colorEdgeAlongRay(
   return crossing === undefined ? undefined : { x: p0.x + dx * crossing, y: p0.y + dy * crossing }
 }
 
-function sampleOuterRay(
-  image: RgbaImage,
-  p0: Point,
-  dir: [number, number],
-  span: number,
-): Rgb | undefined {
+function sampleOuterRay(image: RgbaImage, p0: Point, dir: [number, number], span: number): Rgb | undefined {
   const [rs, gs, bs]: [number[], number[], number[]] = [[], [], []]
   for (let o = 0.55 * span; o <= span; o += 0.75) {
     const [x, y] = [p0.x + dir[0] * o, p0.y + dir[1] * o]
@@ -340,11 +317,7 @@ function pickMonochromeCoin(
   ellipse: Ellipse,
   paperHint: number | undefined,
 ): { order: EuroCoinId[]; sure: boolean; classBonus: number } | undefined {
-  const [red, yellow, sat] = [
-    (core.red + ring.red) / 2,
-    (core.yellow + ring.yellow) / 2,
-    (core.sat + ring.sat) / 2,
-  ]
+  const [red, yellow, sat] = [(core.red + ring.red) / 2, (core.yellow + ring.yellow) / 2, (core.sat + ring.sat) / 2]
   if (yellow < 0.1 || sat < 0.12) return undefined
   const hueRatio = red / Math.max(yellow, 0.01)
   if (hueRatio >= 0.52 && red >= 0.14)
@@ -358,9 +331,7 @@ function pickMonochromeCoin(
   const rankedGold =
     approxMm !== undefined && approxMm >= 16 && approxMm <= 30
       ? gold.toSorted(
-          (a, b) =>
-            Math.abs(coinById(a).diameterMm - approxMm) -
-            Math.abs(coinById(b).diameterMm - approxMm),
+          (a, b) => Math.abs(coinById(a).diameterMm - approxMm) - Math.abs(coinById(b).diameterMm - approxMm),
         )
       : gold
   return { order: [...rankedGold, '1eur', '2eur', '5c'], sure: false, classBonus: 0.72 }

@@ -1,12 +1,7 @@
 /** The target face designer: the draft, its file data, the face it builds and the problems it reports. */
 
 import type { I18n, MessageDescriptor } from '@lingui/core'
-import {
-  faceColour,
-  type TargetFace,
-  type TargetFaceDesign,
-  targetFaceDesign,
-} from '@rangefoundry/schema'
+import { faceColour, type TargetFace, type TargetFaceDesign, targetFaceDesign } from '@rangefoundry/schema'
 import type { FaceShape } from '@rangefoundry/svg-drawings/target'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/target-designer.json' with { type: 'json' }
@@ -20,15 +15,7 @@ import {
   storedToSi,
   switchFields,
 } from './field-spec.ts'
-import {
-  editHistory,
-  type History,
-  historyOf,
-  mapHistory,
-  pushHistory,
-  redo,
-  undo,
-} from './history.ts'
+import { editHistory, type History, historyOf, mapHistory, pushHistory, redo, undo } from './history.ts'
 import { roundedFieldText, type UnitSystem } from './units.ts'
 import { buildFace } from './user-faces.ts'
 
@@ -146,9 +133,7 @@ const stored = (d: Design, key: string) => {
 }
 
 const optional = <T>(entries: Record<string, T | undefined>) =>
-  Object.fromEntries(Object.entries(entries).filter(([, v]) => v !== undefined)) as Partial<
-    Record<string, T>
-  >
+  Object.fromEntries(Object.entries(entries).filter(([, v]) => v !== undefined)) as Partial<Record<string, T>>
 
 /** The file data of a design: the rows with something entered, each positive number in mm. */
 export function fileData(d: Design): TargetFaceDesign {
@@ -183,11 +168,7 @@ export function fromFile(data: TargetFaceDesign, name: string, system: UnitSyste
   const fields: Fields = {}
   const put = (key: string, mm: number | undefined) => {
     if (mm !== undefined)
-      fields[key] = fieldOf(
-        system,
-        specOf(key),
-        key.endsWith('.value') ? mm : storedToSi('length', mm),
-      )
+      fields[key] = fieldOf(system, specOf(key), key.endsWith('.value') ? mm : storedToSi('length', mm))
   }
   const rows = data.rings.map((r) => {
     const id = rowId()
@@ -502,12 +483,7 @@ export function reduce(h: History<Design>, a: Action): History<Design> {
     case 'units':
       return mapHistory(h, (x) => ({
         ...x,
-        fields: switchFields(
-          x.fields,
-          Object.keys(x.fields).map(specOf),
-          a.system,
-          roundedFieldText,
-        ),
+        fields: switchFields(x.fields, Object.keys(x.fields).map(specOf), a.system, roundedFieldText),
       }))
   }
 }

@@ -13,8 +13,7 @@ type T = Translator['t']
 const plain = (text: string) => canonicalNumberText(text)
 
 /** A heading with its unit: "Breech pressure (psi)"; a soft hyphen of the German text stays out. */
-const head = (name: string, unit: string) =>
-  (unit ? `${name} (${unit})` : name).replaceAll('\u00AD', '')
+const head = (name: string, unit: string) => (unit ? `${name} (${unit})` : name).replaceAll('\u00AD', '')
 
 /** A time in s as the chart's data table shows it, in ms without the symbol. */
 const ms = (s: number) => {
@@ -23,12 +22,7 @@ const ms = (s: number) => {
 }
 
 /** With the chart data table's decimals; `mass` in kg. */
-export function curvesCsv(
-  points: readonly PlaybackSample[],
-  mass: number,
-  system: UnitSystem,
-  t: T,
-) {
+export function curvesCsv(points: readonly PlaybackSample[], mass: number, system: UnitSystem, t: T) {
   return toCsv([
     [
       head(t('Time'), 'ms'),
@@ -56,8 +50,7 @@ export function resultsCsv(body: InteriorResponse, charge: number, system: UnitS
   const band = resultBand(body)
   const ofMax = percentOfPressureLimit(r.peakBreechPressure, body.limits)
   const unit = (q: 'pressure' | 'velocity' | 'energy' | 'charge') => system[q].symbol
-  const value = (q: 'pressure' | 'velocity' | 'energy' | 'charge', si: number) =>
-    plain(formatQuantity(q, system, si))
+  const value = (q: 'pressure' | 'velocity' | 'energy' | 'charge', si: number) => plain(formatQuantity(q, system, si))
   const length = (m: number) => plain(lengthText('travel', system, m))
   const rows: (string | number)[][] = [
     [t('Charge'), value('charge', charge), unit('charge')],
@@ -67,13 +60,7 @@ export function resultsCsv(body: InteriorResponse, charge: number, system: UnitS
     // the page says the true range can be wider: so does the file
     ...(range.complete
       ? []
-      : [
-          [
-            t('Range cases not computed'),
-            range.cases.filter((c) => c.maxPressure === null).length,
-            '',
-          ],
-        ]),
+      : [[t('Range cases not computed'), range.cases.filter((c) => c.maxPressure === null).length, '']]),
     ...(band.sampled
       ? [
           [t('5th percentile'), value('pressure', band.pressure.low), unit('pressure')],

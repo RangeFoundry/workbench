@@ -17,20 +17,13 @@ export const CartridgeIcon: LucideIcon = createLucideIcon({
 /** A bullet standing, its ogive up and a cannelure, on Lucide's 24 grid. */
 export const BulletIcon: LucideIcon = createLucideIcon({
   name: 'bullet',
-  node: [
-    [
-      'path',
-      { d: 'M8.5 21V11c0-3.5 1.6-6.5 3.5-8 1.9 1.5 3.5 4.5 3.5 8v10zM8.5 17h7', key: 'body' },
-    ],
-  ],
+  node: [['path', { d: 'M8.5 21V11c0-3.5 1.6-6.5 3.5-8 1.9 1.5 3.5 4.5 3.5 8v10zM8.5 17h7', key: 'body' }]],
 })
 
 /** A rifle with its scope, on Lucide's 24 grid; Lucide's crosshair would echo the groups' target. */
 export const RifleIcon: LucideIcon = createLucideIcon({
   name: 'rifle',
-  node: [
-    ['path', { d: 'M2 11l6-.5.5-.5H22v1.5H12L11 13H9l-1.5 2.5H3.5zM9.5 7h5v2h-5z', key: 'stock' }],
-  ],
+  node: [['path', { d: 'M2 11l6-.5.5-.5H22v1.5H12L11 13H9l-1.5 2.5H3.5zM9.5 7h5v2h-5z', key: 'stock' }]],
 })
 
 /** Powder poured onto a heap, on Lucide's 24 grid; Lucide draws no powder. */

@@ -8,9 +8,9 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import NotRequired, TypedDict, cast
 
-from hole_model.dhash import MAX_DISTANCE, dhash, distance
+from hole_model.dhash import MAX_DISTANCE, ManifestRow, dhash, distance
 from hole_model.splits import REAL_CONFIRMED, REAL_OWNER_CONFIRMED, REAL_UNCHECKED, SplitError
 
 CONFIRMED = ("correct", "correction")
@@ -19,6 +19,77 @@ UNUSABLE = "unusable"
 # model marks that are complete outside their masked regions; the other statuses train only when confirmed
 TRAINABLE_STATUS = ("complete_visible", "partial")
 DHASH = re.compile(r"^[0-9a-f]{16}$")
+
+
+class Hole(TypedDict):
+    x_px: float
+    y_px: float
+    diameter_px: float
+    source: str
+
+
+class Region(TypedDict):
+    box_px: list[float]
+
+
+class Changes(TypedDict, total=False):
+    old_holes: list[object]
+    old_regions: list[object]
+    added: int
+    removed: list[object]
+    moved: list[object]
+
+
+class MarkRow(TypedDict):
+    """One row of the merged marks file; a key the code reads but the row lacks fails there, as before."""
+
+    id: str
+    image: str
+    image_sha256: str
+    original_sha256: str
+    width: int
+    height: int
+    split: str
+    verdict: str
+    positions_status: str
+    holes: list[Hole]
+    masked_regions: list[Region]
+    note: NotRequired[str]
+    target_type: NotRequired[str]
+    changes: NotRequired[Changes]
+    owner_verdict: NotRequired[str]
+    owner_note: NotRequired[str]
+    owner_marks: NotRequired[str]
+
+
+class CorpusImage(TypedDict):
+    sha256: str
+    original_sha256: str
+    source_group: str
+
+
+class ImageRow(TypedDict):
+    """One row of a corpus or holdout images.jsonl."""
+
+    image: CorpusImage
+
+
+class LabelHole(TypedDict):
+    x: float
+    y: float
+    uncertain: bool
+
+
+class LabelEntry(TypedDict):
+    sha256: str
+    session: str
+    usable: bool
+    complete: bool
+    size: list[int]
+    visibleDiameterPx: float
+    holes: list[LabelHole]
+    masked: list[list[float]]
+    data: str
 
 
 @dataclass(frozen=True)
@@ -34,34 +105,44 @@ class Holdout:
         return any(distance(photo_dhash, d) <= MAX_DISTANCE for d in self.dhashes)
 
 
-def _rows(path: Path) -> list[dict[str, Any]]:
+def _rows(path: Path) -> list[object]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def marks_digest(row: dict[str, Any]) -> str:
+def read_marks(path: Path) -> list[MarkRow]:
+    """The rows of a merged marks file, one JSON object per line."""
+    return cast("list[MarkRow]", _rows(path))
+
+
+def marks_digest(row: MarkRow) -> str:
     """Changes when the photo or its marks change, so a verdict never confirms marks the owner did not see."""
     marks = [row["image_sha256"], row["holes"], row["masked_regions"]]
     return hashlib.sha256(json.dumps(marks, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def read_holdout(folders: Iterable[Path]) -> Holdout:
-    """`sha256`, `source_group` and `dhash` of manifest.json rows; `sha256`, `original_sha256`, `source_group` of
-    images.jsonl rows."""
+    """The holdout keys of `folders`.
+
+    They are `sha256`, `source_group` and `dhash` of manifest.json rows and `sha256`, `original_sha256` and
+    `source_group` of images.jsonl rows.
+    """
     hashes: set[str] = set()
     posts: set[str] = set()
     dhashes: set[int] = set()
     for folder in folders:
-        for row in json.loads((folder / "manifest.json").read_text()):
-            if not DHASH.match(row.get("dhash", "")):
+        for row in cast("list[ManifestRow]", json.loads((folder / "manifest.json").read_text())):
+            digest = row.get("dhash", "")
+            if not DHASH.match(digest):
                 raise SplitError(
                     f"{folder}: a manifest row without a dhash; run hole-model holdout-dhash on the folder"
                 )
             hashes.add(row["sha256"])
             posts.add(row["source_group"])
-            dhashes.add(int(row["dhash"], 16))
-        for row in _rows(folder / "images.jsonl"):
-            image = row["image"]
-            hashes.update(image[k] for k in ("sha256", "original_sha256") if k in image)
+            dhashes.add(int(digest, 16))
+        for line in cast("list[ImageRow]", _rows(folder / "images.jsonl")):
+            image = line["image"]
+            # a holdout row may lack either hash
+            hashes.update(h for k in ("sha256", "original_sha256") if (h := image.get(k)) is not None)
             posts.add(image["source_group"])
     return Holdout(frozenset(hashes), frozenset(posts), frozenset(dhashes))
 
@@ -69,22 +150,20 @@ def read_holdout(folders: Iterable[Path]) -> Holdout:
 def read_posts(path: Path) -> dict[str, str]:
     """The source post of each photo of a corpus `images.jsonl`, by its image sha256 and its original sha256."""
     posts: dict[str, str] = {}
-    for row in _rows(path):
+    for row in cast("list[ImageRow]", _rows(path)):
         image = row["image"]
         posts[image["sha256"]] = posts[image["original_sha256"]] = image["source_group"]
     return posts
 
 
-def source_post(row: dict[str, Any], posts: dict[str, str]) -> str:
+def source_post(row: MarkRow, posts: dict[str, str]) -> str:
     post = posts.get(row["image_sha256"]) or posts.get(row["original_sha256"])
     if post is None:
         raise SplitError(f"{row['image']}: no source post")
     return post
 
 
-def holdout_match(
-    row: dict[str, Any], post: str, holdout: Holdout, photo_dhash: Callable[[dict[str, Any]], int]
-) -> str | None:
+def holdout_match(row: MarkRow, post: str, holdout: Holdout, photo_dhash: Callable[[MarkRow], int]) -> str | None:
     """Why a merged row matches a holdout photo, or None; its photo is read only when no hash or post matches."""
     if row["image_sha256"] in holdout.hashes or row["original_sha256"] in holdout.hashes:
         return "holdout sha256"
@@ -100,7 +179,7 @@ def in_validation(post: str, share: float) -> bool:
     return int(hashlib.sha256(post.encode()).hexdigest()[:8], 16) < share * 2**32
 
 
-def entry(row: dict[str, Any], post: str, data: str) -> dict[str, Any]:
+def entry(row: MarkRow, post: str, data: str) -> LabelEntry:
     """The label set entry of a merged row: holes in px, its masked regions as px boxes, the median hole diameter."""
     return {
         "sha256": row["image_sha256"],
@@ -117,15 +196,17 @@ def entry(row: dict[str, Any], post: str, data: str) -> dict[str, Any]:
 
 
 def convert(
-    rows: Iterable[dict[str, Any]],
+    rows: Iterable[MarkRow],
     posts: dict[str, str],
     holdout: Holdout,
     validation_share: float,
-    photo_dhash: Callable[[dict[str, Any]], int],
-) -> tuple[dict[str, dict[str, Any]], Counter[str]]:
-    """The train and validation label sets, keyed by image path, and the dropped photos per reason; `photo_dhash`
-    gives the dHash of a row's photo."""
-    sets: dict[str, dict[str, Any]] = {"train": {}, "validation": {}}
+    photo_dhash: Callable[[MarkRow], int],
+) -> tuple[dict[str, dict[str, LabelEntry]], Counter[str]]:
+    """The train and validation label sets, keyed by image path, and the dropped photos per reason.
+
+    `photo_dhash` gives the dHash of a row's photo.
+    """
+    sets: dict[str, dict[str, LabelEntry]] = {"train": {}, "validation": {}}
     dropped: Counter[str] = Counter()
     for row in rows:
         verdict = row["verdict"]
@@ -163,13 +244,13 @@ def write(
     if not labels.is_file():
         raise SplitError(f"{labels}: no marks file; pass the local marks file with --labels")
     # a relative image path starts from the corpus folder, where images.jsonl lies
-    rows = [{**r, "image": str(posts.parent / r["image"])} for r in _rows(labels)]
+    rows: list[MarkRow] = [{**r, "image": str(posts.parent / r["image"])} for r in read_marks(labels)]
     sets, dropped = convert(
         rows, read_posts(posts), read_holdout(holdout), validation_share, lambda row: dhash(Path(row["image"]))
     )
     out.mkdir(parents=True, exist_ok=True)
     counts: dict[str, dict[str, int]] = {"dropped": dict(sorted(dropped.items()))}
     for split, photos in sets.items():
-        (out / f"{split}.json").write_text(json.dumps({"photos": photos}, indent=1) + "\n")
+        _ = (out / f"{split}.json").write_text(json.dumps({"photos": photos}, indent=1) + "\n")
         counts[split] = dict(sorted(Counter(p["data"] for p in photos.values()).items()))
     return counts

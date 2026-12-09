@@ -19,9 +19,7 @@ const contractRows: ContractRow[] = [
 export function dataSourceContract(make: (rows: ContractRow[]) => DataSource<ContractRow>): void {
   const all = { start: 0, count: 100 }
   const sortedNames = async (sorting: { id: string; desc: boolean }[]) =>
-    (await make(contractRows).query({ filters: [], sorting, range: all })).rows.map(
-      (row) => row.name,
-    )
+    (await make(contractRows).query({ filters: [], sorting, range: all })).rows.map((row) => row.name)
 
   it('sorts by each key in turn, keeping the given order of equal rows', async () => {
     expect(await sortedNames([{ id: 'weight', desc: true }])).toEqual([
@@ -85,17 +83,12 @@ function rangeContract(make: (rows: ContractRow[]) => DataSource<ContractRow>): 
       { start: 0.5, count: 2 },
       { start: 0, count: -1 },
     ]) {
-      await expect(make(contractRows).query({ filters: [], sorting: [], range })).rejects.toThrow(
-        RangeError,
-      )
+      await expect(make(contractRows).query({ filters: [], sorting: [], range })).rejects.toThrow(RangeError)
     }
   })
 
   it('refuses an aborted query', async () => {
     const query = { filters: [], sorting: [], range: { start: 0, count: 100 } }
-    await expect(make(contractRows).query(query, AbortSignal.abort())).rejects.toHaveProperty(
-      'name',
-      'AbortError',
-    )
+    await expect(make(contractRows).query(query, AbortSignal.abort())).rejects.toHaveProperty('name', 'AbortError')
   })
 }

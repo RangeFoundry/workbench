@@ -23,8 +23,7 @@ export const regionSymbols: Record<RegionName, string[]> = {
 /** Caption text naming a region difference: the chamber minimum less the cartridge maximum, signed. */
 export const differenceWording = 'nominal minimum difference of published dimensions'
 /** The wording that names a negative region difference (chamber minimum below cartridge maximum). */
-export const conflictWording =
-  'data conflict between published cartridge maximum and chamber minimum (check source)'
+export const conflictWording = 'data conflict between published cartridge maximum and chamber minimum (check source)'
 
 /** The stored value when it is the column's limit: a cartridge maximum, a chamber minimum. */
 function limitOf(values: SpecValue[], side: Side, symbol: string) {
@@ -47,9 +46,7 @@ export function regions(values: SpecValue[]): Region[] {
     const list = symbols.flatMap((symbol) => {
       if (symbol === 'R' && recessE) return []
       const [c, ch] = [limitOf(values, 'cartridge', symbol), limitOf(values, 'chamber', symbol)]
-      return c === undefined || ch === undefined
-        ? []
-        : [{ symbol, value: Number((ch - c).toFixed(3)) }]
+      return c === undefined || ch === undefined ? [] : [{ symbol, value: Number((ch - c).toFixed(3)) }]
     })
     return list.length ? [{ name, values: list }] : []
   })
@@ -61,6 +58,4 @@ export const signedLengthText = (value: number, unit: LengthUnit = 'mm') =>
 
 /** The callout text of a region, placed at it: "P2 +0.03, H1 +0.07"; a conflict marked. */
 export const regionText = ({ values }: Region, unit: LengthUnit = 'mm') =>
-  values
-    .map((v) => `${v.symbol} ${signedLengthText(v.value, unit)}${v.value < 0 ? ' conflict' : ''}`)
-    .join(', ')
+  values.map((v) => `${v.symbol} ${signedLengthText(v.value, unit)}${v.value < 0 ? ' conflict' : ''}`).join(', ')

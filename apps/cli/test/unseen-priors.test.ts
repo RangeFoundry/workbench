@@ -5,9 +5,7 @@ import { readRows } from '../src/rows.ts'
 import { records, rowsCsv, type Spec, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const powders = ['sp20', 'sp21', 'sp22', 'sp25'].map((p) => `fixture-powder-${p}`)
@@ -49,20 +47,12 @@ const specs: Spec[] = [
 
 const fitted = {
   powders: Object.fromEntries(
-    powders.map((id) => [
-      id,
-      { vivacity: { value: records.powders.get(id)?.interior?.vivacity.value ?? 0 } },
-    ]),
+    powders.map((id) => [id, { vivacity: { value: records.powders.get(id)?.interior?.vivacity.value ?? 0 } }]),
   ),
   notFitted: {},
 }
 
-const result = unseenPriorsCheck(
-  readRows(writeRows(rowsCsv(specs))).rows,
-  records,
-  fitted,
-  interior,
-)
+const result = unseenPriorsCheck(readRows(writeRows(rowsCsv(specs))).rows, records, fitted, interior)
 
 describe('unseenPriorsCheck', () => {
   it('counts the rows of the training and validation splits', () => {
@@ -72,8 +62,7 @@ describe('unseenPriorsCheck', () => {
 
   it('names no powder, cartridge or table', () => {
     const text = JSON.stringify(result)
-    for (const name of ['fixture-powder', '308-match', '30-br', 'table-'])
-      expect(text).not.toContain(name)
+    for (const name of ['fixture-powder', '308-match', '30-br', 'table-']) expect(text).not.toContain(name)
   })
 
   it('prints no statistic of a group under five rows', () => {

@@ -7,16 +7,7 @@ import type { RgbaImage } from './image.ts'
 import { nth } from './nth.ts'
 
 /** What is wrong with the photo. */
-type QualityProblem =
-  | 'face'
-  | 'tilt'
-  | 'contrast'
-  | 'exposure'
-  | 'blur'
-  | 'glare'
-  | 'shadow'
-  | 'resolution'
-  | 'framing'
+type QualityProblem = 'face' | 'tilt' | 'contrast' | 'exposure' | 'blur' | 'glare' | 'shadow' | 'resolution' | 'framing'
 
 /** The rules of the photo guide (`apps/docs/docs/photo-guide.md`): the anchor of the heading and its name. */
 const rules = {
@@ -43,9 +34,7 @@ const rules = {
 } as const
 
 /** The rule of the photo guide that says how to retake a photo with the problem. */
-export const guideRule: Readonly<
-  Record<QualityProblem, { anchor: string; name: MessageDescriptor }>
-> = {
+export const guideRule: Readonly<Record<QualityProblem, { anchor: string; name: MessageDescriptor }>> = {
   face: rules.target,
   framing: rules.target,
   tilt: rules.above,
@@ -119,10 +108,7 @@ const limits = {
 } as const
 
 /** A limit pair with the bad limit above the fair one is passed by a higher value, else by a lower one. */
-const levelOf = (
-  value: number,
-  [fair, bad]: readonly [number, number],
-): QualityLevel | undefined => {
+const levelOf = (value: number, [fair, bad]: readonly [number, number]): QualityLevel | undefined => {
   const past = (limit: number) => (bad > fair ? value > limit : value < limit)
   if (past(bad)) return 'bad'
   return past(fair) ? 'fair' : undefined
@@ -183,11 +169,7 @@ function normalProfile(image: RgbaImage, e: Ellipse, t: number, n: number, step:
   const nl = Math.hypot(nx, ny)
   return Array.from({ length: n }, (_, i) => {
     const o = (i - (n >> 1)) * step
-    return lumaAt(
-      image,
-      e.centreX + c * u - s * v + (nx / nl) * o,
-      e.centreY + s * u + c * v + (ny / nl) * o,
-    )
+    return lumaAt(image, e.centreX + c * u - s * v + (nx / nl) * o, e.centreY + s * u + c * v + (ny / nl) * o)
   })
 }
 
@@ -253,11 +235,7 @@ function sidesDifference(levels: readonly number[]): number | undefined {
 /** The ring's four sides, left and right, above and below the center, by their median grey level. */
 const ringSides = (ring: readonly Spot[], at: Ellipse) =>
   [0, 1, 2, 3].map((k) =>
-    median(
-      ring
-        .filter((p) => (p.x >= at.centreX ? 1 : 0) + (p.y >= at.centreY ? 2 : 0) === k)
-        .map((p) => p.g),
-    ),
+    median(ring.filter((p) => (p.x >= at.centreX ? 1 : 0) + (p.y >= at.centreY ? 2 : 0) === k).map((p) => p.g)),
   )
 
 const quantileOf = (v: readonly number[], p: number) => {
@@ -346,8 +324,7 @@ const moreLight = /*i18n*/ {
 
 const moveCloser = /*i18n*/ {
   id: 'photoQuality.fix.moveCloser',
-  message:
-    'Move closer so the target fills more of the frame, or use the full resolution of the camera.',
+  message: 'Move closer so the target fills more of the frame, or use the full resolution of the camera.',
 }
 
 type Add = (
@@ -359,11 +336,7 @@ type Add = (
 ) => void
 
 /** Contrast or brightness, glare and uneven light. */
-function lightIssues(
-  add: Add,
-  m: ReturnType<typeof gridMeasures>,
-  layout: TargetLayout | undefined,
-) {
+function lightIssues(add: Add, m: ReturnType<typeof gridMeasures>, layout: TargetLayout | undefined) {
   if (m.contrast !== undefined)
     add(
       'contrast',
@@ -385,8 +358,7 @@ function lightIssues(
       },
       /*i18n*/ {
         id: 'photoQuality.fix.lessLight',
-        message:
-          'Retake with less light on the target, without a reflection and without a photo filter.',
+        message: 'Retake with less light on the target, without a reflection and without a photo filter.',
       },
       [110, 150],
     )
@@ -408,8 +380,7 @@ function lightIssues(
     /*i18n*/ { id: 'photoQuality.glare', message: 'A bright reflection covers part of the paper.' },
     /*i18n*/ {
       id: 'photoQuality.fix.sideLight',
-      message:
-        'Retake with the light from the side, or turn the sheet a little to move the reflection off the target.',
+      message: 'Retake with the light from the side, or turn the sheet a little to move the reflection off the target.',
     },
   )
   if (m.shadow !== undefined)
@@ -493,8 +464,7 @@ export function photoQuality(view: PhotoView): QualityIssue[] {
       },
       /*i18n*/ {
         id: 'photoQuality.fix.steady',
-        message:
-          'Hold the camera steady or rest it on something, let it focus on the target and retake.',
+        message: 'Hold the camera steady or rest it on something, let it focus on the target and retake.',
       },
     )
   if (black) {
@@ -521,8 +491,7 @@ export function photoQuality(view: PhotoView): QualityIssue[] {
         },
         fix: /*i18n*/ {
           id: 'photoQuality.fix.noEdge',
-          message:
-            'Retake with the target in the frame, in even light and held steady, or set the scale by hand.',
+          message: 'Retake with the target in the frame, in even light and held steady, or set the scale by hand.',
         },
       })
     const longPhoto = long / scale
@@ -543,5 +512,4 @@ export function photoQuality(view: PhotoView): QualityIssue[] {
 }
 
 /** Whether the photo is below the minimum quality: at least one problem at the bad level. */
-export const belowMinimum = (issues: readonly QualityIssue[]): boolean =>
-  issues.some((i) => i.level === 'bad')
+export const belowMinimum = (issues: readonly QualityIssue[]): boolean => issues.some((i) => i.level === 'bad')

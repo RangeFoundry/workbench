@@ -69,12 +69,8 @@ export function DisciplineStages({ rows }: { rows: readonly DisciplineStageRow[]
             i18n._({ id: 'disciplineRecord.column.stage', message: 'Stage' }),
             i18n._({ id: 'disciplineRecord.column.gauge', message: 'Gauge' }),
             i18n._({ id: 'disciplineRecord.column.shots', message: 'Shots' }),
-            ...(hasCourse
-              ? [i18n._({ id: 'disciplineRecord.column.course', message: 'Course of fire' })]
-              : []),
-            ...(perStage
-              ? [i18n._({ id: 'disciplineRecord.column.groups', message: 'Shot groups' })]
-              : []),
+            ...(hasCourse ? [i18n._({ id: 'disciplineRecord.column.course', message: 'Course of fire' })] : []),
+            ...(perStage ? [i18n._({ id: 'disciplineRecord.column.groups', message: 'Shot groups' })] : []),
           ]}
         >
           {rows.map((m) => (
@@ -152,11 +148,7 @@ export function DisciplineData({
   const title = /*i18n*/ { id: 'disciplineRecord.data', message: 'Discipline' }
   return (
     <Panel id="record-data" title={i18n._(title)}>
-      <FieldTable
-        caption={title}
-        labelledBy="record-data"
-        groups={disciplineGroups(record, classes, i18n)}
-      />
+      <FieldTable caption={title} labelledBy="record-data" groups={disciplineGroups(record, classes, i18n)} />
       <dl className="record-links">
         <dt>{i18n._({ id: 'disciplineRecord.federation', message: 'Federation' })}</dt>
         <dd>

@@ -1,13 +1,7 @@
 // Velocity-spread term of the hit probability against a seeded simulation of impact heights (apps/docs/docs/research/hit-probability-velocity-term.md); synthetic loads only, every number a simulation, not load data
 
 import { normalsFrom, seededUniforms } from '@rangefoundry/statistics'
-import {
-  lbPerSqInToKgPerSqM,
-  standardAtmosphere,
-  type TrajectoryInput,
-  trajectory,
-  zeroAngles,
-} from '../src/index.ts'
+import { lbPerSqInToKgPerSqM, standardAtmosphere, type TrajectoryInput, trajectory, zeroAngles } from '../src/index.ts'
 
 /** The five synthetic loads: muzzle velocity m/s, G7 ballistic coefficient lb/in^2, velocity SD m/s. */
 const loads = [
@@ -50,9 +44,7 @@ const sd = (xs: number[]) => {
 }
 
 for (const intrinsicSd of intrinsicSds) {
-  const out: string[] = [
-    'load,distance_m,velocity_part_mm,share,sim_mm,model_mm,model_err,linear_mm,linear_err',
-  ]
+  const out: string[] = ['load,distance_m,velocity_part_mm,share,sim_mm,model_mm,model_err,linear_mm,linear_err']
   let worstModel = 0
   let maxShare = 0
   let minShare = 1

@@ -51,8 +51,7 @@ function commaAfter(source: string, at: number) {
   return -1
 }
 
-const afterSpace = (source: string, at: number) =>
-  at + (/^\s*/.exec(source.slice(at))?.[0].length ?? 0)
+const afterSpace = (source: string, at: number) => at + (/^\s*/.exec(source.slice(at))?.[0].length ?? 0)
 
 const lineOf = (source: string, at: number) => source.slice(0, at).split('\n').length
 
@@ -116,9 +115,7 @@ export function problems(
   const { untranslated, stale } = compare(source, catalogue)
   // the allowed list only shrinks: a listed text that has its translation, is gone or is new is a problem too
   const found = [
-    ...untranslated
-      .filter((s) => required.includes(s) || !allowed.includes(s))
-      .map((s) => `untranslated: ${s}`),
+    ...untranslated.filter((s) => required.includes(s) || !allowed.includes(s)).map((s) => `untranslated: ${s}`),
     ...allowed
       .filter((s) => !untranslated.includes(s))
       .map((s) => `listed as untranslated, but translated or gone: ${s}`),
@@ -154,9 +151,7 @@ export function problems(
     ...english
       .filter((k) => required.includes(k) || (translatable(k) && !same.includes(k)))
       .map((k) => `left English: ${k}`),
-    ...same
-      .filter((k) => !english.includes(k))
-      .map((k) => `listed as equal to English, but translated or gone: ${k}`),
+    ...same.filter((k) => !english.includes(k)).map((k) => `listed as equal to English, but translated or gone: ${k}`),
     ...same
       .filter((k, i) => !translatable(k) || same.indexOf(k) !== i)
       .map((k) => `listed as equal to English, but needs no entry or is listed twice: ${k}`),
@@ -208,18 +203,12 @@ function statusProblems(t: TermRow): string[] {
       sourced &&
       /^Rule [a-e]: .+\.$/.test(t.decision ?? '')
       ? []
-      : [
-          `${t.key}: a decided row has two or more distinct sourced candidates, its term one of them, and a rule`,
-        ]
+      : [`${t.key}: a decided row has two or more distinct sourced candidates, its term one of them, and a rule`]
   }
   if (t.status === 'unverified')
-    return german.length === 0 &&
-      t.german?.trim() !== '' &&
-      /^Accepted as candidate for 1\.0/.test(t.note ?? '')
+    return german.length === 0 && t.german?.trim() !== '' && /^Accepted as candidate for 1\.0/.test(t.note ?? '')
       ? []
-      : [
-          `${t.key}: an unverified row has no candidates and the note "Accepted as candidate for 1.0"`,
-        ]
+      : [`${t.key}: an unverified row has no candidates and the note "Accepted as candidate for 1.0"`]
   return [`${t.key}: status ${t.status}`]
 }
 
@@ -234,8 +223,7 @@ function rowProblems(t: TermRow, ids: readonly string[]): string[] {
     if (!ids.includes(c.doc)) found.push(`${t.key}: unknown document ${c.doc}`)
     if (c.at.trim() === '' || c.at.length > 80) found.push(`${t.key}: a short place in ${c.doc}`)
   }
-  if (t.forms && (t.german === null || !t.forms.includes(t.german)))
-    found.push(`${t.key}: its term among its forms`)
+  if (t.forms && (t.german === null || !t.forms.includes(t.german))) found.push(`${t.key}: its term among its forms`)
   return [...found, ...statusProblems(t)]
 }
 
@@ -267,10 +255,7 @@ const wordPattern = (word: string) => new RegExp(`\\b${word}(e?s)?\\b`, 'i')
 function termWords(english: string) {
   const open = english.indexOf('(')
   const close = english.lastIndexOf(')')
-  const bare =
-    open >= 0 && close > open
-      ? english.slice(0, open).trimEnd() + english.slice(close + 1)
-      : english
+  const bare = open >= 0 && close > open ? english.slice(0, open).trimEnd() + english.slice(close + 1) : english
   return bare.split(', ')
 }
 const textOf = (entry: unknown) =>
@@ -284,9 +269,7 @@ export function termUseProblems(
   source: readonly string[],
 ): string[] {
   const found: string[] = []
-  const phrases = table.terms
-    .filter((t) => t.status !== 'unverified')
-    .flatMap((t) => termWords(t.english))
+  const phrases = table.terms.filter((t) => t.status !== 'unverified').flatMap((t) => termWords(t.english))
   // the English word outside the longer terms that contain it ('Target face' owns 'target')
   const occurs = (word: string, key: string) =>
     wordPattern(word).test(
@@ -311,18 +294,15 @@ export function termUseProblems(
   for (const [key, entry] of entries) {
     const text = fold(textOf(entry))
     for (const w of words.filter((x) => occurs(x.word, key)))
-      if (!w.german.some((g) => text.includes(fold(g))))
-        found.push(`${key}: ${w.german.join(' or ')}`)
+      if (!w.german.some((g) => text.includes(fold(g)))) found.push(`${key}: ${w.german.join(' or ')}`)
     for (const t of decided.filter((d) => /^[A-Za-z]+( [A-Za-z]+)+$/.test(d.english)))
-      if (wordPattern(t.english).test(key) && !text.includes(fold(t.german ?? '')))
-        found.push(`${key}: ${t.german}`)
+      if (wordPattern(t.english).test(key) && !text.includes(fold(t.german ?? ''))) found.push(`${key}: ${t.german}`)
     for (const t of decided.filter((d) => termWords(d.english).some((w) => occurs(w, key))))
       for (const rejected of t.candidates.map((c) => c.german).filter((g) => g !== t.german))
         if (new RegExp(`(^|[^a-z])${fold(rejected)}(n|s|e|es|en)?($|[^a-z])`).test(text))
           found.push(`${key}: ${rejected}, a rejected candidate of ${t.german}`)
   }
-  for (const k of Object.keys(senses))
-    if (!source.includes(k)) found.push(`a sense of a text no message has: ${k}`)
+  for (const k of Object.keys(senses)) if (!source.includes(k)) found.push(`a sense of a text no message has: ${k}`)
   return found
 }
 
@@ -342,13 +322,11 @@ export function safeWordingProblems(
     if (typeof german === 'string' && count(german, /\bsicher/gi) !== safe)
       found.push(`says "sicher" other than "safe" ${safe} times: ${s}`)
   }
-  for (const a of approved)
-    if (!source.includes(a)) found.push(`approved, but no message has it: ${a}`)
+  for (const a of approved) if (!source.includes(a)) found.push(`approved, but no message has it: ${a}`)
   return found
 }
 
-const pluralOfCount =
-  /^\{count, plural, one \{((?:[^{}]|\{\w+\})*)\} other \{((?:[^{}]|\{\w+\})*)\}\}$/
+const pluralOfCount = /^\{count, plural, one \{((?:[^{}]|\{\w+\})*)\} other \{((?:[^{}]|\{\w+\})*)\}\}$/
 
 /** A form of a Lingui `count` plural as `de.json` writes it: `{count}` for `#`, `'` for `''`. */
 const ownForm = (form = '') => form.replaceAll('#', '{count}').replaceAll("''", "'")
@@ -442,11 +420,7 @@ if (import.meta.main) {
     const safety: string[] = []
     for (const file of catalogs) {
       const po = `${file.replace('<rootDir>/', '').replace('{locale}', code)}.po`
-      for (const p of safetyProblems(
-        await readCatalog('en', file),
-        await readCatalog(code, file),
-        code,
-      ))
+      for (const p of safetyProblems(await readCatalog('en', file), await readCatalog(code, file), code))
         safety.push(`${po}: ${p}`)
     }
     const wording: string[] = []
@@ -474,9 +448,7 @@ if (import.meta.main) {
     for (const p of wording) console.error(`src/i18n/${code}.json or src/locales/${code}.po: ${p}`)
     if (found.length + safety.length + wording.length > 0) process.exit(1)
   } else {
-    console.error(
-      'usage: i18n.mts messages | missing <language code> | check <language code> [<base commit>]',
-    )
+    console.error('usage: i18n.mts messages | missing <language code> | check <language code> [<base commit>]')
     process.exit(2)
   }
 }

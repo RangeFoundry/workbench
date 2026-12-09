@@ -26,17 +26,7 @@ export type Ellipse = {
 }
 
 /** The symmetric 3 x 3 matrix of a conic, row-major. */
-const conicMatrix = ([a, b, c, d, e, f]: Conic): Mat3 => [
-  a,
-  b / 2,
-  d / 2,
-  b / 2,
-  c,
-  e / 2,
-  d / 2,
-  e / 2,
-  f,
-]
+const conicMatrix = ([a, b, c, d, e, f]: Conic): Mat3 => [a, b / 2, d / 2, b / 2, c, e / 2, d / 2, e / 2, f]
 const toConic = (q: Mat3): Conic => [q[0], 2 * q[1], q[4], 2 * q[2], 2 * q[5], q[8]]
 
 /** Real roots of x^3 + p x^2 + q x + r (Cardano, trigonometric form for three roots). */
@@ -67,11 +57,7 @@ function nullVector(m: Mat3): Vector3 {
     [r0, r2],
     [r1, r2],
   ] as const) {
-    const c: Vector3 = [
-      u[1] * v[2] - u[2] * v[1],
-      u[2] * v[0] - u[0] * v[2],
-      u[0] * v[1] - u[1] * v[0],
-    ]
+    const c: Vector3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
     const n = Math.hypot(c[0], c[1], c[2])
     if (n > bestNorm) [best, bestNorm] = [c, n]
   }
@@ -90,20 +76,9 @@ export function fitEllipse(pts: readonly Point[]): Conic | undefined {
   const T = mapMatrix(mul3(S3i, transpose3(S2)), (v) => -v)
   const M0 = mapMatrix(mul3(S2, T), (v, i) => v + nth(S1, i))
   // C1^-1 M with C1 the constraint 4ac - b^2
-  const M: Mat3 = [
-    M0[6] / 2,
-    M0[7] / 2,
-    M0[8] / 2,
-    -M0[3],
-    -M0[4],
-    -M0[5],
-    M0[0] / 2,
-    M0[1] / 2,
-    M0[2] / 2,
-  ]
+  const M: Mat3 = [M0[6] / 2, M0[7] / 2, M0[8] / 2, -M0[3], -M0[4], -M0[5], M0[0] / 2, M0[1] / 2, M0[2] / 2]
   const tr = M[0] + M[4] + M[8]
-  const minors =
-    M[0] * M[4] - M[1] * M[3] + (M[0] * M[8] - M[2] * M[6]) + (M[4] * M[8] - M[5] * M[7])
+  const minors = M[0] * M[4] - M[1] * M[3] + (M[0] * M[8] - M[2] * M[6]) + (M[4] * M[8] - M[5] * M[7])
   for (const lambda of cubicRoots(-tr, minors, -det3(M))) {
     const shifted = mapMatrix(M, (v, i) => (i % 4 === 0 ? v - lambda : v))
     const a1 = nullVector(shifted)
@@ -129,10 +104,7 @@ function normalisePoints(pts: readonly Point[]): Normalisation {
 }
 
 /** Scatter matrices of the normalized points: quadratic terms S1, mixed S2, linear S3. */
-function scatterMatrices(
-  pts: readonly Point[],
-  { mx, my, s }: Normalisation,
-): [Matrix9, Matrix9, Matrix9] {
+function scatterMatrices(pts: readonly Point[], { mx, my, s }: Normalisation): [Matrix9, Matrix9, Matrix9] {
   const S1 = zeros()
   const S2 = zeros()
   const S3 = zeros()
@@ -172,8 +144,7 @@ function denormaliseConic([a, b, c, d, e, f]: Conic, { mx, my, s }: Normalisatio
   const C = c * k * k
   const D = d * k - 2 * a * k * k * mx - b * k * k * my
   const E = e * k - b * k * k * mx - 2 * c * k * k * my
-  const F =
-    f - d * k * mx - e * k * my + a * (k * mx) ** 2 + b * k * k * mx * my + c * (k * my) ** 2
+  const F = f - d * k * mx - e * k * my + a * (k * mx) ** 2 + b * k * k * mx * my + c * (k * my) ** 2
   return [A, B, C, D, E, F]
 }
 
@@ -203,13 +174,7 @@ export function ellipseOf(c: Conic): Ellipse | undefined {
 }
 
 /** Coefficients [a, b, c, d, e, f] of a x^2 + b x y + c y^2 + d x + e y + f = 0 for the ellipse, image px. */
-export function conicOf({
-  centreX: cx,
-  centreY: cy,
-  semiMajor: a,
-  semiMinor: b,
-  angle: theta,
-}: Ellipse): Conic {
+export function conicOf({ centreX: cx, centreY: cy, semiMajor: a, semiMinor: b, angle: theta }: Ellipse): Conic {
   const [c, s] = [Math.cos(theta), Math.sin(theta)]
   const [ia, ib] = [1 / (a * a), 1 / (b * b)]
   const A = c * c * ia + s * s * ib
@@ -280,17 +245,13 @@ export function ransacEllipse(
   if (!sampled || sampled.inliers.length < o.minPoints) return undefined
   const best = refitOnInliers(pts, o, sampled)
   const rms = Math.sqrt(
-    best.inliers.reduce((s, i) => s + sampson(best.conic, nth(pts, i)) ** 2, 0) /
-      best.inliers.length,
+    best.inliers.reduce((s, i) => s + sampson(best.conic, nth(pts, i)) ** 2, 0) / best.inliers.length,
   )
   return { ...best, rms }
 }
 
 /** The direct fit of `pts` and its ellipse, where there is one and `accept` takes it. */
-function acceptedFit(
-  pts: readonly Point[],
-  o: RobustOptions,
-): { conic: Conic; ellipse: Ellipse } | undefined {
+function acceptedFit(pts: readonly Point[], o: RobustOptions): { conic: Conic; ellipse: Ellipse } | undefined {
   const conic = fitEllipse(pts)
   const ellipse = conic && ellipseOf(conic)
   if (!conic || !ellipse || (o.accept && !o.accept(ellipse))) return undefined
@@ -305,11 +266,7 @@ function inliersOf(pts: readonly Point[], c: Conic, tolerance: number): number[]
 }
 
 /** The direct fit of 6 random points with the most inliers over `rounds` samples. */
-function bestSample(
-  pts: readonly Point[],
-  o: RobustOptions,
-  rnd: () => number,
-): Candidate | undefined {
+function bestSample(pts: readonly Point[], o: RobustOptions, rnd: () => number): Candidate | undefined {
   const n = pts.length
   let best: Candidate | undefined
   for (let k = 0; k < (o.rounds ?? 80); k++) {
@@ -386,10 +343,7 @@ function jacobi3(m: Mat3): [Eigenpair, Eigenpair, Eigenpair] {
 }
 
 /** From the image conics (the pencil's generalized eigenvalues are `r1^2 / r2^2` once and 1 twice, the single one's eigenvector the image of the common center, Gurdjos 2006; affine rectification by the pencil's vanishing line, Gurdjos 2002): the 3 x 3 map of homogeneous image points onto the plane where the first circle is the unit circle about the origin (up to a rotation and a reflection), and the image of the center; undefined when the pair is degenerate or the radii are too alike. */
-export function concentricPlane(
-  c1: Conic,
-  c2: Conic,
-): { toPlane: Mat3; centre: Point; ratio: number } | undefined {
+export function concentricPlane(c1: Conic, c2: Conic): { toPlane: Mat3; centre: Point; ratio: number } | undefined {
   const [n1, n2] = [normaliseConic(conicMatrix(c1)), normaliseConic(conicMatrix(c2))]
   if (!n1 || !n2) return undefined
   const pencil = pencilCenter(n1, n2)
@@ -405,10 +359,7 @@ export function concentricPlane(
 }
 
 /** The image `v` of the common center of the pencil of `n1` and `n2`, and its single and double eigenvalues; undefined when the pair is degenerate or the radii are too alike. */
-function pencilCenter(
-  n1: Mat3,
-  n2: Mat3,
-): { v: Vector3; single: number; double: number } | undefined {
+function pencilCenter(n1: Mat3, n2: Mat3): { v: Vector3; single: number; double: number } | undefined {
   const i2 = inv3(n2)
   if (!i2) return undefined
   const N = mul3(i2, n1)
@@ -431,8 +382,7 @@ function normaliseConic(q: Mat3): Mat3 | undefined {
 /** The single eigenvalue of the pencil matrix `N` (the root farthest from the other two) and the double one. */
 function pencilEigenvalues(N: Mat3): { single: number; double: number } {
   const tr = N[0] + N[4] + N[8]
-  const minors =
-    N[0] * N[4] - N[1] * N[3] + (N[0] * N[8] - N[2] * N[6]) + (N[4] * N[8] - N[5] * N[7])
+  const minors = N[0] * N[4] - N[1] * N[3] + (N[0] * N[8] - N[2] * N[6]) + (N[4] * N[8] - N[5] * N[7])
   const roots = cubicRoots(-tr, minors, -det3(N))
   const single =
     roots.length === 1
@@ -455,9 +405,7 @@ function planeMap(n1: Mat3, v: Readonly<Vector3>): Mat3 | undefined {
   const sorted = jacobi3(n1).toSorted((a, b) => b.value - a.value)
   const [e0, e1, e2] = [nth(sorted, 0), nth(sorted, 1), nth(sorted, 2)]
   if (!(e0.value > 0 && e1.value > 0 && e2.value < 0)) return undefined
-  const M0 = toMatrix(
-    sorted.flatMap(({ value, vector }) => vector.map((x) => Math.sqrt(Math.abs(value)) * x)),
-  )
+  const M0 = toMatrix(sorted.flatMap(({ value, vector }) => vector.map((x) => Math.sqrt(Math.abs(value)) * x)))
   let u = apply3(M0, v)
   if (u[2] < 0) u = [-u[0], -u[1], -u[2]]
   // normalize on the hyperboloid u_z^2 - u_x^2 - u_y^2 = 1; w^2 = -v^T n1 v is positive only for a center inside the first circle

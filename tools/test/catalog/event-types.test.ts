@@ -29,11 +29,7 @@ describe('event type records', () => {
 
   it('reads the three records with every field cited', () => {
     expect(errors).toEqual([])
-    expect(eventTypes.map((t) => t.id).sort()).toEqual([
-      'dsb-meisterschaft',
-      'ipsc-handgun',
-      'uspsa-handgun',
-    ])
+    expect(eventTypes.map((t) => t.id).sort()).toEqual(['dsb-meisterschaft', 'ipsc-handgun', 'uspsa-handgun'])
     for (const t of eventTypes) expect(checkCoverage(t), t.id).toEqual([])
     expect(checkEventTypes({ eventTypes, federations, disciplines: [] })).toEqual([])
   })
@@ -48,15 +44,12 @@ describe('event type records', () => {
   })
 
   // IPSC Handgun Rules, January 2026 Edition, Appendix B2 and C2/C3; USPSA 2026-09, Appendix B1 to B3.
-  it.each(['ipsc-handgun', 'uspsa-handgun'])(
-    '%s scores A, C, D and metal per power factor',
-    (id) => {
-      const { points, penalties } = hitFactor(id)
-      expect(points.major).toEqual({ A: 5, C: 4, D: 2, metal: 5 })
-      expect(points.minor).toEqual({ A: 5, C: 3, D: 1, metal: 5 })
-      expect(penalties).toEqual({ miss: 10, noShoot: 10, procedural: 10 })
-    },
-  )
+  it.each(['ipsc-handgun', 'uspsa-handgun'])('%s scores A, C, D and metal per power factor', (id) => {
+    const { points, penalties } = hitFactor(id)
+    expect(points.major).toEqual({ A: 5, C: 4, D: 2, metal: 5 })
+    expect(points.minor).toEqual({ A: 5, C: 3, D: 1, metal: 5 })
+    expect(penalties).toEqual({ miss: 10, noShoot: 10, procedural: 10 })
+  })
 
   it('holds the power factor floors of the divisions', () => {
     const ipsc = hitFactor('ipsc-handgun').powerFactors
@@ -71,13 +64,7 @@ describe('event type records', () => {
   })
 
   it('lists the levels lowest first, as the rule books name them', () => {
-    expect(byId('ipsc-handgun').levels).toEqual([
-      'Level I',
-      'Level II',
-      'Level III',
-      'Level IV',
-      'Level V',
-    ])
+    expect(byId('ipsc-handgun').levels).toEqual(['Level I', 'Level II', 'Level III', 'Level IV', 'Level V'])
     expect(byId('uspsa-handgun').levels).toEqual(['Level I', 'Level II', 'Level III', 'Nationals'])
     const dsb = byId('dsb-meisterschaft').levels
     expect(dsb.indexOf('Landesmeisterschaft')).toBeLessThan(dsb.indexOf('Deutsche Meisterschaft'))

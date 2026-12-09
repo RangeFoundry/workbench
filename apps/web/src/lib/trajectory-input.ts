@@ -63,8 +63,7 @@ export const shotFields = [
     label: /*i18n*/ { id: 'trajectoryInput.zeroTemperature', message: 'Zero temperature' },
     help: /*i18n*/ {
       id: 'trajectoryInput.zeroTemperatureHelp',
-      message:
-        'Optional; empty takes the shot value. The zero always uses the altitude of the shot.',
+      message: 'Optional; empty takes the shot value. The zero always uses the altitude of the shot.',
     },
     quantity: 'temperature',
   },
@@ -73,8 +72,7 @@ export const shotFields = [
     label: /*i18n*/ { id: 'trajectoryInput.zeroPressure', message: 'Zero pressure' },
     help: /*i18n*/ {
       id: 'trajectoryInput.zeroPressureHelp',
-      message:
-        'Optional. Absolute station pressure of the zero, not reduced to sea level; empty takes the shot value.',
+      message: 'Optional. Absolute station pressure of the zero, not reduced to sea level; empty takes the shot value.',
     },
     quantity: 'airPressure',
     min: 0,
@@ -278,11 +276,7 @@ function zeroAir(values: Values, air: Air): Air | undefined {
 }
 
 /** The zero has no wind and the shot's air unless a zero air field is set; the drag factor applies in the zero too. */
-export function shotFromValues(
-  values: Values,
-  projectile: Projectile,
-  twistHand: 'right' | 'left',
-): TrajectoryInput {
+export function shotFromValues(values: Values, projectile: Projectile, twistHand: 'right' | 'left'): TrajectoryInput {
   const v = (key: string) => requireValue(values, shotFields, key)
   const twist = values.twist
   const windSpeed = v('windSpeed')
@@ -295,10 +289,7 @@ export function shotFromValues(
   const factor = values.dragFactor
   const zeroAt = zeroAir(values, air)
   return {
-    projectile:
-      factor === undefined
-        ? projectile
-        : { ...projectile, drag: dragCorrection(projectile)([factor]) },
+    projectile: factor === undefined ? projectile : { ...projectile, drag: dragCorrection(projectile)([factor]) },
     muzzleVelocity: v('muzzleVelocity'),
     firearm: { sightHeight: v('sightHeight'), ...(twist !== undefined && { twist }), twistHand },
     air,
@@ -334,9 +325,7 @@ function windPerUnit(shot: TrajectoryInput, points: readonly TrajectoryPoint[]) 
       speed > 0
         ? {
             ...calm,
-            wind: [
-              { endDistance: 2 * (ranges.at(-1) ?? 0) + 1, speed, fromDirection: Math.PI / 2 },
-            ],
+            wind: [{ endDistance: 2 * (ranges.at(-1) ?? 0) + 1, speed, fromDirection: Math.PI / 2 }],
           }
         : calm,
       ranges,

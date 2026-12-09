@@ -1,17 +1,8 @@
 import type { Bullet, EventType, TargetFace } from '@rangefoundry/schema'
 import type { ReactNode } from 'react'
-import type {
-  BulletSummary,
-  CartridgeSummary,
-  CaseSummary,
-  PowderSummary,
-} from '../lib/api-types.ts'
+import type { BulletSummary, CartridgeSummary, CaseSummary, PowderSummary } from '../lib/api-types.ts'
 import { fitsOf } from '../lib/bullet-fit.ts'
-import type {
-  CaliberClassSummary,
-  DisciplineRecord,
-  FederationListItem,
-} from '../lib/disciplines.ts'
+import type { CaliberClassSummary, DisciplineRecord, FederationListItem } from '../lib/disciplines.ts'
 import type { DisciplineSummary, MappingSummary } from '../lib/face-disciplines.ts'
 import {
   bulletListData,
@@ -71,10 +62,7 @@ export async function disciplineListPage() {
 
 export async function federationListPage() {
   const c = await readCatalogue()
-  return federationListData(
-    c.federations().items as FederationListItem[],
-    c.disciplines().items as DisciplineSummary[],
-  )
+  return federationListData(c.federations().items as FederationListItem[], c.disciplines().items as DisciplineSummary[])
 }
 
 export async function caseListPage() {
@@ -86,16 +74,12 @@ export async function caseListPage() {
   )
 }
 
-export const eventsPage = async () =>
-  readRecords<EventType>('event-types', (await readCatalogue()).eventTypes().items)
+export const eventsPage = async () => readRecords<EventType>('event-types', (await readCatalogue()).eventTypes().items)
 
 export async function bulletRecordPage(id: string) {
   // after loadRecord, which checks the id that becomes part of a file path
   const head = await loadRecord('bullets', id)
-  const [bullet, catalogue] = await Promise.all([
-    readRecord('bullets', id) as Promise<Bullet>,
-    readCatalogue(),
-  ])
+  const [bullet, catalogue] = await Promise.all([readRecord('bullets', id) as Promise<Bullet>, readCatalogue()])
   const cartridges = catalogue.cartridges().items as CartridgeSummary[]
   return { ...head, fits: fitsOf(bullet.diameter?.value, cartridges) }
 }
@@ -112,24 +96,15 @@ const lists: Record<string, Draw> = {
     return <CartridgeList {...data} />
   },
   bullets: async () => {
-    const [{ BulletList }, data] = await Promise.all([
-      import('../components/bullet-list.tsx'),
-      bulletListPage(),
-    ])
+    const [{ BulletList }, data] = await Promise.all([import('../components/bullet-list.tsx'), bulletListPage()])
     return <BulletList {...data} />
   },
   powders: async () => {
-    const [{ PowderList }, data] = await Promise.all([
-      import('../components/powder-list.tsx'),
-      powderListPage(),
-    ])
+    const [{ PowderList }, data] = await Promise.all([import('../components/powder-list.tsx'), powderListPage()])
     return <PowderList {...data} />
   },
   primers: async () => {
-    const [{ PrimerList }, data] = await Promise.all([
-      import('../components/primer-list.tsx'),
-      primerListPage(),
-    ])
+    const [{ PrimerList }, data] = await Promise.all([import('../components/primer-list.tsx'), primerListPage()])
     return <PrimerList {...data} />
   },
   targets: async () => {
@@ -154,10 +129,7 @@ const lists: Record<string, Draw> = {
     return <FederationList {...data} />
   },
   cases: async () => {
-    const [{ CaseList }, data] = await Promise.all([
-      import('../components/case-list.tsx'),
-      caseListPage(),
-    ])
+    const [{ CaseList }, data] = await Promise.all([import('../components/case-list.tsx'), caseListPage()])
     return <CaseList {...data} />
   },
   firearms: async () => {

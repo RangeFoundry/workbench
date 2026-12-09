@@ -116,8 +116,7 @@ export function belowMouth(a: {
   // a record with a length but no diameter of its own: its length at the diameter found
   const outline = shape ?? (diameter && length ? { diameter, length } : undefined)
   const missing = missingOf({ diameter, length, outline, chamber, coal })
-  if (missing.length > 0 || !outline || !chamber || coal === undefined)
-    return { kind: 'refused', missing, because }
+  if (missing.length > 0 || !outline || !chamber || coal === undefined) return { kind: 'refused', missing, because }
   const basis = { because, coal: a.coal === undefined ? ('L6' as const) : ('entered' as const) }
   try {
     const e = intrusion({

@@ -33,10 +33,7 @@ export interface BulletFilters {
 export type BulletSort = 'relevance' | 'name' | 'mass' | 'ballisticCoefficient'
 
 /** Whether a bullet passes the manufacturer, caliber and mass filters, each empty one passing all. */
-function inFilters(
-  b: BulletRow,
-  filters: Pick<BulletFilters, 'manufacturer' | 'caliber' | 'mass'>,
-) {
+function inFilters(b: BulletRow, filters: Pick<BulletFilters, 'manufacturer' | 'caliber' | 'mass'>) {
   if (filters.manufacturer && b.manufacturer !== filters.manufacturer) return false
   if (filters.caliber && commonCaliber(b.diameter) !== filters.caliber) return false
   const range = massRange(filters.mass)
@@ -44,10 +41,7 @@ function inFilters(
   if (b.mass === null) return false
   // compared at the display rounding, so 168 gr lies in 150-168gr
   const shown = convertMass(b.mass, 'g', range.unit)
-  return (
-    (range.min === undefined || shown >= range.min) &&
-    (range.max === undefined || shown <= range.max)
-  )
+  return (range.min === undefined || shown >= range.min) && (range.max === undefined || shown <= range.max)
 }
 
 /** A row with what ordering reads of it, worked out once. */
@@ -106,8 +100,7 @@ export function bulletRelevance(b: BulletRow, query: string): number {
 }
 
 function inOriginAndFit(b: BulletRow, filters: BulletFilters) {
-  if (filters.origin !== undefined && (filters.origin === 'designs') !== (b.origin === 'user'))
-    return false
+  if (filters.origin !== undefined && (filters.origin === 'designs') !== (b.origin === 'user')) return false
   return filters.fit === undefined || (b.diameter !== null && bulletFits(b.diameter, filters.fit))
 }
 
@@ -126,8 +119,7 @@ export function searchBullets<R extends BulletRow>(
   sort: BulletSort = 'relevance',
 ): R[] {
   const words = typedWords(query)
-  const key = (b: BulletRow) =>
-    sort === 'mass' ? b.mass : sort === 'ballisticCoefficient' ? bc(b) : undefined
+  const key = (b: BulletRow) => (sort === 'mass' ? b.mass : sort === 'ballisticCoefficient' ? bc(b) : undefined)
   return rows
     .flatMap((b) => {
       if (!inOriginAndFit(b, filters)) return []
@@ -141,10 +133,7 @@ export function searchBullets<R extends BulletRow>(
       // the browser's own designs come first among equal matches
       if (sort === 'relevance' && (x.b.origin === 'user') !== (y.b.origin === 'user'))
         return x.b.origin === 'user' ? -1 : 1
-      return (
-        compareValues(key(x.b), key(y.b)) ??
-        (compareKeys(x.e.order, y.e.order) || compareKeys(x.b.id, y.b.id))
-      )
+      return compareValues(key(x.b), key(y.b)) ?? (compareKeys(x.e.order, y.e.order) || compareKeys(x.b.id, y.b.id))
     })
     .map((s) => s.b)
 }
@@ -170,8 +159,7 @@ export async function findBullets(
           if (own.length === 0) throw e
           return []
         })
-  const found =
-    catalogue.length === 0 ? own : searchBullets([...designs, ...catalogue], text, filters)
+  const found = catalogue.length === 0 ? own : searchBullets([...designs, ...catalogue], text, filters)
   return { total: found.length, items: found.slice(0, limit) }
 }
 
@@ -182,9 +170,7 @@ export const fetchBulletCatalogue: () => Promise<BulletItem[]> = perSetsRead(asy
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return (await res.json()) as ListOf<T>
   }
-  const makers = new Map(
-    (await get<ManufacturerSummary>('manufacturers')).items.map((m) => [m.id, m]),
-  )
+  const makers = new Map((await get<ManufacturerSummary>('manufacturers')).items.map((m) => [m.id, m]))
   // the first page tells the total, the others are read together
   const first = await get<BulletSummary>('bullets?limit=200&offset=0')
   const rest = await Promise.all(

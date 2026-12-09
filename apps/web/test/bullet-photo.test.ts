@@ -1,13 +1,6 @@
 import { type BulletDimensions, bulletProfile } from '@rangefoundry/svg-drawings/bullet'
 import { describe, expect, it } from 'vitest'
-import {
-  type Cutout,
-  grayOf,
-  paintDisc,
-  pointUncertainty,
-  scaleOf,
-  segment,
-} from '../src/lib/bullet-photo.ts'
+import { type Cutout, grayOf, paintDisc, pointUncertainty, scaleOf, segment } from '../src/lib/bullet-photo.ts'
 import { measureOutline, type PhotoField } from '../src/lib/bullet-photo-measure.ts'
 import { fitOutline } from '../src/lib/bullet-photo-outline.ts'
 import { type PhotoSpec, renderPhoto, sampleShape } from '../src/lib/bullet-photo-sample.ts'
@@ -124,14 +117,11 @@ describe('bullets of known size, rendered with a ruler', () => {
       const px = 2 / scale.pxPerMm
       for (const [key, want] of Object.entries(truth)) {
         const got = defined(m.values[key as PhotoField])
-        expect(
-          Math.abs(got.value - want),
-          `${key}: ${got.value} against ${want}`,
-        ).toBeLessThanOrEqual(key === 'cannelure.width' ? 3 / scale.pxPerMm : px)
-        expect(got.uncertainty).toBeGreaterThan(0)
-        expect(Math.abs(got.value - want), `${key} inside 3 u`).toBeLessThanOrEqual(
-          3 * got.uncertainty,
+        expect(Math.abs(got.value - want), `${key}: ${got.value} against ${want}`).toBeLessThanOrEqual(
+          key === 'cannelure.width' ? 3 / scale.pxPerMm : px,
         )
+        expect(got.uncertainty).toBeGreaterThan(0)
+        expect(Math.abs(got.value - want), `${key} inside 3 u`).toBeLessThanOrEqual(3 * got.uncertainty)
       }
       expect(m.ogiveForm).toBe(shape.ogive?.form)
       expect(m.baseType).toBe(shape.base?.type === 'boat-tail' ? 'boat-tail' : 'flat')
@@ -203,13 +193,9 @@ describe('bullets of known size, rendered with a ruler', () => {
     const span = defined(photo.span)
     const off = measureOutline(
       outline,
-      defined(
-        scaleOf([span, { a: span.a, b: { x: span.a.x + 10 * 24 * 1.02, y: span.a.y }, mm: 10 }]),
-      ),
+      defined(scaleOf([span, { a: span.a, b: { x: span.a.x + 10 * 24 * 1.02, y: span.a.y }, mm: 10 }])),
     )
-    expect(defined(off.values.length).uncertainty).toBeGreaterThan(
-      defined(exact.values.length).uncertainty,
-    )
+    expect(defined(off.values.length).uncertainty).toBeGreaterThan(defined(exact.values.length).uncertainty)
   })
 })
 

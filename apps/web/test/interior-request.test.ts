@@ -20,10 +20,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 const values = { ...fixtureInterior, boreArea: undefined }
 const record = JSON.parse(
-  readFileSync(
-    new URL('../../../tooling/test-kit/records/powders/fixture-powder-fp40.json', import.meta.url),
-    'utf8',
-  ),
+  readFileSync(new URL('../../../tooling/test-kit/records/powders/fixture-powder-fp40.json', import.meta.url), 'utf8'),
 )
 // the record names its source by id; the schema needs a title
 record.provenance.sources[0].title = 'Synthetic test data'
@@ -66,35 +63,28 @@ it('removes the load of an edit not saved, and refuses one the run would refuse'
 })
 
 it('takes the bore area of the record for an empty field, the typed one first', () => {
-  expect(
-    interiorRequest({ values, powder: undefined, boreArea: 4.7e-5 }).body.load.chamber.boreArea,
-  ).toBe(4.7e-5)
+  expect(interiorRequest({ values, powder: undefined, boreArea: 4.7e-5 }).body.load.chamber.boreArea).toBe(4.7e-5)
   const typed = { ...values, boreArea: 4.6e-5 }
-  expect(
-    interiorRequest({ values: typed, powder: undefined, boreArea: 4.7e-5 }).body.load.chamber
-      .boreArea,
-  ).toBe(4.6e-5)
+  expect(interiorRequest({ values: typed, powder: undefined, boreArea: 4.7e-5 }).body.load.chamber.boreArea).toBe(
+    4.6e-5,
+  )
 })
 
 it('leaks through the cylinder gap from where the base leaves the cylinder, and a typed leak area replaces it', () => {
   const revolver = { ...values, boreDiameter: 8.84e-3, travel: 0.11149 }
   const cylinderGap = { gap: 1e-4, exit: 0.01639 }
-  expect(
-    interiorRequest({ values: revolver, powder: undefined, cylinderGap }).body.load.leakage
-      ?.area[0],
-  ).toEqual({ travel: 0.01639, area: 0 })
+  expect(interiorRequest({ values: revolver, powder: undefined, cylinderGap }).body.load.leakage?.area[0]).toEqual({
+    travel: 0.01639,
+    area: 0,
+  })
   const typed = { ...revolver, leakArea: 1e-6 }
-  expect(
-    interiorRequest({ values: typed, powder: undefined, cylinderGap }).body.load.leakage,
-  ).toEqual({
+  expect(interiorRequest({ values: typed, powder: undefined, cylinderGap }).body.load.leakage).toEqual({
     area: [
       { travel: 0, area: 1e-6 },
       { travel: 0.11149, area: 1e-6 },
     ],
   })
-  expect('leakage' in interiorRequest({ values: revolver, powder: undefined }).body.load).toBe(
-    false,
-  )
+  expect('leakage' in interiorRequest({ values: revolver, powder: undefined }).body.load).toBe(false)
 })
 
 it('lays the bore resistance a link carried over a missing powder record', () => {
@@ -200,9 +190,10 @@ it("takes the record's bulk density and temperature sensitivity", () => {
   })
   // the demo powder has none of its own: it takes the default of its grain form, extruded
   expect(demo.temperatureSensitivity).toBeUndefined()
-  expect(
-    interiorRequest({ values, powder: demo }).body.load.propellant.temperatureSensitivity,
-  ).toMatchObject({ hot: 0.001, cold: 0.001 })
+  expect(interiorRequest({ values, powder: demo }).body.load.propellant.temperatureSensitivity).toMatchObject({
+    hot: 0.001,
+    cold: 0.001,
+  })
 })
 
 it('sends no bore resistance without a powder record or a link', () => {
@@ -228,18 +219,14 @@ it('moves an engraving ramp to the jump, to 0 for a bullet jammed into the lands
   })
   expect(rampAtJump(ramp, -0.0005)).toEqual(ramp)
   // a ladder step moves the run's ramp from the run's jump to its own
-  expect(rampAtJump(rampAtJump(ramp, 0.001), 0.0002)?.engraving?.[1]?.travel).toBeCloseTo(
-    0.0042,
-    12,
-  )
+  expect(rampAtJump(rampAtJump(ramp, 0.001), 0.0002)?.engraving?.[1]?.travel).toBeCloseTo(0.0042, 12)
   expect(rampAtJump(ramp, undefined)).toBe(ramp)
   expect(rampAtJump({ friction: 5e6 }, 0.001)).toEqual({ friction: 5e6 })
 })
 
 it('simulates a load with a jump and the same load jammed into the lands differently, with a ramp', () => {
   const ramp = { ...values, engravingPressure: 6e7, engravingLength: 0.005 }
-  const run = (jump: number) =>
-    interiorRequest({ values: ramp, powder: undefined, boreArea: 4.7e-5, jump }).body.load
+  const run = (jump: number) => interiorRequest({ values: ramp, powder: undefined, boreArea: 4.7e-5, jump }).body.load
   const [jumped, jammed] = [run(0.0015), run(-0.0003)]
   expect(jumped.resistance?.engraving?.[0]?.travel).toBe(0.0015)
   expect(jammed.resistance?.engraving?.[0]?.travel).toBe(0)
@@ -247,8 +234,7 @@ it('simulates a load with a jump and the same load jammed into the lands differe
   if (!a.valid || !b.valid) throw new Error('both runs should be valid')
   expect(b.peakBreechPressure).toBeGreaterThan(a.peakBreechPressure * 1.001)
   // without a ramp the jump changes nothing
-  const plain = (jump: number) =>
-    interiorRequest({ values, powder: undefined, boreArea: 4.7e-5, jump }).body.load
+  const plain = (jump: number) => interiorRequest({ values, powder: undefined, boreArea: 4.7e-5, jump }).body.load
   expect(plain(0.0015)).toEqual(plain(-0.0003))
 })
 
@@ -261,9 +247,7 @@ it('gives a powder without its own coefficient the default of its grain form, an
   })
   expect(ball.sensitivityDefault?.form).toBe('ball')
   // the reference is the fitted propellant temperature of the record, else 21 °C
-  const reference = without.interior
-    ? without.interior.propellantTemperature.value + 273.15
-    : 294.15
+  const reference = without.interior ? without.interior.propellantTemperature.value + 273.15 : 294.15
   expect(ball.body.load.propellant.temperatureSensitivity?.reference).toBeCloseTo(reference, 9)
   const other = interiorRequest({ values, powder: { ...without, grainForm: 'other' } })
   expect(other.body.load.propellant.temperatureSensitivity).toBeUndefined()

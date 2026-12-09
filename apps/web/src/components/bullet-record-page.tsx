@@ -9,11 +9,7 @@ import { bulletIncomplete } from '../lib/complete-records.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { countryOf } from '../lib/countries.ts'
 import { checkedBullet } from '../lib/data-sets.ts'
-import {
-  fetchManufacturerNames,
-  type ManufacturerNames,
-  productLabel,
-} from '../lib/manufacturers.ts'
+import { fetchManufacturerNames, type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { workbenchHref } from '../lib/query.ts'
 import { ballisticCoefficientRows, bulletDataGroups, bulletStrip } from '../lib/record-fields.ts'
 import englishMessages from '../locales/en/components/bullet-record-page.json' with { type: 'json' }
@@ -81,11 +77,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
         warnings={set ? checkBullet(b).map((f) => translateMessage(f.message, i18n)) : []}
         strip={
           <>
-            <FieldStrip
-              items={bulletStrip(b)}
-              country={b.country ? countryOf(b.country) : undefined}
-              tags={badges}
-            />
+            <FieldStrip items={bulletStrip(b)} country={b.country ? countryOf(b.country) : undefined} tags={badges} />
             {/* below 75em the bar keeps its actions behind Page actions: the primary one stays in view */}
             <LinkButton
               href={workbenchHref('bullet', b.id)}

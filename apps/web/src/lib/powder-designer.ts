@@ -1,33 +1,11 @@
 /** The powder designer: the draft, its file data, the powder it builds and the problems it reports. */
 
 import type { I18n, MessageDescriptor } from '@lingui/core'
-import {
-  fromSi,
-  type Powder,
-  type QuantityKind,
-  toSi,
-  type UserPowder,
-  type UserPowderFit,
-} from '@rangefoundry/schema'
+import { fromSi, type Powder, type QuantityKind, toSi, type UserPowder, type UserPowderFit } from '@rangefoundry/schema'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import englishMessages from '../locales/en/lib/powder-designer.json' with { type: 'json' }
-import {
-  type FieldSpec,
-  type Fields,
-  type FieldValue,
-  fieldOf,
-  specText,
-  switchFields,
-} from './field-spec.ts'
-import {
-  editHistory,
-  type History,
-  historyOf,
-  mapHistory,
-  pushHistory,
-  redo,
-  undo,
-} from './history.ts'
+import { type FieldSpec, type Fields, type FieldValue, fieldOf, specText, switchFields } from './field-spec.ts'
+import { editHistory, type History, historyOf, mapHistory, pushHistory, redo, undo } from './history.ts'
 import { type Issue, powderOf } from './powder-designs.ts'
 import type { Quantity, UnitSystem } from './units.ts'
 import { roundedFieldText } from './units.ts'
@@ -40,17 +18,12 @@ type FittedKey = NonNullable<Powder['interior']>['fitted'][number]
 export type ProvenanceKind = NonNullable<Powder['provenance']>['kind']
 
 /** The choices of the grain form, the propellant base and the provenance kind, from the schema. */
-export const grainForms = [
-  'ball',
-  'extruded',
-  'flake',
-  'other',
-] as const satisfies readonly NonNullable<Powder['grainForm']>[]
-export const propellantBases = [
-  'single',
-  'double',
-  'triple',
-] as const satisfies readonly NonNullable<Powder['propellantBase']>[]
+export const grainForms = ['ball', 'extruded', 'flake', 'other'] as const satisfies readonly NonNullable<
+  Powder['grainForm']
+>[]
+export const propellantBases = ['single', 'double', 'triple'] as const satisfies readonly NonNullable<
+  Powder['propellantBase']
+>[]
 export const provenanceKinds = [
   'measured',
   'published',
@@ -96,14 +69,7 @@ const range = (
   help: MessageDescriptor,
 ): PowderSpec[] =>
   (['value', 'min', 'max'] as const).map((part, i) =>
-    spec(
-      `thermochemistry.${name}.${part}`,
-      labels[i] ?? { id: part },
-      quantity,
-      kind,
-      'thermochemistry',
-      help,
-    ),
+    spec(`thermochemistry.${name}.${part}`, labels[i] ?? { id: part }, quantity, kind, 'thermochemistry', help),
   )
 
 /** The fields of a powder record with a number that the designer offers, in stored units. */
@@ -368,9 +334,7 @@ const fitFields = { burnRate: 'interior.vivacity.value', energy: 'interior.energ
 
 /** The fit of the opened record while no value it fitted was edited; an edited one drops it. */
 const keptFit = (d: Design) =>
-  d.fit && Object.values(fitFields).every((k) => fieldAt(d, k).si === d.fit?.values[k])
-    ? d.fit.block
-    : undefined
+  d.fit && Object.values(fitFields).every((k) => fieldAt(d, k).si === d.fit?.values[k]) ? d.fit.block : undefined
 
 let counter = 0
 /** A row id, unique in this page: the actions that add a row carry one, so the reducer stays pure. */
@@ -396,9 +360,7 @@ export const newDesign = (): Design => ({
 
 const rowKeys = (id: string) => [`comp.${id}.min`, `comp.${id}.max`]
 const blankRow = (d: Design, r: Ingredient) =>
-  r.name.trim() === '' &&
-  r.cas.trim() === '' &&
-  rowKeys(r.id).every((k) => fieldAt(d, k).text.trim() === '')
+  r.name.trim() === '' && r.cas.trim() === '' && rowKeys(r.id).every((k) => fieldAt(d, k).text.trim() === '')
 /** The ingredient rows with something entered: the others are not part of the record. */
 const liveRows = (d: Design) => d.rows.filter((r) => !blankRow(d, r))
 
@@ -485,9 +447,7 @@ export function fileData(d: Design): UserPowder {
 const unofferedKeys = ['resistance', 'trainingRows', 'trainingCartridges'] as const
 
 const unofferedOf = (interior: Tree | undefined): Tree =>
-  Object.fromEntries(
-    unofferedKeys.flatMap((k) => (interior?.[k] === undefined ? [] : [[k, interior[k]]])),
-  )
+  Object.fromEntries(unofferedKeys.flatMap((k) => (interior?.[k] === undefined ? [] : [[k, interior[k]]])))
 
 /** The draft's text fields as the form shows them, empty where the draft has none. */
 function draftTexts(
@@ -540,9 +500,7 @@ export function fromFile(data: UserPowder, name: string, system: UnitSystem): De
 export const catalogueData = (p: Powder): UserPowder => ({
   origin: 'user',
   // a design's burn law needs the kind `fitted`, which a catalogue record states per source
-  ...(p.interior
-    ? { provenanceKind: 'fitted' as const }
-    : p.provenance?.kind && { provenanceKind: p.provenance.kind }),
+  ...(p.interior ? { provenanceKind: 'fitted' as const } : p.provenance?.kind && { provenanceKind: p.provenance.kind }),
   draft: { ...p, composition: p.composition ?? [] },
 })
 
@@ -605,8 +563,7 @@ const ruleTexts: Record<string, MessageDescriptor> = {
   },
   'the ranges admit no composition summing to 100 %': /*i18n*/ {
     id: 'powderDesigner.compositionSumRule',
-    message:
-      'Composition: the Min percentages must add up to 100 or less, and the Max percentages to 100 or more.',
+    message: 'Composition: the Min percentages must add up to 100 or less, and the Max percentages to 100 or more.',
   },
   'needs a composition': texts.addIngredient,
   'needs a fitted source': texts.setFitted,
@@ -661,8 +618,7 @@ export function issueText(issue: Issue, label: string, i18n: I18n = linguiOf('en
   if (rule) return i18n._({ ...rule, values })
   if (required.test(issue.message))
     return i18n._({ ...(issue.expected === 'string' ? texts.enter : texts.enterNumber), values })
-  if (issue.code === 'too_small' && issue.origin === 'string')
-    return i18n._({ ...texts.enter, values })
+  if (issue.code === 'too_small' && issue.origin === 'string') return i18n._({ ...texts.enter, values })
   if (issue.origin === 'number') {
     const bounded = boundText(issue, label, i18n)
     if (bounded) return bounded
@@ -739,11 +695,9 @@ function draftProblems(d: Design, data: UserPowder, i18n: I18n): Problem[] {
   const problems: Problem[] = []
   if (draft?.interior) {
     if (d.fitted.length === 0) problems.push({ key: 'fitted', message: i18n._(texts.tickFitted) })
-    if (d.provenanceKind !== 'fitted')
-      problems.push({ key: 'provenanceKind', message: i18n._(texts.setFitted) })
+    if (d.provenanceKind !== 'fitted') problems.push({ key: 'provenanceKind', message: i18n._(texts.setFitted) })
   }
-  if (draft?.thermochemistry && !draft.composition)
-    problems.push({ message: i18n._(texts.addIngredient) })
+  if (draft?.thermochemistry && !draft.composition) problems.push({ message: i18n._(texts.addIngredient) })
   const vivacity = fieldAt(d, 'interior.vivacity.value').si
   if (vivacity !== undefined && vivacity <= 0)
     problems.push({
@@ -838,9 +792,7 @@ export function checkDesign(
   if ('powder' in built) return own.length > 0 ? { problems: own } : built
   // a rule the draft's own check reports already is not said twice
   const said = new Set(own.map((p) => `${p.key ?? ''} ${p.message}`))
-  const schema = problemsOf(d, built.issues, i18n).filter(
-    (p) => !said.has(`${p.key ?? ''} ${p.message}`),
-  )
+  const schema = problemsOf(d, built.issues, i18n).filter((p) => !said.has(`${p.key ?? ''} ${p.message}`))
   return { problems: [...own, ...schema] }
 }
 
@@ -915,12 +867,7 @@ export function reduce(h: History<Design>, a: Action): History<Design> {
     case 'units':
       return mapHistory(h, (x) => ({
         ...x,
-        fields: switchFields(
-          x.fields,
-          Object.keys(x.fields).map(specOf),
-          a.system,
-          roundedFieldText,
-        ),
+        fields: switchFields(x.fields, Object.keys(x.fields).map(specOf), a.system, roundedFieldText),
       }))
   }
 }

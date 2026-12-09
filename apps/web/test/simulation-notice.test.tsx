@@ -83,8 +83,7 @@ const row = (id: string, fitted: boolean): PowderSummary & { manufacturerName: s
   }),
 })
 
-const list = (rows: ReturnType<typeof row>[]) =>
-  html(<PowderList packed={packPowders(orderPowders(rows))} />)
+const list = (rows: ReturnType<typeof row>[]) => html(<PowderList packed={packPowders(orderPowders(rows))} />)
 
 it('shows the simulation notice on the powder list when a row has a mean vivacity, none when no row has one', () => {
   expect(list([row('fitted', true), row('plain', false)])).toContain(notice)

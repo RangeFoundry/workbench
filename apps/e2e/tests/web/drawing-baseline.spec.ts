@@ -85,8 +85,7 @@ const readFile = (file: string) => {
   }
   return { ...c, id: `cip-${c.id}-${c.revised ?? c.published}`, cartridge: c.id, standard: 'CIP' }
 }
-const read = (id: string) =>
-  readFile(`${id.replace(/^cip-/, '').replace(/-\d{4}-\d{2}-\d{2}$/, '')}.json`)
+const read = (id: string) => readFile(`${id.replace(/^cip-/, '').replace(/-\d{4}-\d{2}-\d{2}$/, '')}.json`)
 
 /** Page, SVG id and name of every drawn side (of one variant if given) in the given views; a figure with both sides drawn is two SVGs, `<figure id>-<side>`, and the record page shows both. */
 const shotsOf = (r: Spec, views: View[], variant?: string) =>

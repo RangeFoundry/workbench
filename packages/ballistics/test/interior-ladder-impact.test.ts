@@ -11,15 +11,9 @@ function ladder(amplitude: number, seed: number, shots = 15) {
   const normal = normals(seed)
   const phase = 1.3
   return Array.from({ length: 9 }, (_, i) => {
-    const velocities = Array.from(
-      { length: shots },
-      () => (2800 + 12.5 * i) * 0.3048 + 2.4 * normal(),
-    )
+    const velocities = Array.from({ length: shots }, () => (2800 + 12.5 * i) * 0.3048 + 2.4 * normal())
     const heights = velocities.map(
-      (v) =>
-        SLOPE * (v - 2850 * 0.3048) +
-        amplitude * Math.sin((2 * Math.PI * i) / 8 + phase) +
-        0.06 * IN * normal(),
+      (v) => SLOPE * (v - 2850 * 0.3048) + amplitude * Math.sin((2 * Math.PI * i) / 8 + phase) + 0.06 * IN * normal(),
     )
     return { charge: 0.002 + i * 0.0001, heights, velocities }
   })
@@ -46,9 +40,7 @@ describe('ladderImpactResiduals', () => {
 
   it('orders the charges and gives the steps the shape ladderFlatSpots reads', () => {
     const r = ladderImpactResiduals(ladder(0, 4).toReversed(), SLOPE)
-    expect(r.steps.map((s) => s.charge)).toEqual(
-      r.steps.map((s) => s.charge).toSorted((a, b) => a - b),
-    )
+    expect(r.steps.map((s) => s.charge)).toEqual(r.steps.map((s) => s.charge).toSorted((a, b) => a - b))
   })
 
   it('handles heights without scatter', () => {

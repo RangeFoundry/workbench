@@ -97,14 +97,7 @@
       {
         "source": "synthetic-test-data",
         "kind": "fitted",
-        "fields": [
-          "name",
-          "grainForm",
-          "propellantBase",
-          "composition",
-          "thermochemistry",
-          "interior"
-        ],
+        "fields": ["name", "grainForm", "propellantBase", "composition", "thermochemistry", "interior"],
         "note": "Invented values for tests; not a real product."
       }
     ]

@@ -54,9 +54,7 @@ describe('cylinderGapLeakage (apps/docs/docs/models/interior-leakage-heat.md, "C
 
   it('gives no leak for a gap of 0 or one the base does not cross before the muzzle', () => {
     expect(cylinderGapLeakage({ boreDiameter: lands, gap: 0, exit, travel: 0.1 })).toBeUndefined()
-    expect(
-      cylinderGapLeakage({ boreDiameter: lands, gap: 1e-4, exit: 0.1, travel: 0.1 }),
-    ).toBeUndefined()
+    expect(cylinderGapLeakage({ boreDiameter: lands, gap: 1e-4, exit: 0.1, travel: 0.1 })).toBeUndefined()
   })
 
   it('a 0.10 mm gap costs the .357 load 2.4 % velocity at Cd 0.7 and 3.4 % at Cd 1, the peak unchanged', () => {

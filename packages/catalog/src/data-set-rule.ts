@@ -9,8 +9,7 @@ function sourceErrors(set: DataSet, source: SourceRecord | undefined): string[] 
   const errors: string[] = []
   if (source.license !== set.license)
     errors.push(`${where}: license is ${source.license ?? 'missing'}, set.json says ${set.license}`)
-  if (source.url !== set.url)
-    errors.push(`${where}: url is ${source.url ?? 'missing'}, set.json says ${set.url}`)
+  if (source.url !== set.url) errors.push(`${where}: url is ${source.url ?? 'missing'}, set.json says ${set.url}`)
   return errors
 }
 
@@ -34,8 +33,7 @@ export function dataSetRule(
     errors.push(`set.json: source "${set.source}" is a listed non-maker source`)
   if (!set.attribution.includes(set.removalContact))
     errors.push(`set.json: attribution does not name the removal contact ${set.removalContact}`)
-  if (!set.url.includes(set.commit))
-    errors.push(`set.json: url does not name the commit ${set.commit}`)
+  if (!set.url.includes(set.commit)) errors.push(`set.json: url does not name the commit ${set.commit}`)
   errors.push(...sourceErrors(set, source))
   for (const file of files)
     if (citations.get(file)?.some((id) => id !== set.source))

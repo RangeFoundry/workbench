@@ -77,8 +77,7 @@ function mergeRows(
 ) {
   const seen = new Map<string, number>()
   for (const r of own) {
-    const from =
-      r.fromVelocity === undefined ? undefined : withUnit('velocity', system, r.fromVelocity)
+    const from = r.fromVelocity === undefined ? undefined : withUnit('velocity', system, r.fromVelocity)
     const label = `${keyOf(r.label)}${from === undefined ? '' : ` from ${from}`}`
     const n = seen.get(label) ?? 0
     seen.set(label, n + 1)
@@ -134,10 +133,7 @@ function takeCoefficients(groups: Map<string, Map<string, CompareRow>>, ids: str
 }
 
 /** Mass, diameter and length out of Size, the `bc` rows moved whole with their band, sectional density out of Computed. */
-function keyGroup(
-  groups: Map<string, Map<string, CompareRow>>,
-  bc: string[],
-): Map<string, CompareRow> {
+function keyGroup(groups: Map<string, Map<string, CompareRow>>, bc: string[]): Map<string, CompareRow> {
   return new Map<string, CompareRow>([
     ...keyRows.flatMap((k) => take(groups, k.group, k.key)),
     ...takeCoefficients(groups, bc),
@@ -160,11 +156,7 @@ function keyCoefficients(bullets: Bullet[], system: UnitSystem): string[] {
 }
 
 /** The Key group first, then the record's groups, each row once in the order first met. */
-export function compareGroups(
-  bullets: Bullet[],
-  system: UnitSystem,
-  i18n: I18n = linguiOf('en'),
-): CompareGroup[] {
+export function compareGroups(bullets: Bullet[], system: UnitSystem, i18n: I18n = linguiOf('en')): CompareGroup[] {
   // the groups in `bulletDataGroups` order, also where the first bullet lacks one
   const titles = new Map<string, LinguiWording>()
   const groups = new Map<string, Map<string, CompareRow>>(
@@ -174,10 +166,7 @@ export function compareGroups(
     }),
   )
   bullets.forEach((b, i) => {
-    const own: FieldGroup[] = [
-      ...bulletDataGroups(b),
-      { title: coefficientsTitle, rows: ballisticCoefficientRows(b) },
-    ]
+    const own: FieldGroup[] = [...bulletDataGroups(b), { title: coefficientsTitle, rows: ballisticCoefficientRows(b) }]
     for (const g of own) {
       const wording = g.title ?? untitled
       const title = keyOf(wording)
@@ -204,14 +193,9 @@ export const rowDiffers = (values: readonly (string | undefined)[]) => new Set(v
 export const turnPrefixOf = (i18n: I18n) => i18n._({ ...turnIn, values: { length: '' } })
 
 /** Compared as shown, so two values that read the same are equal; a decimal comma reads as a point. */
-export function differenceMarks(
-  shown: readonly (string | undefined)[],
-  turnPrefix = turnPrefixOf(linguiOf('en')),
-) {
+export function differenceMarks(shown: readonly (string | undefined)[], turnPrefix = turnPrefixOf(linguiOf('en'))) {
   const xs = shown.map((s) =>
-    s === undefined
-      ? undefined
-      : Number((s.startsWith(turnPrefix) ? s.slice(turnPrefix.length) : s).replace(',', '.')),
+    s === undefined ? undefined : Number((s.startsWith(turnPrefix) ? s.slice(turnPrefix.length) : s).replace(',', '.')),
   )
   const present = xs.filter((x): x is number => x !== undefined && Number.isFinite(x))
   const [lo, hi] = [Math.min(...present), Math.max(...present)]
@@ -258,9 +242,7 @@ export function sharedScale(
 ): { models: BulletModel[]; tallest: number } {
   let em = Math.max(...profiles.map((p) => bulletScreenEm(p, unit)))
   const laid = () => {
-    const across = Math.max(
-      ...profiles.map((p) => bulletFigureModel(p, 'screen', em, 0, unit).frame[2]),
-    )
+    const across = Math.max(...profiles.map((p) => bulletFigureModel(p, 'screen', em, 0, unit).frame[2]))
     const models = profiles.map((p) => bulletFigureModel(p, 'screen', em, across, unit))
     return { models, tallest: Math.max(...models.map((m) => m.frame[3])) }
   }

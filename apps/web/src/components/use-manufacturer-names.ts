@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useOnSets } from '../lib/data-set-choice.ts'
-import {
-  fetchManufacturerNames,
-  type ManufacturerNames,
-  noManufacturerNames,
-} from '../lib/manufacturers.ts'
+import { fetchManufacturerNames, type ManufacturerNames, noManufacturerNames } from '../lib/manufacturers.ts'
 
 /** Manufacturer names by id, empty until `GET /manufacturers` answers (once per page load and choice of data sets). */
 export function useManufacturerNames(): ManufacturerNames {

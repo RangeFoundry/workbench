@@ -4,12 +4,7 @@ import { english, type LinguiSay, type Say, type Translator } from '../i18n/tran
 import { csrLoadFormat } from './csr-load-format.ts'
 import { grtLoadFormat } from './grt-load-format.ts'
 import { nth } from './nth.ts'
-import {
-  maxFileBytes,
-  type ParsedUserFile,
-  parseUserDataFile,
-  tooLargeMessage,
-} from './user-data.ts'
+import { maxFileBytes, type ParsedUserFile, parseUserDataFile, tooLargeMessage } from './user-data.ts'
 
 /** Detected and read from the bytes into records that passed `@rangefoundry/schema` at runtime, so the extension plays no part; a new format is its module plus one entry here. */
 export interface LoadFileFormat {
@@ -45,10 +40,7 @@ export const loadFormatOf = (bytes: Uint8Array, formats = loadFileFormats) =>
   bytes.byteLength > maxFileBytes ? undefined : formats.find((f) => f.detect(bytes))
 
 /** One file read by the first format of `formats` that detects it, else by the first format. */
-export async function readLoadFile(
-  bytes: Uint8Array,
-  formats = loadFileFormats,
-): Promise<ParsedUserFile> {
+export async function readLoadFile(bytes: Uint8Array, formats = loadFileFormats): Promise<ParsedUserFile> {
   if (bytes.byteLength > maxFileBytes) return { ok: false, reason: tooLargeMessage }
   return await (loadFormatOf(bytes, formats) ?? nth(formats, 0)).parse(bytes)
 }
@@ -77,15 +69,12 @@ export const readNote = (p: Noted, t: Translator['t']) =>
   p.ok
     ? [
         ...(p.warnings ?? []).map((w) => t(w.message, w.values)),
-        ...(p.unmapped?.length
-          ? [t('Not read: {fields}.', { fields: p.unmapped.join(', ') })]
-          : []),
+        ...(p.unmapped?.length ? [t('Not read: {fields}.', { fields: p.unmapped.join(', ') })] : []),
         ...(p.skipped?.length
           ? [
-              t(
-                'Skipped records of a kind this version does not know: {kinds}. They are not kept or exported.',
-                { kinds: p.skipped.map((k) => `${k.count} × ${k.kind}`).join(', ') },
-              ),
+              t('Skipped records of a kind this version does not know: {kinds}. They are not kept or exported.', {
+                kinds: p.skipped.map((k) => `${k.count} × ${k.kind}`).join(', '),
+              }),
             ]
           : []),
       ].join(' ')
@@ -95,10 +84,7 @@ export const readNote = (p: Noted, t: Translator['t']) =>
 export type FileNote = { name: Say; note: LinguiSay }
 
 /** Every valid file's records, photos, `invalid` entries and notes, and each skipped file with its reason. */
-export async function parseFiles(
-  files: { name: string; bytes?: Uint8Array | undefined }[],
-  formats = loadFileFormats,
-) {
+export async function parseFiles(files: { name: string; bytes?: Uint8Array | undefined }[], formats = loadFileFormats) {
   const records: UserRecord[] = []
   const embedded: EmbeddedFile[] = []
   const invalid: unknown[] = []
@@ -106,16 +92,13 @@ export async function parseFiles(
   const notes: FileNote[] = []
   for (const f of files) {
     const p: ParsedUserFile =
-      f.bytes === undefined
-        ? { ok: false, reason: tooLargeMessage }
-        : await readLoadFile(f.bytes, formats)
+      f.bytes === undefined ? { ok: false, reason: tooLargeMessage } : await readLoadFile(f.bytes, formats)
     if (p.ok) {
       records.push(...p.records)
       embedded.push(...(p.files ?? []))
       invalid.push(...(p.invalid ?? []))
       const shown = notedOf(p)
-      if (readNote(shown, english.t))
-        notes.push({ name: () => f.name, note: (t) => readNote(shown, t) })
+      if (readNote(shown, english.t)) notes.push({ name: () => f.name, note: (t) => readNote(shown, t) })
     } else skipped.push({ name: f.name, reason: p.reason })
   }
   return { records, files: embedded, invalid, skipped, notes }

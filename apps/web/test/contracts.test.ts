@@ -12,12 +12,8 @@ const page = 'https://example.org/bullets/designer'
 /** A share link with its fragment inflated back to the file text. */
 const inflated = async (link: string) => {
   const [base = '', fragment = ''] = link.split('#record=')
-  const bytes = Uint8Array.from(atob(fragment.replace(/-/g, '+').replace(/_/g, '/')), (c) =>
-    c.charCodeAt(0),
-  )
-  const text = await new Response(
-    new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')),
-  ).text()
+  const bytes = Uint8Array.from(atob(fragment.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
+  const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()
   return `${base}#${text}`
 }
 
@@ -52,10 +48,7 @@ describe('golden user data file of the current version', () => {
   it('sets every field each kind can have, on the record and in its data', () => {
     const schema = JSON.parse(
       readFileSync(
-        new URL(
-          '../../../packages/schema/test/golden/json-schema/user-data-file.schema.json',
-          import.meta.url,
-        ),
+        new URL('../../../packages/schema/test/golden/json-schema/user-data-file.schema.json', import.meta.url),
         'utf8',
       ),
     )
@@ -68,12 +61,8 @@ describe('golden user data file of the current version', () => {
       return fieldsOf(branch).flatMap((k) => {
         const values = ofKind.flatMap((r) => (r[k] === undefined ? [] : [r[k]]))
         if (values.length === 0) return [`${kind}.${k}`]
-        const set = new Set(
-          values.flatMap((v) => (v && typeof v === 'object' ? Object.keys(v) : [])),
-        )
-        return fieldsOf(branch.properties[k] ?? {}).flatMap((f) =>
-          set.has(f) ? [] : [`${kind}.${k}.${f}`],
-        )
+        const set = new Set(values.flatMap((v) => (v && typeof v === 'object' ? Object.keys(v) : [])))
+        return fieldsOf(branch.properties[k] ?? {}).flatMap((f) => (set.has(f) ? [] : [`${kind}.${k}.${f}`]))
       })
     })
     expect(missing).toEqual([])
@@ -86,10 +75,7 @@ describe('golden user data file of the current version', () => {
   })
 
   it('is refused as a whole in the next version, and names both versions', () => {
-    const next = fileText.replace(
-      `"version": ${userDataVersion},`,
-      `"version": ${userDataVersion + 1},`,
-    )
+    const next = fileText.replace(`"version": ${userDataVersion},`, `"version": ${userDataVersion + 1},`)
     expect(parseUserDataFile(next)).toEqual({
       ok: false,
       reason: `The file has format version ${userDataVersion + 1}; this app reads version ${userDataVersion}.`,

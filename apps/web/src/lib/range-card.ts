@@ -1,13 +1,7 @@
 import type { TrajectoryPoint } from '@rangefoundry/ballistics'
 import { formatNumber, localizeNumber } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
-import {
-  formatQuantity,
-  inchText,
-  type Quantity,
-  roundedFieldText,
-  type UnitSystem,
-} from './units.ts'
+import { formatQuantity, inchText, type Quantity, roundedFieldText, type UnitSystem } from './units.ts'
 
 /** A quantity as the fields show it, with its unit; 'not given' without a value. */
 function valueText(system: UnitSystem, q: Quantity, x: number | undefined, t: Translator['t']) {
@@ -32,9 +26,7 @@ export function zeroConditions(
   t: Translator['t'],
 ): { zeroAir?: string; dragFactor?: string } {
   const v = (q: Quantity, x: number | undefined) => valueText(system, q, x, t)
-  const zeroSet = [si.zeroTemperature, si.zeroPressure, si.zeroHumidity].some(
-    (x) => x !== undefined,
-  )
+  const zeroSet = [si.zeroTemperature, si.zeroPressure, si.zeroHumidity].some((x) => x !== undefined)
   return {
     ...(zeroSet && {
       zeroAir: t('{temperature}, station pressure {pressure}, humidity {humidity}', {
@@ -109,11 +101,7 @@ export interface RangeCardExtras {
 }
 
 /** Column headings of the card's table, units included; the last column stays blank for notes. */
-export function rangeCardColumns(
-  system: UnitSystem,
-  extras: RangeCardExtras,
-  t: Translator['t'],
-): string[] {
+export function rangeCardColumns(system: UnitSystem, extras: RangeCardExtras, t: Translator['t']): string[] {
   const u = (q: Quantity) => system[q].symbol
   const withClicks = (name: string) =>
     extras.click
@@ -133,11 +121,7 @@ export function rangeCardColumns(
 }
 
 /** One row of display texts per table point, in the order of `rangeCardColumns` without the notes. */
-export function rangeCardRows(
-  rows: TrajectoryPoint[],
-  system: UnitSystem,
-  extras: RangeCardExtras = {},
-): string[][] {
+export function rangeCardRows(rows: TrajectoryPoint[], system: UnitSystem, extras: RangeCardExtras = {}): string[][] {
   const { click, wind } = extras
   /** A hold in the correction unit, with its clicks when the optic is known. */
   const hold = (rad: number) =>

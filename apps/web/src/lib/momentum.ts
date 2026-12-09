@@ -13,8 +13,7 @@ export function momentumUnit(system: UnitSystem) {
 }
 
 /** A momentum in kg·m/s in the unit of the page, with 2 decimals, without the symbol. */
-export const momentumText = (system: UnitSystem, si: number) =>
-  formatNumber(momentumUnit(system).fromSi(si), 2)
+export const momentumText = (system: UnitSystem, si: number) => formatNumber(momentumUnit(system).fromSi(si), 2)
 
 /** SI: `bulletMass` kg, `muzzleVelocity` m/s, the parts kg·m/s; the gas's share is the rest of `FreeRecoil.momentum`. */
 export function momentumParts(recoil: FreeRecoil, bulletMass: number, muzzleVelocity: number) {

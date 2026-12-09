@@ -63,10 +63,7 @@ describe('familyPriorPowder', () => {
       powder('c', 16, doubleExtruded),
     ]
     // ln 1 at 4 and ln 4 at 8, so 0.25 ln 4 at 5; offsets -ln 4 and ln 4 cancel
-    expect(vivacityOf(familyPriorPowder(powder('t', 50, doubleExtruded, [5]), others))).toBeCloseTo(
-      Math.SQRT2,
-      6,
-    )
+    expect(vivacityOf(familyPriorPowder(powder('t', 50, doubleExtruded, [5]), others))).toBeCloseTo(Math.SQRT2, 6)
   })
 
   it('takes the median of the powders at its own chart position, plus its family offset', () => {
@@ -76,10 +73,7 @@ describe('familyPriorPowder', () => {
       powder('b', 64, doubleExtruded, [10]),
     ]
     // ln 4 at position 4; offsets from the others' chart values -ln 16, ln 16, ln 16
-    expect(vivacityOf(familyPriorPowder(powder('t', 50, doubleExtruded, [4]), others))).toBeCloseTo(
-      64,
-      6,
-    )
+    expect(vivacityOf(familyPriorPowder(powder('t', 50, doubleExtruded, [4]), others))).toBeCloseTo(64, 6)
   })
 
   it('pulls its family offset toward the offset of all by five powders', () => {
@@ -90,10 +84,7 @@ describe('familyPriorPowder', () => {
       powder('c', 64, singleExtruded, [3]),
     ]
     // ln 4 at position 2; offsets -ln 4 and ln 16 of the family, -ln 2 of b: ln 4 + (2 ln 2 - 5 ln 2) / 7
-    expect(vivacityOf(familyPriorPowder(powder('t', 50, singleExtruded, [2]), others))).toBeCloseTo(
-      2.9719886,
-      6,
-    )
+    expect(vivacityOf(familyPriorPowder(powder('t', 50, singleExtruded, [2]), others))).toBeCloseTo(2.9719886, 6)
   })
 })
 
@@ -101,9 +92,7 @@ describe('familyPriorPowder without a chart', () => {
   it('has none without interior parameters or without another powder', () => {
     const { interior: _, ...plain } = powder('t', 1, singleBall)
     expect(familyPriorPowder(plain, [powder('a', 1, singleBall)])).toBeUndefined()
-    expect(
-      familyPriorPowder(powder('t', 1, singleBall), [powder('t', 2, singleBall)]),
-    ).toBeUndefined()
+    expect(familyPriorPowder(powder('t', 1, singleBall), [powder('t', 2, singleBall)])).toBeUndefined()
   })
 
   it('takes the energy from its family, not from the charts', () => {

@@ -4,11 +4,7 @@ import { deleteRecord, putRecords, storedRecords } from '@/platform/user-store.t
 import { useTranslation } from '../i18n/language.ts'
 import type { Say, Translator } from '../i18n/translate.ts'
 import { errorText } from '../lib/error-text.ts'
-import {
-  type ManufacturerUse,
-  manufacturersChanged,
-  manufacturerUses,
-} from '../lib/manufacturers.ts'
+import { type ManufacturerUse, manufacturersChanged, manufacturerUses } from '../lib/manufacturers.ts'
 import { controlSize } from '../lib/theme.ts'
 import { offerUndo } from './confirm.tsx'
 import { ErrorNote, Loading } from './states.tsx'
@@ -46,8 +42,7 @@ export function ManufacturersForm() {
       if (manufacturerUses(records, invalid).find((m) => m.record.id === record.id)?.uses !== 0) {
         await read()
         setFailure(
-          () => (t: Translator['t']) =>
-            t('{name} was not deleted: a record names it now.', { name: record.name }),
+          () => (t: Translator['t']) => t('{name} was not deleted: a record names it now.', { name: record.name }),
         )
         return
       }

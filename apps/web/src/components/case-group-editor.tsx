@@ -85,15 +85,7 @@ export function CaseGroupEditor() {
     flush,
     drop,
     stored,
-  } = useKeptDraft(
-    'case',
-    fallbackName,
-    blankKey,
-    recordId,
-    draft.data.name ?? '',
-    draft.data,
-    draft.key,
-  )
+  } = useKeptDraft('case', fallbackName, blankKey, recordId, draft.data.name ?? '', draft.data, draft.key)
   /** The capacity reference whose record the browser holds: an opened group's is stored already. */
   const capacityKept = useRef<string>(undefined)
   // the group names its capacity, a record of its own: written ahead of the group's delayed write, so no flush of the group goes without it
@@ -147,9 +139,7 @@ export function CaseGroupEditor() {
   const store = useCallback(
     async (record: UserCaseRecord) => {
       await putRecords([
-        ...(capacity === undefined
-          ? []
-          : [capacityRecord(record.data.cartridge, capacity, new Date())]),
+        ...(capacity === undefined ? [] : [capacityRecord(record.data.cartridge, capacity, new Date())]),
         record,
       ])
       return true

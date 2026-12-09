@@ -55,12 +55,7 @@ export function PropertyGrid({
       )}
       {head}
       {phone ? (
-        <Accordion
-          multiple
-          defaultValue={sections.map((s) => s.key)}
-          order={title ? 3 : 2}
-          className="panels"
-        >
+        <Accordion multiple defaultValue={sections.map((s) => s.key)} order={title ? 3 : 2} className="panels">
           {sections.map((s) => (
             <Accordion.Item key={s.key} value={s.key}>
               <Accordion.Control>{s.title}</Accordion.Control>

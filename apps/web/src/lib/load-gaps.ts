@@ -9,9 +9,7 @@ type LoadGap = { kind: 'none' | 'missing' } | { kind: 'mismatch'; cartridge: str
 
 /** Compared by reference, both set; `designs` names the user's cartridge designs by reference. */
 export function loadGaps(records: readonly UserRecord[]) {
-  const cartridges = new Map(
-    records.flatMap((r) => (r.kind === 'firearm' ? [[r.id, r.data.cartridge] as const] : [])),
-  )
+  const cartridges = new Map(records.flatMap((r) => (r.kind === 'firearm' ? [[r.id, r.data.cartridge] as const] : [])))
   const unused = new Set(cartridges.keys())
   const mismatches = new Map<string, Mismatch[]>()
   const loads = new Map<string, LoadGap>()

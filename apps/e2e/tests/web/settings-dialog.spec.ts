@@ -10,8 +10,7 @@ test.beforeEach(({ page }) => storeUnits(page))
 
 const sidebarSettings = settingsEntry
 const unitsButton = (page: Page) => page.getByRole('button', { name: /^Units: / })
-const stored = (page: Page) =>
-  page.evaluate((store) => JSON.parse(localStorage.getItem(store) ?? '{}').preset, 'units')
+const stored = (page: Page) => page.evaluate((store) => JSON.parse(localStorage.getItem(store) ?? '{}').preset, 'units')
 
 /** Opens the dialog from `entry` and waits for it to be in view: it fades in. */
 async function openFrom(page: Page, entry: Locator) {
@@ -47,8 +46,7 @@ for (const path of ['/cartridges/308-win', '/firearms'])
     await expect(page).toHaveURL(exported(path))
     await expect(sidebarSettings(page)).toBeFocused()
     expect(await stored(page)).toBe('us')
-    if (path === '/firearms')
-      await expect(unitsButton(page)).toHaveAccessibleName('Units: US customary')
+    if (path === '/firearms') await expect(unitsButton(page)).toHaveAccessibleName('Units: US customary')
   })
 
 for (const path of ['/session', '/firearms'])
@@ -67,15 +65,12 @@ test('Settings has no page: /settings answers 404 and no entry is a link', async
   const response = await page.goto('./settings')
   expect(response?.status()).toBe(404)
   await page.goto('./session')
-  for (const entry of [sidebarSettings(page), unitsButton(page)])
-    await expect(entry).not.toHaveAttribute('href')
+  for (const entry of [sidebarSettings(page), unitsButton(page)]) await expect(entry).not.toHaveAttribute('href')
   // a prefix match: with `trailingSlash` a link to the page renders as `/settings/`
   await expect(page.locator(`a[href^="${based('/settings')}"]`)).toHaveCount(0)
 })
 
-test('at 390 px Settings in the drawer closes the drawer, then opens the dialog', async ({
-  page,
-}) => {
+test('at 390 px Settings in the drawer closes the drawer, then opens the dialog', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./powders')
   const button = page.getByRole('button', { name: 'Navigation', exact: true })
@@ -90,9 +85,7 @@ test('at 390 px Settings in the drawer closes the drawer, then opens the dialog'
   await expect(button).toBeFocused()
 })
 
-test('with unsaved firearm edits Settings and Units open the dialog without a question', async ({
-  page,
-}) => {
+test('with unsaved firearm edits Settings and Units open the dialog without a question', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const asked: string[] = []
   page.on('dialog', (d) => {
@@ -160,15 +153,12 @@ test.describe('on a touch phone', () => {
       const check = async () => {
         const row = await tabs.evaluate((list) => {
           const box = list.getBoundingClientRect()
-          const all = [...list.querySelectorAll('[role="tab"]')].map((t) =>
-            t.getBoundingClientRect(),
-          )
+          const all = [...list.querySelectorAll('[role="tab"]')].map((t) => t.getBoundingClientRect())
           const selected = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect()
           return {
             rows: new Set(all.map((r) => r.top)).size,
             smallest: Math.min(...all.flatMap((r) => [r.width, r.height])),
-            inView:
-              !!selected && selected.left >= box.left - 0.5 && selected.right <= box.right + 0.5,
+            inView: !!selected && selected.left >= box.left - 0.5 && selected.right <= box.right + 0.5,
           }
         })
         expect(row).toEqual({ rows: 1, smallest: expect.any(Number), inView: true })
@@ -229,9 +219,7 @@ test('Appearance in General stores the theme as System, Light or Dark', async ({
   await theme.getByText('System', { exact: true }).click()
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(html).toHaveAttribute('data-mantine-color-scheme', 'light')
-  expect(await page.evaluate((store) => localStorage.getItem(store), 'theme')).not.toMatch(
-    /^(light|dark)$/,
-  )
+  expect(await page.evaluate((store) => localStorage.getItem(store), 'theme')).not.toMatch(/^(light|dark)$/)
 })
 
 test('Settings turns the single-key shortcuts off: "/" and "?" do nothing, the choice stays over a reload', async ({
@@ -276,9 +264,7 @@ test('Settings turns the single-key shortcuts off: "/" and "?" do nothing, the c
   await expect(help).toBeVisible()
 })
 
-test('the Units button shows its preset from 108em, an icon below, and its name in German', async ({
-  page,
-}) => {
+test('the Units button shows its preset from 108em, an icon below, and its name in German', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, '/cartridges/308-win')
   const button = page.locator('.page-bar').getByRole('button', { name: /^Units: / })
@@ -292,11 +278,9 @@ test('the Units button shows its preset from 108em, an icon below, and its name 
   expect(offCentre).toBeLessThanOrEqual(1)
   await page.setViewportSize({ width: 1920, height: 900 })
   await expect(button).toContainText('Metric (SI)')
-  await expect
-    .poll(() => button.evaluate((b) => b.getBoundingClientRect().width))
-    .toBeGreaterThan(36)
+  await expect.poll(() => button.evaluate((b) => b.getBoundingClientRect().width)).toBeGreaterThan(36)
   await showGerman(page)
-  await expect(
-    page.locator('.page-bar').getByRole('button', { name: /^Einheiten: Metrisch \(SI\)/ }),
-  ).toContainText('Metrisch (SI)')
+  await expect(page.locator('.page-bar').getByRole('button', { name: /^Einheiten: Metrisch \(SI\)/ })).toContainText(
+    'Metrisch (SI)',
+  )
 })

@@ -37,10 +37,7 @@ export const disciplineCategory: z.ZodEnum<
     | 'revolver'
     | 'muzzle-loader'
   >
-> = disciplineCategoryParser satisfies Exact<
-  typeof disciplineCategory,
-  typeof disciplineCategoryParser
->
+> = disciplineCategoryParser satisfies Exact<typeof disciplineCategory, typeof disciplineCategoryParser>
 
 const federationParser = z.strictObject({
   id: recordId,
@@ -172,26 +169,16 @@ export const disciplineRules: z.ZodObject<
     /** Actions the discipline allows. */
     actions: z.ZodOptional<
       z.ZodArray<
-        z.ZodEnum<
-          z.core.util.ToEnum<
-            'single-shot' | 'repeater' | 'semi-automatic' | 'revolver' | 'lever-action'
-          >
-        >
+        z.ZodEnum<z.core.util.ToEnum<'single-shot' | 'repeater' | 'semi-automatic' | 'revolver' | 'lever-action'>>
       >
     >
     /** Positions the shooter may take. */
-    positions: z.ZodOptional<
-      z.ZodArray<z.ZodEnum<z.core.util.ToEnum<'standing' | 'kneeling' | 'sitting' | 'prone'>>>
-    >
+    positions: z.ZodOptional<z.ZodArray<z.ZodEnum<z.core.util.ToEnum<'standing' | 'kneeling' | 'sitting' | 'prone'>>>>
     /** How the firearm may be supported: by hand only, with a sling, on a rest. */
-    supports: z.ZodOptional<
-      z.ZodArray<z.ZodEnum<z.core.util.ToEnum<'freehand' | 'sling' | 'rest'>>>
-    >
+    supports: z.ZodOptional<z.ZodArray<z.ZodEnum<z.core.util.ToEnum<'freehand' | 'sling' | 'rest'>>>>
     /** Sights the discipline allows; `original`: those the firearm was issued with. */
     sights: z.ZodOptional<
-      z.ZodArray<
-        z.ZodEnum<z.core.util.ToEnum<'original' | 'open' | 'aperture' | 'optical' | 'reflex'>>
-      >
+      z.ZodArray<z.ZodEnum<z.core.util.ToEnum<'original' | 'open' | 'aperture' | 'optical' | 'reflex'>>>
     >
     /** Greatest magnification of an optical sight. */
     maxMagnification: z.ZodOptional<QuantitySchema>
@@ -210,11 +197,7 @@ export const disciplineRules: z.ZodObject<
           maxBulletMass: z.ZodOptional<QuantitySchema>
           bulletTypes: z.ZodOptional<
             z.ZodArray<
-              z.ZodEnum<
-                z.core.util.ToEnum<
-                  'lead' | 'jacketed' | 'full-metal-jacket' | 'hollow-point' | 'wadcutter'
-                >
-              >
+              z.ZodEnum<z.core.util.ToEnum<'lead' | 'jacketed' | 'full-metal-jacket' | 'hollow-point' | 'wadcutter'>>
             >
           >
         },
@@ -252,8 +235,10 @@ const distanceUnitParser = z.enum(['m', 'yd', 'm/yd'])
  * The unit a rule book states a discipline's distance in: meters, yards, or both
  * ("50 Meter/Yards"), where the same number applies to each.
  */
-export const distanceUnit: z.ZodEnum<z.core.util.ToEnum<'m' | 'yd' | 'm/yd'>> =
-  distanceUnitParser satisfies Exact<typeof distanceUnit, typeof distanceUnitParser>
+export const distanceUnit: z.ZodEnum<z.core.util.ToEnum<'m' | 'yd' | 'm/yd'>> = distanceUnitParser satisfies Exact<
+  typeof distanceUnit,
+  typeof distanceUnitParser
+>
 
 const disciplineParser = z.strictObject({
   id: recordId,

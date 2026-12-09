@@ -58,10 +58,10 @@ export function LadderFlatSpots({
           <PanelTable
             label={t('Velocity slope per charge, {name}', { name })}
             className="limits"
-            caption={t(
-              'Slope of mean velocity against charge between neighboring strings ({velocity} per {charge})',
-              { velocity: system.velocity.symbol, charge: system.charge.symbol },
-            )}
+            caption={t('Slope of mean velocity against charge between neighboring strings ({velocity} per {charge})', {
+              velocity: system.velocity.symbol,
+              charge: system.charge.symbol,
+            })}
             columns={columns.map((c) => t(c))}
           >
             {result.segments.map((s) => (

@@ -28,18 +28,10 @@ function Legend({ level }: { level: string }) {
     <ul className="tune-legend" aria-label={t('Legend')}>
       {items.map((i) => (
         <li key={i.key}>
-          <svg
-            className="tune-swatch"
-            viewBox="0 0 16 12"
-            width="16"
-            height="12"
-            aria-hidden="true"
-          >
+          <svg className="tune-swatch" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true">
             {i.key === 'curve' && <line className="curve" x1={0} x2={16} y1={6} y2={6} />}
             {i.key === 'band' && <rect className="band" x={0} y={1} width={16} height={10} />}
-            {i.key === 'ladder-range' && (
-              <rect className="ladder-range" x={0} y={0} width={16} height={12} />
-            )}
+            {i.key === 'ladder-range' && <rect className="ladder-range" x={0} y={0} width={16} height={12} />}
             {i.key === 'measured' && (
               <g className="measured">
                 <line x1={8} x2={8} y1={0} y2={12} />
@@ -77,9 +69,7 @@ export function TuneChart({
   const c = system.charge
   const v = system.velocity
   const measured = rows.flatMap((r) => (r.velocityStats ? [r] : []))
-  const xs = [...band.map((p) => p.charge), ...measured.map((r) => r.charge)].map((x) =>
-    c.fromSi(x),
-  )
+  const xs = [...band.map((p) => p.charge), ...measured.map((r) => r.charge)].map((x) => c.fromSi(x))
   const ys = [
     ...band.flatMap((p) => [p.velocity.lower, p.velocity.upper]),
     ...curve.map((p) => p.velocity),
@@ -95,9 +85,7 @@ export function TuneChart({
   const X = (kg: number) => m.l + ((c.fromSi(kg) - x0) / (x1 - x0)) * (W - m.l - m.r)
   const Y = (ms: number) => H - m.b - ((v.fromSi(ms) - y0) / (y1 - y0)) * (H - m.t - m.b)
   const at = (kg: number, ms: number) => `${X(kg).toFixed(1)},${Y(ms).toFixed(1)}`
-  const name = t(
-    'Simulated muzzle velocity with its band and measured mean velocity against charge',
-  )
+  const name = t('Simulated muzzle velocity with its band and measured mean velocity against charge')
   // the hand-tuned curve leaves out a charge the model cannot run
   const tuned = new Map(curve.map((p) => [p.charge, p.velocity]))
   const speed = (ms: number) => formatNumber(v.fromSi(ms), 1)
@@ -105,14 +93,7 @@ export function TuneChart({
     <>
       <Legend level={formatNumber((band[0]?.level ?? 0) * 100, 0)} />
       <div ref={ref} className="tune-chart-size">
-        <svg
-          className="tune-chart"
-          width={W}
-          height={H}
-          viewBox={`0 0 ${W} ${H}`}
-          role="img"
-          aria-label={name}
-        >
+        <svg className="tune-chart" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={name}>
           <title>{name}</title>
           <rect
             className="ladder-range"
@@ -147,10 +128,7 @@ export function TuneChart({
               ...[...band].reverse().map((p) => at(p.charge, p.velocity.lower)),
             ].join(' ')}
           />
-          <polyline
-            className="curve"
-            points={curve.map((p) => at(p.charge, p.velocity)).join(' ')}
-          />
+          <polyline className="curve" points={curve.map((p) => at(p.charge, p.velocity)).join(' ')} />
           {measured.map(({ charge, velocityStats: s }) =>
             s ? (
               <g key={charge} className="measured">

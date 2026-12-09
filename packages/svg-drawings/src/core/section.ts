@@ -12,8 +12,7 @@ export const svgPath = (pts: PartPoint[], close = false) =>
   `M${pts.map(([x, y]) => `${num(x)} ${num(y)}`).join('L')}${close ? 'Z' : ''}`
 
 /** Half profile [r, z] to the part frame, on the side `sign`. */
-export const toPartFrame = (points: SectionPoint[], sign = 1) =>
-  points.map(([r, z]): PartPoint => [z, sign * r])
+export const toPartFrame = (points: SectionPoint[], sign = 1) => points.map(([r, z]): PartPoint => [z, sign * r])
 
 /** The full section of a half profile from the axis: up one side, back on the mirrored side. */
 export function fullSection(points: SectionPoint[]): PartPoint[] {
@@ -21,8 +20,7 @@ export function fullSection(points: SectionPoint[]): PartPoint[] {
 }
 
 /** Radius of the steel band's outer edge: the widest bore radius plus the band. */
-export const steelRadius = (chamber: SectionPoint[]) =>
-  Math.max(...chamber.map(([r]) => r)) + face.steelBandWidth
+export const steelRadius = (chamber: SectionPoint[]) => Math.max(...chamber.map(([r]) => r)) + face.steelBandWidth
 
 /**
  * The marked steel band around a chamber cavity, one closed polygon per side, its stroke (the
@@ -58,16 +56,11 @@ export function steelBand(chamber: SectionPoint[], em: number) {
  * The chamber head face across the cavity mouth, where a head diameter lies inside the drawn head
  * (R1 below P1 or R3; table VII D below G): its extension lines end there, not in the open mouth.
  */
-export function headFace(
-  chamber: SectionPoint[],
-  annotation: Annotation,
-): [PartPoint, PartPoint] | undefined {
+export function headFace(chamber: SectionPoint[], annotation: Annotation): [PartPoint, PartPoint] | undefined {
   const head = chamber[1]?.[0]
   if (head === undefined) return
   if (
-    !annotation.dimensions.some(
-      (d) => d.kind === 'diameter' && d.behindHeadFace && (d.radius as number) < head - 0.01,
-    )
+    !annotation.dimensions.some((d) => d.kind === 'diameter' && d.behindHeadFace && (d.radius as number) < head - 0.01)
   )
     return
   return [

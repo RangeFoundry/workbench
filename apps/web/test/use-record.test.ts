@@ -4,9 +4,7 @@ vi.mock('react', async (original) => ({
   ...(await original<typeof import('react')>()),
   ...(await import('./fake-hooks.ts')).fakeHooks,
 }))
-const reads = vi.hoisted(
-  () => [] as { name: string; resolve: (v: unknown) => void; reject: (e: unknown) => void }[],
-)
+const reads = vi.hoisted(() => [] as { name: string; resolve: (v: unknown) => void; reject: (e: unknown) => void }[])
 vi.mock('../src/lib/data-file.ts', () => ({
   dataFile: (name: string) =>
     new Promise((resolve, reject) => {

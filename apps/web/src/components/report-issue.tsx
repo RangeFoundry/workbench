@@ -100,13 +100,7 @@ export function ReportIssueButton({
   const icon = <Bug size={20} aria-hidden="true" />
   if (drawer)
     return (
-      <NavLink
-        component="button"
-        label={i18n._(label)}
-        leftSection={icon}
-        aria-haspopup="dialog"
-        onClick={onOpen}
-      />
+      <NavLink component="button" label={i18n._(label)} leftSection={icon} aria-haspopup="dialog" onClick={onOpen} />
     )
   return (
     <Tooltip label={i18n._(label)}>
@@ -173,9 +167,7 @@ export function ReportIssueDialog({
     setOptions(reportHost.options?.() ?? [])
     setTicked([])
   }, [opened, route])
-  const active = options.filter(
-    (o) => ticked.includes(o.label) && (!o.needs || ticked.includes(o.needs)),
-  )
+  const active = options.filter((o) => ticked.includes(o.label) && (!o.needs || ticked.includes(o.needs)))
   const activeKey = active.map((o) => o.label).join('\n')
   useEffect(() => {
     let current = true
@@ -203,14 +195,7 @@ export function ReportIssueDialog({
           <Button variant="default" onClick={onClose}>
             {i18n._({ id: 'reportIssue.cancel', message: 'Cancel' })}
           </Button>
-          <Button
-            component="a"
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onClose}
-            disabled={!url}
-          >
+          <Button component="a" href={url} target="_blank" rel="noopener noreferrer" onClick={onClose} disabled={!url}>
             {i18n._({ id: 'reportIssue.open', message: 'Open on GitHub' })}
           </Button>
         </Group>

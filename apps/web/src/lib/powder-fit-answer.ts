@@ -16,13 +16,7 @@ import {
 import { InputError } from '@rangefoundry/statistics'
 import { refusalText } from './core-messages.ts'
 import { nth } from './nth.ts'
-import type {
-  HandPoint,
-  PowderFitReply,
-  PowderFitRequest,
-  PowderHandReply,
-  PowderHandRequest,
-} from './powder-fit.ts'
+import type { HandPoint, PowderFitReply, PowderFitRequest, PowderHandReply, PowderHandRequest } from './powder-fit.ts'
 
 /** Charges of the band: the ladder's range widened by 10 % each way, in 25 steps. */
 export function bandCharges({ min, max }: PowderFit['chargeRange'], n = 25) {
@@ -42,10 +36,7 @@ const thinRule = {
 function thinLadder(ladder: readonly LadderPoint[]) {
   const charges = [...new Set(ladder.map((p) => p.charge))]
   // a spread of exactly 10 % computes a hair below 0.1 in floating point
-  return (
-    charges.length < thinRule.charges ||
-    Math.max(...charges) / Math.min(...charges) - 1 < thinRule.spread - 1e-9
-  )
+  return charges.length < thinRule.charges || Math.max(...charges) / Math.min(...charges) - 1 < thinRule.spread - 1e-9
 }
 
 /** Whether a fitted value of `thinRule.values` moves with the burn coefficient beyond `powderConfidenceRules.correlation`. */
@@ -113,15 +104,11 @@ export function handLoad(fit: PowderHandRequest['fit'], values: readonly number[
         ...l,
         propellant: {
           ...pr,
-          burn:
-            pr.burn.kind === 'vivacity'
-              ? { ...pr.burn, vivacity: v }
-              : { ...pr.burn, coefficient: v },
+          burn: pr.burn.kind === 'vivacity' ? { ...pr.burn, vivacity: v } : { ...pr.burn, coefficient: v },
         },
       }
     else if (p.name === 'startPressure') l = { ...l, startPressure: v }
-    else if (p.name === 'volumeFactor')
-      l = { ...l, chamber: { ...l.chamber, volume: l.chamber.volume * ratio } }
+    else if (p.name === 'volumeFactor') l = { ...l, chamber: { ...l.chamber, volume: l.chamber.volume * ratio } }
     else if (p.name === 'energy') l = { ...l, propellant: { ...pr, specificEnergy: v } }
     else if (pr.temperatureSensitivity) {
       const t = pr.temperatureSensitivity

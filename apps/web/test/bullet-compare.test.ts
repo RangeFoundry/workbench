@@ -11,12 +11,7 @@ import {
   sharedScale,
   turnPrefixOf,
 } from '../src/lib/bullet-compare.ts'
-import {
-  compareFrom,
-  compareHref,
-  maxComparedBullets,
-  parseCompareIds,
-} from '../src/lib/compare-ids.ts'
+import { compareFrom, compareHref, maxComparedBullets, parseCompareIds } from '../src/lib/compare-ids.ts'
 import { presetUnits } from '../src/lib/units.ts'
 import { type LinguiWording, sayLingui } from '../src/lib/wording.ts'
 import { defined } from './defined.ts'
@@ -128,9 +123,7 @@ it('keeps a repeated label once per repeat', () => {
   // the first G1 is a key value, the second stays with the coefficients
   const groups = compareGroups([b], presetUnits('us'))
   expect(groups.at(-1)?.rows.map((r) => r.values[0])).toEqual(['0.490'])
-  expect(groups[0]?.rows.filter((r) => say(r.label) === 'BC G1').map((r) => r.values[0])).toEqual([
-    '0.507',
-  ])
+  expect(groups[0]?.rows.filter((r) => say(r.label) === 'BC G1').map((r) => r.values[0])).toEqual(['0.507'])
 })
 
 it("takes each bullet's first G1 into the key values with its band: one band, one row", () => {

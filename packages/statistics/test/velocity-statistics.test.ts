@@ -102,9 +102,7 @@ describe('velocityStatistics: interval coverage', () => {
       if (i.lower <= sigma && sigma <= i.upper) covered++
     }
     // three binomial standard deviations around the level
-    expect(Math.abs(covered / seeds - level)).toBeLessThan(
-      3 * Math.sqrt((level * (1 - level)) / seeds),
-    )
+    expect(Math.abs(covered / seeds - level)).toBeLessThan(3 * Math.sqrt((level * (1 - level)) / seeds))
   })
 })
 
@@ -139,8 +137,7 @@ describe('shotsNeeded', () => {
   })
 
   it('names the field it rejects', () => {
-    for (const level of [0, 1, 1.5, -0.5])
-      expect(() => shotsNeeded(0.2, level)).toThrow('confidenceLevelOutsideUnit')
+    for (const level of [0, 1, 1.5, -0.5]) expect(() => shotsNeeded(0.2, level)).toThrow('confidenceLevelOutsideUnit')
     expect(() => shotsNeeded(0.009)).toThrow('relativeHalfWidthBelowMinimum')
     expect(shotsNeeded(0.01)).toBeGreaterThan(3)
     // 0.01 at this level needs more than the 100 000 shots the search covers

@@ -70,9 +70,7 @@ describe('limitCheck', () => {
         nominalExceeded: true,
       },
     ])
-    expect(warnings.map((w) => [w.code, w.method, w.spec])).toEqual([
-      ['limitExceeded', 'typed', undefined],
-    ])
+    expect(warnings.map((w) => [w.code, w.method, w.spec])).toEqual([['limitExceeded', 'typed', undefined]])
     expect(warnings[0]?.message).toBe(
       'Simulated peak pressure 3900 bar (range 3500 to 4300 bar) is above the typed Pmax 3700 bar.',
     )
@@ -188,14 +186,10 @@ describe('limitCheck on a small charge', () => {
 
 describe('limitCheck on the method and the boundary', () => {
   it('compares piezo and an unstated method, lists crusher values uncompared', () => {
-    expect(limitCheck(range, pmax(4000, { pressureMethod: 'piezo' })).limits?.[0]?.compared).toBe(
-      true,
-    )
+    expect(limitCheck(range, pmax(4000, { pressureMethod: 'piezo' })).limits?.[0]?.compared).toBe(true)
     const unstated = limitCheck(range, pmax(4000, { pressureMethod: undefined }))
     expect(unstated.limits?.[0]).toMatchObject({ method: null, compared: true, exceeded: true })
-    expect(unstated.warnings[0]?.message).toContain(
-      '(cip-x-2020-01-01; measuring method not stated in the record)',
-    )
+    expect(unstated.warnings[0]?.message).toContain('(cip-x-2020-01-01; measuring method not stated in the record)')
     const crusher = limitCheck(range, pmax(4000, { pressureMethod: 'crusher' }))
     expect(crusher.limits).toEqual([
       {
@@ -315,13 +309,11 @@ describe('maximumCheck', () => {
     })
     expect(at(4.4e8)).toMatchObject({
       class: 'aboveRange',
-      message:
-        'The entered maximum, 4400 bar, is above the upper end of the simulated peak-pressure range, 4300 bar.',
+      message: 'The entered maximum, 4400 bar, is above the upper end of the simulated peak-pressure range, 4300 bar.',
     })
   })
 
   it('makes no statement about a load', () => {
-    for (const pa of [3.4e8, 3.9e8, 4.4e8])
-      expect(maximumCheck(spread, pa).message).not.toMatch(/safe|load is|charge/i)
+    for (const pa of [3.4e8, 3.9e8, 4.4e8]) expect(maximumCheck(spread, pa).message).not.toMatch(/safe|load is|charge/i)
   })
 })

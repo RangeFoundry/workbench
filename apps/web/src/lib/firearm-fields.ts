@@ -212,10 +212,7 @@ export const cylinderGapField = {
 
 const labels: Record<string, MessageDescriptor> = {
   ...Object.fromEntries(
-    [...firearmFields, cylinderGapField, ...opticFields, ...mountFields, ...zeroFields].map((s) => [
-      s.key,
-      s.label,
-    ]),
+    [...firearmFields, cylinderGapField, ...opticFields, ...mountFields, ...zeroFields].map((s) => [s.key, s.label]),
   ),
   barrelLengthFrom: /*i18n*/ {
     id: 'firearmFields.barrelLengthFrom',
@@ -274,14 +271,12 @@ function issueReason(issue: FirearmIssue, field: string, t: Translator['t']): st
     // English reads the refusal after a colon in lower case; a translation keeps its own case
     return said === issue.message ? said.charAt(0).toLowerCase() + said.slice(1) : said
   }
-  if (issue.code === 'too_small' && field === 'zeroTemperature')
-    return t('must be above absolute zero')
+  if (issue.code === 'too_small' && field === 'zeroTemperature') return t('must be above absolute zero')
   if (issue.code === 'too_small' && issue.origin === 'number')
     return issue.inclusive
       ? t('must be at least {min}', { min: Number(issue.minimum) })
       : t('must be greater than {min}', { min: Number(issue.minimum) })
   if (issue.code === 'too_big' && field === 'zeroHumidity') return t('must be from 0 to 100 %')
-  if (issue.code === 'invalid_type')
-    return issue.expected === 'int' ? t('must be a whole number') : t('enter a number')
+  if (issue.code === 'invalid_type') return issue.expected === 'int' ? t('must be a whole number') : t('enter a number')
   return t('not valid')
 }

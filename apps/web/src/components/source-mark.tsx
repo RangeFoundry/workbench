@@ -38,8 +38,7 @@ export function SourceMark({
   const set = sets.find((s) => s.id === origin)
   const own = origin === 'rangefoundry' || origin === 'user'
   // a set this build does not list (yet) is named by its id
-  const short =
-    set?.label ?? (origin === 'rangefoundry' ? 'RF' : own ? originName(i18n, origin) : origin)
+  const short = set?.label ?? (origin === 'rangefoundry' ? 'RF' : own ? originName(i18n, origin) : origin)
   const name = set ? setName(i18n, set) : originName(i18n, origin, sets)
   const full = checked
     ? i18n._({
@@ -85,15 +84,7 @@ export function useRecordSource(list: string, id: string) {
 }
 
 /** The mark of the catalogue record `<list>/<id>`, as `useRecordSource` finds its source. */
-export function RecordSourceMark({
-  list,
-  id,
-  checked,
-}: {
-  list: string
-  id: string
-  checked?: boolean | undefined
-}) {
+export function RecordSourceMark({ list, id, checked }: { list: string; id: string; checked?: boolean | undefined }) {
   const { origin, listed } = useRecordSource(list, id)
   return <SourceMark origin={origin} sets={listed} checked={checked} />
 }

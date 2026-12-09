@@ -1,12 +1,6 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  type Load,
-  parseRef,
-  type SessionRecord,
-  savedLoad,
-  userRecord,
-} from '@rangefoundry/schema'
+import { type Load, parseRef, type SessionRecord, savedLoad, userRecord } from '@rangefoundry/schema'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   putRecords,
@@ -90,10 +84,7 @@ async function componentNames(load: Load) {
         kind === 'bullets' || kind === 'powders' || kind === 'primers'
           ? (await read('manufacturers', manufacturerRef(record.manufacturer)))?.name
           : undefined
-      const name =
-        typeof maker === 'string' && !record.name.startsWith(maker)
-          ? `${maker} ${record.name}`
-          : record.name
+      const name = typeof maker === 'string' && !record.name.startsWith(maker) ? `${maker} ${record.name}` : record.name
       names.set(`${kind} ${ref}`, name)
     }),
   )
@@ -101,8 +92,7 @@ async function componentNames(load: Load) {
 }
 
 /** A catalogue manufacturer id or a reference as a reference, undefined for anything else. */
-const manufacturerRef = (m: unknown) =>
-  typeof m !== 'string' ? undefined : parseRef(m) ? m : `catalogue:${m}`
+const manufacturerRef = (m: unknown) => (typeof m !== 'string' ? undefined : parseRef(m) ? m : `catalogue:${m}`)
 
 /** The record a reference names, from this browser's store or the API; undefined when it cannot be read. */
 async function namedRecord(
@@ -116,9 +106,7 @@ async function namedRecord(
     const data = r?.data as { manufacturer?: unknown } | undefined
     return r && { name: r.name, manufacturer: data?.manufacturer }
   }
-  return fetchRecord<{ name?: unknown; manufacturer?: unknown }>(kind, target.id).catch(
-    () => undefined,
-  )
+  return fetchRecord<{ name?: unknown; manufacturer?: unknown }>(kind, target.id).catch(() => undefined)
 }
 
 /** The reference a load or session record has as another record's reference. */
@@ -132,8 +120,7 @@ const firearmIdOf = (load: RangeLoad) =>
 async function linkSession(load: RangeLoad, ref: string) {
   const firearm = firearmIdOf(load)
   const stored = firearm ? userRecord.safeParse(await storedRecord(firearm)) : undefined
-  const roundCount =
-    stored?.success && stored.data.kind === 'firearm' ? stored.data.data.roundCount : undefined
+  const roundCount = stored?.success && stored.data.kind === 'firearm' ? stored.data.data.roundCount : undefined
   await updateRecord(load.id, (raw) => {
     const found = userRecord.safeParse(raw)
     if (!found.success) throw new WordedError((t) => t('The stored load is not a valid load.'))
@@ -235,9 +222,7 @@ export function useRangeMode() {
   useEffect(() => {
     storedRecords()
       .then(({ records }) => {
-        const list = records.flatMap((r) =>
-          r.kind === 'load' ? [{ id: r.id, name: r.name, data: r.data }] : [],
-        )
+        const list = records.flatMap((r) => (r.kind === 'load' ? [{ id: r.id, name: r.name, data: r.data }] : []))
         setLoads(list)
         const asked = new URLSearchParams(window.location.search).get('load')
         const first = list.find((l) => l.id === asked) ?? (list.length === 1 ? list[0] : undefined)
@@ -317,8 +302,7 @@ export function useRangeMode() {
       danger: true,
     })
     if (!sure) return
-    if (!(await removeDraftTab(d).catch(() => false)))
-      setFailure(t('The draft changed meanwhile and was not deleted.'))
+    if (!(await removeDraftTab(d).catch(() => false))) setFailure(t('The draft changed meanwhile and was not deleted.'))
     await listDrafts()
   }
 
@@ -369,9 +353,7 @@ export function useRangeMode() {
   useEffect(() => {
     if (!string && loadId && step) {
       // no shot yet: what was typed for it so far, kept in this browser
-      const draft = readDraft(
-        draftKey(rangeSessionId(userRef(loadId), localDate(new Date())), step.key),
-      )
+      const draft = readDraft(draftKey(rangeSessionId(userRef(loadId), localDate(new Date())), step.key))
       setWeather(draft?.weather ?? noWeather)
       setNote(draft?.note ?? '')
       return
@@ -460,8 +442,7 @@ export function useRangeMode() {
   async function add() {
     const c = context()
     if (!c || !step || saving) return
-    const velocityOf = (t: Translator['t'], i18n: I18n) =>
-      parseVelocity(entry, velocity.toSi, t, i18n)
+    const velocityOf = (t: Translator['t'], i18n: I18n) => parseVelocity(entry, velocity.toSi, t, i18n)
     const parsed = velocityOf(t, i18n)
     if ('error' in parsed) return setProblem({ say: errorOf(velocityOf) })
     const weatherOf = (t: Translator['t'], i18n: I18n) => parseWeather(weather, system, t, i18n)
@@ -469,10 +450,8 @@ export function useRangeMode() {
     if ('error' in typed) return setProblem({ say: errorOf(weatherOf) })
     void requestPersistentStorage()
     const n = (string?.shots.length ?? 0) + 1
-    const ok = await commit(
-      c.id,
-      addShot(c, step, parsed.velocity, { conditions: typed.conditions, note }),
-      (t) => t('Shot {n} saved on this device.', { n }),
+    const ok = await commit(c.id, addShot(c, step, parsed.velocity, { conditions: typed.conditions, note }), (t) =>
+      t('Shot {n} saved on this device.', { n }),
     )
     if (ok) {
       setEntry('')
@@ -485,9 +464,7 @@ export function useRangeMode() {
     const c = context()
     if (!c || !step) return
     await commit(c.id, setExcluded(c, step, index, excluded), (t) =>
-      excluded
-        ? t('Shot {n} excluded.', { n: index + 1 })
-        : t('Shot {n} included.', { n: index + 1 }),
+      excluded ? t('Shot {n} excluded.', { n: index + 1 }) : t('Shot {n} included.', { n: index + 1 }),
     )
   }
 
@@ -498,8 +475,7 @@ export function useRangeMode() {
     const c = context()
     if (!c || !step) return
     if (index < 0) return writeDraft(draftKey(c.id, step.key), next)
-    const weatherOf = (t: Translator['t'], i18n: I18n) =>
-      parseWeather(next.weather, system, t, i18n)
+    const weatherOf = (t: Translator['t'], i18n: I18n) => parseWeather(next.weather, system, t, i18n)
     const typed = weatherOf(t, i18n)
     if ('error' in typed) return setProblem({ say: errorOf(weatherOf) })
     await commit(c.id, setNotes(c, step, { conditions: typed.conditions, note: next.note }), (t) =>
@@ -512,8 +488,7 @@ export function useRangeMode() {
     const offer = roundOffer
     if (!offer || saving) return
     const n = roundsTyped
-    if (n === undefined)
-      return setProblem({ say: (t) => t('Enter a whole number of rounds, 1 or more.') })
+    if (n === undefined) return setProblem({ say: (t) => t('Enter a whole number of rounds, 1 or more.') })
     setSaving(true)
     setProblem(undefined)
     try {

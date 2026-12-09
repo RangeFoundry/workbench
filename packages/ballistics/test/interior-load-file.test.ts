@@ -62,11 +62,7 @@ describe('missingLoadKeys', () => {
 
   it('names all missing keys at once, a non-finite value among them, and not the optional bore area', () => {
     const { volume: _v, twist: _t, ...rest } = values
-    expect(missingLoadKeys({ ...rest, gamma: Number.NaN, boreArea: undefined })).toEqual([
-      'volume',
-      'twist',
-      'gamma',
-    ])
+    expect(missingLoadKeys({ ...rest, gamma: Number.NaN, boreArea: undefined })).toEqual(['volume', 'twist', 'gamma'])
     expect(missingLoadKeys({})).toHaveLength(Object.keys(values).length)
   })
 })
@@ -85,10 +81,7 @@ describe('interiorLoad', () => {
 
   it('takes an empty bore area from the groove diameter, else the bore diameter', () => {
     const d = 7.82e-3
-    expect(interiorLoad(values, 7.82e-3 + 1e-4).chamber.boreArea).toBeCloseTo(
-      (Math.PI / 4) * (d + 5e-5) ** 2,
-      15,
-    )
+    expect(interiorLoad(values, 7.82e-3 + 1e-4).chamber.boreArea).toBeCloseTo((Math.PI / 4) * (d + 5e-5) ** 2, 15)
     expect(interiorLoad({ ...values, boreArea: 4.7e-5 }, 8e-3).chamber.boreArea).toBe(4.7e-5)
   })
 
@@ -108,9 +101,7 @@ describe('interiorLoad missing values and burn forms', () => {
   it('names the field of a missing value', () => {
     const missing = { ...values, charge: undefined }
     expect(() => interiorLoad(missing)).toThrow(missingValue('charge'))
-    expect(() => interiorLoad({ ...values, sebert: Number.POSITIVE_INFINITY })).toThrow(
-      missingValue('sebert'),
-    )
+    expect(() => interiorLoad({ ...values, sebert: Number.POSITIVE_INFINITY })).toThrow(missingValue('sebert'))
     const error = thrownBy(() => interiorLoad({ ...values, vivacity: Number.NaN }))
     expect(error).toBeInstanceOf(ValueError)
     expect((error as ValueError).field).toBe('vivacity')
@@ -141,9 +132,7 @@ describe('interiorLoad leak area', () => {
 
   it('takes a leak area of 0 and refuses one below 0, naming the field', () => {
     expect(interiorLoad({ ...values, leakArea: 0 }).leakage?.area[0]?.area).toBe(0)
-    expect(() => interiorLoad({ ...values, leakArea: -1e-9 })).toThrow(
-      expect.objectContaining({ field: 'leakArea' }),
-    )
+    expect(() => interiorLoad({ ...values, leakArea: -1e-9 })).toThrow(expect.objectContaining({ field: 'leakArea' }))
   })
 
   it('lists the keys it reads', () => {
@@ -189,12 +178,8 @@ describe('recordResistance', () => {
   })
 
   it('names what the run lacks', () => {
-    expect(recordResistance(law, { ...run, cartridge: undefined }).missing).toEqual([
-      'cartridgeRecord',
-    ])
-    expect(recordResistance(law, { ...run, bulletLengthMm: undefined }).missing).toEqual([
-      'bulletLength',
-    ])
+    expect(recordResistance(law, { ...run, cartridge: undefined }).missing).toEqual(['cartridgeRecord'])
+    expect(recordResistance(law, { ...run, bulletLengthMm: undefined }).missing).toEqual(['bulletLength'])
   })
 
   it('applies the law with stress in bar', () => {
@@ -245,9 +230,7 @@ describe('overrideResistance', () => {
 describe('overrideResistance without a record and its checks', () => {
   it('stands alone without a record, with both engraving values', () => {
     expect(overrideResistance(undefined, { boreFriction: 1e6 })).toEqual({ friction: 1e6 })
-    expect(
-      overrideResistance(undefined, { engravingPressure: 1e6, engravingLength: 0.01 })?.engraving,
-    ).toHaveLength(2)
+    expect(overrideResistance(undefined, { engravingPressure: 1e6, engravingLength: 0.01 })?.engraving).toHaveLength(2)
   })
 
   it('names the engraving value that has nothing to complete it', () => {
@@ -257,9 +240,7 @@ describe('overrideResistance without a record and its checks', () => {
   })
 
   it('takes 0 for a friction and an engraving pressure, refuses what the solver refuses', () => {
-    expect(() =>
-      checkResistanceValues({ boreFriction: 0, engravingPressure: 0, engravingLength: 1e-6 }),
-    ).not.toThrow()
+    expect(() => checkResistanceValues({ boreFriction: 0, engravingPressure: 0, engravingLength: 1e-6 })).not.toThrow()
     for (const [key, value] of [
       ['boreFriction', -1],
       ['engravingPressure', -1],
@@ -289,10 +270,7 @@ describe('boreArea', () => {
 
 describe('unknownValueKeys', () => {
   it('lists the keys the workbench never saves', () => {
-    expect(unknownValueKeys({ charge: 1, firearmMass: 2, extra: 3, other: 4 })).toEqual([
-      'extra',
-      'other',
-    ])
+    expect(unknownValueKeys({ charge: 1, firearmMass: 2, extra: 3, other: 4 })).toEqual(['extra', 'other'])
     expect(unknownValueKeys(Object.fromEntries(workbenchValueKeys.map((k) => [k, 1])))).toEqual([])
   })
 })

@@ -28,9 +28,7 @@ async function popover(page: Page, title: string) {
   return p
 }
 
-test('from 75em a popover beside a target taller than the window starts below the top bar', async ({
-  page,
-}) => {
+test('from 75em a popover beside a target taller than the window starts below the top bar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 650 })
   await gotoHydrated(page, record)
   await page.locator('.record-values').waitFor()

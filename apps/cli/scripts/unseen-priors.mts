@@ -120,12 +120,7 @@ function groupsOf(paired: readonly Paired[]) {
 }
 
 /** The aggregates of the leave-one-powder-out check: each powder of `records` with interior parameters and rows of a split, predicted from the other powders of `fitted` by today's family median (`before`) and the family priors (`after`); the pressure widening is the after P90 pressure error of the training split; no statistic stands on fewer than 5 rows. */
-export function unseenPriorsCheck(
-  rows: readonly Row[],
-  records: Records,
-  fitted: Fitted,
-  model: InteriorModel,
-) {
+export function unseenPriorsCheck(rows: readonly Row[], records: Records, fitted: Fitted, model: InteriorModel) {
   const pooled = withFit(records, fitted)
   const others = Object.keys(fitted.powders).flatMap((id) => {
     const powder = pooled.powders.get(id)
@@ -136,9 +131,7 @@ export function unseenPriorsCheck(
     return powder?.interior ? [powder] : []
   })
   const heldOut = (split: Split) =>
-    predicted.flatMap((powder) =>
-      pairedOutcomes(powder, rows, { records: pooled, others }, { model, split }),
-    )
+    predicted.flatMap((powder) => pairedOutcomes(powder, rows, { records: pooled, others }, { model, split }))
   const training = heldOut('training')
   const validation = heldOut('validation')
   // the after rows as the priors alone give them, the rows the family median refuses included
@@ -192,9 +185,7 @@ if (import.meta.main) {
   const { rows } = readRows(values.rows)
   const records = loadRecords(values.records ?? [])
   if (records.issues > 0)
-    process.stderr.write(
-      `${records.issues} problem(s) in the records; check them before relying on the result\n`,
-    )
+    process.stderr.write(`${records.issues} problem(s) in the records; check them before relying on the result\n`)
   const { interior } = await loadModel(builtInName)
   // as `fit` with its defaults: velocity sigma 0.03, each powder fitted on its own training rows
   const fitted = fitPowders(rows, withoutEstimates(records), interior, { velocitySigma: 0.03 })

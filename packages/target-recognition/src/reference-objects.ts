@@ -51,12 +51,7 @@ function rankKey(fit: ReferenceObjectFit): number {
 }
 
 /** Maps a reference object fit from a resized crop (`k` work px per photo px, starting at `(x0, y0)`) back to photo px. */
-export function referenceObjectOnPhoto(
-  fit: ReferenceObjectFit,
-  k: number,
-  x0: number,
-  y0: number,
-): ReferenceObjectFit {
+export function referenceObjectOnPhoto(fit: ReferenceObjectFit, k: number, x0: number, y0: number): ReferenceObjectFit {
   const pt = (p: Point): Point => ({ x: p.x / k + x0, y: p.y / k + y0 })
   const cal = (c: ReferenceCalibration): ReferenceCalibration =>
     c.kind === 'rectangle'

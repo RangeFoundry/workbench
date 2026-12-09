@@ -10,12 +10,7 @@ import { useTranslation } from '../i18n/language.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import type { ErrorBody, InteriorResponse } from '../lib/api-types.ts'
-import {
-  describeCurve,
-  type FittedPowder,
-  isFitted,
-  type UnfittedPowder,
-} from '../lib/burn-rate.ts'
+import { describeCurve, type FittedPowder, isFitted, type UnfittedPowder } from '../lib/burn-rate.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { limitShare, limitWithValue } from '../lib/limit-text.ts'
 import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
@@ -44,14 +39,7 @@ import { PanelTable } from './scroll-region.tsx'
 import { RecordSourcesLink } from './sources.tsx'
 import { StandardBadge } from './standard-badge.tsx'
 import { useResult } from './workbench-context.ts'
-import {
-  derived,
-  loadRatioText,
-  needsNetwork,
-  notReached,
-  type Outcome,
-  type ShownStep,
-} from './workbench-outcome.ts'
+import { derived, loadRatioText, needsNetwork, notReached, type Outcome, type ShownStep } from './workbench-outcome.ts'
 
 const reasonText: Record<string, Message> = { noValue: msg('no value') }
 
@@ -64,9 +52,7 @@ const invalidRunText: Record<string, Message> = {
   noShotStart: msg(
     'The powder burned out before the bullet started to move. Raise the charge or lower the start pressure.',
   ),
-  stuck: msg(
-    'The bullet stopped in the bore before the muzzle. Raise the charge or lower the bore resistance.',
-  ),
+  stuck: msg('The bullet stopped in the bore before the muzzle. Raise the charge or lower the bore resistance.'),
   integration: msg(
     'The calculation did not converge. Check the values, in particular the charge and the usable case volume.',
   ),
@@ -87,12 +73,7 @@ function yesNo(value: boolean | undefined, t: Translator['t']) {
 }
 
 /** The sentence for an error answer: for a refused run what is wrong and what to change. */
-function errorHeadline(
-  status: number,
-  b: Pick<ErrorBody, 'reason' | 'message'>,
-  t: Translator['t'],
-  i18n: I18n,
-) {
+function errorHeadline(status: number, b: Pick<ErrorBody, 'reason' | 'message'>, t: Translator['t'], i18n: I18n) {
   const sentence = status === 422 && b.reason ? invalidRunText[b.reason] : undefined
   if (sentence) return t(sentence)
   return b.message ? translateMessage(b.message, i18n) : t('HTTP {status}', { status })
@@ -142,19 +123,14 @@ export function ErrorView({ outcome }: { outcome: Extract<Outcome, { kind: 'erro
 /** The volume's part of the range's list: its tolerance, and the rule it follows (`volume-tolerance.ts`). */
 function volumeText(fraction: number, rule: CapacityRule | undefined, t: Translator['t']) {
   const value = percentText(fraction)
-  if (fraction >= maxVolumeFraction)
-    return t('volume {value} (capped; the real spread can be wider)', { value })
+  if (fraction >= maxVolumeFraction) return t('volume {value} (capped; the real spread can be wider)', { value })
   return rule
     ? t('volume {value}, from {rule}', { value, rule: t(capacityRuleText[rule]) })
     : t('volume {value}', { value })
 }
 
 /** The facts of the peak pressure readout: its time and travel and what the range covers. */
-export function peakFacts(
-  ok: Extract<Outcome, { kind: 'ok' }>,
-  system: UnitSystem,
-  t: Translator['t'],
-) {
+export function peakFacts(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t']) {
   const { result: r, pressureRange: range, sampled } = ok.body
   const tol = range.tolerances
   const failed = range.cases.filter((c) => c.maxPressure === null).length
@@ -186,9 +162,7 @@ export function peakFacts(
   const covered = [
     t('charge {value}', { value: percentText(tol.chargeFraction) }),
     volumeText(tol.volumeFraction, ok.volumeRule, t),
-    ...(tol.massFraction > 0
-      ? [t('bullet mass {value}', { value: percentText(tol.massFraction) })]
-      : []),
+    ...(tol.massFraction > 0 ? [t('bullet mass {value}', { value: percentText(tol.massFraction) })] : []),
     t('burn rate {value}', { value: percentText(tol.burnRateFraction) }),
     t('temperature {value}', { value: temperature }),
     t('start pressure {value}', { value: percentText(tol.startPressureFraction) }),
@@ -216,11 +190,7 @@ export function peakFacts(
 }
 
 /** The print's pressure range: the corner-case range (`resultBand` of a print), named, with its unit. */
-const printedRange = (
-  range: { low: number; high: number },
-  system: UnitSystem,
-  t: Translator['t'],
-) =>
+const printedRange = (range: { low: number; high: number }, system: UnitSystem, t: Translator['t']) =>
   t('Corner-case range, input tolerances: {low} to {high} {unit}', {
     low: formatQuantity('pressure', system, range.low),
     high: formatQuantity('pressure', system, range.high),
@@ -238,25 +208,18 @@ const unit = (value: string, symbol: string) => (
 )
 
 // the hover facts also as text: a title alone reaches neither the keyboard nor every screen reader
-const readoutFact = (text: string | undefined) =>
-  text && <dd className="visually-hidden">{text}</dd>
+const readoutFact = (text: string | undefined) => text && <dd className="visually-hidden">{text}</dd>
 
 /** Where the bullet's powder burns out, and how much of it is burnt at the muzzle. */
 function BurnoutItem({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
   const { t } = useTranslation()
   const r = ok.body.result
-  const burnoutTitle = r.burnout
-    ? t('Burnout {time} after ignition.', { time: msText(r.burnout.time) })
-    : undefined
+  const burnoutTitle = r.burnout ? t('Burnout {time} after ignition.', { time: msText(r.burnout.time) }) : undefined
   const burnt = formatNumber(r.muzzleBurntFraction * 100, 0)
   const burnoutAt = (travel: number) =>
     unit(inchText(lengthText('travel', system, travel), system.length.symbol), system.length.symbol)
   return (
-    <div
-      title={[burnoutTitle, t('{percent} % burnt at the muzzle.', { percent: burnt })]
-        .filter(Boolean)
-        .join(' ')}
-    >
+    <div title={[burnoutTitle, t('{percent} % burnt at the muzzle.', { percent: burnt })].filter(Boolean).join(' ')}>
       <dt>{t('Burnout at')}</dt>
       <dd className={r.burnout ? undefined : readoutPhrase}>
         {r.burnout ? burnoutAt(r.burnout.travel) : t('no burnout in the barrel')}
@@ -398,8 +361,7 @@ function PeakLimits({
 }
 
 /** The meter's colour step: from 85 % of the limit near, from 100 % over. */
-const meterLevel = (percent: number) =>
-  percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined
+const meterLevel = (percent: number) => (percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined)
 
 /** The key readouts' changes against the same step of the baseline run, and the control that keeps the shown run as the baseline; one line, so nothing below moves. */
 function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
@@ -459,12 +421,9 @@ export function Readouts({
   const p = (pa: number) => unit(formatQuantity('pressure', system, pa), system.pressure.symbol)
   const msUnit = (s: number) => unit(formatNumber(s * 1e3, 3), 'ms')
   const peakTitle = peakFacts(ok, system, t)
-  const mipTitle = t(
-    '0.1 times the bullet mass in g times the muzzle velocity in m/s ({source}).',
-    {
-      source: 'DSB Sportordnung 2.21.1',
-    },
-  )
+  const mipTitle = t('0.1 times the bullet mass in g times the muzzle velocity in m/s ({source}).', {
+    source: 'DSB Sportordnung 2.21.1',
+  })
   const leadTitle = t('From the 10 % pressure time ({time} after ignition) to muzzle exit.', {
     time: msText(r.tenPercentPressureTime),
   })
@@ -472,12 +431,8 @@ export function Readouts({
     "Load ratio: the charge's bulk volume over the free volume behind the bullet; above 100 % the charge is compressed.",
   )
   // the chart's key of that quantity before the label (globals.css)
-  const key = (q: 'pressure' | 'velocity' | 'energy') => (
-    <span className="series-key" data-q={q} aria-hidden="true" />
-  )
-  const limits = ofMax?.limit.pressure && (
-    <PeakLimits ok={ok} system={system} printed={printed} ofMax={ofMax} />
-  )
+  const key = (q: 'pressure' | 'velocity' | 'energy') => <span className="series-key" data-q={q} aria-hidden="true" />
+  const limits = ofMax?.limit.pressure && <PeakLimits ok={ok} system={system} printed={printed} ofMax={ofMax} />
   const big = (value: string, unit: string) => (
     <>
       <span className="readout-value">{value}</span> <span className="readout-unit">{unit}</span>
@@ -500,9 +455,7 @@ export function Readouts({
               printedRange(band.pressure, system, t)
             ) : (
               <>
-                {band.sampled && (
-                  <span className="visually-hidden">{t('5th to 95th percentile')} </span>
-                )}
+                {band.sampled && <span className="visually-hidden">{t('5th to 95th percentile')} </span>}
                 {t('range {low} to {high} {unit}', {
                   low: formatQuantity('pressure', system, band.pressure.low),
                   high: formatQuantity('pressure', system, band.pressure.high),
@@ -536,9 +489,7 @@ export function Readouts({
             {key('energy')}
             {t('Muzzle energy')}
           </dt>
-          <dd className="readout-big">
-            {big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}
-          </dd>
+          <dd className="readout-big">{big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}</dd>
         </div>
         {!printed && <RunChange ok={ok} system={system} />}
       </dl>
@@ -568,9 +519,7 @@ export function Readouts({
               ? t('not available')
               : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
           </dd>
-          {ratio !== undefined && ratio > 1 && (
-            <dd className="readout-note readout-beside">{t('compressed')}</dd>
-          )}
+          {ratio !== undefined && ratio > 1 && <dd className="readout-note readout-beside">{t('compressed')}</dd>}
           {readoutFact(fillTitle)}
         </div>
         <div>
@@ -635,10 +584,7 @@ function LimitRange({ body, system }: { body: InteriorResponse; system: UnitSyst
         name,
       })}
     >
-      <span
-        className="limit-range-band"
-        style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }}
-      />
+      <span className="limit-range-band" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
       <span className="limit-range-nominal" style={{ left: at(nominal) }} />
       <span className="limit-range-limit" style={{ left: at(limit.pressure) }} />
       <span className="limit-range-text" data-end style={{ left: at(low) }}>
@@ -647,12 +593,7 @@ function LimitRange({ body, system }: { body: InteriorResponse; system: UnitSyst
       <span className="limit-range-text" style={{ left: at(high) }}>
         {text(high)}
       </span>
-      <span
-        className="limit-range-text"
-        data-below
-        data-end={below || undefined}
-        style={{ left: at(nominal) }}
-      >
+      <span className="limit-range-text" data-below data-end={below || undefined} style={{ left: at(nominal) }}>
         {t('nominal {value}', { value: text(nominal) })}
       </span>
       <span
@@ -683,9 +624,7 @@ export function LimitsView({
   const resolved = body.resolved?.cartridge
   if (!body.limits || body.limits.length === 0)
     return (
-      <p className="prompt empty-state">
-        {t('No pressure limit: choose a cartridge to compare with its limits.')}
-      </p>
+      <p className="prompt empty-state">{t('No pressure limit: choose a cartridge to compare with its limits.')}</p>
     )
   const heads = limitColumns.map((c) => t(c))
   return (
@@ -704,16 +643,12 @@ export function LimitsView({
               {l.symbol}
               {l.variant && ` (${l.variant})`}
             </td>
-            <td data-label={heads[2]}>
-              {l.typed ? '' : (l.method ?? t('not stated in the record'))}
-            </td>
+            <td data-label={heads[2]}>{l.typed ? '' : (l.method ?? t('not stated in the record'))}</td>
             <td data-label={heads[3]} className="num">
               {limitValue(l)}
             </td>
             <td data-label={heads[4]}>
-              {l.compared
-                ? t('yes')
-                : t('no: {reason}', { reason: notComparedReason(l.reason, t, i18n) })}
+              {l.compared ? t('yes') : t('no: {reason}', { reason: notComparedReason(l.reason, t, i18n) })}
             </td>
             <td data-label={heads[5]}>{yesNo(l.exceeded, t)}</td>
             <td data-label={heads[6]}>{yesNo(l.nominalExceeded, t)}</td>
@@ -846,11 +781,7 @@ export function LadderStrip({
           }}
         >
           {steps.map((s) => (
-            <label
-              key={s.n}
-              className="ladder-cell"
-              data-selected={s.n - 1 === ok.selected || undefined}
-            >
+            <label key={s.n} className="ladder-cell" data-selected={s.n - 1 === ok.selected || undefined}>
               <input
                 type="radio"
                 name="ladder-step"
@@ -866,9 +797,7 @@ export function LadderStrip({
                   : t('Step {label}:', { label: s.label })}{' '}
               </span>
               <strong title={s.main ? t('As entered') : undefined}>{value(s)}</strong>{' '}
-              {s.d?.ofMax && (
-                <span className="cell-percent">{formatNumber(s.d.ofMax.percent, 0)} %</span>
-              )}{' '}
+              {s.d?.ofMax && <span className="cell-percent">{formatNumber(s.d.ofMax.percent, 0)} %</span>}{' '}
               {s.flag && flagView(s.flag)}
               {s.error &&
                 flagView(
@@ -882,9 +811,7 @@ export function LadderStrip({
       ) : (
         // one step as text: its values are the readouts above, its warnings the notes line
         <span className="ladder-step">
-          {ok
-            ? t('Charge: {charge}', { charge: chargeText })
-            : t('Charge: {charge}, not run', { charge: chargeText })}
+          {ok ? t('Charge: {charge}', { charge: chargeText }) : t('Charge: {charge}, not run', { charge: chargeText })}
         </span>
       )}
     </fieldset>
@@ -923,8 +850,7 @@ function LadderResultCells({
   return (
     <>
       <td data-label={t('Peak pressure')} className="num">
-        {formatQuantity('pressure', system, body.pressureRange.nominalPressure)}{' '}
-        {system.pressure.symbol}
+        {formatQuantity('pressure', system, body.pressureRange.nominalPressure)} {system.pressure.symbol}
       </td>
       <td data-label={t('Percent of maximum')} className="num">
         {d.ofMax ? `${formatNumber(d.ofMax.percent, 0)} %` : t('no limit')}
@@ -963,26 +889,13 @@ type LadderRowProps = {
 }
 
 /** One row of the ladder table: a step, or a lot row of it. */
-function LadderRow({
-  s,
-  which,
-  ok,
-  system,
-  value,
-  velocity,
-  lead,
-  lot,
-  ratioShown,
-  resultSpan,
-}: LadderRowProps) {
+function LadderRow({ s, which, ok, system, value, velocity, lead, lot, ratioShown, resultSpan }: LadderRowProps) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const current = !which && ok && s.n - 1 === ok.selected
   return (
     <tr aria-current={current ? 'true' : undefined} data-lot={which}>
-      <td data-label={t('Step')}>
-        {s.main && !which ? t('{label}, as entered', { label: s.label }) : s.label}
-      </td>
+      <td data-label={t('Step')}>{s.main && !which ? t('{label}, as entered', { label: s.label }) : s.label}</td>
       <td data-label={lead[0]} className="num">
         {value(s)}
       </td>
@@ -996,9 +909,7 @@ function LadderRow({
           {burnRateLabel(which, lot.fraction, t)}
         </td>
       )}
-      <td data-label={t('Flags')}>
-        {s.flag || s.error ? flagView(s.flag ?? t('model error')) : t('none')}
-      </td>
+      <td data-label={t('Flags')}>{s.flag || s.error ? flagView(s.flag ?? t('model error')) : t('none')}</td>
       {s.body && s.d && s.at ? (
         <LadderResultCells
           step={{ body: s.body, d: s.d, at: s.at }}
@@ -1019,12 +930,7 @@ function LadderRow({
 }
 
 /** The headings of the ladder table: the lot rows add the burn rate and the barrel time. */
-function ladderHeads(
-  lead: string[],
-  lot: LadderLot | undefined,
-  ratioShown: boolean,
-  t: Translator['t'],
-) {
+function ladderHeads(lead: string[], lot: LadderLot | undefined, ratioShown: boolean, t: Translator['t']) {
   return [
     t('Step'),
     ...lead,

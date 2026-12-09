@@ -20,20 +20,13 @@ import {
   validRecords,
 } from '../src/lib/user-data.ts'
 import { reasonText, refNote } from '../src/lib/user-data-wording.ts'
-import {
-  folderFileName,
-  holdsSkipped,
-  ownsFile,
-  recordFileName,
-} from '../src/lib/user-file-names.ts'
+import { folderFileName, holdsSkipped, ownsFile, recordFileName } from '../src/lib/user-file-names.ts'
 import { droppedPhotos, embeddedFileBlob, embedFiles, photoIds } from '../src/lib/user-photos.ts'
 import { defined } from './defined.ts'
 
 /** `n` characters of text that does not compress, the same in every run: chained SHA-256 digests. */
 const noise = (n: number) =>
-  Array.from({ length: Math.ceil(n / 43) }, (_, i) =>
-    createHash('sha256').update(String(i)).digest('base64url'),
-  )
+  Array.from({ length: Math.ceil(n / 43) }, (_, i) => createHash('sha256').update(String(i)).digest('base64url'))
     .join('')
     .slice(0, n)
 
@@ -91,9 +84,7 @@ describe('user data files', () => {
     expect(parseUserDataFile('{')).toEqual({ ok: false, reason: 'The file is not JSON.' })
     const other = parseUserDataFile(JSON.stringify({ format: 'x', version: 1, records: [] }))
     expect(other).toEqual({ ok: false, reason: 'The file is not a RangeFoundry data file.' })
-    const newer = parseUserDataFile(
-      JSON.stringify({ format: 'rangefoundry-user-data', version: 2, records: [] }),
-    )
+    const newer = parseUserDataFile(JSON.stringify({ format: 'rangefoundry-user-data', version: 2, records: [] }))
     expect(newer).toEqual({
       ok: false,
       reason: 'The file has format version 2; this app reads version 1.',
@@ -133,10 +124,7 @@ describe('user data files', () => {
       { name: 'big.json', bytes: new Uint8Array(maxFileBytes + 1) },
       { name: 'unread.json' },
     ])
-    expect(skipped.map((s) => s.reason)).toEqual([
-      'The file is larger than 40 MB.',
-      'The file is larger than 40 MB.',
-    ])
+    expect(skipped.map((s) => s.reason)).toEqual(['The file is larger than 40 MB.', 'The file is larger than 40 MB.'])
   })
 
   describe('records of a kind this version does not know', () => {
@@ -145,9 +133,7 @@ describe('user data files', () => {
     const fileOf = (records: unknown[]) => userDataText(records as UserRecord[])
 
     it('skips them and reads every known record of the file', () => {
-      expect(
-        parseUserDataFile(fileOf([event, bullet, stage, { ...event, id: 'e2' }, load])),
-      ).toEqual({
+      expect(parseUserDataFile(fileOf([event, bullet, stage, { ...event, id: 'e2' }, load]))).toEqual({
         ok: true,
         records: [bullet, load],
         skipped: [
@@ -184,9 +170,7 @@ describe('user data files', () => {
       )
       const { records, notes } = await parseFiles([{ name: 'later.json', bytes }])
       expect(records).toHaveLength(1)
-      expect(
-        notes.map((n) => ({ name: n.name(english.t), note: n.note(english.t, linguiOf('en')) })),
-      ).toEqual([
+      expect(notes.map((n) => ({ name: n.name(english.t), note: n.note(english.t, linguiOf('en')) }))).toEqual([
         {
           name: 'later.json',
           note: 'Skipped records of a kind this version does not know: 2 × logEntry, 1 × stage. They are not kept or exported.',
@@ -212,10 +196,7 @@ describe('user data files', () => {
     }
     const parsed = parseUserDataFile(userDataText([hostile as UserRecord]))
     expect(parsed.ok && defined(parsed.records[0]).name).toBe('<img src=x onerror=alert(1)>')
-    const polluting = userDataText([load]).replace(
-      '"kind"',
-      '"__proto__": { "polluted": true }, "kind"',
-    )
+    const polluting = userDataText([load]).replace('"kind"', '"__proto__": { "polluted": true }, "kind"')
     const result = parseUserDataFile(polluting)
     expect(result.ok && Object.keys(defined(result.records[0]))).not.toContain('__proto__')
     expect(({} as Record<string, unknown>).polluted).toBeUndefined()
@@ -246,9 +227,7 @@ describe('user data files', () => {
     const parsed = all.ok ? parseUserDataFile(all.text) : all
     expect(parsed).toEqual({ ok: true, records: [imported, bullet] })
     const again = { ...imported, imported: { source: 'Other', file: '', day: '2026-10-27' } }
-    expect(
-      planImport([again, { ...bullet, imported: again.imported }], [imported, bullet]),
-    ).toEqual({
+    expect(planImport([again, { ...bullet, imported: again.imported }], [imported, bullet])).toEqual({
       added: [],
       equal: [again, { ...bullet, imported: again.imported }],
       conflicts: [],
@@ -377,9 +356,7 @@ describe('user data files', () => {
   })
 
   it('compares data whatever the key order', () => {
-    expect(canonicalJson({ b: 1, a: { d: 2, c: [3] } })).toBe(
-      canonicalJson({ a: { c: [3], d: 2 }, b: 1 }),
-    )
+    expect(canonicalJson({ b: 1, a: { d: 2, c: [3] } })).toBe(canonicalJson({ a: { c: [3], d: 2 }, b: 1 }))
   })
 
   it('names a file after the record', () => {
@@ -390,9 +367,7 @@ describe('user data files', () => {
   it('writes back only over a file that holds just this record', () => {
     expect(ownsFile(userDataText([bullet]), '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d')).toBe(true)
     // an Export all file holding this record and others is never overwritten by one record
-    expect(ownsFile(userDataText([bullet, load]), '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d')).toBe(
-      false,
-    )
+    expect(ownsFile(userDataText([bullet, load]), '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d')).toBe(false)
     expect(ownsFile(userDataText([bullet]), 'other')).toBe(false)
     expect(ownsFile('not json', '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d')).toBe(false)
   })
@@ -413,18 +388,14 @@ describe('user data files', () => {
       'mine.json': userDataText([load]),
     }
     const read = async (name: string) => files[name]
-    expect(
-      await folderFileName('new-bullet.json', '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', read),
-    ).toBe('new-bullet-3.json')
-    expect(
-      await folderFileName('new-bullet.json', '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', read),
-    ).toBe('new-bullet.json')
-    expect(await folderFileName('mine.json', '00000000-0000-4000-8000-000000007731', read)).toBe(
-      'mine.json',
+    expect(await folderFileName('new-bullet.json', '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', read)).toBe(
+      'new-bullet-3.json',
     )
-    expect(await folderFileName('free.json', '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', read)).toBe(
-      'free.json',
+    expect(await folderFileName('new-bullet.json', '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', read)).toBe(
+      'new-bullet.json',
     )
+    expect(await folderFileName('mine.json', '00000000-0000-4000-8000-000000007731', read)).toBe('mine.json')
+    expect(await folderFileName('free.json', '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', read)).toBe('free.json')
   })
 
   it('treats an empty text like an absent one when comparing', () => {
@@ -479,9 +450,7 @@ describe('the user manufacturer of a record', () => {
 
   it('is none for a catalogue manufacturer, no manufacturer or another kind', () => {
     expect(makerRecordsOf(bullet, [maker])).toEqual([])
-    expect(makerRecordsOf({ ...bullet, data: { origin: 'user' } } as UserRecord, [maker])).toEqual(
-      [],
-    )
+    expect(makerRecordsOf({ ...bullet, data: { origin: 'user' } } as UserRecord, [maker])).toEqual([])
     expect(makerRecordsOf(load, [maker])).toEqual([])
   })
 
@@ -506,10 +475,7 @@ describe('share links', () => {
   const golden: { records: UserRecord[] } = JSON.parse(
     readFileSync(new URL('golden/user-data-v1.json', import.meta.url), 'utf8'),
   )
-  const powder = defined(golden.records.find((r) => r.kind === 'powder')) as Extract<
-    UserRecord,
-    { kind: 'powder' }
-  >
+  const powder = defined(golden.records.find((r) => r.kind === 'powder')) as Extract<UserRecord, { kind: 'powder' }>
 
   it('round trip: a link of a record reads back to the same record', async () => {
     const link = (await shareLink([bullet], base)) as string
@@ -559,8 +525,7 @@ describe('share links', () => {
   it('rejects a damaged or invalid fragment with a reason', async () => {
     expect(await readLink('#record=@@@')).toEqual({
       ok: false,
-      reason:
-        'The link is damaged. Ask the sender to copy the link again or to send the record as a file.',
+      reason: 'The link is damaged. Ask the sender to copy the link again or to send the record as a file.',
     })
     const invalid = {
       ...bullet,
@@ -618,9 +583,7 @@ describe('refNote', () => {
   } as UserRecord
 
   it('names the records whose reference points at no record', () => {
-    expect(
-      refNote([withFirearm('user:2b8e1d7c-4f3a-4a6e-9d51-7c0a3e5b9f12')], [], linguiOf('en')),
-    ).toBe(
+    expect(refNote([withFirearm('user:2b8e1d7c-4f3a-4a6e-9d51-7c0a3e5b9f12')], [], linguiOf('en'))).toBe(
       'Not found: 308 Win.: the firearm user:2b8e1d7c-4f3a-4a6e-9d51-7c0a3e5b9f12 is not in this browser.',
     )
   })
@@ -631,8 +594,6 @@ describe('refNote', () => {
   })
 
   it('does not report a stored record that is not opened', () => {
-    expect(
-      refNote([bullet], [withFirearm('user:2b8e1d7c-4f3a-4a6e-9d51-7c0a3e5b9f12')], linguiOf('en')),
-    ).toBe('')
+    expect(refNote([bullet], [withFirearm('user:2b8e1d7c-4f3a-4a6e-9d51-7c0a3e5b9f12')], linguiOf('en'))).toBe('')
   })
 })

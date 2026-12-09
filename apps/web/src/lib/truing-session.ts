@@ -107,9 +107,7 @@ function planned(input: TruingInputs, t: T) {
     shots || deviation
       ? {
           shotCount: need(shotsOf(shots), t('Chronograph shots'), t),
-          standardDeviation: s.velocity.toSi(
-            need(numberOf(deviation), t('Chronograph deviation'), t, true),
-          ),
+          standardDeviation: s.velocity.toSi(need(numberOf(deviation), t('Chronograph deviation'), t, true)),
         }
       : undefined
   return { entries, chronograph }
@@ -155,9 +153,7 @@ function measured(input: TruingInputs, t: T) {
       range: s.range.toSi(need(numberOf(r.range), t('Row {n} distance', { n: i + 1 }), t, true)),
       shotCount: need(shotsOf(r.shots), t('Row {n} shots', { n: i + 1 }), t),
       value: toSi(need(numberOf(r.mean), t('Row {n} mean', { n: i + 1 }), t)),
-      standardDeviation: toSi(
-        need(numberOf(r.deviation), t('Row {n} deviation', { n: i + 1 }), t, true),
-      ),
+      standardDeviation: toSi(need(numberOf(r.deviation), t('Row {n} deviation', { n: i + 1 }), t, true)),
     }
   })
   const c = input.chrono
@@ -166,26 +162,17 @@ function measured(input: TruingInputs, t: T) {
       ? {
           shotCount: need(shotsOf(c.shots), t('Chronograph shots'), t),
           mean: s.velocity.toSi(need(numberOf(c.mean), t('Chronograph mean'), t, true)),
-          standardDeviation: s.velocity.toSi(
-            need(numberOf(c.deviation), t('Chronograph deviation'), t, true),
-          ),
+          standardDeviation: s.velocity.toSi(need(numberOf(c.deviation), t('Chronograph deviation'), t, true)),
         }
       : undefined
   return { clickValue: clickOf(input, t), entries, ...(chronograph && { chronograph }) }
 }
 
 /** The fit of the measured rows and chronograph readings. */
-export function fitSession(
-  shot: TrajectoryInput,
-  input: TruingInputs,
-  t: T,
-): Attempt<RangeStringFit> {
+export function fitSession(shot: TrajectoryInput, input: TruingInputs, t: T): Attempt<RangeStringFit> {
   try {
     return {
-      answer: fitTruingStrings(
-        { shot, ...measured(input, t) },
-        { fitZeroOffset: input.fitZeroOffset },
-      ),
+      answer: fitTruingStrings({ shot, ...measured(input, t) }, { fitZeroOffset: input.fitZeroOffset }),
     }
   } catch (e) {
     return { problem: problemOf(e) }
@@ -297,10 +284,7 @@ export function withTruing(
 }
 
 /** The parameter names as table row headings and, in lower case, inside a sentence. */
-export const parameterLabels: Record<
-  RangeStringParameterName,
-  { label: Message; inline: Message }
-> = {
+export const parameterLabels: Record<RangeStringParameterName, { label: Message; inline: Message }> = {
   muzzleVelocity: { label: msg('Muzzle velocity'), inline: msg('muzzle velocity') },
   dragFactor: { label: msg('Drag factor'), inline: msg('drag factor') },
   clickValue: { label: msg('Click value'), inline: msg('click value') },
@@ -366,15 +350,10 @@ function intervalText(p: RangeStringParameter, system: UnitSystem, t: T): string
 }
 
 /** A weak or unresolved parameter says why instead of a value. */
-export function parameterLines(
-  parameters: readonly RangeStringParameter[],
-  system: UnitSystem,
-  t: T,
-): ParameterLine[] {
+export function parameterLines(parameters: readonly RangeStringParameter[], system: UnitSystem, t: T): ParameterLine[] {
   return parameters.map((p) => {
     const identified = p.status === 'identified'
-    const value =
-      identified && p.value !== undefined ? quantityText(p.name, p.value, system) : undefined
+    const value = identified && p.value !== undefined ? quantityText(p.name, p.value, system) : undefined
     return {
       name: p.name,
       label: t(parameterLabels[p.name].label),
@@ -397,10 +376,7 @@ export function residualLines(fit: RangeStringFit, t: T): string[] {
   if (dof <= 0) check = t('No residual check: as many parameters as rows.')
   else if (p === undefined)
     check = fit.consistent
-      ? t(
-          'Chi-square {chi} on {dof} degrees of freedom: the residuals agree with the stated uncertainties.',
-          values,
-        )
+      ? t('Chi-square {chi} on {dof} degrees of freedom: the residuals agree with the stated uncertainties.', values)
       : t(
           'Chi-square {chi} on {dof} degrees of freedom: the residuals do not agree with the stated uncertainties.',
           values,
@@ -419,11 +395,7 @@ export function residualLines(fit: RangeStringFit, t: T): string[] {
     check,
     ...(fit.intervalsTrusted
       ? []
-      : [
-          t(
-            'The intervals are not to be relied on: the residuals disagree or a held parameter shifts them.',
-          ),
-        ]),
+      : [t('The intervals are not to be relied on: the residuals disagree or a held parameter shifts them.')]),
   ]
 }
 
@@ -455,16 +427,12 @@ export function truingSummary(entry: Truing, system: UnitSystem, t: T) {
     .flatMap((p) => {
       if (p.value === undefined) return []
       const si =
-        p.name === 'dragFactor'
-          ? p.value
-          : toSi(p.name === 'muzzleVelocity' ? 'velocity' : 'angle', p.value.value)
+        p.name === 'dragFactor' ? p.value : toSi(p.name === 'muzzleVelocity' ? 'velocity' : 'angle', p.value.value)
       return [`${t(parameterLabels[p.name].label)} ${quantityText(p.name, si, system)}`]
     })
     .join(', ')
   return {
-    strings: c
-      ? t('{strings}; chronograph {count} readings', { strings, count: c.shots })
-      : strings,
+    strings: c ? t('{strings}; chronograph {count} readings', { strings, count: c.shots }) : strings,
     values: values || t('None identified'),
   }
 }

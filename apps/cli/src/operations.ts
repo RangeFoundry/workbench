@@ -1,13 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Bundle } from '@rangefoundry/catalog'
-import {
-  errorAnswer,
-  inlineRunner,
-  jsonSchema,
-  operation,
-  operations,
-  RecordNotFound,
-} from '@rangefoundry/use-cases'
+import { errorAnswer, inlineRunner, jsonSchema, operation, operations, RecordNotFound } from '@rangefoundry/use-cases'
 import { buildCatalogue, type Catalogue, openCatalogue } from '@rangefoundry/use-cases/catalog'
 import { z } from 'zod'
 import { DataError, NoInputError, Refusal, UsageError } from './errors.ts'
@@ -83,14 +76,10 @@ export async function runOperation(
   warn: (text: string) => void,
 ): Promise<unknown> {
   const op = operation(name)
-  if (!op)
-    throw new UsageError(
-      `unknown operation ${name}: one of ${operations.map((o) => o.name).join(', ')}`,
-    )
+  if (!op) throw new UsageError(`unknown operation ${name}: one of ${operations.map((o) => o.name).join(', ')}`)
   const body = readBody(input)
   const { bundle, errors } = readBundle(roots)
-  if (errors.length > 0)
-    warn(`${errors.length} problem(s) in the records; check them before relying on the result\n`)
+  if (errors.length > 0) warn(`${errors.length} problem(s) in the records; check them before relying on the result\n`)
   const context = { catalogue: catalogueOf(bundle), compute: inlineRunner }
   let answer: { status: number; payload: unknown }
   try {
@@ -98,8 +87,7 @@ export async function runOperation(
   } catch (error) {
     if (error instanceof z.ZodError) throw schemaError(error)
     // an unknown record id is bad input, not a refusal of the model
-    if (error instanceof RecordNotFound)
-      throw new DataError(withParams(error.message, error.issue.params), error.issue)
+    if (error instanceof RecordNotFound) throw new DataError(withParams(error.message, error.issue.params), error.issue)
     const known = errorAnswer(error, op.errors)
     if (!known) throw error
     answer = { status: known.status, payload: known.body }

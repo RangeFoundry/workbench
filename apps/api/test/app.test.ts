@@ -59,9 +59,7 @@ describe('GET /cartridges', () => {
   it('lists the country of a cartridge when its sheet prints one', async () => {
     await otherApi.load({
       ...bundle,
-      cartridges: bundle.cartridges.map((c) =>
-        c.id === 'alpha-rifle' ? { ...c, country: 'Germany' } : c,
-      ),
+      cartridges: bundle.cartridges.map((c) => (c.id === 'alpha-rifle' ? { ...c, country: 'Germany' } : c)),
     })
     const items = (await otherApi.app.inject({ url: `${API_PREFIX}/cartridges` })).json().items
     const alpha = items.find((c: { id: string }) => c.id === 'alpha-rifle')
@@ -101,9 +99,7 @@ describe('GET /cartridges', () => {
       ['beta-pistol', 'rimmed'],
       ['gamma-100-percent', 'rebated'],
     ])
-      expect(
-        (await otherApi.app.inject({ url: `${API_PREFIX}/cartridges/${id}` })).json().caseType,
-      ).toBe(type)
+      expect((await otherApi.app.inject({ url: `${API_PREFIX}/cartridges/${id}` })).json().caseType).toBe(type)
     await otherApi.load({
       ...bundle,
       cartridges: bundle.cartridges.map((c) => ({
@@ -111,16 +107,15 @@ describe('GET /cartridges', () => {
         values: [...c.values, ...head(13, 13.05, 13.4)],
       })),
     })
-    expect(
-      (await otherApi.app.inject({ url: `${API_PREFIX}/cartridges?limit=1` })).json().items[0]
-        .caseType,
-    ).toBe('belted')
+    expect((await otherApi.app.inject({ url: `${API_PREFIX}/cartridges?limit=1` })).json().items[0].caseType).toBe(
+      'belted',
+    )
   })
 
   it('searches names and aliases', async () => {
-    expect(
-      (await get(`${API_PREFIX}/cartridges?q=7,62`)).body.items.map((c: { id: string }) => c.id),
-    ).toEqual(['alpha-rifle'])
+    expect((await get(`${API_PREFIX}/cartridges?q=7,62`)).body.items.map((c: { id: string }) => c.id)).toEqual([
+      'alpha-rifle',
+    ])
     expect((await get(`${API_PREFIX}/cartridges?q=pistol`)).body.total).toBe(1)
   })
 
@@ -139,11 +134,7 @@ describe('GET /cartridges', () => {
     })
     await otherApi.load({
       ...bundle,
-      cartridges: [
-        named('c-10', '10 mm Auto'),
-        named('c-9', '9 mm Luger'),
-        named('c-lug', 'Luger Carbine 9 mm'),
-      ],
+      cartridges: [named('c-10', '10 mm Auto'), named('c-9', '9 mm Luger'), named('c-lug', 'Luger Carbine 9 mm')],
     })
     const ids = async (query: string) =>
       (await otherApi.app.inject({ url: `${API_PREFIX}/cartridges${query}` }))
@@ -289,10 +280,7 @@ describe('GET /federations, /disciplines, /target-mappings, /caliber-classes and
       total: 1,
       items: [mapping],
     })
-    expect(
-      (await get(`${API_PREFIX}/target-mappings?discipline=test-discipline&face=test-face`)).body
-        .total,
-    ).toBe(1)
+    expect((await get(`${API_PREFIX}/target-mappings?discipline=test-discipline&face=test-face`)).body.total).toBe(1)
     expect((await get(`${API_PREFIX}/target-mappings?face=other`)).body.total).toBe(0)
     expect((await get(`${API_PREFIX}/caliber-classes`)).body).toEqual({
       total: 1,
@@ -317,13 +305,7 @@ describe('GET /federations, /disciplines, /target-mappings, /caliber-classes and
       ['event-types/test-championship', bundle.eventTypes?.[0]],
     ] as const)
       expect((await get(`${API_PREFIX}/${path}`)).body).toEqual(record)
-    for (const path of [
-      'federations',
-      'disciplines',
-      'target-mappings',
-      'caliber-classes',
-      'event-types',
-    ]) {
+    for (const path of ['federations', 'disciplines', 'target-mappings', 'caliber-classes', 'event-types']) {
       expect((await get(`${API_PREFIX}/${path}/unknown`)).status).toBe(404)
       expect((await get(`${API_PREFIX}/${path}/Not_An_Id`)).status).toBe(400)
     }
@@ -350,9 +332,7 @@ describe('GET /powders and /bullets', () => {
   it('orders powders by manufacturer name, not id', async () => {
     await otherApi.load({
       ...bundle,
-      manufacturers: bundle.manufacturers.map((m) =>
-        m.id === 'example-a' ? { ...m, name: 'Zulu' } : m,
-      ),
+      manufacturers: bundle.manufacturers.map((m) => (m.id === 'example-a' ? { ...m, name: 'Zulu' } : m)),
     })
     const items = (await otherApi.app.inject({ url: `${API_PREFIX}/powders` })).json().items
     expect(items.map((i: { id: string }) => i.id)).toEqual(['example-b-slow', 'example-a-fast'])
@@ -363,9 +343,7 @@ describe('GET /powders and /bullets', () => {
     expect(body.total).toBe(4)
     expect(body.items[0]).toEqual({ id: 'example-a', name: 'Example A', aliases: ['Old A'] })
     expect(body.items[1]).toEqual({ id: 'example-b', name: 'Example B' })
-    expect((await get(`${API_PREFIX}/manufacturers/example-a`)).body).toEqual(
-      bundle.manufacturers[0],
-    )
+    expect((await get(`${API_PREFIX}/manufacturers/example-a`)).body).toEqual(bundle.manufacturers[0])
     expect((await get(`${API_PREFIX}/manufacturers/unknown`)).status).toBe(404)
     expect((await get(`${API_PREFIX}/manufacturers/Not_An_Id`)).status).toBe(400)
   })
@@ -548,9 +526,7 @@ describe('GET /powders and /bullets', () => {
     })
     for (const offset of [0, 1, 2]) {
       ids.push(
-        (
-          await otherApi.app.inject({ url: `${API_PREFIX}/bullets?limit=1&offset=${offset}` })
-        ).json().items[0].id,
+        (await otherApi.app.inject({ url: `${API_PREFIX}/bullets?limit=1&offset=${offset}` })).json().items[0].id,
       )
     }
     expect(ids).toEqual(['example-a-1', 'example-a-2', 'example-a-3'])
@@ -595,11 +571,7 @@ describe('GET /powders and /bullets', () => {
       return body.items.map((b: { id: string }) => b.id)
     }
     expect(await ids(`${API_PREFIX}/bullets?cartridge=fit-rifle`)).toEqual(['b-1', 'b-2', 'b-5'])
-    expect(await ids(`${API_PREFIX}/bullets?cartridge=fit-rifle&q=test`)).toEqual([
-      'b-1',
-      'b-2',
-      'b-5',
-    ])
+    expect(await ids(`${API_PREFIX}/bullets?cartridge=fit-rifle&q=test`)).toEqual(['b-1', 'b-2', 'b-5'])
     // without F and Z, and an unknown cartridge: no bullet fits
     expect(await ids(`${API_PREFIX}/bullets?cartridge=beta-pistol`)).toEqual([])
     expect(await ids(`${API_PREFIX}/bullets?cartridge=no-such`)).toEqual([])

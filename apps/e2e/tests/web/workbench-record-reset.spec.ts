@@ -5,9 +5,7 @@ import { loadForm, openMore, openSavedLoad } from './workbench.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-test('a value changed over its record is marked and one click gives the record value back', async ({
-  page,
-}) => {
+test('a value changed over its record is marked and one click gives the record value back', async ({ page }) => {
   await page.goto('./workbench')
   await openSavedLoad(page)
   const form = loadForm(page)
@@ -72,9 +70,7 @@ test('Reset card gives a card all its record values back', async ({ page }) => {
 test('a typed bore diameter leaves the record bore area, which describes the record diameter, and a reset brings it back', async ({
   page,
 }) => {
-  await page.goto(
-    './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
-  )
+  await page.goto('./workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   const form = loadForm(page)
   await openMore(page, 'cartridge')
   const [bore, area] = [
@@ -92,19 +88,13 @@ test('a typed bore diameter leaves the record bore area, which describes the rec
   await expect(area).toHaveValue(record)
 })
 
-test('picking another bullet replaces the changed values of the card and says how many', async ({
-  page,
-}) => {
-  await gotoHydrated(
-    page,
-    './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40',
-  )
+test('picking another bullet replaces the changed values of the card and says how many', async ({ page }) => {
+  await gotoHydrated(page, './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40')
   const form = loadForm(page)
   const diameter = form.getByRole('textbox', { name: /^Diameter/ })
   const length = form.getByRole('textbox', { name: /^Length/ })
   // a value typed over its record offers its reset; a record value offers none
-  const reset = (label: string) =>
-    form.getByRole('button', { name: new RegExp(`^Reset ${label} to the record value`) })
+  const reset = (label: string) => form.getByRole('button', { name: new RegExp(`^Reset ${label} to the record value`) })
   // the bullet record fills the card once loaded: typed before, the values are not over the record
   await expect(diameter).not.toHaveValue('')
   await expect(reset('Diameter')).toHaveCount(0)
@@ -139,8 +129,7 @@ test('the base form and its dimensions are typed over the record, change the vol
     page.getByRole('textbox', { name: /^Boat-tail length/ }),
     page.getByRole('textbox', { name: /^Cavity diameter/ }),
   ]
-  const reset = (label: string) =>
-    page.getByRole('button', { name: new RegExp(`^Reset ${label} to the record value`) })
+  const reset = (label: string) => page.getByRole('button', { name: new RegExp(`^Reset ${label} to the record value`) })
   // the volume follows the seated bullet: read it once it holds still
   const settled = async () => {
     let value = ''
@@ -195,9 +184,7 @@ test('a link with a base form opens with it, marked as changed', async ({ page }
   )
   await openMore(page, 'bullet')
   await expect(page.getByRole('combobox', { name: 'Base type' })).toHaveValue('flat')
-  await expect(
-    page.getByRole('button', { name: /^Reset Base type to the record value/ }),
-  ).toHaveCount(1)
+  await expect(page.getByRole('button', { name: /^Reset Base type to the record value/ })).toHaveCount(1)
 })
 
 test('a typed Pmax is the limit of the readouts, marked as yours, and a reset brings the sheet back', async ({
@@ -225,9 +212,7 @@ test('a typed Pmax is the limit of the readouts, marked as yours, and a reset br
   await expect(peak().first()).toContainText('of CIP Pmax', { timeout: 15_000 })
 })
 
-test('a typed case length L3 moves the seating volume and a reset gives the sheet value back', async ({
-  page,
-}) => {
+test('a typed case length L3 moves the seating volume and a reset gives the sheet value back', async ({ page }) => {
   await page.goto('./workbench')
   await openSavedLoad(page)
   const form = loadForm(page)
@@ -255,9 +240,7 @@ test('a typed case length L3 moves the seating volume and a reset gives the shee
   expect(await settled()).toBe(seated)
 })
 
-test('a link carries a typed bulk density and a typed Pmax, marked as changed', async ({
-  page,
-}) => {
+test('a link carries a typed bulk density and a typed Pmax, marked as changed', async ({ page }) => {
   await page.goto(
     './workbench?cartridge=308-win&bullet=fixture-bullet-168&powder=fixture-powder-fp40&units=metric-grams&pmax=350000000&bulkDensity=700',
   )

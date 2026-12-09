@@ -20,8 +20,7 @@ afterEach(() => {
 
 const folder = () => import('../src/lib/workspace-folder.ts')
 
-const picker = (pick: () => Promise<unknown>) =>
-  vi.stubGlobal('window', { showDirectoryPicker: pick })
+const picker = (pick: () => Promise<unknown>) => vi.stubGlobal('window', { showDirectoryPicker: pick })
 
 it('a closed folder picker is no choice, not a failure', async () => {
   picker(() => Promise.reject(new DOMException('The user aborted a request.', 'AbortError')))

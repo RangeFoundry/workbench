@@ -1,17 +1,7 @@
 import type { I18n } from '@lingui/core'
 import { checkSpec } from '@rangefoundry/catalog/plausibility'
-import {
-  type CartridgeOverrides,
-  type SpecValue,
-  toSi,
-  type UserCartridge,
-} from '@rangefoundry/schema'
-import {
-  drawnTables,
-  type Figure,
-  recordFigures,
-  storedValue,
-} from '@rangefoundry/svg-drawings/cartridge'
+import { type CartridgeOverrides, type SpecValue, toSi, type UserCartridge } from '@rangefoundry/schema'
+import { drawnTables, type Figure, recordFigures, storedValue } from '@rangefoundry/svg-drawings/cartridge'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { localizeNumber } from '../i18n/number.ts'
 import { english, type Translator } from '../i18n/translate.ts'
@@ -47,8 +37,7 @@ const baseSymbols = ['R1', 'R', 'P1', 'L3', 'H2']
 const empty: FieldValue = { text: '', si: undefined }
 
 /** Whether the record draws at least one figure. */
-export const draws = (c: CartridgeDetail) =>
-  recordFigures(drawable(c)).some((f) => f.drawn.length > 0)
+export const draws = (c: CartridgeDetail) => recordFigures(drawable(c)).some((f) => f.drawn.length > 0)
 
 /** The design of a cartridge record, every value from the record. */
 export function fromRecord(c: CartridgeDetail, system: UnitSystem): Design {
@@ -62,10 +51,7 @@ export function fileData(design: Design): UserCartridge {
   const { values: keptValues = [], table: _table, ...others } = design.kept ?? {}
   const overrides: CartridgeOverrides = others
   if (!origin || table !== origin.table) overrides.table = table
-  const values = [
-    ...keptValues.filter((v) => !specOf.has(keyOf(v) ?? '')),
-    ...valueOverrides(design),
-  ]
+  const values = [...keptValues.filter((v) => !specOf.has(keyOf(v) ?? '')), ...valueOverrides(design)]
   if (values.length > 0) overrides.values = values
   return {
     origin: 'user',
@@ -79,9 +65,7 @@ export function fileData(design: Design): UserCartridge {
 function fromOrigin(origin: Origin, system: UnitSystem): Design {
   return {
     table: origin.table ?? 'I',
-    fields: Object.fromEntries(
-      fieldSpecs.map((s) => [s.key, fieldOf(system, s, origin.si[s.key])]),
-    ),
+    fields: Object.fromEntries(fieldSpecs.map((s) => [s.key, fieldOf(system, s, origin.si[s.key])])),
     origin,
     basedOn: `catalogue:${origin.id}`,
   }
@@ -92,10 +76,7 @@ export function newDesign(from?: Design): Design {
   return {
     table: from && from.table !== 'VII' ? from.table : 'I',
     fields: Object.fromEntries(
-      fieldSpecs.map((s) => [
-        s.key,
-        (baseSymbols.includes(s.symbol) && from?.fields[s.key]) || empty,
-      ]),
+      fieldSpecs.map((s) => [s.key, (baseSymbols.includes(s.symbol) && from?.fields[s.key]) || empty]),
     ),
   }
 }
@@ -307,10 +288,8 @@ function outlineNotes(shown: Figure[]): Evaluation['notes'] {
   const notes: Evaluation['notes'] = {}
   for (const f of shown) {
     for (const { side, p } of f.drawn)
-      for (const n of p.notes)
-        for (const symbol of n.symbols) addText(notes, `${side}.${symbol}`, n.text)
-    for (const n of f.notes.filter((x) => x.code === 'closedFront'))
-      addText(notes, 'cartridge.L3', n.text)
+      for (const n of p.notes) for (const symbol of n.symbols) addText(notes, `${side}.${symbol}`, n.text)
+    for (const n of f.notes.filter((x) => x.code === 'closedFront')) addText(notes, 'cartridge.L3', n.text)
   }
   return notes
 }
@@ -345,11 +324,7 @@ export function evaluate(
   const lead = nth(shown, 0)
   const derived = design.table === 'VII' ? [] : derive(lead, spec.values, i18n)
   for (const { side, p } of lead.drawn)
-    if (
-      side === 'cartridge' &&
-      p.derivedE !== undefined &&
-      design.fields['cartridge.e']?.si === undefined
-    )
+    if (side === 'cartridge' && p.derivedE !== undefined && design.fields['cartridge.e']?.si === undefined)
       states['cartridge.e'] = { kind: 'derived', si: toSi('length', p.derivedE) }
   return { spec, figures: list, states, checks, notes, derived }
 }
@@ -420,11 +395,7 @@ function derivedAngles(figure: Figure, values: SpecValue[], i18n: I18n): Derived
 }
 
 /** Approximate: the outline less a wall from head to mouth; mm and degrees in, SI out. */
-function approximateCaseVolume(
-  figure: Figure,
-  values: SpecValue[],
-  i18n: I18n,
-): Derived | undefined {
+function approximateCaseVolume(figure: Figure, values: SpecValue[], i18n: I18n): Derived | undefined {
   const volume = caseVolume(figure, values)
   if (!volume) return undefined
   const { si, head, fromNeck, wall } = volume

@@ -33,8 +33,7 @@ const render = (node: ReactNode) =>
     </I18nProvider>,
   )
 const ref = { kind: 'bullets', id: 'b1', name: 'Example 168', what: 'Bullet' } as const
-const page = () =>
-  render(<RecordView<{ id: string }> {...ref}>{(r) => <p>record {r.id}</p>}</RecordView>)
+const page = () => render(<RecordView<{ id: string }> {...ref}>{(r) => <p>record {r.id}</p>}</RecordView>)
 
 it('shows the name and the loading rows while the record is read, with a notice for no script', () => {
   const html = page()

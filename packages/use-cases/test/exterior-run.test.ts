@@ -31,10 +31,7 @@ describe('exterior runs', () => {
 
   it('runStability takes the bullet of an id, without a compute runner', async () => {
     const query = { bullet: 'example-a-1', length: '0.0312', twist: '0.254', muzzleVelocity: '800' }
-    const answer = await runStability(
-      { findBullet: context.findBullet },
-      stabilityQuery.parse(query),
-    )
+    const answer = await runStability({ findBullet: context.findBullet }, stabilityQuery.parse(query))
     expect(answer).toMatchObject({ resolved: { bullet: { id: 'example-a-1' } } })
   })
 

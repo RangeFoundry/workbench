@@ -20,18 +20,13 @@ interface SubsetResult {
 }
 
 /** Scores `held` validation outcomes using only `kept` training outcomes for calibration (and fitting when applicable); null when the split has no usable training rows or cannot be fitted. */
-export type SubsetScorer = (
-  kept: readonly Outcome[],
-  held: readonly Outcome[],
-) => SubsetResult | null
+export type SubsetScorer = (kept: readonly Outcome[], held: readonly Outcome[]) => SubsetResult | null
 
 /** Chamber land diameter F (mm) of `cartridge`, non-variant, matching `recordLoad`. */
 function boreDiameterMm(cartridgeId: string, records: Records) {
   return records.cartridges
     .get(cartridgeId)
-    ?.values.find(
-      (v) => v.side === 'chamber' && v.symbol === 'F' && !v.variant && v.value !== undefined,
-    )?.value
+    ?.values.find((v) => v.side === 'chamber' && v.symbol === 'F' && !v.variant && v.value !== undefined)?.value
 }
 
 /** Value of `axis` for `row`: charge-to-bullet mass ratio (dimensionless), barrel length (mm) or bore diameter F (mm); undefined when the inputs lack it. */
@@ -69,9 +64,9 @@ export function leaveOneSourceOut(
   validation: readonly Outcome[],
   score: SubsetScorer,
 ): VerifyResult['leaveOneSourceOut'] {
-  const sources = [
-    ...new Set(validation.flatMap((o) => (o.row.table === undefined ? [] : [o.row.table]))),
-  ].toSorted(compareKeys)
+  const sources = [...new Set(validation.flatMap((o) => (o.row.table === undefined ? [] : [o.row.table])))].toSorted(
+    compareKeys,
+  )
   const attributedTraining = training.filter((o) => o.row.table !== undefined)
   const folds: SubsetResult[] = []
   let omittedSources = 0

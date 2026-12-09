@@ -46,13 +46,7 @@ import { fieldError } from '../lib/field-error.ts'
 import { type FieldSpec, type FieldValue, siValues, specText } from '../lib/field-spec.ts'
 import { type Cylinder, type FirearmRow, gunPicker, landsFor } from '../lib/firearm.ts'
 import { type FollowKey, followKeys } from '../lib/input-defaults.ts'
-import {
-  bulletFields,
-  burnFormError,
-  interiorFields,
-  lengthNeededMessage,
-  specFields,
-} from '../lib/interior-input.ts'
+import { bulletFields, burnFormError, interiorFields, lengthNeededMessage, specFields } from '../lib/interior-input.ts'
 import { hasSensitivity } from '../lib/interior-request.ts'
 import { productLabel } from '../lib/manufacturers.ts'
 import { newerFit } from '../lib/powder-designs.ts'
@@ -75,13 +69,7 @@ import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { cartridgeOptionText } from '../lib/standards.ts'
 import { controlSize } from '../lib/theme.ts'
 import { travelCause } from '../lib/travel-cause.ts'
-import {
-  fixedFieldText,
-  formatQuantity,
-  inchText,
-  lengthText,
-  type UnitSystem,
-} from '../lib/units.ts'
+import { fixedFieldText, formatQuantity, inchText, lengthText, type UnitSystem } from '../lib/units.ts'
 import { catalogueRef, userRef } from '../lib/variants.ts'
 import type { InputPanel } from '../lib/workbench.ts'
 import { type DefaultKey, defaultSource } from '../lib/workbench-defaults.ts'
@@ -141,12 +129,7 @@ const gasFields = ['propellantEnergy', 'gamma', 'density', 'covolume', 'sebert']
 const burnRateFields = ['vivacity', 'exponent', 'referencePressure', 'ignitionPressure']
 const burnFormFields = ['formA', 'formM', 'formQ', 'formZ1']
 /** The Powder card's optional leak and bore resistance fields, under its More. */
-export const powderMoreFields = [
-  'leakArea',
-  'boreFriction',
-  'engravingPressure',
-  'engravingLength',
-] as const
+export const powderMoreFields = ['leakArea', 'boreFriction', 'engravingPressure', 'engravingLength'] as const
 /** Model parameters a run needs (the burn form and the Sébert factor are optional). */
 export const requiredModelKeys: readonly string[] = modelFields.filter((k) =>
   interiorFields.some((f) => f.key === k && 'required' in f && f.required),
@@ -183,8 +166,7 @@ export const temperatureStepSpec = {
 } as const satisfies FieldSpec
 
 /** A link's or file's direction; anything else is up. */
-export const directionOf = (v: string | null): LadderDirection =>
-  v === 'down' || v === 'around' ? v : 'up'
+export const directionOf = (v: string | null): LadderDirection => (v === 'down' || v === 'around' ? v : 'up')
 export const emptyStep: FieldValue = { text: '', si: undefined }
 /** The Gun card's gun weight: not an interior input, it only feeds the free recoil readout. */
 export const firearmMassSpec = {
@@ -280,17 +262,9 @@ function StepSizeField() {
     setTempStep,
   } = useLoad()
   const spec =
-    ladderKind === 'seating'
-      ? seatingStepSpec
-      : ladderKind === 'temperature'
-        ? temperatureStepSpec
-        : ladderSpec
+    ladderKind === 'seating' ? seatingStepSpec : ladderKind === 'temperature' ? temperatureStepSpec : ladderSpec
   const value =
-    ladderKind === 'seating'
-      ? seatStep.seatStep
-      : ladderKind === 'temperature'
-        ? tempStep.tempStep
-        : ladder.ladderStep
+    ladderKind === 'seating' ? seatStep.seatStep : ladderKind === 'temperature' ? tempStep.tempStep : ladder.ladderStep
   const setValue = (v: FieldValue) => {
     if (ladderKind === 'seating') setSeatStep({ seatStep: v })
     else if (ladderKind === 'temperature') setTempStep({ tempStep: v })
@@ -317,23 +291,13 @@ function StepSizeField() {
 
 /** The ladder's step count: a number sets the count at once, so Enter runs it. */
 function StepCountInput() {
-  const {
-    direction,
-    ladderSteps,
-    stepsDraft,
-    markChanged,
-    setLadderSteps,
-    setLadderError,
-    setStepsDraft,
-  } = useLoad()
+  const { direction, ladderSteps, stepsDraft, markChanged, setLadderSteps, setLadderError, setStepsDraft } = useLoad()
   const { t } = useTranslation()
   const around = direction === 'around'
   // an empty field is wrong once left; a number out of range at once
   const [left, setLeft] = useState(false)
   const draftError =
-    stepsDraft === undefined || (stepsDraft === '' && !left)
-      ? undefined
-      : stepsError(stepsDraft, around)
+    stepsDraft === undefined || (stepsDraft === '' && !left) ? undefined : stepsError(stepsDraft, around)
   return (
     <NumberInput
       className="ladder-steps"
@@ -377,15 +341,7 @@ function ladderKindReason(
 
 /** The ladder kind (charge, seating, temperature), above the steps and their size. */
 function LadderKindChoice() {
-  const {
-    ladderKind,
-    seatingBlock,
-    powderLabel,
-    powder,
-    setLadderKind,
-    markChanged,
-    setLadderError,
-  } = useLoad()
+  const { ladderKind, seatingBlock, powderLabel, powder, setLadderKind, markChanged, setLadderError } = useLoad()
   const id = useId()
   const { t } = useTranslation()
   return (
@@ -396,14 +352,7 @@ function LadderKindChoice() {
       segments={ladderKinds.map((k) => ({
         value: k.value,
         label: t(k.label),
-        reason: ladderKindReason(
-          k,
-          ladderKind,
-          powderLabel,
-          hasSensitivity(powder),
-          seatingBlock,
-          t,
-        ),
+        reason: ladderKindReason(k, ladderKind, powderLabel, hasSensitivity(powder), seatingBlock, t),
       }))}
       onChange={(v) => {
         markChanged()
@@ -416,8 +365,7 @@ function LadderKindChoice() {
 
 /** The ladder's direction from the charge, beside its steps: it changes which charges run. */
 function DirectionChoice() {
-  const { direction, ladderSteps, markChanged, setLadderSteps, setDirection, setStepsDraft } =
-    useLoad()
+  const { direction, ladderSteps, markChanged, setLadderSteps, setDirection, setStepsDraft } = useLoad()
   const id = useId()
   const { t } = useTranslation()
   return (
@@ -451,14 +399,9 @@ function LadderInputs() {
   return (
     // the count and the step size in one row of one unit
     <div className="pair-row wide">
-      <span
-        aria-hidden="true"
-        title={around ? t('The charge is the middle step.') : t('The charge is step 1.')}
-      >
+      <span aria-hidden="true" title={around ? t('The charge is the middle step.') : t('The charge is step 1.')}>
         {/* around, the longer label alone fits the row */}
-        {around
-          ? stepsLabel(true, t)
-          : t('Ladder steps ({min} to {max}), size', { min: 1, max: maxLadderSteps })}
+        {around ? stepsLabel(true, t) : t('Ladder steps ({min} to {max}), size', { min: 1, max: maxLadderSteps })}
       </span>
       {/* the state is the number of charges; around the charge the field counts the steps per side */}
       <StepCountInput />
@@ -471,8 +414,7 @@ function LadderInputs() {
 function LadderPreview() {
   const { fields, ladder, ladderSteps, ladderKind, direction, system } = useLoad()
   const { t } = useTranslation()
-  if (ladderSteps < 2)
-    return <p className="ladder-preview wide">{t('Step size: with 2 or more steps.')}</p>
+  if (ladderSteps < 2) return <p className="ladder-preview wide">{t('Step size: with 2 or more steps.')}</p>
   const start = fields.charge?.si
   const step = ladder.ladderStep?.si
   if (ladderKind !== 'charge') return null
@@ -552,12 +494,7 @@ export function StartCard({ onAct, onOpen }: { onAct?: () => void; onOpen: () =>
       <p className="start-label">{t('Common cartridges')}</p>
       <div className="start-picks">
         {quickCartridges.map((c) => (
-          <Button
-            key={c.id}
-            variant="default"
-            size={controlSize.row.button}
-            onClick={() => onCartridge(c)}
-          >
+          <Button key={c.id} variant="default" size={controlSize.row.button} onClick={() => onCartridge(c)}>
             {c.name}
           </Button>
         ))}
@@ -578,10 +515,7 @@ export function StartCard({ onAct, onOpen }: { onAct?: () => void; onOpen: () =>
 function useCartridgeName() {
   const { cartridge, cartridgeDesign } = useLoad()
   const { t } = useTranslation()
-  return (
-    cartridge?.name ??
-    (cartridgeDesign ? t('{name} (your design)', { name: cartridgeDesign.name }) : undefined)
-  )
+  return cartridge?.name ?? (cartridgeDesign ? t('{name} (your design)', { name: cartridgeDesign.name }) : undefined)
 }
 
 /** The chosen bullet's name as its pick and its card's head show it. */
@@ -610,11 +544,7 @@ function ChosenSource({ list }: { list: 'bullets' | 'powders' }) {
   const { bullet, powder } = useLoad()
   const record = list === 'bullets' ? bullet : powder
   return record ? (
-    <RecordSourceMark
-      list={list}
-      id={record.id}
-      checked={list === 'bullets' && checkedBullet(record)}
-    />
+    <RecordSourceMark list={list} id={record.id} checked={list === 'bullets' && checkedBullet(record)} />
   ) : null
 }
 
@@ -665,11 +595,9 @@ function DefaultsLine() {
   const openSettings = useContext(SettingsDialog)
   // shortcut: the names stay unseen until the cartridge's record and capacity bring theirs, so none moves; show them on a failed fetch once one is seen
   const arriving =
-    cartridge !== undefined &&
-    (groove?.id !== cartridge.id || (seated.caseVolume === undefined && !seated.noCapacity))
+    cartridge !== undefined && (groove?.id !== cartridge.id || (seated.caseVolume === undefined && !seated.noCapacity))
   // the travel follows the barrel length, the value a reloader knows: the line names that, while it is a default
-  const barrel =
-    seated.barrelTyped || suggestions.barrelLength?.fromFirearm ? undefined : seated.barrel
+  const barrel = seated.barrelTyped || suggestions.barrelLength?.fromFirearm ? undefined : seated.barrel
   const lines = untypedLines(untyped, system, i18n)
     .flatMap((l) => {
       if (l.key !== 'travel') return [l]
@@ -712,45 +640,25 @@ function DefaultsLine() {
   })
   return (
     <>
-      <p
-        ref={box}
-        className="defaults-line wide"
-        data-all={all || undefined}
-        data-arriving={arriving || undefined}
-      >
+      <p ref={box} className="defaults-line wide" data-all={all || undefined} data-arriving={arriving || undefined}>
         {first ? (
           <>
             {tn(lines.length, 'Using {count} default:', 'Using {count} defaults:')}{' '}
             {lines.map((l, i) => (
               <span key={l.key} className="default">
                 {i > 0 && ', '}
-                <button
-                  type="button"
-                  data-default={l.key}
-                  title={l.source}
-                  onClick={() => focusField(l.key)}
-                >
+                <button type="button" data-default={l.key} title={l.source} onClick={() => focusField(l.key)}>
                   {l.label} {l.value}
                 </button>
               </span>
             ))}
             {(all || more > 0) && (
-              <Button
-                size="compact-xs"
-                variant="subtle"
-                aria-expanded={all}
-                onClick={() => setAll(!all)}
-              >
+              <Button size="compact-xs" variant="subtle" aria-expanded={all} onClick={() => setAll(!all)}>
                 {all ? t('Fewer') : t('{count} more', { count: more })}
               </Button>
             )}
             {/* no tab stop: the first name does the same, and the keyboard order follows the lines */}
-            <Button
-              size="compact-xs"
-              variant="default"
-              tabIndex={-1}
-              onClick={() => focusField(first.key)}
-            >
+            <Button size="compact-xs" variant="default" tabIndex={-1} onClick={() => focusField(first.key)}>
               {t('Change')}
             </Button>
           </>
@@ -877,12 +785,7 @@ function KeepingFields() {
   const { primerId, primerDefault, setPrimerChoice, system } = useLoad()
   return (
     <div className="keeping-fields wide">
-      <PrimerChoice
-        id={primerId}
-        generic={primerDefault}
-        onChange={setPrimerChoice}
-        system={system}
-      />
+      <PrimerChoice id={primerId} generic={primerDefault} onChange={setPrimerChoice} system={system} />
       <LotField lot="primer" />
       <SeatingSlot name="choices" />
     </div>
@@ -890,8 +793,7 @@ function KeepingFields() {
 }
 
 /** Fields a card's More counts: a box to type or choose in; a switch filters a chooser and is no field. */
-const moreInputs =
-  'input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea, fieldset'
+const moreInputs = 'input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea, fieldset'
 
 /** The card's rarely needed rows under its More button; mounted while closed, so the figure fills its slots and a field in it can be found. */
 function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNode }) {
@@ -934,13 +836,7 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
         )}
         <ResetButton panel={panel} />
       </div>
-      <div
-        ref={rows}
-        id={id}
-        className="panel-fields more-fields wide"
-        data-panel={panel}
-        hidden={!(open || listed)}
-      >
+      <div ref={rows} id={id} className="panel-fields more-fields wide" data-panel={panel} hidden={!(open || listed)}>
         {children}
       </div>
     </>
@@ -1302,9 +1198,7 @@ function LoadField({ name: key }: { name: string }) {
         { cartridgeBoreArea, grooveDiameter },
         t,
       )}
-      muted={
-        (given !== undefined && !given.fromFirearm) || defaulted.has(key) || flag !== undefined
-      }
+      muted={(given !== undefined && !given.fromFirearm) || defaulted.has(key) || flag !== undefined}
       // texts naming a unit follow the units the field shows
       mark={(s) =>
         (key === 'leakArea'
@@ -1345,11 +1239,7 @@ function LoadField({ name: key }: { name: string }) {
         props.error &&
         ((s) =>
           (key === 'travel'
-            ? travelCause(
-                { travel: fields.travel?.si, seated: seated.travel, barrel: seated.barrelField },
-                s,
-                t,
-              )
+            ? travelCause({ travel: fields.travel?.si, seated: seated.travel, barrel: seated.barrelField }, s, t)
             : undefined) ??
           fieldError(spec, fields[key], s, i18n) ??
           burnFormError(siValues(fields), key, t) ??
@@ -1364,8 +1254,7 @@ function LoadField({ name: key }: { name: string }) {
       // one charge step per tap: a running charge ladder's step, else the unit's
       stepper={
         key === 'charge'
-          ? ((ladderKind === 'charge' && ladderSteps > 1 ? ladder.ladderStep?.si : undefined) ??
-            true)
+          ? ((ladderKind === 'charge' && ladderSteps > 1 ? ladder.ladderStep?.si : undefined) ?? true)
           : undefined
       }
       action={
@@ -1374,8 +1263,7 @@ function LoadField({ name: key }: { name: string }) {
       }
       onBlur={() => {
         // an emptied field takes its default again
-        if (followable && !fields[key]?.text.trim())
-          setFollowed((s) => new Set([...s, key as FollowKey]))
+        if (followable && !fields[key]?.text.trim()) setFollowed((s) => new Set([...s, key as FollowKey]))
         // an emptied volume or travel follows the seated bullet again
         if (key in seated && !fields[key]?.text.trim()) {
           follow(seated)
@@ -1389,8 +1277,7 @@ function LoadField({ name: key }: { name: string }) {
         markTyped(key)
         form.setFieldValue(key, value)
         // once a field shows an error it is checked on each change; a burn form value checks the other three
-        for (const k of key.startsWith('form') ? burnFormKeys : [key])
-          if (form.errors[k]) form.validateField(k)
+        for (const k of key.startsWith('form') ? burnFormKeys : [key]) if (form.errors[k]) form.validateField(k)
       }}
     />
   )
@@ -1424,9 +1311,7 @@ function BulletValueField({ name: key, beside }: { name: BulletKey; beside?: Rea
   const recorded = recordBulletValues(bulletRecord)[key]
   const value =
     typed ??
-    (recorded === undefined
-      ? undefined
-      : { text: fixedFieldText(spec.quantity, system, recorded), si: recorded })
+    (recorded === undefined ? undefined : { text: fixedFieldText(spec.quantity, system, recorded), si: recorded })
   const model = key === 'bulletBcG1' ? 'G1' : key === 'bulletBcG7' ? 'G7' : undefined
   const bands = model ? bandCount(bulletRecord, model) : 0
   return (
@@ -1500,9 +1385,7 @@ function SpecValueField({ name: key }: { name: SpecKey }) {
   const recorded = recordSpecs[key]
   const value =
     typed ??
-    (recorded === undefined
-      ? undefined
-      : { text: fixedFieldText(spec.quantity, system, recorded), si: recorded })
+    (recorded === undefined ? undefined : { text: fixedFieldText(spec.quantity, system, recorded), si: recorded })
   return (
     <NumberField
       spec={spec}
@@ -1539,12 +1422,7 @@ function SpecValueField({ name: key }: { name: SpecKey }) {
 }
 
 /** The case length's mark while it holds the chosen brass's trim length, with the sheet's L3. */
-function brassMark(
-  key: SpecKey,
-  brass: LoadValues['caseLengthBrass'],
-  s: UnitSystem,
-  t: Translator['t'],
-) {
+function brassMark(key: SpecKey, brass: LoadValues['caseLengthBrass'], s: UnitSystem, t: Translator['t']) {
   if (key !== 'caseLength' || !brass) return
   return brass.cip === undefined
     ? t('Trim length of your brass group {name}.', { name: brass.name })
@@ -1557,9 +1435,7 @@ function brassMark(
 /** The spec rows of a card once its record is chosen, or while a value is typed. */
 function SpecValueFields({ keys, chosen }: { keys: readonly SpecKey[]; chosen: boolean }) {
   const { typedSpecFields } = useLoad()
-  return keys
-    .filter((k) => chosen || k in typedSpecFields)
-    .map((k) => <SpecValueField key={k} name={k} />)
+  return keys.filter((k) => chosen || k in typedSpecFields).map((k) => <SpecValueField key={k} name={k} />)
 }
 
 /** The drag model choice in the chosen model's BC row; the other model's BC row is under the card's More (`more`) while the record or the user gives it. */
@@ -1645,11 +1521,7 @@ function NewerFitNote() {
   return (
     <p className="note wide">
       {t('A newer fit of this powder exists.')}{' '}
-      <Button
-        size={controlSize.row.button}
-        variant="default"
-        onClick={() => pickPowderDesign(newer.id)}
-      >
+      <Button size={controlSize.row.button} variant="default" onClick={() => pickPowderDesign(newer.id)}>
         {t('Use the refit')}
       </Button>
     </p>
@@ -1722,9 +1594,9 @@ function CardBody({ panel }: { panel: InputPanel }) {
         <ModelRow />
         <MoreSection panel={panel}>
           {/* a record's, a typed one without a record (a link), or the one a record lacks */}
-          {(recordSpecs.bulkDensity !== undefined ||
-            powder !== undefined ||
-            'bulkDensity' in typedSpecFields) && <SpecValueField name="bulkDensity" />}
+          {(recordSpecs.bulkDensity !== undefined || powder !== undefined || 'bulkDensity' in typedSpecFields) && (
+            <SpecValueField name="bulkDensity" />
+          )}
           {/* a head every four or five rows, so the long list reads in parts */}
           <h3 className="more-group wide">{t('In the bore')}</h3>
           {fieldsOf(powderMoreFields)}
@@ -1772,40 +1644,24 @@ function CardBody({ panel }: { panel: InputPanel }) {
 }
 
 // one module for every chooser, so their shared dialog is one chunk
-const BulletSearchDialog = dynamic(() =>
-  import('./record-choosers.tsx').then((m) => m.BulletSearchDialog),
-)
+const BulletSearchDialog = dynamic(() => import('./record-choosers.tsx').then((m) => m.BulletSearchDialog))
 
 const PowderChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.PowderChooser))
 
-const CartridgeChooser = dynamic(() =>
-  import('./record-choosers.tsx').then((m) => m.CartridgeChooser),
-)
+const CartridgeChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.CartridgeChooser))
 
 const FirearmChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.FirearmChooser))
 
 /** The Bullet card's picker: the inline quick search, and a button that opens the search dialog. */
 function BulletPicker() {
-  const {
-    designs,
-    bulletParams,
-    describeBullet,
-    pickBullet,
-    pickDesign,
-    readDesigns,
-    cartridge,
-    system,
-  } = useLoad()
+  const { designs, bulletParams, describeBullet, pickBullet, pickDesign, readDesigns, cartridge, system } = useLoad()
   const { t } = useTranslation()
   const name = useBulletName()
   const dialog = useChooser()
   const [completeOnly] = useCompleteOnly()
   const { listed } = useDataSets()
   const designRows = useMemo(() => userBulletRows(designs), [designs])
-  const fit = useMemo(
-    () => (bulletParams ? fitOf(cartridge) : undefined),
-    [bulletParams, cartridge],
-  )
+  const fit = useMemo(() => (bulletParams ? fitOf(cartridge) : undefined), [bulletParams, cartridge])
   // the card's field and the dialog rank the same way; the list lasts while its inputs do
   const find = useMemo(
     () => (text: string, limit: number) => findBullets(designRows, text, limit, fit),
@@ -1822,11 +1678,7 @@ function BulletPicker() {
         describe={(b) =>
           b.origin === 'user'
             ? t('{name} (your design)', { name: b.name })
-            : missingMark(
-                sourceText(describeBullet(b as BulletSummary), b, listed),
-                bulletIncomplete(b),
-                t,
-              )
+            : missingMark(sourceText(describeBullet(b as BulletSummary), b, listed), bulletIncomplete(b), t)
         }
         arrange={(items) => completeFirst(items, bulletIncomplete, completeOnly)}
         onSelect={(b) => {
@@ -1928,14 +1780,8 @@ function CartridgePicker() {
 }
 
 /** The mark of a value a name-only bullet record lacks and nobody typed: a field to type. */
-const missingValueMark = (
-  record: { nameOnly?: true | undefined } | undefined,
-  empty: boolean,
-  t: Translator['t'],
-) =>
-  record?.nameOnly === true && empty
-    ? t('Not in this record, which only names the bullet: type the value.')
-    : undefined
+const missingValueMark = (record: { nameOnly?: true | undefined } | undefined, empty: boolean, t: Translator['t']) =>
+  record?.nameOnly === true && empty ? t('Not in this record, which only names the bullet: type the value.') : undefined
 
 /** A chooser entry's name with the mark of a record that misses values. */
 const missingMark = (name: string, incomplete: boolean, t: Translator['t']) =>
@@ -2130,9 +1976,7 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
   const { t, tn } = useTranslation()
   const panels = panel ? [panel] : (Object.keys(cardKeys) as InputPanel[])
   const changed = (k: string) =>
-    changes[k] !== undefined ||
-    offSeating.some((off) => off === k) ||
-    (k === 'barrel' && seated.barrelTyped)
+    changes[k] !== undefined || offSeating.some((off) => off === k) || (k === 'barrel' && seated.barrelTyped)
   const keys = panels.flatMap((p) => [
     ...[...cardKeys[p], ...(cardDefaultKeys[p] ?? [])].filter(changed),
     ...(p === 'bullet' && baseChanged ? [baseTypeKey] : []),
@@ -2145,9 +1989,7 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
     // the button goes with the changes, so the focus stays in the card
     const toggle = card?.querySelector<HTMLElement>('.more-toggle')
     // a card without fields behind its More hides the toggle: its picker takes the focus
-    const target = toggle?.offsetParent
-      ? toggle
-      : card?.querySelector<HTMLElement>('.panel-head input')
+    const target = toggle?.offsetParent ? toggle : card?.querySelector<HTMLElement>('.panel-head input')
     target?.focus()
   }
   const resetAll = () => {
@@ -2171,9 +2013,7 @@ function ResetButton({ panel }: { panel?: InputPanel }) {
       loadUndo,
     )
   }
-  const label = panel
-    ? t('Reset ({count})', { count })
-    : t('Reset all changes ({count})', { count })
+  const label = panel ? t('Reset ({count})', { count }) : t('Reset all changes ({count})', { count })
   return (
     <Button
       className={panel ? 'card-reset' : undefined}
@@ -2232,9 +2072,7 @@ function MoreRows({ panel }: { panel: 'cartridge' | 'bullet' }) {
 
 /** The case length the seating reads, mm: the typed L3, else the chosen brass group's trim length, named. */
 const linkedCaseLength = (typed: number | undefined, brass: LoadValues['caseLengthBrass']) =>
-  typed === undefined
-    ? { caseLength: brass?.mm, caseLengthBrass: brass?.name }
-    : { caseLength: typed }
+  typed === undefined ? { caseLength: brass?.mm, caseLengthBrass: brass?.name } : { caseLength: typed }
 
 /** The lands contact of the chosen firearm as it applies to the chosen bullet record or design. */
 function landsChoice(
@@ -2317,13 +2155,7 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
   } = useLoad()
   const { ok, stale } = useResult()
   // the figure draws the record's shape at the typed diameter and base; its other dimensions add up to the record's length, so a typed length enters only where the record has none
-  const {
-    bulletDiameter,
-    bulletBaseLength,
-    bulletBaseDiameter,
-    bulletCavityDiameter,
-    bulletCavityDepth,
-  } = bulletValues
+  const { bulletDiameter, bulletBaseLength, bulletBaseDiameter, bulletCavityDiameter, bulletCavityDepth } = bulletValues
   const bulletLength = bulletRecord?.length ? undefined : bulletValues.bulletLength
   const seatValues = useMemo(
     () => ({
@@ -2334,14 +2166,7 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
       bulletCavityDiameter,
       bulletCavityDepth,
     }),
-    [
-      bulletDiameter,
-      bulletLength,
-      bulletBaseLength,
-      bulletBaseDiameter,
-      bulletCavityDiameter,
-      bulletCavityDepth,
-    ],
+    [bulletDiameter, bulletLength, bulletBaseLength, bulletBaseDiameter, bulletCavityDiameter, bulletCavityDepth],
   )
   const ladderStep = ladderStepOf(ok, stale)
   // a card moved or left out of a layout drops the seating controls it held, which development reports once settled
@@ -2361,10 +2186,7 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
   const shown = cartridge !== undefined || cartridgeDesign !== undefined
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' || !shown) return
-    const timer = setTimeout(
-      () => setMissing(seatingSlotNames.filter((name) => !seatingSlots[name])),
-      1000,
-    )
+    const timer = setTimeout(() => setMissing(seatingSlotNames.filter((name) => !seatingSlots[name])), 1000)
     return () => clearTimeout(timer)
   }, [shown, seatingSlots])
   if (missing.length > 0)
@@ -2404,19 +2226,13 @@ function LoadFigure({ host }: { host: HTMLElement | null }) {
         onSeatLadder={setSeatAt}
         ladderStep={ladderStep}
         powder={figurePowder(fields, specs.bulkDensity, ladderStep)}
-        measuredWaterCapacity={
-          measuredFor === measuredId ? measured.measuredWaterCapacity : emptyStep
-        }
+        measuredWaterCapacity={measuredFor === measuredId ? measured.measuredWaterCapacity : emptyStep}
         capacityError={capacityError}
         capacityId={capacityId}
-        onCapacityId={(id) =>
-          cartridge && setCapacityChoice(id ? { cartridge: cartridge.id, id } : undefined)
-        }
+        onCapacityId={(id) => cartridge && setCapacityChoice(id ? { cartridge: cartridge.id, id } : undefined)}
         caseId={caseId}
         caseLot={<LotField lot="case" />}
-        onCaseId={(id) =>
-          cartridge && setCaseChoice(id ? { cartridge: cartridge.id, id } : undefined)
-        }
+        onCaseId={(id) => cartridge && setCaseChoice(id ? { cartridge: cartridge.id, id } : undefined)}
         ownCases={ownCases}
         ownCaseId={ownCaseId}
         onOwnCaseId={chooseOwnCase}

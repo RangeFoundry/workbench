@@ -19,20 +19,13 @@ const stringsEntryBase = {
       'impact: height of the mean impact above the line of sight at the zero setting, m. dial: clicks dialed from the zero setting to center the group, signed up.',
     ),
   range: z.number().positive().max(1e5).describe('Slant range, m.'),
-  shotCount: z
-    .number()
-    .int()
-    .min(1)
-    .max(10000)
-    .describe('Number of shots behind the mean, dimensionless.'),
+  shotCount: z.number().int().min(1).max(10000).describe('Number of shots behind the mean, dimensionless.'),
   rounding: z
     .number()
     .min(0)
     .max(1e5)
     .optional()
-    .describe(
-      'Step of the reading in the unit of the kind, default 1 click for dial and 0 for impact.',
-    ),
+    .describe('Step of the reading in the unit of the kind, default 1 click for dial and 0 for impact.'),
   group: z
     .string()
     .min(1)
@@ -50,11 +43,7 @@ const stringsChronograph = {
     .optional()
     .describe('Distance from the muzzle to the instrument, m, default 0.'),
   shotCount: z.number().int().min(1).max(10000).describe('Number of readings, dimensionless.'),
-  standardDeviation: z
-    .number()
-    .positive()
-    .max(1e4)
-    .describe('Standard deviation of one reading, m/s.'),
+  standardDeviation: z.number().positive().max(1e4).describe('Standard deviation of one reading, m/s.'),
   rounding: z.number().min(0).max(1e4).optional().describe('Step of the reading, m/s, default 0.'),
 }
 const stringsOptions = z
@@ -68,10 +57,7 @@ const stringsOptions = z
       })
       .optional()
       .describe('Options of every trajectory of the fit.'),
-    fitZeroOffset: z
-      .boolean()
-      .optional()
-      .describe('Fit the zero offset as a fourth parameter, default false.'),
+    fitZeroOffset: z.boolean().optional().describe('Fit the zero offset as a fourth parameter, default false.'),
     priors: z
       .strictObject({
         muzzleVelocity: z
@@ -79,9 +65,7 @@ const stringsOptions = z
           .positive()
           .max(10)
           .optional()
-          .describe(
-            'Standard deviation of the log of muzzle velocity over its nominal value, dimensionless.',
-          ),
+          .describe('Standard deviation of the log of muzzle velocity over its nominal value, dimensionless.'),
         dragFactor: z
           .number()
           .positive()
@@ -93,9 +77,7 @@ const stringsOptions = z
           .positive()
           .max(10)
           .optional()
-          .describe(
-            'Standard deviation of the log of click value over its nominal value, dimensionless.',
-          ),
+          .describe('Standard deviation of the log of click value over its nominal value, dimensionless.'),
         zeroOffset: z
           .number()
           .positive()
@@ -111,9 +93,7 @@ const stringsOptions = z
       .min(1)
       .max(1e6)
       .optional()
-      .describe(
-        'Largest condition number of the fit, dimensionless, default 1e3. Parameters beyond it are held.',
-      ),
+      .describe('Largest condition number of the fit, dimensionless, default 1e3. Parameters beyond it are held.'),
     confidenceLevel: z
       .number()
       .gt(0)
@@ -125,9 +105,7 @@ const stringsOptions = z
       .min(1)
       .max(1e6)
       .optional()
-      .describe(
-        'Variance inflation above which a parameter is weakly identified, dimensionless, default 10.',
-      ),
+      .describe('Variance inflation above which a parameter is weakly identified, dimensionless, default 10.'),
     maxRelativeStandardUncertainty: z
       .number()
       .positive()
@@ -141,9 +119,7 @@ const stringsOptions = z
       .positive()
       .max(1)
       .optional()
-      .describe(
-        'Standard error of the zero offset above which it is weakly identified, rad, default 1e-4.',
-      ),
+      .describe('Standard error of the zero offset above which it is weakly identified, rad, default 1e-4.'),
     residualConfidenceLevel: z
       .number()
       .gt(0)
@@ -163,21 +139,13 @@ const stringsOptions = z
   })
   .describe('Solver settings and identification thresholds.')
 
-const clickValue = z
-  .number()
-  .positive()
-  .max(1)
-  .describe('Nominal click value of the sight, rad per click.')
+const clickValue = z.number().positive().max(1).describe('Nominal click value of the sight, rad per click.')
 
 const rangeStringsPlanBodyParser = z
   .strictObject({
     shot,
     clickValue,
-    dispersion: z
-      .number()
-      .positive()
-      .max(1)
-      .describe("Standard deviation of one shot's vertical angle, rad."),
+    dispersion: z.number().positive().max(1).describe("Standard deviation of one shot's vertical angle, rad."),
     candidates: z
       .array(
         z.strictObject({
@@ -186,10 +154,7 @@ const rangeStringsPlanBodyParser = z
             .array(z.strictObject(stringsEntryBase))
             .max(rangeStringsLimits.entries)
             .describe('Planned distances. A candidate needs at least one entry or a chronograph.'),
-          chronograph: z
-            .strictObject(stringsChronograph)
-            .optional()
-            .describe('Planned muzzle velocity readings.'),
+          chronograph: z.strictObject(stringsChronograph).optional().describe('Planned muzzle velocity readings.'),
         }),
       )
       .min(1)
@@ -264,10 +229,7 @@ export const rangeStringsPlanBody: z.ZodObject<
     options: z.ZodOptional<StringsOptionsSchema>
   },
   z.core.$strict
-> = rangeStringsPlanBodyParser satisfies Exact<
-  typeof rangeStringsPlanBody,
-  typeof rangeStringsPlanBodyParser
->
+> = rangeStringsPlanBodyParser satisfies Exact<typeof rangeStringsPlanBody, typeof rangeStringsPlanBodyParser>
 
 const rangeStringsFitBodyParser = z
   .strictObject({
@@ -277,11 +239,7 @@ const rangeStringsFitBodyParser = z
       .array(
         z.strictObject({
           ...stringsEntryBase,
-          value: z
-            .number()
-            .min(-1e5)
-            .max(1e5)
-            .describe('Mean over the shots: m for impact, clicks for dial.'),
+          value: z.number().min(-1e5).max(1e5).describe('Mean over the shots: m for impact, clicks for dial.'),
           standardDeviation: z
             .number()
             .positive()
@@ -311,21 +269,13 @@ export const rangeStringsFitBody: z.ZodObject<
     shot: z.ZodObject<ShotShape, z.core.$strict>
     clickValue: z.ZodNumber
     entries: z.ZodArray<
-      z.ZodObject<
-        RangeStringsEntryShape & { value: z.ZodNumber; standardDeviation: z.ZodNumber },
-        z.core.$strict
-      >
+      z.ZodObject<RangeStringsEntryShape & { value: z.ZodNumber; standardDeviation: z.ZodNumber }, z.core.$strict>
     >
-    chronograph: z.ZodOptional<
-      z.ZodObject<RangeStringsChronographShape & { mean: z.ZodNumber }, z.core.$strict>
-    >
+    chronograph: z.ZodOptional<z.ZodObject<RangeStringsChronographShape & { mean: z.ZodNumber }, z.core.$strict>>
     options: z.ZodOptional<StringsOptionsSchema>
   },
   z.core.$strict
-> = rangeStringsFitBodyParser satisfies Exact<
-  typeof rangeStringsFitBody,
-  typeof rangeStringsFitBodyParser
->
+> = rangeStringsFitBodyParser satisfies Exact<typeof rangeStringsFitBody, typeof rangeStringsFitBodyParser>
 
 /** A parsed `POST /exterior/range-strings/plan` body, defaults applied. */
 export interface RangeStringsPlanBody extends z.infer<typeof rangeStringsPlanBody> {}

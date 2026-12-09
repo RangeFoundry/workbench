@@ -42,13 +42,7 @@
       {
         "source": "dsu-sporthandbuch-2018",
         "page": "Kapitel 4, Seite 12, PDF p. 134",
-        "fields": [
-          "rules.firearm",
-          "rules.positions",
-          "rules.supports",
-          "rules.sights",
-          "rules.timeLimits"
-        ]
+        "fields": ["rules.firearm", "rules.positions", "rules.supports", "rules.sights", "rules.timeLimits"]
       }
     ]
   }

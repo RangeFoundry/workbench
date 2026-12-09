@@ -1,9 +1,4 @@
-import {
-  lbPerSqInToKgPerSqM,
-  standardAtmosphere,
-  type TrajectoryInput,
-  trajectory,
-} from '@rangefoundry/ballistics'
+import { lbPerSqInToKgPerSqM, standardAtmosphere, type TrajectoryInput, trajectory } from '@rangefoundry/ballistics'
 import { describe, expect, it } from 'vitest'
 import { linguiOf } from '../src/i18n/lingui.ts'
 import { english, type LinguiSay } from '../src/i18n/translate.ts'
@@ -70,11 +65,7 @@ function measured(impacts: number[], dials: number[]): TruingInputs {
         kind: 'impact',
         range: text(system.range.fromSi(range)),
         shots: text(shots),
-        mean: text(
-          system.lineOfSightOffset.fromSi(
-            at(range).height + (defined(noise[i]) * spread) / Math.sqrt(shots),
-          ),
-        ),
+        mean: text(system.lineOfSightOffset.fromSi(at(range).height + (defined(noise[i]) * spread) / Math.sqrt(shots))),
         deviation: text(system.lineOfSightOffset.fromSi(spread)),
       }
     }),
@@ -85,9 +76,7 @@ function measured(impacts: number[], dials: number[]): TruingInputs {
         kind: 'dial',
         range: text(system.range.fromSi(range)),
         shots: text(shots),
-        mean: text(
-          Math.round(clicks + (defined(noise[impacts.length + i]) * spread) / Math.sqrt(shots)),
-        ),
+        mean: text(Math.round(clicks + (defined(noise[impacts.length + i]) * spread) / Math.sqrt(shots))),
         deviation: text(spread),
       }
     }),
@@ -203,9 +192,7 @@ describe('entry problems', () => {
 
   it('names the row and the field that is missing', () => {
     const rows = input.rows.map((r, i) => (i === 1 ? { ...r, deviation: '' } : r))
-    expect(problem(fitSession(nominal, { ...input, rows }, english.t))).toBe(
-      'Row 2 deviation: enter a number.',
-    )
+    expect(problem(fitSession(nominal, { ...input, rows }, english.t))).toBe('Row 2 deviation: enter a number.')
   })
 
   it('rejects a deviation of 0 and a fraction of a shot', () => {
@@ -214,9 +201,7 @@ describe('entry problems', () => {
       'Row 1 deviation: must be greater than 0.',
     )
     const half = input.rows.map((r, i) => (i === 0 ? { ...r, shots: '2.5' } : r))
-    expect(problem(fitSession(nominal, { ...input, rows: half }, english.t))).toBe(
-      'Row 1 shots: enter a number.',
-    )
+    expect(problem(fitSession(nominal, { ...input, rows: half }, english.t))).toBe('Row 1 shots: enter a number.')
   })
 
   it('words the refusal of the trajectory that stopped the fit', () => {
@@ -246,9 +231,7 @@ describe('entry problems', () => {
   })
 
   it('needs a click value and a dispersion for the plan', () => {
-    expect(problem(planSession(nominal, { ...input, click: '' }, english.t))).toBe(
-      'Click value: enter a number.',
-    )
+    expect(problem(planSession(nominal, { ...input, click: '' }, english.t))).toBe('Click value: enter a number.')
     expect(problem(planSession(nominal, { ...input, dispersion: '' }, english.t))).toBe(
       'Dispersion of one shot: enter a number.',
     )
@@ -257,13 +240,9 @@ describe('entry problems', () => {
 
 describe('nominal line', () => {
   it('names the bullet, the muzzle velocity and the zero in the shown units', () => {
-    expect(
-      nominalLine(
-        { bullet: 'G7 manual drag', muzzleVelocity: 790, zeroRange: 100 },
-        system,
-        english.t,
-      ),
-    ).toBe('G7 manual drag, 2592 ft/s, zero 109 yd')
+    expect(nominalLine({ bullet: 'G7 manual drag', muzzleVelocity: 790, zeroRange: 100 }, system, english.t)).toBe(
+      'G7 manual drag, 2592 ft/s, zero 109 yd',
+    )
   })
 })
 

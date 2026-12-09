@@ -69,12 +69,7 @@
       {
         "source": "vdrbw-schiesssportordnung-2023",
         "page": "9.16.1, 9.16.2, 9.16.4, Seite 89, PDF p. 89",
-        "fields": [
-          "rules.actions",
-          "rules.sights",
-          "rules.maxMagnification",
-          "rules.minTriggerWeight"
-        ],
+        "fields": ["rules.actions", "rules.sights", "rules.maxMagnification", "rules.minTriggerWeight"],
         "note": "Reflex sight or telescopic sight with at most four-fold magnification."
       },
       {

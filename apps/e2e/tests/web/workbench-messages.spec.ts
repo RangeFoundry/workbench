@@ -23,10 +23,9 @@ async function ladderTarget(page: Page) {
   await form.getByLabel(/^Ladder steps/).fill('5')
   await form.getByLabel(/^Step size/).fill('0.15')
   await form.getByLabel(/^Step size/).press('Control+Enter')
-  await expect(page.getByRole('group', { name: 'Charge ladder' }).getByRole('radio')).toHaveCount(
-    5,
-    { timeout: 15_000 },
-  )
+  await expect(page.getByRole('group', { name: 'Charge ladder' }).getByRole('radio')).toHaveCount(5, {
+    timeout: 15_000,
+  })
   await page.getByRole('tab', { name: 'Ladder table' }).click()
   const section = page.getByRole('region', { name: 'Ladder target', exact: true })
   await expect(section).toBeVisible()
@@ -74,9 +73,7 @@ test('the ladder target messages move nothing: none, a warning and an error keep
 
   // an invalid field: an error, announced at once, the field marked invalid
   await distance.fill('')
-  await expect(slot.locator('.message[data-severity="error"]')).toContainText(
-    /^Error: .*Shooting distance/,
-  )
+  await expect(slot.locator('.message[data-severity="error"]')).toContainText(/^Error: .*Shooting distance/)
   await expect(distance).toHaveAttribute('aria-invalid', 'true')
   // the error stays the field's description for screen readers, though it is drawn in the slot
   await expect(distance).toHaveAccessibleDescription(/Enter a number/)
@@ -131,9 +128,7 @@ test('the slot keeps its size with 1 message and grows with 3 and 10: none hides
   }
 })
 
-test('each severity paints its own fill and text, axe clean in light and dark', async ({
-  page,
-}) => {
+test('each severity paints its own fill and text, axe clean in light and dark', async ({ page }) => {
   test.setTimeout(60_000)
   const section = await ladderTarget(page)
   const slot = slotOf(section)
@@ -208,18 +203,14 @@ test('the notice line and the notes keep their box through a result with warning
     })
     // the error says in words what is wrong, not the model's reason code alone
     if (grams === '60')
-      await expect(page.locator('.results-error')).toContainText(
-        'The charge does not fit the chamber',
-      )
+      await expect(page.locator('.results-error')).toContainText('The charge does not fit the chamber')
     const warnings = page.locator('.result-notes-list li[data-kind="warning"]')
     await expect(warnings).toHaveCount(grams === '2.8' ? 1 : 0)
     await expect.poll(seen).toEqual(idle)
   }
 })
 
-test('a ladder step size error in the Powder card moves no card and adds no scroll', async ({
-  page,
-}) => {
+test('a ladder step size error in the Powder card moves no card and adds no scroll', async ({ page }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1280, height: 650 })
   await page.goto('./workbench')
@@ -236,8 +227,7 @@ test('a ladder step size error in the Powder card moves no card and adds no scro
       }),
     )
   // the open More makes the column longer than the window
-  const scroll = () =>
-    page.locator('.workspace-inputs').evaluate((e) => e.scrollHeight - e.clientHeight)
+  const scroll = () => page.locator('.workspace-inputs').evaluate((e) => e.scrollHeight - e.clientHeight)
   const before = await panels()
   const scrollBefore = await scroll()
   await step.fill('')

@@ -13,9 +13,7 @@ export const openLoadsText = (set: OpenLoads) => JSON.stringify(set)
 export function parseOpenLoads(text: string | null): OpenLoads {
   try {
     const json = JSON.parse(text ?? 'null') as { ids?: unknown; active?: unknown } | null
-    const ids = Array.isArray(json?.ids)
-      ? [...new Set(json.ids.filter((x): x is string => typeof x === 'string'))]
-      : []
+    const ids = Array.isArray(json?.ids) ? [...new Set(json.ids.filter((x): x is string => typeof x === 'string'))] : []
     return typeof json?.active === 'string' ? { ids, active: json.active } : { ids }
   } catch {
     return { ids: [] }
@@ -64,10 +62,7 @@ export function newestLoads(values: unknown[], count: number): RecentLoad[] {
   return values
     .flatMap((v) => {
       const r = v as { kind?: unknown; id?: unknown; name?: unknown; saved?: unknown } | null
-      return r?.kind === 'load' &&
-        typeof r.id === 'string' &&
-        typeof r.name === 'string' &&
-        typeof r.saved === 'string'
+      return r?.kind === 'load' && typeof r.id === 'string' && typeof r.name === 'string' && typeof r.saved === 'string'
         ? [{ id: r.id, name: r.name, saved: r.saved }]
         : []
     })

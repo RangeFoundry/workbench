@@ -112,9 +112,7 @@ describe('freeRecoil gas factor forms', () => {
     const spread = (kind: keyof typeof loads, form: (v: number, va: number) => number) => {
       const d = loads[kind].map(
         ([mp, mc, v, va]) =>
-          100 *
-          (recoilEnergy(mp, mc, v, form(v, va)) / recoilEnergy(mp, mc, v, gasVelocityFactor[kind]) -
-            1),
+          100 * (recoilEnergy(mp, mc, v, form(v, va)) / recoilEnergy(mp, mc, v, gasVelocityFactor[kind]) - 1),
       )
       return [Math.min(...d), Math.max(...d)].map((x) => Math.round(10 * x) / 10)
     }

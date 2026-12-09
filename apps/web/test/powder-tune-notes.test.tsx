@@ -10,8 +10,7 @@ import { interiorBody } from '../src/lib/interior-input.ts'
 import { fixtureInterior } from './fixtures/load.ts'
 
 /** Rendered under the English Lingui instance the components read. */
-const markup = (node: ReactNode) =>
-  renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
+const markup = (node: ReactNode) => renderToStaticMarkup(<I18nProvider i18n={linguiOf('en')}>{node}</I18nProvider>)
 
 const saved = 'user:0b5f7a2e-3c1d-4e8f-9a6b-2d4c8e1f7a30'
 const strings = [{ charge: 0.0025, shots: [{ velocity: { value: 800 } }] }]

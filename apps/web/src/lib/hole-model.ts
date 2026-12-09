@@ -33,8 +33,7 @@ export async function servedDetector(
   load: ModelLoad,
   request: Pick<ProposalRequest, 'at' | 'polarity' | 'backing'> = {},
 ): Promise<RunDetector> {
-  if (!root || request.at || request.polarity || request.backing)
-    return { detector: holeDetector, fellBack: false }
+  if (!root || request.at || request.polarity || request.backing) return { detector: holeDetector, fellBack: false }
   try {
     return { detector: await untilAborted(learned(root, load), load.signal), fellBack: false }
   } catch (error) {
@@ -73,8 +72,7 @@ async function checkFile(model: ArrayBuffer, file: ModelManifest['file']) {
     throw new Error(`${file.name}: ${model.byteLength} bytes, the manifest names ${file.bytes}`)
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', model))
   const sha256 = Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('')
-  if (sha256 !== file.sha256)
-    throw new Error(`${file.name}: SHA-256 ${sha256}, the manifest names ${file.sha256}`)
+  if (sha256 !== file.sha256) throw new Error(`${file.name}: SHA-256 ${sha256}, the manifest names ${file.sha256}`)
 }
 
 /** The session create takes no signal, so the whole load races it. */

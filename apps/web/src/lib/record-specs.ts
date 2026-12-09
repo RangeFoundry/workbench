@@ -21,10 +21,7 @@ export function recordSpecValues(a: {
 }
 
 /** The values a run reads: the records', each replaced by the typed one (`typed` holds the field values by key) above 0. */
-export function effectiveSpecValues(
-  record: SpecValues,
-  typed: Record<string, { si: number | undefined }>,
-): SpecValues {
+export function effectiveSpecValues(record: SpecValues, typed: Record<string, { si: number | undefined }>): SpecValues {
   const out: SpecValues = { ...record }
   for (const key of specValueKeys) {
     const si = typed[key]?.si
@@ -44,5 +41,4 @@ export const typedCaseLength = (typed: Record<string, { si: number | undefined }
 }
 
 /** The Pmax a readout names, bar: SI Pa in, bar out. */
-export const pmaxBar = (pa: number | undefined) =>
-  pa === undefined ? undefined : fromSi('pressure', pa)
+export const pmaxBar = (pa: number | undefined) => (pa === undefined ? undefined : fromSi('pressure', pa))

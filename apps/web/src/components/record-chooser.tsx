@@ -1,26 +1,9 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import {
-  Button,
-  type ComboboxData,
-  Loader,
-  SegmentedControl,
-  Select,
-  Switch,
-  TextInput,
-} from '@mantine/core'
+import { Button, type ComboboxData, Loader, SegmentedControl, Select, Switch, TextInput } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { Funnel, Search } from 'lucide-react'
-import {
-  type ReactNode,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type ReactNode, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
@@ -53,12 +36,7 @@ export interface ChooserSelect<R> {
   label: Message
   nothingFound: Message
   /** The options of the loaded catalogue (`catalogue`) or of every row (`rows`). */
-  options: (
-    catalogue: readonly R[],
-    rows: readonly R[],
-    t: Translator['t'],
-    i18n: I18n,
-  ) => ComboboxData
+  options: (catalogue: readonly R[], rows: readonly R[], t: Translator['t'], i18n: I18n) => ComboboxData
   keep: (row: R, value: string) => boolean
 }
 
@@ -81,9 +59,7 @@ export function countedOptions<R>(
 }
 
 /** The manufacturer filter of a kind whose catalogue rows name their manufacturer. */
-export function manufacturerSelect<
-  R extends ChooserRow & { manufacturer?: string | undefined },
->(): ChooserSelect<R> {
+export function manufacturerSelect<R extends ChooserRow & { manufacturer?: string | undefined }>(): ChooserSelect<R> {
   return {
     label: msg('Manufacturer'),
     nothingFound: msg('No manufacturer found'),
@@ -131,10 +107,7 @@ interface ChooserTexts {
 }
 
 /** The note of an empty list: the kind has no record at all (`none`), or nothing matches. */
-export function emptyListNote(
-  texts: ChooserTexts,
-  none: boolean,
-): { title: Message; text: Message } {
+export function emptyListNote(texts: ChooserTexts, none: boolean): { title: Message; text: Message } {
   if (none && texts.none) return texts.none
   return { title: texts.empty, text: msg('Remove a filter or a word.') }
 }
@@ -150,12 +123,7 @@ export interface ChooserKind<R extends ChooserRow> {
   /** The rows that match `query`, in the order of `sort`. */
   search: (rows: readonly R[], query: string, sort: string) => R[]
   columns: readonly ChooserColumn<R>[]
-  facts: (
-    row: R,
-    system: UnitSystem,
-    t: Translator['t'],
-    i18n: I18n,
-  ) => [Message, string | undefined][]
+  facts: (row: R, system: UnitSystem, t: Translator['t'], i18n: I18n) => [Message, string | undefined][]
   /** The page of a catalogue record, if it has one. */
   href?: (row: R) => string | undefined
   /** Values missing (`complete-records.ts`): "Complete records only" hides it, else it follows the complete ones with a mark. */
@@ -197,11 +165,7 @@ function useCatalogue<R>(opened: boolean, load: (() => Promise<R[]>) | undefined
 const keySteps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }
 
 /** Enter chooses the highlighted row, the arrow and page keys move the highlight. */
-export function searchKey(
-  e: React.KeyboardEvent<HTMLInputElement>,
-  choose: () => void,
-  move: (by: number) => void,
-) {
+export function searchKey(e: React.KeyboardEvent<HTMLInputElement>, choose: () => void, move: (by: number) => void) {
   // the Enter that confirms an IME composition picks no row
   if (e.nativeEvent.isComposing) return
   // Ctrl+Enter (Cmd+Enter) stays free for the calculator's run shortcut
@@ -216,19 +180,11 @@ export function searchKey(
   move(step)
 }
 
-function statusMessage<R>(
-  state: Catalogue<R>,
-  texts: ChooserTexts,
-  found: number,
-  total: number,
-  t: Translator['t'],
-) {
+function statusMessage<R>(state: Catalogue<R>, texts: ChooserTexts, found: number, total: number, t: Translator['t']) {
   if (state.status === 'loading') return t(texts.loading)
   if (state.status === 'error') return ''
   if (found === total) return t(texts.all, { total })
-  return found > shownRows
-    ? t(texts.cut, { found, total, shown: shownRows })
-    : t(texts.some, { found, total })
+  return found > shownRows ? t(texts.cut, { found, total, shown: shownRows }) : t(texts.some, { found, total })
 }
 
 interface RowsProps<R extends ChooserRow> {
@@ -276,9 +232,7 @@ function ResultRow<R extends ChooserRow>({
         {row.manufacturerName && <span className="bd-maker">{row.manufacturerName}</span>}
         <span>
           {row.name}
-          {(kind.sourced || row.origin === 'user') && (
-            <SourceMark origin={originOf(row)} sets={sets} ml="xs" />
-          )}
+          {(kind.sourced || row.origin === 'user') && <SourceMark origin={originOf(row)} sets={sets} ml="xs" />}
           {kind.incomplete?.(row) && <MissingMark burn={kind.noBurnModel} />}
         </span>
         {unavailable && <span className="bd-reason">{i18n._(unavailable)}</span>}
@@ -314,13 +268,7 @@ function Results<R extends ChooserRow>({
   if (shown.length === 0) {
     if (status !== 'ok') return null
     const note = emptyListNote(texts, none)
-    return (
-      <EmptyNote
-        icon={<Search size={20} aria-hidden="true" />}
-        title={t(note.title)}
-        description={t(note.text)}
-      />
-    )
+    return <EmptyNote icon={<Search size={20} aria-hidden="true" />} title={t(note.title)} description={t(note.text)} />
   }
   return (
     <div className="bd-list-wrap">
@@ -378,10 +326,7 @@ export function RecordChooser<R extends ChooserRow>(props: ChooserProps<R>) {
   const { kind, opened, onClose, catalogue: given } = props
   const { t } = useTranslation()
   const read = useCatalogue(opened, kind.load)
-  const state = useMemo<Catalogue<R>>(
-    () => (given ? { status: 'ok', rows: given } : read.state),
-    [given, read.state],
-  )
+  const state = useMemo<Catalogue<R>>(() => (given ? { status: 'ok', rows: given } : read.state), [given, read.state])
   const phone = useMediaQuery('(width < 48em)')
   // each opening mounts a new body, which starts from the card's text and no filter in its first render
   const [opening, setOpening] = useState({ opened, count: 0 })
@@ -435,15 +380,12 @@ function ChooserBody<R extends ChooserRow>({
     [dataSets, catalogue],
   )
   // a set switched off since it was chosen shows every source again
-  const origin = ['catalogue', 'designs', ...setSources.map((s) => s.id)].includes(chosenOrigin)
-    ? chosenOrigin
-    : 'all'
+  const origin = ['catalogue', 'designs', ...setSources.map((s) => s.id)].includes(chosenOrigin) ? chosenOrigin : 'all'
   const kept = useMemo(
     () =>
       rows.filter(
         (r) =>
-          (origin === 'all' ||
-            origin === (r.origin === 'user' ? 'designs' : (r.origin ?? 'catalogue'))) &&
+          (origin === 'all' || origin === (r.origin === 'user' ? 'designs' : (r.origin ?? 'catalogue'))) &&
           kind.selects.every((s, i) => !picked[i] || s.keep(r, picked[i])),
       ),
     [rows, picked, origin, kind],
@@ -467,8 +409,7 @@ function ChooserBody<R extends ChooserRow>({
   const current = shown[Math.min(active, shown.length - 1)]
   const optionId = (i: number) => `${id}-option-${i}`
   useEffect(() => {
-    if (current)
-      document.getElementById(`${id}-option-${active}`)?.scrollIntoView({ block: 'nearest' })
+    if (current) document.getElementById(`${id}-option-${active}`)?.scrollIntoView({ block: 'nearest' })
   }, [active, current, id])
 
   const options = useMemo(
@@ -544,9 +485,7 @@ function ChooserBody<R extends ChooserRow>({
             searchable
             clearable
             nothingFoundMessage={t(s.nothingFound)}
-            onChange={(v) =>
-              setPicked((p) => kind.selects.map((_, j) => (j === i ? (v ?? '') : (p[j] ?? ''))))
-            }
+            onChange={(v) => setPicked((p) => kind.selects.map((_, j) => (j === i ? (v ?? '') : (p[j] ?? ''))))}
           />
         ))}
         {filters}
@@ -610,15 +549,7 @@ function ChooserBody<R extends ChooserRow>({
   )
 }
 
-function Preview<R extends ChooserRow>({
-  row,
-  kind,
-  system,
-}: {
-  row: R
-  kind: ChooserKind<R>
-  system: UnitSystem
-}) {
+function Preview<R extends ChooserRow>({ row, kind, system }: { row: R; kind: ChooserKind<R>; system: UnitSystem }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const href = row.origin === 'user' ? undefined : kind.href?.(row)

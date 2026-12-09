@@ -42,9 +42,7 @@ export function RateBar({
       {/* a ruler under every row, one path: the header's labeled ticks long, the 5 steps short */}
       <path
         d={rateTicks(domain)
-          .filter(
-            (t) => labelTicks(domain).includes(t) || /^5/.test(String(t).replace(/^0\.0*/, '')),
-          )
+          .filter((t) => labelTicks(domain).includes(t) || /^5/.test(String(t).replace(/^0\.0*/, '')))
           .map((t) => {
             const major = labelTicks(domain).includes(t)
             return `M${x(domain, t).toFixed(1)} ${major ? 4 : 10}V${major ? 24 : 18}`
@@ -55,23 +53,9 @@ export function RateBar({
         fill="none"
       />
       {low !== undefined && high !== undefined && (
-        <line
-          x1={x(domain, low)}
-          x2={x(domain, high)}
-          y1="14"
-          y2="14"
-          stroke="var(--muted)"
-          strokeWidth="2"
-        />
+        <line x1={x(domain, low)} x2={x(domain, high)} y1="14" y2="14" stroke="var(--muted)" strokeWidth="2" />
       )}
-      <circle
-        cx={x(domain, mean)}
-        cy="14"
-        r="4"
-        fill="var(--link)"
-        stroke="var(--page)"
-        strokeWidth="2"
-      />
+      <circle cx={x(domain, mean)} cy="14" r="4" fill="var(--link)" stroke="var(--page)" strokeWidth="2" />
     </svg>
   )
 }

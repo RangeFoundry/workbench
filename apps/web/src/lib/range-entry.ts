@@ -49,26 +49,20 @@ export function loadSummary(
   system: UnitSystem,
   t: Translator['t'],
 ): string[] {
-  const named = (kind: ComponentKind, ref: string | undefined) =>
-    ref ? nameOf(kind, ref) : undefined
+  const named = (kind: ComponentKind, ref: string | undefined) => (ref ? nameOf(kind, ref) : undefined)
   const made = (manufacturer: string, product: string) =>
     [named('manufacturers', manufacturer), product].filter(Boolean).join(' ')
   const { bullet: b, powder: p, seating } = load
   const bullet =
     typeof b === 'object'
-      ? made(
-          b.manufacturer,
-          `${b.model} ${withUnit('mass', system, toSi('mass', b.bulletMass.value))}`,
-        )
+      ? made(b.manufacturer, `${b.model} ${withUnit('mass', system, toSi('mass', b.bulletMass.value))}`)
       : named('bullets', b)
   const powder = typeof p === 'object' ? made(p.manufacturer, p.name) : named('powders', p)
   const charge = load.charge && withUnit('charge', system, toSi('mass', load.charge.value))
   const seated = seating && withUnit('length', system, toSi('length', seating.value.value))
   const length =
     seated &&
-    (seating?.by === 'overallLength'
-      ? t('COAL {coal}', { coal: seated })
-      : t('CBTO {cbto}', { cbto: seated }))
+    (seating?.by === 'overallLength' ? t('COAL {coal}', { coal: seated }) : t('CBTO {cbto}', { cbto: seated }))
   const lines = [
     [named('cartridges', load.cartridge), bullet],
     [[powder, charge].filter(Boolean).join(' '), named('primers', load.primer?.record), length],
@@ -111,9 +105,7 @@ const fnv = (text: string, seed: number) => {
 /** Derived from load and date, so every tab and reload writes the one record; four seeded FNV-1a hashes, not a secret. */
 export function rangeSessionId(loadRef: string, date: string) {
   const text = `range:${loadRef}:${date}`
-  const [a = '', b = '', c = '', d = ''] = [2166136261, 3339675911, 1013904223, 1664525].map((x) =>
-    fnv(text, x),
-  )
+  const [a = '', b = '', c = '', d = ''] = [2166136261, 3339675911, 1013904223, 1664525].map((x) => fnv(text, x))
   return `${a}-${b.slice(0, 4)}-8${b.slice(5, 8)}-a${c.slice(1, 4)}-${c.slice(4)}${d}`
 }
 
@@ -171,11 +163,7 @@ const changeString =
   }
 
 /** A new string of `step` for `loadRef` holding `shots`. */
-const freshString = (
-  loadRef: string,
-  step: RangeStep,
-  shots: SessionString['shots'],
-): SessionString => ({
+const freshString = (loadRef: string, step: RangeStep, shots: SessionString['shots']): SessionString => ({
   load: loadRef,
   ...(step.offset !== undefined && {
     label: step.offset === 0 ? 'Main charge' : `Step ${signed(step.offset)}`,
@@ -208,12 +196,7 @@ export const addShot = (
   })
 
 /** The change that marks shot `index` as excluded, or takes the mark off. A missing shot changes nothing. */
-export const setExcluded = (
-  context: RangeContext,
-  step: RangeStep,
-  index: number,
-  excluded: boolean,
-) =>
+export const setExcluded = (context: RangeContext, step: RangeStep, index: number, excluded: boolean) =>
   changeString(context, step, (s) => {
     if (!s || index < 0 || index >= s.shots.length) throw new WordedError((t) => t('No such shot.'))
     return {
@@ -227,11 +210,7 @@ export const setExcluded = (
   })
 
 /** The change that sets the weather of a string (a field left out is removed) and its note. */
-export const setNotes = (
-  context: RangeContext,
-  step: RangeStep,
-  fields: { conditions: Conditions; note: string },
-) =>
+export const setNotes = (context: RangeContext, step: RangeStep, fields: { conditions: Conditions; note: string }) =>
   changeString(context, step, (s) => {
     if (!s) throw new WordedError((t) => t('The string has no shot yet.'))
     const { conditions: _c, note: _n, ...rest } = s
@@ -254,8 +233,7 @@ export function parseVelocity(
 ): { velocity: number } | { error: string } {
   const p = parseNumber(text)
   if (p.kind === 'ambiguous') return { error: ambiguousMessage(p, i18n) }
-  if (p.kind !== 'number' || p.value <= 0)
-    return { error: t('Enter the velocity as a number above zero.') }
+  if (p.kind !== 'number' || p.value <= 0) return { error: t('Enter the velocity as a number above zero.') }
   const si = toSi(p.value)
   return si > maxVelocity ? { error: t('That is too fast for a velocity.') } : { velocity: si }
 }
@@ -267,11 +245,10 @@ export function typedRounds(text: string) {
 }
 
 /** Adds what another tab stored since opening; a reference removed here stays removed. */
-export const mergeSessionRefs = (
-  stored: readonly string[],
-  opened: readonly string[],
-  current: readonly string[],
-) => [...current, ...stored.filter((r) => !opened.includes(r) && !current.includes(r))]
+export const mergeSessionRefs = (stored: readonly string[], opened: readonly string[], current: readonly string[]) => [
+  ...current,
+  ...stored.filter((r) => !opened.includes(r) && !current.includes(r)),
+]
 
 /** The same record when the stored copy gained none. */
 export function withStoredSessions(
@@ -280,8 +257,7 @@ export function withStoredSessions(
   opened: readonly string[],
 ): UserRecord {
   if (record.kind !== 'load') return record
-  const refs =
-    stored?.kind === 'load' && Array.isArray(stored.data.sessions) ? stored.data.sessions : []
+  const refs = stored?.kind === 'load' && Array.isArray(stored.data.sessions) ? stored.data.sessions : []
   const own = record.data.sessions ?? []
   const merged = mergeSessionRefs(refs, opened, own)
   if (merged.length === own.length) return record
@@ -337,8 +313,7 @@ export function parseWeather(
     }
   if (typeof pressure === 'number')
     conditions.stationPressure = { value: fromSi('pressure', units.airPressure.toSi(pressure)) }
-  if (typeof wind === 'number')
-    conditions.windSpeed = { value: fromSi('velocity', units.windSpeed.toSi(wind)) }
+  if (typeof wind === 'number') conditions.windSpeed = { value: fromSi('velocity', units.windSpeed.toSi(wind)) }
   return { conditions }
 }
 
@@ -347,28 +322,20 @@ export function weatherText(c: Conditions | undefined, system: UnitSystem): Weat
   const at = (q: 'temperature' | 'airPressure' | 'windSpeed', si: number | undefined) =>
     si === undefined ? '' : fixedFieldText(q, system, si)
   return {
-    temperature: at(
-      'temperature',
-      c?.airTemperature && toSi('temperature', c.airTemperature.value),
-    ),
+    temperature: at('temperature', c?.airTemperature && toSi('temperature', c.airTemperature.value)),
     pressure: at('airPressure', c?.stationPressure && toSi('pressure', c.stationPressure.value)),
     wind: at('windSpeed', c?.windSpeed && toSi('velocity', c.windSpeed.value)),
   }
 }
 
 /** The weather of a string as one line in the units shown, `''` without any. */
-export function conditionsText(
-  c: Conditions | undefined,
-  system: UnitSystem,
-  t: Translator['t'] = untranslated(),
-) {
+export function conditionsText(c: Conditions | undefined, system: UnitSystem, t: Translator['t'] = untranslated()) {
   return [
     c?.airTemperature &&
       t('air {value}', {
         value: withUnit('temperature', system, toSi('temperature', c.airTemperature.value)),
       }),
-    c?.stationPressure &&
-      `${withUnit('airPressure', system, toSi('pressure', c.stationPressure.value))}`,
+    c?.stationPressure && `${withUnit('airPressure', system, toSi('pressure', c.stationPressure.value))}`,
     c?.windSpeed &&
       t('wind {value}', {
         value: withUnit('windSpeed', system, toSi('velocity', c.windSpeed.value)),
@@ -390,8 +357,7 @@ export function withSession(
   roundCount: number | undefined,
   now: Date,
 ): UserRecord | undefined {
-  if (record.kind !== 'load')
-    throw new WordedError((t) => t('The stored load is not a valid load.'))
+  if (record.kind !== 'load') throw new WordedError((t) => t('The stored load is not a valid load.'))
   const d = record.data
   const sessions = d.sessions ?? []
   if (sessions.includes(ref)) return undefined

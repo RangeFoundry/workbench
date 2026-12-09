@@ -99,18 +99,9 @@ describe('toApiLoad', () => {
     const saved = toLoad(parts({ given, powder: undefined }))
     const { status, body } = await runFile(saved)
     expect(status).toBe(422)
-    expect(body.missing.map((m: { key: string }) => m.key)).toEqual([
-      'volume',
-      'twist',
-      'gamma',
-      'vivacity',
-    ])
+    expect(body.missing.map((m: { key: string }) => m.key)).toEqual(['volume', 'twist', 'gamma', 'vivacity'])
     expect(
-      (
-        await runFile(
-          toApiLoad(parts({ given, powder: undefined }), { cartridge: 'catalogue:308-win' }),
-        )
-      ).status,
+      (await runFile(toApiLoad(parts({ given, powder: undefined }), { cartridge: 'catalogue:308-win' }))).status,
     ).toBe(200)
   })
 
@@ -152,10 +143,7 @@ describe('toApiLoad', () => {
     expect(file.capacity).toBeUndefined()
     expect(file.sessions).toBeUndefined()
     expect(file.analysis?.ladder).toBeUndefined()
-    const charge = toApiLoad(
-      parts({ ladder: { kind: 'charge', stepCount: 3, step: 1e-4, direction: 'up' } }),
-      {},
-    )
+    const charge = toApiLoad(parts({ ladder: { kind: 'charge', stepCount: 3, step: 1e-4, direction: 'up' } }), {})
     expect(charge.analysis?.ladder).toMatchObject({ stepCount: 3, direction: 'up' })
   })
 })

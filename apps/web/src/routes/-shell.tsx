@@ -36,9 +36,7 @@ import Link from '../platform/link.tsx'
 loadEnglish(englishMessages, sectionsEnglish)
 
 // the search loads on its first use, so pages ship without it
-const SiteSearch = lazy(() =>
-  import('../components/site-search.tsx').then((m) => ({ default: m.SiteSearch })),
-)
+const SiteSearch = lazy(() => import('../components/site-search.tsx').then((m) => ({ default: m.SiteSearch })))
 
 // no link without them
 const repository = repositoryUrl(repositoryAddress)
@@ -156,9 +154,7 @@ function Navigation({
             <NavLink
               href={p.href}
               // a page with its own rail item is only its own: Range covers the session summary only in the phone bar
-              current={
-                route === p.href || (pageCoversRoute(p.href, route) && !railHrefs.includes(route))
-              }
+              current={route === p.href || (pageCoversRoute(p.href, route) && !railHrefs.includes(route))}
               icon={p.icon}
               label={i18n._(p.label)}
               short={p.short ? i18n._(p.short) : undefined}
@@ -182,11 +178,7 @@ function Navigation({
         <ReportIssueButton url={repository} drawer onOpen={() => afterDrawer(onReport)} />
       </Box>
       {docs && (
-        <a
-          href={docs}
-          className="ui-nav-item"
-          title={i18n._({ id: 'shell.documentation', message: 'Documentation' })}
-        >
+        <a href={docs} className="ui-nav-item" title={i18n._({ id: 'shell.documentation', message: 'Documentation' })}>
           <Library size={20} aria-hidden="true" focusable="false" />
           <span>{i18n._({ id: 'shell.docs', message: 'Docs' })}</span>
         </a>
@@ -358,11 +350,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </AppFrame>
       </div>
       {repository && (
-        <ReportIssueDialog
-          repository={repository}
-          opened={reporting}
-          onClose={() => setReporting(false)}
-        />
+        <ReportIssueDialog repository={repository} opened={reporting} onClose={() => setReporting(false)} />
       )}
     </>
   )

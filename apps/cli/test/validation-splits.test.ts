@@ -14,9 +14,7 @@ import { fp40, planted, sp20 } from './fit-rows.ts'
 import { recordRoots, rowsCsv, type Spec, writeRows } from './fixture.ts'
 
 vi.mock('@rangefoundry/catalog-files', async (original) =>
-  (await import('./records-memo.ts')).memoRecords(
-    await original<typeof import('@rangefoundry/catalog-files')>(),
-  ),
+  (await import('./records-memo.ts')).memoRecords(await original<typeof import('@rangefoundry/catalog-files')>()),
 )
 
 const ajv = new Ajv2020({ allErrors: true, strict: false })
@@ -40,21 +38,13 @@ describe('interval PIT decile histogram', () => {
   it('places standardized residuals in their normal decile bins and handles zero half width', () => {
     // halfWidth 0.1 gives sigma = 1000 * 0.1 / 1.6448536269514722 = 60.79568 m/s
     const m = metricsOf(
-      [
-        rowOutcome(900, 1000),
-        rowOutcome(1000, 1000),
-        rowOutcome(1030, 1000),
-        rowOutcome(1100, 1000),
-      ],
+      [rowOutcome(900, 1000), rowOutcome(1000, 1000), rowOutcome(1030, 1000), rowOutcome(1100, 1000)],
       0.1,
     )
     expect(m.interval?.coverage).toBe(1)
     expect(m.interval?.pit).toEqual([0.25, 0, 0, 0, 0, 0.25, 0.25, 0, 0, 0.25])
 
-    const zero = metricsOf(
-      [rowOutcome(990, 1000), rowOutcome(1000, 1000), rowOutcome(1010, 1000)],
-      0,
-    )
+    const zero = metricsOf([rowOutcome(990, 1000), rowOutcome(1000, 1000), rowOutcome(1010, 1000)], 0)
     expect(zero.interval?.pit).toEqual([1 / 3, 0, 0, 0, 0, 1 / 3, 0, 0, 0, 1 / 3])
   })
 })
@@ -359,10 +349,7 @@ const classedPath = writeRows(
 describe('source classes', () => {
   it('reports verify, leave-one-source-out and extrapolation per source class and rejects bad values', async () => {
     expect(() =>
-      parseRows(
-        'cartridge,bullet,powder,charge_g,velocity_ms,source_class\n308-match,b,p,2,800,bogus\n',
-        'bad.csv',
-      ),
+      parseRows('cartridge,bullet,powder,charge_g,velocity_ms,source_class\n308-match,b,p,2,800,bogus\n', 'bad.csv'),
     ).toThrow(DataError)
     const r = await verify({
       rows: classedPath,
@@ -410,11 +397,7 @@ describe('source classes in compare', () => {
       'm3',
       'm3',
     )
-    expect(Object.keys(cmp.change.bySourceClass ?? {})).toEqual([
-      'maker-tested',
-      'independent',
-      'other',
-    ])
+    expect(Object.keys(cmp.change.bySourceClass ?? {})).toEqual(['maker-tested', 'independent', 'other'])
     expect(compareTable(cmp)).toContain('source class independent')
   })
 })

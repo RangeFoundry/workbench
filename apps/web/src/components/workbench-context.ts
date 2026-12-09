@@ -121,9 +121,7 @@ type InputEchoState = {
   /** The charge of the shown result, else of the field. */
   chargeText: string
   /** The load's charge ladder, as the API runs it, for the Groups tab. */
-  groupsLadder:
-    | { charge: number; step: number; steps: number; direction: LadderDirection }
-    | undefined
+  groupsLadder: { charge: number; step: number; steps: number; direction: LadderDirection } | undefined
   /** The load the Trajectory tab starts from. */
   trajectoryLoad: {
     muzzleVelocity?: number | undefined

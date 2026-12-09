@@ -9,9 +9,7 @@ it('names a malformed record file among the errors of its root', () => {
   try {
     mkdirSync(join(root, 'powders'))
     writeFileSync(join(root, 'powders', 'broken.json'), '{ "id": ')
-    expect(readRecords(root).errors).toContainEqual(
-      expect.stringMatching(/^powders\/broken\.json: invalid JSON: /),
-    )
+    expect(readRecords(root).errors).toContainEqual(expect.stringMatching(/^powders\/broken\.json: invalid JSON: /))
   } finally {
     rmSync(root, { recursive: true })
   }

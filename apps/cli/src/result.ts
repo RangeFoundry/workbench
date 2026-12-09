@@ -24,9 +24,7 @@ const errorStats = z.object({
 const errors = {
   velocity: errorStats
     .nullable()
-    .describe(
-      'Absolute relative error of the muzzle velocity over the used rows; null without one.',
-    ),
+    .describe('Absolute relative error of the muzzle velocity over the used rows; null without one.'),
   pressure: errorStats
     .extend({ rows: count.describe('Used rows that print a peak pressure.') })
     .nullable()
@@ -42,9 +40,7 @@ const elasticity = z
     ratio: z
       .number()
       .nullable()
-      .describe(
-        '`model` over `printed`, the ratio of the two medians; null when `printed` is not above 0.',
-      ),
+      .describe('`model` over `printed`, the ratio of the two medians; null when `printed` is not above 0.'),
     groups: count.describe('Groups the medians are taken over.'),
   })
   .nullable()
@@ -74,9 +70,7 @@ const metrics = z.object({
     ),
   interval: z
     .object({
-      coverage: fraction.describe(
-        'Share of the used rows whose printed velocity is inside the interval.',
-      ),
+      coverage: fraction.describe('Share of the used rows whose printed velocity is inside the interval.'),
       pit: z
         .array(fraction)
         .length(10)
@@ -86,9 +80,7 @@ const metrics = z.object({
         ),
     })
     .nullable()
-    .describe(
-      'Coverage and PIT check of the 90 % interval; null without rows or without an interval.',
-    ),
+    .describe('Coverage and PIT check of the 90 % interval; null without rows or without an interval.'),
   elasticity: z
     .object({
       velocity: elasticity.describe(
@@ -221,21 +213,15 @@ const fitSummary = z.object({
     .describe('Powders not fitted, by reason; a reason without powders is left out.'),
   exponent: z
     .object({
-      pooled: z
-        .number()
-        .describe('The exponent of least mean chi square over all powders that entered.'),
-      families: z
-        .record(z.string(), z.number())
-        .describe('By powder family, the exponent it chose.'),
+      pooled: z.number().describe('The exponent of least mean chi square over all powders that entered.'),
+      families: z.record(z.string(), z.number()).describe('By powder family, the exponent it chose.'),
     })
     .optional()
     .describe('With `--exponent family`: the pressure exponents of the fit.'),
   pressure: pressureFit,
   energy: z
     .object({
-      factor: z
-        .number()
-        .describe('The energy-level factor the prior impetus values were scaled by.'),
+      factor: z.number().describe('The energy-level factor the prior impetus values were scaled by.'),
     })
     .optional()
     .describe('With `--energy prior`.'),
@@ -244,9 +230,7 @@ const fitSummary = z.object({
 
 const evaluation = z.object({
   model: z.string().describe('The name or module path the model was selected by.'),
-  modelVersion: z
-    .string()
-    .describe('SHA-256 over the model sources, the records the rows name and the rows bytes.'),
+  modelVersion: z.string().describe('SHA-256 over the model sources, the records the rows name and the rows bytes.'),
   interval,
   overall: metrics,
   bySourceClass,
@@ -307,9 +291,7 @@ const published = z
     rows: count.describe('Rows they gave: one per printed charge with a velocity.'),
     skipped: z
       .partialRecord(z.enum(skipReasons), count)
-      .describe(
-        'Printed charges that gave no row, by reason; a reason without charges is left out.',
-      ),
+      .describe('Printed charges that gave no row, by reason; a reason without charges is left out.'),
   })
   .optional()
   .describe('With `--rows catalogue` or a folder of published loads: what the files gave.')
@@ -362,9 +344,7 @@ const folds = z
       .describe(
         'The salt of the rule that deals the cartridges to the folds: sorted by the hex SHA-256 of `<salt>/<cartridge id>`, the fold of a cartridge is its position mod `count`.',
       ),
-    cartridges: count.describe(
-      'Distinct cartridges of the training and validation rows, the ones dealt.',
-    ),
+    cartridges: count.describe('Distinct cartridges of the training and validation rows, the ones dealt.'),
     each: z
       .array(
         z.object({
@@ -413,9 +393,7 @@ const extrapolationTail = z
     interval: interval.describe('Interval calibrated on the training rows outside this tail.'),
     overall: metrics.describe('Held-out validation rows in this tail.'),
     bySourceClass,
-    fit: fitSummary
-      .optional()
-      .describe('With `--params fit-on-training`: fit on the training rows outside this tail.'),
+    fit: fitSummary.optional().describe('With `--params fit-on-training`: fit on the training rows outside this tail.'),
   })
   .nullable()
   .meta({ id: 'extrapolationTail' })
@@ -434,9 +412,7 @@ const extrapolation = z
       'Blocked 10 % tails of charge-to-bullet mass ratio (m_c / m_p, dimensionless).',
     ),
     barrelLength: extrapolationAxis.describe('Blocked 10 % tails of barrel length (mm).'),
-    boreDiameter: extrapolationAxis.describe(
-      'Blocked 10 % tails of bore diameter (chamber land diameter F, mm).',
-    ),
+    boreDiameter: extrapolationAxis.describe('Blocked 10 % tails of bore diameter (chamber land diameter F, mm).'),
   })
   .optional()
   .describe(
@@ -476,13 +452,9 @@ const pressureBound = z
       .describe(
         'printed / model - 1 of the peak pressure that every validation row of a further source, drawn like these, stays at or below with a probability of at least 90 %: each source scores its largest row, and the bound is the `rank`-th smallest of the scores; null with fewer than 9 sources. The split is by cartridge, so a source can have training rows the fit read: no bound for a source the fit never saw.',
       ),
-    rank: count.describe(
-      'ceil((sources + 1) 0.9): with 9 to 18 sources the bound is the largest score.',
-    ),
+    rank: count.describe('ceil((sources + 1) 0.9): with 9 to 18 sources the bound is the largest score.'),
     rows: count.describe('Used rows that print a pressure in bar with a model peak above 0.'),
-    sources: count.describe(
-      'Distinct `table` labels of those rows; rows without one count as one source.',
-    ),
+    sources: count.describe('Distinct `table` labels of those rows; rows without one count as one source.'),
   })
   .nullable()
   .describe('Null without such a row.')
@@ -490,9 +462,7 @@ const pressureBound = z
 /** The result of `verify`. */
 export const verifyResult = z.object({
   ...common,
-  split: z
-    .enum([...splits, foldPool])
-    .describe('The split scored; `training+validation` with `--folds`.'),
+  split: z.enum([...splits, foldPool]).describe('The split scored; `training+validation` with `--folds`.'),
   format: format('verify'),
   command: z.literal('verify'),
   ...evaluation.shape,
@@ -511,18 +481,14 @@ export const verifyResult = z.object({
   rows: z
     .array(
       z.object({
-        row: count.describe(
-          'Position of the row among the rows read, from 0: two runs on the same rows pair by it.',
-        ),
+        row: count.describe('Position of the row among the rows read, from 0: two runs on the same rows pair by it.'),
         cartridge: z.string(),
         velocity: signed,
         pressure: signed.optional().describe('Of a row that prints a pressure in bar.'),
         barrel: z
           .enum(barrelClasses)
           .optional()
-          .describe(
-            'Its barrel class, as `byBarrel` of the metrics; a result written before it has none.',
-          ),
+          .describe('Its barrel class, as `byBarrel` of the metrics; a result written before it has none.'),
         capacity: z
           .literal('estimated')
           .optional()
@@ -538,10 +504,7 @@ export const verifyResult = z.object({
 /** The result of `verify`. */
 export type VerifyResult = z.infer<typeof verifyResult>
 
-const delta = z
-  .number()
-  .nullable()
-  .describe('Candidate minus baseline; null where either has none.')
+const delta = z.number().nullable().describe('Candidate minus baseline; null where either has none.')
 const change = z.object({
   usedRows: z.number().describe('Candidate minus baseline used rows.'),
   velocityMedian: delta,
@@ -562,9 +525,7 @@ const pairedStat = z.object({
 })
 const pairedQuantity = z
   .object({
-    rows: count.describe(
-      'Rows both sides gave a result for (for pressure: that print one in bar).',
-    ),
+    rows: count.describe('Rows both sides gave a result for (for pressure: that print one in bar).'),
     cartridges: count.describe('Their distinct cartridges, the units the bootstrap draws.'),
     median: pairedStat.describe('Of the median absolute relative error.'),
     p90: pairedStat.describe('Of the 90th percentile of the absolute relative error.'),
@@ -598,9 +559,7 @@ const compareResult = z.object({
       .describe('Per source class (`maker-tested`, `independent`, `other`), when present.'),
     byFamily: z.record(z.string(), change),
     grouped: z.record(z.string(), change).optional().describe('Per group of `--group-by`.'),
-    estimatedCapacity: change
-      .optional()
-      .describe('Of the `estimatedCapacity` rows, when either side has them.'),
+    estimatedCapacity: change.optional().describe('Of the `estimatedCapacity` rows, when either side has them.'),
   }),
 })
 
@@ -617,9 +576,7 @@ export const fitResult = z.object({
   model: z.string().describe('The name or module path the model was selected by.'),
   modelVersion: z
     .string()
-    .describe(
-      'SHA-256 over the model and fit sources, the params line, the records the rows name and the rows bytes.',
-    ),
+    .describe('SHA-256 over the model and fit sources, the params line, the records the rows name and the rows bytes.'),
   split: z.literal('training').describe('The split whose rows the fit reads.'),
   splitSalt: salt,
   velocitySigma: fraction.describe('Velocity sigma of each row, a fraction of its velocity.'),
@@ -627,9 +584,7 @@ export const fitResult = z.object({
     .object({
       grid: z.array(z.number()).describe('The exponents chosen from.'),
       shrinkage: z.number().describe("Weight of the pooled term in a family's choice, in powders."),
-      pooled: z
-        .number()
-        .describe('The exponent of least mean chi square over all powders that entered.'),
+      pooled: z.number().describe('The exponent of least mean chi square over all powders that entered.'),
       families: z
         .record(
           z.string(),
@@ -682,9 +637,7 @@ export const fitResult = z.object({
         pressureExponent: z
           .number()
           .optional()
-          .describe(
-            'With `--exponent family`: the exponent of its family, the value fitted at it.',
-          ),
+          .describe('With `--exponent family`: the exponent of its family, the value fitted at it.'),
         pressureRows: count
           .optional()
           .describe(
@@ -715,18 +668,14 @@ export const fitResult = z.object({
     ),
   energy: z
     .object({
-      factor: z
-        .number()
-        .describe('The chosen energy-level factor, the grid value with the least objective.'),
+      factor: z.number().describe('The chosen energy-level factor, the grid value with the least objective.'),
       grid: z.array(z.number()).describe('The energy-level factors tried, one fit each.'),
       objective: z
         .array(z.number().nullable())
         .describe(
           'Per grid value, the median of |ln(model peak / printed pressure)| over the same rows at every value that takes part: the training rows that print a pressure in bar and have a model peak at every such value, so only rows of powders fitted at all of them. A value takes part when at least 90 % of the powders fitted at any value are fitted at it; null where it does not.',
         ),
-      pressureRows: count.describe(
-        'Rows of the objective, the same at every factor that takes part.',
-      ),
+      pressureRows: count.describe('Rows of the objective, the same at every factor that takes part.'),
       priors: z
         .object({ own: count, byBase: count, pooled: count })
         .describe(

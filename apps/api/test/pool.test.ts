@@ -20,9 +20,7 @@ const pool = (options: Partial<PoolOptions> = {}) =>
   createPool({ filename, workerCount: 1, maxQueue: 4, timeoutMs: 5000, ...options })
 /** Resolves when the newest worker starts its task (spin-worker's `started` message). */
 const started = () =>
-  new Promise<void>((resolve) =>
-    workers.at(-1)?.on('message', (m: { started?: boolean }) => m.started && resolve()),
-  )
+  new Promise<void>((resolve) => workers.at(-1)?.on('message', (m: { started?: boolean }) => m.started && resolve()))
 
 describe('createPool', () => {
   it('stops a running task at the deadline and keeps the main thread free', async () => {
@@ -30,9 +28,7 @@ describe('createPool', () => {
     await p.run({})
     const spin = p.run({ spin: 60_000 }).catch((e) => e)
     // the main thread takes the worker's message while the task still spins
-    expect(await Promise.race([started().then(() => 'free'), spin.then(() => 'settled')])).toBe(
-      'free',
-    )
+    expect(await Promise.race([started().then(() => 'free'), spin.then(() => 'settled')])).toBe('free')
     const error = await spin
     expect(error).toBeInstanceOf(ComputeTimeout)
     expect(error.message).toBe('computation did not finish within 1000 ms')

@@ -19,11 +19,7 @@ test('a save through the page creates rangefoundry-user-data at version 1 with t
   // leaving the field keeps the typed name as a user manufacturer
   await field.blur()
   await expect
-    .poll(async () =>
-      (await storedContent(page)).records.filter(
-        (r: { kind: string }) => r.kind === 'manufacturer',
-      ),
-    )
+    .poll(async () => (await storedContent(page)).records.filter((r: { kind: string }) => r.kind === 'manufacturer'))
     .toMatchObject([{ kind: 'manufacturer', name: 'Layout', data: { origin: 'user' } }])
   const layout = await page.evaluate(async (name) => {
     const db: IDBDatabase = await new Promise((ok, no) => {

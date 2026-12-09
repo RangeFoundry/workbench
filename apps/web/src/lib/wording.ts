@@ -10,5 +10,4 @@ export type Worded = (i18n: I18n) => string
 export const verbatim = (text: string) => ({ verbatim: text })
 
 /** The text of `w` in the language of `i18n` (`useLingui()`). */
-export const sayLingui = (i18n: I18n, w: LinguiWording): string =>
-  'id' in w ? i18n._(w) : w.verbatim
+export const sayLingui = (i18n: I18n, w: LinguiWording): string => ('id' in w ? i18n._(w) : w.verbatim)

@@ -7,10 +7,7 @@ import { searchOf } from '../-search.ts'
 export const Route = createFileRoute('/bullets/compare')({
   validateSearch: searchOf('ids'),
   head: () =>
-    listHead(
-      'Compare bullets',
-      'Two to four bullets side by side: dimensions, ballistic coefficients and drawings.',
-    ),
+    listHead('Compare bullets', 'Two to four bullets side by side: dimensions, ballistic coefficients and drawings.'),
   component: BulletComparePage,
 })
 
