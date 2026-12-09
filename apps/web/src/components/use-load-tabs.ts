@@ -119,6 +119,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   live.current = { load, tabs, active, unsaved }
   /** A Save of Save and close is under way, settled when it ends: the File menu writes its result into the load shown, so no other load is shown meanwhile. */
   const saving = useRef<Promise<void>>(undefined)
+  /** The saved load of the closed tab that Undo opens again, whose rename or delete withdraws the Undo. */
+  const undoRecord = useRef<string>(undefined)
 
   const titles = tabTitles(tabs.map((tb) => (tb.key === active ? load.name : (tb.title?.(t) ?? t('New load')))))
   /** Waiters for the next committed render, so the File menu and `live` hold what the last update set. */
@@ -179,14 +181,15 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     install(target)
   }
 
-  /** Adds `tab` and shows it; a shown load with nothing in it is replaced instead. */
+  /** Adds `tab` and shows it, false while a save holds the shown load; a shown load with nothing in it is replaced instead. */
   function add(tab: Tab) {
-    if (saving.current) return
+    if (saving.current) return false
     const { load, unsaved, active } = live.current
     const current = snapshot()
     const empty = load.fresh && !unsaved && !current.recordId
     setTabs((ts) => (empty ? ts.filter((tb) => tb.key !== active) : replace(ts, current)).concat(tab))
     install(tab)
+    return true
   }
 
   const newTab = () => add(blank())
@@ -213,8 +216,8 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     }
     // a record still loading has not yet cleared what it replaces (a picked bullet's typed BC)
     while (live.current.load.recordsPending) await nextCommit()
-    // the user may have moved on while the records loaded: Save would write that load
-    if (live.current.active !== key) return { saved: false }
+    // the user may have moved on while the records loaded, or confirmed another Save and close: Save would write that load, or twice
+    if (live.current.active !== key || saving.current) return { saved: false }
     let ended = () => {}
     saving.current = new Promise<void>((done) => {
       ended = done
@@ -267,6 +270,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     if (shown && !next) return
     setTabs((ts) => ts.filter((tb) => tb.key !== key))
     if (shown && next) install(next)
+    undoRecord.current = closed.recordId
     offerUndo(
       (t) => t('Closed {title}.', { title }),
       () => reopen(closed, at),
@@ -307,7 +311,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
 
   /** A saved load was deleted from the browser: its tab goes, or the shown load becomes unsaved work. */
   function deleted(id: string) {
-    withdrawUndo(tabsUndo)
+    if (undoRecord.current === id) withdrawUndo(tabsUndo)
     setTabs((ts) => ts.filter((tb) => tb.key === live.current.active || tb.recordId !== id))
     const menu = live.current.load.fileMenu.current
     if (menu?.id() === id) menu.restore({ initial: '', unsaved: true })
@@ -316,7 +320,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   /** A saved load was renamed in the list: the tab that holds it takes the name, the name is no change. */
   function renamed(id: string, name: string) {
     // an Undo would bring the closed tab back under its old name
-    withdrawUndo(tabsUndo)
+    if (undoRecord.current === id) withdrawUndo(tabsUndo)
     const { load, active } = live.current
     const menu = load.fileMenu.current
     if (menu?.id() === id) {

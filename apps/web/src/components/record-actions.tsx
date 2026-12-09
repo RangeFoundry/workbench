@@ -194,9 +194,10 @@ export function DesignHandoff({
     }
     e.preventDefault()
     const link = e.currentTarget
+    const to = link.href
     void flush().then((ok) => {
-      // a designer left meanwhile: its link must not override where the user went
-      if (!ok || !link.isConnected) return
+      // a designer left or shows another record meanwhile: its link must not override where the user went
+      if (!ok || !link.isConnected || link.href !== to) return
       written.current = true
       link.click()
     })

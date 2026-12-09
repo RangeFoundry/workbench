@@ -74,5 +74,5 @@ export const kindLabels: Record<TableKind, Message> = {
 /** Why no kind is suggested for a table, and what to do instead, in the language of `t`. */
 export const kindRefusalText = (t: Translator['t']) =>
   t(
-    'These columns are not bullets, powders or cartridges. Pick the kind by hand, or use a table with headers such as Name, Diameter, Weight. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
+    'The kind of this table was not recognized. Pick the kind by hand, or use a table with headers such as Name, Diameter, Weight. A chronograph file belongs to a load: add it in the Chrono tab of the workbench.',
   )

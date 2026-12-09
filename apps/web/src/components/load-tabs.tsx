@@ -312,7 +312,8 @@ export function LoadTabs({
   onClose: (key: string) => unknown
   /** Moves a tab to an index of the list without it. */
   onMove: (key: string, to: number) => void
-  onNew: () => void
+  /** False when no new load opened. */
+  onNew: () => boolean
   onList: () => void
   /** The export reminder is due. */
   due: boolean
@@ -325,11 +326,12 @@ export function LoadTabs({
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [said, setSaid] = useState('')
-  /** Opens a new load; the status clears first, so a second one is announced too. */
+  /** Opens a new load, false when none opened; the status clears first, so a second one is announced too. */
   const startNew = () => {
-    onNew()
+    if (!onNew()) return false
     setSaid('')
     requestAnimationFrame(() => setSaid(t('New load is open')))
+    return true
   }
   const switcher = useRef<HTMLButtonElement>(null)
   const strip = useRef<HTMLDivElement>(null)
@@ -455,9 +457,8 @@ export function LoadTabs({
             size={controlSize.row.button}
             leftSection={<Plus size={14} aria-hidden="true" />}
             onClick={() => {
-              leaving.current = true
+              leaving.current = startNew()
               setMenu(false)
-              startNew()
             }}
           >
             {t('New load')}

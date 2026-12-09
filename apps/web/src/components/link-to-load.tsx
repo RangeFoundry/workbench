@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react'
 import { Button, NativeSelect, Stack, Text } from '@mantine/core'
 import { ladderStepKinds, toSi, userRecord } from '@rangefoundry/schema'
-import { useState } from 'react'
-import { usePageHost } from '@/platform/page-host.tsx'
+import { useContext, useState } from 'react'
+import { OpenRangeTarget } from '@/platform/page-host.tsx'
 import { storedRecords, updateRecord } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import { type Attach, attachToStored, type StepKey, savedSteps } from '../lib/ladder-records.ts'
@@ -30,7 +30,7 @@ export function LinkToLoad({ attach, what }: { attach: Attach; what: string }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
   const { system } = useUnits()
-  const host = usePageHost()?.rangeTarget
+  const host = useContext(OpenRangeTarget)
   const [opened, setOpened] = useState(false)
   const [targets, setTargets] = useState<Target[]>()
   const [loadId, setLoadId] = useState<string>()

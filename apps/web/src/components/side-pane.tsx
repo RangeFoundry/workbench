@@ -14,12 +14,12 @@ import { useTranslation } from '../i18n/language.ts'
 import { whenAllowed } from '../lib/navigation-guard.ts'
 import { basePath } from '../platform/build-env.ts'
 import { useRouter } from '../platform/navigation.ts'
-import { PageHostProvider, type RangeTarget, type UsedKind } from '../platform/page-host.tsx'
+import { PageHostProvider, type UsedKind } from '../platform/page-host.tsx'
 import { pageAt } from '../routes/-pages.tsx'
 import { focusBack } from './focus-back.ts'
 
 /** The record, list, session or groups page that an app link of the workbench opens beside it, drawn in place: `onClickCapture` goes on the element whose links open it, `pane` after it. */
-export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled: boolean, rangeTarget?: RangeTarget) {
+export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled: boolean) {
   const router = useRouter()
   const [href, setHref] = useState<string>()
   const opener = useRef<HTMLElement | null>(null)
@@ -67,9 +67,7 @@ export function useSidePane(onUse: (kind: UsedKind, id: string) => void, enabled
     },
     [enabled],
   )
-  const pane = href && (
-    <SidePane href={href} navigate={navigate} close={close} failed={leave} onUse={onUse} rangeTarget={rangeTarget} />
-  )
+  const pane = href && <SidePane href={href} navigate={navigate} close={close} failed={leave} onUse={onUse} />
   return { pane, onClickCapture }
 }
 
@@ -88,7 +86,6 @@ function SidePane({
   close,
   failed,
   onUse,
-  rangeTarget,
 }: {
   href: string
   navigate: (href: string) => void
@@ -96,7 +93,6 @@ function SidePane({
   /** A page that cannot be drawn here, such as a record that does not exist, opens as the page itself. */
   failed: (href: string) => void
   onUse: (kind: UsedKind, id: string) => void
-  rangeTarget: RangeTarget | undefined
 }) {
   const { t } = useTranslation()
   const ref = useRef<HTMLElement>(null)
@@ -118,7 +114,7 @@ function SidePane({
   useEffect(() => {
     if (shown) ref.current?.focus()
   }, [shown])
-  const host = useMemo(() => ({ href, navigate, onUse, rangeTarget }), [href, navigate, onUse, rangeTarget])
+  const host = useMemo(() => ({ href, navigate, onUse }), [href, navigate, onUse])
   // also with the focus lost to the body, as when an action the focus was on goes away
   useEffect(() => {
     const escape = (event: globalThis.KeyboardEvent) => {

@@ -954,6 +954,8 @@ function FileMenuOf<K extends UserRecordKind>({
   const handle = useRef<FileSystemFileHandle | undefined>(undefined)
   /** The record's saved time as this tab last opened or saved it. */
   const known = useRef<string | undefined>(undefined)
+  /** Counts the records shown in turn: a browser save that ends after another is shown leaves that one's state alone. */
+  const shown = useRef(0)
   const [saved, setSaved] = useState<{ file: string; json: string }>()
   const tr = useTranslation()
   const host = usePageHost()
@@ -1071,6 +1073,7 @@ function FileMenuOf<K extends UserRecordKind>({
     () => ({
       startNew(next?: unknown, then?: () => unknown) {
         const start = () => {
+          shown.current++
           id.current = undefined
           handle.current = undefined
           known.current = undefined
@@ -1099,6 +1102,8 @@ function FileMenuOf<K extends UserRecordKind>({
         unsaved: latest.current.unsaved,
       }),
       restore(state) {
+        shown.current++
+        setChangedAt(new Date().toISOString())
         id.current = state.id
         handle.current = state.handle
         known.current = state.known
@@ -1222,11 +1227,13 @@ function FileMenuOf<K extends UserRecordKind>({
 
   /** The browser record, no file; a refusal is shown with Export as the way out. */
   async function saveInBrowser() {
+    const at = shown.current
     const prepared = await prepareSave(false)
     if (!prepared) return
     const { record } = prepared
     const stored = await storedRecord(record.id).catch(() => undefined)
     if (!(await newerGuard(() => known.current, t)(stored?.saved))) return keptNewer()
+    if (shown.current !== at) return
     // a store that wrote the load and then failed: a retry writes the same record, not a second one
     id.current = record.id
     try {
@@ -1239,6 +1246,7 @@ function FileMenuOf<K extends UserRecordKind>({
         }),
       )
     }
+    if (shown.current !== at) return
     known.current = record.saved
     setSaved({ file: `${name} (browser)`, json: keyOf(data, nameKey ?? '') })
     void noteStorage()
@@ -1289,6 +1297,7 @@ function FileMenuOf<K extends UserRecordKind>({
       onStored?.()
     }
     onOpen(record.data as Of<K>['data'], record.name, record)
+    shown.current++
     id.current = undefined
     handle.current = undefined
     known.current = undefined
@@ -1441,6 +1450,7 @@ function FileMenuOf<K extends UserRecordKind>({
     await keepLinked(record, carried)
     carriedMakers.current = makerRecordsOf(record, carried)
     onOpen(record.data as Of<K>['data'], record.name, record)
+    shown.current++
     id.current = record.id
     handle.current = opened
     known.current = record.saved
