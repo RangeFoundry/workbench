@@ -1,5 +1,7 @@
 import { type Load, load } from '@rangefoundry/schema'
+import { msg } from '../i18n/translate.ts'
 import { newId } from './new-id.ts'
+import { WordedError } from './worded-error.ts'
 
 /** The File menu state a draft tab keeps; a file handle does not survive a reload. */
 type DraftFile = {
@@ -78,6 +80,29 @@ export function keepLoadDraft(key: string, draft: LoadDraft): boolean {
   } catch {
     return false
   }
+}
+
+const draftGone = msg('This unsaved load is no longer open in the workbench.')
+
+/** This page's own draft (`key`, from {@link claimDraftKey}), none when it holds no tab or a tab this version cannot read. */
+export function ownDraft(key: string): LoadDraft | undefined {
+  try {
+    return readable(localStorage.getItem(key))
+  } catch {
+    return undefined
+  }
+}
+
+/** Changes the load of tab `index` of this page's own draft, the other tabs and fields kept as written; throws when that tab is gone or the browser refuses. */
+export function changeDraftLoad(key: string, index: number, change: (l: Load) => Load): Load {
+  const stored = localStorage.getItem(key)
+  const tab = readable(stored)?.tabs[index]
+  if (!tab || stored === null) throw new WordedError((t) => t(draftGone))
+  const next = load.parse(change(tab.data))
+  const d = JSON.parse(stored) as { tabs: { data: unknown }[] }
+  ;(d.tabs[index] as { data: unknown }).data = next
+  localStorage.setItem(key, JSON.stringify(d))
+  return next
 }
 
 /** The tab count of a stored draft as written, -1 when it is no draft. */

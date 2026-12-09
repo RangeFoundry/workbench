@@ -136,12 +136,55 @@ export function StepRecordControls() {
 /** One step's range record on the workbench: chronograph strings, group, pressure signs, conditions, date and note, kept in the load. */
 export function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation()
-  const { ok, steps, stepValue, select, ladderRecords, setLadderRecords } = useResult()
-  const key = ok && stepKeyAt(ok, ok.selected)
-  const step = ok && steps[ok.selected]
+  const { ok, steps, stepValue, select, ladderRecords, setLadderRecords, system } = useResult()
+  const key = (ok && steps[ok.selected] && stepKeyAt(ok, ok.selected)) || undefined
   const runnable = steps.filter((s) => s.body)
   return (
-    <Drawer.Root opened={opened && !!key} onClose={onClose} position="right" size="md">
+    <RecordDrawer
+      opened={opened}
+      onClose={onClose}
+      stepKey={key}
+      record={key && recordAt(ladderRecords, key)}
+      change={(f) => key && setLadderRecords((rs) => withRecord(rs, key, f))}
+      system={system}
+    >
+      {ok && runnable.length > 1 && (
+        <NativeSelect
+          label={t('Step')}
+          size={controlSize.bar.input}
+          data={runnable.map((s) => ({
+            value: String(s.n - 1),
+            label: t('Step {label}, {value}', { label: s.label, value: stepValue(s) }),
+          }))}
+          value={String(ok.selected)}
+          onChange={(e) => select(Number(e.currentTarget.value))}
+        />
+      )}
+    </RecordDrawer>
+  )
+}
+
+/** A step's range record in a side panel, on the workbench and in Range mode; `children` choose the step. */
+export function RecordDrawer({
+  opened,
+  onClose,
+  stepKey,
+  record,
+  change,
+  system,
+  children,
+}: {
+  opened: boolean
+  onClose: () => void
+  stepKey: StepKey | undefined
+  record: LadderRecord | undefined
+  change: Change
+  system: UnitSystem
+  children?: ReactNode
+}) {
+  const { t } = useTranslation()
+  return (
+    <Drawer.Root opened={opened && !!stepKey} onClose={onClose} position="right" size="md">
       <Drawer.Overlay />
       <Drawer.Content className="step-panel">
         {/* a div: a second <header> beside the site header would be another banner landmark */}
@@ -150,20 +193,9 @@ export function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose
           <Drawer.CloseButton aria-label={t('Close the range record')} />
         </Drawer.Header>
         <Drawer.Body>
-          {ok && key && step && (
+          {stepKey && (
             <Stack gap="md">
-              {runnable.length > 1 && (
-                <NativeSelect
-                  label={t('Step')}
-                  size={controlSize.bar.input}
-                  data={runnable.map((s) => ({
-                    value: String(s.n - 1),
-                    label: t('Step {label}, {value}', { label: s.label, value: stepValue(s) }),
-                  }))}
-                  value={String(ok.selected)}
-                  onChange={(e) => select(Number(e.currentTarget.value))}
-                />
-              )}
+              {children}
               <Text size="sm" c="dimmed">
                 {t(
                   'What you measured and saw at the range for this step, saved with the load. The simulated values stay apart: simulation, not load data.',
@@ -171,9 +203,10 @@ export function StepRecordDrawer({ opened, onClose }: { opened: boolean; onClose
               </Text>
               <StepForm
                 // a step of its own starts its fields afresh
-                key={`${key.kind} ${key.value}`}
-                record={recordAt(ladderRecords, key)}
-                change={(f) => setLadderRecords((rs) => withRecord(rs, key, f))}
+                key={`${stepKey.kind} ${stepKey.value}`}
+                record={record}
+                change={change}
+                system={system}
               />
             </Stack>
           )}
@@ -191,9 +224,16 @@ export function setField<K extends keyof LadderRecord>(r: LadderRecord, field: K
   return (value === undefined ? rest : { ...rest, [field]: value }) as LadderRecord
 }
 
-function StepForm({ record, change }: { record: LadderRecord | undefined; change: Change }) {
+function StepForm({
+  record,
+  change,
+  system,
+}: {
+  record: LadderRecord | undefined
+  change: Change
+  system: UnitSystem
+}) {
   const { t } = useTranslation()
-  const { system } = useResult()
   return (
     <>
       <TextInput

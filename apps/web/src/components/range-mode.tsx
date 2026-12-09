@@ -1,37 +1,30 @@
-import { Button, Group, NativeSelect, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/core'
-import { toSi } from '@rangefoundry/schema'
-import { Camera, Delete as DeleteIcon, Gauge, Trash } from 'lucide-react'
+import { Button, Group, NativeSelect, Text, TextInput } from '@mantine/core'
+import { Camera, Gauge, Trash } from 'lucide-react'
+import { useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
-import { decimalMark, formatNumber, plainNumber } from '../i18n/number.ts'
-import type { Translator } from '../i18n/translate.ts'
+import { dayText } from '../lib/dates.ts'
+import { recordAt, sameStep, savedSteps, withRecord } from '../lib/ladder-records.ts'
 import { openOnWorkbench } from '../lib/open-loads.ts'
-import type { RangeStep } from '../lib/range-entry.ts'
-import { loadSummary, rangeStats } from '../lib/range-entry.ts'
-import { type UnitSystem, withUnit } from '../lib/units.ts'
+import { loadSummary } from '../lib/range-entry.ts'
+import { stepText } from '../lib/range-loads.ts'
 import englishMessages from '../locales/en/components/range-mode.json' with { type: 'json' }
 import { BarCount, PageBar } from './page-bar.tsx'
 import { EmptyNote, Message } from './states.tsx'
+import { RecordDrawer } from './step-record.tsx'
 import { useOnline, useRangeMode } from './use-range-mode.ts'
+import { RangeEntry } from './workbench-range.tsx'
 
 loadEnglish(englishMessages)
 
 /** The smallest side of a control on this page, px (WCAG 2.2 criterion 2.5.5). */
 const target = 44
 
-const padKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0'] as const
+type Range = ReturnType<typeof useRangeMode>
 
-/** `+1`, `0`, `−2` as a ladder step's name next to its charge. */
-function stepName(step: RangeStep, system: UnitSystem, t: Translator['t']) {
-  const charge = step.charge === undefined ? undefined : toSi('mass', step.charge)
-  const text = charge === undefined ? t('Load as saved') : withUnit('charge', system, charge)
-  if (step.offset === undefined || step.offset === 0) return text
-  return `${text} (${step.offset > 0 ? '+' : '−'}${plainNumber(Math.abs(step.offset))})`
-}
-
-/** The offer to add the session's rounds to the firearm's count: the button names the number it adds. */
-function RoundCount({ r }: { r: ReturnType<typeof useRangeMode> }) {
+/** The offer to add the day's rounds to the firearm's count: the button names the number it adds. */
+function RoundCount({ r }: { r: Range }) {
   const { t, tn } = useTranslation()
   const offer = r.roundOffer
   if (!offer) return null
@@ -67,26 +60,25 @@ function RoundCount({ r }: { r: ReturnType<typeof useRangeMode> }) {
   )
 }
 
-/** A velocity with its unit, n/a without one. */
-const velocityText = (ms: number | undefined, system: UnitSystem, t: Translator['t']) =>
-  ms === undefined ? t('n/a') : `${formatNumber(system.velocity.fromSi(ms), 1)} ${system.velocity.symbol}`
-
-/** The saved load to enter shots for, and what its name in the select may cut: its components. */
-function LoadChoice({ r }: { r: ReturnType<typeof useRangeMode> }) {
+/** The load to enter shots for, the workbench's unsaved ones first, and what its name in the select may cut: its components. */
+function LoadChoice({ r }: { r: Range }) {
   const { t } = useTranslation()
   if (!r.loads?.length) return null
   const summary = r.load ? loadSummary(r.load.data, r.nameOf ?? (() => undefined), r.system, t) : []
   return (
     <div>
       <NativeSelect
-        label={t('Saved load')}
+        label={t('Load')}
         size="lg"
         title={r.load?.name}
-        value={r.loadId ?? ''}
+        value={r.load?.value ?? ''}
         onChange={(e) => r.choose(e.currentTarget.value || undefined)}
         data={[
           { value: '', label: t('Choose a load'), disabled: true },
-          ...r.loads.map((l) => ({ value: l.id, label: l.name })),
+          ...r.loads.map((l) => ({
+            value: l.value,
+            label: l.draft === undefined ? l.name : t('{name}, unsaved', { name: l.name }),
+          })),
         ]}
       />
       {r.load && (
@@ -104,18 +96,70 @@ function LoadChoice({ r }: { r: ReturnType<typeof useRangeMode> }) {
   )
 }
 
+/** The step records of this browser's loads by the day they were fired, newest first; one opens its load and step here. */
+function RangeDays({ r }: { r: Range }) {
+  const { t, tn } = useTranslation()
+  if (r.days.length === 0) return null
+  return (
+    <section aria-labelledby="range-days">
+      <Text id="range-days" component="h2" fw={600}>
+        {t('Range days')}
+      </Text>
+      {r.days.map(({ date, steps }) => (
+        <section key={date} aria-label={dayText(date)}>
+          <Text component="h3" size="sm" fw={600} mt="xs">
+            {dayText(date)}
+          </Text>
+          <ul className="range-days">
+            {steps.map(({ load, record }) => {
+              const at = savedSteps(load.data).findIndex((k) => sameStep(k, record))
+              const shots = (record.strings ?? []).reduce((n, s) => n + s.shots.length, 0)
+              const text = tn(shots, '{load}, {step}: {count} shot', '{load}, {step}: {count} shots', {
+                load: load.name,
+                step: stepText(record, r.system),
+              })
+              const current = load.value === r.load?.value && at === r.selected
+              return (
+                <li key={`${load.value} ${record.kind} ${record.value}`}>
+                  {at < 0 ? (
+                    <Text size="sm">{t('{text} (not a step of the ladder now)', { text })}</Text>
+                  ) : (
+                    <Button
+                      variant={current ? 'light' : 'subtle'}
+                      justify="start"
+                      fullWidth
+                      mih={target}
+                      aria-current={current || undefined}
+                      onClick={() => {
+                        r.choose(load.value, at)
+                        window.scrollTo({ top: 0 })
+                      }}
+                    >
+                      {text}
+                    </Button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+    </section>
+  )
+}
+
 /** The unsaved loads of closed workbench tabs: Save and open makes one a saved load here, Delete drops it after asking. */
-function DraftList({ r }: { r: ReturnType<typeof useRangeMode> }) {
+function DraftList({ r }: { r: Range }) {
   const { t } = useTranslation()
   if (r.loadDrafts.length === 0) return null
   return (
     <section aria-labelledby="range-drafts">
       <Text id="range-drafts" fw={600}>
-        {t('Drafts in this browser')}
+        {t('Drafts of closed workbench tabs')}
       </Text>
-      <Stack gap="xs" mt="xs">
+      <div className="range-actions">
         {r.loadDrafts.map((d) => (
-          <Group key={`${d.key} ${d.index}`} gap="xs" data-draft>
+          <Group key={`${d.key} ${d.index}`} gap="xs" data-draft w="100%">
             <Text style={{ flex: '1 1 8rem', overflowWrap: 'anywhere' }}>{d.tab.name}</Text>
             <Button variant="default" mih={target} onClick={() => void r.openDraft(d)}>
               {t('Save and open')}
@@ -131,45 +175,60 @@ function DraftList({ r }: { r: ReturnType<typeof useRangeMode> }) {
             </Button>
           </Group>
         ))}
-      </Stack>
+      </div>
     </section>
   )
 }
 
-/** The count, mean, SD and ES of the step's shots, above the number pad. */
-function RangeStats({ r, step }: { r: ReturnType<typeof useRangeMode>; step: string }) {
+/** The links and actions under the entry: the rest of the step's record, the round count, the photo tool and the workbench. */
+function RangeLinks({ r }: { r: Range }) {
   const { t } = useTranslation()
-  const stats = rangeStats(r.string)
-  if (!stats) return null
-  const shown = (ms: number | undefined) => velocityText(ms, r.system, t)
+  const [panel, setPanel] = useState(false)
+  const key = r.steps[r.selected]?.key
+  const load = r.load
+  if (!load) return null
   return (
-    <section aria-label={t('Statistics, {step}', { step })}>
-      <dl
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'auto 1fr',
-          gap: '0 var(--mantine-spacing-md)',
-          margin: 0,
-        }}
-      >
-        <div style={{ display: 'contents' }}>
-          <dt>{t('Shots counted')}</dt>
-          <dd style={{ margin: 0 }}>{plainNumber(stats.count)}</dd>
-        </div>
-        <div style={{ display: 'contents' }}>
-          <dt>{t('Mean')}</dt>
-          <dd style={{ margin: 0 }}>{shown(stats.mean)}</dd>
-        </div>
-        <div style={{ display: 'contents' }}>
-          <dt>{t('SD')}</dt>
-          <dd style={{ margin: 0 }}>{shown(stats.standardDeviation)}</dd>
-        </div>
-        <div style={{ display: 'contents' }}>
-          <dt>{t('ES')}</dt>
-          <dd style={{ margin: 0 }}>{shown(stats.extremeSpread)}</dd>
-        </div>
-      </dl>
-    </section>
+    <>
+      {r.problem && <Message severity="error">{r.problem}</Message>}
+      <div role="status" aria-live="polite">
+        {r.saved}
+      </div>
+      <RoundCount r={r} />
+      <div className="range-actions">
+        <Button variant="default" mih={target} onClick={() => setPanel(true)}>
+          {t('Group, date and note')}
+        </Button>
+        <Button
+          component={Link}
+          href="/groups"
+          variant="default"
+          mih={target}
+          leftSection={<Camera aria-hidden="true" />}
+        >
+          {t('Shot groups for a target photo')}
+        </Button>
+        <Button
+          component={Link}
+          href="/workbench"
+          variant="default"
+          mih={target}
+          onClick={(e) => load.id && openOnWorkbench(load.id, e)}
+        >
+          {t('Open the load in the workbench')}
+        </Button>
+        <Button component={Link} href="/session" variant="default" mih={target}>
+          {t('Session summary')}
+        </Button>
+      </div>
+      <RecordDrawer
+        opened={panel}
+        onClose={() => setPanel(false)}
+        stepKey={key}
+        record={key && recordAt(r.records, key)}
+        change={(f) => key && r.setRecords((rs) => withRecord(rs, key, f))}
+        system={r.system}
+      />
+    </>
   )
 }
 
@@ -177,9 +236,6 @@ export function RangeMode() {
   const { t } = useTranslation()
   const r = useRangeMode()
   const online = useOnline()
-  const { system } = r
-  const unit = system.velocity.symbol
-  const shown = (ms: number | undefined) => velocityText(ms, system, t)
 
   return (
     <>
@@ -188,13 +244,13 @@ export function RangeMode() {
         translated
         status={<BarCount>{online ? t('Online') : t('Offline, saved on this device')}</BarCount>}
       />
-      <Stack gap="md" maw="32rem" mx="auto" py="md" px="md">
+      <div className="range-view range-page">
         {r.failure && <Message severity="error">{r.failure}</Message>}
         {r.loads?.length === 0 && r.loadDrafts.length === 0 && (
           <EmptyNote
             icon={<Gauge size={32} aria-hidden="true" />}
-            title={t('No saved loads in this browser')}
-            description={t('Save a load in the workbench while online, then open it here.')}
+            title={t('No load in this browser yet')}
+            description={t('Start a load in the workbench, then enter its shots here, online or offline.')}
             action={
               <Button component={Link} href="/workbench" mih={target}>
                 {t('Open the workbench')}
@@ -203,192 +259,25 @@ export function RangeMode() {
           />
         )}
         <LoadChoice r={r} />
-        <DraftList r={r} />
-        {r.load && r.step && (
-          <>
-            <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend className="visually-hidden">{t('Ladder step')}</legend>
-              {/* cells of one width, so the steps line up whatever their number */}
-              <div
-                className="range-steps"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(7rem, 1fr))',
-                  gap: 'var(--mantine-spacing-xs)',
-                }}
-              >
-                {r.steps.map((s) => (
-                  <Button
-                    key={s.key}
-                    variant={s.key === r.step?.key ? 'filled' : 'default'}
-                    aria-pressed={s.key === r.step?.key}
-                    mih={target}
-                    miw={target}
-                    onClick={() => r.chooseStep(s.key)}
-                  >
-                    {stepName(s, system, t)}
-                  </Button>
-                ))}
-              </div>
-            </fieldset>
-            <RangeStats r={r} step={stepName(r.step, system, t)} />
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                void r.add()
-              }}
-            >
-              <Stack gap="sm">
-                <TextInput
-                  label={t('Velocity ({unit})', { unit })}
-                  size="lg"
-                  inputMode="none"
-                  autoComplete="off"
-                  enterKeyHint="done"
-                  value={r.entry}
-                  onChange={(e) => r.setEntry(e.currentTarget.value)}
-                />
-                <SimpleGrid cols={3} spacing="xs" aria-label={t('Number pad')} role="group">
-                  {padKeys.map((key) => {
-                    // the decimal key writes the mark of the language shown
-                    const k = key === '.' ? decimalMark() : key
-                    return (
-                      <Button key={key} type="button" variant="default" h={56} fz="xl" onClick={() => r.append(k)}>
-                        {k}
-                      </Button>
-                    )
-                  })}
-                  <Button type="button" variant="default" h={56} aria-label={t('Delete last digit')} onClick={r.erase}>
-                    <DeleteIcon size={24} aria-hidden="true" />
-                  </Button>
-                </SimpleGrid>
-                <Button type="submit" h={56} fz="lg" disabled={r.saving || r.entry.trim() === ''}>
-                  {t('Add shot')}
-                </Button>
-              </Stack>
-            </form>
-            <div role="status" aria-live="polite">
-              {r.saved}
-            </div>
-            {r.problem && <Message severity="error">{r.problem}</Message>}
-            <section aria-label={t('Shots of this step')}>
-              <Text component="h2" fw={600} mb="xs">
-                {t('Shots, {step}', { step: stepName(r.step, system, t) })}
-              </Text>
-              {(r.string?.shots.length ?? 0) === 0 && <Text>{t('No shot entered yet.')}</Text>}
-              <ol style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {r.string?.shots.map((shot, k) => (
-                  // shots have no id: the position in the string is the key
-                  // oxlint-disable-next-line react/no-array-index-key -- shots are only appended
-                  <li key={k}>
-                    <Group justify="space-between" wrap="nowrap">
-                      <Text td={shot.excluded ? 'line-through' : undefined}>
-                        {plainNumber(k + 1)}: {shown(shot.velocity.value)}
-                        {shot.excluded && <span className="visually-hidden"> {t('(excluded)')}</span>}
-                      </Text>
-                      <Button
-                        variant={shot.excluded ? 'filled' : 'default'}
-                        aria-pressed={!!shot.excluded}
-                        aria-label={t('Exclude shot {n}', { n: k + 1 })}
-                        mih={target}
-                        miw={target}
-                        onClick={() => void r.exclude(k, !shot.excluded)}
-                      >
-                        {t('Exclude')}
-                      </Button>
-                    </Group>
-                  </li>
-                ))}
-              </ol>
-            </section>
-            <section aria-label={t('Conditions and note')}>
-              <Text component="h2" fw={600} mb="xs">
-                {t('Conditions and note')}
-              </Text>
-              <Stack gap="sm">
-                {r.lastWeather && !Object.values(r.weather).some((v) => v.trim()) && (
-                  <Button
-                    variant="default"
-                    mih={target}
-                    onClick={() => r.lastWeather && void r.keep({ weather: r.lastWeather, note: r.note })}
-                  >
-                    {t('Copy the conditions of the last step')}
-                  </Button>
-                )}
-                <TextInput
-                  label={t('Air temperature ({unit})', { unit: system.temperature.symbol })}
-                  size="lg"
-                  value={r.weather.temperature}
-                  onChange={(e) =>
-                    void r.keep({
-                      weather: { ...r.weather, temperature: e.currentTarget.value },
-                      note: r.note,
-                    })
-                  }
-                />
-                <TextInput
-                  label={t('Air pressure ({unit})', { unit: system.airPressure.symbol })}
-                  size="lg"
-                  inputMode="decimal"
-                  value={r.weather.pressure}
-                  onChange={(e) =>
-                    void r.keep({
-                      weather: { ...r.weather, pressure: e.currentTarget.value },
-                      note: r.note,
-                    })
-                  }
-                />
-                <TextInput
-                  label={t('Wind speed ({unit})', { unit: system.windSpeed.symbol })}
-                  size="lg"
-                  inputMode="decimal"
-                  value={r.weather.wind}
-                  onChange={(e) =>
-                    void r.keep({
-                      weather: { ...r.weather, wind: e.currentTarget.value },
-                      note: r.note,
-                    })
-                  }
-                />
-                <Textarea
-                  label={t('Note')}
-                  size="lg"
-                  autosize
-                  minRows={2}
-                  maxLength={2000}
-                  value={r.note}
-                  onChange={(e) => void r.keep({ weather: r.weather, note: e.currentTarget.value })}
-                />
-                {(r.string?.shots.length ?? 0) === 0 && (
-                  <Text size="sm">{t('Kept with the first shot of this step.')}</Text>
-                )}
-              </Stack>
-            </section>
-            <Button
-              component={Link}
-              href="/groups"
-              variant="default"
-              mih={target}
-              leftSection={<Camera aria-hidden="true" />}
-            >
-              {t('Shot groups for a target photo')}
-            </Button>
-            <RoundCount r={r} />
-            <Button
-              component={Link}
-              href="/workbench"
-              variant="default"
-              mih={target}
-              onClick={(e) => r.load && openOnWorkbench(r.load.id, e)}
-            >
-              {t('Open the load in the workbench')}
-            </Button>
-            <Button component={Link} href="/session" variant="default" mih={target}>
-              {t('Session summary')}
-            </Button>
-          </>
+        {r.load && r.steps.length === 0 && (
+          <Text>{t('This load has no charge yet: set it in the workbench to enter shots.')}</Text>
         )}
-      </Stack>
+        {r.load && r.steps.length > 0 && (
+          <RangeEntry
+            key={r.load.value}
+            steps={r.steps}
+            selected={r.selected}
+            select={r.select}
+            records={r.records}
+            setRecords={r.setRecords}
+            system={r.system}
+          >
+            <RangeLinks r={r} />
+          </RangeEntry>
+        )}
+        <RangeDays r={r} />
+        <DraftList r={r} />
+      </div>
     </>
   )
 }

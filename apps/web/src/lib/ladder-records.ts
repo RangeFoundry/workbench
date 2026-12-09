@@ -24,7 +24,7 @@ export const stepKey = (kind: RunnableLadderKind, si: number): StepKey => ({
 })
 
 /** As the schema tells one step from another: values closer than a millionth of the stored unit. */
-const sameStep = (r: StepKey, key: StepKey) => r.kind === key.kind && Math.abs(r.value - key.value) < 1e-6
+export const sameStep = (r: StepKey, key: StepKey) => r.kind === key.kind && Math.abs(r.value - key.value) < 1e-6
 
 export const recordAt = (records: readonly LadderRecord[], key: StepKey) => records.find((r) => sameStep(r, key))
 

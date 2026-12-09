@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dropAdopted, gatherDrafts, removeDraftTab, renewDraftKey } from '../src/lib/load-draft.ts'
+import { changeDraftLoad, dropAdopted, gatherDrafts, removeDraftTab, renewDraftKey } from '../src/lib/load-draft.ts'
 
 const tab = (name: string, charge: number, file: Record<string, unknown> = {}) => ({
   name,
@@ -171,4 +171,21 @@ it('Range mode leaves a draft that an earlier version wrote while its copy was s
     async () => void stored.set('loadDraft', later),
   )
   expect([removed, stored.get('loadDraft')]).toEqual([false, later])
+})
+
+it("Range mode writes a step's shots into one tab of this tab's draft and keeps the rest as written", () => {
+  const stored = new Map([['loadDraft.a', JSON.stringify({ tabs: [tab('A', 2.8), { ...tab('B', 2.9), later: 1 }], active: 1 })]])
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => stored.get(k) ?? null,
+    setItem: (k: string, v: string) => stored.set(k, v),
+  })
+  const records = [{ kind: 'charge' as const, value: 2.9, strings: [{ shots: [{ velocity: { value: 851 } }] }] }]
+  changeDraftLoad('loadDraft.a', 1, (l) => ({ ...l, ladderRecords: records }))
+  expect(JSON.parse(stored.get('loadDraft.a') ?? '')).toEqual({
+    tabs: [tab('A', 2.8), { ...tab('B', 2.9), later: 1, data: { ...tab('B', 2.9).data, ladderRecords: records } }],
+    active: 1,
+  })
+  const before = stored.get('loadDraft.a')
+  expect(() => changeDraftLoad('loadDraft.a', 2, (l) => l)).toThrow('no longer open')
+  expect(stored.get('loadDraft.a')).toBe(before)
 })
