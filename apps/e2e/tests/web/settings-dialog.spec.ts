@@ -140,6 +140,42 @@ test('the Manufacturers section of General deletes a user manufacturer that no r
   await expect(panel).toContainText('Kept used by 1')
 })
 
+test.describe('on a touch phone', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  for (const width of [320, 390])
+    test(`at ${width} px the settings tabs are one row of 44 px targets with the selected tab in view, in English and German`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 740 })
+      await page.goto('./powders')
+      await page.getByRole('button', { name: 'Navigation', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Settings', exact: true }).click()
+      const tabs = page.getByRole('dialog').getByRole('tablist')
+      await expect(tabs).toHaveAttribute('aria-orientation', 'horizontal')
+      await tabs.getByRole('tab').last().click()
+      const check = async () => {
+        const row = await tabs.evaluate((list) => {
+          const box = list.getBoundingClientRect()
+          const all = [...list.querySelectorAll('[role="tab"]')].map((t) =>
+            t.getBoundingClientRect(),
+          )
+          const selected = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect()
+          return {
+            rows: new Set(all.map((r) => r.top)).size,
+            lowest: Math.min(...all.map((r) => r.height)),
+            inView: !!selected && selected.left >= box.left && selected.right <= box.right + 0.5,
+          }
+        })
+        expect(row).toEqual({ rows: 1, lowest: expect.any(Number), inView: true })
+        expect(row.lowest).toBeGreaterThanOrEqual(44)
+      }
+      await expect(check).toPass()
+      await showGerman(page)
+      await expect(check).toPass()
+    })
+})
+
 test('each settings tab is reached by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('./powders')

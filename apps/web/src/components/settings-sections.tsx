@@ -12,7 +12,7 @@ import {
   useMantineColorScheme,
 } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { buildLine, sourceAddress } from '@/platform/build-env.ts'
 import { chooseLanguage, type Language, languages, useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
@@ -26,6 +26,7 @@ import type { SettingsTab } from './settings-dialog.ts'
 import { setSingleKeys, useSingleKeys } from './shortcuts.tsx'
 import { UnitsForm } from './units-settings.tsx'
 import { useShowAllFields } from './use-more-fields.ts'
+import { useTabInView } from './use-tab-in-view.ts'
 import { WorkbenchDefaultsForm } from './workbench-defaults.tsx'
 import { YourDataForm } from './your-data-settings.tsx'
 
@@ -171,6 +172,8 @@ export function SettingsSections({
   const { i18n } = useLingui()
   // a build that lists no data set has no such tab
   const { listed } = useDataSets()
+  const list = useRef<HTMLDivElement>(null)
+  useTabInView(list, tab)
   return (
     <Tabs
       value={tab}
@@ -183,7 +186,10 @@ export function SettingsSections({
           : { panel: { paddingInlineStart: '1rem' }, tabLabel: { textAlign: 'left' } }
       }
     >
-      <Tabs.List aria-label={i18n._({ id: 'settingsSections.settings', message: 'Settings' })}>
+      <Tabs.List
+        ref={list}
+        aria-label={i18n._({ id: 'settingsSections.settings', message: 'Settings' })}
+      >
         <Tabs.Tab value="general">
           {i18n._({ id: 'settingsSections.general', message: 'General' })}
         </Tabs.Tab>

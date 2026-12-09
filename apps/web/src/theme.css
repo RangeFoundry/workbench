@@ -74,13 +74,15 @@
   white-space: nowrap;
 }
 
-/* one row that scrolls sideways where it is wider than the page: the current tab stays in view (library-tabs.tsx) */
-.library-tabs .mantine-Tabs-list {
+/* one row that scrolls sideways where it is wider than the page: the current tab stays in view (use-tab-in-view.ts) */
+:is(.library-tabs, .settings-dialog) .mantine-Tabs-list[data-orientation="horizontal"] {
   flex-wrap: nowrap;
   overflow-x: auto;
 }
 
-.library-tabs .mantine-Tabs-tab {
+:is(.library-tabs, .settings-dialog)
+  .mantine-Tabs-list[data-orientation="horizontal"]
+  > .mantine-Tabs-tab {
   flex: none;
   padding-inline: var(--space-xs);
 }
@@ -988,6 +990,12 @@
 .settings-dialog .mantine-Tabs-tab[data-active] {
   background: var(--accent-tint);
   font-weight: 600;
+}
+
+@media (pointer: coarse) {
+  .settings-dialog .mantine-Tabs-tab {
+    min-height: 2.75rem;
+  }
 }
 
 /* the header and the footer stay in view, only the tab area scrolls (as the safety dialog) */
