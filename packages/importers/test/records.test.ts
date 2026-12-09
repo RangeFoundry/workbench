@@ -27,7 +27,7 @@ const bulletCell = (c: string): string => {
     [/maker|hersteller/i, 'Invented Maker'],
     [/cal/i, '.308'],
     [/dia|durch/i, /mm/i.test(c) ? '7.82' : '0.308'],
-    [/gr|grain|wt|weight|gewicht|mass/i, /\bg\]|\bg$/.test(c) ? '10.9' : '168'],
+    [/gr|grain|wt|weight|gewicht|mass/i, /\bg(?:\]|$)/.test(c) ? '10.9' : '168'],
     [/len/i, '1.2'],
   ]
   return rules.find(([re]) => re.test(c))?.[1] ?? '0.45'

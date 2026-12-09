@@ -530,4 +530,34 @@ describe('plausibility warnings of published loads', () => {
     )
     expect(findings.map((f) => [f.load, f.finding])).toEqual([['a', 'start-above-max']])
   })
+
+  it('flags the one velocity that does not fit its table', () => {
+    // v = 800 m/s (m / 10 g)^-0.35 (q / 3 g)^0.55, rounded; load d's max velocity is 829 m/s, mistyped as 980
+    const rows: [string, number, number, number, number, number][] = [
+      ['a', 8, 3.0, 865, 3.3, 912],
+      ['b', 8, 3.1, 881, 3.4, 927],
+      ['c', 10, 2.8, 770, 3.1, 815],
+      ['d', 10, 2.9, 785, 3.2, 980],
+      ['e', 12, 2.6, 694, 2.9, 737],
+      ['f', 12, 2.7, 708, 3.0, 751],
+    ]
+    const table = rows.map(([id, mass, start, v1, max, v2]) =>
+      load(id, {
+        bullet: { printed: 'FMJ', mass: { value: mass, raw: `${mass} g` } },
+        charges: [
+          charge('start', start, { velocity: velocity(v1) }),
+          charge('max', max, { velocity: velocity(v2) }),
+        ],
+      }),
+    )
+    const findings = checkPublishedLoadPlausibility(
+      file(table) as unknown as PublishedLoads,
+      undefined,
+    )
+    expect(findings.map((f) => [f.load, f.finding])).toEqual([['d', 'table-inconsistent']])
+    // the max row, about 980 / 829 - 1 = +18.2 % off
+    const residual = /max velocity is ([+-][\d.]+) %/.exec(findings[0]?.message ?? '')?.[1]
+    expect(Number(residual)).toBeGreaterThan(16)
+    expect(Number(residual)).toBeLessThan(20)
+  })
 })

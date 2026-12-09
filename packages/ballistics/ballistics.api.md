@@ -849,6 +849,15 @@ export function leastSpecValue(values: readonly {
 }[], side: string, symbol: string): number | undefined;
 
 // @public
+export function limitingCharge(solved: readonly {
+    kind: ChargeTargetKind;
+    solution: ChargeSolution;
+}[]): {
+    solution: ChargeSolution;
+    limiting: number;
+};
+
+// @public
 export type LoadFileIssue = Diagnostic<'valueMissing', {
     field: string;
 }> | Diagnostic<'valueNegative', {
@@ -1085,6 +1094,7 @@ export interface PowderAxisRange {
 export interface PowderConfidence {
     basis: PowderFit['basis'];
     label: PowderFitLabel;
+    modelError: number;
     reasons: PowderConfidenceReason[];
     relativeHalfWidth: number;
 }
@@ -1105,6 +1115,7 @@ export interface PowderConfidenceRules {
     readonly correlation: number;
     readonly moderate: number;
     readonly narrowRatio: number;
+    readonly pressureModelError: number;
     readonly priorSpread: number;
     readonly tight: number;
     readonly trendRows: number;
@@ -1252,7 +1263,7 @@ export interface PowderInteriorRecord {
 }
 
 // @public
-export function powderModelValues(p: PowderInteriorRecord): Record<string, number> | undefined;
+export function powderModelValues(p: PowderInteriorRecord, barrel?: number, bullet?: StructureFields): Record<string, number> | undefined;
 
 // @public
 export type PowderParameter = 'burnRate' | 'startPressure' | 'volumeFactor' | 'energy' | 'temperatureFactor';
@@ -1570,10 +1581,12 @@ export function recordResistance(p: {
 
 // @public
 export interface RecordRun {
+    barrel?: number | undefined;
     // (undocumented)
     bullet: {
         mass: number;
         lengthMm?: number | undefined;
+        construction?: StructureFields | undefined;
     };
     cartridge: CartridgeSpecs;
     charge: number;
@@ -2064,6 +2077,9 @@ export interface WindSegment {
     speed: number;
     vertical?: number | undefined;
 }
+
+// @public
+export function withModelError(label: PowderFitLabel): PowderFitLabel;
 
 // @public
 export type WorkbenchValueKey = InteriorValueKey | 'firearmMass' | 'bulletDiameter' | 'bulletLength' | 'bulletBcG1' | 'bulletBcG7' | 'bulletBaseLength' | 'bulletBaseDiameter' | 'bulletCavityDiameter' | 'bulletCavityDepth' | 'pmax' | 'caseLength' | 'bulkDensity';

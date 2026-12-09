@@ -7,7 +7,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      reporter: ['text-summary'],
+      reporter: ['text-summary', 'lcovonly'],
+      thresholds: { statements: 98, branches: 95, functions: 99, lines: 99 },
     },
   },
 })

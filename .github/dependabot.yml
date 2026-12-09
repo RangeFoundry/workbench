@@ -4,7 +4,7 @@
 # (.github/zizmor.yml tells zizmor, whose audit expects seven). The npm ecosystem reads pnpm-lock.yaml
 # and the catalog of pnpm-workspace.yaml. No update covers the pnpm of the workflows and images (Dependabot cannot
 # update a workspace subdirectory): bump it by hand in .github/pnpm (package.json and package-lock.json), packageManager
-# of package.json, .devcontainer/Dockerfile and CONTRIBUTING.md; tools/test/pins.test.ts compares the first three. A @mantine/* update also copies
+# of package.json, .devcontainer/tools (package.json and package-lock.json) and CONTRIBUTING.md; tools/test/pins.test.ts compares the first three. A @mantine/* update also copies
 # .claude/skills/mantine-form anew from github.com/mantinedev/skills (now at 607846dbc328b6ddc85106d8aad3c080f9f57a1d).
 version: 2
 updates:

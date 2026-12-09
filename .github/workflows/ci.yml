@@ -116,11 +116,10 @@ jobs:
       - run: pnpm run docs:check
       - run: pnpm run data:validate
       # `pnpm run api:check` in the dev container; the same oasdiff version as .devcontainer/Dockerfile
-      - run: node tools/src/openapi.ts
-        env:
-          TMPDIR: ${{ runner.temp }}
       - name: Breaking changes of the API document (oasdiff)
-        run: docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP:/doc:ro" -w /repo "$OASDIFF_IMAGE" breaking apps/api/openapi.baseline.json /doc/openapi.json --fail-on ERR
+        run: |
+          f=$(TMPDIR="$RUNNER_TEMP" node tools/src/openapi.ts)
+          docker run --rm -v "$PWD:/repo:ro" -v "$f:/doc/openapi.json:ro" -w /repo "$OASDIFF_IMAGE" breaking apps/api/openapi.baseline.json /doc/openapi.json --fail-on ERR
       - run: node tools/src/audit.ts
       # licenses of the production dependencies of the images and the generated list in NOTICE
       - run: node tools/src/licences.ts
@@ -145,6 +144,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # the merge commit's first parent is the base of the changed lines
+          fetch-depth: 2
           persist-credentials: false
       - uses: ./.github/actions/pnpm
       - run: pnpm run build
@@ -153,6 +154,15 @@ jobs:
           # unquoted on purpose: the value is several `--filter name` words
           # shellcheck disable=SC2086
           pnpm --workspace-concurrency=1 $WORKSPACES run test
+        env:
+          WORKSPACES: ${{ matrix.filter }}
+      - if: github.event_name == 'pull_request' && matrix.filter != ''
+        name: Coverage of the changed lines
+        run: |
+          BASE_SHA=$(git rev-parse HEAD^1)
+          export BASE_SHA
+          # shellcheck disable=SC2086
+          node tools/src/changed-lines.ts $WORKSPACES
         env:
           WORKSPACES: ${{ matrix.filter }}
       # The stories of packages/ui as browser tests (axe included) and the Storybook build, in the Playwright image of
@@ -358,8 +368,8 @@ jobs:
       # `pnpm run api:conformance` in the dev container; the same Schemathesis version and checks
       - name: API conformance to its document (Schemathesis)
         run: |
-          TMPDIR="$RUNNER_TEMP" node tools/src/openapi.ts
-          docker run --rm --network=host -v "$RUNNER_TEMP:/doc:ro" "$SCHEMATHESIS_IMAGE" \
+          f=$(TMPDIR="$RUNNER_TEMP" node tools/src/openapi.ts)
+          docker run --rm --network=host -v "$f:/doc/openapi.json:ro" "$SCHEMATHESIS_IMAGE" \
             run /doc/openapi.json --url http://localhost:3000 --checks not_a_server_error,status_code_conformance,content_type_conformance,response_schema_conformance
       # the docs site is no part of this job
       - name: Build the static site

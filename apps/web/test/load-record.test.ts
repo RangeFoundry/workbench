@@ -139,6 +139,13 @@ describe('toLoad', () => {
     expect(Number(query.get('bulletBaseLength'))).toBeCloseTo(0.005, 12)
   })
 
+  it('saves a typed barrel length under analysis in mm and opens it as a link key', () => {
+    const l = toLoad(parts({ values: {}, barrelLength: 0.25 }))
+    expect(l.analysis).toEqual({ barrelLength: 250 })
+    expect(loadSchema.safeParse(l).success).toBe(true)
+    expect(Number(fromLoad(l).query.get('barrel'))).toBeCloseTo(0.25, 12)
+  })
+
   it('writes no analysis for a load of references only', () => {
     const l = toLoad(parts({ values: { charge: 0.0024 } }))
     expect(l.analysis).toBeUndefined()

@@ -976,6 +976,7 @@ export const loadAnalysis: z.ZodObject<{
     overrides: z.ZodOptional<typeof analysisOverrides>;
     fromDefault: z.ZodOptional<z.ZodArray<z.ZodString>>;
     bulletBase: z.ZodOptional<typeof baseTypes>;
+    barrelLength: z.ZodOptional<z.ZodNumber>;
     ladder: z.ZodOptional<z.ZodUnion<readonly [
     z.ZodObject<{
         kind: z.ZodOptional<z.ZodEnum<z.core.util.ToEnum<'charge' | 'seating' | 'temperature'>>>;
@@ -1699,6 +1700,11 @@ export const shotGroup: z.ZodObject<{
         }>>>;
     }>>;
 }>;
+
+// @public
+export const shotgunOnly: (p: {
+    scope?: readonly string[] | undefined;
+}) => boolean;
 
 // @public
 export const shotString: z.ZodObject<{

@@ -8,7 +8,8 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       // process entry and the schema file writer, run as processes by pnpm
       exclude: ['src/bin.ts', 'src/write-json-schema.ts'],
-      reporter: ['text-summary', 'text'],
+      reporter: ['text-summary', 'text', 'lcovonly'],
+      thresholds: { statements: 95, branches: 87, functions: 97, lines: 96 },
     },
   },
 })

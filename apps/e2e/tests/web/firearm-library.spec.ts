@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { AxeBuilder } from './a11y.ts'
+import { safetyAck } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { chooseSavedLoad, fixtureLoad, loadForm } from './workbench.ts'
@@ -37,9 +38,10 @@ const status = (page: Page) => page.locator('.page-bar-status .bar-count')
 test('the firearm library searches its table, counts its firearms and offers to clear a search without a match', async ({
   page,
 }) => {
-  await page.addInitScript((store) => {
-    localStorage.setItem(store, '4')
-  }, 'safety-ack')
+  await page.addInitScript(([store, value]) => localStorage.setItem(store, value), [
+    'safety-ack',
+    safetyAck,
+  ] as const)
   await page.goto('./firearms')
   await seed(page, ['Bench rifle', 'Hunting rifle'])
   await page.reload()
@@ -123,14 +125,17 @@ test('the firearm table fits a 1280 px window with its row menu, one save status
 })
 
 test('a record link does not put its loading status in the alert line', async ({ page }) => {
-  await page.addInitScript((store) => {
-    localStorage.setItem(store, '4')
-    const seen = { loading: false }
-    Object.assign(window, { seen })
-    new MutationObserver(() => {
-      if (document.body?.innerText.includes('Loading the record')) seen.loading = true
-    }).observe(document, { subtree: true, childList: true, characterData: true })
-  }, 'safety-ack')
+  await page.addInitScript(
+    ([store, value]) => {
+      localStorage.setItem(store, value)
+      const seen = { loading: false }
+      Object.assign(window, { seen })
+      new MutationObserver(() => {
+        if (document.body?.innerText.includes('Loading the record')) seen.loading = true
+      }).observe(document, { subtree: true, childList: true, characterData: true })
+    },
+    ['safety-ack', safetyAck] as const,
+  )
   await page.goto('./firearms')
   await seed(page, ['Bench rifle'])
   await page.goto(`./firearms?record=${firearmId(0)}`)
@@ -162,9 +167,10 @@ test('the zero air and drag factor of a mount fill the trajectory form with the 
 }) => {
   test.setTimeout(90_000)
   await storeUnits(page)
-  await page.addInitScript((store) => {
-    localStorage.setItem(store, '4')
-  }, 'safety-ack')
+  await page.addInitScript(([store, value]) => localStorage.setItem(store, value), [
+    'safety-ack',
+    safetyAck,
+  ] as const)
   await page.goto('./firearms')
   await seed(page, ['Truing rifle'], {
     optics: [{ id: 'o1', kind: 'scope', name: 'Scope' }],

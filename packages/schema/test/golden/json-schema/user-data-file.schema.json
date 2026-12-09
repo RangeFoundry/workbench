@@ -3449,7 +3449,7 @@
                           "moderate",
                           "loose"
                         ],
-                        "description": "Width class of the peak-pressure range: relative half-width up to 10 %, up to 25 %, or above."
+                        "description": "Class of the larger of the relative half-width of the peak-pressure range and the held-out pressure error of the model: up to 10 %, up to 25 %, or above. A fit saved before the error counted shows no narrower than the error allows."
                       },
                       "reasons": {
                         "maxItems": 20,
@@ -4347,6 +4347,11 @@
                           "rounded-hollow-base"
                         ],
                         "description": "The base form the user chose for the bullet instead of the one of its record (`base.type`)."
+                      },
+                      "barrelLength": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Barrel length typed for this load, mm: the workbench seats with it and takes it as known for the start pressure, also where it equals an assumed length. Absent: the firearm's, else the assumed default."
                       },
                       "ladder": {
                         "anyOf": [

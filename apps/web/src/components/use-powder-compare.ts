@@ -1,5 +1,5 @@
 import type { I18n, MessageDescriptor } from '@lingui/core'
-import type { Powder } from '@rangefoundry/schema'
+import { type Powder, shotgunOnly } from '@rangefoundry/schema'
 import { useEffect, useRef, useState } from 'react'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { english, type Translator } from '../i18n/translate.ts'
@@ -12,7 +12,7 @@ import {
   type ChargeTargetResponse,
   chargeTargetBody,
 } from '../lib/charge-target.ts'
-import { notMetallic, shotgunOnly } from '../lib/complete-records.ts'
+import { notMetallic } from '../lib/complete-records.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import type { InteriorBody } from '../lib/interior-input.ts'
 import {

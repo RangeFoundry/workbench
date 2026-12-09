@@ -49,6 +49,19 @@ Checks in `apps/api/test/`: `catalogue.test.ts` (derive, build, open, files) and
 
 The budgets, tested as the best of fifteen runs after a warm-up (other test files share the CPU): the index of the public bundle from its records in under 50 ms, from the prebuilt index text in under 9 ms, a ranked page of 50 cartridges in under 5 ms. Measured on the public bundle (577 cartridges, 1,686 bullets, 248 powders, one machine): about 19 ms from the records, 3 ms from the prebuilt index (1.40 MB, the record file is 8.2 MB and read on the first `get`).
 
+`data:validate` prints the powders by coverage (`powderCoverage` in `tools/src/catalog/powder-coverage.ts`). The built-in records hold 246 powders:
+
+- 221 with an interior model.
+- 22 without one.
+- 3 shotshell-only (`scope` shotgun only), 2 of them with an interior model. The workbench's pickers list them as unavailable, and the Powders tab marks them "Not a metallic-cartridge powder".
+
+The ChamberSim Reloaded set adds 279 powders:
+
+- 239 without an interior model.
+- 40 shotshell-only.
+
+The budget measurement above ran on an earlier bundle of 248 powders.
+
 ## Ids and the format guard
 
 A record's id is its file name, and a reference names a current id: `data:validate` (`src/references.ts`, `src/federations.ts`) fails on a reference to an id that no record has. Nothing maps an old id to a new one. The id routes answer an unknown or removed id with a 404, and the static site with its not-found page.

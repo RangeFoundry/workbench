@@ -14276,7 +14276,7 @@
         "operationId": "postInteriorChargeTarget",
         "tags": ["Interior"],
         "summary": "Solve the charge for a target",
-        "description": "Searches the charge at which an M3 run reaches a target peak pressure (Pa or a percentage of the cartridge CIP Pmax), muzzle velocity, load ratio, barrel time or bullet lead time. Answers the charge, the value reached, the run at that charge without curves, its pressure range, limits and warnings. A target outside the reachable values answers 422 with the reachable range. Results are simulations, not load data.",
+        "description": "Searches the charge at which an M3 run reaches a target peak pressure (Pa or a percentage of the cartridge CIP Pmax), muzzle velocity, load ratio, barrel time or bullet lead time. With a second target it solves both and answers the smaller charge with the limiting target. Answers the charge, the value reached, the run at that charge without curves, its pressure range, limits and warnings. A target outside the reachable values answers 422 with the reachable range, naming the refused target where there are two. Results are simulations, not load data.",
         "parameters": [],
         "responses": {
           "200": {
@@ -14422,13 +14422,78 @@
                       "additionalProperties": {},
                       "description": "The target the solver ran to"
                     },
+                    "secondTarget": {
+                      "description": "The second target the solver ran to, present when the request has one",
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "peakPressure",
+                            "muzzleVelocity",
+                            "loadRatio",
+                            "barrelTime",
+                            "bulletLeadTime"
+                          ],
+                          "description": "Quantity to reach"
+                        },
+                        "value": {
+                          "type": "number",
+                          "description": "Target value: Pa, m/s, 1, s or s for peakPressure, muzzleVelocity, loadRatio, barrelTime, bulletLeadTime"
+                        },
+                        "percentOfLimit": {
+                          "type": "number",
+                          "description": "The requested percentage of the limit, present with a percentage target"
+                        },
+                        "limit": {
+                          "description": "The compared limit, present with a percentage target",
+                          "type": "object",
+                          "properties": {
+                            "cartridge": {
+                              "type": "string",
+                              "description": "Id of the cartridge, absent for a typed limit"
+                            },
+                            "revised": {
+                              "type": "string",
+                              "description": "Date of the sheet revision, absent for a typed limit"
+                            },
+                            "typed": {
+                              "description": "The caller typed the limit (pressureLimit)",
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "symbol": {
+                              "type": "string",
+                              "description": "Symbol of the limit"
+                            },
+                            "variant": {
+                              "type": "string",
+                              "description": "Variant of that limit"
+                            },
+                            "pressure": {
+                              "type": "number",
+                              "description": "The limit, Pa"
+                            }
+                          },
+                          "required": ["symbol", "pressure"],
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": ["kind", "value"],
+                      "additionalProperties": {}
+                    },
+                    "limitingTarget": {
+                      "description": "The target whose charge is the smaller, present with a second target",
+                      "type": "string",
+                      "enum": ["target", "secondTarget"]
+                    },
                     "charge": {
                       "type": "number",
-                      "description": "Charge mass that reaches the target, kg"
+                      "description": "Charge mass that reaches the target, the smaller one with a second target, kg"
                     },
                     "achievedValue": {
                       "type": "number",
-                      "description": "Target quantity of the run at the charge, unit of the target kind"
+                      "description": "Target quantity of the run at the charge, of the limiting target with a second target, unit of its kind"
                     },
                     "relativeTolerance": {
                       "type": "number",
@@ -14438,7 +14503,7 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
-                      "description": "Model runs made, scan included"
+                      "description": "Model runs made, scan included, over both targets with a second target"
                     },
                     "reachable": {
                       "type": "object",
@@ -14478,7 +14543,7 @@
                       },
                       "required": ["minValue", "maxValue"],
                       "additionalProperties": {},
-                      "description": "Reachable values over the scanned charges"
+                      "description": "Reachable values over the scanned charges, of the limiting target with a second target"
                     },
                     "burnoutInBarrel": {
                       "type": "boolean",
@@ -16077,6 +16142,36 @@
                     "additionalProperties": false,
                     "description": "The quantity the run reaches at the solved charge and its value."
                   },
+                  "secondTarget": {
+                    "description": "A second target: the answer takes the smaller of the two charges and names the limiting target.",
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "peakPressure",
+                          "muzzleVelocity",
+                          "loadRatio",
+                          "barrelTime",
+                          "bulletLeadTime"
+                        ],
+                        "description": "Quantity to reach: peakPressure (Pa), muzzleVelocity (m/s), loadRatio (charge over bulk density times chamber volume, dimensionless), barrelTime from shot start to muzzle (s) or bulletLeadTime, muzzle time less the time of 10 % of the peak breech pressure (s)."
+                      },
+                      "value": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 1000000000000,
+                        "description": "Target value in the unit of kind, or a percentage with unit percentOfLimit."
+                      },
+                      "unit": {
+                        "description": "Only for peakPressure: value is a percentage of the compared CIP limit of cartridge. A cartridge whose compared limits differ by variant is refused with 422 severalLimits.",
+                        "type": "string",
+                        "const": "percentOfLimit"
+                      }
+                    },
+                    "required": ["kind", "value"],
+                    "additionalProperties": false
+                  },
                   "powder": {
                     "description": "Powder record id. Its bulk density applies when load.propellant.bulkDensity is absent.",
                     "type": "string",
@@ -16086,7 +16181,7 @@
                 },
                 "required": ["load", "target"],
                 "additionalProperties": false,
-                "description": "The charge at which one M3 interior run reaches a target value. Results are simulations, not load data."
+                "description": "The charge at which one M3 interior run reaches a target value, or the smaller charge of two targets. Results are simulations, not load data."
               },
               "example": {
                 "load": {
@@ -20960,7 +21055,7 @@
                                     "confidence": {
                                       "type": "string",
                                       "enum": ["tight", "moderate", "loose"],
-                                      "description": "Width class of the peak-pressure range: relative half-width up to 10 %, up to 25 %, or above."
+                                      "description": "Class of the larger of the relative half-width of the peak-pressure range and the held-out pressure error of the model: up to 10 %, up to 25 %, or above. A fit saved before the error counted shows no narrower than the error allows."
                                     },
                                     "reasons": {
                                       "maxItems": 20,

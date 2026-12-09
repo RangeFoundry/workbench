@@ -213,6 +213,7 @@ export function PageBar({
       onKeyDown={(e) => {
         // not from a menu's portalled dropdown: that one closes itself
         if (e.key !== 'Escape' || !open || !e.currentTarget.contains(e.target as Node)) return
+        e.preventDefault()
         setOpen(false)
         toggle.current?.focus()
       }}

@@ -112,6 +112,7 @@ export {
   type ChargeTarget,
   type ChargeTargetKind,
   chargeUpperBound,
+  limitingCharge,
   solveCharge,
 } from './interior/charge-solver.ts'
 export {
@@ -161,6 +162,7 @@ export {
   powderPressureRange,
   type SimilarPowdersPrior,
   type SkippedInput,
+  withModelError,
 } from './interior/fit-confidence.ts'
 export {
   fitPowderPooled,

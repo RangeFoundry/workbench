@@ -21,7 +21,7 @@ From the [results](models/validation.md#results) of `verify --json` on the valid
 | Muzzle velocity                            | 10,497 | 3.32 %       | 8.87 %    | 89.6 %            |
 | Peak pressure (rows that print one in bar) | 4,060  | 15.0 %       | 38.1 %    | not measured      |
 
-The errors are over the 10,497 of 16,871 rows in the split of the rule without a salt that the model ran. The [results](models/validation.md#results) give the reasons for the rest, the family lines and the [pooled powder fit](models/validation.md#pooled-powder-fit) (median 2.85 %, P90 7.84 % on 633 held-out rows). Not measured: the sealed test split, and a powder that is not in the fitted set.
+Under the salted rule, held out with `--params fit-on-training`, the peak pressure error is median 23.1 % and P90 83.9 % on 2,302 rows ([baseline](models/validation.md#source-extrapolation-and-pit-baseline)); the pressure label of a powder fit includes that P90 ([Confidence label](models/interior-powder-fit.md#confidence-label)). The errors are over the 10,497 of 16,871 rows in the split of the rule without a salt that the model ran. The [results](models/validation.md#results) give the reasons for the rest, the family lines and the [pooled powder fit](models/validation.md#pooled-powder-fit) (median 2.85 %, P90 7.84 % on 633 held-out rows). Not measured: the sealed test split, and a powder that is not in the fitted set.
 
 ### Rifle and handgun
 

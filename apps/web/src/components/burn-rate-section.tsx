@@ -5,6 +5,7 @@ import { loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import {
   classifyPowder,
+  defaultWindow,
   isFitted,
   meanRate,
   type RateDomain,
@@ -148,6 +149,15 @@ export function BurnRateSummary({
                 })}
                 rows={place.slower}
               />
+              <p className="record-note screen-only">
+                <Link href={`/powders?like=${encodeURIComponent(powder.id)}`}>
+                  {i18n._({
+                    id: 'powderRecord.like',
+                    message: 'Powders within ±{percent} % of this mean vivacity',
+                    values: { percent: defaultWindow },
+                  })}
+                </Link>
+              </p>
               <p className="record-note">
                 {i18n._({
                   id: 'powderRecord.neighborNote',

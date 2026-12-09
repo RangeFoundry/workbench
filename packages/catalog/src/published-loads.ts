@@ -363,6 +363,125 @@ function cartridgeFindings(l: PublishedLoad, cartridge: CartridgeLimits): Findin
   return [...pressureAboveMax(l, cartridge), ...coalAboveMax(l, cartridge)]
 }
 
+/** Rows a group needs before its fit is trusted. */
+const tableMinRows = 12
+/** Residual above which a row does not fit its table; 15 % as in ChamberSim-Reloaded's `sample_filter.py` (unverified). */
+const tableThreshold = 0.15
+
+/** One velocity row of a table: its load, charge kind, ln bullet mass, ln charge and velocity. */
+type TableRow = { load: string; kind: string; covariates: number[]; velocity: number }
+
+/** The group of a velocity row: powder, source, barrel length and velocity point; the file is one cartridge. */
+const tableKey = (l: PublishedLoad, point: NonNullable<Charge['velocity']>['point']) =>
+  JSON.stringify([
+    l.powder.record ?? l.powder.printed,
+    l.source ?? 0,
+    l.barrel?.length?.value,
+    point?.label,
+    point?.distance?.value,
+  ])
+
+/** The velocity rows of a file grouped by `tableKey`. */
+function tableGroups(file: PublishedLoads): TableRow[][] {
+  const groups = new Map<string, TableRow[]>()
+  for (const l of file.loads)
+    for (const c of l.charges) {
+      if (!c.velocity) continue
+      const key = tableKey(l, c.velocity.point)
+      groups.set(key, [
+        ...(groups.get(key) ?? []),
+        {
+          load: l.id,
+          kind: c.kind,
+          covariates: [Math.log(l.bullet.mass.value), Math.log(c.charge.value)],
+          velocity: c.velocity.value,
+        },
+      ])
+    }
+  return [...groups.values()]
+}
+
+const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length
+
+/** The determinant of a square matrix by Laplace expansion along its first row; for at most 3 rows. */
+const determinant = (m: number[][]): number =>
+  m.length === 0
+    ? 1
+    : (m[0] ?? []).reduce(
+        (s, v, j) =>
+          s + (-1) ** j * v * determinant(m.slice(1).map((row) => row.filter((_x, k) => k !== j))),
+        0,
+      )
+
+/** The solution of the symmetric system `a` x = `b` by Cramer's rule, none where `a` is singular (its determinant below 1e-12 of its diagonal product). */
+function solve(a: number[][], b: number[]): number[] | undefined {
+  const d = determinant(a)
+  if (!(Math.abs(d) > 1e-12 * a.reduce((s, row, i) => s * Math.abs(row[i] ?? 0), 1)))
+    return undefined
+  return a.map(
+    (_row, j) => determinant(a.map((row, i) => row.map((v, k) => (k === j ? (b[i] ?? 0) : v)))) / d,
+  )
+}
+
+/** Residual in ln velocity beyond which a row counts linearly (Huber loss): 1.5 %. */
+const huberThreshold = 0.015
+
+/** The velocities of ln v = a + b ln m + c ln q fitted by iteratively reweighted least squares with Huber loss; a covariate without spread is left out, and masses and charges the fit cannot tell apart give none. */
+function tableFit(rows: TableRow[]): number[] | undefined {
+  const y = rows.map((r) => Math.log(r.velocity))
+  const x = rows.map(() => [1])
+  for (const k of [0, 1]) {
+    const c = rows.map((r) => r.covariates[k] ?? 0)
+    const centre = mean(c)
+    if (Math.max(...c) - Math.min(...c) > 1e-9)
+      for (const [i, row] of x.entries()) row.push((c[i] ?? 0) - centre)
+  }
+  const p = x[0]?.length ?? 0
+  let weights = rows.map(() => 1)
+  let fitted: number[] = []
+  for (let iteration = 0; iteration < 100; iteration++) {
+    const normal = Array.from({ length: p }, (_row, j) =>
+      Array.from({ length: p }, (_column, k) =>
+        x.reduce((s, row, i) => s + (weights[i] ?? 0) * (row[j] ?? 0) * (row[k] ?? 0), 0),
+      ),
+    )
+    const right = Array.from({ length: p }, (_row, j) =>
+      x.reduce((s, row, i) => s + (weights[i] ?? 0) * (row[j] ?? 0) * (y[i] ?? 0), 0),
+    )
+    const beta = solve(normal, right)
+    if (!beta) return undefined
+    const next = x.map((row) => row.reduce((s, v, j) => s + v * (beta[j] ?? 0), 0))
+    const settled = next.every((v, i) => Math.abs(v - (fitted[i] ?? Number.NaN)) < 1e-12)
+    fitted = next
+    if (settled) break
+    weights = fitted.map((v, i) => {
+      const r = Math.abs((y[i] ?? 0) - v)
+      return r > huberThreshold ? huberThreshold / r : 1
+    })
+  }
+  return fitted.map(Math.exp)
+}
+
+/** The rows of a group of at least `tableMinRows` whose velocity is off its table's fit by more than `tableThreshold`. */
+function tableFindings(file: PublishedLoads): PublishedLoadFinding[] {
+  return tableGroups(file).flatMap((rows) => {
+    const predicted = rows.length >= tableMinRows ? tableFit(rows) : undefined
+    if (!predicted) return []
+    return rows.flatMap((r, i) => {
+      const residual = r.velocity / (predicted[i] ?? r.velocity) - 1
+      if (!(Math.abs(residual) > tableThreshold)) return []
+      const percent = `${residual > 0 ? '+' : ''}${(100 * residual).toFixed(1)} %`
+      return [
+        {
+          load: r.load,
+          finding: 'table-inconsistent',
+          message: `the ${r.kind} velocity is ${percent} off the fit of its ${rows.length} rows of the same powder, source, barrel and velocity point`,
+        },
+      ]
+    })
+  })
+}
+
 /**
  * The plausibility findings of a published load file, each a warning: a printed value that looks
  * wrong is still the maker's value and stays as printed. Findings:
@@ -373,17 +492,23 @@ function cartridgeFindings(l: PublishedLoad, cartridge: CartridgeLimits): Findin
  * - `pressure-above-cartridge-max`: a pressure with a value in bar whose method is the cartridge
  *   record's `pressureMethod` is above the record's largest `Pmax`. Other methods, and case-contact
  *   pressure always, are not compared: no value is converted between pressure bases;
- * - `coal-above-cartridge-max`: COAL above the record's largest `L6` (maximum cartridge length).
- * Without a cartridge record only the order findings apply.
+ * - `coal-above-cartridge-max`: COAL above the record's largest `L6` (maximum cartridge length);
+ * - `table-inconsistent`: in a group of at least 12 velocity rows with the same powder, source,
+ *   barrel length and velocity point, a velocity more than 15 % off the Huber fit of ln velocity on
+ *   ln bullet mass and ln charge.
+ * Without a cartridge record only the order and table findings apply.
  */
 export function checkPublishedLoadPlausibility(
   file: PublishedLoads,
   cartridge: Pick<Cartridge, 'id' | 'pressureMethod' | 'values'> | undefined,
 ): PublishedLoadFinding[] {
-  return file.loads.flatMap((l) =>
-    [...orderFindings(l), ...(cartridge ? cartridgeFindings(l, cartridge) : [])].map((f) => ({
-      ...f,
-      load: l.id,
-    })),
-  )
+  return [
+    ...file.loads.flatMap((l) =>
+      [...orderFindings(l), ...(cartridge ? cartridgeFindings(l, cartridge) : [])].map((f) => ({
+        ...f,
+        load: l.id,
+      })),
+    ),
+    ...tableFindings(file),
+  ]
 }

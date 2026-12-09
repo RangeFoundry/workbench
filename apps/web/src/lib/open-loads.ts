@@ -28,12 +28,32 @@ export const withOpened = (set: OpenLoads, id: string): OpenLoads => ({
   active: id,
 })
 
+/** The load a link of another page chose to show, in this browser tab only (`sessionStorage`): it comes before a kept draft. */
+const chosenLoadKey = 'chosenLoad'
+
+/** The button and keys of a link's click. */
+type Click = Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>
+
 /** Adds load `id` to the workbench's open loads as the shown one; the workbench opens it on mounting. */
-export function openOnWorkbench(id: string) {
+export function openOnWorkbench(id: string, click: Click) {
   try {
     const set = parseOpenLoads(localStorage.getItem(openLoadsKey))
     localStorage.setItem(openLoadsKey, openLoadsText(withOpened(set, id)))
+    // a click that opens another tab or window leaves this tab's workbench as it was
+    if (click.button === 0 && !(click.metaKey || click.ctrlKey || click.shiftKey || click.altKey))
+      sessionStorage.setItem(chosenLoadKey, id)
   } catch {}
+}
+
+/** The load `openOnWorkbench` chose in this tab, forgotten once read so a later reload shows the load left open. */
+export function takeChosenLoad(): string | undefined {
+  try {
+    const id = sessionStorage.getItem(chosenLoadKey) ?? undefined
+    sessionStorage.removeItem(chosenLoadKey)
+    return id
+  } catch {
+    return
+  }
 }
 
 /** A stored load's id, name and saved time; the workbench checks the record when it opens it. */

@@ -2,12 +2,12 @@
 
 import type { I18n, MessageDescriptor } from '@lingui/core'
 import { dynamicVivacity, meanDynamicVivacity, type VivacityBurn } from '@rangefoundry/ballistics'
-import { type Powder, toSi } from '@rangefoundry/schema'
+import { type Powder, shotgunOnly, toSi } from '@rangefoundry/schema'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import englishMessages from '../locales/en/lib/burn-rate.json' with { type: 'json' }
 import type { PowderSummary } from './api-types.ts'
-import { notMetallic, shotgunOnly } from './complete-records.ts'
+import { notMetallic } from './complete-records.ts'
 import { type ManufacturerNames, productLabel } from './manufacturers.ts'
 import { nth } from './nth.ts'
 
@@ -382,6 +382,33 @@ export function neighbours(rows: readonly PowderRow[], id: string, n = 5) {
     total: placed.length,
     faster: placed.slice(Math.max(0, at - n), at).reverse(),
     slower: placed.slice(at + 1, at + 1 + n),
+  }
+}
+
+/** The plus-minus windows of "powders like this one", percent of the chosen powder's mean vivacity. */
+export const vivacityWindows = [5, 10, 20] as const
+
+/** The window without a `within` in the URL. */
+export const defaultWindow = 10
+
+/** The window of the URL's `within`; any other text is the default. */
+export const windowPercent = (within: string | undefined) =>
+  vivacityWindows.find((w) => String(w) === within) ?? defaultWindow
+
+/** The row `id` and a test for the rows whose mean vivacity lies within plus or minus `percent` of its, bounds included; undefined for a row without a mean. */
+export function vivacityWindow<T extends PowderRow>(
+  rows: readonly T[],
+  id: string,
+  percent: number,
+) {
+  const like = rows.find((r) => r.id === id && r.meanVivacity !== undefined)
+  if (like?.meanVivacity === undefined) return
+  const low = like.meanVivacity * (1 - percent / 100)
+  const high = like.meanVivacity * (1 + percent / 100)
+  return {
+    like,
+    has: (r: PowderRow) =>
+      r.meanVivacity !== undefined && r.meanVivacity * near >= low && r.meanVivacity <= high * near,
   }
 }
 
