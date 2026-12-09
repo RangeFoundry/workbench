@@ -1,6 +1,6 @@
 import { normalsFrom, seededUniforms } from '@rangefoundry/statistics'
 import { describe, expect, it } from 'vitest'
-import { residualCheck } from '../scripts/velocity-residual.mts'
+import { boost, residualCheck } from '../scripts/velocity-residual.mts'
 import type { Outcome } from '../src/evaluate.ts'
 
 /** Outcomes of a model velocity of charge elasticity 0.3, whose log ratio of printed over model velocity is `bias` of the charge ratio plus 1 % noise, every fourth one in the validation split. */
@@ -69,5 +69,17 @@ describe('residualCheck', () => {
       beatsPhysics: false,
       beatsConstant: false,
     })
+  })
+})
+
+describe('boost', () => {
+  it('splits off a category held by fewer than 1 in 32 rows', () => {
+    const x = Array.from({ length: 1000 }, (_, i) => [i < 25 ? 0 : 1])
+    const g = boost(
+      x,
+      x.map(([v]) => (v === 0 ? 1 : 0)),
+    )
+    expect(g([0])).toBeGreaterThan(0.9)
+    expect(g([1])).toBeLessThan(0.1)
   })
 })

@@ -29,13 +29,18 @@ export type Covariates = ReadonlyMap<Outcome, readonly number[]>
 
 type Tree = { value: number } | { feature: number; threshold: number; left: Tree; right: Tree }
 
-/** Upper bin edges of `values`: their quantiles at k / bins, each once. */
+/** Upper bin edges of `values`: each distinct value when they are at most `bins`, else their quantiles at k / bins; never the largest, so no bin is empty. */
 function edgesOf(values: readonly number[], bins: number) {
   const sorted = values.toSorted((a, b) => a - b)
-  const edges = Array.from({ length: bins - 1 }, (_, k) =>
-    nth(sorted, Math.floor(((k + 1) * sorted.length) / bins)),
-  )
-  return [...new Set(edges)]
+  const distinct = [...new Set(sorted)]
+  const edges =
+    distinct.length <= bins
+      ? distinct
+      : Array.from({ length: bins - 1 }, (_, k) =>
+          nth(sorted, Math.floor(((k + 1) * sorted.length) / bins)),
+        )
+  const largest = nth(sorted, sorted.length - 1)
+  return [...new Set(edges)].filter((edge) => edge < largest)
 }
 
 /** The first bin whose upper edge holds `x`, the last bin above every edge. */
