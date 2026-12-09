@@ -83,9 +83,7 @@ async function workbenchRange(page: Page) {
 test("shots entered in Range mode offline go to the saved load's step, which the workbench's Range tab shows", async ({
   page,
   context,
-  browserName,
 }) => {
-  test.skip(browserName === 'firefox', 'the reload of the saved load is aborted under the worker')
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await gotoHydrated(page, '/range')
@@ -130,7 +128,9 @@ test("Range mode opens the workbench's unsaved load, and a shot entered in eithe
   await steps(page).nth(1).click()
   await shoot(page, '780')
 
-  await gotoHydrated(page, '/range')
+  // the bottom bar's link keeps the page: the workbench's draft holds the shot
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Range mode' }).click()
+  await expect(page.getByRole('group', { name: 'Number pad' })).toBeVisible()
   const choice = page.getByRole('combobox', { name: 'Load' })
   await expect(choice.locator('option:checked')).toHaveText(`${fixtureLoad.name}, unsaved`)
   await steps(page).filter({ hasText: '1 shot' }).click()
@@ -140,7 +140,10 @@ test("Range mode opens the workbench's unsaved load, and a shot entered in eithe
   // the shots are unsaved work of the workbench, as the one entered there
   expect(await storedRecords(page, fixtureLoad.id)).toEqual([])
 
-  await workbenchRange(page)
+  await page.getByRole('link', { name: 'Open the load in the workbench' }).click()
+  await page.locator('.workspace-bar').getByRole('button', { name: 'Run simulation' }).click()
+  await expect(page.locator('.workspace-bar')).toContainText(/\d+ m\/s/, { timeout: 15_000 })
+  await page.getByRole('tab', { name: 'Range', exact: true }).click()
   await steps(page).filter({ hasText: '2 shots' }).click()
   await expect(shots(page)).toHaveText(['1: 780.0', '2: 781.0'])
 })

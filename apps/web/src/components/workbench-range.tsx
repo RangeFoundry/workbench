@@ -101,17 +101,17 @@ function keepDay(day: string, c: Weather) {
 }
 
 /** The range day shots go to: today's when the page opened. Past midnight the first shot asks whether a new day begins, which starts with the conditions of the day before. */
-function useRangeDay() {
+export function useRangeDay() {
   const { t } = useTranslation()
   const [day, setDay] = useState(() => {
     const date = localDay(new Date())
     return { date, conditions: readDay(date), asked: date }
   })
 
-  /** The day of a shot fired now; undefined when the question was dismissed. */
-  async function dayOfShot() {
+  /** The day of a shot fired now and its conditions; undefined when the question was dismissed. */
+  async function dayOfShot(): Promise<{ date: string; conditions: Weather | undefined } | undefined> {
     const today = localDay(new Date())
-    if (today === day.asked) return day.date
+    if (today === day.asked) return day
     const was = dayText(day.date)
     const choice = await choiceDialog({
       title: t('New range day?'),
@@ -132,7 +132,7 @@ function useRangeDay() {
         : { ...day, asked: today }
     if (choice === 'confirm' && !kept && next.conditions) keepDay(today, next.conditions)
     setDay(next)
-    return next.date
+    return next
   }
 
   return {
@@ -254,17 +254,22 @@ function ShotEntry({
   const [typed, setTyped] = useState('')
   const [marks, setMarks] = useState({ coldBore: false, fouling: false })
   const [error, setError] = useState<string>()
+  // a second Enter while "New range day?" asks adds no second shot
+  const asking = useRef(false)
   const strings = record?.strings ?? []
 
   async function add() {
+    if (asking.current) return
     const p = parseVelocity(typed, system.velocity.toSi, t, i18n)
     if ('error' in p) return setError(p.error)
     const last = strings.at(-1)
-    const into = last && roomFor.shot(last.shots.length) ? strings.length - 1 : strings.length
-    if (into === strings.length && !roomFor.string(record)) return setError(limitSay.strings(t))
+    if (!(last && roomFor.shot(last.shots.length)) && !roomFor.string(record)) return setError(limitSay.strings(t))
     setError(undefined)
-    const date = await day.dayOfShot()
-    if (!date) return
+    asking.current = true
+    const shotDay = await day.dayOfShot().finally(() => {
+      asking.current = false
+    })
+    if (!shotDay) return
     const shot = {
       velocity: { value: fromSi('velocity', p.velocity) },
       ...(marks.coldBore && { coldBore: true }),
@@ -272,16 +277,17 @@ function ShotEntry({
     }
     change((r) => {
       const all = r.strings ?? []
+      const end = all.at(-1)
       const next: LadderRecord = {
         ...r,
         strings:
-          into < all.length
-            ? all.map((s, i) => (i === into ? { ...s, shots: [...s.shots, shot] } : s))
+          end && roomFor.shot(end.shots.length)
+            ? [...all.slice(0, -1), { ...end, shots: [...end.shots, shot] }]
             : [...all, { shots: [shot] }],
-        date: r.date ?? date,
+        date: r.date ?? shotDay.date,
       }
       // a step without conditions of its own takes the day's
-      return day.conditions && !r.conditions ? withWeather(next, day.conditions) : next
+      return shotDay.conditions && !r.conditions ? withWeather(next, shotDay.conditions) : next
     })
     setTyped('')
     setMarks({ coldBore: false, fouling: false })
@@ -433,7 +439,7 @@ function SignToggles({ record, change }: StepProps) {
               onClick={() =>
                 change((r) => {
                   const was = r.pressureSigns ?? []
-                  const next = signs.filter((x) => (x === sign ? !on : was.includes(x)))
+                  const next = signs.filter((x) => (x === sign ? !was.includes(x) : was.includes(x)))
                   return setField(r, 'pressureSigns', next.length ? next : undefined)
                 })
               }
@@ -663,6 +669,8 @@ export function RangeEntry({
   records,
   setRecords,
   system,
+  day,
+  problem,
   children,
 }: {
   steps: readonly EntryStep[]
@@ -671,11 +679,12 @@ export function RangeEntry({
   records: readonly LadderRecord[]
   setRecords: RecordsChange
   system: UnitSystem
+  day: ReturnType<typeof useRangeDay>
+  /** A write that failed, shown next to the entry. */
+  problem?: string | undefined
   children?: ReactNode
 }) {
   const [said, setSaid] = useState('')
-  // kept once per range day in this browser; the steps carry a copy, so a record holds what applied
-  const day = useRangeDay()
   const step = steps[selected]
   const key = step?.key
   if (!step || !key) return null
@@ -693,9 +702,18 @@ export function RangeEntry({
       <div role="status" className="range-said">
         {said}
       </div>
+      {problem && <Message severity="error">{problem}</Message>}
       <ShotList {...props} onSaid={setSaid} />
       <SignToggles {...props} />
-      <DayConditions {...props} range={day} records={records} setRecords={setRecords} stepKey={key} />
+      <DayConditions
+        // a new day may bring the conditions another tab kept for it
+        key={day.date}
+        {...props}
+        range={day}
+        records={records}
+        setRecords={setRecords}
+        stepKey={key}
+      />
       {children}
     </>
   )
@@ -705,6 +723,8 @@ export function RangeEntry({
 export function RangeView({ drafted }: { drafted: boolean }) {
   const { t } = useTranslation()
   const { ok, steps, stepValue, select, system, ladderRecords, setLadderRecords } = useResult()
+  // kept once per range day in this browser; the steps carry a copy, so a record holds what applied
+  const day = useRangeDay()
   if (!ok || !stepKeyAt(ok, ok.selected) || !steps[ok.selected])
     return (
       <section className="range-view" aria-label={t('Range mode')}>
@@ -731,6 +751,7 @@ export function RangeView({ drafted }: { drafted: boolean }) {
         records={ladderRecords}
         setRecords={setLadderRecords}
         system={system}
+        day={day}
       >
         <RangeActions />
       </RangeEntry>

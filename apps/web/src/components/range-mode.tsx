@@ -5,16 +5,15 @@ import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { dayText } from '../lib/dates.ts'
-import { recordAt, sameStep, savedSteps, withRecord } from '../lib/ladder-records.ts'
+import { recordAt, sameStep, savedSteps, stepText, withRecord } from '../lib/ladder-records.ts'
 import { openOnWorkbench } from '../lib/open-loads.ts'
 import { loadSummary } from '../lib/range-entry.ts'
-import { stepText } from '../lib/range-loads.ts'
 import englishMessages from '../locales/en/components/range-mode.json' with { type: 'json' }
 import { BarCount, PageBar } from './page-bar.tsx'
 import { EmptyNote, Message } from './states.tsx'
 import { RecordDrawer } from './step-record.tsx'
 import { useOnline, useRangeMode } from './use-range-mode.ts'
-import { RangeEntry } from './workbench-range.tsx'
+import { RangeEntry, useRangeDay } from './workbench-range.tsx'
 
 loadEnglish(englishMessages)
 
@@ -189,7 +188,6 @@ function RangeLinks({ r }: { r: Range }) {
   if (!load) return null
   return (
     <>
-      {r.problem && <Message severity="error">{r.problem}</Message>}
       <div role="status" aria-live="polite">
         {r.saved}
       </div>
@@ -207,15 +205,17 @@ function RangeLinks({ r }: { r: Range }) {
         >
           {t('Shot groups for a target photo')}
         </Button>
-        <Button
-          component={Link}
-          href="/workbench"
-          variant="default"
-          mih={target}
-          onClick={(e) => load.id && openOnWorkbench(load.id, e)}
-        >
-          {t('Open the load in the workbench')}
-        </Button>
+        {load.id && (
+          <Button
+            component={Link}
+            href="/workbench"
+            variant="default"
+            mih={target}
+            onClick={(e) => load.id && openOnWorkbench(load.id, e)}
+          >
+            {t('Open the load in the workbench')}
+          </Button>
+        )}
         <Button component={Link} href="/session" variant="default" mih={target}>
           {t('Session summary')}
         </Button>
@@ -236,6 +236,8 @@ export function RangeMode() {
   const { t } = useTranslation()
   const r = useRangeMode()
   const online = useOnline()
+  // above the load's entry, so a switch of load keeps the day and its question past midnight
+  const day = useRangeDay()
 
   return (
     <>
@@ -260,7 +262,11 @@ export function RangeMode() {
         )}
         <LoadChoice r={r} />
         {r.load && r.steps.length === 0 && (
-          <Text>{t('This load has no charge yet: set it in the workbench to enter shots.')}</Text>
+          <Text>
+            {t(
+              'This load has no first ladder step yet: set its charge, seating or powder temperature in the workbench to enter shots.',
+            )}
+          </Text>
         )}
         {r.load && r.steps.length > 0 && (
           <RangeEntry
@@ -271,6 +277,8 @@ export function RangeMode() {
             records={r.records}
             setRecords={r.setRecords}
             system={r.system}
+            day={day}
+            problem={r.problem}
           >
             <RangeLinks r={r} />
           </RangeEntry>

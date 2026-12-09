@@ -6,7 +6,7 @@ import { useTranslation } from '../i18n/language.ts'
 import type { LinguiSay } from '../i18n/translate.ts'
 import { fetchRecord } from '../lib/api-fetch.ts'
 import { errorText } from '../lib/error-text.ts'
-import { savedSteps } from '../lib/ladder-records.ts'
+import { savedSteps, stepText } from '../lib/ladder-records.ts'
 import { type ClosedDraftTab, closedDraftTabs, removeDraftTab } from '../lib/load-draft.ts'
 import { newId } from '../lib/new-id.ts'
 import { type ComponentKind, componentRefs, typedRounds } from '../lib/range-entry.ts'
@@ -18,7 +18,7 @@ import {
   rangeDays,
   rangeLoads,
   roundOfferOf,
-  stepText,
+  withRecords,
 } from '../lib/range-loads.ts'
 import { storeErrorText } from '../lib/storage-failure-text.ts'
 import { sayError } from '../lib/worded-error.ts'
@@ -128,10 +128,12 @@ export function useRangeMode() {
     const l = list?.find((x) => x.value === next)
     setValue(l?.value)
     const n = l ? savedSteps(l.data).length : 0
-    setSelected(l ? (step !== undefined && step >= 0 && step < n ? step : mainStep(l.data, n)) : 0)
+    const asked = step !== undefined && step >= 0 && step < n
+    setSelected(l && !asked ? mainStep(l.data, n) : (step ?? 0))
     setProblem(undefined)
     setSaved(undefined)
-    setParam('load', l?.id)
+    setParam('load', l?.value)
+    setParam('step', asked ? String(step + 1) : undefined)
   }
 
   useEffect(() => {
@@ -209,9 +211,8 @@ export function useRangeMode() {
       )
     }
     const added: RangeLoad = { value: record.id, name: record.name, data: record.data, id: record.id, draft: undefined }
-    const list = [...(loads ?? []), added]
-    setLoads(list)
-    choose(added.value, undefined, list)
+    setLoads((ls) => [...(ls ?? []), added])
+    choose(added.value, undefined, [added])
     await listDrafts()
   }
 
@@ -248,16 +249,12 @@ export function useRangeMode() {
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the components, not the records
   }, [value, loadData && JSON.stringify(componentRefs(loadData))])
 
-  // the round count offer of the load's last range day, read again after each write
-  const lastDay = load?.data.ladderRecords?.reduce<string | undefined>(
-    (d, r) => (r.date && (!d || r.date > d) ? r.date : d),
-    undefined,
-  )
+  // the round count offer, read again after each write
   useEffect(() => {
     setRoundOffer(undefined)
-    if (!load || !lastDay || saving) return
+    if (!load || saving) return
     let current = true
-    roundOfferOf(load, lastDay)
+    roundOfferOf(load)
       .then((offer) => {
         if (!current) return
         setRoundOffer(offer)
@@ -270,20 +267,24 @@ export function useRangeMode() {
     return () => {
       current = false
     }
-  }, [load, lastDay, saving])
+  }, [load, saving])
 
-  /** Writes a change of the chosen load's step records where the workbench reads them, one write after another. */
+  /** Shows a change of the chosen load's step records at once and writes it where the workbench reads them, one write after another; a failed write says why and shows what is stored. */
   const setRecords: RecordsChange = (f) => {
     if (!load) return
     void requestPersistentStorage()
     setProblem(undefined)
     const at = load
+    setLoads((ls) => ls?.map((l) => (l.value === at.value ? { ...l, data: withRecords(l.data, f) } : l)))
     writes.current = writes.current
       .then(() => changeRecords(at, f))
-      .then(
-        (data) => setLoads((ls) => ls?.map((l) => (l.value === at.value ? { ...l, data } : l))),
-        (e: unknown) => setProblem({ say: sayError(e) }),
-      )
+      .catch(async (e: unknown) => {
+        const reason = sayError(e)
+        setProblem({ say: (t, i18n) => t('Not saved in this browser: {reason}', { reason: reason(t, i18n) }) })
+        const { loads: stored } = await rangeLoads()
+        setLoads(stored)
+      })
+      .catch(() => {})
   }
 
   /** Adds the typed rounds to the firearm's count, unless the day is in it already. */

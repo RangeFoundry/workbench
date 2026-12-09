@@ -1,10 +1,8 @@
-import { type LadderRecord, type Load, ladderStepKinds, toSi, userRecord } from '@rangefoundry/schema'
+import { type LadderRecord, type Load, userRecord } from '@rangefoundry/schema'
 import { storedRecord, storedRecords, updateRecord } from '@/platform/user-store.ts'
-import { eventRoundsDue, withEventRounds } from './firearm.ts'
-import type { StepKey } from './ladder-records.ts'
+import { eventRoundsDue, withCountedRounds } from './firearm.ts'
 import { changeDraftLoad, claimDraftKey, ownDraft } from './load-draft.ts'
 import { openLoadsKey, parseOpenLoads } from './open-loads.ts'
-import { type UnitSystem, withUnit } from './units.ts'
 import { WordedError } from './worded-error.ts'
 
 /** A load Range mode enters shots for: an unsaved load of the workbench in this browser tab, else a saved load. */
@@ -45,7 +43,8 @@ export async function rangeLoads(): Promise<{ loads: RangeLoad[]; shown: string 
   return { loads: [...drafts, ...saved], shown: active ?? open }
 }
 
-const withRecords = (d: Load, change: (rs: LadderRecord[]) => LadderRecord[]): Load => {
+/** `d` with its step records changed by `change`; none left drops the field. */
+export const withRecords = (d: Load, change: (rs: LadderRecord[]) => LadderRecord[]): Load => {
   const records = change(d.ladderRecords ?? [])
   const { ladderRecords: _, ...rest } = d
   return records.length ? { ...rest, ladderRecords: records } : rest
@@ -63,14 +62,6 @@ export async function changeRecords(l: RangeLoad, change: (rs: LadderRecord[]) =
   })
   if (written?.kind !== 'load') throw invalid
   return written.data
-}
-
-/** A step as the strip names it: its charge, seating length or powder temperature in the units shown. */
-export function stepText(key: StepKey, system: UnitSystem) {
-  const si = toSi(ladderStepKinds[key.kind], key.value)
-  if (key.kind === 'seating') return withUnit('length', system, si)
-  if (key.kind === 'temperature') return withUnit('temperature', system, si)
-  return withUnit('charge', system, si)
 }
 
 /** The step records of `loads` fired on a day, newest day first; a record without a date is left out. */
@@ -105,23 +96,30 @@ export function rangeDayRef(loadId: string, date: string) {
 /** `shots` of the day's `total` that the firearm's round count does not hold yet. */
 export type RoundOffer = { firearm: string; name: string; day: string; total: number; shots: number }
 
-/** Undefined for a load never saved, a firearm not of this browser or without a count, or a day counted already. */
-export async function roundOfferOf(load: RangeLoad, date: string): Promise<RoundOffer | undefined> {
+/** The newest range day of the load with shots the firearm's count does not hold yet; undefined for a load never saved, or a firearm not of this browser or without a count. */
+export async function roundOfferOf(load: RangeLoad): Promise<RoundOffer | undefined> {
   const firearm = load.data.firearm?.startsWith('user:') ? load.data.firearm.slice(5) : undefined
-  const total = dayShots(load.data.ladderRecords, date)
-  if (!firearm || !load.id || total < 1) return
+  const records = load.data.ladderRecords ?? []
+  if (!firearm || !load.id || records.length === 0) return
   const f = userRecord.safeParse(await storedRecord(firearm))
   if (!f.success || f.data.kind !== 'firearm') return
-  const day = rangeDayRef(load.id, date)
-  const shots = eventRoundsDue(f.data.data, day, total)
-  return shots < 1 ? undefined : { firearm, name: f.data.name, day, total, shots }
+  const dates = [...new Set(records.flatMap((r) => (r.date ? [r.date] : [])))].sort().reverse()
+  for (const date of dates) {
+    const total = dayShots(records, date)
+    const day = rangeDayRef(load.id, date)
+    const shots = eventRoundsDue(f.data.data, day, total)
+    if (shots > 0) return { firearm, name: f.data.name, day, total, shots }
+  }
 }
 
-/** Adds `n` rounds of the offer's day to the firearm's count; the count written, none when the day was counted meanwhile. */
+/** Adds the `n` rounds typed for the offer's day, sighters and fouling shots too, unless the count holds the day's shots meanwhile; the count written. */
 export async function addDayRounds(offer: RoundOffer, n: number) {
   const written = await updateRecord(offer.firearm, (raw) => {
     const f = userRecord.safeParse(raw)
-    return f.success ? withEventRounds(f.data, offer.day, offer.total, n, new Date()) : undefined
+    if (!f.success || f.data.kind !== 'firearm' || n < 1) return
+    return eventRoundsDue(f.data.data, offer.day, offer.total) > 0
+      ? withCountedRounds(f.data, offer.day, n, new Date())
+      : undefined
   })
   return written?.kind === 'firearm' ? written.data.roundCount : undefined
 }

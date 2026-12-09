@@ -789,7 +789,6 @@
   "Value, {unit}": "Wert, {unit}",
   "Values from": "Werte aus",
   "Variant {variant}.": "Variante {variant}.",
-  "Velocities shot without a network are entered on the {page} page.": "Geschwindigkeiten von Schüssen ohne Netz werden auf der Seite {page} erfasst.",
   "Velocity": "Geschwindigkeit",
   "Velocity ({unit})": "Geschwindigkeit ({unit})",
   "Velocity at {range}": "Geschwindigkeit bei {range}",
@@ -2444,7 +2443,9 @@
   "Start a new day": "Neuen Tag beginnen",
   "Stay on {day}": "Beim {day} bleiben",
   "The round count of {name} holds this day already.": "Die Schusszahl von {name} enthält diesen Tag bereits.",
-  "This load has no charge yet: set it in the workbench to enter shots.": "Diese Laborierung hat noch keine Treibladung: Legen Sie sie in der Werkbank fest, um Schüsse einzutragen.",
   "This page has been open since {day}. A new day starts with the conditions of {day}; you can change them below.": "Diese Seite ist seit dem {day} geöffnet. Ein neuer Tag beginnt mit den Bedingungen vom {day}; Sie können sie unten ändern.",
-  "This unsaved load is no longer open in the workbench.": "Diese nicht gespeicherte Laborierung ist in der Werkbank nicht mehr geöffnet."
+  "This unsaved load is no longer open in the workbench.": "Diese nicht gespeicherte Laborierung ist in der Werkbank nicht mehr geöffnet.",
+  "This load has no first ladder step yet: set its charge, seating or powder temperature in the workbench to enter shots.": "Diese Laborierung hat noch keine erste Stufe der Ladeleiter: Legen Sie in der Werkbank ihre Treibladung, Setztiefe oder Treibladungspulvertemperatur fest, um Schüsse einzutragen.",
+  "Shots typed at the range, online or offline, go to the ladder steps on the {page} page.": "Am Schießstand eingetragene Schüsse, online oder offline, kommen auf der Seite {page} zu den Stufen der Ladeleiter.",
+  "Not saved in this browser: {reason}": "In diesem Browser nicht gespeichert: {reason}"
 }

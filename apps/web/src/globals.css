@@ -1411,9 +1411,19 @@ td.nowrap {
 }
 
 /* "Schuss hinzufügen" wraps in its key at 320 px instead of being cut */
+.range-entry .mantine-Button-root {
+  padding-inline: var(--space-2xs);
+}
+
 .range-entry .mantine-Button-label {
   white-space: normal;
+  overflow-wrap: anywhere;
   text-align: center;
+}
+
+.range-entry [type="submit"] .mantine-Button-label {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.2;
 }
 
 /* out of the flow while empty, so it takes no gap and stays a live region */

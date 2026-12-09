@@ -174,7 +174,9 @@ it('Range mode leaves a draft that an earlier version wrote while its copy was s
 })
 
 it("Range mode writes a step's shots into one tab of this tab's draft and keeps the rest as written", () => {
-  const stored = new Map([['loadDraft.a', JSON.stringify({ tabs: [tab('A', 2.8), { ...tab('B', 2.9), later: 1 }], active: 1 })]])
+  const stored = new Map([
+    ['loadDraft.a', JSON.stringify({ tabs: [tab('A', 2.8), { ...tab('B', 2.9), later: 1 }], active: 1 })],
+  ])
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => stored.get(k) ?? null,
     setItem: (k: string, v: string) => stored.set(k, v),
