@@ -363,6 +363,9 @@ export type DragTable = readonly (readonly [mach: number, cd: number])[];
 export function dynamicVivacity(burn: VivacityBurn, z: number): number;
 
 // @public
+export function energyAtTemperature(load: InteriorLoad): number;
+
+// @public
 export type EstimatedInput = 'axialInertia' | 'transverseInertia' | 'momentSlope';
 
 // @public
@@ -1428,6 +1431,9 @@ export interface Projectile {
 
 // @public
 export const radPerMoa: number;
+
+// @public
+export function rampAtJump(resistance: InteriorLoad['resistance'], jump: number | undefined): InteriorLoad['resistance'];
 
 // @public
 export interface RangeStringEntry {

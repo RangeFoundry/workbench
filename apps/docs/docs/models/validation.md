@@ -61,6 +61,39 @@ node apps/cli/scripts/velocity-residual.mts --rows <rows> --records <records>
 
 The run fits the burn coefficients six times (five training folds and all training rows).
 
+### Noise floor
+
+The floor asks how far the printed velocities of one load differ between sources, which no model can beat on those rows.
+
+- Rows: the training split only. A load is the cartridge, bullet (of a stand-in bullet also its printed text), powder, charge to 0.01 g, barrel, COAL and temperature as printed. A velocity printed at a distance is corrected to the muzzle as for the metrics; a row that cannot be corrected, and a row without a source (`table` label), is counted and left out.
+- Per load and source, the mean velocity of its rows; a source has the class of its first row. For each pair of sources of one load, the relative difference $|v_a - v_b| / ((v_a + v_b) / 2)$.
+- Result: over all pairs and per source class pair, the loads, the pairs, the median and the P90. A group with fewer than 5 pairs is not printed. The output names no row, source or cartridge; the composition of a group is reviewed before publishing ([Decisions](#decisions)).
+
+```sh
+node apps/cli/scripts/noise-floor.mts --rows <rows> --records <records>
+```
+
+### Variant harness
+
+The harness scores variants of one part of the interior model under one protocol, and keeps a search log of every variant it ran.
+
+- A variant is a module that exports `variant`: the part it replaces, its fixed parameters, the model the powder fit runs, and where it has its own fitted terms a `fit` of them after the powder fit. The modules of `apps/cli/scripts/variants` are the three free runs of the jump to the lands (the ramp at the jump as the workbench runs it, the shot-start resistance held over the jump, and that plus a case-neck friction over the seating depth) and a factor per cartridge on the burn coefficient (cartridges with at least 30 used training rows, the factor that zeroes the mean log ratio of printed over model velocity, shrunk toward 1 by $n / (n + 30)$). The baseline is `m3` as `verify` runs it, with the engraving ramp from travel 0. A row's jump comes from its COAL, else the cartridge's L6.
+- Search: the training split only. Each source (`table` label; the rows without one form one source) is held out in turn, and the burn coefficients (velocity sigma 0.03) and the variant's own terms are fitted to the training rows of the other sources. Each variant runs on its own worker thread.
+- Physical checks on every scored run: the energy terms add up to $m_c Q z$ and the translation energy is $m_p v^2 / 2$, no curve point has a negative pressure, and no ladder (one cartridge, bullet, powder, source, barrel, COAL and temperature) has a model velocity that falls from a charge to a larger one. A variant that fails a check on more runs than the baseline is dropped. The energy terms of core add up by construction, so this check finds a module that changes results after the run.
+- Kept: the adoption rule of [Decisions](#decisions) against the baseline on the rows both used, median and P90 on `maker-tested` and on `independent`, the elasticity ratio on all rows. In the search a class with fewer than 5 such rows is noted as not judged, and at least one class must be judged.
+- Validation: a kept variant is accepted or rejected on the validation split at most once per variant id, the SHA-256 of the core model's files, the module and what it imports, and its parameters. The log marks the step as started before a validation row is run, so a second run of the same id is refused even after a crash. Both classes must be judged, and the held-out pressure P90 overall and per class (5 or more pressure rows) must stay within the held-out pressure error of the [confidence label](interior-powder-fit.md#confidence-label). A term per cartridge is refused: the cartridge split gives a validation cartridge no factor, so it needs a split by powder.
+- The test split is never read.
+- Log: per variant its id, module name, part, parameters, outcome (`baseline`, `kept`, `dropped`, `failed`, `started`, `accepted`, `rejected`), the reasons, the median and P90 of velocity and pressure error overall and per class of 5 or more rows, the change against the baseline, the check counts and, for its own terms, the median, least and largest of the numbers each fold's fit gave. A failing module is logged as `moduleError`, its message printed to the terminal only. The log names no row, source, cartridge or powder.
+- The bore-resistance constants and the start-pressure rule were fitted on rows of the split rule without a salt ([Split](#split)), so a harness result is held out for the burn coefficients and the variant's own terms only.
+
+```sh
+pnpm run build
+node apps/cli/scripts/variant-harness.mts --rows <rows> --records <records> --log <search-log.json> apps/cli/scripts/variants/*.mts
+node apps/cli/scripts/variant-harness.mts --rows <rows> --records <records> --log <search-log.json> --validate <module>
+```
+
+`--threads` sets the worker threads, by default one per core; 0 runs every variant in the main thread.
+
 ### Metrics
 
 All errors are absolute relative errors. For the muzzle velocity the error of a row is $|v_\text{model} - v_\text{printed}| / v_\text{printed}$, and the same for the peak pressure of rows that carry one.

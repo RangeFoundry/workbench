@@ -4,10 +4,10 @@ import { interior } from '@rangefoundry/ballistics'
 import { compareKeys } from '@rangefoundry/schema'
 import { nth } from '@rangefoundry/statistics'
 import { loadOf, type Outcome, outcomes } from '../src/evaluate.ts'
-import { fitPowders, withFit } from '../src/fit.ts'
+import { fittedOn } from '../src/fit.ts'
 import { foldCount, foldsOf } from '../src/folds.ts'
 import { groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
-import { loadRecords, type Records, withoutEstimates } from '../src/records.ts'
+import { loadRecords, type Records } from '../src/records.ts'
 import type { Metrics } from '../src/result.ts'
 import { type Row, readRows, sourceClasses } from '../src/rows.ts'
 import { splitOf } from '../src/split.ts'
@@ -256,17 +256,6 @@ export function residualCheck(training: readonly Outcome[], validation: readonly
   }
 }
 
-/** `records` with the burn coefficients fitted to the training rows of `rows`; a powder `held` names that the fit has no value for counts as not fitted, so record values never stand in. */
-function fittedOn(rows: readonly Row[], records: Records, held: readonly Row[] = []) {
-  const fit = fitPowders(rows, withoutEstimates(records), interior, { velocitySigma })
-  const unnamed = held.flatMap((r) => (Object.hasOwn(fit.powders, r.powder) ? [] : [r.powder]))
-  const notFitted = {
-    ...Object.fromEntries(unnamed.map((id) => [id, 'noUsableRow' as const])),
-    ...fit.notFitted,
-  }
-  return withFit(records, { powders: fit.powders, notFitted })
-}
-
 /** The training outcomes, each predicted by a fit on the other folds of training cartridges, so the learner sees residuals of rows the physics fit did not see as on the validation rows; and the validation outcomes under the fit on all training rows, as `verify --params fit-on-training`. */
 export function physicsRun(rows: readonly Row[], records: Records) {
   const trainingRows = rows.filter((r) => splitOf(r.cartridge) === 'training')
@@ -274,10 +263,10 @@ export function physicsRun(rows: readonly Row[], records: Records) {
   const training = Array.from({ length: foldCount }, (_, fold) => {
     const kept = trainingRows.filter((r) => foldOf.get(r.cartridge) !== fold)
     const held = trainingRows.filter((r) => foldOf.get(r.cartridge) === fold)
-    const fitted = fittedOn(kept, records, held)
+    const fitted = fittedOn(kept, records, interior, { velocitySigma, held })
     return withCovariates(outcomes(held, fitted, interior, ['training']), fitted)
   })
-  const fitted = fittedOn(rows, records)
+  const fitted = fittedOn(rows, records, interior, { velocitySigma })
   const validation = withCovariates(outcomes(rows, fitted, interior, ['validation']), fitted)
   return {
     training: training.flatMap((t) => t.scored),

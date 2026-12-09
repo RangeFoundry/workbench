@@ -99,6 +99,7 @@ export {
   type ResistanceGap,
   type ResistanceRun,
   type ResistanceTerms,
+  rampAtJump,
   recordBoreArea,
   recordResistance,
 } from './interior/bore-resistance.ts'
@@ -204,6 +205,7 @@ export {
   chargeTooSmall,
   chargeTooSmallRatio,
   convectiveDefaults,
+  energyAtTemperature,
   type InteriorEnergy,
   type InteriorInvalid,
   type InteriorLeakage,
