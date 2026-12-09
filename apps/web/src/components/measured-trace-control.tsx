@@ -19,21 +19,26 @@ export function MeasuredTraceControl({
   const [error, setError] = useState<string>()
   // the same file picked again after a fix must read again
   const reset = useRef<() => void>(null)
+  // a read still pending when a newer pick, a sensor change or the removal comes is dropped
+  const latest = useRef(0)
   const show = (next: MeasuredTrace | undefined) => {
+    latest.current++
     setError(undefined)
     onTrace(next)
   }
   const read = async (file: File | null) => {
     if (!file) return
+    const id = ++latest.current
     try {
       const { readTrace, traceErrorText } = await import('../lib/measured-trace.ts')
       try {
-        show(await readTrace(file, trace?.sensor ?? 'breech'))
+        const next = await readTrace(file, trace?.sensor ?? 'breech')
+        if (id === latest.current) show(next)
       } catch (e) {
-        setError(traceErrorText(e, t, i18n))
+        if (id === latest.current) setError(traceErrorText(e, t, i18n))
       }
     } catch {
-      setError(t('The file could not be read.'))
+      if (id === latest.current) setError(t('The file could not be read.'))
     } finally {
       reset.current?.()
     }

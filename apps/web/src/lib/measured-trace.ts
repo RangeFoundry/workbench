@@ -10,6 +10,9 @@ import { fileDiagnosticText, isFileDiagnostic } from './file-diagnostics.ts'
 import type { MeasuredTrace } from './trace-sensors.ts'
 import { maxFileBytes, tooLargeRefusal } from './user-data.ts'
 
+// two files of the same name, size and time are still two reads
+let reads = 0
+
 /** Reads `file` here, never sent anywhere; the units come from its header. */
 export async function readTrace(file: File, sensor: PressureSensor): Promise<MeasuredTrace> {
   if (file.size > maxFileBytes) throw new Error(tooLargeRefusal)
@@ -19,7 +22,7 @@ export async function readTrace(file: File, sensor: PressureSensor): Promise<Mea
   if (!read.pressureBar.some((bar) => bar > 0)) throw new Error(noPositivePressure)
   return {
     name: file.name,
-    key: `${file.name}:${file.size}:${file.lastModified}`,
+    key: String(++reads),
     sensor,
     time: read.time,
     pressure: read.pressureBar.map((bar) => toSi('pressure', bar)),

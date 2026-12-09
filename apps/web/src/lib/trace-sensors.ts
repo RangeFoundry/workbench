@@ -2,7 +2,7 @@
 import type { PressureHistory, PressureSensor } from '@rangefoundry/ballistics'
 import { type Message, msg } from '../i18n/translate.ts'
 
-/** A trace in SI (s, Pa) with its file name; `key` tells one read file from another. */
+/** A trace in SI (s, Pa) with its file name; `key` tells one read from another. */
 export interface MeasuredTrace extends PressureHistory {
   name: string
   key: string

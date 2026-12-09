@@ -124,11 +124,15 @@ export function InspectorBurnFigure() {
 }
 
 /** The interior chart of the shown run; its report copy is taken after each draw. */
-const ResultChart = memo(function ResultChart() {
+const ResultChart = memo(function ResultChart({
+  trace,
+  setTrace,
+}: {
+  trace: MeasuredTrace | undefined
+  setTrace: (trace: MeasuredTrace | undefined) => void
+}) {
   const { ok, steps, system, stepValue, chartView, setChartView, showChart, lot, lotShown, setLotShown } = useResult()
   const { t } = useTranslation()
-  // held only here, for this page's life: the file is read in the browser and stored nowhere
-  const [trace, setTrace] = useState<MeasuredTrace>()
   const valid = useMemo(
     () =>
       steps.flatMap((s) => (s.body ? [{ n: s.n, label: s.label, value: stepValue(s), result: s.body.result }] : [])),
@@ -480,6 +484,8 @@ function PowdersPanel({ system }: { system: UnitSystem }) {
 function ResultPanels({ figureTab }: { figureTab: boolean }) {
   const { t } = useTranslation()
   const { ok, stale, steps, opened, notes, setNotes, chronoSessions, setChronoSessions, barrel, system } = useResult()
+  // held here, above the chart a new load unmounts, for this page's life: the file is read in the browser and stored nowhere
+  const [trace, setTrace] = useState<MeasuredTrace>()
   return (
     <>
       <Tabs.Panel value="results" className="results-panel" data-stale={stale || undefined}>
@@ -488,7 +494,7 @@ function ResultPanels({ figureTab }: { figureTab: boolean }) {
           // from 62em the chart's height is the room the column leaves (globals.css)
           <>
             <div className="plain-chart">
-              <ResultChart />
+              <ResultChart trace={trace} setTrace={setTrace} />
             </div>
             {steps.length > 1 && <LadderGrid />}
           </>
