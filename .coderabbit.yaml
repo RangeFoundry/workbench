@@ -14,6 +14,7 @@ reviews:
     - "!apps/api/openapi.baseline.json"
     - "!pnpm-lock.yaml"
     - "!.github/pnpm/package-lock.json"
+    - "!.devcontainer/tools/package-lock.json"
   path_instructions:
     - path: "**"
       instructions: >-
