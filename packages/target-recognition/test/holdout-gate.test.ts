@@ -215,7 +215,7 @@ it('prints the share of ring-target photos with a ring score without a question 
   const made = labelSet.parse(JSON.parse(readFileSync(join(photos, 'holes.json'), 'utf8')))
   const [b, c] = Object.entries(made.photos)
   if (!b || !c) throw new Error('two photos expected')
-  // the 25 m pistol face, outer ring 250 mm, which the face search applies without a question on the whole sheet
+  // the 25 m pistol face, outer ring radius 250 mm, which the face search applies without a question on the whole sheet
   const face = faceById('issf-25m-precision-50m-pistol')
   const holes = [pistolHole(0.1, 0.1), pistolHole(1.1, 0)]
   const { image, h } = render({ ...photoScene(face, 'whole', 9), holes })
