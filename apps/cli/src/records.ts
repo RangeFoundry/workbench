@@ -12,6 +12,7 @@ import type {
 } from '@rangefoundry/schema'
 import { compareKeys, defaultCapacity, isEstimatedCapacity, parseRef } from '@rangefoundry/schema'
 import { DataError, NoInputError } from './errors.ts'
+import type { RefitConstants } from './refit-constants.ts'
 
 /** The records a run reads, by id; a cartridge's capacity is its default (`defaultCapacity`), only without one its case is the first by id with a stated water capacity, and with neither its capacity is an estimate. */
 export interface Records {
@@ -24,6 +25,8 @@ export interface Records {
   published: PublishedLoads[]
   /** Problems the records reader reported; the records that have none still serve. */
   issues: number
+  /** The bore resistance and start pressures of a refit, laid over each row's powder record as its load is built. */
+  constants?: RefitConstants | undefined
 }
 
 const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((r) => [r.id, r]))

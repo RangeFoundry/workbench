@@ -3,6 +3,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { readPublishedLoads } from '@rangefoundry/catalog-files'
 import { compareKeys, type SourceRecord, sourceRecord } from '@rangefoundry/schema'
 import { nth } from '@rangefoundry/statistics'
+import { z } from 'zod'
 import { DataError, ExpectedError, NoInputError, Refusal, UsageError } from './errors.ts'
 import { type InteriorModel, type Outcome, outcomes } from './evaluate.ts'
 import { fitPowders, notFittedReasons, type PressureKey, priorLines, withFit } from './fit.ts'
@@ -18,16 +19,19 @@ import {
   pressureBoundsOf,
   widthByBarrel,
 } from './metrics.ts'
-import { builtInName, fitFiles, loadModel, type Model } from './model.ts'
+import { builtInName, fitFiles, loadModel, type Model, refitFiles } from './model.ts'
 import { foldAggregate, pairedChange, type RowError, rowErrors } from './paired.ts'
 import { fillInputs, rowsFromPublished } from './published-rows.ts'
 import { fullRoot, loadRecords, type Records, withoutEstimates } from './records.ts'
+import { constantsOf, refitConstants, refitParams, refitVelocitySigma } from './refit.ts'
 import {
   type CompareResult,
   type Evaluation,
   type FitResult,
   fitResult,
   notice,
+  type RefitResult,
+  refitResult,
   schemaVersion,
   type VerifyResult,
   verifyResult,
@@ -245,13 +249,19 @@ function summaryOf(
   }
 }
 
-/** The version of `model` on the data, with the fit's files and the `params` line in a fit run. */
-const versionOf = (model: Model, data: Prepared, params: string | undefined) =>
-  modelVersion(params === undefined ? model : { ...model, files: [...model.files, ...fitFiles()] }, data.inputs, params)
+/** The version of `model` on the data, with the fit's files (`files`, default those of `fit`) and the `params` line in a fit run. */
+const versionOf = (model: Model, data: Prepared, params: string | undefined, files?: Model['files']) =>
+  modelVersion(
+    params === undefined ? model : { ...model, files: [...model.files, ...(files ?? fitFiles())] },
+    data.inputs,
+    params,
+  )
 
 /** A saved `fit` result of the rows and records of `data`; a `Refusal` for one of other inputs. */
+function savedFit(path: string, option: 'fit', data: Prepared): FitResult | RefitResult
+function savedFit(path: string, option: 'family', data: Prepared): FitResult
 function savedFit(path: string, option: 'fit' | 'family', data: Prepared) {
-  const saved = savedResult(path, option)
+  const saved = option === 'fit' ? savedResult(path, 'fit') : savedResult(path, 'family')
   if (saved.inputs.rows !== data.inputs.rows || saved.inputs.records !== data.inputs.records)
     throw new Refusal(`the --${option} fit was run on other rows or records`)
   return saved
@@ -349,11 +359,18 @@ type Evaluated = Evaluation & {
   pressureBound?: VerifyResult['pressureBound']
 }
 
-/** The values of the saved fit of `--fit` for an evaluation of `model`, which carries the fit's version and the version a fit of this build with the fit's options has; a `Refusal` for a fit of another model. */
+/** The values of the saved fit or refit of `--fit` for an evaluation of `model`, which carries the fit's version and the version a fit of this build with the fit's options has; a `Refusal` for a fit of another model. */
 function screenOf(path: string, data: Prepared, model: Model) {
   const saved = savedFit(path, 'fit', data)
   if (saved.model !== model.name)
     throw new Refusal(`the --fit fit is of the model ${saved.model}, this run ${model.name}`)
+  if (saved.command === 'refit')
+    return {
+      records: { ...withFit(data.records, saved), constants: constantsOf(saved.constants) },
+      modelVersion: saved.modelVersion,
+      screen: { version: versionOf(model, data, refitParams(saved.seed), refitFiles()) },
+      summary: summaryOf(saved),
+    }
   const params = paramsLine(
     saved.velocitySigma,
     saved.exponent !== undefined,
@@ -499,9 +516,9 @@ function independentSubsetScorer(ctx: IndependentFitContext): SubsetScorer {
     if (changed.size > 0) {
       const rows = kept.filter((o) => changed.has(o.row.powder)).map((o) => nth(ctx.data.rows, o.index))
       try {
-        const refit = fitOf(subsetOptions, { ...ctx.data, rows }, ctx.model, ['training'])
-        Object.assign(powders, refit.powders)
-        Object.assign(notFitted, refit.notFitted)
+        const subset = fitOf(subsetOptions, { ...ctx.data, rows }, ctx.model, ['training'])
+        Object.assign(powders, subset.powders)
+        Object.assign(notFitted, subset.notFitted)
       } catch (error) {
         if (error instanceof Refusal || error instanceof DataError) return null
         throw error
@@ -778,18 +795,21 @@ export async function verify(options: Options, spec = builtInName): Promise<Veri
   }
 }
 
+const fits = z.discriminatedUnion('command', [fitResult, refitResult])
+
 /** What each file option holds and how its messages name it. */
 const savedKinds = {
-  baseline: { command: 'verify', schema: verifyResult, noun: 'the baseline' },
-  fit: { command: 'fit', schema: fitResult, noun: 'the fit' },
-  family: { command: 'fit', schema: fitResult, noun: 'the family fit' },
+  baseline: { commands: ['verify'], schema: verifyResult, noun: 'the baseline' },
+  fit: { commands: ['fit', 'refit'], schema: fits, noun: 'the fit' },
+  family: { commands: ['fit'], schema: fitResult, noun: 'the family fit' },
 } as const
 
-/** The `verify` result a `--baseline` file holds, or the `fit` result of a `--fit` or `--family` file; a `NoInputError` for a file that cannot be read and a `DataError` for one that is not such a result. */
+/** The `verify` result a `--baseline` file holds, the `fit` or `refit` result of a `--fit` file, or the `fit` result of a `--family` file; a `NoInputError` for a file that cannot be read and a `DataError` for one that is not such a result. */
 function savedResult(path: string, option: 'baseline'): VerifyResult
-function savedResult(path: string, option: 'fit' | 'family'): FitResult
-function savedResult(path: string, option: keyof typeof savedKinds): VerifyResult | FitResult {
-  const { command, schema, noun } = savedKinds[option]
+function savedResult(path: string, option: 'fit'): FitResult | RefitResult
+function savedResult(path: string, option: 'family'): FitResult
+function savedResult(path: string, option: keyof typeof savedKinds): VerifyResult | FitResult | RefitResult {
+  const { commands, schema, noun } = savedKinds[option]
   let text: string
   try {
     text = readFileSync(path, 'utf8') // NOSONAR: the path is the argument the user gave
@@ -805,15 +825,15 @@ function savedResult(path: string, option: keyof typeof savedKinds): VerifyResul
   // before the schema, which would call a result of the earlier rule "not a verify result"
   checkSalt(json, option)
   const parsed = schema.safeParse(json)
-  if (!parsed.success) throw new DataError(`${noun} file is not a ${command} result`)
+  if (!parsed.success) throw new DataError(`${noun} file is not a ${commands.join(' or ')} result`)
   return parsed.data
 }
 
 /** Refuses a saved result of the command of `option` that was split by another rule. */
 function checkSalt(json: unknown, option: keyof typeof savedKinds) {
-  const { command, noun } = savedKinds[option]
+  const { commands, noun } = savedKinds[option]
   if (typeof json !== 'object' || json === null || !('command' in json)) return
-  if (json.command !== command) return
+  if (!commands.some((command) => command === json.command)) return
   const salt = 'splitSalt' in json ? json.splitSalt : undefined
   if (salt !== splitSalt)
     throw new Refusal(
@@ -940,5 +960,34 @@ export async function fit(options: FitOptions, spec = builtInName): Promise<FitR
     ...(fitted.energy && { energy: fitted.energy }),
     ...(fitted.energyFamily && { energyFamily: fitted.energyFamily }),
     ...(folds && { folds }),
+  }
+}
+
+/** What `refit` reads: the rows, the records and the seed of the bootstrap. */
+export type RefitOptions = Pick<Options, 'rows' | 'records' | 'warn'> & { seed: number }
+
+/** `refit`: the bore resistance, the start pressure per cell and each powder's burn coefficient and energy refitted under the model of `spec` (the installed one by default) to the training rows. */
+export async function refit(options: RefitOptions, spec = builtInName): Promise<RefitResult> {
+  const data = prepare(options)
+  const model = await loadModel(spec)
+  const refitted = refitConstants(data.rows, data.records, model.interior, options.seed)
+  const powders = refitted.fit
+  return {
+    schemaVersion,
+    notice,
+    format: 'rangefoundry-cli-refit',
+    command: 'refit',
+    inputs: data.inputs,
+    ...(data.published && { published: data.published }),
+    model: model.name,
+    modelVersion: versionOf(model, data, refitParams(options.seed), refitFiles()),
+    split: 'training',
+    splitSalt,
+    velocitySigma: refitVelocitySigma,
+    seed: options.seed,
+    constants: refitted.report,
+    powders: powders.powders,
+    notFitted: powders.notFitted,
+    ...(powders.energyFamily && { energyFamily: powders.energyFamily }),
   }
 }
