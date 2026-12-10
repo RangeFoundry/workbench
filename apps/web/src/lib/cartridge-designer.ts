@@ -53,13 +53,11 @@ export function fileData(design: Design): UserCartridge {
   const { values: keptValues = [], table: _table, ...others } = design.kept ?? {}
   const overrides: CartridgeOverrides = others
   if (!origin || table !== origin.table) overrides.table = table
-  const pmax = design.fields.pmax?.si
+  const pmax = pmaxValue(design.fields.pmax, keptValues.find(isPmax))
   const values = [
     ...keptValues.filter((v) => !specOf.has(keyOf(v) ?? '') && !isPmax(v)),
     ...valueOverrides(design),
-    ...(pmax !== undefined && pmax > 0
-      ? [{ symbol: 'Pmax', quantity: 'pressure' as const, value: storedPmax(pmax) }]
-      : []),
+    ...(pmax ? [pmax] : []),
   ]
   if (values.length > 0) overrides.values = values
   return {
@@ -92,6 +90,17 @@ export function newDesign(from?: Design): Design {
 
 /** The Pmax in bar; 12 significant digits drop the SI round-trip noise. */
 const storedPmax = (si: number) => Number(siToStored('pressure', si).toPrecision(12))
+
+/** The file's Pmax: a new one for a changed valid value, the saved one while the field holds it or a value it refuses, none for an empty field. */
+function pmaxValue(
+  field: FieldValue | undefined,
+  saved: NonNullable<CartridgeOverrides['values']>[number] | undefined,
+) {
+  const si = field?.si
+  if (si !== undefined && si > 0 && saved?.value !== storedPmax(si))
+    return { symbol: 'Pmax', quantity: 'pressure' as const, value: storedPmax(si) }
+  return field?.text.trim() ? saved : undefined
+}
 
 /** A value outside the fields (a variant, a CIP pressure) is the base's and not listed. */
 function valueOverrides({ fields, origin }: Design): NonNullable<CartridgeOverrides['values']> {

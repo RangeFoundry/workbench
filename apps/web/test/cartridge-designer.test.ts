@@ -458,6 +458,12 @@ describe('drafts', () => {
     expect(designPmax(data)).toBeCloseTo(350e6, 3)
     const opened = fromUser(data, resolvedOf(data), metric)
     expect(fileData(run(opened, pmax('')).present)).toEqual({ origin: 'user', basedOn: 'catalogue:308-win' })
+    // the saved entry stays whole while the field holds its value or one it refuses
+    const saved = { symbol: 'Pmax', quantity: 'pressure' as const, value: 3500, raw: '3 500', footnotes: ['2'] }
+    const savedData: UserCartridge = { ...data, overrides: { values: [saved] } }
+    const reopened = fromUser(savedData, resolvedOf(savedData), metric)
+    expect(fileData(reopened).overrides?.values).toEqual([saved])
+    expect(fileData(run(reopened, pmax('0')).present).overrides?.values).toEqual([saved])
     // the base's CIP Pmax is no value of the design
     expect(designPmax(fileData(win308()))).toBeUndefined()
   })
