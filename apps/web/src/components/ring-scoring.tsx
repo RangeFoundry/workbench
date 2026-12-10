@@ -896,5 +896,5 @@ export function useRingScoring({
   )
 
   const scope: FaceScope = { ...(fed && { federation: fed }), ...(data && { data }) }
-  return { onPoint, hint, layer, panel, of, ownRuleNote: t(ownRuleNote), scope, outline }
+  return { onPoint, hint, layer, panel, of, status, ownRuleNote: t(ownRuleNote), scope, outline }
 }

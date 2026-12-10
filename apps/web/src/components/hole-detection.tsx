@@ -1065,7 +1065,10 @@ export function useHoleDetection({
     addedPhoto.current = id
   }
 
-  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded }
+  /** Opens the target chip's change menu; undefined while no chips show. */
+  const openTarget = group && sheet.photo ? () => setMenu('target') : undefined
+
+  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded, openTarget }
 }
 
 /** The caliber classes of the group's target with the user's own cartridges, and the class picked; `classes` is undefined while they load. */

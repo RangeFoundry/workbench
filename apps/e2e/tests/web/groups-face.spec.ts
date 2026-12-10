@@ -642,3 +642,26 @@ test('the sheet pans by arrow keys and zooms in at a double click, no drag neede
   const [, , w3] = await view()
   expect(w3).toBeLessThan(w2)
 })
+
+test('no rings found: the Score row says why and opens the target chip, whose target gives the score', async ({
+  page,
+}) => {
+  test.setTimeout(detectionBudget)
+  const png = await facePng(page, 'issf-10m-air-pistol', sixHoles, false)
+  await setMarker(page, '4.5')
+  await load(page, png)
+  await expect(shotField(page)).toHaveCount(6, { timeout: 30_000 })
+  const side = page.getByRole('complementary', { name: 'Statistics and shots' })
+  const score = side.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Score', exact: true }) })
+  await expect(score.getByRole('cell')).toHaveText('No target: no score.Target')
+  // the group's size stays measured in mm
+  await expect(side.getByRole('columnheader', { name: 'mm', exact: true })).toBeVisible()
+  for (const label of ['ES', 'Mean radius'])
+    await expect(
+      side.getByRole('row').filter({ has: page.getByRole('rowheader', { name: label, exact: true }) }),
+    ).toHaveText(/\d/)
+  await score.getByRole('button', { name: 'Target', exact: true }).click()
+  await expect(menu(page)).toBeVisible()
+  await faceSelect(page).selectOption('bdmp-nr4')
+  await expect(score.getByRole('cell')).toHaveText(/^\d+( \(\d+\.\d\))?$/)
+})
