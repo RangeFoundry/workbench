@@ -663,6 +663,8 @@ export function TargetCanvas({
   const [picking, setPicking] = useState<{ from: Point; to: Point }>()
   /** A press on a shot selects it already: the focus that follows keeps the selection. */
   const pressed = useRef(false)
+  // a box dragged when the mode changes (Esc, a key) deletes nothing
+  useEffect(() => setPicking(undefined), [tool])
 
   const extent = useMemo(() => extentOf(sheet, frame, photo, face), [photo, frame, sheet, face])
   const extentKey = extentKeyOf(photo, sheet)
@@ -807,9 +809,7 @@ export function TargetCanvas({
     shotKey(e, sel, s, frame, {
       onNudge,
       onDelete: (one) => {
-        onDelete?.(isSelected(one) ? selected : [one])
-        // the focused shot is gone: the sheet keeps the keys
-        svg.current?.focus()
+        onDelete?.(selected.length ? selected : [one])
       },
       onToggle,
     })
@@ -959,17 +959,25 @@ export function TargetCanvas({
                           onToggle?.(sel)
                         }}
                         onPointerDown={(e) => {
-                          if (tool === 'delete' && e.button === 0) {
+                          if (e.button !== 0) return
+                          if (tool === 'delete' && g.id === active) {
+                            // no box from here, and no focus: the shot goes on the click, which a pinch cancels
                             e.stopPropagation()
-                            onDelete?.([sel])
+                            e.preventDefault()
                             return
                           }
                           // with another tool the click goes on: a shot through the same hole, an aim on it
                           if (tool !== 'select') return
                           pressed.current = true
                           onSelect?.(sel, e.shiftKey)
-                          if (e.shiftKey) e.stopPropagation()
-                          else start(e, { kind: 'shot', sel })
+                          if (!e.shiftKey) return start(e, { kind: 'shot', sel })
+                          // the release ends the press on the sheet, wherever it lands
+                          e.stopPropagation()
+                          e.currentTarget.setPointerCapture?.(e.pointerId)
+                        }}
+                        onClick={() => {
+                          if (tool !== 'delete' || g.id !== active) return
+                          onDelete?.([sel])
                         }}
                       />
                       {s.excluded && (

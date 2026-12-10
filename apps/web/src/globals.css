@@ -9168,6 +9168,13 @@ main .session-shots th:nth-child(-n + 2) {
   width: 9.5rem;
 }
 
+/* a narrow editor keeps the edit modes' text and drops their icons, so the three fit one row at 320 px */
+@container (width < 24rem) {
+  .target-toolbar .mode-switch svg {
+    display: none;
+  }
+}
+
 .target-toolbar .icon-slot {
   display: inline-flex;
   font-size: 16px;

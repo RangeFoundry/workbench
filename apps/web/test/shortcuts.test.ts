@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  isSingleKey,
   parseSingleKeys,
   type ShortcutId,
   shortcutAriaKeys,
@@ -44,8 +43,7 @@ describe('shortcuts', () => {
     for (const id of ids) if (shortcuts[id].keys.some((k) => !k.includes('+'))) expect(shortcuts[id].fields).toBeFalsy()
   })
 
-  it('names the single-key shortcuts Settings can turn off, and reads the stored choice', () => {
-    expect(ids.filter(isSingleKey)).toEqual(['help', 'focusSearch', 'addShots', 'moveShots', 'deleteShots'])
+  it('reads the stored choice of the single-key shortcuts', () => {
     expect(parseSingleKeys(null)).toBe(true)
     expect(parseSingleKeys('off')).toBe(false)
     expect(parseSingleKeys('anything else')).toBe(true)
@@ -76,5 +74,7 @@ describe('shortcuts', () => {
     expect(shortcutMatches('focusSearch', key('/', { shiftKey: true }))).toBe(true)
     expect(shortcutMatches('help', key('?', { shiftKey: true }))).toBe(true)
     expect(shortcutMatches('help', key('?', { ctrlKey: true, shiftKey: true }))).toBe(false)
+    // Caps Lock or Shift on a letter
+    expect(shortcutMatches('deleteShots', key('D', { shiftKey: true }))).toBe(true)
   })
 })

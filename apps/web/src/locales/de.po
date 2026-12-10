@@ -267,6 +267,10 @@ msgstr "{count, plural, one {# Schuss zur Schusszahl von {name} hinzufügen?} ot
 msgid "userData.moreProblems"
 msgstr "{count, plural, one {und # weiteres Problem} other {und # weitere Probleme}}"
 
+# en: "{count, plural, one {Delete the shot of {name}?} other {Delete all # shots of {name}?}}"
+msgid "targetEditor.clearShotsOf"
+msgstr "{count, plural, one {Den Schuss von {name} löschen?} other {Alle # Schüsse von {name} löschen?}}"
+
 # en: "{count, plural, one {Facts as {publishers} publishes them. {publishers} has not reviewed this record; its terms apply.} other {Facts as {publishers} publish them. They have not reviewed this record; their terms apply.}}"
 msgid "recordSources.lead"
 msgstr "{count, plural, one {Angaben, wie {publishers} sie veröffentlicht. {publishers} hat diesen Datensatz nicht geprüft; es gelten die Nutzungsbedingungen von {publishers}.} other {Angaben, wie {publishers} sie veröffentlichen. Sie haben diesen Datensatz nicht geprüft; es gelten ihre Nutzungsbedingungen.}}"
@@ -941,11 +945,11 @@ msgstr "Hinzufügen"
 
 # en: "Add"
 msgid "targetEditor.add"
-msgstr "Hinzufügen"
+msgstr "Setzen"
 
 # en: "Add ({key}): add shots to the active group by click or tap"
 msgid "targetEditor.addShotsActive"
-msgstr "Hinzufügen ({key}): Schüsse per Klick oder Tippen zum aktiven Schussbild hinzufügen"
+msgstr "Setzen ({key}): Schüsse per Klick oder Tippen zum aktiven Schussbild hinzufügen"
 
 # en: "Add a source that gives the cartridges the powder is listed for."
 msgid "powderDesigner.sourceCartridges"
@@ -2975,10 +2979,6 @@ msgstr "{name} löschen"
 msgid "listSources.deleteAsk"
 msgstr "{name} aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden."
 
-# en: "Delete all {count, decimal} shots of {name}?"
-msgid "targetEditor.clearShotsOf"
-msgstr "Alle {count, decimal} Schüsse von {name} löschen?"
-
 # en: "Delete from this browser"
 msgid "listSources.deleteRow"
 msgstr "Aus diesem Browser löschen"
@@ -3431,9 +3431,9 @@ msgstr "Dynamische Vivacity, die Abbrandgeschwindigkeit je Druck, über dem abge
 msgid "targetEditor.compassE"
 msgstr "O"
 
-# en: "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select."
+# en: "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it in Move mode."
 msgid "targetEditor.eachGroupSPoint"
-msgstr "Haltepunkt je Schussbild: Setzen, dann auf der Zielscheibe anklicken, oder x und y in Zielscheibenkoordinaten eintippen; mit Auswählen ziehen."
+msgstr "Haltepunkt je Schussbild: Setzen, dann auf der Zielscheibe anklicken, oder x und y in Zielscheibenkoordinaten eintippen; im Modus Ziehen verschieben."
 
 # en: "Edit"
 msgid "log.edit"
@@ -5758,11 +5758,11 @@ msgstr "Montiert am"
 
 # en: "Move"
 msgid "targetEditor.move"
-msgstr "Verschieben"
+msgstr "Ziehen"
 
 # en: "Move ({key}): drag shots, points of aim and reference points; Shift and a click selects more shots; drag the background to pan"
 msgid "targetEditor.moveDragShotsPoints"
-msgstr "Verschieben ({key}): Schüsse, Haltepunkte und Referenzpunkte ziehen; Umschalt und ein Klick wählt weitere Schüsse aus; den Hintergrund ziehen, um die Ansicht zu verschieben"
+msgstr "Ziehen ({key}): Schüsse, Haltepunkte und Referenzpunkte ziehen; Umschalt und ein Klick wählt weitere Schüsse aus; den Hintergrund ziehen, um die Ansicht zu verschieben"
 
 # en: "Move closer so the target fills more of the frame, or use the full resolution of the camera."
 msgid "photoQuality.fix.moveCloser"

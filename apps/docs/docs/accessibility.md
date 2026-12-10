@@ -186,7 +186,7 @@ Use a phone or a 390 px window. With a keyboard if there is one; with VoiceOver 
 
 ### 6. Shot groups and Database lists
 
-Shot groups: choose a federation, a discipline and a target; Tab to the target sheet (an application with a key help); place shots in Add mode (a click, or the A key) or with the Add shot button; edit a shot's x and y fields; move a shot with Alt and the arrow keys; exclude it with E; read the score. Database lists: open Cartridges, Tab to the search field and type; sort with a header button (the sort order is announced); tick a row of the Bullets list with Space; open a record with Enter and read its fields table and its drawing description.
+Shot groups: choose a federation, a discipline and a target; Tab to the target sheet (an application with a key help); switch to Add mode (A) and click to place shots, or use the Add shot button; edit a shot's x and y fields; move a shot with Alt and the arrow keys; exclude it with E; read the score. Database lists: open Cartridges, Tab to the search field and type; sort with a header button (the sort order is announced); tick a row of the Bullets list with Space; open a record with Enter and read its fields table and its drawing description.
 
 ### Settings to repeat
 

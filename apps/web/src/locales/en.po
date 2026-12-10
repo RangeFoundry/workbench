@@ -202,6 +202,9 @@ msgstr "{count, plural, one {Add # round to the round count of {name}?} other {A
 msgid "userData.moreProblems"
 msgstr "{count, plural, one {and # more problem} other {and # more problems}}"
 
+msgid "targetEditor.clearShotsOf"
+msgstr "{count, plural, one {Delete the shot of {name}?} other {Delete all # shots of {name}?}}"
+
 msgid "recordSources.lead"
 msgstr "{count, plural, one {Facts as {publishers} publishes them. {publishers} has not reviewed this record; its terms apply.} other {Facts as {publishers} publish them. They have not reviewed this record; their terms apply.}}"
 
@@ -2233,9 +2236,6 @@ msgstr "Delete {name}"
 msgid "listSources.deleteAsk"
 msgstr "Delete {name} from this browser? This cannot be undone."
 
-msgid "targetEditor.clearShotsOf"
-msgstr "Delete all {count, decimal} shots of {name}?"
-
 msgid "listSources.deleteRow"
 msgstr "Delete from this browser"
 
@@ -2576,7 +2576,7 @@ msgid "targetEditor.compassE"
 msgstr "E"
 
 msgid "targetEditor.eachGroupSPoint"
-msgstr "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select."
+msgstr "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it in Move mode."
 
 msgid "log.edit"
 msgstr "Edit"

@@ -132,6 +132,7 @@ import { keptCopy, keptNote, mergeWaitingCopies, withoutWaitingCopy } from '../l
 import englishMessages from '../locales/en/components/target-editor.json' with { type: 'json' }
 import { confirmDialog, offered, offerUndo } from './confirm.tsx'
 import { FileMenu, FileMenuPlaceholder } from './file-menu.tsx'
+import { focusIfLost } from './focus-back.ts'
 import { useHoleDetection } from './hole-detection.tsx'
 import { LadderChrono } from './ladder-chrono.tsx'
 import { LadderImpactNote } from './ladder-impact.tsx'
@@ -1094,7 +1095,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
               title={i18n._({
                 id: 'targetEditor.eachGroupSPoint',
                 message:
-                  "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select.",
+                  "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it in Move mode.",
               })}
             >
               {i18n._({
@@ -2140,6 +2141,7 @@ function ToolSwitch({ ed }: { ed: Ed }) {
   }
   return (
     <SegmentedControl
+      className="mode-switch"
       aria-label={i18n._({ id: 'targetEditor.editMode', message: 'Edit mode' })}
       // an edit before the store is read is lost when the sheet opens
       disabled={!meta.id && !storeError}
@@ -3962,6 +3964,8 @@ export function TargetEditor({
     onGroup((g) => ({ ...g, shots: [...g.shots, { x: q.x, y: q.y, placement: 'placed' }] }))
   }
   const toggle = (sel: Selection) => shotAt(sel, (s) => ({ ...s, excluded: !s.excluded }))
+  /** A deleted shot or row button held the focus: the sheet takes it, so the editor's keys still work. */
+  const keepFocus = () => focusIfLost(root.current?.querySelector<HTMLElement>('.target-canvas svg'))
   /** Deletes the shots `sels` as one undo step. */
   const remove = (sels: Selection[]) => {
     if (!sels.length) return
@@ -3973,23 +3977,29 @@ export function TargetEditor({
       }),
     }))
     setSelected([])
+    keepFocus()
   }
   /** Deletes every shot of the active group, once asked. */
   const clearShots = async () => {
     if (!group) return
+    const target = meta.id
     const yes = await confirmDialog({
-      title: i18n._({
-        id: 'targetEditor.clearShotsOf',
-        message: 'Delete all {count, decimal} shots of {name}?',
-        values: { count: group.shots.length, name: group.name },
-      }),
+      title: i18n._(
+        'targetEditor.clearShotsOf',
+        { count: group.shots.length, name: group.name },
+        {
+          message: '{count, plural, one {Delete the shot of {name}?} other {Delete all # shots of {name}?}}',
+          formats: ungrouped,
+        },
+      ),
       message: i18n._({ id: 'targetEditor.undoBringsBack', message: 'Undo brings them back.' }),
       confirmLabel: i18n._({ id: 'targetEditor.clearAll', message: 'Clear all' }),
       danger: true,
     })
-    if (!yes) return
+    if (!yes || shown.current !== target) return
     onGroup((g) => ({ ...g, shots: [] }))
     setSelected([])
+    keepFocus()
   }
   const singleKeys = useSingleKeys()
 
@@ -4001,7 +4011,8 @@ export function TargetEditor({
       setPop(undefined)
       return
     }
-    if (t.closest('input, textarea, select')) return
+    // a radio or a checkbox leaves the keys to the editor: the mode switch keeps the focus after a click
+    if (t.closest('textarea, select, input:not([type="radio"]):not([type="checkbox"])')) return
     const mode = editModes.find((m) => shortcutMatches(m.key, e.nativeEvent))
     if (shortcutMatches('undo', e.nativeEvent)) {
       e.preventDefault()
@@ -4012,6 +4023,13 @@ export function TargetEditor({
     } else if (singleKeys && (meta.id || storeError) && mode) {
       e.preventDefault()
       startTool(mode.tool)
+    } else if (
+      (e.key === 'Delete' || e.key === 'Backspace') &&
+      !(e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) &&
+      selected.length
+    ) {
+      e.preventDefault()
+      remove(selected)
     } else if (e.key === 'Escape' && tool !== 'select') {
       // used here: the expanded editor stays open
       e.preventDefault()
