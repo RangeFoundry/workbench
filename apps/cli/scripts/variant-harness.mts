@@ -309,7 +309,7 @@ function fitsSummary(fits: readonly Record<string, number | null>[]) {
 /** The core model, the baseline every variant is compared with. */
 export const baseline: Variant = { part: 'baseline', parameters: {}, interior }
 
-/** Whether `v` has the shape of a {@link Variant}: parameters are numbers only, so the log takes no name from them. */
+/** Whether `v` has the shape of a {@link Variant}, its parameters numbers only; the module's author keeps names out of its part, parameter keys and fit summary, which the log prints. */
 const isVariant = (v: Partial<Variant> | undefined): v is Variant =>
   typeof v?.part === 'string' &&
   typeof v.interior === 'function' &&
@@ -325,8 +325,9 @@ export async function loadVariant(spec: string): Promise<Variant> {
   let loaded: { variant?: Partial<Variant> }
   try {
     loaded = await import(pathToFileURL(resolve(spec)).href)
-  } catch {
-    throw new DataError(`the module ${basename(spec)} cannot be loaded`)
+  } catch (error) {
+    const cause = String(error instanceof Error ? error.message : error).split('\n')[0]
+    throw new DataError(`the module ${basename(spec)} cannot be loaded: ${cause}`)
   }
   if (!isVariant(loaded.variant)) throw new DataError(`the module ${basename(spec)} exports no variant`)
   return loaded.variant
@@ -407,18 +408,21 @@ export type Data =
 
 type Job = { spec: string; stage: 'search' | 'validation'; powderSplit?: boolean }
 
-type JobResult = ({ id: string; variant: Pick<Variant, 'part' | 'parameters'> } & Scored) | { error: string }
+type JobResult =
+  | ({ id: string; variant: Pick<Variant, 'part' | 'parameters'> } & Scored)
+  | { id?: string; error: string }
 
 const loaded = (data: Data) =>
   'paths' in data
     ? { rows: readRows(data.paths.rows).rows, records: loadRecords([...data.paths.records]) }
     : data.values
 
-/** One variant run in this thread; an error of the module is its result, with its first line. */
+/** One variant run in this thread; an error of the module is its result, with its first line and the module's id where it loaded. */
 async function runJob(job: Job, data: Data): Promise<JobResult> {
+  let id: string | undefined
   try {
     const variant = await loadVariant(job.spec)
-    const id = await variantId(job.spec, variant)
+    id = await variantId(job.spec, variant)
     const { rows, records } = loaded(data)
     const scored =
       job.stage === 'search'
@@ -426,7 +430,8 @@ async function runJob(job: Job, data: Data): Promise<JobResult> {
         : validationRun(variant, rows, records, job.powderSplit === true)
     return { id, variant: { part: variant.part, parameters: variant.parameters }, ...scored }
   } catch (error) {
-    return { error: String(error instanceof Error ? error.message : error).split('\n')[0] ?? 'error' }
+    const message = String(error instanceof Error ? error.message : error).split('\n')[0] ?? 'error'
+    return { ...(id !== undefined && { id }), error: message }
   }
 }
 
@@ -471,7 +476,8 @@ function failed(spec: string, id: string, stage: LogEntry['stage'], error: { by:
 
 /** The search entry of the module `spec` from its run `result` against the baseline's `base`; its id is that of the code the run loaded, the basename where it failed. */
 function searchEntry(spec: string, base: Scored, result: JobResult): LogEntry {
-  if ('error' in result) return failed(spec, basename(spec), 'search', { by: basename(spec), message: result.error })
+  if ('error' in result)
+    return failed(spec, result.id ?? basename(spec), 'search', { by: basename(spec), message: result.error })
   const { id } = result
   const { change, reasons, notes } = compared(base.scored, result.scored, false)
   const all = [...failedChecks(result, base), ...reasons]
