@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react'
-import { ActionIcon, Menu, NumberInput, TextInput, Tooltip, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Menu, TextInput, Tooltip, UnstyledButton } from '@mantine/core'
 import {
   CircleExclamationPoint,
   CircleQuestionMark,
@@ -12,9 +12,9 @@ import {
   SquareFunction,
   TriangleExclamationPoint,
 } from 'lucide-react'
-import { type ReactNode, useCallback, useRef, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
-import { decimalMark, localizeNumber, type NumberRange, type ParsedNumber, parseNumber } from '../i18n/number.ts'
+import { localizeNumber, type NumberRange, type ParsedNumber, parseNumber } from '../i18n/number.ts'
 import { ambiguousMessage } from '../lib/ambiguous-number.ts'
 import {
   type FieldSpec,
@@ -295,13 +295,12 @@ function FieldEnd({
   )
 }
 
-/** A twist ("1:8" or "8") is text; a field taking negatives is text with the full keyboard (the iOS decimal keypad has no minus key, and a native number input writes the browser's decimal mark, not the language's); under a comma every field is text read by `parseNumber`, as number inputs take the point only from a key press. */
+/** Every field is text read by `parseNumber` in every language, so a typed letter stays with its message; a twist ("1:8" or "8") and a field taking negatives get the full keyboard (the iOS decimal keypad has no minus key). */
 function FieldInput({
   common,
   quantity,
   range,
   text,
-  step,
   onText,
   onRefused,
 }: {
@@ -309,50 +308,19 @@ function FieldInput({
   quantity: Quantity
   range: NumberRange
   text: string
-  step: number | undefined
   onText: (text: string, typed: boolean) => void
   onRefused: (p: Extract<ParsedNumber, { kind: 'ambiguous' }>) => void
 }) {
-  const comma = decimalMark() !== '.'
   const signed = range.min === undefined || range.min < 0
-  // a language switch to or from a decimal comma swaps the input: the new one keeps the old one's focus and caret
-  const focused = useRef<{ start: number | null; end: number | null }>(undefined)
-  const keepFocus = useCallback((el: HTMLInputElement | null) => {
-    const was = focused.current
-    if (!el) return
-    if (was) {
-      el.focus()
-      // the decimal mark changes its character, not its place; a native number input has no selection
-      if (was.start !== null && el.selectionStart !== null) el.setSelectionRange(was.start, was.end)
-    }
-    return () => {
-      focused.current = el === document.activeElement ? { start: el.selectionStart, end: el.selectionEnd } : undefined
-    }
-  }, [])
-  if (quantity === 'twist' || comma || signed)
-    return (
-      <TextInput
-        {...common}
-        ref={keepFocus}
-        // the decimal keypad of a phone has no minus key: a signed field keeps the full keyboard
-        {...(quantity !== 'twist' && !signed && { inputMode: 'decimal' as const })}
-        value={text}
-        onChange={(e) => onText(e.currentTarget.value, true)}
-      />
-    )
   return (
-    <NumberInput
+    <TextInput
       {...common}
-      ref={keepFocus}
-      hideControls
-      {...(step !== undefined && { step })}
-      clampBehavior="none"
-      // Trimming on blur turns the text into a number and calls onChange although nothing was typed.
-      trimLeadingZeroesOnBlur={false}
+      {...(quantity !== 'twist' && !signed && { inputMode: 'decimal' as const })}
       value={text}
-      onChange={(v) => onText(String(v), false)}
-      // pasted text is read by `parseNumber`, not by the input's own rule for a lone separator
+      onChange={(e) => onText(e.currentTarget.value, true)}
+      // a pasted text that reads two ways is named, not taken
       onPasteCapture={(e) => {
+        if (quantity === 'twist') return
         // the text the field would hold after a native paste: at the caret, over the selection
         const el = e.currentTarget
         const at = (n: number | null) => n ?? el.value.length
@@ -370,6 +338,8 @@ function FieldInput({
 
 const noValue: FieldValue = { text: '', si: undefined }
 
+const keyDirs: Record<string, 1 | -1> = { ArrowUp: 1, PageUp: 1, ArrowDown: -1, PageDown: -1 }
+
 /** The input's container: the control `beside` it, and the input wrapped by `wrap`. */
 const containerProps = (beside: ReactNode, wrap: false | ((input: ReactNode) => ReactNode)) =>
   beside !== undefined || wrap
@@ -383,7 +353,7 @@ const containerProps = (beside: ReactNode, wrap: false | ((input: ReactNode) => 
       }
     : {}
 
-/** The step down or up for `apply`, none while the field is empty or disabled or the next value is out of bounds. */
+/** The step down or up, `times` steps at once, for `apply`; none while the field is empty or disabled or the next value is out of bounds. */
 function nudgeOf(
   stepper: number | true | undefined,
   si: number | undefined,
@@ -391,10 +361,11 @@ function nudgeOf(
   range: NumberRange,
   dir: 1 | -1,
   apply: (next: number) => void,
+  times = 1,
 ) {
   const { step } = unit
   if (stepper === undefined || step === undefined || si === undefined) return
-  const next = steppedValue(unit.fromSi(si), stepper === true ? step : unit.fromSi(stepper), step, dir, range)
+  const next = steppedValue(unit.fromSi(si), times * (stepper === true ? step : unit.fromSi(stepper)), step, dir, range)
   return next === undefined ? undefined : () => apply(next)
 }
 
@@ -441,7 +412,7 @@ function Stepper({
   )
 }
 
-/** The unit is part of the label for screen readers; a field taking negatives is a text input, as `NumberInput` defaults to `inputMode="decimal"` and the iOS decimal keypad has no minus key. */
+/** The unit is part of the label for screen readers; a field taking negatives gets the full keyboard, as the iOS decimal keypad has no minus key. */
 export function NumberField({
   spec,
   system,
@@ -516,7 +487,6 @@ export function NumberField({
   const shown = pickedSystem(spec.quantity, system, pick)
   const own = shown !== system
   const shownValue = own ? { ...value, text: pickedText(spec.quantity, shown, value, pick) } : value
-  const { step } = shown[spec.quantity]
   const range = rangeOf(spec)
   const label = shown[spec.quantity].symbol
   const symbol = unit === 'none' ? '' : label
@@ -551,7 +521,26 @@ export function NumberField({
       }
       onBlur?.()
     },
-    onKeyDown: onEnter && ((e: { key: string }) => e.key === 'Enter' && onEnter()),
+    // the arrow keys step by the unit's step and the page keys by ten, in every language
+    onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter') onEnter?.()
+      const dir = keyDirs[e.key]
+      const step =
+        dir &&
+        spec.quantity !== 'twist' &&
+        nudgeOf(
+          true,
+          disabled ? undefined : value.si,
+          shown[spec.quantity],
+          stepRange(spec, shown[spec.quantity].fromSi),
+          dir,
+          (next) => change(String(next), false),
+          e.key.startsWith('Page') ? 10 : 1,
+        )
+      if (!step) return
+      e.preventDefault()
+      step()
+    },
     min: spec.min,
     max: spec.max,
     // a note of the result finds the input it concerns by this
@@ -608,7 +597,6 @@ export function NumberField({
       quantity={spec.quantity}
       range={range}
       text={draft?.text === shownValue.text ? draft.raw : localizeNumber(shownValue.text)}
-      step={step}
       onText={change}
       onRefused={(p) => {
         setRefused(p)

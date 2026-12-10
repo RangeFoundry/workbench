@@ -1021,21 +1021,24 @@ td.nowrap {
 }
 
 .field-unit-switch {
-  /* a 24 px target (WCAG 2.5.8) in a 24 px field */
+  /* a 24 px target (WCAG 2.5.8) in a 24 px field, 44 px under touch */
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
   position: relative;
   z-index: 2;
   align-self: stretch;
-  min-width: 24px;
-  min-height: 24px;
+  min-width: var(--size-target);
+  min-height: var(--size-target);
   height: 100%;
   padding: 0 var(--space-2xs);
+  border-radius: var(--radius-default);
   color: inherit;
   font: inherit;
-  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
-  text-underline-offset: 0.2em;
+}
+
+.field-unit-switch:hover {
+  background: var(--surface-alt);
 }
 
 .field-unit-switch:hover,
@@ -1058,6 +1061,14 @@ td.nowrap {
   margin: var(--space-2xs) 0 0;
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
+}
+
+.search-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-sm);
+  margin: var(--space-2xs) 0 0;
 }
 
 .search-status[data-covered] {
@@ -1910,6 +1921,12 @@ td.nowrap {
 .record-search-list {
   border: 1px solid var(--line);
   box-shadow: var(--mantine-shadow-md);
+}
+
+.record-search-list .match-detail {
+  display: block;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
 }
 
 /* the designers' start-from search stays at the top of the Parameters while the fields scroll (from
@@ -6021,7 +6038,7 @@ main .library-head.page-panel-head > .page-panel-title {
     column-gap: var(--row-gap);
   }
 
-  .workbench .workspace-inputs :is(.record-row, .seating-row, .pair-row) > :first-child {
+  .workbench .workspace-inputs :is(.record-row, .seating-row) > :first-child {
     color: var(--ink);
     font-weight: 400;
   }
@@ -6082,26 +6099,19 @@ main .library-head.page-panel-head > .page-panel-title {
     padding-inline-start: var(--row-gap);
   }
 
-  /* a flag or its action inside the box, at its right end */
+  /* one field row: label, the flag or its action (the per-field reset), value, unit */
   .workbench .workspace-inputs .field-end > :is(.field-flag, .field-action) {
     position: absolute;
     top: 50%;
-    right: calc(100% + var(--row-gap) + var(--space-2xs));
+    right: calc(100% + var(--row-gap) + var(--value-col) + var(--space-2xs));
     transform: translateY(-50%);
   }
 
-  /* the ladder's count and step size in one row: together as wide as a value's box, one unit */
-  .workbench .workspace-inputs .pair-row {
-    display: grid;
-    grid-template-columns:
-      minmax(var(--label-min), 1fr) 2rem minmax(calc(var(--value-col) - 2rem - var(--row-gap)), auto)
-      var(--unit-col);
-    align-items: center;
-    column-gap: var(--row-gap);
-  }
-
-  .workbench .workspace-inputs .pair-row > .ladder-steps {
-    grid-column: 2;
+  .workbench
+    .workspace-inputs
+    .mantine-InputWrapper-root:has(.field-end .field-flag, .field-end .field-action)
+    > .mantine-InputWrapper-label {
+    padding-inline-end: calc(var(--space-lg) + var(--space-xs));
   }
 
   /* a segmented choice: the card's width, an input row's height, the input's fill; the chosen
@@ -6204,9 +6214,9 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* the cards' rows in 13 px from 62em, a record's row and the ladder's pair row too */
+/* a record's row in the cards' text size from 62em */
 @media screen and (width >= 62em) {
-  .workbench .workspace-inputs .panel-fields > :is(.record-row, .pair-row) {
+  .workbench .workspace-inputs .panel-fields > .record-row {
     font-size: var(--mantine-font-size-sm);
   }
 }

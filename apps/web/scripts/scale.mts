@@ -13,7 +13,7 @@ const scale = {
 const spacing = /^(margin|padding|gap|row-gap|column-gap)(-|$)|^--.*-gap$/
 const height = /^(min-|max-)?(height|block-size)$|^--.*-(height|row)$/
 // a height in this range is a control's; smaller ones are marks and hairlines, larger ones regions
-const controlRange = [17, 47]
+const controlRange = [17, 47] as const
 
 /** Px of a literal length, or undefined for a unit the scale does not cover (em, %, vh). */
 function px(literal: string): number | undefined {

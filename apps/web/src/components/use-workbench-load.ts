@@ -3487,8 +3487,10 @@ export function useWorkbenchState() {
   const fullNameSay: Say = (t) => fullName(parts(), t)
 
   const { bulletFit, bulletParams } = bulletFilter(allDiameters, cartridge)
-  const describeBullet = (b: BulletSummary) =>
-    `${productLabel(b, names)}, ${withUnit('mass', system, toSi('mass', b.mass))}${b.diameter === null ? '' : `, ${withUnit('length', system, toSi('length', b.diameter))}`}`
+  /** A bullet's mass and diameter, as a match's second line. */
+  const bulletSize = (b: BulletSummary) =>
+    `${withUnit('mass', system, toSi('mass', b.mass))}${b.diameter === null ? '' : `, ${withUnit('length', system, toSi('length', b.diameter))}`}`
+  const describeBullet = (b: BulletSummary) => `${productLabel(b, names)}, ${bulletSize(b)}`
 
   const specValue = (side: string | undefined, symbol: string) =>
     cartridge && groove?.id === cartridge.id
@@ -3954,6 +3956,7 @@ export function useWorkbenchState() {
     bulletFit,
     bulletParams,
     describeBullet,
+    bulletSize,
     bulletLabel,
     powderLabel,
     fresh,
