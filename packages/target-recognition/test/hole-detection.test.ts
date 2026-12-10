@@ -444,7 +444,7 @@ describe('paperOutline and stray proposals', () => {
     ])
   })
 
-  it('drops a proposal far from the group but keeps a flier and a second group', () => {
+  it('drops a proposal far from the group, unless fliers, but keeps a flier and a second group', () => {
     const s = new Scene(1600, 1000)
     const group = [
       { x: 300, y: 300 },
@@ -461,6 +461,8 @@ describe('paperOutline and stray proposals', () => {
     for (const t of [...group, flier, ...second, stain]) s.hole(t, 60)
     const found = from(s, defined(group[0]))?.proposals ?? []
     expectHoles(found, [...group, flier, ...second], 0.1)
+    const kept = from(s, defined(group[0]), { fliers: true })?.proposals ?? []
+    expectHoles(kept, [...group, flier, ...second, stain], 0.1)
   })
 })
 

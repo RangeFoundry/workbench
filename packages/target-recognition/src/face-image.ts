@@ -460,7 +460,7 @@ function paperAround(grid: Grid, e: Ellipse, t: number): number {
   return total ? light / total : 0
 }
 
-/** The clean blobs with paper about them ranked best first, the first two that are distinct ellipses. */
+/** The clean blobs with paper about them ranked best first, each a distinct ellipse. */
 function rankDistinct(grid: Grid, all: readonly Blob[]): Array<Blob & { stable: number }> {
   const rated = all
     .filter(
@@ -482,7 +482,7 @@ function rankDistinct(grid: Grid, all: readonly Blob[]): Array<Blob & { stable: 
     .toSorted((a, b) => b.key - a.key)
   const out: Array<Blob & { stable: number }> = []
   for (const b of rated) if (!out.some((o) => sameEllipse(o.ellipse, b.ellipse))) out.push(b)
-  return out.slice(0, 2)
+  return out
 }
 
 /** 180 rays, each crossing halfway between inside and outside on the paper side; undefined when they disagree. */
