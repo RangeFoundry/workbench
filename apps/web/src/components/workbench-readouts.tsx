@@ -11,6 +11,7 @@ import { formatNumber, plainNumber } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
 import type { ErrorBody, InteriorResponse } from '../lib/api-types.ts'
 import { describeCurve, type FittedPowder, isFitted, type UnfittedPowder } from '../lib/burn-rate.ts'
+import { runInputWords } from '../lib/confidence.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { limitShare, limitWithValue } from '../lib/limit-text.ts'
 import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
@@ -33,6 +34,7 @@ import { type CapacityRule, capacityRuleText } from '../lib/volume-tolerance.ts'
 import type { WarningField } from '../lib/warning-field.ts'
 import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib/workbench.ts'
 import { AppPopover, popoverWidth } from './app-popover.tsx'
+import { ConfidenceMark } from './field-table.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
 import { baselineStep, keyDelta, keyQuantities } from './run-delta.ts'
@@ -432,6 +434,7 @@ export function Readouts({
   printed?: boolean
 }) {
   const { t } = useTranslation()
+  const { i18n } = useLingui()
   const { result: r, pressureRange: range } = ok.body
   const band = resultBand(ok.body, printed)
   const { ofMax, lead, ratio } = derived(ok, t)
@@ -488,6 +491,12 @@ export function Readouts({
           {ofMax && (
             <dd className="readout-bar" data-level={meterLevel(ofMax.percent)} aria-hidden="true">
               <span style={{ width: `${Math.min(100, ofMax.percent)}%` }} />
+            </dd>
+          )}
+          {ok.confidence && (
+            <dd className="readout-note">
+              {t('Lowest confidence of its inputs:')} <ConfidenceMark confidence={ok.confidence.confidence} /> (
+              {i18n._(runInputWords[ok.confidence.input])})
             </dd>
           )}
           {readoutFact(peakTitle)}

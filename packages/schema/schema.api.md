@@ -519,6 +519,9 @@ export const competitionEvent: z.ZodObject<{
 }, z.core.$strict>;
 
 // @public
+export type ConfidenceClass = 'high' | 'medium' | 'low';
+
+// @public
 export interface ConstructionFields extends z.infer<typeof constructionFields> {
 }
 
@@ -857,6 +860,9 @@ export const hitFactorScoring: z.ZodObject<{
 }, z.core.$strict>;
 
 // @public
+export const isBelow: (a: ConfidenceClass, b: ConfidenceClass) => boolean;
+
+// @public
 export const isEstimatedCapacity: (capacity: Pick<CaseCapacity, 'provenance'>) => boolean;
 
 // @public
@@ -1037,6 +1043,19 @@ export function loadWaterCapacity(records: LoadCapacityRecords): {
     grams: number;
     source: CapacitySource;
 } | undefined;
+
+// @public
+export interface Lowered extends z.infer<typeof lowered> {
+}
+
+// @public
+export const lowered: z.ZodObject<{
+    class: z.ZodEnum<z.core.util.ToEnum<'medium' | 'low'>>;
+    reason: z.ZodString;
+}, z.core.$strict>;
+
+// @public
+export function lowestConfidence(classes: readonly ConfidenceClass[]): ConfidenceClass | undefined;
 
 // @public
 export const makerSourceFields: {
@@ -1750,6 +1769,7 @@ export const source: z.ZodObject<{
     license: z.ZodOptional<z.ZodString>;
     terms: z.ZodOptional<z.ZodString>;
     origin: z.ZodOptional<typeof sourceOrigin>;
+    lowered: z.ZodOptional<typeof lowered>;
     run: z.ZodOptional<z.ZodObject<{
         version: z.ZodString;
         report: z.ZodOptional<z.ZodString>;
@@ -1758,17 +1778,20 @@ export const source: z.ZodObject<{
 }>;
 
 // @public
+export function sourceConfidence(source: Pick<Source, 'kind' | 'origin' | 'publisher' | 'lowered'>, recordKind: Provenance['kind'], maker?: string): ConfidenceClass;
+
+// @public
 export type SourceOrigin = z.infer<typeof sourceOrigin>;
 
 // @public
-export const sourceOrigin: z.ZodEnum<z.core.util.ToEnum<'manufacturer' | 'public' | 'community'>>;
+export const sourceOrigin: z.ZodEnum<z.core.util.ToEnum<'manufacturer' | 'standard' | 'public' | 'community'>>;
 
 // @public
 export interface SourceRecord extends z.infer<typeof sourceRecord> {
 }
 
 // @public
-export const sourceRecord: z.ZodObject<Omit<(typeof source)['shape'], 'page' | 'fields' | 'kind' | 'run' | 'entry' | 'title'> & {
+export const sourceRecord: z.ZodObject<Omit<(typeof source)['shape'], 'page' | 'fields' | 'kind' | 'run' | 'entry' | 'lowered' | 'title'> & {
     id: typeof recordId;
     title: z.ZodString;
 }, z.core.$strict>;
@@ -1778,7 +1801,7 @@ export interface SourceReference extends z.infer<typeof sourceReference> {
 }
 
 // @public
-export const sourceReference: z.ZodObject<Pick<(typeof source)['shape'], 'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'note'> & {
+export const sourceReference: z.ZodObject<Pick<(typeof source)['shape'], 'page' | 'url' | 'retrieved' | 'sha256' | 'fields' | 'kind' | 'run' | 'lowered' | 'note'> & {
     source: typeof recordId;
 }, z.core.$strict>;
 
@@ -1803,6 +1826,9 @@ export const specValue: z.ZodObject<{
     footnotes: z.ZodOptional<z.ZodArray<z.ZodString>>;
 }>;
 
+// @public
+export function statedConfidence(source: Pick<Source, 'kind' | 'origin' | 'publisher'>, recordKind: Provenance['kind'], maker?: string): ConfidenceClass;
+
 export { StoredUnits }
 
 // @public
@@ -1819,6 +1845,9 @@ z.ZodObject<{
     value: QuantitySchema;
 }>
 ], 'kind'>;
+
+// @public
+export function supportingSources(provenance: Provenance, path: string): Source[];
 
 // @public
 export interface TargetFace extends z.infer<typeof targetFace> {
@@ -2234,11 +2263,27 @@ export type UserRecordSchema<K extends string, D extends z.ZodType> = z.ZodObjec
 export function userRefFields(r: RecordOfUser): string[];
 
 // @public
+export interface ValueConfidence {
+    // (undocumented)
+    class: ConfidenceClass;
+    // (undocumented)
+    sources: Source[];
+}
+
+// @public
+export function valueConfidence(record: {
+    provenance?: Provenance | undefined;
+}, path: string, maker?: string): ValueConfidence | undefined;
+
+// @public
 export const valueKey: (v: {
     side?: string;
     symbol: string;
     variant?: string;
 }) => string;
+
+// @public
+export function valuePaths(record: object): string[];
 
 // @public
 export function versionProblem(json: unknown): string | undefined;

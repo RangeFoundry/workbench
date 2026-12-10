@@ -12,6 +12,7 @@ import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
 import { formatNumber, localizeDecimals } from '../i18n/number.ts'
 import englishMessages from '../locales/en/lib/record-fields.json' with { type: 'json' }
 import { computedBulletRows } from './bullet.ts'
+import { type Confidence, computedConfidence, recordConfidence } from './confidence.ts'
 import {
   cupWording,
   materialCore,
@@ -64,7 +65,28 @@ export interface FieldRow {
   fromVelocity?: number
   /** The value as links, each with its text, in place of `text` on screen; `text` stays the plain value. */
   links?: { href: string; text: string }[]
+  /** The record path of the value, whose sources give its confidence class. */
+  of?: string
+  /** The record paths a computed value is computed from. */
+  from?: readonly string[]
+  /** The value's confidence class, shown beside it (`withConfidence`). */
+  confidence?: Confidence | undefined
 }
+
+/** `row` with the confidence class of its value in `record`, whose manufacturer is named `maker`: a recorded value's from its sources, a computed one's from its inputs. */
+export function classed(row: FieldRow, record: Parameters<typeof recordConfidence>[0], maker?: string): FieldRow {
+  const confidence = row.of
+    ? recordConfidence(record, row.of, maker)
+    : row.from && computedConfidence(row.from.map((p) => recordConfidence(record, p, maker)))
+  return confidence ? { ...row, confidence } : row
+}
+
+/** The groups with each row {@link classed}. */
+export const withConfidence = (
+  groups: FieldGroup[],
+  record: Parameters<typeof recordConfidence>[0],
+  maker?: string,
+): FieldGroup[] => groups.map((g) => ({ ...g, rows: g.rows.map((r) => classed(r, record, maker)) }))
 
 /** Rows under a group heading row (Dimensions, Computed, Coefficients); no title, no heading row. */
 export type FieldGroup = {
@@ -246,12 +268,13 @@ const flag = (label: LinguiWording, value: boolean | undefined, capitalised = fa
 /** A stored value in the record's unit of `q` (mm, g, deg, lb/in²) as a row in SI. */
 const stored =
   <Q extends Quantity>(q: Q, unit: keyof (typeof unitsOf)[Q]) =>
-  (label: LinguiWording, s: QuantityValue | undefined, symbol?: string): FieldRow[] =>
+  (label: LinguiWording, s: QuantityValue | undefined, symbol?: string, of?: string): FieldRow[] =>
     s
       ? [
           {
             label,
             ...(symbol && { symbol }),
+            ...(of && { of }),
             value: {
               quantity: q,
               si: (unitsOf[q][unit] as { toSi(x: number): number }).toSi(s.value),
@@ -276,9 +299,12 @@ export function buildRows(c: Bullet['construction']): FieldRow[] {
         ? word(bulletLabels.jacket, jacket.material, spacedWording, material(jacket.material))
         : flag(bulletLabels.jacket, true)
       : []),
-    ...length(bulletLabels.jacketThickness, jacket?.thickness),
+    ...length(bulletLabels.jacketThickness, jacket?.thickness, undefined, 'construction.jacket.thickness'),
     ...word(bulletLabels.core, c.core?.material, spacedWording, c.core && material(c.core.material)),
-    ...text(bulletLabels.coreHardness, c.core?.hardness?.value.toString()),
+    ...text(bulletLabels.coreHardness, c.core?.hardness?.value.toString()).map((row) => ({
+      ...row,
+      of: 'construction.core.hardness',
+    })),
     ...(c.surface
       ? [
           {
@@ -308,9 +334,9 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
     {
       title: bulletLabels.size,
       rows: [
-        ...length(bulletLabels.diameter, b.diameter, 'd'),
-        ...stored('mass', 'g')(bulletLabels.mass, b.mass),
-        ...length(estimate ? bulletLabels.lengthEstimated : bulletLabels.length, b.length, 'L').map((row) =>
+        ...length(bulletLabels.diameter, b.diameter, 'd', 'diameter'),
+        ...stored('mass', 'g')(bulletLabels.mass, b.mass, undefined, 'mass'),
+        ...length(estimate ? bulletLabels.lengthEstimated : bulletLabels.length, b.length, 'L', 'length').map((row) =>
           estimate?.note ? { ...row, method: verbatim(estimate.note) } : row,
         ),
       ],
@@ -318,26 +344,26 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
     {
       title: bulletLabels.shape,
       rows: [
-        ...length(bulletLabels.noseLength, b.noseLength, 'n'),
-        ...length(bulletLabels.baseToOgive, b.baseToOgive, 'BTO'),
-        ...length(bulletLabels.bearingLength, b.bearingLength, 'b'),
+        ...length(bulletLabels.noseLength, b.noseLength, 'n', 'noseLength'),
+        ...length(bulletLabels.baseToOgive, b.baseToOgive, 'BTO', 'baseToOgive'),
+        ...length(bulletLabels.bearingLength, b.bearingLength, 'b', 'bearingLength'),
         ...word(bulletLabels.ogive, b.ogive?.form, rawWording),
-        ...length(bulletLabels.ogiveRadius, b.ogive?.radius, 'R'),
-        ...stored('ratio', '1')(bulletLabels.ogiveRadiusRatio, b.ogive?.radiusRatio, 'Rt/R'),
-        ...length(bulletLabels.meplatDiameter, b.meplatDiameter, 'dm'),
+        ...length(bulletLabels.ogiveRadius, b.ogive?.radius, 'R', 'ogive.radius'),
+        ...stored('ratio', '1')(bulletLabels.ogiveRadiusRatio, b.ogive?.radiusRatio, 'Rt/R', 'ogive.radiusRatio'),
+        ...length(bulletLabels.meplatDiameter, b.meplatDiameter, 'dm', 'meplatDiameter'),
       ],
     },
     {
       title: bulletLabels.tipAndBase,
       rows: [
         ...word(bulletLabels.tip, b.tip?.type, rawWording),
-        ...length(bulletLabels.tipLength, b.tip?.length, 'lt'),
-        ...length(bulletLabels.hollowPointMouthDiameter, b.tip?.mouthDiameter, 'dh'),
+        ...length(bulletLabels.tipLength, b.tip?.length, 'lt', 'tip.length'),
+        ...length(bulletLabels.hollowPointMouthDiameter, b.tip?.mouthDiameter, 'dh', 'tip.mouthDiameter'),
         ...word(bulletLabels.baseType, b.base?.type, rawWording),
-        ...length(bulletLabels.baseLength, b.base?.length, 't'),
-        ...length(bulletLabels.baseDiameter, b.base?.diameter, 'db'),
-        ...length(bulletLabels.cavityDiameter, b.base?.cavityDiameter, 'dc'),
-        ...length(bulletLabels.cavityDepth, b.base?.cavityDepth),
+        ...length(bulletLabels.baseLength, b.base?.length, 't', 'base.length'),
+        ...length(bulletLabels.baseDiameter, b.base?.diameter, 'db', 'base.diameter'),
+        ...length(bulletLabels.cavityDiameter, b.base?.cavityDiameter, 'dc', 'base.cavityDiameter'),
+        ...length(bulletLabels.cavityDepth, b.base?.cavityDepth, undefined, 'base.cavityDepth'),
         // degrees and minutes on manufacturer sheets: the stored decimal degrees, not rounded to whole degrees
         ...(angle
           ? [
@@ -346,6 +372,7 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
                 text: degreeText(angle.value),
                 numeric: true as const,
                 unit: 'deg',
+                of: 'base.angle',
                 ...(angle.raw && { printed: angle.raw }),
               },
             ]
@@ -356,8 +383,8 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
     {
       title: bulletLabels.twist,
       rows: [
-        ...twist(bulletLabels.recommendedTwist, b.recommendedTwist),
-        ...twist(bulletLabels.slowestTwist, b.slowestTwist),
+        ...twist(bulletLabels.recommendedTwist, b.recommendedTwist, undefined, 'recommendedTwist'),
+        ...twist(bulletLabels.slowestTwist, b.slowestTwist, undefined, 'slowestTwist'),
       ],
     },
     { title: bulletLabels.computed, rows: computedBulletRows(b) },
@@ -368,6 +395,7 @@ export function bulletDataGroups(b: Bullet): FieldGroup[] {
 export function ballisticCoefficientRows(b: Pick<Bullet, 'ballisticCoefficients'>): FieldRow[] {
   return (b.ballisticCoefficients ?? []).map((bc) => ({
     label: verbatim(bc.dragModel),
+    of: 'ballisticCoefficients',
     value: {
       quantity: 'ballisticCoefficient',
       si: unitsOf.ballisticCoefficient['lb/in2'].toSi(bc.value),
@@ -497,6 +525,7 @@ export function powderRowGroups(p: Powder, cartridgeNames: ReadonlyMap<string, s
                 },
           ],
           numeric: true,
+          of: 'composition',
           ...(c.raw && { printed: c.raw }),
         }),
       ),
@@ -515,7 +544,7 @@ export function powderRowGroups(p: Powder, cartridgeNames: ReadonlyMap<string, s
             computed(recordLabels.gamma, '', t.gamma),
             computed(recordLabels.molarMass, ' kg/kmol', t.molarMass),
             computed(recordLabels.covolume, ' m³/kg', t.covolume),
-          ]
+          ].map((row): FieldRow => ({ ...row, of: 'thermochemistry' }))
         : [],
     },
   ]
@@ -579,6 +608,7 @@ export function fittedParameterRows(
       ? [
           {
             label: recordLabels.energyRatio,
+            from: ['interior', 'thermochemistry'],
             text: formatNumber(ratio.value, 2),
             numeric: true,
             method:
@@ -710,7 +740,15 @@ export function powderParameterGroups(
       filter: recordLabels.fixedInputsFilter,
       rows: burnFormRows(p),
     },
-  ].filter((g) => g.rows.length > 0)
+  ]
+    .map((g) => ({
+      ...g,
+      // a row without a number (the start pressure per load row) has no class
+      rows: g.rows.map(
+        (row): FieldRow => (row.from || (!row.value && !row.numeric) ? row : { ...row, of: 'interior' }),
+      ),
+    }))
+    .filter((g) => g.rows.length > 0)
 }
 
 /** One value of a record's spec strip: a labeled row, in the viewer's unit where it is a quantity. */
@@ -772,9 +810,9 @@ export function bulletStrip(b: Bullet): StripItem[] {
   const item = stripItem
   const sd = computedBulletRows(b).find((r) => r.value?.quantity === 'sectionalDensity')
   return [
-    ...item('diameter', bulletLabels.diameter, length(bulletLabels.diameter, b.diameter)),
-    ...item('mass', bulletLabels.mass, stored('mass', 'g')(bulletLabels.mass, b.mass)),
-    ...item('length', bulletLabels.length, length(bulletLabels.length, b.length)),
+    ...item('diameter', bulletLabels.diameter, length(bulletLabels.diameter, b.diameter, undefined, 'diameter')),
+    ...item('mass', bulletLabels.mass, stored('mass', 'g')(bulletLabels.mass, b.mass, undefined, 'mass')),
+    ...item('length', bulletLabels.length, length(bulletLabels.length, b.length, undefined, 'length')),
     // the same icon: `FieldStrip` puts both in one card
     ...shown.flatMap((bc) => bcItem(bc.dragModel, ballisticCoefficientRows({ ballisticCoefficients: [bc] }))),
     ...item('sectionalDensity', recordLabels.sectionalDensity, sd ? [sd] : []),
@@ -804,6 +842,7 @@ export function powderStrip(
       ? stripItem('burnRate', recordLabels.burnRate, [
           {
             label: recordLabels.burnRate,
+            from: ['burnRateCharts'],
             text: `${place.order} of ${place.total}`,
             words: [
               /*i18n*/ {
@@ -821,6 +860,7 @@ export function powderStrip(
       ? stripItem('density', recordLabels.solidDensity, [
           {
             label: recordLabels.solidDensity,
+            of: 'interior',
             // stored in g/cm³
             value: {
               quantity: 'density',
@@ -834,6 +874,7 @@ export function powderStrip(
       ? stripItem('bulkDensity', recordLabels.bulkDensity, [
           {
             label: recordLabels.bulkDensity,
+            of: 'bulkDensity',
             text: `${p.bulkDensity.value}`,
             numeric: true,
             unit: 'g/cm³',

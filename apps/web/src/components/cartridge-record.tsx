@@ -29,6 +29,7 @@ import {
   specValueText,
   toleranceText,
 } from '../lib/cartridge-record.ts'
+import type { Confidence } from '../lib/confidence.ts'
 import { caseTypeText } from '../lib/list-values.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import { drawingLengthUnit, type UnitSystem } from '../lib/units.ts'
@@ -36,7 +37,7 @@ import { type LinguiWording, sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/cartridge-record.json' with { type: 'json' }
 import { Countries } from './countries.tsx'
 import { Fact, FactCard, FactCards, Label, Sized, slotUnits } from './fact-cards.tsx'
-import { arrowStops, Noted, SymbolStop } from './field-table.tsx'
+import { arrowStops, ConfidenceMark, Noted, SymbolStop } from './field-table.tsx'
 import { Panel } from './panel.tsx'
 import { ScrollRegion } from './scroll-region.tsx'
 import { LengthOverride, useUnits } from './units-settings.tsx'
@@ -601,14 +602,17 @@ export function StandardFacts({
   date,
   countries,
   method,
+  confidence,
 }: {
   table?: string | undefined
   date?: { label: LinguiWording; value: string } | undefined
   countries?: { name: string; code?: string | undefined }[] | undefined
   method?: LinguiWording | undefined
+  /** The confidence class of the sheet's values, one for all as one source gives them. */
+  confidence?: Confidence | undefined
 }) {
   const { i18n } = useLingui()
-  if (!table && !date && !countries && !method) return null
+  if (!table && !date && !countries && !method && !confidence) return null
   return (
     <dl className="standard-facts">
       {table && (
@@ -645,6 +649,14 @@ export function StandardFacts({
             />
           </dt>
           <dd>{sayLingui(i18n, method)}</dd>
+        </div>
+      )}
+      {confidence && (
+        <div>
+          <dt>{i18n._({ id: 'cartridgeRecord.valuesConfidence', message: 'Values' })}</dt>
+          <dd>
+            <ConfidenceMark confidence={confidence} />
+          </dd>
         </div>
       )}
     </dl>

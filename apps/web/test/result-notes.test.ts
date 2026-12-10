@@ -212,6 +212,21 @@ describe('resultNotes', () => {
   })
 })
 
+describe('a peak pressure that rests on a value of low confidence', () => {
+  const count = (c: 'low' | 'medium') =>
+    resultNotes(
+      ok({ confidence: { input: 'capacity', confidence: { class: c, notes: [] } } }),
+      [],
+      units,
+      english.t,
+    ).filter((n) => n.kind === 'warning').length
+
+  it('is a warning, and a medium one is none', () => {
+    expect(count('low')).toBe(1)
+    expect(count('medium')).toBe(0)
+  })
+})
+
 describe('temperature of a powder without a temperature coefficient', () => {
   /** The shown step at 273.15 K for a powder whose record was fitted at 294.15 K, the run's own message among the notes. */
   const note = (extra: Partial<Ok>) =>

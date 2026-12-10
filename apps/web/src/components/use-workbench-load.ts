@@ -49,6 +49,7 @@ import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
 import { type OwnCase, ownCases } from '../lib/case-group.ts'
 import { cavityVolumeFraction } from '../lib/cavity-range.ts'
 import { powderIncomplete } from '../lib/complete-records.ts'
+import { designValueConfidence } from '../lib/confidence.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { timeText } from '../lib/dates.ts'
 import { exampleFields } from '../lib/examples.ts'
@@ -117,6 +118,7 @@ import {
 import { withStoredSessions } from '../lib/range-entry.ts'
 import { changedFromRecord, recordValuesOf, resetsToDefault } from '../lib/record-changes.ts'
 import { pmaxBar, type SpecKey, specValueKeys, typedSpec } from '../lib/record-specs.ts'
+import { capacityConfidenceOf, lengthConfidenceOf, powderConfidenceOf, runConfidenceOf } from '../lib/run-confidence.ts'
 import {
   type LadderDirection,
   maxLadderSteps,
@@ -1770,6 +1772,9 @@ export function useWorkbenchState() {
     name: string
     /** The design resolved against its base: the values the Bullet card shows and the run reads. */
     record?: Partial<Bullet> | undefined
+    /** The design as stored and its base: the run's class of its bullet length. */
+    data: UserBulletView['data']
+    base: UserBulletView['resolved']['base']
   }>()
   /** The full form without a cartridge, chosen on the start card. */
   const [byHand, setByHand] = useState(false)
@@ -1809,13 +1814,19 @@ export function useWorkbenchState() {
   }, [firearm, firearms, opens])
   /** A bullet design of this browser in place of a record; `fill` writes its mass into the Bullet mass field. */
   function takeBulletDesign(
-    d: Pick<UserBulletView, 'id' | 'name' | 'si' | 'resolved'>,
+    d: Pick<UserBulletView, 'id' | 'name' | 'si' | 'resolved' | 'data'>,
     fill = true,
     keepTyped = false,
   ) {
     picking.current.bullets?.abort()
     got('bullet')
-    setBulletDesign({ id: d.id, name: d.name, record: d.resolved.record })
+    setBulletDesign({
+      id: d.id,
+      name: d.name,
+      record: d.resolved.record,
+      data: d.data,
+      base: d.resolved.base,
+    })
     setBullet(undefined)
     setBulletNote(undefined)
     if (!fill) return
@@ -2811,6 +2822,47 @@ export function useWorkbenchState() {
     setStatus({ say: thrownSay(err) })
   }
 
+  /** The lowest class among the run's driving values: case capacity, bullet length, seating and powder. */
+  function runConfidenceAt(
+    a: { run: RunValues; untyped: readonly UntypedRow[]; steps: readonly Step[] },
+    measured: boolean,
+  ) {
+    return runConfidenceOf({
+      capacity: capacityConfidenceOf({
+        measured,
+        typed: a.run.fields.volume?.si !== undefined && !a.untyped.some((u) => u.key === 'volume'),
+        // a design's own outline, not a capacity: an estimate
+        estimated: cartridgeDesign !== undefined && a.run.seated.water?.from !== 'measured',
+        seated: a.run.seated,
+      }),
+      bulletLength: lengthConfidenceOf({
+        length: bulletLength,
+        bullet,
+        design: bulletDesign && {
+          record: bulletDesign.record,
+          lengthConfidence: designValueConfidence(
+            bulletDesign.data,
+            bulletDesign.base,
+            'length',
+            bulletDesign.base.status === 'found' ? names.get(bulletDesign.base.record.manufacturer) : undefined,
+          ),
+        },
+        typed: typedBulletFields.bulletLength?.si,
+        maker: bullet && names.get(bullet.manufacturer),
+      }),
+      seating: a.run.seated.seatingConfidence,
+      powder: powderConfidenceOf({
+        powder,
+        design: powderDesign,
+        linked: linkedPowder !== undefined,
+        origin,
+        fields: a.run.fields,
+        charges: a.steps.map((s) => s.charge),
+        maker: powder && names.get(powder.manufacturer),
+      }),
+    })
+  }
+
   /** Shows the first step with a result and starts the request for its sampled band. */
   function showOk(a: {
     body: ReturnType<typeof interiorBody>
@@ -2831,6 +2883,13 @@ export function useWorkbenchState() {
   }) {
     const { body, steps, first, plan } = a
     runs.current += 1
+    const measured = volumeMeasured({
+      measuredCapacity: measuredWaterCapacity,
+      volume: a.run.fields.volume?.si,
+      // an estimated default is no measured capacity
+      derived: [suggestions.volume?.approximate ? undefined : suggestions.volume?.si, a.run.seated.volume],
+    })
+    const confidence = runConfidenceAt(a, measured)
     const ok = {
       kind: 'ok' as const,
       body: nth(steps, first).body as InteriorResponse,
@@ -2854,12 +2913,8 @@ export function useWorkbenchState() {
       ...noCoefficientOf(chosenPowder),
       design: bulletDesign?.name,
       cartridgeDesign: cartridgeDesign?.name,
-      volumeMeasured: volumeMeasured({
-        measuredCapacity: measuredWaterCapacity,
-        volume: a.run.fields.volume?.si,
-        // an estimated default is no measured capacity
-        derived: [suggestions.volume?.approximate ? undefined : suggestions.volume?.si, a.run.seated.volume],
-      }),
+      volumeMeasured: measured,
+      confidence,
       powderDesign: powderDesign?.name,
       identity: identityOf({
         cartridge,
@@ -3231,7 +3286,7 @@ export function useWorkbenchState() {
         if (signal.aborted) return
         if (!r.success || r.data.kind !== 'bullet' || !resolved || resolved.problem) return lost('bullet', ref)
         const mass = resolved.record.mass && toSi('mass', resolved.record.mass.value)
-        takeBulletDesign({ id, name: r.data.name, si: { mass }, resolved }, fill, keepTyped)
+        takeBulletDesign({ id, name: r.data.name, data: r.data.data, si: { mass }, resolved }, fill, keepTyped)
       })
       .catch(() => {
         if (!signal.aborted) lost('bullet', ref)

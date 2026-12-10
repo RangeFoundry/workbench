@@ -10,7 +10,13 @@ import { countryOf } from '../lib/countries.ts'
 import { checkedBullet } from '../lib/data-sets.ts'
 import { fetchManufacturerNames, type ManufacturerNames, productLabel } from '../lib/manufacturers.ts'
 import { workbenchHref } from '../lib/query.ts'
-import { ballisticCoefficientRows, bulletDataGroups, bulletStrip } from '../lib/record-fields.ts'
+import {
+  ballisticCoefficientRows,
+  bulletDataGroups,
+  bulletStrip,
+  classed,
+  withConfidence,
+} from '../lib/record-fields.ts'
 import englishMessages from '../locales/en/components/bullet-record-page.json' with { type: 'json' }
 import { BulletCartridges } from './bullet-cartridges.tsx'
 import { BulletDrawing } from './bullet-drawing.tsx'
@@ -28,7 +34,18 @@ loadEnglish(englishMessages)
 /** The cartridges a bullet fits, by name. */
 type Fits = { id: string; name: string }[]
 
-function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits }) {
+function BulletRecord({
+  b,
+  label,
+  maker,
+  fits,
+}: {
+  b: Bullet
+  label: string
+  /** The manufacturer's name: its own publication of a value is the maker's. */
+  maker: string | undefined
+  fits: Fits
+}) {
   const { i18n } = useLingui()
   // each named, as a badge holds no heading
   const named: (MessageDescriptor | '' | false | undefined)[] = [
@@ -57,7 +74,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
     id: 'bulletRecord.coefficients',
     message: 'Ballistic coefficients',
   }
-  const coefficients = ballisticCoefficientRows(b)
+  const coefficients = ballisticCoefficientRows(b).map((row) => classed(row, b, maker))
   const { origin, set, listed } = useRecordSource('bullets', b.id)
   return (
     <RecordScope>
@@ -74,7 +91,11 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
         credit={set && <SetCredit set={set} />}
         warnings={set ? checkBullet(b).map((f) => translateMessage(f.message, i18n)) : []}
         strip={
-          <FieldStrip items={bulletStrip(b)} country={b.country ? countryOf(b.country) : undefined} tags={badges} />
+          <FieldStrip
+            items={bulletStrip(b).map((i) => ({ ...i, row: classed(i.row, b, maker) }))}
+            country={b.country ? countryOf(b.country) : undefined}
+            tags={badges}
+          />
         }
         figure={
           <>
@@ -102,7 +123,7 @@ function BulletRecord({ b, label, fits }: { b: Bullet; label: string; fits: Fits
             <FieldPanel
               id="record-data"
               title={/*i18n*/ { id: 'bulletRecord.data', message: 'Bullet data' }}
-              groups={bulletDataGroups(b)}
+              groups={withConfidence(bulletDataGroups(b), b, maker)}
             >
               {b.note && <p className="record-note">{b.note}</p>}
             </FieldPanel>
@@ -124,7 +145,9 @@ export function BulletRecordPage({ id, name, fits }: { id: string; name: string;
       what="Bullet"
       extras={() => fetchManufacturerNames()}
     >
-      {(b, names) => <BulletRecord b={b} label={productLabel(b, names)} fits={fits} />}
+      {(b, names) => (
+        <BulletRecord b={b} label={productLabel(b, names)} maker={names.get(b.manufacturer)} fits={fits} />
+      )}
     </RecordViewWith>
   )
 }

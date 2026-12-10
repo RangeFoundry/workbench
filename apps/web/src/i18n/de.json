@@ -2448,5 +2448,8 @@
   "This load has no first ladder step yet: set its charge, seating or powder temperature in the workbench to enter shots.": "Diese Laborierung hat noch keine erste Stufe der Ladeleiter: Legen Sie in der Werkbank ihre Treibladung, Setztiefe oder Treibladungspulvertemperatur fest, um Schüsse einzutragen.",
   "Shots typed at the range, online or offline, go to the ladder steps on the {page} page.": "Am Schießstand eingetragene Schüsse, online oder offline, kommen auf der Seite {page} zu den Stufen der Ladeleiter.",
   "Not saved in this browser: {reason}": "In diesem Browser nicht gespeichert: {reason}",
-  "Another tab changed these shots meanwhile; they show as stored now.": "Ein anderer Tab hat diese Schüsse inzwischen geändert; sie zeigen jetzt den gespeicherten Stand."
+  "Another tab changed these shots meanwhile; they show as stored now.": "Ein anderer Tab hat diese Schüsse inzwischen geändert; sie zeigen jetzt den gespeicherten Stand.",
+  "Low confidence: {value}. The peak pressure can be far off.": "Niedrige Verlässlichkeit: {value}. Der Gasdruck kann weit abweichen.",
+  "Measure the value or take it from the maker before you rely on the result.": "Messen Sie den Wert oder übernehmen Sie ihn vom Hersteller, bevor Sie sich auf das Ergebnis verlassen.",
+  "Lowest confidence of its inputs:": "Niedrigste Verlässlichkeit der Eingaben:"
 }

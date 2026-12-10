@@ -21,6 +21,7 @@ import type {
 } from '@rangefoundry/schema'
 import { parseRef } from '@rangefoundry/schema'
 import { checkCaliberClasses } from './caliber-classes.ts'
+import { checkConfidence } from './confidence.ts'
 import { checkCoverage, type FieldClassKind } from './coverage.ts'
 import { checkEventTypes } from './event-types.ts'
 import { checkFederations } from './federations.ts'
@@ -93,6 +94,25 @@ function applyExceptions(spec: Cartridge, errors: string[]) {
 
 /** A record a source may support. */
 type Sourced = { id: string; provenance?: Provenance | undefined }
+
+/** Each value of a bullet, powder, cartridge, case and case capacity has a derivable confidence class (`checkConfidence`); a capacity's maker is its case's. */
+function checkConfidenceClasses(bundle: Bundle, errors: string[]) {
+  const makers = new Map(bundle.manufacturers.map((m) => [m.id, m.name]))
+  const makerOf = (id: string | undefined) => (id === undefined ? undefined : makers.get(id))
+  for (const [dir, records] of [
+    ['bullets', bundle.bullets],
+    ['powders', bundle.powders],
+    ['cartridges', bundle.cartridges],
+    ['cases', bundle.cases],
+  ] as const)
+    for (const record of records) {
+      const maker = makerOf('manufacturer' in record ? record.manufacturer : undefined)
+      for (const error of checkConfidence(record, maker)) errors.push(`${dir}/${record.id}.json: ${error}`)
+    }
+  for (const record of bundle.capacities)
+    for (const error of checkConfidence(record, makerOf(record.caseManufacturer)))
+      errors.push(`capacities/${record.id}.json: ${error}`)
+}
 
 /** Every field of the source-backed kinds that needs a source has one, bullets, powders and manufacturers by their field classes; the third-party kinds have provenance. */
 function checkSourceCoverage(bundle: Bundle, errors: string[]) {
@@ -225,6 +245,7 @@ export function checkRecords({ bundle, published, loadTables, singleRoot, dataSe
     applyExceptions(c, errors)
   }
   checkSourceCoverage(bundle, errors)
+  checkConfidenceClasses(bundle, errors)
   // a published-load file holds third-party data and needs provenance, the permanent rule beside the kinds in checkSourceCoverage
   for (const { folder, file } of published)
     if (!file.provenance) errors.push(`loads/${folder}/${file.id}.json: needs provenance`)

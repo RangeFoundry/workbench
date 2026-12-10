@@ -75,7 +75,13 @@ _Avoid_: maker
 `terms`: URL or note of the publisher's terms where no SPDX license covers the use.
 
 **Source origin**:
-`origin`: who stands behind a source: `manufacturer`, `public` or `community`.
+`origin`: who stands behind a source: `manufacturer`, `standard` (C.I.P., SAAMI), `public` or `community`.
+
+**Confidence class**:
+`high`, `medium` or `low`: how far a value can be trusted, derived from the kind and origin of its sources and lowered only by a source's `lowered` with its reason ([record model](apps/docs/docs/data/record-model.md#confidence)). Not the width class of a powder fit's pressure range (`tight`, `moderate`, `loose`).
+
+**Lowered**:
+`lowered` of a source: `class` (`medium` or `low`) and `reason`, a lower confidence class of the values the source supports.
 
 **Fit run**:
 `run` of a `fitted` source: `version`, the 16 hex digit model version id the fit report names, and `report`, the report of its evaluation.

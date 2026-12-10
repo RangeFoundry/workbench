@@ -6,8 +6,8 @@ exit 0
   "format": "rangefoundry-cli-fit",
   "command": "fit",
   "inputs": {
-    "rows": "19235896f2108afc8ee9a2e1a39ec10af2734584eb29cf61c066613183c98995",
-    "records": "122cf9832556f988f222502b25f23ac9cdccbae2eff977f27689104ffb62f70a"
+    "rows": "c9b90a69c53c45c28a600459d85059bd547d85cafdf17bf0136caffb3a6c108b",
+    "records": "776f967f2802a4ebaca880880897f974bc1bd3a681e750a72cf230eced43f455"
   },
   "model": "m3",
   "modelVersion": "<sha256>",

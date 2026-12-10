@@ -237,6 +237,7 @@ export function computedBulletRows(
           {
             label: /*i18n*/ { id: 'bullet.sectionalDensity', message: 'Sectional density' },
             value: { quantity: 'sectionalDensity', si: density },
+            from: ['mass', 'diameter'],
             method: /*i18n*/ {
               id: 'bullet.sectionalDensityMethod',
               message: 'Computed: mass over diameter squared.',
@@ -250,6 +251,7 @@ export function computedBulletRows(
             // the target of `millerStabilityTarget`
             label: /*i18n*/ { id: 'bullet.millerTwist', message: 'Twist for Sg 1.5' },
             value: { quantity: 'twist', si: twist },
+            from: ['mass', 'diameter', 'length'],
             method:
               r.tip?.type === 'polymer-tip'
                 ? /*i18n*/ {

@@ -5,6 +5,7 @@ import { linguiOf } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
 import type { ErrorBody, InteriorLadderResponse, InteriorResponse } from '../lib/api-types.ts'
+import { type RunConfidence, runInputWords } from '../lib/confidence.ts'
 import type { InteriorBody } from '../lib/interior-input.ts'
 import { rampAtJump } from '../lib/interior-request.ts'
 import { limitShare } from '../lib/limit-text.ts'
@@ -122,6 +123,8 @@ export type Outcome =
       cartridgeDesign?: string | undefined
       /** The run's chamber volume is a measured case capacity (`volumeMeasured`), not an estimate. */
       volumeMeasured: boolean
+      /** The lowest confidence class among the values that drive the peak pressure, with the value it comes from. */
+      confidence?: RunConfidence | undefined
       /** The user powder design whose model parameters the run's fields took. */
       powderDesign?: string | undefined
       /** The chosen cartridge's name when the powder record lists other cartridges only. */
@@ -341,6 +344,24 @@ function temperatureMessage(
   ]
 }
 
+/** The warning of a run whose peak pressure rests on a value of low confidence, naming the value and its source; none at medium or high. */
+function lowConfidenceNotes(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ResultNote[] {
+  if (ok.confidence?.confidence.class !== 'low') return []
+  const { input, confidence } = ok.confidence
+  return [
+    {
+      kind: 'warning',
+      line: t('Low confidence: {value}. The peak pressure can be far off.', {
+        value: sayLingui(i18n, runInputWords[input]),
+      }),
+      text: [
+        ...confidence.notes.map((n) => sayLingui(i18n, n)),
+        t('Measure the value or take it from the maker before you rely on the result.'),
+      ].join(' '),
+    },
+  ]
+}
+
 /** Warnings first, then messages, then notes, each in the order of its source. */
 export function resultNotes(
   ok: Extract<Outcome, { kind: 'ok' }>,
@@ -373,6 +394,7 @@ export function resultNotes(
       text: w.line ? w.text : undefined,
       field: warningField(w.code),
     })),
+    ...lowConfidenceNotes(ok, t, i18n),
     ...(ok.unlisted
       ? [
           {
