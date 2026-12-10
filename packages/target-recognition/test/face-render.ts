@@ -105,8 +105,8 @@ export type Scene = {
   /** Holes: face mm, diameter mm; drawn with this grey (default the paper's). */
   holes?: Array<{ x: number; y: number; diameter: number }>
   holeGrey?: number
-  /** Print marks (numerals): boxes centered at face mm, width and height in mm, drawn with this grey. */
-  marks?: Array<{ x: number; y: number; width: number; height: number; grey: number }> | undefined
+  /** Print marks (numerals), pasters and tape: boxes (`round`: ellipses) centered at face mm, width and height in mm, drawn with this grey. */
+  marks?: Array<{ x: number; y: number; width: number; height: number; grey: number; round?: boolean }> | undefined
   /** Dark patches in image px: [x0, y0, x1, y1], grey. */
   patches?: Array<{ box: [number, number, number, number]; grey: number }>
   /** Brightness falling by this share across the image width. */
@@ -214,8 +214,10 @@ function sampleGrey(draw: Draw, px: number, py: number): number {
 /** `v` at face point (X, Y), or the grey of the print mark or hole that covers it. */
 function printGrey({ scene, look: { paper } }: Draw, X: number, Y: number, v: number): number {
   let out = v
-  for (const m of scene.marks ?? [])
-    if (Math.abs(X - m.x) <= m.width / 2 && Math.abs(Y - m.y) <= m.height / 2) out = m.grey
+  for (const m of scene.marks ?? []) {
+    const [u, t] = [(2 * (X - m.x)) / m.width, (2 * (Y - m.y)) / m.height]
+    if (m.round ? u * u + t * t <= 1 : Math.abs(u) <= 1 && Math.abs(t) <= 1) out = m.grey
+  }
   for (const hole of scene.holes ?? [])
     if (Math.hypot(X - hole.x, Y - hole.y) <= hole.diameter / 2) out = scene.holeGrey ?? paper
   return out

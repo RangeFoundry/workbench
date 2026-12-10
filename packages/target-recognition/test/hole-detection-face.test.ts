@@ -5,7 +5,7 @@ import type { RgbaImage } from '../src/image.ts'
 import { faceLabel } from '../src/target-face.ts'
 import { defined } from './defined.ts'
 import { photoScene } from './face-photos.ts'
-import { faceById, invert, project, render } from './face-render.ts'
+import { faceById, invert, project, render, type Scene } from './face-render.ts'
 
 // With the face label (`apps/docs/docs/models/hole-detection.md`) the paper is the region, the color axis takes its surroundings from the same surface and a dark mark on black or light one on paper is print; an air rifle face (4.5 mm pellets, 22.75 mm outer radius) with its black cut to 12 mm, 2.7 holes across, small enough to pass for holes.
 function smallBlackScene() {
@@ -400,5 +400,114 @@ describe('a found face on a sheet half in shadow', () => {
     const shadowed = s.holes.map((q) => project(h, q)).filter((t) => t.x > 0.55 * s.camera.width)
     expect(shadowed.length).toBeGreaterThan(1)
     for (const t of shadowed) expect(found.some((p) => Math.hypot(p.x - t.x, p.y - t.y) <= 0.5 * 4.5 * px)).toBe(true)
+  })
+})
+
+/** Glyphs of a 3 x 5 font, rows top first: the print of a sheet's header and its target numbers. */
+const FONT: Record<string, string[]> = {
+  '0': ['###', '#.#', '#.#', '#.#', '###'],
+  '1': ['.#.', '##.', '.#.', '.#.', '###'],
+  '8': ['###', '#.#', '###', '#.#', '###'],
+  E: ['###', '#..', '##.', '#..', '###'],
+  I: ['###', '.#.', '.#.', '.#.', '###'],
+  L: ['#..', '#..', '#..', '#..', '###'],
+  O: ['###', '#.#', '#.#', '#.#', '###'],
+  P: ['###', '#.#', '###', '#..', '#..'],
+  S: ['###', '#..', '###', '..#', '###'],
+  T: ['###', '.#.', '.#.', '.#.', '.#.'],
+}
+
+/** `text` in the 3 x 5 font, its first glyph's top left at face mm (x, y), cells of `cell` mm, dark print. */
+function printed(text: string, x: number, y: number, cell: number): NonNullable<Scene['marks']> {
+  return Array.from(text).flatMap((ch, k) =>
+    (FONT[ch] ?? []).flatMap((row, r) =>
+      Array.from(row).flatMap((c, i) =>
+        c === '#'
+          ? [{ x: x + (4 * k + i + 0.5) * cell, y: y - (r + 0.5) * cell, width: cell, height: cell, grey: 35 }]
+          : [],
+      ),
+    ),
+  )
+}
+
+/** Outside the rings of a 10 m air pistol card, face mm: a header, target numbers, pasters, tape and staples. */
+const distractors: NonNullable<Scene['marks']> = [
+  ...printed('PISTOLE 10 IO', -78, 122, 0.9),
+  ...printed('18', -100, -92, 2),
+  ...printed('10', 72, -92, 2),
+  // pasters: a buff one of 3/4 inch and a black one of 1/2 inch
+  { x: -92, y: 92, width: 19, height: 19, grey: 200, round: true },
+  { x: 95, y: 98, width: 12.7, height: 12.7, grey: 35, round: true },
+  // masking tape over the left and right edges, staples in the top corners
+  { x: -112, y: 0, width: 25, height: 50, grey: 205 },
+  { x: 112, y: 10, width: 25, height: 50, grey: 205 },
+  { x: -100, y: 128, width: 12, height: 0.8, grey: 70 },
+  { x: 100, y: 128, width: 12, height: 0.8, grey: 70 },
+]
+
+// A 10 m air pistol card on a cardboard backer: dark holes on its rings, two misses on the paper outside them, and print, pasters, tape and staples outside the rings; the paper's edge and the backer in the photo.
+function distractorScene() {
+  const face = faceById('issf-10m-air-pistol')
+  const outer = defined(face.rings[0]).diameter.value / 2
+  const px = 4.5
+  const mm = 4.5
+  const backer = 105
+  // between the ring lines, 8 mm apart: a hole that cuts one joins it into a part larger than a hole
+  const onRings = [
+    [33.75, 0.4],
+    [41.75, 2.2],
+    [49.75, 4.1],
+    [57.75, 5.3],
+    [65.75, 1.3],
+    [73.75, 3.3],
+  ].map(([r = 0, a = 0]) => ({ x: r * Math.cos(a), y: r * Math.sin(a) }))
+  const misses = [
+    { x: -95, y: -75 },
+    { x: 88, y: 45 },
+  ]
+  const { image, h } = render({
+    face,
+    camera: { width: 1200, height: 1300, pxPerMm: px, depth: 8, roll: 2 },
+    line: 0.5,
+    noise: 5,
+    blur: 2,
+    holes: [...onRings, ...misses].map((q) => ({ ...q, diameter: mm })),
+    holeGrey: backer,
+    marks: distractors,
+    sheet: { box: [-110, -105, 110, 135], background: backer },
+  })
+  const geometry = {
+    toFace: invert(h),
+    outer,
+    black: face.blackDiameter.value / 2,
+    rings: face.rings.map((r) => r.diameter.value / 2),
+  }
+  return {
+    input: { image, pxPerM: px * 1000, expectedHoleDiameter: mm / 1000, face: faceLabel(geometry, mm) },
+    rings: onRings.map((q) => project(h, q)),
+    misses: misses.map((q) => project(h, q)),
+    D: mm * px,
+  }
+}
+
+describe('marks outside the rings of a found face that are no holes', () => {
+  const s = distractorScene()
+  const near = (p: { x: number; y: number }, t: { x: number; y: number }) => Math.hypot(p.x - t.x, p.y - t.y) <= s.D / 2
+  const tally = (found: readonly HoleProposal[]) => ({
+    rings: s.rings.filter((t) => found.some((p) => near(p, t))).length,
+    misses: s.misses.filter((t) => found.some((p) => near(p, t))).length,
+    extra: found.filter((p) => ![...s.rings, ...s.misses].some((t) => near(p, t))).length,
+  })
+
+  it('are not proposed, while the holes on the rings and the misses outside them are', () => {
+    expect(tally(autoDetect(s.input)?.proposals ?? [])).toEqual({ rings: 6, misses: 2, extra: 0 })
+  })
+
+  it('are not proposed from an example hole either', () => {
+    expect(tally(detectFromExample(s.input, defined(s.rings[0]))?.proposals ?? [])).toEqual({
+      rings: 6,
+      misses: 2,
+      extra: 0,
+    })
   })
 })
