@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { valueConfidence, valuePaths } from '../src/index.ts'
+import { lowered, valueConfidence, valuePaths } from '../src/index.ts'
 
 const maker = {
   title: 'Maker sheet',
@@ -38,6 +38,7 @@ describe('the class of a value from its sources', () => {
     expect(classOf([{ ...maker, lowered: { class: 'medium', reason: 'unit unknown' } }])).toBe('medium')
     // a lowering to the class it has, or above it, changes nothing
     expect(classOf([{ ...forum, lowered: { class: 'medium', reason: 'x' } }])).toBe('medium')
+    expect(lowered.safeParse({ class: 'high', reason: 'x' }).success).toBe(false)
   })
 
   it('is the lowest of the sources that name the value or the whole record', () => {

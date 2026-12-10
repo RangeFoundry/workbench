@@ -2115,9 +2115,9 @@ msgstr "Hülsen, aus denen die Kapazität und die übrigen gemessenen Werte stam
 msgid "values.cast"
 msgstr "gegossen"
 
-# en: "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. Each value shows its confidence class and source. Check the values that drive pressure against the maker's current publication."
+# en: "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. The record pages and designers show each value's confidence class and source. Check the values that drive pressure against the maker's current publication."
 msgid "safety.item.data"
-msgstr "Katalogwerte für Geschosse, Treibladungspulver, Patronen und Hülsenvolumen stammen aus Veröffentlichungen der Hersteller und anderer Herausgeber. Sie wurden übertragen oder geschätzt und können falsch oder veraltet sein oder von Ihren Komponenten und Ihrem Los abweichen. Jeder Wert zeigt seine Verlässlichkeit und seine Quelle. Prüfen Sie die Werte, die den Gasdruck bestimmen, anhand der aktuellen Veröffentlichung des Herstellers."
+msgstr "Katalogwerte für Geschosse, Treibladungspulver, Patronen und Hülsenvolumen stammen aus Veröffentlichungen der Hersteller und anderer Herausgeber. Sie wurden übertragen oder geschätzt und können falsch oder veraltet sein oder von Ihren Komponenten und Ihrem Los abweichen. Die Datensatzseiten und Editoren zeigen die Verlässlichkeit und die Quelle jedes Werts. Prüfen Sie die Werte, die den Gasdruck bestimmen, anhand der aktuellen Veröffentlichung des Herstellers."
 
 # en: "Category"
 msgid "disciplines.column.category"

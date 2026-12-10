@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { designValueConfidence } from '../src/lib/confidence.ts'
+import { computedConfidence, designValueConfidence } from '../src/lib/confidence.ts'
 import { classed, type FieldRow } from '../src/lib/record-fields.ts'
 
 const record = {
@@ -23,6 +23,7 @@ describe('the class beside a record value', () => {
     expect(classed(row({ from: ['length'] }), record, 'Example Bullets').confidence?.class).toBe('medium')
     // an input without a class leaves the computed value without one
     expect(classed(row({ from: ['length', 'diameter'] }), record).confidence).toBeUndefined()
+    expect(computedConfidence([{ class: 'low', notes: [] }])?.class).toBe('low')
   })
 })
 

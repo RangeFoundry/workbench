@@ -2,7 +2,7 @@ import type { Powder } from '@rangefoundry/schema'
 import { describe, expect, it } from 'vitest'
 import type { Confidence } from '../src/lib/confidence.ts'
 import type { PowderDesign } from '../src/lib/powder-designs.ts'
-import { powderConfidenceOf, runConfidenceOf } from '../src/lib/run-confidence.ts'
+import { capacityConfidenceOf, powderConfidenceOf, runConfidenceOf } from '../src/lib/run-confidence.ts'
 
 const at = (c: Confidence['class']): Confidence => ({ class: c, notes: [] })
 
@@ -24,6 +24,13 @@ describe('the class of a run', () => {
         powder: at('high'),
       })?.input,
     ).toBe('seating')
+  })
+
+  it('takes a capacity estimated from the outline, or one with no capacity behind it, as low', () => {
+    const none = { measured: false, typed: false, estimated: false, seated: {} }
+    expect(capacityConfidenceOf({ ...none, estimated: true }).class).toBe('low')
+    expect(capacityConfidenceOf(none).class).toBe('low')
+    expect(capacityConfidenceOf({ ...none, measured: true }).class).toBe('high')
   })
 })
 

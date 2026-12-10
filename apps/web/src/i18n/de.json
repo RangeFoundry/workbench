@@ -2450,6 +2450,6 @@
   "Not saved in this browser: {reason}": "In diesem Browser nicht gespeichert: {reason}",
   "Another tab changed these shots meanwhile; they show as stored now.": "Ein anderer Tab hat diese Schüsse inzwischen geändert; sie zeigen jetzt den gespeicherten Stand.",
   "Low confidence: {value}. The peak pressure can be far off.": "Niedrige Verlässlichkeit: {value}. Der Gasdruck kann weit abweichen.",
-  "Measure the value or take it from the maker before you rely on the result.": "Messen Sie den Wert oder übernehmen Sie ihn vom Hersteller, bevor Sie sich auf das Ergebnis verlassen.",
+  "Measure the value or check it against the maker's current publication.": "Messen Sie den Wert oder prüfen Sie ihn anhand der aktuellen Veröffentlichung des Herstellers.",
   "Lowest confidence of its inputs:": "Niedrigste Verlässlichkeit der Eingaben:"
 }

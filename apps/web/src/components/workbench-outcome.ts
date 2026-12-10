@@ -356,7 +356,7 @@ function lowConfidenceNotes(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator[
       }),
       text: [
         ...confidence.notes.map((n) => sayLingui(i18n, n)),
-        t('Measure the value or take it from the maker before you rely on the result.'),
+        t("Measure the value or check it against the maker's current publication."),
       ].join(' '),
     },
   ]
