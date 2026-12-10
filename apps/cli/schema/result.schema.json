@@ -7604,7 +7604,7 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991,
-                  "description": "Constant steps run: the first over the whole grid, each later one within a step."
+                  "description": "Constant steps run: the first over the whole grid, each later one mostly within a step of the one before."
                 },
                 "converged": {
                   "type": "boolean",

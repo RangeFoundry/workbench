@@ -18,18 +18,15 @@ const truth = {
 
 const training = ['30-br', '308-win', '30-06-spring', '6-5-creedmoor']
 
-// one rifle for every row, so each fit has one rifle effect, not one per cartridge and barrel
 const specs: Spec[] = [
-  ...training.flatMap((cartridge) =>
-    [2.0, 2.2, 2.4, 2.6].map((charge) => ({ cartridge, charge, rifle: 'test', velocity: 0 })),
-  ),
+  ...training.flatMap((cartridge) => [2.0, 2.2, 2.4, 2.6].map((charge) => ({ cartridge, charge, velocity: 0 }))),
   ...training.flatMap((cartridge) =>
     [2.0, 2.2, 2.4].map((charge) => ({
       cartridge,
       charge,
       bullet: 'fixture-bullet-358-158-cast',
       barrel: 120,
-      rifle: 'test',
+
       velocity: 0,
     })),
   ),

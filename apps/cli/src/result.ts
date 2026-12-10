@@ -724,7 +724,9 @@ export const refitResult = fitResult.extend({
     .object({
       rounds: z
         .object({
-          run: count.describe('Constant steps run: the first over the whole grid, each later one within a step.'),
+          run: count.describe(
+            'Constant steps run: the first over the whole grid, each later one mostly within a step of the one before.',
+          ),
           converged: z
             .boolean()
             .describe('The last step kept the constants of the one before; false where the most steps ran out first.'),

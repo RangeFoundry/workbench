@@ -194,7 +194,7 @@ describe('exit codes of command lines that do not hold', () => {
     [['fit', ...pressured, '--pressure-factor', 'table']],
     [['fit', ...pressured, '--pressure-sigma', '0.05', '--pressure-factor', 'lot']],
     [['refit', ...data, '--seed', '']],
-    [['refit', ...data, '--seed', '1.5']],
+    [['refit', ...data, '--seed', '1e3']],
     [['refit', ...data, '--seed', '4294967296']],
     [['refit', ...data, '--split', 'validation']],
   ])('is 64 for a command line that does not hold: %j', async (args) => {

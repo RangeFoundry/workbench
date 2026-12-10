@@ -60,14 +60,14 @@ function byIndex(a: readonly number[], b: readonly number[]) {
   return d < 0 ? 0 : nth(a, d) - nth(b, d)
 }
 
-/** The point of least median error over the rows of `indices` used at every point (`common`), a tie to the least `distance` from today's value, then to the smaller values; null without such a row. */
+/** The point of least median error over the rows of `indices` used at every point (`common`), a tie to the least `distance` from today's value, then to the smaller values; null without a point or such a row. */
 function choose<T>(
   points: readonly Point<T>[],
   indices: readonly number[],
   distance: (at: readonly number[]) => number,
 ) {
   const common = indices.filter((i) => points.every((p) => p.errors[i] !== undefined))
-  if (common.length === 0) return null
+  if (points.length === 0 || common.length === 0) return null
   const ranked = points
     .map((p) => ({
       p,
@@ -160,13 +160,14 @@ function todayResistance(rows: readonly Row[], records: Records) {
   return { stress: first.stress.value, oversize: first.oversize }
 }
 
-/** `evaluate`, or null where its powder fit is refused (no powder of full prior weight left at a grid value), so that point leaves the search instead of ending the run. */
-function unlessRefused<T>(evaluate: () => T): T | null {
+/** `evaluate`, or null where its powder fit is refused (no powder of full prior weight left at a grid value), given to `refused`, so that point leaves the search instead of ending the run. */
+function unlessRefused<T>(evaluate: () => T, refused?: (error: Refusal) => void): T | null {
   try {
     return evaluate()
   } catch (error) {
-    if (error instanceof Refusal) return null
-    throw error
+    if (!(error instanceof Refusal)) throw error
+    refused?.(error)
+    return null
   }
 }
 
@@ -255,25 +256,31 @@ function resistanceStep(data: Data, current: RefitConstants, held: PowdersFit | 
   const today = todayResistance(data.rows, data.records)
   const last = [lastOf(stressAxis, current.stress, local), lastOf(oversizeAxis, current.oversize, local)]
   const around = last.flatMap((k) => (k === undefined ? [] : [k]))
+  let refusal: Refusal | undefined
   const search = profile(
     { axes: [stressAxis, oversizeAxis], today: [today.stress, today.oversize] },
     [...data.rows.keys()],
     ([stress = 0, oversize = 0]) =>
-      unlessRefused(() => {
-        const at = { ...current, stress, oversize }
-        // a later step's points lie within a step of the held fit, which proposes their start pressures
-        const first = local && held ? held : powderStep(data, at, held && { fit: held })
-        // the start pressures move with the resistance, which they trade against in every row
-        const constants = { stress, oversize, startPressure: heldStart(data, first, at) }
-        const fit = powderStep(data, constants, { fit: first })
-        return {
-          errors: errorsAt(data.rows, { ...withFit(data.records, fit), constants }, data.model),
-          fit: { fit, constants },
-        }
-      }),
+      unlessRefused(
+        () => {
+          const at = { ...current, stress, oversize }
+          // a later step's points lie within a step of the held fit, which proposes their start pressures
+          const first = local && held ? held : powderStep(data, at, held && { fit: held })
+          // the start pressures move with the resistance, which they trade against in every row
+          const constants = { stress, oversize, startPressure: heldStart(data, first, at) }
+          const fit = powderStep(data, constants, { fit: first })
+          return {
+            errors: errorsAt(data.rows, { ...withFit(data.records, fit), constants }, data.model),
+            fit: { fit, constants },
+          }
+        },
+        (error) => {
+          refusal ??= error
+        },
+      ),
     around.length === 2 ? { around } : 'coarse',
   )
-  if (!search) throw new Refusal('no training row is used at every friction stress and oversize of the grid')
+  if (!search) throw refusal ?? new Refusal('no training row is used at every friction stress and oversize of the grid')
   return search.chosen
 }
 

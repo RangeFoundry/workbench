@@ -365,7 +365,7 @@ function addRefit(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io) {
     .command('refit')
     .summary('refit the bore resistance, the start pressures and the powders on the training rows')
     .description(
-      "Refits, under the installed model and on the training rows only, the friction stress and the oversize coefficient of the powder records' bore resistance, the seven fitted start pressures (per barrel class and bullet construction) and each powder's burn coefficient and energy (fit --energy family), and writes them as JSON: a grid search of the constants with the powders refitted at each grid value, repeated within a step of the last choice until the constants repeat, then a final powder fit. Each start pressure carries a 95 % cartridge bootstrap interval. It runs hundreds of powder fits, so it takes far longer than fit. verify and compare evaluate the result with --fit. Changes no record.",
+      "Refits, under the installed model and on the training rows only, the friction stress and the oversize coefficient of the powder records' bore resistance, the seven fitted start pressures (per barrel class and bullet construction) and each powder's burn coefficient and energy (fit --energy family), and writes them as JSON: a grid search of the constants with the powders refitted at each grid value, repeated, mostly within a step of the last choice, until the constants repeat, then a final powder fit. Each start pressure carries a 95 % cartridge bootstrap interval. It runs hundreds of powder fits, so it takes far longer than fit. verify and compare evaluate the result with --fit. Changes no record.",
     )
     .usage('--rows <path> [--records <dir>] [--seed <n>]')
     .addOption(o.rows)
