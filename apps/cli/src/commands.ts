@@ -258,6 +258,8 @@ const versionOf = (model: Model, data: Prepared, params: string | undefined, fil
   )
 
 /** A saved `fit` result of the rows and records of `data`; a `Refusal` for one of other inputs. */
+function savedFit(path: string, option: 'fit', data: Prepared): FitResult | RefitResult
+function savedFit(path: string, option: 'family', data: Prepared): FitResult
 function savedFit(path: string, option: 'fit' | 'family', data: Prepared) {
   const saved = option === 'fit' ? savedResult(path, 'fit') : savedResult(path, 'family')
   if (saved.inputs.rows !== data.inputs.rows || saved.inputs.records !== data.inputs.records)

@@ -712,7 +712,7 @@ const lossRows = {
   rows: count.describe('Training rows the model ran at every value the last step searched, the rows of the loss.'),
 }
 
-export const refitResult = fitResult.extend({
+export const refitResult = fitResult.omit({ exponent: true, pressure: true, energy: true, folds: true }).extend({
   format: format('refit'),
   command: z.literal('refit'),
   seed: z

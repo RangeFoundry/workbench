@@ -42,7 +42,7 @@ if (import.meta.main) {
   }
   // the screen refuses a file of other rows, records, split salt or model before anything is printed
   await verify({ rows: values.rows, records: values.records ?? [], split: 'validation', final: false, fit: values.fit })
-  const refit = refitResult.parse(JSON.parse(readFileSync(values.fit, 'utf8')))
+  const refit = refitResult.parse(JSON.parse(readFileSync(values.fit, 'utf8').replace(/^\uFEFF/, '')))
   const { rows } = readRows(values.rows)
   const records = loadRecords(values.records ?? [])
   const { interior } = await loadModel(builtInName)
