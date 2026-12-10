@@ -13,7 +13,7 @@ import {
   newDesign,
   reduce,
 } from '../src/lib/cartridge-designer.ts'
-import { type Design, draftSpec, fieldSpecs, fromUser } from '../src/lib/cartridge-draft.ts'
+import { type Design, designPmax, draftSpec, fieldSpecs, fromUser } from '../src/lib/cartridge-draft.ts'
 import { fieldValueFromText } from '../src/lib/field-spec.ts'
 import { presetUnits } from '../src/lib/units.ts'
 import type { ResolvedCartridge } from '../src/lib/variants.ts'
@@ -445,6 +445,21 @@ describe('drafts', () => {
     expect(fresh?.values).not.toEqual(expect.arrayContaining([variant, pressure, unknownSymbol]))
     const reset = reduce(historyOf(opened), { type: 'reset', system: metric }).present
     expect(fileData(reset)).toEqual({ origin: 'user', basedOn: 'catalogue:308-win' })
+  })
+
+  it('saves the Pmax the user enters on the design, the workbench reads it as their limit', () => {
+    const pmax = (text: string): Action => ({
+      type: 'field',
+      key: 'pmax',
+      value: fieldValueFromText('pressure', metric, text),
+    })
+    const data = fileData(run(win308(), pmax('3500')).present)
+    expect(data.overrides?.values).toEqual([{ symbol: 'Pmax', quantity: 'pressure', value: 3500 }])
+    expect(designPmax(data)).toBeCloseTo(350e6, 3)
+    const opened = fromUser(data, resolvedOf(data), metric)
+    expect(fileData(run(opened, pmax('')).present)).toEqual({ origin: 'user', basedOn: 'catalogue:308-win' })
+    // the base's CIP Pmax is no value of the design
+    expect(designPmax(fileData(win308()))).toBeUndefined()
   })
 
   it('saves a table that differs from the base', () => {

@@ -143,13 +143,13 @@ function printRow(load: Load, key: string, t: Translate, i18n: I18n): [string, s
 }
 
 function cartridgePrintRows(load: Load, ok: OkOutcome | undefined, seatingRows: PrintRows, t: Translate, i18n: I18n) {
-  const { system, cartridge, cartridgeDesign, pmax, siLength, specs } = load
+  const { system, cartridge, cartridgeDesign, pmax, yourPmax, siLength, specs } = load
   const { measuredFor, measured, typedSpecFields } = load
   const depth = ok?.printed.seated?.depth
   return [
     [t('Cartridge'), cartridge?.name ?? (cartridgeDesign && t('{name} (user design)', { name: cartridgeDesign.name }))],
     [
-      typedSpecFields.pmax?.si ? t('Pmax, typed') : t('CIP Pmax'),
+      yourPmax === undefined ? t('CIP Pmax') : t('Pmax, typed'),
       pmax === undefined ? undefined : withUnit('pressure', system, toSi('pressure', pmax)),
     ],
     [

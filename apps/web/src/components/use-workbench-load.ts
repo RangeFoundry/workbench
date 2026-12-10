@@ -44,7 +44,7 @@ import { runBatch } from '../lib/batch.ts'
 import { type BulletValues, baseTypeKey, diameterMm, recordBulletValues, typedBaseType } from '../lib/bullet.ts'
 import { lessBullet } from '../lib/bullet-below-mouth.ts'
 import { fitOf } from '../lib/bullet-fit.ts'
-import { workbenchDesign } from '../lib/cartridge-draft.ts'
+import { designPmax, workbenchDesign } from '../lib/cartridge-draft.ts'
 import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
 import { type OwnCase, ownCases } from '../lib/case-group.ts'
 import { cavityVolumeFraction } from '../lib/cavity-range.ts'
@@ -2686,7 +2686,7 @@ export function useWorkbenchState() {
       grooveDiameter: grooveM,
       bulletLength,
       volumeFraction: seating.volumeFraction,
-      pressureLimit: typedSpec(spec.typed, 'pmax'),
+      pressureLimit: yourPmax,
       // the powder chosen for a Powders tab run brings its own
       bulkDensity: typedDensityOf(spec.typed, as),
       // the engraving ramp starts at the seated bullet's jump, current as the form's values are
@@ -3499,8 +3499,10 @@ export function useWorkbenchState() {
     caseLength: l3.mm,
     bulkDensity: recordBulkDensity(chosenPowder, linkedPowder),
   })
-  /** The Pmax a readout names, bar: the typed one, else the sheet's. */
-  const pmax = pmaxBar(spec.values.pmax)
+  /** The Pmax the user typed, else the one their cartridge design gives, Pa: the run's limit in place of the sheet's. */
+  const yourPmax = typedSpec(spec.typed, 'pmax') ?? (cartridgeDesign && designPmax(cartridgeDesign.data))
+  /** The Pmax a readout names, bar: the user's, else the sheet's. */
+  const pmax = pmaxBar(yourPmax ?? spec.values.pmax)
 
   // the defaults of volume, bore diameter, twist and barrel length from what is chosen
   const gun = firearmList.find((f) => f.id === firearm)
@@ -3948,6 +3950,7 @@ export function useWorkbenchState() {
     siLength,
     nextPanel,
     pmax,
+    yourPmax,
     changes,
     resetKeys,
     replaced,

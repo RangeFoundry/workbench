@@ -38,6 +38,29 @@ export const fieldSpecs: CartridgeFieldSpec[] = symbolSpecs.map((s) => ({
 
 export const specOf = new Map(fieldSpecs.map((s) => [s.key, s]))
 
+/** The user's maximum pressure: the workbench's limit for the design, no CIP value. */
+export const pmaxSpec = {
+  key: 'pmax',
+  label: /*i18n*/ { id: 'cartridgeDesigner.pmax', message: 'Your Pmax' },
+  help: /*i18n*/ {
+    id: 'cartridgeDesigner.pmaxHelp',
+    message: 'Your value, not a CIP value: the workbench compares the simulated peak pressure with it.',
+  },
+  quantity: 'pressure',
+  min: 0,
+  positive: true,
+} satisfies FieldSpec
+
+/** A Pmax without a side or variant, as the sheets print it. */
+export const isPmax = (v: Pick<SpecValue, 'side' | 'symbol' | 'variant'>) =>
+  !v.side && !v.variant && v.symbol === 'Pmax'
+
+/** The Pmax the user entered on the design, Pa; the base's CIP Pmax is no value of the design. */
+export function designPmax(d: UserCartridge) {
+  const bar = d.overrides?.values?.find(isPmax)?.value
+  return bar && bar > 0 ? storedToSi('pressure', bar) : undefined
+}
+
 /** The record a design started from: its values and their SI values by field key. */
 export interface Origin {
   id: string
@@ -100,7 +123,10 @@ export function fromUser(
   const origin = base.status === 'found' ? originOf(base.record) : undefined
   return {
     table: record.table ?? 'I',
-    fields: Object.fromEntries(fieldSpecs.map((s) => [s.key, fieldOf(system, s, si[s.key])])),
+    fields: {
+      ...Object.fromEntries(fieldSpecs.map((s) => [s.key, fieldOf(system, s, si[s.key])])),
+      pmax: fieldOf(system, pmaxSpec, designPmax(data)),
+    },
     ...(origin && { origin }),
     ...(data.basedOn && { basedOn: data.basedOn }),
     ...(changed && { baseChanged: true }),

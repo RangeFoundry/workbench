@@ -7954,8 +7954,14 @@ msgstr "Your data"
 msgid "log.ownRecord"
 msgstr "Your own record; a club or authority decides whether to accept it."
 
+msgid "cartridgeDesigner.pmax"
+msgstr "Your Pmax"
+
 msgid "pageError.kept"
 msgstr "Your saved records stay in this browser. Reload the page; if the error comes back, report an issue with the message below."
+
+msgid "cartridgeDesigner.pmaxHelp"
+msgstr "Your value, not a CIP value: the workbench compares the simulated peak pressure with it."
 
 msgid "powderRecord.z1"
 msgstr "z1 {z}"

@@ -14,10 +14,12 @@ import {
   type DraftSpec,
   draftSpec,
   fieldSpecs,
+  isPmax,
   keyOf,
   layOut,
   type Origin,
   originOf,
+  pmaxSpec,
   specOf,
   storedFieldValue,
   tooLarge,
@@ -25,7 +27,7 @@ import {
 import { drawable } from './cartridge-sheet.ts'
 import { both } from './cartridge-symbols.ts'
 import { fieldError } from './field-error.ts'
-import { close, type FieldValue, fieldOf } from './field-spec.ts'
+import { close, type FieldValue, fieldOf, siToStored } from './field-spec.ts'
 import { designReduce, type History as H, historyOf, mapHistory, pushHistory } from './history.ts'
 import { nth } from './nth.ts'
 import { exactFieldText, type UnitSystem } from './units.ts'
@@ -44,14 +46,21 @@ export function fromRecord(c: CartridgeDetail, system: UnitSystem): Design {
   return fromOrigin(originOf(c), system)
 }
 
-/** Overrides are what differs from the base (`null` for one cleared); what the designer has no field for keeps its opened value. */
+/** Overrides are what differs from the base (`null` for one cleared), with the user's Pmax; what the designer has no field for keeps its opened value. */
 export function fileData(design: Design): UserCartridge {
   if (design.locked) return design.locked.data
   const { origin, basedOn, table } = design
   const { values: keptValues = [], table: _table, ...others } = design.kept ?? {}
   const overrides: CartridgeOverrides = others
   if (!origin || table !== origin.table) overrides.table = table
-  const values = [...keptValues.filter((v) => !specOf.has(keyOf(v) ?? '')), ...valueOverrides(design)]
+  const pmax = design.fields.pmax?.si
+  const values = [
+    ...keptValues.filter((v) => !specOf.has(keyOf(v) ?? '') && !isPmax(v)),
+    ...valueOverrides(design),
+    ...(pmax !== undefined && pmax > 0
+      ? [{ symbol: 'Pmax', quantity: 'pressure' as const, value: storedPmax(pmax) }]
+      : []),
+  ]
   if (values.length > 0) overrides.values = values
   return {
     origin: 'user',
@@ -81,7 +90,10 @@ export function newDesign(from?: Design): Design {
   }
 }
 
-/** A value outside the fields (a variant, a pressure) is the base's and not listed. */
+/** The Pmax in bar; 12 significant digits drop the SI round-trip noise. */
+const storedPmax = (si: number) => Number(siToStored('pressure', si).toPrecision(12))
+
+/** A value outside the fields (a variant, a CIP pressure) is the base's and not listed. */
 function valueOverrides({ fields, origin }: Design): NonNullable<CartridgeOverrides['values']> {
   const out: NonNullable<CartridgeOverrides['values']> = []
   for (const s of fieldSpecs) {
@@ -94,6 +106,8 @@ function valueOverrides({ fields, origin }: Design): NonNullable<CartridgeOverri
   }
   return out
 }
+
+const designSpecs = [...fieldSpecs, pmaxSpec]
 
 /** The tables a design may take: the ones the outline draws, table VII only for its own records. */
 export const tables = [...drawnTables]
@@ -124,11 +138,11 @@ export function reduce(h: History, a: Action): History {
       return historyOf(newDesign(h.present))
     case 'reset': {
       // the record's values, the name typed for the design stays
-      const r = designReduce(h, a, fieldSpecs, fromOrigin)
+      const r = designReduce(h, a, designSpecs, fromOrigin)
       return r === h ? h : { ...r, present: { ...r.present, name: h.present.name } }
     }
     default:
-      return designReduce(h, a, fieldSpecs, fromOrigin)
+      return designReduce(h, a, designSpecs, fromOrigin)
   }
 }
 
