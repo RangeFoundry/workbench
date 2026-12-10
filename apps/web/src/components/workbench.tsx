@@ -31,6 +31,7 @@ import { siValues, specText } from '../lib/field-spec.ts'
 import { activeClick } from '../lib/firearm.ts'
 import { interiorFields } from '../lib/interior-input.ts'
 import { type Attach, attached, type StepKey, withRecord } from '../lib/ladder-records.ts'
+import { limitShare } from '../lib/limit-text.ts'
 import { lotsLine } from '../lib/load-notes.ts'
 import { sampler } from '../lib/playback.ts'
 import { powderDesignNote } from '../lib/powder-designs.ts'
@@ -781,7 +782,7 @@ function PhoneBar({
         <span className="bar-values">
           {[
             withUnit('pressure', system, ok.body.pressureRange.nominalPressure),
-            ofMax?.limit.pressure && t('{percent} % of Pmax', { percent: formatNumber(ofMax.percent, 0) }),
+            ofMax?.limit.pressure && limitShare(ofMax.limit, formatNumber(ofMax.percent, 0), t),
             withUnit('velocity', system, ok.body.result.muzzleVelocity),
           ]
             .filter(Boolean)

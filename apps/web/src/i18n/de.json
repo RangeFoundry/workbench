@@ -2345,7 +2345,6 @@
   },
   "A compare needs two steps with a result: a ladder, or a second load open in a tab.": "Ein Vergleich braucht zwei Stufen mit Ergebnis: eine Ladeleiter oder eine zweite Laborierung, die in einem Tab offen ist.",
   "{size} at {distance}": "{size} auf {distance}",
-  "{percent} % of Pmax": "{percent} % von Pmax",
   "{step} has its own conditions: {conditions}": "{step} hat eigene Bedingungen: {conditions}",
   "{step} takes the conditions of the day.": "{step} übernimmt die Bedingungen des Tages.",
   "Add shot to {step}": "Schuss hinzufügen für {step}",

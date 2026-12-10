@@ -3759,8 +3759,8 @@ export function useWorkbenchState() {
     ladderRecords,
   }
   const loadFile = toLoad(loadParts)
-  // the file for the API: every value of the moment typed, the catalogue records only, and the cartridge design the file carries
-  const apiFile = toApiLoad(loadParts, {
+  // the file for the API: every value of the moment typed, the design's Pmax among them, the catalogue records only, and the cartridge design the file carries
+  const apiFile = toApiLoad({ ...loadParts, values: { ...fieldValues, pmax: yourPmax ?? fieldValues.pmax } }, {
     cartridge: apiCartridgeRef(cartridge, cartridgeDesign),
     bullet: refOf(bullet),
     powder: refOf(powder),
