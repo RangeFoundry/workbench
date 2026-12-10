@@ -93,6 +93,10 @@ export function classGain(classes: ReturnType<typeof groupsOf>['bySourceClass'],
   return after.median <= before.median - 0.001 && after.p90 <= before.p90
 }
 
+/** The elasticity part of the adoption rule of the validation page: the after velocity charge elasticity ratio not more than 0.05 further from 1 than the before one; true where either side has none. */
+export const keepsElasticity = (before: number | null | undefined, after: number | null | undefined) =>
+  before == null || after == null || Math.abs(after - 1) - Math.abs(before - 1) <= 0.05
+
 /** The per-class part of the adoption rule of the validation page: {@link classGain} on both `maker-tested` and `independent`; null when either class has no numbers. */
 export function classesGain(classes: ReturnType<typeof groupsOf>['bySourceClass']) {
   const decided = (['maker-tested', 'independent'] as const).map((c) => classGain(classes, c))

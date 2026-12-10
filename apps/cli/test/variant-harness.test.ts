@@ -193,7 +193,7 @@ describe('the variant harness on rows printed by the free run with the ramp at t
   it('validates a finalist once, and no variant the search dropped', async () => {
     const validation = printed([['308-match', undefined]], rampAtJump.interior)
     const data = { values: { rows: [...searched, ...validation], records: planted } }
-    await expect(validate(data, modules.energyBroken, 0, log)).rejects.toThrow('no search that kept')
+    await expect(validate(data, modules.energyBroken, 0, log)).rejects.toThrow('did not keep')
     const first = await validate(data, modules.rampAtJump, 0, log)
     expect(first.entry.outcome).toMatch(/^(accepted|rejected)$/)
     // the 32 rows of 308-match; no row of the test cartridge 307-win
@@ -214,8 +214,11 @@ describe('the variant harness on worker threads', () => {
       await search(data, [modules.rampAtJump], 0),
       await search(data, [modules.rampAtJump], 2),
     ]
-    expect(onWorkers.entries).toEqual(inThread.entries)
-    expect(onWorkers.entries).toHaveLength(2)
+    for (const run of [inThread, onWorkers])
+      expect(run.entries).toMatchObject([
+        { id: 'm3', outcome: 'baseline', reasons: [], sources: 4, scores: { overall: { rows: 48 } } },
+        { module: 'free-run-ramp-at-jump.mts', part: 'free-run', sources: 4, scores: { overall: { rows: 48 } } },
+      ])
   }, 300_000)
 })
 
@@ -228,15 +231,18 @@ describe('the free-run profiles', () => {
     ],
   }
 
+  /** The ramp moved to a jump of 1 mm with its start pressure held from 0. */
+  const heldOverJump = {
+    friction: 5e6,
+    engraving: [
+      { travel: 0, pressure: 4e7 },
+      { travel: 0.001, pressure: 4e7 },
+      { travel: 0.006, pressure: 0 },
+    ],
+  }
+
   it('holds the start force over the jump, and keeps the ramp without a jump above 0', () => {
-    expect(startForce(ramp, 0.001)).toEqual({
-      friction: 5e6,
-      engraving: [
-        { travel: 0, pressure: 4e7 },
-        { travel: 0.001, pressure: 4e7 },
-        { travel: 0.006, pressure: 0 },
-      ],
-    })
+    expect(startForce(ramp, 0.001)).toEqual(heldOverJump)
     expect(startForce(ramp, undefined)).toEqual(ramp)
     expect(startForce(ramp, -0.001)).toEqual(ramp)
   })
@@ -251,7 +257,7 @@ describe('the free-run profiles', () => {
       [0.006, 1745843],
       [0.008, 0],
     ])
-    expect(neckFriction(load, { ...facts, depth: 0 })).toEqual(startForce(ramp, 0.001))
+    expect(neckFriction(load, { ...facts, depth: 0 })).toEqual(heldOverJump)
   })
 })
 
@@ -306,7 +312,7 @@ describe('the burn factor per cartridge', () => {
     expect(run.scored.every((o) => o.row.powder === fp40)).toBe(true)
     expect(
       validationRun({ part: 'baseline', parameters: {}, interior }, rows, planted, true).scored.map((o) => o.index),
-    ).toEqual(run.scored.map((o) => o.index))
+    ).toEqual(Array.from({ length: 16 }, (_, i) => 16 + i))
   })
 })
 

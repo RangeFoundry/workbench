@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util'
 import { interior } from '@rangefoundry/ballistics'
 import { compareKeys } from '@rangefoundry/schema'
 import { nth } from '@rangefoundry/statistics'
+import { keepsElasticity } from '../src/before-after.ts'
 import { loadOf, type Outcome, outcomes } from '../src/evaluate.ts'
 import { fittedOn } from '../src/fit.ts'
 import { foldCount, foldsOf } from '../src/folds.ts'
@@ -171,18 +172,15 @@ function correcting(covariates: Covariates, learn: (kept: readonly Used[]) => (o
 
 const logRatio = (o: Used) => Math.log(o.row.velocity / o.prediction.velocity)
 
-/** Whether `candidate` moves the velocity charge elasticity ratio no more than 0.05 further from 1 than `base`, true where either has none. */
-function keepsElasticity(base: Metrics, candidate: Metrics) {
-  const rb = base.elasticity?.velocity?.ratio
-  const rc = candidate.elasticity?.velocity?.ratio
-  return rb == null || rc == null || Math.abs(rc - 1) - Math.abs(rb - 1) <= 0.05
-}
-
 /** By the adoption rule of validation.md: the median at least 0.1 points lower, the P90 not higher and {@link keepsElasticity}. */
 function beats(base: Metrics, candidate: Metrics) {
   const [b, c] = [base.velocity, candidate.velocity]
   if (!b || !c) return null
-  return c.median <= b.median - 0.001 && c.p90 <= b.p90 && keepsElasticity(base, candidate)
+  return (
+    c.median <= b.median - 0.001 &&
+    c.p90 <= b.p90 &&
+    keepsElasticity(base.elasticity?.velocity?.ratio, candidate.elasticity?.velocity?.ratio)
+  )
 }
 
 const summaryOf = (m: Metrics) => ({
