@@ -275,9 +275,13 @@ export function derived(ok: Shown, t: Translator['t']) {
   }
 }
 
-/** The warnings of a result as one text, the unlisted cartridge's among them; empty without any. */
-export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t']) =>
-  [...derived(ok, t).warnings, ...(ok.unlisted ? [ok.unlisted] : [])].join('\n')
+/** The warnings of a result as one text, the unlisted cartridge's and the low confidence among them; empty without any. */
+export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n = linguiOf('en')) =>
+  [
+    ...derived(ok, t).warnings,
+    ...(ok.unlisted ? [ok.unlisted] : []),
+    ...lowConfidenceWarning(ok, t, i18n).map((w) => w.text),
+  ].join('\n')
 
 /** The warnings of the shown step as the page shows them: in its pressure unit, each with its one sentence. */
 export function warningLines(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t'], i18n: I18n) {

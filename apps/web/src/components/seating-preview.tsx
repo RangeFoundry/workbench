@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react'
 
 import { Anchor, NativeSelect } from '@mantine/core'
 import { cartridgeDiameters } from '@rangefoundry/ballistics'
-import { type Bullet, defaultCapacity, fromSi, toSi } from '@rangefoundry/schema'
+import { type Bullet, defaultCapacity, fromSi, type Provenance, toSi } from '@rangefoundry/schema'
 import { fullSection, svgPath, toPartFrame } from '@rangefoundry/svg-drawings'
 import { bulletDimensions } from '@rangefoundry/svg-drawings/bullet'
 import { drawnTables } from '@rangefoundry/svg-drawings/cartridge'
@@ -398,6 +398,8 @@ type Spec = NonNullable<ReturnType<typeof specOf>>
 type Chamber = NonNullable<ReturnType<typeof chamberOf>>
 type Shape = NonNullable<ReturnType<typeof shapeOf>>
 type Capacity = CartridgeDetail['capacities'][number]
+/** A record whose provenance classes its values. */
+type Recorded = { provenance?: Provenance | undefined }
 type Slots = PreviewProps['slots']
 
 const emptyValue = (): FieldValue => ({ text: '', si: undefined })
@@ -839,13 +841,18 @@ function seatedValues(seating: Seating | undefined) {
   }
 }
 
-/** Where the water comes from and its class; `maker` is the name of a capacity record's case maker. */
-const waterFrom = (water: UsedWater, maker: string | undefined): NonNullable<Seated['water']> => {
-  const sources = water.record?.provenance?.sources.flatMap((s) => s.title ?? s.publisher ?? [])
+/** Where the water comes from and its class; `maker` is the name of the case maker of the record it comes from, `brass` the chosen brass record once read. */
+const waterFrom = (
+  water: UsedWater,
+  maker: string | undefined,
+  brass: Recorded | undefined,
+): NonNullable<Seated['water']> => {
+  const record = water.source === 'case' ? brass : water.record
+  const sources = record?.provenance?.sources.flatMap((s) => s.title ?? s.publisher ?? [])
   const confidence =
     water.source === 'measured'
       ? measuredConfidence
-      : ((water.record && recordConfidence(water.record, 'waterCapacity', maker)) ?? unknownConfidence)
+      : ((record && recordConfidence(record, 'waterCapacity', maker)) ?? unknownConfidence)
   return { from: water.source, ...(sources?.length && { sources }), confidence }
 }
 
@@ -869,8 +876,10 @@ function seatedReport(o: {
   capacity: Seated['capacity']
   noCapacity: boolean
   water: UsedWater | undefined
-  /** The name of the capacity record's case maker. */
+  /** The name of the case maker of the capacity or brass record the water comes from. */
   capacityMaker: string | undefined
+  /** The chosen brass record, read in full for the provenance of its stated capacity. */
+  brass: Recorded | undefined
   barrelByUser: boolean
   barrelInvalid: boolean
   /** The confidence class of the sheet the start seating is worked out from; none for a design or a saved seating. */
@@ -882,7 +891,7 @@ function seatedReport(o: {
     ...(caseVolume !== undefined && { caseVolume }),
     ...(o.noCapacity && { noCapacity: true }),
     ...(caseVolume !== undefined && capacity && { capacity }),
-    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water, o.capacityMaker) }),
+    ...(caseVolume !== undefined && o.water && { water: waterFrom(o.water, o.capacityMaker, o.brass) }),
     ...(unseated && { unseated }),
     ...seatedValues(seating),
     ...(coal !== undefined && barrel !== undefined && { barrel }),
@@ -908,8 +917,8 @@ function useReportSeated(onSeated: (values: Seated) => void, o: Parameters<typeo
   const send = useMemo(() => trailing<Seated>((values) => startTransition(() => seated.current(values)), slideWait), [])
   useEffect(() => () => send.cancel(), [send])
   const { caseVolume, unseated, seating, barrel, mode, atStart, figure, capacity, noCapacity } = o
-  const { barrelByUser, barrelInvalid, sheet, capacityMaker } = o
-  const water = o.water && waterFrom(o.water, capacityMaker)
+  const { barrelByUser, barrelInvalid, sheet, capacityMaker, brass } = o
+  const water = o.water && waterFrom(o.water, capacityMaker, brass)
   const key = [
     caseVolume,
     noCapacity,
@@ -946,6 +955,7 @@ function useReportSeated(onSeated: (values: Seated) => void, o: Parameters<typeo
       noCapacity,
       water: o.water,
       capacityMaker,
+      brass,
       barrelByUser,
       barrelInvalid,
       sheet,
@@ -1044,6 +1054,15 @@ function useCylinder(c: PreviewProps['cylinder']) {
   )
 }
 
+/** The chosen brass record in full, for the provenance of its stated capacity; none while it is read or states none. */
+function useBrass(chosenCase: CaseSummary | undefined): Recorded | undefined {
+  const brass = useRecord<Recorded & { id: string }>(
+    chosenCase?.waterCapacity === undefined ? undefined : `cases/${encodeURIComponent(chosenCase.id)}`,
+  )
+  // the state holds the earlier case's record until the effect reads the new one
+  return brass.status === 'ok' && brass.value.id === chosenCase?.id ? brass.value : undefined
+}
+
 /** A choice the page holds where it passes its setter, else the preview's own. */
 function useChoice(lifted: string | undefined, onLifted: ((id: string | undefined) => void) | undefined) {
   const [own, setOwn] = useState<string | undefined>(undefined)
@@ -1068,9 +1087,13 @@ function watersOf<T extends Parameters<typeof usedWater>[0]['capacities'][number
   return { stock, capacity: stock?.record, water }
 }
 
-/** The name of the case maker of the capacity record the water comes from. */
-const capacityMakerOf = (water: UsedWater<Capacity> | undefined, names: ReturnType<typeof useManufacturerNames>) => {
-  const maker = water?.record?.caseManufacturer
+/** The name of the case maker of the capacity or brass record the water comes from. */
+const capacityMakerOf = (
+  water: UsedWater<Capacity> | undefined,
+  chosenCase: CaseSummary | undefined,
+  names: ReturnType<typeof useManufacturerNames>,
+) => {
+  const maker = water?.source === 'case' ? chosenCase?.manufacturer : water?.record?.caseManufacturer
   return maker === undefined ? undefined : refName(names, maker) || undefined
 }
 
@@ -1151,6 +1174,7 @@ function useSeatingModel(p: PreviewProps) {
   const chosenCase = caseList.status === 'ok' ? caseList.value.items.find((c) => c.id === caseId) : undefined
   // a case record is chosen but not read (loading, failed or no longer listed): no other record stands in
   const pendingCase = caseId !== undefined && chosenCase === undefined
+  const brass = useBrass(chosenCase)
   // apart from `fixed`: a unit switch relabels the drawing and keeps the seating position
   const unit = drawingLengthUnit(system)
   const canCbto = shape?.baseToOgive !== undefined
@@ -1264,7 +1288,8 @@ function useSeatingModel(p: PreviewProps) {
       capacity: capacityOf(water, capacities, p.ownCases, p.ownCaseId),
       noCapacity: noCapacityOf(designed, detail, pendingCase, water),
       water,
-      capacityMaker: capacityMakerOf(water, names),
+      capacityMaker: capacityMakerOf(water, chosenCase, names),
+      brass,
       barrelByUser,
       barrelInvalid:
         barrel.text.trim() !== '' && fieldError(barrelLengthSpec, barrel, system, linguiOf('en')) !== undefined,

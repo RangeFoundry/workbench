@@ -755,13 +755,14 @@ function capacityRefsOf(
   measuredWaterCapacity: number | undefined,
   askedCapacity: string | undefined,
   chosenCapacity: string | undefined,
+  shared: boolean,
 ) {
   const measuredCapacity =
     measuredWaterCapacity !== undefined && cartridgeRef
-      ? { cartridge: cartridgeRef, m3: measuredWaterCapacity }
+      ? { cartridge: cartridgeRef, m3: measuredWaterCapacity, origin: shared ? ('shared' as const) : ('user' as const) }
       : undefined
   const capacityRef = savedCapacityRef(
-    measuredCapacity && measuredCapacityRef(measuredCapacity.cartridge, measuredCapacity.m3),
+    measuredCapacity && measuredCapacityRef(measuredCapacity.cartridge, measuredCapacity.m3, measuredCapacity.origin),
     askedCapacity,
     chosenCapacity && catalogueRef(chosenCapacity),
   )
@@ -3751,6 +3752,7 @@ export function useWorkbenchState() {
     measuredWaterCapacity,
     asked.capacity?.id,
     chosenCapacity,
+    measuredShared.current,
   )
   /** Save's browser copy: the load with the capacity record it names. */
   const storeLoad = useCallback(
@@ -3767,11 +3769,7 @@ export function useWorkbenchState() {
         stored,
         openedLadder.current,
       )
-      await putRecords([
-        ...(c ? [capacityRecord(c.cartridge, c.m3, new Date(), measuredShared.current ? 'shared' : 'user')] : []),
-        ...changed,
-        merged,
-      ])
+      await putRecords([...(c ? [capacityRecord(c.cartridge, c.m3, new Date(), c.origin)] : []), ...changed, merged])
       // a session another tab added stays unknown here, so every Save keeps it until the load is opened again
       openedRefs.current = record.kind === 'load' ? (record.data.sessions ?? []) : []
       const savedLadder = merged.kind === 'load' ? (merged.data.ladderRecords ?? []) : []

@@ -352,6 +352,10 @@ describe('the measured case capacity of a load', () => {
     expect(capacityOfRecord(undefined, cartridge)).toBeUndefined()
     // a capacity from a link or a shared record stays someone else's once saved
     expect(capacityOfRecord(capacityRecord(cartridge, m3, new Date(), 'shared'), cartridge)?.shared).toBe(true)
+    // the same grams from a link never replace the user's own record
+    expect(capacityRecord(cartridge, m3, new Date(), 'shared').id).not.toBe(
+      capacityRecord(cartridge, m3, new Date()).id,
+    )
   })
 
   it('is saved as the measured record, else the request not answered, else the choice', () => {

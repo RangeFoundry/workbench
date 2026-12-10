@@ -90,10 +90,12 @@ export const outsideFitConfidence: Confidence = {
   ],
 }
 
-/** The source that marks a record's length as an estimate (kind computed), if one does. */
+/** The source that marks a record's length as an estimate (kind computed, naming the length and not the mass), if one does. */
 export const lengthEstimate = (record: { provenance?: Provenance | undefined }) =>
   record.provenance?.sources.find(
-    (s) => (s.kind ?? record.provenance?.kind) === 'computed' && s.fields?.includes('length'),
+    // one covering the mass, or the whole record, computes the record rather than estimating the length from it
+    (s) =>
+      (s.kind ?? record.provenance?.kind) === 'computed' && s.fields?.includes('length') && !s.fields.includes('mass'),
   )
 
 /** A length worked out from other values (mass, diameter, type) rather than measured or published: a major unknown. */
@@ -108,10 +110,17 @@ export function recordConfidence(
   path: string,
   maker?: string,
 ): Confidence | undefined {
-  // a computed length without the mass estimates it from the mass and the other values; one covering the mass computes the whole record
   const estimate = path === 'length' ? lengthEstimate(record) : undefined
-  if (estimate && !estimate.fields?.includes('mass'))
-    return { class: 'low', notes: [estimatedLengthNote, ...(estimate.note ? [verbatim(estimate.note)] : [])] }
+  const estimateName = estimate && (estimate.title ?? estimate.publisher)
+  if (estimate)
+    return {
+      class: 'low',
+      notes: [
+        estimatedLengthNote,
+        ...(estimateName ? [verbatim(estimateName)] : []),
+        ...(estimate.note ? [verbatim(estimate.note)] : []),
+      ],
+    }
   const derived = valueConfidence(record, path, maker)
   const source = derived?.sources[0]
   if (!derived || !source) return undefined
@@ -126,10 +135,10 @@ export function recordConfidence(
 export function computedConfidence(inputs: readonly (Confidence | undefined)[]): Confidence | undefined {
   if (inputs.some((c) => c === undefined)) return undefined
   const known = inputs as readonly Confidence[]
-  const lowest = lowestConfidence(['medium', ...known.map((c) => c.class)]) ?? 'medium'
-  const from = known.find((c) => c.class === lowest)
+  // the notes name the lowest input itself, also where the cap lowers a high one to medium
+  const from = known.find((c) => c.class === lowestConfidence(known.map((k) => k.class)))
   return {
-    class: lowest,
+    class: lowestConfidence(['medium', ...known.map((c) => c.class)]) ?? 'medium',
     notes: [
       /*i18n*/ { id: 'confidence.computed', message: 'Computed from the values it rests on.' },
       ...(from?.notes ?? []),

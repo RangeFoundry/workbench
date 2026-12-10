@@ -28,7 +28,7 @@ export const safety = {
     /*i18n*/ {
       id: 'safety.item.data',
       message:
-        "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. The record pages and designers show each value's confidence class and source. Check the values that drive pressure against the maker's current publication.",
+        "Catalogue values for bullets, powders, cartridges and case capacities come from makers' and other publications. They are transcribed or estimated and can be wrong, out of date or differ from your components and lot. The record pages and designers show the confidence class and source of many values. Check the values that drive pressure against the maker's current publication.",
     },
     /*i18n*/ {
       id: 'safety.item.inputs',
