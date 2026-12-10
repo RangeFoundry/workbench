@@ -48,7 +48,7 @@ export const colors: Colors = {
 }
 
 /** The type of `theme`. */
-export interface Theme { readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif"; readonly "fontSizes": { readonly "xs": "0.75rem"; readonly "sm": "0.875rem"; readonly "md": "0.875rem"; readonly "lg": "1.0625rem"; readonly "xl": "1.25rem" }; readonly "spacing": { readonly "xs": "0.5rem"; readonly "sm": "0.75rem"; readonly "md": "1rem"; readonly "lg": "1.25rem"; readonly "xl": "2rem" }; readonly "radius": { readonly "xs": "6px"; readonly "sm": "6px"; readonly "md": "6px"; readonly "lg": "6px"; readonly "xl": "6px" }; readonly "headings": { readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif"; readonly "sizes": { readonly "h1": { readonly "fontSize": "1rem"; readonly "fontWeight": "650"; readonly "lineHeight": "1.25" }; readonly "h2": { readonly "fontSize": "0.9375rem"; readonly "fontWeight": "600"; readonly "lineHeight": "1.3" }; readonly "h3": { readonly "fontSize": "0.875rem"; readonly "fontWeight": "600"; readonly "lineHeight": "1.35" } } }; readonly "primaryColor": "blue"; readonly "primaryShade": { readonly "light": 8; readonly "dark": 4 }; readonly "white": "#ffffff"; readonly "black": "#10121b"; readonly "respectReducedMotion": true }
+export interface Theme { readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif"; readonly "fontSizes": { readonly "xs": "0.75rem"; readonly "sm": "0.875rem"; readonly "md": "0.875rem"; readonly "lg": "1rem"; readonly "xl": "1.25rem" }; readonly "spacing": { readonly "xs": "0.5rem"; readonly "sm": "0.75rem"; readonly "md": "1rem"; readonly "lg": "1.5rem"; readonly "xl": "2rem" }; readonly "radius": { readonly "xs": "6px"; readonly "sm": "6px"; readonly "md": "6px"; readonly "lg": "6px"; readonly "xl": "6px" }; readonly "headings": { readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif"; readonly "sizes": { readonly "h1": { readonly "fontSize": "1.25rem"; readonly "fontWeight": "650"; readonly "lineHeight": "1.25" }; readonly "h2": { readonly "fontSize": "1rem"; readonly "fontWeight": "600"; readonly "lineHeight": "1.3" }; readonly "h3": { readonly "fontSize": "0.875rem"; readonly "fontWeight": "600"; readonly "lineHeight": "1.35" } } }; readonly "primaryColor": "blue"; readonly "primaryShade": { readonly "light": 8; readonly "dark": 4 }; readonly "white": "#ffffff"; readonly "black": "#10121b"; readonly "respectReducedMotion": true }
 
 /** The Mantine theme of the tokens, for Mantine's `createTheme`. */
 export const theme: Theme = {
@@ -57,14 +57,14 @@ export const theme: Theme = {
     "xs": "0.75rem",
     "sm": "0.875rem",
     "md": "0.875rem",
-    "lg": "1.0625rem",
+    "lg": "1rem",
     "xl": "1.25rem"
   },
   "spacing": {
     "xs": "0.5rem",
     "sm": "0.75rem",
     "md": "1rem",
-    "lg": "1.25rem",
+    "lg": "1.5rem",
     "xl": "2rem"
   },
   "radius": {
@@ -78,12 +78,12 @@ export const theme: Theme = {
     "fontFamily": "\"Inter Variable\", system-ui, sans-serif",
     "sizes": {
       "h1": {
-        "fontSize": "1rem",
+        "fontSize": "1.25rem",
         "fontWeight": "650",
         "lineHeight": "1.25"
       },
       "h2": {
-        "fontSize": "0.9375rem",
+        "fontSize": "1rem",
         "fontWeight": "600",
         "lineHeight": "1.3"
       },
