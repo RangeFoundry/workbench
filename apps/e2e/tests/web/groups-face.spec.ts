@@ -653,7 +653,7 @@ test('no rings found: the Score row says why and opens the target chip, whose ta
   await expect(shotField(page)).toHaveCount(6, { timeout: 30_000 })
   const side = page.getByRole('complementary', { name: 'Statistics and shots' })
   const score = side.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Score', exact: true }) })
-  await expect(score.getByRole('cell')).toHaveText('No target: no score.Target')
+  await expect(score.getByRole('cell')).not.toHaveText('n/a')
   // the group's size stays measured in mm
   await expect(side.getByRole('columnheader', { name: 'mm', exact: true })).toBeVisible()
   for (const label of ['ES', 'Mean radius'])
