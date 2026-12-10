@@ -4,6 +4,7 @@ import { notFittedReasons, pressureKeys } from './fit.ts'
 import { foldCount, foldPool, foldSalt } from './folds.ts'
 import { barrelClasses, groupings } from './metrics.ts'
 import { skipReasons } from './published-rows.ts'
+import { startCells } from './refit-constants.ts'
 import { sourceClasses } from './rows.ts'
 import { powderSplitSalt, splitSalt, splits } from './split.ts'
 
@@ -699,5 +700,65 @@ export const fitResult = z.object({
 /** The result of `fit`. */
 export type FitResult = z.infer<typeof fitResult>
 
+const gridBound = z
+  .enum(['lower', 'upper'])
+  .optional()
+  .describe('The chosen value is at this end of its grid: a bound, not a fitted value.')
+
+const lossRows = {
+  loss: fraction.describe(
+    'Median absolute relative velocity error at the chosen value over `rows`, with the powders refitted there.',
+  ),
+  rows: count.describe('Training rows the model ran at every value the last step searched, the rows of the loss.'),
+}
+
+export const refitResult = fitResult.extend({
+  format: format('refit'),
+  command: z.literal('refit'),
+  seed: z.int().nonnegative().describe('Seed of the cartridge bootstrap of the start-pressure intervals.'),
+  constants: z
+    .object({
+      rounds: z
+        .object({
+          run: count.describe('Constant steps run: the first over the whole grid, each later one within a step.'),
+          converged: z
+            .boolean()
+            .describe('The last step kept the constants of the one before; false where the most steps ran out first.'),
+        })
+        .describe('The constant steps of the refit.'),
+      resistance: z.object({
+        stress: z
+          .object({ value: z.number(), today: z.number(), bound: gridBound })
+          .describe(
+            'Friction stress in bar, the unit of `interior.resistance.stress`: the chosen value and the value the powder records share.',
+          ),
+        oversize: z
+          .object({ value: z.number(), today: z.number(), bound: gridBound })
+          .describe('Oversize coefficient per percent: the chosen value and the value the powder records share.'),
+        ...lossRows,
+      }),
+      startPressure: z
+        .partialRecord(
+          z.enum(startCells),
+          z.object({
+            value: z.number().describe('Chosen start pressure, MPa.'),
+            today: z.number().describe('The value of `defaultStartPressure`, MPa.'),
+            interval: z
+              .tuple([z.number(), z.number()])
+              .nullable()
+              .describe('95 % cartridge bootstrap interval, MPa, with the powders held; null without a resample.'),
+            cartridges: count.describe('Training cartridges of its rows.'),
+            ...lossRows,
+            bound: gridBound,
+          }),
+        )
+        .describe('By `<barrel class>/<construction>`; a cell without a training row the model ran keeps its rule.'),
+    })
+    .describe('The constants of the last constant step, which an evaluation with `--fit` lays over the records.'),
+})
+
+/** The result of `refit`. */
+export type RefitResult = z.infer<typeof refitResult>
+
 /** The JSON shape of every result. */
-export const result = z.discriminatedUnion('command', [verifyResult, compareResult, fitResult])
+export const result = z.discriminatedUnion('command', [verifyResult, compareResult, fitResult, refitResult])

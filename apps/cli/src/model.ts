@@ -72,6 +72,20 @@ export function fitFiles() {
   ]
 }
 
+/** The built files a `refit` run adds to its model: those of {@link fitFiles}, the seeded random numbers and percentile of statistics, and the CLI's refit module, each with its relative imports. */
+export function refitFiles() {
+  const { statistics } = sharedFiles()
+  const here = fileURLToPath(import.meta.url)
+  const cli = dirname(here)
+  const files = [
+    ...fitFiles(),
+    ...closure(join(statistics, 'random.js'), statistics, 'statistics'),
+    ...closure(join(statistics, 'percentile.js'), statistics, 'statistics'),
+    ...closure(join(cli, `refit${extname(here)}`), cli, 'cli'),
+  ]
+  return [...new Map(files.map((f) => [f.label, f])).values()]
+}
+
 /** `m3` (the installed core model) or the path of a module that exports `interior(load, options?)` with the signature of the core function; throws a `NoInputError` for a path that is no file and a `DataError` for a module that cannot be loaded or has no such export. */
 export async function loadModel(spec: string): Promise<Model> {
   const { statistics, ballistics, files } = sharedFiles()

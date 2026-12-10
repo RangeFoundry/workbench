@@ -63,7 +63,7 @@ function groupOf(paired: readonly Paired[]) {
 }
 
 /** {@link groupOf} of the rows of each key `keyOf` gives among `keys`, a key without a row left out. */
-function groupsBy<K extends string>(
+export function groupsBy<K extends string>(
   paired: readonly Paired[],
   keys: readonly K[],
   keyOf: (p: Paired) => K | undefined,
