@@ -50,7 +50,7 @@ function profileOf(pieces: readonly Piece[]): Profile {
     if (i === 0) return [{ travel: x, pressure: right }]
     const next = travels[i + 1]
     // a step closer to the next travel than its width keeps one point, as travels must rise
-    if (next === undefined || left === right || next - x <= stepWidth) return [{ travel: x, pressure: left }]
+    if (next === undefined || left === right || x + stepWidth >= next) return [{ travel: x, pressure: left }]
     return [
       { travel: x, pressure: left },
       { travel: x + stepWidth, pressure: right },

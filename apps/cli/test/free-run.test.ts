@@ -98,11 +98,17 @@ describe('neck', () => {
   })
 
   it('keeps one point where a step lies closer to the next travel than its width', () => {
-    const travels = (
-      freeRuns.neck(ramped, { depth: 0.005 + 0.5e-9, length: 0.04, jump: 0.005 }).resistance?.engraving ?? []
-    ).map((p) => p.travel)
-    expect(travels.every((t, i) => i === 0 || t > (travels[i - 1] ?? t))).toBe(true)
-    expect(travels).toHaveLength(4)
+    // the second depth lies one rounded step width after the lands
+    for (const [depth, jump] of [
+      [0.005 + 0.5e-9, 0.005],
+      [0.004000001, 0.004],
+    ] as const) {
+      const travels = (freeRuns.neck(ramped, { depth, length: 0.04, jump }).resistance?.engraving ?? []).map(
+        (p) => p.travel,
+      )
+      expect(travels.every((t, i) => i === 0 || t > (travels[i - 1] ?? t))).toBe(true)
+      expect(travels).toHaveLength(4)
+    }
   })
 
   it('takes at most the bullet length as the depth, and no neck term for a bullet above the mouth', () => {

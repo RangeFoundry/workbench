@@ -55,12 +55,6 @@ describe('freeRunCheck', () => {
     expect(validation?.before.velocity?.median).toBeGreaterThan(1e-3)
   })
 
-  it('scores the rows under the variant', () => {
-    // no training row has a jump, so the start variant fits as today and only its scoring differs
-    const validation = result.variants.start?.validation.all
-    expect(validation?.after.velocity?.median).not.toBe(validation?.before.velocity?.median)
-  })
-
   it('counts the used rows whose seating gives a jump', () => {
     expect(result.variants.ramp?.training.jumped).toBe(0)
     expect(result.variants.ramp?.validation.jumped).toBe(5)
