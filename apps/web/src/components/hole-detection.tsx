@@ -377,7 +377,7 @@ export function useHoleDetection({
     return blob
   }
 
-  /** On the marked region, else the target, else the paper; every hole found becomes a shot (`show`). */
+  /** On the marked region, else the paper; every hole found becomes a shot (`show`). */
   async function run() {
     if (!frame?.calibration || !size || !region || !photo || !group) return
     const hole0 = size.diameter

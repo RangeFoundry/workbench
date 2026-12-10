@@ -164,7 +164,8 @@ type Ctx = WorkImage & {
   blockSize: number
   x0: number
   y0: number
-  poly: Point[]
+  /** Image px a mark is kept at (`searchArea`). */
+  within: (p: Point) => boolean
   /** Expected hole diameter, work px. */
   prior: number
   keep: number
@@ -199,7 +200,7 @@ export function autoDetect(raw: HoleDetectionInput): Found | undefined {
   let seen = 0
   const input = {
     ...raw,
-    // with a face its outline is the region (`prepare` cuts it to the sheet)
+    // with a face no region is set, so `searchArea` adds its black area to the paper
     ...(!raw.region && !raw.face && { region: paperOutline(raw.image) }),
     onProgress: (done: number) => {
       if (done <= seen) return
@@ -349,7 +350,7 @@ function foundOf(
   holeDiameter: number,
 ): Found {
   return {
-    // on a face without a drawn region the region is the face: a flier on it is a shot
+    // on a face without a drawn region the region is the paper: a flier on it is a shot
     proposals: toProposals(ctx, marks, holeDiameter, input.fliers ?? (!!ctx.face && !input.region)),
     flagged: [],
     holeDiameter: (holeDiameter * ctx.blockSize) / input.pxPerM / (input.holeScale ?? 1),
@@ -466,7 +467,7 @@ function toProposals(
 ): HoleProposal[] {
   const out: HoleProposal[] = []
   for (const { shot, c } of marks)
-    if (insidePolygon(c, ctx.poly)) out.push({ ...shot, ...c, diameter: shot.diameter * ctx.blockSize })
+    if (ctx.within(c)) out.push({ ...shot, ...c, diameter: shot.diameter * ctx.blockSize })
   out.sort((a, b) => b.confidence - a.confidence)
   return fliers ? out : dropStrays(out, holeDiameter * ctx.blockSize)
 }
@@ -484,9 +485,9 @@ const fromImage = (ctx: Ctx, p: Point): Point => ({
 /** The working image of the region with its margin, or undefined when the region is off the photo. */
 function prepare(input: HoleDetectionInput, work = WORK_DIAMETER): Ctx | undefined {
   const { image, minContrast = 0.15 } = input
-  const { holePx, poly } = validateInput(input)
+  const { holePx, area } = validateInput(input)
   // the region plus a margin that holds the ring of a hole at its edge, averaged to ~16 px holes
-  const { x0, y0, x1, y1 } = cropBox(poly, 3 * holePx, image)
+  const { x0, y0, x1, y1 } = cropBox(area.points, 3 * holePx, image)
   if (x1 <= x0 || y1 <= y0) return undefined
   const s = workBlockSize(holePx, x1 - x0, y1 - y0, work)
   const w = Math.ceil((x1 - x0) / s)
@@ -498,8 +499,8 @@ function prepare(input: HoleDetectionInput, work = WORK_DIAMETER): Ctx | undefin
     x0,
     y0,
     logRgb: blockAverageLogRgb(image, { x0, y0, x1, y1 }, { s, w, h }),
-    inside: insideMask(poly, { x0, y0, s, w, h }),
-    poly,
+    inside: insideMask(area.within, { x0, y0, s, w, h }),
+    within: area.within,
     prior: holePx / s,
     keep: clamp((KEEP * minContrast) / 0.15, 0.05, 0.9),
     contrast: (MIN_SEP * minContrast) / 0.15,
@@ -508,24 +509,48 @@ function prepare(input: HoleDetectionInput, work = WORK_DIAMETER): Ctx | undefin
   if (input.face) {
     ctx.face = input.face
     ctx.blackMask = faceClassMask(ctx, input.face)
-    if (!input.region) offSheet(ctx, image)
   }
   ctx.progress(0.05)
   return ctx
 }
 
-/** The hole diameter in image px and the region polygon; a RangeError or Error for invalid input. */
-function validateInput(input: HoleDetectionInput): { holePx: number; poly: Point[] } {
+/** The hole diameter in image px and the search area; a RangeError or Error for invalid input. */
+function validateInput(input: HoleDetectionInput): { holePx: number; area: SearchArea } {
   checkScales(input)
-  const { image, region, pxPerM, expectedHoleDiameter, holeScale = 1 } = input
+  const { pxPerM, expectedHoleDiameter, holeScale = 1 } = input
   const holePx = expectedHoleDiameter * pxPerM * holeScale
   if (!(holePx >= 4)) throw new Error('The hole must be at least 4 px across')
-  const r = region ?? input.face?.outline ?? paperOutline(image)
-  const poly = 'width' in r ? rectangle(r) : [...r]
+  return { holePx, area: searchArea(input) }
+}
+
+/** The points whose box a run crops (image px), and whether a mark at a point is kept. */
+type SearchArea = { points: Point[]; within: (p: Point) => boolean }
+
+/** The region; else the paper, with a face also its black area, so a hole outside the rings is a miss. A paper hull leaving 5 % of the black out is a lit patch, not the sheet: the face's outline is the area. An Error or RangeError for an invalid region. */
+export function searchArea({ image, region, face }: HoleDetectionInput): SearchArea {
+  const poly = region ? ('width' in region ? rectangle(region) : [...region]) : paperOutline(image)
   if (poly.length < 3) throw new Error('A region needs at least 3 points')
   if (!poly.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
     throw new RangeError('The region points must be finite')
-  return { holePx, poly }
+  const inPoly = (p: Point) => insidePolygon(p, poly)
+  if (region || !face) return { points: poly, within: inPoly }
+  if (leavesBlackOut(face, poly)) return { points: face.outline, within: (p) => insidePolygon(p, face.outline) }
+  return { points: [...poly, ...face.outline], within: (p) => inPoly(p) || face.black(p) }
+}
+
+/** Points per side of the grid over the face's outline that samples its black area. */
+const BLACK_GRID = 64
+
+/** More than 5 % of the face's black area off `paper`. */
+function leavesBlackOut(face: FaceLabel, paper: Point[]): boolean {
+  const { x0, y0, x1, y1 } = bounds(face.outline)
+  let [black, out] = [0, 0]
+  for (let i = 0; i < BLACK_GRID; i++)
+    for (let j = 0; j < BLACK_GRID; j++) {
+      const p = { x: x0 + ((i + 0.5) * (x1 - x0)) / BLACK_GRID, y: y0 + ((j + 0.5) * (y1 - y0)) / BLACK_GRID }
+      if (face.black(p)) [black, out] = [black + 1, out + (insidePolygon(p, paper) ? 0 : 1)]
+    }
+  return out > 0.05 * black
 }
 
 /** A RangeError for an image other than width x height RGBA pixels, a scale that is not finite or a backing channel outside 0 to 255. */
@@ -543,17 +568,28 @@ export function checkScales(input: HoleDetectionInput): void {
     throw new RangeError('A backing color channel must be a number from 0 to 255')
 }
 
+/** The bounding box of `poly`. */
+function bounds(poly: Point[]): { x0: number; y0: number; x1: number; y1: number } {
+  return {
+    x0: Math.min(...poly.map((p) => p.x)),
+    y0: Math.min(...poly.map((p) => p.y)),
+    x1: Math.max(...poly.map((p) => p.x)),
+    y1: Math.max(...poly.map((p) => p.y)),
+  }
+}
+
 /** The bounding box of `poly` grown by `margin`, whole px, cut at the image edge. */
 export function cropBox(
   poly: Point[],
   margin: number,
   image: RgbaImage,
 ): { x0: number; y0: number; x1: number; y1: number } {
+  const b = bounds(poly)
   return {
-    x0: clamp(Math.floor(Math.min(...poly.map((p) => p.x)) - margin), 0, image.width),
-    y0: clamp(Math.floor(Math.min(...poly.map((p) => p.y)) - margin), 0, image.height),
-    x1: clamp(Math.ceil(Math.max(...poly.map((p) => p.x)) + margin), 0, image.width),
-    y1: clamp(Math.ceil(Math.max(...poly.map((p) => p.y)) + margin), 0, image.height),
+    x0: clamp(Math.floor(b.x0 - margin), 0, image.width),
+    y0: clamp(Math.floor(b.y0 - margin), 0, image.height),
+    x1: clamp(Math.ceil(b.x1 + margin), 0, image.width),
+    y1: clamp(Math.ceil(b.y1 + margin), 0, image.height),
   }
 }
 
@@ -582,33 +618,15 @@ function blockAverageLogRgb(
   return sum
 }
 
-/** A face on an insert card runs past the card onto the table; a hull leaving 5 % of the black out is a lit patch, not the sheet, and cuts nothing. */
-function offSheet(ctx: Ctx, image: RgbaImage) {
-  const sheet = paperOutline(image)
-  const { w, h, inside, blackMask } = ctx
-  const onSheet = (j: number) => insidePolygon(toImage(ctx, { x: j % w, y: Math.floor(j / w) }), sheet)
-  if (leavesBlackOut(ctx, onSheet)) return
-  for (let j = 0; j < w * h; j++) if (inside[j] && !blackMask?.[j] && !onSheet(j)) inside[j] = 0
-}
-
-/** More than 5 % of the black area off the sheet. */
-function leavesBlackOut({ w, h, blackMask }: Ctx, onSheet: (j: number) => boolean): boolean {
-  let [black, out] = [0, 0]
-  for (let j = 0; j < w * h; j++) if (blackMask?.[j]) [black, out] = [black + 1, out + (onSheet(j) ? 0 : 1)]
-  return out > 0.05 * black
-}
-
-/** 1 for a block whose middle is inside `poly`, else 0. */
+/** 1 for a block whose middle is `within` the area, else 0. */
 function insideMask(
-  poly: Point[],
+  within: (p: Point) => boolean,
   { x0, y0, s, w, h }: { x0: number; y0: number; s: number; w: number; h: number },
 ): Uint8Array {
   const n = w * h
   const inside = new Uint8Array(n)
   for (let j = 0; j < n; j++)
-    inside[j] = insidePolygon({ x: x0 + (j % w) * s + (s - 1) / 2, y: y0 + Math.floor(j / w) * s + (s - 1) / 2 }, poly)
-      ? 1
-      : 0
+    inside[j] = within({ x: x0 + (j % w) * s + (s - 1) / 2, y: y0 + Math.floor(j / w) * s + (s - 1) / 2 }) ? 1 : 0
   return inside
 }
 
