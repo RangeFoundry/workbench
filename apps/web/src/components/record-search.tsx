@@ -256,7 +256,19 @@ export function RecordSearch<T extends { id: string }>({
   const shown = [...local.map((e) => `extra:${e.id}`), ...items.map((i) => i.id)]
 
   return (
-    <div className="search" data-picked={picked || undefined}>
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the field's own buttons and links keep its focus on a click
+    <div
+      className="search"
+      data-picked={picked || undefined}
+      // leaving the search puts the chosen record's name back; its own buttons and links keep the typed text
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setQ('')
+      }}
+      // Safari and Firefox on macOS do not focus a pressed button: the field keeps the focus, so the text stays for the click
+      onMouseDown={(e) => {
+        if (e.target instanceof Element && e.target.closest('button, a')) e.preventDefault()
+      }}
+    >
       <Combobox store={combobox} onOptionSubmit={submit}>
         <Combobox.Target withExpandedAttribute>
           <TextInput
@@ -288,14 +300,14 @@ export function RecordSearch<T extends { id: string }>({
               combobox.openDropdown()
             }}
             onClick={() => combobox.openDropdown()}
-            // leaving the search puts the chosen record's name back; its own buttons keep the typed text
-            onBlur={(e) => {
-              combobox.closeDropdown()
-              if (!e.currentTarget.closest('.search')?.contains(e.relatedTarget)) setQ('')
-            }}
-            // Enter chooses the highlighted match, else the only one, and must not submit the form; Ctrl+Enter (Cmd+Enter) stays free for the calculator's run shortcut; Escape drops the typed text
+            onBlur={() => combobox.closeDropdown()}
+            // Enter chooses the highlighted match, else the only one, and must not submit the form; Ctrl+Enter (Cmd+Enter) stays free for the calculator's run shortcut; Escape drops the typed text, not an enclosing dialog
             onKeyDown={(e) => {
-              if (e.key === 'Escape') setQ('')
+              if (e.key === 'Escape' && q !== '') {
+                e.stopPropagation()
+                setQ('')
+                combobox.closeDropdown()
+              }
               if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return
               e.preventDefault()
               const [only] = shown

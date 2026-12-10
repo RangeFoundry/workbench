@@ -524,7 +524,7 @@ export function NumberField({
     // the arrow keys step by the unit's step and the page keys by ten, in every language
     onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter') onEnter?.()
-      const dir = keyDirs[e.key]
+      const dir = e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ? undefined : keyDirs[e.key]
       const step =
         dir &&
         spec.quantity !== 'twist' &&

@@ -607,10 +607,10 @@ function isFresh(a: {
   return Object.entries(a.fields).every(([k, v]) => a.defaulted.has(k) || v.text === '')
 }
 
-/** The card of the next open step, marked until the first result (as the checklist). */
-function nextPanelOf(next: number, hasVolume: boolean): InputPanel | undefined {
-  const panels = ['cartridge', 'bullet', 'powder', 'powder', hasVolume ? 'firearm' : 'cartridge']
-  return panels[next] as InputPanel | undefined
+/** The card or block of the next open step, marked until the first result (as the checklist); the charge has a block of its own. */
+function nextPanelOf(next: number, hasVolume: boolean): InputPanel | 'charge' | undefined {
+  const panels = ['cartridge', 'bullet', 'powder', 'charge', hasVolume ? 'firearm' : 'cartridge']
+  return panels[next] as InputPanel | 'charge' | undefined
 }
 
 const refOf = (record: { id: string } | undefined) => record && catalogueRef(record.id)

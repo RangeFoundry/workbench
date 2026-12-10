@@ -41,3 +41,26 @@ it('names each off-scale spacing, font size and control height with its line', (
     '6: gap: 20px',
   ])
 })
+
+it('reads custom properties by name, a value on the next line and strings with braces', () => {
+  const css = [
+    '@media print {',
+    '  .a::before {',
+    '    content: "}";',
+    '  }',
+    '}',
+    '.b {',
+    '  --ai-size-xl: 2.25rem;',
+    '  --badge-fz: 10px;',
+    '  padding:',
+    '    0.125rem var(--space-xs);',
+    '  font-size: 80%;',
+    '}',
+  ].join('\n')
+  expect(offScale(css)).toEqual([
+    '7: --ai-size-xl: 2.25rem',
+    '8: --badge-fz: 10px',
+    '9: padding: 0.125rem var(--space-xs)',
+    '11: font-size: 80%',
+  ])
+})

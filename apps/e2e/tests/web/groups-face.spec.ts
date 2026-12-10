@@ -94,7 +94,9 @@ async function setMarker(page: Page, mm: string) {
   await toolbarPopover(page, 'Overlays')
   await field(page, 'Marker').fill(mm)
   await field(page, 'Marker').blur()
-  await page.keyboard.press('Escape')
+  // Escape inside the popover closes it, so it covers no chip
+  await field(page, 'Marker').press('Escape')
+  await expect(page.locator('.toolbar-pop')).toHaveCount(0)
 }
 
 /** Opens a chip's change menu unless it is open. */

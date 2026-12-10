@@ -266,7 +266,7 @@ html {
   }
 
   /* prose reads best at about 75 characters a line */
-  main :is(p, .home-news li) {
+  main p {
     max-inline-size: 75ch;
   }
 
@@ -1021,17 +1021,17 @@ td.nowrap {
 }
 
 .field-unit-switch {
-  /* a 24 px target (WCAG 2.5.8) in a 24 px field, 44 px under touch */
+  /* a 24 px target (WCAG 2.5.8) in a 24 px field */
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
   position: relative;
   z-index: 2;
   align-self: stretch;
-  min-width: var(--size-target);
-  min-height: var(--size-target);
+  min-width: 24px;
+  min-height: 24px;
   height: 100%;
-  padding: 0 var(--space-2xs);
+  padding: 0 0.125rem; /* off-scale: the unit and its flags fit the value box's end */
   border-radius: var(--radius-default);
   color: inherit;
   font: inherit;
@@ -2052,7 +2052,8 @@ td.nowrap {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-xs);
-  margin: var(--space-2xs) var(--space-xl) var(--space-xs) calc(2 * var(--space-xl));
+  /* the colour row under the grid's middle columns */
+  margin: var(--space-2xs) calc(1.75rem + var(--space-xs)) var(--space-xs) calc(3.25rem + var(--space-xs));
 }
 
 .face-colours > * {
@@ -4541,10 +4542,10 @@ main .library-head.page-panel-head > .page-panel-title {
     contain: size;
   }
 
-  /* shortcut: a low window folds the chart key into a second control row, so the chart gives it 34 px; back to 160 px when the ladder grid leaves the results column */
+  /* shortcut: a low window folds the chart key into a second control row, so the chart gives it 40 px; back to 160 px when the ladder grid leaves the results column */
   @media (height < 56em) {
     .workbench .plain-chart .echart > [role="img"] {
-      min-height: 126px;
+      min-height: 120px;
     }
   }
 }
@@ -4740,6 +4741,12 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .workbench .panel-head .search-status:empty {
   display: none;
+}
+
+/* the next steps after "No cartridge found" grow the card's head instead of covering the card */
+.workbench .panel-head:has(.search-next) {
+  flex-wrap: wrap;
+  height: auto;
 }
 
 /* a titled card head: the title, then the chosen record's name in its search field, which
@@ -6094,24 +6101,23 @@ main .library-head.page-panel-head > .page-panel-title {
     white-space: nowrap;
   }
 
+  /* the unit column has room for a 44 px switch under touch */
+  .workbench .workspace-inputs .field-end > .field-unit-switch {
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+  }
+
   .workbench .workspace-inputs .field-end {
     position: static;
     padding-inline-start: var(--row-gap);
   }
 
-  /* one field row: label, the flag or its action (the per-field reset), value, unit */
+  /* a flag or its action inside the box, at its right end */
   .workbench .workspace-inputs .field-end > :is(.field-flag, .field-action) {
     position: absolute;
     top: 50%;
-    right: calc(100% + var(--row-gap) + var(--value-col) + var(--space-2xs));
+    right: calc(100% + var(--row-gap) + var(--space-2xs));
     transform: translateY(-50%);
-  }
-
-  .workbench
-    .workspace-inputs
-    .mantine-InputWrapper-root:has(.field-end .field-flag, .field-end .field-action)
-    > .mantine-InputWrapper-label {
-    padding-inline-end: calc(var(--space-lg) + var(--space-xs));
   }
 
   /* a segmented choice: the card's width, an input row's height, the input's fill; the chosen
@@ -7662,6 +7668,13 @@ main .field-table tr.field-group > th {
 .tolerance {
   color: var(--muted);
   font-size: var(--font-size-xs);
+}
+
+/* the printed sheet sets its tables below 12 px: the tolerance stays smaller than its value there */
+@media print {
+  .tolerance {
+    font-size: 0.85em;
+  }
 }
 
 /* record tables: the symbol set off, the head muted, numbers aligned */
@@ -9762,7 +9775,7 @@ main .session-shots th:nth-child(-n + 2) {
 }
 
 .target-canvas .canvas-zoom button {
-  min-width: 1.75rem;
+  min-width: var(--size-field);
   height: var(--size-field);
   padding: 0 var(--space-2xs);
   border: 1px solid var(--line);
@@ -10153,7 +10166,7 @@ main .session-shots th:nth-child(-n + 2) {
 .target-editor[data-phone] .target-body {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  padding-bottom: var(--size-target);
+  padding-bottom: 2.75rem; /* off-scale: room for the folded sheet's bar */
 }
 
 .target-sheet {
@@ -10540,7 +10553,8 @@ main .session-shots th:nth-child(-n + 2) {
   align-items: center;
   gap: var(--space-xs) var(--space-sm);
   min-width: 0;
-  height: var(--size-control);
+  /* a bar control and the h1's line, with room to the rule */
+  height: calc(var(--size-control) + var(--space-xs));
   margin: var(--space-2xs) 0 var(--space-xs);
   border-bottom: 1px solid var(--line);
 }
@@ -10915,19 +10929,19 @@ main .page-bar h1 {
     .page-bar {
       position: fixed;
       top: 0.5rem;
-      right: 3.75rem;
+      right: calc(var(--mantine-spacing-md) + var(--size-control) + var(--space-xs));
       left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
       z-index: calc(var(--app-shell-header-z-index, 100) + 1);
       margin: 0;
       border: 0;
     }
 
-    /* Report an issue takes a 36 px button and a gap left of the theme switch: the bar ends before it */
+    /* Report an issue takes a button and a gap left of the theme switch: the bar ends before it */
     :root:has(.report-issue) .page-bar {
-      right: 6.5rem;
+      right: calc(var(--mantine-spacing-md) + 2 * (var(--size-control) + var(--space-xs)));
     }
 
-    /* the theme switch is as high as the bar's buttons (36 px) and, with the 1 px rule of the top
+    /* the theme switch is as high as the bar's buttons (32 px) and, with the 1 px rule of the top
        bar, centered on them; 16 px from the window's edge, the bar ends 8 px before it */
     .top-end {
       margin-top: 1px;

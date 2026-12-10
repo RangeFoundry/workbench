@@ -750,7 +750,7 @@ export function InputCards() {
           p === 'length' ? (
             <BulletLengthBlock key={p} />
           ) : p === 'charge' ? (
-            <ChargeBlock key={p} />
+            <ChargeBlock key={p} next={nextPanel === 'charge'} />
           ) : (
             <Paper
               key={p}
@@ -785,9 +785,26 @@ export function InputCards() {
 }
 
 /** A block of its own beside the cards: a heading and its rows. */
-function OwnBlock({ id, title, children }: { id: 'length' | 'charge'; title: string; children: ReactNode }) {
+function OwnBlock({
+  id,
+  title,
+  next,
+  children,
+}: {
+  id: 'length' | 'charge'
+  title: string
+  next?: boolean
+  children: ReactNode
+}) {
   return (
-    <Paper component="section" withBorder className="panel" data-block={id} aria-labelledby={`block-${id}`}>
+    <Paper
+      component="section"
+      withBorder
+      className="panel"
+      data-block={id}
+      aria-labelledby={`block-${id}`}
+      data-next={next || undefined}
+    >
       <div className="panel-head">
         <h2 id={`block-${id}`} className="panel-title">
           {title}
@@ -811,10 +828,10 @@ function BulletLengthBlock() {
 }
 
 /** The charge first, the ladder right under it: the values a reloader changes most. */
-function ChargeBlock() {
+function ChargeBlock({ next }: { next: boolean }) {
   const { t } = useTranslation()
   return (
-    <OwnBlock id="charge" title={t('Charge')}>
+    <OwnBlock id="charge" title={t('Charge')} next={next}>
       <LoadField name="charge" />
       <FindCharge />
       <LadderKindChoice />
@@ -1805,7 +1822,7 @@ function CartridgePicker() {
         onExtra={pickCartridgeDesign}
         noneText={t('No cartridge found')}
         none={
-          <p className="search-next">
+          <div className="search-next">
             <Button
               variant="subtle"
               size={controlSize.row.button}
@@ -1816,8 +1833,10 @@ function CartridgePicker() {
             >
               {t('Browse all cartridges')}
             </Button>
-            <Link href="/cartridges/designer">{t('Design a cartridge')}</Link>
-          </p>
+            <Button component={Link} href="/cartridges/designer" variant="subtle" size={controlSize.row.button}>
+              {t('Design a cartridge')}
+            </Button>
+          </div>
         }
         unreachableText={t(notReached)}
         browse={{

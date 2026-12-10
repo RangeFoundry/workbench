@@ -269,7 +269,7 @@ test('the Units button shows its preset from 108em, an icon below, and its name 
   await gotoHydrated(page, '/cartridges/308-win')
   const button = page.locator('.page-bar').getByRole('button', { name: /^Units: / })
   // the record's title keeps its room: the button is as wide as the bar's icon buttons
-  await expect.poll(() => button.evaluate((b) => b.getBoundingClientRect().width)).toBe(36)
+  await expect.poll(() => button.evaluate((b) => b.getBoundingClientRect().width)).toBe(32)
   // its icon in the middle
   const offCentre = await button.evaluate((b) => {
     const [r, i] = [b.getBoundingClientRect(), b.querySelector('svg')?.getBoundingClientRect()]
@@ -278,7 +278,7 @@ test('the Units button shows its preset from 108em, an icon below, and its name 
   expect(offCentre).toBeLessThanOrEqual(1)
   await page.setViewportSize({ width: 1920, height: 900 })
   await expect(button).toContainText('Metric (SI)')
-  await expect.poll(() => button.evaluate((b) => b.getBoundingClientRect().width)).toBeGreaterThan(36)
+  await expect.poll(() => button.evaluate((b) => b.getBoundingClientRect().width)).toBeGreaterThan(32)
   await showGerman(page)
   await expect(page.locator('.page-bar').getByRole('button', { name: /^Einheiten: Metrisch \(SI\)/ })).toContainText(
     'Metrisch (SI)',
