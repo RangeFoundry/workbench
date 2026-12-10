@@ -779,14 +779,15 @@ function testPeaks(
   return kept
 }
 
-/** Outside the rings a miss stands alone: print, pasters, tape, staples and the paper's edge make long or merged parts, which leave `kept`. */
+/** Outside the rings a miss stands alone: print, pasters, tape, staples and the paper's edge make long or merged parts, which leave `kept`; a part with a peak on the target stays. */
 function dropBeyondPrint({ beyond, w }: Ctx, kept: Map<number, Peak[]>, parts: number[][]): void {
   if (!beyond) return
-  for (const [k, list] of kept) {
-    const [p] = list
-    if (p && beyond[Math.round(p.y) * w + Math.round(p.x)] && (list.length > 1 || axisRatio(nth(parts, k), w) > ROUND))
+  for (const [k, list] of kept)
+    if (
+      list.every((p) => beyond[Math.round(p.y) * w + Math.round(p.x)]) &&
+      (list.length > 1 || !(axisRatio(nth(parts, k), w) <= ROUND))
+    )
       kept.delete(k)
-  }
 }
 
 /** Long over short axis of the ellipse with the second moments of `part`. */
