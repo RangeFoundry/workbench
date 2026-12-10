@@ -843,17 +843,11 @@ td.nowrap {
    content column on every page; kept apart from the color tokens, which need a
    dark value each */
 :root {
-  --width-document: 72rem;
   --page-width: none;
   /* the field level of the control scale (theme.ts): inputs of the dense property grids */
   --field-height: 1.5rem;
   /* the label track of the designers' rows: every row's field starts at the same x */
   --label-column: 9rem;
-}
-
-/* document pages: text keeps the reading measure, tables and cards use the column */
-.page-shell:not([data-width="tool"]) main p {
-  max-width: var(--width-document);
 }
 
 /* calculator workspace: toolbar, then inputs and results; tabs below 48em, columns from 62em */
@@ -11533,7 +11527,7 @@ main .page-bar h1 {
 .directory-empty {
   display: flex;
   justify-content: center;
-  padding-top: 12vh;
+  padding-top: 12vh; /* off-scale: a third of the frame, not a gap */
 }
 
 /* the name's link covers the row */

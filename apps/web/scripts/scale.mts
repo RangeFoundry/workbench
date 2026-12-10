@@ -16,7 +16,7 @@ const height = /^(min-|max-)?(height|block-size)$|^--.*-(height|row|size)(-|$)/
 // a height in this range is a control's; smaller ones are marks and hairlines, larger ones regions
 const controlRange = [17, 47] as const
 
-/** Px of a literal length, or undefined for a unit the scale does not cover (em, %). */
+/** Px of a literal length, or undefined for a unit the scale does not cover (em, %, vh). */
 function px(literal: string): number | undefined {
   const match = /^(-?[\d.]+)(px|rem)?$/.exec(literal)
   if (!match) return undefined
@@ -31,7 +31,7 @@ function lengths(value: string): string[] {
     last = plain
     plain = plain.replace(/(?<![a-z-])[a-z-]+\([^()]*\)/g, ' ')
   }
-  return plain.match(/(?<![\d.-])-?[\d.]+(?:(?:px|rem|em|pt)\b|%)/g) ?? []
+  return plain.match(/(?<![\w.-])-?[\d.]+(?:[a-z]+\b|%)/g) ?? []
 }
 
 /** Whether a declaration's value is off the scale for its property. */
@@ -52,7 +52,7 @@ export function offScale(css: string): string[] {
   const found: string[] = []
   const blocks: boolean[] = []
   let comment = false
-  // a declaration whose value starts on the next line, as Biome wraps a long one
+  // a declaration that wraps onto the next lines, as Biome wraps a long one
   let pending: { at: number; text: string; exempt: boolean } | undefined
   css.split('\n').forEach((raw, index) => {
     let line = raw
@@ -63,12 +63,13 @@ export function offScale(css: string): string[] {
       comment = false
     }
     const exempt = /\/\*\s*off-scale:/.test(line)
-    line = line.replaceAll(/\/\*.*?\*\//g, '')
-    const open = line.indexOf('/*')
-    if (open >= 0) {
-      line = line.slice(0, open)
+    // left to right, so a comment delimiter in a string opens no comment
+    line = line.replaceAll(/(\/\*.*?\*\/)|"[^"]*"|'[^']*'|\/\*.*/g, (match, closed?: string) => {
+      if (closed) return ''
+      if (!match.startsWith('/*')) return match
       comment = true
-    }
+      return ''
+    })
     const print = blocks.includes(true)
     let at = index
     let text = line
@@ -76,10 +77,10 @@ export function offScale(css: string): string[] {
     if (pending) {
       pending.text += ` ${line.trim()}`
       pending.exempt ||= exempt
-      if (!line.includes(';')) return
+      if (!/[;{}]/.test(line)) return
       ;({ at, text, exempt: skip } = pending)
       pending = undefined
-    } else if (/^\s*-?-?[a-z][a-z0-9-]*\s*:\s*$/.test(line)) {
+    } else if (/^\s*-?-?[a-z][a-z0-9-]*\s*:(\s[^;{}]*)?$/.test(line)) {
       pending = { at: index, text: line, exempt }
       return
     }
@@ -90,7 +91,7 @@ export function offScale(css: string): string[] {
     }
     // a brace in a string opens or closes no block
     for (const char of line.replaceAll(/"[^"]*"|'[^']*'/g, ''))
-      if (char === '{') blocks.push(/@media\s+print|@page/.test(line))
+      if (char === '{') blocks.push(/@media\s+(only\s+)?print\b[^,{]*\{|@page/.test(line))
       else if (char === '}') blocks.pop()
   })
   return found

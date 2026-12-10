@@ -1826,9 +1826,10 @@ function CartridgePicker() {
             <Button
               variant="subtle"
               size={controlSize.row.button}
-              onClick={() => {
+              onClick={(e) => {
                 readDesigns()
-                dialog.open('')
+                // the button goes with the query the dialog clears: focus returns to the field
+                dialog.open('', e.currentTarget.closest('.search')?.querySelector('input') ?? undefined)
               }}
             >
               {t('Browse all cartridges')}

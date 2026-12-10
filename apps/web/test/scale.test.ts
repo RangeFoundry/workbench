@@ -64,3 +64,20 @@ it('reads custom properties by name, a value on the next line and strings with b
     '11: font-size: 80%',
   ])
 })
+
+it('checks screen rules of a mixed media list, other units, wrapped values and code after a string with a comment mark', () => {
+  const css = [
+    '@media print, screen {',
+    '  .a {',
+    '    padding: 3px;',
+    '  }',
+    '}',
+    '.b::before {',
+    '  content: "/*";',
+    '  font-size: 1.5vw;',
+    '  padding: 2px',
+    '    3px;',
+    '}',
+  ].join('\n')
+  expect(offScale(css)).toEqual(['3: padding: 3px', '8: font-size: 1.5vw', '9: padding: 2px 3px'])
+})

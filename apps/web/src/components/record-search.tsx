@@ -364,8 +364,8 @@ export function useChooser() {
   const opener = useRef<HTMLElement | null>(null)
   return {
     ...dialog,
-    open: (text: string) => {
-      opener.current = document.activeElement as HTMLElement | null
+    open: (text: string, returnTo = document.activeElement as HTMLElement | null) => {
+      opener.current = returnTo
       setDialog({ text, opened: true })
     },
     close: () => {
