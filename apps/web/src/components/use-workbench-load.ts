@@ -44,7 +44,7 @@ import { runBatch } from '../lib/batch.ts'
 import { type BulletValues, baseTypeKey, diameterMm, recordBulletValues, typedBaseType } from '../lib/bullet.ts'
 import { lessBullet } from '../lib/bullet-below-mouth.ts'
 import { fitOf } from '../lib/bullet-fit.ts'
-import { workbenchDesign } from '../lib/cartridge-draft.ts'
+import { designPmax, workbenchDesign } from '../lib/cartridge-draft.ts'
 import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
 import { type OwnCase, ownCases } from '../lib/case-group.ts'
 import { cavityVolumeFraction } from '../lib/cavity-range.ts'
@@ -1416,6 +1416,15 @@ function specsGiven(
   return Object.fromEntries(Object.entries(given).filter(([key]) => typedSpec(typed, key as SpecKey) === undefined))
 }
 
+/** Pa: `yours` the Pmax the user typed, else their cartridge design's, the run's limit in place of the sheet's; `shown` theirs, else the sheet's. */
+function pmaxesOf(
+  spec: { typed: Fields; values: { pmax?: number | undefined } },
+  design: UserCartridgeView | undefined,
+) {
+  const yours = typedSpec(spec.typed, 'pmax') ?? (design && designPmax(design.data))
+  return { yours, shown: yours ?? spec.values.pmax }
+}
+
 /** The bulk density the powder record gives, else the one its link carried, SI. */
 const recordBulkDensity = (
   chosen: { bulkDensity?: { value: number } | undefined } | undefined,
@@ -2686,7 +2695,7 @@ export function useWorkbenchState() {
       grooveDiameter: grooveM,
       bulletLength,
       volumeFraction: seating.volumeFraction,
-      pressureLimit: typedSpec(spec.typed, 'pmax'),
+      pressureLimit: yourPmax,
       // the powder chosen for a Powders tab run brings its own
       bulkDensity: typedDensityOf(spec.typed, as),
       // the engraving ramp starts at the seated bullet's jump, current as the form's values are
@@ -3499,8 +3508,9 @@ export function useWorkbenchState() {
     caseLength: l3.mm,
     bulkDensity: recordBulkDensity(chosenPowder, linkedPowder),
   })
-  /** The Pmax a readout names, bar: the typed one, else the sheet's. */
-  const pmax = pmaxBar(spec.values.pmax)
+  const { yours: yourPmax, shown: shownPmax } = pmaxesOf(spec, cartridgeDesign)
+  /** The Pmax a readout names, bar. */
+  const pmax = pmaxBar(shownPmax)
 
   // the defaults of volume, bore diameter, twist and barrel length from what is chosen
   const gun = firearmList.find((f) => f.id === firearm)
@@ -3757,12 +3767,15 @@ export function useWorkbenchState() {
     ladderRecords,
   }
   const loadFile = toLoad(loadParts)
-  // the file for the API: every value of the moment typed, the catalogue records only, and the cartridge design the file carries
-  const apiFile = toApiLoad(loadParts, {
-    cartridge: apiCartridgeRef(cartridge, cartridgeDesign),
-    bullet: refOf(bullet),
-    powder: refOf(powder),
-  })
+  // the file for the API: every value of the moment typed, the design's Pmax among them, the catalogue records only, and the cartridge design the file carries
+  const apiFile = toApiLoad(
+    { ...loadParts, values: { ...fieldValues, pmax: shownPmax } },
+    {
+      cartridge: apiCartridgeRef(cartridge, cartridgeDesign),
+      bullet: refOf(bullet),
+      powder: refOf(powder),
+    },
+  )
   const apiRecords = useCallback(
     (record: Extract<UserRecord, { kind: 'load' }>) => apiFileRecords(record, cartridgeDesign),
     [cartridgeDesign],
@@ -3948,6 +3961,7 @@ export function useWorkbenchState() {
     siLength,
     nextPanel,
     pmax,
+    yourPmax,
     changes,
     resetKeys,
     replaced,

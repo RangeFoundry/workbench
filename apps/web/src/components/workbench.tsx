@@ -31,6 +31,7 @@ import { siValues, specText } from '../lib/field-spec.ts'
 import { activeClick } from '../lib/firearm.ts'
 import { interiorFields } from '../lib/interior-input.ts'
 import { type Attach, attached, type StepKey, withRecord } from '../lib/ladder-records.ts'
+import { limitShare } from '../lib/limit-text.ts'
 import { lotsLine } from '../lib/load-notes.ts'
 import { sampler } from '../lib/playback.ts'
 import { powderDesignNote } from '../lib/powder-designs.ts'
@@ -143,13 +144,13 @@ function printRow(load: Load, key: string, t: Translate, i18n: I18n): [string, s
 }
 
 function cartridgePrintRows(load: Load, ok: OkOutcome | undefined, seatingRows: PrintRows, t: Translate, i18n: I18n) {
-  const { system, cartridge, cartridgeDesign, pmax, siLength, specs } = load
+  const { system, cartridge, cartridgeDesign, pmax, yourPmax, siLength, specs } = load
   const { measuredFor, measured, typedSpecFields } = load
   const depth = ok?.printed.seated?.depth
   return [
     [t('Cartridge'), cartridge?.name ?? (cartridgeDesign && t('{name} (user design)', { name: cartridgeDesign.name }))],
     [
-      typedSpecFields.pmax?.si ? t('Pmax, typed') : t('CIP Pmax'),
+      yourPmax === undefined ? t('CIP Pmax') : t('Pmax, typed'),
       pmax === undefined ? undefined : withUnit('pressure', system, toSi('pressure', pmax)),
     ],
     [
@@ -781,7 +782,7 @@ function PhoneBar({
         <span className="bar-values">
           {[
             withUnit('pressure', system, ok.body.pressureRange.nominalPressure),
-            ofMax?.limit.pressure && t('{percent} % of Pmax', { percent: formatNumber(ofMax.percent, 0) }),
+            ofMax?.limit.pressure && limitShare(ofMax.limit, formatNumber(ofMax.percent, 0), t),
             withUnit('velocity', system, ok.body.result.muzzleVelocity),
           ]
             .filter(Boolean)

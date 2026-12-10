@@ -38,7 +38,7 @@ import {
   reduce,
   tables,
 } from '../lib/cartridge-designer.ts'
-import { type CartridgeFieldSpec, type Design, fieldSpecs, fromUser } from '../lib/cartridge-draft.ts'
+import { type CartridgeFieldSpec, type Design, fieldSpecs, fromUser, pmaxSpec } from '../lib/cartridge-draft.ts'
 import { groupLabel, meaningText, symbolText } from '../lib/cartridge-record.ts'
 import { type Group, groups } from '../lib/cartridge-symbols.ts'
 import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
@@ -73,7 +73,7 @@ const SeatingPreview = dynamic(() => import('./seating-preview.tsx').then((m) =>
 type Translate = Translator['t']
 
 const noSeated = () => {}
-const noCapacity: FieldValue = { text: '', si: undefined }
+const emptyValue: FieldValue = { text: '', si: undefined }
 
 const valueText = (q: Derived['quantity'], system: UnitSystem, si: number) => {
   const { symbol, fromSi } = system[q]
@@ -203,6 +203,30 @@ const NameField = memo(function NameField({
     />
   )
 })
+
+/** The user's maximum pressure, stored on the design. */
+function PmaxField({
+  value,
+  system,
+  dispatch,
+}: {
+  value: FieldValue
+  system: UnitSystem
+  dispatch: (a: Action) => void
+}) {
+  const { i18n } = useLingui()
+  return (
+    <DesignerField
+      spec={pmaxSpec}
+      system={system}
+      value={value}
+      help={i18n._(pmaxSpec.help)}
+      changed={false}
+      error={fieldError(pmaxSpec, value, system, i18n)}
+      dispatch={dispatch}
+    />
+  )
+}
 
 const TableSelect = memo(function TableSelect({ value, dispatch }: { value: string; dispatch: (a: Action) => void }) {
   // a table VII record keeps its own table: its shotshell symbols are not edited here
@@ -441,6 +465,7 @@ function ParameterHead({
   design,
   shotshell,
   dispatch,
+  system,
   unit,
   seat,
 }: {
@@ -448,6 +473,7 @@ function ParameterHead({
   design: Design
   shotshell: boolean
   dispatch: (a: Action) => void
+  system: UnitSystem
   unit: string
   /** The Seat a bullet block: the most used fields, before the long CIP groups. */
   seat: ReactNode
@@ -469,6 +495,7 @@ function ParameterHead({
           dispatch={dispatch}
         />
         <TableSelect value={design.table} dispatch={dispatch} />
+        <PmaxField value={design.fields.pmax ?? emptyValue} system={system} dispatch={dispatch} />
       </div>
       {shotshell ? (
         <p className="note">
@@ -569,7 +596,7 @@ export function CartridgeDesigner() {
 
   // the bullet seats in the drawing shown, its values the case and chamber; the controls portal into Seat a bullet, the user's measured capacity stays here through a redraw
   const [seatSlot, setSeatSlot] = useState<HTMLElement | null>(null)
-  const [capacity, setCapacity] = useState<FieldValue>(noCapacity)
+  const [capacity, setCapacity] = useState<FieldValue>(emptyValue)
   useFieldUnits(
     [measuredWaterCapacitySpec],
     system,
@@ -700,6 +727,7 @@ export function CartridgeDesigner() {
               design={design}
               shotshell={shotshell}
               dispatch={dispatch}
+              system={system}
               unit={system.length.symbol}
               seat={
                 canSeat ? (

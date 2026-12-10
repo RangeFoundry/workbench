@@ -10602,9 +10602,17 @@ msgstr "Ihre Daten"
 msgid "log.ownRecord"
 msgstr "Ihre eigene Aufzeichnung; ob ein Verein oder eine Behörde sie anerkennt, entscheiden diese."
 
+# en: "Your Pmax"
+msgid "cartridgeDesigner.pmax"
+msgstr "Ihr Pmax"
+
 # en: "Your saved records stay in this browser. Reload the page; if the error comes back, report an issue with the message below."
 msgid "pageError.kept"
 msgstr "Ihre gespeicherten Datensätze bleiben in diesem Browser. Laden Sie die Seite neu; tritt der Fehler erneut auf, melden Sie ihn mit der Meldung unten als Issue."
+
+# en: "Your value, not a CIP value: the workbench compares the simulated peak pressure with it."
+msgid "cartridgeDesigner.pmaxHelp"
+msgstr "Ihr Wert, kein CIP-Wert: Die Werkbank vergleicht den simulierten Gasdruck damit."
 
 # en: "z1 {z}"
 msgid "powderRecord.z1"

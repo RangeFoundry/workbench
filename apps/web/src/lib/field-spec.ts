@@ -34,11 +34,12 @@ export interface FieldSpec {
 
 export type Fields = Record<string, FieldValue>
 
-/** The stored quantity (mm, g, degrees, 1) of each quantity of a designer field. */
+/** The stored quantity (mm, g, degrees, bar, 1) of each quantity of a designer field. */
 const storedKind = {
   length: 'length',
   mass: 'mass',
   angle: 'angle',
+  pressure: 'pressure',
   ratio: 'dimensionless',
 } as const satisfies Partial<Record<Quantity, QuantityKind>>
 

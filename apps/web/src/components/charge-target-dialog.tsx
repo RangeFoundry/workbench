@@ -17,7 +17,6 @@ import {
 } from '../lib/charge-target.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { powderDesignNote } from '../lib/powder-designs.ts'
-import { typedSpec } from '../lib/record-specs.ts'
 import { formatQuantity, msText, withUnit } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/charge-target-dialog.json' with { type: 'json' }
 import { AppModal } from './app-modal.tsx'
@@ -45,7 +44,7 @@ function requestKey(loadRequest: () => { body: object; bulkDensity?: number | un
 export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
-  const { system, cartridge, loadRequest, applyCharge, powderDesign, typedSpecFields } = useLoad()
+  const { system, cartridge, loadRequest, applyCharge, powderDesign, yourPmax } = useLoad()
   const [kind, setKind] = useState<TargetKind>('peakPressure')
   const [percent, setPercent] = useState(false)
   const [value, setValue] = useState<string | number>('')
@@ -55,8 +54,8 @@ export function ChargeTargetDialog({ opened, onClose }: { opened: boolean; onClo
   // the closed dialog builds no request: it is mounted on every workbench render
   const request = opened ? requestKey(loadRequest) : ''
   const answer = solved?.request === request ? solved : undefined
-  // a percentage needs the cartridge's CIP limit or a Pmax typed
-  const yours = typedSpec(typedSpecFields, 'pmax') !== undefined
+  // a percentage needs the cartridge's CIP limit or the user's Pmax
+  const yours = yourPmax !== undefined
   const percentable = kind === 'peakPressure' && (cartridge !== undefined || yours)
   const asPercent = percentable && percent
   const unit = targetUnit(kind, system, asPercent)
