@@ -2,10 +2,13 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import sharp from 'sharp'
 import { afterAll, describe, expect, it } from 'vitest'
 import { applied, freeze, type GatePaths, gate as gateWith, targetFaces } from '../scripts/holdout-gate.mts'
 import type { InferencePort } from '../src/inference-port.ts'
 import { type LabeledPhoto, labelSet } from '../src/label-set.ts'
+import { photoScene } from './face-photos.ts'
+import { faceById, project, render } from './face-render.ts'
 import { writePhotos } from './fixtures/target-photos/make-synthetic.mts'
 
 const dirs: string[] = []
@@ -143,8 +146,9 @@ const FIRST_LOOK = {
   bar: { median: 1, p90: 3 },
   sources: { detected: 0, guessed: 0, object: 0, 'object-guessed': 0, paper: 1, none: 0 },
   applied: 0,
+  ringScore: 0,
   label: { near: NEAR, far: FAR },
-  auto: { near: { ...NEAR, refused: 0 }, far: { ...FAR, refused: 0 } },
+  auto: { near: { ...NEAR, refused: 0, falseOutside: 0 }, far: { ...FAR, refused: 0, falseOutside: 0 } },
 }
 
 describe('holdout gate score', () => {
@@ -198,6 +202,62 @@ describe('holdout gate score', () => {
       meetsBar: true,
     })
   })
+})
+
+/** A 9 mm hole at shares of the pistol face's outer radius. */
+const pistolHole = (x: number, y: number) => ({ x: 250 * x, y: 250 * y, diameter: 9 })
+
+it('prints the share of ring-target photos with a ring score without a question and the false marks outside the rings', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'holdout-gate-'))
+  dirs.push(dir)
+  const photos = join(dir, 'photos')
+  await writePhotos(photos, 5, 2, { size: 32, diameter: [8, 8], holes: [0, 0] })
+  const made = labelSet.parse(JSON.parse(readFileSync(join(photos, 'holes.json'), 'utf8')))
+  const [b, c] = Object.entries(made.photos)
+  if (!b || !c) throw new Error('two photos expected')
+  // the 25 m pistol face, outer ring 250 mm, which the face search applies without a question on the whole sheet
+  const face = faceById('issf-25m-precision-50m-pistol')
+  const holes = [pistolHole(0.1, 0.1), pistolHole(1.1, 0)]
+  const { image, h } = render({ ...photoScene(face, 'whole', 9), holes })
+  const png = await sharp(Buffer.from(image.data.buffer), {
+    raw: { width: image.width, height: image.height, channels: 4 },
+  })
+    .png()
+    .toBuffer()
+  writeFileSync(join(photos, 'face.png'), png)
+  const px = (x: number, y: number) => project(h, pistolHole(x, y))
+  const set = {
+    photos: {
+      'face.png': label(b[1], {
+        sha256: createHash('sha256').update(png).digest('hex'),
+        kind: 'printed',
+        size: [image.width, image.height],
+        // 9 mm at the whole sheet's 1.28 px per mm
+        visibleDiameterPx: 12,
+        holes: holes.map((q) => ({ ...project(h, q), uncertain: false })),
+      }),
+      [b[0]]: label(b[1], { kind: 'printed', holes: [] }),
+      [c[0]]: label(c[1], { kind: 'reactive', holes: [] }),
+    },
+  }
+  const labels = join(dir, 'labels.json')
+  writeFileSync(labels, JSON.stringify(set))
+  const paths = { photos, labels, freeze: join(dir, 'freeze.json') }
+  freeze(paths)
+  const sure = (x: number, y: number, confidence = 0.9): [number, number, number] => {
+    const p = px(x, y)
+    return [p.x, p.y, confidence]
+  }
+  // on the face: both holes found, a false mark inside the rings, a false one outside them and a maybe outside them; on the photo taken as paper a false mark without rings
+  const port = scripted([
+    [sure(0.1, 0.1), sure(1.1, 0), sure(0.5, -0.3), sure(-1.1, 0), sure(0, -1.1, 0.3)],
+    [[16, 16, 0.9]],
+    [],
+  ])
+  const result = await gateWith(paths, { d: port }, [face])
+  expect(result.sources).toMatchObject({ detected: 1 / 3, paper: 2 / 3 })
+  expect(result.ringScore).toBe(0.5)
+  expect(result.auto['d']?.falseOutside).toBe(1)
 })
 
 it('counts a target as applied only from a sure face fit or a sure reference object', () => {

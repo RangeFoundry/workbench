@@ -17,7 +17,7 @@ import { nth } from '@rangefoundry/statistics'
 import * as ort from 'onnxruntime-web'
 import sharp from 'sharp'
 import { z } from 'zod'
-import { pairedHoles } from '../src/hole-matching.ts'
+import { paired } from '../src/hole-matching.ts'
 import {
   bestTarget,
   type CorrectionStats,
@@ -46,6 +46,7 @@ import {
   searchFaceAndObject,
   type TargetSource,
 } from '../src/index.ts'
+import { insidePolygon } from '../src/raster-ops.ts'
 
 /** The photo folder, the labeler's label set file and the freeze file. */
 export type GatePaths = { photos: string; labels: string; freeze: string }
@@ -66,7 +67,7 @@ export type DetectorScores = {
 /** Where the automatic path's first chip takes the scale from; `none` when it ends without one. */
 export type GateSource = TargetSource | 'none'
 
-/** The printed result: the look number, the photo counts, the automatic path's share of photos per source and applied, and each detector's scores on the label-size run and on the automatic run (`refused`: runs the detector rejected); no file name, hash or per-photo figure. */
+/** The printed result: the look number, the photo counts, the automatic path's share of photos per source and applied, its share of ring-target photos with a ring score without a question, and each detector's scores on the label-size run and on the automatic run (`refused`: runs the detector rejected; `falseOutside`: sure marks outside the scoring area that match no labeled hole); no file name, hash or per-photo figure. */
 export type GateResult = {
   look: number
   photos: number
@@ -75,14 +76,18 @@ export type GateResult = {
   bar: { median: number; p90: number }
   sources: Record<GateSource, number | null>
   applied: number | null
+  ringScore: number | null
   label: Record<string, DetectorScores>
-  auto: Record<string, DetectorScores & { refused: number }>
+  auto: Record<string, DetectorScores & { refused: number; falseOutside: number }>
 }
 
 const BAR = { median: 1, p90: 3 }
 const LOOKS = '.gate-looks'
 // the docs' minimum for a 90th percentile; a smaller kind's figures would show single photos
 const KIND_MIN = 20
+
+/** The label kinds that count as ring targets: a printed face has scoring rings, a reactive one need not. */
+export const RING_KINDS: readonly string[] = ['printed']
 
 /** True when the app applies the target without a warning on its chip: one sure face fit or a sure reference object. */
 export const applied = (source: GateSource): boolean => source === 'detected' || source === 'object'
@@ -217,17 +222,30 @@ function spacings(holes: readonly { x: number; y: number }[], diameter: number):
   })
 }
 
-/** A run's sure marks against the photo's holes. */
-type Scored = { kind: string; count: number; marks: number; holes: { spacing: Spacing; paired: boolean }[] }
+/** A run's sure marks against the photo's holes; `falseOutside` counts those outside the face's scoring area that match no hole. */
+type Scored = {
+  kind: string
+  count: number
+  marks: number
+  holes: { spacing: Spacing; paired: boolean }[]
+  falseOutside: number
+}
 
-function scored(proposals: readonly HoleProposal[], p: LabeledPhoto, spacing: readonly Spacing[]): Scored {
+function scored(
+  proposals: readonly HoleProposal[],
+  p: LabeledPhoto,
+  spacing: readonly Spacing[],
+  face?: FaceLabel,
+): Scored {
   // the sure tier is what Accept sure takes over
   const marks = proposals.filter((q) => q.confidence >= MAYBE_BELOW)
+  const pairs = paired(marks, p.holes, p.visibleDiameterPx)
   return {
     kind: p.kind,
     count: corrections(matchHoles(marks, p.holes, p.visibleDiameterPx)),
     marks: marks.length,
-    holes: pairedHoles(marks, p.holes, p.visibleDiameterPx).map((paired, i) => ({ spacing: nth(spacing, i), paired })),
+    holes: pairs.holes.map((hit, i) => ({ spacing: nth(spacing, i), paired: hit })),
+    falseOutside: face ? marks.filter((m, j) => !pairs.marks[j] && !insidePolygon(m, face.outline)).length : 0,
   }
 }
 
@@ -253,10 +271,14 @@ async function runs(
           return null
         })
     : null
-  return { label: scored(label.proposals, p, spacing), auto: scored(found?.proposals ?? [], p, spacing), refused }
+  return {
+    label: scored(label.proposals, p, spacing),
+    auto: scored(found?.proposals ?? [], p, spacing, face),
+    refused,
+  }
 }
 
-/** Checks the freeze, counts the look, then scores each detector on the usable, complete photos at their labeled hole size and on the automatic path with `faces`. */
+/** Checks the freeze, counts the look, then scores each detector on the usable, complete photos at their labeled hole size and on the automatic path with `faces`; a ring-target photo (`RING_KINDS`) gets a ring score without a question when that path ends on `detected`. */
 export async function gate(
   paths: GatePaths,
   detectors: Record<string, InferencePort>,
@@ -268,11 +290,13 @@ export async function gate(
   const label = ports.map((): Scored[] => [])
   const auto = ports.map(() => ({ rows: [] as Scored[], refused: 0 }))
   const sources: GateSource[] = []
+  const ringSources: GateSource[] = []
   for (const { photo: p, bytes } of all.filter(({ photo }) => photo.usable && photo.complete)) {
     const image = await decode(bytes)
     if (image.width !== p.size[0] || image.height !== p.size[1]) throw new Error('A photo size differs from its label')
     const path = await autoPath(image, bytes, faces)
     sources.push(path.source)
+    if (RING_KINDS.includes(p.kind)) ringSources.push(path.source)
     const photo = { image, p, spacing: spacings(p.holes, p.visibleDiameterPx) }
     for (const [i, [, port]] of ports.entries()) {
       const run = await runs(port, photo, path)
@@ -299,12 +323,18 @@ export async function gate(
       none: of('none'),
     },
     applied: share(sources.filter(applied).length),
+    ringScore: ringSources.length > 0 ? ringSources.filter((s) => s === 'detected').length / ringSources.length : null,
     label: Object.fromEntries(ports.map(([d], i) => [d, scoresOf(nth(label, i))])),
-    auto: Object.fromEntries(
-      ports.map(([d], i) => [d, { ...scoresOf(nth(auto, i).rows), refused: nth(auto, i).refused }]),
-    ),
+    auto: Object.fromEntries(ports.map(([d], i) => [d, autoScores(nth(auto, i))])),
   }
 }
+
+/** The automatic run's scores with its refused runs and its false marks outside the scoring area. */
+const autoScores = ({ rows, refused }: { rows: readonly Scored[]; refused: number }) => ({
+  ...scoresOf(rows),
+  refused,
+  falseOutside: rows.reduce((n, r) => n + r.falseOutside, 0),
+})
 
 /** The corrections overall and per kind, kinds in name order, a kind below `KIND_MIN` photos giving only its count; precision over all sure marks, recall over all holes and per spacing. */
 function scoresOf(rows: readonly Scored[]): DetectorScores {
