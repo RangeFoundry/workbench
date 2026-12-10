@@ -28,7 +28,7 @@ async function openNineSteps(page: Page) {
 
 async function run(page: Page) {
   await page.locator('.workspace-bar').getByRole('button', { name: 'Run simulation' }).click()
-  await expect(page.locator('.workspace-bar')).toContainText(/\d+ bar, \d+ % of Pmax, \d+ m\/s/, {
+  await expect(page.locator('.workspace-bar')).toContainText(/\d+ bar, \d+ % of CIP Pmax, \d+ m\/s/, {
     timeout: 15_000,
   })
   await runSettled(page)
