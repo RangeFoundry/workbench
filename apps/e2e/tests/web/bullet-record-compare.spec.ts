@@ -72,8 +72,8 @@ test('the comparison puts the key values first, each with its difference to the 
   await expect(key.locator('tr:not(.field-group) th[scope="row"]')).toHaveText([
     'Mass',
     'Diameter',
-    // both fixtures give a computed length
-    'Length (est.)',
+    // both fixtures compute the whole record, mass included: their length is no estimate
+    'Length',
     'BC G1',
     'BC G7',
     'Sectional density',
