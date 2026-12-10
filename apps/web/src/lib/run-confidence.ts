@@ -73,12 +73,13 @@ export function capacityConfidenceOf(a: {
   estimated: boolean
   /** The volume is approximated from the capacity, as for a bullet below the case mouth. */
   approximate?: boolean | undefined
-  seated: { water?: { confidence: Confidence } | undefined }
+  seated: { water?: { from?: string; confidence: Confidence } | undefined }
 }): Confidence {
   if (a.measured) return a.shared ? sharedMeasuredConfidence : measuredConfidence
   if (a.typed) return typedConfidence
   if (a.estimated) return estimatedConfidence
-  const water = a.seated.water?.confidence ?? estimatedConfidence
+  const fromShared = a.shared && a.seated.water?.from === 'measured'
+  const water = fromShared ? sharedMeasuredConfidence : (a.seated.water?.confidence ?? estimatedConfidence)
   return a.approximate ? (computedConfidence([water]) ?? estimatedConfidence) : water
 }
 

@@ -6753,7 +6753,7 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .readouts.readout-keys > div {
     display: grid;
     grid-column: auto;
-    grid-template: "label share" auto "value range" auto "bar bar" auto "confidence confidence" auto / minmax(0, 1fr) auto;
+    grid-template: "label share" auto "value range" auto "bar bar" auto / minmax(0, 1fr) auto;
     align-content: space-between;
     /* at 1280 px the peak pressure's label and its share of the limit fit one line */
     gap: 0 var(--space-2xs);
@@ -6767,6 +6767,8 @@ main .library-head.page-panel-head > .page-panel-title {
   /* the peak pressure's value keeps its width and 0.5 rem before the range, in any font: the
      range and the share take what is left */
   .workbench .readouts.readout-keys > .readout-wide {
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas: "label share" "value range" "bar bar" "confidence confidence";
     grid-template-columns: max-content minmax(0, 1fr);
     column-gap: var(--space-xs);
   }

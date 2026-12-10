@@ -108,15 +108,20 @@ export function savedCapacityRef(
   return measured ?? asked ?? chosen
 }
 
-/** The user record of the measured capacity `m3` of `cartridge`, stored when the load is saved. */
-export function capacityRecord(cartridge: string, m3: number, now: Date): UserRecord {
+/** The user record of the measured capacity `m3` of `cartridge`, stored when the load is saved; `shared` when it came from a link or a shared record. */
+export function capacityRecord(
+  cartridge: string,
+  m3: number,
+  now: Date,
+  origin: 'user' | 'shared' = 'user',
+): UserRecord {
   const value = gramsOf(m3)
   return {
     kind: 'caseCapacity',
     id: measuredCapacityId(cartridge, m3),
     name: `${value} g`,
     saved: now.toISOString(),
-    data: { origin: 'user', cartridge, waterCapacity: { value } },
+    data: { origin, cartridge, waterCapacity: { value } },
   }
 }
 

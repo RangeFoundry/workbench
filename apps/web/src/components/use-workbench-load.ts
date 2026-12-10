@@ -3767,7 +3767,11 @@ export function useWorkbenchState() {
         stored,
         openedLadder.current,
       )
-      await putRecords([...(c ? [capacityRecord(c.cartridge, c.m3, new Date())] : []), ...changed, merged])
+      await putRecords([
+        ...(c ? [capacityRecord(c.cartridge, c.m3, new Date(), measuredShared.current ? 'shared' : 'user')] : []),
+        ...changed,
+        merged,
+      ])
       // a session another tab added stays unknown here, so every Save keeps it until the load is opened again
       openedRefs.current = record.kind === 'load' ? (record.data.sessions ?? []) : []
       const savedLadder = merged.kind === 'load' ? (merged.data.ladderRecords ?? []) : []

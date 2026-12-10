@@ -189,7 +189,7 @@ test('the notice line and the notes keep their box through a result with warning
     below: (await box(line.locator('xpath=following-sibling::*[1]'))).top,
   })
   const idle = await seen()
-  // 2.4 g: a result without warnings; 2.8 g: a result over its limit with a warning; 60 g: the model refuses the load, an error in the line and in the results
+  // 2.4 g: a result without a limit warning; 2.8 g: a result over its limit with a warning; 60 g: the model refuses the load, an error in the line and in the results
   for (const [grams, outcome] of [
     ['2.4', /^Simulation done\. Step 1, 2\.40 g/],
     ['2.8', /^Simulation done\. Step 1, 2\.80 g/],
@@ -205,7 +205,8 @@ test('the notice line and the notes keep their box through a result with warning
     if (grams === '60')
       await expect(page.locator('.results-error')).toContainText('The charge does not fit the chamber')
     const warnings = page.locator('.result-notes-list li[data-kind="warning"]')
-    await expect(warnings).toHaveCount(grams === '2.8' ? 1 : 0)
+    // each result also warns that the fixture bullet's length is an estimate (low confidence)
+    await expect(warnings).toHaveCount(grams === '60' ? 0 : grams === '2.8' ? 2 : 1)
     await expect.poll(seen).toEqual(idle)
   }
 })
