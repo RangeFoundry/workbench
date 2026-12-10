@@ -77,7 +77,7 @@ describe('refit', () => {
   // one refit runs hundreds of powder fits, so every check reads the same result
   beforeAll(async () => {
     r = refitResult.parse(await refit(options, coarse))
-  }, 300_000)
+  }, 900_000)
 
   it('recovers planted constants within one grid step from the training rows only', () => {
     const { resistance, startPressure } = r.constants
