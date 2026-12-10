@@ -355,7 +355,7 @@ function addFit(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io) {
 /** A `--seed` option's unsigned 32-bit integer, bad input otherwise. */
 function seedOf(value: string) {
   const seed = Number(value)
-  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
+  if (!/^\d+$/.test(value) || seed > 0xffffffff)
     throw new InvalidArgumentError('It is an integer from 0 to 4294967295.')
   return seed
 }

@@ -793,9 +793,9 @@ export async function verify(options: Options, spec = builtInName): Promise<Veri
   }
 }
 
-/** What each file option holds and how its messages name it. */
 const fits = z.discriminatedUnion('command', [fitResult, refitResult])
 
+/** What each file option holds and how its messages name it. */
 const savedKinds = {
   baseline: { commands: ['verify'], schema: verifyResult, noun: 'the baseline' },
   fit: { commands: ['fit', 'refit'], schema: fits, noun: 'the fit' },

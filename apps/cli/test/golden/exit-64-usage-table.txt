@@ -38,9 +38,9 @@ options:
                                or the burn coefficients fitted to the training
                                rows (choices: "records", "fit-on-training")
   --fit <fit.json>             instead of --params: evaluate the values of a
-                               saved fit of the same rows and records without
-                               fitting; the result is marked as a screen with
-                               this build version and carries the fit model
+                               saved fit or refit of the same rows and records
+                               without fitting; the result is marked as a screen
+                               with this build version and carries the fit model
                                version
   --velocity-sigma <fraction>  fit and --params fit-on-training: velocity sigma
                                of a row, a fraction of its velocity (default

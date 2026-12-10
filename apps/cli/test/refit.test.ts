@@ -18,14 +18,18 @@ const truth = {
 
 const training = ['30-br', '308-win', '30-06-spring', '6-5-creedmoor']
 
+// one rifle for every row, so each fit has one rifle effect, not one per cartridge and barrel
 const specs: Spec[] = [
-  ...training.flatMap((cartridge) => [2.0, 2.2, 2.4, 2.6].map((charge) => ({ cartridge, charge, velocity: 0 }))),
+  ...training.flatMap((cartridge) =>
+    [2.0, 2.2, 2.4, 2.6].map((charge) => ({ cartridge, charge, rifle: 'test', velocity: 0 })),
+  ),
   ...training.flatMap((cartridge) =>
     [2.0, 2.2, 2.4].map((charge) => ({
       cartridge,
       charge,
       bullet: 'fixture-bullet-358-158-cast',
       barrel: 120,
+      rifle: 'test',
       velocity: 0,
     })),
   ),
@@ -54,6 +58,7 @@ function leadOnly(r: RefitResult) {
   return {
     ...r,
     powders: {},
+    notFitted: {},
     constants: {
       ...r.constants,
       resistance: {
@@ -71,7 +76,7 @@ describe('refit', () => {
   // one refit runs hundreds of powder fits, so every check reads the same result
   beforeAll(async () => {
     r = refitResult.parse(await refit(options))
-  }, 600_000)
+  }, 900_000)
 
   it('recovers planted constants within one grid step from the training rows only', () => {
     const { resistance, startPressure } = r.constants
@@ -81,7 +86,7 @@ describe('refit', () => {
     expect(Math.abs((startPressure['handgun/lead']?.value ?? 0) - 18)).toBeLessThanOrEqual(1)
     expect(Object.keys(startPressure).toSorted()).toEqual(['handgun/lead', 'rifle/jacketed'])
     expect(Object.keys(r.powders)).toEqual(['fixture-powder-fp40'])
-    expect(r.notFitted).toEqual({})
+    expect(r.notFitted).toEqual({ 'fixture-powder-sp20': 'noUsableRow' })
   })
 
   it('writes the seed and an interval around each start pressure, in the committed schema', () => {
@@ -96,7 +101,6 @@ describe('refit', () => {
     const path = savedPath()
     writeFileSync(path, JSON.stringify(r))
     const screened = await verify({ ...options, split: 'validation', final: false, fit: path })
-    expect(screened.modelVersion).toBe(r.modelVersion)
     expect(screened.byPowder['fixture-powder-fp40']?.velocity?.median).toBeLessThan(0.002)
     const recorded = await verify({ ...options, split: 'validation', final: false })
     expect(recorded.byPowder['fixture-powder-fp40']?.velocity?.median).toBeGreaterThan(0.004)

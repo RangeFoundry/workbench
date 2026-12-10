@@ -7591,7 +7591,7 @@
         "seed": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 9007199254740991,
+          "maximum": 4294967295,
           "description": "Seed of the cartridge bootstrap of the start-pressure intervals."
         },
         "constants": {
@@ -7622,7 +7622,8 @@
                   "type": "object",
                   "properties": {
                     "value": {
-                      "type": "number"
+                      "type": "number",
+                      "minimum": 0
                     },
                     "today": {
                       "type": "number"
@@ -7641,7 +7642,8 @@
                   "type": "object",
                   "properties": {
                     "value": {
-                      "type": "number"
+                      "type": "number",
+                      "minimum": 0
                     },
                     "today": {
                       "type": "number"
@@ -7689,6 +7691,7 @@
                 "properties": {
                   "value": {
                     "type": "number",
+                    "exclusiveMinimum": 0,
                     "description": "Chosen start pressure, MPa."
                   },
                   "today": {

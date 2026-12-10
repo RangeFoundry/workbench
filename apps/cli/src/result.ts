@@ -715,7 +715,11 @@ const lossRows = {
 export const refitResult = fitResult.extend({
   format: format('refit'),
   command: z.literal('refit'),
-  seed: z.int().nonnegative().describe('Seed of the cartridge bootstrap of the start-pressure intervals.'),
+  seed: z
+    .int()
+    .nonnegative()
+    .max(0xffffffff)
+    .describe('Seed of the cartridge bootstrap of the start-pressure intervals.'),
   constants: z
     .object({
       rounds: z
@@ -728,12 +732,12 @@ export const refitResult = fitResult.extend({
         .describe('The constant steps of the refit.'),
       resistance: z.object({
         stress: z
-          .object({ value: z.number(), today: z.number(), bound: gridBound })
+          .object({ value: z.number().nonnegative(), today: z.number(), bound: gridBound })
           .describe(
             'Friction stress in bar, the unit of `interior.resistance.stress`: the chosen value and the value the powder records share.',
           ),
         oversize: z
-          .object({ value: z.number(), today: z.number(), bound: gridBound })
+          .object({ value: z.number().nonnegative(), today: z.number(), bound: gridBound })
           .describe('Oversize coefficient per percent: the chosen value and the value the powder records share.'),
         ...lossRows,
       }),
@@ -741,7 +745,7 @@ export const refitResult = fitResult.extend({
         .partialRecord(
           z.enum(startCells),
           z.object({
-            value: z.number().describe('Chosen start pressure, MPa.'),
+            value: z.number().positive().describe('Chosen start pressure, MPa.'),
             today: z.number().describe('The value of `defaultStartPressure`, MPa.'),
             interval: z
               .tuple([z.number(), z.number()])

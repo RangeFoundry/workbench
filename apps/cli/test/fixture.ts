@@ -50,6 +50,8 @@ export interface Spec {
   pressureBasis?: string
   table?: string
   sourceClass?: SourceClass
+  /** The rifle the row names; the fit gives each rifle one effect. */
+  rifle?: string
 }
 
 const columns = 'cartridge,bullet,powder,charge_g,velocity_ms,pressure_bar,pressure_basis,barrel_mm,table'
@@ -68,10 +70,16 @@ function rowOf(s: Spec): Row {
   }
 }
 
+/** The columns a spec may give, each written only where one of the specs gives it. */
+const optionalColumns = [
+  ['source_class', (s: Spec) => s.sourceClass],
+  ['rifle', (s: Spec) => s.rifle],
+] as const
+
 /** The CSV text of `specs`, printed by `model` from `truth`; a row the model refuses prints 800 m/s. */
 export function rowsCsv(specs: readonly Spec[], truth: Records = records, model: InteriorModel = interior): string {
-  const withClass = specs.some((s) => s.sourceClass !== undefined)
-  const header = withClass ? `${columns},source_class` : columns
+  const extra = optionalColumns.filter(([, of]) => specs.some((s) => of(s) !== undefined))
+  const header = [columns, ...extra.map(([name]) => name)].join(',')
   const lines = specs.map((s) => {
     const row = rowOf(s)
     const p = predict(row, truth, model)
@@ -88,7 +96,7 @@ export function rowsCsv(specs: readonly Spec[], truth: Records = records, model:
       s.pressureBasis ?? '',
       row.barrel ?? '',
       s.table ?? '',
-      ...(withClass ? [s.sourceClass ?? ''] : []),
+      ...extra.map(([, of]) => of(s) ?? ''),
     ]
     return fields.join(',')
   })

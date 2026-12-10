@@ -1,5 +1,5 @@
 import { compareKeys } from '@rangefoundry/schema'
-import { nth, seededUniforms, percentile as sortedPercentile } from '@rangefoundry/statistics'
+import { nth, seededUniforms } from '@rangefoundry/statistics'
 import { DataError, Refusal } from './errors.ts'
 import { type InteriorModel, outcomes, startCellOfRow } from './evaluate.ts'
 import { fitPowders, type PowdersFit, withFit } from './fit.ts'
@@ -8,6 +8,7 @@ import { type Records, withoutEstimates } from './records.ts'
 import { type RefitConstants, type StartCell, startCells, todayStartPressure } from './refit-constants.ts'
 import type { Row } from './rows.ts'
 import { splitOf } from './split.ts'
+import { percentile } from './stats.ts'
 
 /** The velocity sigma of the powder step, that of `fit` by default. */
 export const refitVelocitySigma = 0.03
@@ -46,12 +47,6 @@ type Errors = readonly (number | undefined)[]
 const errorsAt = (rows: readonly Row[], records: Records, model: InteriorModel): Errors =>
   outcomes(rows, records, model, ['training']).map((o) => (isUsed(o) ? Math.abs(signedVelocityError(o)) : undefined))
 
-const medianOf = (values: readonly number[]) =>
-  sortedPercentile(
-    values.toSorted((a, b) => a - b),
-    0.5,
-  )
-
 /** A searched grid point: its index per axis, the row errors there and what it was evaluated with. */
 interface Point<T> {
   at: readonly number[]
@@ -65,7 +60,7 @@ function byIndex(a: readonly number[], b: readonly number[]) {
   return d < 0 ? 0 : nth(a, d) - nth(b, d)
 }
 
-/** The point of least median error over the rows of `indices` used at every point, a tie to the least `distance` from today's value, then to the smaller values; null without such a row. */
+/** The point of least median error over the rows of `indices` used at every point (`common`), a tie to the least `distance` from today's value, then to the smaller values; null without such a row. */
 function choose<T>(
   points: readonly Point<T>[],
   indices: readonly number[],
@@ -74,10 +69,17 @@ function choose<T>(
   const common = indices.filter((i) => points.every((p) => p.errors[i] !== undefined))
   if (common.length === 0) return null
   const ranked = points
-    .map((p) => ({ p, loss: medianOf(common.map((i) => p.errors[i] ?? 0)) }))
+    .map((p) => ({
+      p,
+      loss:
+        percentile(
+          common.map((i) => p.errors[i] ?? 0),
+          0.5,
+        ) ?? 0,
+    }))
     .toSorted((a, b) => a.loss - b.loss || distance(a.p.at) - distance(b.p.at) || byIndex(a.p.at, b.p.at))
   const { p, loss } = nth(ranked, 0)
-  return { point: p, loss, rows: new Set(common).size }
+  return { point: p, loss, common }
 }
 
 const product = (lists: readonly (readonly number[])[]): number[][] =>
@@ -110,19 +112,20 @@ interface Grid {
 /** How {@link profile} searches: the coarse pass then the fine one, the coarse pass alone, or the points within one step of `around`. */
 type Pass = 'fine' | 'coarse' | { around: readonly number[] }
 
-/** The profile search of a grid: `evaluate` at every point of the pass, and the choice over all points evaluated; null without a row of `indices` used at every point of the first pass. */
+/** The profile search of a grid: `evaluate` at every point of the pass, and the choice over all points evaluated, a point it gives null for left out; null without a row of `indices` used at every point of the first pass. */
 function profile<T>(
   { axes, today }: Grid,
   indices: readonly number[],
-  evaluate: (values: readonly number[]) => { errors: Errors; fit: T },
+  evaluate: (values: readonly number[]) => { errors: Errors; fit: T } | null,
   pass: Pass = 'fine',
 ) {
   // shortcut: a coarse pass then a fine one finds the least loss only where it lies near the best coarse point; search the full grid where the loss has several minima
   const points = new Map<string, Point<T>>()
   const run = (list: readonly (readonly number[])[]) => {
-    for (const at of list)
-      if (!points.has(at.join()))
-        points.set(at.join(), { at, ...evaluate(at.map((k, d) => nth(nth(axes, d).values, k))) })
+    for (const at of list.filter((a) => !points.has(a.join()))) {
+      const point = evaluate(at.map((k, d) => nth(nth(axes, d).values, k)))
+      if (point) points.set(at.join(), { at, ...point })
+    }
   }
   const distance = stepsFrom(axes, today)
   run(
@@ -155,6 +158,16 @@ function todayResistance(rows: readonly Row[], records: Records) {
       'the powder records the training rows name differ in their bore resistance, so no value is shared',
     )
   return { stress: first.stress.value, oversize: first.oversize }
+}
+
+/** `evaluate`, or null where its powder fit is refused (no powder of full prior weight left at a grid value), so that point leaves the search instead of ending the run. */
+function unlessRefused<T>(evaluate: () => T): T | null {
+  try {
+    return evaluate()
+  } catch (error) {
+    if (error instanceof Refusal) return null
+    throw error
+  }
 }
 
 /** What every step reads: the training rows, the records, the model and each row's start-pressure cell. */
@@ -237,7 +250,7 @@ function lastOf(axis: Axis, value: number | undefined, local: boolean) {
   return local && k >= 0 ? k : undefined
 }
 
-/** The resistance search of a constant step: the joint grid of friction stress and oversize, at each point every powder refitted, each start pressure chosen with those powders held, every powder refitted again and scored over all rows; with `local`, within a step of `current`, else the coarse pass, which the next step's search refines. A `Refusal` without a row used at every point. */
+/** The resistance search of a constant step: the joint grid of friction stress and oversize, at each point every powder refitted (in a `local` step, the `held` fit of the step before taken instead), each start pressure chosen with those powders held, every powder refitted again and scored over all rows; with `local`, within a step of `current`, else the coarse pass, which the next step's search refines. A `Refusal` without a row used at every point. */
 function resistanceStep(data: Data, current: RefitConstants, held: PowdersFit | undefined, local: boolean) {
   const today = todayResistance(data.rows, data.records)
   const last = [lastOf(stressAxis, current.stress, local), lastOf(oversizeAxis, current.oversize, local)]
@@ -245,50 +258,63 @@ function resistanceStep(data: Data, current: RefitConstants, held: PowdersFit | 
   const search = profile(
     { axes: [stressAxis, oversizeAxis], today: [today.stress, today.oversize] },
     [...data.rows.keys()],
-    ([stress = 0, oversize = 0]) => {
-      const at = { ...current, stress, oversize }
-      // a later step's points lie within a step of the held fit, which proposes their start pressures
-      const first = local && held ? held : powderStep(data, at, held && { fit: held })
-      // the start pressures move with the resistance, which they trade against in every row
-      const constants = { stress, oversize, startPressure: heldStart(data, first, at) }
-      const fit = powderStep(data, constants, { fit: first })
-      return {
-        errors: errorsAt(data.rows, { ...withFit(data.records, fit), constants }, data.model),
-        fit: { fit, constants },
-      }
-    },
+    ([stress = 0, oversize = 0]) =>
+      unlessRefused(() => {
+        const at = { ...current, stress, oversize }
+        // a later step's points lie within a step of the held fit, which proposes their start pressures
+        const first = local && held ? held : powderStep(data, at, held && { fit: held })
+        // the start pressures move with the resistance, which they trade against in every row
+        const constants = { stress, oversize, startPressure: heldStart(data, first, at) }
+        const fit = powderStep(data, constants, { fit: first })
+        return {
+          errors: errorsAt(data.rows, { ...withFit(data.records, fit), constants }, data.model),
+          fit: { fit, constants },
+        }
+      }),
     around.length === 2 ? { around } : 'coarse',
   )
   if (!search) throw new Refusal('no training row is used at every friction stress and oversize of the grid')
   return search.chosen
 }
 
-/** The start-pressure search of a constant step: per cell with rows, its grid with the powders of its rows refitted at each value from `fit` and scored over its rows; with `local`, within a step of its value in `constants`. */
-function cellStep(data: Data, constants: RefitConstants, fit: PowdersFit, local: boolean) {
+/** The pass of a start-pressure search from `value`: within a step of it where the step before chose a value within a step of it, else the whole grid, coarse then fine. */
+function localPass(value: number | undefined, before: number | undefined): Pass {
+  const k = value === undefined ? -1 : startAxis.values.indexOf(value)
+  const moved = before === undefined || value === undefined || Math.abs(value - before) > 1
+  return k < 0 || moved ? 'fine' : { around: [k] }
+}
+
+/** The start-pressure search of a constant step: per cell with rows, its grid with the powders of its rows refitted at each value from `fit` and scored over its rows ({@link localPass} of its value in `constants` and in `last`, the constants of the step before in a later step). */
+function cellStep(data: Data, constants: RefitConstants, fit: PowdersFit, last: RefitConstants | undefined) {
   const chosen = structuredClone(constants)
   let held = fit
-  const cells = new Map<StartCell, { rows: number; loss: number }>()
+  const cells = new Map<StartCell, { rows: number; cartridges: number; loss: number }>()
   for (const cell of startCells) {
     const own = rowsOf(data, cell)
     if (own.length === 0) continue
     const powders = [...new Set(own.map((r) => r.powder))].toSorted(compareKeys)
     const base = held
-    const last = lastOf(startAxis, chosen.startPressure[cell], local)
     const search = profile(
       startGrid(cell),
       [...own.keys()],
-      ([value = 0]) => {
-        const at = { ...chosen, startPressure: { ...chosen.startPressure, [cell]: value } }
-        const refitted = powderStep(data, at, { fit: base, powders })
-        return {
-          errors: errorsAt(own, { ...withFit(data.records, refitted), constants: at }, data.model),
-          fit: refitted,
-        }
-      },
-      last === undefined ? 'fine' : { around: [last] },
+      ([value = 0]) =>
+        unlessRefused(() => {
+          const at = { ...chosen, startPressure: { ...chosen.startPressure, [cell]: value } }
+          const refitted = powderStep(data, at, { fit: base, powders })
+          return {
+            errors: errorsAt(own, { ...withFit(data.records, refitted), constants: at }, data.model),
+            fit: refitted,
+          }
+        }),
+      localPass(chosen.startPressure[cell], last?.startPressure[cell]),
     )
-    if (!search) continue
-    cells.set(cell, { rows: search.chosen.rows, loss: search.chosen.loss })
+    if (!search) {
+      delete chosen.startPressure[cell]
+      continue
+    }
+    const { common, loss } = search.chosen
+    const cartridges = new Set(common.map((i) => nth(own, i).cartridge)).size
+    cells.set(cell, { rows: common.length, cartridges, loss })
     chosen.startPressure[cell] = nth(startAxis.values, nth(search.chosen.point.at, 0))
     held = search.chosen.point.fit
   }
@@ -299,13 +325,15 @@ function cellStep(data: Data, constants: RefitConstants, fit: PowdersFit, local:
 function constantStep(data: Data, current: RefitConstants, held: PowdersFit | undefined, local: boolean) {
   const resistance = resistanceStep(data, current, held, local)
   const { constants, fit } = resistance.point.fit
-  return { resistance, ...cellStep(data, constants, fit, local) }
+  return { resistance, ...cellStep(data, constants, fit, local ? current : undefined) }
 }
 
-/** The 95 % interval of a cell's start pressure, MPa: the value chosen on each of {@link resamples} resamples of its cartridges with replacement, drawn by `uniform`, with the powders held; null without a resample that chose one. */
+/** The 95 % interval of a cell's start pressure, MPa: the value chosen on each of {@link resamples} resamples, with replacement, of its cartridges with a row used at every value, drawn by `uniform`, with the powders held; null without a resample that chose one. */
 function intervalOf({ rows, points, distance }: HeldCell, uniform: () => number): [number, number] | null {
   const byCartridge = new Map<string, number[]>()
-  for (const [i, r] of rows.entries()) byCartridge.set(r.cartridge, [...(byCartridge.get(r.cartridge) ?? []), i])
+  for (const [i, r] of rows.entries())
+    if (points.every((p) => p.errors[i] !== undefined))
+      byCartridge.set(r.cartridge, [...(byCartridge.get(r.cartridge) ?? []), i])
   const groups = [...byCartridge].toSorted(([a], [b]) => compareKeys(a, b)).map(([, indices]) => indices)
   const chosen: number[] = []
   for (let b = 0; b < resamples; b++) {
@@ -314,8 +342,7 @@ function intervalOf({ rows, points, distance }: HeldCell, uniform: () => number)
     if (c) chosen.push(nth(startAxis.values, nth(c.point.at, 0)))
   }
   if (chosen.length === 0) return null
-  const sorted = chosen.toSorted((a, b) => a - b)
-  return [sortedPercentile(sorted, 0.025), sortedPercentile(sorted, 0.975)]
+  return [percentile(chosen, 0.025) ?? 0, percentile(chosen, 0.975) ?? 0]
 }
 
 /** Per cell the last step chose a value for: the value, today's, its bootstrap interval with the powders of `fit` held, seeded by `seed`, its rows, cartridges and loss, and a bound. */
@@ -331,9 +358,7 @@ function startPressureReport(data: Data, step: ReturnType<typeof constantStep>, 
         value,
         today: todayStartPressure(held.cell),
         interval: intervalOf(held, uniform),
-        rows: search.rows,
-        cartridges: new Set(held.rows.map((r) => r.cartridge)).size,
-        loss: search.loss,
+        ...search,
         ...boundOf(startAxis, value),
       }
       return [[held.cell, entry]]
@@ -363,7 +388,8 @@ export function refitConstants(rows: readonly Row[], records: Records, model: In
     round++
   }
   const { constants } = step
-  const fit = powderStep(data, constants)
+  // every powder the rows name, so one without a training row is listed as not fitted, as `fit` lists it
+  const fit = powderStep({ ...data, rows }, constants)
   return {
     constants,
     report: {
@@ -372,7 +398,7 @@ export function refitConstants(rows: readonly Row[], records: Records, model: In
         stress: { value: constants.stress, today: today.stress, ...boundOf(stressAxis, constants.stress) },
         oversize: { value: constants.oversize, today: today.oversize, ...boundOf(oversizeAxis, constants.oversize) },
         loss: step.resistance.loss,
-        rows: step.resistance.rows,
+        rows: step.resistance.common.length,
       },
       startPressure: startPressureReport(data, step, fit, seed),
     },
