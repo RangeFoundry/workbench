@@ -145,7 +145,9 @@ function detectionInputs(o: {
   })
   /** The marked region, else the face, else the whole turned photo (for the local scale; the run finds the target). */
   const region = searchRegion(choices.region, geometry, size, photo, turn)
-  return { turn, choices, size, requested, geometry, region, fliers: placedWhole(group, record) }
+  /** One face of several on the sheet: the run keeps to its outline, so the other faces' holes stay out. */
+  const faceOnly = !!geometry && (sheet.groups.length > 1 || (record?.bulls?.length ?? 0) > 1)
+  return { turn, choices, size, requested, geometry, region, faceOnly, fliers: placedWhole(group, record) }
 }
 
 /** Every hole a run finds becomes a shot at once; the unsure ones stay marked amber on the photo, in photo px, as editor state that is not stored (`apps/docs/docs/models/hole-detection.md`). */
@@ -234,7 +236,7 @@ export function useHoleDetection({
   const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
   const { system } = useUnits()
   const { classes, picked, setCaliber } = useCaliberClasses(group)
-  const { turn, choices, size, requested, geometry, region, fliers } = detectionInputs({
+  const { turn, choices, size, requested, geometry, region, faceOnly, fliers } = detectionInputs({
     sheet,
     group,
     record,
@@ -398,6 +400,7 @@ export function useHoleDetection({
         photoRotation: turn,
         ...(choices.region && { region: choices.region }),
         ...(geometry && { face: geometry }),
+        ...(faceOnly && { faceOnly }),
         ...(fliers && { fliers }),
         pxPerM,
         holeDiameter: hole0,
@@ -711,6 +714,7 @@ export function useHoleDetection({
         at,
         ...(choices.region && { region: choices.region }),
         ...(geometry && { face: geometry }),
+        ...(faceOnly && { faceOnly }),
         ...(fliers && { fliers }),
         pxPerM,
         holeDiameter: size?.diameter ?? 0.006,

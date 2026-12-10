@@ -1,7 +1,7 @@
 /** Hole proposals from one example hole (`apps/docs/docs/models/hole-detection.md`); pure, so it runs in a worker. */
 import type { Point } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
-import { boxBlur, type Peak, peaksOf, radiiOf, type Space, sigmaAt, space } from './blob-detector.ts'
+import { boxBlur, NMS, type Peak, peaksOf, radiiOf, type Space, sigmaAt, space } from './blob-detector.ts'
 import {
   axisOf,
   DISC,
@@ -166,6 +166,8 @@ type Ctx = WorkImage & {
   y0: number
   /** Image px a mark is kept at (`searchArea`). */
   within: (p: Point) => boolean
+  /** Blocks searched for holes beyond `inside`, which alone seeds a run and sets its references. */
+  beyond?: Uint8Array
   /** Expected hole diameter, work px. */
   prior: number
   keep: number
@@ -208,8 +210,8 @@ export function autoDetect(raw: HoleDetectionInput): Found | undefined {
       raw.onProgress?.(done)
     },
   }
-  // the seeds are tried on a copy with holes of 12 px, the winner on the full one (16 px)
-  const ctx = prepare(input, 0.75 * WORK_DIAMETER)
+  // the seeds are tried on a copy with holes of 12 px, the winner on the full one (16 px); print on the paper would agree in every seed run, so they keep to the core
+  const ctx = prepare(input, 0.75 * WORK_DIAMETER, false)
   if (!ctx) return undefined
   const runs = runSeeds(input, ctx, seedPeaks(ctx, input.polarity))
   const printed = dropNumeralMarks(runs, ctx.prior)
@@ -482,8 +484,8 @@ const fromImage = (ctx: Ctx, p: Point): Point => ({
   y: (p.y - ctx.y0 - (ctx.blockSize - 1) / 2) / ctx.blockSize,
 })
 
-/** The working image of the region with its margin, or undefined when the region is off the photo. */
-function prepare(input: HoleDetectionInput, work = WORK_DIAMETER): Ctx | undefined {
+/** The working image of the region with its margin, searched `beyond` its core or not; undefined when the region is off the photo. */
+function prepare(input: HoleDetectionInput, work = WORK_DIAMETER, beyond = true): Ctx | undefined {
   const { image, minContrast = 0.15 } = input
   const { holePx, area } = validateInput(input)
   // the region plus a margin that holds the ring of a hole at its edge, averaged to ~16 px holes
@@ -492,6 +494,7 @@ function prepare(input: HoleDetectionInput, work = WORK_DIAMETER): Ctx | undefin
   const s = workBlockSize(holePx, x1 - x0, y1 - y0, work)
   const w = Math.ceil((x1 - x0) / s)
   const h = Math.ceil((y1 - y0) / s)
+  const grid = { x0, y0, s, w, h }
   const ctx: Ctx = {
     w,
     h,
@@ -499,13 +502,15 @@ function prepare(input: HoleDetectionInput, work = WORK_DIAMETER): Ctx | undefin
     x0,
     y0,
     logRgb: blockAverageLogRgb(image, { x0, y0, x1, y1 }, { s, w, h }),
-    inside: insideMask(area.within, { x0, y0, s, w, h }),
+    inside: insideMask(area.core, grid),
     within: area.within,
     prior: holePx / s,
     keep: clamp((KEEP * minContrast) / 0.15, 0.05, 0.9),
     contrast: (MIN_SEP * minContrast) / 0.15,
     progress: (done) => input.onProgress?.(done),
   }
+  if (beyond && area.within !== area.core)
+    ctx.beyond = insideMask(area.within, grid).map((v, j) => (v && !ctx.inside[j] ? 1 : 0))
   if (input.face) {
     ctx.face = input.face
     ctx.blackMask = faceClassMask(ctx, input.face)
@@ -523,27 +528,36 @@ function validateInput(input: HoleDetectionInput): { holePx: number; area: Searc
   return { holePx, area: searchArea(input) }
 }
 
-/** The points whose box a run crops (image px), and whether a mark at a point is kept. */
-type SearchArea = { points: Point[]; within: (p: Point) => boolean }
+/** The points whose box a run crops (image px), whether a mark at a point is kept, and the core that seeds a run and sets its references. */
+type SearchArea = { points: Point[]; within: (p: Point) => boolean; core: (p: Point) => boolean }
 
-/** The region; else the paper, with a face also its black area, so a hole outside the rings is a miss. A paper hull leaving 5 % of the black out is a lit patch, not the sheet: the face's outline is the area. An Error or RangeError for an invalid region. */
+/** The region; else the paper, with a face also its black area, so a hole outside the rings is a miss, while the face's part of it is the core. A paper hull leaving 5 % of the black out is a lit patch, not the sheet: the face's outline is the area. An Error or RangeError for an invalid region or outline. */
 export function searchArea({ image, region, face }: HoleDetectionInput): SearchArea {
-  const poly = region ? ('width' in region ? rectangle(region) : [...region]) : paperOutline(image)
+  const poly = polygonOf(region ?? paperOutline(image))
+  const inPoly = (p: Point) => insidePolygon(p, poly)
+  if (region || !face) return { points: poly, within: inPoly, core: inPoly }
+  const outline = polygonOf(face.outline)
+  const onFace = (p: Point) => insidePolygon(p, outline)
+  if (leavesBlackOut(face, poly, image)) return { points: outline, within: onFace, core: onFace }
+  const within = (p: Point) => inPoly(p) || face.black(p)
+  return { points: [...poly, ...outline], within, core: (p) => onFace(p) && within(p) }
+}
+
+/** `r` as a polygon; an Error for fewer than 3 points, a RangeError for one not finite. */
+function polygonOf(r: Region): Point[] {
+  const poly = 'width' in r ? rectangle(r) : [...r]
   if (poly.length < 3) throw new Error('A region needs at least 3 points')
   if (!poly.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
     throw new RangeError('The region points must be finite')
-  const inPoly = (p: Point) => insidePolygon(p, poly)
-  if (region || !face) return { points: poly, within: inPoly }
-  if (leavesBlackOut(face, poly)) return { points: face.outline, within: (p) => insidePolygon(p, face.outline) }
-  return { points: [...poly, ...face.outline], within: (p) => inPoly(p) || face.black(p) }
+  return poly
 }
 
 /** Points per side of the grid over the face's outline that samples its black area. */
 const BLACK_GRID = 64
 
-/** More than 5 % of the face's black area off `paper`. */
-function leavesBlackOut(face: FaceLabel, paper: Point[]): boolean {
-  const { x0, y0, x1, y1 } = bounds(face.outline)
+/** More than 5 % of the face's black area on the photo off `paper`. */
+function leavesBlackOut(face: FaceLabel, paper: Point[], image: RgbaImage): boolean {
+  const { x0, y0, x1, y1 } = cropBox(face.outline, 0, image)
   let [black, out] = [0, 0]
   for (let i = 0; i < BLACK_GRID; i++)
     for (let j = 0; j < BLACK_GRID; j++) {
@@ -568,28 +582,17 @@ export function checkScales(input: HoleDetectionInput): void {
     throw new RangeError('A backing color channel must be a number from 0 to 255')
 }
 
-/** The bounding box of `poly`. */
-function bounds(poly: Point[]): { x0: number; y0: number; x1: number; y1: number } {
-  return {
-    x0: Math.min(...poly.map((p) => p.x)),
-    y0: Math.min(...poly.map((p) => p.y)),
-    x1: Math.max(...poly.map((p) => p.x)),
-    y1: Math.max(...poly.map((p) => p.y)),
-  }
-}
-
 /** The bounding box of `poly` grown by `margin`, whole px, cut at the image edge. */
 export function cropBox(
   poly: Point[],
   margin: number,
   image: RgbaImage,
 ): { x0: number; y0: number; x1: number; y1: number } {
-  const b = bounds(poly)
   return {
-    x0: clamp(Math.floor(b.x0 - margin), 0, image.width),
-    y0: clamp(Math.floor(b.y0 - margin), 0, image.height),
-    x1: clamp(Math.ceil(b.x1 + margin), 0, image.width),
-    y1: clamp(Math.ceil(b.y1 + margin), 0, image.height),
+    x0: clamp(Math.floor(Math.min(...poly.map((p) => p.x)) - margin), 0, image.width),
+    y0: clamp(Math.floor(Math.min(...poly.map((p) => p.y)) - margin), 0, image.height),
+    x1: clamp(Math.ceil(Math.max(...poly.map((p) => p.x)) + margin), 0, image.width),
+    y1: clamp(Math.ceil(Math.max(...poly.map((p) => p.y)) + margin), 0, image.height),
   }
 }
 
@@ -691,14 +694,19 @@ function pipeline(ctx: Ctx, holeDiameter: number, seed: Seed): Run | undefined {
   const standsOut = (p: Peak) => contrast(p) >= FLOOR
   const scales = space(P, w, h, radiiOf(holeDiameter, WIDE))
   // the first scales of the set, `SIGMAS`, find the peaks; all of them size the holes
-  const peaks = peaksOf(scales, inside, holeDiameter, radiiOf(holeDiameter, SIGMAS).length).filter(standsOut)
-  if (!peaks.length) return run
+  const found = (area: Uint8Array) =>
+    peaksOf(scales, area, holeDiameter, radiiOf(holeDiameter, SIGMAS).length).filter(standsOut)
+  const core = found(inside)
+  if (!core.length) return run
   ctx.progress(0.6)
-  const top = peaks.slice(0, 5)
+  const top = core.slice(0, 5)
   const r5 = median1(top.map((p) => p.response))
   const threshold = HAT * median1(top.map(contrast))
+  const far = (p: Peak) => core.every((q) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2 >= (NMS * holeDiameter) ** 2)
+  const beyond = ctx.beyond ? found(ctx.beyond).filter(far) : []
+  const peaks = [...core, ...beyond].toSorted((a, b) => b.response - a.response)
   const mask = new Uint8Array(w * h)
-  for (let i = 0; i < w * h; i++) mask[i] = f32(hat, i) > threshold && inside[i] ? 1 : 0
+  for (let i = 0; i < w * h; i++) mask[i] = f32(hat, i) > threshold && (inside[i] || ctx.beyond?.[i]) ? 1 : 0
   const parts = components(mask, w, h)
   const depth = distanceSquared(mask, w, h, 0)
   const masks = { mask, depth, parts }

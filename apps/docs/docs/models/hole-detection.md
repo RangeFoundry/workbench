@@ -6,7 +6,7 @@ description: Bullet hole proposals on a target photo from a color axis, a multi-
 
 # Hole detection
 
-Proposes bullet holes on a target photo, inside a region or the printed target found on the photo:
+Proposes bullet holes on a target photo, inside a region or on the paper of the printed target found on the photo:
 
 1. A color axis separates the color seen through a hole from its surroundings.
 2. A scale-normalized Hessian detector finds blobs on the projection onto that axis, at scales tied to the expected hole diameter.
@@ -306,7 +306,7 @@ Code: `packages/target-recognition/src/target-paper.ts`, `paperOutline`, `otsu`,
 
 The whole photo is used when the light part covers less than a tenth of it or the class means differ by less than 40.
 
-With a found target and no marked region, it is that hull with the target's black area, so a hole outside the outer ring is found and scores 0 (a miss). A hull that leaves more than 5 % of the black area out is the lit part of a sheet in a shadow: the target's outer ring grown by half a hole is the region then. A sheet placed whole by its bull searches the whole photo.
+With a found target and no marked region, it is that hull with the target's black area, so a hole outside the outer ring is found and scores 0 (a miss). The target's part of it, its outer ring grown by half a hole, alone seeds the run and sets its strength and contrast references, so print on the paper does not. A hull that leaves more than 5 % of the black area out is the lit part of a sheet in a shadow: the outer ring grown by half a hole is the region then. So it is for a target that is one of several on the sheet (several groups, or a target with several bulls), so their holes stay out. A sheet placed whole by its bull searches the whole photo.
 
 Code: `packages/target-recognition/src/hole-detection.ts`, `searchArea`, `leavesBlackOut`.
 
@@ -507,7 +507,8 @@ Code: `apps/web/src/lib/photo-quality.ts`, `photoQuality`, `belowMinimum`, `layo
 - Without a known scale or a hole size the search cannot tell targets of equal ring ratios and different size apart: they are an equal choice, also on a photo of the smaller target that shows all its rings.
 - The holes set the scale only when they stand on the black area and show lighter than it.
 - The target search does not read the ring numerals: on a photo of an insert card the targets whose inner rings stand in the same ratios are offered for the user to choose.
-- The photo scale comes from the sheet's calibration near the middle of the region. Perspective across the region is not corrected per hole.
+- The photo scale comes from the sheet's calibration near the middle of the region, with a found target near the target. Perspective across the region and the paper around the target is not corrected per hole.
+- With a found target, a mark on the paper outside its rings that reads as a hole (print, a stain) is proposed as a shot and scores 0.
 - On the printed zero target (Shot groups, Zero target) a run finds one polarity: the light holes in the black square need a region about the square, the dark holes on the paper a second run. The dark run over the whole sheet proposes nothing on the black square while the light holes in it lie inside it (0 proposals on the print of a synthetic render with five holes near the center); the corner marks, the digits, the cross and the check bar give none. A light hole that cuts the square's edge encloses no area, so the dark run can still propose spots of the square near it (3 on a synthetic render with one such hole). Light holes in the square that merge into an area larger than a hole leave the square in the dark run too. A tight group of overlapping holes of either polarity around a hole-sized patch it leaves unshot is dropped as print when the group is thicker than $0.92 D$.
 - Research log: [blob detector against an area-count detector](../research/hole-detection-blob-detector.md), [target center on a tilted photo](../research/hole-detection-target-centre.md), [rings needed to apply a target](../research/hole-detection-ring-match-count.md).
 
