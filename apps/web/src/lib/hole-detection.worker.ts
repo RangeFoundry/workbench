@@ -152,6 +152,7 @@ async function handleDetect(r: Extract<WorkerRequest, { kind: 'detect' | 'exampl
     image: { width: img.width, height: img.height, data: img.data },
     ...(r.region && { region: r.region.map(toWork) }),
     ...(face && { face }),
+    ...(r.fliers && { fliers: true }),
     pxPerM: r.pxPerM * k,
     expectedHoleDiameter: r.holeDiameter,
     minContrast: r.minContrast,

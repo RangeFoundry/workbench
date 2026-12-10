@@ -184,7 +184,7 @@ const shotGroupParser = z.object({
         .int()
         .min(0)
         .describe(
-          "Index of the record's bull at the target origin, found on the photo: the whole sheet scores, each shot on its nearest bull. Marks win over it. Absent: one face.",
+          "Index of the record's bull at the target origin, found on the photo: the whole sheet scores, each shot on its nearest bull. Marks win over it. Absent: the bull nearest the center of the marks or the point of aim (or the origin), the target origin read as the sheet center; where the sheet center lies nearer than every bull, the whole sheet scores.",
         )
         .optional(),
     })

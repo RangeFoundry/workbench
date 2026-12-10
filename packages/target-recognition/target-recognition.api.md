@@ -195,6 +195,7 @@ export type HoleDetectionInput = {
     polarity?: 'dark' | 'light';
     onProgress?: (done: number) => void;
     face?: FaceLabel | undefined;
+    fliers?: boolean | undefined;
 };
 
 // @public

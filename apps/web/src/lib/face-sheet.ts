@@ -149,6 +149,12 @@ function eventAt(distance: number, found: FoundFace, { federation }: FaceScope) 
   return new Set(near.map(of)).size === 1 ? nth(near, 0).id : undefined
 }
 
+/** A sheet of several faces placed whole on its bull at the origin: a run searches every face of the photo and keeps a hole far from the others. */
+export function placedWhole(group: ShotGroup | undefined, record: TargetFace | undefined): boolean {
+  const choice = group?.face
+  return !!choice && !choice.marks && choice.bull !== undefined && !!record?.bulls?.[choice.bull]
+}
+
 /** Photo px to face mm, x right and y up from the face center, only where one face lies on the sheet as known; a face on a sheet calibrated otherwise is centered on an origin that may be anywhere. */
 export function faceGeometry(o: {
   sheet: TargetSheet
@@ -160,8 +166,7 @@ export function faceGeometry(o: {
   const { sheet, group, record, toTarget } = o
   const choice = group?.face
   if (!toTarget || !group || !choice || !record || record.id !== choice.id) return undefined
-  // a sheet placed whole: the run searches every face of the photo
-  if (!choice.marks && choice.bull !== undefined && record.bulls?.[choice.bull]) return undefined
+  if (placedWhole(group, record)) return undefined
   const outer = nth(record.rings, 0).diameter.value / 2
   const size = toSi('length', 2 * outer)
   const onFace = sheet.references.some(

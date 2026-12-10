@@ -29,7 +29,7 @@ import { type CandidateClass, caliberCandidates, caliberClassesOf, ownCartridges
 import { photoGuide } from '../lib/docs-url.ts'
 import { errorText } from '../lib/error-text.ts'
 import { fetchAllFaces, fetchFace } from '../lib/face-records.ts'
-import { type FoundFace, faceGeometry } from '../lib/face-sheet.ts'
+import { type FoundFace, faceGeometry, placedWhole } from '../lib/face-sheet.ts'
 import type { Rgb, WorkerReply, WorkerRequest } from '../lib/hole-detection-protocol.ts'
 import {
   acceptProposals,
@@ -145,7 +145,7 @@ function detectionInputs(o: {
   })
   /** The marked region, else the face, else the whole turned photo (for the local scale; the run finds the target). */
   const region = searchRegion(choices.region, geometry, size, photo, turn)
-  return { turn, choices, size, requested, geometry, region }
+  return { turn, choices, size, requested, geometry, region, fliers: placedWhole(group, record) }
 }
 
 /** Every hole a run finds becomes a shot at once; the unsure ones stay marked amber on the photo, in photo px, as editor state that is not stored (`apps/docs/docs/models/hole-detection.md`). */
@@ -234,7 +234,7 @@ export function useHoleDetection({
   const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
   const { system } = useUnits()
   const { classes, picked, setCaliber } = useCaliberClasses(group)
-  const { turn, choices, size, requested, geometry, region } = detectionInputs({
+  const { turn, choices, size, requested, geometry, region, fliers } = detectionInputs({
     sheet,
     group,
     record,
@@ -398,6 +398,7 @@ export function useHoleDetection({
         photoRotation: turn,
         ...(choices.region && { region: choices.region }),
         ...(geometry && { face: geometry }),
+        ...(fliers && { fliers }),
         pxPerM,
         holeDiameter: hole0,
         minContrast: defaultContrast,
@@ -710,6 +711,7 @@ export function useHoleDetection({
         at,
         ...(choices.region && { region: choices.region }),
         ...(geometry && { face: geometry }),
+        ...(fliers && { fliers }),
         pxPerM,
         holeDiameter: size?.diameter ?? 0.006,
         minContrast: defaultContrast,

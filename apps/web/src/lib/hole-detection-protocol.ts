@@ -28,6 +28,8 @@ type Search = {
   region?: Point[]
   /** The face recognized or chosen: its outline is the region and its black area the background. */
   face?: FaceGeometry
+  /** A sheet of several faces placed whole: a hole far from the others is a shot. */
+  fliers?: boolean
   pxPerM: number
   /** Expected hole diameter, m. */
   holeDiameter: number
