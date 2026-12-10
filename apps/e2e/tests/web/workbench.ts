@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { barButton } from './bar.ts'
 import { putRecords } from './user-store.ts'
 
-/** The workbench's input column: the defaults line, the cards Cartridge, Gun, Bullet, Powder and charge, each with its picker in its head, and the Run bar. */
+/** The workbench's input column: the defaults line, the cards Cartridge, Gun, Bullet and Powder, each with its picker in its head, the blocks Bullet length and Charge, and the Run bar. */
 export const loadForm = (page: Page, name = 'Load') => page.getByRole('form', { name })
 
 /** Opens a card's "More (n)", its rarely needed rows: the Cartridge card's hold the primer and its lot, the brass record, the case capacity record and the case lot. */

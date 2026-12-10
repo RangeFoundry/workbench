@@ -1,25 +1,38 @@
 /* The interface base's own styles: import this file once, after base.css or the surface's own Mantine styles, tokens and font */
 
-/* Control heights from the size tokens, which are 44 px under a coarse pointer: rows (xs), bars (sm) and the dense
-   field of property grids (size="field", 24 px). Mantine sets these on each control, so they are set there too. */
+/* Control heights from the size tokens, which are 44 px under a coarse pointer: 32 px for rows (xs) and bars (sm), 24 px
+   for the compact field of property grids (size="field"). Mantine sets these on each control, so they are set there too. */
 :root {
   --mantine-font-size-field: var(--font-size-field);
 }
 
 .mantine-Input-wrapper {
-  --input-height-xs: var(--size-control-row);
-  --input-height-sm: var(--size-control-bar);
+  --input-height-xs: var(--size-control);
+  --input-height-sm: var(--size-control);
   --input-height-field: var(--size-field);
 }
 
 .mantine-Button-root {
-  --button-height-xs: var(--size-control-row);
-  --button-height-sm: var(--size-control-bar);
+  --button-height-xs: var(--size-control);
+  --button-height-sm: var(--size-control);
 }
 
 .mantine-ActionIcon-root {
-  --ai-size-input-xs: var(--size-control-row);
-  --ai-size-input-sm: var(--size-control-bar);
+  --ai-size-input-xs: var(--size-control);
+  --ai-size-input-sm: var(--size-control);
+}
+
+/* no text under 12 px: Mantine draws descriptions and errors 2 px under the field's text and badges at 9 to 11 px */
+.mantine-InputWrapper-description {
+  font-size: max(var(--font-size-xs), var(--input-description-size, var(--font-size-xs)));
+}
+
+.mantine-InputWrapper-error {
+  font-size: max(var(--font-size-xs), var(--input-error-size, var(--font-size-xs)));
+}
+
+.mantine-Badge-root {
+  font-size: max(var(--font-size-xs), var(--badge-fz, var(--badge-fz-md)));
 }
 
 /* 16 px text in every field under a coarse pointer, so iOS does not zoom into it; monospace fields read their own size */
@@ -68,7 +81,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs) var(--space-sm);
-  min-height: var(--size-control-bar);
+  min-height: var(--size-control);
   padding-block: var(--space-xs);
   margin-block-end: var(--space-md);
   border-block-end: 1px solid var(--line);
@@ -98,7 +111,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   min-height: var(--size-target);
   padding: var(--space-xs) 0;
   color: var(--muted);
@@ -128,8 +141,8 @@
 
 /* the menu button and the drawer's close button at the bar's control size: 44 px under a coarse pointer */
 .ui-frame-button {
-  min-width: var(--size-control-bar);
-  min-height: var(--size-control-bar);
+  min-width: var(--size-control);
+  min-height: var(--size-control);
 }
 
 .ui-nav-item:focus-visible {
@@ -166,7 +179,7 @@
 .ui-bar .ui-nav-item {
   flex-direction: column;
   justify-content: center;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   padding-inline: 0;
   font-size: var(--font-size-xs);
 }

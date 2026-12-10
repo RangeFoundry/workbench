@@ -7,10 +7,7 @@
     "field": {
       "$value": { "value": 2.75, "unit": "rem" }
     },
-    "control-row": {
-      "$value": { "value": 2.75, "unit": "rem" }
-    },
-    "control-bar": {
+    "control": {
       "$value": { "value": 2.75, "unit": "rem" }
     }
   },

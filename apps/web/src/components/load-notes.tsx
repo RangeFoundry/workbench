@@ -1,4 +1,4 @@
-import { ActionIcon, Button, TextInput } from '@mantine/core'
+import { Button, TextInput } from '@mantine/core'
 import { Plus } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -54,15 +54,17 @@ export function LotField({ lot, head = false }: { lot: keyof Lots; head?: boolea
       <span ref={anchor} hidden>
         {headEl &&
           createPortal(
-            <ActionIcon
+            // a word, not a bare plus
+            <Button
               variant="subtle"
+              size={controlSize.row.button}
               className="lot-head-add"
+              leftSection={<Plus size={14} aria-hidden="true" />}
               aria-label={t(addLabels[lot])}
-              title={t('Add lot')}
               onClick={add}
             >
-              <Plus size={16} aria-hidden="true" />
-            </ActionIcon>,
+              {t('Lot')}
+            </Button>,
             headEl,
           )}
       </span>

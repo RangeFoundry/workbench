@@ -6588,6 +6588,455 @@
         "notFitted"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "number",
+          "const": 2
+        },
+        "notice": {
+          "type": "string",
+          "const": "simulation, not load data"
+        },
+        "format": {
+          "type": "string",
+          "const": "rangefoundry-cli-refit",
+          "description": "What the result holds."
+        },
+        "command": {
+          "type": "string",
+          "const": "refit"
+        },
+        "inputs": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "string",
+              "description": "SHA-256 over the SHA-256 of each rows file."
+            },
+            "records": {
+              "type": "string",
+              "description": "SHA-256 over the records the rows name."
+            }
+          },
+          "required": ["rows", "records"],
+          "additionalProperties": false
+        },
+        "published": {
+          "description": "With `--rows catalogue` or a folder of published loads: what the files gave.",
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Published load files read."
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Rows they gave: one per printed charge with a velocity."
+            },
+            "skipped": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": ["noVelocity", "customerTable", "noPowderRecord", "noCartridge"]
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "description": "Printed charges that gave no row, by reason; a reason without charges is left out."
+            }
+          },
+          "required": ["files", "rows", "skipped"],
+          "additionalProperties": false
+        },
+        "model": {
+          "type": "string",
+          "description": "The name or module path the model was selected by."
+        },
+        "modelVersion": {
+          "type": "string",
+          "description": "SHA-256 over the model and fit sources, the params line, the records the rows name and the rows bytes."
+        },
+        "split": {
+          "type": "string",
+          "const": "training",
+          "description": "The split whose rows the fit reads."
+        },
+        "splitSalt": {
+          "type": "string",
+          "const": "2026-11-12",
+          "description": "The salt of the rule that assigns a cartridge to its split; results of different salts hold other rows per split and do not compare."
+        },
+        "velocitySigma": {
+          "type": "number",
+          "description": "Velocity sigma of each row, a fraction of its velocity."
+        },
+        "powders": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "vivacity": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "description": "Fitted burn coefficient, in the unit of the record."
+                  },
+                  "standardUncertainty": {
+                    "type": "number",
+                    "description": "Of the fit, scaled by the root of the chi square per degree of freedom where that is above 1."
+                  }
+                },
+                "required": ["value", "standardUncertainty"],
+                "additionalProperties": false,
+                "description": "The record burn coefficient times `factor`."
+              },
+              "factor": {
+                "type": "number",
+                "description": "Fitted over record burn coefficient; with another exponent than the record it also holds the change of the meaning of the coefficient."
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Used training rows of the powder."
+              },
+              "cartridges": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Their distinct cartridges."
+              },
+              "chiSquarePerDegree": {
+                "description": "Chi square of every row, data and the prior rows of the rifle and lot effects and of the energy, over all rows minus all parameters; null where that count is not above 0.",
+                "type": ["number", "null"]
+              },
+              "iterations": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Iterations of the solver."
+              },
+              "pressureExponent": {
+                "description": "With `--exponent family`: the exponent of its family, the value fitted at it.",
+                "type": "number"
+              },
+              "pressureRows": {
+                "description": "With `--pressure-sigma`: used training rows whose printed pressure the fit read, those of a key of `--pressure-factor` with a factor.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "energy": {
+                "description": "With `--energy prior` or `--energy family`.",
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "description": "Specific energy laid over the record, J/kg: with `--energy prior` the prior impetus times the energy-level factor of `energy.factor`, over the record's `interior.gamma` minus 1; with `--energy family` the fitted energy."
+                  },
+                  "prior": {
+                    "type": "string",
+                    "enum": ["own", "base", "family", "pooled"],
+                    "description": "Where the prior impetus came from: `own`, the powder's thermochemistry; `base`, the median of the own impetus values of its propellant base; `family`, the center of its family in `energyFamily`; `pooled`, the median of all own impetus values, or with `--energy family` the center of all reference powders."
+                  }
+                },
+                "required": ["value", "prior"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["vivacity", "factor", "rows", "cartridges", "chiSquarePerDegree", "iterations"],
+            "additionalProperties": false
+          },
+          "description": "By powder id: each powder fitted on its own."
+        },
+        "notFitted": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["unresolved", "invalid", "not-converged", "ill-conditioned", "underdetermined", "noUsableRow"]
+          },
+          "description": "By powder id, why a powder with interior parameters that the rows name got no value: the reason of the fit (with `--exponent family`, of the fit at the exponent of its family), or `noUsableRow` without a used training row."
+        },
+        "energyFamily": {
+          "description": "With `--energy family`: each powder's energy is fitted with its burn coefficient, under a Gaussian prior on its log centered on its family's median impetus (or `pooled`) over its own gamma minus 1.",
+          "type": "object",
+          "properties": {
+            "fullWeight": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "cartridges": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["rows", "cartridges"],
+              "additionalProperties": false,
+              "description": "Rows the fit uses (with `--folds`, those of the other four folds) and their cartridges at which a powder's weight is 1: its weight is min(1, rows / `rows`, cartridges / `cartridges`) and its prior sigma the spread times the root of the weight. The reference powders are those of weight 1."
+            },
+            "familyMinimum": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Fewest reference powders a family needs for its own center."
+            },
+            "families": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "impetus": {
+                    "type": "number",
+                    "description": "Median record impetus, (gamma - 1) times the energy, J/kg."
+                  },
+                  "sigma": {
+                    "type": "number",
+                    "description": "Spread of ln impetus: 1.4826 times its median absolute deviation, at least 0.02; the prior sigma of a powder of full weight."
+                  },
+                  "powders": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Reference powders it is taken over."
+                  }
+                },
+                "required": ["impetus", "sigma", "powders"],
+                "additionalProperties": false
+              },
+              "description": "By powder family (propellant base and grain form), the center of its reference powders; a family with fewer than `familyMinimum` is left out and its powders take `pooled`."
+            },
+            "pooled": {
+              "type": "object",
+              "properties": {
+                "impetus": {
+                  "type": "number",
+                  "description": "Median record impetus, (gamma - 1) times the energy, J/kg."
+                },
+                "sigma": {
+                  "type": "number",
+                  "description": "Spread of ln impetus: 1.4826 times its median absolute deviation, at least 0.02; the prior sigma of a powder of full weight."
+                },
+                "powders": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Reference powders it is taken over."
+                }
+              },
+              "required": ["impetus", "sigma", "powders"],
+              "additionalProperties": false,
+              "description": "The center of all reference powders."
+            }
+          },
+          "required": ["fullWeight", "familyMinimum", "families", "pooled"],
+          "additionalProperties": false
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Seed of the cartridge bootstrap of the start-pressure intervals."
+        },
+        "constants": {
+          "type": "object",
+          "properties": {
+            "rounds": {
+              "type": "object",
+              "properties": {
+                "run": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Constant steps run: the first over the whole grid, each later one mostly within a step of the one before."
+                },
+                "converged": {
+                  "type": "boolean",
+                  "description": "The last step kept the constants of the one before; false where the most steps ran out first."
+                }
+              },
+              "required": ["run", "converged"],
+              "additionalProperties": false,
+              "description": "The constant steps of the refit."
+            },
+            "resistance": {
+              "type": "object",
+              "properties": {
+                "stress": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "today": {
+                      "type": "number"
+                    },
+                    "bound": {
+                      "description": "The chosen value is at this end of its grid: a bound, not a fitted value.",
+                      "type": "string",
+                      "enum": ["lower", "upper"]
+                    }
+                  },
+                  "required": ["value", "today"],
+                  "additionalProperties": false,
+                  "description": "Friction stress in bar, the unit of `interior.resistance.stress`: the chosen value and the value the powder records share."
+                },
+                "oversize": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "today": {
+                      "type": "number"
+                    },
+                    "bound": {
+                      "description": "The chosen value is at this end of its grid: a bound, not a fitted value.",
+                      "type": "string",
+                      "enum": ["lower", "upper"]
+                    }
+                  },
+                  "required": ["value", "today"],
+                  "additionalProperties": false,
+                  "description": "Oversize coefficient per percent: the chosen value and the value the powder records share."
+                },
+                "loss": {
+                  "type": "number",
+                  "description": "Median absolute relative velocity error at the chosen value over `rows`, with the powders refitted there."
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Training rows the model ran at every value the last step searched, the rows of the loss."
+                }
+              },
+              "required": ["stress", "oversize", "loss", "rows"],
+              "additionalProperties": false
+            },
+            "startPressure": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "handgun/jacketed",
+                  "handgun/lead",
+                  "handgun/plated",
+                  "handgun/monolithic",
+                  "rifle/jacketed",
+                  "rifle/lead",
+                  "rifle/monolithic"
+                ]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Chosen start pressure, MPa."
+                  },
+                  "today": {
+                    "type": "number",
+                    "description": "The value of `defaultStartPressure`, MPa."
+                  },
+                  "interval": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "95 % cartridge bootstrap interval, MPa, with the powders held; null without a resample."
+                  },
+                  "cartridges": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Training cartridges of its rows."
+                  },
+                  "loss": {
+                    "type": "number",
+                    "description": "Median absolute relative velocity error at the chosen value over `rows`, with the powders refitted there."
+                  },
+                  "rows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Training rows the model ran at every value the last step searched, the rows of the loss."
+                  },
+                  "bound": {
+                    "description": "The chosen value is at this end of its grid: a bound, not a fitted value.",
+                    "type": "string",
+                    "enum": ["lower", "upper"]
+                  }
+                },
+                "required": ["value", "today", "interval", "cartridges", "loss", "rows"],
+                "additionalProperties": false
+              },
+              "description": "By `<barrel class>/<construction>`; a cell without a training row the model ran keeps its rule."
+            }
+          },
+          "required": ["rounds", "resistance", "startPressure"],
+          "additionalProperties": false,
+          "description": "The constants of the last constant step, which an evaluation with `--fit` lays over the records."
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "notice",
+        "format",
+        "command",
+        "inputs",
+        "model",
+        "modelVersion",
+        "split",
+        "splitSalt",
+        "velocitySigma",
+        "powders",
+        "notFitted",
+        "seed",
+        "constants"
+      ],
+      "additionalProperties": false
     }
   ],
   "$defs": {

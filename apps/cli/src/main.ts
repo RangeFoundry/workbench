@@ -90,7 +90,7 @@ function fitOptions() {
     ).choices(['records', 'fit-on-training']),
     fit: new Option(
       '--fit <fit.json>',
-      'instead of --params: evaluate the values of a saved fit of the same rows and records without fitting; the result is marked as a screen with this build version and carries the fit model version',
+      'instead of --params: evaluate the values of a saved fit or refit of the same rows and records without fitting; the result is marked as a screen with this build version and carries the fit model version',
     ),
     velocitySigma: sigmaOption(
       '--velocity-sigma <fraction>',
@@ -352,6 +352,43 @@ function addFit(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io) {
   command.exitOverride(usageError(command))
 }
 
+/** A `--seed` option's unsigned 32-bit integer, bad input otherwise. */
+function seedOf(value: string) {
+  const seed = Number(value)
+  if (!/^\d+$/.test(value) || seed > 0xffffffff)
+    throw new InvalidArgumentError('It is an integer from 0 to 4294967295.')
+  return seed
+}
+
+function addRefit(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io) {
+  const command = root
+    .command('refit')
+    .summary('refit the bore resistance, the start pressures and the powders on the training rows')
+    .description(
+      "Refits, under the installed model and on the training rows only, the friction stress and the oversize coefficient of the powder records' bore resistance, the seven fitted start pressures (per barrel class and bullet construction) and each powder's burn coefficient and energy (fit --energy family), and writes them as JSON: a grid search of the constants with the powders refitted at each grid value, repeated, mostly within a step of the last choice, until the constants repeat, then a final powder fit. Each start pressure carries a 95 % cartridge bootstrap interval. It runs hundreds of powder fits, so it takes far longer than fit. verify and compare evaluate the result with --fit. Changes no record.",
+    )
+    .usage('--rows <path> [--records <dir>] [--seed <n>]')
+    .addOption(o.rows)
+    .addOption(o.records)
+    .addOption(
+      new Option('--seed <n>', 'seed of the bootstrap of the start-pressure intervals (default: 1)').argParser(seedOf),
+    )
+    .option('--json', 'output format JSON, the only one')
+    .addHelpText('after', '\nexample:\n  node apps/cli/dist/bin.js refit --rows rows.csv > refit.json')
+    .action(async (values) => {
+      const rows = rowsOf(values, env)
+      const { refit } = await import('./commands.ts')
+      const result = await refit({
+        rows,
+        records: rootsOf(values.records, env),
+        warn: io.stderr,
+        seed: values.seed ?? 1,
+      })
+      io.stdout(`${JSON.stringify(result, null, 2)}\n`)
+    })
+  command.exitOverride(usageError(command))
+}
+
 function addRun(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io) {
   const command = root
     .command('run')
@@ -421,6 +458,7 @@ function program(env: NodeJS.ProcessEnv, io: Io) {
   addVerify(root, o, env, io)
   addCompare(root, o, env, io)
   addFit(root, o, env, io)
+  addRefit(root, o, env, io)
   addRun(root, o, env, io)
   addEstimate(root, o, env, io)
   addOperations(root, io)

@@ -15,6 +15,7 @@ import { chamberOf, seat } from '@rangefoundry/svg-drawings/seating'
 import { waterDensityGramsPerCm3 } from '@rangefoundry/units'
 import { printedConstruction } from './printed-construction.ts'
 import { type Records, withoutEstimates } from './records.ts'
+import { startCellOf, withConstants } from './refit-constants.ts'
 import type { Row } from './rows.ts'
 import { type Split, splitOf } from './split.ts'
 import { familyOf } from './unseen.ts'
@@ -134,14 +135,28 @@ function recordsOf(row: Row, records: Records) {
   return { cartridge, bullet, powder }
 }
 
+/** The construction fields the start pressure of a row's load reads: of a stand-in bullet those its printed text names ({@link printedStructure}), else the bullet record's. */
+function constructionFieldsOf(row: Row, bullet: Bullet | undefined) {
+  const printed = printedStructure(row)
+  return printed ? { structure: printed } : bullet?.construction
+}
+
+/** The start-pressure cell a refit fits whose value the load of `row` reads, undefined for none. */
+export const startCellOfRow = (row: Row, records: Records) =>
+  startCellOf(row.barrel, constructionFieldsOf(row, records.bullets.get(row.bullet)))
+
 /** The load of a row from its records, or why it cannot be built. */
 export function loadOf(row: Row, records: Records): InteriorLoad | Reason {
   const found = recordsOf(row, records)
   if (typeof found === 'string') return found
-  const { cartridge, bullet, powder } = found
+  const { cartridge, bullet } = found
   const geometry = seated(row, cartridge, bullet, records)
   if (typeof geometry === 'string') return geometry
-  const printed = printedStructure(row)
+  const construction = constructionFieldsOf(row, bullet)
+  const { constants } = records
+  const powder = constants
+    ? withConstants(found.powder, startCellOf(row.barrel, construction), constants)
+    : found.powder
   try {
     return recordLoad({
       cartridge,
@@ -149,7 +164,7 @@ export function loadOf(row: Row, records: Records): InteriorLoad | Reason {
       bullet: {
         mass: toSi('mass', bullet.mass.value),
         lengthMm: bullet.length?.value,
-        construction: printed ? { structure: printed } : bullet.construction,
+        construction,
       },
       charge: toSi('mass', row.charge),
       ...geometry,
