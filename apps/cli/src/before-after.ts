@@ -1,6 +1,6 @@
 import type { Outcome } from './evaluate.ts'
 import { barrelClasses, barrelClassOf, isUsed, metricsOf } from './metrics.ts'
-import { type SourceClass, sourceClasses, sourceClassOf } from './rows.ts'
+import { sourceClasses, sourceClassOf } from './rows.ts'
 
 /** Fewest rows a printed median, P90 or coverage stands on, so that no group stands for a row. */
 export const fewestRows = 5
@@ -85,20 +85,28 @@ export function groupsOf(paired: readonly Paired[]) {
   }
 }
 
-/** The adoption rule of the validation page on source class `c` of `classes`: the after median velocity error at least 0.1 percentage points below the before one and the after P90 not above it; null when the class has no numbers. */
-export function classGain(classes: ReturnType<typeof groupsOf>['bySourceClass'], c: SourceClass) {
-  const before = classes[c]?.before.velocity
-  const after = classes[c]?.after.velocity
+/** A median and P90 error, if printed. */
+type Errors = { median: number; p90: number } | null | undefined
+
+/** What the adoption rule reads of the source classes: per class the velocity errors before and after. */
+export type ClassErrors = Readonly<
+  Record<string, { before: { velocity: Errors }; after: { velocity: Errors } } | undefined>
+>
+
+/** The velocity part of the adoption rule of the validation page: the `after` median error at least 0.1 percentage points below the `before` one and the `after` P90 not above it; null when either side has no numbers. */
+export function lowersVelocity(before: Errors, after: Errors) {
   if (!before || !after) return null
   return after.median <= before.median - 0.001 && after.p90 <= before.p90
 }
 
-/** The elasticity part of the adoption rule of the validation page: the after velocity charge elasticity ratio not more than 0.05 further from 1 than the before one; true where either side has none. */
+/** The elasticity part of the adoption rule: the `after` velocity charge elasticity ratio no more than 0.05 further from 1 than the `before` one; true where either side has none. */
 export const keepsElasticity = (before: number | null | undefined, after: number | null | undefined) =>
   before == null || after == null || Math.abs(after - 1) - Math.abs(before - 1) <= 0.05
 
-/** The per-class part of the adoption rule of the validation page: {@link classGain} on both `maker-tested` and `independent`; null when either class has no numbers. */
-export function classesGain(classes: ReturnType<typeof groupsOf>['bySourceClass']) {
-  const decided = (['maker-tested', 'independent'] as const).map((c) => classGain(classes, c))
+/** The per-class part of the adoption rule of the validation page: {@link lowersVelocity} for both `maker-tested` and `independent`; null when either class has no numbers. */
+export function classesGain(classes: ClassErrors) {
+  const decided = (['maker-tested', 'independent'] as const).map((c) =>
+    lowersVelocity(classes[c]?.before.velocity, classes[c]?.after.velocity),
+  )
   return decided.includes(null) ? null : decided.every(Boolean)
 }

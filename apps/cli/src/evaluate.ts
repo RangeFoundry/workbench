@@ -1,5 +1,4 @@
 import {
-  cartridgeBulletDiameterMm,
   type InteriorLoad,
   type interior,
   muzzleVelocityFromDownrange,
@@ -14,6 +13,7 @@ import { InputError } from '@rangefoundry/statistics'
 import { bulletDimensions } from '@rangefoundry/svg-drawings/bullet'
 import { chamberOf, seat } from '@rangefoundry/svg-drawings/seating'
 import { waterDensityGramsPerCm3 } from '@rangefoundry/units'
+import type { SeatedBullet } from './free-run.ts'
 import { printedConstruction } from './printed-construction.ts'
 import { type Records, withoutEstimates } from './records.ts'
 import { startCellOf, withConstants } from './refit-constants.ts'
@@ -95,32 +95,13 @@ function seatInputs(row: Row, cartridge: Cartridge, bullet: Bullet, records: Rec
   return { dimensions, chamber, water: water.grams, barrel: row.barrel, coal }
 }
 
-/** What a load was built from that core's load does not carry: the row's cartridge id, the jump to the lands (m; undefined where the records give no leade contact; from the cartridge's L6 without a printed COAL), the seating depth within the bullet length (m) and the cartridge's bullet diameter G1 (m; undefined without one). */
-export interface LoadFacts {
-  cartridge: string
-  jump?: number | undefined
-  depth: number
-  bulletDiameter?: number | undefined
-}
-
-/** The {@link LoadFacts} {@link loadOf} attached to `load`, which the pooled fit's spreads of the load keep; undefined on a load from elsewhere. */
-export const factsOf = (load: InteriorLoad): LoadFacts | undefined => (hasFacts(load) ? load.facts : undefined)
-
-const hasFacts = (load: InteriorLoad): load is InteriorLoad & { facts: LoadFacts } => 'facts' in load
-
-/** The cartridge's bullet diameter G1, m; undefined without one. */
-function bulletDiameterOf(cartridge: Cartridge) {
-  const g1 = cartridgeBulletDiameterMm(cartridge)
-  return g1 === undefined ? undefined : toSi('length', g1)
-}
-
-/** The volume behind the seated bullet (m3), the bullet travel (m), the jump and the seating depth (m) of a row, or why they are not known. */
+/** The volume behind the seated bullet (m3), the bullet travel (m) and what a free run reads of the seated bullet of a row, or why they are not known. */
 function seated(
   row: Row,
   cartridge: Cartridge,
   bullet: Bullet,
   records: Records,
-): { volume: number; travel: number; jump: number | undefined; depth: number } | Reason {
+): { volume: number; travel: number; bullet: SeatedBullet } | Reason {
   const inputs = seatInputs(row, cartridge, bullet, records)
   if (typeof inputs === 'string') return inputs
   try {
@@ -136,8 +117,11 @@ function seated(
     return {
       volume: toSi('volume', s.volumeBehindBullet.value),
       travel: toSi('length', s.travel.value),
-      jump: s.jump.value === undefined ? undefined : toSi('length', s.jump.value),
-      depth: toSi('length', Math.min(Math.max(s.depth.value, 0), inputs.dimensions.length)),
+      bullet: {
+        jump: s.jump.value === undefined ? undefined : toSi('length', s.jump.value),
+        depth: toSi('length', s.depth.value),
+        length: toSi('length', inputs.dimensions.length),
+      },
     }
   } catch (error) {
     if (error instanceof RangeError) return 'noBulletShape'
@@ -167,14 +151,28 @@ function constructionFieldsOf(row: Row, bullet: Bullet | undefined) {
 export const startCellOfRow = (row: Row, records: Records) =>
   startCellOf(row.barrel, constructionFieldsOf(row, records.bullets.get(row.bullet)))
 
+/** `load` with the free run of `records` laid over it; as it is without one. */
+const withFreeRun = (load: InteriorLoad, records: Records, seatedBullet: SeatedBullet) =>
+  records.freeRun ? records.freeRun(load, seatedBullet) : load
+
+/** What a load was built from that core's load does not carry: the row's cartridge id, for a term per cartridge. */
+export interface LoadFacts {
+  cartridge: string
+}
+
+/** The {@link LoadFacts} {@link loadOf} attached to `load`, which the pooled fit's spreads of the load keep; undefined on a load from elsewhere. */
+export const factsOf = (load: InteriorLoad): LoadFacts | undefined => (hasFacts(load) ? load.facts : undefined)
+
+const hasFacts = (load: InteriorLoad): load is InteriorLoad & { facts: LoadFacts } => 'facts' in load
+
 /** The load of a row from its records with its {@link LoadFacts}, or why it cannot be built. */
 export function loadOf(row: Row, records: Records): (InteriorLoad & { facts: LoadFacts }) | Reason {
   const found = recordsOf(row, records)
   if (typeof found === 'string') return found
   const { cartridge, bullet } = found
-  const seating = seated(row, cartridge, bullet, records)
-  if (typeof seating === 'string') return seating
-  const { jump, depth, ...geometry } = seating
+  const geometry = seated(row, cartridge, bullet, records)
+  if (typeof geometry === 'string') return geometry
+  const { bullet: seatedBullet, ...placed } = geometry
   const construction = constructionFieldsOf(row, bullet)
   const { constants } = records
   const powder = constants
@@ -190,11 +188,11 @@ export function loadOf(row: Row, records: Records): (InteriorLoad & { facts: Loa
         construction,
       },
       charge: toSi('mass', row.charge),
-      ...geometry,
+      ...placed,
       ...(row.barrel !== undefined && { barrel: toSi('length', row.barrel) }),
       ...(row.temperature !== undefined && { temperature: toSi('temperature', row.temperature) }),
     })
-    return { ...load, facts: { cartridge: row.cartridge, jump, depth, bulletDiameter: bulletDiameterOf(cartridge) } }
+    return { ...withFreeRun(load, records, seatedBullet), facts: { cartridge: row.cartridge } }
   } catch (error) {
     if (error instanceof ValueError) return 'missingCartridgeValue'
     if (error instanceof InputError) return 'modelRefused'
@@ -293,7 +291,3 @@ export function outcomes(
     return [{ index, row: corrected, split, family, construction, prediction, ...flag }]
   })
 }
-
-/** `run` with each row of an estimated capacity not used, as `estimatedCapacity`. */
-export const estimatedNotUsed = (run: readonly Outcome[]) =>
-  run.map((o): Outcome => (o.estimatedCapacity ? { ...o, prediction: { reason: 'estimatedCapacity' } } : o))

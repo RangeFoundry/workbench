@@ -4,7 +4,6 @@ import {
   defaultSensitivity,
   type InteriorLoad,
   overrideResistance,
-  rampAtJump,
   recordResistance,
   recordSensitivity,
   sensitivityReferenceDefault,
@@ -62,6 +61,18 @@ function gapLeakage(
     ...cylinderGap,
     travel: load.barrel.length,
   })
+}
+
+/** `jump` in m, 0 for a bullet touching or jammed into the lands; the friction stays. */
+export function rampAtJump(
+  resistance: InteriorLoad['resistance'],
+  jump: number | undefined,
+): InteriorLoad['resistance'] {
+  const ramp = resistance?.engraving
+  const first = ramp?.[0]
+  if (!ramp || !first || jump === undefined) return resistance
+  const shift = Math.max(0, jump) - first.travel
+  return { ...resistance, engraving: ramp.map((p) => ({ ...p, travel: p.travel + shift })) }
 }
 
 /** The bore resistance of a run: the record's law, else what a link carried of it, with what the law could not apply. */

@@ -21492,6 +21492,11 @@
                                       ],
                                       "description": "The base form the user chose for the bullet instead of the one of its record (`base.type`)."
                                     },
+                                    "barrelLength": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0,
+                                      "description": "Barrel length typed for this load, mm: the workbench seats with it and takes it as known for the start pressure, also where it equals an assumed length. Absent: the firearm's, else the assumed default."
+                                    },
                                     "ladder": {
                                       "anyOf": [
                                         {
@@ -24484,6 +24489,12 @@
                                               "required": ["ring", "x", "y"]
                                             },
                                             "description": "Points marked on the face's rings in target m, on two rings at least. Absent: centered on the point of aim."
+                                          },
+                                          "bull": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "description": "Index of the record's bull at the target origin, found on the photo: the whole sheet scores, each shot on its nearest bull. Marks win over it. Absent: the bull nearest the center of the marks or the point of aim (or the origin), the target origin read as the sheet center; where the sheet center lies nearer than every bull, the whole sheet scores."
                                           }
                                         },
                                         "required": ["id"],

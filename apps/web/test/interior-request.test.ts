@@ -3,7 +3,7 @@ import { interior, recordResistance } from '@rangefoundry/ballistics'
 import { powder } from '@rangefoundry/schema'
 import { interiorBody } from '@rangefoundry/use-cases'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { interiorRequest } from '../src/lib/interior-request.ts'
+import { interiorRequest, rampAtJump } from '../src/lib/interior-request.ts'
 import { tuneActionKey, tuneBaseKey, tuneLoadKey, writeTuneLoad } from '../src/lib/powder-tune.ts'
 import { readTuneAction, readTuneBase, readTuneLoad, readTuneTable } from '../src/lib/tune-load.ts'
 import { fixtureInterior } from './fixtures/load.ts'
@@ -200,6 +200,28 @@ it('sends no bore resistance without a powder record or a link', () => {
   const r = interiorRequest({ values, powder: undefined })
   expect(r.bulkDensity).toBeUndefined()
   expect(r.body.load.resistance).toBeUndefined()
+})
+
+it('moves an engraving ramp to the jump, to 0 for a bullet jammed into the lands, the friction kept', () => {
+  const ramp = {
+    friction: 5e6,
+    engraving: [
+      { travel: 0, pressure: 4e7 },
+      { travel: 0.004, pressure: 0 },
+    ],
+  }
+  expect(rampAtJump(ramp, 0.001)).toEqual({
+    friction: 5e6,
+    engraving: [
+      { travel: 0.001, pressure: 4e7 },
+      { travel: 0.005, pressure: 0 },
+    ],
+  })
+  expect(rampAtJump(ramp, -0.0005)).toEqual(ramp)
+  // a ladder step moves the run's ramp from the run's jump to its own
+  expect(rampAtJump(rampAtJump(ramp, 0.001), 0.0002)?.engraving?.[1]?.travel).toBeCloseTo(0.0042, 12)
+  expect(rampAtJump(ramp, undefined)).toBe(ramp)
+  expect(rampAtJump({ friction: 5e6 }, 0.001)).toEqual({ friction: 5e6 })
 })
 
 it('simulates a load with a jump and the same load jammed into the lands differently, with a ramp', () => {

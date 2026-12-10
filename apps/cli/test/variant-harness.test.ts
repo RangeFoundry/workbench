@@ -2,9 +2,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { type InteriorLoad, interior } from '@rangefoundry/ballistics'
+import { interior } from '@rangefoundry/ballistics'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { neckFriction, startForce, summed } from '../scripts/free-run.mts'
 import {
   compared,
   fallingSteps,
@@ -16,8 +15,8 @@ import {
   validationRun,
 } from '../scripts/variant-harness.mts'
 import { variant as factor } from '../scripts/variants/cartridge-burn-factor.mts'
-import { variant as rampAtJump } from '../scripts/variants/free-run-ramp-at-jump.mts'
 import { type InteriorModel, type Outcome, outcomes, predict } from '../src/evaluate.ts'
+import { freeRuns } from '../src/free-run.ts'
 import type { Records } from '../src/records.ts'
 import type { Row, SourceClass } from '../src/rows.ts'
 import { powderHalfOf } from '../src/split.ts'
@@ -47,6 +46,9 @@ function truth(k = 1): Records {
 }
 
 const planted = truth()
+
+/** The planted records with the ramp at the jump laid over each load, as the rows are printed. */
+const rampTruth: Records = { ...planted, freeRun: freeRuns.ramp }
 
 /** Two sources per class, named so the test can look for them in the log. */
 const sources: [string, SourceClass][] = [
@@ -132,13 +134,14 @@ const unreachable = printed(
     ['308-match', undefined],
     ['307-win', undefined],
   ],
-  rampAtJump.interior,
+  interior,
+  rampTruth,
 ).map((r) => ({ ...r, velocity: r.velocity * 3 }))
 // a source alone prints fp30: held out, its powder has no fit, so none of its rows is scored
 const lone: [string, SourceClass][] = [['source-echo', 'maker-tested']]
 const searched = [
-  ...printed(training, rampAtJump.interior),
-  ...printed(training, rampAtJump.interior, planted, { powder: fp30, by: lone }),
+  ...printed(training, interior, rampTruth),
+  ...printed(training, interior, rampTruth, { powder: fp30, by: lone }),
   ...unreachable,
 ]
 
@@ -191,7 +194,7 @@ describe('the variant harness on rows printed by the free run with the ramp at t
   })
 
   it('validates a finalist once, and no variant the search dropped', async () => {
-    const validation = printed([['308-match', undefined]], rampAtJump.interior)
+    const validation = printed([['308-match', undefined]], interior, rampTruth)
     const data = { values: { rows: [...searched, ...validation], records: planted } }
     await expect(validate(data, modules.energyBroken, 0, log)).rejects.toThrow('did not keep')
     const first = await validate(data, modules.rampAtJump, 0, log)
@@ -220,45 +223,6 @@ describe('the variant harness on worker threads', () => {
         { module: 'free-run-ramp-at-jump.mts', part: 'free-run', sources: 4, scores: { overall: { rows: 48 } } },
       ])
   }, 300_000)
-})
-
-describe('the free-run profiles', () => {
-  const ramp = {
-    friction: 5e6,
-    engraving: [
-      { travel: 0, pressure: 4e7 },
-      { travel: 0.005, pressure: 0 },
-    ],
-  }
-
-  /** The ramp moved to a jump of 1 mm with its start pressure held from 0. */
-  const heldOverJump = {
-    friction: 5e6,
-    engraving: [
-      { travel: 0, pressure: 4e7 },
-      { travel: 0.001, pressure: 4e7 },
-      { travel: 0.006, pressure: 0 },
-    ],
-  }
-
-  it('holds the start force over the jump, and keeps the ramp without a jump above 0', () => {
-    expect(startForce(ramp, 0.001)).toEqual(heldOverJump)
-    expect(startForce(ramp, undefined)).toEqual(ramp)
-    expect(startForce(ramp, -0.001)).toEqual(ramp)
-  })
-
-  it('adds a neck friction falling to 0 over the seating depth, none without a depth', () => {
-    const load = { resistance: ramp, chamber: { boreDiameter: 0.00762, boreArea: 4.7e-5 } } as unknown as InteriorLoad
-    const facts = { cartridge: 'c', jump: 0.001, depth: 0.008, bulletDiameter: 0.00782 }
-    // 1.67 MPa pi 7.82 mm 8 mm / 47 mm2 = 6.983 MPa at shot start
-    expect(neckFriction(load, facts)?.engraving?.map((p) => [p.travel, Math.round(p.pressure)])).toEqual([
-      [0, 46983373],
-      [0.001, 46110451],
-      [0.006, 1745843],
-      [0.008, 0],
-    ])
-    expect(neckFriction(load, { ...facts, depth: 0 })).toEqual(heldOverJump)
-  })
 })
 
 /** Five used rows printing 1000 bar at a model peak pressure of `bar`. */
@@ -367,25 +331,5 @@ describe('compared', () => {
     const r = compared(base, refusing, true)
     expect(r.change.all.refusedByOneOnly).toEqual({ before: 0, after: 1 })
     expect(r.reasons).toContain('refusesRows')
-  })
-})
-
-describe('summed', () => {
-  it('adds a ramp that starts at the jump to a neck friction from 0, with a step where the ramp starts', () => {
-    const ramp = [
-      { travel: 0.002, pressure: 40e6 },
-      { travel: 0.007, pressure: 0 },
-    ]
-    const neck = [
-      { travel: 0, pressure: 6e6 },
-      { travel: 0.01, pressure: 0 },
-    ]
-    expect(summed(ramp, neck).map((p) => [p.travel, Math.round(p.pressure)])).toEqual([
-      [0, 6e6],
-      [0.002 - 1e-9, 4.8e6],
-      [0.002, 44.8e6],
-      [0.007, 1.8e6],
-      [0.01, 0],
-    ])
   })
 })

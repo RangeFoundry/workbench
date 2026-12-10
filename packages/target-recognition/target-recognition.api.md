@@ -72,6 +72,7 @@ export const FACE_LONG: number;
 // @public
 export type FaceFit<F extends PrintedFace = PrintedFace> = FacePlane & {
     face: F;
+    bull?: number;
 };
 
 // @public
@@ -116,6 +117,7 @@ export type FaceSearch<F extends PrintedFace = PrintedFace> = {
     black?: Ellipse;
     ellipses: Ellipse[];
     rings: Ring[];
+    blacks: Point[];
     ranked: Array<{
         id: string;
         name: string;
@@ -193,6 +195,7 @@ export type HoleDetectionInput = {
     polarity?: 'dark' | 'light';
     onProgress?: (done: number) => void;
     face?: FaceLabel | undefined;
+    fliers?: boolean | undefined;
 };
 
 // @public
@@ -365,6 +368,10 @@ export function paperOutline(image: RgbaImage): Point[];
 export interface PrintedFace {
     // (undocumented)
     readonly blackDiameter: FaceLength;
+    readonly bulls?: readonly {
+        readonly x: FaceLength;
+        readonly y: FaceLength;
+    }[] | undefined;
     // (undocumented)
     readonly id: string;
     // (undocumented)

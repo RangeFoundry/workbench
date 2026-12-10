@@ -3,7 +3,6 @@ import {
   boreArea,
   cartridgeBulletDiameterMm,
   cartridgeGrooveDiameterMm,
-  rampAtJump,
   recordBoreArea,
   recordResistance,
 } from '../src/index.ts'
@@ -126,26 +125,4 @@ describe('G1 and Z of a cartridge record', () => {
     expect(cartridgeBulletDiameterMm(none)).toBeUndefined()
     expect(cartridgeGrooveDiameterMm(none)).toBeUndefined()
   })
-})
-
-it('moves an engraving ramp to the jump, to 0 for a bullet jammed into the lands, the friction kept', () => {
-  const ramp = {
-    friction: 5e6,
-    engraving: [
-      { travel: 0, pressure: 4e7 },
-      { travel: 0.004, pressure: 0 },
-    ],
-  }
-  expect(rampAtJump(ramp, 0.001)).toEqual({
-    friction: 5e6,
-    engraving: [
-      { travel: 0.001, pressure: 4e7 },
-      { travel: 0.005, pressure: 0 },
-    ],
-  })
-  expect(rampAtJump(ramp, -0.0005)).toEqual(ramp)
-  // a ladder step moves the run's ramp from the run's jump to its own
-  expect(rampAtJump(rampAtJump(ramp, 0.001), 0.0002)?.engraving?.[1]?.travel).toBeCloseTo(0.0042, 12)
-  expect(rampAtJump(ramp, undefined)).toBe(ramp)
-  expect(rampAtJump({ friction: 5e6 }, 0.001)).toEqual({ friction: 5e6 })
 })

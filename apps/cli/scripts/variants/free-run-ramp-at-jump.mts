@@ -1,10 +1,6 @@
-// #26 (a): the free run as the workbench runs it, the engraving ramp moved to the jump
-import { rampAtJump } from '@rangefoundry/ballistics'
-import { freeRun } from '../free-run.mts'
+// RangeFoundry/workbench#26 (a): the engraving ramp at the jump, only the friction over the free run
+import { interior } from '@rangefoundry/ballistics'
+import { freeRuns } from '../../src/free-run.ts'
 import type { Variant } from '../variant-harness.mts'
 
-export const variant: Variant = {
-  part: 'free-run',
-  parameters: {},
-  interior: freeRun((load, facts) => rampAtJump(load.resistance, facts.jump)),
-}
+export const variant: Variant = { part: 'free-run', parameters: {}, interior, freeRun: freeRuns.ramp }

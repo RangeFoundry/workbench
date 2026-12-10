@@ -207,6 +207,10 @@ No powder's own pressures decide its own values: the factor is shared and the bu
 - It runs with `--exponent family` and `--pressure-sigma`; neither pair has been measured. It does not combine with `--family`.
 - Measured on load tables (exponent 1, the records' resistance, the 5,335 validation rows both runs score), against the record energies: velocity |error| median 4.19 to 3.73 %, P90 11.30 to 11.60 %; pressure median 22.5 to 35.7 %, P90 80.2 to 119.2 % (2,189 rows); 13 powders fitted at the record energies are not fitted with it. The fit reads velocities only, so the prior, not the rows, sets the energy along the direction velocities do not resolve ([identifiability](models/interior-powder-fit.md#identifiability)), and the pressure information of the record energies is lost. The powder records keep their energies.
 
+### Free run to the lands
+
+The load of a row starts the record law's engraving ramp at travel 0, whatever the jump of the seated bullet. Three free-run variants are the candidates (`src/free-run.ts`): the ramp moved to the jump, the resistance at shot start held over the free run, and a neck-friction term over the seating depth. `node apps/cli/scripts/free-run.mts --rows <rows> [--records <dir>]...` fits the burn coefficients under today's load and under each variant, as `fit` does by default, and prints aggregates of the training and the validation split only, with the variant its fixed rule chooses ([research entry](research/interior-free-run-variants.md)). No command calls the variants until those numbers are in.
+
 ### Cross-validation by cartridge
 
 `--folds`, with `fit` or `verify`, scores a fit by grouped cross-validation over the rows of the training and validation splits together, without reading the test split:

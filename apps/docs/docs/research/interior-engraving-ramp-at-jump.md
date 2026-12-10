@@ -45,8 +45,7 @@ Analytic: the 308 Win. test load with typed stand-in ramps, no measurement.
 
 ## Where in the app
 
-- `packages/ballistics/src/interior/bore-resistance.ts` (`rampAtJump`)
-- `apps/web/src/lib/interior-request.ts` (`interiorRequest`)
+- `apps/web/src/lib/interior-request.ts` (`rampAtJump`, `interiorRequest`)
 - `apps/web/src/components/workbench-outcome.ts` (`stepLoad`, `resultNotes`)
 - `apps/web/src/lib/seating-ladder.ts`
 - `apps/web/src/components/seating-preview.tsx` (`seatedReport`)

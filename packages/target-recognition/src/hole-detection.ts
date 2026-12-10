@@ -50,6 +50,8 @@ export type HoleDetectionInput = {
   onProgress?: (done: number) => void
   /** Dark marks on the black area and light marks on the paper are print, so a run drops them. */
   face?: FaceLabel | undefined
+  /** A mark far from the others is a shot, as on a sheet of several faces; absent: only on a face without a region. */
+  fliers?: boolean | undefined
 }
 
 /** The printed face as the detection sees it. */
@@ -348,7 +350,7 @@ function foundOf(
 ): Found {
   return {
     // on a face without a drawn region the region is the face: a flier on it is a shot
-    proposals: toProposals(ctx, marks, holeDiameter, !!ctx.face && !input.region),
+    proposals: toProposals(ctx, marks, holeDiameter, input.fliers ?? (!!ctx.face && !input.region)),
     flagged: [],
     holeDiameter: (holeDiameter * ctx.blockSize) / input.pxPerM / (input.holeScale ?? 1),
   }
@@ -455,7 +457,7 @@ function numeralRoll(face: FaceLabel | undefined, marks: readonly { c: Point }[]
   return (numeral && rollOf(numeral)) ?? (quarter && rollOf(quarter)) ?? 0
 }
 
-/** Most confident first; strays dropped unless `fliers`, where the region is a found face and a flier is a shot. */
+/** Most confident first; strays dropped unless `fliers`, where a flier is a shot. */
 function toProposals(
   ctx: Ctx,
   marks: { shot: HoleProposal; c: Point }[],

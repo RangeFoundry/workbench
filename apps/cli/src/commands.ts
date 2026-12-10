@@ -5,7 +5,7 @@ import { compareKeys, type SourceRecord, sourceRecord } from '@rangefoundry/sche
 import { nth } from '@rangefoundry/statistics'
 import { z } from 'zod'
 import { DataError, ExpectedError, NoInputError, Refusal, UsageError } from './errors.ts'
-import { estimatedNotUsed, type InteriorModel, type Outcome, outcomes } from './evaluate.ts'
+import { type InteriorModel, type Outcome, outcomes } from './evaluate.ts'
 import { fitPowders, notFittedReasons, type PressureKey, priorLines, withFit } from './fit.ts'
 import { foldCount, foldPool, foldSalt, foldSplits, foldsOf } from './folds.ts'
 import {
@@ -651,6 +651,10 @@ const fitPartsOf = (fitted: Fitted) => ({
   ...(fitted && { fit: fitted.summary }),
   ...(fitted && 'screen' in fitted && { screen: fitted.screen }),
 })
+
+/** `run` with each row of an estimated capacity not used, as `estimatedCapacity`. */
+export const estimatedNotUsed = (run: readonly Outcome[]) =>
+  run.map((o): Outcome => (o.estimatedCapacity ? { ...o, prediction: { reason: 'estimatedCapacity' } } : o))
 
 /** The row errors of `scored` and of `estimated`, marked as estimated, in row order. */
 const errorsOf = (scored: readonly Outcome[], estimated: readonly Outcome[]) =>

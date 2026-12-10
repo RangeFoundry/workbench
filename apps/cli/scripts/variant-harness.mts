@@ -9,10 +9,12 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { energyAtTemperature, interior, powderConfidenceRules } from '@rangefoundry/ballistics'
 import { compareKeys } from '@rangefoundry/schema'
 import { nth } from '@rangefoundry/statistics'
-import { classGain, fewestRows, groupsOf, keepsElasticity, pairOutcomes } from '../src/before-after.ts'
+import { fewestRows, groupsOf, keepsElasticity, lowersVelocity, pairOutcomes } from '../src/before-after.ts'
+import { estimatedNotUsed } from '../src/commands.ts'
 import { DataError, ExpectedError, NoInputError, Refusal } from '../src/errors.ts'
-import { estimatedNotUsed, type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
+import { type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
 import { fittedOn } from '../src/fit.ts'
+import type { FreeRun } from '../src/free-run.ts'
 import { groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
 import { builtInName, loadModel, moduleFiles } from '../src/model.ts'
 import { loadRecords, type Records } from '../src/records.ts'
@@ -32,6 +34,8 @@ export interface Variant {
   perCartridge?: boolean
   /** The model the powder fit runs. */
   interior: InteriorModel
+  /** A free run laid over each load the variant runs, as `Records.freeRun`. */
+  freeRun?: FreeRun
   /** After the powder fit of a fold: the model of the fold, fitted to the used outcomes of its own fit rows under the fitted records, and numbers for the log that name no cartridge. */
   fit?: (
     kept: readonly Outcome[],
@@ -260,7 +264,10 @@ function paired(base: readonly Outcome[], candidate: readonly Outcome[]) {
 /** The change of `candidate` against `base` (`groupsOf` of the validation page's before and after, on the rows both used) and the reasons it is no gain: the adoption rule on each of {@link gainClasses} with numbers, the elasticity rule on all rows, and a row the candidate alone refuses. `strict` (validation) needs both classes; the search notes a class without numbers as not judged and needs one. */
 export function compared(base: readonly Outcome[], candidate: readonly Outcome[], strict: boolean) {
   const change = groupsOf(paired(base, candidate))
-  const decided = gainClasses.map((cls) => ({ cls, gain: classGain(change.bySourceClass, cls) }))
+  const decided = gainClasses.map((cls) => {
+    const g = change.bySourceClass[cls]
+    return { cls, gain: lowersVelocity(g?.before.velocity, g?.after.velocity) }
+  })
   const unjudged = decided.flatMap((d) => (d.gain === null ? [d.cls] : []))
   const { before, after } = change.all
   const reasons = [
@@ -314,6 +321,7 @@ const isVariant = (v: Partial<Variant> | undefined): v is Variant =>
   typeof v?.part === 'string' &&
   typeof v.interior === 'function' &&
   (v.fit === undefined || typeof v.fit === 'function') &&
+  (v.freeRun === undefined || typeof v.freeRun === 'function') &&
   typeof v.parameters === 'object' &&
   v.parameters !== null &&
   Object.values(v.parameters).every(Number.isFinite)
@@ -423,7 +431,8 @@ async function runJob(job: Job, data: Data): Promise<JobResult> {
   try {
     const variant = await loadVariant(job.spec)
     id = await variantId(job.spec, variant)
-    const { rows, records } = loaded(data)
+    const { rows, records: read } = loaded(data)
+    const records = variant.freeRun ? { ...read, freeRun: variant.freeRun } : read
     const scored =
       job.stage === 'search'
         ? searchRun(variant, rows, records)

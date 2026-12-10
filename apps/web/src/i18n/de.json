@@ -1186,6 +1186,7 @@
   "Targets need the network: {id} could not be loaded.": "Scheiben brauchen eine Netzwerkverbindung: {id} konnte nicht geladen werden.",
   "Loading the target…": "Scheibe wird geladen…",
   "Centered on the point of aim (or the origin) at the sheet scale.": "Auf den Haltepunkt (oder den Ursprung) zentriert, im Maßstab des Blatts.",
+  "The whole sheet, placed by the face found on the photo: each shot scores on its nearest face. Faces {faces}; sheet total {total}.": "Das ganze Blatt, gelegt nach dem Spiegel, der auf dem Foto gefunden wurde: Jeder Schuss wird auf seinem nächsten Spiegel gewertet. Spiegel {faces}; Summe des Blatts {total}.",
   "Fitted to {count} marks, misfit {misfit}, scale {scale} %.": "An {count} Markierungen angepasst, Abweichung {misfit}, Maßstab {scale} %.",
   "None found": "Keine gefunden",
   "At most 64 marks.": "Höchstens 64 Markierungen.",

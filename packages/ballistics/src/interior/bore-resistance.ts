@@ -122,15 +122,3 @@ export function recordResistance(
   )
   return { resistance, missing }
 }
-
-/** `jump` in m, 0 for a bullet touching or jammed into the lands; the friction stays. */
-export function rampAtJump(
-  resistance: InteriorLoad['resistance'],
-  jump: number | undefined,
-): InteriorLoad['resistance'] {
-  const ramp = resistance?.engraving
-  const first = ramp?.[0]
-  if (!ramp || !first || jump === undefined) return resistance
-  const shift = Math.max(0, jump) - first.travel
-  return { ...resistance, engraving: ramp.map((p) => ({ ...p, travel: p.travel + shift })) }
-}

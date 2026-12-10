@@ -20,6 +20,7 @@ export {
   ringPath,
   scoredHoleDiameter,
   scoreShot,
+  shownFaces,
   usesOwnTenthRule,
 } from '@rangefoundry/shot-groups'
 

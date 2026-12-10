@@ -1433,9 +1433,6 @@ export interface Projectile {
 export const radPerMoa: number;
 
 // @public
-export function rampAtJump(resistance: InteriorLoad['resistance'], jump: number | undefined): InteriorLoad['resistance'];
-
-// @public
 export interface RangeStringEntry {
     group?: string | undefined;
     kind: 'impact' | 'dial';
