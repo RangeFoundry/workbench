@@ -37,7 +37,8 @@ it('a length estimated from other values is low, whoever computed it', () => {
           publisher: 'Example Bullets',
           origin: 'manufacturer' as const,
           kind: 'computed' as const,
-          fields: ['length'],
+          // the data set converter's source for a length and boat tail it estimated together
+          fields: ['length', 'base'],
         },
       ],
     },

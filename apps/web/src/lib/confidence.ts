@@ -108,9 +108,9 @@ export function recordConfidence(
   path: string,
   maker?: string,
 ): Confidence | undefined {
-  // a computed source for the length alone estimates it from the other values; one for a whole record computes them all
+  // a computed length without the mass estimates it from the mass and the other values; one covering the mass computes the whole record
   const estimate = path === 'length' ? lengthEstimate(record) : undefined
-  if (estimate?.fields?.length === 1)
+  if (estimate && !estimate.fields?.includes('mass'))
     return { class: 'low', notes: [estimatedLengthNote, ...(estimate.note ? [verbatim(estimate.note)] : [])] }
   const derived = valueConfidence(record, path, maker)
   const source = derived?.sources[0]

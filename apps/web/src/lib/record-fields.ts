@@ -870,6 +870,8 @@ export function powderStrip(
             label: recordLabels.bulkDensity,
             text: `${p.bulkDensity.value}`,
             numeric: true,
+            // the one card with no table row carries its class here
+            of: 'bulkDensity',
             unit: 'g/cm³',
             ...(p.bulkDensity.raw && { printed: p.bulkDensity.raw }),
           },

@@ -281,7 +281,7 @@ export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator
 
 /** The warnings of the shown step as the page shows them: in its pressure unit, each with its one sentence. */
 export function warningLines(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t'], i18n: I18n) {
-  return [...shownWarnings(ok.body, system, t, i18n), ...derived(ok, t).own]
+  return [...shownWarnings(ok.body, system, t, i18n), ...derived(ok, t).own, ...lowConfidenceWarning(ok, t, i18n)]
 }
 
 /** The cartridge's name when the powder record lists the cartridges its manufacturer names and this one is not among them; a powder without a list says nothing. */
@@ -344,32 +344,35 @@ function temperatureMessage(
   ]
 }
 
-/** The lowest class of the values that drive the peak pressure, naming the value and its source: a warning when low, else a note. */
-function confidenceNotes(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ResultNote[] {
-  if (!ok.confidence) return []
+/** The run's lowest class when low, naming the value and its source: a warning, so the printed sheet carries it too. */
+function lowConfidenceWarning(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ShownWarning[] {
+  if (ok.confidence?.confidence.class !== 'low') return []
   const { input, confidence } = ok.confidence
-  const value = sayLingui(i18n, runInputWords[input])
-  const sources = confidence.notes.map((n) => sayLingui(i18n, n))
-  if (confidence.class !== 'low')
-    return [
-      {
-        kind: 'note',
-        line: t('Lowest confidence of the values that drive the peak pressure: {level}, {value}.', {
-          level: sayLingui(i18n, classWords[confidence.class]),
-          value,
-        }),
-        text: sources.join(' ') || undefined,
-      },
-    ]
   return [
     {
-      kind: 'warning',
-      line: t('Low confidence: {value}.', { value }),
+      code: 'lowConfidence',
+      line: t('Low confidence: {value}.', { value: sayLingui(i18n, runInputWords[input]) }),
       text: [
         t('The peak pressure can be far off.'),
-        ...sources,
+        ...confidence.notes.map((n) => sayLingui(i18n, n)),
         t("Measure the value or check it against the maker's current publication."),
       ].join(' '),
+    },
+  ]
+}
+
+/** The run's lowest class when medium or high, naming the value and its source. */
+function confidenceNote(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ResultNote[] {
+  if (!ok.confidence || ok.confidence.confidence.class === 'low') return []
+  const { input, confidence } = ok.confidence
+  return [
+    {
+      kind: 'note',
+      line: t('Lowest confidence of the values that drive the peak pressure: {level}, {value}.', {
+        level: sayLingui(i18n, classWords[confidence.class]),
+        value: sayLingui(i18n, runInputWords[input]),
+      }),
+      text: confidence.notes.map((n) => sayLingui(i18n, n)).join(' ') || undefined,
     },
   ]
 }
@@ -406,7 +409,7 @@ export function resultNotes(
       text: w.line ? w.text : undefined,
       field: warningField(w.code),
     })),
-    ...confidenceNotes(ok, t, i18n),
+    ...confidenceNote(ok, t, i18n),
     ...(ok.unlisted
       ? [
           {

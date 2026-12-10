@@ -69,7 +69,7 @@ A source's class follows from its kind (its own `kind`, else the record's) and i
 
 - A source lowers that class with `lowered`: `{ class, reason }`, `class` `medium` or `low`, the reason in words ("lot unknown", "sources disagree beyond their tolerance", "assumed, none found"). `high` is no value of `lowered`, so nothing raises a class above what kind and origin give.
 - A value's sources are those whose `fields` name it or a path above it, and those without `fields`. A group of values (such as `interior`) also takes the sources of a path below it. Its class is the lowest of theirs (`valueConfidence`). The maker of a case capacity is its `caseManufacturer`.
-- A bullet length that a `computed` source for the length alone estimates from other values (mass, diameter, type), as the data set converter writes it, is `low` (`recordConfidence` in `apps/web/src/lib/confidence.ts`).
+- A bullet length that a `computed` source estimates from other values (mass, diameter, type), one whose `fields` name the length but not the mass, is `low` (`recordConfidence` in `apps/web/src/lib/confidence.ts`).
 - A value derived from others is never above the lowest of its inputs (`lowestConfidence`), and a derived, computed or fitted value is at most `medium`.
 - `data:validate` refuses a value of a bullet, powder, cartridge, case or case capacity that no source supports, so its class cannot be derived, and a `lowered` class that is not below the class kind and origin give (`checkConfidence` in `packages/catalog/src/confidence.ts`). The check runs on the records as read, with each cited source record resolved, as the `lowered` check needs the origin of the cited source record. The schema checks only the shape of `lowered`.
 
