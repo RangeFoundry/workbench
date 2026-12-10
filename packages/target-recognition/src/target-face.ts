@@ -79,6 +79,8 @@ const BULL_REACH = 0.25
 const MAX_TURN = Math.PI / 4
 /** The other faces may correct the scale of the one face's rings by this share at most: those are within about 1 %. */
 const MAX_RESCALE = 0.05
+/** Each face matched lies within this share of the black diameter of where the turn and scale lay it: a sheet turned a quarter on the photo misses by more. */
+const BULL_FIT = 0.025
 
 function toImageEllipse(grid: Grid, e: Ellipse): Ellipse {
   const c = gridToImage(grid, { x: e.centreX, y: e.centreY })
@@ -555,14 +557,14 @@ function placedOnSheet<F extends PrintedFace>(fit: FaceFit<F>, blacks: readonly 
   }
 }
 
-/** The bull of the face at `toFace` (image px to face mm) and the counter-clockwise turn of the sheet on the face plane, rad: the bull whose offsets to the other bulls, turned, meet the most other black areas; undefined without bulls, without another face seen, or when two bulls meet as many. */
+/** The bull of the face at `toFace` (image px to face mm) and the counter-clockwise turn of the sheet on the face plane, rad: the bull whose offsets to the other bulls, turned, meet the most other black areas; undefined without two bulls, without another face seen, or when two bulls meet as many. */
 function sheetOf(
   face: PrintedFace,
   toFace: Matrix,
   blacks: readonly Point[],
 ): { bull: number; turn: number; scale: number } | undefined {
   const bulls = face.bulls?.map((b) => ({ x: b.x.value, y: b.y.value })) ?? []
-  if (bulls.length < 2) return bulls.length ? { bull: 0, turn: 0, scale: 1 } : undefined
+  if (bulls.length < 2) return undefined
   const reach = BULL_REACH * face.blackDiameter.value
   const seen = blacks.map((p) => applyMatrix(toFace, p)).filter((q) => Math.hypot(q.x, q.y) > reach)
   const own = bulls.map((b) =>
@@ -570,24 +572,23 @@ function sheetOf(
       bulls.map((o) => ({ x: o.x - b.x, y: o.y - b.y })).filter((o) => o.x || o.y),
       seen,
       reach,
+      BULL_FIT * face.blackDiameter.value,
     ),
   )
   const most = Math.max(...own.map((o) => o?.count ?? 0))
   const top = own.flatMap((o, bull) => (o && o.count === most ? [{ bull, ...o }] : []))
   const [found] = top
-  // a refinement past the limits is a black area taken for a face
-  if (top.length !== 1 || !found || Math.abs(found.turn) > MAX_TURN || Math.abs(found.scale - 1) > MAX_RESCALE)
-    return undefined
-  return { bull: found.bull, turn: found.turn, scale: found.scale }
+  return top.length === 1 && found ? { bull: found.bull, turn: found.turn, scale: found.scale } : undefined
 }
 
-/** The turn within `MAX_TURN` that lays the most `offsets` on black areas `seen`, refined by least squares over them. */
+/** The turn within `MAX_TURN` that lays the most `offsets` on black areas `seen`, refined by least squares over them; each within `fit` of its area after the refinement, the least misfit first on a tie. */
 function bestTurn(
   offsets: readonly Point[],
   seen: readonly Point[],
   reach: number,
-): { turn: number; scale: number; count: number } | undefined {
-  let best: { turn: number; scale: number; count: number } | undefined
+  fit: number,
+): { turn: number; scale: number; count: number; misfit: number } | undefined {
+  let best: { turn: number; scale: number; count: number; misfit: number } | undefined
   // each black area at the distance of an offset proposes the turn that lays the offset on it
   for (const q of seen)
     for (const o of offsets) {
@@ -595,20 +596,32 @@ function bestTurn(
       const turn = Math.atan2(Math.sin(d), Math.cos(d))
       if (Math.abs(turn) > MAX_TURN || Math.abs(Math.hypot(q.x, q.y) - Math.hypot(o.x, o.y)) > reach) continue
       const pairs = turnedPairs(offsets, seen, turn, reach)
-      if (pairs.length && (!best || pairs.length > best.count)) best = { ...pairsTurn(pairs), count: pairs.length }
+      if (!pairs.length) continue
+      const refined = pairsTurn(pairs)
+      const misfit = Math.max(...pairs.map(([u, v]) => distance(turnedBy(u, refined.turn, refined.scale), v)))
+      // a refinement past the limits is a black area taken for a face
+      if (Math.abs(refined.turn) > MAX_TURN || Math.abs(refined.scale - 1) > MAX_RESCALE || misfit > fit) continue
+      if (!best || pairs.length > best.count || (pairs.length === best.count && misfit < best.misfit))
+        best = { ...refined, count: pairs.length, misfit }
     }
   return best
 }
 
-/** Each offset that, turned by `turn`, lies within `reach` of a black area, with that area. */
+/** Each offset that, turned by `turn`, lies within `reach` of a black area, with the nearest such area. */
 function turnedPairs(offsets: readonly Point[], seen: readonly Point[], turn: number, reach: number): [Point, Point][] {
-  const [c, s] = [Math.cos(turn), Math.sin(turn)]
   return offsets.flatMap((u): [Point, Point][] => {
-    const t = { x: c * u.x - s * u.y, y: s * u.x + c * u.y }
-    const v = seen.find((w) => Math.hypot(w.x - t.x, w.y - t.y) < reach)
-    return v ? [[u, v]] : []
+    const t = turnedBy(u, turn, 1)
+    const v = seen.reduce<Point | undefined>((n, w) => (!n || distance(w, t) < distance(n, t) ? w : n), undefined)
+    return v && distance(v, t) < reach ? [[u, v]] : []
   })
 }
+
+const turnedBy = (u: Point, turn: number, scale: number): Point => ({
+  x: scale * (Math.cos(turn) * u.x - Math.sin(turn) * u.y),
+  y: scale * (Math.sin(turn) * u.x + Math.cos(turn) * u.y),
+})
+
+const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y)
 
 /** The turn and scale that lay the first points of the pairs on their second, least squares (2-D Procrustes). */
 function pairsTurn(pairs: readonly [Point, Point][]): { turn: number; scale: number } {

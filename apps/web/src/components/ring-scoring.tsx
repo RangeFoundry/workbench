@@ -496,7 +496,7 @@ function pickFace(
   setFace: SetFace,
   setFederation: (f: string | undefined) => void,
 ) {
-  // a face of the discipline: the event of its mapping, the same face keeps its marks
+  // a face of the discipline: the event of its mapping, the same face keeps its marks and bull
   const m = ofDiscipline.find((x) => x.face === id)
   if (m) {
     setFace((x) => ({ id, event: m.event, ...sameFace(x, id) }))
@@ -516,12 +516,12 @@ function pickFace(
     )
 }
 
-/** A discipline chosen in Discipline: its face and event; the same face keeps its marks. */
+/** A discipline chosen in Discipline: its face and event; the same face keeps its marks and bull. */
 function pickDiscipline(v: string | null, mappings: FederationData['mappings'], setFace: SetFace) {
   const picked = v && disciplineChoice(v, mappings)
   if (!picked) return
   const { id, event } = picked
-  // the same face keeps its marks, as a change of Event does
+  // the same face keeps its marks and bull, as a change of Event does
   setFace((x) => ({ id, event, ...sameFace(x, id) }))
 }
 

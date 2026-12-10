@@ -41,11 +41,22 @@ export function calibrateSheetOnFace(
     references: [faceReference(found)],
     targetRotation: 0,
     targetOrigin: { x: found.centre.x, y: found.centre.y },
-    groups: sheet.groups.map((g) => (g.id === groupId ? groupFaceChoice(g, found, scope) : g)),
+    groups: sheet.groups.map((g) => (g.id === groupId ? groupFaceChoice(withoutBull(g), found, scope) : withoutBull(g))),
   }
 }
 
-/** `sheet` calibrated on a detected reference object (coin, ID-1 card, cartridge or mm ruler); groups keep their face. */
+/** `sheet` with every group's bull dropped: a bull holds only while the origin and axes are those of its face. */
+export function withoutBulls(sheet: TargetSheet): TargetSheet {
+  return { ...sheet, groups: sheet.groups.map(withoutBull) }
+}
+
+function withoutBull(g: ShotGroup): ShotGroup {
+  if (g.face?.bull === undefined) return g
+  const { bull: _, ...face } = g.face
+  return { ...g, face }
+}
+
+/** `sheet` calibrated on a detected reference object (coin, ID-1 card, cartridge or mm ruler); groups keep their face, without its bull. */
 export function calibrateSheetOnObject(
   sheet: TargetSheet,
   object: Pick<ReferenceObjectFit, 'centre' | 'calibration'>,
@@ -75,7 +86,7 @@ export function calibrateSheetOnObject(
       ? uprightRotation(reference.corners, reference.width, reference.height, object.centre)
       : 0
   return {
-    ...sheet,
+    ...withoutBulls(sheet),
     references: [reference],
     targetRotation,
     targetOrigin: { x: object.centre.x, y: object.centre.y },
@@ -117,10 +128,7 @@ function faceReference(found: FoundFace): TargetSheet['references'][number] {
 function groupFaceChoice(g: ShotGroup, found: FoundFace, scope: FaceScope): ShotGroup {
   if (found.id === undefined) return g
   const bull = found.bull === undefined ? {} : { bull: found.bull }
-  if (g.face?.id === found.id && !found.event) {
-    const { bull: _, ...kept } = g.face
-    return { ...g, face: { ...kept, ...bull } }
-  }
+  if (g.face?.id === found.id && !found.event) return { ...g, face: { ...g.face, ...bull } }
   const mappings = scope.data?.mappings ?? []
   const discipline = mappingOf(mappings, g.face)?.discipline
   const kept = mappings.find((m) => m.discipline === discipline && m.face === found.id)?.event
@@ -151,7 +159,7 @@ export function faceGeometry(o: {
   const choice = group?.face
   if (!toTarget || !group || !choice || !record || record.id !== choice.id) return undefined
   // a sheet placed whole: the run searches every face of the photo
-  if (!choice.marks && choice.bull !== undefined) return undefined
+  if (!choice.marks && choice.bull !== undefined && record.bulls?.[choice.bull]) return undefined
   const outer = nth(record.rings, 0).diameter.value / 2
   const size = toSi('length', 2 * outer)
   const onFace = sheet.references.some(

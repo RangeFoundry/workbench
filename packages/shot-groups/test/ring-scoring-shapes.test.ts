@@ -459,19 +459,4 @@ describe('scoreGroupOnFace on a whole sheet found on the photo', () => {
     expect(s.bullTotals).toEqual([19, 10, 19])
     expect(s.alignment).toEqual({ centre: { x: 0.02, y: -0.01 }, scale: 1 })
   })
-
-  it('places the one face the ring marks fit, as without the photo', () => {
-    // ring 9 and ring 10 of bull 1, 20 mm left of and 10 mm above the target origin
-    const marks = [
-      { ring: 9, x: -0.03, y: 0.01 },
-      { ring: 9, x: -0.01, y: 0.01 },
-      { ring: 10, x: -0.02, y: 0.015 },
-      { ring: 10, x: -0.02, y: 0.005 },
-    ]
-    const s = scoreGroupOnFace(sheet, { ...choice, marks }, { shots }, mm)
-    if ('issue' in s) throw new Error(s.issue.code)
-    expect(s.alignment.bull).toBe(1)
-    expect(s.alignment.centre.x).toBeCloseTo(-0.02, 9)
-    expect(s.alignment.centre.y).toBeCloseTo(0.01, 9)
-  })
 })

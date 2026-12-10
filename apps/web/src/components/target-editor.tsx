@@ -96,7 +96,7 @@ import { translateMessage } from '../lib/core-messages.ts'
 import { photoGuide } from '../lib/docs-url.ts'
 import { errorText } from '../lib/error-text.ts'
 import { isFaceId } from '../lib/face-records.ts'
-import { calibrateSheetOnFace, calibrateSheetOnObject } from '../lib/face-sheet.ts'
+import { calibrateSheetOnFace, calibrateSheetOnObject, withoutBulls } from '../lib/face-sheet.ts'
 import { typedFieldValue } from '../lib/field-spec.ts'
 import { clickOptions, freeId } from '../lib/firearm.ts'
 import { type Interval, keyReadouts, readouts, statLines } from '../lib/group-readouts.ts'
@@ -3849,7 +3849,7 @@ export function TargetEditor({
   /** Adds a scale reference (a rectangle replaces the one before); shots stay on the photo. */
   function pushReference(ref: CalibrationReference) {
     const next = {
-      ...sheet,
+      ...withoutBulls(sheet),
       references: [...sheet.references.filter((x) => ref.kind !== 'rectangle' || x.kind !== 'rectangle'), ref],
     }
     if (next.references.length > 20)
@@ -3886,7 +3886,7 @@ export function TargetEditor({
   function onPoint(p: Point) {
     if (detect.onPoint(p) || score.onPoint(p)) return
     if (tool === 'origin') {
-      applyCal((s) => ({ ...s, targetOrigin: p }))
+      applyCal((s) => ({ ...withoutBulls(s), targetOrigin: p }))
       return startTool('select')
     }
     if (tool === 'aim') {

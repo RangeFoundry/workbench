@@ -604,4 +604,12 @@ describe('findFace on a photo of a whole sheet of faces', () => {
         expect(Math.hypot(at.x - truth.x, at.y - truth.y)).toBeLessThan(1.5 * pxPerMm)
       }
     })
+
+  it('leaves the bull unknown on a sheet turned a quarter, whose faces nearly repeat', () => {
+    const pxPerMm = 1.5
+    const camera = { width: W, height: H, pxPerMm, roll: 90, depth: 5 }
+    const { image } = render({ face: z19, bulls: true, camera, line: 2.2 / pxPerMm, noise: 2 })
+    const fit = defined(findFace(image, [z19]).fits[0])
+    expect(fit.bull).toBeUndefined()
+  })
 })

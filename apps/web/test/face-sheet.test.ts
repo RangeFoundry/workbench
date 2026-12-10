@@ -127,6 +127,13 @@ describe('faceSheet', () => {
     const { id: _, ...plane } = found
     const typed = calibrateSheetOnFace(sheet([group('g1', own)]), 'g1', plane)
     expect(defined(typed.groups[0]).face).toEqual(own)
+    // a bull holds only on its own calibration: a typed diameter drops it, a new face fit gives the active group its own
+    expect(defined(calibrateSheetOnFace(sheet([group('g1', { ...own, bull: 2 })]), 'g1', plane).groups[0]).face).toEqual(own)
+    const placed = calibrateSheetOnFace(sheet([group('g1', own), group('g2', { ...own, bull: 2 })]), 'g1', {
+      ...found,
+      bull: 1,
+    })
+    expect(placed.groups.map((g) => g.face)).toEqual([{ ...own, bull: 1 }, own])
     // earlier references go: the rectangle carries the scale
     const line = {
       kind: 'line' as const,
