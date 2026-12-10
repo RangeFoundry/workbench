@@ -159,9 +159,10 @@ describe('the variant harness on rows printed by the free run with the ramp at t
   const log = join(mkdtempSync(join(tmpdir(), 'cli-harness-')), 'search-log.json')
   let entries: LogEntry[] = []
 
+  // the baseline and nine modules, each refitted per held-out source, take minutes on a CI runner under coverage
   beforeAll(async () => {
     entries = (await search({ values: { rows: searched, records: planted } }, Object.values(modules), 0, log)).entries
-  }, 300_000)
+  }, 900_000)
 
   it('scores the training rows only, keeps the ramp at the jump against the baseline, and runs each variant', async () => {
     // 3 cartridges, 4 charges, 4 sources of fp40: no validation or test row, no row of the lone fp30 source
