@@ -653,7 +653,7 @@ const fitPartsOf = (fitted: Fitted) => ({
 })
 
 /** `run` with each row of an estimated capacity not used, as `estimatedCapacity`. */
-const estimatedNotUsed = (run: readonly Outcome[]) =>
+export const estimatedNotUsed = (run: readonly Outcome[]) =>
   run.map((o): Outcome => (o.estimatedCapacity ? { ...o, prediction: { reason: 'estimatedCapacity' } } : o))
 
 /** The row errors of `scored` and of `estimated`, marked as estimated, in row order. */
