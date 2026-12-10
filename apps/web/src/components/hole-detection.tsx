@@ -224,8 +224,11 @@ export function useHoleDetection({
   const runMeasured = useRef(false)
   /** The group as last rendered: a run's reply sees the shots placed while it ran. */
   const shownGroup = useRef(group)
+  /** The tool as last rendered: a run's reply keeps a tool the user picked while it ran. */
+  const shownTool = useRef(tool)
   useEffect(() => {
     shownGroup.current = group
+    shownTool.current = tool
   })
   /** The requested hole size of the last run (source and m) and the size it used, m: another request that changes the size used detects again. */
   const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
@@ -440,7 +443,7 @@ export function useHoleDetection({
     setFlagged(m.flagged)
     setResult(true)
     // a tap on the photo adds a missed hole
-    if (tool === 'select') startTool('shot')
+    if (shownTool.current === 'select' || shownTool.current === 'delete') startTool('shot')
     say(
       (_, i18n) =>
         `${i18n._('holeDetection.shotsFoundUnsure', { count: list.length, unsure: unsure.length }, { message: '{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole.', formats: ungrouped })}${list.length < clear.length ? ` ${i18n._({ id: 'targetEditor.groupHoldsMost1000', message: 'A group holds at most 1000 shots.' })}` : ''}${flaggedNote(m.flagged, i18n)}`,

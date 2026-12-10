@@ -202,6 +202,9 @@ msgstr "{count, plural, one {Add # round to the round count of {name}?} other {A
 msgid "userData.moreProblems"
 msgstr "{count, plural, one {and # more problem} other {and # more problems}}"
 
+msgid "targetEditor.clearShotsOf"
+msgstr "{count, plural, one {Delete the shot of {name}?} other {Delete all # shots of {name}?}}"
+
 msgid "recordSources.lead"
 msgstr "{count, plural, one {Facts as {publishers} publishes them. {publishers} has not reviewed this record; its terms apply.} other {Facts as {publishers} publish them. They have not reviewed this record; their terms apply.}}"
 
@@ -706,6 +709,12 @@ msgstr "Add"
 msgid "log.add"
 msgstr "Add"
 
+msgid "targetEditor.add"
+msgstr "Add"
+
+msgid "targetEditor.addShotsActive"
+msgstr "Add ({key}): add shots to the active group by click or tap"
+
 msgid "powderDesigner.sourceCartridges"
 msgstr "Add a source that gives the cartridges the powder is listed for."
 
@@ -747,6 +756,9 @@ msgstr "Add series"
 
 msgid "targetEditor.addShot"
 msgstr "Add shot"
+
+msgid "shortcuts.action.addShots"
+msgstr "Add shots"
 
 msgid "events.addStage"
 msgstr "Add stage"
@@ -1780,6 +1792,9 @@ msgstr "Clear"
 msgid "facetFilters.clear"
 msgstr "Clear all"
 
+msgid "targetEditor.clearAll"
+msgstr "Clear all"
+
 msgid "states.clearFilters"
 msgstr "Clear filters"
 
@@ -1809,6 +1824,9 @@ msgstr "Click a hole to add a shot to the active group."
 
 msgid "targetEditor.clickBothEndsKnown"
 msgstr "Click both ends of a known length."
+
+msgid "targetEditor.clickShotDelete"
+msgstr "Click or tap a shot to delete it, or drag a box around shots of the active group."
 
 msgid "holeDetection.clickCornersRegionClick"
 msgstr "Click the corners of the region; click the last one again (Enter twice) to close it. {count, decimal} points. Esc cancels."
@@ -2206,6 +2224,9 @@ msgstr "Delete"
 msgid "targetEditor.delete"
 msgstr "Delete"
 
+msgid "targetEditor.deleteShotsBox"
+msgstr "Delete ({key}): remove a shot by click or tap, or the shots of the active group in a box you drag"
+
 msgid "events.delete"
 msgstr "Delete {name}"
 
@@ -2232,6 +2253,9 @@ msgstr "Delete sheet"
 
 msgid "targetEditor.deleteShot"
 msgstr "Delete shot {n}"
+
+msgid "shortcuts.action.deleteShots"
+msgstr "Delete shots"
 
 msgid "targetEditor.deleteActiveGroupUndo"
 msgstr "Delete the active group; Undo brings it back"
@@ -2552,7 +2576,7 @@ msgid "targetEditor.compassE"
 msgstr "E"
 
 msgid "targetEditor.eachGroupSPoint"
-msgstr "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select."
+msgstr "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it in Move mode."
 
 msgid "log.edit"
 msgstr "Edit"
@@ -2562,6 +2586,9 @@ msgstr "Edit entry"
 
 msgid "events.edit"
 msgstr "Edit event"
+
+msgid "targetEditor.editMode"
+msgstr "Edit mode"
 
 msgid "federationRecord.column.edition"
 msgstr "Edition"
@@ -4292,8 +4319,17 @@ msgstr "More tools"
 msgid "firearmFields.mounted"
 msgstr "Mounted on"
 
+msgid "targetEditor.move"
+msgstr "Move"
+
+msgid "targetEditor.moveDragShotsPoints"
+msgstr "Move ({key}): drag shots, points of aim and reference points; Shift and a click selects more shots; drag the background to pan"
+
 msgid "photoQuality.fix.moveCloser"
 msgstr "Move closer so the target fills more of the frame, or use the full resolution of the camera."
+
+msgid "shortcuts.action.moveShots"
+msgstr "Move shots"
 
 msgid "targetDesigner.belowOuterRing"
 msgstr "must be below the ring outside it"
@@ -6284,17 +6320,11 @@ msgstr "Sectional density, computed: mass over diameter squared."
 msgid "directoryTable.select"
 msgstr "Select"
 
-msgid "targetEditor.select"
-msgstr "Select"
-
 msgid "directoryTable.selectRow"
 msgstr "Select {name}"
 
 msgid "safety.confirm"
 msgstr "Select I accept to accept this notice and continue."
-
-msgid "targetEditor.selectDragShotsPoints"
-msgstr "Select: drag shots, points of aim and reference points; drag the background to pan"
 
 msgid "disciplines.rule.semiAutomatic"
 msgstr "semi automatic"
@@ -6392,9 +6422,6 @@ msgstr "Short gun"
 msgid "sessionSummary.shot"
 msgstr "Shot"
 
-msgid "targetEditor.shot"
-msgstr "Shot"
-
 msgid "targetEditor.shotAxis"
 msgstr "Shot {n} {axis}"
 
@@ -6409,9 +6436,6 @@ msgstr "Shot mark diameter; the bullet diameter centers a mark on a torn hole. E
 
 msgid "powderTune.shotVelocities"
 msgstr "Shot velocities ({unit})"
-
-msgid "targetEditor.shotAddShotsActive"
-msgstr "Shot: add shots to the active group by click or tap"
 
 msgid "burnRate.unfit.shotgun"
 msgstr "Shotgun powders: the maker states shotgun use only, and the app computes metallic cartridges."
@@ -7465,9 +7489,6 @@ msgstr "Too many bullets."
 msgid "bulletPhoto.tool"
 msgstr "Tool"
 
-msgid "targetEditor.tool"
-msgstr "Tool"
-
 msgid "sections.tools"
 msgstr "Tools"
 
@@ -7584,6 +7605,9 @@ msgstr "Undo"
 
 msgid "targetEditor.undoShortcut"
 msgstr "Undo ({shortcut})"
+
+msgid "targetEditor.undoBringsBack"
+msgstr "Undo brings them back."
 
 msgid "events.undoOfFailed"
 msgstr "Undo of {name} failed: {reason}"
