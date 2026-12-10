@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.1](https://github.com/RangeFoundry/workbench/compare/importers-v0.1.0...importers-v0.1.1) (2026-12-10)
+
+
+### Features
+
+* **importers:** read LabRadar classic and LX exports ([#137](https://github.com/RangeFoundry/workbench/issues/137)) ([41aa903](https://github.com/RangeFoundry/workbench/commit/41aa903215c7addef943a8b40563a4708b1a6df6))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @rangefoundry/schema bumped to 0.1.1
+    * @rangefoundry/statistics bumped to 0.1.1
+
 ## [0.1.0](https://github.com/RangeFoundry/workbench/compare/importers-v0.0.7...importers-v0.1.0) (2026-12-02)
 
 
