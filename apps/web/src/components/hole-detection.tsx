@@ -20,7 +20,7 @@ import {
   type TargetSource,
 } from '@rangefoundry/target-recognition'
 import { ChevronDown, RotateCcw, RotateCw, X } from 'lucide-react'
-import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useRef, useState } from 'react'
+import { type Dispatch, type ReactNode, type Ref, type SetStateAction, useEffect, useRef, useState } from 'react'
 import { storedPhoto } from '@/platform/user-store.ts'
 import { linguiOf, loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import type { LinguiSay } from '../i18n/translate.ts'
@@ -203,6 +203,7 @@ export function useHoleDetection({
   const [scaleObject, setScaleObject] = useState<ReferenceObjectFit>()
   /** The chip whose change menu is open. */
   const [menu, setMenu] = useState<Menu>()
+  const targetChip = useRef<HTMLButtonElement>(null)
   /** What the face search found on this photo (photo px), for the choice and the fallback. */
   const [found, setFound] = useState<FaceSearch<TargetFace>>()
   /** The record of the active group's face, for the label the detection takes. */
@@ -918,7 +919,15 @@ export function useHoleDetection({
     })
     return (
       <div className="detect-chips" data-detect-result={result ? '' : undefined}>
-        <Chip {...chip} id="target" label={first.label} value={first.value} note={first.note} warn={first.warn}>
+        <Chip
+          {...chip}
+          ref={targetChip}
+          id="target"
+          label={first.label}
+          value={first.value}
+          note={first.note}
+          warn={first.warn}
+        >
           {first.object && first.object.choices.length > 1 && (
             <ReferenceObjectChoices object={first.object} onPick={pickObjectChoice} />
           )}
@@ -1069,7 +1078,17 @@ export function useHoleDetection({
     addedPhoto.current = id
   }
 
-  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded }
+  /** Opens the target chip's change menu; undefined while no chips show. */
+  const openTarget =
+    group && sheet.photo
+      ? () => {
+          // the focus scrolls the chip into view (a phone scrolls it away) and is where the menu returns it
+          targetChip.current?.focus()
+          setMenu('target')
+        }
+      : undefined
+
+  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded, openTarget }
 }
 
 /** The caliber classes of the group's target with the user's own cartridges, and the class picked; `classes` is undefined while they load. */
@@ -1811,6 +1830,7 @@ function RegionRow({
 
 /** A value of the result above the photo; its menu changes it. */
 function Chip({
+  ref,
   id,
   menu,
   setMenu,
@@ -1820,6 +1840,7 @@ function Chip({
   warn,
   children,
 }: {
+  ref?: Ref<HTMLButtonElement>
   id: Menu
   menu: Menu | undefined
   setMenu: Dispatch<SetStateAction<Menu | undefined>>
@@ -1844,6 +1865,7 @@ function Chip({
     >
       <Popover.Target>
         <Button
+          ref={ref}
           size={controlSize.row.button}
           variant="default"
           fullWidth

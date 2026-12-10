@@ -1337,9 +1337,40 @@ function ShotsPanel({ ed }: { ed: Ed }) {
   )
 }
 
+/** The active group's score; without one, why and the target chip, which shows while the photo's chips do. */
+function ScoreRow({ ed }: { ed: Ed }) {
+  const { group, groupScore, score, detect } = ed
+  const { i18n } = useLingui()
+  if (!group?.face && !detect.openTarget) return null
+  return (
+    <Table.Tr>
+      <Table.Th
+        scope="row"
+        title={`${i18n._({ id: 'targetEditor.sumRingValuesIncluded', message: 'Sum of the ring values of the included shots; decimal sum in brackets.' })}${groupScore?.usesOwnTenthRule ? ` ${score.ownRuleNote}` : ''}`}
+      >
+        {i18n._({ id: 'targetEditor.score', message: 'Score' })}
+      </Table.Th>
+      <Table.Td colSpan={3}>
+        {groupScore ? (
+          `${plainNumber(groupScore.score.total)}${groupScore.score.decimalTotal !== undefined ? ` (${fixedNumber(groupScore.score.decimalTotal, 1)})` : ''}`
+        ) : (
+          <Group gap="xs">
+            {score.status}
+            {detect.openTarget && (
+              <Button size={controlSize.row.button} variant="default" onClick={detect.openTarget}>
+                {i18n._({ id: 'holeDetection.target', message: 'Target' })}
+              </Button>
+            )}
+          </Group>
+        )}
+      </Table.Td>
+    </Table.Tr>
+  )
+}
+
 /** The statistics of the active group: score, key values, offset and the clicks to the point of aim. */
 function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
-  const { group, stats, system, groupScore, score, keyValues, optic, options, opticChoice, setOpticChoice, click } = ed
+  const { group, stats, system, groupScore, keyValues, optic, options, opticChoice, setOpticChoice, click } = ed
   const { t } = useTranslation()
   const { i18n } = useLingui()
   if (!group || !stats) return null
@@ -1392,38 +1423,24 @@ function StatsPanel({ ed, brief = ed.compact }: { ed: Ed; brief?: boolean }) {
                 : plainNumber(stats.shotCount)}
             </Table.Td>
           </Table.Tr>
+          <ScoreRow ed={ed} />
           {group.face && (
-            <>
-              <Table.Tr>
-                <Table.Th
-                  scope="row"
-                  title={`${i18n._({ id: 'targetEditor.sumRingValuesIncluded', message: 'Sum of the ring values of the included shots; decimal sum in brackets.' })}${groupScore?.usesOwnTenthRule ? ` ${score.ownRuleNote}` : ''}`}
-                >
-                  {i18n._({ id: 'targetEditor.score', message: 'Score' })}
-                </Table.Th>
-                <Table.Td colSpan={3}>
-                  {groupScore
-                    ? `${plainNumber(groupScore.score.total)}${groupScore.score.decimalTotal !== undefined ? ` (${fixedNumber(groupScore.score.decimalTotal, 1)})` : ''}`
-                    : i18n._({ id: 'targetEditor.notAvailable', message: 'n/a' })}
-                </Table.Td>
-              </Table.Tr>
-              <Table.Tr>
-                <Table.Th
-                  scope="row"
-                  title={i18n._({
-                    id: 'targetEditor.innerTensXAmong',
-                    message: 'Inner tens (X) among the included shots.',
-                  })}
-                >
-                  {i18n._({ id: 'targetEditor.innerTens', message: 'Inner tens' })}
-                </Table.Th>
-                <Table.Td colSpan={3}>
-                  {groupScore
-                    ? plainNumber(groupScore.score.innerTenCount)
-                    : i18n._({ id: 'targetEditor.notAvailable', message: 'n/a' })}
-                </Table.Td>
-              </Table.Tr>
-            </>
+            <Table.Tr>
+              <Table.Th
+                scope="row"
+                title={i18n._({
+                  id: 'targetEditor.innerTensXAmong',
+                  message: 'Inner tens (X) among the included shots.',
+                })}
+              >
+                {i18n._({ id: 'targetEditor.innerTens', message: 'Inner tens' })}
+              </Table.Th>
+              <Table.Td colSpan={3}>
+                {groupScore
+                  ? plainNumber(groupScore.score.innerTenCount)
+                  : i18n._({ id: 'targetEditor.notAvailable', message: 'n/a' })}
+              </Table.Td>
+            </Table.Tr>
           )}
           {keyValues
             .filter((r) => !brief || keyReadouts.includes(r.key))
