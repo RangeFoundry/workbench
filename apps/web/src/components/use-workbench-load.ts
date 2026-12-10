@@ -1416,6 +1416,15 @@ function specsGiven(
   return Object.fromEntries(Object.entries(given).filter(([key]) => typedSpec(typed, key as SpecKey) === undefined))
 }
 
+/** Pa: `yours` the Pmax the user typed, else their cartridge design's, the run's limit in place of the sheet's; `shown` theirs, else the sheet's. */
+function pmaxesOf(
+  spec: { typed: Fields; values: { pmax?: number | undefined } },
+  design: UserCartridgeView | undefined,
+) {
+  const yours = typedSpec(spec.typed, 'pmax') ?? (design && designPmax(design.data))
+  return { yours, shown: yours ?? spec.values.pmax }
+}
+
 /** The bulk density the powder record gives, else the one its link carried, SI. */
 const recordBulkDensity = (
   chosen: { bulkDensity?: { value: number } | undefined } | undefined,
@@ -3499,10 +3508,9 @@ export function useWorkbenchState() {
     caseLength: l3.mm,
     bulkDensity: recordBulkDensity(chosenPowder, linkedPowder),
   })
-  /** The Pmax the user typed, else the one their cartridge design gives, Pa: the run's limit in place of the sheet's. */
-  const yourPmax = typedSpec(spec.typed, 'pmax') ?? (cartridgeDesign && designPmax(cartridgeDesign.data))
-  /** The Pmax a readout names, bar: the user's, else the sheet's. */
-  const pmax = pmaxBar(yourPmax ?? spec.values.pmax)
+  const { yours: yourPmax, shown: shownPmax } = pmaxesOf(spec, cartridgeDesign)
+  /** The Pmax a readout names, bar. */
+  const pmax = pmaxBar(shownPmax)
 
   // the defaults of volume, bore diameter, twist and barrel length from what is chosen
   const gun = firearmList.find((f) => f.id === firearm)
@@ -3760,11 +3768,14 @@ export function useWorkbenchState() {
   }
   const loadFile = toLoad(loadParts)
   // the file for the API: every value of the moment typed, the design's Pmax among them, the catalogue records only, and the cartridge design the file carries
-  const apiFile = toApiLoad({ ...loadParts, values: { ...fieldValues, pmax: yourPmax ?? fieldValues.pmax } }, {
-    cartridge: apiCartridgeRef(cartridge, cartridgeDesign),
-    bullet: refOf(bullet),
-    powder: refOf(powder),
-  })
+  const apiFile = toApiLoad(
+    { ...loadParts, values: { ...fieldValues, pmax: shownPmax } },
+    {
+      cartridge: apiCartridgeRef(cartridge, cartridgeDesign),
+      bullet: refOf(bullet),
+      powder: refOf(powder),
+    },
+  )
   const apiRecords = useCallback(
     (record: Extract<UserRecord, { kind: 'load' }>) => apiFileRecords(record, cartridgeDesign),
     [cartridgeDesign],
