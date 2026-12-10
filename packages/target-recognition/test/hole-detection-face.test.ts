@@ -7,7 +7,7 @@ import { defined } from './defined.ts'
 import { photoScene } from './face-photos.ts'
 import { faceById, invert, project, render } from './face-render.ts'
 
-// With the face label (`apps/docs/docs/models/hole-detection.md`) the face outline is the region, the color axis takes its surroundings from the same surface and a dark mark on black or light one on paper is print; an air rifle face (4.5 mm pellets, 22.75 mm outer radius) with its black cut to 12 mm, 2.7 holes across, small enough to pass for holes.
+// With the face label (`apps/docs/docs/models/hole-detection.md`) the paper is the region, the color axis takes its surroundings from the same surface and a dark mark on black or light one on paper is print; an air rifle face (4.5 mm pellets, 22.75 mm outer radius) with its black cut to 12 mm, 2.7 holes across, small enough to pass for holes.
 function smallBlackScene() {
   const base = faceById('issf-10m-air-rifle')
   const face = { ...base, blackDiameter: { value: 12 } }
@@ -69,14 +69,12 @@ describe('hole detection with the face label', () => {
     expect(s.extra).toBe(0)
   })
 
-  it('takes the outline of the face as the region: a hole outside it is not proposed', () => {
-    const without = score(autoDetect(input)?.proposals ?? [])
-    expect(without.outside).toBe(1)
+  it('searches the paper: a hole outside the rings is proposed, a miss', () => {
     const found = autoDetect({ ...input, face: label })
-    expect(found && score(found.proposals).outside).toBe(0)
+    expect(found && score(found.proposals)).toEqual({ hits: 6, extra: 0, outside: 1 })
     // the same from an example hole
     const ex = detectFromExample({ ...input, face: label }, defined(truth[0]))
-    expect(ex && score(ex.proposals)).toEqual({ hits: 6, extra: 0, outside: 0 })
+    expect(ex && score(ex.proposals)).toEqual({ hits: 6, extra: 0, outside: 1 })
   })
 
   it('does not change a run without a face', () => {

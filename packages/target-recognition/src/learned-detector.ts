@@ -2,12 +2,11 @@
 import type { Point } from '@rangefoundry/shot-groups'
 import { nth } from '@rangefoundry/statistics'
 import { MAYBE_BELOW } from './confidence-tier.ts'
-import { checkScales, cropBox, type HoleProposal, MAX_WORK_PIXELS } from './hole-detection.ts'
+import { checkScales, cropBox, type HoleProposal, MAX_WORK_PIXELS, searchArea } from './hole-detection.ts'
 import type { RgbaImage } from './image.ts'
 import type { InferencePort, ProposalRequest, Proposals } from './inference-port.ts'
 import type { ModelManifest } from './model-manifest.ts'
-import { clamp, insidePolygon, rectangle } from './raster-ops.ts'
-import { paperOutline } from './target-paper.ts'
+import { clamp } from './raster-ops.ts'
 
 // Unchecked pixel-buffer reads inside loops whose bounds keep the index in range; module-local so the calls inline.
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the loop bounds keep the index in range
@@ -47,9 +46,9 @@ export function learnedDetector(manifest: ModelManifest, run: RunModel): Inferen
 type Box = { x0: number; y0: number; x1: number; y1: number }
 type Size = { w: number; h: number; pw: number; ph: number }
 
-/** A plain run on the region (else the face outline, else the paper's outline); `at` and `auto` change nothing, as the scale comes from the expected hole diameter. */
+/** A plain run on the region, else the paper's outline with the face's black area; `at` and `auto` change nothing, as the scale comes from the expected hole diameter. */
 async function propose(r: ProposalRequest, { input, output }: ModelManifest, run: RunModel): Promise<Proposals> {
-  const { holePx, poly, box } = areaOf(r)
+  const { holePx, within, box } = areaOf(r)
   const [cw, ch] = [box.x1 - box.x0, box.y1 - box.y0]
   if (cw < 1 || ch < 1) return { proposals: [], flagged: [] }
   const size = sizeOf(cw, ch, holePx, input)
@@ -68,21 +67,17 @@ async function propose(r: ProposalRequest, { input, output }: ModelManifest, run
       y: box.y0 + ((p.y + 0.5) * t * ch) / size.h - 0.5,
       confidence: confidence(p.value, output.sure),
     }))
-    .filter((p) => insidePolygon(p, poly))
+    .filter((p) => within(p))
   return { proposals: clustered(found, holePx), flagged: [] }
 }
 
-/** The expected hole diameter in photo px, the region's polygon (as the classical detector: else the face outline, else the paper's) and the box the run works on, with the classical detector's margin. */
-function areaOf(r: ProposalRequest): { holePx: number; poly: Point[]; box: Box } {
+/** The expected hole diameter in photo px, where a mark is kept (as the classical detector, `searchArea`) and the box the run works on, with the classical detector's margin. */
+function areaOf(r: ProposalRequest): { holePx: number; within: (p: Point) => boolean; box: Box } {
   checkScales(r)
   const holePx = r.expectedHoleDiameter * r.pxPerM * (r.holeScale ?? 1)
   if (!(holePx > 0)) throw new RangeError('The expected hole diameter must be positive')
-  const area = r.region ?? r.face?.outline ?? paperOutline(r.image)
-  const poly = 'width' in area ? rectangle(area) : [...area]
-  if (poly.length < 3) throw new Error('A region needs at least 3 points')
-  if (!poly.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
-    throw new RangeError('The region points must be finite')
-  return { holePx, poly, box: cropBox(poly, MARGIN * holePx, r.image) }
+  const { points, within } = searchArea(r)
+  return { holePx, within, box: cropBox(points, MARGIN * holePx, r.image) }
 }
 
 /** The working size of a `cw` x `ch` box with `holePx` holes, padded to the size multiple; as the classical detector, a working image past the px cap is coarsened, with an `UntrainedScaleError` when that leaves a hole under half the manifest's `holePx`. */
