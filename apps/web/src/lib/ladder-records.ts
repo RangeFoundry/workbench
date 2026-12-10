@@ -12,6 +12,7 @@ import type { Say } from '../i18n/translate.ts'
 import { storedOf } from './firearm.ts'
 import { ladderValues, type RunnableLadderKind } from './seating-ladder.ts'
 import { type StringStats, stringStats } from './string-stats.ts'
+import { type UnitSystem, withUnit } from './units.ts'
 import { WordedError } from './worded-error.ts'
 
 /** A ladder step as `Load.ladderRecords` keys it: its kind and its value in the stored unit (g, mm, K). */
@@ -24,7 +25,13 @@ export const stepKey = (kind: RunnableLadderKind, si: number): StepKey => ({
 })
 
 /** As the schema tells one step from another: values closer than a millionth of the stored unit. */
-const sameStep = (r: StepKey, key: StepKey) => r.kind === key.kind && Math.abs(r.value - key.value) < 1e-6
+export const sameStep = (r: StepKey, key: StepKey) => r.kind === key.kind && Math.abs(r.value - key.value) < 1e-6
+
+/** A step as the strip and the lists name it: its charge, seating length or powder temperature in the units shown. */
+export function stepText(key: StepKey, system: UnitSystem) {
+  const si = toSi(ladderStepKinds[key.kind], key.value)
+  return withUnit(key.kind === 'charge' ? 'charge' : key.kind === 'seating' ? 'length' : 'temperature', system, si)
+}
 
 export const recordAt = (records: readonly LadderRecord[], key: StepKey) => records.find((r) => sameStep(r, key))
 

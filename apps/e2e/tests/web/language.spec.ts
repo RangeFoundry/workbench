@@ -294,29 +294,6 @@ test('a workbench status follows a language switch', async ({ page }) => {
   await expect(status).toHaveText(/^Wählen /)
 })
 
-test('a range mode problem follows a language switch, with its reason', async ({ page }) => {
-  const id = '7a2d9c10-5b3e-4f68-9d41-0c8e2b6a1f57'
-  // a load at its session limit: the shot is stored, and the load refuses to name the session
-  const sessions = Array.from({ length: 50 }, (_, i) => `user:00000000-0000-4000-8000-${String(i).padStart(12, '0')}`)
-  await gotoHydrated(page, '/range')
-  await putRecords(page, [
-    {
-      kind: 'load',
-      id,
-      name: 'Full load',
-      saved: '2026-10-20T10:00:00.000Z',
-      data: { origin: 'user', charge: { value: 42.5 }, sessions },
-    },
-  ])
-  await gotoHydrated(page, `/range?load=${id}`)
-  const field = page.getByLabel(/^Velocity/)
-  await field.fill('850')
-  await field.press('Enter')
-  await expect(page.getByText(/: A load keeps 50 sessions at most\.$/)).toBeVisible()
-  await showGerman(page)
-  await expect(page.getByText(/Gespeichert, .*: Eine Laborierung führt/)).toBeVisible()
-})
-
 test('a number field message follows a language switch', async ({ page }) => {
   await runSavedLoad(page)
   await openResultTab(page, 'Trajectory')

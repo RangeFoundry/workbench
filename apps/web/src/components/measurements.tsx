@@ -396,9 +396,12 @@ export function Measurements({
     )
   }
 
-  const [before = '', after = ''] = t('Velocities shot without a network are entered on the {page} page.', {
-    page: '{page}',
-  }).split('{page}')
+  const [before = '', after = ''] = t(
+    'Shots typed at the range, online or offline, go to the ladder steps on the {page} page.',
+    {
+      page: '{page}',
+    },
+  ).split('{page}')
   let table: ReactNode = null
   if (plotted.some((p) => p.rows.length > 0))
     table = (

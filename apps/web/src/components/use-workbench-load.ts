@@ -3686,7 +3686,7 @@ export function useWorkbenchState() {
       const ref = userRef(record.id)
       const attached = sessionsNow.current.map((s) => attachLoad(s, ref))
       const changed = attached.filter((s, i) => s !== sessionsNow.current[i])
-      // a session another tab (the range page) added to the stored load since this one opened it stays
+      // a session another tab added to the stored load since this one opened it stays
       const stored = await storedRecord(record.id).catch(() => undefined)
       const merged = withStoredRecords(
         withStoredSessions(record, stored, openedRefs.current),

@@ -1,26 +1,19 @@
 import { useLingui } from '@lingui/react'
 import { Button, NativeSelect, Stack, Text } from '@mantine/core'
-import { ladderStepKinds, toSi, userRecord } from '@rangefoundry/schema'
+import { userRecord } from '@rangefoundry/schema'
 import { useContext, useState } from 'react'
 import { OpenRangeTarget } from '@/platform/page-host.tsx'
 import { storedRecords, updateRecord } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
-import { type Attach, attachToStored, type StepKey, savedSteps } from '../lib/ladder-records.ts'
+import { type Attach, attachToStored, type StepKey, savedSteps, stepText } from '../lib/ladder-records.ts'
 import { storeErrorText } from '../lib/storage-failure-text.ts'
 import { controlSize } from '../lib/theme.ts'
-import { type UnitSystem, withUnit } from '../lib/units.ts'
 import { WordedError } from '../lib/worded-error.ts'
 import { AppModal } from './app-modal.tsx'
 import { Message } from './states.tsx'
 import { useUnits } from './units-settings.tsx'
 
 type Target = { id: string; name: string; steps: { key: StepKey; label: string }[] }
-
-/** The value of a stored step in the units shown. */
-function stepText(key: StepKey, system: UnitSystem) {
-  const si = toSi(ladderStepKinds[key.kind], key.value)
-  return withUnit(key.kind === 'charge' ? 'charge' : key.kind === 'seating' ? 'length' : 'temperature', system, si)
-}
 
 /** The id of the load the host has open in the choice. */
 const openId = ''
