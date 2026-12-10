@@ -90,12 +90,27 @@ export const outsideFitConfidence: Confidence = {
   ],
 }
 
+/** The source that marks a record's length as an estimate (kind computed), if one does. */
+export const lengthEstimate = (record: { provenance?: Provenance | undefined }) =>
+  record.provenance?.sources.find(
+    (s) => (s.kind ?? record.provenance?.kind) === 'computed' && s.fields?.includes('length'),
+  )
+
+/** A length worked out from other values (mass, diameter, type) rather than measured or published: a major unknown. */
+const estimatedLengthNote: LinguiWording = /*i18n*/ {
+  id: 'confidence.estimatedLength',
+  message: 'Length estimated from other values of the bullet, not measured or published.',
+}
+
 /** The class of a record's value at `path` from its provenance, its lowest source and that source's reason as the notes; none where it cannot be derived. `maker` is the name of the record's manufacturer. */
 export function recordConfidence(
   record: { provenance?: Provenance | undefined },
   path: string,
   maker?: string,
 ): Confidence | undefined {
+  const estimate = path === 'length' ? lengthEstimate(record) : undefined
+  if (estimate)
+    return { class: 'low', notes: [estimatedLengthNote, ...(estimate.note ? [verbatim(estimate.note)] : [])] }
   const derived = valueConfidence(record, path, maker)
   const source = derived?.sources[0]
   if (!derived || !source) return undefined

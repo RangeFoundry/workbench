@@ -162,7 +162,7 @@ test('keyboard: arrow keys step the field, no slider, changes are announced', as
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: /^Back to the record value\./ })).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.locator(':focus')).toHaveText('Medium')
+  await expect(page.locator('.confidence-mark[data-class="medium"] button:focus')).toHaveCount(1)
   await page.keyboard.press('Tab')
   await expect(field(page, 'Chamber L1')).toBeFocused()
 })

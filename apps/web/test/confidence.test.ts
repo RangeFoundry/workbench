@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computedConfidence, designValueConfidence } from '../src/lib/confidence.ts'
+import { computedConfidence, designValueConfidence, recordConfidence } from '../src/lib/confidence.ts'
 import { classed, type FieldRow } from '../src/lib/record-fields.ts'
 
 const record = {
@@ -25,6 +25,24 @@ describe('the class beside a record value', () => {
     expect(classed(row({ from: ['length', 'diameter'] }), record).confidence).toBeUndefined()
     expect(computedConfidence([{ class: 'low', notes: [] }])?.class).toBe('low')
   })
+})
+
+it('a length estimated from other values is low, whoever computed it', () => {
+  const estimated = {
+    provenance: {
+      kind: 'published' as const,
+      sources: [
+        {
+          title: 'Maker sheet',
+          publisher: 'Example Bullets',
+          origin: 'manufacturer' as const,
+          kind: 'computed' as const,
+          fields: ['length'],
+        },
+      ],
+    },
+  }
+  expect(recordConfidence(estimated, 'length', 'Example Bullets')?.class).toBe('low')
 })
 
 describe('the class of a design value', () => {

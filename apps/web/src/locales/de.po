@@ -4992,6 +4992,10 @@ msgstr "Länge"
 msgid "recordFields.lengthEstimated"
 msgstr "Länge (geschätzt)"
 
+# en: "Length estimated from other values of the bullet, not measured or published."
+msgid "confidence.estimatedLength"
+msgstr "Länge aus anderen Werten des Geschosses geschätzt, weder gemessen noch veröffentlicht."
+
 # en: "length of the cone from H2 down to G1, from L3"
 msgid "cartridgeRecord.meaning.throatConeLength"
 msgstr "Länge des Kegels von H2 bis G1, ab L3"

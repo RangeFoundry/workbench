@@ -3746,6 +3746,9 @@ msgstr "Length"
 msgid "recordFields.lengthEstimated"
 msgstr "Length (est.)"
 
+msgid "confidence.estimatedLength"
+msgstr "Length estimated from other values of the bullet, not measured or published."
+
 msgid "cartridgeRecord.meaning.throatConeLength"
 msgstr "length of the cone from H2 down to G1, from L3"
 
