@@ -3969,13 +3969,15 @@ export function TargetEditor({
   /** Deletes the shots `sels` as one undo step. */
   const remove = (sels: Selection[]) => {
     if (!sels.length) return
-    apply((s) => ({
-      ...s,
-      groups: s.groups.map((g) => {
+    apply((s) => {
+      const groups = s.groups.map((g) => {
         const gone = new Set(sels.filter((x) => x.group === g.id).map((x) => x.index))
-        return gone.size ? { ...g, shots: g.shots.filter((_, i) => !gone.has(i)) } : g
-      }),
-    }))
+        const shots = g.shots.filter((_, i) => !gone.has(i))
+        return shots.length < g.shots.length ? { ...g, shots } : g
+      })
+      // a stale selection deletes nothing: no undo step, and redo stays
+      return groups.some((g, i) => g !== s.groups[i]) ? { ...s, groups } : s
+    })
     setSelected([])
     keepFocus()
   }

@@ -440,7 +440,7 @@ export function useHoleDetection({
     setFlagged(m.flagged)
     setResult(true)
     // a tap on the photo adds a missed hole
-    if (tool === 'select') startTool('shot')
+    if (tool === 'select' || tool === 'delete') startTool('shot')
     say(
       (_, i18n) =>
         `${i18n._('holeDetection.shotsFoundUnsure', { count: list.length, unsure: unsure.length }, { message: '{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole.', formats: ungrouped })}${list.length < clear.length ? ` ${i18n._({ id: 'targetEditor.groupHoldsMost1000', message: 'A group holds at most 1000 shots.' })}` : ''}${flaggedNote(m.flagged, i18n)}`,
