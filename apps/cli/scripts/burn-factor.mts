@@ -1,7 +1,7 @@
 // The measurement of apps/docs/docs/research/interior-burn-factor-per-cartridge.md: one burn coefficient factor per cartridge, scored on the held-out powders of the powder split; it prints aggregates only
 import { parseArgs } from 'node:util'
 import { percentile } from '@rangefoundry/statistics'
-import { classesGain, fewestRows, groupsOf, notUsed, pairOutcomes } from '../src/before-after.ts'
+import { classesGain, fewestRows, groupsOf, keepsElasticity, notUsed, pairOutcomes } from '../src/before-after.ts'
 import { cartridgeBurnFactor, fewestFactorRows, shrinkageRows, withBurnFactor } from '../src/burn-factor.ts'
 import { type InteriorModel, outcomes } from '../src/evaluate.ts'
 import { fitPowders, withFit } from '../src/fit.ts'
@@ -70,11 +70,7 @@ function gainOf(groups: ReturnType<typeof groupsOf>) {
   const classes = classesGain(groups.bySourceClass)
   if (classes === null) return null
   const { before, after } = groups.all
-  const elasticity =
-    before.elasticity === null ||
-    after.elasticity === null ||
-    Math.abs(after.elasticity - 1) - Math.abs(before.elasticity - 1) <= 0.05
-  return classes && elasticity
+  return classes && keepsElasticity(before.elasticity, after.elasticity)
 }
 
 if (import.meta.main) {
