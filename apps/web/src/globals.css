@@ -2052,7 +2052,7 @@ td.nowrap {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-xs);
-  /* the colour row under the grid's middle columns */
+  /* the color row under the grid's middle columns */
   margin: var(--space-2xs) calc(1.75rem + var(--space-xs)) var(--space-xs) calc(3.25rem + var(--space-xs));
 }
 
