@@ -12,16 +12,16 @@
   --font-family-system: system-ui, sans-serif;
   --font-family-ui: "Inter Variable", system-ui, sans-serif;
   --font-heading-h1-line-height: 1.25;
-  --font-heading-h1-size: 1rem;
+  --font-heading-h1-size: 1.25rem;
   --font-heading-h1-weight: 650;
   --font-heading-h2-line-height: 1.3;
-  --font-heading-h2-size: 0.9375rem;
+  --font-heading-h2-size: 1rem;
   --font-heading-h2-weight: 600;
   --font-heading-h3-line-height: 1.35;
   --font-heading-h3-size: 0.875rem;
   --font-heading-h3-weight: 600;
   --font-size-field: 0.875rem;
-  --font-size-lg: 1.0625rem;
+  --font-size-lg: 1rem;
   --font-size-md: 0.875rem;
   /* A result value: peak pressure, velocity, energy. */
   --font-size-readout: 1.75rem;
@@ -41,15 +41,13 @@
   --radius-default: 6px;
   /* Selection highlight in drawings; no wire color shares it. */
   --select: #fab005;
-  --size-control-bar: 2.25rem;
-  --size-control-row: 1.875rem;
+  --size-control: 2rem;
   --size-field: 1.5rem;
   --size-target: 1.5rem;
   --space-2xs: 0.25rem;
-  --space-lg: 1.25rem;
+  --space-lg: 1.5rem;
   --space-md: 1rem;
   --space-sm: 0.75rem;
-  --space-sm-md: 0.75rem;
   --space-xl: 2rem;
   --space-xs: 0.5rem;
   --surface: #fff;
@@ -108,8 +106,7 @@
 @media (pointer: coarse) {
   :root {
     --font-size-field: 16px;
-    --size-control-bar: 2.75rem;
-    --size-control-row: 2.75rem;
+    --size-control: 2.75rem;
     --size-field: 2.75rem;
     --size-target: 2.75rem;
   }

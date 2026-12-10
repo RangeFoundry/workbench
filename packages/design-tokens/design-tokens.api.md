@@ -109,7 +109,7 @@ export interface Theme {
         readonly "xs": "0.75rem";
         readonly "sm": "0.875rem";
         readonly "md": "0.875rem";
-        readonly "lg": "1.0625rem";
+        readonly "lg": "1rem";
         readonly "xl": "1.25rem";
     };
     // (undocumented)
@@ -117,12 +117,12 @@ export interface Theme {
         readonly "fontFamily": "\"Inter Variable\", system-ui, sans-serif";
         readonly "sizes": {
             readonly "h1": {
-                readonly "fontSize": "1rem";
+                readonly "fontSize": "1.25rem";
                 readonly "fontWeight": "650";
                 readonly "lineHeight": "1.25";
             };
             readonly "h2": {
-                readonly "fontSize": "0.9375rem";
+                readonly "fontSize": "1rem";
                 readonly "fontWeight": "600";
                 readonly "lineHeight": "1.3";
             };
@@ -155,7 +155,7 @@ export interface Theme {
         readonly "xs": "0.5rem";
         readonly "sm": "0.75rem";
         readonly "md": "1rem";
-        readonly "lg": "1.25rem";
+        readonly "lg": "1.5rem";
         readonly "xl": "2rem";
     };
     // (undocumented)

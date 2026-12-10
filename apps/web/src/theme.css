@@ -24,7 +24,7 @@
 }
 @media (height <= 40em) {
   .rail .mantine-ActionIcon-root {
-    --ai-size-xl: 2.25rem;
+    --ai-size-xl: var(--size-control);
   }
 }
 
@@ -127,7 +127,7 @@
   grid-template-columns: minmax(0, var(--label-column)) minmax(0, 1fr);
   align-items: center;
   column-gap: var(--space-xs);
-  min-height: 1.6875rem;
+  min-height: var(--size-field);
 }
 
 .designer-seat .mantine-InputWrapper-root > * {
@@ -172,7 +172,7 @@
 .powder-designer .designer-checks .mantine-Checkbox-root {
   display: flex;
   align-items: center;
-  min-height: 1.75rem;
+  min-height: var(--size-field);
 }
 @media print {
   .mantine-Modal-header,
@@ -514,7 +514,7 @@
   width: max-content;
   max-width: 18rem;
   height: auto;
-  margin: 2px 0 0;
+  margin: var(--space-2xs) 0 0;
   padding: var(--space-2xs) var(--space-xs);
   overflow: visible;
   border: 1px solid var(--mantine-color-error);
@@ -609,13 +609,13 @@
   }
 
   .workbench .embedded-calculator .mantine-Accordion-control {
-    padding: 0.125rem var(--space-2xs);
+    padding: var(--space-2xs) var(--space-2xs);
     font-size: var(--mantine-font-size-sm);
     font-weight: 600;
   }
 
   .workbench .embedded-calculator .mantine-Accordion-label {
-    padding: 0.125rem 0;
+    padding: var(--space-2xs) 0;
   }
 
   .workbench .embedded-calculator .mantine-Accordion-content {
@@ -789,7 +789,7 @@
     .workspace-inputs
     .mantine-Input-wrapper:has(.field-end .field-flag, .field-end .field-action)
     .mantine-Input-input {
-    padding-inline-end: 2.25rem;
+    padding-inline-end: var(--size-control);
   }
 
   .workbench .workspace-inputs .pair-row > .mantine-InputWrapper-root {
@@ -850,7 +850,7 @@
   }
 
   .workbench .panel-head .mantine-Input-wrapper {
-    --input-height-xs: 2.25rem;
+    --input-height-xs: var(--size-control);
   }
 
   .workbench .panel-head .mantine-ActionIcon-root {
@@ -998,7 +998,7 @@
 }
 
 .session-velocity .mantine-Tabs-tab {
-  padding: 0.125rem var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
   font-size: var(--mantine-font-size-xs);
 }
 
@@ -1036,7 +1036,7 @@
 /* a select whose names are long: the label above, the select across the column */
 .prop-grid > .mantine-InputWrapper-root.full-row {
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 0.125rem;
+  row-gap: var(--space-2xs);
 }
 
 .prop-grid .mantine-InputWrapper-root.full-row > * {
@@ -1061,7 +1061,7 @@
 /* Add ring, Add event, Add ingredient: apart from the rows above and the next heading */
 .designer :is(.prop-grid, .side-grid) > .mantine-Button-root {
   justify-self: start;
-  margin: var(--space-xs) 0 var(--space-sm-md);
+  margin: var(--space-xs) 0 var(--space-sm);
 }
 
 .prop-grid > .mantine-InputWrapper-root,
@@ -1071,7 +1071,7 @@
   grid-template-columns: minmax(0, 1fr) 7.5rem;
   align-items: center;
   column-gap: var(--space-xs);
-  min-height: 1.6875rem;
+  min-height: var(--size-field);
 }
 
 /* the designers' rows: the label in a fixed track, the field in the rest of the row; a number at
@@ -1242,7 +1242,7 @@
   }
 
   .target-editor .mantine-SegmentedControl-label {
-    min-height: 2.5rem;
+    min-height: var(--size-target);
     display: flex;
     align-items: center;
   }
@@ -1290,7 +1290,7 @@
       justify-content: flex-start;
       gap: var(--space-2xs);
       width: auto;
-      padding-inline: 0.45rem 1.125rem;
+      padding-inline: var(--space-xs) var(--space-md);
       font-size: var(--mantine-font-size-sm);
       font-weight: 600;
       white-space: nowrap;
@@ -1421,7 +1421,7 @@
     }
 
     .hidden-picks .mantine-Button-section {
-      margin-inline-end: 2px;
+      margin-inline-end: var(--space-2xs);
     }
   }
 }

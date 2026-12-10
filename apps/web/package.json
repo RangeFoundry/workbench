@@ -11,6 +11,7 @@
     "prerender-list": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/prerender-list.mts",
     "i18n": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/i18n.mts",
     "dark-tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dark-tokens.mts",
+    "scale": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/scale.mts",
     "lingui:compile": "lingui compile --strict && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/english-catalogs.mts",
     "lingui:de": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/de-to-lingui.mts",
     "test": "pnpm run lingui:compile && vitest run --dir test",
