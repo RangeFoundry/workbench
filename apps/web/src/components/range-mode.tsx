@@ -11,7 +11,7 @@ import { loadSummary } from '../lib/range-entry.ts'
 import englishMessages from '../locales/en/components/range-mode.json' with { type: 'json' }
 import { BarCount, PageBar } from './page-bar.tsx'
 import { EmptyNote, Message } from './states.tsx'
-import { RecordDrawer } from './step-record.tsx'
+import { type DayOfShot, RecordDrawer } from './step-record.tsx'
 import { useOnline, useRangeMode } from './use-range-mode.ts'
 import { RangeEntry, useRangeDay } from './workbench-range.tsx'
 
@@ -180,7 +180,7 @@ function DraftList({ r }: { r: Range }) {
 }
 
 /** The links and actions under the entry: the rest of the step's record, the round count, the photo tool and the workbench. */
-function RangeLinks({ r }: { r: Range }) {
+function RangeLinks({ r, dayOfShot }: { r: Range; dayOfShot: DayOfShot }) {
   const { t } = useTranslation()
   const [panel, setPanel] = useState(false)
   const key = r.steps[r.selected]?.key
@@ -227,6 +227,7 @@ function RangeLinks({ r }: { r: Range }) {
         record={key && recordAt(r.records, key)}
         change={(f) => key && r.setRecords((rs) => withRecord(rs, key, f))}
         system={r.system}
+        dayOfShot={dayOfShot}
       />
     </>
   )
@@ -280,7 +281,7 @@ export function RangeMode() {
             day={day}
             problem={r.problem}
           >
-            <RangeLinks r={r} />
+            <RangeLinks r={r} dayOfShot={day.dayOfShot} />
           </RangeEntry>
         )}
         <RangeDays r={r} />

@@ -1,8 +1,10 @@
 import { type LadderRecord, type Load, userRecord } from '@rangefoundry/schema'
 import { storedRecord, storedRecords, updateRecord } from '@/platform/user-store.ts'
+import { msg } from '../i18n/translate.ts'
 import { eventRoundsDue, withCountedRounds } from './firearm.ts'
 import { changeDraftLoad, claimDraftKey, ownDraft } from './load-draft.ts'
 import { openLoadsKey, parseOpenLoads } from './open-loads.ts'
+import { canonicalJson } from './user-data.ts'
 import { WordedError } from './worded-error.ts'
 
 /** A load Range mode enters shots for: an unsaved load of the workbench in this browser tab, else a saved load. */
@@ -50,15 +52,42 @@ export const withRecords = (d: Load, change: (rs: LadderRecord[]) => LadderRecor
   return records.length ? { ...rest, ladderRecords: records } : rest
 }
 
-/** Writes the step records of `l` changed by `change` where the workbench reads them, and gives the load as written. */
+/** The shots, chronograph and group, that `change` takes out of `rs` or changes, each as text with its step, sorted. */
+function takenShots(rs: readonly LadderRecord[], change: (rs: LadderRecord[]) => LadderRecord[]) {
+  const shots = (list: readonly LadderRecord[]) =>
+    list.flatMap((r) =>
+      [...(r.strings ?? []).flatMap((s) => s.shots), ...(r.group?.shots ?? [])].map((x) =>
+        canonicalJson([r.kind, r.value, x]),
+      ),
+    )
+  const left = shots(change([...rs]))
+  return JSON.stringify(
+    shots(rs)
+      .filter((x) => {
+        const i = left.indexOf(x)
+        if (i >= 0) left.splice(i, 1)
+        return i < 0
+      })
+      .sort(),
+  )
+}
+
+const changedMeanwhile = msg('Another tab changed these shots meanwhile; they show as stored now.')
+
+/** Writes the step records of `l` changed by `change` where the workbench reads them, and gives the load as written; a change that would take out or change other shots than on `l`, as another tab wrote them meanwhile, is refused. */
 export async function changeRecords(l: RangeLoad, change: (rs: LadderRecord[]) => LadderRecord[]): Promise<Load> {
-  if (l.draft !== undefined) return changeDraftLoad(await claimDraftKey(), l.draft, (d) => withRecords(d, change))
+  const taken = takenShots(l.data.ladderRecords ?? [], change)
+  const replayed = (rs: LadderRecord[]) => {
+    if (takenShots(rs, change) !== taken) throw new WordedError((t) => t(changedMeanwhile))
+    return change(rs)
+  }
+  if (l.draft !== undefined) return changeDraftLoad(await claimDraftKey(), l.draft, (d) => withRecords(d, replayed))
   const invalid = new WordedError((t) => t('The stored load is not a valid load.'))
   if (!l.id) throw invalid
   const written = await updateRecord(l.id, (raw) => {
     const r = userRecord.safeParse(raw)
     if (!r.success || r.data.kind !== 'load') throw invalid
-    return userRecord.parse({ ...r.data, saved: new Date().toISOString(), data: withRecords(r.data.data, change) })
+    return userRecord.parse({ ...r.data, saved: new Date().toISOString(), data: withRecords(r.data.data, replayed) })
   })
   if (written?.kind !== 'load') throw invalid
   return written.data
@@ -112,12 +141,12 @@ export async function roundOfferOf(load: RangeLoad): Promise<RoundOffer | undefi
   }
 }
 
-/** Adds the `n` rounds typed for the offer's day, sighters and fouling shots too, unless the count holds the day's shots meanwhile; the count written. */
+/** Adds the `n` rounds typed for the offer's day, sighters and fouling shots too, unless the count changed since the offer; the count written. */
 export async function addDayRounds(offer: RoundOffer, n: number) {
   const written = await updateRecord(offer.firearm, (raw) => {
     const f = userRecord.safeParse(raw)
     if (!f.success || f.data.kind !== 'firearm' || n < 1) return
-    return eventRoundsDue(f.data.data, offer.day, offer.total) > 0
+    return eventRoundsDue(f.data.data, offer.day, offer.total) === offer.shots
       ? withCountedRounds(f.data, offer.day, n, new Date())
       : undefined
   })

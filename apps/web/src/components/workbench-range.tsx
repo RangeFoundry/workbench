@@ -16,6 +16,8 @@ import { Message } from './states.tsx'
 import {
   type Change,
   Conditions,
+  type DayOfShot,
+  onShotDay,
   StepRecordDrawer,
   setField,
   signName,
@@ -109,7 +111,7 @@ export function useRangeDay() {
   })
 
   /** The day of a shot fired now and its conditions; undefined when the question was dismissed. */
-  async function dayOfShot(): Promise<{ date: string; conditions: Weather | undefined } | undefined> {
+  async function dayOfShot(): ReturnType<DayOfShot> {
     const today = localDay(new Date())
     if (today === day.asked) return day
     const was = dayText(day.date)
@@ -278,21 +280,27 @@ function ShotEntry({
     change((r) => {
       const all = r.strings ?? []
       const end = all.at(-1)
-      const next: LadderRecord = {
-        ...r,
-        strings:
-          end && roomFor.shot(end.shots.length)
-            ? [...all.slice(0, -1), { ...end, shots: [...end.shots, shot] }]
-            : [...all, { shots: [shot] }],
-        date: r.date ?? shotDay.date,
-      }
-      // a step without conditions of its own takes the day's
-      return shotDay.conditions && !r.conditions ? withWeather(next, shotDay.conditions) : next
+      return onShotDay(
+        {
+          ...r,
+          strings:
+            end && roomFor.shot(end.shots.length)
+              ? [...all.slice(0, -1), { ...end, shots: [...end.shots, shot] }]
+              : [...all, { shots: [shot] }],
+        },
+        shotDay,
+      )
     })
     setTyped('')
     setMarks({ coldBore: false, fouling: false })
     const n = strings.reduce((sum, s) => sum + s.shots.length, 1)
-    onSaid(t('Shot {n} added to {step}.', { n, step: stepName }))
+    // a step record holds one date: a shot of a later day goes under the step's first one
+    const kept = record?.date && record.date !== shotDay.date ? record.date : undefined
+    onSaid(
+      kept
+        ? t('Shot {n} added to {step}, which keeps its date {day}.', { n, step: stepName, day: dayText(kept) })
+        : t('Shot {n} added to {step}.', { n, step: stepName }),
+    )
   }
 
   return (

@@ -119,6 +119,8 @@ export function useRangeMode() {
   const [saving, setSaving] = useState(false)
   /** The writes in the order typed: each reads what the one before it wrote. */
   const writes = useRef<Promise<unknown>>(Promise.resolve())
+  /** The changes typed but not written yet, shown on top of what a write gives back. */
+  const queued = useRef<{ value: string; f: Parameters<RecordsChange>[0] }[]>([])
   const [roundOffer, setRoundOffer] = useState<RoundOffer>()
   const [rounds, setRounds] = useState('')
   const roundsTyped = typedRounds(rounds)
@@ -269,25 +271,38 @@ export function useRangeMode() {
     }
   }, [load, saving])
 
-  /** Shows a change of the chosen load's step records at once and writes it where the workbench reads them, one write after another; a failed write says why and shows what is stored. */
+  /** Shows a change of the chosen load's step records at once and writes it where the workbench reads them, one write after another; a write shows the load as written with the changes still queued, a failed one says why and shows what is stored. */
   const setRecords: RecordsChange = (f) => {
     if (!load) return
     void requestPersistentStorage()
     setProblem(undefined)
     const at = load
+    const entry = { value: at.value, f }
+    queued.current.push(entry)
     setLoads((ls) => ls?.map((l) => (l.value === at.value ? { ...l, data: withRecords(l.data, f) } : l)))
     writes.current = writes.current
-      .then(() => changeRecords(at, f))
-      .catch(async (e: unknown) => {
-        const reason = sayError(e)
-        setProblem({ say: (t, i18n) => t('Not saved in this browser: {reason}', { reason: reason(t, i18n) }) })
-        const { loads: stored } = await rangeLoads()
-        setLoads(stored)
-      })
+      .then(() =>
+        changeRecords(at, f).finally(() => {
+          queued.current = queued.current.filter((q) => q !== entry)
+        }),
+      )
+      .then(
+        (written) => {
+          const later = queued.current.filter((q) => q.value === at.value)
+          const data = later.reduce((d, q) => withRecords(d, q.f), written)
+          setLoads((ls) => ls?.map((l) => (l.value === at.value ? { ...l, data } : l)))
+        },
+        async (e: unknown) => {
+          const reason = sayError(e)
+          setProblem({ say: (t, i18n) => t('Not saved in this browser: {reason}', { reason: reason(t, i18n) }) })
+          const { loads: stored } = await rangeLoads()
+          setLoads(stored)
+        },
+      )
       .catch(() => {})
   }
 
-  /** Adds the typed rounds to the firearm's count, unless the day is in it already. */
+  /** Adds the typed rounds to the firearm's count, unless the count changed since the offer. */
   async function addRounds() {
     const offer = roundOffer
     if (!offer || saving) return
@@ -301,7 +316,9 @@ export function useRangeMode() {
         say: (t) =>
           count !== undefined
             ? t('Round count of {name}: {count}.', { name: offer.name, count })
-            : t('The round count of {name} holds this day already.', { name: offer.name }),
+            : t('The round count of {name} changed meanwhile and stays as it is; check the offer again.', {
+                name: offer.name,
+              }),
       })
     } catch (e) {
       setProblem({ say: sayError(e) })

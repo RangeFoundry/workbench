@@ -2365,6 +2365,7 @@
   "Run the simulation to enter shots per ladder step.": "Starten Sie die Simulation, um Schüsse je Stufe der Ladeleiter einzutragen.",
   "Setup": "Aufbau",
   "Shot {n} added to {step}.": "Schuss {n} zu {step} hinzugefügt.",
+  "Shot {n} added to {step}, which keeps its date {day}.": "Schuss {n} zu {step} hinzugefügt; die Stufe behält ihr Datum {day}.",
   "Shot {n} removed.": "Schuss {n} entfernt.",
   "This browser did not keep the conditions of the day.": "Dieser Browser hat die Bedingungen des Tages nicht behalten.",
   "This browser did not keep the draft: the range entries are lost on a reload. Save the load to keep them.": "Dieser Browser hat den Entwurf nicht behalten: Die Einträge vom Schießstand gehen beim Neuladen verloren. Speichern Sie die Laborierung, um sie zu behalten.",
@@ -2442,10 +2443,11 @@
   "Start a load in the workbench, then enter its shots here, online or offline.": "Beginnen Sie eine Laborierung in der Werkbank und tragen Sie dann hier ihre Schüsse ein, online oder offline.",
   "Start a new day": "Neuen Tag beginnen",
   "Stay on {day}": "Beim {day} bleiben",
-  "The round count of {name} holds this day already.": "Die Schusszahl von {name} enthält diesen Tag bereits.",
+  "The round count of {name} changed meanwhile and stays as it is; check the offer again.": "Die Schusszahl von {name} hat sich inzwischen geändert und bleibt, wie sie ist; prüfen Sie das Angebot erneut.",
   "This page has been open since {day}. A new day starts with the conditions of {day}; you can change them below.": "Diese Seite ist seit dem {day} geöffnet. Ein neuer Tag beginnt mit den Bedingungen vom {day}; Sie können sie unten ändern.",
   "This unsaved load is no longer open in the workbench.": "Diese nicht gespeicherte Laborierung ist in der Werkbank nicht mehr geöffnet.",
   "This load has no first ladder step yet: set its charge, seating or powder temperature in the workbench to enter shots.": "Diese Laborierung hat noch keine erste Stufe der Ladeleiter: Legen Sie in der Werkbank ihre Treibladung, Setztiefe oder Treibladungspulvertemperatur fest, um Schüsse einzutragen.",
   "Shots typed at the range, online or offline, go to the ladder steps on the {page} page.": "Am Schießstand eingetragene Schüsse, online oder offline, kommen auf der Seite {page} zu den Stufen der Ladeleiter.",
-  "Not saved in this browser: {reason}": "In diesem Browser nicht gespeichert: {reason}"
+  "Not saved in this browser: {reason}": "In diesem Browser nicht gespeichert: {reason}",
+  "Another tab changed these shots meanwhile; they show as stored now.": "Ein anderer Tab hat diese Schüsse inzwischen geändert; sie zeigen jetzt den gespeicherten Stand."
 }

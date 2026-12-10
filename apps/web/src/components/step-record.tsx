@@ -172,6 +172,7 @@ export function RecordDrawer({
   record,
   change,
   system,
+  dayOfShot,
   children,
 }: {
   opened: boolean
@@ -180,6 +181,8 @@ export function RecordDrawer({
   record: LadderRecord | undefined
   change: Change
   system: UnitSystem
+  /** The range day a shot added here goes to; none leaves the record's date as it is. */
+  dayOfShot?: DayOfShot | undefined
   children?: ReactNode
 }) {
   const { t } = useTranslation()
@@ -207,6 +210,7 @@ export function RecordDrawer({
                 record={record}
                 change={change}
                 system={system}
+                dayOfShot={dayOfShot}
               />
             </Stack>
           )}
@@ -218,6 +222,15 @@ export function RecordDrawer({
 
 export type Change = (f: (r: LadderRecord) => LadderRecord) => void
 
+/** The day of a shot fired now and its conditions; undefined when the user did not choose one. */
+export type DayOfShot = () => Promise<{ date: string; conditions: Weather | undefined } | undefined>
+
+/** `r` dated `day` unless it has a date, with the day's conditions unless it has its own. */
+export function onShotDay(r: LadderRecord, day: { date: string; conditions: Weather | undefined }) {
+  const dated = { ...r, date: r.date ?? day.date }
+  return day.conditions && !r.conditions ? withWeather(dated, day.conditions) : dated
+}
+
 /** `r` without `field`, or with it set to `value`. */
 export function setField<K extends keyof LadderRecord>(r: LadderRecord, field: K, value: LadderRecord[K]) {
   const { [field]: _, ...rest } = r
@@ -228,10 +241,12 @@ function StepForm({
   record,
   change,
   system,
+  dayOfShot,
 }: {
   record: LadderRecord | undefined
   change: Change
   system: UnitSystem
+  dayOfShot: DayOfShot | undefined
 }) {
   const { t } = useTranslation()
   return (
@@ -246,7 +261,7 @@ function StepForm({
           change((r) => setField(r, 'date', /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined))
         }}
       />
-      <Strings record={record} change={change} system={system} />
+      <Strings record={record} change={change} system={system} dayOfShot={dayOfShot} />
       <GroupFields record={record} change={change} system={system} />
       <Checkbox.Group
         label={t('Pressure signs you saw')}
@@ -298,7 +313,17 @@ function withShot(strings: StringList, si: number, k: number, shot: Shot | undef
   return next.length ? next : undefined
 }
 
-function Strings({ record, change, system }: { record: LadderRecord | undefined; change: Change; system: UnitSystem }) {
+function Strings({
+  record,
+  change,
+  system,
+  dayOfShot,
+}: {
+  record: LadderRecord | undefined
+  change: Change
+  system: UnitSystem
+  dayOfShot: DayOfShot | undefined
+}) {
   const { t, tn } = useTranslation()
   const { i18n } = useLingui()
   const strings = record?.strings ?? []
@@ -309,23 +334,26 @@ function Strings({ record, change, system }: { record: LadderRecord | undefined;
   const into = Math.min(Number(to), strings.length)
   const setShot = (si: number, k: number, shot: Shot | undefined) =>
     change((r) => setField(r, 'strings', withShot(r.strings ?? [], si, k, shot)))
-  const add = () => {
+  const add = async () => {
     const v = parseVelocity(typed, unit.toSi, t, i18n)
     if ('error' in v) return setError(v.error)
     if (into >= strings.length && !roomFor.string(record)) return setError(limitSay.strings(t))
     if (!roomFor.shot(strings[into]?.shots.length ?? 0)) return setError(limitSay.stringShots(t))
+    const day = dayOfShot && (await dayOfShot())
+    if (dayOfShot && !day) return
     setError(undefined)
     setTyped('')
     const shot = { velocity: { value: fromSi('velocity', v.velocity) } }
     change((r) => {
       const all = r.strings ?? []
-      return {
+      const next = {
         ...r,
         strings:
           into < all.length
             ? all.map((s, i) => (i === into ? { ...s, shots: [...s.shots, shot] } : s))
             : [...all, { shots: [shot] }],
       }
+      return day ? onShotDay(next, day) : next
     })
     if (into >= strings.length) setTo(String(strings.length))
   }
@@ -436,7 +464,7 @@ function Strings({ record, change, system }: { record: LadderRecord | undefined;
         className="step-add-shot"
         onSubmit={(e) => {
           e.preventDefault()
-          add()
+          void add()
         }}
       >
         <TextInput
