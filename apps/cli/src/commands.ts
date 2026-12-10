@@ -964,10 +964,10 @@ export async function fit(options: FitOptions, spec = builtInName): Promise<FitR
 /** What `refit` reads: the rows, the records and the seed of the bootstrap. */
 export type RefitOptions = Pick<Options, 'rows' | 'records' | 'warn'> & { seed: number }
 
-/** `refit`: the bore resistance, the start pressure per cell and each powder's burn coefficient and energy refitted under the installed model to the training rows. */
-export async function refit(options: RefitOptions): Promise<RefitResult> {
+/** `refit`: the bore resistance, the start pressure per cell and each powder's burn coefficient and energy refitted under the model of `spec` (the installed one by default) to the training rows. */
+export async function refit(options: RefitOptions, spec = builtInName): Promise<RefitResult> {
   const data = prepare(options)
-  const model = await loadModel(builtInName)
+  const model = await loadModel(spec)
   const refitted = refitConstants(data.rows, data.records, model.interior, options.seed)
   const powders = refitted.fit
   return {

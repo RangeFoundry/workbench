@@ -42,7 +42,11 @@ const validate = new Ajv2020({ allErrors: true, strict: false }).compile(
   JSON.parse(readFileSync(join(import.meta.dirname, '../schema/result.schema.json'), 'utf8')),
 )
 
-const options = { rows: writeRows(rowsCsv(specs, truth)), records: recordRoots, seed: 7 }
+// the procedure does not depend on the model's step, and the core model's default step would take the test past CI's limit
+const coarse = join(import.meta.dirname, 'fixtures/coarse-step-model.mjs')
+const { interior } = await import(coarse)
+
+const options = { rows: writeRows(rowsCsv(specs, truth, interior)), records: recordRoots, seed: 7 }
 
 /** A path to write a saved result to, in a new folder. */
 const savedPath = () => join(writeRows('', 'unused'), '../refit.json')
@@ -72,8 +76,8 @@ describe('refit', () => {
   let r: RefitResult
   // one refit runs hundreds of powder fits, so every check reads the same result
   beforeAll(async () => {
-    r = refitResult.parse(await refit(options))
-  }, 900_000)
+    r = refitResult.parse(await refit(options, coarse))
+  }, 300_000)
 
   it('recovers planted constants within one grid step from the training rows only', () => {
     const { resistance, startPressure } = r.constants
@@ -97,9 +101,9 @@ describe('refit', () => {
   it('is evaluated by verify --fit with its constants', async () => {
     const path = savedPath()
     writeFileSync(path, JSON.stringify(r))
-    const screened = await verify({ ...options, split: 'validation', final: false, fit: path })
+    const screened = await verify({ ...options, split: 'validation', final: false, fit: path }, coarse)
     expect(screened.byPowder['fixture-powder-fp40']?.velocity?.median).toBeLessThan(0.002)
-    const recorded = await verify({ ...options, split: 'validation', final: false })
+    const recorded = await verify({ ...options, split: 'validation', final: false }, coarse)
     expect(recorded.byPowder['fixture-powder-fp40']?.velocity?.median).toBeGreaterThan(0.004)
   })
 
@@ -109,7 +113,7 @@ describe('refit', () => {
     writeFileSync(path, JSON.stringify(only))
     const perRow = { ...options, split: 'validation' as const, final: false, perRow: true }
     const velocities = async (fit?: string) =>
-      new Map(((await verify({ ...perRow, fit })).rows ?? []).map((e) => [e.row, e.velocity]))
+      new Map(((await verify({ ...perRow, fit }, coarse)).rows ?? []).map((e) => [e.row, e.velocity]))
     const [before, after] = [await velocities(), await velocities(path)]
     expect([...before].filter(([row, v]) => after.get(row) !== v).map(([row]) => row)).toEqual([30])
   })
