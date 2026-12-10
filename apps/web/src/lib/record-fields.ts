@@ -806,9 +806,9 @@ export function bulletStrip(b: Bullet): StripItem[] {
   const item = stripItem
   const sd = computedBulletRows(b).find((r) => r.value?.quantity === 'sectionalDensity')
   return [
-    ...item('diameter', bulletLabels.diameter, length(bulletLabels.diameter, b.diameter, undefined, 'diameter')),
-    ...item('mass', bulletLabels.mass, stored('mass', 'g')(bulletLabels.mass, b.mass, undefined, 'mass')),
-    ...item('length', bulletLabels.length, length(bulletLabels.length, b.length, undefined, 'length')),
+    ...item('diameter', bulletLabels.diameter, length(bulletLabels.diameter, b.diameter)),
+    ...item('mass', bulletLabels.mass, stored('mass', 'g')(bulletLabels.mass, b.mass)),
+    ...item('length', bulletLabels.length, length(bulletLabels.length, b.length)),
     // the same icon: `FieldStrip` puts both in one card
     ...shown.flatMap((bc) => bcItem(bc.dragModel, ballisticCoefficientRows({ ballisticCoefficients: [bc] }))),
     ...item('sectionalDensity', recordLabels.sectionalDensity, sd ? [sd] : []),
@@ -838,7 +838,6 @@ export function powderStrip(
       ? stripItem('burnRate', recordLabels.burnRate, [
           {
             label: recordLabels.burnRate,
-            from: ['interior'],
             text: `${place.order} of ${place.total}`,
             words: [
               /*i18n*/ {
@@ -856,7 +855,6 @@ export function powderStrip(
       ? stripItem('density', recordLabels.solidDensity, [
           {
             label: recordLabels.solidDensity,
-            of: 'interior',
             // stored in g/cm³
             value: {
               quantity: 'density',
@@ -870,7 +868,6 @@ export function powderStrip(
       ? stripItem('bulkDensity', recordLabels.bulkDensity, [
           {
             label: recordLabels.bulkDensity,
-            of: 'bulkDensity',
             text: `${p.bulkDensity.value}`,
             numeric: true,
             unit: 'g/cm³',

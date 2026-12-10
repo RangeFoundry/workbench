@@ -18,7 +18,7 @@ import {
 } from '../lib/manufacturers.ts'
 import { fittedEnergyRatio } from '../lib/powder-record.ts'
 import { workbenchHref } from '../lib/query.ts'
-import { classed, powderParameterGroups, powderRowGroups, powderStrip, withConfidence } from '../lib/record-fields.ts'
+import { powderParameterGroups, powderRowGroups, powderStrip, withConfidence } from '../lib/record-fields.ts'
 import { tunePowderHref } from '../lib/tune-href.ts'
 import englishMessages from '../locales/en/components/powder-record-page.json' with { type: 'json' }
 import { type BurnRatePlace, BurnRateSummary, type Neighbour } from './burn-rate-section.tsx'
@@ -125,10 +125,7 @@ function PowderRecord({ p, names, placed, cartridgeNames }: { p: Powder } & Extr
       kind="powders"
       strip={
         <FieldStrip
-          items={powderStrip(p, placed, manufacturerName).map((i) => ({
-            ...i,
-            row: classed(i.row, p, manufacturerName),
-          }))}
+          items={powderStrip(p, placed, manufacturerName)}
           country={p.country ? countryOf(p.country) : undefined}
         />
       }

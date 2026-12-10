@@ -26,7 +26,6 @@ import { type LinguiWording, sayLingui } from '../lib/wording.ts'
 import englishMessages from '../locales/en/components/field-strip.json' with { type: 'json' }
 import { Countries } from './countries.tsx'
 import { Fact, FactCard, FactCards, Sized, slotUnits } from './fact-cards.tsx'
-import { ConfidenceMark } from './field-table.tsx'
 import { MutedBadge } from './standard-badge.tsx'
 import { useUnits } from './units-settings.tsx'
 
@@ -103,7 +102,6 @@ export function FieldStrip({
                 unit={{ now: now.unit, also: also.map((p) => p.unit) }}
               >
                 <Sized now={<span className="fact-number">{now.number}</span>} also={also.map((p) => p.number)} />
-                <ConfidenceMark confidence={i.row.confidence} />
               </Fact>
             )
           })}

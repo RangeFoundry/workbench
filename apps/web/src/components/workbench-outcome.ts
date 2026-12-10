@@ -5,7 +5,7 @@ import { linguiOf } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
 import type { ErrorBody, InteriorLadderResponse, InteriorResponse } from '../lib/api-types.ts'
-import { type RunConfidence, runInputWords } from '../lib/confidence.ts'
+import { classWords, type RunConfidence, runInputWords } from '../lib/confidence.ts'
 import type { InteriorBody } from '../lib/interior-input.ts'
 import { rampAtJump } from '../lib/interior-request.ts'
 import { limitShare } from '../lib/limit-text.ts'
@@ -344,18 +344,30 @@ function temperatureMessage(
   ]
 }
 
-/** The warning of a run whose peak pressure rests on a value of low confidence, naming the value and its source; none at medium or high. */
-function lowConfidenceNotes(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ResultNote[] {
-  if (ok.confidence?.confidence.class !== 'low') return []
+/** The lowest class of the values that drive the peak pressure, naming the value and its source: a warning when low, else a note. */
+function confidenceNotes(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ResultNote[] {
+  if (!ok.confidence) return []
   const { input, confidence } = ok.confidence
+  const value = sayLingui(i18n, runInputWords[input])
+  const sources = confidence.notes.map((n) => sayLingui(i18n, n))
+  if (confidence.class !== 'low')
+    return [
+      {
+        kind: 'note',
+        line: t('Lowest confidence of the values that drive the peak pressure: {level}, {value}.', {
+          level: sayLingui(i18n, classWords[confidence.class]),
+          value,
+        }),
+        text: sources.join(' ') || undefined,
+      },
+    ]
   return [
     {
       kind: 'warning',
-      line: t('Low confidence: {value}. The peak pressure can be far off.', {
-        value: sayLingui(i18n, runInputWords[input]),
-      }),
+      line: t('Low confidence: {value}.', { value }),
       text: [
-        ...confidence.notes.map((n) => sayLingui(i18n, n)),
+        t('The peak pressure can be far off.'),
+        ...sources,
         t("Measure the value or check it against the maker's current publication."),
       ].join(' '),
     },
@@ -394,7 +406,7 @@ export function resultNotes(
       text: w.line ? w.text : undefined,
       field: warningField(w.code),
     })),
-    ...lowConfidenceNotes(ok, t, i18n),
+    ...confidenceNotes(ok, t, i18n),
     ...(ok.unlisted
       ? [
           {

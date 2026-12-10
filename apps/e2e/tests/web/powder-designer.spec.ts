@@ -167,6 +167,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
     await design(page)
     await expect(page.getByText('Usable in the workbench')).toBeVisible()
+    // a class mark can appear under the pointer and open its tooltip, a portal outside the landmarks
+    await page.mouse.move(0, 0)
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations).toEqual([])
   })

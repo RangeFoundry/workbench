@@ -91,11 +91,7 @@ function BulletRecord({
         credit={set && <SetCredit set={set} />}
         warnings={set ? checkBullet(b).map((f) => translateMessage(f.message, i18n)) : []}
         strip={
-          <FieldStrip
-            items={bulletStrip(b).map((i) => ({ ...i, row: classed(i.row, b, maker) }))}
-            country={b.country ? countryOf(b.country) : undefined}
-            tags={badges}
-          />
+          <FieldStrip items={bulletStrip(b)} country={b.country ? countryOf(b.country) : undefined} tags={badges} />
         }
         figure={
           <>

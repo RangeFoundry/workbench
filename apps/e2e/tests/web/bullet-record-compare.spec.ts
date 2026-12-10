@@ -12,8 +12,7 @@ test('the bullet record shows both BCs in one card, the type, and the tags at 12
   // G1 and G7 share a card
   const bc = card(page, /^BC G1/)
   await expect(bc.locator('dt')).toHaveText([/^BC G1/, /^BC G7/])
-  // each value is followed by its confidence mark
-  await expect(bc.locator('dd')).toHaveText([/^0\.455(?!\d)/, /^0\.221(?!\d)/])
+  await expect(bc.locator('dd')).toHaveText(['0.455', '0.221'])
   await expect(card(page, /^Type/).locator('dd')).toHaveText('hollow-point, boat-tail')
   const tag = page.locator('.fact-tags .mantine-Badge-root').first()
   expect(await tag.evaluate((e) => getComputedStyle(e).fontSize)).toBe('12px')
