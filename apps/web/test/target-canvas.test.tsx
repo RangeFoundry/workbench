@@ -18,7 +18,7 @@ const group = (id: string): ShotGroup => ({
 const sheet: TargetSheet = { references: [], targetRotation: 0, groups: [group('g1'), group('g2')] }
 
 const noop = () => {}
-const draw = (selected?: { group: string; index: number }) =>
+const draw = (selected: { group: string; index: number }[] = []) =>
   renderToStaticMarkup(
     <TargetCanvas
       sheet={sheet}
@@ -58,5 +58,5 @@ it('makes the selected shot of the active group its one tab stop, else the first
   const stops = (html: string) =>
     [...html.matchAll(/<circle[^>]*tabindex="0"[^>]*data-shot="([^"]+)"/g)].map((m) => m[1])
   expect(stops(draw())).toEqual(['g1 0'])
-  expect(stops(draw({ group: 'g1', index: 2 }))).toEqual(['g1 2'])
+  expect(stops(draw([{ group: 'g1', index: 2 }]))).toEqual(['g1 2'])
 })
