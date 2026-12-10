@@ -5,7 +5,7 @@ import { foldCount, foldPool, foldSalt } from './folds.ts'
 import { barrelClasses, groupings } from './metrics.ts'
 import { skipReasons } from './published-rows.ts'
 import { sourceClasses } from './rows.ts'
-import { splitSalt, splits } from './split.ts'
+import { powderSplitSalt, splitSalt, splits } from './split.ts'
 
 /** Version of the JSON shape every result carries as `schemaVersion`. */
 export const schemaVersion = 2
@@ -463,6 +463,12 @@ const pressureBound = z
 export const verifyResult = z.object({
   ...common,
   split: z.enum([...splits, foldPool]).describe('The split scored; `training+validation` with `--folds`.'),
+  powderSplitSalt: z
+    .literal(powderSplitSalt)
+    .optional()
+    .describe(
+      'With `--powder-split`: the salt of the powder split; every metric holds only the rows of the split whose powder is in the `held` half.',
+    ),
   format: format('verify'),
   command: z.literal('verify'),
   ...evaluation.shape,

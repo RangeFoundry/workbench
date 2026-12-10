@@ -75,6 +75,11 @@
           "required": ["files", "rows", "skipped"],
           "additionalProperties": false
         },
+        "powderSplitSalt": {
+          "description": "With `--powder-split`: the salt of the powder split; every metric holds only the rows of the split whose powder is in the `held` half.",
+          "type": "string",
+          "const": "2026-12-10"
+        },
         "format": {
           "type": "string",
           "const": "rangefoundry-cli-verify",

@@ -27,6 +27,10 @@ options:
   --group-by <key>             also group by powder, family, cartridge, bullet
                                or construction
   --leave-one-powder-out       add the line of the powder not in the fitted set
+  --powder-split               score only the rows of the split whose powder is
+                               in the held half of the powder split (first byte
+                               of the SHA-256 of 2026-12-10:<lower-case powder
+                               id> 128 to 255)
   --per-row                    add the error of each used row, which a compare
                                against this result as --baseline pairs (in the
                                JSON, not the table)

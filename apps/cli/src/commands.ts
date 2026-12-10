@@ -33,7 +33,7 @@ import {
   verifyResult,
 } from './result.ts'
 import { type Row, readRows, sourceClasses } from './rows.ts'
-import { type Split, splitOf, splitSalt } from './split.ts'
+import { powderHalfOf, powderSplitSalt, type Split, splitOf, splitSalt } from './split.ts'
 import { systemErrorCode } from './system-error.ts'
 import { cachedScorer, extrapolationSplits, leaveOneSourceOut, type SubsetScorer } from './validation-splits.ts'
 import { inputsOf, modelVersion, sha256 } from './version.ts'
@@ -73,6 +73,8 @@ export interface Options {
   perRow?: boolean | undefined
   /** Grouped cross-validation by cartridge over the training and validation splits ({@link foldsOf}): each fold scored by a fit on the other folds; `verify` takes no `params` or `fit` with it, and ignores `split`. */
   folds?: boolean | undefined
+  /** `verify`: scores only the rows of the split whose powder is in the `held` half of the powder split ({@link powderHalfOf}). */
+  powderSplit?: boolean | undefined
 }
 
 /** What `fit` reads. */
@@ -91,6 +93,12 @@ type FitOptions = Pick<
 >
 
 type Inputs = VerifyResult['inputs']
+
+/** Refuses `--powder-split` with `--folds` or `--leave-one-powder-out`, which score both halves. */
+function checkPowderSplit({ powderSplit, folds, leaveOnePowderOut }: Options) {
+  if (powderSplit && (folds || leaveOnePowderOut))
+    throw new UsageError('--powder-split does not combine with --folds or --leave-one-powder-out')
+}
 
 /** Refuses a run of the sealed test split without `--final`, and `--final` on another split. */
 function checkSealed({ split, final }: Options) {
@@ -570,9 +578,11 @@ async function evaluateModel(
   const records = fitted?.records ?? data.records
   const wanted: Split[] = options.split === 'training' ? ['training'] : [options.split, 'training']
   const run = outcomes(data.rows, records, model.interior, wanted)
-  const estimated = run.filter((o) => o.estimatedCapacity && o.split === options.split)
+  const scored = (o: Outcome) =>
+    o.split === options.split && (!options.powderSplit || powderHalfOf(o.row.powder) === 'held')
+  const estimated = run.filter((o) => o.estimatedCapacity && scored(o))
   const all = estimatedNotUsed(run)
-  const inSplit = all.filter((o) => o.split === options.split)
+  const inSplit = all.filter(scored)
   const training = all.filter((o) => o.split === 'training')
   const evaluation = evaluate(inSplit, training, options.groupBy)
   if (evaluation.overall.rows.used === 0)
@@ -747,6 +757,7 @@ async function evaluateFolds(spec: string, options: Options, data: Prepared) {
 /** `verify`: the held-out metrics of one model on one split. */
 export async function verify(options: Options, spec = builtInName): Promise<VerifyResult> {
   checkSealed(options)
+  checkPowderSplit(options)
   const data = prepare(options)
   const { rows, ...evaluation } = options.folds
     ? await evaluateFolds(spec, options, data)
@@ -758,6 +769,7 @@ export async function verify(options: Options, spec = builtInName): Promise<Veri
     command: 'verify',
     split: options.folds ? foldPool : options.split,
     splitSalt,
+    ...(options.powderSplit && { powderSplitSalt }),
     final: options.final,
     inputs: data.inputs,
     ...(data.published && { published: data.published }),
@@ -819,6 +831,7 @@ async function baselineOf(spec: string, options: Options, data: Prepared): Promi
     command: _c,
     split,
     splitSalt: _s,
+    powderSplitSalt: powderSplit,
     final: _f,
     inputs,
     published: _p,
@@ -830,6 +843,7 @@ async function baselineOf(spec: string, options: Options, data: Prepared): Promi
   } = savedResult(spec, 'baseline')
   // its rows were scored by five fits, the candidate's by one
   if (folds) throw new Refusal('the baseline is a --folds result, which compare does not pair')
+  if (powderSplit) throw new Refusal('the baseline is a --powder-split result, which holds the held-out powders only')
   if (split !== options.split) throw new Refusal(`the baseline is a ${split} result, this run is ${options.split}`)
   if (inputs.rows !== data.inputs.rows || inputs.records !== data.inputs.records)
     throw new Refusal('the baseline was run on other rows or records')
