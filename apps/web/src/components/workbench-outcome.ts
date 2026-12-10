@@ -348,11 +348,14 @@ function temperatureMessage(
 function lowConfidenceWarning(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ShownWarning[] {
   if (ok.confidence?.confidence.class !== 'low') return []
   const { input, confidence } = ok.confidence
+  const line = t('Low confidence: {value}.', { value: sayLingui(i18n, runInputWords[input]) })
   return [
     {
       code: 'lowConfidence',
-      line: t('Low confidence: {value}.', { value: sayLingui(i18n, runInputWords[input]) }),
+      line,
+      // the printed sheet shows the text alone, so it opens with the line
       text: [
+        line,
         t('The peak pressure can be far off.'),
         ...confidence.notes.map((n) => sayLingui(i18n, n)),
         t("Measure the value or check it against the maker's current publication."),
