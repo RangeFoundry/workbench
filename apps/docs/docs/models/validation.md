@@ -31,6 +31,17 @@ On `--split validation` only (never on the training split or the sealed test spl
 - **Leave-one-source-out**: each distinct source table (`table` label) present in the validation split is held out in turn. Its validation rows are scored against training rows of other stated sources only (and refitted on those training rows under `--params fit-on-training`), then pooled across sources without printing any source name.
 - **Blocked extrapolation splits**: for each of three axes, the 10th and 90th percentiles are taken over the used training and validation rows (never the test split). The three axes are charge ratio ($m_c / m_p$, charge mass over bullet mass), barrel length (mm) and bore diameter (chamber land diameter $F$, mm). Each tail holds out the bottom 10 % or top 10 % from the training rows (both interval calibration and `--params fit-on-training` refitting) and scores the validation rows in that tail.
 
+### Powder split
+
+A term shared by the powders of one cartridge, such as a factor per cartridge, has no value for a cartridge the fit never read, so the cartridge split alone cannot score it. The powder split is a second protocol, crossed with the cartridge split. The first byte of the SHA-256 of the UTF-8 text `<salt>:<lower-case powder id>`, with the salt `2026-12-10`, assigns every powder to a half, and a row has the half of its powder.
+
+| Half | First byte | Use                                                   |
+| ---- | ---------- | ----------------------------------------------------- |
+| Fit  | 0 to 127   | Fitting a term per cartridge on that cartridge's rows |
+| Held | 128 to 255 | Scoring it, on the rows of the split of the run       |
+
+The burn coefficients are fitted on the training split of both halves, as without the powder split. A term per cartridge is fitted on the rows of the `fit` half of the cartridges it is scored on. The scored rows are those of the `held` half in the split of the run, so neither fit reads a scored row. `verify --powder-split` scores only those rows: every metric of the result, the held-out stress splits above included, holds the `held` half only, and the interval half width stays that of all training rows. `compare` refuses a powder split result as its baseline. The [burn factor per cartridge](../research/interior-burn-factor-per-cartridge.md) is the first term scored this way.
+
 ### Velocity residual check
 
 The check asks whether part of the velocity error is predictable from inputs the model already has. Its settings are fixed before any run on measured rows.
@@ -193,4 +204,4 @@ May not say:
 
 - [JCGM 100:2008](../bibliography.md#jcgm-100-2008): the law of propagation of uncertainty behind the fit's prediction interval, which the coverage tests.
 - The [powder fit](interior-powder-fit.md) and [peak-pressure range](interior-pressure-range.md) pages describe the models whose outputs are compared.
-- Research log: [burn law constants](../research/interior-burn-law-constants.md), [pressure exponent per powder family, leave one powder out](../research/interior-exponent-per-family-unseen-powder.md), [a new sealed test split by a hash salt](../research/validation-split-salt.md).
+- Research log: [burn law constants](../research/interior-burn-law-constants.md), [pressure exponent per powder family, leave one powder out](../research/interior-exponent-per-family-unseen-powder.md), [a new sealed test split by a hash salt](../research/validation-split-salt.md), [a burn coefficient factor per cartridge, on held-out powders](../research/interior-burn-factor-per-cartridge.md).

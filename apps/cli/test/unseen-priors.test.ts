@@ -68,8 +68,8 @@ describe('unseenPriorsCheck', () => {
   it('prints no statistic of a group under five rows', () => {
     const independent = result.validation.bySourceClass.independent
     expect(independent?.rows.used).toBe(2)
-    expect(independent?.before).toEqual({ velocity: null, pressure: null })
-    expect(independent?.after).toEqual({ velocity: null, pressure: null })
+    expect(independent?.before).toEqual({ velocity: null, pressure: null, elasticity: null })
+    expect(independent?.after).toEqual({ velocity: null, pressure: null, elasticity: null })
     expect(result.validation.pressureCoverage).toBeNull()
     expect(result.gain).toBeNull()
   })

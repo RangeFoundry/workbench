@@ -242,7 +242,7 @@ export function verifyTable(r: VerifyResult): string {
     `model ${r.model}  version ${r.modelVersion}`,
     ...screenLines('', r.screen),
     ...publishedLines(r.published),
-    `split ${r.split}  salt ${r.splitSalt}  interval half width ${r.folds ? 'of the class of each row in its fold' : `${widthsLine(r.interval)} of ${r.interval.trainingRows} training rows`}`,
+    `split ${r.split}  salt ${r.splitSalt}${r.powderSplitSalt ? `  held-out powder half, salt ${r.powderSplitSalt}` : ''}  interval half width ${r.folds ? 'of the class of each row in its fold' : `${widthsLine(r.interval)} of ${r.interval.trainingRows} training rows`}`,
     table(metricHead, groups),
     ...pitLines(r.overall.interval, r.bySourceClass),
     ...(reasons.length > 0 ? [`not used: ${reasons.join(', ')}`] : []),

@@ -1,33 +1,19 @@
 // The measurement of apps/docs/docs/research/interior-family-priors-unseen-powder.md: family priors against the family median for a powder without a fit; it prints aggregates only
 import { parseArgs } from 'node:util'
 import { fromSi, type Powder } from '@rangefoundry/schema'
+import { fewestRows, groupsOf, notUsed, type Paired, pairOutcomes } from '../src/before-after.ts'
 import { type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
 import { familyPriorPowder, widenedRange } from '../src/family-priors.ts'
 import { fitPowders, withFit } from '../src/fit.ts'
 import { isUsed, metricsOf } from '../src/metrics.ts'
 import { builtInName, loadModel } from '../src/model.ts'
 import { loadRecords, type Records, withoutEstimates } from '../src/records.ts'
-import { type Row, readRows, type SourceClass, sourceClasses, sourceClassOf } from '../src/rows.ts'
+import { type Row, readRows } from '../src/rows.ts'
 import type { Split } from '../src/split.ts'
 import { unseenPowder } from '../src/unseen.ts'
 
-/** Fewest rows a printed median, P90 or coverage stands on, so that no group stands for a row. */
-const fewestRows = 5
-
 /** The fitted values of the training fit, which every estimate pools. */
 type Fitted = Parameters<typeof withFit>[1]
-
-/** `outcome` not used for `reason`. */
-const notUsed = (outcome: Outcome, reason: Outcome['prediction']) => ({
-  ...outcome,
-  prediction: reason,
-})
-
-/** Which estimator alone refused a row, null where both or neither did. */
-function refusedAlone(before: Outcome, after: Outcome) {
-  if (isUsed(before) === isUsed(after)) return null
-  return isUsed(before) ? ('after' as const) : ('before' as const)
-}
 
 /** The outcomes of the rows of `split` of `powder`, estimated from `others` by today's family median (`before`) and the family priors (`after`) on the same rows: a row either one refuses counts as not used by both, with the first reason; an estimated capacity is not used, as in `verify`. */
 function pairedOutcomes(
@@ -44,33 +30,8 @@ function pairedOutcomes(
       o.estimatedCapacity ? notUsed(o, { reason: 'estimatedCapacity' }) : o,
     )
   }
-  const after = of(familyPriorPowder(powder, pool.others))
-  return of(unseenPowder(powder, pool.others)).flatMap((b, i) => {
-    const a = after[i]
-    if (!a) return []
-    const refused = [b, a].find((o) => !isUsed(o))
-    // a row one estimator alone refuses is counted, so that dropping it for both hides no refusal
-    const alone = refusedAlone(b, a)
-    return refused
-      ? [
-          {
-            before: notUsed(b, refused.prediction),
-            after: notUsed(a, refused.prediction),
-            alone,
-            own: a,
-          },
-        ]
-      : [{ before: b, after: a, alone, own: a }]
-  })
+  return pairOutcomes(of(unseenPowder(powder, pool.others)), of(familyPriorPowder(powder, pool.others)))
 }
-
-type Paired = ReturnType<typeof pairedOutcomes>[number]
-
-/** The median and P90 of `metrics`, null on fewer than {@link fewestRows} rows. */
-const shown = (metrics: ReturnType<typeof metricsOf>) => ({
-  velocity: metrics.rows.used >= fewestRows ? metrics.velocity : null,
-  pressure: (metrics.pressure?.rows ?? 0) >= fewestRows ? metrics.pressure : null,
-})
 
 /** Share of the `after` rows with a printed pressure inside the model's peak widened by `widening`, null without a widening or on fewer than {@link fewestRows} such rows. */
 function coverageOf(after: readonly Outcome[], widening: number | null) {
@@ -83,40 +44,6 @@ function coverageOf(after: readonly Outcome[], widening: number | null) {
     return printed >= range.low && printed <= range.high
   })
   return inside.length / pressured.length
-}
-
-/** The rows, the before and after errors and the coverage of the widened range of `paired`. */
-function groupOf(paired: readonly Paired[]) {
-  const before = metricsOf(
-    paired.map((p) => p.before),
-    null,
-  )
-  const after = metricsOf(
-    paired.map((p) => p.after),
-    null,
-  )
-  return {
-    rows: after.rows,
-    refusedByOneOnly: {
-      before: paired.filter((p) => p.alone === 'before').length,
-      after: paired.filter((p) => p.alone === 'after').length,
-    },
-    before: shown(before),
-    after: shown(after),
-  }
-}
-
-/** All rows and those of each source class present, each as {@link groupOf}. */
-function groupsOf(paired: readonly Paired[]) {
-  return {
-    all: groupOf(paired),
-    bySourceClass: Object.fromEntries(
-      sourceClasses.flatMap((c) => {
-        const list = paired.filter((p) => sourceClassOf(p.after.row) === c)
-        return list.length > 0 ? [[c, groupOf(list)]] : []
-      }),
-    ) as Partial<Record<SourceClass, ReturnType<typeof groupOf>>>,
-  }
 }
 
 /** The aggregates of the leave-one-powder-out check: each powder of `records` with interior parameters and rows of a split, predicted from the other powders of `fitted` by today's family median (`before`) and the family priors (`after`); the pressure widening is the after P90 pressure error of the training split; no statistic stands on fewer than 5 rows. */
@@ -164,7 +91,7 @@ export function unseenPriorsCheck(rows: readonly Row[], records: Records, fitted
 }
 
 /** The rule fixed before any result: a gain where on the validation split, for both `maker-tested` and `independent`, the after median velocity error is at least 0.1 percentage points below the before one and the after P90 is not above it; null when either class has no numbers; pressure does not decide. */
-function gainOf(classes: Partial<Record<SourceClass, ReturnType<typeof groupOf>>>) {
+function gainOf(classes: ReturnType<typeof groupsOf>['bySourceClass']) {
   const decided = (['maker-tested', 'independent'] as const).map((c) => {
     const before = classes[c]?.before.velocity
     const after = classes[c]?.after.velocity

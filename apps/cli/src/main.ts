@@ -42,6 +42,7 @@ interface Values {
   fit?: string | undefined
   family?: string | undefined
   folds?: true | undefined
+  powderSplit?: true | undefined
 }
 
 /** A sigma option's fraction, bad input outside (0, 1). */
@@ -167,6 +168,8 @@ function rowsOf(values: Values, env: NodeJS.ProcessEnv) {
   if (!rows) throw new UsageError('give --rows <path> or set BALLISTICS_ROWS')
   if (values.folds && values.split !== undefined)
     throw new UsageError('--folds reads the training and validation splits and takes no --split')
+  if (values.powderSplit && (values.folds || values.leaveOnePowderOut))
+    throw new UsageError('--powder-split does not combine with --folds or --leave-one-powder-out')
   return rows
 }
 
@@ -202,6 +205,7 @@ function optionsOf(
     fit: values.fit,
     family: values.family,
     folds: values.folds === true,
+    powderSplit: values.powderSplit === true,
   }
   return options
 }
@@ -280,6 +284,10 @@ function addVerify(root: Root, o: RowsOptions, env: NodeJS.ProcessEnv, io: Io) {
     .addOption(o.final)
     .addOption(o.groupBy)
     .option('--leave-one-powder-out', 'add the line of the powder not in the fitted set')
+    .option(
+      '--powder-split',
+      'score only the rows of the split whose powder is in the held half of the powder split (first byte of the SHA-256 of 2026-12-10:<lower-case powder id> 128 to 255)',
+    )
     .option(
       '--per-row',
       'add the error of each used row, which a compare against this result as --baseline pairs (in the JSON, not the table)',

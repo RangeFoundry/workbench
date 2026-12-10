@@ -71,6 +71,14 @@ describe('verify on the validation split', () => {
     expect(r.byPowder['fixture-powder-sp20']?.rows.used).toBe(2)
     expect(r.byPowder['no-powder']?.rows.notUsed).toEqual({ unknownPowder: 1 })
   })
+
+  it('scores only the powders of the held half with --powder-split', async () => {
+    const r = await verify({ ...options, powderSplit: true })
+    expect(r.powderSplitSalt).toBe('2026-12-10')
+    // fp40 is in the held half, sp20 in the fit half
+    expectDouble(r.overall)
+    expect(r.byPowder['fixture-powder-sp20']).toBeUndefined()
+  })
 })
 
 describe('verify: the model version', () => {

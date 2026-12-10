@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { loadRecords } from '../src/records.ts'
-import { splitOf } from '../src/split.ts'
+import { powderHalfOf, splitOf } from '../src/split.ts'
 
 describe('splitOf', () => {
   it.each([
@@ -30,5 +30,17 @@ describe('splitOf', () => {
     expect(share('test')).toBeCloseTo(0.2, 1)
     expect(share('validation')).toBeCloseTo(0.2, 1)
     expect(share('training')).toBeCloseTo(0.6, 1)
+  })
+})
+
+describe('powderHalfOf', () => {
+  it.each([
+    ['fixture-powder-sp20', 'fit'], // first byte 122
+    ['p617', 'fit'], // 127, the last byte of the fit half
+    ['p224', 'held'], // 128, the first byte of the held half
+    ['fixture-powder-sp21', 'held'], // 168
+    ['P224', 'held'], // the case of the id is ignored
+  ] as const)('puts %j in the %s half by the first byte of the SHA-256 of the salt and it', (id, half) => {
+    expect(powderHalfOf(id)).toBe(half)
   })
 })
