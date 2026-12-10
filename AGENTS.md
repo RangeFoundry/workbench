@@ -27,6 +27,7 @@ Run them in the dev container (`.devcontainer/`): `devcontainer exec --workspace
 - Names: never call a file, folder or module `utils`, `helpers`, `common`, `misc` or `shared`. Name it after what it contains. A file that wants such a name has more than one job: split it.
 - UI: colors, spacing and sizes come from the tokens: the palette in [`tokens.css`](packages/design-tokens/css/tokens.css) of `@rangefoundry/design-tokens`, the other CSS custom properties of [`apps/web/src/globals.css`](apps/web/src/globals.css) and the control sizes of [`apps/web/src/lib/theme.ts`](apps/web/src/lib/theme.ts), on Mantine components. No new colors, font sizes, spacing or shadows when a token already covers the role. The color tokens of `globals.css` live in its first `:root` block, and each with its own light value also takes a dark one: `pnpm run lint` fails without it ([`dark-tokens.mts`](apps/web/scripts/dark-tokens.mts)). It also fails a spacing, font size or control height off the scale ([`scale.mts`](apps/web/scripts/scale.mts)); a value that must stay off it takes `/* off-scale: <why> */` on its line.
 - Wording: results are simulations, not load data. No text calls a load or a result safe.
+- Screenshots: attach them to the pull request or upload them as a CI artifact, never commit them. `pnpm run lint` fails a tracked image outside the folders that ship images ([`tracked-images.ts`](tools/src/tracked-images.ts)).
 
 ## Tests
 
