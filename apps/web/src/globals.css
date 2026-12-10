@@ -3978,6 +3978,13 @@ main .library-head.page-panel-head > .page-panel-title {
   font-size: var(--mantine-font-size-xs);
 }
 
+/* the lowest class of the run's inputs: a line of its own under the peak pressure, free to wrap */
+.workbench .readouts > div > dd.readout-confidence {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  white-space: normal;
+}
+
 .workbench .readouts dd.readout-phrase {
   font-size: var(--mantine-font-size-sm);
 }
@@ -6571,7 +6578,7 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .readouts.readout-keys > div:first-child {
     display: grid;
     grid-column: 1 / -1;
-    grid-template: "label share" auto "value range" auto "bar bar" auto / minmax(0, 1fr) auto;
+    grid-template: "label share" auto "value range" auto "bar bar" auto "confidence confidence" auto / minmax(0, 1fr) auto;
     align-items: baseline;
     gap: 0.125rem var(--space-xs);
   }
@@ -6591,6 +6598,10 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .readout-keys > div:first-child > dd.readout-note {
     grid-area: range;
+  }
+
+  .workbench .readout-keys > div > dd.readout-confidence {
+    grid-area: confidence;
   }
 
   .workbench .readouts.readout-list {
@@ -6742,7 +6753,7 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .readouts.readout-keys > div {
     display: grid;
     grid-column: auto;
-    grid-template: "label share" auto "value range" auto "bar bar" auto / minmax(0, 1fr) auto;
+    grid-template: "label share" auto "value range" auto "bar bar" auto "confidence confidence" auto / minmax(0, 1fr) auto;
     align-content: space-between;
     /* at 1280 px the peak pressure's label and its share of the limit fit one line */
     gap: 0 var(--space-2xs);
@@ -6797,6 +6808,10 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .readouts.readout-keys dd.readout-bar {
     grid-area: bar;
+  }
+
+  .workbench .readouts.readout-keys dd.readout-confidence {
+    grid-area: confidence;
   }
 
   .workbench .readouts.readout-keys .readout-limits {
@@ -7627,6 +7642,11 @@ main .field-table tr.field-group > th {
   color: var(--muted);
   font-size: var(--mantine-font-size-xs);
   white-space: nowrap;
+}
+
+/* under a designer input, on a line of its own: no indent, so a narrow cell keeps it inside */
+.designer-field > .confidence-mark {
+  margin-inline-start: 0;
 }
 
 .confidence-mark[data-class="low"] {

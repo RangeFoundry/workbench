@@ -494,7 +494,7 @@ export function Readouts({
             </dd>
           )}
           {ok.confidence && (
-            <dd className="readout-note">
+            <dd className="readout-confidence">
               {t('Lowest confidence of its inputs:')} <ConfidenceMark confidence={ok.confidence.confidence} /> (
               {i18n._(runInputWords[ok.confidence.input])})
             </dd>

@@ -1071,7 +1071,7 @@ function watersOf<T extends Parameters<typeof usedWater>[0]['capacities'][number
 /** The name of the case maker of the capacity record the water comes from. */
 const capacityMakerOf = (water: UsedWater<Capacity> | undefined, names: ReturnType<typeof useManufacturerNames>) => {
   const maker = water?.record?.caseManufacturer
-  return maker === undefined ? undefined : names.get(maker)
+  return maker === undefined ? undefined : refName(names, maker) || undefined
 }
 
 /** Whether a read cartridge record gives no case capacity; a design's outline gives its volume, and a brass record still being read may state one. */

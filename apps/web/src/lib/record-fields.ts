@@ -842,7 +842,7 @@ export function powderStrip(
       ? stripItem('burnRate', recordLabels.burnRate, [
           {
             label: recordLabels.burnRate,
-            from: ['burnRateCharts'],
+            from: ['interior'],
             text: `${place.order} of ${place.total}`,
             words: [
               /*i18n*/ {

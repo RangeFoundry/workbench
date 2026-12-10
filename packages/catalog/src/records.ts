@@ -98,7 +98,8 @@ type Sourced = { id: string; provenance?: Provenance | undefined }
 /** Each value of a bullet, powder, cartridge, case and case capacity has a derivable confidence class (`checkConfidence`); a capacity's maker is its case's. */
 function checkConfidenceClasses(bundle: Bundle, errors: string[]) {
   const makers = new Map(bundle.manufacturers.map((m) => [m.id, m.name]))
-  const makerOf = (id: string | undefined) => (id === undefined ? undefined : makers.get(id))
+  // a case and a capacity name their maker by reference (`catalogue:<id>`)
+  const makerOf = (id: string | undefined) => (id === undefined ? undefined : makers.get(parseRef(id)?.id ?? id))
   for (const [dir, records] of [
     ['bullets', bundle.bullets],
     ['powders', bundle.powders],

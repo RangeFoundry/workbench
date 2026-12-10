@@ -39,6 +39,17 @@ export const measuredConfidence: Confidence = {
   notes: [/*i18n*/ { id: 'confidence.measured', message: 'Measured by you: water capacity.' }],
 }
 
+/** A water capacity from a link or a shared record: someone else's measurement, not yours. */
+export const sharedMeasuredConfidence: Confidence = {
+  class: 'medium',
+  notes: [
+    /*i18n*/ {
+      id: 'confidence.sharedMeasured',
+      message: 'Water capacity from a link or a shared record: measured by someone else.',
+    },
+  ],
+}
+
 /** A bullet value measured from a photograph. */
 export const photoConfidence: Confidence = {
   class: 'low',

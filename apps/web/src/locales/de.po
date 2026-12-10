@@ -10510,6 +10510,10 @@ msgstr "Wasserkapazität"
 msgid "recordFields.waterCapacity"
 msgstr "Wasserkapazität"
 
+# en: "Water capacity from a link or a shared record: measured by someone else."
+msgid "confidence.sharedMeasured"
+msgstr "Wasserkapazität aus einem Link oder einem geteilten Datensatz: von jemand anderem gemessen."
+
 # en: "Water capacity to the mouth"
 msgid "caseGroup.waterCapacity"
 msgstr "Wasserkapazität bis zum Hülsenmund"

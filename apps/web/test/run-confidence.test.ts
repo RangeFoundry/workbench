@@ -31,6 +31,11 @@ describe('the class of a run', () => {
     expect(capacityConfidenceOf({ ...none, estimated: true }).class).toBe('low')
     expect(capacityConfidenceOf(none).class).toBe('low')
     expect(capacityConfidenceOf({ ...none, measured: true }).class).toBe('high')
+    // a measured capacity from a link or a shared record is someone else's measurement
+    expect(capacityConfidenceOf({ ...none, measured: true, shared: true }).class).toBe('medium')
+    // a volume approximated from a measured capacity, as below the case mouth, is computed: at most medium
+    const water = { confidence: { class: 'high' as const, notes: [] } }
+    expect(capacityConfidenceOf({ ...none, approximate: true, seated: { water } }).class).toBe('medium')
   })
 })
 

@@ -2029,6 +2029,8 @@ export function useWorkbenchState() {
   const openingCapacity = useRef<string>(undefined)
   /** Whether the measured capacity field holds the value a chosen group of cases named, not a typed or loaded one. */
   const measuredFromGroup = useRef(false)
+  // a capacity from a link or a shared record is someone else's measurement
+  const measuredShared = useRef(false)
   /** By key; an entry stays while its field is edited (also empty), a field without one shows the record's value. */
   const [typedBulletFields, setTypedBullet] = useState<Fields>({})
   /** The card whose changed values a record pick replaced, and how many: its one-line note. */
@@ -2312,6 +2314,7 @@ export function useWorkbenchState() {
     setOpenedBare(false)
     openingCapacity.current = undefined
     measuredFromGroup.current = false
+    measuredShared.current = false
     setGunFields({ firearmMass: emptyStep })
     gunFromFirearm.current = false
     gunPending.current = false
@@ -2468,7 +2471,7 @@ export function useWorkbenchState() {
         const built = r.success && r.data.kind === 'powder' && powderOf(r.data.data, r.data.name, id)
         if (signal.aborted) return
         if (!r.success || r.data.kind !== 'powder' || !built || !('powder' in built)) return lost('powder', ref)
-        takePowderDesign({ id, name: r.data.name, powder: built.powder }, true, keep)
+        takePowderDesign({ id, name: r.data.name, powder: built.powder, fit: r.data.data.fit }, true, keep)
       })
       .catch(() => {
         if (!signal.aborted) lost('powder', ref)
@@ -2830,9 +2833,11 @@ export function useWorkbenchState() {
     return runConfidenceOf({
       capacity: capacityConfidenceOf({
         measured,
+        shared: measuredShared.current,
         typed: a.run.fields.volume?.si !== undefined && !a.untyped.some((u) => u.key === 'volume'),
         // a design's own outline, not a capacity: an estimate
         estimated: cartridgeDesign !== undefined && a.run.seated.water?.from !== 'measured',
+        approximate: suggestions.volume?.approximate === true,
         seated: a.run.seated,
       }),
       bulletLength: lengthConfidenceOf({
@@ -3217,6 +3222,7 @@ export function useWorkbenchState() {
     setGunFields({ firearmMass: (firearmMass.si ?? 0) > 0 ? firearmMass : emptyStep })
     const own = queryFields(query, [measuredWaterCapacitySpec], system, fixedFieldText)
     if ((own.measuredWaterCapacity?.si ?? 0) > 0) {
+      measuredShared.current = true
       setMeasured(own)
       setMeasuredFor(linkedId(query.get('cartridge')))
     }
@@ -3309,9 +3315,10 @@ export function useWorkbenchState() {
     storedRecord(target.id)
       .then((raw) => {
         if (openingCapacity.current !== ref) return
-        const grams = capacityOfRecord(raw, forCartridge)
-        if (grams === undefined) return lost('capacity', ref)
-        const si = waterVolume(grams)
+        const stored = capacityOfRecord(raw, forCartridge)
+        if (stored === undefined) return lost('capacity', ref)
+        measuredShared.current = stored.shared
+        const si = waterVolume(stored.grams)
         setMeasured({
           measuredWaterCapacity: { text: fixedFieldText('capacity', unitsNow.current, si), si },
         })
@@ -3378,6 +3385,7 @@ export function useWorkbenchState() {
     if (opening) lost('capacity', opening)
     if (!measuredFromGroup.current) return
     measuredFromGroup.current = false
+    measuredShared.current = false
     setMeasured({ measuredWaterCapacity: emptyStep })
     setMeasuredFor(undefined)
     got('capacity')
@@ -3394,6 +3402,7 @@ export function useWorkbenchState() {
   function typeMeasured(value: FieldValue) {
     openingCapacity.current = undefined
     measuredFromGroup.current = false
+    measuredShared.current = false
     if (value.si !== undefined || value.text.trim() === '') got('capacity')
     else setAsked((a) => (a.capacity ? { ...a, capacity: { id: a.capacity.id, failed: true } } : a))
     setMeasured({ measuredWaterCapacity: value })

@@ -1,6 +1,7 @@
 import { type Bullet, type Powder, toSi } from '@rangefoundry/schema'
 import {
   type Confidence,
+  computedConfidence,
   estimatedConfidence,
   fittedConfidence,
   lowestOf,
@@ -9,6 +10,7 @@ import {
   type RunConfidence,
   type RunInput,
   recordConfidence,
+  sharedMeasuredConfidence,
   typedConfidence,
   unknownConfidence,
 } from './confidence.ts'
@@ -62,17 +64,22 @@ export function powderConfidenceOf(a: {
   return outside ? outsideFitConfidence : fittedConfidence
 }
 
-/** The capacity's class: measured, typed, a design outline's estimate, else the class of the capacity the volume starts from. */
+/** The capacity's class: measured, typed, a design outline's estimate, an approximate volume computed from the capacity, else the class of the capacity the volume starts from. */
 export function capacityConfidenceOf(a: {
   measured: boolean
+  /** The measured capacity came from a link or a shared record, not from the user's own input. */
+  shared?: boolean | undefined
   typed: boolean
   estimated: boolean
+  /** The volume is approximated from the capacity, as for a bullet below the case mouth. */
+  approximate?: boolean | undefined
   seated: { water?: { confidence: Confidence } | undefined }
 }): Confidence {
-  if (a.measured) return measuredConfidence
+  if (a.measured) return a.shared ? sharedMeasuredConfidence : measuredConfidence
   if (a.typed) return typedConfidence
   if (a.estimated) return estimatedConfidence
-  return a.seated.water?.confidence ?? estimatedConfidence
+  const water = a.seated.water?.confidence ?? estimatedConfidence
+  return a.approximate ? (computedConfidence([water]) ?? estimatedConfidence) : water
 }
 
 /** The lowest class among the values that drive a run's peak pressure; a value the run does not use has none. */

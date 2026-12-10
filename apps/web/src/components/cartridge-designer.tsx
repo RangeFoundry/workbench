@@ -224,6 +224,7 @@ function PmaxField({
       help={i18n._(pmaxSpec.help)}
       changed={false}
       error={fieldError(pmaxSpec, value, system, i18n)}
+      confidence={value.si === undefined ? undefined : typedConfidence}
       dispatch={dispatch}
     />
   )

@@ -7885,6 +7885,9 @@ msgstr "Water capacity"
 msgid "recordFields.waterCapacity"
 msgstr "Water capacity"
 
+msgid "confidence.sharedMeasured"
+msgstr "Water capacity from a link or a shared record: measured by someone else."
+
 msgid "caseGroup.waterCapacity"
 msgstr "Water capacity to the mouth"
 
