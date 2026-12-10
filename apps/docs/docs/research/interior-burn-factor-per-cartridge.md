@@ -36,11 +36,11 @@ For a cartridge with $n$ used rows $i$ of the `fit` half at factor 1, the fitted
 
 $$\frac{1}{n} \sum_i \ln \frac{v_\text{model}(f\, B_i)}{v_i} = 0,$$
 
-with $B_i$ the fitted burn coefficient of the row's powder and $v_i$ its printed velocity, found by bisection on $\ln f$ between $\ln 0.5$ and $\ln 2$ (a faster burn gives a higher velocity). The factor applied is $f = \exp\left(\frac{n}{n + k} \ln \hat f\right)$ with $k = 20$ rows, so a factor on few rows is pulled toward 1. A cartridge under 20 such rows, or whose $\hat f$ lies outside 0.5 to 2, keeps 1. Row minimum and $k$ were fixed before any result on measured rows.
+with $B_i$ the fitted burn coefficient of the row's powder and $v_i$ its printed velocity, found by bisection on $\ln f$ between $\ln 0.5$ and $\ln 2$ (a faster burn gives a higher velocity). The sum runs over the rows used at factor 1 that the model also runs at $f$. The factor applied is $f = \exp\left(\frac{n}{n + k} \ln \hat f\right)$ with $k = 20$ rows, so a factor on few rows is pulled toward 1. A cartridge under 20 such rows, or whose $\hat f$ lies outside 0.5 to 2, keeps 1. Row minimum and $k$ were fixed before any result on measured rows.
 
 ## Numbers
 
-Pending: the owner runs the command on the load rows that are not in the repository. The held-out median velocity error of 5.7 % for handguns and 2.75 % for rifles ([how close a result is](../how-close.md)) was measured on held-out cartridges, not on held-out powders, so the before line of this command need not reproduce it.
+Pending: the owner runs the command on the load rows that are not in the repository. The held-out median velocity error of 5.70 % for handguns and 2.76 % for rifles ([how close a result is](../how-close.md)) was not measured on held-out powders, so the before line of this command need not reproduce it.
 
 ## Result
 

@@ -94,6 +94,12 @@ type FitOptions = Pick<
 
 type Inputs = VerifyResult['inputs']
 
+/** Refuses `--powder-split` with `--folds` or `--leave-one-powder-out`, which score both halves. */
+function checkPowderSplit({ powderSplit, folds, leaveOnePowderOut }: Options) {
+  if (powderSplit && (folds || leaveOnePowderOut))
+    throw new UsageError('--powder-split does not combine with --folds or --leave-one-powder-out')
+}
+
 /** Refuses a run of the sealed test split without `--final`, and `--final` on another split. */
 function checkSealed({ split, final }: Options) {
   if (final && split !== 'test') throw new UsageError('--final is for --split test only')
@@ -751,6 +757,7 @@ async function evaluateFolds(spec: string, options: Options, data: Prepared) {
 /** `verify`: the held-out metrics of one model on one split. */
 export async function verify(options: Options, spec = builtInName): Promise<VerifyResult> {
   checkSealed(options)
+  checkPowderSplit(options)
   const data = prepare(options)
   const { rows, ...evaluation } = options.folds
     ? await evaluateFolds(spec, options, data)

@@ -1,7 +1,7 @@
 // The measurement of apps/docs/docs/research/interior-family-priors-unseen-powder.md: family priors against the family median for a powder without a fit; it prints aggregates only
 import { parseArgs } from 'node:util'
 import { fromSi, type Powder } from '@rangefoundry/schema'
-import { fewestRows, groupsOf, notUsed, type Paired, pairOutcomes } from '../src/before-after.ts'
+import { classesGain, fewestRows, groupsOf, notUsed, type Paired, pairOutcomes } from '../src/before-after.ts'
 import { type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
 import { familyPriorPowder, widenedRange } from '../src/family-priors.ts'
 import { fitPowders, withFit } from '../src/fit.ts'
@@ -84,21 +84,11 @@ export function unseenPriorsCheck(rows: readonly Row[], records: Records, fitted
       notFitted: Object.keys(fitted.notFitted).length,
     },
     pressureWidening: widening,
-    gain: gainOf(validationGroups.bySourceClass),
+    // the rule fixed before any result; pressure does not decide
+    gain: classesGain(validationGroups.bySourceClass),
     training: groups(training),
     validation: validationGroups,
   }
-}
-
-/** The rule fixed before any result: a gain where on the validation split, for both `maker-tested` and `independent`, the after median velocity error is at least 0.1 percentage points below the before one and the after P90 is not above it; null when either class has no numbers; pressure does not decide. */
-function gainOf(classes: ReturnType<typeof groupsOf>['bySourceClass']) {
-  const decided = (['maker-tested', 'independent'] as const).map((c) => {
-    const before = classes[c]?.before.velocity
-    const after = classes[c]?.after.velocity
-    if (!before || !after) return null
-    return after.median <= before.median - 0.001 && after.p90 <= before.p90
-  })
-  return decided.includes(null) ? null : decided.every(Boolean)
 }
 
 if (import.meta.main) {

@@ -1,5 +1,5 @@
 import { bisect } from '@rangefoundry/statistics'
-import { type InteriorModel, outcomes } from './evaluate.ts'
+import { type InteriorModel, type Outcome, outcomes, predict } from './evaluate.ts'
 import { isUsed } from './metrics.ts'
 import type { Records } from './records.ts'
 import type { Row } from './rows.ts'
@@ -26,20 +26,24 @@ export function withBurnFactor(records: Records, factor: number): Records {
   return { ...records, powders }
 }
 
-/** The used rows of `rows` (an estimated capacity not used) at `factor` and the mean of ln(model velocity / printed velocity) over them, NaN without one. */
-function meanLogError(rows: readonly Row[], records: Records, model: InteriorModel, factor: number) {
-  const used = outcomes(rows, withBurnFactor(records, factor), model, splits)
-    .filter(isUsed)
-    .filter((o) => !o.estimatedCapacity)
-  const sum = used.reduce((s, o) => s + Math.log(o.prediction.velocity / o.row.velocity), 0)
-  return { rows: used.length, mean: sum / used.length }
+/** The mean of ln(model velocity / printed velocity) over the rows of `used` the model runs at `factor`, NaN where it runs none. */
+function meanLogError(used: readonly Outcome[], records: Records, model: InteriorModel, factor: number) {
+  const scaled = withBurnFactor(records, factor)
+  const logs = used.flatMap((o) => {
+    const p = predict(o.row, scaled, model)
+    return 'velocity' in p ? [Math.log(p.velocity / o.row.velocity)] : []
+  })
+  return logs.reduce((s, x) => s + x, 0) / logs.length
 }
 
-/** The burn coefficient factor of one cartridge from `rows` of it: the factor at which the mean log velocity error of its rows is 0, its log shrunk toward 0 by n / (n + {@link shrinkageRows}) over its n used rows at factor 1; `tooFewRows` under {@link fewestFactorRows} such rows, `outOfRange` where the factor lies outside 0.5 to 2. */
+/** The burn coefficient factor of one cartridge from `rows` of it: the factor at which the mean log velocity error of its n used rows at factor 1 (an estimated capacity not used) is 0, its log shrunk toward 0 by n / (n + {@link shrinkageRows}); `tooFewRows` under {@link fewestFactorRows} such rows, `outOfRange` where the factor lies outside 0.5 to 2. */
 export function cartridgeBurnFactor(rows: readonly Row[], records: Records, model: InteriorModel) {
-  const at = (logFactor: number) => meanLogError(rows, records, model, Math.exp(logFactor)).mean
-  const n = meanLogError(rows, records, model, 1).rows
+  const used = outcomes(rows, records, model, splits)
+    .filter(isUsed)
+    .filter((o) => !o.estimatedCapacity)
+  const n = used.length
   if (n < fewestFactorRows) return { rows: n, reason: 'tooFewRows' as const }
+  const at = (logFactor: number) => meanLogError(used, records, model, Math.exp(logFactor))
   const [low, high] = searched
   // a faster burn gives a higher velocity, so the mean error rises with the factor
   if (!(at(low) <= 0 && at(high) >= 0)) return { rows: n, reason: 'outOfRange' as const }

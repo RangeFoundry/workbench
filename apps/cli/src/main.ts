@@ -168,8 +168,6 @@ function rowsOf(values: Values, env: NodeJS.ProcessEnv) {
   if (!rows) throw new UsageError('give --rows <path> or set BALLISTICS_ROWS')
   if (values.folds && values.split !== undefined)
     throw new UsageError('--folds reads the training and validation splits and takes no --split')
-  if (values.powderSplit && (values.folds || values.leaveOnePowderOut))
-    throw new UsageError('--powder-split does not combine with --folds or --leave-one-powder-out')
   return rows
 }
 

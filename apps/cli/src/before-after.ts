@@ -34,7 +34,7 @@ export function pairOutcomes(before: readonly Outcome[], after: readonly Outcome
 /** One row of {@link pairOutcomes}. */
 export type Paired = ReturnType<typeof pairOutcomes>[number]
 
-/** The median and P90 of `metrics`, null on fewer than {@link fewestRows} rows. */
+/** The median and P90 of `metrics` and its velocity charge elasticity ratio, null on fewer than {@link fewestRows} rows. */
 const shown = (metrics: ReturnType<typeof metricsOf>) => ({
   velocity: metrics.rows.used >= fewestRows ? metrics.velocity : null,
   pressure: (metrics.pressure?.rows ?? 0) >= fewestRows ? metrics.pressure : null,
@@ -83,4 +83,15 @@ export function groupsOf(paired: readonly Paired[]) {
     bySourceClass: groupsBy(paired, sourceClasses, (p) => sourceClassOf(p.after.row)),
     byBarrel: groupsBy(paired, barrelClasses, (p) => barrelClassOf(p.after.row.barrel)),
   }
+}
+
+/** The per-class part of the adoption rule of the validation page: for both `maker-tested` and `independent`, the after median velocity error at least 0.1 percentage points below the before one and the after P90 not above it; null when either class has no numbers. */
+export function classesGain(classes: ReturnType<typeof groupsOf>['bySourceClass']) {
+  const decided = (['maker-tested', 'independent'] as const).map((c) => {
+    const before = classes[c]?.before.velocity
+    const after = classes[c]?.after.velocity
+    if (!before || !after) return null
+    return after.median <= before.median - 0.001 && after.p90 <= before.p90
+  })
+  return decided.includes(null) ? null : decided.every(Boolean)
 }

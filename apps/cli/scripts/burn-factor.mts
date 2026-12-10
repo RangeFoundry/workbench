@@ -1,7 +1,7 @@
 // The measurement of apps/docs/docs/research/interior-burn-factor-per-cartridge.md: one burn coefficient factor per cartridge, scored on the held-out powders of the powder split; it prints aggregates only
 import { parseArgs } from 'node:util'
 import { percentile } from '@rangefoundry/statistics'
-import { fewestRows, groupsOf, notUsed, pairOutcomes } from '../src/before-after.ts'
+import { classesGain, fewestRows, groupsOf, notUsed, pairOutcomes } from '../src/before-after.ts'
 import { cartridgeBurnFactor, fewestFactorRows, shrinkageRows, withBurnFactor } from '../src/burn-factor.ts'
 import { type InteriorModel, outcomes } from '../src/evaluate.ts'
 import { fitPowders, withFit } from '../src/fit.ts'
@@ -65,21 +65,16 @@ export function burnFactorCheck(rows: readonly Row[], records: Records, fitted: 
   }
 }
 
-/** The adoption rule of the validation page: for both `maker-tested` and `independent`, the after median velocity error at least 0.1 percentage points below the before one and the after P90 not above it, and the velocity charge elasticity ratio of all rows not more than 0.05 further from 1 (not applied where either side has none); null when either class has no numbers. */
+/** The adoption rule of the validation page: {@link classesGain} and the velocity charge elasticity ratio of all rows not more than 0.05 further from 1 (not applied where either side has none). */
 function gainOf(groups: ReturnType<typeof groupsOf>) {
-  const decided = (['maker-tested', 'independent'] as const).map((c) => {
-    const before = groups.bySourceClass[c]?.before.velocity
-    const after = groups.bySourceClass[c]?.after.velocity
-    if (!before || !after) return null
-    return after.median <= before.median - 0.001 && after.p90 <= before.p90
-  })
-  if (decided.includes(null)) return null
+  const classes = classesGain(groups.bySourceClass)
+  if (classes === null) return null
   const { before, after } = groups.all
   const elasticity =
-    before.elasticity === null || after.elasticity === null
-      ? true
-      : Math.abs(after.elasticity - 1) - Math.abs(before.elasticity - 1) <= 0.05
-  return decided.every(Boolean) && elasticity
+    before.elasticity === null ||
+    after.elasticity === null ||
+    Math.abs(after.elasticity - 1) - Math.abs(before.elasticity - 1) <= 0.05
+  return classes && elasticity
 }
 
 if (import.meta.main) {
