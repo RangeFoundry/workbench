@@ -56,6 +56,18 @@ const table = {
     keys: ['mod+P'],
     fields: true,
   },
+  addShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.addShots', message: 'Add shots' },
+    keys: ['a'],
+  },
+  moveShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.moveShots', message: 'Move shots' },
+    keys: ['m'],
+  },
+  deleteShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.deleteShots', message: 'Delete shots' },
+    keys: ['d'],
+  },
 } satisfies Record<string, Shortcut>
 
 export type ShortcutId = keyof typeof table
@@ -104,4 +116,6 @@ const hits = (k: string, e: KeyboardEvent) => {
 
 /** A single-character key matches only without Ctrl, Meta or Alt. */
 export const shortcutMatches = (id: ShortcutId, e: KeyboardEvent) =>
-  keysOf(id).some((k) => (k.length === 1 ? e.key === k && !e.ctrlKey && !e.metaKey && !e.altKey : hits(k, e)))
+  keysOf(id).some((k) =>
+    k.length === 1 ? e.key.toLowerCase() === k && !e.ctrlKey && !e.metaKey && !e.altKey : hits(k, e),
+  )

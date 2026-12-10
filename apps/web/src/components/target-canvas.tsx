@@ -36,6 +36,7 @@ import { usePinch } from './use-pinch.ts'
 export type Tool =
   | 'select'
   | 'shot'
+  | 'delete'
   | 'aim'
   | 'origin'
   | CalibrationReference['kind']
@@ -87,6 +88,7 @@ type Drag =
   | { kind: 'ref'; ref: number; point: number }
   | { kind: 'pan'; from: Point; box: ViewBox }
   | { kind: 'stats'; dx: number; dy: number }
+  | { kind: 'box' }
 
 /** The SVG transform that turns the photo by `turn` (rad, counter-clockwise) about its middle. */
 const photoTransform = (photo: { width: number; height: number }, turn = 0) =>
@@ -490,6 +492,25 @@ function overlayOf(g: TargetSheet['groups'][number], scene: LabelScene, ctx: Ove
   )
 }
 
+/** Whether `p` lies in the box spanned by `b.from` and `b.to`. */
+const inBox = (p: Point, b: { from: Point; to: Point }) =>
+  p.x >= Math.min(b.from.x, b.to.x) &&
+  p.x <= Math.max(b.from.x, b.to.x) &&
+  p.y >= Math.min(b.from.y, b.to.y) &&
+  p.y <= Math.max(b.from.y, b.to.y)
+
+/** The shots of the active group inside the Delete tool's box. */
+function boxedShots(
+  sheet: TargetSheet,
+  active: string | undefined,
+  box: { from: Point; to: Point } | undefined,
+  v: (q: Point) => Point,
+): Selection[] {
+  const g = box && sheet.groups.find((x) => x.id === active)
+  if (!box || !g) return []
+  return g.shots.flatMap((s, index) => (inBox(v(s), box) ? [{ group: g.id, index }] : []))
+}
+
 /** The tools that take a point by click or by the keyboard marker. */
 function isPointTool(tool: Tool) {
   return ['aim', 'origin', 'region', 'example', 'rings'].includes(tool) || tool in toolPoints
@@ -566,7 +587,7 @@ export function TargetCanvas({
   frame,
   photo,
   active,
-  selected,
+  selected = [],
   tool,
   pending = [],
   overlays,
@@ -592,7 +613,8 @@ export function TargetCanvas({
   frame: Frame | undefined
   photo?: { url: string; width: number; height: number } | undefined
   active?: string | undefined
-  selected?: Selection | undefined
+  /** The selected shots, of one group. */
+  selected?: Selection[] | undefined
   tool: Tool
   /** Points clicked so far for the calibration tool, image px. */
   pending?: Point[]
@@ -603,12 +625,14 @@ export function TargetCanvas({
   /** A shot's accessible name. */
   describe: (sel: Selection) => string
   statsBox?: ReactNode
-  onSelect?: (sel: Selection | undefined) => void
+  /** A click on a shot (`add`: with Shift) or on the background (`sel` undefined). */
+  onSelect?: (sel: Selection | undefined, add?: boolean) => void
   onAdd?: (q: Point) => void
   /** A drag step of a shot; `first` starts an undo step. */
   onMove?: (sel: Selection, q: Point, first: boolean) => void
   onToggle?: ((sel: Selection) => void) | undefined
-  onDelete?: ((sel: Selection) => void) | undefined
+  /** The shots to delete, as one undo step. */
+  onDelete?: ((sels: Selection[]) => void) | undefined
   onNudge?: ((sel: Selection, dx: number, dy: number) => void) | undefined
   /** A click of the aim, origin or a calibration tool, view point (image px with a photo). */
   onPoint?: (p: Point) => void
@@ -635,6 +659,12 @@ export function TargetCanvas({
   const [hover, setHover] = useState<Point>()
   const [dragging, setDragging] = useState(false)
   const [statsAt, setStatsAt] = useState({ x: 8, y: 8 })
+  /** The box the Delete tool drags, view units. */
+  const [picking, setPicking] = useState<{ from: Point; to: Point }>()
+  /** A press on a shot selects it already: the focus that follows keeps the selection. */
+  const pressed = useRef(false)
+  // a box dragged when the mode changes (Esc, a key) deletes nothing
+  useEffect(() => setPicking(undefined), [tool])
 
   const extent = useMemo(() => extentOf(sheet, frame, photo, face), [photo, frame, sheet, face])
   const extentKey = extentKeyOf(photo, sheet)
@@ -688,6 +718,7 @@ export function TargetCanvas({
     ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
     drag.current = d
     setDragging(d.kind !== 'pan')
+    setHover(toPoint(e))
   }
 
   const first = useRef(false)
@@ -699,10 +730,19 @@ export function TargetCanvas({
   }
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return
+    // a finger shows the magnifier where it lands, before it moves
+    setHover(toPoint(e))
     if (tool === 'select') {
       onSelect?.(undefined)
       svg.current?.setPointerCapture?.(e.pointerId)
       drag.current = { kind: 'pan', from: { x: e.clientX, y: e.clientY }, box }
+      return
+    }
+    if (tool === 'delete') {
+      svg.current?.setPointerCapture?.(e.pointerId)
+      drag.current = { kind: 'box' }
+      const p = toPoint(e)
+      setPicking({ from: p, to: p })
       return
     }
     if (e.pointerType === 'touch') tap.current = e.pointerId
@@ -718,6 +758,7 @@ export function TargetCanvas({
     setHover(p)
     const d = drag.current
     if (!d) return
+    if (d.kind === 'box') return setPicking((b) => b && { ...b, to: p })
     if (d.kind === 'pan') {
       const f = d.box.w / (svg.current?.clientWidth || 1)
       const g = d.box.h / (svg.current?.clientHeight || 1)
@@ -749,17 +790,29 @@ export function TargetCanvas({
     drag.current = undefined
     first.current = false
     tap.current = undefined
+    pressed.current = false
     setDragging(false)
+    setPicking(undefined)
   }
+  const v = (q: Point) => (frame ? targetToView(frame, q) : q)
+  const boxed = boxedShots(sheet, active, picking, v)
   const onPointerUp = (e: PointerEvent<SVGSVGElement>) => {
     if (tap.current === e.pointerId) place(toPoint(e))
+    if (boxed.length) onDelete?.(boxed)
     end()
   }
   // two fingers zoom and pan; the second one cancels what the first one started
   usePinch(svg, { box, k }, setView, end)
 
+  const isSelected = (sel: Selection) => selected.some((x) => x.group === sel.group && x.index === sel.index)
   const onShotKey = (e: KeyboardEvent<SVGElement>, sel: Selection, s: Point) =>
-    shotKey(e, sel, s, frame, { onNudge, onDelete, onToggle })
+    shotKey(e, sel, s, frame, {
+      onNudge,
+      onDelete: (one) => {
+        onDelete?.(selected.length ? selected : [one])
+      },
+      onToggle,
+    })
 
   // the point tools (aim, origin, references) by keyboard: a marker the arrow keys move and Enter sets
   const pointTool = isPointTool(tool)
@@ -792,7 +845,6 @@ export function TargetCanvas({
     }
   }
 
-  const v = (q: Point) => (frame ? targetToView(frame, q) : q)
   const fontSize = 11 * k
   const loupe = loupeAt(dragging, tool, hover)
 
@@ -862,66 +914,98 @@ export function TargetCanvas({
           </marker>
         </defs>
         {frame &&
-          sheet.groups.map((g) => (
-            <g key={g.id} style={{ color: g.colour }} data-dim={(active !== undefined && g.id !== active) || undefined}>
-              {g.aim && (
-                <AimMark
-                  at={v(g.aim)}
-                  k={k}
-                  onPointerDown={(e) => tool === 'select' && start(e, { kind: 'aim', group: g.id })}
-                />
-              )}
-              {g.shots.map((s, i) => {
-                const p = v(s)
-                const sel = { group: g.id, index: i }
-                const isSel = selected?.group === g.id && selected.index === i
-                // the selected shot of the active group, else its first, is the group's tab stop
-                const stop = selected?.group === g.id && selected.index < g.shots.length ? selected.index : 0
-                return (
-                  // oxlint-disable-next-line react/no-array-index-key -- shots keep their order
-                  <g key={i}>
-                    <circle
-                      role="button"
-                      tabIndex={g.id === active && !still && i === stop ? 0 : -1}
-                      aria-label={describe(sel)}
-                      aria-pressed={isSel}
-                      className="shot-hit"
-                      data-shot={`${g.id} ${i}`}
-                      data-selected={isSel || undefined}
-                      data-excluded={s.excluded || undefined}
-                      cx={p.x}
-                      cy={p.y}
-                      r={Math.max(shotR(s), 8 * k)}
-                      onFocus={() => onSelect?.(sel)}
-                      onKeyDown={(e) => onShotKey(e, sel, s)}
-                      onDoubleClick={(e) => {
-                        if (tool !== 'select') return
-                        e.stopPropagation()
-                        onToggle?.(sel)
-                      }}
-                      onPointerDown={(e) => {
-                        // with another tool the click goes on: a shot through the same hole, an aim on it
-                        if (tool !== 'select') return
-                        onSelect?.(sel)
-                        start(e, { kind: 'shot', sel })
-                      }}
-                    />
-                    {s.excluded && (
-                      <path
-                        className="excluded-cross"
-                        d={`M${p.x - 4 * k} ${p.y - 4 * k}l${8 * k} ${8 * k}m0 ${-8 * k}l${-8 * k} ${8 * k}`}
+          sheet.groups.map((g) => {
+            // the last selected shot of the group, else its first, is the group's tab stop
+            const stop = selected.filter((x) => x.group === g.id && x.index < g.shots.length).at(-1)?.index ?? 0
+            return (
+              <g
+                key={g.id}
+                style={{ color: g.colour }}
+                data-dim={(active !== undefined && g.id !== active) || undefined}
+              >
+                {g.aim && (
+                  <AimMark
+                    at={v(g.aim)}
+                    k={k}
+                    onPointerDown={(e) => tool === 'select' && start(e, { kind: 'aim', group: g.id })}
+                  />
+                )}
+                {g.shots.map((s, i) => {
+                  const p = v(s)
+                  const sel = { group: g.id, index: i }
+                  const isSel = isSelected(sel) || boxed.some((x) => x.group === g.id && x.index === i)
+                  return (
+                    // oxlint-disable-next-line react/no-array-index-key -- shots keep their order
+                    <g key={i}>
+                      <circle
+                        role="button"
+                        tabIndex={g.id === active && !still && i === stop ? 0 : -1}
+                        aria-label={describe(sel)}
+                        aria-pressed={isSel}
+                        className="shot-hit"
+                        data-shot={`${g.id} ${i}`}
+                        data-selected={isSel || undefined}
+                        data-excluded={s.excluded || undefined}
+                        cx={p.x}
+                        cy={p.y}
+                        r={Math.max(shotR(s), 8 * k)}
+                        onFocus={() => {
+                          if (!pressed.current) onSelect?.(sel)
+                        }}
+                        onKeyDown={(e) => onShotKey(e, sel, s)}
+                        onDoubleClick={(e) => {
+                          if (tool !== 'select') return
+                          e.stopPropagation()
+                          onToggle?.(sel)
+                        }}
+                        onPointerDown={(e) => {
+                          if (e.button !== 0) return
+                          if (tool === 'delete' && g.id === active) {
+                            // no box from here, and no focus: the shot goes on the click, which a pinch cancels
+                            e.stopPropagation()
+                            e.preventDefault()
+                            return
+                          }
+                          // with another tool the click goes on: a shot through the same hole, an aim on it
+                          if (tool !== 'select') return
+                          pressed.current = true
+                          onSelect?.(sel, e.shiftKey)
+                          if (!e.shiftKey) return start(e, { kind: 'shot', sel })
+                          // the release ends the press on the sheet, wherever it lands
+                          e.stopPropagation()
+                          e.currentTarget.setPointerCapture?.(e.pointerId)
+                        }}
+                        onClick={() => {
+                          if (tool !== 'delete' || g.id !== active) return
+                          onDelete?.([sel])
+                        }}
                       />
-                    )}
-                    {overlays.numbers && (
-                      <text x={p.x + shotR(s) + 2 * k} y={p.y - shotR(s)} fontSize={fontSize}>
-                        {i + 1}
-                      </text>
-                    )}
-                  </g>
-                )
-              })}
-            </g>
-          ))}
+                      {s.excluded && (
+                        <path
+                          className="excluded-cross"
+                          d={`M${p.x - 4 * k} ${p.y - 4 * k}l${8 * k} ${8 * k}m0 ${-8 * k}l${-8 * k} ${8 * k}`}
+                        />
+                      )}
+                      {overlays.numbers && (
+                        <text x={p.x + shotR(s) + 2 * k} y={p.y - shotR(s)} fontSize={fontSize}>
+                          {i + 1}
+                        </text>
+                      )}
+                    </g>
+                  )
+                })}
+              </g>
+            )
+          })}
+        {picking && (
+          <rect
+            className="pick-box"
+            x={Math.min(picking.from.x, picking.to.x)}
+            y={Math.min(picking.from.y, picking.to.y)}
+            width={Math.abs(picking.to.x - picking.from.x)}
+            height={Math.abs(picking.to.y - picking.from.y)}
+          />
+        )}
         {layer?.(k)}
         {pointTool && (
           <>
@@ -953,7 +1037,7 @@ export function TargetCanvas({
       </svg>
       <p id={`${id}-keys`} className="visually-hidden">
         {t(
-          'Shots of the active group are buttons in one tab stop: arrow keys, Home and End move the focus, Alt with the arrow keys moves the focused shot by {step} (with Shift {big}), E or Space excludes or includes it, Delete removes it. With the focus on the sheet, the arrow keys pan the view and a double click zooms in at the pointer. While a point is marked, the arrow keys move the marker by a screen pixel (with Shift 10) and Enter sets it.',
+          'Shots of the active group are buttons in one tab stop: arrow keys, Home and End move the focus, Alt with the arrow keys moves the focused shot by {step} (with Shift {big}), E or Space excludes or includes it, Delete removes the selected shots (Shift and a click selects more), else it. A, M and D switch to Add, Move and Delete. With the focus on the sheet, the arrow keys pan the view and a double click zooms in at the pointer. While a point is marked, the arrow keys move the marker by a screen pixel (with Shift 10) and Enter sets it.',
           { step: mmLength(system, 0.1), big: mmLength(system, 1) },
         )}
       </p>
