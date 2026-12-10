@@ -6,21 +6,25 @@ import { type InteriorLoad, interior } from '@rangefoundry/ballistics'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { neckFriction, startForce, summed } from '../scripts/free-run.mts'
 import {
-  fallingLadders,
+  compared,
+  fallingSteps,
   type LogEntry,
   pressureCovered,
   readLog,
   search,
   validate,
+  validationRun,
 } from '../scripts/variant-harness.mts'
 import { variant as factor } from '../scripts/variants/cartridge-burn-factor.mts'
 import { variant as rampAtJump } from '../scripts/variants/free-run-ramp-at-jump.mts'
 import { type InteriorModel, type Outcome, outcomes, predict } from '../src/evaluate.ts'
 import type { Records } from '../src/records.ts'
 import type { Row, SourceClass } from '../src/rows.ts'
+import { powderHalfOf } from '../src/split.ts'
 import { recordRoots, records } from './fixture.ts'
 
 const fp40 = 'fixture-powder-fp40'
+const fp30 = 'fixture-powder-fp30'
 const found = records.powders.get(fp40)
 if (!found?.interior?.resistance) throw new Error(`${fp40} has no bore-resistance law`)
 const record = found
@@ -52,16 +56,21 @@ const sources: [string, SourceClass][] = [
   ['source-delta', 'independent'],
 ]
 
-/** Each source prints fp40 at four charges in each cartridge at the COAL given (undefined: the record's), with the velocity `model` gives on `truthRecords`. */
-function printed(cartridges: [string, number | undefined][], model: InteriorModel, truthRecords = planted): Row[] {
-  return sources.flatMap(([table, sourceClass]) =>
+/** Each of `by` prints `powder` at four charges in each cartridge at the COAL given (undefined: the record's), with the velocity `model` gives on `truthRecords`. */
+function printed(
+  cartridges: [string, number | undefined][],
+  model: InteriorModel,
+  truthRecords = planted,
+  { powder = fp40, by = sources } = {},
+): Row[] {
+  return by.flatMap(([table, sourceClass]) =>
     cartridges.flatMap(([cartridge, coal]) =>
       [2.0, 2.2, 2.4, 2.6].map((charge) => {
         const row: Row = {
           line: 0,
           cartridge,
           bullet: 'fixture-bullet-168',
-          powder: fp40,
+          powder,
           charge,
           velocity: 0,
           barrel: 600,
@@ -94,6 +103,7 @@ const modules = {
   negativePressure: fileURLToPath(new URL('./fixtures/variant-negative-pressure.mjs', import.meta.url)),
   throwing: fileURLToPath(new URL('./fixtures/variant-throwing.mjs', import.meta.url)),
   spy: fileURLToPath(new URL('./fixtures/variant-spy.mjs', import.meta.url)),
+  falling: fileURLToPath(new URL('./fixtures/variant-falling.mjs', import.meta.url)),
 }
 
 /** The CSV text of `rows`. */
@@ -124,11 +134,23 @@ const unreachable = printed(
   ],
   rampAtJump.interior,
 ).map((r) => ({ ...r, velocity: r.velocity * 3 }))
-const searched = [...printed(training, rampAtJump.interior), ...unreachable]
+// a source alone prints fp30: held out, its powder has no fit, so none of its rows is scored
+const lone: [string, SourceClass][] = [['source-echo', 'maker-tested']]
+const searched = [
+  ...printed(training, rampAtJump.interior),
+  ...printed(training, rampAtJump.interior, planted, { powder: fp30, by: lone }),
+  ...unreachable,
+]
 
 /** The entry of the module `key` of a search's entries, which follow the baseline in the order of {@link modules}. */
 const entryOf = (entries: readonly LogEntry[], key: keyof typeof modules) =>
   entries[Object.keys(modules).indexOf(key) + 1]
+
+/** The change of the median velocity error of `entry` on `c`, NaN without one. */
+function medianChange(entry: LogEntry | undefined, c: 'maker-tested' | 'independent') {
+  const g = entry?.change?.bySourceClass[c]
+  return (g?.after.velocity?.median ?? Number.NaN) - (g?.before.velocity?.median ?? Number.NaN)
+}
 
 describe('the variant harness on rows printed by the free run with the ramp at the jump', () => {
   const log = join(mkdtempSync(join(tmpdir(), 'cli-harness-')), 'search-log.json')
@@ -139,17 +161,16 @@ describe('the variant harness on rows printed by the free run with the ramp at t
   }, 300_000)
 
   it('scores the training rows only, keeps the ramp at the jump against the baseline, and runs each variant', async () => {
-    // 3 cartridges, 4 charges, 4 sources: no validation or test row
+    // 3 cartridges, 4 charges, 4 sources of fp40: no validation or test row, no row of the lone fp30 source
     expect(entries[0]).toMatchObject({
       outcome: 'baseline',
       reasons: [],
-      sources: 4,
+      sources: 5,
       scores: { overall: { rows: 48 } },
     })
     const ramp = entryOf(entries, 'rampAtJump')
     expect(ramp).toMatchObject({ outcome: 'kept', reasons: [] })
-    expect(ramp?.change?.bySourceClass['maker-tested']?.velocityMedian).toBeLessThan(-0.001)
-    expect(ramp?.change?.bySourceClass.independent?.velocityMedian).toBeLessThan(-0.001)
+    for (const c of ['maker-tested', 'independent'] as const) expect(medianChange(ramp, c)).toBeLessThan(-0.001)
     for (const key of ['startForce', 'neckFriction', 'factor'] as const)
       expect(entryOf(entries, key)?.outcome).toMatch(/^(kept|dropped)$/)
     expect(entryOf(entries, 'factor')?.fits).toMatchObject({ cartridges: { median: 0, min: 0, max: 0 } })
@@ -162,12 +183,14 @@ describe('the variant harness on rows printed by the free run with the ramp at t
     expect(entryOf(entries, 'energyBroken')?.reasons).toContain('energyBalance')
     expect(entryOf(entries, 'negativePressure')?.reasons).toContain('negativePressure')
     expect(entryOf(entries, 'negativePressure')?.reasons).not.toContain('energyBalance')
+    expect(entryOf(entries, 'falling')?.reasons).toContain('velocityFallsWithCharge')
     expect(entryOf(entries, 'throwing')).toMatchObject({ outcome: 'failed', reasons: ['moduleError'] })
     const text = readFileSync(log, 'utf8')
-    for (const name of [...sources.map(([s]) => s), ...training.map(([c]) => c), fp40]) expect(text).not.toContain(name)
+    for (const name of [...[...sources, ...lone].map(([s]) => s), ...training.map(([c]) => c), fp40, fp30])
+      expect(text).not.toContain(name)
   })
 
-  it('validates a finalist once, and no variant the search dropped or term per cartridge', async () => {
+  it('validates a finalist once, and no variant the search dropped', async () => {
     const validation = printed([['308-match', undefined]], rampAtJump.interior)
     const data = { values: { rows: [...searched, ...validation], records: planted } }
     await expect(validate(data, modules.energyBroken, 0, log)).rejects.toThrow('no search that kept')
@@ -176,7 +199,6 @@ describe('the variant harness on rows printed by the free run with the ramp at t
     // the 32 rows of 308-match; no row of the test cartridge 307-win
     expect(first.entry.scores?.overall.rows).toBe(32)
     await expect(validate(data, modules.rampAtJump, 0, log)).rejects.toThrow('at most once per finalist')
-    await expect(validate(data, modules.factor, 0, log)).rejects.toThrow('powder split')
     const validated = readLog(log).entries.filter((e) => e.stage === 'validation')
     expect(validated.map((e) => e.outcome)).toEqual(['started', first.entry.outcome])
   }, 300_000)
@@ -254,7 +276,7 @@ describe('pressureCovered', () => {
   })
 })
 
-/** 30 rows of 308-win printed at 1.1 times fp40's burn coefficient, as used training outcomes under the record coefficient. */
+/** `n` rows of 308-win printed at 1.1 times fp40's burn coefficient, as used training outcomes under the record coefficient. */
 const kept = (n: number) => {
   const rows = printed([['308-win', 68.12]], interior, truth(1.1)).slice(0, 16)
   const more = Array.from({ length: n - rows.length }, (_, i) => ({ ...rows[i % rows.length], line: i }) as Row)
@@ -265,9 +287,26 @@ describe('the burn factor per cartridge', () => {
   it('applies the fitted factor shrunk toward 1 by n / (n + 30) from 30 rows on', () => {
     const fold = factor.fit?.(kept(30), planted)
     expect(fold?.summary.cartridges).toBe(1)
-    // 1 + 30 / 60 (1.1 - 1)
-    expect(fold?.summary.median).toBeCloseTo(1.05, 3)
+    // exp(30 / 60 ln 1.1)
+    expect(fold?.summary.median).toBeCloseTo(1.0488, 3)
     expect(factor.fit?.(kept(29), planted).summary.cartridges).toBe(0)
+  })
+
+  it('is validated on the powder split: fitted on the fit powders, scored on the held ones of the validation split only', () => {
+    expect([powderHalfOf(fp30), powderHalfOf(fp40)]).toEqual(['fit', 'held'])
+    const match: [string, number | undefined][] = [['308-match', undefined]]
+    const rows = [
+      ...printed(training, interior),
+      ...printed(match, interior, truth(1.1), { powder: fp30 }),
+      ...printed(match, interior, truth(1.1)),
+    ]
+    const run = validationRun(factor, rows, planted, true)
+    // the 16 fp40 rows of 308-match, at their positions among the 32 validation rows (fp30 first)
+    expect(run.scored.map((o) => o.index)).toEqual(Array.from({ length: 16 }, (_, i) => 16 + i))
+    expect(run.scored.every((o) => o.row.powder === fp40)).toBe(true)
+    expect(
+      validationRun({ part: 'baseline', parameters: {}, interior }, rows, planted, true).scored.map((o) => o.index),
+    ).toEqual(run.scored.map((o) => o.index))
   })
 })
 
@@ -281,11 +320,47 @@ const at = (charge: number, velocity: number, table = 'a'): Outcome => ({
   prediction: { velocity, pressure: 3e8 },
 })
 
-describe('fallingLadders', () => {
-  it('counts each step to a larger charge of one ladder whose model velocity falls', () => {
-    expect(fallingLadders([at(2.2, 790), at(2.0, 800), at(2.4, 810), at(2.6, 805)])).toBe(2)
+describe('fallingSteps', () => {
+  it('lists each step to a larger charge of one ladder whose model velocity falls', () => {
+    expect(fallingSteps([at(2.2, 790), at(2.0, 800), at(2.4, 810), at(2.6, 805)])).toHaveLength(2)
     // another source's rows are another ladder, and a repeated charge is no step
-    expect(fallingLadders([at(2.0, 800), at(2.2, 790, 'b'), at(2.0, 795)])).toBe(0)
+    expect(fallingSteps([at(2.0, 800), at(2.2, 790, 'b'), at(2.0, 795)])).toEqual([])
+  })
+})
+
+/** Five used rows of `sourceClass` printing 1000 m/s at a model velocity error of `error`, indices from `from`; `refused` rows not run. */
+const classRows = (sourceClass: SourceClass, error: number, from: number, refused = 0) =>
+  Array.from(
+    { length: 5 },
+    (_, i): Outcome => ({
+      index: from + i,
+      row: { line: 0, cartridge: 'c', bullet: 'b', powder: 'p', charge: 2 + i / 10, velocity: 1000, sourceClass },
+      split: 'validation',
+      family: 'f',
+      construction: 'unspecified',
+      prediction: i < refused ? { reason: 'modelRefused' } : { velocity: 1000 * (1 + error), pressure: 3e8 },
+    }),
+  )
+
+describe('compared', () => {
+  const base = [...classRows('maker-tested', 0.02, 0), ...classRows('independent', 0.02, 5)]
+
+  it('counts a gain from a median 0.1 percentage points lower on both classes, P90 not higher', () => {
+    const better = [...classRows('maker-tested', 0.0185, 0), ...classRows('independent', 0.0185, 5)]
+    expect(compared(base, better, true).reasons).toEqual([])
+    const slight = [...classRows('maker-tested', 0.0195, 0), ...classRows('independent', 0.0185, 5)]
+    expect(compared(base, slight, true).reasons).toEqual(['noGain:maker-tested'])
+  })
+
+  it('judges a single class in the search only, and drops a variant that alone refuses a row', () => {
+    const makerOnly = classRows('maker-tested', 0.02, 0)
+    const better = classRows('maker-tested', 0.0185, 0)
+    expect(compared(makerOnly, better, false)).toMatchObject({ reasons: [], notes: ['notJudged:independent'] })
+    expect(compared(makerOnly, better, true).reasons).toEqual(['tooFewRows:independent'])
+    const refusing = [...classRows('maker-tested', 0.0185, 0, 1), ...classRows('independent', 0.0185, 5)]
+    const r = compared(base, refusing, true)
+    expect(r.change.all.refusedByOneOnly).toEqual({ before: 0, after: 1 })
+    expect(r.reasons).toContain('refusesRows')
   })
 })
 

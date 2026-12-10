@@ -9,15 +9,16 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { energyAtTemperature, interior, powderConfidenceRules } from '@rangefoundry/ballistics'
 import { compareKeys } from '@rangefoundry/schema'
 import { nth } from '@rangefoundry/statistics'
+import { classGain, groupsOf, pairOutcomes } from '../src/before-after.ts'
 import { DataError, Refusal } from '../src/errors.ts'
 import { estimatedNotUsed, type InteriorModel, type Outcome, outcomes } from '../src/evaluate.ts'
 import { fittedOn } from '../src/fit.ts'
-import { changeOf, groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
+import { groupBySourceClass, halfWidthOf, isUsed, metricsOf } from '../src/metrics.ts'
 import { builtInName, loadModel, moduleFiles } from '../src/model.ts'
 import { loadRecords, type Records } from '../src/records.ts'
 import type { Metrics } from '../src/result.ts'
 import { type Row, readRows, type SourceClass, sourceClasses } from '../src/rows.ts'
-import { type Split, splitOf } from '../src/split.ts'
+import { powderHalfOf, type Split, splitOf } from '../src/split.ts'
 import { percentile } from '../src/stats.ts'
 import { leaveOneSourceOut, type SubsetScorer } from '../src/validation-splits.ts'
 
@@ -27,11 +28,11 @@ export interface Variant {
   part: string
   /** Its fixed parameters, for the log. */
   parameters: Readonly<Record<string, number>>
-  /** A term per cartridge: the cartridge split cannot hold it out, so the validation step needs the powder split of #27. */
+  /** A term per cartridge: the cartridge split cannot hold it out, so its validation step runs on the powder split. */
   perCartridge?: boolean
   /** The model the powder fit runs. */
   interior: InteriorModel
-  /** After the powder fit of a fold: the model of the fold, fitted to its used training outcomes under the fitted records, and numbers for the log that name no cartridge. */
+  /** After the powder fit of a fold: the model of the fold, fitted to the used outcomes of its own fit rows under the fitted records, and numbers for the log that name no cartridge. */
   fit?: (
     kept: readonly Outcome[],
     records: Records,
@@ -80,8 +81,8 @@ export function checked(model: InteriorModel, tally: Tally): InteriorModel {
 
 type Used = Outcome & { prediction: { velocity: number; pressure: number } }
 
-/** Pairs of the used `scored` rows of one ladder (cartridge, bullet, printed bullet of a stand-in, powder, table, barrel, COAL, temperature) whose model velocity falls from a charge to the next larger one. */
-export function fallingLadders(scored: readonly Outcome[]) {
+/** The steps of the used `scored` rows of one ladder (cartridge, bullet, printed bullet of a stand-in, powder, table, barrel, COAL, temperature) whose model velocity falls from a charge to the next larger one, each as the ladder and its two charges; they name rows, so they stay out of the log. */
+export function fallingSteps(scored: readonly Outcome[]) {
   const ladders = new Map<string, Used[]>()
   for (const o of scored.filter(isUsed)) {
     const r = o.row
@@ -97,31 +98,39 @@ export function fallingLadders(scored: readonly Outcome[]) {
     ])
     ladders.set(key, [...(ladders.get(key) ?? []), o])
   }
-  let falls = 0
-  for (const ladder of ladders.values()) {
+  const falls: string[] = []
+  for (const [key, ladder] of ladders) {
     const sorted = ladder.toSorted((a, b) => a.row.charge - b.row.charge)
     for (let i = 1; i < sorted.length; i++) {
       const [a, b] = [nth(sorted, i - 1), nth(sorted, i)]
-      if (b.row.charge > a.row.charge && b.prediction.velocity < a.prediction.velocity * (1 - tolerance)) falls++
+      if (b.row.charge > a.row.charge && b.prediction.velocity < a.prediction.velocity * (1 - tolerance))
+        falls.push(JSON.stringify([key, a.row.charge, b.row.charge]))
     }
   }
   return falls
 }
 
-/** What a run of one variant gives: its scored rows, the check counts, the folds and the numbers of its own fits. */
+/** What a run of one variant gives: its scored rows, the check counts, the falling steps, the folds and the numbers of its own fits. */
 export interface Scored {
   scored: Outcome[]
   tally: Tally
+  falls: string[]
   sources: number
   omitted: { sources: number; rows: number } | null
   fits: Record<string, number | null>[]
 }
 
-/** `records` fitted under `variant` to `kept`, the model of the fold and the held rows scored under it with the checks, each with its index among all rows. */
+/** `records` fitted under `variant` to `kept`, the variant's own terms to `own` (default `kept`), and the held rows scored under the model of the fold with the checks, each with its index among all rows. */
 function scoreFold(
   variant: Variant,
   records: Records,
-  part: { kept: readonly Row[]; held: readonly Row[]; heldIndex: readonly number[]; split: Split },
+  part: {
+    kept: readonly Row[]
+    own?: readonly Row[]
+    held: readonly Row[]
+    heldIndex: readonly number[]
+    split: Split
+  },
   run: Pick<Scored, 'tally' | 'fits'>,
 ) {
   let fitted: Records
@@ -133,12 +142,13 @@ function scoreFold(
   }
   const keptOut = estimatedNotUsed(outcomes(part.kept, fitted, variant.interior, ['training']))
   if (!keptOut.some(isUsed)) return null
-  const fold = variant.fit?.(keptOut.filter(isUsed), fitted)
+  const ownOut = part.own ? estimatedNotUsed(outcomes(part.own, fitted, variant.interior, [part.split])) : keptOut
+  const fold = variant.fit?.(ownOut.filter(isUsed), fitted)
   if (fold) run.fits.push(fold.summary)
   const model = checked(fold?.interior ?? variant.interior, run.tally)
-  const heldOut = estimatedNotUsed(outcomes(part.held, fitted, model, [part.split])).map((o, i) => ({
+  const heldOut = estimatedNotUsed(outcomes(part.held, fitted, model, [part.split])).map((o) => ({
     ...o,
-    index: nth(part.heldIndex, i),
+    index: nth(part.heldIndex, o.index),
   }))
   return { keptOut, heldOut }
 }
@@ -167,19 +177,30 @@ export function searchRun(variant: Variant, rows: readonly Row[], records: Recor
     return { interval: { basis: 'training', ...halfWidthOf(fold.keptOut) }, scored: fold.heldOut }
   }
   const folds = leaveOneSourceOut(skeleton, skeleton, scorer)
-  run.tally.velocityFallsWithCharge = fallingLadders(scored)
-  return { scored, ...run, sources: folds?.sources ?? 0, omitted: folds?.omitted ?? null }
+  const falls = fallingSteps(scored)
+  run.tally.velocityFallsWithCharge = falls.length
+  return { scored, ...run, falls, sources: folds?.sources ?? 0, omitted: folds?.omitted ?? null }
 }
 
-/** The validation rows of `rows` scored under `variant` fitted to all its training rows, as `verify --params fit-on-training`; test rows are never read. */
-export function validationRun(variant: Variant, rows: readonly Row[], records: Records): Scored {
+/** The validation rows of `rows` scored under `variant` with the burn coefficients fitted to all training rows, as `verify --params fit-on-training`; on the `powderSplit` only the rows of `held` powders are scored and the variant's own terms are fitted to those of `fit` powders. Each scored row has its index among all validation rows; test rows are never read. */
+export function validationRun(variant: Variant, rows: readonly Row[], records: Records, powderSplit: boolean): Scored {
   const kept = rows.filter((r) => splitOf(r.cartridge) === 'training')
-  const held = rows.filter((r) => splitOf(r.cartridge) === 'validation')
+  const validation = rows.filter((r) => splitOf(r.cartridge) === 'validation')
+  const indexed = validation.map((row, index) => ({ row, index }))
+  const held = powderSplit ? indexed.filter(({ row }) => powderHalfOf(row.powder) === 'held') : indexed
+  const own = powderSplit ? validation.filter((r) => powderHalfOf(r.powder) === 'fit') : undefined
   const run = { tally: newTally(), fits: [] as Scored['fits'] }
-  const fold = scoreFold(variant, records, { kept, held, heldIndex: held.map((_, i) => i), split: 'validation' }, run)
-  const scored = fold?.heldOut ?? []
-  run.tally.velocityFallsWithCharge = fallingLadders(scored)
-  return { scored, ...run, sources: 0, omitted: null }
+  const part = {
+    kept,
+    ...(own && { own }),
+    held: held.map((h) => h.row),
+    heldIndex: held.map((h) => h.index),
+    split: 'validation' as const,
+  }
+  const scored = scoreFold(variant, records, part, run)?.heldOut ?? []
+  const falls = fallingSteps(scored)
+  run.tally.velocityFallsWithCharge = falls.length
+  return { scored, ...run, falls, sources: 0, omitted: null }
 }
 
 /** The median and P90 of the velocity and the pressure error, the used rows and the charge elasticity ratio of the velocity. */
@@ -199,68 +220,71 @@ function classesOf(scored: readonly Outcome[]) {
   })
 }
 
-/** The indices of the used rows of `list`. */
-const usedBy = (list: readonly Outcome[]) => new Set(list.filter(isUsed).map((o) => o.index))
-
 /** All rows and per source class of at least {@link minRows} used rows. */
 const grouped = (scored: readonly Outcome[]) => ({
   overall: scoresOf(metricsOf(scored, null)),
   bySourceClass: Object.fromEntries(classesOf(scored).map(([c, m]) => [c, scoresOf(m)])),
 })
 
-/** Why `candidate` fails the error part of the adoption rule of validation.md against `base` (same rows): a median less than 0.1 points lower or a higher P90; empty when it holds. */
-function gainFails(base: Metrics, candidate: Metrics) {
-  const [b, c] = [base.velocity, candidate.velocity]
-  if (!b || !c) return ['noVelocity']
-  return [...(c.median <= b.median - 0.001 ? [] : ['medianNotLower']), ...(c.p90 <= b.p90 ? [] : ['p90Higher'])]
-}
+/** `o` as a row its side refused. */
+const refused = (o: Outcome): Outcome => ({ ...o, prediction: { reason: 'modelRefused' } })
 
-/** Whether `candidate` moves the velocity charge elasticity ratio more than 0.05 further from 1 than `base`, false where either has none. */
-function elasticityWorse(base: Metrics, candidate: Metrics) {
-  const rb = base.elasticity?.velocity?.ratio
-  const rc = candidate.elasticity?.velocity?.ratio
-  return rb != null && rc != null && Math.abs(rc - 1) - Math.abs(rb - 1) > 0.05
-}
-
-/** The change of `candidate` against `base` on the rows both used, overall and per source class of at least {@link minRows} of them, and the reasons it is no gain: the median and P90 rule on each of {@link gainClasses} with enough rows, the elasticity rule on all rows. `strict` (validation) needs both classes; the search notes a class with too few rows as not judged and needs one. */
-export function compared(base: readonly Outcome[], candidate: readonly Outcome[], strict: boolean) {
-  const inCandidate = usedBy(candidate)
-  const both = new Set([...usedBy(base)].filter((i) => inCandidate.has(i)))
-  const common = (list: readonly Outcome[]) => list.filter((o) => isUsed(o) && both.has(o.index))
-  const [b, c] = [common(base), common(candidate)]
-  const cc = groupBySourceClass(c, null)
-  const bc = new Map(classesOf(b))
-  const judged = gainClasses.flatMap((cls) => {
-    const [mb, mc] = [bc.get(cls), cc[cls]]
-    return mb && mc ? [{ cls, mb, mc }] : []
+/** `base` and `candidate` paired by row index, a row one side has no outcome for counted as refused by that side. */
+function paired(base: readonly Outcome[], candidate: readonly Outcome[]) {
+  const [b, c] = [new Map(base.map((o) => [o.index, o])), new Map(candidate.map((o) => [o.index, o]))]
+  const indices = [...new Set([...b.keys(), ...c.keys()])].toSorted((x, y) => x - y)
+  const pairs = indices.map((i) => {
+    const ob = b.get(i)
+    const oc =
+      c.get(i) ??
+      refused(
+        nth(
+          [ob].filter((o) => o !== undefined),
+          0,
+        ),
+      )
+    return [ob ?? refused(oc), oc] as const
   })
-  const unjudged = gainClasses.filter((cls) => !judged.some((j) => j.cls === cls))
-  const [all, allCandidate] = [metricsOf(b, null), metricsOf(c, null)]
-  const reasons = [
-    ...judged.flatMap(({ cls, mb, mc }) => gainFails(mb, mc).map((r) => `${r}:${cls}`)),
-    ...(strict || judged.length === 0 ? unjudged.map((cls) => `tooFewRows:${cls}`) : []),
-    ...(elasticityWorse(all, allCandidate) ? ['elasticity'] : []),
-  ]
-  return {
-    change: {
-      rows: both.size,
-      overall: changeOf(all, allCandidate),
-      bySourceClass: Object.fromEntries([...bc].map(([cls, m]) => [cls, changeOf(m, cc[cls])])),
-    },
-    reasons,
-    notes: strict ? [] : unjudged.map((cls) => `notJudged:${cls}`),
-  }
+  return pairOutcomes(
+    pairs.map((p) => p[0]),
+    pairs.map((p) => p[1]),
+  )
 }
 
-/** The checks `tally` counts more failures of than `base` does: a failure the unchanged model shares on the same rows is not the variant's. */
-const failedChecks = (tally: Tally, base?: Tally) => checks.filter((c) => tally[c] > (base?.[c] ?? 0))
+/** The change of `candidate` against `base` (`groupsOf` of the validation page's before and after, on the rows both used) and the reasons it is no gain: the adoption rule on each of {@link gainClasses} with numbers, the elasticity rule on all rows, and a row the candidate alone refuses. `strict` (validation) needs both classes; the search notes a class without numbers as not judged and needs one. */
+export function compared(base: readonly Outcome[], candidate: readonly Outcome[], strict: boolean) {
+  const change = groupsOf(paired(base, candidate))
+  const decided = gainClasses.map((cls) => ({ cls, gain: classGain(change.bySourceClass, cls) }))
+  const unjudged = decided.flatMap((d) => (d.gain === null ? [d.cls] : []))
+  const { before, after } = change.all
+  const elasticityWorse =
+    before.elasticity !== null &&
+    after.elasticity !== null &&
+    Math.abs(after.elasticity - 1) - Math.abs(before.elasticity - 1) > 0.05
+  const reasons = [
+    ...decided.flatMap((d) => (d.gain === false ? [`noGain:${d.cls}`] : [])),
+    ...(strict || unjudged.length === gainClasses.length ? unjudged.map((cls) => `tooFewRows:${cls}`) : []),
+    ...(elasticityWorse ? ['elasticity'] : []),
+    ...(change.all.refusedByOneOnly.after > 0 ? ['refusesRows'] : []),
+  ]
+  return { change, reasons, notes: strict ? [] : unjudged.map((cls) => `notJudged:${cls}`) }
+}
 
-/** Whether the pressure label of #155 covers the held-out pressure P90 of `scored`, overall and per class with at least {@link minRows} pressure rows. */
+/** The checks `run` fails where `base` does not: more energy or pressure failures, or a falling step the unchanged model does not have on the same rows. */
+function failedChecks(run: Pick<Scored, 'tally' | 'falls'>, base?: Pick<Scored, 'tally' | 'falls'>) {
+  const baseFalls = new Set(base?.falls)
+  return checks.filter((c) =>
+    c === 'velocityFallsWithCharge' ? run.falls.some((f) => !baseFalls.has(f)) : run.tally[c] > (base?.tally[c] ?? 0),
+  )
+}
+
+/** Half the last digit of the pressure label, which is printed to 0.1 %. */
+const labelRounding = 0.0005
+
+/** Whether the pressure label of #155, the held-out pressure P90 of all rows, covers the pressure P90 of all `scored` rows with at least {@link minRows} pressure rows. */
 export function pressureCovered(scored: readonly Outcome[]) {
-  const label = powderConfidenceRules.pressureModelError
-  const groups = groupBySourceClass(scored, null)
-  const all = [metricsOf(scored, null), ...sourceClasses.flatMap((c) => groups[c] ?? [])]
-  return all.every((m) => !m.pressure || m.pressure.rows < minRows || m.pressure.p90 <= label)
+  const m = metricsOf(scored, null).pressure
+  return !m || m.rows < minRows || m.p90 <= powderConfidenceRules.pressureModelError + labelRounding
 }
 
 /** Summary of the fits of a variant's own terms over its folds: per number the median, least and largest. */
@@ -315,6 +339,8 @@ export interface LogEntry {
   notes?: string[]
   scores?: ReturnType<typeof grouped>
   change?: ReturnType<typeof compared>['change']
+  /** Validation: whether the label covers the baseline's pressure error on the same rows. */
+  baselinePressureCovered?: boolean
   checks?: Tally
   sources?: number
   omitted?: { sources: number; rows: number } | null
@@ -328,10 +354,17 @@ export interface SearchLog {
   entries: LogEntry[]
 }
 
+/** The search log at `path`, empty where there is no file; a `DataError` for a file that is no search log. */
 export function readLog(path: string): SearchLog {
   if (!existsSync(path)) return { notice: 'simulation, not load data', entries: [] }
-  const log: SearchLog = JSON.parse(readFileSync(path, 'utf8'))
-  return log
+  let log: Partial<SearchLog> | null
+  try {
+    log = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    log = null
+  }
+  if (!log || !Array.isArray(log.entries)) throw new DataError(`${basename(path)} is no search log`)
+  return { notice: 'simulation, not load data', entries: log.entries }
 }
 
 const writeLog = (path: string, log: SearchLog) => writeFileSync(path, `${JSON.stringify(log, null, 2)}\n`)
@@ -341,7 +374,7 @@ export type Data =
   | { paths: { rows: string; records: readonly string[] } }
   | { values: { rows: readonly Row[]; records: Records } }
 
-type Job = { spec: string; stage: 'search' | 'validation' }
+type Job = { spec: string; stage: 'search' | 'validation'; powderSplit?: boolean }
 
 type JobResult = ({ variant: Pick<Variant, 'part' | 'parameters'> } & Scored) | { error: string }
 
@@ -355,7 +388,10 @@ async function runJob(job: Job, data: Data): Promise<JobResult> {
   try {
     const variant = await loadVariant(job.spec)
     const { rows, records } = loaded(data)
-    const scored = (job.stage === 'search' ? searchRun : validationRun)(variant, rows, records)
+    const scored =
+      job.stage === 'search'
+        ? searchRun(variant, rows, records)
+        : validationRun(variant, rows, records, job.powderSplit === true)
     return { variant: { part: variant.part, parameters: variant.parameters }, ...scored }
   } catch (error) {
     return { error: String(error instanceof Error ? error.message : error).split('\n')[0] ?? 'error' }
@@ -415,7 +451,7 @@ async function searchEntry(spec: string, base: Scored, result: JobResult): Promi
   const id = await idOf(spec)
   if ('error' in result) return failed(spec, id, 'search', result.error)
   const { change, reasons, notes } = compared(base.scored, result.scored, false)
-  const all = [...failedChecks(result.tally, base.tally), ...reasons]
+  const all = [...failedChecks(result, base), ...reasons]
   return {
     id,
     module: basename(spec),
@@ -437,6 +473,7 @@ async function searchEntry(spec: string, base: Scored, result: JobResult): Promi
 
 /** The search on the training split: the baseline and each module of `specs` scored by leave-one-source-out, each kept where it fails no physical check more often than the baseline and the adoption rule holds on each of `maker-tested` and `independent` it can judge; the entries are appended to the log at `logPath`. */
 export async function search(data: Data, specs: readonly string[], threads: number, logPath?: string) {
+  if (logPath) readLog(logPath)
   const jobs = ['m3', ...specs].map((spec): Job => ({ spec, stage: 'search' }))
   const [base, ...results] = await runAll(jobs, data, threads)
   if (!base || 'error' in base)
@@ -449,7 +486,7 @@ export async function search(data: Data, specs: readonly string[], threads: numb
       parameters: base.variant.parameters,
       stage: 'search',
       outcome: 'baseline',
-      reasons: failedChecks(base.tally),
+      reasons: failedChecks(base),
       scores: grouped(base.scored),
       checks: base.tally,
       sources: base.sources,
@@ -472,7 +509,7 @@ function validationEntry(spec: string, head: LogEntry, base?: JobResult, result?
   }
   const { change, reasons } = compared(base.scored, result.scored, true)
   const covered = pressureCovered(result.scored)
-  const all = [...failedChecks(result.tally, base.tally), ...reasons, ...(covered ? [] : ['pressureLabel'])]
+  const all = [...failedChecks(result, base), ...reasons, ...(covered ? [] : ['pressureLabel'])]
   return {
     ...head,
     outcome: all.length === 0 ? 'accepted' : 'rejected',
@@ -482,16 +519,15 @@ function validationEntry(spec: string, head: LogEntry, base?: JobResult, result?
     checks: result.tally,
     fits: fitsSummary(result.fits),
     pressureCovered: covered,
+    baselinePressureCovered: pressureCovered(base.scored),
   }
 }
 
-/** The validation step of a finalist: refused for a per-cartridge term, for a variant the log does not list as kept and for one it already lists a validation of (also one that never finished); else marked `started` in the log before any validation row is predicted, then accepted or rejected against the baseline on the validation split. */
+/** The validation step of a finalist: refused for a variant the log does not list as kept and for one it already lists a validation of (also one that never finished); else marked `started` in the log before any validation row is predicted, then accepted or rejected against the baseline on the validation split, a term per cartridge on its powder split. */
 export async function validate(data: Data, spec: string, threads: number, logPath: string) {
   const variant = await loadVariant(spec)
   const id = await variantId(spec, variant)
   const log = readLog(logPath)
-  if (variant.perCartridge)
-    throw new Refusal(`${basename(spec)} is a term per cartridge: its validation needs the powder split of #27`)
   if (!log.entries.some((e) => e.id === id && e.stage === 'search' && e.outcome === 'kept'))
     throw new Refusal(`the log lists no search that kept ${basename(spec)} as it is now`)
   if (log.entries.some((e) => e.id === id && e.stage === 'validation'))
@@ -506,7 +542,7 @@ export async function validate(data: Data, spec: string, threads: number, logPat
   log.entries.push({ ...head, outcome: 'started', reasons: [] })
   writeLog(logPath, log)
   const [base, result] = await runAll(
-    ['m3', spec].map((s): Job => ({ spec: s, stage: 'validation' })),
+    ['m3', spec].map((s): Job => ({ spec: s, stage: 'validation', powderSplit: variant.perCartridge === true })),
     data,
     threads,
   )

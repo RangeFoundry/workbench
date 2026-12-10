@@ -1,6 +1,6 @@
 import type { Outcome } from './evaluate.ts'
 import { barrelClasses, barrelClassOf, isUsed, metricsOf } from './metrics.ts'
-import { sourceClasses, sourceClassOf } from './rows.ts'
+import { type SourceClass, sourceClasses, sourceClassOf } from './rows.ts'
 
 /** Fewest rows a printed median, P90 or coverage stands on, so that no group stands for a row. */
 export const fewestRows = 5
@@ -85,13 +85,16 @@ export function groupsOf(paired: readonly Paired[]) {
   }
 }
 
-/** The per-class part of the adoption rule of the validation page: for both `maker-tested` and `independent`, the after median velocity error at least 0.1 percentage points below the before one and the after P90 not above it; null when either class has no numbers. */
+/** The adoption rule of the validation page on source class `c` of `classes`: the after median velocity error at least 0.1 percentage points below the before one and the after P90 not above it; null when the class has no numbers. */
+export function classGain(classes: ReturnType<typeof groupsOf>['bySourceClass'], c: SourceClass) {
+  const before = classes[c]?.before.velocity
+  const after = classes[c]?.after.velocity
+  if (!before || !after) return null
+  return after.median <= before.median - 0.001 && after.p90 <= before.p90
+}
+
+/** The per-class part of the adoption rule of the validation page: {@link classGain} on both `maker-tested` and `independent`; null when either class has no numbers. */
 export function classesGain(classes: ReturnType<typeof groupsOf>['bySourceClass']) {
-  const decided = (['maker-tested', 'independent'] as const).map((c) => {
-    const before = classes[c]?.before.velocity
-    const after = classes[c]?.after.velocity
-    if (!before || !after) return null
-    return after.median <= before.median - 0.001 && after.p90 <= before.p90
-  })
+  const decided = (['maker-tested', 'independent'] as const).map((c) => classGain(classes, c))
   return decided.includes(null) ? null : decided.every(Boolean)
 }
