@@ -7808,6 +7808,12 @@
                                 ]
                               },
                               "description": "Points marked on the face's rings in target m, on two rings at least. Absent: centered on the point of aim."
+                            },
+                            "bull": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "Index of the record's bull at the target origin, found on the photo: the whole sheet scores, each shot on its nearest bull. Marks win over it. Absent: one face."
                             }
                           },
                           "required": [

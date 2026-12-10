@@ -180,6 +180,13 @@ const shotGroupParser = z.object({
           "Points marked on the face's rings in target m, on two rings at least. Absent: centered on the point of aim.",
         )
         .optional(),
+      bull: z
+        .int()
+        .min(0)
+        .describe(
+          "Index of the record's bull at the target origin, found on the photo: the whole sheet scores, each shot on its nearest bull. Marks win over it. Absent: one face.",
+        )
+        .optional(),
     })
     .describe('Ring scoring: the target face record, the event whose gauge scores it, its alignment.')
     .optional(),
@@ -212,6 +219,7 @@ export const shotGroup: z.ZodObject<{
       id: z.ZodString
       event: z.ZodOptional<z.ZodString>
       marks: z.ZodOptional<z.ZodArray<z.ZodObject<{ ring: z.ZodInt; x: z.ZodNumber; y: z.ZodNumber }>>>
+      bull: z.ZodOptional<z.ZodInt>
     }>
   >
 }> = shotGroupParser satisfies Exact<typeof shotGroup, typeof shotGroupParser>

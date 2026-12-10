@@ -40,6 +40,7 @@ import {
   type RingScore,
   ringPath,
   scoreGroupOnFace,
+  shownFaces,
 } from '../lib/ring-scoring.ts'
 import { type Frame, targetToView, viewToTarget } from '../lib/target-editor.ts'
 import type { Point } from '../lib/target-geometry.ts'
@@ -133,6 +134,11 @@ function scoreStatus(o: {
       : t('Targets need the network: {id} could not be loaded.', { id: choice.id })
   if (current && typeof current === 'object' && 'error' in current) return current.error
   if (!result) return t('Loading the target…')
+  if (!choice.marks && choice.bull !== undefined && result.bullTotals)
+    return t(
+      'The whole sheet, placed by the face found on the photo: each shot scores on its nearest face. Faces {faces}; sheet total {total}.',
+      { faces: result.bullTotals.map((x) => plainNumber(x)).join(', '), total: plainNumber(result.score.total) },
+    )
   if (!choice.marks) return t('Centered on the point of aim (or the origin) at the sheet scale.')
   const misfit = mmLength(system, fromSi('length', result.alignment.rms ?? 0))
   return t('Fitted to {count} marks, misfit {misfit}, scale {scale} %.', {
@@ -323,16 +329,20 @@ function GroupRings({
   sheet: TargetSheet
   k: number
 }) {
-  const a = r.alignment
   const v = (q: Point) => targetToView(frame, q)
   const path = (pts: Point[]) => `M${pts.map((q) => `${v(q).x} ${v(q).y}`).join('L')}Z`
+  const inner = f.innerTen
   return (
     <g className="face-rings" style={{ color: g.colour }}>
-      {!sheet.photo && <path className="face-black" d={path(ringPath(a, f.blackDiameter.value))} />}
-      {f.rings.map((x) => (
-        <path key={x.value} d={path(ringPath(a, x.diameter.value))} />
+      {shownFaces(f, r.alignment).map((a) => (
+        <g key={`${a.centre.x} ${a.centre.y}`}>
+          {!sheet.photo && <path className="face-black" d={path(ringPath(a, f.blackDiameter.value))} />}
+          {f.rings.map((x) => (
+            <path key={x.value} d={path(ringPath(a, x.diameter.value))} />
+          ))}
+          {inner && <path className="face-inner" d={path(ringPath(a, inner.diameter.value))} />}
+        </g>
       ))}
-      {f.innerTen && <path className="face-inner" d={path(ringPath(a, f.innerTen.diameter.value))} />}
       {shotLabels(frame, sheet.markerDiameter, g, r, k).map((b, i) => (
         <text
           // oxlint-disable-next-line react/no-array-index-key -- shots keep their order
@@ -473,7 +483,13 @@ function federationOf(all: Face[], data: FederationData | undefined, fed: string
   return fed && !discipline && data ? federationFaceIds(all, data, fed) : undefined
 }
 
-/** A face chosen in Face: the event of its mapping, else its first event; the same face keeps its marks. */
+/** What the same face keeps of its choice: its ring marks and the bull found on the photo. */
+function sameFace(x: GroupFace | undefined, id: string): Pick<GroupFace, 'marks' | 'bull'> {
+  if (x?.id !== id) return {}
+  return { ...(x.marks && { marks: x.marks }), ...(x.bull !== undefined && { bull: x.bull }) }
+}
+
+/** A face chosen in Face: the event of its mapping, else its first event; the same face keeps its marks and bull. */
 function pickFace(
   id: string,
   ofDiscipline: ReturnType<typeof disciplineFaces>,
@@ -483,7 +499,7 @@ function pickFace(
   // a face of the discipline: the event of its mapping, the same face keeps its marks
   const m = ofDiscipline.find((x) => x.face === id)
   if (m) {
-    setFace((x) => ({ id, event: m.event, ...(x?.id === id && x.marks && { marks: x.marks }) }))
+    setFace((x) => ({ id, event: m.event, ...sameFace(x, id) }))
     return
   }
   setFace(() => (id ? { id } : undefined))
@@ -506,7 +522,7 @@ function pickDiscipline(v: string | null, mappings: FederationData['mappings'], 
   if (!picked) return
   const { id, event } = picked
   // the same face keeps its marks, as a change of Event does
-  setFace((x) => ({ id, event, ...(x?.id === id && x.marks && { marks: x.marks }) }))
+  setFace((x) => ({ id, event, ...sameFace(x, id) }))
 }
 
 type PanelProps = {
@@ -548,7 +564,7 @@ function AlignRow(p: PanelProps) {
       <span className="prop-value row-buttons">
         <Button
           size={controlSize.row.button}
-          variant={choice && !choice.marks ? 'filled' : 'default'}
+          variant={choice && !choice.marks && choice.bull === undefined ? 'filled' : 'default'}
           disabled={!record}
           title={t('Center the target on the point of aim (or the origin) at the sheet scale')}
           onClick={() => p.onFaceEdit((x) => x && { id: x.id, ...(x.event && { event: x.event }) })}
@@ -640,7 +656,7 @@ function ScorePanel(p: PanelProps) {
             event={choice?.event}
             system={system}
             onEvent={(event) =>
-              p.onFaceEdit((x) => x && (event ? { ...x, event } : { id: x.id, ...(x.marks && { marks: x.marks }) }))
+              p.onFaceEdit((x) => x && (event ? { ...x, event } : { id: x.id, ...sameFace(x, x.id) }))
             }
           />
         )}
@@ -822,7 +838,7 @@ export function useRingScoring({
   const outline = useMemo(() => {
     if (!frame || !rings || !result || !record) return
     const outer = Math.max(record.blackDiameter.value, ...record.rings.map((x) => x.diameter.value))
-    return ringPath(result.alignment, outer).map((q) => targetToView(frame, q))
+    return shownFaces(record, result.alignment).flatMap((a) => ringPath(a, outer).map((q) => targetToView(frame, q)))
   }, [frame, rings, result, record])
 
   const hint = tool === 'rings' ? ringHint(ringValue, marks.length, ringsMarked, t) : undefined

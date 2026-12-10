@@ -308,7 +308,7 @@ it('uses a detected reference object before the paper fallback, marks guessed co
     new MessageEvent<WorkerReply>('message', {
       data: {
         kind: 'face',
-        search: { fits: [], alike: [], ranked: [], sure: false, ellipses: [], rings: [] },
+        search: { fits: [], alike: [], ranked: [], sure: false, ellipses: [], rings: [], blacks: [] },
         referenceObject: refObj,
         quality: [],
         paper: [

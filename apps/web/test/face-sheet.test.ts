@@ -1,4 +1,5 @@
 import type { TargetSheet } from '@rangefoundry/schema'
+import { scoreGroupOnFace } from '@rangefoundry/shot-groups'
 import { type FaceFit, findFace } from '@rangefoundry/target-recognition'
 import { describe, expect, it } from 'vitest'
 import { type Homography, project, render } from '../../../packages/target-recognition/test/face-render.ts'
@@ -439,5 +440,48 @@ describe('faceSheet events', () => {
       id: 'f',
       event: 'b',
     })
+  })
+})
+
+describe('a whole BDS Z19 sheet from one photo', () => {
+  it('scores two shots on each of its five faces after one calibration, and totals the sheet', () => {
+    const z19 = faceById('bds-z19-300m-pg')
+    const pxPerMm = 1.5
+    const camera = { width: 1200, height: 900, pxPerMm, tilt: 25, roll: 20, depth: 5 }
+    const { image, h } = render({ face: z19, bulls: true, camera, line: 2.2 / pxPerMm, noise: 2 })
+    // the first fit is applied: Z19, whose other faces lie where its bulls do, before its twin Nr. 8
+    const fit = defined(findFace(image, faces).fits[0])
+    expect(fit.face.id).toBe(z19.id)
+    const next = calibrateSheetOnFace(sheet([group('g1')]), 'g1', {
+      id: z19.id,
+      event: '4108-300-m-praz-prazisionsgewehr-b-7-mm',
+      ...(fit.bull !== undefined && { bull: fit.bull }),
+      centre: fit.centre,
+      corners: fit.corners,
+      outer: fit.outer,
+    })
+    const frame = defined(frameOf(next))
+    // on each face a hole 5 mm right of its center (the 10) and one 45 mm below it (the 8), sheet mm
+    const holes = (z19.bulls ?? []).flatMap((b) => [
+      { x: b.x.value + 5, y: b.y.value },
+      { x: b.x.value, y: b.y.value - 45 },
+    ])
+    const shots = holes.map((p) => viewToTarget(frame, project(h, p)))
+    const scored = scoreGroupOnFace(z19, defined(defined(next.groups[0]).face), { shots }, 0.00782)
+    if ('issue' in scored) throw new Error(scored.issue.code)
+    expect(scored.score.shots.map((x) => [x.value, x.bull])).toEqual([
+      [10, 0],
+      [8, 0],
+      [10, 1],
+      [8, 1],
+      [10, 2],
+      [8, 2],
+      [10, 3],
+      [8, 3],
+      [10, 4],
+      [8, 4],
+    ])
+    expect(scored.bullTotals).toEqual([18, 18, 18, 18, 18])
+    expect(scored.score.total).toBe(90)
   })
 })

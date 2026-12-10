@@ -22,6 +22,8 @@ export type FoundFace = Pick<FacePlane, 'centre' | 'corners' | 'outer'> & {
   federation?: string | undefined
   /** The events of the face with their distances, m, and the federation of an event of another one. */
   events?: ReadonlyArray<{ id: string; distance: number; federation?: string | undefined }> | undefined
+  /** Index of the record's bull found, where the other faces of its sheet tell it. */
+  bull?: number | undefined
 }
 
 /** The federation the user chose for the Discipline list, and the federations' disciplines and mappings. */
@@ -111,16 +113,20 @@ function faceReference(found: FoundFace): TargetSheet['references'][number] {
   }
 }
 
-/** The same face keeps its event and marks; another starts afresh with the user's event, the discipline or `eventAt`. */
+/** The same face keeps its event and marks; another starts afresh with the user's event, the discipline or `eventAt`; either takes the bull found, as the origin moves to it. */
 function groupFaceChoice(g: ShotGroup, found: FoundFace, scope: FaceScope): ShotGroup {
   if (found.id === undefined) return g
-  if (g.face?.id === found.id && !found.event) return g
+  const bull = found.bull === undefined ? {} : { bull: found.bull }
+  if (g.face?.id === found.id && !found.event) {
+    const { bull: _, ...kept } = g.face
+    return { ...g, face: { ...kept, ...bull } }
+  }
   const mappings = scope.data?.mappings ?? []
   const discipline = mappingOf(mappings, g.face)?.discipline
   const kept = mappings.find((m) => m.discipline === discipline && m.face === found.id)?.event
   const event = found.event ?? kept ?? eventAt(g.distance, found, scope)
   const marks = g.face?.id === found.id ? g.face.marks : undefined
-  return { ...g, face: { id: found.id, ...(event && { event }), ...(marks && { marks }) } }
+  return { ...g, face: { id: found.id, ...(event && { event }), ...(marks && { marks }), ...bull } }
 }
 
 /** `distance` in m; undefined when no federation shoots it there or several others do: no federation is guessed. */
@@ -133,7 +139,7 @@ function eventAt(distance: number, found: FoundFace, { federation }: FaceScope) 
   return new Set(near.map(of)).size === 1 ? nth(near, 0).id : undefined
 }
 
-/** Photo px to face mm, x right and y up from the face center, only where the face lies on the sheet as known; a face on a sheet calibrated otherwise is centered on an origin that may be anywhere. */
+/** Photo px to face mm, x right and y up from the face center, only where one face lies on the sheet as known; a face on a sheet calibrated otherwise is centered on an origin that may be anywhere. */
 export function faceGeometry(o: {
   sheet: TargetSheet
   group: ShotGroup | undefined
@@ -144,6 +150,8 @@ export function faceGeometry(o: {
   const { sheet, group, record, toTarget } = o
   const choice = group?.face
   if (!toTarget || !group || !choice || !record || record.id !== choice.id) return undefined
+  // a sheet placed whole: the run searches every face of the photo
+  if (!choice.marks && choice.bull !== undefined) return undefined
   const outer = nth(record.rings, 0).diameter.value / 2
   const size = toSi('length', 2 * outer)
   const onFace = sheet.references.some(

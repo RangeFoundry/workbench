@@ -1695,6 +1695,7 @@ export const shotGroup: z.ZodObject<{
             x: z.ZodNumber;
             y: z.ZodNumber;
         }>>>;
+        bull: z.ZodOptional<z.ZodInt>;
     }>>;
 }>;
 

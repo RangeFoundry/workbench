@@ -430,3 +430,48 @@ describe('scoreGroupOnFace by aim on a sheet with two bulls', () => {
     })
   })
 })
+
+describe('scoreGroupOnFace on a whole sheet found on the photo', () => {
+  // a synthetic sheet of three faces in a row, none at the sheet center
+  const sheet = faceOf(
+    [
+      { value: 9, w: 20 },
+      { value: 10, w: 10 },
+    ],
+    { bulls: [-40, 0, 40].map((x) => ({ x: mmq(x - 20), y: mmq(10) })) },
+  )
+  // the photo found the middle face (bull 1) at the target origin
+  const choice = { id: 'sheet', event: 'test-event', bull: 1 }
+  const shots = [shot(-40, 0), shot(-40, 8), shot(0, 3), shot(40, 9), shot(40, 0), shot(20, 0)]
+
+  it('scores each shot on its nearest face of the sheet and totals the sheet', () => {
+    const s = scoreGroupOnFace(sheet, choice, { shots }, mm)
+    if ('issue' in s) throw new Error(s.issue.code)
+    expect(s.score.shots.map((x) => [x.value, x.bull])).toEqual([
+      [10, 0],
+      [9, 0],
+      [10, 1],
+      [9, 2],
+      [10, 2],
+      [0, 1],
+    ])
+    expect(s.score.total).toBe(48)
+    expect(s.bullTotals).toEqual([19, 10, 19])
+    expect(s.alignment).toEqual({ centre: { x: 0.02, y: -0.01 }, scale: 1 })
+  })
+
+  it('places the one face the ring marks fit, as without the photo', () => {
+    // ring 9 and ring 10 of bull 1, 20 mm left of and 10 mm above the target origin
+    const marks = [
+      { ring: 9, x: -0.03, y: 0.01 },
+      { ring: 9, x: -0.01, y: 0.01 },
+      { ring: 10, x: -0.02, y: 0.015 },
+      { ring: 10, x: -0.02, y: 0.005 },
+    ]
+    const s = scoreGroupOnFace(sheet, { ...choice, marks }, { shots }, mm)
+    if ('issue' in s) throw new Error(s.issue.code)
+    expect(s.alignment.bull).toBe(1)
+    expect(s.alignment.centre.x).toBeCloseTo(-0.02, 9)
+    expect(s.alignment.centre.y).toBeCloseTo(0.01, 9)
+  })
+})

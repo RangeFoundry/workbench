@@ -605,6 +605,7 @@ export function useHoleDetection({
           ...(e.federation && { federation: e.federation }),
         })),
       }),
+      ...('bull' in fit && { bull: fit.bull }),
       centre: fit.centre,
       corners: fit.corners,
       outer: fit.outer,

@@ -30,6 +30,8 @@ export interface PrintedFace {
   readonly innerTen?: { readonly diameter: FaceLength } | undefined
   readonly blackDiameter: FaceLength
   readonly photoSearch?: boolean | undefined
+  /** Scoring centers of a sheet with several faces, mm from the sheet center (x right, y up). */
+  readonly bulls?: readonly { readonly x: FaceLength; readonly y: FaceLength }[] | undefined
 }
 
 /** A ring line found on the photo. */
@@ -71,6 +73,12 @@ const QUARTER_WIDTH = 0.5
 const QUARTER_REACH = 1
 /** The rings rectify to circles within this share of the black radius (rms). */
 const MAX_RMS = 0.015
+/** A black area within this share of the black diameter of where a bull of the sheet lies is that bull's face. */
+const BULL_REACH = 0.25
+/** shortcut: the sheet is upright within 45 degrees, as faces in a square repeat on a quarter turn; upgrade with the paper's edges or printed numbers. */
+const MAX_TURN = Math.PI / 4
+/** The other faces may correct the scale of the one face's rings by this share at most: those are within about 1 %. */
+const MAX_RESCALE = 0.05
 
 function toImageEllipse(grid: Grid, e: Ellipse): Ellipse {
   const c = gridToImage(grid, { x: e.centreX, y: e.centreY })
@@ -378,8 +386,8 @@ export type FacePlane = {
   approximate: boolean
 }
 
-/** The plane of a printed face fitted to a photo, with that face. */
-export type FaceFit<F extends PrintedFace = PrintedFace> = FacePlane & { face: F }
+/** The plane of a printed face fitted to a photo, with that face; on a sheet with `bulls`, the bull it lies on where the other faces seen tell it, the plane then turned to the sheet's axes. */
+export type FaceFit<F extends PrintedFace = PrintedFace> = FacePlane & { face: F; bull?: number }
 
 type Member = { ellipse: Ellipse; radius: number; arc: number }
 
@@ -505,8 +513,12 @@ function planeFromOne(e: Ellipse, radius: number, outer: number, black: number):
   )
 }
 
-/** Undefined when the ellipses do not rectify to the face's circles (rms above 1.5 % of the black radius). */
-function fitFace<F extends PrintedFace = PrintedFace>(black: Ellipse, match: FaceMatch<F>): FaceFit<F> | undefined {
+/** Undefined when the ellipses do not rectify to the face's circles (rms above 1.5 % of the black radius); `blacks` the centers of every black area, image px. */
+function fitFace<F extends PrintedFace = PrintedFace>(
+  black: Ellipse,
+  match: FaceMatch<F>,
+  blacks: readonly Point[],
+): FaceFit<F> | undefined {
   const face = match.face
   const blackRadius = face.blackDiameter.value / 2
   const outer = nth(face.rings, 0).diameter.value / 2
@@ -516,7 +528,7 @@ function fitFace<F extends PrintedFace = PrintedFace>(black: Ellipse, match: Fac
   ]
   for (;;) {
     const plane = planeFromEllipses(members, outer, blackRadius)
-    if (plane && plane.rms <= MAX_RMS * blackRadius) return { ...plane, face }
+    if (plane && plane.rms <= MAX_RMS * blackRadius) return placedOnSheet({ ...plane, face }, blacks)
     // the ring that rectifies worst is a false match (a numeral, a fit through a crossing): without it
     if (!plane || members.length <= MIN_RINGS + 1) return undefined
     const worst = members
@@ -524,6 +536,86 @@ function fitFace<F extends PrintedFace = PrintedFace>(black: Ellipse, match: Fac
       .reduce((a, b) => (b.misfit > a.misfit ? b : a), { i: 0, misfit: -1 }).i
     members = members.filter((_, i) => i !== worst)
   }
+}
+
+/** The fit on the bull of its sheet that `sheetOf` tells, its plane turned to the sheet; the fit as it is when none. */
+function placedOnSheet<F extends PrintedFace>(fit: FaceFit<F>, blacks: readonly Point[]): FaceFit<F> {
+  const sheet = sheetOf(fit.face, fit.toFace, blacks)
+  if (!sheet) return fit
+  const [c, s] = [Math.cos(sheet.turn) / sheet.scale, Math.sin(sheet.turn) / sheet.scale]
+  const toFace = mul3([c, s, 0, -s, c, 0, 0, 0, 1], fit.toFace)
+  const inv = inv3(toFace)
+  if (!inv) return fit
+  return {
+    ...fit,
+    toFace,
+    pxPerMm: fit.pxPerMm * sheet.scale,
+    ...planePolylines(inv, fit.outer, fit.face.blackDiameter.value / 2),
+    bull: sheet.bull,
+  }
+}
+
+/** The bull of the face at `toFace` (image px to face mm) and the counter-clockwise turn of the sheet on the face plane, rad: the bull whose offsets to the other bulls, turned, meet the most other black areas; undefined without bulls, without another face seen, or when two bulls meet as many. */
+function sheetOf(
+  face: PrintedFace,
+  toFace: Matrix,
+  blacks: readonly Point[],
+): { bull: number; turn: number; scale: number } | undefined {
+  const bulls = face.bulls?.map((b) => ({ x: b.x.value, y: b.y.value })) ?? []
+  if (bulls.length < 2) return bulls.length ? { bull: 0, turn: 0, scale: 1 } : undefined
+  const reach = BULL_REACH * face.blackDiameter.value
+  const seen = blacks.map((p) => applyMatrix(toFace, p)).filter((q) => Math.hypot(q.x, q.y) > reach)
+  const own = bulls.map((b) =>
+    bestTurn(
+      bulls.map((o) => ({ x: o.x - b.x, y: o.y - b.y })).filter((o) => o.x || o.y),
+      seen,
+      reach,
+    ),
+  )
+  const most = Math.max(...own.map((o) => o?.count ?? 0))
+  const top = own.flatMap((o, bull) => (o && o.count === most ? [{ bull, ...o }] : []))
+  const [found] = top
+  // a refinement past the limits is a black area taken for a face
+  if (top.length !== 1 || !found || Math.abs(found.turn) > MAX_TURN || Math.abs(found.scale - 1) > MAX_RESCALE)
+    return undefined
+  return { bull: found.bull, turn: found.turn, scale: found.scale }
+}
+
+/** The turn within `MAX_TURN` that lays the most `offsets` on black areas `seen`, refined by least squares over them. */
+function bestTurn(
+  offsets: readonly Point[],
+  seen: readonly Point[],
+  reach: number,
+): { turn: number; scale: number; count: number } | undefined {
+  let best: { turn: number; scale: number; count: number } | undefined
+  // each black area at the distance of an offset proposes the turn that lays the offset on it
+  for (const q of seen)
+    for (const o of offsets) {
+      const d = Math.atan2(q.y, q.x) - Math.atan2(o.y, o.x)
+      const turn = Math.atan2(Math.sin(d), Math.cos(d))
+      if (Math.abs(turn) > MAX_TURN || Math.abs(Math.hypot(q.x, q.y) - Math.hypot(o.x, o.y)) > reach) continue
+      const pairs = turnedPairs(offsets, seen, turn, reach)
+      if (pairs.length && (!best || pairs.length > best.count)) best = { ...pairsTurn(pairs), count: pairs.length }
+    }
+  return best
+}
+
+/** Each offset that, turned by `turn`, lies within `reach` of a black area, with that area. */
+function turnedPairs(offsets: readonly Point[], seen: readonly Point[], turn: number, reach: number): [Point, Point][] {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)]
+  return offsets.flatMap((u): [Point, Point][] => {
+    const t = { x: c * u.x - s * u.y, y: s * u.x + c * u.y }
+    const v = seen.find((w) => Math.hypot(w.x - t.x, w.y - t.y) < reach)
+    return v ? [[u, v]] : []
+  })
+}
+
+/** The turn and scale that lay the first points of the pairs on their second, least squares (2-D Procrustes). */
+function pairsTurn(pairs: readonly [Point, Point][]): { turn: number; scale: number } {
+  let [cross, dot, norm] = [0, 0, 0]
+  for (const [u, v] of pairs)
+    [cross, dot, norm] = [cross + u.x * v.y - u.y * v.x, dot + u.x * v.x + u.y * v.y, norm + u.x * u.x + u.y * u.y]
+  return { turn: Math.atan2(cross, dot), scale: Math.hypot(cross, dot) / norm }
 }
 
 /** Root mean square of how far the ellipse's points on the face plane are from the circle of its radius, mm. */
@@ -545,6 +637,8 @@ export type FaceSearch<F extends PrintedFace = PrintedFace> = {
   ellipses: Ellipse[]
   /** The rings found (without the black edge), for a fit of a face the user picks. */
   rings: Ring[]
+  /** Centers of every black area found, image px: the other faces of a sheet. */
+  blacks: Point[]
   /** The faces by score, best first. */
   ranked: Array<{
     id: string
@@ -576,12 +670,13 @@ function alikeOf<F extends PrintedFace = PrintedFace>(
   black: Ellipse,
   ranked: FaceMatch<F>[],
   scale: number | undefined,
+  blacks: readonly Point[],
 ): FaceFit<F>[] {
   const [top] = ranked
   if (scale || !top) return []
   return ranked
     .filter((m) => top.matched.every((t) => m.matched.some((x) => x.ring === t.ring)))
-    .map((m) => fitFace(black, m))
+    .map((m) => fitFace(black, m, blacks))
     .filter((f): f is FaceFit<F> => !!f)
     .toSorted((a, b) => a.outer - b.outer)
 }
@@ -594,19 +689,26 @@ export function searchFaces<F extends PrintedFace = PrintedFace>(
 ): FaceSearch<F> {
   const s0 = Math.max(1, Math.ceil(Math.max(image.width, image.height) / COARSE))
   const coarse = grayGrid(image, s0)
+  const areas = blackAreas(coarse)
+  const blacks = areas.map((a) => {
+    const e = toImageEllipse(coarse, a.ellipse)
+    return { x: e.centreX, y: e.centreY }
+  })
   let result: FaceSearch<F> = {
     ellipses: [],
     rings: [],
+    blacks,
     ranked: [],
     fits: [],
     alike: [],
     sure: false,
   }
   let bestScore = Number.NEGATIVE_INFINITY
-  for (const cand of blackAreas(coarse)) {
+  // the face is one of the two best black areas
+  for (const cand of areas.slice(0, 2)) {
     const { black, rings } = ringLines(image, toImageEllipse(coarse, cand.ellipse))
     const ranked = matchFaces(black, rings, faces, { frame: image, scale })
-    const search = unfitted(black, rings, ranked)
+    const search = unfitted(black, rings, blacks, ranked)
     if (!result.black) result = search
     const top = ranked[0]
     if (!top || top.matched.length < MIN_RINGS) {
@@ -616,11 +718,13 @@ export function searchFaces<F extends PrintedFace = PrintedFace>(
     }
     const fits = ranked
       .filter((m) => m.score >= top.score - TIE && m.matched.length >= MIN_RINGS)
-      .map((m) => fitFace(black, m))
+      .map((m) => fitFace(black, m, blacks))
       .filter((f): f is FaceFit<F> => !!f)
+      // a sheet whose other faces lie where its bulls do comes before a twin without bulls
+      .toSorted((a, b) => Number(b.bull !== undefined) - Number(a.bull !== undefined))
     if (!fits.length || top.score <= bestScore) continue
     const sure = fits.length === 1 && isSure(top)
-    const alike = alikeOf(black, ranked, scale)
+    const alike = alikeOf(black, ranked, scale, blacks)
     ;[result, bestScore] = [{ ...search, fits, alike, sure }, top.score]
     if (top.score >= SURE) break
   }
@@ -631,12 +735,14 @@ export function searchFaces<F extends PrintedFace = PrintedFace>(
 function unfitted<F extends PrintedFace = PrintedFace>(
   black: Ellipse,
   rings: Ring[],
+  blacks: Point[],
   ranked: readonly FaceMatch<F>[],
 ): FaceSearch<F> {
   return {
     black,
     ellipses: [black, ...concentric(black, rings).map((r) => r.ellipse)],
     rings,
+    blacks,
     ranked: ranked.map((m) => ({
       id: m.face.id,
       name: m.face.name,
@@ -657,11 +763,11 @@ const isSure = (top: FaceMatch): boolean => top.matched.length >= SURE_RINGS && 
 export function fitPicked<F extends PrintedFace = PrintedFace>(search: FaceSearch<F>, face: F): FaceFit<F> | undefined {
   if (!search.black) return undefined
   const match = nth(matchFaces(search.black, search.rings, [face]), 0)
-  const full = match.matched.length >= MIN_RINGS ? fitFace(search.black, match) : undefined
+  const full = match.matched.length >= MIN_RINGS ? fitFace(search.black, match, search.blacks) : undefined
   if (full) return full
   const blackRadius = face.blackDiameter.value / 2
   const plane = planeFromOne(search.black, blackRadius, nth(face.rings, 0).diameter.value / 2, blackRadius)
-  return plane && { ...plane, face }
+  return plane && placedOnSheet({ ...plane, face }, search.blacks)
 }
 
 /** The plane of the black edge alone when the user types its diameter (mm). */
@@ -703,6 +809,7 @@ export function onPhoto<F extends PrintedFace = PrintedFace>(
     ...(search.black && { black: e(search.black) }),
     ellipses: search.ellipses.map(e),
     rings: search.rings.map((r) => ({ ...r, ellipse: e(r.ellipse) })),
+    blacks: search.blacks.map(p),
     ranked: search.ranked,
     sure: search.sure,
     fits: search.fits.map(fit),
