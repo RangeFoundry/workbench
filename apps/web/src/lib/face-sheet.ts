@@ -41,7 +41,9 @@ export function calibrateSheetOnFace(
     references: [faceReference(found)],
     targetRotation: 0,
     targetOrigin: { x: found.centre.x, y: found.centre.y },
-    groups: sheet.groups.map((g) => (g.id === groupId ? groupFaceChoice(withoutBull(g), found, scope) : withoutBull(g))),
+    groups: sheet.groups.map((g) =>
+      g.id === groupId ? groupFaceChoice(withoutBull(g), found, scope) : withoutBull(g),
+    ),
   }
 }
 

@@ -581,30 +581,35 @@ function sheetOf(
   return top.length === 1 && found ? { bull: found.bull, turn: found.turn, scale: found.scale } : undefined
 }
 
+type SheetTurn = { turn: number; scale: number; count: number; misfit: number }
+
 /** The turn within `MAX_TURN` that lays the most `offsets` on black areas `seen`, refined by least squares over them; each within `fit` of its area after the refinement, the least misfit first on a tie. */
 function bestTurn(
   offsets: readonly Point[],
   seen: readonly Point[],
   reach: number,
   fit: number,
-): { turn: number; scale: number; count: number; misfit: number } | undefined {
-  let best: { turn: number; scale: number; count: number; misfit: number } | undefined
+): SheetTurn | undefined {
+  let best: SheetTurn | undefined
   // each black area at the distance of an offset proposes the turn that lays the offset on it
   for (const q of seen)
     for (const o of offsets) {
       const d = Math.atan2(q.y, q.x) - Math.atan2(o.y, o.x)
       const turn = Math.atan2(Math.sin(d), Math.cos(d))
       if (Math.abs(turn) > MAX_TURN || Math.abs(Math.hypot(q.x, q.y) - Math.hypot(o.x, o.y)) > reach) continue
-      const pairs = turnedPairs(offsets, seen, turn, reach)
-      if (!pairs.length) continue
-      const refined = pairsTurn(pairs)
-      const misfit = Math.max(...pairs.map(([u, v]) => distance(turnedBy(u, refined.turn, refined.scale), v)))
-      // a refinement past the limits is a black area taken for a face
-      if (Math.abs(refined.turn) > MAX_TURN || Math.abs(refined.scale - 1) > MAX_RESCALE || misfit > fit) continue
-      if (!best || pairs.length > best.count || (pairs.length === best.count && misfit < best.misfit))
-        best = { ...refined, count: pairs.length, misfit }
+      const p = refinedTurn(turnedPairs(offsets, seen, turn, reach), fit)
+      if (p && (!best || p.count > best.count || (p.count === best.count && p.misfit < best.misfit))) best = p
     }
   return best
+}
+
+/** The least squares turn of `pairs`; undefined past `MAX_TURN`, `MAX_RESCALE` or a misfit of `fit`, as a black area taken for a face. */
+function refinedTurn(pairs: readonly [Point, Point][], fit: number): SheetTurn | undefined {
+  if (!pairs.length) return undefined
+  const { turn, scale } = pairsTurn(pairs)
+  const misfit = Math.max(...pairs.map(([u, v]) => distance(turnedBy(u, turn, scale), v)))
+  if (Math.abs(turn) > MAX_TURN || Math.abs(scale - 1) > MAX_RESCALE || misfit > fit) return undefined
+  return { turn, scale, count: pairs.length, misfit }
 }
 
 /** Each offset that, turned by `turn`, lies within `reach` of a black area, with the nearest such area. */

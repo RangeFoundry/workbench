@@ -875,7 +875,7 @@ function ScalePanel({ ed }: { ed: Ed }) {
           quantity: 'angle',
         }}
         si={sheet.targetRotation}
-        onCommit={(si) => applyCal((s) => ({ ...s, targetRotation: si ?? 0 }), 'targetRotation')}
+        onCommit={(si) => applyCal((s) => ({ ...withoutBulls(s), targetRotation: si ?? 0 }), 'targetRotation')}
       />
       <Row
         label={i18n._({ id: 'targetEditor.originPoint', message: 'Origin point' })}
