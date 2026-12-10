@@ -45,7 +45,7 @@ describe('shortcuts', () => {
   })
 
   it('names the single-key shortcuts Settings can turn off, and reads the stored choice', () => {
-    expect(ids.filter(isSingleKey)).toEqual(['help', 'focusSearch'])
+    expect(ids.filter(isSingleKey)).toEqual(['help', 'focusSearch', 'addShots', 'moveShots', 'deleteShots'])
     expect(parseSingleKeys(null)).toBe(true)
     expect(parseSingleKeys('off')).toBe(false)
     expect(parseSingleKeys('anything else')).toBe(true)

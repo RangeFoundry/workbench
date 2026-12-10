@@ -56,6 +56,18 @@ const table = {
     keys: ['mod+P'],
     fields: true,
   },
+  addShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.addShots', message: 'Add shots' },
+    keys: ['a'],
+  },
+  moveShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.moveShots', message: 'Move shots' },
+    keys: ['m'],
+  },
+  deleteShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.deleteShots', message: 'Delete shots' },
+    keys: ['d'],
+  },
 } satisfies Record<string, Shortcut>
 
 export type ShortcutId = keyof typeof table

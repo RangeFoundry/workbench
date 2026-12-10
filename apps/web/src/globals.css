@@ -2902,7 +2902,6 @@ td.nowrap {
 .seating-live,
 .status-quiet,
 .cartridge-figure .seating-legend,
-.target-editor:not([data-wide]) .seg-text,
 .directory-table th.screen-only .th-label {
   position: absolute;
   width: 1px;
@@ -9388,6 +9387,18 @@ main .session-shots th:nth-child(-n + 2) {
 
 .target-canvas .shot-hit[data-selected] {
   stroke-width: 3.5px;
+}
+
+.target-canvas[data-tool="delete"] .shot-hit {
+  cursor: pointer;
+}
+
+.target-canvas .pick-box {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
 }
 
 .target-canvas .shot-hit:focus-visible {

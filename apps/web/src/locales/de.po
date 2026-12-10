@@ -939,6 +939,14 @@ msgstr "Hinzufügen"
 msgid "log.add"
 msgstr "Hinzufügen"
 
+# en: "Add"
+msgid "targetEditor.add"
+msgstr "Hinzufügen"
+
+# en: "Add ({key}): add shots to the active group by click or tap"
+msgid "targetEditor.addShotsActive"
+msgstr "Hinzufügen ({key}): Schüsse per Klick oder Tippen zum aktiven Schussbild hinzufügen"
+
 # en: "Add a source that gives the cartridges the powder is listed for."
 msgid "powderDesigner.sourceCartridges"
 msgstr "Fügen Sie eine Quelle hinzu, die die Patronen angibt, für die das Treibladungspulver gelistet ist."
@@ -994,6 +1002,10 @@ msgstr "Serie hinzufügen"
 # en: "Add shot"
 msgid "targetEditor.addShot"
 msgstr "Schuss hinzufügen"
+
+# en: "Add shots"
+msgid "shortcuts.action.addShots"
+msgstr "Schüsse hinzufügen"
 
 # en: "Add stage"
 msgid "events.addStage"
@@ -2371,6 +2383,10 @@ msgstr "Leeren"
 msgid "facetFilters.clear"
 msgstr "Alle zurücksetzen"
 
+# en: "Clear all"
+msgid "targetEditor.clearAll"
+msgstr "Alle löschen"
+
 # en: "Clear filters"
 msgid "states.clearFilters"
 msgstr "Filter zurücksetzen"
@@ -2410,6 +2426,10 @@ msgstr "Klicken Sie ein Schussloch an, um dem aktiven Schussbild einen Schuss hi
 # en: "Click both ends of a known length."
 msgid "targetEditor.clickBothEndsKnown"
 msgstr "Beide Enden einer bekannten Länge anklicken."
+
+# en: "Click or tap a shot to delete it, or drag a box around shots of the active group."
+msgid "targetEditor.clickShotDelete"
+msgstr "Klicken oder tippen Sie auf einen Schuss, um ihn zu löschen, oder ziehen Sie einen Rahmen um Schüsse des aktiven Schussbilds."
 
 # en: "Click the corners of the region; click the last one again (Enter twice) to close it. {count, decimal} points. Esc cancels."
 msgid "holeDetection.clickCornersRegionClick"
@@ -2939,6 +2959,10 @@ msgstr "Löschen"
 msgid "targetEditor.delete"
 msgstr "Löschen"
 
+# en: "Delete ({key}): remove a shot by click or tap, or the shots of the active group in a box you drag"
+msgid "targetEditor.deleteShotsBox"
+msgstr "Löschen ({key}): einen Schuss per Klick oder Tippen entfernen, oder die Schüsse des aktiven Schussbilds in einem gezogenen Rahmen"
+
 # en: "Delete {name}"
 msgid "events.delete"
 msgstr "{name} löschen"
@@ -2950,6 +2974,10 @@ msgstr "{name} löschen"
 # en: "Delete {name} from this browser? This cannot be undone."
 msgid "listSources.deleteAsk"
 msgstr "{name} aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden."
+
+# en: "Delete all {count, decimal} shots of {name}?"
+msgid "targetEditor.clearShotsOf"
+msgstr "Alle {count, decimal} Schüsse von {name} löschen?"
 
 # en: "Delete from this browser"
 msgid "listSources.deleteRow"
@@ -2974,6 +3002,10 @@ msgstr "Blatt löschen"
 # en: "Delete shot {n}"
 msgid "targetEditor.deleteShot"
 msgstr "Schuss {n} löschen"
+
+# en: "Delete shots"
+msgid "shortcuts.action.deleteShots"
+msgstr "Schüsse löschen"
 
 # en: "Delete the active group; Undo brings it back"
 msgid "targetEditor.deleteActiveGroupUndo"
@@ -3414,6 +3446,10 @@ msgstr "Eintrag bearbeiten"
 # en: "Edit event"
 msgid "events.edit"
 msgstr "Wettkampf bearbeiten"
+
+# en: "Edit mode"
+msgid "targetEditor.editMode"
+msgstr "Bearbeitungsmodus"
 
 # en: "Edition"
 msgid "federationRecord.column.edition"
@@ -5720,9 +5756,21 @@ msgstr "Mehr Werkzeuge"
 msgid "firearmFields.mounted"
 msgstr "Montiert am"
 
+# en: "Move"
+msgid "targetEditor.move"
+msgstr "Verschieben"
+
+# en: "Move ({key}): drag shots, points of aim and reference points; Shift and a click selects more shots; drag the background to pan"
+msgid "targetEditor.moveDragShotsPoints"
+msgstr "Verschieben ({key}): Schüsse, Haltepunkte und Referenzpunkte ziehen; Umschalt und ein Klick wählt weitere Schüsse aus; den Hintergrund ziehen, um die Ansicht zu verschieben"
+
 # en: "Move closer so the target fills more of the frame, or use the full resolution of the camera."
 msgid "photoQuality.fix.moveCloser"
 msgstr "Näher herangehen, damit die Zielscheibe mehr vom Bild füllt, oder die volle Auflösung der Kamera nutzen."
+
+# en: "Move shots"
+msgid "shortcuts.action.moveShots"
+msgstr "Schüsse verschieben"
 
 # en: "must be below the ring outside it"
 msgid "targetDesigner.belowOuterRing"
@@ -8376,10 +8424,6 @@ msgstr "Querschnittsbelastung, berechnet: Masse durch Durchmesser im Quadrat."
 msgid "directoryTable.select"
 msgstr "Auswählen"
 
-# en: "Select"
-msgid "targetEditor.select"
-msgstr "Auswählen"
-
 # en: "Select {name}"
 msgid "directoryTable.selectRow"
 msgstr "{name} auswählen"
@@ -8387,10 +8431,6 @@ msgstr "{name} auswählen"
 # en: "Select I accept to accept this notice and continue."
 msgid "safety.confirm"
 msgstr "Wählen Sie „Ich akzeptiere“, um diesen Hinweis zu akzeptieren und fortzufahren."
-
-# en: "Select: drag shots, points of aim and reference points; drag the background to pan"
-msgid "targetEditor.selectDragShotsPoints"
-msgstr "Auswählen: Schüsse, Haltepunkte und Referenzpunkte ziehen; den Hintergrund ziehen, um die Ansicht zu verschieben"
 
 # en: "semi automatic"
 msgid "disciplines.rule.semiAutomatic"
@@ -8520,10 +8560,6 @@ msgstr "Kurzwaffe"
 msgid "sessionSummary.shot"
 msgstr "Schuss"
 
-# en: "Shot"
-msgid "targetEditor.shot"
-msgstr "Schuss"
-
 # en: "Shot {n} {axis}"
 msgid "targetEditor.shotAxis"
 msgstr "Schuss {n} {axis}"
@@ -8543,10 +8579,6 @@ msgstr "Durchmesser der Schussmarkierungen; der Geschossdurchmesser zentriert ei
 # en: "Shot velocities ({unit})"
 msgid "powderTune.shotVelocities"
 msgstr "Schussgeschwindigkeiten ({unit})"
-
-# en: "Shot: add shots to the active group by click or tap"
-msgid "targetEditor.shotAddShotsActive"
-msgstr "Schuss: Schüsse per Klick oder Tippen zum aktiven Schussbild hinzufügen"
 
 # en: "Shotgun powders: the maker states shotgun use only, and the app computes metallic cartridges."
 msgid "burnRate.unfit.shotgun"
@@ -9950,10 +9982,6 @@ msgstr "Zu viele Geschosse."
 msgid "bulletPhoto.tool"
 msgstr "Werkzeug"
 
-# en: "Tool"
-msgid "targetEditor.tool"
-msgstr "Werkzeug"
-
 # en: "Tools"
 msgid "sections.tools"
 msgstr "Werkzeuge"
@@ -10109,6 +10137,10 @@ msgstr "Rückgängig"
 # en: "Undo ({shortcut})"
 msgid "targetEditor.undoShortcut"
 msgstr "Rückgängig ({shortcut})"
+
+# en: "Undo brings them back."
+msgid "targetEditor.undoBringsBack"
+msgstr "Rückgängig stellt sie wieder her."
 
 # en: "Undo of {name} failed: {reason}"
 msgid "events.undoOfFailed"

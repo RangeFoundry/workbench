@@ -105,7 +105,7 @@ import { type LadderImpact, ladderImpact } from '../lib/ladder-impact.ts'
 import { groupAttach } from '../lib/ladder-records.ts'
 import { newId } from '../lib/new-id.ts'
 import { nth } from '../lib/nth.ts'
-import { shortcutAriaKeys, shortcutLabel, shortcutMatches } from '../lib/shortcuts.ts'
+import { type ShortcutId, shortcutAriaKeys, shortcutLabel, shortcutMatches } from '../lib/shortcuts.ts'
 import { editFailureMessage, storageFailureMessage } from '../lib/storage-failure-text.ts'
 import {
   clicksToAim,
@@ -145,7 +145,7 @@ import { PrintButton } from './record-actions.tsx'
 import { useSheetReport } from './report-host.ts'
 import { scoredOnly, scoreLine, shotText, useRingScoring } from './ring-scoring.tsx'
 import { useScrollFocus } from './scroll-region.tsx'
-import { useShortcuts } from './shortcuts.tsx'
+import { useShortcuts, useSingleKeys } from './shortcuts.tsx'
 import { SiField } from './si-field.tsx'
 import {
   type Overlay,
@@ -520,15 +520,16 @@ type Ed = {
   calTool: (which: string, t: Tool) => void
   newDistance: { current: number }
   setActive: (id: string | undefined) => void
-  setSelected: (s: Selection | undefined) => void
+  setSelected: (s: Selection[]) => void
   deleteGroup: () => void
   scrollFocus: ReturnType<typeof useScrollFocus<HTMLDivElement>>
   shotWindow: ReturnType<typeof shotWindowOf>
   setShotScroll: (s: { top: number; height: number }) => void
-  selected: Selection | undefined
+  selected: Selection[]
   shotAt: ShotAt
   toggle: (sel: Selection) => void
-  remove: (sel: Selection) => void
+  remove: (sels: Selection[]) => void
+  clearShots: () => Promise<void>
   optic: { label: string; click: number } | undefined
   options: ReturnType<typeof clickOptions>
   opticChoice: string
@@ -990,7 +991,7 @@ function GroupPanel({ ed }: { ed: Ed }) {
           value={group?.id ?? ''}
           onChange={(id) => {
             setActive(id)
-            setSelected(undefined)
+            setSelected([])
           }}
         >
           <div className="group-list">
@@ -1191,16 +1192,17 @@ function ShotsPanel({ ed }: { ed: Ed }) {
   const {
     group,
     system,
-    compact,
     groupScore,
     score,
     scrollFocus,
     shotWindow,
     setShotScroll,
     selected,
+    setSelected,
     shotAt,
     toggle,
     remove,
+    clearShots,
   } = ed
   const { i18n } = useLingui()
   if (!group) return null
@@ -1208,6 +1210,18 @@ function ShotsPanel({ ed }: { ed: Ed }) {
   const { windowed, firstRow, lastRow, rowHeight, shotCount } = shotWindow
   return (
     <div className="shots-panel">
+      {group.shots.length > 0 && (
+        <div className="row-buttons">
+          <Button
+            size={controlSize.row.button}
+            variant="default"
+            leftSection={<Trash size={12} aria-hidden="true" />}
+            onClick={() => void clearShots()}
+          >
+            {i18n._({ id: 'targetEditor.clearAll', message: 'Clear all' })}
+          </Button>
+        </div>
+      )}
       <div
         className="scroll shots-scroll"
         {...scrollFocus}
@@ -1249,11 +1263,9 @@ function ShotsPanel({ ed }: { ed: Ed }) {
                 >
                   {i18n._({ id: 'targetEditor.excl', message: 'Excl.' })}
                 </Table.Th>
-                {!compact && (
-                  <Table.Th scope="col">
-                    <span className="visually-hidden">{i18n._({ id: 'targetEditor.delete', message: 'Delete' })}</span>
-                  </Table.Th>
-                )}
+                <Table.Th scope="col">
+                  <span className="visually-hidden">{i18n._({ id: 'targetEditor.delete', message: 'Delete' })}</span>
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -1272,7 +1284,13 @@ function ShotsPanel({ ed }: { ed: Ed }) {
                   />
                 )
                 return (
-                  <Table.Tr key={i} data-selected={(selected?.group === group.id && selected.index === i) || undefined}>
+                  <Table.Tr
+                    key={i}
+                    data-selected={selected.some((x) => x.group === group.id && x.index === i) || undefined}
+                    // a row's fields and buttons take the keyboard; a click or a field's focus selects its shot
+                    onClick={() => setSelected([sel])}
+                    onFocus={() => setSelected([sel])}
+                  >
                     <Table.Th scope="row">{plainNumber(i + 1)}</Table.Th>
                     <Table.Td>{coord('x')}</Table.Td>
                     <Table.Td>{coord('y')}</Table.Td>
@@ -1289,22 +1307,24 @@ function ShotsPanel({ ed }: { ed: Ed }) {
                         onChange={() => toggle(sel)}
                       />
                     </Table.Td>
-                    {!compact && (
-                      <Table.Td>
-                        <ActionIcon
-                          variant="subtle"
-                          size={controlSize.row.icon}
-                          aria-label={i18n._({
-                            id: 'targetEditor.deleteShot',
-                            message: 'Delete shot {n}',
-                            values: { n: i + 1 },
-                          })}
-                          onClick={() => remove(sel)}
-                        >
-                          <Trash size={14} aria-hidden="true" />
-                        </ActionIcon>
-                      </Table.Td>
-                    )}
+                    <Table.Td>
+                      <ActionIcon
+                        variant="subtle"
+                        size={controlSize.row.icon}
+                        aria-label={i18n._({
+                          id: 'targetEditor.deleteShot',
+                          message: 'Delete shot {n}',
+                          values: { n: i + 1 },
+                        })}
+                        onClick={(e) => {
+                          // the row's click would select the shot that is gone
+                          e.stopPropagation()
+                          remove([sel])
+                        }}
+                      >
+                        <Trash size={14} aria-hidden="true" />
+                      </ActionIcon>
+                    </Table.Td>
                   </Table.Tr>
                 )
               })}
@@ -2084,55 +2104,56 @@ function CalibrateTool({ ed }: { ed: Ed }) {
   )
 }
 
-/** The Select and Shot tools. */
+/** The edit modes of the toolbar, each with its key. */
+const editModes = [
+  { tool: 'shot', key: 'addShots', icon: Target },
+  { tool: 'select', key: 'moveShots', icon: MousePointer },
+  { tool: 'delete', key: 'deleteShots', icon: Trash },
+] as const satisfies readonly { tool: Tool; key: ShortcutId; icon: unknown }[]
+
+/** The edit modes Add, Move and Delete. */
 function ToolSwitch({ ed }: { ed: Ed }) {
   const { i18n } = useLingui()
   const { meta, storeError, tool, startTool } = ed
+  const names = {
+    shot: i18n._({ id: 'targetEditor.add', message: 'Add' }),
+    select: i18n._({ id: 'targetEditor.move', message: 'Move' }),
+    delete: i18n._({ id: 'targetEditor.delete', message: 'Delete' }),
+  }
+  const tips = {
+    shot: i18n._({
+      id: 'targetEditor.addShotsActive',
+      message: 'Add ({key}): add shots to the active group by click or tap',
+      values: { key: shortcutLabel('addShots') },
+    }),
+    select: i18n._({
+      id: 'targetEditor.moveDragShotsPoints',
+      message:
+        'Move ({key}): drag shots, points of aim and reference points; Shift and a click selects more shots; drag the background to pan',
+      values: { key: shortcutLabel('moveShots') },
+    }),
+    delete: i18n._({
+      id: 'targetEditor.deleteShotsBox',
+      message: 'Delete ({key}): remove a shot by click or tap, or the shots of the active group in a box you drag',
+      values: { key: shortcutLabel('deleteShots') },
+    }),
+  }
   return (
     <SegmentedControl
-      aria-label={i18n._({ id: 'targetEditor.tool', message: 'Tool' })}
+      aria-label={i18n._({ id: 'targetEditor.editMode', message: 'Edit mode' })}
       // an edit before the store is read is lost when the sheet opens
       disabled={!meta.id && !storeError}
-      value={tool === 'select' || tool === 'shot' ? tool : ''}
+      value={editModes.some((m) => m.tool === tool) ? tool : ''}
       onChange={(v) => startTool(v as Tool)}
-      data={[
-        {
-          value: 'select',
-          label: (
-            <Group
-              component="span"
-              display="inline-flex"
-              gap={4}
-              wrap="nowrap"
-              title={i18n._({
-                id: 'targetEditor.selectDragShotsPoints',
-                message: 'Select: drag shots, points of aim and reference points; drag the background to pan',
-              })}
-            >
-              <MousePointer size={14} aria-hidden="true" />
-              <span className="seg-text">{i18n._({ id: 'targetEditor.select', message: 'Select' })}</span>
-            </Group>
-          ),
-        },
-        {
-          value: 'shot',
-          label: (
-            <Group
-              component="span"
-              display="inline-flex"
-              gap={4}
-              wrap="nowrap"
-              title={i18n._({
-                id: 'targetEditor.shotAddShotsActive',
-                message: 'Shot: add shots to the active group by click or tap',
-              })}
-            >
-              <Target size={14} aria-hidden="true" />
-              <span className="seg-text">{i18n._({ id: 'targetEditor.shot', message: 'Shot' })}</span>
-            </Group>
-          ),
-        },
-      ]}
+      data={editModes.map(({ tool: value, icon: Icon }) => ({
+        value,
+        label: (
+          <Group component="span" display="inline-flex" gap={4} wrap="nowrap" title={tips[value]}>
+            <Icon size={14} aria-hidden="true" />
+            <span>{names[value]}</span>
+          </Group>
+        ),
+      }))}
     />
   )
 }
@@ -2296,6 +2317,15 @@ function movedReference(s: TargetSheet, ri: number, pi: number, p: Point): Targe
   return frameOf(next) ? next : s
 }
 
+/** The selection after a click on `sel`: with Shift it joins the selected shots of its group or leaves them, else it is selected alone. */
+function pickShot(list: Selection[], sel: Selection | undefined, add?: boolean): Selection[] {
+  if (!sel) return []
+  if (!add) return [sel]
+  const mine = list.filter((x) => x.group === sel.group)
+  const rest = mine.filter((x) => x.index !== sel.index)
+  return rest.length < mine.length ? rest : [...mine, sel]
+}
+
 /** The canvas stage: the target with its hint, notes and start actions; a photo can be dropped on it. */
 function Canvas({ ed }: { ed: Ed }) {
   const {
@@ -2361,8 +2391,8 @@ function Canvas({ ed }: { ed: Ed }) {
         marker={sheet.markerDiameter}
         describe={describe}
         statsBox={statsBox}
-        onSelect={(sel) => {
-          setSelected(sel)
+        onSelect={(sel, add) => {
+          setSelected(pickShot(selected, sel, add))
           if (sel) setActive(sel.group)
         }}
         onAdd={addShot}
@@ -2799,9 +2829,16 @@ function SheetPageBar({ ed }: { ed: Ed }) {
   )
 }
 
-/** The keys the editor handles itself: undo and redo, and Print on /groups. */
+/** The keys the editor handles itself: undo, redo, the edit modes, and Print on /groups. */
 function ownShortcuts(onPage: boolean) {
-  return { undo: null, redo: null, ...(onPage && { print: null }) }
+  return {
+    undo: null,
+    redo: null,
+    addShots: null,
+    moveShots: null,
+    deleteShots: null,
+    ...(onPage && { print: null }),
+  }
 }
 
 /** The photo to draw: none while the sheet's photo is missing from the store. */
@@ -2957,6 +2994,11 @@ function toolHintOf(
       message: 'Click the point of aim of the active group. {keys}',
       values: { keys },
     })
+  if (tool === 'delete')
+    return i18n._({
+      id: 'targetEditor.clickShotDelete',
+      message: 'Click or tap a shot to delete it, or drag a box around shots of the active group.',
+    })
   if (tool !== 'shot') return
   return frame
     ? i18n._({
@@ -3046,7 +3088,7 @@ export function TargetEditor({
   const [saveFailed, setSaveFailed] = useState(false)
   const [photo, setPhoto] = useState<Photo | 'missing'>()
   const [active, setActive] = useState<string | undefined>(sheet.groups[0]?.id)
-  const [selected, setSelected] = useState<Selection>()
+  const [selected, setSelected] = useState<Selection[]>([])
   const [tool, setTool] = useState<Tool>('select')
   const [pending, setPending] = useState<Point[]>([])
   const [refKind, setRefKind] = useState<RefKind>('line')
@@ -3231,7 +3273,7 @@ export function TargetEditor({
     bullet: bulletDiameter,
     // a run or a tap on an amber mark removes shots: a selection by index would land on another shot
     onGroup: (f, key) => {
-      setSelected(undefined)
+      setSelected([])
       onGroup(f, key)
     },
     onTurn: (angle, key) => {
@@ -3269,7 +3311,7 @@ export function TargetEditor({
     setStored(true)
     setSaveFailed(false)
     setActive(r.data.groups[0]?.id)
-    setSelected(undefined)
+    setSelected([])
     setNoteSel(undefined)
     setTool('select')
     setPending([])
@@ -3301,7 +3343,7 @@ export function TargetEditor({
     setStored(false)
     setSaveFailed(false)
     setActive(data.groups[0]?.id)
-    setSelected(undefined)
+    setSelected([])
     setNoteSel(undefined)
     setTool('select')
     setPending([])
@@ -3916,14 +3958,40 @@ export function TargetEditor({
           }),
         true,
       )
-    setSelected({ group: group.id, index: group.shots.length })
+    setSelected([{ group: group.id, index: group.shots.length }])
     onGroup((g) => ({ ...g, shots: [...g.shots, { x: q.x, y: q.y, placement: 'placed' }] }))
   }
   const toggle = (sel: Selection) => shotAt(sel, (s) => ({ ...s, excluded: !s.excluded }))
-  const remove = (sel: Selection) => {
-    shotAt(sel, () => undefined)
-    setSelected(undefined)
+  /** Deletes the shots `sels` as one undo step. */
+  const remove = (sels: Selection[]) => {
+    if (!sels.length) return
+    apply((s) => ({
+      ...s,
+      groups: s.groups.map((g) => {
+        const gone = new Set(sels.filter((x) => x.group === g.id).map((x) => x.index))
+        return gone.size ? { ...g, shots: g.shots.filter((_, i) => !gone.has(i)) } : g
+      }),
+    }))
+    setSelected([])
   }
+  /** Deletes every shot of the active group, once asked. */
+  const clearShots = async () => {
+    if (!group) return
+    const yes = await confirmDialog({
+      title: i18n._({
+        id: 'targetEditor.clearShotsOf',
+        message: 'Delete all {count, decimal} shots of {name}?',
+        values: { count: group.shots.length, name: group.name },
+      }),
+      message: i18n._({ id: 'targetEditor.undoBringsBack', message: 'Undo brings them back.' }),
+      confirmLabel: i18n._({ id: 'targetEditor.clearAll', message: 'Clear all' }),
+      danger: true,
+    })
+    if (!yes) return
+    onGroup((g) => ({ ...g, shots: [] }))
+    setSelected([])
+  }
+  const singleKeys = useSingleKeys()
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const t = e.target as HTMLElement
@@ -3934,12 +4002,16 @@ export function TargetEditor({
       return
     }
     if (t.closest('input, textarea, select')) return
+    const mode = editModes.find((m) => shortcutMatches(m.key, e.nativeEvent))
     if (shortcutMatches('undo', e.nativeEvent)) {
       e.preventDefault()
       setH(undo)
     } else if (shortcutMatches('redo', e.nativeEvent)) {
       e.preventDefault()
       setH(redo)
+    } else if (singleKeys && (meta.id || storeError) && mode) {
+      e.preventDefault()
+      startTool(mode.tool)
     } else if (e.key === 'Escape' && tool !== 'select') {
       // used here: the expanded editor stays open
       e.preventDefault()
@@ -4225,6 +4297,7 @@ export function TargetEditor({
     shotAt,
     toggle,
     remove,
+    clearShots,
     optic,
     options,
     opticChoice,

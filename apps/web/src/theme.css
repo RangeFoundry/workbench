@@ -1242,7 +1242,7 @@
   }
 
   .target-editor .mantine-SegmentedControl-label {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     display: flex;
     align-items: center;
   }
