@@ -68,6 +68,18 @@ const table = {
     action: /*i18n*/ { id: 'shortcuts.action.deleteShots', message: 'Delete shots' },
     keys: ['d'],
   },
+  prevStep: {
+    action: /*i18n*/ { id: 'shortcuts.action.prevStep', message: 'Previous ladder step' },
+    keys: ['['],
+  },
+  nextStep: {
+    action: /*i18n*/ { id: 'shortcuts.action.nextStep', message: 'Next ladder step' },
+    keys: [']'],
+  },
+  keepBaseline: {
+    action: /*i18n*/ { id: 'shortcuts.action.keepBaseline', message: 'Keep as baseline' },
+    keys: ['b'],
+  },
 } satisfies Record<string, Shortcut>
 
 export type ShortcutId = keyof typeof table

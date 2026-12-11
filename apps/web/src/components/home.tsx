@@ -104,18 +104,20 @@ export function Home({ counts }: { counts: Record<string, ReactNode> }) {
               <CardTitle href={p.href} label={i18n._(p.label)} icon={p.icon} />
               <p>{i18n._(abouts[p.href])}</p>
               <ul className="home-tabs">
-                {p.tabs.map((tab) => (
-                  <li key={tab.href}>
-                    <Link href={tab.href}>{i18n._(tab.label)}</Link>{' '}
-                    <span className="home-count">
-                      <Suspense>
-                        {tab.href === '/firearms'
-                          ? i18n._({ id: 'firearms.inThisBrowser', message: 'In this browser' })
-                          : counts[tab.href]}
-                      </Suspense>
-                    </span>
-                  </li>
-                ))}
+                {p.tabs
+                  .filter((tab) => tab.href === '/firearms' || counts[tab.href] !== undefined)
+                  .map((tab) => (
+                    <li key={tab.href}>
+                      <Link href={tab.href}>{i18n._(tab.label)}</Link>{' '}
+                      <span className="home-count">
+                        <Suspense>
+                          {tab.href === '/firearms'
+                            ? i18n._({ id: 'firearms.inThisBrowser', message: 'In this browser' })
+                            : counts[tab.href]}
+                        </Suspense>
+                      </span>
+                    </li>
+                  ))}
               </ul>
             </li>
           ))}

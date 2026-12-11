@@ -70,6 +70,8 @@ export type ResultState = {
   opened: (v: ResultTab) => boolean
   /** The File menu's record id: set by Save and Open. */
   fileId: string | undefined
+  /** Load id for target sheets and shot groups: saved id or the active draft's stable id. */
+  groupLoadId: string | undefined
   /** Counts the File menu's store writes. */
   storedTick: number
   /** The active optic of the chosen firearm. */

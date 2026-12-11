@@ -680,6 +680,20 @@ function fileNote(
   )
 }
 
+/** Steps to the adjacent valid ladder step in `dir`, when one exists. */
+function stepAdjacent(
+  ok: OkOutcome | undefined,
+  steps: readonly { n: number; body?: unknown }[],
+  dir: -1 | 1,
+  select: (i: number) => void,
+) {
+  if (!ok || steps.length <= 1) return
+  const valid = steps.flatMap((s) => (s.body ? [s.n - 1] : []))
+  const pos = valid.indexOf(ok.selected)
+  const target = pos >= 0 ? valid[pos + dir] : undefined
+  if (target !== undefined) select(target)
+}
+
 /** The bar's rarer actions under More: Search (also its shortcut) and the tour; a dot marks More until the tour was opened once. */
 function PageMore({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation()
@@ -1261,6 +1275,7 @@ export function Workbench() {
   const { bulletDiameter } = bulletValues
   // the File menu's id: set by Save and Open, which re-render the page
   const fileId = fileMenu.current?.id()
+  const { groupLoadId } = tabs
   const ownFirearm = firearms.some((f) => f.id === firearm) ? firearm : undefined
   const tabItems = useRef(tabs.items)
   tabItems.current = tabs.items
@@ -1296,6 +1311,7 @@ export function Workbench() {
       setSeen,
       opened,
       fileId,
+      groupLoadId,
       storedTick,
       optic,
       bulletDiameter,
@@ -1348,6 +1364,7 @@ export function Workbench() {
       setSeen,
       opened,
       fileId,
+      groupLoadId,
       storedTick,
       optic,
       bulletDiameter,
@@ -1394,7 +1411,15 @@ export function Workbench() {
     },
   ])
   // Ctrl+Enter is caught by the frame below, Ctrl+P prints the report once the barrel length study has computed
-  useShortcuts({ run: null, print: ok ? printReport : null })
+  useShortcuts({
+    run: null,
+    print: ok ? printReport : null,
+    prevStep: () => stepAdjacent(ok, steps, -1, select),
+    nextStep: () => stepAdjacent(ok, steps, 1, select),
+    keepBaseline: () => {
+      if (ok && baseline?.id !== ok.id) keepBaseline()
+    },
+  })
   const phone = useMediaQuery('(width < 48em)')
   const { putLinked } = load
   const putRecord = useCallback((kind: UsedKind, id: string) => void putLinked({ [kind]: id }), [putLinked])
@@ -1527,6 +1552,7 @@ export function Workbench() {
                           onUnsaved={tabs.setUnsaved}
                           // the draft keeps a load with something set: an empty load's typed name alone is unsaved
                           drafted={tabs.drafted && !fresh}
+                          draftId={tabs.draftId}
                           savesInBrowser
                           onList={openList}
                           starts={startItems}

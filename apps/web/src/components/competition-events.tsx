@@ -65,7 +65,7 @@ import { LibraryTabs } from './library-tabs.tsx'
 import { BarButton, useDisciplines } from './log-parts.tsx'
 import { BarCount, PageBar } from './page-bar.tsx'
 import { LinkButton, PrintButton } from './record-actions.tsx'
-import { ErrorNote, Loading } from './states.tsx'
+import { EmptyNote, ErrorNote, Loading } from './states.tsx'
 
 loadEnglish(englishMessages)
 
@@ -1026,6 +1026,7 @@ function EventsBody({
   onSort,
   onOpen,
   actions,
+  onNew,
 }: {
   data: EventsData | undefined
   readError: string
@@ -1036,6 +1037,7 @@ function EventsBody({
   onSort: (sort: DirectorySort) => void
   onOpen: (r: EventRecord) => void
   actions: (r: EventRecord, tabIndex?: number) => ReactNode
+  onNew: () => void
 }) {
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -1085,9 +1087,15 @@ function EventsBody({
       onSort={onSort}
       phoneAction={(r, tabIndex) => actions(r, tabIndex)}
       empty={
-        <Text size="sm" c="dimmed">
-          {i18n._({ id: 'events.noEventYet', message: 'No event yet.' })}
-        </Text>
+        <EmptyNote
+          icon={<Plus size={24} aria-hidden="true" />}
+          title={i18n._({ id: 'events.noEventYet', message: 'No event yet.' })}
+          action={
+            <Button leftSection={<Plus aria-hidden="true" />} size={controlSize.row.button} onClick={onNew}>
+              {i18n._({ id: 'events.new', message: 'New event' })}
+            </Button>
+          }
+        />
       }
     />
   )
@@ -1328,6 +1336,7 @@ export function CompetitionEvents({ types }: { types: EventType[] }) {
             onSort={(sort) => setList({ sort })}
             onOpen={open}
             actions={actions}
+            onNew={startNew}
           />
         </section>
       </div>

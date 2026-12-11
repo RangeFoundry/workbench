@@ -14,6 +14,7 @@ import {
   renewDraftKey,
 } from '../lib/load-draft.ts'
 import { type LoadRecord, tabAfterClose, tabTitles } from '../lib/load-tabs.ts'
+import { newId } from '../lib/new-id.ts'
 import { nth } from '../lib/nth.ts'
 import {
   intoParam,
@@ -32,6 +33,8 @@ import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
 /** The shown tab is the live workbench and its entry the one it was installed from; every other entry is a snapshot that `install` puts back. */
 type Tab = {
   key: string
+  /** Stable id for target sheets attached before Save; reused as the saved load id when saved. */
+  draftId?: string | undefined
   /** The saved record the tab was installed from, if any. */
   recordId?: string | undefined
   /** Worded where it shows; undefined: a load with nothing set. */
@@ -78,6 +81,7 @@ const savedTab = (r: LoadRecord): Tab => ({
 /** A draft kept in this browser, as unsaved work: a saved load's draft keeps that load's file state. */
 const draftTab = (d: DraftTab): Tab => ({
   key: newKey(),
+  draftId: d.draftId,
   recordId: d.file.id,
   title: () => d.name,
   custom: d.custom,
@@ -142,6 +146,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     const tb = tabs.find((x) => x.key === active) ?? nth(tabs, 0)
     return {
       key: tb.key,
+      draftId: tb.draftId,
       recordId: menu?.id(),
       title: load.nameSay,
       full: load.fullNameSay,
@@ -387,7 +392,7 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       if (!x.unsaved || !x.data) return []
       const { unsaved: _, handle: __, ...file } = x.file ?? { unsaved: false }
       const name = shown ? shownName : (x.title?.(t) ?? '')
-      return [{ name, custom: x.custom, data: x.data, file, changed: x.changed, shown }]
+      return [{ draftId: x.draftId, name, custom: x.custom, data: x.data, file, changed: x.changed, shown }]
     })
     keepShownLoad(live.current.load.fresh ? undefined : shownName)
     const shownAt = kept.findIndex((x) => x.shown)
@@ -483,6 +488,18 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     }
   }, [])
 
+  // every unsaved tab gets a stable client-side draft id so shot groups attach without forcing Save
+  useEffect(() => {
+    if (!restored || fileId) return
+    setTabs((ts) =>
+      ts.some((tb) => tb.key === active && !tb.draftId)
+        ? ts.map((tb) => (tb.key === active && !tb.draftId ? { ...tb, draftId: newId() } : tb))
+        : ts,
+    )
+  }, [restored, active, fileId])
+
+  const activeTab = tabs.find((tb) => tb.key === active)
+
   return {
     items: tabs.map((tb, i) => ({
       key: tb.key,
@@ -505,6 +522,10 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     switchTo,
     /** Unsaved changes are kept as a draft in this browser. */
     drafted: !draftFailed,
+    /** Stable draft id of the active unsaved tab, reused as the saved load id on Save. */
+    draftId: activeTab?.draftId,
+    /** Load id for target sheets and shot groups: saved id or the active draft's stable id. */
+    groupLoadId: fileId ?? activeTab?.draftId,
     openIds: tabs.flatMap((tb) => {
       const id = tb.key === active ? fileId : tb.recordId
       return id ? [id] : []

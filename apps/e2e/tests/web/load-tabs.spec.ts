@@ -160,3 +160,13 @@ for (const [width, height] of [
     }
   })
 }
+
+test('an unsaved draft load opens the target editor in Groups without requiring Save', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('./workbench?cartridge=308-win')
+  await page.getByRole('tab', { name: 'Groups', exact: true }).click()
+  const panel = page.getByRole('tabpanel', { name: 'Groups', exact: true })
+  await expect(panel).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Add photo', exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(panel.getByRole('button', { name: 'Place shots', exact: true })).toBeVisible()
+})

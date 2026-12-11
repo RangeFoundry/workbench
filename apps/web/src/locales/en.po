@@ -3602,6 +3602,9 @@ msgstr "Jacket thickness"
 msgid "disciplines.rule.jacketed"
 msgstr "jacketed"
 
+msgid "shortcuts.action.keepBaseline"
+msgstr "Keep as baseline"
+
 msgid "targetEditor.keyStatistics"
 msgstr "Key statistics"
 
@@ -4543,6 +4546,9 @@ msgstr "New version"
 
 msgid "settingsSections.workbenchNote"
 msgstr "New workbench loads start from these values; an open load keeps its own."
+
+msgid "shortcuts.action.nextStep"
+msgstr "Next ladder step"
 
 msgid "values.nickelPlatedBrass"
 msgstr "Nickel plated brass"
@@ -5491,6 +5497,9 @@ msgstr "Pressure range: {label}, plus and minus {percent} % from the inputs"
 
 msgid "interiorInput.referencePressureHelp"
 msgstr "Pressure the vivacity burn law refers to, in the pressure unit shown."
+
+msgid "shortcuts.action.prevStep"
+msgstr "Previous ladder step"
 
 msgid "workbench.replacedPrimer"
 msgstr "primer {id}"

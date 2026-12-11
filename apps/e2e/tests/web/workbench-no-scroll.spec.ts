@@ -47,8 +47,8 @@ async function runLadder(page: Page, kind: 'Charge' | 'Seating', steps: number) 
   await form.getByLabel(/^Step size/).fill(kind === 'Charge' ? '0.15' : '0.5')
   await form.getByRole('radio', { name: kind === 'Charge' ? 'Up' : 'Down', exact: true }).check()
   await form.getByLabel(/^Step size/).press('Control+Enter')
-  // the grid's rows, also where a low window shows the strip instead
-  await expect(page.locator('.ladder-grid tbody > tr')).toHaveCount(steps, { timeout: 15_000 })
+  // the step strip holds one chip per step on Results; the full grid leads the Ladder tab (#209)
+  await expect(page.locator('.ladder-cells .ladder-cell')).toHaveCount(steps, { timeout: 15_000 })
   // the rule holds with every card in its default state
   await form.locator('section[data-panel="powder"] .more-toggle').click()
 }

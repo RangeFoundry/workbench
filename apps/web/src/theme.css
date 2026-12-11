@@ -1328,7 +1328,7 @@
 /* the Units button as an icon, named by its whole name, until its preset leaves a record's title
    its room (German, three page actions) */
 @media screen {
-  @container page (width >= 75em) and (width < 108em) {
+  @container page (width >= 75em) and (width < 120em) {
     /* beats the bar's left-section padding, so the icon sits in the middle */
     .page-bar .units-link.mantine-Button-root[data-with-left-section] {
       width: var(--button-height, 2.25rem);
@@ -1348,24 +1348,34 @@
       white-space: nowrap;
     }
 
-    /* a designer's Undo, Redo and Reset as icons named by their text until the German labels, the
-       Safety button and the title fit in one bar */
-    .page-bar .toolbar > .bar-icon.mantine-Button-root {
+    /* a designer's Undo, Redo, Reset and From a photo as icons named by their text until the German labels, the Safety button, Back to load and the title fit in one bar */
+    .page-bar:has(.toolbar) .bar-icon.mantine-Button-root {
       width: var(--button-height, 2.25rem);
       padding: 0;
     }
 
-    .page-bar .toolbar > .bar-icon .mantine-Button-section {
+    .page-bar:has(.toolbar) .bar-icon .mantine-Button-section {
       margin: 0;
     }
 
-    .page-bar .toolbar > .bar-icon .mantine-Button-label {
+    .page-bar:has(.toolbar) .bar-icon .mantine-Button-label {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+  }
+
+  @container page (width >= 75em) and (width < 100em) {
+    .page-bar:has(.toolbar) .back-to-load {
+      min-width: var(--size-control);
+      justify-content: center;
+    }
+
+    .page-bar:has(.toolbar) .back-to-load span {
+      display: none;
     }
   }
 }
@@ -1506,9 +1516,9 @@ html:root {
   --app-shell-padding: 0rem;
 }
 
-/* the page container is the shell's main: window-high from 62em on a framed route, unpadded in print */
+/* the page container is the shell's main: window-high from 62em on a framed route or designer, unpadded in print */
 @media screen and (width >= 62em) {
-  .page-shell[data-frame] #main {
+  .page-shell:is([data-frame], :has(.designer)) #main {
     display: flex;
     flex-direction: column;
     width: 100%;

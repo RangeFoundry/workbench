@@ -106,7 +106,7 @@ test('closing the pane asks before it drops the unsaved changes of the page in i
   }, based('/firearms'))
   await loadForm(page).getByRole('link', { name: 'Firearm library' }).click()
   await pane(page).getByRole('button', { name: 'Page actions' }).click()
-  await pane(page).getByRole('button', { name: 'New firearm' }).click()
+  await pane(page).locator('.page-bar').getByRole('button', { name: 'New firearm' }).click()
   await pane(page).getByRole('textbox', { name: /^Name/ }).first().fill('Test rifle')
   const close = pane(page).getByRole('button', { name: 'Close', exact: true }).first()
   const leave = page.getByRole('dialog', { name: /^Leave this page\?/ })

@@ -4800,6 +4800,10 @@ msgstr "Manteldicke"
 msgid "disciplines.rule.jacketed"
 msgstr "Mantelgeschoss"
 
+# en: "Keep as baseline"
+msgid "shortcuts.action.keepBaseline"
+msgstr "Als Ausgangswert behalten"
+
 # en: "Key statistics"
 msgid "targetEditor.keyStatistics"
 msgstr "Kennwerte der Statistik"
@@ -6055,6 +6059,10 @@ msgstr "Neue Version"
 # en: "New workbench loads start from these values; an open load keeps its own."
 msgid "settingsSections.workbenchNote"
 msgstr "Neue Laborierungen der Werkbank beginnen mit diesen Werten; eine geöffnete Laborierung behält ihre eigenen."
+
+# en: "Next ladder step"
+msgid "shortcuts.action.nextStep"
+msgstr "Nächste Stufe der Ladeleiter"
 
 # en: "Nickel plated brass"
 msgid "values.nickelPlatedBrass"
@@ -7319,6 +7327,10 @@ msgstr "Druckbereich: {label}, plus und minus {percent} % aus den Eingaben"
 # en: "Pressure the vivacity burn law refers to, in the pressure unit shown."
 msgid "interiorInput.referencePressureHelp"
 msgstr "Druck, auf den sich das Vivacity-Abbrandgesetz bezieht, in der angezeigten Druckeinheit."
+
+# en: "Previous ladder step"
+msgid "shortcuts.action.prevStep"
+msgstr "Vorherige Stufe der Ladeleiter"
 
 # en: "primer {id}"
 msgid "workbench.replacedPrimer"

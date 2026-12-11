@@ -896,6 +896,7 @@ function FileMenuOf<K extends UserRecordKind>({
   keptFailure,
   idle,
   drafted,
+  draftId,
   savesInBrowser,
   onList,
   browserList,
@@ -938,6 +939,8 @@ function FileMenuOf<K extends UserRecordKind>({
   idle?: boolean
   /** The page keeps its unsaved changes as a draft in this browser (the workbench): leaving does not ask, and the state reads as a draft. */
   drafted?: boolean
+  /** Stable id for an unsaved draft, reused as the saved record id on Save so attached sheets stay linked. */
+  draftId?: string | undefined
   /** Save keeps the record in this browser with no file dialog, and Save as is Export to a file (the workbench). */
   savesInBrowser?: boolean
   /** Opens the page's own list of browser records (the workbench's Saved loads) in place of the menu's. */
@@ -1167,7 +1170,7 @@ function FileMenuOf<K extends UserRecordKind>({
       problemSaid.current = true
       return
     }
-    const recordId = as || !id.current ? newId() : id.current
+    const recordId = as ? newId() : (id.current ?? draftId ?? newId())
     const record = { kind, id: recordId, name, saved: new Date().toISOString(), data } as Of<K>
     // a file Open and Import would reject is not written
     const checked = checkedUserDataText(await withMakers(record), await photosOf([record]))
@@ -1340,7 +1343,8 @@ function FileMenuOf<K extends UserRecordKind>({
     }
   }
 
-  const current = () => ({ kind, id: id.current ?? newId(), name, saved: new Date().toISOString(), data }) as Of<K>
+  const current = () =>
+    ({ kind, id: id.current ?? draftId ?? newId(), name, saved: new Date().toISOString(), data }) as Of<K>
   useReportOptions(reportOption(reportBox, problem, async () => withMakers(current())))
 
   async function share() {

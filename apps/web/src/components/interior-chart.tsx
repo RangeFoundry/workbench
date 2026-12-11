@@ -3,6 +3,7 @@ import { useMediaQuery, useReducedMotion } from '@mantine/hooks'
 import { traceTimeShift } from '@rangefoundry/ballistics'
 import { kineticEnergy } from '@rangefoundry/statistics'
 import type { ECharts } from 'echarts/core'
+import { Play } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber } from '../i18n/number.ts'
@@ -19,7 +20,6 @@ import {
   interiorOption,
   limitLines,
   numberedEvents,
-  plotEdges,
   sampleAtX,
 } from '../lib/interior-chart.ts'
 import { nth } from '../lib/nth.ts'
@@ -186,6 +186,7 @@ export function InteriorChart({
   // the phone layout's breakpoint (globals.css): a chart as narrow as the screen
   const compact = useMediaQuery('(width < 48em)', false, { getInitialValueInEffect: false })
   const [dataOpen, setDataOpen] = useState(false)
+  const [animateOpen, setAnimateOpen] = useState(false)
   const step = nth(steps, selected)
   const r = step.result
   const ladder = steps.length > 1
@@ -231,11 +232,8 @@ export function InteriorChart({
         .map(([k, v]) => `${k} ${v}`)
         .join(', '),
     })
-  const [stage, setStage] = useState<HTMLDivElement | null>(null)
-  const [railHost, setRailHost] = useState<HTMLDivElement | null>(null)
-  const [speedSlot, setSpeedSlot] = useState<HTMLElement | null>(null)
-  // shortcut: a desktop window too low for the key folds it, until the ladder grid leaves the results column
-  const fold = useMediaQuery('(width >= 62em) and (height < 56em)', false, {
+  // keep the chart key open on normal screens; fold only on very short desktop windows (< 44em) so 1280 x 650 stays scroll-free
+  const fold = useMediaQuery('(width >= 62em) and (height < 44em)', false, {
     getInitialValueInEffect: false,
   })
   const [keyOpen, setKeyOpen] = useState(false)
@@ -306,7 +304,6 @@ export function InteriorChart({
   const focus = selected
   const named = quantityName(quantity, t)
   const chart = useRef<ECharts | null>(null)
-  const redraw = useRef<() => void>(undefined)
   // a new run or step drawing the same option draws nothing, so no draw reports it: the drawing stands for it (the workbench drops its report copy on every new run)
   const drawnFor = useRef(option)
   useEffect(() => {
@@ -381,6 +378,18 @@ export function InteriorChart({
   ]
     .filter(Boolean)
     .join(' ')
+  const animateButton = (
+    <Button
+      size={controlSize.row.button}
+      px={8}
+      variant="default"
+      leftSection={<Play size={14} aria-hidden="true" />}
+      title={t('Animate the bullet traveling through the barrel')}
+      onClick={() => setAnimateOpen(true)}
+    >
+      {t('Animate shot')}
+    </Button>
+  )
   const dataButton = (
     <Button
       size={controlSize.row.button}
@@ -433,28 +442,23 @@ export function InteriorChart({
             >
               {t('Key ({n})', { n: keyItems.length })}
             </Button>
-            <span className="screen-only" ref={setSpeedSlot} />
+            <span className="screen-only">{animateButton}</span>
             <span className="screen-only">{dataButton}</span>
           </>
         )}
       </Group>
       <ChartPlayback
         key={playKey}
+        opened={animateOpen}
+        onClose={() => setAnimateOpen(false)}
         r={r}
         strip={stripDrawn}
         system={system}
+        byTravel={x === 'travel'}
         x={(s) => chartX(s, x, system)}
         y={(s) => chartY(s, 'pressure', mass, system)}
-        chart={chart}
-        stage={stage}
-        rail={railHost}
-        speedSlot={speedSlot}
-        // the grid of interiorOption
-        plot={plotEdges(compact)}
-        travelX={x === 'travel' ? (m) => system.length.fromSi(m) : undefined}
-        redraw={redraw}
       />
-      <div className="chart-stage" ref={setStage}>
+      <div className="chart-stage">
         <EChart
           option={option}
           title={chartTitle(view, t)}
@@ -463,16 +467,20 @@ export function InteriorChart({
           readout={(i) => readout(at(nth(r.points, Math.min(i, r.points.length - 1)).time))}
           onRender={(c) => {
             chart.current = c
-            redraw.current?.()
             onRender?.(c)
           }}
         />
-        <div className="chart-rail" ref={setRailHost} />
       </div>
       <ul className="chart-key" id={fold ? keyId : undefined} hidden={fold && !keyOpen}>
-        {!fold && <li className="screen-only" ref={setSpeedSlot} />}
         {keyItems}
-        {!fold && <li className="chart-data screen-only">{dataButton}</li>}
+        {!fold && (
+          <li className="chart-data screen-only">
+            <Group gap="xs">
+              {animateButton}
+              {dataButton}
+            </Group>
+          </li>
+        )}
       </ul>
       <TraceNote trace={onClock} drawn={option.series.some((s) => s.name === 'Measured pressure')} step={stepName} />
       {!lines && <p className="note">{t('No compared pressure limit for this result: no limit lines.')}</p>}

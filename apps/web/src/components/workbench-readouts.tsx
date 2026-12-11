@@ -1,10 +1,10 @@
 import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import { Button, Popover, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Button, Popover, UnstyledButton } from '@mantine/core'
 import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
 import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
-import { TriangleExclamationPoint } from 'lucide-react'
+import { ChevronLeft, ChevronRight, TriangleExclamationPoint } from 'lucide-react'
 import { memo, useEffect, useRef } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
@@ -31,7 +31,7 @@ import {
 } from '../lib/units.ts'
 import { type CapacityRule, capacityRuleText } from '../lib/volume-tolerance.ts'
 import type { WarningField } from '../lib/warning-field.ts'
-import { bandNotice, maxVolumeFraction, pressureLimit, resultBand } from '../lib/workbench.ts'
+import { bandNotice, maxVolumeFraction, pressureLimit } from '../lib/workbench.ts'
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
@@ -433,7 +433,8 @@ export function Readouts({
 }) {
   const { t } = useTranslation()
   const { result: r, pressureRange: range } = ok.body
-  const band = resultBand(ok.body, printed)
+  // one pressure range on screen and in print: the tolerance range the CIP limit warnings check (#209)
+  const toleranceRange = { low: range.lowPressure, high: range.highPressure }
   const { ofMax, lead, ratio } = derived(ok, t)
   const p = (pa: number) => unit(formatQuantity('pressure', system, pa), system.pressure.symbol)
   const msUnit = (s: number) => unit(formatNumber(s * 1e3, 3), 'ms')
@@ -467,19 +468,14 @@ export function Readouts({
             {big(formatQuantity('pressure', system, range.nominalPressure), system.pressure.symbol)}
           </dd>
           <dd className="readout-note">
-            {printed ? (
-              // the print has room for what the range is and its unit
-              printedRange(band.pressure, system, t)
-            ) : (
-              <>
-                {band.sampled && <span className="visually-hidden">{t('5th to 95th percentile')} </span>}
-                {t('range {low} to {high} {unit}', {
-                  low: formatQuantity('pressure', system, band.pressure.low),
-                  high: formatQuantity('pressure', system, band.pressure.high),
+            {printed
+              ? // the print has room for what the range is and its unit
+                printedRange(toleranceRange, system, t)
+              : t('range {low} to {high} {unit}', {
+                  low: formatQuantity('pressure', system, toleranceRange.low),
+                  high: formatQuantity('pressure', system, toleranceRange.high),
                   unit: system.pressure.symbol,
                 })}
-              </>
-            )}
           </dd>
           <dd className="readout-share">
             {ofMax ? limits : <span className="readout-phrase">{t('no comparable limit')}</span>}
@@ -744,6 +740,7 @@ export function LadderStrip({
   ok,
   steps,
   stale,
+  system,
   chargeText,
   value,
   select,
@@ -751,6 +748,7 @@ export function LadderStrip({
   ok: Extract<Outcome, { kind: 'ok' }> | undefined
   steps: ShownStep[]
   stale: boolean
+  system: UnitSystem
   /** The charge of the shown result, else of the field. */
   chargeText: string
   /** What a step varies: its charge, or its seating length. */
@@ -772,6 +770,10 @@ export function LadderStrip({
     const [c, r] = [cell.getBoundingClientRect(), strip.getBoundingClientRect()]
     strip.scrollLeft += c.left - r.left - (r.width - c.width) / 2
   }, [selectedStep, runId])
+  const validIndexes = steps.flatMap((s) => (s.body ? [s.n - 1] : []))
+  const currentPos = ok ? validIndexes.indexOf(ok.selected) : -1
+  const prevIndex = validIndexes[currentPos - 1]
+  const nextIndex = currentPos >= 0 ? validIndexes[currentPos + 1] : undefined
   return (
     <fieldset className="ladder-strip" data-stale={stale || undefined}>
       {/* one step is no ladder: its legend names the charge alone, for screen readers */}
@@ -779,51 +781,80 @@ export function LadderStrip({
         {steps.length > 1 ? ladderName(ok, t) : t('Charge')}
       </legend>
       {ok && steps.length > 1 ? (
-        // native radios: arrow keys move and select; Home and End are added
-        <div
-          ref={cells}
-          role="radiogroup"
-          aria-label={t('Ladder steps')}
-          tabIndex={-1}
-          className="ladder-cells"
-          onKeyDown={(e) => {
-            if (e.key !== 'Home' && e.key !== 'End') return
-            e.preventDefault()
-            const valid = steps.filter((s) => s.body)
-            const target = e.key === 'Home' ? valid[0] : valid[valid.length - 1]
-            if (!target) return
-            const to = target.n - 1
-            select(to)
-            e.currentTarget.querySelectorAll('input')[to]?.focus()
-          }}
-        >
-          {steps.map((s) => (
-            <label key={s.n} className="ladder-cell" data-selected={s.n - 1 === ok.selected || undefined}>
-              <input
-                type="radio"
-                name="ladder-step"
-                className="visually-hidden"
-                checked={s.n - 1 === ok.selected}
-                disabled={!s.body}
-                onChange={() => select(s.n - 1)}
-              />
-              {/* a selector: the readouts and the Ladder table give each step's values; the cell shows what the step varies, its step number is for screen readers and the main charge's tooltip */}
-              <span className="visually-hidden">
-                {s.main
-                  ? t('Step {label}, as entered:', { label: s.label })
-                  : t('Step {label}:', { label: s.label })}{' '}
-              </span>
-              <strong title={s.main ? t('As entered') : undefined}>{value(s)}</strong>{' '}
-              {s.d?.ofMax && <span className="cell-percent">{formatNumber(s.d.ofMax.percent, 0)} %</span>}{' '}
-              {s.flag && flagView(s.flag)}
-              {s.error &&
-                flagView(
-                  t('model: {reason}', {
-                    reason: s.error.reason ? translateMessage(s.error.reason, i18n) : t('invalid'),
-                  }),
-                )}
-            </label>
-          ))}
+        <div className="ladder-strip-row">
+          <ActionIcon
+            variant="default"
+            size="sm"
+            className="ladder-step-nav"
+            aria-label={t('Previous step')}
+            disabled={prevIndex === undefined}
+            onClick={() => prevIndex !== undefined && select(prevIndex)}
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+          </ActionIcon>
+          {/* native radios: arrow keys move and select; Home and End are added */}
+          <div
+            ref={cells}
+            role="radiogroup"
+            aria-label={t('Ladder steps')}
+            tabIndex={-1}
+            className="ladder-cells"
+            onKeyDown={(e) => {
+              if (e.key !== 'Home' && e.key !== 'End') return
+              e.preventDefault()
+              const valid = steps.filter((s) => s.body)
+              const target = e.key === 'Home' ? valid[0] : valid[valid.length - 1]
+              if (!target) return
+              const to = target.n - 1
+              select(to)
+              e.currentTarget.querySelectorAll('input')[to]?.focus()
+            }}
+          >
+            {steps.map((s) => (
+              <label key={s.n} className="ladder-cell" data-selected={s.n - 1 === ok.selected || undefined}>
+                <input
+                  type="radio"
+                  name="ladder-step"
+                  className="visually-hidden"
+                  checked={s.n - 1 === ok.selected}
+                  disabled={!s.body}
+                  onChange={() => select(s.n - 1)}
+                />
+                {/* a selector: the readouts and the Ladder table give each step's values; the cell shows what the step varies, its step number is for screen readers and the main charge's tooltip */}
+                <span className="visually-hidden">
+                  {s.main
+                    ? t('Step {label}, as entered:', { label: s.label })
+                    : t('Step {label}:', { label: s.label })}{' '}
+                </span>
+                <strong title={s.main ? t('As entered') : undefined}>{value(s)}</strong>{' '}
+                {s.body && (
+                  <span className="cell-meta">
+                    {withUnit('pressure', system, s.body.pressureRange.nominalPressure)}
+                    {s.d?.ofMax ? ` (${formatNumber(s.d.ofMax.percent, 0)} %)` : ''}
+                    {' · '}
+                    {withUnit('velocity', system, s.body.result.muzzleVelocity)}
+                  </span>
+                )}{' '}
+                {s.flag && flagView(s.flag)}
+                {s.error &&
+                  flagView(
+                    t('model: {reason}', {
+                      reason: s.error.reason ? translateMessage(s.error.reason, i18n) : t('invalid'),
+                    }),
+                  )}
+              </label>
+            ))}
+          </div>
+          <ActionIcon
+            variant="default"
+            size="sm"
+            className="ladder-step-nav"
+            aria-label={t('Next step')}
+            disabled={nextIndex === undefined}
+            onClick={() => nextIndex !== undefined && select(nextIndex)}
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </ActionIcon>
         </div>
       ) : (
         // one step as text: its values are the readouts above, its warnings the notes line

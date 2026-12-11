@@ -27,11 +27,25 @@ export function useRouter() {
     () => ({
       // the router takes the base off an href, so an app path that starts like the base needs it on
       push: (href: string) =>
-        host ? host.navigate(href, false) : whenAllowed(() => void router.navigate({ href: basePath + href })),
+        host
+          ? host.navigate(href, false)
+          : whenAllowed(() => {
+              const target = basePath + href.replace(/\/?(?=[?#]|$)/, '/')
+              if (basePath && target === router.state.location.href && router.state.location.publicHref !== target) {
+                router.history.push(target)
+                void router.load()
+              } else void router.navigate({ href: basePath + href })
+            }),
       replace: (href: string) =>
         host
           ? host.navigate(href, true)
-          : whenAllowed(() => void router.navigate({ href: basePath + href, replace: true })),
+          : whenAllowed(() => {
+              const target = basePath + href.replace(/\/?(?=[?#]|$)/, '/')
+              if (basePath && target === router.state.location.href && router.state.location.publicHref !== target) {
+                router.history.replace(target)
+                void router.load()
+              } else void router.navigate({ href: basePath + href, replace: true })
+            }),
       back: () => router.history.back(),
       refresh: () => void router.invalidate(),
     }),
