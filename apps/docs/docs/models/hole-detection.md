@@ -294,6 +294,14 @@ $$
 
 Code: `packages/target-recognition/src/hole-detection.ts`, `dropPrintMarks`, `numeralRoll`, `ROLL_SPREAD`, `polar`, `PRINT_CONFIDENCE`, `NUMERALS_MIN`. `packages/target-recognition/src/target-face.ts`, `faceLabel`, `QUARTER_WIDTH`, `QUARTER_REACH`.
 
+With a found target and no marked region, a miss on the paper outside the target's outline stands alone, while printed text, numerals, tape, staples, the paper's edge and a paster much larger than a hole (the top-hat leaves its rim) make long parts or parts of several marks. A part whose kept peaks all lie there is a hole only when it holds one of them and is round: with $\lambda_1 \ge \lambda_2$ the eigenvalues of the covariance of its pixel coordinates, the axis ratio of that ellipse is at most $\sqrt{2}$, a round hole seen up to 45 degrees off square:
+
+$$
+k = 1, \qquad \sqrt{\lambda_1 / \lambda_2} \le \sqrt{2}
+$$
+
+Code: `packages/target-recognition/src/hole-detection.ts`, `dropBeyondPrint`, `axisRatio`, `ROUND`. The learned detector has no such rule.
+
 ### Target area
 
 Without a marked region or a found target, the target is the convex hull of the largest light part of the photo. The luma of blocks of about 1/256 of the longer side is split at Otsu's threshold, the bin $t$ that maximizes the between-class variance:
@@ -508,7 +516,7 @@ Code: `apps/web/src/lib/photo-quality.ts`, `photoQuality`, `belowMinimum`, `layo
 - The holes set the scale only when they stand on the black area and show lighter than it.
 - The target search does not read the ring numerals: on a photo of an insert card the targets whose inner rings stand in the same ratios are offered for the user to choose.
 - The photo scale comes from the sheet's calibration near the middle of the region, with a found target near the target. Perspective across the region and the paper around the target is not corrected per hole.
-- With a found target, a mark on the paper outside its rings that reads as a hole (print, a stain) is proposed as a shot and scores 0.
+- With a found target, the classical detector proposes a round mark alone on the paper outside the rings (a printed dot, a round letter, a paster not much larger than a hole, a stain) as a shot that scores 0. It drops misses there that touch each other or print, tape or the paper's edge, and a miss there whose axis ratio passes $\sqrt{2}$ (keyholed, torn, or seen past 45 degrees off square). The learned detector proposes any mark outside the rings that it takes for a hole.
 - On the printed zero target (Shot groups, Zero target) a run finds one polarity: the light holes in the black square need a region about the square, the dark holes on the paper a second run. The dark run over the whole sheet proposes nothing on the black square while the light holes in it lie inside it (0 proposals on the print of a synthetic render with five holes near the center); the corner marks, the digits, the cross and the check bar give none. A light hole that cuts the square's edge encloses no area, so the dark run can still propose spots of the square near it (3 on a synthetic render with one such hole). Light holes in the square that merge into an area larger than a hole leave the square in the dark run too. A tight group of overlapping holes of either polarity around a hole-sized patch it leaves unshot is dropped as print when the group is thicker than $0.92 D$.
 - Research log: [blob detector against an area-count detector](../research/hole-detection-blob-detector.md), [target center on a tilted photo](../research/hole-detection-target-centre.md), [rings needed to apply a target](../research/hole-detection-ring-match-count.md).
 

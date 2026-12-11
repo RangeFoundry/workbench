@@ -133,6 +133,8 @@ const FLOOR = 40
 const MAX_PART = 3
 /** A part with a disc of this radius, in D, inside it is thicker than a hole or holes joined by lines. */
 const THICK = 0.92
+/** Most axis ratio of a hole outside the rings: a round hole seen up to 45 degrees off square. */
+const ROUND = Math.SQRT2
 /** With a face, a mark of the wrong polarity for its surface is dropped unless its confidence reaches this. */
 const PRINT_CONFIDENCE = 0.8
 /** Marks where the ring numerals stand that make a run's marks there print: fewer are holes. */
@@ -711,6 +713,7 @@ function pipeline(ctx: Ctx, holeDiameter: number, seed: Seed): Run | undefined {
   const depth = distanceSquared(mask, w, h, 0)
   const masks = { mask, depth, parts }
   const kept = testPeaks(peaks, masks, { w, h, keep: ctx.keep, r5, holeDiameter })
+  dropBeyondPrint(ctx, kept, parts)
   run.sizes = estimateSize(kept, scales, w)
   run.size = run.sizes.length ? median1(run.sizes) : holeDiameter
   Object.assign(run, shotsFromParts(kept, masks, { r5, holeDiameter, w }))
@@ -774,6 +777,30 @@ function testPeaks(
     kept.set(part, [...(kept.get(part) ?? []), p])
   }
   return kept
+}
+
+/** Outside the rings a miss stands alone: print, pasters, tape, staples and the paper's edge make long or merged parts, which leave `kept`; a part with a peak on the target stays. */
+function dropBeyondPrint({ beyond, w }: Ctx, kept: Map<number, Peak[]>, parts: number[][]): void {
+  if (!beyond) return
+  for (const [k, list] of kept)
+    if (
+      list.every((p) => beyond[Math.round(p.y) * w + Math.round(p.x)]) &&
+      (list.length > 1 || !(axisRatio(nth(parts, k), w) <= ROUND))
+    )
+      kept.delete(k)
+}
+
+/** Long over short axis of the ellipse with the second moments of `part`. */
+function axisRatio(part: readonly number[], w: number): number {
+  let [sx, sy, sxx, syy, sxy] = [0, 0, 0, 0, 0]
+  for (const i of part) {
+    const [x, y] = [i % w, Math.floor(i / w)]
+    ;[sx, sy, sxx, syy, sxy] = [sx + x, sy + y, sxx + x * x, syy + y * y, sxy + x * y]
+  }
+  const n = part.length
+  const [a, b, c] = [sxx / n - (sx / n) ** 2, syy / n - (sy / n) ** 2, sxy / n - (sx / n) * (sy / n)]
+  const spread = Math.hypot((a - b) / 2, c)
+  return Math.sqrt(((a + b) / 2 + spread) / ((a + b) / 2 - spread))
 }
 
 /** The hole diameters (work px) at the scale-space maxima of the 5 strongest kept peaks over the wide set of scales. */
