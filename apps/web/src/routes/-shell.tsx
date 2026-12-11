@@ -127,9 +127,18 @@ function NavLink({
   label: string
   short?: string | undefined
 }) {
+  const ref = useRef<HTMLAnchorElement>(null)
+  // sync aria-current after SPA _shell.html hydration, where React keeps mismatched host attributes
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (current) el.setAttribute('aria-current', 'page')
+    else el.removeAttribute('aria-current')
+  }, [current])
   const holds = label.toLowerCase().split(/\s+/).includes(short.toLowerCase())
   return (
     <Link
+      ref={ref}
       href={href}
       className="ui-nav-item"
       aria-current={current ? 'page' : undefined}
@@ -356,6 +365,18 @@ export function Shell({ children }: { children: ReactNode }) {
   const report = () => setReporting(true)
   // from the drawer the dialog opens once the drawer has closed and given focus back to its button
   const afterDrawer = useRef<(() => void) | undefined>(undefined)
+  const shell = useRef<HTMLDivElement>(null)
+  const tool = isToolRoute(route)
+  const framed = frameRoutes.has(route)
+  // sync data-frame and data-width after SPA _shell.html hydration, where React keeps mismatched host attributes
+  useEffect(() => {
+    const el = shell.current
+    if (!el) return
+    if (tool) el.setAttribute('data-width', 'tool')
+    else el.removeAttribute('data-width')
+    if (framed) el.setAttribute('data-frame', 'true')
+    else el.removeAttribute('data-frame')
+  }, [tool, framed])
   return (
     <>
       <ContentSkipLink />
@@ -364,11 +385,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <PreReleaseData />
       <ChunkReload />
       {/* the page wrapper, so the app's styles frame a list window-high and keep a document's text measure */}
-      <div
-        className="page-shell"
-        data-width={isToolRoute(route) ? 'tool' : undefined}
-        data-frame={frameRoutes.has(route) || undefined}
-      >
+      <div ref={shell} className="page-shell" data-width={tool ? 'tool' : undefined} data-frame={framed || undefined}>
         <AppFrame
           brand={<Brand full={route === '/'} />}
           bar={<BottomBar route={route} />}

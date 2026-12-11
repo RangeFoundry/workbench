@@ -4,10 +4,17 @@ import { whenAllowed } from '../lib/navigation-guard.ts'
 import { basePath } from './build-env.ts'
 import { hostAddress, usePageHost } from './page-host.tsx'
 
+/** Strips `basePath` when the router's public href carries it (including SPA `_shell.html` hydration under a non-empty base). */
+const pathWithoutBase = (location: { pathname: string; publicHref?: string }) => {
+  if (!basePath) return location.pathname
+  const pub = (location.publicHref ?? location.pathname).split(/[?#]/, 1)[0] ?? location.pathname
+  return pub === basePath || pub.startsWith(`${basePath}/`) ? pub.slice(basePath.length) || '/' : location.pathname
+}
+
 /** The path below the base path; the host's page in host mode. */
 export function usePathname() {
   const host = usePageHost()
-  const pathname = useLocation({ select: (location) => location.pathname })
+  const pathname = useLocation({ select: pathWithoutBase })
   return host ? hostAddress(host).pathname : pathname
 }
 

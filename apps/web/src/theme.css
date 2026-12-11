@@ -1368,14 +1368,47 @@
     }
   }
 
+  @container page (width >= 75em) and (width < 108em) {
+    /* icon-only bar actions (Tour, Copy link, Print, etc.) below 108em so German labels fit at 1200 px */
+    .page-bar .bar-icon.mantine-Button-root {
+      width: var(--button-height, 2.25rem);
+      padding: 0;
+    }
+
+    .page-bar .bar-icon .mantine-Button-section {
+      margin: 0;
+    }
+
+    .page-bar .bar-icon .mantine-Button-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   @container page (width >= 75em) and (width < 100em) {
-    .page-bar:has(.toolbar) .back-to-load {
+    .page-bar .back-to-load {
       min-width: var(--size-control);
       justify-content: center;
     }
 
-    .page-bar:has(.toolbar) .back-to-load span {
+    .page-bar .back-to-load span {
       display: none;
+    }
+  }
+
+  @container page (width >= 75em) and (width < 90em) {
+    /* tighter button padding on narrow desktop bars so multi-button German locker and group bars fit 1200 px */
+    .page-bar-actions .mantine-Button-root:not(.bar-icon, .units-link) {
+      --button-padding-x: var(--space-xs);
+    }
+
+    .page-bar-actions:has(> :nth-child(5)) .mantine-Button-root:not(.bar-icon, .units-link) {
+      --button-padding-x: var(--space-2xs);
+      font-size: var(--mantine-font-size-xs);
     }
   }
 }
@@ -1516,9 +1549,9 @@ html:root {
   --app-shell-padding: 0rem;
 }
 
-/* the page container is the shell's main: window-high from 62em on a framed route or designer, unpadded in print */
+/* the page container is the shell's main: window-high from 62em on a framed route, designer or groups view, unpadded in print */
 @media screen and (width >= 62em) {
-  .page-shell:is([data-frame], :has(.designer)) #main {
+  .page-shell:is([data-frame], :has(.designer, .groups-page)) #main {
     display: flex;
     flex-direction: column;
     width: 100%;

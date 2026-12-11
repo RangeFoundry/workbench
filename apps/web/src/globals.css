@@ -536,6 +536,9 @@ main .home-cards h3 {
 /* the tab bar of the Database, between the page bar and the list */
 .library-tabs {
   flex: none;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
   margin-bottom: var(--space-xs);
 }
 
@@ -11547,10 +11550,25 @@ main .page-bar h1 {
   font-weight: 400;
 }
 
+@media screen {
+  @container page (width >= 75em) and (width < 100em) {
+    .page-bar .record-aliases {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 14rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
 /* the name column takes the width the others leave, also in a wide window, so the value columns
    stay together at the table's end and no empty band is left beside them */
 .directory-scroll {
   container-type: inline-size;
+  max-width: 100%;
+  overflow-x: auto;
   /* a row focused from below does not stop under the sticky head (2.5rem) */
   scroll-padding-top: 2.5rem;
 }
@@ -11566,6 +11584,8 @@ main .page-bar h1 {
 /* the list's width, which the filter row's Sort and the table's columns both follow */
 .directory {
   container: directory / inline-size;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* the bullet list's maker in the name cell, only where its own column is hidden on a tablet */
