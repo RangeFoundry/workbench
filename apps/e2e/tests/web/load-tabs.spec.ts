@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { barButton } from './bar.ts'
+import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
 import { fixtureLoad, loadForm, openSavedLoad } from './workbench.ts'
@@ -163,7 +164,7 @@ for (const [width, height] of [
 
 test('an unsaved draft load opens the target editor in Groups without requiring Save', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.goto('./workbench?cartridge=308-win')
+  await gotoHydrated(page, '/workbench?cartridge=308-win')
   await page.getByRole('tab', { name: 'Groups', exact: true }).click()
   const panel = page.getByRole('tabpanel', { name: 'Groups', exact: true })
   await expect(panel).toBeVisible()

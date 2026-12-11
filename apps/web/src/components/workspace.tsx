@@ -80,6 +80,7 @@ export function Workspace({
   return (
     <div
       className={className ? `workspace ${className}` : 'workspace'}
+      data-phone-tab={tab}
       {...(panel && { id: panel.id, role: 'tabpanel', 'aria-labelledby': panel.labelledBy })}
     >
       <Tabs value={tab} onChange={(v) => setTab(v ?? 'inputs')} className="workspace-tabs">

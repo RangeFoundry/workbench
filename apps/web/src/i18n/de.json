@@ -2452,5 +2452,9 @@
   "Not saved in this browser: {reason}": "In diesem Browser nicht gespeichert: {reason}",
   "Another tab changed these shots meanwhile; they show as stored now.": "Ein anderer Tab hat diese Schüsse inzwischen geändert; sie zeigen jetzt den gespeicherten Stand.",
   "Previous step": "Vorherige Stufe",
-  "Next step": "Nächste Stufe"
+  "Next step": "Nächste Stufe",
+  "All values": "Alle Werte",
+  "Hide extra values": "Weitere Werte ausblenden",
+  "Simulated vs. measured velocity ({unit})": "Simulierte vs. gemessene Geschwindigkeit ({unit})",
+  "Measured mean (±1 SD)": "Gemessener Mittelwert (±1 SD)"
 }

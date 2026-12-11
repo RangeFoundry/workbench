@@ -15,6 +15,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import { flushSync } from 'react-dom'
 import { buildTag } from '@/platform/build-env.ts'
@@ -43,6 +44,7 @@ import { seatingLengthName } from '../lib/seating-ladder.ts'
 import { shortcutAriaKeys, shortcutLabel, shortcuts } from '../lib/shortcuts.ts'
 import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { mmLength, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
+import { readAutoRun, subscribeAutoRun } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/workbench.json' with { type: 'json' }
 import { OpenRangeTarget, type UsedKind } from '../platform/page-host.tsx'
 import { BarrelTable } from './barrel-length.tsx'
@@ -762,6 +764,74 @@ function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport
   )
 }
 
+/** Whether Run automatically is currently switched on in Settings. */
+const useAutoRun = () => useSyncExternalStore(subscribeAutoRun, readAutoRun, () => true)
+
+/** Desktop page-bar Run button: hidden once a result exists while Run automatically is on, shown when off, before first run, or after an error. */
+function BarRunButton({
+  ok,
+  outcome,
+  pending,
+  run,
+}: {
+  ok: OkOutcome | undefined
+  outcome: Outcome | undefined
+  pending: boolean
+  run: Load['run']
+}) {
+  const { t } = useTranslation()
+  const autoRun = useAutoRun()
+  if (autoRun && ok && outcome?.kind !== 'error') return null
+  return (
+    <Button
+      className="bar-run"
+      aria-label={t('Run simulation')}
+      aria-keyshortcuts={shortcutAriaKeys('run')}
+      loading={pending}
+      loaderProps={{ type: 'dots' }}
+      leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
+      title={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
+      onClick={() => run()}
+    >
+      {t('Run')}
+    </Button>
+  )
+}
+
+/** Phone and tablet Run button, hidden once a live auto-run result is showing. */
+function PhoneBarRun({
+  outcome,
+  ok,
+  pending,
+  run,
+  show,
+}: {
+  outcome: Outcome | undefined
+  ok: OkOutcome | undefined
+  pending: boolean
+  run: Load['run']
+  show: () => void
+}) {
+  const { t } = useTranslation()
+  const autoRun = useAutoRun()
+  if (autoRun && ok && outcome?.kind !== 'error') return null
+  return (
+    <Button
+      className="bar-run-phone"
+      aria-label={t('Run simulation')}
+      loading={pending}
+      loaderProps={{ type: 'dots' }}
+      leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
+      onClick={() => {
+        // a tablet shows the results below the inputs: the bar's readouts change in place
+        if (run() && matchMedia('(width < 48em)').matches) show()
+      }}
+    >
+      {t('Run')}
+    </Button>
+  )
+}
+
 /** The phone and tablet result footer: the simulation label, peak, share of Pmax, velocity and the refusal or first warning, which goes to its field, then Run. */
 function PhoneBar({
   outcome,
@@ -825,19 +895,7 @@ function PhoneBar({
       ) : (
         <span className="bar-state">{state}</span>
       )}
-      <Button
-        className="bar-run-phone"
-        aria-label={t('Run simulation')}
-        loading={pending}
-        loaderProps={{ type: 'dots' }}
-        leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
-        onClick={() => {
-          // a tablet shows the results below the inputs: the bar's readouts change in place
-          if (run() && matchMedia('(width < 48em)').matches) show()
-        }}
-      >
-        {t('Run')}
-      </Button>
+      <PhoneBarRun outcome={outcome} ok={ok} pending={pending} run={run} show={show} />
     </>
   )
 }
@@ -1517,19 +1575,8 @@ export function Workbench() {
                         generated={tabs.generated}
                         onRename={tabs.rename}
                       />
-                      {/* the page's main action beside the loads; below 75em the form's Run bar holds it */}
-                      <Button
-                        className="bar-run"
-                        aria-label={t('Run simulation')}
-                        aria-keyshortcuts={shortcutAriaKeys('run')}
-                        loading={pending}
-                        loaderProps={{ type: 'dots' }}
-                        leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
-                        title={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
-                        onClick={() => run()}
-                      >
-                        {t('Run')}
-                      </Button>
+                      {/* the page's main action beside the loads; hides once auto-run succeeds */}
+                      <BarRunButton ok={ok} outcome={outcome} pending={pending} run={run} />
                     </>
                   }
                   actions={

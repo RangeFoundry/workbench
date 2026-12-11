@@ -141,6 +141,8 @@ const states: State[] = [
   })),
   {
     name: 'workbench after the fixture load run',
+    // the phone bottom bar covers scrolled Ladder content in a 900 px window
+    scrolls: true,
     open: async (page, check) => {
       await runSavedLoad(page)
       await showResults(page)

@@ -3,6 +3,8 @@ import { useLingui } from '@lingui/react'
 import { type ReactNode, Suspense } from 'react'
 import Link from '@/platform/link.tsx'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
+import { quickCartridges } from '../lib/examples.ts'
+import { workbenchHref } from '../lib/query.ts'
 import { moreTools, moreToolsTitle, myRecords, myRecordsTitle, type PageEntry, sections } from '../lib/sections.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/home.json' with { type: 'json' }
@@ -93,6 +95,15 @@ export function Home({ counts }: { counts: Record<string, ReactNode> }) {
               >
                 {i18n._(openLabels[p.href] ?? p.label)}
               </LinkButton>
+              {p.href === '/workbench' && (
+                <div className="home-quick-cartridges screen-only">
+                  {quickCartridges.slice(0, 4).map((c) => (
+                    <Link key={c.id} href={workbenchHref('cartridge', c.id)} className="home-quick-chip">
+                      {c.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -105,15 +116,13 @@ export function Home({ counts }: { counts: Record<string, ReactNode> }) {
               <p>{i18n._(abouts[p.href])}</p>
               <ul className="home-tabs">
                 {p.tabs
-                  .filter((tab) => tab.href === '/firearms' || counts[tab.href] !== undefined)
+                  .filter((tab) => tab.href === '/firearms' || tab.href === '/cases' || counts[tab.href] !== undefined)
                   .map((tab) => (
                     <li key={tab.href}>
                       <Link href={tab.href}>{i18n._(tab.label)}</Link>{' '}
                       <span className="home-count">
                         <Suspense>
-                          {tab.href === '/firearms'
-                            ? i18n._({ id: 'firearms.inThisBrowser', message: 'In this browser' })
-                            : counts[tab.href]}
+                          {counts[tab.href] ?? i18n._({ id: 'firearms.inThisBrowser', message: 'In this browser' })}
                         </Suspense>
                       </span>
                     </li>

@@ -26,6 +26,7 @@ import {
 } from '../lib/open-loads.ts'
 import { type LinkedRecords, linkedLoad, linkParams } from '../lib/query.ts'
 import { namedKey, renamedKey } from '../lib/user-data.ts'
+import { catalogueIdOf } from '../lib/variants.ts'
 import { choiceDialog, loadUndo, offerUndo, withdrawUndo } from './confirm.tsx'
 import type { FileState } from './file-menu.tsx'
 import type { UseWorkbenchStateResult } from './use-workbench-load.ts'
@@ -394,7 +395,10 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
       const name = shown ? shownName : (x.title?.(t) ?? '')
       return [{ draftId: x.draftId, name, custom: x.custom, data: x.data, file, changed: x.changed, shown }]
     })
-    keepShownLoad(live.current.load.fresh ? undefined : shownName)
+    keepShownLoad(
+      live.current.load.fresh ? undefined : shownName,
+      live.current.load.fresh ? undefined : now.data?.cartridge ? catalogueIdOf(now.data.cartridge) : undefined,
+    )
     const shownAt = kept.findIndex((x) => x.shown)
     // no key: the restore failed before it claimed one, and nothing keeps the changes
     const written =
@@ -488,12 +492,15 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     }
   }, [])
 
-  // every unsaved tab gets a stable client-side draft id so shot groups attach without forcing Save
+  // every unsaved tab gets a stable client-side draft id; resetting a saved load rotates it so old sheets stay separate
+  const prevFileId = useRef<string | undefined>(fileId)
   useEffect(() => {
+    const resetFromSaved = prevFileId.current !== undefined && fileId === undefined
+    prevFileId.current = fileId
     if (!restored || fileId) return
     setTabs((ts) =>
-      ts.some((tb) => tb.key === active && !tb.draftId)
-        ? ts.map((tb) => (tb.key === active && !tb.draftId ? { ...tb, draftId: newId() } : tb))
+      ts.some((tb) => tb.key === active && (resetFromSaved || !tb.draftId))
+        ? ts.map((tb) => (tb.key === active && (resetFromSaved || !tb.draftId) ? { ...tb, draftId: newId() } : tb))
         : ts,
     )
   }, [restored, active, fileId])

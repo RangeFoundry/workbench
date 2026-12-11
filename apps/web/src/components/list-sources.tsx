@@ -3,11 +3,15 @@ import { ActionIcon, Alert, Button, Checkbox, Group, Popover, Stack, Tooltip } f
 import type { UserRecord } from '@rangefoundry/schema'
 import { ChevronDown, Trash } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from '@/platform/navigation.ts'
+import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
 import { deleteRecords, storedRecords } from '@/platform/user-store.ts'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { switchSet } from '../lib/data-set-choice.ts'
 import { type ListedSet, linkedOffSets } from '../lib/data-sets.ts'
 import { errorText } from '../lib/error-text.ts'
+import { intoParam } from '../lib/open-loads.ts'
+import { workbenchHref } from '../lib/query.ts'
 import { type Origin, originName, originOf, origins, readOrigins, toggleOrigin, userRecordId } from '../lib/sources.ts'
 import { controlSize } from '../lib/theme.ts'
 import englishMessages from '../locales/en/components/list-sources.json' with { type: 'json' }
@@ -276,6 +280,61 @@ export function SetsUnread() {
       })}
     </Alert>
   )
+}
+
+/** One row's Use action at desktop widths: loads the record into the open workbench load (or starts a new one). */
+function UseRow({
+  kind,
+  row,
+  name,
+  shown,
+  tabIndex,
+}: {
+  kind: UsedKind
+  row: { id: string; origin?: Origin | undefined }
+  name: string
+  shown: string | undefined
+  tabIndex: number
+}) {
+  const { i18n } = useLingui()
+  const router = useRouter()
+  const onUse = usePageHost()?.onUse
+  const ref = row.origin === 'user' ? `user:${userRecordId(row.id) ?? row.id}` : row.id
+  const href = shown ? `${workbenchHref(kind, ref)}&${intoParam}=open` : workbenchHref(kind, ref)
+  const text = i18n._({ id: 'listSources.use', message: 'Use' })
+  const label = shown
+    ? i18n._({ id: 'listSources.useInThisLoad', message: 'Use {name} in this load', values: { name } })
+    : i18n._({ id: 'listSources.useInWorkbench', message: 'Use {name} in workbench', values: { name } })
+  return (
+    <Button
+      className="row-action"
+      variant="subtle"
+      size={controlSize.row.button}
+      tabIndex={tabIndex}
+      aria-label={label}
+      onClick={() => (onUse ? onUse(kind, ref) : router.push(href))}
+    >
+      {text}
+    </Button>
+  )
+}
+
+/** Desktop per-row Use action column, pinned at the right edge of wide list tables (#211 S29). */
+export function useInLoadColumn<T extends { id: string; origin?: Origin | undefined }>(
+  kind: UsedKind,
+  name: (row: T) => string,
+  shown: string | undefined,
+  can?: (row: T) => boolean,
+): DirectoryColumn<T> {
+  return {
+    key: 'use',
+    label: /*i18n*/ { id: 'listSources.column.use', message: 'Use' },
+    width: '4.5rem',
+    screenOnly: true,
+    sticky: true,
+    cell: (r, tabIndex) =>
+      can && !can(r) ? null : <UseRow kind={kind} row={r} name={name(r)} shown={shown} tabIndex={tabIndex} />,
+  }
 }
 
 /** A Mine row's Delete: in the Source column, and on a phone (where that column is hidden) at the row's end. */

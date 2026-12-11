@@ -12,6 +12,7 @@ import { controlSize } from '../lib/theme.ts'
 import type { MeasuredTrace } from '../lib/trace-sensors.ts'
 import { percentText, type UnitSystem } from '../lib/units.ts'
 import { BarrelLength } from './barrel-length.tsx'
+import { LadderCompareChart } from './ladder-compare-chart.tsx'
 import { LadderGrid } from './ladder-grid.tsx'
 import { LadderTarget } from './ladder-target.tsx'
 import { LazyInteriorChart } from './lazy-chart.tsx'
@@ -301,7 +302,10 @@ function CopyCsvButton() {
       variant="default"
       className="copy-csv"
       onClick={(e) => {
-        const table = e.currentTarget.parentElement?.querySelector('table')
+        const scope = e.currentTarget.closest('[role="tabpanel"]') ?? e.currentTarget.parentElement
+        const table =
+          scope?.querySelector<HTMLTableElement>('table.ladder-table') ??
+          scope?.querySelector<HTMLTableElement>('table')
         if (!table) return
         // a file or a spreadsheet gets the point, whatever the language shown
         clipboard.copy(
@@ -412,11 +416,17 @@ function LadderBody() {
         notRun(msg('Run the simulation to see the ladder table.'), t)
       ) : steps.length > 1 ? (
         <>
+          <div className="ladder-tab-actions screen-only">
+            <StepRecordControls />
+            <CopyCsvButton />
+          </div>
           <LadderGrid />
-          <CopyCsvButton />
+          <LadderCompareChart />
           {lot.applies && <LotPanel lot={lot} system={system} />}
+          {lot.rows && (
+            <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
+          )}
           <LadderTarget labels={steps.map(stepValue)} system={system} />
-          <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
         </>
       ) : (
         <p className="prompt empty-state">{t('Set Ladder steps in the Powder card for a table of steps.')}</p>

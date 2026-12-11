@@ -11568,9 +11568,16 @@ main .page-bar h1 {
 .directory-scroll {
   container-type: inline-size;
   max-width: 100%;
-  overflow-x: auto;
   /* a row focused from below does not stop under the sticky head (2.5rem) */
   scroll-padding-top: 2.5rem;
+}
+
+@media screen {
+  @container page (width >= 48em) {
+    .directory-scroll {
+      overflow-x: auto;
+    }
+  }
 }
 
 .directory-table col.filler {
@@ -11599,7 +11606,7 @@ main .page-bar h1 {
    keeps every column */
 
 @media screen {
-  @container directory (width < 64rem) {
+  @container directory (width < 70rem) {
     .directory-table .wide-only {
       display: none;
     }
@@ -11733,6 +11740,16 @@ main .page-bar h1 {
 .directory-table td .row-action {
   position: relative;
   z-index: 1;
+}
+
+/* desktop row Use button stays 24 px tall so the 32 px row keeps its height */
+.directory-table td[data-col="use"] {
+  padding-block: 0;
+}
+
+.directory-table td[data-col="use"] .row-action {
+  height: 1.5rem;
+  min-height: 1.5rem;
 }
 
 /* an unchecked row box has the field border (3:1): the native one is nearly invisible in dark */
@@ -13242,16 +13259,27 @@ main .cartridge-values td.dim-slot-cell {
   }
 }
 
-/* the Ladder tab's interactive step grid: phones use the stacked LadderTable cards instead */
+/* the Ladder tab's interactive step grid, with sticky Step column and horizontal scroll on narrow screens */
 .ladder-grid-scroll {
   overflow: auto;
+  min-width: 0;
+  max-width: 100%;
   margin-block-end: var(--space-sm);
 }
 
-@media screen and (width < 48em) {
-  .ladder-grid-scroll {
-    display: none;
-  }
+.workbench .result,
+.workbench .result-tabs,
+.workbench .results-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ladder-tab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-xs);
 }
 
 .ladder-grid {
@@ -13427,4 +13455,146 @@ main .cartridge-values td.dim-slot-cell {
 /* the page's "..." toggle at the top of its two rows, level with the load picker */
 .page-bar:has(.load-strip) .page-bar-toggle {
   align-self: start;
+}
+
+/* phone Results: readouts already show peak pressure, velocity and the simulation notice, so the duplicate bottom bar hides */
+@media screen and (width < 48em) {
+  .workbench[data-phone-tab="results"]:has(.result:not([data-empty])) > .workspace-bar {
+    display: none;
+  }
+}
+
+/* desktop Results: the chart takes the free height directly under readouts/notes, and the 1-row step strip sits below the chart */
+@media screen and (width >= 62em) {
+  .workbench .result[data-tab="results"] .results-panel {
+    order: 1;
+  }
+
+  .workbench .result[data-tab="results"] .workbench-centre > .ladder-strip {
+    order: 2;
+  }
+}
+
+/* wide desktop screens: 384 px (24rem) compact single input column */
+@media screen and (width >= 90em) {
+  .workbench .workspace-tabs {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+}
+
+.readout-delta-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* Ladder tab: simulated vs. measured velocity comparison chart */
+.ladder-compare {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--surface);
+}
+
+.ladder-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.ladder-compare-head h3 {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.ladder-compare-key {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--muted);
+}
+
+.ladder-key-sim::before,
+.ladder-key-meas::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.1875rem;
+  margin-inline-end: var(--space-2xs);
+  vertical-align: middle;
+}
+
+.ladder-key-sim::before {
+  background: var(--accent);
+}
+
+.ladder-key-meas::before {
+  background: var(--ink);
+}
+
+.ladder-compare-svg {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  height: auto;
+}
+
+.compare-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.compare-tick {
+  fill: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.compare-sim-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sim-dot {
+  fill: var(--page);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sd-bar {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.compare-meas-dot {
+  fill: var(--ink);
+}
+
+/* Home quick starter cartridge chips inside the Load workbench card */
+.home-quick-cartridges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+}
+
+.home-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-xs);
+  text-decoration: none;
+}
+
+.home-quick-chip:hover {
+  background: var(--surface);
 }

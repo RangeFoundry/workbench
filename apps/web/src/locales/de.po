@@ -3968,6 +3968,10 @@ msgstr "Anpassung nicht aufgelöst: Das Intervall der angepassten Vivacity (plus
 msgid "bullets.fits"
 msgstr "Passt zu {name}"
 
+# en: "Fits this load"
+msgid "bullets.fitsThisLoad"
+msgstr "Passt zu dieser Ladung"
+
 # en: "fitted"
 msgid "recordSources.kind.fitted"
 msgstr "angepasst"
@@ -10274,9 +10278,25 @@ msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf). Ohne Parameter des Abbrandgesetzes füllt es keine Modellwerte."
 
+# en: "Use"
+msgid "listSources.column.use"
+msgstr "Nutzen"
+
+# en: "Use"
+msgid "listSources.use"
+msgstr "Nutzen"
+
+# en: "Use {name} in this load"
+msgid "listSources.useInThisLoad"
+msgstr "Nutzen: {name} in dieser Ladung"
+
 # en: "Use {name} in this load ‘{load}’"
 msgid "bulletCompare.useInThisLoadFor"
 msgstr "{name} in dieser Laborierung „{load}“ verwenden"
+
+# en: "Use {name} in workbench"
+msgid "listSources.useInWorkbench"
+msgstr "Nutzen: {name} in der Werkbank"
 
 # en: "Use in this load"
 msgid "recordActions.useInThisLoad"

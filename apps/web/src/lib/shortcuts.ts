@@ -126,8 +126,12 @@ const hits = (k: string, e: KeyboardEvent) => {
   return hit
 }
 
-/** A single-character key matches only without Ctrl, Meta or Alt. */
+/** A single-character key matches without Ctrl or Meta; punctuation keys also allow AltGr (Alt or Ctrl+Alt). */
 export const shortcutMatches = (id: ShortcutId, e: KeyboardEvent) =>
-  keysOf(id).some((k) =>
-    k.length === 1 ? e.key.toLowerCase() === k && !e.ctrlKey && !e.metaKey && !e.altKey : hits(k, e),
-  )
+  keysOf(id).some((k) => {
+    if (k.length !== 1) return hits(k, e)
+    if (e.key.toLowerCase() !== k || e.metaKey) return false
+    const plain = !e.ctrlKey && !e.altKey
+    const altGr = !/^[a-z]$/.test(k) && e.altKey
+    return plain || altGr
+  })

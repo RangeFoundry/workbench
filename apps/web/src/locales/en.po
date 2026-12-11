@@ -2978,6 +2978,9 @@ msgstr "Fit unresolved: the interval of the fitted vivacity (plus and minus {fac
 msgid "bullets.fits"
 msgstr "Fits {name}"
 
+msgid "bullets.fitsThisLoad"
+msgstr "Fits this load"
+
 msgid "recordSources.kind.fitted"
 msgstr "fitted"
 
@@ -7708,8 +7711,20 @@ msgstr "Usable in the workbench as {name} (your design)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
 
+msgid "listSources.column.use"
+msgstr "Use"
+
+msgid "listSources.use"
+msgstr "Use"
+
+msgid "listSources.useInThisLoad"
+msgstr "Use {name} in this load"
+
 msgid "bulletCompare.useInThisLoadFor"
 msgstr "Use {name} in this load ‘{load}’"
+
+msgid "listSources.useInWorkbench"
+msgstr "Use {name} in workbench"
 
 msgid "recordActions.useInThisLoad"
 msgstr "Use in this load"

@@ -5,7 +5,7 @@ import { type FreeRecoil, freeRecoil } from '@rangefoundry/ballistics'
 import { fromSi } from '@rangefoundry/schema'
 import { ipscPowerFactor, minimumImpulse } from '@rangefoundry/statistics'
 import { ChevronLeft, ChevronRight, TriangleExclamationPoint } from 'lucide-react'
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { formatNumber, plainNumber } from '../i18n/number.ts'
 import { type Message, msg, type Translator } from '../i18n/translate.ts'
@@ -16,6 +16,7 @@ import { limitShare, limitWithValue } from '../lib/limit-text.ts'
 import { burnRateLabel, type Lot } from '../lib/lot-rows.ts'
 import { momentumParts, momentumText, momentumUnit } from '../lib/momentum.ts'
 import { type RunnableLadderKind, seatingLengthName } from '../lib/seating-ladder.ts'
+import { storedChoice } from '../lib/stored-choice.ts'
 import { niceTicks } from '../lib/ticks.ts'
 import {
   formatQuantity,
@@ -380,8 +381,25 @@ function PeakLimits({
 /** The meter's colour step: from 85 % of the limit near, from 100 % over. */
 const meterLevel = (percent: number) => (percent >= 100 ? 'over' : percent >= 85 ? 'near' : undefined)
 
+/** Whether secondary readouts under the 3 key cards are shown; open by default, one click folds them for maximum chart space (#210). */
+const secondaryReadouts = storedChoice(
+  'workbenchSecondaryReadouts',
+  (text) => text !== 'off',
+  (on) => (on ? null : 'off'),
+)
+
+const useSecondaryReadouts = () => useSyncExternalStore(secondaryReadouts.subscribe, secondaryReadouts.read, () => true)
+
 /** The key readouts' changes against the same step of the baseline run, and the control that keeps the shown run as the baseline; one line, so nothing below moves. */
-function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; system: UnitSystem }) {
+function RunChange({
+  ok,
+  system,
+  allOpen,
+}: {
+  ok: Extract<Outcome, { kind: 'ok' }>
+  system: UnitSystem
+  allOpen: boolean
+}) {
   const { t } = useTranslation()
   const { baseline, keepBaseline } = useResult()
   const kept = baseline?.id === ok.id
@@ -403,16 +421,26 @@ function RunChange({ ok, system }: { ok: Extract<Outcome, { kind: 'ok' }>; syste
       <dt className="visually-hidden">{t('Baseline')}</dt>
       <dd key={ok.id} className="readout-delta" title={text || undefined}>
         <span>{text}</span>
-        {/* shown on every run, so the line keeps its height and a kept button keeps the focus */}
-        <Button
-          variant="subtle"
-          size="compact-xs"
-          data-disabled={kept}
-          aria-disabled={kept}
-          onClick={() => !kept && keepBaseline()}
-        >
-          {t('Keep as baseline')}
-        </Button>
+        <span className="readout-delta-actions">
+          {/* shown on every run, so the line keeps its height and a kept button keeps the focus */}
+          <Button
+            variant="subtle"
+            size="compact-xs"
+            data-disabled={kept}
+            aria-disabled={kept}
+            onClick={() => !kept && keepBaseline()}
+          >
+            {t('Keep as baseline')}
+          </Button>
+          <Button
+            variant="subtle"
+            size="compact-xs"
+            aria-expanded={allOpen}
+            onClick={() => secondaryReadouts.set(!allOpen)}
+          >
+            {allOpen ? t('Hide extra values') : t('All values')}
+          </Button>
+        </span>
       </dd>
     </div>
   )
@@ -432,6 +460,7 @@ export function Readouts({
   printed?: boolean
 }) {
   const { t } = useTranslation()
+  const allOpen = useSecondaryReadouts()
   const { result: r, pressureRange: range } = ok.body
   // one pressure range on screen and in print: the tolerance range the CIP limit warnings check (#209)
   const toleranceRange = { low: range.lowPressure, high: range.highPressure }
@@ -504,53 +533,55 @@ export function Readouts({
           </dt>
           <dd className="readout-big">{big(formatQuantity('energy', system, r.muzzleEnergy), system.energy.symbol)}</dd>
         </div>
-        {!printed && <RunChange ok={ok} system={system} />}
+        {!printed && <RunChange ok={ok} system={system} allOpen={allOpen} />}
       </dl>
-      <dl className="readouts readout-list" data-stale={stale || undefined}>
-        <div>
-          <dt>{t('Muzzle pressure')}</dt>
-          <dd>{p(r.muzzleBreechPressure)}</dd>
-        </div>
-        <div title={t('From shot start to muzzle exit.')}>
-          <dt>{t('Barrel time')}</dt>
-          <dd>{msUnit(r.barrelTime)}</dd>
-          {readoutFact(t('From shot start to muzzle exit.'))}
-        </div>
-        <div title={leadTitle}>
-          <dt>{t('Bullet lead time')}</dt>
-          <dd className={lead === undefined ? readoutPhrase : undefined}>
-            {lead === undefined ? t('not available') : msUnit(lead)}
-          </dd>
-          {readoutFact(leadTitle)}
-        </div>
-        <BurnoutItem ok={ok} system={system} />
-        <div title={fillTitle}>
-          <dt>{t('Case fill')}</dt>
-          {/* without a value the reason in print; on screen it is a result note */}
-          <dd className={ratio === undefined ? readoutPhrase : undefined}>
-            {ratio === undefined && !printed
-              ? t('not available')
-              : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
-          </dd>
-          {ratio !== undefined && ratio > 1 && <dd className="readout-note readout-beside">{t('compressed')}</dd>}
-          {readoutFact(fillTitle)}
-        </div>
-        <div>
-          <dt>{t('Efficiency')}</dt>
-          <dd>{unit(formatNumber(r.efficiency * 100, 1), '%')}</dd>
-        </div>
-        <RecoilItem ok={ok} system={system} />
-        <SpinItem ok={ok} />
-        <div>
-          <dt>{t('Power factor (IPSC)')}</dt>
-          <dd>{formatNumber(ipscPowerFactor(ok.load.bullet.mass, r.muzzleVelocity), 0)}</dd>
-        </div>
-        <div title={mipTitle}>
-          <dt>{t('MIP factor')}</dt>
-          <dd>{formatNumber(minimumImpulse(ok.load.bullet.mass, r.muzzleVelocity), 1)}</dd>
-          {readoutFact(mipTitle)}
-        </div>
-      </dl>
+      {(printed || allOpen) && (
+        <dl className="readouts readout-list" data-stale={stale || undefined}>
+          <div>
+            <dt>{t('Muzzle pressure')}</dt>
+            <dd>{p(r.muzzleBreechPressure)}</dd>
+          </div>
+          <div title={t('From shot start to muzzle exit.')}>
+            <dt>{t('Barrel time')}</dt>
+            <dd>{msUnit(r.barrelTime)}</dd>
+            {readoutFact(t('From shot start to muzzle exit.'))}
+          </div>
+          <div title={leadTitle}>
+            <dt>{t('Bullet lead time')}</dt>
+            <dd className={lead === undefined ? readoutPhrase : undefined}>
+              {lead === undefined ? t('not available') : msUnit(lead)}
+            </dd>
+            {readoutFact(leadTitle)}
+          </div>
+          <BurnoutItem ok={ok} system={system} />
+          <div title={fillTitle}>
+            <dt>{t('Case fill')}</dt>
+            {/* without a value the reason in print; on screen it is a result note */}
+            <dd className={ratio === undefined ? readoutPhrase : undefined}>
+              {ratio === undefined && !printed
+                ? t('not available')
+                : loadRatioText(ok, ratio, t).padStart(ratio === undefined ? 0 : 5, figureSpace)}
+            </dd>
+            {ratio !== undefined && ratio > 1 && <dd className="readout-note readout-beside">{t('compressed')}</dd>}
+            {readoutFact(fillTitle)}
+          </div>
+          <div>
+            <dt>{t('Efficiency')}</dt>
+            <dd>{unit(formatNumber(r.efficiency * 100, 1), '%')}</dd>
+          </div>
+          <RecoilItem ok={ok} system={system} />
+          <SpinItem ok={ok} />
+          <div>
+            <dt>{t('Power factor (IPSC)')}</dt>
+            <dd>{formatNumber(ipscPowerFactor(ok.load.bullet.mass, r.muzzleVelocity), 0)}</dd>
+          </div>
+          <div title={mipTitle}>
+            <dt>{t('MIP factor')}</dt>
+            <dd>{formatNumber(minimumImpulse(ok.load.bullet.mass, r.muzzleVelocity), 1)}</dd>
+            {readoutFact(mipTitle)}
+          </div>
+        </dl>
+      )}
     </>
   )
 }
