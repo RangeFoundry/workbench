@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { catalogueSession, checkUserRefs, chronoSession, type UserRecords, userRecord } from '../src/index.ts'
+import {
+  catalogueSession,
+  checkUserRefs,
+  chronoSession,
+  readUserDataFile,
+  type UserRecords,
+  userDataFileText,
+  userRecord,
+} from '../src/index.ts'
 import { expectIssueAt } from './issue-at.ts'
 
 const saved = '2026-10-13T10:00:00.000Z'
@@ -132,5 +140,35 @@ describe('chronoSession weather, notes and refusals', () => {
   it('refuses a string without shots and a session whose provenance is not measured', () => {
     expectIssueAt(chronoSession, { ...fromFile, strings: [{ shots: [] }] }, 'strings.0.shots')
     expectIssueAt(chronoSession, { ...fromFile, provenance: { ...provenance, kind: 'computed' } }, 'provenance')
+  })
+})
+
+describe('chronoSession migration and per-series edits', () => {
+  it('keeps legacy session records valid and round-trips exclusions, notes, bullet mass and source file', () => {
+    // a legacy v1 user data file written before bulletMass and sourceFile existed
+    const legacy = userDataFileText([userRecord.parse(wrap(sessionId, 'session', fromFile))])
+    const legacyRead = readUserDataFile(legacy)
+    expect(legacyRead).toMatchObject({ ok: true, records: [{ kind: 'session', data: fromFile }] })
+
+    // a multi-file session record with exclusions (with reason), note, bulletMass and sourceFile
+    const enriched = {
+      ...fromFile,
+      strings: [
+        {
+          label: 'Series 1',
+          sourceFile: 'day1-shotview.csv',
+          bulletMass: { value: 10.886 },
+          note: 'Wind picking up after shot 2',
+          shots: [shot(850), { ...shot(812), excluded: 'misread' }, { ...shot(851), excluded: true }],
+        },
+      ],
+    }
+    const text = userDataFileText([userRecord.parse(wrap(sessionId, 'session', enriched))])
+    expect(readUserDataFile(text)).toMatchObject({ ok: true, records: [{ kind: 'session', data: enriched }] })
+    expectIssueAt(
+      chronoSession,
+      { ...fromFile, strings: [{ shots: [shot(800)], bulletMass: { value: 0 } }] },
+      'strings.0.bulletMass.value',
+    )
   })
 })

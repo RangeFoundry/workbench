@@ -179,6 +179,10 @@ msgstr "{count, plural, one {# Feld zu korrigieren.} other {# Felder zu korrigie
 msgid "recordSources.fieldCount"
 msgstr "{count, plural, one {# Feld} other {# Felder}}"
 
+# en: "{count, plural, one {# file} other {# files}}"
+msgid "sessionSummary.fileCount"
+msgstr "{count, plural, one {# Datei} other {# Dateien}}"
+
 # en: "{count, plural, one {# firearm} other {# firearms}}"
 msgid "lists.count.firearms"
 msgstr "{count, plural, one {# Schusswaffe} other {# Schusswaffen}}"
@@ -951,6 +955,10 @@ msgstr "Setzen"
 msgid "targetEditor.addShotsActive"
 msgstr "Setzen ({key}): Schüsse per Klick oder Tippen zum aktiven Schussbild hinzufügen"
 
+# en: "Add a note on this series"
+msgid "sessionSummary.seriesNotePlaceholder"
+msgstr "Notiz zu dieser Serie hinzufügen"
+
 # en: "Add a source that gives the cartridges the powder is listed for."
 msgid "powderDesigner.sourceCartridges"
 msgstr "Fügen Sie eine Quelle hinzu, die die Patronen angibt, für die das Treibladungspulver gelistet ist."
@@ -978,6 +986,10 @@ msgstr "Geschoss hinzufügen"
 # en: "Add event"
 msgid "targetDesigner.addEvent"
 msgstr "Wettbewerb hinzufügen"
+
+# en: "Add files"
+msgid "sessionSummary.addFiles"
+msgstr "Dateien hinzufügen"
 
 # en: "Add group"
 msgid "targetEditor.addGroup"
@@ -1695,6 +1707,10 @@ msgstr "Geschossmasse"
 msgid "units.quantity.mass"
 msgstr "Geschossmasse"
 
+# en: "Bullet mass ({unit})"
+msgid "sessionSummary.bulletMass"
+msgstr "Geschossmasse ({unit})"
+
 # en: "Bullet mass from"
 msgid "disciplines.row.minBulletMass"
 msgstr "Geschossmasse ab"
@@ -2335,9 +2351,9 @@ msgstr "Wählen Sie einen Eintrag für Herkunft der Werte."
 msgid "bulletCompare.choose"
 msgstr "Geschosse auswählen"
 
-# en: "Choose or drop a chronograph file, or load the example: three strings of ten made-up shots."
+# en: "Choose or drop one or more chronograph files, or load the example: three strings of ten made-up shots."
 msgid "sessionSummary.noFileHelp"
-msgstr "Wählen Sie eine Chronograph-Datei aus oder ziehen Sie sie hierher, oder laden Sie das Beispiel: drei Schussreihen mit je zehn erfundenen Schüssen."
+msgstr "Wählen Sie eine oder mehrere Chronograph-Dateien aus oder ziehen Sie sie hierher, oder laden Sie das Beispiel: drei Schussreihen mit je zehn erfundenen Schüssen."
 
 # en: "Choose photograph"
 msgid "bulletPhoto.choosePhotograph"
@@ -2359,9 +2375,9 @@ msgstr "Auswählen…"
 msgid "settingsSections.installChrome"
 msgstr "Chrome, Edge: Installieren in der Adressleiste oder im Browsermenü."
 
-# en: "Chronograph file"
+# en: "Chronograph files"
 msgid "sessionSummary.chronoFile"
-msgstr "Chronograph-Datei"
+msgstr "Chronograph-Dateien"
 
 # en: "CIP: the permanent international commission for the proof of small arms"
 msgid "standardBadge.cip"
@@ -2377,6 +2393,10 @@ msgstr "Kreisschätzung {value} {unit}; setzt kreisförmige Streuung voraus."
 
 # en: "Clear"
 msgid "comparePicks.clear"
+msgstr "Leeren"
+
+# en: "Clear"
+msgid "sessionSummary.clear"
 msgstr "Leeren"
 
 # en: "Clear"
@@ -3499,6 +3519,10 @@ msgstr "Energie"
 msgid "units.quantity.energy"
 msgstr "Energie"
 
+# en: "Energy and power factor"
+msgid "sessionSummary.energyMetrics"
+msgstr "Energie und Faktor"
+
 # en: "Energy ratio"
 msgid "recordFields.energyRatio"
 msgstr "Energieverhältnis"
@@ -3506,6 +3530,10 @@ msgstr "Energieverhältnis"
 # en: "energy, as printed under Pressures (Energies)"
 msgid "cartridgeRecord.meaning.energy"
 msgstr "Energie, wie unter Pressures (Energies) gedruckt"
+
+# en: "Energy: {value}"
+msgid "sessionSummary.energyValue"
+msgstr "Energie: {value}"
 
 # en: "Engraving length"
 msgid "interiorInput.engravingLength"
@@ -3700,6 +3728,14 @@ msgstr "Jedes gefundene Schussloch zählt als Schuss. Tippen Sie auf das Foto, u
 msgid "targetEditor.excl"
 msgstr "Ausgeschl."
 
+# en: "Exclude"
+msgid "sessionSummary.exclude"
+msgstr "Ausschließen"
+
+# en: "Exclude shot {n}"
+msgid "sessionSummary.excludeShot"
+msgstr "Schuss {n} ausschließen"
+
 # en: "Exclude shot {n}"
 msgid "targetEditor.excludeShot"
 msgstr "Schuss {n} ausschließen"
@@ -3719,6 +3755,10 @@ msgstr "auf dem Schießstand ausgeschlossen"
 # en: "Excluded: left out of the statistics, still shown and counted"
 msgid "targetEditor.excludedLeftOutStatistics"
 msgstr "Ausgeschlossen: nicht in der Statistik, aber weiterhin angezeigt und gezählt"
+
+# en: "Exclusion reason for shot {n}"
+msgid "sessionSummary.exclusionReasonFor"
+msgstr "Ausschlussgrund für Schuss {n}"
 
 # en: "Expand"
 msgid "targetEditor.expand"
@@ -4812,6 +4852,10 @@ msgstr "International"
 msgid "disciplineRecord.international"
 msgstr "Internationale Disziplin"
 
+# en: "IPSC PF: {value}"
+msgid "sessionSummary.ipscPfValue"
+msgstr "IPSC-Faktor: {value}"
+
 # en: "Its references go; the shots keep their target values."
 msgid "targetEditor.referencesGoShotsKeep"
 msgstr "Seine Referenzen entfallen; die Schüsse behalten ihre Zielscheibenwerte."
@@ -5568,6 +5612,10 @@ msgstr "Mittelwert"
 msgid "powderTune.mean"
 msgstr "Mittelwert ({unit})"
 
+# en: "Mean {level}: {low} to {high} {unit}. Shots needed: {sd} for ±30 % SD, {mean} for ±0.5 SD mean."
+msgid "sessionSummary.meanIntervalNote"
+msgstr "Mittelwert {level}: {low} bis {high} {unit}. Nötige Schüsse: {sd} für ±30 % SD, {mean} für ±0,5 SD Mittelwert."
+
 # en: "Mean dynamic vivacity over burnt fraction 0.1 to 0.9, with its interval."
 msgid "powderRecord.meanMethod"
 msgstr "Mittlere dynamische Vivacity über dem abgebrannten Anteil 0,1 bis 0,9, mit ihrem Intervall."
@@ -5711,6 +5759,10 @@ msgstr "Meine"
 # en: "Minor"
 msgid "events.minor"
 msgstr "Minor"
+
+# en: "MIP: {value}"
+msgid "sessionSummary.mipValue"
+msgstr "MIP: {value}"
 
 # en: "Misses"
 msgid "events.misses"
@@ -6600,6 +6652,10 @@ msgstr "Hinweis"
 msgid "firearmFields.noteAtRoundCount"
 msgstr "Hinweis bei Schusszahl"
 
+# en: "Note for {name}"
+msgid "sessionSummary.seriesNote"
+msgstr "Notiz für {name}"
+
 # en: "Note: {note}"
 msgid "sessionSummary.note"
 msgstr "Hinweis: {note}"
@@ -6943,6 +6999,14 @@ msgstr "Außendurchmesser"
 # en: "Outer diameter width"
 msgid "targets.strip.outerDiameterWidth"
 msgstr "Außendurchmesser (Breite)"
+
+# en: "Outlier advice: no Grubbs outlier; shot {shot} raises SD most (SD without it: {sd} {unit})."
+msgid "sessionSummary.outlierNone"
+msgstr "Ausreißer-Hinweis: kein Grubbs-Ausreißer; Schuss {shot} erhöht die SD am stärksten (SD ohne ihn: {sd} {unit})."
+
+# en: "Outlier advice: shot {shot} may be an outlier (Grubbs G = {g}, critical {critical}; SD without it: {sd} {unit})."
+msgid "sessionSummary.outlierFlagged"
+msgstr "Ausreißer-Hinweis: Schuss {shot} ist möglicherweise ein Ausreißer (Grubbs G = {g}, kritisch {critical}; SD ohne ihn: {sd} {unit})."
 
 # en: "Outline, {name}"
 msgid "bulletCompare.outline"
@@ -7688,9 +7752,21 @@ msgstr "Wert als Prozentsatz Ihres Pmax lesen"
 msgid "bulletPhoto.reading"
 msgstr "Das Foto wird gelesen…"
 
-# en: "Reads {formats} in this browser; nothing is uploaded or stored."
+# en: "Reads {formats} in this browser; edits stay in this browser and nothing is uploaded."
 msgid "sessionSummary.readsFormats"
-msgstr "Liest {formats} in diesem Browser; nichts wird hochgeladen oder gespeichert."
+msgstr "Liest {formats} in diesem Browser; Änderungen bleiben in diesem Browser und nichts wird hochgeladen."
+
+# en: "Reason"
+msgid "sessionSummary.reason"
+msgstr "Grund"
+
+# en: "Reason (optional)"
+msgid "sessionSummary.reasonOptional"
+msgstr "Grund (optional)"
+
+# en: "Reason for shot {n}"
+msgid "sessionSummary.editReasonFor"
+msgstr "Grund für Schuss {n}"
 
 # en: "rebated"
 msgid "values.rebated"
@@ -7935,6 +8011,14 @@ msgstr "Die Residuen zeigen möglicherweise einen Trend"
 # en: "rest"
 msgid "disciplines.rule.rest"
 msgstr "aufgelegt"
+
+# en: "Restore"
+msgid "sessionSummary.restore"
+msgstr "Wiederherstellen"
+
+# en: "Restore shot {n}"
+msgid "sessionSummary.restoreShot"
+msgstr "Schuss {n} wiederherstellen"
 
 # en: "Result"
 msgid "events.column.state"

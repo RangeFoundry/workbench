@@ -2447,5 +2447,14 @@
   "Measured mean (±1 SD)": "Gemessener Mittelwert (±1 SD)",
   "Defaults and expert mode:": "Standardwerte und Expertenmodus:",
   "Expert mode on:": "Expertenmodus aktiv:",
-  "Workbench settings": "Werkbank-Einstellungen"
+  "Workbench settings": "Werkbank-Einstellungen",
+  "Send for training": "Für Training senden",
+  "Downloaded clean photo without metadata and opened the GitHub form. Drag the downloaded photo into the issue.": "Bereinigtes Foto ohne Metadaten heruntergeladen und das GitHub-Formular geöffnet. Ziehen Sie das heruntergeladene Foto in das Issue.",
+  "Not prepared: {reason}": "Nicht vorbereitet: {reason}",
+  "Re-encodes the photo without location or camera metadata, downloads it and opens the GitHub training form": "Kodiert das Foto ohne Orts- oder Kamerametadaten neu, lädt es herunter und öffnet das GitHub-Trainingsformular",
+  "Downloaded clean photo and full shot JSON (too large for the URL) and opened the GitHub form. Attach the photo and paste the JSON into the issue.": "Bereinigtes Foto und vollständiges Schuss-JSON (zu groß für die URL) heruntergeladen und das GitHub-Formular geöffnet. Hängen Sie das Foto an und fügen Sie das JSON in das Issue ein.",
+  "Drop files here or click to choose": "Dateien hier ablegen oder zum Auswählen klicken",
+  "Too many strings: a session holds at most {max} strings.": "Zu viele Schussreihen: Eine Sitzung fasst höchstens {max} Schussreihen.",
+  "The combined session could not be validated.": "Die zusammengeführte Sitzung konnte nicht geprüft werden.",
+  "Edits could not be saved in this browser and will be lost on reload.": "Änderungen konnten in diesem Browser nicht gespeichert werden und gehen beim Neuladen verloren."
 }

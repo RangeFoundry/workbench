@@ -136,6 +136,9 @@ msgstr "{count, plural, one {# field to fix.} other {# fields to fix.}}"
 msgid "recordSources.fieldCount"
 msgstr "{count, plural, one {# field} other {# fields}}"
 
+msgid "sessionSummary.fileCount"
+msgstr "{count, plural, one {# file} other {# files}}"
+
 msgid "lists.count.firearms"
 msgstr "{count, plural, one {# firearm} other {# firearms}}"
 
@@ -715,6 +718,9 @@ msgstr "Add"
 msgid "targetEditor.addShotsActive"
 msgstr "Add ({key}): add shots to the active group by click or tap"
 
+msgid "sessionSummary.seriesNotePlaceholder"
+msgstr "Add a note on this series"
+
 msgid "powderDesigner.sourceCartridges"
 msgstr "Add a source that gives the cartridges the powder is listed for."
 
@@ -735,6 +741,9 @@ msgstr "Add bullet"
 
 msgid "targetDesigner.addEvent"
 msgstr "Add event"
+
+msgid "sessionSummary.addFiles"
+msgstr "Add files"
 
 msgid "targetEditor.addGroup"
 msgstr "Add group"
@@ -1273,6 +1282,9 @@ msgstr "Bullet mass"
 msgid "units.quantity.mass"
 msgstr "Bullet mass"
 
+msgid "sessionSummary.bulletMass"
+msgstr "Bullet mass ({unit})"
+
 msgid "disciplines.row.minBulletMass"
 msgstr "Bullet mass from"
 
@@ -1754,7 +1766,7 @@ msgid "bulletCompare.choose"
 msgstr "Choose bullets"
 
 msgid "sessionSummary.noFileHelp"
-msgstr "Choose or drop a chronograph file, or load the example: three strings of ten made-up shots."
+msgstr "Choose or drop one or more chronograph files, or load the example: three strings of ten made-up shots."
 
 msgid "bulletPhoto.choosePhotograph"
 msgstr "Choose photograph"
@@ -1772,7 +1784,7 @@ msgid "settingsSections.installChrome"
 msgstr "Chrome, Edge: Install in the address bar or the browser menu."
 
 msgid "sessionSummary.chronoFile"
-msgstr "Chronograph file"
+msgstr "Chronograph files"
 
 msgid "standardBadge.cip"
 msgstr "CIP: the permanent international commission for the proof of small arms"
@@ -1784,6 +1796,9 @@ msgid "targetEditor.circularEstimateNoInterval"
 msgstr "Circular estimate {value} {unit}; assumes circular spread."
 
 msgid "comparePicks.clear"
+msgstr "Clear"
+
+msgid "sessionSummary.clear"
 msgstr "Clear"
 
 msgid "targetEditor.clear"
@@ -2626,11 +2641,17 @@ msgstr "Energy"
 msgid "units.quantity.energy"
 msgstr "Energy"
 
+msgid "sessionSummary.energyMetrics"
+msgstr "Energy and power factor"
+
 msgid "recordFields.energyRatio"
 msgstr "Energy ratio"
 
 msgid "cartridgeRecord.meaning.energy"
 msgstr "energy, as printed under Pressures (Energies)"
+
+msgid "sessionSummary.energyValue"
+msgstr "Energy: {value}"
 
 msgid "interiorInput.engravingLength"
 msgstr "Engraving length"
@@ -2777,6 +2798,12 @@ msgstr "Every hole found counts as a shot. Tap the photo to add a missed hole; s
 msgid "targetEditor.excl"
 msgstr "Excl."
 
+msgid "sessionSummary.exclude"
+msgstr "Exclude"
+
+msgid "sessionSummary.excludeShot"
+msgstr "Exclude shot {n}"
+
 msgid "targetEditor.excludeShot"
 msgstr "Exclude shot {n}"
 
@@ -2791,6 +2818,9 @@ msgstr "excluded at the range"
 
 msgid "targetEditor.excludedLeftOutStatistics"
 msgstr "Excluded: left out of the statistics, still shown and counted"
+
+msgid "sessionSummary.exclusionReasonFor"
+msgstr "Exclusion reason for shot {n}"
 
 msgid "targetEditor.expand"
 msgstr "Expand"
@@ -3611,6 +3641,9 @@ msgstr "International"
 msgid "disciplineRecord.international"
 msgstr "International discipline"
 
+msgid "sessionSummary.ipscPfValue"
+msgstr "IPSC PF: {value}"
+
 msgid "targetEditor.referencesGoShotsKeep"
 msgstr "Its references go; the shots keep their target values."
 
@@ -4178,6 +4211,9 @@ msgstr "Mean"
 msgid "powderTune.mean"
 msgstr "Mean ({unit})"
 
+msgid "sessionSummary.meanIntervalNote"
+msgstr "Mean {level}: {low} to {high} {unit}. Shots needed: {sd} for ±30 % SD, {mean} for ±0.5 SD mean."
+
 msgid "powderRecord.meanMethod"
 msgstr "Mean dynamic vivacity over burnt fraction 0.1 to 0.9, with its interval."
 
@@ -4285,6 +4321,9 @@ msgstr "Mine"
 
 msgid "events.minor"
 msgstr "Minor"
+
+msgid "sessionSummary.mipValue"
+msgstr "MIP: {value}"
 
 msgid "events.misses"
 msgstr "Misses"
@@ -4952,6 +4991,9 @@ msgstr "Note"
 msgid "firearmFields.noteAtRoundCount"
 msgstr "Note at round count"
 
+msgid "sessionSummary.seriesNote"
+msgstr "Note for {name}"
+
 msgid "sessionSummary.note"
 msgstr "Note: {note}"
 
@@ -5209,6 +5251,12 @@ msgstr "Outer diameter"
 
 msgid "targets.strip.outerDiameterWidth"
 msgstr "Outer diameter width"
+
+msgid "sessionSummary.outlierNone"
+msgstr "Outlier advice: no Grubbs outlier; shot {shot} raises SD most (SD without it: {sd} {unit})."
+
+msgid "sessionSummary.outlierFlagged"
+msgstr "Outlier advice: shot {shot} may be an outlier (Grubbs G = {g}, critical {critical}; SD without it: {sd} {unit})."
 
 msgid "bulletCompare.outline"
 msgstr "Outline, {name}"
@@ -5769,7 +5817,16 @@ msgid "bulletPhoto.reading"
 msgstr "Reading the photograph…"
 
 msgid "sessionSummary.readsFormats"
-msgstr "Reads {formats} in this browser; nothing is uploaded or stored."
+msgstr "Reads {formats} in this browser; edits stay in this browser and nothing is uploaded."
+
+msgid "sessionSummary.reason"
+msgstr "Reason"
+
+msgid "sessionSummary.reasonOptional"
+msgstr "Reason (optional)"
+
+msgid "sessionSummary.editReasonFor"
+msgstr "Reason for shot {n}"
 
 msgid "values.rebated"
 msgstr "rebated"
@@ -5953,6 +6010,12 @@ msgstr "Residuals may show a trend"
 
 msgid "disciplines.rule.rest"
 msgstr "rest"
+
+msgid "sessionSummary.restore"
+msgstr "Restore"
+
+msgid "sessionSummary.restoreShot"
+msgstr "Restore shot {n}"
 
 msgid "events.column.state"
 msgstr "Result"

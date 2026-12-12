@@ -1,28 +1,47 @@
 import { useLingui } from '@lingui/react'
-import { Badge, Button, Flex, Group, NativeSelect, Tabs } from '@mantine/core'
-import type { ChronoImport, VelocityUnit } from '@rangefoundry/importers'
-import { toSi } from '@rangefoundry/schema'
+import { Badge, Button, Flex, Group, NativeSelect, Tabs, TextInput } from '@mantine/core'
+import type { VelocityUnit } from '@rangefoundry/importers'
+import { fromSi, toSi } from '@rangefoundry/schema'
 import { FileUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { useTranslation } from '../i18n/language.ts'
 import { loadEnglish, ungrouped } from '../i18n/lingui.ts'
-import { formatNumber } from '../i18n/number.ts'
+import { formatNumber, parseNumber } from '../i18n/number.ts'
 import {
-  chronoFileBytes,
   exampleCsv,
   exampleSessionFileName,
   formatNames,
   formats,
-  readSession,
+  readSessions,
   sessionCsvBlob,
   sessionJsonBlob,
 } from '../lib/chrono.ts'
 import { chronoDiagnosticText, chronoErrorText } from '../lib/chrono-diagnostics.ts'
 import { dayText, localDay } from '../lib/dates.ts'
 import { download } from '../lib/download.ts'
+import {
+  appendSessionWorkspace,
+  buildSessionWorkspace,
+  clearSessionWorkspace,
+  loadSessionWorkspace,
+  rereadSessionWorkspace,
+  type SessionWorkspace,
+  type SkippedFileNote,
+  saveSessionWorkspace,
+  setShotExclusion,
+  setStringBulletMass,
+  setStringNote,
+  workspaceToChronoImport,
+} from '../lib/session-workspace.ts'
 import { stringName } from '../lib/string-name.ts'
-import { type StringStats, stringStats } from '../lib/string-stats.ts'
+import {
+  bulletMetrics,
+  type StringStats,
+  seriesOutlierAdvice,
+  shotsNeededTargets,
+  stringStats,
+} from '../lib/string-stats.ts'
 import { controlSize } from '../lib/theme.ts'
 import { type UnitSystem, withUnit } from '../lib/units.ts'
 import englishMessages from '../locales/en/components/session-summary.json' with { type: 'json' }
@@ -41,9 +60,7 @@ import { UnitsIconButton, useUnits } from './units-settings.tsx'
 
 loadEnglish(englishMessages)
 
-type Read = { fileName: string; data: ChronoImport; pick: number }
-
-/** The velocity-per-shot chart has a tab per string in its panel's title row. */
+/** Multi-file chronograph session page: reads one or more exports, analyses every series, and persists edits locally. */
 export function SessionSummary() {
   const { t } = useTranslation()
   const { i18n } = useLingui()
@@ -51,44 +68,118 @@ export function SessionSummary() {
   // the unit for files that name none: the Settings unit until one is chosen here
   const [chosen, setChosen] = useState<VelocityUnit>()
   const unit = chosen ?? (system.velocity.symbol as VelocityUnit)
-  const [read, setRead] = useState<Read>()
+  const [workspace, setWorkspace] = useState<SessionWorkspace>()
   const [error, setError] = useState<unknown>()
-  // kept outside the input, which is cleared so choosing the same file again reads it again
-  const file = useRef<File | undefined>(undefined)
-  // a later file or unit choice wins over a read still running
+  const [saveFailed, setSaveFailed] = useState(false)
+  // kept outside the input so a unit change re-reads the current files and choosing the same file reads it again
+  const pickedFiles = useRef<File[]>([])
+  const addInput = useRef<HTMLInputElement>(null)
+  // latest tracks replace/clear generations; userActed prevents a delayed initial load from overwriting newer actions
   const latest = useRef(0)
-  // counts the files chosen: a unit change reads the same file again and keeps the open string
-  const picks = useRef(0)
+  const userActed = useRef(false)
+  const workspaceRef = useRef<SessionWorkspace | undefined>(undefined)
+  workspaceRef.current = workspace
+  // counts batches chosen so a new batch resets the open tab while a unit change keeps it
+  const [batchKey, setBatchKey] = useState(0)
 
-  async function readFile(next: File | undefined, fallback: VelocityUnit) {
-    const run = ++latest.current
-    if (next !== file.current) {
-      picks.current++
-      setRead(undefined)
+  useEffect(() => {
+    preloadChart()
+    let active = true
+    void loadSessionWorkspace().then((saved) => {
+      if (active && !userActed.current && saved) {
+        workspaceRef.current = saved
+        setWorkspace(saved)
+      }
+    })
+    return () => {
+      active = false
     }
-    file.current = next
-    const pick = picks.current
+  }, [])
+
+  function commitWorkspace(next: SessionWorkspace) {
+    userActed.current = true
+    workspaceRef.current = next
+    setWorkspace(next)
+    setSaveFailed(false)
+    void saveSessionWorkspace(next).then((ok) => {
+      if (!ok) setSaveFailed(true)
+    })
+  }
+
+  async function importFiles(files: File[], fallback: VelocityUnit, mode: 'replace' | 'append' | 'reread') {
+    userActed.current = true
+    const run = mode === 'append' ? latest.current : ++latest.current
+    if (mode === 'replace') {
+      pickedFiles.current = files
+      setBatchKey((k) => k + 1)
+    } else if (mode === 'append') {
+      pickedFiles.current = [...pickedFiles.current, ...files]
+    }
     setError(undefined)
-    if (!next) return
+    if (files.length === 0) return
+
+    const results = await readSessions(files, fallback)
+    if (run !== latest.current) return
+
+    const valid = results.flatMap((r) => (r.ok ? [{ fileName: r.fileName, data: r.data }] : []))
+    const failed = results.flatMap((r) => (r.ok ? [] : [{ fileName: r.fileName, error: r.error }]))
+    const skippedNotes: SkippedFileNote[] = failed.map((f) => ({
+      fileName: f.fileName,
+      reason: chronoErrorText(f.error, t, i18n),
+    }))
+
+    const current = workspaceRef.current
+    if (valid.length === 0) {
+      if (mode === 'append' && current) {
+        commitWorkspace({ ...current, skipped: [...current.skipped, ...skippedNotes] })
+      } else {
+        workspaceRef.current = undefined
+        setWorkspace(undefined)
+        clearSessionWorkspace(current?.record.id)
+        setError(
+          failed.length === 1
+            ? failed[0]?.error
+            : new Error(skippedNotes.map((s) => `${s.fileName}: ${s.reason}`).join('\n')),
+        )
+      }
+      return
+    }
+
     try {
-      const data = await readSession(await chronoFileBytes(next), next.name, fallback)
-      if (run === latest.current) setRead({ fileName: next.name, data, pick })
+      if (mode === 'append' && current) {
+        commitWorkspace(appendSessionWorkspace(current, valid, skippedNotes))
+      } else if (mode === 'reread' && current) {
+        commitWorkspace(rereadSessionWorkspace(current, valid, skippedNotes))
+      } else {
+        commitWorkspace(buildSessionWorkspace(valid, skippedNotes, new Date(), current?.record.id))
+      }
     } catch (err) {
-      if (run !== latest.current) return
-      setRead(undefined)
       setError(err)
     }
   }
 
-  useEffect(preloadChart, [])
-  // a file read with the fallback unit is read again when that unit changes
+  const importRef = useRef(importFiles)
+  importRef.current = importFiles
+
+  // files read with the fallback unit are read again when that unit changes
   useEffect(() => {
-    if (file.current) void readFile(file.current, unit)
+    if (pickedFiles.current.length > 0) void importRef.current(pickedFiles.current, unit, 'reread')
   }, [unit])
 
-  const strings = read?.data.session.strings ?? []
+  const strings = workspace?.record.data.strings ?? []
   const shots = strings.reduce((n, s) => n + s.shots.length, 0)
   const v = system.velocity
+  const exportSnapshot = workspace ? workspaceToChronoImport(workspace) : undefined
+  const dropZoneLabel =
+    workspace && workspace.files.length === 1
+      ? workspace.files[0]?.fileName
+      : workspace && workspace.files.length > 1
+        ? i18n._(
+            'sessionSummary.fileCount',
+            { count: workspace.files.length },
+            { message: '{count, plural, one {# file} other {# files}}', formats: ungrouped },
+          )
+        : undefined
 
   return (
     <>
@@ -97,7 +188,7 @@ export function SessionSummary() {
         translated
         status={
           <span role="status">
-            {read &&
+            {workspace &&
               i18n._({
                 id: 'sessionSummary.read',
                 message: 'Read {strings}, {shots}.',
@@ -129,18 +220,20 @@ export function SessionSummary() {
             </Button>
             <Button
               variant="default"
-              disabled={!read}
+              disabled={!exportSnapshot}
               onClick={() =>
-                read && download(sessionJsonBlob(read.data), `rangefoundry-session-${localDay(new Date())}.json`)
+                exportSnapshot &&
+                download(sessionJsonBlob(exportSnapshot), `rangefoundry-session-${localDay(new Date())}.json`)
               }
             >
               {i18n._({ id: 'sessionSummary.exportJson', message: 'Export JSON' })}
             </Button>
             <Button
               variant="default"
-              disabled={!read}
+              disabled={!exportSnapshot}
               onClick={() =>
-                read && download(sessionCsvBlob(read.data, v), `rangefoundry-session-${localDay(new Date())}.csv`)
+                exportSnapshot &&
+                download(sessionCsvBlob(exportSnapshot, v), `rangefoundry-session-${localDay(new Date())}.csv`)
               }
             >
               {i18n._({ id: 'sessionSummary.exportCsv', message: 'Export CSV' })}
@@ -155,18 +248,55 @@ export function SessionSummary() {
         <Flex className="session-import" wrap="wrap" rowGap="xs" columnGap="md" align="end" my="xs">
           <ChronoDropZone
             id="chrono-file"
-            label={i18n._({ id: 'sessionSummary.chronoFile', message: 'Chronograph file' })}
+            label={i18n._({ id: 'sessionSummary.chronoFile', message: 'Chronograph files' })}
             variant="bar"
+            multiple
             help={i18n._({
               id: 'sessionSummary.readsFormats',
-              message: 'Reads {formats} in this browser; nothing is uploaded or stored.',
+              message: 'Reads {formats} in this browser; edits stay in this browser and nothing is uploaded.',
               values: {
                 formats,
               },
             })}
-            file={read?.fileName}
-            onFiles={([picked]) => picked && readFile(picked, unit)}
+            file={dropZoneLabel}
+            onFiles={(files) => files.length > 0 && void importFiles(files, unit, 'replace')}
           />
+          {workspace && (
+            <>
+              <Button variant="default" size={controlSize.bar.button} onClick={() => addInput.current?.click()}>
+                {i18n._({ id: 'sessionSummary.addFiles', message: 'Add files' })}
+              </Button>
+              <input
+                ref={addInput}
+                type="file"
+                className="visually-hidden"
+                aria-label={i18n._({ id: 'sessionSummary.addFiles', message: 'Add files' })}
+                multiple
+                accept=".json,.csv,.txt,.xlsx,.xls,application/json,text/csv,text/plain"
+                onChange={(e) => {
+                  const files = [...(e.target.files ?? [])]
+                  e.target.value = ''
+                  if (files.length > 0) void importFiles(files, unit, 'append')
+                }}
+              />
+              <Button
+                variant="subtle"
+                size={controlSize.bar.button}
+                onClick={() => {
+                  userActed.current = true
+                  latest.current++
+                  pickedFiles.current = []
+                  clearSessionWorkspace(workspace.record.id)
+                  workspaceRef.current = undefined
+                  setWorkspace(undefined)
+                  setError(undefined)
+                  setSaveFailed(false)
+                }}
+              >
+                {i18n._({ id: 'sessionSummary.clear', message: 'Clear' })}
+              </Button>
+            </>
+          )}
           <NativeSelect
             id="chrono-unit"
             label={i18n._({
@@ -179,16 +309,21 @@ export function SessionSummary() {
           />
           <TemplateLinks />
         </Flex>
+        {saveFailed && (
+          <Message severity="warning" compact>
+            {t('Edits could not be saved in this browser and will be lost on reload.')}
+          </Message>
+        )}
         {error !== undefined && (
           <ErrorNote
             title={i18n._({ id: 'sessionSummary.notRead', message: 'The file was not read.' })}
-            onRetry={() => readFile(file.current, unit)}
+            onRetry={() => void importFiles(pickedFiles.current, unit, 'replace')}
           >
             {chronoErrorText(error, t, i18n)}
           </ErrorNote>
         )}
-        {read ? (
-          <SummaryView key={read.pick} read={read} system={system} />
+        {workspace ? (
+          <SummaryView key={batchKey} workspace={workspace} system={system} onChange={commitWorkspace} />
         ) : (
           error === undefined && (
             <EmptyNote
@@ -196,13 +331,20 @@ export function SessionSummary() {
               title={i18n._({ id: 'sessionSummary.noFile', message: 'No file read yet.' })}
               description={i18n._({
                 id: 'sessionSummary.noFileHelp',
-                message: 'Choose or drop a chronograph file, or load the example: three strings of ten made-up shots.',
+                message:
+                  'Choose or drop one or more chronograph files, or load the example: three strings of ten made-up shots.',
               })}
               action={
                 <Button
                   variant="default"
                   size={controlSize.row.button}
-                  onClick={() => readFile(new File([exampleCsv], exampleSessionFileName, { type: 'text/csv' }), unit)}
+                  onClick={() =>
+                    void importFiles(
+                      [new File([exampleCsv], exampleSessionFileName, { type: 'text/csv' })],
+                      unit,
+                      'replace',
+                    )
+                  }
                 >
                   {i18n._({ id: 'sessionSummary.loadExample', message: 'Load example' })}
                 </Button>
@@ -288,6 +430,7 @@ function StatsRow({
   st,
   shots,
   open,
+  onSelect,
   speed,
   labels,
 }: {
@@ -295,6 +438,7 @@ function StatsRow({
   st: StringStats | undefined
   shots: number
   open: boolean
+  onSelect: () => void
   speed: (ms: number) => string
   /** The column heads, each cell's label where a phone shows a block per string. */
   labels: readonly string[]
@@ -303,7 +447,7 @@ function StatsRow({
   const interval = st?.standardDeviationInterval
   const na = i18n._({ id: 'sessionSummary.notAvailable', message: 'n/a' })
   return (
-    <tr className={open ? 'is-open' : undefined}>
+    <tr className={open ? 'is-open' : undefined} onClick={onSelect}>
       <td>{name}</td>
       <td className="num" data-label={labels[1]}>
         {st?.excluded
@@ -342,51 +486,240 @@ function StatsRow({
   )
 }
 
-function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
+/** Inline bullet mass input + energy/PF/MIP + mean interval/shots needed/outlier advice + note for one series. */
+function SeriesAnalysisAndNotes({
+  stringIndex,
+  name,
+  series,
+  st,
+  system,
+  speed,
+  level,
+  onMassChange,
+  onNoteChange,
+}: {
+  stringIndex: number
+  name: string
+  series: SessionWorkspace['record']['data']['strings'][number]
+  st: StringStats | undefined
+  system: UnitSystem
+  speed: (ms: number) => string
+  level: string
+  onMassChange: (massGrams: number | undefined) => void
+  onNoteChange: (note: string) => void
+}) {
+  const { i18n } = useLingui()
+  const v = system.velocity
+  const massUnit = system.mass
+  const storedMassKg = series.bulletMass ? toSi('mass', series.bulletMass.value) : undefined
+  const formattedMass = storedMassKg !== undefined ? String(Number(massUnit.fromSi(storedMassKg).toPrecision(5))) : ''
+  const [massDraft, setMassDraft] = useState(formattedMass)
+  const [editingMass, setEditingMass] = useState(false)
+
+  useEffect(() => {
+    if (!editingMass) setMassDraft(formattedMass)
+  }, [formattedMass, editingMass])
+
+  const advice = seriesOutlierAdvice(series.shots)
+  const metrics = bulletMetrics(storedMassKg, st?.mean)
+  const targets = shotsNeededTargets(st?.confidenceLevel ?? 0.95)
+
+  function handleMassInput(raw: string) {
+    setMassDraft(raw)
+    const trimmed = raw.trim()
+    if (!trimmed) {
+      onMassChange(undefined)
+      return
+    }
+    const parsed = parseNumber(trimmed)
+    if (parsed.kind === 'number') {
+      const value = Number(parsed.text)
+      if (Number.isFinite(value) && value > 0) onMassChange(fromSi('mass', massUnit.toSi(value)))
+    }
+  }
+
+  return (
+    <div className="session-series-meta">
+      <div className="session-series-fields">
+        <TextInput
+          id={`session-mass-${stringIndex}`}
+          className="session-mass-input"
+          size={controlSize.row.input}
+          label={i18n._({
+            id: 'sessionSummary.bulletMass',
+            message: 'Bullet mass ({unit})',
+            values: { unit: massUnit.symbol },
+          })}
+          placeholder={massUnit.symbol === 'gr' ? '168' : '10.9'}
+          inputMode="decimal"
+          value={massDraft}
+          onFocus={() => setEditingMass(true)}
+          onBlur={() => {
+            setEditingMass(false)
+            setMassDraft(formattedMass)
+          }}
+          onChange={(e) => handleMassInput(e.currentTarget.value)}
+        />
+        <TextInput
+          id={`session-note-${stringIndex}`}
+          className="session-note-input"
+          size={controlSize.row.input}
+          label={i18n._({
+            id: 'sessionSummary.seriesNote',
+            message: 'Note for {name}',
+            values: { name },
+          })}
+          placeholder={i18n._({ id: 'sessionSummary.seriesNotePlaceholder', message: 'Add a note on this series' })}
+          value={series.note ?? ''}
+          onChange={(e) => onNoteChange(e.currentTarget.value)}
+        />
+      </div>
+      {metrics && (
+        <div
+          className="session-energy-row"
+          aria-label={i18n._({ id: 'sessionSummary.energyMetrics', message: 'Energy and power factor' })}
+        >
+          <span>
+            {i18n._({
+              id: 'sessionSummary.energyValue',
+              message: 'Energy: {value}',
+              values: { value: withUnit('energy', system, metrics.energyJ) },
+            })}
+          </span>
+          <span>
+            {i18n._({
+              id: 'sessionSummary.ipscPfValue',
+              message: 'IPSC PF: {value}',
+              values: { value: formatNumber(metrics.powerFactor, 1) },
+            })}
+          </span>
+          <span>
+            {i18n._({
+              id: 'sessionSummary.mipValue',
+              message: 'MIP: {value}',
+              values: { value: formatNumber(metrics.minimumImpulse, 1) },
+            })}
+          </span>
+        </div>
+      )}
+      {(st?.meanInterval || advice) && (
+        <div className="session-analysis">
+          {st?.meanInterval && (
+            <p className="session-analysis-line">
+              {i18n._({
+                id: 'sessionSummary.meanIntervalNote',
+                message:
+                  'Mean {level}: {low} to {high} {unit}. Shots needed: {sd} for ±30 % SD, {mean} for ±0.5 SD mean.',
+                values: {
+                  level,
+                  low: speed(st.meanInterval.lower),
+                  high: speed(st.meanInterval.upper),
+                  unit: v.symbol,
+                  sd: targets.sd,
+                  mean: targets.mean,
+                },
+              })}
+            </p>
+          )}
+          {advice && (
+            <p className="session-analysis-line">
+              {advice.outlier
+                ? i18n._({
+                    id: 'sessionSummary.outlierFlagged',
+                    message:
+                      'Outlier advice: shot {shot} may be an outlier (Grubbs G = {g}, critical {critical}; SD without it: {sd} {unit}).',
+                    values: {
+                      shot: advice.shotNumber,
+                      g: formatNumber(advice.statistic, 2),
+                      critical: formatNumber(advice.critical, 2),
+                      sd: speed(advice.standardDeviationWithout),
+                      unit: v.symbol,
+                    },
+                  })
+                : i18n._({
+                    id: 'sessionSummary.outlierNone',
+                    message:
+                      'Outlier advice: no Grubbs outlier; shot {shot} raises SD most (SD without it: {sd} {unit}).',
+                    values: {
+                      shot: advice.shotNumber,
+                      sd: speed(advice.standardDeviationWithout),
+                      unit: v.symbol,
+                    },
+                  })}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SummaryView({
+  workspace,
+  system,
+  onChange,
+}: {
+  workspace: SessionWorkspace
+  system: UnitSystem
+  onChange: (next: SessionWorkspace) => void
+}) {
   const { t, language } = useTranslation()
   const { i18n } = useLingui()
-  const { session, stringLabels, warnings, velocityUnits, format: kind } = read.data
+  const { record, files, skipped } = workspace
+  const session = record.data
+  const stringLabels = session.strings.map((s) => s.label)
   const v = system.velocity
   const speed = (ms: number) => formatNumber(v.fromSi(ms), 1)
-  const device = [session.device.kind, session.device.manufacturerName, session.device.model].filter(Boolean).join(', ')
+  const unique = (items: string[]) => [...new Set(items)]
+
+  const formatLabels = unique(files.map((f) => formatNames[f.format]))
+  const devices = unique(
+    files.map((f) => [f.device.kind, f.device.manufacturerName, f.device.model].filter(Boolean).join(', ')),
+  )
+  const dates = unique(files.flatMap((f) => (f.date ? [dayText(f.date, language)] : [])))
+  const unitDescriptions = unique(
+    files.flatMap((f) =>
+      f.velocityUnits.map((u) =>
+        u.source === 'file'
+          ? i18n._({
+              id: 'sessionSummary.unitFromFile',
+              message: '{unit}, from the file',
+              values: { unit: u.unit },
+            })
+          : i18n._({
+              id: 'sessionSummary.unitAtImport',
+              message: '{unit}, named at import',
+              values: { unit: u.unit },
+            }),
+      ),
+    ),
+  )
+
   const badges = [
-    i18n._({ id: 'sessionSummary.file', message: 'File: {name}', values: { name: read.fileName } }),
-    i18n._({
-      id: 'sessionSummary.format',
-      message: 'Format: {name}',
-      values: { name: formatNames[kind] },
-    }),
+    ...files.map((f) => i18n._({ id: 'sessionSummary.file', message: 'File: {name}', values: { name: f.fileName } })),
+    ...(formatLabels.length > 0
+      ? [i18n._({ id: 'sessionSummary.format', message: 'Format: {name}', values: { name: formatLabels.join('; ') } })]
+      : []),
     i18n._({
       id: 'sessionSummary.date',
       message: 'Date: {date}',
       values: {
-        date: session.date
-          ? dayText(session.date, language)
-          : i18n._({ id: 'sessionSummary.notInFile', message: 'not in the file' }),
+        date:
+          dates.length > 0 ? dates.join('; ') : i18n._({ id: 'sessionSummary.notInFile', message: 'not in the file' }),
       },
     }),
-    i18n._({ id: 'sessionSummary.device', message: 'Device: {device}', values: { device } }),
-    i18n._({
-      id: 'sessionSummary.unit',
-      message: 'Unit: {units}',
-      values: {
-        units: velocityUnits
-          .map((u) =>
-            u.source === 'file'
-              ? i18n._({
-                  id: 'sessionSummary.unitFromFile',
-                  message: '{unit}, from the file',
-                  values: { unit: u.unit },
-                })
-              : i18n._({
-                  id: 'sessionSummary.unitAtImport',
-                  message: '{unit}, named at import',
-                  values: { unit: u.unit },
-                }),
-          )
-          .join('; '),
-      },
-    }),
+    ...(devices.length > 0
+      ? [i18n._({ id: 'sessionSummary.device', message: 'Device: {device}', values: { device: devices.join('; ') } })]
+      : []),
+    ...(unitDescriptions.length > 0
+      ? [
+          i18n._({
+            id: 'sessionSummary.unit',
+            message: 'Unit: {units}',
+            values: { units: unitDescriptions.join('; ') },
+          }),
+        ]
+      : []),
     ...(session.muzzleDistance
       ? [
           i18n._({
@@ -408,6 +741,17 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
         ]
       : []),
   ]
+
+  const importNotes = [
+    ...skipped.map((s) => `${s.fileName}: ${s.reason}`),
+    ...files.flatMap((f) =>
+      f.warnings.map((w) => {
+        const text = chronoDiagnosticText(w, t)
+        return files.length > 1 ? `${f.fileName}: ${text}` : text
+      }),
+    ),
+  ]
+
   const stats = session.strings.map((s) => stringStats(s.shots))
   // one velocity range for every string's chart, so switching tabs compares them
   const velocities = session.strings.flatMap((s) =>
@@ -415,6 +759,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
   )
   const level = `${formatNumber(100 * (stats.find(Boolean)?.confidenceLevel ?? 0.95), 0)} %`
   const [open, setOpen] = useState('0')
+  const [editingReasonKey, setEditingReasonKey] = useState<string>()
   const columns = [
     i18n._({ id: 'sessionSummary.column.string', message: 'String' }),
     i18n._({ id: 'sessionSummary.shots', message: 'Shots' }),
@@ -429,6 +774,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
     i18n._({ id: 'sessionSummary.column.min', message: 'Min' }),
     i18n._({ id: 'sessionSummary.column.max', message: 'Max' }),
   ]
+
   return (
     <section aria-labelledby="session-result" className="session-result">
       <h2 id="session-result" className="visually-hidden">
@@ -441,12 +787,12 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
           </Badge>
         ))}
       </Group>
-      {warnings.length > 0 && (
+      {importNotes.length > 0 && (
         <Message severity="warning" title={i18n._({ id: 'sessionSummary.importNotes', message: 'Import notes' })}>
           <ul>
-            {warnings.map((w, k) => (
-              // oxlint-disable-next-line react/no-array-index-key -- warnings keep the importer order and may repeat
-              <li key={k}>{chronoDiagnosticText(w, t)}</li>
+            {importNotes.map((note, k) => (
+              // oxlint-disable-next-line react/no-array-index-key -- notes keep the import order and may repeat
+              <li key={k}>{note}</li>
             ))}
           </ul>
         </Message>
@@ -478,12 +824,13 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
           >
             {session.strings.map((s, k) => (
               <StatsRow
-                // oxlint-disable-next-line react/no-array-index-key -- strings keep the file order and have no id
+                // oxlint-disable-next-line react/no-array-index-key -- strings keep the import order and have no id
                 key={k}
                 name={stringName(stringLabels, k, t)}
                 st={stats[k]}
                 shots={s.shots.length}
                 open={String(k) === open}
+                onSelect={() => setOpen(String(k))}
                 speed={speed}
                 labels={columns}
               />
@@ -512,7 +859,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
             controls={
               <Tabs.List>
                 {session.strings.map((_, k) => (
-                  // oxlint-disable-next-line react/no-array-index-key -- strings keep the file order and have no id
+                  // oxlint-disable-next-line react/no-array-index-key -- strings keep the import order and have no id
                   <Tabs.Tab key={k} value={String(k)}>
                     {stringName(stringLabels, k, t)}
                   </Tabs.Tab>
@@ -525,7 +872,7 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
               const st = stats[k]
               const kept = s.shots.flatMap((shot, n) => (shot.excluded ? [] : ([[n + 1, shot]] as const)))
               return (
-                // oxlint-disable-next-line react/no-array-index-key -- strings keep the file order and have no id
+                // oxlint-disable-next-line react/no-array-index-key -- strings keep the import order and have no id
                 <Tabs.Panel key={k} value={String(k)} className="session-string">
                   <h3 className="print-only">{name}</h3>
                   <div className="session-string-head">
@@ -583,15 +930,26 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
           >
             {session.strings.map((s, k) => {
               const name = stringName(stringLabels, k, t)
-              const anyExcluded = s.shots.some((shot) => shot.excluded)
+              const st = stats[k]
               return (
                 // the open string's shots on screen, every string's in print
                 <div
-                  // oxlint-disable-next-line react/no-array-index-key -- strings keep the file order and have no id
+                  // oxlint-disable-next-line react/no-array-index-key -- strings keep the import order and have no id
                   key={k}
                   className="session-shots-of"
                   data-open={String(k) === open || undefined}
                 >
+                  <SeriesAnalysisAndNotes
+                    stringIndex={k}
+                    name={name}
+                    series={s}
+                    st={st}
+                    system={system}
+                    speed={speed}
+                    level={level}
+                    onMassChange={(massGrams) => onChange(setStringBulletMass(workspace, k, massGrams))}
+                    onNoteChange={(note) => onChange(setStringNote(workspace, k, note))}
+                  />
                   <PanelTable
                     label={i18n._({
                       id: 'sessionSummary.shotsOf',
@@ -612,27 +970,102 @@ function SummaryView({ read, system }: { read: Read; system: UnitSystem }) {
                         values: { unit: v.symbol },
                       }),
                       i18n._({ id: 'sessionSummary.coldBore', message: 'Cold bore' }),
-                      ...(anyExcluded ? [i18n._({ id: 'sessionSummary.excluded', message: 'Excluded' })] : []),
+                      i18n._({ id: 'sessionSummary.excluded', message: 'Excluded' }),
                     ]}
                   >
-                    {s.shots.map((shot, n) => (
-                      // oxlint-disable-next-line react/no-array-index-key -- shots keep the file order and have no id
-                      <tr key={n}>
-                        <td className="num">{n + 1}</td>
-                        <td className="num">{speed(shot.velocity.value)}</td>
-                        <td>{shot.coldBore ? i18n._({ id: 'sessionSummary.yes', message: 'yes' }) : ''}</td>
-                        {anyExcluded && (
+                    {s.shots.map((shot, n) => {
+                      const rowKey = `${k}:${n}`
+                      const isEditing = editingReasonKey === rowKey
+                      const reasonLabel =
+                        shot.excluded === true
+                          ? i18n._({ id: 'sessionSummary.excludedAtRange', message: 'excluded at the range' })
+                          : (shot.excluded ?? '')
+                      return (
+                        // oxlint-disable-next-line react/no-array-index-key -- shots keep the file order and have no id
+                        <tr key={n} className={shot.excluded ? 'is-excluded' : undefined}>
+                          <td className="num">{n + 1}</td>
+                          <td className="num">{speed(shot.velocity.value)}</td>
+                          <td>{shot.coldBore ? i18n._({ id: 'sessionSummary.yes', message: 'yes' }) : ''}</td>
                           <td>
-                            {shot.excluded === true
-                              ? i18n._({
-                                  id: 'sessionSummary.excludedAtRange',
-                                  message: 'excluded at the range',
-                                })
-                              : (shot.excluded ?? '')}
+                            {shot.excluded ? (
+                              <div className="session-shot-actions">
+                                {isEditing ? (
+                                  <TextInput
+                                    size={controlSize.row.input}
+                                    className="session-reason-input"
+                                    aria-label={i18n._({
+                                      id: 'sessionSummary.exclusionReasonFor',
+                                      message: 'Exclusion reason for shot {n}',
+                                      values: { n: n + 1 },
+                                    })}
+                                    placeholder={i18n._({
+                                      id: 'sessionSummary.reasonOptional',
+                                      message: 'Reason (optional)',
+                                    })}
+                                    value={typeof shot.excluded === 'string' ? shot.excluded : ''}
+                                    onChange={(e) => onChange(setShotExclusion(workspace, k, n, e.currentTarget.value))}
+                                    onBlur={() => setEditingReasonKey(undefined)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter' || e.key === 'Escape') setEditingReasonKey(undefined)
+                                    }}
+                                  />
+                                ) : (
+                                  <span className="session-shot-reason">{reasonLabel}</span>
+                                )}
+                                {!isEditing && (
+                                  <Button
+                                    variant="subtle"
+                                    size={controlSize.row.button}
+                                    className="no-print"
+                                    aria-label={i18n._({
+                                      id: 'sessionSummary.editReasonFor',
+                                      message: 'Reason for shot {n}',
+                                      values: { n: n + 1 },
+                                    })}
+                                    onClick={() => setEditingReasonKey(rowKey)}
+                                  >
+                                    {i18n._({ id: 'sessionSummary.reason', message: 'Reason' })}
+                                  </Button>
+                                )}
+                                <Button
+                                  variant="subtle"
+                                  size={controlSize.row.button}
+                                  className="no-print"
+                                  aria-label={i18n._({
+                                    id: 'sessionSummary.restoreShot',
+                                    message: 'Restore shot {n}',
+                                    values: { n: n + 1 },
+                                  })}
+                                  onClick={() => {
+                                    if (isEditing) setEditingReasonKey(undefined)
+                                    onChange(setShotExclusion(workspace, k, n, undefined))
+                                  }}
+                                >
+                                  {i18n._({ id: 'sessionSummary.restore', message: 'Restore' })}
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button
+                                variant="subtle"
+                                size={controlSize.row.button}
+                                className="no-print"
+                                aria-label={i18n._({
+                                  id: 'sessionSummary.excludeShot',
+                                  message: 'Exclude shot {n}',
+                                  values: { n: n + 1 },
+                                })}
+                                onClick={() => {
+                                  onChange(setShotExclusion(workspace, k, n, true))
+                                  setEditingReasonKey(rowKey)
+                                }}
+                              >
+                                {i18n._({ id: 'sessionSummary.exclude', message: 'Exclude' })}
+                              </Button>
+                            )}
                           </td>
-                        )}
-                      </tr>
-                    ))}
+                        </tr>
+                      )
+                    })}
                   </PanelTable>
                 </div>
               )

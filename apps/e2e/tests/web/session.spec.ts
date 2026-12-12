@@ -189,3 +189,86 @@ test('prints the summary and every chart without the import strip', async ({ pag
   }
   await expect(page.locator('body')).not.toContainText(/simulation|Load example/)
 })
+
+const shotViewA = [
+  '"Load A 42.0gr"',
+  '#,SPEED (FPS),\u0394 AVG (FPS),KE (FT-LB),POWER FACTOR (KGR\u22C5FT/S),TIME,CLEAN BORE,COLD BORE,SHOT NOTES',
+  '1, 2800.0, -2.0, , , 2:10:05 PM, , X, "" ',
+  '2, 2810.5, 8.5, , , 2:10:31 PM, , , "" ',
+  '3, 2795.5, -6.5, , , 2:10:58 PM, , , "" ',
+  '-,,,,,,',
+  'AVERAGE SPEED,2802.0,,,,,,,',
+  'STD DEV,6.3,,,,,,,',
+  'SPREAD,15.0,,,,,,,',
+  'SESSION NOTE,"",,,,,,,',
+  '-,,,,,,',
+  'DATE, "March 3, 2026 at 2:09 PM",,,,,',
+  'All shots included in the calculations,,,,,,,',
+].join('\n')
+
+const shotViewB = [
+  '"Load B 42.5gr"',
+  '#,SPEED (FPS),\u0394 AVG (FPS),KE (FT-LB),POWER FACTOR (KGR\u22C5FT/S),TIME,CLEAN BORE,COLD BORE,SHOT NOTES',
+  '1, 2840.0, 0.0, , , 2:20:05 PM, , , "" ',
+  '2, 2842.0, 2.0, , , 2:20:31 PM, , , "" ',
+  '3, 2838.0, -2.0, , , 2:20:58 PM, , , "" ',
+  '-,,,,,,',
+  'AVERAGE SPEED,2840.0,,,,,,,',
+  'STD DEV,1.6,,,,,,,',
+  'SPREAD,4.0,,,,,,,',
+  'SESSION NOTE,"",,,,,,,',
+  '-,,,,,,',
+  'DATE, "March 3, 2026 at 2:20 PM",,,,,',
+  'All shots included in the calculations,,,,,,,',
+].join('\n')
+
+test('reads three ShotView files with one broken, analyses series, and keeps exclusions, notes and mass across reload', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/session')
+  await page.getByLabel('Chronograph file').setInputFiles([
+    { name: 'shotview-a.csv', mimeType: 'text/csv', buffer: Buffer.from(shotViewA) },
+    { name: 'broken.csv', mimeType: 'text/csv', buffer: Buffer.from('not,a,chrono\n1,2,3') },
+    { name: 'shotview-b.csv', mimeType: 'text/csv', buffer: Buffer.from(shotViewB) },
+  ])
+
+  await expect(page.getByText('Read 2 strings, 6 shots.')).toBeVisible()
+  await expect(stats(page).getByRole('row')).toHaveCount(3)
+  await expect(page.getByRole('tab')).toHaveText(['String 1: Load A 42.0gr', 'String 2: Load B 42.5gr'])
+  // one import note names the broken file
+  await expect(page.getByRole('status', { name: /Import notes/ })).toContainText('broken.csv')
+
+  // outlier advice and mean interval appear for 3 active shots
+  const openShots = page.locator('.session-shots-of[data-open]')
+  await expect(openShots.getByText(/Outlier advice:/)).toBeVisible()
+  await expect(openShots.getByText(/Mean 95 %:/)).toBeVisible()
+
+  // exclude shot 2 with a reason; stats recalculate live
+  await openShots.getByRole('button', { name: 'Exclude shot 2' }).click()
+  const reason = openShots.getByRole('textbox', { name: 'Exclusion reason for shot 2' })
+  await reason.fill('misread')
+  await reason.press('Enter')
+  await expect(stats(page).getByRole('row').filter({ hasText: 'String 1: Load A 42.0gr' })).toContainText('2 of 3')
+
+  // excluding a second shot leaves one active shot with no SD
+  await openShots.getByRole('button', { name: 'Exclude shot 3' }).click()
+  await expect(page.locator('.session-headline').first()).toContainText('one shot')
+  await openShots.getByRole('button', { name: 'Restore shot 3' }).click()
+  await expect(page.locator('.session-headline').first()).not.toContainText('one shot')
+
+  // enter bullet mass and series note
+  await openShots.getByLabel('Bullet mass (g)').fill('10.9')
+  await expect(openShots.getByText(/Energy:/)).toBeVisible()
+  await expect(openShots.getByText(/IPSC PF:/)).toBeVisible()
+  await expect(openShots.getByText(/MIP:/)).toBeVisible()
+  await openShots.getByLabel('Note for String 1: Load A 42.0gr').fill('Light headwind')
+
+  // reload and verify exclusions, reason, note and bullet mass survive
+  await page.reload()
+  await expect(stats(page).getByRole('row')).toHaveCount(3)
+  await expect(stats(page).getByRole('row').filter({ hasText: 'String 1: Load A 42.0gr' })).toContainText('2 of 3')
+  await expect(page.getByRole('table', { name: 'Shots of String 1: Load A 42.0gr' })).toContainText('misread')
+  await expect(openShots.getByLabel('Bullet mass (g)')).toHaveValue('10.9')
+  await expect(openShots.getByLabel('Note for String 1: Load A 42.0gr')).toHaveValue('Light headwind')
+  await expect(openShots.getByText(/Energy:/)).toBeVisible()
+})

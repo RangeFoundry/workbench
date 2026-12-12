@@ -156,6 +156,30 @@ describe('RangeFoundry session JSON: writing, and other JSON', () => {
   })
 })
 
+describe('RangeFoundry session JSON: per-series metadata', () => {
+  it('round-trips per-series note, bulletMass and sourceFile', () => {
+    const rich = {
+      format: 'rangefoundry-session',
+      version: 1,
+      device: { kind: 'doppler-radar' },
+      strings: [
+        {
+          label: 'Series 1',
+          sourceFile: 'day1.csv',
+          bulletMass: 10.886,
+          note: 'Light headwind',
+          shots: [{ velocity: 850 }, { velocity: 812, excluded: 'misread' }],
+        },
+      ],
+    }
+    const parsed = parseRangeFoundryJson(JSON.stringify(rich))
+    expect(parsed.session.strings[0]?.note).toBe('Light headwind')
+    expect(parsed.session.strings[0]?.sourceFile).toBe('day1.csv')
+    expect(parsed.session.strings[0]?.bulletMass?.value).toBe(10.886)
+    expect(JSON.parse(stringifyRangeFoundryJson(parsed))).toEqual(rich)
+  })
+})
+
 describe('RangeFoundry session JSON: refused members', () => {
   it.each(refusals)('refuses %s', (_, bad, diagnostic) => {
     expect(refusal(() => parseRangeFoundryJson(JSON.stringify(bad)))).toEqual(diagnostic)

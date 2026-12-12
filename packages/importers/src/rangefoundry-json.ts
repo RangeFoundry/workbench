@@ -96,7 +96,7 @@ function readShot(shot: unknown, p: string): ChronoShot {
 
 /** The `strings` member, at least one string of at least one shot each, and a label per string. */
 function readStrings(root: Obj): {
-  strings: { shots: ChronoShot[] }[]
+  strings: SessionCandidate['strings']
   labels: (string | undefined)[]
 } {
   if (!Array.isArray(root['strings']) || root['strings'].length === 0) fail('strings', 'noStrings')
@@ -106,9 +106,17 @@ function readStrings(root: Obj): {
     if (!isObj(s)) fail(at, 'memberNotObject')
     if (s['label'] !== undefined && typeof s['label'] !== 'string') fail(`${at}.label`, 'memberNotText')
     labels.push(s['label'] || undefined)
+    const note = optionalText(s, 'note', `${at}.note`)
+    const sourceFile = optionalText(s, 'sourceFile', `${at}.sourceFile`)
+    const bulletMass = positive(s, 'bulletMass', at)
     if (!Array.isArray(s['shots']) || s['shots'].length === 0) fail(`${at}.shots`, 'noStringShots')
     const shots = (s['shots'] as unknown[]).map((raw, j) => readShot(raw, `${at}.shots[${j}]`))
-    return { shots }
+    return {
+      shots,
+      ...(note ? { note } : {}),
+      ...(sourceFile ? { sourceFile } : {}),
+      ...(bulletMass !== undefined ? { bulletMass: { value: bulletMass, raw: `${bulletMass} g` } } : {}),
+    }
   })
   return { strings, labels }
 }
@@ -172,6 +180,9 @@ export function stringifyRangeFoundryJson(data: ChronoImport): string {
       ...(note ? { note } : {}),
       strings: strings.map((s, i) => ({
         ...(data.stringLabels[i] ? { label: data.stringLabels[i] } : {}),
+        ...(s.sourceFile ? { sourceFile: s.sourceFile } : {}),
+        ...(s.bulletMass ? { bulletMass: s.bulletMass.value } : {}),
+        ...(s.note ? { note: s.note } : {}),
         shots: s.shots.map((shot) => ({
           velocity: shot.velocity.value,
           ...(shot.coldBore ? { coldBore: true } : {}),

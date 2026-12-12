@@ -64,7 +64,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # the command lines write their results and progress to stdout and stderr
-"src/hole_model/{apply_verdicts,cli,license_check,review_folder,review_marks}.py" = ["T201"]
+"src/hole_model/{apply_verdicts,cli,collect_submissions,license_check,review_folder,review_marks,training_submission}.py" = ["T201"]
 "tests/**" = [
   # pytest collects the tests folder without an __init__.py
   "INP001",
