@@ -792,6 +792,11 @@
   .workbench .workspace-inputs .mantine-Input-wrapper:has(.field-start > .field-marker + .field-marker) {
     --marker-room: 3.5rem;
   }
+
+  /* a select keeps the value column's width beside its marker and reaches into the unit column: Firefox 121 and Safari 16.4 have no field-sizing to fit it to its option */
+  .workbench .workspace-inputs :is(.panel-fields, .seating-slot) select.mantine-Input-input {
+    width: var(--value-col);
+  }
 }
 @media screen and (width < 48em), screen and (width >= 62em) {
   /* a value with a flag or an action before its box widens with its digits under a text-spacing override, into the unit's column (WCAG 2.2 SC 1.4.12) */

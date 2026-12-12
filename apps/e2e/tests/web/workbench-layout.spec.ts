@@ -44,7 +44,7 @@ for (const [width, height] of sizes)
           const part = (s: string) => root.querySelector(s) as Element
           const [label, reset, value] = [part('label'), part('.field-action'), part('input')]
           return {
-            name: label.textContent,
+            field: value.getAttribute('data-field'),
             first: reset.compareDocumentPosition(value) === Node.DOCUMENT_POSITION_FOLLOWING,
             afterLabel: reset.getBoundingClientRect().left >= label.getBoundingClientRect().right,
             beforeValue: reset.getBoundingClientRect().right <= value.getBoundingClientRect().left,
@@ -53,8 +53,8 @@ for (const [width, height] of sizes)
       )
     // the fixture load changes the powder temperature and the start pressure
     expect(rows).toEqual(
-      ['Powder temperature (°C)', 'Start pressure (bar)'].map((name) => ({
-        name,
+      ['propellantTemperature', 'startPressure'].map((field) => ({
+        field,
         first: true,
         afterLabel: true,
         beforeValue: true,

@@ -4576,7 +4576,7 @@ main .library-head.page-panel-head > .page-panel-title {
 /* under the Cartridge card's More, the record choices that depend on the cartridge: each choice with its lot at the row's end; brass groups case, its lot and capacity */
 .workbench .keeping-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 9rem;
   align-items: end;
   gap: var(--space-2xs);
 }
@@ -4585,17 +4585,18 @@ main .library-head.page-panel-head > .page-panel-title {
   grid-column: 1 / -1;
 }
 
-/* Add lot, or the lot field it opens, in its choice's row: opening it moves no row */
+/* Add lot, or the lot field it opens, in its choice's row: opening it moves no row and narrows no choice */
 .workbench :is(.keeping-fields, .keeping-slot) > :has(+ .lot-row) {
   grid-column: 1;
 }
 
-.workbench :is(.keeping-fields, .keeping-slot) > .lot-row {
+.workbench :is(.keeping-fields, .keeping-slot) > .lot-row:not(:first-child) {
   grid-column: 2;
+  justify-content: flex-end;
 }
 
 .workbench :is(.keeping-fields, .keeping-slot) > .lot-row > .lot-field {
-  flex-basis: 9rem;
+  flex: 1 1 auto;
 }
 
 /* Add lot, or the lot field once asked for or set: narrow, as it holds a short code */
@@ -4619,7 +4620,7 @@ main .library-head.page-panel-head > .page-panel-title {
   display: grid;
   grid-column: 1 / -1;
   /* the tracks of .keeping-fields, written out: Chrome before 117 has no subgrid */
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 9rem;
   gap: var(--space-2xs);
 }
 
