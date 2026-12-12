@@ -2447,5 +2447,10 @@
   "Measured mean (±1 SD)": "Gemessener Mittelwert (±1 SD)",
   "Defaults and expert mode:": "Standardwerte und Expertenmodus:",
   "Expert mode on:": "Expertenmodus aktiv:",
-  "Workbench settings": "Werkbank-Einstellungen"
+  "Workbench settings": "Werkbank-Einstellungen",
+  "Send for training": "Für Training senden",
+  "Downloaded clean photo without metadata and opened the GitHub form. Drag the downloaded photo into the issue.": "Bereinigtes Foto ohne Metadaten heruntergeladen und das GitHub-Formular geöffnet. Ziehen Sie das heruntergeladene Foto in das Issue.",
+  "Not prepared: {reason}": "Nicht vorbereitet: {reason}",
+  "Re-encodes the photo without location or camera metadata, downloads it and opens the GitHub training form": "Kodiert das Foto ohne Orts- oder Kamerametadaten neu, lädt es herunter und öffnet das GitHub-Trainingsformular",
+  "Drop files here or click to choose": "Dateien hier ablegen oder zum Auswählen klicken"
 }

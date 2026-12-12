@@ -158,7 +158,7 @@ import {
   type Tool,
   toolPoints,
 } from './target-canvas.tsx'
-import { ExportMenu, StatsBlock, type StillCanvas, type ViewRef } from './target-export.tsx'
+import { ExportMenu, StatsBlock, type StillCanvas, type TrainingData, type ViewRef } from './target-export.tsx'
 import { NotesLayer, NotesPanel } from './target-notes.tsx'
 import { type LoadSummary, printTargetSheet, TargetPrint } from './target-print.tsx'
 import { TourButton } from './tour-button.tsx'
@@ -3034,6 +3034,15 @@ function keptOf(failed: boolean, saving: boolean, stored: boolean): Kept {
   return stored ? 'saved' : 'blank'
 }
 
+/** Packages the active group, frame and raw model proposals for the training-photo export action. */
+function trainingOf(
+  group: TrainingData['group'],
+  frame: TrainingData['frame'],
+  proposals: TrainingData['proposals'],
+): TrainingData {
+  return { group, frame, proposals, targetName: group?.face?.id }
+}
+
 /** Saved on every change; on `/groups` every sheet, in the workbench tab those of the saved load `load`, each group linked to a ladder step and a chart of size against charge. */
 export function TargetEditor({
   load,
@@ -4187,6 +4196,7 @@ export function TargetEditor({
       // on /groups the page bar's Print button prints the sheet
       onPrint={heading === undefined ? printSheet : undefined}
       onMessage={say}
+      training={trainingOf(group, frame, detect.rawProposals)}
       text={heading !== undefined}
     />
   )

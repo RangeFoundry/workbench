@@ -59,6 +59,10 @@ const shotStringParser = z.object({
     )
     .optional(),
   label: text(200).describe('Name of the string in the file.').optional(),
+  sourceFile: text(260).describe('Name of the imported chronograph file the string came from.').optional(),
+  bulletMass: quantity('mass', z.number().positive())
+    .describe('Bullet mass for energy, power factor and minimum impulse, g.')
+    .optional(),
   variation: stringVariation.describe('What the string varies against its load. Absent: the load as it is.').optional(),
   propellantTemperature: quantity('temperature').describe('Temperature of the powder in this string.').optional(),
   conditions: z
@@ -77,6 +81,8 @@ const shotStringParser = z.object({
 export const shotString: z.ZodObject<{
   load: z.ZodOptional<z.ZodString>
   label: z.ZodOptional<z.ZodString>
+  sourceFile: z.ZodOptional<z.ZodString>
+  bulletMass: z.ZodOptional<QuantitySchema>
   variation: z.ZodOptional<typeof stringVariation>
   propellantTemperature: z.ZodOptional<QuantitySchema>
   conditions: z.ZodOptional<

@@ -1,0 +1,46 @@
+name: Training photo check
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions: {}
+
+jobs:
+  validate:
+    if: contains(github.event.issue.labels.*.name, 'training photo') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check training photo submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ISSUE_BODY" > /tmp/issue-body.md
+          gh issue list --repo "$GITHUB_REPOSITORY" --label "training photo" --state all --limit 500 --json number,comments > /tmp/prior-issues.json
+          set +e
+          uv run --project training/hole-model python -m hole_model.training_submission check \
+            --body-file /tmp/issue-body.md \
+            --prior-issues /tmp/prior-issues.json \
+            --issue-number "$ISSUE_NUMBER" \
+            --out /tmp/check-result.json
+          status=$?
+          set -e
+          comment=$(python3 -c 'import json; print(json.load(open("/tmp/check-result.json"))["comment"])')
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$comment"
+          if [ "$status" -ne 0 ]; then
+            gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --reason "not planned"
+          fi

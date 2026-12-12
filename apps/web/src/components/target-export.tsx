@@ -1,15 +1,20 @@
 import { ActionIcon, Button, Menu } from '@mantine/core'
 import type { ShotGroup } from '@rangefoundry/schema'
+import type { HoleProposal } from '@rangefoundry/target-recognition'
 import { Share } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
+import { buildLine, repositoryAddress } from '@/platform/build-env.ts'
 import { storedPhoto } from '@/platform/user-store.ts'
 import { useTranslation } from '../i18n/language.ts'
 import type { LinguiSay } from '../i18n/translate.ts'
 import { download } from '../lib/download.ts'
 import { readouts, statLines } from '../lib/group-readouts.ts'
+import { repositoryUrl } from '../lib/repository-url.ts'
+import type { Frame } from '../lib/target-editor.ts'
 import { groupStatisticsOf } from '../lib/target-groups.ts'
 import { exportSize, type ViewBox } from '../lib/target-view.ts'
+import { buildTrainingPayload, reencodeCleanPhoto, trainingIssueUrl } from '../lib/training-submission.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { recordFileName } from '../lib/user-file-names.ts'
 import { sayError, WordedError } from '../lib/worded-error.ts'
@@ -93,7 +98,17 @@ export function renderJob(
   }
 }
 
-/** Everything is made in the browser and downloaded; nothing is sent. */
+const trainingRepo = repositoryUrl(repositoryAddress) ?? 'https://github.com/RangeFoundry/workbench'
+
+/** Data needed to prepare a training-photo submission from the current shot group. */
+export type TrainingData = {
+  group?: ShotGroup | undefined
+  frame?: Frame | undefined
+  proposals?: readonly HoleProposal[] | undefined
+  targetName?: string | undefined
+}
+
+/** Everything is made in the browser and downloaded; nothing is sent until the user submits the opened GitHub form. */
 export function ExportMenu({
   name,
   photoId,
@@ -103,6 +118,7 @@ export function ExportMenu({
   still,
   onPrint,
   onMessage,
+  training,
   text,
 }: {
   name: string
@@ -116,6 +132,8 @@ export function ExportMenu({
   /** Print sheet as a menu item; on /groups the page bar has its own Print button instead. */
   onPrint?: (() => void) | undefined
   onMessage: (text?: LinguiSay, alert?: boolean) => void
+  /** Shot-group data for the "Send for training" action (#153). */
+  training?: TrainingData | undefined
   /** A text button the size of File (the page bar), else a toolbar icon. */
   text?: boolean
 }) {
@@ -149,6 +167,33 @@ export function ExportMenu({
     download(blob, `${stem}-photo.${extension(blob.type)}`)
   }
 
+  const canSendTraining = Boolean(photo && training?.group && training.frame && training.group.shots.length > 0)
+
+  async function sendForTraining() {
+    if (!photo || !training?.group || !training.frame) return
+    try {
+      const clean = await reencodeCleanPhoto(photo.url, photo.width, photo.height)
+      download(clean.blob, `${stem}-training.jpg`)
+      const payload = buildTrainingPayload({
+        appVersion: buildLine ?? 'unknown',
+        photo: { width: clean.width, height: clean.height },
+        frame: training.frame,
+        group: training.group,
+        proposals: training.proposals ?? [],
+        targetName: training.targetName,
+      })
+      window.open(trainingIssueUrl(trainingRepo, payload), '_blank', 'noopener')
+      onMessage((t) =>
+        t(
+          'Downloaded clean photo without metadata and opened the GitHub form. Drag the downloaded photo into the issue.',
+        ),
+      )
+    } catch (e) {
+      const reason = sayError(e)
+      onMessage((t, i18n) => t('Not prepared: {reason}', { reason: reason(t, i18n) }), true)
+    }
+  }
+
   return (
     <>
       <Menu position="bottom-end" withInitialFocusPlaceholder={false}>
@@ -172,6 +217,20 @@ export function ExportMenu({
           <Menu.Item onClick={render} title={t("Photo, overlays, notes and statistics box at the photo's pixel size")}>
             {t('Rendered image')}
           </Menu.Item>
+          {training && (
+            <>
+              <Menu.Divider />
+              <Menu.Item
+                disabled={!canSendTraining}
+                onClick={sendForTraining}
+                title={t(
+                  'Re-encodes the photo without location or camera metadata, downloads it and opens the GitHub training form',
+                )}
+              >
+                {t('Send for training')}
+              </Menu.Item>
+            </>
+          )}
           {onPrint && (
             <>
               <Menu.Divider />

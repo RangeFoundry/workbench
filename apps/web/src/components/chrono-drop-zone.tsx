@@ -55,7 +55,9 @@ export function ChronoDropZone({
               <span className="drop-zone-action">{t('Replace')}</span>
             </>
           ) : (
-            <span className="drop-zone-hint">{t('Drop a file here or click to choose')}</span>
+            <span className="drop-zone-hint">
+              {multiple ? t('Drop files here or click to choose') : t('Drop a file here or click to choose')}
+            </span>
           )}
           <span id={described} className="visually-hidden">
             {help}

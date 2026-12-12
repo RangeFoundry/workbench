@@ -122,4 +122,75 @@ test.describe('at 1280 px, by mouse and keys', () => {
     await ask.getByRole('button', { name: 'Clear all' }).click()
     await expect(shots(page)).toHaveCount(0)
   })
+
+  test('downloads a clean re-encoded JPEG and opens the prefilled training-photo GitHub form', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { openedUrls: string[] }
+      w.openedUrls = []
+      window.open = ((url?: string | URL) => {
+        if (url) w.openedUrls.push(String(url))
+        return null
+      }) as typeof window.open
+    })
+    const c = await openSheet(page)
+    const pngBase64 = await page.evaluate(async () => {
+      const cv = new OffscreenCanvas(400, 300)
+      const g = cv.getContext('2d') as OffscreenCanvasRenderingContext2D
+      g.fillStyle = '#ece9e1'
+      g.fillRect(0, 0, 400, 300)
+      const bytes = new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer())
+      let s = ''
+      for (const x of bytes) s += String.fromCharCode(x)
+      return btoa(s)
+    })
+    await page.locator('.target-toolbar input[type=file]:not([capture])').setInputFiles({
+      name: 'range-target.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(pngBase64, 'base64'),
+    })
+    await expect(page.locator('.target-canvas image')).toBeVisible()
+
+    // calibrate scale with a two-point line reference so shots can be placed on the photo
+    await page.getByRole('button', { name: 'Calibrate' }).click()
+    await page.getByRole('textbox', { name: 'Known length (mm)', exact: true }).fill('100')
+    await page.getByRole('button', { name: 'Mark on photo' }).click()
+    await page.mouse.click(c.x - 50, c.y)
+    await page.mouse.click(c.x + 50, c.y)
+    await expect(page.getByRole('textbox', { name: /^Line \d+ \(mm\)$/ })).toHaveValue('100')
+    await page.keyboard.press('Escape')
+
+    // place two shots on the calibrated photo
+    await page.locator('.target-canvas svg').focus()
+    await page.keyboard.press('a')
+    await page.mouse.click(c.x - 20, c.y - 10)
+    await page.mouse.click(c.x + 20, c.y + 10)
+    await expect(shots(page)).toHaveCount(2)
+
+    await page.getByRole('button', { name: 'Export' }).click()
+    const [dl] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('menuitem', { name: 'Send for training' }).click(),
+    ])
+    expect(dl.suggestedFilename()).toMatch(/-training\.jpg$/)
+    const chunks = await (await dl.createReadStream()).toArray()
+    const bytes = Buffer.concat(chunks)
+    // JPEG SOI marker confirms canvas re-encoding
+    expect(bytes[0]).toBe(0xff)
+    expect(bytes[1]).toBe(0xd8)
+
+    const opened = await page.evaluate(() => (window as unknown as { openedUrls: string[] }).openedUrls)
+    expect(opened).toHaveLength(1)
+    const u = new URL(opened[0] ?? '')
+    expect(u.pathname).toMatch(/\/issues\/new$/)
+    expect(u.searchParams.get('template')).toBe('training-photo.yml')
+    const rawJson = (u.searchParams.get('shots') ?? '').replace(/^```json\n|\n```$/g, '')
+    const payload = JSON.parse(rawJson) as {
+      version: number
+      image: { width: number; height: number }
+      shots: unknown[]
+    }
+    expect(payload.version).toBe(1)
+    expect(payload.image).toEqual({ width: 400, height: 300 })
+    expect(payload.shots).toHaveLength(2)
+  })
 })

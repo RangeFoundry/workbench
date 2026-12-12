@@ -191,6 +191,7 @@ export function useHoleDetection({
 }) {
   const { i18n } = useLingui()
   const [proposals, setProposals] = useState<EditorProposal[]>([])
+  const [rawProposals, setRawProposals] = useState<readonly HoleProposal[]>([])
   /** Regions too large to count: the user places their shots by hand; no statistic sees them. */
   const [flagged, setFlagged] = useState<FlaggedRegion[]>([])
   const [progress, setProgress] = useState<number>()
@@ -260,6 +261,7 @@ export function useHoleDetection({
   useEffect(() => {
     stop()
     setProposals([])
+    setRawProposals([])
     setFlagged([])
     setFound(undefined)
     setQuality(undefined)
@@ -283,6 +285,7 @@ export function useHoleDetection({
   useEffect(() => {
     stop()
     setProposals([])
+    setRawProposals([])
     setFlagged([])
     setFound(undefined)
     setTargetSource(undefined)
@@ -445,6 +448,7 @@ export function useHoleDetection({
     runScale.current = pxPerM
     runMeasured.current = measuredHole
     setProposals(unsure)
+    setRawProposals(m.proposals)
     setFlagged(m.flagged)
     setResult(true)
     // a tap on the photo adds a missed hole
@@ -1088,7 +1092,7 @@ export function useHoleDetection({
         }
       : undefined
 
-  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded, openTarget }
+  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded, openTarget, rawProposals }
 }
 
 /** The caliber classes of the group's target with the user's own cartridges, and the class picked; `classes` is undefined while they load. */
