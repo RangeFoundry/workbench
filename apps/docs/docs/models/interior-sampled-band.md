@@ -65,7 +65,7 @@ With $p$ = 0.05, 0.5 and 0.95 these are the reported `p05`, `p50` and `p95`. The
 
 Code: `packages/use-cases/src/interior-schema.ts`, `samplingDefaults`; `packages/use-cases/src/tasks.ts`, `runners`.
 
-The workbench asks for the band of the step it shows first, in a second request after the result. It shows the 5th to 95th percentile of the pressure and of the velocity in place of the corner-case range, and the line "Velocity {low} to {high} {unit}. 5th to 95th percentile, input tolerances only." After an over-budget run the line reads "Sampled bands over budget: corner-case range shown." and the pressure shows the corner-case range. The velocity has no corner-case range, so it shows no band then. The limit check compares the corner-case range with the limit in every case. Printed pages and downloaded files carry no such line.
+The workbench does not ask for the band. Each step shows one pressure range, the [corner-case range](interior-pressure-range.md) that the limit check reads.
 
 ## Symbols
 
@@ -91,7 +91,7 @@ The workbench asks for the band of the step it shows first, in a second request 
 - Model error is not part of the band: the band of an input that the model gets wrong is wrong as well.
 - Inputs without a tolerance do not move. The seating depth changes the chamber volume and the bullet travel and has no tolerance of its own.
 - The band is not a confidence interval and not a statement about a real load.
-- A ladder request takes no sampling. The workbench shows the sampled band of the step shown first; another step of a ladder shows the corner-case range.
+- A ladder request takes no sampling.
 - The variation of real loads and the held-out error of the model, which the band leaves out: [How close a result is](../how-close.md).
 
 ## Sources

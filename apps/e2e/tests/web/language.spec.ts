@@ -112,10 +112,6 @@ test('the workbench in German after the fixture load run has no axe finding', as
   await runSavedLoad(page)
   await showGerman(page)
   await expect(page.getByRole('tab', { name: 'Leiter', exact: true })).toBeVisible()
-  // the sampled band's note follows the result
-  await expect(page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ })).toBeAttached({
-    timeout: 10_000,
-  })
   await page.waitForLoadState('networkidle')
   expect(await problems(page, 'workbench in German')).toEqual([])
 })

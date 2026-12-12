@@ -5,7 +5,7 @@ import type { InteriorResponse } from './api-types.ts'
 import { toCsv } from './csv.ts'
 import type { PlaybackSample } from './playback.ts'
 import { formatQuantity, lengthText, msText, type UnitSystem } from './units.ts'
-import { percentOfPressureLimit, resultBand } from './workbench.ts'
+import { percentOfPressureLimit } from './workbench.ts'
 
 type T = Translator['t']
 
@@ -47,7 +47,6 @@ export function curvesCsv(points: readonly PlaybackSample[], mass: number, syste
 export function resultsCsv(body: InteriorResponse, charge: number, system: UnitSystem, t: T) {
   const r = body.result
   const range = body.pressureRange
-  const band = resultBand(body)
   const ofMax = percentOfPressureLimit(r.peakBreechPressure, body.limits)
   const unit = (q: 'pressure' | 'velocity' | 'energy' | 'charge') => system[q].symbol
   const value = (q: 'pressure' | 'velocity' | 'energy' | 'charge', si: number) => plain(formatQuantity(q, system, si))
@@ -61,12 +60,6 @@ export function resultsCsv(body: InteriorResponse, charge: number, system: UnitS
     ...(range.complete
       ? []
       : [[t('Range cases not computed'), range.cases.filter((c) => c.maxPressure === null).length, '']]),
-    ...(band.sampled
-      ? [
-          [t('5th percentile'), value('pressure', band.pressure.low), unit('pressure')],
-          [t('95th percentile'), value('pressure', band.pressure.high), unit('pressure')],
-        ]
-      : []),
     ...(ofMax ? [[t('Percent of maximum'), plain(formatNumber(ofMax.percent, 0)), '%']] : []),
     [t('Peak pressure time'), ms(r.maxPressureTime), 'ms'],
     [t('Peak pressure travel'), length(r.maxPressureTravel), system.length.symbol],

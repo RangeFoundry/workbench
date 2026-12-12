@@ -1,14 +1,12 @@
 import { expect, type Page, test } from '@playwright/test'
 import { choosePreset, storeUnits } from './units.ts'
 import { loadForm, openMore } from './workbench.ts'
-import { runSavedLoad } from './workbench-run.ts'
+import { runSavedLoad, runSettled } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
 const notes = (page: Page) => page.locator('.result-notes')
 const list = (page: Page) => page.locator('.result-notes-list')
-// the sampled band's note belongs to the step shown first
-const band = (page: Page) => list(page).locator('li', { hasText: /(Velocity|Sampled)/ })
 
 /** Where the content below the notes starts: the ladder strip and the result tabs, unrounded. */
 const below = (page: Page) =>
@@ -27,7 +25,6 @@ test('the line counts the notes, Show opens every one in the page with no box th
   await runSavedLoad(page)
   await page.getByRole('tab', { name: 'Results', exact: true }).click()
   const items = list(page).locator('li[data-kind]')
-  await expect(band(page)).toHaveCount(1, { timeout: 10_000 })
   const count = await items.count()
   expect(count).toBeGreaterThan(0)
   // the count and the most important entry for screen readers
@@ -64,17 +61,17 @@ test('the line counts the notes, Show opens every one in the page with no box th
   await form.getByLabel(/^Step size/).press('Control+Enter')
   const steps = page.locator('.ladder-cells .ladder-cell')
   await expect(steps).toHaveCount(5, { timeout: 15_000 })
-  await expect(band(page)).toHaveCount(1, { timeout: 10_000 })
+  await runSettled(page)
   const before = await below(page)
   expect(before.every((top) => typeof top === 'number')).toBe(true)
 
-  // another step has no band: its note goes, nothing moves
+  // another step and back: nothing moves
   const shown = await steps.evaluateAll((cells) => cells.findIndex((c) => c.hasAttribute('data-selected')))
   await steps.nth(shown === 0 ? 1 : 0).click()
-  await expect(band(page)).toHaveCount(0)
+  await expect(steps.nth(shown === 0 ? 1 : 0)).toHaveAttribute('data-selected')
   expect(await below(page)).toEqual(before)
   await steps.nth(shown).click()
-  await expect(band(page)).toHaveCount(1)
+  await expect(steps.nth(shown)).toHaveAttribute('data-selected')
   expect(await below(page)).toEqual(before)
 
   // an input change marks the result stale
@@ -82,8 +79,8 @@ test('the line counts the notes, Show opens every one in the page with no box th
   await expect(page.getByText('Inputs changed', { exact: true }).first()).toBeAttached()
   expect(await below(page)).toEqual(before)
 
-  // the units of the notes change with the preset
+  // a change of the units
   await choosePreset(page, 'US customary')
-  await expect(band(page)).toContainText(/ft\/s|Sampled/)
+  await expect(page.locator('.readouts').first()).toContainText('ft/s')
   expect(await below(page)).toEqual(before)
 })

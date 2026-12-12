@@ -184,7 +184,7 @@ export function peakFacts(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSyst
     .join(' ')
 }
 
-/** The print's pressure range: the corner-case range (`resultBand` of a print), named, with its unit. */
+/** The print's pressure range: the corner-case range, named, with its unit. */
 const printedRange = (range: { low: number; high: number }, system: UnitSystem, t: Translator['t']) =>
   t('Corner-case range, input tolerances: {low} to {high} {unit}', {
     low: formatQuantity('pressure', system, range.low),

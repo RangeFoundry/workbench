@@ -241,46 +241,5 @@ export function shownWarnings(
   })
 }
 
-/** Peak pressure (Pa) and muzzle velocity (m/s): 5th to 95th percentile of the sampled band, else the corner cases; `cornerOnly` so a print does not depend on sampling. */
-export function resultBand(body: InteriorResponse, cornerOnly = false) {
-  const { sampled, pressureRange: range } = body
-  const sample = sampled?.status === 'sampled' && !cornerOnly ? sampled : undefined
-  return {
-    sampled: sample !== undefined,
-    pressure: sample?.pressure
-      ? { low: sample.pressure.p05, high: sample.pressure.p95 }
-      : { low: range.lowPressure, high: range.highPressure },
-    velocity: sample?.velocity && { low: sample.velocity.p05, high: sample.velocity.p95 },
-  }
-}
-
-/** What the sampled band of a result says: its reach, or why the corner-case range stands in (shown instead); undefined without one. */
-export function bandNotice(sampled: InteriorResponse['sampled'], t: Translator['t']): string | undefined {
-  if (sampled === undefined) return
-  if (sampled.status === 'sampled') return t('input tolerances only')
-  return t(
-    {
-      overBudget: msg('over budget'),
-      invalid: msg('no valid draw'),
-      failed: msg('not finished'),
-    }[sampled.status],
-  )
-}
-
-/** Undefined without a sampling answer. */
-export function bandLine(body: InteriorResponse, system: UnitSystem, t: Translator['t']): string | undefined {
-  const notice = bandNotice(body.sampled, t)
-  if (notice === undefined) return
-  const { velocity } = resultBand(body)
-  if (!velocity) return t('Sampled bands {notice}: corner-case range shown.', { notice })
-  const v = (si: number) => formatQuantity('velocity', system, si)
-  return t('Velocity {low} to {high} {unit}. 5th to 95th percentile, {notice}.', {
-    low: v(velocity.low),
-    high: v(velocity.high),
-    unit: system.velocity.symbol,
-    notice,
-  })
-}
-
 /** The API's largest tolerance of the chamber volume (`packages/use-cases/src/interior-schema.ts`); a wider volume estimate is capped at it. */
 export const maxVolumeFraction = 0.2

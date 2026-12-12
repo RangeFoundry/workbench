@@ -23,7 +23,6 @@ import type { CapacityRule } from '../lib/volume-tolerance.ts'
 import { type WarningField, warningField } from '../lib/warning-field.ts'
 import { sayLingui } from '../lib/wording.ts'
 import {
-  bandLine,
   bulletLeadTime,
   mainStep,
   percentOfPressureLimit,
@@ -350,7 +349,6 @@ export function resultNotes(
   i18n: I18n = linguiOf('en'),
 ): ResultNote[] {
   const { ratio } = derived(ok, t)
-  const band = bandLine(ok.body, system, t)
   const fill = !ok.powderChosen ? 'powder' : !ok.bulkDensity ? 'density' : 'volume'
   const designs = [
     ok.cartridgeDesign &&
@@ -446,7 +444,6 @@ export function resultNotes(
           },
         ]
       : []),
-    ...(band ? [{ kind: 'note' as const, line: band }] : []),
   ]
   return noteKinds.flatMap((kind) => notes.filter((n) => n.kind === kind))
 }

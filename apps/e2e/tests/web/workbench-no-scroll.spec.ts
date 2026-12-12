@@ -74,10 +74,6 @@ for (const [width, height, shown] of [
       await page.setViewportSize({ width, height })
       await runSavedLoad(page)
       if (ladder) await runLadder(page, ladder[0], ladder[1])
-      // the sampled band and its note follow the result
-      await expect(page.locator('.result-notes-list li', { hasText: /(Velocity|Sampled)/ })).toBeAttached({
-        timeout: 10_000,
-      })
       await expect.poll(() => besidesInspector(page)).toEqual([])
       expect(await cut(page)).toEqual([])
     })
@@ -91,9 +87,6 @@ for (const [state, ladder] of [states[0], states[1]])
     if (ladder) await runLadder(page, ladder[0], ladder[1])
     await showGerman(page)
     await expect(page.locator('.readouts dt', { hasText: 'Ladedichte' }).first()).toBeVisible()
-    await expect(page.locator('.result-notes-list li', { hasText: /(Geschwindigkeit|Stichprobe)/ })).toBeAttached({
-      timeout: 10_000,
-    })
     await expect.poll(() => besidesInspector(page)).toEqual([])
     expect(await cut(page)).toEqual([])
   })
