@@ -68,13 +68,16 @@ export function givenKeys(values: Record<string, number | undefined>, g: Givers)
   return given
 }
 
+/** Whether the user measured a capacity or it came from a link or a shared record. */
+type CapacityOrigin = 'user' | 'shared'
+
 /** The grams of a measured capacity as the schema stores it, rounded like every stored value. */
 const gramsOf = (m3: number) => Number(waterGrams(m3).toPrecision(12))
 
-/** `m3` is the water to the mouth, m³; a UUID v8 from both, so one measurement is one record and a changed value a new one that older loads keep. */
-export function measuredCapacityId(cartridge: string, m3: number): string {
+/** `m3` is the water to the mouth, m³; a UUID v8 from both and the origin, so one measurement is one record, a changed value a new one that older loads keep, and a shared capacity never replaces the user's own. */
+export function measuredCapacityId(cartridge: string, m3: number, origin: CapacityOrigin = 'user'): string {
   let [a, b, c, d] = [1779033703, 3144134277, 1013904242, 2773480762]
-  for (const ch of `${cartridge}|${gramsOf(m3)}`) {
+  for (const ch of `${cartridge}|${gramsOf(m3)}${origin === 'user' ? '' : `|${origin}`}`) {
     const k = ch.codePointAt(0) ?? 0
     a = b ^ Math.imul(a ^ k, 597399067)
     b = c ^ Math.imul(b ^ k, 2869860233)
@@ -89,13 +92,14 @@ export function measuredCapacityId(cartridge: string, m3: number): string {
 }
 
 /** The reference a load keeps for the measured capacity `m3` of `cartridge`. */
-export const measuredCapacityRef = (cartridge: string, m3: number) => `user:${measuredCapacityId(cartridge, m3)}`
+export const measuredCapacityRef = (cartridge: string, m3: number, origin: CapacityOrigin = 'user') =>
+  `user:${measuredCapacityId(cartridge, m3, origin)}`
 
-/** Water capacity in g; a record of another cartridge is no capacity of this load. */
-export function capacityOfRecord(raw: unknown, cartridge: string): number | undefined {
+/** Water capacity in g, and whether someone else measured it (a shared record); a record of another cartridge is no capacity of this load. */
+export function capacityOfRecord(raw: unknown, cartridge: string): { grams: number; shared: boolean } | undefined {
   const r = userRecord.safeParse(raw)
   return r.success && r.data.kind === 'caseCapacity' && r.data.data.cartridge === cartridge
-    ? r.data.data.waterCapacity.value
+    ? { grams: r.data.data.waterCapacity.value, shared: r.data.data.origin !== 'user' }
     : undefined
 }
 
@@ -108,15 +112,15 @@ export function savedCapacityRef(
   return measured ?? asked ?? chosen
 }
 
-/** The user record of the measured capacity `m3` of `cartridge`, stored when the load is saved. */
-export function capacityRecord(cartridge: string, m3: number, now: Date): UserRecord {
+/** The user record of the measured capacity `m3` of `cartridge`, stored when the load is saved; `shared` when it came from a link or a shared record. */
+export function capacityRecord(cartridge: string, m3: number, now: Date, origin: CapacityOrigin = 'user'): UserRecord {
   const value = gramsOf(m3)
   return {
     kind: 'caseCapacity',
-    id: measuredCapacityId(cartridge, m3),
+    id: measuredCapacityId(cartridge, m3, origin),
     name: `${value} g`,
     saved: now.toISOString(),
-    data: { origin: 'user', cartridge, waterCapacity: { value } },
+    data: { origin, cartridge, waterCapacity: { value } },
   }
 }
 

@@ -42,10 +42,10 @@ Writes of the firearm record that move its `saved` time:
 
 Places that create a session:
 
-| Place                                | Save moment                                                                                                                                                                                   | Shots known                               |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Range page (`use-range-mode.ts`)     | none: each shot is written as it is entered, the session is linked to the load at the first shot, and every tab and reload of the same load and day writes the same record (`rangeSessionId`) | the shots of the strings so far           |
-| Measurements tab, a chronograph file | one, when the read file is saved                                                                                                                                                              | the shots of the strings mapped to a load |
+| Place                                | Save moment                                                                                                                                                                 | Shots known                               |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Range page (`use-range-mode.ts`)     | none: each shot is written to the load's ladder step as it is entered, and every tab and reload of the same load and day counts it under the same reference (`rangeDayRef`) | the shots of the strings so far           |
+| Measurements tab, a chronograph file | one, when the read file is saved                                                                                                                                            | the shots of the strings mapped to a load |
 
 Verdicts: age option 1 (no date) and option 2 (save time) fail the accept rule; option 3 (a date beside the count) passes. Update B passes the gate (one click, the number prefilled), with an explicit action on the range page in place of a save prompt.
 
@@ -68,8 +68,8 @@ analytic. A review of the repository's schema and web app; no measured data, no 
 - `packages/schema/src/firearm.ts` (`roundCount`, `noteAtRoundCount`).
 - `packages/schema/src/user-data.ts` (`saved`, `imported.day`).
 - `packages/schema/src/load.ts` (`roundCount` of a session snapshot).
-- `apps/web/src/lib/range-entry.ts` (`rangeSessionId`, `withSession`).
-- `apps/web/src/components/use-range-mode.ts` (each shot written, the session linked at the first shot).
+- `apps/web/src/lib/range-loads.ts` (`rangeDayRef`, `roundOfferOf`, `addDayRounds`: the rounds of a range day added to the count).
+- `apps/web/src/components/use-range-mode.ts` (each shot written to the load's ladder step as it is entered).
 - `apps/web/src/lib/truing-session.ts` (`withTruing`, which saves the firearm).
 - `apps/web/src/components/measurements.tsx` and `apps/web/src/lib/measurements.ts` (a chronograph file saved as a session).
 - `apps/web/src/components/firearm-editor.tsx` and `apps/web/src/components/firearm-data-card.tsx` (where the count shows).

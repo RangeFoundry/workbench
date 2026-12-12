@@ -102,6 +102,8 @@ test('at 1100 x 800 only the inputs column of the workbench scrolls, not the pag
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1100, height: 800 })
   await runSavedLoad(page)
+  // the chart and its key load after the result and take the column's last free height
+  await expect(page.getByRole('button', { name: 'Chart data' })).toBeVisible()
   await expect.poll(() => overflowing(page)).toEqual([expect.stringMatching(/ workspace-inputs v$/)])
   expect(await cut(page)).toEqual([])
 })

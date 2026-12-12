@@ -70,7 +70,7 @@ analytic. A review of the repository's schema and web app; no measured data and 
 - `apps/web/src/lib/your-data.ts` (the counts per kind).
 - `apps/web/src/lib/range-card.ts` (the printed range card).
 - `apps/web/src/lib/csv.ts` (CSV output).
-- `apps/web/src/lib/range-entry.ts` (the round count kept with each session).
+- `apps/web/src/lib/range-loads.ts` (the round count kept with each range day).
 
 ## Confidence
 

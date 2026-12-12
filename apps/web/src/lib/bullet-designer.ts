@@ -13,6 +13,7 @@ import { untranslated } from '../i18n/number.ts'
 import type { Translator } from '../i18n/translate.ts'
 import englishMessages from '../locales/en/lib/bullet-designer.json' with { type: 'json' }
 import { computedBulletRows } from './bullet.ts'
+import { type Confidence, photoConfidence, recordConfidence, typedConfidence } from './confidence.ts'
 import { fieldError } from './field-error.ts'
 import { close, type FieldSpec, type Fields, type FieldValue, fieldOf, siToStored, storedToSi } from './field-spec.ts'
 import { designReduce, editHistory, type History as H, historyOf, pushHistory } from './history.ts'
@@ -136,6 +137,8 @@ interface Origin {
   manufacturer: string
   name: string
   si: Record<string, number | undefined>
+  /** The confidence class of each value from the record's sources. */
+  confidence: Record<string, Confidence | undefined>
   choices: Choices
 }
 
@@ -204,7 +207,21 @@ function originOf(r: Bullet, names: ManufacturerNames): Origin {
     manufacturer: `catalogue:${r.manufacturer}`,
     name: r.name,
     ...valuesOf(r),
+    confidence: Object.fromEntries(
+      designerSpecs.map((s) => [s.key, recordConfidence(r, s.key, names.get(r.manufacturer))]),
+    ),
   }
+}
+
+/** A field's confidence class: measured from the photo is low, the base record's value has its class, any other value is the user's own; none while empty. */
+export function fieldConfidence(design: Design, s: DesignerSpec): Confidence | undefined {
+  const si = design.fields[s.key]?.si
+  if (si === undefined) return undefined
+  const photo = design.photo?.values[s.key as keyof NonNullable<Design['photo']>['values']]
+  if (photo && close(storedToSi(stored(s), photo.value), si)) return photoConfidence
+  const base = design.origin?.si[s.key]
+  if (base !== undefined && close(base, si)) return design.origin?.confidence[s.key]
+  return typedConfidence
 }
 
 /** The design of a catalogue record, every stored value from the catalogue; `names` title it. */

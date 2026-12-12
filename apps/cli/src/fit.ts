@@ -3,7 +3,7 @@ import { compareKeys, fromSi, type Powder, toSi } from '@rangefoundry/schema'
 import { InputError, nth, percentile as sortedPercentile } from '@rangefoundry/statistics'
 import { DataError, Refusal } from './errors.ts'
 import { type InteriorModel, loadOf, outcomes, predict, printedStructure } from './evaluate.ts'
-import type { Records } from './records.ts'
+import { type Records, withoutEstimates } from './records.ts'
 import type { Row } from './rows.ts'
 import { type Split, splitOf } from './split.ts'
 import { percentile } from './stats.ts'
@@ -854,4 +854,20 @@ export function withFit(
     }
   }
   return { ...records, powders }
+}
+
+/** `records` with the burn coefficients fitted under `model` to the training rows of `rows`; a powder `held` names that the fit has no value for counts as not fitted, so record values never stand in. */
+export function fittedOn(
+  rows: readonly Row[],
+  records: Records,
+  model: InteriorModel,
+  { velocitySigma, held = [] }: { velocitySigma: number; held?: readonly Row[] | undefined },
+) {
+  const fit = fitPowders(rows, withoutEstimates(records), model, { velocitySigma })
+  const unnamed = held.flatMap((r) => (Object.hasOwn(fit.powders, r.powder) ? [] : [r.powder]))
+  const notFitted = {
+    ...Object.fromEntries(unnamed.map((id) => [id, 'noUsableRow' as const])),
+    ...fit.notFitted,
+  }
+  return withFit(records, { powders: fit.powders, notFitted })
 }
