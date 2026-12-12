@@ -794,10 +794,10 @@ td.nowrap {
   }
 }
 
-/* Data at the first row's end, beside the slow-down, so a phone's key ends on text */
+/* Animate and Data at the first row's end, over two columns so they share one line, and a phone's key ends on text */
 .chart-key .chart-data {
   grid-row: 1;
-  grid-column: -2 / -1;
+  grid-column: span 2 / -1;
   justify-self: end;
 }
 
