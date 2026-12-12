@@ -2,10 +2,11 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { interior } from '@rangefoundry/ballistics'
 import { describe, expect, it } from 'vitest'
-import { harness, reasonsOf } from '../scripts/harness.mts'
+import { harness, reasonsOf, scoreSource } from '../scripts/harness.mts'
 import { loadModel } from '../src/model.ts'
-import type { SourceClass } from '../src/rows.ts'
+import { readRows, type SourceClass } from '../src/rows.ts'
 import { recordRoots, records, rowsCsv, type Spec, writeRows } from './fixture.ts'
 
 const fixture = (name: string) => join(import.meta.dirname, 'fixtures', name)
@@ -125,6 +126,14 @@ const groups = (independent: number) =>
     all: group(0.02, 0.01),
     bySourceClass: { 'maker-tested': group(0.02, 0.01), independent: group(0.02, independent) },
   }) as unknown as Parameters<typeof reasonsOf>[1]
+
+describe('scoreSource', () => {
+  it('fits without the held-out source, so a powder only it names has no value', () => {
+    const fold = scoreSource(readRows(rows).rows, records, interior, 'table-e')
+    expect(fold.refused).toBe(false)
+    expect(fold.scored.map((o) => o.prediction)).toEqual([{ reason: 'noPowderModel' }, { reason: 'noPowderModel' }])
+  })
+})
 
 describe('reasonsOf', () => {
   it('counts a gain only where it holds on maker-tested and on independent', () => {
