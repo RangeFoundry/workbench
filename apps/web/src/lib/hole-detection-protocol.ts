@@ -24,10 +24,14 @@ export type Photo = {
 }
 
 type Search = {
-  /** The marked region; absent: the target face, else the target the module finds in the whole turned photo. */
+  /** The marked region; absent: the paper the module finds in the whole turned photo. */
   region?: Point[]
-  /** The face recognized or chosen: its outline is the region and its black area the background. */
+  /** The face recognized or chosen: the print filters and the black area as background. */
   face?: FaceGeometry
+  /** The face is one of several on the sheet: its outline is the region, so their holes stay out. */
+  faceOnly?: boolean
+  /** A sheet of several faces placed whole: a hole far from the others is a shot. */
+  fliers?: boolean
   pxPerM: number
   /** Expected hole diameter, m. */
   holeDiameter: number

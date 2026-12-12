@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { defined } from '../../../web/test/defined.ts'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openMore, openSavedLoad } from './workbench.ts'
@@ -53,7 +53,7 @@ test('a saved load reopens with every field as it was and nothing unsaved', asyn
       .getByRole('textbox')
       .evaluateAll((els) => els.map((e) => [e.getAttribute('aria-label') ?? '', (e as HTMLInputElement).value]))
   const before = await values()
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(async () => (await storedLoads(page)).length).toBe(1)
 
@@ -69,7 +69,7 @@ test('a saved load reopens with every field as it was and nothing unsaved', asyn
   expect(data).not.toHaveProperty('capacity')
 
   await page.goto('./workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect.poll(values).toEqual(before)
@@ -119,7 +119,7 @@ test('a diameter and length typed over the bullet record are saved as typed valu
     .toBe(true)
   const values = () => form.getByRole('textbox').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
   const before = await values()
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(async () => (await storedLoads(page)).length).toBe(1)
   const { name, data } = defined((await storedLoads(page))[0])
@@ -129,7 +129,7 @@ test('a diameter and length typed over the bullet record are saved as typed valu
   expect(overrides).not.toHaveProperty('bulletBcG7')
 
   await page.goto('./workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect.poll(values).toEqual(before)
@@ -158,7 +158,7 @@ test('a load of records keeps the charge, the travel and the start pressure of a
   const values = () => form.getByRole('textbox').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
   const before = await values()
   expect(before).toContain('10.89')
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect.poll(async () => (await storedLoads(page)).length).toBe(1)
   const { name, data } = defined((await storedLoads(page))[0])
   // without a firearm a rifle cartridge assumes a rifle barrel: jacketed 29.2 MPa, saved as a value marked as a default
@@ -169,7 +169,7 @@ test('a load of records keeps the charge, the travel and the start pressure of a
   expect(data.charge).toEqual({ value: 2.4 })
 
   await page.goto('./workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   await expect.poll(values).toEqual(before)
@@ -190,7 +190,7 @@ test('the file downloaded for the API runs through the load file route and the s
   await loadForm(page)
     .getByRole('textbox', { name: /^Charge mass/ })
     .fill('2.45')
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   const download = page.waitForEvent('download')
   await page.getByRole('menuitem', { name: 'Download for the API' }).click()
   const file = JSON.parse(await readFile(await (await download).path(), 'utf8'))
@@ -199,7 +199,7 @@ test('the file downloaded for the API runs through the load file route and the s
   expect(res.status(), await res.text()).toBe(200)
   expect((await res.json()).summary.peakPressure).toBeGreaterThan(0)
 
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(async () => (await storedLoads(page)).length).toBe(1)
   const { data } = defined((await storedLoads(page))[0])

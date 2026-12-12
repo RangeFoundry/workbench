@@ -105,3 +105,5 @@ const autoRun = storedChoice(
 export const readAutoRun = autoRun.read
 
 export const storeAutoRun = autoRun.set
+
+export const subscribeAutoRun = autoRun.subscribe

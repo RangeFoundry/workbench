@@ -493,7 +493,7 @@ interface FamilyChoice {
 }
 
 /** What a fit of the powders gives: the fitted values, the powders not fitted, and what each option chose. */
-interface PowdersFit {
+export interface PowdersFit {
   powders: Record<string, PowderFitValue>
   notFitted: Record<string, NotFitted>
   exponent?: FamilyChoice
@@ -529,6 +529,8 @@ interface PowdersFitOptions {
   energy?: 'prior' | 'family' | undefined
   /** The splits whose rows are fitted; default `training`. */
   splits?: readonly Split[] | undefined
+  /** Without `energy` `prior`: the powders fitted, of those the rows name; default all. The energy priors still come from all. */
+  powders?: readonly string[] | undefined
 }
 
 /** The burn coefficient of each powder with interior parameters the rows name, fitted under `model` to its training rows that model can run, velocities corrected to the muzzle; `velocitySigma` is a fraction of the velocity; `exponent` `family` fits each at the pressure exponent its family chooses; with `pressureSigma`, a fraction of the pressure, the printed pressures over the factor of their key of `pressureFactor` (default the basis) join a second fit; `energy` `prior` takes each powder's energy from its prior impetus, `family` fits it under the prior of {@link familyEnergyPriors}. */
@@ -584,6 +586,10 @@ function usedAndIds(rows: readonly Row[], records: Records, model: InteriorModel
   return { used, ids }
 }
 
+/** The ids of `ids` among `powders`, all without it. */
+const only = (ids: readonly string[], powders: readonly string[] | undefined) =>
+  powders ? ids.filter((id) => powders.includes(id)) : ids
+
 /** As {@link fitPowders}, at the energies of `records`, or from them under the family prior with `energy` `family`. */
 function fitAtRecordEnergy(
   rows: readonly Row[],
@@ -594,11 +600,13 @@ function fitAtRecordEnergy(
   const { used, ids } = usedAndIds(rows, records, model, options.splits ?? ['training'])
   const energy = options.energy === 'family' ? familyEnergyPriors(ids, used, records) : undefined
   const run = { model, velocitySigma: options.velocitySigma, energy: energy?.priors }
-  const fitAt = (more: Pick<FitRun, 'exponentOf' | 'pressure'> = {}) => fitEach(ids, used, records, { ...run, ...more })
+  const fitted = only(ids, options.powders)
+  const fitAt = (more: Pick<FitRun, 'exponentOf' | 'pressure'> = {}) =>
+    fitEach(fitted, used, records, { ...run, ...more })
   // the family choice reads velocities only, so pressure rows move burn coefficients, not exponents
   const family =
     options.exponent === 'family'
-      ? exponentChoice(ids, records, options.family, (exponentOf) => fitAt({ exponentOf }))
+      ? exponentChoice(fitted, records, options.family, (exponentOf) => fitAt({ exponentOf }))
       : undefined
   const velocities = fittedAndNot(family?.fits ?? fitAt())
   const choices = {

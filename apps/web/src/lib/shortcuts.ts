@@ -56,6 +56,30 @@ const table = {
     keys: ['mod+P'],
     fields: true,
   },
+  addShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.addShots', message: 'Add shots' },
+    keys: ['a'],
+  },
+  moveShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.moveShots', message: 'Move shots' },
+    keys: ['m'],
+  },
+  deleteShots: {
+    action: /*i18n*/ { id: 'shortcuts.action.deleteShots', message: 'Delete shots' },
+    keys: ['d'],
+  },
+  prevStep: {
+    action: /*i18n*/ { id: 'shortcuts.action.prevStep', message: 'Previous ladder step' },
+    keys: ['['],
+  },
+  nextStep: {
+    action: /*i18n*/ { id: 'shortcuts.action.nextStep', message: 'Next ladder step' },
+    keys: [']'],
+  },
+  keepBaseline: {
+    action: /*i18n*/ { id: 'shortcuts.action.keepBaseline', message: 'Keep as baseline' },
+    keys: ['b'],
+  },
 } satisfies Record<string, Shortcut>
 
 export type ShortcutId = keyof typeof table
@@ -102,6 +126,12 @@ const hits = (k: string, e: KeyboardEvent) => {
   return hit
 }
 
-/** A single-character key matches only without Ctrl, Meta or Alt. */
+/** A single-character key matches without Ctrl or Meta; punctuation keys also allow AltGr (Alt or Ctrl+Alt). */
 export const shortcutMatches = (id: ShortcutId, e: KeyboardEvent) =>
-  keysOf(id).some((k) => (k.length === 1 ? e.key === k && !e.ctrlKey && !e.metaKey && !e.altKey : hits(k, e)))
+  keysOf(id).some((k) => {
+    if (k.length !== 1) return hits(k, e)
+    if (e.key.toLowerCase() !== k || e.metaKey) return false
+    const plain = !e.ctrlKey && !e.altKey
+    const altGr = !/^[a-z]$/.test(k) && e.altKey
+    return plain || altGr
+  })

@@ -49,7 +49,7 @@ test('keeps the draft in the browser, reopens it and offers the face in the shot
   await expect(page.getByText('Saved in this browser')).toBeVisible()
   await gotoHydrated(page, '/targets/designer')
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('')
-  await page.getByRole('button', { name: 'Open' }).click()
+  await page.getByRole('button', { name: 'File' }).click()
   await page.getByRole('menuitem', { name: /Saved target designs/ }).click()
   await page.getByRole('button', { name: 'Club face', exact: true }).click()
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Club face')

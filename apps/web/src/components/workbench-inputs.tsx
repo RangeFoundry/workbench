@@ -90,7 +90,7 @@ import { untypedLines } from './untyped-values.tsx'
 import { useCompleteOnly } from './use-complete-only.ts'
 import { type DragModel, useDragModel } from './use-drag-model.ts'
 import { useManufacturerNames } from './use-manufacturer-names.ts'
-import { setMoreOpen, useMoreOpen, useShowAllFields } from './use-more-fields.ts'
+import { setMoreOpen, useExpertMode, useMoreOpen } from './use-more-fields.ts'
 import { ChargeTargetOpen, useLoad, useResult } from './workbench-context.ts'
 import { CartridgeFigure } from './workbench-figure.tsx'
 import { isPreviewKey, notReached, type Outcome } from './workbench-outcome.ts'
@@ -180,11 +180,15 @@ export const firearmMassSpec = {
   },
   quantity: 'firearmMass',
   positive: true,
+  min: 0,
 } as const satisfies FieldSpec
 
 /** One flow in this order, the DOM's order too, so Tab follows the screen; below 75em the cartridge figure ends it, from 75em it is the result tab Cartridge (`FigureTab`). */
-const panelOrder: InputPanel[] = ['cartridge', 'firearm', 'bullet', 'powder']
-const phoneFilledOrder: InputPanel[] = ['powder', 'cartridge', 'firearm', 'bullet']
+const panelOrder: Block[] = ['cartridge', 'firearm', 'bullet', 'length', 'powder', 'charge']
+const phoneFilledOrder: Block[] = ['charge', 'powder', 'cartridge', 'firearm', 'bullet', 'length']
+
+/** The cards, and the bullet length and the charge mass in blocks of their own (owner rule). */
+type Block = InputPanel | 'length' | 'charge'
 
 /** The desktop frame: the cards in the inspector column, the cartridge figure in the result tab Cartridge (`panelOrder`). */
 export const inspectorFrame = '(width >= 75em)'
@@ -193,7 +197,7 @@ export const shortFrame = '(width >= 75em) and (height < 50em)'
 const panelTitles: Record<InputPanel, Message> = {
   cartridge: msg('Cartridge'),
   bullet: msg('Bullet'),
-  powder: msg('Powder and charge'),
+  powder: msg('Powder'),
   firearm: msg('Gun'),
 }
 
@@ -304,7 +308,7 @@ function StepCountInput() {
     <NumberInput
       className="ladder-steps"
       label={stepsLabel(around, t)}
-      labelProps={{ className: 'visually-hidden' }}
+      labelProps={{ title: around ? t('The charge is the middle step.') : t('The charge is step 1.') }}
       hideControls
       allowDecimal={false}
       // a count out of range stays as typed with its message: no silent clamp
@@ -395,20 +399,12 @@ const stepsLabel = (around: boolean, t: Translator['t']) =>
     : t('Ladder steps ({min} to {max})', { min: 1, max: maxLadderSteps })
 
 function LadderInputs() {
-  const { direction } = useLoad()
-  const { t } = useTranslation()
-  const around = direction === 'around'
   return (
-    // the count and the step size in one row of one unit
-    <div className="pair-row wide">
-      <span aria-hidden="true" title={around ? t('The charge is the middle step.') : t('The charge is step 1.')}>
-        {/* around, the longer label alone fits the row */}
-        {around ? stepsLabel(true, t) : t('Ladder steps ({min} to {max}), size', { min: 1, max: maxLadderSteps })}
-      </span>
+    <>
       {/* the state is the number of charges; around the charge the field counts the steps per side */}
       <StepCountInput />
       <StepSizeField />
-    </div>
+    </>
   )
 }
 
@@ -595,6 +591,7 @@ function DefaultsLine() {
   const { t, tn } = useTranslation()
   const { i18n } = useLingui()
   const openSettings = useContext(SettingsDialog)
+  const [expert] = useExpertMode()
   // shortcut: the names stay unseen until the cartridge's record and capacity bring theirs, so none moves; show them on a failed fetch once one is seen
   const arriving =
     cartridge !== undefined && (groove?.id !== cartridge.id || (seated.caseVolume === undefined && !seated.noCapacity))
@@ -669,9 +666,9 @@ function DefaultsLine() {
         )}
       </p>
       <p className="defaults-settings wide">
-        {t('Defaults for every load:')}{' '}
+        {expert ? t('Expert mode on:') : t('Defaults and expert mode:')}{' '}
         <button type="button" onClick={() => openSettings('workbench')}>
-          {t('Settings')}
+          {t('Workbench settings')}
         </button>
       </p>
     </>
@@ -699,7 +696,7 @@ function useChosen(): Record<InputPanel, boolean> {
   }
 }
 
-/** The defaults line, then the input cards Cartridge, Bullet, Gun, Powder and charge, each with its picker in its head, the figure, and the Run bar. */
+/** The defaults line, then the input cards Cartridge, Gun, Bullet and Powder, each with its picker in its head, the blocks Bullet length and Charge, the figure, and the Run bar. */
 export function InputCards() {
   const { inputs, nextPanel, todo } = useLoad()
   // the server and the first render lay out a phone; the desktop moves the figure to its tab once mounted
@@ -714,7 +711,7 @@ export function InputCards() {
     !chosen.cartridge && '[data-panel="cartridge"] > .panel-head input',
     !chosen.bullet && '[data-panel="bullet"] > .panel-head input',
     !chosen.powder && '[data-panel="powder"] > .panel-head input',
-    '[data-panel="powder"] [data-field="charge"]',
+    '[data-block="charge"] [data-field="charge"]',
   ].map((field, i) => !todo[i]?.done && field)
   const emptyPick = open.find(Boolean)
   // a record chosen in a picker hands the focus to the next empty picker; typing in a field never moves it
@@ -722,7 +719,7 @@ export function InputCards() {
     if (emptyPick && document.activeElement?.closest('.panel-head'))
       inputs.current?.querySelector<HTMLElement>(emptyPick)?.focus()
   }, [emptyPick, inputs])
-  // on a phone a load that opens filled starts with Powder and charge, the card a range day changes most; picking or clearing one card never moves the cards
+  // on a phone a load that opens filled starts with the charge, the value a range day changes most; picking or clearing one card never moves the cards
   const phone = useMediaQuery('(width < 48em)', false) ?? false
   const all = chosen.cartridge && chosen.bullet && chosen.powder
   const none = !chosen.cartridge && !chosen.bullet && !chosen.powder
@@ -735,7 +732,7 @@ export function InputCards() {
   const order = phone && filled ? phoneFilledOrder : panelOrder
   const pickers: Record<InputPanel, ReactNode> = {
     cartridge: <CartridgePicker />,
-    bullet: <BulletPicker />,
+    bullet: <BulletPicker names={manufacturers} />,
     powder: <PowderPicker names={manufacturers} />,
     firearm: <GunPicker />,
   }
@@ -750,27 +747,33 @@ export function InputCards() {
       {/* fixed cards: icon and title in the heading, then the card's record picker */}
       <div className="panels">
         {/* keyed by card, so a new order moves the cards and keeps their state and focus */}
-        {order.map((p) => (
-          <Paper
-            key={p}
-            component="section"
-            withBorder
-            className="panel"
-            data-panel={p}
-            aria-labelledby={`panel-${p}`}
-            data-next={p === nextPanel || undefined}
-          >
-            <div className="panel-head" data-chosen={chosen[p] || undefined}>
-              <PanelIcon panel={p} />
-              <h2 id={`panel-${p}`} className="panel-title">
-                <TitleLink panel={p} />
-              </h2>
-              {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
-              {pickers[p]}
-            </div>
-            <CardBody panel={p} />
-          </Paper>
-        ))}
+        {order.map((p) =>
+          p === 'length' ? (
+            <BulletLengthBlock key={p} />
+          ) : p === 'charge' ? (
+            <ChargeBlock key={p} next={nextPanel === 'charge'} />
+          ) : (
+            <Paper
+              key={p}
+              component="section"
+              withBorder
+              className="panel"
+              data-panel={p}
+              aria-labelledby={`panel-${p}`}
+              data-next={p === nextPanel || undefined}
+            >
+              <div className="panel-head" data-chosen={chosen[p] || undefined}>
+                <PanelIcon panel={p} />
+                <h2 id={`panel-${p}`} className="panel-title">
+                  <TitleLink panel={p} />
+                </h2>
+                {(p === 'bullet' || p === 'powder') && <ChosenSource list={`${p}s`} />}
+                {pickers[p]}
+              </div>
+              <CardBody panel={p} />
+            </Paper>
+          ),
+        )}
         {!inspector && <div ref={setFigureCard} className="figure-host" />}
       </div>
       <LoadFigure host={inspector ? figureTab : figureCard} />
@@ -779,6 +782,64 @@ export function InputCards() {
         <span className="run-hint">{t('or {shortcut}', { shortcut: shortcutLabel('run') })}</span>
       </div>
     </form>
+  )
+}
+
+/** A block of its own beside the cards: a heading and its rows. */
+function OwnBlock({
+  id,
+  title,
+  next,
+  children,
+}: {
+  id: 'length' | 'charge'
+  title: string
+  next?: boolean
+  children: ReactNode
+}) {
+  return (
+    <Paper
+      component="section"
+      withBorder
+      className="panel"
+      data-block={id}
+      aria-labelledby={`block-${id}`}
+      data-next={next || undefined}
+    >
+      <div className="panel-head">
+        <h2 id={`block-${id}`} className="panel-title">
+          {title}
+        </h2>
+      </div>
+      <div className="panel-fields">{children}</div>
+    </Paper>
+  )
+}
+
+/** The bullet's length, once a record or a typed value gives the bullet's fields. */
+function BulletLengthBlock() {
+  const { bulletRecord, typedBulletFields } = useLoad()
+  const { t } = useTranslation()
+  if (bulletRecord === undefined && !('bulletLength' in typedBulletFields)) return null
+  return (
+    <OwnBlock id="length" title={t('Bullet length')}>
+      <BulletValueField name="bulletLength" />
+    </OwnBlock>
+  )
+}
+
+/** The charge first, the ladder right under it: the values a reloader changes most. */
+function ChargeBlock({ next }: { next: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <OwnBlock id="charge" title={t('Charge')} next={next}>
+      <LoadField name="charge" />
+      <FindCharge />
+      <LadderKindChoice />
+      <LadderInputs />
+      <DirectionChoice />
+      <LadderPreview />
+    </OwnBlock>
   )
 }
 
@@ -802,8 +863,9 @@ function MoreSection({ panel, children }: { panel: InputPanel; children: ReactNo
   const { printing, printMedia } = useLoad()
   const { t } = useTranslation()
   const id = useId()
-  const open = useMoreOpen(panel)
-  const [all] = useShowAllFields()
+  const tallDesktop = useMediaQuery('(width >= 75em) and (height >= 87.5em)', false, { getInitialValueInEffect: true })
+  const open = useMoreOpen(panel, tallDesktop && panel !== 'powder')
+  const [all] = useExpertMode()
   const rows = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(0)
   // the figure fills slots of the section through portals, so the count reads the page
@@ -1464,6 +1526,7 @@ function BulletValueFields({ more }: { more?: boolean }) {
   const typedBc = 'bulletBcG7' in typedBulletFields || 'bulletBcG1' in typedBulletFields
   const own = (s: { key: string }) =>
     !s.key.includes('Bc') &&
+    s.key !== 'bulletLength' &&
     !baseDimensionKeys.includes(s.key) &&
     (bulletRecord !== undefined || s.key in typedBulletFields)
   return (
@@ -1593,13 +1656,6 @@ function CardBody({ panel }: { panel: InputPanel }) {
         <ReplacedNote panel={panel} />
         <BurnlessNote />
         <NewerFitNote />
-        {/* the charge first, the ladder right under it: the values a reloader changes most */}
-        <LoadField name="charge" />
-        <FindCharge />
-        <LadderKindChoice />
-        <LadderInputs />
-        <DirectionChoice />
-        <LadderPreview />
         {fieldsOf(panelFields.powder)}
         <LoadField name="startPressure" />
         <ModelRow />
@@ -1664,8 +1720,8 @@ const CartridgeChooser = dynamic(() => import('./record-choosers.tsx').then((m) 
 const FirearmChooser = dynamic(() => import('./record-choosers.tsx').then((m) => m.FirearmChooser))
 
 /** The Bullet card's picker: the inline quick search, and a button that opens the search dialog. */
-function BulletPicker() {
-  const { designs, bulletParams, describeBullet, pickBullet, pickDesign, readDesigns, cartridge, system } = useLoad()
+function BulletPicker({ names }: { names: ReturnType<typeof useManufacturerNames> }) {
+  const { designs, bulletParams, bulletSize, pickBullet, pickDesign, readDesigns, cartridge, system } = useLoad()
   const { t } = useTranslation()
   const name = useBulletName()
   const dialog = useChooser()
@@ -1689,8 +1745,9 @@ function BulletPicker() {
         describe={(b) =>
           b.origin === 'user'
             ? t('{name} (your design)', { name: b.name })
-            : missingMark(sourceText(describeBullet(b as BulletSummary), b, listed), bulletIncomplete(b), t)
+            : missingMark(productLabel(b as BulletSummary, names), bulletIncomplete(b), t)
         }
+        detail={(b) => (b.origin === 'user' ? undefined : sourceText(bulletSize(b as BulletSummary), b, listed))}
         arrange={(items) => completeFirst(items, bulletIncomplete, completeOnly)}
         onSelect={(b) => {
           const design = userRecordId(b.id)
@@ -1766,6 +1823,24 @@ function CartridgePicker() {
         }))}
         onExtra={pickCartridgeDesign}
         noneText={t('No cartridge found')}
+        none={
+          <div className="search-next">
+            <Button
+              variant="subtle"
+              size={controlSize.row.button}
+              onClick={(e) => {
+                readDesigns()
+                // the button goes with the query the dialog clears: focus returns to the field
+                dialog.open('', e.currentTarget.closest('.search')?.querySelector('input') ?? undefined)
+              }}
+            >
+              {t('Browse all cartridges')}
+            </Button>
+            <Button component={Link} href="/cartridges/designer" variant="subtle" size={controlSize.row.button}>
+              {t('Design a cartridge')}
+            </Button>
+          </div>
+        }
         unreachableText={t(notReached)}
         browse={{
           label: t('Browse cartridges'),

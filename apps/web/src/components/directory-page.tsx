@@ -1,14 +1,20 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
-import type { ReactNode } from 'react'
+import { useMediaQuery } from '@mantine/hooks'
+import { type ReactNode, useCallback } from 'react'
+import { useRouter } from '@/platform/navigation.ts'
+import { type UsedKind, usePageHost } from '@/platform/page-host.tsx'
 import type { ListedSet } from '../lib/data-sets.ts'
 import type { DirectoryState } from '../lib/directory.ts'
 import { countText, type ListNoun, widestCount } from '../lib/lists.ts'
+import { intoParam, readShownLoad } from '../lib/open-loads.ts'
+import { workbenchHref } from '../lib/query.ts'
 import type { Origin } from '../lib/sources.ts'
 import { DirectoryFilters, type Scope, type SortColumn } from './directory-table.tsx'
 import { LibraryTabs } from './library-tabs.tsx'
 import { SetLinkAlert, SetsUnread, SourceFilter } from './list-sources.tsx'
 import { BarCount, PageBar } from './page-bar.tsx'
+import { useSidePane } from './side-pane.tsx'
 
 /** The page bar counts `shown` of `total`; `filters` stand beside the search and the source filter. */
 export function DirectoryPage({
@@ -50,6 +56,18 @@ export function DirectoryPage({
   table: ReactNode
 }) {
   const { i18n } = useLingui()
+  const router = useRouter()
+  const hosted = usePageHost() !== undefined
+  // from 1520 px (95em) list rows open beside the list in the docked side pane (#210 S28)
+  const wideDock = useMediaQuery('(width >= 95em)', false, { getInitialValueInEffect: true })
+  const onUse = useCallback(
+    (kind: UsedKind, id: string) => {
+      const base = workbenchHref(kind, id)
+      router.push(readShownLoad() ? `${base}&${intoParam}=open` : base)
+    },
+    [router],
+  )
+  const side = useSidePane(onUse, wideDock && !hosted)
   return (
     <>
       <PageBar
@@ -64,7 +82,7 @@ export function DirectoryPage({
         actions={actions}
       />
       <LibraryTabs />
-      <div className="directory">
+      <div className="directory" onClickCapture={side.onClickCapture}>
         {dataSets && <SetLinkAlert src={state.sources} {...dataSets} />}
         {dataSets?.unread && <SetsUnread />}
         <DirectoryFilters
@@ -85,6 +103,7 @@ export function DirectoryPage({
         </DirectoryFilters>
         {table}
       </div>
+      {side.pane}
     </>
   )
 }

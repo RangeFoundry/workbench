@@ -53,8 +53,18 @@ export default function Link({
     })
     if (stay) return
     if (host) host.navigate(href, replace)
-    // the router takes the base off an href, so an app path that starts like the base needs it on
-    else void router.navigate({ href: served(href), replace })
+    else {
+      const target = served(href)
+      // TanStack Router's buildLocation sets href === publicHref for `/`, colliding with `/workbench/` when basepath is `/workbench`
+      if (base && target === router.state.location.href && router.state.location.publicHref !== target) {
+        if (replace) router.history.replace(target)
+        else router.history.push(target)
+        void router.load()
+      } else {
+        // the router takes the base off an href, so an app path that starts like the base needs it on
+        void router.navigate({ href: target, replace })
+      }
+    }
   }
   return (
     <a {...anchor} href={served(href)} onClick={follow}>

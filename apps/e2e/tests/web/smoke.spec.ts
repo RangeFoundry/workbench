@@ -87,7 +87,7 @@ test('the workbench runs a saved load in the browser as the API runs its file', 
   const line = await runLine(page)
   const shown = /peak (\d+) bar, .* (\d+) m\/s/.exec(line ?? '')
   expect(shown, line ?? 'no result line').not.toBeNull()
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   const download = page.waitForEvent('download')
   await page.getByRole('menuitem', { name: 'Download for the API' }).click()
   const file = JSON.parse(await readFile(await (await download).path(), 'utf8'))

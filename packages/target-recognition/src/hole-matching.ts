@@ -6,23 +6,27 @@ export type HoleMatch = { matched: number; false: number; missed: number }
 
 /** Pairs marks with reference holes one to one, nearest pairs first, when they lie within half of `diameter` (px). */
 export function matchHoles(marks: readonly Point[], holes: readonly Point[], diameter: number): HoleMatch {
-  const matched = pairedHoles(marks, holes, diameter).filter(Boolean).length
+  const matched = paired(marks, holes, diameter).holes.filter(Boolean).length
   return { matched, false: marks.length - matched, missed: holes.length - matched }
 }
 
-/** Per reference hole, whether `matchHoles` pairs a mark with it. */
-export function pairedHoles(marks: readonly Point[], holes: readonly Point[], diameter: number): boolean[] {
+/** Per reference hole and per mark, whether `matchHoles` pairs it. */
+export function paired(
+  marks: readonly Point[],
+  holes: readonly Point[],
+  diameter: number,
+): { holes: boolean[]; marks: boolean[] } {
   const pairs = holes
     .flatMap((h, i) => marks.map((m, j) => ({ i, j, d: Math.hypot(m.x - h.x, m.y - h.y) })))
     .filter((q) => q.d <= diameter / 2)
     .toSorted((a, b) => a.d - b.d)
-  const [paired, used] = [new Set<number>(), new Set<number>()]
+  const [taken, used] = [new Set<number>(), new Set<number>()]
   for (const q of pairs) {
-    if (paired.has(q.i) || used.has(q.j)) continue
-    paired.add(q.i)
+    if (taken.has(q.i) || used.has(q.j)) continue
+    taken.add(q.i)
     used.add(q.j)
   }
-  return holes.map((_, i) => paired.has(i))
+  return { holes: holes.map((_, i) => taken.has(i)), marks: marks.map((_, j) => used.has(j)) }
 }
 
 /** The adds, moves and deletes that turn the marks into the holes; a false mark paired with a missed hole is one move. */

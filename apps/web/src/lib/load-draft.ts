@@ -13,6 +13,8 @@ type DraftFile = {
 
 /** An open load with unsaved changes, as the workbench keeps it in this browser. */
 export type DraftTab = {
+  /** Stable id for target sheets attached before the load is saved; reused as the saved load id on Save. */
+  draftId?: string | undefined
   name: string
   custom?: string | undefined
   data: Load
@@ -53,8 +55,10 @@ function parseLoadDraft(stored: string | null): LoadDraft | undefined {
       const data = load.safeParse(t.data)
       const name = text(t.name)
       if (!data.success || name === undefined) return []
+      const draftId = text(t.draftId)
       return [
         {
+          ...(draftId !== undefined && { draftId }),
           name,
           custom: text(t.custom),
           data: data.data,

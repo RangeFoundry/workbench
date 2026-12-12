@@ -4,12 +4,15 @@ import { runSavedLoad } from './workbench-run.ts'
 
 test.beforeEach(({ page }) => storeUnits(page))
 
-/** Runs the fixture load and gives the playback's Play button. */
+/** Runs the fixture load, opens the Animate shot modal and returns its Play button. */
 async function runPlayback(page: Page) {
   await runSavedLoad(page)
+  await page.getByRole('button', { name: 'Animate shot', exact: true }).click()
+  const modal = page.getByRole('dialog', { name: 'Animate shot' })
+  await expect(modal).toBeVisible()
   // the strip draws once the seated figure of the cartridge preview has arrived
-  await expect(page.locator('.strip-bullet')).toBeAttached()
-  return page.getByRole('button', { name: 'Play', exact: true })
+  await expect(modal.locator('.strip-bullet')).toBeAttached()
+  return modal.getByRole('button', { name: 'Play', exact: true })
 }
 
 /** The bullet's left edge and the right edge of the chart box it flies in, px. */
@@ -61,7 +64,7 @@ test('with reduced motion Play shows the bullet at the muzzle, no flight', async
 })
 
 test('the chart readout slider follows the keys and a value change, and is cleared on blur', async ({ page }) => {
-  await runPlayback(page)
+  await runSavedLoad(page)
   const readout = page.getByRole('slider', { name: /^Simulated breech pressure.*, readout$/ })
   await readout.focus()
   await readout.press('End')

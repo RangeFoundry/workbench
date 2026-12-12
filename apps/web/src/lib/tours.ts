@@ -84,7 +84,7 @@ export const tours = {
       target: '.target-toolbar',
       title: msg('Tools'),
       text: msg(
-        'Photo adds a photo of the target; it stays in this browser. Calibrate sets its scale from a reference of known size. Shot places shots.',
+        'Photo adds a photo of the target; it stays in this browser. Calibrate sets its scale from a reference of known size. Add, Move and Delete edit the shots.',
       ),
     },
     {

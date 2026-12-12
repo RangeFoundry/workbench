@@ -20,7 +20,7 @@ import {
   type TargetSource,
 } from '@rangefoundry/target-recognition'
 import { ChevronDown, RotateCcw, RotateCw, X } from 'lucide-react'
-import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useRef, useState } from 'react'
+import { type Dispatch, type ReactNode, type Ref, type SetStateAction, useEffect, useRef, useState } from 'react'
 import { storedPhoto } from '@/platform/user-store.ts'
 import { linguiOf, loadEnglish, ungrouped } from '../i18n/lingui.ts'
 import type { LinguiSay } from '../i18n/translate.ts'
@@ -29,7 +29,7 @@ import { type CandidateClass, caliberCandidates, caliberClassesOf, ownCartridges
 import { photoGuide } from '../lib/docs-url.ts'
 import { errorText } from '../lib/error-text.ts'
 import { fetchAllFaces, fetchFace } from '../lib/face-records.ts'
-import { type FoundFace, faceGeometry } from '../lib/face-sheet.ts'
+import { type FoundFace, faceGeometry, placedWhole } from '../lib/face-sheet.ts'
 import type { Rgb, WorkerReply, WorkerRequest } from '../lib/hole-detection-protocol.ts'
 import {
   acceptProposals,
@@ -145,7 +145,9 @@ function detectionInputs(o: {
   })
   /** The marked region, else the face, else the whole turned photo (for the local scale; the run finds the target). */
   const region = searchRegion(choices.region, geometry, size, photo, turn)
-  return { turn, choices, size, requested, geometry, region }
+  /** One face of several on the sheet: the run keeps to its outline, so the other faces' holes stay out. */
+  const faceOnly = !!geometry && (sheet.groups.length > 1 || (record?.bulls?.length ?? 0) > 1)
+  return { turn, choices, size, requested, geometry, region, faceOnly, fliers: placedWhole(group, record) }
 }
 
 /** Every hole a run finds becomes a shot at once; the unsure ones stay marked amber on the photo, in photo px, as editor state that is not stored (`apps/docs/docs/models/hole-detection.md`). */
@@ -189,6 +191,7 @@ export function useHoleDetection({
 }) {
   const { i18n } = useLingui()
   const [proposals, setProposals] = useState<EditorProposal[]>([])
+  const [rawProposals, setRawProposals] = useState<readonly HoleProposal[]>([])
   /** Regions too large to count: the user places their shots by hand; no statistic sees them. */
   const [flagged, setFlagged] = useState<FlaggedRegion[]>([])
   const [progress, setProgress] = useState<number>()
@@ -201,6 +204,7 @@ export function useHoleDetection({
   const [scaleObject, setScaleObject] = useState<ReferenceObjectFit>()
   /** The chip whose change menu is open. */
   const [menu, setMenu] = useState<Menu>()
+  const targetChip = useRef<HTMLButtonElement>(null)
   /** What the face search found on this photo (photo px), for the choice and the fallback. */
   const [found, setFound] = useState<FaceSearch<TargetFace>>()
   /** The record of the active group's face, for the label the detection takes. */
@@ -224,14 +228,17 @@ export function useHoleDetection({
   const runMeasured = useRef(false)
   /** The group as last rendered: a run's reply sees the shots placed while it ran. */
   const shownGroup = useRef(group)
+  /** The tool as last rendered: a run's reply keeps a tool the user picked while it ran. */
+  const shownTool = useRef(tool)
   useEffect(() => {
     shownGroup.current = group
+    shownTool.current = tool
   })
   /** The requested hole size of the last run (source and m) and the size it used, m: another request that changes the size used detects again. */
   const ranAt = useRef<{ request: string | undefined; hole: number } | undefined>(undefined)
   const { system } = useUnits()
   const { classes, picked, setCaliber } = useCaliberClasses(group)
-  const { turn, choices, size, requested, geometry, region } = detectionInputs({
+  const { turn, choices, size, requested, geometry, region, faceOnly, fliers } = detectionInputs({
     sheet,
     group,
     record,
@@ -254,6 +261,7 @@ export function useHoleDetection({
   useEffect(() => {
     stop()
     setProposals([])
+    setRawProposals([])
     setFlagged([])
     setFound(undefined)
     setQuality(undefined)
@@ -277,6 +285,7 @@ export function useHoleDetection({
   useEffect(() => {
     stop()
     setProposals([])
+    setRawProposals([])
     setFlagged([])
     setFound(undefined)
     setTargetSource(undefined)
@@ -374,7 +383,7 @@ export function useHoleDetection({
     return blob
   }
 
-  /** On the marked region, else the target, else the paper; every hole found becomes a shot (`show`). */
+  /** On the marked region, else the paper; every hole found becomes a shot (`show`). */
   async function run() {
     if (!frame?.calibration || !size || !region || !photo || !group) return
     const hole0 = size.diameter
@@ -395,6 +404,8 @@ export function useHoleDetection({
         photoRotation: turn,
         ...(choices.region && { region: choices.region }),
         ...(geometry && { face: geometry }),
+        ...(faceOnly && { faceOnly }),
+        ...(fliers && { fliers }),
         pxPerM,
         holeDiameter: hole0,
         minContrast: defaultContrast,
@@ -437,10 +448,11 @@ export function useHoleDetection({
     runScale.current = pxPerM
     runMeasured.current = measuredHole
     setProposals(unsure)
+    setRawProposals(m.proposals)
     setFlagged(m.flagged)
     setResult(true)
     // a tap on the photo adds a missed hole
-    if (tool === 'select') startTool('shot')
+    if (shownTool.current === 'select' || shownTool.current === 'delete') startTool('shot')
     say(
       (_, i18n) =>
         `${i18n._('holeDetection.shotsFoundUnsure', { count: list.length, unsure: unsure.length }, { message: '{count, plural, one {# shot found} other {# shots found}}, {unsure, decimal} unsure (amber). Tap an amber hole to remove it, tap the photo to add a missed hole.', formats: ungrouped })}${list.length < clear.length ? ` ${i18n._({ id: 'targetEditor.groupHoldsMost1000', message: 'A group holds at most 1000 shots.' })}` : ''}${flaggedNote(m.flagged, i18n)}`,
@@ -602,6 +614,7 @@ export function useHoleDetection({
           ...(e.federation && { federation: e.federation }),
         })),
       }),
+      ...('bull' in fit && { bull: fit.bull }),
       centre: fit.centre,
       corners: fit.corners,
       outer: fit.outer,
@@ -706,6 +719,8 @@ export function useHoleDetection({
         at,
         ...(choices.region && { region: choices.region }),
         ...(geometry && { face: geometry }),
+        ...(faceOnly && { faceOnly }),
+        ...(fliers && { fliers }),
         pxPerM,
         holeDiameter: size?.diameter ?? 0.006,
         minContrast: defaultContrast,
@@ -908,7 +923,15 @@ export function useHoleDetection({
     })
     return (
       <div className="detect-chips" data-detect-result={result ? '' : undefined}>
-        <Chip {...chip} id="target" label={first.label} value={first.value} note={first.note} warn={first.warn}>
+        <Chip
+          {...chip}
+          ref={targetChip}
+          id="target"
+          label={first.label}
+          value={first.value}
+          note={first.note}
+          warn={first.warn}
+        >
           {first.object && first.object.choices.length > 1 && (
             <ReferenceObjectChoices object={first.object} onPick={pickObjectChoice} />
           )}
@@ -1059,7 +1082,17 @@ export function useHoleDetection({
     addedPhoto.current = id
   }
 
-  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded }
+  /** Opens the target chip's change menu; undefined while no chips show. */
+  const openTarget =
+    group && sheet.photo
+      ? () => {
+          // the focus scrolls the chip into view (a phone scrolls it away) and is where the menu returns it
+          targetChip.current?.focus()
+          setMenu('target')
+        }
+      : undefined
+
+  return { onPoint, hint, layer, chips: chipRow(), progressBar, photoAdded, openTarget, rawProposals }
 }
 
 /** The caliber classes of the group's target with the user's own cartridges, and the class picked; `classes` is undefined while they load. */
@@ -1801,6 +1834,7 @@ function RegionRow({
 
 /** A value of the result above the photo; its menu changes it. */
 function Chip({
+  ref,
   id,
   menu,
   setMenu,
@@ -1810,6 +1844,7 @@ function Chip({
   warn,
   children,
 }: {
+  ref?: Ref<HTMLButtonElement>
   id: Menu
   menu: Menu | undefined
   setMenu: Dispatch<SetStateAction<Menu | undefined>>
@@ -1834,6 +1869,7 @@ function Chip({
     >
       <Popover.Target>
         <Button
+          ref={ref}
           size={controlSize.row.button}
           variant="default"
           fullWidth

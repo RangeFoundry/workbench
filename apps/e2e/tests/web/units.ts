@@ -19,6 +19,7 @@ export const settingsEntry = (page: Page) =>
 async function settingsDialog(page: Page) {
   await settingsEntry(page).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await dialog.getByRole('tab', { name: 'Units' }).click()
   // the form shows once the stored choice is read
   await dialog.getByRole('radiogroup', { name: 'Preset' }).waitFor()
   // checks during the transition would read half-transparent colors

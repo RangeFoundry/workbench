@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { showGerman } from './german.ts'
 import { choosePreset, storeUnits } from './units.ts'
 import { loadForm, openMore, openResultTab } from './workbench.ts'
@@ -182,7 +182,7 @@ test('the Powders tab keeps a typed target the same pressure when the units chan
   await choosePreset(page, 'Metric (SI)')
   await expect(target).toHaveValue('3447 bar')
   // the load keeps the pressure typed in psi, not 3447 bar read back
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect
     .poll(async () => (await storedLoad(page))?.data.analysis?.powders?.targetPressure)
     .toBeCloseTo(3447.38, 2)
@@ -224,7 +224,7 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   await page.getByRole('option', { name }).click()
   await expect(maker).toHaveValue(name)
 
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   const stored = () => storedLoad(page)
   await expect
     .poll(async () => (await stored())?.data.analysis?.powders)
@@ -232,7 +232,7 @@ test('the Powders tab copies its table as CSV and keeps its mode and filters wit
   const saved = (await stored())?.name ?? ''
 
   await page.goto('./workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name: saved, exact: true }).click()
   await loadForm(page)

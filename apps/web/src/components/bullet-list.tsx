@@ -40,6 +40,7 @@ import {
   readOrigins,
   userBulletRows,
 } from '../lib/sources.ts'
+import { controlSize } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
 import { userBullets } from '../lib/variants.ts'
 import englishMessages from '../locales/en/components/bullet-list.json' with { type: 'json' }
@@ -47,8 +48,9 @@ import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compar
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
 import { FacetFilters, useFacets } from './facet-filters.tsx'
-import { DeleteRow, sourceColumn, useResolved, useUserRecords } from './list-sources.tsx'
+import { DeleteRow, sourceColumn, useInLoadColumn, useResolved, useUserRecords } from './list-sources.tsx'
 import { MissingMark } from './missing-mark.tsx'
+import { useShownCartridge, useShownLoad } from './record-actions.tsx'
 import { EmptyList } from './states.tsx'
 import { UnitsIconButton, useUnits } from './units-settings.tsx'
 import { useSetRows } from './use-set-rows.ts'
@@ -86,6 +88,8 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
   // a cartridge id the list does not know filters nothing and shows as no scope
   const fits = fitting.get(state.fits ?? '')
   const fit = fitting.get(filters.fits ?? '')?.fit
+  const shownLoad = useShownLoad()
+  const shownCartridge = fitting.get(useShownCartridge() ?? '')
   const facets = useMemo(() => bulletFacets(i18n), [i18n])
   const searched = useMemo(
     () =>
@@ -229,6 +233,7 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
       cell: typeOf,
     },
     sourceColumn<BulletRow>(productLabel, removeRow, onSets),
+    useInLoadColumn<BulletRow>('bullet', productLabel, shownLoad),
   ]
   const facts = (b: BulletRow) => {
     const c = cell(b)
@@ -299,13 +304,25 @@ export function BulletList({ packed, cartridges = [] }: { packed: PackedBullet[]
         }
       }
       filters={
-        <FacetFilters
-          facets={facets}
-          options={options}
-          state={state}
-          onChange={(next) => set({ facets: next })}
-          onClear={clear}
-        />
+        <>
+          {shownCartridge && (
+            <Button
+              size={controlSize.row.button}
+              variant={state.fits === shownCartridge.id ? 'filled' : 'default'}
+              aria-pressed={state.fits === shownCartridge.id}
+              onClick={() => set({ fits: state.fits === shownCartridge.id ? '' : shownCartridge.id })}
+            >
+              {i18n._({ id: 'bullets.fitsThisLoad', message: 'Fits this load' })}
+            </Button>
+          )}
+          <FacetFilters
+            facets={facets}
+            options={options}
+            state={state}
+            onChange={(next) => set({ facets: next })}
+            onClear={clear}
+          />
+        </>
       }
       table={
         <DirectoryTable

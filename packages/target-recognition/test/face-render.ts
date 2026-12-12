@@ -105,14 +105,16 @@ export type Scene = {
   /** Holes: face mm, diameter mm; drawn with this grey (default the paper's). */
   holes?: Array<{ x: number; y: number; diameter: number }>
   holeGrey?: number
-  /** Print marks (numerals): boxes centered at face mm, width and height in mm, drawn with this grey. */
-  marks?: Array<{ x: number; y: number; width: number; height: number; grey: number }> | undefined
+  /** Print marks (numerals), pasters and tape: boxes (`round`: ellipses) centered at face mm, width and height in mm, drawn with this grey. */
+  marks?: Array<{ x: number; y: number; width: number; height: number; grey: number; round?: boolean }> | undefined
   /** Dark patches in image px: [x0, y0, x1, y1], grey. */
   patches?: Array<{ box: [number, number, number, number]; grey: number }>
   /** Brightness falling by this share across the image width. */
   gradient?: number
   /** Draw the ring lines (default true). */
   rings?: boolean
+  /** Draw the face on every bull of the record's sheet, face mm from the sheet center. */
+  bulls?: boolean
   /** The sheet's paper as a box of face mm [x0, y0, x1, y1]; outside it the background grey. */
   sheet?: { box: [number, number, number, number]; background: number }
   /** Brightness factor at image px (uneven light, a shadow). */
@@ -129,7 +131,7 @@ const rng = (seed: number) => {
   }
 }
 
-type Look = { radii: number[]; blackR: number; line: number; paper: number; black: number }
+type Look = { radii: number[]; centers: Point[]; blackR: number; line: number; paper: number; black: number }
 
 /** What every pixel of one `render` reads: the scene, its look and the inverse homography. */
 type Draw = { scene: Scene; look: Look; inv: Homography }
@@ -144,6 +146,7 @@ export function render(scene: Scene): { image: RgbaImage; h: Homography } {
   if (face.innerTen) radii.push(face.innerTen.diameter.value / 2)
   const look: Look = {
     radii,
+    centers: centersOf(scene),
     blackR: face.blackDiameter.value / 2,
     line: scene.line ?? 0.5,
     paper: scene.paper ?? 226,
@@ -160,6 +163,12 @@ export function render(scene: Scene): { image: RgbaImage; h: Homography } {
     data[4 * i + 3] = 255
   }
   return { image: { width, height, data }, h }
+}
+
+/** Face centers, face mm: every bull of the sheet, else the one face. */
+function centersOf(scene: Scene): Point[] {
+  const bulls = scene.bulls ? scene.face.bulls : undefined
+  return bulls?.map((b) => ({ x: b.x.value, y: b.y.value })) ?? [{ x: 0, y: 0 }]
 }
 
 /** The grey of image pixel (x, y): the mean of 2 x 2 samples, the patches, the light. */
@@ -194,7 +203,8 @@ function sampleGrey(draw: Draw, px: number, py: number): number {
   const w = inv[6] * px + inv[7] * py + inv[8]
   const X = (inv[0] * px + inv[1] * py + inv[2]) / w
   const Y = (inv[3] * px + inv[4] * py + inv[5]) / w
-  const r = Math.hypot(X, Y)
+  let r = Number.POSITIVE_INFINITY
+  for (const c of look.centers) r = Math.min(r, Math.hypot(X - c.x, Y - c.y))
   if (offSheet(scene, X, Y)) return scene.sheet?.background ?? paper
   let v = r <= blackR ? black : paper
   if (scene.rings !== false) v = ringGrey(look, r, v)
@@ -204,8 +214,10 @@ function sampleGrey(draw: Draw, px: number, py: number): number {
 /** `v` at face point (X, Y), or the grey of the print mark or hole that covers it. */
 function printGrey({ scene, look: { paper } }: Draw, X: number, Y: number, v: number): number {
   let out = v
-  for (const m of scene.marks ?? [])
-    if (Math.abs(X - m.x) <= m.width / 2 && Math.abs(Y - m.y) <= m.height / 2) out = m.grey
+  for (const m of scene.marks ?? []) {
+    const [u, t] = [(2 * (X - m.x)) / m.width, (2 * (Y - m.y)) / m.height]
+    if (m.round ? u * u + t * t <= 1 : Math.abs(u) <= 1 && Math.abs(t) <= 1) out = m.grey
+  }
   for (const hole of scene.holes ?? [])
     if (Math.hypot(X - hole.x, Y - hole.y) <= hole.diameter / 2) out = scene.holeGrey ?? paper
   return out

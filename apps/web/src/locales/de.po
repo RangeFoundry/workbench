@@ -179,6 +179,10 @@ msgstr "{count, plural, one {# Feld zu korrigieren.} other {# Felder zu korrigie
 msgid "recordSources.fieldCount"
 msgstr "{count, plural, one {# Feld} other {# Felder}}"
 
+# en: "{count, plural, one {# file} other {# files}}"
+msgid "sessionSummary.fileCount"
+msgstr "{count, plural, one {# Datei} other {# Dateien}}"
+
 # en: "{count, plural, one {# firearm} other {# firearms}}"
 msgid "lists.count.firearms"
 msgstr "{count, plural, one {# Schusswaffe} other {# Schusswaffen}}"
@@ -266,6 +270,10 @@ msgstr "{count, plural, one {# Schuss zur Schusszahl von {name} hinzufügen?} ot
 # en: "{count, plural, one {and # more problem} other {and # more problems}}"
 msgid "userData.moreProblems"
 msgstr "{count, plural, one {und # weiteres Problem} other {und # weitere Probleme}}"
+
+# en: "{count, plural, one {Delete the shot of {name}?} other {Delete all # shots of {name}?}}"
+msgid "targetEditor.clearShotsOf"
+msgstr "{count, plural, one {Den Schuss von {name} löschen?} other {Alle # Schüsse von {name} löschen?}}"
 
 # en: "{count, plural, one {Facts as {publishers} publishes them. {publishers} has not reviewed this record; its terms apply.} other {Facts as {publishers} publish them. They have not reviewed this record; their terms apply.}}"
 msgid "recordSources.lead"
@@ -939,6 +947,18 @@ msgstr "Hinzufügen"
 msgid "log.add"
 msgstr "Hinzufügen"
 
+# en: "Add"
+msgid "targetEditor.add"
+msgstr "Setzen"
+
+# en: "Add ({key}): add shots to the active group by click or tap"
+msgid "targetEditor.addShotsActive"
+msgstr "Setzen ({key}): Schüsse per Klick oder Tippen zum aktiven Schussbild hinzufügen"
+
+# en: "Add a note on this series"
+msgid "sessionSummary.seriesNotePlaceholder"
+msgstr "Notiz zu dieser Serie hinzufügen"
+
 # en: "Add a source that gives the cartridges the powder is listed for."
 msgid "powderDesigner.sourceCartridges"
 msgstr "Fügen Sie eine Quelle hinzu, die die Patronen angibt, für die das Treibladungspulver gelistet ist."
@@ -967,6 +987,10 @@ msgstr "Geschoss hinzufügen"
 msgid "targetDesigner.addEvent"
 msgstr "Wettbewerb hinzufügen"
 
+# en: "Add files"
+msgid "sessionSummary.addFiles"
+msgstr "Dateien hinzufügen"
+
 # en: "Add group"
 msgid "targetEditor.addGroup"
 msgstr "Schussbild hinzufügen"
@@ -994,6 +1018,10 @@ msgstr "Serie hinzufügen"
 # en: "Add shot"
 msgid "targetEditor.addShot"
 msgstr "Schuss hinzufügen"
+
+# en: "Add shots"
+msgid "shortcuts.action.addShots"
+msgstr "Schüsse hinzufügen"
 
 # en: "Add stage"
 msgid "events.addStage"
@@ -1167,9 +1195,9 @@ msgstr "Diopter"
 msgid "preRelease.updatedTitle"
 msgstr "App aktualisiert"
 
-# en: "Appearance"
-msgid "settingsSections.appearance"
-msgstr "Darstellung"
+# en: "Appearance and language"
+msgid "settingsSections.appearanceAndLanguage"
+msgstr "Darstellung und Sprache"
 
 # en: "Apply"
 msgid "chargeTarget.apply"
@@ -1682,6 +1710,10 @@ msgstr "Geschossmasse"
 # en: "Bullet mass"
 msgid "units.quantity.mass"
 msgstr "Geschossmasse"
+
+# en: "Bullet mass ({unit})"
+msgid "sessionSummary.bulletMass"
+msgstr "Geschossmasse ({unit})"
 
 # en: "Bullet mass from"
 msgid "disciplines.row.minBulletMass"
@@ -2327,9 +2359,9 @@ msgstr "Wählen Sie einen Eintrag für Herkunft der Werte."
 msgid "bulletCompare.choose"
 msgstr "Geschosse auswählen"
 
-# en: "Choose or drop a chronograph file, or load the example: three strings of ten made-up shots."
+# en: "Choose or drop one or more chronograph files, or load the example: three strings of ten made-up shots."
 msgid "sessionSummary.noFileHelp"
-msgstr "Wählen Sie eine Chronograph-Datei aus oder ziehen Sie sie hierher, oder laden Sie das Beispiel: drei Schussreihen mit je zehn erfundenen Schüssen."
+msgstr "Wählen Sie eine oder mehrere Chronograph-Dateien aus oder ziehen Sie sie hierher, oder laden Sie das Beispiel: drei Schussreihen mit je zehn erfundenen Schüssen."
 
 # en: "Choose photograph"
 msgid "bulletPhoto.choosePhotograph"
@@ -2351,9 +2383,9 @@ msgstr "Auswählen…"
 msgid "settingsSections.installChrome"
 msgstr "Chrome, Edge: Installieren in der Adressleiste oder im Browsermenü."
 
-# en: "Chronograph file"
+# en: "Chronograph files"
 msgid "sessionSummary.chronoFile"
-msgstr "Chronograph-Datei"
+msgstr "Chronograph-Dateien"
 
 # en: "CIP: the permanent international commission for the proof of small arms"
 msgid "standardBadge.cip"
@@ -2372,12 +2404,20 @@ msgid "comparePicks.clear"
 msgstr "Leeren"
 
 # en: "Clear"
+msgid "sessionSummary.clear"
+msgstr "Leeren"
+
+# en: "Clear"
 msgid "targetEditor.clear"
 msgstr "Leeren"
 
 # en: "Clear all"
 msgid "facetFilters.clear"
 msgstr "Alle zurücksetzen"
+
+# en: "Clear all"
+msgid "targetEditor.clearAll"
+msgstr "Alle löschen"
 
 # en: "Clear filters"
 msgid "states.clearFilters"
@@ -2418,6 +2458,10 @@ msgstr "Klicken Sie ein Schussloch an, um dem aktiven Schussbild einen Schuss hi
 # en: "Click both ends of a known length."
 msgid "targetEditor.clickBothEndsKnown"
 msgstr "Beide Enden einer bekannten Länge anklicken."
+
+# en: "Click or tap a shot to delete it, or drag a box around shots of the active group."
+msgid "targetEditor.clickShotDelete"
+msgstr "Klicken oder tippen Sie auf einen Schuss, um ihn zu löschen, oder ziehen Sie einen Rahmen um Schüsse des aktiven Schussbilds."
 
 # en: "Click the corners of the region; click the last one again (Enter twice) to close it. {count, decimal} points. Esc cancels."
 msgid "holeDetection.clickCornersRegionClick"
@@ -2879,6 +2923,10 @@ msgstr "Trommelspalt"
 msgid "settingsSections.dark"
 msgstr "Dunkel"
 
+# en: "Dark"
+msgid "themeSwitch.short"
+msgstr "Farbschema"
+
 # en: "Dark theme"
 msgid "themeSwitch.dark"
 msgstr "Dunkles Farbschema"
@@ -2899,6 +2947,10 @@ msgstr "Gestrichelt in der Markierungsfarbe: Teile, die der Datensatz nicht angi
 msgid "bulletDesigner.dashedDrawnAssumedShape"
 msgstr "Gestrichelt: nach einer angenommenen Form gezeichnet. Abgeleitete und angenommene Werte sind nicht bemaßt."
 
+# en: "Data"
+msgid "settingsSections.data"
+msgstr "Daten"
+
 # en: "data conflict between published cartridge maximum and chamber minimum (check source)"
 msgid "cartridgeRecord.conflict"
 msgstr "Datenkonflikt zwischen veröffentlichtem Höchstmaß der Patrone und Mindestmaß des Patronenlagers (Quelle prüfen)"
@@ -2906,6 +2958,10 @@ msgstr "Datenkonflikt zwischen veröffentlichtem Höchstmaß der Patrone und Min
 # en: "Data of a pre-release version"
 msgid "preRelease.title"
 msgstr "Daten einer Vorabversion"
+
+# en: "Data settings"
+msgid "shellActions.dataSettings"
+msgstr "Dateneinstellungen"
 
 # en: "Data sources"
 msgid "settingsSections.dataSources"
@@ -2963,6 +3019,10 @@ msgstr "Löschen"
 msgid "targetEditor.delete"
 msgstr "Löschen"
 
+# en: "Delete ({key}): remove a shot by click or tap, or the shots of the active group in a box you drag"
+msgid "targetEditor.deleteShotsBox"
+msgstr "Löschen ({key}): einen Schuss per Klick oder Tippen entfernen, oder die Schüsse des aktiven Schussbilds in einem gezogenen Rahmen"
+
 # en: "Delete {name}"
 msgid "events.delete"
 msgstr "{name} löschen"
@@ -2998,6 +3058,10 @@ msgstr "Blatt löschen"
 # en: "Delete shot {n}"
 msgid "targetEditor.deleteShot"
 msgstr "Schuss {n} löschen"
+
+# en: "Delete shots"
+msgid "shortcuts.action.deleteShots"
+msgstr "Schüsse löschen"
 
 # en: "Delete the active group; Undo brings it back"
 msgid "targetEditor.deleteActiveGroupUndo"
@@ -3423,9 +3487,9 @@ msgstr "Dynamische Vivacity, die Abbrandgeschwindigkeit je Druck, über dem abge
 msgid "targetEditor.compassE"
 msgstr "O"
 
-# en: "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select."
+# en: "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it in Move mode."
 msgid "targetEditor.eachGroupSPoint"
-msgstr "Haltepunkt je Schussbild: Setzen, dann auf der Zielscheibe anklicken, oder x und y in Zielscheibenkoordinaten eintippen; mit Auswählen ziehen."
+msgstr "Haltepunkt je Schussbild: Setzen, dann auf der Zielscheibe anklicken, oder x und y in Zielscheibenkoordinaten eintippen; im Modus Ziehen verschieben."
 
 # en: "Edit"
 msgid "log.edit"
@@ -3438,6 +3502,10 @@ msgstr "Eintrag bearbeiten"
 # en: "Edit event"
 msgid "events.edit"
 msgstr "Wettkampf bearbeiten"
+
+# en: "Edit mode"
+msgid "targetEditor.editMode"
+msgstr "Bearbeitungsmodus"
 
 # en: "Edition"
 msgid "federationRecord.column.edition"
@@ -3475,6 +3543,10 @@ msgstr "Energie"
 msgid "units.quantity.energy"
 msgstr "Energie"
 
+# en: "Energy and power factor"
+msgid "sessionSummary.energyMetrics"
+msgstr "Energie und Faktor"
+
 # en: "Energy ratio"
 msgid "recordFields.energyRatio"
 msgstr "Energieverhältnis"
@@ -3482,6 +3554,10 @@ msgstr "Energieverhältnis"
 # en: "energy, as printed under Pressures (Energies)"
 msgid "cartridgeRecord.meaning.energy"
 msgstr "Energie, wie unter Pressures (Energies) gedruckt"
+
+# en: "Energy: {value}"
+msgid "sessionSummary.energyValue"
+msgstr "Energie: {value}"
 
 # en: "Engraving length"
 msgid "interiorInput.engravingLength"
@@ -3684,6 +3760,14 @@ msgstr "Jedes gefundene Schussloch zählt als Schuss. Tippen Sie auf das Foto, u
 msgid "targetEditor.excl"
 msgstr "Ausgeschl."
 
+# en: "Exclude"
+msgid "sessionSummary.exclude"
+msgstr "Ausschließen"
+
+# en: "Exclude shot {n}"
+msgid "sessionSummary.excludeShot"
+msgstr "Schuss {n} ausschließen"
+
 # en: "Exclude shot {n}"
 msgid "targetEditor.excludeShot"
 msgstr "Schuss {n} ausschließen"
@@ -3704,6 +3788,10 @@ msgstr "auf dem Schießstand ausgeschlossen"
 msgid "targetEditor.excludedLeftOutStatistics"
 msgstr "Ausgeschlossen: nicht in der Statistik, aber weiterhin angezeigt und gezählt"
 
+# en: "Exclusion reason for shot {n}"
+msgid "sessionSummary.exclusionReasonFor"
+msgstr "Ausschlussgrund für Schuss {n}"
+
 # en: "Expand"
 msgid "targetEditor.expand"
 msgstr "Vergrößern"
@@ -3711,6 +3799,18 @@ msgstr "Vergrößern"
 # en: "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
 msgid "holeDetection.holeSizeHelp"
 msgstr "Erwarteter Schusslochdurchmesser; ein Beispiel-Schussloch setzt ihn auf seine gemessene Größe. Leer: die eine Größe der Kaliberklassen der Zielscheibe, sonst der Median von 3 oder mehr gemessenen einzelnen Schusslöchern, sonst der Geschossdurchmesser, sonst die Markierung, sonst die zuletzt in diesem Browser gewählte Größe, sonst eine Schätzung."
+
+# en: "Expert mode"
+msgid "settingsSections.expertMode"
+msgstr "Expertenmodus"
+
+# en: "Expert mode: off"
+msgid "shellActions.expertModeOff"
+msgstr "Expertenmodus: aus"
+
+# en: "Expert mode: on"
+msgid "shellActions.expertModeOn"
+msgstr "Expertenmodus: ein"
 
 # en: "exponent {exponent, decimal}"
 msgid "burnRate.exponentDetail"
@@ -3963,6 +4063,10 @@ msgstr "Anpassung nicht aufgelöst: Das Intervall der angepassten Vivacity (plus
 # en: "Fits {name}"
 msgid "bullets.fits"
 msgstr "Passt zu {name}"
+
+# en: "Fits this load"
+msgid "bullets.fitsThisLoad"
+msgstr "Passt zu dieser Ladung"
 
 # en: "fitted"
 msgid "recordSources.kind.fitted"
@@ -4291,6 +4395,10 @@ msgstr "Allgemein"
 # en: "gilding metal"
 msgid "values.gildingMetal"
 msgstr "Tombak"
+
+# en: "GitHub"
+msgid "shell.github"
+msgstr "GitHub"
 
 # en: "Give a load or factory ammunition, not both."
 msgid "log.loadOrAmmunition"
@@ -4784,6 +4892,10 @@ msgstr "International"
 msgid "disciplineRecord.international"
 msgstr "Internationale Disziplin"
 
+# en: "IPSC PF: {value}"
+msgid "sessionSummary.ipscPfValue"
+msgstr "IPSC-Faktor: {value}"
+
 # en: "Its references go; the shots keep their target values."
 msgid "targetEditor.referencesGoShotsKeep"
 msgstr "Seine Referenzen entfallen; die Schüsse behalten ihre Zielscheibenwerte."
@@ -4803,6 +4915,10 @@ msgstr "Manteldicke"
 # en: "jacketed"
 msgid "disciplines.rule.jacketed"
 msgstr "Mantelgeschoss"
+
+# en: "Keep as baseline"
+msgid "shortcuts.action.keepBaseline"
+msgstr "Als Ausgangswert behalten"
 
 # en: "Key statistics"
 msgid "targetEditor.keyStatistics"
@@ -5095,6 +5211,10 @@ msgstr "Laborierung"
 # en: "Load"
 msgid "log.load"
 msgstr "Laborierung"
+
+# en: "Load defaults"
+msgid "settingsSections.loadDefaults"
+msgstr "Standardwerte der Laborierung"
 
 # en: "Load example"
 msgid "sessionSummary.loadExample"
@@ -5540,6 +5660,10 @@ msgstr "Mittelwert"
 msgid "powderTune.mean"
 msgstr "Mittelwert ({unit})"
 
+# en: "Mean {level}: {low} to {high} {unit}. Shots needed: {sd} for ±30 % SD, {mean} for ±0.5 SD mean."
+msgid "sessionSummary.meanIntervalNote"
+msgstr "Mittelwert {level}: {low} bis {high} {unit}. Nötige Schüsse: {sd} für ±30 % SD, {mean} für ±0,5 SD Mittelwert."
+
 # en: "Mean dynamic vivacity over burnt fraction 0.1 to 0.9, with its interval."
 msgid "powderRecord.meanMethod"
 msgstr "Mittlere dynamische Vivacity über dem abgebrannten Anteil 0,1 bis 0,9, mit ihrem Intervall."
@@ -5692,6 +5816,10 @@ msgstr "Meine"
 msgid "events.minor"
 msgstr "Minor"
 
+# en: "MIP: {value}"
+msgid "sessionSummary.mipValue"
+msgstr "MIP: {value}"
+
 # en: "Misses"
 msgid "events.misses"
 msgstr "Fehlschüsse"
@@ -5699,6 +5827,10 @@ msgstr "Fehlschüsse"
 # en: "mm ruler"
 msgid "holeDetection.scaleRuler"
 msgstr "mm-Lineal"
+
+# en: "Mode and behavior"
+msgid "settingsSections.modeAndBehavior"
+msgstr "Modus und Verhalten"
 
 # en: "Model fit"
 msgid "powderRecord.modelFit"
@@ -5776,9 +5908,21 @@ msgstr "Mehr Werkzeuge"
 msgid "firearmFields.mounted"
 msgstr "Montiert am"
 
+# en: "Move"
+msgid "targetEditor.move"
+msgstr "Ziehen"
+
+# en: "Move ({key}): drag shots, points of aim and reference points; Shift and a click selects more shots; drag the background to pan"
+msgid "targetEditor.moveDragShotsPoints"
+msgstr "Ziehen ({key}): Schüsse, Haltepunkte und Referenzpunkte ziehen; Umschalt und ein Klick wählt weitere Schüsse aus; den Hintergrund ziehen, um die Ansicht zu verschieben"
+
 # en: "Move closer so the target fills more of the frame, or use the full resolution of the camera."
 msgid "photoQuality.fix.moveCloser"
 msgstr "Näher herangehen, damit die Zielscheibe mehr vom Bild füllt, oder die volle Auflösung der Kamera nutzen."
+
+# en: "Move shots"
+msgid "shortcuts.action.moveShots"
+msgstr "Schüsse verschieben"
 
 # en: "must be below the ring outside it"
 msgid "targetDesigner.belowOuterRing"
@@ -6063,6 +6207,10 @@ msgstr "Neue Version"
 # en: "New workbench loads start from these values; an open load keeps its own."
 msgid "settingsSections.workbenchNote"
 msgstr "Neue Laborierungen der Werkbank beginnen mit diesen Werten; eine geöffnete Laborierung behält ihre eigenen."
+
+# en: "Next ladder step"
+msgid "shortcuts.action.nextStep"
+msgstr "Nächste Stufe der Ladeleiter"
 
 # en: "Nickel plated brass"
 msgid "values.nickelPlatedBrass"
@@ -6564,6 +6712,10 @@ msgstr "Hinweis"
 msgid "firearmFields.noteAtRoundCount"
 msgstr "Hinweis bei Schusszahl"
 
+# en: "Note for {name}"
+msgid "sessionSummary.seriesNote"
+msgstr "Notiz für {name}"
+
 # en: "Note: {note}"
 msgid "sessionSummary.note"
 msgstr "Hinweis: {note}"
@@ -6640,9 +6792,9 @@ msgstr "Der Körner des Treibladungspulvers."
 msgid "page.offline"
 msgstr "Offline"
 
-# en: "Offline"
-msgid "settingsSections.offline"
-msgstr "Offline"
+# en: "Offline and app"
+msgid "settingsSections.offlineAndApp"
+msgstr "Offline und App"
 
 # en: "Offline, every page works except record pages you have not opened before. Workbench runs work for loads opened online in this browser and for your own records."
 msgid "settingsSections.offlineNote"
@@ -6907,6 +7059,14 @@ msgstr "Außendurchmesser"
 # en: "Outer diameter width"
 msgid "targets.strip.outerDiameterWidth"
 msgstr "Außendurchmesser (Breite)"
+
+# en: "Outlier advice: no Grubbs outlier; shot {shot} raises SD most (SD without it: {sd} {unit})."
+msgid "sessionSummary.outlierNone"
+msgstr "Ausreißer-Hinweis: kein Grubbs-Ausreißer; Schuss {shot} erhöht die SD am stärksten (SD ohne ihn: {sd} {unit})."
+
+# en: "Outlier advice: shot {shot} may be an outlier (Grubbs G = {g}, critical {critical}; SD without it: {sd} {unit})."
+msgid "sessionSummary.outlierFlagged"
+msgstr "Ausreißer-Hinweis: Schuss {shot} ist möglicherweise ein Ausreißer (Grubbs G = {g}, kritisch {critical}; SD ohne ihn: {sd} {unit})."
 
 # en: "Outline, {name}"
 msgid "bulletCompare.outline"
@@ -7336,6 +7496,10 @@ msgstr "Druckbereich: {label}, plus und minus {percent} % aus den Eingaben"
 msgid "interiorInput.referencePressureHelp"
 msgstr "Druck, auf den sich das Vivacity-Abbrandgesetz bezieht, in der angezeigten Druckeinheit."
 
+# en: "Previous ladder step"
+msgid "shortcuts.action.prevStep"
+msgstr "Vorherige Stufe der Ladeleiter"
+
 # en: "primer {id}"
 msgid "workbench.replacedPrimer"
 msgstr "Zündhütchen {id}"
@@ -7652,9 +7816,21 @@ msgstr "Wert als Prozentsatz Ihres Pmax lesen"
 msgid "bulletPhoto.reading"
 msgstr "Das Foto wird gelesen…"
 
-# en: "Reads {formats} in this browser; nothing is uploaded or stored."
+# en: "Reads {formats} in this browser; edits stay in this browser and nothing is uploaded."
 msgid "sessionSummary.readsFormats"
-msgstr "Liest {formats} in diesem Browser; nichts wird hochgeladen oder gespeichert."
+msgstr "Liest {formats} in diesem Browser; Änderungen bleiben in diesem Browser und nichts wird hochgeladen."
+
+# en: "Reason"
+msgid "sessionSummary.reason"
+msgstr "Grund"
+
+# en: "Reason (optional)"
+msgid "sessionSummary.reasonOptional"
+msgstr "Grund (optional)"
+
+# en: "Reason for shot {n}"
+msgid "sessionSummary.editReasonFor"
+msgstr "Grund für Schuss {n}"
 
 # en: "rebated"
 msgid "values.rebated"
@@ -7667,6 +7843,10 @@ msgstr "Bootsheck mit Absatz"
 # en: "Recommended twist"
 msgid "recordFields.recommendedTwist"
 msgstr "Empfohlener Drall"
+
+# en: "Recomputes the simulation shortly after an input changes."
+msgid "settingsSections.autoRunHelp"
+msgstr "Berechnet die Simulation kurz nach einer Eingabeänderung neu."
 
 # en: "Record"
 msgid "powderDesigner.record"
@@ -7895,6 +8075,14 @@ msgstr "Die Residuen zeigen möglicherweise einen Trend"
 # en: "rest"
 msgid "disciplines.rule.rest"
 msgstr "aufgelegt"
+
+# en: "Restore"
+msgid "sessionSummary.restore"
+msgstr "Wiederherstellen"
+
+# en: "Restore shot {n}"
+msgid "sessionSummary.restoreShot"
+msgstr "Schuss {n} wiederherstellen"
 
 # en: "Result"
 msgid "events.column.state"
@@ -8204,6 +8392,10 @@ msgstr "Tabelle der Sportordnungen"
 msgid "disciplines.rules"
 msgstr "Regeln"
 
+# en: "Run automatically"
+msgid "settingsSections.autoRun"
+msgstr "Automatisch berechnen"
+
 # en: "Run simulation"
 msgid "shortcuts.action.run"
 msgstr "Simulation starten"
@@ -8444,10 +8636,6 @@ msgstr "Querschnittsbelastung, berechnet: Masse durch Durchmesser im Quadrat."
 msgid "directoryTable.select"
 msgstr "Auswählen"
 
-# en: "Select"
-msgid "targetEditor.select"
-msgstr "Auswählen"
-
 # en: "Select {name}"
 msgid "directoryTable.selectRow"
 msgstr "{name} auswählen"
@@ -8455,10 +8643,6 @@ msgstr "{name} auswählen"
 # en: "Select I accept to accept this notice and continue."
 msgid "safety.confirm"
 msgstr "Wählen Sie „Ich akzeptiere“, um diesen Hinweis zu akzeptieren und fortzufahren."
-
-# en: "Select: drag shots, points of aim and reference points; drag the background to pan"
-msgid "targetEditor.selectDragShotsPoints"
-msgstr "Auswählen: Schüsse, Haltepunkte und Referenzpunkte ziehen; den Hintergrund ziehen, um die Ansicht zu verschieben"
 
 # en: "semi automatic"
 msgid "disciplines.rule.semiAutomatic"
@@ -8588,10 +8772,6 @@ msgstr "Kurzwaffe"
 msgid "sessionSummary.shot"
 msgstr "Schuss"
 
-# en: "Shot"
-msgid "targetEditor.shot"
-msgstr "Schuss"
-
 # en: "Shot {n} {axis}"
 msgid "targetEditor.shotAxis"
 msgstr "Schuss {n} {axis}"
@@ -8611,10 +8791,6 @@ msgstr "Durchmesser der Schussmarkierungen; der Geschossdurchmesser zentriert ei
 # en: "Shot velocities ({unit})"
 msgid "powderTune.shotVelocities"
 msgstr "Schussgeschwindigkeiten ({unit})"
-
-# en: "Shot: add shots to the active group by click or tap"
-msgid "targetEditor.shotAddShotsActive"
-msgstr "Schuss: Schüsse per Klick oder Tippen zum aktiven Schussbild hinzufügen"
 
 # en: "Shotgun powders: the maker states shotgun use only, and the app computes metallic cartridges."
 msgid "burnRate.unfit.shotgun"
@@ -8704,17 +8880,13 @@ msgstr "Schulterdurchmesser bei L1"
 msgid "bulletRecord.showAll"
 msgstr "Alle {count} zeigen"
 
-# en: "Show all fields"
-msgid "settingsSections.showAllFields"
-msgstr "Alle Felder zeigen"
-
 # en: "Show panels"
 msgid "targetEditor.showPanels"
 msgstr "Bereiche einblenden"
 
-# en: "Shows every input of the load cards; More then has nothing to open."
-msgid "settingsSections.showAllFieldsHelp"
-msgstr "Zeigt jede Eingabe der Karten der Laborierung; Mehr hat dann nichts zu öffnen."
+# en: "Shows all advanced load inputs and extra simulation readouts without opening More."
+msgid "settingsSections.expertModeHelp"
+msgstr "Zeigt alle erweiterten Eingaben der Laborierung und zusätzliche Simulationswerte, ohne Mehr zu öffnen."
 
 # en: "Sight height above the bore"
 msgid "firearmFields.sightHeight"
@@ -10026,10 +10198,6 @@ msgstr "Zu viele Geschosse."
 msgid "bulletPhoto.tool"
 msgstr "Werkzeug"
 
-# en: "Tool"
-msgid "targetEditor.tool"
-msgstr "Werkzeug"
-
 # en: "Tools"
 msgid "sections.tools"
 msgstr "Werkzeuge"
@@ -10186,6 +10354,10 @@ msgstr "Rückgängig"
 msgid "targetEditor.undoShortcut"
 msgstr "Rückgängig ({shortcut})"
 
+# en: "Undo brings them back."
+msgid "targetEditor.undoBringsBack"
+msgstr "Rückgängig stellt sie wieder her."
+
 # en: "Undo of {name} failed: {reason}"
 msgid "events.undoOfFailed"
 msgstr "Rückgängig machen von {name} fehlgeschlagen: {reason}"
@@ -10306,9 +10478,25 @@ msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "In der Werkbank nutzbar als {name} (Ihr Entwurf). Ohne Parameter des Abbrandgesetzes füllt es keine Modellwerte."
 
+# en: "Use"
+msgid "listSources.column.use"
+msgstr "Nutzen"
+
+# en: "Use"
+msgid "listSources.use"
+msgstr "Nutzen"
+
+# en: "Use {name} in this load"
+msgid "listSources.useInThisLoad"
+msgstr "Nutzen: {name} in dieser Ladung"
+
 # en: "Use {name} in this load ‘{load}’"
 msgid "bulletCompare.useInThisLoadFor"
 msgstr "{name} in dieser Laborierung „{load}“ verwenden"
+
+# en: "Use {name} in workbench"
+msgid "listSources.useInWorkbench"
+msgstr "Nutzen: {name} in der Werkbank"
 
 # en: "Use in this load"
 msgid "recordActions.useInThisLoad"

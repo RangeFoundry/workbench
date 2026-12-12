@@ -10,7 +10,7 @@ const notice = (page: Page) =>
     .first()
 
 async function openSavedLoads(page: Page) {
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await expect(page.getByRole('dialog', { name: 'Saved loads' })).toBeVisible()
 }

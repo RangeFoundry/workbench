@@ -125,6 +125,25 @@ export async function readSession(bytes: Uint8Array, fileName: string, fallback:
   }
 }
 
+/** Result of reading one file in a multi-file chronograph import. */
+export type SessionFileRead =
+  | { ok: true; fileName: string; data: ChronoImport }
+  | { ok: false; fileName: string; error: unknown }
+
+/** Reads each file independently so one broken file is skipped while valid files still load. */
+export async function readSessions(files: readonly File[], fallback: VelocityUnit): Promise<SessionFileRead[]> {
+  return Promise.all(
+    files.map(async (file): Promise<SessionFileRead> => {
+      try {
+        const data = await readSession(await chronoFileBytes(file), file.name, fallback)
+        return { ok: true, fileName: file.name, data }
+      } catch (error) {
+        return { ok: false, fileName: file.name, error }
+      }
+    }),
+  )
+}
+
 /** Header and one row per string (numbers with a point, whatever the language shown): shots, excluded, mean, SD, ES, min and max in `unit` with 1 decimal. */
 function statisticsRows(data: ChronoImport, unit: Unit): (string | number)[][] {
   const v = (ms: number | undefined) => (ms === undefined ? '' : formatNumber(unit.fromSi(ms), 1, 'en'))

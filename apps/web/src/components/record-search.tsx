@@ -130,8 +130,10 @@ export function RecordSearch<T extends { id: string }>({
   kind,
   label,
   describe,
+  detail,
   onSelect,
   noneText,
+  none,
   unreachableText,
   params = '',
   chosen,
@@ -149,8 +151,12 @@ export function RecordSearch<T extends { id: string }>({
 }: {
   label: string
   describe: (item: T) => string
+  /** A match's second line under its name, as a bullet's mass, diameter and source. */
+  detail?: ((item: T) => string | undefined) | undefined
   onSelect: (item: T) => void
   noneText: string
+  /** The next steps under `noneText` when nothing matches, as browsing all records. */
+  none?: ReactNode
   unreachableText: string
   /** Extra query parameters, for example `&cartridge=308-win`. */
   params?: string
@@ -250,7 +256,19 @@ export function RecordSearch<T extends { id: string }>({
   const shown = [...local.map((e) => `extra:${e.id}`), ...items.map((i) => i.id)]
 
   return (
-    <div className="search" data-picked={picked || undefined}>
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the field's own buttons and links keep its focus on a click
+    <div
+      className="search"
+      data-picked={picked || undefined}
+      // leaving the search puts the chosen record's name back; its own buttons and links keep the typed text
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setQ('')
+      }}
+      // Safari and Firefox on macOS do not focus a pressed button: the field keeps the focus, so the text stays for the click
+      onMouseDown={(e) => {
+        if (e.target instanceof Element && e.target.closest('button, a')) e.preventDefault()
+      }}
+    >
       <Combobox store={combobox} onOptionSubmit={submit}>
         <Combobox.Target withExpandedAttribute>
           <TextInput
@@ -283,8 +301,13 @@ export function RecordSearch<T extends { id: string }>({
             }}
             onClick={() => combobox.openDropdown()}
             onBlur={() => combobox.closeDropdown()}
-            // Enter chooses the highlighted match, else the only one, and must not submit the form; Ctrl+Enter (Cmd+Enter) stays free for the calculator's run shortcut
+            // Enter chooses the highlighted match, else the only one, and must not submit the form; Ctrl+Enter (Cmd+Enter) stays free for the calculator's run shortcut; Escape drops the typed text, not an enclosing dialog
             onKeyDown={(e) => {
+              if (e.key === 'Escape' && q !== '') {
+                e.stopPropagation()
+                setQ('')
+                combobox.closeDropdown()
+              }
               if (e.key !== 'Enter' || e.ctrlKey || e.metaKey) return
               e.preventDefault()
               const [only] = shown
@@ -303,6 +326,7 @@ export function RecordSearch<T extends { id: string }>({
             {items.map((item) => (
               <Combobox.Option value={item.id} key={item.id} disabled={unavailable?.(item) ?? false}>
                 {describe(item)}
+                <MatchDetail text={detail?.(item)} />
               </Combobox.Option>
             ))}
           </Combobox.Options>
@@ -318,7 +342,19 @@ export function RecordSearch<T extends { id: string }>({
       >
         {message}
       </p>
+      {message === noneText && none}
     </div>
+  )
+}
+
+/** A match's second line; the comma keeps the two lines apart for screen readers. */
+function MatchDetail({ text }: { text: string | undefined }) {
+  if (!text) return null
+  return (
+    <span className="match-detail">
+      <span className="visually-hidden">, </span>
+      {text}
+    </span>
   )
 }
 
@@ -328,8 +364,8 @@ export function useChooser() {
   const opener = useRef<HTMLElement | null>(null)
   return {
     ...dialog,
-    open: (text: string) => {
-      opener.current = document.activeElement as HTMLElement | null
+    open: (text: string, returnTo = document.activeElement as HTMLElement | null) => {
+      opener.current = returnTo
       setDialog({ text, opened: true })
     },
     close: () => {

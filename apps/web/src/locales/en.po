@@ -136,6 +136,9 @@ msgstr "{count, plural, one {# field to fix.} other {# fields to fix.}}"
 msgid "recordSources.fieldCount"
 msgstr "{count, plural, one {# field} other {# fields}}"
 
+msgid "sessionSummary.fileCount"
+msgstr "{count, plural, one {# file} other {# files}}"
+
 msgid "lists.count.firearms"
 msgstr "{count, plural, one {# firearm} other {# firearms}}"
 
@@ -201,6 +204,9 @@ msgstr "{count, plural, one {Add # round to the round count of {name}?} other {A
 
 msgid "userData.moreProblems"
 msgstr "{count, plural, one {and # more problem} other {and # more problems}}"
+
+msgid "targetEditor.clearShotsOf"
+msgstr "{count, plural, one {Delete the shot of {name}?} other {Delete all # shots of {name}?}}"
 
 msgid "recordSources.lead"
 msgstr "{count, plural, one {Facts as {publishers} publishes them. {publishers} has not reviewed this record; its terms apply.} other {Facts as {publishers} publish them. They have not reviewed this record; their terms apply.}}"
@@ -706,6 +712,15 @@ msgstr "Add"
 msgid "log.add"
 msgstr "Add"
 
+msgid "targetEditor.add"
+msgstr "Add"
+
+msgid "targetEditor.addShotsActive"
+msgstr "Add ({key}): add shots to the active group by click or tap"
+
+msgid "sessionSummary.seriesNotePlaceholder"
+msgstr "Add a note on this series"
+
 msgid "powderDesigner.sourceCartridges"
 msgstr "Add a source that gives the cartridges the powder is listed for."
 
@@ -727,6 +742,9 @@ msgstr "Add bullet"
 msgid "targetDesigner.addEvent"
 msgstr "Add event"
 
+msgid "sessionSummary.addFiles"
+msgstr "Add files"
+
 msgid "targetEditor.addGroup"
 msgstr "Add group"
 
@@ -747,6 +765,9 @@ msgstr "Add series"
 
 msgid "targetEditor.addShot"
 msgstr "Add shot"
+
+msgid "shortcuts.action.addShots"
+msgstr "Add shots"
 
 msgid "events.addStage"
 msgstr "Add stage"
@@ -877,8 +898,8 @@ msgstr "aperture"
 msgid "preRelease.updatedTitle"
 msgstr "App updated"
 
-msgid "settingsSections.appearance"
-msgstr "Appearance"
+msgid "settingsSections.appearanceAndLanguage"
+msgstr "Appearance and language"
 
 msgid "chargeTarget.apply"
 msgstr "Apply"
@@ -1263,6 +1284,9 @@ msgstr "Bullet mass"
 
 msgid "units.quantity.mass"
 msgstr "Bullet mass"
+
+msgid "sessionSummary.bulletMass"
+msgstr "Bullet mass ({unit})"
 
 msgid "disciplines.row.minBulletMass"
 msgstr "Bullet mass from"
@@ -1748,7 +1772,7 @@ msgid "bulletCompare.choose"
 msgstr "Choose bullets"
 
 msgid "sessionSummary.noFileHelp"
-msgstr "Choose or drop a chronograph file, or load the example: three strings of ten made-up shots."
+msgstr "Choose or drop one or more chronograph files, or load the example: three strings of ten made-up shots."
 
 msgid "bulletPhoto.choosePhotograph"
 msgstr "Choose photograph"
@@ -1766,7 +1790,7 @@ msgid "settingsSections.installChrome"
 msgstr "Chrome, Edge: Install in the address bar or the browser menu."
 
 msgid "sessionSummary.chronoFile"
-msgstr "Chronograph file"
+msgstr "Chronograph files"
 
 msgid "standardBadge.cip"
 msgstr "CIP: the permanent international commission for the proof of small arms"
@@ -1780,10 +1804,16 @@ msgstr "Circular estimate {value} {unit}; assumes circular spread."
 msgid "comparePicks.clear"
 msgstr "Clear"
 
+msgid "sessionSummary.clear"
+msgstr "Clear"
+
 msgid "targetEditor.clear"
 msgstr "Clear"
 
 msgid "facetFilters.clear"
+msgstr "Clear all"
+
+msgid "targetEditor.clearAll"
 msgstr "Clear all"
 
 msgid "states.clearFilters"
@@ -1815,6 +1845,9 @@ msgstr "Click a hole to add a shot to the active group."
 
 msgid "targetEditor.clickBothEndsKnown"
 msgstr "Click both ends of a known length."
+
+msgid "targetEditor.clickShotDelete"
+msgstr "Click or tap a shot to delete it, or drag a box around shots of the active group."
 
 msgid "holeDetection.clickCornersRegionClick"
 msgstr "Click the corners of the region; click the last one again (Enter twice) to close it. {count, decimal} points. Esc cancels."
@@ -2161,6 +2194,9 @@ msgstr "Cylinder gap"
 msgid "settingsSections.dark"
 msgstr "Dark"
 
+msgid "themeSwitch.short"
+msgstr "Dark"
+
 msgid "themeSwitch.dark"
 msgstr "Dark theme"
 
@@ -2176,11 +2212,17 @@ msgstr "Dashed in the flag color: parts the record does not give, drawn from an 
 msgid "bulletDesigner.dashedDrawnAssumedShape"
 msgstr "Dashed: drawn from an assumed shape. Derived and assumed values are not dimensioned."
 
+msgid "settingsSections.data"
+msgstr "Data"
+
 msgid "cartridgeRecord.conflict"
 msgstr "data conflict between published cartridge maximum and chamber minimum (check source)"
 
 msgid "preRelease.title"
 msgstr "Data of a pre-release version"
+
+msgid "shellActions.dataSettings"
+msgstr "Data settings"
 
 msgid "settingsSections.dataSources"
 msgstr "Data sources"
@@ -2224,6 +2266,9 @@ msgstr "Delete"
 msgid "targetEditor.delete"
 msgstr "Delete"
 
+msgid "targetEditor.deleteShotsBox"
+msgstr "Delete ({key}): remove a shot by click or tap, or the shots of the active group in a box you drag"
+
 msgid "events.delete"
 msgstr "Delete {name}"
 
@@ -2250,6 +2295,9 @@ msgstr "Delete sheet"
 
 msgid "targetEditor.deleteShot"
 msgstr "Delete shot {n}"
+
+msgid "shortcuts.action.deleteShots"
+msgstr "Delete shots"
 
 msgid "targetEditor.deleteActiveGroupUndo"
 msgstr "Delete the active group; Undo brings it back"
@@ -2570,7 +2618,7 @@ msgid "targetEditor.compassE"
 msgstr "E"
 
 msgid "targetEditor.eachGroupSPoint"
-msgstr "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it with Select."
+msgstr "Each group's point of aim: Set, then click it on the target, or type x and y in target coordinates; drag it in Move mode."
 
 msgid "log.edit"
 msgstr "Edit"
@@ -2580,6 +2628,9 @@ msgstr "Edit entry"
 
 msgid "events.edit"
 msgstr "Edit event"
+
+msgid "targetEditor.editMode"
+msgstr "Edit mode"
 
 msgid "federationRecord.column.edition"
 msgstr "Edition"
@@ -2608,11 +2659,17 @@ msgstr "Energy"
 msgid "units.quantity.energy"
 msgstr "Energy"
 
+msgid "sessionSummary.energyMetrics"
+msgstr "Energy and power factor"
+
 msgid "recordFields.energyRatio"
 msgstr "Energy ratio"
 
 msgid "cartridgeRecord.meaning.energy"
 msgstr "energy, as printed under Pressures (Energies)"
+
+msgid "sessionSummary.energyValue"
+msgstr "Energy: {value}"
 
 msgid "interiorInput.engravingLength"
 msgstr "Engraving length"
@@ -2765,6 +2822,12 @@ msgstr "Every hole found counts as a shot. Tap the photo to add a missed hole; s
 msgid "targetEditor.excl"
 msgstr "Excl."
 
+msgid "sessionSummary.exclude"
+msgstr "Exclude"
+
+msgid "sessionSummary.excludeShot"
+msgstr "Exclude shot {n}"
+
 msgid "targetEditor.excludeShot"
 msgstr "Exclude shot {n}"
 
@@ -2780,11 +2843,23 @@ msgstr "excluded at the range"
 msgid "targetEditor.excludedLeftOutStatistics"
 msgstr "Excluded: left out of the statistics, still shown and counted"
 
+msgid "sessionSummary.exclusionReasonFor"
+msgstr "Exclusion reason for shot {n}"
+
 msgid "targetEditor.expand"
 msgstr "Expand"
 
 msgid "holeDetection.holeSizeHelp"
 msgstr "Expected hole diameter; an example hole sets it to its measured size. Empty: the one size of the target's caliber classes, else the median of 3 or more measured single holes, else the bullet diameter, else the marker, else the size last chosen in this browser, else a guess."
+
+msgid "settingsSections.expertMode"
+msgstr "Expert mode"
+
+msgid "shellActions.expertModeOff"
+msgstr "Expert mode: off"
+
+msgid "shellActions.expertModeOn"
+msgstr "Expert mode: on"
 
 msgid "burnRate.exponentDetail"
 msgstr "exponent {exponent, decimal}"
@@ -2974,6 +3049,9 @@ msgstr "Fit unresolved: the interval of the fitted vivacity (plus and minus {fac
 
 msgid "bullets.fits"
 msgstr "Fits {name}"
+
+msgid "bullets.fitsThisLoad"
+msgstr "Fits this load"
 
 msgid "recordSources.kind.fitted"
 msgstr "fitted"
@@ -3220,6 +3298,9 @@ msgstr "General"
 
 msgid "values.gildingMetal"
 msgstr "gilding metal"
+
+msgid "shell.github"
+msgstr "GitHub"
 
 msgid "log.loadOrAmmunition"
 msgstr "Give a load or factory ammunition, not both."
@@ -3590,6 +3671,9 @@ msgstr "International"
 msgid "disciplineRecord.international"
 msgstr "International discipline"
 
+msgid "sessionSummary.ipscPfValue"
+msgstr "IPSC PF: {value}"
+
 msgid "targetEditor.referencesGoShotsKeep"
 msgstr "Its references go; the shots keep their target values."
 
@@ -3604,6 +3688,9 @@ msgstr "Jacket thickness"
 
 msgid "disciplines.rule.jacketed"
 msgstr "jacketed"
+
+msgid "shortcuts.action.keepBaseline"
+msgstr "Keep as baseline"
 
 msgid "targetEditor.keyStatistics"
 msgstr "Key statistics"
@@ -3823,6 +3910,9 @@ msgstr "Load"
 
 msgid "log.load"
 msgstr "Load"
+
+msgid "settingsSections.loadDefaults"
+msgstr "Load defaults"
 
 msgid "sessionSummary.loadExample"
 msgstr "Load example"
@@ -4157,6 +4247,9 @@ msgstr "Mean"
 msgid "powderTune.mean"
 msgstr "Mean ({unit})"
 
+msgid "sessionSummary.meanIntervalNote"
+msgstr "Mean {level}: {low} to {high} {unit}. Shots needed: {sd} for ±30 % SD, {mean} for ±0.5 SD mean."
+
 msgid "powderRecord.meanMethod"
 msgstr "Mean dynamic vivacity over burnt fraction 0.1 to 0.9, with its interval."
 
@@ -4271,11 +4364,17 @@ msgstr "Mine"
 msgid "events.minor"
 msgstr "Minor"
 
+msgid "sessionSummary.mipValue"
+msgstr "MIP: {value}"
+
 msgid "events.misses"
 msgstr "Misses"
 
 msgid "holeDetection.scaleRuler"
 msgstr "mm ruler"
+
+msgid "settingsSections.modeAndBehavior"
+msgstr "Mode and behavior"
 
 msgid "powderRecord.modelFit"
 msgstr "Model fit"
@@ -4334,8 +4433,17 @@ msgstr "More tools"
 msgid "firearmFields.mounted"
 msgstr "Mounted on"
 
+msgid "targetEditor.move"
+msgstr "Move"
+
+msgid "targetEditor.moveDragShotsPoints"
+msgstr "Move ({key}): drag shots, points of aim and reference points; Shift and a click selects more shots; drag the background to pan"
+
 msgid "photoQuality.fix.moveCloser"
 msgstr "Move closer so the target fills more of the frame, or use the full resolution of the camera."
+
+msgid "shortcuts.action.moveShots"
+msgstr "Move shots"
 
 msgid "targetDesigner.belowOuterRing"
 msgstr "must be below the ring outside it"
@@ -4549,6 +4657,9 @@ msgstr "New version"
 
 msgid "settingsSections.workbenchNote"
 msgstr "New workbench loads start from these values; an open load keeps its own."
+
+msgid "shortcuts.action.nextStep"
+msgstr "Next ladder step"
 
 msgid "values.nickelPlatedBrass"
 msgstr "Nickel plated brass"
@@ -4925,6 +5036,9 @@ msgstr "Note"
 msgid "firearmFields.noteAtRoundCount"
 msgstr "Note at round count"
 
+msgid "sessionSummary.seriesNote"
+msgstr "Note for {name}"
+
 msgid "sessionSummary.note"
 msgstr "Note: {note}"
 
@@ -4982,8 +5096,8 @@ msgstr "Of the propellant grains."
 msgid "page.offline"
 msgstr "Offline"
 
-msgid "settingsSections.offline"
-msgstr "Offline"
+msgid "settingsSections.offlineAndApp"
+msgstr "Offline and app"
 
 msgid "settingsSections.offlineNote"
 msgstr "Offline, every page works except record pages you have not opened before. Workbench runs work for loads opened online in this browser and for your own records."
@@ -5182,6 +5296,12 @@ msgstr "Outer diameter"
 
 msgid "targets.strip.outerDiameterWidth"
 msgstr "Outer diameter width"
+
+msgid "sessionSummary.outlierNone"
+msgstr "Outlier advice: no Grubbs outlier; shot {shot} raises SD most (SD without it: {sd} {unit})."
+
+msgid "sessionSummary.outlierFlagged"
+msgstr "Outlier advice: shot {shot} may be an outlier (Grubbs G = {g}, critical {critical}; SD without it: {sd} {unit})."
 
 msgid "bulletCompare.outline"
 msgstr "Outline, {name}"
@@ -5504,6 +5624,9 @@ msgstr "Pressure range: {label}, plus and minus {percent} % from the inputs"
 msgid "interiorInput.referencePressureHelp"
 msgstr "Pressure the vivacity burn law refers to, in the pressure unit shown."
 
+msgid "shortcuts.action.prevStep"
+msgstr "Previous ladder step"
+
 msgid "workbench.replacedPrimer"
 msgstr "primer {id}"
 
@@ -5742,7 +5865,16 @@ msgid "bulletPhoto.reading"
 msgstr "Reading the photograph…"
 
 msgid "sessionSummary.readsFormats"
-msgstr "Reads {formats} in this browser; nothing is uploaded or stored."
+msgstr "Reads {formats} in this browser; edits stay in this browser and nothing is uploaded."
+
+msgid "sessionSummary.reason"
+msgstr "Reason"
+
+msgid "sessionSummary.reasonOptional"
+msgstr "Reason (optional)"
+
+msgid "sessionSummary.editReasonFor"
+msgstr "Reason for shot {n}"
 
 msgid "values.rebated"
 msgstr "rebated"
@@ -5752,6 +5884,9 @@ msgstr "rebated-boat-tail"
 
 msgid "recordFields.recommendedTwist"
 msgstr "Recommended twist"
+
+msgid "settingsSections.autoRunHelp"
+msgstr "Recomputes the simulation shortly after an input changes."
 
 msgid "powderDesigner.record"
 msgstr "Record"
@@ -5923,6 +6058,12 @@ msgstr "Residuals may show a trend"
 
 msgid "disciplines.rule.rest"
 msgstr "rest"
+
+msgid "sessionSummary.restore"
+msgstr "Restore"
+
+msgid "sessionSummary.restoreShot"
+msgstr "Restore shot {n}"
 
 msgid "events.column.state"
 msgstr "Result"
@@ -6155,6 +6296,9 @@ msgstr "Rule books table"
 msgid "disciplines.rules"
 msgstr "Rules"
 
+msgid "settingsSections.autoRun"
+msgstr "Run automatically"
+
 msgid "shortcuts.action.run"
 msgstr "Run simulation"
 
@@ -6335,17 +6479,11 @@ msgstr "Sectional density, computed: mass over diameter squared."
 msgid "directoryTable.select"
 msgstr "Select"
 
-msgid "targetEditor.select"
-msgstr "Select"
-
 msgid "directoryTable.selectRow"
 msgstr "Select {name}"
 
 msgid "safety.confirm"
 msgstr "Select I accept to accept this notice and continue."
-
-msgid "targetEditor.selectDragShotsPoints"
-msgstr "Select: drag shots, points of aim and reference points; drag the background to pan"
 
 msgid "disciplines.rule.semiAutomatic"
 msgstr "semi automatic"
@@ -6443,9 +6581,6 @@ msgstr "Short gun"
 msgid "sessionSummary.shot"
 msgstr "Shot"
 
-msgid "targetEditor.shot"
-msgstr "Shot"
-
 msgid "targetEditor.shotAxis"
 msgstr "Shot {n} {axis}"
 
@@ -6460,9 +6595,6 @@ msgstr "Shot mark diameter; the bullet diameter centers a mark on a torn hole. E
 
 msgid "powderTune.shotVelocities"
 msgstr "Shot velocities ({unit})"
-
-msgid "targetEditor.shotAddShotsActive"
-msgstr "Shot: add shots to the active group by click or tap"
 
 msgid "burnRate.unfit.shotgun"
 msgstr "Shotgun powders: the maker states shotgun use only, and the app computes metallic cartridges."
@@ -6530,14 +6662,11 @@ msgstr "shoulder diameter at L1"
 msgid "bulletRecord.showAll"
 msgstr "Show all {count}"
 
-msgid "settingsSections.showAllFields"
-msgstr "Show all fields"
-
 msgid "targetEditor.showPanels"
 msgstr "Show panels"
 
-msgid "settingsSections.showAllFieldsHelp"
-msgstr "Shows every input of the load cards; More then has nothing to open."
+msgid "settingsSections.expertModeHelp"
+msgstr "Shows all advanced load inputs and extra simulation readouts without opening More."
 
 msgid "firearmFields.sightHeight"
 msgstr "Sight height above the bore"
@@ -7522,9 +7651,6 @@ msgstr "Too many bullets."
 msgid "bulletPhoto.tool"
 msgstr "Tool"
 
-msgid "targetEditor.tool"
-msgstr "Tool"
-
 msgid "sections.tools"
 msgstr "Tools"
 
@@ -7642,6 +7768,9 @@ msgstr "Undo"
 msgid "targetEditor.undoShortcut"
 msgstr "Undo ({shortcut})"
 
+msgid "targetEditor.undoBringsBack"
+msgstr "Undo brings them back."
+
 msgid "events.undoOfFailed"
 msgstr "Undo of {name} failed: {reason}"
 
@@ -7732,8 +7861,20 @@ msgstr "Usable in the workbench as {name} (your design)."
 msgid "powderDesigner.usableWorkbenchNoBurnLaw"
 msgstr "Usable in the workbench as {name} (your design). Without burn-law parameters it fills no model values."
 
+msgid "listSources.column.use"
+msgstr "Use"
+
+msgid "listSources.use"
+msgstr "Use"
+
+msgid "listSources.useInThisLoad"
+msgstr "Use {name} in this load"
+
 msgid "bulletCompare.useInThisLoadFor"
 msgstr "Use {name} in this load ‘{load}’"
+
+msgid "listSources.useInWorkbench"
+msgstr "Use {name} in workbench"
 
 msgid "recordActions.useInThisLoad"
 msgstr "Use in this load"

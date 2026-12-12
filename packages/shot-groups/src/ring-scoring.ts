@@ -265,12 +265,19 @@ export const onSheet = (a: FaceAlignment, q: Point): Point => ({
   y: a.centre.y + q.y * a.scale,
 })
 
-/** `fitRings` on target m with diameters in mm, so its scale is target m per face mm, times 1e3 here; else centered on `aim` (or the origin) at the calibrated scale; with the bull nearest that center, the target origin read as the sheet center. */
+/** `fitRings` on target m with diameters in mm, so its scale is target m per face mm, times 1e3 here; else the whole sheet with bull `atOrigin` at the origin, at the calibrated scale; else centered on `aim` (or the origin); with the bull nearest that center, the target origin read as the sheet center. */
 export function faceAlignment(
   face: ScoringFace,
   marks: readonly FaceMark[] | undefined,
   aim: Point | undefined,
+  atOrigin?: number,
 ): FaceAlignment | { issue: RingFitIssue } {
+  const origin = marks?.length || atOrigin === undefined ? undefined : face.bulls?.[atOrigin]
+  if (origin) {
+    const c = bullCentre(origin)
+    // no bull: each shot scores on its nearest bull of the sheet
+    return { centre: { x: -c.x, y: -c.y }, scale: 1 }
+  }
   const placed = placeFace(face, marks, aim)
   if ('issue' in placed) return placed
   const bull = bullAt(face, placed.centre)
@@ -317,6 +324,12 @@ function marksByRing(face: ScoringFace, marks: readonly FaceMark[]): RingMarks[]
   return byRing
 }
 
+/** The alignment of each face shown: every bull of a sheet placed whole (no `bull`), else the one face. */
+export function shownFaces(face: ScoringFace, a: FaceAlignment): FaceAlignment[] {
+  if (a.bull !== undefined || !face.bulls?.length) return [a]
+  return face.bulls.map((b, bull) => ({ ...a, centre: onSheet(a, bullCentre(b)), bull }))
+}
+
 /** A ring of `diameter` mm as a closed polyline of 72 points on the sheet, target m. */
 export function ringPath(a: FaceAlignment, diameter: number): Point[] {
   const r = toSi('length', diameter / 2)
@@ -342,6 +355,8 @@ export type FaceGroupScore = {
   hole: number
   usesOwnTenthRule: boolean
   score: GroupScore
+  /** On a sheet of several bulls placed whole: the total of each bull's included shots, in the record's order. */
+  bullTotals?: number[]
 }
 
 /** The score of a sheet point (target m): on the alignment's bull, else on the bull nearest its face point. */
@@ -361,6 +376,13 @@ function scoreOnAlignment(
   })
 }
 
+/** On a sheet of several bulls placed whole, the total of each bull's `included` scores, in the record's order. */
+function bullTotalsOf(face: ScoringFace, alignment: FaceAlignment, included: readonly RingScore[]) {
+  const bulls = alignment.bull === undefined ? (face.bulls ?? []) : []
+  if (bulls.length < 2) return {}
+  return { bullTotals: bulls.map((_, b) => included.reduce((sum, x) => sum + (x.bull === b ? x.value : 0), 0)) }
+}
+
 /** The hole from the event's gauge, else the gauge of the discipline's mapping (`choice.gauge`, mm), else `bullet` (m); each shot's score, and total, tenths and inner tens over the included shots only; an issue when the hole size is unknown or the marks do not fit. */
 export function scoreGroupOnFace(
   face: ScoringFace,
@@ -369,6 +391,7 @@ export function scoreGroupOnFace(
     event?: string | undefined
     marks?: readonly FaceMark[] | undefined
     gauge?: number | undefined
+    bull?: number | undefined
   },
   group: {
     aim?: Point | undefined
@@ -379,20 +402,19 @@ export function scoreGroupOnFace(
   const event = face.events.find((e) => e.id === choice.event)
   const hole = scoredHoleDiameter(event, bullet, choice.gauge)
   if (hole === undefined || (!hole && event?.scoring !== 'centre')) return { issue: { code: 'hole-size', params: {} } }
-  const alignment = faceAlignment(face, choice.marks, group.aim)
+  const alignment = faceAlignment(face, choice.marks, group.aim, choice.bull)
   if ('issue' in alignment) return { issue: { code: 'ring-marks', params: { fit: alignment.issue } } }
   const outward = event?.scoring === 'outward'
   const score = scoreOnAlignment(face, alignment, hole, outward)
   const shots = group.shots.map((s) => score(s))
-  const counted = groupOf(
-    face,
-    shots.filter((_, i) => !group.shots[i]?.excluded),
-  )
+  const included = shots.filter((_, i) => !group.shots[i]?.excluded)
+  const counted = groupOf(face, included)
   return {
     alignment,
     hole,
     // outward gauging scores whole rings only
     usesOwnTenthRule: !outward && usesOwnTenthRule(face, hole),
     score: { ...counted, shots },
+    ...bullTotalsOf(face, alignment, included),
   }
 }

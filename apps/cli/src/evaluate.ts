@@ -13,8 +13,10 @@ import { InputError } from '@rangefoundry/statistics'
 import { bulletDimensions } from '@rangefoundry/svg-drawings/bullet'
 import { chamberOf, seat } from '@rangefoundry/svg-drawings/seating'
 import { waterDensityGramsPerCm3 } from '@rangefoundry/units'
+import type { SeatedBullet } from './free-run.ts'
 import { printedConstruction } from './printed-construction.ts'
 import { type Records, withoutEstimates } from './records.ts'
+import { startCellOf, withConstants } from './refit-constants.ts'
 import type { Row } from './rows.ts'
 import { type Split, splitOf } from './split.ts'
 import { familyOf } from './unseen.ts'
@@ -93,13 +95,13 @@ function seatInputs(row: Row, cartridge: Cartridge, bullet: Bullet, records: Rec
   return { dimensions, chamber, water: water.grams, barrel: row.barrel, coal }
 }
 
-/** The volume behind the seated bullet (m3) and the bullet travel (m) of a row, or why they are not known. */
+/** The volume behind the seated bullet (m3), the bullet travel (m) and what a free run reads of the seated bullet of a row, or why they are not known. */
 function seated(
   row: Row,
   cartridge: Cartridge,
   bullet: Bullet,
   records: Records,
-): { volume: number; travel: number } | Reason {
+): { volume: number; travel: number; bullet: SeatedBullet } | Reason {
   const inputs = seatInputs(row, cartridge, bullet, records)
   if (typeof inputs === 'string') return inputs
   try {
@@ -115,6 +117,11 @@ function seated(
     return {
       volume: toSi('volume', s.volumeBehindBullet.value),
       travel: toSi('length', s.travel.value),
+      bullet: {
+        jump: s.jump.value === undefined ? undefined : toSi('length', s.jump.value),
+        depth: toSi('length', s.depth.value),
+        length: toSi('length', inputs.dimensions.length),
+      },
     }
   } catch (error) {
     if (error instanceof RangeError) return 'noBulletShape'
@@ -134,28 +141,48 @@ function recordsOf(row: Row, records: Records) {
   return { cartridge, bullet, powder }
 }
 
+/** The construction fields the start pressure of a row's load reads: of a stand-in bullet those its printed text names ({@link printedStructure}), else the bullet record's. */
+function constructionFieldsOf(row: Row, bullet: Bullet | undefined) {
+  const printed = printedStructure(row)
+  return printed ? { structure: printed } : bullet?.construction
+}
+
+/** The start-pressure cell a refit fits whose value the load of `row` reads, undefined for none. */
+export const startCellOfRow = (row: Row, records: Records) =>
+  startCellOf(row.barrel, constructionFieldsOf(row, records.bullets.get(row.bullet)))
+
+/** `load` with the free run of `records` laid over it; as it is without one. */
+const withFreeRun = (load: InteriorLoad, records: Records, seatedBullet: SeatedBullet) =>
+  records.freeRun ? records.freeRun(load, seatedBullet) : load
+
 /** The load of a row from its records, or why it cannot be built. */
 export function loadOf(row: Row, records: Records): InteriorLoad | Reason {
   const found = recordsOf(row, records)
   if (typeof found === 'string') return found
-  const { cartridge, bullet, powder } = found
+  const { cartridge, bullet } = found
   const geometry = seated(row, cartridge, bullet, records)
   if (typeof geometry === 'string') return geometry
-  const printed = printedStructure(row)
+  const { bullet: seatedBullet, ...placed } = geometry
+  const construction = constructionFieldsOf(row, bullet)
+  const { constants } = records
+  const powder = constants
+    ? withConstants(found.powder, startCellOf(row.barrel, construction), constants)
+    : found.powder
   try {
-    return recordLoad({
+    const load = recordLoad({
       cartridge,
       powder,
       bullet: {
         mass: toSi('mass', bullet.mass.value),
         lengthMm: bullet.length?.value,
-        construction: printed ? { structure: printed } : bullet.construction,
+        construction,
       },
       charge: toSi('mass', row.charge),
-      ...geometry,
+      ...placed,
       ...(row.barrel !== undefined && { barrel: toSi('length', row.barrel) }),
       ...(row.temperature !== undefined && { temperature: toSi('temperature', row.temperature) }),
     })
+    return withFreeRun(load, records, seatedBullet)
   } catch (error) {
     if (error instanceof ValueError) return 'missingCartridgeValue'
     if (error instanceof InputError) return 'modelRefused'

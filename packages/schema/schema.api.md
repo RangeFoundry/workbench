@@ -1714,6 +1714,7 @@ export const shotGroup: z.ZodObject<{
             x: z.ZodNumber;
             y: z.ZodNumber;
         }>>>;
+        bull: z.ZodOptional<z.ZodInt>;
     }>>;
 }>;
 
@@ -1726,6 +1727,8 @@ export const shotgunOnly: (p: {
 export const shotString: z.ZodObject<{
     load: z.ZodOptional<z.ZodString>;
     label: z.ZodOptional<z.ZodString>;
+    sourceFile: z.ZodOptional<z.ZodString>;
+    bulletMass: z.ZodOptional<QuantitySchema>;
     variation: z.ZodOptional<typeof stringVariation>;
     propellantTemperature: z.ZodOptional<QuantitySchema>;
     conditions: z.ZodOptional<z.ZodObject<{

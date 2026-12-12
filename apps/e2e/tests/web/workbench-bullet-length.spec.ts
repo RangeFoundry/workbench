@@ -10,7 +10,7 @@ const charge = (page: Page) => loadForm(page).getByLabel(/^Charge mass/)
 const run = (page: Page) => page.getByRole('button', { name: 'Run simulation' })
 const length = (page: Page) =>
   loadForm(page)
-    .locator('section[data-panel="bullet"]')
+    .locator('section[data-block="length"]')
     .getByRole('textbox', { name: /^Length/ })
 
 /** The fixture bullet without its length and the dimensions that rest on it, as the catalogue bullets without a length are; left out on purpose, so no data backfill completes it. */

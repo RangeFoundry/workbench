@@ -1,9 +1,6 @@
-import { ActionIcon, Button, Menu } from '@mantine/core'
+import { ActionIcon, Button, Group, Menu } from '@mantine/core'
 import { useReducedMotion } from '@mantine/hooks'
-import { toSi } from '@rangefoundry/schema'
-import type { ECharts } from 'echarts/core'
-import { type CSSProperties, type RefObject, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { type CSSProperties, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../i18n/language.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
 import { baseAt, flightAt, flightTime, type StripModel } from '../lib/barrel-strip.ts'
@@ -25,6 +22,8 @@ import {
 } from '../lib/playback.ts'
 import { controlSize } from '../lib/theme.ts'
 import { msText, percentText, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
+import { AppModal } from './app-modal.tsx'
+import { SimulationNotice } from './simulation-notice.tsx'
 
 const readouts = [
   ['time', msg('Time')],
@@ -109,58 +108,7 @@ function drawStrip(
   set('powder', 'width', ((1 - s.burntFraction) * strip.base).toFixed(3))
 }
 
-/** Puts the marker on the curve at time `t`; nothing while the chart is gone. */
-function placeMarker(
-  chart: ECharts | null,
-  m: HTMLElement | null,
-  segment: ReturnType<typeof segmentAt>,
-  t: number,
-  x: (s: PlaybackSample) => number,
-  y: (s: PlaybackSample) => number,
-) {
-  // the chart is disposed when its page is hidden, before the new one draws
-  const c = chart?.isDisposed() ? null : chart
-  if (!c || !m) return
-  const [cx, cy] = curvePoint(segment, t, x, y)
-  const px = c.convertToPixel({ xAxisIndex: 0 }, cx)
-  const py = c.convertToPixel({ yAxisIndex: 0 }, cy)
-  m.style.transform = `translateX(${Number.isFinite(px) ? px.toFixed(2) : -10}px)`
-  // the values beside the line, on its left past the middle of the chart
-  m.toggleAttribute('data-flip', px > c.getWidth() / 2)
-  m.style.setProperty('--dot', `${Number.isFinite(py) ? py.toFixed(2) : -10}px`)
-}
-
-/** Sets the track's and the strip's place in the row from the chart's x scale. */
-function placeTrack(
-  chart: ECharts | null,
-  el: HTMLElement | null,
-  points: PlaybackResult['points'],
-  x: (s: PlaybackSample) => number,
-  strip: StripModel | undefined,
-  travelX: ((travel: number) => number) | undefined,
-) {
-  const c = chart?.isDisposed() ? null : chart
-  const first = points[0]
-  const last = points[points.length - 1]
-  if (!c || !el || !first || !last) return
-  const px = (v: number) => c.convertToPixel({ xAxisIndex: 0 }, v)
-  const [t0, t1] = [px(x(first)), px(x(last))]
-  const set = (name: string, v: number) => Number.isFinite(v) && el.style.setProperty(name, `${v.toFixed(2)}px`)
-  set('--track-x', t0)
-  set('--track-w', t1 - t0)
-  if (strip && travelX) {
-    // the strip's drawing runs from 1 mm behind the head to 1 mm past the muzzle
-    const at = (z: number) => px(travelX(toSi('length', z - strip.base)))
-    const [a, b] = [at(-1), at(strip.muzzle + 1)]
-    set('--strip-x', a)
-    set('--strip-w', b - a)
-  } else {
-    el.style.removeProperty('--strip-x')
-    el.style.removeProperty('--strip-w')
-  }
-}
-
-/** Seconds after muzzle exit until the bullet base is past the right edge of the chart box. */
+/** Seconds after muzzle exit until the bullet base is past the right edge of the animation stage. */
 function flightOut(svg: Element | undefined, points: PlaybackResult['points'], strip: StripModel | undefined) {
   const box = svg?.closest('.rail-strip')?.getBoundingClientRect()
   const a = svg?.getBoundingClientRect()
@@ -170,40 +118,60 @@ function flightOut(svg: Element | undefined, points: PlaybackResult['points'], s
   return flightTime(strip, muzzle, strip.view[0] + ((box.right + 1 - a.left) * strip.view[2]) / a.width)
 }
 
-/** Playback writes the page through refs, not React state; the strip is to scale along the axis and stretched across to the row, the marker shown once played or scrubbed. */
+const curveW = 600
+const curveH = 96
+const curvePad = 6
+
+/** Modal barrel animation with live pressure curve, telemetry readouts, speed control and event jumps. */
 export function ChartPlayback({
+  opened,
+  onClose,
   r,
   strip,
   system,
+  byTravel,
   x,
   y,
-  chart,
-  stage,
-  rail,
-  speedSlot,
-  plot,
-  travelX,
-  redraw,
+}: {
+  opened: boolean
+  onClose: () => void
+  r: PlaybackResult
+  strip?: StripModel | undefined
+  system: UnitSystem
+  byTravel: boolean
+  x: (s: PlaybackSample) => number
+  y: (s: PlaybackSample) => number
+}) {
+  const { t } = useTranslation()
+  return (
+    <AppModal
+      opened={opened}
+      onClose={onClose}
+      title={t('Animate shot')}
+      size="64rem"
+      className="animate-modal"
+      centered
+    >
+      {opened && <PlaybackBody r={r} strip={strip} system={system} byTravel={byTravel} x={x} y={y} />}
+    </AppModal>
+  )
+}
+
+/** Portal-free playback stage mounted while the Animate shot modal is open. */
+function PlaybackBody({
+  r,
+  strip,
+  system,
+  byTravel,
+  x,
+  y,
 }: {
   r: PlaybackResult
   strip?: StripModel | undefined
   system: UnitSystem
-  /** The chart's x and first y value of a point: the dot is mixed from them, on the drawn curve. */
+  byTravel: boolean
   x: (s: PlaybackSample) => number
   y: (s: PlaybackSample) => number
-  chart: RefObject<ECharts | null>
-  /** The box over the chart that holds the marker with the live values. */
-  stage: HTMLElement | null
-  /** The slot of the strip and the time slider: before the chart in the box, so its place never depends on mount order. */
-  rail: HTMLElement | null
-  /** The slot of the slow-down menu, in the key under the chart: its words do not fit beside Play. */
-  speedSlot: HTMLElement | null
-  /** The plot's left and right edges in the chart box, px: the strip spans the plot. */
-  plot: readonly [number, number]
-  /** Display x of a bullet travel (m), on the travel axis only, where the strip lies on the chart's x scale; on the time axis it spans the plot. */
-  travelX?: ((travel: number) => number) | undefined
-  /** Set here: draws the current time again, after the chart drew. */
-  redraw: { current?: (() => void) | undefined }
 }) {
   const { t } = useTranslation()
   const id = useId().replace(/:/g, '')
@@ -215,17 +183,27 @@ export function ChartPlayback({
     if (e) nodes.current.set(key, e)
     else nodes.current.delete(key)
   }
-  const marker = useRef<HTMLDivElement>(null)
-  const room = useRef<HTMLFieldSetElement>(null)
   const scrub = useRef<HTMLInputElement>(null)
   const pointer = useRef(false)
   const at = useMemo(() => sampler(r.points), [r])
   const segment = useMemo(() => segmentAt(r.points), [r])
-  // the slider follows the chart's x axis (travel or time), so its thumb stays under the marker
-  const byTravel = travelX !== undefined
   const scale = useMemo(() => (byTravel ? travelScrub(r.points) : timeScrub(end)), [r, byTravel, end])
   const events = useMemo(() => playbackEvents(r, t), [r, t])
   const maxMean = useMemo(() => Math.max(...r.points.map((p) => p.meanPressure)), [r])
+  const curve = useMemo(() => {
+    const xs = r.points.map(x)
+    const ys = r.points.map(y)
+    const minX = Math.min(...xs)
+    const spanX = Math.max(Math.max(...xs) - minX, 1e-9)
+    const maxY = Math.max(...ys, 1e-9)
+    const toSvgX = (vx: number) => curvePad + ((vx - minX) / spanX) * (curveW - 2 * curvePad)
+    const toSvgY = (vy: number) => curveH - curvePad - (vy / maxY) * (curveH - 2 * curvePad)
+    const path = r.points
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'}${toSvgX(xs[i] ?? 0).toFixed(1)} ${toSvgY(ys[i] ?? 0).toFixed(1)}`)
+      .join(' ')
+    return { path, toSvgX, toSvgY }
+  }, [r.points, x, y])
+
   const text = (s: PlaybackSample): Texts => ({
     time: msText(s.time),
     travel: shownLength('travel', system, s.travel),
@@ -234,10 +212,9 @@ export function ChartPlayback({
     burnt: percentText(s.burntFraction),
   })
 
-  /** Writes the state at time t into the page; no React update. */
-  const draw = (time: number, active = true) => {
+  /** Writes the state at time t into the modal refs with no React re-render. */
+  const draw = (time: number) => {
     const s = at(time)
-    marker.current?.toggleAttribute('data-active', active)
     drawStrip(nodes.current, strip, s, time, end, maxMean)
     const shown = text(s)
     for (const [key] of readouts) {
@@ -251,195 +228,82 @@ export function ChartPlayback({
       scrub.current.setAttribute('aria-valuetext', sentence(shown, t))
     }
     for (const e of events) nodes.current.get(`event-${e.key}`)?.toggleAttribute('data-passed', e.time <= time)
-    placeMarker(chart.current, marker.current, segment, time, x, y)
+    const [cx, cy] = curvePoint(segment, Math.min(time, end), x, y)
+    const sx = curve.toSvgX(cx).toFixed(1)
+    const sy = curve.toSvgY(cy).toFixed(1)
+    nodes.current.get('curve-line')?.setAttribute('x1', sx)
+    nodes.current.get('curve-line')?.setAttribute('x2', sx)
+    nodes.current.get('curve-dot')?.setAttribute('cx', sx)
+    nodes.current.get('curve-dot')?.setAttribute('cy', sy)
   }
-  /** After each chart draw, from its own scales: on the travel axis the chamber lies behind travel 0, left of the plot, and the bullet under the marker. */
-  const layout = () => placeTrack(chart.current, room.current, r.points, x, strip, travelX)
-  /** Seconds after muzzle exit until the bullet base is past the right edge of the chart box. */
+
   const flight = () => flightOut(nodes.current.get('strip'), r.points, strip)
   const drawRef = useRef(draw)
   const flightRef = useRef(flight)
   const control = useRef<ReturnType<typeof controller>>(null)
-  const started = useRef(false)
   control.current ??= controller(
     end,
     events.map((e) => e.time),
     reduce,
-    (t) => {
-      started.current = true
-      drawRef.current(t)
-    },
+    (t) => drawRef.current(t),
     setPlaying,
     () => flightRef.current(),
   )
 
-  /** The status of event `e` in the language and units shown. */
   const said = (e: PlaybackEvent) => t('{event} at {values}', { event: e.label, values: sentence(text(at(e.time)), t) })
-  /** The event the status announces and its text as written. */
   const announced = useRef<{ key: PlaybackEvent['key']; said: string }>(undefined)
-  /** Writes the status of event `e`; aria-live reads it once. */
   const announce = (e: PlaybackEvent) => {
     announced.current = { key: e.key, said: said(e) }
     const status = nodes.current.get('status')
     if (status) status.textContent = announced.current.said
   }
 
-  // after every commit (mount, play, pause, unit switch, axis switch): the latest draw, at the current time
   useLayoutEffect(() => {
     drawRef.current = draw
     flightRef.current = flight
-    redraw.current = () => {
-      layout()
-      if (control.current) draw(control.current.t, started.current)
-    }
-    redraw.current()
+    if (control.current) draw(control.current.t)
     const shown = announced.current
-    const e = shown && events.find((x) => x.key === shown.key)
-    // a language or unit switch words the same event again
+    const e = shown && events.find((ev) => ev.key === shown.key)
     if (e && said(e) !== shown.said) announce(e)
   })
 
-  // no autoplay: paused at ignition; unmounting stops a playback
   useEffect(() => {
     const c = control.current
     return () => c?.pause()
   }, [])
 
   const c = control.current
-  /** Shows an event's time and announces it with the values once. */
   const goTo = (e: PlaybackEvent) => {
     c?.seek(e.time)
     announce(e)
   }
   const [factor, setFactor] = useState(() => defaultFactor(end))
-  const playButton = (
-    <ActionIcon
-      variant="default"
-      size={controlSize.row.icon}
-      className="play-button"
-      aria-label={playing ? t('Pause') : t('Play')}
-      title={playing ? t('Pause') : t('Play the shot')}
-      onClick={() => {
-        if (!c) return
-        if (c.playing) c.pause()
-        else c.play()
-      }}
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <path d={playing ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'} />
-      </svg>
-    </ActionIcon>
-  )
+
   return (
-    <>
-      {rail &&
-        createPortal(
-          <fieldset
-            ref={room}
-            className="playback screen-only"
-            aria-label={t('Playback')}
-            data-playing={playing || undefined}
-            style={{ '--plot-left': `${plot[0]}px`, '--plot-right': `${plot[1]}px` } as CSSProperties}
+    <fieldset
+      className="playback playback-modal screen-only"
+      aria-label={t('Playback')}
+      data-playing={playing || undefined}
+    >
+      <Group justify="space-between" align="center" wrap="wrap" gap="xs" className="playback-toolbar">
+        <Group gap="xs" wrap="wrap">
+          <ActionIcon
+            variant="filled"
+            size={controlSize.row.icon}
+            className="play-button"
+            aria-label={playing ? t('Pause') : t('Play')}
+            title={playing ? t('Pause') : t('Play the shot')}
+            onClick={() => {
+              if (!c) return
+              if (c.playing) c.pause()
+              else c.play()
+            }}
           >
-            {/* the strip and the slider on the chart's x scale: the thumb is under the marker */}
-            <div className="rail-strip">
-              <div className="strip-room">
-                {strip && (
-                  <svg
-                    ref={put('strip')}
-                    className="barrel-strip"
-                    viewBox={strip.view.join(' ')}
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <clipPath id={`${id}-bore`}>
-                        <path d={strip.cavity} />
-                      </clipPath>
-                    </defs>
-                    <path className="strip-steel" d={strip.steel} />
-                    <path className="strip-line" d={strip.outline} />
-                    <g clipPath={`url(#${id}-bore)`}>
-                      <rect ref={put('gas')} className="strip-gas" x={0} y={-50} height={100} width={0} />
-                      <rect
-                        ref={put('powder')}
-                        className="strip-powder"
-                        x={0}
-                        y={-50}
-                        height={100}
-                        width={strip.base}
-                      />
-                    </g>
-                    <path className="strip-case" d={strip.cartridge} />
-                    <g ref={put('bullet')} transform={`translate(${strip.base} 0)`}>
-                      <path className="strip-bullet" d={strip.bullet} />
-                    </g>
-                  </svg>
-                )}
-              </div>
-              <div className="play-time">
-                <input
-                  ref={scrub}
-                  type="range"
-                  aria-label={byTravel ? t('Bullet position') : t('Time from ignition')}
-                  aria-keyshortcuts="PageUp PageDown"
-                  title={t('Page Up and Page Down go to the events')}
-                  min={0}
-                  max={scrubSteps}
-                  step={1}
-                  defaultValue={0}
-                  // a focused slider whose value changes every frame would be announced every frame
-                  onFocus={() => c?.pause()}
-                  onPointerDown={() => {
-                    pointer.current = true
-                  }}
-                  onPointerUp={() => {
-                    pointer.current = false
-                  }}
-                  onPointerCancel={() => {
-                    pointer.current = false
-                  }}
-                  onLostPointerCapture={() => {
-                    pointer.current = false
-                  }}
-                  onKeyDown={(e) => {
-                    pointer.current = false
-                    if (!c || (e.key !== 'PageUp' && e.key !== 'PageDown')) return
-                    e.preventDefault()
-                    const next = eventStep(events, c.t, e.key === 'PageDown' ? 1 : -1)
-                    if (next) goTo(next)
-                  }}
-                  onChange={(e) => {
-                    const v = Number(e.target.value) / scrubSteps
-                    const t = scale.time(v)
-                    // within 1 % of the track of an event mark takes the event's time; position 0 is ignition, not the shot start at the same position
-                    const near =
-                      pointer.current && v > 0 && events.find((ev) => Math.abs(scale.pos(ev.time) - v) < 0.01)
-                    if (near) goTo(near)
-                    else c?.seek(t)
-                  }}
-                />
-                {/* the events as marks on the track; Page Up and Page Down or a pointer near one go there */}
-                <ul className="play-marks" aria-hidden="true">
-                  {events.map((e) => (
-                    <li
-                      key={e.key}
-                      ref={put(`event-${e.key}`)}
-                      style={{ '--at': scale.pos(e.time) } as CSSProperties}
-                    />
-                  ))}
-                </ul>
-              </div>
-            </div>
-            {/* right of the strip, in the gutter the plot's right edge leaves (plotEdges) */}
-            <div className="play-controls">{playButton}</div>
-            <p role="status" className="visually-hidden" ref={put('status')} />
-          </fieldset>,
-          rail,
-        )}
-      {speedSlot &&
-        createPortal(
-          <Menu position="top-start" withinPortal shadow="sm">
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d={playing ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2l10 6-10 6z'} />
+            </svg>
+          </ActionIcon>
+          <Menu position="bottom-start" withinPortal shadow="sm">
             <Menu.Target>
               <Button
                 variant="default"
@@ -463,23 +327,110 @@ export function ChartPlayback({
                 </Menu.Item>
               ))}
             </Menu.Dropdown>
-          </Menu>,
-          speedSlot,
-        )}
-      {stage &&
-        createPortal(
-          <div ref={marker} className="chart-marker screen-only">
-            <dl className="play-readouts">
-              {readouts.map(([key, label]) => (
-                <div key={key}>
-                  <dt>{t(label)}</dt>
-                  <dd ref={put(key)} />
-                </div>
-              ))}
-            </dl>
-          </div>,
-          stage,
-        )}
-    </>
+          </Menu>
+          <Group gap="xs" wrap="wrap" className="playback-events">
+            {events.map((e) => (
+              <Button key={e.key} variant="subtle" size={controlSize.row.button} onClick={() => goTo(e)}>
+                {e.label}
+              </Button>
+            ))}
+          </Group>
+        </Group>
+        <SimulationNotice screenOnly />
+      </Group>
+
+      <div className="rail-strip">
+        <div className="strip-room">
+          {strip && (
+            <svg
+              ref={put('strip')}
+              className="barrel-strip"
+              viewBox={strip.view.join(' ')}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <clipPath id={`${id}-bore`}>
+                  <path d={strip.cavity} />
+                </clipPath>
+              </defs>
+              <path className="strip-steel" d={strip.steel} />
+              <path className="strip-line" d={strip.outline} />
+              <g clipPath={`url(#${id}-bore)`}>
+                <rect ref={put('gas')} className="strip-gas" x={0} y={-50} height={100} width={0} />
+                <rect ref={put('powder')} className="strip-powder" x={0} y={-50} height={100} width={strip.base} />
+              </g>
+              <path className="strip-case" d={strip.cartridge} />
+              <g ref={put('bullet')} transform={`translate(${strip.base} 0)`}>
+                <path className="strip-bullet" d={strip.bullet} />
+              </g>
+            </svg>
+          )}
+        </div>
+        <div className="play-time">
+          <input
+            ref={scrub}
+            type="range"
+            aria-label={byTravel ? t('Bullet position') : t('Time from ignition')}
+            aria-keyshortcuts="PageUp PageDown"
+            title={t('Page Up and Page Down go to the events')}
+            min={0}
+            max={scrubSteps}
+            step={1}
+            defaultValue={0}
+            // a focused slider whose value changes every frame would be announced every frame
+            onFocus={() => c?.pause()}
+            onPointerDown={() => {
+              pointer.current = true
+            }}
+            onPointerUp={() => {
+              pointer.current = false
+            }}
+            onPointerCancel={() => {
+              pointer.current = false
+            }}
+            onLostPointerCapture={() => {
+              pointer.current = false
+            }}
+            onKeyDown={(e) => {
+              pointer.current = false
+              if (!c || (e.key !== 'PageUp' && e.key !== 'PageDown')) return
+              e.preventDefault()
+              const next = eventStep(events, c.t, e.key === 'PageDown' ? 1 : -1)
+              if (next) goTo(next)
+            }}
+            onChange={(e) => {
+              const v = Number(e.target.value) / scrubSteps
+              const tVal = scale.time(v)
+              // within 1 % of the track of an event mark takes the event's time; position 0 is ignition
+              const near = pointer.current && v > 0 && events.find((ev) => Math.abs(scale.pos(ev.time) - v) < 0.01)
+              if (near) goTo(near)
+              else c?.seek(tVal)
+            }}
+          />
+          <ul className="play-marks" aria-hidden="true">
+            {events.map((e) => (
+              <li key={e.key} ref={put(`event-${e.key}`)} style={{ '--at': scale.pos(e.time) } as CSSProperties} />
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <svg className="playback-curve" viewBox={`0 0 ${curveW} ${curveH}`} preserveAspectRatio="none" aria-hidden="true">
+        <path className="playback-curve-path" d={curve.path} />
+        <line ref={put('curve-line')} className="playback-curve-line" x1={curvePad} y1={0} x2={curvePad} y2={curveH} />
+        <circle ref={put('curve-dot')} className="playback-curve-dot" cx={curvePad} cy={curveH - curvePad} r={4} />
+      </svg>
+
+      <dl className="playback-metrics">
+        {readouts.map(([key, label]) => (
+          <div key={key}>
+            <dt>{t(label)}</dt>
+            <dd ref={put(key)} />
+          </div>
+        ))}
+      </dl>
+      <p role="status" className="visually-hidden" ref={put('status')} />
+    </fieldset>
   )
 }

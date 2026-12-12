@@ -53,8 +53,8 @@ test.describe('offline', () => {
     await gotoHydrated(page, '/workbench')
     await untilControlled(page)
     await openNineSteps(page)
-    await expect(page.getByRole('tab', { name: 'Setup', exact: true })).toBeVisible()
-    await expect(page.getByRole('tab', { name: 'Chart and ladder', exact: true })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Load', exact: true })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Results', exact: true })).toBeVisible()
 
     await context.setOffline(true)
     await rangeTab(page).click()
@@ -162,11 +162,10 @@ test('the Range tab fits 320 px in German with 44 px targets, and has no axe vio
   await expect.poll(() => cut(page)).toEqual([])
 })
 
-test('on a phone a saved load opens on Powder and charge, and picking the last card moves no card', async ({
-  page,
-}) => {
+test('on a phone a saved load opens on the charge, and picking the last card moves no card', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const first = loadForm(page).locator('section.panel').first()
+  const second = loadForm(page).locator('section.panel').nth(1)
   await gotoHydrated(page, '/workbench?cartridge=308-win&bullet=fixture-bullet-168')
   const picker = loadForm(page).locator('[data-panel="powder"] > .panel-head input')
   await picker.fill('FP40')
@@ -174,6 +173,7 @@ test('on a phone a saved load opens on Powder and charge, and picking the last c
   await expect(loadForm(page).locator('[data-panel="powder"] > .panel-head')).toHaveAttribute('data-chosen')
   await expect(first).toHaveAttribute('data-panel', 'cartridge')
   await openNineSteps(page)
-  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
-  await expect(first).toHaveAttribute('data-panel', 'powder')
+  await page.getByRole('tab', { name: 'Load', exact: true }).click()
+  await expect(first).toHaveAttribute('data-block', 'charge')
+  await expect(second).toHaveAttribute('data-panel', 'powder')
 })

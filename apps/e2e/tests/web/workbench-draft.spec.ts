@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { followNav } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
@@ -115,7 +115,7 @@ test('the range records of a saved load stay through a draft, a reload and a sav
   await expect(page.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
   await page.reload()
   await expect(charge(page)).toHaveValue('2.45')
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect
     .poll(async () => (await storedLoads(page)).map((r) => [r.data.charge, r.data.ladderRecords]))
@@ -189,12 +189,12 @@ test('Save keeps the load in this browser with no file dialog, and a cancelled e
   await openSavedLoad(page)
   await charge(page).fill('2.45')
   await expect(page.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
-  await (await barButton(page, 'Save options')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Export to a file…' }).click()
   await expect(page.locator('.page-bar-status .file-state')).toHaveText(/^Draft, autosaved \d/)
   await page.reload()
   await expect(charge(page)).toHaveValue('2.45')
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state')).toHaveAttribute('data-full', /^Saved: .+ \(browser\)$/)
   expect((await storedLoads(page)).map((r) => r.data.charge)).toEqual([{ value: 2.45 }])
 })

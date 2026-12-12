@@ -210,7 +210,7 @@ test('the notice line and the notes keep their box through a result with warning
   }
 })
 
-test('a ladder step size error in the Powder card moves no card and adds no scroll', async ({ page }) => {
+test('a ladder step size error in the Charge block moves no card and adds no scroll', async ({ page }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 1280, height: 650 })
   await page.goto('./workbench')
@@ -219,11 +219,13 @@ test('a ladder step size error in the Powder card moves no card and adds no scro
   await openMore(page, 'powder')
   await form.getByLabel(/^Ladder steps/).fill('5')
   const step = form.getByLabel(/^Step size/)
+  // tops in the column's own coordinates: the column may scroll the focused field into view
   const panels = () =>
     page.locator('.workbench .panel').evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect()
-        return [Math.round(r.top), Math.round(r.height)]
+        const column = e.closest('.workspace-inputs')
+        return [Math.round(r.top + (column?.scrollTop ?? 0)), Math.round(r.height)]
       }),
     )
   // the open More makes the column longer than the window

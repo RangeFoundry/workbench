@@ -189,19 +189,22 @@ test('the designer has no axe violation in light and dark, and fits 390 px', asy
   await page.setViewportSize({ width: 1280, height: tall })
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
-    await page.goto('./cartridges/designer?from=308-win')
+    await gotoHydrated(page, '/cartridges/designer?from=308-win')
     await expect(field(page, 'Cartridge L3')).toHaveValue('51.18')
     // a changed field, a check and a refusal on screen too
     await field(page, 'Cartridge P1').fill('12.5')
     await field(page, 'Cartridge L1').fill('-1')
     await expect(field(page, 'Cartridge L1')).toHaveAttribute('aria-invalid', 'true')
+    await page.locator('.workspace-inputs').evaluate((el) => {
+      el.scrollTop = 0
+    })
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()
     expect(violations.map((v) => `${colorScheme} ${v.id} ${v.nodes.map((n) => n.target)}`)).toEqual([])
   }
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('./cartridges/designer?from=308-win')
+  await gotoHydrated(page, '/cartridges/designer?from=308-win')
   await expect(field(page, 'Cartridge L3')).toHaveValue('51.18')
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

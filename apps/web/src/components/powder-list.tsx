@@ -34,9 +34,10 @@ import { CompareButton, hiddenPicks, SelectionSummary, usePicks } from './compar
 import { Day } from './day.tsx'
 import { DirectoryPage } from './directory-page.tsx'
 import { type DirectoryColumn, DirectoryTable, useListState } from './directory-table.tsx'
-import { DeleteRow, sourceColumn, UserRecordsFailed, useUserRecords } from './list-sources.tsx'
+import { DeleteRow, sourceColumn, UserRecordsFailed, useInLoadColumn, useUserRecords } from './list-sources.tsx'
 import { MissingMark } from './missing-mark.tsx'
 import { RateBar, RateTicks, scaleWidth } from './rate-scale.tsx'
+import { useShownLoad } from './record-actions.tsx'
 import { SimulationNotice } from './simulation-notice.tsx'
 import { EmptyList, EmptyNote } from './states.tsx'
 import { useSetRows } from './use-set-rows.ts'
@@ -84,6 +85,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
   // the browser's powders first: a few rows would sit unseen behind the catalogue's
   const items = useMemo(() => [...userPowderRows(records), ...ranked], [records, ranked])
   const [state, set, clear] = useListState()
+  const shownLoad = useShownLoad()
   const filters = useDeferredValue(state)
   // over every row: a design faster or slower than the catalogue keeps its place on the scale
   const domain = useMemo(() => rateDomain(items), [items])
@@ -232,6 +234,7 @@ export function PowderList({ packed }: { packed: PackedPowder[] }) {
         ),
     },
     sourceColumn<PowderRow>(productLabel, removeRow, onSets),
+    useInLoadColumn<PowderRow>('powder', productLabel, shownLoad, (r) => !shotgunOnly(r)),
   ]
   const facts = (r: PowderRow) =>
     // the burn-rate order before form and base: a phone's line ends where it is cut

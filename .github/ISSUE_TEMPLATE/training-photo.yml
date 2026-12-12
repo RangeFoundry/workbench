@@ -1,0 +1,45 @@
+name: Training photo submission
+description: Send a shot-group photo with corrected shot positions to improve hole detection.
+labels: ["training photo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public photo notice:** Anything attached to a GitHub issue is publicly visible.
+        The web app re-encodes your photo before download to strip EXIF location and camera metadata.
+        Nothing enters training until the repository owner reviews and rates the submission.
+  - type: textarea
+    id: photo
+    attributes:
+      label: Photo
+      description: Drag and drop the downloaded `-training.jpg` photo here (one image only, max 15 MB).
+      placeholder: Drag and drop the downloaded photo here...
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent and license
+      description: Required before the photo can be considered for training.
+      options:
+        - label: This is my own photo, may be used to train the hole-detection model under CC0-1.0, and I understand it becomes public on GitHub.
+          required: true
+  - type: checkboxes
+    id: flags
+    attributes:
+      label: Optional flags
+      options:
+        - label: Photo unusable (do not train on this photo; keep only as a failure example)
+          required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Caliber, target, distance, image dimensions, and app version (prefilled by the app).
+  - type: textarea
+    id: shots
+    attributes:
+      label: Shot data (JSON)
+      description: Corrected shot positions and model proposals in photo pixels (prefilled by the app).
+    validations:
+      required: true

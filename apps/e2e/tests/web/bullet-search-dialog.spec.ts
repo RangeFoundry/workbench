@@ -139,3 +139,27 @@ test('the reopened dialog never shows the rows of the previous search (#884)', a
   await expect.poll(() => options.count()).toBeGreaterThan(2)
   expect(await page.evaluate(() => (window as unknown as { listCounts: number[] }).listCounts)).not.toContain(1)
 })
+
+test('the bullet chooser stays inside the viewport with one scrolling list', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await gotoHydrated(page, '/workbench?cartridge=308-win')
+  await browse(page).click()
+  const options = dialog(page).getByRole('option')
+  await expect.poll(() => options.count()).toBeGreaterThan(2)
+  const metrics = await dialog(page).evaluate((el) => {
+    const inner = el.closest('.mantine-Modal-inner')
+    const content = el.closest('.mantine-Modal-content') ?? el
+    const body = el.querySelector('.mantine-Modal-body')
+    const list = el.querySelector('.bd-list')
+    return {
+      inner: inner ? inner.scrollHeight - inner.clientHeight : 0,
+      body: body ? body.scrollHeight - body.clientHeight : 0,
+      fitsViewport: content.getBoundingClientRect().bottom <= window.innerHeight + 1,
+      listScrolls: list ? list.scrollHeight > list.clientHeight : false,
+    }
+  })
+  expect(metrics.inner).toBeLessThanOrEqual(1)
+  expect(metrics.body).toBeLessThanOrEqual(1)
+  expect(metrics.fitsViewport).toBe(true)
+  expect(metrics.listScrolls).toBe(true)
+})

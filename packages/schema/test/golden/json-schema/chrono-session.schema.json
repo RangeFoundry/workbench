@@ -155,6 +155,31 @@
             "maxLength": 200,
             "description": "Name of the string in the file."
           },
+          "sourceFile": {
+            "type": "string",
+            "maxLength": 260,
+            "description": "Name of the imported chronograph file the string came from."
+          },
+          "bulletMass": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "In g."
+              },
+              "raw": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The value as written in the source, when it differed."
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "unit": "g",
+            "description": "Bullet mass for energy, power factor and minimum impulse, g."
+          },
           "variation": {
             "oneOf": [
               {

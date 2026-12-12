@@ -131,7 +131,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
-  min-height: var(--size-control-bar);
+  min-height: var(--size-control);
   padding-inline: var(--space-xs);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -146,7 +146,7 @@ body {
 
 @media (width < 30em) {
   .back-to-load {
-    min-width: var(--size-control-bar);
+    min-width: var(--size-control);
     justify-content: center;
   }
 
@@ -195,8 +195,8 @@ html {
 .rail-links {
   flex: 1;
   min-height: 0;
-  margin-inline: -6px;
-  padding: 4px 6px;
+  margin-inline: calc(-1 * var(--space-xs));
+  padding: var(--space-2xs) var(--space-xs);
   overflow: hidden auto;
 }
 
@@ -220,8 +220,8 @@ html {
 .brand {
   position: relative;
   /* the mark alone is narrower than a target: 44 px under a finger */
-  min-width: var(--size-control-row);
-  min-height: var(--size-control-row);
+  min-width: var(--size-control);
+  min-height: var(--size-control);
   align-items: center;
 }
 
@@ -263,6 +263,11 @@ html {
   main h3 {
     font-size: var(--mantine-h3-font-size);
     font-weight: 600;
+  }
+
+  /* prose reads best at about 75 characters a line */
+  main p {
+    max-inline-size: 75ch;
   }
 
   body {
@@ -312,7 +317,7 @@ input[type="range"] {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm-md);
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm);
 }
 
 .skip-link {
@@ -320,7 +325,7 @@ input[type="range"] {
   z-index: 1000;
   left: 16px;
   top: -4rem;
-  padding: var(--space-xs) var(--space-sm-md);
+  padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
   background: var(--page);
   white-space: nowrap;
@@ -336,13 +341,14 @@ input[type="range"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm-md) var(--space-md);
+  gap: var(--space-sm) var(--space-md);
   margin-top: var(--space-md);
   margin-bottom: var(--panel-gap);
 }
 
 .home-lead .lead {
   flex: 1 1 20rem;
+  max-width: 75ch;
   margin: 0;
   font-size: var(--mantine-font-size-xl);
   font-weight: 600;
@@ -354,7 +360,7 @@ input[type="range"] {
 .home-continue {
   display: flex;
   align-items: center;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
   min-height: 1.5rem;
   margin-bottom: var(--panel-gap);
   font-size: var(--mantine-font-size-sm);
@@ -411,7 +417,7 @@ input[type="range"] {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2xs);
-  padding: var(--space-sm-md);
+  padding: var(--space-sm);
 }
 
 .home-cards li + li {
@@ -447,7 +453,7 @@ main .home-cards h3 {
   display: grid;
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   width: 100%;
   max-width: 30rem;
   margin: 0;
@@ -459,7 +465,7 @@ main .home-cards h3 {
   flex-direction: row;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0.125rem 0;
+  padding: var(--space-2xs) 0;
   border: 0;
 }
 
@@ -508,8 +514,8 @@ main .home-cards h3 {
 .home-news li {
   display: grid;
   grid-template-columns: 6.5rem 1fr;
-  gap: var(--space-sm-md);
-  padding: var(--space-xs) var(--space-sm-md);
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
 }
 
 .home-news li + li {
@@ -531,6 +537,9 @@ main .home-cards h3 {
 /* the tab bar of the Database, between the page bar and the list */
 .library-tabs {
   flex: none;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
   margin-bottom: var(--space-xs);
 }
 
@@ -548,7 +557,7 @@ main .home-cards h3 {
   }
 
   .home-cards li {
-    padding: var(--space-sm-md) 0;
+    padding: var(--space-sm) 0;
   }
 
   .home-cards li + li {
@@ -558,7 +567,7 @@ main .home-cards h3 {
 
   .home-news li {
     grid-template-columns: 1fr;
-    gap: 0.125rem;
+    gap: var(--space-2xs);
     padding: var(--space-xs) 0;
   }
 }
@@ -601,7 +610,7 @@ td.nowrap {
 /* data pages: sortable tables, record summary, spec panels, units switch */
 .sort-button {
   display: inline-flex;
-  gap: 0.35em;
+  gap: var(--space-2xs);
   font: inherit;
   font-weight: 600;
 }
@@ -654,7 +663,7 @@ td.nowrap {
 }
 
 .standard-badge {
-  margin-inline: 0.25em;
+  margin-inline: var(--space-2xs);
   vertical-align: 0.1em;
 }
 
@@ -694,7 +703,7 @@ td.nowrap {
     table:is(.limits, .session-strings) td {
       display: flow-root;
       border: 0;
-      padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 10.5em;
+      padding: var(--space-2xs) var(--space-xs) var(--space-2xs) 10.5em; /* off-scale: a hanging label as wide as its text */
       text-align: left;
     }
 
@@ -702,7 +711,7 @@ td.nowrap {
       content: attr(data-label);
       float: left;
       width: 9.5em;
-      margin-left: -10em;
+      margin-left: -10em; /* off-scale: a hanging label as wide as its text */
       color: var(--muted);
       white-space: normal;
     }
@@ -759,7 +768,7 @@ td.nowrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--size-control-row);
+  min-height: var(--size-control);
 }
 
 /* columns of one width, so another step's event text never changes the number of rows */
@@ -824,7 +833,7 @@ td.nowrap {
 .chart-tooltip dl {
   display: grid;
   grid-template-columns: auto auto;
-  gap: 0 var(--space-sm-md);
+  gap: 0 var(--space-sm);
   margin: 0;
   font-size: var(--mantine-font-size-sm);
 }
@@ -838,7 +847,6 @@ td.nowrap {
    content column on every page; kept apart from the color tokens, which need a
    dark value each */
 :root {
-  --width-document: 72rem;
   --page-width: none;
   /* the field level of the control scale (theme.ts): inputs of the dense property grids */
   --field-height: 1.5rem;
@@ -846,25 +854,20 @@ td.nowrap {
   --label-column: 9rem;
 }
 
-/* document pages: text keeps the reading measure, tables and cards use the column */
-.page-shell:not([data-width="tool"]) main p {
-  max-width: var(--width-document);
-}
-
 /* calculator workspace: toolbar, then inputs and results; tabs below 48em, columns from 62em */
 
 .toolbar {
-  margin: var(--space-xs) 0 var(--space-sm-md);
+  margin: var(--space-xs) 0 var(--space-sm);
 }
 
 .workspace-tablist {
-  margin-bottom: var(--space-sm-md);
+  margin-bottom: var(--space-sm);
 }
 
 .panel-fields {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-sm-md) var(--space-md);
+  gap: var(--space-sm) var(--space-md);
   align-items: start;
 }
 
@@ -889,9 +892,14 @@ td.nowrap {
 .readout-limits {
   color: inherit;
   font: inherit;
-  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
+  text-decoration: none;
   text-underline-offset: 0.2em;
   white-space: nowrap;
+}
+
+.readout-limits:is(:hover, :focus-visible) {
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .readout-limits > svg {
@@ -939,7 +947,7 @@ td.nowrap {
 }
 
 .field-end > span[aria-hidden] {
-  padding: 0 0.125rem;
+  padding: 0 var(--space-2xs);
 }
 
 .field-flag {
@@ -1026,11 +1034,14 @@ td.nowrap {
   min-width: 24px;
   min-height: 24px;
   height: 100%;
-  padding: 0 0.125rem;
+  padding: 0 0.125rem; /* off-scale: the unit and its flags fit the value box's end */
+  border-radius: var(--radius-default);
   color: inherit;
   font: inherit;
-  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
-  text-underline-offset: 0.2em;
+}
+
+.field-unit-switch:hover {
+  background: var(--surface-alt);
 }
 
 .field-unit-switch:hover,
@@ -1053,6 +1064,14 @@ td.nowrap {
   margin: var(--space-2xs) 0 0;
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
+}
+
+.search-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-sm);
+  margin: var(--space-2xs) 0 0;
 }
 
 .search-status[data-covered] {
@@ -1095,7 +1114,7 @@ td.nowrap {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
   gap: var(--space-xs);
-  margin: var(--space-xs) 0 var(--space-sm-md);
+  margin: var(--space-xs) 0 var(--space-sm);
 }
 
 .readouts > div {
@@ -1121,15 +1140,15 @@ td.nowrap {
 }
 
 .result-tabs > [role="tabpanel"] {
-  padding-top: var(--space-sm-md);
+  padding-top: var(--space-sm);
 }
 
 .run-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs) var(--space-sm-md);
-  margin-bottom: var(--space-sm-md);
+  gap: var(--space-xs) var(--space-sm);
+  margin-bottom: var(--space-sm);
 }
 
 .run-bar > p {
@@ -1166,9 +1185,9 @@ td.nowrap {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
   margin-top: var(--space-md);
-  padding: var(--space-xs) var(--space-sm-md);
+  padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
   background: var(--page);
 }
@@ -1207,7 +1226,7 @@ td.nowrap {
     /* three lines, so a run that adds a warning moves nothing */
     min-height: 5rem;
     margin: 0 -1rem;
-    padding: var(--space-sm-md) var(--space-md);
+    padding: var(--space-sm) var(--space-md);
     border-width: 1px 0 0;
   }
 
@@ -1301,7 +1320,7 @@ td.nowrap {
   .workbench .bar-run-phone {
     width: auto;
     min-width: 0;
-    height: 2.25rem;
+    height: var(--size-control);
   }
 }
 
@@ -1321,13 +1340,13 @@ td.nowrap {
   }
 
   /* both panels at once; Mantine hides the inactive one with an inline display: none */
-  .workspace-tabs > [role="tabpanel"] {
+  .workspace-tabs > :is(.workspace-inputs, .workspace-results) {
     /* only !important beats the inline style */
     display: block !important;
   }
 
   /* the phone range view has no place beside the others */
-  .workspace-tabs > .workspace-range[role="tabpanel"] {
+  .workspace-tabs > .workspace-range {
     /* beats the rule above */
     display: none !important;
   }
@@ -1337,7 +1356,7 @@ td.nowrap {
 .range-view {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
   min-width: 0;
 }
 
@@ -1370,7 +1389,7 @@ td.nowrap {
   grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr));
   gap: var(--space-xs);
   margin: 0;
-  padding: var(--space-xs) var(--space-sm-md);
+  padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
 }
 
@@ -1434,7 +1453,7 @@ td.nowrap {
 .range-shots {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2xs) var(--space-sm-md);
+  gap: var(--space-2xs) var(--space-sm);
   margin: var(--space-xs) 0 0;
   padding: 0;
   list-style: none;
@@ -1570,6 +1589,7 @@ td.nowrap {
   .designer .workspace-tabs {
     flex: 1 1 0;
     grid-template-columns: 22rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     min-height: 0;
   }
@@ -1692,7 +1712,7 @@ td.nowrap {
 .designer .seating-preview {
   display: block;
   flex: none;
-  margin-top: var(--space-sm-md);
+  margin-top: var(--space-sm);
 }
 
 .designer .seating-figure .drawing {
@@ -1761,7 +1781,7 @@ td.nowrap {
 .prop-form:has([data-symbol]) .prop-grid label::before {
   content: var(--symbol, "");
   display: inline-block;
-  width: 2.25rem;
+  width: var(--space-xl);
   color: var(--ink);
   font-weight: 600;
   text-indent: 0;
@@ -1769,8 +1789,8 @@ td.nowrap {
 
 /* a label's second line under its first, not under the symbol */
 .prop-form:has([data-symbol]) .prop-grid label {
-  padding-inline-start: 2.25rem;
-  text-indent: -2.25rem;
+  padding-inline-start: var(--space-xl);
+  text-indent: calc(-1 * var(--space-xl));
 }
 
 /* the drawing's title row as a panel's (`.page-panel > .page-panel-head`) */
@@ -1805,12 +1825,12 @@ td.nowrap {
 /* the cartridge designer's Seat a bullet block in the rows of the designer grid
    (`.prop-grid.designer-grid`): label in the label track, field after it, its help below the field */
 .designer-seat {
-  padding-top: var(--space-sm-md);
+  padding-top: var(--space-sm);
 }
 
 .designer-seat .seating-controls {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
 }
 
 .designer-seat .search-status:empty {
@@ -1907,6 +1927,12 @@ td.nowrap {
   box-shadow: var(--mantine-shadow-md);
 }
 
+.record-search-list .match-detail {
+  display: block;
+  color: var(--muted);
+  font-size: var(--font-size-xs);
+}
+
 /* the designers' start-from search stays at the top of the Parameters while the fields scroll (from
    48em at the top of the window, from 62em at the top of their own box), so another record can be
    started and the design's source stays in view; from 62em the cartridge designer's column head
@@ -1944,7 +1970,7 @@ td.nowrap {
   }
 
   .designer .workspace-inputs:has(.prop-form > .designer-start) {
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: calc(var(--start-search-height, 2.75rem) + 2.5rem);
   }
 }
 
@@ -1961,7 +1987,7 @@ td.nowrap {
   grid-template-columns: minmax(6rem, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 var(--space-xs);
   align-items: center;
-  min-height: 1.75rem;
+  min-height: var(--size-field);
 }
 
 .side-head {
@@ -1991,7 +2017,7 @@ td.nowrap {
   grid-template-columns: 3.25rem repeat(2, minmax(0, 1fr)) 1.75rem;
   gap: 0 var(--space-xs);
   align-items: center;
-  min-height: 1.75rem;
+  min-height: var(--size-field);
 }
 
 /* the name at least as wide as its placeholder in German ("Name des Wettbewerbs"); narrower than
@@ -2030,7 +2056,8 @@ td.nowrap {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-xs);
-  margin: 0.125rem 2.25rem var(--space-xs) 3.75rem;
+  /* the color row under the grid's middle columns */
+  margin: var(--space-2xs) calc(1.75rem + var(--space-xs)) var(--space-xs) calc(3.25rem + var(--space-xs));
 }
 
 .face-colours > * {
@@ -2069,7 +2096,7 @@ td.nowrap {
   grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
   gap: 0 var(--space-xs);
   align-items: center;
-  min-height: 1.75rem;
+  min-height: var(--size-field);
 }
 
 .powder-ingredient {
@@ -2091,7 +2118,7 @@ td.nowrap {
    first field's placeholder left to its column head (Ingredient) */
 @media screen and (width <= 22.5em) {
   .face-colours {
-    gap: 0.125rem;
+    gap: var(--space-2xs);
   }
 
   .face-colours > * {
@@ -2277,7 +2304,7 @@ td.nowrap {
   min-width: 1.4em;
   border: 1px solid var(--draw-flag);
   color: var(--draw-flag);
-  font-size: 0.85em;
+  font-size: var(--font-size-xs);
   line-height: 1.3;
   text-align: center;
 }
@@ -2359,7 +2386,7 @@ td.nowrap {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr;
   grid-template-areas: "controls figure" "values figure";
-  gap: var(--space-sm-md) var(--space-lg);
+  gap: var(--space-sm) var(--space-lg);
   align-items: start;
 }
 
@@ -2367,7 +2394,7 @@ td.nowrap {
   grid-area: controls;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-sm-md) var(--space-md);
+  gap: var(--space-sm) var(--space-md);
 }
 
 .seating-controls > :is(.search, .record, p, .segmented-row, .seating-slider) {
@@ -2386,7 +2413,7 @@ td.nowrap {
   max-width: 16rem;
   margin: var(--space-xs) 0 0;
   color: var(--muted);
-  font-size: 0.875em;
+  font-size: var(--font-size-xs);
 }
 
 .seating-values {
@@ -2438,7 +2465,7 @@ td.nowrap {
 .seating-basis {
   display: block;
   color: var(--muted);
-  font-size: 0.875em;
+  font-size: var(--font-size-xs);
 }
 
 @media (width < 48em) {
@@ -2450,9 +2477,9 @@ td.nowrap {
 /* flags: a text label, so color is not the only cue; approximate dashed like its geometry */
 .flag:where(:not(svg)) {
   display: inline-block;
-  padding: 0 0.45em;
+  padding: 0 var(--space-2xs);
   border: 1px solid var(--line);
-  font-size: 0.8em;
+  font-size: var(--font-size-xs);
   line-height: 1.4;
   color: var(--muted);
   white-space: nowrap;
@@ -2526,7 +2553,7 @@ td.nowrap {
   flex: none;
   margin: var(--space-xs) 0 0;
   color: var(--muted);
-  font-size: 0.875em;
+  font-size: var(--font-size-xs);
   text-align: center;
 }
 
@@ -2537,7 +2564,7 @@ td.nowrap {
 
 .figure-values {
   margin-top: var(--space-xs);
-  font-size: 0.875em;
+  font-size: var(--font-size-xs);
 }
 
 .figure-values-table caption {
@@ -2582,7 +2609,7 @@ td.nowrap {
 
   /* every accordion panel and tab panel prints, whatever is open on screen; only !important beats
      the inline styles of Mantine */
-  .workspace [role="tabpanel"] {
+  .workspace :is([role="tabpanel"], .workspace-inputs, .workspace-results) {
     display: block !important;
     height: auto !important;
     overflow: visible !important;
@@ -2902,7 +2929,6 @@ td.nowrap {
 .seating-live,
 .status-quiet,
 .cartridge-figure .seating-legend,
-.target-editor:not([data-wide]) .seg-text,
 .directory-table th.screen-only .th-label {
   position: absolute;
   width: 1px;
@@ -3191,7 +3217,7 @@ td.nowrap {
   max-width: min(40rem, 90vw);
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3201,7 +3227,7 @@ td.nowrap {
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
-  padding: 0.125rem var(--space-2xs);
+  padding: var(--space-2xs) var(--space-2xs);
 }
 
 .load-row[data-active] {
@@ -3286,7 +3312,7 @@ td.nowrap {
 }
 
 .saved-loads ul {
-  margin: 0 0 var(--space-sm-md);
+  margin: 0 0 var(--space-sm);
   padding: 0;
   list-style: none;
 }
@@ -3334,7 +3360,7 @@ td.nowrap {
 .saved-loads .saved-rename {
   flex: 1 1 100%;
   min-width: 0;
-  height: 1.625rem;
+  height: var(--size-field);
   padding: 0 var(--space-xs);
   color: inherit;
   font: inherit;
@@ -3348,7 +3374,7 @@ td.nowrap {
 }
 
 .saved-storage {
-  margin-top: var(--space-sm-md);
+  margin-top: var(--space-sm);
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
 }
@@ -3359,7 +3385,7 @@ td.nowrap {
 
 /* File menu: the record's file state beside the menu */
 .file-menu {
-  margin: 0 0 var(--space-sm-md);
+  margin: 0 0 var(--space-sm);
   flex-wrap: wrap;
 }
 
@@ -3371,7 +3397,7 @@ td.nowrap {
 }
 
 .file-error {
-  margin: var(--space-2xs) 0 var(--space-sm-md);
+  margin: var(--space-2xs) 0 var(--space-sm);
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
   white-space: pre-wrap;
@@ -3431,7 +3457,7 @@ td.nowrap {
 
 .import-foot {
   max-width: 60rem;
-  padding: var(--space-sm-md) var(--space-md) var(--space-md);
+  padding: var(--space-sm) var(--space-md) var(--space-md);
   border-top: 1px solid var(--line);
 }
 
@@ -3452,7 +3478,7 @@ td.nowrap {
 
 .event-parts {
   display: grid;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
   justify-items: start;
 }
 
@@ -3460,7 +3486,7 @@ td.nowrap {
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: var(--space-xs) var(--space-sm-md) var(--space-sm-md);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
   border: 1px solid var(--line);
   border-radius: var(--mantine-radius-sm);
 }
@@ -3678,7 +3704,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .firearm-check {
   display: flex;
   align-items: center;
-  min-height: 1.75rem;
+  min-height: var(--size-field);
 }
 
 .firearm-grid .search-status {
@@ -3697,7 +3723,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 .firearm-table :is(th, td) {
-  padding: 0 var(--space-2xs) var(--space-sm-md);
+  padding: 0 var(--space-2xs) var(--space-sm);
   border: 0;
   vertical-align: top;
 }
@@ -3768,7 +3794,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .run-line {
   display: flex;
   align-items: baseline;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
   min-width: 0;
   min-height: 1.25rem;
   font-size: var(--mantine-font-size-sm);
@@ -3827,7 +3853,7 @@ main .library-head.page-panel-head > .page-panel-title {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  height: 1.875rem;
+  height: var(--size-control);
   min-width: 0;
   font-size: var(--mantine-font-size-sm);
   white-space: nowrap;
@@ -3869,7 +3895,7 @@ main .library-head.page-panel-head > .page-panel-title {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs) var(--space-xs);
-  min-height: 1.875rem;
+  min-height: var(--size-control);
   border-top: 1px solid var(--hair);
 }
 
@@ -3916,7 +3942,7 @@ main .library-head.page-panel-head > .page-panel-title {
 /* the first warning is read in full: its line wraps and grows, the counts' line keeps its height */
 .result-notes[data-kind="warning"] {
   height: auto;
-  min-height: 1.875rem;
+  min-height: var(--size-control);
   white-space: normal;
 }
 
@@ -3927,7 +3953,7 @@ main .library-head.page-panel-head > .page-panel-title {
 /* a low desktop window keeps the warning to one line: the whole sentence is its title and under Show all */
 @media screen and (width >= 75em) and (height < 50em) {
   .result-notes[data-kind="warning"] {
-    height: 1.875rem;
+    height: var(--size-control);
     white-space: nowrap;
   }
 
@@ -3987,7 +4013,7 @@ main .library-head.page-panel-head > .page-panel-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-2xs) var(--space-sm-md);
+  gap: var(--space-2xs) var(--space-sm);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -4022,7 +4048,14 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 
   .workbench .workspace-inputs {
-    padding-bottom: 4.5rem;
+    padding-bottom: 4.5rem; /* off-scale: room for the sticky Run bar */
+  }
+}
+
+/* tablet: the results sit in the same view with RunLine's notice, so the sticky bar avoids repeating it */
+@media screen and (width >= 48em) and (width < 62em) {
+  .workbench > .workspace-bar .simulation-notice {
+    display: none;
   }
 }
 
@@ -4039,14 +4072,28 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* one row that scrolls sideways when the steps do not fit, so the results keep their height; the
-   padding keeps a chip's focus ring (3 px, 2 px off) inside the scroll box, which clips the rest */
+/* previous/next step arrows flank the horizontally scrollable step chips */
+.ladder-strip-row {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.ladder-step-nav {
+  flex: none;
+}
+
+/* one row that scrolls sideways when the steps do not fit, so the results keep their height; the padding keeps a chip's focus ring (3 px, 2 px off) inside the scroll box, which clips the rest */
 .ladder-cells {
   display: flex;
+  flex: 1 1 0;
   flex-wrap: nowrap;
   gap: var(--space-2xs);
+  min-width: 0;
   overflow-x: auto;
-  padding: 0.3125rem;
+  padding: var(--space-2xs);
 }
 
 .ladder-cells > .ladder-cell {
@@ -4057,7 +4104,7 @@ main .library-head.page-panel-head > .page-panel-title {
    against an outer box it widened the page, and a click scrolled the page to it */
 .ladder-cell {
   position: relative;
-  padding: 0.125rem var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--line);
   line-height: 1.35;
   cursor: pointer;
@@ -4196,51 +4243,53 @@ main .library-head.page-panel-head > .page-panel-title {
   margin-bottom: var(--space-2xs);
 }
 
-/* from 48em the table is nine dense columns in the width of the results; below it the limits table's cards */
-@media screen and (width >= 48em) {
-  .workbench table.limits.powder-table {
-    font-size: var(--mantine-font-size-xs);
-  }
+/* from 48em of the page container the table is nine dense columns; below it the limits table's cards */
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits.powder-table {
+      font-size: var(--mantine-font-size-xs);
+    }
 
-  .powder-table td {
-    white-space: nowrap;
-  }
+    .powder-table td {
+      white-space: nowrap;
+    }
 
-  .powder-table th[data-col="flags"] {
-    min-width: 4.75rem;
-  }
+    .powder-table th[data-col="flags"] {
+      min-width: 4.75rem;
+    }
 
-  /* a flag takes the room of its words, over two lines where the column is narrow */
-  .powder-table td .flag {
-    display: inline-block;
-  }
+    /* a flag takes the room of its words, over two lines where the column is narrow */
+    .powder-table td .flag {
+      display: inline-block;
+    }
 
-  .powder-table td .flag-word {
-    white-space: normal;
-  }
+    .powder-table td .flag-word {
+      white-space: normal;
+    }
 
-  /* a long name wraps and is cut after two lines, so the numbers keep their room in the column;
-     this outranks the one-line first cell of `.workbench table.limits` */
-  .workbench table.limits.powder-table td:first-child {
-    white-space: normal;
-  }
+    /* a long name wraps and is cut after two lines, so the numbers keep their room in the column;
+       this outranks the one-line first cell of `.workbench table.limits` */
+    .workbench table.limits.powder-table td:first-child {
+      white-space: normal;
+    }
 
-  .powder-table .powder-open {
-    display: -webkit-box;
-    max-width: 6rem;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
+    .powder-table .powder-open {
+      display: -webkit-box;
+      max-width: 6rem;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
 
-  .powder-table th {
-    line-height: 1.2;
-  }
+    .powder-table th {
+      line-height: 1.2;
+    }
 
-  .workbench table.limits.powder-table :is(th, td) {
-    padding-inline: 0.0625rem;
+    .workbench table.limits.powder-table :is(th, td) {
+      padding-inline: 0.0625rem;
+    }
   }
 }
 
@@ -4250,7 +4299,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 .powder-table .sort-button {
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   font-weight: inherit;
 }
 
@@ -4281,7 +4330,7 @@ main .library-head.page-panel-head > .page-panel-title {
   display: grid;
   grid-template-columns: 1fr 6rem;
   align-items: center;
-  column-gap: var(--space-sm-md);
+  column-gap: var(--space-sm);
 }
 
 /* every result tab in the row: a narrow row wraps to a second line, so no tab hides */
@@ -4332,7 +4381,7 @@ main .library-head.page-panel-head > .page-panel-title {
      space around, so the strip is no taller than its chips */
   .ladder-cells {
     gap: var(--space-2xs);
-    margin-block: -0.3125rem;
+    margin-block: calc(-1 * var(--space-2xs));
     scrollbar-width: thin;
   }
 
@@ -4379,8 +4428,9 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* unbuilt features and not-run results: quiet, outlined, never a control */
 .empty-state {
+  max-width: 75ch;
   margin: var(--space-xs) 0;
-  padding: var(--space-xs) var(--space-sm-md);
+  padding: var(--space-xs) var(--space-sm);
   border: 1px dashed var(--line);
   font-size: var(--mantine-font-size-sm);
 }
@@ -4395,9 +4445,11 @@ main .library-head.page-panel-head > .page-panel-title {
   font-size: var(--mantine-font-size-sm);
 }
 
-@media screen and (width >= 48em) {
-  .workbench table.limits td:is(:first-child, .num) {
-    white-space: nowrap;
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits td:is(:first-child, .num) {
+      white-space: nowrap;
+    }
   }
 }
 
@@ -4433,14 +4485,16 @@ main .library-head.page-panel-head > .page-panel-title {
   padding: var(--space-xs);
 }
 
-/* below 48em the limits tables are cards with their own cell padding */
-@media screen and (width >= 48em) {
-  .workbench table.limits th {
-    vertical-align: bottom;
-  }
+/* below 48em of the page container the limits tables are cards with their own cell padding */
+@media screen {
+  @container page (width >= 48em) {
+    .workbench table.limits th {
+      vertical-align: bottom;
+    }
 
-  .workbench table.limits :is(th, td) {
-    padding: 0.125rem var(--space-2xs);
+    .workbench table.limits :is(th, td) {
+      padding: var(--space-2xs) var(--space-2xs);
+    }
   }
 }
 
@@ -4519,10 +4573,10 @@ main .library-head.page-panel-head > .page-panel-title {
     contain: size;
   }
 
-  /* shortcut: a low window folds the chart key into a second control row, so the chart gives it 34 px; back to 160 px when the ladder grid leaves the results column */
+  /* shortcut: a low window folds the chart key into a second control row, so the chart gives it 40 px; back to 160 px when the ladder grid leaves the results column */
   @media (height < 56em) {
     .workbench .plain-chart .echart > [role="img"] {
-      min-height: 126px;
+      min-height: 120px;
     }
   }
 }
@@ -4590,7 +4644,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* Measurements tab */
 .measured-series {
-  margin: 0 0 var(--space-sm-md);
+  margin: 0 0 var(--space-sm);
 }
 
 .series-name {
@@ -4643,7 +4697,7 @@ main .library-head.page-panel-head > .page-panel-title {
 }
 
 .load-lots {
-  margin: 0 0 var(--space-sm-md);
+  margin: 0 0 var(--space-sm);
 }
 
 .load-lots .field-row {
@@ -4718,6 +4772,12 @@ main .library-head.page-panel-head > .page-panel-title {
 
 .workbench .panel-head .search-status:empty {
   display: none;
+}
+
+/* the next steps after "No cartridge found" grow the card's head instead of covering the card */
+.workbench .panel-head:has(.search-next) {
+  flex-wrap: wrap;
+  height: auto;
 }
 
 /* a titled card head: the title, then the chosen record's name in its search field, which
@@ -5026,7 +5086,7 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .seating-slot > :not(.seating-controls, .seating-values),
   .workbench .seating-slot :is(.seating-controls, .seating-values) > * {
     margin: 0;
-    padding: 0.1875rem var(--space-xs);
+    padding: var(--space-2xs) var(--space-xs);
   }
 
   .workbench .seating-slot :is(.segmented-row, .seating-slider) {
@@ -5042,7 +5102,7 @@ main .library-head.page-panel-head > .page-panel-title {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 var(--space-xs);
-    padding: 0.125rem 0;
+    padding: var(--space-2xs) 0;
     font-size: var(--mantine-font-size-sm);
   }
 }
@@ -5054,14 +5114,14 @@ main .library-head.page-panel-head > .page-panel-title {
 /* the cartridge figure: the upright drawing with the seated bullet; the preview's controls
    and values sit in the cards' seating slots */
 .cartridge-figure {
-  margin-top: var(--space-sm-md);
+  margin-top: var(--space-sm);
   padding-top: var(--space-xs);
   border-top: 1px solid var(--line);
   font-size: var(--mantine-font-size-sm);
 }
 
 .cartridge-figure .seating-preview {
-  gap: var(--space-xs) var(--space-sm-md);
+  gap: var(--space-xs) var(--space-sm);
 }
 
 /* the upright drawing at a fixed height, its width from its view box */
@@ -5211,7 +5271,7 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .panel > :not(.panel-head, .panel-fields),
   .workbench .workspace-inputs .panel-fields > * {
     margin: 0;
-    padding: 0.1875rem var(--space-xs);
+    padding: 0 var(--space-xs);
   }
 
   .workbench .workspace-inputs .panel-fields {
@@ -5244,7 +5304,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
 @media screen and (width >= 75em) {
   .workbench .panels {
-    gap: 0 var(--space-sm-md);
+    gap: 0 var(--space-sm);
   }
 
   .workbench .seating-preview[data-split] .seating-figure {
@@ -5279,14 +5339,13 @@ main .library-head.page-panel-head > .page-panel-title {
 .start-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
   max-width: 40rem;
   padding: var(--space-md);
 }
 
 .start-card h2 {
   margin: 0;
-  font-size: var(--mantine-font-size-xl);
 }
 
 .start-card p {
@@ -5393,20 +5452,20 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 
   .workbench .workspace-tabs {
-    gap: var(--space-sm-md);
+    gap: var(--space-sm);
   }
 
   .workbench .workspace-results {
-    padding-left: var(--space-sm-md);
+    padding-left: var(--space-sm);
   }
 
   .results-head:has(.burn-figure) {
     grid-template-columns: minmax(0, 1fr) 9rem;
-    column-gap: var(--space-sm-md);
+    column-gap: var(--space-sm);
   }
 
   .workbench .readouts {
-    column-gap: var(--space-sm-md);
+    column-gap: var(--space-sm);
   }
 
   /* the readouts as two columns of label and value rows, the notes under the values: tiles
@@ -5449,8 +5508,8 @@ main .library-head.page-panel-head > .page-panel-title {
 
   /* compact card heads and record rows: the Powder card fits the column with the Run bar */
   .workbench .panel-head {
-    padding-top: 0.125rem;
-    padding-bottom: 0.125rem;
+    padding-top: var(--space-2xs);
+    padding-bottom: var(--space-2xs);
   }
 
   .workbench .workspace-inputs :is(.record-row, .model-row) {
@@ -5471,28 +5530,22 @@ main .library-head.page-panel-head > .page-panel-title {
    thumb is under the marker too and the strip spans the plot on its own scale. The bullet flies
    on to the strip's right edge, before the controls. Playback writes the bullet, gas, powder,
    values and marker */
-.playback {
-  --play-w: 76px;
-  position: relative;
-  height: var(--size-control-row);
+/* barrel animation inside the Animate shot modal: full-width stage with muzzle flight margin */
+.playback-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  height: auto;
   min-width: 0;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
-.play-controls {
-  position: absolute;
-  top: 0;
-  /* clear of the scroll edge, where an overlay scrollbar paints */
-  right: var(--space-xs);
-  display: flex;
-}
-
-.play-controls .play-button {
+.playback-modal .play-button {
   flex: none;
-  width: var(--size-control-row);
-  height: var(--size-control-row);
+  width: var(--size-control);
+  height: var(--size-control);
 }
 
 /* the playback is for the screen: its display would otherwise win over .screen-only */
@@ -5509,22 +5562,82 @@ main .library-head.page-panel-head > .page-panel-title {
   fill: currentColor;
 }
 
-/* the strip: its drawing is placed by the chart's scales (--strip-x, --strip-w from the chart),
-   on a phone too: the thumb is under the marker, so the bullet is under the thumb; without them
-   it spans the plot */
-.rail-strip {
+.playback-modal .rail-strip {
   position: relative;
-  height: 28px;
-  margin-right: var(--play-w);
+  height: 5rem;
+  margin-right: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
   overflow: hidden;
 }
 
-.strip-room {
+.playback-modal .strip-room {
   position: absolute;
-  top: 1px;
-  bottom: 1px;
-  left: var(--strip-x, var(--plot-left));
-  width: var(--strip-w, calc(100% + var(--play-w) - var(--plot-left) - var(--plot-right)));
+  top: var(--space-xs);
+  bottom: var(--space-md);
+  left: var(--space-xs);
+  width: 82%;
+}
+
+.playback-modal .play-time {
+  position: absolute;
+  inset: 0;
+  left: var(--space-xs);
+  width: 82%;
+}
+
+.playback-curve {
+  display: block;
+  width: 100%;
+  height: 6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.playback-curve-path {
+  fill: none;
+  stroke: var(--series-2);
+  stroke-width: 2px;
+}
+
+.playback-curve-line {
+  stroke: var(--muted);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+
+.playback-curve-dot {
+  fill: var(--series-2);
+  stroke: var(--page);
+  stroke-width: 2px;
+}
+
+.playback-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.playback-metrics > div {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.playback-metrics dt {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.playback-metrics dd {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .barrel-strip {
@@ -5665,7 +5778,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .play-time input::-webkit-slider-thumb {
   box-sizing: border-box;
   width: 16px;
-  height: 28px;
+  height: var(--size-field);
   border: 0;
   background: linear-gradient(
     to right,
@@ -5681,7 +5794,7 @@ main .library-head.page-panel-head > .page-panel-title {
 .play-time input::-moz-range-thumb {
   box-sizing: border-box;
   width: 16px;
-  height: 28px;
+  height: var(--size-field);
   border: 0;
   background: linear-gradient(
     to right,
@@ -5766,7 +5879,7 @@ main .library-head.page-panel-head > .page-panel-title {
   grid-template-columns: auto auto;
   gap: 0 var(--space-xs);
   margin: 0;
-  padding: 0.125rem var(--space-2xs);
+  padding: var(--space-2xs) var(--space-2xs);
   border: 1px solid var(--line);
   background: var(--page);
   font-size: var(--mantine-font-size-xs);
@@ -5798,7 +5911,7 @@ main .library-head.page-panel-head > .page-panel-title {
   .workbench .embedded-calculator .panels {
     display: block;
     columns: 2;
-    column-gap: var(--space-sm-md);
+    column-gap: var(--space-sm);
   }
 
   .workbench .embedded-calculator .panel-fields {
@@ -5806,7 +5919,7 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 
   .workbench .embedded-calculator :is(.note, .segment-label, p) {
-    margin: 0.125rem 0;
+    margin: var(--space-2xs) 0;
     font-size: var(--mantine-font-size-xs);
   }
 
@@ -5940,14 +6053,14 @@ main .library-head.page-panel-head > .page-panel-title {
    native radio covers its segment unseen */
 .segmented-row > fieldset {
   display: flex;
-  gap: 2px;
+  gap: var(--space-2xs);
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   /* a minimum: under a coarse pointer the segments grow to 44 px (theme.css) */
-  min-height: 1.75rem;
+  min-height: var(--size-control);
   margin: 0;
-  padding: 2px;
+  padding: var(--space-2xs);
   border: 1px solid var(--line);
   background: var(--surface);
 }
@@ -5959,7 +6072,7 @@ main .library-head.page-panel-head > .page-panel-title {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 var(--space-2xs);
   color: var(--muted);
   white-space: nowrap;
   cursor: pointer;
@@ -6002,11 +6115,11 @@ main .library-head.page-panel-head > .page-panel-title {
    box's edge. A label longer than its column wraps */
 @media screen and (width < 48em), screen and (width >= 62em) {
   .workbench .workspace-inputs {
-    --field-height: 1.6875rem;
-    --row-height: 1.75rem;
+    --field-height: var(--size-field);
+    --row-height: var(--size-field);
     --value-col: 5.5rem;
     --unit-col: 3.25rem;
-    --row-gap: 0.375rem;
+    --row-gap: var(--space-2xs);
     --label-min: 7.5rem;
   }
 
@@ -6017,7 +6130,7 @@ main .library-head.page-panel-head > .page-panel-title {
     column-gap: var(--row-gap);
   }
 
-  .workbench .workspace-inputs :is(.record-row, .seating-row, .pair-row) > :first-child {
+  .workbench .workspace-inputs :is(.record-row, .seating-row) > :first-child {
     color: var(--ink);
     font-weight: 400;
   }
@@ -6073,6 +6186,12 @@ main .library-head.page-panel-head > .page-panel-title {
     white-space: nowrap;
   }
 
+  /* the unit column has room for a 44 px switch under touch */
+  .workbench .workspace-inputs .field-end > .field-unit-switch {
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+  }
+
   .workbench .workspace-inputs .field-end {
     position: static;
     padding-inline-start: var(--row-gap);
@@ -6084,20 +6203,6 @@ main .library-head.page-panel-head > .page-panel-title {
     top: 50%;
     right: calc(100% + var(--row-gap) + var(--space-2xs));
     transform: translateY(-50%);
-  }
-
-  /* the ladder's count and step size in one row: together as wide as a value's box, one unit */
-  .workbench .workspace-inputs .pair-row {
-    display: grid;
-    grid-template-columns:
-      minmax(var(--label-min), 1fr) 2rem minmax(calc(var(--value-col) - 2rem - var(--row-gap)), auto)
-      var(--unit-col);
-    align-items: center;
-    column-gap: var(--row-gap);
-  }
-
-  .workbench .workspace-inputs .pair-row > .ladder-steps {
-    grid-column: 2;
   }
 
   /* a segmented choice: the card's width, an input row's height, the input's fill; the chosen
@@ -6154,11 +6259,11 @@ main .library-head.page-panel-head > .page-panel-title {
   }
 }
 
-/* the phone's Load tab: the cards' rows at touch size, 44 px rows and heads, 36 px boxes, a
-   label, a 104 px value and a 56 px unit column */
+/* the phone's Load tab: the cards' rows at touch size, 44 px rows and heads, boxes at the control
+   size, a label, a 104 px value and a 56 px unit column */
 @media screen and (width < 48em) {
   .workbench .workspace-inputs {
-    --field-height: 2.25rem;
+    --field-height: var(--size-control);
     --row-height: 2.75rem;
     --value-col: 6.5rem;
     --unit-col: 3.5rem;
@@ -6183,7 +6288,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .panel-head {
     height: 2.75rem;
-    padding: 0 var(--space-2xs) 0 var(--space-sm-md);
+    padding: 0 var(--space-2xs) 0 var(--space-sm);
   }
 
   .workbench .panel-head > .panel-title {
@@ -6196,13 +6301,13 @@ main .library-head.page-panel-head > .page-panel-title {
 
   .workbench .workspace-inputs .seating-slider {
     min-height: 2.75rem;
-    padding: 0 var(--space-sm-md);
+    padding: 0 var(--space-sm);
   }
 }
 
-/* the cards' rows in 13 px from 62em, a record's row and the ladder's pair row too */
+/* a record's row in the cards' text size from 62em */
 @media screen and (width >= 62em) {
-  .workbench .workspace-inputs .panel-fields > :is(.record-row, .pair-row) {
+  .workbench .workspace-inputs .panel-fields > .record-row {
     font-size: var(--mantine-font-size-sm);
   }
 }
@@ -6212,7 +6317,7 @@ main .library-head.page-panel-head > .page-panel-title {
 @media screen and (width >= 75em) {
   .workbench .workspace-tabs {
     grid-template-columns: 23rem minmax(0, 1fr);
-    gap: var(--space-sm-md);
+    gap: var(--space-sm);
   }
 
   .workbench .workspace-inputs {
@@ -6369,7 +6474,7 @@ main .library-head.page-panel-head > .page-panel-title {
   display: inline-flex;
   flex: none;
   align-items: center;
-  height: 1.625rem;
+  height: var(--size-field);
   padding: 0 var(--space-sm);
   border: 1px solid var(--warn-border);
   color: var(--ink);
@@ -6515,14 +6620,14 @@ main .library-head.page-panel-head > .page-panel-title {
 .limit-range-nominal {
   top: calc(50% - 9px);
   width: 2px;
-  height: 18px;
+  height: 18px; /* off-scale: a tick of the range bar, no control */
   margin-left: -1px;
   background: var(--ink);
 }
 
 .limit-range-limit {
   top: calc(50% - 13px);
-  height: 26px;
+  height: 26px; /* off-scale: a tick of the range bar, no control */
   margin-left: -1px;
   border-left: 2px dashed var(--warn-text);
 }
@@ -6573,7 +6678,7 @@ main .library-head.page-panel-head > .page-panel-title {
     grid-column: 1 / -1;
     grid-template: "label share" auto "value range" auto "bar bar" auto / minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 0.125rem var(--space-xs);
+    gap: var(--space-2xs) var(--space-xs);
   }
 
   .workbench .readout-keys .readout-big {
@@ -6605,7 +6710,7 @@ main .library-head.page-panel-head > .page-panel-title {
     align-items: baseline;
     justify-content: space-between;
     gap: 0 var(--space-xs);
-    min-height: 2.25rem;
+    min-height: var(--size-control);
     padding: var(--space-2xs) 0;
     border: 0;
     border-bottom: 1px solid var(--line);
@@ -6685,7 +6790,7 @@ main .library-head.page-panel-head > .page-panel-title {
     align-items: center;
     gap: var(--space-2xs);
     min-height: 2.75rem;
-    padding: 0 var(--space-sm-md);
+    padding: 0 var(--space-sm);
   }
 
   .workbench .ladder-cells > .ladder-cell > .flag {
@@ -6696,7 +6801,7 @@ main .library-head.page-panel-head > .page-panel-title {
 @media screen and (width >= 62em) {
   .workbench .run-line {
     flex-wrap: nowrap;
-    height: 1.75rem;
+    height: var(--size-field);
   }
 
   .workbench .run-line > .load-identity {
@@ -6891,7 +6996,7 @@ main .library-head.page-panel-head > .page-panel-title {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
-    height: 1.75rem;
+    height: var(--size-field);
     font-size: var(--mantine-font-size-sm);
   }
 
@@ -6910,7 +7015,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
   /* the result tabs as one card: the tab bar on the surface color, the shown panel under it */
   .workbench .result-tabbar {
-    min-height: 2.125rem;
+    min-height: var(--size-control);
     padding: 0 var(--space-2xs);
     border: 1px solid var(--line);
     background: var(--surface);
@@ -7046,13 +7151,8 @@ main .library-head.page-panel-head > .page-panel-title {
   max-width: 75ch;
 }
 
-/* the record frame (record-page.tsx): section headings as small captions in sentence case */
 main .record-heading {
   margin: 0 0 var(--space-2xs);
-  color: var(--muted);
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
 }
 
 .record-grid > * {
@@ -7061,7 +7161,7 @@ main .record-heading {
 
 /* the badges beside the title from 75em, a muted line under the bar below it */
 .record-facts {
-  margin: 0 0 var(--space-sm-md);
+  margin: 0 0 var(--space-sm);
   color: var(--muted);
   font-size: var(--mantine-font-size-sm);
 }
@@ -7131,7 +7231,7 @@ main .record-sources .sources tbody th {
    it, indented */
 main .record-sources .sources td.source-document {
   border-bottom: 0;
-  padding-bottom: 0.125rem;
+  padding-bottom: var(--space-2xs);
 }
 
 main .record-sources .sources th.source-page {
@@ -7160,7 +7260,7 @@ main .record-sources .sources th.source-page {
     }
 
     main .record-sources .sources :is(th, td) {
-      padding-block: 0.125rem;
+      padding-block: var(--space-2xs);
       border: 0;
       white-space: normal;
       overflow-wrap: anywhere;
@@ -7377,7 +7477,7 @@ main .record-sources .sources th.source-page {
 
 @media screen {
   .record-chart :is(th, td) {
-    padding-block: 0.1875rem;
+    padding-block: var(--space-2xs);
   }
 }
 
@@ -7617,8 +7717,12 @@ main .field-table tr.field-group > th {
 
 .field-note {
   cursor: help;
-  text-decoration: underline dotted var(--muted);
+  text-decoration: none;
   text-underline-offset: 0.2em;
+}
+
+.field-note:is(:hover, :focus-visible) {
+  text-decoration: underline var(--muted);
 }
 
 /* a value's confidence class beside it, a word in the reading order; a low one in the warning ink */
@@ -7650,6 +7754,7 @@ td:has(> .confidence-mark) > .field-note {
 }
 
 .drawing-notes p {
+  max-width: 75ch;
   margin: 0 0 var(--space-xs);
   font-size: var(--mantine-font-size-sm);
 }
@@ -7680,7 +7785,14 @@ td:has(> .confidence-mark) > .field-note {
 
 .tolerance {
   color: var(--muted);
-  font-size: 0.85em;
+  font-size: var(--font-size-xs);
+}
+
+/* the printed sheet sets its tables below 12 px: the tolerance stays smaller than its value there */
+@media print {
+  .tolerance {
+    font-size: 0.85em;
+  }
 }
 
 /* record tables: the symbol set off, the head muted, numbers aligned */
@@ -7842,7 +7954,7 @@ td:has(> .confidence-mark) > .field-note {
 }
 
 .cartridge-values tbody th [tabindex]:is(:hover, :focus-visible) {
-  text-decoration: underline dotted var(--muted);
+  text-decoration: underline var(--muted);
   text-underline-offset: 0.2em;
 }
 
@@ -7884,7 +7996,7 @@ td:has(> .confidence-mark) > .field-note {
   }
 
   main .cartridge-values :is(th, td) {
-    padding: 0.125rem var(--space-xs);
+    padding: var(--space-2xs) var(--space-xs);
   }
 
   main .cartridge-values td {
@@ -8049,7 +8161,7 @@ td:has(> .confidence-mark) > .field-note {
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0 var(--space-sm-md);
+  gap: 0 var(--space-sm);
   margin: 0;
 }
 
@@ -8072,7 +8184,7 @@ td:has(> .confidence-mark) > .field-note {
 .fact dd {
   display: flex;
   align-items: flex-end;
-  min-height: 1.5625rem;
+  min-height: var(--size-field);
   margin: 0;
   font-size: var(--mantine-h3-font-size);
   font-weight: 600;
@@ -8141,9 +8253,9 @@ td:has(> .confidence-mark) > .field-note {
   font-weight: 400;
 }
 
-/* a cartridge fact label with its meaning on hover (Pmax, M, EE): dotted, as a value with notes */
-.cartridge-record .fact dt .field-note {
-  text-decoration: underline dotted var(--muted);
+/* a cartridge fact label with its meaning on hover (Pmax, M, EE): underlined on hover/focus (#207 S30) */
+.cartridge-record .fact dt .field-note:is(:hover, :focus-visible) {
+  text-decoration: underline var(--muted);
   text-underline-offset: 0.2em;
 }
 
@@ -8178,7 +8290,7 @@ td:has(> .confidence-mark) > .field-note {
 
 :is(.fact, .standard-facts) .countries {
   display: inline-flex;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
 }
 
 :is(.fact, .standard-facts) .country {
@@ -8578,7 +8690,7 @@ td:has(> .confidence-mark) > .field-note {
 }
 
 .trajectory-empty ul {
-  margin: var(--space-2xs) 0 var(--space-sm-md);
+  margin: var(--space-2xs) 0 var(--space-sm);
   padding-left: var(--space-md);
 }
 
@@ -8616,7 +8728,7 @@ td:has(> .confidence-mark) > .field-note {
 }
 
 .range-card-button {
-  margin-top: var(--space-sm-md);
+  margin-top: var(--space-sm);
 }
 
 .range-card {
@@ -8888,7 +9000,7 @@ td:has(> .confidence-mark) > .field-note {
 
 .drop-zone {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   padding: var(--space-md);
   border: 1px dashed var(--muted);
   background: var(--surface);
@@ -8938,11 +9050,11 @@ td:has(> .confidence-mark) > .field-note {
 .session-import .drop-zone {
   flex: 0 1 28rem;
   display: flex;
-  gap: var(--space-2xs) var(--space-sm-md);
+  gap: var(--space-2xs) var(--space-sm);
   align-items: baseline;
   justify-content: center;
   min-width: 0;
-  padding: var(--space-xs) var(--space-sm-md);
+  padding: var(--space-xs) var(--space-sm);
 }
 
 /* one line: the file name gives way first, a hint longer than the box wraps */
@@ -9075,6 +9187,7 @@ main .session-shots th:nth-child(-n + 2) {
       flex: 1 1 0;
       min-height: 0;
       overflow: auto;
+      scroll-padding-top: 2.5rem;
     }
   }
 }
@@ -9083,6 +9196,10 @@ main .session-shots th:nth-child(-n + 2) {
   position: sticky;
   top: 0;
   z-index: 1;
+  background: var(--page);
+}
+
+main .session-shots tbody tr:nth-child(odd) > td {
   background: var(--page);
 }
 
@@ -9125,8 +9242,65 @@ main .session-shots th:nth-child(-n + 2) {
   font-weight: 600;
 }
 
+.session-series-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin-bottom: var(--space-xs);
+}
+
+.session-series-fields {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: end;
+}
+
+.session-energy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-md);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.session-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.session-analysis-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.3;
+}
+
+.session-shot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  align-items: center;
+}
+
+.session-reason-input {
+  flex: 1 1 7rem;
+  min-width: 6rem;
+}
+
+main .session-shots tr.is-excluded > td {
+  color: var(--muted);
+}
+
+main .session-strings tbody tr {
+  cursor: pointer;
+}
+
 @media print {
-  .session-import {
+  .session-import,
+  .session-series-fields,
+  .no-print {
     display: none;
   }
 
@@ -9197,6 +9371,13 @@ main .session-shots th:nth-child(-n + 2) {
   width: 9.5rem;
 }
 
+/* a narrow editor keeps the edit modes' text and drops their icons, so the three fit one row at 320 px */
+@container (width < 24rem) {
+  .target-toolbar .mode-switch svg {
+    display: none;
+  }
+}
+
 .target-toolbar .icon-slot {
   display: inline-flex;
   font-size: 16px;
@@ -9249,7 +9430,7 @@ main .session-shots th:nth-child(-n + 2) {
   right: 0.25rem;
   max-width: calc(100% - 0.5rem);
   margin: 0;
-  padding: 0.125rem var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
   overflow: hidden;
   background: var(--page);
   color: var(--ink);
@@ -9277,7 +9458,7 @@ main .session-shots th:nth-child(-n + 2) {
   justify-items: center;
   gap: var(--space-xs);
   width: min(22rem, calc(100% - 1rem));
-  padding: var(--space-sm-md) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
   background: var(--page);
   font-size: var(--mantine-font-size-sm);
@@ -9416,6 +9597,18 @@ main .session-shots th:nth-child(-n + 2) {
 
 .target-canvas .shot-hit[data-selected] {
   stroke-width: 3.5px;
+}
+
+.target-canvas[data-tool="delete"] .shot-hit {
+  cursor: pointer;
+}
+
+.target-canvas .pick-box {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
 }
 
 .target-canvas .shot-hit:focus-visible {
@@ -9698,15 +9891,8 @@ main .session-shots th:nth-child(-n + 2) {
 
 /* the canvas starts below the chips (xs buttons), so they hide no part of the photo */
 .target-stage:has(> .detect-chips) {
-  --detect-chip-row: 1.875rem;
+  --detect-chip-row: var(--size-control);
   --detect-chips-height: calc(var(--detect-chip-row) + 2 * var(--space-2xs) + 1px);
-}
-
-/* a coarse pointer makes the xs buttons 2.75rem */
-@media (pointer: coarse) {
-  .target-stage:has(> .detect-chips) {
-    --detect-chip-row: 2.75rem;
-  }
 }
 
 .target-stage:has(> .detect-chips) .target-canvas {
@@ -9788,8 +9974,8 @@ main .session-shots th:nth-child(-n + 2) {
 }
 
 .target-canvas .canvas-zoom button {
-  min-width: 1.75rem;
-  height: 1.75rem;
+  min-width: var(--size-field);
+  height: var(--size-field);
   padding: 0 var(--space-2xs);
   border: 1px solid var(--line);
   background: var(--page);
@@ -9803,7 +9989,7 @@ main .session-shots th:nth-child(-n + 2) {
   bottom: 0.25rem;
   left: 0.25rem;
   margin: 0;
-  padding: 0.125rem var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
   /* left of the zoom buttons (about 6.25rem); a long note wraps upward */
   max-width: calc(100% - 7rem);
   background: var(--page);
@@ -9812,7 +9998,7 @@ main .session-shots th:nth-child(-n + 2) {
 
 :is(.target-side, .prop-form, .target-summary) .prop-head {
   margin: var(--space-xs) 0 var(--space-2xs);
-  padding-bottom: 0.125rem;
+  padding-bottom: var(--space-2xs);
   border-bottom: 1px solid var(--line);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
@@ -9833,7 +10019,7 @@ main .session-shots th:nth-child(-n + 2) {
 
 .prop-grid {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
 }
 
 .prop-grid > .wide {
@@ -9845,7 +10031,7 @@ main .session-shots th:nth-child(-n + 2) {
   grid-template-columns: minmax(0, 1fr) 7.5rem;
   align-items: center;
   column-gap: var(--space-xs);
-  min-height: 1.6875rem;
+  min-height: var(--size-field);
 }
 
 .prop-grid .prop-label {
@@ -9893,7 +10079,7 @@ main .session-shots th:nth-child(-n + 2) {
 
 .group-list {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   max-height: 10.5rem;
   margin-bottom: var(--space-2xs);
   overflow-y: auto;
@@ -9904,7 +10090,7 @@ main .session-shots th:nth-child(-n + 2) {
   grid-template-columns: 0.75rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2xs);
-  min-height: 1.6875rem;
+  min-height: var(--size-field);
   padding: 0 var(--space-2xs);
   border: 1px solid transparent;
   background: none;
@@ -9950,7 +10136,7 @@ main .session-shots th:nth-child(-n + 2) {
   display: inline-flex;
   width: auto;
   /* 24 px with the border: the least target size of WCAG 2.5.8 */
-  padding: 3px;
+  padding: var(--space-2xs);
   border: 1px solid transparent;
   border-radius: 50%;
   background: none;
@@ -10105,7 +10291,7 @@ main .session-shots th:nth-child(-n + 2) {
 
 :is(.shot-table, .aim-fields) input:is([type="number"], [type="text"]) {
   width: 5rem;
-  height: 1.375rem;
+  height: var(--size-field);
   padding: 0 var(--space-2xs);
   border: 1px solid var(--line);
   background: var(--page);
@@ -10179,7 +10365,7 @@ main .session-shots th:nth-child(-n + 2) {
 .target-editor[data-phone] .target-body {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  padding-bottom: 2.75rem;
+  padding-bottom: 2.75rem; /* off-scale: room for the folded sheet's bar */
 }
 
 .target-sheet {
@@ -10332,7 +10518,7 @@ main .session-shots th:nth-child(-n + 2) {
   }
 
   .target-editor .swatch-card {
-    padding: var(--space-sm-md);
+    padding: var(--space-sm);
   }
 
   .shot-table tbody tr {
@@ -10463,7 +10649,7 @@ main .session-shots th:nth-child(-n + 2) {
 
 .note-row {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   padding-left: var(--space-2xs);
 }
 
@@ -10483,7 +10669,7 @@ main .session-shots th:nth-child(-n + 2) {
 }
 
 .placeholder-table :is(th, td) {
-  padding: 1px 2px;
+  padding: 1px var(--space-2xs);
   border: 0;
   text-align: left;
   white-space: nowrap;
@@ -10564,9 +10750,10 @@ main .session-shots th:nth-child(-n + 2) {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-xs) var(--space-sm-md);
+  gap: var(--space-xs) var(--space-sm);
   min-width: 0;
-  height: 2.5rem;
+  /* a bar control and the h1's line, with room to the rule */
+  height: calc(var(--size-control) + var(--space-xs));
   margin: var(--space-2xs) 0 var(--space-xs);
   border-bottom: 1px solid var(--line);
 }
@@ -10581,7 +10768,7 @@ main .session-shots th:nth-child(-n + 2) {
 
 main .page-bar h1 {
   margin: 0;
-  font-size: var(--mantine-h2-font-size);
+  font-size: var(--mantine-h1-font-size);
   overflow-wrap: break-word;
 }
 
@@ -10618,7 +10805,7 @@ main .page-bar h1 {
 
 /* the workbench's result beside the file status, one line below 75em */
 .page-bar-status > .bar-result + :not(:empty) {
-  margin-inline-start: var(--space-sm-md);
+  margin-inline-start: var(--space-sm);
 }
 
 /* on that line the result keeps the width of its longest text (workbench.tsx briefLength), so the file status never moves */
@@ -10634,7 +10821,7 @@ main .page-bar h1 {
 /* beside the file status (the firearm library); a file status whose parts are all empty is none */
 .page-bar-status > :not(:empty, .file-status:not(:has(> :not(:empty)))) + .bar-count,
 .page-bar-status > .bar-count + :not(:empty, .file-status:not(:has(> :not(:empty)))) {
-  margin-inline-start: var(--space-sm-md);
+  margin-inline-start: var(--space-sm);
 }
 
 @media screen and (width >= 48em) {
@@ -10646,7 +10833,7 @@ main .page-bar h1 {
 
 /* a list's simulation notice after its count and selection */
 .page-bar-status > .notice-text {
-  margin-inline-start: var(--space-sm-md);
+  margin-inline-start: var(--space-sm);
 }
 
 /* the state, a message and a failure as parts of one line, not sentences run together */
@@ -10675,8 +10862,8 @@ main .page-bar h1 {
 }
 
 .page-bar-status:has(> .bar-count) > .file-status:has(> :not(:empty)) {
-  margin-inline-start: var(--space-sm-md);
-  padding-inline-start: var(--space-sm-md);
+  margin-inline-start: var(--space-sm);
+  padding-inline-start: var(--space-sm);
   border-inline-start: 1px solid var(--line);
 }
 
@@ -10703,12 +10890,6 @@ main .page-bar h1 {
 /* the Units button shows its preset; the phone panel's row the whole name, as the icon buttons' rows */
 .units-full {
   display: none;
-}
-
-/* Save's chevron: a square of the bar's control height */
-.save-more {
-  width: var(--button-height, 2.25rem);
-  padding: 0;
 }
 
 .page-bar-toggle {
@@ -10767,7 +10948,7 @@ main .page-bar h1 {
       align-content: center;
       gap: 0 var(--space-xs);
       height: auto;
-      min-height: 2.25rem;
+      min-height: var(--size-control);
       margin: var(--space-2xs) 0 var(--space-xs);
       border: 0;
     }
@@ -10859,10 +11040,6 @@ main .page-bar h1 {
       display: inline;
     }
 
-    .page-bar-actions .save-group > :first-child {
-      flex: 1;
-    }
-
     /* one action shows as itself, in the toggle's place */
     .page-bar[data-single] .page-bar-actions {
       grid-area: toggle;
@@ -10916,10 +11093,6 @@ main .page-bar h1 {
     .page-bar[data-fold][data-open] .page-bar-fold {
       display: flex;
     }
-
-    .page-bar[data-fold] .page-bar-actions .save-group > :first-child {
-      flex: none;
-    }
   }
 }
 
@@ -10941,19 +11114,24 @@ main .page-bar h1 {
     .page-bar {
       position: fixed;
       top: 0.5rem;
-      right: 3.75rem;
+      right: var(--mantine-spacing-md);
       left: calc(var(--app-shell-navbar-offset, 0rem) + var(--mantine-spacing-md));
       z-index: calc(var(--app-shell-header-z-index, 100) + 1);
       margin: 0;
       border: 0;
     }
 
-    /* Report an issue takes a 36 px button and a gap left of the theme switch: the bar ends before it */
+    /* GitHub and Report an issue buttons sit in the top bar before hydration: the bar ends before them */
+    :root:has(.github-link) .page-bar,
     :root:has(.report-issue) .page-bar {
-      right: 6.5rem;
+      right: calc(var(--mantine-spacing-md) + var(--size-control) + var(--space-xs));
     }
 
-    /* the theme switch is as high as the bar's buttons (36 px) and, with the 1 px rule of the top
+    :root:has(.report-issue):has(.github-link) .page-bar {
+      right: calc(var(--mantine-spacing-md) + 2 * (var(--size-control) + var(--space-xs)));
+    }
+
+    /* the theme switch is as high as the bar's buttons (32 px) and, with the 1 px rule of the top
        bar, centered on them; 16 px from the window's edge, the bar ends 8 px before it */
     .top-end {
       margin-top: 1px;
@@ -11027,9 +11205,9 @@ main .page-bar h1 {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--space-2xs);
   max-width: 100%;
-  padding: 0 0.125rem 0 var(--space-xs);
+  padding: 0 var(--space-2xs) 0 var(--space-xs);
   border: 1px solid var(--link);
   background: color-mix(in srgb, var(--link) 8%, var(--page));
   color: var(--ink);
@@ -11068,7 +11246,7 @@ main .page-bar h1 {
 }
 
 .list-skeleton-head {
-  height: 2.5rem;
+  height: var(--size-control);
   border-bottom: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
   background: var(--surface);
 }
@@ -11249,7 +11427,7 @@ main .page-bar h1 {
   position: sticky;
   top: 0;
   z-index: 1;
-  height: 2.5rem;
+  height: var(--size-control);
   padding-block: var(--space-2xs);
   border-bottom: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
   background: var(--surface);
@@ -11321,9 +11499,9 @@ main .page-bar h1 {
   }
 }
 
-/* a head with help: its label dotted, the unit line not */
-.directory-table th[data-help] .th-text {
-  text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent);
+/* a head with help: underlined only on hover or focus, never resting dotted noise (#207 S30) */
+.directory-table th[data-help]:is(:hover, :focus-within) .th-text {
+  text-decoration: underline color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 3px;
 }
 
@@ -11337,7 +11515,7 @@ main .page-bar h1 {
   position: absolute;
   top: 0;
   right: 100%;
-  margin-right: 0.125rem;
+  margin-right: var(--space-2xs);
 }
 
 .directory-table tr[data-row] {
@@ -11382,7 +11560,7 @@ main .page-bar h1 {
 }
 
 .directory-table .field-note:is(:hover, :focus-visible) {
-  text-decoration: underline dotted var(--muted);
+  text-decoration: underline var(--muted);
 }
 
 /* a row menu held at the box's right edge while the table scrolls sideways (the firearm table),
@@ -11464,8 +11642,22 @@ main .page-bar h1 {
    stay together at the table's end and no empty band is left beside them */
 .directory-scroll {
   container-type: inline-size;
+  max-width: 100%;
   /* a row focused from below does not stop under the sticky head (2.5rem) */
   scroll-padding-top: 2.5rem;
+}
+
+/* tablets scroll wide tables inside their own box so the page stays free of horizontal overflow */
+@media screen {
+  @container page (width >= 48em) and (width < 75em) {
+    .directory-scroll {
+      overflow-x: auto;
+    }
+
+    .directory-scroll .directory-table thead :is(th, td) {
+      top: 0;
+    }
+  }
 }
 
 .directory-table col.filler {
@@ -11479,6 +11671,8 @@ main .page-bar h1 {
 /* the list's width, which the filter row's Sort and the table's columns both follow */
 .directory {
   container: directory / inline-size;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* the bullet list's maker in the name cell, only where its own column is hidden on a tablet */
@@ -11492,7 +11686,7 @@ main .page-bar h1 {
    keeps every column */
 
 @media screen {
-  @container directory (width < 64rem) {
+  @container directory (width < 70rem) {
     .directory-table .wide-only {
       display: none;
     }
@@ -11523,11 +11717,14 @@ main .page-bar h1 {
   }
 }
 
-/* nothing matches: the note sits in the upper third of the frame, not in its corner */
+/* nothing matches: the note sits centered in the visible scroll frame, not across overflowed columns */
 .directory-empty {
+  position: sticky;
+  left: 0;
   display: flex;
   justify-content: center;
-  padding-top: 12vh;
+  width: 100cqi;
+  padding-top: 12vh; /* off-scale: a third of the frame, not a gap */
 }
 
 /* the name's link covers the row */
@@ -11623,6 +11820,16 @@ main .page-bar h1 {
 .directory-table td .row-action {
   position: relative;
   z-index: 1;
+}
+
+/* desktop row Use button stays 24 px tall so the 32 px row keeps its height */
+.directory-table td[data-col="use"] {
+  padding-block: 0;
+}
+
+.directory-table td[data-col="use"] .row-action {
+  height: 1.5rem;
+  min-height: 1.5rem;
 }
 
 /* an unchecked row box has the field border (3:1): the native one is nearly invisible in dark */
@@ -11746,7 +11953,7 @@ main .page-bar h1 {
 
     /* a Mine row's Delete, at the end of the row: the Source column is hidden here */
     .directory-table td.name-cell[data-action] {
-      padding-right: 2.5rem;
+      padding-right: calc(var(--size-control) + var(--space-xs));
     }
 
     .directory-table td.name-cell > .phone-action {
@@ -11910,7 +12117,7 @@ main .compare-table {
   display: inline-block;
   width: 1.25em;
   color: var(--muted);
-  font-size: 0.75em;
+  font-size: var(--font-size-xs);
   text-align: right;
 }
 
@@ -11923,7 +12130,7 @@ main .compare-table {
 /* a value's difference to the first bullet's, muted after it */
 .compare-delta {
   color: var(--muted);
-  font-size: 0.85em;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 
@@ -11994,7 +12201,7 @@ main .compare-table {
    comparison, the designers, the shot groups' side columns and the firearm library), one spacing
    token, the icon spec strip. Flat on phones and in print; the workbench has none. */
 :root {
-  --panel-gap: var(--space-sm-md);
+  --panel-gap: var(--space-sm);
   --panel-pad: var(--space-sm);
 }
 
@@ -12003,7 +12210,7 @@ main .compare-table {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs) var(--space-xs);
-  min-height: 1.75rem;
+  min-height: var(--size-field);
 }
 
 main .page-panel-head > .page-panel-title {
@@ -12492,7 +12699,7 @@ main .cartridge-values td.dim-slot-cell {
     display: grid;
     grid-template-rows: auto auto 1fr auto;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: var(--space-sm-md);
+    column-gap: var(--space-sm);
   }
 
   .workbench .trajectory-view > *,
@@ -12545,23 +12752,38 @@ main .cartridge-values td.dim-slot-cell {
   }
 }
 
-/* the cartridge record's and the burn-rate page's panel titles: the names of the things shown, not captions */
-main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-panel-title {
-  color: var(--mantine-color-text);
-  font-size: var(--mantine-font-size-sm);
-  letter-spacing: 0;
-}
-
-/* the record chooser dialog: search box, filters, result list and preview of the highlighted record */
-.bd {
+/* the record chooser dialog: bounded to the viewport with one scrolling result list */
+.bd-modal .mantine-Modal-content {
   display: flex;
   flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--modal-y-offset, 3rem));
+  overflow: clip;
+}
+
+.bd-modal .mantine-Modal-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bd-modal [data-full-screen] .mantine-Modal-content {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+.bd {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: var(--space-xs);
-  height: min(40rem, calc(100dvh - 9rem));
+  min-height: 0;
+  height: min(40rem, calc(100dvh - 10rem));
 }
 
 .bd-modal [data-full-screen] .bd {
-  height: calc(100dvh - 5rem);
+  height: auto;
 }
 
 .bd-filter-bar {
@@ -12573,6 +12795,9 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   flex-wrap: wrap;
   gap: var(--space-xs);
   align-items: end;
+  min-height: 0;
+  max-height: 45%;
+  overflow-y: auto;
 }
 
 /* room for "Beste Übereinstimmung" */
@@ -12610,7 +12835,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 .bd-body {
   display: flex;
   flex: 1;
-  gap: var(--space-sm-md);
+  gap: var(--space-sm);
   min-height: 0;
 }
 
@@ -12641,6 +12866,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 
 .bd-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -12677,7 +12903,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 .bd-preview {
   flex: 0 0 15rem;
   overflow-y: auto;
-  padding: var(--space-xs) var(--space-sm-md);
+  padding: var(--space-xs) var(--space-sm);
   border: 1px solid var(--line);
   font-size: var(--mantine-font-size-sm);
 }
@@ -12696,7 +12922,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   display: flex;
   justify-content: space-between;
   gap: var(--space-xs);
-  padding: 0.125rem 0;
+  padding: var(--space-2xs) 0;
 }
 
 .bd-preview dt {
@@ -12729,7 +12955,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   /* the columns stack under the name */
   .bd-row {
     grid-template-columns: 1fr auto auto;
-    gap: var(--space-2xs) var(--space-sm-md);
+    gap: var(--space-2xs) var(--space-sm);
   }
 
   .bd-row .bd-name {
@@ -12839,7 +13065,7 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 .powder-fit-state .fit-label {
   display: inline-block;
   margin: var(--space-xs) 0 0;
-  padding: 0.125rem var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--surface);
@@ -13095,34 +13321,48 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   }
 }
 
-/* the Results tab's ladder: one row per step, the selected one the chart and readouts show */
+.workbench .ladder-cells > .ladder-cell .cell-meta {
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.workbench .ladder-cells > .ladder-cell[data-selected] .cell-meta {
+  color: inherit;
+}
+
+/* wide screens: cap readout width and give the input column breathing room (#210) */
+@media screen and (width >= 80em) {
+  .workbench .workspace-tabs {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+
+  .workbench .results-head {
+    max-width: 72rem;
+  }
+}
+
+/* the Ladder tab's interactive step grid, with sticky Step column and horizontal scroll on narrow screens */
 .ladder-grid-scroll {
   overflow: auto;
-  margin-block-start: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
+  margin-block-end: var(--space-sm);
 }
 
-/* on the Results tab the grid stands for the step strip */
-.workbench .result[data-tab="results"]:has(.ladder-grid) .workbench-centre > .ladder-strip {
-  display: none;
+.workbench .result,
+.workbench .result-tabs,
+.workbench .results-panel {
+  min-width: 0;
+  max-width: 100%;
 }
 
-/* the chart keeps the free height: the grid takes what the window has left, its rows scroll */
-@media screen and (width >= 62em) {
-  .workbench .results-panel > .ladder-grid-scroll {
-    flex: none;
-    max-height: clamp(5.5rem, 100dvh - 42rem, 16rem);
-  }
-}
-
-/* a window under 50em high, or one without the inspector, leaves the chart no room for the grid's rows: the strip comes back, the Ladder table tab has the rows */
-@media screen and (width >= 62em) and (height < 50em), screen and (width >= 62em) and (width < 75em) {
-  .workbench .results-panel > .ladder-grid-scroll {
-    display: none;
-  }
-
-  .workbench .result[data-tab="results"]:has(.ladder-grid) .workbench-centre > .ladder-strip {
-    display: block;
-  }
+.ladder-tab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-xs);
 }
 
 .ladder-grid {
@@ -13159,9 +13399,24 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
   cursor: pointer;
 }
 
+.ladder-grid :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--page);
+}
+
+.ladder-grid th:first-child {
+  z-index: 2;
+}
+
 .ladder-grid tbody tr[aria-selected="true"] {
   background: var(--info-fill);
   font-weight: 600;
+}
+
+.ladder-grid tbody tr[aria-selected="true"] td:first-child {
+  background: var(--info-fill);
 }
 
 .ladder-grid tbody tr[aria-disabled] {
@@ -13283,4 +13538,146 @@ main :is(.cartridge-record, .burn-overlay, .no-curve) .page-panel-head > .page-p
 /* the page's "..." toggle at the top of its two rows, level with the load picker */
 .page-bar:has(.load-strip) .page-bar-toggle {
   align-self: start;
+}
+
+/* phone Results: hide the duplicate footer when Run is not needed; when Run is shown (manual mode, stale, or error), keep it reachable */
+@media screen and (width < 48em) {
+  .workbench[data-phone-tab="results"]:has(.result:not([data-empty])) > .workspace-bar:not(:has(.bar-run-phone)) {
+    display: none;
+  }
+}
+
+/* desktop Results: the chart takes the free height directly under readouts/notes, and the 1-row step strip sits below the chart */
+@media screen and (width >= 62em) {
+  .workbench .result[data-tab="results"] .results-panel {
+    order: 1;
+  }
+
+  .workbench .result[data-tab="results"] .workbench-centre > .ladder-strip {
+    order: 2;
+  }
+}
+
+/* wide desktop screens: 384 px (24rem) compact single input column */
+@media screen and (width >= 90em) {
+  .workbench .workspace-tabs {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+}
+
+.readout-delta-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* Ladder tab: simulated vs. measured velocity comparison chart */
+.ladder-compare {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--surface);
+}
+
+.ladder-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.ladder-compare-head h3 {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.ladder-compare-key {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--muted);
+}
+
+.ladder-key-sim::before,
+.ladder-key-meas::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.1875rem;
+  margin-inline-end: var(--space-2xs);
+  vertical-align: middle;
+}
+
+.ladder-key-sim::before {
+  background: var(--accent);
+}
+
+.ladder-key-meas::before {
+  background: var(--ink);
+}
+
+.ladder-compare-svg {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  height: auto;
+}
+
+.compare-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.compare-tick {
+  fill: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.compare-sim-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sim-dot {
+  fill: var(--page);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.compare-sd-bar {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.compare-meas-dot {
+  fill: var(--ink);
+}
+
+/* Home quick starter cartridge chips inside the Load workbench card */
+.home-quick-cartridges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
+}
+
+.home-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--ink);
+  font-size: var(--mantine-font-size-xs);
+  text-decoration: none;
+}
+
+.home-quick-chip:hover {
+  background: var(--surface);
 }

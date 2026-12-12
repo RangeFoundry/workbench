@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/catalog-files",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Reads and validates folders of RangeFoundry catalogue record files into the catalog bundle.",
   "license": "AGPL-3.0-or-later",
   "repository": {

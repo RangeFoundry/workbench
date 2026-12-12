@@ -22,6 +22,8 @@ export type FoundFace = Pick<FacePlane, 'centre' | 'corners' | 'outer'> & {
   federation?: string | undefined
   /** The events of the face with their distances, m, and the federation of an event of another one. */
   events?: ReadonlyArray<{ id: string; distance: number; federation?: string | undefined }> | undefined
+  /** Index of the record's bull found, where the other faces of its sheet tell it. */
+  bull?: number | undefined
 }
 
 /** The federation the user chose for the Discipline list, and the federations' disciplines and mappings. */
@@ -39,11 +41,24 @@ export function calibrateSheetOnFace(
     references: [faceReference(found)],
     targetRotation: 0,
     targetOrigin: { x: found.centre.x, y: found.centre.y },
-    groups: sheet.groups.map((g) => (g.id === groupId ? groupFaceChoice(g, found, scope) : g)),
+    groups: sheet.groups.map((g) =>
+      g.id === groupId ? groupFaceChoice(withoutBull(g), found, scope) : withoutBull(g),
+    ),
   }
 }
 
-/** `sheet` calibrated on a detected reference object (coin, ID-1 card, cartridge or mm ruler); groups keep their face. */
+/** `sheet` with every group's bull dropped: a bull holds only while the origin and axes are those of its face. */
+export function withoutBulls(sheet: TargetSheet): TargetSheet {
+  return { ...sheet, groups: sheet.groups.map(withoutBull) }
+}
+
+function withoutBull(g: ShotGroup): ShotGroup {
+  if (g.face?.bull === undefined) return g
+  const { bull: _, ...face } = g.face
+  return { ...g, face }
+}
+
+/** `sheet` calibrated on a detected reference object (coin, ID-1 card, cartridge or mm ruler); groups keep their face, without its bull. */
 export function calibrateSheetOnObject(
   sheet: TargetSheet,
   object: Pick<ReferenceObjectFit, 'centre' | 'calibration'>,
@@ -73,7 +88,7 @@ export function calibrateSheetOnObject(
       ? uprightRotation(reference.corners, reference.width, reference.height, object.centre)
       : 0
   return {
-    ...sheet,
+    ...withoutBulls(sheet),
     references: [reference],
     targetRotation,
     targetOrigin: { x: object.centre.x, y: object.centre.y },
@@ -111,16 +126,17 @@ function faceReference(found: FoundFace): TargetSheet['references'][number] {
   }
 }
 
-/** The same face keeps its event and marks; another starts afresh with the user's event, the discipline or `eventAt`. */
+/** The same face keeps its event and marks; another starts afresh with the user's event, the discipline or `eventAt`; either takes the bull found, as the origin moves to it. */
 function groupFaceChoice(g: ShotGroup, found: FoundFace, scope: FaceScope): ShotGroup {
   if (found.id === undefined) return g
-  if (g.face?.id === found.id && !found.event) return g
+  const bull = found.bull === undefined ? {} : { bull: found.bull }
+  if (g.face?.id === found.id && !found.event) return { ...g, face: { ...g.face, ...bull } }
   const mappings = scope.data?.mappings ?? []
   const discipline = mappingOf(mappings, g.face)?.discipline
   const kept = mappings.find((m) => m.discipline === discipline && m.face === found.id)?.event
   const event = found.event ?? kept ?? eventAt(g.distance, found, scope)
   const marks = g.face?.id === found.id ? g.face.marks : undefined
-  return { ...g, face: { id: found.id, ...(event && { event }), ...(marks && { marks }) } }
+  return { ...g, face: { id: found.id, ...(event && { event }), ...(marks && { marks }), ...bull } }
 }
 
 /** `distance` in m; undefined when no federation shoots it there or several others do: no federation is guessed. */
@@ -133,7 +149,13 @@ function eventAt(distance: number, found: FoundFace, { federation }: FaceScope) 
   return new Set(near.map(of)).size === 1 ? nth(near, 0).id : undefined
 }
 
-/** Photo px to face mm, x right and y up from the face center, only where the face lies on the sheet as known; a face on a sheet calibrated otherwise is centered on an origin that may be anywhere. */
+/** A sheet of several faces placed whole on its bull at the origin: a run searches every face of the photo and keeps a hole far from the others. */
+export function placedWhole(group: ShotGroup | undefined, record: TargetFace | undefined): boolean {
+  const choice = group?.face
+  return !!choice && !choice.marks && choice.bull !== undefined && !!record?.bulls?.[choice.bull]
+}
+
+/** Photo px to face mm, x right and y up from the face center, only where one face lies on the sheet as known; a face on a sheet calibrated otherwise is centered on an origin that may be anywhere. */
 export function faceGeometry(o: {
   sheet: TargetSheet
   group: ShotGroup | undefined
@@ -144,6 +166,7 @@ export function faceGeometry(o: {
   const { sheet, group, record, toTarget } = o
   const choice = group?.face
   if (!toTarget || !group || !choice || !record || record.id !== choice.id) return undefined
+  if (placedWhole(group, record)) return undefined
   const outer = nth(record.rings, 0).diameter.value / 2
   const size = toSi('length', 2 * outer)
   const onFace = sheet.references.some(

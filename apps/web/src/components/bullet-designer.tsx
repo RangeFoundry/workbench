@@ -524,6 +524,8 @@ export function BulletDesigner() {
       <Button
         ref={photoButton}
         variant="default"
+        className="bar-icon"
+        title={i18n._({ id: 'bulletDesigner.fromPhoto', message: 'From a photo' })}
         leftSection={<Camera aria-hidden="true" />}
         onClick={() => setPhotoOpen(true)}
         disabled={design.locked !== undefined}

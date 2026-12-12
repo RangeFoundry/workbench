@@ -8,7 +8,7 @@ import { clamp } from './raster-ops.ts'
 const f32 = (a: Float32Array, i: number) => a[i] as number
 
 /** Peaks closer than this (in D) are one. */
-const NMS = 0.8
+export const NMS = 0.8
 
 /** A blob peak: position (px), response and scale (px). */
 export type Peak = { x: number; y: number; response: number; sigma: number }

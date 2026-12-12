@@ -28,14 +28,11 @@
     "sm": {
       "$value": { "value": 0.75, "unit": "rem" }
     },
-    "sm-md": {
-      "$value": { "value": 0.75, "unit": "rem" }
-    },
     "md": {
       "$value": { "value": 1, "unit": "rem" }
     },
     "lg": {
-      "$value": { "value": 1.25, "unit": "rem" }
+      "$value": { "value": 1.5, "unit": "rem" }
     },
     "xl": {
       "$value": { "value": 2, "unit": "rem" }
@@ -63,7 +60,7 @@
         "$value": { "value": 0.875, "unit": "rem" }
       },
       "lg": {
-        "$value": { "value": 1.0625, "unit": "rem" }
+        "$value": { "value": 1, "unit": "rem" }
       },
       "xl": {
         "$value": { "value": 1.25, "unit": "rem" }
@@ -77,7 +74,7 @@
       "h1": {
         "size": {
           "$type": "dimension",
-          "$value": { "value": 1, "unit": "rem" }
+          "$value": { "value": 1.25, "unit": "rem" }
         },
         "weight": {
           "$type": "fontWeight",
@@ -91,7 +88,7 @@
       "h2": {
         "size": {
           "$type": "dimension",
-          "$value": { "value": 0.9375, "unit": "rem" }
+          "$value": { "value": 1, "unit": "rem" }
         },
         "weight": {
           "$type": "fontWeight",

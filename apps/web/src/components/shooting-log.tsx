@@ -59,7 +59,7 @@ import { BarButton, useDisciplines } from './log-parts.tsx'
 import { BarCount, PageBar } from './page-bar.tsx'
 import { PrintButton } from './record-actions.tsx'
 import { LogSummary } from './shooting-log-summary.tsx'
-import { EmptyList, ErrorNote, Loading } from './states.tsx'
+import { EmptyList, EmptyNote, ErrorNote, Loading } from './states.tsx'
 
 loadEnglish(englishMessages)
 
@@ -815,6 +815,7 @@ function LogBody({
   onOpen,
   actions,
   onClear,
+  onNew,
 }: {
   data: LogData | undefined
   readError: string
@@ -827,6 +828,7 @@ function LogBody({
   onOpen: (r: ShootingLogRecord) => void
   actions: (r: ShootingLogRecord, tabIndex?: number) => ReactNode
   onClear: () => void
+  onNew: () => void
 }) {
   const { i18n } = useLingui()
   if (readError)
@@ -881,12 +883,18 @@ function LogBody({
       phoneAction={(r, tabIndex) => actions(r, tabIndex)}
       empty={
         data.entries.length === 0 ? (
-          <Text size="sm" c="dimmed">
-            {i18n._({
+          <EmptyNote
+            icon={<Plus size={24} aria-hidden="true" />}
+            title={i18n._({
               id: 'log.noEntry',
               message: 'No entry yet. New entry adds the first range day.',
             })}
-          </Text>
+            action={
+              <Button leftSection={<Plus aria-hidden="true" />} size={controlSize.row.button} onClick={onNew}>
+                {i18n._({ id: 'log.newEntry', message: 'New entry' })}
+              </Button>
+            }
+          />
         ) : (
           <EmptyList noun="log entries" filters={filterText(named)} onClear={onClear} />
         )
@@ -1109,6 +1117,7 @@ export function ShootingLog() {
             onOpen={open}
             actions={actions}
             onClear={lf.clear}
+            onNew={startNew}
           />
         </section>
       </div>

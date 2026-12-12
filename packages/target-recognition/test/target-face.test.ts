@@ -1,4 +1,4 @@
-import { apply3, meanRadius } from '@rangefoundry/shot-groups'
+import { apply3, applyMatrix, inv3, meanRadius } from '@rangefoundry/shot-groups'
 import { describe, expect, it } from 'vitest'
 import { findFace } from '../src/face-search.ts'
 import {
@@ -338,7 +338,9 @@ describe('findFace without a face', () => {
     const pxPerMm = (0.42 * Math.min(W, H)) / 250
     expect(Math.abs(plane.pxPerMm / pxPerMm - 1)).toBeLessThan(0.01)
     expect(fitDiameter(found, 0)).toBeUndefined()
-    expect(fitDiameter({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, 200)).toBeUndefined()
+    expect(
+      fitDiameter({ ellipses: [], rings: [], blacks: [], ranked: [], fits: [], alike: [], sure: false }, 200),
+    ).toBeUndefined()
   })
 })
 
@@ -400,7 +402,9 @@ describe('a face the user picks', () => {
     const other = fitPicked(found, faceById('issf-10m-air-pistol'))
     // the air pistol face does not match these rings: its black radius (29.75 mm) is the scale
     expect(other?.approximate).toBe(true)
-    expect(fitPicked({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, face)).toBeUndefined()
+    expect(
+      fitPicked({ ellipses: [], rings: [], blacks: [], ranked: [], fits: [], alike: [], sure: false }, face),
+    ).toBeUndefined()
     if (!own) return
     expect(error(own, h, 250).centre).toBeLessThan(2)
   })
@@ -487,7 +491,7 @@ describe('on the photo and as a label', () => {
     expect(b[1] / b[2]).toBeCloseTo(a[1] / a[2], 6)
     expect(photo.black && meanRadius(photo.black)).toBeCloseTo(meanRadius(found.black) * 2, 6)
     expect(
-      onPhoto({ ellipses: [], rings: [], ranked: [], fits: [], alike: [], sure: false }, 1, 0, 0).black,
+      onPhoto({ ellipses: [], rings: [], blacks: [], ranked: [], fits: [], alike: [], sure: false }, 1, 0, 0).black,
     ).toBeUndefined()
   })
 
@@ -561,5 +565,51 @@ describe('the quarter marks of a face label', () => {
     const bare = faceLabel({ toFace: [1, 0, 0, 0, 1, 0, 0, 0, 1], outer: 250, black: 100 }, 6)
     expect(bare.quarter?.({ x: 96, y: 0 })).toBe(true)
     expect(bare.polar?.({ x: 0, y: 5 })).toEqual({ radius: 5, angle: Math.PI / 2 })
+  })
+})
+
+describe('findFace on a photo of a whole sheet of faces', () => {
+  const z19 = faceById('bds-z19-300m-pg')
+  // a synthetic sheet of three faces, no two the same distance apart and none at the sheet center
+  const row: PrintedFace = {
+    ...z19,
+    id: 'three-faces',
+    bulls: [
+      { x: { value: -220 }, y: { value: 60 } },
+      { x: { value: 0 }, y: { value: -60 } },
+      { x: { value: 240 }, y: { value: 90 } },
+    ],
+  }
+  const sheets = [...views.map((v) => ({ face: z19, v })), ...views.map((v) => ({ face: row, v }))]
+
+  for (const { face, v } of sheets)
+    it(`${face.id}, ${v.name}: the bull of the face found, and the plane turned to the sheet`, () => {
+      const pxPerMm = 1.5
+      const { image, h } = render({
+        face,
+        bulls: true,
+        camera: { width: W, height: H, pxPerMm, tilt: v.tilt, yaw: v.yaw, roll: v.roll, depth: 5 },
+        line: 2.2 / pxPerMm,
+        noise: v.noise,
+        // the sheet on a dark table
+        sheet: { box: [-330, -280, 340, 280], background: 60 },
+      })
+      const fit = defined(findFace(image, [face]).fits[0])
+      const found = defined(face.bulls?.[defined(fit.bull)])
+      const toImage = defined(inv3(fit.toFace))
+      // every face where the fit puts it and where the camera does, within 1.5 mm
+      for (const b of face.bulls ?? []) {
+        const at = applyMatrix(toImage, { x: b.x.value - found.x.value, y: b.y.value - found.y.value })
+        const truth = project(h, { x: b.x.value, y: b.y.value })
+        expect(Math.hypot(at.x - truth.x, at.y - truth.y)).toBeLessThan(1.5 * pxPerMm)
+      }
+    })
+
+  it('leaves the bull unknown on a sheet turned a quarter, whose faces nearly repeat', () => {
+    const pxPerMm = 1.5
+    const camera = { width: W, height: H, pxPerMm, roll: 90, depth: 5 }
+    const { image } = render({ face: z19, bulls: true, camera, line: 2.2 / pxPerMm, noise: 2 })
+    const fit = defined(findFace(image, [z19]).fits[0])
+    expect(fit.bull).toBeUndefined()
   })
 })

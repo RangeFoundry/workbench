@@ -28,7 +28,12 @@ export interface SessionCandidate {
     model?: string | undefined
   }
   muzzleDistance?: QuantityValue
-  strings: { shots: ChronoShot[] }[]
+  strings: {
+    shots: ChronoShot[]
+    note?: string | undefined
+    bulletMass?: QuantityValue | undefined
+    sourceFile?: string | undefined
+  }[]
   note?: string
   provenance: { kind: 'measured'; sources: [{ title?: string; sha256?: string; note?: string }] }
 }

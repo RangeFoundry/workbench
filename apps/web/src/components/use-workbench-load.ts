@@ -609,10 +609,10 @@ function isFresh(a: {
   return Object.entries(a.fields).every(([k, v]) => a.defaulted.has(k) || v.text === '')
 }
 
-/** The card of the next open step, marked until the first result (as the checklist). */
-function nextPanelOf(next: number, hasVolume: boolean): InputPanel | undefined {
-  const panels = ['cartridge', 'bullet', 'powder', 'powder', hasVolume ? 'firearm' : 'cartridge']
-  return panels[next] as InputPanel | undefined
+/** The card or block of the next open step, marked until the first result (as the checklist); the charge has a block of its own. */
+function nextPanelOf(next: number, hasVolume: boolean): InputPanel | 'charge' | undefined {
+  const panels = ['cartridge', 'bullet', 'powder', 'charge', hasVolume ? 'firearm' : 'cartridge']
+  return panels[next] as InputPanel | 'charge' | undefined
 }
 
 const refOf = (record: { id: string } | undefined) => record && catalogueRef(record.id)
@@ -3552,8 +3552,10 @@ export function useWorkbenchState() {
   const fullNameSay: Say = (t) => fullName(parts(), t)
 
   const { bulletFit, bulletParams } = bulletFilter(allDiameters, cartridge)
-  const describeBullet = (b: BulletSummary) =>
-    `${productLabel(b, names)}, ${withUnit('mass', system, toSi('mass', b.mass))}${b.diameter === null ? '' : `, ${withUnit('length', system, toSi('length', b.diameter))}`}`
+  /** A bullet's mass and diameter, as a match's second line. */
+  const bulletSize = (b: BulletSummary) =>
+    `${withUnit('mass', system, toSi('mass', b.mass))}${b.diameter === null ? '' : `, ${withUnit('length', system, toSi('length', b.diameter))}`}`
+  const describeBullet = (b: BulletSummary) => `${productLabel(b, names)}, ${bulletSize(b)}`
 
   const specValue = (side: string | undefined, symbol: string) =>
     cartridge && groove?.id === cartridge.id
@@ -4020,6 +4022,7 @@ export function useWorkbenchState() {
     bulletFit,
     bulletParams,
     describeBullet,
+    bulletSize,
     bulletLabel,
     powderLabel,
     fresh,

@@ -118,7 +118,7 @@ async function handleFace(r: Extract<WorkerRequest, { kind: 'face' }>): Promise<
   }
 }
 
-/** A detection run on the region (or the face, or the whole turned photo) at the working size. */
+/** A detection run on the region (or the face of several, or the whole turned photo) at the working size. */
 async function handleDetect(r: Extract<WorkerRequest, { kind: 'detect' | 'example' }>): Promise<WorkerReply> {
   const t = turnedBox(r.width, r.height, r.photoRotation)
   const all = [
@@ -127,12 +127,11 @@ async function handleDetect(r: Extract<WorkerRequest, { kind: 'detect' | 'exampl
   ]
   // Resized while loading to a hole about twice WORK_DIAMETER px; the module averages down to the working size.
   const k = Math.min(1, (2 * WORK_DIAMETER) / (r.holeDiameter * r.pxPerM))
-  // the face's outline on the photo, grown by half a hole
   const holeMm = fromSi('length', r.holeDiameter)
-  const onTurned = r.face && faceLabel(r.face, holeMm)
+  // one face of several: its outline, grown by half a hole, is the region
+  const region = r.region ?? (r.faceOnly && r.face ? faceLabel(r.face, holeMm).outline : undefined)
   // the margin the detection's ring around a hole at the region's edge needs
-  const base = r.region ?? onTurned?.outline
-  const pts = base ? [...base, ...(r.kind === 'example' ? [r.at] : [])] : all
+  const pts = region ? [...region, ...(r.kind === 'example' ? [r.at] : [])] : all
   const [x0, y0, x1, y1] = box(pts, 4 * r.holeDiameter * r.pxPerM, r)
   if (x1 <= x0 || y1 <= y0) return { kind: 'proposals', proposals: [], flagged: [] }
   const img = await pixels(r, x0, y0, x1, y1, k)
@@ -150,8 +149,10 @@ async function handleDetect(r: Extract<WorkerRequest, { kind: 'detect' | 'exampl
     )
   const input = {
     image: { width: img.width, height: img.height, data: img.data },
-    ...(r.region && { region: r.region.map(toWork) }),
+    ...(region && { region: region.map(toWork) }),
     ...(face && { face }),
+    // a flier on the face is a shot, as on the paper around a face alone
+    ...((r.fliers || (region && !r.region)) && { fliers: true }),
     pxPerM: r.pxPerM * k,
     expectedHoleDiameter: r.holeDiameter,
     minContrast: r.minContrast,

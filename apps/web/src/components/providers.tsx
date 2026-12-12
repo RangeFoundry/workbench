@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react'
 import { Button, Group } from '@mantine/core'
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from '@/platform/dynamic.tsx'
 import { loadEnglish } from '../i18n/lingui.ts'
 import { useRoute } from './use-route.ts'
@@ -17,18 +17,23 @@ const SettingsSections = dynamic(() => import('./settings-sections.tsx').then((m
 
 loadEnglish(englishMessages)
 
+/** Default tab when Settings is opened without an explicit target: Workbench on /workbench, General elsewhere. */
+const defaultTabFor = (route: string): SettingsTab => (route === '/workbench' ? 'workbench' : 'general')
+
 /** The settings dialog over any page: every Settings and Units button opens it through `SettingsDialog`. */
 export function SettingsDialogProvider({ children }: { children: ReactNode }) {
   const { i18n } = useLingui()
   const [opened, setOpened] = useState(false)
-  const [tab, setTab] = useState<SettingsTab>('units')
+  const route = useRoute()
+  const routeRef = useRef(route)
+  routeRef.current = route
+  const [tab, setTab] = useState<SettingsTab>('general')
   const close = () => setOpened(false)
   // the context value: one function, so its consumers do not render again on a route change
-  const open = useCallback((t: SettingsTab = 'units') => {
-    setTab(t)
+  const open = useCallback((t?: SettingsTab) => {
+    setTab(t ?? defaultTabFor(routeRef.current))
     setOpened(true)
   }, [])
-  const route = useRoute()
   // a link inside the dialog leaves the page
   useEffect(() => close(), [route])
   return (

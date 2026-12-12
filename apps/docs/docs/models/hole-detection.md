@@ -6,7 +6,7 @@ description: Bullet hole proposals on a target photo from a color axis, a multi-
 
 # Hole detection
 
-Proposes bullet holes on a target photo, inside a region or the printed target found on the photo:
+Proposes bullet holes on a target photo, inside a region or on the paper of the printed target found on the photo:
 
 1. A color axis separates the color seen through a hole from its surroundings.
 2. A scale-normalized Hessian detector finds blobs on the projection onto that axis, at scales tied to the expected hole diameter.
@@ -19,7 +19,7 @@ Detection starts when a photo is added to the sheet: the target search, then the
 - Caliber: a typed hole size, else the one size of the target's caliber classes (discipline), else the learned, bullet or marker size, else the size last chosen in this browser (last used), else 0.7 of 7.62 mm (guessed). A guessed or remembered size stores no hole diameter on the shots. Another hole size runs the detection again; another target, caliber of the same size or distance only scores again.
 - Shots: the count and how many things are left to check (unsure holes, areas to place by hand, photo quality notes). Its menu runs the detection again, which replaces the shots found before and keeps the ones placed by hand.
 
-A hole found below the sure tier is a shot like the others, with an amber mark on the photo. A tap or Enter on the mark removes its shot (the mark turns dashed and struck through), and another counts it again. The marks are editor state, not stored: they last until the sheet is opened again, or until "Checked: clear the amber marks" in the Shots menu. After a run the status line shows its result for 8 s (shots found, unsure ones, areas to place by hand), then the Shot tool's hint: the Shot tool is on, so a tap on the photo adds a missed hole. A photo below the minimum quality is detected as any other; its problems are listed in the Shots menu (Photo quality).
+A hole found below the sure tier is a shot like the others, with an amber mark on the photo. A tap or Enter on the mark removes its shot (the mark turns dashed and struck through), and another counts it again. The marks are editor state, not stored: they last until the sheet is opened again, or until "Checked: clear the amber marks" in the Shots menu. After a run the status line shows its result for 8 s (shots found, unsure ones, areas to place by hand), then the hint of Add mode: a run from Move or Delete mode switches to Add mode, so a tap on the photo adds a missed hole. A photo below the minimum quality is detected as any other; its problems are listed in the Shots menu (Photo quality).
 
 The code is in `packages/target-recognition/src/hole-detection.ts` and `apps/web/src/lib/hole-proposals.ts`. The web app's worker runs the detector through the inference port, `packages/target-recognition/src/inference-port.ts` (`holeDetector`), which takes an RGBA image buffer (`packages/target-recognition/src/image.ts`).
 
@@ -72,7 +72,12 @@ node scripts/holdout-gate.mts score --photos <photo folder> --labels <label set>
    The sure proposals (confidence 0.5 or more) are matched to the label's holes, and the corrections per photo give the statistics above, overall and per kind.
 4. The gate is met when the overall median is 1 or fewer and the 90th percentile 3 or fewer (below 20 photos, the maximum). The reference is one labeler's marks, so no labeler agreement widens the bar.
 
-It prints the look number, the photo counts (listed, unusable, usable but incomplete) and, for each run, each detector's statistics, overall and per kind, with no file name, hash or per-photo figure. Next to the corrections it prints the precision of the sure marks, their recall and their recall per hole spacing: touching (the nearest other hole's center under one visible hole diameter away), close (one to two diameters) or isolated. For the automatic run it prints the share of photos per source of the first chip (`detected`, `guessed`, `object`, `object-guessed`, `paper`, or `none`) and the target-applied rate: the share that ends on `detected` (one sure face fit with fewer than two alike faces) or `object` (a sure reference object). A guessed face, a guessed object and the A4 paper scale do not count, since the app marks their chip with a warning. A kind with fewer than 20 scored photos gives only its photo count; an error names a photo by its position in the label set. The learned detector runs on `onnxruntime-web` in Node on one thread. The look counter counts the looks at the holdout and refuses none; the model's threshold comes from the validation split.
+It prints the look number, the photo counts (listed, unusable, usable but incomplete) and, for each run, each detector's statistics, overall and per kind, with no file name, hash or per-photo figure. Next to the corrections it prints the precision of the sure marks, their recall and their recall per hole spacing: touching (the nearest other hole's center under one visible hole diameter away), close (one to two diameters) or isolated. For the automatic run it prints the share of photos per source of the first chip (`detected`, `guessed`, `object`, `object-guessed`, `paper`, or `none`) and the target-applied rate: the share that ends on `detected` (one sure face fit with fewer than two alike faces) or `object` (a sure reference object). A guessed face, a guessed object and the A4 paper scale do not count, since the app marks their chip with a warning. Two figures measure the goal of scoring real photos:
+
+- The ring score share: of the scored photos whose label kind is `printed` (the ring targets, `RING_KINDS`; a `reactive` face need not have scoring rings), the share whose automatic path ends on `detected`, so the app scores the rings without a question. It is null without such a photo.
+- The false shots outside the scoring area, per detector: the sure marks of the automatic run that lie outside the found face's outer ring, grown by half of `fallbackHole`, and match no labeled hole. Only a run with a face (`detected` or `guessed`) has a scoring area.
+
+A kind with fewer than 20 scored photos gives only its photo count; an error names a photo by its position in the label set. The learned detector runs on `onnxruntime-web` in Node on one thread. The look counter counts the looks at the holdout and refuses none; the model's threshold comes from the validation split.
 
 `packages/target-recognition/test/decode-parity.test.ts` checks that the decoder finds the peaks of the training project's scoring (`training/hole-model`, `find`) within 1 px on one photo and model of `test/fixtures/decode-parity/make.py`. The scoring places a peak half a working pixel up and left of the decoder's cell center.
 
@@ -268,7 +273,7 @@ $$
 
 Code: `packages/target-recognition/src/hole-detection.ts`, `dropStrays`, `toProposals`.
 
-With a found target and no region drawn, the region is the target, and a flier on it is a shot: no proposal is dropped as a stray. A drawn region keeps the stray rule.
+With a found target and no region drawn, the region is the paper, and a flier on it is a shot: no proposal is dropped as a stray. A drawn region keeps the stray rule.
 
 ### Print on the target
 
@@ -294,6 +299,14 @@ $$
 
 Code: `packages/target-recognition/src/hole-detection.ts`, `dropPrintMarks`, `numeralRoll`, `ROLL_SPREAD`, `polar`, `PRINT_CONFIDENCE`, `NUMERALS_MIN`. `packages/target-recognition/src/target-face.ts`, `faceLabel`, `QUARTER_WIDTH`, `QUARTER_REACH`.
 
+With a found target and no marked region, a miss on the paper outside the target's outline stands alone, while printed text, numerals, tape, staples, the paper's edge and a paster much larger than a hole (the top-hat leaves its rim) make long parts or parts of several marks. A part whose kept peaks all lie there is a hole only when it holds one of them and is round: with $\lambda_1 \ge \lambda_2$ the eigenvalues of the covariance of its pixel coordinates, the axis ratio of that ellipse is at most $\sqrt{2}$, a round hole seen up to 45 degrees off square:
+
+$$
+k = 1, \qquad \sqrt{\lambda_1 / \lambda_2} \le \sqrt{2}
+$$
+
+Code: `packages/target-recognition/src/hole-detection.ts`, `dropBeyondPrint`, `axisRatio`, `ROUND`. The learned detector has no such rule.
+
 ### Target area
 
 Without a marked region or a found target, the target is the convex hull of the largest light part of the photo. The luma of blocks of about 1/256 of the longer side is split at Otsu's threshold, the bin $t$ that maximizes the between-class variance:
@@ -306,9 +319,9 @@ Code: `packages/target-recognition/src/target-paper.ts`, `paperOutline`, `otsu`,
 
 The whole photo is used when the light part covers less than a tenth of it or the class means differ by less than 40.
 
-With a found target and no marked region, it is the target's outer ring grown by half a hole, without the parts that lie neither on its black area nor in that hull: the outer rings of a target on an insert card run past the card onto the table. A hull that leaves more than 5 % of the black area out is the lit part of a sheet in a shadow and cuts nothing.
+With a found target and no marked region, it is that hull with the target's black area, so a hole outside the outer ring is found and scores 0 (a miss). The target's part of it, its outer ring grown by half a hole, alone seeds the run and sets its strength and contrast references, so print on the paper does not. A hull that leaves more than 5 % of the black area out is the lit part of a sheet in a shadow: the outer ring grown by half a hole is the region then. So it is for a target that is one of several on the sheet (several groups, or a target with several bulls), so their holes stay out. A sheet placed whole by its bull searches the whole photo.
 
-Code: `packages/target-recognition/src/hole-detection.ts`, `offSheet`.
+Code: `packages/target-recognition/src/hole-detection.ts`, `searchArea`, `leavesBlackOut`.
 
 ### Target
 
@@ -326,6 +339,7 @@ Code: `packages/target-recognition/src/target-face.ts`, `matchFaces`, `scoreMatc
 
 4. Every target within 0.5 of the best score with at least 3 rings matched is offered. Targets whose rings the photo shows in the same ratios (an insert card shows rings shared by several targets) are a choice for the user. Without a known scale, so is every target that matches all the rings the best target matches, whatever its score: a larger target with outer rings the photo does not show scores lower for them. The editor lists these first, smallest first, each with its outer diameter.
 5. The plane: the pair of matched ellipses farthest apart in radius gives the target plane by the conic pencil of two concentric circles, which removes the perspective. A plane whose ellipses do not rectify to circles of the target's radii within 1.5 % of the black radius (rms) drops its worst ring and tries again.
+6. The sheet: on a target with `bulls`, the centers of every black area on the photo, mapped onto the plane, tell which bull was found. For each bull $b$, a black area at the distance of an offset $c_k - c_b$ to another bull (within a quarter of the black diameter) proposes the turn that lays the offset on it, up to 45 degrees either way. The bull whose turned offsets meet the most black areas is the one found; another bull that meets as many leaves the bull unknown, as does a photo with no other face on it. The turn and scale that lay the matched offsets on their black areas by least squares (two-dimensional Procrustes) turn the plane to the sheet's axes and correct its scale, which the one target's rings give within about 1 %. Each matched face then lies within 2.5 % of the black diameter of its black area and the scale changes by 5 % at most, else the proposal goes: a sheet turned about a quarter on the photo, whose faces nearly repeat, misses by more and leaves the bull unknown. On the drawn Z19 photos the right bull misses by 0.9 mm at most and a quarter turn by 7 mm or more. A target with fewer than two bulls has no bull found. On the drawn sheet photos every face lies within 1.5 mm of where the camera put it, up to 40 degrees of tilt (`sheetOf`, `bestTurn`, `pairsTurn`, `BULL_REACH`, `BULL_FIT`, `MAX_TURN`, `MAX_RESCALE`).
 
 Without a known scale but with a hole size (a caliber or a typed size), when the targets that match the same rings differ in size by more than 40 %, the holes set the scale: the median diameter of the up to 5 strongest light blobs (at least half as strong as the strongest) inside the black area, its edge kept a hole away, over the hole size. The blobs are sought between 0.6 times the smallest and 1.2 times the largest hole size these targets give. The targets' hole sizes and the blobs measured are on the fit's scale, the mean over the tilt (the square root of the local area scale), while a known scale runs along the black area's long axis: the scale is turned to that axis by the ratio of the black area's semi-major axis over the target's black radius to the fit's scale. The search then runs again with that scale, and keeps its first result when no target fits it (`holeSize`).
 
@@ -333,9 +347,9 @@ Each ranked target carries a confidence: the share of right first choices among 
 
 One target with at least 4 rings matched and a score of 2.5 calibrates the sheet without a question. Otherwise the editor shows what was found and opens the scale step: the user chooses the target, types the black diameter or marks a ring of known size in Calibrate.
 
-The active group takes the target for ring scoring with the event the user chose, else the event of its discipline on this target, else the target's event at the group's distance: of the federation chosen for the Discipline list, else of the federation that publishes the target, else of the one federation that shoots the target there. Otherwise the group has no event and the Discipline list stays empty: no federation is guessed (`apps/web/src/lib/face-sheet.ts`, `calibrateSheetOnFace`).
+The active group takes the target for ring scoring, with the bull found (step 6) where there is one, and with the event the user chose, else the event of its discipline on this target, else the target's event at the group's distance: of the federation chosen for the Discipline list, else of the federation that publishes the target, else of the one federation that shoots the target there. Otherwise the group has no event and the Discipline list stays empty: no federation is guessed (`apps/web/src/lib/face-sheet.ts`, `calibrateSheetOnFace`).
 
-Code: `packages/target-recognition/src/face-search.ts`, `findFace`, `holeSize`. `packages/target-recognition/src/target-face.ts`, `searchFaces`, `confidenceOf`, `ringLines`, `ringPlane`, `matchFaces`, `scoreMatch`, `shareInFrame`, `fitFace`, `TIE`, `SCALE_TOLERANCE`, `BLACK_PX`. `packages/target-recognition/src/face-image.ts`, `blackAreas`, `blobOf`, `shareInside`, `paperAround`. `packages/shot-groups/src/ellipse.ts`, `ransacEllipse`, `concentricPlane`.
+Code: `packages/target-recognition/src/face-search.ts`, `findFace`, `holeSize`. `packages/target-recognition/src/target-face.ts`, `searchFaces`, `confidenceOf`, `ringLines`, `ringPlane`, `matchFaces`, `scoreMatch`, `shareInFrame`, `fitFace`, `placedOnSheet`, `TIE`, `SCALE_TOLERANCE`, `BLACK_PX`. `packages/target-recognition/src/face-image.ts`, `blackAreas`, `blobOf`, `shareInside`, `paperAround`. `packages/shot-groups/src/ellipse.ts`, `ransacEllipse`, `concentricPlane`.
 
 ### Reference-object scale
 
@@ -361,7 +375,7 @@ Code: `packages/target-recognition/src/hole-detection.ts`, `autoDetect`, `runSee
 
 `learnedDetector(manifest, run)` is an inference port around a model that turns a working image into a heatmap of hole centers. The caller passes the run function (tensor in, heatmap out), so the package does no I/O. It reads one heatmap channel at a stride $t$ that divides the size multiple $M$, and throws a `ModelContractError` for another manifest or for a heatmap of another size.
 
-1. The region with a margin of $3 D_\mathrm{px}$ (no region: the face outline, else the whole photo) is resampled so the expected hole is the manifest's working hole diameter $D_m$: $w = \operatorname{round}(W D_m / D_\mathrm{px})$, $h$ likewise, each working pixel the mean of the photo area it covers. Channels are put in the manifest's order and scaled to its value range.
+1. The region with a margin of $3 D_\mathrm{px}$ (no region: the paper's outline with the face's black area, as the classical detector) is resampled so the expected hole is the manifest's working hole diameter $D_m$: $w = \operatorname{round}(W D_m / D_\mathrm{px})$, $h$ likewise, each working pixel the mean of the photo area it covers. Channels are put in the manifest's order and scaled to its value range.
 2. Width and height are padded to multiples of $M$ by repeating the last column and row.
 3. A peak is a heatmap cell at or above the manifest's threshold that no 8-neighbor exceeds. The threshold is set on the validation photos, never on the holdout. A cell $(i, j)$ lies at $x = x_0 + (i + \tfrac{1}{2})\, t\, W / w - \tfrac{1}{2}$ photo pixels (rows likewise); a cell in the padding or a center outside the region gives no proposal.
 4. A peak value $p$ maps onto the confidence scale so that the manifest's `sure` value $p_s$ lands on 0.5, the lower edge of the sure tier, and every peak below it stays a maybe:
@@ -506,7 +520,8 @@ Code: `apps/web/src/lib/photo-quality.ts`, `photoQuality`, `belowMinimum`, `layo
 - Without a known scale or a hole size the search cannot tell targets of equal ring ratios and different size apart: they are an equal choice, also on a photo of the smaller target that shows all its rings.
 - The holes set the scale only when they stand on the black area and show lighter than it.
 - The target search does not read the ring numerals: on a photo of an insert card the targets whose inner rings stand in the same ratios are offered for the user to choose.
-- The photo scale comes from the sheet's calibration near the middle of the region. Perspective across the region is not corrected per hole.
+- The photo scale comes from the sheet's calibration near the middle of the region, with a found target near the target. Perspective across the region and the paper around the target is not corrected per hole.
+- With a found target, the classical detector proposes a round mark alone on the paper outside the rings (a printed dot, a round letter, a paster not much larger than a hole, a stain) as a shot that scores 0. It drops misses there that touch each other or print, tape or the paper's edge, and a miss there whose axis ratio passes $\sqrt{2}$ (keyholed, torn, or seen past 45 degrees off square). The learned detector proposes any mark outside the rings that it takes for a hole.
 - On the printed zero target (Shot groups, Zero target) a run finds one polarity: the light holes in the black square need a region about the square, the dark holes on the paper a second run. The dark run over the whole sheet proposes nothing on the black square while the light holes in it lie inside it (0 proposals on the print of a synthetic render with five holes near the center); the corner marks, the digits, the cross and the check bar give none. A light hole that cuts the square's edge encloses no area, so the dark run can still propose spots of the square near it (3 on a synthetic render with one such hole). Light holes in the square that merge into an area larger than a hole leave the square in the dark run too. A tight group of overlapping holes of either polarity around a hole-sized patch it leaves unshot is dropped as print when the group is thicker than $0.92 D$.
 - Research log: [blob detector against an area-count detector](../research/hole-detection-blob-detector.md), [target center on a tilted photo](../research/hole-detection-target-centre.md), [rings needed to apply a target](../research/hole-detection-ring-match-count.md).
 

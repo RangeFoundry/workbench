@@ -75,6 +75,7 @@ export const recentLoads = async () => newestLoads(await allRecords(), 3)
 
 /** The name of the load the workbench shows, kept while it holds something (`localStorage` `shownLoad`): record pages offer to put a record into it. */
 const shownLoadKey = 'shownLoad'
+const shownCartridgeKey = 'shownLoadCartridge'
 
 /** The shown load's name, undefined for none. */
 export function readShownLoad(): string | undefined {
@@ -85,12 +86,41 @@ export function readShownLoad(): string | undefined {
   }
 }
 
-/** Keeps `name` as the shown load's, or forgets it for an empty load. */
-export function keepShownLoad(name: string | undefined) {
+/** The shown load's catalogue cartridge id, undefined when none is set. */
+export function readShownCartridge(): string | undefined {
+  try {
+    return localStorage.getItem(shownCartridgeKey) || undefined
+  } catch {
+    return
+  }
+}
+
+/** Same-window event fired when the shown workbench load or cartridge changes. */
+export const shownLoadEvent = 'shown-load-change'
+
+/** Keeps `name` as the shown load's (and its catalogue cartridge id when set), or forgets them for an empty load. */
+export function keepShownLoad(name: string | undefined, cartridge?: string | undefined) {
+  const prevName = readShownLoad()
+  const prevCartridge = readShownCartridge()
+  const nextCartridge = name && cartridge ? cartridge : undefined
   try {
     if (name) localStorage.setItem(shownLoadKey, name)
     else localStorage.removeItem(shownLoadKey)
   } catch {}
+  try {
+    if (nextCartridge) localStorage.setItem(shownCartridgeKey, nextCartridge)
+    else localStorage.removeItem(shownCartridgeKey)
+  } catch {
+    // a failed cartridge write must not leave a previous load's cartridge behind
+    try {
+      localStorage.removeItem(shownCartridgeKey)
+    } catch {}
+  }
+  if (prevName !== readShownLoad() || prevCartridge !== readShownCartridge()) {
+    try {
+      window.dispatchEvent(new Event(shownLoadEvent))
+    } catch {}
+  }
 }
 
 /** The query of a record page's link that puts its record into the shown load instead of a new one. */

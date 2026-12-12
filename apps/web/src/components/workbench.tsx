@@ -15,6 +15,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import { flushSync } from 'react-dom'
 import { buildTag } from '@/platform/build-env.ts'
@@ -43,6 +44,7 @@ import { seatingLengthName } from '../lib/seating-ladder.ts'
 import { shortcutAriaKeys, shortcutLabel, shortcuts } from '../lib/shortcuts.ts'
 import { userBulletRows, userRecordId } from '../lib/sources.ts'
 import { mmLength, shownLength, type UnitSystem, withUnit } from '../lib/units.ts'
+import { readAutoRun, subscribeAutoRun } from '../lib/workbench-defaults.ts'
 import englishMessages from '../locales/en/components/workbench.json' with { type: 'json' }
 import { OpenRangeTarget, type UsedKind } from '../platform/page-host.tsx'
 import { BarrelTable } from './barrel-length.tsx'
@@ -680,6 +682,20 @@ function fileNote(
   )
 }
 
+/** Steps to the adjacent valid ladder step in `dir`, when one exists. */
+function stepAdjacent(
+  ok: OkOutcome | undefined,
+  steps: readonly { n: number; body?: unknown }[],
+  dir: -1 | 1,
+  select: (i: number) => void,
+) {
+  if (!ok || steps.length <= 1) return
+  const valid = steps.flatMap((s) => (s.body ? [s.n - 1] : []))
+  const pos = valid.indexOf(ok.selected)
+  const target = pos >= 0 ? valid[pos + dir] : undefined
+  if (target !== undefined) select(target)
+}
+
 /** The bar's rarer actions under More: Search (also its shortcut) and the tour; a dot marks More until the tour was opened once. */
 function PageMore({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation()
@@ -748,6 +764,78 @@ function PrintMenu({ ok, printReport }: { ok: OkOutcome | undefined; printReport
   )
 }
 
+/** Whether Run automatically is currently switched on in Settings. */
+const useAutoRun = () => useSyncExternalStore(subscribeAutoRun, readAutoRun, () => true)
+
+/** Desktop page-bar Run button: hidden once a result exists while Run automatically is on, shown when off, before first run, or after an error. */
+function BarRunButton({
+  ok,
+  stale,
+  outcome,
+  pending,
+  run,
+}: {
+  ok: OkOutcome | undefined
+  stale: boolean
+  outcome: Outcome | undefined
+  pending: boolean
+  run: Load['run']
+}) {
+  const { t } = useTranslation()
+  const autoRun = useAutoRun()
+  if (autoRun && ok && !stale && outcome?.kind !== 'error') return null
+  return (
+    <Button
+      className="bar-run"
+      aria-label={t('Run simulation')}
+      aria-keyshortcuts={shortcutAriaKeys('run')}
+      loading={pending}
+      loaderProps={{ type: 'dots' }}
+      leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
+      title={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
+      onClick={() => run()}
+    >
+      {t('Run')}
+    </Button>
+  )
+}
+
+/** Phone and tablet Run button, hidden once a live auto-run result is showing. */
+function PhoneBarRun({
+  outcome,
+  ok,
+  stale,
+  pending,
+  run,
+  show,
+}: {
+  outcome: Outcome | undefined
+  ok: OkOutcome | undefined
+  stale: boolean
+  pending: boolean
+  run: Load['run']
+  show: () => void
+}) {
+  const { t } = useTranslation()
+  const autoRun = useAutoRun()
+  if (autoRun && ok && !stale && outcome?.kind !== 'error') return null
+  return (
+    <Button
+      className="bar-run-phone"
+      aria-label={t('Run simulation')}
+      loading={pending}
+      loaderProps={{ type: 'dots' }}
+      leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
+      onClick={() => {
+        // a tablet shows the results below the inputs: the bar's readouts change in place
+        if (run() && matchMedia('(width < 48em)').matches) show()
+      }}
+    >
+      {t('Run')}
+    </Button>
+  )
+}
+
 /** The phone and tablet result footer: the simulation label, peak, share of Pmax, velocity and the refusal or first warning, which goes to its field, then Run. */
 function PhoneBar({
   outcome,
@@ -811,19 +899,7 @@ function PhoneBar({
       ) : (
         <span className="bar-state">{state}</span>
       )}
-      <Button
-        className="bar-run-phone"
-        aria-label={t('Run simulation')}
-        loading={pending}
-        loaderProps={{ type: 'dots' }}
-        leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
-        onClick={() => {
-          // a tablet shows the results below the inputs: the bar's readouts change in place
-          if (run() && matchMedia('(width < 48em)').matches) show()
-        }}
-      >
-        {t('Run')}
-      </Button>
+      <PhoneBarRun outcome={outcome} ok={ok} stale={stale} pending={pending} run={run} show={show} />
     </>
   )
 }
@@ -1261,6 +1337,7 @@ export function Workbench() {
   const { bulletDiameter } = bulletValues
   // the File menu's id: set by Save and Open, which re-render the page
   const fileId = fileMenu.current?.id()
+  const { groupLoadId } = tabs
   const ownFirearm = firearms.some((f) => f.id === firearm) ? firearm : undefined
   const tabItems = useRef(tabs.items)
   tabItems.current = tabs.items
@@ -1296,6 +1373,7 @@ export function Workbench() {
       setSeen,
       opened,
       fileId,
+      groupLoadId,
       storedTick,
       optic,
       bulletDiameter,
@@ -1348,6 +1426,7 @@ export function Workbench() {
       setSeen,
       opened,
       fileId,
+      groupLoadId,
       storedTick,
       optic,
       bulletDiameter,
@@ -1394,7 +1473,15 @@ export function Workbench() {
     },
   ])
   // Ctrl+Enter is caught by the frame below, Ctrl+P prints the report once the barrel length study has computed
-  useShortcuts({ run: null, print: ok ? printReport : null })
+  useShortcuts({
+    run: null,
+    print: ok ? printReport : null,
+    prevStep: () => stepAdjacent(ok, steps, -1, select),
+    nextStep: () => stepAdjacent(ok, steps, 1, select),
+    keepBaseline: () => {
+      if (ok && baseline?.id !== ok.id) keepBaseline()
+    },
+  })
   const phone = useMediaQuery('(width < 48em)')
   const { putLinked } = load
   const putRecord = useCallback((kind: UsedKind, id: string) => void putLinked({ [kind]: id }), [putLinked])
@@ -1492,19 +1579,8 @@ export function Workbench() {
                         generated={tabs.generated}
                         onRename={tabs.rename}
                       />
-                      {/* the page's main action beside the loads; below 75em the form's Run bar holds it */}
-                      <Button
-                        className="bar-run"
-                        aria-label={t('Run simulation')}
-                        aria-keyshortcuts={shortcutAriaKeys('run')}
-                        loading={pending}
-                        loaderProps={{ type: 'dots' }}
-                        leftSection={<Play size={14} fill="currentColor" aria-hidden="true" />}
-                        title={t('Run simulation ({keys})', { keys: shortcutLabel('run') })}
-                        onClick={() => run()}
-                      >
-                        {t('Run')}
-                      </Button>
+                      {/* the page's main action beside the loads; hides once auto-run succeeds */}
+                      <BarRunButton ok={ok} stale={stale} outcome={outcome} pending={pending} run={run} />
                     </>
                   }
                   actions={
@@ -1527,6 +1603,7 @@ export function Workbench() {
                           onUnsaved={tabs.setUnsaved}
                           // the draft keeps a load with something set: an empty load's typed name alone is unsaved
                           drafted={tabs.drafted && !fresh}
+                          draftId={tabs.draftId}
                           savesInBrowser
                           onList={openList}
                           starts={startItems}
@@ -1570,8 +1647,8 @@ export function Workbench() {
                   className="workbench"
                   // from 48em the load tabs name it; a phone lists the loads in a sheet
                   panel={phone || !shownTab ? undefined : { id: loadPanelId, labelledBy: loadTabId(shownTab.key) }}
-                  inputsLabel={t('Setup')}
-                  resultsLabel={t('Chart and ladder')}
+                  inputsLabel={t('Load')}
+                  resultsLabel={t('Results')}
                   inputs={
                     fresh ? (
                       <StartCard onAct={markStartCardUsed} onOpen={openListFromStart} />

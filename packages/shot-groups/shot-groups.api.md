@@ -178,7 +178,7 @@ export type FaceAlignment = {
 };
 
 // @public
-export function faceAlignment(face: ScoringFace, marks: readonly FaceMark[] | undefined, aim: Point | undefined): FaceAlignment | {
+export function faceAlignment(face: ScoringFace, marks: readonly FaceMark[] | undefined, aim: Point | undefined, atOrigin?: number): FaceAlignment | {
     issue: RingFitIssue;
 };
 
@@ -208,6 +208,7 @@ export type FaceGroupScore = {
     hole: number;
     usesOwnTenthRule: boolean;
     score: GroupScore;
+    bullTotals?: number[];
 };
 
 // @public
@@ -628,6 +629,7 @@ export function scoreGroupOnFace(face: ScoringFace, choice: {
     event?: string | undefined;
     marks?: readonly FaceMark[] | undefined;
     gauge?: number | undefined;
+    bull?: number | undefined;
 }, group: {
     aim?: Point | undefined;
     shots: readonly (Point & {
@@ -680,6 +682,9 @@ export interface ShotsToHit {
 
 // @public
 export function shotsToHit(p: number, wanted: number): ShotsToHit;
+
+// @public
+export function shownFaces(face: ScoringFace, a: FaceAlignment): FaceAlignment[];
 
 // @public
 export function solve(a: number[][], b: number[]): number[];

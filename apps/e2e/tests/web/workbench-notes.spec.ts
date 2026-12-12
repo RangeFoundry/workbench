@@ -10,10 +10,10 @@ const list = (page: Page) => page.locator('.result-notes-list')
 // the sampled band's note belongs to the step shown first
 const band = (page: Page) => list(page).locator('li', { hasText: /(Velocity|Sampled)/ })
 
-/** Where the content below the notes starts: the ladder grid and the result tabs, unrounded. */
+/** Where the content below the notes starts: the ladder strip and the result tabs, unrounded. */
 const below = (page: Page) =>
   page.evaluate(() =>
-    ['.ladder-grid', '.workbench-results [role="tablist"]'].map(
+    ['.ladder-strip', '.workbench-results [role="tablist"]'].map(
       (s) => document.querySelector(s)?.getBoundingClientRect().top,
     ),
   )
@@ -25,7 +25,7 @@ test('the line counts the notes, Show opens every one in the page with no box th
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
   await runSavedLoad(page)
-  await page.getByRole('tab', { name: 'Chart and ladder', exact: true }).click()
+  await page.getByRole('tab', { name: 'Results', exact: true }).click()
   const items = list(page).locator('li[data-kind]')
   await expect(band(page)).toHaveCount(1, { timeout: 10_000 })
   const count = await items.count()
@@ -62,14 +62,14 @@ test('the line counts the notes, Show opens every one in the page with no box th
   await form.getByLabel(/^Ladder steps/).fill('5')
   await form.getByLabel(/^Step size/).fill('0.15')
   await form.getByLabel(/^Step size/).press('Control+Enter')
-  const steps = page.getByRole('grid', { name: 'Charge ladder steps' }).locator('tbody > tr')
+  const steps = page.locator('.ladder-cells .ladder-cell')
   await expect(steps).toHaveCount(5, { timeout: 15_000 })
   await expect(band(page)).toHaveCount(1, { timeout: 10_000 })
   const before = await below(page)
   expect(before.every((top) => typeof top === 'number')).toBe(true)
 
   // another step has no band: its note goes, nothing moves
-  const shown = await steps.evaluateAll((rows) => rows.findIndex((r) => r.getAttribute('aria-selected') === 'true'))
+  const shown = await steps.evaluateAll((cells) => cells.findIndex((c) => c.hasAttribute('data-selected')))
   await steps.nth(shown === 0 ? 1 : 0).click()
   await expect(band(page)).toHaveCount(0)
   expect(await below(page)).toEqual(before)

@@ -1,6 +1,6 @@
 {
   "name": "@rangefoundry/cli",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "The rangefoundry command: runs the RangeFoundry compute operations offline and verifies and fits interior ballistics models on load data.",
   "license": "AGPL-3.0-or-later",
   "repository": {
