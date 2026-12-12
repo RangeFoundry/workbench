@@ -100,16 +100,27 @@ export const shownLoadEvent = 'shown-load-change'
 
 /** Keeps `name` as the shown load's (and its catalogue cartridge id when set), or forgets them for an empty load. */
 export function keepShownLoad(name: string | undefined, cartridge?: string | undefined) {
+  const prevName = readShownLoad()
+  const prevCartridge = readShownCartridge()
+  const nextCartridge = name && cartridge ? cartridge : undefined
   try {
-    const prevName = localStorage.getItem(shownLoadKey) || undefined
-    const prevCartridge = localStorage.getItem(shownCartridgeKey) || undefined
-    const nextCartridge = name && cartridge ? cartridge : undefined
     if (name) localStorage.setItem(shownLoadKey, name)
     else localStorage.removeItem(shownLoadKey)
+  } catch {}
+  try {
     if (nextCartridge) localStorage.setItem(shownCartridgeKey, nextCartridge)
     else localStorage.removeItem(shownCartridgeKey)
-    if (prevName !== name || prevCartridge !== nextCartridge) window.dispatchEvent(new Event(shownLoadEvent))
-  } catch {}
+  } catch {
+    // a failed cartridge write must not leave a previous load's cartridge behind
+    try {
+      localStorage.removeItem(shownCartridgeKey)
+    } catch {}
+  }
+  if (prevName !== readShownLoad() || prevCartridge !== readShownCartridge()) {
+    try {
+      window.dispatchEvent(new Event(shownLoadEvent))
+    } catch {}
+  }
 }
 
 /** The query of a record page's link that puts its record into the shown load instead of a new one. */

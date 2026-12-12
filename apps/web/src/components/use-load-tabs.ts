@@ -57,21 +57,23 @@ type Tab = {
 
 /** The undo scope of a closed tab. */
 const tabsUndo = 'tabs'
-/** Keeps a fresh tab's draft id across reloads so target sheets saved before load data stay listed in Groups. */
+/** Keeps a fresh tab's draft id across reloads of this window (`sessionStorage`), isolated from other open windows. */
 const blankDraftIdKey = 'workbenchBlankDraftId'
 
-const readBlankDraftId = (): string | undefined => {
+const readBlankDraftId = (scope: string): string | undefined => {
+  if (!scope) return
   try {
-    return localStorage.getItem(blankDraftIdKey) || undefined
+    return sessionStorage.getItem(`${blankDraftIdKey}:${scope}`) || undefined
   } catch {
     return
   }
 }
 
-const writeBlankDraftId = (id: string | undefined) => {
+const writeBlankDraftId = (scope: string, id: string | undefined) => {
+  if (!scope) return
   try {
-    if (id) localStorage.setItem(blankDraftIdKey, id)
-    else localStorage.removeItem(blankDraftIdKey)
+    if (id) sessionStorage.setItem(`${blankDraftIdKey}:${scope}`, id)
+    else sessionStorage.removeItem(`${blankDraftIdKey}:${scope}`)
   } catch {}
 }
 
@@ -518,12 +520,13 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
     const resetFromSaved = sameTab && prev.current.fileId !== undefined && fileId === undefined
     prev.current = { active, fileId }
     if (!restored || fileId) return
+    const scope = draftKey.current
     setTabs((ts) =>
       ts.some((tb) => tb.key === active && (resetFromSaved || !tb.draftId))
         ? ts.map((tb) => {
             if (tb.key !== active || !(resetFromSaved || !tb.draftId)) return tb
-            const nextId = resetFromSaved ? newId() : (readBlankDraftId() ?? newId())
-            if (resetFromSaved) writeBlankDraftId(undefined)
+            const nextId = resetFromSaved ? newId() : (readBlankDraftId(scope) ?? newId())
+            if (resetFromSaved) writeBlankDraftId(scope, undefined)
             return { ...tb, draftId: nextId }
           })
         : ts,
@@ -534,8 +537,9 @@ export function useLoadTabs(load: UseWorkbenchStateResult) {
   // keep the blank tab's draft id across reload while fresh; forget once it holds load data or is saved
   useEffect(() => {
     if (!restored) return
-    if (load.fresh && !fileId && activeTab?.draftId) writeBlankDraftId(activeTab.draftId)
-    else if (!load.fresh || fileId) writeBlankDraftId(undefined)
+    const scope = draftKey.current
+    if (load.fresh && !fileId && activeTab?.draftId) writeBlankDraftId(scope, activeTab.draftId)
+    else if (!load.fresh || fileId) writeBlankDraftId(scope, undefined)
   }, [restored, load.fresh, fileId, activeTab?.draftId])
 
   return {

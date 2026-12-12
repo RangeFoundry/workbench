@@ -302,5 +302,6 @@ test('Settings on the workbench opens on the Workbench tab, and Expert mode expa
   await expect(page.locator('.more-toggle')).toHaveCount(0)
   await expect(page.locator('.defaults-settings')).toContainText('Expert mode on:')
   await page.reload()
+  await expect(page.locator('.defaults-settings')).toContainText('Expert mode on:')
   await expect(page.locator('.more-toggle')).toHaveCount(0)
 })
