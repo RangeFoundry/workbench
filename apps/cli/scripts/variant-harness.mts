@@ -1,7 +1,7 @@
 // The variant harness of apps/docs/docs/models/validation.md; it prints and logs aggregates only
 import { createHash } from 'node:crypto'
 import { closeSync, existsSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
-import { availableParallelism } from 'node:os'
+import { availableParallelism, hostname } from 'node:os'
 import { basename, dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -22,6 +22,7 @@ import type { Metrics } from '../src/result.ts'
 import { type Row, readRows, type SourceClass, sourceClasses, sourceClassOf } from '../src/rows.ts'
 import { powderHalfOf, type Split, splitOf } from '../src/split.ts'
 import { percentile } from '../src/stats.ts'
+import { systemErrorCode } from '../src/system-error.ts'
 import { leaveOneSourceOut, type SubsetScorer } from '../src/validation-splits.ts'
 
 /** A variant of one part of the interior model, as a harness module exports it under the name `variant`. */
@@ -405,7 +406,44 @@ function writeLog(path: string, log: SearchLog) {
   renameSync(part, path)
 }
 
-/** Serializes cross-process log updates and validation claims via an exclusive lockfile beside `logPath`. */
+/** The owner a lockfile names: this host and process. */
+const lockOwner = JSON.stringify({ host: hostname(), pid: process.pid })
+
+/** Whether the lockfile at `path` names a process of this host that no longer runs; one of another host, or one that cannot be read, counts as held. */
+function ownerGone(path: string) {
+  let owner: { host?: unknown; pid?: unknown }
+  try {
+    owner = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    return false
+  }
+  if (owner.host !== hostname() || !Number.isInteger(owner.pid)) return false
+  try {
+    process.kill(Number(owner.pid), 0)
+    return false
+  } catch (error) {
+    return systemErrorCode(error) === 'ESRCH'
+  }
+}
+
+/** Removes the lockfile at `lockPath` where its owner is gone; only the holder of a second exclusive file checks and removes, so a live owner's lock is never removed. */
+function removeStaleLock(lockPath: string) {
+  const guard = `${lockPath}.recover`
+  let fd: number
+  try {
+    fd = openSync(guard, 'wx')
+  } catch {
+    return
+  }
+  try {
+    if (ownerGone(lockPath)) unlinkSync(lockPath)
+  } finally {
+    closeSync(fd)
+    unlinkSync(guard)
+  }
+}
+
+/** Serializes cross-process log updates and validation claims via an exclusive lockfile beside `logPath` that names its owner, taking over the lock of an owner that is gone. */
 async function withLogLock<T>(logPath: string, fn: () => T): Promise<T> {
   const lockPath = `${logPath}.lock`
   const deadline = Date.now() + 10_000
@@ -414,13 +452,16 @@ async function withLogLock<T>(logPath: string, fn: () => T): Promise<T> {
     try {
       fd = openSync(lockPath, 'wx')
     } catch (error) {
-      const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
-      if (code !== 'EEXIST' || Date.now() >= deadline)
-        throw new Refusal(`could not lock ${basename(logPath)}: another harness run is active`)
+      if (systemErrorCode(error) !== 'EEXIST' || Date.now() >= deadline)
+        throw new Refusal(
+          `could not lock ${basename(logPath)}: another harness run holds ${basename(lockPath)}; delete it if none runs`,
+        )
+      removeStaleLock(lockPath)
       await new Promise((r) => setTimeout(r, 25))
     }
   }
   try {
+    writeFileSync(fd, lockOwner)
     return fn()
   } finally {
     closeSync(fd)
@@ -454,12 +495,13 @@ const loaded = (data: Data) =>
     ? { rows: readRows(data.paths.rows).rows, records: loadRecords([...data.paths.records]) }
     : data.values
 
-/** One variant run in this thread; an error of the module is its result, with its first line and the module's id where it loaded. */
-async function runJob(job: Job, data: Data): Promise<JobResult> {
+/** One variant run in this thread; an error of the module is its result, with its first line and the module's id where it loaded. `onLoaded` is given that id before any row is scored. */
+async function runJob(job: Job, data: Data, onLoaded?: (id: string) => void): Promise<JobResult> {
   let id: string | undefined
   try {
     const variant = await loadVariant(job.spec)
     id = await variantId(job.spec, variant)
+    onLoaded?.(id)
     const { rows, records: read } = loaded(data)
     const records = variant.freeRun ? { ...read, freeRun: variant.freeRun } : read
     const scored =
@@ -475,33 +517,27 @@ async function runJob(job: Job, data: Data): Promise<JobResult> {
 
 const workerKind = 'rangefoundry-variant-harness'
 
-/** Resolves a module's variant id when a worker exits or errors without returning one. */
-async function fallbackVariantId(spec: string): Promise<string | undefined> {
-  try {
-    return await variantId(spec, await loadVariant(spec))
-  } catch {
-    return undefined
-  }
-}
+/** A worker's messages: the id of the module it loaded, before it scores a row, then its result. */
+type WorkerMessage = { loaded: string } | { result: JobResult }
 
-/** Runs one job on a worker thread, preserving the variant id if the worker crashes or exits early. */
+/** One job on a worker thread; a worker that errs or exits without a result fails under the id it reported, none where the module never loaded. */
 function runWorkerJob(job: Job, data: Data): Promise<JobResult> {
   return new Promise<JobResult>((done) => {
+    let id: string | undefined
     let settled = false
     const finish = (result: JobResult) => {
       if (settled) return
       settled = true
       done(result)
     }
-    const failWithId = (message: string) => {
-      void fallbackVariantId(job.spec).then((id) => finish({ ...(id !== undefined && { id }), error: message }))
-    }
+    const fail = (message: string) => finish({ ...(id !== undefined && { id }), error: message })
     const worker = new Worker(new URL(import.meta.url), { workerData: { kind: workerKind, job, data } })
-    worker.once('message', finish)
-    worker.once('error', (error: Error) => failWithId(error.message.split('\n')[0] ?? 'error'))
-    worker.once('exit', (code) => {
-      if (!settled) failWithId(`the worker exited with code ${code}`)
+    worker.on('message', (message: WorkerMessage) => {
+      if ('loaded' in message) id = message.loaded
+      else finish(message.result)
     })
+    worker.once('error', (error: Error) => fail(error.message.split('\n')[0] ?? 'error'))
+    worker.once('exit', (code) => fail(`the worker exited with code ${code}`))
   })
 }
 
@@ -634,7 +670,9 @@ export async function validate(data: Data, spec: string, threads: number, logPat
   const variant = await loadVariant(spec)
   const id = await variantId(spec, variant)
   const assertEligible = (log: SearchLog) => {
-    if (log.entries.findLast((e) => e.id === id && e.stage === 'search')?.outcome !== 'kept')
+    // a search that failed before the module loaded is logged under its name, and may have been of this code
+    const last = log.entries.findLast((e) => e.stage === 'search' && (e.id === id || e.id === basename(spec)))
+    if (last?.outcome !== 'kept')
       throw new Refusal(`the last search in the log did not keep ${basename(spec)} as it is now`)
     if (log.entries.some((e) => e.id === id && e.stage === 'validation'))
       throw new Refusal(`the validation split already judged ${basename(spec)}: at most once per finalist`)
@@ -671,7 +709,8 @@ export async function validate(data: Data, spec: string, threads: number, logPat
 if (!isMainThread && workerData?.kind === workerKind) {
   const { job, data }: { job: Job; data: Data } = workerData
   // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker thread's port has no origin
-  parentPort?.postMessage(await runJob(job, data))
+  const post = (message: WorkerMessage) => parentPort?.postMessage(message)
+  post({ result: await runJob(job, data, (id) => post({ loaded: id })) })
 } else if (import.meta.main) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
