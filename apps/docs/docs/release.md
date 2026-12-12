@@ -77,7 +77,7 @@ Published to npm, in dependency order: `units`, `statistics`, `schema`, `svg-dra
 Settings outside the repository, once per new package (see the [npm documentation on trusted publishers](https://docs.npmjs.com/trusted-publishers)).
 
 1. npm attaches a trusted publisher only to a package that exists, so a new name gets a `0.0.0` placeholder first, staged with `npm stage publish` from the maintainer's account (staged publishing creates a package that does not exist: [npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage)). Every real version comes from the `publish` job.
-2. On `https://www.npmjs.com/package/<name>/access`, Trusted publishing, GitHub Actions: organization `RangeFoundry`, repository `workbench`, workflow `release.yml`, environment empty (npm then restricts no branch), allowed actions `npm publish`. A trusted publisher expires unless a publish uses it within 2 days.
+2. On `https://www.npmjs.com/package/<name>/access`, Trusted publishing, GitHub Actions: organization `RangeFoundry`, repository `workbench`, workflow `release.yml`, environment `npm` (only `main` may deploy to it), allowed actions `npm publish`. A new trusted publisher expires unless its first publish succeeds within 2 days.
 3. Publishing access: "Require two-factor authentication and disallow tokens".
 
 `pnpm --filter @rangefoundry/<name> pack --dry-run` lists the package contents: `dist` without source maps and the license files (`catalog`: `LICENSE` for CC BY-SA 4.0 and `LICENSE-AGPL`), no sources, tests or records folder.
