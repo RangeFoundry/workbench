@@ -45,6 +45,7 @@ const columnKeys = Object.keys(columns) as (keyof typeof columns)[]
 /** Who stands behind a source, as the schema names it. */
 const origins: Record<string, MessageDescriptor> = {
   manufacturer: /*i18n*/ { id: 'recordSources.origin.manufacturer', message: 'manufacturer' },
+  standard: /*i18n*/ { id: 'recordSources.origin.standard', message: 'standard' },
   public: /*i18n*/ { id: 'recordSources.origin.public', message: 'public' },
   community: /*i18n*/ { id: 'recordSources.origin.community', message: 'community' },
 }

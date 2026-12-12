@@ -49,6 +49,7 @@ import { measuredWaterCapacitySpec } from '../lib/case-capacity.ts'
 import { type OwnCase, ownCases } from '../lib/case-group.ts'
 import { cavityVolumeFraction } from '../lib/cavity-range.ts'
 import { powderIncomplete } from '../lib/complete-records.ts'
+import { designValueConfidence } from '../lib/confidence.ts'
 import { translateMessage } from '../lib/core-messages.ts'
 import { timeText } from '../lib/dates.ts'
 import { exampleFields } from '../lib/examples.ts'
@@ -117,6 +118,7 @@ import {
 import { withStoredSessions } from '../lib/range-entry.ts'
 import { changedFromRecord, recordValuesOf, resetsToDefault } from '../lib/record-changes.ts'
 import { pmaxBar, type SpecKey, specValueKeys, typedSpec } from '../lib/record-specs.ts'
+import { capacityConfidenceOf, lengthConfidenceOf, powderConfidenceOf, runConfidenceOf } from '../lib/run-confidence.ts'
 import {
   type LadderDirection,
   maxLadderSteps,
@@ -753,13 +755,14 @@ function capacityRefsOf(
   measuredWaterCapacity: number | undefined,
   askedCapacity: string | undefined,
   chosenCapacity: string | undefined,
+  shared: boolean,
 ) {
   const measuredCapacity =
     measuredWaterCapacity !== undefined && cartridgeRef
-      ? { cartridge: cartridgeRef, m3: measuredWaterCapacity }
+      ? { cartridge: cartridgeRef, m3: measuredWaterCapacity, origin: shared ? ('shared' as const) : ('user' as const) }
       : undefined
   const capacityRef = savedCapacityRef(
-    measuredCapacity && measuredCapacityRef(measuredCapacity.cartridge, measuredCapacity.m3),
+    measuredCapacity && measuredCapacityRef(measuredCapacity.cartridge, measuredCapacity.m3, measuredCapacity.origin),
     askedCapacity,
     chosenCapacity && catalogueRef(chosenCapacity),
   )
@@ -1770,6 +1773,9 @@ export function useWorkbenchState() {
     name: string
     /** The design resolved against its base: the values the Bullet card shows and the run reads. */
     record?: Partial<Bullet> | undefined
+    /** The design as stored and its base: the run's class of its bullet length. */
+    data: UserBulletView['data']
+    base: UserBulletView['resolved']['base']
   }>()
   /** The full form without a cartridge, chosen on the start card. */
   const [byHand, setByHand] = useState(false)
@@ -1809,13 +1815,19 @@ export function useWorkbenchState() {
   }, [firearm, firearms, opens])
   /** A bullet design of this browser in place of a record; `fill` writes its mass into the Bullet mass field. */
   function takeBulletDesign(
-    d: Pick<UserBulletView, 'id' | 'name' | 'si' | 'resolved'>,
+    d: Pick<UserBulletView, 'id' | 'name' | 'si' | 'resolved' | 'data'>,
     fill = true,
     keepTyped = false,
   ) {
     picking.current.bullets?.abort()
     got('bullet')
-    setBulletDesign({ id: d.id, name: d.name, record: d.resolved.record })
+    setBulletDesign({
+      id: d.id,
+      name: d.name,
+      record: d.resolved.record,
+      data: d.data,
+      base: d.resolved.base,
+    })
     setBullet(undefined)
     setBulletNote(undefined)
     if (!fill) return
@@ -2018,6 +2030,8 @@ export function useWorkbenchState() {
   const openingCapacity = useRef<string>(undefined)
   /** Whether the measured capacity field holds the value a chosen group of cases named, not a typed or loaded one. */
   const measuredFromGroup = useRef(false)
+  // a capacity from a link or a shared record is someone else's measurement
+  const measuredShared = useRef(false)
   /** By key; an entry stays while its field is edited (also empty), a field without one shows the record's value. */
   const [typedBulletFields, setTypedBullet] = useState<Fields>({})
   /** The card whose changed values a record pick replaced, and how many: its one-line note. */
@@ -2301,6 +2315,7 @@ export function useWorkbenchState() {
     setOpenedBare(false)
     openingCapacity.current = undefined
     measuredFromGroup.current = false
+    measuredShared.current = false
     setGunFields({ firearmMass: emptyStep })
     gunFromFirearm.current = false
     gunPending.current = false
@@ -2457,7 +2472,7 @@ export function useWorkbenchState() {
         const built = r.success && r.data.kind === 'powder' && powderOf(r.data.data, r.data.name, id)
         if (signal.aborted) return
         if (!r.success || r.data.kind !== 'powder' || !built || !('powder' in built)) return lost('powder', ref)
-        takePowderDesign({ id, name: r.data.name, powder: built.powder }, true, keep)
+        takePowderDesign({ id, name: r.data.name, powder: built.powder, fit: r.data.data.fit }, true, keep)
       })
       .catch(() => {
         if (!signal.aborted) lost('powder', ref)
@@ -2811,6 +2826,49 @@ export function useWorkbenchState() {
     setStatus({ say: thrownSay(err) })
   }
 
+  /** The lowest class among the run's driving values: case capacity, bullet length, seating and powder. */
+  function runConfidenceAt(
+    a: { run: RunValues; untyped: readonly UntypedRow[]; steps: readonly Step[] },
+    measured: boolean,
+  ) {
+    return runConfidenceOf({
+      capacity: capacityConfidenceOf({
+        measured,
+        shared: measuredShared.current,
+        typed: a.run.fields.volume?.si !== undefined && !a.untyped.some((u) => u.key === 'volume'),
+        // a design's own outline, not a capacity: an estimate
+        estimated: cartridgeDesign !== undefined && a.run.seated.water?.from !== 'measured',
+        approximate: suggestions.volume?.approximate === true,
+        seated: a.run.seated,
+      }),
+      bulletLength: lengthConfidenceOf({
+        length: bulletLength,
+        bullet,
+        design: bulletDesign && {
+          record: bulletDesign.record,
+          lengthConfidence: designValueConfidence(
+            bulletDesign.data,
+            bulletDesign.base,
+            'length',
+            bulletDesign.base.status === 'found' ? names.get(bulletDesign.base.record.manufacturer) : undefined,
+          ),
+        },
+        typed: typedBulletFields.bulletLength?.si,
+        maker: bullet && names.get(bullet.manufacturer),
+      }),
+      seating: a.run.seated.seatingConfidence,
+      powder: powderConfidenceOf({
+        powder,
+        design: powderDesign,
+        linked: linkedPowder !== undefined,
+        origin,
+        fields: a.run.fields,
+        charges: a.steps.map((s) => s.charge),
+        maker: powder && names.get(powder.manufacturer),
+      }),
+    })
+  }
+
   /** Shows the first step with a result and starts the request for its sampled band. */
   function showOk(a: {
     body: ReturnType<typeof interiorBody>
@@ -2831,6 +2889,13 @@ export function useWorkbenchState() {
   }) {
     const { body, steps, first, plan } = a
     runs.current += 1
+    const measured = volumeMeasured({
+      measuredCapacity: measuredWaterCapacity,
+      volume: a.run.fields.volume?.si,
+      // an estimated default is no measured capacity
+      derived: [suggestions.volume?.approximate ? undefined : suggestions.volume?.si, a.run.seated.volume],
+    })
+    const confidence = runConfidenceAt(a, measured)
     const ok = {
       kind: 'ok' as const,
       body: nth(steps, first).body as InteriorResponse,
@@ -2854,12 +2919,8 @@ export function useWorkbenchState() {
       ...noCoefficientOf(chosenPowder),
       design: bulletDesign?.name,
       cartridgeDesign: cartridgeDesign?.name,
-      volumeMeasured: volumeMeasured({
-        measuredCapacity: measuredWaterCapacity,
-        volume: a.run.fields.volume?.si,
-        // an estimated default is no measured capacity
-        derived: [suggestions.volume?.approximate ? undefined : suggestions.volume?.si, a.run.seated.volume],
-      }),
+      volumeMeasured: measured,
+      confidence,
       powderDesign: powderDesign?.name,
       identity: identityOf({
         cartridge,
@@ -3162,6 +3223,7 @@ export function useWorkbenchState() {
     setGunFields({ firearmMass: (firearmMass.si ?? 0) > 0 ? firearmMass : emptyStep })
     const own = queryFields(query, [measuredWaterCapacitySpec], system, fixedFieldText)
     if ((own.measuredWaterCapacity?.si ?? 0) > 0) {
+      measuredShared.current = true
       setMeasured(own)
       setMeasuredFor(linkedId(query.get('cartridge')))
     }
@@ -3231,7 +3293,7 @@ export function useWorkbenchState() {
         if (signal.aborted) return
         if (!r.success || r.data.kind !== 'bullet' || !resolved || resolved.problem) return lost('bullet', ref)
         const mass = resolved.record.mass && toSi('mass', resolved.record.mass.value)
-        takeBulletDesign({ id, name: r.data.name, si: { mass }, resolved }, fill, keepTyped)
+        takeBulletDesign({ id, name: r.data.name, data: r.data.data, si: { mass }, resolved }, fill, keepTyped)
       })
       .catch(() => {
         if (!signal.aborted) lost('bullet', ref)
@@ -3254,9 +3316,10 @@ export function useWorkbenchState() {
     storedRecord(target.id)
       .then((raw) => {
         if (openingCapacity.current !== ref) return
-        const grams = capacityOfRecord(raw, forCartridge)
-        if (grams === undefined) return lost('capacity', ref)
-        const si = waterVolume(grams)
+        const stored = capacityOfRecord(raw, forCartridge)
+        if (stored === undefined) return lost('capacity', ref)
+        measuredShared.current = stored.shared
+        const si = waterVolume(stored.grams)
         setMeasured({
           measuredWaterCapacity: { text: fixedFieldText('capacity', unitsNow.current, si), si },
         })
@@ -3323,6 +3386,7 @@ export function useWorkbenchState() {
     if (opening) lost('capacity', opening)
     if (!measuredFromGroup.current) return
     measuredFromGroup.current = false
+    measuredShared.current = false
     setMeasured({ measuredWaterCapacity: emptyStep })
     setMeasuredFor(undefined)
     got('capacity')
@@ -3339,6 +3403,7 @@ export function useWorkbenchState() {
   function typeMeasured(value: FieldValue) {
     openingCapacity.current = undefined
     measuredFromGroup.current = false
+    measuredShared.current = false
     if (value.si !== undefined || value.text.trim() === '') got('capacity')
     else setAsked((a) => (a.capacity ? { ...a, capacity: { id: a.capacity.id, failed: true } } : a))
     setMeasured({ measuredWaterCapacity: value })
@@ -3689,6 +3754,7 @@ export function useWorkbenchState() {
     measuredWaterCapacity,
     asked.capacity?.id,
     chosenCapacity,
+    measuredShared.current,
   )
   /** Save's browser copy: the load with the capacity record it names. */
   const storeLoad = useCallback(
@@ -3705,7 +3771,7 @@ export function useWorkbenchState() {
         stored,
         openedLadder.current,
       )
-      await putRecords([...(c ? [capacityRecord(c.cartridge, c.m3, new Date())] : []), ...changed, merged])
+      await putRecords([...(c ? [capacityRecord(c.cartridge, c.m3, new Date(), c.origin)] : []), ...changed, merged])
       // a session another tab added stays unknown here, so every Save keeps it until the load is opened again
       openedRefs.current = record.kind === 'load' ? (record.data.sessions ?? []) : []
       const savedLadder = merged.kind === 'load' ? (merged.data.ladderRecords ?? []) : []

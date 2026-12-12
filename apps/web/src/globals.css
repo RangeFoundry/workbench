@@ -7725,6 +7725,34 @@ main .field-table tr.field-group > th {
   text-decoration: underline var(--muted);
 }
 
+/* a value's confidence class beside it, a word in the reading order; a low one in the warning ink */
+.confidence-mark {
+  margin-inline-start: var(--space-xs);
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+/* the class word and a noted value beside it are buttons closer than WCAG 2.5.8 spaces them: each a 24 px target */
+.confidence-mark .field-note,
+td:has(> .confidence-mark) > .field-note {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-target);
+  min-height: var(--size-target);
+}
+
+/* under a designer input, on a line of its own: no indent, so a narrow cell keeps it inside */
+.designer-field > .confidence-mark {
+  margin-inline-start: 0;
+}
+
+.confidence-mark[data-class="low"] {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
 .drawing-notes p {
   max-width: 75ch;
   margin: 0 0 var(--space-xs);
@@ -8313,7 +8341,7 @@ main .field-table tr.field-group > th {
     display: none;
   }
 
-  .fact dd[data-unit]::after {
+  .fact-print-unit::after {
     content: " " attr(data-unit);
   }
 

@@ -6,7 +6,8 @@ import type { z } from 'zod'
  * wording and the enums mapped from it), our own `note` and the `retired` marker of a data set
  * record. Every other field is detailed and needs provenance. A `note` is our own text and basic in
  * every kind that has one, as in the identity set of the kinds without field classes
- * (`packages/catalog/src/coverage.ts`).
+ * (`packages/catalog/src/coverage.ts`). In the catalogue a basic field that holds a number still
+ * needs a source for its confidence class (`packages/catalog/src/confidence.ts`).
  */
 export const bulletBasicFields: readonly string[] = [
   'id',

@@ -16,6 +16,7 @@ import { Search as SearchIcon } from 'lucide-react'
 import { Fragment, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import Link from '@/platform/link.tsx'
 import { linguiOf, loadEnglish } from '../i18n/lingui.ts'
+import { type Confidence, classLines, classWords } from '../lib/confidence.ts'
 import { type FieldGroup, type FieldRow, rowLabel, rowNotes, rowParts, rowValue } from '../lib/record-fields.ts'
 import { controlSize, tipEvents } from '../lib/theme.ts'
 import type { UnitSystem } from '../lib/units.ts'
@@ -74,6 +75,20 @@ export function Noted({
   )
 }
 
+/** A value's confidence class as a word beside it; its source and reason show on hover, focus and tap. */
+export function ConfidenceMark({ confidence }: { confidence: Confidence | undefined }) {
+  const { i18n } = useLingui()
+  if (!confidence) return null
+  return (
+    <span className="confidence-mark" data-class={confidence.class}>
+      <Noted
+        value={i18n._(classWords[confidence.class])}
+        notes={[i18n._(classLines[confidence.class]), ...confidence.notes.map((n) => sayLingui(i18n, n))]}
+      />
+    </span>
+  )
+}
+
 /** A text that may wrap after a slash before a digit, so a combined number such as 1.40/1.41 fits a phone and a unit such as lb/in² stays whole. */
 export function SlashBreaks({ text }: { text: string }) {
   return text.split(/\/(?=\d)/).map((part, i) =>
@@ -123,7 +138,10 @@ function Row({ row, system }: { row: FieldRow; system: UnitSystem }) {
   return (
     <TableTr>
       <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
-      <TableTd className="nowrap num">{notes.length > 0 ? <Noted value={value} notes={notes} /> : value}</TableTd>
+      <TableTd className="nowrap num">
+        {notes.length > 0 ? <Noted value={value} notes={notes} /> : value}
+        <ConfidenceMark confidence={row.confidence} />
+      </TableTd>
     </TableTr>
   )
 }
@@ -166,7 +184,10 @@ function SymbolRow({
         </TableTd>
       )}
       <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
-      <TableTd className="nowrap num">{notes.length > 0 ? <Noted value={number} notes={notes} /> : number}</TableTd>
+      <TableTd className="nowrap num">
+        {notes.length > 0 ? <Noted value={number} notes={notes} /> : number}
+        <ConfidenceMark confidence={row.confidence} />
+      </TableTd>
       <TableTd className="field-unit-cell">
         <Sized now={unit} also={slotUnits.map((u) => rowParts(row, u, i18n).unit)} />
       </TableTd>
@@ -393,7 +414,10 @@ export function CoefficientTable({ label, rows }: { label: LinguiWording; rows: 
             // oxlint-disable-next-line react/no-array-index-key -- a drag model can repeat
             <TableTr key={k}>
               <TableTh scope="row">{rowLabel(row, system, i18n)}</TableTh>
-              <TableTd className="nowrap num">{rowParts(row, system, i18n).number}</TableTd>
+              <TableTd className="nowrap num">
+                {rowParts(row, system, i18n).number}
+                <ConfidenceMark confidence={row.confidence} />
+              </TableTd>
               <TableTd className="field-note-cell">{row.method && sayLingui(i18n, row.method)}</TableTd>
             </TableTr>
           ))}

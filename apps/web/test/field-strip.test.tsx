@@ -22,7 +22,7 @@ it('shows nothing without items, a country or tags', () => {
 it('writes each value in the units of the Settings with the other units beside it', () => {
   const html = render({ items: mass })
   // the server render's units are metric with grains; 10.886 g is 168.0 gr
-  expect(html).toContain('<dd data-unit="gr">')
+  expect(html).toContain('data-unit="gr"')
   expect(html).toContain('data-a="10.89" data-b="168.0"')
   expect(html).toContain('<span class="fact-number">168.0</span>')
   expect(html).not.toContain('Country')

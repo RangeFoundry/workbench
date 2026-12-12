@@ -5,6 +5,7 @@ import { linguiOf } from '../i18n/lingui.ts'
 import { formatNumber } from '../i18n/number.ts'
 import { msg, type Translator } from '../i18n/translate.ts'
 import type { ErrorBody, InteriorLadderResponse, InteriorResponse } from '../lib/api-types.ts'
+import { classWords, type RunConfidence, runInputWords } from '../lib/confidence.ts'
 import type { InteriorBody } from '../lib/interior-input.ts'
 import { rampAtJump } from '../lib/interior-request.ts'
 import { limitShare } from '../lib/limit-text.ts'
@@ -122,6 +123,8 @@ export type Outcome =
       cartridgeDesign?: string | undefined
       /** The run's chamber volume is a measured case capacity (`volumeMeasured`), not an estimate. */
       volumeMeasured: boolean
+      /** The lowest confidence class among the values that drive the peak pressure, with the value it comes from. */
+      confidence?: RunConfidence | undefined
       /** The user powder design whose model parameters the run's fields took. */
       powderDesign?: string | undefined
       /** The chosen cartridge's name when the powder record lists other cartridges only. */
@@ -272,13 +275,17 @@ export function derived(ok: Shown, t: Translator['t']) {
   }
 }
 
-/** The warnings of a result as one text, the unlisted cartridge's among them; empty without any. */
-export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t']) =>
-  [...derived(ok, t).warnings, ...(ok.unlisted ? [ok.unlisted] : [])].join('\n')
+/** The warnings of a result as one text, the unlisted cartridge's and the low confidence among them; empty without any. */
+export const warningsText = (ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n = linguiOf('en')) =>
+  [
+    ...derived(ok, t).warnings,
+    ...(ok.unlisted ? [ok.unlisted] : []),
+    ...lowConfidenceWarning(ok, t, i18n).map((w) => w.text),
+  ].join('\n')
 
 /** The warnings of the shown step as the page shows them: in its pressure unit, each with its one sentence. */
 export function warningLines(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t'], i18n: I18n) {
-  return [...shownWarnings(ok.body, system, t, i18n), ...derived(ok, t).own]
+  return [...shownWarnings(ok.body, system, t, i18n), ...derived(ok, t).own, ...lowConfidenceWarning(ok, t, i18n)]
 }
 
 /** The cartridge's name when the powder record lists the cartridges its manufacturer names and this one is not among them; a powder without a list says nothing. */
@@ -341,6 +348,42 @@ function temperatureMessage(
   ]
 }
 
+/** The run's lowest class when low, naming the value and its source: a warning, so the printed sheet carries it too. */
+function lowConfidenceWarning(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ShownWarning[] {
+  if (ok.confidence?.confidence.class !== 'low') return []
+  const { input, confidence } = ok.confidence
+  const line = t('Low confidence: {value}.', { value: sayLingui(i18n, runInputWords[input]) })
+  return [
+    {
+      code: 'lowConfidence',
+      line,
+      // the printed sheet shows the text alone, so it opens with the line
+      text: [
+        line,
+        t('The peak pressure can be far off.'),
+        ...confidence.notes.map((n) => sayLingui(i18n, n)),
+        t("Measure the value or check it against the maker's current publication."),
+      ].join(' '),
+    },
+  ]
+}
+
+/** The run's lowest class when medium or high, naming the value and its source. */
+function confidenceNote(ok: Extract<Outcome, { kind: 'ok' }>, t: Translator['t'], i18n: I18n): ResultNote[] {
+  if (!ok.confidence || ok.confidence.confidence.class === 'low') return []
+  const { input, confidence } = ok.confidence
+  return [
+    {
+      kind: 'note',
+      line: t('Lowest confidence of the values that drive the peak pressure: {level}, {value}.', {
+        level: sayLingui(i18n, classWords[confidence.class]),
+        value: sayLingui(i18n, runInputWords[input]),
+      }),
+      text: confidence.notes.map((n) => sayLingui(i18n, n)).join(' ') || undefined,
+    },
+  ]
+}
+
 /** Warnings first, then messages, then notes, each in the order of its source. */
 export function resultNotes(
   ok: Extract<Outcome, { kind: 'ok' }>,
@@ -373,6 +416,7 @@ export function resultNotes(
       text: w.line ? w.text : undefined,
       field: warningField(w.code),
     })),
+    ...confidenceNote(ok, t, i18n),
     ...(ok.unlisted
       ? [
           {
