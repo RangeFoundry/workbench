@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { saveFile } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
@@ -24,7 +24,7 @@ export async function openFit(page: Page) {
   await page
     .locator('input[type="file"]#measurements-file')
     .setInputFiles({ name: 'ladder.csv', mimeType: 'text/csv', buffer: Buffer.from(ladder) })
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state')).toContainText('Saved')
   await page.getByRole('link', { name: 'Fit a powder from these strings' }).click()
   await expect(page).toHaveURL(/\/powders\/tune\/?\?session=/)

@@ -348,6 +348,7 @@ input[type="range"] {
 
 .home-lead .lead {
   flex: 1 1 20rem;
+  max-width: 75ch;
   margin: 0;
   font-size: var(--mantine-font-size-xl);
   font-weight: 600;
@@ -891,9 +892,14 @@ td.nowrap {
 .readout-limits {
   color: inherit;
   font: inherit;
-  text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, var(--page));
+  text-decoration: none;
   text-underline-offset: 0.2em;
   white-space: nowrap;
+}
+
+.readout-limits:is(:hover, :focus-visible) {
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .readout-limits > svg {
@@ -1334,13 +1340,13 @@ td.nowrap {
   }
 
   /* both panels at once; Mantine hides the inactive one with an inline display: none */
-  .workspace-tabs > [role="tabpanel"] {
+  .workspace-tabs > :is(.workspace-inputs, .workspace-results) {
     /* only !important beats the inline style */
     display: block !important;
   }
 
   /* the phone range view has no place beside the others */
-  .workspace-tabs > .workspace-range[role="tabpanel"] {
+  .workspace-tabs > .workspace-range {
     /* beats the rule above */
     display: none !important;
   }
@@ -2603,7 +2609,7 @@ td.nowrap {
 
   /* every accordion panel and tab panel prints, whatever is open on screen; only !important beats
      the inline styles of Mantine */
-  .workspace [role="tabpanel"] {
+  .workspace :is([role="tabpanel"], .workspace-inputs, .workspace-results) {
     display: block !important;
     height: auto !important;
     overflow: visible !important;
@@ -4422,6 +4428,7 @@ main .library-head.page-panel-head > .page-panel-title {
 
 /* unbuilt features and not-run results: quiet, outlined, never a control */
 .empty-state {
+  max-width: 75ch;
   margin: var(--space-xs) 0;
   padding: var(--space-xs) var(--space-sm);
   border: 1px dashed var(--line);
@@ -7710,11 +7717,16 @@ main .field-table tr.field-group > th {
 
 .field-note {
   cursor: help;
-  text-decoration: underline dotted var(--muted);
+  text-decoration: none;
   text-underline-offset: 0.2em;
 }
 
+.field-note:is(:hover, :focus-visible) {
+  text-decoration: underline var(--muted);
+}
+
 .drawing-notes p {
+  max-width: 75ch;
   margin: 0 0 var(--space-xs);
   font-size: var(--mantine-font-size-sm);
 }
@@ -7914,7 +7926,7 @@ main .field-table tr.field-group > th {
 }
 
 .cartridge-values tbody th [tabindex]:is(:hover, :focus-visible) {
-  text-decoration: underline dotted var(--muted);
+  text-decoration: underline var(--muted);
   text-underline-offset: 0.2em;
 }
 
@@ -8213,9 +8225,9 @@ main .field-table tr.field-group > th {
   font-weight: 400;
 }
 
-/* a cartridge fact label with its meaning on hover (Pmax, M, EE): dotted, as a value with notes */
-.cartridge-record .fact dt .field-note {
-  text-decoration: underline dotted var(--muted);
+/* a cartridge fact label with its meaning on hover (Pmax, M, EE): underlined on hover/focus (#207 S30) */
+.cartridge-record .fact dt .field-note:is(:hover, :focus-visible) {
+  text-decoration: underline var(--muted);
   text-underline-offset: 0.2em;
 }
 
@@ -10790,12 +10802,6 @@ main .page-bar h1 {
   display: none;
 }
 
-/* Save's chevron: a square of the bar's control height */
-.save-more {
-  width: var(--button-height, 2.25rem);
-  padding: 0;
-}
-
 .page-bar-toggle {
   display: none;
 }
@@ -10944,10 +10950,6 @@ main .page-bar h1 {
       display: inline;
     }
 
-    .page-bar-actions .save-group > :first-child {
-      flex: 1;
-    }
-
     /* one action shows as itself, in the toggle's place */
     .page-bar[data-single] .page-bar-actions {
       grid-area: toggle;
@@ -11000,10 +11002,6 @@ main .page-bar h1 {
 
     .page-bar[data-fold][data-open] .page-bar-fold {
       display: flex;
-    }
-
-    .page-bar[data-fold] .page-bar-actions .save-group > :first-child {
-      flex: none;
     }
   }
 }
@@ -11411,9 +11409,9 @@ main .page-bar h1 {
   }
 }
 
-/* a head with help: its label dotted, the unit line not */
-.directory-table th[data-help] .th-text {
-  text-decoration: underline dotted color-mix(in srgb, currentColor 55%, transparent);
+/* a head with help: underlined only on hover or focus, never resting dotted noise (#207 S30) */
+.directory-table th[data-help]:is(:hover, :focus-within) .th-text {
+  text-decoration: underline color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 3px;
 }
 
@@ -11472,7 +11470,7 @@ main .page-bar h1 {
 }
 
 .directory-table .field-note:is(:hover, :focus-visible) {
-  text-decoration: underline dotted var(--muted);
+  text-decoration: underline var(--muted);
 }
 
 /* a row menu held at the box's right edge while the table scrolls sideways (the firearm table),
@@ -11550,19 +11548,6 @@ main .page-bar h1 {
   font-weight: 400;
 }
 
-@media screen {
-  @container page (width >= 75em) and (width < 100em) {
-    .page-bar .record-aliases {
-      flex: 0 1 auto;
-      min-width: 0;
-      max-width: 14rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
-}
-
 /* the name column takes the width the others leave, also in a wide window, so the value columns
    stay together at the table's end and no empty band is left beside them */
 .directory-scroll {
@@ -11572,10 +11557,15 @@ main .page-bar h1 {
   scroll-padding-top: 2.5rem;
 }
 
+/* tablets scroll wide tables inside their own box so the page stays free of horizontal overflow */
 @media screen {
-  @container page (width >= 48em) {
+  @container page (width >= 48em) and (width < 75em) {
     .directory-scroll {
       overflow-x: auto;
+    }
+
+    .directory-scroll .directory-table thead :is(th, td) {
+      top: 0;
     }
   }
 }

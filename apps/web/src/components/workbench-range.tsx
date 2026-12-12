@@ -9,9 +9,8 @@ import { dayText, localDay } from '../lib/dates.ts'
 import { limitSay, measuredOf, recordAt, roomFor, type StepKey, withRecord } from '../lib/ladder-records.ts'
 import { conditionsText, parseVelocity, parseWeather, type WeatherText, weatherText } from '../lib/range-entry.ts'
 import type { UnitSystem } from '../lib/units.ts'
-import { rangeCardNote } from '../lib/workbench.ts'
 import { choiceDialog } from './confirm.tsx'
-import { printAlone } from './print.ts'
+import { printSheets } from './load-sheets.tsx'
 import { Message } from './states.tsx'
 import {
   type Change,
@@ -26,7 +25,7 @@ import {
   weatherOf,
   withWeather,
 } from './step-record.tsx'
-import { useInputEcho, useResult } from './workbench-context.ts'
+import { useResult } from './workbench-context.ts'
 import { Measurements, measuredSteps } from './workbench-results.tsx'
 
 /** The smallest side of a control on this tab, px (44 px on a phone). */
@@ -48,31 +47,6 @@ type StepProps = {
   change: Change
   stepName: string
   system: UnitSystem
-}
-
-/** Whether a range card of the Trajectory tab's result is in the page (it renders into `body`). */
-function useRangeCard() {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    const check = () => setReady(document.querySelector('.range-card') !== null)
-    check()
-    const observer = new MutationObserver(check)
-    observer.observe(document.body, { childList: true })
-    return () => observer.disconnect()
-  }, [])
-  return ready
-}
-
-/** Whether 2 s passed since the run: the card follows a run after the trajectory's 150 ms delay. */
-function useWaited(runId: number | undefined) {
-  const [waited, setWaited] = useState(false)
-  useEffect(() => {
-    setWaited(false)
-    if (runId === undefined) return
-    const timer = setTimeout(() => setWaited(true), 2000)
-    return () => clearTimeout(timer)
-  }, [runId])
-  return waited
 }
 
 const dayKey = (day: string) => `range-day:${day}`
@@ -612,18 +586,9 @@ function DayConditions({
 /** The rest of the step's record in the panel, the chronograph files and the range card. */
 function RangeActions() {
   const { t } = useTranslation()
-  const { ok, steps, system, setSeen, chronoSessions, setChronoSessions } = useResult()
-  const { trajectoryLoad } = useInputEcho()
+  const { ok, steps, system, chronoSessions, setChronoSessions } = useResult()
   const [chrono, setChrono] = useState(false)
   const [panel, setPanel] = useState(false)
-  const card = useRangeCard()
-  // the range card is the Trajectory tab's result: mounting the tab (hidden) computes it; offline its chunk may be missing, whose failed load would reload the page away from the entries
-  const runId = ok?.id
-  const waited = useWaited(runId)
-  useEffect(() => {
-    if (runId !== undefined && navigator.onLine)
-      setSeen((s) => (s.has('trajectory') ? s : new Set([...s, 'trajectory'])))
-  }, [runId, setSeen])
   return (
     <>
       <div className="range-actions">
@@ -639,20 +604,10 @@ function RangeActions() {
         >
           {t('Chronograph')}
         </Button>
-        <Button
-          variant="default"
-          mih={target}
-          disabled={!card}
-          aria-describedby={card ? undefined : 'range-card-needs'}
-          // the range card's own module stays with the Trajectory tab, which renders the card
-          onClick={() => printAlone('range-card')}
-        >
-          {t('Print range card')}
+        <Button variant="default" mih={target} disabled={!ok} onClick={() => printSheets(false)}>
+          {t('Print load sheet')}
         </Button>
       </div>
-      <p id="range-card-needs" className="range-needs">
-        {rangeCardNote(true, trajectoryLoad.bullet, waited && !card, t)}
-      </p>
       <div id="range-chrono" hidden={!chrono}>
         {chrono && (
           <Measurements

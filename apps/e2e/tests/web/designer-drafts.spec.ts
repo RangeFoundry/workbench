@@ -13,7 +13,7 @@ const length = (page: Page, label: string) => page.getByRole('textbox', { name: 
 
 /** Opens the record `title` from the Open menu's list of the browser's records of `kind`. */
 async function openKept(page: Page, kind: string, title: string) {
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: `Saved ${kind}…` }).click()
   await page.getByRole('button', { name: title, exact: true }).click()
 }

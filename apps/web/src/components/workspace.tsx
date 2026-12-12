@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react'
 import { Button, Tabs } from '@mantine/core'
-import { useClipboard } from '@mantine/hooks'
+import { useClipboard, useMediaQuery } from '@mantine/hooks'
 import { Check, Link as LinkIcon } from 'lucide-react'
 import { type ReactNode, type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -47,6 +47,9 @@ export function Workspace({
 }) {
   const { i18n } = useLingui()
   const resultsLabel = i18n._({ id: 'workspace.results', message: 'Results' })
+  // from 48em CSS hides the phone tab list and shows both panels side by side, so they are layout groups rather than nested tabpanels
+  const wide = useMediaQuery('(width >= 48em)')
+  const flatPanel = wide ? ({ role: 'group' } as const) : undefined
   const [tab, setTab] = useState('inputs')
   useImperativeHandle(ref, () => ({ showInputs: () => setTab('inputs'), showRange: () => setTab('range') }), [])
   // from 48em both panels show and the tab list is gone: a Range tab left open would hide
@@ -89,10 +92,10 @@ export function Workspace({
           <Tabs.Tab value="results">{resultsName ?? resultsLabel}</Tabs.Tab>
           {range && <Tabs.Tab value="range">{i18n._({ id: 'workspace.range', message: 'Range' })}</Tabs.Tab>}
         </Tabs.List>
-        <Tabs.Panel value="inputs" className="workspace-inputs">
+        <Tabs.Panel value="inputs" className="workspace-inputs" {...flatPanel}>
           {inputs}
         </Tabs.Panel>
-        <Tabs.Panel value="results" className="workspace-results">
+        <Tabs.Panel value="results" className="workspace-results" {...flatPanel}>
           {/* scrolls on its own from 62em, so it takes focus for keyboard scrolling */}
           <section
             id="results"

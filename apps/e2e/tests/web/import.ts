@@ -9,7 +9,7 @@ export const withoutOpenPicker = (page: Page) =>
 
 /** Opens Import… and picks `files` (CSV or text): the click that chooses them. The Import entry. */
 export async function pickFiles(page: Page, files: { name: string; buffer: Buffer }[]) {
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('menuitem', { name: 'Import…' }).click()
   await (await chooser).setFiles(files.map((f) => ({ ...f, mimeType: 'text/csv' })))

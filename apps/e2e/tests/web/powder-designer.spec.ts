@@ -103,7 +103,7 @@ test('keeps the draft in the browser and reopens it from the Open menu', async (
   await expect(page.getByText('Saved in this browser')).toBeVisible()
   await gotoHydrated(page, '/powders/designer')
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('')
-  await page.getByRole('button', { name: 'Open' }).click()
+  await page.getByRole('button', { name: 'File' }).click()
   await page.getByRole('menuitem', { name: /Saved powder designs/ }).click()
   await page.getByRole('button', { name: 'Mine DP', exact: true }).click()
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Mine DP')

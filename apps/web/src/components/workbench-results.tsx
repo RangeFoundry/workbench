@@ -422,11 +422,11 @@ function LadderBody() {
           </div>
           <LadderGrid />
           <LadderCompareChart />
+          <LadderTarget labels={steps.map(stepValue)} system={system} />
           {lot.applies && <LotPanel lot={lot} system={system} />}
           {lot.rows && (
             <LadderTable ok={ok} steps={steps} system={system} value={stepValue} velocity={velocity} lot={lot.rows} />
           )}
-          <LadderTarget labels={steps.map(stepValue)} system={system} />
         </>
       ) : (
         <p className="prompt empty-state">{t('Set Ladder steps in the Powder card for a table of steps.')}</p>

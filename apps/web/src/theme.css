@@ -1246,14 +1246,9 @@
       display: none;
     }
 
-    /* the panel's actions are rows with their text: an icon button shows its name, Save takes the
-       row beside its chevron */
+    /* the panel's actions are rows with their text */
     .page-bar:not([data-single]) .page-bar-actions .mantine-Button-inner {
       justify-content: flex-start;
-    }
-
-    .page-bar:not([data-single]) .page-bar-actions .save-more .mantine-Button-inner {
-      justify-content: center;
     }
 
     .page-bar:not([data-single]) .page-bar-actions .mantine-ActionIcon-root {
@@ -1603,6 +1598,10 @@ html:root {
 }
 
 @media print {
+  .mantine-AppShell-navbar {
+    display: none;
+  }
+
   #main {
     max-width: none;
     padding: 0;
@@ -1611,6 +1610,7 @@ html:root {
   /* as .page-main in globals.css: a window-high main printed an empty second page after a one-page record */
   .page-shell .mantine-AppShell-main {
     min-height: 0;
+    padding-inline-start: 0;
   }
 }
 

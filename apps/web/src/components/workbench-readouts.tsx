@@ -32,7 +32,7 @@ import {
 } from '../lib/units.ts'
 import { type CapacityRule, capacityRuleText } from '../lib/volume-tolerance.ts'
 import type { WarningField } from '../lib/warning-field.ts'
-import { bandNotice, maxVolumeFraction, pressureLimit } from '../lib/workbench.ts'
+import { maxVolumeFraction, pressureLimit } from '../lib/workbench.ts'
 import { AppPopover, popoverWidth } from './app-popover.tsx'
 import { LazyVivacityChart } from './lazy-vivacity-chart.tsx'
 import { NavIcon } from './nav-icons.tsx'
@@ -147,32 +147,11 @@ function volumeText(fraction: number, rule: CapacityRule | undefined, t: Transla
     : t('volume {value}', { value })
 }
 
-/** The facts of the peak pressure readout: its time and travel and what the range covers. */
+/** The facts of the peak pressure readout: its time and travel and what the tolerance range covers (#209). */
 export function peakFacts(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSystem, t: Translator['t']) {
-  const { result: r, pressureRange: range, sampled } = ok.body
+  const { result: r, pressureRange: range } = ok.body
   const tol = range.tolerances
   const failed = range.cases.filter((c) => c.maxPressure === null).length
-  const band = {
-    low: formatQuantity('pressure', system, range.lowPressure),
-    high: formatQuantity('pressure', system, range.highPressure),
-    unit: system.pressure.symbol,
-  }
-  const draws = sampled?.status === 'sampled' ? sampled : undefined
-  const sample = draws
-    ? draws.failed
-      ? t(
-          'The band is the 5th to 95th percentile of {samples} input draws (seed {seed}, {failed} left the model), normal around nominal with the tolerance as the 90 % half width. The limit check uses the corner-case range {low} to {high} {unit}.',
-          { samples: draws.samples, seed: draws.seed, failed: draws.failed, ...band },
-        )
-      : t(
-          'The band is the 5th to 95th percentile of {samples} input draws (seed {seed}), normal around nominal with the tolerance as the 90 % half width. The limit check uses the corner-case range {low} to {high} {unit}.',
-          { samples: draws.samples, seed: draws.seed, ...band },
-        )
-    : sampled
-      ? t('The sampled bands are {notice}: the corner-case range is shown.', {
-          notice: bandNotice(sampled, t) ?? '',
-        })
-      : undefined
   const temperature =
     system.temperature === unitsOf.temperature.degF
       ? `${formatNumber((tol.temperatureKelvin * 9) / 5, 1)} °F`
@@ -190,12 +169,9 @@ export function peakFacts(ok: Extract<Outcome, { kind: 'ok' }>, system: UnitSyst
       time: msText(r.maxPressureTime),
       travel: shownLength('travel', system, r.maxPressureTravel),
     }),
-    sample,
-    draws
-      ? t('The band covers the input tolerances only, no model error: {list}.', { list: covered })
-      : t('The range covers the input tolerances only, no model error: {list}.', {
-          list: covered,
-        }),
+    t('The range covers the input tolerances only, no model error: {list}.', {
+      list: covered,
+    }),
     range.complete
       ? undefined
       : t('{failed} of {total} range cases could not be computed; the true range can be wider.', {
@@ -421,7 +397,7 @@ function RunChange({
       <dt className="visually-hidden">{t('Baseline')}</dt>
       <dd key={ok.id} className="readout-delta" title={text || undefined}>
         <span>{text}</span>
-        <span className="readout-delta-actions">
+        <div className="readout-delta-actions">
           {/* shown on every run, so the line keeps its height and a kept button keeps the focus */}
           <Button
             variant="subtle"
@@ -440,7 +416,7 @@ function RunChange({
           >
             {allOpen ? t('Hide extra values') : t('All values')}
           </Button>
-        </span>
+        </div>
       </dd>
     </div>
   )

@@ -2161,6 +2161,9 @@ msgstr "Cylinder gap"
 msgid "settingsSections.dark"
 msgstr "Dark"
 
+msgid "themeSwitch.short"
+msgstr "Dark"
+
 msgid "themeSwitch.dark"
 msgstr "Dark theme"
 

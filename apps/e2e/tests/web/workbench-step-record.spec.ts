@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { saveFile } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords, storedContent } from './user-store.ts'
@@ -82,7 +82,7 @@ test('the range record of a step saves its shots, marks and signs with the load'
   await panel.getByRole('checkbox', { name: 'Ejector mark' }).check()
   await panel.getByRole('button', { name: 'Close the range record' }).click()
   await expect(grid.getByRole('columnheader', { name: 'Shots' })).toBeVisible()
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(() => storedRecords(page)).toEqual([[fired]])
 })

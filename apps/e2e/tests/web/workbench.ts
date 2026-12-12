@@ -90,7 +90,7 @@ export async function chooseSavedLoad(page: Page, language: 'en' | 'de' = 'en') 
   // retried: the menu can close again before the item's click while the page still hydrates; an open drawer's overlay blocks the menu, so then only its list is awaited
   await expect(async () => {
     if (!(await drawer.isVisible())) {
-      if (!(await item.isVisible())) await (await barButton(page, de ? 'Öffnen' : 'Open')).click({ timeout: 1000 })
+      if (!(await item.isVisible())) await (await barButton(page, de ? 'Datei' : 'File')).click({ timeout: 1000 })
       await item.click({ timeout: 1000 })
     }
     await name.waitFor({ timeout: 2000 })
@@ -119,10 +119,10 @@ export async function openSavedLoad(
   })
 }
 
-/** Opens a result tab and returns its panel: on the phone behind the Chart and ladder tab. */
+/** Opens a result tab and returns its panel: on the phone behind the Results tab. */
 export async function openResultTab(page: Page, name: string) {
-  const results = page.getByRole('tab', { name: /^(Chart and ladder|Diagramm und Leiter)$/ })
-  const direct = page.getByRole('tab', { name, exact: true })
+  const results = page.locator('.workspace-tablist').getByRole('tab', { name: /^(Results|Ergebnisse)$/ })
+  const direct = page.locator('.result-tablist').getByRole('tab', { name, exact: true })
   await expect(results.or(direct).first()).toBeVisible()
   if (await results.isVisible()) await results.click()
   await direct.click()

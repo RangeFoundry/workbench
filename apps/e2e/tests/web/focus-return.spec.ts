@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { showGerman } from './german.ts'
 import { pickFiles, withoutOpenPicker } from './import.ts'
 import { gotoHydrated } from './nav.ts'
@@ -35,7 +35,7 @@ test('a saved load that opens by itself on arrival leaves the focus on the page'
   })
   await gotoHydrated(page, '/workbench/')
   await openSavedLoad(page)
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state')).toContainText('Saved')
   await page.reload()
   await expect(loadForm(page)).toBeVisible()
@@ -60,12 +60,12 @@ for (const width of widths) {
   test(`Escape closes Saved loads and the focus goes back to the page bar at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await gotoHydrated(page, '/workbench/')
-    await (await barButton(page, 'Open')).click()
+    await (await barButton(page, 'File')).click()
     await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
     await expect(page.getByRole('dialog', { name: 'Saved loads' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: 'Saved loads' })).toBeHidden()
-    await expect(way(page, 1280, 'Open')).toBeFocused()
+    await expect(way(page, 1280, 'File')).toBeFocused()
   })
 
   test(`Escape closes the Import entry and the focus goes back to the page bar at ${width} px`, async ({ page }) => {
@@ -76,7 +76,7 @@ for (const width of widths) {
     await expect(entry).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(entry).toBeHidden()
-    await expect(way(page, 1280, 'Open')).toBeFocused()
+    await expect(way(page, 1280, 'File')).toBeFocused()
   })
 
   test(`Escape closes the photo tool and the focus goes back to its opener at ${width} px`, async ({ page }) => {
@@ -96,7 +96,7 @@ test('in German, Escape closes Saved loads and the focus goes back to Page actio
   await page.setViewportSize({ width: 390, height: 900 })
   await gotoHydrated(page, '/workbench/')
   await showGerman(page)
-  await (await barButton(page, 'Öffnen', 'Seitenaktionen')).click()
+  await (await barButton(page, 'Datei', 'Seitenaktionen')).click()
   await page.getByRole('menuitem', { name: /^Gespeicherte Laborierungen/ }).click()
   await expect(page.getByRole('dialog', { name: 'Gespeicherte Laborierungen' })).toBeVisible()
   await page.keyboard.press('Escape')

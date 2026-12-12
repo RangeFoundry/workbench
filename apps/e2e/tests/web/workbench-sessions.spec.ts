@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { defined } from '../../../web/test/defined.ts'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { storeUnits } from './units.ts'
 import { formValues, openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
@@ -60,7 +60,7 @@ test('a chronograph file on the Measurements tab is a stored session that the sa
     .poll(async () => (await stored(page, 'session'))[0]?.data.strings.map((s) => s.variation?.kind))
     .toEqual(['charge', undefined])
 
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(async () => (await stored(page, 'load')).length).toBe(1)
   const load = defined((await stored(page, 'load'))[0])
@@ -74,7 +74,7 @@ test('a chronograph file on the Measurements tab is a stored session that the sa
     .toEqual([`user:${load.id}`, undefined])
 
   await page.goto('./workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name: load.name, exact: true }).click()
   await expect(page.locator('.file-state')).toContainText('Saved')

@@ -2879,6 +2879,10 @@ msgstr "Trommelspalt"
 msgid "settingsSections.dark"
 msgstr "Dunkel"
 
+# en: "Dark"
+msgid "themeSwitch.short"
+msgstr "Farbschema"
+
 # en: "Dark theme"
 msgid "themeSwitch.dark"
 msgstr "Dunkles Farbschema"

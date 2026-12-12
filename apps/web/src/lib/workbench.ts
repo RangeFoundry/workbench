@@ -241,16 +241,6 @@ export function shownWarnings(
   })
 }
 
-/** A missing bullet record at once; other reasons only after the Trajectory result has stayed away, never during the wait. */
-export const rangeCardNote = (ran: boolean, bullet: string | undefined, waited: boolean, t: Translator['t']) =>
-  !ran
-    ? ''
-    : !bullet
-      ? t('The range card needs a bullet record.')
-      : waited
-        ? t('The range card needs a Trajectory result: see the Trajectory tab.')
-        : ''
-
 /** Peak pressure (Pa) and muzzle velocity (m/s): 5th to 95th percentile of the sampled band, else the corner cases; `cornerOnly` so a print does not depend on sampling. */
 export function resultBand(body: InteriorResponse, cornerOnly = false) {
   const { sampled, pressureRange: range } = body

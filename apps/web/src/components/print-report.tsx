@@ -16,6 +16,8 @@ export function chartCopy(svg: SVGSVGElement, key?: Element | null): Element[] {
   if (!key) return [clone]
   const keyCopy = key.cloneNode(true) as Element
   keyCopy.removeAttribute('id')
+  // drop interactive screen-only buttons (Animate shot, Data) from the printed chart key
+  for (const el of keyCopy.querySelectorAll('.chart-data, .screen-only')) el.remove()
   return [clone, keyCopy]
 }
 

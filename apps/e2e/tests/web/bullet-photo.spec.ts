@@ -83,7 +83,7 @@ test('a saved design shows its scale note without a request after the designer h
   // no request after the designer has loaded: Safari keeps a failed module fetch, so a later load could not be retried
   await gotoHydrated(page, '/bullets/designer')
   await page.route(/bullet-photo-scale-/, (r) => r.abort())
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: 'Saved bullet designs…' }).click()
   await page.getByRole('button', { name: 'Photo 1', exact: true }).click()
   await page.getByRole('button', { name: 'Drawing notes' }).click()

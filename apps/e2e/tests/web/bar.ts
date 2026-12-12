@@ -11,3 +11,10 @@ export async function barButton(page: Page, name: string | RegExp, toggleName = 
     .locator('visible=true')
     .getByRole('button', typeof name === 'string' ? { name, exact: true } : { name })
 }
+
+/** Opens the unified File menu and clicks Save. */
+export async function saveFile(page: Page, language: 'en' | 'de' = 'en') {
+  const de = language === 'de'
+  await (await barButton(page, de ? 'Datei' : 'File', de ? 'Seitenaktionen' : 'Page actions')).click()
+  await page.getByRole('menuitem', { name: de ? 'Speichern' : 'Save', exact: true }).click()
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { gotoHydrated } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { loadForm, openSavedLoad } from './workbench.ts'
@@ -14,7 +14,7 @@ test('Run pressed while the seated volume arrives leaves no error on the volume'
   })
   await gotoHydrated(page, '/workbench')
   await openSavedLoad(page)
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state')).toContainText('Saved')
 
   // the reopened load's cartridge and bullet records are held back, so its volume is not known yet
@@ -27,7 +27,7 @@ test('Run pressed while the seated volume arrives leaves no error on the volume'
     await route.continue()
   })
   await gotoHydrated(page, '/workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page.locator('.saved-loads li').first().getByRole('button').first().click()
   await expect(page.locator('.file-state')).toContainText('Saved')

@@ -2,7 +2,7 @@ import type { I18n } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Button, Group, Kbd, Menu, Textarea } from '@mantine/core'
 import { type EmbeddedFile, parseRef, type UserRecord, type UserRecordKind } from '@rangefoundry/schema'
-import { ChevronDown, FolderOpen, Save as SaveIcon } from 'lucide-react'
+import { ChevronDown, FolderOpen } from 'lucide-react'
 import {
   type Dispatch,
   memo,
@@ -1640,7 +1640,7 @@ function FileMenuOf<K extends UserRecordKind>({
 
   return (
     <Group gap="xs" className="file-menu">
-      {/* the focus placeholder is a focusable role="presentation" child of the menu, which axe rejects */}
+      {/* one unified File menu replaces separate Open and Save buttons (#210 file-1) */}
       <Menu position="bottom-end" withInitialFocusPlaceholder={false} onOpen={countInvalid}>
         <Menu.Target>
           <Button
@@ -1649,10 +1649,17 @@ function FileMenuOf<K extends UserRecordKind>({
             leftSection={<FolderOpen aria-hidden="true" />}
             rightSection={<ChevronDown size={12} aria-hidden="true" />}
           >
-            {t('Open')}
+            {t('File')}
           </Button>
         </Menu.Target>
         <Menu.Dropdown>
+          <Menu.Item onClick={commands.save} {...keyed('save')}>
+            {t('Save')}
+          </Menu.Item>
+          <Menu.Item onClick={act(saveAsWords(savesInBrowser).failed, () => save(true))} {...keyed('saveAs')}>
+            {t(saveAsWords(savesInBrowser).label)}
+          </Menu.Item>
+          <Menu.Divider />
           <BrowserItems
             shown={Boolean(onList || browserList || !autosaved)}
             kind={kindNames[kind]}
@@ -1663,70 +1670,46 @@ function FileMenuOf<K extends UserRecordKind>({
               {t('Invalid records ({count})…', { count: invalidCount })}
             </Menu.Item>
           )}
-          <Menu.Label>{t('File')}</Menu.Label>
           <Menu.Item onClick={act(msg('Open failed: {error}'), open)} {...keyed('open')}>
             {t('Open file…')}
           </Menu.Item>
           <Menu.Item onClick={act(msg('Import failed: {error}'), importFiles)}>{t('Import…')}</Menu.Item>
           <Menu.Item onClick={() => setPasted('')}>{t('Paste JSON…')}</Menu.Item>
           <StartItems starts={starts} />
+          <Menu.Divider />
+          {shareable.includes(kind) && (
+            <Menu.Item onClick={act(msg('Share failed: {error}'), share)}>{t('Copy share link')}</Menu.Item>
+          )}
+          <Menu.Item
+            onClick={act(msg('Copy failed: {error}'), async () =>
+              copy(userDataText(await withMakers(current())), msg('Record JSON')),
+            )}
+          >
+            {t('Copy JSON')}
+          </Menu.Item>
+          {apiData && (
+            <ApiItems
+              onDownload={act(msg('Download failed: {error}'), downloadApi)}
+              onCopy={act(msg('Copy failed: {error}'), copyApi)}
+            />
+          )}
+          <Menu.Item
+            onClick={act(msg('Export failed: {error}'), async () => {
+              await exportAll()
+            })}
+          >
+            {t('Export all…')}
+          </Menu.Item>
+          {folderApi && (
+            <FolderItems
+              folder={folder}
+              onReconnect={act(msg('Reconnect failed: {error}'), reconnect)}
+              onPick={act(msg('Choosing the folder failed: {error}'), pickFolder)}
+              onForget={act(msg('Forget failed: {error}'), forget)}
+            />
+          )}
         </Menu.Dropdown>
       </Menu>
-      <Button.Group className="save-group">
-        <Button
-          variant="default"
-          leftSection={<SaveIcon aria-hidden="true" />}
-          onClick={commands.save}
-          title={t('Save ({shortcut})', { shortcut: shortcutLabel('save') })}
-          aria-keyshortcuts={shortcutAriaKeys('save')}
-        >
-          {t('Save')}
-        </Button>
-        <Menu position="bottom-end" withInitialFocusPlaceholder={false}>
-          <Menu.Target>
-            <Button variant="default" className="save-more" aria-label={t('Save options')}>
-              <ChevronDown size={12} aria-hidden="true" />
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Item onClick={act(saveAsWords(savesInBrowser).failed, () => save(true))} {...keyed('saveAs')}>
-              {t(saveAsWords(savesInBrowser).label)}
-            </Menu.Item>
-            {shareable.includes(kind) && (
-              <Menu.Item onClick={act(msg('Share failed: {error}'), share)}>{t('Copy share link')}</Menu.Item>
-            )}
-            <Menu.Item
-              onClick={act(msg('Copy failed: {error}'), async () =>
-                copy(userDataText(await withMakers(current())), msg('Record JSON')),
-              )}
-            >
-              {t('Copy JSON')}
-            </Menu.Item>
-            {apiData && (
-              <ApiItems
-                onDownload={act(msg('Download failed: {error}'), downloadApi)}
-                onCopy={act(msg('Copy failed: {error}'), copyApi)}
-              />
-            )}
-            <Menu.Divider />
-            <Menu.Item
-              onClick={act(msg('Export failed: {error}'), async () => {
-                await exportAll()
-              })}
-            >
-              {t('Export all…')}
-            </Menu.Item>
-            {folderApi && (
-              <FolderItems
-                folder={folder}
-                onReconnect={act(msg('Reconnect failed: {error}'), reconnect)}
-                onPick={act(msg('Choosing the folder failed: {error}'), pickFolder)}
-                onForget={act(msg('Forget failed: {error}'), forget)}
-              />
-            )}
-          </Menu.Dropdown>
-        </Menu>
-      </Button.Group>
       {inBar(bar, status)}
       <TablesPage
         tables={tables}
@@ -1829,7 +1812,7 @@ function FileMenuOf<K extends UserRecordKind>({
   )
 }
 
-/** Open and Save disabled, in their place until a page's record exists. */
+/** File menu button disabled, in its place until a page's record exists. */
 export function FileMenuPlaceholder() {
   const { t } = useTranslation()
   return (
@@ -1840,16 +1823,8 @@ export function FileMenuPlaceholder() {
         leftSection={<FolderOpen aria-hidden="true" />}
         rightSection={<ChevronDown size={12} aria-hidden="true" />}
       >
-        {t('Open')}
+        {t('File')}
       </Button>
-      <Button.Group className="save-group">
-        <Button variant="default" disabled leftSection={<SaveIcon aria-hidden="true" />}>
-          {t('Save')}
-        </Button>
-        <Button variant="default" disabled className="save-more" aria-label={t('Save options')}>
-          <ChevronDown size={12} aria-hidden="true" />
-        </Button>
-      </Button.Group>
     </Group>
   )
 }

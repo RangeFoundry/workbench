@@ -14,7 +14,6 @@ import {
   bulletLeadTime,
   mainStep,
   percentOfPressureLimit,
-  rangeCardNote,
   resultBand,
   shownWarnings,
   solidFillWarning,
@@ -253,20 +252,6 @@ describe('mainStep', () => {
   })
 })
 
-describe('rangeCardNote', () => {
-  it('names a missing bullet record at once, never while the trajectory result computes', () => {
-    expect(rangeCardNote(true, 'bravo-168', false, english.t)).toBe('')
-    expect(rangeCardNote(true, undefined, false, english.t)).toBe('The range card needs a bullet record.')
-    expect(rangeCardNote(false, undefined, true, english.t)).toBe('')
-  })
-
-  it('points at the Trajectory tab once the result stays away with a bullet record chosen', () => {
-    expect(rangeCardNote(true, 'bravo-168', true, english.t)).toBe(
-      'The range card needs a Trajectory result: see the Trajectory tab.',
-    )
-  })
-})
-
 describe('statusText', () => {
   it('writes a result status from the line of the units shown now, with its prefix', () => {
     expect(statusText({ prefix: '' }, 'Peak 4 bar.', english.t, en)).toBe('Peak 4 bar.')
@@ -366,7 +351,7 @@ describe('sampled band', () => {
     expect(bandNotice(undefined, english.t)).toBeUndefined()
   })
 
-  it('states the sample count, the seed and that the band covers the input tolerances only', () => {
+  it('states that the tolerance range covers the input tolerances only', () => {
     const ok = {
       body: body({
         sampled,
@@ -374,8 +359,7 @@ describe('sampled band', () => {
       }),
     } as Extract<Outcome, { kind: 'ok' }>
     const text = peakFacts(ok, presetUnits('metric-grains'), english.t)
-    expect(text).toContain('500 input draws (seed 1)')
-    expect(text).toContain('The band covers the input tolerances only, no model error')
+    expect(text).toContain('The range covers the input tolerances only, no model error')
   })
 
   it('says when the volume tolerance is the limit of the range', () => {

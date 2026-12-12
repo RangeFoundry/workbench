@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { defined } from '../../../web/test/defined.ts'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { based } from './nav.ts'
 import { storeUnits } from './units.ts'
 import { putRecords } from './user-store.ts'
@@ -130,7 +130,7 @@ test('a load saved on a design keeps the design by reference and reopens with it
   await form.getByRole('combobox', { name: 'Search cartridges by name' }).fill('Mine')
   await page.getByRole('option', { name: 'Mine 7.8 (your design)' }).click()
   await form.getByRole('textbox', { name: /^Charge mass/ }).fill('2.4')
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   const stored = () =>
     page.evaluate(async (store) => {
       const db: IDBDatabase = await new Promise((ok, no) => {
@@ -151,7 +151,7 @@ test('a load saved on a design keeps the design by reference and reopens with it
 
   // another load, then the saved one: the design is back, from the design's own values
   await page.goto('./workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page.getByRole('dialog', { name: 'Saved loads' }).getByRole('button', { name, exact: true }).click()
   const field = (label: RegExp) => form.getByRole('textbox', { name: label })

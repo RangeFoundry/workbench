@@ -224,6 +224,7 @@ function Navigation({
         open={() => openSettings()}
         afterDrawer={afterDrawer}
       />
+      <ThemeSwitch nav />
       <Box hiddenFrom="sm">
         <ReportIssueButton url={repository} drawer onOpen={() => afterDrawer(onReport)} />
         <GitHubLink drawer />
@@ -342,7 +343,6 @@ function BarEnd({ route, onReport }: { route: string; onReport: () => void }) {
       </Box>
       <ReportIssueButton url={repository} onOpen={onReport} />
       <GitHubLink />
-      <ThemeSwitch />
     </div>
   )
   return (

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { barButton } from './bar.ts'
+import { barButton, saveFile } from './bar.ts'
 import { storeUnits } from './units.ts'
 import { openResultTab, openSavedLoad } from './workbench.ts'
 import { runLine } from './workbench-run.ts'
@@ -58,7 +58,7 @@ test('a changed powder lot between two sessions is a note on the load and its se
   await openResultTab(page, 'Chrono')
   await read(page, 'day1.csv')
   await expect(page.getByRole('status').filter({ hasText: 'Read day1.csv' })).toBeVisible()
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect(page.locator('.file-state[data-dirty]')).toHaveCount(0)
   await expect.poll(async () => (await storedLoads(page)).length).toBe(1)
 
@@ -75,19 +75,19 @@ test('a changed powder lot between two sessions is a note on the load and its se
   await expect(notes.getByText(note)).toBeVisible()
   await expect(notes).not.toContainText(/safe|recommend/i)
 
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect
     .poll(async () => (await storedLoads(page))[0]?.data.snapshots?.map((s) => s.powderLot))
     .toEqual(['P1', 'P2'])
 
   await notes.getByRole('button', { name: /^Dismiss the note on day2\.csv/ }).click()
   await expect(notes.getByText(note)).toHaveCount(0)
-  await (await barButton(page, 'Save')).click()
+  await saveFile(page)
   await expect.poll(async () => (await storedLoads(page))[0]?.data.snapshots?.[1]?.dismissed).toEqual(['powderLot'])
 
   // reopened, the lots and the dismissal are back
   await page.goto('./workbench')
-  await (await barButton(page, 'Open')).click()
+  await (await barButton(page, 'File')).click()
   await page.getByRole('menuitem', { name: /^Saved loads/ }).click()
   await page
     .getByRole('dialog', { name: 'Saved loads' })

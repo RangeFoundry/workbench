@@ -1643,8 +1643,8 @@ export function Workbench() {
                   className="workbench"
                   // from 48em the load tabs name it; a phone lists the loads in a sheet
                   panel={phone || !shownTab ? undefined : { id: loadPanelId, labelledBy: loadTabId(shownTab.key) }}
-                  inputsLabel={t('Setup')}
-                  resultsLabel={t('Chart and ladder')}
+                  inputsLabel={t('Load')}
+                  resultsLabel={t('Results')}
                   inputs={
                     fresh ? (
                       <StartCard onAct={markStartCardUsed} onOpen={openListFromStart} />
